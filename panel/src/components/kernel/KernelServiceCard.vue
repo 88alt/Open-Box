@@ -356,6 +356,7 @@ const failoverStatusForAlerts = ref<OpenboxFailoverStatus | null>(null)
 const subscriptionsForAlerts = ref<OpenboxSubscription[]>([])
 const subscriptionsError = ref<string | null>(null)
 const bandwidthLastError = ref<string | null>(null)
+const bandwidthCooldownUntil = ref<number>(0)
 
 const loadAlertSources = async () => {
   const [fo, subs, bw] = await Promise.allSettled([
@@ -375,6 +376,7 @@ const loadAlertSources = async () => {
   // 带宽测速的最近错误:数字很大说明是刚失败的,否则不清空(用户点「刷新」才会重拉)
   if (bw.status === 'fulfilled') {
     bandwidthLastError.value = bw.value?.lastError ?? ''
+    bandwidthCooldownUntil.value = bw.value?.cooldownUntil ?? 0
   }
 }
 
@@ -420,6 +422,7 @@ const { alerts, hasErrorAlert } = useSystemAlerts(() => ({
   subscriptions: subscriptionsForAlerts.value,
   subscriptionsError: subscriptionsError.value,
   bandwidthLastError: bandwidthLastError.value,
+  bandwidthCooldownUntil: bandwidthCooldownUntil.value || null,
   container: props.status?.container ?? null,
   updateError: null,
   now: Date.now(),

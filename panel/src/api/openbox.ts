@@ -979,6 +979,8 @@ export interface OpenboxBandwidthStatus {
   measurements?: Record<string, OpenboxBandwidthMeasurement>
   // 订阅 id → 还有几个节点在排队检测(0 / 没有 = 空闲)
   pendingBySubscription?: Record<string, number>
+  // v0.1.498: 测速目标限流时「自动测速暂缓到」的毫秒时间戳;0 / 没有 = 不暂缓
+  cooldownUntil?: number
 }
 
 export interface OpenboxBandwidthSample {

@@ -38,6 +38,9 @@ type Status struct {
 	UpdatedAt             int64                  `json:"updatedAt"`
 	Measurements          map[string]Measurement `json:"measurements,omitempty"`
 	PendingBySubscription map[string]int         `json:"pendingBySubscription,omitempty"`
+	// CooldownUntil 是测速目标限流时「自动测速暂缓到」的毫秒时间戳;0 或过期 = 没有暂缓。
+	// 对齐上游 v0.1.498:面板据此提示「目标限流,已暂缓至 X」。
+	CooldownUntil int64 `json:"cooldownUntil,omitempty"`
 }
 
 // QueueResult 对应 OpenboxBandwidthQueueResult。
@@ -75,6 +78,10 @@ type Service struct {
 	updated  int64
 	pending  map[string]queueItem // node name → item
 	measures map[string]Measurement
+	// cooldownUntil 是「测速目标限流,自动测速暂缓到这个时刻」的毫秒时间戳(0 = 没有暂缓)。
+	// 上游 v0.1.498 起在带宽状态里给这个字段;命中 403 / 429 时记一段暂缓,
+	// 让面板能说清「不是坏了,是站点在限流」,而不是只留一条 lastError。
+	cooldownUntil int64
 }
 
 type queueItem struct {
@@ -142,7 +149,21 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 		Settings: settings, Nodes: enabledCount, DailyBytes: daily,
 		Running: s.running, LastError: s.lastErr, UpdatedAt: s.updated,
 		Measurements: ms, PendingBySubscription: pendingBy,
+		// 已经过了暂缓期的就不带了(前端只在 > now 时提示)
+		CooldownUntil: s.activeCooldownLocked(),
 	}, nil
+}
+
+// activeCooldownLocked 返回仍然有效的暂缓时刻(毫秒);已过期或没设过返回 0。调用方需持有 s.mu。
+func (s *Service) activeCooldownLocked() int64 {
+	if s.cooldownUntil <= 0 {
+		return 0
+	}
+	now := s.now().UnixMilli()
+	if s.cooldownUntil <= now {
+		return 0
+	}
+	return s.cooldownUntil
 }
 
 func (s *Service) loadSettings(ctx context.Context) (Settings, error) {

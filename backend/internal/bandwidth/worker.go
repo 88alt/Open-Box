@@ -130,6 +130,8 @@ func (s *Service) RunOnce(ctx context.Context) {
 	// 但小体积往往能过。这里按 1/4、再按 1/16 各降一档重试,能拿到数就按「下限」记 ——
 	// 宁可给一个偏保守的真实值,也比直接判失败有用。
 	if res.Failed && isRateLimitReason(res.Reason) {
+		// 记一段暂缓:站点在限流时,下一轮自动测速先别急着重试,面板也能说清原因。
+		s.setCooldown()
 		for _, div := range []int64{4, 16} {
 			smaller := maxBytes / div
 			if smaller < minDowngradeBytes {

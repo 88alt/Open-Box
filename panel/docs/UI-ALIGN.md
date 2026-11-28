@@ -154,8 +154,13 @@
 
 - **带宽告警 5 键已接**:`systemAlertBandwidthError{Title,Suggestion}` 用后端
   `GET /api/openbox/bandwidth` 的 `lastError`(该字段后端一直有,`bandwidth.Status.LastError`);
-  `systemAlertBandwidthCooldown{Title,Detail,Suggestion}` 用 `cooldownUntil`——**后端目前没有这个字段**,
-  前端按可选处理(`number` 才显示),接上但暂时不会触发。
+  `systemAlertBandwidthCooldown{Title,Detail,Suggestion}` 用 `cooldownUntil`——**本批已补齐后端**:
+  `bandwidth.Service` 在 `probeNode` 命中 403 / 429(`isRateLimitReason`)时调 `setCooldown()`,
+  记「暂缓到 now+30 分钟」(同一轮多次命中只延长不缩短),`Status.cooldownUntil` 只在未过期时输出
+  (`omitempty`)。前端据此提示「目标限流,已暂缓至 X」。
+  **测试抓到一个真 bug**:`cooldownDuration` 原写成无类型的 `30 * 60 * 1000`,直接加在
+  `UnixMilli()` 上没问题,但这个常量是 `time.Duration` 语境下被 `Add` 用的,写成整数会被当成
+  30 纳秒。改成 `30 * time.Minute` 并配单测覆盖「设置 / 延长 / 过期归零」三态。
 - **容器告警 5 键已接(补齐了后端数据源)**:`systemAlertContainerRouting{Title,Suggestion}` 与
   `systemAlertContainerCaps{Title,Detail,Suggestion}`。原先判「数据源缺失」是错的——正确做法与
   `kernelStale`、`throughputPerSec` 一致:**先补后端,再接前端**。
