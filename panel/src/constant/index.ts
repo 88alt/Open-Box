@@ -388,3 +388,6 @@ export enum OVERVIEW_CARD {
   ConnectionHistory = 'ConnectionHistory',
   RuleHitCountCard = 'RuleHitCountCard',
 }
+
+// 节点组成员数到这个值走大组的省力路径:ProxyNodeList 按行虚拟渲染,节点卡片的滑动高亮关闭(上游 v0.1.500 的阈值)
+export const PROXY_VIRTUAL_MEMBER_COUNT = 80

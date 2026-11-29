@@ -3,41 +3,38 @@
     ref="cardRef"
     :class="
       twMerge(
-        'proxy-node-card bg-base-200 border-base-content/[0.08] flex flex-col items-start rounded-md border transition-[color,background-color,border-color,scale] duration-150 ease-out',
+        'proxy-node-card bg-base-200 border-(--app-card-border) flex flex-col items-start rounded-md border transition-[color,background-color,scale] duration-150 ease-out',
         isActive && 'proxy-node-card-active',
         selectable ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default',
         hoverClass,
-        isSmallCard ? 'gap-1 px-2.5 py-1.5' : 'gap-2 p-3',
+        isSmallCard ? 'gap-1 px-2.5 py-1.5' : 'app-card-inset gap-2',
         latencyTipAnimationClass,
       )
     "
     @contextmenu.stop.prevent="handlerLatencyTest"
     @click="onClick"
   >
-    <div
-      class="w-full flex-1 text-sm"
-      :class="truncateProxyName && 'truncate'"
-      @mouseenter="checkTruncation"
-    >
-      <ProxyIcon
+    <div :class="['flex w-full min-w-0 gap-1 text-sm leading-5', truncateProxyName ? 'items-center' : 'items-start']">
+      <span
         v-if="shownIcon"
-        class="-mt-[2px] shrink-0 align-middle"
-        :icon="shownIcon"
-        :size="16"
-        :scale="icon !== undefined ? iconScale : node.iconScale"
-        :fill="isActive ? 'fill-primary-content' : 'fill-base-content'"
-      /><span
-        v-if="isActive"
-        class="text-primary-content"
-        >{{ displayName }}</span
-      ><span
-        v-else
-        class="text-base-content"
+        class="flex h-5 shrink-0 items-center"
+      >
+        <ProxyIcon
+          :icon="shownIcon"
+          :size="16"
+          :margin="0"
+          :scale="icon !== undefined ? iconScale : node?.iconScale"
+          :fill="isActive ? 'fill-primary-content' : 'fill-base-content'"
+        />
+      </span>
+      <span
+        :class="['min-w-0 flex-1', truncateProxyName ? 'truncate' : 'wrap-anywhere', isActive ? 'text-primary-content' : 'text-base-content']"
+        @mouseenter="truncateProxyName && checkTruncation($event)"
         >{{ displayName }}</span
       >
     </div>
 
-    <div class="flex h-4 w-full items-center justify-between">
+    <div class="mt-auto flex h-4 w-full items-center justify-between">
       <span
         :class="`truncate text-xs tracking-tight ${isActive ? 'text-primary-content' : 'text-base-content/60'}`"
         @mouseenter="checkTruncation"
@@ -45,8 +42,8 @@
         {{ typeDescription }}
       </span>
       <LatencyTag
-        :class="[isSmallCard && 'h-4! w-8! rounded-md!', 'shrink-0', isActive && 'hover:bg-base-300']"
-        :name="node.name"
+        :class="[isSmallCard && 'h-4! min-w-8 rounded-md!', 'shrink-0', isActive && 'hover:bg-base-300']"
+        :name="node?.name ?? name"
         :loading="isLatencyTesting"
         :group-name="groupName"
         :score="nodeScore(props.name)?.score ?? null"
@@ -105,16 +102,19 @@ const DARK_HOVER_THEMES = new Set([
 useNodeScores()
 
 const { t } = useI18n()
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   name: string
   active?: boolean
   groupName?: string
+  // 挂载时把选中的卡片滚到容器中间:ProxyNodeList 的作用域插槽给出(大组虚拟渲染时为 false)。
+  // 默认 true 是 main 现有的各个调用点一直这样滚的;上游默认 false、由列表统一传
+  autoScroll?: boolean
   // 卡片标题用别的文字(故障转移的页签卡片:标题是页签名 / 角色,name 仍是它在内核里的出站)
   label?: string
   // 卡片图标用别的(URL;故障转移的页签卡片用页签图标,没挑就是父组的);给了空串 = 不显示图标
   icon?: string
   iconScale?: number
-}>()
+}>(), { autoScroll: true })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const cardRef = ref()
@@ -131,7 +131,7 @@ const onClick = (event: MouseEvent) => {
 }
 const node = computed(() => proxyMap.value[props.name])
 // 故障转移的内部子组显示成页签名 / 角色,不露 __fo: 技术 tag
-const displayName = computed(() => props.label ?? outboundDisplayName(node.value.name))
+const displayName = computed(() => props.label ?? outboundDisplayName(node.value?.name ?? props.name))
 const shownIcon = computed(() => (props.icon !== undefined ? props.icon : node.value?.icon))
 const isLatencyTesting = ref(false)
 const typeFormatter = (type: string) => {
@@ -145,15 +145,31 @@ const typeFormatter = (type: string) => {
 const isSmallCard = computed(() => proxyCardSize.value === PROXY_CARD_SIZE.SMALL)
 const hoverClass = computed(() => {
   if (isActive.value) {
-    return 'bg-primary border-base-content/[0.16] sm:hover:bg-primary/95 sm:hover:border-base-content/[0.24]'
+    return 'bg-primary sm:hover:bg-primary/95'
   }
 
   return DARK_HOVER_THEMES.has(theme.value)
-    ? 'sm:hover:!bg-[#264b3d] sm:hover:border-base-content/[0.16]'
-    : 'sm:hover:!bg-[#f1ead6] sm:hover:border-base-content/[0.16]'
+    ? 'sm:hover:!bg-[#264b3d]'
+    : 'sm:hover:!bg-[#f1ead6]'
 })
+// 组类型(手动选择 / 自动优选 / 负载均衡 / 故障转移)走本地化短名,节点类型仍是缩写(同上游 v0.1.494)
+const GROUP_TYPE_SHORT: Record<string, string> = {
+  selector: 'groupType_selector_short',
+  select: 'groupType_selector_short',
+  urltest: 'groupType_urltest_short',
+  loadbalance: 'groupType_loadbalance_short',
+  fallback: 'groupType_failover_short',
+  failover: 'groupType_failover_short',
+}
+const typeLabel = (type: string) => {
+  const key = isFailoverGroup(props.name)
+    ? 'groupType_failover_short'
+    : GROUP_TYPE_SHORT[String(type || '').trim().toLowerCase().replace(/[\s_-]+/g, '')]
+  return key ? t(key) : typeFormatter(type)
+}
 const typeDescription = computed(() => {
-  const type = typeFormatter(node.value.type)
+  if (!node.value) return ''
+  const type = typeLabel(node.value.type ?? '')
   const smartUsage = smartWeightsMap.value[props.groupName ?? '']?.[props.name]
   const smartDesc = smartUsage ? t(smartUsage) : ''
   const isV6 = IPv6test.value && getIPv6ByName(node.value.name) ? 'IPv6' : ''
@@ -184,7 +200,12 @@ const handlerLatencyTest = async () => {
   }
 
   if (
-    [PROXY_SORT_TYPE.LATENCY_ASC, PROXY_SORT_TYPE.LATENCY_DESC].includes(proxySortType.value) &&
+    [
+      PROXY_SORT_TYPE.LATENCY_ASC,
+      PROXY_SORT_TYPE.LATENCY_DESC,
+      PROXY_SORT_TYPE.SCORE_ASC,
+      PROXY_SORT_TYPE.SCORE_DESC,
+    ].includes(proxySortType.value) &&
     cardRef.value
   ) {
     const classList = ['bg-info/20!', 'transition-colors', 'duration-1500']
@@ -198,7 +219,7 @@ const handlerLatencyTest = async () => {
 }
 
 onMounted(() => {
-  if (isActive.value) {
+  if (props.autoScroll && isActive.value) {
     setTimeout(() => {
       scrollIntoCenter(cardRef.value)
     }, 300)

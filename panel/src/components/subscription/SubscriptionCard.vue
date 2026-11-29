@@ -148,14 +148,19 @@
       </div>
     </template>
     <template v-slot:content>
-      <ProxyNodeGrid v-if="renderProxies.length">
-        <ProxyNodeCard
-          v-for="node in renderProxies"
-          :key="node"
-          :name="node"
-          :group-name="subscription.name"
-        />
-      </ProxyNodeGrid>
+      <ProxyNodeList
+        v-if="renderProxies.length"
+        :nodes="renderProxies"
+        :member-count="renderProxies.length"
+      >
+        <template #default="{ node, autoScroll }">
+          <ProxyNodeCard
+            :auto-scroll="autoScroll"
+            :name="node"
+            :group-name="subscription.name"
+          />
+        </template>
+      </ProxyNodeList>
       <div
         v-else-if="kernelLoaded"
         class="text-base-content/50 text-sm"
@@ -170,7 +175,7 @@
 import type { OpenboxSubscription } from '@/api/openbox'
 import CollapseCard from '@/components/common/CollapseCard.vue'
 import ProxyNodeCard from '@/components/proxies/ProxyNodeCard.vue'
-import ProxyNodeGrid from '@/components/proxies/ProxyNodeGrid.vue'
+import ProxyNodeList from '@/components/proxies/ProxyNodeList.vue'
 import ProxyPreview from '@/components/proxies/ProxyPreview.vue'
 import { useRenderProxies } from '@/composables/renderProxies'
 import { prettyBytesHelper } from '@/helper/utils'
