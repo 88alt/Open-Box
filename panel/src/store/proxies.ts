@@ -57,7 +57,15 @@ import {
   directTestUrl,
 } from './settings'
 import { initSmartWeights } from './smart'
-import { loadLatencyHistory, reportLatencyTimeouts, syncLatencyHistory } from '@/store/latencyHistory'
+import {
+  commitLatencySuccesses,
+  insertLocalLatency,
+  latencyHistory,
+  latestSampleTimes,
+  loadLatencyHistory,
+  reportLatencyTimeouts,
+  syncLatencyHistory,
+} from '@/store/latencyHistory'
 
 export const proxiesFilter = ref('')
 export const proxiesTabShow = useStorage<PROXY_TAB_TYPE>(
@@ -201,10 +209,17 @@ export const getTestUrl = (groupName?: string) => {
   return proxyNode?.testUrl || speedtestUrlWithDefault.value
 }
 
+// 对齐上游 v0.1.500:后端的延迟历史里有这个节点的记录时,以它最新的一笔为准(0 = 超时),
+// 没有记录才看内核的 history。内核对「最近一次测速失败」和「刚重启」的节点都回空 history,
+// 只看内核的话,节点过一段时间就整片变灰。节点组按当前选中的节点取。
+// 例外:「独立延迟测试」(非 sing-box)按测速地址分开记,后端历史不分地址,只看内核。
 export const getLatencyByName = (proxyName: string, groupName?: string) => {
-  const history = getHistoryByName(proxyName, groupName)
+  const perUrl = independentLatencyTest.value && !isSingBox.value
+  const recorded = perUrl ? undefined : last(latencyHistory.value[getNowProxyNodeName(proxyName)])
 
-  return getLatencyFromHistory(history)
+  if (recorded) return recorded.delay
+
+  return getLatencyFromHistory(getHistoryByName(proxyName, groupName))
 }
 
 export const getProxyProviderName = (proxyName: string) => {
@@ -432,7 +447,8 @@ export const isUrlTestGroupStale = (groupName: string) => {
     return false
   }
 
-  return getLatencyByName(group.now) === NOT_CONNECTED
+  // 判的是内核现在的状态,不用服务端历史
+  return getLatencyFromHistory(getHistoryByName(group.now)) === NOT_CONNECTED
 }
 
 // 看到这种组就替它强制重测一次(/group/<name>/delay):内核测完会立刻重新择优,
@@ -625,15 +641,19 @@ export const proxyLatencyTest = async (
   url = speedtestUrlWithDefault.value,
   timeout = speedtestTimeout.value,
 ) => {
+  const target = getNowProxyNodeName(proxyName)
+  const before = latestSampleTimes([target])
   const res = await latencyTestForSingle(proxyName, url, timeout)
   await fetchProxies()
 
   if (res.status !== 200) {
     // 超时也是一次结果:sing-box 超时会把这个节点的 history 直接删掉(不是记 0),服务端读内核
     // 什么都记不到——面板自己知道是超时,报上去(灰点、写「超时」)
-    void reportLatencyTimeouts([getNowProxyNodeName(proxyName)])
+    void reportLatencyTimeouts([target])
   } else {
-    void syncLatencyHistory()
+    // 「拒绝」出站固定回 0,不算成功结果
+    const successes = res.data.delay > NOT_CONNECTED ? [{ name: target, delay: res.data.delay }] : []
+    void commitLatencySuccesses(successes, before)
   }
 
 }
@@ -646,8 +666,10 @@ const setHistory = (proxyName: string, delay: number) => {
     time: now.toISOString(),
     delay,
   })
-  // 超时要自己报给服务端(内核那边不会有记录);成功的等这一批测完 sync 一次
-  if (delay === NOT_CONNECTED) void reportLatencyTimeouts([getNowProxyNodeName(proxyName)], now.toISOString())
+  // 超时要自己报给服务端(内核那边不会有记录);成功的先本地记上,等这一批测完再提交
+  const target = getNowProxyNodeName(proxyName)
+  if (delay === NOT_CONNECTED) void reportLatencyTimeouts([target], now.toISOString())
+  else insertLocalLatency(target, delay, now.toISOString())
 }
 
 const TIP_KEY = 'testLatencyOneByOneWithTip'
@@ -664,6 +686,8 @@ const testLatencyOneByOneWithTip = async (
   let testFailed = 0
   // 失败原因归类:内核 delay 接口超时回 504 / 「Timeout」,其余都算连接失败
   const results: { ok: boolean; reason?: string }[] = []
+  const before = latestSampleTimes(nodes.map((name) => getNowProxyNodeName(name)))
+  const successes: { name: string; delay: number }[] = []
   // 开始时前面已经有测速在跑(名额被占着):这一批要排队,进度提示换成「已排队」的说法
   const queued = limiter.activeCount + limiter.pendingCount > 0
 
@@ -680,6 +704,7 @@ const testLatencyOneByOneWithTip = async (
         } else {
           results.push({ ok: true })
           setHistory(name, res.data.delay)
+          if (res.data.delay > NOT_CONNECTED) successes.push({ name: getNowProxyNodeName(name), delay: res.data.delay })
         }
         testDone++
         showNotification({
@@ -696,8 +721,8 @@ const testLatencyOneByOneWithTip = async (
       }),
     ),
   )
-  // 这一批测完让服务端读一次内核,成功的结果进时间线
-  void syncLatencyHistory()
+  // 这一批测完提交成功的结果,让它们进时间线
+  void commitLatencySuccesses(successes, before)
   const reasons = summarizeLatencyReasons(results)
   showNotification({
     content: testFailed ? 'testFinishedReasonsTip' : 'testFinishedResultTip',
@@ -778,13 +803,21 @@ export const proxyGroupLatencyTest = async (proxyGroupName: string) => {
       })
     }
   }
+  const before = latestSampleTimes(all.map((name) => getNowProxyNodeName(name)))
   await fetchProxyGroupLatencyAPI(proxyGroupName, url, timeout)
   await fetchProxies()
 
   const total = all.length
-  const failedNames = all.filter((name) => getLatencyByName(name, proxyGroupName) === NOT_CONNECTED)
-  // 整组测完还没有结果的就是这次超时的成员(内核超时会删掉它的 history),报给服务端;成功的让服务端读一次内核
-  void reportLatencyTimeouts(failedNames.map((name) => getNowProxyNodeName(name))).then(() => syncLatencyHistory())
+  // 这次整组测速的结果只能看内核:服务端历史里这时还是测速前的旧值
+  const kernelResults = all.map((name) => ({
+    name: getNowProxyNodeName(name),
+    delay: getLatencyFromHistory(getHistoryByName(name, proxyGroupName)),
+  }))
+  const failedNames = kernelResults.filter((r) => r.delay === NOT_CONNECTED).map((r) => r.name)
+  // 整组测完内核里没有结果的就是这次超时的成员(内核超时会清掉它的 history),报给服务端;成功的另行提交
+  void reportLatencyTimeouts(failedNames).then(() =>
+    commitLatencySuccesses(kernelResults.filter((r) => r.delay > NOT_CONNECTED), before),
+  )
   const testFailed = failedNames.length
 
   showNotification({

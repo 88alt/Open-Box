@@ -1,5 +1,6 @@
 import { fetchLatencyHistory, fetchLatencyHistoryVersion, postLatencySamples, syncLatencyHistory as syncLatencyHistoryAPI } from '@/api/openbox'
 import { NOT_CONNECTED } from '@/constant'
+import { last } from 'lodash'
 import { ref } from 'vue'
 
 // 延迟标签悬停要看最近 10 次结果。sing-box 每个节点只保留最新一次,所以由面板服务端攒
@@ -44,8 +45,10 @@ export const syncLatencyHistory = async () => {
   try {
     const { history } = await syncLatencyHistoryAPI()
     if (mine === loadSeq && history && typeof history === 'object') latencyHistory.value = history
+    return history
   } catch {
     // 同步失败下次拉节点数据时也会补上
+    return undefined
   }
 }
 
@@ -57,8 +60,7 @@ const insertLocal = (name: string, sample: LatencySample) => {
   while (next.length > MAX_LATENCY_HISTORY) next.shift()
   latencyHistory.value = { ...latencyHistory.value, [name]: next }
 }
-export const reportLatencyTimeouts = async (names: string[], time = new Date().toISOString()) => {
-  const samples = names.filter(Boolean).map((name) => ({ name, time, delay: NOT_CONNECTED }))
+const reportLatencySamples = async (samples: (LatencySample & { name: string })[]) => {
   if (!samples.length) return
   for (const s of samples) insertLocal(s.name, { time: s.time, delay: s.delay })
   try {
@@ -67,6 +69,30 @@ export const reportLatencyTimeouts = async (names: string[], time = new Date().t
   } catch {
     // 报不上去也不影响本地这一笔
   }
+}
+export const reportLatencyTimeouts = (names: string[], time = new Date().toISOString()) =>
+  reportLatencySamples(names.filter(Boolean).map((name) => ({ name, time, delay: NOT_CONNECTED })))
+
+// 手动测速前记下每个节点最新那笔的时间,测完用它判断服务端有没有收到新结果
+export const latestSampleTimes = (names: string[]) =>
+  new Map(names.map((name) => [name, last(latencyHistory.value[name])?.time]))
+
+// 手动测成功:圆点以服务端历史为准,所以先本地记一笔马上更新显示
+export const insertLocalLatency = (name: string, delay: number, time = new Date().toISOString()) =>
+  insertLocal(name, { time, delay })
+
+// 让服务端读内核;读完仍没有新记录的节点(服务端读不到这个内核时),把结果直接报上去,免得显示退回旧值
+export const commitLatencySuccesses = async (
+  results: { name: string; delay: number }[],
+  before: Map<string, string | undefined>,
+) => {
+  const time = new Date().toISOString()
+  for (const r of results) insertLocal(r.name, { time, delay: r.delay })
+  const history = await syncLatencyHistory()
+  if (!history) return
+  await reportLatencySamples(
+    results.filter((r) => last(history[r.name])?.time === before.get(r.name)).map((r) => ({ ...r, time })),
+  )
 }
 
 // 最近 N 次,新的在前
