@@ -69,7 +69,7 @@
               {{ $t('cfSkipped', { n: set.skipped }) }}
             </p>
           </div>
-          <div class="col-start-2 flex shrink-0 items-center gap-1">
+          <div class="col-start-2 flex shrink-0 items-center app-inline-gap">
             <button
               type="button"
               role="switch"
@@ -105,7 +105,7 @@
             </button>
             <button
               type="button"
-              class="btn btn-ghost btn-xs btn-square text-error"
+              class="btn btn-ghost btn-xs btn-square hover:text-error"
               :disabled="busy || loading"
               :aria-label="$t('cfDelete')"
               v-tip="$t('cfDelete')"
@@ -247,7 +247,7 @@
       <template #footer>
         <button
           type="button"
-          class="btn btn-ghost"
+          class="btn btn-sm"
           :disabled="busy"
           @click="editorOpen = false"
         >
@@ -255,7 +255,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-ghost"
+          class="btn btn-sm"
           :disabled="busy || !form.sourceUrl.trim()"
           @click="fetchSource('update')"
         >
@@ -269,7 +269,7 @@
         <button
           type="submit"
           form="content-filter-editor"
-          class="btn btn-primary"
+          class="btn btn-sm btn-primary"
           :disabled="!canSave"
         >
           <span
