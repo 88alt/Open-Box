@@ -66,6 +66,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/contentfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/controllerproxy"
 	"github.com/timeflysoon/Open-Box/backend/internal/core"
+	"github.com/timeflysoon/Open-Box/backend/internal/corewatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploykernel"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploystate"
 	"github.com/timeflysoon/Open-Box/backend/internal/diagnostics"
@@ -360,6 +361,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 服务控制:只通过系统自带的服务管理器(OpenWrt init.d / systemd)操作 sing-box
 	initKind := system.DetectInitHere()
 	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+	// 内核看门狗(v0.1.495):面板侧独立观察内核是否反复退出。适配成 corewatch.Controller,
+	// 复用服务管理器读到的运行状态与运行时长(读不到时长就当作「不知道」,不计入稳定运行)。
+	coreWatch := corewatch.New(coreWatchController{svc: svcCtl, name: cfg.CoreService}, corewatch.Options{Log: log})
 	conflictDetector := &system.ConflictDetector{
 		Svc: svcCtl, Exclude: []string{cfg.CoreService, cfg.PanelService},
 		Exists: func(p string) bool { _, err := os.Stat(p); return err == nil },
@@ -385,6 +389,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 容器自检:只在 Docker 里跑时返回,不在容器里返回 nil(状态里就不出现 container)
 		Container: func(ctx context.Context) *system.ContainerCheck {
 			return system.ProbeContainer(ctx, system.ExecRunnerCap(64), firstLANIP(), "")
+		},
+		// 内核看门狗(v0.1.495):内核在短时间内反复退出时暂停自动回收并给出原因
+		CoreWatch: func() *serviceapi.CoreWatchStatus {
+			if coreWatch == nil {
+				return nil
+			}
+			st := coreWatch.Status()
+			return &serviceapi.CoreWatchStatus{Tripped: st.Tripped, Crashes: st.Crashes, Since: st.Since, LastError: st.LastError}
 		},
 	})
 	// 订阅保存 / 刷新后的 applied:与服务状态的 pendingRestart 同一个判断(内核在跑才算,判断不了当作没有)
@@ -1512,9 +1524,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		done := make(chan struct{})
 		go func() { defer close(done); subs.NewScheduler(subsSvc).Run(ctx) }()
 		go bandwidthSvc.Loop(ctx)
+		// 内核看门狗(v0.1.495):独立观察内核是否反复退出;ctx 取消即退出
+		watchDone := make(chan struct{})
+		go func() { defer close(watchDone); coreWatch.Run(ctx) }()
 		nqDone := make(chan struct{})
 		go func() { defer close(nqDone); nqSvc.Run(ctx) }() // 退出前会再写一次盘,要等它
-		return func() { wait(); <-done; <-nqDone }
+		return func() { wait(); <-done; <-nqDone; <-watchDone }
 	}
 
 	// 再加一项:定时读内核把自动择优组测出的新结果记进延迟历史(只读内核、只在有新结果时写盘)

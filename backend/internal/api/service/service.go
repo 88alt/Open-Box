@@ -56,6 +56,8 @@ type Deps struct {
 	// Container 返回容器自检结果;为空 = 不探测(服务状态里不出现 container)。
 	// 只在 Docker 里跑时由 main.go 接上 system.ProbeContainer。
 	Container func(ctx context.Context) *system.ContainerCheck
+	// CoreWatch 返回看门狗状态;为空 = 不观察。只在判定为「反复退出」时才写进响应。
+	CoreWatch func() *CoreWatchStatus
 }
 
 // Register 把接口挂到 mux 上。
@@ -120,6 +122,17 @@ type statusResponse struct {
 	// 在 Docker 容器里跑时才有:容器自检结果(Docker 卡片与「系统提示」的容器告警都用它)。
 	// 不在容器里就是不出现这个键,前端按没有处理。
 	Container *system.ContainerCheck `json:"container,omitempty"`
+	// 内核看门狗(v0.1.495):内核在短时间内反复退出时,tripped=true 并带可读原因。
+	// 没接看门狗(或内核一直稳定)时不出现这个键。
+	CoreWatch *CoreWatchStatus `json:"coreWatch,omitempty"`
+}
+
+// CoreWatchStatus 是内核看门狗的对外状态(对齐上游 v0.1.495 的提示口径)。
+type CoreWatchStatus struct {
+	Tripped   bool   `json:"tripped"`
+	Crashes   int    `json:"crashes"`
+	Since     string `json:"since,omitempty"`
+	LastError string `json:"lastError,omitempty"`
 }
 
 type pending struct {
@@ -172,6 +185,12 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 	// 容器自检:只在容器里跑时才有(不在容器里 ProbeContainer 返回 nil,这个键就不出现)
 	if d.Container != nil {
 		resp.Container = d.Container(r.Context())
+	}
+	// 内核看门狗:只在真的判定「反复退出」时才带上,免得每个响应都多一个空对象
+	if d.CoreWatch != nil {
+		if w := d.CoreWatch(); w != nil && w.Tripped {
+			resp.CoreWatch = w
+		}
 	}
 	httpx.JSON(w, http.StatusOK, resp)
 }
