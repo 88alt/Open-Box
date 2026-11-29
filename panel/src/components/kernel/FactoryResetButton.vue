@@ -1,17 +1,25 @@
 <template>
-  <!-- 恢复出厂设置:标题行右上角的红色警示图标,点开是确认弹窗(对齐 v0.1.317:标题 + 两段说明 +
+  <!-- 恢复出厂设置:最上面页签栏最右边的红色警示图标(带底色的方形按钮,与上游 v0.1.500 一致:btn btn-sm btn-square text-error),点开是确认弹窗(对齐 v0.1.317:标题 + 两段说明 +
        「取消 / 确定(7)」,确定要倒数 7 秒才能点)。
        后端 POST /api/openbox/factory-reset:整张表清空(订阅、节点、分流、面板设置、背景图、
        面板密码、登录会话)、统计清零、按随包默认重新播种、内核停掉。不可恢复。 -->
   <div class="inline-flex">
     <button
       type="button"
-      class="btn btn-ghost btn-circle btn-sm text-error"
+      class="btn btn-sm btn-square text-error"
       v-tip="$t('factoryReset')"
+      :disabled="busy"
       :aria-label="$t('factoryReset')"
       @click="open = true"
     >
-      <ExclamationTriangleIcon class="h-4 w-4" />
+      <span
+        v-if="busy"
+        class="loading loading-spinner loading-xs"
+      />
+      <ExclamationTriangleIcon
+        v-else
+        class="h-4 w-4"
+      />
     </button>
 
     <DialogWrapper
