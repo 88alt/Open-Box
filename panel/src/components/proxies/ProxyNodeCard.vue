@@ -77,7 +77,7 @@ import { smartWeightsMap } from '@/store/smart'
 import { twMerge } from 'tailwind-merge'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { nodeScore } from '@/store/nodeScore'
+import { nodeScore, useNodeScores } from '@/store/nodeScore'
 import LatencyTag from './LatencyTag.vue'
 import ProxyIcon from './ProxyIcon.vue'
 
@@ -99,6 +99,10 @@ const DARK_HOVER_THEMES = new Set([
   'abyss',
   'silk',
 ])
+
+// 节点标签上的「延迟 | 评分」:卡片在页面上期间订阅共享的评分轮询(对齐上游 v0.1.500,
+// 上游是标签自己订阅,订阅管理页 / 代理页 / 任何放节点卡片的地方都有评分)
+useNodeScores()
 
 const { t } = useI18n()
 const props = defineProps<{
