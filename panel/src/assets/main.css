@@ -1166,6 +1166,7 @@ dialog .overflow-y-scroll,
 }
 #app-content .seg-copy > *,
 #app-content .seg-copy-menu > li > * {
+  white-space: nowrap;
   box-shadow: none !important;
   color: var(--seg-fg) !important;
   background: transparent !important;
