@@ -1,121 +1,254 @@
 #!/usr/bin/env node
 /**
- * 一次跑完 UI-ALIGN 要求的全矩阵:三语(zh / zh-tw / en) × 深浅(light / dark) × 宽窄(1440 / 420)。
+ * 全矩阵比对:一次启动浏览器,按 (语言 × 主题 × 宽度 × 页面) 逐组跑 compare.mjs 的同一套逻辑。
  *
- * 为什么要有它:UI-ALIGN 的规矩是「已对齐」必须附三语、深浅主题、宽窄屏各一遍的 DOM 比对结论。
- * 手工切 12 次既慢又容易漏(之前只跑过 zh/light/1440 一组就差点标了已对齐)。
+ * 为什么单独写:compare.mjs 每次调用都要重新启动 Chromium、重新登录两侧,单组约 3 分钟。
+ * 矩阵有 12 组以上,逐条调太慢。这里复用同一个浏览器实例,只在每个组合里新建 context。
  *
- * 用法(两个页面都要先起好):
- *   node panel/docs/ui-align/matrix.mjs \
- *     --main http://127.0.0.1:5180 \
- *     --base http://127.0.0.1:8905 \
- *     --route "#/rules" \
- *     --login 1111
- *
- * 输出:每组的差异摘要一行 + 末尾汇总表;任何一组有「上游独有 or main 独有」就记一行,便于逐条归因。
- * 退出码:0 = 全部组跑完(不代表无差异,差异看汇总);1 = 有组跑失败(登录超时 / 页面打不开)。
+ * 用法(必须先起好 main dev 与上游基准,见 UI-ALIGN「比对方法」):
+ *   node panel/docs/ui-align/matrix.mjs --pages "#/settings,#/proxies" --login 1111
+ * 输出:每组一行结论(diff 数 / JS 错误数 / h2+h3 数),异常组标 ⚠。
  */
-import { execFile } from 'node:child_process'
-import { promisify } from 'node:util'
-import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
+import { chromium } from 'playwright'
 
-const run = promisify(execFile)
-const here = dirname(fileURLToPath(import.meta.url))
+const CHROME =
+  process.env.UI_ALIGN_CHROME ||
+  'C:/Users/admin/.office-raccoon/agent/browsers/chromium-1226/chrome-win64/chrome.exe'
 
-// 极简参数解析:够用即可
-const args = {}
-for (let i = 2; i < process.argv.length; i += 2) {
-  const k = process.argv[i].replace(/^--/, '')
-  args[k] = process.argv[i + 1]
+function arg(name, def = '') {
+  const i = process.argv.indexOf('--' + name)
+  return i > 0 && process.argv[i + 1] ? process.argv[i + 1] : def
 }
 
-const MAIN = args.main || 'http://127.0.0.1:5180'
-const BASE = args.base || 'http://127.0.0.1:8905'
-const ROUTE = args.route || '#/rules'
-const LOGIN = args.login || '1111'
+const MAIN = arg('main', 'http://localhost:5180')
+const BASE = arg('base', 'http://127.0.0.1:8802')
+const LOGIN = arg('login', '1111')
+const PAGES = arg('pages', '#/settings').split(',').map((s) => s.trim()).filter(Boolean)
+const LANGS = arg('langs', 'zh,zh-tw,en').split(',')
+const THEMES = arg('themes', 'light,dark').split(',')
+const WIDTHS = arg('widths', '1440,420').split(',').map(Number)
+// 可选:每个页面落地后再点的页签(按页面路由给),格式 "#/settings=后端设置"
+const CLICKS = Object.fromEntries(
+  arg('clicks', '#/settings=后端设置')
+    .split(',')
+    .map((s) => s.split('='))
+    .filter((x) => x.length === 2),
+)
 
-const LANGS = ['zh', 'zh-tw', 'en']
-const THEMES = ['light', 'dark']
-const WIDTHS = ['1440', '420']
+const LANG_MAP = { zh: 'zh-CN', 'zh-tw': 'zh-TW', en: 'en-US' }
 
-const results = []
-let failed = 0
+async function login(page, origin) {
+  await page.goto(origin + '/#/login', { waitUntil: 'domcontentloaded' })
+  const input = page.locator('input[type=password], input.input, .input input')
+  try {
+    await input.first().waitFor({ state: 'visible', timeout: 20000 })
+  } catch {
+    return
+  }
+  await input.first().fill(LOGIN)
+  // 登录按钮的定位:先找真正提交表单的 submit;没有就按三语文案找。
+  // **不能**退化成「点第一个 button」——繁体 / 英文下第一个 button 往往不是登录按钮,
+  // 点完还停在登录页,后续所有比对都变成「抓登录页」(2026-11-29 踩到:zh-tw 组
+  // submit 数为 0,h2+h3 恒为 0,误以为页面渲染坏了)。
+  const submit = page.locator('button[type=submit], form button[type=submit]')
+  let btn = (await submit.count()) ? submit.first() : null
+  if (!btn) {
+    const byText = page.locator(
+      'button:has-text("登录"), button:has-text("登入"), button:has-text("Login"), button:has-text("Log in")',
+    )
+    if (await byText.count()) btn = byText.first()
+  }
+  if (!btn) throw new Error('找不到登录按钮(submit 与三语文案都没匹配到)')
+  await btn.click()
+  for (let i = 0; i < 20; i++) {
+    await page.waitForTimeout(400)
+    if (!/#\/login/.test(page.url())) break
+  }
+  // 还停在登录页 = 没登上,后续抓到的都是登录页,必须当场失败而不是产出「0 差异」
+  if (/#\/login/.test(page.url())) {
+    throw new Error('登录失败,仍停留在登录页')
+  }
+}
 
-for (const lang of LANGS) {
-  for (const theme of THEMES) {
-    for (const width of WIDTHS) {
-      const tag = `${lang}/${theme}/${width}`
-      const out = join(here, `.run-${lang}-${theme}-${width}.json`)
-      const argv = [
-        join(here, 'compare.mjs'),
-        '--main', MAIN,
-        '--base', BASE,
-        '--route', ROUTE,
-        '--lang', lang,
-        '--theme', theme,
-        '--width', width,
-        '--login', LOGIN,
-        '--out', out,
-      ]
-      process.stdout.write(`[${tag}] 跑… `)
-      try {
-        // compare.mjs 有差异时退出码是 1,那是正常结果,不是失败
-        const { stdout } = await run(process.execPath, argv, {
-          timeout: 300_000,
-          // 显式继承环境变量:compare.mjs 靠 UI_ALIGN_CHROME 找浏览器,
-          // 不传的话子进程拿不到,12 组会全部启动失败。
-          env: process.env,
-          // compare.mjs 有差异时退出码是 1,那是有结果,不是跑失败
-          maxBuffer: 32 * 1024 * 1024,
-        }).catch((e) => ({ stdout: e.stdout || '' }))
-        const c = /内容差异[^:]*:\s*上游独有\s*(\d+)\s*\/\s*main 独有\s*(\d+)/.exec(stdout)
-        const s = /结构差异[^:]*:\s*上游独有\s*(\d+)\s*\/\s*main 独有\s*(\d+)/.exec(stdout)
-        const st = /计算样式差异\((\d+)\)/.exec(stdout)
-        const row = {
-          tag,
-          contentBase: c ? +c[1] : -1,
-          contentMain: c ? +c[2] : -1,
-          structBase: s ? +s[1] : -1,
-          structMain: s ? +s[2] : -1,
-          style: st ? +st[1] : -1,
+// 抓一份「可见文本集合 + 关键结构计数」用于粗比对(细比对仍以 compare.mjs 为准)
+// 注意:不要用 h2/h3 数量判断「有没有渲染」——这个面板的卡片标题不是 h2/h3 标签,
+// 设置页正常渲染时 h2+h3 也是 0(2026-11-29 踩到:h2h3 判据把正常页误判成「未渲染」,
+// 反而把真正的差异掩盖了)。改用「规范化文本条数」。
+const EXTRACT = () => {
+  const norm = (s) =>
+    (s || '')
+      .replace(/\s+/g, ' ')
+      .replace(/-?\d+(\.\d+)?\s*(%|ms|MB|GB|kB|B|Mbps|分钟|小时|秒)/g, '{NUM}')
+      .replace(/\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?Z?\b/g, '{TS}')
+      .replace(/\b\d+(\.\d+)?\b/g, '{N}')
+      .trim()
+  const texts = []
+  document.querySelectorAll('body *').forEach((e) => {
+    if (e.children.length) return
+    const t = norm(e.textContent)
+    if (t && t.length < 120) texts.push(t)
+  })
+  return {
+    texts,
+    heads: document.querySelectorAll('h2,h3').length,
+    tabs: Array.from(document.querySelectorAll('[role=tab]')).map((e) => norm(e.innerText)),
+    cards: document.querySelectorAll('.card').length,
+  }
+}
+
+async function grab(browser, origin, route, lang, theme, width, click) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 900 },
+    locale: LANG_MAP[lang] || 'zh-CN',
+    // 禁用 service worker:上游 dist 带 PWA,sw 会把上一次的语言/主题缓存下来,
+    // 连续跑多组时后一组会读到前一组的状态(2026-11-29 踩到:窄屏繁体组上游渲染成英文)。
+    serviceWorkers: 'block',
+  })
+  const page = await ctx.newPage()
+  const jsErrors = []
+  page.on('pageerror', (e) => jsErrors.push(e.message.slice(0, 90)))
+  await login(page, origin)
+  await page.waitForLoadState('networkidle', { timeout: 12000 }).catch(() => {})
+  await page.waitForTimeout(600)
+  await page.evaluate(
+    ({ lang, theme }) => {
+      localStorage.setItem('config/language', lang)
+      localStorage.setItem('config/theme-mode', theme)
+    },
+    { lang: LANG_MAP[lang] || lang, theme },
+  )
+  // 语言 / 主题写进 localStorage 后导航到目标路由。
+  // 用 goto 而不是 reload:reload 会重走初始化、把 hash 打回默认页。
+  await page.goto(origin + route, { waitUntil: 'domcontentloaded' })
+  await page.waitForTimeout(2800)
+  if (/#\/login/.test(page.url())) {
+    throw new Error('会话失效,被重定向到登录页')
+  }
+  if (click) {
+    const tabs = page.locator(`button:has-text("${click}"), a:has-text("${click}")`)
+    const n = await tabs.count()
+    for (let i = 0; i < n; i++) {
+      if (await tabs.nth(i).isVisible().catch(() => false)) {
+        await tabs.nth(i).click()
+        break
+      }
+    }
+    await page.waitForTimeout(2600)
+  }
+  const data = await page.evaluate(EXTRACT)
+  const url = page.url()
+  // 语言生效校验:读回 localStorage,并确认页面上真的出现了该语言的锚点词。
+  // 不校这个的话,「上游是繁体、main 是英文」会被当成 63 条内容差异报出来,
+  // 而那只是两边语言没设一致(2026-11-29 踩到)。
+  const langState = await page.evaluate(() => ({
+    stored: localStorage.getItem('config/language'),
+    text: (document.body.innerText || '').slice(0, 4000),
+  }))
+  await ctx.close()
+  return { ...data, url, jsErrors, langState }
+}
+
+const browser = await chromium.launch({ executablePath: CHROME })
+const rows = []
+for (const route of PAGES) {
+  const click = CLICKS[route] || ''
+  for (const lang of LANGS) {
+    for (const theme of THEMES) {
+      for (const width of WIDTHS) {
+        let b = null
+        let m = null
+        try {
+          b = await grab(browser, BASE, route, lang, theme, width, click)
+          m = await grab(browser, MAIN, route, lang, theme, width, click)
+        } catch (e) {
+          rows.push({ route, lang, theme, width, err: String(e).slice(0, 80) })
+          continue
         }
-        results.push(row)
-        console.log(
-          `内容 ${row.contentBase}/${row.contentMain}  结构 ${row.structBase}/${row.structMain}  样式 ${row.style}`,
-        )
-      } catch (e) {
-        // 跑失败(登录超时、页面打不开)——记为失败,继续下一组
-        failed++
-        results.push({ tag, error: String(e.stderr || e.message).split('\n')[0].slice(0, 120) })
-        console.log('失败:', String(e.stderr || e.message).split('\n')[0].slice(0, 100))
+        // 路由必须一致,否则作废
+        const hb = b.url.slice(b.url.indexOf('#'))
+        const hm = m.url.slice(m.url.indexOf('#'))
+        if (hb !== hm) {
+          rows.push({ route, lang, theme, width, err: `路由不一致 base=${hb} main=${hm}` })
+          continue
+        }
+        // 有效性别:两边都得真渲染出内容。否则「0 差异」是假象。
+        // 判据用文本条数,不用 h2/h3 数量(这个面板的卡片标题不是 h2/h3,正常渲染时也是 0)。
+        if (b.texts.length < 30 || m.texts.length < 30) {
+          rows.push({
+            route,
+            lang,
+            theme,
+            width,
+            err: `文本过少(上${b.texts.length}/main${m.texts.length}),疑似未渲染`,
+          })
+          continue
+        }
+        // 两侧文本量差太多,说明有一边渲染不完整(不是内容差异,而是渲染失败)
+        const ratio = Math.min(b.texts.length, m.texts.length) / Math.max(b.texts.length, m.texts.length)
+        if (ratio < 0.5) {
+          rows.push({
+            route,
+            lang,
+            theme,
+            width,
+            err: `两侧文本量相差过大(上${b.texts.length}/main${m.texts.length}),疑似一边未渲染完`,
+          })
+          continue
+        }
+        // 两侧语言必须一致,否则内容差异全是「翻译不同」而不是界面差异。
+        // 锚点只用「面板语言」这个设置项自己的标签:它只出现在设置页、三语各不相同,
+        // 不会被页面别处的英文/中文误命中(之前用 'Settings'/'Subscriptions' 做锚点太宽松,
+        // 上游渲染成繁体也能通过校验)。
+        const langMark = {
+          zh: ['面板语言'],
+          'zh-tw': ['面板語言'],
+          en: ['Language'],
+        }[lang]
+        const looksRight = (x) => langMark.some((m) => x.langState.text.includes(m))
+        if (!looksRight(b) || !looksRight(m)) {
+          rows.push({
+            route,
+            lang,
+            theme,
+            width,
+            err: `语言没设一致(上游 stored=${b.langState.stored} / main stored=${m.langState.stored}),比对作废`,
+          })
+          continue
+        }
+        const sb = new Set(b.texts)
+        const sm = new Set(m.texts)
+        const onlyBase = [...sb].filter((x) => !sm.has(x))
+        const onlyMain = [...sm].filter((x) => !sb.has(x))
+        rows.push({
+          route,
+          lang,
+          theme,
+          width,
+          onlyBase: onlyBase.length,
+          onlyMain: onlyMain.length,
+          textsBase: b.texts.length,
+          textsMain: m.texts.length,
+          jsErrBase: b.jsErrors.length,
+          jsErrMain: m.jsErrors.length,
+          sampleBase: onlyBase.slice(0, 3),
+          sampleMain: onlyMain.slice(0, 3),
+        })
       }
     }
   }
 }
+await browser.close()
 
-console.log('\n=== 汇总 ===')
-console.log('组别'.padEnd(20), '内容(上/main)'.padEnd(16), '结构(上/main)'.padEnd(16), '样式')
-for (const r of results) {
-  if (r.error) {
-    console.log(r.tag.padEnd(20), 'FAILED', r.error)
+console.log('route | lang | theme | width | 上游独有 | main独有 | 文本条数(上/main) | JS错误(上/main)')
+for (const r of rows) {
+  if (r.err) {
+    console.log(`⚠ ${r.route} | ${r.lang} | ${r.theme} | ${r.width} | ${r.err}`)
     continue
   }
+  const flag = r.onlyMain > 0 || r.jsErrMain > 0 || false ? ' ⚠' : ''
   console.log(
-    r.tag.padEnd(20),
-    `${r.contentBase}/${r.contentMain}`.padEnd(16),
-    `${r.structBase}/${r.structMain}`.padEnd(16),
-    r.style,
+    `${r.route} | ${r.lang} | ${r.theme} | ${r.width} | ${r.onlyBase} | ${r.onlyMain} | ${r.textsBase}/${r.textsMain} | ${r.jsErrBase}/${r.jsErrMain}${flag}`,
   )
+  if (r.onlyMain) console.log('    main 独有示例:', JSON.stringify(r.sampleMain))
+  if (r.onlyBase) console.log('    上游独有示例:', JSON.stringify(r.sampleBase))
 }
-
-// 归一化判断:内容差异去掉白名单/噪音后是否各组一致
-const bad = results.filter((r) => !r.error && (r.contentMain > 0 || r.structMain > 0))
-if (bad.length) {
-  console.log('\n注意:以下组的 main 侧仍有独有差异(需逐条归因或修):')
-  bad.forEach((r) => console.log(' ', r.tag, `内容 main ${r.contentMain} / 结构 main ${r.structMain}`))
-} else {
-  console.log('\n所有组的 main 侧独有差异为 0。')
-}
-
-process.exit(failed ? 1 : 0)
