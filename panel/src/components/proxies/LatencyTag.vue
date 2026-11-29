@@ -39,7 +39,7 @@
         aria-hidden="true"
       >|</span>
       <span
-        :class="['flex h-full items-center justify-center px-1.5 font-semibold', scoreColor]"
+        :class="['flex h-full items-center justify-center px-1.5', scoreColor]"
         :title="$t('nodeScoreTipLabel')"
       >
         <template v-if="hasScore">{{ scoreText }}</template>
