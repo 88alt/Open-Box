@@ -444,6 +444,15 @@ body:has(.sortable-chosen) * {
   @apply border-separate border-spacing-0;
 }
 
+/* 表格行与行之间的分割线(上游 v0.1.500 同一条全局规则):tbody 里除最后一行外,每个单元格带 1px 底边。
+   上面 @utility table 把 tr/th/td 的边框清零,这里再单独补回底边;颜色取 --app-table-divider。 */
+.table {
+  --app-table-divider: var(--app-divider-color, color-mix(in srgb, var(--color-base-content) 14%, transparent));
+}
+.table > tbody > tr:not(:last-child, .connection-table-spacer) > :is(th, td) {
+  border-bottom: 1px solid var(--app-table-divider);
+}
+
 @utility modal {
   @apply max-md:bg-transparent! max-md:backdrop-blur-sm max-md:transition-[backdrop-filter];
 }
