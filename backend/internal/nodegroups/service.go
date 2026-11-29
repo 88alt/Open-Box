@@ -73,7 +73,14 @@ type Service struct {
 	core   Core
 	cat    Catalog
 	chains Chains
+	// onRenamed 在组名改了之后被调(可为 nil),把选中项快照里的旧组名迁到新组名。
+	// 用回调而不是直接依赖 mihomo 包,是为了让 nodegroups 不认识「选中项」这件事。
+	onRenamed func(renamed []Renamed)
 }
+
+// SetOnRenamed 设置「组名改了之后」的回调(main.go 用来同步选中项快照)。
+// 不做这是有意为之的兜底:回调为空时行为与以前完全一致。
+func (s *Service) SetOnRenamed(fn func(renamed []Renamed)) { s.onRenamed = fn }
 
 // New 创建服务。core 为 nil 时读写都返回 ErrCoreUnavailable;chains 可为 nil。
 func New(st *store.Store, c Core, cat Catalog, chains Chains) *Service {
@@ -480,6 +487,11 @@ func (s *Service) finish(ctx context.Context, norm []any, nodes []AvailableNode,
 
 	if err := s.st.Save(fileGroups, groupsFile{Groups: norm}); err != nil {
 		return nil, err
+	}
+	// 组名改了之后把选中项快照里的旧名字迁到新名字(v0.1.499 的持久化要求之一)。
+	// 放在保存成功之后:保存失败时组名没变,快照也不该动。
+	if len(renamed) > 0 && s.onRenamed != nil {
+		s.onRenamed(renamed)
 	}
 	return &SaveResult{OK: true, Groups: norm, Dropped: dropped, Dangling: dangling, Renamed: renamed}, nil
 }

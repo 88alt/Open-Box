@@ -675,6 +675,29 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 面板里各节点组的选中项:切换成功时存快照;装配时先问正在运行的 Mihomo,读不到再用快照。
 	selectionsStore := mihomo.SelectionsStore{Store: st}
+	// v0.1.499 持久化:节点组改名后,把选中项快照里的旧组名迁到新组名。
+	// 不接这个的话,改名后用户之前选的节点会白丢(新组名按默认第一项走),快照里还留一条
+	// 永远匹配不上的旧记录。以已有值为准,不覆盖用户在新名字下选过的。
+	groupsSvc.SetOnRenamed(func(renamed []nodegroups.Renamed) {
+		if len(renamed) == 0 {
+			return
+		}
+		cur := selectionsStore.Get()
+		if len(cur) == 0 {
+			return
+		}
+		pairs := make([][2]string, 0, len(renamed))
+		for _, r := range renamed {
+			pairs = append(pairs, [2]string{r.From, r.To})
+		}
+		next := mihomo.RenameSelections(cur, pairs)
+		if next == nil {
+			return
+		}
+		if err := selectionsStore.Set(next); err != nil {
+			log.Warn("组改名后同步选中项快照失败", "error", err)
+		}
+	})
 	kg := kernelgen.New(kernelgen.Deps{
 		Profiles: profileSvc, Groups: groupsSvc, Catalog: subsSvc, Lists: lists,
 		Secret:   gen.ClashSecret,

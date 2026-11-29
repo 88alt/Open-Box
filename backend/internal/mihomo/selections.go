@@ -134,3 +134,48 @@ func SelectionsToTags(now map[string]string, b BuiltinNames) map[string]any {
 	}
 	return out
 }
+
+// RenameSelections 把快照里的旧组名迁到新组名(节点组改名后用)。
+//
+// 为什么需要:快照是 {组名: 节点名}。组改名之后,旧名字那条记录就再也没人读得到——
+// 新组名第一次出现时按组里的默认第一项走,用户之前选的节点白丢了,还会在快照里留一条
+// 永远匹配不上的垃圾。v0.1.499 把「节点组改名后节点选择仍保留」列进持久化要求。
+//
+// 规则:
+//   - from → to 直接迁移,保留原来的节点名;
+//   - 如果 to 已经有值(用户改名后又在新名字下选过),**以已有值为准**,不覆盖;
+//   - 链式改名(a→b、b→c)按顺序处理,前一迁的结果会被后一迁继续带走;
+//   - 返回实际改了哪些(给日志用),没有变化返回 nil。
+//
+// 不做的事:不校验节点名在新组里是否还存在——那是装配时 ApplySelections 的职责
+// (它会在组里找不到该节点时退回默认),这里只负责「名字跟着组走」。
+func RenameSelections(sel map[string]any, pairs [][2]string) map[string]any {
+	if len(sel) == 0 || len(pairs) == 0 {
+		return nil
+	}
+	out := make(map[string]any, len(sel))
+	for k, v := range sel {
+		out[k] = v
+	}
+	changed := false
+	for _, p := range pairs {
+		from, to := p[0], p[1]
+		if from == "" || to == "" || from == to {
+			continue
+		}
+		v, ok := out[from]
+		if !ok {
+			continue
+		}
+		delete(out, from)
+		// 新名字已经有选择时保留它(用户明确选过的不被迁移覆盖)
+		if _, exists := out[to]; !exists {
+			out[to] = v
+		}
+		changed = true
+	}
+	if !changed {
+		return nil
+	}
+	return out
+}
