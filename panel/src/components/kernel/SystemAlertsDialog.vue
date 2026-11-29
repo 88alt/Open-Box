@@ -134,23 +134,3 @@ defineEmits<{ refresh: [] }>()
 
 const isOpen = defineModel<boolean>({ required: true })
 </script>
-
-<style scoped>
-/* 错误用主题的 error 色,警告用 warning 色(上游 v0.1.499 的 system-alert-* 三个类) */
-.system-alert-icon-error {
-  color: var(--color-error);
-}
-.system-alert-icon-warning {
-  color: var(--color-warning);
-}
-.system-alert-badge-error {
-  color: var(--color-error);
-  border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
-  background-color: color-mix(in oklab, var(--color-error) 12%, transparent);
-}
-.system-alert-badge-warning {
-  color: var(--color-warning);
-  border-color: color-mix(in oklab, var(--color-warning) 40%, transparent);
-  background-color: color-mix(in oklab, var(--color-warning) 12%, transparent);
-}
-</style>

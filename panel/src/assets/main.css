@@ -1493,6 +1493,27 @@ body[data-theme='forest'] #app-content .mobile-bottom-nav {
   background-color: var(--app-alert-warning-badge-bg);
   color: var(--app-alert-warning-badge-fg);
 }
+/* 系统提示对话框里的等级图标和等级徽标(上游 v0.1.500):颜色取 --app-alert-* 变量。
+   徽标要 !important:面板开了背景图时 custom-background 会把所有 .badge 刷成半透明 base-200,
+   不加权重浅红 / 浅橙底就被盖掉变成无底色 */
+.system-alert-icon-warning {
+  color: var(--app-alert-warning-fg);
+}
+.system-alert-icon-error {
+  color: var(--app-alert-error-fg);
+}
+#app-content .badge.system-alert-badge-warning,
+.badge.system-alert-badge-warning {
+  color: var(--app-alert-warning-fg) !important;
+  background-color: var(--app-alert-warning-bg) !important;
+  border: 1px solid var(--app-alert-warning-border) !important;
+}
+#app-content .badge.system-alert-badge-error,
+.badge.system-alert-badge-error {
+  color: var(--app-alert-error-fg) !important;
+  background-color: var(--app-alert-error-bg) !important;
+  border: 1px solid var(--app-alert-error-border) !important;
+}
 
 /* ---- 主题色与分隔线(对齐上游 v0.1.500) ---- */
 :root,
