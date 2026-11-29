@@ -7,8 +7,8 @@
     :title="$t(server ? 'serverEditTitle' : 'serverAddTitle')"
     box-class="w-full max-w-xl"
   >
-    <div class="flex flex-col gap-4 text-sm">
-      <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div class="app-card-gap flex flex-col text-sm">
+      <div class="app-card-gap grid grid-cols-1 md:grid-cols-2">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('serverNameLabel') }}</label>
           <input
