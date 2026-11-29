@@ -22,19 +22,20 @@
         class="text-base-content/20 h-4 w-4 shrink-0 cursor-not-allowed"
         v-tip="$t('routingPinnedNoDrag')"
       />
-      <CountryFlag
-        v-if="customPolicy.icon"
-        :code="customPolicy.icon"
-        :size="18"
-        :scale="customPolicy.iconScale"
-      />
-      <!-- 没设图标时留一个同样大小的空位,标题才对得齐 -->
-      <span
-        v-else
-        class="h-[18px] w-[18px] shrink-0"
-      />
       <div class="min-w-0 flex-1">
+        <!-- 与上游一致:图标和标题同在第一行,说明文字在下一行,从图标左边缘开始 -->
         <div class="flex items-center gap-2">
+          <CountryFlag
+            v-if="customPolicy.icon"
+            :code="customPolicy.icon"
+            :size="18"
+            :scale="customPolicy.iconScale"
+          />
+          <!-- 没设图标时留一个同样大小的空位,标题才对得齐 -->
+          <span
+            v-else
+            class="h-[18px] w-[18px] shrink-0"
+          />
           <span class="truncate text-base font-medium">{{ customPolicy.name }}</span>
           <span class="badge badge-ghost badge-sm shrink-0">{{ $t('routingCustomBadge') }}</span>
           <StatusBadge
@@ -44,7 +45,7 @@
             :off-text="$t('groupDisabledBadge')"
           />
         </div>
-        <div class="text-base-content/60 mt-0.5 truncate text-xs">
+        <div class="text-base-content/60 mt-0.5 truncate text-left text-xs">
           {{ customSummary }}
         </div>
       </div>
@@ -103,18 +104,18 @@
           :class="policy.enabled === false && 'opacity-50'"
         >
           <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
-          <CountryFlag
-            v-if="policy.icon"
-            :code="policy.icon"
-            :size="18"
-            :scale="policy.iconScale"
-          />
-          <span
-            v-else
-            class="h-[18px] w-[18px] shrink-0"
-          />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
+              <CountryFlag
+                v-if="policy.icon"
+                :code="policy.icon"
+                :size="18"
+                :scale="policy.iconScale"
+              />
+              <span
+                v-else
+                class="h-[18px] w-[18px] shrink-0"
+              />
               <span class="truncate text-base font-medium">{{ policy.name }}</span>
               <StatusBadge
                 v-if="policy.enabled === false"
@@ -123,7 +124,7 @@
                 :off-text="$t('groupDisabledBadge')"
               />
             </div>
-            <div class="text-base-content/60 mt-0.5 truncate text-xs">
+            <div class="text-base-content/60 mt-0.5 truncate text-left text-xs">
               {{ conditionSummary(policy) }}
             </div>
           </div>
@@ -170,17 +171,17 @@
         class="text-base-content/20 h-4 w-4 shrink-0 cursor-not-allowed"
         v-tip="$t('routingPinnedNoDrag')"
       />
-      <CountryFlag
-        :code="fallbackIcon"
-        :size="18"
-        :scale="fallbackIconScale"
-      />
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-2">
+          <CountryFlag
+            :code="fallbackIcon"
+            :size="18"
+            :scale="fallbackIconScale"
+          />
           <span class="truncate text-base font-medium">{{ fallbackName }}</span>
           <span class="badge badge-ghost badge-sm shrink-0">{{ $t('routingFallbackBadge') }}</span>
         </div>
-        <div class="text-base-content/60 mt-0.5 truncate text-xs">
+        <div class="text-base-content/60 mt-0.5 truncate text-left text-xs">
           {{ $t('routingFallbackHint') }}
         </div>
       </div>
