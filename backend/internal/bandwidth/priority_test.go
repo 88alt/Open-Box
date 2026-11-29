@@ -98,7 +98,7 @@ func TestRecordDiscardsStaleResult(t *testing.T) {
 	}
 	// 排队项是「旧请求」(RequestedAt=100),但队列里同名节点已经有「新请求」(RequestedAt=200)
 	svc.pending["n1"] = queueItem{RequestedAt: 200, Manual: true}
-	svc.record("n1", queueItem{RequestedAt: 100}, MeasureResult{Mbps: 1})
+	svc.record("n1", queueItem{RequestedAt: 100}, "cloudflare", MeasureResult{Mbps: 1})
 
 	if _, ok := svc.measures["n1"]; ok {
 		t.Fatalf("旧请求的结果不该被写入: %+v", svc.measures["n1"])
@@ -111,7 +111,7 @@ func TestRecordDiscardsStaleResult(t *testing.T) {
 // 没有更新的请求时,结果照常写入。
 func TestRecordWritesWhenNoNewerRequest(t *testing.T) {
 	svc := &Service{pending: map[string]queueItem{}, measures: map[string]Measurement{}}
-	svc.record("n1", queueItem{RequestedAt: 100}, MeasureResult{Mbps: 42})
+	svc.record("n1", queueItem{RequestedAt: 100}, "cloudflare", MeasureResult{Mbps: 42})
 	m, ok := svc.measures["n1"]
 	if !ok || m.Mbps != 42 || m.Pending {
 		t.Fatalf("%+v", m)

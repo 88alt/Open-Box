@@ -458,12 +458,12 @@ func TestPatchBandwidthEndpointPersists(t *testing.T) {
 	}
 
 	// custom 必须带地址,且要一起存下来
-	got, err = svc.Patch(ctx, j(t, `{"bandwidth":{"endpoint":"custom","endpointCustomUrl":"https://speed.example.com/x.bin"}}`))
+	got, err = svc.Patch(ctx, j(t, `{"bandwidth":{"endpoint":"custom","customUrl":"https://speed.example.com/x.bin"}}`))
 	if err != nil {
 		t.Fatalf("custom + 合法地址应成功: %v", err)
 	}
 	b, _ = got["bandwidth"].(map[string]any)
-	if b["endpoint"] != "custom" || b["endpointCustomUrl"] != "https://speed.example.com/x.bin" {
+	if b["endpoint"] != "custom" || b["customUrl"] != "https://speed.example.com/x.bin" {
 		t.Fatalf("custom 站点没存全: %v", b)
 	}
 
@@ -471,8 +471,8 @@ func TestPatchBandwidthEndpointPersists(t *testing.T) {
 	for _, bad := range []string{
 		`{"bandwidth":{"endpoint":"fastly"}}`,
 		`{"bandwidth":{"endpoint":"custom"}}`,
-		`{"bandwidth":{"endpoint":"custom","endpointCustomUrl":"http://speed.example.com/x.bin"}}`,
-		`{"bandwidth":{"endpoint":"custom","endpointCustomUrl":"https://192.168.1.5/x.bin"}}`,
+		`{"bandwidth":{"endpoint":"custom","customUrl":"http://speed.example.com/x.bin"}}`,
+		`{"bandwidth":{"endpoint":"custom","customUrl":"https://192.168.1.5/x.bin"}}`,
 	} {
 		var ve *ValidationError
 		if _, err := svc.Patch(ctx, j(t, bad)); !errors.As(err, &ve) {
@@ -513,5 +513,20 @@ func TestPatchNodeScoreWeightsAndIntervalUnit(t *testing.T) {
 	again, _ := svc.Get(ctx)
 	if w2, _ := again["nodeScoreWeights"].(map[string]any); w2["latency"] != 70.0 {
 		t.Fatalf("校验失败不该改动已保存的权重: %v", again["nodeScoreWeights"])
+	}
+}
+
+// 旧档案里的 endpointCustomUrl 读出来要变成 customUrl,面板才能显示和原样回传。
+func TestEffectiveRenamesLegacyCustomURL(t *testing.T) {
+	stored := map[string]any{"bandwidth": map[string]any{"endpoint": "custom", "endpointCustomUrl": "https://speed.example.com/old.bin"}}
+	b, _ := effective(stored)["bandwidth"].(map[string]any)
+	if b["customUrl"] != "https://speed.example.com/old.bin" {
+		t.Fatalf("没有改名: %v", b)
+	}
+	if _, has := b["endpointCustomUrl"]; has {
+		t.Fatalf("旧键应去掉: %v", b)
+	}
+	if _, has := stored["bandwidth"].(map[string]any)["endpointCustomUrl"]; !has {
+		t.Fatal("不该改动传入的 stored")
 	}
 }

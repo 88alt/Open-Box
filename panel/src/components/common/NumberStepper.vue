@@ -1,5 +1,5 @@
 <template>
-  <div class="join number-stepper">
+  <div class="join inline-flex max-w-full items-stretch">
     <button
       type="button"
       class="btn btn-sm join-item w-10 shrink-0 px-0"
@@ -28,7 +28,11 @@
         @change="commitInput"
         @keydown.enter="commitInput"
       />
-      <span v-if="unit">{{ unit }}</span>
+      <span
+        v-if="unit"
+        class="shrink-0"
+        >{{ unit }}</span
+      >
     </label>
     <slot name="unit" />
     <button
@@ -90,17 +94,16 @@ const commitInput = (e: Event) => {
 </script>
 
 <style scoped>
+/* 输入框宽度跟着数字走,单位紧挨在后面 */
 .number-stepper-value {
-  min-width: 0;
-  width: 100%;
-  background: transparent;
-  outline: none;
+  field-sizing: content;
+  min-width: 1ch;
+  max-width: 100%;
   appearance: textfield;
-  -moz-appearance: textfield;
 }
 .number-stepper-value::-webkit-outer-spin-button,
 .number-stepper-value::-webkit-inner-spin-button {
-  -webkit-appearance: none;
+  appearance: none;
   margin: 0;
 }
 </style>

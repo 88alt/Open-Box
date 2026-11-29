@@ -290,12 +290,10 @@ body:has(.sortable-chosen) * {
    !important 是为了压过上面 custom-background 里把所有 .badge 刷成 base-200 的规则。 */
 .status-badge.status-on {
   background-color: color-mix(in srgb, var(--color-success) 18%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-success) 30%, transparent) !important;
   color: var(--color-success) !important;
 }
 .status-badge.status-off {
   background-color: color-mix(in srgb, var(--color-error) 15%, transparent) !important;
-  border-color: color-mix(in srgb, var(--color-error) 30%, transparent) !important;
   color: var(--color-error) !important;
 }
 
@@ -1468,4 +1466,53 @@ body[data-theme='forest'] #app-content .mobile-bottom-nav {
 .system-alert-count-warning {
   background-color: var(--app-alert-warning-badge-bg);
   color: var(--app-alert-warning-badge-fg);
+}
+
+/* ---- 主题色与分隔线(对齐上游 v0.1.500) ---- */
+:root,
+[data-theme] {
+  --color-warning: var(--app-latency-medium);
+}
+[data-theme='emerald'] {
+  --app-light-green-control: oklch(76.662% 0.135 153.45);
+}
+:is([data-theme='emerald'], [data-theme='forest']) {
+  --color-primary: var(--color-success);
+  --color-primary-content: var(--color-success-content);
+  --app-toolbar-border: color-mix(in srgb, var(--color-base-content) 14%, transparent);
+}
+[data-theme='emerald'] {
+  --app-divider-color: var(--app-toolbar-border);
+}
+[data-theme='emerald'] .tabs {
+  --color-primary: var(--app-light-green-control);
+  --color-primary-content: oklch(33.387% 0.04 162.24);
+}
+[data-theme='emerald'] :is(.seg-card, .proxy-node-card-active, .btn-primary:not(.btn-outline, .btn-soft, .btn-ghost, .btn-link)) {
+  --color-primary: var(--app-light-green-control);
+}
+[data-theme='forest'] :is(.tabs, .btn-primary:not(.btn-outline, .btn-soft, .btn-ghost, .btn-link)) {
+  --color-primary: var(--app-green-control);
+}
+:is([data-theme='emerald'], [data-theme='forest'])
+  #app-content
+  :is(.setting-item, hr, :is(.border-t, .border-b)[class*='border-base-'], :is(.divide-y, .divide-x)[class*='divide-base-'] > :not(:last-child)) {
+  border-color: var(--app-divider-color);
+}
+:is([data-theme='emerald'], [data-theme='forest']) #app-content .before\:border-t[class*='before:border-base-']::before,
+:is([data-theme='emerald'], [data-theme='forest']) #app-content .after\:border-b[class*='after:border-base-']::after {
+  border-color: var(--app-divider-color);
+}
+
+/* 告警铃铛带底色和边框:要压过通用的 ghost 圆按钮透明样式 */
+#app-content .btn.btn-ghost.btn-circle.system-alert-trigger:not(:disabled, [aria-disabled='true']) {
+  color: var(--system-alert-fg);
+  background-color: var(--system-alert-bg);
+  border-color: var(--system-alert-border);
+}
+#app-content .btn.btn-ghost.btn-circle.system-alert-trigger:is(:focus-visible, :active):not(:disabled, [aria-disabled='true']),
+body[data-theme] #app-content .btn.btn-ghost.btn-circle.system-alert-trigger:hover:not(:disabled, :active, [aria-disabled='true']) {
+  color: var(--system-alert-fg);
+  background-color: var(--system-alert-bg-hover) !important;
+  border-color: var(--system-alert-border);
 }

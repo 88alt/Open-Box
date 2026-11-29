@@ -117,11 +117,11 @@ func (s *Service) RunOnce(ctx context.Context) {
 	measurer := s.Measure
 	if measurer == nil {
 		// 没有注入测速器时标记失败,避免默默直连打外网
-		s.record(name, item, MeasureResult{Failed: true, Error: "measurer not configured", Reason: "unavailable"})
+		s.record(name, item, settings.Basis(), MeasureResult{Failed: true, Error: "measurer not configured", Reason: "unavailable"})
 		return
 	}
 	if err != nil {
-		s.record(name, item, MeasureResult{Failed: true, Error: err.Error(), Reason: "settings"})
+		s.record(name, item, DefaultSettings().Basis(), MeasureResult{Failed: true, Error: err.Error(), Reason: "settings"})
 		return
 	}
 	res := measurer(ctx, name, maxBytes)
@@ -148,7 +148,7 @@ func (s *Service) RunOnce(ctx context.Context) {
 			}
 		}
 	}
-	s.record(name, item, res)
+	s.record(name, item, settings.Basis(), res)
 }
 
 // isRateLimitReason 判断这次失败是不是「站点拒绝 / 限流」这一类(值得降档重试)。
@@ -159,7 +159,7 @@ func isRateLimitReason(reason string) bool {
 // minDowngradeBytes 降档重试的最小体积:再小测出来的数已经没参考意义。
 const minDowngradeBytes = 2 << 20 // 2 MiB
 
-func (s *Service) record(name string, item queueItem, res MeasureResult) {
+func (s *Service) record(name string, item queueItem, basis string, res MeasureResult) {
 	ts := s.now().UnixMilli()
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -173,7 +173,7 @@ func (s *Service) record(name string, item queueItem, res MeasureResult) {
 		s.measures = map[string]Measurement{}
 	}
 	m := s.measures[name]
-	sample := Sample{At: ts, Mbps: res.Mbps, Failed: res.Failed, LowerBound: res.LowerBound}
+	sample := Sample{At: ts, Mbps: res.Mbps, Failed: res.Failed, LowerBound: res.LowerBound, Basis: basis}
 	m.Sample = sample
 	m.Pending = false
 	m.RequestedAt = item.RequestedAt
@@ -181,10 +181,8 @@ func (s *Service) record(name string, item queueItem, res MeasureResult) {
 	m.Error = res.Error
 	m.Reason = res.Reason
 	m.History = append(m.History, sample)
-	// 保留最近 48 条;长期保留策略后续跟分析数据时长
-	if len(m.History) > 48 {
-		m.History = m.History[len(m.History)-48:]
-	}
+	// 每个测速站点各留最近 48 条;超出保留时长的由 pruneHistoryLocked 清
+	m.History = capPerBasis(m.History)
 	s.measures[name] = m
 	if res.Failed {
 		s.lastErr = res.Error

@@ -191,8 +191,11 @@ onMounted(async () => {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-.kernel-group > .card + .card {
-  border-top: 1px solid color-mix(in oklab, currentColor 10%, transparent) !important;
+/* 分隔线两端缩进一个卡片间距,不顶到外框(与上游一致) */
+.kernel-group > .card + .card::before {
+  content: '';
+  margin-inline: var(--app-card-space, 12px);
+  border-top: 1px solid var(--app-divider-color, color-mix(in oklab, var(--color-base-300) 60%, transparent));
 }
 /* 每张设置卡片里,标题和它下面的说明之间再空出 4px,与上游 v0.1.317 一致 */
 .kernel-group .card-body > div:first-child > p {

@@ -66,7 +66,31 @@ func effective(stored map[string]any) map[string]any {
 	if _, has := stored["routing"]; has {
 		delete(d, "routing")
 	}
-	return Merge(d, stored)
+	eff := Merge(d, stored)
+	renameCustomURL(eff)
+	return eff
+}
+
+// renameCustomURL 把旧版本写下的 bandwidth.endpointCustomUrl 改成面板用的 customUrl。
+// 复制一份再改,不动传进来的 stored。
+func renameCustomURL(eff map[string]any) {
+	b, ok := eff["bandwidth"].(map[string]any)
+	if !ok {
+		return
+	}
+	old, ok := b["endpointCustomUrl"]
+	if !ok {
+		return
+	}
+	next := make(map[string]any, len(b))
+	for k, v := range b {
+		next[k] = v
+	}
+	delete(next, "endpointCustomUrl")
+	if _, has := next["customUrl"]; !has {
+		next["customUrl"] = old
+	}
+	eff["bandwidth"] = next
 }
 
 // migrate 在需要时调用核心迁移旧路由,返回是否改动了 eff。核心不可用或失败时保持原样(只记日志)。
@@ -372,8 +396,8 @@ func normalizeBandwidth(clean map[string]any) error {
 	if norm.Endpoint != "" {
 		out["endpoint"] = norm.Endpoint
 	}
-	if norm.EndpointCustomURL != "" {
-		out["endpointCustomUrl"] = norm.EndpointCustomURL
+	if norm.CustomURL != "" {
+		out["customUrl"] = norm.CustomURL
 	}
 	clean["bandwidth"] = out
 	return nil

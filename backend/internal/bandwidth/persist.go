@@ -101,7 +101,7 @@ func (s *Service) EnqueueDue(ctx context.Context) (int, error) {
 		if _, ok := s.pending[node.Name]; ok {
 			continue
 		}
-		m := s.measures[node.Name]
+		m := s.measures[node.Name].forBasis(settings.Basis())
 		if m.CompletedAt > 0 && now.Before(settings.NextDue(time.UnixMilli(m.CompletedAt).In(now.Location()))) {
 			continue
 		}

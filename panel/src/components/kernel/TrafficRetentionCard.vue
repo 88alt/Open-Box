@@ -1,21 +1,21 @@
 <template>
   <div class="card bg-base-100 border-base-300/60 border">
     <div class="card-body gap-3 p-4">
-      <div>
+      <div class="flex flex-col gap-1">
         <h2 class="text-base font-semibold">{{ $t('trafficRetentionTitle') }}</h2>
         <p class="text-base-content/60 text-xs">{{ $t('trafficRetentionDescription') }}</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <input
-          v-model.number="months"
-          type="number"
+        <NumberStepper
+          v-model="months"
+          :label="$t('trafficRetentionTitle')"
+          :unit="$t('trafficRetentionUnit')"
           :min="MIN_MONTHS"
           :max="MAX_MONTHS"
-          class="input input-sm w-24"
+          integer
           @change="save"
         />
-        <span class="text-sm">{{ $t('trafficRetentionUnit') }}</span>
         <span class="text-base-content/50 text-xs">{{ $t('trafficRetentionRange') }}</span>
       </div>
 
@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { fetchTrafficUsage, type OpenboxProfile, type OpenboxTrafficUsage } from '@/api/openbox'
+import NumberStepper from '@/components/common/NumberStepper.vue'
 import { showNotification } from '@/helper/notification'
 import { computed, onMounted, ref, watch } from 'vue'
 

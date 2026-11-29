@@ -1,7 +1,7 @@
 <template>
   <div class="card bg-base-100 border-base-300/60 border">
     <div class="card-body gap-3 p-4">
-      <div>
+      <div class="flex flex-col gap-1">
         <h2 class="text-base font-semibold">{{ $t('timezoneTitle') }}</h2>
         <p class="text-base-content/60 text-xs">{{ $t('timezoneDescription') }}</p>
       </div>
@@ -30,7 +30,7 @@
                 :class="{ 'text-base-content/40': !state.zone }"
               >{{ state.zone || $t('timezoneLoading') }}</span>
               <span
-                v-if="state.offset"
+                v-if="state.zone && state.offset"
                 class="text-base-content/50 shrink-0"
               >UTC{{ state.offset }}</span>
               <ChevronDownIcon class="text-base-content/40 h-3.5 w-3.5 shrink-0" />
@@ -79,7 +79,7 @@
           />
         </div>
         <p
-          v-if="state.local"
+          v-if="state.zone"
           class="text-base-content/60 text-xs"
         >
           {{ $t('timezoneNow', { time: localTime, offset: state.offset }) }}
@@ -155,8 +155,24 @@ const filtered = computed(() => {
   })
 })
 
-// 路由器时间不显示秒
-const localTime = computed(() => (state.value?.local ?? '').replace(/^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}):\d{2}$/, '$1'))
+// 路由器时间:按所选时区现算(到分钟),每 30 秒走一次
+const now = ref(Date.now())
+let clock: ReturnType<typeof setInterval> | undefined
+const localTime = computed(() => {
+  try {
+    return new Intl.DateTimeFormat('sv-SE', {
+      timeZone: state.value?.zone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(now.value))
+  } catch {
+    return ''
+  }
+})
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
 
@@ -194,6 +210,7 @@ const onDocumentClick = (event: MouseEvent) => {
 
 onMounted(async () => {
   document.addEventListener('click', onDocumentClick)
+  clock = setInterval(() => (now.value = Date.now()), 30000)
   try {
     state.value = await fetchTimezone()
   } catch (error) {
@@ -203,5 +220,6 @@ onMounted(async () => {
   }
 })
 
+onBeforeUnmount(() => clearInterval(clock))
 onBeforeUnmount(() => document.removeEventListener('click', onDocumentClick))
 </script>

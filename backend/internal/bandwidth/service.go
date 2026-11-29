@@ -14,6 +14,8 @@ type Sample struct {
 	Mbps       float64 `json:"mbps"`
 	Failed     bool    `json:"failed,omitempty"`
 	LowerBound bool    `json:"lowerBound,omitempty"`
+	// Basis 是测这条样本时的测速基准(Settings.Basis);空 = 加这个字段之前的记录,按 Cloudflare 算。
+	Basis string `json:"basis,omitempty"`
 }
 
 // Measurement 对应 OpenboxBandwidthMeasurement。
@@ -130,7 +132,7 @@ func (s *Service) Status(ctx context.Context) (Status, error) {
 	// 合并 pending 到 measurements
 	ms := map[string]Measurement{}
 	for k, v := range s.measures {
-		ms[k] = v
+		ms[k] = v.forBasis(settings.Basis())
 	}
 	pendingBy := map[string]int{}
 	for name, q := range s.pending {
@@ -262,11 +264,17 @@ func (s *Service) pendingByLocked() map[string]int {
 }
 
 // Samples 返回一个节点的测速历史(从旧到新,含失败的),给「节点质量」按需读;没测过回 nil。
+// 只回当前测速站点下的样本。
 func (s *Service) Samples(name string) []Sample {
+	// 读档案放在加锁之前;读失败按默认站点
+	settings, err := s.loadSettings(context.Background())
+	if err != nil {
+		settings = DefaultSettings()
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	m, ok := s.measures[name]
-	if !ok || len(m.History) == 0 {
+	m := s.measures[name].forBasis(settings.Basis())
+	if len(m.History) == 0 {
 		return nil
 	}
 	return append([]Sample(nil), m.History...)

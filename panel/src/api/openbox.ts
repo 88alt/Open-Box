@@ -957,9 +957,9 @@ export interface OpenboxBandwidthSettings {
   // 按「天」测试时每天几点开始(本地时间 0~23,默认 4);按小时测试时不起作用
   startHour?: number
   // 上游 v0.1.493:测速站点预设(cloudflare / apple / cachefly / custom)。
-  // 不同站点的带宽样本彼此隔离;custom 时用 endpointCustomUrl。后端没给就按 cloudflare。
+  // 不同站点的带宽样本彼此隔离;custom 时用 customUrl。后端没给就按 cloudflare。
   endpoint?: OpenboxBandwidthEndpoint
-  endpointCustomUrl?: string
+  customUrl?: string
 }
 
 // 带宽测速站点预设,取值与上游一致

@@ -7,8 +7,11 @@ import (
 	"math"
 	"net"
 	"net/url"
+	"regexp"
+	"strconv"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Settings 对应档案 bandwidth / OpenboxBandwidthSettings。
@@ -21,10 +24,11 @@ type Settings struct {
 	// 对齐上游 v0.1.481 的 bandwidth.startHour。
 	StartHour int `json:"startHour"`
 	// Endpoint 是测速站点预设(cloudflare / apple / cachefly / custom),对齐上游 v0.1.493。
-	// 不同站点的带宽样本彼此隔离;custom 时用 EndpointCustomURL。空 = cloudflare。
+	// 不同站点的带宽样本彼此隔离;custom 时用 CustomURL。空 = cloudflare。
 	Endpoint string `json:"endpoint,omitempty"`
-	// EndpointCustomURL 是自定义测速地址(endpoint=custom 时必填,必须是公开 https)。
-	EndpointCustomURL string `json:"endpointCustomUrl,omitempty"`
+	// CustomURL 是自定义测速地址(endpoint=custom 时必填,必须是公开 https)。
+	// 切回内置站点时保留,下次选「自定义」不用重填。键名与上游面板一致。
+	CustomURL string `json:"customUrl,omitempty"`
 }
 
 // 测速站点预设,取值与上游面板一致。
@@ -122,16 +126,21 @@ func NormalizeSettings(v any) (Settings, error) {
 			out.Endpoint = e
 		}
 	}
-	if x, ok := m["endpointCustomUrl"]; ok {
+	// 旧版本把地址存在 endpointCustomUrl:没有 customUrl 时读它,老档案升级后不丢
+	x, ok := m["customUrl"]
+	if !ok {
+		x, ok = m["endpointCustomUrl"]
+	}
+	if ok {
 		u, isStr := x.(string)
 		if !isStr {
-			return Settings{}, fmt.Errorf("endpointCustomUrl must be a string")
+			return Settings{}, fmt.Errorf("customUrl must be a string")
 		}
-		out.EndpointCustomURL = strings.TrimSpace(u)
+		out.CustomURL = strings.TrimSpace(u)
 	}
 	// 选了自定义站点就必须给合法地址,否则测速会没有目标
 	if out.Endpoint == EndpointCustom {
-		if err := validCustomURL(out.EndpointCustomURL); err != nil {
+		if err := validCustomURL(out.CustomURL); err != nil {
 			return Settings{}, err
 		}
 	}
@@ -148,23 +157,62 @@ func validEndpoint(e string) bool {
 }
 
 // validCustomURL 校验自定义测速地址:必须是公开的 https,不允许本机 / 内网地址。
+// 规则与面板 helper/bandwidthUrl.ts 一致。
 func validCustomURL(raw string) error {
 	if raw == "" {
-		return fmt.Errorf("endpointCustomUrl is required when endpoint is %q", EndpointCustom)
+		return fmt.Errorf("customUrl is required when endpoint is %q", EndpointCustom)
+	}
+	invalid := fmt.Errorf("customUrl must be a public https URL")
+	if len(raw) > 2048 || strings.IndexFunc(raw, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) >= 0 {
+		return invalid
 	}
 	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.Host == "" {
-		return fmt.Errorf("endpointCustomUrl must be a public https URL")
+	if err != nil || u.Scheme != "https" || u.Host == "" || u.User != nil {
+		return invalid
 	}
-	host := strings.ToLower(u.Hostname())
-	if host == "localhost" || host == "127.0.0.1" || host == "::1" || strings.HasSuffix(host, ".local") || strings.HasSuffix(host, ".internal") {
-		return fmt.Errorf("endpointCustomUrl must not point to a local or private address")
+	if p := u.Port(); p != "" {
+		if n, err := strconv.Atoi(p); err != nil || n < 1 || n > 65535 {
+			return invalid
+		}
 	}
-	// 字面量内网 IP 直接拒绝;域名解析到内网的情况留给测速时处理(与 contentfilter 的 sourcefetch 同口径)
-	if ip := net.ParseIP(host); ip != nil && (ip.IsLoopback() || ip.IsPrivate() || ip.IsLinkLocalUnicast() || ip.IsUnspecified()) {
-		return fmt.Errorf("endpointCustomUrl must not point to a local or private address")
+	local := fmt.Errorf("customUrl must not point to a local or private address")
+	host := strings.TrimRight(strings.ToLower(u.Hostname()), ".")
+	if strings.Contains(host, "%") {
+		return local
+	}
+	// 字面量 IP 只收公网单播;域名解析到内网的情况留给测速时处理(与 contentfilter 的 sourcefetch 同口径)
+	if ip := net.ParseIP(host); ip != nil {
+		if !ip.IsGlobalUnicast() || ip.IsPrivate() {
+			return local
+		}
+		return nil
+	}
+	if host == "localhost" || !strings.Contains(host, ".") {
+		return local
+	}
+	for _, suffix := range []string{".localhost", ".local", ".lan", ".internal", ".home", ".localdomain", ".home.arpa"} {
+		if strings.HasSuffix(host, suffix) {
+			return local
+		}
+	}
+	if !topLevel.MatchString(host[strings.LastIndex(host, ".")+1:]) {
+		return invalid
 	}
 	return nil
+}
+
+var topLevel = regexp.MustCompile(`^(?:[a-z]{2,}|xn--[a-z0-9-]+)$`)
+
+// Basis 是测速基准:同一个下载来源的样本才能放在一起比较。
+// 内置站点用站点名,自定义站点连地址一起算。
+func (s Settings) Basis() string {
+	switch s.Endpoint {
+	case EndpointApple, EndpointCachefly:
+		return s.Endpoint
+	case EndpointCustom:
+		return EndpointCustom + ":" + s.CustomURL
+	}
+	return EndpointCloudflare
 }
 
 // TestEndpointURL 给出这次测速该用的下载地址:内置站点取预设地址,custom 取用户填的。
@@ -174,7 +222,7 @@ func (s Settings) TestEndpointURL() string {
 	case EndpointApple, EndpointCachefly:
 		return endpointURLs[s.Endpoint]
 	case EndpointCustom:
-		if u := strings.TrimSpace(s.EndpointCustomURL); u != "" {
+		if u := strings.TrimSpace(s.CustomURL); u != "" {
 			return u
 		}
 		return endpointURLs[EndpointCloudflare]

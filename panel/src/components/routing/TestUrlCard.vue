@@ -6,7 +6,7 @@
         <p class="text-base-content/60 text-xs leading-relaxed">{{ $t('testUrlDescription') }}</p>
       </div>
 
-      <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="app-card-gap flex flex-col sm:flex-row">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('testUrlLabel') }}</label>
           <input
@@ -31,19 +31,19 @@
         </div>
       </div>
 
-      <div class="flex flex-col gap-3 sm:flex-row">
+      <div class="app-card-gap flex flex-col sm:flex-row">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('testExpectedStatusLabel') }}</label>
-          <input
-            v-model="expectedStatus"
-            type="text"
-            class="input input-sm w-full font-mono text-xs"
+          <TagInput
+            v-model="statusTags"
+            :label="$t('testExpectedStatusLabel')"
+            :separator="STATUS_SEPARATOR"
             placeholder="*"
-            @change="saveExpectedStatus"
+            @commit="saveExpectedStatus"
           />
           <p class="text-base-content/50 text-xs">{{ $t('testExpectedStatusHint') }}</p>
         </div>
-        <div class="min-w-0 flex-1" />
+        <div class="hidden flex-1 sm:block" />
       </div>
 
     </div>
@@ -51,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import TagInput from '@/components/common/TagInput.vue'
 import { showNotification } from '@/helper/notification'
 import type { OpenboxProfile } from '@/api/openbox'
 import { DIRECT_TEST_URL, TEST_URL } from '@/constant'
@@ -65,13 +66,16 @@ const props = defineProps<{
 
 const testUrl = ref(props.profile.testUrl || '')
 const directUrl = ref(props.profile.directTestUrl || '')
-const expectedStatus = ref(props.profile.testExpectedStatus || '')
+// 状态码按「/」分段显示成标签,存进档案时再用「/」连起来
+const STATUS_SEPARATOR = /[/\r\n]+/
+const toTags = (value?: string) => (value ? value.split('/') : [])
+const statusTags = ref(toTags(props.profile.testExpectedStatus))
 watch(
   () => props.profile,
   (p) => {
     testUrl.value = p.testUrl || ''
     directUrl.value = p.directTestUrl || ''
-    expectedStatus.value = p.testExpectedStatus || ''
+    statusTags.value = toTags(p.testExpectedStatus)
   },
 )
 
@@ -103,18 +107,20 @@ const normalizeExpectedStatus = (raw: string): string | null => {
   return parts.join('/')
 }
 
-const saveExpectedStatus = async () => {
-  const value = normalizeExpectedStatus(expectedStatus.value)
+const saveExpectedStatus = async (tags: string[]) => {
+  const saved = props.profile.testExpectedStatus || ''
+  const value = normalizeExpectedStatus(tags.join('/'))
   if (value === null) {
     showNotification({ content: 'expectedStatusInvalid', type: 'alert-error' })
-    expectedStatus.value = props.profile.testExpectedStatus || ''
+    statusTags.value = toTags(saved)
     return
   }
-  expectedStatus.value = value
-  if (value === (props.profile.testExpectedStatus || '')) return
+  statusTags.value = toTags(value)
+  if (value === saved) return
   try {
     await props.patchProfile({ testExpectedStatus: value })
   } catch (err) {
+    statusTags.value = toTags(saved)
     showNotification({ content: 'routingSaveFailed', params: { message: err instanceof Error ? err.message : String(err) }, type: 'alert-error' })
   }
 }
