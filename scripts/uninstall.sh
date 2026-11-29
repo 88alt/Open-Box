@@ -317,6 +317,12 @@ fi
 # ---------- 卸载独有的系统清理:移除面板放行规则 ----------
 info "移除防火墙规则..."
 write_status firewall ""
+# A stopped core keeps only its TUN DNS egress guard for stale DNAT sessions.
+# Complete uninstall removes the remaining owned table as well.
+if command -v nft >/dev/null 2>&1; then
+  nft delete table inet openbox >/dev/null 2>&1 || true
+  nft delete table inet openbox_dns_transition >/dev/null 2>&1 || true
+fi
 if command -v uci >/dev/null 2>&1; then
   # 面板放行、内核 DNS 入站放行、v6 拦截,以及共享网络从 WAN 放行的各服务器端口
   # (firewall.openbox_srv_*)——都是我们写的,一个不留;留着的话以后任何服务占了
@@ -324,6 +330,7 @@ if command -v uci >/dev/null 2>&1; then
   uci -q delete firewall.openbox_panel || true
   uci -q delete firewall.openbox_dns || true
   uci -q delete firewall.openbox_tun_forward || true
+  uci -q delete firewall.openbox_tun_docker_forward || true
   uci -q delete firewall.openbox_tun_input || true
   uci -q delete firewall.openbox_v6block || true
   for _ob_rule in $(uci -q show firewall 2>/dev/null | sed -n 's/^firewall\.\(openbox_srv_[A-Za-z0-9_]*\)=rule$/\1/p'); do
@@ -356,6 +363,7 @@ rm -f /www/luci-static/resources/view/openbox/main.js /www/luci-static/resources
 # 用 rmdir 而不是 rm -rf——只在确实空了的时候删,避免误伤别人的东西。
 rmdir /www/luci-static/resources/view/openbox 2>/dev/null || true
 rm -f /usr/share/luci/menu.d/luci-app-openbox.json
+rm -f /usr/lib/lua/luci/controller/openbox_compat.lua
 rm -f /usr/share/rpcd/acl.d/luci-app-openbox.json
 # 命令行 open-box:只删我们自己建的那个软链接,别人放在那里的真文件不动
 [ -L /usr/bin/open-box ] && rm -f /usr/bin/open-box
