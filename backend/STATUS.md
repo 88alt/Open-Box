@@ -185,6 +185,14 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 
 ## 全局记录(跨区事项:开工 tag、上游版本、陌生提交对账、工作流恢复、停止条件)
 
+- 2026-11-29 全局(**维护者提交对账**:`20a8e8d8` / `20a8e8d8ad705d50086e333c34619482c7288893`):
+  作者 `timeflysoon <timeflysoon@qq.com>`,提交说明「Replace with upstream 97b0b9c3, keep panel frontend
+  and self-maintained dirs」。**对账结果:只改 `.upstream-synced` 一行**(`v0.1.493` → `v0.1.500`),
+  没有删改任何代码、没有动 `.github/workflows/`、没有删除 `panel/` 或 `backend/`。
+  已确认本任务的提交(`a99758d9` 等)仍是它的祖先,历史未被改写。
+  **处理**:属维护者提交,不算陌生提交,已在本地 `git rebase origin/main` 后继续推送,
+  无需恢复工作流、无需回退。
+
 - 2026-11-29 全局(**增量对齐上游 v0.1.495~v0.1.500 开工**):
   **起点对账**:本轮从快照 CHECKPOINT `a0b1a102`(v0.1.494)开工。`git merge-base --is-ancestor` 通过,
   `git log a0b1a102..origin/main` 的 12 个提交全部是本任务上一轮的整理类提交(README / HANDOFF / DESIGN /
