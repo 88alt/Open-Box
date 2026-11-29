@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -148,6 +149,19 @@ type Services struct {
 	// StatusTimeout / ActionTimeout 为 0 时用默认值(10 秒 / 60 秒)。
 	StatusTimeout time.Duration
 	ActionTimeout time.Duration
+	// cache 是状态查询的短 TTL 缓存(对齐上游 v0.1.498 的「进程与服务状态缓存」)。
+	// 一次 Status() 要跑 2~3 条系统命令(init.d running + enabled / systemctl is-active +
+	// is-enabled + show),而面板侧边栏、内核卡片、系统提示等多处会同时问同一个服务;
+	// 缓存两秒能把这一串重复调用压成一次,状态变化仍能被下一次刷新看到。
+	// 只在指针上使用(本仓所有调用点都是 &Services{}),不要按值复制。
+	cacheMu  sync.Mutex
+	cache    map[string]cachedStatus
+	CacheTTL time.Duration // 0 = 默认 2 秒;负数 = 关闭缓存(测试用)
+}
+
+type cachedStatus struct {
+	info ServiceInfo
+	at   time.Time
 }
 
 func (s *Services) statusTimeout() time.Duration {
@@ -175,10 +189,24 @@ func (s *Services) run(ctx context.Context, timeout time.Duration, name string, 
 }
 
 // Status 查询服务状态。服务不存在、没在跑都不是错误,返回 Running=false。
+// 结果按 CacheTTL(默认 2 秒)缓存:面板多处会同时问同一个服务,没必要每条都跑一遍系统命令。
 func (s *Services) Status(ctx context.Context, name string) (ServiceInfo, error) {
 	if err := ValidServiceName(name); err != nil {
 		return ServiceInfo{}, err
 	}
+	if info, ok := s.cached(name); ok {
+		return info, nil
+	}
+	info, err := s.statusUncached(ctx, name)
+	if err != nil {
+		return info, err
+	}
+	s.storeCached(name, info)
+	return info, nil
+}
+
+// statusUncached 是真正去问系统的那一份(原 Status 的实现)。
+func (s *Services) statusUncached(ctx context.Context, name string) (ServiceInfo, error) {
 	switch s.Kind {
 	case InitOpenWrt:
 		script := "/etc/init.d/" + name
@@ -246,6 +274,9 @@ func (s *Services) Do(ctx context.Context, name, action string) (ActionResult, e
 	}
 	t0 := time.Now()
 	res, err := s.run(ctx, s.actionTimeout(), cmd, args...)
+	// 启停/自启动作之后立刻让缓存失效,否则接下来 2 秒内的状态查询会读到动作前的旧值,
+	// 用户点了「启动」却看到还在「未运行」。不管成功失败都清(失败时状态也可能已经变了)。
+	s.InvalidateStatus(name)
 	if err != nil {
 		return ActionResult{OK: false, Code: -1, Stderr: err.Error(), DurationMs: time.Since(t0).Milliseconds()}, nil
 	}

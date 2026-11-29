@@ -66,7 +66,8 @@ func TestDetectInit(t *testing.T) {
 
 func TestStatusOpenWrt(t *testing.T) {
 	var calls []call
-	s := &Services{Kind: InitOpenWrt, Run: fakeRunner(map[string]RunResult{
+	// CacheTTL: -1 关掉状态缓存——这个用例会在中途换掉 Run 再查一次,期望拿到新结果。
+	s := &Services{CacheTTL: -1, Kind: InitOpenWrt, Run: fakeRunner(map[string]RunResult{
 		"/etc/init.d/sing-box running": {Code: 0},
 		"/etc/init.d/sing-box enabled": {Code: 0},
 	}, &calls)}
@@ -84,7 +85,8 @@ func TestStatusOpenWrt(t *testing.T) {
 
 func TestStatusSystemd(t *testing.T) {
 	var calls []call
-	s := &Services{Kind: InitSystemd, ProcUptime: func() (float64, error) { return 1000.5, nil }, Run: fakeRunner(map[string]RunResult{
+	// CacheTTL: -1 关掉状态缓存(同上,中途换 Run 要立刻生效)。
+	s := &Services{CacheTTL: -1, Kind: InitSystemd, ProcUptime: func() (float64, error) { return 1000.5, nil }, Run: fakeRunner(map[string]RunResult{
 		"systemctl is-active sing-box":                                             {Stdout: "active\n"},
 		"systemctl is-enabled sing-box":                                            {Stdout: "enabled\n"},
 		"systemctl show sing-box --property=ActiveEnterTimestampMonotonic --value": {Stdout: "400000000\n"},
