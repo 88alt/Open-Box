@@ -6,21 +6,21 @@
       twMerge(
         'latency-tag bg-base-100 flex h-5 w-10 cursor-pointer items-center justify-center rounded-xl text-xs select-none',
         color,
-        (bandwidthEnabled || hasScore) && 'w-auto shrink-0 whitespace-nowrap',
+        (bandwidthEnabled || showScore) && 'w-auto shrink-0 whitespace-nowrap',
       )
     "
-    :style="bandwidthEnabled || hasScore ? { minWidth: 'max-content' } : undefined"
+    :style="bandwidthEnabled || showScore ? { minWidth: 'max-content' } : undefined"
     @mouseenter="handlerHistoryTip"
   >
     <!-- 开了带宽段:延迟、竖线、带宽三块各自左右留 px-1.5,和上游 v0.1.389 的胶囊一致 -->
-    <span :class="bandwidthEnabled ? 'flex h-full items-center justify-center px-1.5' : 'contents'">
+    <span :class="bandwidthEnabled || showScore ? 'flex h-full items-center justify-center px-1.5' : 'contents'">
       <span
         v-if="loading"
         class="loading loading-dots loading-xs text-base-content/80"
       ></span>
       <BoltIcon
         v-else-if="latency === NOT_CONNECTED || !latency"
-        class="text-base-content h-3 w-3"
+        class="text-base-content size-3.5"
       />
       <!-- 延迟数值用 span(上游同款):div 在 DOM 比对里被算成容器差异,
            而且它只是个数字,用 div 会多出一层块级盒子 -->
@@ -33,7 +33,7 @@
     </span>
     <!-- 上游 v0.1.494:延迟后面接一段节点评分(「延迟 | 评分」),分数按阈值着色。
          没有评分的场合(规则页 / 故障转移等)传空,这一段整段不出现。 -->
-    <template v-if="hasScore">
+    <template v-if="showScore">
       <span
         class="text-base-content/40"
         aria-hidden="true"
@@ -41,10 +41,17 @@
       <span
         :class="['flex h-full items-center justify-center px-1.5 font-semibold', scoreColor]"
         :title="$t('nodeScoreTipLabel')"
-      >{{ scoreText }}</span>
+      >
+        <template v-if="hasScore">{{ scoreText }}</template>
+        <ScoreRefreshIcon
+          v-else
+          class="text-base-content h-3 w-3"
+        />
+      </span>
     </template>
-    <!-- 所属订阅开了带宽定期检查:延迟后面接一段带宽实测(Mbps,点一下重测这个节点) -->
-    <!-- 所属订阅开了带宽定期检查:延迟后面接一段带宽实测(Mbps,点一下重测这个节点)。
+    <!-- 带宽段只在 bandwidthOnly(规则页 / 路由比对)里出现,节点卡片上不画:
+         上游 v0.1.500 的节点卡片只有「延迟 | 评分」两段,订阅开了带宽检查也一样。
+         分隔竖线只在「这段真有内容」时画(有实测值 / 测速中 / 失败原因):延迟后面接一段带宽实测(Mbps,点一下重测这个节点)。
          分隔竖线只在「这段真有内容」时画(有实测值 / 测速中 / 失败原因),
          否则一枚只有延迟的药丸会多出一条孤零零的 |,DOM 比对里对不上
          (真机实测:上游 162 枚药丸一条竖线都没有)。 -->
@@ -93,6 +100,7 @@ import dayjs from 'dayjs'
 import { twMerge } from 'tailwind-merge'
 import { computed, createVNode, getCurrentInstance, nextTick, onMounted, onUnmounted, ref, render, watch } from 'vue'
 import NodeLatencyTip from './NodeLatencyTip.vue'
+import ScoreRefreshIcon from './ScoreRefreshIcon.vue'
 
 const { showTip, hideTip } = useTooltip()
 // 浮层是手动挂到 tippy 里的 DOM,不在这个组件的渲染树下:把应用上下文带过去,里面的组件才拿得到 i18n
@@ -294,12 +302,15 @@ const bandwidth = computed(() =>
   // (81 枚、aria-label 全是某个节点名)。所以仍要先过 infoNode() 那道「是不是真节点」的判断。
   infoNode() || (props.bandwidthOnly && isRealNodeName()) ? bandwidthMeasurements.value[props.name ?? ''] : undefined,
 )
-const bandwidthEnabled = computed(() => props.bandwidthOnly || !!bandwidth.value?.enabled)
+const bandwidthEnabled = computed(() => !!props.bandwidthOnly)
 // 上游 v0.1.494:标签显示「延迟 | 评分」。没有评分(规则页 / 故障转移等传空)时整段不出现,
 // 标签宽度也回到原来的 w-10,行为与以前一致
 const hasScore = computed(() => props.score != null && Number.isFinite(props.score))
+// 传了 score 这个属性(哪怕是 null = 还没测出分)就画评分段:没分数时显示占位图标,与上游一致;
+// 不传(规则页 / 故障转移等)整段不出现
+const showScore = computed(() => props.score !== undefined && !props.bandwidthOnly)
 const scoreText = computed(() => (hasScore.value ? String(Math.round(props.score as number)) : ''))
-const scoreColor = computed(() => getColorForNodeScore(props.score, props.scoreStale === true))
+const scoreColor = computed(() => (hasScore.value ? getColorForNodeScore(props.score, props.scoreStale === true) : 'text-base-content/60'))
 // 带宽段「有没有内容可显示」:有实测值、正在测、或有失败原因。只有这时才画分隔竖线和这一段,
 // 否则一枚只显示延迟的药丸会多出一条孤立的 `|`(与上游 162 枚全是纯延迟药丸对不上)。
 const bandwidthShown = computed(
