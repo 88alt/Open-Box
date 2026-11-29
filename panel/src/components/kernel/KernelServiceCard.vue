@@ -348,6 +348,22 @@ import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
 
+// 本卡片自带冲突横幅:在屏幕上时不再弹右上角的冲突提示
+useConflictBannerPresence()
+
+// Geo 数据、安装通道都来自更新状态(同卡的更新区也会拉;这里没有就自己拉一次)
+onMounted(() => {
+  if (!updateInfo.value) void refreshUpdateInfo()
+})
+
+// status 仍作为 prop 保留给页面传入(刷新时序由页面掌握),卡片本身只读共享状态
+const props = defineProps<{
+  status: OpenboxServiceStatus | null
+  kernelVersion: OpenboxKernelVersion | null
+  profile?: OpenboxProfile | null
+  patchProfile?: (patch: Record<string, unknown>) => Promise<OpenboxProfile>
+}>()
+
 // 「系统提示」铃铛:数据全部来自已有接口(服务状态 / 故障转移状态 / 订阅列表 / 更新状态),
 // 不新增后端接口(与上游同一口径)。点「刷新」时把这几个源重新拉一遍。
 const alertsOpen = ref(false)
@@ -433,22 +449,6 @@ const alertsAriaLabel = computed(() =>
     ? t('systemAlertsCount', { count: alerts.value.length })
     : t('systemAlertsEmpty'),
 )
-
-// 本卡片自带冲突横幅:在屏幕上时不再弹右上角的冲突提示
-useConflictBannerPresence()
-
-// Geo 数据、安装通道都来自更新状态(同卡的更新区也会拉;这里没有就自己拉一次)
-onMounted(() => {
-  if (!updateInfo.value) void refreshUpdateInfo()
-})
-
-// status 仍作为 prop 保留给页面传入(刷新时序由页面掌握),卡片本身只读共享状态
-const props = defineProps<{
-  status: OpenboxServiceStatus | null
-  kernelVersion: OpenboxKernelVersion | null
-  profile?: OpenboxProfile | null
-  patchProfile?: (patch: Record<string, unknown>) => Promise<OpenboxProfile>
-}>()
 
 const emit = defineEmits<{
   refresh: []
