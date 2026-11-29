@@ -1,6 +1,6 @@
 // 节点评分的共享缓存(上游 v0.1.494 代理页用):
 // 代理页一屏可能有上百个节点卡,每张卡各自去拉 /api/openbox/node-quality 会把后端打爆,
-// 所以这里整页拉一次(allSubscriptions + details=nodes),按节点名摊平成一张表给卡片查。
+// 所以这里整页拉一次(先取订阅列表,再按订阅 id 逐条展开节点),按节点名摊平成一张表给卡片查。
 //
 // 刷新时机:进入代理页时拉一次;后台节点质量是每 10 秒更新的,这里也按 30 秒过期,
 // 过期后再进页面会重拉。拿不到就返回空表,卡片上不显示评分那一段(不影响其它功能)。
@@ -30,12 +30,20 @@ export const loadNodeScores = async (force = false) => {
   if (!force && loadedAt.value && now - loadedAt.value < TTL) return
   loading.value = true
   try {
-    const res = await fetchNodeQuality({ allSubscriptions: true, details: 'nodes' })
+    // 后端的 details 要传「订阅 id」才会展开那条订阅的节点(传 'nodes' 这类别的值什么都展开不出来,
+    // 评分表就永远是空的)。所以先拿订阅列表,再按订阅逐条展开,一条一页给全部节点。
+    const list = await fetchNodeQuality({ allSubscriptions: true })
+    const ids = (list.subscriptions ?? []).filter((sub) => sub.total > 0).map((sub) => sub.id)
+    const expanded = await Promise.all(
+      ids.map((id) => fetchNodeQuality({ allSubscriptions: true, details: id, allNodes: true }).catch(() => null)),
+    )
     const next: Record<string, ScoreEntry> = {}
-    for (const sub of res.subscriptions) {
-      for (const n of sub.nodes ?? []) {
-        // 同名节点在不同订阅里极少见;后出现的覆盖前面的,与按名字查的口径一致
-        next[n.tag] = { score: n.score, stale: n.scoreStale === true }
+    for (const res of expanded) {
+      for (const sub of res?.subscriptions ?? []) {
+        for (const n of sub.nodes ?? []) {
+          // 同名节点在不同订阅里极少见;后出现的覆盖前面的,与按名字查的口径一致
+          next[n.tag] = { score: n.score, stale: n.scoreStale === true }
+        }
       }
     }
     scores.value = next
