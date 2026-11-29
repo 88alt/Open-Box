@@ -139,7 +139,7 @@
       <template #footer>
         <button
           type="button"
-          class="btn btn-ghost"
+          class="btn btn-sm"
           :disabled="busy"
           @click="restoreOpen = false"
         >
@@ -147,7 +147,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-primary"
+          class="btn btn-sm btn-error"
           :disabled="busy || loading"
           @click="confirmRestore"
         >
@@ -291,14 +291,14 @@
       <p>{{ $t('cfDeleteConfirm', { name: pendingDelete?.name }) }}</p>
       <template #footer>
         <button
-          class="btn btn-ghost"
+          class="btn btn-sm"
           :disabled="busy || loading"
           @click="pendingDelete = null"
         >
           {{ $t('cancel') }}
         </button>
         <button
-          class="btn btn-error"
+          class="btn btn-sm btn-error"
           :disabled="busy || loading"
           @click="confirmDelete"
         >

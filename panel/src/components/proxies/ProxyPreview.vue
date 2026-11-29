@@ -14,8 +14,8 @@
         class="focus-visible:outline-primary flex h-4 w-4 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         :class="[getBgColor(node.latency), selectable ? 'cursor-pointer' : 'cursor-default']"
         :aria-label="outboundDisplayName(node.name)"
-        @mouseenter="(e) => makeTippy(e, node)"
-        @click.stop="selectable && $emit('nodeclick', node.name)"
+        @mouseenter="(e) => selectable && makeTippy(e, node)"
+        @click.stop="(e) => onDotClick(e, node)"
       >
         <span
           class="h-2 w-2 rounded-full bg-white"
@@ -58,12 +58,14 @@
 <script setup lang="ts">
 import { NOT_CONNECTED, PROXY_PREVIEW_TYPE } from '@/constant'
 import { getColorForLatency } from '@/helper'
+import { showNodeTip } from '@/helper/nodeTip'
 import { useTooltip } from '@/helper/tooltip'
 import { isWindowResizing } from '@/helper/windowResizeState'
 import { getLatencyByName, isLoadBalanceNodeInUse, isManualSelectable, outboundDisplayName } from '@/store/proxies'
 import { lowLatency, mediumLatency, proxyPreviewType } from '@/store/settings'
 import { useElementSize, useElementVisibility } from '@vueuse/core'
-import { computed, nextTick, ref, watch } from 'vue'
+import type { Props } from 'tippy.js'
+import { computed, getCurrentInstance, nextTick, ref, watch } from 'vue'
 
 const props = defineProps<{
   nodes: string[]
@@ -133,7 +135,23 @@ const reservedHeight = computed(() => {
   return rows * rem + Math.max(0, rows - 1) * gap + top
 })
 
-const makeTippy = (e: Event, node: { name: string; latency: number }) => {
+const emit = defineEmits<{ nodeclick: [name: string] }>()
+const appContext = getCurrentInstance()?.appContext ?? null
+
+// 对齐上游:能手动选的组(selector),点圆点是选这个节点,悬停才看简单提示;
+// 其它组(自动择优 / 故障转移 / 负载均衡 / 提供者)点圆点弹节点浮层(测速延时、带宽、节点信息页签,带节点名),
+// 没有历史也没有节点信息可看的(组、内置出站)退回「名字 + 延迟」的简单提示,同样是点击触发
+const onDotClick = (e: Event, node: { name: string; latency: number }) => {
+  if (selectable.value) {
+    emit('nodeclick', node.name)
+    return
+  }
+  const config = { trigger: 'click', touch: true } as const
+  const shown = showNodeTip(e, { name: node.name, groupName: props.groupName }, appContext, { ...config, showName: true })
+  if (!shown) makeTippy(e, node, config)
+}
+
+const makeTippy = (e: Event, node: { name: string; latency: number }, config: Partial<Props> = {}) => {
   const tag = document.createElement('div')
   const name = document.createElement('div')
 
@@ -149,7 +167,7 @@ const makeTippy = (e: Event, node: { name: string; latency: number }) => {
   }
 
   tag.classList.add('flex', 'items-center', 'gap-2')
-  showTip(e, tag)
+  showTip(e, tag, config)
 }
 
 // 对齐上游:`forceDots || 预览类型 !== bar` —— 也就是**除了显式选「长条」以外一律画圆点**。

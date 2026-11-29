@@ -34,6 +34,13 @@
         <XMarkIcon class="h-4 w-4" />
       </button>
     </div>
+    <!-- 点圆点弹出来时没有别的地方写着是哪个节点,标题下面多一行节点名(上游 showNodeName) -->
+    <div
+      v-if="showName"
+      class="min-w-0 text-xs wrap-anywhere opacity-70"
+    >
+      {{ outboundDisplayName(name) }}
+    </div>
     <!-- 上游 v0.1.494:浮层里多一行节点评分(分数 + 按阈值着色) -->
     <div
       v-if="scoreText"
@@ -143,7 +150,7 @@ import NodeInfoPanel from '@/components/proxies/NodeInfoPanel.vue'
 import { getBgColorForBandwidth, getColorForBandwidth } from '@/helper'
 import { showNotification } from '@/helper/notification'
 import { testNodeBandwidth, useBandwidth } from '@/store/bandwidth'
-import { getTestUrl, proxyLatencyTest } from '@/store/proxies'
+import { getTestUrl, outboundDisplayName, proxyLatencyTest } from '@/store/proxies'
 import { fetchNodeQuality } from '@/api/openbox'
 import type { OpenboxBandwidthSample } from '@/api/openbox'
 import { getColorForNodeScore } from '@/helper'
@@ -160,6 +167,7 @@ const props = defineProps<{
   groupName?: string
   // 重测延迟以后重新拼一份时间线
   makeHistory?: () => HTMLElement
+  showName?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
 const { locale } = useI18n()
