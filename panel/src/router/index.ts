@@ -8,15 +8,18 @@ import {
   serverPasswordSet,
 } from '@/store/auth'
 import { language } from '@/store/settings'
-import ConnectionsPage from '@/views/ConnectionsPage.vue'
-import HomePage from '@/views/HomePage.vue'
-import LoginPage from '@/views/LoginPage.vue'
-import OverviewPage from '@/views/OverviewPage.vue'
-import ProxiesPage from '@/views/ProxiesPage.vue'
-import SettingsPage from '@/views/SettingsPage.vue'
-import SetupPasswordPage from '@/views/SetupPasswordPage.vue'
+// 各页面改成动态导入(对齐上游 v0.1.498 的首屏优化:上游 dist 里每个 Page 都是独立 chunk)。
+// 静态导入会把 7 个页面全部打进首屏 bundle——登录页也要为「设置页」的代码付代价。
+// defineAsyncComponent 让每个页面在首次进入时才加载。
+const ConnectionsPage = defineAsyncComponent(() => import('@/views/ConnectionsPage.vue'))
+const HomePage = defineAsyncComponent(() => import('@/views/HomePage.vue'))
+const LoginPage = defineAsyncComponent(() => import('@/views/LoginPage.vue'))
+const OverviewPage = defineAsyncComponent(() => import('@/views/OverviewPage.vue'))
+const ProxiesPage = defineAsyncComponent(() => import('@/views/ProxiesPage.vue'))
+const SettingsPage = defineAsyncComponent(() => import('@/views/SettingsPage.vue'))
+const SetupPasswordPage = defineAsyncComponent(() => import('@/views/SetupPasswordPage.vue'))
 import { useTitle } from '@vueuse/core'
-import { watch } from 'vue'
+import { defineAsyncComponent, watch } from 'vue'
 import { createRouter, createWebHashHistory, type LocationQuery } from 'vue-router'
 
 const LAST_ROUTE_NAME_KEY = 'cache/last-route-name'
