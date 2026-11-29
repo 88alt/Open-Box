@@ -2,7 +2,8 @@
   <!-- 顶部总卡片:标识 / 平台 / 版本 / 状态 / 启停 / 更新 都在这一张里 -->
   <div class="kernel-top card bg-base-100 border-base-300/60 border">
     <div class="card-body gap-3 p-4 text-sm">
-      <!-- 标题行:Open-Box 标识 + 版本号;右边是需要注意的提示和「恢复出厂设置」 -->
+      <!-- 标题行:Open-Box 标识 + 版本号;右边是「系统提示」铃铛。「恢复出厂设置」按上游 v0.1.500
+           挪到最上面页签栏的最右边(见下面的 Teleport) -->
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <a
           href="https://github.com/timeflysoon/Open-Box"
@@ -27,9 +28,11 @@
         <div class="ml-auto flex items-center gap-2">
           <!-- 「系统提示」铃铛(上游 v0.1.499):没有告警时禁用并淡显,有告警时按最高等级着色 + 数字徽标;
                点开是高对比度汇总弹窗。位置与上游一致:后端设置顶部工具栏靠右。 -->
+          <!-- 悬浮提示挂在外层 div 上:禁用的 button 收不到鼠标事件,没有告警时提示就出不来 -->
           <div
             class="inline-flex"
             :class="alerts.length === 0 ? 'cursor-not-allowed' : ''"
+            v-tip="alertsAriaLabel"
           >
             <button
               type="button"
@@ -66,9 +69,16 @@
               >{{ alerts.length > 99 ? '99+' : alerts.length }}</span>
             </button>
           </div>
-          <FactoryResetButton />
         </div>
       </div>
+
+      <!-- 恢复出厂设置(上游 v0.1.500):红色警示图标放到最上面页签栏的最右边 -->
+      <Teleport
+        defer
+        to="#settings-header-actions"
+      >
+        <FactoryResetButton />
+      </Teleport>
 
       <SystemAlertsDialog
         v-model="alertsOpen"
