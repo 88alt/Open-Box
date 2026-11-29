@@ -28,34 +28,41 @@
         :class="group.enabled === false && 'opacity-50'"
       >
         <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
-        <CountryFlag
-          v-if="group.icon"
-          :code="group.icon"
-          :size="18"
-          :scale="group.iconScale"
-          :title="group.icon"
-        />
         <div class="min-w-0 flex-1">
-          <!-- 窄屏上名字和类型标签放不下一行就让标签换到下一行,不要把名字挤成「所有…」、
+          <!-- 与上游一致:图标和名字、类型标签同在第一行(图标按第一行行高居中),
+               说明文字在下一行,从图标左边缘开始。
+               窄屏上名字和类型标签放不下一行就让标签换到下一行,不要把名字挤成「所有…」、
                标签自己折成两行叠在名字上 -->
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="max-w-full truncate text-base font-medium">{{ group.name }}</span>
-            <span
-              v-if="group.kind"
-              class="badge badge-ghost badge-sm shrink-0 whitespace-nowrap"
-            >{{ $t('groupBuiltinBadge') }}</span>
-            <span
-              v-else
-              class="badge badge-outline badge-sm shrink-0 whitespace-nowrap"
-            >{{ $t(`groupType_${group.type}`) }}</span>
-            <StatusBadge
-              v-if="group.enabled === false"
-              :on="false"
-              on-text=""
-              :off-text="$t('groupDisabledBadge')"
-            />
+          <div class="flex items-start gap-2">
+            <div
+              v-if="group.icon"
+              class="flex h-lh shrink-0 items-center text-base"
+            >
+              <CountryFlag
+                :code="group.icon"
+                :size="18"
+                :scale="group.iconScale"
+              />
+            </div>
+            <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+              <span class="max-w-full truncate text-base font-medium">{{ group.name }}</span>
+              <span
+                v-if="group.kind"
+                class="badge badge-ghost badge-sm shrink-0 whitespace-nowrap"
+              >{{ $t('groupBuiltinBadge') }}</span>
+              <span
+                v-else
+                class="badge badge-outline badge-sm shrink-0 whitespace-nowrap"
+              >{{ $t(`groupType_${group.type}`) }}</span>
+              <StatusBadge
+                v-if="group.enabled === false"
+                :on="false"
+                on-text=""
+                :off-text="$t('groupDisabledBadge')"
+              />
+            </div>
           </div>
-          <div class="text-base-content/60 mt-0.5 text-xs">
+          <div class="text-base-content/60 mt-0.5 text-left text-xs">
             <template v-if="group.kind">
               {{ $t(group.kind === 'direct' ? 'groupBuiltinDirectSummary' : 'groupBuiltinBlockSummary') }}
             </template>
