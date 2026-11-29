@@ -167,12 +167,14 @@
             class="input input-sm w-full font-mono"
             placeholder="services.googleapis.com / *.googleapis.com"
           />
-          <textarea
+          <!-- 与上游一致:固定 IP 用公共 TagInput(单行标签输入,空白 / 逗号 / 分号都能分隔) -->
+          <TagInput
             v-else
-            v-model="draft.addressesText"
-            class="textarea textarea-sm w-full font-mono"
-            rows="3"
-            placeholder="192.168.3.1&#10;2001:db8::1"
+            ref="addressInput"
+            v-model="draft.addresses"
+            :label="$t('dnsRewriteKindIp')"
+            :separator="ADDRESS_SEPARATOR"
+            placeholder="192.168.3.1, 2001:db8::1"
           />
           <p class="text-base-content/50 text-xs">{{ $t(draft.kind === 'domain' ? 'dnsRewriteDomainHint' : 'dnsRewriteIpHint') }}</p>
         </div>
@@ -232,7 +234,9 @@
 import type { OpenboxDnsRewriteRule, OpenboxProfile } from '@/api/openbox'
 import { fetchDnsRewriteDefaults } from '@/api/openbox'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
+import TagInput from '@/components/common/TagInput.vue'
 import { showNotification } from '@/helper/notification'
+import { ADDRESS_SEPARATOR } from '@/helper/tagInput'
 import { ArrowUturnLeftIcon, PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { computed, ref } from 'vue'
 
@@ -281,15 +285,17 @@ const toggleMaster = (event: Event) =>
 
 // ---- 编辑弹窗 ----
 // 弹窗只定义规则本身(源 / 目标);启用与否在列表的开关上,备注不在这里改
-interface Draft { id: string; source: string; kind: 'domain' | 'ip'; domain: string; addressesText: string }
+interface Draft { id: string; source: string; kind: 'domain' | 'ip'; domain: string; addresses: string[] }
 const showEditor = ref(false)
 const editing = ref<OpenboxDnsRewriteRule | null>(null)
 const draft = ref<Draft | null>(null)
+// 标签输入里还没回车提交的那半行文字,保存前由 commit() 收进标签
+const addressInput = ref<InstanceType<typeof TagInput> | null>(null)
 const openEditor = (rule: OpenboxDnsRewriteRule | null) => {
   editing.value = rule
   draft.value = rule
-    ? { id: rule.id, source: rule.source, kind: rule.domain ? 'domain' : 'ip', domain: rule.domain || '', addressesText: (rule.addresses ?? []).join('\n') }
-    : { id: '', source: '', kind: 'domain', domain: '', addressesText: '' }
+    ? { id: rule.id, source: rule.source, kind: rule.domain ? 'domain' : 'ip', domain: rule.domain || '', addresses: [...(rule.addresses ?? [])] }
+    : { id: '', source: '', kind: 'domain', domain: '', addresses: [] }
   showEditor.value = true
 }
 
@@ -325,7 +331,8 @@ const saveDraft = async () => {
     }
     rule.domain = domain
   } else {
-    const addresses = d.addressesText.split(/[\n,;\s]+/).map((x) => x.trim().toLowerCase()).filter(Boolean)
+    addressInput.value?.commit()
+    const addresses = d.addresses.map((x) => x.trim().toLowerCase()).filter(Boolean)
     if (!addresses.length || addresses.some((a) => !isIPv4(a) && !isIPv6(a))) {
       showNotification({ content: 'dnsRewriteBadAddress', type: 'alert-error' })
       return
