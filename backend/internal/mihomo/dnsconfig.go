@@ -511,7 +511,10 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 	cfg.Set("proxy-server-nameserver", proxyURLs)
 	cfg.Set("direct-nameserver", directURLs)
 	cfg.Set("nameserver", serversFor(fallback))
-	cfg.Set("nameserver-policy", policy)
+	// v0.1.496:把「指定域名 DNS」(dns.domainUpstreams)并进策略。此前 mihomo 一侧完全不读它,
+	// 导致面板配了这一项、档案里也有,但 mihomo 配置里没有对应策略——配了等于没配。
+	// 已有键(站点集策略)优先保留,只补空缺。
+	cfg.Set("nameserver-policy", mergedPolicy(policy, profile))
 	cfg.SetIf(openboxParam || in.IPv6Mode == "bypass" || platform == "container", "openbox-upstream-dns", true)
 	// 容器部署一直监听 53;systemd 部署由档案 dns.listen53 === true 打开(上游 v0.1.485,DNS 页「监听 53 端口」)
 	cfg.SetIf(platform == "container" || (platform == "systemd" && dns["listen53"] == true), "openbox-lan-dns-listen", "0.0.0.0:53")
