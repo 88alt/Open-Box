@@ -65,7 +65,7 @@ func TestGroupsShape(t *testing.T) {
 		t.Fatalf("proxies: %d", len(r.Proxies))
 	}
 	auto := groupByName(t, r, "Auto")
-	want := `{"expected-status":"204","name":"Auto","openbox":{"bandwidth":true,"node_score_weights":{"download":30,"jitter":20,"latency":50}},"openbox-health-check-interval":"3m","proxies":["hk1"],"tolerance":50,"type":"url-test","url":"http://cp.cloudflare.com/generate_204"}`
+	want := `{"expected-status":"204","lazy":false,"name":"Auto","openbox":{"bandwidth":true,"node_score_weights":{"download":30,"jitter":20,"latency":50}},"openbox-health-check-interval":"3m","proxies":["hk1"],"tolerance":50,"type":"url-test","url":"http://cp.cloudflare.com/generate_204"}`
 	if jsonOf(auto) != want {
 		t.Errorf("Auto:\n got  %s\n want %s", jsonOf(auto), want)
 	}

@@ -179,6 +179,10 @@ func Groups(args any) (*GroupsResult, error) {
 				g["expected-status"] = o.ExpectedStatus
 			}
 			g["openbox-health-check-interval"] = checkInterval(o.Interval)
+			// 内核对自动组默认 lazy: true:组上最近没有流量就跳过定时检测,只在启动时测一次。
+			// 启动那一轮没测完或失败(网络还没好),节点会一直停在灰色(没有延迟记录)。
+			// 写 false 让内核按 openbox-health-check-interval 严格定时检测,与上游面板长期保持绿点一致。
+			g["lazy"] = false
 			ob := map[string]any{"bandwidth": o.Bandwidth}
 			if weights != nil {
 				ob["node_score_weights"] = weights
