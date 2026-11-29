@@ -196,14 +196,30 @@ for (const route of PAGES) {
           continue
         }
         // 两侧语言必须一致,否则内容差异全是「翻译不同」而不是界面差异。
-        // 锚点只用「面板语言」这个设置项自己的标签:它只出现在设置页、三语各不相同,
-        // 不会被页面别处的英文/中文误命中(之前用 'Settings'/'Subscriptions' 做锚点太宽松,
-        // 上游渲染成繁体也能通过校验)。
-        const langMark = {
+        // 锚点要选「只在该页面出现、且三语各不相同」的词:
+        //   设置页用「面板语言」这一项的标签;其它页面用导航项。
+        // (之前用 'Settings'/'Subscriptions' 太宽松,上游渲染成繁体也能通过校验。)
+        // 用概览区的「CPU 总负载」这类三语差异明显的词做锚点,比导航项更严格:
+        // 导航项在页面里会出现两份(桌面 + 移动抽屉),其中一份可能残留上一组的语言,
+        // 于是「上游渲染成简体」也能通过校验(2026-11-29 代理页 zh-tw 组踩到)。
+        const NAV = {
+          zh: ['CPU 总负载', '进站速率'],
+          'zh-tw': ['CPU 總負載', '進站速率'],
+          en: ['Total CPU usage', 'Inbound speed'],
+        }
+        const NAV_NARROW = {
+          zh: ['概览', '设置'],
+          'zh-tw': ['概覽', '設定'],
+          en: ['Overview', 'Settings'],
+        }
+        const SETTINGS_ONLY = {
           zh: ['面板语言'],
           'zh-tw': ['面板語言'],
           en: ['Language'],
-        }[lang]
+        }
+        // 窄屏(420)下概览区可能不在视口内、锚点命中不到,这时退回用导航项。
+        const langMark =
+          (route.includes('/settings') ? SETTINGS_ONLY : width <= 480 ? NAV_NARROW : NAV)[lang]
         const looksRight = (x) => langMark.some((m) => x.langState.text.includes(m))
         if (!looksRight(b) || !looksRight(m)) {
           rows.push({
@@ -229,6 +245,7 @@ for (const route of PAGES) {
           textsBase: b.texts.length,
           textsMain: m.texts.length,
           jsErrBase: b.jsErrors.length,
+          jsErrMainText: m.jsErrors.slice(0, 2),
           jsErrMain: m.jsErrors.length,
           sampleBase: onlyBase.slice(0, 3),
           sampleMain: onlyMain.slice(0, 3),
@@ -250,5 +267,6 @@ for (const r of rows) {
     `${r.route} | ${r.lang} | ${r.theme} | ${r.width} | ${r.onlyBase} | ${r.onlyMain} | ${r.textsBase}/${r.textsMain} | ${r.jsErrBase}/${r.jsErrMain}${flag}`,
   )
   if (r.onlyMain) console.log('    main 独有示例:', JSON.stringify(r.sampleMain))
+  if (r.jsErrMainText && r.jsErrMainText.length) console.log('    main JS 错误:', JSON.stringify(r.jsErrMainText))
   if (r.onlyBase) console.log('    上游独有示例:', JSON.stringify(r.sampleBase))
 }
