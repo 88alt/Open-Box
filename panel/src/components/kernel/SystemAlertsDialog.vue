@@ -51,8 +51,8 @@
         :key="alert.id"
         class="border-base-300/60 bg-base-200/40 rounded-box flex flex-col gap-2 border p-[var(--app-card-space)] text-sm"
       >
-        <!-- 第一行:等级图标 + 标题 + 等级徽标 + 对象 -->
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- 标题行:等级图标 + 标题,等级徽标靠右(上游 v0.1.500) -->
+        <div class="flex items-center gap-2">
           <ExclamationCircleIcon
             v-if="alert.severity === 'error'"
             stroke-width="1.75"
@@ -65,35 +65,43 @@
             class="system-alert-icon-warning h-[18px] w-[18px] shrink-0"
             aria-hidden="true"
           />
-          <span class="font-medium">{{ alert.title }}</span>
+          <span class="text-base-content min-w-0 flex-1 font-medium">{{ alert.title }}</span>
           <span
             class="badge badge-sm system-alert-badge shrink-0 font-medium"
             :class="alert.severity === 'error' ? 'system-alert-badge-error' : 'system-alert-badge-warning'"
           >{{ $t(alert.severity === 'error' ? 'systemAlertLevelError' : 'systemAlertLevelWarning') }}</span>
-          <span
-            v-if="alert.target"
-            class="text-base-content/70 min-w-0 truncate"
-          >
-            {{ $t('systemAlertTargetLabel') }}:{{ alert.target }}
-          </span>
+        </div>
+
+        <!-- 影响对象:单独一行,对象名用 ghost 徽标 -->
+        <div
+          v-if="alert.target"
+          class="text-base-content/70 flex flex-wrap items-center gap-1.5 text-xs"
+        >
+          <span class="text-base-content/50 shrink-0">{{ $t('systemAlertTargetLabel') }}</span>
+          <span class="badge badge-ghost badge-sm max-w-full truncate font-normal">{{ alert.target }}</span>
         </div>
 
         <!-- 明细段落 -->
         <p
           v-if="alert.detail"
-          class="text-base-content/80 leading-relaxed"
+          class="text-base-content/80 text-xs leading-relaxed break-words"
         >{{ alert.detail }}</p>
 
         <!-- 逐条明细 -->
         <ul
           v-if="alert.items && alert.items.length"
-          class="text-base-content/70 flex flex-col gap-1 text-xs leading-relaxed"
+          class="border-base-300/60 bg-base-100/70 text-base-content/75 space-y-1 rounded-lg border px-2.5 py-2 text-xs"
         >
           <li
             v-for="(item, i) in alert.items"
             :key="i"
+            class="flex items-start gap-1.5 leading-relaxed"
           >
-            {{ item }}
+            <span
+              class="text-base-content/40 shrink-0"
+              aria-hidden="true"
+            >·</span>
+            <span class="min-w-0 flex-1 break-words">{{ item }}</span>
           </li>
         </ul>
 

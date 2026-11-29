@@ -10,6 +10,7 @@
 
 import { computed, type ComputedRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { failoverFailReasons } from '@/store/openboxFailover'
 import type {
   OpenboxFailoverStatus,
   OpenboxKernelVersion,
@@ -174,6 +175,11 @@ export const buildSystemAlerts = (
 
   // 5. 故障转移:被拒绝的组、以及各组自己的 lastError
   const fo = input.failoverStatus
+  // 兜底拒绝的说明:固定提示 + 按原因归类的失败节点(上游 v0.1.500)
+  const rejectedDetail = (tag: string) => {
+    const reasons = failoverFailReasons(tag)
+    return reasons ? `${t('failoverRejectedHint')} ${t('failoverFailReason', { reasons })}` : t('failoverRejectedHint')
+  }
   if (fo) {
     for (const g of fo.groups ?? []) {
       const pausedByKernel = g.paused === 'kernel' && coreRunning === false
@@ -183,6 +189,7 @@ export const buildSystemAlerts = (
           severity: 'error',
           title: t('systemAlertFailoverRejectedTitle'),
           target: g.tag,
+          detail: rejectedDetail(g.tag),
           suggestion: t('systemAlertFailoverRejectedSuggestion'),
         })
       }
