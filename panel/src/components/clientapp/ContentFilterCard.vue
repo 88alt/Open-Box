@@ -45,7 +45,7 @@
         <div
           v-for="set in list.sets"
           :key="set.id"
-          class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 py-3 sm:flex"
+          class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 py-2 first:pt-0 last:pb-0 sm:flex"
         >
           <ShieldCheckIcon class="text-base-content/50 h-4 w-4 shrink-0" />
           <div class="min-w-0 flex-1">
