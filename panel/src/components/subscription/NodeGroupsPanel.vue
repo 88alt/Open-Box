@@ -1018,10 +1018,31 @@
       :title="$t('groupAutoTitle')"
       box-class="w-full max-w-xl"
     >
-      <div class="flex flex-col gap-4">
+      <template #footer>
+        <button
+          type="button"
+          class="btn btn-sm"
+          @click="showAuto = false"
+        >
+          {{ $t('cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          :disabled="autoSaving || !autoCountries.length || !autoTypes.length"
+          @click="createAutoGroups"
+        >
+          <span
+            v-if="autoSaving"
+            class="loading loading-spinner loading-xs"
+          />
+          {{ $t('groupAutoCreate', { count: autoCountries.length * autoTypes.length }) }}
+        </button>
+      </template>
+      <div class="app-card-gap flex flex-col">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('groupAutoTypesLabel') }}</label>
-          <div class="flex items-center gap-4">
+          <div class="flex items-center app-inline-gap">
             <label class="flex cursor-pointer items-center gap-2 text-sm">
               <input
                 v-model="autoTypes"
@@ -1076,6 +1097,7 @@
               v-model="autoCountries"
               :animation="150"
               :force-fallback="true"
+              :fallback-tolerance="5"
               :fallback-on-body="true"
               handle=".drag-handle"
               ghost-class="opacity-40"
@@ -1098,11 +1120,12 @@
                 </span>
                 <button
                   type="button"
-                  class="btn btn-ghost btn-circle btn-xs shrink-0"
+                  class="btn btn-ghost btn-square btn-sm shrink-0 hover:text-error"
                   :aria-label="$t('subscriptionRenameRemoveRow')"
+                  v-tip="$t('subscriptionRenameRemoveRow')"
                   @click="autoCountries = autoCountries.filter((x) => x !== code)"
                 >
-                  <XMarkIcon class="h-3.5 w-3.5" />
+                  <TrashIcon class="h-4 w-4" />
                 </button>
               </div>
               </template>
@@ -1111,27 +1134,6 @@
         </div>
 
         <p class="text-base-content/50 text-xs">{{ $t('groupAutoHint') }}</p>
-        <div class="flex justify-end gap-2">
-          <button
-            type="button"
-            class="btn btn-sm"
-            @click="showAuto = false"
-          >
-            {{ $t('cancel') }}
-          </button>
-          <button
-            type="button"
-            class="btn btn-primary btn-sm"
-            :disabled="autoSaving || !autoCountries.length || !autoTypes.length"
-            @click="createAutoGroups"
-          >
-            <span
-              v-if="autoSaving"
-              class="loading loading-spinner loading-xs"
-            />
-            {{ $t('groupAutoCreate', { count: autoCountries.length * autoTypes.length }) }}
-          </button>
-        </div>
       </div>
     </DialogWrapper>
   </div>
@@ -1170,7 +1172,6 @@ import {
   PlusIcon,
   PowerIcon,
   TrashIcon,
-  XMarkIcon,
 } from '@heroicons/vue/24/outline'
 import { computed, onMounted, ref, watch } from 'vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
