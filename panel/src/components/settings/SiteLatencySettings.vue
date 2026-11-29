@@ -3,19 +3,47 @@
   <div class="settings-section relative flex flex-col app-card-gap app-card-inset text-sm">
     <div class="settings-title">
       {{ $t('testSitesSettings') }}
-      <QuestionMarkCircleIcon
-        class="h-4 w-4 cursor-pointer"
-        @mouseenter="showTip($event, $t('testSitesTip'))"
+      <HelpTrigger
+        as="span"
+        :label="$t('testSitesSettings')"
+        v-tip="$t('testSitesTip')"
       />
       <button
         type="button"
-        class="btn btn-circle btn-sm absolute top-[var(--app-card-space)] right-[var(--app-card-space)]"
+        class="btn btn-ghost btn-circle btn-sm absolute top-[var(--app-card-space)] right-[var(--app-card-space)]"
         v-tip="$t('testSitesReset')"
-        @click="confirmReset"
+        @click="resetOpen = true"
       >
         <ArrowUturnLeftIcon class="h-4 w-4" />
       </button>
     </div>
+    <!-- 恢复默认会覆盖四个站点的图标、名称和网址,先确认一次 -->
+    <DialogWrapper
+      v-model="resetOpen"
+      :title="$t('testSitesReset')"
+    >
+      <template #footer>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="btn btn-sm"
+            @click="resetOpen = false"
+          >
+            {{ $t('cancel') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm btn-error"
+            @click="confirmReset"
+          >
+            {{ $t('confirm') }}
+          </button>
+        </div>
+      </template>
+      <div class="flex flex-col gap-3">
+        <p class="text-sm">{{ $t('testSitesResetConfirm') }}</p>
+      </div>
+    </DialogWrapper>
     <div class="settings-grid">
       <div
         v-for="site in testSites"
@@ -51,17 +79,17 @@
 
 <script setup lang="ts">
 import CountrySelect from '@/components/common/CountrySelect.vue'
+import DialogWrapper from '@/components/common/DialogWrapper.vue'
+import HelpTrigger from '@/components/common/HelpTrigger.vue'
 import TextInput from '@/components/common/TextInput.vue'
 import { isValidSiteUrl, resetTestSites, testSites } from '@/composables/siteLatency'
-import { useTooltip } from '@/helper/tooltip'
-import { ArrowUturnLeftIcon, QuestionMarkCircleIcon } from '@heroicons/vue/24/outline'
-import { useI18n } from 'vue-i18n'
+import { ArrowUturnLeftIcon } from '@heroicons/vue/24/outline'
+import { ref } from 'vue'
 
-const { showTip } = useTooltip()
-const { t } = useI18n()
+const resetOpen = ref(false)
 
-// 恢复默认会覆盖四个站点的图标、名称和网址,先确认
 const confirmReset = () => {
-  if (window.confirm(t('testSitesResetConfirm'))) resetTestSites()
+  resetTestSites()
+  resetOpen.value = false
 }
 </script>

@@ -24,8 +24,9 @@
     >
       <div class="setting-item-label">
         {{ $t('IPInfoAPI') }}
-        <QuestionMarkCircleIcon
-          class="h-4 w-4 cursor-pointer"
+        <HelpTrigger
+          as="span"
+          :label="$t('IPInfoAPI')"
           @mouseenter="showTip($event, $t('IPInfoAPITip'))"
         />
       </div>
@@ -75,8 +76,9 @@
     >
       <div class="setting-item-label">
         {{ $t('disablePullToRefresh') }}
-        <QuestionMarkCircleIcon
-          class="h-4 w-4 cursor-pointer"
+        <HelpTrigger
+          as="span"
+          :label="$t('disablePullToRefresh')"
           @mouseenter="showTip($event, $t('disablePullToRefreshTip'))"
         />
       </div>
@@ -168,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import HelpTrigger from '@/components/common/HelpTrigger.vue'
 import { useIsSettingVisible } from '@/composables/settings'
 import { GENERAL_ITEM_KEYS, PROXIES_ITEM_KEYS } from '@/config/settingsItems'
 import { IP_INFO_API } from '@/constant'
@@ -182,7 +185,6 @@ import {
   sidebarDisplay,
   swipeInPages,
 } from '@/store/settings'
-import { QuestionMarkCircleIcon } from '@heroicons/vue/24/outline'
 import { ref } from 'vue'
 import ChangePasswordDialog from './ChangePasswordDialog.vue'
 import ZashboardSettings from './ZashboardSettings.vue'
