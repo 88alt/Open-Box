@@ -5,11 +5,11 @@
     :title="$t(group ? 'shareRegionsEditTitle' : 'shareRegionsAddTitle')"
     box-class="h-[90dvh] w-full max-w-4xl"
   >
-    <!-- 页签和规则页的提示行都放工具栏槽,和上游 v0.1.397 一样:同一个 gap-4 容器,与下面内容区只隔一个卡片间距 -->
+    <!-- 页签和规则页的提示行都放工具栏槽,和上游 v0.1.500 一样:同一个 app-card-gap 容器,与下面内容区只隔一个卡片间距 -->
     <template #toolbar>
       <div
         v-if="form"
-        class="flex flex-col gap-4 text-sm"
+        class="app-card-gap flex flex-col text-sm"
       >
         <div
           role="tablist"
@@ -58,12 +58,12 @@
 
     <div
       v-if="form"
-      class="flex flex-col gap-4 text-sm"
+      class="app-card-gap flex flex-col text-sm"
     >
       <!-- 名称与地区 -->
       <div
         v-show="tab === 'name'"
-        class="flex flex-col gap-4"
+        class="app-card-gap flex flex-col"
       >
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('shareRegionsNameLabel') }}</label>
@@ -169,7 +169,7 @@
       <!-- 规则 -->
       <div
         v-show="tab === 'rules'"
-        class="flex flex-col gap-4"
+        class="app-card-gap flex flex-col"
       >
         <div class="flex flex-col gap-2">
           <!-- 路由器自动加的「家里局域网 → 经路由器」,只读(规则里已经有同一网段就不重复显示) -->
