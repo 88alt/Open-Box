@@ -231,7 +231,9 @@ const MAX_DOMAINS = 64
 // 域名之间可以写逗号、顿号、空格或换行(与上游同一个口径,提示文案也是这么写的)
 const DOMAIN_SEPARATOR = /[,，、\s]+/
 const rules = computed<OpenboxDnsDomainUpstreamRule[]>(() => props.profile.dns?.domainUpstreams?.rules ?? [])
-const enabled = computed(() => props.profile.dns?.domainUpstreams?.enabled !== false)
+// 总开关:上游用的是 `enabled === true`(不是 `!== false`)——档案里没有这个键(null)时算**关闭**,
+// 面板显示「已关闭」。写成 `!== false` 会把「没配过」当成「已启用(无规则)」,与上游不一致。
+const enabled = computed(() => props.profile.dns?.domainUpstreams?.enabled === true)
 const saving = ref(false)
 
 // 生效状态徽标(对齐上游 v0.1.496):不只看档案里的开关,还要看内核此刻的状态。
