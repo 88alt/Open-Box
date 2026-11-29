@@ -146,7 +146,7 @@
       :title="$t(editing ? 'chainProxyEditTitle' : 'chainProxyAddTitle')"
       box-class="w-full max-w-xl"
     >
-      <div class="flex flex-col gap-4 text-sm">
+      <div class="app-card-gap flex flex-col text-sm">
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('chainProxyNameLabel') }}</label>
           <input
