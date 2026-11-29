@@ -185,6 +185,21 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 
 ## 全局记录(跨区事项:开工 tag、上游版本、陌生提交对账、工作流恢复、停止条件)
 
+- 2026-11-29 全局(**推送流程:多人协作下每次推送前都先拉**):
+  维护者明确要求「每次推送前都先 fetch + rebase 到最新 origin/main」,不要假设远端没动。
+  **标准流程(以后每批都照这个走)**:
+  ```
+  git fetch origin --prune
+  git status -sb
+  git rev-list --left-right --count origin/main...HEAD   # 看落后/领先几个
+  git pull --rebase origin main                          # 落后就先 rebase
+  # 本地验证:go build / go test / gofmt / go vet(或前端 vue-tsc + build)
+  git push origin main
+  ```
+  **为什么重要**:本轮已经因此撞了一次——`d3a767f1` 推的时候远端多了 `e2ad6d66`,
+  被 fast-forward 检查拒绝;而在此之前我还把那个提交误判成「陌生提交」停了一轮。
+  多人协作下维护者随时会推,先拉一次的成本远低于事后 rebase 或误判。
+
 - 2026-11-29 全局(**触发停止条件:main 出现陌生提交** `e2ad6d66`):
   作者 **`Open-Box Bot <bot@timeflysoon.invalid>`**(不是维护者 `timeflysoon`,也不以 `ci:` 开头),
   提交说明「panel(kernel): 后端设置顶部三处与上游 v0.1.500 对齐」。
