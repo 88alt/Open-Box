@@ -103,7 +103,7 @@ html.apple-mobile-ui {
   background-color: color-mix(in oklab, var(--color-base-content) 14%, var(--color-base-100));
   background-image: none;
   border: none;
-  box-shadow: none;
+  box-shadow: inset 0 0 0 1px var(--app-card-border);
   color: var(--color-primary);
   flex-shrink: 0;
   padding: 0;
@@ -117,7 +117,7 @@ html.apple-mobile-ui {
   width: var(--sw-thumb-w);
   height: var(--sw-thumb-h);
   aspect-ratio: auto;
-  border-radius: max(calc(var(--app-radius-field, 0.5rem) - 2px), 2px);
+  border-radius: max(calc(var(--app-radius-field, 0.5rem) - 2px), 0px);
   translate: var(--sw-thumb-x) 0;
   transition:
     translate 0.25s var(--ease-drawer, cubic-bezier(0.32, 0.72, 0, 1)),
@@ -141,6 +141,11 @@ html.apple-mobile-ui {
 #app-content .toggle:checked:before,
 #app-content .toggle[aria-checked='true']:before {
   background-color: #fff;
+}
+
+/* 深色主题(forest)下开着的开关用上游的深绿,不用主题色 */
+[data-theme='forest'] #app-content .toggle:is(:checked, [aria-checked='true']) {
+  background-color: var(--app-green-control);
 }
 
 #app-content .toggle:not(:disabled):active {

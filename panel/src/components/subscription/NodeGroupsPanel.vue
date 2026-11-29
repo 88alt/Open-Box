@@ -292,14 +292,11 @@
                     class="toggle toggle-sm"
                   />
                 </label>
-                <button
-                  type="button"
-                  class="app-compact-action btn btn-circle btn-ghost btn-xs shrink-0"
-                  :aria-label="$t('bandwidthHelpTitle')"
+                <!-- 与上游一致:说明按钮用公共 HelpTrigger(圆圈 i) -->
+                <HelpTrigger
+                  :label="$t('bandwidthHelpTitle')"
                   @click.stop="showBandwidthHelp = true"
-                >
-                  <QuestionMarkCircleIcon class="h-4 w-4" />
-                </button>
+                />
               </div>
             </div>
             <button
@@ -1153,6 +1150,7 @@ import BulkPick from '@/components/subscription/BulkPick.vue'
 import SubscriptionFilter from '@/components/subscription/SubscriptionFilter.vue'
 import TagInput from '@/components/common/TagInput.vue'
 import CountryFlag from '@/components/common/CountryFlag.vue'
+import HelpTrigger from '@/components/common/HelpTrigger.vue'
 import CountrySelect from '@/components/common/CountrySelect.vue'
 import { kernelTestUrl } from '@/helper/testUrl'
 import IconScaleInput from '@/components/common/IconScaleInput.vue'
@@ -1171,7 +1169,6 @@ import {
   PencilSquareIcon,
   PlusIcon,
   PowerIcon,
-  QuestionMarkCircleIcon,
   TrashIcon,
   XMarkIcon,
 } from '@heroicons/vue/24/outline'
