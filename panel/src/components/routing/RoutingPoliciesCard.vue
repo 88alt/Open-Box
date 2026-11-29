@@ -1,7 +1,7 @@
 <template>
   <!-- 和节点管理同一种排版:没有外层大卡片和标题,每个站点集一张独立卡片。
        「添加站点集」按钮在顶部页签栏右上角(RoutingPage 里 Teleport 过去)。 -->
-  <div class="flex flex-col gap-2">
+  <div class="app-card-gap flex flex-col">
     <p
       v-if="!rows.length"
       class="text-base-content/50 px-1 text-xs"
@@ -94,7 +94,7 @@
       handle=".drag-handle"
       ghost-class="opacity-40"
       item-key="id"
-      class="flex flex-col gap-2"
+      class="app-card-gap flex flex-col"
       @end="persist(rows)"
     >
       <template #item="{ element: policy }">
@@ -222,7 +222,7 @@
     >
       <div
         v-if="fallbackDraft"
-        class="flex flex-col gap-4"
+        class="app-card-gap flex flex-col"
       >
         <div class="flex items-end gap-2">
           <div class="flex flex-col gap-1">
@@ -282,7 +282,7 @@
       v-model="showDelete"
       :title="$t('routingPolicyDeleteTitle')"
     >
-      <div class="flex flex-col gap-4 p-2">
+      <div class="app-card-gap flex flex-col p-2">
         <p class="text-sm">
           {{ $t('routingPolicyDeleteConfirm', { name: pendingDelete?.name || '' }) }}
         </p>
@@ -322,7 +322,7 @@
       <template #toolbar>
         <div
           v-if="draft"
-          class="flex flex-col gap-4"
+          class="app-card-gap flex flex-col"
         >
           <div class="flex flex-wrap items-end gap-2">
             <div class="flex min-w-0 flex-col gap-1 max-sm:flex-1">
@@ -357,7 +357,7 @@
                拖完按类型归位,备注挂在「类型:值」上。站点集走哪条线路不在这儿定:在「代理」页点选。 -->
           <div class="flex items-center justify-between gap-2">
             <label class="text-xs font-medium">{{ $t('routingPolicyRulesLabel') }}</label>
-            <div class="flex items-center gap-1">
+            <div class="app-inline-gap flex items-center">
               <button
                 v-if="editingCustom"
                 type="button"
@@ -452,7 +452,7 @@
       <div
         v-if="draft"
         v-tab-content="editingCustom ? activeTab : undefined"
-        class="flex flex-col gap-4"
+        class="app-card-gap flex flex-col"
       >
         <p
           v-if="!visibleRules.length"
