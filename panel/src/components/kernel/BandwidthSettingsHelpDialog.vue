@@ -29,6 +29,13 @@
         >
           {{ $t(currentTestKey, testParams) }}
         </p>
+        <!-- 上游 v0.1.500:当前实际用的测速站点放在「当前设置」框里,紧挨着测速周期那一行 -->
+        <p
+          v-if="profile && (section === 'bandwidthSettingsTitle' || subscription || (section === 'nodeScoreWeights' && mode))"
+          class="text-xs font-medium break-all"
+        >
+          {{ $t('bandwidthHelpCurrentEndpoint', { endpoint: endpointLabel }) }}
+        </p>
         <p class="text-base-content/75 text-xs">
           {{ $t('bandwidthHelpEditLocation', { section: editLocation }) }}
           <template v-if="switchEnabled !== null">
@@ -65,10 +72,6 @@
             <dd class="text-base-content/75">{{ $t('bandwidthSettingsHelpEndpoint') }}</dd>
           </div>
         </dl>
-        <!-- 上游 v0.1.493:带上当前实际用的测速站点 -->
-        <p class="font-medium tabular-nums">
-          {{ $t('bandwidthHelpCurrentEndpoint', { endpoint: endpointLabel }) }}
-        </p>
         <div class="bg-base-200 rounded-lg p-3">
           <h3 class="mb-1 font-semibold">{{ $t('bandwidthSettingsHelpExampleHeading') }}</h3>
           <p>{{ $t('bandwidthSettingsHelpExample') }}</p>
