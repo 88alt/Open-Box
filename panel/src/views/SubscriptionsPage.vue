@@ -102,7 +102,7 @@
           handle=".drag-handle"
           ghost-class="opacity-40"
           item-key="id"
-          class="flex flex-col gap-2"
+          class="app-card-gap flex flex-col"
           @end="persistOrder"
         >
           <template #item="{ element: sub }">
@@ -110,6 +110,7 @@
               :subscription="sub"
               :max-total="maxTotal"
               :refreshing="refreshingId === sub.id"
+              editable
               deletable
               sortable
               toggleable

@@ -5,11 +5,12 @@
   <CollapseCard
     :name="subscription.name"
     :content-scrollable="false"
+    :class="subscription.enabled === false && 'card-inactive'"
   >
     <template v-slot:title>
       <div class="flex flex-col gap-1">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex min-w-0 items-center gap-2">
+        <div class="flex items-center justify-between gap-2 max-md:flex-wrap">
+          <div :class="['flex min-w-0 items-center gap-2', editable || deletable || toggleable ? 'max-md:w-full' : 'max-md:flex-1']">
             <!-- 订阅管理页可拖拽排序:把手放在标题最左;点它不要把卡片展开 -->
             <Bars3Icon
               v-if="sortable"
@@ -18,13 +19,10 @@
             />
             <!-- 字号和「节点」页签里节点组卡片的标题一致:名字 text-base,附注 text-xs -->
             <div class="flex min-w-0 items-center gap-1">
-              <span
-                class="shrink-0 text-base"
-                :class="subscription.enabled === false && 'text-base-content/50'"
-              >{{ subscription.name }}</span>
+              <span class="item-title min-w-0 truncate text-base">{{ subscription.name }}</span>
               <!-- 来源徽标:登录账号 / 订阅链接 / 手动节点,与 v0.1.378 一致 -->
               <span class="badge badge-ghost badge-sm shrink-0 whitespace-nowrap">{{ $t(sourceKindKey) }}</span>
-              <span class="text-base-content/60 truncate text-xs">({{ countText }})</span>
+              <span class="text-base-content/60 shrink-0 text-xs">({{ countText }})</span>
               <!-- 订阅记的节点比运行中的内核加载的多(内核不支持的协议、或还没重启):给个提示,不说"内核里没有节点" -->
               <span
                 v-if="unloadedCount > 0 && allProxies.length > 0"
@@ -38,13 +36,13 @@
             </div>
           </div>
           <!-- 右边:一排按钮 -->
-          <div class="flex shrink-0 items-center gap-2">
+          <div class="flex shrink-0 items-center app-inline-gap max-md:ml-auto">
             <!-- 启用 / 停用:停用的订阅节点不进内核(重启内核生效),订阅记录和节点池都留着 -->
             <button
               v-if="toggleable"
               type="button"
               class="btn btn-ghost btn-square btn-sm z-30"
-              :class="subscription.enabled === false ? 'text-base-content/40' : 'text-success'"
+              :class="subscription.enabled !== false && 'text-success'"
               v-tip="$t('subscriptionEnabledToggle')"
               :aria-label="$t('subscriptionEnabledToggle')"
               @click.stop="$emit('toggle', subscription.enabled === false)"
@@ -63,10 +61,7 @@
                 v-if="isLatencyTesting"
                 class="loading loading-spinner loading-xs"
               ></span>
-              <BoltIcon
-                v-else
-                class="h-4 w-4"
-              />
+              <BoltIcon class="h-4 w-4" />
             </button>
             <button
               type="button"
@@ -79,6 +74,7 @@
               <ArrowPathIcon :class="['h-4 w-4', refreshing && 'animate-spin']" />
             </button>
             <button
+              v-if="editable"
               type="button"
               class="btn btn-ghost btn-square btn-sm z-30"
               v-tip="$t('subscriptionEditTitle')"
@@ -189,6 +185,8 @@ import { useI18n } from 'vue-i18n'
 const props = defineProps<{
   subscription: OpenboxSubscription
   refreshing?: boolean
+  // 编辑按钮只在订阅管理页给(上游代理页的订阅卡片没有)
+  editable?: boolean
   deletable?: boolean
   // 显示拖拽把手(订阅管理页的列表用)
   sortable?: boolean

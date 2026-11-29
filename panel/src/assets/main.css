@@ -912,6 +912,27 @@ div::-webkit-scrollbar-thumb:hover {
   column-gap: var(--app-space, 0.5rem) !important;
 }
 
+/* 停用的订阅 / 节点组卡片:底色按不透明度变淡、标题变灰、图标去色(上游 v0.1.500) */
+#app-content .card-inactive {
+  background-color: var(--color-base-100);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #app-content .card-inactive {
+    background-color: color-mix(in oklab, var(--color-base-100) var(--app-inactive-card-opacity, 55%), transparent);
+  }
+}
+#app-content .card-inactive .item-title {
+  color: var(--color-base-content);
+}
+@supports (color: color-mix(in lab, red, red)) {
+  #app-content .card-inactive .item-title {
+    color: color-mix(in srgb, var(--color-base-content) 68%, var(--color-base-100));
+  }
+}
+#app-content .card-inactive .item-icon {
+  filter: grayscale();
+}
+
 .app-inline-offset {
   margin-left: var(--app-space, 0.5rem) !important;
 }

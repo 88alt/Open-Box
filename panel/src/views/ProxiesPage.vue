@@ -74,6 +74,7 @@
             :key="sub.id"
             :subscription="sub"
             :refreshing="refreshingSubId === sub.id"
+            editable
             @refresh="handleSubscriptionRefresh(sub.id)"
             @edit="requestEdit(sub)"
           />
