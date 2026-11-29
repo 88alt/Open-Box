@@ -86,11 +86,11 @@
     <DialogWrapper
       v-model="showEditor"
       :title="$t(editing ? 'dnsDomainUpstreamEditTitle' : 'dnsDomainUpstreamAddTitle')"
-      box-class="w-full max-w-lg"
+      box-class="w-full max-w-xl"
     >
       <div
         v-if="draft"
-        class="flex flex-col gap-4"
+        class="app-card-gap flex flex-col text-sm"
       >
         <div class="flex flex-col gap-1">
           <label class="text-xs font-medium">{{ $t('dnsDomainUpstreamDomains') }}</label>
@@ -126,22 +126,34 @@
           <div class="flex flex-wrap items-center gap-2">
             <DnsProtocolSelect v-model="draft.protocol" />
             <input
-              v-model="draft.server"
+              v-model.trim="draft.server"
               type="text"
               class="input input-sm min-w-0 flex-1 font-mono"
               :aria-label="$t(draft.protocol === 'https' ? 'dnsUpstreamDohHost' : draft.protocol === 'tls' ? 'dnsUpstreamDotHost' : 'subscriptionNodeDnsIpPlaceholder')"
-              :placeholder="draft.protocol === 'tls' || draft.protocol === 'https' ? 'dns.example.net' : $t('subscriptionNodeDnsIpPlaceholder')"
+              :placeholder="serverPlaceholder"
               autocomplete="off"
               spellcheck="false"
+              @input="onServerInput"
+              @blur="onServerBlur"
             >
             <input
-              v-model="draft.port"
+              v-model.number="draft.port"
               type="number"
               min="1"
               max="65535"
-              class="input input-sm w-20 shrink-0 font-mono"
+              class="input input-sm w-20 shrink-0"
               :aria-label="$t('port')"
-              :placeholder="String(defaultPort(draft.protocol))"
+            >
+            <!-- DoT / DoH 的地址是域名时,另填解析这个域名用的 DNS(IP) -->
+            <input
+              v-if="showBootstrap"
+              v-model.trim="draft.bootstrapServer"
+              type="text"
+              class="input input-sm w-full font-mono sm:w-48"
+              :placeholder="$t('dnsUpstreamEncryptedBootstrap')"
+              :aria-label="$t('dnsUpstreamEncryptedBootstrap')"
+              autocomplete="off"
+              spellcheck="false"
             >
           </div>
           <p class="text-base-content/50 text-xs">{{ $t('dnsDomainUpstreamServerHint') }}</p>
@@ -211,15 +223,29 @@
 </template>
 
 <script setup lang="ts">
-import type { OpenboxDnsDomainUpstreamRule, OpenboxProfile } from '@/api/openbox'
+import type { OpenboxDnsBootstrap, OpenboxDnsDomainUpstreamRule, OpenboxProfile } from '@/api/openbox'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import DnsProtocolSelect from '@/components/common/DnsProtocolSelect.vue'
 import TagInput from '@/components/common/TagInput.vue'
 import { serviceStatus } from '@/composables/kernelService'
+import { dnsDefaultPort, isDnsHost, isDnsIp } from '@/helper/dnsProtocol'
+import {
+  dohUrl,
+  isValidPort,
+  needsDnsBootstrap,
+  parseDohInput,
+  parseDohUrl,
+  parseDotInput,
+  parseEndpointUrl,
+  parseTlsUrl,
+  resolveDohEndpoint,
+  stripBrackets,
+  type DohPath,
+} from '@/helper/dohAddress'
 import { showNotification } from '@/helper/notification'
 import { PencilSquareIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { useI18n } from 'vue-i18n'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 const props = defineProps<{
   profile: OpenboxProfile
@@ -317,82 +343,230 @@ interface Draft {
   domains: string[]
   server: string
   protocol: 'udp' | 'tcp' | 'tls' | 'https'
-  port: string
+  // 数字输入框清空时 v-model.number 给空串
+  port: number | string
+  // DoH 地址里的路径,保存时原样带回
+  dohPath?: DohPath
+  // DoT / DoH 的地址是域名时,解析这个域名用的 DNS(引导 DNS)
+  bootstrapProtocol: 'udp' | 'tcp'
+  bootstrapServer: string
+  bootstrapPort: number
+  origBootstrapServer: string
   note: string
 }
+const MAX_RULES = 200
 const showEditor = ref(false)
 const editing = ref<OpenboxDnsDomainUpstreamRule | null>(null)
 const draft = ref<Draft | null>(null)
 // 域名标签输入:还没回车提交的那半行文字放在 pending 里,保存前由 commit() 收进标签
 const domainsInput = ref<InstanceType<typeof TagInput> | null>(null)
 const domainsPending = ref('')
+// 打开弹窗 / 粘贴整条地址时,程序自己改了协议:这时协议变化不该再触发「换默认端口」
+let syncing = false
+const releaseSync = () => {
+  void nextTick(() => {
+    syncing = false
+  })
+}
 
 const openEditor = (rule: OpenboxDnsDomainUpstreamRule | null) => {
   editing.value = rule
-  draft.value = rule
-    ? {
-        id: rule.id,
-        matchType: rule.matchType === 'domainSuffix' ? 'domainSuffix' : 'domain',
-        domains: [...(rule.domains ?? [])],
-        server: rule.server,
-        protocol: (rule.protocol as Draft['protocol']) || 'udp',
-        port: rule.port ? String(rule.port) : '',
-        note: rule.note || '',
-      }
-    : { id: '', matchType: 'domain', domains: [], server: '', protocol: 'udp', port: '', note: '' }
+  const protocol = (rule?.protocol || (rule?.server?.startsWith('https://') ? 'https' : rule?.server?.startsWith('tls://') ? 'tls' : 'udp')) as Draft['protocol']
+  const bootstrap = rule?.bootstrap
+  const bootstrapServer = bootstrap?.server && bootstrap.server !== 'wan' ? stripBrackets(bootstrap.server).toLowerCase() : ''
+  const allSuffix = !!(rule?.domains?.length && rule.domains.every((x) => x.startsWith('*.')))
+  const matchType: Draft['matchType'] = rule?.matchType === 'domain' || rule?.matchType === 'domainSuffix' ? rule.matchType : allSuffix ? 'domainSuffix' : 'domain'
+  syncing = true
+  draft.value = {
+    id: rule?.id || '',
+    matchType,
+    domains: rule ? rule.domains.map((x) => (matchType === 'domainSuffix' ? x.replace(/^\*\./, '') : x)) : [],
+    protocol,
+    server: rule?.server || '',
+    port: isValidPort(rule?.port) ? rule.port : dnsDefaultPort(protocol),
+    dohPath: protocol === 'https' && rule?.server ? parseDohUrl(rule.server)?.dohPath : undefined,
+    bootstrapProtocol: bootstrap?.protocol === 'tcp' ? 'tcp' : 'udp',
+    bootstrapServer,
+    bootstrapPort: isValidPort(bootstrap?.port) ? bootstrap.port : 53,
+    origBootstrapServer: bootstrapServer,
+    note: rule?.note || '',
+  }
   domainsPending.value = ''
   showEditor.value = true
+  releaseSync()
 }
 
-const LABEL_RE = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/
-// 与上游面板同一口径:去空白、转小写、去末尾的点;后缀形态去掉开头的 *. / .;带 * 的不要
-const normalizeHost = (raw: string, suffix: boolean) => {
-  let s = raw.trim().toLowerCase().replace(/\.+$/, '')
-  if (suffix) s = s.replace(/^\*\./, '').replace(/^\./, '').replace(/\.+$/, '')
-  if (!s || s.includes('*') || s.length > 253) return ''
-  return s.split('.').every((label) => LABEL_RE.test(label)) ? s : ''
+// 换协议:框里是另一种协议的完整地址就拆成主机;端口还是上一个协议的默认值(或不合法)就换成新协议的默认值
+watch(
+  () => draft.value?.protocol,
+  (next, prev) => {
+    const d = draft.value
+    if (syncing || !d || !next || !prev || next === prev) return
+    const text = d.server.trim()
+    if (next !== 'https' && /^https:\/\//i.test(text)) {
+      const doh = parseDohUrl(text)
+      if (doh) {
+        d.dohPath = doh.dohPath
+        d.server = doh.server
+      }
+    } else if (next !== 'tls' && /^tls:\/\//i.test(text)) {
+      const dot = parseTlsUrl(text, Number(d.port))
+      if (dot) d.server = dot.server
+    }
+    if (d.port === dnsDefaultPort(prev) || !isValidPort(d.port)) d.port = dnsDefaultPort(next)
+  },
+)
+
+const serverPlaceholder = computed(() => {
+  const protocol = draft.value?.protocol || 'udp'
+  return protocol === 'https' || protocol === 'tls' ? 'dns.example.net' : t('subscriptionNodeDnsIpPlaceholder')
+})
+const showBootstrap = computed(() => {
+  const d = draft.value
+  return d ? needsDnsBootstrap(d.protocol, d.server, Number(d.port), d.dohPath) : false
+})
+// 框里敲 / 粘贴了完整的 https:// 或 tls:// 地址:认出协议、主机、端口(DoH 的路径另存)
+const onServerInput = () => {
+  const d = draft.value
+  if (!d) return
+  const parsed = parseEndpointUrl(d.server)
+  if (!parsed) return
+  syncing = true
+  if (parsed.protocol === 'https') {
+    d.protocol = 'https'
+    d.dohPath = parsed.address.dohPath
+    d.server = dohUrl(parsed.address) || d.server.trim()
+    d.port = parsed.address.port
+  } else {
+    d.protocol = 'tls'
+    d.server = parsed.address.server
+    d.port = parsed.address.port
+  }
+  releaseSync()
+}
+// 离开地址框:DoT 拆出 host:port,DoH 拆出主机、端口、路径
+const onServerBlur = () => {
+  const d = draft.value
+  if (!d) return
+  if (d.protocol === 'tls') {
+    const dot = parseDotInput(d.server, Number(d.port))
+    if (dot) {
+      d.server = dot.server
+      if (dot.explicitPort) d.port = dot.port
+    }
+  } else if (d.protocol === 'https') {
+    const doh = parseDohInput(d.server, Number(d.port))
+    if (doh) {
+      d.dohPath = doh.dohPath
+      d.server = dohUrl(doh) || d.server.trim()
+      d.port = doh.port
+    }
+  }
+}
+
+// 域名:去空白、转小写、去末尾的点;后缀形态去掉开头的 *. / .;带 * 的不要;每段 ≤63
+const LABEL_RE = /^[a-z0-9_][a-z0-9_-]*$/i
+const normalizeHost = (raw: string, matchType: Draft['matchType']) => {
+  let h = raw.trim().toLowerCase().replace(/\.+$/, '')
+  if (matchType === 'domainSuffix') {
+    if (h.startsWith('*.')) h = h.slice(2)
+    else if (h.startsWith('.')) h = h.slice(1)
+  }
+  if (!h || h.includes('*')) return ''
+  let host = h
+  try {
+    host = new URL(`http://${h}`).hostname.toLowerCase()
+  } catch {
+    return ''
+  }
+  for (const label of host.split('.')) {
+    if (!label || label.length > 63 || !LABEL_RE.test(label) || label.endsWith('-')) return ''
+  }
+  return host
+}
+
+type ResolvedUpstream =
+  | { ok: false; key: string }
+  | { ok: true; protocol: Draft['protocol']; server: string; port: number; bootstrap: OpenboxDnsBootstrap | null }
+// 保存前整理地址:认出完整地址里的协议,校验主机和端口,DoH / DoT 是域名时再校验引导 DNS
+const resolveUpstream = (d: Draft): ResolvedUpstream => {
+  let protocol = d.protocol
+  let server = d.server.trim()
+  let port = isValidPort(d.port) ? d.port : dnsDefaultPort(protocol)
+  if (!server) return { ok: false, key: 'dnsUpstreamInvalid' }
+  if (server.toLowerCase() === 'wan') return { ok: false, key: 'dnsDomainUpstreamNoWan' }
+  const endpoint = parseEndpointUrl(server)
+  if (endpoint) {
+    protocol = endpoint.protocol
+    if (endpoint.protocol === 'tls') {
+      server = endpoint.address.server
+      port = endpoint.address.port
+    } else {
+      server = dohUrl(endpoint.address) || server
+      port = endpoint.address.port
+    }
+  }
+  if (protocol === 'https') {
+    const doh = resolveDohEndpoint(server, port, d.dohPath)
+    const url = doh ? dohUrl(doh) : ''
+    if (!doh || !url) return { ok: false, key: 'dnsUpstreamInvalidDohHost' }
+    server = url
+    port = doh.port
+  } else if (protocol === 'tls') {
+    const dot = parseDotInput(server, port) ?? parseTlsUrl(server, port)
+    if (dot) {
+      server = dot.server
+      if (dot.explicitPort) port = dot.port
+    }
+    const host = stripBrackets(server).toLowerCase()
+    if (!host || host === 'wan' || !isDnsHost(host)) return { ok: false, key: 'dnsUpstreamInvalidDotHost' }
+    server = host
+  } else {
+    const host = stripBrackets(server).toLowerCase()
+    if (!isDnsIp(host)) return { ok: false, key: 'subscriptionNodeDnsInvalidIp' }
+    server = host
+  }
+  if (!isValidPort(port)) return { ok: false, key: 'dnsUpstreamInvalidPort' }
+  let bootstrap: OpenboxDnsBootstrap | null = null
+  if (needsDnsBootstrap(protocol, server, port, d.dohPath)) {
+    if (!d.bootstrapServer.trim()) return { ok: false, key: 'subscriptionNodeDnsNeedBootstrap' }
+    const host = stripBrackets(d.bootstrapServer.trim()).toLowerCase()
+    if (!isDnsIp(host)) return { ok: false, key: 'subscriptionNodeDnsInvalidBootstrap' }
+    // 没改过引导 DNS 的地址就沿用原来的协议和端口,改了就按 UDP 53
+    const same = host === d.origBootstrapServer
+    bootstrap = { server: host, protocol: same ? d.bootstrapProtocol : 'udp', port: same && isValidPort(d.bootstrapPort) ? d.bootstrapPort : 53 }
+  }
+  return { ok: true, protocol, server, port, bootstrap }
 }
 
 const saveDraft = async () => {
   const d = draft.value
   if (!d || saving.value) return
-  const suffix = d.matchType === 'domainSuffix'
   domainsInput.value?.commit()
-  const raw = d.domains.filter(Boolean)
-  const hasStar = raw.some((x) => x.includes('*'))
-  if (!suffix && hasStar) {
-    showNotification({ content: 'dnsDomainUpstreamBadExactDomain', type: 'alert-error' })
-    return
-  }
   const domains: string[] = []
-  for (const item of raw) {
-    const h = normalizeHost(item, suffix)
-    if (h && !domains.includes(h)) domains.push(h)
+  for (const item of d.domains) {
+    if (d.matchType === 'domain' && item.includes('*')) {
+      showNotification({ content: 'dnsDomainUpstreamBadExactDomain', type: 'alert-error' })
+      return
+    }
+    const h = normalizeHost(item, d.matchType)
+    if (!h) {
+      showNotification({ content: 'dnsDomainUpstreamBadDomains', params: { max: String(MAX_DOMAINS) }, type: 'alert-error' })
+      return
+    }
+    if (!domains.includes(h)) domains.push(h)
   }
   if (!domains.length || domains.length > MAX_DOMAINS) {
     showNotification({ content: 'dnsDomainUpstreamBadDomains', params: { max: String(MAX_DOMAINS) }, type: 'alert-error' })
     return
   }
-
-  // 上游地址:协议头优先(tls:// / https:// 直接改协议),wan 不接受
-  let server = d.server.trim()
-  let protocol = d.protocol
-  if (server.toLowerCase() === 'wan') {
-    showNotification({ content: 'dnsDomainUpstreamNoWan', type: 'alert-error' })
+  if (!editing.value && rules.value.length >= MAX_RULES) {
+    showNotification({ content: 'routingSaveFailed', params: { message: `<= ${MAX_RULES}` }, type: 'alert-error' })
     return
   }
-  const scheme = /^(https|tls|udp|tcp):\/\/(.*)$/i.exec(server)
-  if (scheme) {
-    protocol = scheme[1].toLowerCase() as Draft['protocol']
-    server = scheme[2]
-  }
-  if (!server) {
-    showNotification({ content: 'dnsUpstreamInvalid', type: 'alert-error' })
-    return
-  }
-  const port = d.port.trim() === '' ? undefined : Number(d.port)
-  if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65535)) {
-    showNotification({ content: 'dnsUpstreamInvalid', type: 'alert-error' })
+  const resolved = resolveUpstream(d)
+  if (!resolved.ok) {
+    showNotification({ content: resolved.key, type: 'alert-error' })
     return
   }
   const rule: OpenboxDnsDomainUpstreamRule = {
@@ -400,11 +574,10 @@ const saveDraft = async () => {
     enabled: editing.value ? editing.value.enabled !== false : true,
     matchType: d.matchType,
     domains,
-    protocol,
-    server: protocol === 'https' ? (scheme ? `https://${server}` : server) : server,
-    ...(port === undefined ? {} : { port }),
-    // 这张卡不编辑 bootstrap(上游的卡片有),编辑时原样保留,免得改个备注就把解析地址弄丢
-    ...(editing.value?.bootstrap ? { bootstrap: editing.value.bootstrap } : {}),
+    protocol: resolved.protocol,
+    server: resolved.server,
+    port: resolved.port,
+    ...(resolved.bootstrap ? { bootstrap: resolved.bootstrap } : {}),
     ...(d.note.trim() ? { note: d.note.trim() } : {}),
   }
   const next = editing.value ? rules.value.map((r) => (r.id === editing.value?.id ? rule : r)) : [...rules.value, rule]

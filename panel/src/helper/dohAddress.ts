@@ -1,6 +1,6 @@
 // DoH / DoT 地址的输入 / 展示:界面上拆成「域名或 IP」「端口」,DoH 的路径不显示、但原样保留;
 // 存进档案的仍是完整的 https:// / tls:// 地址,所以后端和线上格式不变。
-import { dnsDefaultPort, isDnsHost } from './dnsProtocol'
+import { dnsDefaultPort, isDnsHost, isDnsIp } from './dnsProtocol'
 
 export interface DohPath {
   host: string
@@ -153,4 +153,41 @@ export const parseEndpointUrl = (
     return address ? { protocol: 'tls', address } : null
   }
   return null
+}
+
+// 框里的内容 → DoH 主机、端口、路径:完整 https:// 地址,host[:port][/path],或只有主机(IP、域名,或和已保存路径同一个主机);
+// 认不出来(空、带 / ? # @ 空白、wan)返回 null
+export const resolveDohEndpoint = (text: string, fallbackPort: number, dohPath?: DohPath): DohEndpoint | null => {
+  const raw = text.trim()
+  if (!raw) return null
+  if (/^https:\/\//i.test(raw)) return parseDohUrl(raw)
+  const typed = parseDohInput(raw, fallbackPort)
+  if (typed) return typed
+  if (/[/?#@\s]/.test(raw)) return null
+  const host = stripBrackets(raw).toLowerCase()
+  if (!host || host === 'wan' || (!isDnsHost(host) && host !== dohPath?.host)) return null
+  const port = isValidPort(fallbackPort) ? fallbackPort : DEFAULT_DOH_PORT
+  return { server: host, port, ...(dohPath?.host === host ? { dohPath } : {}) }
+}
+
+// DoH / DoT 框里的主机(小写、去 []);不是 DoH / DoT、框是空的或认不出来返回空串
+const encryptedHostOf = (protocol: string, server: string, port: number, dohPath?: DohPath) => {
+  if (protocol !== 'https' && protocol !== 'tls') return ''
+  const text = server.trim()
+  if (!text) return ''
+  if (protocol === 'https') {
+    return /^tls:\/\//i.test(text) ? (parseTlsUrl(text, port)?.server ?? '') : (resolveDohEndpoint(text, port, dohPath)?.server.toLowerCase() ?? '')
+  }
+  if (/^tls:\/\//i.test(text)) return parseTlsUrl(text, port)?.server ?? ''
+  if (/^https:\/\//i.test(text)) return parseDohUrl(text)?.server.toLowerCase() ?? ''
+  const dot = parseDotInput(text, port)
+  if (dot) return dot.server
+  const host = stripBrackets(text).toLowerCase()
+  return host && host !== 'wan' && isDnsHost(host) ? host : ''
+}
+
+// 要不要另外填「解析 DNS」(引导 DNS):DoH / DoT 的地址是域名(不是 IP)时才要
+export const needsDnsBootstrap = (protocol: string, server: string, port: number, dohPath?: DohPath) => {
+  const host = encryptedHostOf(protocol, server, port, dohPath)
+  return !!host && !isDnsIp(host)
 }
