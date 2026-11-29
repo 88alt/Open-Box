@@ -445,9 +445,10 @@ const columns: ColumnDef<Connection>[] = [
       const isReverse = proxyChainDirection.value === PROXY_CHAIN_DIRECTION.REVERSE
       const originChains = row.original.chains
 
-      // 完整显示所有代理链
+      // 完整显示所有代理链。v0.1.496 起链路里的每个出站都带延迟与评分标签
+      // (上游给 ProxyName 传 show-latency,同时用 hide-bandwidth 控制只显示延迟段)。
       originChains.forEach((chain, index) => {
-        chains.unshift(h(ProxyName, { name: chain, key: chain }))
+        chains.unshift(h(ProxyName, { name: chain, key: chain, showLatency: true, hideBandwidth: false }))
 
         if (index < originChains.length - 1) {
           chains.unshift(
