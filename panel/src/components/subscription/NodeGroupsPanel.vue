@@ -183,7 +183,7 @@
       <template #toolbar>
         <div
           v-if="draft"
-          class="flex flex-col gap-4"
+          class="app-card-gap flex flex-col"
         >
           <div class="flex flex-wrap items-end gap-2">
             <!-- 图标:和地区关键词那边同一个国旗选择器。节点组多半就是按国家/地区分的
