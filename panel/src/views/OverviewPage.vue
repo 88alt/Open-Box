@@ -12,7 +12,9 @@
         <DnsFilterOverview />
         <!-- 手机屏太窄放不下 31 根柱子和明细表,每日流量只在桌面显示 -->
         <DailyTrafficCard v-if="!isMiddleScreen" />
-        <NodeQualityCard />
+        <!-- 节点评分同理:上游在窄屏(<769px)整卡不渲染——实测 1440 有、缩到 420 消失、放回 1440 又出现,
+             是按视口宽度条件渲染,不是懒加载。main 原先无条件渲染,窄屏会多出这一整块。 -->
+        <NodeQualityCard v-if="!isMiddleScreen" />
       </div>
     </div>
   </div>
