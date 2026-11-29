@@ -370,6 +370,36 @@
 但例外 B 明确只写「链式代理空状态」;上游订阅页同样有该链接(`subscriptionEmptyHintSuffix`),
 故**保留不动**。如果维护者认为订阅空状态也不该有,需要另行明示——我不擅自扩大例外范围。
 
+### 批次 14:例外禁用词的「渲染层」复查(修正上一批的漏项)
+
+**上一批我错在哪**:例外 B 要求链式代理空状态改成「还没有链式代理。」,我只删了模板里的
+`<MarketLink />` 和 `chainProxyEmptyHintSuffix` 引用,**没改 `chainProxyEmptyHint` 的键值**——
+它还是「没有住宅 IP？去」,页面上就剩半截话。我据此说「已复原」,是错的。
+
+**根因**:用 grep 查模板 / import 的引用数,**查不到渲染出来的那句话**。
+键值本身是不是该改,只有看页面才知道。
+
+**补齐的修法**(按维护者 `2419d1db` 原改法):
+- zh `chainProxyEmptyHint`: '没有住宅 IP？去' → '还没有链式代理。'
+- zh-tw:'沒有住宅 IP？去' → '還沒有鏈式代理。'
+- en:'No residential IP yet? Get one from' → 'No chain proxies yet.'
+- `chainProxyEmptyHintSuffix` 三语整行删除(全库零引用)
+
+**新增 `panel/docs/ui-align/audit-exceptions.mjs`**:把例外 A/B 的禁用词列成清单,
+在 **3 语 × 8 个页面**(概览 / 代理 / 连接 + 设置页的订阅管理 / 链式代理 / 客户端 /
+后端设置 / 前端面板)上逐个抓 `body.innerText` 检索,命中即报。
+
+禁用词清单:
+`安格超市`、`买一个`/`買一個`、`没有住宅 IP`/`沒有住宅 IP`/`No residential IP`、
+`DownMan`/`DOWNMAN`、`极速下载用`/`極速下載用`/`Download faster with`、
+`机场、VPS`、`原生住宅 IP`、`SUPERDOOR`、`OPENDOOR`、`AI 中转站`/`AI 中轉站`、
+`使用教程`/`Tutorials`、`业务优选`/`業務優選`
+
+**结果:全部 0 命中**(24 次页面加载 × 21 个禁用词)。
+
+**这条以后必须跑**:每批收尾都跑一次 `audit-exceptions.mjs`,
+而不是只 grep 模板——这一步就是这次漏项的直接原因。
+
 ## 键集对齐(2026-11-26,v0.1.488)
 
 - **基准**:上游 `liandu2024/Open-Box` 已发 **v0.1.488**(2026-11-26T06:17Z)。把 release 包 `open-box-v0.1.488-linux-x64.tar.gz` 解出来当基准
