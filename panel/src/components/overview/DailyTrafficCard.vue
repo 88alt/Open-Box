@@ -276,9 +276,10 @@
                   :hour="selectedHour"
                   :kind="KIND_OF[tab]"
                   :dims="DRILL_DIMS[tab]"
-                  :renamable="tab === 'clients' && !e.row.self"
+                  :renamable="tab === 'clients'"
                   @toggle="toggleRow(e.row.key)"
                   @rename="renameTarget = { ip: $event.key, hostname: $event.name }"
+                  @rename-device="(key, name) => (renameTarget = { ip: key, hostname: name })"
                 />
                 <tr
                   v-else

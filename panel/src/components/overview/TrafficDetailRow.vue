@@ -51,6 +51,7 @@
         :item-key="row.key"
         :dims="dims"
         :total="row"
+        @rename-device="(key, name) => emit('rename-device', key, name)"
       />
     </td>
   </tr>
@@ -79,9 +80,11 @@ const props = defineProps<{
   // 终端设备页签:行尾出现「重命名」,名字按 MAC > IP 标签 > 主机名显示
   renamable?: boolean
 }>()
-defineEmits<{ toggle: []; rename: [row: OpenboxTrafficRow] }>()
+defineEmits<{ toggle: []; rename: [row: OpenboxTrafficRow]; 'rename-device': [key: string, name: string] }>()
 
 const { t } = useI18n()
+// 名称后的灰字:路由器自身地址用「本机 · LAN br-lan」这种写法(trafficRowNote 处理),
+// 终端设备行改用设备名。放开 renamable 不等于不再显示 self 标注,两者不能互相替代。
 const note = computed(() =>
   props.renamable && !props.row.self
     ? getDeviceName(props.row.key, props.row.name || '')

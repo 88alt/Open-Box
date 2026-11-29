@@ -47,6 +47,13 @@
                   v-if="trafficRowNote(e.row, t)"
                   class="text-base-content/60 ml-1"
                 >{{ trafficRowNote(e.row, t) }}</span>
+                <!-- v0.1.498:钻取子卡片里也能给终端改名——上游按「key 是合法 IP」判断,
+                     不限定页签,与主表一致。 -->
+                <ConnectionDeviceRenameButton
+                  v-if="isRenamableKey(e.row.key)"
+                  class="ml-1"
+                  @rename="emit('rename-device', e.row.key, e.row.name)"
+                />
               </td>
               <td class="text-right tabular-nums">{{ fmt(e.row.down) }}</td>
               <td class="text-right tabular-nums">{{ fmt(e.row.up) }}</td>
@@ -177,6 +184,8 @@ import { trafficCountDirect } from '@/store/settings'
 import { ChevronDownIcon, ChevronUpIcon, InformationCircleIcon } from '@heroicons/vue/24/outline'
 import { mergeTrafficNodeRows, trafficKeyLabel, trafficKeyTitle, trafficRowNote } from '@/helper/trafficName'
 import { computed, ref, watch } from 'vue'
+import ipaddr from 'ipaddr.js'
+import ConnectionDeviceRenameButton from '@/components/connections/ConnectionDeviceRenameButton.vue'
 import { useI18n } from 'vue-i18n'
 
 const TOP_N = 10
@@ -192,6 +201,10 @@ const props = defineProps<{
   // 这条记录自己的流量,占比按它算
   total: { up: number; down: number }
 }>()
+
+// v0.1.498:钻取子卡片支持给终端改名。判据与上游一致:key 是合法 IP 才给(域名 / 节点名不给)。
+const emit = defineEmits<{ 'rename-device': [key: string, name: string] }>()
+const isRenamableKey = (key: string) => ipaddr.IPv4.isValidFourPartDecimal(key) || ipaddr.IPv6.isValid(key)
 
 const { t } = useI18n()
 const by = ref<OpenboxTrafficDim>(props.dims[0])
