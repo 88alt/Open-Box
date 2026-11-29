@@ -2,23 +2,26 @@
   <div
     ref="previewRef"
     class="flex flex-wrap"
-    :class="[showDots ? 'gap-1 pt-[var(--app-card-space)]' : 'app-card-gap pt-[var(--app-card-space)]']"
+    :class="[showDots ? 'gap-1' : 'app-card-gap', !flushTop && 'pt-[var(--app-card-space)]']"
+    :style="deferred ? { minHeight: `${reservedHeight}px` } : undefined"
   >
     <template v-if="showDots">
-      <div
-        v-for="node in nodesLatency"
+      <!-- 对齐上游:圆点是 button(可聚焦、带 aria-label),没有悬停放大;成员很多且还没滚到可见区时先不画,只占位 -->
+      <button
+        v-for="node in deferred ? [] : nodesLatency"
         :key="node.name"
-        class="flex h-4 w-4 items-center justify-center rounded-full transition hover:scale-110"
+        type="button"
+        class="focus-visible:outline-primary flex h-4 w-4 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2"
         :class="[getBgColor(node.latency), selectable ? 'cursor-pointer' : 'cursor-default']"
-        ref="dotsRef"
+        :aria-label="outboundDisplayName(node.name)"
         @mouseenter="(e) => makeTippy(e, node)"
         @click.stop="selectable && $emit('nodeclick', node.name)"
       >
-        <div
+        <span
           class="h-2 w-2 rounded-full bg-white"
           v-if="isCurrent(node.name)"
-        ></div>
-      </div>
+        ></span>
+      </button>
     </template>
     <div
       v-else
@@ -59,7 +62,7 @@ import { useTooltip } from '@/helper/tooltip'
 import { isWindowResizing } from '@/helper/windowResizeState'
 import { getLatencyByName, isLoadBalanceNodeInUse, isManualSelectable, outboundDisplayName } from '@/store/proxies'
 import { lowLatency, mediumLatency, proxyPreviewType } from '@/store/settings'
-import { useElementSize } from '@vueuse/core'
+import { useElementSize, useElementVisibility } from '@vueuse/core'
 import { computed, nextTick, ref, watch } from 'vue'
 
 const props = defineProps<{
@@ -68,6 +71,8 @@ const props = defineProps<{
   groupName?: string
   forceDots?: boolean
   relaxedDotsSpacing?: boolean
+  // 顶部不留卡片内边距(上游 flushTop),放在已经有自己间距的容器里时用
+  flushTop?: boolean
 }>()
 
 const { showTip } = useTooltip()
@@ -101,6 +106,31 @@ watch(isWindowResizing, (resizing) => {
       syncStableWidth()
     })
   }
+})
+
+// 圆点成员超过 64 个时,没滚到(上下各 200px 内)可见区之前不画,只按排布算出占位高度,
+// 滚到之后一次性画出并保持(对齐上游,几百个节点的订阅折叠态不会一次挂上几百个按钮)。
+const DEFERRED_DOT_THRESHOLD = 64
+const visible = useElementVisibility(previewRef, { rootMargin: '200px 0px' })
+const everVisible = ref(typeof IntersectionObserver === 'undefined')
+watch(
+  visible,
+  (v) => {
+    if (v) everVisible.value = true
+  },
+  { immediate: true },
+)
+const deferred = computed(
+  () => showDots.value && props.nodes.length > DEFERRED_DOT_THRESHOLD && !everVisible.value,
+)
+// 圆点 1rem、间距 0.25rem(h-4 / gap-1),按当前内容宽度算每行放几个,得到总高度再加上顶部内边距
+const reservedHeight = computed(() => {
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const gap = rem / 4
+  const perRow = Math.max(1, Math.floor((Math.max(0, stableWidth.value) + gap) / (rem + gap)))
+  const rows = Math.ceil(props.nodes.length / perRow)
+  const top = previewRef.value ? Number.parseFloat(getComputedStyle(previewRef.value).paddingTop) || 0 : 0
+  return rows * rem + Math.max(0, rows - 1) * gap + top
 })
 
 const makeTippy = (e: Event, node: { name: string; latency: number }) => {
