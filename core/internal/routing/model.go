@@ -83,6 +83,34 @@ func ParsePortSpec(value string) (ports []int, ranges []string, ok bool) {
 	return ports, ranges, true
 }
 
+// normalizePolicyPorts 整理站点集的端口条件:每一项都必须是合法的端口/端口段
+// (格式与自定义分流的 port 行一致,复用 ParsePortSpec)、去重、保持输入顺序。
+// 写错的项直接丢掉而不是整份拒绝:一条写错的端口不该让整个站点集失效。
+// 全部不合法时返回 nil,JSON 里就不出现 ports 字段——老档案与配置指纹保持不变。
+func normalizePolicyPorts(raw any) []string {
+	list := strList(raw)
+	if len(list) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(list))
+	seen := map[string]bool{}
+	for _, item := range list {
+		v := strings.TrimSpace(item)
+		if v == "" || seen[v] {
+			continue
+		}
+		if _, _, ok := ParsePortSpec(v); !ok {
+			continue
+		}
+		seen[v] = true
+		out = append(out, v)
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
 // Policy 是归一化后的站点集。字段顺序就是 JSON 输出顺序(指纹依赖它,不要调换)。
 type Policy struct {
 	ID            string   `json:"id"`
@@ -96,6 +124,10 @@ type Policy struct {
 	DomainSuffix  []string `json:"domainSuffix"`
 	DomainKeyword []string `json:"domainKeyword"`
 	IPCidr        []string `json:"ipCidr"`
+	// Ports 是站点集的目标端口条件(对齐上游 v0.1.500 的 ports):51820 或 1000-2000。
+	// 与域名 / IP 是「或」的关系——端口命中就走这个站点集。写错的项整理时丢掉
+	// (与 ipCidr 同:原样写进配置会让内核启动失败)。没有端口时不输出该字段,老档案与指纹不变。
+	Ports []string `json:"ports,omitempty"`
 	// 每条规则的备注(只给界面看,不进内核配置,也不算进指纹)
 	Notes map[string]string `json:"notes"`
 	// 随包规则库里已经没有、被去掉的规则集;没有就不带这个字段
@@ -104,7 +136,7 @@ type Policy struct {
 
 func (p Policy) hasCondition() bool {
 	return len(p.Rulesets) > 0 || len(p.Domain) > 0 || len(p.DomainSuffix) > 0 ||
-		len(p.DomainKeyword) > 0 || len(p.IPCidr) > 0
+		len(p.DomainKeyword) > 0 || len(p.IPCidr) > 0 || len(p.Ports) > 0
 }
 
 func normalizePolicy(raw any, index int) Policy {
@@ -141,6 +173,7 @@ func normalizePolicy(raw any, index int) Policy {
 		DomainSuffix:    strList(get(raw, "domainSuffix")),
 		DomainKeyword:   strList(get(raw, "domainKeyword")),
 		IPCidr:          strList(get(raw, "ipCidr")),
+		Ports:           normalizePolicyPorts(get(raw, "ports")),
 	}
 	var ok bool
 	if p.ID, ok = nonEmpty(get(raw, "id")); !ok {

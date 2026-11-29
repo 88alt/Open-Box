@@ -93,6 +93,12 @@ func writePolicy(buf *bytes.Buffer, p Policy) {
 	writeStrs(buf, p.DomainKeyword)
 	writeField(buf, "ipCidr", false)
 	writeStrs(buf, p.IPCidr)
+	// 端口也是配置的一部分:改了端口必须让指纹变,否则「改了什么」会被判成没改动。
+	// 只在有端口时写字段——老档案没有 ports,指纹必须与以前完全一致(与下面 missingRulesets 同理)。
+	if len(p.Ports) > 0 {
+		writeField(buf, "ports", false)
+		writeStrs(buf, p.Ports)
+	}
 	if len(p.MissingRulesets) > 0 {
 		writeField(buf, "missingRulesets", false)
 		writeStrs(buf, p.MissingRulesets)

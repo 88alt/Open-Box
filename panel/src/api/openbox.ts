@@ -32,6 +32,9 @@ export interface OpenboxRoutingPolicy {
   domainSuffix?: string[]
   domainKeyword?: string[]
   ipCidr?: string[]
+  // 目标端口条件(对齐上游 v0.1.500):51820 或 1000-2000,多个用逗号隔开。
+  // 与域名 / IP 是「或」的关系:端口命中就走这个站点集。
+  ports?: string[]
   // 每条规则的备注:键是「类型:值」(geosite-cn 这类规则集记成 ruleset:geosite-cn),值是备注文字
   notes?: Record<string, string>
 }

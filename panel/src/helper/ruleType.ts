@@ -6,6 +6,9 @@ export const RULE_TYPE_LABEL_KEY: Record<string, string> = {
   domain_keyword: 'ruleTypeDomainKeyword',
   domain_regex: 'ruleTypeDomainRegex',
   ip_cidr: 'ruleTypeIpCidr',
+  // 目标端口(v0.1.500 站点集也有端口条目)。复用 routingPolicyPort,不另造一个键:
+  // 语义相同,三语文案也已有。
+  port: 'routingPolicyPort',
 }
 
 export const ruleTypeLabelKey = (type: string): string => RULE_TYPE_LABEL_KEY[type] || 'ruleTypeOther'

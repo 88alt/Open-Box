@@ -152,8 +152,12 @@ func isIPRuleSetTag(tag string) bool {
 	return isGeoipTag(tag) || (isRuleListTag(tag) && strings.HasSuffix(tag, ruleListIPSuffix))
 }
 
-// policyRouteMatches:站点集的匹配条件分成「看域名」「看 IP」两份,各是一条还没拆规则集的路由规则条件;没有就是 nil。
-func policyRouteMatches(p Policy, l ruleLists) (domain, ip map[string]any) {
+// policyRouteMatches:站点集的匹配条件分成「看域名」「看 IP」「看端口」三份,各是一条还没拆规则集的
+// 路由规则条件;没有就是 nil。
+//
+// 端口是第三份而不是并进前两份(对齐上游 v0.1.500 的站点集 ports):端口与域名 / IP 是「或」的关系,
+// 而且端口条件对「有域名的连接」和「没有域名的连接」都成立——前两份的 noDomain 前提套不上它。
+func policyRouteMatches(p Policy, l ruleLists) (domain, ip, port map[string]any) {
 	tags := routeRulesetTags(p.Rulesets, l)
 	var domainTags, ipTags []string
 	for _, t := range tags {
@@ -188,6 +192,30 @@ func policyRouteMatches(p Policy, l ruleLists) (domain, ip map[string]any) {
 	}
 	if len(i) > 0 {
 		ip = i
+	}
+	if len(p.Ports) > 0 {
+		pt := map[string]any{}
+		// 端口写成 sing-box 认的两组:port(单个)与 port_range(a:b)。解析失败的项在
+		// normalizePolicyPorts 里已经丢掉了,这里再护一次(手工构造的 Policy 也可能有)。
+		var singles []int
+		var ranges []string
+		for _, spec := range p.Ports {
+			ps, rs, ok := ParsePortSpec(spec)
+			if !ok {
+				continue
+			}
+			singles = append(singles, ps...)
+			ranges = append(ranges, rs...)
+		}
+		if len(singles) > 0 {
+			pt["port"] = singles
+		}
+		if len(ranges) > 0 {
+			pt["port_range"] = ranges
+		}
+		if len(pt) > 0 {
+			port = pt
+		}
 	}
 	return
 }

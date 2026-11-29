@@ -91,6 +91,10 @@ func policyToAny(p Policy) map[string]any {
 	if len(p.MissingRulesets) > 0 {
 		m["missingRulesets"] = toAny(p.MissingRulesets)
 	}
+	// 端口只在有值时写回,老档案迁移出来的形状保持不变(v0.1.500 站点集 ports)
+	if len(p.Ports) > 0 {
+		m["ports"] = toAny(p.Ports)
+	}
 	return m
 }
 

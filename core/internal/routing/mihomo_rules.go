@@ -194,14 +194,14 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 		}
 	}
 
-	// 站点集:每个拆成「看域名」「看 IP」两份,按用户排的顺序
+	// 站点集:每个拆成「看域名」「看 IP」「看端口」三份,按用户排的顺序
 	for _, policy := range conf.ActivePolicies {
 		target, ok := targetOf(policy.Name)
 		if !ok {
 			continue
 		}
-		domain, ip := policyRouteMatches(policy, lists)
-		for _, m := range []map[string]any{domain, ip} {
+		domain, ip, port := policyRouteMatches(policy, lists)
+		for _, m := range []map[string]any{domain, ip, port} {
 			if m == nil {
 				continue
 			}

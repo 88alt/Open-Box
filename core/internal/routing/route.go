@@ -449,7 +449,7 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 		for _, t := range routeRulesetTags(policy.Rulesets, o.RuleLists) {
 			tags.add(t)
 		}
-		domain, ip := policyRouteMatches(policy, o.RuleLists)
+		domain, ip, port := policyRouteMatches(policy, o.RuleLists)
 		emit := func(m map[string]any, noDomain bool) {
 			for _, part := range splitRuleSetConditions(m) {
 				r := copyMap(part)
@@ -462,6 +462,11 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 		}
 		if ip != nil {
 			emit(ip, true)
+		}
+		// 端口条件:有没有域名的连接都算,所以两份前提都发一次(v0.1.500 站点集 ports)
+		if port != nil {
+			emit(port, false)
+			emit(port, true)
 		}
 	}
 	// 兜底走代理时,没命中的 v6 连接 / QUIC 同样明确拒绝(final 写不了条件,单独写;挂在兜底的开关上)

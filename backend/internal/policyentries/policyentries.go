@@ -64,6 +64,9 @@ type Policy struct {
 	DomainSuffix  []string `json:"domainSuffix"`
 	DomainKeyword []string `json:"domainKeyword"`
 	IPCidr        []string `json:"ipCidr"`
+	// Ports 是站点集的目标端口条件(对齐上游 v0.1.500):51820 或 1000-2000。
+	// 列成 port 条目,与前置自定义分流的端口行一致。
+	Ports []string `json:"ports,omitempty"`
 }
 
 // CustomRule 是前置自定义分流的一行。
@@ -341,6 +344,10 @@ func (s *Service) fromPolicy(ctx context.Context, p Policy) ([]Entry, []string, 
 	}
 	for _, v := range p.IPCidr {
 		c.add(rulelist.TypeIPCIDR, v, sourceCustom)
+	}
+	// 站点集端口:列成 port 条目,与前置自定义分流的端口行同一档(v0.1.500)
+	for _, v := range p.Ports {
+		c.add(typePort, v, sourceCustom)
 	}
 	// 规则集链接:核心把每个链接折算成 list-<hash> 追加进 rulesets,这里按链接展开,
 	// 对应的 list-* 名不再当作「缺失」。

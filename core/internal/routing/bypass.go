@@ -175,7 +175,9 @@ func bypassPlan(routing any, opts any) BypassPlan {
 		for _, p := range conf.ActivePolicies {
 			byDomain := false
 			if !goes(p.Name, p.Default) {
-				byDomain = len(p.Domain) > 0 || len(p.DomainSuffix) > 0 || len(p.DomainKeyword) > 0
+				// 带端口条件的站点集也算「按 IP 判不了」:同一条 IP 的不同端口可能一个走代理一个直连,
+				// 入口只能看 IP,按 IP 放走会放错。与域名同理(v0.1.500 站点集 ports)。
+				byDomain = len(p.Domain) > 0 || len(p.DomainSuffix) > 0 || len(p.DomainKeyword) > 0 || len(p.Ports) > 0
 				if !byDomain {
 					for _, tag := range p.Rulesets {
 						if !hasGeoipPrefix(tag) {

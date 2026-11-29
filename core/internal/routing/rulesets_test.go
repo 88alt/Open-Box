@@ -340,7 +340,7 @@ func TestPolicyRouteMatches(t *testing.T) {
 		{"两边都有 rule_set 时各带各的", Policy{Rulesets: []string{"geoip-us", "geosite-us"}}, `{"rule_set":["geosite-us"]}`, `{"rule_set":["geoip-us"]}`},
 	}
 	for _, c := range cases {
-		dom, ip := policyRouteMatches(c.p, lists)
+		dom, ip, _ := policyRouteMatches(c.p, lists)
 		check := func(side string, got map[string]any, want string) {
 			if want == "" {
 				if got != nil {
@@ -361,7 +361,7 @@ func TestPolicyRouteMatches(t *testing.T) {
 	}
 
 	// 没有形状表:规则集链接按老样子当看域名的那份
-	dom, ip := policyRouteMatches(Policy{Rulesets: []string{"list-x", "geoip-cn"}}, nil)
+	dom, ip, _ := policyRouteMatches(Policy{Rulesets: []string{"list-x", "geoip-cn"}}, nil)
 	if jsonOf(t, dom) != `{"rule_set":["list-x"]}` || jsonOf(t, ip) != `{"rule_set":["geoip-cn"]}` {
 		t.Errorf("无形状表:%s / %s", jsonOf(t, dom), jsonOf(t, ip))
 	}
