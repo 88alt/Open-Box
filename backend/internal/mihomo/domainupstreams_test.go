@@ -113,3 +113,25 @@ func TestBuildDNSConfigIncludesDomainUpstreams(t *testing.T) {
 		t.Fatalf("条目值不对: %v", v)
 	}
 }
+
+// 同一域名被多条规则覆盖时只保留一条(先到先得),不产生重复上游。
+// 对应 v0.1.496「修正同一 IP 不同协议/端口或引导 DNS 的上游去重冲突」:
+// 若把同一地址按不同协议重复写进同一个域名条目,Mihomo 会当成重复上游。
+func TestDomainUpstreamsNoDuplicatePerDomain(t *testing.T) {
+	p := duProfile(true,
+		duRule("domainSuffix", []any{"dup.test"}, "1.1.1.1", "udp", 53),
+		duRule("domainSuffix", []any{"dup.test"}, "1.1.1.1", "tcp", 53),
+		duRule("domain", []any{"dup.test"}, "1.1.1.1", "tls", 853),
+	)
+	got := domainUpstreamsPolicy(p)
+	// 后缀与精确是两个不同的键,各自只保留第一条
+	if v := got["+.dup.test"]; v != "udp://1.1.1.1:53" {
+		t.Fatalf("后缀键应只保留第一条规则: %v", v)
+	}
+	if v := got["dup.test"]; v != "tls://1.1.1.1:853" {
+		t.Fatalf("精确键应只保留第一条规则: %v", v)
+	}
+	if len(got) != 2 {
+		t.Fatalf("不该产生多余键: %v", got)
+	}
+}
