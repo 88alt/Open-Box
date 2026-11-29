@@ -1,7 +1,10 @@
 <template>
-  <!-- 故障转移组展开后最上面一条(对齐上游 v0.1.473,没有「重新检测」按钮):兜底拒绝时的提示和原因、检测进度、测速跟不上的警告 -->
+  <!-- 故障转移组展开后最上面一条(对齐上游 v0.1.500):兜底拒绝时的提示和原因、检测进度。
+       v0.1.499 起上游**移除了底部的失效节点提示行**,v0.1.500 的 FailoverStatusBar 只剩
+       failoverChecking 一个进度分支——`probeOverloaded` 仍保留在语言包里但已无人引用(例外 A 模式),
+       所以这里也不再渲染测速压力行内提示。 -->
   <div
-    v-if="rejected || progress || overload"
+    v-if="rejected || progress"
     class="mb-2 space-y-0.5 text-xs"
   >
     <template v-if="rejected">
@@ -15,20 +18,11 @@
       v-if="progress"
       class="text-base-content/60 tabular-nums"
     >{{ $t('failoverChecking', progress) }}</p>
-    <p
-      v-if="overload"
-      class="text-warning"
-    >{{ $t('probeOverloaded', { demand: overload.demand.toFixed(1), done: overload.done.toFixed(1) }) }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import {
-  failoverFailReasons,
-  failoverGroupByTag,
-  failoverProbeOverload,
-  isFailoverRejected,
-} from '@/store/openboxFailover'
+import { failoverFailReasons, failoverGroupByTag, isFailoverRejected } from '@/store/openboxFailover'
 import { computed } from 'vue'
 
 const props = defineProps<{ groupName: string }>()
@@ -41,5 +35,4 @@ const progress = computed(() => {
   const round = group.value?.round
   return round && round.total > 0 ? { done: round.done, total: round.total } : null
 })
-const overload = failoverProbeOverload
 </script>

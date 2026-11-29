@@ -1,9 +1,12 @@
 <template>
-  <div :class="`collapse ${isExpanded ? 'collapse-open' : 'collapse-close'}`">
+  <div
+    ref="rootRef"
+    :class="`collapse ${isExpanded ? 'collapse-open' : 'collapse-close'}`"
+  >
     <div
       class="app-card-inset collapse-title overflow-hidden"
       :class="[!disableCollapse && 'cursor-pointer']"
-      @click="!disableCollapse && (showCollapse = !showCollapse)"
+      @click="toggle"
     >
       <slot name="title" />
       <slot
@@ -31,6 +34,7 @@
 </template>
 
 <script setup lang="ts">
+import { anchorScroll } from '@/helper/cardScrollAnchor'
 import { SCROLLABLE_PARENT_CLASS } from '@/helper/utils'
 import { isWindowResizing } from '@/helper/windowResizeState'
 import { collapseGroupMap } from '@/store/settings'
@@ -77,6 +81,15 @@ watch(
 )
 
 const shouldRenderContent = computed(() => (props.disableCollapse || showContent.value) && !isWindowResizing.value)
+
+// 展开/收起时把这张卡锚在原来的位置(v0.1.495:全站卡片点开时滚动条会跳到底部)。
+// 只在真正发生切换时锚定;disableCollapse 的卡片不给点,也不锚。
+const rootRef = ref<HTMLElement | null>(null)
+const toggle = () => {
+  if (props.disableCollapse) return
+  anchorScroll(rootRef.value, { durationMs: 260 })
+  showCollapse.value = !showCollapse.value
+}
 
 const handlerTransitionEnd = () => {
   if (!isExpanded.value) {
