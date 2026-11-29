@@ -3,8 +3,8 @@
        内容的独立滚动区。列表再长,上面的开关和模板也一直在眼前,滚动条只出现在列表那一块,
        与上游 v0.1.382 一致。第一行 minmax(0,max-content):控制区矮时按内容高度,太高时自己也能滚;
        第二行至少留 4rem,不会被挤没。 -->
-  <div class="grid min-h-0 flex-1 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)] gap-4">
-    <div class="flex flex-col gap-4 overflow-y-auto">
+  <div class="app-card-gap grid min-h-0 flex-1 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)]">
+    <div class="rename-controls app-card-gap flex min-h-0 flex-col overflow-y-auto overscroll-contain [&>*]:shrink-0">
       <!-- 两个开关并排(上游 488 的结构):左边「节点名前加订阅名」、紧跟「重命名节点」,恢复默认推到最右。
            前缀存的是开关而不是文本:存文本的话,用户改了订阅名,前缀还留着旧名字。
            它和重命名规则无关(关了重命名也能加前缀),所以放在重命名总开关前面。 -->
@@ -40,17 +40,18 @@
           {{ $t('subscriptionRenameRestoreDefaults') }}
         </button>
       </div>
-      <!-- Template + unknown label + seq padding -->
-      <div
-        v-if="enabled"
-        class="flex flex-col gap-2"
-      >
+      <!-- Template + unknown label + seq padding。效果示例不论重命名开没开都显示(上游 v0.1.500),
+           只有命名模板那一行(拖拽牌子 + 序号位数)跟着总开关收起 -->
+      <div class="flex flex-col gap-2">
         <!-- 命名模板不再是一个要手写 {region}-{feature}-{seq} 的文本框:那对小白等于
              没说。改成三块可拖拽的牌子,拖出来的先后顺序就是节点名的组成顺序,分隔符
              固定用 "-"。下面那行实时显示算出来的样子。
              代价:自定义分隔符和模板里夹带的固定文字不再可编辑(旧配置若有,会在下次
              保存时按当前顺序规范化)。换来的是这一屏不用再解释什么叫占位符。 -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div
+          v-if="enabled"
+          class="flex flex-wrap items-center gap-2"
+        >
           <span class="text-base-content/50 text-xs">{{ $t('subscriptionRenameTokensHint') }}</span>
           <!-- force-fallback:走 Sortable 自己的指针实现,不用浏览器原生 HTML5 拖放。
                原生拖放会拖出一张浏览器自绘的半透明快照(小徽章上尤其难看),而且在触屏
@@ -118,15 +119,15 @@
           </div>
         </div>
         <!-- 效果示例:重命名关着时显示机场原始名字的样子,前缀开着时带上订阅名 -->
-        <p class="text-base-content text-xs">
+        <p class="text-base-content text-xs break-words">
           {{ $t('subscriptionRenameTemplateExample', { example: templateExample }) }}
         </p>
       </div>
 
     </div>
 
-    <div class="min-h-0 flex-1 overflow-y-auto">
-      <div class="flex flex-col gap-4">
+    <div class="rename-details min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div class="app-card-gap flex flex-col">
         <!-- Region dictionary:关了重命名也要留着——地区识别给国旗和按地区选成员的节点组用。
              上游 488 把它放在下面这块可滚动区的最上面(控制区只留开关、命名模板和效果)。 -->
         <div class="flex flex-col gap-2">

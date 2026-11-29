@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full min-h-0 flex-col gap-3">
+  <div class="app-card-gap grid h-full min-h-0 flex-1 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)]">
     <!-- Nothing to preview yet -->
     <div
       v-if="!hasSource"
@@ -10,24 +10,11 @@
     </div>
 
     <template v-else>
-      <div class="flex items-center gap-2">
-        <span
-          v-if="loading"
-          class="loading loading-spinner loading-xs"
-        />
-        <span
-          v-if="statusText"
-          class="text-sm font-medium"
-        >
-          {{ statusText }}
-        </span>
-        <span
-          v-if="preview"
-          class="badge badge-outline badge-sm uppercase"
-        >
-          {{ preview.format }}
-        </span>
-      </div>
+      <!-- 加载中只留一个转圈(文字给读屏用);格式徽章和地区分组标签上游 v0.1.500 没有 -->
+      <template v-if="loading && !preview">
+        <span class="loading loading-spinner loading-xs" />
+        <span class="sr-only">{{ $t('subscriptionPreviewLoading') }}</span>
+      </template>
 
       <p
         v-if="error"
@@ -37,23 +24,9 @@
       </p>
 
       <template v-if="preview && !error">
-        <!-- Region/type groups summary -->
-        <div
-          v-if="preview.groups.length"
-          class="flex flex-wrap gap-1.5"
-        >
-          <span
-            v-for="group in preview.groups"
-            :key="group.name"
-            class="badge badge-soft badge-info badge-sm"
-          >
-            {{ group.name }} × {{ group.nodeTags.length }}
-          </span>
-        </div>
-
         <!-- 有效 / 过滤 合并成同一张表的两个页签:它们是同一份订阅的两种去向,
              分成两个方框看要来回找,而且过滤那块原本挤在表格上面把表压得更矮。 -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex min-h-0 flex-wrap items-center justify-between gap-2 overflow-y-auto overscroll-contain">
           <div
             role="tablist"
             v-segmented
@@ -88,18 +61,18 @@
           <button
             v-if="listTab === 'kept'"
             type="button"
-            class="btn btn-sm"
+            class="btn btn-xs"
             :disabled="!overrideCount"
             @click="emit('resetOverrides')"
           >
-            <ArrowUturnLeftIcon class="h-4 w-4" />
+            <ArrowUturnLeftIcon class="size-3.5" />
             {{ $t('subscriptionResetNames') }}
           </button>
 
           <button
             v-if="listTab === 'kept'"
             type="button"
-            class="btn btn-sm"
+            class="btn btn-xs"
             :disabled="testingAll || !preview.preview.length || !source"
             @click="testAll"
           >
@@ -109,7 +82,7 @@
             />
             <BoltIcon
               v-else
-              class="h-4 w-4"
+              class="size-3.5"
             />
             {{ $t('subscriptionLatencyTestAll') }}
           </button>
@@ -117,17 +90,14 @@
 
         <!-- The hero: original -> renamed mapping table -->
         <!-- app-plain-table:关掉连接表那层 tbody::before 毛玻璃,否则整张表的文字都会被糊掉 -->
-        <div class="app-plain-table border-base-content/10 min-h-0 flex-1 overflow-hidden rounded-lg border">
+        <div class="app-plain-table border-base-content/10 min-h-0 overflow-y-auto overscroll-contain rounded-lg border">
           <div
             v-if="rows.length === 0"
             class="text-base-content/50 p-4 text-center text-sm"
           >
             {{ $t('subscriptionPreviewNoNodes') }}
           </div>
-          <div
-            v-else
-            class="max-h-80 overflow-y-auto"
-          >
+          <div v-else>
             <!-- table-sm 而不是 table-xs:节点名是这张表的主要内容,xs 太小看不清 -->
             <table class="table table-sm table-pin-rows">
               <thead>
@@ -454,8 +424,4 @@ const shareNode = async (entry: { originalTag: string; newTag: string }, index: 
   }
 }
 
-const statusText = computed(() => {
-  if (props.loading && !props.preview) return t('subscriptionPreviewLoading')
-  return ''
-})
 </script>

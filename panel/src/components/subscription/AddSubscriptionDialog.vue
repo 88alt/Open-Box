@@ -59,7 +59,7 @@
         v-show="activeTab === 'source'"
         class="min-h-0 overflow-y-auto overscroll-contain"
       >
-        <div class="flex flex-col gap-4">
+        <div class="app-card-gap flex flex-col">
           <div class="flex flex-col gap-1">
             <label class="text-xs font-medium">{{ $t('subscriptionNameLabel') }}</label>
             <input
@@ -390,7 +390,7 @@
 
       <div
         v-show="activeTab === 'nodes'"
-        class="flex min-h-0 flex-1 flex-col gap-3"
+        class="app-card-gap flex min-h-0 flex-1 flex-col"
       >
         <SubscriptionPreviewPanel
           :has-source="hasSource"
