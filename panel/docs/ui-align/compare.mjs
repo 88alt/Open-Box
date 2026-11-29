@@ -499,6 +499,21 @@ for (const k of new Set([...Object.keys(basePage.styles), ...Object.keys(mainPag
   }
 }
 
+// 前置校验:两侧必须落在**同一个路由**上,否则后面所有差异都是从错位来的,不可采信。
+// (2026-11-29 踩到:--click 切页签后 main 停在设置、基准停在连接页,825 条「结构差异」
+//  全是两边不同页导致的假差异。不拦这一道就会拿假数据去改界面。)
+const hashOf = (u) => {
+  const i = u.indexOf('#')
+  return i >= 0 ? u.slice(i) : '/'
+}
+if (hashOf(basePage.url) !== hashOf(mainPage.url)) {
+  console.error(
+    `✗ 两侧不在同一页,比对作废:\n  上游 ${basePage.url}\n  main ${mainPage.url}\n` +
+      `（--click 没能让两边切到同一个页签。先修好切页,再来比对。)`,
+  )
+  process.exit(2)
+}
+
 const report = {
   route: ROUTE,
   env: { lang: LANG, theme: THEME, width: WIDTH },

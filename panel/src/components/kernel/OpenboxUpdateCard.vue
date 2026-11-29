@@ -127,8 +127,6 @@ const props = defineProps<{
 
 const latest = ref<{ current: string; latest: string; hasUpdate: boolean } | null>(null)
 const checking = ref(false)
-// hideCheck 时父组件要自己画按钮,所以把状态和方法暴露出去
-defineExpose({ check, checking, latest })
 const plan = computed(() => ({
   auto: props.profile.updates?.openbox?.auto === true,
   hour: props.profile.updates?.openbox?.hour ?? 4,
@@ -186,6 +184,11 @@ const check = async () => {
     checking.value = false
   }
 }
+
+// hideCheck 时父组件要自己画按钮,所以把状态和方法暴露出去
+// 注意:必须放在 check 定义之后——写在前面会命中 TDZ,抛出
+// 「Cannot access 'check' before initialization」,整张卡(及后续卡片)都渲染不出来。
+defineExpose({ check, checking, latest })
 
 // channel 不再由面板改(固定 auto),所以这里只保存自动更新的开关 / 天间隔 / 小时
 const savePlan = async (patch: Partial<{ auto: boolean; hour: number; days: number }>) => {
