@@ -7,7 +7,7 @@
     <div class="card-body gap-3 p-4 text-sm">
       <div class="flex items-center justify-between gap-2">
         <h2 class="text-base font-semibold">{{ $t('cfTitle') }}</h2>
-        <div class="flex shrink-0 items-center gap-1">
+        <div class="flex shrink-0 items-center app-inline-gap">
           <button
             type="button"
             class="btn btn-ghost btn-square btn-sm"

@@ -25,7 +25,7 @@
       <div
         v-for="r in rows"
         :key="r.server.id"
-        class="flex items-center gap-2 py-2"
+        class="flex items-center gap-2 py-2 first:pt-0 last:pb-0"
       >
         <ServerStackIcon class="text-base-content/50 h-4 w-4 shrink-0" />
         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">

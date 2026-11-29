@@ -15,9 +15,9 @@
         </div>
         <template v-else-if="info">
           <RouterIdentityCard :info="info" />
-          <div class="card">
+          <div class="card bg-base-100 border-base-300/60 overflow-hidden border">
             <ShareRegionsList :info="info" @saved="load" />
-            <div class="border-base-300/60 mx-4 border-t" />
+            <div class="border-base-300/60 mx-[var(--app-card-space)] border-t" />
             <ShareNodeCodesCard :info="info" />
           </div>
           <LocalRoutingCard :info="info" />

@@ -1,6 +1,6 @@
 <template>
   <!-- 客户端下载:版本号从 GitHub Releases 读(缓存 10 分钟),点一下直接下载 -->
-  <div class="card">
+  <div class="card bg-base-100 border-base-300/60 border">
     <div class="app-card-inset flex flex-col gap-3">
       <!-- 不放第三方下载站的推广链接(上游 v0.1.388 有「极速下载用 DownMan」,main 有意不要)。
            同步上游时不要把它加回来;clientDownloadFastWith 键保留但不引用。 -->

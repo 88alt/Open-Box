@@ -4,7 +4,7 @@
     <div class="flex flex-col gap-1">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-base font-semibold">{{ $t('shareRegionsTitle') }}</h2>
-        <div class="flex shrink-0 items-center gap-1">
+        <div class="flex shrink-0 items-center app-inline-gap">
           <button
             type="button"
             class="btn btn-ghost btn-square btn-sm"
@@ -41,7 +41,7 @@
       @end="persist([...list])"
     >
       <template #item="{ element }">
-        <div class="flex items-center gap-2 py-2">
+        <div class="flex items-center gap-2 py-2 first:pt-0 last:pb-0">
           <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
           <div class="flex min-w-0 flex-1 flex-col gap-0.5">
             <div class="flex min-w-0 flex-wrap items-center gap-2">

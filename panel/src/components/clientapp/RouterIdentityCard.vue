@@ -1,6 +1,6 @@
 <template>
   <!-- 路由器标识:图标 + 名称 + 地区,一行排开,改完自动保存(没有保存按钮) -->
-  <div class="card">
+  <div class="card bg-base-100 border-base-300/60 border">
     <div class="app-card-inset flex flex-col gap-3">
       <div class="flex flex-col gap-1">
         <h2 class="text-base font-semibold">{{ $t('serverInfoTitle') }}</h2>

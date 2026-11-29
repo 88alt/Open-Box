@@ -32,7 +32,7 @@
             <p class="text-base-content/60 text-xs">
               {{ $t(form.rules.length || lanSubnets.length ? 'shareRegionsRulesHint' : 'shareRegionsNoRules') }}
             </p>
-            <div class="flex shrink-0 items-center gap-1">
+            <div class="flex shrink-0 items-center app-inline-gap">
               <button
                 type="button"
                 class="btn btn-ghost btn-xs"
