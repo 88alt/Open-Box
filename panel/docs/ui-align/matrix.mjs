@@ -142,7 +142,7 @@ async function grab(browser, origin, route, lang, theme, width, click) {
   // 而那只是两边语言没设一致(2026-11-29 踩到)。
   const langState = await page.evaluate(() => ({
     stored: localStorage.getItem('config/language'),
-    text: (document.body.innerText || '').slice(0, 4000),
+    text: (document.body.innerText || '').slice(0, 20000),
   }))
   await ctx.close()
   return { ...data, url, jsErrors, langState }
