@@ -19,7 +19,7 @@
               >{{ $t(status.settings.enabled ? 'dfEnabled' : 'dfDisabled') }}</span
             >
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="flex shrink-0 items-center app-inline-gap">
             <button
               v-tip="$t('dfUpdate')"
               type="button"
@@ -57,7 +57,7 @@
         <div
           v-for="list in status.settings.lists"
           :key="list.id"
-          class="flex items-center gap-2 py-2"
+          class="flex items-center gap-2 py-2 first:pt-0 last:pb-0"
           :class="!list.enabled && 'opacity-50'"
         >
           <input
@@ -140,7 +140,7 @@
         </div>
       </div>
       <div class="bg-base-content/10 h-px" />
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div class="flex flex-wrap items-center app-inline-gap gap-y-2">
         <span class="font-medium">{{ $t('dfAuto') }}</span>
         <input
           type="checkbox"

@@ -6,7 +6,7 @@
       <div class="flex flex-col gap-1">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-base font-semibold">{{ $t('dnsUpstreamTitle') }}</h2>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="flex shrink-0 items-center app-inline-gap">
             <button
               v-tip="$t('dnsUpstreamRestore')"
               type="button"
@@ -57,7 +57,7 @@
         <div
           v-for="row in rows"
           :key="row.key"
-          class="flex items-center gap-2 py-2"
+          class="flex items-center gap-2 py-2 first:pt-0 last:pb-0"
         >
           <span class="badge badge-sm shrink-0">{{ sideName(row.side) }}</span>
           <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 font-mono text-xs">

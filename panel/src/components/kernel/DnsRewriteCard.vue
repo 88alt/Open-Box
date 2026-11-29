@@ -19,7 +19,7 @@
               :class="rewriteEnabled ? 'badge-success' : ''"
             >{{ $t(rewriteEnabled ? 'dfEnabled' : 'dfDisabled') }}</span>
           </div>
-          <div class="flex shrink-0 items-center gap-1">
+          <div class="flex shrink-0 items-center app-inline-gap">
             <button
               v-tip="$t('dnsRewriteRestore')"
               type="button"
@@ -57,7 +57,7 @@
         <div
           v-for="rule in rules"
           :key="rule.id"
-          class="flex items-center gap-2 py-2"
+          class="flex items-center gap-2 py-2 first:pt-0 last:pb-0"
           :class="rule.enabled === false && 'opacity-50'"
         >
           <input
