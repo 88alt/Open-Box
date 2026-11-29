@@ -131,8 +131,8 @@
       v-model="confirmOpen"
       :title="confirmTitle"
     >
-      <div class="flex flex-col gap-3">
-        <p class="text-sm">{{ confirmMessage }}</p>
+      <p class="text-sm">{{ confirmMessage }}</p>
+      <template #footer>
         <div class="flex justify-end gap-2">
           <button
             type="button"
@@ -149,7 +149,7 @@
             {{ $t('confirm') }}
           </button>
         </div>
-      </div>
+      </template>
     </DialogWrapper>
 
     <DialogWrapper
@@ -744,7 +744,7 @@ const confirmOpen = ref(false)
 const confirmTitle = ref('')
 const confirmMessage = ref('')
 let confirmResolve: ((ok: boolean) => void) | null = null
-const askConfirm = (message: string, title = '') =>
+const askConfirm = (message: string, title = t('confirm')) =>
   new Promise<boolean>((resolve) => {
     confirmTitle.value = title
     confirmMessage.value = message
