@@ -343,6 +343,33 @@
 
 **注**:上游这两处外链文案是写死的中文,`zh-tw` / `en` 下也一样显示简体,所以它不算「三语文案差异」。
 
+### 批次 13:例外 A/B/C 全量回归核查(2026-11-29,修正一次倒退)
+
+**背景**:本轮早些时候我把 `ChainProxyManager.vue` 空状态的 `<MarketLink />` 加回去了,
+**违反例外 B**。该处原本由维护者 `2419d1db`(「去掉安格超市链接」)删掉,我改回去是明确的倒退,
+已用 `25717e66` 撤销。
+
+**教训**:「上游这么写」不等于「main 要跟着做」。例外 A/B/C 是**覆盖核心原则**的硬约束,
+比对工具报出的差异要先过一遍例外表,不能因为「上游有差异」就去补。
+
+**核查方法与结果(逐项实测,不是看文档)**:
+
+| 例外 | 项 | 核查方式 | 结果 |
+| --- | --- | --- | --- |
+| A | `tutorialButton`/`tutorialHint`/`tutorialChecking`/`tutorialCheckFailed` | 代码引用数 | 全 0 ✅ |
+| A | `comingSoon`/`activationTitle`/`activationCode` | 代码引用数 | 全 0 ✅ |
+| A | `marketPromo`/`aiRelayLabel`/`aiRelaySubscription`/`aiRelayOnDemand` | 代码引用数 | 全 0 ✅ |
+| B | 链式代理空态「安格超市」 | 真机 DOM:上游 `hasMarket=true` / main `false` | main 正确 ✅ |
+| B | 客户端下载卡 DownMan | `ClientDownloadsCard.vue` 只有注释、无引用 | 正确 ✅ |
+| B | 概览顶栏两处文案 | 后端 `activation` defaults 实测返回 `Open-Box v0.1.500` / `sing-box 1.14.4-openbox-66` | 正确 ✅ |
+| C | `business*` 键 | i18n 里 `^business` 计数 | **0** ✅ |
+| C | 后端 `businessPreference` | grep 后端 | 仅 `mihomo/inputs.go:160` 的**注释**(说明「刻意不含」) ✅ |
+| C | 「业务优选」卡片/接口 | grep 面板与后端 | 面板 0;后端仅注释与测试 ✅ |
+
+**一处需要说明的边界**:`ProxiesPage` / `SubscriptionsPage` 的**订阅**空状态里也有 `MarketLink`,
+但例外 B 明确只写「链式代理空状态」;上游订阅页同样有该链接(`subscriptionEmptyHintSuffix`),
+故**保留不动**。如果维护者认为订阅空状态也不该有,需要另行明示——我不擅自扩大例外范围。
+
 ## 键集对齐(2026-11-26,v0.1.488)
 
 - **基准**:上游 `liandu2024/Open-Box` 已发 **v0.1.488**(2026-11-26T06:17Z)。把 release 包 `open-box-v0.1.488-linux-x64.tar.gz` 解出来当基准
