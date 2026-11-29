@@ -103,6 +103,23 @@ type Service struct {
 	seen    map[string][2]int64
 	known   map[string]bool // 目录里的节点 tag;nil = 目录读不到,不过滤
 	knownAt time.Time
+
+	// 查询结果缓存(对齐上游 v0.1.498 的「探测评分查询」缓存)。
+	// Query 每次都要拉一遍订阅与节点目录(Catalog)、评分权重、测速周期,再遍历全部节点算评分;
+	// 面板上「节点评分」卡、节点悬浮窗、代理页评分表可能在几秒内各问一次,没必要各算一遍。
+	// 只缓存完全相同的查询(参数全等),命中才用;任何写入(RecordProbe 等)都会清掉。
+	// version 每次有探测/流量写入就 +1;查询缓存按它判断是否过期。
+	// 用版本号而不是「写入时清缓存」:写入在 s.mu 里,清缓存要拿 qmu,直接跨锁容易出错。
+	version  uint64
+	qmu      sync.Mutex
+	qcache   map[string]cachedQuery
+	QueryTTL time.Duration // 0 = 默认 15 秒;负数 = 关闭缓存(测试用)
+}
+
+type cachedQuery struct {
+	res Result
+	at  time.Time
+	ver uint64
 }
 
 func (s *Service) now() time.Time {
@@ -162,6 +179,7 @@ func (s *Service) ObserveLatency(name string, at time.Time, delay int) {
 	}
 	if n.recordProbe(at.UnixMilli(), delay, s.now().UnixMilli()) {
 		s.dirty = true
+		s.version++ // 有新探测结果,查询缓存作废
 	} else if len(n) == 0 {
 		delete(s.data.Nodes, name)
 	}
@@ -271,6 +289,7 @@ func (s *Service) Tick(ctx context.Context) error {
 			s.dirty = true
 		}
 	}
+	s.version++ // 有新的流量写入,查询缓存作废
 	return nil
 }
 

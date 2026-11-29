@@ -29,6 +29,9 @@ func newSvc(t *testing.T, subs []Subscription) (*Service, *clock) {
 		Store:   st,
 		Now:     c.now,
 		Catalog: func(context.Context) ([]Subscription, error) { return subs, nil },
+		// 关掉查询缓存:这些用例会在同一个 Service 上推进时钟后重复查询,
+		// 期望每次都按当前时间重算。缓存本身由 query_cache_test.go 单独覆盖。
+		QueryTTL: -1,
 	}, c
 }
 
@@ -569,7 +572,7 @@ func TestFlushAndReload(t *testing.T) {
 	if err := s.Flush(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	s2 := &Service{Store: s.Store, Now: c.now, Catalog: s.Catalog}
+	s2 := &Service{Store: s.Store, Now: c.now, Catalog: s.Catalog, QueryTTL: -1}
 	if r := query(t, s2, Query{}); r.Subscriptions[0].Checks != 5 {
 		t.Fatalf("重载后 checks=%d", r.Subscriptions[0].Checks)
 	}
@@ -594,7 +597,7 @@ func TestOldFormatFileIsIgnored(t *testing.T) {
 	if err := s.Store.Save(fileName, map[string]any{"nodes": map[string]any{"a": map[string]any{"b": []any{}}}, "subs": map[string]any{}}); err != nil {
 		t.Fatal(err)
 	}
-	s2 := &Service{Store: s.Store, Now: c.now, Catalog: s.Catalog}
+	s2 := &Service{Store: s.Store, Now: c.now, Catalog: s.Catalog, QueryTTL: -1}
 	if r := query(t, s2, Query{}); r.Subscriptions[0].Checks != 0 {
 		t.Fatal("旧格式的文件应当忽略而不是报错")
 	}

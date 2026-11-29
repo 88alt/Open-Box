@@ -296,6 +296,20 @@ func latencyChart(own []Sample, hist []HistSample, nowMs int64) []Sample {
 
 // Query 回答一次查询。
 func (s *Service) Query(ctx context.Context, q Query) (Result, error) {
+	// v0.1.498:同样的查询在 TTL 内直接复用,避免面板多处同时问时重复拉目录 + 遍历全节点算分。
+	if res, ok := s.getCachedQuery(q); ok {
+		return res, nil
+	}
+	res, err := s.queryUncached(ctx, q)
+	if err != nil {
+		return res, err
+	}
+	s.storeCachedQuery(q, res)
+	return res, nil
+}
+
+// queryUncached 是真正现算的那一份(原 Query 的实现)。
+func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 	var subs []Subscription
 	if s.Catalog != nil {
 		var err error
