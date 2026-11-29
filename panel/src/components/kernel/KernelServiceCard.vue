@@ -44,10 +44,18 @@
               :disabled="alerts.length === 0"
               :aria-label="alertsAriaLabel"
               aria-haspopup="dialog"
+              :aria-expanded="alertsOpen"
               @click="alertsOpen = true"
             >
+              <BellAlertIcon
+                v-if="alerts.length > 0"
+                class="h-[18px] w-[18px]"
+                stroke-width="1.75"
+                aria-hidden="true"
+              />
               <BellIcon
-                class="h-5 w-5"
+                v-else
+                class="h-[18px] w-[18px]"
                 stroke-width="1.75"
                 aria-hidden="true"
               />
@@ -270,9 +278,13 @@
           {{ $t('kernelActionStop') }}
         </button>
         <KernelRestartButton />
-        <!-- 上游 v0.1.494:把「检查更新」并到「重启」后面,用分隔线隔开,布局更紧凑 -->
+        <!-- 上游 v0.1.494:把「检查更新」并到「重启」后面,用分隔线隔开,布局更紧凑。
+             上游(v0.1.500 实测)这根线是一个文字「|」(text-base-content/35,aria-hidden),不是 1px 色块 -->
         <template v-if="profile && patchProfile">
-          <div class="bg-base-content/20 h-5 w-px" />
+          <span
+            class="text-base-content/35 shrink-0 select-none"
+            aria-hidden="true"
+          >|</span>
           <button
             type="button"
             class="btn btn-sm"
@@ -336,6 +348,8 @@ import { DARK_THEME, theme } from '@/store/settings'
 import logoUrl from '@/assets/logo.png'
 import {
   ArrowTopRightOnSquareIcon,
+  BellAlertIcon,
+  BellIcon,
   CircleStackIcon,
   CpuChipIcon,
   ExclamationTriangleIcon,

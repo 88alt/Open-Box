@@ -4,7 +4,10 @@
     <div :class="embedded ? 'flex flex-col gap-3 text-sm' : 'card-body gap-3 p-4 text-sm'">
       <!-- 一行:[检查更新] 最新版本 vX [已是最新]。检查更新探到新版就弹确认框
            (带更新日志),点「确定更新」才真正升级;升级进行中按钮变成「查看进度」。 -->
-      <div class="flex flex-wrap items-center gap-2">
+      <div
+        v-if="showStatusRow"
+        class="flex flex-wrap items-center gap-2"
+      >
         <button
           v-if="updateRunning"
           type="button"
@@ -53,44 +56,55 @@
         @confirm="confirmUpdate"
       />
 
-      <div class="bg-base-content/10 h-px" />
+      <div
+        v-if="!(embedded && hideCheck)"
+        class="bg-base-content/10 h-px"
+      />
 
-      <!-- 自动更新计划 -->
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span class="font-medium">{{ $t('obUpdateAuto') }}</span>
-        <input
-          type="checkbox"
-          class="toggle toggle-sm"
-          :checked="plan.auto"
-          @change="savePlan({ auto: ($event.target as HTMLInputElement).checked })"
-        />
-        <template v-if="plan.auto">
-          <span class="text-base-content/70">{{ $t('geoUpdateEvery') }}</span>
-          <select
-            class="select select-sm w-24"
-            :value="plan.days"
-            @change="savePlan({ days: Number(($event.target as HTMLSelectElement).value) })"
+      <!-- 自动更新计划:对齐上游 v0.1.500。「每 [N 天] 每天 [HH:00]」两个选择框常显,
+           开关关闭时整组淡显并禁用;说明文字单独占一行,不再挤在开关后面。 -->
+      <div class="flex flex-col gap-1.5">
+        <div class="app-inline-gap flex flex-wrap items-center gap-y-2">
+          <span class="font-medium">{{ $t('obUpdateAuto') }}</span>
+          <input
+            type="checkbox"
+            class="toggle toggle-sm"
+            :checked="plan.auto"
+            @change="savePlan({ auto: ($event.target as HTMLInputElement).checked })"
+          />
+          <div
+            class="app-inline-gap flex flex-wrap items-center gap-y-2"
+            :class="!plan.auto && 'opacity-50'"
           >
-            <option
-              v-for="d in [1, 3, 7, 14, 30]"
-              :key="d"
-              :value="d"
-            >{{ $t('geoUpdateDays', { days: d }) }}</option>
-          </select>
-          <span class="text-base-content/70">{{ $t('obUpdateAutoAt') }}</span>
-          <select
-            class="select select-sm w-24"
-            :value="plan.hour"
-            @change="savePlan({ hour: Number(($event.target as HTMLSelectElement).value) })"
-          >
-            <option
-              v-for="h in 24"
-              :key="h - 1"
-              :value="h - 1"
-            >{{ String(h - 1).padStart(2, '0') }}:00</option>
-          </select>
-        </template>
-        <span class="text-base-content/50 text-xs">{{ $t('obUpdateAutoHint') }}</span>
+            <span class="text-base-content/70">{{ $t('geoUpdateEvery') }}</span>
+            <select
+              class="select select-sm w-24"
+              :value="plan.days"
+              :disabled="!plan.auto"
+              @change="savePlan({ days: Number(($event.target as HTMLSelectElement).value) })"
+            >
+              <option
+                v-for="d in [1, 3, 7, 14, 30]"
+                :key="d"
+                :value="d"
+              >{{ $t('geoUpdateDays', { days: d }) }}</option>
+            </select>
+            <span class="text-base-content/70">{{ $t('obUpdateAutoAt') }}</span>
+            <select
+              class="select select-sm w-24"
+              :value="plan.hour"
+              :disabled="!plan.auto"
+              @change="savePlan({ hour: Number(($event.target as HTMLSelectElement).value) })"
+            >
+              <option
+                v-for="h in 24"
+                :key="h - 1"
+                :value="h - 1"
+              >{{ String(h - 1).padStart(2, '0') }}:00</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-base-content/50 text-xs">{{ $t('obUpdateAutoHint') }}</p>
       </div>
 
     </div>
@@ -127,6 +141,10 @@ const props = defineProps<{
 
 const latest = ref<{ current: string; latest: string; hasUpdate: boolean } | null>(null)
 const checking = ref(false)
+// 内嵌且检查按钮已并到父组件的按钮行时,这一行只在有内容(升级进行中 / 已有检查结果)时才出现
+const showStatusRow = computed(
+  () => !(props.embedded && props.hideCheck) || updateRunning.value || latest.value !== null,
+)
 const plan = computed(() => ({
   auto: props.profile.updates?.openbox?.auto === true,
   hour: props.profile.updates?.openbox?.hour ?? 4,

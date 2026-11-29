@@ -1383,3 +1383,89 @@ body[data-theme='forest'] #app-content .mobile-bottom-nav {
     --app-select-chevron-color: color-mix(in oklab, currentColor 40%, transparent);
   }
 }
+
+/* ===== 系统提示铃铛(上游 v0.1.499/500)=====
+   铃铛按钮、右上角数字徽标用到的 --app-alert-* 色变量和 system-alert-trigger / count 类。
+   main 之前只有对话框里的 icon / badge 类,这些缺失导致铃铛按钮没有底色、徽标没有背景。
+   数值取自上游 v0.1.500 的 dist CSS:浅色主题一套,深色主题(dark / forest 等)另一套。 */
+:root,
+[data-theme] {
+  --app-alert-warning-fg: #a14907;
+  --app-alert-warning-bg: #d9770624;
+  --app-alert-warning-bg-hover: #d9770638;
+  --app-alert-warning-border: #b453094d;
+  --app-alert-warning-badge-bg: #b45309;
+  --app-alert-warning-badge-fg: #fff;
+  --app-alert-error-fg: #b91c1c;
+  --app-alert-error-bg: #dc26261f;
+  --app-alert-error-bg-hover: #dc262633;
+  --app-alert-error-border: #b91c1c47;
+  --app-alert-error-badge-bg: #dc2626;
+  --app-alert-error-badge-fg: #fff;
+}
+:is(
+    [data-theme='dark'],
+    [data-theme='dark-legacy'],
+    [data-theme='synthwave'],
+    [data-theme='halloween'],
+    [data-theme='forest'],
+    [data-theme='aqua'],
+    [data-theme='black'],
+    [data-theme='luxury'],
+    [data-theme='dracula'],
+    [data-theme='business'],
+    [data-theme='night'],
+    [data-theme='coffee'],
+    [data-theme='dim'],
+    [data-theme='sunset'],
+    [data-theme='abyss'],
+    [data-theme='silk']
+  ) {
+  --app-alert-warning-fg: #fbbf24;
+  --app-alert-warning-bg: #fbbf2429;
+  --app-alert-warning-bg-hover: #fbbf243d;
+  --app-alert-warning-border: #fbbf2457;
+  --app-alert-warning-badge-bg: #f59e0b;
+  --app-alert-warning-badge-fg: #1c1917;
+  --app-alert-error-fg: #fca5a5;
+  --app-alert-error-bg: #f8717129;
+  --app-alert-error-bg-hover: #f871713d;
+  --app-alert-error-border: #f871715c;
+  --app-alert-error-badge-bg: #dc2626;
+  --app-alert-error-badge-fg: #fff;
+}
+.system-alert-trigger-error {
+  --system-alert-fg: var(--app-alert-error-fg);
+  --system-alert-bg: var(--app-alert-error-bg);
+  --system-alert-bg-hover: var(--app-alert-error-bg-hover);
+  --system-alert-border: var(--app-alert-error-border);
+}
+.system-alert-trigger-warning {
+  --system-alert-fg: var(--app-alert-warning-fg);
+  --system-alert-bg: var(--app-alert-warning-bg);
+  --system-alert-bg-hover: var(--app-alert-warning-bg-hover);
+  --system-alert-border: var(--app-alert-warning-border);
+}
+.system-alert-trigger:not(:disabled, [aria-disabled='true']) {
+  color: var(--system-alert-fg);
+  background-color: var(--system-alert-bg);
+  border-color: var(--system-alert-border);
+}
+.system-alert-trigger:is(:focus-visible, :active):not(:disabled, [aria-disabled='true']) {
+  color: var(--system-alert-fg);
+  background-color: var(--system-alert-bg-hover);
+  border-color: var(--system-alert-border);
+}
+.system-alert-trigger:hover:not(:disabled, :active, [aria-disabled='true']) {
+  color: var(--system-alert-fg);
+  border-color: var(--system-alert-border);
+  background-color: var(--system-alert-bg-hover) !important;
+}
+.system-alert-count-error {
+  background-color: var(--app-alert-error-badge-bg);
+  color: var(--app-alert-error-badge-fg);
+}
+.system-alert-count-warning {
+  background-color: var(--app-alert-warning-badge-bg);
+  color: var(--app-alert-warning-badge-fg);
+}
