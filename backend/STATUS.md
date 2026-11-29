@@ -185,6 +185,25 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 
 ## 全局记录(跨区事项:开工 tag、上游版本、陌生提交对账、工作流恢复、停止条件)
 
+- 2026-11-29 全局(**触发停止条件:main 出现陌生提交** `e2ad6d66`):
+  作者 **`Open-Box Bot <bot@timeflysoon.invalid>`**(不是维护者 `timeflysoon`,也不以 `ci:` 开头),
+  提交说明「panel(kernel): 后端设置顶部三处与上游 v0.1.500 对齐」。
+  **对账结果(内容已逐项看过)**:
+  - 改动 3 个文件:`panel/src/assets/main.css`(+86)、`kernel/KernelServiceCard.vue`(+20)、
+    `kernel/OpenboxUpdateCard.vue`(+92/-40)
+  - **没有回退本任务的修复**:`defineExpose` 仍在 `check` 定义之后(TDZ 修复保持);
+    铃铛与告警代码在;`BellIcon` / `BellAlertIcon` 都已 import
+  - 它做的三件事恰好是**补我之前漏掉的**:①铃铛按钮缺 `BellIcon` import 与
+    `system-alert-trigger` / `system-alert-count` 样式、`--app-alert-*` 色变量;
+    ②有告警用 `BellAlertIcon`、无告警用 `BellIcon`;③自动更新开关的关闭态布局
+  - 明确写着「不涉及『使用教程』按钮(教程键与教程视频不做)」,**没有触碰例外 A**
+  **处置**:一度按【停止条件】停下并记录了本小节。**维护者随后确认这个提交是他本人推的界面修复**
+  (原话:「我自己推送的,修改界面的,对齐上游」),按「维护者提交」处理,不算陌生提交。
+  已在本地 `git rebase origin/main` 接上,继续推送与收尾。
+  **保留这条记录的原因**:下一次再遇到 `Open-Box Bot` 的提交时,可以先看这里——
+  它的作者不是 `timeflysoon`,也不以 `ci:` 开头,按字面判据会被当成陌生提交,
+  但实际可能是维护者的自动化/手动产物;停一次、确认一次即可,不必重复误判。
+
 - 2026-11-29 全局(**维护者提交对账**:`20a8e8d8` / `20a8e8d8ad705d50086e333c34619482c7288893`):
   作者 `timeflysoon <timeflysoon@qq.com>`,提交说明「Replace with upstream 97b0b9c3, keep panel frontend
   and self-maintained dirs」。**对账结果:只改 `.upstream-synced` 一行**(`v0.1.493` → `v0.1.500`),
