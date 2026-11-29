@@ -1,12 +1,12 @@
 <template>
   <nav
-    class="flex flex-wrap items-center justify-between gap-3 text-xs"
+    class="app-inline-gap flex flex-wrap items-center justify-between gap-y-3 text-xs"
     :aria-label="$t('pagination')"
   >
     <span class="text-base-content/60">{{
       $t('paginationTotal', { n: total.toLocaleString() })
     }}</span>
-    <div class="flex flex-wrap items-center gap-3">
+    <div class="app-inline-gap flex flex-wrap items-center gap-y-3">
       <select
         class="select select-xs w-28"
         :value="customSize ? 'custom' : String(pageSize)"
@@ -25,7 +25,7 @@
       </select>
       <form
         v-if="customSize"
-        class="flex items-center gap-1"
+        class="app-inline-gap flex items-center"
         novalidate
         @submit.prevent="applyCustomSize"
       >
@@ -48,7 +48,7 @@
           {{ $t('confirm') }}
         </button>
       </form>
-      <div class="flex items-center gap-3">
+      <div class="app-inline-gap flex items-center">
         <button
           type="button"
           class="btn btn-ghost btn-xs"

@@ -179,7 +179,7 @@
         </template>
         <span class="text-base-content/50 text-xs">{{ $t('dfAutoHint') }}</span>
       </div>
-      <div class="border-base-300/50 border-t pt-3">
+      <div class="border-base-300/50 border-t pt-[var(--app-card-space)]">
         <button
           type="button"
           class="inline-flex cursor-pointer items-center gap-1.5 font-medium"
@@ -197,8 +197,9 @@
         <div
           v-show="allowExpanded"
           id="dns-filter-allow-domains"
+          class="flex flex-col gap-2 pt-[var(--app-card-space)]"
         >
-          <p class="text-base-content/60 my-2 text-xs">{{ $t('dfAllowHint') }}</p>
+          <p class="text-base-content/60 text-xs">{{ $t('dfAllowHint') }}</p>
           <textarea
             v-model="allowText"
             class="textarea w-full font-mono text-xs"
@@ -208,7 +209,7 @@
           />
           <button
             type="button"
-            class="btn btn-sm mt-2"
+            class="btn btn-sm w-fit"
             :disabled="busy || saving"
             @click="saveAllow"
           >
