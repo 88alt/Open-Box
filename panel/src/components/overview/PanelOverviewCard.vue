@@ -34,39 +34,42 @@
       </div>
       <SiteLatencyTiles />
       <StatisticsStats type="overview" />
-      <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <BasicCharts
-          :title="$t('statConnections')"
-          tone="primary"
-          :data="connectionsData"
-          :label-formatter="connectionsLabel"
-          :tool-tip-formatter="connectionsTip"
-          :min="100"
-        />
-        <BasicCharts
-          :title="$t('statActiveTerminals')"
-          tone="primary"
-          :data="devicesData"
-          :label-formatter="connectionsLabel"
-          :tool-tip-formatter="connectionsTip"
-          :min="4"
-        />
-        <BasicCharts
-          :title="$t('dlSpeed')"
-          tone="primary"
-          :data="dlData"
-          :label-formatter="speedLabel"
-          :tool-tip-formatter="speedTip"
-          :min="60 * 1000"
-        />
-        <BasicCharts
-          :title="$t('ulSpeed')"
-          tone="info"
-          :data="ulData"
-          :label-formatter="speedLabel"
-          :tool-tip-formatter="speedTip"
-          :min="60 * 1000"
-        />
+      <!-- 四张实时图:每张是一张小卡,标题在左上、暂停键在右上;图本身不画图例、不带自己的暂停键
+           (和上游 v0.1.500 一样,绘图区高度由卡片最小高度撑出来) -->
+      <div class="app-card-gap grid grid-cols-2 xl:grid-cols-4">
+        <div
+          v-for="card in chartCards"
+          :key="card.key"
+          class="app-overview-chart-card bg-base-100 border-base-300/60 app-card-inset flex flex-col rounded-xl border"
+        >
+          <div class="text-base-content/60 flex items-center justify-between text-xs">
+            <span>{{ card.title }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-square btn-xs -my-1 -mr-1"
+              :aria-label="$t(chartPaused[card.key] ? 'chartResume' : 'chartPause')"
+              v-tip="$t(chartPaused[card.key] ? 'chartResume' : 'chartPause')"
+              @click="chartPaused[card.key] = !chartPaused[card.key]"
+            >
+              <component
+                :is="chartPaused[card.key] ? PlayCircleIcon : PauseCircleIcon"
+                class="h-4 w-4"
+              />
+            </button>
+          </div>
+          <div class="app-overview-chart-plot mt-[var(--app-card-space)]">
+            <BasicCharts
+              :data="card.data"
+              :tone="card.tone"
+              :label-formatter="card.label"
+              :tool-tip-formatter="card.tip"
+              :min="card.min"
+              :legend="false"
+              :pausable="false"
+              :paused="chartPaused[card.key]"
+            />
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -86,9 +89,9 @@ import {
   timeSaved,
   uploadSpeedHistory,
 } from '@/store/overview'
-import { BoltIcon } from '@heroicons/vue/24/outline'
+import { BoltIcon, PauseCircleIcon, PlayCircleIcon } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
@@ -107,6 +110,9 @@ const devicesData = computed(() => [
     ),
   },
 ])
+
+// 四张图各自的暂停状态(键 = 卡片 key)
+const chartPaused = reactive<Record<string, boolean>>({})
 
 const speedLabel = (value: number) =>
   `${prettyBytesHelper(value, { maximumFractionDigits: 0, binary: false })}/s`
@@ -129,4 +135,44 @@ const connectionsTip = (value: ToolTipParams[]) =>
     </div>`
     })
     .join('\n')
+
+// 四张卡的数据:连接数 / 活跃终端 / 进站速率 / 出站速率
+const chartCards = computed(() => [
+  {
+    key: 'connections',
+    title: t('statConnections'),
+    tone: 'primary' as const,
+    data: connectionsData.value,
+    label: connectionsLabel,
+    tip: connectionsTip,
+    min: 100,
+  },
+  {
+    key: 'devices',
+    title: t('statActiveTerminals'),
+    tone: 'primary' as const,
+    data: devicesData.value,
+    label: connectionsLabel,
+    tip: connectionsTip,
+    min: 4,
+  },
+  {
+    key: 'download',
+    title: t('dlSpeed'),
+    tone: 'primary' as const,
+    data: dlData.value,
+    label: speedLabel,
+    tip: speedTip,
+    min: 60 * 1000,
+  },
+  {
+    key: 'upload',
+    title: t('ulSpeed'),
+    tone: 'info' as const,
+    data: ulData.value,
+    label: speedLabel,
+    tip: speedTip,
+    min: 60 * 1000,
+  },
+])
 </script>

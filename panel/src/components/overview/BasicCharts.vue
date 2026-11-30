@@ -1,42 +1,6 @@
 <template>
-  <div
-    :class="
-      title
-        ? 'relative flex w-full flex-col rounded-xl border border-base-300/60 bg-base-100 p-3'
-        : 'relative h-28 w-full overflow-hidden'
-    "
-  >
-    <!-- 带标题(概览页四张图,对齐 v0.1.337):标题在左上、暂停键在右上,不画图例。
-         暂停键是 ghost 按钮,图标颜色跟着这一行的 text-base-content/60 走(比正文色淡一档) -->
+  <div class="relative h-28 w-full overflow-hidden">
     <div
-      v-if="title"
-      class="text-base-content/60 flex items-center justify-between text-xs"
-    >
-      <span>{{ title }}</span>
-      <button
-        type="button"
-        class="btn btn-ghost btn-square btn-xs -mr-1 -my-1"
-        :aria-label="$t(isPaused ? 'chartResume' : 'chartPause')"
-        v-tip="$t(isPaused ? 'chartResume' : 'chartPause')"
-        @click="isPaused = !isPaused"
-      >
-        <component
-          :is="!isPaused ? PauseCircleIcon : PlayCircleIcon"
-          class="h-4 w-4"
-        />
-      </button>
-    </div>
-    <div
-      v-if="title"
-      class="mt-[var(--app-card-space)] flex flex-1 flex-col overflow-hidden rounded-b-[var(--app-radius-panel,1.25rem)]"
-    >
-      <div
-        ref="chart"
-        class="h-[100px] w-full"
-      />
-    </div>
-    <div
-      v-else
       ref="chart"
       class="h-full w-full"
     />
@@ -44,9 +8,10 @@
       class="border-b-primary/30 border-t-primary/60 border-l-info/30 border-r-info/60 text-base-content/10 bg-base-100/70 hidden"
       ref="colorRef"
     />
-    <!-- 暂停键:概览和规则页的图有,侧边栏那张小图不放(pausable=false) -->
+    <!-- 暂停键:规则页的图有,概览的四张卡和侧边栏那张小图不放(pausable=false,暂停键在卡片标题行,
+         通过 paused 传进来) -->
     <button
-      v-if="!title && pausable !== false"
+      v-if="pausable !== false"
       class="btn btn-ghost btn-xs absolute right-1 bottom-0"
       @click="isPaused = !isPaused"
     >
@@ -97,12 +62,12 @@ const props = withDefaults(defineProps<{
   }[]
   // 两个分界值:低于第一个画绿,低于第二个画橙,更高画红(CPU 负载用),图例固定关掉时配合 legend=false
   valueThresholds?: [number, number]
-  // 要不要画图例;不传就画(带标题的卡片不画)
+  // 要不要画图例;不传就画(概览的四张卡传 false,不画图例也不画最底下的 0 刻度)
   legend?: boolean
   // 右下角要不要放暂停键;不传就有
   pausable?: boolean
-  // 带标题时画成独立卡片:标题在左上、暂停键在右上、不画图例
-  title?: string
+  // 外面(卡片标题行的暂停键)要求暂停时为 true;和图自己右下角的暂停键取或
+  paused?: boolean
   // 单条曲线时指定颜色(进站 primary、出站 info);不传就按位置定
   tone?: 'primary' | 'info'
   // 鼠标悬停要不要弹数值浮层;不传就有(侧边栏那张小图关掉)
@@ -110,11 +75,12 @@ const props = withDefaults(defineProps<{
   labelFormatter: (value: number) => string
   toolTipFormatter: (value: ToolTipParams[]) => string
   min: number
-}>(), { pausable: true, tooltip: true })
+}>(), { pausable: true, tooltip: true, paused: false })
 
 const colorRef = ref()
 const chart = ref()
 const isPaused = ref(false)
+const paused = computed(() => props.paused || isPaused.value)
 const colorSet = {
   primary: '',
   primary30: '',
@@ -167,7 +133,7 @@ const { width: chartWidth } = useElementSize(chart)
 const options = computed(() => {
   const narrow = chartWidth.value > 0 && chartWidth.value < 240
   const thresholds = props.valueThresholds
-  const showLegend = props.legend !== false && !props.title
+  const showLegend = props.legend !== false
   const bare = !showLegend
   return {
     // 按值分段着色(CPU 负载):线和面积都按分界值变色,面积淡一点
@@ -303,7 +269,7 @@ onMounted(() => {
   myChart.setOption(options.value)
 
   watch(options, () => {
-    if (isPaused.value || isWindowResizing.value) {
+    if (paused.value || isWindowResizing.value) {
       return
     }
     myChart?.setOption(options.value)
@@ -312,7 +278,7 @@ onMounted(() => {
   watch(chartWidth, resize)
 
   watch(isWindowResizing, (resizing) => {
-    if (resizing || isPaused.value) {
+    if (resizing || paused.value) {
       return
     }
 
