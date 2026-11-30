@@ -251,6 +251,9 @@ html.apple-mobile-ui {
 }
 
 #app-content .connection-table-scroll {
+  /* 上游 v0.1.500:滚动容器本身是 inline-size 容器,日志表列宽里的 cqw 才按它的宽度算;
+     不设的话 cqw 退回按视口算,目标列偏宽,表头「消息」整体右移 */
+  container-type: inline-size;
   scrollbar-gutter: stable;
   border-top-left-radius: 0 !important;
   border-top-right-radius: 0 !important;
@@ -522,8 +525,7 @@ body:has(.sortable-chosen) * {
     }
 
     .bg-base-200,
-    .dock,
-    .table tbody tr:nth-child(even) {
+    .dock {
       @apply bg-base-200/$(i);
     }
 

@@ -4,9 +4,9 @@
   <!-- 竖排(折叠)和横排(展开)同一个尺寸 36px、同一个底色 base-100:折叠时按钮直接摆在 base-200 的
        侧边栏上,默认 btn 的底色也是 base-200,看着发暗;写死亮底,两种状态一个样。圆角和菜单项同一个变量(--app-radius-nav,见 main.css 的 .kernel-action-btn;.btn 的圆角是 !important,
        工具类压不过,只能同样用 !important 的规则)-->
-  <!-- 三个键之间横排竖排都是 12px(app-card-gap),和侧边栏其他地方的间距一致 -->
+  <!-- 三个键横排间距 8px(app-inline-gap),与上游 v0.1.500 一致;折叠竖排时上游没有额外间距 -->
   <div
-    class="app-card-gap flex items-center"
+    class="app-inline-gap flex items-center"
     :class="vertical ? 'flex-col' : ''"
   >
     <button
@@ -20,10 +20,7 @@
         v-if="pendingAction === 'start'"
         class="loading loading-spinner loading-xs"
       />
-      <PlayIcon
-        v-else
-        class="h-4 w-4"
-      />
+      <PlayIcon class="h-4 w-4" />
     </button>
     <button
       type="button"
@@ -36,10 +33,7 @@
         v-if="pendingAction === 'stop'"
         class="loading loading-spinner loading-xs"
       />
-      <StopIcon
-        v-else
-        class="h-4 w-4"
-      />
+      <StopIcon class="h-4 w-4" />
     </button>
     <KernelRestartButton icon-only />
   </div>

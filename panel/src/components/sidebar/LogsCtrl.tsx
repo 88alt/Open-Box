@@ -20,7 +20,7 @@ import {
   PlayIcon,
   SparklesIcon,
   TrashIcon,
-  WrenchIcon,
+  WrenchScrewdriverIcon,
 } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
@@ -110,7 +110,7 @@ export const LogActionButtons = defineComponent({
             onMouseenter={(e) => showTip(e, t('logSettings'))}
             onClick={() => (logSettingsOpen.value = true)}
           >
-            <WrenchIcon class="h-4 w-4" />
+            <WrenchScrewdriverIcon class="h-4 w-4" />
           </button>
           <button
             class="btn btn-circle btn-sm"
