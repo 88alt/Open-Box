@@ -193,7 +193,7 @@
           />
           <div
             v-if="selectedLaneId"
-            class="border-base-300/60 mt-2 border-t pt-2.5"
+            class="border-base-300/60 mt-[var(--app-card-space)] border-t pt-[var(--app-card-space)]"
           >
             <FailoverLaneDetail
               :group-name="name"

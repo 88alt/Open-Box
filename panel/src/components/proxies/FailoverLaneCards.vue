@@ -23,18 +23,20 @@
       </div>
       <div
         v-else
-        class="bg-base-200 border-base-content/[0.08] flex min-w-0 flex-col items-start gap-2 rounded-lg border app-card-inset opacity-60"
+        class="app-card-inset bg-base-200 border-base-content/[0.08] flex min-w-0 flex-col items-start gap-2 rounded-lg border opacity-60"
       >
-        <span class="flex w-full min-w-0 items-center truncate text-sm">
+        <div class="flex w-full min-w-0 items-center gap-1 text-sm leading-5">
           <ProxyIcon
             v-if="iconUrlFor(lane.icon)"
-            class="-mt-[2px] shrink-0 align-middle"
+            class="shrink-0"
             :icon="iconUrlFor(lane.icon)"
             :size="16"
+            :margin="0"
             :scale="lane.iconScale"
-          />{{ lane.label }}
-        </span>
-        <span class="text-base-content/60 text-xs">{{ $t('failoverModeEmpty') }}</span>
+          />
+          <span class="min-w-0 flex-1 truncate">{{ lane.label }}</span>
+        </div>
+        <span class="text-base-content/60 mt-auto text-xs">{{ $t('failoverModeEmpty') }}</span>
       </div>
     </template>
   </ProxyNodeGrid>
