@@ -141,6 +141,7 @@
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
               <RouteChainHops
                 :chain="ruleChain"
+                show-latency
                 arrow-class="text-base-content/40 -ml-0.5 h-4 w-4 shrink-0"
               />
             </div>
@@ -186,7 +187,6 @@
                 <RouteChainHops
                   :chain="exitView.chains"
                   show-latency
-                  bandwidth-only
                   arrow-class="text-base-content/40 -ml-0.5 h-4 w-4 shrink-0"
                 />
               </template>

@@ -21,11 +21,14 @@
       :name="name"
       :group-name="groupName"
       :bandwidth-only="bandwidthOnly"
+      :score="withScore ? (nodeScore(name)?.score ?? null) : undefined"
+      :score-stale="withScore && nodeScore(name)?.stale === true"
     />
   </div>
 </template>
 
 <script setup lang="ts">
+import { nodeScore, useNodeScores } from '@/store/nodeScore'
 import { outboundDisplayName, proxyMap } from '@/store/proxies'
 import { computed } from 'vue'
 import LatencyTag from './LatencyTag.vue'
@@ -52,6 +55,9 @@ const props = withDefaults(
 )
 
 const node = computed(() => proxyMap.value[props.name])
+// 对齐上游 v0.1.500:路由比对出口阶段(show-latency、不是带宽模式)的药丸是「延迟 | 评分」,
+// 评分按节点名从共享评分表里查;没有评分时显示占位图标。规则页等 bandwidth-only 的场合不变。
+const withScore = computed(() => props.showLatency === true && !props.bandwidthOnly)
 // 故障转移的内部子组 tag(__fo:组id:页签id)不是产品名称:显示成页签名,没起名就显示「主用 / 备用 N」
 const displayName = computed(() => outboundDisplayName(props.name))
 // 内置出站(DIRECT / REJECT 等)不挂延迟药丸:上游只给真节点挂。
@@ -66,6 +72,8 @@ const showPill = computed(() => {
   if (node.all?.length) return false
   return !NON_NODE_TYPES.has(String(node.type || '').toLowerCase())
 })
+// 只在真要画评分段的药丸上订阅评分共享轮询(组件卸载自动退订)
+useNodeScores(() => withScore.value && showPill.value)
 const icon = computed(() => {
   return node.value?.icon
 })
