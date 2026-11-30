@@ -995,6 +995,14 @@ div::-webkit-scrollbar-thumb:hover {
    (base-100 #263449 / base-200 #1e293b / base-300 #131c2e),main 之前直接用 daisyUI 原版
    forest(oklch 20.84% .008 17.911,偏棕灰),实测深色下卡片背景与上游明显不同。
    这里只覆盖上游确实改过的那几个变量,其余(primary/secondary/accent…)保持 daisyUI 原值。 */
+/* 流量洞察的进站 / 出站色:所有主题默认取 primary / secondary(上游 v0.1.500),
+   森林主题在下面单独覆盖成 success / info。必须在 forest 块之前,同优先级后写的赢 */
+:root,
+[data-theme] {
+  --app-traffic-in: var(--color-primary);
+  --app-traffic-out: var(--color-secondary);
+}
+
 [data-theme='forest'] {
   --color-base-100: #263449;
   --color-base-200: #1e293b;
