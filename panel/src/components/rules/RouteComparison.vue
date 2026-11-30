@@ -402,13 +402,21 @@
           </template>
           <template v-else>
             <span class="font-medium">{{ actualEntry.value }}</span>
-            <span class="text-base-content/60 text-xs">{{ actualEntry.sub }}</span>
+            <span
+              v-if="actualEntry.sub"
+              class="text-base-content/60 text-xs"
+            >{{ actualEntry.sub }}</span>
           </template>
           <!-- 模拟终端:列出这条连接的系统转发证据(conntrack 原文、路由查询、NAT、nft 旁路集合、内核连接表) -->
           <template
-            v-if="hasResult && !actualError && (mode === 'terminal' ? entryEvidence.length > 0 : !dnsSkipped)"
+            v-if="hasResult && !actualError && (actualEntry.detail || (mode === 'terminal' ? entryEvidence.length > 0 : !dnsSkipped))"
             #details
           >
+            <!-- 内核诊断:一句话说明放在详情里(主行只留「面板回环入站」) -->
+            <p
+              v-if="actualEntry.detail"
+              :class="actualEntry.state === 'pending' ? 'route-note' : ''"
+            >{{ actualEntry.detail }}</p>
             <template v-if="mode === 'terminal'">
               <p
                 v-for="(e, i) in entryEvidence"
@@ -419,7 +427,7 @@
                 class="text-base-content/50 mr-1"
               >{{ e.label }}</span>{{ e.text }}</p>
             </template>
-            <p v-else>{{ $t('routeTestDomainTargetNote') }}</p>
+            <p v-else-if="!dnsSkipped">{{ $t('routeTestDomainTargetNote') }}</p>
           </template>
         </RouteStage>
 
@@ -1222,11 +1230,11 @@ const kernelDns = computed<DnsView>(() => {
 // ③ 右(内核诊断):只有连接表里认出了这条连接,才能说"经过了内核"
 const kernelEntry = computed(() => {
   const e = actual.value?.exit
-  if (!e || actualError.value) return { state: 'ok' as RouteStageState, value: '', sub: '', badge: undefined as string | undefined, tone: 'muted' as Tone }
-  if (e.chains?.length || e.rule || e.destinationIP) return { state: 'ok' as RouteStageState, value: t('routeEntryPanelInbound'), sub: t('routeEntryPanelKernel'), badge: t('routeEntryEntered'), tone: 'good' as Tone }
-  if (e.error && /^inbound:/i.test(e.error)) return { state: 'pending' as RouteStageState, value: t('routeEntryUnknown'), sub: t('routeTestErrInbound'), badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
-  if (e.notSeen) return { state: 'pending' as RouteStageState, value: t('routeEntryPanelNotSeen'), sub: t(e.error ? 'routeTestNotSeenFailed' : 'routeTestNotSeen'), badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
-  return { state: 'pending' as RouteStageState, value: t('routeEntryUnknown'), sub: e.connectionsError || '', badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
+  if (!e || actualError.value) return { state: 'ok' as RouteStageState, value: '', sub: '', detail: '', badge: undefined as string | undefined, tone: 'muted' as Tone }
+  if (e.chains?.length || e.rule || e.destinationIP) return { state: 'ok' as RouteStageState, value: t('routeEntryPanelInbound'), sub: '', detail: t('routeEntryPanelKernel'), badge: t('routeEntryEntered'), tone: 'good' as Tone }
+  if (e.error && /^inbound:/i.test(e.error)) return { state: 'pending' as RouteStageState, value: t('routeEntryUnknown'), sub: '', detail: t('routeTestErrInbound'), badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
+  if (e.notSeen) return { state: 'pending' as RouteStageState, value: t('routeEntryPanelNotSeen'), sub: '', detail: t(e.error ? 'routeTestNotSeenFailed' : 'routeTestNotSeen'), badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
+  return { state: 'pending' as RouteStageState, value: t('routeEntryUnknown'), sub: '', detail: e.connectionsError || '', badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
 })
 // 走节点、拿到的是真实 IP:节点按它直接连。这个地址是不是节点位置就近的 CDN,看那次解析是经节点问的还是直连问的
 const exitNodeNote = computed(() => {
@@ -1357,15 +1365,15 @@ const reasonText = (e: OpenboxTerminalEntry) => {
 const termEntry = computed(() => {
   const tr = termResult.value
   const e = tr?.entry
-  if (!tr || !e) return { state: 'ok' as RouteStageState, value: '', sub: '', badge: undefined as string | undefined, tone: 'muted' as Tone }
-  if (e.kind === 'bypass') return { state: 'ok' as RouteStageState, value: t('routeTermEntryBypass'), sub: t('routeTermEntryBypassSub', { device: e.device || '' }), badge: t('routeTermBypassed'), tone: 'good' as Tone }
+  if (!tr || !e) return { state: 'ok' as RouteStageState, value: '', sub: '', detail: '', badge: undefined as string | undefined, tone: 'muted' as Tone }
+  if (e.kind === 'bypass') return { state: 'ok' as RouteStageState, value: t('routeTermEntryBypass'), sub: t('routeTermEntryBypassSub', { device: e.device || '' }), detail: '', badge: t('routeTermBypassed'), tone: 'good' as Tone }
   if (e.kind === 'kernel') {
     const sub = e.via === 'redirect'
       ? t('routeTermEntryRedirectSub', { port: e.redirectPort ?? '' })
       : e.via === 'tun' ? t('routeTermEntryTunSub', { device: e.evidence.tunDevice || 'tun' }) : t('routeTermEntrySeenSub')
-    return { state: 'ok' as RouteStageState, value: t('routeEntryKernel'), sub, badge: t('routeEntryEntered'), tone: 'good' as Tone }
+    return { state: 'ok' as RouteStageState, value: t('routeEntryKernel'), sub, detail: '', badge: t('routeEntryEntered'), tone: 'good' as Tone }
   }
-  return { state: 'pending' as RouteStageState, value: t('routeTermEntryUnknown'), sub: reasonText(e), badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
+  return { state: 'pending' as RouteStageState, value: t('routeTermEntryUnknown'), sub: reasonText(e), detail: '', badge: t('routeEntryUnknown'), tone: 'pending' as Tone }
 })
 const entryEvidence = computed<DetailLine[]>(() => {
   const tr = termResult.value
@@ -1413,16 +1421,18 @@ const actualRule = computed<{ state: RouteStageState; badge?: string; tone: Tone
   return { state: 'pending', badge: t('routeEntryUnknown'), tone: 'pending' }
 })
 // ⑤:旁路 → "系统转发,经 WAN 设备直接出去";进内核 → 内核记录的链路;都带 HTTP 结果
+// 「规则匹配」那一站已经写了连接归属(链路第一跳),出口这一站就不再重复,只留后面的;只有一跳时原样保留
+const withoutOwnerHop = (chains: string[]) => (chains.length > 1 ? chains.slice(1) : chains)
 const exitView = computed(() => {
   if (mode.value === 'terminal') {
     const tr = termResult.value
     const x = tr?.exit
     if (!tr || !x) return { chains: [] as string[], status: undefined as number | undefined, error: '', ms: undefined as number | undefined, forward: null as { device: string; gateway: string } | null, challenge: '' }
     const forward = tr.entry?.kind === 'bypass' ? { device: x.forward?.device || tr.entry.device || '', gateway: x.forward?.gateway || tr.entry.gateway || '' } : null
-    return { chains: tr.kernel?.chains || [], status: x.status, error: x.error || '', ms: x.ms, forward, challenge: x.challenge || '' }
+    return { chains: withoutOwnerHop(tr.kernel?.chains || []), status: x.status, error: x.error || '', ms: x.ms, forward, challenge: x.challenge || '' }
   }
   const e = actual.value?.exit
-  return { chains: e?.chains || [], status: e?.status, error: e?.error || '', ms: e?.ms, forward: null, challenge: e?.challenge || '' }
+  return { chains: withoutOwnerHop(e?.chains || []), status: e?.status, error: e?.error || '', ms: e?.ms, forward: null, challenge: e?.challenge || '' }
 })
 const actualExit = computed<{ state: RouteStageState; badge?: string; tone: Tone }>(() => {
   if (!hasResult.value || actualError.value) return { state: 'ok', tone: 'muted' }
