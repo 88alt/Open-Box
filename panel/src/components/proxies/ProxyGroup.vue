@@ -41,13 +41,14 @@
                 {{ typeText }}
               </span>
               <span
+                v-if="isRejected"
+                v-tip="rejectedTip"
+                class="badge badge-sm badge-error badge-soft shrink-0"
+              >{{ $t('failoverRejected') }}</span>
+              <span
                 v-tip="$t('groupNodeCountHint')"
                 class="text-base-content/60 shrink-0 text-xs tabular-nums"
               >({{ nodeStats.valid }}/{{ nodeStats.total }})</span>
-              <span
-                v-if="isRejected"
-                class="text-error shrink-0 text-xs"
-              >{{ $t('failoverRejected') }}</span>
             </div>
             <button
               v-if="manageHiddenGroup"
@@ -235,7 +236,7 @@ import {
 } from '@/store/settings'
 import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'
 import { managedOutbounds, siteSetNames } from '@/store/openboxSiteSets'
-import { failoverCurrentLaneId, failoverLanesOf, failoverMembersOf, isFailoverGroup, isFailoverRejected, watchFailoverStatus } from '@/store/openboxFailover'
+import { failoverCurrentLaneId, failoverFailReasons, failoverLanesOf, failoverMembersOf, isFailoverGroup, isFailoverRejected, watchFailoverStatus } from '@/store/openboxFailover'
 import { openPenetrationDialog } from '@/store/proxyGroupRulePenetration'
 import { DARK_THEME, theme } from '@/store/settings'
 import { twMerge } from 'tailwind-merge'
@@ -261,6 +262,14 @@ const proxyGroup = computed(() => proxyMap.value[props.name])
 const isFailover = computed(() => isFailoverGroup(props.name))
 // 所有页签都没通过测速、流量被拒绝:标题旁给个「已拒绝」标记
 const isRejected = computed(() => isFailover.value && isFailoverRejected(props.name))
+// 「已拒绝」标记的悬停提示:原来是展开后顶上的两行红字,上游 v0.1.500 挪进了标记的提示里
+const rejectedTip = computed(() => {
+  if (!isRejected.value) return ''
+  const reasons = failoverFailReasons(props.name)
+  return reasons
+    ? `${t('failoverRejectedHint')}\n${t('failoverFailReason', { reasons })}`
+    : t('failoverRejectedHint')
+})
 const allProxies = computed(() => (isFailover.value ? failoverMembersOf(props.name, proxyGroup.value.all ?? []) : proxyGroup.value.all ?? []))
 const { renderProxies } = useRenderProxies(allProxies, props.name)
 // 标题后的「有效 / 总数」
@@ -293,6 +302,8 @@ const GROUP_TYPE_SHORT: Record<string, string> = {
   failover: 'groupType_failover_short',
 }
 const typeText = computed(() => {
+  // 上游 de(type, { failover }):故障转移组底层 type 是 selector,failover 标记优先
+  if (isFailover.value) return t('groupType_failover_short')
   const key = GROUP_TYPE_SHORT[String(proxyGroup.value.type ?? '').trim().toLowerCase().replace(/[\s_-]+/g, '')]
   return key ? t(key) : proxyGroup.value.type
 })

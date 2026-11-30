@@ -114,10 +114,6 @@
         />
       </ProxyNodeGrid>
     </div>
-    <p
-      v-if="lane.invalid.length"
-      class="text-base-content/50 pt-1.5 text-xs"
-    >{{ $t('failoverInvalid') }}: {{ lane.invalid.join('、') }}</p>
   </div>
 </template>
 
