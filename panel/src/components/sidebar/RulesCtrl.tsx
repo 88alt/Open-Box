@@ -1,26 +1,20 @@
+import { activeSites, siteHost, siteLabel } from '@/composables/siteLatency'
 import { useCtrlsBar } from '@/composables/useCtrlsBar'
 import { iconUrlFor } from '@/helper/iconUrl'
 import { useTooltip } from '@/helper/tooltip'
 import { normalizeRuleTarget, rulesFilter } from '@/store/rules'
-import { SparklesIcon } from '@heroicons/vue/24/outline'
+import { GlobeAltIcon, SparklesIcon } from '@heroicons/vue/24/outline'
 import { defineComponent } from 'vue'
 import { useI18n } from 'vue-i18n'
 import TextInput from '../common/TextInput.vue'
 
 // 顶栏右侧的四个快捷查询:点一下把站点域名填进搜索框,规则查询和真实路由测试就自动跑起来(和手输一样,
-// 由 lookupTarget 驱动)。图标用节点组 / 站点集同一套品牌图标
-const QUICK_SITES = [
-  { id: 'baidu', name: '百度', host: 'www.baidu.com', icon: 'brand:baidu' },
-  { id: 'google', name: 'Google', host: 'www.google.com', icon: 'brand:google' },
-  // 灰色透明版和路由链图标保持一致,同时兼顾浅色与深色主题
-  { id: 'chatgpt', name: 'ChatGPT', host: 'chatgpt.com', icon: 'brand:openai-light' },
-  { id: 'telegram', name: 'Telegram', host: 'web.telegram.org', icon: 'brand:telegram' },
-]
-
+// 由 lookupTarget 驱动)。站点、图标、名称、域名都取自「前端面板 → 测试站点」(和概览的站点延迟同一份,
+// 域名取该站点测试地址的 hostname);地址无效的那个按钮置灰,不凭空造域名。
 export default defineComponent({
   name: 'RulesCtrl',
   setup() {
-    const { t } = useI18n()
+    const { t, locale } = useI18n()
     const { isLargeCtrlsBar } = useCtrlsBar()
     const { showTip } = useTooltip()
 
@@ -46,22 +40,32 @@ export default defineComponent({
       // 和搜索框同一行(手机上也是):搜索框 flex-1 让位,四个按钮不换行
       const quickSites = (
         <div class="ml-auto flex shrink-0 items-center gap-2">
-          {QUICK_SITES.map((site) => (
-            <button
-              key={site.id}
-              type="button"
-              class="btn btn-circle btn-sm"
-              aria-label={site.name}
-              onClick={() => (rulesFilter.value = normalizeRuleTarget(site.host))}
-              onMouseenter={(e) => showTip(e, t('ruleQuickOpen', { site: site.name }))}
-            >
-              <img
-                src={iconUrlFor(site.icon)}
-                alt={site.name}
-                class="h-5 w-5"
-              />
-            </button>
-          ))}
+          {activeSites.value.map((site) => {
+            const host = siteHost(site.url)
+            const label = siteLabel(site, locale.value)
+            const icon = iconUrlFor(site.icon)
+            return (
+              <button
+                key={site.id}
+                type="button"
+                class="btn btn-circle btn-sm"
+                aria-label={label}
+                disabled={!host}
+                onClick={() => host && (rulesFilter.value = normalizeRuleTarget(host))}
+                onMouseenter={(e) => showTip(e, host ? t('ruleQuickOpen', { site: label }) : t('testSiteUrlInvalid'))}
+              >
+                {icon ? (
+                  <img
+                    src={icon}
+                    alt={label}
+                    class="h-5 w-5"
+                  />
+                ) : (
+                  <GlobeAltIcon class="h-4 w-4" />
+                )}
+              </button>
+            )
+          })}
         </div>
       )
 

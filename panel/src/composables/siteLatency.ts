@@ -4,6 +4,7 @@ import {
   type OpenboxLatencyHistory,
   type OpenboxSiteLatencyResult,
 } from '@/api/openbox'
+import { brandName, findBrand } from '@/constant/brands'
 import { showNotification } from '@/helper/notification'
 import { autoConnectionCheck } from '@/store/settings'
 import { useStorage } from '@vueuse/core'
@@ -41,6 +42,24 @@ export const isValidSiteUrl = (url: string) => {
   } catch {
     return false
   }
+}
+
+// 站点地址里的域名(只认 http / https;不是的返回空串)。路由页顶栏的快捷查询按它取域名
+export const siteHost = (url: string) => {
+  try {
+    const u = new URL(String(url || '').trim())
+    return /^https?:$/.test(u.protocol) ? u.hostname : ''
+  } catch {
+    return ''
+  }
+}
+// 站点显示名(对齐上游):填了名称用名称;没填就用图标对应的品牌名(去掉 -light / -tile 这类变体后缀),再退到域名、id
+export const siteLabel = (site: TestSite, locale: string) => {
+  const name = String(site.name || '').trim()
+  if (name) return name
+  const id = String(site.icon || '').replace(/^brand:/i, '')
+  const brand = findBrand(`brand:${id.replace(/(-(light|tile|mono|word|green))+$/, '')}`) || findBrand(site.icon)
+  return (brand ? brandName(brand, locale) : '') || siteHost(site.url) || site.id
 }
 
 // 打开概览页时要不要自动测一轮;关掉后只显示历史,点 ⚡ 才测。
