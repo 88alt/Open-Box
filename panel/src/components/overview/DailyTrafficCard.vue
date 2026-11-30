@@ -121,11 +121,11 @@
                 :style="{ height: `${d.hUp + d.hDown}px` }"
               >
                 <div
-                  class="bg-secondary w-full"
+                  class="bg-(--app-traffic-out) w-full"
                   :style="{ height: `${d.hUp}px` }"
                 />
                 <div
-                  class="bg-primary w-full"
+                  class="bg-(--app-traffic-in) w-full"
                   :style="{ height: `${d.hDown}px` }"
                 />
               </div>
@@ -145,7 +145,7 @@
       >
         <!-- 图例顺手写上选中那天的进站 / 出站,不用点开明细就能看到 -->
         <span class="inline-flex items-center gap-1.5">
-          <i class="bg-primary inline-block h-2.5 w-2.5 rounded-sm" />
+          <i class="bg-(--app-traffic-in) inline-block h-2.5 w-2.5 rounded-sm" />
           {{ $t('trafficIn') }}
           <span
             v-if="selectedBar"
@@ -155,7 +155,7 @@
           </span>
         </span>
         <span class="inline-flex items-center gap-1.5">
-          <i class="bg-secondary inline-block h-2.5 w-2.5 rounded-sm" />
+          <i class="bg-(--app-traffic-out) inline-block h-2.5 w-2.5 rounded-sm" />
           {{ $t('trafficOut') }}
           <span
             v-if="selectedBar"
@@ -176,20 +176,33 @@
         v-tab-content="tab"
         class="flex flex-col app-card-gap"
       >
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
-          <span>{{ selectedDay }}</span>
-          <span
-            v-if="selectedHour !== null"
-            class="tabular-nums"
-          >{{ hourLabel(selectedHour) }}</span>
-          <span class="text-base-content/40">·</span>
-          <span>{{ $t('trafficTotal') }} {{ fmt(detailTotal) }}</span>
-          <span class="text-base-content/60 font-normal">{{ $t('trafficConns', { n: detail.total.conns }) }}</span>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm font-semibold">
+          <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{{ selectedDay }}</span>
+            <span
+              v-if="selectedHour !== null"
+              class="tabular-nums"
+            >{{ hourLabel(selectedHour) }}</span>
+            <span class="text-base-content/40">·</span>
+            <span class="tabular-nums">{{ $t('trafficTotal') }} {{ fmt(detailTotal) }}</span>
+            <!-- 进站 / 出站各一段:圆点用和柱子一样的颜色变量(上游 v0.1.500) -->
+            <span class="inline-flex items-center gap-1.5 font-normal tabular-nums">
+              <i class="bg-(--app-traffic-in) inline-block h-2 w-2 shrink-0 rounded-full" />
+              <span class="text-base-content/70">{{ $t('trafficIn') }}</span>
+              <span class="text-base-content font-semibold">{{ fmt(detail.total.down) }}</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-normal tabular-nums">
+              <i class="bg-(--app-traffic-out) inline-block h-2 w-2 shrink-0 rounded-full" />
+              <span class="text-base-content/70">{{ $t('trafficOut') }}</span>
+              <span class="text-base-content font-semibold">{{ fmt(detail.total.up) }}</span>
+            </span>
+            <span class="text-base-content/60 font-normal tabular-nums">{{ $t('trafficConns', { n: detail.total.conns }) }}</span>
+          </div>
           <!-- 右上角回整天的键:平时就摆着但置灰,点了曲线上某个小时才能点;样式和设置页
                「修改密码」那个键一样(btn btn-sm) -->
           <button
             type="button"
-            class="btn btn-sm ml-auto"
+            class="btn btn-sm ml-auto shrink-0"
             :disabled="selectedHour === null"
             @click="backToDay"
           >
