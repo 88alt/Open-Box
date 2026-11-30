@@ -252,9 +252,21 @@
         </div>
         <div class="app-plain-table border-base-300/60 bg-base-100 overflow-x-auto rounded-xl border">
           <table class="table-sm table">
+            <colgroup>
+              <col />
+              <col class="w-64" />
+              <col class="w-24" />
+              <col class="w-24" />
+              <col class="w-24" />
+              <col class="w-44" />
+            </colgroup>
             <thead>
               <tr>
                 <th>{{ $t('trafficName') }}</th>
+                <th
+                  class="w-64"
+                  aria-hidden="true"
+                ></th>
                 <th class="text-right">{{ $t('trafficIn') }}</th>
                 <th class="text-right">{{ $t('trafficOut') }}</th>
                 <th class="text-right">{{ $t('trafficTotal') }}</th>
@@ -290,7 +302,8 @@
                       {{ $t('trafficOthersCount', { n: restRows.length }) }}
                       <button
                         type="button"
-                        class="btn btn-ghost btn-xs whitespace-nowrap"
+                        class="app-compact-action btn btn-ghost btn-xs font-normal whitespace-nowrap"
+                        :aria-expanded="restExpanded"
                         @click="restExpanded = !restExpanded"
                       >
                         {{ $t(restExpanded ? 'trafficCollapseRest' : 'trafficExpandRest') }}
@@ -305,6 +318,7 @@
                       </button>
                     </span>
                   </td>
+                  <td></td>
                   <td class="text-right tabular-nums">{{ fmt(restSummary.down) }}</td>
                   <td class="text-right tabular-nums">{{ fmt(restSummary.up) }}</td>
                   <td class="text-right tabular-nums">{{ fmt(restSummary.up + restSummary.down) }}</td>
@@ -333,6 +347,7 @@
                     />
                   </span>
                 </td>
+                <td></td>
                 <td class="text-right tabular-nums">{{ fmt(detail.other.down) }}</td>
                 <td class="text-right tabular-nums">{{ fmt(detail.other.up) }}</td>
                 <td class="text-right tabular-nums">{{ fmt(otherTotal) }}</td>
@@ -349,7 +364,7 @@
               </tr>
               <tr v-if="!rows.length && !(tab === 'nodes' && otherTotal > 0)">
                 <td
-                  colspan="5"
+                  colspan="6"
                   class="text-base-content/50 text-center"
                 >
                   {{ $t('trafficEmptyDay') }}
