@@ -74,9 +74,7 @@
             :key="sub.id"
             :subscription="sub"
             :refreshing="refreshingSubId === sub.id"
-            editable
             @refresh="handleSubscriptionRefresh(sub.id)"
-            @edit="requestEdit(sub)"
           />
         </div>
       </div>
@@ -94,15 +92,6 @@
     </div>
     <ProxyGroupRulePenetrationDialog />
 
-    <!-- 订阅卡片上的「修改」就在这一页弹窗改,和订阅设置页用同一个弹窗组件;保存后留在这一页。
-         v-if 保证每次打开都是全新实例(弹窗里重命名规则的初始值只在挂载时读一次),
-         关掉就把 editing 清掉,下次打开才会重建 -->
-    <AddSubscriptionDialog
-      v-if="editing"
-      v-model="showEditDialog"
-      :subscription="editing"
-      @saved="handleEdited"
-    />
   </div>
 </template>
 
@@ -113,11 +102,10 @@ import ProxyGroupRulePenetrationDialog from '@/components/proxies/ProxyGroupRule
 import ProxyGroupForMobile from '@/components/proxies/ProxyGroupForMobile.vue'
 import ProxyProvider from '@/components/proxies/ProxyProvider.vue'
 import ProxiesCtrl from '@/components/sidebar/ProxiesCtrl.tsx'
-import { fetchServiceStatus, type OpenboxSubscription } from '@/api/openbox'
+import { fetchServiceStatus } from '@/api/openbox'
 import { CpuChipIcon } from '@heroicons/vue/24/outline'
 import { RouterLink } from 'vue-router'
 import { isEmpty } from 'lodash'
-import AddSubscriptionDialog from '@/components/subscription/AddSubscriptionDialog.vue'
 import SubscriptionCard from '@/components/subscription/SubscriptionCard.vue'
 import { usePaddingForViews } from '@/composables/paddingViews'
 import {
@@ -206,21 +194,6 @@ const handleSubscriptionRefresh = async (id: string) => {
     refreshingSubId.value = null
   }
 }
-
-// 「修改」就在这一页弹窗改(弹窗自己负责保存和提示),保存后重新拉一遍订阅列表;
-// 删除仍留在订阅设置页做
-const showEditDialog = ref(false)
-const editing = ref<OpenboxSubscription | null>(null)
-const requestEdit = (sub: OpenboxSubscription) => {
-  editing.value = sub
-  showEditDialog.value = true
-}
-const handleEdited = () => {
-  void loadOpenboxSubscriptions()
-}
-watch(showEditDialog, (open) => {
-  if (!open) editing.value = null
-})
 
 const proxiesRef = ref()
 const documentVisible = useDocumentVisibility()
