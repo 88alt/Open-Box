@@ -568,7 +568,7 @@ body:has(.sortable-chosen) * {
     .settings-menu,
     .modal-box,
     .need-blur,
-    .table thead {
+    .table:not(.connection-table-shell .table) thead {
       /* prettier-ignore */
       backdrop-filter: blur($(i)px);
     }
@@ -577,7 +577,9 @@ body:has(.sortable-chosen) * {
       @apply bg-transparent! backdrop-blur-xl;
     }
 
-    .table tbody::before {
+    /* 连接表 / 日志表(包在 connection-table-shell 里)不加这层模糊(与上游 v0.1.500 一致):
+       日志表没有 sticky 单元格,加了整张表的文字都会被糊成马赛克 */
+    .table:not(.connection-table-shell .table) tbody::before {
       position: absolute;
       content: '';
       top: 0;

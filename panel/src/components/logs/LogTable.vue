@@ -5,13 +5,13 @@
   >
     <div class="app-card-inset flex min-h-0 flex-1">
       <div
-        class="connection-table-shell log-table-shell border-base-300/60 bg-base-100 flex min-h-0 flex-1 overflow-hidden rounded-lg border"
+        class="connection-table-shell log-table-shell need-blur border-base-300/60 bg-base-100 flex min-h-0 flex-1 overflow-hidden rounded-lg border"
       >
         <div
           ref="scrollRef"
-          class="connection-table-scroll min-h-0 flex-1 overflow-auto overscroll-contain"
+          class="connection-table-scroll min-h-0 flex-1 overflow-auto overscroll-contain [overflow-anchor:none]"
         >
-          <table class="table-pin-rows table w-full table-fixed text-sm">
+          <table class="log-table table table-xs table-auto min-w-[54rem] rounded-none">
             <colgroup>
               <col class="w-24" />
               <col class="w-24" />
@@ -21,13 +21,18 @@
               <col />
             </colgroup>
             <thead class="bg-base-100 sticky top-0 z-10">
-              <tr>
-                <th>{{ $t('logTime') }} ↓</th>
-                <th>{{ $t('logLevel') }}</th>
-                <th>{{ $t('connectionDevice') }}</th>
-                <th>{{ $t('logOutboundOrModule') }}</th>
-                <th>{{ $t('connectionTarget') }}</th>
-                <th>{{ $t('logMessage') }}</th>
+              <tr class="h-10">
+                <th
+                  scope="col"
+                  aria-sort="descending"
+                >
+                  {{ $t('logTime') }} ↓
+                </th>
+                <th scope="col">{{ $t('logLevel') }}</th>
+                <th scope="col">{{ $t('connectionDevice') }}</th>
+                <th scope="col">{{ $t('logOutboundOrModule') }}</th>
+                <th scope="col">{{ $t('connectionTarget') }}</th>
+                <th scope="col">{{ $t('logMessage') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -62,7 +67,7 @@
                   />
                 </td>
                 <template v-else>
-                  <td class="whitespace-nowrap tabular-nums">
+                  <td class="text-base-content/65 whitespace-nowrap tabular-nums">
                     <button
                       type="button"
                       class="cursor-pointer"
@@ -73,7 +78,7 @@
                     </button>
                   </td>
                   <td><LogLevelBadge :level="row.level" /></td>
-                  <td class="overflow-hidden">
+                  <td class="whitespace-nowrap select-text">
                     <LogLabel
                       :label="row.sourceLabel || row.sourceAddress"
                       :address="row.sourceLabel ? row.sourceAddress : undefined"
@@ -85,7 +90,7 @@
                       />
                     </LogLabel>
                   </td>
-                  <td class="overflow-hidden">
+                  <td class="whitespace-nowrap select-text">
                     <LogOutboundChain
                       v-if="row.outboundChain?.length || row.routingPolicy"
                       :chains="row.outboundChain ?? []"
@@ -94,12 +99,12 @@
                     />
                     <span
                       v-else
-                      class="text-base-content/65 font-mono text-xs whitespace-nowrap"
+                      class="font-mono"
                     >
                       {{ row.module || '—' }}
                     </span>
                   </td>
-                  <td class="overflow-hidden">
+                  <td class="select-text">
                     <LogLabel
                       :label="row.targetAddress"
                       :address="row.targetFakeIp"
@@ -108,8 +113,8 @@
                       <ConnectionTargetRoutingButton :target="row.routingTarget" />
                     </LogLabel>
                   </td>
-                  <td>
-                    <div class="truncate">
+                  <td class="min-w-40 select-text">
+                    <div class="w-0 min-w-full truncate">
                       <span
                         v-if="row.log.probe"
                         class="badge badge-xs me-1"
@@ -134,7 +139,7 @@
               <tr v-if="!rows.length">
                 <td
                   colspan="6"
-                  class="text-center"
+                  class="h-[52px]"
                 >
                   {{ $t('noContent') }}
                 </td>
@@ -234,14 +239,13 @@ const open = (row: LogRow) => {
 <style>
 .log-table-shell th,
 .log-table-shell td {
-  padding-inline: 0.5rem;
+  padding-inline: var(--app-card-space, 12px);
+}
+.log-table thead th {
+  white-space: nowrap;
 }
 .log-table-shell thead th {
   border-bottom: 1px solid color-mix(in srgb, var(--color-base-300) 60%, transparent) !important;
-}
-.log-table-shell thead th:first-child,
-.log-table-shell tbody td:first-child {
-  padding-left: 0.75rem !important;
 }
 .log-table-shell .connection-table-spacer td {
   padding: 0 !important;

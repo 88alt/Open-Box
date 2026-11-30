@@ -16,11 +16,11 @@ import { normalizeRuleTarget } from '@/store/rules'
 import { logSearchHistory } from '@/store/settings'
 import {
   ArrowDownTrayIcon,
-  Cog6ToothIcon,
   PauseIcon,
   PlayIcon,
   SparklesIcon,
-  XMarkIcon,
+  TrashIcon,
+  WrenchIcon,
 } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash'
@@ -101,7 +101,7 @@ export const LogActionButtons = defineComponent({
       const pauseLabel = t(isPaused.value ? 'logResume' : 'logPause')
 
       return (
-        <div class="flex shrink-0 items-center gap-2">
+        <div class="app-inline-gap flex shrink-0 items-center">
           <button
             type="button"
             class="btn btn-circle btn-sm"
@@ -110,7 +110,7 @@ export const LogActionButtons = defineComponent({
             onMouseenter={(e) => showTip(e, t('logSettings'))}
             onClick={() => (logSettingsOpen.value = true)}
           >
-            <Cog6ToothIcon class="h-4 w-4" />
+            <WrenchIcon class="h-4 w-4" />
           </button>
           <button
             class="btn btn-circle btn-sm"
@@ -134,7 +134,7 @@ export const LogActionButtons = defineComponent({
             onMouseenter={(e) => showTip(e, t('logClear'))}
             onClick={() => (logs.value = [])}
           >
-            <XMarkIcon class="h-4 w-4" />
+            <TrashIcon class="h-4 w-4" />
           </button>
         </div>
       )
