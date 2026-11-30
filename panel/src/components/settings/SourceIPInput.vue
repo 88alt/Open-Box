@@ -5,7 +5,7 @@
       class="w-12 max-w-64 flex-1 sm:w-36"
       :menus="sourceList"
       v-model="sourceIPLabel.key"
-      placeholder="IP/CIDR | eui64 | /Regex"
+      placeholder="IP/CIDR | MAC | eui64 | /Regex"
     />
     <ArrowRightCircleIcon class="h-4 w-4 shrink-0" />
     <TextInput

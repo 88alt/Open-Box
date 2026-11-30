@@ -44,7 +44,7 @@
               </template>
               <template #default>
                 <button
-                  class="btn btn-circle btn-ghost btn-sm"
+                  class="btn btn-circle btn-ghost btn-sm hover:text-error"
                   @click="() => handlerLabelRemove(sourceIP.id)"
                 >
                   <TrashIcon class="h-4 w-4" />

@@ -138,8 +138,8 @@ export default defineComponent({
             {/* 这个弹窗管显示方式、是否隐藏 DNS 劫持连接、表格列和终端名称。「隐藏连接」的开关在工具栏上(链条图标)就有,匹配用的
                 正则固定用默认那条;「完整显示代理链」恒开。跳去设置页的入口也去掉了——
                 这里能改的东西本来就都在眼前。 */}
-            <div class="flex flex-col gap-4 text-sm">
-              <div class="connection-style-selectors grid grid-cols-2 gap-4">
+            <div class="app-card-gap flex flex-col text-sm">
+              <div class="connection-style-selectors app-card-gap grid grid-cols-2">
                 {(
                   [
                     ['connectionStylePC', useConnectionCardPC],
@@ -179,7 +179,7 @@ export default defineComponent({
                   <span class="text-base-content/60 text-xs">{t('hideDnsConnectionsHint')}</span>
                 </span>
               </label>
-              <div class="flex flex-col gap-3">
+              <div class="app-card-gap flex flex-col">
                 <div
                   class="tabs tabs-box tabs-xs self-start"
                   role="tablist"

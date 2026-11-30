@@ -9,7 +9,7 @@
       <button
         v-if="rows.length > 1"
         type="button"
-        class="btn btn-circle bg-base-100 hover:bg-base-200 btn-sm mt-1 shrink-0"
+        class="btn btn-ghost btn-circle btn-sm hover:text-error mt-1 shrink-0"
         :aria-label="$t('delete')"
         @click="removeRow(rowIndex)"
       >
