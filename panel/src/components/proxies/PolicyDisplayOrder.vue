@@ -1,7 +1,7 @@
 <template>
   <!-- 左边是代理页「策略」页签的显示顺序,拖着排;右边是「目标分流」里的命中顺序,只看不改
        (改它去后台目标分流页)。两列并排放着,是为了让人一眼看出这两个顺序是两回事。 -->
-  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  <div class="app-card-gap grid grid-cols-1 sm:grid-cols-2">
     <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
         <span class="text-xs font-medium">{{ $t('policyDisplayOrder') }}</span>
@@ -15,37 +15,72 @@
           {{ $t('policyDisplayOrderReset') }}
         </button>
       </div>
-      <Draggable
-        v-model="rows"
-        :animation="150"
-        :force-fallback="true"
-        :fallback-tolerance="5"
-        :fallback-on-body="true"
-        handle=".drag-handle"
-        ghost-class="opacity-40"
-        item-key="name"
-        class="flex flex-col gap-1"
-        @end="persist"
-      >
-        <template #item="{ element }">
-          <div class="bg-base-200/60 flex items-center gap-2 rounded-lg px-2 py-1.5">
-            <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
-            <ProxyIcon
-              v-if="element.icon"
-              :icon="element.icon"
-              :size="16"
-              :scale="scaleOf(element.name)"
-              :margin="0"
+      <div class="flex flex-col gap-1">
+        <!-- 前置自定义分流在显示顺序里同样固定排最前:不能拖,拖柄置灰 -->
+        <div
+          v-if="customPolicySummary"
+          class="bg-base-200/60 flex items-center gap-2 rounded-lg px-2 py-1.5"
+          :class="!customPolicySummary.active && 'opacity-50'"
+        >
+          <button
+            v-tip="$t('routingPinnedNoDrag')"
+            type="button"
+            class="text-base-content/20 size-4 shrink-0 cursor-not-allowed"
+            :aria-label="$t('routingPinnedNoDrag')"
+            disabled
+          >
+            <Bars3Icon
+              class="size-full"
+              aria-hidden="true"
             />
-            <span class="truncate text-sm">{{ element.name }}</span>
-          </div>
-        </template>
-      </Draggable>
+          </button>
+          <ProxyIcon
+            v-if="customIcon"
+            :icon="customIcon"
+            :size="16"
+            :scale="customPolicySummary.iconScale"
+            :margin="0"
+          />
+          <span class="truncate text-sm">{{ customPolicySummary.name }}</span>
+          <span class="badge badge-ghost badge-xs shrink-0">{{ $t('routingCustomBadge') }}</span>
+          <span
+            v-if="!customPolicySummary.active"
+            class="text-base-content/50 shrink-0 text-xs"
+            >{{ $t('routingCustomInactiveBadge') }}</span
+          >
+        </div>
+        <Draggable
+          v-model="rows"
+          :animation="150"
+          :force-fallback="true"
+          :fallback-tolerance="5"
+          :fallback-on-body="true"
+          handle=".drag-handle"
+          ghost-class="opacity-40"
+          item-key="name"
+          class="flex flex-col gap-1"
+          @end="persist"
+        >
+          <template #item="{ element }">
+            <div class="bg-base-200/60 flex items-center gap-2 rounded-lg px-2 py-1.5">
+              <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
+              <ProxyIcon
+                v-if="element.icon"
+                :icon="element.icon"
+                :size="16"
+                :scale="scaleOf(element.name)"
+                :margin="0"
+              />
+              <span class="truncate text-sm">{{ element.name }}</span>
+            </div>
+          </template>
+        </Draggable>
+      </div>
       <p class="text-base-content/50 text-xs">{{ $t('policyDisplayOrderHint') }}</p>
     </div>
 
     <div class="flex flex-col gap-2">
-      <div class="text-xs font-medium">{{ $t('policyMatchOrder') }}</div>
+      <div class="flex min-h-6 items-center text-xs font-medium">{{ $t('policyMatchOrder') }}</div>
       <div class="flex flex-col gap-1">
         <!-- 前置自定义分流固定排在所有站点集之前(见 server/engine/routing.mjs),所以钉在这一列
              最上面。它不是站点集、不占编号,用「前置」标记表示"在下面这些之前";没规则或停用时
@@ -68,7 +103,8 @@
           <span
             v-if="!customPolicySummary.active"
             class="text-base-content/50 shrink-0 text-xs"
-          >{{ $t('routingCustomInactiveBadge') }}</span>
+            >{{ $t('routingCustomInactiveBadge') }}</span
+          >
         </div>
         <div
           v-for="(name, index) in matchOrder"
@@ -95,7 +131,14 @@
 import ProxyIcon from '@/components/proxies/ProxyIcon.vue'
 import { iconUrlFor } from '@/helper/iconUrl'
 import { showNotification } from '@/helper/notification'
-import { customPolicySummary, effectiveSiteSetOrder, saveSiteSetDisplayOrder, siteSetIconScales, siteSetIcons, siteSetOrder } from '@/store/openboxSiteSets'
+import {
+  customPolicySummary,
+  effectiveSiteSetOrder,
+  saveSiteSetDisplayOrder,
+  siteSetIconScales,
+  siteSetIcons,
+  siteSetOrder,
+} from '@/store/openboxSiteSets'
 import { Bars3Icon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
@@ -124,7 +167,9 @@ const customIcon = computed(() => {
   return (code && iconUrlFor(code)) || ''
 })
 
-const orderDiffers = computed(() => rows.value.map((r) => r.name).join('\n') !== matchOrder.value.join('\n'))
+const orderDiffers = computed(
+  () => rows.value.map((r) => r.name).join('\n') !== matchOrder.value.join('\n'),
+)
 
 const save = async (order: string[]) => {
   try {

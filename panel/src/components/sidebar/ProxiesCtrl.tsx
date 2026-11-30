@@ -282,50 +282,52 @@ export default defineComponent({
             title={t('proxySettings')}
             boxClass="w-full max-w-2xl"
           >
-            <div class="flex flex-col gap-4 text-sm">
-              <div class="flex items-center gap-2">
-                {t('proxyNodeSortBy')}
-                {sort}
-              </div>
-              {hasSmartGroup.value && (
-                <div class="flex items-center gap-2">
-                  {t('useSmartGroupSort')}
+            <div class="app-card-gap flex flex-col text-sm">
+              <div class="app-card-gap grid grid-cols-1 sm:grid-cols-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  {t('proxyNodeSortBy')}
+                  {sort}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  {t('groupProxiesByProvider')}
                   <input
-                    class="toggle"
                     type="checkbox"
-                    v-model={useSmartGroupSort.value}
+                    class="toggle"
+                    v-model={groupProxiesByProvider.value}
                   />
                 </div>
-              )}
-              <div class="flex items-center gap-2">
-                {t('groupProxiesByProvider')}
-                <input
-                  type="checkbox"
-                  class="toggle"
-                  v-model={groupProxiesByProvider.value}
-                />
-              </div>
-              <div class="flex items-center gap-2">
-                {t('minProxyCardWidth')}
-                <div class="join">
-                  <input
-                    class="input input-sm join-item w-20"
-                    type="number"
-                    v-model={minProxyCardWidth.value}
-                  />
-                  <button
-                    class="btn join-item btn-sm"
-                    onClick={handlerResetProxyCardWidth}
-                  >
-                    {t('reset')}
-                  </button>
+                <div class="flex flex-wrap items-center gap-2">
+                  {t('minProxyCardWidth')}
+                  <div class="join">
+                    <input
+                      class="input input-sm join-item w-20"
+                      type="number"
+                      v-model={minProxyCardWidth.value}
+                    />
+                    <button
+                      class="btn join-item btn-sm"
+                      onClick={handlerResetProxyCardWidth}
+                    >
+                      {t('reset')}
+                    </button>
+                  </div>
                 </div>
+                {hasSmartGroup.value && (
+                  <div class="flex flex-wrap items-center gap-2">
+                    {t('useSmartGroupSort')}
+                    <input
+                      class="toggle"
+                      type="checkbox"
+                      v-model={useSmartGroupSort.value}
+                    />
+                  </div>
+                )}
               </div>
               {/* 策略的显示顺序(可拖)与命中顺序(只看)并排;弹窗开着时才渲染,免得每次
                   刷代理页都跟着重算 */}
               {settingsModel.value && (
                 <>
-                  <div class="divider my-0" />
+                  <div class="border-base-content/10 border-t" />
                   <PolicyDisplayOrder />
                 </>
               )}
