@@ -174,7 +174,7 @@
       <div
         v-if="selectedDay && detail"
         v-tab-content="tab"
-        class="flex flex-col gap-3"
+        class="flex flex-col app-card-gap"
       >
         <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-semibold">
           <span>{{ selectedDay }}</span>

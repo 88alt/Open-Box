@@ -9,14 +9,10 @@
       <div class="flex min-w-0 flex-col gap-1">
         <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-base font-semibold">{{ $t('qualityTitle') }}</h2>
-          <button
-            type="button"
-            class="btn btn-ghost btn-circle btn-xs"
-            :aria-label="$t('qualityHelp')"
+          <HelpTrigger
+            :label="$t('qualityHelp')"
             @click="helpOpen = true"
-          >
-            <InformationCircleIcon class="h-4 w-4" />
-          </button>
+          />
           <span class="text-base-content/60 text-xs">{{ $t('qualityScope') }}</span>
         </div>
         <p
@@ -26,18 +22,20 @@
           {{ $t('qualitySummary', summary) }}
         </p>
       </div>
-      <label class="input input-sm ml-auto w-56 max-sm:w-full">
-        <MagnifyingGlassIcon class="h-4 w-4 shrink-0 opacity-60" />
-        <input
-          v-model="search"
-          type="search"
-          :placeholder="$t('qualitySearch')"
-          :aria-label="$t('qualitySearch')"
-        />
-      </label>
+      <TextInput
+        v-model="search"
+        class="ml-auto w-56 max-sm:w-full"
+        :placeholder="$t('qualitySearch')"
+        :aria-label="$t('qualitySearch')"
+        clearable
+      >
+        <template #prefix>
+          <MagnifyingGlassIcon class="size-4 opacity-60" />
+        </template>
+      </TextInput>
     </div>
 
-    <div class="card-body gap-3">
+    <div class="card-body app-card-gap">
       <div
         v-if="loading && !data"
         class="flex justify-center py-8"
@@ -46,13 +44,13 @@
       </div>
 
       <div
-        class="grid grid-cols-1 gap-3"
+        class="grid grid-cols-1 app-card-gap"
         data-quality-subscriptions
       >
         <article
           v-for="sub in data?.subscriptions || []"
           :key="sub.id"
-          class="bg-base-100 border-base-300/60 rounded-box min-w-0 border"
+          class="bg-base-100 border-base-300/60 rounded-box min-w-0 border @container"
           data-quality-subscription
         >
           <button
@@ -61,16 +59,16 @@
             :aria-label="$t(openSub === sub.id ? 'qualityCollapse' : 'qualityExpand', { name: sub.name })"
             :aria-expanded="openSub === sub.id"
             :aria-controls="`quality-nodes-${sub.id}`"
-            @click="toggleSub(sub.id)"
+            @click="toggleSub(sub.id, $event)"
           >
-            <div class="flex min-w-0 items-start gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <ChevronUpIcon
                 v-if="openSub === sub.id"
-                class="mt-1 h-4 w-4 shrink-0"
+                class="size-4 shrink-0"
               />
               <ChevronDownIcon
                 v-else
-                class="mt-1 h-4 w-4 shrink-0"
+                class="size-4 shrink-0"
               />
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
@@ -86,7 +84,7 @@
                 </p>
               </div>
             </div>
-            <div class="quality-metrics grid w-full min-w-0 grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="quality-metrics grid w-full min-w-0 grid-cols-2 app-card-gap sm:grid-cols-3">
               <div class="quality-score">
                 <span class="quality-label text-base-content/60 mb-1 block text-xs">{{ $t('qualityOverall') }}</span>
                 <template v-if="sub.score !== null && (sub.scoreStale || sub.coverage >= 0.8)">
@@ -107,13 +105,8 @@
                     <template v-else>
                       {{ gradeLabel(sub) }}
                       <span
-                        v-if="bandwidthState(sub)"
-                        v-tip="bandwidthStateTip(sub)"
-                        :class="bandwidthStateClass(sub)"
-                      > · {{ bandwidthStateLabel(sub) }}</span>
-                      <span
-                        v-else-if="sub.provisional"
-                        v-tip="bandwidthStateTip(sub)"
+                        v-if="sub.provisional"
+                        v-tip="$t('qualityProvisionalTip')"
                       > · {{ $t('qualityProvisional') }}</span>
                     </template>
                   </div>
@@ -185,70 +178,88 @@
                 <span class="loading loading-spinner loading-sm"></span>
               </div>
               <article
-                v-for="(node, ni) in sub.nodes || []"
+                v-for="node in visibleNodes"
                 :key="node.tag"
                 class="bg-base-100 border-base-300/60 rounded-box min-w-0 border app-card-inset"
                 data-quality-node
               >
                 <div
-                  role="button"
-                  tabindex="0"
-                  class="quality-node-toggle flex min-w-0 cursor-pointer flex-wrap items-center app-card-gap text-left text-sm lg:flex-nowrap"
-                  :aria-expanded="openNode === node.tag"
-                  :aria-label="$t(openNode === node.tag ? 'qualityCollapse' : 'qualityExpand', { name: node.tag })"
-                  :aria-controls="`quality-chart-${sub.id}-${ni}`"
-                  @click="toggleNode(node.tag)"
-                  @keydown.enter.self.prevent="toggleNode(node.tag)"
-                  @keydown.space.self.prevent="toggleNode(node.tag)"
+                  class="quality-node-row flex min-w-0 cursor-pointer flex-col gap-2 text-left text-sm"
+                  @click="toggleNode(node.tag, $event)"
                 >
-                  <div class="flex min-w-0 flex-1 items-center gap-2 max-lg:basis-full">
-                    <ChevronUpIcon
-                      v-if="openNode === node.tag"
-                      class="h-4 w-4 shrink-0"
-                    />
-                    <ChevronDownIcon
-                      v-else
-                      class="h-4 w-4 shrink-0"
-                    />
-                    <CountryFlag
-                      :code="node.region"
-                      :size="20"
-                    />
-                    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 lg:flex-nowrap">
-                      <span
-                        class="min-w-0 truncate"
-                        :title="node.tag"
-                      >{{ node.tag }}</span>
-                      <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs whitespace-nowrap">
-                        <span
-                          v-tip="node.scoreStale ? `${$t('qualityPreviousScore')} · ${timeAt(node.scoreAt || 0)}` : undefined"
-                          class="shrink-0 font-bold tabular-nums"
-                          :class="nodeScoreClass(node)"
-                        >
-                          {{ node.score === null ? '—' : `${node.score} ${$t('qualityPoints')}` }}
-                        </span>
-                        <span class="text-base-content/60">{{ timeAt(node.lastAt) }}</span>
-                        <StatusBadge
-                          v-if="node.state === 'healthy' || node.state === 'down'"
-                          :on="node.state === 'healthy'"
-                          :on-text="$t('qualityState_healthy')"
-                          :off-text="$t('qualityState_down')"
-                        />
-                        <span
-                          v-else
-                          class="badge badge-ghost badge-sm"
-                        >{{ $t(`qualityState_${node.state}`) }}</span>
-                        <span class="text-base-content/60">{{ $t('qualityAvailability') }} {{ num(node.availability, 1) }}%</span>
-                        <span class="text-base-content/60">{{ $t('nodeScoreWeightJitter') }} {{ num(node.jitter) }} ms</span>
-                      </div>
+                  <div class="quality-node-lead flex min-w-0 items-center gap-2">
+                    <button
+                      type="button"
+                      class="quality-node-toggle flex min-w-0 cursor-pointer items-center gap-2 text-left text-sm"
+                      :aria-expanded="openNode === node.tag"
+                      :aria-label="$t(openNode === node.tag ? 'qualityCollapse' : 'qualityExpand', { name: node.tag })"
+                      :aria-controls="`quality-chart-${sub.id}-${(sub.nodes || []).indexOf(node)}`"
+                      @click.stop="toggleNode(node.tag, $event)"
+                    >
+                      <ChevronUpIcon
+                        v-if="openNode === node.tag"
+                        class="h-4 w-4 shrink-0"
+                      />
+                      <ChevronDownIcon
+                        v-else
+                        class="h-4 w-4 shrink-0"
+                      />
+                      <CountryFlag
+                        :code="node.region"
+                        :size="20"
+                      />
+                      <span class="min-w-0 truncate">{{ node.tag }}</span>
+                    </button>
+                    <div
+                      class="quality-node-latency flex shrink-0 items-center"
+                      @click.stop
+                    >
+                      <LatencyTag
+                        :name="node.tag"
+                        :score="node.score"
+                        :score-stale="node.scoreStale"
+                        class="bg-base-200!"
+                      />
                     </div>
+                  </div>
+                  <div class="quality-node-metrics flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+                    <div
+                      v-tip="nodeScoreTip(node)"
+                      class="quality-node-score flex min-w-0 items-center gap-1.5"
+                    >
+                      <span
+                        class="min-w-0 font-bold whitespace-nowrap tabular-nums"
+                        :class="nodeScoreClass(node)"
+                      >{{ node.score === null ? '—' : `${node.score} ${$t('qualityPoints')}` }}</span>
+                      <span
+                        v-if="bandwidthState(node)"
+                        :data-quality-score-hint="bandwidthState(node)"
+                        class="max-w-full min-w-0 truncate text-xs leading-tight whitespace-nowrap"
+                        :class="bandwidthStateClass(node)"
+                      >{{ bandwidthStateLabel(node) }}</span>
+                    </div>
+                    <div class="flex min-w-0 items-center">
+                      <StatusBadge
+                        v-if="node.state === 'healthy' || node.state === 'down'"
+                        :on="node.state === 'healthy'"
+                        :on-text="$t('qualityState_healthy')"
+                        :off-text="$t('qualityState_down')"
+                      />
+                      <span
+                        v-else
+                        class="badge badge-ghost badge-sm shrink-0 whitespace-nowrap"
+                      >{{ $t(`qualityState_${node.state}`) }}</span>
+                    </div>
+                    <span class="text-base-content/60 min-w-0 truncate text-xs whitespace-nowrap tabular-nums">{{ $t('qualityAvailability') }} {{ percent(node.availability) }}</span>
+                    <span class="text-base-content/60 min-w-0 truncate text-xs whitespace-nowrap tabular-nums">{{ $t('nodeScoreWeightJitter') }} {{ ms(node.jitter) }}</span>
+                    <span class="quality-node-time text-base-content/60 ml-auto min-w-0 text-xs whitespace-nowrap tabular-nums">{{ timeAt(node.lastAt) }}</span>
                   </div>
                 </div>
 
                 <ExpandTransition>
                   <div
                     v-if="openNode === node.tag"
-                    :id="`quality-chart-${sub.id}-${ni}`"
+                    :id="`quality-chart-${sub.id}-${(sub.nodes || []).indexOf(node)}`"
                     class="pt-[var(--app-card-space)]"
                   >
                     <div
@@ -259,7 +270,7 @@
                     </div>
                     <div
                       v-else
-                      class="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4"
+                      class="grid grid-cols-1 app-card-gap md:grid-cols-2 xl:grid-cols-4"
                       data-quality-detail-cards
                     >
                       <section
@@ -287,11 +298,10 @@
               </article>
 
               <button
-                v-if="sub.total > 10"
+                v-if="(sub.nodes?.length ?? 0) > NODE_PAGE_SIZE"
                 type="button"
-                class="btn btn-ghost btn-sm w-fit"
+                class="app-compact-action btn btn-ghost btn-xs w-fit font-normal"
                 data-quality-show-all
-                :disabled="loading"
                 :aria-expanded="showAll"
                 @click="toggleAll"
               >
@@ -324,7 +334,7 @@
       box-class="w-full max-w-2xl"
       header-class="pr-10!"
     >
-      <div class="flex flex-col gap-4 text-sm leading-relaxed">
+      <div class="flex flex-col app-card-gap text-sm leading-relaxed">
         <p
           v-for="k in helpKeys"
           :key="k"
@@ -357,13 +367,17 @@ import {
 import CountryFlag from '@/components/common/CountryFlag.vue'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import ExpandTransition from '@/components/common/ExpandTransition.vue'
+import HelpTrigger from '@/components/common/HelpTrigger.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import TextInput from '@/components/common/TextInput.vue'
+import LatencyTag from '@/components/proxies/LatencyTag.vue'
 import NodeInfoPanel from '@/components/proxies/NodeInfoPanel.vue'
 import { useNodeExit } from '@/composables/nodeExit'
 import { getColorForBandwidth, getColorForLatency, getColorForNodeScore, getNodeScoreGrade } from '@/helper'
+import { anchorScroll } from '@/helper/cardScrollAnchor'
 import { showNotification } from '@/helper/notification'
 import { prettyBytesHelper } from '@/helper/utils'
-import { ChevronDownIcon, ChevronUpIcon, InformationCircleIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
+import { ChevronDownIcon, ChevronUpIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -380,6 +394,14 @@ const loading = ref(false)
 const helpOpen = ref(false)
 const exitState = computed(() => useNodeExit(openNode.value))
 
+// 展开订阅后一次拿全部节点,默认只画前 10 个,「显示全部」再画剩下的(上游 v0.1.500)
+const NODE_PAGE_SIZE = 10
+const openSubscription = computed(() => data.value?.subscriptions.find((s) => s.id === openSub.value))
+const visibleNodes = computed(() => {
+  const nodes = openSubscription.value?.nodes ?? []
+  return showAll.value ? nodes : nodes.slice(0, NODE_PAGE_SIZE)
+})
+
 const detailItems = [
   { key: 'latency', label: 'nodeTipLatency' },
   { key: 'bandwidth', label: 'nodeTipBandwidth' },
@@ -389,6 +411,8 @@ const detailItems = [
 const helpKeys = ['qualityHealthHelp', 'qualityModelHelp', 'qualityExampleHelp', 'qualityMeasurementHelp', 'qualityBandwidthHelp']
 
 const num = (v: number | null | undefined, digits = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(digits) : '—')
+const percent = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${num(v, 1)}%`)
+const ms = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${num(v)} ms`)
 const bytes = (v: number) => prettyBytesHelper(v, { maximumFractionDigits: 1 })
 const timeText = (ms: number) => t('qualityTime', { hours: Math.floor(ms / 3_600_000), minutes: Math.floor((ms % 3_600_000) / 60_000) })
 const timeAt = (v: number | string | null) => (v ? dayjs(v).format('YYYY-MM-DD HH:mm') : t('qualityNever'))
@@ -406,51 +430,52 @@ const nodeScoreClass = (n: OpenboxQualityNode) =>
       : 'text-high-latency'
     : getColorForNodeScore(n.score, n.scoreStale)
 
-// 带宽状态三态(上游 v0.1.490):测速失败 / 从未测过 / 只有暂估样本。
-// 前两者带宽项都按 0 分计入,但含义不同——失败要提示去重测,未测要说明这是暂估。
-// 这里不额外拉档案判断「带宽权重是不是 0%」:默认权重 30% 非零,权重为 0 的部署下
-// 失败提示措辞略有差异(上游 qualityBandwidthFailedUnweightedTip),属措辞级差异。
+// 带宽状态(上游 v0.1.500):测速失败 / 从未测过 / 只有暂估样本。
+// 过期分数不再提示;带宽权重为 0% 时「未测」不算暂估缺口,按普通暂估显示。
+// 权重来自档案的 nodeScoreWeights.download(默认 30)。
 type QualityRow = OpenboxQualityStats & {
   state?: OpenboxQualityNode['state']
   score?: number | null
+  scoreStale?: boolean
+  scoreAt?: number | string | null
   provisional?: boolean
   downloadFailed?: boolean
 }
-const bandwidthState = (s: QualityRow): 'failed' | 'unmeasured' | 'provisional' | null => {
-  if (s.state !== 'healthy' || s.score === null) return null
-  if (s.downloadFailed) return 'failed'
-  if (s.provisional) return s.download === null ? 'unmeasured' : 'provisional'
+const downloadWeight = ref<number | null>(null)
+const downloadWeighted = computed(() => (downloadWeight.value ?? 30) > 0)
+const bandwidthState = (s: QualityRow): 'bandwidthFailed' | 'bandwidthUnmeasured' | 'provisional' | null => {
+  if (s.state !== 'healthy' || s.score === null || s.scoreStale) return null
+  if (s.downloadFailed) return 'bandwidthFailed'
+  if (s.provisional) return s.download === null && downloadWeighted.value ? 'bandwidthUnmeasured' : 'provisional'
   return null
 }
 const bandwidthStateLabel = (s: QualityRow) => {
   switch (bandwidthState(s)) {
-    case 'failed':
+    case 'bandwidthFailed':
       return t('qualityBandwidthFailed')
-    case 'unmeasured':
+    case 'bandwidthUnmeasured':
       return t('qualityBandwidthUnmeasured')
+    case 'provisional':
+      return t('qualityProvisional')
     default:
       return ''
   }
 }
-// 上游 v0.1.493:带宽权重为 0% 时,带宽失败不影响总分,这时提示措辞要换成「不参与计分」
-// (archive 里的 nodeScoreWeights,默认 40/30/30)
-const downloadWeight = ref<number | null>(null)
-
-const bandwidthStateTip = (s: QualityRow) => {
+const nodeScoreTip = (s: QualityRow) => {
+  if (s.scoreStale) return `${t('qualityPreviousScore')} · ${timeAt(s.scoreAt || 0)}`
   switch (bandwidthState(s)) {
-    case 'failed':
-      // 带宽权重为 0 时按「不参与计分」的说法,与后端「权重 0 不参与」的口径一致
-      return downloadWeight.value === 0 ? t('qualityBandwidthFailedUnweightedTip') : t('qualityBandwidthFailedTip')
-    case 'unmeasured':
+    case 'bandwidthFailed':
+      return downloadWeighted.value ? t('qualityBandwidthFailedTip') : t('qualityBandwidthFailedUnweightedTip')
+    case 'bandwidthUnmeasured':
       return t('qualityBandwidthUnmeasuredTip')
     case 'provisional':
       return t('qualityProvisionalTip')
     default:
-      return ''
+      return undefined
   }
 }
 const bandwidthStateClass = (s: QualityRow) =>
-  bandwidthState(s) === 'failed' ? 'text-high-latency' : 'text-base-content/60'
+  bandwidthState(s) === 'bandwidthFailed' ? 'text-high-latency' : 'text-base-content/60'
 
 const summary = computed(() => {
   const subs = data.value?.subscriptions || []
@@ -474,14 +499,13 @@ const load = async () => {
   loading.value = true
   try {
     const res = await fetchNodeQuality(
-      { allSubscriptions: true, search: search.value, details: openSub.value, nodePageSize: 10, allNodes: showAll.value, node: openNode.value },
+      { allSubscriptions: true, search: search.value, details: openSub.value, allNodes: !!openSub.value, node: openNode.value },
       controller.signal,
     )
     if (mine !== seq) return
     data.value = res
-    const sub = res.subscriptions.find((s) => s.id === openSub.value)
-    if (!sub) openSub.value = ''
-    if (!sub?.nodes?.some((n) => n.tag === openNode.value)) openNode.value = ''
+    if (!res.subscriptions.some((s) => s.id === openSub.value)) openSub.value = ''
+    if (!visibleNodes.value.some((n) => n.tag === openNode.value)) openNode.value = ''
   } catch (err) {
     if (mine === seq && !controller.signal.aborted) {
       showNotification({
@@ -496,20 +520,25 @@ const load = async () => {
   }
 }
 
-const toggleSub = (id: string) => {
+// 展开 / 收起时把这张卡片锚在原位,免得内容变高后滚动条跳走(上游 cardScrollAnchor)
+const anchorCard = (e?: Event) => anchorScroll((e?.currentTarget as HTMLElement | null)?.closest('article') ?? null, { durationMs: 260 })
+const toggleSub = (id: string, e?: Event) => {
+  const release = anchorCard(e)
   openNode.value = ''
   openSub.value = openSub.value === id ? '' : id
   showAll.value = false
+  release?.()
   void load()
 }
-const toggleNode = (tag: string) => {
+const toggleNode = (tag: string, e?: Event) => {
+  const release = anchorCard(e)
   openNode.value = openNode.value === tag ? '' : tag
+  release?.()
   void load()
 }
 const toggleAll = () => {
   showAll.value = !showAll.value
-  openNode.value = ''
-  void load()
+  if (!visibleNodes.value.some((n) => n.tag === openNode.value)) openNode.value = ''
 }
 
 watch(search, () => {
@@ -549,12 +578,22 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
-@media (min-width: 1280px) {
-  .quality-summary {
+[data-node-quality].card {
+  backdrop-filter: none;
+}
+/* 宽度按卡片自己的容器宽度分栏(上游 v0.1.500):汇总行 = 名称 + 6 个指标列,节点行 = 名称 + 4 个指标列 + 时间列 */
+@container (min-width: 800px) {
+  .quality-summary,
+  .quality-node-row {
+    --quality-space: var(--app-card-space, 12px);
+    --quality-node-inset: calc(var(--quality-space) + 1px);
+    --quality-metric-col: calc((100cqi - 8 * var(--quality-space)) / 8.4);
     display: grid;
-    grid-template-columns: minmax(165px, 1.7fr) repeat(6, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--quality-space);
     align-items: center;
+  }
+  .quality-summary {
+    grid-template-columns: minmax(0, 1fr) repeat(6, var(--quality-metric-col));
   }
   .quality-metrics {
     display: contents;
@@ -565,6 +604,32 @@ onBeforeUnmount(() => {
   }
   .quality-label {
     display: none;
+  }
+  .quality-node-row {
+    grid-template-columns:
+      minmax(0, 1fr) repeat(4, var(--quality-metric-col))
+      calc(2 * var(--quality-metric-col) + var(--quality-space) - var(--quality-node-inset));
+  }
+  .quality-node-metrics {
+    display: contents;
+  }
+  .quality-node-metrics > * {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: end;
+    text-align: right;
+  }
+  .quality-node-metrics > div {
+    justify-content: flex-end;
+  }
+  .quality-node-metrics > .quality-node-score {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0.125rem;
+  }
+  .quality-node-time {
+    margin-left: 0;
   }
 }
 </style>
