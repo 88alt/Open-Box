@@ -2,10 +2,9 @@
   <DialogWrapper
     v-model="isOpen"
     :title="$t('logDetails')"
-    box-class="w-full max-w-2xl"
   >
     <template v-if="row">
-      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+      <div class="text-base-content/65 mb-[var(--app-card-space)] flex flex-wrap items-center gap-2 text-xs">
         <LogLevelBadge :level="row.level" />
         <span
           v-if="row.log.probe"
@@ -16,21 +15,21 @@
         <span class="tabular-nums">{{ row.log.time }}</span>
         <span
           v-if="row.module"
-          class="text-base-content/65 font-mono text-xs"
+          class="font-mono"
         >
           {{ row.module }}
         </span>
-        <span class="text-base-content/65">#{{ row.log.seq }}</span>
+        <span>#{{ row.log.seq }}</span>
       </div>
       <LogOutboundChain
         v-if="row.outboundChain?.length || row.routingPolicy"
         :chains="row.outboundChain ?? []"
         :policy="row.routingPolicy"
-        class="mb-3 text-sm"
+        class="mb-[var(--app-card-space)] text-sm"
       />
       <p
         v-if="row.message !== row.log.rawPayload"
-        class="mb-3 text-sm break-all"
+        class="mb-[var(--app-card-space)] text-sm break-all"
       >
         {{ row.message }}
       </p>
@@ -38,7 +37,7 @@
         ref="rawRef"
         tabindex="-1"
         :aria-label="$t('logOriginal')"
-        class="bg-base-200 rounded-lg p-3 text-xs break-all whitespace-pre-wrap"
+        class="bg-base-200 rounded-lg p-[var(--app-card-space)] text-xs break-all whitespace-pre-wrap"
         >{{ row.log.rawPayload }}</pre
       >
     </template>

@@ -2,10 +2,9 @@
   <DialogWrapper
     v-model="logSettingsOpen"
     :title="$t('logSettings')"
-    box-class="w-full max-w-md"
   >
-    <div class="flex flex-col gap-3 text-sm">
-      <label class="flex items-center justify-between gap-3">
+    <div class="app-card-gap grid grid-cols-2 max-[420px]:grid-cols-1">
+      <label class="flex min-w-0 items-center justify-between gap-2">
         <span>{{ $t('connectionStylePC') }}</span>
         <select
           ref="firstRef"
@@ -17,7 +16,7 @@
           <option value="card">{{ $t('card') }}</option>
         </select>
       </label>
-      <label class="flex items-center justify-between gap-3">
+      <label class="flex min-w-0 items-center justify-between gap-2">
         <span>{{ $t('connectionStyleMobile') }}</span>
         <select
           v-model="logLayoutMobile"
@@ -28,7 +27,7 @@
           <option value="card">{{ $t('card') }}</option>
         </select>
       </label>
-      <label class="flex items-center justify-between gap-3">
+      <label class="flex min-w-0 items-center justify-between gap-2">
         <span>{{ $t('logReceiveLevel') }}</span>
         <LogLevelSelect />
       </label>

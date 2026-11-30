@@ -2,7 +2,6 @@
   <DialogWrapper
     v-model="isOpen"
     :title="$t('connectionDeviceRenameTitle')"
-    box-class="w-full max-w-md"
   >
     <div class="flex flex-col gap-[var(--app-card-space)]">
       <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
