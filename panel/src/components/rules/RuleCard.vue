@@ -10,36 +10,39 @@
       }"
       @click="clickHandler"
     >
-      <div class="min-h-6 leading-6">
+      <div class="flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 leading-6">
         <span>{{ index }}.</span>
-        <span class="ml-2">{{ rule.type }}</span>
+        <span>{{ rule.type }}</span>
         <span
-          class="text-main ml-2"
           v-if="rule.payload"
+          class="text-main break-all"
         >
           {{ rule.payload }}
         </span>
         <span
           v-if="typeof size === 'number' && size !== -1"
-          class="text-base-content/80 ml-1 text-xs"
+          class="text-base-content/80 inline-flex items-center gap-1 text-xs"
         >
           ({{ size }})
-          <QuestionMarkCircleIcon
+          <HelpTrigger
             v-if="size === 0"
-            class="-mt-1 ml-1 inline-block h-4 w-4"
+            as="span"
+            :label="$t('mmdbSizeTip')"
             @mouseenter="showMMDBSizeTip"
           />
         </span>
         <button
           v-if="isUpdateableRuleSet"
-          :class="twMerge('btn btn-circle btn-ghost btn-xs -mt-[2px] ml-1')"
+          type="button"
+          class="btn btn-circle btn-ghost btn-xs"
           @click.stop="updateRuleProviderClickHandler"
         >
           <ArrowPathIcon :class="twMerge('h-4 w-4', isUpdating ? 'animate-spin' : '')" />
         </button>
-        <InformationCircleIcon
+        <HelpTrigger
           v-if="rule.extra"
-          class="-mt-[2px] ml-1 inline-block h-4 w-4"
+          as="span"
+          :label="ruleHitCount"
           @mouseenter="showRuleHitInfoTip"
           @click.stop
         />
@@ -106,6 +109,7 @@ import {
   toggleRuleDisabledSingBoxAPI,
   updateRuleProviderAPI,
 } from '@/api'
+import HelpTrigger from '@/components/common/HelpTrigger.vue'
 import { useBounceOnVisible } from '@/composables/bouncein'
 import { NOT_CONNECTED } from '@/constant'
 import { getColorForLatency } from '@/helper'
@@ -124,9 +128,7 @@ import type { Rule } from '@/types'
 import {
   ArrowPathIcon,
   ArrowRightCircleIcon,
-  InformationCircleIcon,
   LockClosedIcon,
-  QuestionMarkCircleIcon,
 } from '@heroicons/vue/24/outline'
 import dayjs from 'dayjs'
 import { twMerge } from 'tailwind-merge'
