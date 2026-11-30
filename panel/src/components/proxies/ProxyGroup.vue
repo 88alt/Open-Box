@@ -7,11 +7,11 @@
     <template v-slot:title>
       <div
         v-if="useLargeProxyGroupIcon"
-        class="relative flex items-start gap-3"
+        class="relative flex items-center gap-[var(--app-card-space)]"
       >
         <div
           v-if="proxyGroup.icon"
-          class="flex h-13 w-13 shrink-0 items-start justify-center overflow-visible pt-0.5"
+          class="flex shrink-0 items-center justify-center overflow-visible"
         >
           <ProxyIcon
             :icon="proxyGroup.icon"
@@ -72,7 +72,7 @@
               @click.stop="handlerLatencyTest"
             />
           </div>
-          <div class="text-base-content/80 @container flex w-full items-center gap-2 pt-0.5 pb-1">
+          <div class="text-base-content/80 @container flex w-full items-center gap-2">
             <div class="min-w-0 flex-1 text-sm">
               <ProxyGroupNow
                 :name="name"
@@ -82,7 +82,7 @@
                  这一行不到 22rem 宽(两列布局、窄屏)就不显示,节点名不让 -->
             <span
               v-if="testMeta"
-              class="text-base-content/60 hidden shrink-0 text-xs whitespace-nowrap tabular-nums @min-[22rem]:inline"
+              class="text-base-content/60 hidden shrink-0 text-xs whitespace-nowrap tabular-nums md:@min-[22rem]:inline"
             >{{ testMeta }}</span>
           </div>
         </div>

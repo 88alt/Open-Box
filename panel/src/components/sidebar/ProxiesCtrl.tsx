@@ -2,9 +2,6 @@ import { nodeGroups, policyGroups, renderGroups } from '@/composables/proxies'
 import { useCtrlsBar } from '@/composables/useCtrlsBar'
 import { PROXY_SORT_TYPE, PROXY_TAB_TYPE } from '@/constant'
 import { getMinCardWidth, isMiddleScreen } from '@/helper/utils'
-import { showNotification } from '@/helper/notification'
-import { loadNodeScores, nodeScore } from '@/store/nodeScore'
-import { queueNodeBandwidth } from '@/api/openbox'
 import {
   openboxSubscriptions,
   refreshAllOpenboxSubscriptions,
@@ -29,7 +26,6 @@ import {
 } from '@/store/settings'
 import {
   ArrowPathIcon,
-  ArrowPathRoundedSquareIcon,
   BoltIcon,
   ChevronDownIcon,
   ChevronUpIcon,
@@ -81,66 +77,6 @@ export default defineComponent({
         await fetchProxies()
       } finally {
         isUpgrading.value = false
-      }
-    }
-
-    // 上游 v0.1.494:右上角「刷新评分」。做法 = 先测一轮延迟(评分依赖延时),
-    // 再强制重拉一次评分表(绕过 30 秒 TTL),让标签上的分数立刻跟着更新。
-    const isScoreRefreshing = ref(false)
-    const handlerClickRefreshScore = async () => {
-      if (isScoreRefreshing.value) return
-      isScoreRefreshing.value = true
-      const all = t('groupFilterAllNodes')
-      try {
-        // 第一步:重测延迟(评分的主项),同时把评分表强制重拉一次
-        showNotification({ content: 'nodeScoreRefreshStarted', params: { name: all }, type: 'alert-info', timeout: 2000 })
-        await allProxiesLatencyTest()
-
-        // 第二步:给这一页渲染的节点排队一次带宽复测 —— 带宽是评分里权重最大的一项,
-        // 不重测的话分数只能是「暂估」,与上游「刷新评分会排队带宽」的行为一致
-        const names = (proxiesTabShow.value === PROXY_TAB_TYPE.NODE ? nodeGroups.value : renderGroups.value)
-          .flatMap((g) => (g.all ?? []).map((p) => p.name))
-          .filter((n, i, arr) => n && arr.indexOf(n) === i)
-
-        let queued = 0
-        for (const n of names) {
-          try {
-            const r = await queueNodeBandwidth(n)
-            if ((r.queued ?? 0) > 0) {
-              queued += 1
-            }
-          } catch {
-            // 单个节点排队失败不影响整体,继续排下一个
-          }
-        }
-
-        await loadNodeScores(true)
-        // 上游 v0.1.500 的口径:排了带宽就提示「已排队、分数稍后更新」(info),没排就是「已刷新」(success)。
-        // 只一次提示,不再额外轮询队列补第二条——上游没有这种二次提示。
-        this_scope: {
-          // 上游还有第三种情形:延迟测完了,但这批节点一个都没进评分表(测速没通过 / 内核没给结果),
-          // 这时提示「已刷新节点评分」是假的,要用 nodeScoreRefreshUnavailable 说清「延迟检测未通过」。
-          if (names.length > 0) {
-            const anyScored = names.some((n) => nodeScore(n) !== null)
-            if (!anyScored) {
-              showNotification({ content: 'nodeScoreRefreshUnavailable', params: { name: all }, type: 'alert-warning', timeout: 8000 })
-              break this_scope
-            }
-          }
-          if (queued > 0) {
-            showNotification({ content: 'nodeScoreRefreshQueued', params: { name: all }, type: 'alert-info' })
-          } else {
-            showNotification({ content: 'nodeScoreRefreshDone', params: { name: all }, type: 'alert-success' })
-          }
-        }
-      } catch (err) {
-        showNotification({
-          content: 'nodeScoreRefreshFailed',
-          params: { message: err instanceof Error ? err.message : String(err) },
-          type: 'alert-error',
-        })
-      } finally {
-        isScoreRefreshing.value = false
       }
     }
 
@@ -298,22 +234,6 @@ export default defineComponent({
         </button>
       )
 
-      // 上游 v0.1.494:右上角刷新评分(测一轮延迟 + 强制重拉评分表)
-      const refreshScore = proxiesTabShow.value !== PROXY_TAB_TYPE.PROVIDER && (
-        <button
-          class="btn btn-circle btn-sm"
-          aria-label={t('nodeScoreRefresh')}
-          title={t('nodeScoreRefresh')}
-          onClick={handlerClickRefreshScore}
-        >
-          {isScoreRefreshing.value ? (
-            <span class="loading loading-spinner loading-sm"></span>
-          ) : (
-            <ArrowPathRoundedSquareIcon class="h-4 w-4" />
-          )}
-        </button>
-      )
-
       const toggleCollapseAll = (
         <button
           class={[
@@ -427,7 +347,6 @@ export default defineComponent({
               {settingsModal}
               {toggleCollapseAll}
               {latencyTestAll}
-              {refreshScore}
             </div>
           </div>
         </div>
@@ -439,7 +358,6 @@ export default defineComponent({
           {settingsModal}
           {toggleCollapseAll}
           {latencyTestAll}
-          {refreshScore}
         </div>
       )
 
