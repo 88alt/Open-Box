@@ -237,12 +237,21 @@ const open = (row: LogRow) => {
 </script>
 
 <style>
-.log-table-shell th,
-.log-table-shell td {
+/* 单元格字号 / 对齐与上游 connection-table-shell 一致:一律 text-sm(14px)。不写这条的话行里的字
+   会跟着 table-xs 缩成 11px,整行比上游小一圈 */
+.log-table-shell :is(th, td) {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm--line-height, calc(1.25 / 0.875));
   padding-inline: var(--app-card-space, 12px);
+  text-align: start;
+  vertical-align: middle;
 }
 .log-table thead th {
   white-space: nowrap;
+}
+/* 连接表那套样式把第 2 列左内边距清零(给「关闭」按钮列用),日志表没有这一列,补回来(上游同样) */
+.log-table-shell .log-table :is(th, td):nth-child(2) {
+  padding-inline-start: var(--app-card-space, 12px);
 }
 .log-table-shell thead th {
   border-bottom: 1px solid color-mix(in srgb, var(--color-base-300) 60%, transparent) !important;

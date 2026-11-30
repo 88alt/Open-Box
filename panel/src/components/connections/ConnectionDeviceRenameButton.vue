@@ -5,7 +5,7 @@
     @click.stop="emit('rename')"
   >
     {{ $t('connectionDeviceRename') }}
-    <PencilSquareIcon
+    <ChevronRightIcon
       class="size-3"
       aria-hidden="true"
     />
@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { PencilSquareIcon } from '@heroicons/vue/24/outline'
+import { ChevronRightIcon } from '@heroicons/vue/24/outline'
 
 const emit = defineEmits<{ rename: [] }>()
 </script>
