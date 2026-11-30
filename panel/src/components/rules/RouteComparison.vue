@@ -11,13 +11,13 @@
   <div
     ref="gridRef"
     v-ease-height="[rule, terminal, actual, hidden.left, hidden.right]"
-    class="route-grid grid grid-cols-1 gap-x-3 text-sm md:grid-cols-2"
+    class="route-grid grid grid-cols-1 gap-x-[var(--app-card-space)] text-sm md:grid-cols-2"
     :class="{ 'route-hide-left': hidden.left, 'route-hide-right': hidden.right }"
   >
         <!-- 列头:左 = 规则路由 · 依据查询条件推算;右 = 真实路由 · 模拟终端 / 内核诊断 -->
         <!-- 列头:图标放在站号圆圈那一列、和圆圈同大;标题从各站文字的左边缘起(pl-12),上下对齐 -->
         <div
-          class="route-cell route-head relative flex items-start gap-2 border-x border-t pr-3 pl-12 pt-3 pb-2.5"
+          class="route-cell route-head relative flex items-start gap-2 border-x border-t py-[var(--app-card-space)] pr-[var(--app-card-space)] pl-12"
           :style="{ '--m-order': 0 }"
         >
           <MapIcon class="route-head-icon text-base-content/50" />
@@ -40,7 +40,7 @@
           </div>
         </div>
         <div
-          class="route-cell route-head relative mt-2 flex flex-wrap items-start gap-2 border-x border-t pr-3 pl-12 pt-3 pb-2.5 md:mt-0"
+          class="route-cell route-head relative mt-[var(--app-card-space)] flex flex-wrap items-start gap-2 border-x border-t py-[var(--app-card-space)] pr-[var(--app-card-space)] pl-12 md:mt-0"
           :style="{ '--m-order': 10 }"
         >
           <BoltIcon class="route-head-icon text-base-content/50" />
@@ -255,18 +255,15 @@
                 class="badge badge-sm badge-error badge-soft"
               >{{ $t('penetrationBlockedTitle') }}</span>
             </div>
-            <!-- 具体命中的第一条条目跟在站点集后面;完整条件和全部条目在「规则详情」里 -->
-            <template v-if="firstEntry">
-              <span class="badge badge-sm badge-ghost font-mono">{{ typeLabel(firstEntry.type) }}</span>
-              <span class="text-main font-mono text-xs">{{ firstEntry.value }}</span>
-              <span class="text-base-content/50 text-xs">{{ firstEntry.source === 'custom' ? $t('ruleSourceCustom') : firstEntry.source }}</span>
-            </template>
-
           </template>
           <template v-else>
             <span class="font-medium">{{ $t('routeRuleNoMatchFallback') }}</span>
-
           </template>
+          <!-- 改这个目标的分流:查询结果是当前目标的才给(结果还是上一个目标的时候不显示) -->
+          <ConnectionTargetRoutingButton
+            v-if="rule && !ruleError && ruleTarget === target"
+            :target="target"
+          />
           <template
             v-if="rule && !ruleError && !rule.matchError && (rule.matched || rule.routingStale || ruleAssumptions.relevant.length || ruleAssumptions.same.length)"
             #details
@@ -279,9 +276,8 @@
             <template v-if="rule.matched">
               <p v-if="rule.matched.viaIp">{{ $t('routeRuleHitByIp', { ip: rule.matched.viaIp }) }}</p>
               <p class="text-base-content/50 font-mono text-[11px] break-all">{{ conditionText }}</p>
-              <!-- 第一条已经跟在站点集后面显示了,这里只列其余的 -->
               <div
-                v-for="(e, i) in (rule.matched?.entries || []).slice(1, 9)"
+                v-for="(e, i) in (rule.matched?.entries || []).slice(0, 9)"
                 :key="`${e.source}-${e.type}-${e.value}-${i}`"
                 class="flex flex-wrap items-center gap-x-2"
               >
@@ -344,6 +340,11 @@
           <template v-else>
             <span class="text-base-content/50 text-xs">{{ $t('routeTestRuleUnknown') }}</span>
           </template>
+          <!-- 改分流:测试结果是当前目标的才给 -->
+          <ConnectionTargetRoutingButton
+            v-if="hasResult && !actualError && actualTargetIsCurrent"
+            :target="target"
+          />
           <template
             v-if="hasResult && !actualError && !ruleView.skipped"
             #details
@@ -676,6 +677,7 @@
         </RouteStage>
 
   </div>
+  <ConnectionTargetRoutingDialog v-model="routingTarget" />
 </template>
 
 <script lang="ts">
@@ -687,6 +689,9 @@ let capabilityPromise: Promise<OpenboxTerminalCapability> | null = null
 <script setup lang="ts">
 import type { OpenboxDnsAssumption, OpenboxPenetrationResult, OpenboxRouteTest, OpenboxRuleAssumption, OpenboxTerminalEntry, OpenboxTerminalMissing, OpenboxTerminalTest } from '@/api/openbox'
 import { fetchTerminalCapability, queryPenetration, testRoute, testTerminal, type OpenboxProbeMethod } from '@/api/openbox'
+import ConnectionTargetRoutingButton from '@/components/connections/ConnectionTargetRoutingButton.vue'
+import ConnectionTargetRoutingDialog from '@/components/connections/ConnectionTargetRoutingDialog.vue'
+import { OPEN_TARGET_ROUTING } from '@/components/connections/targetRoutingKey'
 import ProxyName from '@/components/proxies/ProxyName.vue'
 import RouteChainHops from '@/components/proxies/RouteChainHops.vue'
 import RouteStage from '@/components/rules/RouteStage.vue'
@@ -696,7 +701,7 @@ import { vEaseHeight } from '@/directives/easeHeight'
 import { ruleTypeLabelKey } from '@/helper/ruleType'
 import { outboundDisplayName, proxyMap } from '@/store/proxies'
 import { ArrowPathIcon, ArrowRightCircleIcon, BoltIcon, MapIcon, NoSymbolIcon } from '@heroicons/vue/24/outline'
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, provide, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 // target 是拿去查规则 / DNS 的主机名;port 只给真实访问用
@@ -704,8 +709,16 @@ const props = defineProps<{ target: string; port?: number | null }>()
 const emit = defineEmits<{ matched: [index: number | null] }>()
 const { t } = useI18n()
 
+// 「改分流」按钮点开的弹窗:按钮是从祖先 provide 的函数打开的,这个页面自己接住
+const routingTarget = ref('')
+provide(OPEN_TARGET_ROUTING, (target: string) => {
+  routingTarget.value = target
+})
+
 // ---------- 规则路由(推算) ----------
 const rule = ref<OpenboxPenetrationResult | null>(null)
+// 现在显示的规则查询结果是针对哪个目标的(输入已经变了、结果还是上一个目标的时候,不给「改分流」)
+const ruleTarget = ref('')
 const ruleLoading = ref(false)
 const ruleError = ref('')
 let ruleTimer = 0
@@ -715,9 +728,11 @@ const runRule = async () => {
   ruleLoading.value = true
   ruleError.value = ''
   try {
-    const r = await queryPenetration(props.target)
+    const queried = props.target
+    const r = await queryPenetration(queried)
     if (mine !== ruleSeq) return
     rule.value = r
+    ruleTarget.value = queried
     emit('matched', r.matched ? r.matched.index : null)
   } catch (err) {
     if (mine !== ruleSeq) return
@@ -945,7 +960,6 @@ const ownerView = computed<{ proxy: string; text: string }>(() => {
   return proxyMap.value[fallback] ? { proxy: fallback, text: '' } : { proxy: '', text: fallback }
 })
 // 具体命中的第一条条目(规则集解码出来的,或站点集里手写的),跟在站点集名后面显示
-const firstEntry = computed(() => rule.value?.matched?.entries?.[0] || null)
 const ruleReject = computed(() => rule.value?.matched?.action === 'reject')
 // 推算里按"不满足它"跳过的规则,写成一行人话:第 N 条只在<条件>时生效(<去向>);查询没给<信息>,按不满足它的情况推算
 const needWord = (n: string) =>
@@ -1137,6 +1151,11 @@ const missingText = computed(() => {
   return list.map((m) => t(`routeTermMissing_${m}`)).join(t('routeListJoin'))
 })
 const hasResult = computed(() => (mode.value === 'terminal' ? Boolean(termResult.value) : Boolean(actual.value)))
+// 真实路由的测试结果是不是针对当前目标的(输入变了、结果还是上一个目标的时候,不给「改分流」)
+const actualTargetIsCurrent = computed(() => {
+  const r = mode.value === 'terminal' ? termResult.value : actual.value
+  return !!r?.target && r.target.toLowerCase() === props.target.toLowerCase()
+})
 const placeholderText = computed(() => (actualError.value ? '—' : actualLoading.value ? t('routeExitStatusTesting') : termBlock.value ? '—' : t('routeCmpWaiting')))
 const actualPill = computed<{ text: string; tone: Tone }>(() => {
   if (actualError.value) return { text: t('routeCmpPillFailed'), tone: 'error' }
