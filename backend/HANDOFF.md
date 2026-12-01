@@ -104,6 +104,17 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
     - 注意:ipTypeBusiness(商业宽带)与业务优选无关,照常按上游保留;
     - 核对键集和引用时,把以上键从「缺失」中剔除。
 
+  D. main 自有功能(上游没有;同步上游时不要当成「多出来的偏差」删掉):
+    - **「不进 FakeIP 的域名」(档案 `dns.fakeIpFilter`)**:DNS 页第 2 张卡,条目原样写进 mihomo 的 `fake-ip-filter`(rule 模式写法),
+      不做自动转换。校验在 `backend/internal/fakeipfilter`,渲染在 `backend/internal/mihomo/dnsconfig.go`;
+      引用未注册的规则集时渲染跳过并进 `Warnings`,不让内核起不来。
+    - **节点端口(档案 `nodePorts`)**:一个节点一个本地监听端口,流量直连该节点、绕过所有分流;
+      与「共享网络」(`profile.servers`)不是一回事。起始端口 8001 递增、上限 500、可选起点 8001~8500;
+      监听非本机时认证必填。校验在 `backend/internal/nodeport`,mihomo 侧并入现有 `listeners`,
+      sing-box 侧渲染成「入站 + inbound 路由规则」且必须排在全局 `action:sniff` 之后。
+    - 六条与上游不一致的语义(维护者已确认,不要「修正」):左右栏一一对应、左栏随订阅实时同步、
+      右栏保存后固定不变、失效节点只是不通、端口持久不按序号重算、监听 0.0.0.0 必须设认证。
+
 
 # 五、红线(任何情况下都不做)
 
