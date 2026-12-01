@@ -67,7 +67,8 @@ func localEntry(tag, format, path string) map[string]any {
 	return map[string]any{"type": "local", "tag": tag, "format": format, "path": path}
 }
 
-// BuildDetailed 返回 {config, dnsRuleOwners, directHosts, failover, flipFlags, nativeBypass}(后两个是自研多带的,基线没有)。
+// BuildDetailed 返回 {config, dnsRuleOwners, directHosts, failover, flipFlags, nativeBypass, warnings}
+// (后三个是自研多带的,基线没有;warnings 记录装配时跳过了什么)。
 func BuildDetailed(args any) (map[string]any, error) {
 	get := func(k string) any { return jsx.Get(args, k) }
 	nodes := asList(get("nodes"))
@@ -532,7 +533,28 @@ func BuildDetailed(args any) (map[string]any, error) {
 		}
 		return false
 	}
-	nodeInbounds, nodePortRules := buildNodePortInbounds(profile, nodeExists)
+	// 本机已占用的端口:固定端口 + 共享网络入口。节点端口撞上任何一个都要跳过并记警告,
+	// 否则 sing-box 会因端口被占用整个起不来。只影响节点端口自己,不改其它入站。
+	takenPorts := map[int]string{
+		PanelInboundPort:     "面板入站",
+		DNSInboundPort:       "DNS 入站",
+		DNSDirectInboundPort: "白名单终端 DNS",
+	}
+	if lanDNS53 {
+		takenPorts[DNSLanInboundPort] = "53 端口 DNS 入站"
+	}
+	for _, i := range shareInbounds {
+		m, ok := i.(map[string]any)
+		if !ok {
+			continue
+		}
+		if p, has := m["listen_port"]; has {
+			if n, isNum := toIntStrict(p); isNum {
+				takenPorts[n] = "共享网络入口"
+			}
+		}
+	}
+	nodeInbounds, nodePortRules, nodePortWarnings := buildNodePortInbounds(profile, nodeExists, takenPorts)
 	inbounds = append(inbounds, nodeInbounds...)
 	// 节点端口的入站 tag 一并加进 shareTags:终端规则(按来源 IP 分流)不能先命中它们,
 	// 否则语义就和 mihomo 的 proxy: 不一致了。
@@ -607,7 +629,13 @@ func BuildDetailed(args any) (map[string]any, error) {
 	for tag, on := range routing.FlipFlagStates(normRouting, classes) {
 		flipFlags[tag] = on
 	}
-	return map[string]any{"config": config, "dnsRuleOwners": owners, "directHosts": directHostsOut, "failover": failover, "flipFlags": flipFlags, "nativeBypass": nativeBypass}, nil
+	out := map[string]any{"config": config, "dnsRuleOwners": owners, "directHosts": directHostsOut, "failover": failover, "flipFlags": flipFlags, "nativeBypass": nativeBypass}
+	// warnings:装配时「跳过了什么」的说明(目前只有节点端口会产出)。
+	// 没有警告时【不出现这个键】——金标准比对按基线逐字节校验,多一个空键也算不一致。
+	if len(nodePortWarnings) > 0 {
+		out["warnings"] = strsToAny(nodePortWarnings)
+	}
+	return out, nil
 }
 
 func isObjectLike(v any) bool {

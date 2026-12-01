@@ -715,8 +715,34 @@ func checkNodePorts(p map[string]any) error {
 	if !ok || v == nil {
 		return nil
 	}
-	if _, err := nodeport.Parse(v); err != nil {
+	cfg, err := nodeport.Parse(v)
+	if err != nil {
 		return fmt.Errorf("nodePorts 有错误:%w", err)
 	}
+	// 端口不能和固定端口、共享网络入口撞车:撞了内核会因端口被占用起不来,
+	// 而用户从面板上看不出是哪一个撞了。保存时直接拦住。
+	if msg := cfg.CheckPortsAgainst(nodeport.ReservedPorts(enabledServers(p))); len(msg) > 0 {
+		return fmt.Errorf("nodePorts 端口冲突:%s", strings.Join(msg, ";"))
+	}
 	return nil
+}
+
+// enabledServers 取档案里启用中的共享网络入口(端口占用表要用)。
+func enabledServers(p map[string]any) []map[string]any {
+	list, ok := p["servers"].([]any)
+	if !ok {
+		return nil
+	}
+	out := make([]map[string]any, 0, len(list))
+	for _, it := range list {
+		m, isObj := it.(map[string]any)
+		if !isObj {
+			continue
+		}
+		if en, has := m["enabled"].(bool); has && !en {
+			continue
+		}
+		out = append(out, m)
+	}
+	return out
 }

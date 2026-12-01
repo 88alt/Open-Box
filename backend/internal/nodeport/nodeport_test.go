@@ -197,3 +197,46 @@ func TestNilConfig(t *testing.T) {
 		t.Errorf("nil 应该得到空配置:%+v", cfg)
 	}
 }
+
+// 固定端口不能被节点端口占用。
+func TestReservedPortsFixed(t *testing.T) {
+	r := FixedPorts()
+	for _, p := range []int{53, 3036, 7853, 7854, 7855, 7891, 9095} {
+		if _, has := r[p]; !has {
+			t.Errorf("固定端口 %d 应在占用表里", p)
+		}
+	}
+}
+
+// 共享网络入口的端口也要算进来;停用的入口不算。
+func TestReservedPortsWithServers(t *testing.T) {
+	servers := []map[string]any{
+		{"port": float64(1080), "enabled": true},
+		{"port": float64(1081), "enabled": false},
+		{"port": float64(1082)},
+	}
+	r := ReservedPorts(servers)
+	if use, has := r[1080]; !has || use != "共享网络入口" {
+		t.Errorf("启用的入口端口应占用:%v", r[1080])
+	}
+	if _, has := r[1081]; has {
+		t.Error("停用的入口不该占用端口")
+	}
+	if _, has := r[1082]; !has {
+		t.Error("没写 enabled 的入口按启用算")
+	}
+}
+
+// 端到端:节点端口撞固定端口,CheckPortsAgainst 要报出来。
+func TestCheckPortsAgainstFixedPort(t *testing.T) {
+	cfg, err := Parse(obj("enabled", true, "entries", []any{
+		obj("tag", "n1", "port", 7853.0),
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	msgs := cfg.CheckPortsAgainst(FixedPorts())
+	if len(msgs) != 1 || !strings.Contains(msgs[0], "7853") {
+		t.Errorf("应报端口冲突:%v", msgs)
+	}
+}

@@ -325,3 +325,36 @@ func toInt(v any) (int, bool) {
 	}
 	return 0, false
 }
+
+// FixedPorts 是本机固定占用端口 → 用途。与 core 的 consts.go、mihomo 的 DNS 段常量、后端面板端口一致。
+// 放在本包是为了让保存校验不依赖 mihomo / core 的内部常量(那两个包各有自己的命名与用途)。
+// 共享网络入口的端口由调用方另行追加(它是用户数据,不是固定值)。
+func FixedPorts() map[int]string {
+	return map[int]string{
+		53:   "DNS",
+		3036: "面板后端",
+		7853: "DNS 入站",
+		7854: "DNS 重写",
+		7855: "白名单终端 DNS",
+		7891: "面板/内核混合入站",
+		9095: "内核控制接口",
+	}
+}
+
+// ReservedPorts 拼出「固定端口 + 共享网络入口」的占用表,给 CheckPortsAgainst 用。
+// servers 是档案里的 profile.servers(共享网络入口),端口撞上就是要拦的。
+func ReservedPorts(servers []map[string]any) map[int]string {
+	out := FixedPorts()
+	for _, s := range servers {
+		en, hasEnabled := s["enabled"].(bool)
+		if hasEnabled && !en {
+			continue
+		}
+		port, ok := toInt(s["port"])
+		if !ok || port < 1 {
+			continue
+		}
+		out[port] = "共享网络入口"
+	}
+	return out
+}

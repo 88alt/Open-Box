@@ -11,6 +11,7 @@
 package config
 
 import (
+	"fmt"
 	"github.com/timeflysoon/Open-Box/core/internal/jsx"
 )
 
@@ -34,25 +35,39 @@ type nodePortEntry struct {
 }
 
 // buildNodePortInbounds 把档案 nodePorts 渲染成入站列表 + 路由规则列表。
-// 返回的两个列表都按用户条目的顺序排列。
-func buildNodePortInbounds(profile any, nodeExists func(string) bool) ([]any, []any) {
+// 返回的两个列表都按用户条目的顺序排列;warnings 是「跳过了哪一条、为什么」。
+//
+// taken 是本机已被占用的端口(固定端口 + 共享网络入口),由调用方传入:
+//   - 节点端口撞上它们时跳过该条并记警告,sing-box 会因为端口被占用整个起不来,
+//     不能让一条失效的节点端口把整份配置拖垮;
+//   - 只影响节点端口自己的入站,不碰其它入站的生成。
+func buildNodePortInbounds(profile any, nodeExists func(string) bool, taken map[int]string) ([]any, []any, []string) {
 	spec := parseNodePorts(jsx.Get(profile, "nodePorts"))
 	if !spec.enabled {
-		return nil, nil
+		return nil, nil, nil
 	}
 	inbounds := make([]any, 0, len(spec.entries))
 	rules := make([]any, 0, len(spec.entries))
+	var warnings []string
+	if taken == nil {
+		taken = map[int]string{}
+	}
 	usedTag := map[string]bool{}
 	for _, e := range spec.entries {
 		if !e.enabled {
 			continue
 		}
 		if !nodeExists(e.tag) {
-			// 节点改名或被删:跳过,不让整份配置失败。警告通道在 backend 侧汇总。
+			// 节点改名或被删:跳过,不让整份配置失败。不能静默——否则用户只看到端口凭空消失。
+			warnings = append(warnings, fmt.Sprintf("节点端口:%s 在当前节点列表里找不到(可能已改名或被删),已跳过", e.tag))
 			continue
 		}
 		tag := e.tag + nodePortSuffix
 		if usedTag[tag] {
+			continue
+		}
+		if use, bad := taken[e.port]; bad {
+			warnings = append(warnings, fmt.Sprintf("节点端口:%s 的端口 %d 与%s冲突,已跳过", e.tag, e.port, use))
 			continue
 		}
 		usedTag[tag] = true
@@ -83,8 +98,10 @@ func buildNodePortInbounds(profile any, nodeExists func(string) bool) ([]any, []
 			"action":   "route",
 			"outbound": e.tag,
 		})
+		// 占住端口:同批条目之间也不能重复
+		taken[e.port] = "节点端口:" + e.tag
 	}
-	return inbounds, rules
+	return inbounds, rules, warnings
 }
 
 // parseNodePorts 从档案里取字段。校验已在 backend 侧做过,这里对非法值只做保守回退:

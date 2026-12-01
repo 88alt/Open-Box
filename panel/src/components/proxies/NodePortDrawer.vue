@@ -120,7 +120,10 @@
             </div>
           </label>
 
-          <label class="mb-2 ml-auto flex cursor-pointer items-center gap-2">
+          <!-- http 代理只有 TCP,UDP 开关没有意义,隐藏 -->
+          <label
+            v-if="draft.type !== 'http'"
+            class="mb-2 ml-auto flex cursor-pointer items-center gap-2">
             <span class="text-xs">{{ $t('nodePortUdp') }}</span>
             <input
               v-model="draft.udp"
