@@ -524,7 +524,7 @@ const zhTW: LANG_MESSAGE = {
   nodePortAddUser: '新增帳號',
   nodePortOpenWarning: '監聽 0.0.0.0 且不設認證 = 把節點開放給區域網路內任何人。必須設認證才能儲存。',
   nodePortAuthRequired: '監聽 0.0.0.0 時必須設定認證（使用者名稱和密碼都不能為空）。',
-  nodePortEmpty: '還沒有節點連接埠。點「新增節點」挑一個。',
+  nodePortEmpty: '還沒有節點連接埠。點左側節點列末的箭頭加入。',
   nodePortRowCount: '{count} / {max} 條',
   nodePortEnabledCount: '已開 {count} / {max}',
   nodePortPortTaken: '連接埠已被佔用，已自動換成空閒連接埠',

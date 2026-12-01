@@ -523,7 +523,7 @@ const zh: LANG_MESSAGE = {
   nodePortAddUser: '添加账号',
   nodePortOpenWarning: '监听 0.0.0.0 且不设认证 = 把节点开放给局域网内任何人。必须设认证才能保存。',
   nodePortAuthRequired: '监听 0.0.0.0 时必须设置认证（用户名和密码都不能为空）。',
-  nodePortEmpty: '还没有节点端口。点「添加节点」挑一个。',
+  nodePortEmpty: '还没有节点端口。点左侧节点行末的箭头加入。',
   nodePortRowCount: '{count} / {max} 条',
   nodePortEnabledCount: '已开 {count} / {max}',
   nodePortPortTaken: '端口已被占用，已自动换成空闲端口',

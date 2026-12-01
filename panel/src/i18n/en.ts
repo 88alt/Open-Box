@@ -543,7 +543,7 @@ const en = {
   nodePortAddUser: 'Add account',
   nodePortOpenWarning: 'Listening on 0.0.0.0 without authentication exposes the node to anyone on your LAN. Authentication is required to save.',
   nodePortAuthRequired: 'Authentication is required when listening on 0.0.0.0 (username and password cannot be empty).',
-  nodePortEmpty: 'No node ports yet. Click Add node to pick one.',
+  nodePortEmpty: 'No node ports yet. Click the arrow at the end of a node row on the left to add one.',
   nodePortRowCount: '{count} / {max} entries',
   nodePortEnabledCount: '{count} / {max} on',
   nodePortPortTaken: 'Port already in use, switched to a free one',
