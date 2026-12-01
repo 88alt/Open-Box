@@ -1772,11 +1772,15 @@ const en = {
   dnsFakeIpFilterNeedFakeIp: 'FakeIP is off, so these entries are not written to the config (they are kept).',
   dnsFakeIpFilterPlaceholder:
     '# one entry per line, # starts a comment\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
+  dnsFakeIpFilterHint_blacklist:
+    'One domain per line; paste an OpenClash list as-is. Matching domains get a real IP. Note: a blacklist is a set, so order does not matter, and the automatic per-route fake-ip / real-ip entries stop applying once you pick it.',
+  dnsFakeIpFilterHint_whitelist:
+    'One domain per line. Only matching domains get a fake IP; everything else gets a real address. Note: a whitelist is also a set, so order does not matter, and the automatic entries stop applying.',
   dnsFakeIpFilterHint:
     'One entry per line, written to the config as-is. Order matters: the first match wins. Your entries come before the automatic ones and override them, but cannot override the built-in DNS rewrite and local hostnames.',
   dnsFakeIpFilterSyntax: 'Syntax',
   dnsFakeIpFilterSyntaxNote:
-    'Format "type,value,action"; action is real-ip or fake-ip. Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, RULE-SET (the rule set must be registered and not an IP type). GEOSITE and DOMAIN-WILDCARD are not supported yet, and MATCH is not allowed.',
+    'Format "type,value,action"; action is real-ip or fake-ip. Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, DOMAIN-WILDCARD, RULE-SET (the rule set must be registered and not an IP type). GEOSITE is not supported (we ship .srs sets, not geosite.dat), and MATCH is not allowed.',
   dnsFakeIpFilterSaved: 'Excluded domains saved.',
   dnsFakeIpFilterSavedRestart: 'Excluded domains saved. Restart the kernel to apply.',
   dnsFakeIpFilterConvertButton: 'Convert from blacklist',

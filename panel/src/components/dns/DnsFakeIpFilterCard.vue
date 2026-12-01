@@ -30,10 +30,10 @@
           >{{ $t('dnsFakeIpFilterMode') }}</label>
           <select
             id="fake-ip-filter-mode"
-            v-model="mode"
+            :value="mode"
             class="select select-sm w-auto min-w-32"
             :disabled="saving"
-            @change="switchMode(mode)"
+            @change="onModePick(($event.target as HTMLSelectElement).value)"
           >
             <option value="blacklist">{{ $t('dnsFakeIpFilterModeBlacklist') }}</option>
             <option value="whitelist">{{ $t('dnsFakeIpFilterModeWhitelist') }}</option>
@@ -96,7 +96,7 @@
           >{{ line }}</li>
         </ul>
 
-        <p class="text-base-content/50 text-xs leading-relaxed">{{ $t('dnsFakeIpFilterHint') }}</p>
+        <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(hintKey) }}</p>
 
         <div
           v-if="showSyntax"
@@ -173,6 +173,8 @@ const props = defineProps<{
   patchProfile: (patch: Record<string, unknown>) => Promise<OpenboxProfile>
 }>()
 
+type Mode = 'blacklist' | 'whitelist' | 'rule'
+
 const SYNTAX_EXAMPLE = [
   '# 注释 / comment',
   'DOMAIN,www.example.com,real-ip',
@@ -196,16 +198,19 @@ const saved = computed(() => props.profile.dns?.fakeIpFilter?.entries ?? [])
 // 总开关:与指定域名 DNS 一致,档案里没有这个键算关闭
 const enabled = computed(() => props.profile.dns?.fakeIpFilter?.enabled === true)
 // 模式:老档案没有这个字段时按 rule(里面存的本来就是 rule 写法),新建档案由下面的 ref 给默认 blacklist
-const savedMode = computed<'blacklist' | 'whitelist' | 'rule'>(() => {
+const savedMode = computed<Mode>(() => {
   const m = props.profile.dns?.fakeIpFilter?.mode
   return m === 'blacklist' || m === 'whitelist' ? m : 'rule'
 })
-const mode = ref<'blacklist' | 'whitelist' | 'rule'>(savedMode.value)
+const mode = ref<Mode>(savedMode.value)
 // 下拉框切换会立即落盘,所以这里直接跟随档案即可
 watch(savedMode, (m) => {
   mode.value = m
 })
 const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : DOMAIN_LIST_EXAMPLE))
+const hintKey = computed(
+  () => (mode.value === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${mode.value}`),
+)
 const modeHintKey = computed(
   () => `dnsFakeIpFilterModeHint_${mode.value}`,
 )
@@ -294,9 +299,16 @@ const save = async () => {
 
 // 切换模式要立刻落盘:模式与条目语法强相关,只改下拉框不保存会留下
 // 「选了黑名单、存的却是规则条目」的错配,下次渲染直接报错。
-const switchMode = async (next: 'blacklist' | 'whitelist' | 'rule') => {
-  if (saving.value || next === savedMode.value) return
-  if (!(await persist(enabled.value, saved.value, next))) mode.value = savedMode.value
+// 用事件里的值、不用 v-model:这样「本地先切 → 落盘 → 失败回滚」是一条清晰的路径。
+const onModePick = async (raw: string) => {
+  const next: Mode = raw === 'whitelist' || raw === 'rule' ? raw : 'blacklist'
+  if (saving.value || next === savedMode.value) {
+    mode.value = savedMode.value
+    return
+  }
+  const prev = mode.value
+  mode.value = next
+  if (!(await persist(enabled.value, saved.value, next))) mode.value = prev
 }
 
 // 转换弹窗追加的行:接在文本框末尾,另起一行

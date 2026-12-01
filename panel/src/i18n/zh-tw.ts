@@ -1695,11 +1695,15 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterNeedFakeIp: 'FakeIP 未開啟，這些條目不會寫入設定（條目保留）。',
   dnsFakeIpFilterPlaceholder:
     '# 一行一條，# 開頭是註解\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
+  dnsFakeIpFilterHint_blacklist:
+    '一行一個網域，可直接貼上 OpenClash 的名單。命中的網域不返回假 IP。注意：黑名單是「集合」，與順序無關；選了它之後，依分流自動產生的 fake-ip / real-ip 條目不再生效。',
+  dnsFakeIpFilterHint_whitelist:
+    '一行一個網域。只有命中的網域返回假 IP，其餘一律拿真實位址。注意：白名單同樣是「集合」，與順序無關；選了它之後，依分流自動產生的條目不再生效。',
   dnsFakeIpFilterHint:
     '一行一條，原樣寫入設定；順序有意義，先比對到的生效。你的條目排在自動條目之前，會覆蓋它們；但蓋不過系統的 DNS 重寫與本地主機名。',
   dnsFakeIpFilterSyntax: '語法速查',
   dnsFakeIpFilterSyntaxNote:
-    '格式「類型,值,動作」，動作是 real-ip 或 fake-ip。類型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、RULE-SET（規則集需已註冊，且不能是 IP 類）。暫不支援 GEOSITE、DOMAIN-WILDCARD，也不能寫 MATCH。',
+    '格式「類型,值,動作」，動作是 real-ip 或 fake-ip。類型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（規則集需已註冊，且不能是 IP 類）。不支援 GEOSITE（隨包是 .srs，沒有 geosite.dat），也不能寫 MATCH。',
   dnsFakeIpFilterSaved: '不進 FakeIP 的網域已儲存。',
   dnsFakeIpFilterSavedRestart: '不進 FakeIP 的網域已儲存，重啟核心後生效。',
   dnsFakeIpFilterConvertButton: '從 blacklist 轉換',
