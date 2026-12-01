@@ -499,7 +499,8 @@
               <label
                 v-for="item in filteredAvailable"
                 :key="item.kind + item.name"
-                class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
+                class="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
+                :class="pickRowHoverClass"
               >
                 <input
                   v-model="checkedAvailable"
@@ -669,7 +670,8 @@
               <label
                 v-for="name in filteredSelected"
                 :key="name"
-                class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
+                class="flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
+                :class="pickRowHoverClass"
               >
                 <input
                   v-model="checkedSelected"
@@ -1159,6 +1161,7 @@ import IconScaleInput from '@/components/common/IconScaleInput.vue'
 import { AUTO_GROUP_DEFAULT_COUNTRIES, COUNTRIES, countryName, findCountry } from '@/constant/countries'
 import { keywordMatches, normalizeForMatch } from '@/helper/keywordMatch'
 import { showNotification } from '@/helper/notification'
+import { DARK_THEME, theme } from '@/store/settings'
 import { loadNodeScores } from '@/store/nodeScore'
 import { fetchProxies } from '@/store/proxies'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
@@ -1180,6 +1183,12 @@ import Draggable from 'vuedraggable'
 import { useI18n } from 'vue-i18n'
 
 const { t, locale } = useI18n()
+
+// 穿梭框每一行的 hover 底色对齐上游的 --app-interactive-hover(亮色 #f1ead6 / 暗色 #264b3d),
+// 和 ProxyGroup.vue 一样用具体色值;改主题色时要一起改。
+const pickRowHoverClass = computed(() =>
+  theme.value === DARK_THEME ? 'hover:bg-[#264b3d]' : 'hover:bg-[#f1ead6]',
+)
 
 const groups = ref<OpenboxUserGroup[]>([])
 const availableNodes = ref<
