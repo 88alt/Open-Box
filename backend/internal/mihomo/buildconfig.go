@@ -1537,17 +1537,21 @@ func buildNodePortListeners(profile map[string]any, model *GroupsModel, share []
 
 // nodeInModel 判断节点名是不是本次装配里真实存在的出站。
 // model.Proxies 是已经生成好的 mihomo proxies 列表,每一项的 name 就是节点 tag。
+// 元素类型是 map[string]any(不是 *OrderedMap)——两种都兼容,免得上游换了容器类型就静默失效。
 func nodeInModel(model *GroupsModel, tag string) bool {
 	if model == nil {
 		return false
 	}
 	for _, item := range model.Proxies {
-		m, ok := item.(*OrderedMap)
-		if !ok {
-			continue
-		}
-		if v, has := m.Get("name"); has && strOf(v) == tag {
-			return true
+		switch m := item.(type) {
+		case *OrderedMap:
+			if v, has := m.Get("name"); has && strOf(v) == tag {
+				return true
+			}
+		case map[string]any:
+			if strOf(m["name"]) == tag {
+				return true
+			}
 		}
 	}
 	return false

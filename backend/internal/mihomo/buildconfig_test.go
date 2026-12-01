@@ -546,3 +546,103 @@ func TestBuildNodePortListenersDisabled(t *testing.T) {
 		t.Fatalf("关掉时不该有产出:%v %v", out, warn)
 	}
 }
+
+// 端到端(节点端口 mihomo 侧):走完整 BuildConfig,检查最终配置里的 listeners。
+// 覆盖:并入共享网络入口、字段完整、与共享入口端口冲突时跳过并出警告。
+func TestBuildConfigNodePortsEndToEnd(t *testing.T) {
+	in := minimalInput()
+	in.Profile["nodePorts"] = map[string]any{
+		"enabled": true, "listen": "127.0.0.1", "type": "mixed", "udp": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}
+	res, err := BuildConfig(context.Background(), in, BuildDeps{
+		FS: newMemFS(), Compiler: NewCompiler(minimalCall(t).call),
+		RulesDir: "/d/mihomo/rules", MihomoDir: "/d/mihomo",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, has := res.Config.Get("listeners")
+	if !has {
+		t.Fatal("有节点端口却没写 listeners")
+	}
+	list, _ := raw.([]any)
+	if len(list) != 1 {
+		t.Fatalf("listeners 数 = %d:%v", len(list), list)
+	}
+	m := list[0].(*OrderedMap)
+	if v, _ := m.Get("name"); v != "n1_p" {
+		t.Errorf("name = %v", v)
+	}
+	if v, _ := m.Get("proxy"); v != "n1" {
+		t.Errorf("proxy = %v", v)
+	}
+	if v, _ := m.Get("port"); v != 8001 {
+		t.Errorf("port = %v", v)
+	}
+	if len(res.Warnings) != 0 {
+		t.Errorf("不该有警告:%v", res.Warnings)
+	}
+}
+
+// 节点端口与共享网络入口合流:两者都要在同一个 listeners 数组里。
+func TestBuildConfigNodePortsMergedWithShare(t *testing.T) {
+	in := minimalInput()
+	in.Profile["servers"] = []any{
+		map[string]any{"id": "a1", "enabled": true, "protocol": "mixed",
+			"port": float64(1080), "username": "u", "password": "p"},
+	}
+	in.Profile["nodePorts"] = map[string]any{
+		"enabled": true, "listen": "127.0.0.1", "type": "mixed", "udp": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}
+	res, err := BuildConfig(context.Background(), in, BuildDeps{
+		FS: newMemFS(), Compiler: NewCompiler(minimalCall(t).call),
+		RulesDir: "/d/mihomo/rules", MihomoDir: "/d/mihomo",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := res.Config.Get("listeners")
+	list, _ := raw.([]any)
+	if len(list) != 2 {
+		t.Fatalf("共享入口 + 节点端口应该都在:%v", list)
+	}
+	names := map[string]bool{}
+	for _, it := range list {
+		if v, ok := it.(*OrderedMap).Get("name"); ok {
+			names[strOf(v)] = true
+		}
+	}
+	if !names["share-a1"] || !names["n1_p"] {
+		t.Errorf("名字不全:%v", names)
+	}
+}
+
+// 节点端口撞共享入口的端口时必须跳过并警告(不让整份配置失败)。
+func TestBuildConfigNodePortsPortConflictWarns(t *testing.T) {
+	in := minimalInput()
+	in.Profile["servers"] = []any{
+		map[string]any{"id": "a1", "enabled": true, "protocol": "mixed",
+			"port": float64(8001), "username": "u", "password": "p"},
+	}
+	in.Profile["nodePorts"] = map[string]any{
+		"enabled": true, "listen": "127.0.0.1", "type": "mixed", "udp": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}
+	res, err := BuildConfig(context.Background(), in, BuildDeps{
+		FS: newMemFS(), Compiler: NewCompiler(minimalCall(t).call),
+		RulesDir: "/d/mihomo/rules", MihomoDir: "/d/mihomo",
+	})
+	if err != nil {
+		t.Fatalf("冲突不该让整份配置失败:%v", err)
+	}
+	raw, _ := res.Config.Get("listeners")
+	list, _ := raw.([]any)
+	if len(list) != 1 {
+		t.Fatalf("只该留共享入口:%v", list)
+	}
+	if len(res.Warnings) == 0 {
+		t.Error("跳过节点端口必须给警告")
+	}
+}
