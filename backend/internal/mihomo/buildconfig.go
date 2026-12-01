@@ -117,6 +117,8 @@ type BuildResult struct {
 	Providers            map[string]Provider
 	// Selections 是装配后各组此刻的第一选择({组名: 节点名}),切换成功后存成选中项快照。
 	Selections map[string]string
+	// Warnings 是装配时「跳过了什么」的说明(不让内核起不来,但也不能让用户以为全部生效)。
+	Warnings []string
 }
 
 // BuildConfig 对应上游 di:装配整份配置。
@@ -535,6 +537,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		Config: cfg, Entry: entry, Failover: nonEmptyJSON(model.Failover),
 		Monitoring: nil, NodeDirectResolution: nodeDirect, Providers: providers,
 		Selections: cloneSelections(model.First),
+		Warnings:   append([]string(nil), dnsResult.Warnings...),
 	}, nil
 }
 

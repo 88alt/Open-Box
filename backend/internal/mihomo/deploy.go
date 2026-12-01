@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"strings"
 	"time"
 )
 
@@ -83,8 +84,8 @@ func WriteArtifacts(fs FS, paths ArtifactPaths, res *BuildResult, meta ArtifactM
 	snap.Set("kernel", kernel)
 	snap.Set("failover", rawOrEmptyArray(meta.Failover))
 	snap.Set("monitoring", rawOrEmptyArray(meta.Monitoring))
-	if meta.Warning != "" {
-		snap.Set("warning", meta.Warning)
+	if warning := joinWarnings(meta.Warning, res.Warnings); warning != "" {
+		snap.Set("warning", warning)
 	}
 	if meta.NodeDirectResolution != nil {
 		snap.Set("nodeDirectResolution", meta.NodeDirectResolution)
@@ -158,4 +159,14 @@ func trimOutput(out string, err error) string {
 		out = out[:2000] + "…"
 	}
 	return out
+}
+
+// joinWarnings 把调用方给的 warning 与装配时跳过项的警告并成一段文字(换行分隔),都没有则返回空串。
+func joinWarnings(meta string, built []string) string {
+	var parts []string
+	if meta != "" {
+		parts = append(parts, meta)
+	}
+	parts = append(parts, built...)
+	return strings.Join(parts, "\n")
 }

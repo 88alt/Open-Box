@@ -210,7 +210,7 @@ func hashOf(v any) string {
 // (被忽略的档案键、不进指纹的本机输入这里也都不看),所以「有明细变了」必然伴随「有原因变了」。
 //
 // 对应关系(推断,上游闭源):
-//   - dns.mode → dns_mode;dns.listen53 → dns_listen_53;dns.fakeIpForProxy / fakeIpRange → dns_fakeip;
+//   - dns.mode → dns_mode;dns.listen53 → dns_listen_53;dns.fakeIpForProxy / fakeIpRange / fakeIpFilter → dns_fakeip;
 //     dns.domainUpstreams → dns_domain_upstreams;dns.rewrite → dns_rewrite;dns 里其余的键
 //     (direct* / proxy* / split / region 以及将来新增的)和顶层 region → dns_upstreams;
 //   - 域名过滤「是否已按当前设置应用」→ dns_filter;各订阅的 nodeDns → dns_node_resolver;
@@ -244,7 +244,7 @@ func detailParts(in FingerprintInput) map[string]map[string]any {
 					put(DetailDNSMode, dk, dv)
 				case "listen53":
 					put(DetailDNSListen53, dk, dv)
-				case "fakeIpForProxy", "fakeIpRange":
+				case "fakeIpForProxy", "fakeIpRange", "fakeIpFilter":
 					put(DetailDNSFakeIP, dk, dv)
 				case "domainUpstreams":
 					put(DetailDNSDomainUpstreams, dk, dv)

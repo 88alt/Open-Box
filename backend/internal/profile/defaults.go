@@ -42,6 +42,9 @@ func DefaultDNS(region string) map[string]any {
 		// 域名指定上游(面板 DNS 页「域名分流上游」):关着、没有规则
 		"domainUpstreams": map[string]any{"enabled": false, "rules": []any{}},
 		"rewrite":         map[string]any{"enabled": false, "initialized": float64(0), "rules": []any{}},
+		// 不进 FakeIP 的域名(mihomo 的 fake-ip-filter,rule 模式写法,一行一条原样写入):关着、没有条目。
+		// 模式不存档案:rule 模式在渲染时写死,面板上的「rule(与分流联动)」只是文案。
+		"fakeIpFilter": map[string]any{"enabled": false, "entries": []any{}},
 		"filter": map[string]any{
 			"enabled": false, "lists": []any{}, "allowDomains": []any{},
 			"autoUpdate": map[string]any{"enabled": false, "days": float64(1), "hour": float64(4)},

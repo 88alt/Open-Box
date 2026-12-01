@@ -292,6 +292,9 @@ type DNSBuildInput struct {
 type DNSBuildResult struct {
 	Providers map[string]Provider
 	Config    *OrderedMap
+	// Warnings 是装配时跳过了什么(例如「不进 FakeIP 的域名」里引用了没注册的规则集)。
+	// 跳过不能静默:会带进 BuildResult.Warnings,再写进 inputs 快照的 warning。
+	Warnings []string
 }
 
 // BuildDNSConfig 对应上游 EC:装配 dns 段与它要用的 rule-providers。
@@ -440,7 +443,13 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 	}
 
 	// FakeIP:同一条规则在 fake-ip-filter 里带 fake-ip / real-ip,决定哪些域名不进假 IP 池
+	var warnings []string
 	if fakeIP {
+		// 用户的「不进 FakeIP 的域名」:排在 DNS 重写、本地主机名之后,自动条目之前。
+		// 先到先得,所以它压得过下面按分流推出的条目,盖不过前两项。
+		userLines, userWarnings := userFakeIPFilter(dns, in.Kinds, providers)
+		fakeIPFilter = append(fakeIPFilter, userLines...)
+		warnings = append(warnings, userWarnings...)
 		for _, r := range parsed {
 			suffix := "real-ip"
 			if r.class == "proxy" {
@@ -554,7 +563,7 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 		cfg.Set("fake-ip-filter", append(append([]string{}, fakeIPFilter...), "MATCH,"+tail))
 	}
 
-	return &DNSBuildResult{Providers: providers, Config: cfg}, nil
+	return &DNSBuildResult{Providers: providers, Config: cfg, Warnings: warnings}, nil
 }
 
 // ruleTagHash 对应上游 `ob-dns-` + sha256("<类型>,<值>") 的前 16 位十六进制。

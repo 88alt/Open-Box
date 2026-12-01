@@ -652,6 +652,9 @@ func TestDetailFingerprintMapsChanges(t *testing.T) {
 		{"监听 53 端口", func(in *FingerprintInput) { dnsWith(in, "listen53", true) }, []string{DetailDNSListen53}, []string{ReasonDNS}},
 		{"FakeIP 网段", func(in *FingerprintInput) { dnsWith(in, "fakeIpRange", "198.20.0.0/16") }, []string{DetailDNSFakeIP}, []string{ReasonDNS}},
 		{"FakeIP 开关", func(in *FingerprintInput) { dnsWith(in, "fakeIpForProxy", true) }, []string{DetailDNSFakeIP}, []string{ReasonDNS}},
+		{"不进 FakeIP 的域名", func(in *FingerprintInput) {
+			dnsWith(in, "fakeIpFilter", map[string]any{"enabled": true, "entries": []any{"DOMAIN,a.com,real-ip"}})
+		}, []string{DetailDNSFakeIP}, []string{ReasonDNS}},
 		{"DNS 上游", func(in *FingerprintInput) { dnsWith(in, "proxy", "8.8.8.8") }, []string{DetailDNSUpstreams}, []string{ReasonDNS}},
 		{"指定域名 DNS", func(in *FingerprintInput) {
 			dnsWith(in, "domainUpstreams", map[string]any{"enabled": true})
