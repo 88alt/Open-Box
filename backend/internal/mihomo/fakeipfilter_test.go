@@ -224,3 +224,78 @@ func TestWriteArtifactsCarriesBuildWarnings(t *testing.T) {
 		t.Errorf("joinWarnings = %q", got)
 	}
 }
+
+// ---- 集合模式(blacklist / whitelist)----
+// 维护者指出的关键点:blacklist 是集合语义(与顺序无关),rule 是规则表(先到先得),
+// 两者不能互相翻译。所以选了集合模式时,内核必须真的按集合模式跑,名单原样写入。
+
+func TestUserFakeIPFilterBlacklistWritesModeVerbatim(t *testing.T) {
+	entries := []any{"+.lan", "*.xboxlive.com", "example.com"}
+	in := fakeIPFilterInput(nil, entries, true)
+	in.Profile["dns"].(map[string]any)["fakeIpFilter"].(map[string]any)["mode"] = "blacklist"
+	r, err := BuildDNSConfig(newMemFS(), "/d/mihomo/rules", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := dnsConfigMap(t, r)
+	if got := cfg["fake-ip-filter-mode"]; got != "blacklist" {
+		t.Errorf("fake-ip-filter-mode = %v, want blacklist", got)
+	}
+	got := fakeIPFilterOf(t, r)
+	want := []string{"+.lan", "*.xboxlive.com", "example.com"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("名单应原样写入,不翻译、不掺自动条目、不加 MATCH:\n got %v\nwant %v", got, want)
+	}
+}
+
+func TestUserFakeIPFilterWhitelistWritesModeVerbatim(t *testing.T) {
+	entries := []any{"qq.com", "+.baidu.com"}
+	in := fakeIPFilterInput(nil, entries, true)
+	in.Profile["dns"].(map[string]any)["fakeIpFilter"].(map[string]any)["mode"] = "whitelist"
+	r, err := BuildDNSConfig(newMemFS(), "/d/mihomo/rules", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := dnsConfigMap(t, r)
+	if got := cfg["fake-ip-filter-mode"]; got != "whitelist" {
+		t.Errorf("fake-ip-filter-mode = %v, want whitelist", got)
+	}
+	if got := fakeIPFilterOf(t, r); !reflect.DeepEqual(got, []string{"qq.com", "+.baidu.com"}) {
+		t.Errorf("名单应原样写入,实际 %v", got)
+	}
+}
+
+// rule 模式必须还是老样子:用户条目 + 自动条目 + MATCH。
+func TestUserFakeIPFilterRuleKeepsAutomation(t *testing.T) {
+	entries := []any{"DOMAIN,a.test,real-ip"}
+	in := fakeIPFilterInput(nil, entries, true)
+	in.Profile["dns"].(map[string]any)["fakeIpFilter"].(map[string]any)["mode"] = "rule"
+	r, err := BuildDNSConfig(newMemFS(), "/d/mihomo/rules", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := dnsConfigMap(t, r)["fake-ip-filter-mode"]; got != "rule" {
+		t.Errorf("fake-ip-filter-mode = %v, want rule", got)
+	}
+	got := fakeIPFilterOf(t, r)
+	last := got[len(got)-1]
+	if last != "MATCH,real-ip" && last != "MATCH,fake-ip" {
+		t.Errorf("rule 模式必须以 MATCH 收尾,实际末尾 %q", last)
+	}
+	if len(got) < 3 {
+		t.Errorf("rule 模式应含自动条目,实际只有 %v", got)
+	}
+}
+
+// 选了集合模式但一行都没填:退回 rule,别把分流联动的能力整个丢掉。
+func TestUserFakeIPFilterEmptySelectionFallsBackToRule(t *testing.T) {
+	in := fakeIPFilterInput(nil, nil, true)
+	in.Profile["dns"].(map[string]any)["fakeIpFilter"].(map[string]any)["mode"] = "blacklist"
+	r, err := BuildDNSConfig(newMemFS(), "/d/mihomo/rules", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := dnsConfigMap(t, r)["fake-ip-filter-mode"]; got != "rule" {
+		t.Errorf("空名单时应退回 rule,实际 %v", got)
+	}
+}

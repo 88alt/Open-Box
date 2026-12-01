@@ -1673,6 +1673,13 @@ const zh: LANG_MESSAGE = {
   dnsDomainUpstreamTitle: '指定域名 DNS',
   dnsDomainUpstreamDescription: '为特定域名或通配子域指定直连上游 DNS，匹配后改用指定上游解析（不改变是否进入 FakeIP）；如需返回真实 IP，请在「不进 FakeIP 的域名」里添加。',
   dnsDomainUpstreamEmpty: '没有指定域名 DNS 规则。',
+  dnsFakeIpFilterMode: '过滤模式',
+  dnsFakeIpFilterModeBlacklist: '黑名单模式',
+  dnsFakeIpFilterModeWhitelist: '白名单模式',
+  dnsFakeIpFilterModeRule: '规则模式',
+  dnsFakeIpFilterModeHint_blacklist: '名单内的域名不返回假 IP，其余发假 IP。一行一个，可直接粘贴 OpenClash 的名单。',
+  dnsFakeIpFilterModeHint_whitelist: '只有名单内的域名返回假 IP，其余拿真实地址。',
+  dnsFakeIpFilterModeHint_rule: '每行自带 fake-ip / real-ip，按顺序先到先得。要和不进 FakeIP 的自动条目联动就用这个模式。',
   dnsFakeIpFilterTitle: '不进 FakeIP 的域名',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的域名返回真实 IP，不发假 IP。与「指定域名 DNS」无关：那张决定用哪个上游解析，这张决定发不发假 IP；与「域名过滤」也无关：那张是拦截。',

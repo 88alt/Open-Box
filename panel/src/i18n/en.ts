@@ -1751,6 +1751,13 @@ const en = {
   dnsDomainUpstreamTitle: 'Domain-specific DNS',
   dnsDomainUpstreamDescription: 'Route matching exact domains or wildcard subdomains to a dedicated direct upstream DNS. Matches are resolved by that upstream (this does not change whether a FakeIP is issued); to get real IPs, add them under "Domains excluded from FakeIP".',
   dnsDomainUpstreamEmpty: 'No domain-specific DNS rules.',
+  dnsFakeIpFilterMode: 'Filter mode',
+  dnsFakeIpFilterModeBlacklist: 'Blacklist',
+  dnsFakeIpFilterModeWhitelist: 'Whitelist',
+  dnsFakeIpFilterModeRule: 'Rule',
+  dnsFakeIpFilterModeHint_blacklist: 'Listed domains get a real IP, everything else gets a fake one. One domain per line; paste an OpenClash list as-is.',
+  dnsFakeIpFilterModeHint_whitelist: 'Only listed domains get a fake IP; everything else gets a real address.',
+  dnsFakeIpFilterModeHint_rule: 'Each line carries fake-ip / real-ip and is matched top-down. Use this when you need it to work together with the automatic entries.',
   dnsFakeIpFilterTitle: 'Domains excluded from FakeIP',
   dnsFakeIpFilterDescription:
     'Domains matching real-ip get their real address instead of a fake one. Unrelated to "Domain-specific DNS" (that picks the upstream resolver; this decides whether a fake IP is issued) and to "Domain filter" (that blocks).',

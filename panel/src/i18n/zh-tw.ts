@@ -1674,6 +1674,13 @@ const zhTW: LANG_MESSAGE = {
   dnsDomainUpstreamTitle: '指定網域 DNS',
   dnsDomainUpstreamDescription: '為特定網域或萬用子網域指定直連上游 DNS，比對後改用指定上游解析（不改變是否進入 FakeIP）；如需回傳真實 IP，請在「不進 FakeIP 的網域」裡新增。',
   dnsDomainUpstreamEmpty: '沒有指定網域 DNS 規則。',
+  dnsFakeIpFilterMode: '過濾模式',
+  dnsFakeIpFilterModeBlacklist: '黑名單模式',
+  dnsFakeIpFilterModeWhitelist: '白名單模式',
+  dnsFakeIpFilterModeRule: '規則模式',
+  dnsFakeIpFilterModeHint_blacklist: '名單內的網域不返回假 IP，其餘發假 IP。一行一個，可直接貼上 OpenClash 的名單。',
+  dnsFakeIpFilterModeHint_whitelist: '只有名單內的網域返回假 IP，其餘拿真實位址。',
+  dnsFakeIpFilterModeHint_rule: '每行自帶 fake-ip / real-ip，依順序先到先得。要和不進 FakeIP 的自動條目聯動就用這個模式。',
   dnsFakeIpFilterTitle: '不進 FakeIP 的網域',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的網域回傳真實 IP，不發假 IP。與「指定網域 DNS」無關：那張決定用哪個上游解析，這張決定發不發假 IP；與「網域過濾」也無關：那張是攔截。',

@@ -21,6 +21,26 @@
           >{{ $t(badge.key) }}</span>
         </div>
         <p class="text-base-content/60 text-xs leading-relaxed">{{ $t('dnsFakeIpFilterDescription') }}</p>
+
+        <!-- Fake-IP-Filter-Mode:三种语义完全不同,见下面各选项的说明 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <label
+            class="text-base-content/70 text-xs"
+            for="fake-ip-filter-mode"
+          >{{ $t('dnsFakeIpFilterMode') }}</label>
+          <select
+            id="fake-ip-filter-mode"
+            v-model="mode"
+            class="select select-sm w-auto min-w-32"
+            :disabled="saving"
+            @change="switchMode(mode)"
+          >
+            <option value="blacklist">{{ $t('dnsFakeIpFilterModeBlacklist') }}</option>
+            <option value="whitelist">{{ $t('dnsFakeIpFilterModeWhitelist') }}</option>
+            <option value="rule">{{ $t('dnsFakeIpFilterModeRule') }}</option>
+          </select>
+          <span class="text-base-content/50 text-xs">{{ $t(modeHintKey) }}</span>
+        </div>
         <p class="text-base-content/60 text-xs leading-relaxed">
           {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive') }) }}
         </p>
@@ -96,7 +116,9 @@
             >
               {{ $t('dnsFakeIpFilterSyntax') }}
             </button>
+            <!-- 转换只对规则模式有效:集合模式的输入原样交给内核,没有可转的东西 -->
             <button
+              v-if="mode === 'rule'"
               type="button"
               class="btn btn-ghost btn-xs"
               @click="showConvert = true"
@@ -159,11 +181,34 @@ const SYNTAX_EXAMPLE = [
   'DOMAIN-REGEX,^a{2,3}\\.example$,real-ip',
   'RULE-SET,my-list,real-ip',
 ].join('\n')
-const syntaxExample = SYNTAX_EXAMPLE
+
+// 黑名单 / 白名单模式:一行一个域名写法,直接照抄 OpenClash 的名单,不用转换
+const DOMAIN_LIST_EXAMPLE = [
+  '# 一行一个,可直接粘 OpenClash 的 fake-ip-filter 名单',
+  '+.lan',
+  '+.local',
+  'time.*.com',
+  '*.xboxlive.com',
+  'example.com',
+].join('\n')
 
 const saved = computed(() => props.profile.dns?.fakeIpFilter?.entries ?? [])
 // 总开关:与指定域名 DNS 一致,档案里没有这个键算关闭
 const enabled = computed(() => props.profile.dns?.fakeIpFilter?.enabled === true)
+// 模式:老档案没有这个字段时按 rule(里面存的本来就是 rule 写法),新建档案由下面的 ref 给默认 blacklist
+const savedMode = computed<'blacklist' | 'whitelist' | 'rule'>(() => {
+  const m = props.profile.dns?.fakeIpFilter?.mode
+  return m === 'blacklist' || m === 'whitelist' ? m : 'rule'
+})
+const mode = ref<'blacklist' | 'whitelist' | 'rule'>(savedMode.value)
+// 下拉框切换会立即落盘,所以这里直接跟随档案即可
+watch(savedMode, (m) => {
+  mode.value = m
+})
+const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : DOMAIN_LIST_EXAMPLE))
+const modeHintKey = computed(
+  () => `dnsFakeIpFilterModeHint_${mode.value}`,
+)
 const fakeIpOn = computed(() => props.profile.dns?.fakeIpForProxy === true)
 // 内核能力:只有 Mihomo 渲染这份条目;读不到服务状态时先不当成 sing-box,免得一进页面就闪一下灰
 const notMihomo = computed(() => serviceStatus.value?.core?.kernel === 'sing-box')
@@ -214,11 +259,11 @@ const badge = computed<{ key: string; cls: string }>(() => {
   return { key: 'dnsFakeIpFilterBadgeEnabled', cls: 'badge-success' }
 })
 
-const persist = async (nextEnabled: boolean, entries: string[]) => {
+const persist = async (nextEnabled: boolean, entries: string[], nextMode = mode.value) => {
   saving.value = true
   errors.value = []
   try {
-    await props.patchProfile({ dns: { fakeIpFilter: { enabled: nextEnabled, entries } } })
+    await props.patchProfile({ dns: { fakeIpFilter: { enabled: nextEnabled, mode: nextMode, entries } } })
     const st = serviceStatus.value
     const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
     showNotification({
@@ -245,6 +290,13 @@ const save = async () => {
   if (saving.value || overLimit.value) return
   const entries = linesToEntries(draft.value)
   if (await persist(enabled.value, entries)) draft.value = entries.join('\n')
+}
+
+// 切换模式要立刻落盘:模式与条目语法强相关,只改下拉框不保存会留下
+// 「选了黑名单、存的却是规则条目」的错配,下次渲染直接报错。
+const switchMode = async (next: 'blacklist' | 'whitelist' | 'rule') => {
+  if (saving.value || next === savedMode.value) return
+  if (!(await persist(enabled.value, saved.value, next))) mode.value = savedMode.value
 }
 
 // 转换弹窗追加的行:接在文本框末尾,另起一行

@@ -6,30 +6,53 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/fakeipfilter"
 )
 
-// userFakeIPFilter 把档案里的「不进 FakeIP 的域名」(dns.fakeIpFilter = {enabled, entries})渲染成
-// fake-ip-filter 的行,原样写入,不排序、不改动(rule 模式先到先得,用户可能混用 fake-ip 与 real-ip)。
+// userFakeIPFilter 把档案里的「不进 FakeIP 的域名」(dns.fakeIpFilter = {enabled, mode, entries})
+// 整理成 fake-ip-filter 的内容。
 //
-// 它在 fake-ip-filter 里的位置:DNS 重写(real-ip)→ 本地主机名 → 【这里】→ 按分流自动推出的条目 → MATCH。
-// 所以用户的行压得过自动条目,但盖不过 DNS 重写与本地主机名。
+// **三种模式的语义完全不同,不能互相翻译**:
 //
-// 渲染时的安全网:引用了没注册的规则集、或 ipcidr 类规则集的行会被跳过并给出警告,而不是让内核起不来
-// (rule 模式下写错一行内核就起不来)。保存时已校验过格式,这里的格式错误只会出现在手改档案的情况下,
-// 同样跳过并警告。跳过不静默:警告会一路带到装配结果(BuildResult.Warnings)。
+//	blacklist / whitelist 是「集合」语义:整份名单只有一个方向,与顺序无关。
+//	rule 是「规则表」语义:每行自带动作,先到先得。
 //
-// kinds 是本次装配注册的规则集(名 → domain / ipcidr);providers 是 DNS 段自己写的 provider。
-func userFakeIPFilter(dns map[string]any, kinds map[string]string, providers map[string]Provider) (lines, warnings []string) {
+// 所以 blacklist 必须真的让内核按 blacklist 跑。把 +.x 翻成 DOMAIN-SUFFIX,x,real-ip 再塞进 rule
+// 是错的:那会引入顺序,还会和本模块按分流自动推出来的条目互相抢先,结果和黑名单不等价。
+//
+// 各模式返回的 (filterMode, lines):
+//
+//	blacklist → ("blacklist", [用户名单原样])           命中 = 不返回 fake-ip
+//	whitelist → ("whitelist", [用户名单原样])           命中 = 返回 fake-ip
+//	rule      → ("rule",      [用户条目 + 自动条目 + MATCH])
+//
+// **blacklist / whitelist 下不写自动条目**:自动条目本来就是 rule 语法,塞进集合模式会被内核
+// 当成域名(多字段直接报错),而且集合语义里也没有「按出口决定方向」这回事。
+// 这是有意的取舍:用户选了集合模式,就是只要一张名单,不再按分流自动决定方向。
+func userFakeIPFilter(dns map[string]any, kinds map[string]string, providers map[string]Provider) (mode string, lines, warnings []string) {
 	raw, _ := dns["fakeIpFilter"].(map[string]any)
 	if raw == nil || !isTrue(raw["enabled"]) {
-		return nil, nil
+		return "", nil, nil
 	}
+	// 集合模式只有在用户**显式选了**并且填了东西时才生效。
+	// 否则(老档案没有 mode 字段、或名单为空)一律按 rule:那样渲染结果与加这个功能之前完全一样,
+	// 系统自动条目照旧,不会因为升级引入行为变化。
+	want := fakeipfilter.ModeOf(raw)
 	var input []string
 	for _, item := range rawArray(raw["entries"]) {
 		s, _ := item.(string)
 		input = append(input, s)
 	}
-	res := fakeipfilter.Parse(input)
+	res := fakeipfilter.Parse(want, input)
 	for _, issue := range res.Errors {
 		warnings = append(warnings, fmt.Sprintf("不进 FakeIP 的域名 %s,已跳过", issue))
+	}
+	if want != fakeipfilter.ModeRule && len(res.Markers) > 0 {
+		// 集合模式:名单原样交给内核,不做任何翻译,也不掺入自动条目。
+		return want, res.Lines(), warnings
+	}
+	// rule 模式(含「选了集合模式但一行都没填」):按规则表渲染。
+	// 选了集合模式却没填名单时退回 rule 并保留自动条目,这样分流联动的能力不会因为
+	// 一个空名单而整个丢掉。
+	if want != fakeipfilter.ModeRule {
+		res = fakeipfilter.Parse(fakeipfilter.ModeRule, input)
 	}
 	for _, e := range res.Entries {
 		if e.Type == fakeipfilter.TypeRuleSet {
@@ -40,7 +63,7 @@ func userFakeIPFilter(dns map[string]any, kinds map[string]string, providers map
 		}
 		lines = append(lines, e.String())
 	}
-	return lines, warnings
+	return fakeipfilter.ModeRule, lines, warnings
 }
 
 // ruleSetUnusable 判断一个规则集能不能出现在 fake-ip-filter 里:必须已注册,且不能是 ipcidr 类型。

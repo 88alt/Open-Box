@@ -308,8 +308,9 @@ func checkDNS(p map[string]any) error {
 	return nil
 }
 
-// checkFakeIPFilter:面板 DNS 页「不进 FakeIP 的域名」(档案 dns.fakeIpFilter = {enabled, entries}),
+// checkFakeIPFilter:面板 DNS 页「不进 FakeIP 的域名」(档案 dns.fakeIpFilter = {enabled, mode, entries}),
 // entries 是文本框按行切开的字符串数组(含注释与空行,原样存)。
+// mode 三选一:blacklist(默认)/ whitelist / rule,见 fakeipfilter.NormalizeMode。
 // 格式、类型白名单、正则可编译、条数与单行上限都在 fakeipfilter.Parse 里;写错就不让保存,并说明是第几行。
 // RULE-SET「是否已注册」取决于本次装配用到的规则集,保存时看不到,留给渲染时的安全网(跳过并警告)。
 func checkFakeIPFilter(dns map[string]any) error {
@@ -323,6 +324,26 @@ func checkFakeIPFilter(dns map[string]any) error {
 	}
 	if err := wantBool(f, "enabled", "dns.fakeIpFilter.enabled"); err != nil {
 		return err
+	}
+	// mode:老档案没有这个字段,必须按 rule 解析——那些条目本来就是 rule 写法,
+	// 若按 blacklist 校验会整批报错,升级即损坏数据。面板上新档案的默认值是 blacklist,
+	// 由界面显式写入,不靠这里的缺省。
+	mode := fakeipfilter.ModeRule
+	if raw, has := f["mode"]; has && raw != nil {
+		s, isStr := raw.(string)
+		if !isStr {
+			return fmt.Errorf("dns.fakeIpFilter.mode 必须是字符串")
+		}
+		switch strings.ToLower(strings.TrimSpace(s)) {
+		case "", fakeipfilter.ModeRule:
+			mode = fakeipfilter.ModeRule
+		case fakeipfilter.ModeBlacklist:
+			mode = fakeipfilter.ModeBlacklist
+		case fakeipfilter.ModeWhitelist:
+			mode = fakeipfilter.ModeWhitelist
+		default:
+			return fmt.Errorf("dns.fakeIpFilter.mode 只能是 blacklist / whitelist / rule,不能是 %q", s)
+		}
 	}
 	list, hasList := f["entries"]
 	if !hasList || list == nil {
@@ -340,7 +361,7 @@ func checkFakeIPFilter(dns map[string]any) error {
 		}
 		lines = append(lines, s)
 	}
-	res := fakeipfilter.Parse(lines)
+	res := fakeipfilter.Parse(mode, lines)
 	if len(res.Errors) == 0 {
 		return nil
 	}

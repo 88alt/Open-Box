@@ -1,19 +1,15 @@
-// Package fakeipfilter 解析、校验「不进 FakeIP 的域名」(档案 dns.fakeIpFilter)里用户写的 rule 模式条目。
+// Package fakeipfilter 解析、校验「不进 FakeIP 的域名」(档案 dns.fakeIpFilter)里的条目。
 //
-// 条目就是 mihomo 官方 rule 模式 fake-ip-filter 的写法,原样写进配置,不做自动转换:
+// 三种模式(与 OpenClash 的 Fake-IP-Filter-Mode 对齐),由档案里的 mode 字段决定:
 //
-//	DOMAIN-SUFFIX,example.com,real-ip
-//	DOMAIN-KEYWORD,stun,real-ip
-//	DOMAIN-REGEX,^a{2,3}\.example$,real-ip
-//	RULE-SET,my-list,real-ip
+//	rule      —「类型,值,动作」三段式,每行自带 fake-ip / real-ip,可以混写、顺序有意义。
+//	            这是默认值,也是 Open-Box 自动条目唯一装得下的模式。
+//	blacklist — 只写域名,支持 mihomo 的域名通配写法(+.x / *.x / .x / x)。命中 → 不返回 fake-ip。
+//	whitelist — 同上,但方向相反:命中 → 返回 fake-ip,其余不返回。
 //
-// 格式是「类型,值,动作」,动作只能是 fake-ip / real-ip。以 # 开头的行是注释,空行忽略。
-//
-// 切分规则(重要):类型取第一个逗号之前,动作取【最后一个】逗号之后,中间整体是值。
-// 不能用 SplitN(行, ",", 3):DOMAIN-REGEX 的值里合法地含逗号(如 ^a{2,3}$),
-// SplitN 会把正则从第二个逗号处截断,校验通过却渲染出内核看不懂的规则,内核起不来。
-//
-// 本包只依赖标准库,档案校验(profile)与配置渲染(mihomo)共用同一份口径。
+// 注意 blacklist / whitelist 只表达一个方向,也不能逐行指定动作;要混写就用 rule。
+// 三者的语法互不通用:rule 写法放进 blacklist 会被内核当普通域名(多字段直接报错或不生效),
+// 反之亦然,所以保存时必须按各自的语法校验,不能混着收。
 package fakeipfilter
 
 import (
@@ -41,9 +37,38 @@ const (
 	// GEOSITE:引用 geosite 分类。能否用取决于随包数据,渲染时按「未注册则跳过并警告」处理。
 	TypeGeosite = "GEOSITE"
 	TypeRuleSet = "RULE-SET"
+
+	// ModeRule 是逐行带动作的规则模式(默认)。
+	ModeRule = "rule"
+	// ModeBlacklist 是「名单内不返回 fake-ip」的兼容模式。
+	ModeBlacklist = "blacklist"
+	// ModeWhitelist 是「只有名单内返回 fake-ip」的兼容模式。
+	ModeWhitelist = "whitelist"
 )
 
+// NormalizeMode 把界面上传上来的 mode 规整成三个合法值之一;空值按 rule(档案是新建的、或老档案没这个字段)。
+func NormalizeMode(raw string) string {
+	switch strings.ToLower(strings.TrimSpace(raw)) {
+	case ModeBlacklist:
+		return ModeBlacklist
+	case ModeWhitelist:
+		return ModeWhitelist
+	default:
+		return ModeRule
+	}
+}
+
+// ModeOf 取档案里 dns.fakeIpFilter.mode(缺省 rule)。
+func ModeOf(fakeIPFilter map[string]any) string {
+	if fakeIPFilter == nil {
+		return ModeRule
+	}
+	s, _ := fakeIPFilter["mode"].(string)
+	return NormalizeMode(s)
+}
+
 // Entry 是一条通过校验的规则(类型大写、动作小写、域名类的值已转小写)。
+// blacklist / whitelist 模式下 Action 是空的,渲染时不写动作。
 type Entry struct {
 	Line   int // 在用户输入里的行号(从 1 起),给提示用
 	Type   string
@@ -52,7 +77,21 @@ type Entry struct {
 }
 
 // String 返回写进 fake-ip-filter 的那一行。
-func (e Entry) String() string { return e.Type + "," + e.Value + "," + e.Action }
+func (e Entry) String() string {
+	if e.Action == "" {
+		return e.Type + "," + e.Value
+	}
+	return e.Type + "," + e.Value + "," + e.Action
+}
+
+// Marker 返回 blacklist / whitelist 模式下的「域名通配」原始写法(mihomo 语法:+.x / *.x / x)。
+// 这种写法不能拆成「类型,值」,渲染时按原样写回。
+type Marker struct {
+	Line int
+	Raw  string
+}
+
+func (m Marker) String() string { return m.Raw }
 
 // Issue 是定位到某一行的问题或提示。
 type Issue struct {
@@ -64,21 +103,59 @@ func (i Issue) String() string { return fmt.Sprintf("第 %d 行:%s", i.Line, i.M
 
 // Result 是 Parse 的结果。
 type Result struct {
-	Entries    []Entry // 去重后的有效条目,保持用户的行序
-	Errors     []Issue // 写错的行:有任何一条就不该保存
-	Duplicates []Issue // 与更早的行重复、已去掉的行(只是提示)
+	Mode       string
+	Entries    []Entry  // rule 模式:去重后的有效条目,保持用户的行序
+	Markers    []Marker // blacklist / whitelist 模式:域名通配写法,保持行序
+	Errors     []Issue  // 写错的行:有任何一条就不该保存
+	Duplicates []Issue  // 与更早的行重复、已去掉的行(只是提示)
+}
+
+// Lines 返回最终要写进 fake-ip-filter 的行(不含收尾的 MATCH),保持用户顺序。
+func (r Result) Lines() []string {
+	out := make([]string, 0, len(r.Entries)+len(r.Markers))
+	if r.Mode == ModeRule {
+		for _, e := range r.Entries {
+			out = append(out, e.String())
+		}
+		return out
+	}
+	for _, m := range r.Markers {
+		out = append(out, m.String())
+	}
+	return out
 }
 
 var ruleSetTagRe = regexp.MustCompile(`^[A-Za-z0-9._!@-]+$`)
 
-// Parse 解析并校验用户输入的每一行。lines 是文本框按行切开的结果。
+// domainMarkerRe 是 blacklist / whitelist 模式下允许的域名写法:
+//
+//	x.com       精确域名(内核按 trie 解释,等于「x.com 及其子域」)
+//	+.x.com     含自身与所有子域
+//	.x.com      所有子域(不含自身)
+//	*.x.com     Clash 语义:只匹配一级子域
+//	time.*.com  中间通配
+//	*.stun.*.*  混合通配
+//
+// 只收「像域名」的写法:必须含字母数字,不能有空白与逗号(含逗号就是想写 rule 语法)。
+var domainMarkerRe = regexp.MustCompile(`^[A-Za-z0-9_*+.\-]+$`)
+
+// Parse 按 mode 解析并校验用户输入的每一行。lines 是文本框按行切开的结果。
 // 它不检查 RULE-SET 是否已注册(那取决于本次装配用到的规则集,渲染时才知道)。
-func Parse(lines []string) Result {
-	var res Result
+func Parse(mode string, lines []string) Result {
+	res := Result{Mode: NormalizeMode(mode)}
 	if len(lines) > MaxLines {
 		res.Errors = append(res.Errors, Issue{Line: MaxLines + 1, Message: fmt.Sprintf("最多 %d 行(含注释与空行)", MaxLines)})
 		lines = lines[:MaxLines]
 	}
+	if res.Mode == ModeRule {
+		res.parseRule(lines)
+	} else {
+		res.parseDomainMarkers(lines)
+	}
+	return res
+}
+
+func (res *Result) parseRule(lines []string) {
 	first := map[string]int{} // 类型+值 → 第一次出现的行号
 	for i, raw := range lines {
 		lineNo := i + 1
@@ -105,7 +182,48 @@ func Parse(lines []string) Result {
 		first[key] = lineNo
 		res.Entries = append(res.Entries, e)
 	}
-	return res
+}
+
+// parseDomainMarkers 处理 blacklist / whitelist:每行就是一个域名写法,不带动作。
+// 这里刻意不接受 rule 写法——含逗号的行直接报错并提示改用「规则模式」,
+// 免得用户以为写了动作会生效(blacklist 下内核会把整串当域名,静默不命中)。
+func (res *Result) parseDomainMarkers(lines []string) {
+	seen := map[string]int{}
+	for i, raw := range lines {
+		lineNo := i + 1
+		if len(raw) > MaxLineBytes {
+			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: fmt.Sprintf("单行最多 %d 字节", MaxLineBytes)})
+			continue
+		}
+		line := strings.TrimSpace(raw)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if strings.Contains(line, ",") {
+			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "这一行像是「类型,值,动作」的规则写法;当前是域名名单模式,改成「规则模式」才能写动作"})
+			continue
+		}
+		if !domainMarkerRe.MatchString(line) {
+			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "域名只能含字母、数字、_ - . 和通配符 * +"})
+			continue
+		}
+		lower := strings.ToLower(line)
+		if !hasDomainChar(lower) {
+			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "至少要有一个字母或数字"})
+			continue
+		}
+		if at, dup := seen[lower]; dup {
+			res.Duplicates = append(res.Duplicates, Issue{Line: lineNo, Message: fmt.Sprintf("与第 %d 行重复,已去重(保留第 %d 行)", at, at)})
+			continue
+		}
+		seen[lower] = lineNo
+		res.Markers = append(res.Markers, Marker{Line: lineNo, Raw: lower})
+	}
+}
+
+// hasDomainChar 判断去掉通配符后还剩不剩字母数字。
+func hasDomainChar(s string) bool {
+	return strings.TrimSpace(strings.NewReplacer("+", "", "*", "", ".", "", "-", "", "_", "").Replace(s)) != ""
 }
 
 func parseLine(line string) (Entry, error) {
