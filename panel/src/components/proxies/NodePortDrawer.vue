@@ -2,9 +2,8 @@
   <DialogWrapper
     v-model="open"
     :title="$t('nodePortTitle')"
-    modal-class="justify-end"
-    box-class="h-full max-h-none w-full max-w-3xl rounded-none rounded-l-box"
-    content-class="flex min-h-0 flex-1 flex-col gap-0 p-0"
+    box-class="grid! w-full max-w-4xl grid-rows-[auto_minmax(0,max-content)_minmax(12rem,1fr)_auto] max-sm:grid-rows-[auto_minmax(0,max-content)_minmax(16rem,1fr)_auto]"
+    content-class="contents"
   >
     <template #title-right>
       <span class="text-base-content/60 shrink-0 text-xs tabular-nums">
@@ -15,131 +14,144 @@
     <!-- 上半部分:节点端口的全局设置 -->
     <div
       v-if="draft"
-      class="app-card-padding border-base-content/10 grid shrink-0 gap-3 border-b sm:grid-cols-2"
+      class="app-card-padding border-base-content/10 flex shrink-0 flex-col gap-3 border-b"
     >
-      <label class="flex cursor-pointer items-center justify-between gap-3 sm:col-span-2">
-        <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
-        <input
-          v-model="draft.enabled"
-          type="checkbox"
-          class="toggle toggle-sm"
-        >
-      </label>
+      <!-- 总开关:开关紧跟文字,不要两头对齐拉开 -->
+      <div class="flex items-center gap-2">
+        <label class="flex cursor-pointer items-center gap-2">
+          <input
+            v-model="draft.enabled"
+            type="checkbox"
+            class="toggle toggle-sm"
+          >
+          <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
+        </label>
+      </div>
 
       <p
         v-if="!draft.enabled"
-        class="text-base-content/60 text-xs sm:col-span-2"
+        class="text-base-content/60 text-xs"
       >
         {{ $t('nodePortDisabledHint') }}
       </p>
 
       <template v-if="draft.enabled">
-      <p class="text-base-content/60 text-xs sm:col-span-2">
-        {{ $t('nodePortVsShare') }}
-      </p>
+        <p class="text-base-content/60 text-xs">
+          {{ $t('nodePortVsShare') }}
+        </p>
 
-      <label class="flex flex-col gap-1">
-        <span class="text-xs">{{ $t('nodePortListen') }}</span>
-        <select
-          v-model="draft.listen"
-          class="select select-sm w-full"
-        >
-          <option value="127.0.0.1">{{ $t('nodePortListenLocal') }}</option>
-          <option value="0.0.0.0">{{ $t('nodePortListenAny') }}</option>
-        </select>
-      </label>
+        <!-- 监听地址 / 类型 -->
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label class="flex flex-col gap-1">
+            <span class="text-xs">{{ $t('nodePortListen') }}</span>
+            <select
+              v-model="draft.listen"
+              class="select select-sm w-full"
+            >
+              <option value="127.0.0.1">{{ $t('nodePortListenLocal') }}</option>
+              <option value="0.0.0.0">{{ $t('nodePortListenAny') }}</option>
+            </select>
+          </label>
 
-      <label class="flex flex-col gap-1">
-        <span class="text-xs">{{ $t('nodePortType') }}</span>
-        <select
-          v-model="draft.type"
-          class="select select-sm w-full"
-          @change="onTypeChange"
-        >
-          <option value="mixed">mixed</option>
-          <option value="http">http</option>
-          <option value="socks">socks</option>
-        </select>
-      </label>
-
-      <label class="flex flex-col gap-1">
-        <span class="text-xs">{{ $t('nodePortStartPort') }}</span>
-        <input
-          v-model.number="startPort"
-          type="number"
-          :min="START_PORT_MIN"
-          :max="START_PORT_MAX"
-          class="input input-sm w-full tabular-nums"
-          :class="{ 'input-error': !startPortOk }"
-          @blur="applyStartPort"
-        >
-      </label>
-
-      <label class="flex cursor-pointer items-center justify-between gap-3">
-        <span class="text-xs">{{ $t('nodePortUdp') }}</span>
-        <input
-          v-model="draft.udp"
-          type="checkbox"
-          class="toggle toggle-xs"
-        >
-      </label>
-
-      <div class="text-base-content/60 flex items-center text-xs sm:col-span-2">
-        <span :class="startPortOk ? '' : 'text-error'">
-          {{ $t('nodePortStartPortHint', { from: startPort, to: portRangeTo }) }}
-        </span>
-      </div>
-
-      <!-- 监听非本机:警告 + 认证区 -->
-      <template v-if="draft.listen === '0.0.0.0'">
-        <div class="alert alert-warning py-2 text-xs sm:col-span-2">
-          {{ $t('nodePortOpenWarning') }}
+          <label class="flex flex-col gap-1">
+            <span class="text-xs">{{ $t('nodePortType') }}</span>
+            <select
+              v-model="draft.type"
+              class="select select-sm w-full"
+              @change="onTypeChange"
+            >
+              <option value="mixed">mixed</option>
+              <option value="http">http</option>
+              <option value="socks">socks</option>
+            </select>
+          </label>
         </div>
-        <div class="flex flex-col gap-2 sm:col-span-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-medium">{{ $t('nodePortAuth') }}</span>
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs"
-              @click="addUser"
-            >
-              <PlusIcon class="h-3.5 w-3.5" />
-              {{ $t('nodePortAddUser') }}
-            </button>
-          </div>
-          <p
-            v-if="!draft.users.length"
-            class="text-base-content/50 text-xs"
-          >
-            {{ $t('nodePortAuthRequired') }}
-          </p>
-          <div
-            v-for="(u, i) in draft.users"
-            :key="i"
-            class="flex items-center gap-2"
-          >
+
+        <!-- 起始端口 + 说明图标,右侧 UDP 开关:同一行,底对齐 -->
+        <div class="flex items-end gap-3">
+          <label class="flex flex-col gap-1">
+            <span class="text-xs">{{ $t('nodePortStartPort') }}</span>
+            <div class="flex items-center gap-1">
+              <input
+                v-model.number="startPort"
+                type="number"
+                :min="START_PORT_MIN"
+                :max="START_PORT_MAX"
+                class="input input-sm w-28 tabular-nums"
+                :class="{ 'input-error': !startPortOk }"
+                @blur="applyStartPort"
+              >
+              <button
+                v-tip="$t('nodePortStartPortTip', { from: START_PORT_MIN, to: START_PORT_MAX })"
+                type="button"
+                class="app-compact-action btn btn-ghost btn-circle btn-xs shrink-0"
+                :aria-label="$t('nodePortStartPortTip', { from: START_PORT_MIN, to: START_PORT_MAX })"
+              >
+                <InformationCircleIcon class="h-4 w-4" />
+              </button>
+            </div>
+          </label>
+
+          <label class="mb-2 ml-auto flex cursor-pointer items-center gap-2">
+            <span class="text-xs">{{ $t('nodePortUdp') }}</span>
             <input
-              v-model="u.username"
-              class="input input-sm min-w-0 flex-1"
-              :placeholder="$t('nodePortUsername')"
+              v-model="draft.udp"
+              type="checkbox"
+              class="toggle toggle-sm"
             >
-            <input
-              v-model="u.password"
-              type="text"
-              class="input input-sm min-w-0 flex-1"
-              :placeholder="$t('nodePortPassword')"
-            >
-            <button
-              type="button"
-              class="btn btn-ghost btn-square btn-sm shrink-0 hover:text-error"
-              :aria-label="$t('delete')"
-              @click="draft.users.splice(i, 1)"
-            >
-              <TrashIcon class="h-4 w-4" />
-            </button>
-          </div>
+          </label>
         </div>
-      </template>
+
+        <!-- 监听非本机:警告 + 认证区 -->
+        <template v-if="draft.listen === '0.0.0.0'">
+          <div class="alert alert-warning py-2 text-xs">
+            {{ $t('nodePortOpenWarning') }}
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium">{{ $t('nodePortAuth') }}</span>
+              <button
+                type="button"
+                class="btn btn-ghost btn-xs"
+                @click="addUser"
+              >
+                <PlusIcon class="h-3.5 w-3.5" />
+                {{ $t('nodePortAddUser') }}
+              </button>
+            </div>
+            <p
+              v-if="!draft.users.length"
+              class="text-base-content/50 text-xs"
+            >
+              {{ $t('nodePortAuthRequired') }}
+            </p>
+            <div
+              v-for="(u, i) in draft.users"
+              :key="i"
+              class="flex items-center gap-2"
+            >
+              <input
+                v-model="u.username"
+                class="input input-sm min-w-0 flex-1"
+                :placeholder="$t('nodePortUsername')"
+              >
+              <input
+                v-model="u.password"
+                type="text"
+                class="input input-sm min-w-0 flex-1"
+                :placeholder="$t('nodePortPassword')"
+              >
+              <button
+                type="button"
+                class="btn btn-ghost btn-square btn-sm shrink-0 hover:text-error"
+                :aria-label="$t('delete')"
+                @click="draft.users.splice(i, 1)"
+              >
+                <TrashIcon class="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </template>
       </template>
     </div>
 
@@ -162,11 +174,13 @@
             class="input input-xs w-full"
             :placeholder="$t('search')"
           >
-          <SubscriptionFilter
-            :model-value="memberSub"
-            :options="subscriptionOptions"
-            class="w-full"
-            @update:model-value="onSubFilter"
+          <BulkPick
+            :subscription="memberSub"
+            :subscriptions="subscriptionNames"
+            @select-all="tickAllAvailable"
+            @invert="tickInvertAvailable"
+            @clear="tickNoneAvailable"
+            @update:subscription="onSubFilter"
           />
         </div>
         <div class="min-h-0 overflow-y-auto overscroll-contain">
@@ -243,10 +257,18 @@
 
       <!-- 右:已转换的节点端口。只留「名称 · 类型 · 端口」三项,与参考一致 -->
       <div class="grid min-h-0 min-w-0 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)] overflow-hidden rounded-lg border border-base-content/10">
-        <div class="border-base-content/10 flex min-h-0 items-center gap-2 border-b px-2 py-1.5">
+        <div class="border-base-content/10 flex min-h-0 flex-col gap-1 border-b px-2 py-1.5 [&>*]:shrink-0">
           <span class="text-xs font-medium whitespace-nowrap">
             {{ $t('nodePortSelected') }} ({{ rows.length }})
           </span>
+          <BulkPick
+            :subscription="selectedSub"
+            :subscriptions="selectedSubNames"
+            @select-all="tickAllRows"
+            @invert="tickInvertRows"
+            @clear="tickNoneRows"
+            @update:subscription="(v: string[]) => (selectedSub = v)"
+          />
         </div>
         <div class="min-h-0 overflow-y-auto overscroll-contain">
           <p
@@ -332,10 +354,16 @@
 import type { OpenboxNodePortEntry, OpenboxNodePorts } from '@/api/openbox'
 import { fetchNodeGroups, saveProfile } from '@/api/openbox'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
-import SubscriptionFilter from '@/components/subscription/SubscriptionFilter.vue'
+import BulkPick from '@/components/subscription/BulkPick.vue'
 import { showNotification } from '@/helper/notification'
 import { proxyMap } from '@/store/proxies'
-import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  InformationCircleIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@heroicons/vue/24/outline'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -371,6 +399,8 @@ const allNodes = ref<NodeItem[]>([])
 const filter = ref('')
 const memberSub = ref<string[]>([])
 const checkedAvailable = ref<string[]>([])
+// 右栏的订阅筛选(只列已选条目涉及的订阅)
+const selectedSub = ref<string[]>([])
 const saving = ref(false)
 const dirty = ref(false)
 const errorText = ref('')
@@ -588,6 +618,35 @@ const moveLeft = () => {
 const removeRow = (tag: string) => {
   rows.value = rows.value.filter((r) => r.tag !== tag)
 }
+
+// 左栏:全选 / 反选 / 清空(作用于当前筛选出来的那批)
+const tickAllAvailable = () => {
+  checkedAvailable.value = filteredAvailable.value.map((n) => n.name)
+}
+const tickInvertAvailable = () => {
+  const cur = new Set(checkedAvailable.value)
+  checkedAvailable.value = filteredAvailable.value.map((n) => n.name).filter((n) => !cur.has(n))
+}
+const tickNoneAvailable = () => { checkedAvailable.value = [] }
+
+// 右栏:全选 / 反选 / 清空
+const tickAllRows = () => { rows.value.forEach((r) => { r.checked = true }) }
+const tickInvertRows = () => { rows.value.forEach((r) => { r.checked = !r.checked }) }
+const tickNoneRows = () => { rows.value.forEach((r) => { r.checked = false }) }
+
+// BulkPick 要的是订阅名数组(不带 sub: 前缀)
+const subscriptionNames = computed(() =>
+  subscriptionOptions.value.map((o: { value: string; label: string }) => o.label),
+)
+// 右栏:已选条目涉及的订阅(去重)
+const selectedSubNames = computed(() => {
+  const used = new Set(rows.value.map((r) => r.tag))
+  const seen: string[] = []
+  for (const n of allNodes.value) {
+    if (used.has(n.name) && n.subscription && !seen.includes(n.subscription)) seen.push(n.subscription)
+  }
+  return seen
+})
 
 const validate = (): string => {
   const d = draft.value

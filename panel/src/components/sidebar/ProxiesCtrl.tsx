@@ -298,7 +298,7 @@ export default defineComponent({
         <>
           <button
             class={[
-              'btn btn-circle btn-sm',
+              'btn btn-sm app-inline-gap',
               nodePorts.value?.enabled && 'text-success',
             ]}
             aria-label={nodePorts.value?.enabled ? t('nodePortOn') : t('nodePortOff')}
@@ -312,6 +312,7 @@ export default defineComponent({
             onClick={() => (nodePortOpen.value = true)}
           >
             <LinkIcon class="h-4 w-4" />
+            <span class="max-sm:hidden">{t('nodePort')}</span>
           </button>
           <NodePortDrawer
             v-model={nodePortOpen.value}
