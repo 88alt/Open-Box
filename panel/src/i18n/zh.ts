@@ -510,7 +510,7 @@ const zh: LANG_MESSAGE = {
   nodePortOnWithCount: '节点端口：已启用 {count} 个',
   nodePortOffHint: '节点端口未启用，点击设置',
   nodePortDisabledHint: '未启用时不会写入配置。',
-  nodePortVsShare: '与「共享网络」不同：「节点端口」绑定具体节点，流量直连该节点、绕过所有分流；共享网络走完整分流策略。',
+  nodePortVsShare: '与「共享网络」不同，「节点端口」绑定具体节点，流量直连该节点、绕过所有分流；共享网络走完整分流策略。',
   nodePortListen: '监听地址',
   nodePortListenLocal: '127.0.0.1（仅本机）',
   nodePortListenAny: '0.0.0.0（局域网可访问）',

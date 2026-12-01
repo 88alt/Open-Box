@@ -511,7 +511,7 @@ const zhTW: LANG_MESSAGE = {
   nodePortOnWithCount: '節點連接埠：已啟用 {count} 個',
   nodePortOffHint: '節點連接埠未啟用，點擊設定',
   nodePortDisabledHint: '未啟用時不會寫入設定。',
-  nodePortVsShare: '與「共享網路」不同：「節點連接埠」綁定具體節點，流量直連該節點、繞過所有分流；共享網路走完整分流策略。',
+  nodePortVsShare: '與「共享網路」不同，「節點連接埠」綁定具體節點，流量直連該節點、繞過所有分流；共享網路走完整分流策略。',
   nodePortListen: '監聽位址',
   nodePortListenLocal: '127.0.0.1（僅本機）',
   nodePortListenAny: '0.0.0.0（區域網路可存取）',

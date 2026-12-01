@@ -77,7 +77,7 @@
                 type="number"
                 :min="START_PORT_MIN"
                 :max="START_PORT_MAX"
-                class="input input-sm w-28 tabular-nums"
+                class="input input-sm w-28 pe-5 tabular-nums"
                 :class="{ 'input-error': !startPortOk }"
                 @blur="applyStartPort"
               >
@@ -167,13 +167,15 @@
             <span class="text-xs font-medium whitespace-nowrap">
               {{ $t('nodePortAllNodes') }} ({{ availableNodes.length }})
             </span>
+            <div class="relative min-w-0 flex-1">
+              <input
+                v-model="filter"
+                type="text"
+                class="input input-xs join-item w-full"
+                :placeholder="$t('groupMemberFilter')"
+              >
+            </div>
           </div>
-          <input
-            v-model="filter"
-            type="text"
-            class="input input-xs w-full"
-            :placeholder="$t('search')"
-          >
           <BulkPick
             :subscription="memberSub"
             :subscriptions="subscriptionNames"
@@ -193,8 +195,7 @@
           <label
             v-for="item in filteredAvailable"
             :key="item.name"
-            class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm"
-            :class="rowTags.has(item.name) && 'bg-base-200/40'"
+            class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
           >
             <input
               v-model="checkedAvailable"
@@ -217,7 +218,7 @@
             <button
               type="button"
               class="btn btn-ghost btn-xs shrink-0 px-1"
-              :title="rowTags.has(item.name) ? $t('nodePortMoveLeft') : $t('nodePortMoveRight')"
+              v-tip="rowTags.has(item.name) ? $t('groupMoveLeft') : $t('groupMoveRight')"
               @click.prevent="toggleOne(item.name)"
             >
               <ChevronLeftIcon
@@ -239,7 +240,7 @@
           type="button"
           class="btn btn-sm btn-square"
           :disabled="!checkedAvailable.length"
-          :title="$t('nodePortMoveRight')"
+          v-tip="$t('groupMoveRight')"
           @click="moveRight"
         >
           <ChevronRightIcon class="h-4 w-4 max-md:rotate-90" />
@@ -248,7 +249,7 @@
           type="button"
           class="btn btn-sm btn-square"
           :disabled="!checkedRows.length"
-          :title="$t('nodePortMoveLeft')"
+          v-tip="$t('groupMoveLeft')"
           @click="moveLeft"
         >
           <ChevronLeftIcon class="h-4 w-4 max-md:-rotate-90" />
@@ -258,9 +259,19 @@
       <!-- 右:已转换的节点端口。只留「名称 · 类型 · 端口」三项,与参考一致 -->
       <div class="grid min-h-0 min-w-0 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)] overflow-hidden rounded-lg border border-base-content/10">
         <div class="border-base-content/10 flex min-h-0 flex-col gap-1 border-b px-2 py-1.5 [&>*]:shrink-0">
-          <span class="text-xs font-medium whitespace-nowrap">
-            {{ $t('nodePortSelected') }} ({{ rows.length }})
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium whitespace-nowrap">
+              {{ $t('nodePortSelected') }} ({{ rows.length }})
+            </span>
+            <div class="relative min-w-0 flex-1">
+              <input
+                v-model="selectedFilter"
+                type="text"
+                class="input input-xs join-item w-full"
+                :placeholder="$t('groupMemberFilter')"
+              >
+            </div>
+          </div>
           <BulkPick
             :subscription="selectedSub"
             :subscriptions="selectedSubNames"
@@ -272,21 +283,29 @@
         </div>
         <div class="min-h-0 overflow-y-auto overscroll-contain">
           <p
-            v-if="!rows.length"
+            v-if="!filteredRows.length"
             class="text-base-content/50 p-3 text-center text-xs"
           >
-            {{ $t('nodePortEmpty') }}
+            {{ rows.length ? $t('groupNoSelected') : $t('nodePortEmpty') }}
           </p>
-          <div
-            v-for="row in rows"
+          <label
+            v-for="row in filteredRows"
             :key="row.tag"
-            class="hover:bg-base-200/50 border-base-content/5 flex items-center gap-2 border-b px-2 py-1.5 text-sm last:border-b-0"
+            class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-3 py-1.5 text-left text-sm"
           >
             <input
               v-model="row.checked"
               type="checkbox"
               class="checkbox checkbox-xs shrink-0"
             >
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs shrink-0 px-1"
+              v-tip="$t('groupMoveLeft')"
+              @click.prevent="removeRow(row.tag)"
+            >
+              <ChevronLeftIcon class="text-base-content/30 h-4 w-4" />
+            </button>
             <span
               class="min-w-0 flex-1 truncate"
               :title="row.tag"
@@ -303,15 +322,7 @@
               :class="{ 'input-error': !isPortOk(row) }"
               @blur="normalizePort(row)"
             >
-            <button
-              type="button"
-              class="btn btn-ghost btn-xs shrink-0 px-1"
-              :title="$t('nodePortMoveLeft')"
-              @click.prevent="removeRow(row.tag)"
-            >
-              <ChevronLeftIcon class="text-base-content/30 h-4 w-4" />
-            </button>
-          </div>
+          </label>
         </div>
       </div>
     </div>
@@ -397,6 +408,8 @@ const draft = ref<{
 const rows = ref<Row[]>([])
 const allNodes = ref<NodeItem[]>([])
 const filter = ref('')
+// 右栏的名称过滤
+const selectedFilter = ref('')
 const memberSub = ref<string[]>([])
 const checkedAvailable = ref<string[]>([])
 // 右栏的订阅筛选(只列已选条目涉及的订阅)
@@ -435,6 +448,8 @@ watch([open, () => props.nodePorts], ([v]) => {
   startPort.value = ports.length ? Math.min(...ports) : DEFAULT_PORT
   markMissing()
   filter.value = ''
+  selectedFilter.value = ''
+  selectedSub.value = []
   memberSub.value = []
   checkedAvailable.value = []
   errorText.value = ''
@@ -500,6 +515,18 @@ const filteredAvailable = computed(() => {
   return availableNodes.value.filter((n) => {
     if (q && !n.name.toLowerCase().includes(q)) return false
     if (subs.length && !subs.includes(n.subscription)) return false
+    return true
+  })
+})
+
+// 右栏:按名称和订阅过滤后看到的那批(全选 / 反选 / 清空只作用于它)
+const filteredRows = computed(() => {
+  const q = selectedFilter.value.trim().toLowerCase()
+  const subs = selectedSub.value.map((v) => (v.startsWith('sub:') ? v.slice(4) : v))
+  const subOf = new Map(allNodes.value.map((n) => [n.name, n.subscription]))
+  return rows.value.filter((r) => {
+    if (q && !r.tag.toLowerCase().includes(q)) return false
+    if (subs.length && !subs.includes(subOf.get(r.tag) ?? '')) return false
     return true
   })
 })
@@ -630,8 +657,8 @@ const tickInvertAvailable = () => {
 const tickNoneAvailable = () => { checkedAvailable.value = [] }
 
 // 右栏:全选 / 反选 / 清空
-const tickAllRows = () => { rows.value.forEach((r) => { r.checked = true }) }
-const tickInvertRows = () => { rows.value.forEach((r) => { r.checked = !r.checked }) }
+const tickAllRows = () => { filteredRows.value.forEach((r) => { r.checked = true }) }
+const tickInvertRows = () => { filteredRows.value.forEach((r) => { r.checked = !r.checked }) }
 const tickNoneRows = () => { rows.value.forEach((r) => { r.checked = false }) }
 
 // BulkPick 要的是订阅名数组(不带 sub: 前缀)
