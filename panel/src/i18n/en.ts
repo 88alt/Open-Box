@@ -570,6 +570,7 @@ const en = {
   nodePortUdp: 'UDP',
   nodePortStartPortHint: 'Ports start at {port} and increase; each can be edited',
   nodePortSelected: 'Converted',
+  nodePortJoined: 'Added',
   nodePortMoveRight: 'Add',
   nodePortMoveLeft: 'Remove',
   nodePortRowEnabled: 'Enable this entry',

@@ -155,6 +155,7 @@
             v-for="item in filteredAvailable"
             :key="item.name"
             class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm"
+            :class="rowTags.has(item.name) && 'bg-base-200/40'"
           >
             <input
               v-model="checkedAvailable"
@@ -162,18 +163,32 @@
               class="checkbox checkbox-xs shrink-0"
               :value="item.name"
             >
-            <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
             <span
-              v-if="item.subscription"
+              class="min-w-0 flex-1 truncate"
+              :class="rowTags.has(item.name) ? 'text-base-content/70' : ''"
+            >{{ item.name }}</span>
+            <span
+              v-if="rowTags.has(item.name)"
+              class="badge badge-success badge-outline badge-xs shrink-0"
+            >{{ $t('nodePortJoined') }}</span>
+            <span
+              v-else-if="item.subscription"
               class="badge badge-ghost badge-xs shrink-0"
             >{{ item.subscription }}</span>
             <button
               type="button"
               class="btn btn-ghost btn-xs shrink-0 px-1"
-              :title="$t('nodePortMoveRight')"
-              @click.prevent="addOne(item.name)"
+              :title="rowTags.has(item.name) ? $t('nodePortMoveLeft') : $t('nodePortMoveRight')"
+              @click.prevent="toggleOne(item.name)"
             >
-              <ChevronRightIcon class="text-base-content/30 h-4 w-4" />
+              <ChevronLeftIcon
+                v-if="rowTags.has(item.name)"
+                class="text-base-content/30 h-4 w-4"
+              />
+              <ChevronRightIcon
+                v-else
+                class="text-base-content/30 h-4 w-4"
+              />
             </button>
           </label>
         </div>
@@ -296,7 +311,7 @@ import SubscriptionFilter from '@/components/subscription/SubscriptionFilter.vue
 import { showNotification } from '@/helper/notification'
 import { proxyMap } from '@/store/proxies'
 import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const open = defineModel<boolean>({ default: false })
@@ -365,6 +380,29 @@ watch([open, () => props.nodePorts], ([v]) => {
   void loadNodes()
 })
 
+// 左栏要跟着订阅走:抽屉开着期间定时重拉节点清单(订阅那边更新,这里实时同步)。
+// 注意只刷新【左栏的候选】,绝不动 rows —— 右边是已保存的 listeners,保存后必须固定不变,
+// 否则订阅一变下游端口对应的节点 IP 就跟着变,用户没法控制。
+let syncTimer: ReturnType<typeof setInterval> | undefined
+const stopSync = () => {
+  if (syncTimer) {
+    clearInterval(syncTimer)
+    syncTimer = undefined
+  }
+}
+
+watch(open, (v) => {
+  stopSync()
+  if (!v) return
+  // 与订阅列表的长轮询错开,不抢同一个节奏
+  syncTimer = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return
+    void loadNodes()
+  }, 10_000)
+})
+
+onUnmounted(stopSync)
+
 // 节点名在当前内核里找不到 = 疑似改名或被删。保留条目和端口号,只做提示。
 const markMissing = () => {
   const known = new Set(Object.keys(proxyMap.value))
@@ -387,11 +425,12 @@ const subscriptionOptions = computed(() => {
   return seen.map((name) => ({ value: `sub:${name}`, label: name }))
 })
 
-// 左边:所有节点里、还没被右边占用的
-const availableNodes = computed(() => {
-  const taken = new Set(rows.value.map((r) => r.tag))
-  return allNodes.value.filter((n) => !taken.has(n.name))
-})
+// 左边:所有订阅节点,【包含】已转换的那些(左右是一一对应的关系)。
+// 已转换的显示为已加入状态,而不是从左边消失——否则看不出这个节点对应哪条 listener。
+const availableNodes = computed(() => allNodes.value)
+
+// 已转换的节点名。用于在左栏标出「已加入」并把搬运箭头换成移除。
+const rowTags = computed(() => new Set(rows.value.map((r) => r.tag)))
 
 const filteredAvailable = computed(() => {
   const q = filter.value.trim().toLowerCase()
@@ -446,6 +485,15 @@ const moveRight = () => {
   }
   checkedAvailable.value = []
   dirty.value = true
+}
+
+// 左栏单条的加入 / 移除(已转换的显示为移除)
+const toggleOne = (name: string) => {
+  if (rowTags.value.has(name)) {
+    removeRow(name)
+    return
+  }
+  addOne(name)
 }
 
 const addOne = (name: string) => {

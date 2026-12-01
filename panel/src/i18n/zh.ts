@@ -550,6 +550,7 @@ const zh: LANG_MESSAGE = {
   nodePortUdp: 'UDP',
   nodePortStartPortHint: '端口从 {port} 起依次分配，可逐条修改',
   nodePortSelected: '已转换',
+  nodePortJoined: '已加入',
   nodePortMoveRight: '加入',
   nodePortMoveLeft: '移出',
   nodePortRowEnabled: '启用这条',
