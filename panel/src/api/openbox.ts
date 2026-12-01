@@ -275,8 +275,30 @@ export interface OpenboxChainProxy {
   node?: { type: string; server: string; port: number }
 }
 
+// 节点端口的一条:把某个节点单独暴露成一个本地端口,流量直连该节点、绕过所有分流。
+// tag 是节点名(内核出站名,全局唯一);port 一旦分配就持久保存,不随列表顺序重算。
+export interface OpenboxNodePortEntry {
+  tag: string
+  port: number
+  enabled: boolean
+}
+
+// 节点端口(档案 nodePorts)。与「共享网络」不同:共享网络走完整分流策略,这里绑定具体节点。
+export interface OpenboxNodePorts {
+  enabled: boolean
+  // 监听地址。127.0.0.1 只本机;0.0.0.0 局域网可访问,此时认证必填
+  listen: string
+  type: 'mixed' | 'socks' | 'http'
+  udp: boolean
+  // mihomo 的 listener 没有按来源 IP 限制的字段,开放到局域网必须靠认证
+  users?: { username: string; password: string }[]
+  entries: OpenboxNodePortEntry[]
+}
+
 export interface OpenboxProfile {
   updates?: OpenboxUpdatePlans
+  // 节点端口
+  nodePorts?: OpenboxNodePorts
   servers?: OpenboxServer[]
   clientRoutes?: OpenboxClientRoute[]
   chainProxies?: OpenboxChainProxy[]
