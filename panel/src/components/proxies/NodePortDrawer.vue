@@ -19,12 +19,12 @@
       <!-- 总开关:开关紧跟文字,不要两头对齐拉开 -->
       <div class="flex items-center gap-2">
         <label class="flex cursor-pointer items-center gap-2">
+          <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
           <input
             v-model="draft.enabled"
             type="checkbox"
             class="toggle toggle-sm"
           >
-          <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
         </label>
       </div>
 
