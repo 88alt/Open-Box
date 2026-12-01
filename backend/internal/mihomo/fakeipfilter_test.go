@@ -134,7 +134,7 @@ func TestUserFakeIPFilterSkipsUnusableRuleSetsWithWarnings(t *testing.T) {
 func TestUserFakeIPFilterSkipsInvalidLines(t *testing.T) {
 	entries := []any{
 		"MATCH,real-ip",
-		"GEOSITE,private,real-ip",
+		"DOMAIN-WILDCARD,***,real-ip",
 		"DOMAIN,ok.com,real-ip",
 		"DOMAIN-REGEX,(bad,real-ip",
 	}
@@ -143,7 +143,7 @@ func TestUserFakeIPFilterSkipsInvalidLines(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := strings.Join(fakeIPFilterOf(t, r), "\n")
-	if strings.Contains(got, "GEOSITE") || strings.Contains(got, "(bad") || strings.Count(got, "MATCH") != 1 {
+	if strings.Contains(got, "***") || strings.Contains(got, "(bad") || strings.Count(got, "MATCH") != 1 {
 		t.Errorf("非法行被写进去了:\n%s", got)
 	}
 	if !strings.Contains(got, "DOMAIN,ok.com,real-ip") {

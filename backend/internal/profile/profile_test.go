@@ -156,7 +156,7 @@ func TestCheck(t *testing.T) {
 		{"不进 FakeIP 缺动作", `{"dns":{"fakeIpFilter":{"entries":["DOMAIN,a.com"]}}}`, "格式应为"},
 		{"不进 FakeIP 动作非法", `{"dns":{"fakeIpFilter":{"entries":["DOMAIN,a.com,block"]}}}`, "动作只能是"},
 		{"不进 FakeIP 不许写 MATCH", `{"dns":{"fakeIpFilter":{"entries":["MATCH,x,real-ip"]}}}`, "MATCH"},
-		{"不进 FakeIP 暂不支持 GEOSITE", `{"dns":{"fakeIpFilter":{"entries":["GEOSITE,private,real-ip"]}}}`, "GEOSITE"},
+		{"不进 FakeIP 通配类型非法形态", `{"dns":{"fakeIpFilter":{"entries":["DOMAIN-WILDCARD,***,real-ip"]}}}`, "通配符"},
 		{"不进 FakeIP 不许 IP 类", `{"dns":{"fakeIpFilter":{"entries":["IP-CIDR,1.1.1.0/24,real-ip"]}}}`, "IP 类"},
 		{"不进 FakeIP 正则编不过", `{"dns":{"fakeIpFilter":{"entries":["DOMAIN-REGEX,(x,real-ip"]}}}`, "无法编译"},
 		{"不进 FakeIP 报错带行号", `{"dns":{"fakeIpFilter":{"entries":["DOMAIN,a.com,real-ip","# c","DOMAIN,b.com,zzz"]}}}`, "第 3 行"},

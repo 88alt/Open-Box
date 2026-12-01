@@ -35,7 +35,12 @@ const (
 	TypeDomainSuffix  = "DOMAIN-SUFFIX"
 	TypeDomainKeyword = "DOMAIN-KEYWORD"
 	TypeDomainRegex   = "DOMAIN-REGEX"
-	TypeRuleSet       = "RULE-SET"
+	// DOMAIN-WILDCARD:glob 匹配(* 匹配零或多个字符、可跨点,? 匹配一个字符)。
+	// 这是把 blacklist 语法里的 *.x / time.*.com 转到 rule 模式时唯一能保住通配语义的类型。
+	TypeDomainWildcard = "DOMAIN-WILDCARD"
+	// GEOSITE:引用 geosite 分类。能否用取决于随包数据,渲染时按「未注册则跳过并警告」处理。
+	TypeGeosite = "GEOSITE"
+	TypeRuleSet = "RULE-SET"
 )
 
 // Entry 是一条通过校验的规则(类型大写、动作小写、域名类的值已转小写)。
@@ -147,17 +152,26 @@ func parseLine(line string) (Entry, error) {
 		return Entry{Type: typ, Value: value, Action: action}, nil
 	case "MATCH":
 		return Entry{}, fmt.Errorf("不能写 MATCH(收尾的 MATCH 由系统生成)")
-	case "GEOSITE":
-		return Entry{}, fmt.Errorf("暂不支持 GEOSITE(随包数据是 .srs 规则集,内核读不到 geosite.dat);请改用 RULE-SET")
-	case "DOMAIN-WILDCARD":
-		return Entry{}, fmt.Errorf("暂不支持 DOMAIN-WILDCARD(内核是否支持尚未核实)")
+	case TypeDomainWildcard:
+		// glob 语义:* 匹配零或多个字符(可跨点),? 匹配一个字符。
+		// 值原样保留——改写成别的类型会改变匹配范围。
+		if err := validateWildcard(value); err != nil {
+			return Entry{}, err
+		}
+		return Entry{Type: typ, Value: strings.ToLower(value), Action: action}, nil
+	case TypeGeosite:
+		// geosite 分类名。能否真正加载取决于随包数据,渲染时兜底(未注册则跳过并警告)。
+		if !ruleSetTagRe.MatchString(value) || strings.Contains(value, "..") {
+			return Entry{}, fmt.Errorf("geosite 分类名只能含字母、数字和 ._!@-")
+		}
+		return Entry{Type: typ, Value: value, Action: action}, nil
 	case "":
 		return Entry{}, fmt.Errorf("类型不能为空")
 	}
 	if strings.HasPrefix(typ, "IP-") || strings.HasPrefix(typ, "SRC-IP") || typ == "GEOIP" {
 		return Entry{}, fmt.Errorf("不支持 IP 类规则(%s),fake-ip-filter 只匹配域名", typ)
 	}
-	return Entry{}, fmt.Errorf("不支持的类型 %q;可用:DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / RULE-SET", typ)
+	return Entry{}, fmt.Errorf("不支持的类型 %q;可用:DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / DOMAIN-WILDCARD / GEOSITE / RULE-SET", typ)
 }
 
 // normalizeHost:去空白、转小写、去末尾的点;标签只认字母数字和 _ -(不能以 - 开头 / 结尾)。
@@ -192,4 +206,15 @@ func validLabel(label string) bool {
 		return false
 	}
 	return true
+}
+
+// validateWildcard 校验 DOMAIN-WILDCARD 的值:至少要有一个非通配字符,不能有空白或逗号。
+func validateWildcard(value string) error {
+	if strings.ContainsAny(value, " ,	") {
+		return fmt.Errorf("值不能含逗号或空白")
+	}
+	if strings.TrimSpace(strings.NewReplacer("*", "", "?", "").Replace(value)) == "" {
+		return fmt.Errorf("值不能只有通配符")
+	}
+	return nil
 }

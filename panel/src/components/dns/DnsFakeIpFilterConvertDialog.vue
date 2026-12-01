@@ -41,6 +41,21 @@
       </div>
 
       <div
+        v-if="result.wide.length"
+        class="flex flex-col gap-1"
+      >
+        <div class="text-info text-xs font-medium">
+          {{ $t('dnsFakeIpFilterConvertWide', { count: result.wide.length }) }}
+        </div>
+        <p class="text-base-content/50 text-xs">
+          {{ $t('dnsFakeIpFilterConvertWideHint') }}
+        </p>
+        <pre
+          class="bg-base-200 max-h-40 overflow-auto rounded-lg p-2 font-mono text-xs leading-5"
+        >{{ result.wide.map((w) => `${w.text}  →  ${w.rule}`).join('\n') }}</pre>
+      </div>
+
+      <div
         v-if="result.manual.length"
         class="flex flex-col gap-1"
       >
@@ -71,7 +86,7 @@
         <button
           type="button"
           class="btn btn-primary btn-sm"
-          :disabled="!result.converted.length"
+          :disabled="!result.converted.length && !result.wide.length"
           @click="append"
         >
           {{ $t('dnsFakeIpFilterConvertAppend') }}
@@ -99,7 +114,7 @@ watch(open, (isOpen) => {
 })
 
 const append = () => {
-  emit('append', result.value.converted)
+  emit('append', [...result.value.converted, ...result.value.wide.map((w) => w.rule)])
   open.value = false
 }
 </script>

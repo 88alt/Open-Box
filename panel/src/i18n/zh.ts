@@ -1701,6 +1701,8 @@ const zh: LANG_MESSAGE = {
     '只转换有精确对应的两种：+.x 转成 DOMAIN-SUFFIX,x；x 转成 DOMAIN,x。其余写法含义不同，需要手动改写。',
   dnsFakeIpFilterConvertDone: '已精确转换（{count} 条，可追加）',
   dnsFakeIpFilterConvertNone: '没有可以精确转换的行。',
+  dnsFakeIpFilterConvertWide: '范围略宽 {count} 条（可一并追加）',
+  dnsFakeIpFilterConvertWideHint: '这些行含 * 通配。rule 模式的 DOMAIN-WILDCARD 里 * 可跨点，会比原来的「一级子域」多盖几层。方向都是「更多域名不进 FakeIP」，通常无害；不想接受就手动删掉。',
   dnsFakeIpFilterConvertManual: '需手动改写（{count} 行）',
   dnsFakeIpFilterConvertAppend: '追加到文本框',
   dnsFakeIpFilterConvertReason_wildcardOne: '*.x 只匹配一级子域、不含 x 本身，没有精确对应的 rule 写法。',

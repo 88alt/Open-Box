@@ -1779,6 +1779,8 @@ const en = {
     'Only the two exact equivalents are converted: +.x becomes DOMAIN-SUFFIX,x and x becomes DOMAIN,x. Other forms mean something different and must be rewritten by hand.',
   dnsFakeIpFilterConvertDone: 'Converted exactly ({count}, ready to append)',
   dnsFakeIpFilterConvertNone: 'Nothing here can be converted exactly.',
+  dnsFakeIpFilterConvertWide: '{count} slightly wider (can append too)',
+  dnsFakeIpFilterConvertWideHint: 'Lines with * use DOMAIN-WILDCARD in rule mode, where * can cross dots and cover more levels than the original single-label match. It only means more domains stay off FakeIP, which is usually harmless; delete them manually if unwanted.',
   dnsFakeIpFilterConvertManual: 'Rewrite by hand ({count})',
   dnsFakeIpFilterConvertAppend: 'Append to the box',
   dnsFakeIpFilterConvertReason_wildcardOne: '*.x matches one subdomain level and not x itself; there is no exact rule form.',

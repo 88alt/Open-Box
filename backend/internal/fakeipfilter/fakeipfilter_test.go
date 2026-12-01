@@ -63,13 +63,15 @@ func TestParseRegexWithCommaKeepsWholeValue(t *testing.T) {
 
 func TestParseRejects(t *testing.T) {
 	cases := map[string]string{
-		"DOMAIN,example.com":                  "格式",
-		"DOMAIN,example.com,block":            "动作",
-		"DOMAIN,,real-ip":                     "为空",
-		"MATCH,real-ip":                       "格式",
-		"MATCH,x,real-ip":                     "MATCH",
-		"GEOSITE,private,real-ip":             "GEOSITE",
-		"DOMAIN-WILDCARD,*.x.com,real-ip":     "DOMAIN-WILDCARD",
+		"DOMAIN,example.com":       "格式",
+		"DOMAIN,example.com,block": "动作",
+		"DOMAIN,,real-ip":          "为空",
+		"MATCH,real-ip":            "格式",
+		"MATCH,x,real-ip":          "MATCH",
+		// GEOSITE 与 DOMAIN-WILDCARD 已放开(见 TestGeositeAccepted / TestDomainWildcardAccepted),
+		// 这里改成校验它们各自的非法形态。
+		"GEOSITE,,real-ip":                    "为空",
+		"DOMAIN-WILDCARD,***,real-ip":         "只有通配符",
 		"IP-CIDR,1.1.1.0/24,real-ip":          "IP 类",
 		"GEOIP,cn,real-ip":                    "IP 类",
 		"FOO,x,real-ip":                       "不支持的类型",
@@ -146,5 +148,51 @@ func TestParseOrderIsPreserved(t *testing.T) {
 	got := res.Entries[0].Value + res.Entries[1].Value + res.Entries[2].Value
 	if got != "z.coma.comm.com" {
 		t.Fatalf("顺序被改了: %s", got)
+	}
+}
+
+// DOMAIN-WILDCARD 现在可用:它把 blacklist 语法里的通配写法保住语义转到 rule 模式。
+func TestDomainWildcardAccepted(t *testing.T) {
+	for _, v := range []string{"*.lan", "time.*.com", "PDC._msDCS.*.*", "*.*.xboxlive.com", "a?c.com"} {
+		res := Parse([]string{"DOMAIN-WILDCARD," + v + ",real-ip"})
+		if len(res.Errors) > 0 {
+			t.Errorf("%q 应被接受:%v", v, res.Errors)
+		}
+	}
+}
+
+// 只有通配符的值没有意义,要拒绝。
+func TestDomainWildcardRejectsOnlyWildcards(t *testing.T) {
+	res := Parse([]string{"DOMAIN-WILDCARD,***,real-ip"})
+	if len(res.Errors) == 0 {
+		t.Error("只有通配符的值应被拒绝")
+	}
+}
+
+// 通配值里的逗号 / 空白要拒绝。
+func TestDomainWildcardRejectsBadChars(t *testing.T) {
+	for _, v := range []string{"a b.com", "a,b.com"} {
+		res := Parse([]string{"DOMAIN-WILDCARD," + v + ",real-ip"})
+		if len(res.Errors) == 0 {
+			t.Errorf("%q 应被拒绝", v)
+		}
+	}
+}
+
+// GEOSITE 现在可用(渲染时兜底:未注册则跳过并警告)。
+func TestGeositeAccepted(t *testing.T) {
+	res := Parse([]string{"GEOSITE,private,real-ip", "GEOSITE,category-games,real-ip"})
+	if len(res.Errors) > 0 {
+		t.Errorf("GEOSITE 应被接受:%v", res.Errors)
+	}
+	if len(res.Entries) != 2 {
+		t.Errorf("条数 = %d", len(res.Entries))
+	}
+}
+
+func TestGeositeRejectsEmptyTag(t *testing.T) {
+	res := Parse([]string{"GEOSITE,,real-ip"})
+	if len(res.Errors) == 0 {
+		t.Error("空分类名应被拒绝")
 	}
 }
