@@ -83,17 +83,38 @@ func TestBuildNodePortInboundsMasterOff(t *testing.T) {
 	}
 }
 
-// udp 关掉时给入站加 network:tcp,语义对齐 mihomo 的 udp:false。
+// udp 关掉时:入站上不能有 network 字段(sing-box 不认),而是在转发规则前加一条拒绝该入站 UDP 的规则。
 func TestBuildNodePortInboundsUDPOff(t *testing.T) {
 	profile := npProfile([]any{
 		map[string]any{"tag": "n1", "port": float64(8001), "enabled": true},
 	}, map[string]any{"udp": false})
-	in, _ := buildNodePortInbounds(profile, npExists("n1"))
+	in, rules := buildNodePortInbounds(profile, npExists("n1"))
 	if len(in) != 1 {
 		t.Fatalf("入站 = %v", in)
 	}
-	if v := in[0].(map[string]any)["network"]; v != "tcp" {
-		t.Errorf("network = %v,应为 tcp", v)
+	if _, has := in[0].(map[string]any)["network"]; has {
+		t.Errorf("入站不能带 network 字段:%v", in[0])
+	}
+	if len(rules) != 2 {
+		t.Fatalf("应有 拒绝UDP + 转发 两条规则,得到 %v", rules)
+	}
+	rej := rules[0].(map[string]any)
+	if rej["action"] != "reject" || rej["network"] != "udp" {
+		t.Errorf("第一条应是拒绝 UDP:%v", rej)
+	}
+	if rt := rules[1].(map[string]any); rt["action"] != "route" || rt["outbound"] != "n1" {
+		t.Errorf("第二条应是转发到节点:%v", rt)
+	}
+}
+
+// udp 开着(默认)时只有一条转发规则,和之前一致。
+func TestBuildNodePortInboundsUDPOnSingleRule(t *testing.T) {
+	profile := npProfile([]any{
+		map[string]any{"tag": "n1", "port": float64(8001), "enabled": true},
+	}, nil)
+	_, rules := buildNodePortInbounds(profile, npExists("n1"))
+	if len(rules) != 1 {
+		t.Errorf("UDP 开着应只有 1 条规则,得到 %v", rules)
 	}
 }
 

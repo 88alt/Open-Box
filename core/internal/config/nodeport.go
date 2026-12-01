@@ -67,12 +67,17 @@ func buildNodePortInbounds(profile any, nodeExists func(string) bool) ([]any, []
 			}
 			in["users"] = us
 		}
-		// sing-box 的 mixed 入站没有 udp 开关(它总是同时处理 TCP/UDP);
-		// 显式关掉时加一条规则挡住 UDP,语义与 mihomo 的 udp:false 对齐。
-		if !spec.udp {
-			in["network"] = "tcp"
-		}
 		inbounds = append(inbounds, in)
+		// sing-box 的 mixed / socks / http 入站没有 udp 开关,也没有 network 字段(写了会被 sing-box 1.13
+		// 以 unknown field 拒绝);它总是同时处理 TCP / UDP。显式关掉 UDP 时,在转发规则前面加一条
+		// 「该入站的 UDP 流量拒绝」,语义与 mihomo 的 udp:false 对齐。两条规则必须紧挨着、拒绝在前。
+		if !spec.udp {
+			rules = append(rules, map[string]any{
+				"inbound": []any{tag},
+				"network": "udp",
+				"action":  "reject",
+			})
+		}
 		rules = append(rules, map[string]any{
 			"inbound":  []any{tag},
 			"action":   "route",
