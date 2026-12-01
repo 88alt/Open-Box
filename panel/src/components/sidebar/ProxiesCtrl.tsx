@@ -291,16 +291,13 @@ export default defineComponent({
 
       const searchSection = <div class={['flex min-w-0 flex-1 items-center']}>{searchInput}</div>
 
-      // 节点端口:按钮上直接反映启用状态(启用时高亮),点开抽屉改细节。
+      // 节点端口:样式和同一排的其他按钮保持一致(不再因启用变绿),启用状态与已开条数放在悬停提示里,点开抽屉改细节。
       // 不在按钮上做「一键开关」——那会绕过抽屉里的监听/认证校验,
       // 监听 0.0.0.0 且没认证时直接打开等于把节点暴露出去。
       const nodePortButton = (
         <>
           <button
-            class={[
-              'btn btn-sm app-inline-gap',
-              nodePorts.value?.enabled && 'text-success',
-            ]}
+            class="btn btn-sm app-inline-gap"
             aria-label={nodePorts.value?.enabled ? t('nodePortOn') : t('nodePortOff')}
             title={
               nodePorts.value?.enabled
