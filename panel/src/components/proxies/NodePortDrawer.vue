@@ -3,7 +3,7 @@
     v-model="open"
     :title="$t('nodePortTitle')"
     modal-class="justify-end"
-    box-class="h-full max-h-none w-full max-w-lg rounded-none rounded-l-box"
+    box-class="h-full max-h-none w-full max-w-3xl rounded-none rounded-l-box"
     content-class="flex min-h-0 flex-1 flex-col gap-0 p-0"
   >
     <template #title-right>
@@ -12,305 +12,296 @@
       </span>
     </template>
 
+    <!-- 上半部分:节点端口的全局设置 -->
     <div
-      v-if="!draft"
-      class="flex flex-1 items-center justify-center"
+      v-if="draft"
+      class="app-card-padding border-base-content/10 grid shrink-0 gap-3 border-b sm:grid-cols-2"
     >
-      <span class="loading loading-spinner loading-sm" />
-    </div>
-
-    <div
-      v-else
-      class="flex min-h-0 flex-1 flex-col"
-    >
-      <div class="app-card-padding border-base-content/10 flex shrink-0 flex-col app-card-gap border-b">
-        <!-- 总开关 -->
-        <label class="flex cursor-pointer items-center justify-between gap-3">
-          <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
-          <input
-            v-model="draft.enabled"
-            type="checkbox"
-            class="toggle toggle-sm"
-          >
-        </label>
-
-        <p
-          v-if="!draft.enabled"
-          class="text-base-content/60 text-xs"
+      <label class="flex cursor-pointer items-center justify-between gap-3 sm:col-span-2">
+        <span class="text-sm font-medium">{{ $t('nodePortEnable') }}</span>
+        <input
+          v-model="draft.enabled"
+          type="checkbox"
+          class="toggle toggle-sm"
         >
-          {{ $t('nodePortDisabledHint') }}
-        </p>
+      </label>
 
-        <template v-else>
-          <!-- 与共享网络的区别,一句话说清 -->
-          <p class="text-base-content/60 text-xs">
-            {{ $t('nodePortVsShare') }}
-          </p>
+      <p class="text-base-content/60 text-xs sm:col-span-2">
+        {{ $t('nodePortVsShare') }}
+      </p>
 
-          <!-- 监听地址 / 类型 / UDP -->
-          <div class="grid grid-cols-2 gap-2">
-            <label class="flex flex-col gap-2">
-              <span class="text-xs">{{ $t('nodePortListen') }}</span>
-              <select
-                v-model="draft.listen"
-                class="select select-sm w-full"
-              >
-                <option value="127.0.0.1">{{ $t('nodePortListenLocal') }}</option>
-                <option value="0.0.0.0">{{ $t('nodePortListenAny') }}</option>
-              </select>
-            </label>
-            <label class="flex flex-col gap-2">
-              <span class="text-xs">{{ $t('nodePortType') }}</span>
-              <select
-                v-model="draft.type"
-                class="select select-sm w-full"
-              >
-                <option value="mixed">mixed</option>
-                <option value="socks">socks5</option>
-                <option value="http">http</option>
-              </select>
-            </label>
-          </div>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs">{{ $t('nodePortListen') }}</span>
+        <select
+          v-model="draft.listen"
+          class="select select-sm w-full"
+        >
+          <option value="127.0.0.1">{{ $t('nodePortListenLocal') }}</option>
+          <option value="0.0.0.0">{{ $t('nodePortListenAny') }}</option>
+        </select>
+      </label>
 
-          <label class="flex cursor-pointer items-center justify-between gap-3">
-            <span class="text-xs">UDP</span>
-            <input
-              v-model="draft.udp"
-              type="checkbox"
-              class="toggle toggle-xs"
-            >
-          </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-xs">{{ $t('nodePortType') }}</span>
+        <select
+          v-model="draft.type"
+          class="select select-sm w-full"
+        >
+          <option value="mixed">mixed</option>
+          <option value="socks">socks5</option>
+          <option value="http">http</option>
+        </select>
+      </label>
 
-          <!-- 监听非本机:认证必填 -->
-          <template v-if="draft.listen === '0.0.0.0'">
-            <div class="alert alert-warning py-2 text-xs">
-              {{ $t('nodePortOpenWarning') }}
-            </div>
-            <div class="flex flex-col gap-2">
-              <span class="text-xs">{{ $t('nodePortAuth') }}</span>
-              <div
-                v-for="(u, i) in draft.users || []"
-                :key="i"
-                class="flex items-center gap-2"
-              >
-                <input
-                  v-model="u.username"
-                  class="input input-sm min-w-0 flex-1"
-                  :placeholder="$t('nodePortUsername')"
-                >
-                <input
-                  v-model="u.password"
-                  type="text"
-                  class="input input-sm min-w-0 flex-1"
-                  :placeholder="$t('nodePortPassword')"
-                >
-                <button
-                  type="button"
-                  class="btn btn-ghost btn-square btn-sm shrink-0 hover:text-error"
-                  :aria-label="$t('delete')"
-                  @click="draft.users?.splice(i, 1)"
-                >
-                  <TrashIcon class="h-4 w-4" />
-                </button>
-              </div>
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm self-start"
-                @click="addUser"
-              >
-                <PlusIcon class="h-4 w-4" />
-                {{ $t('nodePortAddUser') }}
-              </button>
-            </div>
-          </template>
-        </template>
+      <label class="flex cursor-pointer items-center justify-between gap-3">
+        <span class="text-xs">{{ $t('nodePortUdp') }}</span>
+        <input
+          v-model="draft.udp"
+          type="checkbox"
+          class="toggle toggle-xs"
+        >
+      </label>
+
+      <div class="text-base-content/60 flex items-center text-xs">
+        {{ $t('nodePortStartPortHint', { port: DEFAULT_PORT }) }}
       </div>
 
-      <!-- 条目列表 -->
-      <div
-        v-if="draft.enabled"
-        class="flex min-h-0 flex-1 flex-col"
-      >
-        <div class="border-base-content/10 flex shrink-0 items-center app-inline-gap border-b px-3 py-2">
-          <TextInput
-            v-model="filter"
-            class="min-w-0 flex-1"
-            :placeholder="`${$t('search')} · ${$t('nodePort')}`"
-            clearable
-          />
-          <button
-            type="button"
-            class="btn btn-sm shrink-0"
-            @click="pickerOpen = true"
-          >
-            <PlusIcon class="h-4 w-4" />
-            {{ $t('nodePortAdd') }}
-          </button>
+      <!-- 监听非本机:警告 + 认证区 -->
+      <template v-if="draft.listen === '0.0.0.0'">
+        <div class="alert alert-warning py-2 text-xs sm:col-span-2">
+          {{ $t('nodePortOpenWarning') }}
         </div>
-
-        <div class="min-h-0 flex-1 overflow-y-auto">
-          <p
-            v-if="!filteredRows.length"
-            class="text-base-content/50 p-6 text-center text-sm"
-          >
-            {{ $t(rows.length ? 'nodePortNoMatch' : 'nodePortEmpty') }}
-          </p>
-          <div
-            v-for="row in filteredRows"
-            :key="row.tag"
-            class="hover:bg-base-200/50 border-base-content/5 flex items-center app-inline-gap border-b px-3 py-2 last:border-b-0"
-          >
-            <input
-              v-model="row.enabled"
-              type="checkbox"
-              class="toggle toggle-xs shrink-0"
-            >
-            <div class="flex min-w-0 flex-1 flex-col">
-              <span
-                class="truncate text-sm"
-                :class="row.enabled ? '' : 'text-base-content/50'"
-              >{{ row.tag }}</span>
-              <span
-                v-if="row.missing"
-                class="text-warning text-xs"
-              >{{ $t('nodePortTagMissing') }}</span>
-            </div>
-            <input
-              v-model.number="row.port"
-              type="number"
-              min="1"
-              max="65535"
-              class="input input-sm w-20 shrink-0 text-right tabular-nums"
-              :class="{ 'input-error': !isPortOk(row) }"
-              @blur="normalizePort(row)"
-            >
+        <div class="flex flex-col gap-2 sm:col-span-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium">{{ $t('nodePortAuth') }}</span>
             <button
               type="button"
-              class="btn btn-ghost btn-square btn-sm shrink-0"
-              :title="$t('nodePortCopyAddr')"
-              :aria-label="$t('nodePortCopyAddr')"
-              @click="copyAddr(row)"
+              class="btn btn-ghost btn-xs"
+              @click="addUser"
             >
-              <ClipboardDocumentIcon class="h-4 w-4" />
+              <PlusIcon class="h-3.5 w-3.5" />
+              {{ $t('nodePortAddUser') }}
             </button>
+          </div>
+          <p
+            v-if="!draft.users.length"
+            class="text-base-content/50 text-xs"
+          >
+            {{ $t('nodePortAuthRequired') }}
+          </p>
+          <div
+            v-for="(u, i) in draft.users"
+            :key="i"
+            class="flex items-center gap-2"
+          >
+            <input
+              v-model="u.username"
+              class="input input-sm min-w-0 flex-1"
+              :placeholder="$t('nodePortUsername')"
+            >
+            <input
+              v-model="u.password"
+              type="text"
+              class="input input-sm min-w-0 flex-1"
+              :placeholder="$t('nodePortPassword')"
+            >
             <button
               type="button"
               class="btn btn-ghost btn-square btn-sm shrink-0 hover:text-error"
               :aria-label="$t('delete')"
-              @click="removeRow(row.tag)"
+              @click="draft.users.splice(i, 1)"
             >
               <TrashIcon class="h-4 w-4" />
             </button>
           </div>
         </div>
-      </div>
-
-      <!-- 底栏 -->
-      <div class="border-base-content/10 flex shrink-0 items-center app-inline-gap border-t px-3 py-2">
-        <span
-          v-if="errorText"
-          class="text-error min-w-0 flex-1 truncate text-xs"
-        >{{ errorText }}</span>
-        <span
-          v-else
-          class="text-base-content/60 min-w-0 flex-1 text-xs tabular-nums"
-        >{{ t('nodePortRowCount', { count: rows.length, max: MAX_ENTRIES }) }}</span>
-        <button
-          type="button"
-          class="btn btn-sm shrink-0"
-          :disabled="saving"
-          @click="open = false"
-        >
-          {{ $t('cancel') }}
-        </button>
-        <button
-          type="button"
-          class="btn btn-primary btn-sm shrink-0"
-          :disabled="saving || !dirty"
-          @click="save"
-        >
-          <span
-            v-if="saving"
-            class="loading loading-spinner loading-xs"
-          />
-          {{ $t('subscriptionSave') }}
-        </button>
-      </div>
+      </template>
     </div>
 
-    <!-- 选节点 -->
-    <DialogWrapper
-      v-model="pickerOpen"
-      :title="$t('nodePortPickTitle')"
-      box-class="w-full max-w-md"
+    <!-- 左右穿梭 -->
+    <div
+      v-if="draft && draft.enabled"
+      class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)] grid-rows-[minmax(0,1fr)] gap-3 px-3 py-3 max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)]"
     >
-      <div class="flex max-h-[60vh] flex-col gap-2">
-        <TextInput
-          v-model="pickFilter"
-          :placeholder="$t('search')"
-          clearable
-        />
-        <div class="min-h-0 flex-1 overflow-y-auto">
-          <label
-            v-for="name in pickCandidates"
-            :key="name"
-            class="hover:bg-base-200/60 flex cursor-pointer items-center app-inline-gap rounded px-2 py-1.5 text-sm"
+      <!-- 左:所有订阅节点 -->
+      <div class="grid min-h-0 min-w-0 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)] overflow-hidden rounded-lg border border-base-content/10">
+        <div class="border-base-content/10 flex min-h-0 flex-col gap-1 border-b px-2 py-1.5 [&>*]:shrink-0">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-medium whitespace-nowrap">
+              {{ $t('nodePortAllNodes') }} ({{ availableNodes.length }})
+            </span>
+          </div>
+          <input
+            v-model="filter"
+            type="text"
+            class="input input-xs w-full"
+            :placeholder="$t('search')"
           >
-            <input
-              v-model="picked"
-              type="checkbox"
-              class="checkbox checkbox-xs shrink-0"
-              :value="name"
-            >
-            <span class="truncate">{{ name }}</span>
-          </label>
+          <SubscriptionFilter
+            :model-value="memberSub"
+            :options="subscriptionOptions"
+            class="w-full"
+            @update:model-value="onSubFilter"
+          />
+        </div>
+        <div class="min-h-0 overflow-y-auto overscroll-contain">
           <p
-            v-if="!pickCandidates.length"
-            class="text-base-content/50 p-4 text-center text-xs"
+            v-if="!filteredAvailable.length"
+            class="text-base-content/50 p-3 text-center text-xs"
           >
             {{ $t('nodePortPickEmpty') }}
           </p>
+          <label
+            v-for="item in filteredAvailable"
+            :key="item.name"
+            class="hover:bg-base-200/60 flex w-full cursor-pointer items-center gap-2 px-2 py-1.5 text-left text-sm"
+          >
+            <input
+              v-model="checkedAvailable"
+              type="checkbox"
+              class="checkbox checkbox-xs shrink-0"
+              :value="item.name"
+            >
+            <span class="min-w-0 flex-1 truncate">{{ item.name }}</span>
+            <span
+              v-if="item.subscription"
+              class="badge badge-ghost badge-xs shrink-0"
+            >{{ item.subscription }}</span>
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs shrink-0 px-1"
+              :title="$t('nodePortMoveRight')"
+              @click.prevent="addOne(item.name)"
+            >
+              <ChevronRightIcon class="text-base-content/30 h-4 w-4" />
+            </button>
+          </label>
         </div>
       </div>
-      <template #footer>
-        <span class="text-base-content/60 text-xs">
-          {{ t('nodePortPickWillUse', { from: nextFreePort, to: nextFreePort + picked.length - 1 }) }}
-        </span>
+
+      <!-- 中间搬运 -->
+      <div class="flex flex-col items-center justify-center gap-2 max-md:flex-row">
         <button
           type="button"
-          class="btn btn-sm"
-          @click="pickerOpen = false"
+          class="btn btn-sm btn-square"
+          :disabled="!checkedAvailable.length"
+          :title="$t('nodePortMoveRight')"
+          @click="moveRight"
         >
-          {{ $t('cancel') }}
+          <ChevronRightIcon class="h-4 w-4 max-md:rotate-90" />
         </button>
         <button
           type="button"
-          class="btn btn-primary btn-sm"
-          :disabled="!picked.length"
-          @click="addPicked"
+          class="btn btn-sm btn-square"
+          :disabled="!checkedRows.length"
+          :title="$t('nodePortMoveLeft')"
+          @click="moveLeft"
         >
-          {{ $t('confirm') }}
+          <ChevronLeftIcon class="h-4 w-4 max-md:-rotate-90" />
         </button>
-      </template>
-    </DialogWrapper>
+      </div>
+
+      <!-- 右:已转换的节点端口。只留「名称 · 类型 · 端口」三项,与参考一致 -->
+      <div class="grid min-h-0 min-w-0 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)] overflow-hidden rounded-lg border border-base-content/10">
+        <div class="border-base-content/10 flex min-h-0 items-center gap-2 border-b px-2 py-1.5">
+          <span class="text-xs font-medium whitespace-nowrap">
+            {{ $t('nodePortSelected') }} ({{ rows.length }})
+          </span>
+        </div>
+        <div class="min-h-0 overflow-y-auto overscroll-contain">
+          <p
+            v-if="!rows.length"
+            class="text-base-content/50 p-3 text-center text-xs"
+          >
+            {{ $t('nodePortEmpty') }}
+          </p>
+          <div
+            v-for="row in rows"
+            :key="row.tag"
+            class="hover:bg-base-200/50 border-base-content/5 flex items-center gap-2 border-b px-2 py-1.5 text-sm last:border-b-0"
+          >
+            <input
+              v-model="row.checked"
+              type="checkbox"
+              class="checkbox checkbox-xs shrink-0"
+            >
+            <span
+              class="min-w-0 flex-1 truncate"
+              :title="row.tag"
+            >{{ row.tag }}</span>
+            <span class="bg-base-content/10 shrink-0 rounded px-1 text-[11px]">
+              {{ draft.type }}
+            </span>
+            <input
+              v-model.number="row.port"
+              type="number"
+              min="1"
+              max="65535"
+              class="input input-xs w-20 shrink-0 text-right tabular-nums"
+              :class="{ 'input-error': !isPortOk(row) }"
+              @blur="normalizePort(row)"
+            >
+            <button
+              type="button"
+              class="btn btn-ghost btn-xs shrink-0 px-1"
+              :title="$t('nodePortMoveLeft')"
+              @click.prevent="removeRow(row.tag)"
+            >
+              <ChevronLeftIcon class="text-base-content/30 h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底栏 -->
+    <div class="border-base-content/10 flex shrink-0 items-center gap-2 border-t px-3 py-2">
+      <span
+        v-if="errorText"
+        class="text-error min-w-0 flex-1 truncate text-xs"
+      >{{ errorText }}</span>
+      <span
+        v-else
+        class="text-base-content/60 min-w-0 flex-1 text-xs tabular-nums"
+      >{{ t('nodePortRowCount', { count: rows.length, max: MAX_ENTRIES }) }}</span>
+      <button
+        type="button"
+        class="btn btn-sm shrink-0"
+        :disabled="saving"
+        @click="open = false"
+      >
+        {{ $t('cancel') }}
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm shrink-0"
+        :disabled="saving || !dirty"
+        @click="save"
+      >
+        <span
+          v-if="saving"
+          class="loading loading-spinner loading-xs"
+        />
+        {{ $t('subscriptionSave') }}
+      </button>
+    </div>
   </DialogWrapper>
 </template>
 
 <script setup lang="ts">
 import type { OpenboxNodePortEntry, OpenboxNodePorts } from '@/api/openbox'
-import { saveProfile } from '@/api/openbox'
+import { fetchNodeGroups, saveProfile } from '@/api/openbox'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
-import TextInput from '@/components/common/TextInput.vue'
+import SubscriptionFilter from '@/components/subscription/SubscriptionFilter.vue'
 import { showNotification } from '@/helper/notification'
 import { proxyMap } from '@/store/proxies'
-import { ClipboardDocumentIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const open = defineModel<boolean>({ default: false })
 
 const props = defineProps<{
-  // 当前档案里的 nodePorts(由父组件传入,保存后父组件负责刷新)
   nodePorts?: OpenboxNodePorts
 }>()
 
@@ -318,25 +309,43 @@ const emit = defineEmits<{ saved: [] }>()
 
 const { t } = useI18n()
 
-// 与后端 nodeport.MaxEntries 一致
 const MAX_ENTRIES = 500
 const DEFAULT_PORT = 8001
 
-// 正在编辑的副本:保存前不动档案
-type Row = OpenboxNodePortEntry & { missing?: boolean }
-const draft = ref<{ enabled: boolean; listen: string; type: 'mixed' | 'socks' | 'http'; udp: boolean; users: { username: string; password: string }[] } | null>(null)
+type Row = OpenboxNodePortEntry & { missing?: boolean; checked?: boolean }
+type NodeItem = { name: string; subscription: string }
+
+const draft = ref<{
+  enabled: boolean
+  listen: string
+  type: 'mixed' | 'socks' | 'http'
+  udp: boolean
+  users: { username: string; password: string }[]
+} | null>(null)
 const rows = ref<Row[]>([])
+const allNodes = ref<NodeItem[]>([])
 const filter = ref('')
+const memberSub = ref<string[]>([])
+const checkedAvailable = ref<string[]>([])
 const saving = ref(false)
 const dirty = ref(false)
 const errorText = ref('')
 
-const pickerOpen = ref(false)
-const pickFilter = ref('')
-const picked = ref<string[]>([])
+// 节点清单用 groups 接口拿:它带订阅归属,是仓库里「获取全部节点」的唯一正确来源
+// (代理页的 proxyMap 只有内核已加载的出站,订阅里没进内核的节点拿不到)。
+const loadNodes = async () => {
+  try {
+    const data = await fetchNodeGroups()
+    allNodes.value = (data.availableNodes || []).map((n) => ({
+      name: n.name,
+      subscription: n.subscription || '',
+    }))
+  } catch {
+    allNodes.value = []
+  }
+}
 
-// 每次打开都从档案重建副本
-watch(open, (v) => {
+watch([open, () => props.nodePorts], ([v]) => {
   if (!v) return
   const np = props.nodePorts
   draft.value = {
@@ -349,14 +358,17 @@ watch(open, (v) => {
   rows.value = (np?.entries || []).map((e) => ({ ...e }))
   markMissing()
   filter.value = ''
+  memberSub.value = []
+  checkedAvailable.value = []
   errorText.value = ''
   dirty.value = false
+  void loadNodes()
 })
 
 // 节点名在当前内核里找不到 = 疑似改名或被删。保留条目和端口号,只做提示。
 const markMissing = () => {
   const known = new Set(Object.keys(proxyMap.value))
-  if (!known.size) return // 内核数据还没拉到,不做判断
+  if (!known.size) return
   for (const r of rows.value) r.missing = !known.has(r.tag)
 }
 
@@ -365,13 +377,35 @@ watch(draft, () => { dirty.value = true }, { deep: true })
 
 const enabledCount = computed(() => rows.value.filter((r) => r.enabled).length)
 
-const filteredRows = computed(() => {
-  const q = filter.value.trim().toLowerCase()
-  if (!q) return rows.value
-  return rows.value.filter(
-    (r) => r.tag.toLowerCase().includes(q) || String(r.port).includes(q),
-  )
+// 订阅下拉的选项。值带 sub: 前缀,避免有人把订阅命名成「全部」时和内置项撞车
+// (与「添加分组」的 SubscriptionFilter 同一口径)。
+const subscriptionOptions = computed(() => {
+  const seen: string[] = []
+  for (const n of allNodes.value) {
+    if (n.subscription && !seen.includes(n.subscription)) seen.push(n.subscription)
+  }
+  return seen.map((name) => ({ value: `sub:${name}`, label: name }))
 })
+
+// 左边:所有节点里、还没被右边占用的
+const availableNodes = computed(() => {
+  const taken = new Set(rows.value.map((r) => r.tag))
+  return allNodes.value.filter((n) => !taken.has(n.name))
+})
+
+const filteredAvailable = computed(() => {
+  const q = filter.value.trim().toLowerCase()
+  const subs = memberSub.value.map((v) => (v.startsWith('sub:') ? v.slice(4) : v))
+  return availableNodes.value.filter((n) => {
+    if (q && !n.name.toLowerCase().includes(q)) return false
+    if (subs.length && !subs.includes(n.subscription)) return false
+    return true
+  })
+})
+
+const checkedRows = computed(() => rows.value.filter((r) => r.checked))
+
+const onSubFilter = (v: string[]) => { memberSub.value = v }
 
 const isPortOk = (r: Row) => {
   const p = Number(r.port)
@@ -389,21 +423,10 @@ const normalizePort = (r: Row) => {
   }
 }
 
-// 下一个空闲端口:从 8001 起找,跳过已占用的
 const nextFreePort = computed(() => {
   const used = new Set(rows.value.map((r) => Number(r.port)))
   for (let p = DEFAULT_PORT; p <= 65535; p++) if (!used.has(p)) return p
   return 0
-})
-
-// 可添加的节点:当前内核里存在、且还没分配端口的
-const pickCandidates = computed(() => {
-  const taken = new Set(rows.value.map((r) => r.tag))
-  const q = pickFilter.value.trim().toLowerCase()
-  return Object.keys(proxyMap.value)
-    .filter((n) => !taken.has(n))
-    .filter((n) => !q || n.toLowerCase().includes(q))
-    .sort()
 })
 
 const addUser = () => {
@@ -411,35 +434,38 @@ const addUser = () => {
   draft.value.users.push({ username: '', password: '' })
 }
 
-const addPicked = () => {
+const moveRight = () => {
   let port = nextFreePort.value
-  for (const name of picked.value) {
+  const taken = new Set(rows.value.map((r) => r.tag))
+  for (const name of checkedAvailable.value) {
     if (rows.value.length >= MAX_ENTRIES) break
+    if (taken.has(name)) continue
     rows.value.push({ tag: name, port, enabled: true })
-    port += 1
+    taken.add(name)
+    port++
   }
-  picked.value = []
-  pickFilter.value = ''
-  pickerOpen.value = false
+  checkedAvailable.value = []
+  dirty.value = true
+}
+
+const addOne = (name: string) => {
+  if (rows.value.length >= MAX_ENTRIES) return
+  if (rows.value.some((r) => r.tag === name)) return
+  rows.value.push({ tag: name, port: nextFreePort.value, enabled: true })
+  checkedAvailable.value = checkedAvailable.value.filter((n) => n !== name)
+  dirty.value = true
+}
+
+const moveLeft = () => {
+  const drop = new Set(checkedRows.value.map((r) => r.tag))
+  rows.value = rows.value.filter((r) => !drop.has(r.tag))
+  dirty.value = true
 }
 
 const removeRow = (tag: string) => {
   rows.value = rows.value.filter((r) => r.tag !== tag)
 }
 
-const copyAddr = async (row: Row) => {
-  const scheme = draft.value?.type === 'http' ? 'http' : 'socks5'
-  const host = draft.value?.listen === '0.0.0.0' ? '<本机局域网IP>' : '127.0.0.1'
-  const text = `${scheme}://${host}:${row.port}`
-  try {
-    await navigator.clipboard.writeText(text)
-    showNotification({ content: 'nodePortCopied', params: { addr: text }, type: 'alert-success' })
-  } catch {
-    showNotification({ content: 'nodePortCopyFailed', type: 'alert-error' })
-  }
-}
-
-// 保存前的本地校验:与后端规则一致,先在这里挡一次,错误定位到具体行
 const validate = (): string => {
   const d = draft.value
   if (!d) return ''
