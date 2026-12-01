@@ -68,9 +68,9 @@ func TestParseRejects(t *testing.T) {
 		"DOMAIN,,real-ip":          "为空",
 		"MATCH,real-ip":            "格式",
 		"MATCH,x,real-ip":          "MATCH",
-		// GEOSITE 与 DOMAIN-WILDCARD 已放开(见 TestGeositeAccepted / TestDomainWildcardAccepted),
+		// DOMAIN-WILDCARD 已放开(见 TestDomainWildcardAccepted);GEOSITE 仍拒绝,
 		// 这里改成校验它们各自的非法形态。
-		"GEOSITE,,real-ip":                    "为空",
+		"GEOSITE,private,real-ip":             "GEOSITE",
 		"DOMAIN-WILDCARD,***,real-ip":         "只有通配符",
 		"IP-CIDR,1.1.1.0/24,real-ip":          "IP 类",
 		"GEOIP,cn,real-ip":                    "IP 类",
@@ -180,19 +180,15 @@ func TestDomainWildcardRejectsBadChars(t *testing.T) {
 }
 
 // GEOSITE 现在可用(渲染时兜底:未注册则跳过并警告)。
-func TestGeositeAccepted(t *testing.T) {
-	res := Parse([]string{"GEOSITE,private,real-ip", "GEOSITE,category-games,real-ip"})
-	if len(res.Errors) > 0 {
-		t.Errorf("GEOSITE 应被接受:%v", res.Errors)
-	}
-	if len(res.Entries) != 2 {
-		t.Errorf("条数 = %d", len(res.Entries))
-	}
-}
-
-func TestGeositeRejectsEmptyTag(t *testing.T) {
-	res := Parse([]string{"GEOSITE,,real-ip"})
+// GEOSITE 不收:mihomo 读它自己的 geosite.dat,而本仓库随包的是 .srs 规则集(geosite-<分类>),
+// 两套数据不通用;内核找不到 geosite.dat 会直接起不来。
+func TestGeositeRejected(t *testing.T) {
+	res := Parse([]string{"GEOSITE,private,real-ip"})
 	if len(res.Errors) == 0 {
-		t.Error("空分类名应被拒绝")
+		t.Fatal("GEOSITE 应被拒绝")
+	}
+	msg := res.Errors[0].Message
+	if !strings.Contains(msg, "RULE-SET") || !strings.Contains(msg, "geosite-private") {
+		t.Errorf("提示应引导改成 RULE-SET,geosite-private,实际:%v", msg)
 	}
 }

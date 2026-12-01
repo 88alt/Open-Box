@@ -160,18 +160,17 @@ func parseLine(line string) (Entry, error) {
 		}
 		return Entry{Type: typ, Value: strings.ToLower(value), Action: action}, nil
 	case TypeGeosite:
-		// geosite 分类名。能否真正加载取决于随包数据,渲染时兜底(未注册则跳过并警告)。
-		if !ruleSetTagRe.MatchString(value) || strings.Contains(value, "..") {
-			return Entry{}, fmt.Errorf("geosite 分类名只能含字母、数字和 ._!@-")
-		}
-		return Entry{Type: typ, Value: value, Action: action}, nil
+		// 不收 GEOSITE:mihomo 的 GEOSITE 规则读的是它自己的 geosite.dat,
+		// 而 Open-Box 随包的是 .srs 规则集(命名 geosite-<分类>),两套数据不通用。
+		// 找不到 geosite.dat 时内核会直接起不来,所以这里拒绝,让用户改写成 RULE-SET。
+		return Entry{}, fmt.Errorf("不支持 GEOSITE(内核读的是 geosite.dat,本仓库随包的是 .srs 规则集);请改用 RULE-SET,geosite-%s", value)
 	case "":
 		return Entry{}, fmt.Errorf("类型不能为空")
 	}
 	if strings.HasPrefix(typ, "IP-") || strings.HasPrefix(typ, "SRC-IP") || typ == "GEOIP" {
 		return Entry{}, fmt.Errorf("不支持 IP 类规则(%s),fake-ip-filter 只匹配域名", typ)
 	}
-	return Entry{}, fmt.Errorf("不支持的类型 %q;可用:DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / DOMAIN-WILDCARD / GEOSITE / RULE-SET", typ)
+	return Entry{}, fmt.Errorf("不支持的类型 %q;可用:DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / DOMAIN-WILDCARD / RULE-SET", typ)
 }
 
 // normalizeHost:去空白、转小写、去末尾的点;标签只认字母数字和 _ -(不能以 - 开头 / 结尾)。

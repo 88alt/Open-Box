@@ -13,7 +13,7 @@
 //   .x.com             → DOMAIN-WILDCARD,*.x.com,real-ip         精确（trie 把前导点当 +，不含自身）
 //   *.x.com            → DOMAIN-WILDCARD,*.x.com,real-ip         范围略宽（glob 的 * 可跨点）
 //   time.*.com 等      → DOMAIN-WILDCARD,原样,real-ip             范围略宽（同上）
-//   geosite:x          → GEOSITE,x,real-ip                       精确（需 geosite 数据存在）
+//   geosite:x          → RULE-SET,geosite-x,real-ip              精确（用随包的 .srs 规则集）
 //   rule-set:x         → RULE-SET,x,real-ip                      精确（需规则集已注册）
 //   Mijia Cloud        → 丢弃                                     含空格且不是合法域名
 
@@ -85,7 +85,10 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
         manual.push({ line: lineNo, text: line, reason: 'invalid' })
         return
       }
-      if (kind === 'geosite') addConverted(`GEOSITE,${tag},real-ip`)
+      // geosite:x → RULE-SET,geosite-x
+      //   不用 mihomo 的 GEOSITE 类型:它读的是内核自己的 geosite.dat,而 Open-Box 随包的是
+      //   .srs 规则集(命名 geosite-<分类>),两套数据不通用;找不到 geosite.dat 内核会起不来。
+      if (kind === 'geosite') addConverted(`RULE-SET,geosite-${tag},real-ip`)
       else addConverted(`RULE-SET,${tag},real-ip`)
       return
     }
