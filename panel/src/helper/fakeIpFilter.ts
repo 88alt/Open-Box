@@ -22,7 +22,7 @@
 // 「DOMAIN-SUFFIX,ssyou.online,real-ip」时被当成「含逗号、不像域名」全判成需手动改写。
 // 回归用例见 panel/scripts/fake-ip-filter-cases.mjs。
 
-export const FAKE_IP_FILTER_MAX_LINES = 200
+export const FAKE_IP_FILTER_MAX_LINES = 500
 
 export interface BlacklistManualLine {
   line: number

@@ -1673,6 +1673,8 @@ const zh: LANG_MESSAGE = {
   dnsDomainUpstreamTitle: '指定域名 DNS',
   dnsDomainUpstreamDescription: '为特定域名或通配子域指定直连上游 DNS，匹配后改用指定上游解析（不改变是否进入 FakeIP）；如需返回真实 IP，请在「不进 FakeIP 的域名」里添加。',
   dnsDomainUpstreamEmpty: '没有指定域名 DNS 规则。',
+  dnsFakeIpFilterModeNeedConvert: '这些条目是名单写法，规则模式要求「类型,值,动作」。已留在原模式；要换到规则模式，请先用「从 blacklist 转换」。',
+  dnsFakeIpFilterModeNeedBack: '这些条目是规则写法，名单模式只能一行一个域名。已留在规则模式；要换过去，请先把条目改成域名写法。',
   dnsFakeIpFilterMode: '过滤模式',
   dnsFakeIpFilterModeBlacklist: '黑名单模式',
   dnsFakeIpFilterModeWhitelist: '白名单模式',
@@ -1683,7 +1685,7 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterTitle: '不进 FakeIP 的域名',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的域名返回真实 IP，不发假 IP。与「指定域名 DNS」无关：那张决定用哪个上游解析，这张决定发不发假 IP；与「域名过滤」也无关：那张是拦截。',
-  dnsFakeIpFilterSummary: '{count} 条 · {state} · rule 模式（与分流联动）',
+  dnsFakeIpFilterSummary: '{count} 条 · {state} · {mode}',
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已启用',

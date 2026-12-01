@@ -42,7 +42,7 @@
           <span class="text-base-content/50 text-xs">{{ $t(modeHintKey) }}</span>
         </div>
         <p class="text-base-content/60 text-xs leading-relaxed">
-          {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive') }) }}
+          {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive'), mode: $t(modeLabelKey) }) }}
         </p>
       </div>
 
@@ -211,6 +211,7 @@ const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : D
 const hintKey = computed(
   () => (mode.value === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${mode.value}`),
 )
+const modeLabelKey = computed(() => `dnsFakeIpFilterMode${{ blacklist: 'Blacklist', whitelist: 'Whitelist', rule: 'Rule' }[mode.value]}`)
 const modeHintKey = computed(
   () => `dnsFakeIpFilterModeHint_${mode.value}`,
 )
@@ -308,7 +309,16 @@ const onModePick = async (raw: string) => {
   }
   const prev = mode.value
   mode.value = next
-  if (!(await persist(enabled.value, saved.value, next))) mode.value = prev
+  if (!(await persist(enabled.value, saved.value, next))) {
+    // 落盘失败(最常见:换到规则模式但条目还是名单写法)→ 回滚下拉框,
+    // 并把原因说清楚。否则用户会以为「切了但数据没变」,其实是没保存成功。
+    mode.value = prev
+    if (next === 'rule') {
+      showNotification({ content: 'dnsFakeIpFilterModeNeedConvert', type: 'alert-warning' })
+    } else if (prev === 'rule') {
+      showNotification({ content: 'dnsFakeIpFilterModeNeedBack', type: 'alert-warning' })
+    }
+  }
 }
 
 // 转换弹窗追加的行:接在文本框末尾,另起一行

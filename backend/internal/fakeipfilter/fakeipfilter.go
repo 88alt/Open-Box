@@ -20,7 +20,7 @@ import (
 
 const (
 	// MaxLines 是条目(含注释、空行)的上限。rule 模式是线性匹配,再多没有意义,界面也难维护。
-	MaxLines = 200
+	MaxLines = 500
 	// MaxLineBytes 是单行的上限。
 	MaxLineBytes = 256
 
@@ -137,7 +137,7 @@ var ruleSetTagRe = regexp.MustCompile(`^[A-Za-z0-9._!@-]+$`)
 //	*.stun.*.*  混合通配
 //
 // 只收「像域名」的写法:必须含字母数字,不能有空白与逗号(含逗号就是想写 rule 语法)。
-var domainMarkerRe = regexp.MustCompile(`^[A-Za-z0-9_*+.\-]+$`)
+var domainMarkerRe = regexp.MustCompile(`^[A-Za-z0-9_*+.\- ]+$`)
 
 // Parse 按 mode 解析并校验用户输入的每一行。lines 是文本框按行切开的结果。
 // 它不检查 RULE-SET 是否已注册(那取决于本次装配用到的规则集,渲染时才知道)。
@@ -203,7 +203,7 @@ func (res *Result) parseDomainMarkers(lines []string) {
 			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "这一行像是「类型,值,动作」的规则写法;当前是域名名单模式,改成「规则模式」才能写动作"})
 			continue
 		}
-		if !domainMarkerRe.MatchString(line) {
+		if !domainMarkerRe.MatchString(line) || !markerSpaceOK(line) {
 			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "域名只能含字母、数字、_ - . 和通配符 * +"})
 			continue
 		}
@@ -219,6 +219,22 @@ func (res *Result) parseDomainMarkers(lines []string) {
 		seen[lower] = lineNo
 		res.Markers = append(res.Markers, Marker{Line: lineNo, Raw: lower})
 	}
+}
+
+// markerSpaceOK 判断空格位置是否合法。
+// 允许「Mijia Cloud」这种中间带空格的名字(mDNS / NetBIOS 名,OpenClash 默认名单里就有,
+// 真机 mihomo -t 也接受);但不允许开头/结尾带空格,也不允许通配符后面跟空格——
+// 那多半是「+ .wrong」这类笔误,收下也没意义。
+func markerSpaceOK(s string) bool {
+	if strings.HasPrefix(s, " ") || strings.HasSuffix(s, " ") {
+		return false
+	}
+	for _, p := range []string{"* ", "+ ", ". "} {
+		if strings.Contains(s, p) {
+			return false
+		}
+	}
+	return true
 }
 
 // hasDomainChar 判断去掉通配符后还剩不剩字母数字。

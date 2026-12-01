@@ -1751,6 +1751,8 @@ const en = {
   dnsDomainUpstreamTitle: 'Domain-specific DNS',
   dnsDomainUpstreamDescription: 'Route matching exact domains or wildcard subdomains to a dedicated direct upstream DNS. Matches are resolved by that upstream (this does not change whether a FakeIP is issued); to get real IPs, add them under "Domains excluded from FakeIP".',
   dnsDomainUpstreamEmpty: 'No domain-specific DNS rules.',
+  dnsFakeIpFilterModeNeedConvert: 'These entries use list syntax, but rule mode needs "type,value,action". Stayed in the previous mode; run the converter first to switch.',
+  dnsFakeIpFilterModeNeedBack: 'These entries use rule syntax, but list mode takes one domain per line. Stayed in rule mode; rewrite the entries before switching.',
   dnsFakeIpFilterMode: 'Filter mode',
   dnsFakeIpFilterModeBlacklist: 'Blacklist',
   dnsFakeIpFilterModeWhitelist: 'Whitelist',
@@ -1761,7 +1763,7 @@ const en = {
   dnsFakeIpFilterTitle: 'Domains excluded from FakeIP',
   dnsFakeIpFilterDescription:
     'Domains matching real-ip get their real address instead of a fake one. Unrelated to "Domain-specific DNS" (that picks the upstream resolver; this decides whether a fake IP is issued) and to "Domain filter" (that blocks).',
-  dnsFakeIpFilterSummary: '{count} entries · {state} · rule mode (follows routing)',
+  dnsFakeIpFilterSummary: '{count} entries · {state} · {mode}',
   dnsFakeIpFilterStateActive: 'active',
   dnsFakeIpFilterStateInactive: 'inactive',
   dnsFakeIpFilterBadgeEnabled: 'On',

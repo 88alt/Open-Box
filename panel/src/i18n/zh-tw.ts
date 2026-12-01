@@ -1674,6 +1674,8 @@ const zhTW: LANG_MESSAGE = {
   dnsDomainUpstreamTitle: '指定網域 DNS',
   dnsDomainUpstreamDescription: '為特定網域或萬用子網域指定直連上游 DNS，比對後改用指定上游解析（不改變是否進入 FakeIP）；如需回傳真實 IP，請在「不進 FakeIP 的網域」裡新增。',
   dnsDomainUpstreamEmpty: '沒有指定網域 DNS 規則。',
+  dnsFakeIpFilterModeNeedConvert: '這些條目是名單寫法，規則模式要求「類型,值,動作」。已留在原模式；要換到規則模式，請先用「從 blacklist 轉換」。',
+  dnsFakeIpFilterModeNeedBack: '這些條目是規則寫法，名單模式只能一行一個網域。已留在規則模式；要換過去，請先把條目改成網域寫法。',
   dnsFakeIpFilterMode: '過濾模式',
   dnsFakeIpFilterModeBlacklist: '黑名單模式',
   dnsFakeIpFilterModeWhitelist: '白名單模式',
@@ -1684,7 +1686,7 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterTitle: '不進 FakeIP 的網域',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的網域回傳真實 IP，不發假 IP。與「指定網域 DNS」無關：那張決定用哪個上游解析，這張決定發不發假 IP；與「網域過濾」也無關：那張是攔截。',
-  dnsFakeIpFilterSummary: '{count} 條 · {state} · rule 模式（與分流連動）',
+  dnsFakeIpFilterSummary: '{count} 條 · {state} · {mode}',
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已啟用',
