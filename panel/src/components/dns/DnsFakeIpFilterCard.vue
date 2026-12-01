@@ -77,7 +77,7 @@
             spellcheck="false"
             autocomplete="off"
             :aria-label="$t('dnsFakeIpFilterTitle')"
-            :placeholder="$t('dnsFakeIpFilterPlaceholder')"
+            :placeholder="$t(placeholderKey)"
             @input="errors = []"
             @scroll="onScroll"
           />
@@ -211,6 +211,10 @@ const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : D
 const hintKey = computed(
   () => (mode.value === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${mode.value}`),
 )
+// 占位符要跟当前模式一致:黑名单/白名单是一行一个域名,规则模式才是三段式。
+const placeholderKey = computed(
+  () => (mode.value === 'rule' ? 'dnsFakeIpFilterPlaceholder' : 'dnsFakeIpFilterPlaceholderList'),
+)
 const modeLabelKey = computed(() => `dnsFakeIpFilterMode${{ blacklist: 'Blacklist', whitelist: 'Whitelist', rule: 'Rule' }[mode.value]}`)
 const modeHintKey = computed(
   () => `dnsFakeIpFilterModeHint_${mode.value}`,
@@ -265,17 +269,27 @@ const badge = computed<{ key: string; cls: string }>(() => {
   return { key: 'dnsFakeIpFilterBadgeEnabled', cls: 'badge-success' }
 })
 
-const persist = async (nextEnabled: boolean, entries: string[], nextMode = mode.value) => {
+// quiet=true:不弹「已保存」提示。
+// 只改模式、而名单没变的情况不该当成「内容已保存」来报，
+// 更不该在一个字都没填的时候报。
+const persist = async (
+  nextEnabled: boolean,
+  entries: string[],
+  nextMode = mode.value,
+  quiet = false,
+) => {
   saving.value = true
   errors.value = []
   try {
     await props.patchProfile({ dns: { fakeIpFilter: { enabled: nextEnabled, mode: nextMode, entries } } })
-    const st = serviceStatus.value
-    const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
-    showNotification({
-      content: restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved',
-      type: restartNeeded ? 'alert-warning' : 'alert-success',
-    })
+    if (!quiet) {
+      const st = serviceStatus.value
+      const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
+      showNotification({
+        content: restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved',
+        type: restartNeeded ? 'alert-warning' : 'alert-success',
+      })
+    }
     return true
   } catch (err) {
     errors.value = extractLineErrors(err instanceof Error ? err.message : String(err))
@@ -309,7 +323,7 @@ const onModePick = async (raw: string) => {
   }
   const prev = mode.value
   mode.value = next
-  if (!(await persist(enabled.value, saved.value, next))) {
+  if (!(await persist(enabled.value, saved.value, next, true))) {
     // 落盘失败(最常见:换到规则模式但条目还是名单写法)→ 回滚下拉框,
     // 并把原因说清楚。否则用户会以为「切了但数据没变」,其实是没保存成功。
     mode.value = prev

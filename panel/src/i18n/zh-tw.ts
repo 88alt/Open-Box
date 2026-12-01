@@ -1695,6 +1695,8 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterBadgeNeedFakeIp: 'FakeIP 未開啟',
   dnsFakeIpFilterNeedMihomo: '目前核心是 sing-box，這些條目不會生效；條目會保留，切回 Mihomo 後恢復。',
   dnsFakeIpFilterNeedFakeIp: 'FakeIP 未開啟，這些條目不會寫入設定（條目保留）。',
+  dnsFakeIpFilterPlaceholderList:
+    '# 一行一個網域，# 開頭是註解\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',
   dnsFakeIpFilterPlaceholder:
     '# 一行一條，# 開頭是註解\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
   dnsFakeIpFilterHint_blacklist:

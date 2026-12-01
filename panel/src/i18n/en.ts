@@ -1772,6 +1772,8 @@ const en = {
   dnsFakeIpFilterBadgeNeedFakeIp: 'FakeIP off',
   dnsFakeIpFilterNeedMihomo: 'The current kernel is sing-box, so these entries have no effect. They are kept and apply again after switching back to Mihomo.',
   dnsFakeIpFilterNeedFakeIp: 'FakeIP is off, so these entries are not written to the config (they are kept).',
+  dnsFakeIpFilterPlaceholderList:
+    '# one domain per line, # starts a comment\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',
   dnsFakeIpFilterPlaceholder:
     '# one entry per line, # starts a comment\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
   dnsFakeIpFilterHint_blacklist:
