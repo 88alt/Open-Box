@@ -68,7 +68,7 @@
           wrap="off"
           spellcheck="false"
           autocomplete="off"
-          :placeholder="'+.example.com\nwww.example.org'"
+          :placeholder="'+.example.com\nwww.example.org\nDOMAIN-SUFFIX,example.net,real-ip'"
         />
         <p class="text-base-content/50 text-xs">{{ $t('dnsFakeIpFilterConvertHint') }}</p>
       </div>
@@ -85,9 +85,36 @@
           class="bg-base-200 max-h-32 overflow-auto rounded-lg p-2 font-mono text-xs leading-5"
         >{{ result.converted.join('\n') }}</pre>
         <p
-          v-else
+          v-if="result.passthrough.length"
+          class="text-base-content/50 text-xs"
+        >
+          {{ $t('dnsFakeIpFilterConvertFromRule', { count: result.passthrough.length }) }}
+        </p>
+        <p
+          v-else-if="!result.converted.length"
           class="text-base-content/50 text-xs"
         >{{ $t('dnsFakeIpFilterConvertNone') }}</p>
+      </div>
+
+      <div
+        v-if="result.inverse.length"
+        class="flex flex-col gap-1"
+      >
+        <div class="text-warning text-xs font-medium">
+          {{ $t('dnsFakeIpFilterConvertInverse', { count: result.inverse.length }) }}
+        </div>
+        <p class="text-base-content/50 text-xs">
+          {{ $t('dnsFakeIpFilterConvertInverseHint') }}
+        </p>
+        <ul class="bg-base-200 max-h-32 divide-base-content/10 divide-y overflow-auto rounded-lg text-xs">
+          <li
+            v-for="item in result.inverse"
+            :key="`inv-${item.line}-${item.text}`"
+            class="px-2 py-1.5 font-mono break-all"
+          >
+            {{ item.rule }}
+          </li>
+        </ul>
       </div>
 
       <div

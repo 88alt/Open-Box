@@ -8,6 +8,7 @@
 // 两套语法不通用,所以粘贴过来的列表必须逐条翻成 rule 写法。
 //
 // 转换规则（与 mihomo 的 trie 语义对齐）:
+//   DOMAIN-* / RULE-SET,x,动作   → 原样保留（含 fake-ip 动作的另列为「方向相反」）
 //   x.com              → DOMAIN,x.com,real-ip                    精确
 //   +.x.com            → DOMAIN-SUFFIX,x.com,real-ip             精确（+ 含自身与所有子域）
 //   .x.com             → DOMAIN-WILDCARD,*.x.com,real-ip         精确（trie 把前导点当 +，不含自身）
@@ -16,6 +17,10 @@
 //   geosite:x          → RULE-SET,geosite-x,real-ip              精确（用随包的 .srs 规则集）
 //   rule-set:x         → RULE-SET,x,real-ip                      精确（需规则集已注册）
 //   Mijia Cloud        → 丢弃                                     含空格且不是合法域名
+//
+// 注意第一行:已经是 rule 写法的行必须原样收下。曾经漏了这一条,用户粘贴
+// 「DOMAIN-SUFFIX,ssyou.online,real-ip」时被当成「含逗号、不像域名」全判成需手动改写。
+// 回归用例见 panel/scripts/fake-ip-filter-cases.mjs。
 
 export const FAKE_IP_FILTER_MAX_LINES = 200
 
@@ -25,6 +30,30 @@ export interface BlacklistManualLine {
   // 为什么不能转换:引用外部集合 / 不是域名
   reason: 'invalid'
 }
+
+// 已经是 rule 写法的行(「类型,值,动作」三段)。
+// 用户很可能粘的不是 blacklist,而是从别处抄来的 rule 行,或者把本工具上次的输出又粘回来。
+// 这种行本身就是要的结果,应原样收下(action 保持用户写的 fake-ip / real-ip),
+// 不能因为「含逗号、不像域名」就判成需手动改写。
+export interface BlacklistRuleLine {
+  line: number
+  text: string
+  rule: string
+  // 已经是 fake-ip 动作:与「不进 FakeIP」相反,列出来让用户确认
+  inverse: boolean
+}
+
+// 与后端 internal/fakeipfilter 认可的写法对齐:
+//   DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD / DOMAIN-REGEX / DOMAIN-WILDCARD / RULE-SET
+// GEOSITE 不收(随包是 .srs,没有 geosite.dat)
+const RULE_TYPES = [
+  'DOMAIN',
+  'DOMAIN-SUFFIX',
+  'DOMAIN-KEYWORD',
+  'DOMAIN-REGEX',
+  'DOMAIN-WILDCARD',
+  'RULE-SET',
+]
 
 export interface BlacklistWideLine {
   line: number
@@ -36,6 +65,10 @@ export interface BlacklistWideLine {
 export interface BlacklistConvertResult {
   // 已精确转换,可追加
   converted: string[]
+  // 已经是 rule 写法,原样收下(其中 inverse 的另算)
+  passthrough: string[]
+  // rule 写法但动作是 fake-ip:与「不进 FakeIP」相反,单独列出
+  inverse: BlacklistRuleLine[]
   // 转换了但范围比原来略宽（DOMAIN-WILDCARD 的 * 可跨点）:可一键接受
   wide: BlacklistWideLine[]
   // 无法转换,只能丢弃
@@ -54,6 +87,8 @@ const isDomainLike = (body: string): boolean => {
 
 export const convertBlacklist = (text: string): BlacklistConvertResult => {
   const converted: string[] = []
+  const passthrough: string[] = []
+  const inverse: BlacklistRuleLine[] = []
   const wide: BlacklistWideLine[] = []
   const manual: BlacklistManualLine[] = []
   const seen = new Set<string>()
@@ -70,11 +105,40 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
     wide.push({ line, text: src, rule })
   }
 
+  // 已经是 rule 写法的行 → 原样收下
+  //   三段式「类型,值,动作」,类型是后端认可的那几种,动作是 fake-ip / real-ip。
+  //   必须在下面各项之前判断:否则「DOMAIN-SUFFIX,ssyou.online,real-ip」会走到最后
+  //   的 HOST_RE,因为含逗号被判成「不是合法的域名」——那是最常见的一种误判。
+  const asRule = (src: string): BlacklistRuleLine | null => {
+    const parts = src.split(',')
+    if (parts.length < 3) return null
+    const typ = parts[0].trim().toUpperCase()
+    const action = parts[parts.length - 1].trim().toLowerCase()
+    // 值取中间整体:DOMAIN-REGEX 的值可以合法地含逗号
+    const value = parts.slice(1, -1).join(',').trim()
+    if (!RULE_TYPES.includes(typ) || !value) return null
+    if (action !== 'real-ip' && action !== 'fake-ip') return null
+    return { line: 0, text: src, rule: `${typ},${value},${action}`, inverse: action === 'fake-ip' }
+  }
+
   text.split(/\r?\n/).forEach((raw, index) => {
     const line = raw.trim()
     if (!line || line.startsWith('#')) return
     const lineNo = index + 1
     const lower = line.toLowerCase()
+
+    const already = asRule(line)
+    if (already) {
+      if (seen.has(already.rule)) return
+      seen.add(already.rule)
+      if (already.inverse) {
+        inverse.push({ ...already, line: lineNo })
+      } else {
+        passthrough.push(already.rule)
+        converted.push(already.rule)
+      }
+      return
+    }
 
     // 集合引用:geosite:x → GEOSITE,x / rule-set:x → RULE-SET,x
     const ref = /^(geosite|rule-set|ruleset):(.+)$/i.exec(line)
@@ -139,7 +203,7 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
     manual.push({ line: lineNo, text: line, reason: 'invalid' })
   })
 
-  return { converted, wide, manual }
+  return { converted, passthrough, inverse, wide, manual }
 }
 
 // 文本框内容 ↔ 档案里存的 entries(按行切开的字符串数组,注释和空行原样存)。
