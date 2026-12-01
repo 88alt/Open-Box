@@ -54,11 +54,25 @@
         <select
           v-model="draft.type"
           class="select select-sm w-full"
+          @change="onTypeChange"
         >
           <option value="mixed">mixed</option>
-          <option value="socks">socks5</option>
           <option value="http">http</option>
+          <option value="socks">socks</option>
         </select>
+      </label>
+
+      <label class="flex flex-col gap-1">
+        <span class="text-xs">{{ $t('nodePortStartPort') }}</span>
+        <input
+          v-model.number="startPort"
+          type="number"
+          :min="START_PORT_MIN"
+          :max="START_PORT_MAX"
+          class="input input-sm w-full tabular-nums"
+          :class="{ 'input-error': !startPortOk }"
+          @blur="applyStartPort"
+        >
       </label>
 
       <label class="flex cursor-pointer items-center justify-between gap-3">
@@ -70,8 +84,10 @@
         >
       </label>
 
-      <div class="text-base-content/60 flex items-center text-xs">
-        {{ $t('nodePortStartPortHint', { port: DEFAULT_PORT }) }}
+      <div class="text-base-content/60 flex items-center text-xs sm:col-span-2">
+        <span :class="startPortOk ? '' : 'text-error'">
+          {{ $t('nodePortStartPortHint', { from: startPort, to: portRangeTo }) }}
+        </span>
       </div>
 
       <!-- 监听非本机:警告 + 认证区 -->
@@ -335,6 +351,10 @@ const { t } = useI18n()
 
 const MAX_ENTRIES = 500
 const DEFAULT_PORT = 8001
+// 起始端口的可选范围(与维护者给的参考工具一致:min=8001 max=8500)
+const START_PORT_MIN = 8001
+const START_PORT_MAX = 8500
+const MAX_PORT = 65535
 
 type Row = OpenboxNodePortEntry & { missing?: boolean; checked?: boolean }
 type NodeItem = { name: string; subscription: string }
@@ -380,6 +400,9 @@ watch([open, () => props.nodePorts], ([v]) => {
     users: (np?.users || []).map((u) => ({ ...u })),
   }
   rows.value = (np?.entries || []).map((e) => ({ ...e }))
+  // 起点默认 8001;档案里已有条目时取最小值,让人看到的就是实际起点
+  const ports = rows.value.map((r) => Number(r.port)).filter((n) => n > 0)
+  startPort.value = ports.length ? Math.min(...ports) : DEFAULT_PORT
   markMissing()
   filter.value = ''
   memberSub.value = []
@@ -473,9 +496,52 @@ const normalizePort = (r: Row) => {
 
 const nextFreePort = computed(() => {
   const used = new Set(rows.value.map((r) => Number(r.port)))
-  for (let p = DEFAULT_PORT; p <= 65535; p++) if (!used.has(p)) return p
+  for (let p = startPort.value; p <= MAX_PORT; p++) if (!used.has(p)) return p
   return 0
 })
+
+// ---- 起始端口:可改,改了之后按新起点从 8001 起整段重排(与参考工具一致) ----
+const startPort = ref(DEFAULT_PORT)
+
+const startPortOk = computed(() => {
+  const v = Number(startPort.value)
+  if (!Number.isInteger(v) || v < START_PORT_MIN || v > START_PORT_MAX) return false
+  // 起点 + 条目数不能越过 65535
+  return v + Math.max(0, rows.value.length - 1) <= MAX_PORT
+})
+
+// 提示里要显示的结束端口:起点 + 条目数 - 1
+const portRangeTo = computed(() => {
+  const v = Number(startPort.value) || DEFAULT_PORT
+  return Math.min(MAX_PORT, v + Math.max(0, rows.value.length - 1))
+})
+
+// 失焦时生效:按新起点重新分配所有条目的端口(顺序不变)
+const applyStartPort = () => {
+  let v = Number(startPort.value)
+  if (!Number.isInteger(v)) v = DEFAULT_PORT
+  // 夹到 8001~8500
+  v = Math.min(START_PORT_MAX, Math.max(START_PORT_MIN, v))
+  startPort.value = v
+  if (rows.value.length && v + rows.value.length - 1 > MAX_PORT) {
+    errorText.value = t('nodePortTooMany', { max: MAX_PORT - v + 1 })
+    startPort.value = DEFAULT_PORT
+    return
+  }
+  // 从起点开始按当前顺序重排;用户手动改过的端口在这里会被统一覆盖,
+  // 因为「改起始端口」的语义就是整段重排。
+  rows.value.forEach((r, i) => {
+    r.port = v + i
+  })
+  errorText.value = ''
+  dirty.value = true
+}
+
+// 切换类型:右上角每行的类型徽标跟着变,相当于整批改了 listener 类型
+const onTypeChange = () => {
+  errorText.value = ''
+  dirty.value = true
+}
 
 const addUser = () => {
   if (!draft.value) return
