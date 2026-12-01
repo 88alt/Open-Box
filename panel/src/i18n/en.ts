@@ -1774,6 +1774,13 @@ const en = {
   dnsFakeIpFilterSavedRestart: 'Excluded domains saved. Restart the kernel to apply.',
   dnsFakeIpFilterConvertButton: 'Convert from blacklist',
   dnsFakeIpFilterConvertTitle: 'Convert from blacklist syntax',
+  dnsFakeIpFilterConvertFromUrl: "Fetch from a rule-set URL",
+  dnsFakeIpFilterConvertUrlPlaceholder: "https://.../xxx.mrs or xxx.list",
+  dnsFakeIpFilterConvertUrlHint: "Supports .mrs / .list / gh-proxy mirrors. Fetched entries are converted to the syntax below; only domain rules are kept (IP rules make no sense here).",
+  dnsFakeIpFilterConvertFetch: "Download and convert",
+  dnsFakeIpFilterConvertUrlDone: "{count} entries converted",
+  dnsFakeIpFilterConvertUrlEmpty: "No usable domain rules in that URL",
+  dnsFakeIpFilterConvertUrlFailed: "Fetch failed: {message}",
   dnsFakeIpFilterConvertInput: 'Old syntax (one per line)',
   dnsFakeIpFilterConvertHint:
     'Only the two exact equivalents are converted: +.x becomes DOMAIN-SUFFIX,x and x becomes DOMAIN,x. Other forms mean something different and must be rewritten by hand.',

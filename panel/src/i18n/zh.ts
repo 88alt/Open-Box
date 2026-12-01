@@ -1696,6 +1696,13 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterSavedRestart: '不进 FakeIP 的域名已保存，重启内核后生效。',
   dnsFakeIpFilterConvertButton: '从 blacklist 转换',
   dnsFakeIpFilterConvertTitle: '从 blacklist 写法转换',
+  dnsFakeIpFilterConvertFromUrl: "从规则集链接拉取",
+  dnsFakeIpFilterConvertUrlPlaceholder: "https://…/xxx.mrs 或 xxx.list",
+  dnsFakeIpFilterConvertUrlHint: "支持 .mrs / .list / gh-proxy 中转链接；拉回后逐条转成下面的写法，只保留域名类规则（IP 类在这里没有意义）。",
+  dnsFakeIpFilterConvertFetch: "下载并转换",
+  dnsFakeIpFilterConvertUrlDone: "已转换 {count} 条",
+  dnsFakeIpFilterConvertUrlEmpty: "这个链接里没有可用的域名规则",
+  dnsFakeIpFilterConvertUrlFailed: "拉取失败:{message}",
   dnsFakeIpFilterConvertInput: '旧写法（一行一条）',
   dnsFakeIpFilterConvertHint:
     '只转换有精确对应的两种：+.x 转成 DOMAIN-SUFFIX,x；x 转成 DOMAIN,x。其余写法含义不同，需要手动改写。',

@@ -163,3 +163,38 @@ export const extractLineErrors = (message: string): string[] => {
   const m = message.split(/\r?\n/).filter((l) => /第\s*\d+\s*行/.test(l))
   return m.length ? m : [message]
 }
+
+// 从规则集链接拉回的条目 → fake-ip-filter 的 rule 行。
+//
+// 后端 rulesets/import 已经把 .mrs / .list / yaml / 裸写法统一解析成 {type, value}
+// (type 取值与 helper/ruleType.ts 一致:domain / domain_suffix / domain_keyword /
+//  domain_regex / ip_cidr)。这里只做「换名字 + 补动作」:
+//
+//   domain         → DOMAIN,x,real-ip
+//   domain_suffix  → DOMAIN-SUFFIX,x,real-ip
+//   domain_keyword → DOMAIN-KEYWORD,x,real-ip
+//   domain_regex   → DOMAIN-REGEX,x,real-ip
+//   ip_cidr        → 丢弃(fake-ip-filter 只匹配域名,IP 类规则在这里没有意义)
+//
+// 去重与转换器同款:保留第一次出现。
+export const convertRuleListEntries = (entries: { type: string; value: string }[]): string[] => {
+  const out: string[] = []
+  const seen = new Set<string>()
+  const map: Record<string, string> = {
+    domain: 'DOMAIN',
+    domain_suffix: 'DOMAIN-SUFFIX',
+    domain_keyword: 'DOMAIN-KEYWORD',
+    domain_regex: 'DOMAIN-REGEX',
+  }
+  for (const e of entries) {
+    const typ = map[String(e.type || '').toLowerCase()]
+    const val = String(e.value || '').trim()
+    // IP 类与认不出的类型直接跳过:fake-ip-filter 只按域名匹配
+    if (!typ || !val) continue
+    const rule = `${typ},${val},real-ip`
+    if (seen.has(rule)) continue
+    seen.add(rule)
+    out.push(rule)
+  }
+  return out
+}

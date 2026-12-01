@@ -1697,6 +1697,13 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterSavedRestart: '不進 FakeIP 的網域已儲存，重啟核心後生效。',
   dnsFakeIpFilterConvertButton: '從 blacklist 轉換',
   dnsFakeIpFilterConvertTitle: '從 blacklist 寫法轉換',
+  dnsFakeIpFilterConvertFromUrl: "從規則集連結拉取",
+  dnsFakeIpFilterConvertUrlPlaceholder: "https://…/xxx.mrs 或 xxx.list",
+  dnsFakeIpFilterConvertUrlHint: "支援 .mrs / .list / gh-proxy 中轉連結；拉回後逐條轉成下面的寫法，只保留網域類規則（IP 類在這裡沒有意義）。",
+  dnsFakeIpFilterConvertFetch: "下載並轉換",
+  dnsFakeIpFilterConvertUrlDone: "已轉換 {count} 條",
+  dnsFakeIpFilterConvertUrlEmpty: "這個連結裡沒有可用的網域規則",
+  dnsFakeIpFilterConvertUrlFailed: "拉取失敗:{message}",
   dnsFakeIpFilterConvertInput: '舊寫法（一行一條）',
   dnsFakeIpFilterConvertHint:
     '只轉換有精確對應的兩種：+.x 轉成 DOMAIN-SUFFIX,x；x 轉成 DOMAIN,x。其餘寫法含義不同，需要手動改寫。',
