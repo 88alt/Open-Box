@@ -31,6 +31,10 @@
           :profile="profile"
           :patch-profile="patchProfile"
         />
+        <DnsFakeIpFilterCard
+          :profile="profile"
+          :patch-profile="patchProfile"
+        />
         <DnsUpstreamCard
           :profile="profile"
           :patch-profile="patchProfile"
@@ -76,6 +80,7 @@ import {
   type OpenboxProfile,
 } from '@/api/openbox'
 import DnsDomainUpstreamCard from '@/components/dns/DnsDomainUpstreamCard.vue'
+import DnsFakeIpFilterCard from '@/components/dns/DnsFakeIpFilterCard.vue'
 import DnsFilterCard from '@/components/dns/DnsFilterCard.vue'
 import DnsFilterRecords from '@/components/dns/DnsFilterRecords.vue'
 import DnsUpstreamCard from '@/components/dns/DnsUpstreamCard.vue'
