@@ -72,15 +72,43 @@
           <label class="flex flex-col gap-1">
             <span class="text-xs">{{ $t('nodePortStartPort') }}</span>
             <div class="flex items-center gap-1">
-              <input
-                v-model.number="startPort"
-                type="number"
-                :min="START_PORT_MIN"
-                :max="START_PORT_MAX"
-                class="input input-sm w-28 pe-5 tabular-nums"
-                :class="{ 'input-error': !startPortOk }"
-                @blur="applyStartPort"
-              >
+              <!-- 浏览器自带的上下调节按钮自己带一块不透明底色、高度还顶满整个输入框,
+                   在半圆胶囊两端会露出方角,所以藏掉,换成胶囊里面垂直居中的两个小箭头 -->
+              <div class="relative">
+                <input
+                  v-model.number="startPort"
+                  type="number"
+                  :min="START_PORT_MIN"
+                  :max="START_PORT_MAX"
+                  class="input input-sm w-28 pe-8 tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  :class="{ 'input-error': !startPortOk }"
+                  @blur="applyStartPort"
+                  @keydown.up.prevent="stepStartPort(1)"
+                  @keydown.down.prevent="stepStartPort(-1)"
+                >
+                <div class="absolute end-3.5 top-1/2 flex -translate-y-1/2 flex-col">
+                  <button
+                    type="button"
+                    tabindex="-1"
+                    class="text-base-content/50 hover:text-base-content cursor-pointer leading-none disabled:cursor-default disabled:opacity-30"
+                    :aria-label="$t('numberIncrease', { label: $t('nodePortStartPort') })"
+                    :disabled="Number(startPort) >= START_PORT_MAX"
+                    @click="stepStartPort(1)"
+                  >
+                    <ChevronUpIcon class="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    tabindex="-1"
+                    class="text-base-content/50 hover:text-base-content cursor-pointer leading-none disabled:cursor-default disabled:opacity-30"
+                    :aria-label="$t('numberDecrease', { label: $t('nodePortStartPort') })"
+                    :disabled="Number(startPort) <= START_PORT_MIN"
+                    @click="stepStartPort(-1)"
+                  >
+                    <ChevronDownIcon class="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
               <button
                 v-tip="$t('nodePortStartPortTip', { from: START_PORT_MIN, to: START_PORT_MAX })"
                 type="button"
@@ -369,8 +397,10 @@ import BulkPick from '@/components/subscription/BulkPick.vue'
 import { showNotification } from '@/helper/notification'
 import { proxyMap } from '@/store/proxies'
 import {
+  ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ChevronUpIcon,
   InformationCircleIcon,
   PlusIcon,
   TrashIcon,
@@ -574,6 +604,13 @@ const portRangeTo = computed(() => {
 })
 
 // 失焦时生效:按新起点重新分配所有条目的端口(顺序不变)
+// 起始端口的上下箭头 / 键盘上下键:加减 1 之后走和失焦一样的夹取 + 整段重排
+const stepStartPort = (delta: number) => {
+  const cur = Number(startPort.value)
+  startPort.value = (Number.isInteger(cur) ? cur : DEFAULT_PORT) + delta
+  applyStartPort()
+}
+
 const applyStartPort = () => {
   let v = Number(startPort.value)
   if (!Number.isInteger(v)) v = DEFAULT_PORT
