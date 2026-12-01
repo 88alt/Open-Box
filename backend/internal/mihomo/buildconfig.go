@@ -13,6 +13,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/nodeport"
 )
 
 // 装配整份 mihomo.yaml(双内核 3e-5;对应上游 v0.1.462 Node 的 di 本体)。
@@ -416,10 +418,17 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		finalRules = append(finalRules, rule)
 	}
 
-	listeners, err := buildListeners(servers, d)
+	// 装配期「跳过了什么」的收集处:dns 段先放进来,节点端口再往里加,最后随 BuildResult 返回。
+	warnings := append([]string(nil), dnsResult.Warnings...)
+	shareListeners, err := buildListeners(servers, d)
 	if err != nil {
 		return nil, err
 	}
+	// 节点端口(listeners 的另一来源):一个节点一个本地端口,靠 proxy 字段直连该节点。
+	// 必须并进同一份 listeners——mihomo 只认一个 listeners 数组,另起一份会把共享网络入口覆盖掉。
+	nodePortListeners, npWarnings := buildNodePortListeners(profile, model, shareListeners, d)
+	warnings = append(warnings, npWarnings...)
+	listeners := append(shareListeners, nodePortListeners...)
 
 	tun := TunOf(profile)
 	cfg := NewOrdered()
@@ -537,7 +546,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		Config: cfg, Entry: entry, Failover: nonEmptyJSON(model.Failover),
 		Monitoring: nil, NodeDirectResolution: nodeDirect, Providers: providers,
 		Selections: cloneSelections(model.First),
-		Warnings:   append([]string(nil), dnsResult.Warnings...),
+		Warnings:   warnings,
 	}, nil
 }
 
@@ -1426,4 +1435,147 @@ func serverNeedsTLS(s map[string]any) bool {
 		return isTrue(s["tls"])
 	}
 	return false
+}
+
+// ---- 节点端口(listeners 的另一来源) ----
+
+// nodePortNameSuffix 是节点端口监听器的名字后缀,避免和共享网络的 share-<id> 撞名。
+const nodePortNameSuffix = "_p"
+
+// buildNodePortListeners 把档案 nodePorts 里启用中的条目写成 mihomo 的 listeners。
+//
+// 与共享网络入口的区别:那些是「对外提供代理」的入口(协议五花八门、可能要证书);
+// 这里是「一个节点一个本地端口」,类型只有 mixed/socks/http,靠 proxy 字段把流量直连到该节点。
+//
+// 安全网:
+//   - proxy 指向的节点在当前装配里不存在(订阅刷新后改名、节点被删)时跳过该条并记警告,
+//     不让整份配置失败——mihomo 文档明确写 proxy 名字不合法会报错;
+//   - 名字与共享网络入口重名、端口与共享网络入口或固定端口冲突时同样跳过并警告。
+func buildNodePortListeners(profile map[string]any, model *GroupsModel, share []any, d BuildDeps) ([]any, []string) {
+	raw := profile["nodePorts"]
+	if raw == nil {
+		return nil, nil
+	}
+	cfg, err := nodeport.Parse(raw)
+	if err != nil || !cfg.Enabled {
+		// 保存时已经校验过;这里再出事(比如手改档案)就当没开,不阻断部署。
+		return nil, nil
+	}
+	entries := cfg.EnabledEntries()
+	if len(entries) == 0 {
+		return nil, nil
+	}
+
+	// 已占用的端口:共享网络入口 + 本机固定端口。冲突就跳过,让内核能起来。
+	taken := map[int]string{}
+	for _, item := range share {
+		m, ok := item.(*OrderedMap)
+		if !ok {
+			continue
+		}
+		if p, has := m.Get("port"); has {
+			if n, ok := toIntAny(p); ok {
+				taken[n] = "共享网络入口"
+			}
+		}
+	}
+	for p, use := range reservedPorts() {
+		taken[p] = use
+	}
+
+	// 节点名 → 是否在当前装配里。model.Targets 是出站别名表,节点名直接在 nodes 里。
+	known := map[string]bool{}
+	if model != nil {
+		for name := range model.Targets {
+			known[name] = true
+		}
+	}
+	for _, e := range entries {
+		known[e.Tag] = known[e.Tag] || false
+	}
+
+	var out []any
+	var warnings []string
+	usedName := map[string]bool{}
+	for _, e := range entries {
+		name := e.Tag + nodePortNameSuffix
+		if usedName[name] {
+			warnings = append(warnings, "节点端口:"+e.Tag+" 的监听器名字重复,已跳过")
+			continue
+		}
+		if use, bad := taken[e.Port]; bad {
+			warnings = append(warnings, fmt.Sprintf("节点端口:%s 的端口 %d 与%s冲突,已跳过", e.Tag, e.Port, use))
+			continue
+		}
+		if !nodeInModel(model, e.Tag) {
+			warnings = append(warnings, fmt.Sprintf("节点端口:%s 在当前节点列表里找不到(可能已改名或被删),已跳过", e.Tag))
+			continue
+		}
+		item := NewOrdered()
+		item.Set("name", name)
+		item.Set("type", cfg.Type)
+		item.Set("listen", cfg.Listen)
+		item.Set("port", e.Port)
+		item.Set("udp", cfg.UDP)
+		item.Set("proxy", e.Tag)
+		if len(cfg.Users) > 0 {
+			users := make([]any, 0, len(cfg.Users))
+			for _, u := range cfg.Users {
+				one := NewOrdered()
+				one.Set("username", u.Username)
+				one.Set("password", u.Password)
+				users = append(users, one)
+			}
+			item.Set("users", users)
+		}
+		out = append(out, item)
+		usedName[name] = true
+		taken[e.Port] = "节点端口:" + e.Tag
+	}
+	return out, warnings
+}
+
+// nodeInModel 判断节点名是不是本次装配里真实存在的出站。
+// model.Proxies 是已经生成好的 mihomo proxies 列表,每一项的 name 就是节点 tag。
+func nodeInModel(model *GroupsModel, tag string) bool {
+	if model == nil {
+		return false
+	}
+	for _, item := range model.Proxies {
+		m, ok := item.(*OrderedMap)
+		if !ok {
+			continue
+		}
+		if v, has := m.Get("name"); has && strOf(v) == tag {
+			return true
+		}
+	}
+	return false
+}
+
+// reservedPorts 是本机固定端口 → 用途。与 core/internal/config/consts.go、
+// mihomo 的 DNS 段常量保持一致;节点端口不能占这些。
+func reservedPorts() map[int]string {
+	return map[int]string{
+		53:   "DNS",
+		3036: "面板后端",
+		7853: "DNS 入站",
+		7854: "DNS 重写",
+		7855: "白名单终端 DNS",
+		7891: "面板/内核混合入站",
+		9095: "内核控制接口",
+	}
+}
+
+// toIntAny 把 OrderedMap 里取出的数字转 int。
+func toIntAny(v any) (int, bool) {
+	switch n := v.(type) {
+	case float64:
+		return int(n), n == float64(int(n))
+	case int:
+		return n, true
+	case int64:
+		return int(n), true
+	}
+	return 0, false
 }

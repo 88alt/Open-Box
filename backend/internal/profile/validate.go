@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/fakeipfilter"
+	"github.com/timeflysoon/Open-Box/backend/internal/nodeport"
 )
 
 // 字段取值范围。
@@ -67,6 +68,9 @@ func Check(p map[string]any) error {
 		return err
 	}
 	if err := checkDNS(p); err != nil {
+		return err
+	}
+	if err := checkNodePorts(p); err != nil {
 		return err
 	}
 	if err := checkEntryDNS(p); err != nil {
@@ -698,6 +702,21 @@ func checkEntryDNSValue(entry map[string]any, label string) error {
 	}
 	if _, perr := netip.ParseAddr(bootstrap); perr != nil {
 		return fmt.Errorf("%s.bootstrap 必须是 IP 地址(服务器是域名时用它来解析)", label)
+	}
+	return nil
+}
+
+// checkNodePorts:面板「节点端口」(档案 nodePorts)。
+// 字段格式、端口范围、节点名去重、监听非本机必须认证,都在 nodeport.Parse 里;
+// 这里只把错误转成带字段前缀的文案。节点名是否真实存在、端口是否与固定端口冲突,
+// 取决于本次装配用到的节点列表与本机配置,保存时看不到,留给渲染时的安全网(跳过并警告)。
+func checkNodePorts(p map[string]any) error {
+	v, ok := p["nodePorts"]
+	if !ok || v == nil {
+		return nil
+	}
+	if _, err := nodeport.Parse(v); err != nil {
+		return fmt.Errorf("nodePorts 有错误:%w", err)
 	}
 	return nil
 }

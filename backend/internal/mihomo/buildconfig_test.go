@@ -106,9 +106,10 @@ func TestBuildConfigMinimal(t *testing.T) {
 		rulesList[3] != "DOMAIN-SUFFIX,example.com,PROXY" || rulesList[4] != "MATCH,PROXY" {
 		t.Errorf("规则 = %v", rulesList)
 	}
-	// 没有共享网络入口、也没有直连 IP 段:listeners 与 ob-entry-direct 都不该出现。
+	// 没有共享网络入口、也没有节点端口、也没有直连 IP 段:listeners 与 ob-entry-direct 都不该出现。
+	// (listeners 有两个来源,两者都为空才不写这个键。)
 	if _, has := res.Config.Get("listeners"); has {
-		t.Error("没有共享入口就不该写 listeners")
+		t.Error("共享入口与节点端口都为空时不该写 listeners")
 	}
 	rp, _ := res.Config.Get("rule-providers")
 	if rp.(*OrderedMap).Has(mihomoEntryDirect) {
@@ -431,5 +432,117 @@ func TestMarshalYAMLQuotes(t *testing.T) {
 		if got := yamlScalarValue(in); got != want {
 			t.Errorf("yamlScalarValue(%q) = %s,想要 %s", in, got, want)
 		}
+	}
+}
+
+// 节点端口:正常渲染、字段齐全、proxy 指向节点。
+func TestBuildNodePortListeners(t *testing.T) {
+	model := &GroupsModel{Proxies: []any{
+		func() *OrderedMap { m := NewOrdered(); m.Set("name", "n1"); return m }(),
+	}}
+	profile := map[string]any{"nodePorts": map[string]any{
+		"enabled": true, "listen": "127.0.0.1", "type": "mixed", "udp": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}}
+	out, warn := buildNodePortListeners(profile, model, nil, BuildDeps{})
+	if len(warn) != 0 {
+		t.Fatalf("不该有警告:%v", warn)
+	}
+	if len(out) != 1 {
+		t.Fatalf("listeners = %v", out)
+	}
+	m := out[0].(*OrderedMap)
+	if v, _ := m.Get("name"); v != "n1_p" {
+		t.Errorf("name = %v", v)
+	}
+	if v, _ := m.Get("proxy"); v != "n1" {
+		t.Errorf("proxy = %v", v)
+	}
+	if v, _ := m.Get("port"); v != 8001 {
+		t.Errorf("port = %v", v)
+	}
+	if v, _ := m.Get("type"); v != "mixed" {
+		t.Errorf("type = %v", v)
+	}
+}
+
+// 节点名找不到时必须跳过并出警告,不能让整份配置失败(mihomo 的 proxy 名字不合法会报错)。
+func TestBuildNodePortListenersSkipsUnknownNode(t *testing.T) {
+	model := &GroupsModel{Proxies: []any{
+		func() *OrderedMap { m := NewOrdered(); m.Set("name", "n1"); return m }(),
+	}}
+	profile := map[string]any{"nodePorts": map[string]any{
+		"enabled": true,
+		"entries": []any{
+			map[string]any{"tag": "n1", "port": float64(8001), "enabled": true},
+			map[string]any{"tag": "ghost", "port": float64(8002), "enabled": true},
+		},
+	}}
+	out, warn := buildNodePortListeners(profile, model, nil, BuildDeps{})
+	if len(out) != 1 {
+		t.Fatalf("只该保留 1 条:%v", out)
+	}
+	if len(warn) != 1 {
+		t.Fatalf("该有 1 条警告:%v", warn)
+	}
+	if !strings.Contains(warn[0], "ghost") {
+		t.Errorf("警告要带节点名:%v", warn[0])
+	}
+}
+
+// 端口与固定端口冲突时跳过并警告。
+func TestBuildNodePortListenersSkipsReservedPort(t *testing.T) {
+	model := &GroupsModel{Proxies: []any{
+		func() *OrderedMap { m := NewOrdered(); m.Set("name", "n1"); return m }(),
+	}}
+	profile := map[string]any{"nodePorts": map[string]any{
+		"enabled": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(9095), "enabled": true}},
+	}}
+	out, warn := buildNodePortListeners(profile, model, nil, BuildDeps{})
+	if len(out) != 0 {
+		t.Fatalf("占固定端口的不该渲染:%v", out)
+	}
+	if len(warn) != 1 || !strings.Contains(warn[0], "9095") {
+		t.Fatalf("警告不对:%v", warn)
+	}
+}
+
+// 与共享网络入口的端口冲突同样要跳过。
+func TestBuildNodePortListenersSkipsSharePort(t *testing.T) {
+	model := &GroupsModel{Proxies: []any{
+		func() *OrderedMap { m := NewOrdered(); m.Set("name", "n1"); return m }(),
+	}}
+	share := []any{func() *OrderedMap {
+		m := NewOrdered()
+		m.Set("name", "share-a1")
+		m.Set("port", 8001)
+		return m
+	}()}
+	profile := map[string]any{"nodePorts": map[string]any{
+		"enabled": true,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}}
+	out, warn := buildNodePortListeners(profile, model, share, BuildDeps{})
+	if len(out) != 0 {
+		t.Fatalf("与共享入口同端口的不该渲染:%v", out)
+	}
+	if len(warn) != 1 || !strings.Contains(warn[0], "共享网络入口") {
+		t.Fatalf("警告不对:%v", warn)
+	}
+}
+
+// 总开关关掉时一条都不渲染。
+func TestBuildNodePortListenersDisabled(t *testing.T) {
+	model := &GroupsModel{Proxies: []any{
+		func() *OrderedMap { m := NewOrdered(); m.Set("name", "n1"); return m }(),
+	}}
+	profile := map[string]any{"nodePorts": map[string]any{
+		"enabled": false,
+		"entries": []any{map[string]any{"tag": "n1", "port": float64(8001), "enabled": true}},
+	}}
+	out, warn := buildNodePortListeners(profile, model, nil, BuildDeps{})
+	if len(out) != 0 || len(warn) != 0 {
+		t.Fatalf("关掉时不该有产出:%v %v", out, warn)
 	}
 }

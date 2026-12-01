@@ -522,7 +522,30 @@ func BuildDetailed(args any) (map[string]any, error) {
 	for _, i := range shareInbounds {
 		shareTags = append(shareTags, jsx.Get(i, "tag"))
 	}
+	// ---- 节点端口:一个节点一个本地入站,配一条 inbound 路由规则直连该节点 ----
+	// 与共享网络入口不同,这里不看分流:端口进来的流量必须原样走目标节点。
+	nodeExists := func(tag string) bool {
+		for _, n := range allNodes {
+			if jsx.Get(n, "tag") == tag {
+				return true
+			}
+		}
+		return false
+	}
+	nodeInbounds, nodePortRules := buildNodePortInbounds(profile, nodeExists)
+	inbounds = append(inbounds, nodeInbounds...)
+	// 节点端口的入站 tag 一并加进 shareTags:终端规则(按来源 IP 分流)不能先命中它们,
+	// 否则语义就和 mihomo 的 proxy: 不一致了。
+	for _, i := range nodeInbounds {
+		shareTags = append(shareTags, jsx.Get(i, "tag"))
+	}
 	route["rules"] = clientroutes.GuardTerminalRules(route["rules"], shareTags)
+	// 节点端口规则必须排在全局 sniff 之后。
+	// TUN + FakeIP 下,客户端经节点端口发来的目标地址可能是假 IP;嗅探把域名还原出来,
+	// 后面的 route 规则才能把这条连接送到正确节点。放在 sniff 之前会让内核拿到假 IP 直接出站。
+	if len(nodePortRules) > 0 {
+		route["rules"] = insertAfterSniff(asList(route["rules"]), nodePortRules)
+	}
 	if lanDNS53 {
 		route["rules"] = append([]any{map[string]any{"action": "hijack-dns", "inbound": []any{DNSLanInboundTag}}}, asList(route["rules"])...)
 	}
@@ -593,4 +616,27 @@ func isObjectLike(v any) bool {
 		return true
 	}
 	return false
+}
+
+// insertAfterSniff 把 rules 插到全局 sniff 动作之后。
+// 找不到 sniff 动作时退化成「放最前面」——这时至少不会把节点端口规则弄丢。
+func insertAfterSniff(existing []any, rules []any) []any {
+	if len(rules) == 0 {
+		return existing
+	}
+	idx := -1
+	for i, r := range existing {
+		if m, ok := r.(map[string]any); ok && m["action"] == "sniff" {
+			idx = i
+			break
+		}
+	}
+	if idx < 0 {
+		return append(append([]any{}, rules...), existing...)
+	}
+	out := make([]any, 0, len(existing)+len(rules))
+	out = append(out, existing[:idx+1]...)
+	out = append(out, rules...)
+	out = append(out, existing[idx+1:]...)
+	return out
 }
