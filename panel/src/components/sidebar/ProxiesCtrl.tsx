@@ -38,7 +38,7 @@ import {
   WrenchScrewdriverIcon,
 } from '@heroicons/vue/24/outline'
 import { isEmpty } from 'lodash'
-import { computed, defineComponent, ref, watch } from 'vue'
+import { computed, defineComponent, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DialogWrapper from '../common/DialogWrapper.vue'
 import TextInput from '../common/TextInput.vue'
@@ -82,6 +82,10 @@ export default defineComponent({
     }
     watch(nodePortOpen, (v) => {
       if (v) void loadNodePorts()
+    })
+    // 进节点页先读一次,让工具条按钮反映当前启用状态
+    onMounted(() => {
+      void loadNodePorts()
     })
     const { isLargeCtrlsBar } = useCtrlsBar()
 
@@ -287,12 +291,24 @@ export default defineComponent({
 
       const searchSection = <div class={['flex min-w-0 flex-1 items-center']}>{searchInput}</div>
 
+      // 节点端口:按钮上直接反映启用状态(启用时高亮),点开抽屉改细节。
+      // 不在按钮上做「一键开关」——那会绕过抽屉里的监听/认证校验,
+      // 监听 0.0.0.0 且没认证时直接打开等于把节点暴露出去。
       const nodePortButton = (
         <>
           <button
-            class="btn btn-circle btn-sm"
-            aria-label={t('nodePort')}
-            title={t('nodePort')}
+            class={[
+              'btn btn-circle btn-sm',
+              nodePorts.value?.enabled && 'text-success',
+            ]}
+            aria-label={nodePorts.value?.enabled ? t('nodePortOn') : t('nodePortOff')}
+            title={
+              nodePorts.value?.enabled
+                ? t('nodePortOnWithCount', {
+                    count: nodePorts.value?.entries?.filter((e) => e.enabled).length ?? 0,
+                  })
+                : t('nodePortOffHint')
+            }
             onClick={() => (nodePortOpen.value = true)}
           >
             <LinkIcon class="h-4 w-4" />

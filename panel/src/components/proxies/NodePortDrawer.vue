@@ -26,6 +26,14 @@
         >
       </label>
 
+      <p
+        v-if="!draft.enabled"
+        class="text-base-content/60 text-xs sm:col-span-2"
+      >
+        {{ $t('nodePortDisabledHint') }}
+      </p>
+
+      <template v-if="draft.enabled">
       <p class="text-base-content/60 text-xs sm:col-span-2">
         {{ $t('nodePortVsShare') }}
       </p>
@@ -115,6 +123,7 @@
             </button>
           </div>
         </div>
+      </template>
       </template>
     </div>
 
