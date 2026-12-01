@@ -65,33 +65,65 @@
             class="text-base-content/40 border-base-300/60 relative w-10 shrink-0 select-none overflow-hidden border-r"
             aria-hidden="true"
           >
-            <pre
+            <!-- 行号也高亮:光标行号对不上文本,看不出来哪一行错。 -->
+            <div
               class="absolute inset-x-0 top-0 px-2 py-2 text-right font-mono text-xs leading-5"
               :style="{ transform: `translateY(${-scrollTop}px)` }"
-            >{{ lineNumbers }}</pre>
+            >
+              <div
+                v-for="n in lineCountTotal"
+                :key="n"
+                :class="badLineSet.has(n) && 'rounded-sm'"
+                :style="badLineSet.has(n) ? { background: errorLineBg } : undefined"
+              >{{ n }}</div>
+            </div>
           </div>
-          <textarea
-            v-model="draft"
-            class="min-w-0 flex-1 resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
-            wrap="off"
-            spellcheck="false"
-            autocomplete="off"
-            :aria-label="$t('dnsFakeIpFilterTitle')"
-            :placeholder="$t(placeholderKey)"
-            @input="errors = []"
-            @scroll="onScroll"
-          />
+          <div class="relative min-w-0 flex-1">
+            <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
+                 行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
+            <div
+              v-if="badLines.length"
+              class="pointer-events-none absolute inset-0 overflow-hidden px-2 py-2 font-mono text-xs leading-5"
+              aria-hidden="true"
+              :style="{ transform: `translateY(${-scrollTop}px)` }"
+            >
+              <div
+                v-for="n in lineCountTotal"
+                :key="n"
+                :style="badLineSet.has(n) ? { background: errorLineBg } : undefined"
+              >&nbsp;</div>
+            </div>
+            <textarea
+              v-model="draft"
+              class="relative min-w-0 w-full resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
+              wrap="off"
+              spellcheck="false"
+              autocomplete="off"
+              :aria-label="$t('dnsFakeIpFilterTitle')"
+              :placeholder="$t(placeholderKey)"
+              @input="errors = []"
+              @scroll="onScroll"
+            />
+          </div>
         </div>
 
-        <!-- 校验错误固定显示在文本框下面,精确到第几行,不用一闪而过的提示 -->
+        <!-- 逐行实时校验:输入时就标出哪一行错、错在哪,不用点保存才报。
+             后端返回的报错(errors)一并显示在后面。 -->
         <ul
-          v-if="errors.length"
+          v-if="lineErrors.length || errors.length"
           class="text-error flex flex-col gap-0.5 text-xs"
           role="alert"
         >
           <li
+            v-for="e in lineErrors"
+            :key="`l-${e.line}`"
+            class="break-all"
+          >
+            第 {{ e.line }} 行：{{ e.message }}
+          </li>
+          <li
             v-for="(line, i) in errors"
-            :key="i"
+            :key="`s-${i}`"
             class="break-all"
           >{{ line }}</li>
         </ul>
@@ -134,7 +166,7 @@
             <button
               type="button"
               class="btn btn-primary btn-sm"
-              :disabled="saving || !dirty || overLimit"
+              :disabled="saving || !dirty || overLimit || hasLineErrors"
               @click="save"
             >
               <span
@@ -160,11 +192,13 @@ import type { OpenboxProfile } from '@/api/openbox'
 import { serviceStatus } from '@/composables/kernelService'
 import {
   FAKE_IP_FILTER_MAX_LINES,
+  checkFakeIpFilterLines,
   countEffectiveEntries,
   extractLineErrors,
   linesToEntries,
 } from '@/helper/fakeIpFilter'
 import { showNotification } from '@/helper/notification'
+import { DARK_THEME, theme } from '@/store/settings'
 import { computed, ref, watch } from 'vue'
 import DnsFakeIpFilterConvertDialog from './DnsFakeIpFilterConvertDialog.vue'
 
@@ -225,6 +259,8 @@ const notMihomo = computed(() => serviceStatus.value?.core?.kernel === 'sing-box
 // 真正会写进配置:开关开着、FakeIP 开着、内核是 Mihomo
 const working = computed(() => enabled.value && fakeIpOn.value && !notMihomo.value)
 
+// 换行符常量:直接写 '\n' 在模板字符串里很容被误写成真实换行
+const NL = String.fromCharCode(10)
 const draft = ref('')
 const errors = ref<string[]>([])
 const saving = ref(false)
@@ -232,12 +268,22 @@ const showSyntax = ref(false)
 const showConvert = ref(false)
 const scrollTop = ref(0)
 
-const dirty = computed(() => linesToEntries(draft.value).join('\n') !== saved.value.join('\n'))
-// 没改动时跟着档案走(别处保存、重新加载);改到一半不覆盖用户正在写的内容
+const dirty = computed(() => linesToEntries(draft.value).join(NL) !== saved.value.join(NL))
+// 是否已用档案填过草稿。首次拿到档案一定要填,否则文本框永远是空的
+// ——这正是「保存成功、刷新后却看不到内容」的原因:
+// 旧写法用 `if (!dirty) 回填`,但首次 draft 为空、saved 有数据,dirty 已经是 true,
+// 于是永远不填,成了死锁。
+const hydrated = ref(false)
 watch(
   saved,
   (entries) => {
-    if (!dirty.value) draft.value = entries.join('\n')
+    if (!hydrated.value) {
+      draft.value = entries.join(NL)
+      hydrated.value = true
+      return
+    }
+    // 已经填过:只有用户没改动时才跟随档案(别处保存、重新加载),避免覆盖正在写的内容
+    if (!dirty.value) draft.value = entries.join(NL)
   },
   { immediate: true },
 )
@@ -245,10 +291,18 @@ watch(
 const effectiveCount = computed(() => countEffectiveEntries(saved.value))
 const lineCount = computed(() => linesToEntries(draft.value).length)
 const overLimit = computed(() => lineCount.value > FAKE_IP_FILTER_MAX_LINES)
-const lineNumbers = computed(() => {
-  const n = Math.max(draft.value.split('\n').length, 1)
-  return Array.from({ length: n }, (_, i) => i + 1).join('\n')
-})
+
+// 逐行校验:输入时就能看到哪一行有问题,不用点保存才报。
+// 与后端 internal/fakeipfilter 同口径(见 helper 里 checkFakeIpFilterLines 的注释)。
+const lineErrors = computed(() => checkFakeIpFilterLines(draft.value, mode.value))
+const hasLineErrors = computed(() => lineErrors.value.length > 0)
+// 错误行的底色:与上游 --app-interactive-hover 一致(亮框框那边也是这两个色值),改主题色时要一起改。
+const errorLineBg = computed(() => (theme.value === DARK_THEME ? '#264b3d' : '#f1ead6'))
+// 有问题的行号集合,给高亮层与行号柱用
+const badLines = computed(() => lineErrors.value.map((e) => e.line))
+const badLineSet = computed(() => new Set(badLines.value))
+// 总行数(含最后一个空行),高亮层要按这个数量画行
+const lineCountTotal = computed(() => Math.max(draft.value.split(String.fromCharCode(10)).length, 1))
 const onScroll = (event: Event) => {
   scrollTop.value = (event.target as HTMLTextAreaElement).scrollTop
 }

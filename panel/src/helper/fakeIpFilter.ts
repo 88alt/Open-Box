@@ -262,3 +262,89 @@ export const convertRuleListEntries = (entries: { type: string; value: string }[
   }
   return out
 }
+// ---- 逐行校验(与后端 internal/fakeipfilter 同口径)----
+//
+// 为什么要有它:后端只在保存时校验,用户得点一次「保存」才知道哪一行错了,
+// 而错的那一行还得自己在几十上百行里找。这里在输入时就逐行判定,
+// 让面板给错误的行加底色,改对了底色就消失。
+//
+// 判定必须**比后端宽松或相同**,不能比后端严:前端判错、后端却接受,用户会被卡住。
+// 所以下面只做后端明确会拒绝的那几件事。
+export type FakeIpFilterMode = 'blacklist' | 'whitelist' | 'rule'
+
+export interface FakeIpFilterLineError {
+  // 行号(从 1 起,与文本框的行号列一致)
+  line: number
+  text: string
+  message: string
+}
+
+// 与后端 parseLine 认可的类型一致;GEOSITE 不在内(随包是 .srs,没有 geosite.dat)
+
+const DOMAIN_RE = /^[a-z0-9_]([a-z0-9_.-]*[a-z0-9_])?$/
+const MARKER_RE = /^[A-Za-z0-9_*+.\- ]+$/
+
+// markerSpaceOK:允许中间空格(Mijia Cloud 这种 mDNS 名,官方名单里就有),
+// 不允许开头/结尾空格,也不允许通配符后面紧跟空格(那多半是「+ .x」笔误)。
+const markerSpaceOk = (s: string): boolean => {
+  if (s.startsWith(' ') || s.endsWith(' ') || s.startsWith('.')) return false
+  for (const p of ['* ', '+ ', '. ']) if (s.includes(p)) return false
+  return true
+}
+
+const hasDomainChar = (s: string): boolean => /[a-z0-9_]/.test(s.replace(/[*?]/g, ''))
+
+const checkRuleLine = (line: string): string | null => {
+  const first = line.indexOf(',')
+  const last = line.lastIndexOf(',')
+  if (first < 0 || first === last) return '格式应为「类型,值,动作」,例如 DOMAIN-SUFFIX,example.com,real-ip'
+  const typ = line.slice(0, first).trim().toUpperCase()
+  const value = line.slice(first + 1, last).trim()
+  const action = line.slice(last + 1).trim().toLowerCase()
+  if (!value) return '值不能为空'
+  if (action !== 'real-ip' && action !== 'fake-ip') return '动作只能是 real-ip 或 fake-ip'
+  if (typ === 'GEOSITE') return '不支持 GEOSITE;请改用 RULE-SET,geosite-<分类>'
+  if (!RULE_TYPES.includes(typ)) return `不支持的类型 ${typ}`
+  if (typ === 'DOMAIN-REGEX') {
+    try {
+      new RegExp(value)
+    } catch {
+      return '正则无法编译'
+    }
+    return null
+  }
+  if (typ === 'RULE-SET') {
+    return /^[A-Za-z0-9._!@-]+$/.test(value) ? null : '规则集名只能含字母、数字和 ._!@-'
+  }
+  if (typ === 'DOMAIN-WILDCARD') {
+    return hasDomainChar(value) ? null : '至少要有一个字母或数字'
+  }
+  // DOMAIN / DOMAIN-SUFFIX / DOMAIN-KEYWORD
+  if (typ === 'DOMAIN-KEYWORD') return /[,\s]/.test(value) ? '关键字不能含逗号或空白' : null
+  return DOMAIN_RE.test(value.toLowerCase()) ? null : `域名 ${value} 不合法`
+}
+
+const checkMarkerLine = (line: string): string | null => {
+  if (line.includes(',')) return '这一行像是「类型,值,动作」的规则写法;当前是域名名单模式,改成「规则模式」才能写动作'
+  if (!MARKER_RE.test(line)) return '域名只能含字母、数字、_ - . 和通配符 * +'
+  if (!markerSpaceOk(line)) return '空格位置不对:不能在开头/结尾,也不能紧跟在 * + . 后面'
+  if (!hasDomainChar(line)) return '至少要有一个字母或数字'
+  return null
+}
+
+// checkFakeIpFilterLines 逐行校验,返回有问题的行(空行与 # 注释不算)。
+export const checkFakeIpFilterLines = (text: string, mode: FakeIpFilterMode): FakeIpFilterLineError[] => {
+  const out: FakeIpFilterLineError[] = []
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) return
+    // 行内字节上限与后端一致
+    if (new TextEncoder().encode(raw).length > 256) {
+      out.push({ line: i + 1, text: raw, message: '单行最多 256 字节' })
+      return
+    }
+    const msg = mode === 'rule' ? checkRuleLine(line) : checkMarkerLine(line)
+    if (msg) out.push({ line: i + 1, text: raw, message: msg })
+  })
+  return out
+}
