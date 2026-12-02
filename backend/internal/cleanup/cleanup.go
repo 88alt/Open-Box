@@ -18,14 +18,33 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
+)
+
+const (
+	// defaultStopWait 是等内核退出的总预算:与 openwrt/initd/openbox 的 OPENBOX_TERM_TIMEOUT
+	// (15 秒,SIGTERM 后内核拆表/删路由的时间)+ 几秒余量对齐。
+	defaultStopWait = 20 * time.Second
+	// stopPollInterval 是轮询间隔。内核正常收尾只要几百毫秒,0.5 秒足够及时又不烧 CPU。
+	stopPollInterval = 500 * time.Millisecond
 )
 
 // Controller 是读 / 停内核服务的最小接口(*system.Services 满足),测试里换假的。
 type Controller interface {
 	Status(ctx context.Context, name string) (system.ServiceInfo, error)
 	Do(ctx context.Context, name, action string) (system.ActionResult, error)
+}
+
+// StatusInvalidator 让缓存的状态立刻失效。*system.Services 满足;测试里可以不实现。
+//
+// 为什么必须有:Services.Status 有 2 秒的短 TTL 缓存(系统命令太贵,面板多处同时问)。
+// cleanup 自己调的是 Do(),它内部只清一次缓存;如果调用方(HK 里共用一个 *Services)在这之间
+// 已经读过状态,紧接着那次核对就有可能读到停止前的旧值——查到「还在运行」而内核其实已经停了。
+// 所以核对前强制再清一次。
+type StatusInvalidator interface {
+	InvalidateStatus(name string)
 }
 
 // DNSRevert 撤销 DNS 接管(*dnssync.Coordinator 满足)。
@@ -59,6 +78,8 @@ type Service struct {
 	DNS         DNSRevert  // 为空 = 不管 DNS 接管
 	VTerm       Teardowner // 为空 = 不管虚拟终端
 	Log         *slog.Logger
+	// StopTimeout 是停内核后等它真的退出的总时长。0 = 默认 20 秒;负数 = 不等待(只查一次)。
+	StopTimeout time.Duration
 }
 
 func (s *Service) log() *slog.Logger {
@@ -102,21 +123,8 @@ func (s *Service) Run(ctx context.Context) (Result, error) {
 
 	// 3. 停内核并确认
 	if managed {
-		if running {
-			out, err := s.Services.Do(ctx, s.CoreService, "stop")
-			if err != nil {
-				return res, fmt.Errorf("停止内核失败:%w", err)
-			}
-			if !out.OK {
-				return res, fmt.Errorf("停止内核失败(退出码 %d):%s", out.Code, out.Stderr)
-			}
-		}
-		after, err := s.Services.Status(ctx, s.CoreService)
-		if err != nil {
-			return res, fmt.Errorf("停止内核后读不到服务状态:%w", err)
-		}
-		if after.Running {
-			return res, errors.New("已发出停止命令,内核仍在运行")
+		if err := s.stopKernel(ctx, running); err != nil {
+			return res, err
 		}
 		res.KernelStopped = true
 	}
@@ -131,4 +139,91 @@ func (s *Service) Run(ctx context.Context) (Result, error) {
 
 	s.log().Info("卸载前清理完成", "dns", res.DNSReverted, "kernelStopped", res.KernelStopped, "terminal", res.TerminalRemoved)
 	return res, nil
+}
+
+// stopKernel 停内核并确认真的停了。running 是动手前的状态。
+//
+// 三个坑,都是实测踩出来的:
+//
+//  1. stop 的退出码不能当失败。/etc/init.d/<name> stop 在 USE_PROCD=1 下的实现是
+//     procd_lock; stop_service; procd_kill,而 procd_kill 是 `ubus call service delete`。
+//     只要内核没注册到 procd(从没 start 过、或服务刚被停过),这条 ubus 调用就返回
+//     "Command failed: Not found",脚本以非 0 退出——但内核本来就没在跑,目的已经达到。
+//     旧代码这里直接 return "停止内核失败" 并立刻中止,后面拆虚拟终端、卸载全都不做,
+//     用户看到的就是「装了但停不下来」。(2026-12-03 真机:cleanup 报错,而 ps 里内核只有 20M。)
+//
+//  2. 停止后的核对必须清缓存。Status 有 2 秒 TTL,不清就可能在读到 stop 之前的旧值。
+//
+//  3. 停止之后要等它真的退出。procd 收到 delete 后发 SIGTERM 就返回,内核还在拆 nft 表、
+//     删路由和 tun 网卡(openwrt/initd/openbox 里 OPENBOX_TERM_TIMEOUT=15 就是为这个)。
+//     立刻查状态会看到 still running,但那不是"停不下来",只是"还没停完"。
+//
+// 所以:只在「stop 之后等了足够久、状态仍然是 running」时才认失败。
+func (s *Service) stopKernel(ctx context.Context, running bool) error {
+	if running {
+		out, err := s.Services.Do(ctx, s.CoreService, "stop")
+		if err != nil {
+			return fmt.Errorf("停止内核失败:%w", err)
+		}
+		if !out.OK {
+			// 这里不能直接判失败:见上面第 1 条。内核到底停没停,由下面的核对说了算。
+			s.log().Warn("stop 退出码非 0,改为核对实际状态",
+				"code", out.Code, "stderr", out.Stderr)
+		}
+	}
+
+	after, err := s.waitKernelStopped(ctx)
+	if err != nil {
+		return err
+	}
+	if after.Running {
+		return errors.New("已发出停止命令,内核仍在运行")
+	}
+	return nil
+}
+
+// waitKernelStopped 等内核退出,返回最后一次读到的状态。
+//
+// 总等待上限与内核自己收尾的预算对齐:OPENBOX_TERM_TIMEOUT(15 秒)+ 几秒余量。
+// 只在 ctx 还有时间的时候等;ctx 先到期就把最后一次结果交回去,由调用方报错。
+func (s *Service) waitKernelStopped(ctx context.Context) (system.ServiceInfo, error) {
+	deadline := time.Now().Add(s.stopWait())
+
+	var last system.ServiceInfo
+	for {
+		if inv, ok := s.Services.(StatusInvalidator); ok {
+			inv.InvalidateStatus(s.CoreService)
+		}
+		info, err := s.Services.Status(ctx, s.CoreService)
+		if err != nil {
+			return info, fmt.Errorf("停止内核后读不到服务状态:%w", err)
+		}
+		last = info
+		if !info.Running {
+			return last, nil
+		}
+		if !time.Now().Before(deadline) {
+			return last, nil
+		}
+		// ctx 已经被取消就不用再等了,免得白等到超时
+		if err := ctx.Err(); err != nil {
+			return last, nil
+		}
+		select {
+		case <-ctx.Done():
+			return last, nil
+		case <-time.After(stopPollInterval):
+		}
+	}
+}
+
+// stopWait 是等内核退出的总预算。负数为 0(测试里用来不等待)。
+func (s *Service) stopWait() time.Duration {
+	if s.StopTimeout < 0 {
+		return 0
+	}
+	if s.StopTimeout > 0 {
+		return s.StopTimeout
+	}
+	return defaultStopWait
 }

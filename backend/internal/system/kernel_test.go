@@ -46,6 +46,7 @@ func TestKernelPaths(t *testing.T) {
 	p := Paths{ConfigDir: filepath.Join("etc", "ob"), DataDir: filepath.Join("var", "ob")}
 	for got, want := range map[string]string{
 		p.RouterKernelFile():      filepath.Join("etc", "ob", "router-kernel"),
+		p.SingBoxConfigFile():     filepath.Join("etc", "ob", "config.json"),
 		p.MihomoConfigFile():      filepath.Join("etc", "ob", "mihomo.yaml"),
 		p.MihomoEntryBypassFile(): filepath.Join("etc", "ob", "mihomo-entry-bypass.nft"),
 		p.MihomoDnsmasqFile():     filepath.Join("etc", "ob", "mihomo-dnsmasq"),
@@ -55,6 +56,39 @@ func TestKernelPaths(t *testing.T) {
 		if got != want {
 			t.Fatalf("got %q want %q", got, want)
 		}
+	}
+}
+
+// KernelConfigFile 要跟着 router-kernel 走:设备跑 mihomo 时去读 config.json 是读不到的
+// (真机现象:每日流量采样每天报一次 WARN)。
+func TestKernelConfigFile(t *testing.T) {
+	dir := t.TempDir()
+	p := Paths{ConfigDir: dir, DataDir: filepath.Join(dir, "data")}
+	write := func(kernel string) {
+		if err := os.WriteFile(p.RouterKernelFile(), []byte(kernel), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// 没有 router-kernel 文件 = 默认 sing-box
+	if got := p.KernelConfigFile(); got != p.SingBoxConfigFile() {
+		t.Fatalf("默认应为 sing-box 的 config.json,实际 %q", got)
+	}
+
+	write(KernelSingBox)
+	if got := p.KernelConfigFile(); got != p.SingBoxConfigFile() {
+		t.Fatalf("选 sing-box 时应为 config.json,实际 %q", got)
+	}
+
+	write(KernelMihomo)
+	if got := p.KernelConfigFile(); got != p.MihomoConfigFile() {
+		t.Fatalf("选 mihomo 时应为 mihomo.yaml,实际 %q", got)
+	}
+
+	// 内容非法:与 ReadRouterKernel 的口径一致,退回 sing-box 而不是报错
+	write("clash")
+	if got := p.KernelConfigFile(); got != p.SingBoxConfigFile() {
+		t.Fatalf("内核选择无效时应退回 config.json,实际 %q", got)
 	}
 }
 

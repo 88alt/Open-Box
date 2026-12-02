@@ -4,9 +4,13 @@
 # 用法: sh backend/packaging/build-package.sh <amd64|arm64> <outdir> [选项]
 #   --version <版本号>    发布版本号,默认 v0.1.<上游号>-main.local(正式发布必须显式给)
 #   --panel-dist <目录>   面板构建产物,默认 <仓库>/panel/dist(要事先 pnpm build)
-#   --geodata <目录>      随包规则库(里面是 <分类名>.srs);不给就不随包
+#   --geodata <目录>      随包规则库(里面是 <分类名>.srs);给了就用它,不再自己编
+#   --geodata-build       自动下载规则库源码并编译成 .srs 再随包(INCLUDE_GEODATA=1 时用这个)
 #   --skip-kernels        不编内核(本地冒烟用:包里没有 bin/sing-box / bin/mihomo)
 #   --keep-staging        保留暂存目录,便于检查摆得对不对
+#
+# 规则库:versions.env 的 INCLUDE_GEODATA=1 时,既没编也没传会直接失败——以前是静默跳过,
+# 于是「开关打开了包还是不带规则库」(真机踩过:装完 geodata/ 空的,国内直连等分流不生效)。
 #
 # 产出:<outdir>/openbox-<版本>-linux-<架构>.tar.gz 与 SHA256SUMS。
 #
@@ -31,6 +35,7 @@ shift 2
 VERSION=""
 PANEL_DIST=""
 GEODATA_DIR=""
+GEODATA_BUILD=0
 SKIP_KERNELS=0
 KEEP_STAGING=0
 while [ "$#" -gt 0 ]; do
@@ -38,6 +43,7 @@ while [ "$#" -gt 0 ]; do
     --version) [ "$#" -ge 2 ] || die "--version 后面要跟版本号"; VERSION=$2; shift 2 ;;
     --panel-dist) [ "$#" -ge 2 ] || die "--panel-dist 后面要跟目录"; PANEL_DIST=$2; shift 2 ;;
     --geodata) [ "$#" -ge 2 ] || die "--geodata 后面要跟目录"; GEODATA_DIR=$2; shift 2 ;;
+    --geodata-build) GEODATA_BUILD=1; shift ;;
     --skip-kernels) SKIP_KERNELS=1; shift ;;
     --keep-staging) KEEP_STAGING=1; shift ;;
     *) die "不认识的参数:$1" ;;
@@ -97,13 +103,28 @@ cp "$HERE/service/openbox-backend-run" "$STAGE/bin/openbox-backend-run" || die "
 cp "$HERE/service/openwrt/openbox-backend" "$STAGE/service/openwrt/openbox-backend" || die "复制 procd 脚本失败"
 cp "$HERE/service/systemd/openbox-backend.service" "$STAGE/service/systemd/openbox-backend.service" || die "复制 systemd 单元失败"
 
+# 规则库:INCLUDE_GEODATA=1 时必须真的带上,不能再「没给就静默跳过」。
+# 这里以前是 if/else,不传 --geodata 就只打一行 info 继续打包——于是 INCLUDE_GEODATA
+# 改成 1 也照样发出不含规则库的包,装机后 geodata/ 是空的(真机踩过)。
+if [ "$GEODATA_BUILD" = 1 ] && [ -z "$GEODATA_DIR" ]; then
+  [ "$SKIP_KERNELS" = 1 ] && die "--geodata-build 需要 sing-box 来编译规则集,不能与 --skip-kernels 同用"
+  # 编到暂存目录外面:不参与 manifest 的文件清单,只作为 --geodata 的输入
+  GEODATA_DIR="$OUT/.staging-$ARCH/geodata-srs"
+  info "编随包规则库($GEODATA_SERIES)"
+  sh "$HERE/build-geodata.sh" "$ARCH" "$GEODATA_DIR" "$STAGE/bin" >&2 || die "编规则库失败"
+fi
+
 if [ -n "$GEODATA_DIR" ]; then
   [ -d "$GEODATA_DIR" ] || die "找不到规则库目录 $GEODATA_DIR"
   info "放规则库"
   mkdir -p "$STAGE/geodata"
   cp "$GEODATA_DIR"/*.srs "$STAGE/geodata/" 2>/dev/null || die "规则库目录里没有 .srs"
+elif [ "$INCLUDE_GEODATA" = 1 ]; then
+  # 版本表说要带,构建又没给:这是配置错误,发出去就是「装完缺功能」,当场停下
+  die "versions.env 里 INCLUDE_GEODATA=1,但这次打包没编也没传规则库。
+     加 --geodata-build(推荐,自动下载并编译),或用 --geodata <目录> 指定已编好的 .srs 目录。"
 else
-  info "不随包规则库(M6 第十二节第 4 条:来源与许可待维护者核对)"
+  info "不随包规则库(INCLUDE_GEODATA=0)"
 fi
 
 # 清掉 macOS 的垃圾文件:同步来的目录里偶尔带 .DS_Store,不能进包。

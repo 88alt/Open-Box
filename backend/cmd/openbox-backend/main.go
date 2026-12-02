@@ -345,10 +345,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 免得一启动就报一堆「有改动要重启内核」(真机现象见 pending.go 的 AdoptBaseline 注释)。
 	// 按当前内核选已部署的配置文件;读不到就不猜,保持原行为。
 	go func() {
-		file := filepath.Join(cfg.ConfigDir, "config.json")
-		if k, err := system.ReadRouterKernel(cfg.RouterKernelFile()); err == nil && k == system.KernelMihomo {
-			file = filepath.Join(cfg.ConfigDir, "mihomo.yaml")
-		}
+		file := cfg.KernelConfigFile()
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 		defer cancel()
 		if adopted, err := applied.AdoptBaseline(ctx, file); err != nil {
@@ -420,10 +417,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		if err != nil {
 			return nil, err
 		}
-		file := filepath.Join(cfg.ConfigDir, "config.json")
-		if k == system.KernelMihomo {
-			file = cfg.MihomoConfigFile()
-		}
+		file := cfg.KernelConfigFile()
 		b, err := os.ReadFile(file)
 		if err != nil {
 			return nil, err
@@ -1208,12 +1202,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		log.Warn("创建流量统计目录失败,每日流量不可用", "error", err)
 	} else {
 		trafficSource, trafficStore = ts, ts
-		configFile := filepath.Join(cfg.ConfigDir, "config.json")
+		// 按当前内核取配置文件:设备跑 mihomo 时没有 config.json,写死会让这里每天报一次
+		// 「每日流量采样失败」(读不到文件)。内核可以随时切换,所以每次采样都重新取一遍。
 		lastErr := ""
 		collector := &traffic.Collector{
 			Store: ts,
 			Source: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-				snap, err := singbox.KernelConnections(ctx, configFile)
+				snap, err := singbox.KernelConnections(ctx, cfg.KernelConfigFile())
 				if err == nil {
 					lastErr = ""
 				}

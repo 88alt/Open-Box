@@ -12,8 +12,9 @@ name: Release (backend)
 #   4. release  把两个架构的包、合并后的 SHA256SUMS、install.sh / uninstall.sh 附到**草稿**发布上。
 #               草稿对 update 的 check 不可见,所以没手动点发布前用户不会被推送升级。
 #
-# 规则库(M6 第十二节第 4 条):versions.env 里 INCLUDE_GEODATA=0,所以默认不随包。维护者核过许可后
-# 把 INCLUDE_GEODATA 改成 1,并在这里给 build-package.sh 加 --geodata <目录>(要先有摆规则库的步骤)。
+# 规则库:versions.env 里 INCLUDE_GEODATA=1,随包带上。构建时用 --geodata-build
+# 让 build-package.sh 调 build-geodata.sh:下载规则库源码(按 sha256 校验)、
+# 解压,再用刚编好的 sing-box 把 GEODATA_SERIES 里的分类 rule-set compile 成 .srs 放进包。
 #
 # 可选的仓库变量(Settings → Secrets and variables → Actions → Variables):
 #   OPENBOX_UPDATE_MIRROR  只写进 release notes 的镜像前缀示例,构建不用
@@ -123,11 +124,14 @@ jobs:
 
       # 内核要现编:两个都是打过 open-box 补丁的源码(地址与 sha256 钉在 versions.env),
       # 不能用 SagerNet / MetaCubeX 的官方二进制(见 docs/M6.md 第六节 c)。
+      # --geodata-build:下载规则库源码(校验 sha256)并用刚编好的 sing-box 编成 .srs 随包。
+      # versions.env 的 INCLUDE_GEODATA=1 时,这一步缺了会在 build-package.sh 里直接失败。
       - name: Build package
         run: |
           set -eu
           sh backend/packaging/build-package.sh '${{ matrix.arch }}' pkg \
-            --version '${{ needs.prepare.outputs.version }}'
+            --version '${{ needs.prepare.outputs.version }}' \
+            --geodata-build
 
       - name: Show what got built
         run: |
@@ -155,6 +159,17 @@ jobs:
           # LuCI 视图文件按目录拷,文件名会变(status.js → main.js),所以只校验目录下至少有一个 .js
           grep -q 'openwrt/luci/htdocs/luci-static/resources/view/openbox/.*\.js$' /tmp/files.txt \
             || { echo "包里缺 LuCI 视图文件(openwrt/luci/.../view/openbox/*.js)" >&2; exit 1; }
+          # 规则库:INCLUDE_GEODATA=1 时,GEODATA_SERIES 里每个分类都必须真的在包里。
+          # 这条以前没有,所以「开关说带了、其实没带」一直没被发现,装机后 geodata/ 空的。
+          # shellcheck source=/dev/null
+          . backend/packaging/versions.env
+          if [ "$INCLUDE_GEODATA" = 1 ]; then
+            for tag in $GEODATA_SERIES; do
+              grep -qx "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/geodata/$tag.srs" /tmp/files.txt \
+                || { echo "包里缺规则库 geodata/$tag.srs(INCLUDE_GEODATA=1)" >&2; exit 1; }
+            done
+            echo "规则库已随包:$GEODATA_SERIES"
+          fi
           echo "文件数:$(wc -l < /tmp/files.txt)"
 
       - uses: actions/upload-artifact@v4
@@ -247,9 +262,9 @@ jobs:
             echo "- sing-box:\`${singbox:-未标注}\`(补丁源码 \`${SINGBOX_SOURCE_ASSET}\` 自己编)"
             echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(补丁源码 \`${MIHOMO_SOURCE_ASSET}\` 自己编)"
             if [ -n "$geo" ]; then
-              echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}"
+              echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}——含 ${GEODATA_SERIES} 已编译进包的 \`.srs\`,装机即生效"
             else
-              echo "- 规则库:本包**未包含**(来源与许可待核对,见 docs/M6.md 第十二节第 4 条);装好后在面板里按需下载"
+              echo "- 规则库:本包**未包含**;默认分流里的 geosite-cn / geoip-cn 会退化成空规则集,相关分流不生效。需要时把 .srs 放进 \`/opt/open-box/geodata/\` 再重切内核。"
             fi
             echo "- 包内文件数:\`${count}\`"
             echo ""
