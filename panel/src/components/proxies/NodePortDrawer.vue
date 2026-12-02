@@ -2,7 +2,7 @@
   <DialogWrapper
     v-model="open"
     :title="$t('nodePortTitle')"
-    box-class="grid! w-full max-w-4xl grid-rows-[auto_minmax(0,max-content)_minmax(12rem,1fr)_auto] max-sm:grid-rows-[auto_minmax(0,max-content)_minmax(16rem,1fr)_auto]"
+    box-class="grid! h-[min(46rem,90dvh)] w-full max-w-4xl grid-rows-[auto_minmax(0,max-content)_minmax(12rem,1fr)_auto] max-md:h-[70dvh] max-sm:grid-rows-[auto_minmax(0,max-content)_minmax(16rem,1fr)_auto]"
     content-class="contents"
   >
     <template #title-right>
@@ -186,9 +186,11 @@
       </template>
     </div>
 
-    <!-- 左右穿梭 -->
+    <!-- 左右穿梭:关闭总开关时也占着这一行(invisible),弹框高度固定,底栏不会跳到中间 -->
     <div
-      v-if="draft && draft.enabled"
+      v-if="draft"
+      :class="{ invisible: !draft.enabled }"
+      :aria-hidden="!draft.enabled"
       class="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_auto_minmax(0,1.2fr)] grid-rows-[minmax(0,1fr)] gap-3 px-3 py-3 max-md:grid-cols-1 max-md:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)]"
     >
       <!-- 左:所有订阅节点 -->
