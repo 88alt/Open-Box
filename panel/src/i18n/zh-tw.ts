@@ -1676,7 +1676,7 @@ const zhTW: LANG_MESSAGE = {
   dnsDomainUpstreamEmpty: '沒有指定網域 DNS 規則。',
   dnsFakeIpFilterModeNeedConvert: '這些條目是名單寫法，規則模式要求「類型,值,動作」。已留在原模式；要換到規則模式，請先用「從 blacklist 轉換」。',
   dnsFakeIpFilterModeNeedBack: '這些條目是規則寫法，名單模式只能一行一個網域。已留在規則模式；要換過去，請先把條目改成網域寫法。',
-  dnsFakeIpFilterMode: '過濾模式',
+  dnsFakeIpFilterMode: 'Fake-IP-Filter-Mode',
   dnsFakeIpFilterModeBlacklist: '黑名單模式',
   dnsFakeIpFilterModeWhitelist: '白名單模式',
   dnsFakeIpFilterModeRule: '規則模式',

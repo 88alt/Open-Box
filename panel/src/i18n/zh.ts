@@ -1675,7 +1675,7 @@ const zh: LANG_MESSAGE = {
   dnsDomainUpstreamEmpty: '没有指定域名 DNS 规则。',
   dnsFakeIpFilterModeNeedConvert: '这些条目是名单写法，规则模式要求「类型,值,动作」。已留在原模式；要换到规则模式，请先用「从 blacklist 转换」。',
   dnsFakeIpFilterModeNeedBack: '这些条目是规则写法，名单模式只能一行一个域名。已留在规则模式；要换过去，请先把条目改成域名写法。',
-  dnsFakeIpFilterMode: '过滤模式',
+  dnsFakeIpFilterMode: 'Fake-IP-Filter-Mode',
   dnsFakeIpFilterModeBlacklist: '黑名单模式',
   dnsFakeIpFilterModeWhitelist: '白名单模式',
   dnsFakeIpFilterModeRule: '规则模式',

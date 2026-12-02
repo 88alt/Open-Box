@@ -23,23 +23,27 @@
         <p class="text-base-content/60 text-xs leading-relaxed">{{ $t('dnsFakeIpFilterDescription') }}</p>
 
         <!-- Fake-IP-Filter-Mode:三种语义完全不同,见下面各选项的说明 -->
-        <div class="flex flex-wrap items-center gap-2">
-          <label
-            class="text-base-content/70 text-xs"
-            for="fake-ip-filter-mode"
-          >{{ $t('dnsFakeIpFilterMode') }}</label>
-          <select
-            id="fake-ip-filter-mode"
-            :value="mode"
-            class="select select-sm w-auto min-w-32"
-            :disabled="saving"
-            @change="onModePick(($event.target as HTMLSelectElement).value)"
-          >
-            <option value="blacklist">{{ $t('dnsFakeIpFilterModeBlacklist') }}</option>
-            <option value="whitelist">{{ $t('dnsFakeIpFilterModeWhitelist') }}</option>
-            <option value="rule">{{ $t('dnsFakeIpFilterModeRule') }}</option>
-          </select>
-          <span class="text-base-content/50 text-xs">{{ $t(modeHintKey) }}</span>
+        <!-- 标签与下拉一行；模式说明**固定另起一行**。
+             说明文字长短随模式变化，放在同一行会时而行内、时而折行，看起来在跳动。 -->
+        <div class="flex flex-col gap-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <label
+              class="text-base-content/70 text-xs"
+              for="fake-ip-filter-mode"
+            >{{ $t('dnsFakeIpFilterMode') }}</label>
+            <select
+              id="fake-ip-filter-mode"
+              :value="mode"
+              class="select select-sm w-auto min-w-32"
+              :disabled="saving"
+              @change="onModePick(($event.target as HTMLSelectElement).value)"
+            >
+              <option value="blacklist">{{ $t('dnsFakeIpFilterModeBlacklist') }}</option>
+              <option value="whitelist">{{ $t('dnsFakeIpFilterModeWhitelist') }}</option>
+              <option value="rule">{{ $t('dnsFakeIpFilterModeRule') }}</option>
+            </select>
+          </div>
+          <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(modeHintKey) }}</p>
         </div>
         <p class="text-base-content/60 text-xs leading-relaxed">
           {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive'), mode: $t(modeLabelKey) }) }}

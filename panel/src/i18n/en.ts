@@ -1753,7 +1753,7 @@ const en = {
   dnsDomainUpstreamEmpty: 'No domain-specific DNS rules.',
   dnsFakeIpFilterModeNeedConvert: 'These entries use list syntax, but rule mode needs "type,value,action". Stayed in the previous mode; run the converter first to switch.',
   dnsFakeIpFilterModeNeedBack: 'These entries use rule syntax, but list mode takes one domain per line. Stayed in rule mode; rewrite the entries before switching.',
-  dnsFakeIpFilterMode: 'Filter mode',
+  dnsFakeIpFilterMode: 'Fake-IP-Filter-Mode',
   dnsFakeIpFilterModeBlacklist: 'Blacklist',
   dnsFakeIpFilterModeWhitelist: 'Whitelist',
   dnsFakeIpFilterModeRule: 'Rule',
