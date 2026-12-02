@@ -143,7 +143,21 @@ for (const mode of ['blacklist', 'whitelist']) {
   check(`${mode}: Mijia Cloud 报错`, errs.some((e) => e.line === 1 && e.message.includes('空格')), JSON.stringify(errs))
   check(`${mode}: Mijia.Cloud 通过`, !errs.some((e) => e.line === 2))
   check(`${mode}: + .wrong 仍报错`, errs.some((e) => e.line === 3))
-  check(`${mode}: 裸 * 仍报错`, errs.some((e) => e.line === 4))
+  // 裸 * 在集合模式放行(官方名单里有这一行,用途是让 nas/router 这类单标签主机名拿真实 IP);
+  // 只含通配符的 *.* / +.* 仍然拒绝(见 [13])。
+  check(`${mode}: 裸 * 放行`, !errs.some((e) => e.line === 4), JSON.stringify(errs.filter((e) => e.line === 4)))
+}
+
+console.log(String.fromCharCode(10) + '[13] 官方 OpenClash 名单整份可用(含裸 *),该拒的仍拒')
+{
+  const official = ['# LAN','*','+.lan','.local','*.local','time.*.com','Mijia.Cloud','+.qq.com','stun.*.*','PDC._msDCS.*.*']
+  for (const mode of ['blacklist','whitelist']) {
+    const errs = checkFakeIpFilterLines(official.join(String.fromCharCode(10)), mode)
+    check(`${mode}: 官方名单 0 错误`, errs.length === 0, JSON.stringify(errs))
+  }
+  // 只含通配符(等于匹配所有域名)仍拒
+  for (const line of ['+.*','*.*','+','*.'])
+    check(`${line} 仍拒`, checkFakeIpFilterLines(line, 'blacklist').length === 1)
 }
 
 console.log(failed ? `\n${failed} 个用例失败` : '\n全部用例通过')

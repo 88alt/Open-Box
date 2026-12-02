@@ -20,7 +20,7 @@ func (c *countingRunner) run(_ context.Context, _ string, _ ...string) (RunResul
 // 缓存期内重复查询只跑一次系统命令;关掉缓存(<0)则每次都跑。
 func TestStatusCacheDeduplicates(t *testing.T) {
 	r := &countingRunner{}
-	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: time.Minute}
+	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: time.Minute, Exists: func(string) bool { return true }}
 
 	if _, err := s.Status(context.Background(), "openbox"); err != nil {
 		t.Fatalf("首次查询失败: %v", err)
@@ -39,7 +39,7 @@ func TestStatusCacheDeduplicates(t *testing.T) {
 	}
 
 	// 关掉缓存 → 每次都跑
-	s2 := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: -1}
+	s2 := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: -1, Exists: func(string) bool { return true }}
 	before := r.calls
 	_, _ = s2.Status(context.Background(), "openbox")
 	_, _ = s2.Status(context.Background(), "openbox")
@@ -51,7 +51,7 @@ func TestStatusCacheDeduplicates(t *testing.T) {
 // 启停动作后缓存必须失效,否则用户点了启动还看到「未运行」。
 func TestActionInvalidatesCache(t *testing.T) {
 	r := &countingRunner{}
-	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: time.Minute}
+	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: time.Minute, Exists: func(string) bool { return true }}
 
 	if _, err := s.Status(context.Background(), "openbox"); err != nil {
 		t.Fatalf("查询失败: %v", err)
@@ -77,7 +77,7 @@ func TestActionInvalidatesCache(t *testing.T) {
 // TTL 过期后重新查。
 func TestStatusCacheExpires(t *testing.T) {
 	r := &countingRunner{}
-	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: 30 * time.Millisecond}
+	s := &Services{Kind: InitOpenWrt, Run: r.run, CacheTTL: 30 * time.Millisecond, Exists: func(string) bool { return true }}
 	_, _ = s.Status(context.Background(), "openbox")
 	n := r.calls
 	time.Sleep(60 * time.Millisecond)

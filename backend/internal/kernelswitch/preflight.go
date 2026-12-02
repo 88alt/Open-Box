@@ -147,7 +147,10 @@ func (e *Engine) Preflight(ctx context.Context, kernel string, onCheck func(Chec
 			return nil, "", fmt.Errorf("系统没有 TUN 设备(%s)", e.d.TunPath)
 		}
 		if e.d.InitdCore != "" && !fileExists(e.d.InitdCore) {
-			return nil, "", fmt.Errorf("缺少 Open-Box 内核服务脚本")
+			// 明确指出是哪个文件、以及怎么补回来:面板上三个状态一起变成「—」,
+			// 如果只回一句「缺少内核服务脚本」,用户根本看不出这是卸载脚本删掉了
+			// /etc/init.d/openbox(见 scripts/uninstall.sh 的 rm -f)。
+			return nil, "", fmt.Errorf("缺少 Open-Box 内核服务脚本 %s;重新运行安装脚本即可补回", e.d.InitdCore)
 		}
 		return []string{e.d.Platform}, "", nil
 	})

@@ -1727,6 +1727,18 @@ else
   cp "$INSTALL_ROOT/openwrt/initd/openbox" /etc/init.d/openbox || die "无法安装 /etc/init.d/openbox。"
   cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" /etc/init.d/openbox-panel || die "无法安装 /etc/init.d/openbox-panel。"
   chmod +x /etc/init.d/openbox /etc/init.d/openbox-panel
+  # 装完自检:这两个脚本是后端查内核状态的依据,缺了面板三项都会显示「—」、启停按钮全灰,
+  # 而用户看不出原因。真正会删它的是卸载脚本(scripts/uninstall.sh 的 rm -f),所以这里
+  # 再确认一次,不在就从包里重铺——装完就保证它在,不把这个坑留给用户。
+  for _svc in openbox openbox-panel; do
+    if [ ! -x "/etc/init.d/$_svc" ]; then
+      warn "/etc/init.d/$_svc 缺失,正在从安装包补回"
+      cp "$INSTALL_ROOT/openwrt/initd/$_svc" "/etc/init.d/$_svc" \
+        && chmod +x "/etc/init.d/$_svc" \
+        || warn "补回 /etc/init.d/$_svc 失败;面板会提示「找不到内核服务脚本」,请重跑本安装脚本"
+    fi
+  done
+  unset _svc
 fi
 
 # 命令行 open-box:SSH 登上路由器后敲 open-box,看面板密码 / 检查升级(忘了密码的人靠它找回)。

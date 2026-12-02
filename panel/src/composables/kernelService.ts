@@ -11,6 +11,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 export const serviceStatus = ref<OpenboxServiceStatus | null>(null)
+// 查询服务状态失败时的原因(后端给的可读文案)。为 null 表示最近一次查询是成功的。
+export const serviceStatusError = ref<string | null>(null)
 export const pendingAction = ref<OpenboxServiceAction | null>(null)
 
 const ACTION_LABEL_KEYS: Record<OpenboxServiceAction, string> = {
@@ -51,8 +53,11 @@ export const refreshServiceStatus = async () => {
     const next = await fetchServiceStatus()
     if (mine !== refreshSeq) return
     serviceStatus.value = next
-  } catch {
-    // 拿不到就保持上一次的值;按钮的可用性按已知状态算
+    serviceStatusError.value = null
+  } catch (e) {
+    // 不能静默吞掉:后端 500 时三处状态都显示「—」,用户看不出原因。
+    // 典型情形是 /etc/init.d/openbox 被卸载脚本删掉,后端会说清是哪个文件、怎么补。
+    if (mine === refreshSeq) serviceStatusError.value = e instanceof Error ? e.message : String(e)
   }
   return serviceStatus.value
 }

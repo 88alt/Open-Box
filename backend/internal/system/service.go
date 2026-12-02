@@ -51,6 +51,17 @@ func ValidServiceName(name string) error {
 // Actions 是允许的操作。
 var Actions = map[string]bool{"start": true, "stop": true, "restart": true, "enable": true, "disable": true}
 
+// MissingScriptError 表示服务管理器要找的 init 脚本不存在。
+// 单独成一种错误:上层要据此给用户一句能照做的提示(重新运行安装脚本),
+// 而不是包成含糊的「查询服务状态失败」。
+type MissingScriptError struct {
+	Path string
+}
+
+func (e *MissingScriptError) Error() string {
+	return "找不到服务脚本 " + e.Path
+}
+
 // ServiceInfo 对应前端的 OpenboxServiceInfo。
 type ServiceInfo struct {
 	Running       bool   `json:"running"`
@@ -157,6 +168,18 @@ type Services struct {
 	cacheMu  sync.Mutex
 	cache    map[string]cachedStatus
 	CacheTTL time.Duration // 0 = 默认 2 秒;负数 = 关闭缓存(测试用)
+	// Exists 判断文件存不存在,只用于「init 脚本丢了」这条诊断。nil 走 os.Stat;
+	// 测试里换成恒真,免得假 Runner 的用例被真实文件系统拦住。
+	Exists func(path string) bool
+}
+
+// scriptExists 是 Exists 的实际实现:nil 时用 os.Stat。
+func (s *Services) scriptExists(path string) bool {
+	if s.Exists != nil {
+		return s.Exists(path)
+	}
+	_, err := os.Stat(path)
+	return err == nil
 }
 
 type cachedStatus struct {
@@ -210,6 +233,12 @@ func (s *Services) statusUncached(ctx context.Context, name string) (ServiceInfo
 	switch s.Kind {
 	case InitOpenWrt:
 		script := "/etc/init.d/" + name
+		// 脚本不在就直接说清楚缺哪个文件:否则这里抛出的错会一路被包成「查询服务状态失败」,
+		// 面板上三个状态一起变成「—」,用户看不出是卸载脚本把 /etc/init.d/openbox 删了
+		// (见 scripts/uninstall.sh 的 rm -f),只以为面板坏了。
+		if !s.scriptExists(script) {
+			return ServiceInfo{}, &MissingScriptError{Path: script}
+		}
 		run, err := s.run(ctx, s.statusTimeout(), script, "running")
 		if err != nil {
 			return ServiceInfo{}, fmt.Errorf("查询服务状态失败: %w", err)

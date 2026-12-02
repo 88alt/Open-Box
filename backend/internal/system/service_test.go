@@ -67,7 +67,7 @@ func TestDetectInit(t *testing.T) {
 func TestStatusOpenWrt(t *testing.T) {
 	var calls []call
 	// CacheTTL: -1 关掉状态缓存——这个用例会在中途换掉 Run 再查一次,期望拿到新结果。
-	s := &Services{CacheTTL: -1, Kind: InitOpenWrt, Run: fakeRunner(map[string]RunResult{
+	s := &Services{CacheTTL: -1, Kind: InitOpenWrt, Exists: func(string) bool { return true }, Run: fakeRunner(map[string]RunResult{
 		"/etc/init.d/sing-box running": {Code: 0},
 		"/etc/init.d/sing-box enabled": {Code: 0},
 	}, &calls)}
@@ -128,7 +128,7 @@ func TestDo(t *testing.T) {
 		"/etc/init.d/sing-box restart": {Code: 0},
 		"systemctl start sing-box":     {Code: 1, Stderr: "Job failed\n"},
 	}, &calls)
-	ow := &Services{Kind: InitOpenWrt, Run: run}
+	ow := &Services{Kind: InitOpenWrt, Exists: func(string) bool { return true }, Run: run}
 	r, err := ow.Do(context.Background(), "sing-box", "restart")
 	if err != nil || !r.OK || r.Code != 0 {
 		t.Fatalf("%+v %v", r, err)
@@ -187,5 +187,47 @@ func TestExecRunnerExitCode(t *testing.T) {
 	}
 	if _, err := ExecRunner(context.Background(), "/no/such/binary"); err == nil {
 		t.Fatal("启动不了应返回 error")
+	}
+}
+
+// init 脚本不存在时要单独报 MissingScriptError,上层才能给「重新运行安装脚本」这种可照做的提示。
+// 起因:卸载脚本 scripts/uninstall.sh 会 rm -f /etc/init.d/openbox,之后面板三项状态都是「—」,
+// 而原来的报错只说「查询服务状态失败」,用户看不出缺的是哪个文件。
+func TestStatusReportsMissingScript(t *testing.T) {
+	s := &Services{
+		Kind:   InitOpenWrt,
+		Exists: func(string) bool { return false },
+		Run: func(context.Context, string, ...string) (RunResult, error) {
+			t.Fatal("脚本都不在,不该去执行")
+			return RunResult{}, nil
+		},
+	}
+	_, err := s.Status(context.Background(), "openbox")
+	var miss *MissingScriptError
+	if !errors.As(err, &miss) {
+		t.Fatalf("应是 MissingScriptError,实际 %T %v", err, err)
+	}
+	if miss.Path != "/etc/init.d/openbox" {
+		t.Errorf("路径不对: %s", miss.Path)
+	}
+	if !strings.Contains(miss.Error(), "/etc/init.d/openbox") {
+		t.Errorf("错误文案该带上路径: %s", miss.Error())
+	}
+}
+
+// 脚本在的时候行为不变(不能因为加了检查就把正常路径弄坏)。
+func TestStatusRunsWhenScriptExists(t *testing.T) {
+	s := &Services{
+		Kind:   InitOpenWrt,
+		Exists: func(string) bool { return true },
+		Run: fakeRunner(map[string]RunResult{
+			"/etc/init.d/openbox running": {Code: 0},
+			"/etc/init.d/openbox enabled": {Code: 0},
+		}, &[]call{}),
+		CacheTTL: -1,
+	}
+	info, err := s.Status(context.Background(), "openbox")
+	if err != nil || !info.Running {
+		t.Fatalf("%+v %v", info, err)
 	}
 }

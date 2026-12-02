@@ -160,7 +160,15 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 	}
 	core, err := d.Services.Status(r.Context(), d.CoreService)
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, "查询 sing-box 服务状态失败: "+err.Error())
+		// 脚本缺失是最常见的一种(卸载脚本 rm -f 删掉了 /etc/init.d/openbox),单独说清楚。
+		// 另外原来的文案写死「sing-box」,可这里查的是配置里的服务名,内核换成 mihomo 时是误导。
+		var miss *system.MissingScriptError
+		if errors.As(err, &miss) {
+			httpx.Error(w, http.StatusInternalServerError,
+				"找不到内核服务脚本 "+miss.Path+";请重新运行安装脚本把它补回来(卸载脚本会删掉这个文件)")
+			return
+		}
+		httpx.Error(w, http.StatusInternalServerError, "查询 "+d.CoreService+" 服务状态失败: "+err.Error())
 		return
 	}
 	resp.Core = coreInfo{ServiceInfo: core, Kernel: d.selectedKernel()}

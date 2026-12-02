@@ -247,6 +247,15 @@
         </div>
       </div>
 
+      <!-- 查询服务状态失败时把后端的原因显示出来:否则三项都是「—」,用户看不出是
+           /etc/init.d/openbox 被删了,只以为面板坏了。 -->
+      <p
+        v-if="serviceStatusError"
+        class="text-warning text-xs leading-relaxed"
+      >
+        {{ serviceStatusError }}
+      </p>
+
       <!-- 启动/重启 = 用当前设置重新生成配置并应用(server/api/service.mjs),
            所以界面上没有单独的「部署」按钮:各设置页保存完,来这里启动一下就生效。 -->
       <p class="text-base-content/60 text-xs">{{ $t('kernelApplyHint') }}</p>
@@ -350,6 +359,7 @@ import {
   isStopDisabled,
   pendingAction,
   serviceStatus,
+  serviceStatusError,
   useConflictBannerPresence,
   useKernelActions,
 } from '@/composables/kernelService'

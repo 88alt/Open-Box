@@ -2999,6 +2999,18 @@ else
   cp "$INSTALL_ROOT/openwrt/initd/openbox" "$INITD_DIR/openbox" || swap_failed "无法安装 $INITD_DIR/openbox。"
   cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" "$INITD_DIR/openbox-panel" || swap_failed "无法安装 $INITD_DIR/openbox-panel。"
   chmod +x "$INITD_DIR/openbox" "$INITD_DIR/openbox-panel"
+  # 更新完再核一次:这两个脚本若不在,后端查内核状态会失败,面板三项都显示「—」、启停按钮全灰。
+  # 上面两条 cp 成功时它必然在;这里兜的是「装完又被别的脚本删掉」以及 cp 静默失败的情形。
+  # 用 warn 不用 swap_failed:补不回来也要把新版本装上,让面板把原因显示给用户。
+  for _svc in openbox openbox-panel; do
+    if [ ! -x "$INITD_DIR/$_svc" ]; then
+      warn "$INITD_DIR/$_svc 缺失,正在补回"
+      cp "$INSTALL_ROOT/openwrt/initd/$_svc" "$INITD_DIR/$_svc" \
+        && chmod +x "$INITD_DIR/$_svc" \
+        || warn "补回 $INITD_DIR/$_svc 失败;面板会提示「找不到内核服务脚本」,请重跑安装脚本"
+    fi
+  done
+  unset _svc
 fi
 # 旧版本(.old)先留着:新版本的面板真的起来了才删(见下方),起不来还能整体回退
 # ---- swap:end ----
