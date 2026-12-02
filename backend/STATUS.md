@@ -153,7 +153,7 @@ Backend 工作流(`.github/workflows/backend.yml`)是 main 上唯一的自动验
 - **参考**:只读 catch-up-upstream 与随包默认、前端 `panel/src`、自研 `core/`(只读)、sing-box 等公开文档。实现全部写在 `backend/`,不把上游闭源程序当依赖。
 - **条目写法**:要对齐上游时写明「对齐上游 vX.Y.Z 的〈行为/默认〉」;日志写清对齐了什么、参考了哪类材料。
 - **边界**:任何授权/激活绕过相关的不做。
-- **例外 B 的后端侧**:`overview-links`(上游概览顶栏的机场 / VPS / AI 中转外链)有意不做;面板顶栏改显示 Open-Box Latest 和魔改 sing-box 最新版本号。**2026-11-25 定案**:`internal/api/activation` 的 `defaults.left` = `Open-Box Latest` + 构建时注入的发布版本号(`dev` 不带),`defaults.right` = 随包内核的版本字符串;要改成查线上 release tag 时只动这一处。
+- **例外 B 的后端侧**:`overview-links`(上游概览顶栏的机场 / VPS / AI 中转外链)有意不做;面板顶栏改显示本机安装的 Open-Box 版本号和当前运行内核的版本号(2026-12-02 起跟随内核切换,原先固定显示 sing-box)。**2026-12-02 定案**:`internal/api/activation` 的 `defaults.left` = `Open-Box` + 本机安装版本号(构建时注入,`dev` 不带),`defaults.right` = 当前运行内核的名称和版本号;两边都不查线上发布。
 - **有意不做**:激活码、会员、市场推广、授权校验等产品边界内的能力(与 panel 有意不引用的 i18n 键一致)。业务优选整体不做(例外 C:设置页卡、概览统计卡、内核按连接证据选路,以及对应的接口、档案字段、三语键都没有)。
 
 ## 状态(2026-11-23)
@@ -622,6 +622,7 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 - 2026-11-26 backend: 真机验证 `dns-filter/apply`,转 `[x]`。在官方 mihomo 内核下走完整链路:PUT 打开开关(要带完整 lists)、apply 回 `{ok:true,stage:running,kernel:mihomo,applied.key:613638b436aace0c}`;anti-AD 名单真实下载 2.1MB、编出 block/allow 两份 `.srs`、`data/mihomo/filter-613638b436aace0c.json` 2.0MB,并通过 mihomo 的 `openbox-dns-policy.filter` 接入(mihomo 这条不走 rule-providers,按 provider 名找会误判成没生效);summary 变 `{enabled:true,connected:true,queries:4}`。**注意**:这批把设备的 DNS 过滤打开了(anti-AD 生效中),若不需要可从面板关掉。**同批还发现**:`dns-filter` 的 `PUT` 必须带完整 `lists` 数组,只传 `enabled` 会被「过滤名单格式无效」拒掉——这是校验口径,不是缺陷,已记进条目。
 - 2026-11-26 backend: 真机验证 `route-test` 的 `exit.noDomain`,转 `[x]`(含对照组)。IP 目标 `172.19.0.2:53` 回 `{rule:"RuleSet(geoip-private)",noDomain:true}`,域名目标 `www.baidu.com` 回 `{rule:"RuleSet(geosite-cn)",noDomain:null}`,一真一假证明这个标记不是恒真;`198.18.0.2` 未命中规则也不提示。**另**核查 `penetration`:`resolved` 验通(google 八条 AAAA、baidu 四条含 223.109.82.212、cloudflare 四条含 104.16.123.96,`pickDest` 取首个 v4 正确),但 `matched.viaIp` 为空——根因是 `penetration` 写死读 `<ConfigDir>/config.json`,而设备上那份是 **11-18 的旧 sing-box 配置**(实际生效的 `mihomo.yaml` 是 11-26),按旧规则匹配新流量自然对不上,与说明 11 同族。`viaIp` 的语义本身已核实(只在该规则按 IP 条件命中域名解析出的地址时才有值),不改代码,已记入说明。
 ## 日志(新的在最上面)
+- 2026-12-02 backend: 维护者定:概览顶栏两处都指本机安装的版本。左侧由「Open-Box Latest <线上最新 tag>」改为「Open-Box <本机安装版本>」,删掉 `latesttag.go` 与 `update.Checker.LatestTagOnly`(只有顶栏在用),取代 2026-11-25 的预设决策。**需真机**。Backend:推送后查看。
 - 2026-12-02 backend + panel: 修「切到 Mihomo 后概览顶栏右侧仍显示 sing-box 版本」。原因:`activation` 的 `defaults.right` 写死读 sing-box。现在按 `router-kernel` 选内核并读对应版本;概览页停留期间服务状态里的内核名变化时重新取。**需真机**。Backend:推送后查看。
 - 2026-11-30 panel: DNS 页新增「不进 FakeIP 的域名」卡片(第 2 步,面板部分,详见 M2 同名条目)并改「指定域名 DNS」说明文案。**验过**:`vue-tsc` 对改动的文件无报错、`vite build` 通过、转换与切行工具函数 10 个用例通过。**没做**:被跳过条数的提示(缺读警告的接口)、冲突条数提示。面板没在真机浏览器里看过。
 - 2026-11-30 backend: 新增档案 `dns.fakeIpFilter` 的校验、默认值与 mihomo 渲染(「不进 FakeIP 的域名」,后端部分,详见 M2 同名条目)。**验过**:`gofmt -l .` 无输出、`go vet ./...`、`go test ./...` 全绿;新增 `internal/fakeipfilter` 与 `internal/mihomo/fakeipfilter_test.go` 的用例,档案校验 16 个表驱动用例,待生效归类 1 个。**去掉修复后测试必须失败(已做)**:① 不把用户条目接进 `fake-ip-filter` → 顺序 / 安全网 / 非法行 / 去重 4 个渲染测试变红;② 把切分换成 `SplitN(行, ",", 3)` → 含逗号的正则用例变红。**更正评审建议**:评审称解析要用 `SplitN(…,3)`,但行格式动作在最后,SplitN 反而会截断正则,实现按「首逗号取类型、末逗号取动作」。**没做**:面板卡片与三语文案(第 2 步)、「指定域名 DNS」说明文案改实话(随面板一起改)、与自动条目冲突条数的提示(面板侧算)。Backend:bb401bcc Test / Build amd64 / Build arm64 全绿
@@ -785,7 +786,7 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 2. 内核切换的写入时序:main 先写配置再停旧内核(上游是临时目录 + 切换窗口内落位),失败靠内存备份写回。
 3. 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft),`dnsGuard` 用 `dnssync` 的撤销 / 对齐代替上游的临时 nft。
 4. `dns.stale` 的方向判定:main 看内核链末尾出站的类型是不是 `direct`,上游看 core `builtinTags` 的直连组名。
-5. 概览顶栏「Latest」的版本号取构建时注入的发布 tag;本地 `dev` 构建只显示「Open-Box Latest」,要改成查线上 release tag 时只动 `internal/api/activation`。
+5. 概览顶栏左侧显示本机安装版本(构建时注入的发布 tag),本地 `dev` 构建只显示「Open-Box」;不查线上 release tag(2026-12-02 维护者定)。
 6. ~~服务脚本的打包路径要在打包时对齐~~ **2026-11-25 已定**:`packaging/service/openbox-backend-run` 按 `/opt/open-box` 布局把路径用参数传下去,`paths.go` 的默认值保持开发机友好的一套不动;内核服务名默认值改成 `openbox`(上游脚本的服务名)。端口取上游面板同口径(读 `<data>/panel-port`,没有就 2026)。
 7. Mihomo 的选中项:上游切换成功后还会把选择 `PUT /proxies/<组>` 推回正在跑的内核,main 只在装配时把选中项排到组的第一位(效果等价),没推。
 8. 入口 nft 的局域网口:上游取「网络清单」里 `kind=lan` 的接口。main 2026-11-25 起在 OpenWrt 上问 netifd(`ubus call network.interface dump`)拿「设备 → 逻辑网络」,名字以 lan 开头才算 LAN、以 wan / wwan 开头的整个排除(`system.LANDevices` / `CollectLAN` 都按这份判定),与上游 `$t` / `AP` 一致;没有 ubus(Debian / 容器 / 开发机)时退回按私有地址判断,与上游 systemd 分支一致。**剩下的差异**:ubus 认得但既不是 lan 也不是 wan 的接口(guest / iot),上游算 `other` 不收,main 仍按私有地址收(宁可多收,不漏掉局域网);上游的清单来自 `ip -o addr`,main 来自 `net.Interfaces`(都没有地址的接口不收,这一点一致)。

@@ -16,8 +16,8 @@ import (
 
 // Deps 是本分组的依赖。
 type Deps struct {
-	// Version 是本后端的版本号(发布包里由构建时注入,等于发布 tag),用来拼概览顶栏左边的默认文字
-	// 「Open-Box Latest <版本>」;空或 dev(本地构建)时只显示「Open-Box Latest」。
+	// Version 是本机安装的版本号(发布包里由构建时注入,等于发布 tag),用来拼概览顶栏左边的默认文字
+	// 「Open-Box <版本>」;空或 dev(本地构建)时只显示「Open-Box」。
 	Version string
 	// RouterKernel 返回当前选中的路由器内核(sing-box / mihomo),决定右边的默认文字显示哪个内核。
 	// 为 nil = 一直是 sing-box;返回错误(选择文件无效 / 读不了)时右边留空,不猜。
@@ -27,10 +27,6 @@ type Deps struct {
 	// MihomoVersion 返回 `mihomo -v` 的第一行(如「Mihomo Meta v1.19.34-openbox.27 linux amd64 …」),
 	// 读不到返回空串。可为 nil。
 	MihomoVersion func(ctx context.Context) string
-	// LatestTag 返回 main 上最新的发布 tag(如 v0.1.487),取不到返回空串。
-	// 按预设决策,概览顶栏的「Open-Box Latest」优先用它;取不到时退回构建时注入的 Version,再取不到就只留文案。
-	// 可为 nil。实现方应自带缓存并设超时——这个接口面板每隔几秒就会轮询一次。
-	LatestTag func(ctx context.Context) string
 }
 
 // state 对应前端的 OpenboxActivation。activated 恒为真(没有激活机制,等于一直解锁),
@@ -67,11 +63,10 @@ func Register(mux *http.ServeMux, d Deps) {
 }
 
 func (d Deps) state(ctx context.Context) state {
-	// 概览顶栏左边:main 有意不显示上游的市场推广(例外 B),固定「Open-Box Latest」,后面跟版本号。
-	// 版本号按预设决策取「main 最新 release tag」;查不到(离网、限流)时退回构建时注入的 tag;
-	// 本地构建(dev)两者都没有,就只留文案。
-	left := "Open-Box Latest"
-	if v := d.latestVersion(ctx); v != "" {
+	// 概览顶栏左边:main 有意不显示上游的市场推广(例外 B),显示「Open-Box」加本机安装的版本号。
+	// 不查线上发布:两边显示的都是这台设备上装着的东西。本地构建(dev)没有版本号,只留名字。
+	left := "Open-Box"
+	if v := strings.TrimSpace(d.Version); v != "" && v != "dev" {
 		left += " " + v
 	}
 	return state{Activated: true, Defaults: defaults{Left: left, Right: d.kernelText(ctx)}}
@@ -118,18 +113,4 @@ func shortMihomoVersion(line string) string {
 		return line
 	}
 	return mihomoPatchRe.ReplaceAllString(m[1], "-openbox-${1}${2}")
-}
-
-// latestVersion 取顶栏要显示的版本号:先问最新 release tag,取不到退回构建时注入的版本,
-// 再取不到(本地 dev 构建)返回空串。两边都是空或 dev 时只显示文案,不留一个孤零零的版本号。
-func (d Deps) latestVersion(ctx context.Context) string {
-	if d.LatestTag != nil {
-		if v := strings.TrimSpace(d.LatestTag(ctx)); v != "" {
-			return v
-		}
-	}
-	if v := strings.TrimSpace(d.Version); v != "" && v != "dev" {
-		return v
-	}
-	return ""
 }

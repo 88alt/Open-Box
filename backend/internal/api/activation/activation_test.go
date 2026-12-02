@@ -37,7 +37,7 @@ func TestActivationIsFixedForEveryMethod(t *testing.T) {
 		}
 		def := got["defaults"].(map[string]any)
 		if got["activated"] != true || got["left"] != "" || got["right"] != "" ||
-			def["left"] != "Open-Box Latest v0.1.369-main.1" || def["right"] != "sing-box 1.14.4" {
+			def["left"] != "Open-Box v0.1.369-main.1" || def["right"] != "sing-box 1.14.4" {
 			t.Errorf("%s 应回固定状态且不保存请求里的文字: %s", c.method, rec.Body)
 		}
 	}
@@ -50,11 +50,11 @@ func TestActivationIsFixedForEveryMethod(t *testing.T) {
 
 func TestActivationDefaultsWithoutVersions(t *testing.T) {
 	rec := call(t, Deps{}, http.MethodGet, "/api/openbox/activation", "")
-	if !strings.Contains(rec.Body.String(), `"defaults":{"left":"Open-Box Latest","right":"sing-box"}`) {
+	if !strings.Contains(rec.Body.String(), `"defaults":{"left":"Open-Box","right":"sing-box"}`) {
 		t.Errorf("没有版本信息时只显示名字: %s", rec.Body)
 	}
 	// 本地构建的 dev 版本也不显示(没有发布 tag)
-	if rec := call(t, Deps{Version: "dev"}, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest"`) {
+	if rec := call(t, Deps{Version: "dev"}, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box"`) {
 		t.Errorf("dev 版本不该带上: %s", rec.Body)
 	}
 	d := Deps{SingBoxVersion: func(context.Context) string { return "" }}
@@ -81,31 +81,6 @@ func TestTutorialVideosEmptyList(t *testing.T) {
 	}
 	if rec := call(t, Deps{}, http.MethodPost, "/api/openbox/tutorial-videos", ""); rec.Code != 405 {
 		t.Errorf("POST 应 405: %d", rec.Code)
-	}
-}
-
-// 概览顶栏的版本号按预设决策取「main 最新 release tag」:查得到就用它,
-// 查不到退回构建时注入的版本,两者都没有(dev 本地构建)就只留文案。
-func TestActivationPrefersLatestReleaseTag(t *testing.T) {
-	d := Deps{
-		Version:   "v0.1.480-main.3",
-		LatestTag: func(context.Context) string { return "v0.1.487" },
-	}
-	rec := call(t, d, http.MethodGet, "/api/openbox/activation", "")
-	if !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest v0.1.487"`) {
-		t.Fatalf("应优先用最新 release tag: %s", rec.Body)
-	}
-
-	// 取不到 release tag 时退回构建注入的版本
-	d2 := Deps{Version: "v0.1.480-main.3", LatestTag: func(context.Context) string { return "" }}
-	if rec := call(t, d2, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest v0.1.480-main.3"`) {
-		t.Fatalf("应退回构建版本: %s", rec.Body)
-	}
-
-	// 都没有就只留文案(不出现尾部空格或空版本)
-	d3 := Deps{Version: "dev", LatestTag: func(context.Context) string { return "" }}
-	if rec := call(t, d3, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest"`) {
-		t.Fatalf("都没有应只留文案: %s", rec.Body)
 	}
 }
 

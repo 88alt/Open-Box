@@ -94,8 +94,8 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
   B. 键保留,但 main 的显示或代码有意不同:
     - 链式代理空状态:不显示「安格超市」链接。ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
     - 客户端下载卡:main 已整张移除(ClientDownloadsCard.vue 与 clientDownload* 语言键都已删)。同步上游时不要加回来;
-    - 概览页顶部文案:「机场、VPS 安格超市 | 原生住宅 IP TOPIP」改为 Open-Box Latest;
-      「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」改为魔改 sing-box 最新版本号。
+    - 概览页顶部文案:「机场、VPS 安格超市 | 原生住宅 IP TOPIP」改为「Open-Box <本机安装版本>」(不查线上发布,不带 Latest 字样);
+      「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」改为当前运行内核的名称和版本号(魔改 sing-box 或 Mihomo,切换内核后跟着变)。
   C. 整体不做:键、面板、后端、core 全部没有(覆盖核心原则第 1 条):
     - 「业务优选」相关的一切都不要:设置页「业务优选」卡、概览页「业务优选」统计卡、内核按连接证据选路,
       以及对应的接口、档案字段和三语键;
