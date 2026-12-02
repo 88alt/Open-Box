@@ -1706,7 +1706,7 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterWideLegend: '行號標藍的是「範圍略寬」的列（DOMAIN-WILDCARD 的 * 可跨點），僅作提示，不影響順序。',
   dnsFakeIpFilterAppendDeduped: '已去除 {count} 列重複內容（相同列只保留第一次出現的位置，順序不變）。',
   dnsFakeIpFilterHint:
-    '一行一條，原樣寫入設定；順序有意義，先比對到的生效。你的條目排在自動條目之前，會覆蓋它們；但蓋不過系統的 DNS 重寫與本地主機名。',
+    '一行一條規則，按原文寫入設定。規則按由上而下的順序比對，首個命中的條目生效。自訂條目位於自動產生條目之前，因此會覆蓋後者；但無法覆蓋系統內建的 DNS 重寫規則與本地主機名條目。',
   dnsFakeIpFilterSyntax: '語法速查',
   dnsFakeIpFilterSyntaxNote:
     '格式「類型,值,動作」，動作是 real-ip 或 fake-ip。類型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（規則集需已註冊，且不能是 IP 類）。不支援 GEOSITE（隨包是 .srs，沒有 geosite.dat），也不能寫 MATCH。',
