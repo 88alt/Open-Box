@@ -78,7 +78,7 @@
               >{{ n }}</div>
             </div>
           </div>
-          <div class="relative min-w-0 flex-1">
+          <div class="relative h-full min-w-0 flex-1">
             <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
                  行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
             <div
@@ -95,7 +95,7 @@
             </div>
             <textarea
               v-model="draft"
-              class="relative min-w-0 w-full resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
+              class="relative h-full w-full min-w-0 resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
               wrap="off"
               spellcheck="false"
               autocomplete="off"
