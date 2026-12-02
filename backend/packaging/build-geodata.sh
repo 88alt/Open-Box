@@ -63,14 +63,21 @@ for c in "${SINGBOX_BIN:-}" "${BIN_DIR:+$BIN_DIR/sing-box}" "$(command -v sing-b
 done
 
 # 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用补丁源码现编一个本机的。
-# build-kernels.sh 把源码解在 <内核缓存>/<两个包 sha 前 12 位>/ 下,版本与随包内核一致。
+# build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<SINGBOX_SOURCE_DIR>
+# ——注意中间那层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
+# 就是 Release #5 上 Package (arm64) 变红的原因。
+# build-package.sh 的顺序是「先编内核、再编规则库」,所以走到这里源码一定已经解开了。
 if [ -z "$SB" ]; then
   SRC_DIR=""
-  for d in "$KERNEL_CACHE"/*/"$SINGBOX_SOURCE_DIR"; do
-    [ -d "$d" ] && [ -f "$d/go.mod" ] && { SRC_DIR=$d; break; }
+  for d in \
+    "$KERNEL_CACHE"/*/src/"$SINGBOX_SOURCE_DIR" \
+    "$KERNEL_CACHE"/src/"$SINGBOX_SOURCE_DIR" \
+    "$KERNEL_CACHE"/*/src/*; do
+    # 认准「有 go.mod 且带 cmd/sing-box」的目录,不靠名字猜
+    [ -d "$d" ] && [ -f "$d/go.mod" ] && [ -d "$d/cmd/sing-box" ] && { SRC_DIR=$d; break; }
   done
   if [ -n "$SRC_DIR" ] && command -v go >/dev/null 2>&1; then
-    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box),改用补丁源码编一个本机的来编规则集"
+    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box 是 $ARCH 的),改用补丁源码 $(basename "$SRC_DIR") 编一个本机的来编规则集"
     SB_MODE=gorun
     SB_SRC=$SRC_DIR
   fi
@@ -87,6 +94,31 @@ sb_run() {
     "$SB" "$@"
   fi
 }
+
+# gorun 模式下先编一个本机的静态二进制再用,别每个分类都 go run 一次
+# (go run 每次都要判断缓存,编两个分类就多等两轮;而且报错信息会被 go 的编译输出淹没)。
+# 编不出来就算了,退回 go run——能编规则集才是目的。
+if [ "$SB_MODE" = gorun ]; then
+  mkdir -p "$CACHE"
+  LOCAL_SB="$CACHE/sing-box-local"
+  if [ -x "$LOCAL_SB" ]; then
+    SB=$LOCAL_SB; SB_MODE=bin
+  else
+    info "编一个本机的 sing-box 用于编规则集(一次,之后复用)"
+    # 不带源码包那串 DEFAULT_BUILD_TAGS_OTHERS:那是给「随包内核」用的完整功能集,
+    # 里面的 tfogo_checklinkname0 只是校验用的 linkname 开关,在某些 Go 版本上直接
+    # 链接失败(invalid reference to net.(*netFD).init,本机实测)。
+    # 这里只要 `rule-set compile` 能跑,默认标签足够,编得也快得多。
+    if ( cd "$SB_SRC" && CGO_ENABLED=0 go build -trimpath \
+           -ldflags "-s -w" -o "$LOCAL_SB" ./cmd/sing-box ) 2>/dev/null \
+       && [ -x "$LOCAL_SB" ]; then
+      SB=$LOCAL_SB; SB_MODE=bin
+      info "用 $LOCAL_SB"
+    else
+      info "本机编译失败,退回 go run(会慢一些)"
+    fi
+  fi
+fi
 
 # 源码包缓存:与 build-kernels.sh 同一目录约定,重复构建不重下
 # (缓存目录已在上文定义,这里不必重复)
