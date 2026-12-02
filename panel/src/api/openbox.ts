@@ -162,8 +162,14 @@ export interface OpenboxProfileDns {
   // 不改变是否进 FakeIP(要拿真实 IP 用下面的 fakeIpFilter)
   domainUpstreams?: { enabled?: boolean; rules: OpenboxDnsDomainUpstreamRule[] }
   // 不进 FakeIP 的域名(mihomo fake-ip-filter,rule 模式写法,一行一条原样写入;仅 Mihomo 内核生效)。
-  // entries 是文本框按行切开的数组,含注释(#)与空行;模式不存档案,rule 模式在渲染时写死
-  fakeIpFilter?: { enabled?: boolean; mode?: 'blacklist' | 'whitelist' | 'rule'; entries?: string[] }
+  // 名单是按行切开的数组,含注释(#)与空行
+  // 三种模式各存各的名单(语法互不通用);entries 是旧档案字段,仅用于兼容老数据
+  fakeIpFilter?: {
+    enabled?: boolean
+    mode?: 'blacklist' | 'whitelist' | 'rule'
+    entriesByMode?: { blacklist?: string[]; whitelist?: string[]; rule?: string[] }
+    entries?: string[]
+  }
   // DNS 重写:initialized 记「默认规则补过了」,rules 是整份规则表(空数组 = 用户不要任何重写)
   rewrite?: { enabled?: boolean; initialized?: number; rules: OpenboxDnsRewriteRule[] }
 }

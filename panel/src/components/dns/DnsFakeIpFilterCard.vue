@@ -232,7 +232,6 @@ const DOMAIN_LIST_EXAMPLE = [
   'example.com',
 ].join('\n')
 
-const saved = computed(() => props.profile.dns?.fakeIpFilter?.entries ?? [])
 // 总开关:与指定域名 DNS 一致,档案里没有这个键算关闭
 const enabled = computed(() => props.profile.dns?.fakeIpFilter?.enabled === true)
 // 模式:老档案没有这个字段时按 rule(里面存的本来就是 rule 写法),新建档案由下面的 ref 给默认 blacklist
@@ -240,6 +239,31 @@ const savedMode = computed<Mode>(() => {
   const m = props.profile.dns?.fakeIpFilter?.mode
   return m === 'blacklist' || m === 'whitelist' ? m : 'rule'
 })
+// 三种模式各存各的名单(档案 dns.fakeIpFilter.entriesByMode)。
+// 语法互不通用:集合模式是一行一个域名,规则模式是「类型,值,动作」,
+// 共用一份会让切模式时整片报错(180 行域名丢进规则模式就是 180 条错误)。
+type ModeMap = Record<Mode, string[]>
+const byMode = computed<ModeMap>(() => {
+  const f = props.profile.dns?.fakeIpFilter
+  const src = (f?.entriesByMode ?? {}) as Partial<ModeMap>
+  const legacy = f?.entries ?? []
+  // 老档案只有一份 entries,它属于档案当时的 mode。
+  // 注意用「非空才取」而不是 `??`:默认值给的是三格空数组 []，
+  // `??` 只在 null/undefined 时回落，空数组会把老档案的内容整个挡掉。
+  const pick = (m: Mode) => {
+    const own = src[m]
+    if (Array.isArray(own) && own.length > 0) return own
+    if (savedMode.value === m && legacy.length > 0) return legacy
+    return own ?? []
+  }
+  return {
+    blacklist: pick('blacklist'),
+    whitelist: pick('whitelist'),
+    rule: pick('rule'),
+  }
+})
+// 当前模式自己那份(已保存的)
+const saved = computed(() => byMode.value[mode.value] ?? [])
 const mode = ref<Mode>(savedMode.value)
 // 下拉框切换会立即落盘,所以这里直接跟随档案即可
 watch(savedMode, (m) => {
@@ -265,7 +289,14 @@ const working = computed(() => enabled.value && fakeIpOn.value && !notMihomo.val
 
 // 换行符常量:直接写 '\n' 在模板字符串里很容被误写成真实换行
 const NL = String.fromCharCode(10)
-const draft = ref('')
+// 三种模式各自一份草稿:切模式时看到的是那个模式自己的内容,互不干扰。
+const drafts = ref<ModeMap>({ blacklist: '', whitelist: '', rule: '' })
+const draft = computed({
+  get: () => drafts.value[mode.value] ?? '',
+  set: (v: string) => {
+    drafts.value = { ...drafts.value, [mode.value]: v }
+  },
+})
 const errors = ref<string[]>([])
 const saving = ref(false)
 const showSyntax = ref(false)
@@ -273,21 +304,20 @@ const showConvert = ref(false)
 const scrollTop = ref(0)
 
 const dirty = computed(() => linesToEntries(draft.value).join(NL) !== saved.value.join(NL))
-// 是否已用档案填过草稿。首次拿到档案一定要填,否则文本框永远是空的
-// ——这正是「保存成功、刷新后却看不到内容」的原因:
-// 旧写法用 `if (!dirty) 回填`,但首次 draft 为空、saved 有数据,dirty 已经是 true,
-// 于是永远不填,成了死锁。
-const hydrated = ref(false)
+// 每个模式第一次显示时用档案填一次;之后只有该模式没改动时才跟随档案,
+// 避免覆盖用户正在写的内容。
+// (旧写法用 `if (!dirty) 回填`,首次 draft 为空、saved 有数据时 dirty 已是 true,
+//  于是永远不填——那就是「保存成功、刷新后却看不到内容」的原因。)
+const hydrated = ref<Record<Mode, boolean>>({ blacklist: false, whitelist: false, rule: false })
 watch(
-  saved,
-  (entries) => {
-    if (!hydrated.value) {
-      draft.value = entries.join(NL)
-      hydrated.value = true
+  [saved, mode],
+  ([entries, m]) => {
+    if (!hydrated.value[m]) {
+      drafts.value = { ...drafts.value, [m]: entries.join(NL) }
+      hydrated.value = { ...hydrated.value, [m]: true }
       return
     }
-    // 已经填过:只有用户没改动时才跟随档案(别处保存、重新加载),避免覆盖正在写的内容
-    if (!dirty.value) draft.value = entries.join(NL)
+    if (!dirty.value) drafts.value = { ...drafts.value, [m]: entries.join(NL) }
   },
   { immediate: true },
 )
@@ -339,7 +369,20 @@ const persist = async (
   saving.value = true
   errors.value = []
   try {
-    await props.patchProfile({ dns: { fakeIpFilter: { enabled: nextEnabled, mode: nextMode, entries } } })
+    // 只写当前模式那一格,另两格原样带上(后端是深合并,但数组是整体替换,
+    // 少带一格就会把那格清空)。
+    await props.patchProfile({
+      dns: {
+        fakeIpFilter: {
+          enabled: nextEnabled,
+          mode: nextMode,
+          entriesByMode: { ...byMode.value, [nextMode]: entries },
+          // 旧字段必须显式清空:后端是深合并,不清就一直留着老名单,
+          // 而校验优先看 entriesByMode、渲染也可能读到旧值,两边打架。
+          entries: [],
+        },
+      },
+    })
     if (!quiet) {
       const st = serviceStatus.value
       const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
@@ -380,10 +423,11 @@ const onModePick = async (raw: string) => {
     return
   }
   const prev = mode.value
+  // 切模式只改 mode,不动任何名单:各模式的名单各自独立存在档案里。
+  // 这里显式传 byMode(档案值),不能用 saved(它跟随 mode,切换后指向新模式)。
   mode.value = next
-  if (!(await persist(enabled.value, saved.value, next, true))) {
-    // 落盘失败(最常见:换到规则模式但条目还是名单写法)→ 回滚下拉框,
-    // 并把原因说清楚。否则用户会以为「切了但数据没变」,其实是没保存成功。
+  if (!(await persist(enabled.value, byMode.value[next], next, true))) {
+    // 落盘失败→回滚下拉框,并把原因说清楚。
     mode.value = prev
     if (next === 'rule') {
       showNotification({ content: 'dnsFakeIpFilterModeNeedConvert', type: 'alert-warning' })

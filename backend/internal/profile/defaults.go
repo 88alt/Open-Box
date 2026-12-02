@@ -44,7 +44,12 @@ func DefaultDNS(region string) map[string]any {
 		"rewrite":         map[string]any{"enabled": false, "initialized": float64(0), "rules": []any{}},
 		// 不进 FakeIP 的域名(mihomo 的 fake-ip-filter,rule 模式写法,一行一条原样写入):关着、没有条目。
 		// 模式不存档案:rule 模式在渲染时写死,面板上的「rule(与分流联动)」只是文案。
-		"fakeIpFilter": map[string]any{"enabled": false, "mode": "rule", "entries": []any{}},
+		"fakeIpFilter": map[string]any{
+			"enabled": false,
+			"mode":    "rule",
+			// 三种模式各存各的名单:语法互不通用,共享一份会让切模式时整片报错。
+			"entriesByMode": map[string]any{"blacklist": []any{}, "whitelist": []any{}, "rule": []any{}},
+		},
 		"filter": map[string]any{
 			"enabled": false, "lists": []any{}, "allowDomains": []any{},
 			"autoUpdate": map[string]any{"enabled": false, "days": float64(1), "hour": float64(4)},

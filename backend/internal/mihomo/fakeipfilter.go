@@ -35,11 +35,9 @@ func userFakeIPFilter(dns map[string]any, kinds map[string]string, providers map
 	// 否则(老档案没有 mode 字段、或名单为空)一律按 rule:那样渲染结果与加这个功能之前完全一样,
 	// 系统自动条目照旧,不会因为升级引入行为变化。
 	want := fakeipfilter.ModeOf(raw)
-	var input []string
-	for _, item := range rawArray(raw["entries"]) {
-		s, _ := item.(string)
-		input = append(input, s)
-	}
+	// 每种模式各用各的名单:集合模式是「一行一个域名」,规则模式是「类型,值,动作」,
+	// 同一份内容在另一种模式下必然整片报错,所以不能共用一份。
+	input := fakeipfilter.EntriesFor(raw, want)
 	res := fakeipfilter.Parse(want, input)
 	for _, issue := range res.Errors {
 		warnings = append(warnings, fmt.Sprintf("不进 FakeIP 的域名 %s,已跳过", issue))

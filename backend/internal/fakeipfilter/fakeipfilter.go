@@ -351,3 +351,75 @@ func validateWildcard(value string) error {
 	}
 	return nil
 }
+
+// ---- 按模式分开存的名单(entriesByMode)----
+//
+// 三种模式的输入语法互不相同:集合模式是「一行一个域名」,规则模式是「类型,值,动作」。
+// 同一份内容在另一种模式下必然整片报错(把 180 行域名丢进 rule 校验会得到 180 条错误),
+// 所以每种模式各存各的名单,切模式时互不影响。
+//
+// 档案结构(dns.fakeIpFilter):
+//
+//	enabled   总开关
+//	mode      当前模式
+//	entries   旧版的单一名单。**仅用于迁移**:新写入一律走 entriesByMode,
+//	          读到它时按「当时的 mode」搬进 entriesByMode 对应那格,然后不再使用。
+//	entriesByMode  { "blacklist": [...], "whitelist": [...], "rule": [...] }
+//
+// 之所以保留 entries 的读路径:老档案里只有这一份,直接忽略会让用户以为名单丢了。
+
+// EntriesKey 是 entriesByMode 在档案里的键名。
+const EntriesKey = "entriesByMode"
+
+// EntriesFor 取某个模式自己的名单。
+// 优先读 entriesByMode[mode];没有再回落到旧的 entries(仅当 mode 与档案里的当前模式一致时,
+// 那份旧名单本来就是这个模式在用的),其余情况返回空。
+func EntriesFor(fakeIPFilter map[string]any, mode string) []string {
+	if fakeIPFilter == nil {
+		return nil
+	}
+	mode = NormalizeMode(mode)
+	if byMode, ok := fakeIPFilter[EntriesKey].(map[string]any); ok {
+		// 非空才算「该模式已有名单」。默认值给的是三格空数组,若只看键存在,
+		// 老档案的 entries 会被整个挡掉。
+		switch list := byMode[mode].(type) {
+		case []any:
+			if len(list) > 0 {
+				return toStrings(list)
+			}
+		case []string:
+			if len(list) > 0 {
+				return list
+			}
+		}
+	}
+	// 旧档案:只有一份 entries。它属于档案当前的 mode。
+	if NormalizeMode(ModeOf(fakeIPFilter)) == mode {
+		if list, ok := fakeIPFilter["entries"].([]any); ok {
+			return toStrings(list)
+		}
+		if list, ok := fakeIPFilter["entries"].([]string); ok {
+			return list
+		}
+	}
+	return nil
+}
+
+// HasPerModeEntries 报告档案是否已经是「按模式分开存」的结构。
+func HasPerModeEntries(fakeIPFilter map[string]any) bool {
+	if fakeIPFilter == nil {
+		return false
+	}
+	_, ok := fakeIPFilter[EntriesKey].(map[string]any)
+	return ok
+}
+
+func toStrings(list []any) []string {
+	out := make([]string, 0, len(list))
+	for _, it := range list {
+		if s, ok := it.(string); ok {
+			out = append(out, s)
+		}
+	}
+	return out
+}
