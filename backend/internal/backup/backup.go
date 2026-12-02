@@ -15,6 +15,7 @@ package backup
 
 import (
 	"context"
+	"encoding/json"
 	"sync"
 	"time"
 
@@ -49,6 +50,26 @@ type Includes struct {
 type Node struct {
 	Subscription string `json:"subscription"`
 	sub.Node
+}
+
+// UnmarshalJSON 同时认 `subscription`(本后端导出的)和 `subscriptionId`(上游导出的备份里节点所属订阅的键,
+// 2026-12-02 用 v0.1.494 导出的真实备份核对:节点的键是 fields、originalTag、regionCode、regionName、server、
+// server_port、source、subscriptionId、tag、type)。两个都有时以 `subscription` 为准;`source` 等不认识的键忽略。
+func (n *Node) UnmarshalJSON(b []byte) error {
+	type plain Node // 去掉方法,免得递归
+	if err := json.Unmarshal(b, (*plain)(n)); err != nil {
+		return err
+	}
+	if n.Subscription == "" {
+		var alt struct {
+			SubscriptionID string `json:"subscriptionId"`
+		}
+		if err := json.Unmarshal(b, &alt); err != nil {
+			return err
+		}
+		n.Subscription = alt.SubscriptionID
+	}
+	return nil
 }
 
 // Backup 是整个备份文件。

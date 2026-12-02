@@ -305,7 +305,10 @@ const checkMarkerLine = (line: string): string | null => {
   // 空格一律不收(与后端同口径):「Mijia Cloud」不是域名,应写成 Mijia.Cloud。
   if (/\s/.test(line)) return '域名中不能含空格,请用 . 连接(如 Mijia Cloud 应写成 Mijia.Cloud)'
   if (!MARKER_RE.test(line)) return '域名只能含字母、数字、_ - . 和通配符 * +'
-  if (!hasDomainChar(line)) return '至少要有一个字母或数字'
+  // 裸 * 在集合模式放行(与后端 parseDomainMarkers 同口径):内核域名树里 * 只占一个标签,
+  // 只命中不带点的单标签主机名(nas / router / localhost),正是官方名单那一行的用途。
+  // rule 模式的 DOMAIN-WILDCARD,* 是 glob、可跨点,那边继续拒绝。`*.*` / `+.*` 仍拒。
+  if (line !== '*' && !hasDomainChar(line)) return '至少要有一个字母或数字'
   return null
 }
 

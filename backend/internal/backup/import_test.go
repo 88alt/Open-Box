@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"reflect"
 	"strings"
@@ -345,3 +346,25 @@ func TestImportRefusesSecondConcurrentImport(t *testing.T) {
 }
 
 func asInputError(err error, target **InputError) bool { return errors.As(err, target) }
+
+// 上游(v0.1.494)导出的备份里,节点所属订阅的键是 subscriptionId;本后端自己导出的是 subscription。两种都要能读。
+func TestNodeUnmarshalAcceptsUpstreamSubscriptionId(t *testing.T) {
+	var up Node
+	err := json.Unmarshal([]byte(`{"fields":{"method":"aes-128-gcm"},"originalTag":"HK 01","regionCode":"HK","regionName":"香港",`+
+		`"server":"1.2.3.4","server_port":443,"source":"https://x/s/y","subscriptionId":"3683b650-aaa6-424d-92b9-088f34703b04","tag":"香港 01","type":"ss"}`), &up)
+	if err != nil || up.Subscription != "3683b650-aaa6-424d-92b9-088f34703b04" || up.Tag != "香港 01" || up.ServerPort != 443 || up.Fields["method"] != "aes-128-gcm" {
+		t.Fatalf("%+v err=%v", up, err)
+	}
+	var own Node
+	if err := json.Unmarshal([]byte(`{"subscription":"s1","tag":"a","type":"ss","server":"x","server_port":1,"fields":{}}`), &own); err != nil || own.Subscription != "s1" {
+		t.Fatalf("%+v err=%v", own, err)
+	}
+	var both Node
+	if err := json.Unmarshal([]byte(`{"subscription":"s1","subscriptionId":"s2","tag":"a"}`), &both); err != nil || both.Subscription != "s1" {
+		t.Fatalf("%+v err=%v", both, err)
+	}
+	var bad Node
+	if err := json.Unmarshal([]byte(`{"subscriptionId":5}`), &bad); err == nil {
+		t.Fatal("subscriptionId 不是字符串应报错")
+	}
+}

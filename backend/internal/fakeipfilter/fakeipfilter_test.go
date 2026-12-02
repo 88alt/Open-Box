@@ -276,6 +276,40 @@ func TestDomainMarkersRejectSpaces(t *testing.T) {
 	}
 }
 
+// 裸 * 在集合模式必须放行:官方 OpenClash 名单里就有这一行,用途是让 nas / router 这类
+// 单标签主机名拿真实 IP(内核域名树里 * 只占一个标签,不跨点,所以不会匹配所有域名)。
+// 一行非法就整份存不进去,所以这条放行是「能不能用官方名单」的前提。
+func TestBareStarInCollectionModes(t *testing.T) {
+	for _, mode := range []string{ModeBlacklist, ModeWhitelist} {
+		res := Parse(mode, lines("*\n*.lan\nexample.com"))
+		if len(res.Errors) != 0 {
+			t.Errorf("%s: 不该报错: %v", mode, res.Errors)
+		}
+		got := res.Lines()
+		if len(got) != 3 || got[0] != "*" {
+			t.Errorf("%s: 三条都要收下且顺序不变,实际 %v", mode, got)
+		}
+	}
+}
+
+// 只含通配符的其它写法仍然拒绝:别把 * 的放行扩大成「只含通配符都行」。
+func TestWildcardOnlyStillRejected(t *testing.T) {
+	for _, line := range []string{"*.*", "+.*", "+", "*."} {
+		res := Parse(ModeBlacklist, lines(line))
+		if len(res.Errors) != 1 {
+			t.Errorf("%q 应被拒,实际 markers=%v errors=%v", line, res.Markers, res.Errors)
+		}
+	}
+}
+
+// 规则模式的 DOMAIN-WILDCARD,* 仍然禁止:那是 glob、* 可跨点,会匹配所有域名。
+func TestBareStarRejectedInRuleMode(t *testing.T) {
+	res := Parse(ModeRule, lines("DOMAIN-WILDCARD,*,real-ip"))
+	if len(res.Errors) != 1 || !strings.Contains(res.Errors[0].Message, "只有通配符") {
+		t.Fatalf("应报「值不能只有通配符」,实际 %v", res.Errors)
+	}
+}
+
 // 名单模式绝不能收 rule 写法:否则用户以为写了动作会生效,而 blacklist 下内核会把整串当域名。
 func TestDomainMarkersRejectRuleSyntax(t *testing.T) {
 	res := Parse(ModeBlacklist, lines("DOMAIN-SUFFIX,ssyou.online,real-ip"))

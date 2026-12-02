@@ -260,3 +260,38 @@ func TestRestoreLimits(t *testing.T) {
 		t.Fatalf("订阅数超限应被拒绝: %v", err)
 	}
 }
+
+// 备份文件里节点缺 subscription 时(旧版本导出),报错要能让人看懂该怎么办;
+// 以前是「第 1 个节点属于不存在的订阅:""」,用户完全不知道是什么意思。
+func TestRestoreMessageForMissingSubscription(t *testing.T) {
+	s, _ := seed(t)
+	ctx := context.Background()
+
+	in := RestoreInput{Mode: RestoreReplace, Records: []Record{rrec("a", "A", true)}, Nodes: []RestoreNode{{Subscription: "", Node: sub.Node{Tag: "香港01", Type: "ss", ServerPort: 1}}}}
+	_, err := s.CheckRestore(ctx, in)
+	if err == nil {
+		t.Fatal("应被拒绝")
+	}
+	msg := err.Error()
+	if strings.Contains(msg, `""`) {
+		t.Errorf("不该再出现空的引号: %s", msg)
+	}
+	for _, want := range []string{"香港01", "没有记录属于哪个订阅", "旧版本"} {
+		if !strings.Contains(msg, want) {
+			t.Errorf("报错里应有「%s」,实际: %s", want, msg)
+		}
+	}
+
+	// 有名字但不是已知订阅:要说清是「属于不存在的订阅」,并带上那个 id
+	in2 := RestoreInput{Mode: RestoreReplace, Records: []Record{rrec("a", "A", true)}, Nodes: []RestoreNode{{Subscription: "nope", Node: sub.Node{Tag: "日本02", Type: "ss", ServerPort: 1}}}}
+	_, err = s.CheckRestore(ctx, in2)
+	if err == nil {
+		t.Fatal("应被拒绝")
+	}
+	msg2 := err.Error()
+	for _, want := range []string{"日本02", "nope", "不存在的订阅"} {
+		if !strings.Contains(msg2, want) {
+			t.Errorf("报错里应有「%s」,实际: %s", want, msg2)
+		}
+	}
+}

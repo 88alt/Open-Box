@@ -12,7 +12,7 @@
       @rename="renameDevice"
     />
     <VirtualScroller
-      v-else
+      v-else-if="items.length"
       class="min-h-0 flex-1"
       :style="virtualScrollerStyle"
       :data="items"
@@ -51,6 +51,14 @@
         />
       </template>
     </VirtualScroller>
+    <!-- 没有任何日志时的空状态:这里原本什么都不渲染,页面只剩底部的开关,
+         看起来像功能坏了(维护者反馈过)。与表格视图用同一句 noContent,两处观感一致。 -->
+    <div
+      v-else
+      class="text-base-content/50 flex min-h-0 flex-1 items-center justify-center px-4 text-sm"
+    >
+      {{ $t('noContent') }}
+    </div>
     <ConnectionDeviceRenameDialog v-model="renameTarget" />
     <ConnectionTargetRoutingDialog v-model="routingTarget" />
     <LogSettingsDialog />

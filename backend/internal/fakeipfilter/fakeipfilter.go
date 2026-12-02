@@ -213,7 +213,11 @@ func (res *Result) parseDomainMarkers(lines []string) {
 			continue
 		}
 		lower := strings.ToLower(line)
-		if !hasDomainChar(lower) {
+		// 裸 * 在集合模式单独放行:内核域名树里 * 只占一个标签,所以它只命中不带点的
+		// 单标签主机名(nas / router / localhost),正是 OpenClash 官方名单那一行的用途。
+		// 它和 rule 模式的 DOMAIN-WILDCARD,* 完全不是一回事:后者是 glob、* 可跨点,
+		// 会匹配所有域名(validateWildcard 那边继续拒绝)。`*.*` / `+.*` 这类仍然拒绝。
+		if lower != "*" && !hasDomainChar(lower) {
 			res.Errors = append(res.Errors, Issue{Line: lineNo, Message: "至少要有一个字母或数字"})
 			continue
 		}
