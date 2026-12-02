@@ -1,7 +1,14 @@
 <template>
   <!-- 不进 FakeIP 的域名(mihomo fake-ip-filter,仅 Mihomo)。条目是 rule 模式写法,一行一条原样写进配置,存在档案 dns.fakeIpFilter。
        与「指定域名 DNS」是两件事:那张决定用哪个上游解析,这张决定发不发假 IP;与「域名过滤」也无关(那张是拦截)。 -->
-  <div class="card bg-base-100 border-base-300/60 border">
+  <!-- sing-box 内核下整张卡片置灰且不可操作(inert:鼠标、键盘焦点、读屏都碰不到)。
+       这份配置只有 Mihomo 会渲染,sing-box 的装配里根本没有 fake-ip-filter,后台不会跑任何东西;
+       条目与设置原样留在档案里,切回 Mihomo 后恢复。 -->
+  <div
+    class="card bg-base-100 border-base-300/60 border"
+    :class="notMihomo && 'pointer-events-none opacity-50 select-none'"
+    :inert="notMihomo ? '' : undefined"
+  >
     <div class="card-body gap-3 p-4 text-sm">
       <div class="flex flex-col gap-1">
         <div class="flex flex-wrap items-center gap-2">
@@ -11,7 +18,7 @@
             type="checkbox"
             class="toggle toggle-sm shrink-0"
             :aria-label="$t('dnsFakeIpFilterTitle')"
-            :checked="enabled"
+            :checked="enabled && !notMihomo"
             :disabled="saving"
             @change="toggleMaster"
           >
