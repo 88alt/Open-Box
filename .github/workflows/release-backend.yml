@@ -202,7 +202,7 @@ jobs:
           # manifest.json 的字段见 backend/internal/release/manifest.go:
           # 组件都在 components 下(只有 backend / core / singbox / panel / geodata),files 是数组。
           # 没有 mihomo 组件,所以 Mihomo 版本从 versions.env 取(与打进去的是同一个值)。
-          fields=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" manifest.json | python3 -c '
+          fields=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" "openbox-${version}-linux-amd64/manifest.json" | python3 -c '
           import json, sys
           m = json.load(sys.stdin)
           c = m.get("components", {})
