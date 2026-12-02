@@ -7,7 +7,7 @@
   <div
     class="card bg-base-100 border-base-300/60 border"
     :class="notMihomo && 'pointer-events-none opacity-50 select-none'"
-    :inert="notMihomo ? '' : undefined"
+    :inert="notMihomo || undefined"
   >
     <div class="card-body gap-3 p-4 text-sm">
       <div class="flex flex-col gap-1">
@@ -354,7 +354,7 @@ const working = computed(() => enabled.value && fakeIpOn.value && !notMihomo.val
 // 换行符常量:直接写 '\n' 在模板字符串里很容被误写成真实换行
 const NL = String.fromCharCode(10)
 // 三种模式各自一份草稿:切模式时看到的是那个模式自己的内容,互不干扰。
-const drafts = ref<ModeMap>({ blacklist: '', whitelist: '', rule: '' })
+const drafts = ref<Record<Mode, string>>({ blacklist: '', whitelist: '', rule: '' })
 const draft = computed({
   get: () => drafts.value[mode.value] ?? '',
   set: (v: string) => {

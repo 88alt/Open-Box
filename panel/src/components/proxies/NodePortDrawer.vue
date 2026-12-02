@@ -609,12 +609,6 @@ const startPortOk = computed(() => {
   return v + Math.max(0, rows.value.length - 1) <= MAX_PORT
 })
 
-// 提示里要显示的结束端口:起点 + 条目数 - 1
-const portRangeTo = computed(() => {
-  const v = Number(startPort.value) || DEFAULT_PORT
-  return Math.min(MAX_PORT, v + Math.max(0, rows.value.length - 1))
-})
-
 // 失焦时生效:按新起点重新分配所有条目的端口(顺序不变)
 // 起始端口的上下箭头 / 键盘上下键:加减 1 之后走和失焦一样的夹取 + 整段重排
 const stepStartPort = (delta: number) => {

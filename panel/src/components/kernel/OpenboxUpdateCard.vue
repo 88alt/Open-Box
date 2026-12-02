@@ -128,7 +128,7 @@ import {
   updateStarting,
 } from '@/composables/openboxUpdate'
 import { showNotification } from '@/helper/notification'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 const props = defineProps<{
   profile: OpenboxProfile

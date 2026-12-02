@@ -8,7 +8,7 @@
  * 用法:node panel/scripts/find-dead.mjs
  * 输出:每个可疑文件一行,末尾给汇总。退出码恒为 0(这是审计工具,不是门禁)。
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative, basename, extname } from 'node:path'
 
 const root = 'panel/src'
