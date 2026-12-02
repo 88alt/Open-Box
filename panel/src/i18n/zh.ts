@@ -1679,9 +1679,9 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterModeBlacklist: '黑名单模式',
   dnsFakeIpFilterModeWhitelist: '白名单模式',
   dnsFakeIpFilterModeRule: '规则模式',
-  dnsFakeIpFilterModeHint_blacklist: '名单内的域名不返回假 IP，其余发假 IP。一行一个，可直接粘贴 OpenClash 的名单。',
-  dnsFakeIpFilterModeHint_whitelist: '只有名单内的域名返回假 IP，其余拿真实地址。',
-  dnsFakeIpFilterModeHint_rule: '每行自带 fake-ip / real-ip，按顺序先到先得。要和不进 FakeIP 的自动条目联动就用这个模式。',
+  dnsFakeIpFilterModeHint_blacklist: '命中名单就返回真实 IP，没命中一律发假 IP。名单是集合，与顺序无关。⚠ 选了它就不再跟随分流：原本走直连、本该拿真实 IP 的域名，如果没有写进名单，也会发假 IP。',
+  dnsFakeIpFilterModeHint_whitelist: '只有命中名单才发假 IP，没命中一律拿真实地址。名单是集合，与顺序无关。选它之后不再跟随分流，代理域名要自己写进名单才会发假 IP。',
+  dnsFakeIpFilterModeHint_rule: '每行自带 fake-ip / real-ip，自上而下先命中先生效。会按分流自动补条目、末尾补 MATCH：没命中的域名按兜底方向（通常拿真实 IP）。要和分流联动就用这个模式。',
   dnsFakeIpFilterTitle: '不进 FakeIP 的域名',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的域名返回真实 IP，不发假 IP。与「指定域名 DNS」无关：那张决定用哪个上游解析，这张决定发不发假 IP；与「域名过滤」也无关：那张是拦截。',
@@ -1699,9 +1699,9 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterPlaceholder:
     '# 一行一条，# 开头是注释\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
   dnsFakeIpFilterHint_blacklist:
-    '一行一个域名，可直接粘贴 OpenClash 的名单。命中的域名不返回假 IP。注意：黑名单是「集合」，与顺序无关；选了它之后，按分流自动生成的 fake-ip / real-ip 条目不再生效。',
+    '一行一个域名，可直接粘贴 OpenClash 的名单（支持 +.x / *.x / x 这几种写法）。空行与 # 开头的行会被忽略。',
   dnsFakeIpFilterHint_whitelist:
-    '一行一个域名。只有命中的域名返回假 IP，其余一律拿真实地址。注意：白名单同样是「集合」，与顺序无关；选了它之后，按分流自动生成的条目不再生效。',
+    '一行一个域名，支持 +.x / *.x / x 这几种写法。空行与 # 开头的行会被忽略。',
   dnsFakeIpFilterHint:
     '一行一条，原样写入配置；顺序有意义，先匹配到的生效。你的条目排在自动条目之前，会覆盖它们；但盖不过系统的 DNS 重写与本地主机名。',
   dnsFakeIpFilterSyntax: '语法速查',

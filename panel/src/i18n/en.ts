@@ -1757,9 +1757,9 @@ const en = {
   dnsFakeIpFilterModeBlacklist: 'Blacklist',
   dnsFakeIpFilterModeWhitelist: 'Whitelist',
   dnsFakeIpFilterModeRule: 'Rule',
-  dnsFakeIpFilterModeHint_blacklist: 'Listed domains get a real IP, everything else gets a fake one. One domain per line; paste an OpenClash list as-is.',
-  dnsFakeIpFilterModeHint_whitelist: 'Only listed domains get a fake IP; everything else gets a real address.',
-  dnsFakeIpFilterModeHint_rule: 'Each line carries fake-ip / real-ip and is matched top-down. Use this when you need it to work together with the automatic entries.',
+  dnsFakeIpFilterModeHint_blacklist: 'Matching a listed domain returns the real IP; anything unmatched gets a fake IP. The list is a set, so order does not matter. ⚠ This mode stops following routing: domains that would be direct and get a real IP also get a fake IP unless you list them.',
+  dnsFakeIpFilterModeHint_whitelist: 'Only matching domains get a fake IP; anything unmatched gets the real address. The list is a set, so order does not matter. This mode stops following routing, so proxied domains need to be listed explicitly.',
+  dnsFakeIpFilterModeHint_rule: 'Each line carries fake-ip / real-ip and is matched top-down, first match wins. Automatic per-route entries plus a trailing MATCH are added, so unmatched domains follow the fallback direction (usually a real IP). Use this to stay in sync with routing.',
   dnsFakeIpFilterTitle: 'Domains excluded from FakeIP',
   dnsFakeIpFilterDescription:
     'Domains matching real-ip get their real address instead of a fake one. Unrelated to "Domain-specific DNS" (that picks the upstream resolver; this decides whether a fake IP is issued) and to "Domain filter" (that blocks).',
@@ -1777,9 +1777,9 @@ const en = {
   dnsFakeIpFilterPlaceholder:
     '# one entry per line, # starts a comment\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
   dnsFakeIpFilterHint_blacklist:
-    'One domain per line; paste an OpenClash list as-is. Matching domains get a real IP. Note: a blacklist is a set, so order does not matter, and the automatic per-route fake-ip / real-ip entries stop applying once you pick it.',
+    'One domain per line; paste an OpenClash list as-is (+.x / *.x / x are all accepted). Blank lines and lines starting with # are ignored.',
   dnsFakeIpFilterHint_whitelist:
-    'One domain per line. Only matching domains get a fake IP; everything else gets a real address. Note: a whitelist is also a set, so order does not matter, and the automatic entries stop applying.',
+    'One domain per line; +.x / *.x / x are all accepted. Blank lines and lines starting with # are ignored.',
   dnsFakeIpFilterHint:
     'One entry per line, written to the config as-is. Order matters: the first match wins. Your entries come before the automatic ones and override them, but cannot override the built-in DNS rewrite and local hostnames.',
   dnsFakeIpFilterSyntax: 'Syntax',

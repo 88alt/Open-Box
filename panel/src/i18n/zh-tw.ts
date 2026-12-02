@@ -1680,9 +1680,9 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterModeBlacklist: '黑名單模式',
   dnsFakeIpFilterModeWhitelist: '白名單模式',
   dnsFakeIpFilterModeRule: '規則模式',
-  dnsFakeIpFilterModeHint_blacklist: '名單內的網域不返回假 IP，其餘發假 IP。一行一個，可直接貼上 OpenClash 的名單。',
-  dnsFakeIpFilterModeHint_whitelist: '只有名單內的網域返回假 IP，其餘拿真實位址。',
-  dnsFakeIpFilterModeHint_rule: '每行自帶 fake-ip / real-ip，依順序先到先得。要和不進 FakeIP 的自動條目聯動就用這個模式。',
+  dnsFakeIpFilterModeHint_blacklist: '命中名單就返回真實 IP，沒命中一律發假 IP。名單是集合，與順序無關。⚠ 選了它就不再跟隨分流：原本走直連、本該拿真實 IP 的網域，如果沒寫進名單，也會發假 IP。',
+  dnsFakeIpFilterModeHint_whitelist: '只有命中名單才發假 IP，沒命中一律拿真實位址。名單是集合，與順序無關。選它之後不再跟隨分流，代理網域要自己寫進名單才會發假 IP。',
+  dnsFakeIpFilterModeHint_rule: '每行自帶 fake-ip / real-ip，由上而下先命中先生效。會依分流自動補條目、末尾補 MATCH：沒命中的網域依兜底方向（通常拿真實 IP）。要和分流聯動就用這個模式。',
   dnsFakeIpFilterTitle: '不進 FakeIP 的網域',
   dnsFakeIpFilterDescription:
     '命中 real-ip 的網域回傳真實 IP，不發假 IP。與「指定網域 DNS」無關：那張決定用哪個上游解析，這張決定發不發假 IP；與「網域過濾」也無關：那張是攔截。',
@@ -1700,9 +1700,9 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterPlaceholder:
     '# 一行一條，# 開頭是註解\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
   dnsFakeIpFilterHint_blacklist:
-    '一行一個網域，可直接貼上 OpenClash 的名單。命中的網域不返回假 IP。注意：黑名單是「集合」，與順序無關；選了它之後，依分流自動產生的 fake-ip / real-ip 條目不再生效。',
+    '一行一個網域，可直接貼上 OpenClash 的名單（支援 +.x / *.x / x 這幾種寫法）。空行與 # 開頭的列會被忽略。',
   dnsFakeIpFilterHint_whitelist:
-    '一行一個網域。只有命中的網域返回假 IP，其餘一律拿真實位址。注意：白名單同樣是「集合」，與順序無關；選了它之後，依分流自動產生的條目不再生效。',
+    '一行一個網域，支援 +.x / *.x / x 這幾種寫法。空行與 # 開頭的列會被忽略。',
   dnsFakeIpFilterHint:
     '一行一條，原樣寫入設定；順序有意義，先比對到的生效。你的條目排在自動條目之前，會覆蓋它們；但蓋不過系統的 DNS 重寫與本地主機名。',
   dnsFakeIpFilterSyntax: '語法速查',

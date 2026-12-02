@@ -584,9 +584,13 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 			cfg.Set("fake-ip-filter-mode", "rule")
 			cfg.Set("fake-ip-filter", append(append([]string{}, fakeIPFilter...), "MATCH,"+tail))
 		} else {
-			// 集合模式:不写 MATCH(内核 default 规则：匹配成功才返回 fake-ip?,见文档),
-			// 名单原样交给内核。没配用户名单时也要写出模式,否则内核回落到默认 blacklist,
-			// 与界面上选的不一致。
+			// 集合模式(blacklist / whitelist):不写 MATCH,也不掺系统自动条目。
+			// 语义与内核一致,两者都是「集合 + 单一方向」,与顺序无关:
+			//   blacklist —— 命中任何一行就返回真实 IP,没命中一律发 fake-ip
+			//   whitelist —— 命中才发 fake-ip,没命中返回真实 IP
+			// 注意这与本模块自己的 rule 模式结果不同:rule 末尾补 MATCH,<tail>,
+			// 按分流自动推出的条目也在里面,所以没命中的域名方向由 tail 决定。
+			// 用户选了集合模式,就是只要这一张名单,不再跟随分流。
 			cfg.Set("fake-ip-filter-mode", filterMode)
 			if len(fakeIPFilter) > 0 {
 				cfg.Set("fake-ip-filter", fakeIPFilter)
