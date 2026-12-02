@@ -7,9 +7,11 @@ package activation
 import (
 	"context"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
+	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
 
 // Deps 是本分组的依赖。
@@ -17,8 +19,14 @@ type Deps struct {
 	// Version 是本后端的版本号(发布包里由构建时注入,等于发布 tag),用来拼概览顶栏左边的默认文字
 	// 「Open-Box Latest <版本>」;空或 dev(本地构建)时只显示「Open-Box Latest」。
 	Version string
-	// KernelVersion 返回 sing-box 内核版本号(如 1.14.4),读不到返回空串;用来拼右边的默认文字。可为 nil。
-	KernelVersion func(ctx context.Context) string
+	// RouterKernel 返回当前选中的路由器内核(sing-box / mihomo),决定右边的默认文字显示哪个内核。
+	// 为 nil = 一直是 sing-box;返回错误(选择文件无效 / 读不了)时右边留空,不猜。
+	RouterKernel func() (string, error)
+	// SingBoxVersion 返回 sing-box 内核版本号(如 1.14.4),读不到返回空串。可为 nil。
+	SingBoxVersion func(ctx context.Context) string
+	// MihomoVersion 返回 `mihomo -v` 的第一行(如「Mihomo Meta v1.19.34-openbox.27 linux amd64 …」),
+	// 读不到返回空串。可为 nil。
+	MihomoVersion func(ctx context.Context) string
 	// LatestTag 返回 main 上最新的发布 tag(如 v0.1.487),取不到返回空串。
 	// 按预设决策,概览顶栏的「Open-Box Latest」优先用它;取不到时退回构建时注入的 Version,再取不到就只留文案。
 	// 可为 nil。实现方应自带缓存并设超时——这个接口面板每隔几秒就会轮询一次。
@@ -66,13 +74,50 @@ func (d Deps) state(ctx context.Context) state {
 	if v := d.latestVersion(ctx); v != "" {
 		left += " " + v
 	}
-	right := "sing-box"
-	if d.KernelVersion != nil {
-		if v := d.KernelVersion(ctx); v != "" {
-			right += " " + v
+	return state{Activated: true, Defaults: defaults{Left: left, Right: d.kernelText(ctx)}}
+}
+
+// kernelText 是概览顶栏右边的文字:当前内核名加它的版本号,如「sing-box 1.14.4-openbox-66」、
+// 「mihomo 1.19.34-openbox-27」;版本读不到只显示内核名。每次请求都重新读内核选择,切换后立即跟着变。
+func (d Deps) kernelText(ctx context.Context) string {
+	kernel := system.KernelSingBox
+	if d.RouterKernel != nil {
+		k, err := d.RouterKernel()
+		if err != nil {
+			return ""
 		}
+		kernel = k
 	}
-	return state{Activated: true, Defaults: defaults{Left: left, Right: right}}
+	read := d.SingBoxVersion
+	if kernel == system.KernelMihomo {
+		read = d.MihomoVersion
+	}
+	if read == nil {
+		return kernel
+	}
+	v := strings.TrimSpace(read(ctx))
+	if kernel == system.KernelMihomo {
+		v = shortMihomoVersion(v)
+	}
+	if v == "" {
+		return kernel
+	}
+	return kernel + " " + v
+}
+
+var (
+	mihomoVersionRe = regexp.MustCompile(`(?i)^Mihomo(?: Meta)?\s+v?(\d\S*)`)
+	mihomoPatchRe   = regexp.MustCompile(`(?i)-openbox\.(\d+)($|[+-])`)
+)
+
+// shortMihomoVersion 从 `mihomo -v` 的第一行取版本号,写法与设置页内核卡片(KernelServiceCard.vue)
+// 一致:「v1.19.34-openbox.27」→「1.19.34-openbox-27」。认不出格式就原样返回,不丢信息。
+func shortMihomoVersion(line string) string {
+	m := mihomoVersionRe.FindStringSubmatch(line)
+	if m == nil {
+		return line
+	}
+	return mihomoPatchRe.ReplaceAllString(m[1], "-openbox-${1}${2}")
 }
 
 // latestVersion 取顶栏要显示的版本号:先问最新 release tag,取不到退回构建时注入的版本,

@@ -1328,9 +1328,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 查不到(离网、限流、仓库没发布)返回空串,由 activation 退回构建时注入的版本。
 	latestTag := latestReleaseTagCached(&update.Checker{MirrorPrefix: cfg.UpdateMirror, APIBase: cfg.UpdateAPI}, 10*time.Minute)
 	activationapi.Register(srv.Mux(), activationapi.Deps{
-		Version: version,
-		KernelVersion: func(ctx context.Context) string {
+		Version:      version,
+		RouterKernel: func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
+		SingBoxVersion: func(ctx context.Context) string {
 			return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version
+		},
+		MihomoVersion: func(ctx context.Context) string {
+			return singbox.ReadMihomoVersion(ctx, cfg.Mihomo).Version
 		},
 		LatestTag: latestTag,
 	})

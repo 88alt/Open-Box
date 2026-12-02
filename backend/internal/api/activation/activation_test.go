@@ -3,6 +3,7 @@ package activation
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -19,7 +20,7 @@ func call(t *testing.T, d Deps, method, path, body string) *httptest.ResponseRec
 }
 
 func TestActivationIsFixedForEveryMethod(t *testing.T) {
-	d := Deps{Version: "v0.1.369-main.1", KernelVersion: func(context.Context) string { return "1.14.4" }}
+	d := Deps{Version: "v0.1.369-main.1", SingBoxVersion: func(context.Context) string { return "1.14.4" }}
 	for _, c := range []struct{ method, body string }{
 		{http.MethodGet, ""},
 		{http.MethodPost, `{"code":"随便","left":"a","right":"b"}`},
@@ -56,7 +57,7 @@ func TestActivationDefaultsWithoutVersions(t *testing.T) {
 	if rec := call(t, Deps{Version: "dev"}, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest"`) {
 		t.Errorf("dev 版本不该带上: %s", rec.Body)
 	}
-	d := Deps{KernelVersion: func(context.Context) string { return "" }}
+	d := Deps{SingBoxVersion: func(context.Context) string { return "" }}
 	if rec := call(t, d, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"right":"sing-box"}`) {
 		t.Errorf("读不到内核版本不该带空格或报错: %s", rec.Body)
 	}
@@ -106,4 +107,47 @@ func TestActivationPrefersLatestReleaseTag(t *testing.T) {
 	if rec := call(t, d3, http.MethodGet, "/api/openbox/activation", ""); !strings.Contains(rec.Body.String(), `"left":"Open-Box Latest"`) {
 		t.Fatalf("都没有应只留文案: %s", rec.Body)
 	}
+}
+
+// 概览顶栏右边跟着当前选中的内核走:切换内核后下一次请求就显示新内核的版本。
+func TestActivationShowsSelectedKernelVersion(t *testing.T) {
+	kernel := "sing-box"
+	var kernelErr error
+	mihomo := "Mihomo Meta v1.19.34-openbox.27 linux amd64 with go1.27 Wed Dec 2"
+	d := Deps{
+		RouterKernel:   func() (string, error) { return kernel, kernelErr },
+		SingBoxVersion: func(context.Context) string { return "1.14.4-openbox-66" },
+		MihomoVersion:  func(context.Context) string { return mihomo },
+	}
+	mux := http.NewServeMux()
+	Register(mux, d)
+	right := func() string {
+		t.Helper()
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/openbox/activation", nil))
+		var got state
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		return got.Defaults.Right
+	}
+	check := func(want string) {
+		t.Helper()
+		if got := right(); got != want {
+			t.Errorf("right = %q,应为 %q", got, want)
+		}
+	}
+	check("sing-box 1.14.4-openbox-66")
+	kernel = "mihomo"
+	check("mihomo 1.19.34-openbox-27")
+	mihomo = "Mihomo Meta v1.19.0 linux arm64"
+	check("mihomo 1.19.0")
+	mihomo = "custom build"
+	check("mihomo custom build")
+	mihomo = ""
+	check("mihomo")
+	kernel = "sing-box"
+	check("sing-box 1.14.4-openbox-66")
+	kernelErr = errors.New("路由器内核选择文件无效")
+	check("")
 }
