@@ -27,6 +27,8 @@ EXCLUDE_PREFIX = (
     "businessReliabilityHalfLife",
     "businessPerformanceTtl",
     "bandwidthHelpCurrentBusiness",
+    # 客户端下载卡:main 有意整张移除,上游的 clientDownload* 键不再需要
+    "clientDownload",
 )
 
 spec = importlib.util.spec_from_file_location("cmp_i18n", ROOT / "scripts" / "cmp-upstream-i18n.py")

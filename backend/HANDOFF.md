@@ -93,7 +93,7 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
     - marketPromo、aiRelayLabel、aiRelaySubscription、aiRelayOnDemand(上游已不引用,main 也不引用)。
   B. 键保留,但 main 的显示或代码有意不同:
     - 链式代理空状态:不显示「安格超市」链接。ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
-    - 客户端下载卡:不要「极速下载用 DownMan」。ClientDownloadsCard.vue 若出现 DOWNMAN_URL 或 clientDownloadFastWith,删除;
+    - 客户端下载卡:main 已整张移除(ClientDownloadsCard.vue 与 clientDownload* 语言键都已删)。同步上游时不要加回来;
     - 概览页顶部文案:「机场、VPS 安格超市 | 原生住宅 IP TOPIP」改为 Open-Box Latest;
       「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」改为魔改 sing-box 最新版本号。
   C. 整体不做:键、面板、后端、core 全部没有(覆盖核心原则第 1 条):

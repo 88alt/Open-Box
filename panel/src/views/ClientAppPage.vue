@@ -6,7 +6,6 @@
       :style="padding"
     >
       <div class="flex flex-col app-page-content app-card-gap">
-        <ClientDownloadsCard />
         <div
           v-if="loading"
           class="flex justify-center py-14"
@@ -30,7 +29,6 @@
 
 <script setup lang="ts">
 import { fetchClientAppInfo, type OpenboxClientAppInfo } from '@/api/clientApp'
-import ClientDownloadsCard from '@/components/clientapp/ClientDownloadsCard.vue'
 import ContentFilterCard from '@/components/clientapp/ContentFilterCard.vue'
 import LocalRoutingCard from '@/components/clientapp/LocalRoutingCard.vue'
 import RouterIdentityCard from '@/components/clientapp/RouterIdentityCard.vue'
