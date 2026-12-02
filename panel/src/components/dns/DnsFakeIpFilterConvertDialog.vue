@@ -57,10 +57,38 @@
       </div>
 
       <div class="flex flex-col gap-1">
-        <label
-          class="text-xs font-medium"
-          for="fake-ip-filter-convert-input"
-        >{{ $t('dnsFakeIpFilterConvertInput') }}</label>
+        <!-- 全选 / 反选 / 清空选择:作用于下面「可追加」里的各行(逐行勾选),
+             只有勾选的行才会被追加。按钮样式与节点端口弹窗(BulkPick)一致。 -->
+        <div class="app-inline-gap flex items-center">
+          <label
+            class="text-xs font-medium"
+            for="fake-ip-filter-convert-input"
+          >{{ $t('dnsFakeIpFilterConvertInput') }}</label>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!result.lines.length"
+            @click="selectAll"
+          >
+            {{ $t('groupSelectAll') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!result.lines.length"
+            @click="invertSelection"
+          >
+            {{ $t('groupInvert') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!result.lines.length"
+            @click="clearSelection"
+          >
+            {{ $t('groupSelectNone') }}
+          </button>
+        </div>
         <textarea
           id="fake-ip-filter-convert-input"
           v-model="source"
@@ -87,15 +115,26 @@
         >
           {{ $t('dnsFakeIpFilterConvertWideHint') }}
         </p>
-        <!-- 按原顺序预览:append 时就是这个顺序。宽规则用 text-info 标出来。 -->
-        <pre
+        <!-- 按原顺序预览:append 时就是这个顺序。宽规则用 text-info 标出来,每行可勾选。 -->
+        <div
           v-if="result.lines.length"
-          class="bg-base-200 rounded-lg p-2 font-mono text-xs leading-5"
-        ><span
-          v-for="(l, i) in result.lines"
-          :key="`${l.line}-${i}`"
-          :class="l.kind === 'wide' ? 'text-info' : undefined"
-        >{{ l.rule }}<br></span></pre>
+          class="bg-base-200 max-h-80 overflow-y-auto rounded-lg p-2 font-mono text-xs leading-5"
+        >
+          <label
+            v-for="(l, i) in result.lines"
+            :key="`${l.line}-${i}`"
+            class="flex cursor-pointer items-center gap-2"
+            :class="l.kind === 'wide' ? 'text-info' : undefined"
+          >
+            <input
+              type="checkbox"
+              class="checkbox checkbox-xs shrink-0"
+              :checked="!unchecked.has(l.rule)"
+              @change="toggle(l.rule)"
+            >
+            <span class="break-all">{{ l.rule }}</span>
+          </label>
+        </div>
         <p
           v-if="result.passthrough.length"
           class="text-base-content/50 text-xs"
@@ -147,6 +186,10 @@
           </li>
         </ul>
       </div>
+      <GeoEntriesDialog
+        v-model="showEntries"
+        :url="url.trim()"
+      />
     </div>
     <template #footer>
       <div class="flex gap-2">
@@ -160,10 +203,10 @@
         <button
           type="button"
           class="btn btn-primary btn-sm"
-          :disabled="!result.lines.length"
+          :disabled="!selectedLines.length"
           @click="append"
         >
-          {{ $t('dnsFakeIpFilterConvertAppend') }}
+          {{ $t('dnsFakeIpFilterConvertAppend') }} ({{ selectedLines.length }})
         </button>
       </div>
     </template>
@@ -171,10 +214,10 @@
 </template>
 
 <script setup lang="ts">
-import { importRuleList } from '@/api/openbox'
+import { fetchRuleListRaw, importRuleList } from '@/api/openbox'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import GeoEntriesDialog from '@/components/routing/GeoEntriesDialog.vue'
-import { convertBlacklist, convertRuleListEntries } from '@/helper/fakeIpFilter'
+import { convertBlacklist } from '@/helper/fakeIpFilter'
 import { showNotification } from '@/helper/notification'
 import { computed, ref, watch } from 'vue'
 
@@ -184,6 +227,27 @@ const emit = defineEmits<{ append: [lines: string[]] }>()
 const source = ref('')
 const result = computed(() => convertBlacklist(source.value))
 const hasInput = computed(() => source.value.trim() !== '')
+
+// ---- 逐行勾选 ----
+// 以 rule 文本为键记录「没勾选」的行:新出现的行默认勾选,
+// 输入框内容变了(重新粘贴 / 再次下载)也不会丢掉已经取消的勾选。
+const unchecked = ref<Set<string>>(new Set())
+const selectedLines = computed(() => result.value.lines.filter((l) => !unchecked.value.has(l.rule)))
+const toggle = (rule: string) => {
+  const next = new Set(unchecked.value)
+  if (next.has(rule)) next.delete(rule)
+  else next.add(rule)
+  unchecked.value = next
+}
+const selectAll = () => {
+  unchecked.value = new Set()
+}
+const clearSelection = () => {
+  unchecked.value = new Set(result.value.lines.map((l) => l.rule))
+}
+const invertSelection = () => {
+  unchecked.value = new Set(result.value.lines.map((l) => l.rule).filter((r) => !unchecked.value.has(r)))
+}
 
 // ---- 从链接拉取并转换 ----
 // 与「目标分流 · 添加站点集」的规则集链接同一个后端接口(rulesets/preview / import),
@@ -222,21 +286,23 @@ watch(url, (v) => {
   }, 600)
 })
 
-// 拉整份名单并逐条转成 rule 写法,结果写进上面的文本框,后面走同一套转换流程
+// 拉名单**原文**放进上面的输入框:与手动粘贴是同一份内容、同一套转换(convertBlacklist),
+// 下面的「可追加」只由输入框内容算出,不区分来源。
 const fetchAndConvert = async () => {
   const u = url.value.trim()
   if (!isUrl(u) || fetching.value) return
   fetching.value = true
   try {
-    const res = await importRuleList(u)
-    const lines = convertRuleListEntries(res.entries || [])
-    if (!lines.length) {
+    const res = await fetchRuleListRaw(u)
+    const text = (res.text || '').replace(/\s+$/, '')
+    const count = text.split(/\r?\n/).filter((l) => l.trim() !== '' && !l.trim().startsWith('#')).length
+    if (!count) {
       showNotification({ content: 'dnsFakeIpFilterConvertUrlEmpty', type: 'alert-warning' })
       return
     }
     // 已有内容就接在后面,不覆盖用户手写的东西
-    source.value = source.value.trim() ? source.value.replace(/\s+$/, '') + '\n' + lines.join('\n') : lines.join('\n')
-    showNotification({ content: 'dnsFakeIpFilterConvertUrlDone', params: { count: String(lines.length) }, type: 'alert-success' })
+    source.value = source.value.trim() ? source.value.replace(/\s+$/, '') + '\n' + text : text
+    showNotification({ content: 'dnsFakeIpFilterConvertUrlDone', params: { count: String(count) }, type: 'alert-success' })
   } catch (e) {
     showNotification({
       content: 'dnsFakeIpFilterConvertUrlFailed',
@@ -252,6 +318,7 @@ const fetchAndConvert = async () => {
 watch(open, (isOpen) => {
   if (isOpen) {
     source.value = ''
+    unchecked.value = new Set()
     url.value = ''
     urlCount.value = null
     urlState.value = 'idle'
@@ -264,7 +331,7 @@ const append = () => {
   // 顺序一变匹配结果就变了。
   emit(
     'append',
-    result.value.lines.map((l) => l.rule),
+    selectedLines.value.map((l) => l.rule),
   )
   open.value = false
 }

@@ -1116,6 +1116,13 @@ export const importRuleList = async (url: string): Promise<OpenboxRulesetEntries
   return requestJson<OpenboxRulesetEntries>(`/api/openbox/rulesets/import?${params.toString()}`)
 }
 
+// 规则集链接指向的名单原文(不解析)。「不进 FakeIP」转换弹窗用:原文里的 *.x / +.x /
+// time.*.com 解析后会丢掉通配信息,必须拿原文走同一套转换。
+export const fetchRuleListRaw = async (url: string): Promise<{ url: string; text: string }> => {
+  const params = new URLSearchParams({ url })
+  return requestJson<{ url: string; text: string }>(`/api/openbox/rulesets/raw?${params.toString()}`)
+}
+
 export const fetchRulesetEntries = async (
   tag: string,
   { q = '', offset = 0, limit = 50 }: { q?: string; offset?: number; limit?: number } = {},

@@ -452,6 +452,7 @@
 |---|---|---|---|---|
 | GET | `/api/openbox/rulesets/entries?{x}` | `fetchRulesetEntries` (api/openbox.ts) | OpenboxRulesetEntries | ( tag: string, { q = '', offset = 0, limit = 50 }: { q?: string; offset?: number |
 | GET | `/api/openbox/rulesets/import?{x}` | `importRuleList` (api/openbox.ts) | OpenboxRulesetEntries | (url: string) |
+| GET | `/api/openbox/rulesets/raw?{x}` | `fetchRuleListRaw` (api/openbox.ts) | { url, text } | (url: string) |
 | GET | `/api/openbox/rulesets/preview?{x}` | `fetchRuleListPreview` (api/openbox.ts) | OpenboxRulesetEntries | ( url: string, { q = '', offset = 0, limit = 50 }: { q?: string; offset?: number |
 | POST | `/api/openbox/rulesets/refresh` | `refreshRuleList` (api/openbox.ts) | OpenboxRulesetRefreshResult | (url: string) |
 

@@ -230,3 +230,17 @@ func TestRefreshBadBodyAndMethod(t *testing.T) {
 		t.Fatalf("GET 应 405: %d", code)
 	}
 }
+
+func TestRawKeepsOriginalText(t *testing.T) {
+	h, base := setup(t, "#LAN\n*.lan\n+.example.com\ntime.*.com\n")
+	code, m := get(h, "GET", "/api/openbox/rulesets/raw?url="+url.QueryEscape(base+"/list"))
+	if code != 200 || m["text"] != "#LAN\n*.lan\n+.example.com\ntime.*.com\n" {
+		t.Fatalf("%d %v", code, m)
+	}
+	if code, _ = get(h, "GET", "/api/openbox/rulesets/raw?url="+url.QueryEscape(base+"/bin")); code != 400 {
+		t.Fatalf("binary should be 400, got %d", code)
+	}
+	if code, _ = get(h, "GET", "/api/openbox/rulesets/raw"); code != 400 {
+		t.Fatalf("missing url should be 400, got %d", code)
+	}
+}

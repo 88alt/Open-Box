@@ -3,6 +3,7 @@ package rulelist
 import (
 	"context"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 )
@@ -47,6 +48,24 @@ func (s *Service) Load(ctx context.Context, rawURL string) (*Result, error) {
 // 之后的预览 / 域名穿透看到的就是刚拉到的这一份。拉取失败不动缓存。
 func (s *Service) Reload(ctx context.Context, rawURL string) (*Result, error) {
 	return s.load(ctx, rawURL, true)
+}
+
+// LoadRaw 返回链接对应的原始文本(不解析、不进缓存)。
+// 给「不进 FakeIP」的转换弹窗用:它需要看到名单原文里的 `*.x` / `+.x` / `time.*.com`
+// 这些写法,而 Load 解析后会把 `*.x` 折成后缀、丢掉通配信息。二进制名单照旧报 ErrBinary。
+func (s *Service) LoadRaw(ctx context.Context, rawURL string) (string, error) {
+	body, err := s.fetch(ctx, rawURL)
+	if err != nil {
+		return "", err
+	}
+	if looksBinary(body) {
+		return "", ErrBinary
+	}
+	text := strings.TrimPrefix(string(body), "\ufeff")
+	if strings.TrimSpace(text) == "" {
+		return "", ErrEmpty
+	}
+	return text, nil
 }
 
 func (s *Service) load(ctx context.Context, rawURL string, force bool) (*Result, error) {

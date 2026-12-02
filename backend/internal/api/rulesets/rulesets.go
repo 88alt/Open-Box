@@ -56,6 +56,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	h := &handlers{l: d.Lists, g: d.Geo, r: d.Refresh}
 	mux.HandleFunc("/api/openbox/rulesets/preview", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.preview}))
 	mux.HandleFunc("/api/openbox/rulesets/import", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.importAll}))
+	mux.HandleFunc("/api/openbox/rulesets/raw", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.raw}))
 	mux.HandleFunc("/api/openbox/rulesets/entries", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.entries}))
 	mux.HandleFunc("/api/openbox/rulesets/refresh", httpx.Methods(map[string]http.HandlerFunc{http.MethodPost: h.refresh}))
 }
@@ -69,21 +70,43 @@ func (h *handlers) load(w http.ResponseWriter, r *http.Request) (string, *ruleli
 	}
 	res, err := h.l.Load(r.Context(), u)
 	if err != nil {
-		var in *rulelist.InputError
-		var fe *rulelist.FetchError
-		switch {
-		case errors.As(err, &in):
-			httpx.Error(w, http.StatusBadRequest, in.Msg)
-		case errors.As(err, &fe):
-			httpx.Error(w, http.StatusBadGateway, fe.Msg)
-		case errors.Is(err, rulelist.ErrBinary), errors.Is(err, rulelist.ErrEmpty):
-			httpx.Error(w, http.StatusBadRequest, err.Error())
-		default:
-			httpx.Error(w, http.StatusBadRequest, "规则集解析失败: "+err.Error())
-		}
+		writeLoadErr(w, err)
 		return "", nil, false
 	}
 	return u, res, true
+}
+
+// writeLoadErr 把拉取 / 解析错误映射成 HTTP 状态(load 与 raw 共用)。
+func writeLoadErr(w http.ResponseWriter, err error) {
+	var in *rulelist.InputError
+	var fe *rulelist.FetchError
+	switch {
+	case errors.As(err, &in):
+		httpx.Error(w, http.StatusBadRequest, in.Msg)
+	case errors.As(err, &fe):
+		httpx.Error(w, http.StatusBadGateway, fe.Msg)
+	case errors.Is(err, rulelist.ErrBinary), errors.Is(err, rulelist.ErrEmpty):
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+	default:
+		httpx.Error(w, http.StatusBadRequest, "规则集解析失败: "+err.Error())
+	}
+}
+
+// raw:返回链接指向的名单原文(不解析)。转换弹窗把它原样放进输入框,
+// 与用户手动粘贴走同一套转换。
+func (h *handlers) raw(w http.ResponseWriter, r *http.Request) {
+	httpx.NoStore(w)
+	u := strings.TrimSpace(r.URL.Query().Get("url"))
+	if u == "" {
+		httpx.Error(w, http.StatusBadRequest, "缺少 url 参数")
+		return
+	}
+	text, err := h.l.LoadRaw(r.Context(), u)
+	if err != nil {
+		writeLoadErr(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"url": u, "text": text})
 }
 
 func intParam(r *http.Request, k string, def, min, max int) int {
