@@ -134,14 +134,27 @@ jobs:
           set -eu
           ls -l pkg
           cat pkg/SHA256SUMS
-          # 包里该有的东西一个都不能少:两个内核、后端、core、前端、服务脚本
+          # 包里该有的东西一个都不能少:两个内核、后端、core、前端、服务脚本。
+          # install.sh / update.sh 会从下面这些路径取文件,少一个就是「装完缺东西」,
+          # 在设备上表现为某个功能莫名其妙不工作(真机踩过:/etc/init.d/openbox 没装上,
+          # 面板三个状态全「—」)。所以逐个校验,缺了在打包阶段就失败。
+          # 新增随包文件时,只要 install.sh 会用到,就往这张表里加一行。
           tar -tzf pkg/*.tar.gz > /tmp/files.txt
           for f in bin/openbox-backend bin/openbox-core bin/sing-box bin/mihomo \
                    bin/openbox-backend-run panel/dist/index.html manifest.json \
-                   service/openwrt/openbox-backend service/systemd/openbox-backend.service; do
+                   service/openwrt/openbox-backend service/systemd/openbox-backend.service \
+                   openwrt/initd/openbox openwrt/initd/openbox-panel \
+                   openwrt/bin/open-box \
+                   openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json \
+                   openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json \
+                   debian/systemd/openbox.service debian/systemd/openbox-panel.service \
+                   debian/bin/openbox-ctl debian/bin/openbox-panel-ctl; do
             grep -qx "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/$f" /tmp/files.txt \
               || { echo "包里缺 $f" >&2; exit 1; }
           done
+          # LuCI 视图文件按目录拷,文件名会变(status.js → main.js),所以只校验目录下至少有一个 .js
+          grep -q 'openwrt/luci/htdocs/luci-static/resources/view/openbox/.*\.js$' /tmp/files.txt \
+            || { echo "包里缺 LuCI 视图文件(openwrt/luci/.../view/openbox/*.js)" >&2; exit 1; }
           echo "文件数:$(wc -l < /tmp/files.txt)"
 
       - uses: actions/upload-artifact@v4
