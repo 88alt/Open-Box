@@ -1710,6 +1710,28 @@ fi
 
 mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"
 
+# 规则库自检:默认分流引用了 geosite-cn / geoip-cn,而发布包默认**不含**规则库
+# (packaging/versions.env 的 INCLUDE_GEODATA=0)。缺了不会让安装失败——后端会用空规则集
+# 占位,内核照样能起来、面板会提示哪些分类不生效——但用户很难自己想到是这里缺东西,
+# 所以装的时候就说清楚:缺哪些、放哪里、然后怎么让它生效。
+if [ -d "$INSTALL_ROOT/geodata" ]; then
+  _ob_geo_missing=""
+  for _ob_tag in geosite-cn geoip-cn; do
+    [ -s "$INSTALL_ROOT/geodata/$_ob_tag.srs" ] || _ob_geo_missing="$_ob_geo_missing $_ob_tag"
+  done
+  if [ -n "$_ob_geo_missing" ]; then
+    warn "规则库里缺这些分类:$_ob_geo_missing"
+    warn "  它们不影响安装与启动:缺失的分类会退化成空规则集(该分类不命中),其余分流照常。"
+    warn "  要用上它们,把对应的 .srs 放进 $INSTALL_ROOT/geodata/,再在面板里重切一次内核:"
+    warn "    geosite-cn.srs  geoip-cn.srs"
+  fi
+  unset _ob_geo_missing _ob_tag
+else
+  warn "没有 $INSTALL_ROOT/geodata 目录(发布包默认不含规则库)。"
+  warn "  安装与启动不受影响,但「国内直连」等依赖 geosite-cn / geoip-cn 的分流不会生效。"
+  warn "  需要时把 geosite-cn.srs / geoip-cn.srs 放进 $INSTALL_ROOT/geodata/,再重切一次内核。"
+fi
+
 # 面板端口落盘:init 脚本启动面板时读它(没有这个文件的老机器继续用 2026)
 mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"
 printf '%s\n' "$PANEL_PORT" > "$INSTALL_ROOT/data/panel-port" || die "无法写入面板端口文件。"
