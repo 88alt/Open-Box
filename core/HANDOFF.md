@@ -97,7 +97,7 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
 
 7. 前后端对齐的核对方法与结论:
    - 方法(上游出新版时重做;只读,不看上游 index.mjs):取 main 的 `panel/src` 和上游 `panel/dist` 里所有 `/api/...` 字面量,按后端 `HandleFunc` 注册的路径逐个匹配(`{x}` 当通配,不含兜底路由);再对三语文案键集和引用。
-   - 结论(2026-11-25):面板调用的接口后端全部有路由(`overview-links` 除外,例外 B)。原先列的缺口都已做完:`profile/target-routing`、`node-info/sharing/{ip}`、`kernel/switch/preflight` 与内核切换、`subscriptions/updates`。上游侧边栏 `OverviewCarousel` 写死的两条外链文案,已按例外 B 改成 Open-Box Latest 和魔改 sing-box 最新版本号。
+   - 结论(2026-11-25):面板调用的接口后端全部有路由(`overview-links` 除外,例外 B)。原先列的缺口都已做完:`profile/target-routing`、`node-info/sharing/{ip}`、`kernel/switch/preflight` 与内核切换、`subscriptions/updates`。上游侧边栏 `OverviewCarousel` 写死的两条外链文案,已按例外 B 换成本机安装的 Open-Box 版本和当前运行内核版本(现行口径见下面例外清单 B)。
    - 没覆盖到的范围:上游面板里不以 `/api/` 开头拼出来的请求(字面量法看不到拼接),以及运行时行为(真机)。
 
 
@@ -117,7 +117,9 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
   B. 键保留,但 main 的显示或代码有意不同:
     - 链式代理空状态:不显示「安格超市」链接。ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
     - 客户端下载卡:main 已整张移除(ClientDownloadsCard.vue 与 clientDownload* 语言键都已删)。同步上游时不要加回来;
-    - 概览页顶部文案:「机场、VPS 安格超市 | 原生住宅 IP TOPIP」改为「Open-Box <本机安装版本>」(不查线上发布,不带 Latest 字样);「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」改为当前运行内核的名称和版本号(魔改 sing-box 或 Mihomo,切换内核后跟着变)。
+    - 概览页顶部文案:上游的两条市场外链(「机场、VPS 安格超市 | 原生住宅 IP TOPIP」「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」)不显示,换成本机版本:
+      左侧「Open-Box <本机安装版本>」,发布包里与后端设置内核卡片标题的版本号一致(不查线上发布,不带 Latest 字样);
+      右侧是当前运行内核的版本,与后端设置内核卡片完全一致(`sing-box-<版本>` / `mihomo-<版本>`,两处共用 `panel/src/helper/kernelVersionText.ts`),切换内核后跟着变。
   C. 整体不做:键、面板、后端、core 全部没有(覆盖核心原则第 1 条):
     - 「业务优选」相关的一切都不要:设置页「业务优选」卡、概览页「业务优选」统计卡、内核按连接证据选路,以及对应的接口、档案字段和三语键;
     - 键按前缀识别,上游以后新增同类的键也不补:businessOverview*、businessPreference*、businessSettingsHelp*、businessReliabilityHalfLife、businessPerformanceTtl、bandwidthHelpCurrentBusiness;
