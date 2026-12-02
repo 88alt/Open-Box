@@ -1,8 +1,8 @@
 <template>
   <div class="ctrls-bar">
     <!-- 概览页顶栏:左边是面板版本号(加粗),右边是内核版本号(淡色、靠右)。
-         两段文字都由后端给出(activation 接口的 defaults),不依赖是否「激活」。
-         右边是当前选中内核的版本,内核切换后重新取。 -->
+         左边由后端给出(activation 接口的 defaults),不依赖是否「激活」。
+         右边按内核版本接口显示当前选中的内核,内核切换后重新取;该接口取不到才用 defaults。 -->
     <div class="app-card-padding flex min-h-[calc(var(--app-toolbar-control-height)+var(--app-card-space)*2)] flex-row items-center gap-2 overflow-hidden text-sm">
       <span class="truncate font-semibold">{{ left }}</span>
       <span class="text-base-content/70 ml-auto truncate">{{ right }}</span>
@@ -12,8 +12,10 @@
 
 <script setup lang="ts">
 import { fetchActivation } from '@/api/clientApp'
+import { fetchKernelVersion } from '@/api/openbox'
 import { serviceStatus } from '@/composables/kernelService'
 import { useCtrlsBar } from '@/composables/useCtrlsBar'
+import { kernelHeaderText } from '@/helper/kernelHeaderText'
 import { onMounted, ref, watch } from 'vue'
 
 useCtrlsBar()
@@ -25,14 +27,13 @@ const right = ref('')
 let loadSeq = 0
 const load = async () => {
   const mine = ++loadSeq
-  try {
-    const { defaults } = await fetchActivation()
-    if (mine !== loadSeq) return
-    left.value = defaults.left
-    right.value = defaults.right
-  } catch {
-    // 取不到(没连后端 / 未登录)就保持现状,不影响页面其余部分
-  }
+  // 两个请求各自成败:取不到(没连后端 / 未登录)的那一边保持现状,不影响页面其余部分
+  const [activation, kernel] = await Promise.allSettled([fetchActivation(), fetchKernelVersion()])
+  if (mine !== loadSeq) return
+  const defaults = activation.status === 'fulfilled' ? activation.value.defaults : null
+  if (defaults) left.value = defaults.left
+  const current = kernel.status === 'fulfilled' ? kernelHeaderText(kernel.value) : ''
+  right.value = current || defaults?.right || right.value
 }
 
 onMounted(load)
