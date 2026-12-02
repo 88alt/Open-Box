@@ -722,9 +722,41 @@ div::-webkit-scrollbar-track {
 div::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-base-content) 35%, transparent);
   border-radius: 9999px;
+  min-height: 40px;
 }
 
 div::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-base-content) 55%, transparent);
+}
+
+/* textarea 的滚动条要与 div 保持一致(穿梭框、「添加分组」弹窗用的都是 div)。
+   浏览器对 textarea 用默认滚动条,比 div 那条 12px 的更细、滑块也更短,
+   同一个页面里就会出现两种粗细,看着像坏了。这里把同一套值复制给 textarea,
+   让两处的滚动条粗细、滑块配色完全一致。 */
+textarea {
+  scrollbar-width: auto;
+  scrollbar-color: color-mix(in srgb, var(--color-base-content) 35%, transparent) transparent;
+}
+
+textarea::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+textarea::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-base-content) 35%, transparent);
+  border-radius: 9999px;
+  /* 滑块长度由内容比决定:这个框 180 行时可视区 176px、内容 3616px,
+     比例 4.9% → 滑块只有 9px,看着就是「拉点很短」。
+     给个下限,和其他弹窗的滚动条看起来一致。 */
+  min-height: 40px;
+}
+
+textarea::-webkit-scrollbar-thumb:hover {
   background: color-mix(in srgb, var(--color-base-content) 55%, transparent);
 }
 
