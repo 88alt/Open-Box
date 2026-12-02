@@ -77,7 +77,7 @@
               <div
                 v-for="n in lineCountTotal"
                 :key="n"
-                :class="badLineSet.has(n) && 'rounded-sm'"
+                :class="[badLineSet.has(n) && 'rounded-sm', wideSet.has(n) && 'text-info font-medium']"
                 :style="badLineSet.has(n) ? { background: errorLineBg } : undefined"
               >{{ n }}</div>
             </div>
@@ -133,6 +133,13 @@
         </ul>
 
         <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(hintKey) }}</p>
+        <!-- 宽规则图例:只在规则模式且确实有这类行时出现 -->
+        <p
+          v-if="wideSet.size"
+          class="text-info text-xs leading-relaxed"
+        >
+          {{ $t('dnsFakeIpFilterWideLegend') }}
+        </p>
 
         <div
           v-if="showSyntax"
@@ -200,6 +207,7 @@ import {
   countEffectiveEntries,
   extractLineErrors,
   linesToEntries,
+  wideLineSet,
 } from '@/helper/fakeIpFilter'
 import { showNotification } from '@/helper/notification'
 import { DARK_THEME, theme } from '@/store/settings'
@@ -335,6 +343,10 @@ const errorLineBg = computed(() => (theme.value === DARK_THEME ? '#264b3d' : '#f
 // 有问题的行号集合,给高亮层与行号柱用
 const badLines = computed(() => lineErrors.value.map((e) => e.line))
 const badLineSet = computed(() => new Set(badLines.value))
+// 「范围略宽」的行(DOMAIN-WILDCARD 含 *):在行号上标成 info 色。
+// 注意只标颜色、不动位置:rule 自上而下先命中先生效,顺序不能改。
+// textarea 是纯文本,没法给单行文字上色,所以标在行号上。
+const wideSet = computed(() => wideLineSet(draft.value, mode.value))
 // 总行数(含最后一个空行),高亮层要按这个数量画行
 const lineCountTotal = computed(() => Math.max(draft.value.split(String.fromCharCode(10)).length, 1))
 const onScroll = (event: Event) => {

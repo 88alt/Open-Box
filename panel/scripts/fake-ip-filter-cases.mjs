@@ -105,5 +105,23 @@ console.log('\n[6] 去重：完全相同的行只留一次（不同类型不算�
   check('不同类型各自保留', r.converted.length === 2, r.converted.join(' | '))
 }
 
+console.log('\n[7] 追加必须保持输入顺序（rule 模式先命中先生效，顺序不能变）')
+{
+  // 故意把「宽规则」夹在精确规则中间：旧实现会把所有 wide 挪到末尾
+  const r = convertBlacklist(
+    ['+.a.com', 'time.*.com', 'b.com', '*.c.com', 'DOMAIN,d.com,real-ip'].join('\n'),
+  )
+  const order = r.lines.map((l) => l.rule)
+  const want = [
+    'DOMAIN-SUFFIX,a.com,real-ip',
+    'DOMAIN-WILDCARD,time.*.com,real-ip',
+    'DOMAIN,b.com,real-ip',
+    'DOMAIN-WILDCARD,*.c.com,real-ip',
+    'DOMAIN,d.com,real-ip',
+  ]
+  check('顺序与输入一致', JSON.stringify(order) === JSON.stringify(want), order.join(' | '))
+  check('宽规则被标为 kind=wide', r.lines.filter((l) => l.kind === 'wide').length === 2)
+}
+
 console.log(failed ? `\n${failed} 个用例失败` : '\n全部用例通过')
 process.exit(failed ? 1 : 0)

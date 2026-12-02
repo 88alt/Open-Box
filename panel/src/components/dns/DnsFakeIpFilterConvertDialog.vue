@@ -78,12 +78,18 @@
         class="flex flex-col gap-1"
       >
         <div class="text-xs font-medium">
-          {{ $t('dnsFakeIpFilterConvertDone', { count: result.converted.length }) }}
+          {{ $t('dnsFakeIpFilterConvertDone', { count: result.lines.length }) }}
         </div>
+        <!-- 按原顺序预览:append 时就是这个顺序。宽规则用 text-info 标出来,
+             与弹窗下方「范围略宽」那段同一个语义色。 -->
         <pre
-          v-if="result.converted.length"
-          class="bg-base-200 max-h-32 overflow-auto rounded-lg p-2 font-mono text-xs leading-5"
-        >{{ result.converted.join('\n') }}</pre>
+          v-if="result.lines.length"
+          class="bg-base-200 rounded-lg p-2 font-mono text-xs leading-5"
+        ><span
+          v-for="(l, i) in result.lines"
+          :key="`${l.line}-${i}`"
+          :class="l.kind === 'wide' ? 'text-info' : undefined"
+        >{{ l.rule }}<br></span></pre>
         <p
           v-if="result.passthrough.length"
           class="text-base-content/50 text-xs"
@@ -91,7 +97,7 @@
           {{ $t('dnsFakeIpFilterConvertFromRule', { count: result.passthrough.length }) }}
         </p>
         <p
-          v-else-if="!result.converted.length"
+          v-else-if="!result.lines.length"
           class="text-base-content/50 text-xs"
         >{{ $t('dnsFakeIpFilterConvertNone') }}</p>
       </div>
@@ -106,7 +112,7 @@
         <p class="text-base-content/50 text-xs">
           {{ $t('dnsFakeIpFilterConvertInverseHint') }}
         </p>
-        <ul class="bg-base-200 max-h-32 divide-base-content/10 divide-y overflow-auto rounded-lg text-xs">
+        <ul class="bg-base-200 divide-base-content/10 divide-y rounded-lg text-xs">
           <li
             v-for="item in result.inverse"
             :key="`inv-${item.line}-${item.text}`"
@@ -128,7 +134,7 @@
           {{ $t('dnsFakeIpFilterConvertWideHint') }}
         </p>
         <pre
-          class="bg-base-200 max-h-40 overflow-auto rounded-lg p-2 font-mono text-xs leading-5"
+          class="bg-base-200 rounded-lg p-2 font-mono text-xs leading-5"
         >{{ result.wide.map((w) => `${w.text}  →  ${w.rule}`).join('\n') }}</pre>
       </div>
 
@@ -139,7 +145,7 @@
         <div class="text-warning text-xs font-medium">
           {{ $t('dnsFakeIpFilterConvertManual', { count: result.manual.length }) }}
         </div>
-        <ul class="bg-base-200 max-h-40 divide-base-content/10 divide-y overflow-auto rounded-lg text-xs">
+        <ul class="bg-base-200 divide-base-content/10 divide-y rounded-lg text-xs">
           <li
             v-for="item in result.manual"
             :key="`${item.line}-${item.text}`"
@@ -163,7 +169,7 @@
         <button
           type="button"
           class="btn btn-primary btn-sm"
-          :disabled="!result.converted.length && !result.wide.length"
+          :disabled="!result.lines.length"
           @click="append"
         >
           {{ $t('dnsFakeIpFilterConvertAppend') }}
@@ -262,7 +268,13 @@ watch(open, (isOpen) => {
 })
 
 const append = () => {
-  emit('append', [...result.value.converted, ...result.value.wide.map((w) => w.rule)])
+  // 必须按**输入里的原始顺序**追加:rule 模式自上而下匹配、先命中先生效,
+  // 早先写成 [...converted, ...wide.map(...)] 会把所有「范围略宽」的行挪到末尾,
+  // 顺序一变匹配结果就变了。
+  emit(
+    'append',
+    result.value.lines.map((l) => l.rule),
+  )
   open.value = false
 }
 </script>

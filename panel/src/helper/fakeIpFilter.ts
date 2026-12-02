@@ -62,14 +62,27 @@ export interface BlacklistWideLine {
   rule: string
 }
 
+// OutLine 是转换结果里「按原顺序」的一行。
+// kind:
+//   ok      精确转换
+//   wide    转换了但范围略宽(DOMAIN-WILDCARD 的 * 可跨点)
+//   passthru 本来就是 rule 写法,原样收下
+// 三者**必须保持输入里的原始顺序**:rule 模式自上而下匹配、先命中先生效,
+// 把宽规则统一挪到末尾会改变匹配结果。
+export interface BlacklistOutLine {
+  line: number
+  text: string
+  rule: string
+  kind: 'ok' | 'wide' | 'passthru'
+}
+
 export interface BlacklistConvertResult {
-  // 已精确转换,可追加
+  // 按原始顺序排列的可追加结果(ok / wide / passthru 混在一起,顺序即输入顺序)
+  lines: BlacklistOutLine[]
+  // 以下三个只是**分类视图**,给界面分组说明用;要追加请用 lines
   converted: string[]
-  // 已经是 rule 写法,原样收下(其中 inverse 的另算)
   passthrough: string[]
-  // rule 写法但动作是 fake-ip:与「不进 FakeIP」相反,单独列出
   inverse: BlacklistRuleLine[]
-  // 转换了但范围比原来略宽（DOMAIN-WILDCARD 的 * 可跨点）:可一键接受
   wide: BlacklistWideLine[]
   // 无法转换,只能丢弃
   manual: BlacklistManualLine[]
@@ -86,6 +99,8 @@ const isDomainLike = (body: string): boolean => {
 }
 
 export const convertBlacklist = (text: string): BlacklistConvertResult => {
+  // lines 是**唯一**的可追加来源,按输入顺序 push;其余几个数组只是分类视图。
+  const lines: BlacklistOutLine[] = []
   const converted: string[] = []
   const passthrough: string[] = []
   const inverse: BlacklistRuleLine[] = []
@@ -93,16 +108,18 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
   const manual: BlacklistManualLine[] = []
   const seen = new Set<string>()
 
-  const addConverted = (rule: string): boolean => {
+  const addConverted = (rule: string, line: number, src: string): boolean => {
     if (seen.has(rule)) return false
     seen.add(rule)
     converted.push(rule)
+    lines.push({ line, text: src, rule, kind: 'ok' })
     return true
   }
   const addWide = (line: number, src: string, rule: string) => {
     if (seen.has(rule)) return
     seen.add(rule)
     wide.push({ line, text: src, rule })
+    lines.push({ line, text: src, rule, kind: 'wide' })
   }
 
   // 已经是 rule 写法的行 → 原样收下
@@ -136,6 +153,7 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
       } else {
         passthrough.push(already.rule)
         converted.push(already.rule)
+        lines.push({ line: lineNo, text: line, rule: already.rule, kind: 'passthru' })
       }
       return
     }
@@ -152,8 +170,8 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
       // geosite:x → RULE-SET,geosite-x
       //   不用 mihomo 的 GEOSITE 类型:它读的是内核自己的 geosite.dat,而 Open-Box 随包的是
       //   .srs 规则集(命名 geosite-<分类>),两套数据不通用;找不到 geosite.dat 内核会起不来。
-      if (kind === 'geosite') addConverted(`RULE-SET,geosite-${tag},real-ip`)
-      else addConverted(`RULE-SET,${tag},real-ip`)
+      if (kind === 'geosite') addConverted(`RULE-SET,geosite-${tag},real-ip`, lineNo, line)
+      else addConverted(`RULE-SET,${tag},real-ip`, lineNo, line)
       return
     }
 
@@ -161,7 +179,7 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
     if (lower.startsWith('+.')) {
       const host = lower.slice(2)
       if (isDomainLike(host) && !/[*?]/.test(host)) {
-        addConverted(`DOMAIN-SUFFIX,${host},real-ip`)
+        addConverted(`DOMAIN-SUFFIX,${host},real-ip`, lineNo, line)
       } else if (isDomainLike(host)) {
         // +.stun.*.* 这种:含通配,只能走通配规则
         addWide(lineNo, line, `DOMAIN-WILDCARD,${host},real-ip`)
@@ -175,7 +193,7 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
     if (lower.startsWith('.')) {
       const host = lower.slice(1)
       if (isDomainLike(host) && !/[*?]/.test(host)) {
-        addConverted(`DOMAIN-WILDCARD,*.${host},real-ip`)
+        addConverted(`DOMAIN-WILDCARD,*.${host},real-ip`, lineNo, line)
       } else if (isDomainLike(host)) {
         addWide(lineNo, line, `DOMAIN-WILDCARD,*.${host},real-ip`)
       } else {
@@ -196,14 +214,14 @@ export const convertBlacklist = (text: string): BlacklistConvertResult => {
 
     // 纯域名 → DOMAIN（精确）
     if (HOST_RE.test(lower)) {
-      addConverted(`DOMAIN,${lower},real-ip`)
+      addConverted(`DOMAIN,${lower},real-ip`, lineNo, line)
       return
     }
 
     manual.push({ line: lineNo, text: line, reason: 'invalid' })
   })
 
-  return { converted, passthrough, inverse, wide, manual }
+  return { lines, converted, passthrough, inverse, wide, manual }
 }
 
 // 文本框内容 ↔ 档案里存的 entries(按行切开的字符串数组,注释和空行原样存)。
@@ -345,6 +363,33 @@ export const checkFakeIpFilterLines = (text: string, mode: FakeIpFilterMode): Fa
     }
     const msg = mode === 'rule' ? checkRuleLine(line) : checkMarkerLine(line)
     if (msg) out.push({ line: i + 1, text: raw, message: msg })
+  })
+  return out
+}
+
+// ---- 宽规则行标记 ----
+//
+// 「范围略宽」指的是 DOMAIN-WILDCARD 里含 `*` 的行:rule 模式的 * 可跨点,
+// 比 Clash 的 *.x(只盖一级)宽。这类行值得在文本框里用另一种颜色标出来,
+// 让用户一眼看到哪些不是精确规则——但**绝不改变它们在文本里的位置**:
+// rule 自上而下先命中先生效,顺序一动结果就变。
+//
+// 颜色沿用系统语义色 --color-info(转换弹窗里「范围略宽」那段用的就是 text-info)。
+const WIDE_TYPES = ['DOMAIN-WILDCARD']
+
+// wideLineSet 返回需要标色的行号集合(1 起)。
+export const wideLineSet = (text: string, mode: FakeIpFilterMode): Set<number> => {
+  const out = new Set<number>()
+  if (mode !== 'rule') return out
+  text.split(/\r?\n/).forEach((raw, i) => {
+    const line = raw.trim()
+    if (!line || line.startsWith('#')) return
+    const first = line.indexOf(',')
+    const last = line.lastIndexOf(',')
+    if (first < 0 || first === last) return
+    const typ = line.slice(0, first).trim().toUpperCase()
+    const value = line.slice(first + 1, last).trim()
+    if (WIDE_TYPES.includes(typ) && value.includes('*')) out.add(i + 1)
   })
   return out
 }

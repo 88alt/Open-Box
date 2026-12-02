@@ -1703,6 +1703,7 @@ const zhTW: LANG_MESSAGE = {
     '一行一個網域，可直接貼上 OpenClash 的名單（支援 +.x / *.x / x 這幾種寫法）。空行與 # 開頭的列會被忽略。',
   dnsFakeIpFilterHint_whitelist:
     '一行一個網域，支援 +.x / *.x / x 這幾種寫法。空行與 # 開頭的列會被忽略。',
+  dnsFakeIpFilterWideLegend: '行號標藍的是「範圍略寬」的列（DOMAIN-WILDCARD 的 * 可跨點），僅作提示，不影響順序。',
   dnsFakeIpFilterHint:
     '一行一條，原樣寫入設定；順序有意義，先比對到的生效。你的條目排在自動條目之前，會覆蓋它們；但蓋不過系統的 DNS 重寫與本地主機名。',
   dnsFakeIpFilterSyntax: '語法速查',
