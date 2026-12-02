@@ -354,6 +354,7 @@ import {
   useKernelActions,
 } from '@/composables/kernelService'
 import { refreshUpdateInfo, updateInfo } from '@/composables/openboxUpdate'
+import { kernelVersionText } from '@/helper/kernelVersionText'
 import { DARK_THEME, theme } from '@/store/settings'
 import logoUrl from '@/assets/logo.png'
 import {
@@ -502,20 +503,10 @@ const openboxVersion = computed(() => {
   return /^\d/.test(bare) ? `v${bare}` : bare
 })
 
-// 内核版本:不管服务端读到的是「1.14.1-xxx」「sing-box version 1.14.1-xxx」还是「sing-box-1.14.1-xxx」,
-// 界面统一写成「sing-box-1.14.1-xxx」(对齐上游 v0.1.396)
-const kernelText = computed(() => {
-  const raw = (props.kernelVersion?.ok === false ? '' : props.kernelVersion?.version) || updateInfo.value?.singboxVersion || ''
-  if (props.kernelVersion?.kernel === 'mihomo') {
-    // 「Mihomo Meta v1.19.0-openbox.2 …」界面写成「mihomo-1.19.0-openbox-2」(对齐上游 v0.1.477)
-    const mihomoRaw = (props.kernelVersion?.ok === false ? '' : props.kernelVersion?.version) || ''
-    const ver = mihomoRaw.match(/^Mihomo(?: Meta)?\s+v?(\d\S*)/i)?.[1]
-    if (ver) return `mihomo-${ver.replace(/-openbox\.(\d+)(?=$|[+-])/i, '-openbox-$1')}`
-    return mihomoRaw.trim() || t('kernelVersionUnknown')
-  }
-  const bare = raw.trim().replace(/^sing-box(?:\s+version)?[\s-]*/i, '')
-  return bare ? `sing-box-${bare}` : t('kernelVersionUnknown')
-})
+// 内核版本的写法见 helper/kernelVersionText(概览顶栏用同一个)
+const kernelText = computed(
+  () => kernelVersionText(props.kernelVersion, updateInfo.value?.singboxVersion) || t('kernelVersionUnknown'),
+)
 // 内核项目链接:当前内核是 mihomo 就指向 MetaCubeX/mihomo,否则指向 sing-box;没报内核名按 sing-box
 const kernelName = computed(() => props.kernelVersion?.kernel || 'sing-box')
 // 内核版本是否真的读到了:读不到时上游连内核图标都不画(v0.1.488 发布包实测:只有一个 CPU

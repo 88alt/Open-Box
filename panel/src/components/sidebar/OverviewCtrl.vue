@@ -2,7 +2,7 @@
   <div class="ctrls-bar">
     <!-- 概览页顶栏:左边是面板版本号(加粗),右边是内核版本号(淡色、靠右)。
          左边由后端给出(activation 接口的 defaults),不依赖是否「激活」。
-         右边按内核版本接口显示当前选中的内核,内核切换后重新取;该接口取不到才用 defaults。 -->
+         右边是当前选中内核的版本,取法和写法同后端设置的内核卡片,内核切换后重新取;该接口取不到才用 defaults。 -->
     <div class="app-card-padding flex min-h-[calc(var(--app-toolbar-control-height)+var(--app-card-space)*2)] flex-row items-center gap-2 overflow-hidden text-sm">
       <span class="truncate font-semibold">{{ left }}</span>
       <span class="text-base-content/70 ml-auto truncate">{{ right }}</span>
@@ -15,7 +15,7 @@ import { fetchActivation } from '@/api/clientApp'
 import { fetchKernelVersion } from '@/api/openbox'
 import { serviceStatus } from '@/composables/kernelService'
 import { useCtrlsBar } from '@/composables/useCtrlsBar'
-import { kernelHeaderText } from '@/helper/kernelHeaderText'
+import { kernelVersionText } from '@/helper/kernelVersionText'
 import { onMounted, ref, watch } from 'vue'
 
 useCtrlsBar()
@@ -32,7 +32,8 @@ const load = async () => {
   if (mine !== loadSeq) return
   const defaults = activation.status === 'fulfilled' ? activation.value.defaults : null
   if (defaults) left.value = defaults.left
-  const current = kernel.status === 'fulfilled' ? kernelHeaderText(kernel.value) : ''
+  const current =
+    kernel.status === 'fulfilled' ? kernelVersionText(kernel.value) || kernel.value.kernel : ''
   right.value = current || defaults?.right || right.value
 }
 
