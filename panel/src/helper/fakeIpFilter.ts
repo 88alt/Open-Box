@@ -400,11 +400,13 @@ export const wideLineSet = (text: string, mode: FakeIpFilterMode): Set<number> =
 // 除了把行数撑大一倍没有任何意义;而「从 blacklist 转换」重复点几次就会把整份
 // 名单再追加一遍(140 → 280 → 420),这在实际使用里非常容易发生。
 //
-// 口径:
-//   - 比较时去首尾空白、忽略大小写(域名不分大小写;DOMAIN-REGEX 的值理论上区分,
-//     但同一正则写两遍仍是重复,按大小写不敏感比较不会误删不同规则)
+// 口径(不看语法,所有重复行都去):
+//   - 两行去掉首尾空白、忽略大小写后文字相同,就是重复行(含 # 开头的注释行,同样去重)
+//     忽略大小写不是语法判断,是内核本来就这么看:mihomo 的 DOMAIN / DOMAIN-SUFFIX /
+//     DOMAIN-WILDCARD / DOMAIN-KEYWORD 和黑白名单的域名树,规则值与被查域名都会先转小写,
+//     `*.LAN` 与 `*.lan` 对内核是同一条;留着后一条只会成为看不出来的重复
 //   - **保留第一次出现的位置**,删除后面的一条或多条重复行 —— 这样顺序永远不变
-//   - 注释(#)与空行不参与去重,原样保留(用户可以靠注释分组)
+//   - 只有空行不参与去重(它没有内容,只是分隔),原样保留
 export interface DedupeResult {
   lines: string[]
   // 被删掉的行数
@@ -418,10 +420,12 @@ export const dedupeLines = (text: string): DedupeResult => {
   text.split(/\r?\n/).forEach((raw) => {
     const line = raw.replace(/\s+$/, '')
     const trimmed = line.trim()
-    if (!trimmed || trimmed.startsWith('#')) {
+    // 空行只是分隔,不参与去重
+    if (!trimmed) {
       out.push(line)
       return
     }
+    // 注释行、域名、规则行一视同仁;忽略大小写(与内核一致)
     const key = trimmed.toLowerCase()
     if (seen.has(key)) {
       removed++

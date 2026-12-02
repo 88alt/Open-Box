@@ -123,15 +123,18 @@ console.log('\n[7] 追加必须保持输入顺序（rule 模式先命中先生�
   check('宽规则被标为 kind=wide', r.lines.filter((l) => l.kind === 'wide').length === 2)
 }
 
-console.log('\n[8] 去重：相同行只保留第一次出现，顺序不变（三个模式共用）')
+console.log('\n[8] 去重：所有重复行都删（不看语法，注释行也去重），保留首次出现')
 {
-  const text = ['*.lan', '# 注释', 'time.*.com', '*.LAN', 'time.*.com', 'b.com', 'b.com', '', '# 注释'].join('\n')
+  // 注释重复要去掉；大小写不同视为重复（内核本来忽略大小写）；空行不参与去重
+  const text = ['*.lan', '# 注释', 'time.*.com', '*.lan  ', 'time.*.com', 'b.com', 'b.com', '', '# 注释', '', '*.LAN'].join('\n')
   const { lines: out, removed } = dedupeLines(text)
-  const want = ['*.lan', '# 注释', 'time.*.com', 'b.com', '', '# 注释']
+  const want = ['*.lan', '# 注释', 'time.*.com', 'b.com', '', '']
+  check('注释重复也被删掉', out.filter((l) => l === '# 注释').length === 1, JSON.stringify(out))
+  check('大小写不同也算重复（内核忽略大小写）', !out.includes('*.LAN'))
+  check('空行不参与去重', out.filter((l) => l === '').length === 2)
   check('删掉后出现的重复行', JSON.stringify(out) === JSON.stringify(want), JSON.stringify(out))
-  check('被删行数正确', removed === 3, String(removed))
-  check('首次出现的位置未变', out[0] === '*.lan' && out[2] === 'time.*.com')
-  check('注释与空行原样保留', out.filter((l) => l === '# 注释').length === 2 && out.includes(''))
+  check('被删行数正确', removed === 5, String(removed))
+  check('首次出现的位置未变', out[0] === '*.lan' && out[1] === '# 注释' && out[2] === 'time.*.com')
 }
 
 console.log(failed ? `\n${failed} 个用例失败` : '\n全部用例通过')
