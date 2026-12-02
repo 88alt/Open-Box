@@ -45,9 +45,47 @@
           </div>
           <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(modeHintKey) }}</p>
         </div>
-        <p class="text-base-content/60 text-xs leading-relaxed">
-          {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive'), mode: $t(modeLabelKey) }) }}
-        </p>
+        <!-- 全选 / 反选 / 清空选择:按「行」选(点行号也能单行切换),三种模式通用。
+             按钮样式、间距与节点端口弹窗(BulkPick)一致:btn btn-ghost btn-xs + app-inline-gap。 -->
+        <div class="app-inline-gap flex flex-wrap items-center gap-y-1">
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!selectableLines.length"
+            @click="selectAllLines"
+          >
+            {{ $t('groupSelectAll') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!selectableLines.length"
+            @click="invertLines"
+          >
+            {{ $t('groupInvert') }}
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost btn-xs"
+            :disabled="!selectedLines.size"
+            @click="clearLines"
+          >
+            {{ $t('groupSelectNone') }}
+          </button>
+          <p class="text-base-content/60 text-xs leading-relaxed">
+            {{ $t('dnsFakeIpFilterSummary', { count: effectiveCount, state: $t(working ? 'dnsFakeIpFilterStateActive' : 'dnsFakeIpFilterStateInactive'), mode: $t(modeLabelKey) }) }}
+          </p>
+          <!-- 选中了行才出现:选中本身没有用处,要能一键删掉 -->
+          <button
+            v-if="selectedLines.size"
+            type="button"
+            class="btn btn-ghost btn-xs hover:text-error ml-auto"
+            :disabled="saving"
+            @click="deleteSelectedLines"
+          >
+            {{ $t('dnsFakeIpFilterDeleteSelected', { count: selectedLines.size }) }}
+          </button>
+        </div>
       </div>
 
       <!-- 内核不是 Mihomo / FakeIP 没开时整块置灰,但仍可编辑,条目保留 -->
@@ -67,9 +105,8 @@
         <div class="border-base-300/60 bg-base-200/40 flex h-48 overflow-hidden rounded-lg border">
           <div
             class="text-base-content/40 border-base-300/60 relative w-10 shrink-0 select-none overflow-hidden border-r"
-            aria-hidden="true"
           >
-            <!-- 行号也高亮:光标行号对不上文本,看不出来哪一行错。 -->
+            <!-- 行号也高亮:光标行号对不上文本,看不出来哪一行错。点行号切换该行的选中状态。 -->
             <div
               class="absolute inset-x-0 top-0 px-2 py-2 text-right font-mono text-xs leading-5"
               :style="{ transform: `translateY(${-scrollTop}px)` }"
@@ -77,8 +114,10 @@
               <div
                 v-for="n in lineCountTotal"
                 :key="n"
-                :class="[badLineSet.has(n) && 'rounded-sm', wideSet.has(n) && 'text-info font-medium']"
-                :style="badLineSet.has(n) ? { background: errorLineBg } : undefined"
+                class="cursor-pointer"
+                :class="[(badLineSet.has(n) || selectedLines.has(n)) && 'rounded-sm', wideSet.has(n) && 'text-info font-medium', selectedLines.has(n) && 'text-base-content']"
+                :style="lineBgStyle(n)"
+                @click="toggleLine(n)"
               >{{ n }}</div>
             </div>
           </div>
@@ -86,7 +125,7 @@
             <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
                  行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
             <div
-              v-if="badLines.length"
+              v-if="badLines.length || selectedLines.size"
               class="pointer-events-none absolute inset-0 overflow-hidden px-2 py-2 font-mono text-xs leading-5"
               aria-hidden="true"
               :style="{ transform: `translateY(${-scrollTop}px)` }"
@@ -94,7 +133,7 @@
               <div
                 v-for="n in lineCountTotal"
                 :key="n"
-                :style="badLineSet.has(n) ? { background: errorLineBg } : undefined"
+                :style="lineBgStyle(n)"
               >&nbsp;</div>
             </div>
             <textarea
@@ -153,7 +192,7 @@
           <div class="flex flex-wrap items-center gap-1">
             <button
               type="button"
-              class="btn btn-ghost btn-xs"
+              class="badge badge-sm cursor-pointer transition hover:brightness-95"
               :aria-expanded="showSyntax"
               @click="showSyntax = !showSyntax"
             >
@@ -163,7 +202,7 @@
             <button
               v-if="mode === 'rule'"
               type="button"
-              class="btn btn-ghost btn-xs"
+              class="badge badge-sm cursor-pointer transition hover:brightness-95"
               @click="showConvert = true"
             >
               {{ $t('dnsFakeIpFilterConvertButton') }}
@@ -350,6 +389,47 @@ const badLineSet = computed(() => new Set(badLines.value))
 const wideSet = computed(() => wideLineSet(draft.value, mode.value))
 // 总行数(含最后一个空行),高亮层要按这个数量画行
 const lineCountTotal = computed(() => Math.max(draft.value.split(String.fromCharCode(10)).length, 1))
+
+// ---- 按行选择(全选 / 反选 / 清空选择)----
+// 选中的是行号集合。只有非空行可选(空行没有内容,选了也没意义)。
+// 文本一变行号就会错位,所以草稿或模式变化时清空选择。
+const selectedLines = ref<Set<number>>(new Set())
+const selectableLines = computed(() => {
+  const out: number[] = []
+  draft.value.split(/\r?\n/).forEach((raw, i) => {
+    if (raw.trim() !== '') out.push(i + 1)
+  })
+  return out
+})
+const selectAllLines = () => {
+  selectedLines.value = new Set(selectableLines.value)
+}
+const invertLines = () => {
+  selectedLines.value = new Set(selectableLines.value.filter((n) => !selectedLines.value.has(n)))
+}
+const clearLines = () => {
+  selectedLines.value = new Set()
+}
+const toggleLine = (n: number) => {
+  if (!selectableLines.value.includes(n)) return
+  const next = new Set(selectedLines.value)
+  if (next.has(n)) next.delete(n)
+  else next.add(n)
+  selectedLines.value = next
+}
+const deleteSelectedLines = () => {
+  if (!selectedLines.value.size) return
+  const kept = draft.value.split(/\r?\n/).filter((_, i) => !selectedLines.value.has(i + 1))
+  draft.value = kept.join(NL)
+}
+watch([draft, mode], clearLines)
+// 选中行的底色取主题主色的淡色,跟随深浅主题;错误行底色优先(错误比选中更需要被看到)
+const SELECTED_LINE_BG = 'color-mix(in oklab, var(--color-primary) 18%, transparent)'
+const lineBgStyle = (n: number) => {
+  if (badLineSet.value.has(n)) return { background: errorLineBg.value }
+  if (selectedLines.value.has(n)) return { background: SELECTED_LINE_BG }
+  return undefined
+}
 const onScroll = (event: Event) => {
   scrollTop.value = (event.target as HTMLTextAreaElement).scrollTop
 }

@@ -1686,6 +1686,7 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterDescription:
     'blacklist 模式下，命中名单返回真实 IP，未命中返回 FakeIP。rule 模式下，根据规则匹配决定返回真实 IP 还是 FakeIP。该项与「指定域名 DNS」无关，后者决定使用哪个上游 DNS 解析，该项决定返回真实 IP 还是 FakeIP。与「域名过滤」也无关，后者用于拦截。',
   dnsFakeIpFilterSummary: '{count} 条 · {state} · {mode}',
+  dnsFakeIpFilterDeleteSelected: '删除所选 {count} 行',
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已启用',

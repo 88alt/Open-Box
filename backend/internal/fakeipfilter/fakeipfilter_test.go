@@ -260,6 +260,22 @@ example.com
 	}
 }
 
+// 名单模式里域名不能带空格:「Mijia Cloud」应写成 Mijia.Cloud,前者必须报错并点明原因。
+func TestDomainMarkersRejectSpaces(t *testing.T) {
+	for _, mode := range []string{ModeBlacklist, ModeWhitelist} {
+		res := Parse(mode, lines("Mijia Cloud\nMijia.Cloud"))
+		if len(res.Errors) != 1 || res.Errors[0].Line != 1 {
+			t.Fatalf("%s: 应只有第 1 行报错,实际 %v", mode, res.Errors)
+		}
+		if !strings.Contains(res.Errors[0].Message, "空格") {
+			t.Errorf("%s: 提示应点明是空格问题,实际:%v", mode, res.Errors[0].Message)
+		}
+		if got := res.Lines(); len(got) != 1 || got[0] != "mijia.cloud" {
+			t.Errorf("%s: Mijia.Cloud 应被收下,实际 %v", mode, got)
+		}
+	}
+}
+
 // 名单模式绝不能收 rule 写法:否则用户以为写了动作会生效,而 blacklist 下内核会把整串当域名。
 func TestDomainMarkersRejectRuleSyntax(t *testing.T) {
 	res := Parse(ModeBlacklist, lines("DOMAIN-SUFFIX,ssyou.online,real-ip"))

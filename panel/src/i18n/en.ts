@@ -1764,6 +1764,7 @@ const en = {
   dnsFakeIpFilterDescription:
     'In blacklist mode, a domain on the list returns the real IP, and an unlisted domain returns a FakeIP. In rule mode, whether the real IP or a FakeIP is returned is decided by rule matching. Unrelated to "Domain-specific DNS": that decides which upstream DNS resolver is used, while this decides whether the real IP or a FakeIP is returned. Also unrelated to "Domain filter", which is used for blocking.',
   dnsFakeIpFilterSummary: '{count} entries · {state} · {mode}',
+  dnsFakeIpFilterDeleteSelected: 'Delete {count} selected',
   dnsFakeIpFilterStateActive: 'active',
   dnsFakeIpFilterStateInactive: 'inactive',
   dnsFakeIpFilterBadgeEnabled: 'On',

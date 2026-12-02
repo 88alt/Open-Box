@@ -28,7 +28,7 @@ await build({
   logLevel: 'silent',
 })
 const req = createRequire(import.meta.url)
-const { convertBlacklist, dedupeLines } = req(outfile)
+const { convertBlacklist, dedupeLines, checkFakeIpFilterLines } = req(outfile)
 rmSync(dir, { recursive: true, force: true })
 
 let failed = 0
@@ -135,6 +135,15 @@ console.log('\n[8] 去重：所有重复行都删（不看语法，注释行也�
   check('删掉后出现的重复行', JSON.stringify(out) === JSON.stringify(want), JSON.stringify(out))
   check('被删行数正确', removed === 5, String(removed))
   check('首次出现的位置未变', out[0] === '*.lan' && out[1] === '# 注释' && out[2] === 'time.*.com')
+}
+
+console.log('\n[7] 名单模式:域名里不能有空格(Mijia Cloud 要写成 Mijia.Cloud)')
+for (const mode of ['blacklist', 'whitelist']) {
+  const errs = checkFakeIpFilterLines(['Mijia Cloud', 'Mijia.Cloud', '+ .wrong', '*'].join('\n'), mode)
+  check(`${mode}: Mijia Cloud 报错`, errs.some((e) => e.line === 1 && e.message.includes('空格')), JSON.stringify(errs))
+  check(`${mode}: Mijia.Cloud 通过`, !errs.some((e) => e.line === 2))
+  check(`${mode}: + .wrong 仍报错`, errs.some((e) => e.line === 3))
+  check(`${mode}: 裸 * 仍报错`, errs.some((e) => e.line === 4))
 }
 
 console.log(failed ? `\n${failed} 个用例失败` : '\n全部用例通过')

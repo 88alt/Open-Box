@@ -1687,6 +1687,7 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterDescription:
     'blacklist 模式下，命中名單返回真實 IP，未命中返回 FakeIP。rule 模式下，依規則比對決定返回真實 IP 還是 FakeIP。該項與「指定網域 DNS」無關，後者決定使用哪個上游 DNS 解析，該項決定返回真實 IP 還是 FakeIP。與「網域過濾」也無關，後者用於攔截。',
   dnsFakeIpFilterSummary: '{count} 條 · {state} · {mode}',
+  dnsFakeIpFilterDeleteSelected: '刪除所選 {count} 行',
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已啟用',

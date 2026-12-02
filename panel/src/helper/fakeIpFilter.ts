@@ -266,15 +266,7 @@ export interface FakeIpFilterLineError {
 // 与后端 parseLine 认可的类型一致;GEOSITE 不在内(随包是 .srs,没有 geosite.dat)
 
 const DOMAIN_RE = /^[a-z0-9_]([a-z0-9_.-]*[a-z0-9_])?$/
-const MARKER_RE = /^[A-Za-z0-9_*+.\- ]+$/
-
-// markerSpaceOK:允许中间空格(Mijia Cloud 这种 mDNS 名,官方名单里就有),
-// 不允许开头/结尾空格,也不允许通配符后面紧跟空格(那多半是「+ .x」笔误)。
-const markerSpaceOk = (s: string): boolean => {
-  if (s.startsWith(' ') || s.endsWith(' ') || s.startsWith('.')) return false
-  for (const p of ['* ', '+ ', '. ']) if (s.includes(p)) return false
-  return true
-}
+const MARKER_RE = /^[A-Za-z0-9_*+.-]+$/
 
 const hasDomainChar = (s: string): boolean => /[a-z0-9_]/.test(s.replace(/[*?]/g, ''))
 
@@ -310,8 +302,9 @@ const checkRuleLine = (line: string): string | null => {
 
 const checkMarkerLine = (line: string): string | null => {
   if (line.includes(',')) return '这一行像是「类型,值,动作」的规则写法;当前是域名名单模式,改成「规则模式」才能写动作'
+  // 空格一律不收(与后端同口径):「Mijia Cloud」不是域名,应写成 Mijia.Cloud。
+  if (/\s/.test(line)) return '域名中不能含空格,请用 . 连接(如 Mijia Cloud 应写成 Mijia.Cloud)'
   if (!MARKER_RE.test(line)) return '域名只能含字母、数字、_ - . 和通配符 * +'
-  if (!markerSpaceOk(line)) return '空格位置不对:不能在开头/结尾,也不能紧跟在 * + . 后面'
   if (!hasDomainChar(line)) return '至少要有一个字母或数字'
   return null
 }
