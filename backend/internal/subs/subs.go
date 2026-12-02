@@ -14,7 +14,6 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"net/http"
 	"net/url"
 	"reflect"
 	"strings"
@@ -107,7 +106,7 @@ type Service struct {
 // New 创建服务。fetch 为 nil 时用 sub.Fetch + 默认 HTTP 客户端。
 func New(st *store.Store, fetch Fetcher) *Service {
 	if fetch == nil {
-		client := &http.Client{Timeout: sub.DefaultFetchTimeout}
+		client := sub.NewClient()
 		fetch = func(ctx context.Context, u, ua string) (*sub.Fetched, error) { return sub.Fetch(ctx, client, u, ua) }
 	}
 	return &Service{st: st, fetch: fetch, now: time.Now}

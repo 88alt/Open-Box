@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -320,5 +321,79 @@ func TestFetch(t *testing.T) {
 	cancel()
 	if _, err = Fetch(cctx, nil, srv.URL+"/ok", ""); err == nil {
 		t.Fatal("已取消的 ctx 应报错")
+	}
+}
+
+// 界面写的是「不校验 https 证书」:自签证书的订阅服务器也要能拉。
+// 实测依据:路由器上没有根证书包时,默认客户端报
+// tls: failed to verify certificate: x509: certificate signed by unknown authority,
+// 而面板只显示一句「无法连接订阅服务器」。
+func TestFetchSelfSignedHTTPS(t *testing.T) {
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("trojan://p@1.1.1.1:1#a"))
+	}))
+	defer srv.Close()
+	f, err := Fetch(context.Background(), nil, srv.URL+"/s/x?token=SECRET", "")
+	if err != nil || !strings.HasPrefix(string(f.Body), "trojan://") {
+		t.Fatalf("%+v err=%v", f, err)
+	}
+}
+
+// 连不上时要说清原因,但不能带网址里的 token(链接是私密的)。
+// 判据走 errors.Is(syscall.Errno),不匹配错误字符串——Linux 说「connection refused」,
+// Windows 说「actively refused it」,匹配英文句子跨平台必然失效。
+func TestFetchConnectReason(t *testing.T) {
+	ctx := context.Background()
+	// 关着的端口 → 拒绝连接
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	_ = ln.Close()
+	_, err = Fetch(ctx, nil, "http://"+addr+"/s/x?token=SECRET", "")
+	if err == nil || !strings.Contains(err.Error(), "拒绝连接") || strings.Contains(err.Error(), "SECRET") {
+		t.Fatalf("refused: err=%v", err)
+	}
+	// 解析不了的域名
+	_, err = Fetch(ctx, nil, "https://no-such-host.invalid/s/x?token=SECRET", "")
+	if err == nil || !strings.Contains(err.Error(), "域名解析失败") || strings.Contains(err.Error(), "SECRET") {
+		t.Fatalf("dns: err=%v", err)
+	}
+}
+
+// NewClient 的核心属性和界面承诺一致:不校验证书。
+func TestNewClientSkipsVerify(t *testing.T) {
+	c := NewClient()
+	tr, ok := c.Transport.(*http.Transport)
+	if !ok || tr.TLSClientConfig == nil || !tr.TLSClientConfig.InsecureSkipVerify {
+		t.Fatal("NewClient 必须不校验 https 证书")
+	}
+	if c.Timeout != DefaultFetchTimeout {
+		t.Fatalf("超时不对: %v", c.Timeout)
+	}
+}
+
+// 回归:describeConnErr 在 Windows 上也要认得出「拒绝连接」。
+// 上一版靠匹配 "connection refused",而 Windows 的文本是
+// 「connectex: No connection could be made because the target machine actively refused it」,
+// 导致这条一直失败。现在剥到 *os.SyscallError 的 errno 再比。
+func TestDescribeConnErrRefused(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	addr := ln.Addr().String()
+	_ = ln.Close()
+	_, err = http.Get("http://" + addr + "/x")
+	if err == nil {
+		t.Fatal("连关着的端口应该出错")
+	}
+	got := describeConnErr(err)
+	if !strings.Contains(got, "拒绝连接") {
+		t.Fatalf("应识别为拒绝连接,实际 %q(err=%v)", got, err)
+	}
+	if strings.Contains(got, addr) {
+		t.Errorf("不该带出地址: %s", got)
 	}
 }

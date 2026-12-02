@@ -2,13 +2,18 @@ package sub
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -28,6 +33,18 @@ type FetchError struct{ Msg string }
 func (e *FetchError) Error() string { return e.Msg }
 
 func fetchErr(format string, a ...any) error { return &FetchError{Msg: fmt.Sprintf(format, a...)} }
+
+// NewClient 返回拉订阅用的 HTTP 客户端:不校验 https 证书。
+//
+// 为什么必须这样:面板上「订阅链接」的提示写的是「支持内网 / 本机地址,不校验 https 证书」,
+// 而路由器上常常没有完整的根证书包;按默认校验,每一份 https 订阅都会失败,报出来只有一句
+// 「无法连接订阅服务器」,用户完全看不出是证书问题(实测:tls: failed to verify certificate)。
+// 订阅地址本来就是用户自己填的私密链接,不校验证书与这里的信任模型一致。
+func NewClient() *http.Client {
+	tr := http.DefaultTransport.(*http.Transport).Clone()
+	tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	return &http.Client{Timeout: DefaultFetchTimeout, Transport: tr}
+}
 
 // Usage 是响应头 subscription-userinfo 里的用量;缺的字段为 nil(前端当 null)。
 type Usage struct {
@@ -51,7 +68,7 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 		return nil, errors.New("订阅地址必须是 http:// 或 https:// 开头的有效地址")
 	}
 	if client == nil {
-		client = &http.Client{Timeout: DefaultFetchTimeout}
+		client = NewClient()
 	}
 	if userAgent = strings.TrimSpace(userAgent); userAgent == "" {
 		userAgent = DefaultUserAgent
@@ -67,7 +84,7 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 		if ctx.Err() != nil {
 			return nil, fetchErr("拉取订阅已取消或超时(%s)", u.Hostname())
 		}
-		return nil, fetchErr("无法连接订阅服务器 %s", u.Hostname())
+		return nil, fetchErr("无法连接订阅服务器 %s(%s)", u.Hostname(), describeConnErr(err))
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
@@ -81,6 +98,54 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 		return nil, fetchErr("订阅内容超过 %d MiB", MaxBodyBytes>>20)
 	}
 	return &Fetched{Body: body, Usage: ParseUserinfo(resp.Header.Get("Subscription-Userinfo"))}, nil
+}
+
+// describeConnErr 把连接错误归成一句中文原因,让人分得清是域名解析、证书、被拒绝还是不通。
+// 不带网址(里面常有 token),也不带底层错误原文(原文里有解析到的 IP)。
+//
+// 判据首选 errors.As 解到 *os.SyscallError / *net.DNSError,不靠匹配错误文本:
+// 实测 Windows 上错误是「connectex: No connection could be made because the target
+// machine actively refused it」,与 Linux 的「connection refused」完全不同,而且
+// `errors.Is(err, syscall.ECONNREFUSED)` 在 Windows 上返回 false(Err 被包在
+// *os.SyscallError 里)。所以这里先剥到 errno 再比,文本只作最后兜底。
+func describeConnErr(err error) string {
+	var ue *url.Error
+	if errors.As(err, &ue) {
+		err = ue.Err
+	}
+	var (
+		dnsErr *net.DNSError
+		ua     x509.UnknownAuthorityError
+		he     x509.HostnameError
+		ci     x509.CertificateInvalidError
+		rh     tls.RecordHeaderError
+		ne     net.Error
+	)
+	// 剥到最内层的 errno:Windows 下它是 *os.SyscallError 里的 WSAECONNREFUSED。
+	var sysErr *os.SyscallError
+	if errors.As(err, &sysErr) {
+		err = sysErr.Err
+	}
+	msg := err.Error()
+	switch {
+	case errors.As(err, &dnsErr) || errors.As(err, &ue) && strings.Contains(msg, "no such host"):
+		return "域名解析失败,这台路由器解析不了这个地址"
+	case errors.As(err, &ua) || errors.As(err, &he) || errors.As(err, &ci):
+		return "证书校验失败"
+	case errors.As(err, &rh):
+		return "对方不是 https 服务,这个端口按明文回应"
+	case errors.Is(err, syscall.ECONNREFUSED) || strings.Contains(msg, "actively refused"):
+		return "对方拒绝连接,端口没开或地址写错了"
+	case errors.Is(err, syscall.ENETUNREACH) || errors.Is(err, syscall.EHOSTUNREACH):
+		return "网络不可达,这台路由器出不去"
+	case errors.Is(err, syscall.ECONNRESET):
+		return "连接被对方重置"
+	case errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF):
+		return "连接被中断"
+	case errors.As(err, &ne) && ne.Timeout():
+		return "连接超时,对方没响应"
+	}
+	return "连接失败"
 }
 
 // ParseUserinfo 解析 "upload=1; download=2; total=3; expire=1700000000"。

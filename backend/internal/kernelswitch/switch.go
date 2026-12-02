@@ -74,6 +74,7 @@ func (d SwitchDeps) Switch(ctx context.Context, kernel string) Result {
 	// 而预检不过就永远走不到 stage() 里那段写文件的代码 —— 死锁,真机上切 sing-box 因此不可能成功
 	// (2026-11-26 真机:预检报 geosite-cn / geoip-cn 不可用,而 data/rules 整个目录都不存在)。
 	// 写产物这一步是幂等的,而且此时还没停旧内核、没动 router-kernel,失败就直接返回、不影响现状。
+	degWarn := ""
 	if kernel == system.KernelSingBox && d.GeoDir != "" {
 		pre, err := d.Gen.SingboxBuild(ctx, d.Sbx)
 		if err != nil {
@@ -89,6 +90,17 @@ func (d SwitchDeps) Switch(ctx context.Context, kernel string) Result {
 				why = append(why, m.Tag+"("+m.Reason+")")
 			}
 			return Result{Code: 1, Stderr: "规则集还没准备好,未切换: " + strings.Join(why, "、")}
+		}
+		// 规则库缺分类时用空规则集占位,切换照常进行,但要把「哪些分类不生效」说清楚——
+		// 发布包默认不含规则库(packaging/versions.env 的 INCLUDE_GEODATA=0),
+		// 用户会在不知情的情况下以为分流生效了。
+		if len(rep.Degraded) > 0 {
+			var dw []string
+			for _, m := range rep.Degraded {
+				dw = append(dw, m.Tag)
+			}
+			degWarn = "以下规则集在规则库里没有对应分类,已用空规则集占位,对应分流不会生效:" + strings.Join(dw, "、") +
+				" (安装包默认不含规则库,补齐后重新切换即可)"
 		}
 	}
 	if msg := failedReason(d.Engine.Preflight(ctx, kernel, nil)); msg != "" {
@@ -154,6 +166,9 @@ func (d SwitchDeps) Switch(ctx context.Context, kernel string) Result {
 		if err := onSuccess(); err != nil {
 			warning = joinLines(warning, []string{"保存选中项失败: " + err.Error()})
 		}
+	}
+	if degWarn != "" {
+		warning = joinLines(warning, []string{degWarn})
 	}
 	return Result{OK: true, Code: 0, Warning: warning}
 }

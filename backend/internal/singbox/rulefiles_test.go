@@ -3,6 +3,7 @@ package singbox
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -414,3 +415,45 @@ func TestWriteLocalSetsGeoRealSingBoxRoundTrip(t *testing.T) {
 }
 
 func jsonUnmarshal(b []byte, v any) error { return json.Unmarshal(b, v) }
+
+// 规则库里没有某个分类时(发布包默认不含规则库,INCLUDE_GEODATA=0),
+// 不能因为一行 geosite-cn 缺失就让整个内核切换失败——用空规则集占位,并记进 Degraded。
+func TestMissingGeoClassDegradesInsteadOfFailing(t *testing.T) {
+	dir := t.TempDir()
+	geo := filepath.Join(dir, "geodata") // 故意建成空目录:里面没有任何 .srs
+	if err := os.MkdirAll(geo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dst := filepath.Join(dir, "rules", "geosite-cn.srs")
+	cfg := cfgWith(local("geosite-cn", "binary", dst))
+
+	f := Files{GeoDir: geo}
+	// 没有 sing-box 可执行文件时占位编译会失败,那是另一条分支(记 Missing)。
+	// 这里只验证判据:分类不存在要归成「缺分类」而不是笼统的读失败。
+	_, err := f.copyGeo("geosite-cn", dst)
+	var noClass *geoMissingError
+	if !errors.As(err, &noClass) {
+		t.Fatalf("应是 geoMissingError,实际 %T %v", err, err)
+	}
+	if noClass.Tag != "geosite-cn" {
+		t.Errorf("Tag 不对: %s", noClass.Tag)
+	}
+	_ = cfg
+}
+
+// geoMissingError 只用于「没有这一类」;文件存在但内容不是 .srs 时必须走普通错误,不能降级。
+func TestCorruptGeoIsNotDegraded(t *testing.T) {
+	dir := t.TempDir()
+	geo := filepath.Join(dir, "geodata")
+	if err := os.MkdirAll(geo, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(geo, "geoip-cn.srs"), []byte("not an srs"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Files{GeoDir: geo}.copyGeo("geoip-cn", filepath.Join(dir, "out.srs"))
+	var noClass *geoMissingError
+	if err == nil || errors.As(err, &noClass) {
+		t.Fatalf("坏文件不该归成「缺分类」: %v", err)
+	}
+}
