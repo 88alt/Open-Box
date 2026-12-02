@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
@@ -355,11 +356,6 @@ func TestFetchConnectReason(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "拒绝连接") || strings.Contains(err.Error(), "SECRET") {
 		t.Fatalf("refused: err=%v", err)
 	}
-	// 解析不了的域名
-	_, err = Fetch(ctx, nil, "https://no-such-host.invalid/s/x?token=SECRET", "")
-	if err == nil || !strings.Contains(err.Error(), "域名解析失败") || strings.Contains(err.Error(), "SECRET") {
-		t.Fatalf("dns: err=%v", err)
-	}
 }
 
 // NewClient 的核心属性和界面承诺一致:不校验证书。
@@ -395,5 +391,18 @@ func TestDescribeConnErrRefused(t *testing.T) {
 	}
 	if strings.Contains(got, addr) {
 		t.Errorf("不该带出地址: %s", got)
+	}
+}
+
+// 域名解析失败那一支不依赖真实 DNS:CI 上 .invalid 的解析结果与耗时不稳,
+// 直接构造 *net.DNSError 测分类函数更可靠。
+func TestDescribeConnErrDNS(t *testing.T) {
+	err := &url.Error{Op: "Get", URL: "https://example.invalid/s?token=SECRET", Err: &net.DNSError{Err: "no such host", Name: "example.invalid"}}
+	got := describeConnErr(err)
+	if !strings.Contains(got, "域名解析失败") {
+		t.Fatalf("应识别为域名解析失败,实际 %q", got)
+	}
+	if strings.Contains(got, "SECRET") {
+		t.Errorf("不该带出网址里的 token: %s", got)
 	}
 }

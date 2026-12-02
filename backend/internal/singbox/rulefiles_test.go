@@ -334,10 +334,15 @@ func TestWriteLocalSetsGeoMissingAndInvalid(t *testing.T) {
 		local("list-0123abcd", "binary", filepath.Join(rules, "list-0123abcd.srs")),
 	)
 	rep, err := Files{GeoDir: geo}.WriteLocalSets(context.Background(), cfg, nil)
-	if err != nil || len(rep.Written) != 0 || len(rep.Missing) != 4 {
+	// geosite-nope 现在走**降级**而不是缺失:规则库里没有这一类,就用空规则集占位,
+	// 内核照样能起来(发布包默认不含规则库,不能因为一行 geosite-cn 让内核切换整个失败)。
+	if err != nil || len(rep.Written) != 1 || len(rep.Degraded) != 1 || len(rep.Missing) != 3 {
 		t.Fatalf("rep=%+v err=%v", rep, err)
 	}
-	want := []string{"规则库里没有分类", "不是有效的 .srs", "格式应为 binary", "用户规则集链接"}
+	if rep.Degraded[0].Tag != "geosite-nope" || !strings.Contains(rep.Degraded[0].Reason, "规则库里没有分类") {
+		t.Errorf("degraded[0]=%+v 应是 geosite-nope 缺分类", rep.Degraded[0])
+	}
+	want := []string{"不是有效的 .srs", "格式应为 binary", "用户规则集链接"}
 	for i, w := range want {
 		if !strings.Contains(rep.Missing[i].Reason, w) || rep.Missing[i].Kind != KindRuleset {
 			t.Errorf("missing[%d]=%+v 应含 %q", i, rep.Missing[i], w)
