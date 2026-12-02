@@ -30,7 +30,7 @@ permissions:
 env:
   UPSTREAM_REPO: liandu2024/Open-Box
   OWN_REPO: timeflysoon/Open-Box
-  BASE_BRANCH: ${{ vars.SYNC_BASE_BRANCH || 'catch-up-upstream' }}
+  BASE_BRANCH: catch-up-upstream
 
 jobs:
   sync:
