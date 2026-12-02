@@ -78,10 +78,16 @@
         class="flex flex-col gap-1"
       >
         <div class="text-xs font-medium">
-          {{ $t('dnsFakeIpFilterConvertDone', { count: result.lines.length }) }}
+          {{ $t('dnsFakeIpFilterConvertDone', { count: result.lines.length, wide: result.wide.length }) }}
         </div>
-        <!-- 按原顺序预览:append 时就是这个顺序。宽规则用 text-info 标出来,
-             与弹窗下方「范围略宽」那段同一个语义色。 -->
+        <!-- 标蓝说明单独一行放在标题下:宽规则已经在上面总表里标蓝,不再单列一份列表。 -->
+        <p
+          v-if="result.wide.length"
+          class="text-base-content/50 text-xs leading-relaxed"
+        >
+          {{ $t('dnsFakeIpFilterConvertWideHint') }}
+        </p>
+        <!-- 按原顺序预览:append 时就是这个顺序。宽规则用 text-info 标出来。 -->
         <pre
           v-if="result.lines.length"
           class="bg-base-200 rounded-lg p-2 font-mono text-xs leading-5"
@@ -121,21 +127,6 @@
             {{ item.rule }}
           </li>
         </ul>
-      </div>
-
-      <div
-        v-if="result.wide.length"
-        class="flex flex-col gap-1"
-      >
-        <div class="text-info text-xs font-medium">
-          {{ $t('dnsFakeIpFilterConvertWide', { count: result.wide.length }) }}
-        </div>
-        <p class="text-base-content/50 text-xs">
-          {{ $t('dnsFakeIpFilterConvertWideHint') }}
-        </p>
-        <pre
-          class="bg-base-200 rounded-lg p-2 font-mono text-xs leading-5"
-        >{{ result.wide.map((w) => `${w.text}  →  ${w.rule}`).join('\n') }}</pre>
       </div>
 
       <div
