@@ -43,7 +43,17 @@
               <option value="rule">{{ $t('dnsFakeIpFilterModeRule') }}</option>
             </select>
           </div>
-          <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(modeHintKey) }}</p>
+          <!-- 三种模式的说明叠在同一格里,只显示当前的:占的高度永远是三段里最高的那段,
+               切模式时卡片不会上下伸缩(任何宽度下都成立,不靠写死行数)。 -->
+          <div class="grid">
+            <p
+              v-for="m in MODES"
+              :key="m"
+              class="text-base-content/50 col-start-1 row-start-1 text-xs leading-relaxed"
+              :class="m !== mode && 'invisible'"
+              :aria-hidden="m !== mode"
+            >{{ $t(`dnsFakeIpFilterModeHint_${m}`) }}</p>
+          </div>
         </div>
         <!-- 全选 / 反选 / 清空选择:按「行」选(点行号也能单行切换),三种模式通用。
              按钮样式、间距与节点端口弹窗(BulkPick)一致:btn btn-ghost btn-xs + app-inline-gap。 -->
@@ -177,11 +187,21 @@
           >{{ line }}</li>
         </ul>
 
-        <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(hintKey) }}</p>
-        <!-- 宽规则图例:只在规则模式且确实有这类行时出现 -->
+        <div class="grid">
+          <p
+            v-for="m in MODES"
+            :key="m"
+            class="text-base-content/50 col-start-1 row-start-1 text-xs leading-relaxed"
+            :class="m !== mode && 'invisible'"
+            :aria-hidden="m !== mode"
+          >{{ $t(m === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${m}`) }}</p>
+        </div>
+        <!-- 宽规则图例:只在规则模式且确实有这类行时可见。
+             其余情况仍占着这一行(invisible),否则切模式、或输入时出现/消失这类行,卡片高度都会跳。 -->
         <p
-          v-if="wideSet.size"
-          class="text-info text-xs leading-relaxed"
+          class="text-xs leading-relaxed"
+          :class="wideSet.size ? 'text-info' : 'invisible'"
+          :aria-hidden="!wideSet.size"
         >
           {{ $t('dnsFakeIpFilterWideLegend') }}
         </p>
@@ -191,7 +211,16 @@
           class="bg-base-200 flex flex-col gap-1 rounded-lg p-2 text-xs"
         >
           <pre class="font-mono leading-5">{{ syntaxExample }}</pre>
-          <p class="text-base-content/60 leading-relaxed">{{ $t('dnsFakeIpFilterSyntaxNote') }}</p>
+          <!-- 说明跟模式走:规则模式讲「类型,值,动作」,名单模式讲域名写法;叠放取最高,切模式不跳高度 -->
+          <div class="grid">
+            <p
+              v-for="k in SYNTAX_NOTE_KEYS"
+              :key="k"
+              class="text-base-content/60 col-start-1 row-start-1 leading-relaxed"
+              :class="k !== syntaxNoteKey && 'invisible'"
+              :aria-hidden="k !== syntaxNoteKey"
+            >{{ $t(k) }}</p>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -266,6 +295,8 @@ const props = defineProps<{
 }>()
 
 type Mode = 'blacklist' | 'whitelist' | 'rule'
+const MODES: Mode[] = ['blacklist', 'whitelist', 'rule']
+const SYNTAX_NOTE_KEYS = ['dnsFakeIpFilterSyntaxNote', 'dnsFakeIpFilterSyntaxNoteList']
 
 const SYNTAX_EXAMPLE = [
   '# 注释 / comment',
@@ -324,17 +355,13 @@ watch(savedMode, (m) => {
   mode.value = m
 })
 const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : DOMAIN_LIST_EXAMPLE))
-const hintKey = computed(
-  () => (mode.value === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${mode.value}`),
-)
+// 语法速查里的说明:规则模式一份,黑/白名单共用一份
+const syntaxNoteKey = computed(() => SYNTAX_NOTE_KEYS[mode.value === 'rule' ? 0 : 1])
 // 占位符要跟当前模式一致:黑名单/白名单是一行一个域名,规则模式才是三段式。
 const placeholderKey = computed(
   () => (mode.value === 'rule' ? 'dnsFakeIpFilterPlaceholder' : 'dnsFakeIpFilterPlaceholderList'),
 )
 const modeLabelKey = computed(() => `dnsFakeIpFilterMode${{ blacklist: 'Blacklist', whitelist: 'Whitelist', rule: 'Rule' }[mode.value]}`)
-const modeHintKey = computed(
-  () => `dnsFakeIpFilterModeHint_${mode.value}`,
-)
 const fakeIpOn = computed(() => props.profile.dns?.fakeIpForProxy === true)
 // 内核能力:只有 Mihomo 渲染这份条目;读不到服务状态时先不当成 sing-box,免得一进页面就闪一下灰
 const notMihomo = computed(() => serviceStatus.value?.core?.kernel === 'sing-box')
@@ -464,6 +491,7 @@ const persist = async (
   entries: string[],
   nextMode = mode.value,
   quiet = false,
+  removed = 0,
 ) => {
   saving.value = true
   errors.value = []
@@ -485,8 +513,15 @@ const persist = async (
     if (!quiet) {
       const st = serviceStatus.value
       const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
+      // 保存时去掉了重复行:并进同一条提示里说,不再另弹一条(一次保存两条通知很吵)。
+      // 键名写成完整字符串、不拼接,全文搜索才找得到
+      const content =
+        removed > 0
+          ? restartNeeded ? 'dnsFakeIpFilterSavedDedupedRestart' : 'dnsFakeIpFilterSavedDeduped'
+          : restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved'
       showNotification({
-        content: restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved',
+        content,
+        params: { count: String(removed) },
         type: restartNeeded ? 'alert-warning' : 'alert-success',
       })
     }
@@ -512,11 +547,8 @@ const save = async () => {
   // 保留第一次出现的位置,删掉后面的重复行,顺序不变。
   const { lines: deduped, removed } = dedupeLines(draft.value)
   const entries = linesToEntries(deduped.join(NL))
-  if (await persist(enabled.value, entries)) {
+  if (await persist(enabled.value, entries, mode.value, false, removed)) {
     draft.value = entries.join(NL)
-    if (removed > 0) {
-      showNotification({ content: 'dnsFakeIpFilterAppendDeduped', params: { count: String(removed) }, type: 'alert-info' })
-    }
   }
 }
 

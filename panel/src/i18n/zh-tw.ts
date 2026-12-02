@@ -1705,14 +1705,18 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterHint_whitelist:
     '一行一個網域，支援 +.x / *.x / x 這幾種寫法。空行與 # 開頭的列會被忽略。',
   dnsFakeIpFilterWideLegend: '行號標藍的是「範圍略寬」的列（DOMAIN-WILDCARD 的 * 可跨點），僅作提示，不影響順序。',
-  dnsFakeIpFilterAppendDeduped: '已去除 {count} 列重複內容（相同列只保留第一次出現的位置，順序不變）。',
+  dnsFakeIpFilterAppendDeduped: '已去除 {count} 列重複內容。',
   dnsFakeIpFilterHint:
     '一行一條規則，按原文寫入設定。規則按由上而下的順序比對，首個命中的條目生效。自訂條目位於自動產生條目之前，因此會覆蓋後者；但無法覆蓋系統內建的 DNS 重寫規則與本地主機名條目。',
   dnsFakeIpFilterSyntax: '語法速查',
   dnsFakeIpFilterSyntaxNote:
     '格式「類型,值,動作」，動作是 real-ip 或 fake-ip。類型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（規則集需已註冊，且不能是 IP 類）。不支援 GEOSITE（隨包是 .srs，沒有 geosite.dat），也不能寫 MATCH。',
+  dnsFakeIpFilterSyntaxNoteList:
+    '一行一個網域：+.x.com 含自身與所有子網域；.x.com 僅子網域；*.x.com 只比對一級子網域；time.*.com 這類中間萬用字元也可以。不能含空格或逗號，也不能寫動作（動作是規則模式的寫法）。# 開頭為註解。',
   dnsFakeIpFilterSaved: '不進 FakeIP 的網域已儲存。',
   dnsFakeIpFilterSavedRestart: '不進 FakeIP 的網域已儲存，重啟核心後生效。',
+  dnsFakeIpFilterSavedDeduped: '不進 FakeIP 的網域已儲存，並去除 {count} 列重複內容。',
+  dnsFakeIpFilterSavedDedupedRestart: '不進 FakeIP 的網域已儲存，並去除 {count} 列重複內容，重啟核心後生效。',
   dnsFakeIpFilterConvertButton: '從 blacklist 轉換',
   dnsFakeIpFilterConvertTitle: '從 blacklist 寫法轉換',
   dnsFakeIpFilterConvertFromUrl: "從規則集連結拉取",

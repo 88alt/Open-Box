@@ -1782,14 +1782,18 @@ const en = {
   dnsFakeIpFilterHint_whitelist:
     'One domain per line; +.x / *.x / x are all accepted. Blank lines and lines starting with # are ignored.',
   dnsFakeIpFilterWideLegend: 'Blue line numbers mark rules that match slightly wider (a DOMAIN-WILDCARD * can cross dots). It is only a hint; the order is unchanged.',
-  dnsFakeIpFilterAppendDeduped: 'Removed {count} duplicate line(s). Identical lines keep their first position, so the order is unchanged.',
+  dnsFakeIpFilterAppendDeduped: 'Removed {count} duplicate line(s).',
   dnsFakeIpFilterHint:
     'One rule per line, written to the config verbatim. Rules are matched top-down and the first match wins. Custom entries come before the automatically generated ones, so they override them; but they cannot override the built-in DNS rewrite rules or the local hostname entries.',
   dnsFakeIpFilterSyntax: 'Syntax',
   dnsFakeIpFilterSyntaxNote:
     'Format "type,value,action"; action is real-ip or fake-ip. Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, DOMAIN-WILDCARD, RULE-SET (the rule set must be registered and not an IP type). GEOSITE is not supported (we ship .srs sets, not geosite.dat), and MATCH is not allowed.',
+  dnsFakeIpFilterSyntaxNoteList:
+    'One domain per line: +.x.com matches itself and all subdomains; .x.com subdomains only; *.x.com one level only; wildcards in the middle such as time.*.com also work. No spaces or commas, and no action (actions belong to rule mode). Lines starting with # are comments.',
   dnsFakeIpFilterSaved: 'Excluded domains saved.',
   dnsFakeIpFilterSavedRestart: 'Excluded domains saved. Restart the kernel to apply.',
+  dnsFakeIpFilterSavedDeduped: 'Excluded domains saved; removed {count} duplicate line(s).',
+  dnsFakeIpFilterSavedDedupedRestart: 'Excluded domains saved; removed {count} duplicate line(s). Restart the kernel to apply.',
   dnsFakeIpFilterConvertButton: 'Convert from blacklist',
   dnsFakeIpFilterConvertTitle: 'Convert from blacklist syntax',
   dnsFakeIpFilterConvertFromUrl: "Fetch from a rule-set URL",
