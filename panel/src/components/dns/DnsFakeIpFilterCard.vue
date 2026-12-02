@@ -124,17 +124,23 @@
           <div class="relative h-full min-w-0 flex-1">
             <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
                  行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
+            <!-- 外层只负责裁剪(固定不动),内层随滚动平移。
+                 不能把裁剪和平移放在同一个元素上:裁剪框会跟着上移,滚过第一屏后下面的行就整行没有底色。 -->
             <div
               v-if="badLines.length || selectedLines.size"
-              class="pointer-events-none absolute inset-0 overflow-hidden px-2 py-2 font-mono text-xs leading-5"
+              class="pointer-events-none absolute inset-0 overflow-hidden"
               aria-hidden="true"
-              :style="{ transform: `translateY(${-scrollTop}px)` }"
             >
               <div
-                v-for="n in lineCountTotal"
-                :key="n"
-                :style="lineBgStyle(n)"
-              >&nbsp;</div>
+                class="px-2 py-2 font-mono text-xs leading-5"
+                :style="{ transform: `translateY(${-scrollTop}px)` }"
+              >
+                <div
+                  v-for="n in lineCountTotal"
+                  :key="n"
+                  :style="lineBgStyle(n)"
+                >&nbsp;</div>
+              </div>
             </div>
             <textarea
               v-model="draft"
