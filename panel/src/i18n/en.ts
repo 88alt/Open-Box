@@ -1781,6 +1781,7 @@ const en = {
   dnsFakeIpFilterHint_whitelist:
     'One domain per line; +.x / *.x / x are all accepted. Blank lines and lines starting with # are ignored.',
   dnsFakeIpFilterWideLegend: 'Blue line numbers mark rules that match slightly wider (a DOMAIN-WILDCARD * can cross dots). It is only a hint; the order is unchanged.',
+  dnsFakeIpFilterAppendDeduped: 'Removed {count} duplicate line(s). Identical lines keep their first position, so the order is unchanged.',
   dnsFakeIpFilterHint:
     'One entry per line, written to the config as-is. Order matters: the first match wins. Your entries come before the automatic ones and override them, but cannot override the built-in DNS rewrite and local hostnames.',
   dnsFakeIpFilterSyntax: 'Syntax',

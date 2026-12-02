@@ -1703,6 +1703,7 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterHint_whitelist:
     '一行一个域名，支持 +.x / *.x / x 这几种写法。空行与 # 开头的行会被忽略。',
   dnsFakeIpFilterWideLegend: '行号标蓝的是「范围略宽」的行（DOMAIN-WILDCARD 的 * 可跨点），仅作提示，不影响顺序。',
+  dnsFakeIpFilterAppendDeduped: '已去除 {count} 行重复内容（相同行只保留第一次出现的位置，顺序不变）。',
   dnsFakeIpFilterHint:
     '一行一条，原样写入配置；顺序有意义，先匹配到的生效。你的条目排在自动条目之前，会覆盖它们；但盖不过系统的 DNS 重写与本地主机名。',
   dnsFakeIpFilterSyntax: '语法速查',

@@ -205,6 +205,7 @@ import {
   FAKE_IP_FILTER_MAX_LINES,
   checkFakeIpFilterLines,
   countEffectiveEntries,
+  dedupeLines,
   extractLineErrors,
   linesToEntries,
   wideLineSet,
@@ -421,8 +422,16 @@ const toggleMaster = async (event: Event) => {
 
 const save = async () => {
   if (saving.value || overLimit.value) return
-  const entries = linesToEntries(draft.value)
-  if (await persist(enabled.value, entries)) draft.value = entries.join('\n')
+  // 保存前也去重:用户手动粘贴时同样会带进重复行(三个模式都一样)。
+  // 保留第一次出现的位置,删掉后面的重复行,顺序不变。
+  const { lines: deduped, removed } = dedupeLines(draft.value)
+  const entries = linesToEntries(deduped.join(NL))
+  if (await persist(enabled.value, entries)) {
+    draft.value = entries.join(NL)
+    if (removed > 0) {
+      showNotification({ content: 'dnsFakeIpFilterAppendDeduped', params: { count: String(removed) }, type: 'alert-info' })
+    }
+  }
 }
 
 // 切换模式要立刻落盘:模式与条目语法强相关,只改下拉框不保存会留下
@@ -449,11 +458,18 @@ const onModePick = async (raw: string) => {
   }
 }
 
-// 转换弹窗追加的行:接在文本框末尾,另起一行
-const appendLines = (lines: string[]) => {
-  if (!lines.length) return
+// 转换弹窗追加的行:接在文本框末尾,然后整体去重。
+// 必须去重:重复点「从 blacklist 写法转换」会把同一份名单再追加一遍
+// (140 → 280),而这些重复行永远匹配不到,只是把行数撑大一倍。
+const appendLines = (incoming: string[]) => {
+  if (!incoming.length) return
   const base = draft.value.replace(/\s+$/, '')
-  draft.value = (base ? `${base}\n` : '') + lines.join('\n')
+  const merged = (base ? `${base}${NL}` : '') + incoming.join(NL)
+  const { lines: deduped, removed } = dedupeLines(merged)
+  draft.value = deduped.join(NL)
   errors.value = []
+  if (removed > 0) {
+    showNotification({ content: 'dnsFakeIpFilterAppendDeduped', params: { count: String(removed) }, type: 'alert-info' })
+  }
 }
 </script>

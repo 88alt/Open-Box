@@ -28,7 +28,7 @@ await build({
   logLevel: 'silent',
 })
 const req = createRequire(import.meta.url)
-const { convertBlacklist } = req(outfile)
+const { convertBlacklist, dedupeLines } = req(outfile)
 rmSync(dir, { recursive: true, force: true })
 
 let failed = 0
@@ -121,6 +121,17 @@ console.log('\n[7] 追加必须保持输入顺序（rule 模式先命中先生�
   ]
   check('顺序与输入一致', JSON.stringify(order) === JSON.stringify(want), order.join(' | '))
   check('宽规则被标为 kind=wide', r.lines.filter((l) => l.kind === 'wide').length === 2)
+}
+
+console.log('\n[8] 去重：相同行只保留第一次出现，顺序不变（三个模式共用）')
+{
+  const text = ['*.lan', '# 注释', 'time.*.com', '*.LAN', 'time.*.com', 'b.com', 'b.com', '', '# 注释'].join('\n')
+  const { lines: out, removed } = dedupeLines(text)
+  const want = ['*.lan', '# 注释', 'time.*.com', 'b.com', '', '# 注释']
+  check('删掉后出现的重复行', JSON.stringify(out) === JSON.stringify(want), JSON.stringify(out))
+  check('被删行数正确', removed === 3, String(removed))
+  check('首次出现的位置未变', out[0] === '*.lan' && out[2] === 'time.*.com')
+  check('注释与空行原样保留', out.filter((l) => l === '# 注释').length === 2 && out.includes(''))
 }
 
 console.log(failed ? `\n${failed} 个用例失败` : '\n全部用例通过')
