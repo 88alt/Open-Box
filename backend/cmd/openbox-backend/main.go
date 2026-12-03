@@ -290,10 +290,14 @@ func runCleanup(args []string) int {
 // 等 deploySvc 建好后再 Set 进去。未 Set 时 Run 返回一个明确的错误,不会静默退回旧行为。
 type deployHolder struct {
 	mu sync.Mutex
-	s  interface{ Run(context.Context) singbox.DeployResult }
+	s  interface {
+		Run(context.Context) singbox.DeployResult
+	}
 }
 
-func (h *deployHolder) Set(s interface{ Run(context.Context) singbox.DeployResult }) {
+func (h *deployHolder) Set(s interface {
+	Run(context.Context) singbox.DeployResult
+}) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.s = s

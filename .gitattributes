@@ -4,3 +4,4 @@
 *.json text eol=lf
 *.so binary
 *.gz binary
+*.go text eol=lf
