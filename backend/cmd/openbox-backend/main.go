@@ -1414,7 +1414,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 	}})
 
-	// 每日流量:后台每 10 秒读一次内核的连接快照(/connections),按天、按小时、按终端 / 节点 / 访问目标记进数据目录下的 traffic/;
+	// 每日流量:后台每 10 秒读一次内核的连接快照(/connections),按天、按小时、按终端 / 节点 / 访问目标
+	// 记进 data/openbox.sqlite 的 traffic_daily(官方同一张表,两边互相能读);
 	// 这里只读。终端名取 DHCP 租约;保留月数取档案的 traffic.keepMonths
 	var background func(ctx context.Context) func()
 	// 自动升级调度(档案里的 profile.updates.openbox):每分钟看一眼,到点才动手。
@@ -1437,8 +1438,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	var trafficSource trafficapi.Source
 	var trafficStore *traffic.Store // 恢复出厂设置要清它;创建失败时为空
-	if ts, err := traffic.Open(filepath.Join(cfg.DataDir, "traffic"), nil); err != nil {
-		log.Warn("创建流量统计目录失败,每日流量不可用", "error", err)
+	// 流量统计落在 data/openbox.sqlite 的 traffic_daily(官方同一张表)
+	if ts, err := traffic.Open(cfg.DataDir, nil); err != nil {
+		log.Warn("流量统计不可用", "error", err)
 	} else {
 		trafficSource, trafficStore = ts, ts
 		// 按当前内核取配置文件:设备跑 mihomo 时没有 config.json,写死会让这里每天报一次

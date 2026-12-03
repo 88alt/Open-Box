@@ -91,7 +91,6 @@ func TestAppFactoryReset(t *testing.T) {
 	gone := []string{
 		filepath.Join(conf, "config.json"), filepath.Join(conf, "config.prev.json"), filepath.Join(conf, "failover.json"),
 		filepath.Join(data, "cache.db"), filepath.Join(data, "rules", "list-abc.srs"), filepath.Join(data, "dns-filter", "x", "y.txt"),
-		filepath.Join(data, "traffic", "2026-10-01.json"),
 	}
 	kept := []string{filepath.Join(conf, "certs", "server.crt"), filepath.Join(conf, "certs", "server.key")}
 	for _, p := range append(append([]string{}, gone...), kept...) {

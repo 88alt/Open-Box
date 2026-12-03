@@ -59,7 +59,52 @@ const schemaSQL = `CREATE TABLE IF NOT EXISTS app_storage (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-  );`
+  );
+CREATE TABLE IF NOT EXISTS traffic_daily (
+      day TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      key TEXT NOT NULL,
+      up INTEGER NOT NULL DEFAULT 0,
+      down INTEGER NOT NULL DEFAULT 0,
+      conns INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, kind, key)
+    ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS dns_filter_hours (hour INTEGER PRIMARY KEY, queries INTEGER NOT NULL DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0, elapsed REAL NOT NULL DEFAULT 0, timed INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS dns_filter_domains (hour INTEGER, domain TEXT, count INTEGER NOT NULL, PRIMARY KEY(hour,domain));
+CREATE TABLE IF NOT EXISTS dns_filter_records (id INTEGER PRIMARY KEY, at INTEGER, domain TEXT, qtype TEXT, source TEXT, result TEXT, list TEXT, elapsed REAL, via TEXT NOT NULL DEFAULT '');
+CREATE INDEX IF NOT EXISTS dns_filter_records_at ON dns_filter_records(at);
+CREATE TABLE IF NOT EXISTS node_quality_hours(identity TEXT NOT NULL, condition TEXT NOT NULL,hour INTEGER NOT NULL,data TEXT NOT NULL,PRIMARY KEY(identity,condition,hour)) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS node_quality_last_scores (
+    scope TEXT NOT NULL, id TEXT NOT NULL, condition TEXT NOT NULL, at INTEGER NOT NULL,
+    score INTEGER NOT NULL, grade TEXT, provisional INTEGER NOT NULL,
+    PRIMARY KEY(scope,id,condition)
+  ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS bandwidth_samples (
+      identity TEXT NOT NULL,
+      at INTEGER NOT NULL,
+      mbps REAL NOT NULL,
+      failed INTEGER NOT NULL,
+      lower_bound INTEGER NOT NULL,
+      PRIMARY KEY(identity, at)
+    ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS bandwidth_samples_by_time ON bandwidth_samples(at);
+CREATE TABLE IF NOT EXISTS bandwidth_history_bindings (
+      node TEXT NOT NULL,
+      identity TEXT NOT NULL,
+      PRIMARY KEY(node, identity)
+    ) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS main_traffic_cross (
+      day TEXT NOT NULL,
+      hour INTEGER NOT NULL,
+      client TEXT NOT NULL,
+      node TEXT NOT NULL,
+      host TEXT NOT NULL,
+      up INTEGER NOT NULL DEFAULT 0,
+      down INTEGER NOT NULL DEFAULT 0,
+      conns INTEGER NOT NULL DEFAULT 0,
+      direct INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, hour, client, node, host)
+    ) WITHOUT ROWID;`
 
 // withDB 开一个连接执行 fn,返回前一定关掉。
 func withDB(dir string, fn func(*sql.DB) error) error {
@@ -89,8 +134,11 @@ func withDB(dir string, fn func(*sql.DB) error) error {
 	needSchema := !schemaOK[p]
 	sqlMu.Unlock()
 	if needSchema {
-		if _, err := db.Exec(schemaSQL); err != nil {
-			return fmt.Errorf("store: 建表失败: %w", err)
+		// modernc 驱动一次 Exec 只跑第一条语句,所以按分号拆开逐条建
+		for _, stmt := range splitStatements(schemaSQL) {
+			if _, err := db.Exec(stmt); err != nil {
+				return fmt.Errorf("store: 建表失败: %w", err)
+			}
 		}
 		sqlMu.Lock()
 		schemaOK[p] = true
@@ -102,6 +150,21 @@ func withDB(dir string, fn func(*sql.DB) error) error {
 // Close 兼容旧调用点:短连接不常驻,这里没有需要释放的东西。
 // 保留它是为了让进程退出时的 defer 不必改。
 func Close() error { return nil }
+
+// splitStatements 按分号把建表脚本拆成单条语句(忽略空白与空语句)。
+func splitStatements(script string) []string {
+	var out []string
+	for _, part := range strings.Split(script, ";") {
+		if t := strings.TrimSpace(part); t != "" {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+// WithDB 给需要直接读写官方表的包用(流量、DNS 过滤、节点质量)。
+// 连接是短生命周期的:fn 返回后立即关闭,不长期持有文件句柄。
+func WithDB(dir string, fn func(*sql.DB) error) error { return withDB(dir, fn) }
 
 // storageKey 把内部 name 映射成上游的 key。
 func storageKey(name string) string {

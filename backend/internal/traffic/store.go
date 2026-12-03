@@ -1,28 +1,11 @@
-// Package traffic 记「每日流量」:从内核的连接快照里按天、按小时统计,按终端 / 节点 / 访问目标三个维度拆开,
-// 供 /api/openbox/traffic/{month,day,drill,usage} 读。
-//
-// 自己的设计,依据前端 OpenboxTrafficMonth / OpenboxTrafficDay / OpenboxTrafficDrill / OpenboxTrafficUsage 的类型和字段注释,
-// 以及 sing-box 官方 Clash API 的 /connections(chains[0] 是实际出口、末项是路由选中的组;uploadTotal / downloadTotal 是内核累计总量),
-// 没有参照上游。
-//
-// 存储(D6:JSON 文件 + 原子写):数据目录下 traffic/,每天两个文件加一份索引——
-//   - YYYY-MM-DD.json:这一天的 24 个小时合计,和一张「终端 × 节点 × 访问目标」的三维表(键用 \x1f 连接)。三个维度的列表、
-//     钻取都由这张表聚合出来,所以「不统计直连」时能把走直连出站的部分整块扣掉。
-//   - YYYY-MM-DD.hours.json:每个小时各自的三维表,只留最近 HourKeepDays 天(看某个小时的明细用)。
-//   - index.json:每天的合计和文件大小(月视图、占用估算只读它),以及配置里 direct 类型出站的名字。
-//
-// 总量取自内核的累计总量(含已经关掉的短连接),三维表来自各连接的增量,所以「总量 − 各节点之和」就是没采样到的短连接。
-// 超过 CollapseAfterDays 天的日子只保留访问量最大的 keepHosts 个访问目标,其余合并成「其他」;超过保留月数的整天删除。
 package traffic
 
 import (
+	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
-	"sort"
-	"strings"
 	"sync"
 	"time"
 
@@ -34,16 +17,18 @@ const (
 	HourKeepDays = 7
 	// CollapseAfterDays 是超过这么多天的日子合并冷门访问目标。
 	CollapseAfterDays = 30
-	// OtherLabel 是被合并的访问目标、以及放不下的新条目的名字。
+	// OtherLabel 是被合并的访问目标的名字。
 	OtherLabel = "其他"
 
-	keepHosts       = 200
-	maxDayEntries   = 30000 // 一天的三维表最多这么多条
-	maxHourEntries  = 5000  // 一个小时的三维表最多这么多条
-	sep             = "\x1f"
+	keepHosts = 200 // 一天最多留这么多个访问目标,其余并到「其他」
+
 	dayLayout       = "2006-01-02"
-	indexName       = "index.json"
 	defaultKeepMths = 12
+
+	// 官方 traffic_daily.kind 的三个取值(二进制里就是这么写的)。
+	kindTotal = "total"
+	kindNode  = "node"
+	kindHost  = "host"
 )
 
 // Counter 是一组计数。Up = 发往外网的字节(出口),Down = 收到的字节(入口)。
@@ -54,40 +39,6 @@ type Counter struct {
 }
 
 func (c *Counter) add(o Counter) { c.Up += o.Up; c.Down += o.Down; c.Conns += o.Conns }
-func (c Counter) sub(o Counter) Counter {
-	return Counter{Up: c.Up - o.Up, Down: c.Down - o.Down, Conns: c.Conns - o.Conns}
-}
-func (c Counter) bytes() int64 { return c.Up + c.Down }
-
-// hourTotal 是一个小时的合计;Direct 是其中走直连出站的部分。
-type hourTotal struct {
-	Total  Counter `json:"t"`
-	Direct Counter `json:"x"`
-}
-
-type table map[string]*Counter
-
-// dayFile 是 YYYY-MM-DD.json 的内容。
-type dayFile struct {
-	Day       string        `json:"day"`
-	Collapsed bool          `json:"collapsed,omitempty"`
-	Hours     [24]hourTotal `json:"hours"`
-	Table     table         `json:"table"`
-}
-
-// DayMeta 是索引里一天的摘要。
-type DayMeta struct {
-	Bytes     int64   `json:"bytes"`
-	HourBytes int64   `json:"hourBytes,omitempty"`
-	Rows      int     `json:"rows"`
-	Total     Counter `json:"total"`
-	Direct    Counter `json:"direct"`
-}
-
-type indexFile struct {
-	Days       map[string]*DayMeta `json:"days"`
-	DirectTags []string            `json:"directTags,omitempty"`
-}
 
 // Item 是一次采样里某个(终端,节点,访问目标)的增量。
 type Item struct {
@@ -109,182 +60,211 @@ type InputError struct{ Msg string }
 func (e *InputError) Error() string { return e.Msg }
 
 // Store 是每日流量的存储。所有方法并发安全。
+//
+// 数据落在 data/openbox.sqlite 的两处:
+//   - traffic_daily:官方的表,只记 total / node / host 三个维度(官方就这三样);
+//   - main_traffic_cross:main 自己的表,记「终端×节点×访问目标」的交叉,
+//     官方的三张表拼不出来,但面板的「下钻」要靠它。
+//
+// 两张表在同一个库里,官方的那三行官方版本照常读得到。
 type Store struct {
 	dir string
 	now func() time.Time
 
-	mu       sync.Mutex
-	idx      indexFile
-	cur      *dayFile
-	curHours map[int]table
-	dirtyDay bool
-	dirtyHrs bool
+	mu         sync.Mutex
+	directTags []string
 }
 
-// Open 打开(必要时创建)目录 dir 下的流量库。now 为空用 time.Now(按本机时区分天)。
+// Open 打开 dir 下的库。now 为空用 time.Now(按本机时区分天)。
 func Open(dir string, now func() time.Time) (*Store, error) {
 	if now == nil {
 		now = time.Now
 	}
-	if err := os.MkdirAll(dir, 0o700); err != nil {
-		return nil, fmt.Errorf("创建流量目录失败: %w", err)
-	}
-	s := &Store{dir: dir, now: now, idx: indexFile{Days: map[string]*DayMeta{}}}
-	if b, err := os.ReadFile(filepath.Join(dir, indexName)); err == nil {
-		if json.Unmarshal(b, &s.idx) != nil || s.idx.Days == nil {
-			s.idx = indexFile{Days: map[string]*DayMeta{}} // 索引坏了不影响记新数据;旧日子读不到月视图,但文件还在
+	s := &Store{dir: dir, now: now}
+	// 确认表可读写(store 包已建好)
+	err := store.WithDB(dir, func(db *sql.DB) error {
+		var one int
+		e := db.QueryRow(`SELECT 1 FROM traffic_daily LIMIT 1`).Scan(&one)
+		if errors.Is(e, sql.ErrNoRows) {
+			return nil
 		}
+		return e
+	})
+	if err != nil {
+		return nil, fmt.Errorf("流量库不可用: %w", err)
 	}
+	s.loadDirectTags()
 	return s, nil
 }
 
-// ---- 写 ----
+func (s *Store) exec(fn func(*sql.DB) error) error { return store.WithDB(s.dir, fn) }
 
 // Record 把一次采样的增量记进 now 所在的那天、那个小时。
+// 官方表用 UPSERT 累加(与官方同一条语句),所以并发的另一次采样不会互相覆盖。
 func (s *Store) Record(now time.Time, d Delta) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	day := now.Format(dayLayout)
-	if err := s.useDay(day); err != nil {
-		return err
-	}
-	h := now.Hour()
-	ht := &s.cur.Hours[h]
-	ht.Total.add(Counter{Up: d.Up, Down: d.Down, Conns: d.Conns})
+	hour := day + "@" + twoDigit(now.Hour())
 	if len(d.DirectTags) > 0 {
-		s.idx.DirectTags = append([]string(nil), d.DirectTags...)
+		s.mu.Lock()
+		s.directTags = append([]string(nil), d.DirectTags...)
+		s.mu.Unlock()
+		// 直连出站名要跨重启保留,否则重开后「已排除直连」的标注就丢了
+		_ = s.saveDirectTags(d.DirectTags)
 	}
-	hours := s.curHours[h]
-	if hours == nil {
-		hours = table{}
-		s.curHours[h] = hours
+
+	type row struct {
+		day, kind, key  string
+		up, down, conns int64
 	}
+	var rows []row
+	add := func(day, kind, key string, c Counter) {
+		rows = append(rows, row{day, kind, key, c.Up, c.Down, c.Conns})
+	}
+	if d.Up != 0 || d.Down != 0 || d.Conns != 0 {
+		t := Counter{Up: d.Up, Down: d.Down, Conns: d.Conns}
+		add(day, kindTotal, "", t)
+		add(hour, kindTotal, "", t)
+	}
+	nodeAcc, hostAcc := map[string]Counter{}, map[string]Counter{}
 	for _, it := range d.Items {
 		c := Counter{Up: it.Up, Down: it.Down, Conns: it.Conns}
-		if it.Direct {
-			ht.Direct.add(c)
+		if it.Node != "" {
+			e := nodeAcc[it.Node]
+			e.add(c)
+			nodeAcc[it.Node] = e
 		}
-		addEntry(s.cur.Table, it.Client, it.Node, it.Host, c, maxDayEntries)
-		addEntry(hours, it.Client, it.Node, it.Host, c, maxHourEntries)
-	}
-	s.dirtyDay, s.dirtyHrs = true, true
-	return nil
-}
-
-func addEntry(t table, client, node, host string, c Counter, limit int) {
-	key := client + sep + node + sep + host
-	if _, ok := t[key]; !ok && len(t) >= limit {
-		key = client + sep + node + sep + OtherLabel
-	}
-	e := t[key]
-	if e == nil {
-		e = &Counter{}
-		t[key] = e
-	}
-	e.add(c)
-}
-
-// useDay 保证内存里的「当天」是 day:换天时先把旧的落盘,再读新的那天(已有文件就接着记)。
-func (s *Store) useDay(day string) error {
-	if s.cur != nil && s.cur.Day == day {
-		return nil
-	}
-	if s.cur != nil {
-		if err := s.flushLocked(); err != nil {
-			return err
+		if it.Host != "" {
+			e := hostAcc[truncKey(it.Host)]
+			e.add(c)
+			hostAcc[truncKey(it.Host)] = e
 		}
 	}
-	d, hrs, err := s.loadDayLocked(day)
-	if err != nil {
-		return err
+	for k, c := range nodeAcc {
+		add(day, kindNode, k, c)
+		add(hour, kindNode, k, c)
 	}
-	if d == nil {
-		d = &dayFile{Day: day, Table: table{}}
+	for k, c := range hostAcc {
+		add(day, kindHost, k, c)
+		add(hour, kindHost, k, c)
 	}
-	if hrs == nil {
-		hrs = map[int]table{}
-	}
-	s.cur, s.curHours = d, hrs
-	return nil
-}
 
-// Flush 把有改动的当天写盘(原子写)。
-func (s *Store) Flush() error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.flushLocked()
-}
-
-func (s *Store) flushLocked() error {
-	if s.cur == nil || !s.dirtyDay && !s.dirtyHrs {
-		return nil
-	}
-	meta := s.idx.Days[s.cur.Day]
-	if meta == nil {
-		meta = &DayMeta{}
-		s.idx.Days[s.cur.Day] = meta
-	}
-	b, err := json.Marshal(s.cur)
-	if err != nil {
-		return err
-	}
-	if err := store.WriteFileAtomic(s.dayPath(s.cur.Day), b, 0o600); err != nil {
-		return fmt.Errorf("写流量文件失败: %w", err)
-	}
-	meta.Bytes, meta.Rows = int64(len(b)), len(s.cur.Table)
-	meta.Total, meta.Direct = sumHours(s.cur, nil)
-	if len(s.curHours) > 0 {
-		hb, err := json.Marshal(s.curHours)
+	return s.exec(func(db *sql.DB) error {
+		tx, err := db.BeginTx(context.Background(), nil)
 		if err != nil {
 			return err
 		}
-		if err := store.WriteFileAtomic(s.hoursPath(s.cur.Day), hb, 0o600); err != nil {
-			return fmt.Errorf("写流量小时明细失败: %w", err)
+		defer func() { _ = tx.Rollback() }()
+		if len(rows) > 0 {
+			// 官方用的就是这条:已有行累加,没有就插入
+			const q = `INSERT INTO traffic_daily (day, kind, key, up, down, conns)
+VALUES (?, ?, ?, ?, ?, ?)
+ON CONFLICT(day, kind, key) DO UPDATE SET
+up = up + excluded.up,
+down = down + excluded.down,
+conns = conns + excluded.conns`
+			stmt, err := tx.PrepareContext(context.Background(), q)
+			if err != nil {
+				return err
+			}
+			for _, r := range rows {
+				if _, err := stmt.ExecContext(context.Background(), r.day, r.kind, r.key, r.up, r.down, r.conns); err != nil {
+					stmt.Close()
+					return err
+				}
+			}
+			stmt.Close()
 		}
-		meta.HourBytes = int64(len(hb))
-		for _, t := range s.curHours {
-			meta.Rows += len(t)
+		if len(d.Items) > 0 {
+			const cq = `INSERT INTO main_traffic_cross (day, hour, client, node, host, up, down, conns, direct)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+ON CONFLICT(day, hour, client, node, host) DO UPDATE SET
+up = up + excluded.up,
+down = down + excluded.down,
+conns = conns + excluded.conns,
+direct = MAX(direct, excluded.direct)`
+			stmt, err := tx.PrepareContext(context.Background(), cq)
+			if err != nil {
+				return err
+			}
+			hourNum := now.Hour()
+			for _, it := range d.Items {
+				dv := 0
+				if it.Direct {
+					dv = 1
+				}
+				if _, err := stmt.ExecContext(context.Background(), day, hourNum, it.Client, it.Node, truncKey(it.Host), it.Up, it.Down, it.Conns, dv); err != nil {
+					stmt.Close()
+					return err
+				}
+			}
+			stmt.Close()
 		}
-	}
-	s.dirtyDay, s.dirtyHrs = false, false
-	return s.saveIndexLocked()
+		return tx.Commit()
+	})
 }
 
-func (s *Store) saveIndexLocked() error {
-	b, err := json.Marshal(s.idx)
-	if err != nil {
+// saveDirectTags 把直连出站名存进 app_storage(与官方同一个库)。
+func (s *Store) saveDirectTags(tags []string) error {
+	return s.exec(func(db *sql.DB) error {
+		b, err := json.Marshal(tags)
+		if err != nil {
+			return err
+		}
+		_, err = db.Exec(`INSERT INTO app_storage(key, value, updated_at) VALUES('openbox/traffic-direct-tags', ?, CURRENT_TIMESTAMP)
+ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`, string(b))
 		return err
-	}
-	return store.WriteFileAtomic(filepath.Join(s.dir, indexName), b, 0o600)
+	})
 }
 
-// Reset 清空全部流量统计:删掉目录里所有 .json(每天的合计、小时明细、索引),并丢掉内存里还没落盘的数据,
-// 之后采样从空库接着记。内存先清,所以删文件失败时后台的落盘也不会把旧数据写回去;删不掉的文件合成一个 error 返回。
-// 用于恢复出厂设置。
+// loadDirectTags 读回直连出站名。读不到就留空。
+func (s *Store) loadDirectTags() {
+	var raw string
+	err := s.exec(func(db *sql.DB) error {
+		return db.QueryRow(`SELECT value FROM app_storage WHERE key='openbox/traffic-direct-tags'`).Scan(&raw)
+	})
+	if err != nil || raw == "" {
+		return
+	}
+	var tags []string
+	if json.Unmarshal([]byte(raw), &tags) != nil {
+		return
+	}
+	s.mu.Lock()
+	s.directTags = tags
+	s.mu.Unlock()
+}
+
+// truncKey 把过长的访问目标截断,避免一条怪域名把库撑大。
+func truncKey(k string) string {
+	const max = 250
+	if len(k) > max {
+		return k[:max]
+	}
+	return k
+}
+
+func twoDigit(v int) string {
+	return string(rune('0'+v/10)) + string(rune('0'+v%10))
+}
+
+// Flush 是兼容用的空操作:每次 Record 都直接写库。
+func (s *Store) Flush() error { return nil }
+
+// Reset 清空全部流量统计(用于恢复出厂设置)。
 func (s *Store) Reset() error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.idx = indexFile{Days: map[string]*DayMeta{}}
-	s.cur, s.curHours = nil, nil
-	s.dirtyDay, s.dirtyHrs = false, false
-	entries, err := os.ReadDir(s.dir)
-	if err != nil {
-		return fmt.Errorf("读取流量目录失败: %w", err)
-	}
-	var errs []error
-	for _, e := range entries {
-		if e.IsDir() || !strings.HasSuffix(e.Name(), ".json") {
-			continue
+	s.directTags = nil
+	s.mu.Unlock()
+	return s.exec(func(db *sql.DB) error {
+		if _, err := db.Exec(`DELETE FROM traffic_daily`); err != nil {
+			return err
 		}
-		if err := os.Remove(filepath.Join(s.dir, e.Name())); err != nil && !errors.Is(err, os.ErrNotExist) {
-			errs = append(errs, err)
-		}
-	}
-	return errors.Join(errs...)
+		_, err := db.Exec(`DELETE FROM main_traffic_cross`)
+		return err
+	})
 }
 
-// Maintain 做每天一次的清理:删掉超过 keepMonths 个月的日子、超过 HourKeepDays 天的小时明细,
-// 并把超过 CollapseAfterDays 天的日子合并冷门访问目标。keepMonths <= 0 按 12 个月。
+// Maintain 做每天一次的清理:删掉超过 keepMonths 个月的日子、超过 HourKeepDays 天的小时明细。
 func (s *Store) Maintain(now time.Time, keepMonths int) error {
 	if keepMonths <= 0 {
 		keepMonths = defaultKeepMths
@@ -292,146 +272,293 @@ func (s *Store) Maintain(now time.Time, keepMonths int) error {
 	if keepMonths > 36 {
 		keepMonths = 36
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if err := s.flushLocked(); err != nil {
-		return err
-	}
-	today := now.Format(dayLayout)
 	cutDel := now.AddDate(0, -keepMonths, 0).Format(dayLayout)
 	cutHours := now.AddDate(0, 0, -HourKeepDays).Format(dayLayout)
-	cutCollapse := now.AddDate(0, 0, -CollapseAfterDays).Format(dayLayout)
-	var firstErr error
-	note := func(err error) {
-		if err != nil && !errors.Is(err, os.ErrNotExist) && firstErr == nil {
-			firstErr = err
+	return s.exec(func(db *sql.DB) error {
+		if _, err := db.Exec(`DELETE FROM main_traffic_cross WHERE day < ?`, cutDel); err != nil {
+			return err
 		}
-	}
-	for day, meta := range s.idx.Days {
-		switch {
-		case day < cutDel:
-			note(os.Remove(s.dayPath(day)))
-			note(os.Remove(s.hoursPath(day)))
-			delete(s.idx.Days, day)
-			continue
-		case day < cutHours && meta.HourBytes > 0:
-			note(os.Remove(s.hoursPath(day)))
-			meta.HourBytes = 0
+		if _, err := db.Exec(`DELETE FROM traffic_daily WHERE day < ?`, cutDel); err != nil {
+			return err
 		}
-		if day < cutCollapse && day != today {
-			note(s.collapseLocked(day, meta))
+		// 小时行:YYYY-MM-DD@HH。早于 cutHours 那天的整批删掉
+		if _, err := db.Exec(`DELETE FROM traffic_daily WHERE instr(day, '@') > 0 AND substr(day, 1, 10) < ?`, cutHours); err != nil {
+			return err
 		}
-	}
-	if s.cur != nil && s.cur.Day < cutHours {
-		s.curHours = map[int]table{}
-	}
-	note(s.saveIndexLocked())
-	return firstErr
+		if _, err := db.Exec(`DELETE FROM main_traffic_cross WHERE day < ?`, cutHours); err != nil {
+			return err
+		}
+		// 超过 CollapseAfterDays 天的整日数据:访问目标太多就合并到「其他」
+		cutCollapse := now.AddDate(0, 0, -CollapseAfterDays).Format(dayLayout)
+		days, err := s.daysOf("")
+		if err != nil {
+			return err
+		}
+		today := now.Format(dayLayout)
+		for _, d := range days {
+			if d >= cutCollapse || d == today {
+				continue
+			}
+			if err := collapseDay(db, d); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
 }
 
-// collapseLocked 把一天里访问量排在 keepHosts 名之后的访问目标合并成「其他」。已合并过的不再动。
-func (s *Store) collapseLocked(day string, meta *DayMeta) error {
-	d, _, err := s.loadDayLocked(day)
-	if err != nil || d == nil || d.Collapsed {
+// collapseDay 把一天的访问目标里排在 keepHosts 之后的合并成「其他」。
+// 已经有「其他」这一行的日子不再动(说明合并过了)。
+func collapseDay(db *sql.DB, day string) error {
+	var has int
+	if err := db.QueryRow(`SELECT COUNT(*) FROM traffic_daily WHERE day = ? AND kind = 'host' AND key = ?`,
+		day, OtherLabel).Scan(&has); err != nil {
 		return err
 	}
-	byHost := map[string]int64{}
-	for k, c := range d.Table {
-		byHost[splitKey(k)[2]] += c.bytes()
+	if has > 0 {
+		return nil
 	}
-	d.Collapsed = true
-	if len(byHost) > keepHosts {
-		hosts := make([]string, 0, len(byHost))
-		for h := range byHost {
-			hosts = append(hosts, h)
-		}
-		sort.Slice(hosts, func(i, j int) bool {
-			if byHost[hosts[i]] != byHost[hosts[j]] {
-				return byHost[hosts[i]] > byHost[hosts[j]]
-			}
-			return hosts[i] < hosts[j]
-		})
-		keep := map[string]bool{OtherLabel: true}
-		for _, h := range hosts[:keepHosts] {
-			keep[h] = true
-		}
-		merged := table{}
-		for k, c := range d.Table {
-			p := splitKey(k)
-			if !keep[p[2]] {
-				p[2] = OtherLabel
-			}
-			addEntry(merged, p[0], p[1], p[2], *c, int(^uint(0)>>1))
-		}
-		d.Table = merged
-	}
-	b, err := json.Marshal(d)
+	rows, err := db.Query(`SELECT key, up, down, conns FROM traffic_daily
+WHERE day = ? AND kind = 'host' ORDER BY (up + down) DESC, key`, day)
 	if err != nil {
 		return err
 	}
-	if err := store.WriteFileAtomic(s.dayPath(day), b, 0o600); err != nil {
+	type hr struct {
+		key             string
+		up, down, conns int64
+	}
+	var all []hr
+	for rows.Next() {
+		var h hr
+		if err := rows.Scan(&h.key, &h.up, &h.down, &h.conns); err != nil {
+			rows.Close()
+			return err
+		}
+		all = append(all, h)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
 		return err
 	}
-	meta.Bytes, meta.Rows = int64(len(b)), len(d.Table)
-	return nil
+	if len(all) <= keepHosts {
+		return nil
+	}
+	var ou, od, oc int64
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	for _, h := range all[keepHosts:] {
+		ou += h.up
+		od += h.down
+		oc += h.conns
+		if _, err := tx.Exec(`DELETE FROM traffic_daily WHERE day = ? AND kind = 'host' AND key = ?`, day, h.key); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.Exec(`INSERT INTO traffic_daily (day, kind, key, up, down, conns) VALUES (?, 'host', ?, ?, ?, ?)
+ON CONFLICT(day, kind, key) DO UPDATE SET up = up + excluded.up, down = down + excluded.down, conns = conns + excluded.conns`,
+		day, OtherLabel, ou, od, oc); err != nil {
+		return err
+	}
+	return tx.Commit()
 }
 
-// ---- 文件 ----
+// ---- 读 ----
 
-func (s *Store) dayPath(day string) string   { return filepath.Join(s.dir, day+".json") }
-func (s *Store) hoursPath(day string) string { return filepath.Join(s.dir, day+".hours.json") }
+// loadTable 读某天(或某小时)某个 kind 的全部行:key → 计数。
+func (s *Store) loadTable(day, kind string) (map[string]Counter, error) {
+	out := map[string]Counter{}
+	err := s.exec(func(db *sql.DB) error {
+		rows, err := db.QueryContext(context.Background(),
+			`SELECT key, up, down, conns FROM traffic_daily WHERE day = ? AND kind = ?`, day, kind)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var k string
+			var c Counter
+			if err := rows.Scan(&k, &c.Up, &c.Down, &c.Conns); err != nil {
+				return err
+			}
+			out[k] = c
+		}
+		return rows.Err()
+	})
+	return out, err
+}
+
+// totalOf 读某天(或某小时)的 total 行。
+func (s *Store) totalOf(day string) (Counter, error) {
+	var c Counter
+	err := s.exec(func(db *sql.DB) error {
+		return db.QueryRowContext(context.Background(),
+			`SELECT up, down, conns FROM traffic_daily WHERE day = ? AND kind = 'total' AND key = ''`,
+			day).Scan(&c.Up, &c.Down, &c.Conns)
+	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return Counter{}, nil
+	}
+	return c, err
+}
+
+// daysOf 列出所有有整日数据的日期(不含小时行),按时间升序。prefix 是 YYYY-MM 或空。
+func (s *Store) daysOf(prefix string) ([]string, error) {
+	var out []string
+	err := s.exec(func(db *sql.DB) error {
+		rows, err := db.QueryContext(context.Background(),
+			`SELECT DISTINCT day FROM traffic_daily
+WHERE instr(day, '@') = 0 AND day LIKE ?
+ORDER BY day`, prefix+"%")
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var d string
+			if err := rows.Scan(&d); err != nil {
+				return err
+			}
+			out = append(out, d)
+		}
+		return rows.Err()
+	})
+	return out, err
+}
+
+// hoursOf 读某天的 24 小时总量。
+func (s *Store) hoursOf(day string) ([24]Counter, error) {
+	var out [24]Counter
+	err := s.exec(func(db *sql.DB) error {
+		rows, err := db.QueryContext(context.Background(),
+			`SELECT day, up, down, conns FROM traffic_daily
+WHERE day > ? AND day < ? AND kind = 'total' AND instr(day, '@') > 0`,
+			day+" ", day+"A")
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var d string
+			var c Counter
+			if err := rows.Scan(&d, &c.Up, &c.Down, &c.Conns); err != nil {
+				return err
+			}
+			if h, ok := hourOf(d); ok {
+				e := out[h]
+				e.add(c)
+				out[h] = e
+			}
+		}
+		return rows.Err()
+	})
+	return out, err
+}
+
+// hourOf 从 2026-11-28@14 里取出 14。
+func hourOf(day string) (int, bool) {
+	i := -1
+	for j := 0; j < len(day); j++ {
+		if day[j] == '@' {
+			i = j
+			break
+		}
+	}
+	if i < 0 || i+1 >= len(day) || i+3 < len(day) {
+		return 0, false
+	}
+	h := 0
+	for _, r := range day[i+1:] {
+		if r < '0' || r > '9' {
+			return 0, false
+		}
+		h = h*10 + int(r-'0')
+	}
+	if h < 0 || h > 23 {
+		return 0, false
+	}
+	return h, true
+}
+
+// crossRows 读某天交叉表里满足条件的行,并按 by 维度汇总。
+// 过滤条件里空串表示「不限」。
+func (s *Store) crossRows(day string, hour *int, client, node, host, by string, skipDirect bool) (map[string]Counter, error) {
+	out := map[string]Counter{}
+	var col string
+	switch by {
+	case dimClient:
+		col = "client"
+	case dimNode:
+		col = "node"
+	default:
+		col = "host"
+	}
+	q := `SELECT ` + col + ` AS k, up, down, conns FROM main_traffic_cross WHERE day = ?`
+	args := []any{day}
+	if hour != nil {
+		q += " AND hour = ?"
+		args = append(args, *hour)
+	}
+	if client != "" {
+		q += " AND client = ?"
+		args = append(args, client)
+	}
+	if node != "" {
+		q += " AND node = ?"
+		args = append(args, node)
+	}
+	if host != "" {
+		q += " AND host = ?"
+		args = append(args, host)
+	}
+	if skipDirect {
+		q += " AND direct = 0"
+	}
+	err := s.exec(func(db *sql.DB) error {
+		rows, err := db.QueryContext(context.Background(), q+" ORDER BY (up+down) DESC, k", args...)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var k string
+			var c Counter
+			if err := rows.Scan(&k, &c.Up, &c.Down, &c.Conns); err != nil {
+				return err
+			}
+			e := out[k]
+			e.add(c)
+			out[k] = e
+		}
+		return rows.Err()
+	})
+	return out, err
+}
 
 func validDay(day string) bool {
 	t, err := time.Parse(dayLayout, day)
 	return err == nil && t.Format(dayLayout) == day
 }
 
-// loadDayLocked 读一天的两个文件;文件不存在返回 nil。当天直接取内存里的(含还没落盘的部分)。
-func (s *Store) loadDayLocked(day string) (*dayFile, map[int]table, error) {
-	if s.cur != nil && s.cur.Day == day {
-		return s.cur, s.curHours, nil
+// directSet 返回哪些出站被当成「直连」。
+func (s *Store) directSet() map[string]bool {
+	m := map[string]bool{}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, t := range s.directTags {
+		m[t] = true
 	}
-	if !validDay(day) {
-		return nil, nil, &InputError{"日期格式不对,要写成 YYYY-MM-DD"}
-	}
-	b, err := os.ReadFile(s.dayPath(day))
-	if errors.Is(err, os.ErrNotExist) {
-		return nil, nil, nil
-	}
-	if err != nil {
-		return nil, nil, err
-	}
-	var d dayFile
-	if err := json.Unmarshal(b, &d); err != nil {
-		return nil, nil, fmt.Errorf("流量文件 %s 损坏: %w", day, err)
-	}
-	if d.Table == nil {
-		d.Table = table{}
-	}
-	var hrs map[int]table
-	if hb, err := os.ReadFile(s.hoursPath(day)); err == nil {
-		if json.Unmarshal(hb, &hrs) != nil {
-			hrs = nil // 小时明细坏了只当没有
-		}
-	}
-	return &d, hrs, nil
+	return m
 }
 
-func splitKey(k string) [3]string {
-	p := strings.SplitN(k, sep, 3)
-	var out [3]string
-	copy(out[:], p)
-	return out
-}
-
-// sumHours 合计一天(hour 为空)或某个小时,返回总量和其中走直连的部分。
-func sumHours(d *dayFile, hour *int) (total, direct Counter) {
-	for h := range d.Hours {
-		if hour != nil && *hour != h {
-			continue
-		}
-		total.add(d.Hours[h].Total)
-		direct.add(d.Hours[h].Direct)
+// directTag 是接口要显示的那个直连出站名。
+func (s *Store) directTag() string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.directTags) > 0 {
+		return s.directTags[0]
 	}
-	return
+	return "direct"
 }

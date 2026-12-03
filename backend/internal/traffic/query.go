@@ -1,9 +1,12 @@
 package traffic
 
 import (
+	"context"
+	"database/sql"
 	"net/netip"
 	"regexp"
 	"sort"
+	"strings"
 )
 
 // Row 对应前端 OpenboxTrafficRow(Name、Self 由接口层补)。
@@ -122,20 +125,7 @@ const (
 	dimHost   = "host"
 )
 
-func (s *Store) directSet() map[string]bool {
-	m := map[string]bool{}
-	for _, t := range s.idx.DirectTags {
-		m[t] = true
-	}
-	return m
-}
-
-func (s *Store) directTag() string {
-	if len(s.idx.DirectTags) > 0 {
-		return s.idx.DirectTags[0]
-	}
-	return "direct"
-}
+var _ = sql.ErrNoRows
 
 // Month 返回一个月里每天的合计。month 为空是本月;没有数据的日子不列。
 func (s *Store) Month(month string, countDirect bool) (MonthResult, error) {
@@ -146,28 +136,33 @@ func (s *Store) Month(month string, countDirect bool) (MonthResult, error) {
 	if !monthRe.MatchString(month) {
 		return MonthResult{}, &InputError{"month 要写成 YYYY-MM"}
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	res := MonthResult{Month: month, Today: now.Format(dayLayout), Days: []DaySummary{}, Direct: DirectInfo{Excluded: !countDirect, Tag: s.directTag()}}
-	metas := map[string]DayMeta{}
-	for day, m := range s.idx.Days {
-		if len(day) == 10 && day[:7] == month {
-			metas[day] = *m
+	res := MonthResult{
+		Month: month, Today: now.Format(dayLayout), Days: []DaySummary{},
+		Direct: DirectInfo{Excluded: !countDirect, Tag: s.directTag()},
+	}
+	days, err := s.daysOf(month)
+	if err != nil {
+		return MonthResult{}, err
+	}
+	for _, d := range days {
+		c, err := s.totalOf(d)
+		if err != nil {
+			return MonthResult{}, err
 		}
-	}
-	if s.cur != nil && len(s.cur.Day) == 10 && s.cur.Day[:7] == month { // 当天以内存为准(还没落盘的部分也算)
-		t, d := sumHours(s.cur, nil)
-		metas[s.cur.Day] = DayMeta{Total: t, Direct: d}
-	}
-	for day, m := range metas {
-		t := m.Total
 		if !countDirect {
-			t = t.sub(m.Direct)
+			var sub Counter
+			sub, err = s.directOf(d, nil)
+			if err != nil {
+				return MonthResult{}, err
+			}
+			c.Up -= sub.Up
+			c.Down -= sub.Down
+			c.Conns -= sub.Conns
 		}
-		if t.Up == 0 && t.Down == 0 && t.Conns == 0 {
+		if c.Up == 0 && c.Down == 0 && c.Conns == 0 {
 			continue
 		}
-		res.Days = append(res.Days, DaySummary{Day: day, Up: t.Up, Down: t.Down, Conns: t.Conns})
+		res.Days = append(res.Days, DaySummary{Day: d, Up: c.Up, Down: c.Down, Conns: c.Conns})
 	}
 	sort.Slice(res.Days, func(i, j int) bool { return res.Days[i].Day < res.Days[j].Day })
 	for _, d := range res.Days {
@@ -182,85 +177,49 @@ func (s *Store) Month(month string, countDirect bool) (MonthResult, error) {
 	return res, nil
 }
 
-// view 是读一天(或其中某个小时)时用的数据视图。
-type view struct {
-	total Counter
-	tbl   table
-	hours [24]hourTotal
+// directOf 算出某天(或某小时)里走直连出站的部分,用来在「不统计直连」时扣掉。
+func (s *Store) directOf(day string, hour *int) (Counter, error) {
+	var c Counter
+	q := `SELECT COALESCE(SUM(up),0), COALESCE(SUM(down),0), COALESCE(SUM(conns),0)
+FROM main_traffic_cross WHERE day = ? AND direct = 1`
+	args := []any{day}
+	if hour != nil {
+		q += " AND hour = ?"
+		args = append(args, *hour)
+	}
+	err := s.exec(func(db *sql.DB) error {
+		return db.QueryRowContext(context.Background(), q, args...).Scan(&c.Up, &c.Down, &c.Conns)
+	})
+	return c, err
 }
 
-func (s *Store) viewLocked(day string, hour *int, countDirect bool) (*view, error) {
-	if hour != nil && (*hour < 0 || *hour > 23) {
-		return nil, &InputError{"hour 要在 0 到 23 之间"}
-	}
-	d, hrs, err := s.loadDayLocked(day)
+// rowsOfKind 从官方 traffic_daily 取某个维度的榜单(整日)。
+// 节点与访问目标用这份:官方的合并(超过 keepHosts 的目标并到「其他」)就作用在这张表上。
+func (s *Store) rowsOfKind(day, kind string, limit int) ([]Row, error) {
+	m, err := s.loadTable(day, kind)
 	if err != nil {
 		return nil, err
 	}
-	v := &view{tbl: table{}}
-	if d == nil {
-		return v, nil
-	}
-	v.hours = d.Hours
-	t, dir := sumHours(d, hour)
-	v.total = t
-	if !countDirect {
-		v.total = t.sub(dir)
-	}
-	if hour != nil {
-		v.tbl = hrs[*hour]
-	} else {
-		v.tbl = d.Table
-	}
-	return v, nil
-}
-
-// each 遍历表里的条目,「不统计直连」时跳过走直连出站的。
-func (s *Store) each(v *view, countDirect bool, fn func(client, node, host string, c *Counter)) {
-	direct := s.directSet()
-	for k, c := range v.tbl {
-		p := splitKey(k)
-		if !countDirect && direct[p[1]] {
-			continue
-		}
-		fn(p[0], p[1], p[2], c)
-	}
-}
-
-func sortRows(rows []Row) {
-	sort.Slice(rows, func(i, j int) bool {
-		a, b := rows[i].Up+rows[i].Down, rows[j].Up+rows[j].Down
-		if a != b {
-			return a > b
-		}
-		return rows[i].Key < rows[j].Key
-	})
-}
-
-func rowsOf(m map[string]*Counter) []Row {
 	rows := make([]Row, 0, len(m))
 	for k, c := range m {
 		rows = append(rows, Row{Key: k, Up: c.Up, Down: c.Down, Conns: c.Conns})
 	}
 	sortRows(rows)
-	return rows
+	return clip(rows, limit), nil
 }
 
-func clip(rows []Row, limit int) []Row {
-	if limit > 0 && len(rows) > limit {
-		return rows[:limit]
+// dimRows 从交叉表取某个维度的榜单(能按小时、能扣直连)。
+func (s *Store) dimRows(day string, hour *int, dim string, limit int, countDirect bool) ([]Row, error) {
+	m, err := s.crossRows(day, hour, "", "", "", dim, !countDirect)
+	if err != nil {
+		return nil, err
 	}
-	return rows
-}
-
-func (s *Store) checkLimit(limit int) (int, error) {
-	if limit == 0 {
-		return 500, nil
+	rows := make([]Row, 0, len(m))
+	for k, c := range m {
+		rows = append(rows, Row{Key: k, Up: c.Up, Down: c.Down, Conns: c.Conns})
 	}
-	if limit < 0 || limit > 5000 {
-		return 0, &InputError{"limit 要在 1 到 5000 之间"}
-	}
-	return limit, nil
+	sortRows(rows)
+	return clip(rows, limit), nil
 }
 
 // DayView 返回一天(hour 不为空时只看那个小时)的节点、访问目标、终端三份榜单和 24 小时曲线。
@@ -269,44 +228,93 @@ func (s *Store) DayView(day string, limit int, hour *int, countDirect bool) (Day
 	if err != nil {
 		return DayResult{}, err
 	}
+	if hour != nil && (*hour < 0 || *hour > 23) {
+		return DayResult{}, &InputError{"hour 要在 0 到 23 之间"}
+	}
+	if !validDay(day) {
+		return DayResult{}, &InputError{"日期格式不对,要写成 YYYY-MM-DD"}
+	}
 	now := s.now()
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	v, err := s.viewLocked(day, hour, countDirect)
+	key := day
+	if hour != nil {
+		key = day + "@" + twoDigit(*hour)
+	}
+	total, err := s.totalOf(key)
 	if err != nil {
 		return DayResult{}, err
 	}
-	nodes, hosts, clients := map[string]*Counter{}, map[string]*Counter{}, map[string]*Counter{}
-	bump := func(m map[string]*Counter, k string, c *Counter) {
-		e := m[k]
-		if e == nil {
-			e = &Counter{}
-			m[k] = e
+	if !countDirect {
+		sub, err := s.directOf(day, hour)
+		if err != nil {
+			return DayResult{}, err
 		}
-		e.add(*c)
+		total.Up -= sub.Up
+		total.Down -= sub.Down
+		total.Conns -= sub.Conns
 	}
-	var nodeSum Counter
-	s.each(v, countDirect, func(client, node, host string, c *Counter) {
-		bump(nodes, node, c)
-		bump(hosts, host, c)
-		bump(clients, client, c)
-		nodeSum.add(*c)
-	})
+	// 扣直连必须用交叉表(官方表没有直连标记);不扣时整日视图用官方表,
+	// 那边的访问目标做过合并(超过 keepHosts 并到「其他」)。
+	var nodes, hosts []Row
+	useOfficial := countDirect && hour == nil
+	if useOfficial {
+		nodes, err = s.rowsOfKind(day, kindNode, 0)
+		if err != nil {
+			return DayResult{}, err
+		}
+		hosts, err = s.rowsOfKind(day, kindHost, 0)
+		if err != nil {
+			return DayResult{}, err
+		}
+	} else {
+		nodes, err = s.dimRows(day, hour, dimNode, 0, countDirect)
+		if err != nil {
+			return DayResult{}, err
+		}
+		hosts, err = s.dimRows(day, hour, dimHost, 0, countDirect)
+		if err != nil {
+			return DayResult{}, err
+		}
+	}
+	clients, err := s.dimRows(day, hour, dimClient, 0, countDirect)
+	if err != nil {
+		return DayResult{}, err
+	}
+	var nodeSum Sum
+	for _, r := range nodes {
+		nodeSum.Up += r.Up
+		nodeSum.Down += r.Down
+	}
 	res := DayResult{
 		Day: day, Today: now.Format(dayLayout),
-		Total: Total{Up: v.total.Up, Down: v.total.Down, Conns: v.total.Conns},
-		Nodes: clip(rowsOf(nodes), limit), Hosts: clip(rowsOf(hosts), limit), Clients: clip(rowsOf(clients), limit),
+		Total:      Total{Up: total.Up, Down: total.Down, Conns: total.Conns},
+		Nodes:      clip(nodes, limit),
+		Hosts:      clip(hosts, limit),
+		Clients:    clip(clients, limit),
 		HostsCount: len(hosts), ClientsCount: len(clients),
-		Other:   Sum{Up: max64(0, v.total.Up-nodeSum.Up), Down: max64(0, v.total.Down-nodeSum.Down)},
+		Other:   Sum{Up: max64(0, total.Up-nodeSum.Up), Down: max64(0, total.Down-nodeSum.Down)},
 		Hours:   make([]HourPoint, 24),
 		NowHour: now.Hour(), Hour: hour, HourDetailKeepDays: HourKeepDays,
 		Direct: DirectInfo{Excluded: !countDirect, Tag: s.directTag()},
 	}
-	for h := 0; h < 24; h++ {
-		c := v.hours[h].Total
-		if !countDirect {
-			c = c.sub(v.hours[h].Direct)
+	hours, err := s.hoursOf(day)
+	if err != nil {
+		return DayResult{}, err
+	}
+	if !countDirect {
+		for h := 0; h < 24; h++ {
+			sub, err := s.directOf(day, &h)
+			if err != nil {
+				return DayResult{}, err
+			}
+			e := hours[h]
+			e.Up -= sub.Up
+			e.Down -= sub.Down
+			e.Conns -= sub.Conns
+			hours[h] = e
 		}
+	}
+	for h := 0; h < 24; h++ {
+		c := hours[h]
 		res.Hours[h] = HourPoint{Hour: h, Up: c.Up, Down: c.Down, Conns: c.Conns}
 	}
 	return res, nil
@@ -332,78 +340,89 @@ func (s *Store) Drill(day string, hour *int, kind, key, by string, limit int, co
 	if err != nil {
 		return DrillResult{}, err
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	v, err := s.viewLocked(day, hour, countDirect)
+	if !validDay(day) {
+		return DrillResult{}, &InputError{"日期格式不对,要写成 YYYY-MM-DD"}
+	}
+	var client, node, host string
+	switch kind {
+	case dimClient:
+		client = key
+	case dimNode:
+		node = key
+	default:
+		host = key
+	}
+	m, err := s.crossRows(day, hour, client, node, host, by, !countDirect)
 	if err != nil {
 		return DrillResult{}, err
 	}
-	pick := func(client, node, host, dim string) string {
-		switch dim {
-		case dimClient:
-			return client
-		case dimNode:
-			return node
-		}
-		return host
+	rows := make([]Row, 0, len(m))
+	var sum Sum
+	for k, c := range m {
+		rows = append(rows, Row{Key: k, Up: c.Up, Down: c.Down, Conns: c.Conns})
+		sum.Up += c.Up
+		sum.Down += c.Down
 	}
-	rows := map[string]*Counter{}
-	var sum Counter
-	s.each(v, countDirect, func(client, node, host string, c *Counter) {
-		if pick(client, node, host, kind) != key {
-			return
-		}
-		k := pick(client, node, host, by)
-		e := rows[k]
-		if e == nil {
-			e = &Counter{}
-			rows[k] = e
-		}
-		e.add(*c)
-		sum.add(*c)
-	})
-	all := rowsOf(rows)
-	return DrillResult{Day: day, Hour: hour, Kind: kind, Key: key, By: by, Count: len(all), Sum: Sum{Up: sum.Up, Down: sum.Down}, Rows: clip(all, limit)}, nil
+	sortRows(rows)
+	return DrillResult{
+		Day: day, Hour: hour, Kind: kind, Key: key, By: by,
+		Count: len(rows), Sum: sum, Rows: clip(rows, limit),
+	}, nil
 }
 
-// Usage 估算库里存了多少、每天大概涨多少(只读索引,不读各天的文件)。
+// Usage 估算库里存了多少、每天大概涨多少。
 func (s *Store) Usage() UsageResult {
 	now := s.now()
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if s.cur != nil && (s.dirtyDay || s.dirtyHrs) {
-		_ = s.flushLocked() // 当天还没落盘的部分也算进去
-	}
 	res := UsageResult{HourKeepDays: HourKeepDays, CollapseAfterDays: CollapseAfterDays}
+	all, err := s.daysOf("")
+	if err != nil {
+		return res
+	}
+	res.Days = len(all)
+	if res.Days > 0 {
+		res.OldestDay, res.NewestDay = all[0], all[len(all)-1]
+	}
 	cut := now.AddDate(0, 0, -CollapseAfterDays).Format(dayLayout)
-	days := make([]string, 0, len(s.idx.Days))
-	for d := range s.idx.Days {
-		days = append(days, d)
-	}
-	sort.Strings(days)
-	var recent, old, hours []int64
-	for _, d := range days {
-		m := s.idx.Days[d]
-		res.Rows += m.Rows
-		res.Bytes += m.Bytes + m.HourBytes
-		if m.HourBytes > 0 {
-			hours = append(hours, m.HourBytes)
+	var rows, bytes int64
+	var recent, hourBytes, old []int64
+	dayBytes := map[string]int64{}
+	_ = s.exec(func(db *sql.DB) error {
+		r, err := db.Query(`SELECT day, kind, key FROM traffic_daily`)
+		if err != nil {
+			return err
 		}
+		defer r.Close()
+		for r.Next() {
+			var d, k, key string
+			if err := r.Scan(&d, &k, &key); err != nil {
+				return err
+			}
+			// 与官方同一估算口径:每行约 LENGTH(day)+LENGTH(kind)+LENGTH(key)+40
+			sz := int64(len(d) + len(k) + len(key) + 40)
+			rows++
+			bytes += sz
+			if strings.IndexByte(d, '@') >= 0 {
+				hourBytes = append(hourBytes, sz)
+			} else {
+				dayBytes[d] += sz
+			}
+		}
+		return r.Err()
+	})
+	res.Rows = int(rows)
+	res.Bytes = bytes
+	for d, b := range dayBytes {
 		if d < cut {
-			old = append(old, m.Bytes)
+			old = append(old, b)
 		} else {
-			recent = append(recent, m.Bytes)
+			recent = append(recent, b)
 		}
 	}
-	res.Days = len(days)
-	if len(days) > 0 {
-		res.OldestDay, res.NewestDay = days[0], days[len(days)-1]
-	}
-	res.PerDay, res.HourPerDay, res.OldPerDay = avgTail(recent, 14), avgTail(hours, 14), avgTail(old, 14)
+	res.PerDay, res.HourPerDay, res.OldPerDay = avgTail(recent, 14), avgTail(hourBytes, 14), avgTail(old, 14)
 	return res
 }
 
-// avgTail 取最后 n 个数的平均(日子按时间从早到晚排,所以是最近 n 天)。
+// avgTail 取最后 n 个数的平均。
 func avgTail(v []int64, n int) int64 {
 	if len(v) == 0 {
 		return 0
@@ -419,9 +438,6 @@ func avgTail(v []int64, n int) int64 {
 }
 
 // RecentSources 返回最近 days 天里出现过的来源地址(终端维度),按天从新到旧、去重。
-// 「已知终端」列表用它把「没有 DHCP 租约、但确实在上网」的设备也带上(静态 IP、旁路由转发来的)。
-// 读不到某一天就跳过那一天,不报错:
-// 这个列表是给用户挑来源用的,缺一天比整个接口失败要好。
 func (s *Store) RecentSources(days int) []string {
 	if days <= 0 {
 		days = 1
@@ -431,16 +447,11 @@ func (s *Store) RecentSources(days int) []string {
 	var out []string
 	for i := 0; i < days; i++ {
 		day := now.AddDate(0, 0, -i).Format(dayLayout)
-		s.mu.Lock()
-		v, err := s.viewLocked(day, nil, true)
+		m, err := s.crossRows(day, nil, "", "", "", dimClient, false)
 		if err != nil {
-			s.mu.Unlock()
 			continue
 		}
-		clients := map[string]bool{}
-		s.each(v, true, func(client, _, _ string, _ *Counter) { clients[client] = true })
-		s.mu.Unlock()
-		for c := range clients {
+		for c := range m {
 			if !usableSource(c) || seen[c] {
 				continue
 			}
@@ -452,9 +463,7 @@ func (s *Store) RecentSources(days int) []string {
 	return out
 }
 
-// usableSource 判断这个来源地址值不值得当成「已知终端」:
-// 空、「未知」、回环、未指定、链路本地地址都不是局域网里的设备。
-// 路由器自己的 LAN / WAN 地址由调用方再滤一层(那一层要看网卡,本包不做)。
+// usableSource 判断这个来源地址值不值得当成「已知终端」。
 func usableSource(s string) bool {
 	if s == "" || s == unknown {
 		return false
@@ -465,4 +474,31 @@ func usableSource(s string) bool {
 	}
 	a = a.Unmap()
 	return !a.IsLoopback() && !a.IsUnspecified() && !a.IsLinkLocalUnicast()
+}
+
+func sortRows(rows []Row) {
+	sort.Slice(rows, func(i, j int) bool {
+		a, b := rows[i].Up+rows[i].Down, rows[j].Up+rows[j].Down
+		if a != b {
+			return a > b
+		}
+		return rows[i].Key < rows[j].Key
+	})
+}
+
+func clip(rows []Row, limit int) []Row {
+	if limit > 0 && len(rows) > limit {
+		return rows[:limit]
+	}
+	return rows
+}
+
+func (s *Store) checkLimit(limit int) (int, error) {
+	if limit == 0 {
+		return 500, nil
+	}
+	if limit < 0 || limit > 5000 {
+		return 0, &InputError{"limit 要在 1 到 5000 之间"}
+	}
+	return limit, nil
 }

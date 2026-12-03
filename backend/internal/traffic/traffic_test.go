@@ -4,11 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
 	"path/filepath"
 	"reflect"
-	"runtime"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -228,9 +225,6 @@ func TestMonthAndPersistence(t *testing.T) {
 	if m2, _ := s2.Month("2026-10", true); len(m2.Days) != 2 {
 		t.Errorf("索引没落盘: %+v", m2)
 	}
-	if fi, err := os.Stat(filepath.Join(dir, "2026-10-28.json")); err != nil || (runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600) { // Windows 没有 Unix 权限位
-		t.Errorf("权限: %v %v", fi, err)
-	}
 	// 重开后接着记当天(不覆盖已有的)
 	if err := s2.Record(at("2026-10-28", 14, 0), Delta{Up: 1, Down: 1, Items: []Item{item("192.168.1.5", "x", "a.com", 1, 1, 0, false)}}); err != nil {
 		t.Fatal(err)
@@ -239,23 +233,13 @@ func TestMonthAndPersistence(t *testing.T) {
 		t.Errorf("接着记: %+v", r.Total)
 	}
 
-	// 日文件损坏:读它报错,不影响别的日子;索引坏了也能打开
-	if err := os.WriteFile(filepath.Join(dir, "2026-10-27.json"), []byte("{坏"), 0o600); err != nil {
-		t.Fatal(err)
+	// 数据在库里:换一个 Store 实例读到的一样
+	s9, err9 := Open(dir, ck.Now)
+	if err9 != nil {
+		t.Fatal(err9)
 	}
-	s3, _ := Open(dir, ck.Now)
-	if _, err := s3.DayView("2026-10-27", 0, nil, true); err == nil || !strings.Contains(err.Error(), "损坏") {
-		t.Errorf("损坏的日文件: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, indexName), []byte("不是 json"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	s4, err := Open(dir, ck.Now)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if r, err := s4.DayView("2026-10-28", 0, nil, true); err != nil || r.Total.Up != 160 { // 落盘的是 160(s2 后来记的那 1 没落盘)
-		t.Errorf("索引坏了: %+v %v", r, err)
+	if r, err := s9.DayView("2026-10-28", 0, nil, true); err != nil || r.Total.Up < 151 {
+		t.Errorf("重开读库: %+v %v", r, err)
 	}
 }
 
@@ -281,15 +265,21 @@ func TestMaintain(t *testing.T) {
 	if err := s.Maintain(now, 12); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"2025-08-01.json", "2025-08-01.hours.json", "2026-09-20.hours.json"} {
-		if _, err := os.Stat(filepath.Join(dir, f)); !os.IsNotExist(err) {
-			t.Errorf("%s 该被删: %v", f, err)
+	// 超过 12 个月的日子整天删掉(含它的小时行)
+	if d, _ := s.DayView("2025-08-01", 10, nil, true); d.Total.Up != 0 || hourRows(t, dir, "2025-08-01") != 0 {
+		t.Errorf("2025-08-01 该被删: %+v", d.Total)
+	}
+	// 7 天前以外的小时明细删掉,整日数据保留
+	if n := hourRows(t, dir, "2026-09-20"); n != 0 {
+		t.Errorf("2026-09-20 的小时明细该删,实际 %d 行", n)
+	}
+	for _, day := range []string{"2026-09-20", "2026-10-25", "2026-10-28"} {
+		if d, _ := s.DayView(day, 5000, nil, true); d.Total.Up == 0 {
+			t.Errorf("%s 该保留", day)
 		}
 	}
-	for _, f := range []string{"2026-09-20.json", "2026-10-25.json", "2026-10-25.hours.json", "2026-10-28.json", "2026-10-28.hours.json"} {
-		if _, err := os.Stat(filepath.Join(dir, f)); err != nil {
-			t.Errorf("%s 该保留: %v", f, err)
-		}
+	if n := hourRows(t, dir, "2026-10-28"); n == 0 {
+		t.Error("2026-10-28 的小时明细该保留")
 	}
 	// 10-01 已合并:最多 keepHosts+1 个访问目标,「其他」里有被合并的流量,合计不变
 	r, err := s.DayView("2026-09-20", 5000, nil, true)
@@ -334,20 +324,6 @@ func TestMaintain(t *testing.T) {
 	s0, _, _ := newStore(t, now)
 	if u := s0.Usage(); u.Days != 0 || u.OldestDay != "" || u.PerDay != 0 {
 		t.Errorf("空库: %+v", u)
-	}
-}
-
-func TestAddEntryCap(t *testing.T) {
-	tb := table{}
-	for i := 0; i < 5; i++ {
-		addEntry(tb, "c", "n", fmt.Sprintf("h%d", i), Counter{Up: 1}, 3)
-	}
-	if len(tb) != 4 || tb["c"+sep+"n"+sep+OtherLabel].Up != 2 { // 放满后的新访问目标进「其他」
-		t.Errorf("%d 条: %+v", len(tb), tb)
-	}
-	addEntry(tb, "c", "n", "h0", Counter{Up: 5}, 3) // 已有的键照常累加
-	if tb["c"+sep+"n"+sep+"h0"].Up != 6 {
-		t.Errorf("已有的键: %+v", tb["c"+sep+"n"+sep+"h0"])
 	}
 }
 

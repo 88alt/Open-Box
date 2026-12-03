@@ -2,8 +2,6 @@ package traffic
 
 import (
 	"fmt"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -34,11 +32,11 @@ func TestMaintainBoundaries(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if _, err := os.Stat(filepath.Join(dir, "2026-10-21.hours.json")); err != nil {
-		t.Errorf("正好 7 天前的小时明细该保留:%v", err)
+	if n := hourRows(t, dir, "2026-10-21"); n == 0 {
+		t.Error("正好 7 天前的小时明细该保留")
 	}
-	if _, err := os.Stat(filepath.Join(dir, "2026-10-20.hours.json")); !os.IsNotExist(err) {
-		t.Errorf("8 天前的小时明细该删:%v", err)
+	if n := hourRows(t, dir, "2026-10-20"); n != 0 {
+		t.Errorf("8 天前的小时明细该删,实际 %d 行", n)
 	}
 
 	// 正好 30 天前:访问目标数不变(没合并);31 天前:压到 keepHosts+1
@@ -58,23 +56,22 @@ func TestMaintainBoundaries(t *testing.T) {
 	}
 }
 
-// keepMonths 的上下限:<=0 按 12 个月,>36 按 36 个月(不让用户把保留期设成永久或超长)。
+// keepMonths 的上下限:<=0 按 12 个月,>36 按 36 个月。
 func TestMaintainKeepMonthsClamp(t *testing.T) {
 	now := at("2026-10-28", 12, 0)
 	for _, c := range []struct {
 		in       int
-		delOlder string // 早于这一天的会被删
+		keep2024 bool // 2024-06-01 是否该留
 	}{
-		{0, "2025-10-28"},  // 按 12 个月
-		{-5, "2025-10-28"}, // 负数按 12 个月
-		{36, "2023-10-28"}, // 上限 36 个月
-		{99, "2023-10-28"}, // 超过上限按 36 个月
+		{0, false},  // 按 12 个月
+		{-5, false}, // 负数按 12 个月
+		{36, true},  // 上限 36 个月
+		{99, true},  // 超过上限按 36 个月
 	} {
-		s, ck, dir := newStore(t, at("2026-01-01", 12, 0))
+		s, ck, _ := newStore(t, at("2026-01-01", 12, 0))
 		if err := s.Record(at("2026-10-01", 9, 0), Delta{Up: 1}); err != nil {
 			t.Fatal(err)
 		}
-		// 造一天比 cutDel 还早的数据:用 2024-01-01(对 12 个月与 36 个月都该留)
 		if err := s.Record(at("2024-06-01", 9, 0), Delta{Up: 1}); err != nil {
 			t.Fatal(err)
 		}
@@ -82,17 +79,19 @@ func TestMaintainKeepMonthsClamp(t *testing.T) {
 		if err := s.Maintain(now, c.in); err != nil {
 			t.Fatalf("keepMonths=%d:%v", c.in, err)
 		}
-		// 2025-10-28 之后的数据一定在;2024-06-01 在 36 个月档该留下、12 个月档该删
-		if _, err := os.Stat(filepath.Join(dir, "2026-10-01.json")); err != nil {
-			t.Errorf("keepMonths=%d:近期的数据被误删:%v", c.in, err)
+		if d, err := s.DayView("2026-10-01", 10, nil, true); err != nil || d.Total.Up == 0 {
+			t.Errorf("keepMonths=%d:近期的数据被误删: %+v %v", c.in, d.Total, err)
 		}
-		_, err := os.Stat(filepath.Join(dir, "2024-06-01.json"))
-		wantKept := c.delOlder == "2023-10-28"
-		if wantKept && err != nil {
-			t.Errorf("keepMonths=%d:36 个月档应保留 2024-06-01:%v", c.in, err)
+		old, err := s.DayView("2024-06-01", 10, nil, true)
+		if err != nil {
+			t.Fatal(err)
 		}
-		if !wantKept && !os.IsNotExist(err) {
-			t.Errorf("keepMonths=%d:12 个月档应删掉 2024-06-01:%v", c.in, err)
+		kept := old.Total.Up != 0
+		if c.keep2024 && !kept {
+			t.Errorf("keepMonths=%d:36 个月档应保留 2024-06-01", c.in)
+		}
+		if !c.keep2024 && kept {
+			t.Errorf("keepMonths=%d:12 个月档应删掉 2024-06-01", c.in)
 		}
 	}
 }
