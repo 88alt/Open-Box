@@ -61,7 +61,10 @@ func (f *fakeSvc) Do(ctx context.Context, name, action string) (system.ActionRes
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.running = action != "stop"
+	// enable / disable 只登记开机自启,不改变运行状态(真机上也不会拉起或停掉进程)
+	if action != "enable" && action != "disable" {
+		f.running = action != "stop"
+	}
 	return system.ActionResult{OK: true}, nil
 }
 
@@ -548,6 +551,12 @@ func (p *procSvc) Status(ctx context.Context, name string) (system.ServiceInfo, 
 func (p *procSvc) Do(ctx context.Context, name, action string) (system.ActionResult, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	// enable / disable 只动开机自启登记,不碰进程。真机上 /etc/init.d/<name> enable
+	// 也只建/删 rc.d 链接;这里若也走下面的重启分支,部署成功后的 enable 会把
+	// 刚起来的内核杀掉再拉一次,配合健康检查就会误判。
+	if action == "enable" || action == "disable" {
+		return system.ActionResult{OK: true}, nil
+	}
 	p.kill()
 	if action == "stop" {
 		return system.ActionResult{OK: true}, nil

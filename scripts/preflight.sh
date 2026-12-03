@@ -90,6 +90,14 @@ case "$(uname -s)" in
     info "  检测到 Windows:跳过 4 个平台相关包(CI 在 Linux 上会跑)"
     ( cd "$BACKEND" && go test $(go list ./... | grep -vE 'internal/(system|mihomo|nsprobe|singbox)$') -count=1 ) \
       || die "go test 没通过"
+    # 上面跳过的 4 个包里,失败用例是「路径分隔符 / 权限位 / 缺少 sing-box」这一类;
+    # 但整包跳过也意味着这里改坏了什么本地看不出来 —— 2026-12-03 就这样漏过一次:
+    # sing-box 那条部署用例在 CI 上装好内核后才跑,本地被跳过,推上去才发现变红。
+    # 所以把它们按「只跑已知安全的用例」的方式补一刀:用 -run 排掉平台相关的那批。
+    info "  补跑 sing-box / mihomo 的部署用例(排除平台相关项)"
+    ( cd "$BACKEND" && go test ./internal/singbox/ ./internal/mihomo/ -count=1 \
+        -run '^(TestDeploy|TestMihomoDeploy|TestRollback|TestD[EP])' ) \
+      || die "sing-box / mihomo 的部署用例没通过"
     ;;
   *)
     ( cd "$BACKEND" && go test ./... -count=1 ) || die "go test 没通过"
