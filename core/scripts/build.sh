@@ -21,6 +21,18 @@ case "$1" in
   arm64) GOARCH=arm64 ;;
   *) die "不支持的架构:$1" ;;
 esac
+# python 解释器:构建时可选的辅助工具(算 buildID、写 core-build.json)。
+# 优先 python3;有些环境(Windows 开发机、精简发行版)只有 python 或 python3 是
+# 微软商店的占位符(运行即退出、什么都不做),所以这里真的执行一次 --version 来确认能用。
+PYBIN=""
+for _py in python3 python; do
+  if command -v "$_py" >/dev/null 2>&1 && "$_py" -c 'pass' >/dev/null 2>&1; then
+    PYBIN="$_py"
+    break
+  fi
+done
+[ -n "$PYBIN" ] || die "找不到可用的 python(python3 / python 都不能执行);构建 openbox-core 需要它来算 buildID 与写 core-build.json"
+
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 CORE=$(CDPATH= cd -- "$HERE/.." && pwd)
 mkdir -p "$2"
@@ -30,7 +42,7 @@ INDEX="${3:-$CORE/../panel/server/index.mjs}"
 ID="${OPENBOX_CORE_BUILD_ID:-}"
 if [ -z "$ID" ] && [ ! -f "$INDEX" ]; then
   # main 上没有 panel/server:按源码内容生成,同一份源码得到同一个值
-  ID=$(cd "$CORE" && find cmd internal go.mod -type f \( -name '*.go' -o -name go.mod \) ! -name '*_test.go' | LC_ALL=C sort | python3 -c '
+  ID=$(cd "$CORE" && find cmd internal go.mod -type f \( -name '*.go' -o -name go.mod \) ! -name '*_test.go' | LC_ALL=C sort | "$PYBIN" -c '
 import hashlib, sys
 h = hashlib.sha256()
 for name in sys.stdin.read().split():
@@ -38,7 +50,7 @@ for name in sys.stdin.read().split():
 print(h.hexdigest())
 ')
 elif [ -z "$ID" ]; then
-  ID=$(python3 - "$INDEX" <<'PY'
+  ID=$("$PYBIN" - "$INDEX" <<'PY'
 import re, sys
 t = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 # 形如  Re=qE(GE,"<64位hex>")  的核心桥接初始化
@@ -60,7 +72,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=$GOARCH go build -trimpath \
   -o "$OUT/openbox-core" ./cmd/openbox-core
 chmod +x "$OUT/openbox-core"
 
-python3 - "$OUT" "$ID" "$GOARCH" "$GOVER" <<'PY'
+"$PYBIN" - "$OUT" "$ID" "$GOARCH" "$GOVER" <<'PY'
 import hashlib, json, sys
 out, bid, arch, gover = sys.argv[1:5]
 b = open(out + '/openbox-core', 'rb').read()
