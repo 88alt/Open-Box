@@ -97,6 +97,31 @@ for d in openwrt debian; do
   cp -R "$REPO/$d" "$STAGE/$d" || die "复制 $d 失败"
 done
 
+# 卸载与在线更新脚本:LuCI 兜底页的「卸载」按钮调 /opt/open-box/uninstall.sh,
+# 更新走 /opt/open-box/update.sh —— 两个都得随包铺下去,否则装完这两个入口都是死的。
+for f in uninstall.sh update.sh; do
+  [ -f "$REPO/scripts/$f" ] || die "仓库里没有 scripts/$f"
+  cp "$REPO/scripts/$f" "$STAGE/$f" || die "复制 $f 失败"
+done
+
+# meta.json:LuCI 页面按它显示版本号,安装脚本也读它。官方的包里有这个文件,
+# 字段照官方写(arch 用官方的 x64 / arm64 口径,不是 amd64)。
+# 之前漏了这一步,包能造出来但 CI 的「包内必备文件」校验会拦下;真装上则是
+# LuCI 显示「未安装」、卸载入口找不到脚本。
+ARCH_META="$ARCH"
+[ "$ARCH" = "amd64" ] && ARCH_META="x64"
+cat > "$STAGE/meta.json" <<METAEOF
+{
+  "version": "$VERSION",
+  "singboxVersion": "${SINGBOX_BUILD_VERSION:-}",
+  "mihomoVersion": "${MIHOMO_BUILD_VERSION:-}",
+  "panelRuntime": "go-static",
+  "arch": "$ARCH_META",
+  "builtAt": "$BUILT_AT",
+  "geoVersion": "${GEODATA_REF:-}"
+}
+METAEOF
+
 # 面板的服务脚本不再单独放:直接用随包同步来的上游原件
 # (openwrt/initd/openbox-panel、debian/systemd/openbox-panel.service、debian/bin/openbox-panel-run)。
 # 前提是二进制叫 bin/openbox-panel(与上游同名),后端的 serve 子命令认上游那套环境变量。
