@@ -2722,6 +2722,18 @@ mkdir -p "$STAGE_DIR" || die "无法在 $INSTALL_ROOT 下创建暂存目录(权�
 extract_tgz "$TMP_DL/$ASSET" "$STAGE_DIR" || die "解包失败。现有安装未改动。"
 preserve_optional_mihomo_in_stage
 fi # 完整包 / 按需组件均已在 STAGE_DIR 准备好
+
+# 包结构可能是扁平的(顶层直接是 bin/ panel/,与官方发布包一致),也可能整包套了
+# 一层 openbox-<版本>-linux-<架构>/。后者出现时把内容提升一层,下面统一按扁平处理。
+if [ ! -d "$STAGE_DIR/bin" ]; then
+  for _one in "$STAGE_DIR"/*/; do
+    [ -d "$_one/bin" ] || continue
+    ( cd "$_one" && for _e in * .[!.]*; do [ -e "$_e" ] && mv -f "$_e" "$STAGE_DIR/" 2>/dev/null; done )
+    rmdir "$_one" 2>/dev/null || true
+    break
+  done
+  unset _one
+fi
 for must in panel bin openwrt; do
   [ -e "$STAGE_DIR/$must" ] || die "升级包内容不完整,缺少 ${must}。现有安装未改动。"
 done

@@ -199,7 +199,7 @@ die() {
 
 usage() {
   cat <<'EOF'
-用法: sh install.sh [--direct | --mirror [前缀]] [--port 端口]
+用法: sh install.sh [--file <包> [--version 版本] [--force]] [--direct | --mirror [前缀]] [--port 端口]
 
   (默认)            全自动模式:优先 GitHub 直连,不通或过慢自动轮询内置镜像
   --direct          强制仅直连 GitHub 下载,不回退镜像
@@ -207,6 +207,11 @@ usage() {
   --mirror <前缀>   严格仅使用指定镜像前缀,例如:
                      --mirror ghproxy.example.com
   --port <端口>     指定面板端口(默认 3036)
+
+  --file <包>       用本地安装包,完全不联网(其余步骤与在线安装一致)
+  --version <版本>  配合 --file:版本号;不给就从文件名推断
+  --force           覆盖已存在的完整安装(保留 data/);官方在线安装不支持,仅在本地重装时用
+
   -h, --help        显示本帮助
 EOF
 }
@@ -292,6 +297,13 @@ openbox_current_port() {
 # ---- openbox-port-check:end ----
 
 PANEL_PORT=""
+# 本地安装包(向下兼容自研版):给了 --file 就完全不联网,直接用这个 tar.gz。
+# 官方脚本只有在线安装,这条分支是 main 的加成,其余逻辑与官方一致。
+LOCAL_FILE=""
+LOCAL_VERSION=""
+FORCE_INSTALL=0
+DOWNLOAD_DONE=""
+USE_LOCAL_NO_SHA=""
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -327,6 +339,22 @@ while [ $# -gt 0 ]; do
       [ $# -ge 1 ] || die "--port 后面要跟端口号"
       PANEL_PORT="$1"
       _reason=$(openbox_port_problem "$PANEL_PORT") && die "面板端口不能用:$_reason"
+      shift
+      ;;
+    --file)
+      shift
+      [ $# -ge 1 ] || die "--file 后面要跟安装包路径"
+      LOCAL_FILE="$1"
+      shift
+      ;;
+    --version)
+      shift
+      [ $# -ge 1 ] || die "--version 后面要跟版本号"
+      LOCAL_VERSION="$1"
+      shift
+      ;;
+    --force)
+      FORCE_INSTALL=1
       shift
       ;;
     -h|--help)
@@ -426,6 +454,12 @@ check_existing_install() {
         [ "$(basename -- "$entry")" = "data" ] && continue
         safe_rm_rf "$entry"
       done
+      return 0
+    fi
+    # --force:main 加成的本地重装。给了 --file 又想直接覆盖时用它。
+    # 官方脚本没有这个开关(它只做在线首装),这里只在显式要求时放行,且不动 data/。
+    if [ "$FORCE_INSTALL" = 1 ]; then
+      info "按 --force 覆盖安装(保留 data/,清理 etc/ 之外的文件)"
       return 0
     fi
     # 光说"请使用 update.sh"没用:用户照着敲 update.sh 只会得到 not found(真机反馈)。给完整命令。
@@ -1184,10 +1218,13 @@ resolve_latest_tag_now() {
 }
 set_asset_urls() {
   if [ -n "$LATEST_TAG" ]; then
-    ASSET="open-box-${LATEST_TAG}-linux-${ARCH}.tar.gz"
+    # 资产名与 build-package.sh 的产物一致:openbox-<版本>-linux-<架构>.tar.gz(无连字符)。
+    # 这里原来写的是 open-box-,与实际产物差一个连字符 —— 自研版从没正式发过,
+    # 所以一直没暴露;一发就会 404。
+    ASSET="openbox-${LATEST_TAG}-linux-${ARCH}.tar.gz"
     ASSET_URL="https://github.com/$REPO/releases/download/${LATEST_TAG}/$ASSET"
   else
-    ASSET="open-box-linux-${ARCH}.tar.gz"
+    ASSET="openbox-linux-${ARCH}.tar.gz"
     ASSET_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
   fi
   SHA_URL="$ASSET_URL.sha256"
@@ -1506,6 +1543,36 @@ ensure_tmp_parent
 TMP_DL=$(make_tmp_dir "$TMP_PARENT/.open-box-install") || die "无法在 $TMP_PARENT 下创建临时目录。"
 trap 'safe_rm_rf "$TMP_DL"' EXIT INT TERM
 
+# ---- main 加成:--file 本地安装包 ----
+# 给了 --file 就完全不联网:把本地包按线上命名放进 TMP_DL,后面「校验 / 铺装 / 收尾」
+# 全部走官方原有逻辑,不另写一套。差别只有两处:
+#   1. 不解析 Latest、不下载,ASSET 名直接取本地文件名对应的规范名;
+#   2. 压缩包整体校验用本地包的 .sha256(有就校),没有就跳过——
+#      解包后还会逐文件核 manifest,不会把坏包装进去。
+if [ -n "$LOCAL_FILE" ]; then
+  [ -f "$LOCAL_FILE" ] || die "找不到安装包:$LOCAL_FILE"
+  info "用本地安装包:$LOCAL_FILE"
+  # 规范资产名:openbox-<版本>-linux-<架构>.tar.gz。没给 --version 就从文件名里推。
+  if [ -z "$LOCAL_VERSION" ]; then
+    LOCAL_VERSION=$(basename -- "$LOCAL_FILE" | sed -n 's/^openbox-\(v[0-9][0-9A-Za-z._-]*\)-linux-[A-Za-z0-9_]*\.tar\.gz$//p')
+  fi
+  [ -n "$LOCAL_VERSION" ] || die "无法从文件名推断版本号,请用 --version 指定"
+  ASSET="openbox-$LOCAL_VERSION-linux-$ARCH.tar.gz"
+  LATEST_TAG="$LOCAL_VERSION"
+  cp -f "$LOCAL_FILE" "$TMP_DL/$ASSET" || die "复制安装包到临时目录失败"
+  info "版本:$LOCAL_VERSION,架构:$ARCH"
+  if [ -f "$LOCAL_FILE.sha256" ]; then
+    cp -f "$LOCAL_FILE.sha256" "$TMP_DL/$ASSET.sha256" || die "复制校验文件失败"
+    info "用随包的 .sha256 校验压缩包"
+  else
+    info "没有 $LOCAL_FILE.sha256,跳过压缩包整体校验(解包后仍逐文件核对 manifest)"
+    USE_LOCAL_NO_SHA=1
+  fi
+  DOWNLOAD_DONE=1
+fi
+
+# 本地包不联网:上面已经把它放进 TMP_DL 了,这里整段跳过
+if [ -z "$DOWNLOAD_DONE" ]; then
 resolve_latest_tag_now
 set_asset_urls
 
@@ -1523,6 +1590,7 @@ while :; do
   [ "$_dl_round" -ge 3 ] && die "连续三次在下载过程中赶上新版本发布,已放弃安装,系统未做任何改动。稍后重试即可。"
   info "下载期间发布了更新的版本,重新下载最新的安装包..."
 done
+fi  # DOWNLOAD_DONE 为空 = 走在线下载
 
 # ---------- 校验(通过之前绝不允许写 /opt) ----------
 if command -v sha256sum >/dev/null 2>&1; then
@@ -1535,13 +1603,17 @@ else
   die "系统缺少 sha256sum/shasum,无法校验安装包完整性。"
 fi
 
-info "校验 SHA256..."
-# 下面这行故意不给 $SHA_ARGS 加引号:shasum 分支需要拆成两个参数(-a 256),
-# 引号会把它们粘成一个非法参数。
-if ! ( cd "$TMP_DL" && $SHA_TOOL $SHA_ARGS "$ASSET.sha256" >/dev/null ); then
-  die "安装包校验失败(SHA256 不匹配),已放弃安装,系统未做任何改动。"
+if [ -n "$USE_LOCAL_NO_SHA" ]; then
+  info "跳过压缩包整体校验(本地包没有 .sha256)"
+else
+  info "校验 SHA256..."
+  # 下面这行故意不给 $SHA_ARGS 加引号:shasum 分支需要拆成两个参数(-a 256),
+  # 引号会把它们粘成一个非法参数。
+  if ! ( cd "$TMP_DL" && $SHA_TOOL $SHA_ARGS "$ASSET.sha256" >/dev/null ); then
+    die "安装包校验失败(SHA256 不匹配),已放弃安装,系统未做任何改动。"
+  fi
+  info "校验通过。"
 fi
-info "校验通过。"
 
 # ---------- 铺装(校验通过后才允许写 /opt) ----------
 mkdir -p "$INSTALL_ROOT" || die "无法创建 $INSTALL_ROOT(权限不足?)。"
@@ -1685,7 +1757,42 @@ openbox_panel_smoke() {
 }
 # ---- openbox-panel-smoke:end ----
 
-# 校验、解包都已完成,此时读取的版本号就是实际装上的版本号
+# 校验、解包都已完成,此时读取的版本号就是实际装上的版本号。
+#
+# 旧版发布包里只有 manifest.json、没有 meta.json,而 LuCI 页面按 meta.json 取版本号
+# —— 缺了就会显示「未安装」,卸载入口也会因为找不到脚本而失效。两条都补齐。
+if [ ! -f "$INSTALL_ROOT/meta.json" ] && [ -f "$INSTALL_ROOT/manifest.json" ]; then
+  _mf_ver=$(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+  if [ -n "$_mf_ver" ]; then
+    _mf_arch=$(sed -n 's/.*"arch" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    _mf_sb=$(sed -n 's/.*"singboxVersion" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    _mf_at=$(sed -n 's/.*"builtAt" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    cat > "$INSTALL_ROOT/meta.json" <<METAEOF
+{
+  "version": "$_mf_ver",
+  "singboxVersion": "${_mf_sb:-}",
+  "arch": "${_mf_arch:-}",
+  "builtAt": "${_mf_at:-}"
+}
+METAEOF
+    info "已从 manifest.json 补出 meta.json(LuCI 页面的版本号靠它)。"
+  fi
+  unset _mf_ver _mf_arch _mf_sb _mf_at
+fi
+
+# LuCI 兜底页的「卸载」按钮调的是 /opt/open-box/uninstall.sh。旧版发布包没把它打进 tar,
+# 这里从包外那份补一份(安装脚本通常与 uninstall.sh 在同一目录);找不到只警告,不影响安装。
+if [ ! -f "$INSTALL_ROOT/uninstall.sh" ]; then
+  for _ub in "$(dirname -- "$0")/uninstall.sh"; do
+    if [ -f "$_ub" ]; then
+      cp "$_ub" "$INSTALL_ROOT/uninstall.sh" && chmod +x "$INSTALL_ROOT/uninstall.sh" \
+        && info "已补装 uninstall.sh(LuCI 的卸载按钮要用)。"
+      break
+    fi
+  done
+  unset _ub
+fi
+
 VERSION=$(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/meta.json" 2>/dev/null | head -n 1)
 [ -n "$VERSION" ] || VERSION="未知版本"
 
@@ -1821,6 +1928,10 @@ else
   RETRY_HINT="可稍后用 systemctl status openbox-panel 查看原因"
 fi
 "$PANEL_SVC" enable || warn "设置面板开机自启失败,${RETRY_HINT}。"
+# 内核同样要开机自启:上游装完就是两个服务都在 rc.d 里注册好了,路由器重启后
+# 面板和内核各自起来,不需要用户每次手动点「开机自启」。
+# 内核此刻不 start(用户可能还没配置任何节点),只注册自启。
+"$CORE_SVC" enable || warn "设置内核开机自启失败,${RETRY_HINT}。"
 # procd 服务的返回码不总是可靠(见 openwrt/initd/openbox 注释),这里不把非零当作
 # 致命错误处理,只提醒用户自行确认面板是否可访问。
 "$PANEL_SVC" start || warn "面板启动命令返回了非零状态,请稍后访问面板地址确认;如不可用${RETRY_HINT}。"

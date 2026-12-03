@@ -157,6 +157,12 @@ jobs:
           # 面板三个状态全「—」)。所以逐个校验,缺了在打包阶段就失败。
           # 新增随包文件时,只要 install.sh 会用到,就往这张表里加一行。
           tar -tzf pkg/*.tar.gz > /tmp/files.txt
+          # 包结构是扁平的(顶层直接是 bin/ panel/ …,与官方发布包一致);
+          # 老版本曾整包套一层 openbox-<版本>-linux-<架构>/,这里两种都认。
+          has_file() {
+            grep -qxF "$1" /tmp/files.txt && return 0
+            grep -qxF "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/$1" /tmp/files.txt
+          }
           for f in bin/openbox-panel bin/openbox-core bin/sing-box bin/mihomo \
                    panel/dist/index.html manifest.json meta.json uninstall.sh \
                    openwrt/initd/openbox openwrt/initd/openbox-panel \
@@ -166,11 +172,10 @@ jobs:
                    debian/systemd/openbox.service debian/systemd/openbox-panel.service \
                    debian/bin/openbox-ctl debian/bin/openbox-panel-ctl \
                    debian/bin/openbox-panel-run; do
-            grep -qx "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/$f" /tmp/files.txt \
-              || { echo "包里缺 $f" >&2; exit 1; }
+            has_file "$f" || { echo "包里缺 $f" >&2; exit 1; }
           done
           # LuCI 视图文件按目录拷,文件名会变(status.js → main.js),所以只校验目录下至少有一个 .js
-          grep -q 'openwrt/luci/htdocs/luci-static/resources/view/openbox/.*\.js$' /tmp/files.txt \
+          grep -qE '(^|/)openwrt/luci/htdocs/luci-static/resources/view/openbox/.*\.js$' /tmp/files.txt \
             || { echo "包里缺 LuCI 视图文件(openwrt/luci/.../view/openbox/*.js)" >&2; exit 1; }
           # 规则库:INCLUDE_GEODATA=1 时,GEODATA_SERIES 里每个分类都必须真的在包里。
           # 这条以前没有,所以「开关说带了、其实没带」一直没被发现,装机后 geodata/ 空的。
@@ -178,7 +183,7 @@ jobs:
           . backend/packaging/versions.env
           if [ "$INCLUDE_GEODATA" = 1 ]; then
             for tag in $GEODATA_SERIES; do
-              grep -qx "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/geodata/$tag.srs" /tmp/files.txt \
+              has_file "geodata/$tag.srs" \
                 || { echo "包里缺规则库 geodata/$tag.srs(INCLUDE_GEODATA=1)" >&2; exit 1; }
             done
             echo "规则库已随包:$GEODATA_SERIES"
