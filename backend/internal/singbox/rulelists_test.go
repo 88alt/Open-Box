@@ -343,4 +343,12 @@ func TestListedBuilderReportsIssue(t *testing.T) {
 	if !strings.Contains(built.ListIssues[tag], "连接超时") {
 		t.Fatalf("issues=%v", built.ListIssues)
 	}
+	// 拉不到、又没有旧文件可沿用时,这条链接绝不能出现在生成的配置里:
+	// 引用了就会指向一个不存在的 .srs,部署阶段判「规则集还没准备好」整体拒绝,
+	// 内核直接起不来(真机:--purge 后重装 + raw.githubusercontent.com 不通)。
+	for _, s := range LocalSets(built.Config) {
+		if s.Tag == tag {
+			t.Fatalf("失败的规则集链接不该出现在 route.rule_set 里:%+v", s)
+		}
+	}
 }

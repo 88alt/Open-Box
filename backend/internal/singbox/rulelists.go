@@ -267,7 +267,16 @@ type ListedBuilder struct {
 	Lists ListFiles
 }
 
-// Build 实现 Builder。规则集链接没处理好的(没有旧文件可沿用),原因记在 Built.ListIssues,部署据此报缺。
+// Build 实现 Builder。规则集链接没处理好的(没有旧文件可沿用),原因记在 Built.ListIssues。
+//
+// 失败的链接不能让它「不在形状表里」:core 对形状表里没有的 tag 按老规矩引用一份
+// (见 core/internal/routing 的 routeRulesetTags),于是会生成一个指向不存在文件的
+// rule_set,部署阶段判「规则集还没准备好」整体拒绝,内核直接起不来。
+// 真机现象:--purge 卸载后重装,data/rules/ 里的 list-*.srs 没了,raw.githubusercontent.com
+// 又连不上,两个规则集链接把整个内核卡死在「启动失败」。
+//
+// 所以这里把失败的 tag 补成「空形状」:core 看到 has=true 但 domain / ip 都为 false,
+// 两份都不引用,内核照常起来;哪几条没生效由 Built.ListIssues 带给用户看。
 func (b ListedBuilder) Build(ctx context.Context) (*Built, error) {
 	urls, err := b.Gen.RuleListURLs(ctx)
 	if err != nil {
@@ -277,7 +286,17 @@ func (b ListedBuilder) Build(ctx context.Context) (*Built, error) {
 	if err != nil {
 		return nil, err
 	}
-	built, err := b.Gen.BuildWith(ctx, &Override{RuleLists: rep.Shapes})
+	// 复制一份再补空形状,不改 Sync 返回的报告(它要如实反映「写/留/删/缺」)
+	shapes := make(map[string]ListShape, len(rep.Shapes)+len(rep.Issues))
+	for k, v := range rep.Shapes {
+		shapes[k] = v
+	}
+	for _, is := range rep.Issues {
+		if _, ok := shapes[is.Tag]; !ok {
+			shapes[is.Tag] = ListShape{Domain: false, IP: false}
+		}
+	}
+	built, err := b.Gen.BuildWith(ctx, &Override{RuleLists: shapes})
 	if err != nil {
 		return nil, err
 	}
