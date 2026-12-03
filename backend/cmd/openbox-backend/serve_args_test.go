@@ -85,3 +85,23 @@ func TestServeArgsDerivesFromRoot(t *testing.T) {
 		t.Fatalf("路径里出现了反斜杠(Windows 分隔符),交叉编译会出错:%s", joined)
 	}
 }
+
+// deployJSON 是 openwrt/bin/open-box 抠 message / warning 的依据:
+// 它用 `sed -n 's/.*"message":"\([^"]*\)".*/\1/p'` 取最后一行的 JSON。
+// 字段名一旦改了,LuCI 点「启动」就只会显示「启动失败」而没有原因。
+func TestDeployJSONShape(t *testing.T) {
+	ok := deployJSON(true, "", "")
+	if !strings.Contains(ok, `"ok":true`) {
+		t.Fatalf("成功时应带 ok:true,实际 %s", ok)
+	}
+	fail := deployJSON(false, "生成配置失败:节点 xxx 缺 password", "")
+	for _, want := range []string{`"ok":false`, `"message":"生成配置失败`, `"warning":""`} {
+		if !strings.Contains(fail, want) {
+			t.Fatalf("应含 %s,实际 %s", want, fail)
+		}
+	}
+	// 必须是单行:open-box 用 tail -n 1 取,多行会把 JSON 截断
+	if strings.Contains(fail, "\n") {
+		t.Fatalf("不能带换行:%q", fail)
+	}
+}

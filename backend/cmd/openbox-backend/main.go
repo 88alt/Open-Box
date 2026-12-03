@@ -154,22 +154,16 @@ func run(args []string) int {
 	if len(args) >= 1 && args[0] == "component-update" {
 		return runComponentUpdate(args[1:])
 	}
-	// deploy:与上游面板同一个契约(scripts/update.sh 在升级后调
-	// `openbox-panel deploy`,让内核按新版本重新生成配置并起来)。
+	// deploy:与上游面板同一个契约。两个调用方:
+	//   scripts/update.sh:2899   → `openbox-panel deploy`
+	//   LuCI 页面 / open-box CLI  → `openbox-panel deploy [sing-box|mihomo]`
+	//     (openwrt/bin/open-box 的 run_deploy 会把「内核名」原样带过来,用于切换内核)
+	//
+	// 输出契约(openwrt/bin/open-box 靠 sed 从最后一行抠 JSON 的 message / warning):
+	//   stdout 最后一行必须是一个 JSON 对象,失败时带 message,成功时可带 warning。
 	// 环境变量与 serve 一致(PORT / HOST / OPENBOX_ROOT),处理完就退出,不进服务循环。
 	if len(args) >= 1 && args[0] == "deploy" {
-		args = serveArgs(os.Getenv)
-		cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "参数错误:", err)
-			return 2
-		}
-		if err := runDeployOnce(cfg); err != nil {
-			fmt.Fprintln(os.Stderr, "部署失败:", err)
-			return 1
-		}
-		fmt.Println("内核已按当前设置重新生成并应用")
-		return 0
+		return runDeploy(os.Getenv, args[1:])
 	}
 	// version 子命令:与上游面板的命令行契约一致(scripts/install.sh、
 	// scripts/update.sh 的 openbox_panel_smoke 都是 `bin/openbox-panel version`,
@@ -294,18 +288,72 @@ func (r dnsReverter) BeforeKernelStop(ctx context.Context) error {
 // scripts/update.sh 升级完面板后,若升级前内核在跑,会调一次它,让内核按新版本
 // 重新生成配置并起来(update.sh:2899)。上游面板有这个子命令,main 改名成
 // openbox-panel 之后也必须提供,否则升级内核不会被自动拉起。
-func runDeployOnce(cfg system.Config) error {
-	p := cfg.Paths
-	if err := p.Ensure(); err != nil {
-		return err
+// runDeploy 实现 `openbox-panel deploy [sing-box|mihomo]`。
+//
+// 调用方与输出契约见 run() 里那个分支的注释。要点:
+//   - 给了内核名就先把 <ConfigDir>/router-kernel 写过去,实现「切换内核并部署」;
+//   - stdout 最后一行打印一个 JSON 对象(openwrt/bin/open-box 从里面抠 message / warning);
+//   - 其余日志照旧走 stderr,不污染最后一行。
+func runDeploy(getenv func(string) string, rest []string) int {
+	// 允许内核名在前面(deploy mihomo),其余(理论上不会有)交给参数解析
+	target := ""
+	if len(rest) >= 1 {
+		switch rest[0] {
+		case system.KernelSingBox, system.KernelMihomo:
+			target = rest[0]
+			rest = rest[1:]
+		}
+	}
+	args := append(serveArgs(getenv), rest...)
+	cfg, err := system.LoadConfig(args, getenv, os.Stderr)
+	if err != nil {
+		fmt.Println(deployJSON(false, "参数错误: "+err.Error(), ""))
+		return 2
+	}
+
+	if target != "" {
+		// 与 kernelswitch 一致:内核选择就是 <ConfigDir>/router-kernel 的内容
+		if err := os.MkdirAll(cfg.ConfigDir, 0o755); err != nil {
+			fmt.Println(deployJSON(false, "写不了配置目录: "+err.Error(), ""))
+			return 1
+		}
+		if err := os.WriteFile(cfg.RouterKernelFile(), []byte(target+"\n"), 0o644); err != nil {
+			fmt.Println(deployJSON(false, "写不了内核选择: "+err.Error(), ""))
+			return 1
+		}
+	}
+
+	warn, derr := deployOnce(cfg)
+	if derr != nil {
+		fmt.Println(deployJSON(false, derr.Error(), warn))
+		return 1
+	}
+	fmt.Println(deployJSON(true, "", warn))
+	return 0
+}
+
+// deployJSON 拼出 openwrt/bin/open-box 要抠的那一行。
+// 字段名与 panel/server/cli/deploy.mjs 一致:ok / message / warning。
+func deployJSON(ok bool, message, warning string) string {
+	b, err := json.Marshal(map[string]any{"ok": ok, "message": message, "warning": warning})
+	if err != nil {
+		return `{"ok":false,"message":"序列化结果失败"}`
+	}
+	return string(b)
+}
+
+// deployOnce 装配一次 app 并跑一遍部署,返回 (warning, error)。
+func deployOnce(cfg system.Config) (string, error) {
+	if err := cfg.Paths.Ensure(); err != nil {
+		return "", err
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	// newApp 里会装配 deploySvc 并记到 appDeploySvc
 	if _, _, err := newApp(cfg, log); err != nil {
-		return err
+		return "", err
 	}
 	if appDeploySvc == nil {
-		return errors.New("部署服务没有装配起来(内部错误)")
+		return "", errors.New("部署服务没有装配起来(内部错误)")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 	defer cancel()
@@ -315,9 +363,13 @@ func runDeployOnce(cfg system.Config) error {
 		if msg == "" {
 			msg = "没有更多细节"
 		}
-		return fmt.Errorf("%s(stage=%s)", msg, res.Stage)
+		return "", fmt.Errorf("%s", msg)
 	}
-	return nil
+	// 部署成功但带降级说明(auto_redirect 起不来改纯 tun 之类):原样带给调用方
+	if res.RolledBack {
+		return res.Message, nil
+	}
+	return "", nil
 }
 
 // serveArgs 把上游面板脚本的启动契约翻成本程序的命令行参数。
