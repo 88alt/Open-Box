@@ -199,7 +199,8 @@ die() {
 
 usage() {
   cat <<'EOF'
-用法: sh install.sh [--file <包> [--version 版本] [--force]] [--direct | --mirror [前缀]] [--port 端口]
+用法: sh install.sh [--direct | --mirror [前缀]] [--port 端口]
+       sh install.sh --file <包> [--version 版本] [--force] [--port 端口]
 
   (默认)            全自动模式:优先 GitHub 直连,不通或过慢自动轮询内置镜像
   --direct          强制仅直连 GitHub 下载,不回退镜像
@@ -207,12 +208,13 @@ usage() {
   --mirror <前缀>   严格仅使用指定镜像前缀,例如:
                      --mirror ghproxy.example.com
   --port <端口>     指定面板端口(默认 3036)
-
-  --file <包>       用本地安装包,完全不联网(其余步骤与在线安装一致)
-  --version <版本>  配合 --file:版本号;不给就从文件名推断
-  --force           覆盖已存在的完整安装(保留 data/);官方在线安装不支持,仅在本地重装时用
-
   -h, --help        显示本帮助
+
+离线安装(自研版增加,上游没有):
+  --file <包>       用本地安装包,完全不联网;其余步骤与在线安装完全一致
+  --version <版本>  配合 --file 使用;不给就从包文件名推断
+  --force           覆盖已存在的完整安装(保留 data/)。在线安装不允许覆盖,
+                    这是给本地重装留的出口
 EOF
 }
 
