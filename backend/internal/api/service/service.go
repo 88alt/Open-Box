@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os/exec"
 	"runtime"
+	"strings"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/dnssync"
@@ -40,12 +41,24 @@ type DNSSync interface {
 	AfterKernelStart(ctx context.Context) (dnssync.Result, error)
 }
 
+// Deployer 跑一次完整部署(生成配置 → 校验 → 原子替换 → 重启 → 健康检查 → 失败回滚)。
+// *deploykernel.Deployer 满足(经 deploystate.Service 包一层)。
+//
+// 为什么服务接口需要它:面板上只有「启动 / 停止 / 重启」三个按钮,界面文案写的是
+// 「启动 / 重启按当前设置重新生成配置」。如果这里只做 init.d restart,重启就是让内核重读
+// 磁盘上的旧配置——改了节点或分流,点多少次重启都不会生效(真机实测:mihomo.yaml 停在几天前,
+// 面板里 12 个节点,内核里只有 2 个)。所以 start / restart 一律先部署。
+type Deployer interface {
+	Run(ctx context.Context) singbox.DeployResult
+}
+
 // Deps 是本分组的依赖。
 type Deps struct {
 	Services    Controller
 	Conflicts   ConflictFinder // 为空 = 不检测,conflicts 恒为空数组
 	Pending     PendingFinder  // 为空 = 不判断,pendingRestart 恒为「没有」
 	DNS         DNSSync        // 为空 = 不管 DNS 接管;非空 = 停 / 重启内核前先撤销接管,起 / 重启后按 dns.mode 对齐
+	Deploy      Deployer       // 为空 = start / restart 退回纯服务控制(老行为,不生成配置)
 	Kind        system.InitKind
 	CoreService string // sing-box 的服务名
 	PanelName   string // 后端自己的服务名(只查开机自启)
@@ -232,7 +245,20 @@ func (d Deps) action(w http.ResponseWriter, r *http.Request) {
 	// DNS 接管的撤销和对齐一旦开始就要做完:请求断开不能把 dnsmasq 留在指着一个停了的内核的状态
 	dctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), dnsBudget)
 	defer cancel()
-	// 停 / 重启之前先撤销接管:内核停了而 dnsmasq 还指着它,整个局域网就没有 DNS。撤销不成功就不动内核
+
+	// 启动 / 重启 = 用当前设置重新生成配置并应用。这是界面上「启动 / 重启按当前设置重新生成配置」
+	// 那句承诺的实现点:自己走一遍部署(生成 → 校验 → 替换 → 重启 → 健康检查 → 回滚),
+	// 而不是只 init.d restart 让内核重读旧文件。停止仍然是纯服务控制。
+	//
+	// DNS 接管不用在这里额外处理:部署流程自己会在停内核前撤销、起来后按 dns.mode 对齐
+	// (mihomo.Deployer 的 BeforeApply / AfterRunning),这里再撤一次是重复动作。
+	if d.Deploy != nil && (action == "start" || action == "restart") {
+		d.deployForAction(w, r, action)
+		return
+	}
+
+	// 停 / 重启之前先撤销接管:内核停了而 dnsmasq 还指着它,整个局域网就没有 DNS。撤销不成功就不动内核。
+	// 走部署那条路时不需要(部署自己会撤、起来后再对齐),所以这里只覆盖「纯服务控制」的分支。
 	if d.DNS != nil && (action == "stop" || action == "restart") {
 		if err := d.DNS.BeforeKernelStop(dctx); err != nil {
 			httpx.Error(w, http.StatusInternalServerError, "为安全起见没有"+actionVerb(action)+"内核: "+err.Error())
@@ -270,4 +296,66 @@ func actionVerb(action string) string {
 		return "重启"
 	}
 	return "停止"
+}
+
+// deployForAction 把「启动 / 重启」做成一次真正的部署。
+//
+// 响应仍然是 actionResponse(前端按 ok / stderr / durationMs 显示),只是 ok 的含义变成
+// 「配置生成、校验、下发、内核起来且健康检查通过」。失败时:
+//   - 配置不合法 / 内核起不来:stage 与 message 原样回给前端,让用户看到是「哪个节点标签坏了」;
+//   - 已有部署在跑:回 409,前端按「正忙」提示,不会误以为配置生效了。
+func (d Deps) deployForAction(w http.ResponseWriter, r *http.Request, action string) {
+	t0 := time.Now()
+	// 部署会重启内核、必要时回滚(再重启一次),用请求自己的 ctx 会被浏览器超时打断在半路;
+	// 与 DNS 那一步同理,脱离取消。
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), deployBudget)
+	defer cancel()
+
+	res := d.Deploy.Run(ctx)
+	out := actionResponse{ActionResult: system.ActionResult{
+		OK:         res.OK,
+		Code:       0,
+		Stderr:     "",
+		DurationMs: time.Since(t0).Milliseconds(),
+	}}
+	if !res.OK {
+		out.OK = false
+		out.Code = 1
+		out.Stderr = deployFailText(res)
+	}
+	if res.OK {
+		slog.Info("内核已按当前设置重新生成并应用", "action", action, "ms", out.DurationMs)
+	} else {
+		slog.Warn("启动/重启时的部署没有成功", "action", action, "stage", res.Stage, "err", res.Message)
+	}
+	httpx.JSON(w, http.StatusOK, out)
+}
+
+// deployBudget 是一次部署的总时限:生成 + 校验 + 停内核 + 起来 + 健康检查(最长等十几秒)+ 必要时回滚。
+const deployBudget = 5 * time.Minute
+
+// deployFailText 把部署结果拼成一句前端能直接显示的话。
+func deployFailText(res singbox.DeployResult) string {
+	stage := map[string]string{
+		singbox.StageError:    "准备阶段",
+		singbox.StageValidate: "配置校验",
+		singbox.StageStart:    "重启内核",
+		singbox.StageVerify:   "健康检查",
+		singbox.StageConflict: "冲突检测",
+	}[res.Stage]
+	if stage == "" {
+		stage = res.Stage
+	}
+	msg := res.Message
+	if msg == "" {
+		msg = "没有更多细节"
+	}
+	out := stage + "失败:" + msg
+	if len(res.BadTags) > 0 {
+		out += ";有问题的节点:" + strings.Join(res.BadTags, "、")
+	}
+	if res.RolledBack {
+		out += ";已回滚到上一份配置"
+	}
+	return out
 }

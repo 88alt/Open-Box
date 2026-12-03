@@ -14,6 +14,7 @@ import (
 	"os/signal"
 	"path/filepath"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -284,6 +285,31 @@ func runCleanup(args []string) int {
 	return 0
 }
 
+// deployHolder 让「服务接口的启动/重启走部署」这件事能跨过声明顺序:
+// serviceapi 在 deploySvc 之前就注册了(它还要用 dnsSync 等更早的东西),这里先用占位,
+// 等 deploySvc 建好后再 Set 进去。未 Set 时 Run 返回一个明确的错误,不会静默退回旧行为。
+type deployHolder struct {
+	mu sync.Mutex
+	s  interface{ Run(context.Context) singbox.DeployResult }
+}
+
+func (h *deployHolder) Set(s interface{ Run(context.Context) singbox.DeployResult }) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.s = s
+}
+
+func (h *deployHolder) Run(ctx context.Context) singbox.DeployResult {
+	h.mu.Lock()
+	s := h.s
+	h.mu.Unlock()
+	if s == nil {
+		return singbox.DeployResult{Stage: singbox.StageError, BadTags: []string{},
+			Message: "部署服务还没就绪(内部初始化未完成),这次没有改动内核"}
+	}
+	return s.Run(ctx)
+}
+
 // newApp 组装存储、各接口分组和中间件。返回的 background 在进程启动后调用(传入随退出信号结束的 ctx),
 // 启动后台任务(每日流量的采样、启动时清 DNS 接管的遗留)并返回等它们收尾的函数。
 func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx context.Context) (wait func()), error) {
@@ -375,11 +401,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
 		Log:   log,
 	}
+	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
+	coreDeploy := &deployHolder{}
 	serviceapi.Register(srv.Mux(), serviceapi.Deps{
 		Services:    svcCtl,
 		Conflicts:   conflictDetector,
 		Pending:     applied,
 		DNS:         dnsSync,
+		Deploy:      coreDeploy,
 		Kind:        initKind,
 		CoreService: cfg.CoreService, PanelName: cfg.PanelService, SingBox: cfg.SingBox,
 		Mihomo: cfg.Mihomo, KernelFile: cfg.RouterKernelFile(),
@@ -891,6 +920,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
 	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy}
+	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
+	if coreDeploy != nil {
+		coreDeploy.Set(deploySvc)
+	}
 	deployapi.Register(srv.Mux(), deployapi.Deps{Service: deploySvc})
 	filterFiles := singbox.FilterFiles{SingBox: cfg.SingBox}
 	filterSvc := &dnsfilter.Service{
