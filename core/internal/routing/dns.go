@@ -758,5 +758,114 @@ func BuildDNS(profile any, o DNSOptions) (DNSResult, error) {
 		"strategy":        strategy,
 		"reverse_mapping": true,
 	}
+	// 出口处统一再筛一遍:把每条 DNS 规则里「只含 ip_cidr 的规则集」剔掉。
+	//
+	// 为什么放在最后而不是依赖各个 pushXxx 自己筛:生成 DNS 规则的地方有七八处
+	// (policyDnsRule、pushFlipPair、自定义分流、直连主机、终端分流、ClientRoutes…),
+	// 只要有一处漏了,sing-box 1.14 就会整份配置 FATAL:
+	//   validate dns rule[N]: sub rule[0]:
+	//   Legacy Address Filter Fields in DNS rules is deprecated
+	// 之前就是在 pushProxyRule 里加了 dnsSafe、pushFlipPair 里没加,于是换个入口
+	// 又报同一个错。在这里收口,以后新增规则生成点也不用再记得这件事。
+	dns["rules"] = sanitizeDNSRules(rules)
 	return DNSResult{DNS: dns, Resolvers: resolvers, RuleOwners: ruleOwners}, nil
+}
+
+// sanitizeDNSRules 把 DNS 规则里只含 ip_cidr 的 rule_set 引用剔掉。
+//
+// 处理的是两类形状:
+//   - 顶层 rule_set(单条规则直接引用)
+//   - 嵌套的 sub-rule(andRule / orRule 生成的 {"type":"logical","rules":[...]} 之类)
+//
+// 一个 rule_set 被剔空时删掉该键,不留空数组(sing-box 会认为那是不合法的引用)。
+// 一条规则如果剔完之后既没有 rule_set 也没有其它匹配条件,它就成了"匹配一切",
+// 那种规则必须整条丢掉 —— 留着会把后面的 dns-direct 兜底规则挡住。
+func sanitizeDNSRules(rules []any) []any {
+	out := make([]any, 0, len(rules))
+	for _, r := range rules {
+		m, ok := r.(map[string]any)
+		if !ok {
+			out = append(out, r)
+			continue
+		}
+		nm, keep := sanitizeDNSRule(m)
+		if keep {
+			out = append(out, nm)
+		}
+	}
+	return out
+}
+
+// sanitizeDNSRule 处理单条规则;keep 为 false 表示这条规则应当整条丢掉。
+func sanitizeDNSRule(m map[string]any) (map[string]any, bool) {
+	// 先递归处理嵌套的 sub-rule。
+	//
+	// 子规则被剔空时按逻辑类型处理:and 少一个条件会变"宽",mandatory 上不安全,
+	// 所以 and 里只要少了子规则就整条丢弃;or 少一个条件只是少一条分支,可以保留。
+	if subs, ok := m["rules"].([]any); ok {
+		before := len(subs)
+		kept := sanitizeDNSRules(subs)
+		m["rules"] = kept
+		if len(kept) != before {
+			mode, _ := m["mode"].(string)
+			if mode != "or" {
+				return nil, false
+			}
+			if len(kept) == 0 {
+				return nil, false
+			}
+		}
+	}
+
+	raw, has := m["rule_set"]
+	if !has {
+		return m, true
+	}
+	var all []string
+	switch v := raw.(type) {
+	case []string:
+		all = v
+	case []any:
+		for _, x := range v {
+			if s, ok := x.(string); ok {
+				all = append(all, s)
+			}
+		}
+	default:
+		return m, true
+	}
+	kept := make([]string, 0, len(all))
+	for _, t := range all {
+		if isIPRuleSetTag(t) {
+			continue
+		}
+		kept = append(kept, t)
+	}
+	if len(kept) == len(all) {
+		return m, true
+	}
+	if len(kept) == 0 {
+		delete(m, "rule_set")
+		// 剔空之后如果没有任何匹配条件了,这条规则会变成"匹配一切",必须丢掉
+		if !hasDNSMatchCondition(m) {
+			return nil, false
+		}
+		return m, true
+	}
+	m["rule_set"] = kept
+	return m, true
+}
+
+// hasDNSMatchCondition 判断规则里除了 server/action 之类的结果字段外,还有没有匹配条件。
+func hasDNSMatchCondition(m map[string]any) bool {
+	for k := range m {
+		switch k {
+		case "server", "action", "rcode", "tag", "race", "match_response",
+			"response_rcode", "rewrite_ttl", "type", "rules":
+			continue
+		default:
+			return true
+		}
+	}
+	return false
 }
