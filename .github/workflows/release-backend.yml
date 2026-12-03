@@ -161,7 +161,10 @@ jobs:
           # .gitattributes 里已按路径钉死 eol=lf,这里再兜一层:包里只要有一个
           # shell 脚本带 \r 就不许发。
           _crlf_bad=""
-          for _f in $(tar -tzf pkg/*.tar.gz | grep -E '(^|/)(openwrt/bin/open-box|openwrt/initd/[^/]+|.*\.sh)$'); do
+          # 覆盖所有会装到设备上的 shell 脚本:带 .sh 的、openwrt/bin 与 openwrt/initd
+          # 下没有后缀的、debian/bin 与 debian/shim 下的。曾经只列了 openwrt 两项,
+          # 漏掉 debian/ 和 compat/node,所以那一批一直是 CRLF 也没人发现。
+          for _f in $(tar -tzf pkg/*.tar.gz | grep -E '(^|/)(openwrt/bin/[^/]+|openwrt/bin/compat/[^/]+|openwrt/initd/[^/]+|debian/bin/[^/]+|debian/shim/[^/]+|[^/]+\.sh)$'); do
             if tar -xzOf pkg/*.tar.gz "$_f" | grep -qU $'\r'; then
               _crlf_bad="$_crlf_bad $_f"
             fi

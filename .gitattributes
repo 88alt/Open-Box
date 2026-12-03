@@ -1,4 +1,6 @@
-* text=auto
+# 不用 text=auto:它在 Windows 上会把检出的文件转成 CRLF,
+# 导致脚本传到路由器后报 illegal option -。全部按 LF 管理。
+* text=auto eol=lf
 *.sh text eol=lf
 *.mjs text eol=lf
 *.json text eol=lf
@@ -10,7 +12,10 @@
 # 一旦被 Windows 的换行处理成 CRLF,路由器上执行时会报
 #   set: line 24: illegal option -
 # 因为 sh 把 "set -eu\r" 的 \r 当成了参数的一部分。
-openwrt/bin/open-box text eol=lf
+openwrt/bin/** text eol=lf
 openwrt/initd/* text eol=lf
+debian/bin/* text eol=lf
+debian/shim/* text eol=lf
+docker/bin/* text eol=lf
 backend/packaging/*.sh text eol=lf
 scripts/*.sh text eol=lf
