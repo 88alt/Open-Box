@@ -12,6 +12,7 @@ import (
 	"net/netip"
 	"os"
 	"os/signal"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -137,8 +138,14 @@ func run(args []string) int {
 	if len(args) >= 1 && args[0] == "cleanup" {
 		return runCleanup(args[1:])
 	}
+	// serve:与上游面板同一个启动契约(/etc/init.d/openbox-panel 里是 `openbox-panel serve`)。
+	// 上游那份脚本用 PORT / HOST / OPENBOX_ROOT 三个环境变量传参,这里把它们翻成本程序自己的参数,
+	// 这样可以直接用随包来的官方 init 脚本,不必维护第二份。其余情况(无子命令)走原来的参数解析。
+	if len(args) >= 1 && args[0] == "serve" {
+		args = serveArgs(os.Getenv)
+	}
 	if len(args) == 1 && (args[0] == "-version" || args[0] == "--version") {
-		fmt.Println("openbox-backend", version)
+		fmt.Println("openbox-panel", version)
 		return 0
 	}
 	cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
@@ -251,7 +258,69 @@ func (r dnsReverter) BeforeKernelStop(ctx context.Context) error {
 	return nil
 }
 
-// runCleanup 是 `openbox-backend cleanup` 的实现。成功时往 stdout 打一行结果,失败时原因在 stderr 与日志里。
+// serveArgs 把上游面板脚本的启动契约翻成本程序的命令行参数。
+//
+// 上游 /etc/init.d/openbox-panel 里是 `procd_set_param command "$PANEL_BIN" serve`,并用环境变量传参:
+//
+//	PORT=2026         面板监听端口
+//	HOST=::           监听地址(:: = 按系统能力自动选 IPv6/IPv4 双栈)
+//	OPENBOX_ROOT     安装根(默认 /opt/open-box,各子目录由它派生)
+//	ZASHBOARD_DB_PATH  上游的库文件,本程序不用(数据在 data/state/*.json),忽略
+//
+// 本程序自己的参数是 -listen / -config-dir / -data-dir …,这里做一次映射,好处是
+// 可以原样使用随包同步来的官方 init 脚本,不用维护第二份、也不会因为两份脚本漂移而出现
+// 「装了服务名却起不来」。显式给了 -xxx 参数时以参数为准(不能被环境变量盖掉)。
+func serveArgs(getenv func(string) string) []string {
+	root := strings.TrimSpace(getenv("OPENBOX_ROOT"))
+	if root == "" {
+		root = "/opt/open-box"
+	}
+	host := strings.TrimSpace(getenv("HOST"))
+	port := strings.TrimSpace(getenv("PORT"))
+	listen := ""
+	switch {
+	case port == "":
+		// 没给端口:交给本程序自己的默认值(OPENBOX_LISTEN 或 0.0.0.0:2026)
+	case strings.Contains(port, ":"):
+		// PORT 本身就是完整地址(如 0.0.0.0:2026),原样用
+		listen = port
+	case strings.HasPrefix(host, "["):
+		// 已经是方括号包起来的 IPv6 字面量,如 [::1]
+		listen = host + ":" + port
+	default:
+		h := host
+		switch h {
+		case "::", "[::]", "*":
+			// 上游用 :: 表示「双栈」。本程序里空 host(即 ":port")会让 Go 同时听 v4 与 v6,
+			// 而写成 "[::]:port" 在部分环境下只开 v6。用空 host 更接近上游意图。
+			h = ""
+		case "0.0.0.0":
+			h = "0.0.0.0"
+		}
+		listen = h + ":" + port
+	}
+	out := []string{}
+	if listen != "" {
+		out = append(out, "-listen", listen)
+	}
+	// 用 path.Join 而不是 filepath.Join:root 是目标机上的 Unix 绝对路径(/opt/open-box),
+	// filepath.Join 在 Windows 上会拼成 \opt\open-box\etc,交叉编译时把错误路径写进服务配置。
+	out = append(out,
+		"-config-dir", path.Join(root, "etc"),
+		"-data-dir", path.Join(root, "data"),
+		"-web-dir", path.Join(root, "panel", "dist"),
+		"-geo-dir", path.Join(root, "geodata"),
+		"-sing-box", path.Join(root, "bin", "sing-box"),
+		"-mihomo", path.Join(root, "bin", "mihomo"),
+		"-core", path.Join(root, "bin", "openbox-core"),
+		"-core-service", system.DefaultCoreService,
+		"-panel-service", system.DefaultPanelService,
+		"-install-root", root,
+	)
+	return out
+}
+
+// runCleanup 是 `openbox-panel cleanup` 的实现。成功时往 stdout 打一行结果,失败时原因在 stderr 与日志里。
 func runCleanup(args []string) int {
 	cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
 	if err != nil {

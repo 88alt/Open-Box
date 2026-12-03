@@ -245,16 +245,22 @@ fi
 
 # ---------- 6. 服务脚本 ----------
 
+# 面板的两份服务脚本都用随包同步来的上游原件,不再维护自有版本:
+#   OpenWrt: openwrt/initd/openbox-panel → bin/openbox-panel serve
+#   Debian : debian/systemd/openbox-panel.service → debian/bin/openbox-panel-run → bin/openbox-panel serve
+# 前提是面板可执行文件就叫 bin/openbox-panel(与上游同名),后端的 serve 子命令认上游那套
+# PORT / HOST / OPENBOX_ROOT 环境变量。早先 main 自称 openbox-backend,官方脚本找不到二进制,
+# enable / start 报 "Command failed: Not found"。
 if [ "$PLATFORM" = openwrt ]; then
-  [ -f "$SRC/service/openwrt/openbox-backend" ] || die "包里没有 procd 脚本"
+  [ -f "$DEST/openwrt/initd/openbox-panel" ] || die "包里没有 openwrt/initd/openbox-panel"
   mkdir -p "$(p /etc/init.d)"
-  cp -f "$SRC/service/openwrt/openbox-backend" "$(p /etc/init.d/openbox-backend)" || die "装 procd 脚本失败"
-  chmod 0755 "$(p /etc/init.d/openbox-backend)" 2>/dev/null || true
+  cp -f "$DEST/openwrt/initd/openbox-panel" "$(p /etc/init.d/openbox-panel)" || die "装 procd 脚本失败"
+  chmod 0755 "$(p /etc/init.d/openbox-panel)" 2>/dev/null || true
 else
-  [ -f "$SRC/service/systemd/openbox-backend.service" ] || die "包里没有 systemd 单元"
+  [ -f "$DEST/debian/systemd/openbox-panel.service" ] || die "包里没有 debian/systemd/openbox-panel.service"
   mkdir -p "$(p /etc/systemd/system)"
-  cp -f "$SRC/service/systemd/openbox-backend.service" "$(p /etc/systemd/system/openbox-backend.service)" || die "装 systemd 单元失败"
-  chmod 0644 "$(p /etc/systemd/system/openbox-backend.service)" 2>/dev/null || true
+  cp -f "$DEST/debian/systemd/openbox-panel.service" "$(p /etc/systemd/system/openbox-panel.service)" || die "装 systemd 单元失败"
+  chmod 0644 "$(p /etc/systemd/system/openbox-panel.service)" 2>/dev/null || true
 fi
 
 # 面板端口:沿用已有的(升级不动它),没有就按 --port 或 2026 写一份
@@ -273,13 +279,13 @@ if [ "$START" = 0 ]; then
 elif [ "$REAL_ROOT" = 0 ]; then
   info "假根目录:跳过服务管理器的启用与启动"
 elif [ "$PLATFORM" = openwrt ]; then
-  /etc/init.d/openbox-backend enable || die "启用 openbox-backend 失败"
-  /etc/init.d/openbox-backend restart || die "启动 openbox-backend 失败"
+  /etc/init.d/openbox-panel enable || die "启用 openbox-panel 失败"
+  /etc/init.d/openbox-panel restart || die "启动 openbox-panel 失败"
   info "已启动后端(内核与 DNS 接管请在面板里点)"
 else
   systemctl daemon-reload || true
-  systemctl enable openbox-backend >/dev/null 2>&1 || die "启用 openbox-backend 失败"
-  systemctl restart openbox-backend || die "启动 openbox-backend 失败"
+  systemctl enable openbox-panel >/dev/null 2>&1 || die "启用 openbox-panel 失败"
+  systemctl restart openbox-panel || die "启动 openbox-panel 失败"
   info "已启动后端(内核与 DNS 接管请在面板里点)"
 fi
 

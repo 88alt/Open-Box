@@ -144,15 +144,15 @@ jobs:
           # 面板三个状态全「—」)。所以逐个校验,缺了在打包阶段就失败。
           # 新增随包文件时,只要 install.sh 会用到,就往这张表里加一行。
           tar -tzf pkg/*.tar.gz > /tmp/files.txt
-          for f in bin/openbox-backend bin/openbox-core bin/sing-box bin/mihomo \
-                   bin/openbox-backend-run panel/dist/index.html manifest.json \
-                   service/openwrt/openbox-backend service/systemd/openbox-backend.service \
+          for f in bin/openbox-panel bin/openbox-core bin/sing-box bin/mihomo \
+                   panel/dist/index.html manifest.json \
                    openwrt/initd/openbox openwrt/initd/openbox-panel \
                    openwrt/bin/open-box \
                    openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json \
                    openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json \
                    debian/systemd/openbox.service debian/systemd/openbox-panel.service \
-                   debian/bin/openbox-ctl debian/bin/openbox-panel-ctl; do
+                   debian/bin/openbox-ctl debian/bin/openbox-panel-ctl \
+                   debian/bin/openbox-panel-run; do
             grep -qx "openbox-${{ needs.prepare.outputs.version }}-linux-${{ matrix.arch }}/$f" /tmp/files.txt \
               || { echo "包里缺 $f" >&2; exit 1; }
           done
@@ -289,7 +289,7 @@ jobs:
             echo "sh uninstall.sh"
             echo '```'
             echo ""
-            echo "安装布局在 \`/opt/open-box\`;后端服务名 \`openbox-backend\`,内核服务名 \`openbox\`。"
+            echo "安装布局在 \`/opt/open-box\`;面板服务名 \`openbox-panel\`,内核服务名 \`openbox\`。"
           } > release-notes.md
           cat release-notes.md
 

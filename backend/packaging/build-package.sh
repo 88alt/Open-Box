@@ -75,7 +75,7 @@ BUILT_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 info "编后端($ARCH,$VERSION)"
 ( cd "$REPO/backend" && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" \
     go build -trimpath -ldflags "-s -w -X main.version=$VERSION -X main.builtAt=$BUILT_AT" \
-      -o "$STAGE/bin/openbox-backend" ./cmd/openbox-backend ) || die "后端编译失败"
+      -o "$STAGE/bin/openbox-panel" ./cmd/openbox-backend ) || die "后端编译失败"
 
 info "编 openbox-core"
 sh "$HERE/build-core.sh" "$ARCH" "$STAGE/bin" >&2 || die "openbox-core 编译失败"
@@ -97,11 +97,9 @@ for d in openwrt debian; do
   cp -R "$REPO/$d" "$STAGE/$d" || die "复制 $d 失败"
 done
 
-info "放后端服务脚本"
-mkdir -p "$STAGE/service/openwrt" "$STAGE/service/systemd"
-cp "$HERE/service/openbox-backend-run" "$STAGE/bin/openbox-backend-run" || die "复制启动脚本失败"
-cp "$HERE/service/openwrt/openbox-backend" "$STAGE/service/openwrt/openbox-backend" || die "复制 procd 脚本失败"
-cp "$HERE/service/systemd/openbox-backend.service" "$STAGE/service/systemd/openbox-backend.service" || die "复制 systemd 单元失败"
+# 面板的服务脚本不再单独放:直接用随包同步来的上游原件
+# (openwrt/initd/openbox-panel、debian/systemd/openbox-panel.service、debian/bin/openbox-panel-run)。
+# 前提是二进制叫 bin/openbox-panel(与上游同名),后端的 serve 子命令认上游那套环境变量。
 
 # 规则库:INCLUDE_GEODATA=1 时必须真的带上,不能再「没给就静默跳过」。
 # 这里以前是 if/else,不传 --geodata 就只打一行 info 继续打包——于是 INCLUDE_GEODATA
@@ -148,8 +146,6 @@ MODES="$OUT/.staging-$ARCH/modes.txt"
       *) echo "0755 $f" ;;
     esac
   done
-  echo "0755 service/openwrt/openbox-backend"
-  echo "0644 service/systemd/openbox-backend.service"
 } > "$MODES"
 
 info "写清单并打包"

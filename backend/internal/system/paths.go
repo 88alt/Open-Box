@@ -53,11 +53,16 @@ const DefaultDNSQueryLog = "/var/run/openbox-dnsmasq.log"
 
 // 服务名默认值。与上游同步来的服务脚本对齐(scripts/install.sh 第 338~339 行):
 // 内核是 openbox(OpenWrt 的 /etc/init.d/openbox、Debian 的 openbox.service),
-// 面板是 openbox-panel。我们的后端自己叫 openbox-backend,不占这两个名字,
-// 用 -core-service 去控制内核服务。
+// 面板是 openbox-panel(bin/openbox-panel + /etc/init.d/openbox-panel)。
+//
+// 面板本体的可执行文件与 init 脚本都叫 openbox-panel,和上游同一套命名。早先 main 自己叫
+// openbox-backend,于是包里同时存在两份面板服务脚本:随包来的官方 openwrt/initd/openbox-panel
+// 指向 bin/openbox-panel(当时不存在),enable / start 时报 "Command failed: Not found";
+// 官方 install.sh / update.sh / debian/bin/openbox-panel-ctl 里也硬编码了 bin/openbox-panel。
+// 用同一个名字之后这些关联全部自然对上,不需要逐个打补丁。
 const (
 	DefaultCoreService  = "openbox"
-	DefaultPanelService = "openbox-backend"
+	DefaultPanelService = "openbox-panel"
 )
 
 // Paths 是后端用到的全部外部路径。M6 打包时再和安装脚本对齐默认值。
