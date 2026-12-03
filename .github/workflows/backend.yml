@@ -74,6 +74,28 @@ jobs:
           name: gotest-log
           path: /tmp/gotest.log
           if-no-files-found: warn
+      # 失败时再把每个包单独跑一遍:只挑失败的那些,输出很短,方便直接看出
+      # 是哪个用例、什么报错(上一步的完整日志可能太大或不方便定位)。
+      - name: Re-run failures only
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          : > /tmp/failures.log
+          for pkg in $(go list ./...); do
+            out=$(go test -race -count=1 "$pkg" 2>&1)
+            if [ $? -ne 0 ]; then
+              { echo "=== $pkg ==="; echo "$out"; echo; } >> /tmp/failures.log
+            fi
+          done
+          cat /tmp/failures.log
+      - name: Upload failure details
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gotest-failures
+          path: /tmp/failures.log
+          if-no-files-found: warn
 
   build:
     name: Build (${{ matrix.arch }})

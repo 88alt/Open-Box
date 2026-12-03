@@ -293,7 +293,9 @@ func sdb(dir string) (*sql.DB, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	if _, err := db.Exec(schemaSQL); err != nil {
+	// 与生产路径走同一套建表逻辑:串行 + 遇忙重试。这里以前直接 db.Exec,
+	// 测试并发调用时会和 withDB 抢锁,也会和 schemaOK 的标记互相打架。
+	if err := ensureSchema(p, db); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
