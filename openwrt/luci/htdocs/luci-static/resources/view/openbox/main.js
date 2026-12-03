@@ -458,14 +458,24 @@ function waitDeploy(deadline, target) {
 // 版本
 // ---------------------------------------------------------------------------
 var META_PATH = '/opt/open-box/meta.json';
+// 旧版发布包里只有 manifest.json(meta.json 是后加的),LuCI 的版本号两处都要认,
+// 否则已经装在机器上的旧包会一直显示「未安装」。
+var MANIFEST_PATH = '/opt/open-box/manifest.json';
 var REPO = 'timeflysoon/Open-Box';
 
-function readInstalledVersion() {
-	return fs.read(META_PATH).then(function (txt) {
+function readVersionFrom(path) {
+	return fs.read(path).then(function (txt) {
 		var meta = JSON.parse(txt);
 		return meta && meta.version ? String(meta.version) : null;
 	}).catch(function () {
 		return null;
+	});
+}
+
+function readInstalledVersion() {
+	return readVersionFrom(META_PATH).then(function (v) {
+		if (v) return v;
+		return readVersionFrom(MANIFEST_PATH);
 	});
 }
 
@@ -652,7 +662,10 @@ function pollUninstall(onStage, staleText) {
 					if (staleText !== null && staleText !== undefined && String(txt) === String(staleText)) return null;
 					return parseUninstallStatus(txt);
 				}).catch(function () { return null; }),
-				fs.read(META_PATH).then(function () { return true; }).catch(function () { return false; })
+				// 安装目录还在不在:meta.json 与 manifest.json 都在才算还在(旧包只有后者)。
+				fs.read(META_PATH).then(function () { return true; }).catch(function () {
+					return fs.read(MANIFEST_PATH).then(function () { return true; }).catch(function () { return false; });
+				})
 			]).then(function (r) {
 				var status = r[0], metaThere = r[1];
 				if (status && status.stage && onStage) onStage(status.stage);

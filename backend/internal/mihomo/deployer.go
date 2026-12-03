@@ -236,9 +236,18 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	}
 
 	note := ""
+	// 部署成功 = 这台机器确实要用这个内核,打开它的开机自启(与 sing-box 那条同)。
+	// 失败不阻断部署:内核已经在跑,只是重启后不会自动回来,记进提示里。
+	if _, eerr := d.Service.Do(actx, d.ServiceName, "enable"); eerr != nil {
+		note = "已运行,但设置开机自启失败:" + eerr.Error()
+	}
 	if d.AfterRunning != nil {
 		if s := d.AfterRunning(actx); s != "" {
-			note = s
+			if note == "" {
+				note = s
+			} else {
+				note += ";" + s
+			}
 		}
 	}
 	if d.SaveSelections != nil {

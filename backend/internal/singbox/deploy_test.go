@@ -187,7 +187,7 @@ func TestDeployProceedsWhenKernelIsSingBox(t *testing.T) {
 	writeCfg(t, d, "old")
 
 	res := d.Deploy(context.Background())
-	if !res.OK || svc.callList() != "restart" || marker(readCfg(t, d)) != "new" {
+	if !res.OK || svc.callList() != "restart,enable" || marker(readCfg(t, d)) != "new" {
 		t.Fatalf("%+v %s", res, svc.callList())
 	}
 }
@@ -201,7 +201,7 @@ func TestDeployFirstTime(t *testing.T) {
 	if !res.OK || res.Stage != StageRunning || res.BadTags == nil {
 		t.Fatalf("%+v", res)
 	}
-	if marker(readCfg(t, d)) != "new" || svc.callList() != "start" {
+	if marker(readCfg(t, d)) != "new" || svc.callList() != "start,enable" {
 		t.Fatalf("配置 / 调用不对: %s %s", readCfg(t, d), svc.callList())
 	}
 	if fi, _ := os.Stat(d.configPath()); fi.Mode().Perm() != 0o600 {
@@ -217,7 +217,7 @@ func TestDeployReplacesAndKeepsBackup(t *testing.T) {
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	old := writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if !res.OK || svc.callList() != "restart" || marker(readCfg(t, d)) != "new" {
+	if !res.OK || svc.callList() != "restart,enable" || marker(readCfg(t, d)) != "new" {
 		t.Fatalf("%+v %s", res, svc.callList())
 	}
 	prev, err := os.ReadFile(d.PrevPath())
@@ -661,7 +661,7 @@ func TestDeployConflictDoesNotBlockRestartOfRunning(t *testing.T) {
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	called := false
 	d.Conflicts = func(context.Context) ([]string, error) { called = true; return []string{"OpenClash"}, nil }
-	if res := d.Deploy(context.Background()); !res.OK || svc.callList() != "restart" {
+	if res := d.Deploy(context.Background()); !res.OK || svc.callList() != "restart,enable" {
 		t.Fatalf("内核已在运行时不拦: %+v %s", res, svc.callList())
 	}
 	if called {
@@ -677,7 +677,7 @@ func TestDeployConflictCheckFailureOrNoneDoesNotBlock(t *testing.T) {
 		svc := &fakeSvc{}
 		d := newDP(t, map[string]any{"marker": "new"}, svc)
 		d.Conflicts = fn
-		if res := d.Deploy(context.Background()); !res.OK || svc.callList() != "start" {
+		if res := d.Deploy(context.Background()); !res.OK || svc.callList() != "start,enable" {
 			t.Errorf("%s 不该拦: %+v %s", name, res, svc.callList())
 		}
 	}

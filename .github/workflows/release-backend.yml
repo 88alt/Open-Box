@@ -145,7 +145,7 @@ jobs:
           # 新增随包文件时,只要 install.sh 会用到,就往这张表里加一行。
           tar -tzf pkg/*.tar.gz > /tmp/files.txt
           for f in bin/openbox-panel bin/openbox-core bin/sing-box bin/mihomo \
-                   panel/dist/index.html manifest.json \
+                   panel/dist/index.html manifest.json meta.json uninstall.sh \
                    openwrt/initd/openbox openwrt/initd/openbox-panel \
                    openwrt/bin/open-box \
                    openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json \

@@ -2722,9 +2722,44 @@ mkdir -p "$STAGE_DIR" || die "无法在 $INSTALL_ROOT 下创建暂存目录(权�
 extract_tgz "$TMP_DL/$ASSET" "$STAGE_DIR" || die "解包失败。现有安装未改动。"
 preserve_optional_mihomo_in_stage
 fi # 完整包 / 按需组件均已在 STAGE_DIR 准备好
-for must in panel bin openwrt meta.json; do
+for must in panel bin openwrt; do
   [ -e "$STAGE_DIR/$must" ] || die "升级包内容不完整,缺少 ${must}。现有安装未改动。"
 done
+
+# 旧版发布包里只有 manifest.json、没有 meta.json。缺了它整条升级链都走不下去
+# (下面读版本号、LuCI 显示版本、卸载入口都靠它),这里从 manifest.json 补出来。
+if [ ! -f "$STAGE_DIR/meta.json" ] && [ -f "$STAGE_DIR/manifest.json" ]; then
+  _mf_ver=$(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$STAGE_DIR/manifest.json" 2>/dev/null | head -n 1)
+  if [ -n "$_mf_ver" ]; then
+    _mf_arch=$(sed -n 's/.*"arch" *: *"\([^"]*\)".*/\1/p' "$STAGE_DIR/manifest.json" 2>/dev/null | head -n 1)
+    _mf_sb=$(sed -n 's/.*"singboxVersion" *: *"\([^"]*\)".*/\1/p' "$STAGE_DIR/manifest.json" 2>/dev/null | head -n 1)
+    _mf_at=$(sed -n 's/.*"builtAt" *: *"\([^"]*\)".*/\1/p' "$STAGE_DIR/manifest.json" 2>/dev/null | head -n 1)
+    cat > "$STAGE_DIR/meta.json" <<METAEOF
+{
+  "version": "$_mf_ver",
+  "singboxVersion": "${_mf_sb:-}",
+  "arch": "${_mf_arch:-}",
+  "builtAt": "${_mf_at:-}"
+}
+METAEOF
+    info "已从 manifest.json 补出 meta.json。"
+  fi
+  unset _mf_ver _mf_arch _mf_sb _mf_at
+fi
+[ -e "$STAGE_DIR/meta.json" ] || die "升级包内容不完整,缺少 meta.json(也没有 manifest.json 可补)。现有安装未改动。"
+
+# LuCI 兜底页的卸载按钮调 /opt/open-box/uninstall.sh。旧包没把它打进 tar,升上来之后
+# 会一直缺,这里补一份(找不到就沿用现有的,不阻断升级)。
+if [ ! -f "$STAGE_DIR/uninstall.sh" ]; then
+  for _ub in "$(dirname -- "$0")/uninstall.sh" "$INSTALL_ROOT/uninstall.sh"; do
+    if [ -f "$_ub" ] && [ "$_ub" != "$STAGE_DIR/uninstall.sh" ]; then
+      cp "$_ub" "$STAGE_DIR/uninstall.sh" 2>/dev/null && chmod +x "$STAGE_DIR/uninstall.sh" \
+        && info "已补装 uninstall.sh(LuCI 的卸载按钮要用)。"
+      break
+    fi
+  done
+  unset _ub
+fi
 [ -x "$STAGE_DIR/bin/openbox-panel" ] || [ -e "$STAGE_DIR/node" ] || die "升级包内容不完整,缺少面板运行程序。现有安装未改动。"
 
 # 这是最后一个可以安全取消的检查点:再往下就要读版本号、决定是否进入停服务/

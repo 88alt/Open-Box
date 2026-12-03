@@ -252,8 +252,23 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	if err := d.waitHealthy(actx, built.Config); err != nil {
 		return d.rollback(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+err.Error(), before.Running, hadPrev, prev)
 	}
+	// 部署成功 = 这台机器确实要用这个内核,打开它的开机自启。
+	// 上游就是这么做的(装完/部署后重启路由器内核自己回来),否则用户每次重启后
+	// 都要手动点一下「开机自启」——那样面板显示的自启状态和实际意图也不一致。
+	// 失败不阻断部署:内核已经在跑了,只是重启后不会自动起来,记进提示里。
+	enableNote := ""
+	if _, eerr := d.Service.Do(actx, d.ServiceName, "enable"); eerr != nil {
+		enableNote = "已运行,但设置开机自启失败:" + eerr.Error()
+	}
 	d.recordApplied(fp)
 	note := d.afterRunning(actx)
+	if enableNote != "" {
+		if note == "" {
+			note = enableNote
+		} else {
+			note += ";" + enableNote
+		}
+	}
 	if d.SavePlan != nil {
 		if err := d.SavePlan(built.Failover); err != nil {
 			msg := "故障转移计划没保存成功,故障转移状态可能不准:" + err.Error()

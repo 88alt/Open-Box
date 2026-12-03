@@ -149,7 +149,8 @@ func TestMihomoDeployFirstTime(t *testing.T) {
 	if !res.OK || res.Stage != MihomoStageRunning || res.BadTags == nil {
 		t.Fatalf("%+v", res)
 	}
-	if svc.callList() != "start" {
+	// 部署成功后还要打开开机自启(上游行为:装完/部署后重启会自动回来)
+	if svc.callList() != "start,enable" {
 		t.Fatalf("调用:%s", svc.callList())
 	}
 	b, err := os.ReadFile(d.Paths.Config)

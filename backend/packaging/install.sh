@@ -1754,7 +1754,42 @@ openbox_panel_smoke() {
 }
 # ---- openbox-panel-smoke:end ----
 
-# 校验、解包都已完成,此时读取的版本号就是实际装上的版本号
+# 校验、解包都已完成,此时读取的版本号就是实际装上的版本号。
+#
+# 旧版发布包里只有 manifest.json、没有 meta.json,而 LuCI 页面按 meta.json 取版本号
+# —— 缺了就会显示「未安装」,卸载入口也会因为找不到脚本而失效。两条都补齐。
+if [ ! -f "$INSTALL_ROOT/meta.json" ] && [ -f "$INSTALL_ROOT/manifest.json" ]; then
+  _mf_ver=$(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+  if [ -n "$_mf_ver" ]; then
+    _mf_arch=$(sed -n 's/.*"arch" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    _mf_sb=$(sed -n 's/.*"singboxVersion" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    _mf_at=$(sed -n 's/.*"builtAt" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/manifest.json" 2>/dev/null | head -n 1)
+    cat > "$INSTALL_ROOT/meta.json" <<METAEOF
+{
+  "version": "$_mf_ver",
+  "singboxVersion": "${_mf_sb:-}",
+  "arch": "${_mf_arch:-}",
+  "builtAt": "${_mf_at:-}"
+}
+METAEOF
+    info "已从 manifest.json 补出 meta.json(LuCI 页面的版本号靠它)。"
+  fi
+  unset _mf_ver _mf_arch _mf_sb _mf_at
+fi
+
+# LuCI 兜底页的「卸载」按钮调的是 /opt/open-box/uninstall.sh。旧版发布包没把它打进 tar,
+# 这里从包外那份补一份(安装脚本通常与 uninstall.sh 在同一目录);找不到只警告,不影响安装。
+if [ ! -f "$INSTALL_ROOT/uninstall.sh" ]; then
+  for _ub in "$(dirname -- "$0")/uninstall.sh"; do
+    if [ -f "$_ub" ]; then
+      cp "$_ub" "$INSTALL_ROOT/uninstall.sh" && chmod +x "$INSTALL_ROOT/uninstall.sh" \
+        && info "已补装 uninstall.sh(LuCI 的卸载按钮要用)。"
+      break
+    fi
+  done
+  unset _ub
+fi
+
 VERSION=$(sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p' "$INSTALL_ROOT/meta.json" 2>/dev/null | head -n 1)
 [ -n "$VERSION" ] || VERSION="未知版本"
 
@@ -1890,6 +1925,10 @@ else
   RETRY_HINT="可稍后用 systemctl status openbox-panel 查看原因"
 fi
 "$PANEL_SVC" enable || warn "设置面板开机自启失败,${RETRY_HINT}。"
+# 内核同样要开机自启:上游装完就是两个服务都在 rc.d 里注册好了,路由器重启后
+# 面板和内核各自起来,不需要用户每次手动点「开机自启」。
+# 内核此刻不 start(用户可能还没配置任何节点),只注册自启。
+"$CORE_SVC" enable || warn "设置内核开机自启失败,${RETRY_HINT}。"
 # procd 服务的返回码不总是可靠(见 openwrt/initd/openbox 注释),这里不把非零当作
 # 致命错误处理,只提醒用户自行确认面板是否可访问。
 "$PANEL_SVC" start || warn "面板启动命令返回了非零状态,请稍后访问面板地址确认;如不可用${RETRY_HINT}。"
