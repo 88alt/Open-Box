@@ -245,22 +245,92 @@ fi
 
 # ---------- 6. 服务脚本 ----------
 
-# 面板的两份服务脚本都用随包同步来的上游原件,不再维护自有版本:
-#   OpenWrt: openwrt/initd/openbox-panel → bin/openbox-panel serve
-#   Debian : debian/systemd/openbox-panel.service → debian/bin/openbox-panel-run → bin/openbox-panel serve
-# 前提是面板可执行文件就叫 bin/openbox-panel(与上游同名),后端的 serve 子命令认上游那套
-# PORT / HOST / OPENBOX_ROOT 环境变量。早先 main 自称 openbox-backend,官方脚本找不到二进制,
-# enable / start 报 "Command failed: Not found"。
+# 两份服务脚本都用随包同步来的上游原件,与官方 install.sh 完全一致:
+#   内核 openbox      → /etc/init.d/openbox(bin/openbox)
+#   面板 openbox-panel → /etc/init.d/openbox-panel(bin/openbox-panel serve)
+#
+# 早先 main 只装了面板那一个,内核那份漏了。后果是真机上一整片功能不可用:
+# 面板查内核状态时后端报「找不到内核服务脚本 /etc/init.d/openbox」,
+# 「启动 / 停止 / 重启」三个按钮全灰,内核状态三项都显示「—」。
+# 而真正会删这个文件的是卸载脚本(uninstall.sh 的 rm -f),所以装的时候必须铺回去。
 if [ "$PLATFORM" = openwrt ]; then
-  [ -f "$DEST/openwrt/initd/openbox-panel" ] || die "包里没有 openwrt/initd/openbox-panel"
+  [ -f "$DEST/openwrt/initd/openbox" ] || die "包里没有 openwrt/initd/openbox(内核服务脚本)"
+  [ -f "$DEST/openwrt/initd/openbox-panel" ] || die "包里没有 openwrt/initd/openbox-panel(面板服务脚本)"
   mkdir -p "$(p /etc/init.d)"
-  cp -f "$DEST/openwrt/initd/openbox-panel" "$(p /etc/init.d/openbox-panel)" || die "装 procd 脚本失败"
-  chmod 0755 "$(p /etc/init.d/openbox-panel)" 2>/dev/null || true
+  cp -f "$DEST/openwrt/initd/openbox" "$(p /etc/init.d/openbox)" || die "装内核 procd 脚本失败"
+  cp -f "$DEST/openwrt/initd/openbox-panel" "$(p /etc/init.d/openbox-panel)" || die "装面板 procd 脚本失败"
+  chmod 0755 "$(p /etc/init.d/openbox)" "$(p /etc/init.d/openbox-panel)" 2>/dev/null || true
+  # 装完自检:这两个脚本是面板查内核状态的依据,缺了面板三项都显示「—」、启停按钮全灰,
+  # 用户看不出原因。真正会删它们的是卸载脚本,所以这里再确认一次,不在就从包里重铺。
+  for _svc in openbox openbox-panel; do
+    if [ ! -x "$(p /etc/init.d/$_svc)" ]; then
+      warn "/etc/init.d/$_svc 缺失,正在从安装包补回"
+      cp -f "$DEST/openwrt/initd/$_svc" "$(p /etc/init.d/$_svc)" \
+        && chmod 0755 "$(p /etc/init.d/$_svc)" \
+        || warn "补回 /etc/init.d/$_svc 失败;面板会提示「找不到内核服务脚本」,请重跑本安装脚本"
+    fi
+  done
+  unset _svc
 else
-  [ -f "$DEST/debian/systemd/openbox-panel.service" ] || die "包里没有 debian/systemd/openbox-panel.service"
+  [ -f "$DEST/debian/systemd/openbox.service" ] || die "包里没有 debian/systemd/openbox.service(内核单元)"
+  [ -f "$DEST/debian/systemd/openbox-panel.service" ] || die "包里没有 debian/systemd/openbox-panel.service(面板单元)"
   mkdir -p "$(p /etc/systemd/system)"
-  cp -f "$DEST/debian/systemd/openbox-panel.service" "$(p /etc/systemd/system/openbox-panel.service)" || die "装 systemd 单元失败"
-  chmod 0644 "$(p /etc/systemd/system/openbox-panel.service)" 2>/dev/null || true
+  cp -f "$DEST/debian/systemd/openbox.service" "$(p /etc/systemd/system/openbox.service)" || die "装内核 systemd 单元失败"
+  cp -f "$DEST/debian/systemd/openbox-panel.service" "$(p /etc/systemd/system/openbox-panel.service)" || die "装面板 systemd 单元失败"
+  chmod 0644 "$(p /etc/systemd/system/openbox.service)" "$(p /etc/systemd/system/openbox-panel.service)" 2>/dev/null || true
+fi
+
+# 命令行 open-box:SSH 登上路由器后敲 open-box,看面板密码 / 检查升级(忘了密码的人靠它找回)。
+# OpenWrt 放 /usr/bin,Debian 放 /usr/local/bin。不覆盖别人放在那里的真文件;建不了只警告。
+if [ "$REAL_ROOT" = 1 ] && [ -f "$DEST/openwrt/bin/open-box" ]; then
+  _cli_dir=/usr/bin
+  [ "$PLATFORM" = debian ] && _cli_dir=/usr/local/bin
+  _cli_link="$(p "$_cli_dir")/open-box"
+  # 目录先建出来:精简固件上 /usr/local/bin 可能不存在,ln 会直接失败
+  mkdir -p "$(p "$_cli_dir")" 2>/dev/null || true
+  if [ ! -e "$_cli_link" ] || [ -L "$_cli_link" ]; then
+    chmod +x "$DEST/openwrt/bin/open-box" 2>/dev/null || true
+    ln -sf "$DEST/openwrt/bin/open-box" "$_cli_link" \
+      || warn "无法创建 $_cli_link(不影响面板;需要时可直接运行 $DEST/openwrt/bin/open-box)"
+  fi
+  unset _cli_dir _cli_link
+fi
+
+# LuCI 三件套(只有 OpenWrt 有):视图、菜单、rpcd ACL。缺任何一件,LuCI 里就看不到入口。
+if [ "$PLATFORM" = openwrt ] && [ "$REAL_ROOT" = 1 ]; then
+  _luci_view_src="$DEST/openwrt/luci/htdocs/luci-static/resources/view/openbox"
+  if [ -d "$_luci_view_src" ] && ls "$_luci_view_src"/*.js >/dev/null 2>&1; then
+    mkdir -p "$(p /www/luci-static/resources/view/openbox)"
+    # 按目录拷,不写死文件名:视图文件改过名(status.js → main.js),以后还可能再改
+    cp -f "$_luci_view_src"/*.js "$(p /www/luci-static/resources/view/openbox)/" || warn "无法安装 LuCI 视图文件"
+    chmod 644 "$(p /www/luci-static/resources/view/openbox)"/*.js 2>/dev/null || true
+  fi
+  _luci_menu="$DEST/openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json"
+  if [ -f "$_luci_menu" ]; then
+    mkdir -p "$(p /usr/share/luci/menu.d)"
+    cp -f "$_luci_menu" "$(p /usr/share/luci/menu.d/luci-app-openbox.json)" || warn "无法安装 LuCI 菜单文件"
+    chmod 644 "$(p /usr/share/luci/menu.d/luci-app-openbox.json)" 2>/dev/null || true
+  fi
+  _acl_src="$DEST/openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json"
+  _acl_dst="$(p /usr/share/rpcd/acl.d/luci-app-openbox.json)"
+  _acl_changed=0
+  if [ -f "$_acl_src" ]; then
+    mkdir -p "$(p /usr/share/rpcd/acl.d)"
+    # 先比对再覆盖:重启 rpcd 会清空它内存里的全部 LuCI 会话(等于把人踢回登录页),
+    # 只有 ACL 真的变了才需要重启。
+    if [ ! -f "$_acl_dst" ] || ! cmp -s "$_acl_src" "$_acl_dst"; then
+      _acl_changed=1
+    fi
+    cp -f "$_acl_src" "$_acl_dst" || warn "无法安装 rpcd ACL 文件"
+    chmod 644 "$_acl_dst" 2>/dev/null || true
+  fi
+  # 不清缓存的话,新菜单 / 视图不会立即生效。用 -rf 而不是 -f:老版 LuCI 里
+  # /tmp/luci-modulecache 是目录,rm -f 对目录返回非零,在 set -eu 下会直接中止脚本。
+  rm -rf /tmp/luci-*cache* 2>/dev/null || true
+  if [ "$_acl_changed" = "1" ] && [ -x /etc/init.d/rpcd ]; then
+    /etc/init.d/rpcd restart >/dev/null 2>&1 || warn "重启 rpcd 失败,LuCI 页面权限可能要等下次重启路由器后才生效。"
+  fi
+  unset _luci_view_src _luci_menu _acl_src _acl_dst _acl_changed
 fi
 
 # 面板端口:沿用已有的(升级不动它),没有就按 --port 或 2026 写一份
