@@ -37,8 +37,11 @@ func TestDeployDNSHooksOrderOnSuccess(t *testing.T) {
 	d.BeforeApply = func(context.Context) error { ev.add("revert"); return nil }
 	d.AfterRunning = func(context.Context) string { ev.add("sync"); return "dnsmasq 已改为把查询转发给内核" }
 	res := d.Deploy(context.Background())
-	if !res.OK || ev.String() != "revert,restart,sync" {
-		t.Fatalf("顺序应是 撤销 → 重启 → 对齐: %s %+v", ev, res)
+	// 顺序:撤销接管 → 重启内核 → 打开开机自启 → 对齐 DNS。
+	// enable 在部署成功后执行(上游行为:重启路由后内核自己回来),
+	// 位置在 sync 之前 —— sync 是 AfterRunning,在 enable 之后才调。
+	if !res.OK || ev.String() != "revert,restart,enable,sync" {
+		t.Fatalf("顺序应是 撤销 → 重启 → 自启 → 对齐: %s %+v", ev, res)
 	}
 	if !strings.HasPrefix(res.Message, "已应用并正常运行") || !strings.Contains(res.Message, "转发给内核") {
 		t.Fatalf("对齐的结果要附在消息后面: %q", res.Message)
