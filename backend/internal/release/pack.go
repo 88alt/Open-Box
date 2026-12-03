@@ -93,14 +93,22 @@ func WriteManifestWith(root string, m *Manifest, mode func(path string) string) 
 	return os.WriteFile(filepath.Join(root, ManifestName), data, 0o644)
 }
 
-// CreateArchive 把 root 打成 tar.gz:顶层目录是 topDir,压缩包里是 topDir/manifest.json 与清单里的每个文件。
-// 文件模式按清单写(不读磁盘权限),修改时间统一用 builtAt(零值则用 Unix 零点),同样为了可复现。
+// CreateArchive 把 root 打成 tar.gz。topDir 为空时是扁平结构(与官方发布包一致:
+// 解出来直接就是 bin/、panel/、meta.json),非空时包一层 topDir/。
+//
+// 安装脚本用 `tar -xzf 包 -C /opt/open-box` 直接铺开,不看层级 —— 所以这里必须扁平,
+// 否则文件会落进 /opt/open-box/openbox-<版本>-linux-<架构>/,装完 /opt/open-box/bin
+// 根本不存在(真机上表现为「面板跑不起来」然后整个安装回滚)。
 func CreateArchive(root, out string, m *Manifest, topDir string, builtAt time.Time) error {
 	if err := m.Validate(); err != nil {
 		return err
 	}
-	if topDir == "" || strings.ContainsAny(topDir, "/\\") {
+	if strings.ContainsAny(topDir, "/\\") {
 		return fmt.Errorf("顶层目录名不合法:%q", topDir)
+	}
+	prefix := ""
+	if topDir != "" {
+		prefix = topDir + "/"
 	}
 	f, err := os.Create(out)
 	if err != nil {
@@ -128,7 +136,7 @@ func CreateArchive(root, out string, m *Manifest, topDir string, builtAt time.Ti
 			return err
 		}
 		hdr := &tar.Header{
-			Name:     topDir + "/" + name,
+			Name:     prefix + name,
 			Mode:     int64(mode.Perm()),
 			Size:     info.Size(),
 			Typeflag: tar.TypeReg,

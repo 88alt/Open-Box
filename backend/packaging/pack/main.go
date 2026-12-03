@@ -127,7 +127,8 @@ func run(args []string) error {
 	}
 	name := release.ArchiveName(*version, *arch)
 	archive := filepath.Join(*out, name)
-	if err := release.CreateArchive(*root, archive, m, release.TopDir(*version, *arch), when); err != nil {
+	// 扁平结构(无顶层目录),与官方发布包一致:安装脚本用 tar -C /opt/open-box 直接铺开
+	if err := release.CreateArchive(*root, archive, m, "", when); err != nil {
 		return err
 	}
 	if err := release.WriteSumsFile(filepath.Join(*out, release.SumsName), map[string]string{name: archive}); err != nil {

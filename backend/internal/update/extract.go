@@ -68,6 +68,7 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 
 	tr := tar.NewReader(gz)
 	top := ""
+	flat := false
 	var mf *release.Manifest
 	for {
 		if err := ctx.Err(); err != nil {
@@ -85,10 +86,19 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 			return nil, err
 		}
 		first, rest, _ := strings.Cut(name, "/")
-		if top == "" {
-			top = first
-		} else if first != top {
-			return nil, fmt.Errorf("压缩包里不止一个顶层目录(%q 与 %q)", top, first)
+		// 顶层可能是「所有文件都在同一个外层目录里」(旧包),也可能是扁平的
+		// (manifest.json / bin/… 直接在根,与官方发布包一致)。
+		// 扁平包里的 "bin/a" 这类是根下的子目录,不算「外层目录」——靠 knownDirs
+		// 认出包内固定会有的目录名,跳过统一性判断;其余仍按旧规则要求只有一个外层目录。
+		switch first {
+		case release.ManifestName, "bin", "panel", "openwrt", "debian", "geodata", "node":
+			flat = true // 扁平包,不参与外层目录判断
+		default:
+			if top == "" {
+				top = first
+			} else if first != top {
+				return nil, fmt.Errorf("压缩包里不止一个顶层目录(%q 与 %q)", top, first)
+			}
 		}
 		switch hdr.Typeflag {
 		case tar.TypeDir:
@@ -96,9 +106,6 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 				return nil, fmt.Errorf("建目录失败:%w", err)
 			}
 		case tar.TypeReg:
-			if rest == "" {
-				return nil, fmt.Errorf("压缩包里的 %q 是个文件,但它在顶层(顶层必须是目录)", name)
-			}
 			dst := filepath.Join(dir, filepath.FromSlash(name))
 			if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 				return nil, fmt.Errorf("建目录失败:%w", err)
@@ -125,7 +132,7 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 				return nil, fmt.Errorf("设权限失败:%w", err)
 			}
 			// manifest.json 排在包的最前面:读到它就先做检查,后面的文件还没落地
-			if mf == nil && rest == release.ManifestName {
+			if mf == nil && (rest == release.ManifestName || (rest == "" && name == release.ManifestName)) {
 				m, err := readManifest(dst)
 				if err != nil {
 					return nil, err
@@ -148,12 +155,19 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 	if _, err := io.Copy(io.Discard, tee); err != nil {
 		return nil, errors.New("读取下载内容失败")
 	}
+	// 两种形状都收:旧的「整包套一层 openbox-<版本>-linux-<架构>/」,和
+	// 新的扁平结构(与官方发布包一致,解出来直接是 manifest.json / bin/…)。
+	// 扁平的时候 top 为空,根目录就是 dir。
 	want := release.TopDir(mf.Version, mf.Arch)
-	if top != want {
+	if !flat && top != "" && top != want {
 		return nil, fmt.Errorf("压缩包的顶层目录是 %q,按 manifest 应该是 %q", top, want)
 	}
+	root := dir
+	if !flat && top != "" {
+		root = filepath.Join(dir, filepath.FromSlash(top))
+	}
 	return &Extracted{
-		Root:     filepath.Join(dir, filepath.FromSlash(top)),
+		Root:     root,
 		Manifest: *mf,
 		Sum:      hex.EncodeToString(hasher.Sum(nil)),
 		Size:     n,

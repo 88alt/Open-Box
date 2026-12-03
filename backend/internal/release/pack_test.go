@@ -187,10 +187,57 @@ func TestCreateArchiveRejectsBadTopDir(t *testing.T) {
 	if err := WriteManifest(root, m); err != nil {
 		t.Fatal(err)
 	}
-	for _, bad := range []string{"", "a/b", `a\b`} {
+	// 空串是合法的(扁平结构,与官方包一致),只拒绝带路径分隔符的
+	for _, bad := range []string{"a/b", `a\b`} {
 		if err := CreateArchive(root, filepath.Join(t.TempDir(), "x.tar.gz"), m, bad, time.Now()); err == nil {
 			t.Fatalf("顶层目录 %q 应当被拒绝", bad)
 		}
+	}
+}
+
+// 扁平结构:解出来直接是 manifest.json / bin/…,没有外层目录。
+// 安装脚本用 tar -C /opt/open-box 直接铺开,多一层就会落进子目录,
+// 装完 /opt/open-box/bin 不存在,面板起不来、整个安装回滚(真机踩过)。
+func TestCreateArchiveFlat(t *testing.T) {
+	root := stage(t)
+	m := newManifest()
+	if err := WriteManifest(root, m); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(t.TempDir(), "flat.tar.gz")
+	if err := CreateArchive(root, out, m, "", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	gz, err := gzip.NewReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tr := tar.NewReader(gz)
+	found := false
+	for {
+		h, err := tr.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if h.Name == "manifest.json" {
+			found = true
+		}
+		// 顶层项要么是 manifest.json 这种文件,要么是 bin/panel 这类目录下的文件;
+		// 不允许出现 "openbox-<版本>-linux-<架构>/" 这种整包套一层的形状
+		if strings.HasPrefix(h.Name, "openbox-") && strings.Contains(h.Name, "-linux-") {
+			t.Fatalf("包里多了一层顶层目录: %s", h.Name)
+		}
+	}
+	if !found {
+		t.Fatal("解出来的顶层没有 manifest.json")
 	}
 }
 
