@@ -258,7 +258,20 @@ jobs:
           # manifest.json 的字段见 backend/internal/release/manifest.go:
           # 组件都在 components 下(只有 backend / core / singbox / panel / geodata),files 是数组。
           # 没有 mihomo 组件,所以 Mihomo 版本从 versions.env 取(与打进去的是同一个值)。
-          fields=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" "openbox-${version}-linux-amd64/manifest.json" | python3 -c '
+          #
+          # 包里是扁平结构(manifest.json 在根),但历史上也曾整包套一层
+          # openbox-<版本>-linux-<架构>/ —— 两种都试,免得又因为结构变化挂在这里。
+          #
+          # 注意不能写 `tar -tzf ... | grep -qxF ...`:grep 命中后立刻退出,tar 还在写,
+          # 会吃 SIGPIPE,管道退出码变成 141(被当成"没找到"),于是错误地去取旧路径然后失败。
+          # 先把清单落到文件,再查文件。
+          tar -tzf "openbox-${version}-linux-amd64.tar.gz" > /tmp/mf_list.txt
+          if grep -qxF "manifest.json" /tmp/mf_list.txt; then
+            _mf_path="manifest.json"
+          else
+            _mf_path="openbox-${version}-linux-amd64/manifest.json"
+          fi
+          fields=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" "$_mf_path" | python3 -c '
           import json, sys
           m = json.load(sys.stdin)
           c = m.get("components", {})
