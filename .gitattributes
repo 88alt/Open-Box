@@ -5,3 +5,12 @@
 *.so binary
 *.gz binary
 *.go text eol=lf
+
+# OpenWrt 的服务脚本与命令行工具没有 .sh 后缀,但同样是 shell 脚本:
+# 一旦被 Windows 的换行处理成 CRLF,路由器上执行时会报
+#   set: line 24: illegal option -
+# 因为 sh 把 "set -eu\r" 的 \r 当成了参数的一部分。
+openwrt/bin/open-box text eol=lf
+openwrt/initd/* text eol=lf
+backend/packaging/*.sh text eol=lf
+scripts/*.sh text eol=lf

@@ -151,6 +151,28 @@ jobs:
           set -eu
           ls -l pkg
           cat pkg/SHA256SUMS
+
+          # 随包的 shell 脚本必须是 LF 换行。
+          # CRLF 的脚本在路由器上根本跑不起来:sh 读到 "set -eu\r",
+          # \r 被当成参数的一部分,报 "set: line 24: illegal option -",
+          # 前面还会先冒一句 ": not found"(那一行只剩一个 \r)。
+          # 2026-12-04 就这么让用户卡了一整天:scripts/install.sh 被 Windows 的
+          # 换行处理成 CRLF 推上去,本地安装直接失败。
+          # .gitattributes 里已按路径钉死 eol=lf,这里再兜一层:包里只要有一个
+          # shell 脚本带 \r 就不许发。
+          _crlf_bad=""
+          for _f in $(tar -tzf pkg/*.tar.gz | grep -E '(^|/)(openwrt/bin/open-box|openwrt/initd/[^/]+|.*\.sh)$'); do
+            if tar -xzOf pkg/*.tar.gz "$_f" | grep -qU $'\r'; then
+              _crlf_bad="$_crlf_bad $_f"
+            fi
+          done
+          if [ -n "$_crlf_bad" ]; then
+            echo "下面这些包内脚本是 CRLF 换行,装到路由器上会报 illegal option -:" >&2
+            for _f in $_crlf_bad; do echo "  $_f" >&2; done
+            exit 1
+          fi
+          echo "包内 shell 脚本均为 LF 换行"
+
           # 包里该有的东西一个都不能少:两个内核、后端、core、前端、服务脚本。
           # install.sh / update.sh 会从下面这些路径取文件,少一个就是「装完缺东西」,
           # 在设备上表现为某个功能莫名其妙不工作(真机踩过:/etc/init.d/openbox 没装上,
