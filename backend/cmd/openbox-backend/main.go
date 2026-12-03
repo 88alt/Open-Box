@@ -120,6 +120,11 @@ import (
 )
 
 // version 由编译时 -ldflags "-X main.version=..." 注入。
+// appDeploySvc 是 newApp 装配出来的部署服务,供 `openbox-panel deploy` 子命令使用。
+// 用包级变量而不是改 newApp 的返回值:那条签名已被多处调用,为一个只在
+// CLI 子命令里用一次的句柄去动它,风险大于收益。
+var appDeploySvc *deploystate.Service
+
 var version = "dev"
 
 // builtAt 由编译时 -ldflags "-X main.builtAt=..." 注入(构建时间,给「组件更新」页显示);没注入就是空串。
@@ -143,6 +148,28 @@ func run(args []string) int {
 	// 这样可以直接用随包来的官方 init 脚本,不必维护第二份。其余情况(无子命令)走原来的参数解析。
 	if len(args) >= 1 && args[0] == "serve" {
 		args = serveArgs(os.Getenv)
+	}
+	// component-update plan:与上游面板同一个契约(scripts/update.sh:2612 用它决定
+	// 跨代升级时 mihomo 组件是沿用本机还是从新包下载)。只读、不联网。
+	if len(args) >= 1 && args[0] == "component-update" {
+		return runComponentUpdate(args[1:])
+	}
+	// deploy:与上游面板同一个契约(scripts/update.sh 在升级后调
+	// `openbox-panel deploy`,让内核按新版本重新生成配置并起来)。
+	// 环境变量与 serve 一致(PORT / HOST / OPENBOX_ROOT),处理完就退出,不进服务循环。
+	if len(args) >= 1 && args[0] == "deploy" {
+		args = serveArgs(os.Getenv)
+		cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "参数错误:", err)
+			return 2
+		}
+		if err := runDeployOnce(cfg); err != nil {
+			fmt.Fprintln(os.Stderr, "部署失败:", err)
+			return 1
+		}
+		fmt.Println("内核已按当前设置重新生成并应用")
+		return 0
 	}
 	// version 子命令:与上游面板的命令行契约一致(scripts/install.sh、
 	// scripts/update.sh 的 openbox_panel_smoke 都是 `bin/openbox-panel version`,
@@ -258,6 +285,37 @@ type dnsReverter struct{ t *system.DNSTakeover }
 func (r dnsReverter) BeforeKernelStop(ctx context.Context) error {
 	if err := r.t.Revert(ctx); err != nil {
 		return fmt.Errorf("撤销 DNS 接管失败: %w", err)
+	}
+	return nil
+}
+
+// runDeployOnce 执行一次完整部署然后返回:给 `openbox-panel deploy` 用。
+//
+// scripts/update.sh 升级完面板后,若升级前内核在跑,会调一次它,让内核按新版本
+// 重新生成配置并起来(update.sh:2899)。上游面板有这个子命令,main 改名成
+// openbox-panel 之后也必须提供,否则升级内核不会被自动拉起。
+func runDeployOnce(cfg system.Config) error {
+	p := cfg.Paths
+	if err := p.Ensure(); err != nil {
+		return err
+	}
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	// newApp 里会装配 deploySvc 并记到 appDeploySvc
+	if _, _, err := newApp(cfg, log); err != nil {
+		return err
+	}
+	if appDeploySvc == nil {
+		return errors.New("部署服务没有装配起来(内部错误)")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	res := appDeploySvc.Run(ctx)
+	if !res.OK {
+		msg := res.Message
+		if msg == "" {
+			msg = "没有更多细节"
+		}
+		return fmt.Errorf("%s(stage=%s)", msg, res.Stage)
 	}
 	return nil
 }
@@ -997,6 +1055,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
 	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy}
+	appDeploySvc = deploySvc
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
 	if coreDeploy != nil {
 		coreDeploy.Set(deploySvc)
