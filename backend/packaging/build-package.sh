@@ -2,7 +2,7 @@
 # 摆好一个架构的安装目录并打成发布包(M6 第三节 / 第六节 e)。
 #
 # 用法: sh backend/packaging/build-package.sh <amd64|arm64> <outdir> [选项]
-#   --version <版本号>    发布版本号,默认 v0.1.<上游号>-main.local(正式发布必须显式给)
+#   --version <版本号>    发布版本号,默认 v1.1.0-local(正式发布由工作流显式给,形如 v1.1.501)
 #   --panel-dist <目录>   面板构建产物,默认 <仓库>/panel/dist(要事先 pnpm build)
 #   --geodata <目录>      随包规则库(里面是 <分类名>.srs);给了就用它,不再自己编
 #   --geodata-build       自动下载规则库源码并编译成 .srs 再随包(INCLUDE_GEODATA=1 时用这个)
@@ -55,7 +55,7 @@ REPO=$(CDPATH= cd -- "$HERE/../.." && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
-VERSION="${VERSION:-v0.1.$OPENBOX_UPSTREAM-main.local}"
+VERSION="${VERSION:-v1.1.0-local}"
 PANEL_DIST="${PANEL_DIST:-$REPO/panel/dist}"
 
 command -v go >/dev/null 2>&1 || die "找不到 go"

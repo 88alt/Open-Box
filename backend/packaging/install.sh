@@ -1218,10 +1218,13 @@ resolve_latest_tag_now() {
 }
 set_asset_urls() {
   if [ -n "$LATEST_TAG" ]; then
-    ASSET="open-box-${LATEST_TAG}-linux-${ARCH}.tar.gz"
+    # 资产名与 build-package.sh 的产物一致:openbox-<版本>-linux-<架构>.tar.gz(无连字符)。
+    # 这里原来写的是 open-box-,与实际产物差一个连字符 —— 自研版从没正式发过,
+    # 所以一直没暴露;一发就会 404。
+    ASSET="openbox-${LATEST_TAG}-linux-${ARCH}.tar.gz"
     ASSET_URL="https://github.com/$REPO/releases/download/${LATEST_TAG}/$ASSET"
   else
-    ASSET="open-box-linux-${ARCH}.tar.gz"
+    ASSET="openbox-linux-${ARCH}.tar.gz"
     ASSET_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
   fi
   SHA_URL="$ASSET_URL.sha256"

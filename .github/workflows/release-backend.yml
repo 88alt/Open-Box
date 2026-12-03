@@ -3,14 +3,16 @@ name: Release (backend)
 # 自研后端的发布工作流(M6 第六节)。
 #
 # 上游自 v0.1.463 起闭源,只有编译后的 panel/dist。本仓库不再重新封装上游产物,而是自己构建:
-#   1. prepare  从 backend/packaging/versions.env 取上游号,拼出版本号 v0.1.<上游号>-main.<run_number>,
-#               并确认这个 tag 还没被用过(发布不可覆盖,重复跑请用 --version 指定新号)。
+#   1. prepare  版本号与官方错开:官方 v0.1.x,自研 v1.1.x,首个版本 v1.1.501,
+#               之后按远端已有的 v1.1.<N> 自动 +1。同时确认这个 tag 还没被用过
+#               (发布不可覆盖,重复跑请用 version 输入指定新号)。
 #   2. panel    在 panel/ 里 pnpm install --frozen-lockfile + pnpm build,产出 panel/dist(与架构无关,只做一次)。
 #   3. package  按 amd64 / arm64 各跑一次 backend/packaging/build-package.sh:
 #               后端、openbox-core、sing-box(补丁源码自己编)、Mihomo(同上)、panel/dist、
 #               同步来的 openwrt / debian、后端服务脚本 -> manifest.json + tar.gz + SHA256SUMS。
-#   4. release  把两个架构的包、合并后的 SHA256SUMS、install.sh / uninstall.sh 附到**草稿**发布上。
-#               草稿对 update 的 check 不可见,所以没手动点发布前用户不会被推送升级。
+#   4. release  把两个架构的包、合并后的 SHA256SUMS、install.sh / uninstall.sh 附到发布上。
+#               默认**直接发布**(draft=false),这样 update 的 check 立刻能看到新版本;
+#               想先自己确认再点发布,就在 Run workflow 时把 draft 勾上。
 #
 # 规则库:versions.env 里 INCLUDE_GEODATA=1,随包带上。构建时用 --geodata-build
 # 让 build-package.sh 调 build-geodata.sh:下载规则库源码(按 sha256 校验)、
@@ -23,12 +25,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号(留空 = v0.1.<versions.env 里的上游号>-main.<本次 run number>)'
+        description: '版本号(留空 = v1.1.<上一个版本号 +1>,首个版本是 v1.1.501)'
         required: false
       draft:
-        description: '建草稿发布(推荐;确认无误后在 GitHub 页面手动点发布)'
+        description: '建草稿发布(直接发就用默认的 false;想先自己确认再点发布就勾上)'
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: read
@@ -55,7 +57,18 @@ jobs:
           . backend/packaging/versions.env
           version='${{ inputs.version }}'
           if [ -z "$version" ]; then
-            version="v0.1.${OPENBOX_UPSTREAM}-main.${{ github.run_number }}"
+            # 版本号与官方错开:官方是 v0.1.x,自研从 v1.1.501 起(编号接着官方的 500 往后排),
+            # 免得两个 tag 长得像,更新检查时也分得清是哪一个。
+            # 自动递增:查远端已有的 v1.1.<N> 取最大号 +1。用 ls-remote 而不是本地 tag,
+            # 因为 checkout 默认浅克隆、不带 tag。
+            latest=$(git ls-remote --tags origin 'refs/tags/v1.1.*' 2>/dev/null \
+              | sed -n 's#.*refs/tags/v1\.1\.\([0-9][0-9]*\)\(\^{}\)\{0,1\}$#\1#p' \
+              | sort -n | tail -n 1)
+            if [ -n "$latest" ]; then
+              version="v1.1.$((latest + 1))"
+            else
+              version="v1.1.501"
+            fi
           fi
           case "$version" in
             v[0-9]*) ;;
@@ -66,7 +79,7 @@ jobs:
             echo "tag $version 已经存在。重跑请用 Run workflow 的 version 输入指定一个新号。" >&2
             exit 1
           fi
-          echo "版本号:$version(上游 v0.1.$OPENBOX_UPSTREAM)"
+          echo "版本号:$version(上游对齐 v0.1.$OPENBOX_UPSTREAM)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "upstream=$OPENBOX_UPSTREAM" >> "$GITHUB_OUTPUT"
 
