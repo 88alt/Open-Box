@@ -48,6 +48,10 @@ type Node struct {
 	Server     string         `json:"server"`
 	ServerPort int            `json:"server_port"`
 	Fields     map[string]any `json:"fields"`
+	// SubscriptionID 是节点所属订阅的 id。官方 openbox/nodes 存的是扁平数组,
+	// 每个节点自带 subscriptionId;main 早先按订阅分组存进 sub-nodes。
+	// 现在两边同一份数据:读的时候按它分组,写的时候平铺回去。
+	SubscriptionID string `json:"subscriptionId,omitempty"`
 }
 
 // Skipped 是没能导入的条目。

@@ -1,9 +1,14 @@
-// Package store 是 JSON 文件持久化:写临时文件 → fsync → rename,
-// 进程内对同一个文件的读改写用互斥锁串行化。配置数据量小,先不引入数据库(D6)。
+// Package store 是持久化。存储结构与上游一致:data/openbox.sqlite 的 app_storage 表
+// (key / value / updated_at,value 存 JSON,key 带 openbox/ 前缀)。
+//
+// 为什么从 JSON 文件换成 SQLite:main 早先用 data/state/<name>.json,官方面板用
+// data/openbox.sqlite 的 app_storage,两套完全隔离 —— 官方版用过的 data/ 拿到 main
+// 上,节点、订阅、档案全都读不到(真机:面板一片空白,.sqlite 里数据都在)。
+// 现在两边同一张表、同一套 key,互相能读。
 package store
 
 import (
-	"encoding/json"
+	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -27,10 +32,15 @@ type Store struct {
 	locks map[string]*sync.Mutex
 }
 
-// Open 打开(必要时创建)目录。目录权限 0700,文件权限 0600。
+// Open 打开(必要时创建)数据目录并接上 SQLite。目录权限 0700。
+//
+// dir 是 data/ 目录(不是 state/):库里放的是 openbox.sqlite,与上游同一个位置。
 func Open(dir string) (*Store, error) {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return nil, fmt.Errorf("store: 创建目录失败: %w", err)
+	}
+	if err := withDB(dir, func(*sql.DB) error { return nil }); err != nil {
+		return nil, err
 	}
 	return &Store{dir: dir, locks: map[string]*sync.Mutex{}}, nil
 }
@@ -41,6 +51,21 @@ func (s *Store) path(name string) (string, error) {
 	}
 	return filepath.Join(s.dir, name+".json"), nil
 }
+
+// ValidName 检查 name 是否可用作 key(只允许字母数字、下划线、连字符)。
+func ValidName(name string) error {
+	if !nameRe.MatchString(name) {
+		return fmt.Errorf("%w: %q", ErrInvalidName, name)
+	}
+	return nil
+}
+
+// Dir 返回数据目录(迁移、诊断用)。
+func (s *Store) Dir() string { return s.dir }
+
+// Close 是兼容用的空操作:存储用短连接,任何时刻都不持有文件句柄,
+// 所以没有需要释放的东西。保留它让调用点和测试的 t.Cleanup 不必改。
+func (s *Store) Close() error { return nil }
 
 func (s *Store) lockFor(name string) *sync.Mutex {
 	s.mu.Lock()
@@ -98,31 +123,27 @@ func (s *Store) Delete(name string) error {
 		return err
 	}
 	defer l.Unlock()
-	p, _ := s.path(name)
-	if err := os.Remove(p); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("store: 删除 %s 失败: %w", name, err)
+	if err := ValidName(name); err != nil {
+		return err
 	}
-	return syncDir(s.dir)
+	return sqlDelete(s.dir, name)
 }
 
-// Clear 删除目录里所有 <name>.json,keep 里列出的名字除外;返回实际删掉的名字(按文件名排序)。
-// 每个文件都经过它自己的锁,所以和别处正在进行的读改写不会交错。只认合法文件名的 .json:
-// 临时文件、别的东西不碰。某个文件删不掉不会停,其余照删,最后把所有失败合成一个 error 返回。
-// 用于恢复出厂设置:新增的数据文件不用回来改清单就会被清掉。
+// Clear 删掉库里所有业务 key(openbox/ 前缀),keep 里列出的名字除外;
+// 返回实际删掉的名字(按 key 排序)。用于恢复出厂设置 ——
+// 新增的数据只要走 store 就会被清掉,不用回来改清单。
+//
+// 老版本遗留的 data/state/*.json 也一并清理(如果还能读到),但不动别的东西:
+// 非 .json、不合法的文件名、子目录一概不碰。
 func (s *Store) Clear(keep ...string) ([]string, error) {
-	entries, err := os.ReadDir(s.dir)
+	names, err := sqlList(s.dir)
 	if err != nil {
-		return nil, fmt.Errorf("store: 读取目录失败: %w", err)
+		return nil, err
 	}
 	var removed []string
 	var errs []error
-	for _, e := range entries {
-		fn := e.Name()
-		if e.IsDir() || !strings.HasSuffix(fn, ".json") {
-			continue
-		}
-		name := strings.TrimSuffix(fn, ".json")
-		if !nameRe.MatchString(name) || slices.Contains(keep, name) {
+	for _, name := range names {
+		if slices.Contains(keep, name) {
 			continue
 		}
 		if err := s.Delete(name); err != nil {
@@ -130,6 +151,24 @@ func (s *Store) Clear(keep ...string) ([]string, error) {
 			continue
 		}
 		removed = append(removed, name)
+	}
+	// 背景图的 key 不带 openbox/ 前缀,上面那条 LIKE 列不到,单独删
+	if err := sqlDeleteKey(s.dir, keyBackgroundImage); err != nil {
+		errs = append(errs, err)
+	}
+	// 老版本的 JSON 文件顺手清掉,免得它们继续占着地方让人误会
+	if entries, rerr := os.ReadDir(filepath.Join(s.dir, "state")); rerr == nil {
+		for _, e := range entries {
+			fn := e.Name()
+			if e.IsDir() || !strings.HasSuffix(fn, ".json") {
+				continue
+			}
+			name := strings.TrimSuffix(fn, ".json")
+			if !nameRe.MatchString(name) || slices.Contains(keep, name) {
+				continue
+			}
+			_ = os.Remove(filepath.Join(s.dir, "state", fn))
+		}
 	}
 	return removed, errors.Join(errs...)
 }
@@ -144,27 +183,17 @@ func (s *Store) lock(name string) (*sync.Mutex, error) {
 }
 
 func (s *Store) load(name string, v any) (bool, error) {
-	p, _ := s.path(name)
-	data, err := os.ReadFile(p)
-	if errors.Is(err, os.ErrNotExist) {
-		return false, nil
+	if err := ValidName(name); err != nil {
+		return false, err
 	}
-	if err != nil {
-		return false, fmt.Errorf("store: 读取 %s 失败: %w", name, err)
-	}
-	if err := json.Unmarshal(data, v); err != nil {
-		return false, fmt.Errorf("store: %s 内容损坏: %w", name, err)
-	}
-	return true, nil
+	return sqlLoad(s.dir, name, v)
 }
 
 func (s *Store) save(name string, v any) error {
-	p, _ := s.path(name)
-	data, err := json.Marshal(v)
-	if err != nil {
-		return fmt.Errorf("store: 编码 %s 失败: %w", name, err)
+	if err := ValidName(name); err != nil {
+		return err
 	}
-	return WriteFileAtomic(p, data, 0o600)
+	return sqlSave(s.dir, name, v)
 }
 
 // WriteFileAtomic 把 data 写到 path:同目录临时文件 → 写入 → fsync → 改名 → fsync 目录。

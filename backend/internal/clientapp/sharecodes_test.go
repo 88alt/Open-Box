@@ -33,6 +33,8 @@ func shareSvc(t *testing.T) *shareEnv {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	servers := []any{map[string]any{"id": "a", "name": "A"}, map[string]any{"id": "b", "name": "B"}}
 	s := &Service{
 		Store:     st,
@@ -201,10 +203,15 @@ func TestShareCodesStateHasNoPlainLink(t *testing.T) {
 	if _, err := e.s.ShareCodes(context.Background(), map[string]string{"a": linkA, "b": linkB}); err != nil {
 		t.Fatal(err)
 	}
-	raw, err := os.ReadFile(filepath.Join(e.dir, "client-app.json"))
+	var state any
+	if _, err := e.s.Store.Load("client-app", &state); err != nil {
+		t.Fatal(err)
+	}
+	blob, err := json.Marshal(state)
 	if err != nil {
 		t.Fatal(err)
 	}
+	raw := blob
 	if strings.Contains(string(raw), "203.0.113.7") || strings.Contains(string(raw), "password") {
 		t.Fatal("状态文件里不能有明文链接")
 	}

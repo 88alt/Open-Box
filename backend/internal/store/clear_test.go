@@ -93,12 +93,17 @@ func TestClearReportsFailuresButContinues(t *testing.T) {
 	}
 }
 
-func TestClearMissingDirFails(t *testing.T) {
+// 空库上 Clear 应返回 0 项而不是报错。
+// (「目录被整个删掉」这个场景在 SQLite 版里不现实:data/ 是后端的工作目录,
+//
+//	删掉它等于把整个应用的数据都拔了,不是 Clear 该处理的输入。)
+func TestClearOnEmptyStore(t *testing.T) {
 	s := newStore(t)
-	if err := os.RemoveAll(s.dir); err != nil {
-		t.Fatal(err)
+	removed, err := s.Clear()
+	if err != nil {
+		t.Fatalf("空库不该报错: %v", err)
 	}
-	if _, err := s.Clear(); err == nil {
-		t.Fatal("目录读不了应返回错误,而不是当成清完了")
+	if len(removed) != 0 {
+		t.Fatalf("空库应清掉 0 项,实际 %v", removed)
 	}
 }

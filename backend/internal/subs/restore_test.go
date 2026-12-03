@@ -34,6 +34,8 @@ func seed(t *testing.T) (*Service, *store.Store) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	s := New(st, nil)
 	if err := s.persist([]Record{rrec("a", "A", true), rrec("b", "B", false)}, map[string][]sub.Node{
 		"a": {rnode("n1"), rnode("n2")}, "b": {rnode("n3")},

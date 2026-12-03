@@ -500,7 +500,9 @@ func (h *deployHolder) Run(ctx context.Context) singbox.DeployResult {
 // newApp 组装存储、各接口分组和中间件。返回的 background 在进程启动后调用(传入随退出信号结束的 ctx),
 // 启动后台任务(每日流量的采样、启动时清 DNS 接管的遗留)并返回等它们收尾的函数。
 func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx context.Context) (wait func()), error) {
-	st, err := store.Open(cfg.StateDir())
+	// 库放在 data/(openbox.sqlite),与上游同一位置:官方面板把这台机器的订阅、
+	// 节点、档案都存在这里,main 从 data/state/*.json 读不到它们(真机:面板一片空白)。
+	st, err := store.Open(cfg.DataDir)
 	if err != nil {
 		return nil, nil, err
 	}

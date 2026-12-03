@@ -19,6 +19,8 @@ func newSvc(t *testing.T, prof map[string]any) *Service {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	return &Service{
 		Store:     st,
 		Profile:   func(context.Context) (map[string]any, error) { return prof, nil },
@@ -105,7 +107,7 @@ func TestRouterIDRandFailure(t *testing.T) {
 func TestRouterIDCorruptStore(t *testing.T) {
 	dir := t.TempDir()
 	st, _ := store.Open(dir)
-	if err := store.WriteFileAtomic(dir+"/client-app.json", []byte("{坏"), 0o600); err != nil {
+	if err := store.PutRaw(dir, "client-app", "{坏"); err != nil {
 		t.Fatal(err)
 	}
 	s := &Service{Store: st}

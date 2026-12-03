@@ -218,6 +218,8 @@ func newSvc(t *testing.T, c Core) (*Service, *store.Store) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	return New(st, c, nil), st
 }
 

@@ -140,6 +140,8 @@ func newService(t *testing.T, fp *fakeProxy, snap func(context.Context) (singbox
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	return &Service{
 		Hist:      &latencyhistory.Service{Store: st, File: "site-latency-history"},
 		Snapshot:  snap,

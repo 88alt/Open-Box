@@ -2,8 +2,6 @@ package deploystate
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -19,6 +17,8 @@ func newSvc(t *testing.T, res singbox.DeployResult) (*Service, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	at := time.UnixMilli(1_700_000_000_123)
 	return &Service{Store: st, Deploy: func(context.Context) singbox.DeployResult { return res }, Now: func() time.Time { return at }}, dir
 }
@@ -93,7 +93,7 @@ func TestPersistsAcrossInstancesAndCorruptFileIsAnError(t *testing.T) {
 	if got, err := s2.State(); err != nil || got.Stage != "running" || got.Message != "ok" {
 		t.Fatalf("重新打开后应该还在: %+v %v", got, err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, fileName+".json"), []byte("{坏了"), 0o600); err != nil {
+	if err := store.PutRaw(dir, fileName, "{坏了"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := s2.State(); err == nil {

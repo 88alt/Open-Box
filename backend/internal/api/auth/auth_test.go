@@ -27,6 +27,9 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 这个测试结束时关掉共享连接,否则 t.TempDir 的清理在 Windows 上会撞上文件占用。
+	// Cleanup 后进先出:这里注册的比 TempDir 的晚,所以先于它执行。
+	t.Cleanup(func() { _ = st.Close() })
 	m, err := auth.NewManager(st, auth.WithIterations(1000))
 	if err != nil {
 		t.Fatal(err)

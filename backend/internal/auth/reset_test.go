@@ -55,6 +55,8 @@ func TestResetReturnsToNotSetUp(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	m2, err := NewManager(st, WithIterations(1000), WithClock(clk.now))
 	if err != nil {
 		t.Fatal(err)
@@ -92,11 +94,11 @@ func TestResetFailureKeepsPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := filepath.Join(dir, "auth.json")
+	// 把库文件换成一个目录:再打开会失败,删除自然失败(不依赖是不是 root)
+	p := filepath.Join(dir, store.DBFileName)
 	if err := os.Remove(p); err != nil {
 		t.Fatal(err)
 	}
-	// 非空目录占住这个名字:os.Remove 删不掉(不依赖是不是 root)
 	if err := os.MkdirAll(filepath.Join(p, "x"), 0o700); err != nil {
 		t.Fatal(err)
 	}

@@ -43,6 +43,8 @@ func newHarness(t *testing.T, s Settings) *harness {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	h := &harness{t: t, prof: &fakeProf{}, bodies: map[string]string{}, fetchE: map[string]error{}, running: true}
 	h.prof.set(s)
 	root := t.TempDir()

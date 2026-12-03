@@ -1,6 +1,7 @@
 package auth
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
@@ -31,6 +32,8 @@ func newMgr(t *testing.T) (*Manager, *fakeClock, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	clk := &fakeClock{t: time.Unix(1_800_000_000, 0)}
 	m, err := NewManager(st, WithIterations(1000), WithClock(clk.now))
 	if err != nil {
@@ -225,7 +228,15 @@ func TestPersistenceAcrossRestart(t *testing.T) {
 func TestStoredFileHasNoPlaintext(t *testing.T) {
 	m, _, dir := newMgr(t)
 	_, _ = m.Setup("my-plain-pass")
-	data, err := os.ReadFile(filepath.Join(dir, "auth.json"))
+	var rec any
+	st, err := store.Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Load(storeName, &rec); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(rec)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +254,9 @@ func TestCorruptDataRefusesToStart(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			dir := filepath.Join(t.TempDir(), "state")
 			_ = os.MkdirAll(dir, 0o700)
-			_ = os.WriteFile(filepath.Join(dir, "auth.json"), []byte(content), 0o600)
+			if err := store.PutRaw(dir, storeName, content); err != nil {
+				t.Fatal(err)
+			}
 			st, _ := store.Open(dir)
 			if _, err := NewManager(st); err == nil {
 				t.Fatal("损坏的数据文件必须拒绝启动,不能当成未设置")

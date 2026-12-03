@@ -29,6 +29,8 @@ func newEnv(t *testing.T) *env {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	e := &env{dir: dir, now: time.UnixMilli(1_800_000_000_000), exist: []string{"s1", "s2", "s3"}}
 	e.svc = &Service{
 		Store:           st,
@@ -279,8 +281,7 @@ func TestSubscriptionListErrorIsNotInputError(t *testing.T) {
 
 func TestCorruptedFileIsErrorNotOverwritten(t *testing.T) {
 	e := newEnv(t)
-	path := filepath.Join(e.dir, fileName+".json")
-	if err := os.WriteFile(path, []byte("{坏的"), 0o600); err != nil {
+	if err := store.PutRaw(e.dir, fileName, "{坏的"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.svc.List(context.Background()); err == nil {
@@ -289,8 +290,12 @@ func TestCorruptedFileIsErrorNotOverwritten(t *testing.T) {
 	if _, err := e.svc.Create(context.Background(), good()); err == nil {
 		t.Fatal("损坏的文件不能被新建覆盖")
 	}
-	if b, _ := os.ReadFile(path); string(b) != "{坏的" {
-		t.Fatalf("文件被改动: %q", b)
+	var raw any
+	if _, err := e.svc.Store.Load(fileName, &raw); err == nil {
+		t.Fatal("损坏的内容不该被当成能读")
+	}
+	if b := store.RawValue(e.dir, fileName); b != "{坏的" {
+		t.Fatalf("内容被改动: %q", b)
 	}
 }
 

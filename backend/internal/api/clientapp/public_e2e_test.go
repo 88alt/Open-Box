@@ -22,6 +22,8 @@ func TestPublicSyncBypassesLoginButAPIDoesNot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	m, err := auth.NewManager(st, auth.WithIterations(1000))
 	if err != nil {
 		t.Fatal(err)

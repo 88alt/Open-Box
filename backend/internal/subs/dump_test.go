@@ -13,6 +13,8 @@ func TestDumpReturnsRecordsInOrderWithOnlyReferencedNodes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	s := New(st, nil)
 	if recs, nodes, err := s.Dump(context.Background()); err != nil || len(recs) != 0 || len(nodes) != 0 || recs == nil {
 		t.Fatalf("空的时候要是空数组:%v %v %v", recs, nodes, err)

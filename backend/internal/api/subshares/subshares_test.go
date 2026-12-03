@@ -18,6 +18,8 @@ func newHandler(t *testing.T) http.Handler {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	mux := http.NewServeMux()
 	Register(mux, Deps{Service: &subshare.Service{
 		Store:           st,

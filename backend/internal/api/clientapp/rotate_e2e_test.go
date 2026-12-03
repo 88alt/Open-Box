@@ -21,6 +21,8 @@ func TestShareRotateWithRealProfile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	ctx := context.Background()
 	prof := profile.New(st, nil, nil)
 	var servers []any

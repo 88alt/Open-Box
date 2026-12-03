@@ -12,6 +12,8 @@ func TestPanelReadsSettingsWithoutPasswordsAndImage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	p := Panel{Store: st}
 	ctx := context.Background()
 	if set, err := p.Settings(ctx); err != nil || set == nil || len(set) != 0 {

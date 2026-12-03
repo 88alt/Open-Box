@@ -149,14 +149,28 @@ type Payload struct {
 }
 
 // stored 返回当前生效的节点组:存过就用存的,没存过用默认(不落盘)。
+//
+// 两种存档格式都要认:
+//   - 官方的 openbox/groups 是**裸数组** [{...}, {...}];
+//   - main 早期写的是对象 {"groups":[...]}。
+//
+// 读的时候先按数组试,不是数组再按对象解 —— 这样官方写的数据 main 能读,
+// main 老版本留下的也能读。写入一律用官方格式(见 Save)。
 func (s *Service) stored(ctx context.Context) ([]any, error) {
-	var f groupsFile
-	found, err := s.st.Load(fileGroups, &f)
+	var raw any
+	found, err := s.st.Load(fileGroups, &raw)
 	if err != nil {
 		return nil, err
 	}
-	if found && f.Groups != nil {
-		return f.Groups, nil
+	if found {
+		switch v := raw.(type) {
+		case []any:
+			return v, nil
+		case map[string]any:
+			if g, ok := v["groups"].([]any); ok {
+				return g, nil
+			}
+		}
 	}
 	if s.core == nil {
 		return nil, ErrCoreUnavailable
@@ -485,7 +499,8 @@ func (s *Service) finish(ctx context.Context, norm []any, nodes []AvailableNode,
 		dropped = []Dropped{}
 	}
 
-	if err := s.st.Save(fileGroups, groupsFile{Groups: norm}); err != nil {
+	// 按官方格式写:裸数组。官方面板读的也是这一份,写成 {"groups":...} 它认不出来。
+	if err := s.st.Save(fileGroups, norm); err != nil {
 		return nil, err
 	}
 	// 组名改了之后把选中项快照里的旧名字迁到新名字(v0.1.499 的持久化要求之一)。

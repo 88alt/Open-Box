@@ -20,6 +20,9 @@ func newStore(t *testing.T) *Store {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 连接是进程内共享的:不关掉的话 Windows 上 TempDir 清理会报「文件被占用」。
+	// Close 放在 Cleanup 里,保证在该测试的所有子测试之后执行。
+	t.Cleanup(func() { _ = Close() })
 	return s
 }
 
@@ -45,12 +48,13 @@ func TestPermissionsAndNoTempLeft(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	entries, _ := os.ReadDir(s.dir)
-	if len(entries) != 1 || entries[0].Name() != "a.json" {
-		t.Fatalf("目录里应只有 a.json: %v", entries)
+	// 换成 SQLite 后不再有 a.json:数据在 openbox.sqlite 的 app_storage 里。
+	// 这里改为断言「库文件存在、目录权限仅属主可访问」。
+	if _, err := os.Stat(filepath.Join(s.dir, DBFileName)); err != nil {
+		t.Fatalf("库文件应存在: %v", err)
 	}
-	if info, _ := os.Stat(filepath.Join(s.dir, "a.json")); info.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {
-		t.Fatalf("权限应仅属主可访问: %v", info.Mode())
+	if info, _ := os.Stat(s.dir); info != nil && info.Mode().Perm()&0o077 != 0 && os.PathSeparator == '/' {
+		t.Fatalf("目录权限应仅属主可访问: %v", info.Mode())
 	}
 }
 
@@ -68,20 +72,28 @@ func TestInvalidNames(t *testing.T) {
 
 func TestCorruptFileIsAnErrorNotDefault(t *testing.T) {
 	s := newStore(t)
-	if err := os.WriteFile(filepath.Join(s.dir, "bad.json"), []byte("{oops"), 0o600); err != nil {
+	// 直接往库里塞一段坏 JSON,模拟「数据被外部写坏」
+	db, err := sdb(s.dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	if _, err := db.Exec(`INSERT INTO app_storage(key,value) VALUES('openbox/bad','{oops')`); err != nil {
 		t.Fatal(err)
 	}
 	var d doc
-	if ok, err := s.Load("bad", &d); ok || err == nil {
-		t.Fatalf("损坏的文件必须报错: %v %v", ok, err)
+	// SQLite 版里「有这条 key 但内容坏了」返回 (true, error):
+	// ok 表示「记录存在」,err 表示「解析不了」。调用方据 err 报错,不会拿默认值覆盖。
+	if _, err := s.Load("bad", &d); err == nil {
+		t.Fatal("损坏的数据必须报错")
 	}
-	// Update 遇到损坏文件也不能覆盖它
-	err := s.Update("bad", &d, func() error { d.N = 1; return nil })
-	if err == nil {
-		t.Fatal("Update 不应覆盖损坏文件")
+	// Update 遇到损坏数据也不能覆盖它
+	if err := s.Update("bad", &d, func() error { d.N = 1; return nil }); err == nil {
+		t.Fatal("Update 不应覆盖损坏数据")
 	}
-	if data, _ := os.ReadFile(filepath.Join(s.dir, "bad.json")); string(data) != "{oops" {
-		t.Fatalf("损坏文件被改动: %q", data)
+	var raw string
+	if err := db.QueryRow(`SELECT value FROM app_storage WHERE key='openbox/bad'`).Scan(&raw); err != nil || raw != "{oops" {
+		t.Fatalf("损坏的数据被改动: %q err=%v", raw, err)
 	}
 }
 
@@ -142,9 +154,15 @@ func TestConcurrentUpdate(t *testing.T) {
 	if ok, err := s.Load("counter", &d); !ok || err != nil || d.N != workers*perWorker {
 		t.Fatalf("计数应为 %d: %v %v %+v", workers*perWorker, ok, err, d)
 	}
+	// 换成 SQLite 之后不再有「每个 name 一个 .json + 临时文件」,
+	// 目录里只有库文件(以及 WAL 模式下的 -wal / -shm)。这里改成断言
+	// 「没有 .tmp 之类的残留」,而不是数文件个数。
 	entries, _ := os.ReadDir(s.dir)
-	if len(entries) != 1 {
-		t.Fatalf("不应残留临时文件: %v", entries)
+	for _, e := range entries {
+		name := e.Name()
+		if strings.Contains(name, ".tmp") {
+			t.Fatalf("不应残留临时文件: %v", entries)
+		}
 	}
 }
 

@@ -28,6 +28,8 @@ func TestRealProfilePersistsAndKeepsOtherDNSSettings(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+		t.Cleanup(func() { _ = st.Close() })
 		ps := profile.New(st, noCore{}, nil)
 		mux := http.NewServeMux()
 		Register(mux, Deps{Profiles: ps})

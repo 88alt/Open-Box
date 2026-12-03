@@ -26,6 +26,8 @@ func newAppliedForTest(t *testing.T, fp Fingerprint) (*Applied, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	dir := t.TempDir()
 	deployed := filepath.Join(dir, "mihomo.yaml")
 	if err := os.WriteFile(deployed, []byte("x"), 0o600); err != nil {

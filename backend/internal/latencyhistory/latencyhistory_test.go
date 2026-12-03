@@ -4,8 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"sync"
 	"testing"
 	"time"
@@ -21,6 +19,8 @@ func newSvc(t *testing.T) (*Service, string) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	clock := time.UnixMilli(1_700_000_000_000)
 	return &Service{Store: st, Now: func() time.Time { clock = clock.Add(time.Second); return clock }}, dir
 }
@@ -135,16 +135,14 @@ func TestSyncWithoutKernelReturnsExisting(t *testing.T) {
 	if h, err := s.Sync(ctx); err != nil || len(h["HK"]) != 1 {
 		t.Fatalf("没接内核同上: %v %v", h, err)
 	}
-	// 没变化时不写盘:文件修改时间不动
-	p := filepath.Join(dir, "latency-history.json")
-	before, err := os.Stat(p)
-	if err != nil {
-		t.Fatal(err)
+	// 没变化时不写盘:落盘的 updatedAt 不动
+	before := store.RawValue(dir, "latency-history")
+	if before == "" {
+		t.Fatal("应该已经写过一次")
 	}
 	time.Sleep(20 * time.Millisecond)
 	_, _ = s.Sync(ctx)
-	after, _ := os.Stat(p)
-	if !after.ModTime().Equal(before.ModTime()) {
+	if after := store.RawValue(dir, "latency-history"); after != before {
 		t.Error("没变化不该写盘")
 	}
 }

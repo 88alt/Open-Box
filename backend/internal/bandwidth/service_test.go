@@ -78,6 +78,8 @@ func TestEnqueueDueAndPersist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	svc := &Service{
 		Store: st,
 		Profile: func(ctx context.Context) (map[string]any, error) {

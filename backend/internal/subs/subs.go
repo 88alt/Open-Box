@@ -11,11 +11,13 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/url"
 	"reflect"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -26,7 +28,7 @@ import (
 
 const (
 	fileSubs  = "subscriptions"
-	fileNodes = "sub-nodes"
+	fileNodes = "nodes"
 
 	MaxURLs     = 20
 	MaxNameLen  = 100
@@ -81,12 +83,44 @@ type Record struct {
 	KernelStale int `json:"kernelStale,omitempty"`
 }
 
+// subsFile / nodesFile 是旧的落盘格式(main 早期版本)。
+// 现在写的是官方格式:subscriptions 直接是数组,nodes 是扁平数组;
+// 这两个类型保留下来只为了兼容读取老数据。
 type subsFile struct {
 	Subscriptions []Record `json:"subscriptions"`
 }
 
 type nodesFile struct {
 	Nodes map[string][]sub.Node `json:"nodes"`
+}
+
+// flattenNodes 把「按订阅分组」的节点池摊平成官方格式:
+// 每个节点带上自己的 subscriptionId,顺序按 recs 里的订阅顺序。
+func flattenNodes(recs []Record, nodes map[string][]sub.Node) []sub.Node {
+	out := make([]sub.Node, 0, len(nodes))
+	seen := map[string]bool{}
+	for _, r := range recs {
+		seen[r.ID] = true
+		for _, n := range nodes[r.ID] {
+			n.SubscriptionID = r.ID
+			out = append(out, n)
+		}
+	}
+	// 订阅已被删掉但节点还留着的,也写出来,不丢数据
+	ids := make([]string, 0, len(nodes))
+	for id := range nodes {
+		if !seen[id] {
+			ids = append(ids, id)
+		}
+	}
+	sort.Strings(ids)
+	for _, id := range ids {
+		for _, n := range nodes[id] {
+			n.SubscriptionID = id
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // Fetcher 抽象订阅拉取,测试里替换。
@@ -240,19 +274,97 @@ func newID() string {
 
 // ---- 读 ----
 
+// loadAll 读订阅与节点池。格式同时兼容两种:
+//   - 官方:openbox/subscriptions 是裸数组,openbox/nodes 是扁平数组(节点自带 subscriptionId);
+//   - main 旧版:{"subscriptions":[...]} 与 {"nodes":{"<id>":[...]}}。
+//
+// 写回去一律用官方格式,这样官方面板也能读到同一份数据。
 func (s *Service) loadAll() ([]Record, map[string][]sub.Node, error) {
-	var sf subsFile
-	if _, err := s.st.Load(fileSubs, &sf); err != nil {
+	recs, err := s.loadSubs()
+	if err != nil {
 		return nil, nil, err
 	}
-	var nf nodesFile
-	if _, err := s.st.Load(fileNodes, &nf); err != nil {
+	nodes, err := s.loadNodes()
+	if err != nil {
 		return nil, nil, err
 	}
-	if nf.Nodes == nil {
-		nf.Nodes = map[string][]sub.Node{}
+	return recs, nodes, nil
+}
+
+func (s *Service) loadSubs() ([]Record, error) {
+	var raw any
+	if _, err := s.st.Load(fileSubs, &raw); err != nil {
+		return nil, err
 	}
-	return sf.Subscriptions, nf.Nodes, nil
+	switch v := raw.(type) {
+	case nil:
+		return nil, nil
+	case []any:
+		b, err := json.Marshal(v)
+		if err != nil {
+			return nil, err
+		}
+		var out []Record
+		if err := json.Unmarshal(b, &out); err != nil {
+			return nil, fmt.Errorf("订阅数据格式不对: %w", err)
+		}
+		return out, nil
+	case map[string]any:
+		b, err := json.Marshal(v["subscriptions"])
+		if err != nil {
+			return nil, err
+		}
+		var out []Record
+		if err := json.Unmarshal(b, &out); err != nil {
+			return nil, fmt.Errorf("订阅数据格式不对: %w", err)
+		}
+		return out, nil
+	}
+	return nil, fmt.Errorf("订阅数据格式不对: 顶层的 %T 既不是数组也不是对象", raw)
+}
+
+func (s *Service) loadNodes() (map[string][]sub.Node, error) {
+	var raw any
+	if _, err := s.st.Load(fileNodes, &raw); err != nil {
+		return nil, err
+	}
+	out := map[string][]sub.Node{}
+	switch v := raw.(type) {
+	case nil:
+		return out, nil
+	case []any:
+		// 官方:扁平数组,按 subscriptionId 分组
+		b, err := json.Marshal(v)
+		if err != nil {
+			return nil, err
+		}
+		var flat []sub.Node
+		if err := json.Unmarshal(b, &flat); err != nil {
+			return nil, fmt.Errorf("节点数据格式不对: %w", err)
+		}
+		for _, n := range flat {
+			id := n.SubscriptionID
+			// 内存里按订阅分组存放,归属由 map 的 key 表达;
+			// 清掉字段再比较,才不会被「读进来有、刚解析出的没有」误判成有变化。
+			n.SubscriptionID = ""
+			out[id] = append(out[id], n)
+		}
+		return out, nil
+	case map[string]any:
+		// main 旧版:{"nodes":{"<id>":[...]}}
+		b, err := json.Marshal(v["nodes"])
+		if err != nil {
+			return nil, err
+		}
+		if err := json.Unmarshal(b, &out); err != nil {
+			return nil, fmt.Errorf("节点数据格式不对: %w", err)
+		}
+		if out == nil {
+			out = map[string][]sub.Node{}
+		}
+		return out, nil
+	}
+	return nil, fmt.Errorf("节点数据格式不对: 顶层的 %T 既不是数组也不是对象", raw)
 }
 
 // List 返回全部订阅(按用户排序),不含节点。
@@ -651,10 +763,10 @@ func (s *Service) persist(recs []Record, nodes map[string][]sub.Node) error {
 	for _, r := range recs {
 		live[r.ID] = nodes[r.ID]
 	}
-	if err := s.st.Save(fileNodes, nodesFile{Nodes: live}); err != nil {
+	if err := s.st.Save(fileNodes, flattenNodes(recs, live)); err != nil {
 		return fmt.Errorf("保存节点失败: %w", err)
 	}
-	if err := s.st.Save(fileSubs, subsFile{Subscriptions: recs}); err != nil {
+	if err := s.st.Save(fileSubs, recs); err != nil {
 		return fmt.Errorf("保存订阅失败: %w", err)
 	}
 	return nil
@@ -864,11 +976,11 @@ func (s *Service) Delete(ctx context.Context, id string) (changed bool, err erro
 	recs = append(recs[:i:i], recs[i+1:]...)
 	defer s.notify()
 	// 先写元数据再写节点:中途失败留下的是没人引用的节点
-	if err := s.st.Save(fileSubs, subsFile{Subscriptions: recs}); err != nil {
+	if err := s.st.Save(fileSubs, recs); err != nil {
 		return false, fmt.Errorf("保存订阅失败: %w", err)
 	}
 	delete(nodes, id)
-	if err := s.st.Save(fileNodes, nodesFile{Nodes: nodes}); err != nil {
+	if err := s.st.Save(fileNodes, flattenNodes(recs, nodes)); err != nil {
 		return false, fmt.Errorf("保存节点失败: %w", err)
 	}
 	return changed, nil

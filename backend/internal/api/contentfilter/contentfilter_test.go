@@ -21,6 +21,8 @@ func newMux(t *testing.T) *http.ServeMux {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	svc := &cf.Service{
 		Store: st, Dir: filepath.Join(t.TempDir(), "cf"),
 		Fetch: func(_ context.Context, u string) ([]byte, error) {

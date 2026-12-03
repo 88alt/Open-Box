@@ -176,6 +176,8 @@ func TestClientConfigProfileFailureWritesNothing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
+	t.Cleanup(func() { _ = st.Close() })
 	s := &Service{Store: st, Profile: func(context.Context) (map[string]any, error) { return nil, errors.New("档案坏了") }}
 	if _, err := s.ClientConfig(context.Background()); err == nil || !strings.Contains(err.Error(), "档案坏了") {
 		t.Fatalf("err=%v", err)

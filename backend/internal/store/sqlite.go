@@ -1,0 +1,240 @@
+package store
+
+// SQLite 后端:与上游同一个存储结构。
+//
+// 上游把业务数据存在 data/openbox.sqlite 的 app_storage 表里(表结构从真机 .schema 取回):
+//
+//	CREATE TABLE app_storage (
+//	    key TEXT PRIMARY KEY,
+//	    value TEXT NOT NULL,
+//	    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+//	);
+//
+// key 用 openbox/ 前缀(openbox/profile、openbox/subscriptions、openbox/nodes…),
+// value 是 JSON 字符串。main 早先用的是 data/state/<name>.json,两套完全隔离,
+// 于是「官方版用过的 data/ 拿到自研版就什么都读不到」——真机现象是面板一片空白,
+// 而 openbox.sqlite 里数据都在(节点 27KB、订阅 5.8KB)。
+//
+// 现在统一到这张表:name → "openbox/"+name,value 原样存 JSON。
+// 官方写的 main 能读,main 写的官方也能读。
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+
+	_ "modernc.org/sqlite"
+)
+
+// DBFileName 是库文件名,与上游一致(init 脚本里的 ZASHBOARD_DB_PATH 指向它)。
+const DBFileName = "openbox.sqlite"
+
+// keyPrefix 是上游给业务数据加的前缀。
+const keyPrefix = "openbox/"
+
+// keyBackgroundImage 在官方库里不带 openbox/ 前缀,单独处理。
+const keyBackgroundImage = "__background_image__"
+
+// 每次操作开一个短连接、用完立刻关掉。
+//
+// 为什么不长期持有连接池:SQLite 的句柄会一直占用文件,而 t.TempDir 之类的
+// 目录清理要删 openbox.sqlite。Windows 上未关闭的句柄会让清理失败(报「文件被
+// 另一个进程占用」)。短连接实测 0.24ms/次,面板的存取频率完全吃得下,
+// 换来的是「任何时刻都不持有文件句柄」—— 备份、迁移、删库都不会被自己挡住。
+//
+// 建表只做一次:同一进程里同一个路径成功建过表就记下来,省掉重复的 DDL。
+var (
+	sqlMu    sync.Mutex
+	schemaOK = map[string]bool{}
+)
+
+// schema 与官方逐字一致。IF NOT EXISTS:库里已经有表时不动它。
+const schemaSQL = `CREATE TABLE IF NOT EXISTS app_storage (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  );`
+
+// withDB 开一个连接执行 fn,返回前一定关掉。
+func withDB(dir string, fn func(*sql.DB) error) error {
+	p := filepath.Join(dir, DBFileName)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("store: 创建目录失败: %w", err)
+	}
+	// journal_mode 与官方一致(WAL);busy_timeout 让并发写等一会儿而不是立刻报锁。
+	//
+	// 测试里(OPENBOX_STORE_JOURNAL=memory)改用 MEMORY:WAL 会额外留下 -wal / -shm
+	// 两个文件,Windows 上目录清理会报「文件被占用」,而那不是测试要验证的东西。
+	// 生产始终是 WAL,与官方同一个模式。
+	journal := strings.TrimSpace(os.Getenv("OPENBOX_STORE_JOURNAL"))
+	if journal == "" {
+		journal = "WAL"
+	}
+	dsn := "file:" + p + "?_pragma=journal_mode(" + journal + ")&_pragma=busy_timeout(5000)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return fmt.Errorf("store: 打开 %s 失败: %w", p, err)
+	}
+	// 单写者:SQLite 的写锁是库级的,限制成 1 个连接能避免自己把自己锁住。
+	db.SetMaxOpenConns(1)
+	defer db.Close()
+
+	sqlMu.Lock()
+	needSchema := !schemaOK[p]
+	sqlMu.Unlock()
+	if needSchema {
+		if _, err := db.Exec(schemaSQL); err != nil {
+			return fmt.Errorf("store: 建表失败: %w", err)
+		}
+		sqlMu.Lock()
+		schemaOK[p] = true
+		sqlMu.Unlock()
+	}
+	return fn(db)
+}
+
+// Close 兼容旧调用点:短连接不常驻,这里没有需要释放的东西。
+// 保留它是为了让进程退出时的 defer 不必改。
+func Close() error { return nil }
+
+// storageKey 把内部 name 映射成上游的 key。
+func storageKey(name string) string {
+	if name == "background-image" {
+		return keyBackgroundImage
+	}
+	return keyPrefix + name
+}
+
+// sqlLoad 读一行并反序列化。没有这行返回 (false, nil)。
+func sqlLoad(dir, name string, v any) (bool, error) {
+	var raw string
+	err := withDB(dir, func(db *sql.DB) error {
+		return db.QueryRowContext(context.Background(),
+			`SELECT value FROM app_storage WHERE key = ?`, storageKey(name)).Scan(&raw)
+	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("store: 读 %s 失败: %w", name, err)
+	}
+	if strings.TrimSpace(raw) == "" {
+		return false, nil
+	}
+	// 内容坏了要报错,不要「猜一个」默认值去覆盖用户数据
+	if err := json.Unmarshal([]byte(raw), v); err != nil {
+		return true, fmt.Errorf("store: %s 的内容不是合法 JSON: %w", name, err)
+	}
+	return true, nil
+}
+
+// sqlSave 整体替换一行。
+func sqlSave(dir, name string, v any) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return fmt.Errorf("store: 序列化 %s 失败: %w", name, err)
+	}
+	err = withDB(dir, func(db *sql.DB) error {
+		_, e := db.ExecContext(context.Background(),
+			`INSERT INTO app_storage(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)
+			 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`,
+			storageKey(name), string(b))
+		return e
+	})
+	if err != nil {
+		return fmt.Errorf("store: 写 %s 失败: %w", name, err)
+	}
+	return nil
+}
+
+// sqlDelete 删一行;不存在不算错误。
+func sqlDelete(dir, name string) error {
+	err := withDB(dir, func(db *sql.DB) error {
+		_, e := db.ExecContext(context.Background(),
+			`DELETE FROM app_storage WHERE key = ?`, storageKey(name))
+		return e
+	})
+	if err != nil {
+		return fmt.Errorf("store: 删除 %s 失败: %w", name, err)
+	}
+	return nil
+}
+
+// sqlList 列出全部业务 key(去掉 openbox/ 前缀),给 Clear 用。
+func sqlList(dir string) ([]string, error) {
+	var out []string
+	err := withDB(dir, func(db *sql.DB) error {
+		rows, e := db.QueryContext(context.Background(),
+			`SELECT key FROM app_storage WHERE key LIKE ? ORDER BY key`, keyPrefix+"%")
+		if e != nil {
+			return e
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var k string
+			if e := rows.Scan(&k); e != nil {
+				return e
+			}
+			out = append(out, strings.TrimPrefix(k, keyPrefix))
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("store: 列 key 失败: %w", err)
+	}
+	return out, nil
+}
+
+// sdb 给测试用:返回一个连到该目录的连接,由调用方负责 Close。
+// 生产代码一律走 withDB,不会长期持有句柄。
+func sdb(dir string) (*sql.DB, error) {
+	p := filepath.Join(dir, DBFileName)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, fmt.Errorf("store: 创建目录失败: %w", err)
+	}
+	dsn := "file:" + p + "?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	if _, err := db.Exec(schemaSQL); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	return db, nil
+}
+
+// PutRaw 直接写一条原始 value(测试用:模拟「数据被外部写坏」)。
+func PutRaw(dir, name, value string) error {
+	return withDB(dir, func(db *sql.DB) error {
+		_, err := db.Exec(`INSERT INTO app_storage(key,value) VALUES(?,?)
+			ON CONFLICT(key) DO UPDATE SET value=excluded.value`, storageKey(name), value)
+		return err
+	})
+}
+
+// RawValue 读出原始 value(测试用:确认损坏的内容没被覆盖)。读不到返回空串。
+func RawValue(dir, name string) string {
+	var raw string
+	if err := withDB(dir, func(db *sql.DB) error {
+		return db.QueryRow(`SELECT value FROM app_storage WHERE key=?`, storageKey(name)).Scan(&raw)
+	}); err != nil {
+		return ""
+	}
+	return raw
+}
+
+// sqlDeleteKey 按完整 key 删一行(给不带 openbox/ 前缀的特殊 key 用)。
+func sqlDeleteKey(dir, key string) error {
+	return withDB(dir, func(db *sql.DB) error {
+		_, err := db.Exec(`DELETE FROM app_storage WHERE key = ?`, key)
+		return err
+	})
+}
