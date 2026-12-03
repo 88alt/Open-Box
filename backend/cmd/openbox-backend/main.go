@@ -144,7 +144,11 @@ func run(args []string) int {
 	if len(args) >= 1 && args[0] == "serve" {
 		args = serveArgs(os.Getenv)
 	}
-	if len(args) == 1 && (args[0] == "-version" || args[0] == "--version") {
+	// version 子命令:与上游面板的命令行契约一致(scripts/install.sh、
+	// scripts/update.sh 的 openbox_panel_smoke 都是 `bin/openbox-panel version`,
+	// 并要求输出以 "openbox-panel " 开头)。改名成 openbox-panel 之后这条
+	// 变成硬要求 —— 以前名字不同,官方脚本找不到文件会直接报错;同名后它会真的执行到这里。
+	if len(args) == 1 && (args[0] == "-version" || args[0] == "--version" || args[0] == "version") {
 		fmt.Println("openbox-panel", version)
 		return 0
 	}
