@@ -92,8 +92,9 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
       main 不放这个按钮,也不做教程视频列表相关的面板与后端;
     - marketPromo、aiRelayLabel、aiRelaySubscription、aiRelayOnDemand(上游已不引用,main 也不引用)。
   B. 键保留,但 main 的显示或代码有意不同:
-    - 链式代理空状态:不显示「安格超市」链接。ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
-    - 客户端下载卡:main 已整张移除(ClientDownloadsCard.vue 与 clientDownload* 语言键都已删)。同步上游时不要加回来;
+    - 链式代理空状态:不显示「安格超市」链接。文案「还没有链式代理。」(键 `chainProxyEmptyHint`);
+      ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
+    - 客户端下载卡:见下面 D,整张卡整体移除(不止 DownMan 那一行);
     - 概览页顶部文案:上游的两条市场外链(「机场、VPS 安格超市 | 原生住宅 IP TOPIP」「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」)不显示,换成本机版本:
       左侧「Open-Box <本机安装版本>」,发布包里与后端设置内核卡片标题的版本号一致(不查线上发布,不带 Latest 字样);
       右侧是当前运行内核的版本,与后端设置内核卡片完全一致(`sing-box-<版本>` / `mihomo-<版本>`,两处共用 `panel/src/helper/kernelVersionText.ts`),切换内核后跟着变。
@@ -105,7 +106,14 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
     - 注意:ipTypeBusiness(商业宽带)与业务优选无关,照常按上游保留;
     - 核对键集和引用时,把以上键从「缺失」中剔除。
 
-  D. main 自有功能(上游没有;同步上游时不要当成「多出来的偏差」删掉):
+  D. 整体移除「客户端下载卡」及其全部关联实现:
+    - 卡片本体、组件(ClientDownloadsCard.vue 一类)、i18n 键(clientDownload* 全部)、
+      后端接口与 core 实现一律不保留,main 里不得有任何残留;
+    - 上游 v0.1.500 dist 里仍有这块(「客户端下载」「从 GitHub 下载 {name}」「下载 {name} 客户端」),
+      同步时不要补回,也不要只删 DownMan 那一行而留下整张卡;
+    - 核对时:`grep -rn "clientDownload\|DOWNMAN" panel/src backend core` 必须为空。
+
+  E. main 自有功能(上游没有;同步上游时不要当成「多出来的偏差」删掉、覆盖或破坏):
     - **「不进 FakeIP 的域名」(档案 `dns.fakeIpFilter`)**:DNS 页第 2 张卡,条目原样写进 mihomo 的 `fake-ip-filter`(rule 模式写法),
       不做自动转换。校验在 `backend/internal/fakeipfilter`,渲染在 `backend/internal/mihomo/dnsconfig.go`;
       引用未注册的规则集时渲染跳过并进 `Warnings`,不让内核起不来。
