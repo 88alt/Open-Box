@@ -19,6 +19,7 @@ set -eu
 PROG=install.sh
 die() { echo "[$PROG] 错误:$*" >&2; exit 1; }
 info() { echo "[$PROG] $*" >&2; }
+warn() { echo "[$PROG] 注意:$*" >&2; }
 
 ROOT=/
 VERSION=""
@@ -282,6 +283,53 @@ else
   info "已启动后端(内核与 DNS 接管请在面板里点)"
 fi
 
+# ---------- 8. 装完自检:缺什么就说清楚 ----------
+
+# 为什么需要这一步:--purge 卸载会把 etc/ 与 data/ 一起删掉,重装后 etc/ 是空的
+# (内核选择 router-kernel、已部署的 config.json / mihomo.yaml 都不在)。这时后端能起来,
+# 但内核一定起不来——没有配置文件,服务脚本直接报 "config not found"。
+# 以前这里只 mkdir -p 了 etc/,既不检查也不提示,用户只看到「安装完成」,
+# 然后发现内核怎么点都不启动(真机踩过)。
+GEOS_MISSING=""
+if [ -d "$DEST/geodata" ]; then
+  for _t in geosite-cn geoip-cn; do
+    [ -s "$DEST/geodata/$_t.srs" ] || GEOS_MISSING="$GEOS_MISSING $_t"
+  done
+fi
+
+KERNEL_SEL=""
+[ -f "$DEST/etc/router-kernel" ] && KERNEL_SEL=$(cat "$DEST/etc/router-kernel" 2>/dev/null)
+
+DEPLOYED=""
+case "$KERNEL_SEL" in
+  mihomo)            [ -s "$DEST/etc/mihomo.yaml" ] && DEPLOYED=1 ;;
+  sing-box)          [ -s "$DEST/etc/config.json" ] && DEPLOYED=1 ;;
+  *)                 [ -s "$DEST/etc/config.json" ] && DEPLOYED=1 ;;
+esac
+
 PORT_NOW=$(cat "$DEST/data/panel-port" 2>/dev/null || echo 2026)
+
+if [ -n "$GEOS_MISSING" ]; then
+  warn "规则库里缺这些分类:$GEOS_MISSING"
+  warn "  缺失的分类会退化成空规则集(该分类不命中),其余分流照常。"
+  warn "  要用上它们,把对应的 .srs 放进 $DEST/geodata/,再在面板里重切一次内核。"
+fi
+
+if [ -z "$DEPLOYED" ]; then
+  warn "还没有已部署的内核配置:$DEST/etc/ 里没有内核选择与配置文件。"
+  warn "  这通常是 --purge 卸载后重装:数据与配置一起清掉了,属于正常。"
+  warn "  内核不会自己起来也是正常的。请打开面板 http://<路由器地址>:$PORT_NOW/"
+  warn "  确认「出站节点」有节点,再点内核卡片的「启动 / 重启」——"
+  warn "  它会按当前设置重新生成配置并应用(这一步就是部署)。"
+  if [ -z "$KERNEL_SEL" ]; then
+    warn "  现在没有内核选择,后端按 sing-box 处理;想用 Mihomo 请在面板里切换。"
+  fi
+fi
+
 info "完成。面板:http://<路由器地址>:$PORT_NOW/"
-info "升级不会动数据与配置目录:$DEST/data、$DEST/etc"
+if [ -n "$(ls -A "$DEST/etc" 2>/dev/null)" ]; then
+  info "配置目录已保留:$DEST/etc"
+else
+  info "配置目录是空的:$DEST/etc(首次使用请在面板里点启动 / 重启)"
+fi
+info "数据目录:$DEST/data(--purge 卸载会连它一起删)"
