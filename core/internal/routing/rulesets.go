@@ -60,10 +60,25 @@ func routeRulesetTags(rulesets []string, l ruleLists) []string {
 
 // dnsRulesetTags:DNS 规则只要纯域名的规则集。geoip-* 和规则集链接的 IP 那份不能进来
 // (含 IP 的规则集会让每个路过的域名先被这条规则的服务器白查一遍)。
+//
+// 这里必须连 <tag>-ip 也排掉:routeRulesetTags 会把一条链接拆成 `<tag>`(域名)和 `<tag>-ip`
+// (IP)两份,后者内容是纯 ip_cidr。sing-box 1.14 起,DNS 规则里再出现「只含 ip_cidr 的 rule_set」
+// 就被判成 Legacy Address Filter Fields,启动直接 FATAL:
+//
+//	initialize dns router: validate dns rule[2]: sub rule[0]:
+//	Legacy Address Filter Fields in DNS rules is deprecated in sing-box 1.14.0
+//
+// 真机表现:切内核到 sing-box 时预检第 6 项「目标内核配置」未通过,切不过去。
+// 之前只用「形状表里 !shape.domain」过滤,形状未知(has=false)的 tag 会直接放行,
+// 而 <tag>-ip 恰好不在形状表里(表里只有 <tag>),于是漏了进来。
 func dnsRulesetTags(rulesets []string, l ruleLists) []string {
 	out := []string{}
 	for _, tag := range rulesets {
 		if isGeoipTag(tag) {
+			continue
+		}
+		// IP 那份(<tag>-ip)一律不进 DNS 规则
+		if isRuleListTag(tag) && strings.HasSuffix(tag, ruleListIPSuffix) {
 			continue
 		}
 		if isRuleListTag(tag) {

@@ -193,6 +193,57 @@ func customDnsMatch(r CustomRule, l ruleLists) map[string]any {
 	return map[string]any{field: []string{r.Value}}
 }
 
+// dnsSafeMatch 把匹配条件里「只含 ip_cidr 的 rule_set」剔掉,返回新的 map(不需要改时原样返回)。
+//
+// sing-box 1.14 起,DNS 规则里引用只含 ip_cidr 的 rule_set(geoip-*、规则集链接的 <tag>-ip)
+// 会被判成 Legacy Address Filter Fields,启动直接 FATAL:
+//
+//	initialize dns router: validate dns rule[2]: sub rule[0]:
+//	Legacy Address Filter Fields in DNS rules is deprecated in sing-box 1.14.0
+//
+// 真机表现:切内核到 sing-box 时预检「目标内核配置」未通过,切不过去。
+// 全被剔掉时把 rule_set 键删掉,不留空数组。
+func dnsSafeMatch(match map[string]any) map[string]any {
+	raw, has := match["rule_set"]
+	if !has {
+		return match
+	}
+	// rule_set 可能是 []string(内部生成)或 []any(从 JSON 解出来)
+	var all []string
+	switch v := raw.(type) {
+	case []string:
+		all = v
+	case []any:
+		for _, x := range v {
+			if s, ok := x.(string); ok {
+				all = append(all, s)
+			}
+		}
+	default:
+		return match
+	}
+	kept := make([]string, 0, len(all))
+	for _, t := range all {
+		if isIPRuleSetTag(t) {
+			continue
+		}
+		kept = append(kept, t)
+	}
+	if len(kept) == len(all) {
+		return match
+	}
+	out := make(map[string]any, len(match))
+	for k, v := range match {
+		out[k] = v
+	}
+	if len(kept) == 0 {
+		delete(out, "rule_set")
+	} else {
+		out["rule_set"] = kept
+	}
+	return out
+}
+
 // policyDnsRule:策略的域名类条件 → 一条 DNS 规则(ip_cidr 不进来)。
 func policyDnsRule(p Policy, server string, l ruleLists) map[string]any {
 	rule := map[string]any{}
@@ -495,8 +546,16 @@ func BuildDNS(profile any, o DNSOptions) (DNSResult, error) {
 	plain := func(match map[string]any) func(map[string]any) any {
 		return func(tail map[string]any) any { return merge(match, tail) }
 	}
+	// dnsSafe 把匹配条件里「只含 ip_cidr 的 rule_set」剔掉。
+	//
+	// sing-box 1.14 起,DNS 规则里出现这种 rule_set 会被判成 Legacy Address Filter Fields,
+	// 启动直接 FATAL(initialize dns router: validate dns rule[N]: sub rule[0] ...)。
+	// dnsRulesetTags 已经在源头过滤了 geoip-* / <tag>-ip / 只含 IP 的形状,这里是最后一道:
+	// splitRuleSetConditions 会把 rule_set 拆进子规则,其它调用点(自定义分流、直连主机、
+	// 终端分流)也可能带进来,统一在写进 dns.rules 之前再筛一遍。
+	dnsSafe := dnsSafeMatch
 	pushProxyRule := func(match map[string]any, tag string) {
-		for _, part := range splitRuleSetConditions(match) {
+		for _, part := range splitRuleSetConditions(dnsSafe(match)) {
 			if proxyV4Only {
 				rules = append(rules, emptyAAAA(part))
 			}

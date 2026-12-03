@@ -136,6 +136,12 @@ func TestDNSRulesetTags(t *testing.T) {
 		{"只拦小写 geoip- 开头", []string{"GEOIP-cn", "geoip", "geoipx-cn", "my-geoip-cn"}, lists, []string{"GEOIP-cn", "geoip", "geoipx-cn", "my-geoip-cn"}},
 		{"不去重", []string{"geosite-cn", "geosite-cn"}, lists, []string{"geosite-cn", "geosite-cn"}},
 		{"形状表里的名字不是规则集链接时不起作用", []string{"geosite-cn"}, ruleLists{"geosite-cn": {}}, []string{"geosite-cn"}},
+		// <tag>-ip 是 routeRulesetTags 拆出来的 IP 那份,内容是纯 ip_cidr。它不在形状表里
+		// (表里只有 <tag>),以前会走「形状未知 -> 留着」这条路漏进 DNS 规则,于是 sing-box 1.14
+		// 判成 Legacy Address Filter Fields 直接 FATAL(真机:切内核预检第 6 项未通过)。
+		{"<tag>-ip 不进 DNS 规则", []string{"list-both" + ruleListIPSuffix}, lists, []string{}},
+		{"<tag>-ip 即使形状未知也不进", []string{"list-x" + ruleListIPSuffix}, lists, []string{}},
+		{"域名那份与 IP 那份混排只留域名那份", []string{"list-both", "list-both" + ruleListIPSuffix}, lists, []string{"list-both"}},
 		{"空 / nil 输入", nil, lists, []string{}},
 	}
 	for _, c := range cases {
@@ -364,5 +370,36 @@ func TestPolicyRouteMatches(t *testing.T) {
 	dom, ip, _ := policyRouteMatches(Policy{Rulesets: []string{"list-x", "geoip-cn"}}, nil)
 	if jsonOf(t, dom) != `{"rule_set":["list-x"]}` || jsonOf(t, ip) != `{"rule_set":["geoip-cn"]}` {
 		t.Errorf("无形状表:%s / %s", jsonOf(t, dom), jsonOf(t, ip))
+	}
+}
+
+// 真机故障回归:站点集引用了规则集链接的 IP 那份(<tag>-ip)时,sing-box 1.14 对
+// 「DNS 规则里只含 ip_cidr 的 rule_set」直接 FATAL:
+//
+//	initialize dns router: validate dns rule[2]: sub rule[0]:
+//	Legacy Address Filter Fields in DNS rules is deprecated in sing-box 1.14.0
+//
+// 表现是切内核时预检第 6 项「目标内核配置」未通过、切不过去。
+// 这里钉住两道闸:源头(dnsRulesetTags)+ 写入前(dnsSafe)。
+func TestDNSRulesDropIPRuleSetTags(t *testing.T) {
+	l := ruleLists{"list-abc": {domain: true, ip: true}}
+
+	// 闸一:源头
+	if got := dnsRulesetTags([]string{"list-abc", "list-abc-ip", "geoip-cn"}, l); !reflect.DeepEqual(got, []string{"list-abc"}) {
+		t.Fatalf("dnsRulesetTags 应只留域名那份,实际 %v", got)
+	}
+
+	// 闸二:dnsSafe 把漏网的剔掉
+	safe := dnsSafeMatch(map[string]any{"rule_set": []string{"list-abc", "list-abc-ip"}})
+	if got := safe["rule_set"]; !reflect.DeepEqual(got, []string{"list-abc"}) {
+		t.Fatalf("dnsSafe 应剔除 -ip,实际 %v", got)
+	}
+	// 全被剔掉时要把 key 删掉,不能留空数组
+	if _, has := dnsSafeMatch(map[string]any{"rule_set": []string{"list-abc-ip"}})["rule_set"]; has {
+		t.Fatal("全剔掉时应删除 rule_set 键")
+	}
+	// []any 形态(从 JSON 解出来的)也要认
+	if got := dnsSafeMatch(map[string]any{"rule_set": []any{"geoip-cn", "geosite-cn"}})["rule_set"]; !reflect.DeepEqual(got, []string{"geosite-cn"}) {
+		t.Fatalf("[]any 形态应剔除 geoip,实际 %v", got)
 	}
 }
