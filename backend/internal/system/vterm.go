@@ -2,7 +2,6 @@ package system
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -59,6 +58,13 @@ type VirtualTerminal struct {
 	Reused    bool // 这次是沿用本进程之前建好的
 }
 
+// VTermStore 是记账用的最小存储接口(*store.Store 满足)。
+type VTermStore interface {
+	Load(name string, v any) (bool, error)
+	Save(name string, v any) error
+	Delete(name string) error
+}
+
 type vtermState struct {
 	Namespace string `json:"namespace"`
 	HostIf    string `json:"hostIf"`
@@ -70,8 +76,13 @@ type vtermState struct {
 
 // VTermNet 管虚拟终端的命名空间和 veth。零值的函数字段用真实实现补上(见 normalize)。
 type VTermNet struct {
-	Run       Runner
-	StateFile string // 记账文件(原子写,0600)
+	Run Runner
+	// StateFile 是记账的 key。留空表示不落盘。
+	// 名字是历史包袱:现在存在 SQLite 的 app_storage 里(见 vtermState 的读写),
+	// 不再是一个磁盘文件。
+	StateFile string
+	// Store 是记账的落盘位置(SQLite 的 app_storage)。为 nil 时不留记账。
+	Store     VTermStore
 	Namespace string // 为空用 VTermDefaultNamespace
 	HostIf    string
 	PeerIf    string
@@ -129,6 +140,14 @@ func (n *VTermNet) remove(p string) error {
 		return n.Remove(p)
 	}
 	return os.Remove(p)
+}
+
+// removeState 删掉记账(不再需要清理命名空间时)。
+func (n *VTermNet) removeState() error {
+	if n.Store == nil || n.StateFile == "" {
+		return nil
+	}
+	return n.Store.Delete(n.StateFile)
 }
 
 func (n *VTermNet) isBridge(dev string) bool {
@@ -243,28 +262,28 @@ func (n *VTermNet) linkExists(ctx context.Context, dev string) (bool, error) {
 	return false, fmt.Errorf("ip link show dev %s 失败(退出码 %d):%s", dev, r.Code, strings.TrimSpace(r.Stderr))
 }
 
-// readState:文件不存在返回 (nil, nil);读不了或内容坏了报错(不猜、不覆盖)。
+// readState:没有记录返回 (nil, nil);读不了或内容坏了报错(不猜、不覆盖)。
 func (n *VTermNet) readState() (*vtermState, error) {
-	b, err := n.readFile(n.StateFile)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("读虚拟终端状态文件失败:%w", err)
+	if n.Store == nil || n.StateFile == "" {
+		return nil, nil
 	}
 	var st vtermState
-	if err := json.Unmarshal(b, &st); err != nil {
-		return nil, fmt.Errorf("虚拟终端状态文件 %s 损坏:%w(确认命名空间和 veth 已清掉后手工删除这个文件)", n.StateFile, err)
+	ok, err := n.Store.Load(n.StateFile, &st)
+	if err != nil {
+		// 读不出来或内容坏了:报错,不猜、不覆盖。要人工确认命名空间和 veth 已清掉。
+		return nil, fmt.Errorf("虚拟终端记账 %s 读取失败或内容已损坏:%w", n.StateFile, err)
+	}
+	if !ok {
+		return nil, nil
 	}
 	return &st, nil
 }
 
 func (n *VTermNet) writeState(st vtermState) error {
-	b, err := json.Marshal(st)
-	if err != nil {
-		return err
+	if n.Store == nil || n.StateFile == "" {
+		return nil
 	}
-	return n.writeFile(n.StateFile, b, 0o600)
+	return n.Store.Save(n.StateFile, st)
 }
 
 // Ensure 保证有一个可用的虚拟终端并返回它:本进程已经建好且还在就沿用(Reused=true);
@@ -493,8 +512,8 @@ func (n *VTermNet) teardownLocked(ctx context.Context) error {
 	} else if ok {
 		return fmt.Errorf("网卡 %s 删完还在", host)
 	}
-	if err := n.remove(n.StateFile); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("删虚拟终端状态文件失败:%w", err)
+	if err := n.removeState(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("删虚拟终端记账失败:%w", err)
 	}
 	return nil
 }

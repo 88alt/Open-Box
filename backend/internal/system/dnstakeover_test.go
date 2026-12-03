@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/store"
 	"time"
 )
 
@@ -123,7 +125,7 @@ type tkEnv struct {
 	dnsmasq *fakeDNS
 	conf    string // dnsmasq 的配置目录
 	file    string // 接管文件
-	state   string
+	st      *store.Store
 	dir     string
 }
 
@@ -137,14 +139,19 @@ func newTkEnv(t *testing.T) *tkEnv {
 	if err := os.WriteFile(filepath.Join(dir, "dnsmasq.conf.cfg01"), []byte("# 生成的主配置\nconf-dir="+conf+"\nresolv-file=/tmp/resolv.conf.auto\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	st, err := store.Open(filepath.Join(dir, "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
 	e := &tkEnv{
 		svc:     &fakeSvc{running: true, failAt: map[int]bool{}},
 		kernel:  startFakeDNS(t),
 		dnsmasq: startFakeDNS(t),
-		conf:    conf, file: filepath.Join(conf, TakeoverFileName), state: filepath.Join(dir, "state", "dns-takeover.json"), dir: dir,
+		conf:    conf, file: filepath.Join(conf, TakeoverFileName), dir: dir, st: st,
 	}
 	e.tk = &DNSTakeover{
-		StateFile: e.state, Services: e.svc, KernelAddr: e.kernel.addr, DnsmasqAddr: e.dnsmasq.addr,
+		StateFile: "dns-takeover", Store: st, Services: e.svc, KernelAddr: e.kernel.addr, DnsmasqAddr: e.dnsmasq.addr,
 		MainConfigs: []string{filepath.Join(dir, "dnsmasq.conf.*")}, DefaultsFile: filepath.Join(dir, "no-defaults"),
 		HealthWait: 600 * time.Millisecond,
 	}
@@ -159,8 +166,8 @@ func (e *tkEnv) wantNoFile(t *testing.T) {
 }
 func (e *tkEnv) wantNoState(t *testing.T) {
 	t.Helper()
-	if _, err := os.Stat(e.state); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("状态文件不该存在: %v", err)
+	if got := store.RawValue(e.st.Dir(), "dns-takeover"); got != "" {
+		t.Fatalf("状态不该存在: %s", got)
 	}
 }
 
@@ -386,7 +393,6 @@ func TestRevert(t *testing.T) {
 func TestRevertLeavesForeignFile(t *testing.T) {
 	e := newTkEnv(t)
 	_ = os.WriteFile(e.file, []byte("# 这是用户自己的文件\nlog-queries\n"), 0o644)
-	_ = os.MkdirAll(filepath.Dir(e.state), 0o700)
 	_ = e.tk.saveState(takeoverState{Phase: phaseApplied, Files: []string{e.file}})
 	if err := e.tk.Revert(context.Background()); err != nil {
 		t.Fatal(err)

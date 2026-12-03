@@ -444,12 +444,20 @@ func runCleanup(args []string) int {
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	initKind := system.DetectInitHere()
 	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+	// 接管与虚拟终端的记账现在在库里:cleanup 要读它才知道上次改过什么
+	st, err := store.Open(cfg.DataDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "打开数据目录失败:", err)
+		return 1
+	}
+	defer st.Close()
 	takeover := &system.DNSTakeover{
-		StateFile: filepath.Join(cfg.StateDir(), "dns-takeover.json"),
+		StateFile: "dns-takeover",
+		Store:     st,
 		Services:  svcCtl,
 		QueryLog:  cfg.DNSQueryLog,
 	}
-	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: filepath.Join(cfg.StateDir(), "terminal-net.json")}
+	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
 
 	res, err := (&cleanup.Service{
 		Services:    svcCtl,
@@ -505,6 +513,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	st, err := store.Open(cfg.DataDir)
 	if err != nil {
 		return nil, nil, err
+	}
+	// 老版本把业务数据放在 data/state/*.json。现在全走这个库,启动时把还能读的
+	// 老文件搬进去并删掉,免得「改了没生效」或备份时出现两份真相。
+	// 库里已有对应的 key(官方版写过的)一律不覆盖。
+	if res, err := st.MigrateLegacyState(); err != nil {
+		log.Warn("清理旧版 state/*.json 时有问题", "adopted", res.Adopted, "removed", res.Removed, "err", err)
+	} else if res.Removed > 0 {
+		log.Info("旧版 state/*.json 已收尾", "adopted", res.Adopted, "removed", res.Removed)
 	}
 	authMgr, err := auth.NewManager(st)
 	if err != nil {
@@ -584,7 +600,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 状态文件放在状态目录;dnsmasq 的配置目录只从它自己的主配置里读,读不到就不动(见 system/dnstakeover.go)
 	// 接管时顺带让 dnsmasq 把查询日志写进 cfg.DNSQueryLog(默认在内存盘;-dns-query-log off 不写),DNS 过滤页的「查询记录」读它;
 	// 用户自己已经设了日志去向、或加了日志 dnsmasq 起不来时不加(见 system/dnstakeover.go),原因由 dns-filter 状态的 queryLog 告诉前端
-	takeover := &system.DNSTakeover{StateFile: filepath.Join(cfg.StateDir(), "dns-takeover.json"), Services: svcCtl, QueryLog: cfg.DNSQueryLog}
+	takeover := &system.DNSTakeover{StateFile: "dns-takeover", Store: st, Services: svcCtl, QueryLog: cfg.DNSQueryLog}
 	dnsSync := &dnssync.Coordinator{
 		Taker: takeover,
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
@@ -1185,7 +1201,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 邻居表也给 route-test 用:请求带 sourceIp 时按那台终端的 MAC 判断 source_mac_address
 	neighbors := sysres.Neighbors("/proc", system.ExecRunner)
 	// 虚拟终端的实例(sysres 要按它的 MAC 把测试用的假终端排掉,terminal-test 也用它)
-	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: filepath.Join(cfg.StateDir(), "terminal-net.json")}
+	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
 
 	sysresapi.Register(srv.Mux(), sysresapi.Deps{Service: &sysres.Service{
 		Sources: func(ctx context.Context) ([]string, error) {

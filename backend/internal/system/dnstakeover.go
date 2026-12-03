@@ -2,7 +2,6 @@ package system
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -83,6 +82,13 @@ func (e *kernelDNSDownError) Is(target error) bool { return target == ErrKernelD
 // ErrTakeoverUnsupported:这台机器上做不了接管(没找到 dnsmasq 的配置目录、dnsmasq 没在运行……)。出现时系统没被改动。
 var ErrTakeoverUnsupported = errors.New("这台机器上没法接管 DNS")
 
+// TakeoverStore 是状态用的最小存储接口(*store.Store 满足)。
+type TakeoverStore interface {
+	Load(name string, v any) (bool, error)
+	Save(name string, v any) error
+	Delete(name string) error
+}
+
 // TakeoverServices 是接管要用的服务管理操作(*Services 满足它,测试里换假的)。
 type TakeoverServices interface {
 	Status(ctx context.Context, name string) (ServiceInfo, error)
@@ -91,8 +97,12 @@ type TakeoverServices interface {
 
 // DNSTakeover 做 dnsmasq 转发接管与撤销。零值字段按注释里的默认值处理,只有 StateFile 和 Services 必填。
 type DNSTakeover struct {
-	StateFile string // 状态文件,通常 <数据目录>/dns-takeover.json
-	Services  TakeoverServices
+	// StateFile 是状态在库里的 key(dns-takeover)。名字是历史包袱:
+	// 现在存在 SQLite 的 app_storage 里,不再是磁盘文件。
+	StateFile string
+	// Store 是落盘位置。为 nil 时状态只留在内存(测试用)。
+	Store    TakeoverStore
+	Services TakeoverServices
 
 	KernelAddr   string   // 内核 DNS 入站,默认 DefaultKernelDNSAddr
 	DnsmasqAddr  string   // dnsmasq 监听,默认 DefaultDnsmasqAddr
@@ -476,12 +486,12 @@ func dedup(in []string) []string {
 // ---- 状态文件 ----
 
 func (t *DNSTakeover) loadState() (takeoverState, bool) {
-	b, err := os.ReadFile(t.StateFile)
-	if err != nil {
+	if t.Store == nil || t.StateFile == "" {
 		return takeoverState{}, false
 	}
 	var st takeoverState
-	if json.Unmarshal(b, &st) != nil || st.Version != 1 {
+	ok, err := t.Store.Load(t.StateFile, &st)
+	if err != nil || !ok || st.Version != 1 {
 		return takeoverState{}, false
 	}
 	return st, true
@@ -489,18 +499,17 @@ func (t *DNSTakeover) loadState() (takeoverState, bool) {
 
 func (t *DNSTakeover) saveState(st takeoverState) error {
 	st.Version, st.At = 1, t.now().Unix()
-	b, err := json.Marshal(st)
-	if err != nil {
-		return err
+	if t.Store == nil || t.StateFile == "" {
+		return nil
 	}
-	if err := os.MkdirAll(filepath.Dir(t.StateFile), 0o700); err != nil {
-		return err
-	}
-	return store.WriteFileAtomic(t.StateFile, b, 0o600)
+	return t.Store.Save(t.StateFile, st)
 }
 
 func (t *DNSTakeover) clearState() error {
-	if err := os.Remove(t.StateFile); err != nil && !errors.Is(err, os.ErrNotExist) {
+	if t.Store == nil || t.StateFile == "" {
+		return nil
+	}
+	if err := t.Store.Delete(t.StateFile); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	return nil
