@@ -134,3 +134,79 @@ func TestMigrateLegacyStateNoDir(t *testing.T) {
 		t.Fatalf("库应为空: %v %v", names, err)
 	}
 }
+
+// 库里已有官方写的数据时,老 .json 一律不能盖上去。
+// 这条守的是「先查再写」那套实现的漏洞:查询失败会被当成「没有」,
+// 然后拿旧文件覆盖官方数据。现在用 ON CONFLICT DO NOTHING,天然不会覆盖。
+func TestMigrateNeverOverwritesExistingKey(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+
+	// 官方写下的完整档案
+	official := map[string]any{"mode": "tun", "dns": map[string]any{"mode": "fake-ip"}}
+	if err := s.Save("profile", official); err != nil {
+		t.Fatal(err)
+	}
+	// 老版本留下的小档案
+	stateDir := filepath.Join(dir, "state")
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(stateDir, "profile.json"), []byte(`{"mode":"hijack"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	res, err := s.MigrateLegacyState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 没搬东西,但文件被清掉了
+	if len(res.Adopted) != 0 {
+		t.Fatalf("已有 key 不该被搬: %v", res.Adopted)
+	}
+	var got map[string]any
+	if _, err := s.Load("profile", &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["mode"] != "tun" {
+		t.Fatalf("官方数据被老文件覆盖了: %v", got)
+	}
+	if _, ok := got["dns"]; !ok {
+		t.Fatalf("官方数据的其它字段也丢了: %v", got)
+	}
+}
+
+// 库里没有那个 key 时,老 .json 正常搬进去。
+func TestMigrateAdoptsWhenAbsent(t *testing.T) {
+	dir := t.TempDir()
+	s, err := Open(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	stateDir := filepath.Join(dir, "state")
+	if err := os.MkdirAll(stateDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(stateDir, "web-settings.json"), []byte(`{"theme":"dark"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	res, err := s.MigrateLegacyState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Adopted) != 1 || res.Adopted[0] != "web-settings" {
+		t.Fatalf("应搬进 web-settings: %+v", res)
+	}
+	var got map[string]any
+	if _, err := s.Load("web-settings", &got); err != nil {
+		t.Fatal(err)
+	}
+	if got["theme"] != "dark" {
+		t.Fatalf("内容不对: %v", got)
+	}
+}

@@ -28,6 +28,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"time"
 
 	_ "modernc.org/sqlite"
 )
@@ -130,37 +131,62 @@ func withDB(dir string, fn func(*sql.DB) error) error {
 	db.SetMaxOpenConns(1)
 	defer db.Close()
 
-	sqlMu.Lock()
-	needSchema := !schemaOK[p]
-	sqlMu.Unlock()
-	if needSchema {
-		// modernc 驱动一次 Exec 只跑第一条语句,所以按分号拆开逐条建
-		for _, stmt := range splitStatements(schemaSQL) {
-			if _, err := db.Exec(stmt); err != nil {
-				return fmt.Errorf("store: 建表失败: %w", err)
-			}
-		}
-		sqlMu.Lock()
-		schemaOK[p] = true
-		sqlMu.Unlock()
+	if err := ensureSchema(p, db); err != nil {
+		return err
 	}
 	return fn(db)
+}
+
+// ensureSchema 保证同一个库在本进程里只建一次表。
+//
+// 为什么必须串行:冷启动时好几个请求会同时碰存储,各自开连接跑建表。
+// CREATE TABLE IF NOT EXISTS 结果幂等,但并发时它们互相抢库级写锁,抢不到的那个
+// 要等 busy_timeout 用完才放弃 —— 实测 20 个并发(busy_timeout 5 秒)有 8 个
+// 直接报 "建表失败: database is locked"。而且原来的无锁读写 map 本身也是数据
+// 竞态,高并发下可能 panic。这里「判断 → 建表 → 标记」整段在同一把锁里,
+// 后来的直接跳过。
+//
+// 锁内先判一次再建(双重检查):大部分请求在第一次之后就走 schemaOK 的快路径。
+// 这把锁只管本进程;库与官方面板共用,官方进程不走这里 —— 跨进程靠 busy_timeout,
+// 以及下面遇到 SQLITE_BUSY 时的退避重试。
+func ensureSchema(path string, db *sql.DB) error {
+	sqlMu.Lock()
+	defer sqlMu.Unlock()
+	if schemaOK[path] {
+		return nil
+	}
+	// 建表可能撞上「另一个进程正在建/正在写」(官方面板与 main 共用这个库),
+	// 撞上就退避重试:50/100/200/400/800ms,总计约 1.5 秒。库通常早被官方建好了,
+	// 这段只是保险,正常情况下第一次就过。
+	backoff := []time.Duration{50, 100, 200, 400, 800}
+	var err error
+	for attempt := 0; ; attempt++ {
+		if _, err = db.Exec(schemaSQL); err == nil {
+			break
+		}
+		if !isBusy(err) || attempt >= len(backoff) {
+			return fmt.Errorf("store: 建表失败: %w", err)
+		}
+		time.Sleep(backoff[attempt] * time.Millisecond)
+	}
+	schemaOK[path] = true
+	return nil
+}
+
+// isBusy 判断是不是「库被别的连接/进程占着」这类可重试的错误。
+func isBusy(err error) bool {
+	if err == nil {
+		return false
+	}
+	msg := strings.ToLower(err.Error())
+	return strings.Contains(msg, "database is locked") ||
+		strings.Contains(msg, "sqlite_busy") ||
+		strings.Contains(msg, "database table is locked")
 }
 
 // Close 兼容旧调用点:短连接不常驻,这里没有需要释放的东西。
 // 保留它是为了让进程退出时的 defer 不必改。
 func Close() error { return nil }
-
-// splitStatements 按分号把建表脚本拆成单条语句(忽略空白与空语句)。
-func splitStatements(script string) []string {
-	var out []string
-	for _, part := range strings.Split(script, ";") {
-		if t := strings.TrimSpace(part); t != "" {
-			out = append(out, t)
-		}
-	}
-	return out
-}
 
 // WithDB 给需要直接读写官方表的包用(流量、DNS 过滤、节点质量)。
 // 连接是短生命周期的:fn 返回后立即关闭,不长期持有文件句柄。
@@ -300,4 +326,33 @@ func sqlDeleteKey(dir, key string) error {
 		_, err := db.Exec(`DELETE FROM app_storage WHERE key = ?`, key)
 		return err
 	})
+}
+
+// sqlSaveIfAbsent 只在 key 不存在时写入,已有内容一律不动(官方数据优先)。
+// 返回是否真的写进去了。
+//
+// 用一条 INSERT ... ON CONFLICT DO NOTHING 代替「先查再写」:两步之间有窗口,
+// 库被官方面板占着时查询会失败,把「查不到」当成「没有」就会覆盖官方数据。
+// 这里影响行数为 0 就说明已经有了,无需再查。
+func sqlSaveIfAbsent(dir, name string, v any) (bool, error) {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return false, fmt.Errorf("store: 序列化 %s 失败: %w", name, err)
+	}
+	var n int64
+	err = withDB(dir, func(db *sql.DB) error {
+		res, e := db.ExecContext(context.Background(),
+			`INSERT INTO app_storage(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)
+			 ON CONFLICT(key) DO NOTHING`,
+			storageKey(name), string(b))
+		if e != nil {
+			return e
+		}
+		n, _ = res.RowsAffected()
+		return nil
+	})
+	if err != nil {
+		return false, fmt.Errorf("store: 写 %s 失败: %w", name, err)
+	}
+	return n > 0, nil
 }

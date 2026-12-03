@@ -13,7 +13,6 @@ package store
 // 内容坏掉的 .json 也不删(不静默销毁用户文件),只报出来。
 
 import (
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -84,26 +83,30 @@ func (s *Store) adoptLegacy(name string, v any, res *LegacyStateResult) error {
 		// 老格式 {"nodes":{"<订阅id>":[...]}};官方是扁平数组,节点自带 subscriptionId。
 		// 目标用官方的 key(nodes),不是 sub-nodes。
 		const target = "nodes"
-		if s.hasKey(target) {
-			return nil
-		}
 		flat := flattenLegacyNodes(v)
 		if flat == nil {
 			return nil // 形状不认识,不搬也不报错
 		}
-		if err := sqlSave(s.dir, target, flat); err != nil {
+		wrote, err := sqlSaveIfAbsent(s.dir, target, flat)
+		if err != nil {
 			return fmt.Errorf("搬迁 sub-nodes 失败: %w", err)
 		}
-		res.Adopted = append(res.Adopted, target)
+		if wrote {
+			res.Adopted = append(res.Adopted, target)
+		}
 		return nil
 	}
-	if s.hasKey(name) {
-		return nil
-	}
-	if err := sqlSave(s.dir, name, legacyValue(name, v)); err != nil {
+	// 只写不覆盖:库里已经有这个 key 就原样保留(官方数据优先)。
+	// 用 ON CONFLICT DO NOTHING 把「判断」和「写入」合成一条语句,
+	// 中间不再有空档 —— 之前是 hasKey() 先查、sqlSave() 再写,
+	// 库被别的进程占着时查询会失败并返回 false,于是拿旧 .json 把官方数据盖掉。
+	wrote, err := sqlSaveIfAbsent(s.dir, name, legacyValue(name, v))
+	if err != nil {
 		return fmt.Errorf("搬迁 %s 失败: %w", name, err)
 	}
-	res.Adopted = append(res.Adopted, name)
+	if wrote {
+		res.Adopted = append(res.Adopted, name)
+	}
 	return nil
 }
 
@@ -153,17 +156,4 @@ func flattenLegacyNodes(v any) []any {
 		}
 	}
 	return out
-}
-
-// hasKey 判断库里有没有这个业务 key。
-func (s *Store) hasKey(name string) bool {
-	found := false
-	_ = withDB(s.dir, func(db *sql.DB) error {
-		var one int
-		if err := db.QueryRow(`SELECT 1 FROM app_storage WHERE key = ?`, storageKey(name)).Scan(&one); err == nil {
-			found = true
-		}
-		return nil
-	})
-	return found
 }

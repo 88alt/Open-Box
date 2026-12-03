@@ -105,11 +105,18 @@ func (s *Store) Record(now time.Time, d Delta) error {
 	day := now.Format(dayLayout)
 	hour := day + "@" + twoDigit(now.Hour())
 	if len(d.DirectTags) > 0 {
+		// 只在真的变了才写库:采样是每 10 秒一次,内容基本不变,
+		// 每次都写等于拿路由器的闪存当草稿纸。
 		s.mu.Lock()
-		s.directTags = append([]string(nil), d.DirectTags...)
+		changed := !sameTags(s.directTags, d.DirectTags)
+		if changed {
+			s.directTags = append([]string(nil), d.DirectTags...)
+		}
 		s.mu.Unlock()
-		// 直连出站名要跨重启保留,否则重开后「已排除直连」的标注就丢了
-		_ = s.saveDirectTags(d.DirectTags)
+		if changed {
+			// 直连出站名要跨重启保留,否则重开后「已排除直连」的标注就丢了
+			_ = s.saveDirectTags(d.DirectTags)
+		}
 	}
 
 	type row struct {
@@ -201,6 +208,19 @@ direct = MAX(direct, excluded.direct)`
 		}
 		return tx.Commit()
 	})
+}
+
+// sameTags 比较两个出站名列表是否一样。
+func sameTags(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }
 
 // saveDirectTags 把直连出站名存进 app_storage(与官方同一个库)。
