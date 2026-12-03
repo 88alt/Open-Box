@@ -64,7 +64,13 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          go test -race -count=1 ./... 2>&1 | tee /tmp/gotest.log
+          go test -race -count=1 ./... 2>&1 | tee /tmp/gotest.log || {
+            code=$?
+            echo "::error::go test 失败,下面是 --- FAIL 行与上下文"
+            grep -nE '^(--- FAIL|--- SKIP.*FAIL|FAIL|panic:)' /tmp/gotest.log | head -50
+            echo "::error::(完整输出见 gotest-log artifact)"
+            exit $code
+          }
       # 失败时把测试输出传上来。日志接口要 admin 权限才能下,artifact 不用 ——
       # 看不到真实报错就只能靠猜,2026-12-03 为此连着猜错两次。
       - name: Upload test log
@@ -83,12 +89,18 @@ jobs:
           set +e
           : > /tmp/failures.log
           for pkg in $(go list ./...); do
-            out=$(go test -race -count=1 "$pkg" 2>&1)
-            if [ $? -ne 0 ]; then
+            # 注意:不能先 out=$(...) 再判 $? —— 那读到的是赋值语句的退出码(永远 0),
+            # 失败会被静默吞掉(2026-12-03 这个脚本就这么空转过一次)。
+            if ! out=$(go test -race -count=1 "$pkg" 2>&1); then
               { echo "=== $pkg ==="; echo "$out"; echo; } >> /tmp/failures.log
             fi
           done
-          cat /tmp/failures.log
+          if [ -s /tmp/failures.log ]; then
+            echo "::error::下列包单独跑也失败"
+            cat /tmp/failures.log
+          else
+            echo "::warning::逐包重跑全部通过 —— 失败只在整个 ./... 一起跑时出现,像是包之间互相干扰"
+          fi
       - name: Upload failure details
         if: failure()
         uses: actions/upload-artifact@v4

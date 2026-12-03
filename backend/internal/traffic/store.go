@@ -295,18 +295,30 @@ func (s *Store) Maintain(now time.Time, keepMonths int) error {
 	cutDel := now.AddDate(0, -keepMonths, 0).Format(dayLayout)
 	cutHours := now.AddDate(0, 0, -HourKeepDays).Format(dayLayout)
 	return s.exec(func(db *sql.DB) error {
-		if _, err := db.Exec(`DELETE FROM main_traffic_cross WHERE day < ?`, cutDel); err != nil {
+		// 四条删除放进同一个事务:中途失败整体回滚,不留半清理的状态,也只拿一次写锁。
+		// 事务必须在合并「其他」之前提交 —— 下面 collapseDay 会自己开事务,
+		// 而 daysOf 另开一个读连接,两者同时持锁会互相等。
+		tx, err := db.BeginTx(context.Background(), nil)
+		if err != nil {
 			return err
 		}
-		if _, err := db.Exec(`DELETE FROM traffic_daily WHERE day < ?`, cutDel); err != nil {
-			return err
+		for _, q := range []struct {
+			sql string
+			arg string
+		}{
+			{`DELETE FROM main_traffic_cross WHERE day < ?`, cutDel},
+			{`DELETE FROM traffic_daily WHERE day < ?`, cutDel},
+			// 小时行:YYYY-MM-DD@HH。早于 cutHours 那天的整批删掉
+			{`DELETE FROM traffic_daily WHERE instr(day, '@') > 0 AND substr(day, 1, 10) < ?`, cutHours},
+			{`DELETE FROM main_traffic_cross WHERE day < ?`, cutHours},
+		} {
+			if _, e := tx.Exec(q.sql, q.arg); e != nil {
+				_ = tx.Rollback()
+				return e
+			}
 		}
-		// 小时行:YYYY-MM-DD@HH。早于 cutHours 那天的整批删掉
-		if _, err := db.Exec(`DELETE FROM traffic_daily WHERE instr(day, '@') > 0 AND substr(day, 1, 10) < ?`, cutHours); err != nil {
-			return err
-		}
-		if _, err := db.Exec(`DELETE FROM main_traffic_cross WHERE day < ?`, cutHours); err != nil {
-			return err
+		if e := tx.Commit(); e != nil {
+			return e
 		}
 		// 超过 CollapseAfterDays 天的整日数据:访问目标太多就合并到「其他」
 		cutCollapse := now.AddDate(0, 0, -CollapseAfterDays).Format(dayLayout)
