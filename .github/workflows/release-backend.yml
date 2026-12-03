@@ -195,7 +195,9 @@ jobs:
           retention-days: 7
 
   release:
-    name: Draft release
+    # 这个名字原来叫 "Draft release",但实际是不是草稿由 draft 输入决定(默认 false)。
+    # 名字会显示在运行图上,容易让人以为「没勾 draft 还是发了草稿」。
+    name: Publish release
     needs: [prepare, package]
     runs-on: ubuntu-latest
     permissions:
