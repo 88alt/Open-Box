@@ -817,6 +817,31 @@ textarea::-webkit-scrollbar-thumb:hover {
   }
 }
 
+/* 右上角提示的进出场动画,取自上游 dist(.toast>.alert / ob-toast-in)。
+   这里原来完全没有 toast 的样式,靠 daisyUI 的默认值,于是入场是生硬的
+   "突然出现";上游是轻微下移 + 缩放进场,关闭时淡出上移。
+
+   注意动画写在 .toast > .alert 上而不是 .alert 上:页面里还有几处内联的
+   alert(内核冲突说明、节点端口提示),那些是常驻的,不该有入场动画。 */
+@keyframes ob-toast-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+.toast > .alert {
+  animation: ob-toast-in 0.22s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+  transition:
+    opacity 0.15s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)),
+    transform 0.15s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
+}
+
+.toast > .alert.toast-leaving {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.98);
+}
+
 .ctrls-bar {
   @media screen and (max-width: 768px) {
     background: linear-gradient(

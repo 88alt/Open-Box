@@ -164,13 +164,6 @@
             {{ $t('connectionTargetRoutingAdd') }}
           </button>
         </div>
-        <p
-          v-if="error"
-          class="text-error"
-          role="alert"
-        >
-          {{ error }}
-        </p>
         <p class="text-base-content/65 text-xs">{{ $t('connectionTargetRoutingHint') }}</p>
       </div>
     </div>
@@ -250,7 +243,8 @@ onClickOutside(pickerRef, () => {
 })
 const loading = ref(false)
 const saving = ref(false)
-const error = ref('')
+// 出错统一走右上角的 toast(上游 v0.1.481 起所有交互提示都在那里),不再挂在页内
+const notifyError = (message: string) => showNotification({ content: message, type: 'alert-error' })
 // 增删之后加一,触发重新查询
 const refreshTick = ref(0)
 // 输入框切到 IP 段时记一下原来的 IP,切回去能还原
@@ -402,7 +396,6 @@ const errorText = (err: unknown) => {
 watch([target, input, type, refreshTick], ([original, text, kind], _old, onCleanup) => {
   lookup.value = undefined
   policyId.value = ''
-  error.value = ''
   loading.value = !!(original && text.trim())
 
   if (!loading.value) return
@@ -414,7 +407,7 @@ watch([target, input, type, refreshTick], ([original, text, kind], _old, onClean
 
       if (!controller.signal.aborted) lookup.value = result
     } catch (err) {
-      if (!controller.signal.aborted) error.value = errorText(err)
+      if (!controller.signal.aborted) notifyError(errorText(err))
     } finally {
       if (!controller.signal.aborted) loading.value = false
     }
@@ -432,7 +425,6 @@ const finish = async (
   close: boolean,
 ) => {
   saving.value = true
-  error.value = ''
   try {
     const { applied } = await run()
     const deferred =
@@ -447,7 +439,7 @@ const finish = async (
     if (close) target.value = ''
     else refreshTick.value++
   } catch (err) {
-    error.value = errorText(err)
+    notifyError(errorText(err))
   } finally {
     saving.value = false
   }

@@ -84,7 +84,13 @@ const closeAlert = (alert: HTMLElement, alertKey?: string) => {
       alertMap.delete(alertKey)
     }
   }
-  alert.remove()
+  // 先挂 toast-leaving 让它淡出再移除,直接 remove 是硬消失(与上游一致)。
+  // 监听 animationend 之外再加一个定时兜底:元素可能已经不在文档里、
+  // 或者浏览器没触发动画事件,那样回调不会来,通知就永远不消失。
+  alert.classList.add('toast-leaving')
+  const drop = () => alert.remove()
+  alert.addEventListener('transitionend', drop, { once: true })
+  setTimeout(drop, 200)
 }
 
 // 按 key 关掉一条还在显示的通知(没有就什么都不做)

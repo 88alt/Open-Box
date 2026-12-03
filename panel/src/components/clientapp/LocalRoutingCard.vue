@@ -228,7 +228,11 @@ onMounted(async () => {
     const { data } = await getConfigsAPI()
     systemDns.value = (data as unknown as Record<string, unknown>).clientSystemDns !== false
   } catch (error) {
-    showNotification({ content: 'clientConfigLoadFailed', params: { message: errorMessage(error) } })
+    showNotification({
+      content: 'clientConfigLoadFailed',
+      params: { message: errorMessage(error) },
+      type: 'alert-error',
+    })
   } finally {
     systemDnsBusy.value = false
   }
@@ -246,6 +250,7 @@ const setSystemDns = async (event: Event) => {
     showNotification({
       content: 'routingSaveFailed',
       params: { message: errorMessage(error) },
+      type: 'alert-error',
     })
   } finally {
     systemDnsBusy.value = false

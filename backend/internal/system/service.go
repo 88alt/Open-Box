@@ -59,7 +59,7 @@ type MissingScriptError struct {
 }
 
 func (e *MissingScriptError) Error() string {
-	return "找不到服务脚本 " + e.Path
+	return "缺少 Open-Box 内核服务脚本 " + e.Path
 }
 
 // ServiceInfo 对应前端的 OpenboxServiceInfo。

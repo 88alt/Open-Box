@@ -177,8 +177,10 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 		// 另外原来的文案写死「sing-box」,可这里查的是配置里的服务名,内核换成 mihomo 时是误导。
 		var miss *system.MissingScriptError
 		if errors.As(err, &miss) {
+			// 措辞与上游一致:「缺少 Open-Box 内核服务脚本 <路径>」。
+			// 后面那句「重新运行安装脚本即可补回」留给能照做的人看,不塞进错误原文。
 			httpx.Error(w, http.StatusInternalServerError,
-				"找不到内核服务脚本 "+miss.Path+";请重新运行安装脚本把它补回来(卸载脚本会删掉这个文件)")
+				"缺少 Open-Box 内核服务脚本 "+miss.Path+";重新运行安装脚本即可补回")
 			return
 		}
 		httpx.Error(w, http.StatusInternalServerError, "查询 "+d.CoreService+" 服务状态失败: "+err.Error())

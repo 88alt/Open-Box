@@ -128,15 +128,6 @@
         </div>
       </div>
 
-      <div
-        v-if="conflicts.length > 0"
-        class="alert alert-warning flex items-start gap-2"
-      >
-        <ExclamationTriangleIcon class="mt-0.5 h-4 w-4 shrink-0" />
-        <!-- 常驻说明与右上角提示同一段话(上游只有提示);只列名字,不再逐条重复 -->
-        <span class="text-xs leading-relaxed">{{ $t(conflictToastKey, { names: conflictNamesText }) }}</span>
-      </div>
-
       <!-- 内核切换 + 当前内核版本 + 内核项目链接。上游 v0.1.488 的样子是:一行 flex-wrap,
            里面依次是「内核切换:[选择框] 未包含 Mihomo。」「(图标) 未知」「sing-box GitHub」;
            「内核版本:」这行标签在上游是给读屏用的(sr-only),界面上不显示——这一点 v0.1.488 的
@@ -353,14 +344,12 @@ import { useSystemAlerts } from '@/composables/systemAlerts'
 import KernelRestartButton from '@/components/kernel/KernelRestartButton.vue'
 import OpenboxUpdateCard from '@/components/kernel/OpenboxUpdateCard.vue'
 import {
-  conflictNames,
   conflictToastKey,
   isStartDisabled,
   isStopDisabled,
   pendingAction,
   serviceStatus,
   serviceStatusError,
-  useConflictBannerPresence,
   useKernelActions,
 } from '@/composables/kernelService'
 import { refreshUpdateInfo, updateInfo } from '@/composables/openboxUpdate'
@@ -384,7 +373,6 @@ import { useI18n } from 'vue-i18n'
 const { t } = useI18n()
 
 // 本卡片自带冲突横幅:在屏幕上时不再弹右上角的冲突提示
-useConflictBannerPresence()
 
 // Geo 数据、安装通道都来自更新状态(同卡的更新区也会拉;这里没有就自己拉一次)
 onMounted(() => {
@@ -528,12 +516,6 @@ const kernelGithubUrl = computed(() =>
 const kernelGithubLabel = computed(() => t('kernelGithubLabel', { kernel: kernelName.value }))
 
 // 冲突的代理工具读共享状态,不用页面传进来的那份快照:
-// 快照只在进页面和点动作后更新,进页面时拿到 null,横幅就一直不出现
-const conflicts = computed(() => serviceStatus.value?.conflicts ?? props.status?.conflicts ?? [])
-// 横幅的措辞与右上角提示同源(上游只弹提示,横幅是自研的常驻版本);共享状态还没到就用页面传入的快照
-const conflictNamesText = computed(() =>
-  (conflictNames.value.length ? conflictNames.value : conflicts.value.map((c) => c.label)).join(t('listSeparator')),
-)
 
 // 本机系统:发行版名 + 版本 + 架构。osRelease 的形状随服务端版本不同,按几种常见写法读
 const osName = computed(() => {
