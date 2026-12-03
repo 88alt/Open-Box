@@ -225,13 +225,21 @@ jobs:
           test "$(wc -l < SHA256SUMS)" -eq 2
           sha256sum -c SHA256SUMS
 
-      - name: Add install / uninstall scripts
+      - name: Add install / uninstall / update scripts
         run: |
           set -eu
-          # 路由器上装包用的脚本就在仓库里,原样附上,并给各自的 sha256 便于用户先核对再执行
-          for s in install uninstall; do
-            test -s "backend/packaging/$s.sh"
-            cp "backend/packaging/$s.sh" "$s.sh"
+          # 路由器上装包用的脚本就在仓库里,原样附上,并给各自的 sha256 便于用户先核对再执行。
+          #
+          # update.sh 是必须的:LuCI 的「检查更新」和 open-box check 用
+          #   <release>/update.sh.sha256 是否存在
+          # 来判断这个 release 是不是「给路由器用的完整包」(见 openwrt/bin/open-box
+          # 的 _ob_router_release_ok)。缺了它,检查更新永远查不到新版本 —— 表现就是
+          # 「检查更新」按钮一直没反应 / 一直说已是最新。
+          cp "backend/packaging/install.sh" install.sh
+          cp "backend/packaging/uninstall.sh" uninstall.sh
+          cp "scripts/update.sh" update.sh
+          for s in install uninstall update; do
+            test -s "$s.sh"
             sha256sum "$s.sh" > "$s.sh.sha256"
           done
           ls -l ./*.tar.gz ./*.sh ./*.sha256 SHA256SUMS
