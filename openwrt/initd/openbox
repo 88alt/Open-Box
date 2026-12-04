@@ -605,6 +605,29 @@ start_service() {
 	openbox_watch_start
 }
 
+# main 自研后端(backend/internal/system/dnstakeover.go)的 dnsmasq 接管:往 dnsmasq 读的 conf-dir 里放一个带标记的
+# openbox-dns.conf(no-resolv + server=127.0.0.1#7853),不碰 uci、不写 dnsmasq-backup.txt。上游官方版没有这个文件,
+# 上游安装上它永远不存在,这里什么都不做。
+# 只删第一行带 openbox-dns-takeover 标记的文件(与后端 isOurs 同一判据),同名的别人的文件不碰。
+# 目录来源:uci 的 confdir、dnsmasq 主配置里的 conf-dir、OpenWrt / Debian 的默认位置。删了至少一个返回 0。
+DNSMASQ_BACKEND_CONF=openbox-dns.conf
+openbox_remove_backend_takeover() {
+	_ob_removed=1
+	_ob_dirs="$(openbox_dnsmasq_confdir)"
+	for _ob_m in /var/etc/dnsmasq.conf.* /etc/dnsmasq.conf; do
+		[ -f "$_ob_m" ] || continue
+		_ob_dirs="$_ob_dirs $(sed -n 's/^[[:space:]]*conf-dir=\([^,[:space:]]*\).*/\1/p' "$_ob_m" 2>/dev/null)"
+	done
+	for _ob_d in $_ob_dirs /tmp/dnsmasq*.d /etc/dnsmasq.d; do
+		_ob_f="$_ob_d/$DNSMASQ_BACKEND_CONF"
+		[ -f "$_ob_f" ] || continue
+		head -n 1 "$_ob_f" 2>/dev/null | grep -q '^# openbox-dns-takeover:' || continue
+		rm -f "$_ob_f" && _ob_removed=0
+	done
+	[ "$_ob_removed" = 0 ] && rm -f /var/run/openbox-dnsmasq.log
+	return "$_ob_removed"
+}
+
 # 停止后让系统回到"能正常上网"的状态:
 # - 摘掉指向已死内核的 dnsmasq 上游(否则全 LAN DNS 中断);整体接管与按域名转发
 #   两种形态都要摘
@@ -628,6 +651,9 @@ openbox_cleanup() {
 		rm -f "$_ob_installed"
 		_ob_had_forward=1
 	fi
+	# main 自研后端的接管不走 uci、也不写备份文件,下面按备份还原的那段碰不到它:单独撤掉它的 conf-dir 文件。
+	# 撤掉了就和上面的转发文件一样记一笔,保证后面一定会重启 dnsmasq(有备份时还原那段本来就会重启)
+	openbox_remove_backend_takeover && _ob_had_forward=1
 	# 仅当我们确实接管过 dnsmasq 时才动它:备份文件存在 <=> 接管发生过。
 	# hijack 模式从不碰 dnsmasq,此处必须完全不作为,否则会清掉用户自己设的
 	# noresolv(AdGuard Home / Pi-hole 之类会自行设置)、或者仅因用户自己配置了
