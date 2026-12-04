@@ -860,3 +860,11 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 ### mihomo 不引用 sing-box 的 flip 集合(护栏)
 
 两个内核的入口方向相反:sing-box 用 tun 的 `route_address_set`(`obflip-need-*`)只让集合内目标进内核,mihomo 是 tun 全收 + 入口 nft 给直连段打记号放走。把那些集合接到 mihomo 上没有收益(它只认 provider),还会让该进内核的流量在入口被放走。`internal/mihomo/flipsets_test.go` 从三层锁住:入口 nft 产物、整份配置与落盘文件、源码里的字符串字面量(只认带引号的形式,注释里的说明不算)。三条都做过「植入错误引用 → 确认失败 → 撤销」的有效性验证。
+
+### CI 从 #322 起连红:我加的测试自己写挂了
+
+`TestFlipNeedAllIsEverything` 先往 `t.TempDir()/flip/obflip-need-all.srs` 写一个假占位,但 `t.TempDir()` 只建根目录,`flip/` 子目录不存在,`os.WriteFile` 直接失败。生产上目录由 `WriteLocalSets` 自己 `MkdirAll`,所以只有测试踩到。
+
+本地没装 sing-box 时这个用例走 `t.Skip`,于是本地报「通过」、CI(装了 sing-box)报红——假绿灯。教训:验 `internal/singbox` 这类依赖真实内核的包,本地必须装同版本 sing-box,`exec.LookPath("sing-box")` 找不到时的 skip 不能当通过。
+
+顺带修掉两处 Windows 专有的测试问题(CI 上是 Linux,不受影响,但本地会误报):`rulefiles_test.go` / `rulelists_test.go` 把 `t.TempDir()` 的 Windows 路径直接拼进 JSON 字符串,反斜杠成了非法转义(`\U`),改用 `filepath.ToSlash`。

@@ -305,8 +305,9 @@ func TestListedBuilderWithRealCore(t *testing.T) {
 	if !strings.Contains(string(raw), `"`+tag+`"`) || !strings.Contains(string(raw), `"`+tag+`-ip"`) {
 		t.Fatalf("配置里应同时引用 %s 和 %s-ip", tag, tag)
 	}
-	// 配置里的路径换到临时目录后,WriteLocalSets 对这两份都应认账(已由 Sync 落盘),不报缺
-	moved := strings.ReplaceAll(string(raw), `"/data/`, `"`+root+`/`)
+	// 配置里的路径换到临时目录后,WriteLocalSets 对这两份都应认账(已由 Sync 落盘),不报缺。
+	// Windows 的 root 带反斜杠,塞进 JSON 会成了非法转义(如 \U),统一用正斜杠。
+	moved := strings.ReplaceAll(string(raw), `"/data/`, `"`+filepath.ToSlash(root)+`/`)
 	built.rawConfigBytes = []byte(moved)
 	cfgMap := map[string]any{}
 	if err := jsonUnmarshal([]byte(moved), &cfgMap); err != nil {

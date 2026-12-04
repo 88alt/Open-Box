@@ -233,7 +233,11 @@ func TestFlipNeedAllIsEverything(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "flip", "obflip-need-all.srs")
 	cfg := cfgWith(local("obflip-need-all", "binary", path))
-	// 模拟老版本写下的空占位:部署时必须被换成「全部」,而不是因为「已存在」被保留
+	// 模拟老版本写下的空占位:部署时必须被换成「全部」,而不是因为「已存在」被保留。
+	// t.TempDir 只建了根目录,flip 子目录要自己建(生产上由 WriteLocalSets 负责)。
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(path, []byte("SRS-stale"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -302,7 +306,10 @@ func TestWriteLocalSetsFromRealBuild(t *testing.T) {
 	// 把配置里的 /data 前缀换到临时目录
 	root := t.TempDir()
 	raw, _ := built.JSON()
-	moved := strings.ReplaceAll(string(raw), `"/data/`, `"`+root+`/`)
+	// 把配置里的 /data 前缀换到临时目录。Windows 的 root 带反斜杠,直接塞进 JSON 字符串
+	// 会变成非法转义(如 \U),所以统一成正斜杠(sing-box 在 Windows 上也认)。
+	rootSlash := filepath.ToSlash(root)
+	moved := strings.ReplaceAll(string(raw), `"/data/`, `"`+rootSlash+`/`)
 	var cfg map[string]any
 	if err := json.Unmarshal([]byte(moved), &cfg); err != nil {
 		t.Fatal(err)
