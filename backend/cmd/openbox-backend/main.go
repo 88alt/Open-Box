@@ -209,6 +209,9 @@ func run(args []string) int {
 	}
 	// 上次升级留下的日志:提交中崩溃就回滚,刚被重启就自检(M6 第七节)
 	go recoverUpdate(ctx, cfg, ln, log)
+	// procd 里可能还留着以前调试 / 隔离验证注册的旧服务(init 脚本删了,procd 还按旧参数无限 respawn):
+	// 面板每次启动顺手注销一次,免得日志被刷满、白烧 CPU。只动 procd 注册,不删任何文件,见 internal/system/procd.go。
+	go reapProcdLeftovers(ctx, cfg, log)
 	if err := srv.Serve(ctx, ln); err != nil {
 		log.Error("服务异常退出", "err", err)
 		stop()
@@ -218,6 +221,37 @@ func run(args []string) int {
 	waitBackground() // ctx 已结束:等后台任务写完盘再退出
 	log.Info("已退出")
 	return 0
+}
+
+// reapProcdLeftovers 注销 procd 里「跑着 <安装根>/bin 下的程序、服务名却不是我们的」残留服务。
+//
+// 真机 2026-12-04:做隔离验证时留过一个 obxkd,配置目录删了它还在 procd 里 respawn,sing-box 起来秒退,
+// 每 5 秒一行 FATAL 刷日志。正式安装不会产生这种东西(init 脚本先检查配置在不在,没配置不注册实例;
+// respawn 也有 120 秒 5 次的熔断),所以只在真发现残留时才动,而且:
+//   - 只注销 procd 里的注册,不删文件、不碰进程(procd 会自己收掉实例);
+//   - init 脚本还在的服务一律不碰(用户可能有意再挂一个实例),只记一条日志。
+func reapProcdLeftovers(ctx context.Context, cfg system.Config, log *slog.Logger) {
+	if cfg.InstallRoot == "" || system.DetectInitHere() != system.InitOpenWrt || os.Geteuid() != 0 {
+		return
+	}
+	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	hasScript := func(name string) bool {
+		_, err := os.Stat(filepath.Join("/etc/init.d", name))
+		return err == nil
+	}
+	deleted, kept, err := system.ReapProcdLeftovers(rctx, system.ExecRunnerCap(1<<20), hasScript,
+		path.Join(cfg.InstallRoot, "bin"), cfg.CoreService, cfg.PanelService)
+	if err != nil {
+		log.Warn("清理 procd 残留服务失败", "err", err)
+		return
+	}
+	if len(deleted) > 0 {
+		log.Info("已注销 procd 里跑着我们程序、服务名却不是我们的残留服务", "services", deleted)
+	}
+	if len(kept) > 0 {
+		log.Warn("procd 里还有跑着我们程序的其他服务(init 脚本还在,没有动)", "services", kept)
+	}
 }
 
 // restartCommand 是写进看门狗脚本的重启命令:看门狗回滚后用它把旧版本拉起来。

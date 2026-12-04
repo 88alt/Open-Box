@@ -150,6 +150,15 @@ func (f *fakeIP) run(_ context.Context, name string, args ...string) (RunResult,
 			return bad("Cannot find device")
 		}
 		return ok("5: " + args[6] + "@if4: <BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state UP mode DEFAULT group default qlen 1000\\    link/ether 02:aa:bb:cc:dd:ee brd ff:ff:ff:ff:ff:ff link-netnsid 0")
+	case len(args) == 5 && args[0] == "-d" && args[1] == "link" && args[2] == "show" && args[3] == "dev":
+		l, in := f.links[args[4]]
+		if !in {
+			return bad(`Device "` + args[4] + `" does not exist.`)
+		}
+		if l.peer != "" {
+			return ok(args[4] + ": <BROADCAST,MULTICAST,UP> mtu 1500\n    link/ether 02:aa:bb:cc:dd:ee\n    veth")
+		}
+		return ok(args[4] + ": <BROADCAST,MULTICAST,UP> mtu 1500\n    link/ether 02:aa:bb:cc:dd:ee")
 	case len(args) == 4 && args[0] == "link" && args[1] == "del" && args[2] == "dev":
 		l, in := f.links[args[3]]
 		if !in {
@@ -363,6 +372,60 @@ func TestVTermRefusesTakenNames(t *testing.T) {
 			t.Fatalf("别人的网卡不能碰:%v", f.mutating())
 		}
 	})
+}
+
+// 记账丢了、命名空间和 veth 还在(重置数据库、换数据目录、/tmp 下另起过隔离实例):确认是我们的就自己拆掉重建,
+// 不能一直卡在「已被占用,且不是本程序建的」。真机 2026-12-04 就是这样卡住的。
+func TestVTermAdoptsLeftoverNamespace(t *testing.T) {
+	n, f, _ := newVTerm(t)
+	ctx := context.Background()
+	// 上一次留下的:命名空间里是我们的对端网卡,主命名空间里是我们的那半个 veth,记账已经没了。
+	f.netns["obterm"] = true
+	f.nsLinks["obterm"] = map[string]*fakeLink{"obtv-t": {peer: "obtv-h", up: true}}
+	f.links["obtv-h"] = &fakeLink{peer: "obtv-t", master: "br-lan", up: true}
+
+	v, err := n.Ensure(ctx, "br-lan")
+	if err != nil {
+		t.Fatalf("应该认回自己的残留:%v", err)
+	}
+	if v.Reused || v.MAC != "02:aa:bb:cc:dd:ee" || !f.netns["obterm"] || f.links["obtv-h"] == nil {
+		t.Fatalf("没重建:%+v netns=%v host=%+v", v, f.netns, f.links["obtv-h"])
+	}
+	b := store.RawValue(mustStore(t, n).Dir(), string(n.StateFile))
+	if !strings.Contains(b, `"phase":"ready"`) {
+		t.Fatalf("记账没写回:%s", b)
+	}
+	// 拆过才建:先删残留的 veth / 命名空间,再建新的。
+	mut := f.mutating()
+	if len(mut) < 3 || !strings.Contains(strings.Join(mut, "\n"), "netns del obterm") {
+		t.Fatalf("没有先拆残留:%v", mut)
+	}
+}
+
+// 命名空间里没看到对端网卡,但主命名空间里那半个 veth 还在:同样算我们的残留。
+func TestVTermAdoptsLeftoverNamespaceByHostLink(t *testing.T) {
+	n, f, _ := newVTerm(t)
+	f.netns["obterm"] = true
+	f.nsLinks["obterm"] = map[string]*fakeLink{}
+	f.links["obtv-h"] = &fakeLink{peer: "obtv-t"} // veth 的另一半,还没接网桥
+	if _, err := n.Ensure(context.Background(), "br-lan"); err != nil {
+		t.Fatalf("应该认回自己的残留:%v", err)
+	}
+	if !f.netns["obterm"] || f.links["obtv-h"] == nil || f.links["obtv-h"].master != "br-lan" {
+		t.Fatalf("没重建:%v %+v", f.netns, f.links["obtv-h"])
+	}
+}
+
+// 记账丢了、只剩那半个 veth(建到一半就崩了):是 veth 就拆掉重建。
+func TestVTermAdoptsLingeringVeth(t *testing.T) {
+	n, f, _ := newVTerm(t)
+	f.links["obtv-h"] = &fakeLink{peer: "obtv-t", up: true}
+	if _, err := n.Ensure(context.Background(), "br-lan"); err != nil {
+		t.Fatalf("应该认回自己的残留:%v", err)
+	}
+	if !f.netns["obterm"] || f.links["obtv-h"] == nil || f.links["obtv-h"].master != "br-lan" {
+		t.Fatalf("没重建:%v %+v", f.netns, f.links["obtv-h"])
+	}
 }
 
 // 每一步失败都要把已建的拆干净,并把原因带回去。

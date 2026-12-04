@@ -246,6 +246,12 @@ func (n *VTermNet) netnsExists(ctx context.Context, ns string) (bool, error) {
 	return false, nil
 }
 
+// notFoundOutput:iproute2 说「这块设备不存在」的几种说法。命中就算「没有」,其余失败不猜。
+func notFoundOutput(stderr string) bool {
+	low := strings.ToLower(stderr)
+	return strings.Contains(low, "does not exist") || strings.Contains(low, "cannot find device") || strings.Contains(low, "can't find device")
+}
+
 // linkExists:`ip link show dev <名>` 退出码 0 = 在;非 0 且报错是「找不到这块网卡」= 不在;其它失败报错(不猜)。
 func (n *VTermNet) linkExists(ctx context.Context, dev string) (bool, error) {
 	r, err := n.run(ctx, "ip", "link", "show", "dev", dev)
@@ -255,11 +261,60 @@ func (n *VTermNet) linkExists(ctx context.Context, dev string) (bool, error) {
 	if r.Code == 0 {
 		return true, nil
 	}
-	low := strings.ToLower(r.Stderr)
-	if strings.Contains(low, "does not exist") || strings.Contains(low, "cannot find device") || strings.Contains(low, "can't find device") {
+	if notFoundOutput(r.Stderr) {
 		return false, nil
 	}
 	return false, fmt.Errorf("ip link show dev %s 失败(退出码 %d):%s", dev, r.Code, strings.TrimSpace(r.Stderr))
+}
+
+// linkExistsInNS 查命名空间里有没有这块网卡(`ip -n <ns> -o link show dev <名>`)。
+func (n *VTermNet) linkExistsInNS(ctx context.Context, ns, dev string) (bool, error) {
+	r, err := n.run(ctx, "ip", "-n", ns, "-o", "link", "show", "dev", dev)
+	if err != nil {
+		return false, fmt.Errorf("运行 ip -n %s link show dev %s 失败:%w", ns, dev, err)
+	}
+	if r.Code == 0 {
+		return true, nil
+	}
+	if notFoundOutput(r.Stderr) {
+		return false, nil
+	}
+	return false, fmt.Errorf("ip -n %s link show dev %s 失败(退出码 %d):%s", ns, dev, r.Code, strings.TrimSpace(r.Stderr))
+}
+
+// isVethLink 判断这块网卡是不是 veth(`ip -d link show` 的详情里带 veth 的就是)。
+// 只用来确认「记账丢了的同名网卡确实是我们的那一对」,别的类型不碰。
+func (n *VTermNet) isVethLink(ctx context.Context, dev string) (bool, error) {
+	r, err := n.run(ctx, "ip", "-d", "link", "show", "dev", dev)
+	if err != nil {
+		return false, fmt.Errorf("运行 ip -d link show dev %s 失败:%w", dev, err)
+	}
+	if r.Code != 0 {
+		if notFoundOutput(r.Stderr) {
+			return false, nil
+		}
+		return false, fmt.Errorf("ip -d link show dev %s 失败(退出码 %d):%s", dev, r.Code, strings.TrimSpace(r.Stderr))
+	}
+	return strings.Contains(r.Stdout, "veth"), nil
+}
+
+// ownsNamespace 判断一个「记账里没有」的命名空间是不是本程序建的。
+//
+// 依据只认我们自己的名字:命名空间里有配置里的对端网卡(peer,默认 obtv-t),或者主命名空间里那半个
+// veth(host,默认 obtv-h)还在——这两个名字来自本程序配置,别人不会用。都没有就说明不是我们建的,
+// 交给调用方保持「不确定就不动」。命令失败照样报错(不猜)。
+func (n *VTermNet) ownsNamespace(ctx context.Context, ns, host, peer string) (bool, error) {
+	if ok, err := n.linkExistsInNS(ctx, ns, peer); err != nil {
+		return false, err
+	} else if ok {
+		return true, nil
+	}
+	if ok, err := n.linkExists(ctx, host); err != nil {
+		return false, err
+	} else if ok {
+		return true, nil
+	}
+	return false, nil
 }
 
 // readState:没有记录返回 (nil, nil);读不了或内容坏了报错(不猜、不覆盖)。
@@ -325,18 +380,45 @@ func (n *VTermNet) Ensure(ctx context.Context, lanDevice string) (VirtualTermina
 	if !n.isBridge(lanDevice) {
 		return VirtualTerminal{}, fmt.Errorf("LAN 口 %s 不是网桥,虚拟终端接不上去", lanDevice)
 	}
+	// 名字被占、记账里却没有:可能是我们自己的残留。记账存在 SQLite 里,重置数据库、换数据目录、
+	// 或者在 /tmp 下另起一个隔离实例验完之后,记账会跟着没了,而命名空间和 veth 还留在系统里
+	// (命名空间名是全局的,两个实例会撞同一个 obterm)。真机 2026-12-04 就是这样卡住的:
+	// 隔离实例删了 /tmp 目录,obterm 还在,正式实例此后一直报「已被占用,且不是本程序建的」。
+	//
+	// 能确认是我们的才拆(依据见 ownsNamespace);确认不了保持原来的做法:一个字都不动。
 	if ok, err := n.netnsExists(ctx, ns); err != nil {
 		return VirtualTerminal{}, err
 	} else if ok {
-		return VirtualTerminal{}, fmt.Errorf("命名空间名 %s 已被占用,且不是本程序建的,没有动它", ns)
+		ours, err := n.ownsNamespace(ctx, ns, host, peer)
+		if err != nil {
+			return VirtualTerminal{}, err
+		}
+		if !ours {
+			return VirtualTerminal{}, fmt.Errorf("命名空间名 %s 已被占用,且不是本程序建的,没有动它", ns)
+		}
+		if err := n.teardownNames(ctx, ns, host); err != nil {
+			return VirtualTerminal{}, fmt.Errorf("拆掉上次残留的虚拟终端失败,没有新建:%w", err)
+		}
 	}
 	for _, d := range []string{host, peer} {
 		ok, err := n.linkExists(ctx, d)
 		if err != nil {
 			return VirtualTerminal{}, err
 		}
-		if ok {
+		if !ok {
+			continue
+		}
+		// 同上:名字在、记账没了。只有确认它是 veth(我们那对里的一半)才拆;
+		// 别的类型的同名网卡不是我们建的,不碰。
+		veth, err := n.isVethLink(ctx, d)
+		if err != nil {
+			return VirtualTerminal{}, err
+		}
+		if !veth {
 			return VirtualTerminal{}, fmt.Errorf("网卡名 %s 已被占用,且不是本程序建的,没有动它", d)
+		}
+		if _, err := n.ip(ctx, "link", "del", "dev", d); err != nil {
+			return VirtualTerminal{}, fmt.Errorf("拆掉残留的网卡 %s 失败,没有新建:%w", d, err)
 		}
 	}
 
@@ -476,29 +558,9 @@ func (n *VTermNet) teardownLocked(ctx context.Context) error {
 		return fmt.Errorf("状态文件里的名字(%s / %s / %s)和本程序用的(%s / %s / %s)不一致,没有动任何东西", st.Namespace, st.HostIf, st.PeerIf, ns, host, peer)
 	}
 
-	// 先杀命名空间里残留的进程(后面的步骤会在里面跑 DHCP 客户端和探测),否则命名空间删了也会留着。
-	if ok, err := n.netnsExists(ctx, ns); err != nil {
+	// 按反序拆:杀命名空间里的进程 → 删 veth → 删命名空间(步骤见 teardownNames)。
+	if err := n.teardownNames(ctx, ns, host); err != nil {
 		return err
-	} else if ok {
-		if err := n.killNamespaceProcs(ctx, ns); err != nil {
-			return err
-		}
-	}
-
-	// 删 veth 的接网桥一头,里头那头会一起没。
-	if ok, err := n.linkExists(ctx, host); err != nil {
-		return err
-	} else if ok {
-		if _, err := n.ip(ctx, "link", "del", "dev", host); err != nil {
-			return err
-		}
-	}
-	if ok, err := n.netnsExists(ctx, ns); err != nil {
-		return err
-	} else if ok {
-		if _, err := n.ip(ctx, "netns", "del", ns); err != nil {
-			return err
-		}
 	}
 
 	// 回头确认,确实没了才删记账。
@@ -514,6 +576,34 @@ func (n *VTermNet) teardownLocked(ctx context.Context) error {
 	}
 	if err := n.removeState(); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("删虚拟终端记账失败:%w", err)
+	}
+	return nil
+}
+
+// teardownNames 按反序拆掉「命名空间 + 接网桥的一头」:先杀命名空间里的进程(后面的步骤会在里面跑
+// DHCP 客户端和探测,命名空间删了进程也会留着),再删 veth(里头那头跟着一起没),最后删命名空间。
+// 只按传进来的名字动手,不判断「这是不是我们的」——调用方必须先确认过(见 teardownLocked / Ensure)。
+func (n *VTermNet) teardownNames(ctx context.Context, ns, host string) error {
+	if ok, err := n.netnsExists(ctx, ns); err != nil {
+		return err
+	} else if ok {
+		if err := n.killNamespaceProcs(ctx, ns); err != nil {
+			return err
+		}
+	}
+	if ok, err := n.linkExists(ctx, host); err != nil {
+		return err
+	} else if ok {
+		if _, err := n.ip(ctx, "link", "del", "dev", host); err != nil {
+			return err
+		}
+	}
+	if ok, err := n.netnsExists(ctx, ns); err != nil {
+		return err
+	} else if ok {
+		if _, err := n.ip(ctx, "netns", "del", ns); err != nil {
+			return err
+		}
 	}
 	return nil
 }
