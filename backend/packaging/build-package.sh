@@ -4,9 +4,8 @@
 # 用法: sh backend/packaging/build-package.sh <amd64|arm64> <outdir> [选项]
 #   --version <版本号>    发布版本号,默认 v1.1.0-local(正式发布由工作流显式给,形如 v1.1.501)
 #   --panel-dist <目录>   面板构建产物,默认 <仓库>/panel/dist(要事先 pnpm build)
-#   --geodata <目录>      随包规则库快照(scripts/bundle-geodata.py 的产物:全部 .srs + manifest.json);给了就用它
-#   --geodata-build       在构建机上跑 scripts/bundle-geodata.py,把 MetaCubeX 全量 Geo 规则集冻结进包
-#                         (与上游 scripts/build-release.sh 同一做法;设备上从不下载。INCLUDE_GEODATA=1 时用这个)
+#   --geodata <目录>      随包规则库(里面是 <分类名>.srs);给了就用它,不再自己编
+#   --geodata-build       自动下载规则库开源源码,把其中全部分类编译成 .srs 再随包(INCLUDE_GEODATA=1 时用这个)
 #   --skip-kernels        不编内核(本地冒烟用:包里没有 bin/sing-box / bin/mihomo)
 #   --keep-staging        保留暂存目录,便于检查摆得对不对
 #
@@ -105,27 +104,6 @@ for f in uninstall.sh update.sh; do
   cp "$REPO/scripts/$f" "$STAGE/$f" || die "复制 $f 失败"
 done
 
-# 规则库快照:与上游 scripts/build-release.sh 同一做法——在构建机上用 scripts/bundle-geodata.py
-# 把 MetaCubeX/meta-rules-dat 的 sing 分支里**全部** geosite / geoip 的 .srs 冻结在同一个提交,
-# 逐个文件核对 git blob 哈希与 SRS 文件头,写 manifest.json(sha256、分类数、提交号、日期),
-# 再用 --verify 复核。整目录(.srs、manifest.json、LICENSE、SOURCE.txt、sources.tar.gz)随包,
-# 设备上不访问上游。不再手挑分类、也不再自己编译:分类缺失只会是上游把它删了 / 改名了。
-GEO_VERSION=""
-GEO_DATE=""
-if [ "$GEODATA_BUILD" = 1 ] && [ -z "$GEODATA_DIR" ]; then
-  command -v python3 >/dev/null 2>&1 || die "找不到 python3,没法生成规则库快照"
-  GEODATA_DIR="$OUT/.staging-$ARCH/geodata-snapshot"
-  info "冻结 MetaCubeX 全量 Geo 规则集(bundle-geodata.py)"
-  python3 "$REPO/scripts/bundle-geodata.py" "$GEODATA_DIR" >&2 || die "生成规则库快照失败(CI 里要给 GITHUB_TOKEN,匿名调 GitHub API 会被限流)"
-fi
-if [ -n "$GEODATA_DIR" ]; then
-  [ -d "$GEODATA_DIR" ] || die "找不到规则库目录 $GEODATA_DIR"
-  command -v python3 >/dev/null 2>&1 || die "找不到 python3,没法校验规则库快照"
-  python3 "$REPO/scripts/bundle-geodata.py" --verify "$GEODATA_DIR" >&2 || die "规则库快照校验失败:$GEODATA_DIR"
-  GEO_VERSION=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]+"/manifest.json"))["version"])' "$GEODATA_DIR") || die "读不出规则库快照的版本"
-  GEO_DATE=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]+"/manifest.json"))["date"][:10])' "$GEODATA_DIR") || die "读不出规则库快照的日期"
-fi
-
 # meta.json:LuCI 页面按它显示版本号,安装脚本也读它。官方的包里有这个文件,
 # 字段照官方写(arch 用官方的 x64 / arm64 口径,不是 amd64)。
 # 之前漏了这一步,包能造出来但 CI 的「包内必备文件」校验会拦下;真装上则是
@@ -140,7 +118,7 @@ cat > "$STAGE/meta.json" <<METAEOF
   "panelRuntime": "go-static",
   "arch": "$ARCH_META",
   "builtAt": "$BUILT_AT",
-  "geoVersion": "${GEO_VERSION:-}"
+  "geoVersion": "${GEODATA_REF:-}"
 }
 METAEOF
 
@@ -148,15 +126,27 @@ METAEOF
 # (openwrt/initd/openbox-panel、debian/systemd/openbox-panel.service、debian/bin/openbox-panel-run)。
 # 前提是二进制叫 bin/openbox-panel(与上游同名),后端的 serve 子命令认上游那套环境变量。
 
-# 规则库:INCLUDE_GEODATA=1 时必须真的带上,不能「没给就静默跳过」(真机踩过:装完 geodata/ 是空的)。
+# 规则库:INCLUDE_GEODATA=1 时必须真的带上,不能再「没给就静默跳过」。
+# 这里以前是 if/else,不传 --geodata 就只打一行 info 继续打包——于是 INCLUDE_GEODATA
+# 改成 1 也照样发出不含规则库的包,装机后 geodata/ 是空的(真机踩过)。
+if [ "$GEODATA_BUILD" = 1 ] && [ -z "$GEODATA_DIR" ]; then
+  [ "$SKIP_KERNELS" = 1 ] && die "--geodata-build 需要 sing-box 来编译规则集,不能与 --skip-kernels 同用"
+  # 编到暂存目录外面:不参与 manifest 的文件清单,只作为 --geodata 的输入
+  GEODATA_DIR="$OUT/.staging-$ARCH/geodata-srs"
+  info "编随包规则库(源码包里的全部分类)"
+  sh "$HERE/build-geodata.sh" "$ARCH" "$GEODATA_DIR" "$STAGE/bin" >&2 || die "编规则库失败"
+fi
+
 if [ -n "$GEODATA_DIR" ]; then
-  info "放规则库(整个快照目录)"
+  [ -d "$GEODATA_DIR" ] || die "找不到规则库目录 $GEODATA_DIR"
+  info "放规则库"
   mkdir -p "$STAGE/geodata"
-  cp -R "$GEODATA_DIR"/. "$STAGE/geodata/" || die "复制规则库失败"
-  ls "$STAGE/geodata"/*.srs >/dev/null 2>&1 || die "规则库目录里没有 .srs"
+  cp "$GEODATA_DIR"/*.srs "$STAGE/geodata/" 2>/dev/null || die "规则库目录里没有 .srs"
+  [ -f "$GEODATA_DIR/LICENSE" ] && cp "$GEODATA_DIR/LICENSE" "$STAGE/geodata/LICENSE"
 elif [ "$INCLUDE_GEODATA" = 1 ]; then
-  die "versions.env 里 INCLUDE_GEODATA=1,但这次打包没给规则库。
-     加 --geodata-build(推荐,在构建机上跑 scripts/bundle-geodata.py),或用 --geodata <目录> 指定已生成的快照目录。"
+  # 版本表说要带,构建又没给:这是配置错误,发出去就是「装完缺功能」,当场停下
+  die "versions.env 里 INCLUDE_GEODATA=1,但这次打包没编也没传规则库。
+     加 --geodata-build(推荐,自动下载并编译),或用 --geodata <目录> 指定已编好的 .srs 目录。"
 else
   info "不随包规则库(INCLUDE_GEODATA=0)"
 fi
@@ -190,7 +180,7 @@ if [ -n "$GEODATA_DIR" ]; then
       -root "$STAGE" -version "$VERSION" -arch "$ARCH" \
       -upstream "$OPENBOX_UPSTREAM" -out "$OUT" -built-at "$BUILT_AT" -modes "$MODES" \
       -singbox-version "$SINGBOX_BUILD_VERSION" \
-      -geodata-version "$GEO_VERSION" -geodata-date "$GEO_DATE" ) || die "打包失败"
+      -geodata-version "$GEODATA_REF" -geodata-date "$(date -u +%Y-%m-%d)" ) || die "打包失败"
 else
   ( cd "$REPO/backend" && go run ./packaging/pack \
       -root "$STAGE" -version "$VERSION" -arch "$ARCH" \
