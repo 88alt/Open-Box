@@ -83,6 +83,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/factoryreset"
 	"github.com/timeflysoon/Open-Box/backend/internal/failover"
 	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelctl"
 	"github.com/timeflysoon/Open-Box/backend/internal/kerneldns"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelgen"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelswitch"
@@ -508,8 +509,10 @@ func (h *deployHolder) Run(ctx context.Context) singbox.DeployResult {
 // newApp 组装存储、各接口分组和中间件。返回的 background 在进程启动后调用(传入随退出信号结束的 ctx),
 // 启动后台任务(每日流量的采样、启动时清 DNS 接管的遗留)并返回等它们收尾的函数。
 func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx context.Context) (wait func()), error) {
-	// 当前内核:概览的内存统计、推算类接口都按它走
+	// 当前内核与按内核选控制接口的读取器:连接快照 / 代理列表 / 清 DNS 缓存 / 内核日志都经它,
+	// 不再写死读 sing-box 的 config.json(mihomo 下那份是过期的)
 	kernelOf := func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) }
+	kctl := kernelctl.Ctl{ConfigDir: cfg.ConfigDir, Kernel: kernelOf}
 	// 库放在 data/(openbox.sqlite),与上游同一位置:官方面板把这台机器的订阅、
 	// 节点、档案都存在这里,main 从 data/state/*.json 读不到它们(真机:面板一片空白)。
 	st, err := store.Open(cfg.DataDir)
@@ -725,7 +728,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 清 DNS 缓存:内核(读正式配置里的控制接口)、dnsmasq(给进程发 SIGHUP)、systemd-resolved
 		Flush: dnscache.Layers{
 			Kernel: func(ctx context.Context) error {
-				return singbox.KernelFlushDNS(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+				return kctl.FlushDNS(ctx)
 			},
 			Dnsmasq:  func(context.Context) bool { return system.FlushDnsmasq("/proc", system.SignalHUP) },
 			Resolved: func(ctx context.Context) bool { return system.FlushResolved(ctx, system.ExecRunner) },
@@ -737,7 +740,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	nodeHistory := &latencyhistory.Service{
 		Store: st,
 		Kernel: func(ctx context.Context) ([]singbox.KernelProxy, error) {
-			return singbox.KernelProxies(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Proxies(ctx)
 		},
 	}
 	bandwidthSvc := &bandwidth.Service{
@@ -814,7 +817,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return out, nil
 		},
 		Conns: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-			return singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Connections(ctx)
 		},
 		// 测速周期:下载样本超过两个周期就不参与当前评分
 		Period: func(ctx context.Context) time.Duration {
@@ -1174,7 +1177,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Manager: failoverMgr,
 		Plan:    func() (failover.Plan, error) { return failover.LoadPlan(failoverPlanPath) },
 		Kernel: func(ctx context.Context) ([]singbox.KernelProxy, error) {
-			return singbox.KernelProxies(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Proxies(ctx)
 		},
 	})
 
@@ -1214,7 +1217,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return "sing-box"
 		},
 		Sources: func(ctx context.Context) ([]string, error) {
-			snap, err := singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			snap, err := kctl.Connections(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -1262,7 +1265,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	sitelatencyapi.Register(srv.Mux(), sitelatencyapi.Deps{Service: &sitelatency.Service{
 		Hist: &latencyhistory.Service{Store: st, File: "site-latency-history"},
 		Snapshot: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-			return singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Connections(ctx)
 		},
 	}})
 
@@ -1279,17 +1282,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		ConfigFile: filepath.Join(cfg.ConfigDir, "config.json"), SingBox: cfg.SingBox, TmpDir: probeDir,
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
-			return singbox.KernelProxies(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Proxies(ctx)
 		},
 		// 启用中的站点集与兜底站点(判断 dns.stale 用);core 不可用时为 nil,就不判断
 		Policies: routePolicies,
 	}
 	routeSvc := &routetest.Service{
 		Snapshot: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-			return singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Connections(ctx)
 		},
 		FlushDNS: func(ctx context.Context) error {
-			return singbox.KernelFlushDNS(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.FlushDNS(ctx)
 		},
 		// 域名目标先经内核的 DNS 入站真问一次(档案开了 IPv6 才再问 AAAA)
 		IPv6: func(ctx context.Context) bool {
@@ -1340,11 +1343,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return routetest.ReadDeployedConfig(cfg.ConfigDir, kernelOf)
 		}, dnsFwd.Mode, dnsFwd.Describe),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-			return singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Connections(ctx)
 		},
 		Route: &routeget.Getter{},
 		KernelLog: func(ctx context.Context) (terminaltestapi.LogTap, error) {
-			tap, err := singbox.OpenKernelLogs(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			tap, err := kctl.OpenLogs(ctx)
 			if err != nil {
 				return nil, err
 			}
@@ -1361,7 +1364,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			c := kerneldns.ConfigFrom(m)
 			// 内核此刻的代理列表:把 kernelDns.chain 补成「站点集 → 节点组 → 节点」;读不到就只给 detour
-			if proxies, err := singbox.KernelProxies(ctx, filepath.Join(cfg.ConfigDir, "config.json")); err == nil {
+			if proxies, err := kctl.Proxies(ctx); err == nil {
 				c.Proxies = proxies
 			}
 			return c, nil
@@ -1409,7 +1412,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 域名目标先经内核的 DNS 入站解析:给 resolved 字段用,真实地址当作终端会连的目的 IP 去比 IP 规则
 		Resolver: routeSvc,
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
-			return singbox.KernelProxies(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+			return kctl.Proxies(ctx)
 		},
 		// 配置改了、内核还没重启:界面上「规则路由」和「真实路由」对不上是正常的
 		Stale: func(ctx context.Context) bool {
@@ -1457,7 +1460,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		collector := &traffic.Collector{
 			Store: ts,
 			Source: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-				snap, err := singbox.KernelConnections(ctx, cfg.KernelConfigFile())
+				snap, err := kctl.Connections(ctx)
 				if err == nil {
 					lastErr = ""
 				}
