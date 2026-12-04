@@ -3,7 +3,6 @@ package singbox
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -334,16 +333,16 @@ func TestWriteLocalSetsGeoMissingAndInvalid(t *testing.T) {
 		local("list-0123abcd", "binary", filepath.Join(rules, "list-0123abcd.srs")),
 	)
 	rep, err := Files{GeoDir: geo}.WriteLocalSets(context.Background(), cfg, nil)
-	// geosite-nope 现在走**降级**而不是缺失:规则库里没有这一类,就用空规则集占位,
-	// 内核照样能起来(发布包默认不含规则库,不能因为一行 geosite-cn 让内核切换整个失败)。
-	if err != nil || len(rep.Written) != 1 || len(rep.Degraded) != 1 || len(rep.Missing) != 3 {
+	// 规则库里没有的分类(geosite-nope)与上游一致:算「没准备好」,不占位、不降级,切换会被拦下。
+	if err != nil || len(rep.Written) != 0 || len(rep.Missing) != 4 {
 		t.Fatalf("rep=%+v err=%v", rep, err)
 	}
-	if rep.Degraded[0].Tag != "geosite-nope" || !strings.Contains(rep.Degraded[0].Reason, "规则库里没有分类") {
-		t.Errorf("degraded[0]=%+v 应是 geosite-nope 缺分类", rep.Degraded[0])
+	if rep.Missing[0].Tag != "geosite-nope" || !strings.Contains(rep.Missing[0].Reason, "规则库里没有分类") {
+		t.Errorf("missing[0]=%+v 应是 geosite-nope 缺分类", rep.Missing[0])
 	}
 	want := []string{"不是有效的 .srs", "格式应为 binary", "用户规则集链接"}
-	for i, w := range want {
+	for j, w := range want {
+		i := j + 1
 		if !strings.Contains(rep.Missing[i].Reason, w) || rep.Missing[i].Kind != KindRuleset {
 			t.Errorf("missing[%d]=%+v 应含 %q", i, rep.Missing[i], w)
 		}
@@ -421,68 +420,19 @@ func TestWriteLocalSetsGeoRealSingBoxRoundTrip(t *testing.T) {
 
 func jsonUnmarshal(b []byte, v any) error { return json.Unmarshal(b, v) }
 
-// 规则库里没有某个分类时(发布包默认不含规则库,INCLUDE_GEODATA=0),
-// 不能因为一行 geosite-cn 缺失就让整个内核切换失败——用空规则集占位,并记进 Degraded。
-func TestMissingGeoClassDegradesInsteadOfFailing(t *testing.T) {
+// 规则库里没有某个分类时与上游一致:copyGeo 报「规则库里没有分类」,不写空规则集占位。
+func TestMissingGeoClassIsReported(t *testing.T) {
 	dir := t.TempDir()
 	geo := filepath.Join(dir, "geodata") // 故意建成空目录:里面没有任何 .srs
 	if err := os.MkdirAll(geo, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	dst := filepath.Join(dir, "rules", "geosite-cn.srs")
-	cfg := cfgWith(local("geosite-cn", "binary", dst))
-
-	f := Files{GeoDir: geo}
-	// 没有 sing-box 可执行文件时占位编译会失败,那是另一条分支(记 Missing)。
-	// 这里只验证判据:分类不存在要归成「缺分类」而不是笼统的读失败。
-	_, err := f.copyGeo("geosite-cn", dst)
-	var noClass *geoMissingError
-	if !errors.As(err, &noClass) {
-		t.Fatalf("应是 geoMissingError,实际 %T %v", err, err)
+	_, err := Files{GeoDir: geo}.copyGeo("geosite-cn", dst)
+	if err == nil || !strings.Contains(err.Error(), "规则库里没有分类 geosite-cn") {
+		t.Fatalf("缺分类应如实报错: %v", err)
 	}
-	if noClass.Tag != "geosite-cn" {
-		t.Errorf("Tag 不对: %s", noClass.Tag)
-	}
-	_ = cfg
-}
-
-// geoMissingError 只用于「没有这一类」;文件存在但内容不是 .srs 时必须走普通错误,不能降级。
-func TestCorruptGeoIsNotDegraded(t *testing.T) {
-	dir := t.TempDir()
-	geo := filepath.Join(dir, "geodata")
-	if err := os.MkdirAll(geo, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(geo, "geoip-cn.srs"), []byte("not an srs"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	_, err := Files{GeoDir: geo}.copyGeo("geoip-cn", filepath.Join(dir, "out.srs"))
-	var noClass *geoMissingError
-	if err == nil || errors.As(err, &noClass) {
-		t.Fatalf("坏文件不该归成「缺分类」: %v", err)
-	}
-}
-
-// 规则库缺 geosite-* 时写的占位会被 DNS 规则引用,必须是纯域名;里面有 ip_cidr 的话
-// sing-box 1.14 起 FATAL: Legacy Address Filter Fields。geoip-* 占位仍是 ip_cidr。
-func TestGeoPlaceholderShapes(t *testing.T) {
-	bin, err := exec.LookPath("sing-box")
-	if err != nil {
-		t.Skip("没有 sing-box,跳过")
-	}
-	dir := t.TempDir()
-	f := Files{SingBox: bin}
-	site, ip := filepath.Join(dir, "geosite-x.srs"), filepath.Join(dir, "geoip-x.srs")
-	if err := f.writeGeoPlaceholderSRS(context.Background(), "geosite-x", site); err != nil {
-		t.Fatal(err)
-	}
-	if err := f.writeGeoPlaceholderSRS(context.Background(), "geoip-x", ip); err != nil {
-		t.Fatal(err)
-	}
-	if got := decompile(t, bin, site); strings.Contains(got, "ip_cidr") || !strings.Contains(got, "domain") {
-		t.Errorf("geosite 占位应是纯域名: %s", got)
-	}
-	if got := decompile(t, bin, ip); !strings.Contains(got, "ip_cidr") {
-		t.Errorf("geoip 占位应是 ip_cidr: %s", got)
+	if _, serr := os.Stat(dst); !os.IsNotExist(serr) {
+		t.Fatalf("缺分类时不该落任何占位文件: %v", serr)
 	}
 }

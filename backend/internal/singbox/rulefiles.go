@@ -111,9 +111,6 @@ type FilesReport struct {
 	Written []string  `json:"written"` // 本次新写或改写的文件
 	Kept    []string  `json:"kept"`    // 已存在、按约定保留不动的文件(热切换的动态集)
 	Missing []Missing `json:"missing"` // 没能处理的:后面的部署步骤据此决定能不能继续
-	// Degraded 是「能继续、但功能退化」的项:典型是规则库里没有某个分类
-	// (发布包默认不含规则库),用空规则集占位。不阻断切换,但要报给用户看。
-	Degraded []Missing `json:"degraded,omitempty"`
 }
 
 // OK 表示配置引用的本地规则集都已就位。
@@ -225,19 +222,7 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 				continue
 			}
 			changed, err := f.copyGeo(s.Tag, s.Path)
-			var noClass *geoMissingError
 			switch {
-			case errors.As(err, &noClass):
-				// 规则库没带这个分类(发布包默认不含规则库,见 packaging/versions.env 的 INCLUDE_GEODATA)。
-				// 这时不能整体失败:一行 geosite-cn 缺失就让内核切不过去,用户连启动都做不到。
-				// 写一个**空规则集**占位并记进 Degraded —— 该分类不命中任何东西,但内核能起来,
-				// 其余分流照常工作,面板把「哪些分类退化了」显示给用户。
-				if werr := f.writeGeoPlaceholderSRS(ctx, s.Tag, s.Path); werr != nil {
-					miss("规则库里没有分类 " + s.Tag + ",且写占位规则集失败: " + werr.Error())
-					continue
-				}
-				rep.Degraded = append(rep.Degraded, Missing{Tag: s.Tag, Kind: kind, Path: s.Path, Reason: "规则库里没有分类 " + s.Tag + ",已用空规则集占位(该分类不生效)"})
-				rep.Written = append(rep.Written, s.Path)
 			case err != nil:
 				miss(err.Error())
 			case changed:
@@ -306,23 +291,6 @@ func writeFile(path string, data []byte) error {
 // 用已安装的内核编,得到的二进制格式版本和它一致。
 func (f Files) writePlaceholderSRS(ctx context.Context, path string) error {
 	src, err := marshalSource(map[string]any{"ip_cidr": []string{placeholderCIDR4, placeholderCIDR6}})
-	if err != nil {
-		return err
-	}
-	_, err = compileSRS(ctx, f.SingBox, path, src, "placeholder.json")
-	return err
-}
-
-// writeGeoPlaceholderSRS 给规则库里缺失的 geosite-* / geoip-* 写空规则集占位。
-//
-// geosite-* 会被 DNS 规则引用,占位必须是纯域名:里面放 ip_cidr 的话,sing-box 1.14 起 DNS 规则里引用它就是
-// Legacy Address Filter Fields,启动直接 FATAL(validate dns rule[N]: ... deprecated in sing-box 1.14.0)。
-// geoip-* 只出现在路由规则里,占位仍用 ip_cidr(与 geoip 的内容形状一致)。
-func (f Files) writeGeoPlaceholderSRS(ctx context.Context, tag, path string) error {
-	if !strings.HasPrefix(tag, "geosite-") {
-		return f.writePlaceholderSRS(ctx, path)
-	}
-	src, err := marshalSource(map[string]any{"domain": []string{"geosite-placeholder.invalid"}})
 	if err != nil {
 		return err
 	}
@@ -402,13 +370,6 @@ func compileSRS(ctx context.Context, singBox, path string, src []byte, label str
 // copyGeo 把规则库里的 <tag>.srs 拷到 dst(拷贝而不是软链:规则库目录可能在别的分区、随升级替换,
 // 软链断了内核会起不来)。dst 已存在且内容完全相同则不动,返回 changed=false。
 // 只做文件头检查("SRS"),不解码:解码是 sing-box check 的事,出错会在校验阶段暴露。
-// geoMissingError 表示规则库目录里没有某个分类的 .srs。
-// 单独成一种错误:调用方要能区分「规则库缺这一类」和「文件坏了 / 读不出来」——
-// 前者可以用空规则集降级,后者不能。
-type geoMissingError struct{ Tag string }
-
-func (e *geoMissingError) Error() string { return "规则库里没有分类 " + e.Tag }
-
 func (f Files) copyGeo(tag, dst string) (changed bool, err error) {
 	if f.GeoDir == "" {
 		return false, errors.New("没有配置规则库目录(-geo-dir),没法放入 " + tag)
@@ -416,7 +377,7 @@ func (f Files) copyGeo(tag, dst string) (changed bool, err error) {
 	src := filepath.Join(f.GeoDir, tag+".srs")
 	fi, err := os.Stat(src)
 	if err != nil || !fi.Mode().IsRegular() {
-		return false, &geoMissingError{Tag: tag}
+		return false, errors.New("规则库里没有分类 " + tag)
 	}
 	if fi.Size() > maxGeoCopy {
 		return false, fmt.Errorf("规则库里的 %s 太大(超过 %d MiB)", tag, maxGeoCopy>>20)
