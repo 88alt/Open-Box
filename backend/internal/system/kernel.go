@@ -33,6 +33,11 @@ func (p Paths) MihomoEntryBypassFile() string {
 	return filepath.Join(p.ConfigDir, "mihomo-entry-bypass.nft")
 }
 
+// EntryBypassFile 是 sing-box 的入口旁路 nft 规则。
+// 服务脚本对 sing-box 无条件读这个文件(openwrt/initd/openbox 的 openbox_apply_nft),
+// 内容由后端按档案生成:进内核前放行的端口、不进内核的终端。
+func (p Paths) EntryBypassFile() string { return filepath.Join(p.ConfigDir, "entry-bypass.nft") }
+
 // MihomoDnsmasqFile 是 Mihomo 下的 dnsmasq 模式标记(sing-box 下看 config.json 里的 DNS 入站)。
 func (p Paths) MihomoDnsmasqFile() string { return filepath.Join(p.ConfigDir, "mihomo-dnsmasq") }
 

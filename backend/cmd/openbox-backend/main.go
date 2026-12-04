@@ -704,7 +704,18 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		genCore = core.New(cfg.Core)
 	}
 	gen := singbox.NewGenerator(genCore, st, profileSvc, groupsSvc, subsSvc,
-		singbox.System{Resolvers: func() []string { return system.ReadResolvers("/etc/resolv.conf") }, LocalSubnets: system.LocalSubnets},
+		singbox.System{
+			Resolvers:    func() []string { return system.ReadResolvers("/etc/resolv.conf") },
+			LocalSubnets: system.LocalSubnets,
+			LANIfaces:    func() ([]string, error) { return system.LANDeviceNames(), nil },
+			// 内核的直连应答开关(init 脚本 OPENBOX_DIRECT_ANSWER_FLAG):存在时内核会往 direct_answered4/6 写地址,
+			// 入口 nft 才需要给这些地址写规则。
+			DirectAnswerFlag: func() bool {
+				_, err := os.Stat(filepath.Join(cfg.DataDir, "flip", "direct-answer.on"))
+				return err == nil
+			},
+			EntryNft: mihomo.BuildEntryNftFromProfile,
+		},
 		singbox.Options{
 			RulesetDir: filepath.Join(cfg.DataDir, "rules"),
 			CacheFile:  filepath.Join(cfg.DataDir, "cache.db"),
@@ -1178,7 +1189,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Build:   singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}},
 		Files:   singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
 		SingBox: cfg.SingBox, ConfigDir: cfg.ConfigDir,
-		Service: svcCtl, ServiceName: cfg.CoreService,
+		EntryFile: cfg.EntryBypassFile(),
+		Service:   svcCtl, ServiceName: cfg.CoreService,
 		Track: applied,
 		// 部署成功后把故障转移计划存到配置目录,状态接口按已部署的那份说话
 		SavePlan: func(v any) error {

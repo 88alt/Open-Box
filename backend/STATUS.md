@@ -868,3 +868,15 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 本地没装 sing-box 时这个用例走 `t.Skip`,于是本地报「通过」、CI(装了 sing-box)报红——假绿灯。教训:验 `internal/singbox` 这类依赖真实内核的包,本地必须装同版本 sing-box,`exec.LookPath("sing-box")` 找不到时的 skip 不能当通过。
 
 顺带修掉两处 Windows 专有的测试问题(CI 上是 Linux,不受影响,但本地会误报):`rulefiles_test.go` / `rulelists_test.go` 把 `t.TempDir()` 的 Windows 路径直接拼进 JSON 字符串,反斜杠成了非法转义(`\U`),改用 `filepath.ToSlash`。
+
+### sing-box 下补齐入口旁路与直连旁路(对齐上游 v0.1.500)
+
+逐项核对「直连不进内核 / 屏蔽 QUIC / 进内核前放行端口 / IPv6 / TUN 参数」后发现 sing-box 侧有两个真缺口,mihomo 侧本来就有:
+
+1. **进内核前放行端口**:后端从未生成 `etc/entry-bypass.nft`,而服务脚本对 sing-box 是无条件加载这个文件的(`openwrt/initd/openbox` 的 `openbox_apply_nft`)。也就是说这个开关在 sing-box 下只写进档案、不影响流量。现在部署时按档案生成入口规则(端口黑 / 白名单、不进内核的终端),和 `config.json` 一起落盘,失败回滚时恢复旧文件。正文复用 `internal/mihomo/entrynft.go`(逐字对上游 `mu`),sing-box 与 mihomo 共用一份。
+2. **直连不进内核**:`auto_redirect` 下 tun 的 `route_exclude_address_set` 指向 `obflip-byp-<geoip>`,但没人填内容,集合里只有占位 `192.0.2.255`,直连目标照样进内核。现在部署时用 `geodata.Library` 读该分类的真实网段重写 `.srs`;规则库里没有这个分类时退回占位,不让一个可选集合卡住整次部署。
+3. **TUN 参数**:`tun.tcpMss` 由入口 nft 的 `tcp_mss_out` 链实现(sing-box 的 tun 没有这个选项,core 的 `TunTCPMss` 注释也这么写)。生成入口规则时一并传入,MSS 钳制在 sing-box 下才真正生效。
+
+另外修掉首层诊断的误报:以前只看「配置里有没有这个键」,集合还是空占位也显示旁路生效。现在确认集合文件确实有内容(占位 `.srs` 只有一百多字节,真实 geoip 集合是几 MB),没填就如实说「直连目标仍会进内核」。
+
+QUIC 与 IPv6 核对后本来就对齐:core 的 `canQuic`(已有 port/port_range/network 条件时不插拒绝,等价 mihomo 跳过 DST-PORT)与 `IPv6ProxyMode` 三态(node / ipv4 / bypass)都在;`bypass` 时 `IPv6InTun` 为假、`strict_route` 关闭,v6 不进 tun。

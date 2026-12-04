@@ -45,8 +45,15 @@ type (
 
 // System 提供和这台机器有关的输入;测试里换成固定值。
 type System struct {
-	Resolvers    func() []string // 系统 DNS(给直连解析用),没有就空
-	LocalSubnets func() []string // 本机局域网网段(tun 排除用)
+	Resolvers    func() []string          // 系统 DNS(给直连解析用),没有就空
+	LocalSubnets func() []string          // 本机局域网网段(tun 排除用)
+	LANIfaces    func() ([]string, error) // 局域网口(入口 nft 的 iifname),没有就空
+	// DirectAnswerFlag 报告内核的直连应答开关文件是否存在。存在时内核会往 direct_answered4/6
+	// 两个集合里写地址,入口 nft 才需要给这些地址写规则。
+	DirectAnswerFlag func() bool
+	// EntryNft 生成入口旁路 nft 的正文;由 main 注入 mihomo 的实现(两个内核共用同一份,
+	// 见 entrynft.go)。nil = 不生成(预览等不落盘的路径)。
+	EntryNft EntryNftFunc
 }
 
 // Options 是装配用的路径和平台。
@@ -120,6 +127,8 @@ type Built struct {
 	DNSRuleOwners any            `json:"dnsRuleOwners"`
 	DirectHosts   any            `json:"directHosts"`
 	Failover      any            `json:"failover"`
+	// Entry 是入口旁路的 nft 正文(落盘到 etc/entry-bypass.nft);空串 = 这份配置不需要。
+	Entry string `json:"-"`
 	// FlipFlags 是 core 随配置给出的热切换开关状态(开关 tag → 此刻是否不是直连);core 没给(旧版本)时为 nil。
 	FlipFlags     map[string]bool `json:"flipFlags"`
 	NodeCount     int             `json:"-"`
@@ -379,6 +388,23 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config)}
 	if err := json.Unmarshal(res.Config, &b.Config); err != nil {
 		return nil, fmt.Errorf("核心返回的配置不是 JSON 对象: %w", err)
+	}
+	// 入口旁路(etc/entry-bypass.nft):端口放行与不进内核的终端。
+	// 这一步以前完全没有——sing-box 下「进内核前放行端口」因此是个只写进档案、没有实现的开关。
+	if g.sys.EntryNft != nil {
+		var lanIfaces []string
+		if g.sys.LANIfaces != nil {
+			lanIfaces, err = g.sys.LANIfaces()
+			if err != nil {
+				return nil, fmt.Errorf("读取局域网接口失败: %w", err)
+			}
+		}
+		directAnswered := g.sys.DirectAnswerFlag != nil && g.sys.DirectAnswerFlag()
+		entry, eerr := g.sys.EntryNft(prof, b.Config, lanIfaces, directAnswered)
+		if eerr != nil {
+			return nil, eerr
+		}
+		b.Entry = entry
 	}
 	return b, nil
 }

@@ -2,6 +2,7 @@ package penetration
 
 import (
 	"context"
+	"os"
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
@@ -86,9 +87,14 @@ func NewFirstLayer(
 
 // nativeBypassOf 从已部署的 tun 入站读入口旁路集合。sing-box 配置写的是
 // route_exclude_address_set;obflip-byp- 前缀是 core 为热切换裁剪出来的名字,还原成原名。
+//
+// 只看「配置里有没有这个键」会误报:auto_redirect 下这些集合由后端在部署时填真实网段,
+// 老部署里只有一个占位地址(192.0.2.255),直连目标其实照样进内核。这里再确认集合文件
+// 确实有内容(占位 .srs 只有一百多字节,真实 geoip 集合是几 MB),才敢说旁路生效。
 func nativeBypassOf(cfg map[string]any, profile map[string]any) NativeBypass {
 	sets := []string{}
 	via := ""
+	skipped := 0
 	ins, _ := cfg["inbounds"].([]any)
 	for _, e := range ins {
 		m, _ := e.(map[string]any)
@@ -99,6 +105,10 @@ func nativeBypassOf(cfg map[string]any, profile map[string]any) NativeBypass {
 		for _, x := range list {
 			s, ok := x.(string)
 			if !ok || s == "" {
+				continue
+			}
+			if !setHasContent(cfg, s) {
+				skipped++
 				continue
 			}
 			if rest, cut := strings.CutPrefix(s, "obflip-byp-"); cut && rest != "" {
@@ -112,13 +122,40 @@ func nativeBypassOf(cfg map[string]any, profile map[string]any) NativeBypass {
 		via = "nft"
 	}
 	reason := "已部署配置里没有入口旁路名单"
-	if len(sets) > 0 {
+	switch {
+	case len(sets) > 0:
 		reason = "入口旁路名单取自已部署配置"
+	case skipped > 0:
+		reason = "入口旁路集合还是空占位,直连目标仍会进内核(重新部署后填充)"
 	}
 	if off, ok := profile["directBypass"].(bool); ok && !off {
 		reason = "设置里关闭了直连不进内核"
 	}
 	return NativeBypass{Enabled: len(sets) > 0, Sets: sets, Reason: reason, Via: via}
+}
+
+// placeholderSRSBytes 是「空占位」与「真实网段」的大致分界。占位集合只有 192.0.2.255
+// 和 2001:db8:ffff::ffff 两条,编译后一百多字节;最小的真实 geoip 集合也远大于这个值。
+const placeholderSRSBytes = 1024
+
+// setHasContent 判断 cfg 里这个 tag 对应的本地 .srs 是否已经填了真实内容。
+// 配置里没有这个 tag(不是本地文件)、文件不存在、或只是一个占位,都按「没有内容」算。
+func setHasContent(cfg map[string]any, tag string) bool {
+	route, _ := cfg["route"].(map[string]any)
+	list, _ := route["rule_set"].([]any)
+	for _, o := range list {
+		m, _ := o.(map[string]any)
+		if m == nil || m["tag"] != tag {
+			continue
+		}
+		path, _ := m["path"].(string)
+		if path == "" {
+			return false
+		}
+		st, err := os.Stat(path)
+		return err == nil && st.Size() > placeholderSRSBytes
+	}
+	return false
 }
 
 func dnsSourceRulesOf(cfg map[string]any) bool {
