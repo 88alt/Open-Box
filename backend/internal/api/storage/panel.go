@@ -15,8 +15,12 @@ type Panel struct{ Store *store.Store }
 // 访问密码不在这里,这是个保险。没有设置时返回空 map(不是 nil)。
 func (p Panel) Settings(_ context.Context) (map[string]string, error) {
 	f := settingsFile{}
-	if _, err := p.Store.Load(settingsName, &f); err != nil {
+	found, err := p.Store.Load(settingsName, &f)
+	if err != nil {
 		return nil, err
+	}
+	if !found {
+		f.Entries = officialSettings(p.Store)
 	}
 	out := make(map[string]string, len(f.Entries))
 	for k, v := range f.Entries {

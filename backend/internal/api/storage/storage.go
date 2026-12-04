@@ -4,6 +4,7 @@
 package storage
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -52,9 +53,13 @@ type settingsFile struct {
 func (h *handlers) getSettings(w http.ResponseWriter, _ *http.Request) {
 	httpx.NoStore(w)
 	f := settingsFile{}
-	if _, err := h.st.Load(settingsName, &f); err != nil {
+	found, err := h.st.Load(settingsName, &f)
+	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取设置失败: "+err.Error())
 		return
+	}
+	if !found {
+		f.Entries = officialSettings(h.st)
 	}
 	if f.Entries == nil {
 		f.Entries = map[string]string{}
@@ -137,4 +142,27 @@ func (h *handlers) deleteImage(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]bool{"ok": true})
+}
+
+// officialSettings 读官方面板留在库里的设置:官方一行一个键,key 本身就是 config/xxx(不带 openbox/ 前缀)。
+// 只在 main 自己还没存过设置时用来当初始值;main 一旦保存过(PUT),就以 main 的快照为准。
+// 值按官方原样给;若恰好是 JSON 字符串字面量("...")就脱一层引号。读不了不报错,当作没有。
+func officialSettings(st *store.Store) map[string]string {
+	rows, err := st.RawList(managedPrefix)
+	if err != nil {
+		return map[string]string{}
+	}
+	out := make(map[string]string, len(rows))
+	for k, v := range rows {
+		if t := strings.TrimSpace(v); strings.HasPrefix(t, `"`) {
+			var str string
+			if json.Unmarshal([]byte(t), &str) == nil {
+				v = str
+			}
+		}
+		if s, ok := cleanEntry(k, v); ok {
+			out[k] = s
+		}
+	}
+	return out
 }

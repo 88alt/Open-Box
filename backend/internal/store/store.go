@@ -116,6 +116,12 @@ func (s *Store) Update(name string, v any, fn func() error) error {
 	return s.save(name, v)
 }
 
+// RawList 只读地列出库里 key 以 prefix 开头的全部行(原样的 key 和 value)。
+// 用于官方不带 openbox/ 前缀、main 没有对应 name 的数据(例如面板设置的 config/*)。
+func (s *Store) RawList(prefix string) (map[string]string, error) {
+	return sqlRawList(s.dir, prefix)
+}
+
 // Delete 删除 name;不存在不算错误。
 func (s *Store) Delete(name string) error {
 	l, err := s.lock(name)

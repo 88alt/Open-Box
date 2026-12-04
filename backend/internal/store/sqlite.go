@@ -216,11 +216,62 @@ func sqlLoad(dir, name string, v any) (bool, error) {
 	if strings.TrimSpace(raw) == "" {
 		return false, nil
 	}
+	if name == "background-image" {
+		raw = normalizeBackground(raw)
+	}
 	// 内容坏了要报错,不要「猜一个」默认值去覆盖用户数据
 	if err := json.Unmarshal([]byte(raw), v); err != nil {
 		return true, fmt.Errorf("store: %s 的内容不是合法 JSON: %w", name, err)
 	}
 	return true, nil
+}
+
+// normalizeBackground 把官方库里 __background_image__ 的值统一成 {"image": "<data URL>"}。
+//
+// 官方存的是裸的 data URL(上游随包的 background-image.txt 就是 data:image/...),
+// 不是 JSON;main 自己写的是 {"image": ...}。按 JSON 去解官方的值会报
+// 「invalid character 'd'」,背景图接口因此 500。这里两种都认:
+// 对象原样返回,JSON 字符串和裸文本包成对象。
+func normalizeBackground(raw string) string {
+	t := strings.TrimSpace(raw)
+	if strings.HasPrefix(t, "{") {
+		return raw
+	}
+	img := t
+	if strings.HasPrefix(t, `"`) {
+		var str string
+		if json.Unmarshal([]byte(t), &str) == nil {
+			img = str
+		}
+	}
+	b, _ := json.Marshal(map[string]string{"image": img})
+	return string(b)
+}
+
+// sqlRawList 列出 key 以 prefix 开头的全部行,原样返回 value(不做 JSON 解析、不去前缀)。
+// 给「官方用别的 key 存、main 还没迁」的数据做只读兜底用。
+func sqlRawList(dir, prefix string) (map[string]string, error) {
+	out := map[string]string{}
+	err := withDB(dir, func(db *sql.DB) error {
+		rows, e := db.QueryContext(context.Background(),
+			`SELECT key, value FROM app_storage WHERE substr(key, 1, length(?)) = ?`, prefix, prefix)
+		if e != nil {
+			return e
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var k, v string
+			if e := rows.Scan(&k, &v); e != nil {
+				return e
+			}
+			out[k] = v
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("store: 列 %s 开头的 key 失败: %w", prefix, err)
+	}
+	return out, nil
 }
 
 // sqlSave 整体替换一行。
