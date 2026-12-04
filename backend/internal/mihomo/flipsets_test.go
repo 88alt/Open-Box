@@ -62,28 +62,75 @@ func TestEntryNftNeverReferencesFlipSets(t *testing.T) {
 
 // TestBuildConfigNeverReferencesFlipSets 检查整份配置与写到磁盘上的所有文件。
 func TestBuildConfigNeverReferencesFlipSets(t *testing.T) {
-	fs := newMemFS()
-	res, err := BuildConfig(context.Background(), minimalInput(), BuildDeps{
-		FS: fs, Compiler: NewCompiler(minimalCall(t).call),
-		RulesDir: "/d/mihomo/rules", MihomoDir: "/d/mihomo",
-	})
-	if err != nil {
-		t.Fatal(err)
+	cases := []struct {
+		name string
+		// 自动重定向才会走「入口旁路 + 直连 IP 段」那条装配路径(emitGroups / bypassPlan / entryPlan),
+		// 纯 TUN 只出终端的 DNS 改道。两条都跑一遍,免得只锁住了简单那一半。
+		stub    stubCall
+		profile func(map[string]any)
+		// wantInEntry 说明这条 case 声称覆盖到的入口分支,产物里必须真有这些片段,
+		// 否则「配置里没有 flip 集合」只是没扫到东西而已。
+		wantInEntry []string
+	}{
+		{name: "纯 TUN", wantInEntry: []string{"terminal_dns"}},
+		{
+			name: "自动重定向 + 代理终端",
+			stub: stubCall{
+				"emitGroups": `{"publicTags":["n1"],"outbounds":[]}`,
+				"bypassPlan": `{"enabled":false,"sets":[],"pending":[],"fakeIp":false,"reason":"桩"}`,
+				"entryPlan":  `{"mode":"blacklist","reason":"桩","fakeIp":false,"needSets":[],"needCidrs":[],"directAnswer":false}`,
+			},
+			profile: func(p map[string]any) {
+				// 有终端被指定走代理:入口要把它的来源 return 掉(不进旁路),这段规则里最容易混进集合名。
+				p["clientRoutes"] = []any{
+					map[string]any{"match": "ip", "outbound": "PROXY", "sources": []any{"192.168.1.50"}},
+				}
+			},
+			wantInEntry: []string{"192.168.1.50"},
+		},
 	}
-	yaml, err := MarshalYAML(res.Config)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(yaml), flipSetMarker) || strings.Contains(res.Entry, flipSetMarker) {
-		t.Errorf("配置 / 入口 nft 里出现了 sing-box 的 flip 集合")
-	}
-	if len(fs.files) == 0 {
-		t.Log("这次装配没写文件,只校验了内存里的配置")
-	}
-	for path, data := range fs.files {
-		if strings.Contains(string(data), flipSetMarker) {
-			t.Errorf("%s 里出现了 sing-box 的 flip 集合", path)
-		}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			stub := minimalCall(t)
+			for k, v := range c.stub {
+				stub[k] = v
+			}
+			in := minimalInput()
+			in.LanIfaces = []string{"br-lan"}
+			in.Profile["tun"] = map[string]any{"stack": "mixed", "autoRedirect": c.name != "纯 TUN"}
+			if c.profile != nil {
+				c.profile(in.Profile)
+			}
+			fs := newMemFS()
+			res, err := BuildConfig(context.Background(), in, BuildDeps{
+				FS: fs, Compiler: NewCompiler(stub.call),
+				RulesDir: "/d/mihomo/rules", MihomoDir: "/d/mihomo",
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			yaml, err := MarshalYAML(res.Config)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if res.Entry == "" {
+				t.Error("入口 nft 不该是空串,否则这条断言没有覆盖入口")
+			}
+			for _, want := range c.wantInEntry {
+				if !strings.Contains(res.Entry, want) {
+					t.Errorf("入口 nft 里没有 %q,这条 case 没覆盖到声称的分支:\n%s", want, res.Entry)
+				}
+			}
+			if strings.Contains(string(yaml), flipSetMarker) || strings.Contains(res.Entry, flipSetMarker) {
+				t.Errorf("配置 / 入口 nft 里出现了 sing-box 的 flip 集合")
+			}
+			for path, data := range fs.files {
+				if strings.Contains(string(data), flipSetMarker) {
+					t.Errorf("%s 里出现了 sing-box 的 flip 集合", path)
+				}
+			}
+			t.Logf("写入文件 %d 份,入口 nft %d 字节", len(fs.files), len(res.Entry))
+		})
 	}
 }
 
