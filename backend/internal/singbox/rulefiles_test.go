@@ -260,6 +260,34 @@ func TestFlipNeedAllIsEverything(t *testing.T) {
 }
 
 // 真实 core 生成的配置 + 真实 sing-box:落盘后,配置里引用的本地规则集只剩「生成不了的」那几类。
+// TestNeedAllMakesWhitelistUnreachable:need-all 恒为「全部」,所以 prematch 那条
+// `ip daddr != @inet4_route_address_set return` 永远不成立,sing-box 内核下的入口白名单已经不可达。
+// need-cidr / need-<tag> 因此只剩配置形状,没有内容也不影响流量。这里把结论钉住,免得有人
+// 以为它们还有用、只补一半(要么整套 entryPlan 搬过来并真机验证,要么就保持「全部」)。
+func TestNeedAllMakesWhitelistUnreachable(t *testing.T) {
+	var src ruleSetSource
+	if err := json.Unmarshal([]byte(needAllSource), &src); err != nil {
+		t.Fatalf("need-all 的源码不是合法规则集: %v", err)
+	}
+	if len(src.Rules) != 1 {
+		t.Fatalf("need-all 应该只有一条规则: %+v", src.Rules)
+	}
+	cidrs, _ := src.Rules[0]["ip_cidr"].([]any)
+	want := map[string]bool{"0.0.0.0/0": true, "::/0": true}
+	if len(cidrs) != len(want) {
+		t.Fatalf("need-all 应该是 v4 / v6 的全部网段: %v", cidrs)
+	}
+	for _, c := range cidrs {
+		if !want[c.(string)] {
+			t.Fatalf("need-all 里出现了不该有的网段: %v", cidrs)
+		}
+	}
+	// 只剩一个占位地址就说明又退回「空集合」了 —— 那正是真实 IP 进不了内核的老 bug。
+	if strings.Contains(needAllSource, placeholderCIDR4) {
+		t.Fatal("need-all 不能是占位地址")
+	}
+}
+
 func TestWriteLocalSetsFromRealBuild(t *testing.T) {
 	bin, err := exec.LookPath("sing-box")
 	if err != nil {

@@ -20,7 +20,8 @@ import (
 //
 //	node-direct  obnode-direct / obnode-direct-ip:订阅节点的服务器域名 / 地址,走直连(源码 JSON,内容来自 Built.DirectHosts)
 //	flip-flag    obflip-<id> / obflip-fallback:站点集「此刻走直连还是走代理」的开关(源码 JSON,内容取决于路由状态)
-//	flip-dynamic obflip-byp-* / obflip-need-*:热切换的动态集(二进制 .srs,初始是占位,之后由热切换功能改写)
+//	flip-dynamic obflip-byp-* / obflip-need-*:入口放行 / 旁路用的动态集(二进制 .srs)。上游由热切换在翻面时改写,
+//	              自研版没有热切换,只在部署时写:need-all 恒写「全部」,其余不存在时写占位、已存在的保留。
 //	ruleset      其余(geoip-* / geosite-* / 用户规则集链接编成的 .srs):内容来自规则库或用户的名单
 //
 // 本文件负责内容完全确定的部分:node-direct、flip-dynamic 的占位,从随包规则库拷贝的 geoip-* / geosite-*,
@@ -55,8 +56,14 @@ const (
 	// 真机证据:`inet4_route_address_set = { 192.0.2.255, 198.18.0.0/15 }`(192.0.2.255 正是
 	// placeholderCIDR4),prematch 那条 return 计数 14、queue 只有 1。
 	//
-	// 白名单模式下入口要的是「只剩 ::/0」,那一支由热切换在翻面时改写;这里只保证默认的「全部」不缺,
+	// 白名单模式下入口要的是「只剩 ::/0」,那需要热切换在翻面时改写;自研版没有热切换,这里恒为「全部」,
 	// 多进内核的流量照样按规则走直连,行为不变。
+	//
+	// 注意:正因为这里恒写「全部」,sing-box 内核下的**入口白名单实际不可达** —— prematch 的
+	// `ip daddr != @inet4_route_address_set return` 永远不成立,没有目标会被放走。上游用来做
+	// 「默认放行、只让代理目标进内核」的那套优化需要 entryPlan 的完整装配(need-cidr / need-<tag>
+	// 的内容由它决定),自研版没有搬,明确下线。所以这两个集合只剩配置里的形状:不填内容,
+	// 也不影响任何流量。要恢复得先把那一整套搬过来,并在真机上验证,不能只补文件内容。
 	needAllSource = `{"version":3,"rules":[{"ip_cidr":["0.0.0.0/0","::/0"]}]}`
 
 	compileTimeout = 30 * time.Second
