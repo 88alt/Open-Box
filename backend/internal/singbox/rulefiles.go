@@ -42,6 +42,23 @@ const (
 	placeholderCIDR4  = "192.0.2.255/32"
 	placeholderCIDR6  = "2001:db8:ffff::ffff/128"
 
+	// flipNeedAllTag 是「入口默认进内核」那一份动态集(tag 与 core 的 routing.FlipNeedAll 一致)。
+	flipNeedAllTag = "obflip-need-all"
+	// needAllSource 是 obflip-need-all 的正确内容:黑名单模式下默认进内核就是「全部」。
+	//
+	// 这份文件以前和其它动态集一样只写空占位(192.0.2.255/32),而没有别处会去填它
+	// ——上游填它的是 Node 端的 system/flip-files.mjs,自研版没搬过来。后果是硬伤:
+	// sing-box 的 auto_redirect 用 tun 入站的 route_address_set 生成 nft 集合,prematch 里的判据是
+	// `ip daddr != @inet4_route_address_set return`。集合里只剩内核自己加的 FakeIP 段,
+	// 于是**真实 IP 的目标(绝大多数)在 prerouting 就被放走**,根本进不了内核:
+	// 面板的「真实路由」测试、终端按真实 IP 的连接全都变成系统直连,被墙的站点就是 RST / 超时。
+	// 真机证据:`inet4_route_address_set = { 192.0.2.255, 198.18.0.0/15 }`(192.0.2.255 正是
+	// placeholderCIDR4),prematch 那条 return 计数 14、queue 只有 1。
+	//
+	// 白名单模式下入口要的是「只剩 ::/0」,那一支由热切换在翻面时改写;这里只保证默认的「全部」不缺,
+	// 多进内核的流量照样按规则走直连,行为不变。
+	needAllSource = `{"version":3,"rules":[{"ip_cidr":["0.0.0.0/0","::/0"]}]}`
+
 	compileTimeout = 30 * time.Second
 	// 规则集源码里的 version:和内核 1.13 / 1.14 都认的 3 一致。
 	ruleSetSourceVersion = 3
@@ -136,7 +153,8 @@ func (f Files) WriteLocalSets(ctx context.Context, cfg map[string]any, direct an
 
 // WriteLocalSetsFlip 处理 cfg 引用的本地规则集:
 //   - node-direct:每次按 direct(Built.DirectHosts)改写,没有地址时写占位;
-//   - flip-dynamic:不存在才写占位(用 sing-box 编译),已存在的不动,免得覆盖热切换写进去的内容;
+//   - flip-dynamic:obflip-need-all 每次按「全部」重写(见 needAllSource,留占位会让真实 IP 进不了内核);
+//     其余不存在才写占位(用 sing-box 编译),已存在的不动,免得覆盖热切换写进去的内容;
 //   - ruleset 里的 geoip-* / geosite-*:从规则库目录拷到配置指定的路径(内容相同则不动),规则库里没有就报缺;
 //   - flip-flag:按 flips(Built.FlipFlags)写开 / 关两种内容之一,每次部署都按最新状态改写(内容相同则不动);
 //     flips 为 nil(core 没给)或没有这个 tag 就报缺;
@@ -173,6 +191,21 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 		case KindFlipDynamic:
 			if s.Format != "binary" {
 				miss("格式应为 binary,配置里是 " + s.Format)
+				continue
+			}
+			// obflip-need-all 不能留空占位(否则真实 IP 的目标进不了内核,见 needAllSource)。
+			// 它只随入口模式变化,而模式变了必然重新生成配置,所以每次部署按当前语义重写:
+			// 内容没变时 compileSRS 返回 changed=false,不会白改文件。
+			if s.Tag == flipNeedAllTag {
+				changed, err := compileSRS(ctx, f.SingBox, s.Path, []byte(needAllSource), flipNeedAllTag+".json")
+				switch {
+				case err != nil:
+					miss(err.Error())
+				case changed:
+					rep.Written = append(rep.Written, s.Path)
+				default:
+					rep.Kept = append(rep.Kept, s.Path)
+				}
 				continue
 			}
 			if _, err := os.Stat(s.Path); err == nil {

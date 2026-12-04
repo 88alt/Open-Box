@@ -194,8 +194,9 @@ func TestFlipDynamicCompilePlaceholderWithRealSingBox(t *testing.T) {
 		t.Skip("没有 sing-box,跳过")
 	}
 	dir := t.TempDir()
-	path := filepath.Join(dir, "flip", "obflip-need-all.srs")
-	cfg := cfgWith(local("obflip-need-all", "binary", path))
+	// 普通的旁路集合:不存在才写占位,已存在一律保留(热切换可能刚写过它)
+	path := filepath.Join(dir, "flip", "obflip-byp-geoip-cn.srs")
+	cfg := cfgWith(local("obflip-byp-geoip-cn", "binary", path))
 	rep, err := Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
 	if err != nil || !rep.OK() || len(rep.Written) != 1 {
 		t.Fatalf("rep=%+v err=%v", rep, err)
@@ -219,6 +220,42 @@ func TestFlipDynamicCompilePlaceholderWithRealSingBox(t *testing.T) {
 	left, _ := filepath.Glob(filepath.Join(dir, "flip", ".compile-*"))
 	if len(left) != 0 {
 		t.Fatalf("残留临时文件: %v", left)
+	}
+}
+
+// obflip-need-all 必须是「全部」,不能是空占位:空占位会让真实 IP 的目标在入口(prerouting)就被放走,
+// 根本进不了内核 —— 真机故障就是 sing-box 内核下 Google / OpenAI / Telegram 的真实路由全变成系统直连。
+func TestFlipNeedAllIsEverything(t *testing.T) {
+	bin, err := exec.LookPath("sing-box")
+	if err != nil {
+		t.Skip("没有 sing-box,跳过")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "flip", "obflip-need-all.srs")
+	cfg := cfgWith(local("obflip-need-all", "binary", path))
+	// 模拟老版本写下的空占位:部署时必须被换成「全部」,而不是因为「已存在」被保留
+	if err := os.WriteFile(path, []byte("SRS-stale"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rep, err := Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
+	if err != nil || !rep.OK() || len(rep.Written) != 1 {
+		t.Fatalf("rep=%+v err=%v", rep, err)
+	}
+	back := filepath.Join(dir, "need-all.json")
+	if out, err := exec.Command(bin, "rule-set", "decompile", "--output", back, path).CombinedOutput(); err != nil {
+		t.Fatalf("decompile: %v %s", err, out)
+	}
+	raw, err := os.ReadFile(back)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "0.0.0.0/0") || !strings.Contains(string(raw), "::/0") {
+		t.Fatalf("need-all 应该是全部网段: %s", raw)
+	}
+	// 内容没变:第二次部署保留,不白改文件
+	rep, _ = Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
+	if len(rep.Kept) != 1 || len(rep.Written) != 0 {
+		t.Fatalf("第二次: %+v", rep)
 	}
 }
 
