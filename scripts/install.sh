@@ -199,7 +199,7 @@ die() {
 
 usage() {
   cat <<'EOF'
-用法: sh install.sh [--direct | --mirror [前缀]] [--port 端口]
+用法: sh install.sh [--direct | --mirror [前缀]] [--version 版本] [--port 端口]
        sh install.sh --file <包> [--version 版本] [--force] [--port 端口]
 
   (默认)            全自动模式:优先 GitHub 直连,不通或过慢自动轮询内置镜像
@@ -207,12 +207,14 @@ usage() {
   --mirror          内置镜像优先(依次尝试 ghfast.top / gh-proxy.com / gh.llkk.cc),失败回退直连
   --mirror <前缀>   严格仅使用指定镜像前缀,例如:
                      --mirror ghproxy.example.com
+  --version <版本>  在线安装指定版本(vX.Y.Z),不装最新版;与环境变量 OPENBOX_INSTALL_VERSION 等价
   --port <端口>     指定面板端口(默认 3036)
   -h, --help        显示本帮助
 
 离线安装(自研版增加,上游没有):
   --file <包>       用本地安装包,完全不联网;其余步骤与在线安装完全一致
-  --version <版本>  配合 --file 使用;不给就从包文件名推断
+  --version <版本>  配合 --file 时标明本地包的版本;不给就从包文件名推断
+                     (包旁边放着发布页的 SHA256SUMS 就会用它校验)
   --force           覆盖已存在的完整安装(保留 data/)。在线安装不允许覆盖,
                     这是给本地重装留的出口
 EOF
@@ -1193,15 +1195,17 @@ resolve_router_release_tag() {
 LATEST_URL="https://github.com/$REPO/releases/latest"
 resolve_latest_tag_now() {
   # 指定装哪个版本(发布前验收时装还没公开的那个,见 scripts/release-verify/):不探,直接用
-  if [ -n "${OPENBOX_INSTALL_VERSION:-}" ]; then
-    case "$OPENBOX_INSTALL_VERSION" in
+  # --version 与环境变量等价(在线安装时装指定版本);环境变量优先
+  _want_ver="${OPENBOX_INSTALL_VERSION:-${LOCAL_VERSION:-}}"
+  if [ -n "$_want_ver" ]; then
+    case "$_want_ver" in
       v[0-9]*) ;;
-      *) die "OPENBOX_INSTALL_VERSION 要写成 vX.Y.Z:$OPENBOX_INSTALL_VERSION" ;;
+      *) die "版本号要写成 vX.Y.Z:$_want_ver" ;;
     esac
-    case "$OPENBOX_INSTALL_VERSION" in
-      *[!A-Za-z0-9._-]*) die "OPENBOX_INSTALL_VERSION 含非法字符:$OPENBOX_INSTALL_VERSION" ;;
+    case "$_want_ver" in
+      *[!A-Za-z0-9._-]*) die "版本号含非法字符:$_want_ver" ;;
     esac
-    LATEST_TAG="$OPENBOX_INSTALL_VERSION"
+    LATEST_TAG="$_want_ver"
     return 0
   fi
   _rlt_rc=0

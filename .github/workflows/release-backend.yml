@@ -289,8 +289,8 @@ jobs:
           # 来判断这个 release 是不是「给路由器用的完整包」(见 openwrt/bin/open-box
           # 的 _ob_router_release_ok)。缺了它,检查更新永远查不到新版本 —— 表现就是
           # 「检查更新」按钮一直没反应 / 一直说已是最新。
-          cp "backend/packaging/install.sh" install.sh
-          cp "backend/packaging/uninstall.sh" uninstall.sh
+          cp "scripts/install.sh" install.sh
+          cp "scripts/uninstall.sh" uninstall.sh
           cp "scripts/update.sh" update.sh
           for s in install uninstall update; do
             test -s "$s.sh"

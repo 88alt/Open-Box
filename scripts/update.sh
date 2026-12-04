@@ -884,6 +884,27 @@ valid_sha_file() {
     END { exit !ok }' "$1" 2>/dev/null
 }
 
+# SHA256SUMS:每行「<64 位十六进制>  <文件名>」。$2(缺省取全局 ASSET)非空时,必须含这个文件自己那一行。
+valid_sums_file() {
+  awk -v a="${2:-${ASSET:-}}" '
+    NF >= 2 && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
+      n = $2; sub(/^\*/, "", n)
+      if (a == "" || n == a) ok = 1
+    }
+    END { exit !ok }' "$1" 2>/dev/null
+}
+
+# 从 SHA256SUMS 里取出 $2 这个文件的那一行,写成「哈希  文件名」的单行 .sha256,
+# 后面的 sha256sum -c 就可以沿用逐包校验的老路径。
+sums_pick_asset() {
+  awk -v a="$2" '
+    NF >= 2 && length($1) == 64 && $1 !~ /[^0-9a-fA-F]/ {
+      n = $2; sub(/^\*/, "", n)
+      if (n == a) { print tolower($1) "  " n; found = 1; exit }
+    }
+    END { exit !found }' "$1" > "$3" 2>/dev/null || { rm -f "$3"; return 1; }
+}
+
 valid_json_file() {
   [ -s "$1" ] || return 1
   openbox_looks_like_html "$1" && return 1
@@ -909,6 +930,7 @@ valid_trusted_file() {
   [ -s "$_vtf_file" ] || return 1
   case "$_vtf_kind" in
     sha) valid_sha_file "$_vtf_file" ;;
+    sums) valid_sums_file "$_vtf_file" ;;
     json) valid_json_file "$_vtf_file" ;;
     *) ! openbox_looks_like_html "$_vtf_file" ;;
   esac
@@ -924,6 +946,7 @@ fetch_to_file_trusted() {
   if [ -z "$_ftt_kind" ]; then
     case "$_ftt_url" in
       *.sha256) _ftt_kind="sha" ;;
+      */SHA256SUMS) _ftt_kind="sums" ;;
       *.json) _ftt_kind="json" ;;
     esac
   fi
@@ -1415,32 +1438,29 @@ probe_mirror_prefix() {
     CHANNEL="mirror"
     MIRROR_PREFIX="$candidate"
   fi
+  _pm_asset="$ASSET"
   _pm_sha_url="$SHA_URL"
-  case "$_pm_sha_url" in
-    */releases/latest/download/*)
-      _pm_tag=$(resolve_router_release_tag "$(build_url "https://github.com/$REPO/releases/latest")") || {
-        CHANNEL="$_pm_old_ch"; MIRROR_PREFIX="$_pm_old_mp"; return 1;
-      }
-      _pm_sha_url="https://github.com/$REPO/releases/download/$_pm_tag/$ASSET.sha256"
-      ;;
-  esac
+  if [ -z "$_pm_asset" ] || [ -z "$_pm_sha_url" ]; then
+    # 还没有版本号(--probe 路径):经这个渠道解析最新版本,再取那个版本的 SHA256SUMS
+    _pm_tag=$(resolve_router_release_tag "$(build_url "https://github.com/$REPO/releases/latest")") || {
+      CHANNEL="$_pm_old_ch"; MIRROR_PREFIX="$_pm_old_mp"; return 1;
+    }
+    _pm_asset="openbox-${_pm_tag}-linux-${PKG_ARCH}.tar.gz"
+    _pm_sha_url="https://github.com/$REPO/releases/download/$_pm_tag/SHA256SUMS"
+  fi
   probe_url=$(build_url "$_pm_sha_url")
   if ! fetch_to_file_probe "$probe_url" "$probe_file" 2>/dev/null; then
     rm -f "$probe_file"
     CHANNEL="$_pm_old_ch"; MIRROR_PREFIX="$_pm_old_mp"
     return 1
   fi
-  hash=$(awk 'NR==1{print $1}' "$probe_file" 2>/dev/null)
-  name=$(awk 'NR==1{print $2}' "$probe_file" 2>/dev/null)
-  rm -f "$probe_file"
   CHANNEL="$_pm_old_ch"; MIRROR_PREFIX="$_pm_old_mp"
-  name=${name#\*}
-  if [ "$name" != "$ASSET" ] || [ "${#hash}" != 64 ]; then
+  # 不能只看 HTTP 200:假死镜像会回 200 的 HTML 错误页。SHA256SUMS 里必须有本包那一行
+  if ! valid_sums_file "$probe_file" "$_pm_asset"; then
+    rm -f "$probe_file"
     return 1
   fi
-  case "$hash" in
-    *[!0-9a-fA-F]*) return 1 ;;
-  esac
+  rm -f "$probe_file"
   return 0
 }
 
@@ -1661,12 +1681,12 @@ done
 if [ -n "$PROBE_CHANNEL" ]; then
   PROBE_RAW_ARCH=$(uname -m 2>/dev/null || true)
   case "$PROBE_RAW_ARCH" in
-    x86_64) ARCH="x64" ;;
+    x86_64) ARCH="x64"; PKG_ARCH="amd64" ;;
     # Linux/OpenWrt 的 uname -m 对 arm64 CPU 报的是 "aarch64";这里额外接受
     # Darwin(macOS)用的字面量 "arm64",只是为了让 --probe 能在开发机/CI 上直接
     # 跑通验证(见本次改动的验收要求)——真实 OpenWrt 设备的 uname -m 从不会
     # 报 "arm64"。不影响 map_arch()(下方主流程仍然只认 aarch64)。
-    aarch64|arm64) ARCH="arm64" ;;
+    aarch64|arm64) ARCH="arm64"; PKG_ARCH="arm64" ;;
     *)
       echo "fail 不支持的 CPU 架构:${PROBE_RAW_ARCH:-未知}"
       exit 0
@@ -1682,9 +1702,14 @@ if [ -n "$PROBE_CHANNEL" ]; then
     exit 0
   fi
 
-  ASSET="open-box-linux-${ARCH}.tar.gz"
-  ASSET_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
-  SHA_URL="$ASSET_URL.sha256"
+  # --probe 在主流程读通道设置之前就退出了,这两个变量这里不初始化会在 set -u 下直接崩
+  # (probe_mirror_prefix 开头要先备份它们);探测内部会按被测渠道临时改写再还原。
+  CHANNEL="auto"
+  MIRROR_PREFIX=""
+  # 自研发布的资产名带版本号:探测时由 probe_mirror_prefix 先解析最新版本号再拼名字
+  ASSET=""
+  ASSET_URL=""
+  SHA_URL=""
 
   TMP_DL=$(make_tmp_dir "${TMPDIR:-/tmp}/open-box-probe") || {
     echo "fail 无法创建临时目录"
@@ -1892,8 +1917,8 @@ check_installed() {
 map_arch() {
   RAW_ARCH=$(uname -m 2>/dev/null || true)
   case "$RAW_ARCH" in
-    x86_64) ARCH="x64" ;;
-    aarch64) ARCH="arm64" ;;
+    x86_64) ARCH="x64"; PKG_ARCH="amd64" ;;
+    aarch64) ARCH="arm64"; PKG_ARCH="arm64" ;;
     *) die "不支持的 CPU 架构:${RAW_ARCH:-未知}。" ;;
   esac
 }
@@ -2391,15 +2416,19 @@ resolve_previous_tag() {
 }
 
 # 资产地址:有版本号就用带版本号的资产名。
+# 自研发布的资产名是 openbox-<版本>-linux-<amd64|arm64>.tar.gz,没有不带版本号的稳定名,
+# 校验只有一份合并的 SHA256SUMS(两个架构各一行)。所以必须先知道版本号;
+# 还没探到版本号时三者留空,由后面的流程探到再来设置,探不到就报错。
 set_asset_urls() {
   if [ -n "$EXPECT_VERSION" ]; then
-    ASSET="open-box-${EXPECT_VERSION}-linux-${ARCH}.tar.gz"
+    ASSET="openbox-${EXPECT_VERSION}-linux-${PKG_ARCH}.tar.gz"
     ASSET_URL="https://github.com/$REPO/releases/download/${EXPECT_VERSION}/$ASSET"
+    SHA_URL="https://github.com/$REPO/releases/download/${EXPECT_VERSION}/SHA256SUMS"
   else
-    ASSET="open-box-linux-${ARCH}.tar.gz"
-    ASSET_URL="https://github.com/$REPO/releases/latest/download/$ASSET"
+    ASSET=""
+    ASSET_URL=""
+    SHA_URL=""
   fi
-  SHA_URL="$ASSET_URL.sha256"
 }
 set_asset_urls
 
@@ -2456,15 +2485,14 @@ if [ -z "$EXPECT_VERSION" ] && [ "$ROLLBACK_MODE" = "0" ]; then
     *[!A-Za-z0-9._-]*) EXPECT_VERSION="" ;;
   esac
   set_asset_urls
+  [ -n "$EXPECT_VERSION" ] || die "无法确定最新版本号(探测 GitHub Latest 失败)。请换个网络/镜像重试,或用 --mirror <前缀>、--direct 指定渠道。现有安装未改动。"
 fi
 
 if [ "$ROLLBACK_MODE" = "1" ]; then
   [ -n "$OLD_VERSION" ] || die "无法读取当前安装版本,不能自动寻找上一个 Release。"
   info "正在查找 $OLD_VERSION 的上一个 GitHub Release..."
   EXPECT_VERSION=$(resolve_previous_tag "$OLD_VERSION") || die "无法找到 $OLD_VERSION 的上一个正式 Release。"
-  ASSET="open-box-${EXPECT_VERSION}-linux-${ARCH}.tar.gz"
-  ASSET_URL="https://github.com/$REPO/releases/download/${EXPECT_VERSION}/$ASSET"
-  SHA_URL="$ASSET_URL.sha256"
+  set_asset_urls
   info "将从 $OLD_VERSION 回退到 ${EXPECT_VERSION}。"
 fi
 
@@ -2650,7 +2678,9 @@ preserve_optional_mihomo_in_stage() {
   fi
 }
 
-if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
+# 自研发布只有完整安装包,没有 components.json:默认不走按需组件升级,省得每次白探一遍
+# 清单再退回(经镜像时每个来源都要超时一次)。以后发布组件清单了,设 OPENBOX_COMPONENT_UPDATE=1。
+if [ "${OPENBOX_COMPONENT_UPDATE:-0}" = "1" ] && [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
   if prepare_go_component_update; then _COMPONENT_PREPARED=1; fi
 fi
 if [ "$_COMPONENT_PREPARED" = "0" ]; then
@@ -2659,7 +2689,8 @@ while :; do
   _dl_round=$((_dl_round + 1))
 
   STATUS_ITEM="package"
-  fetch_to_file_trusted "$SHA_URL" "$TMP_DL/$ASSET.sha256.pre" sha || die "下载校验文件失败:${SHA_URL}。现有安装未改动。"
+  fetch_to_file_trusted "$SHA_URL" "$TMP_DL/SHA256SUMS.pre" sums || die "下载校验文件失败(或其中没有 ${ASSET}):${SHA_URL}。现有安装未改动。"
+  sums_pick_asset "$TMP_DL/SHA256SUMS.pre" "$ASSET" "$TMP_DL/$ASSET.sha256.pre" || die "SHA256SUMS 里找不到 ${ASSET}。现有安装未改动。"
   _pre_sha=$(awk 'NR==1{print $1}' "$TMP_DL/$ASSET.sha256.pre" 2>/dev/null | tr 'A-F' 'a-f')
   check_cancel_and_abort
 
@@ -2673,7 +2704,8 @@ while :; do
 
   check_cancel_and_abort
 
-  fetch_to_file_trusted "$SHA_URL" "$TMP_DL/$ASSET.sha256" sha || die "下载校验文件失败:${SHA_URL}。现有安装未改动。"
+  fetch_to_file_trusted "$SHA_URL" "$TMP_DL/SHA256SUMS" sums || die "下载校验文件失败(或其中没有 ${ASSET}):${SHA_URL}。现有安装未改动。"
+  sums_pick_asset "$TMP_DL/SHA256SUMS" "$ASSET" "$TMP_DL/$ASSET.sha256" || die "SHA256SUMS 里找不到 ${ASSET}。现有安装未改动。"
 
   check_cancel_and_abort
 
