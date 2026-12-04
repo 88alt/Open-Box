@@ -16,6 +16,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strconv"
 	"strings"
 	"sync"
@@ -103,6 +104,9 @@ func NewManager(st *store.Store, opts ...Option) (*Manager, error) {
 			return nil, errors.New("auth: 数据文件内容不完整,拒绝启动(请检查或删除 auth.json 后重新设置密码)")
 		}
 		m.st = &state{hash: rec.PasswordHash, secret: secret}
+	} else if err := m.adoptPanelPassword(); err != nil {
+		// 官方那两行读不出来时不让面板起不来,但也不能悄悄当成「没设密码」而不留痕
+		slog.Warn("读取官方面板保存的访问密码失败,按未设置处理", "err", err)
 	}
 	return m, nil
 }
@@ -181,6 +185,11 @@ func (m *Manager) Reset() error {
 	if err := m.store.Delete(storeName); err != nil {
 		return err
 	}
+	// 官方面板那两行也要删:只删本地哈希的话,重启时会按官方密码把哈希重建回来,
+	// 等于没恢复出厂。
+	if err := m.clearPanelPassword(); err != nil {
+		return err
+	}
 	m.mu.Lock()
 	m.st = nil
 	m.mu.Unlock()
@@ -220,6 +229,9 @@ func (m *Manager) checkPassword(st *state, password, clientKey string) error {
 }
 
 // persist 生成新哈希和新会话密钥,先落盘再换内存状态。
+//
+// 顺序是「先写官方面板那两行原文,再写本地的哈希」:万一第二步失败,启动时的
+// adoptPanelPassword 还能按官方密码重建哈希,用户不会变成「既登不进去、LuCI 又显示旧密码」。
 func (m *Manager) persist(password string) (*state, error) {
 	hash, err := hashPassword(password, m.iterations)
 	if err != nil {
@@ -228,6 +240,9 @@ func (m *Manager) persist(password string) (*state, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
 		return nil, err
+	}
+	if err := m.mirrorPanelPassword(password); err != nil {
+		return nil, fmt.Errorf("auth: 写入面板密码失败: %w", err)
 	}
 	rec := record{PasswordHash: hash, SessionSecret: base64.StdEncoding.EncodeToString(secret), UpdatedAt: m.now().Unix()}
 	if err := m.store.Save(storeName, rec); err != nil {

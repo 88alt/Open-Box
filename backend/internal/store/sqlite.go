@@ -381,6 +381,64 @@ func sqlDeleteKey(dir, key string) error {
 	})
 }
 
+// sqlGetRawKey 按完整 key 读一行原始 value(不解析 JSON、不加前缀)。没有这行返回 ("", false, nil)。
+func sqlGetRawKey(dir, key string) (string, bool, error) {
+	var raw string
+	err := withDB(dir, func(db *sql.DB) error {
+		return db.QueryRow(`SELECT value FROM app_storage WHERE key = ?`, key).Scan(&raw)
+	})
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("store: 读 %s 失败: %w", key, err)
+	}
+	return raw, true, nil
+}
+
+// sqlPutRawKey 写一行完整 key 的原始 value(不做 JSON 编码)。
+// 官方的面板设置就是裸字符串(config/theme-mode 存 light,不是 "light"),密码也一样。
+func sqlPutRawKey(dir, key, value string) error {
+	return withDB(dir, func(db *sql.DB) error {
+		_, err := db.Exec(`INSERT INTO app_storage(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)
+			ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP`, key, value)
+		return err
+	})
+}
+
+// ReadSettingFromFile 只读一条原样 key 的行,直接按库文件路径打开。
+//
+// 给命令行工具(`openbox-panel password <db>`)用:不建目录、不建表、不改任何东西。
+// 库文件不存在按「没有这行」处理(首次安装时还没建库)。
+func ReadSettingFromFile(dbPath, key string) (string, bool, error) {
+	st, err := os.Stat(dbPath)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return "", false, nil
+		}
+		return "", false, fmt.Errorf("store: 读 %s 失败: %w", dbPath, err)
+	}
+	if st.IsDir() {
+		return "", false, fmt.Errorf("store: %s 是目录,不是库文件", dbPath)
+	}
+	dsn := "file:" + dbPath + "?_pragma=busy_timeout(5000)"
+	db, err := sql.Open("sqlite", dsn)
+	if err != nil {
+		return "", false, fmt.Errorf("store: 打开 %s 失败: %w", dbPath, err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(1)
+	var raw string
+	err = db.QueryRow(`SELECT value FROM app_storage WHERE key = ?`, key).Scan(&raw)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, fmt.Errorf("store: 读 %s 失败: %w", key, err)
+	}
+	return raw, true, nil
+}
+
 // sqlSaveIfAbsent 只在 key 不存在时写入,已有内容一律不动(官方数据优先)。
 // 返回是否真的写进去了。
 //

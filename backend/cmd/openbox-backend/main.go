@@ -174,6 +174,15 @@ func run(args []string) int {
 		fmt.Println("openbox-panel", version)
 		return 0
 	}
+	// password 子命令:与上游面板同一个契约。两个调用方:
+	//   openwrt/bin/open-box 的 read_password → `bin/openbox-panel password <db>`
+	//   LuCI 页面「查看密码」→ fs.exec 调上面的命令行
+	// 退出码也是契约的一部分:0 = stdout 就是密码原文;3 = 还没设置过;其它 = 读不了。
+	// 上游那套是 Node 的 access-password-cli.mjs,自研版没有 Node,必须自己实现,
+	// 否则 LuCI 永远显示「读不到密码(面板数据库不在,或 Node 运行时不可用)」。
+	if len(args) >= 1 && args[0] == "password" {
+		return runPassword(args[1:])
+	}
 	cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "参数错误:", err)
@@ -323,6 +332,50 @@ func (r dnsReverter) BeforeKernelStop(ctx context.Context) error {
 // scripts/update.sh 升级完面板后,若升级前内核在跑,会调一次它,让内核按新版本
 // 重新生成配置并起来(update.sh:2899)。上游面板有这个子命令,main 改名成
 // openbox-panel 之后也必须提供,否则升级内核不会被自动拉起。
+// runPassword 实现 `openbox-panel password <db>`,给 LuCI 的「查看密码」用。
+//
+// 与上游 access-password-cli.mjs 同一个契约:
+//   - 退出码 0:stdout 是密码原文(一行)
+//   - 退出码 3:还没设置过密码(LuCI 提示「首次打开面板时设置」)
+//   - 其它:读不了(库不在、权限不对、表不存在等),stderr 给一句原因
+//
+// 参数允许是库文件本身,也允许是数据目录(会拼上 openbox.sqlite);没给就看
+// ZASHBOARD_DB_PATH(init 脚本给面板设的就是它)。
+func runPassword(args []string) int {
+	db := ""
+	if len(args) > 0 {
+		db = args[0]
+	}
+	if db == "" {
+		db = os.Getenv("ZASHBOARD_DB_PATH")
+	}
+	if db == "" {
+		fmt.Fprintln(os.Stderr, "用法: openbox-panel password <openbox.sqlite>")
+		return 1
+	}
+	if st, err := os.Stat(db); err == nil && st.IsDir() {
+		db = filepath.Join(db, store.DBFileName)
+	}
+	if _, err := os.Stat(db); err != nil {
+		// 库还没建:没设置过,而不是「读不了」
+		if os.IsNotExist(err) {
+			return 3
+		}
+		fmt.Fprintln(os.Stderr, "读取面板密码失败:", err)
+		return 1
+	}
+	pw, ok, err := auth.PasswordFromDB(db)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读取面板密码失败:", err)
+		return 1
+	}
+	if !ok {
+		return 3
+	}
+	fmt.Println(pw)
+	return 0
+}
+
 // runDeploy 实现 `openbox-panel deploy [sing-box|mihomo]`。
 //
 // 调用方与输出契约见 run() 里那个分支的注释。要点:

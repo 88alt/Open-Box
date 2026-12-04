@@ -134,6 +134,22 @@ func (s *Store) RawUpdatedAt(prefix string) (map[string]string, error) {
 	return sqlRawUpdatedAt(s.dir, prefix)
 }
 
+// SettingRaw 读一条原样 key 的行(不带 openbox/ 前缀、不做 JSON 处理)。没有这行返回 ("", false, nil)。
+// 用于与官方面板共用的设置行:config/access-password 这类值官方就是裸字符串。
+func (s *Store) SettingRaw(key string) (string, bool, error) {
+	return sqlGetRawKey(s.dir, key)
+}
+
+// PutSettingRaw 写一条原样 key 的行(值原样存,不加引号、不做 JSON 编码)。
+func (s *Store) PutSettingRaw(key, value string) error {
+	return sqlPutRawKey(s.dir, key, value)
+}
+
+// DeleteSettingRaw 删一条原样 key 的行;不存在不算错误。
+func (s *Store) DeleteSettingRaw(key string) error {
+	return sqlDeleteKey(s.dir, key)
+}
+
 // Delete 删除 name;不存在不算错误。
 func (s *Store) Delete(name string) error {
 	l, err := s.lock(name)
