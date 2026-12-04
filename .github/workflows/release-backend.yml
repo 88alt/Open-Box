@@ -185,7 +185,11 @@ jobs:
           # 下没有后缀的、debian/bin 与 debian/shim 下的。曾经只列了 openwrt 两项,
           # 漏掉 debian/ 和 compat/node,所以那一批一直是 CRLF 也没人发现。
           for _f in $(tar -tzf pkg/*.tar.gz | grep -E '(^|/)(openwrt/bin/[^/]+|openwrt/bin/compat/[^/]+|openwrt/initd/[^/]+|debian/bin/[^/]+|debian/shim/[^/]+|[^/]+\.sh)$'); do
-            if tar -xzOf pkg/*.tar.gz "$_f" | grep -qU $'\r'; then
+            # 只查文本文件:openwrt/bin/compat/ 下还有 libobmadvise-*.so 这类 ELF 二进制,
+            # 里面出现 0x0D 字节是正常的,不是换行问题(2026-12-04 因此误判、整个发布被拦)。
+            # 含 NUL 字节的当二进制跳过(脚本里不会有 NUL)。
+            _nul="$(tar -xzOf pkg/*.tar.gz "$_f" | LC_ALL=C tr -cd '\000' | wc -c)"
+            if [ "$_nul" -eq 0 ] && tar -xzOf pkg/*.tar.gz "$_f" | grep -qU $'\r'; then
               _crlf_bad="$_crlf_bad $_f"
             fi
           done
