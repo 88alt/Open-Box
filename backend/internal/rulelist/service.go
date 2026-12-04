@@ -24,10 +24,11 @@ type cached struct {
 // Service 带一个很小的内存缓存:前端搜索框边打边搜,每次按键都会带同一个链接请求预览,
 // 不能每次都重新下载整份名单。
 type Service struct {
-	fetch Fetcher
-	now   func() time.Time
-	mu    sync.Mutex
-	cache map[string]cached
+	fetch  Fetcher
+	decode Decoder // 二进制名单(.srs / .mrs)的解码;nil = 不支持,照旧报 ErrBinary
+	now    func() time.Time
+	mu     sync.Mutex
+	cache  map[string]cached
 }
 
 // NewService 创建服务。fetch 为 nil 时用 Fetch。
@@ -37,6 +38,26 @@ func NewService(fetch Fetcher) *Service {
 		fetch = func(ctx context.Context, u string) ([]byte, error) { return Fetch(ctx, client, u) }
 	}
 	return &Service{fetch: fetch, now: time.Now, cache: map[string]cached{}}
+}
+
+// WithDecoder 给服务装上二进制名单的解码器(见 binary.go),返回自己便于链式创建。
+// 装上之后,链接指向 .srs / .mrs 时先解码成文本再解析;没装或解码器不认的仍报 ErrBinary。
+func (s *Service) WithDecoder(d Decoder) *Service {
+	s.decode = d
+	return s
+}
+
+// decodeBinary 在内容是二进制名单且装了解码器时解成文本,其余原样返回。
+func (s *Service) decodeBinary(ctx context.Context, body []byte) ([]byte, error) {
+	kind := DetectBinary(body)
+	if kind == BinaryNone || s.decode == nil {
+		return body, nil
+	}
+	text, err := s.decode(ctx, kind, body)
+	if err != nil {
+		return nil, err
+	}
+	return text, nil
 }
 
 // Load 返回链接对应的解析结果(60 秒内同一链接走缓存)。
@@ -56,6 +77,9 @@ func (s *Service) Reload(ctx context.Context, rawURL string) (*Result, error) {
 func (s *Service) LoadRaw(ctx context.Context, rawURL string) (string, error) {
 	body, err := s.fetch(ctx, rawURL)
 	if err != nil {
+		return "", err
+	}
+	if body, err = s.decodeBinary(ctx, body); err != nil {
 		return "", err
 	}
 	if looksBinary(body) {
@@ -80,6 +104,9 @@ func (s *Service) load(ctx context.Context, rawURL string, force bool) (*Result,
 
 	body, err := s.fetch(ctx, rawURL)
 	if err != nil {
+		return nil, err
+	}
+	if body, err = s.decodeBinary(ctx, body); err != nil {
 		return nil, err
 	}
 	res, err := Parse(body)

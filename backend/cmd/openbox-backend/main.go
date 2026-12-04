@@ -879,7 +879,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Sharing: &nodesharing.Service{IsPublic: regiondetect.Public}})
 
 	// 规则集链接服务共用一份(含 60 秒内存缓存):规则集预览和「域名穿透」都会拉同一批链接
-	lists := rulelist.NewService(nil)
+	lists := rulelist.NewService(nil).WithDecoder(rulelist.ExecDecoder(cfg.SingBox, cfg.Mihomo, probeDir))
 	// 随包规则库(只读):按分类名查条目时交给 sing-box 解码;临时文件放在上面建好的 tmp 里
 	geoLib := geodata.New(cfg.GeoDir, cfg.SingBox, probeDir)
 	// 规则集链接「立即更新」:只对一个链接重拉重编 .srs(目录与配置生成用的规则集目录一致),不重启、不部署

@@ -7,7 +7,8 @@
 //   - 裸写法:`+.example.com` / `.example.com` / `*.example.com` = 域名后缀,`example.com` = 完整域名,
 //     `1.2.3.0/24`、`1.2.3.4`、IPv6 = IP 段(单个地址补 /32 或 /128)。
 //
-// 二进制名单(mihomo .mrs、sing-box .srs)不支持:解压 / 解码需要额外依赖,先明确报错。
+// 二进制名单(mihomo .mrs、sing-box .srs):Parse 本身只认文本;Service 装了 Decoder(见 binary.go,
+// 交给已安装的 sing-box / mihomo 解码成上面这些文本行)就能处理,没装的仍明确报 ErrBinary。
 package rulelist
 
 import (
