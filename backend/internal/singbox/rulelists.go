@@ -2,7 +2,9 @@ package singbox
 
 import (
 	"context"
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -132,6 +134,16 @@ func (l ListFiles) syncOne(ctx context.Context, u, tag string, rep *ListReport, 
 	domPath := filepath.Join(l.Dir, tag+".srs")
 	ipPath := filepath.Join(l.Dir, tag+"-ip.srs")
 	fallback := func(reason string) {
+		// 沿用旧文件前先验明正身:早先版本(或上游 Node 版)把域名和 IP 混编在同一份 list-<hash>.srs 里,
+		// 沿用它就会被当成纯域名集引用进 DNS 规则,sing-box 1.14 起直接 FATAL:
+		//   validate dns rule[N]: Legacy Address Filter Fields in DNS rules is deprecated
+		// 域名那份里查出 ip_cidr 就删掉不用(换成「没有这份」),宁可这条名单暂时不生效,也不能让内核起不来。
+		if hasSRS(domPath) && srsHasIPCIDR(ctx, l.SingBox, domPath) {
+			if os.Remove(domPath) == nil {
+				rep.Pruned = append(rep.Pruned, domPath)
+			}
+			reason += "(旧的域名文件里混有 IP 规则,已弃用)"
+		}
 		d, i := hasSRS(domPath), hasSRS(ipPath)
 		if d || i {
 			rep.Shapes[tag] = ListShape{Domain: d, IP: i}
@@ -307,4 +319,60 @@ func (b ListedBuilder) Build(ctx context.Context) (*Built, error) {
 		}
 	}
 	return built, nil
+}
+
+// srsHasIPCIDR 判断一份已编好的 .srs 里有没有 ip_cidr 类条件(含嵌套的 logical 规则)。
+// 靠 `sing-box rule-set decompile` 还原源码后查字段名;找不到 sing-box、解不开时按「没有」处理——
+// 那种情况下本来也编不了新文件、起不了 sing-box 内核,不在这里多拦一道。
+func srsHasIPCIDR(ctx context.Context, singBox, path string) bool {
+	bin := singBox
+	if bin == "" {
+		bin = "sing-box"
+	}
+	exe, err := exec.LookPath(bin)
+	if err != nil {
+		return false
+	}
+	dir, err := os.MkdirTemp(filepath.Dir(path), ".inspect-*")
+	if err != nil {
+		return false
+	}
+	defer os.RemoveAll(dir)
+	out := filepath.Join(dir, "out.json")
+	cctx, cancel := context.WithTimeout(ctx, compileTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(cctx, exe, "rule-set", "decompile", "--output", out, path)
+	if err := cmd.Run(); err != nil {
+		return false
+	}
+	raw, err := os.ReadFile(out)
+	if err != nil {
+		return false
+	}
+	var doc struct {
+		Rules []json.RawMessage `json:"rules"`
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return false
+	}
+	var walk func(rules []json.RawMessage) bool
+	walk = func(rules []json.RawMessage) bool {
+		for _, r := range rules {
+			var m map[string]json.RawMessage
+			if json.Unmarshal(r, &m) != nil {
+				continue
+			}
+			for _, k := range []string{"ip_cidr", "source_ip_cidr", "ip_is_private", "ip_accept_any"} {
+				if _, ok := m[k]; ok {
+					return true
+				}
+			}
+			var sub []json.RawMessage
+			if json.Unmarshal(m["rules"], &sub) == nil && walk(sub) {
+				return true
+			}
+		}
+		return false
+	}
+	return walk(doc.Rules)
 }

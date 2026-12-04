@@ -352,3 +352,31 @@ func TestListedBuilderReportsIssue(t *testing.T) {
 		}
 	}
 }
+
+// 旧版本把域名和 IP 混编在同一份 list-<hash>.srs 里;拉取失败时不能把它当纯域名集沿用,
+// 否则被引用进 DNS 规则,sing-box 1.14 起 FATAL: Legacy Address Filter Fields。
+func TestSyncFailureDropsStaleMixedDomainFile(t *testing.T) {
+	bin, err := exec.LookPath("sing-box")
+	if err != nil {
+		t.Skip("没有 sing-box,跳过")
+	}
+	dir := t.TempDir()
+	const u = "https://e.com/mixed.list"
+	tag := policyentries.ListTagForURL(u)
+	ctx := context.Background()
+	mixed := []byte(`{"version":3,"rules":[{"domain_suffix":["a.com"],"ip_cidr":["9.9.9.0/24"]}]}`)
+	if _, err := compileSRS(ctx, bin, filepath.Join(dir, tag+".srs"), mixed, tag+".srs"); err != nil {
+		t.Fatal(err)
+	}
+	ld := &fakeLoader{errs: map[string]error{u: errors.New("连接超时")}}
+	rep, err := ListFiles{Rules: ld, SingBox: bin, Dir: dir}.Sync(ctx, []string{u})
+	if err != nil || len(rep.Issues) != 1 || rep.Issues[0].UsedOld {
+		t.Fatalf("rep=%+v err=%v", rep, err)
+	}
+	if _, has := rep.Shapes[tag]; has {
+		t.Fatalf("混编的旧文件不该留下形状: %+v", rep.Shapes)
+	}
+	if _, err := os.Stat(filepath.Join(dir, tag+".srs")); !os.IsNotExist(err) {
+		t.Fatalf("混编的旧文件应被删掉: %v", err)
+	}
+}
