@@ -140,11 +140,21 @@ jobs:
       # --geodata-build:下载规则库源码(校验 sha256)并用刚编好的 sing-box 编成 .srs 随包。
       # versions.env 的 INCLUDE_GEODATA=1 时,这一步缺了会在 build-package.sh 里直接失败。
       - name: Build package
+        # pipefail:没有它 `... | tee` 的退出码永远是 tee 的 0,脚本 die 了这一步也是绿的。
+        shell: bash
         run: |
-          set -eu
+          set -o pipefail
           sh backend/packaging/build-package.sh '${{ matrix.arch }}' pkg \
             --version '${{ needs.prepare.outputs.version }}' \
-            --geodata-build
+            --geodata-build 2>&1 | tee /tmp/package-${{ matrix.arch }}.log
+      # 打包脚本 set -eu,中途 die 就直接退出;把完整输出留下来才看得到是哪一步、报了什么。
+      - name: Upload package log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-${{ matrix.arch }}-log
+          path: /tmp/package-${{ matrix.arch }}.log
+          if-no-files-found: warn
 
       - name: Show what got built
         run: |
