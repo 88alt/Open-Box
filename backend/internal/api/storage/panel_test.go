@@ -2,6 +2,8 @@ package storage
 
 import (
 	"context"
+	"database/sql"
+	"path/filepath"
 	"testing"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
@@ -151,25 +153,60 @@ func TestSettingsAreOneRowPerKeyLikeOfficial(t *testing.T) {
 	}
 }
 
-// main 早期的聚合行 openbox/web-settings:读的时候并进 config/* 行并删掉。
+// main 早期的聚合行 openbox/web-settings:读的时候并进 config/* 行并删掉,同名键按 updated_at 取较新的。
 func TestLegacyAggregateSettingsMigrate(t *testing.T) {
-	st, _ := store.Open(t.TempDir())
-	t.Cleanup(func() { _ = st.Close() })
-	if err := st.Save(legacySettingsName, settingsFile{Entries: map[string]string{"config/theme": "dark", "config/lang": "zh"}}); err != nil {
+	const old, newer = "2026-01-01 00:00:00", "2026-06-01 00:00:00"
+	cases := []struct {
+		name            string
+		rowAt, legacyAt string
+		want            string
+	}{
+		{"聚合行较新(在自研版改过)", old, newer, "dark"},
+		{"config 行较新(之后切回官方版改过)", newer, old, "light"},
+		{"时间相同用聚合行", old, old, "dark"},
+		{"config 行时间读不懂用聚合行", "?", old, "dark"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			st, _ := store.Open(dir)
+			t.Cleanup(func() { _ = st.Close() })
+			if err := st.Save(legacySettingsName, settingsFile{Entries: map[string]string{"config/theme": "dark", "config/lang": "zh"}}); err != nil {
+				t.Fatal(err)
+			}
+			if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{"config/theme": "light", "config/only-official": "1"}, nil); err != nil {
+				t.Fatal(err)
+			}
+			setUpdatedAt(t, dir, "config/theme", c.rowAt)
+			setUpdatedAt(t, dir, legacySettingsKey, c.legacyAt)
+			got, err := loadSettings(st)
+			if err != nil || len(got) != 3 || got["config/theme"] != c.want || got["config/lang"] != "zh" || got["config/only-official"] != "1" {
+				t.Fatalf("迁移结果不对,theme 应为 %s: %v %v", c.want, got, err)
+			}
+			if found, _ := st.Load(legacySettingsName, &settingsFile{}); found {
+				t.Fatal("聚合行迁完应删掉")
+			}
+			rows, _ := st.RawList(managedPrefix)
+			if len(rows) != 3 || rows["config/theme"] != c.want {
+				t.Fatalf("库里的 config/* 行不对: %v", rows)
+			}
+		})
+	}
+}
+
+// setUpdatedAt 直接改库里某一行的 updated_at,用来摆出「哪边较新」。
+func setUpdatedAt(t *testing.T, dir, key, at string) {
+	t.Helper()
+	db, err := sql.Open("sqlite", "file:"+filepath.Join(dir, store.DBFileName))
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{"config/lang": "en"}, nil); err != nil {
+	defer db.Close()
+	res, err := db.Exec(`UPDATE app_storage SET updated_at = ? WHERE key = ?`, at, key)
+	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := loadSettings(st)
-	if err != nil || len(got) != 2 || got["config/theme"] != "dark" || got["config/lang"] != "en" {
-		t.Fatalf("迁移结果不对(同名以 config/* 行为准): %v %v", got, err)
-	}
-	if found, _ := st.Load(legacySettingsName, &settingsFile{}); found {
-		t.Fatal("聚合行迁完应删掉")
-	}
-	rows, _ := st.RawList(managedPrefix)
-	if len(rows) != 2 {
-		t.Fatalf("库里应是两行 config/*: %v", rows)
+	if n, _ := res.RowsAffected(); n != 1 {
+		t.Fatalf("没有改到 %s 这一行", key)
 	}
 }

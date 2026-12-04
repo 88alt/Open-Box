@@ -128,6 +128,12 @@ func (s *Store) ReplaceRawPrefix(prefix string, rows map[string]string, keep fun
 	return sqlReplaceRawPrefix(s.dir, prefix, rows, keep)
 }
 
+// RawUpdatedAt 只读地列出库里 key 以 prefix 开头的行各自的 updated_at(原样的 key 和时间文本)。
+// 用于比较两份数据哪一份更新(面板设置聚合行的迁移)。
+func (s *Store) RawUpdatedAt(prefix string) (map[string]string, error) {
+	return sqlRawUpdatedAt(s.dir, prefix)
+}
+
 // Delete 删除 name;不存在不算错误。
 func (s *Store) Delete(name string) error {
 	l, err := s.lock(name)

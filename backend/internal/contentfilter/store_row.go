@@ -183,6 +183,10 @@ func (f file) MarshalJSON() ([]byte, error) {
 			}
 			put("rules", rules)
 			put("scripts", scripts)
+		} else {
+			// 只有原文、没有结构化结果的旧数据:计数没法从 rules 重算,原样存下来
+			put("ruleCount", set.RuleCount)
+			put("scriptCount", set.ScriptCount)
 		}
 		hasSkip := false
 		for _, k := range skippedKeys {

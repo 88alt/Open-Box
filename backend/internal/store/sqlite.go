@@ -410,6 +410,31 @@ func sqlSaveIfAbsent(dir, name string, v any) (bool, error) {
 	return n > 0, nil
 }
 
+// sqlRawUpdatedAt 列出 key 以 prefix 开头的行的 updated_at,原样返回文本。
+func sqlRawUpdatedAt(dir, prefix string) (map[string]string, error) {
+	out := map[string]string{}
+	err := withDB(dir, func(db *sql.DB) error {
+		rows, err := db.Query(
+			`SELECT key, updated_at FROM app_storage WHERE substr(key, 1, length(?)) = ?`, prefix, prefix)
+		if err != nil {
+			return err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var k, at string
+			if err := rows.Scan(&k, &at); err != nil {
+				return err
+			}
+			out[k] = at
+		}
+		return rows.Err()
+	})
+	if err != nil {
+		return nil, fmt.Errorf("store: 读取 %s 开头行的时间失败: %w", prefix, err)
+	}
+	return out, nil
+}
+
 // sqlReplaceRawPrefix 在一个事务里让 key 以 prefix 开头的行恰好等于 rows(key、value 都原样,不加 openbox/ 前缀):
 // rows 里没有的行删掉(keep 返回 true 的除外),有的写入,值没变的不动。
 //

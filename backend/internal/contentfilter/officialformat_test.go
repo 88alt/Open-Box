@@ -127,6 +127,28 @@ func TestMigrateLegacyFiles(t *testing.T) {
 	}
 }
 
+// 旧数据只有 <id>.txt、没有结构化结果:写回后原有计数不能归零。
+func TestTextOnlyLegacyKeepsCounts(t *testing.T) {
+	e := newEnv(t)
+	if err := os.MkdirAll(e.dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(e.dir, "old1.txt"), []byte("[URL Rewrite]\n^https://a\\.com/ reject\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	legacy := map[string]any{"sets": []map[string]any{{"id": "old1", "name": "旧", "dialect": "surge", "enabled": false, "ruleCount": 3, "scriptCount": 2}}}
+	if err := e.st.Save(fileName, legacy); err != nil {
+		t.Fatal(err)
+	}
+	// 连写两次:第二次读到的已经是迁进库里的行
+	for _, on := range []bool{true, false} {
+		l, err := e.svc.SetEnabled(ctx(), "old1", on)
+		if err != nil || len(l.Sets) != 1 || l.Sets[0].RuleCount != 3 || l.Sets[0].ScriptCount != 2 {
+			t.Fatalf("计数丢了: %+v %v", l.Sets, err)
+		}
+	}
+}
+
 // main 早期写的对象格式 {"sets":[...]} 仍然要能读。
 func TestLoadLegacyObjectFormat(t *testing.T) {
 	e := newEnv(t)
