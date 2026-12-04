@@ -74,7 +74,7 @@ func tcpAddr(in Input) string {
 // probeTCP 做一次 TCP 探测。connectTo 非空时连这个 IP(含义同 probeHTTP:像终端拿到 DNS 答案后那样),
 // 否则连 in.Target(域名由内核自己解析并路由)。耗时是「连到面板入站 + 内核连上目标」。
 func (s *Service) probeTCP(ctx context.Context, in Input, connectTo string) *probed {
-	p := &probed{}
+	p := s.newProbed(ctx)
 	port := in.Port
 	if port == 0 {
 		port = defaultTCPPort
@@ -99,7 +99,7 @@ func (s *Service) probeTCP(ctx context.Context, in Input, connectTo string) *pro
 	stop := context.AfterFunc(ctx, func() { _ = c.Close() })
 	p.closers = append(p.closers, func() { stop() })
 	if ta, ok := c.LocalAddr().(*net.TCPAddr); ok {
-		p.port = strconv.Itoa(ta.Port)
+		p.setPort(strconv.Itoa(ta.Port))
 	}
 	if dl, ok := ctx.Deadline(); ok {
 		_ = c.SetDeadline(dl)
@@ -116,7 +116,7 @@ func (s *Service) probeTCP(ctx context.Context, in Input, connectTo string) *pro
 	}
 	// 内核把入站自己的地址填在 BND.ADDR 上,说明它是先应答后连(mihomo),0x00 不算证据,要再确认一次(见包注释)。
 	if sameEndpoint(conn.boundHost, conn.boundPort, s.proxyAddr()) {
-		if err := s.confirmEstablished(ctx, c, p.port); err != nil {
+		if err := s.confirmEstablished(ctx, c, p.portValue()); err != nil {
 			if cerr := ctx.Err(); cerr != nil {
 				err = cerr
 			}

@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -208,10 +209,10 @@ func TestTCPFailureCodes(t *testing.T) {
 	} {
 		f := newFakeSocks(t)
 		f.rep = c.rep
-		called := false
+		var called atomic.Bool
 		s := &Service{ProxyAddr: f.addr(), Timeout: 2 * time.Second,
 			Snapshot: func(context.Context) (singbox.KernelSnapshot, error) {
-				called = true
+				called.Store(true)
 				return singbox.KernelSnapshot{}, nil
 			}}
 		res, err := s.Run(context.Background(), Input{Target: "1.2.3.4", Port: 22, Method: "TCP"})
@@ -221,9 +222,48 @@ func TestTCPFailureCodes(t *testing.T) {
 		if res.Exit.OK || res.Exit.MS != nil || !strings.Contains(res.Exit.Error, c.want) || !strings.HasPrefix(res.Exit.Error, "内核") {
 			t.Errorf("应答码 %d:%+v", c.rep, res.Exit)
 		}
-		if called {
-			t.Errorf("应答码 %d:没连上不该读连接表", c.rep)
+		// 失败也要读一次连接表:内核报错前那条连接可能已经在表里出现过,那是「命中哪条规则、准备走哪条线」的唯一证据。
+		if !called.Load() {
+			t.Errorf("应答码 %d:失败时也要读连接表留证据", c.rep)
 		}
+		if len(res.Exit.Chains) != 0 {
+			t.Errorf("应答码 %d:表里没有这条连接不该编出线路: %+v", c.rep, res.Exit)
+		}
+	}
+}
+
+// TestTCPFailureKeepsRouteEvidence:内核拒绝了连接,但它在拒绝前已经为这条连接选过出口
+// (典型是被墙 / 目标重置)。这条连接几秒后就会从表里消失,所以必须在探测过程中采到,
+// 失败时也要如实报出「命中了哪条规则、走了哪条线」。
+func TestTCPFailureKeepsRouteEvidence(t *testing.T) {
+	f := newFakeSocks(t)
+	f.rep = 0x05 // 内核报告目标拒绝了连接
+	s := &Service{ProxyAddr: f.addr(), Timeout: 3 * time.Second,
+		Snapshot: func(context.Context) (singbox.KernelSnapshot, error) {
+			port := f.lastPort()
+			if port == "" {
+				return singbox.KernelSnapshot{}, nil
+			}
+			return singbox.KernelSnapshot{
+				DirectTags: []string{"direct"},
+				Conns: []singbox.KernelConn{{
+					ID: "c1", Chains: []string{"台湾03-AnyTLS", "海外"}, Rule: "rule_set=geosite-gfw",
+					RulePayload: "geosite-gfw", DestIP: "149.154.167.99", Source: "127.0.0.1", SourcePort: port,
+				}},
+			}, nil
+		}}
+	res, err := s.Run(context.Background(), Input{Target: "149.154.167.99", Port: 443, Method: "TCP"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Exit.OK || !strings.Contains(res.Exit.Error, "拒绝") {
+		t.Fatalf("应当是连接被拒: %+v", res.Exit)
+	}
+	if len(res.Exit.Chains) == 0 || res.Exit.Rule != "rule_set=geosite-gfw" || res.Exit.DestinationIP != "149.154.167.99" {
+		t.Errorf("失败时也要带线路证据: %+v", res.Exit)
+	}
+	if res.Exit.NotSeen {
+		t.Errorf("采到了连接就不该报 notSeen: %+v", res.Exit)
 	}
 }
 

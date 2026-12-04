@@ -23,6 +23,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
@@ -281,9 +282,11 @@ func (s *Service) Run(ctx context.Context, in Input) (*Result, error) {
 	res.Exit.OK, res.Exit.Status, res.Exit.MS, res.Exit.Challenge = probed.ok, probed.status, probed.ms, probed.challenge
 	if probed.err != nil {
 		res.Exit.Error = s.describeErr(probed.err)
-	} else {
-		s.fillRoute(ctx, &res.Exit, probed.port)
 	}
+	// 线路证据失败时也要填:失败前采到的那条连接说明「命中了哪条规则、准备走哪条线」,
+	// 恰恰是排障最需要的东西。以前这里只在成功分支里填,失败一律「无法判定」。
+	conn, direct := probed.stopWatch()
+	s.fillRoute(ctx, &res.Exit, probed.portValue(), conn, direct)
 	// AAAA 再访问与上面主探测的成败无关:v4 不通时 v6 的结果恰恰是用户想看的
 	res.Exit6 = s.probeExit6(ctx, in, res.Resolve)
 	if ctx.Err() != nil {
@@ -307,6 +310,45 @@ type probed struct {
 	port      string // 连到面板入站的本地端口,认线路用
 	err       error
 	closers   []func()
+
+	svc   *Service        // 用它的控制接口采样(可为 nil,服务本身不会)
+	ctx   context.Context // 探测的上下文,采样跟着它退出
+	mu    sync.Mutex
+	watch *connWatch
+}
+
+// newProbed 建一个探测结果。svc / ctx 只给连接表采样用。
+func (s *Service) newProbed(ctx context.Context) *probed {
+	return &probed{svc: s, ctx: ctx}
+}
+
+// setPort 记下连面板入站用的本地端口,并在第一次拿到端口时开始采样连接表。
+// 端口由各探测方式在隧道/套接字建立后立刻给出:HTTP 在 DialContext 里,TLS / TCP 在建连后。
+func (p *probed) setPort(port string) {
+	if port == "" {
+		return
+	}
+	p.mu.Lock()
+	p.port = port
+	if p.watch == nil && p.svc != nil {
+		p.watch = startConnWatch(p.ctx, p.svc.Snapshot, p.portValue)
+	}
+	p.mu.Unlock()
+}
+
+func (p *probed) portValue() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.port
+}
+
+// stopWatch 停掉采样并取回证据(没开始或没采到都返回 nil)。
+func (p *probed) stopWatch() (*singbox.KernelConn, []string) {
+	p.mu.Lock()
+	w := p.watch
+	p.watch = nil
+	p.mu.Unlock()
+	return w.Close()
 }
 
 func (p *probed) close() {
@@ -323,12 +365,12 @@ func millis(d time.Duration) *int {
 // probeHTTP 发一次 GET 或 HEAD。证书校验照常(校验失败就是失败);3xx 不跟随,拿到什么状态码报什么。
 // connectTo 非空时,隧道连的是这个 IP(端口不变),请求的 Host、TLS 的 SNI 和证书校验仍然用域名,像终端拿到 DNS 答案后那样。
 func (s *Service) probeHTTP(ctx context.Context, in Input, connectTo string) *probed {
-	p := &probed{}
+	p := s.newProbed(ctx)
 	tr := &http.Transport{
 		DialContext: func(ctx context.Context, _, addr string) (net.Conn, error) {
 			c, port, err := sitelatency.DialTunnel(ctx, s.proxyAddr(), s.timeout(), withConnectTo(addr, connectTo))
 			if err == nil {
-				p.port = port
+				p.setPort(port)
 			}
 			return c, err
 		},
@@ -372,7 +414,7 @@ func (s *Service) probeHTTP(ctx context.Context, in Input, connectTo string) *pr
 // (只测连通与握手);目标是域名时照常校验。
 // connectTo 的含义同 probeHTTP:只换连接的地址,SNI 和证书校验仍用域名。
 func (s *Service) probeTLS(ctx context.Context, in Input, connectTo string) *probed {
-	p := &probed{}
+	p := s.newProbed(ctx)
 	port := in.Port
 	if port == 0 {
 		port = 443
@@ -384,7 +426,7 @@ func (s *Service) probeTLS(ctx context.Context, in Input, connectTo string) *pro
 		p.err = err
 		return p
 	}
-	p.port = lport
+	p.setPort(lport)
 	p.closers = append(p.closers, func() { _ = c.Close() })
 	cfg := &tls.Config{MinVersion: tls.VersionTLS12}
 	if s.TLSConfig != nil {
@@ -409,10 +451,17 @@ func (s *Service) probeTLS(ctx context.Context, in Input, connectTo string) *pro
 	return p
 }
 
-// fillRoute 读一次连接快照,按本地端口认出这次探测的那条连接,填线路、规则、目标 IP。认不出不算失败。
-func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string) {
+// fillRoute 填线路、规则、目标 IP。conn 是探测过程中采到的证据(可能为空),空才现读一次连接表。
+// 认不出不算失败:成功路径记 notSeen,失败路径保持空(错误本身已经说明了问题)。
+func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string, conn *singbox.KernelConn, direct []string) {
 	if s.Snapshot == nil || port == "" {
 		return
+	}
+	if conn != nil {
+		if v, ok := ViewOf(conn, direct); ok {
+			applyView(ex, v)
+			return
+		}
 	}
 	cctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
@@ -433,6 +482,11 @@ func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string) {
 		ex.NotSeen = true
 		return
 	}
+	applyView(ex, v)
+}
+
+// applyView 把连接表里的一条连接落到响应上。
+func applyView(ex *Exit, v ConnView) {
 	ex.Chains, ex.Rule, ex.RulePayload, ex.DestinationIP = v.Chains, v.Rule, v.RulePayload, v.DestinationIP
 	ex.NoDomain = v.NoDomain
 	ex.ViaProxy = &v.ViaProxy

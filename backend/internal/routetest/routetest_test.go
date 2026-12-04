@@ -294,6 +294,43 @@ func TestRunFailures(t *testing.T) {
 	}
 }
 
+// TestRunFailureKeepsRouteEvidence:握手失败(隧道通了、TLS 没起来)时,探测过程中采到的连接
+// 要如实报出来。以前失败分支直接 return,只有「无法判定」,排障时看不到命中了哪条规则。
+func TestRunFailureKeepsRouteEvidence(t *testing.T) {
+	// 隧道能建立、目标也接得上,但对面不是 TLS:握手立刻失败,正好是「失败但连接表里已经有记录」的形状。
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { ln.Close() })
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = c.Write([]byte("not a tls server\n"))
+			_ = c.Close()
+		}
+	}()
+	p := newFakeProxy(t, 200, ln.Addr().String())
+	res, err := (&Service{ProxyAddr: p.addr(), Timeout: 3 * time.Second,
+		Snapshot: snapshotFor(p, &singbox.KernelConn{
+			ID: "c1", Chains: []string{"台湾03-AnyTLS", "海外"}, Rule: "rule_set=geosite-gfw",
+			RulePayload: "geosite-gfw", DestIP: "149.154.167.99",
+		}, "direct"),
+	}).Run(context.Background(), Input{Target: "149.154.167.99", Port: 443, Method: "TLS"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Exit.OK {
+		t.Fatalf("对面不是 TLS,应当是失败: %+v", res.Exit)
+	}
+	if len(res.Exit.Chains) == 0 || res.Exit.Rule != "rule_set=geosite-gfw" {
+		t.Errorf("失败时也要带线路证据: %+v", res.Exit)
+	}
+}
+
 func TestRunConnectionLookupProblems(t *testing.T) {
 	port, tlsCfg, up := tlsServer(t, func(w http.ResponseWriter, r *http.Request) {})
 	mk := func(snap func(context.Context) (singbox.KernelSnapshot, error)) Exit {
