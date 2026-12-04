@@ -32,32 +32,46 @@
              相邻的设置合成三张大卡片,卡片之间用分隔线隔开。 -->
         <template v-if="profile">
           <div class="card bg-base-100 border-base-300/60 border">
-            <div class="kernel-group">
+            <div class="kernel-group overflow-hidden">
               <DirectBypassCard
                 :profile="profile"
                 :patch-profile="patchProfile"
+                embedded
               />
+              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
               <BlockQuicCard
                 :profile="profile"
                 :patch-profile="patchProfile"
+                embedded
               />
+              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
               <BypassPortsCard
                 :profile="profile"
                 :patch-profile="patchProfile"
+                embedded
               />
+              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
               <!-- Mihomo 才有:额外 TLS 嗅探端口 -->
-              <MihomoTlsSniffPortsCard
-                v-if="kernelVersion?.kernel === 'mihomo'"
-                :profile="profile"
-                :patch-profile="patchProfile"
-              />
-              <Ipv6Card
-                :profile="profile"
-                :patch-profile="patchProfile"
-              />
+              <template v-if="kernelVersion?.kernel === 'mihomo'">
+                <MihomoTlsSniffPortsCard
+                  :profile="profile"
+                  :patch-profile="patchProfile"
+                />
+                <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+              </template>
+              <!-- 容器(Docker 旁路由)里没有 IPv6 开关 -->
+              <template v-if="serviceStatus?.platform !== 'container'">
+                <Ipv6Card
+                  :profile="profile"
+                  :patch-profile="patchProfile"
+                  embedded
+                />
+                <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+              </template>
               <TunOptionsCard
                 :profile="profile"
                 :patch-profile="patchProfile"
+                embedded
               />
             </div>
           </div>
@@ -197,8 +211,8 @@ onMounted(async () => {
   margin-inline: var(--app-card-space, 12px);
   border-top: 1px solid var(--app-divider-color, color-mix(in oklab, var(--color-base-300) 60%, transparent));
 }
-/* 每张设置卡片里,标题和它下面的说明之间再空出 4px,与上游 v0.1.317 一致 */
-.kernel-group .card-body > div:first-child > p {
+/* 其余两组还是旧结构:标题和说明之间再空出 4px(第一组已是上游 v0.1.500 的 gap-1 结构,不再叠加) */
+.kernel-group:not(.overflow-hidden) .card-body > div:first-child > p {
   margin-top: 0.25rem;
 }
 /* 这一页的按钮、输入框、下拉、黑白名单切换统一用胶囊形,和上游一致。

@@ -1,12 +1,17 @@
 <template>
-  <div class="card bg-base-100 border-base-300/60 border">
+  <!-- 容器(Docker 旁路由)里不显示 IPv6 开关 -->
+  <div
+    v-if="serviceStatus?.platform !== 'container'"
+    :class="embedded ? 'bg-transparent' : 'card bg-base-100 border-base-300/60 border'"
+  >
     <div class="card-body gap-3 p-4">
-      <div>
+      <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-semibold">{{ $t('ipv6Title') }}</h2>
           <input
             type="checkbox"
-            class="toggle shrink-0"
+            class="toggle toggle-sm shrink-0"
+            :aria-label="$t('ipv6Title')"
             :checked="profile.ipv6"
             @change="onToggle"
           />
@@ -16,7 +21,7 @@
       <!-- IPv6 分层:开着时,走代理的目标交给节点还是降为 IPv4(直连的 v6 两种都照常) -->
       <div
         v-if="profile.ipv6"
-        class="border-base-300/60 flex items-center justify-between gap-2 border-t pt-3"
+        class="border-base-300/60 flex items-center justify-between gap-2 border-t pt-[var(--app-card-space)]"
       >
         <div>
           <p class="text-sm">{{ $t('ipv6ProxyTitle') }}</p>
@@ -38,6 +43,7 @@
 </template>
 
 <script setup lang="ts">
+import { serviceStatus } from '@/composables/kernelService'
 import { showNotification } from '@/helper/notification'
 import type { OpenboxProfile } from '@/api/openbox'
 import { computed } from 'vue'
@@ -45,6 +51,7 @@ import { computed } from 'vue'
 const props = defineProps<{
   profile: OpenboxProfile
   patchProfile: (patch: Record<string, unknown>) => Promise<OpenboxProfile>
+  embedded?: boolean
 }>()
 
 const proxyMode = computed(() => (props.profile.ipv6Proxy === 'ipv4' ? 'ipv4' : props.profile.ipv6Proxy === 'bypass' ? 'bypass' : 'node'))

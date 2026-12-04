@@ -1,18 +1,16 @@
 <template>
-  <div class="card bg-base-100 border-base-300/60 border">
-    <div class="card-body gap-3 p-4">
-      <div class="flex flex-col gap-1">
-        <h2 class="text-base font-semibold">{{ $t('mihomoTlsSniffPortsTitle') }}</h2>
-        <p class="text-base-content/60 text-xs">{{ $t('mihomoTlsSniffPortsDescription') }}</p>
-      </div>
-      <TagInput
-        v-model="tags"
-        :label="$t('mihomoTlsSniffPortsTitle')"
-        placeholder="8443, 9443-9450"
-        :separator="ADDRESS_SEPARATOR"
-        @commit="save"
-      />
+  <div class="card-body gap-3 p-4">
+    <div class="flex flex-col gap-1">
+      <h2 class="text-base font-semibold">{{ $t('mihomoTlsSniffPortsTitle') }}</h2>
+      <p class="text-base-content/60 text-xs">{{ $t('mihomoTlsSniffPortsDescription') }}</p>
     </div>
+    <TagInput
+      v-model="tags"
+      :label="$t('mihomoTlsSniffPortsTitle')"
+      placeholder="8443, 9443-9450"
+      :separator="ADDRESS_SEPARATOR"
+      @commit="save"
+    />
   </div>
 </template>
 

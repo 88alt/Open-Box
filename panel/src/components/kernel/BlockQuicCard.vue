@@ -1,7 +1,7 @@
 <template>
-  <div class="card bg-base-100 border-base-300/60 border">
+  <div :class="embedded ? 'bg-transparent' : 'card bg-base-100 border-base-300/60 border'">
     <div class="card-body gap-3 p-4">
-      <div>
+      <div class="flex flex-col gap-1">
         <div class="flex items-center gap-2">
           <h2 class="text-base font-semibold">{{ $t('blockQuicTitle') }}</h2>
           <input
@@ -25,6 +25,7 @@ import { showNotification } from '@/helper/notification'
 const props = defineProps<{
   profile: OpenboxProfile
   patchProfile: (patch: Record<string, unknown>) => Promise<OpenboxProfile>
+  embedded?: boolean
 }>()
 
 const onToggle = async (event: Event) => {
