@@ -59,6 +59,11 @@ func KernelProxies(ctx context.Context, configFile string) ([]KernelProxy, error
 	if addr == "" {
 		return nil, errors.New("配置里没有开启控制接口")
 	}
+	return KernelProxiesAt(ctx, addr, secret)
+}
+
+// KernelProxiesAt 直接按控制地址和 secret 读代理列表(不读配置文件)。
+func KernelProxiesAt(ctx context.Context, addr, secret string) ([]KernelProxy, error) {
 	cctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	u := url.URL{Scheme: "http", Host: addr, Path: "/proxies"}

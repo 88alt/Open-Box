@@ -497,6 +497,9 @@ func controllerOf(cfg map[string]any) (addr, secret string) {
 	return dialAddr(strings.TrimSpace(ec)), secret
 }
 
+// DialAddr 把监听地址换成本机能连的地址(空主机 / 0.0.0.0 / :: 换成回环);不是 host:port 返回空。
+func DialAddr(listen string) string { return dialAddr(listen) }
+
 // dialAddr 把监听地址换成本机能连的地址:空主机 / 0.0.0.0 / :: 都换成回环。
 func dialAddr(listen string) string {
 	if listen == "" {

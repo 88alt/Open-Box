@@ -508,6 +508,8 @@ func (h *deployHolder) Run(ctx context.Context) singbox.DeployResult {
 // newApp 组装存储、各接口分组和中间件。返回的 background 在进程启动后调用(传入随退出信号结束的 ctx),
 // 启动后台任务(每日流量的采样、启动时清 DNS 接管的遗留)并返回等它们收尾的函数。
 func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx context.Context) (wait func()), error) {
+	// 当前内核:概览的内存统计、推算类接口都按它走
+	kernelOf := func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) }
 	// 库放在 data/(openbox.sqlite),与上游同一位置:官方面板把这台机器的订阅、
 	// 节点、档案都存在这里,main 从 data/state/*.json 读不到它们(真机:面板一片空白)。
 	st, err := store.Open(cfg.DataDir)
@@ -1204,6 +1206,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
 
 	sysresapi.Register(srv.Mux(), sysresapi.Deps{Service: &sysres.Service{
+		// 内核进程名跟着当前内核走:mihomo 下统计 mihomo 进程,不再只算后端自己
+		Kernel: func() string {
+			if k, err := kernelOf(); err == nil && k == system.KernelMihomo {
+				return "mihomo"
+			}
+			return "sing-box"
+		},
 		Sources: func(ctx context.Context) ([]string, error) {
 			snap, err := singbox.KernelConnections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
 			if err != nil {
@@ -1313,7 +1322,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 清理接在下面的 Guard——启动清上次遗留、退出拆掉,另有空闲 5 分钟自动拆(terminaltest.Deps.IdleAfter)。
 	// 记账文件 terminal-net.json 是撤销用的,恢复出厂设置不删(见 factoryWipes)
 	// 当前内核:推算类接口(terminal-test 的 firstLayer、penetration)按它选已部署的配置文件
-	kernelOf := func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) }
 	terminalProbe := system.RealTerminalProbe()
 	dnsFwd := &dnsforward.Service{
 		Mode:       dnssync.ModeFromProfile(profileSvc.Get),

@@ -51,6 +51,11 @@ func OpenKernelLogs(ctx context.Context, configFile string) (*LogTap, error) {
 	return openLogTap(ctx, addr, secret, "debug")
 }
 
+// OpenKernelLogsAt 直接按控制地址和 secret 订阅内核日志(不读配置文件)。
+func OpenKernelLogsAt(ctx context.Context, addr, secret string) (*LogTap, error) {
+	return openLogTap(ctx, addr, secret, "debug")
+}
+
 func openLogTap(ctx context.Context, addr, secret, level string) (*LogTap, error) {
 	keyRaw := make([]byte, 16)
 	if _, err := rand.Read(keyRaw); err != nil {

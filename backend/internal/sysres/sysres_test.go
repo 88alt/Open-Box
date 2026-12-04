@@ -205,3 +205,30 @@ func TestActiveTerminalsWithoutVirtualIf(t *testing.T) {
 		t.Fatalf("回空时也照常算:%+v %v", snap.ActiveTerminals, err)
 	}
 }
+
+// 内核是 mihomo 时,Open-Box 常驻内存要把 mihomo 进程算进去(以前只认 sing-box,只剩后端自己)。
+func TestOpenboxMemoryFollowsKernel(t *testing.T) {
+	s, dir, _ := fixture(t)
+	write(t, dir, "99/comm", "mihomo\n")
+	write(t, dir, "99/status", "Name:\tmihomo\nVmRSS:\t   7000 kB\n")
+	s.Kernel = func() string { return "mihomo" }
+	snap, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := snap.Memory; m == nil || m.Openbox == nil || *m.Openbox != 9000*1024 { // 后端自己 2000 + mihomo 7000,不含 sing-box
+		t.Fatalf("mihomo 下 Open-Box 常驻内存: %+v", snap.Memory)
+	}
+	// 切回 sing-box:立刻跟上,不含 mihomo
+	s.Kernel = func() string { return "sing-box" }
+	s.mu.Lock()
+	s.hasPrev = false
+	s.mu.Unlock()
+	snap, err = s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := snap.Memory; m == nil || m.Openbox == nil || *m.Openbox != 5000*1024 {
+		t.Fatalf("sing-box 下 Open-Box 常驻内存: %+v", snap.Memory)
+	}
+}

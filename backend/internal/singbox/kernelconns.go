@@ -55,6 +55,17 @@ func KernelConnections(ctx context.Context, configFile string) (KernelSnapshot, 
 	if addr == "" {
 		return KernelSnapshot{}, errors.New("配置里没有开启控制接口")
 	}
+	snap, err := KernelConnectionsAt(ctx, addr, secret)
+	if err != nil {
+		return KernelSnapshot{}, err
+	}
+	snap.DirectTags = directTagsOf(cfg)
+	return snap, nil
+}
+
+// KernelConnectionsAt 直接按控制地址和 secret 读连接快照(不读配置文件),DirectTags 留空由调用方补。
+// 两个内核的 Clash API 形状一致,mihomo 也走这里。
+func KernelConnectionsAt(ctx context.Context, addr, secret string) (KernelSnapshot, error) {
 	cctx, cancel := context.WithTimeout(ctx, 8*time.Second)
 	defer cancel()
 	u := url.URL{Scheme: "http", Host: addr, Path: "/connections"}
@@ -73,12 +84,7 @@ func KernelConnections(ctx context.Context, configFile string) (KernelSnapshot, 
 	if resp.StatusCode != http.StatusOK {
 		return KernelSnapshot{}, fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}
-	snap, err := parseKernelConnections(io.LimitReader(resp.Body, 64<<20))
-	if err != nil {
-		return KernelSnapshot{}, err
-	}
-	snap.DirectTags = directTagsOf(cfg)
-	return snap, nil
+	return parseKernelConnections(io.LimitReader(resp.Body, 64<<20))
 }
 
 func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {

@@ -30,6 +30,11 @@ func KernelFlushDNS(ctx context.Context, configFile string) error {
 	if addr == "" {
 		return errors.New("配置里没有开启控制接口")
 	}
+	return KernelFlushDNSAt(ctx, addr, secret)
+}
+
+// KernelFlushDNSAt 直接按控制地址和 secret 清内核 DNS 缓存(不读配置文件)。
+func KernelFlushDNSAt(ctx context.Context, addr, secret string) error {
 	cctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
 	u := url.URL{Scheme: "http", Host: addr, Path: "/cache/dns/flush"}

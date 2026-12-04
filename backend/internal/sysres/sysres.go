@@ -5,7 +5,7 @@
 //   - CPU 读 /proc/stat,用两次采样的差算使用率;第一次调用没有上一次,隔 200ms 再采一次。距上一次采样不到 500ms 的调用
 //     直接用上一次的结果(多个页面各自轮询时不会把采样间隔压得太短,使用率抖得没意义)。
 //   - 内存读 /proc/meminfo:已用 = 总 − 可用(MemAvailable,老内核没有就用 MemFree + Buffers + Cached)。
-//     Open-Box 常驻内存 = 后端自己 + 内核进程(comm 为 sing-box)的 VmRSS 之和,读不到进程就不给这个字段。
+//     Open-Box 常驻内存 = 后端自己 + 当前内核进程(comm 为 sing-box 或 mihomo)的 VmRSS 之和,读不到进程就不给这个字段。
 //   - 活跃终端:内核当前连接里出现的来源 IP,去掉本机地址、回环、未指定地址;已知 MAC 的把 IPv4 / IPv6 合成一个,
 //     没有邻居表项的 IP 各算一个。读不到连接(内核没跑)就不给这个字段。
 package sysres
@@ -76,6 +76,9 @@ type Service struct {
 	VirtualIfMACs func() []string
 	// KernelComm 内核进程的 comm,默认 sing-box;用来算 Open-Box 常驻内存。
 	KernelComm string
+	// Kernel 返回当前内核的 comm(sing-box / mihomo),每次采样都问一遍,内核切换后立刻跟上;
+	// 非 nil 时优先于 KernelComm,返回空串退回 KernelComm / 默认。
+	Kernel func() string
 
 	mu      sync.Mutex
 	prev    cpuSample
@@ -308,6 +311,11 @@ func (s *Service) openboxRSS() (int64, bool) {
 		found = true
 	}
 	comm := s.KernelComm
+	if s.Kernel != nil {
+		if c := s.Kernel(); c != "" {
+			comm = c
+		}
+	}
 	if comm == "" {
 		comm = "sing-box"
 	}
