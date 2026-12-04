@@ -14,6 +14,8 @@ import (
 	"os/signal"
 	"path"
 	"path/filepath"
+	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -183,6 +185,13 @@ func run(args []string) int {
 	if len(args) >= 1 && args[0] == "password" {
 		return runPassword(args[1:])
 	}
+	// sweep-iprules:清掉上一次内核被强杀时留下的悬空策略路由(`fwmark … goto 9010 [unresolved]`)。
+	// 调用方是 openwrt/initd/openbox 的 start_service / stop_service:核心用 procd 管,后端进程
+	// 不参与内核的启停,所以清理点放在脚本里,两边各扫一次。逻辑在 Go 里(有测试),脚本只管调用。
+	// 退出码:0 = 扫过了(删没删都算);其它 = 连规则表都读不到。脚本不看退出码,最多记一条日志。
+	if len(args) >= 1 && args[0] == "sweep-iprules" {
+		return runSweepIPRules()
+	}
 	cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "参数错误:", err)
@@ -221,6 +230,10 @@ func run(args []string) int {
 	// procd 里可能还留着以前调试 / 隔离验证注册的旧服务(init 脚本删了,procd 还按旧参数无限 respawn):
 	// 面板每次启动顺手注销一次,免得日志被刷满、白烧 CPU。只动 procd 注册,不删任何文件,见 internal/system/procd.go。
 	go reapProcdLeftovers(ctx, cfg, log)
+	// 内核被强杀时可能留下悬空的策略路由(goto 的目标优先级已经不存在)。OpenWrt 的 init 脚本在
+	// 启动前 / 停止后各清一次;systemd、容器这些没有那段脚本的部署靠这里补上。内核正在用的规则不会被
+	// 认成悬空,所以内核在跑也安全。失败只记一条日志,不影响服务启动。
+	go sweepStaleIPRules(ctx, log)
 	if err := srv.Serve(ctx, ln); err != nil {
 		log.Error("服务异常退出", "err", err)
 		stop()
@@ -260,6 +273,24 @@ func reapProcdLeftovers(ctx context.Context, cfg system.Config, log *slog.Logger
 	}
 	if len(kept) > 0 {
 		log.Warn("procd 里还有跑着我们程序的其他服务(init 脚本还在,没有动)", "services", kept)
+	}
+}
+
+// sweepStaleIPRules 启动时清一次悬空的策略路由(内核被强杀留下的 `goto N [unresolved]`)。
+// 只在 Linux 上跑;读不到规则表(没有 ip 命令、权限不够)只记一条 debug 级日志 —— 这不是启动的前提。
+func sweepStaleIPRules(ctx context.Context, log *slog.Logger) {
+	if runtime.GOOS != "linux" {
+		return
+	}
+	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 8*time.Second)
+	defer cancel()
+	deleted, err := system.SweepStaleIPRules(sctx, system.ExecRunnerCap(64<<10))
+	if err != nil {
+		log.Debug("清理悬空策略路由失败", "err", err)
+		return
+	}
+	if len(deleted) > 0 {
+		log.Info("已删除悬空的策略路由规则(上次内核被强杀留下的)", "pref", deleted)
 	}
 }
 
@@ -373,6 +404,25 @@ func runPassword(args []string) int {
 		return 3
 	}
 	fmt.Println(pw)
+	return 0
+}
+
+// runSweepIPRules 实现 `openbox-panel sweep-iprules`。
+func runSweepIPRules() int {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	deleted, err := system.SweepStaleIPRules(ctx, system.ExecRunnerCap(64<<10))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "清理悬空策略路由失败:", err)
+		return 1
+	}
+	if len(deleted) > 0 {
+		parts := make([]string, 0, len(deleted))
+		for _, p := range deleted {
+			parts = append(parts, strconv.Itoa(p))
+		}
+		fmt.Fprintln(os.Stderr, "已删除悬空的策略路由规则,优先级:", strings.Join(parts, ","))
+	}
 	return 0
 }
 

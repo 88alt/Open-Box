@@ -506,6 +506,22 @@ openbox_clean_stale_nft() {
 	return 0
 }
 
+# 上一次内核被强杀(超时后被 SIGKILL、崩溃)时,它插进 ip rule 的规则只拆掉一半:netfilter 表没了,
+# 但 `fwmark … goto 9010` 还留着,内核把它标成 [unresolved]。这类规则每个包都要在规则链里空走一趟,
+# 等 9010 被下次启动重新占用时又可能突然生效,按旧标记把流量导到新表 —— 排障时最难解释的一类问题。
+# 判据(只删 8000-9999 段里悬空的 goto)在 openbox-panel sweep-iprules 里,有单元测试;这里只管在两个
+# 时间点各调一次:内核启动前(收上一次开机残留)、内核停止后(收这一次强杀留下的)。
+openbox_clean_stale_iprules() {
+	_ob_panel="$OPENBOX_ROOT/bin/openbox-panel"
+	[ -x "$_ob_panel" ] || return 0
+	command -v ip >/dev/null 2>&1 || return 0
+	"$_ob_panel" sweep-iprules 2>&1 | while IFS= read -r _ob_line; do
+		[ -n "$_ob_line" ] || continue
+		logger -t openbox "$_ob_line" 2>/dev/null
+		echo "openbox: $_ob_line" >&2
+	done
+}
+
 # 别的代理工具在跑就不起内核(GitHub #426;用户 2026-10-05:检测到其他代理工具就禁止启动,并明确提示)。同一台路由器上
 # 不能同时运行两个代理工具:都要接管防火墙、DNS、路由,PassWall 挂在 fw4 上的脚本还让每次防火墙重载拖几十秒,内核卡在
 # 启动、面板里看着在跑其实不工作。面板的部署流程也查(panel/server/system/conflicts.mjs),这里管不经过面板的启动:
@@ -559,6 +575,7 @@ start_service() {
 	[ -e /dev/net/tun ] || modprobe tun >/dev/null 2>&1
 
 	openbox_clean_stale_nft
+	openbox_clean_stale_iprules
 	openbox_apply_takeover
 	openbox_restore_firewall || { openbox_cleanup; return 1; }
 	openbox_load_modules
@@ -720,6 +737,7 @@ openbox_cleanup() {
 	# 内核停了,dnsmasq 已回到自己的上游:先清已退出内核崩溃/强杀残留的 auto_redirect 表(由 ! pgrep 保护,不误伤其他代理实例),
 	# 再撤接管/标记,只保留旧 TUN DNS 不能外发的保护
 	openbox_clean_stale_nft
+	openbox_clean_stale_iprules
 	openbox_clear_nft
 	return 0
 }
