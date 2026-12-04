@@ -462,3 +462,27 @@ func TestCorruptGeoIsNotDegraded(t *testing.T) {
 		t.Fatalf("坏文件不该归成「缺分类」: %v", err)
 	}
 }
+
+// 规则库缺 geosite-* 时写的占位会被 DNS 规则引用,必须是纯域名;里面有 ip_cidr 的话
+// sing-box 1.14 起 FATAL: Legacy Address Filter Fields。geoip-* 占位仍是 ip_cidr。
+func TestGeoPlaceholderShapes(t *testing.T) {
+	bin, err := exec.LookPath("sing-box")
+	if err != nil {
+		t.Skip("没有 sing-box,跳过")
+	}
+	dir := t.TempDir()
+	f := Files{SingBox: bin}
+	site, ip := filepath.Join(dir, "geosite-x.srs"), filepath.Join(dir, "geoip-x.srs")
+	if err := f.writeGeoPlaceholderSRS(context.Background(), "geosite-x", site); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.writeGeoPlaceholderSRS(context.Background(), "geoip-x", ip); err != nil {
+		t.Fatal(err)
+	}
+	if got := decompile(t, bin, site); strings.Contains(got, "ip_cidr") || !strings.Contains(got, "domain") {
+		t.Errorf("geosite 占位应是纯域名: %s", got)
+	}
+	if got := decompile(t, bin, ip); !strings.Contains(got, "ip_cidr") {
+		t.Errorf("geoip 占位应是 ip_cidr: %s", got)
+	}
+}

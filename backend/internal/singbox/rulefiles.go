@@ -232,7 +232,7 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 				// 这时不能整体失败:一行 geosite-cn 缺失就让内核切不过去,用户连启动都做不到。
 				// 写一个**空规则集**占位并记进 Degraded —— 该分类不命中任何东西,但内核能起来,
 				// 其余分流照常工作,面板把「哪些分类退化了」显示给用户。
-				if werr := f.writePlaceholderSRS(ctx, s.Path); werr != nil {
+				if werr := f.writeGeoPlaceholderSRS(ctx, s.Tag, s.Path); werr != nil {
 					miss("规则库里没有分类 " + s.Tag + ",且写占位规则集失败: " + werr.Error())
 					continue
 				}
@@ -306,6 +306,23 @@ func writeFile(path string, data []byte) error {
 // 用已安装的内核编,得到的二进制格式版本和它一致。
 func (f Files) writePlaceholderSRS(ctx context.Context, path string) error {
 	src, err := marshalSource(map[string]any{"ip_cidr": []string{placeholderCIDR4, placeholderCIDR6}})
+	if err != nil {
+		return err
+	}
+	_, err = compileSRS(ctx, f.SingBox, path, src, "placeholder.json")
+	return err
+}
+
+// writeGeoPlaceholderSRS 给规则库里缺失的 geosite-* / geoip-* 写空规则集占位。
+//
+// geosite-* 会被 DNS 规则引用,占位必须是纯域名:里面放 ip_cidr 的话,sing-box 1.14 起 DNS 规则里引用它就是
+// Legacy Address Filter Fields,启动直接 FATAL(validate dns rule[N]: ... deprecated in sing-box 1.14.0)。
+// geoip-* 只出现在路由规则里,占位仍用 ip_cidr(与 geoip 的内容形状一致)。
+func (f Files) writeGeoPlaceholderSRS(ctx context.Context, tag, path string) error {
+	if !strings.HasPrefix(tag, "geosite-") {
+		return f.writePlaceholderSRS(ctx, path)
+	}
+	src, err := marshalSource(map[string]any{"domain": []string{"geosite-placeholder.invalid"}})
 	if err != nil {
 		return err
 	}
