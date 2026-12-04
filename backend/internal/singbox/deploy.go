@@ -121,6 +121,13 @@ func (d *Deployer) PrevPath() string {
 	return strings.TrimSuffix(p, filepath.Ext(p)) + ".prev" + filepath.Ext(p)
 }
 
+// RejectedPath 是「sing-box 校验没通过的那份配置」的留存路径(config.rejected.json,和正式配置同目录)。
+// Check 校验完就删临时文件,没有它就看不到内核到底拒绝了什么;只在校验失败时写,下次校验通过或恢复出厂时清掉。
+func (d *Deployer) RejectedPath() string {
+	p := d.configPath()
+	return strings.TrimSuffix(p, filepath.Ext(p)) + ".rejected" + filepath.Ext(p)
+}
+
 func fail(stage, msg string, bad []string) DeployResult {
 	if bad == nil {
 		bad = []string{}
@@ -216,12 +223,19 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		var ce *CheckError
 		switch {
 		case errors.As(err, &ce):
-			return fail(StageValidate, ce.Error(), nil)
+			// 留一份被拒绝的配置(0600)供排查;写不成不影响失败结果,只是少一条线索
+			note := ""
+			if werr := store.WriteFileAtomic(d.RejectedPath(), data, 0o600); werr == nil {
+				note = "(被拒绝的配置已存到 " + d.RejectedPath() + ")"
+			}
+			return fail(StageValidate, ce.Error()+note, nil)
 		case errors.Is(err, ErrNoSingBox):
 			return fail(StageValidate, err.Error(), nil)
 		}
 		return fail(StageValidate, "校验配置失败:"+err.Error(), nil)
 	}
+	// 这份配置校验通过了:上一次留下的被拒绝配置已经过时,删掉(里面有节点信息,不留着)
+	_ = os.Remove(d.RejectedPath())
 
 	// 3. 应用。从这里起不再理会请求取消
 	actx, cancel := context.WithTimeout(context.WithoutCancel(ctx), d.applyBudget())

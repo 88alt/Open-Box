@@ -248,6 +248,37 @@ func TestDeployValidateFailureTouchesNothing(t *testing.T) {
 	}
 }
 
+func TestDeployValidateFailureKeepsRejectedConfig(t *testing.T) {
+	svc := &fakeSvc{running: true}
+	d := newDP(t, map[string]any{"marker": "BAD"}, svc)
+	writeCfg(t, d, "old")
+	res := d.Deploy(context.Background())
+	if res.OK || res.Stage != StageValidate || !strings.Contains(res.Message, d.RejectedPath()) {
+		t.Fatalf("消息应指出被拒绝配置的位置: %+v", res)
+	}
+	if !strings.HasSuffix(d.RejectedPath(), "config.rejected.json") {
+		t.Fatal(d.RejectedPath())
+	}
+	got, err := os.ReadFile(d.RejectedPath())
+	if err != nil || !strings.Contains(string(got), "BAD") {
+		t.Fatalf("应留下被拒绝的那份配置: %s %v", got, err)
+	}
+	if fi, err := os.Stat(d.RejectedPath()); err != nil || fi.Mode().Perm() != 0o600 {
+		t.Fatalf("应为 0600: %v %v", fi, err)
+	}
+
+	// 下一次配置合法、校验通过:旧的被拒绝配置要清掉
+	d2 := newDP(t, map[string]any{"marker": "new"}, &fakeSvc{running: true})
+	if err := os.WriteFile(d2.RejectedPath(), []byte("stale"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	writeCfg(t, d2, "old")
+	d2.Deploy(context.Background())
+	if _, err := os.Stat(d2.RejectedPath()); !os.IsNotExist(err) {
+		t.Fatalf("校验通过后应删掉旧的被拒绝配置: %v", err)
+	}
+}
+
 func TestDeployMissingRuleSets(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	dir := t.TempDir()
