@@ -1681,7 +1681,7 @@ export const testRoute = (target: string, port?: number, method: OpenboxProbeMet
 // ---- 模拟 LAN 终端的真实路由测试(server/api/terminal-test.mjs)
 // 面板在路由器上建一个虚拟终端(独立网络命名空间 + veth 接到 LAN 网桥 + DHCP 取址),让它像一台普通 LAN 设备
 // 一样问 LAN 的 DNS、从 LAN 入口进入路由器;入口旁路还是进内核由实际入口规则决定,判旁路要有系统转发证据。
-export type OpenboxTerminalMissing = 'root' | 'netns' | 'veth' | 'lan' | 'conntrack' | 'dhcp'
+export type OpenboxTerminalMissing = 'root' | 'netns' | 'veth' | 'bridge' | 'lan' | 'conntrack' | 'dhcp'
 export interface OpenboxTerminalCapability {
   ok: boolean
   missing: OpenboxTerminalMissing[]

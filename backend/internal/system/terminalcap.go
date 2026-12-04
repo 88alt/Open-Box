@@ -14,6 +14,7 @@ const (
 	MissingRoot      = "root"
 	MissingNetns     = "netns"
 	MissingVeth      = "veth"
+	MissingBridge    = "bridge"
 	MissingLAN       = "lan"
 	MissingConntrack = "conntrack"
 	MissingDHCP      = "dhcp"
@@ -71,8 +72,10 @@ func PickLANDevice(ifs []IfaceAddrs) *TerminalLAN {
 // TerminalProbe 检查这台设备能不能建「模拟 LAN 终端」的虚拟终端(独立网络命名空间 + veth + DHCP 取址 + conntrack 取证)。
 // 只读:不建命名空间、不改任何系统状态。所有对系统的访问都是注入的,测试里换假的;零值的字段用真实实现补上(见 Real)。
 type TerminalProbe struct {
-	Euid     func() int
-	Ifaces   func() []IfaceAddrs
+	Euid   func() int
+	Ifaces func() []IfaceAddrs
+	// IsBridge 判断 LAN 口是不是网桥(veth 要接上去);nil 时按 /sys/class/net/<名>/bridge 判断。
+	IsBridge func(dev string) bool
 	Run      Runner
 	LookPath func(string) (string, error)
 	Exists   func(path string) bool
@@ -83,8 +86,12 @@ type TerminalProbe struct {
 // RealTerminalProbe 返回读真实系统的探测器。
 func RealTerminalProbe() TerminalProbe {
 	return TerminalProbe{
-		Euid:     os.Geteuid,
-		Ifaces:   realIfaces,
+		Euid:   os.Geteuid,
+		Ifaces: realIfaces,
+		IsBridge: func(dev string) bool {
+			_, err := os.Stat("/sys/class/net/" + dev + "/bridge")
+			return err == nil
+		},
 		Run:      ExecRunner,
 		LookPath: exec.LookPath,
 		Exists:   func(p string) bool { _, err := os.Stat(p); return err == nil },
@@ -124,6 +131,11 @@ func (p TerminalProbe) Capability(ctx context.Context) TerminalCapability {
 	if p.Ifaces != nil {
 		out.LAN = PickLANDevice(p.Ifaces())
 	}
+	// veth 的一头必须挂在网桥上;LAN 口不是网桥时 Ensure 一定会失败,提前如实报缺网桥,
+	// 而不是让用户点下去才看到「虚拟终端没有建立起来」。
+	if out.LAN != nil && !p.lanIsBridge(out.LAN.Device) {
+		out.Missing = append(out.Missing, MissingBridge)
+	}
 	if out.LAN == nil {
 		out.Missing = append(out.Missing, MissingLAN)
 	}
@@ -145,6 +157,17 @@ func (p TerminalProbe) Capability(ctx context.Context) TerminalCapability {
 
 	out.OK = len(out.Missing) == 0
 	return out
+}
+
+func (p TerminalProbe) lanIsBridge(dev string) bool {
+	if p.IsBridge != nil {
+		return p.IsBridge(dev)
+	}
+	if dev == "" {
+		return false
+	}
+	_, err := os.Stat("/sys/class/net/" + dev + "/bridge")
+	return err == nil
 }
 
 // ipNetnsWorks:`ip netns list` 能跑(退出码 0)才说明这个 ip 支持网络命名空间。

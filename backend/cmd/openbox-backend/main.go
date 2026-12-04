@@ -591,9 +591,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 	}()
 
-	// 服务控制:只通过系统自带的服务管理器(OpenWrt init.d / systemd)操作 sing-box
+	// 服务控制:只通过系统自带的服务管理器(OpenWrt init.d / systemd)操作内核
 	initKind := system.DetectInitHere()
-	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+	// OpenWrt 下没有 systemd 的 ActiveEnterTimestampMonotonic:按当前内核进程在 /proc 里的 starttime
+	// 算运行时长,侧边栏「运行时长」才有值。CoreComm 读当前内核名(sing-box / mihomo)当进程名。
+	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime,
+		CoreComm: func() string { k, _ := kernelOf(); return k }}
 	// 内核看门狗(v0.1.495):面板侧独立观察内核是否反复退出。适配成 corewatch.Controller,
 	// 复用服务管理器读到的运行状态与运行时长(读不到时长就当作「不知道」,不计入稳定运行)。
 	coreWatch := corewatch.New(coreWatchController{svc: svcCtl, name: cfg.CoreService}, corewatch.Options{Log: log})
@@ -884,7 +887,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Sharing: &nodesharing.Service{IsPublic: regiondetect.Public}})
 
 	// 规则集链接服务共用一份(含 60 秒内存缓存):规则集预览和「域名穿透」都会拉同一批链接
-	lists := rulelist.NewService(nil).WithDecoder(rulelist.ExecDecoder(cfg.SingBox, cfg.Mihomo, probeDir))
+	// mihomo 的 .mrs 推算也复用同一份解码器(规则路由 / DNS 判定共用)。
+	ruleSetDecoder := rulelist.ExecDecoder(cfg.SingBox, cfg.Mihomo, probeDir)
+	mrsDecoder := mihomo.RulesetDecoder(func(ctx context.Context, format string, body []byte) ([]byte, error) {
+		if format != "mrs" {
+			return nil, fmt.Errorf("不支持的规则集格式 %q", format)
+		}
+		return ruleSetDecoder(ctx, rulelist.BinaryMRS, body)
+	})
+	lists := rulelist.NewService(nil).WithDecoder(ruleSetDecoder)
 	// 随包规则库(只读):按分类名查条目时交给 sing-box 解码;临时文件放在上面建好的 tmp 里
 	geoLib := geodata.New(cfg.GeoDir, cfg.SingBox, probeDir)
 	// 规则集链接「立即更新」:只对一个链接重拉重编 .srs(目录与配置生成用的规则集目录一致),不重启、不部署
@@ -1281,12 +1292,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return dnsrewrite.RulesFromProfile(p), nil
 		},
 		ConfigFile: filepath.Join(cfg.ConfigDir, "config.json"), SingBox: cfg.SingBox, TmpDir: probeDir,
-		// mihomo 下 config.json 是过期的 sing-box 配置,DNS 段又没有翻译:明说不支持,不要拿旧文件给结论
+		// mihomo 下 config.json 是过期的 sing-box 配置:读当前 mihomo.yaml 的 DNS 段并翻成推算形状,
+		// 不再拿旧文件、也不再把两种内核的 DNS 判定都写成「不支持」。
 		Config: func() (map[string]any, error) {
-			if k, err := kernelOf(); err == nil && k == system.KernelMihomo {
-				return nil, routetest.ErrKernelDNSUnsupported
-			}
-			return routetest.ReadConfig(filepath.Join(cfg.ConfigDir, "config.json"))
+			return routetest.ReadDNSConfigFor(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder)
 		},
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
@@ -1322,8 +1331,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		// 请求带 sourceIp 时,按那台终端预测 DNS 判定(邻居表里有 MAC 就一起用来判断 source_mac_address)
 		NeighborMAC: func(ctx context.Context, ip string) string { return neighbors(ctx)[ip] },
-		// DNS 判定:读已部署的 config.json,按它的 DNS 规则预测这个域名问哪台服务器;规则集文件读不到、
-		// 二进制规则集需要 sing-box 解码,判断不了的如实记成前提;代理侧的实际线路读内核的代理列表补上
+		// DNS 判定:读当前内核已部署的配置(sing-box 的 config.json / mihomo 的 mihomo.yaml DNS 段),
+		// 按它的 DNS 规则预测域名问哪台服务器;规则集读不到、二进制规则集解不开的如实记成前提
 		DNS: dnsPredictor,
 	}
 	routetestapi.Register(srv.Mux(), routetestapi.Deps{Service: routeSvc})
@@ -1347,7 +1356,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return ""
 		},
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
-			return routetest.ReadDeployedConfig(cfg.ConfigDir, kernelOf)
+			return routetest.ReadDeployedConfigForWithDecoder(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder)
 		}, dnsFwd.Mode, dnsFwd.Describe),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
 			return kctl.Connections(ctx)
@@ -1393,13 +1402,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Log: log})
 
 	// 域名穿透:按已部署配置里的路由规则推算一个域名 / IP 会命中哪条规则、走哪条线路(DNS 判定和真实路由测试共用一个预测器)
+	penetrationConfig := func() (map[string]any, error) {
+		return routetest.ReadDeployedConfigForWithDecoder(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder)
+	}
+	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, dnsFwd.Mode, dnsFwd.Describe)
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
-		Config: func() (map[string]any, error) {
-			return routetest.ReadDeployedConfigFor(cfg.ConfigDir, cfg.MihomoHome(), kernelOf)
-		},
-		Sets: func(c map[string]any) routedecide.Sets { return penetrationSets.Bind(dnsdecide.SetDefsFromConfig(c)) },
-		DNS:  dnsPredictor,
+		Config: penetrationConfig,
+		Sets:   func(c map[string]any) routedecide.Sets { return penetrationSets.Bind(dnsdecide.SetDefsFromConfig(c)) },
+		DNS:    dnsPredictor,
 		// 命中前置自定义分流时要它的名字:取档案的路由交给核心规范化(和 policies/entries 同一条路径);核心不可用就不给 owner
 		CustomName: func(ctx context.Context) string {
 			if peCore == nil {
@@ -1429,6 +1440,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			p, err := applied.Pending(ctx)
 			return err == nil && p.Pending
+		},
+		// 入口这一层:两个内核都从已部署配置 + 档案推算,不再显示「没有部署记录」。
+		FirstLayer: penetrationFirstLayer,
+		PreMatch: func(ctx context.Context, t routedecide.Target, d *routedecide.Decision, resolved *penetration.Resolved) *penetration.PreMatch {
+			return penetration.PreMatchFor(t, d, penetrationFirstLayer(ctx), resolved)
 		},
 	}})
 

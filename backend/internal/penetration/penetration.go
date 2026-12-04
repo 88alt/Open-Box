@@ -8,7 +8,7 @@
 // 域名目标:终端自己解析后按真实地址连进内核、内核再嗅探出域名,所以连接同时带域名和目的 IP;推算按「第一个真实 IPv4(没有就第一个 IPv6)」
 // 当目的 IP,去比不带「连接没有域名」前提的 IP 规则(私网直连、节点服务器直连、内核占位段等)。解析到的是占位地址(fake-ip)、
 // 解析失败时没有目的 IP,IP 条件仍记成前提。
-// 还没做:preMatch、firstLayer(这些要内核侧的部署元数据),不在范围内;见 STATUS.md。
+// firstLayer / preMatch 从已部署配置和档案推算(拿不到就不带),与前端 dist 的契约对齐;见 STATUS.md。
 package penetration
 
 import (
@@ -57,6 +57,10 @@ type Service struct {
 	// CustomName 返回前置自定义分流(固定置顶那一条)的名字。只在命中的规则落在自定义分流那一段时才调用;
 	// nil 或返回空 = 不知道名字,这时不给 owner(不猜)。
 	CustomName func(ctx context.Context) string
+	// FirstLayer 返回「进内核之前」那一层的配置状态(NewFirstLayer 接出来的);nil = 响应不带这个字段。
+	FirstLayer func(ctx context.Context) *FirstLayer
+	// PreMatch 给这次查询的入口预判;nil = 响应不带这个字段,前端按 firstLayer 显示。
+	PreMatch func(ctx context.Context, t routedecide.Target, d *routedecide.Decision, resolved *Resolved) *PreMatch
 }
 
 type Matched struct {
@@ -111,6 +115,8 @@ type Result struct {
 	ChainError    string                   `json:"chainError,omitempty"`
 	MatchError    string                   `json:"matchError,omitempty"`
 	RoutingStale  bool                     `json:"routingStale,omitempty"`
+	FirstLayer    *FirstLayer              `json:"firstLayer,omitempty"`
+	PreMatch      *PreMatch                `json:"preMatch,omitempty"`
 }
 
 // ParseTarget 校验并规范化目标:IP 字面量,或域名(小写、去掉末尾的点)。
@@ -162,6 +168,12 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 	d := routedecide.Decide(ctx, v, sets, t)
 
 	res := &Result{Chain: []string{}, Assumed: d.Assumed, PreResolve: d.PreResolve, Resolved: resolved}
+	if s.FirstLayer != nil {
+		res.FirstLayer = s.FirstLayer(ctx)
+	}
+	if s.PreMatch != nil {
+		res.PreMatch = s.PreMatch(ctx, t, d, resolved)
+	}
 	if s.Stale != nil {
 		res.RoutingStale = s.Stale(ctx)
 	}

@@ -67,6 +67,7 @@ func okProbe() TerminalProbe {
 		Ifaces: func() []IfaceAddrs {
 			return []IfaceAddrs{{Name: "br-lan", Up: true, Addrs: []netip.Prefix{tpfx("192.168.5.1/24")}}}
 		},
+		IsBridge: func(string) bool { return true },
 		Run: func(ctx context.Context, name string, args ...string) (RunResult, error) {
 			if name == "ip" && strings.Join(args, " ") == "netns list" {
 				return RunResult{Code: 0}, nil
@@ -130,6 +131,7 @@ func TestCapabilityMissingEach(t *testing.T) {
 		{"没有 veth 驱动", func(p *TerminalProbe) {
 			p.ReadFile = func(string) ([]byte, error) { return nil, errors.New("x") }
 		}, []string{"veth"}},
+		{"LAN 口不是网桥", func(p *TerminalProbe) { p.IsBridge = func(string) bool { return false } }, []string{"bridge"}},
 		{"没有私有 IPv4 的 LAN 口", func(p *TerminalProbe) { p.Ifaces = func() []IfaceAddrs { return nil } }, []string{"lan"}},
 		{"没有 conntrack", func(p *TerminalProbe) {
 			p.Exists = func(path string) bool { return path == "/proc/self/ns/net" }

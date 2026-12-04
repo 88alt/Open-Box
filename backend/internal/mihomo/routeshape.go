@@ -1,10 +1,12 @@
 package mihomo
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -15,10 +17,20 @@ import (
 //
 // 原则:翻译不了的条件不猜。mihomo 规则里推算层表达不了的类型(GEOIP / GEOSITE / PROCESS-NAME / SUB-RULE …),
 // 翻成一条引用「不存在的规则集」的条件:推算时会停在这条规则上、报「没能检查」,而不是当成没命中悄悄往下走。
-// 二进制的 mrs 规则集同理(读不开,不登记)。
+// 二进制的 mrs 规则集接了解码器就解码后登记;没接或解不开,同样不登记,不猜。
+
+// RulesetDecoder 把二进制 rule-provider 载荷解成文本名单。format 目前只有 "mrs"(mihomo 的 .mrs);
+// 返回 nil 表示没有接入解码器,这类 provider 不登记、推算时报「配置里没有规则集」而不猜。
+// 由调用方注入,避免 mihomo 包反过来依赖 rulelist / 内核路径。
+type RulesetDecoder func(ctx context.Context, format string, body []byte) ([]byte, error)
 
 // RouteShape 翻译一份已解析的 mihomo 配置。home 是 mihomo 的 -d 目录(provider 的相对路径以它为基准)。
 func RouteShape(cfg map[string]any, home string) (map[string]any, error) {
+	return RouteShapeWithDecoder(context.Background(), cfg, home, nil)
+}
+
+// RouteShapeWithDecoder 与 RouteShape 一样,额外接一个 .mrs 解码器。
+func RouteShapeWithDecoder(ctx context.Context, cfg map[string]any, home string, decode RulesetDecoder) (map[string]any, error) {
 	rules, _ := cfg["rules"].([]any)
 	if rules == nil {
 		return nil, errors.New("mihomo 配置里没有 rules")
@@ -55,7 +67,7 @@ func RouteShape(cfg map[string]any, home string) (map[string]any, error) {
 		out = append(out, rule)
 	}
 
-	route := map[string]any{"rules": out, "rule_set": providerSets(cfg, home)}
+	route := map[string]any{"rules": out, "rule_set": providerSets(ctx, cfg, home, decode)}
 	if final != "" {
 		route["final"] = final
 	}
@@ -226,9 +238,10 @@ func splitTop(s string) []string {
 // ---- rule-providers ----
 
 type setKey struct {
-	path string
-	size int64
-	mod  int64
+	path   string
+	size   int64
+	mod    int64
+	format string
 }
 
 var (
@@ -239,21 +252,26 @@ var (
 // 单个规则集文件的大小上限;超过就不登记(推算时报「没有规则集」),不去读半个文件。
 const maxProviderFile = 32 << 20
 
-func providerSets(cfg map[string]any, home string) []any {
+func providerSets(ctx context.Context, cfg map[string]any, home string, decode RulesetDecoder) []any {
 	providers, _ := cfg["rule-providers"].(map[string]any)
+	tags := make([]string, 0, len(providers))
+	for tag := range providers {
+		tags = append(tags, tag)
+	}
+	sort.Strings(tags)
 	var sets []any
-	for tag, v := range providers {
-		p, _ := v.(map[string]any)
+	for _, tag := range tags {
+		p, _ := providers[tag].(map[string]any)
 		path, _ := p["path"].(string)
 		behavior, _ := p["behavior"].(string)
 		format, _ := p["format"].(string)
-		if path == "" || format == "mrs" {
+		if path == "" || (format == "mrs" && decode == nil) {
 			continue
 		}
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(home, path)
 		}
-		rules, ok := providerRules(path, behavior)
+		rules, ok := providerRules(ctx, path, behavior, format, decode)
 		if !ok {
 			continue
 		}
@@ -262,12 +280,12 @@ func providerSets(cfg map[string]any, home string) []any {
 	return sets
 }
 
-func providerRules(path, behavior string) ([]any, bool) {
+func providerRules(ctx context.Context, path, behavior, format string, decode RulesetDecoder) ([]any, bool) {
 	fi, err := os.Stat(path)
 	if err != nil || !fi.Mode().IsRegular() || fi.Size() > maxProviderFile {
 		return nil, false
 	}
-	key := setKey{path + "|" + behavior, fi.Size(), fi.ModTime().UnixNano()}
+	key := setKey{path + "|" + behavior, fi.Size(), fi.ModTime().UnixNano(), format}
 	setCacheMu.Lock()
 	if r, ok := setCache[key]; ok {
 		setCacheMu.Unlock()
@@ -278,7 +296,17 @@ func providerRules(path, behavior string) ([]any, bool) {
 	if err != nil {
 		return nil, false
 	}
-	rules := payloadRules(string(raw), behavior)
+	text := raw
+	if format == "mrs" && isMRSBinary(raw) {
+		if decode == nil {
+			return nil, false
+		}
+		text, err = decode(ctx, "mrs", raw)
+		if err != nil || len(text) == 0 {
+			return nil, false
+		}
+	}
+	rules := payloadRules(string(text), behavior)
 	setCacheMu.Lock()
 	if len(setCache) > 64 {
 		setCache = map[setKey][]any{}
@@ -286,6 +314,11 @@ func providerRules(path, behavior string) ([]any, bool) {
 	setCache[key] = rules
 	setCacheMu.Unlock()
 	return rules, true
+}
+
+// isMRSBinary 认 zstd 帧头(.mrs 的格式)。写成文本的 rule-provider 即使标了 format: mrs 也直接按文本读。
+func isMRSBinary(b []byte) bool {
+	return len(b) > 4 && b[0] == 0x28 && b[1] == 0xB5 && b[2] == 0x2F && b[3] == 0xFD
 }
 
 // payloadRules 把 provider 载荷(`payload:` 下一行一条,或纯文本一行一条)翻成规则集源码里的规则。

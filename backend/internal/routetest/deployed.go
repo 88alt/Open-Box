@@ -1,6 +1,7 @@
 package routetest
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -52,17 +53,43 @@ var ErrKernelDNSUnsupported = errors.New("当前内核是 mihomo,DNS 解析这�
 // route.rule_set(provider 的载荷读成 inline 规则集)、route.final。mihomoHome 是 mihomo 的 -d 目录。
 // 只有路由这一层;没有 dns 段(DNS 推算见 ErrKernelDNSUnsupported)。
 func ReadDeployedConfigFor(configDir, mihomoHome string, kernel func() (string, error)) (map[string]any, error) {
+	return ReadDeployedConfigForWithDecoder(context.Background(), configDir, mihomoHome, kernel, nil)
+}
+
+// ReadDeployedConfigForWithDecoder 同 ReadDeployedConfigFor,mrs 规则集用 decode 解码。
+func ReadDeployedConfigForWithDecoder(ctx context.Context, configDir, mihomoHome string, kernel func() (string, error), decode mihomo.RulesetDecoder) (map[string]any, error) {
+	cfg, err := readDeployedMihomo(ctx, configDir, mihomoHome, kernel)
+	if cfg == nil && err == nil {
+		return ReadConfig(filepath.Join(configDir, "config.json"))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return mihomo.RouteShapeWithDecoder(ctx, cfg, mihomoHome, decode)
+}
+
+// ReadDNSConfigFor 按当前内核取推算 DNS 用的配置。sing-box 直接读 config.json;mihomo 读
+// mihomo.yaml 的 DNS 段翻成 sing-box 形状(含 rule_set 登记),DNS 判定不再因为内核不同而未知。
+func ReadDNSConfigFor(ctx context.Context, configDir, mihomoHome string, kernel func() (string, error), decode mihomo.RulesetDecoder) (map[string]any, error) {
+	cfg, err := readDeployedMihomo(ctx, configDir, mihomoHome, kernel)
+	if cfg == nil && err == nil {
+		return ReadConfig(filepath.Join(configDir, "config.json"))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return mihomo.DNSShape(ctx, cfg, mihomoHome, decode)
+}
+
+// readDeployedMihomo 当前内核是 mihomo 时返回解析后的配置;其它内核返回 (nil, nil),让调用方读 config.json。
+func readDeployedMihomo(_ context.Context, configDir, mihomoHome string, kernel func() (string, error)) (map[string]any, error) {
 	k, err := currentKernel(configDir, kernel)
 	if err != nil || k != system.KernelMihomo {
-		return ReadConfig(filepath.Join(configDir, "config.json"))
+		return nil, nil
 	}
 	raw, err := os.ReadFile(filepath.Join(configDir, "mihomo.yaml"))
 	if err != nil {
 		return nil, errors.New("读不到 mihomo 配置(还没有部署过?)")
 	}
-	cfg, err := mihomo.ParseYAML(raw)
-	if err != nil {
-		return nil, err
-	}
-	return mihomo.RouteShape(cfg, mihomoHome)
+	return mihomo.ParseYAML(raw)
 }

@@ -3,6 +3,9 @@ package system
 import (
 	"context"
 	"errors"
+	"os"
+	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -80,6 +83,57 @@ func TestStatusOpenWrt(t *testing.T) {
 	info, _ = s.Status(context.Background(), "sing-box")
 	if info.Running || info.Raw != "inactive" || info.Autostart == nil || *info.Autostart {
 		t.Fatalf("%+v", info)
+	}
+}
+
+func TestStatusOpenWrtUptime(t *testing.T) {
+	// 假 /proc:两个 mihomo 进程(取 starttime 最小的那个),comm 带空格和括号验证 stat 解析。
+	dir := t.TempDir()
+	writeStat := func(pid int, comm string, startTicks int64) {
+		d := filepath.Join(dir, strconv.Itoa(pid))
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(d, "comm"), []byte(comm+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		// state ppid ... starttime(第 22 字段 = comm 后第 21 个数);中间补 19 个占位、末尾也放一个相同值干扰
+		fields := []string{"S", "1"}
+		for i := 0; i < 18; i++ {
+			fields = append(fields, "0")
+		}
+		fields = append(fields, strconv.FormatInt(startTicks, 10), "99999999")
+		stat := strconv.Itoa(pid) + " (" + comm + ") " + strings.Join(fields, " ") + "\n"
+		if err := os.WriteFile(filepath.Join(d, "stat"), []byte(stat), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeStat(200, "mihomo", 100*600)  // 600 秒前启动
+	writeStat(201, "mihomo", 100*1200) // 更晚启动,应被忽略
+	writeStat(300, "sing-box", 100*999)
+
+	var calls []call
+	s := &Services{CacheTTL: -1, Kind: InitOpenWrt, Exists: func(string) bool { return true },
+		ProcDir: dir, ProcUptime: func() (float64, error) { return 10000, nil },
+		CoreComm: func() string { return "mihomo" },
+		Run: fakeRunner(map[string]RunResult{
+			"/etc/init.d/openbox running": {Code: 0},
+			"/etc/init.d/openbox enabled": {Code: 0},
+		}, &calls)}
+	info, err := s.Status(context.Background(), "openbox")
+	if err != nil || !info.Running {
+		t.Fatalf("%+v %v", info, err)
+	}
+	if info.UptimeSeconds == nil || *info.UptimeSeconds != 9400 {
+		t.Fatalf("uptime=%v want 9400 (10000 - 600)", info.UptimeSeconds)
+	}
+
+	// 没在跑时不给运行时长
+	calls = nil
+	s.Run = fakeRunner(map[string]RunResult{}, &calls)
+	info, _ = s.Status(context.Background(), "openbox")
+	if info.Running || info.UptimeSeconds != nil {
+		t.Fatalf("没在跑不该有运行时长: %+v", info)
 	}
 }
 
