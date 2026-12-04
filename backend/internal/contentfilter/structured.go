@@ -1,26 +1,20 @@
 package contentfilter
 
-// 结构化落盘与脚本抓取(第五步 b 的一部分)。
-// 每份集合: <Dir>/<id>.txt 原文, <Dir>/<id>.json 结构化结果。
+// 结构化结果与脚本抓取(第五步 b 的一部分)。
+// 每份集合的原文和结构化结果都存在 openbox/content-filter 那一行里(与官方同一格式)。
 
 import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
-
-	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
 
 // MaxScriptBytes 是一份集合里所有脚本正文合计上限(2 MiB)。
 const MaxScriptBytes = 2 << 20
 
-// storedSet 是磁盘上的结构化结果。
+// storedSet 是行里的结构化结果(rules / hostnames / scripts)。
 type storedSet struct {
 	ID        string            `json:"id"`
 	Name      string            `json:"name"`
@@ -32,45 +26,6 @@ type storedSet struct {
 	Skipped   int               `json:"skipped"`
 	// Incomplete:脚本有 sourceUrl 但抓不到,列表里可提示「立即更新」。
 	Incomplete bool `json:"incomplete,omitempty"`
-}
-
-func (s *Service) structPath(id string) string {
-	return filepath.Join(s.Dir, id+".json")
-}
-
-func (s *Service) writeStruct(st storedSet) error {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return fmt.Errorf("创建规则目录失败: %w", err)
-	}
-	b, err := json.Marshal(st)
-	if err != nil {
-		return err
-	}
-	return storeWrite(s.structPath(st.ID), b)
-}
-
-func (s *Service) readStruct(id string) (storedSet, bool, error) {
-	b, err := os.ReadFile(s.structPath(id))
-	if err != nil {
-		if os.IsNotExist(err) {
-			return storedSet{}, false, nil
-		}
-		return storedSet{}, false, err
-	}
-	var st storedSet
-	if err := json.Unmarshal(b, &st); err != nil {
-		return storedSet{}, false, err
-	}
-	return st, true, nil
-}
-
-func (s *Service) removeStruct(id string) {
-	_ = os.Remove(s.structPath(id))
-}
-
-// storeWrite 与文本同样走原子写(复用 store 包的话在 service 里已有 WriteFileAtomic)。
-func storeWrite(path string, b []byte) error {
-	return store.WriteFileAtomic(path, b, 0o600)
 }
 
 // buildStored 分析文本、抓脚本,得到可落盘的结构。text 是原文(未代入);values 是用户参数。

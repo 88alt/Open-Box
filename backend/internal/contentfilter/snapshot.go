@@ -58,7 +58,7 @@ func (s *Service) BuiltSnapshot(ctx context.Context, limit int) (*Built, error) 
 	slices.SortFunc(on, func(a, b Set) int { return strings.Compare(a.ID, b.ID) })
 	data := make([]SetData, 0, len(on))
 	for _, st := range on {
-		sd, err := s.setDataLocked(ctx, st)
+		sd, err := s.setDataLocked(ctx, f, st)
 		if err != nil {
 			return nil, err
 		}
@@ -90,19 +90,12 @@ func (s *Service) Snapshot(ctx context.Context, limit int) (Snapshot, error) {
 	}, nil
 }
 
-func (s *Service) setDataLocked(ctx context.Context, st Set) (SetData, error) {
-	stored, ok, err := s.readStruct(st.ID)
-	if err != nil {
-		return SetData{}, err
-	}
-	if ok {
+func (s *Service) setDataLocked(_ context.Context, f *file, st Set) (SetData, error) {
+	if stored, ok := f.body[st.ID]; ok {
 		return stored.toSetData(), nil
 	}
-	// 旧数据:按文本重建,不联网抓脚本
-	text, err := s.readText(st.ID)
-	if err != nil {
-		return SetData{}, err
-	}
+	// 没有结构化结果的旧数据:按文本重建,不联网抓脚本
+	text := f.text[st.ID]
 	vals := map[string]string{}
 	if st.Arguments != nil {
 		for k, v := range st.Arguments.Values {

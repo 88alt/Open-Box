@@ -7,6 +7,10 @@ const LEGACY_ACCESS_AUTH_KEY = 'config/access-password-authenticated'
 
 let syncTimer: number | undefined
 let patchInstalled = false
+// 只有成功从后端读过一次完整快照,才允许自动回传。
+// 后端是「整体替换」语义(与官方面板一致),若在没读到远端的情况下用本机残留的部分快照 PUT,
+// 会把其它 config/* 行(含官方面板自己的设置)一并删掉。启动时 GET 失败就宁可不存,也不覆盖。
+let remoteLoaded = false
 
 const isManagedKey = (key: string) => {
   return STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))
@@ -126,6 +130,7 @@ export const persistManagedStorageSnapshot = async (snapshot: Record<string, str
 
 const flushSnapshot = async () => {
   syncTimer = undefined
+  if (!remoteLoaded) return
   await saveRemoteSnapshot(readLocalSnapshot())
 }
 
@@ -179,7 +184,7 @@ const installStoragePatch = () => {
   })() as typeof localStorage.clear
 
   window.addEventListener('beforeunload', () => {
-    if (!syncTimer) return
+    if (!syncTimer || !remoteLoaded) return
 
     void saveRemoteSnapshot(readLocalSnapshot(), { keepalive: true }).catch(() => {
       // Ignore final sync errors during page unload.
@@ -197,6 +202,7 @@ export const initializePersistentStorage = async () => {
 
   try {
     const remoteSnapshot = await fetchRemoteSnapshot()
+    remoteLoaded = true
     const stabilizedRemoteSnapshot = stabilizeManagedStorageSnapshot(remoteSnapshot, localSnapshot)
 
     if (Object.keys(stabilizedRemoteSnapshot).length > 0) {

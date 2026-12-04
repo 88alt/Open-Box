@@ -1,16 +1,12 @@
 package contentfilter
 
 import (
-	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -51,7 +47,7 @@ type Arguments struct {
 	Declared []Argument     `json:"declared,omitempty"`
 }
 
-// Set 是一份规则集的记录(文本另存文件,不在这里)。
+// Set 是一份规则集的记录(规则文本和结构化结果在 file 里,不在这里)。
 type Set struct {
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
@@ -75,61 +71,6 @@ type List struct {
 	Size   int    `json:"size"`
 }
 
-// file 是 openbox/content-filter 在库里的内容。
-//
-// 两种存档格式都要认(与 subs / nodegroups 同一套做法):
-//   - 官方:裸数组 [{id, name, dialect, sourceUrl, enabled, ..., text}, ...],规则文本随集合存在 text 里;
-//   - main 早期:对象 {"sets":[...]},文本另存 <Dir>/<id>.txt。
-//
-// 读的时候数组、对象都能解;写入一律用官方的裸数组(官方面板读的也是这一份)。
-// 官方集合里自带的 text 记在 inline 里,load 时落成 <id>.txt(已有文本文件不覆盖)。
-type file struct {
-	Sets   []Set
-	inline map[string]string
-}
-
-func (f *file) UnmarshalJSON(b []byte) error {
-	var raw []json.RawMessage
-	if t := bytes.TrimSpace(b); len(t) > 0 && t[0] == '[' {
-		if err := json.Unmarshal(b, &raw); err != nil {
-			return err
-		}
-	} else {
-		var o struct {
-			Sets []json.RawMessage `json:"sets"`
-		}
-		if err := json.Unmarshal(b, &o); err != nil {
-			return err
-		}
-		raw = o.Sets
-	}
-	f.Sets, f.inline = nil, nil
-	for _, r := range raw {
-		var st struct {
-			Set
-			Text string `json:"text"`
-		}
-		if err := json.Unmarshal(r, &st); err != nil {
-			return err
-		}
-		f.Sets = append(f.Sets, st.Set)
-		if st.Text != "" {
-			if f.inline == nil {
-				f.inline = map[string]string{}
-			}
-			f.inline[st.ID] = st.Text
-		}
-	}
-	return nil
-}
-
-func (f file) MarshalJSON() ([]byte, error) {
-	if f.Sets == nil {
-		return []byte("[]"), nil
-	}
-	return json.Marshal(f.Sets)
-}
-
 // SaveInput 是新建 / 更新的请求。
 type SaveInput struct {
 	ID        string // 空 = 新建
@@ -150,7 +91,7 @@ type PreviewInput struct {
 // Service 读写内容过滤。
 type Service struct {
 	Store *store.Store
-	Dir   string // 每份规则文本一个文件 <Dir>/<id>.txt
+	Dir   string // 只用来一次性迁入旧版遗留的 <Dir>/<id>.txt / .json;现在文本和规则都存在 openbox.sqlite 里,不再写这个目录
 	Fetch func(ctx context.Context, rawURL string) ([]byte, error)
 	// Defaults 随包默认规则;nil 用内嵌的 defaults.json。
 	Defaults func() ([]Default, error)
@@ -196,55 +137,13 @@ func (s *Service) fetch(ctx context.Context, u string) ([]byte, error) {
 	return []byte(text), nil
 }
 
-func (s *Service) textPath(id string) string { return filepath.Join(s.Dir, id+".txt") }
-
 func (s *Service) load() (*file, error) {
 	f := &file{}
 	if _, err := s.Store.Load(fileName, f); err != nil {
 		return nil, fmt.Errorf("读取内容过滤失败: %w", err)
 	}
-	if err := s.importInline(f); err != nil {
-		return nil, err
-	}
+	s.importLegacy(f)
 	return f, nil
-}
-
-// importInline 把官方格式里随集合存的文本落成 <id>.txt:本地还没有文本文件的才写,已有的不覆盖。
-func (s *Service) importInline(f *file) error {
-	for id, text := range f.inline {
-		if !idRe.MatchString(id) {
-			continue
-		}
-		if _, err := os.Stat(s.textPath(id)); err == nil {
-			continue
-		}
-		if err := s.writeText(id, text); err != nil {
-			return err
-		}
-	}
-	f.inline = nil
-	return nil
-}
-
-func (s *Service) readText(id string) (string, error) {
-	b, err := os.ReadFile(s.textPath(id))
-	if errors.Is(err, os.ErrNotExist) {
-		return "", nil
-	}
-	if err != nil {
-		return "", fmt.Errorf("读取规则文本失败: %w", err)
-	}
-	return string(b), nil
-}
-
-func (s *Service) writeText(id, text string) error {
-	if err := os.MkdirAll(s.Dir, 0o700); err != nil {
-		return fmt.Errorf("创建规则文本目录失败: %w", err)
-	}
-	if err := store.WriteFileAtomic(s.textPath(id), []byte(text), 0o600); err != nil {
-		return fmt.Errorf("保存规则文本失败: %w", err)
-	}
-	return nil
 }
 
 // List 返回整份列表(不读全部文本;sha256 / size 算一次缓存,增删改时失效)。
@@ -278,7 +177,7 @@ func (s *Service) listLocked() (List, error) {
 	if s.cache == nil || s.cache.key != key {
 		data := make([]SetData, 0, len(on))
 		for _, st := range on {
-			sd, err := s.setDataLocked(context.Background(), st)
+			sd, err := s.setDataLocked(context.Background(), f, st)
 			if err != nil {
 				return List{}, err
 			}
@@ -309,7 +208,7 @@ func (s *Service) Source(_ context.Context, id string) (string, error) {
 	if !slices.ContainsFunc(f.Sets, func(st Set) bool { return st.ID == id }) {
 		return "", ErrNotFound
 	}
-	return s.readText(id)
+	return f.text[id], nil
 }
 
 func checkDialect(raw string) (Dialect, error) {
@@ -469,9 +368,7 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 		}
 		raw = string(body)
 	case old != nil:
-		if raw, err = s.readText(old.ID); err != nil {
-			return List{}, err
-		}
+		raw = cur.text[old.ID]
 	default:
 		return List{}, &InputError{"请填写规则文本或规则链接"}
 	}
@@ -499,7 +396,6 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var out List
-	var wroteNew string
 	err = s.mutate(func(f *file) error {
 		set := Set{Name: name, Dialect: d, SourceURL: u, Enabled: true}
 		idx := -1
@@ -532,25 +428,14 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 		if len(args) > 0 || len(analysis.Declared) > 0 {
 			set.Arguments = &Arguments{Values: args, Declared: analysis.Declared}
 		}
-		if err := s.writeText(set.ID, raw); err != nil {
-			return err
-		}
 		stored.ID = set.ID
-		if err := s.writeStruct(stored); err != nil {
-			return err
-		}
+		f.put(set.ID, raw, stored)
 		if idx < 0 {
-			wroteNew = set.ID
 			f.Sets = append(f.Sets, set)
 		} else {
 			f.Sets[idx] = set
 		}
 		return nil
-	}, func() {
-		if wroteNew != "" {
-			_ = os.Remove(s.textPath(wroteNew))
-			s.removeStruct(wroteNew)
-		}
 	})
 	if err != nil {
 		return List{}, err
@@ -560,19 +445,16 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	return out, err
 }
 
-// mutate 在 store 的锁里读改写 content-filter.json;写失败时调 onFail 收拾已写的文本文件。
-func (s *Service) mutate(fn func(f *file) error, onFail ...func()) error {
+// mutate 在 store 的锁里读改写 openbox/content-filter 这一行(文本、结构化结果都在行里,没有别的文件)。
+// 旧版遗留的 <Dir>/<id>.txt / .json 在这里一次性迁进行里,落库成功后删掉。
+func (s *Service) mutate(fn func(f *file) error) error {
 	var f file
 	err := s.Store.Update(fileName, &f, func() error {
-		if err := s.importInline(&f); err != nil {
-			return err
-		}
+		s.importLegacy(&f)
 		return fn(&f)
 	})
-	if err != nil {
-		for _, h := range onFail {
-			h()
-		}
+	if err == nil {
+		s.removeLegacy(f.legacy)
 	}
 	return err
 }
@@ -612,15 +494,13 @@ func (s *Service) Delete(_ context.Context, id string) (List, error) {
 			return ErrNotFound
 		}
 		f.Sets = slices.Delete(f.Sets, i, i+1)
+		f.drop(id)
 		return nil
 	})
 	if err != nil {
 		return List{}, err
 	}
-	if err := os.Remove(s.textPath(id)); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return List{}, fmt.Errorf("删除规则文本失败: %w", err)
-	}
-	s.removeStruct(id)
+	s.removeLegacy([]string{id})
 	s.cache = nil
 	return s.listLocked()
 }
@@ -663,18 +543,14 @@ func (s *Service) RestoreDefaults(context.Context) (List, error) {
 		if len(ps) == 0 {
 			for _, st := range f.Sets {
 				gone = append(gone, st.ID)
+				f.drop(st.ID)
 			}
 			f.Sets = []Set{}
 			return nil
 		}
 		for _, p := range ps {
-			if err := s.writeText(p.d.ID, p.text); err != nil {
-				return err
-			}
 			p.st.ID = p.d.ID
-			if err := s.writeStruct(p.st); err != nil {
-				return err
-			}
+			f.put(p.d.ID, p.text, p.st)
 			sc := 0
 			for _, r := range p.a.Rules {
 				if r.Action == "script" {
@@ -697,10 +573,7 @@ func (s *Service) RestoreDefaults(context.Context) (List, error) {
 	if err != nil {
 		return List{}, err
 	}
-	for _, id := range gone {
-		_ = os.Remove(s.textPath(id))
-		s.removeStruct(id)
-	}
+	s.removeLegacy(gone)
 	s.cache = nil
 	return s.listLocked()
 }

@@ -62,7 +62,11 @@ func TestSQLiteCompatWithOfficialSchema(t *testing.T) {
 	}
 }
 
-// Clear 只删 openbox/ 前缀下的业务 key,官方其它数据(如 config/*)不动。
+// Clear 删 openbox/ 前缀下的业务 key + 面板设置行(config/*),但不动别的行、也不动 keep 里的名字。
+//
+// 历史:这条测试原先断言「官方自己的 config/* 不该被清掉」——那时面板设置只存在 main 自己的聚合行
+// openbox/web-settings 里,config/* 是官方独有的。现在 main 与官方一样一键一行写 config/*,
+// 若恢复出厂不清它们,重置后 GET 又把这些行读回来,「恢复出厂设置」对面板设置就等于没生效。
 func TestClearOnlyTouchesOwnKeys(t *testing.T) {
 	dir := t.TempDir()
 	s, err := Open(dir)
@@ -77,13 +81,13 @@ func TestClearOnlyTouchesOwnKeys(t *testing.T) {
 	if err := s.Save("groups", []any{}); err != nil {
 		t.Fatal(err)
 	}
-	// 模拟官方前端自己的设置
+	// 面板设置行(与官方同一批):普通键要清掉,名字带 password 的保留
 	db, err := sdb(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	if _, err := db.Exec(`INSERT INTO app_storage(key,value) VALUES('config/theme-mode','"dark"')`); err != nil {
+	if _, err := db.Exec(`INSERT INTO app_storage(key,value) VALUES('config/theme-mode','"dark"'),('config/access-password','pw')`); err != nil {
 		t.Fatal(err)
 	}
 
@@ -97,8 +101,17 @@ func TestClearOnlyTouchesOwnKeys(t *testing.T) {
 	if found, _ := s.Load("groups", &[]any{}); !found {
 		t.Fatal("keep 里的不该被删")
 	}
-	var count int
-	if err := db.QueryRow(`SELECT count(*) FROM app_storage WHERE key='config/theme-mode'`).Scan(&count); err != nil || count != 1 {
-		t.Fatalf("官方自己的 config/* 不该被清掉: count=%d err=%v", count, err)
+	var theme, pw int
+	if err := db.QueryRow(`SELECT count(*) FROM app_storage WHERE key='config/theme-mode'`).Scan(&theme); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(`SELECT count(*) FROM app_storage WHERE key='config/access-password'`).Scan(&pw); err != nil {
+		t.Fatal(err)
+	}
+	if theme != 0 {
+		t.Fatalf("恢复出厂应清掉面板设置行,实际还剩 %d 行", theme)
+	}
+	if pw != 1 {
+		t.Fatal("名字带 password 的行不该被清掉")
 	}
 }

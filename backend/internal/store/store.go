@@ -122,6 +122,12 @@ func (s *Store) RawList(prefix string) (map[string]string, error) {
 	return sqlRawList(s.dir, prefix)
 }
 
+// ReplaceRawPrefix 让库里 key 以 prefix 开头的行恰好等于 rows(原样的 key 和 value,事务内完成),
+// rows 里没有的行删掉,keep 返回 true 的行除外。用于官方一键一行的数据(面板设置 config/*)。
+func (s *Store) ReplaceRawPrefix(prefix string, rows map[string]string, keep func(string) bool) error {
+	return sqlReplaceRawPrefix(s.dir, prefix, rows, keep)
+}
+
 // Delete 删除 name;不存在不算错误。
 func (s *Store) Delete(name string) error {
 	l, err := s.lock(name)
@@ -135,7 +141,7 @@ func (s *Store) Delete(name string) error {
 	return sqlDelete(s.dir, name)
 }
 
-// Clear 删掉库里所有业务 key(openbox/ 前缀),keep 里列出的名字除外;
+// Clear 删掉库里所有业务 key(openbox/ 前缀)、背景图和面板设置行(config/*),keep 里列出的名字除外;
 // 返回实际删掉的名字(按 key 排序)。用于恢复出厂设置 ——
 // 新增的数据只要走 store 就会被清掉,不用回来改清单。
 //
@@ -160,6 +166,10 @@ func (s *Store) Clear(keep ...string) ([]string, error) {
 	}
 	// 背景图的 key 不带 openbox/ 前缀,上面那条 LIKE 列不到,单独删
 	if err := sqlDeleteKey(s.dir, keyBackgroundImage); err != nil {
+		errs = append(errs, err)
+	}
+	// 面板设置与官方一样一键一行(config/xxx,同样不带 openbox/ 前缀),一并清掉;名字带 password 的不动
+	if err := sqlDeleteSettingRows(s.dir); err != nil {
 		errs = append(errs, err)
 	}
 	// 老版本的 JSON 文件顺手清掉,免得它们继续占着地方让人误会

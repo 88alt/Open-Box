@@ -409,3 +409,74 @@ func sqlSaveIfAbsent(dir, name string, v any) (bool, error) {
 	}
 	return n > 0, nil
 }
+
+// sqlReplaceRawPrefix 在一个事务里让 key 以 prefix 开头的行恰好等于 rows(key、value 都原样,不加 openbox/ 前缀):
+// rows 里没有的行删掉(keep 返回 true 的除外),有的写入,值没变的不动。
+//
+// 官方面板设置是一键一行(config/xxx),前端每次发完整快照,官方的做法就是「整体替换」。
+func sqlReplaceRawPrefix(dir, prefix string, rows map[string]string, keep func(string) bool) error {
+	for k := range rows {
+		if !strings.HasPrefix(k, prefix) {
+			return fmt.Errorf("store: key %q 不以 %q 开头", k, prefix)
+		}
+	}
+	err := withDB(dir, func(db *sql.DB) error {
+		ctx := context.Background()
+		tx, err := db.BeginTx(ctx, nil)
+		if err != nil {
+			return err
+		}
+		defer func() { _ = tx.Rollback() }()
+		cur, err := tx.QueryContext(ctx,
+			`SELECT key FROM app_storage WHERE substr(key, 1, length(?)) = ?`, prefix, prefix)
+		if err != nil {
+			return err
+		}
+		var stale []string
+		for cur.Next() {
+			var k string
+			if e := cur.Scan(&k); e != nil {
+				_ = cur.Close()
+				return e
+			}
+			if _, ok := rows[k]; !ok && (keep == nil || !keep(k)) {
+				stale = append(stale, k)
+			}
+		}
+		if e := cur.Err(); e != nil {
+			_ = cur.Close()
+			return e
+		}
+		// 单连接:游标不关就没法在同一个事务里继续执行语句
+		if e := cur.Close(); e != nil {
+			return e
+		}
+		for _, k := range stale {
+			if _, e := tx.ExecContext(ctx, `DELETE FROM app_storage WHERE key = ?`, k); e != nil {
+				return e
+			}
+		}
+		for k, v := range rows {
+			if _, e := tx.ExecContext(ctx,
+				`INSERT INTO app_storage(key, value, updated_at) VALUES(?, ?, CURRENT_TIMESTAMP)
+				 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+				 WHERE app_storage.value <> excluded.value`, k, v); e != nil {
+				return e
+			}
+		}
+		return tx.Commit()
+	})
+	if err != nil {
+		return fmt.Errorf("store: 替换 %s 开头的行失败: %w", prefix, err)
+	}
+	return nil
+}
+
+// sqlDeleteSettingRows 删掉官方面板设置行(config/ 开头),名字带 password 的不动(那是登录相关)。
+func sqlDeleteSettingRows(dir string) error {
+	return withDB(dir, func(db *sql.DB) error {
+		_, err := db.Exec(`DELETE FROM app_storage
+			WHERE substr(key, 1, 7) = 'config/' AND instr(lower(key), 'password') = 0`)
+		return err
+	})
+}

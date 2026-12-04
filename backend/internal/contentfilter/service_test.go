@@ -176,8 +176,11 @@ func TestMaxSets(t *testing.T) {
 	if _, err := e.svc.Save(ctx(), SaveInput{Name: "n", Dialect: "surge", Text: &ok}); !isInput(err) {
 		t.Fatalf("超过上限应 400: %v", err)
 	}
-	if ents, _ := os.ReadDir(e.dir); len(ents) != MaxSets*2 { // 每份 .txt + .json
-		t.Fatalf("被拒的新建不该留下孤儿文件: %d", len(ents))
+	if ents, _ := os.ReadDir(e.dir); len(ents) != 0 { // 文本和规则都在库里,不再落文件
+		t.Fatalf("不该再写 <Dir> 文件: %d", len(ents))
+	}
+	if l, _ := e.svc.List(ctx()); len(l.Sets) != MaxSets {
+		t.Fatalf("被拒的新建不该留下半份数据: %d", len(l.Sets))
 	}
 }
 
@@ -214,8 +217,12 @@ func TestEnableDeleteAndDigest(t *testing.T) {
 	if err != nil || len(l.Sets) != 1 || l.SHA256 != onlyA {
 		t.Fatalf("%+v %v", l, err)
 	}
-	if _, err := os.Stat(e.svc.textPath("cf2")); !os.IsNotExist(err) {
+	if _, err := e.svc.Source(ctx(), "cf2"); !errors.Is(err, ErrNotFound) {
 		t.Fatal("删除应连文本一起删")
+	}
+	var rows []map[string]any
+	if _, err := e.st.Load(fileName, &rows); err != nil || len(rows) != 1 {
+		t.Fatalf("库里应只剩一份: %v %v", rows, err)
 	}
 	if _, err := e.svc.Delete(ctx(), "cf2"); !errors.Is(err, ErrNotFound) {
 		t.Fatal("重复删除应 404")

@@ -14,16 +14,12 @@ type Panel struct{ Store *store.Store }
 // Settings 返回面板设置(config/ 开头的键值)。名字里带 password 的键一律不给——备份文件要能随便存放,
 // 访问密码不在这里,这是个保险。没有设置时返回空 map(不是 nil)。
 func (p Panel) Settings(_ context.Context) (map[string]string, error) {
-	f := settingsFile{}
-	found, err := p.Store.Load(settingsName, &f)
+	entries, err := loadSettings(p.Store)
 	if err != nil {
 		return nil, err
 	}
-	if !found {
-		f.Entries = officialSettings(p.Store)
-	}
-	out := make(map[string]string, len(f.Entries))
-	for k, v := range f.Entries {
+	out := make(map[string]string, len(entries))
+	for k, v := range entries {
 		if strings.Contains(strings.ToLower(k), "password") {
 			continue
 		}
@@ -77,20 +73,11 @@ func CheckImage(img string) error {
 // ReplaceSettings 用 clean(CleanSettings 的结果)整体替换面板设置。已保存的设置里名字带 password 的键
 // 原样保留(备份文件里本来就不会有它们,替换不该把它们删掉)。
 func (p Panel) ReplaceSettings(_ context.Context, clean map[string]string) error {
-	f := settingsFile{}
-	return p.Store.Update(settingsName, &f, func() error {
-		next := make(map[string]string, len(clean))
-		for k, v := range f.Entries {
-			if hasPassword(k) {
-				next[k] = v
-			}
-		}
-		for k, v := range clean {
-			next[k] = v
-		}
-		f.Entries = next
-		return nil
-	})
+	// 先让 main 早期的聚合行迁成 config/* 行,再整体替换;名字带 password 的已有行 saveSettings 不动
+	if _, err := loadSettings(p.Store); err != nil {
+		return err
+	}
+	return saveSettings(p.Store, clean)
 }
 
 // SetBackgroundImage 保存背景图(先过 CheckImage)。

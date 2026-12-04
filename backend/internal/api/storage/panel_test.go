@@ -22,9 +22,9 @@ func TestPanelReadsSettingsWithoutPasswordsAndImage(t *testing.T) {
 	if img, err := p.BackgroundImage(ctx); err != nil || img != "" {
 		t.Fatalf("%q %v", img, err)
 	}
-	if err := st.Save(settingsName, settingsFile{Entries: map[string]string{
+	if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{
 		"config/theme": "dark", "config/Access-Password-Hint": "x", "config/lang": "zh",
-	}}); err != nil {
+	}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.Save(imageName, imageFile{Image: "data:image/png;base64,AAAA"}); err != nil {
@@ -68,18 +68,19 @@ func TestReplaceSettingsKeepsStoredPasswordKeysAndReplacesTheRest(t *testing.T) 
 	st, _ := store.Open(t.TempDir())
 	p := Panel{Store: st}
 	ctx := context.Background()
-	if err := st.Save(settingsName, settingsFile{Entries: map[string]string{
+	if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{
 		"config/theme": "dark", "config/old": "gone", "config/access-password-hint": "keep-me",
-	}}); err != nil {
+	}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if err := p.ReplaceSettings(ctx, map[string]string{"config/theme": "light", "config/new": "1"}); err != nil {
 		t.Fatal(err)
 	}
-	f := settingsFile{}
-	if _, err := st.Load(settingsName, &f); err != nil {
+	rows, err := st.RawList(managedPrefix)
+	if err != nil {
 		t.Fatal(err)
 	}
+	f := settingsFile{Entries: rows}
 	want := map[string]string{"config/theme": "light", "config/new": "1", "config/access-password-hint": "keep-me"}
 	if len(f.Entries) != len(want) {
 		t.Fatalf("得到 %v", f.Entries)
@@ -97,8 +98,8 @@ func TestReplaceSettingsKeepsStoredPasswordKeysAndReplacesTheRest(t *testing.T) 
 	if err := p.ReplaceSettings(ctx, map[string]string{}); err != nil {
 		t.Fatal(err)
 	}
-	f = settingsFile{}
-	_, _ = st.Load(settingsName, &f)
+	rows, _ = st.RawList(managedPrefix)
+	f = settingsFile{Entries: rows}
 	if len(f.Entries) != 1 || f.Entries["config/access-password-hint"] != "keep-me" {
 		t.Fatalf("%v", f.Entries)
 	}
@@ -124,5 +125,51 @@ func TestSetBackgroundImageValidates(t *testing.T) {
 	}
 	if img, _ := p.BackgroundImage(ctx); img != "data:image/png;base64,AAAA" {
 		t.Fatalf("%q", img)
+	}
+}
+
+// 官方一键一行(config/xxx,不带 openbox/ 前缀):读得到;面板保存后写回的也是这些行,不再有 openbox/web-settings。
+func TestSettingsAreOneRowPerKeyLikeOfficial(t *testing.T) {
+	st, _ := store.Open(t.TempDir())
+	t.Cleanup(func() { _ = st.Close() })
+	if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{"config/auto-theme": "true", "config/blur-intensity": "40"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadSettings(st)
+	if err != nil || len(got) != 2 || got["config/blur-intensity"] != "40" {
+		t.Fatalf("读不到官方的设置行: %v %v", got, err)
+	}
+	if err := saveSettings(st, map[string]string{"config/auto-theme": "false"}); err != nil {
+		t.Fatal(err)
+	}
+	rows, _ := st.RawList(managedPrefix)
+	if len(rows) != 1 || rows["config/auto-theme"] != "false" {
+		t.Fatalf("官方行没被整体替换: %v", rows)
+	}
+	if found, _ := st.Load(legacySettingsName, &settingsFile{}); found {
+		t.Fatal("库里不该有 openbox/web-settings")
+	}
+}
+
+// main 早期的聚合行 openbox/web-settings:读的时候并进 config/* 行并删掉。
+func TestLegacyAggregateSettingsMigrate(t *testing.T) {
+	st, _ := store.Open(t.TempDir())
+	t.Cleanup(func() { _ = st.Close() })
+	if err := st.Save(legacySettingsName, settingsFile{Entries: map[string]string{"config/theme": "dark", "config/lang": "zh"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.ReplaceRawPrefix(managedPrefix, map[string]string{"config/lang": "en"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	got, err := loadSettings(st)
+	if err != nil || len(got) != 2 || got["config/theme"] != "dark" || got["config/lang"] != "en" {
+		t.Fatalf("迁移结果不对(同名以 config/* 行为准): %v %v", got, err)
+	}
+	if found, _ := st.Load(legacySettingsName, &settingsFile{}); found {
+		t.Fatal("聚合行迁完应删掉")
+	}
+	rows, _ := st.RawList(managedPrefix)
+	if len(rows) != 2 {
+		t.Fatalf("库里应是两行 config/*: %v", rows)
 	}
 }
