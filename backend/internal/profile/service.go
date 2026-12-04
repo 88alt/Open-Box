@@ -59,6 +59,27 @@ func hasLegacyRouting(r map[string]any) bool {
 	return false
 }
 
+// removedProfileKeys 是已经整体下线的档案字段。业务优选(businessPreference)整块功能拿掉了,
+// 老库里还留着那个对象:留着会让人以为功能还在,将来也可能被某个解析逻辑误用,所以读到就丢掉。
+var removedProfileKeys = []string{"businessPreference"}
+
+// dropRemovedKeys 从档案(调用方拥有的那份)里删掉下线字段。
+func dropRemovedKeys(eff map[string]any) {
+	for _, k := range removedProfileKeys {
+		delete(eff, k)
+	}
+}
+
+// hasRemovedKey 报告存下来的档案里还有没有下线字段(有就在下次读时顺手清掉)。
+func hasRemovedKey(stored map[string]any) bool {
+	for _, k := range removedProfileKeys {
+		if _, ok := stored[k]; ok {
+			return true
+		}
+	}
+	return false
+}
+
 // effective 返回「默认值 + 已保存内容」合成的完整档案。
 // 已保存过 routing 时不再叠默认 routing:老档案的旧字段和默认站点集混在一起会得到错误的迁移结果。
 func effective(stored map[string]any) map[string]any {
@@ -68,6 +89,7 @@ func effective(stored map[string]any) map[string]any {
 	}
 	eff := Merge(d, stored)
 	renameCustomURL(eff)
+	dropRemovedKeys(eff)
 	return eff
 }
 
@@ -118,7 +140,7 @@ func (s *Service) Get(ctx context.Context) (map[string]any, error) {
 		return nil, fmt.Errorf("读取档案失败: %w", err)
 	}
 	eff := effective(stored)
-	if s.migrate(ctx, eff) {
+	if s.migrate(ctx, eff) || hasRemovedKey(stored) {
 		return s.Patch(ctx, map[string]any{}) // 在锁里重新迁移并落盘
 	}
 	return eff, nil
@@ -146,6 +168,7 @@ func (s *Service) Patch(ctx context.Context, patch map[string]any) (map[string]a
 			return &ValidationError{Msg: err.Error()}
 		}
 		next := Merge(cur, clean)
+		dropRemovedKeys(next) // 老面板/旧备份里可能还带着 businessPreference,别让它回到库里
 		if _, patched := patch["routing"]; patched {
 			s.migrate(ctx, next) // 新写入的 routing 同样可能带旧字段(例如从旧备份导入)
 		}

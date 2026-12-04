@@ -238,6 +238,45 @@ func TestGetFreshIsDefault(t *testing.T) {
 	}
 }
 
+// TestBusinessPreferenceIsDropped:业务优选整块下线后,老库里残留的 businessPreference 读到就丢,
+// 第一次读取顺手落盘清掉;旧面板 / 旧备份把它再带回来也不会写进库。
+func TestBusinessPreferenceIsDropped(t *testing.T) {
+	svc, st := newSvc(t, nil)
+	ctx := context.Background()
+	stored := Default()
+	stored["businessPreference"] = map[string]any{"enabled": true, "prefer": "speed"}
+	if err := st.Save(storeName, stored); err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, has := got["businessPreference"]; has {
+		t.Fatalf("读出来的档案不该带 businessPreference: %v", got["businessPreference"])
+	}
+	var onDisk map[string]any
+	if _, err := st.Load(storeName, &onDisk); err != nil {
+		t.Fatal(err)
+	}
+	if _, has := onDisk["businessPreference"]; has {
+		t.Fatalf("第一次读取后库里就该没有这个键: %v", onDisk["businessPreference"])
+	}
+	// 旧前端仍会带这个键:合并时丢掉,不写回
+	if _, err := svc.Patch(ctx, j(t, `{"businessPreference":{"enabled":true},"ipv6":true}`)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.Load(storeName, &onDisk); err != nil {
+		t.Fatal(err)
+	}
+	if _, has := onDisk["businessPreference"]; has {
+		t.Fatalf("Patch 之后库里又出现 businessPreference: %v", onDisk["businessPreference"])
+	}
+	if onDisk["ipv6"] != true {
+		t.Errorf("同一个补丁里的其它字段应当照常生效: %v", onDisk["ipv6"])
+	}
+}
+
 func TestPatchPersistsFullProfileAndKeepsUnknownKeys(t *testing.T) {
 	svc, st := newSvc(t, nil)
 	ctx := context.Background()
