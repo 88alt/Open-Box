@@ -353,7 +353,7 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		"selections":    map[string]any{},
 		"nodes":         nodes,
 		"userGroups":    groups,
-		"subscriptions": subList,
+		"subscriptions": subsForCore(subList),
 		"profile":       p,
 		"systemDns":     strs(resolvers),
 		"localSubnets":  strs(subnets),

@@ -297,3 +297,41 @@ func TestRestoreMessageForMissingSubscription(t *testing.T) {
 		}
 	}
 }
+
+func TestValidateNodeDNSSchemes(t *testing.T) {
+	ok := []map[string]any{
+		nil,
+		{"url": "https://1.1.1.1/dns-query"},
+		{"url": "https://dns.example/dns-query", "bootstrap": "223.5.5.5"},
+		{"url": "tls://1.1.1.1"},
+		{"url": "tls://dns.example:8853", "bootstrap": "8.8.8.8"},
+		{"url": "tls://[2001:db8::1]"},
+		{"url": "tcp://8.8.8.8"},
+		{"url": "udp://223.5.5.5:5353"},
+		{"protocol": "tls", "server": "dns.example", "port": 8853.0, "bootstrap": "8.8.8.8"}, // 官方写法
+		{"protocol": "tls", "server": "1.1.1.1"},
+		{"server": "https://1.1.1.1/dns-query"},
+	}
+	for i, m := range ok {
+		if err := validateNodeDNS(m); err != nil {
+			t.Errorf("合法 #%d %v 被拒:%v", i, m, err)
+		}
+	}
+	bad := []map[string]any{
+		{"url": "http://1.1.1.1/dns"},
+		{"url": "https://dns.example/q"},                     // 域名缺 bootstrap
+		{"url": "tls://dns.example"},                         // DoT 域名缺 bootstrap
+		{"url": "tls://dns.example", "bootstrap": "dns.g"},   // bootstrap 不是 IP
+		{"url": "udp://dns.example", "bootstrap": "8.8.8.8"}, // udp 只收 IP
+		{"url": "tcp://dns.example", "bootstrap": "8.8.8.8"},
+		{"url": "tls://1.1.1.1:70000"},
+		{"url": "tls://user@1.1.1.1"},
+		{"url": ""},
+		{},
+	}
+	for i, m := range bad {
+		if err := validateNodeDNS(m); err == nil {
+			t.Errorf("非法 #%d %v 竟然通过", i, m)
+		}
+	}
+}

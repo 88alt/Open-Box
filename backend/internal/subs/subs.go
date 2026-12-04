@@ -18,6 +18,7 @@ import (
 	"net/url"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -638,18 +639,65 @@ func validateNodeDNS(m map[string]any) error {
 	if m == nil {
 		return nil
 	}
+	// 面板存的是 {url, bootstrap},url 写成 https:// tls:// tcp:// udp:// 之一;
+	// 官方写法 {protocol, server, port, bootstrap} 也认(导入官方备份时会遇到)。
 	raw, _ := m["url"].(string)
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || u.Scheme != "https" || u.Hostname() == "" {
-		return bad("节点 DNS 地址必须是 https:// 开头的 DoH 地址")
-	}
-	if net.ParseIP(u.Hostname()) == nil {
-		bs, _ := m["bootstrap"].(string)
-		if net.ParseIP(strings.TrimSpace(bs)) == nil {
-			return bad("DoH 地址里是域名时,必须填写用来解析它的 DNS(IP)")
+	addr := strings.TrimSpace(raw)
+	bootstrap, _ := m["bootstrap"].(string)
+	bootstrap = strings.TrimSpace(bootstrap)
+	if addr == "" {
+		server, _ := m["server"].(string)
+		if server = strings.TrimSpace(server); server != "" {
+			proto, _ := m["protocol"].(string)
+			proto = strings.ToLower(strings.TrimSpace(proto))
+			if proto == "" {
+				proto = "https"
+			}
+			if strings.Contains(server, "://") {
+				addr = server
+			} else if proto == "tls" {
+				addr = "tls://" + bracketIPv6(server)
+				if port, ok := m["port"].(float64); ok && port == float64(int(port)) && port >= 1 && port <= 65535 {
+					addr += ":" + strconv.Itoa(int(port))
+				}
+			} else {
+				addr = "https://" + bracketIPv6(server)
+			}
 		}
 	}
+	if addr == "" {
+		return bad("节点 DNS 地址必须是 https:// tls:// tcp:// 或 udp:// 开头的地址")
+	}
+	if len(addr) > 2048 {
+		return bad("节点 DNS 地址太长")
+	}
+	u, err := url.Parse(addr)
+	if err != nil || u.Hostname() == "" || u.User != nil || u.Fragment != "" ||
+		(u.Scheme != "https" && u.Scheme != "tls" && u.Scheme != "tcp" && u.Scheme != "udp") {
+		return bad("节点 DNS 地址必须是 https:// tls:// tcp:// 或 udp:// 开头的地址")
+	}
+	if port := u.Port(); port != "" {
+		if n, perr := strconv.Atoi(port); perr != nil || n < 1 || n > 65535 {
+			return bad("节点 DNS 地址的端口只能是 1~65535")
+		}
+	}
+	if net.ParseIP(u.Hostname()) != nil {
+		return nil
+	}
+	if u.Scheme == "udp" || u.Scheme == "tcp" {
+		return bad("节点 DNS 的 udp / tcp 地址只能是 IP")
+	}
+	if net.ParseIP(bootstrap) == nil {
+		return bad("DoH / DoT 地址里是域名时,必须填写用来解析它的 DNS(IP)")
+	}
 	return nil
+}
+
+func bracketIPv6(h string) string {
+	if ip := net.ParseIP(h); ip != nil && strings.Contains(h, ":") {
+		return "[" + h + "]"
+	}
+	return h
 }
 
 // Create 新增订阅:拉取并解析成功才保存(拉不下来不留空壳)。
