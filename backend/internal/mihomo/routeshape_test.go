@@ -57,6 +57,98 @@ func TestRouteShapeDecodesMRSProvider(t *testing.T) {
 	}
 }
 
+func TestRouteShapeMapsGeoRulesToLibrary(t *testing.T) {
+	cfg := map[string]any{
+		"rules": []any{
+			"GEOIP,CN,DIRECT",
+			"GEOSITE,private,DIRECT",
+			"GEOSITE,netflix,代理",
+			"MATCH,代理",
+		},
+		"proxy-groups": []any{map[string]any{"name": "代理", "type": "selector"}},
+	}
+	var asked []string
+	geo := func(_ context.Context, tag string) []any {
+		asked = append(asked, tag)
+		switch tag {
+		case "geoip-cn":
+			return []any{map[string]any{"ip_cidr": []any{"1.2.3.0/24"}}}
+		case "geosite-private":
+			return []any{map[string]any{"domain_suffix": []any{"lan"}}}
+		}
+		return nil // geosite-netflix:规则库里没有这个分类
+	}
+	shape, err := RouteShapeWithSets(context.Background(), cfg, "", nil, geo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	route := shape["route"].(map[string]any)
+	// 规则本身必须翻成真实规则集名,而不是「mihomo 规则类型 GEOIP 还不能推算」这种假集合。
+	want := []any{
+		map[string]any{"rule_set": []any{"geoip-cn"}, "outbound": "DIRECT"},
+		map[string]any{"rule_set": []any{"geosite-private"}, "outbound": "DIRECT"},
+		map[string]any{"rule_set": []any{"geosite-netflix"}, "outbound": "代理"},
+	}
+	if got := route["rules"].([]any); !reflect.DeepEqual(got, want) {
+		t.Fatalf("rules = %v", got)
+	}
+	// 补登记:规则库有的才登记,没有的留给推算层报「配置里没有规则集 geosite-netflix」。
+	sets := map[string]map[string]any{}
+	for _, e := range route["rule_set"].([]any) {
+		m := e.(map[string]any)
+		sets[m["tag"].(string)] = m
+	}
+	if len(sets) != 2 || sets["geoip-cn"] == nil || sets["geosite-private"] == nil {
+		t.Fatalf("rule_set = %v", route["rule_set"])
+	}
+	if _, ok := sets["geosite-netflix"]; ok {
+		t.Fatalf("规则库没有的分类不该登记: %v", sets)
+	}
+	if !reflect.DeepEqual(sets["geoip-cn"]["rules"], []any{map[string]any{"ip_cidr": []any{"1.2.3.0/24"}}}) {
+		t.Fatalf("geoip-cn 的规则 = %v", sets["geoip-cn"]["rules"])
+	}
+	if !reflect.DeepEqual(asked, []string{"geoip-cn", "geosite-private", "geosite-netflix"}) {
+		t.Fatalf("问规则库的顺序 = %v", asked)
+	}
+
+	// 没接规则库时不补登记,规则仍然指向真实集合名(推算会明确说缺哪个)。
+	plain, err := RouteShape(cfg, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if sets := plain["route"].(map[string]any)["rule_set"].([]any); len(sets) != 0 {
+		t.Fatalf("没接规则库不该补登记: %v", sets)
+	}
+}
+
+func TestRouteShapeSkipsProviderBackedGeoSet(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "geoip-cn.txt")
+	if err := os.WriteFile(path, []byte("1.2.3.0/24\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := map[string]any{
+		"rules": []any{"GEOIP,CN,DIRECT", "MATCH,DIRECT"},
+		"rule-providers": map[string]any{
+			"geoip-cn": map[string]any{"path": path, "behavior": "ipcidr", "format": "text"},
+		},
+	}
+	asked := 0
+	shape, err := RouteShapeWithSets(context.Background(), cfg, dir, nil, func(context.Context, string) []any {
+		asked++
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if asked != 0 {
+		t.Fatalf("已在 provider 里的集合不该再问规则库,问了几次 %d", asked)
+	}
+	if sets := shape["route"].(map[string]any)["rule_set"].([]any); len(sets) != 1 {
+		t.Fatalf("rule_set = %v", sets)
+	}
+}
+
 func TestDNSShapeTranslatesMihomoPolicy(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "geosite-private.txt")

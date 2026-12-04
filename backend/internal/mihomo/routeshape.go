@@ -15,9 +15,11 @@ import (
 // 把已部署的 mihomo.yaml 翻译成路由推算(routedecide / dnsdecide 规则集)认的形状:sing-box 配置里的
 // outbounds / route.rules / route.rule_set / route.final。只翻译「去哪个出站」这一层,DNS 段不翻译。
 //
-// 原则:翻译不了的条件不猜。mihomo 规则里推算层表达不了的类型(GEOIP / GEOSITE / PROCESS-NAME / SUB-RULE …),
+// 原则:翻译不了的条件不猜。mihomo 规则里推算层表达不了的类型(PROCESS-NAME / SUB-RULE …),
 // 翻成一条引用「不存在的规则集」的条件:推算时会停在这条规则上、报「没能检查」,而不是当成没命中悄悄往下走。
 // 二进制的 mrs 规则集接了解码器就解码后登记;没接或解不开,同样不登记,不猜。
+// GEOIP / GEOSITE 翻成随包规则库里的 geoip-<分类> / geosite-<分类>(与 sing-box 内核同一套语义),
+// 这些集合由 RouteShapeWithSets 从规则库补登记;补不到时不登记,推算会明确说缺哪个集合。
 
 // RulesetDecoder 把二进制 rule-provider 载荷解成文本名单。format 目前只有 "mrs"(mihomo 的 .mrs);
 // 返回 nil 表示没有接入解码器,这类 provider 不登记、推算时报「配置里没有规则集」而不猜。
@@ -72,6 +74,76 @@ func RouteShapeWithDecoder(ctx context.Context, cfg map[string]any, home string,
 		route["final"] = final
 	}
 	return map[string]any{"outbounds": outbounds, "route": route}, nil
+}
+
+// GeoSetResolver 按规则集名(geoip-cn / geosite-private)取规则集源码规则;返回空表示规则库里没有这个分类。
+// GEOIP / GEOSITE 规则引用的分类在推算层要靠随包规则库判断,由调用方注入,
+// 避免 mihomo 包反过来依赖规则库与内核路径。
+type GeoSetResolver func(ctx context.Context, tag string) []any
+
+// RouteShapeWithSets 在 RouteShapeWithDecoder 的基础上,把规则里引用、但配置没登记的 geoip-* / geosite-*
+// 从规则库补登记成 inline 规则集。补不到的仍不登记,推算会明确报「配置里没有规则集 <名字>」。
+func RouteShapeWithSets(ctx context.Context, cfg map[string]any, home string, decode RulesetDecoder, geo GeoSetResolver) (map[string]any, error) {
+	shape, err := RouteShapeWithDecoder(ctx, cfg, home, decode)
+	if err != nil || geo == nil {
+		return shape, err
+	}
+	route, _ := shape["route"].(map[string]any)
+	if route == nil {
+		return shape, nil
+	}
+	sets, _ := route["rule_set"].([]any)
+	have := make(map[string]bool, len(sets))
+	for _, s := range sets {
+		if m, ok := s.(map[string]any); ok {
+			if tag, _ := m["tag"].(string); tag != "" {
+				have[tag] = true
+			}
+		}
+	}
+	// 只补随包规则库的分类名;用户规则集链接(list-*)仍在 provider 里,不在这里补。
+	seen := map[string]bool{}
+	var missing []string
+	rules, _ := route["rules"].([]any)
+	collectRuleSets(rules, func(tag string) {
+		if have[tag] || seen[tag] || !librarySet(tag) {
+			return
+		}
+		seen[tag] = true
+		missing = append(missing, tag)
+	})
+	for _, tag := range missing {
+		if rs := geo(ctx, tag); len(rs) > 0 {
+			sets = append(sets, map[string]any{"tag": tag, "type": "inline", "rules": rs})
+		}
+	}
+	route["rule_set"] = sets
+	return shape, nil
+}
+
+// collectRuleSets 递归收集规则(含 logical 的子规则)里引用的规则集名。
+func collectRuleSets(rules []any, fn func(string)) {
+	for _, r := range rules {
+		m, ok := r.(map[string]any)
+		if !ok {
+			continue
+		}
+		if list, ok := m["rule_set"].([]any); ok {
+			for _, e := range list {
+				if s, ok := e.(string); ok && s != "" {
+					fn(s)
+				}
+			}
+		}
+		if subs, ok := m["rules"].([]any); ok {
+			collectRuleSets(subs, fn)
+		}
+	}
+}
+
+// librarySet 判断是不是随包规则库的分类名(geoip-* / geosite-*),避免去补不存在的名字。
+func librarySet(tag string) bool {
+	return strings.HasPrefix(tag, "geoip-") || strings.HasPrefix(tag, "geosite-")
 }
 
 func outboundType(key, typ string) string {
@@ -188,6 +260,12 @@ func simpleCond(typ, val string) map[string]any {
 		return portCond("source_port", "source_port_range", val)
 	case "RULE-SET":
 		return map[string]any{"rule_set": []any{val}}
+	case "GEOIP":
+		// mihomo 的 GEOIP,CN / GEOIP,private 读它自己的 geoip 库;推算层用随包规则库里的
+		// geoip-cn / geoip-private 判断,集合由 RouteShapeWithSets 补登记。
+		return map[string]any{"rule_set": []any{"geoip-" + strings.ToLower(val)}}
+	case "GEOSITE":
+		return map[string]any{"rule_set": []any{"geosite-" + strings.ToLower(val)}}
 	case "IN-NAME", "IN-PORT", "IN-TYPE", "IN-USER":
 		return map[string]any{"inbound": []any{val}} // 描述连接来历:推算层按「不命中」处理
 	}

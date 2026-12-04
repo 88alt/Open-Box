@@ -68,6 +68,19 @@ func ReadDeployedConfigForWithDecoder(ctx context.Context, configDir, mihomoHome
 	return mihomo.RouteShapeWithDecoder(ctx, cfg, mihomoHome, decode)
 }
 
+// ReadDeployedConfigForWithGeo 在 WithDecoder 的基础上接规则库:mihomo 的 GEOIP / GEOSITE 规则
+// 引用的 geoip-* / geosite-* 从随包规则库补登记,推算才能给出命中结论(见 mihomo.RouteShapeWithSets)。
+func ReadDeployedConfigForWithGeo(ctx context.Context, configDir, mihomoHome string, kernel func() (string, error), decode mihomo.RulesetDecoder, geo mihomo.GeoSetResolver) (map[string]any, error) {
+	cfg, err := readDeployedMihomo(ctx, configDir, mihomoHome, kernel)
+	if cfg == nil && err == nil {
+		return ReadConfig(filepath.Join(configDir, "config.json"))
+	}
+	if err != nil {
+		return nil, err
+	}
+	return mihomo.RouteShapeWithSets(ctx, cfg, mihomoHome, decode, geo)
+}
+
 // ReadDNSConfigFor 按当前内核取推算 DNS 用的配置。sing-box 直接读 config.json;mihomo 读
 // mihomo.yaml 的 DNS 段翻成 sing-box 形状(含 rule_set 登记),DNS 判定不再因为内核不同而未知。
 func ReadDNSConfigFor(ctx context.Context, configDir, mihomoHome string, kernel func() (string, error), decode mihomo.RulesetDecoder) (map[string]any, error) {

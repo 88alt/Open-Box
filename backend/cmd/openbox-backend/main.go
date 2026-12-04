@@ -1356,7 +1356,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return ""
 		},
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
-			return routetest.ReadDeployedConfigForWithDecoder(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder)
+			return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 		}, dnsFwd.Mode, dnsFwd.Describe),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
 			return kctl.Connections(ctx)
@@ -1403,7 +1403,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 域名穿透:按已部署配置里的路由规则推算一个域名 / IP 会命中哪条规则、走哪条线路(DNS 判定和真实路由测试共用一个预测器)
 	penetrationConfig := func() (map[string]any, error) {
-		return routetest.ReadDeployedConfigForWithDecoder(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder)
+		return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 	}
 	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, dnsFwd.Mode, dnsFwd.Describe)
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}

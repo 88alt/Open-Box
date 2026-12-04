@@ -351,10 +351,14 @@ func readProcStarttime(procDir string, pid int) (int64, error) {
 		return 0, errors.New("stat 里没有 comm 结束括号")
 	}
 	f := strings.Fields(string(b[close+1:]))
-	if len(f) < 21 {
+	// comm 之后第 1 个是 state(第 3 字段),第 N 字段落在 f[N-3]:starttime 是第 22 字段,下标 19。
+	// 下标 20 是第 23 字段 vsize(进程虚拟内存字节数,内核进程通常是几 GB),拿它当启动时刻算出来的
+	// 运行时长必为负数、被夹到 0,界面就会永远停在「不足 1 分钟」。真机对照:
+	// pid 6183 的 starttime=470039680(/proc/uptime 4701602.94,算得 1206 秒 ≈ 20 分钟)。
+	if len(f) < 20 {
 		return 0, errors.New("stat 字段不足 22 个")
 	}
-	return strconv.ParseInt(f[20], 10, 64)
+	return strconv.ParseInt(f[19], 10, 64)
 }
 
 // processUptimeSeconds 按进程名 comm 在 /proc 里找这个进程,用「系统 uptime - 进程 starttime」算出它跑了多久。

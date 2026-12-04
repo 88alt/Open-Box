@@ -97,12 +97,14 @@ func TestStatusOpenWrtUptime(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(d, "comm"), []byte(comm+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		// state ppid ... starttime(第 22 字段 = comm 后第 21 个数);中间补 19 个占位、末尾也放一个相同值干扰
+		// comm 之后:state(第 3 字段)…starttime(第 22 字段)、vsize(第 23 字段)。
+		// 也就是 f[0]=state、f[19]=starttime、f[20]=vsize;vsize 用真实量级(约 3 GB)当干扰值,
+		// 读歪到下标 20 就会算出负数、夹成 0,这条用例必须失败。
 		fields := []string{"S", "1"}
-		for i := 0; i < 18; i++ {
+		for i := 0; i < 17; i++ {
 			fields = append(fields, "0")
 		}
-		fields = append(fields, strconv.FormatInt(startTicks, 10), "99999999")
+		fields = append(fields, strconv.FormatInt(startTicks, 10), "3221225472")
 		stat := strconv.Itoa(pid) + " (" + comm + ") " + strings.Join(fields, " ") + "\n"
 		if err := os.WriteFile(filepath.Join(d, "stat"), []byte(stat), 0o644); err != nil {
 			t.Fatal(err)
