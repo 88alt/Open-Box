@@ -147,6 +147,16 @@ jobs:
           sh backend/packaging/build-package.sh '${{ matrix.arch }}' pkg \
             --version '${{ needs.prepare.outputs.version }}' \
             --geodata-build 2>&1 | tee /tmp/package-${{ matrix.arch }}.log
+      # 有的网络环境下浏览器取不到 Actions 日志页(只显示 "This job failed"),Annotations 却能看到:
+      # 失败时把日志最后 3000 字节写进注释,不用下载附件也能定位。
+      - name: Package failure summary
+        if: failure()
+        shell: bash
+        run: |
+          [ -f /tmp/package-${{ matrix.arch }}.log ] || { echo "::error::没有 package 日志:失败发生在 Build package 之前(检出 / 装 Go / 下载前端产物)"; exit 0; }
+          _tail="$(tail -c 3000 /tmp/package-${{ matrix.arch }}.log | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')"
+          echo "::error title=Build package 失败(${{ matrix.arch }}) 日志末尾::${_tail}"
+
       # 打包脚本 set -eu,中途 die 就直接退出;把完整输出留下来才看得到是哪一步、报了什么。
       - name: Upload package log
         if: failure()
