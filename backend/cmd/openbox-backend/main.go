@@ -1281,6 +1281,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return dnsrewrite.RulesFromProfile(p), nil
 		},
 		ConfigFile: filepath.Join(cfg.ConfigDir, "config.json"), SingBox: cfg.SingBox, TmpDir: probeDir,
+		// mihomo 下 config.json 是过期的 sing-box 配置,DNS 段又没有翻译:明说不支持,不要拿旧文件给结论
+		Config: func() (map[string]any, error) {
+			if k, err := kernelOf(); err == nil && k == system.KernelMihomo {
+				return nil, routetest.ErrKernelDNSUnsupported
+			}
+			return routetest.ReadConfig(filepath.Join(cfg.ConfigDir, "config.json"))
+		},
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
 		},
@@ -1389,7 +1396,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: func() (map[string]any, error) {
-			return routetest.ReadDeployedConfig(cfg.ConfigDir, kernelOf)
+			return routetest.ReadDeployedConfigFor(cfg.ConfigDir, cfg.MihomoHome(), kernelOf)
 		},
 		Sets: func(c map[string]any) routedecide.Sets { return penetrationSets.Bind(dnsdecide.SetDefsFromConfig(c)) },
 		DNS:  dnsPredictor,

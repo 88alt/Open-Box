@@ -31,6 +31,9 @@ type DNSPredictor struct {
 	// 用来判断 dns.stale;nil = 不判断。
 	Policies func(ctx context.Context) (policies []Policy, fallback string, err error)
 
+	// Config 非 nil 时用它取配置,不再读 ConfigFile(mihomo 下 DNS 段没有翻译,由它返回「不支持」的说明)。
+	Config func() (map[string]any, error)
+
 	sets dnsdecide.FileSets // 只用它的解码缓存
 }
 
@@ -62,7 +65,11 @@ func (p *DNSPredictor) Predict(ctx context.Context, domain string) (*dnsdecide.D
 
 // PredictFrom 同 Predict,另外按查询来源(src)判断 source_* 条件;src 为 nil 时与 Predict 一样。
 func (p *DNSPredictor) PredictFrom(ctx context.Context, domain string, src *dnsdecide.Source) (*dnsdecide.Decision, error) {
-	cfg, err := ReadConfig(p.ConfigFile)
+	read := func() (map[string]any, error) { return ReadConfig(p.ConfigFile) }
+	if p.Config != nil {
+		read = p.Config
+	}
+	cfg, err := read()
 	if err != nil {
 		return nil, err
 	}

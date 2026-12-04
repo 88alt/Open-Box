@@ -2,8 +2,10 @@ package routetest
 
 import (
 	"errors"
+	"os"
 	"path/filepath"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
 
@@ -40,4 +42,27 @@ func currentKernel(configDir string, kernel func() (string, error)) (string, err
 		return kernel()
 	}
 	return system.ReadRouterKernel(filepath.Join(configDir, "router-kernel"))
+}
+
+// ErrKernelDNSUnsupported 表示当前内核的 DNS 段还没被推算层支持(mihomo)。规则路由不受影响。
+var ErrKernelDNSUnsupported = errors.New("当前内核是 mihomo,DNS 解析这一步的推算还没做(规则路由不受影响)")
+
+// ReadDeployedConfigFor 与 ReadDeployedConfig 一样按当前内核取配置;区别是 mihomo 下不再拒绝,
+// 而是读 <configDir>/mihomo.yaml,翻译成推算用的形状(见 mihomo.RouteShape):outbounds、route.rules、
+// route.rule_set(provider 的载荷读成 inline 规则集)、route.final。mihomoHome 是 mihomo 的 -d 目录。
+// 只有路由这一层;没有 dns 段(DNS 推算见 ErrKernelDNSUnsupported)。
+func ReadDeployedConfigFor(configDir, mihomoHome string, kernel func() (string, error)) (map[string]any, error) {
+	k, err := currentKernel(configDir, kernel)
+	if err != nil || k != system.KernelMihomo {
+		return ReadConfig(filepath.Join(configDir, "config.json"))
+	}
+	raw, err := os.ReadFile(filepath.Join(configDir, "mihomo.yaml"))
+	if err != nil {
+		return nil, errors.New("读不到 mihomo 配置(还没有部署过?)")
+	}
+	cfg, err := mihomo.ParseYAML(raw)
+	if err != nil {
+		return nil, err
+	}
+	return mihomo.RouteShape(cfg, mihomoHome)
 }

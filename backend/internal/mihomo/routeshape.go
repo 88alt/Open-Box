@@ -1,0 +1,365 @@
+package mihomo
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"strings"
+	"sync"
+)
+
+// 把已部署的 mihomo.yaml 翻译成路由推算(routedecide / dnsdecide 规则集)认的形状:sing-box 配置里的
+// outbounds / route.rules / route.rule_set / route.final。只翻译「去哪个出站」这一层,DNS 段不翻译。
+//
+// 原则:翻译不了的条件不猜。mihomo 规则里推算层表达不了的类型(GEOIP / GEOSITE / PROCESS-NAME / SUB-RULE …),
+// 翻成一条引用「不存在的规则集」的条件:推算时会停在这条规则上、报「没能检查」,而不是当成没命中悄悄往下走。
+// 二进制的 mrs 规则集同理(读不开,不登记)。
+
+// RouteShape 翻译一份已解析的 mihomo 配置。home 是 mihomo 的 -d 目录(provider 的相对路径以它为基准)。
+func RouteShape(cfg map[string]any, home string) (map[string]any, error) {
+	rules, _ := cfg["rules"].([]any)
+	if rules == nil {
+		return nil, errors.New("mihomo 配置里没有 rules")
+	}
+	outbounds := []any{
+		map[string]any{"type": "direct", "tag": "DIRECT"},
+		map[string]any{"type": "block", "tag": "REJECT"},
+	}
+	for _, key := range []string{"proxies", "proxy-groups"} {
+		list, _ := cfg[key].([]any)
+		for _, e := range list {
+			m, _ := e.(map[string]any)
+			name, _ := m["name"].(string)
+			if name == "" {
+				continue
+			}
+			typ, _ := m["type"].(string)
+			outbounds = append(outbounds, map[string]any{"type": outboundType(key, typ), "tag": name})
+		}
+	}
+
+	var out []any
+	final := ""
+	for _, r := range rules {
+		s, _ := r.(string)
+		if strings.TrimSpace(s) == "" {
+			continue
+		}
+		rule, isFinal, target := translateRule(s)
+		if isFinal {
+			final = target
+			break // MATCH 之后的规则 mihomo 也不会再看
+		}
+		out = append(out, rule)
+	}
+
+	route := map[string]any{"rules": out, "rule_set": providerSets(cfg, home)}
+	if final != "" {
+		route["final"] = final
+	}
+	return map[string]any{"outbounds": outbounds, "route": route}, nil
+}
+
+func outboundType(key, typ string) string {
+	if key == "proxy-groups" {
+		switch typ {
+		case "url-test", "fallback", "load-balance":
+			return "urltest"
+		}
+		return "selector"
+	}
+	return typ
+}
+
+// translateRule 翻一条 mihomo 规则字符串。MATCH 返回 isFinal=true 与它的目标。
+func translateRule(s string) (rule map[string]any, isFinal bool, target string) {
+	parts := splitTop(s)
+	if len(parts) == 0 {
+		return unsupported("空规则"), false, ""
+	}
+	typ := strings.ToUpper(strings.TrimSpace(parts[0]))
+	if typ == "MATCH" {
+		if len(parts) < 2 {
+			return nil, true, ""
+		}
+		return nil, true, strings.TrimSpace(parts[1])
+	}
+	var cond map[string]any
+	switch typ {
+	case "AND", "OR", "NOT":
+		if len(parts) < 3 {
+			return unsupported(typ), false, ""
+		}
+		cond = logicalCond(typ, parts[1])
+		target = strings.TrimSpace(parts[2])
+	default:
+		if len(parts) < 3 {
+			return unsupported(typ), false, ""
+		}
+		val := strings.TrimSpace(parts[1])
+		target = strings.TrimSpace(parts[2])
+		cond = simpleCond(typ, val)
+	}
+	if strings.HasPrefix(strings.ToUpper(target), "REJECT") {
+		cond["action"] = "reject"
+	} else {
+		cond["outbound"] = target
+	}
+	return cond, false, target
+}
+
+func logicalCond(op, group string) map[string]any {
+	group = strings.TrimSpace(group)
+	inner := group
+	if strings.HasPrefix(group, "(") && strings.HasSuffix(group, ")") {
+		inner = group[1 : len(group)-1]
+	}
+	var subs []any
+	for _, g := range splitTop(inner) {
+		g = strings.TrimSpace(g)
+		if !(strings.HasPrefix(g, "(") && strings.HasSuffix(g, ")")) {
+			return unsupported(op)
+		}
+		body := g[1 : len(g)-1]
+		parts := splitTop(body)
+		if len(parts) == 0 {
+			return unsupported(op)
+		}
+		t := strings.ToUpper(strings.TrimSpace(parts[0]))
+		switch t {
+		case "AND", "OR", "NOT":
+			if len(parts) < 2 {
+				return unsupported(op)
+			}
+			subs = append(subs, logicalCond(t, parts[1]))
+		default:
+			if len(parts) < 2 {
+				return unsupported(t)
+			}
+			subs = append(subs, simpleCond(t, strings.TrimSpace(parts[1])))
+		}
+	}
+	switch op {
+	case "OR":
+		return map[string]any{"type": "logical", "mode": "or", "rules": subs}
+	case "NOT":
+		return map[string]any{"type": "logical", "mode": "and", "rules": subs, "invert": true}
+	}
+	return map[string]any{"type": "logical", "mode": "and", "rules": subs}
+}
+
+var wildcardChars = regexp.MustCompile(`[.+?^${}()|\[\]\\]`)
+
+func simpleCond(typ, val string) map[string]any {
+	switch typ {
+	case "DOMAIN":
+		return map[string]any{"domain": []any{val}}
+	case "DOMAIN-SUFFIX":
+		return map[string]any{"domain_suffix": []any{val}}
+	case "DOMAIN-KEYWORD":
+		return map[string]any{"domain_keyword": []any{val}}
+	case "DOMAIN-REGEX":
+		return map[string]any{"domain_regex": []any{val}}
+	case "DOMAIN-WILDCARD":
+		return map[string]any{"domain_regex": []any{wildcardRegex(val)}}
+	case "IP-CIDR", "IP-CIDR6":
+		return map[string]any{"ip_cidr": []any{val}}
+	case "SRC-IP-CIDR":
+		return map[string]any{"source_ip_cidr": []any{val}}
+	case "NETWORK":
+		return map[string]any{"network": []any{strings.ToLower(val)}}
+	case "DST-PORT":
+		return portCond("port", "port_range", val)
+	case "SRC-PORT":
+		return portCond("source_port", "source_port_range", val)
+	case "RULE-SET":
+		return map[string]any{"rule_set": []any{val}}
+	case "IN-NAME", "IN-PORT", "IN-TYPE", "IN-USER":
+		return map[string]any{"inbound": []any{val}} // 描述连接来历:推算层按「不命中」处理
+	}
+	return unsupported(typ)
+}
+
+func portCond(single, ranged, val string) map[string]any {
+	if i := strings.Index(val, "-"); i > 0 {
+		return map[string]any{ranged: []any{val[:i] + ":" + val[i+1:]}}
+	}
+	if n, err := strconv.Atoi(val); err == nil {
+		return map[string]any{single: []any{float64(n)}}
+	}
+	return unsupported("端口 " + val)
+}
+
+func wildcardRegex(w string) string {
+	esc := wildcardChars.ReplaceAllStringFunc(strings.ToLower(w), func(c string) string { return `\` + c })
+	esc = strings.ReplaceAll(esc, `*`, `[^.]+`)
+	return "^" + esc + "$"
+}
+
+// unsupported 翻成一条引用不存在规则集的条件,让推算停在这里并说明原因。
+func unsupported(what string) map[string]any {
+	return map[string]any{"rule_set": []any{"mihomo 规则类型 " + what + " 还不能推算"}}
+}
+
+// splitTop 按顶层逗号拆(括号里的逗号不拆)。
+func splitTop(s string) []string {
+	var out []string
+	depth, start := 0, 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '(':
+			depth++
+		case ')':
+			depth--
+		case ',':
+			if depth == 0 {
+				out = append(out, s[start:i])
+				start = i + 1
+			}
+		}
+	}
+	return append(out, s[start:])
+}
+
+// ---- rule-providers ----
+
+type setKey struct {
+	path string
+	size int64
+	mod  int64
+}
+
+var (
+	setCacheMu sync.Mutex
+	setCache   = map[setKey][]any{}
+)
+
+// 单个规则集文件的大小上限;超过就不登记(推算时报「没有规则集」),不去读半个文件。
+const maxProviderFile = 32 << 20
+
+func providerSets(cfg map[string]any, home string) []any {
+	providers, _ := cfg["rule-providers"].(map[string]any)
+	var sets []any
+	for tag, v := range providers {
+		p, _ := v.(map[string]any)
+		path, _ := p["path"].(string)
+		behavior, _ := p["behavior"].(string)
+		format, _ := p["format"].(string)
+		if path == "" || format == "mrs" {
+			continue
+		}
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(home, path)
+		}
+		rules, ok := providerRules(path, behavior)
+		if !ok {
+			continue
+		}
+		sets = append(sets, map[string]any{"tag": tag, "type": "inline", "rules": rules})
+	}
+	return sets
+}
+
+func providerRules(path, behavior string) ([]any, bool) {
+	fi, err := os.Stat(path)
+	if err != nil || !fi.Mode().IsRegular() || fi.Size() > maxProviderFile {
+		return nil, false
+	}
+	key := setKey{path + "|" + behavior, fi.Size(), fi.ModTime().UnixNano()}
+	setCacheMu.Lock()
+	if r, ok := setCache[key]; ok {
+		setCacheMu.Unlock()
+		return r, true
+	}
+	setCacheMu.Unlock()
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false
+	}
+	rules := payloadRules(string(raw), behavior)
+	setCacheMu.Lock()
+	if len(setCache) > 64 {
+		setCache = map[setKey][]any{}
+	}
+	setCache[key] = rules
+	setCacheMu.Unlock()
+	return rules, true
+}
+
+// payloadRules 把 provider 载荷(`payload:` 下一行一条,或纯文本一行一条)翻成规则集源码里的规则。
+// 域名类与 IP 类分成不同的规则:推算层对「域名和 IP 混在一条里」的规则判断不了。
+func payloadRules(text, behavior string) []any {
+	var exact, suffix, keyword, regex, cidr []any
+	var odd []any // 推算层表达不了的行:登记成带 logical 的规则,让它被标成「判断不了」
+	for _, line := range strings.Split(strings.ReplaceAll(text, "\r\n", "\n"), "\n") {
+		item := strings.TrimSpace(stripYAMLComment(line))
+		if item == "" || item == "payload:" {
+			continue
+		}
+		item = strings.TrimSpace(strings.TrimPrefix(item, "- "))
+		if v, err := unquoteScalar(item); err == nil {
+			if s, ok := v.(string); ok {
+				item = s
+			}
+		}
+		if item == "" {
+			continue
+		}
+		switch behavior {
+		case "ipcidr":
+			cidr = append(cidr, item)
+		case "classical":
+			parts := splitTop(item)
+			if len(parts) < 2 {
+				odd = append(odd, true)
+				continue
+			}
+			t, v := strings.ToUpper(strings.TrimSpace(parts[0])), strings.TrimSpace(parts[1])
+			switch t {
+			case "DOMAIN":
+				exact = append(exact, v)
+			case "DOMAIN-SUFFIX":
+				suffix = append(suffix, v)
+			case "DOMAIN-KEYWORD":
+				keyword = append(keyword, v)
+			case "DOMAIN-REGEX":
+				regex = append(regex, v)
+			case "DOMAIN-WILDCARD":
+				regex = append(regex, wildcardRegex(v))
+			case "IP-CIDR", "IP-CIDR6":
+				cidr = append(cidr, v)
+			default:
+				odd = append(odd, true)
+			}
+		default: // domain
+			switch {
+			case strings.HasPrefix(item, "+."):
+				suffix = append(suffix, item[2:])
+			case strings.HasPrefix(item, "."):
+				suffix = append(suffix, item)
+			case strings.Contains(item, "*"):
+				regex = append(regex, wildcardRegex(item))
+			default:
+				exact = append(exact, item)
+			}
+		}
+	}
+	var rules []any
+	add := func(key string, vals []any) {
+		if len(vals) > 0 {
+			rules = append(rules, map[string]any{key: vals})
+		}
+	}
+	add("domain", exact)
+	add("domain_suffix", suffix)
+	add("domain_keyword", keyword)
+	add("domain_regex", regex)
+	add("ip_cidr", cidr)
+	if len(odd) > 0 {
+		// 带 invert 的规则在 dnsdecide.compile 里一律记为「判断不了」(partial)
+		rules = append(rules, map[string]any{"type": "logical", "mode": "and", "rules": []any{}, "invert": true})
+	}
+	return rules
+}
