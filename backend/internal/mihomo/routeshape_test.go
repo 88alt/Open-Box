@@ -149,6 +149,40 @@ func TestRouteShapeSkipsProviderBackedGeoSet(t *testing.T) {
 	}
 }
 
+// 规则库里没有 geoip-private / geosite-private 时,这两个内建分类也要能算:
+// 真机第一版补丁就卡在「配置里没有规则集 geoip-private」,而它们本来不需要数据文件。
+func TestRouteShapeFallsBackToNativePrivateSets(t *testing.T) {
+	cfg := map[string]any{
+		"rules": []any{
+			"GEOIP,private,DIRECT",
+			"GEOSITE,private,DIRECT",
+			"GEOIP,cn,DIRECT",
+			"MATCH,DIRECT",
+		},
+	}
+	// 规则库一份都没有:全都返回 nil。
+	shape, err := RouteShapeWithSets(context.Background(), cfg, "", nil, func(context.Context, string) []any { return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	route := shape["route"].(map[string]any)
+	sets := map[string]map[string]any{}
+	for _, e := range route["rule_set"].([]any) {
+		m := e.(map[string]any)
+		sets[m["tag"].(string)] = m
+	}
+	if !reflect.DeepEqual(sets["geoip-private"]["rules"], []any{map[string]any{"ip_is_private": true}}) {
+		t.Fatalf("geoip-private 的规则 = %v", sets["geoip-private"])
+	}
+	if _, ok := sets["geosite-private"]; !ok {
+		t.Fatalf("geosite-private 应该按内建域名后缀登记: %v", sets)
+	}
+	// 真实分类去查了规则库、库里也没有:仍然不登记,让推算明确报缺哪个集合(不猜成没命中)。
+	if _, ok := sets["geoip-cn"]; ok {
+		t.Fatalf("规则库没有的 geoip-cn 不该凭空登记: %v", sets)
+	}
+}
+
 func TestDNSShapeTranslatesMihomoPolicy(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "geosite-private.txt")

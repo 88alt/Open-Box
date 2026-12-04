@@ -113,7 +113,13 @@ func RouteShapeWithSets(ctx context.Context, cfg map[string]any, home string, de
 		missing = append(missing, tag)
 	})
 	for _, tag := range missing {
-		if rs := geo(ctx, tag); len(rs) > 0 {
+		rs := geo(ctx, tag)
+		if len(rs) == 0 {
+			// 规则库没有这个分类时,几个内核内建的分类仍然能算:它们不需要数据文件,
+			// 语义是固定的(mihomo 的 GEOIP,private / GEOSITE,private 就是内建的)。
+			rs = nativeSet(tag)
+		}
+		if len(rs) > 0 {
 			sets = append(sets, map[string]any{"tag": tag, "type": "inline", "rules": rs})
 		}
 	}
@@ -144,6 +150,27 @@ func collectRuleSets(rules []any, fn func(string)) {
 // librarySet 判断是不是随包规则库的分类名(geoip-* / geosite-*),避免去补不存在的名字。
 func librarySet(tag string) bool {
 	return strings.HasPrefix(tag, "geoip-") || strings.HasPrefix(tag, "geosite-")
+}
+
+// nativeSet 是内核内建、不依赖任何数据文件的分类。
+//
+// mihomo 的 `GEOIP,private` 读的是它自己 geoip.dat 里内建的「私有地址」段,`GEOSITE,private`
+// 同理是内建的本地域名段;随包规则库(<geo-dir>/*.srs)是按公开分类编译的,不一定有同名文件。
+// 真机上第一版补丁就卡在这里:报「配置里没有规则集 geoip-private」——那不是配置缺规则集,
+// 而是这两类本来就不该去查规则库。这里按语义直接给出等价条件,和内核行为一致:
+//
+//	GEOIP,private  → ip_is_private(RFC1918 / 回环 / 链路本地),不需要名单
+//	GEOSITE,private→ 本地域名后缀
+func nativeSet(tag string) []any {
+	switch tag {
+	case "geoip-private", "geoip-lan":
+		return []any{map[string]any{"ip_is_private": true}}
+	case "geosite-private":
+		return []any{map[string]any{"domain_suffix": []any{
+			"local", "localhost", "localdomain", "lan", "home.arpa", "internal", "intranet", "corp",
+		}}}
+	}
+	return nil
 }
 
 func outboundType(key, typ string) string {

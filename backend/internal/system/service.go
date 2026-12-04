@@ -340,7 +340,7 @@ func ReadProcUptime() (float64, error) {
 }
 
 // readProcStarttime 读 /proc/<pid>/stat 里第 22 个字段 starttime(进程启动时刻,单位是 clock tick)。
-// comm(第 2 字段)可能含空格和括号,所以从最后一个 ')' 之后的字段开始数:starttime 是第 21 个字段(下标 20)。
+// comm(第 2 字段)可能含空格和括号,所以从最后一个 ')' 之后的字段开始数。
 func readProcStarttime(procDir string, pid int) (int64, error) {
 	b, err := os.ReadFile(procDir + "/" + strconv.Itoa(pid) + "/stat")
 	if err != nil {
