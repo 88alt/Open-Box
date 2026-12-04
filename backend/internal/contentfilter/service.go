@@ -1,9 +1,11 @@
 package contentfilter
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
@@ -73,8 +75,59 @@ type List struct {
 	Size   int    `json:"size"`
 }
 
+// file 是 openbox/content-filter 在库里的内容。
+//
+// 两种存档格式都要认(与 subs / nodegroups 同一套做法):
+//   - 官方:裸数组 [{id, name, dialect, sourceUrl, enabled, ..., text}, ...],规则文本随集合存在 text 里;
+//   - main 早期:对象 {"sets":[...]},文本另存 <Dir>/<id>.txt。
+//
+// 读的时候数组、对象都能解;写入一律用官方的裸数组(官方面板读的也是这一份)。
+// 官方集合里自带的 text 记在 inline 里,load 时落成 <id>.txt(已有文本文件不覆盖)。
 type file struct {
-	Sets []Set `json:"sets"`
+	Sets   []Set
+	inline map[string]string
+}
+
+func (f *file) UnmarshalJSON(b []byte) error {
+	var raw []json.RawMessage
+	if t := bytes.TrimSpace(b); len(t) > 0 && t[0] == '[' {
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return err
+		}
+	} else {
+		var o struct {
+			Sets []json.RawMessage `json:"sets"`
+		}
+		if err := json.Unmarshal(b, &o); err != nil {
+			return err
+		}
+		raw = o.Sets
+	}
+	f.Sets, f.inline = nil, nil
+	for _, r := range raw {
+		var st struct {
+			Set
+			Text string `json:"text"`
+		}
+		if err := json.Unmarshal(r, &st); err != nil {
+			return err
+		}
+		f.Sets = append(f.Sets, st.Set)
+		if st.Text != "" {
+			if f.inline == nil {
+				f.inline = map[string]string{}
+			}
+			f.inline[st.ID] = st.Text
+		}
+	}
+	return nil
+}
+
+func (f file) MarshalJSON() ([]byte, error) {
+	if f.Sets == nil {
+		return []byte("[]"), nil
+	}
+	return json.Marshal(f.Sets)
 }
 
 // SaveInput 是新建 / 更新的请求。
@@ -150,7 +203,27 @@ func (s *Service) load() (*file, error) {
 	if _, err := s.Store.Load(fileName, f); err != nil {
 		return nil, fmt.Errorf("读取内容过滤失败: %w", err)
 	}
+	if err := s.importInline(f); err != nil {
+		return nil, err
+	}
 	return f, nil
+}
+
+// importInline 把官方格式里随集合存的文本落成 <id>.txt:本地还没有文本文件的才写,已有的不覆盖。
+func (s *Service) importInline(f *file) error {
+	for id, text := range f.inline {
+		if !idRe.MatchString(id) {
+			continue
+		}
+		if _, err := os.Stat(s.textPath(id)); err == nil {
+			continue
+		}
+		if err := s.writeText(id, text); err != nil {
+			return err
+		}
+	}
+	f.inline = nil
+	return nil
 }
 
 func (s *Service) readText(id string) (string, error) {
@@ -490,7 +563,12 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 // mutate 在 store 的锁里读改写 content-filter.json;写失败时调 onFail 收拾已写的文本文件。
 func (s *Service) mutate(fn func(f *file) error, onFail ...func()) error {
 	var f file
-	err := s.Store.Update(fileName, &f, func() error { return fn(&f) })
+	err := s.Store.Update(fileName, &f, func() error {
+		if err := s.importInline(&f); err != nil {
+			return err
+		}
+		return fn(&f)
+	})
 	if err != nil {
 		for _, h := range onFail {
 			h()

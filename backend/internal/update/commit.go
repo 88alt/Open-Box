@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/release"
+	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
 
 // 日志状态(M6 第七节「提交」)。committing 之后不能取消;restarting 等新进程自检;
@@ -350,10 +352,83 @@ func SnapshotState(stateDir, dst string) error {
 			return err
 		}
 	}
+	if err := snapshotDB(filepath.Dir(stateDir), tw); err != nil {
+		return err
+	}
 	if err := tw.Close(); err != nil {
 		return err
 	}
 	return gz.Close()
+}
+
+// dbEntryName 是 openbox.sqlite 在快照里的条目名。
+const dbEntryName = store.DBFileName
+
+// snapshotDB 把数据目录里的 openbox.sqlite 放进快照。
+//
+// 业务数据现在都在这个库里(state/*.json 早已搬空),只备份 state/ 等于什么都没备份:
+// 新版本迁移过库格式后回滚,旧版本会读到读不懂的数据。
+// 库是 WAL 模式,直接拷文件会漏掉 -wal 里还没合并的内容,所以用 VACUUM INTO 生成一份
+// 一致的单文件副本再放进快照。没有库(全新安装)就什么都不放。
+func snapshotDB(dataDir string, tw *tar.Writer) error {
+	dbPath := filepath.Join(dataDir, store.DBFileName)
+	if _, err := os.Stat(dbPath); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	tmp := dbPath + ".snapshot"
+	_ = os.Remove(tmp) // VACUUM INTO 要求目标不存在
+	defer os.Remove(tmp)
+	if err := store.WithDB(dataDir, func(db *sql.DB) error {
+		_, err := db.Exec(`VACUUM INTO ?`, tmp)
+		return err
+	}); err != nil {
+		return fmt.Errorf("备份 %s 失败:%w", store.DBFileName, err)
+	}
+	f, err := os.Open(tmp)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	hdr := &tar.Header{Name: dbEntryName, Mode: 0o600, Size: fi.Size(), ModTime: time.Unix(0, 0)}
+	if err := tw.WriteHeader(hdr); err != nil {
+		return err
+	}
+	_, err = io.Copy(tw, f)
+	return err
+}
+
+// restoreDB 用快照里的库副本替换数据目录里的 openbox.sqlite(先写临时文件再改名),
+// 并删掉旧库遗留的 -wal / -shm:它们属于被替换掉的那份库,留着会被 SQLite 当成新库的日志重放。
+func restoreDB(dataDir string, r io.Reader) error {
+	dbPath := filepath.Join(dataDir, store.DBFileName)
+	tmp := dbPath + ".restore"
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(f, r); err != nil {
+		f.Close()
+		os.Remove(tmp)
+		return err
+	}
+	if err := f.Close(); err != nil {
+		os.Remove(tmp)
+		return err
+	}
+	for _, suffix := range []string{"-wal", "-shm"} {
+		if err := os.Remove(dbPath + suffix); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			os.Remove(tmp)
+			return err
+		}
+	}
+	return os.Rename(tmp, dbPath)
 }
 
 // RestoreState 把快照恢复回状态目录(覆盖同名文件)。目录里多出来的 .json 不动:
@@ -385,6 +460,12 @@ func RestoreState(src, stateDir string) error {
 			return fmt.Errorf("状态快照坏了:%w", err)
 		}
 		name := strings.TrimPrefix(hdr.Name, "./")
+		if hdr.Typeflag == tar.TypeReg && name == dbEntryName {
+			if err := restoreDB(filepath.Dir(stateDir), tr); err != nil {
+				return fmt.Errorf("恢复 %s 失败:%w", store.DBFileName, err)
+			}
+			continue
+		}
 		if hdr.Typeflag != tar.TypeReg || release.CheckPath(name) != nil || strings.Contains(name, "/") {
 			continue
 		}

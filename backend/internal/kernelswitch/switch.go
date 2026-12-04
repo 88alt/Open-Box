@@ -92,15 +92,15 @@ func (d SwitchDeps) Switch(ctx context.Context, kernel string) Result {
 			return Result{Code: 1, Stderr: "规则集还没准备好,未切换: " + strings.Join(why, "、")}
 		}
 		// 规则库缺分类时用空规则集占位,切换照常进行,但要把「哪些分类不生效」说清楚——
-		// 发布包默认不含规则库(packaging/versions.env 的 INCLUDE_GEODATA=0),
-		// 用户会在不知情的情况下以为分流生效了。
+		// 随包规则库只含 packaging/versions.env 的 GEODATA_SERIES 列出的分类
+		// (INCLUDE_GEODATA=0 时一个都没有),用户会在不知情的情况下以为分流生效了。
 		if len(rep.Degraded) > 0 {
 			var dw []string
 			for _, m := range rep.Degraded {
 				dw = append(dw, m.Tag)
 			}
 			degWarn = "以下规则集在规则库里没有对应分类,已用空规则集占位,对应分流不会生效:" + strings.Join(dw, "、") +
-				" (安装包默认不含规则库,补齐后重新切换即可)"
+				" (随包规则库没有这些分类;把对应的 <分类>.srs 放进安装根的 geodata/ 目录后重新切换即可)"
 		}
 	}
 	if msg := failedReason(d.Engine.Preflight(ctx, kernel, nil)); msg != "" {
