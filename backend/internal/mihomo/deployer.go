@@ -260,6 +260,8 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	retry := mihomoRetry{autoRedirect: autoRedirect}
 	var mark kernelwatch.Mark
 	for {
+		// 降级之后 auto_redirect 已经关了,重试策略要跟着回到「纯 tun」那一套等待(与 sing-box 同)。
+		retry.autoRedirect = autoRedirect
 		mark = d.logMark(actx)
 		sres, serr := d.Service.Do(actx, d.ServiceName, action)
 		if serr != nil || !sres.OK {

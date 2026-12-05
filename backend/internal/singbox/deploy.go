@@ -335,6 +335,9 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	retry := startRetry{autoRedirect: autoRedirect}
 	var logMark logMark
 	for {
+		// 降级之后 auto_redirect 已经关了,重试策略要跟着回到「纯 tun」那一套等待,
+		// 否则纯 tun 的临时性错误还会按 auto_redirect 的 6/6/20/30/45 秒去等。
+		retry.autoRedirect = autoRedirect
 		logMark = d.kernelLogMark(actx)
 		res, err := d.Service.Do(actx, d.ServiceName, action)
 		if err != nil || !res.OK {
