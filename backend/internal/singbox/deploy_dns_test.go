@@ -203,19 +203,24 @@ func TestDeployWithoutRollbackStopsKernel(t *testing.T) {
 	}
 }
 
-// 二进制 / 配置缺失时在重启前就报出来(procd 会把 start 的返回码吞掉)。
-func TestDeployPrecheckMissingBinary(t *testing.T) {
+// 配置在「校验过了、还没重启」这段里消失(被清理脚本删了、盘满了写回失败):重启前就报出来,
+// procd 会把 start 的返回码吞掉,不主动看一眼只会在 verify 阶段报「内核起不来」。
+func TestDeployPrecheckMissingConfig(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
-	d.SingBox = d.SingBox + ".missing"
 	d.Rollback = func(context.Context) (string, bool) { return "已恢复直连", true }
+	// 第 6 步(防火墙)紧跟第 7 步(预检):借它把配置删掉,模拟这段窗口里文件没了
+	d.Firewall = func(context.Context, string) error { return os.Remove(d.configPath()) }
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageStart || !strings.Contains(res.Message, "缺失") {
+	if res.OK || res.Stage != StageStart || !strings.Contains(res.Message, "二进制或配置文件缺失") {
 		t.Fatalf("%+v", res)
 	}
 	if svc.callList() != "" {
-		t.Fatalf("缺二进制就不该重启: %s", svc.callList())
+		t.Fatalf("缺配置文件就不该重启: %s", svc.callList())
+	}
+	if !res.RolledBack {
+		t.Fatalf("预检失败也要回滚: %+v", res)
 	}
 }
 

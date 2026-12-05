@@ -344,7 +344,8 @@ func (d *Deployer) toDirect(ctx context.Context, stage, reason string) DeployRes
 	if d.Rollback != nil {
 		summary, ok = d.Rollback(ctx)
 	} else if res, err := d.Service.Do(ctx, d.ServiceName, "stop"); err != nil || !res.OK {
-		summary, ok = "恢复直连未完成（停止内核: "+describe(res, err)+"）", false
+		// 步骤名与 deployflow.RollbackToDirect(上游 rollbackToDirect 的 stop-core)一致
+		summary, ok = "恢复直连未完成（stop-core: "+describe(res, err)+"）", false
 	}
 	_ = ok
 	// 上游的提示尾巴是 `${detail},${rollbackSummary}`:一个逗号接「已恢复直连」或没恢复成的那几步。

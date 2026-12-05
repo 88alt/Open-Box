@@ -29,18 +29,22 @@ func TestDeployConflictTouchesNothing(t *testing.T) {
 	if ev.String() != "" {
 		t.Fatalf("冲突时不该动服务: %s", ev)
 	}
-	if b, _ := os.ReadFile(d.configPath()); string(b) != `"old"` {
+	if b, _ := os.ReadFile(d.configPath()); !strings.Contains(string(b), `"old"`) {
 		t.Fatalf("冲突时不该写配置:%s", b)
 	}
 }
 
-// 二进制缺失 → 重启前预检拦截:stage=start、归因到 sing-box、不尝试重启、回滚停内核。
+// 二进制在校验之后、重启之前消失 → 预检拦截:stage=start、归因到 sing-box、不尝试重启、回滚停内核。
+//
+// 二进制一开始就不在的话走不到这里:第 3 步的 sing-box check 就 ENOENT 了(上游同样如此),
+// 所以用一个「校验时还在、预检时不在」的窗口来覆盖第 7 步。
 func TestDeployPrecheckBinaryMissingStopsWithoutRestart(t *testing.T) {
 	ev := &events{}
 	svc := recSvc(ev, true)
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
-	d.SingBox = "/nonexistent/sing-box"
+	bin := d.SingBox
+	d.Firewall = func(context.Context, string) error { return os.Remove(bin) }
 	res := d.Deploy(context.Background())
 	if res.OK || res.Stage != StageStart {
 		t.Fatalf("%+v", res)

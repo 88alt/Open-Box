@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -207,7 +208,7 @@ func TestDeployFirstTime(t *testing.T) {
 	if marker(readCfg(t, d)) != "new" || svc.callList() != "start,enable" {
 		t.Fatalf("配置 / 调用不对: %s %s", readCfg(t, d), svc.callList())
 	}
-	if fi, _ := os.Stat(d.configPath()); fi.Mode().Perm() != 0o600 {
+	if fi, _ := os.Stat(d.configPath()); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600 { // Windows 没有 Unix 权限位
 		t.Fatalf("配置里有密钥,权限必须 0600: %v", fi.Mode())
 	}
 	if _, err := os.Stat(d.PrevPath()); !os.IsNotExist(err) {
@@ -263,7 +264,7 @@ func TestDeployValidateFailureKeepsRejectedConfig(t *testing.T) {
 	if err != nil || !strings.Contains(string(got), "BAD") {
 		t.Fatalf("应留下被拒绝的那份配置: %s %v", got, err)
 	}
-	if fi, err := os.Stat(d.RejectedPath()); err != nil || fi.Mode().Perm() != 0o600 {
+	if fi, err := os.Stat(d.RejectedPath()); err != nil || (runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600) { // Windows 没有 Unix 权限位
 		t.Fatalf("应为 0600: %v %v", fi, err)
 	}
 
@@ -326,44 +327,52 @@ func TestDeployStatusUnknownDoesNothing(t *testing.T) {
 func TestDeployStartFailureRollsBack(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	svc.doFn = func(action string, n int) (system.ActionResult, error, bool) {
-		if n == 1 { // 第一次(用新配置)重启失败,回滚时的重启正常
+		if n == 1 { // 第一次(用新配置)重启失败;回滚只停内核,不再重启
 			return system.ActionResult{OK: false, Code: 1, Stderr: "Command failed"}, nil, true
 		}
 		return system.ActionResult{}, nil, false
 	}
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
-	old := writeCfg(t, d, "old")
+	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageStart || !res.RolledBack || !strings.Contains(res.Message, "Command failed") || !strings.Contains(res.Message, "已回滚") {
+	if res.OK || res.Stage != StageStart || !res.RolledBack || !strings.Contains(res.Message, "Command failed") || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
 	}
-	if !bytes.Equal(readCfg(t, d), old) || svc.callList() != "restart,restart" {
-		t.Fatalf("%s %s", readCfg(t, d), svc.callList())
+	// 回滚是「回直连」:停内核,不换回旧配置(旧配置留在 .prev 供人工恢复)
+	if b := readCfg(t, d); !bytes.Contains(b, []byte(`"new"`)) {
+		t.Fatalf("配置不该换回旧的: %s", b)
+	}
+	if svc.callList() != "restart,stop" || svc.running {
+		t.Fatalf("回滚后内核应当停下: %s running=%v", svc.callList(), svc.running)
 	}
 }
 
 func TestDeployVerifyFailureRollsBack(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	d := newDP(t, map[string]any{"marker": "bad"}, svc)
-	old := writeCfg(t, d, "old")
+	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "健康检查没通过") || !strings.Contains(res.Message, "内核已恢复运行") {
+	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "健康检查没通过") || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
 	}
-	if !bytes.Equal(readCfg(t, d), old) || svc.callList() != "restart,restart" {
-		t.Fatalf("%s %s", readCfg(t, d), svc.callList())
+	if b := readCfg(t, d); !bytes.Contains(b, []byte(`"bad"`)) {
+		t.Fatalf("配置不该换回旧的: %s", b)
+	}
+	if svc.callList() != "restart,stop" || svc.running {
+		t.Fatalf("%s running=%v", svc.callList(), svc.running)
 	}
 }
 
-func TestDeployVerifyFailureFirstTimeRemovesConfig(t *testing.T) {
+func TestDeployVerifyFailureFirstTimeKeepsConfig(t *testing.T) {
 	svc := &fakeSvc{}
 	d := newDP(t, map[string]any{"marker": "bad"}, svc)
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "撤销") || !strings.Contains(res.Message, "保持停止") {
+	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
 	}
-	if _, err := os.Stat(d.configPath()); !os.IsNotExist(err) {
-		t.Fatal("第一次部署失败应撤销新配置")
+	// 回直连不删配置:写进去的就是这次要部署的那份,留着下次排查(上游 rollbackToDirect 也不动配置)
+	if _, err := os.Stat(d.configPath()); err != nil {
+		t.Fatalf("配置应当留在盘上: %v", err)
 	}
 	if svc.callList() != "start,stop" || svc.running {
 		t.Fatalf("应停回去: %s", svc.callList())
@@ -373,17 +382,18 @@ func TestDeployVerifyFailureFirstTimeRemovesConfig(t *testing.T) {
 func TestDeployStoppedBeforeStaysStoppedAfterRollback(t *testing.T) {
 	svc := &fakeSvc{running: false}
 	d := newDP(t, map[string]any{"marker": "bad"}, svc)
-	old := writeCfg(t, d, "old")
+	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "保持停止") {
+	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
 	}
-	if !bytes.Equal(readCfg(t, d), old) || svc.callList() != "start,stop" || svc.running {
+	if svc.callList() != "start,stop" || svc.running {
 		t.Fatalf("部署前没在跑,回滚后也不能留着在跑: %s", svc.callList())
 	}
 }
 
-func TestDeployRollbackRestartAlsoFails(t *testing.T) {
+// 回滚自己（停内核）也失败:如实说「恢复直连未完成」并带上步骤名与原因,不能报成已恢复。
+func TestDeployRollbackStopAlsoFails(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	svc.doFn = func(action string, n int) (system.ActionResult, error, bool) {
 		if n == 2 {
@@ -392,32 +402,13 @@ func TestDeployRollbackRestartAlsoFails(t *testing.T) {
 		return system.ActionResult{}, nil, false
 	}
 	d := newDP(t, map[string]any{"marker": "bad"}, svc)
-	old := writeCfg(t, d, "old")
+	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "旧配置重启失败") || !strings.Contains(res.Message, "boom") || !strings.Contains(res.Message, "请检查内核服务") {
+	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "恢复直连未完成（stop-core: ") || !strings.Contains(res.Message, "boom") {
 		t.Fatalf("回滚也失败要明说: %+v", res)
 	}
-	if !bytes.Equal(readCfg(t, d), old) {
-		t.Fatal("配置仍应换回旧的")
-	}
-}
-
-func TestDeployRollbackWriteFailureLeavesServiceAlone(t *testing.T) {
-	svc := &fakeSvc{running: true}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
-	writeCfg(t, d, "old")
-	// 把「写回旧配置」搞失败:健康检查时让配置路径变成目录,原子 rename 盖不过去(换成只读目录在 root 下无效)
-	d.Health = func(ctx context.Context, cfg map[string]any) error {
-		_ = os.Remove(d.configPath())
-		_ = os.Mkdir(d.configPath(), 0o700) // 路径被目录占了,原子 rename 会失败
-		return errors.New("不通")
-	}
-	res := d.Deploy(context.Background())
-	if res.OK || res.RolledBack || !strings.Contains(res.Message, "回滚失败") || !strings.Contains(res.Message, d.PrevPath()) {
-		t.Fatalf("%+v", res)
-	}
-	if svc.callList() != "restart" {
-		t.Fatalf("配置没换回去就不要再动服务: %s", svc.callList())
+	if res.Stage != StageVerify {
+		t.Fatalf("失败阶段还是 verify: %+v", res)
 	}
 }
 
@@ -467,9 +458,10 @@ func TestDeployRollbackSurvivesCancel(t *testing.T) {
 		return system.ActionResult{}, nil, false
 	}
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
-	old := writeCfg(t, d, "old")
+	writeCfg(t, d, "old")
 	res := d.Deploy(ctx)
-	if !res.RolledBack || !bytes.Equal(readCfg(t, d), old) || svc.callList() != "restart,restart" {
+	// 请求断开不能让系统停在半截:回滚照样停内核
+	if !res.RolledBack || svc.callList() != "restart,stop" || svc.running || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v %s", res, svc.callList())
 	}
 }
@@ -694,16 +686,18 @@ func TestDeployConflictBlocksStartFromStopped(t *testing.T) {
 	}
 }
 
-func TestDeployConflictDoesNotBlockRestartOfRunning(t *testing.T) {
+// 内核已经在跑时也要查(上游 deploy.mjs 第 1 步无条件检测):两边都要接管防火墙、DNS 和路由。
+func TestDeployConflictBlocksRestartOfRunning(t *testing.T) {
 	svc := &fakeSvc{running: true}
 	d := newDP(t, map[string]any{"marker": "new"}, svc)
-	called := false
-	d.Conflicts = func(context.Context) ([]string, error) { called = true; return []string{"OpenClash"}, nil }
-	if res := d.Deploy(context.Background()); !res.OK || svc.callList() != "restart,enable" {
-		t.Fatalf("内核已在运行时不拦: %+v %s", res, svc.callList())
+	writeCfg(t, d, "old")
+	d.Conflicts = func(context.Context) ([]string, error) { return []string{"OpenClash"}, nil }
+	res := d.Deploy(context.Background())
+	if res.OK || res.Stage != StageConflict || !strings.Contains(res.Message, "检测到 OpenClash 正在运行") {
+		t.Fatalf("%+v", res)
 	}
-	if called {
-		t.Fatal("内核已在运行时没必要问冲突")
+	if svc.callList() != "" {
+		t.Fatalf("冲突时不能碰服务: %s", svc.callList())
 	}
 }
 

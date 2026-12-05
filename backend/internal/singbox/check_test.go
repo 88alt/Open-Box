@@ -11,12 +11,27 @@ import (
 )
 
 // fakeSingBox 写一个假的 sing-box:读 -c 指向的文件,内容含 "BAD" 就报错退出 1,否则退出 0。
+//
+// Windows 上写成 .bat(以前直接 skip,于是这一整包的部署用例在开发机上从来没真跑过,
+// 只有云端 Linux 才看得见它们红)。os/exec 在 Windows 上会用 cmd.exe 跑 .bat。
 func fakeSingBox(t *testing.T) string {
 	t.Helper()
-	if runtime.GOOS == "windows" {
-		t.Skip("用 shell 脚本充当 sing-box,Windows 上跳过")
-	}
 	dir := t.TempDir()
+	if runtime.GOOS == "windows" {
+		p := filepath.Join(dir, "sing-box.bat")
+		script := "@echo off\r\n" +
+			"if not \"%~1\"==\"check\" goto bad\r\n" +
+			"if not \"%~2\"==\"-c\" goto bad\r\n" +
+			"findstr /C:\"BAD\" \"%~3\" >nul 2>&1 && (echo FATAL decode config at %~3: unknown field BAD 1>&2 & exit /b 1)\r\n" +
+			"exit /b 0\r\n" +
+			":bad\r\n" +
+			"echo bad args: %* 1>&2\r\n" +
+			"exit /b 2\r\n"
+		if err := os.WriteFile(p, []byte(script), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
 	p := filepath.Join(dir, "sing-box")
 	script := `#!/bin/sh
 [ "$1" = "check" ] && [ "$2" = "-c" ] || { echo "bad args: $*" >&2; exit 2; }
