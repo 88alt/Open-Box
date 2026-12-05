@@ -30,7 +30,7 @@
         </div>
 
         <EmptyAction
-          v-else-if="!routes.length"
+          v-else-if="!rows.length"
           :icon="DevicePhoneMobileIcon"
           :action="$t('clientRouteAdd')"
           @action="openCreate"
@@ -43,6 +43,7 @@
           v-model="rows"
           :animation="150"
           :force-fallback="true"
+          :fallback-tolerance="5"
           :fallback-on-body="true"
           handle=".drag-handle"
           ghost-class="opacity-40"
@@ -53,12 +54,12 @@
           <template #item="{ element: r }">
         <div
           class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border p-3"
-          :class="r.enabled === false && 'opacity-50'"
+          :class="r.enabled === false && 'card-inactive'"
         >
           <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span class="max-w-full truncate text-base font-medium">{{ r.name }}</span>
+              <span class="item-title max-w-full truncate text-base font-medium">{{ r.name }}</span>
               <span class="badge badge-outline badge-sm shrink-0 whitespace-nowrap">{{ r.admit ? $t('clientRouteAdmitBadge') : r.bypass ? $t('clientRouteBypassBadge') : r.outbound }}</span>
               <StatusBadge
                 v-if="r.enabled === false"
@@ -79,7 +80,7 @@
           <button
             type="button"
             class="btn btn-ghost btn-square btn-sm"
-            :class="r.enabled === false ? 'text-base-content/40' : 'text-success'"
+            :class="r.enabled !== false && 'text-success'"
             v-tip="$t(r.enabled === false ? 'groupEnable' : 'groupDisable')"
             @click="toggle(r)"
           >
@@ -95,7 +96,7 @@
           </button>
           <button
             type="button"
-            class="btn btn-ghost btn-square btn-sm"
+            class="btn btn-ghost btn-square btn-sm hover:text-error"
             v-tip="$t('delete')"
             @click="remove(r)"
           >
@@ -131,11 +132,13 @@ import {
 import ClientRouteEditDialog from '@/components/clients/ClientRouteEditDialog.vue'
 import EmptyAction from '@/components/common/EmptyAction.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
+import { confirm } from '@/composables/confirm'
 import { usePaddingForViews } from '@/composables/paddingViews'
-import { showNotification } from '@/helper/notification'
+import { useSerialListSaver } from '@/composables/serialListSaver'
+import { dismissNotification, showNotification } from '@/helper/notification'
 import { getDeviceName, getDeviceNameByMac, refreshKnownClients } from '@/helper/sourceip'
 import { Bars3Icon, DevicePhoneMobileIcon, PencilSquareIcon, PlusIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import Draggable from 'vuedraggable'
 
 const { t } = useI18n()
@@ -160,24 +163,10 @@ const outboundOptions = computed(() => {
   const userGroups = groups.value.filter((g) => !g.kind && g.enabled !== false).map((g) => g.name)
   return { builtin, groups: userGroups, nodes: availableNodes.value }
 })
-const outboundExists = (name: string) => {
-  const o = outboundOptions.value
-  return o.builtin.includes(name) || o.groups.includes(name) || o.nodes.some((n) => n.name === name)
-}
-const labelOf = (src: string) => {
-  const ip = src.replace(/\/(32|128)$/, '')
-  if (ip.includes('/')) return src
-  const name = getDeviceName(ip)
-  return name ? `${ip} (${name})` : src
-}
 
 // 按什么认终端:ip 或 mac(老档案没有 match 字段,「不进内核」「白名单」带 MAC 的算 mac)
 const matchOf = (r: OpenboxClientRoute) =>
   r.match === 'ip' || r.match === 'mac' ? r.match : (r.bypass || r.admit) && r.macs?.length ? 'mac' : 'ip'
-const labelOfMac = (mac: string) => {
-  const name = getDeviceNameByMac(mac)
-  return name ? `${mac} (${name})` : mac
-}
 // 白名单生效时,局域网里进内核的终端 / 网段个数
 const admitCount = computed(
   () =>
@@ -192,19 +181,39 @@ const admitCount = computed(
 // (ClientRoutingPage 里 content:"clientRouteAdmitActive"、type:"alert-info"),
 // 不是页面里的内联条 —— 这里跟着改成 toast,免得同一句提示出现两种样式。
 // key 固定,连续改规则不会刷出一堆重复的;timeout 6 秒与上游一致。
-// 必须放在 admitCount 声明之后:const 有暂时性死区,放在前面会直接抛 ReferenceError,
-// 整个组件挂载失败、页面整块空白(2026-12-04 那次改动的回归)。
-watch(admitCount, (n) => {
-  if (n > 0) {
-    showNotification({
-      content: 'clientRouteAdmitActive',
-      params: { count: String(n) },
-      key: 'client-route-admit',
-      type: 'alert-info',
-      timeout: 6000,
-    })
+// 位置与上游一致:紧跟在 admitCount 之后。watch 的第一个参数会立即求值,放到 const 声明
+// 之前就是暂时性死区,组件初始化直接抛 ReferenceError、整页空白(2026-12-04 的回归)。
+// 加载中、或名单被删空时先把这条关掉(上游 watch([loading, admitCount]) 同一行为),
+// 否则改完规则旧数字还挂在角上;离开页面也关掉。
+watch([loading, admitCount], ([isLoading, n]) => {
+  if (isLoading || n <= 0) {
+    dismissNotification('client-route-admit')
+    return
   }
+  showNotification({
+    content: 'clientRouteAdmitActive',
+    params: { count: String(n) },
+    key: 'client-route-admit',
+    type: 'alert-info',
+    timeout: 6000,
+  })
 })
+onUnmounted(() => dismissNotification('client-route-admit'))
+
+const labelOfMac = (mac: string) => {
+  const name = getDeviceNameByMac(mac)
+  return name ? `${mac} (${name})` : mac
+}
+const outboundExists = (name: string) => {
+  const o = outboundOptions.value
+  return o.builtin.includes(name) || o.groups.includes(name) || o.nodes.some((n) => n.name === name)
+}
+const labelOf = (src: string) => {
+  const ip = src.replace(/\/(32|128)$/, '')
+  if (ip.includes('/')) return src
+  const name = getDeviceName(ip)
+  return name ? `${ip} (${name})` : src
+}
 
 const load = async () => {
   loading.value = true
@@ -231,18 +240,23 @@ const load = async () => {
   await refreshKnownClients(true)
 }
 
-const persist = async (next: OpenboxClientRoute[]) => {
-  try {
-    profile.value = await saveProfile({ clientRoutes: next })
-    showNotification({ content: 'clientRouteSaved', type: 'alert-success' })
-  } catch (error) {
+// 保存:拖拽、连续开关会连着触发,交给串行保存(上游 serialListSaver 同一套)——
+// 立刻更新本地列表让界面跟手,请求排队,只让最新那次落盘,失败再拉一份回来。
+const { persist } = useSerialListSaver<OpenboxClientRoute, OpenboxProfile>({
+  list: rows,
+  save: (next) => saveProfile({ clientRoutes: next }),
+  reload: () => fetchProfile(),
+  apply: (p) => {
+    profile.value = p
+  },
+  onSaved: () => showNotification({ content: 'clientRouteSaved', type: 'alert-success' }),
+  onError: (error) =>
     showNotification({
       content: 'saveFailed',
       params: { message: error instanceof Error ? error.message : String(error) },
       type: 'alert-error',
-    })
-  }
-}
+    }),
+})
 
 const openCreate = () => {
   editing.value = null
@@ -253,18 +267,18 @@ const openEdit = (r: OpenboxClientRoute) => {
   dialogOpen.value = true
 }
 const onSaved = (r: OpenboxClientRoute) => {
-  const i = routes.value.findIndex((x) => x.id === r.id)
-  const next = routes.value.slice()
+  const i = rows.value.findIndex((x) => x.id === r.id)
+  const next = rows.value.slice()
   if (i >= 0) next[i] = r
   else next.push(r)
   void persist(next)
 }
 const toggle = (r: OpenboxClientRoute) => {
-  void persist(routes.value.map((x) => (x.id === r.id ? { ...x, enabled: x.enabled === false } : x)))
+  void persist(rows.value.map((x) => (x.id === r.id ? { ...x, enabled: x.enabled === false } : x)))
 }
-const remove = (r: OpenboxClientRoute) => {
-  if (!window.confirm(t('clientRouteDeleteConfirm', { name: r.name }))) return
-  void persist(routes.value.filter((x) => x.id !== r.id))
+const remove = async (r: OpenboxClientRoute) => {
+  if (!(await confirm({ message: t('clientRouteDeleteConfirm', { name: r.name }) }))) return
+  void persist(rows.value.filter((x) => x.id !== r.id))
 }
 
 onMounted(load)

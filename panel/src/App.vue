@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, type Ref, watch } from 'vue'
 import { RouterView } from 'vue-router'
+import ConfirmDialog from './components/common/ConfirmDialog.vue'
 import OpenboxUpdateDialog from './components/kernel/OpenboxUpdateDialog.vue'
 import { resumeUpdateWatch } from './composables/openboxUpdate'
 import { useKeyboard } from './composables/keyboard'
@@ -205,6 +206,7 @@ useKeyboard()
          "Failed to locate Teleport target" 然后什么都不渲染(v0.1.77/78 就是这样,点了升级
          没有弹窗)。路由页的弹窗不受影响,因为路由是懒加载的、挂载时根节点已经在文档里了。 -->
     <OpenboxUpdateDialog v-if="appMounted" />
+    <ConfirmDialog v-if="appMounted" />
     <div
       ref="toast"
       class="toast-sm toast toast-end toast-top z-[100000] max-w-80 text-sm md:max-w-96 md:translate-y-8"
