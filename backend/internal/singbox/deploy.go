@@ -213,6 +213,15 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	if err != nil {
 		return fail(StageValidate, "生成配置失败:"+err.Error(), nil)
 	}
+	// 入口旁路:先用随包规则库把计划核对成「哪些集合真能放行」,再据此写 obflip-byp-* 动态集。
+	// 这一步以前没有,于是所有候选集合一律写满网段(包括此刻走代理的、以及被 FakeIP 占位段覆盖的),
+	// 真机上表现为 sing-box 的入口把占位地址放走、终端连不上(「真实路由」超时、没有连接信息)。
+	bypass, berr := d.Files.ResolveBypass(ctx, built.BypassPlan, built.FakeIPPools)
+	if berr != nil {
+		return fail(StageValidate, "核对入口旁路集合失败,未应用:"+berr.Error(), nil)
+	}
+	d.Files.Bypass = bypass
+	built.Bypass = bypass
 	rep, err := d.Files.WriteLocalSetsFlip(ctx, built.Config, built.DirectHosts, built.FlipFlags)
 	if err != nil {
 		return fail(StageError, "准备规则集文件被中断:"+err.Error(), nil)

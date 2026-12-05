@@ -65,7 +65,7 @@ func shapeTable(m map[string]shapeVal) ShapeFunc {
 		if v.Error != "" {
 			return RuleShape{}, errors.New(v.Error)
 		}
-		return v.RuleShape.clone(), nil
+		return v.RuleShape.Clone(), nil
 	}
 }
 

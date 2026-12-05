@@ -7,12 +7,13 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"math/big"
 	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/entrybypass"
 )
 
 // 规则集的「形状」(双内核 3e-4b;对应上游 v0.1.462 Node 的 TM / Ru / Pm / Nu / AM / xM)。
@@ -41,24 +42,11 @@ var (
 )
 
 // RuleShape 是上游 TM 的结果。四个切片永远不是 nil(JSON 里是 [] 而不是 null)。
-type RuleShape struct {
-	CIDRs      []string `json:"cidrs"`
-	Unbounded  bool     `json:"unbounded"`
-	DomainKeys []string `json:"domainKeys"`
-	OtherKeys  []string `json:"otherKeys"`
-}
-
-func (s RuleShape) clone() RuleShape {
-	return RuleShape{
-		CIDRs:      append([]string{}, s.CIDRs...),
-		Unbounded:  s.Unbounded,
-		DomainKeys: append([]string{}, s.DomainKeys...),
-		OtherKeys:  append([]string{}, s.OtherKeys...),
-	}
-}
+// 定义在 internal/entrybypass:两个内核的入口旁路共用同一份形状与判法。
+type RuleShape = entrybypass.RuleShape
 
 // ShapeFunc 取一个规则集的形状。错误文案直接拼进「说不清」的原因里。
-type ShapeFunc func(ctx context.Context, tag string) (RuleShape, error)
+type ShapeFunc = entrybypass.ShapeFunc
 
 // orderedObject 按 JS 的 Object.keys 口径读一个 JSON 对象:数组下标样的键(0、1、2…)先按数值升序,
 // 其余键按第一次出现的顺序;重复的键以最后一个值为准、位置留在第一次出现处。
@@ -343,7 +331,7 @@ func (r *ShapeReader) Shape(ctx context.Context, tag string) (RuleShape, error) 
 			if e.revision == rev {
 				r.putLocked(srs, e)
 				r.mu.Unlock()
-				return e.shape.clone(), nil
+				return e.shape.Clone(), nil
 			}
 		}
 		r.mu.Unlock()
@@ -359,7 +347,7 @@ func (r *ShapeReader) Shape(ctx context.Context, tag string) (RuleShape, error) 
 	if rev != "" && len(shape.CIDRs) > 0 && len(shape.CIDRs) <= shapeCIDRLimit && r.revision(srs) == rev {
 		r.mu.Lock()
 		r.dropLocked(srs)
-		r.putLocked(srs, shapeEntry{revision: rev, shape: shape.clone()})
+		r.putLocked(srs, shapeEntry{revision: rev, shape: shape.Clone()})
 		total := 0
 		for _, k := range r.order {
 			total += len(r.cache[k].shape.CIDRs)
@@ -429,40 +417,6 @@ func (r *ShapeReader) decode(ctx context.Context, tag, srs string) ([]byte, erro
 		return nil, fmt.Errorf("解码结果读不出来:%v", err)
 	}
 	return raw, nil
-}
-
-func maxAddr(family int) *big.Int {
-	m := new(big.Int).Lsh(big.NewInt(1), uint(familyBits(family)))
-	return m.Sub(m, big.NewInt(1))
-}
-
-// lastAddrCIDR 对应上游 AM:返回列表里第一条「一直到地址空间末尾」的网段原文,没有就返回空串。
-func lastAddrCIDR(cidrs []string) string {
-	for _, s := range cidrs {
-		if c, ok := ParseCIDR(s); ok {
-			if r := c.Range(); r.End.Cmp(maxAddr(r.Family)) == 0 {
-				return s
-			}
-		}
-	}
-	return ""
-}
-
-// describeRanges 对应上游 xM:前三段写成「起点…」用顿号连起来,多于三段再加「 等 N 段」。
-func describeRanges(rs []Range) string {
-	n := len(rs)
-	if n > 3 {
-		n = 3
-	}
-	parts := make([]string, n)
-	for i := 0; i < n; i++ {
-		parts[i] = FormatIP(rs[i].Family, rs[i].Start) + "…"
-	}
-	out := strings.Join(parts, "、")
-	if len(rs) > 3 {
-		out += fmt.Sprintf(" 等 %d 段", len(rs))
-	}
-	return out
 }
 
 // FallbackKeepIPv4 对应上游 Nu:「兜底 IPv4 直连」在入口放行的网段 = 假 IP 池、0/8、127/8、169.254/16、224/3、

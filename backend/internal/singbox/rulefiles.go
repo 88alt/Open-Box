@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/entrybypass"
 	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
 	"github.com/timeflysoon/Open-Box/backend/internal/rulelist"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
@@ -23,9 +24,10 @@ import (
 //	node-direct  obnode-direct / obnode-direct-ip:订阅节点的服务器域名 / 地址,走直连(源码 JSON,内容来自 Built.DirectHosts)
 //	flip-flag    obflip-<id> / obflip-fallback:站点集「此刻走直连还是走代理」的开关(源码 JSON,内容取决于路由状态)
 //	flip-dynamic obflip-byp-* / obflip-need-*:入口放行 / 旁路用的动态集(二进制 .srs)。
-//	              obflip-need-all 恒写「全部」;obflip-byp-<geoip> 每次按规则库里的真实网段重写
-//	              (它是 tun 的 route_exclude_address_set,空占位等于「直连照样进内核」);
-//	              其余 need-<tag> 不存在时写占位、已存在的保留。
+//	              obflip-need-all 恒写「全部」;obflip-byp-<geoip> 按这次部署的入口旁路结论写
+//	              「整份拷贝 / 裁剪过的一份 / 占位」三种之一(它是 tun 的 route_exclude_address_set,
+//	              空占位等于「直连照样进内核」,写满则等于「这些地址不进内核」,都会直接改变流量走向);
+//	              其余 need-<tag> 恒写占位(只有白名单入口才需要它们的内容,main 只有黑名单)。
 //	ruleset      其余(geoip-* / geosite-* / 用户规则集链接编成的 .srs):内容来自规则库或用户的名单
 //
 // 本文件负责内容完全确定的部分:node-direct、flip-dynamic 的占位,从随包规则库拷贝的 geoip-* / geosite-*,
@@ -148,6 +150,8 @@ func (r *FilesReport) OK() bool { return len(r.Missing) == 0 }
 type Files struct {
 	SingBox string // sing-box 可执行文件,编译占位 .srs 用;空 = "sing-box"
 	GeoDir  string // 随包规则库目录(只读,<分类名>.srs);空 = 没有规则库,geoip-* / geosite-* 如实报缺
+	// Bypass 是这次部署的入口旁路结论(Files.ResolveBypass 算出来)。nil = 没有结论,obflip-byp-* 一律写占位。
+	Bypass *entrybypass.EntryBypass
 }
 
 // 热切换开关文件的内容(source 格式)。和 core 的 FlipFlagOn / FlipFlagOff 逐字节一致:
@@ -157,6 +161,73 @@ const (
 	flipFlagOffSource = `{"version":3,"rules":[{"domain":["obflip-off.invalid"]}]}`
 )
 
+// ResolveBypass 用随包规则库把 core 给的入口旁路计划解码成「哪些集合能在入口放行、放行哪些网段」。
+//
+// 这就是上游 system/native-bypass.mjs 干的事:FakeIP 占位池、前面带 IP 条件的规则重叠的段、地址空间末尾的最后一个
+// 地址都要扣掉(扣过的集合由 writeBypassSet 另编一份 .srs)。plan 为 nil(旧版 core)时返回 nil,所有
+// obflip-byp-* 按占位处理——比「一律写满」安全:多进内核的流量照样按规则走直连。
+func (f Files) ResolveBypass(ctx context.Context, plan any, pools []string) (*entrybypass.EntryBypass, error) {
+	if plan == nil {
+		return nil, nil
+	}
+	b, err := json.Marshal(plan)
+	if err != nil {
+		return nil, fmt.Errorf("入口旁路计划读不出来: %w", err)
+	}
+	var p entrybypass.BypassPlan
+	if err := json.Unmarshal(b, &p); err != nil {
+		return nil, fmt.Errorf("入口旁路计划读不出来: %w", err)
+	}
+	if f.GeoDir == "" {
+		// 没有规则库就没法解码集合:不给结论(全部写占位),不因此卡住部署。这时旁路不生效,
+		// 直连目标照样进内核、按规则走直连——方向是安全的。
+		return nil, nil
+	}
+	res := entrybypass.Build(ctx, &p, entrybypass.Deps{
+		Shape:       geoShape(newGeoLib(f)),
+		FakeIPPools: pools,
+	})
+	return &res, nil
+}
+
+// newGeoLib 建一个规则库读取器(每次部署一个,内部自带解码缓存)。
+func newGeoLib(f Files) *geodata.Library {
+	return geodata.New(f.GeoDir, f.SingBox, os.TempDir())
+}
+
+// geoShape 用随包规则库给出规则集形状。规则库解码时只认得名单里的条目:
+//   - ip_cidr → CIDRs;
+//   - 域名类条目 → DomainKeys(入口只按 IP 放行会放大它的范围,调用方据此挡掉);
+//   - 有认不得的条目(Skipped:逻辑 / 端口 / 进程条件)或条目被截断 → 报错(「说不清」),调用方按兼容路径进内核。
+func geoShape(lib *geodata.Library) entrybypass.ShapeFunc {
+	return func(ctx context.Context, tag string) (entrybypass.RuleShape, error) {
+		res, err := lib.Entries(ctx, tag)
+		if err != nil {
+			return entrybypass.RuleShape{}, err
+		}
+		if res.Truncated {
+			return entrybypass.RuleShape{}, errors.New("条目太多,规则库解码时被截断,范围说不清")
+		}
+		if res.Skipped > 0 {
+			return entrybypass.RuleShape{}, fmt.Errorf("有 %d 条规则带逻辑 / 端口 / 进程等条件,范围说不清", res.Skipped)
+		}
+		sh := entrybypass.RuleShape{CIDRs: []string{}, DomainKeys: []string{}, OtherKeys: []string{}}
+		domains := map[string]bool{}
+		for _, e := range res.Entries {
+			if e.Type == rulelist.TypeIPCIDR {
+				sh.CIDRs = append(sh.CIDRs, e.Value)
+				continue
+			}
+			domains[e.Type] = true
+		}
+		for k := range domains {
+			sh.DomainKeys = append(sh.DomainKeys, k)
+		}
+		sort.Strings(sh.DomainKeys)
+		return sh, nil
+	}
+}
+
 // WriteLocalSets 不带开关状态:flip-flag 一律报缺。部署用 WriteLocalSetsFlip。
 func (f Files) WriteLocalSets(ctx context.Context, cfg map[string]any, direct any) (*FilesReport, error) {
 	return f.WriteLocalSetsFlip(ctx, cfg, direct, nil)
@@ -165,7 +236,8 @@ func (f Files) WriteLocalSets(ctx context.Context, cfg map[string]any, direct an
 // WriteLocalSetsFlip 处理 cfg 引用的本地规则集:
 //   - node-direct:每次按 direct(Built.DirectHosts)改写,没有地址时写占位;
 //   - flip-dynamic:obflip-need-all 每次按「全部」重写(见 needAllSource,留占位会让真实 IP 进不了内核);
-//     其余不存在才写占位(用 sing-box 编译),已存在的不动,免得覆盖热切换写进去的内容;
+//     obflip-byp-<geoip> 按 Files.Bypass 的结论写整份 / 裁剪 / 占位(见 writeBypassSet);
+//     其余 need-<tag> 恒写占位;
 //   - ruleset 里的 geoip-* / geosite-*:从规则库目录拷到配置指定的路径(内容相同则不动),规则库里没有就报缺;
 //   - flip-flag:按 flips(Built.FlipFlags)写开 / 关两种内容之一,每次部署都按最新状态改写(内容相同则不动);
 //     flips 为 nil(core 没给)或没有这个 tag 就报缺;
@@ -224,25 +296,16 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 				}
 				continue
 			}
-			// obflip-byp-<geoip>:tun 的 route_exclude_address_set,内容必须是真实网段。
-			// 以前这里和 need-<tag> 一样只写空占位,于是 auto_redirect 下「直连不进内核」
-			// 完全失效(集合里只有占位地址,直连目标照样被拉进内核)——
-			// 上游负责填它的是 Node 的 system/flip-files.mjs,自研版没搬,这里在部署时按规则库补上。
-			if tag, ok := strings.CutPrefix(s.Tag, flipBypassPrefix); ok && lib != nil && geodata.ValidTag(tag) {
-				changed, err := f.writeBypassSRS(ctx, lib, tag, s.Path)
+			// obflip-byp-<geoip>:tun 的 route_exclude_address_set。内容只有三种,按这次部署的旁路结论定
+			// (上游 system/flip-files.mjs 的 flipTargetState,结论来自 system/native-bypass.mjs):
+			//   计划点头、没扣过 → 原集合的拷贝;
+			//   计划点头、扣过   → 按剩下的网段另编一份(GitHub #224:整份不旁路会让默认分流一个都不旁路);
+			//   计划没点头      → 占位(不旁路)。
+			// 「没点头也每次重写占位」是必须的:上一次部署在这里写满了网段,站点集后来改成走代理,
+			// 文件留着不动就会继续把这些地址在入口放走——比让它们进内核糟得多。
+			if tag, ok := strings.CutPrefix(s.Tag, flipBypassPrefix); ok && geodata.ValidTag(tag) {
+				changed, err := f.writeBypassSet(ctx, lib, tag, s.Path)
 				switch {
-				case errors.Is(err, geodata.ErrNotFound):
-					// 规则库里没有这个分类(自定义 / 只在远端有的集合):不因为一个可选集合卡住整次部署。
-					// 已存在就沿用,没有就写占位——这时旁路在该集合上不生效,面板的入口诊断会如实说。
-					if _, statErr := os.Stat(s.Path); statErr == nil {
-						rep.Kept = append(rep.Kept, s.Path)
-						continue
-					}
-					if perr := f.writePlaceholderSRS(ctx, s.Path); perr != nil {
-						miss(perr.Error())
-						continue
-					}
-					rep.Written = append(rep.Written, s.Path)
 				case err != nil:
 					miss(err.Error())
 				case changed:
@@ -252,15 +315,17 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 				}
 				continue
 			}
-			if _, err := os.Stat(s.Path); err == nil {
-				rep.Kept = append(rep.Kept, s.Path)
-				continue
-			}
-			if err := f.writePlaceholderSRS(ctx, s.Path); err != nil {
+			// 其余 need-<tag>:main 只有黑名单入口(obflip-need-all 已经是「全部」),这些集合的内容
+			// 不影响任何流量。上游只在白名单模式下给它们「满」,这里恒写占位:内核启动时每份文件都得在。
+			changed, err := f.writePlaceholderSRS(ctx, s.Path)
+			switch {
+			case err != nil:
 				miss(err.Error())
-				continue
+			case changed:
+				rep.Written = append(rep.Written, s.Path)
+			default:
+				rep.Kept = append(rep.Kept, s.Path)
 			}
-			rep.Written = append(rep.Written, s.Path)
 		case KindFlipFlag:
 			if s.Format != "source" {
 				miss("格式应为 source,配置里是 " + s.Format)
@@ -397,41 +462,41 @@ func writeFile(path string, data []byte) error {
 	return nil
 }
 
-// writePlaceholderSRS 用 `sing-box rule-set compile` 把占位源码编成 .srs 再原子放到 path。
-// 用已安装的内核编,得到的二进制格式版本和它一致。
-// writeBypassSRS 按规则库里 <tag> 的真实网段重写 obflip-byp-<tag>(tun 的 route_exclude_address_set)。
-// 内容按网段排序后再比较,同样的规则库不会因为顺序抖动而每次改文件。
-func (f Files) writeBypassSRS(ctx context.Context, lib *geodata.Library, tag, path string) (bool, error) {
-	res, err := lib.Entries(ctx, tag)
-	if err != nil {
-		return false, fmt.Errorf("读取规则库 %s 失败: %w", tag, err)
+// writeBypassSet 写一份 obflip-byp-<tag>(tun 的 route_exclude_address_set):
+//   - 旁路结论点头、没扣过地址 → 原 geoip 集合的拷贝(内容就是规则库里的那份 .srs);
+//   - 点头、扣过 → 按剩下的网段编一份新的(扣掉的是 FakeIP 池 / 前面规则重叠的段 / 地址空间最后一个地址);
+//   - 没点头(或这次部署没有结论)→ 占位。
+//
+// 占位是用已安装的内核编的(二进制格式版本与它一致),内容没变时不动文件。
+func (f Files) writeBypassSet(ctx context.Context, lib *geodata.Library, tag, path string) (bool, error) {
+	full, trimmed := false, []string(nil)
+	if f.Bypass != nil {
+		full, trimmed = f.Bypass.Approved(tag)
 	}
-	cidrs := make([]string, 0, len(res.Entries))
-	for _, e := range res.Entries {
-		if e.Type == rulelist.TypeIPCIDR {
-			cidrs = append(cidrs, e.Value)
+	if !full {
+		return f.writePlaceholderSRS(ctx, path)
+	}
+	if len(trimmed) > 0 {
+		src, err := marshalSource(map[string]any{"ip_cidr": trimmed})
+		if err != nil {
+			return false, err
 		}
+		return compileSRS(ctx, f.SingBox, path, src, tag+".json")
 	}
-	if len(cidrs) == 0 {
-		// 没有网段的集合不能写空:内核不会建集合,之后再填会报错。如实报缺,让人去查规则库。
-		return false, fmt.Errorf("规则库里的 %s 没有 IP 网段", tag)
+	if lib == nil {
+		return false, fmt.Errorf("没有配置规则库目录(-geo-dir),没法放入 %s", tag)
 	}
-	sort.Strings(cidrs)
-	src, err := marshalSource(map[string]any{"ip_cidr": cidrs})
-	if err != nil {
-		return false, err
-	}
-	return compileSRS(ctx, f.SingBox, path, src, tag+".json")
+	return f.copyGeo(tag, path)
 }
 
 // writePlaceholderSRS 写一份空集合的占位:规则集不能真空,内核不建集合,之后再填就报错。
-func (f Files) writePlaceholderSRS(ctx context.Context, path string) error {
+// 内容没变时返回 changed=false(不白改文件、也不白让内核重载)。
+func (f Files) writePlaceholderSRS(ctx context.Context, path string) (bool, error) {
 	src, err := marshalSource(map[string]any{"ip_cidr": []string{placeholderCIDR4, placeholderCIDR6}})
 	if err != nil {
-		return err
+		return false, err
 	}
-	_, err = compileSRS(ctx, f.SingBox, path, src, "placeholder.json")
-	return err
+	return compileSRS(ctx, f.SingBox, path, src, "placeholder.json")
 }
 
 // compileSRS 把规则集源码 JSON 编成 .srs,原子放到 path。已有的文件内容完全相同则不改写(changed=false)。

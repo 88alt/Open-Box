@@ -427,6 +427,14 @@ func BuildDetailed(args any) (map[string]any, error) {
 	}
 
 	// ---- 入口原生旁路 ----
+	// 计划是纯函数(上游 engine/routing-model.mjs 的 nativeBypassPlan):说「哪些站点集想放行、前面哪些规则会抢地址」。
+	// 有没有入参都要算一份——入参 nativeBypass 是后端做完集合解码与重叠核对之后的结论,计划本身要回给后端去做这件事
+	// (上游 Node 端 system/native-bypass.mjs 就是拿这份计划去解码 .srs 的;不交出去,后端只能自己再算一遍)。
+	bypassPlan := routing.NativeBypassPlan(jsx.Get(profile, "routing"), map[string]any{
+		"members":    strsToAny(policyMemberTags),
+		"builtin":    map[string]any{"direct": b.Direct(), "block": b.Block(), "directEnabled": emitRes.Builtin.DirectEnabled, "blockEnabled": emitRes.Builtin.BlockEnabled},
+		"selections": selections, "clientRoutes": toAny(clientRoutes), "fakeIp": fakeIP, "dnsMode": dnsMode, "enabled": directBypass,
+	})
 	var bypassEnabled bool
 	var bypassSets []string
 	var bypassReason string
@@ -445,12 +453,7 @@ func BuildDetailed(args any) (map[string]any, error) {
 			}
 		}
 	} else {
-		plan := routing.NativeBypassPlan(jsx.Get(profile, "routing"), map[string]any{
-			"members":    strsToAny(policyMemberTags),
-			"builtin":    map[string]any{"direct": b.Direct(), "block": b.Block(), "directEnabled": emitRes.Builtin.DirectEnabled, "blockEnabled": emitRes.Builtin.BlockEnabled},
-			"selections": selections, "clientRoutes": toAny(clientRoutes), "fakeIp": fakeIP, "dnsMode": dnsMode, "enabled": directBypass,
-		})
-		bypassEnabled, bypassSets, bypassReason = plan.Enabled, plan.Sets, plan.Reason
+		bypassEnabled, bypassSets, bypassReason = bypassPlan.Enabled, bypassPlan.Sets, bypassPlan.Reason
 	}
 	// nativeBypass:这份配置实际用上的入口原生旁路(自研多带的键,基线没有),给后端的 terminal-test firstLayer 用。
 	// auto_redirect 开着时旁路走热切换集合,名单是每个 geoip- 候选;没开时是计划(或入参 nativeBypass)给出的集合,
@@ -629,7 +632,15 @@ func BuildDetailed(args any) (map[string]any, error) {
 	for tag, on := range routing.FlipFlagStates(normRouting, classes) {
 		flipFlags[tag] = on
 	}
-	out := map[string]any{"config": config, "dnsRuleOwners": owners, "directHosts": directHostsOut, "failover": failover, "flipFlags": flipFlags, "nativeBypass": nativeBypass}
+	out := map[string]any{"config": config, "dnsRuleOwners": owners, "directHosts": directHostsOut, "failover": failover, "flipFlags": flipFlags, "nativeBypass": nativeBypass,
+		// nativeBypassPlan 是上面那份计划本身(交集还没核对),后端据此解码集合、扣掉 FakeIP 池与前面规则重叠的段,
+		// 决定每个 obflip-byp-<geoip> 动态集该写「整份」「裁剪过的」还是「占位」(上游 system/native-bypass.mjs)。
+		// 自研多带的键,基线没有;金标准比对时去掉它。
+		"nativeBypassPlan": toAny(bypassPlan),
+		// fakeIpPools 是此刻生效的 FakeIP 占位池(v4 可被档案 dns.fakeIpRange 改,v6 固定)。
+		// 上游把这两个值写死在 engine/dns.mjs;main 的 v4 池能改,所以由这里给出实际值,后端不用再猜。
+		"fakeIpPools": []any{routing.FakeIPRange(profile), routing.FakeIPV6},
+	}
 	// warnings:装配时「跳过了什么」的说明(目前只有节点端口会产出)。
 	// 没有警告时【不出现这个键】——金标准比对按基线逐字节校验,多一个空键也算不一致。
 	if len(nodePortWarnings) > 0 {

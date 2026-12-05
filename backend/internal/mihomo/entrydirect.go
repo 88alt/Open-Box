@@ -111,7 +111,7 @@ func entryShapeFunc(next ShapeFunc, deployed map[string]Provider, reader *Deploy
 		sh, ok := cache[tag]
 		mu.Unlock()
 		if ok {
-			return sh.clone(), nil
+			return sh.Clone(), nil
 		}
 		if reader != nil {
 			if p, has := deployed[tag]; has {
@@ -120,7 +120,7 @@ func entryShapeFunc(next ShapeFunc, deployed map[string]Provider, reader *Deploy
 					mu.Lock()
 					cache[tag] = sh
 					mu.Unlock()
-					return sh.clone(), nil
+					return sh.Clone(), nil
 				}
 			}
 		}
@@ -134,7 +134,7 @@ func entryShapeFunc(next ShapeFunc, deployed map[string]Provider, reader *Deploy
 		mu.Lock()
 		cache[tag] = sh
 		mu.Unlock()
-		return sh.clone(), nil
+		return sh.Clone(), nil
 	}
 }
 

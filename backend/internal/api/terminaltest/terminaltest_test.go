@@ -450,17 +450,21 @@ func TestNewRunRestartsIdleClock(t *testing.T) {
 // ---------- 在虚拟终端里发探测 ----------
 
 type fakeProber struct {
-	mu     sync.Mutex
-	ns     []string
-	reqs   []nsprobe.Request
-	res    nsprobe.Result
-	stderr string
-	err    error
+	mu      sync.Mutex
+	ns      []string
+	reqs    []nsprobe.Request
+	res     nsprobe.Result
+	stderr  string
+	err     error
+	onProbe func() // 探测真的开始时调一次(用来断言「先清缓存、再探测」)
 }
 
 func (f *fakeProber) Probe(_ context.Context, ns string, req nsprobe.Request) (nsprobe.Result, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.onProbe != nil {
+		f.onProbe()
+	}
 	f.ns = append(f.ns, ns)
 	f.reqs = append(f.reqs, req)
 	return f.res, f.stderr, f.err
@@ -830,5 +834,47 @@ func TestRunOverrideFailureIsSetupErrorAndNoProbe(t *testing.T) {
 	}
 	if _, has := got["source"]; has {
 		t.Error("没改成功就不该给 source(它说的是改指后的状态)")
+	}
+}
+
+// 探测前要先清 DNS 缓存(上游同样在这一步做):dnsmasq 命中缓存时内核收不到这次查询,
+// 拿到的占位地址可能已经不在内核的映射表里,连接进内核后查表失败、直接丢包——真机上就是「超时,没有连接信息」。
+func TestRunFlushesDNSBeforeDomainProbe(t *testing.T) {
+	f := newFakeTerm()
+	pr := &fakeProber{res: nsprobe.Result{DNS: &nsprobe.DNSResult{Server: "192.168.5.1", OK: true}}}
+	d := capableDeps(f)
+	d.Prober = pr
+	var order []string
+	d.FlushDNS = func(context.Context) error {
+		order = append(order, "flush")
+		return nil
+	}
+	pr.onProbe = func() { order = append(order, "probe") }
+	serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`)
+	if len(order) != 2 || order[0] != "flush" || order[1] != "probe" {
+		t.Fatalf("应当先清缓存再探测:%v", order)
+	}
+}
+
+// 目标是 IP 时没有 DNS 查询,不该去动缓存;清缓存失败也不能把整次测试弄失败。
+func TestRunFlushDNSOnlyForDomainsAndFailureIsHarmless(t *testing.T) {
+	f := newFakeTerm()
+	pr := &fakeProber{res: nsprobe.Result{OK: true, LocalPort: 4444}}
+	d := capableDeps(f)
+	d.Prober = pr
+	calls := 0
+	d.FlushDNS = func(context.Context) error { calls++; return errors.New("清不了") }
+	got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"1.1.1.1","method":"TCP"}`))
+	if calls != 0 {
+		t.Fatalf("目标是 IP 不该清缓存: %d", calls)
+	}
+	if ex, _ := got["exit"].(map[string]any); ex["ok"] != true {
+		t.Fatalf("清缓存失败不该影响探测:%v", got["exit"])
+	}
+	if got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`)); got["exit"] == nil {
+		t.Fatalf("不清缓存也要照常探测:%v", got)
+	}
+	if calls != 1 {
+		t.Fatalf("域名目标应当清一次缓存: %d", calls)
 	}
 }

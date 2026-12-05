@@ -15,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/core"
+	"github.com/timeflysoon/Open-Box/backend/internal/entrybypass"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
@@ -141,9 +142,15 @@ type Built struct {
 	// Entry 是入口旁路的 nft 正文(落盘到 etc/entry-bypass.nft);空串 = 这份配置不需要。
 	Entry string `json:"-"`
 	// FlipFlags 是 core 随配置给出的热切换开关状态(开关 tag → 此刻是否不是直连);core 没给(旧版本)时为 nil。
-	FlipFlags     map[string]bool `json:"flipFlags"`
-	NodeCount     int             `json:"-"`
-	ProfileSecret string          `json:"-"`
+	FlipFlags map[string]bool `json:"flipFlags"`
+	// BypassPlan 是 core 算出的入口旁路计划(还想放行哪些站点集、前面哪些规则会抢地址);core 没给(旧版本)时为 nil。
+	BypassPlan any `json:"nativeBypassPlan"`
+	// FakeIPPools 是此刻生效的 FakeIP 占位池(core 按档案算好;旧版本没有时退回上游的两个固定值)。
+	FakeIPPools []string `json:"fakeIpPools"`
+	// Bypass 是上面那份计划解码、扣完地址之后的结论,由部署流程用随包规则库算出来(Files.ResolveBypass)。
+	Bypass        *entrybypass.EntryBypass `json:"-"`
+	NodeCount     int                      `json:"-"`
+	ProfileSecret string                   `json:"-"`
 	// ListIssues:规则集链接没处理好的(tag → 原因),只有 ListedBuilder 会填;部署据此把原因写给用户。
 	ListIssues     map[string]string `json:"-"`
 	rawConfigBytes []byte
@@ -397,11 +404,14 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		DirectHosts   any             `json:"directHosts"`
 		Failover      any             `json:"failover"`
 		FlipFlags     map[string]bool `json:"flipFlags"`
+		BypassPlan    any             `json:"nativeBypassPlan"`
+		FakeIPPools   []string        `json:"fakeIpPools"`
 	}
 	if err := g.core.CallInto(ctx, "configDetailed", []any{args}, &res); err != nil {
 		return nil, err
 	}
 	b := &Built{DNSRuleOwners: res.DNSRuleOwners, DirectHosts: res.DirectHosts, Failover: res.Failover, FlipFlags: res.FlipFlags,
+		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools,
 		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config)}
 	if err := json.Unmarshal(res.Config, &b.Config); err != nil {
 		return nil, fmt.Errorf("核心返回的配置不是 JSON 对象: %w", err)

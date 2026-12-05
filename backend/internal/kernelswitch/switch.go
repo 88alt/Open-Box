@@ -79,7 +79,11 @@ func (d SwitchDeps) Switch(ctx context.Context, kernel string) Result {
 		if err != nil {
 			return Result{Code: 1, Stderr: "生成 sing-box 配置失败: " + err.Error()}
 		}
-		rep, err := (singbox.Files{SingBox: d.SbxBin, GeoDir: d.GeoDir}).WriteLocalSetsFlip(ctx, pre.Config, pre.DirectHosts, pre.FlipFlags)
+		files, ferr := singboxFiles(ctx, d, pre)
+		if ferr != nil {
+			return Result{Code: 1, Stderr: "核对入口旁路集合失败: " + ferr.Error()}
+		}
+		rep, err := files.WriteLocalSetsFlip(ctx, pre.Config, pre.DirectHosts, pre.FlipFlags)
 		if err != nil {
 			return Result{Code: 1, Stderr: "准备规则集文件被中断: " + err.Error()}
 		}
@@ -242,7 +246,11 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("生成 sing-box 配置失败: %w", err)
 	}
-	if rep, err := (singbox.Files{SingBox: d.SbxBin, GeoDir: d.GeoDir}).WriteLocalSetsFlip(ctx, built.Config, built.DirectHosts, built.FlipFlags); err != nil {
+	files, ferr := singboxFiles(ctx, d, built)
+	if ferr != nil {
+		return nil, nil, nil, fmt.Errorf("核对入口旁路集合失败: %w", ferr)
+	}
+	if rep, err := files.WriteLocalSetsFlip(ctx, built.Config, built.DirectHosts, built.FlipFlags); err != nil {
 		return nil, nil, nil, err
 	} else if !rep.OK() {
 		var why []string
@@ -360,4 +368,16 @@ func nestedString(m map[string]any, keys ...string) (string, bool) {
 	}
 	s, ok := cur.(string)
 	return s, ok
+}
+
+// singboxFiles 准备落盘规则集要用的 Files,并先把入口旁路计划核对成结论(FakeIP 池、前面规则重叠的段都扣掉)。
+// 两条路径(预检前写产物、真正切换时写配置)都要用同一份结论,否则 obflip-byp-* 的内容会跟着流程不同。
+func singboxFiles(ctx context.Context, d SwitchDeps, built *singbox.Built) (singbox.Files, error) {
+	files := singbox.Files{SingBox: d.SbxBin, GeoDir: d.GeoDir}
+	bypass, err := files.ResolveBypass(ctx, built.BypassPlan, built.FakeIPPools)
+	if err != nil {
+		return files, err
+	}
+	files.Bypass = bypass
+	return files, nil
 }

@@ -1544,6 +1544,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		KernelAddr: takeover.KernelAddress(),
 	}
 	terminaltestapi.Register(srv.Mux(), terminaltestapi.Deps{Capability: terminalProbe.Capability, Terminal: vterm, Prober: &nsprobe.Exec{}, Conntrack: &conntrack.Reader{}, DNSForward: dnsFwd.Describe,
+		// 探测前清 DNS 缓存:内核的答案按线路缓存,不清会拿上一条线路问出来的;dnsmasq 命中缓存时内核连这次
+		// 查询都收不到(占位地址可能已经不在内核的映射表里,连上去就是超时)。上游 terminal-test 同样先清这两层。
+		FlushDNS: func(ctx context.Context) error {
+			if r := dnsFlushLayers.Flush(ctx); !r.Any() {
+				return errors.New("内核和本机的 DNS 缓存都没清掉")
+			}
+			return nil
+		},
 		// 内核是 mihomo 时日志里没有 sing-box 那种 DNS 追踪记录,fillKernelDNS 会改走 unsupported-log
 		KernelKind: func(ctx context.Context) string {
 			if k, err := kernelOf(); err == nil {

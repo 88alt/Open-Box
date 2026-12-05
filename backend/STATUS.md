@@ -882,3 +882,21 @@ M0 完成;M1–M5 代码和单元测试基本完成,标 [~] 的待真机或云�
 另外修掉首层诊断的误报:以前只看「配置里有没有这个键」,集合还是空占位也显示旁路生效。现在确认集合文件确实有内容(占位 `.srs` 只有一百多字节,真实 geoip 集合是几 MB),没填就如实说「直连目标仍会进内核」。
 
 QUIC 与 IPv6 核对后本来就对齐:core 的 `canQuic`(已有 port/port_range/network 条件时不插拒绝,等价 mihomo 跳过 DST-PORT)与 `IPv6ProxyMode` 三态(node / ipv4 / bypass)都在;`bypass` 时 `IPv6InTun` 为假、`strict_route` 关闭,v6 不进 tun。
+
+### sing-box 下「真实路由」超时的根因:旁路集合一律写满,把 FakeIP 占位段也放走了(对齐上游 native-bypass)
+
+真机(sing-box 内核)现象:终端测试的目标是 `198.19.0.7`(内核 FakeIP 池地址),出口 8 秒超时,业务入口「没有拿到连接信息」,conntrack / 内核连接表里都没有这条连接;同一个页面 mihomo 内核下四项全绿。概览页四个网址全通(那条走面板入站,不经 dnsmasq)。
+
+根因不在 DNS,在入口放行集合:`136c3ec9` 之后 `obflip-byp-<geoip>` **按规则库整份写满**,不区分「这个站点集此刻走直连还是走代理」,也不扣 FakeIP 池。`geoip-private` 覆盖 `198.19.0.0/16`(RFC 2544 保留段),于是占位地址在入口 `prerouting` 就被 `return` 放走,根本没进内核 —— 内核的 FakeIP 映射与域名规则都没机会执行,终端连的是一个不存在的主机,8 秒后超时,面板拿不到任何连接证据。上游 `native-bypass.mjs` 开头记录的就是这个故障(占位地址进了直连集合 → 后面的域名规则执行不到)。
+
+修法(全部对齐上游,不再有自研的扣除函数):
+
+1. **一份实现,两个内核共用**:`entrybypass` 从 `internal/mihomo` 搬到 `internal/entrybypass`(与上游 `system/native-bypass.mjs` 的位置一致),网段区间运算一并搬过去;`internal/mihomo` 保留同名类型别名与函数,调用点不动。FakeIP 池改成入参 `Deps.FakeIPPools`(上游写死 `198.19.0.0/16` / `fc00::/18`,main 的 v4 池能按档案改,所以由 core 给出「此刻生效的那份」)。
+2. **计划交给后端**:`configDetailed` 恒算一份 `nativeBypassPlan` 并随结果返回(以前只在没给入参时内部算一次、算完就丢),另加 `fakeIpPools`。后端 `Files.ResolveBypass` 用随包规则库解码集合、扣掉 FakeIP 池 / 前面带 IP 条件规则重叠的段 / 地址空间末尾的最后一个地址 —— 与上游 `resolveNativeBypass` 同一条链路。
+3. **动态集内容照上游 `flipTargetState` 的三态**:计划点头且没扣过 → 原集合拷贝;点头扣过 → 按剩余网段另编一份(上游 GitHub #224);没点头 → 占位,而且**每次部署都重写**(上次放满过、这次该收回的,不能留着)。`obflip-need-all` 仍恒为全部,其余 `need-<tag>` 恒占位(main 只有黑名单入口,它们不影响流量)。
+4. **终端测试前清 DNS 缓存**(上游 `api/terminal-test.mjs` 同一步):内核的 `POST /cache/dns/flush` + dnsmasq SIGHUP / systemd-resolved。dnsmasq 命中缓存时内核收不到这次查询,占位地址可能已经不在内核的映射表里,而且日志里截不到内核的处理过程。
+5. **首层诊断不再凭配置猜**:`terminal-test` 的 `firstLayer.bypassSets` 也按集合文件是否真有内容过滤(占位 `.srs` 一百多字节),与 penetration 同一口径 —— 占位集合不会再被说成「已在入口放行」。
+
+沙箱验证(真实 sing-box 1.14.4):`TestResolveBypassDeductsPoolFromGeoLibrary`(计划→解码→扣池,只剩 `10.0.0.0/8`)、`TestFlipBypassNotApprovedResetsToPlaceholder`(上次放满的文件必须收回)、`TestFlipBypassTrimmedUsesPlanCidrs`、`TestFlipBypassNeverCarriesFakeIPPool`(整条链路走完,集合里不能出现 `198.18.` / `198.19.`)、`TestBuildDeductsGivenFakeIPPools` / `TestBuildDefaultsToUpstreamPools` / `TestBuildTrimsEndOfAddressSpace`、`TestRunFlushesDNSBeforeDomainProbe`、core 的 `TestBuildNativeBypassPlanExported` / `TestBuildFakeIPPoolsFollowProfile`。
+
+**需真机**(装新包后):`nft list table inet sing-box | grep -A3 inet4_route_exclude_address_set` 不应再出现 `198.19.0.0/16`;`data/flip/obflip-byp-geoip-private.srs` 解出来不含 `198.19.`;「真实路由」四项应全绿,右侧 DNS 一栏能看到内核日志里的 `match[N]`(清过缓存,内核真的收到了查询)。

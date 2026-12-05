@@ -85,6 +85,12 @@ type Deps struct {
 	// MihomoKernelDNS 在内核是 mihomo 时给出推算结果(MihomoConfigured / ProbeFakeIP)。
 	// 为空时 unsupported-log 只报原因、不带推算走向。
 	MihomoKernelDNS func(ctx context.Context, domain string, probeIP string) (*kerneldns.Config, error)
+	// FlushDNS 在发探测之前清一遍 DNS 缓存(内核的 + dnsmasq / systemd-resolved 的)。
+	// 与上游 api/terminal-test.mjs 一致:看「真实路由」不该拿上一条线路问出来的缓存答案,
+	// 而且 dnsmasq 命中缓存时内核根本收不到这次查询——拿到的还是旧占位地址,内核里可能已经没有它的映射,
+	// 连接进内核后查表失败、不回 RST 直接丢,用户看到的是「超时,没有连接信息」。
+	// nil 或失败都只是不清,照常探测(失败原因写在日志里)。
+	FlushDNS func(ctx context.Context) error
 	// DNSForward 返回此刻 dnsmasq 对查询的转发情况(*dnsforward.Service 的 Describe),拿不准返回 nil;为空 = 不填 dnsForward。
 	DNSForward func(ctx context.Context) *dnsforward.Result
 	// FirstLayer 返回「进内核之前」那一层的情况(NewFirstLayer 接出来的),拿不准返回 nil;为空 = 不填 firstLayer。
@@ -262,6 +268,16 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 	var res nsprobe.Result
 	var stderr string
 	var err error
+	// 域名目标:先清内核和 dnsmasq 的 DNS 缓存(上游同样在这一步做,顺序也一样:先清缓存,再接日志)。
+	// 不清的话 dnsmasq 会用自己的缓存答,内核收不到这次查询:一是拿到的占位地址可能已经不在内核的映射表里,
+	// 二是日志里截不到内核的处理过程,「真实路由」这一栏就没有证据可看。
+	if h.d.FlushDNS != nil && net.ParseIP(in.Target) == nil {
+		fctx, cancel := context.WithTimeout(ctx, flushDNSTimeout)
+		if err := h.d.FlushDNS(fctx); err != nil && ctx.Err() == nil {
+			h.d.Log.Debug("探测前清 DNS 缓存失败,照常探测", "err", err)
+		}
+		cancel()
+	}
 	// kernelDns:域名目标才有 DNS 查询。订阅在发探测之前开,探测完留一小会儿等日志送到再关
 	var tap LogTap
 	var tapErr error
@@ -358,6 +374,9 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 
 // kernelLogSettle 是探测结束后再等多久才关日志订阅。内核打日志在先、应答在后,这里只是等日志送到。
 const kernelLogSettle = 200 * time.Millisecond
+
+// flushDNSTimeout 是探测前清 DNS 缓存的上限(上游 3 秒):清不了也照常探测,不能把整次测试拖住。
+const flushDNSTimeout = 3 * time.Second
 
 // LogTap 是一次开着的内核日志订阅(*singbox.LogTap 实现)。
 type LogTap interface {

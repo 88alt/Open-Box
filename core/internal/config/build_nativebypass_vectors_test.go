@@ -63,3 +63,42 @@ func TestBuildNativeBypassMatchesTun(t *testing.T) {
 		t.Errorf("nativeBypass.sets=%s 与 tun route_exclude_address_set=%s 不一致", got, want)
 	}
 }
+
+// nativeBypassPlan:同一次生成里把「计划」本身也交出去(后端据此解码集合、扣掉 FakeIP 池与前面规则重叠的段)。
+// 上游 Node 端 system/native-bypass.mjs 拿的就是这一份;不交出去,后端只能自己再算一遍,两份口径迟早走岔。
+func TestBuildNativeBypassPlanExported(t *testing.T) {
+	cn := `{"id":"p1","name":"国内","default":"direct","rulesets":["geoip-cn"]}`
+	res := tl(t, `{"dns":{"fakeIpForProxy":true},"routing":{"policies":[`+cn+`]}}`, "")
+	plan, ok := res["nativeBypassPlan"].(map[string]any)
+	if !ok {
+		t.Fatalf("没有 nativeBypassPlan: %v", res["nativeBypassPlan"])
+	}
+	if plan["enabled"] != true {
+		t.Errorf("enabled=%v", plan["enabled"])
+	}
+	if got := bhJSON(t, plan["sets"]); got != `["geoip-cn"]` {
+		t.Errorf("sets=%s", got)
+	}
+	// FakeIP 开着 → 计划允许「走代理的域名按占位地址算」
+	if plan["fakeIp"] != true {
+		t.Errorf("fakeIp=%v", plan["fakeIp"])
+	}
+	// 入参给了 nativeBypass 时计划照给(入参只覆盖 tun 里用的那份结论,不影响计划本身)
+	res2 := tl(t, `{"dns":{}}`, `,"nativeBypass":{"enabled":true,"sets":["geoip-us"]}`)
+	if p2, ok := res2["nativeBypassPlan"].(map[string]any); !ok || p2["enabled"] != false {
+		t.Errorf("没有入参对应的站点集时计划应当是关的: %v", res2["nativeBypassPlan"])
+	}
+}
+
+// fakeIpPools:此刻生效的 FakeIP 占位池(v4 可被档案 dns.fakeIpRange 改,v6 固定 fc00::/18)。
+// 后端扣旁路集合时用它们;写死成上游的 198.19.0.0/16 在改过池的设备上等于没扣。
+func TestBuildFakeIPPoolsFollowProfile(t *testing.T) {
+	res := tl(t, `{"dns":{}}`, "")
+	if got := bhJSON(t, res["fakeIpPools"]); got != `["198.19.0.0/16","fc00::/18"]` {
+		t.Errorf("缺省池=%s", got)
+	}
+	res = tl(t, `{"dns":{"fakeIpRange":"198.20.0.0/16"}}`, "")
+	if got := bhJSON(t, res["fakeIpPools"]); got != `["198.20.0.0/16","fc00::/18"]` {
+		t.Errorf("改了池之后=%s", got)
+	}
+}

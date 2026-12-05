@@ -57,9 +57,12 @@ func TestBuildDetailedGolden(t *testing.T) {
 			} else {
 				var want any
 				_ = json.Unmarshal(c.Want, &want)
-				// flipFlags、nativeBypass 是自研多带的键,基线没有;金标准文件保持只读,所以比对前去掉(内容分别由 build_flip_vectors_test.go、build_nativebypass_vectors_test.go 自写向量覆盖)。
+				// flipFlags、nativeBypass、nativeBypassPlan、fakeIpPools 是自研多带的键,基线没有;金标准文件保持只读,
+				// 所以比对前去掉(内容分别由 build_flip_vectors_test.go、build_nativebypass_vectors_test.go 自写向量覆盖)。
 				delete(got, "flipFlags")
 				delete(got, "nativeBypass")
+				delete(got, "nativeBypassPlan")
+				delete(got, "fakeIpPools")
 				if !reflect.DeepEqual(toAny(got), want) {
 					bad++
 					if bad <= 3 {

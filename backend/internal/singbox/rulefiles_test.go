@@ -194,7 +194,7 @@ func TestFlipDynamicCompilePlaceholderWithRealSingBox(t *testing.T) {
 		t.Skip("没有 sing-box,跳过")
 	}
 	dir := t.TempDir()
-	// 普通的旁路集合:不存在才写占位,已存在一律保留(热切换可能刚写过它)
+	// 没有旁路结论(没接上 / 旧版 core)时,旁路集合写占位:内核要有文件可引用,但不放行任何地址
 	path := filepath.Join(dir, "flip", "obflip-byp-geoip-cn.srs")
 	cfg := cfgWith(local("obflip-byp-geoip-cn", "binary", path))
 	rep, err := Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
@@ -205,16 +205,21 @@ func TestFlipDynamicCompilePlaceholderWithRealSingBox(t *testing.T) {
 	if err != nil || len(data) < 8 || string(data[:3]) != "SRS" {
 		t.Fatalf("应是 .srs(以 SRS 开头): %q err=%v", data, err)
 	}
-	// 已存在 → 保留(热切换写进去的内容不能被覆盖)
-	if err := os.WriteFile(path, []byte("SRS-custom"), 0o600); err != nil {
-		t.Fatal(err)
-	}
+	// 内容已经是占位 → 不动文件(部署不该每次都让内核重载集合)
 	rep, _ = Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
 	if len(rep.Kept) != 1 || len(rep.Written) != 0 {
 		t.Fatalf("rep=%+v", rep)
 	}
-	if b, _ := os.ReadFile(path); string(b) != "SRS-custom" {
-		t.Fatalf("被覆盖了: %q", b)
+	// 文件被别的东西改过(上一次部署放满过)→ 按结论收回成占位
+	if err := os.WriteFile(path, []byte("SRS-custom"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	rep, _ = Files{SingBox: bin}.WriteLocalSets(context.Background(), cfg, nil)
+	if len(rep.Written) != 1 || len(rep.Kept) != 0 {
+		t.Fatalf("rep=%+v", rep)
+	}
+	if got := decompile(t, bin, path); !strings.Contains(got, "192.0.2.255") {
+		t.Fatalf("应写回占位: %s", got)
 	}
 	// 临时文件不留
 	left, _ := filepath.Glob(filepath.Join(dir, "flip", ".compile-*"))
