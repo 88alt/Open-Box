@@ -312,6 +312,39 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 	return rep, nil
 }
 
+// WriteFlipFlags 只重写 cfg 里的热切换开关文件(obflip-<id> / obflip-fallback),内容按 flips 取开 / 关,
+// 内容没变不动。运行时用户改了节点选择,开关要跟着翻面,不用重新部署也不重启内核
+// (sing-box 对本地规则集文件的改动会自己重新加载,已在 1.14.4 上实测:原子改名和原地覆写都生效)。
+// 返回实际改写了的文件路径。flips 里没有的 tag 不动(不知道状态就不猜)。
+func (f Files) WriteFlipFlags(cfg map[string]any, flips map[string]bool) ([]string, error) {
+	changed := []string{}
+	var firstErr error
+	for _, s := range LocalSets(cfg) {
+		if Classify(s) != KindFlipFlag || s.Format != "source" {
+			continue
+		}
+		on, known := flips[s.Tag]
+		if !known {
+			continue
+		}
+		data := []byte(flipFlagOffSource)
+		if on {
+			data = []byte(flipFlagOnSource)
+		}
+		if old, err := os.ReadFile(s.Path); err == nil && string(old) == string(data) {
+			continue
+		}
+		if err := writeFile(s.Path, data); err != nil {
+			if firstErr == nil {
+				firstErr = fmt.Errorf("%s: %w", s.Tag, err)
+			}
+			continue
+		}
+		changed = append(changed, s.Path)
+	}
+	return changed, firstErr
+}
+
 // directHostLists 从 core 返回的 directHosts({domains, cidrs} 或 null)取出两份名单。
 func directHostLists(v any) (domains, cidrs []string) {
 	m, _ := v.(map[string]any)

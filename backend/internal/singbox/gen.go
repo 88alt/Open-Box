@@ -75,6 +75,8 @@ type Generator struct {
 	sys      System
 	opt      Options
 	filter   FilterSource
+	// selections 返回正在运行的内核里各 selector 组此刻选中的出站({组: 出站});nil / 返回 nil = 按档案默认装配。
+	selections func(ctx context.Context) map[string]any
 }
 
 // FilterSource 提供域名过滤的产物(*dnsfilter.Service 满足)。
@@ -88,6 +90,15 @@ type FilterSource interface {
 // WithFilter 接上域名过滤的产物来源;不接就不传 dnsFilter(档案里开了过滤也当作没生效)。返回 g 方便链式调用。
 func (g *Generator) WithFilter(f FilterSource) *Generator {
 	g.filter = f
+	return g
+}
+
+// WithSelections 接上「内核此刻的选择」。生成配置时 core 要知道每个站点集此刻走直连还是走代理,
+// 才能把 DNS 解析方向(热切换开关 obflip-*、解析器)和连接方向对齐;不接就按档案里的默认出口算,
+// 用户在代理页改过选择之后,DNS 会继续按默认(多半是直连)解析,境外域名拿到被污染的真实地址。
+// f 返回 nil(内核没在跑等)时同样退回默认。返回 g 方便链式调用。
+func (g *Generator) WithSelections(f func(ctx context.Context) map[string]any) *Generator {
+	g.selections = f
 	return g
 }
 
@@ -354,12 +365,18 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 	if g.sys.LocalSubnets != nil {
 		subnets = g.sys.LocalSubnets()
 	}
+	selections := map[string]any{}
+	if g.selections != nil {
+		if live := g.selections(ctx); live != nil {
+			selections = live
+		}
+	}
 	args := map[string]any{
 		"platform":      g.opt.Platform,
 		"cacheFilePath": g.opt.CacheFile,
 		"rulesetDir":    g.opt.RulesetDir,
 		"tlsCert":       map[string]any{"certPath": g.opt.CertPath, "keyPath": g.opt.KeyPath},
-		"selections":    map[string]any{},
+		"selections":    selections,
 		"nodes":         nodes,
 		"userGroups":    groups,
 		"subscriptions": subsForCore(subList),

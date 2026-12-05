@@ -257,6 +257,37 @@ func TestArgsPassedToCore(t *testing.T) {
 	}
 }
 
+// 内核此刻的节点选择要原样交给 core:core 据此算每个站点集此刻走直连还是走代理(DNS 方向与热切换开关),
+// 此前这里恒为空对象,开关只按站点集的默认出口写。接了选择之后用选择;选择函数返回 nil(内核没在跑)时退回空对象。
+func TestLiveSelectionsReachCore(t *testing.T) {
+	st, _ := store.Open(filepath.Join(t.TempDir(), "state"))
+	fc := &fakeCaller{}
+	gen := NewGenerator(fc, st, profile.New(st, nil, nil), fakeGroups{}, subs.New(st, nil), System{}, Options{Platform: "systemd"})
+
+	if _, err := gen.Build(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if sel, _ := fc.args["selections"].(map[string]any); sel == nil || len(sel) != 0 {
+		t.Fatalf("没接选择时应为空对象: %v", fc.args["selections"])
+	}
+
+	gen.WithSelections(func(context.Context) map[string]any { return map[string]any{"Google": "自有节点"} })
+	if _, err := gen.Build(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if sel, _ := fc.args["selections"].(map[string]any); sel["Google"] != "自有节点" {
+		t.Fatalf("selections=%v", fc.args["selections"])
+	}
+
+	gen.WithSelections(func(context.Context) map[string]any { return nil })
+	if _, err := gen.Build(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if sel, _ := fc.args["selections"].(map[string]any); sel == nil || len(sel) != 0 {
+		t.Fatalf("选择函数返回 nil 时应退回空对象: %v", fc.args["selections"])
+	}
+}
+
 // 档案里的节点评分权重原样交给 core(core 把它写成开着带宽择优的 urltest / loadbalance 的 node_score_weights);
 // 后端自己不再改写它。
 func TestNodeScoreWeightsReachCore(t *testing.T) {

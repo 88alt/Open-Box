@@ -722,6 +722,18 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			CertPath:   filepath.Join(cfg.ConfigDir, "certs", "server.crt"),
 			KeyPath:    filepath.Join(cfg.ConfigDir, "certs", "server.key"),
 		})
+	// 装配时带上内核此刻的节点选择(只对 sing-box):DNS 解析方向和热切换开关要和连接方向一致。
+	// 此前这里是空的,开关按站点集的默认出口(多半是直连)写死,用户在代理页改过选择之后 DNS 仍走直连解析。
+	gen.WithSelections(func(ctx context.Context) map[string]any {
+		if k, err := kernelOf(); err != nil || (k != "" && k != "sing-box") {
+			return nil
+		}
+		sel, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+		if err != nil {
+			return nil
+		}
+		return sel
+	})
 	configpreviewapi.Register(srv.Mux(), configpreviewapi.Deps{Gen: gen})
 	// 「上次成功部署用的输入指纹」:部署成功时记,服务状态的 pendingRestart 用它判断配置改了、内核还没用上
 	applied := &singbox.Applied{Store: st, Source: gen}
@@ -868,6 +880,33 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	wanDNS := func() []string { return system.ReadWANDNS(system.WANResolverFiles) }
 
+	// 清 DNS 缓存:内核(读正式配置里的控制接口)、dnsmasq(给进程发 SIGHUP)、systemd-resolved
+	dnsFlushLayers := dnscache.Layers{
+		Kernel: func(ctx context.Context) error {
+			return kctl.FlushDNS(ctx)
+		},
+		Dnsmasq:  func(context.Context) bool { return system.FlushDnsmasq("/proc", system.SignalHUP) },
+		Resolved: func(ctx context.Context) bool { return system.FlushResolved(ctx, system.ExecRunner) },
+		Log:      log,
+	}
+	// 热切换开关跟随器:内核的节点选择变了(代理页、故障转移),DNS 方向的开关文件同步翻面。
+	flipSync := &singbox.FlipSyncer{
+		Selections: func(ctx context.Context) (map[string]any, error) {
+			return singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+		},
+		Build: gen.Build,
+		Config: func() (map[string]any, error) {
+			return routetest.ReadConfig(filepath.Join(cfg.ConfigDir, "config.json"))
+		},
+		Files: singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
+		Active: func() bool {
+			k, err := kernelOf()
+			return err == nil && (k == "" || k == "sing-box")
+		},
+		AfterChange: func(ctx context.Context) { dnsFlushLayers.Flush(ctx) },
+		Log:         log,
+	}
+
 	// 上游 DNS(只读):从 netifd / systemd-resolved 记录的文件里读,不碰任何系统设置
 	dnsapi.Register(srv.Mux(), dnsapi.Deps{
 		WAN:      wanDNS,
@@ -888,14 +927,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			},
 		}).Test,
 		// 清 DNS 缓存:内核(读正式配置里的控制接口)、dnsmasq(给进程发 SIGHUP)、systemd-resolved
-		Flush: dnscache.Layers{
-			Kernel: func(ctx context.Context) error {
-				return kctl.FlushDNS(ctx)
-			},
-			Dnsmasq:  func(context.Context) bool { return system.FlushDnsmasq("/proc", system.SignalHUP) },
-			Resolved: func(ctx context.Context) bool { return system.FlushResolved(ctx, system.ExecRunner) },
-			Log:      log,
-		}.Flush,
+		Flush: dnsFlushLayers.Flush,
 	})
 
 	// 节点 / 组的延迟历史:测速接口(已保存节点)和 latency-history* 共用这一份
@@ -1980,12 +2012,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		done := make(chan struct{})
 		go func() { defer close(done); subs.NewScheduler(subsSvc).Run(ctx) }()
 		go bandwidthSvc.Loop(ctx)
+		flipDone := make(chan struct{})
+		go func() { defer close(flipDone); flipSync.Run(ctx) }()
 		// 内核看门狗(v0.1.495):独立观察内核是否反复退出;ctx 取消即退出
 		watchDone := make(chan struct{})
 		go func() { defer close(watchDone); coreWatch.Run(ctx) }()
 		nqDone := make(chan struct{})
 		go func() { defer close(nqDone); nqSvc.Run(ctx) }() // 退出前会再写一次盘,要等它
-		return func() { wait(); <-done; <-nqDone; <-watchDone }
+		return func() { wait(); <-done; <-nqDone; <-watchDone; <-flipDone }
 	}
 
 	// 再加一项:定时读内核把自动择优组测出的新结果记进延迟历史(只读内核、只在有新结果时写盘)
