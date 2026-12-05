@@ -90,15 +90,23 @@ func TestBuildNativeBypassPlanExported(t *testing.T) {
 	}
 }
 
-// fakeIpPools:此刻生效的 FakeIP 占位池(v4 可被档案 dns.fakeIpRange 改,v6 固定 fc00::/18)。
-// 后端扣旁路集合时用它们;写死成上游的 198.19.0.0/16 在改过池的设备上等于没扣。
+// fakeIpPools:此刻真正会发出去的占位池,与上游 writeEntry 的 fakeIpCidrs 同一口径
+// (没开 FakeIP 为空;v6 只在 IPv6 分层是 node 时才有)。v4 可被档案 dns.fakeIpRange 改。
+// 后端扣旁路集合时用它们;写死成上游的 198.19.0.0/16 在改过池的设备上等于没扣,
+// 多扣一段没人用得到的 v6 池则是让入口 nft 与上游对不上。
 func TestBuildFakeIPPoolsFollowProfile(t *testing.T) {
-	res := tl(t, `{"dns":{}}`, "")
-	if got := bhJSON(t, res["fakeIpPools"]); got != `["198.19.0.0/16","fc00::/18"]` {
-		t.Errorf("缺省池=%s", got)
+	cases := []struct{ profile, want string }{
+		{`{"dns":{}}`, `[]`}, // 没开 FakeIP:不会有占位地址,池是空的
+		{`{"dns":{"fakeIpForProxy":true}}`, `["198.19.0.0/16"]`},
+		{`{"dns":{"fakeIpForProxy":true},"ipv6":true}`, `["198.19.0.0/16","fc00::/18"]`},
+		{`{"dns":{"fakeIpForProxy":true},"ipv6":true,"ipv6Proxy":"ipv4"}`, `["198.19.0.0/16"]`},
+		{`{"dns":{"fakeIpForProxy":true,"fakeIpRange":"198.20.0.0/16"},"ipv6":true}`, `["198.20.0.0/16","fc00::/18"]`},
+		{`{"dns":{"fakeIpForProxy":true,"split":false}}`, `[]`},
 	}
-	res = tl(t, `{"dns":{"fakeIpRange":"198.20.0.0/16"}}`, "")
-	if got := bhJSON(t, res["fakeIpPools"]); got != `["198.20.0.0/16","fc00::/18"]` {
-		t.Errorf("改了池之后=%s", got)
+	for _, c := range cases {
+		res := tl(t, c.profile, "")
+		if got := bhJSON(t, res["fakeIpPools"]); got != c.want {
+			t.Errorf("%s → %s,想要 %s", c.profile, got, c.want)
+		}
 	}
 }

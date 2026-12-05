@@ -632,14 +632,23 @@ func BuildDetailed(args any) (map[string]any, error) {
 	for tag, on := range routing.FlipFlagStates(normRouting, classes) {
 		flipFlags[tag] = on
 	}
+	// fakeIpPools 是此刻真正会发出去的占位池,与上游 system/deploy.mjs 的 writeEntry 同一口径
+	// (fakeIpCidrs):没开 FakeIP 时为空;v6 只在 IPv6 分层是 node 时才有——那时内核才连 AAAA
+	// 一起发占位地址(routing.dns.go 的 fakeIPTypes)。v4 可被档案 dns.fakeIpRange 改,所以由这里
+	// 给出实际值,后端不用再猜。自研多带的键,基线没有;金标准比对时去掉它。
+	fakeIPPools := []any{}
+	if routing.DNSFakeIPEnabled(profile) {
+		fakeIPPools = append(fakeIPPools, routing.FakeIPRange(profile))
+		if routing.IPv6ProxyMode(profile) == "node" {
+			fakeIPPools = append(fakeIPPools, routing.FakeIPV6)
+		}
+	}
 	out := map[string]any{"config": config, "dnsRuleOwners": owners, "directHosts": directHostsOut, "failover": failover, "flipFlags": flipFlags, "nativeBypass": nativeBypass,
 		// nativeBypassPlan 是上面那份计划本身(交集还没核对),后端据此解码集合、扣掉 FakeIP 池与前面规则重叠的段,
 		// 决定每个 obflip-byp-<geoip> 动态集该写「整份」「裁剪过的」还是「占位」(上游 system/native-bypass.mjs)。
 		// 自研多带的键,基线没有;金标准比对时去掉它。
 		"nativeBypassPlan": toAny(bypassPlan),
-		// fakeIpPools 是此刻生效的 FakeIP 占位池(v4 可被档案 dns.fakeIpRange 改,v6 固定)。
-		// 上游把这两个值写死在 engine/dns.mjs;main 的 v4 池能改,所以由这里给出实际值,后端不用再猜。
-		"fakeIpPools": []any{routing.FakeIPRange(profile), routing.FakeIPV6},
+		"fakeIpPools":      fakeIPPools,
 		// builtin 是内置直连 / 拒绝的当前 tag(用户可改名)。入口 nft 要按它把终端分流规整成
 		// 「走直连 / 走拒绝 / 走节点」三类,不给出就得从 outbounds 的 type 反推。自研多带的键,
 		// 基线没有;金标准比对时去掉它。
