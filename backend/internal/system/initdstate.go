@@ -74,3 +74,30 @@ func (s *InitdDNSState) RecordForward(_ context.Context, mode string, planned, a
 		meta["firstLayer"] = fl
 	})
 }
+
+// RecordRoutingHash 把「这份配置是按哪份分流设置生成的」记进元数据的 routingHash(上游 system/deploy.mjs
+// 第 329 行的 `routingHash: routingFingerprint(profile.routing)`)。
+//
+// 部署成功 / 内核启动时写。热切换(FlipeSyncer)写开关文件之前拿它和此刻的档案比:分流改过而内核还在跑
+// 旧配置时,按新设置算开关会写错文件(上游 api/deploy-runner.mjs 的 applyHotFlip 第 262 行那道闸)。
+// 用同一份 config.meta.json,不另建存储;hash 为空串时等于「没有记录」,调用方不拦。
+func (s *InitdDNSState) RecordRoutingHash(_ context.Context, hash string) error {
+	return s.update(func(meta map[string]any) { meta["routingHash"] = hash })
+}
+
+// ReadRoutingHash 读 <configDir>/config.meta.json 里记下的分流指纹。
+// 没有元数据、读不懂、或者里面没有这个键 / 是空串,都返回 ok=false —— 调用方按「没有记录」处理,
+// 不猜「分流改过」(与 pending.go「没有记录 = 不判断」同一个口径)。
+func ReadRoutingHash(configDir string) (string, bool) {
+	raw, err := os.ReadFile(filepath.Join(configDir, initdMetaFile))
+	if err != nil {
+		return "", false
+	}
+	var doc struct {
+		RoutingHash string `json:"routingHash"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil || doc.RoutingHash == "" {
+		return "", false
+	}
+	return doc.RoutingHash, true
+}

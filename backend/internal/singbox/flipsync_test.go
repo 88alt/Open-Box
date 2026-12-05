@@ -3,6 +3,7 @@ package singbox
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -73,13 +74,15 @@ func TestWriteFlipFlagsOnlyTouchesFlags(t *testing.T) {
 }
 
 type flipFixture struct {
-	dir     string
-	sel     map[string]any
-	selErr  error
-	flags   map[string]bool
-	builds  int
-	flushed int
-	now     time.Time
+	dir       string
+	sel       map[string]any
+	selErr    error
+	flags     map[string]bool
+	builds    int
+	flushed   int
+	now       time.Time
+	hashCalls int
+	stale     int
 }
 
 func (f *flipFixture) syncer() *FlipSyncer {
@@ -177,5 +180,142 @@ func TestFlipSyncerInactiveAndNoFlipFlags(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(f.dir, "obflip-aaa.json")); err == nil {
 		t.Fatal("没有 flipFlags 不该写文件")
+	}
+}
+
+// ---- routingHash 闸:分流设置改过、内核还没重新部署时,一个开关文件都不写 ----
+
+// hashGate 给同步器装上指纹闸:recorded 是部署 / 内核启动时记下的,cur 是此刻算出来的。
+func (f *flipFixture) hashGate(recorded string, hasRecord bool, cur string, curErr error) *FlipSyncer {
+	s := f.syncer()
+	s.RoutingHash = func(context.Context) (string, error) {
+		f.hashCalls++
+		return cur, curErr
+	}
+	s.DeployedHash = func() (string, bool) { return recorded, hasRecord }
+	s.OnStale = func(context.Context) { f.stale++ }
+	return s
+}
+
+func TestFlipSyncerWritesWhenRoutingHashMatches(t *testing.T) {
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"Google": "自有节点"}, flags: map[string]bool{"obflip-aaa": true, "obflip-fallback": false}}
+	s := f.hashGate("aaa111", true, "aaa111", nil)
+	s.Tick(context.Background())
+	if f.builds != 1 || readFlag(t, f.dir, "obflip-aaa.json") != flipFlagOnSource || f.flushed != 1 || f.stale != 0 {
+		t.Fatalf("指纹一致应当照常写:builds=%d flushed=%d stale=%d", f.builds, f.flushed, f.stale)
+	}
+}
+
+func TestFlipSyncerSkipsWhenRoutingHashDiffers(t *testing.T) {
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"Google": "自有节点"}, flags: map[string]bool{"obflip-aaa": true, "obflip-fallback": false}}
+	s := f.hashGate("aaa111", true, "bbb222", nil)
+	s.Tick(context.Background())
+	if f.builds != 0 {
+		t.Fatalf("指纹不一致不该装配:builds=%d", f.builds)
+	}
+	if _, err := os.Stat(filepath.Join(f.dir, "obflip-aaa.json")); err == nil {
+		t.Fatal("指纹不一致时一个开关文件都不该写")
+	}
+	if f.flushed != 0 || f.stale != 1 {
+		t.Fatalf("不该清缓存、应当触发回退:flushed=%d stale=%d", f.flushed, f.stale)
+	}
+	// 退避期内不重算指纹(免得每 3 秒起一次 core 进程)
+	f.now = f.now.Add(time.Second)
+	s.Tick(context.Background())
+	if f.hashCalls != 1 {
+		t.Fatalf("退避期内不该重算:hashCalls=%d", f.hashCalls)
+	}
+	// 用户重新部署之后指纹对上了:照常写
+	f.now = f.now.Add(31 * time.Second)
+	s.DeployedHash = func() (string, bool) { return "bbb222", true }
+	s.Tick(context.Background())
+	if f.builds != 1 || readFlag(t, f.dir, "obflip-aaa.json") != flipFlagOnSource || f.stale != 1 {
+		t.Fatalf("指纹一致后应照常写:builds=%d stale=%d", f.builds, f.stale)
+	}
+}
+
+func TestFlipSyncerWithoutRoutingHashGate(t *testing.T) {
+	// 没装闸(老装配):行为与以前一致
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"a": "b"}, flags: map[string]bool{"obflip-aaa": true}}
+	s := f.syncer()
+	s.Tick(context.Background())
+	if f.builds != 1 || readFlag(t, f.dir, "obflip-aaa.json") != flipFlagOnSource {
+		t.Fatalf("没装闸不该改变行为:builds=%d", f.builds)
+	}
+}
+
+func TestFlipSyncerProceedsWithoutRecordedHash(t *testing.T) {
+	// 没有记录(从没通过本后端部署过 / 老版本升上来):不判断,照常写
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"a": "b"}, flags: map[string]bool{"obflip-aaa": true}}
+	s := f.hashGate("", false, "aaa111", nil)
+	s.Tick(context.Background())
+	if f.builds != 1 || f.stale != 0 {
+		t.Fatalf("没有记录不该拦:builds=%d stale=%d", f.builds, f.stale)
+	}
+}
+
+func TestFlipSyncerSkipsWhenRoutingHashUnreadable(t *testing.T) {
+	// 算不出此刻的指纹:不确定就不写
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"a": "b"}, flags: map[string]bool{"obflip-aaa": true}}
+	s := f.hashGate("aaa111", true, "", errors.New("core 不可用"))
+	s.Tick(context.Background())
+	if f.builds != 0 || f.stale != 1 || f.flushed != 0 {
+		t.Fatalf("算不出指纹不该写:builds=%d stale=%d flushed=%d", f.builds, f.stale, f.flushed)
+	}
+	if _, err := os.Stat(filepath.Join(f.dir, "obflip-aaa.json")); err == nil {
+		t.Fatal("算不出指纹时一个开关文件都不该写")
+	}
+}
+
+// ---- dnsmasq 转发名单随翻面重算:只在有开关文件真的变了时才算 ----
+
+func TestFlipSyncerReflowsOnlyWhenFilesChanged(t *testing.T) {
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel:   map[string]any{"Google": "直连"},
+		flags: map[string]bool{"obflip-aaa": false, "obflip-fallback": false}}
+	var order []string
+	s := f.syncer()
+	s.AfterChange = func(context.Context) { order = append(order, "flush") }
+	s.DNSForward = func(context.Context) error { order = append(order, "reflow"); return nil }
+	ctx := context.Background()
+
+	s.Tick(ctx) // 第一次:写出初始状态(文件从无到有,算变了)
+	if fmt.Sprint(order) != "[reflow flush]" {
+		t.Fatalf("有文件变了:先重算名单再清缓存:%v", order)
+	}
+	// 选择变了但开关结果相同:一个文件都没变 → 不重算、不清缓存
+	order = nil
+	f.sel = map[string]any{"Google": "直连", "自有节点": "台湾02"}
+	s.Tick(ctx)
+	if f.builds != 2 || len(order) != 0 {
+		t.Fatalf("没有文件变就不该重算、不该清缓存:%v builds=%d", order, f.builds)
+	}
+	// 开关真的翻面:重算 + 清缓存
+	order = nil
+	f.sel = map[string]any{"Google": "自有节点"}
+	f.flags = map[string]bool{"obflip-aaa": true, "obflip-fallback": false}
+	s.Tick(ctx)
+	if fmt.Sprint(order) != "[reflow flush]" {
+		t.Fatalf("开关变了应当重算 + 清缓存:%v", order)
+	}
+}
+
+func TestFlipSyncerReflowErrorDoesNotBlock(t *testing.T) {
+	// 重算失败:开关文件已经写对了,只记日志;不清缓存(名单没跟上,清了也白清)
+	f := &flipFixture{dir: t.TempDir(), now: time.Unix(1000, 0),
+		sel: map[string]any{"a": "b"}, flags: map[string]bool{"obflip-aaa": true}}
+	s := f.syncer()
+	s.DNSForward = func(context.Context) error { return errors.New("算不出计划") }
+	s.Tick(context.Background())
+	if readFlag(t, f.dir, "obflip-aaa.json") != flipFlagOnSource {
+		t.Fatal("开关文件该写的还是写了")
+	}
+	if f.flushed != 0 {
+		t.Fatalf("名单没跟上时不该清缓存:flushed=%d", f.flushed)
 	}
 }

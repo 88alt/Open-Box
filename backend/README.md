@@ -40,6 +40,20 @@
 - 前端联调:在 `panel/` 下 `ZASHBOARD_DEV_PROXY_TARGET=http://<路由器IP>:<端口> npm run dev`,把前端的 `/api` 代理到真实后端。
 - 沟通用中文,简洁,先说结论。
 
+## 已知限制
+
+- **站点集翻面(FlipSyncer)只覆盖 sing-box**。`internal/singbox/flipsync.go` 每 3 秒读内核各 selector 组当前的选择,变了就重写
+  `data/flip/obflip-<id>.json` 开关文件(sing-box 监视本地 rule-set 文件自动重载)。**mihomo 下不做这件事**:
+  - mihomo 的部署路径不使用这套开关文件——它的 DNS 方向由 `internal/mihomo/dnsconfig.go` 的 `BuildDNSConfig`
+    按 `classOf` 直接编译进 `mihomo.yaml` 的 `nameserver-policy` / `fake-ip-filter` / `rule-providers`,
+    改这些要重写整份配置并让内核重载,不是「改一个被监视的文件」;
+  - mihomo 只认 file 型 provider(`internal/mihomo/provider.go`),不认 sing-box 的 `.srs` 二进制 rule-set,
+    `internal/mihomo/flipsets_test.go` 三层护栏(产物 / 整份配置 / 源码字面量)明确锁住「不要把 obflip 集合接到 mihomo 上」;
+  - mihomo 侧也没有对应的轮询同步器(`grep -rl Ticker internal/mihomo` 无命中)。
+
+  所以 `FlipSyncer.Active` 仍然只认 sing-box(内核是 mihomo 时什么也不做)。要支持 mihomo 需要先设计一套
+  「重写 mihomo.yaml 的 DNS 段 + 触发内核重载」的机制,不能用 sing-box 的开关文件硬套。
+
 ## 目录(以实际为准)
 ```
 backend/

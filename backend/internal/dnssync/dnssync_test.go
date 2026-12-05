@@ -442,3 +442,117 @@ func TestRecordFailureDoesNotFailDeploy(t *testing.T) {
 		t.Fatalf("元数据写不成不该让部署失败:%v", err)
 	}
 }
+
+// ---- 翻面之后重算转发名单(热切换):只和元数据里计划阶段的形态比,有变化才应用 ----
+
+// plannedOf 造一个只到计划阶段(规则集还没展开)的计划来源:计划阶段是 plannedMode,
+// 交给接管的那份是展开之后的样子(两者不同,用来证明比较的是计划阶段)。
+func plannedOf(plannedMode string, domains []string) func(context.Context) (PlanResult, error) {
+	return func(context.Context) (PlanResult, error) {
+		return PlanResult{
+			Input: system.TakeoverInput{
+				Forward:  &system.TakeoverPlan{Mode: plannedMode, Domains: domains},
+				QueryLog: true,
+			},
+			Planned: system.TakeoverPlan{Mode: plannedMode, Domains: domains},
+		}, nil
+	}
+}
+
+func recordedOf(planned string, ok bool) func() (string, bool) {
+	return func() (string, bool) { return planned, ok }
+}
+
+func TestReflowAppliesWhenPlannedChanged(t *testing.T) {
+	tk := &planTaker{res: system.TakeoverResult{Changed: true}}
+	var calls []recordCall
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", []string{"a.com"}),
+		Recorded: recordedOf("none", true), Record: recorder(&calls)}
+	changed, err := c.Reflow(context.Background())
+	if err != nil || !changed {
+		t.Fatalf("计划阶段从 none 变成 domains,应当应用:%v %v", changed, err)
+	}
+	if len(tk.inputs) != 1 || tk.inputs[0].Mode != "dnsmasq" || tk.inputs[0].Forward == nil ||
+		len(tk.inputs[0].Forward.Domains) != 1 {
+		t.Fatalf("ApplyWith 收到的请求不对:%+v", tk.inputs)
+	}
+	// 应用之后元数据要更新,下一次翻面才拿得到新的基准
+	if len(calls) != 1 || calls[0].planned.Mode != "domains" {
+		t.Fatalf("记录:%+v", calls)
+	}
+}
+
+func TestReflowDoesNothingWhenPlannedUnchanged(t *testing.T) {
+	tk := &planTaker{res: system.TakeoverResult{Changed: true}}
+	var calls []recordCall
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", []string{"a.com"}),
+		Recorded: recordedOf("domains", true), Record: recorder(&calls)}
+	changed, err := c.Reflow(context.Background())
+	if err != nil || changed {
+		t.Fatalf("计划阶段没变,什么都不该动:%v %v", changed, err)
+	}
+	if len(tk.inputs) != 0 || len(tk.calls) != 0 || len(calls) != 0 {
+		t.Fatalf("不该碰接管、不该写元数据:%+v / %+v / %+v", tk.inputs, tk.calls, calls)
+	}
+}
+
+// 比较的是计划阶段,不是展开后的形态:展开后降级成 all、计划阶段仍是 domains 时,
+// 基准是 domains 就该算「没变」。
+func TestReflowComparesPlannedNotExpanded(t *testing.T) {
+	tk := &planTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil),
+		Plan: func(context.Context) (PlanResult, error) {
+			return PlanResult{
+				Input:   system.TakeoverInput{Forward: &system.TakeoverPlan{Mode: "all", Reason: "展不开"}},
+				Planned: system.TakeoverPlan{Mode: "domains", Domains: []string{"a.com"}},
+			}, nil
+		},
+		Recorded: recordedOf("domains", true)}
+	if changed, err := c.Reflow(context.Background()); err != nil || changed || len(tk.inputs) != 0 {
+		t.Fatalf("计划阶段没变就不该动:%v %v %+v", changed, err, tk.inputs)
+	}
+	// 基准是 all(上一次计划阶段就是 all)时才算变了
+	c.Recorded = recordedOf("all", true)
+	if _, err := c.Reflow(context.Background()); err != nil || len(tk.inputs) != 1 {
+		t.Fatalf("计划阶段从 all 变成 domains,应当应用:%v %+v", err, tk.inputs)
+	}
+}
+
+func TestReflowSkipsWhenNothingToCompare(t *testing.T) {
+	// 非 dnsmasq 模式 / 没有计划来源 / 读不到元数据 / 读不到 dns.mode:都不动系统
+	cases := map[string]*Coordinator{
+		"非 dnsmasq": {Taker: &planTaker{}, Mode: mode("hijack", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)},
+		"没有计划来源":  {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Recorded: recordedOf("none", true)},
+		"读不到元数据":  {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("", false)},
+		"没有元数据读法": {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil)},
+		"读不到模式":   {Taker: &planTaker{}, Mode: mode("", errors.New("档案坏了")), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)},
+	}
+	for name, c := range cases {
+		changed, err := c.Reflow(context.Background())
+		if err != nil || changed || len(c.Taker.(*planTaker).inputs) != 0 || len(c.Taker.(*planTaker).calls) != 0 {
+			t.Errorf("%s:不该动系统:%v %v %+v", name, changed, err, c.Taker.(*planTaker).calls)
+		}
+	}
+}
+
+func TestReflowPlanErrorTouchesNothing(t *testing.T) {
+	// 计划算不出来:翻面这条路上不退回全量转发(那会把名单换成「全部转发」),如实报错、什么都不动
+	tk := &planTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil),
+		Plan:     func(context.Context) (PlanResult, error) { return PlanResult{}, errors.New("core 不可用") },
+		Recorded: recordedOf("none", true)}
+	if _, err := c.Reflow(context.Background()); err == nil {
+		t.Fatal("算不出计划要如实报错")
+	}
+	if len(tk.inputs) != 0 || len(tk.calls) != 0 {
+		t.Fatalf("不该碰接管:%+v / %+v", tk.inputs, tk.calls)
+	}
+}
+
+func TestReflowApplyErrorIsReturned(t *testing.T) {
+	tk := &planTaker{err: errors.New("dnsmasq 起不来")}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)}
+	if _, err := c.Reflow(context.Background()); err == nil || !strings.Contains(err.Error(), "dnsmasq 起不来") {
+		t.Fatalf("应用失败要如实返回:%v", err)
+	}
+}

@@ -58,6 +58,12 @@ type Coordinator struct {
 	// 写不进去只是少一条线索,不改系统状态。
 	Record func(ctx context.Context, mode string, planned, applied system.TakeoverPlan) error
 
+	// Recorded 读部署元数据里记下的**计划阶段**形态(firstLayer.dnsForwardPlanned);可为空。
+	// 只给 Reflow 用:翻面之后要不要重算转发名单,只能算到计划阶段(规则集要到部署时才展开),
+	// 所以和元数据里计划阶段的那一份比,不能和展开 / 应用后的实际形态比(上游
+	// api/deploy-runner.mjs 的 firstLayerChanged 第 159~164 行)。
+	Recorded func() (string, bool)
+
 	// Wait 是内核起来后等它的 DNS 入站应答的上限(默认 20 秒),Poll 是重试间隔(默认 1 秒)。
 	Wait time.Duration
 	Poll time.Duration
@@ -251,6 +257,44 @@ func (c *Coordinator) AfterKernelStart(ctx context.Context) (Result, error) {
 		case <-t.C:
 		}
 	}
+}
+
+// Reflow 在热切换翻面之后按此刻的节点选择重算 dnsmasq 的转发名单(上游 api/deploy-runner.mjs 的
+// applyHotFlip 里 applyDnsForwardNow 那一步)。返回是否真的改了系统。
+//
+// 只和部署元数据里**计划阶段**的形态比(firstLayer.dnsForwardPlanned):规则集要到部署时才展开,
+// 翻面这条路上只能算到计划阶段,拿展开后的名单去比既贵又不对口径。有变化才应用,无变化什么都不动
+// (不重启 dnsmasq)。
+//
+// 与部署路径上的 apply 有三处不同,都是「翻面不该把系统改成别的样子」:
+//   - 计划算不出来时如实返回 error,**不退回全量转发**(部署路径会退回,那是「总比没有强」;
+//     翻面时退回等于把名单从「只转发这几个」换成「全部转发」,方向是错的);
+//   - 没有计划来源 / 读不到元数据 / 读不到 dns.mode:什么都不动,也不报错(没有可比的基准就不猜);
+//   - 非 dnsmasq 模式:什么都不动。
+func (c *Coordinator) Reflow(ctx context.Context) (bool, error) {
+	mode, err := c.Mode(ctx)
+	if err != nil || mode != "dnsmasq" {
+		return false, nil
+	}
+	pt, ok := c.Taker.(PlanTaker)
+	if !ok || c.Plan == nil || c.Recorded == nil {
+		return false, nil
+	}
+	pr, err := c.Plan(ctx)
+	if err != nil {
+		return false, fmt.Errorf("算不出 DNS 转发计划,没有改 dnsmasq: %w", err)
+	}
+	recorded, ok := c.Recorded()
+	if !ok || recorded == pr.Planned.Mode {
+		return false, nil
+	}
+	pr.Input.Mode = mode
+	res, aerr := pt.ApplyWith(ctx, pr.Input)
+	if aerr != nil {
+		return res.Changed, aerr
+	}
+	c.record(ctx, mode, pr.Planned, effectivePlan(pr.Input.Forward, res))
+	return res.Changed, nil
 }
 
 // ModeFromProfile 把「读完整档案」(*profile.Service.Get)变成 Coordinator.Mode:取档案里的 dns.mode。

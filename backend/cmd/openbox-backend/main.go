@@ -789,6 +789,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 部署元数据里记下这次实际执行的 DNS 转发判定(上游 dnsForwardMeta → config.meta.json 的 firstLayer)。
 	// 不分平台:服务脚本只有 OpenWrt 读它,但 terminal-test / penetration / 诊断包都要读,Debian 上也得有。
 	dnsSync.Record = initdDNS.RecordForward
+	// 翻面之后要不要重算转发名单,只能算到计划阶段(规则集要到部署时才展开),所以基准是元数据里
+	// 计划阶段的那一份(firstLayer.dnsForwardPlanned),不是展开 / 应用后的实际形态。
+	dnsSync.Recorded = func() (string, bool) {
+		m, ok := system.ReadForwardMeta(cfg.ConfigDir)
+		return m.Planned, ok
+	}
 	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
 	coreDeploy := &deployHolder{}
 	serviceapi.Register(srv.Mux(), serviceapi.Deps{
@@ -893,6 +899,24 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Resolved: func(ctx context.Context) bool { return system.FlushResolved(ctx, system.ExecRunner) },
 		Log:      log,
 	}
+	// 现算「此刻分流设置」的指纹(core 的 routingFingerprint,与上游 system/deploy.mjs 第 329 行同一个调用):
+	// 部署成功时记进 config.meta.json 的 routingHash,翻面之前拿两者比——不一致说明分流改过而内核还在跑
+	// 旧配置,按新设置算开关会写错文件(上游 api/deploy-runner.mjs 的 applyHotFlip 第 262 行那道闸)。
+	// 两次都用同一个调用、不带 geoTags(上游 deploy.mjs / deploy-runner.mjs 也都不带),口径一致才比得动。
+	var routingHashNow func(ctx context.Context) (string, error)
+	if genCore != nil {
+		routingHashNow = func(ctx context.Context) (string, error) {
+			prof, err := profileSvc.Get(ctx)
+			if err != nil {
+				return "", err
+			}
+			var out string
+			if err := genCore.CallInto(ctx, "routingFingerprint", []any{prof["routing"]}, &out); err != nil {
+				return "", err
+			}
+			return out, nil
+		}
+	}
 	// 热切换开关跟随器:内核的节点选择变了(代理页、故障转移),DNS 方向的开关文件同步翻面。
 	flipSync := &singbox.FlipSyncer{
 		Selections: func(ctx context.Context) (map[string]any, error) {
@@ -908,7 +932,19 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return err == nil && (k == "" || k == "sing-box")
 		},
 		AfterChange: func(ctx context.Context) { dnsFlushLayers.Flush(ctx) },
-		Log:         log,
+		// 指纹闸:分流改过而内核还没重新部署时一个开关文件都不写。
+		RoutingHash: routingHashNow,
+		DeployedHash: func() (string, bool) { return system.ReadRoutingHash(cfg.ConfigDir) },
+		// 回退:上游由调用方决定(经面板切换的走老路径重新部署)。自研后端没有「分流改过就自动重新部署」
+		// 的机制——改了只在服务状态里报「待重启」,由用户自己点部署——所以这里不自创新的部署流程,
+		// 只跳过写入并打日志(见 E:\Projects\ob-bench\decisions.md)。
+		OnStale: nil,
+		// dnsmasq 模式:走代理的域名名单跟着翻面变(上游 applyHotFlip 里 applyDnsForwardNow 那一步)。
+		DNSForward: func(ctx context.Context) error {
+			_, err := dnsSync.Reflow(ctx)
+			return err
+		},
+		Log: log,
 	}
 
 	// 上游 DNS(只读):从 netifd / systemd-resolved 记录的文件里读,不碰任何系统设置
@@ -1516,7 +1552,27 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
-	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy,
+	deploySvc := &deploystate.Service{Store: st, Deploy: func(ctx context.Context) singbox.DeployResult {
+		// 指纹在部署**之前**取:部署途中用户又改了分流的话,记下来的仍是这份配置真正用上的那一份,
+		// 翻面的闸就会把后来的改动判成「分流改过、还没重新部署」(与 pending.go 同一个口径:宁可多拦一次,不漏放)。
+		var hash string
+		if routingHashNow != nil {
+			if h, herr := routingHashNow(ctx); herr != nil {
+				log.Warn("取不到分流设置的指纹,这次部署不记 routingHash(翻面的闸按「没有记录」处理)", "error", herr)
+			} else {
+				hash = h
+			}
+		}
+		res := kernelDeployer.Deploy(ctx)
+		// 部署成功才记:回滚 / 校验失败时内核跑的还是旧配置,记录也必须是旧的。
+		// 记不成只记日志,不影响部署结果(系统已经变了,调用方必须拿到真实结果)。
+		if res.OK && hash != "" {
+			if rerr := initdDNS.RecordRoutingHash(ctx, hash); rerr != nil {
+				log.Warn("写分流指纹到部署元数据失败", "error", rerr)
+			}
+		}
+		return res
+	},
 		// 后台盯防发现「确认在跑之后又崩了」并回滚时,把开机自启也关掉(上游 deploy-runner 的 disableService):
 		// 否则下次重启 procd 还会按那份没跑起来的配置把内核拉起来。
 		DisableAutostart: func(ctx context.Context) error {
