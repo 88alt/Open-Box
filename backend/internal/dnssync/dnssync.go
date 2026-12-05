@@ -30,6 +30,12 @@ type Taker interface {
 	Recover(ctx context.Context) error
 }
 
+// PlanTaker 是能按转发计划接管的 Taker(*system.DNSTakeover 满足):上游的 applyDnsTakeover 收的是
+// 「计划 + 重写源 + 查询日志」,不是只有一个 mode。没有计划来源时协调器仍走 Taker.Sync(全量转发)。
+type PlanTaker interface {
+	ApplyWith(ctx context.Context, in system.TakeoverInput) (system.TakeoverResult, error)
+}
+
 // Coordinator 决定什么时候调 Taker。Taker 和 Mode 必填。
 type Coordinator struct {
 	Taker Taker
@@ -38,6 +44,14 @@ type Coordinator struct {
 	Log  *slog.Logger
 	// Prepare 在撤销接管之后、动内核之前按 dns.mode 调整服务脚本读的状态(system.InitdDNSState);可为空。
 	Prepare func(ctx context.Context, mode string) error
+
+	// Plan 给出 dnsmasq 模式下这次对齐要用的接管请求(上游 applyDnsForwardNow 算出来的
+	// 「计划 → 展开」结果 + DNS 重写的源域名);Mode 由协调器按档案填。为空 = 没有计划来源,
+	// 仍按老口径全量转发。
+	//
+	// 出错时协调器退回全量转发并记一条警告,不让这次部署失败:计划算不出来只是「少转发一份名单」,
+	// 而全量转发是今天一直在跑的行为,不会让局域网失去 DNS。
+	Plan func(ctx context.Context) (system.TakeoverInput, error)
 
 	// Wait 是内核起来后等它的 DNS 入站应答的上限(默认 20 秒),Poll 是重试间隔(默认 1 秒)。
 	Wait time.Duration
@@ -100,6 +114,27 @@ type Result struct {
 	Changed bool
 }
 
+// apply 按 dns.mode 对齐系统。dnsmasq 模式且有计划来源时走 ApplyWith(上游 applyDnsTakeover 的 opts),
+// 否则走 Taker.Sync / SyncBeforeRestart(全量转发)。
+func (c *Coordinator) apply(ctx context.Context, mode string, beforeRestart bool) (bool, error) {
+	if mode == "dnsmasq" && c.Plan != nil {
+		if pt, ok := c.Taker.(PlanTaker); ok {
+			in, err := c.Plan(ctx)
+			if err != nil {
+				c.log().Warn("算不出 DNS 转发计划,退回全量转发", "error", err)
+			} else {
+				in.Mode = mode
+				res, aerr := pt.ApplyWith(ctx, in)
+				return res.Changed, aerr
+			}
+		}
+	}
+	if beforeRestart {
+		return c.Taker.SyncBeforeRestart(ctx, mode)
+	}
+	return c.Taker.Sync(ctx, mode)
+}
+
 // BeforeRestart 在配置落盘之后、重启内核之前调用 —— 上游 v0.1.462 system/deploy.mjs 第 5 步
 // 就是这个位置:先按 dns.mode 接管(或还原)dnsmasq,再把服务脚本开机要读的状态写下来,
 // 然后才重启内核。顺序与「内核起来之后再接管」不同:接管失败会让这次部署直接回滚到直连,
@@ -117,7 +152,7 @@ func (c *Coordinator) BeforeRestart(ctx context.Context) (Result, error) {
 			return res, fmt.Errorf("准备服务脚本的 DNS 状态失败: %w", perr)
 		}
 	}
-	changed, serr := c.Taker.SyncBeforeRestart(ctx, mode)
+	changed, serr := c.apply(ctx, mode, true)
 	res.Changed = changed
 	if serr != nil {
 		return res, serr
@@ -135,7 +170,7 @@ func (c *Coordinator) AfterKernelStart(ctx context.Context) (Result, error) {
 	res := Result{Mode: mode}
 	deadline := time.Now().Add(c.wait())
 	for {
-		changed, err := c.Taker.Sync(ctx, mode)
+		changed, err := c.apply(ctx, mode, false)
 		if err == nil {
 			res.Changed = changed
 			return res, nil

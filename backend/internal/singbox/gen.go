@@ -151,6 +151,10 @@ type Built struct {
 	Bypass        *entrybypass.EntryBypass `json:"-"`
 	NodeCount     int                      `json:"-"`
 	ProfileSecret string                   `json:"-"`
+	// Nodes / Subscriptions 是这次生成用到的节点与订阅(上游 deployConfig 的 nodes / subscriptions):
+	// 校验失败时 describeConfigError 用它们把内核的编号报错说成「节点「X」，订阅「Y」」。
+	Nodes         []any `json:"-"`
+	Subscriptions []any `json:"-"`
 	// ListIssues:规则集链接没处理好的(tag → 原因),只有 ListedBuilder 会填;部署据此把原因写给用户。
 	ListIssues     map[string]string `json:"-"`
 	rawConfigBytes []byte
@@ -417,7 +421,8 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 	}
 	b := &Built{DNSRuleOwners: res.DNSRuleOwners, DirectHosts: res.DirectHosts, Failover: res.Failover, FlipFlags: res.FlipFlags,
 		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools,
-		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config)}
+		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config),
+		Nodes: nodes, Subscriptions: subList}
 	if err := json.Unmarshal(res.Config, &b.Config); err != nil {
 		return nil, fmt.Errorf("核心返回的配置不是 JSON 对象: %w", err)
 	}

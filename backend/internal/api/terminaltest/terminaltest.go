@@ -91,8 +91,9 @@ type Deps struct {
 	// 连接进内核后查表失败、不回 RST 直接丢,用户看到的是「超时,没有连接信息」。
 	// nil 或失败都只是不清,照常探测(失败原因写在日志里)。
 	FlushDNS func(ctx context.Context) error
-	// DNSForward 返回此刻 dnsmasq 对查询的转发情况(*dnsforward.Service 的 Describe),拿不准返回 nil;为空 = 不填 dnsForward。
-	DNSForward func(ctx context.Context) *dnsforward.Result
+	// DNSForward 返回此刻 dnsmasq 对这次查询的转发情况(*dnsforward.Service 的 Describe),拿不准返回 nil;为空 = 不填 dnsForward。
+	// domain 是终端问的域名(上游只在目标不是 IP 时才说这一段)。
+	DNSForward func(ctx context.Context, domain string) *dnsforward.Result
 	// FirstLayer 返回「进内核之前」那一层的情况(NewFirstLayer 接出来的),拿不准返回 nil;为空 = 不填 firstLayer。
 	FirstLayer func(ctx context.Context) *FirstLayer
 	// IdleAfter 是最后一次测试之后过多久自动拆掉虚拟终端,默认 5 分钟。
@@ -335,7 +336,7 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 			d["error"] = res.DNS.Error
 		}
 		out["dns"] = d
-		h.fillDNSForward(ctx, out, res.DNS.Server, env.lanAddr)
+		h.fillDNSForward(ctx, out, res.DNS.Server, env.lanAddr, in.Target)
 		h.fillDNSEvidence(ctx, out, res.DNS, env.srcIP)
 		if wantKernelDNS {
 			h.fillKernelDNS(ctx, out, logs, tapErr, in.Target)
@@ -457,7 +458,7 @@ func splitDNSServer(s string) (string, int) {
 
 // fillDNSForward 在终端问的是本机 LAN 地址时(DHCP 把路由器自己发给了终端),按 Deps.DNSForward 补 dnsForward。
 // DHCP 给的是别的 DNS(旁路由、公共 DNS)时 dnsmasq 根本没参与,不说。
-func (h *handlers) fillDNSForward(ctx context.Context, out map[string]any, server, lanAddr string) {
+func (h *handlers) fillDNSForward(ctx context.Context, out map[string]any, server, lanAddr, target string) {
 	if h.d.DNSForward == nil {
 		return
 	}
@@ -465,13 +466,20 @@ func (h *handlers) fillDNSForward(ctx context.Context, out map[string]any, serve
 	if a == nil || b == nil || !a.Equal(b) {
 		return
 	}
-	f := h.d.DNSForward(ctx)
+	// 目标是 IP 时没有域名可问,dnsmasq 按哪条转发更无从谈起(上游同样只在 !isIp(target) 时填这一段)
+	if net.ParseIP(target) != nil {
+		return
+	}
+	f := h.d.DNSForward(ctx, target)
 	if f == nil {
 		return
 	}
 	m := map[string]any{"forward": f.Forward, "plan": f.Plan}
 	if f.To != "" {
 		m["to"] = f.To
+	}
+	if f.Suffix != "" {
+		m["suffix"] = f.Suffix
 	}
 	out["dnsForward"] = m
 }

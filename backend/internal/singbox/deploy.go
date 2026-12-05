@@ -271,7 +271,15 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			if werr := store.WriteFileAtomic(d.RejectedPath(), data, 0o600); werr == nil {
 				note = "(被拒绝的配置已存到 " + d.RejectedPath() + ")"
 			}
-			return fail(StageValidate, ce.Error()+note, nil)
+			// 归因(上游 system/validate.mjs):先按完整配置定位内核报错说的是哪个出站 / endpoint;
+			// 定位不到才把配置按节点逐个探测一遍,把坏节点 tag 塞进 badTags。
+			raw := FirstLine(ce.Output)
+			desc := DescribeConfigError(raw, built.Config, built.Nodes, built.Subscriptions, nil)
+			if !desc.Located {
+				bad, _ := AttributeBadNodes(ctx, d.SingBox, d.ConfigDir, built.Config)
+				desc = DescribeConfigError(raw, built.Config, built.Nodes, built.Subscriptions, bad)
+			}
+			return fail(StageValidate, "sing-box 校验未通过:"+desc.Message+note, desc.BadTags)
 		case errors.Is(err, ErrNoSingBox):
 			return fail(StageValidate, err.Error(), nil)
 		}

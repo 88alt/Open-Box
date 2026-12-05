@@ -263,3 +263,91 @@ func TestBeforeRestartNoMode(t *testing.T) {
 		t.Fatalf("%v %v", err, tk.calls)
 	}
 }
+
+// ---- 转发计划:有计划来源时走 ApplyWith(上游 applyDnsTakeover 的 opts),没有才全量转发 ----
+
+type planTaker struct {
+	fakeTaker
+	inputs []system.TakeoverInput
+	res    system.TakeoverResult
+	err    error
+}
+
+func (p *planTaker) ApplyWith(_ context.Context, in system.TakeoverInput) (system.TakeoverResult, error) {
+	p.inputs = append(p.inputs, in)
+	p.calls = append(p.calls, "apply-with:"+in.Mode)
+	return p.res, p.err
+}
+
+func planOf(domains []string, sources []string) func(context.Context) (system.TakeoverInput, error) {
+	return func(context.Context) (system.TakeoverInput, error) {
+		return system.TakeoverInput{
+			Forward:        &system.TakeoverPlan{Mode: "domains", Domains: domains},
+			RewriteSources: sources,
+			QueryLog:       true,
+		}, nil
+	}
+}
+
+func TestPlanIsHandedToTakeover(t *testing.T) {
+	tk := &planTaker{res: system.TakeoverResult{Changed: true}}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: planOf([]string{"a.com"}, []string{"*.nas.lan"})}
+	res, err := c.BeforeRestart(context.Background())
+	if err != nil || !res.Changed || res.Mode != "dnsmasq" {
+		t.Fatalf("BeforeRestart = %+v, %v", res, err)
+	}
+	if len(tk.inputs) != 1 || tk.inputs[0].Mode != "dnsmasq" || tk.inputs[0].Forward == nil ||
+		len(tk.inputs[0].Forward.Domains) != 1 || tk.inputs[0].Forward.Domains[0] != "a.com" ||
+		len(tk.inputs[0].RewriteSources) != 1 || !tk.inputs[0].QueryLog {
+		t.Fatalf("ApplyWith 收到的请求不对:%+v", tk.inputs)
+	}
+	if len(tk.calls) != 1 || tk.calls[0] != "apply-with:dnsmasq" {
+		t.Fatalf("不该再走全量转发:%v", tk.calls)
+	}
+	// 起内核之后对齐也用同一份计划
+	if _, err := c.AfterKernelStart(context.Background()); err != nil || len(tk.inputs) != 2 {
+		t.Fatalf("AfterKernelStart = %v, inputs=%d", err, len(tk.inputs))
+	}
+}
+
+func TestPlanOnlyForDnsmasqMode(t *testing.T) {
+	tk := &planTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("hijack", nil), Plan: planOf([]string{"a.com"}, nil)}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(tk.inputs) != 0 {
+		t.Fatalf("非 dnsmasq 模式不该按计划接管:%+v", tk.inputs)
+	}
+	if len(tk.calls) != 1 || tk.calls[0] != "sync-before-restart:hijack" {
+		t.Fatalf("应走老口径:%v", tk.calls)
+	}
+}
+
+func TestPlanFailureFallsBackToFullForward(t *testing.T) {
+	tk := &planTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: func(context.Context) (system.TakeoverInput, error) {
+		return system.TakeoverInput{}, errors.New("算不出来")
+	}}
+	res, err := c.BeforeRestart(context.Background())
+	if err != nil {
+		t.Fatalf("计划算不出来不该让部署失败:%v", err)
+	}
+	if res.Mode != "dnsmasq" || len(tk.inputs) != 0 {
+		t.Fatalf("应退回全量转发:%+v / %+v", res, tk.inputs)
+	}
+	if len(tk.calls) != 1 || tk.calls[0] != "sync-before-restart:dnsmasq" {
+		t.Fatalf("应走老口径:%v", tk.calls)
+	}
+}
+
+func TestNoPlanSourceKeepsFullForward(t *testing.T) {
+	tk := &planTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil)}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(tk.inputs) != 0 || tk.calls[0] != "sync-before-restart:dnsmasq" {
+		t.Fatalf("没有计划来源时应全量转发:%v / %+v", tk.calls, tk.inputs)
+	}
+}

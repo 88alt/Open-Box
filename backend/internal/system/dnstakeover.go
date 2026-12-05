@@ -86,11 +86,39 @@ type TakeoverInput struct {
 	QueryLog bool
 }
 
-// TakeoverPlan 是第一层的 DNS 计划(上游 engine/routing-model.mjs 的 dnsmasqForwardPlan 产物)。
+// TakeoverPlan 是第一层的 DNS 计划(上游 engine/routing-model.mjs 的 dnsmasqForwardPlan 产物,
+// 展开后是 system/dns-forward.mjs 的 expandDnsForward 产物)。
+//
+// Expand / Expanded / Superset 三个字段不参与「怎么写 dnsmasq」——上游在调 applyDnsTakeover 之前
+// 就把规则集展开完了(展开失败整份计划降成 all),这里只是把同一份对象原样带着,元数据
+// (dnsForwardMeta)要记规模与超集说明。
 type TakeoverPlan struct {
-	Mode    string   `json:"mode"`
-	Domains []string `json:"domains,omitempty"`
-	Reason  string   `json:"reason,omitempty"`
+	Mode     string         `json:"mode"`
+	Domains  []string       `json:"domains,omitempty"`
+	Expand   []ExpandItem   `json:"expand,omitempty"`
+	Reason   string         `json:"reason,omitempty"`
+	Expanded []ExpandedItem `json:"expanded,omitempty"`
+	Superset []SupersetItem `json:"superset,omitempty"`
+}
+
+// ExpandItem 是计划里「要展开的规则集」一项(上游 dnsmasqForwardPlan 的 expand):
+// tag 是规则集名,owner 是它属于谁(站点集 / 前置自定义分流),展不开时的报错文案要用。
+type ExpandItem struct {
+	Tag   string `json:"tag"`
+	Owner string `json:"owner"`
+}
+
+// ExpandedItem 记一份规则集展开出了多少条(上游 expanded)。
+type ExpandedItem struct {
+	Tag   string `json:"tag"`
+	Count int    `json:"count"`
+}
+
+// SupersetItem 记「正则只能按字面后缀整段交给内核」的那些超集条目(上游 superset)。
+type SupersetItem struct {
+	Tag    string `json:"tag"`
+	Regex  string `json:"regex"`
+	Suffix string `json:"suffix"`
 }
 
 // TakeoverQueryLog 对应上游返回的 queryLog:{ active, reason, syslog }。
@@ -166,6 +194,10 @@ func splitHostPort(addr string) (host, port string) {
 
 // KernelAddress 是接管文件里转发到的内核 DNS 入站地址(只读,给 terminal-test 的 dnsForward 用)。
 func (t *DNSTakeover) KernelAddress() string { return t.kernelAddr() }
+
+// ForwardConfPath 是开机重放用的转发文件副本(上游 dnsForwardFilePath):terminal-test 按它判断
+// 某个域名此刻是交给内核还是直接问上游。
+func (t *DNSTakeover) ForwardConfPath() string { return t.forwardPath() }
 
 func (t *DNSTakeover) queryLogPath() string { return strings.TrimSpace(t.QueryLog) }
 
@@ -720,6 +752,10 @@ func dnsmasqSafeDomain(raw string) (string, bool) {
 	return strings.Join(labels, "."), true
 }
 
+// DnsmasqSafeDomain 是 dnsmasqSafeDomain 的导出形式:别的包(DNS 转发名单的展开)要按同一把尺子
+// 判断一个域名能不能写进 `server=/域名/`。
+func DnsmasqSafeDomain(raw string) (string, bool) { return dnsmasqSafeDomain(raw) }
+
 // punycodeEncode 按 RFC 3492 把一个标签编码成 punycode(不含 `xn--` 前缀)。Node 的 domainToASCII
 // 用的是同一套编码,`中文` → `fiq228c`。
 func punycodeEncode(s string) (string, bool) {
@@ -874,10 +910,12 @@ func (t *DNSTakeover) Status(ctx context.Context) TakeoverStatus {
 	st.Supported = true
 	st.Dirs = []string{t.confDir(ctx)}
 	state, has := t.readState()
-	if !has || state.Plan == "" || state.Plan == PlanNone {
+	if !has || state.Plan == "" {
 		st.Plan = PlanNone
 		return st
 	}
+	// 状态文件记着 none 也是「我们最近一次对齐的结论」:dnsmasq 用回用户自己的上游,一条都不转给内核。
+	// 撤销接管(Revert / Restore)会把状态文件删掉,所以这里不会把「早就不接管了」说成 none 生效。
 	st.Plan = state.Plan
 	st.Applied = true
 	if state.Plan == PlanAll {

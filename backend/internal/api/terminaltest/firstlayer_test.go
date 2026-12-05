@@ -6,8 +6,6 @@ import (
 	"errors"
 	"reflect"
 	"testing"
-
-	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
 )
 
 // 期望值人工推算。配置用 JSON 文本写,和真实 config.json 同形。
@@ -48,7 +46,7 @@ func TestNativeBypassFromConfig(t *testing.T) {
 	}
 }
 
-func fl(cfg string, cfgErr error, mode string, modeErr error, fwd *dnsforward.Result) *FirstLayer {
+func fl(cfg string, cfgErr error, mode string, modeErr error, plan string) *FirstLayer {
 	return NewFirstLayer(
 		func() (map[string]any, error) {
 			if cfgErr != nil {
@@ -59,29 +57,28 @@ func fl(cfg string, cfgErr error, mode string, modeErr error, fwd *dnsforward.Re
 			return m, nil
 		},
 		func(context.Context) (string, error) { return mode, modeErr },
-		func(context.Context) *dnsforward.Result { return fwd },
+		func(context.Context) (string, bool) { return plan, plan != "" },
 	)(context.Background())
 }
 
 const tunCN = `{"inbounds":[{"type":"tun","route_exclude_address_set":["geoip-cn"]}]}`
 
 func TestNewFirstLayer(t *testing.T) {
-	all := &dnsforward.Result{Forward: "kernel", Plan: "all", To: "127.0.0.1:7853"}
-	// dnsmasq 且接管生效:转发计划取接管给的 plan
-	got := fl(tunCN, nil, "dnsmasq", nil, all)
+	// dnsmasq 且接管生效:转发计划取接管状态里生效的那份
+	got := fl(tunCN, nil, "dnsmasq", nil, "all")
 	want := &FirstLayer{BypassEnabled: true, BypassSets: []string{"geoip-cn"}, DNSMode: "dnsmasq", DNSForward: "all"}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("dnsmasq: %+v", got)
 	}
-	// 不是 dnsmasq:dnsmasq 不参与,none(即使 forward 给了东西也不看)
+	// 不是 dnsmasq:dnsmasq 不参与,none(即使计划给了东西也不看)
 	for _, m := range []string{"hijack", "off", "whatever"} {
-		got = fl(tunCN, nil, m, nil, all)
+		got = fl(tunCN, nil, m, nil, "all")
 		if got == nil || got.DNSForward != "none" || got.DNSMode != m {
 			t.Errorf("%s: %+v", m, got)
 		}
 	}
-	// dnsmasq 但接管没生效(forward 为 nil):不知道,dnsForward 不带
-	got = fl(tunCN, nil, "dnsmasq", nil, nil)
+	// dnsmasq 但接管没生效(拿不到计划):不知道,dnsForward 不带
+	got = fl(tunCN, nil, "dnsmasq", nil, "")
 	if got == nil || got.DNSForward != "" || !got.BypassEnabled {
 		t.Errorf("接管没生效: %+v", got)
 	}
@@ -90,19 +87,19 @@ func TestNewFirstLayer(t *testing.T) {
 		t.Errorf("序列化: %s", b)
 	}
 	// 没开旁路:bypassSets 是 [] 不是 null
-	got = fl(`{"inbounds":[{"type":"tun"}]}`, nil, "hijack", nil, nil)
+	got = fl(`{"inbounds":[{"type":"tun"}]}`, nil, "hijack", nil, "")
 	b, _ = json.Marshal(got)
 	if string(b) != `{"bypassEnabled":false,"bypassSets":[],"dnsMode":"hijack","dnsForward":"none"}` {
 		t.Errorf("未开旁路序列化: %s", b)
 	}
 	// 读不到配置 / 档案模式:整个不带
-	if got = fl("", errors.New("x"), "hijack", nil, nil); got != nil {
+	if got = fl("", errors.New("x"), "hijack", nil, ""); got != nil {
 		t.Errorf("配置读不到应为 nil: %+v", got)
 	}
-	if got = fl(tunCN, nil, "", errors.New("x"), nil); got != nil {
+	if got = fl(tunCN, nil, "", errors.New("x"), ""); got != nil {
 		t.Errorf("模式读不到应为 nil: %+v", got)
 	}
-	if got = fl(tunCN, nil, "", nil, nil); got != nil {
+	if got = fl(tunCN, nil, "", nil, ""); got != nil {
 		t.Errorf("模式为空应为 nil: %+v", got)
 	}
 }

@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
 	"github.com/timeflysoon/Open-Box/backend/internal/routedecide"
 )
 
@@ -40,7 +39,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func() (map[string]any, error) { return cfg, nil },
 		func(context.Context) (map[string]any, error) { return profile, nil },
 		func(context.Context) (string, error) { return "hijack", nil },
-		func(context.Context) *dnsforward.Result { return &dnsforward.Result{Plan: "all"} },
+		func(context.Context) (string, bool) { return "all", true },
 	)(context.Background())
 	if fl == nil {
 		t.Fatal("firstLayer 不该为空")
@@ -59,7 +58,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func() (map[string]any, error) { return cfg, nil },
 		func(context.Context) (map[string]any, error) { return off, nil },
 		func(context.Context) (string, error) { return "dnsmasq", nil },
-		func(context.Context) *dnsforward.Result { return &dnsforward.Result{Plan: "all"} },
+		func(context.Context) (string, bool) { return "all", true },
 	)(context.Background())
 	if fl2.DNSForward != "all" || !strings.Contains(fl2.NativeBypass.Reason, "关闭") || fl2.FakeIP != nil || fl2.IPv6 != "off" {
 		t.Fatalf("%+v", fl2)

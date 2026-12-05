@@ -589,8 +589,13 @@ func TestRunSetupFailureNeverProbes(t *testing.T) {
 
 // ---- dnsForward:只在终端问的是本机 LAN 地址、且接管把握十足时才给 ----
 
-func fwdKernelAll(context.Context) *dnsforward.Result {
+func fwdKernelAll(context.Context, string) *dnsforward.Result {
 	return &dnsforward.Result{Forward: "kernel", Plan: "all", To: "127.0.0.1:7853"}
+}
+
+// 按清单转发:只有目标域名在名单里才交给内核,否则直接问上游(上游 dnsmasqForwardFor 的三态)。
+func fwdDomains(context.Context, string) *dnsforward.Result {
+	return &dnsforward.Result{Forward: "upstream", Plan: "domains", To: "127.0.0.1:7853", Suffix: ""}
 }
 
 func fwdProber(server string) *fakeProber {
@@ -606,6 +611,15 @@ func TestRunFillsDNSForwardWhenAskedLocalDnsmasq(t *testing.T) {
 	if f["forward"] != "kernel" || f["plan"] != "all" || f["to"] != "127.0.0.1:7853" || f["suffix"] != nil || len(f) != 3 {
 		t.Fatalf("dnsForward:%v", got["dnsForward"])
 	}
+	// 按清单转发:plan 是 domains,这次问的域名不在名单里 → upstream
+	d = capableDeps(newFakeTerm())
+	d.Prober = fwdProber("192.168.5.1")
+	d.DNSForward = fwdDomains
+	got = decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
+	f, _ = got["dnsForward"].(map[string]any)
+	if f["forward"] != "upstream" || f["plan"] != "domains" || f["suffix"] != nil {
+		t.Fatalf("按清单转发:%v", got["dnsForward"])
+	}
 }
 
 func TestRunDNSForwardOmittedWhenNotSure(t *testing.T) {
@@ -619,7 +633,7 @@ func TestRunDNSForwardOmittedWhenNotSure(t *testing.T) {
 	// 拿不准(DNSForward 返回 nil)
 	d = capableDeps(newFakeTerm())
 	d.Prober = fwdProber("192.168.5.1")
-	d.DNSForward = func(context.Context) *dnsforward.Result { return nil }
+	d.DNSForward = func(context.Context, string) *dnsforward.Result { return nil }
 	if _, has := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))["dnsForward"]; has {
 		t.Error("拿不准不该带 dnsForward")
 	}

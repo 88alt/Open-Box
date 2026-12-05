@@ -5,7 +5,6 @@ import (
 	"os"
 	"strings"
 
-	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 )
 
@@ -47,7 +46,7 @@ func NewFirstLayer(
 	config func() (map[string]any, error),
 	profile func(context.Context) (map[string]any, error),
 	mode func(context.Context) (string, error),
-	forward func(context.Context) *dnsforward.Result,
+	plan func(context.Context) (string, bool),
 ) func(context.Context) *FirstLayer {
 	return func(ctx context.Context) *FirstLayer {
 		cfg, err := config()
@@ -74,9 +73,9 @@ func NewFirstLayer(
 		}
 		if m != "dnsmasq" {
 			out.DNSForward, out.DNSForwardReason = "none", "dns.mode 不是 dnsmasq"
-		} else if forward != nil {
-			if f := forward(ctx); f != nil {
-				out.DNSForward, out.DNSForwardReason = f.Plan, "dnsmasq 接管已生效"
+		} else if plan != nil {
+			if p, ok := plan(ctx); ok {
+				out.DNSForward, out.DNSForwardReason = p, "dnsmasq 接管已生效"
 			} else {
 				out.DNSForwardReason = "dnsmasq 接管没有生效(或 dnsmasq 还有别的全局上游),查询不一定交给内核"
 			}

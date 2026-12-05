@@ -79,6 +79,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsdecide"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsplan"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsqlog"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsrewrite"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnssync"
@@ -1109,6 +1110,146 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 面板里各节点组的选中项:切换成功时存快照;装配时先问正在运行的 Mihomo,读不到再用快照。
 	selectionsStore := mihomo.SelectionsStore{Store: st}
+
+	// DNS 转发计划(上游 system/deploy.mjs 的 applyDnsForwardNow):计划(core 的 forwardPlan)→ 展开
+	// (把走代理的规则集解码成域名,展不开就降成 all)→ 交给 DNSTakeover 应用。
+	//
+	// 这一步以前完全没有:dns.mode=dnsmasq 时我们把**全部**查询都转给内核,上游只把走代理的那几个域名
+	// 转过去、其余交回路由器原来的上游——于是局域网每条查询都进内核,直连域名也走内核的直连解析器。
+	// 两条内核共用同一份:名单只取决于「站点集此刻走不走代理」,与内核怎么实现 DNS 无关。
+	//
+	// 成员表按上游的口径从**已部署 / 刚生成的那份配置**里取(兜底 selector 的成员就是那一份),不另算一遍;
+	// 读不到就不猜——协调器会退回全量转发(今天的行为),不会让局域网失去 DNS。
+	rulesDirForPlan := filepath.Join(cfg.DataDir, "rules")
+	dnsForwardExpander := &dnsplan.Expander{
+		SingBox:     cfg.SingBox,
+		DataDir:     cfg.DataDir,
+		RuleSetPath: mihomo.RuleSetPathFunc(cfg.GeoDir, rulesDirForPlan),
+		Decompile:   dnsplan.SingBoxDecompiler(cfg.SingBox),
+	}
+	// deployedPolicyMembers 取兜底 selector 的成员:sing-box 读 config.json 的 outbounds,mihomo 读
+	// mihomo.yaml 的 proxy-groups(上游 system/deploy.mjs:fallbackSelector.outbounds)。
+	deployedPolicyMembers := func(fallback string) ([]string, error) {
+		if fallback == "" {
+			return nil, errors.New("档案里没有兜底站点集")
+		}
+		var list []any
+		if k, err := kernelOf(); err == nil && k == system.KernelMihomo {
+			raw, rerr := os.ReadFile(cfg.MihomoConfigFile())
+			if rerr != nil {
+				return nil, fmt.Errorf("读不到已部署的 mihomo 配置: %w", rerr)
+			}
+			doc, perr := mihomo.ParseYAML(raw)
+			if perr != nil {
+				return nil, fmt.Errorf("解析已部署的 mihomo 配置失败: %w", perr)
+			}
+			groups, _ := doc["proxy-groups"].([]any)
+			for _, e := range groups {
+				m, _ := e.(map[string]any)
+				if m == nil {
+					continue
+				}
+				if name, _ := m["name"].(string); name == fallback {
+					list, _ = m["proxies"].([]any)
+				}
+			}
+		} else {
+			raw, rerr := os.ReadFile(filepath.Join(cfg.ConfigDir, "config.json"))
+			if rerr != nil {
+				return nil, fmt.Errorf("读不到已部署的 sing-box 配置: %w", rerr)
+			}
+			var doc struct {
+				Outbounds []map[string]any `json:"outbounds"`
+			}
+			if jerr := json.Unmarshal(raw, &doc); jerr != nil {
+				return nil, fmt.Errorf("解析已部署的 sing-box 配置失败: %w", jerr)
+			}
+			for _, o := range doc.Outbounds {
+				if tag, _ := o["tag"].(string); tag == fallback {
+					list, _ = o["outbounds"].([]any)
+				}
+			}
+		}
+		if list == nil {
+			return nil, fmt.Errorf("已部署的配置里没有兜底「%s」的成员表", fallback)
+		}
+		out := make([]string, 0, len(list))
+		for _, v := range list {
+			if s, ok := v.(string); ok {
+				out = append(out, s)
+			}
+		}
+		return out, nil
+	}
+	if mihomoCall != nil {
+		planCall := dnsplan.Call(mihomoCall)
+		dnsSync.Plan = func(ctx context.Context) (system.TakeoverInput, error) {
+			in := system.TakeoverInput{QueryLog: cfg.DNSQueryLog != ""}
+			prof, err := profileSvc.Get(ctx)
+			if err != nil {
+				return in, err
+			}
+			// 兜底站点集的名字(上游 normalizeRouting(profile.routing).fallback.name)
+			rawModel, err := planCall(ctx, "normalizeRouting", prof["routing"])
+			if err != nil {
+				return in, err
+			}
+			var rm struct {
+				Fallback struct {
+					Name string `json:"name"`
+				} `json:"fallback"`
+			}
+			if err := json.Unmarshal(rawModel, &rm); err != nil {
+				return in, fmt.Errorf("解析 normalizeRouting 的返回值失败: %w", err)
+			}
+			members, err := deployedPolicyMembers(rm.Fallback.Name)
+			if err != nil {
+				return in, err
+			}
+			groups, err := groupsSvc.Groups(ctx)
+			if err != nil {
+				return in, err
+			}
+			rawBuiltin, err := planCall(ctx, "builtinTags", groups)
+			if err != nil {
+				return in, err
+			}
+			// 此刻的选择:sing-box 问正在跑的内核,mihomo 用面板里存的那份(与两边装配配置时同源)
+			var selections map[string]any
+			if k, kerr := kernelOf(); kerr == nil && k == system.KernelMihomo {
+				selections = selectionsStore.Get()
+			} else if sel, serr := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); serr == nil {
+				selections = sel
+			}
+			// DNS 重写:源域名在 dnsmasq 转发模式下也要进转发名单(不然在原上游就被正常解析了),
+			// 同时给 dnsmasq 加 rebind 例外(固定地址 / CNAME 目标可能是内网地址)。
+			rwRules := dnsrewrite.RulesFromProfile(prof)
+			var rwDomains []string
+			var rwSources []string
+			seen := map[string]bool{}
+			for _, r := range rwRules {
+				base := strings.TrimPrefix(r.Source, "*.")
+				safe, ok := system.DnsmasqSafeDomain(base)
+				if !ok {
+					continue
+				}
+				if !seen[safe] {
+					seen[safe] = true
+					rwDomains = append(rwDomains, safe)
+				}
+				rwSources = append(rwSources, r.Source)
+			}
+			plan, err := dnsplan.Forward(ctx, planCall, prof["routing"], members, json.RawMessage(rawBuiltin), selections, rwDomains)
+			if err != nil {
+				return in, err
+			}
+			plan = dnsplan.Filter(prof, plan)
+			plan = dnsForwardExpander.Expand(ctx, plan)
+			in.Forward = &plan
+			in.RewriteSources = rwSources
+			return in, nil
+		}
+	}
 	// v0.1.499 持久化:节点组改名后,把选中项快照里的旧组名迁到新组名。
 	// 不接这个的话,改名后用户之前选的节点会白丢(新组名按默认第一项走),快照里还留一条
 	// 永远匹配不上的旧记录。以已有值为准,不覆盖用户在新名字下选过的。
@@ -1585,12 +1726,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	terminalProbe := system.RealTerminalProbe()
 	dnsFwd := &dnsforward.Service{
 		Mode: dnssync.ModeFromProfile(profileSvc.Get),
-		Applied: func(ctx context.Context) bool {
-			// dnsmasq 还有别的全局上游时,不能说「全部查询交给内核」
+		Status: func(ctx context.Context) dnsforward.Status {
 			st := takeover.Status(ctx)
-			return st.Applied && len(st.Competing) == 0
+			return dnsforward.Status{Applied: st.Applied, Plan: st.Plan, Competing: len(st.Competing)}
 		},
-		KernelAddr: takeover.KernelAddress(),
+		ForwardConf: func() (string, error) { return dnsforward.ReadConf(takeover.ForwardConfPath()) },
+		KernelAddr:  takeover.KernelAddress(),
 	}
 	terminaltestapi.Register(srv.Mux(), terminaltestapi.Deps{Capability: terminalProbe.Capability, Terminal: vterm, Prober: &nsprobe.Exec{}, Conntrack: &conntrack.Reader{}, DNSForward: dnsFwd.Describe,
 		// 探测前清 DNS 缓存:内核的答案按线路缓存,不清会拿上一条线路问出来的;dnsmasq 命中缓存时内核连这次
@@ -1610,7 +1751,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
 			return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
-		}, dnsFwd.Mode, dnsFwd.Describe),
+		}, dnsFwd.Mode, dnsFwd.Plan),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
 			return kctl.Connections(ctx)
 		},
@@ -1658,7 +1799,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	penetrationConfig := func() (map[string]any, error) {
 		return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 	}
-	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, dnsFwd.Mode, dnsFwd.Describe)
+	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, dnsFwd.Mode, dnsFwd.Plan)
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: penetrationConfig,
