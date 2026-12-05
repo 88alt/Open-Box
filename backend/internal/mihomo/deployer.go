@@ -58,12 +58,14 @@ type Builder interface {
 
 // Deployer 做一次完整的 mihomo 部署。零值字段用默认值:HealthTimeout 20 秒,StableFor 3 秒,Poll 500 毫秒。
 type Deployer struct {
-	Build  Builder
-	FS     FS
-	Paths  ArtifactPaths
-	Meta   ArtifactMeta // Kernel 留空时补 "mihomo"
-	Mihomo string       // mihomo 可执行文件(-t 校验与健康检查都用它)
-	Home   string       // mihomo 的工作目录(-d)
+	Build Builder
+	FS    FS
+	Paths ArtifactPaths
+	Meta  ArtifactMeta // Kernel 留空时补 "mihomo"
+	// DNSMode 读档案此刻的 dns.mode;给了就按它决定 Meta.DNSMasq(每次部署都读,改了模式不用重启后端)。
+	DNSMode func(ctx context.Context) string
+	Mihomo  string // mihomo 可执行文件(-t 校验与健康检查都用它)
+	Home    string // mihomo 的工作目录(-d)
 	// Platform 用来判断 OpenWrt 的 dnsmasq 伴生文件要不要写。
 	Platform string
 
@@ -206,6 +208,9 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	}
 	if meta.GeneratedAt.IsZero() {
 		meta.GeneratedAt = time.Now()
+	}
+	if d.DNSMode != nil {
+		meta.DNSMasq = d.DNSMode(actx) == "dnsmasq"
 	}
 	if meta.DNSMasq {
 		meta.DNSMasq = d.Platform == "openwrt"

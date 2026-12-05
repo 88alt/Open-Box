@@ -268,6 +268,8 @@ type setMatcher struct {
 	// all 为真表示有一条规则对任何 TCP / UDP 连接都成立(只写了 network: [tcp, udp]):热切换开关「开」时落盘的内容就是这个,
 	// 见 singbox 的 flipFlagOnSource。命中它的规则集对任何域名、任何 IP 都算包含。
 	all bool
+	// private 为真表示包含全部私有 / 回环 / 链路本地 / 组播地址(ip_is_private: true 的规则)
+	private bool
 	// 按 IP 判断用:只含 ip_cidr 的规则合在一起;ipPartial 为真表示还有对 IP 判断不了的规则
 	cidrs     []netip.Prefix
 	ipPartial bool
@@ -366,6 +368,26 @@ func isMatchAll(rule map[string]any) bool {
 	return tcp && udp
 }
 
+// isPrivateOnly:规则只有 ip_is_private: true 一个条件。
+func isPrivateOnly(rule map[string]any) bool {
+	n := 0
+	for k, v := range rule {
+		if k == "type" || empty(v) {
+			continue
+		}
+		if k != "ip_is_private" || v != true {
+			return false
+		}
+		n++
+	}
+	return n == 1
+}
+
+// nonPublic 与 routedecide 对 ip_is_private 的判法一致:私有、回环、链路本地、组播、未指定地址都算。
+func nonPublic(ip netip.Addr) bool {
+	return ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() || ip.IsUnspecified()
+}
+
 func compile(rules []any) *setMatcher {
 	m := &setMatcher{exact: map[string]struct{}{}}
 	for _, r := range rules {
@@ -401,6 +423,12 @@ func compile(rules []any) *setMatcher {
 			}
 		}
 		// 对 IP(没有域名的连接)判断:只含 ip_cidr 的按网段;只含域名条件的恒不命中;其余形状判断不了
+		// 只写了 ip_is_private: true(mihomo 内建的 GEOIP,private / GEOIP,LAN,见 mihomo.nativeSet):按私有地址判,不需要名单
+		if isPrivateOnly(rule) {
+			m.private = true
+			m.partial = true // 对只有域名的查询判断不了(缺目的地址)
+			continue
+		}
 		switch {
 		case hasKey && ipOnly:
 			for _, c := range strs(rule["ip_cidr"]) {
@@ -461,6 +489,9 @@ func (m *setMatcher) hasIP(ip netip.Addr) bool {
 		return true
 	}
 	ip = ip.Unmap()
+	if m.private && nonPublic(ip) {
+		return true
+	}
 	for _, p := range m.cidrs {
 		if p.Contains(ip) {
 			return true

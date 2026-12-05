@@ -33,6 +33,8 @@ type Coordinator struct {
 	// Mode 读档案的 dns.mode(off / hijack / dnsmasq)。读不到就返回 error:不确定就不动。
 	Mode func(ctx context.Context) (string, error)
 	Log  *slog.Logger
+	// Prepare 在撤销接管之后、动内核之前按 dns.mode 调整服务脚本读的状态(system.InitdDNSState);可为空。
+	Prepare func(ctx context.Context, mode string) error
 
 	// Wait 是内核起来后等它的 DNS 入站应答的上限(默认 20 秒),Poll 是重试间隔(默认 1 秒)。
 	Wait time.Duration
@@ -65,6 +67,16 @@ func (c *Coordinator) log() *slog.Logger {
 func (c *Coordinator) BeforeKernelStop(ctx context.Context) error {
 	if err := c.Taker.Revert(ctx); err != nil {
 		return fmt.Errorf("撤销 DNS 接管失败: %w", err)
+	}
+	if c.Prepare == nil {
+		return nil
+	}
+	mode, err := c.Mode(ctx)
+	if err != nil {
+		return nil // 读不到模式:不确定就不动
+	}
+	if err := c.Prepare(ctx, mode); err != nil {
+		return fmt.Errorf("准备服务脚本的 DNS 状态失败: %w", err)
 	}
 	return nil
 }

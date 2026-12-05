@@ -109,7 +109,7 @@ func TestQueryCarriesFirstLayerAndPreMatch(t *testing.T) {
 	fl := &FirstLayer{DNSMode: "hijack", FakeIP: func() *bool { v := true; return &v }()}
 	s.FirstLayer = func(context.Context) *FirstLayer { return fl }
 	s.PreMatch = func(_ context.Context, t routedecide.Target, d *routedecide.Decision, _ *Resolved) *PreMatch {
-		return PreMatchFor(t, d, fl, nil)
+		return PreMatchFor(t, d, fl, &Resolved{FakeIP: true, Addresses: []string{"198.18.0.9"}})
 	}
 	r, err := s.Query(context.Background(), "chat.openai.com")
 	if err != nil {

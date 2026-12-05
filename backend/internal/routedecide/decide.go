@@ -43,7 +43,13 @@ type Target struct {
 	IP     netip.Addr
 	// DestIP 只给域名目标用:终端按解析结果连的那个真实地址;没解析到、或拿到的是占位地址(fake-ip)时留空。
 	DestIP netip.Addr
+	// FakeIP:内核 DNS 给这个域名的是占位地址,连接进内核时只带域名、没有目的地址。
+	FakeIP bool
 }
+
+// NoResolveKey 是 mihomo 规则的 no-resolve 标记(mihomo.RouteShape 写进推算形状):这条里的 IP 条件
+// 只看连接已经带着的目的地址,不会为它去解析域名。响应里的规则不带这个键。
+const NoResolveKey = "openbox_no_resolve"
 
 // IsIP 目标是不是 IP 字面量。
 func (t Target) IsIP() bool { return t.IP.IsValid() }
@@ -139,6 +145,8 @@ type evalCtx struct {
 	needs map[string]bool
 	err   string // 第一个没能检查的原因
 	via   bool   // 有 IP 条件靠 DestIP 命中过
+	// noAddr 为真:当前这条规则带 no-resolve、而连接只有域名(占位地址),它的 IP 条件一定不命中,不是「判断不了」
+	noAddr bool
 }
 
 // dest 返回 IP 条件该用的目的地址:IP 目标是它自己,域名目标是 DestIP(可能无效)。
@@ -176,6 +184,7 @@ var skipKeys = map[string]bool{
 	"sniffer": true, "timeout": true, "strategy": true, "method": true, "no_drop": true,
 	"network_strategy": true, "fallback_delay": true, "udp_disable_domain_unmapping": true,
 	"udp_connect": true, "udp_timeout": true, "tls_fragment": true, "tls_record_fragment": true,
+	NoResolveKey: true,
 }
 
 // Decide 预测 t 的走向。
@@ -210,7 +219,7 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 			d.MatchError = ec.err
 			return d
 		case unknown:
-			a := Assumption{Index: i, Rule: rule, Needs: ec.sortedNeeds(), Outbound: outbound}
+			a := Assumption{Index: i, Rule: publicRule(rule), Needs: ec.sortedNeeds(), Outbound: outbound}
 			a.Action = action
 			if a.Action == "" {
 				a.Action = "route"
@@ -218,7 +227,7 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 			d.Assumed = append(d.Assumed, a)
 		case yes:
 			idx := i
-			d.Index, d.Rule = &idx, rule
+			d.Index, d.Rule = &idx, publicRule(rule)
 			if ec.via {
 				d.ViaIP = t.DestIP.Unmap()
 			}
@@ -232,6 +241,29 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 	}
 	d.Outbound = v.Final
 	return d
+}
+
+// publicRule 去掉推算用的内部标记(含子规则里的),给响应用。
+func publicRule(rule map[string]any) map[string]any {
+	out := make(map[string]any, len(rule))
+	for k, v := range rule {
+		if k == NoResolveKey {
+			continue
+		}
+		if subs, ok := v.([]any); ok && k == "rules" {
+			list := make([]any, len(subs))
+			for i, s := range subs {
+				if m, ok := s.(map[string]any); ok {
+					list[i] = publicRule(m)
+				} else {
+					list[i] = s
+				}
+			}
+			v = list
+		}
+		out[k] = v
+	}
+	return out
 }
 
 func (e *evalCtx) evalRule(rule map[string]any) tri {
@@ -305,6 +337,8 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 	}
 	sort.Strings(keys) // map 遍历顺序不定,按名字排,记下的前提和原因才稳定
 	addrDone := false
+	noResolve, _ := rule[NoResolveKey].(bool)
+	e.noAddr = noResolve && e.t.FakeIP && !e.dest().IsValid()
 	for _, k := range keys {
 		val := rule[k]
 		if skipKeys[k] || empty(val) {
@@ -322,6 +356,8 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 			want, _ := val.(bool)
 			if a := e.dest(); a.IsValid() {
 				add(e.viaDest(boolTri(nonPublic(a) == want)))
+			} else if e.noAddr {
+				add(no)
 			} else {
 				e.need(NeedDestIP)
 				add(unknown)
@@ -362,6 +398,9 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 func (e *evalCtx) evalCIDR(val any) tri {
 	ip := e.dest()
 	if !ip.IsValid() {
+		if e.noAddr {
+			return no
+		}
 		e.need(NeedDestIP)
 		return unknown
 	}
@@ -394,6 +433,8 @@ func (e *evalCtx) evalRuleSets(val any) tri {
 		case m:
 			return yes
 		case err == nil:
+		case e.noAddr && errors.Is(err, dnsdecide.ErrSetPartial):
+			// no-resolve 规则、连接只有域名:规则集里按 IP 判的部分一定不命中
 		case !e.t.IsIP() && !e.t.DestIP.IsValid() && errors.Is(err, dnsdecide.ErrSetPartial):
 			// 规则集读得出来,但里面有只能按 IP 判的规则:缺的是目标 IP
 			e.need(NeedDestIP)

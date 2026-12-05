@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/routedecide"
 )
 
 // 把已部署的 mihomo.yaml 翻译成路由推算(routedecide / dnsdecide 规则集)认的形状:sing-box 配置里的
@@ -69,11 +71,44 @@ func RouteShapeWithDecoder(ctx context.Context, cfg map[string]any, home string,
 		out = append(out, rule)
 	}
 
-	route := map[string]any{"rules": out, "rule_set": providerSets(ctx, cfg, home, decode)}
+	sets := providerSets(ctx, cfg, home, decode)
+	route := map[string]any{"rules": out, "rule_set": sets}
 	if final != "" {
 		route["final"] = final
 	}
-	return map[string]any{"outbounds": outbounds, "route": route}, nil
+	shape := map[string]any{"outbounds": outbounds, "route": route}
+	if in := tunShape(cfg, sets); in != nil {
+		shape["inbounds"] = []any{in}
+	}
+	return shape, nil
+}
+
+// FilledSetKey 标记入口旁路用的规则集确实装着网段(不是空占位),给 penetration 的入口层判断用。
+const FilledSetKey = "openbox_filled"
+
+// tunShape 把 mihomo 的 tun.route-exclude-address-set(入口直接放行、不进内核的网段)翻成 sing-box tun 入站的
+// route_exclude_address_set;只列读得出内容的集合,并在登记上打 FilledSetKey。没有可列的返回 nil。
+func tunShape(cfg map[string]any, sets []any) map[string]any {
+	tun, _ := cfg["tun"].(map[string]any)
+	list, _ := tun["route-exclude-address-set"].([]any)
+	var names []any
+	for _, e := range list {
+		name, _ := e.(string)
+		for _, s := range sets {
+			m, _ := s.(map[string]any)
+			if m == nil || m["tag"] != name {
+				continue
+			}
+			if rules, _ := m["rules"].([]any); len(rules) > 0 {
+				m[FilledSetKey] = true
+				names = append(names, name)
+			}
+		}
+	}
+	if len(names) == 0 {
+		return nil
+	}
+	return map[string]any{"type": "tun", "route_exclude_address_set": names}
 }
 
 // GeoSetResolver 按规则集名(geoip-cn / geosite-private)取规则集源码规则;返回空表示规则库里没有这个分类。
@@ -204,6 +239,9 @@ func translateRule(s string) (rule map[string]any, isFinal bool, target string) 
 			return unsupported(typ), false, ""
 		}
 		cond = logicalCond(typ, parts[1])
+		if typ == "AND" {
+			cond = flattenAnd(cond)
+		}
 		target = strings.TrimSpace(parts[2])
 	default:
 		if len(parts) < 3 {
@@ -212,6 +250,7 @@ func translateRule(s string) (rule map[string]any, isFinal bool, target string) 
 		val := strings.TrimSpace(parts[1])
 		target = strings.TrimSpace(parts[2])
 		cond = simpleCond(typ, val)
+		markNoResolve(cond, parts[3:])
 	}
 	if strings.HasPrefix(strings.ToUpper(target), "REJECT") {
 		cond["action"] = "reject"
@@ -249,7 +288,9 @@ func logicalCond(op, group string) map[string]any {
 			if len(parts) < 2 {
 				return unsupported(t)
 			}
-			subs = append(subs, simpleCond(t, strings.TrimSpace(parts[1])))
+			c := simpleCond(t, strings.TrimSpace(parts[1]))
+			markNoResolve(c, parts[2:])
+			subs = append(subs, c)
 		}
 	}
 	switch op {
@@ -259,6 +300,50 @@ func logicalCond(op, group string) map[string]any {
 		return map[string]any{"type": "logical", "mode": "and", "rules": subs, "invert": true}
 	}
 	return map[string]any{"type": "logical", "mode": "and", "rules": subs}
+}
+
+// markNoResolve 把规则尾部的 no-resolve 记进条件里(见 routedecide.NoResolveKey)。
+func markNoResolve(cond map[string]any, params []string) {
+	for _, p := range params {
+		if strings.EqualFold(strings.TrimSpace(p), "no-resolve") {
+			cond[routedecide.NoResolveKey] = true
+		}
+	}
+}
+
+// flattenAnd 把「几个互不重叠的简单条件相与」写成一条普通规则(sing-box 同一条规则里不同条件本来就是「且」):
+// 界面按规则顶层的 port / network / rule_set 说明这条规则看什么,套在 logical 里会显示成空白。
+// 有子逻辑、取反、条件重名、或两种域名条件(在一条规则里会变成「或」)时保持原样。
+func flattenAnd(cond map[string]any) map[string]any {
+	subs, _ := cond["rules"].([]any)
+	if cond["type"] != "logical" || cond["mode"] != "and" || cond["invert"] == true || len(subs) == 0 {
+		return cond
+	}
+	out := map[string]any{}
+	domains := 0
+	for _, s := range subs {
+		m, _ := s.(map[string]any)
+		if m == nil || m["type"] == "logical" {
+			return cond
+		}
+		for k, v := range m {
+			if k == routedecide.NoResolveKey {
+				out[k] = v
+				continue
+			}
+			if strings.HasPrefix(k, "domain") {
+				domains++
+			}
+			if _, dup := out[k]; dup {
+				return cond
+			}
+			out[k] = v
+		}
+	}
+	if domains > 1 {
+		return cond
+	}
+	return out
 }
 
 var wildcardChars = regexp.MustCompile(`[.+?^${}()|\[\]\\]`)

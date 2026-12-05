@@ -161,6 +161,7 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 	var resolved *Resolved
 	if !t.IsIP() && s.Resolver != nil {
 		resolved = s.resolve(ctx, t.Domain)
+		t.FakeIP = resolved.FakeIP
 		if !resolved.FakeIP {
 			t.DestIP = pickDest(resolved.Addresses)
 		}

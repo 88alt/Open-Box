@@ -126,6 +126,7 @@ type TakeoverStatus struct {
 	Dirs      []string // 会放文件的配置目录
 	Applied   bool     // 接管文件在、内容对
 	Warnings  []string // 例如主配置里还有别的全局上游(它们会让一部分查询绕过内核)
+	Competing []string // dnsmasq 会读的配置里,内核以外的全局上游(server= 的值)
 }
 
 type takeoverState struct {
@@ -391,6 +392,8 @@ type discovery struct {
 	Warnings []string
 	Reason   string // Files 为空时的原因
 
+	Competing []string // 内核以外的全局上游
+
 	mainTexts []string  // 读到的主配置文本(找用户自己的日志设置用)
 	dirs      []confDir // 全部配置目录(去重前的原样,含过滤规则)
 }
@@ -411,6 +414,7 @@ func (t *DNSTakeover) discover() discovery {
 	var warns []string
 	var skipped []string
 	var mainTexts []string
+	var competing []string
 	seenMain := map[string]bool{}
 	readable := 0
 	for _, g := range t.mainConfigs() {
@@ -428,11 +432,9 @@ func (t *DNSTakeover) discover() discovery {
 			readable++
 			mainTexts = append(mainTexts, text)
 			dirs = append(dirs, parseConfDirs(text)...)
-			for _, line := range strings.Split(text, "\n") {
-				line = strings.TrimSpace(line)
-				if k, v, ok := strings.Cut(line, "="); ok && strings.TrimSpace(k) == "server" && !strings.HasPrefix(strings.TrimSpace(v), "/") {
-					warns = append(warns, "dnsmasq 主配置里还有别的全局上游 server="+strings.TrimSpace(v)+",一部分查询可能绕过内核")
-				}
+			for _, v := range t.otherUpstreams(text) {
+				competing = append(competing, v)
+				warns = append(warns, "dnsmasq 主配置里还有别的全局上游 server="+v+",一部分查询可能绕过内核")
 			}
 		}
 	}
@@ -457,6 +459,27 @@ func (t *DNSTakeover) discover() discovery {
 		files = append(files, filepath.Join(d.Dir, TakeoverFileName))
 	}
 	sort.Strings(files)
+	// 配置目录里别的文件(别的插件、官方面板遗留)也可能带全局上游
+	for _, d := range dirs {
+		entries, err := os.ReadDir(d.Dir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if e.IsDir() || e.Name() == TakeoverFileName || !d.allows(e.Name()) {
+				continue
+			}
+			p := filepath.Join(d.Dir, e.Name())
+			text, err := readCapped(p)
+			if err != nil {
+				continue
+			}
+			for _, v := range t.otherUpstreams(text) {
+				competing = append(competing, v)
+				warns = append(warns, p+" 里还有别的全局上游 server="+v+",一部分查询可能绕过内核")
+			}
+		}
+	}
 	r := ""
 	if len(files) == 0 {
 		switch {
@@ -468,7 +491,23 @@ func (t *DNSTakeover) discover() discovery {
 			r = "dnsmasq 的主配置里没有 conf-dir,不知道往哪放接管文件"
 		}
 	}
-	return discovery{Files: files, Warnings: dedup(warns), Reason: r, mainTexts: mainTexts, dirs: dirs}
+	return discovery{Files: files, Warnings: dedup(warns), Reason: r, mainTexts: mainTexts, dirs: dirs, Competing: dedup(competing)}
+}
+
+// otherUpstreams 取一段 dnsmasq 配置里内核以外的全局上游(server=/域名/… 只管那些域名,不算)。
+func (t *DNSTakeover) otherUpstreams(text string) []string {
+	kernel := ""
+	if host, port, err := net.SplitHostPort(t.kernelAddr()); err == nil {
+		kernel = host + "#" + port
+	}
+	var out []string
+	for _, line := range strings.Split(text, "\n") {
+		k, v, ok := strings.Cut(strings.TrimSpace(line), "=")
+		if v = strings.TrimSpace(v); ok && strings.TrimSpace(k) == "server" && v != "" && v != kernel && !strings.HasPrefix(v, "/") {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 func dedup(in []string) []string {
@@ -598,7 +637,7 @@ func (t *DNSTakeover) Status(ctx context.Context) TakeoverStatus {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	d := t.discover()
-	st := TakeoverStatus{Dirs: dirsOf(d.Files), Warnings: d.Warnings}
+	st := TakeoverStatus{Dirs: dirsOf(d.Files), Warnings: d.Warnings, Competing: d.Competing}
 	if len(d.Files) == 0 {
 		st.Reason = d.Reason
 		return st

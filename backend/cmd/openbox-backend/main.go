@@ -762,6 +762,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
 		Log:   log,
 	}
+	if initKind == system.InitOpenWrt {
+		// OpenWrt 的内核服务脚本按这几个文件接管 / 还原 dnsmasq 的 uci 上游,见 system/initdstate.go
+		dnsSync.Prepare = (&system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir,
+			StopKernel: func(ctx context.Context) error {
+				res, err := svcCtl.Do(ctx, cfg.CoreService, "stop")
+				if err == nil && !res.OK {
+					err = fmt.Errorf("停内核失败(退出码 %d): %s", res.Code, res.Stderr)
+				}
+				return err
+			}}).Prepare
+	}
 	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
 	coreDeploy := &deployHolder{}
 	serviceapi.Register(srv.Mux(), serviceapi.Deps{
@@ -1243,7 +1254,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			EntryBypass: cfg.MihomoEntryBypassFile(), RouterKernel: cfg.RouterKernelFile(),
 			DNSMasq: cfg.MihomoDnsmasqFile(),
 		},
-		Meta:     mihomo.ArtifactMeta{DNSMasq: dnsModeForMihomo(context.Background()) == "dnsmasq"},
+		DNSMode:  dnsModeForMihomo,
 		Mihomo:   cfg.Mihomo,
 		Home:     cfg.MihomoHome(),
 		Platform: platformName(initKind),
@@ -1492,8 +1503,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 当前内核:推算类接口(terminal-test 的 firstLayer、penetration)按它选已部署的配置文件
 	terminalProbe := system.RealTerminalProbe()
 	dnsFwd := &dnsforward.Service{
-		Mode:       dnssync.ModeFromProfile(profileSvc.Get),
-		Applied:    func(ctx context.Context) bool { return takeover.Status(ctx).Applied },
+		Mode: dnssync.ModeFromProfile(profileSvc.Get),
+		Applied: func(ctx context.Context) bool {
+			// dnsmasq 还有别的全局上游时,不能说「全部查询交给内核」
+			st := takeover.Status(ctx)
+			return st.Applied && len(st.Competing) == 0
+		},
 		KernelAddr: takeover.KernelAddress(),
 	}
 	terminaltestapi.Register(srv.Mux(), terminaltestapi.Deps{Capability: terminalProbe.Capability, Terminal: vterm, Prober: &nsprobe.Exec{}, Conntrack: &conntrack.Reader{}, DNSForward: dnsFwd.Describe,

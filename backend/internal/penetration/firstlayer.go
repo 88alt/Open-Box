@@ -78,7 +78,7 @@ func NewFirstLayer(
 			if f := forward(ctx); f != nil {
 				out.DNSForward, out.DNSForwardReason = f.Plan, "dnsmasq 接管已生效"
 			} else {
-				out.DNSForwardReason = "dnsmasq 接管没有生效,转发清单不在本后端掌握中"
+				out.DNSForwardReason = "dnsmasq 接管没有生效(或 dnsmasq 还有别的全局上游),查询不一定交给内核"
 			}
 		}
 		return out
@@ -147,6 +147,9 @@ func setHasContent(cfg map[string]any, tag string) bool {
 		m, _ := o.(map[string]any)
 		if m == nil || m["tag"] != tag {
 			continue
+		}
+		if m[mihomo.FilledSetKey] == true {
+			return true
 		}
 		path, _ := m["path"].(string)
 		if path == "" {
