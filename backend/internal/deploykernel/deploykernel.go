@@ -28,6 +28,24 @@ type Deployer struct {
 	// SingBox / Mihomo 是两条流程;缺哪条就在命中它时如实报错,而不是悄悄退回另一条。
 	SingBox Runner
 	Mihomo  MihomoDeployer
+	// Service / ServiceName 非空时,部署失败后关掉内核的开机自启(上游 api/deploy-runner.mjs:
+	// 回滚过的阶段、或内核没在跑,就把自启关掉)。否则失败后重启设备,procd 会按磁盘上那份
+	// 没验证过的配置把内核拉起来,等于开机指向一份坏的配置。
+	Service     ServiceControl
+	ServiceName string
+}
+
+// ServiceControl 是关自启要用到的服务管理(*system.Services 满足)。
+type ServiceControl interface {
+	Status(ctx context.Context, name string) (system.ServiceInfo, error)
+	Do(ctx context.Context, name, action string) (system.ActionResult, error)
+}
+
+// rolledBackStages 是「已经回滚过」的阶段(上游 deploy-runner.mjs 的 ROLLED_BACK_STAGES)。
+var rolledBackStages = map[string]bool{
+	singbox.StageStart:  true,
+	singbox.StageVerify: true,
+	singbox.StageError:  true,
 }
 
 // MihomoDeployer 是 mihomo 那条流程的接口(mihomo.Deployer 满足)。
@@ -54,11 +72,30 @@ func (d *Deployer) Deploy(ctx context.Context) singbox.DeployResult {
 				Message: "当前路由器内核是 mihomo,但这条构建没有配置 mihomo 部署流程,没有改动"}
 		}
 		r := d.Mihomo.Deploy(ctx)
-		return singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags, RolledBack: r.RolledBack, Busy: r.Busy}
+		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags, RolledBack: r.RolledBack, Busy: r.Busy})
 	}
 	if d.SingBox == nil {
 		return singbox.DeployResult{Stage: singbox.StageError, BadTags: []string{},
 			Message: "当前路由器内核是 sing-box,但这条构建没有配置 sing-box 部署流程,没有改动"}
 	}
-	return d.SingBox(ctx)
+	return d.settle(d.SingBox(ctx))
+}
+
+// settle 是部署流水线的收尾(上游 api/deploy-runner.mjs):失败时按「回滚过的阶段、或内核
+// 没在跑」关掉开机自启。成功时的 enable 在各条部署流程里自己做。
+// 关自启失败不改写结果 —— 内核和配置那边已经定局,这只是个标志位。
+func (d *Deployer) settle(r singbox.DeployResult) singbox.DeployResult {
+	if r.OK || r.Busy || d.Service == nil || d.ServiceName == "" {
+		return r
+	}
+	disable := rolledBackStages[r.Stage]
+	if !disable {
+		if info, err := d.Service.Status(context.Background(), d.ServiceName); err == nil && !info.Running {
+			disable = true
+		}
+	}
+	if disable {
+		_, _ = d.Service.Do(context.Background(), d.ServiceName, "disable")
+	}
+	return r
 }

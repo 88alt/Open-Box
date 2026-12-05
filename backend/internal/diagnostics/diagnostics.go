@@ -42,7 +42,9 @@ type Service struct {
 	ReadFile func(path string) ([]byte, error)
 	// Run 运行命令读日志(输出要够长,见 LogCap);nil = system.ExecRunnerCap(LogCap)。
 	Run system.Runner
-	Now func() time.Time
+	// DNSHolders 列出占着 53 端口的其它进程(上游 detectDnsHolders):只记录,不拦截。nil = 这一节不出现。
+	DNSHolders func(ctx context.Context) []system.DNSHolder
+	Now        func() time.Time
 }
 
 func (s *Service) now() time.Time {
@@ -86,6 +88,15 @@ func (s *Service) Collect(ctx context.Context) map[string]any {
 		kernel["version"] = s.KernelVersion(ctx)
 	}
 	out["kernel"] = kernel
+	// 谁占着 53 端口:只如实记录(AdGuard Home、固件的「覆盖所有客户端 DNS」这类东西抢了 53,
+	// 终端的查询就不经内核,现象是「域名分流不生效」)。放进诊断包,排查时一眼能看见。
+	if s.DNSHolders != nil {
+		holders := s.DNSHolders(ctx)
+		if holders == nil {
+			holders = []system.DNSHolder{}
+		}
+		out["dnsPort53"] = holders
+	}
 	return out
 }
 

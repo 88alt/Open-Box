@@ -655,18 +655,16 @@ func TestDeployRealSingBox(t *testing.T) {
 	defer busy.Close()
 	build.built = &Built{Config: realCfg(busy.Addr().(*net.TCPAddr).Port, freeTCP(t))}
 	res = d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "内核已恢复运行") {
-		t.Fatalf("端口被占应在 verify 阶段失败并回滚: %+v", res)
+	// 回滚是「回直连」(上游 deploy.mjs 的 rollbackToDirect):停内核,不换回旧配置。
+	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "已恢复直连") {
+		t.Fatalf("端口被占应在 verify 阶段失败并回滚到直连: %+v", res)
 	}
-	if !bytes.Equal(readCfg(t, d), first) {
-		t.Fatal("配置应换回第一份")
+	if st, _ := svc.Status(context.Background(), "sing-box"); st.Running {
+		t.Fatal("回滚到直连后内核应当停下")
 	}
-	// 旧配置确实又跑起来了
-	if err := DefaultHealth(context.Background(), good); err != nil {
-		t.Fatalf("回滚后旧配置应健康: %v", err)
-	}
+	_ = first
 
-	// 第三份:合法,换一组端口,应成功并真正生效
+	// 第三份:合法,换一组端口,应从头起来并真正生效
 	next := realCfg(freeTCP(t), freeTCP(t))
 	build.built = &Built{Config: next}
 	if res = d.Deploy(context.Background()); !res.OK {

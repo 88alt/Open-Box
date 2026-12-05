@@ -1,23 +1,42 @@
 package system
 
+// 与别的代理工具冲突的检测(对齐上游 v0.1.462 system/conflicts.mjs)。
+//
+// 同一台路由器上不能同时跑两个代理工具:两边都要接管防火墙、DNS 和路由,同时跑只会互相踩
+// (上游 GitHub #426:PassWall 的 7 个 sing-box 都在跑,它挂在 fw4 上的脚本让每次防火墙重载
+// 拖几十秒,内核卡在启动)。名单只认六个插件的 init 脚本 + 它们常驻进程的运行目录:
+// PassWall / OpenClash / SSR+ 的 init 脚本不是 procd 那套、自己起进程,`init.d status` 认不出
+// 它们在跑,所以再按进程认一遍。只认运行目录(PassWall 的程序都从 /tmp/etc/passwall 起),
+// 不认 /usr/share/passwall 这类脚本目录:插件关着时它的界面 / 定时任务也会临时跑那里的脚本。
+//
+// 只读:只问服务管理器「这个服务在不在跑」、只读 /proc,不停、不改任何东西。
+
 import (
 	"context"
-	"errors"
 	"fmt"
+	"regexp"
 	"strings"
+	"time"
 )
 
-// 与其它代理服务冲突的检测(/api/openbox/service/status 的 conflicts)。
-// 自己的设计,依据前端 OpenboxConflictService({id, label, running})和各项目公开的包名 / 服务名,没有参照上游。
-//
-// 只读:只问服务管理器「这个服务在不在跑」,不停、不改任何东西。名单里的服务名是按这些项目公开的 OpenWrt 包 /
-// systemd 单元名整理的,名字对不对要真机确认(见 STATUS);没有这个服务、查不到都当作「没在跑」,绝不因为检测失败让状态接口报错。
-
-// ConflictCandidate 是一个可能与 sing-box 抢流量的代理服务。Names 是它可能使用的服务名(任一在跑即算在跑)。
+// ConflictCandidate 是一个可能与内核抢流量的代理插件。
 type ConflictCandidate struct {
 	ID    string
 	Label string
-	Names []string
+	// Initd 是它的 init 脚本;装了才会有这个文件(没装就一条命令都不跑)。
+	Initd string
+	// Process 匹配常驻进程命令行里的运行目录。
+	Process *regexp.Regexp
+}
+
+// ConflictKnownServices 与上游 CONFLICT_SERVICES 一一对应(顺序即返回顺序)。
+var ConflictKnownServices = []ConflictCandidate{
+	{ID: "openclash", Label: "OpenClash", Initd: "/etc/init.d/openclash", Process: regexp.MustCompile(`/etc/openclash/`)},
+	{ID: "nikki", Label: "Nikki", Initd: "/etc/init.d/nikki", Process: regexp.MustCompile(`/etc/nikki/`)},
+	{ID: "passwall", Label: "PassWall", Initd: "/etc/init.d/passwall", Process: regexp.MustCompile(`/(?:tmp|var)/etc/passwall/`)},
+	{ID: "passwall2", Label: "PassWall2", Initd: "/etc/init.d/passwall2", Process: regexp.MustCompile(`/(?:tmp|var)/etc/passwall2/`)},
+	{ID: "shadowsocksr", Label: "ShadowSocksR Plus+", Initd: "/etc/init.d/shadowsocksr", Process: regexp.MustCompile(`/(?:tmp|var)/etc/(?:ssrplus|shadowsocksr)/`)},
+	{ID: "homeproxy", Label: "HomeProxy", Initd: "/etc/init.d/homeproxy", Process: regexp.MustCompile(`/(?:tmp|var)/run/homeproxy/`)},
 }
 
 // Conflict 对应前端的 OpenboxConflictService。
@@ -27,132 +46,174 @@ type Conflict struct {
 	Running bool   `json:"running"`
 }
 
-// KnownConflicts 是默认的检测名单(顺序即返回顺序)。
-var KnownConflicts = []ConflictCandidate{
-	{ID: "openclash", Label: "OpenClash", Names: []string{"openclash"}},
-	{ID: "passwall", Label: "PassWall", Names: []string{"passwall"}},
-	{ID: "passwall2", Label: "PassWall 2", Names: []string{"passwall2"}},
-	{ID: "homeproxy", Label: "HomeProxy", Names: []string{"homeproxy"}},
-	{ID: "shadowsocksr", Label: "ShadowSocksR Plus+", Names: []string{"shadowsocksr"}},
-	{ID: "nikki", Label: "Nikki", Names: []string{"nikki"}},
-	{ID: "mihomo", Label: "Mihomo", Names: []string{"mihomo"}},
-	{ID: "clash", Label: "Clash", Names: []string{"clash", "clash-meta"}},
-	{ID: "v2raya", Label: "v2rayA", Names: []string{"v2raya"}},
-	{ID: "v2ray", Label: "V2Ray", Names: []string{"v2ray"}},
-	{ID: "xray", Label: "Xray", Names: []string{"xray"}},
-}
+// ProcessArgsScript 读全部进程的命令行,每个参数一行。直接读 /proc:`ps w` 在 BusyBox 上列全部
+// 进程,可有的固件装的是 procps 版的 ps,BSD 写法的 `ps w` 只列挂在终端上的进程,插件的后台
+// 进程一个都看不到。
+const ProcessArgsScript = `cat /proc/[0-9]*/cmdline 2>/dev/null | tr "\000" "\n"`
 
-// ConflictDetector 找出正在运行的冲突服务。
+// ConflictDetector 找出正在运行的冲突插件。
 type ConflictDetector struct {
 	Svc        *Services
-	Candidates []ConflictCandidate // nil = KnownConflicts
-	Exclude    []string            // 不算冲突的服务名(自己的 sing-box 服务、后端自己)
-	Exists     func(string) bool   // 判断路径是否存在;OpenWrt 上只查 /etc/init.d 里真有的脚本
+	Candidates []ConflictCandidate // nil = ConflictKnownServices
+	Exclude    []string            // 不算冲突的 init 脚本路径(自己的内核服务)
+	Exists     func(string) bool   // 判断路径是否存在
 }
 
-// Find 返回正在运行的冲突服务(都在跑才会出现在结果里,Running 恒为 true,与前端的约定一致)。
-// 没有服务管理器时返回空;查询出错返回已查到的部分和 error,调用方应当把 error 当作「不确定」而不是「没有冲突」之外的事。
+// procStatusRunning 判断 `<initd> status` 的输出是不是「真在跑」:
+// procd 对「已注册但零进程实例」(内核崩溃后放弃重启)会报 "active with no instances",
+// 这类文本含 "active" 但不代表真的在跑;必须出现 "running" 且不含 "no instances"。
+func procStatusRunning(code int, stdout, stderr string) bool {
+	raw := stdout + stderr
+	if code != 0 || !strings.Contains(strings.ToLower(raw), "running") {
+		return false
+	}
+	return !strings.Contains(strings.ToLower(raw), "no instances")
+}
+
+// Find 返回正在运行的冲突插件(只含在跑的,Running 恒为 true,与前端的约定一致)。
+// 一台都没装时只看几个文件在不在,一条命令都不跑。查询出错返回已查到的部分和 error。
 func (d *ConflictDetector) Find(ctx context.Context) ([]Conflict, error) {
 	out := []Conflict{}
-	if d == nil || d.Svc == nil {
+	if d == nil || d.Svc == nil || d.Svc.Run == nil || d.Svc.Kind != InitOpenWrt {
 		return out, nil
 	}
 	cands := d.Candidates
 	if cands == nil {
-		cands = KnownConflicts
+		cands = ConflictKnownServices
 	}
 	skip := map[string]bool{}
-	for _, n := range d.Exclude {
-		skip[n] = true
+	for _, p := range d.Exclude {
+		skip[p] = true
 	}
-	// 每个候选保留可用的服务名
-	type cand struct {
-		c     ConflictCandidate
-		names []string
-	}
-	var list []cand
+	var installed []ConflictCandidate
 	for _, c := range cands {
-		var names []string
-		for _, n := range c.Names {
-			if skip[n] || ValidServiceName(n) != nil {
-				continue
-			}
-			names = append(names, n)
+		if c.Initd == "" || skip[c.Initd] {
+			continue
 		}
-		if len(names) > 0 {
-			list = append(list, cand{c, names})
+		if d.Exists != nil && !d.Exists(c.Initd) {
+			continue
 		}
+		installed = append(installed, c)
 	}
-
-	running := map[string]bool{}
-	var firstErr error
-	switch d.Svc.Kind {
-	case InitOpenWrt:
-		for _, c := range list {
-			for _, n := range c.names {
-				if d.Exists == nil || !d.Exists("/etc/init.d/"+n) {
-					continue // 没装这个服务
-				}
-				res, err := d.Svc.run(ctx, d.Svc.statusTimeout(), "/etc/init.d/"+n, "running")
-				if err != nil {
-					if ctx.Err() != nil {
-						return out, ctx.Err()
-					}
-					if firstErr == nil {
-						firstErr = fmt.Errorf("查询 %s 失败: %w", n, err)
-					}
-					continue
-				}
-				// 返回 0 还不够:有些不走 procd 的老脚本不认识 running 这个子命令,
-				// 会把用法帮助打印出来并以 0 退出(设备上的 ShadowSocksR Plus+ 就是这样),
-				// 只看退出码会把它当成「一直正在运行」,从而永久挡住内核启动。
-				running[n] = res.Code == 0 && !looksLikeUsage(res.Stdout, res.Stderr)
-			}
-		}
-	case InitSystemd:
-		// 一次命令查全部:systemctl is-active a b c 按顺序每个单元输出一行
-		var names []string
-		for _, c := range list {
-			names = append(names, c.names...)
-		}
-		if len(names) == 0 {
-			return out, nil
-		}
-		res, err := d.Svc.run(ctx, d.Svc.statusTimeout(), "systemctl", append([]string{"is-active"}, names...)...)
-		if err != nil {
-			return out, fmt.Errorf("查询服务状态失败: %w", err)
-		}
-		lines := strings.Split(strings.TrimSpace(res.Stdout), "\n")
-		if len(lines) != len(names) {
-			return out, errors.New("systemctl is-active 的输出行数与查询的服务数不一致")
-		}
-		for i, n := range names {
-			running[n] = strings.TrimSpace(lines[i]) == "active"
-		}
-	default:
+	if len(installed) == 0 {
 		return out, nil
 	}
-	for _, c := range list {
-		for _, n := range c.names {
-			if running[n] {
-				out = append(out, Conflict{ID: c.c.ID, Label: c.c.Label, Running: true})
-				break
+	// 进程表只在有插件装着、status 又说没在跑时才读一次
+	processes := ""
+	loaded := false
+	var firstErr error
+	for _, c := range installed {
+		res, err := d.Svc.run(ctx, 10*time.Second, c.Initd, "status")
+		running := false
+		switch {
+		case err != nil:
+			if ctx.Err() != nil {
+				return out, ctx.Err()
 			}
+			if firstErr == nil {
+				firstErr = fmt.Errorf("查询 %s 的状态失败: %w", c.Label, err)
+			}
+		default:
+			running = procStatusRunning(res.Code, res.Stdout, res.Stderr)
+		}
+		if !running && c.Process != nil {
+			if !loaded {
+				processes = d.readProcessArgs(ctx)
+				loaded = true
+			}
+			running = processMatches(processes, c.Process)
+		}
+		if running {
+			out = append(out, Conflict{ID: c.ID, Label: c.Label, Running: true})
 		}
 	}
 	return out, firstErr
 }
 
-// looksLikeUsage 判断输出是不是「不认识这个子命令,这是用法」那种。
-// procd 的 `<脚本> running` 成功时不输出任何东西,失败时只有退出码;所以只要输出里带用法特征,
-// 就不能把它当成「正在运行」。宁可判成没在跑(漏报冲突),也不要因为一个不认识子命令的脚本
-// 让内核永远起不来——后者会让整个面板看起来像坏了。
-func looksLikeUsage(stdout, stderr string) bool {
-	text := stdout + "\n" + stderr
-	for _, marker := range []string{"Syntax:", "Available commands", "Usage:", "usage:", "unknown command"} {
-		if strings.Contains(text, marker) {
+// readProcessArgs 读一次全部进程的命令行。读不到就当空(不因为读不到进程表就误报冲突)。
+func (d *ConflictDetector) readProcessArgs(ctx context.Context) string {
+	res, err := d.Svc.run(ctx, 5*time.Second, "sh", "-c", ProcessArgsScript)
+	if err != nil || res.Code != 0 {
+		return ""
+	}
+	return res.Stdout
+}
+
+func processMatches(args string, re *regexp.Regexp) bool {
+	if args == "" {
+		return false
+	}
+	for _, line := range strings.Split(args, "\n") {
+		if re.MatchString(line) {
 			return true
 		}
 	}
 	return false
+}
+
+// ---- 谁占着 53 端口(只记录,不拦截) ----
+//
+// 上面那张表只认六个**代理插件**的 init 脚本,认不出 AdGuard Home、GL.iNet 固件的「覆盖所有客户端 DNS」
+// 这类东西 —— 它们不是代理,不该拦着部署,但它们抢了 53 就会让终端的查询不经内核,现象是「域名分流
+// 不生效 / 网页打不开」(上游 GitHub #200 就是 GL-MT6000)。所以这里只**如实记录**谁在听 53,放进诊断包,
+// 排查时一眼能看见;不做拦截、不猜品牌。dnsmasq 和 sing-box 是自己人:正常接管时本来就是它们在听。
+
+// DNSHolder 是一个占着 53 端口的进程(诊断包里的一行)。
+type DNSHolder struct {
+	Process string `json:"process"`
+	Line    string `json:"line"`
+}
+
+var (
+	dnsHolderOursRe   = regexp.MustCompile(`^(?:dnsmasq|sing-box)$`)
+	dnsHolderPort53Re = regexp.MustCompile(`(?i)(?:^|\s)(?:[0-9.]+|\[[0-9a-f:]+\]|\*):53\s`)
+	// netstat 是 `1234/dnsmasq`,ss 是 `users:(("dnsmasq",pid=1234,fd=5))`
+	dnsHolderPidNameRe = regexp.MustCompile(`(\d+)/([\w.+-]+)`)
+	dnsHolderSsNameRe  = regexp.MustCompile(`\(\("([\w.+-]+)"`)
+)
+
+// DetectDNSHolders 列出正在监听 53 端口的其它进程(按进程名去重、保持首次出现的顺序)。
+// ss 和 netstat 只问第一个有输出的(与上游一致):两个都查只会把同一件事写两遍。
+func (s *Services) DetectDNSHolders(ctx context.Context) []DNSHolder {
+	if s == nil || s.Run == nil || s.Kind != InitOpenWrt {
+		return nil
+	}
+	var holders []DNSHolder
+	for _, cmd := range [][]string{{"ss", "-lnp"}, {"netstat", "-lnp"}} {
+		res, err := s.run(ctx, 5*time.Second, cmd[0], cmd[1:]...)
+		if err != nil || strings.TrimSpace(res.Stdout) == "" {
+			continue
+		}
+		for _, line := range strings.Split(res.Stdout, "\n") {
+			if !dnsHolderPort53Re.MatchString(line) {
+				continue
+			}
+			name := ""
+			if m := dnsHolderPidNameRe.FindStringSubmatch(line); m != nil {
+				name = m[2]
+			} else if m := dnsHolderSsNameRe.FindStringSubmatch(line); m != nil {
+				name = m[1]
+			}
+			if name == "" || dnsHolderOursRe.MatchString(name) {
+				continue
+			}
+			dup := false
+			for _, h := range holders {
+				if h.Process == name {
+					dup = true
+					break
+				}
+			}
+			if dup {
+				continue
+			}
+			text := strings.TrimSpace(line)
+			if len(text) > 200 {
+				text = text[:200]
+			}
+			holders = append(holders, DNSHolder{Process: name, Line: text})
+		}
+		break
+	}
+	return holders
 }

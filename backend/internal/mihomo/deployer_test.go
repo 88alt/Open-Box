@@ -217,23 +217,22 @@ func TestMihomoDeployVerifyFailsRollsBack(t *testing.T) {
 	}
 
 	res := d.Deploy(context.Background())
+	// 回滚是「回直连」(上游 deploy.mjs 的 rollbackToDirect):停内核,不换回旧配置。
 	if res.OK || res.Stage != MihomoStageVerify || !res.RolledBack {
 		t.Fatalf("%+v", res)
 	}
 	if !strings.Contains(res.Message, "401") {
 		t.Fatalf("原因里应有 401:%s", res.Message)
 	}
-	// 回滚后配置必须是旧的
-	got, _ := os.ReadFile(d.Paths.Config)
-	if !strings.Contains(string(got), "old-secret") {
-		t.Fatalf("应回滚到旧配置:%s", got)
+	if !strings.Contains(res.Message, "已恢复直连") {
+		t.Fatalf("应说明回滚到直连:%s", res.Message)
 	}
-	// 旧配置重启后再健康 → 调用序列是 restart(新)、restart(旧)
-	if c := svc.callList(); c != "restart,restart" {
+	// 调用序列:restart(新配置)→ stop(回滚到直连)
+	if c := svc.callList(); c != "restart,stop" {
 		t.Fatalf("调用序列:%s", c)
 	}
-	if !strings.Contains(res.Message, "已回滚到上一份配置") {
-		t.Fatalf("应说明回滚:%s", res.Message)
+	if st, _ := svc.Status(context.Background(), "mihomo"); st.Running {
+		t.Fatal("回滚到直连后内核应当停下")
 	}
 }
 

@@ -1,803 +1,582 @@
 package system
 
+// DNS 接管(对齐上游 v0.1.462 system/dns-takeover.mjs)的用例:uci 基线、三个持久化文件、三种形态、
+// 查询日志的回退链。全部用假的 uci / initd / pidof,文件都落在 t.TempDir() 里。
+
 import (
 	"context"
 	"errors"
-	"net"
+	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
-	"reflect"
-	"runtime"
 	"strings"
-	"sync"
-	"sync/atomic"
 	"testing"
-
-	"github.com/timeflysoon/Open-Box/backend/internal/store"
 	"time"
 )
 
-// ---- 假 DNS 服务器:扮演「内核的 DNS 入站」和「dnsmasq」 ----
+// fakeDnsmasq 是 uci + dnsmasq init 脚本 + pidof 的假体。
+type fakeDnsmasq struct {
+	Servers     []string // uci 里的 dhcp.@dnsmasq[0].server
+	Noresolv    string   // "" = 没设
+	LogQueries  string
+	LogFacility string
+	ResolvFile  string
+	ConfDir     string
+	Up          bool // pidof dnsmasq 是否成功
+	GrepOut     string
 
-type fakeDNS struct {
-	conn net.PacketConn
-	mode atomic.Int32 // 0 应答 1 不应答 2 应答但事务号不对
-	hits atomic.Int64 // 收到的查询数
-	addr string
+	Commands    [][]string
+	Commits     int
+	Restarts    int
+	Upstream    string // add_list 写进来的最后一条(便于断言)
+	failAdd     bool
+	failCommit  bool
+	failRestart bool
 }
 
-func startFakeDNS(t *testing.T) *fakeDNS { return startFakeDNSAt(t, "127.0.0.1:0") }
-
-func startFakeDNSAt(t *testing.T, listen string) *fakeDNS {
-	t.Helper()
-	pc, err := net.ListenPacket("udp", listen)
-	if err != nil {
-		t.Skipf("开不了本机 UDP %s: %v", listen, err)
+func (f *fakeDnsmasq) Run(_ context.Context, name string, args ...string) (RunResult, error) {
+	f.Commands = append(f.Commands, append([]string{name}, args...))
+	switch name {
+	case "pidof":
+		if f.Up {
+			return RunResult{Code: 0}, nil
+		}
+		return RunResult{Code: 1}, nil
+	case dnsmasqInitd:
+		f.Restarts++
+		if f.failRestart {
+			return RunResult{Code: 1, Stderr: "dnsmasq: bad option"}, nil
+		}
+		return RunResult{}, nil
+	case "sh":
+		return RunResult{Stdout: f.GrepOut}, nil
+	case "uci":
+		return f.uci(args)
 	}
-	f := &fakeDNS{conn: pc, addr: pc.LocalAddr().String()}
-	go func() {
-		buf := make([]byte, 1500)
-		for {
-			n, from, err := pc.ReadFrom(buf)
-			if err != nil {
-				return
+	return RunResult{}, fmt.Errorf("没想到的命令:%s", name)
+}
+
+func (f *fakeDnsmasq) uci(args []string) (RunResult, error) {
+	var a []string
+	for _, x := range args {
+		if x == "-q" {
+			continue
+		}
+		a = append(a, x)
+	}
+	if len(a) == 0 {
+		return RunResult{}, errors.New("uci 没有参数")
+	}
+	switch a[0] {
+	case "get":
+		if len(a) < 2 {
+			return RunResult{Code: 1}, nil
+		}
+		key := a[1]
+		switch {
+		case strings.HasSuffix(key, ".confdir"):
+			if f.ConfDir == "" {
+				return RunResult{Code: 1}, nil
 			}
-			if n < 12 {
-				continue
+			return RunResult{Stdout: f.ConfDir + "\n"}, nil
+		case strings.HasSuffix(key, ".server"):
+			if len(f.Servers) == 0 {
+				return RunResult{Code: 1}, nil
 			}
-			f.hits.Add(1)
-			switch f.mode.Load() {
-			case 0:
-				resp := append([]byte{}, buf[:n]...)
-				resp[2] |= 0x80                // QR
-				resp[3] = (resp[3] & 0xf0) | 3 // NXDOMAIN:任何 RCODE 都算「有人答」
-				_, _ = pc.WriteTo(resp, from)
-			case 2:
-				resp := append([]byte{}, buf[:n]...)
-				resp[0] ^= 0xff
-				resp[2] |= 0x80
-				_, _ = pc.WriteTo(resp, from)
+			return RunResult{Stdout: strings.Join(f.Servers, " ") + "\n"}, nil
+		case strings.HasSuffix(key, ".noresolv"):
+			if f.Noresolv == "" {
+				return RunResult{Code: 1}, nil
+			}
+			return RunResult{Stdout: f.Noresolv + "\n"}, nil
+		case strings.HasSuffix(key, ".logqueries"):
+			if f.LogQueries == "" {
+				return RunResult{Code: 1}, nil
+			}
+			return RunResult{Stdout: f.LogQueries + "\n"}, nil
+		case strings.HasSuffix(key, ".logfacility"):
+			if f.LogFacility == "" {
+				return RunResult{Code: 1}, nil
+			}
+			return RunResult{Stdout: f.LogFacility + "\n"}, nil
+		case strings.HasSuffix(key, ".resolvfile"):
+			if f.ResolvFile == "" {
+				return RunResult{Code: 1}, nil
+			}
+			return RunResult{Stdout: f.ResolvFile + "\n"}, nil
+		}
+		return RunResult{Code: 1}, nil
+	case "show":
+		var b strings.Builder
+		b.WriteString("dhcp.dnsmasq=dnsmasq\n")
+		if len(f.Servers) > 0 {
+			q := make([]string, 0, len(f.Servers))
+			for _, s := range f.Servers {
+				q = append(q, "'"+s+"'")
+			}
+			b.WriteString("dhcp.dnsmasq.server=" + strings.Join(q, " ") + "\n")
+		}
+		if f.Noresolv != "" {
+			b.WriteString("dhcp.dnsmasq.noresolv='" + f.Noresolv + "'\n")
+		}
+		return RunResult{Stdout: b.String()}, nil
+	case "delete":
+		if len(a) >= 2 {
+			switch {
+			case strings.HasSuffix(a[1], ".server"):
+				f.Servers = nil
+			case strings.HasSuffix(a[1], ".noresolv"):
+				f.Noresolv = ""
 			}
 		}
-	}()
-	t.Cleanup(func() { pc.Close() })
-	return f
-}
-
-func (f *fakeDNS) setUp(up bool) {
-	if up {
-		f.mode.Store(0)
-	} else {
-		f.mode.Store(1)
+		return RunResult{}, nil
+	case "del_list":
+		if len(a) >= 2 {
+			if i := strings.LastIndex(a[1], "server="); i >= 0 {
+				var keep []string
+				for _, v := range f.Servers {
+					if v != a[1][i+len("server="):] {
+						keep = append(keep, v)
+					}
+				}
+				f.Servers = keep
+			}
+		}
+		return RunResult{}, nil
+	case "revert":
+		return RunResult{}, nil
+	case "add_list":
+		if f.failAdd {
+			return RunResult{Code: 1, Stderr: "I/O error"}, nil
+		}
+		if i := strings.LastIndex(a[1], "server="); i >= 0 {
+			f.Upstream = a[1][i+len("server="):]
+			f.Servers = append(f.Servers, f.Upstream)
+		}
+		return RunResult{}, nil
+	case "set":
+		if len(a) >= 2 && strings.HasSuffix(strings.SplitN(a[1], "=", 2)[0], ".noresolv") {
+			f.Noresolv = a[1][strings.LastIndex(a[1], "=")+1:]
+		}
+		return RunResult{}, nil
+	case "commit":
+		f.Commits++
+		if f.failCommit {
+			return RunResult{Code: 1, Stderr: "uci: I/O error"}, nil
+		}
+		return RunResult{}, nil
 	}
+	return RunResult{Code: 1}, nil
 }
 
-// ---- 假服务管理器 ----
-
-type fakeSvc struct {
-	mu        sync.Mutex
-	running   bool
-	statusErr error
-	restarts  int
-	failAt    map[int]bool // 第几次重启失败
-	onRestart func(n int)
-}
-
-func (s *fakeSvc) Status(_ context.Context, name string) (ServiceInfo, error) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	if name != "dnsmasq" {
-		return ServiceInfo{}, errors.New("意外的服务名 " + name)
+func (f *fakeDnsmasq) calls(prefix string) int {
+	n := 0
+	for _, c := range f.Commands {
+		if strings.HasPrefix(strings.Join(c, " "), prefix) {
+			n++
+		}
 	}
-	return ServiceInfo{Running: s.running}, s.statusErr
+	return n
 }
 
-func (s *fakeSvc) Do(_ context.Context, name, action string) (ActionResult, error) {
-	s.mu.Lock()
-	s.restarts++
-	n := s.restarts
-	fail := s.failAt[n]
-	cb := s.onRestart
-	s.mu.Unlock()
-	if name != "dnsmasq" || action != "restart" {
-		return ActionResult{}, errors.New("意外的操作 " + name + " " + action)
-	}
-	if cb != nil {
-		cb(n)
-	}
-	if fail {
-		return ActionResult{OK: false, Code: 1, Stderr: "boom"}, nil
-	}
-	return ActionResult{OK: true}, nil
-}
-
-func (s *fakeSvc) count() int {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	return s.restarts
-}
-
-type tkEnv struct {
+type takeoverFixture struct {
+	t       *testing.T
+	fake    *fakeDnsmasq
 	tk      *DNSTakeover
-	svc     *fakeSvc
-	kernel  *fakeDNS
-	dnsmasq *fakeDNS
-	conf    string // dnsmasq 的配置目录
-	file    string // 接管文件
-	st      *store.Store
-	dir     string
+	dataDir string
+	confDir string
+	logPath string
 }
 
-func newTkEnv(t *testing.T) *tkEnv {
+func newFixture(t *testing.T, servers ...string) *takeoverFixture {
 	t.Helper()
-	dir := t.TempDir()
-	conf := filepath.Join(dir, "dnsmasq.cfg01.d")
-	if err := os.MkdirAll(conf, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "dnsmasq.conf.cfg01"), []byte("# 生成的主配置\nconf-dir="+conf+"\nresolv-file=/tmp/resolv.conf.auto\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	st, err := store.Open(filepath.Join(dir, "data"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = st.Close() })
-	e := &tkEnv{
-		svc:     &fakeSvc{running: true, failAt: map[int]bool{}},
-		kernel:  startFakeDNS(t),
-		dnsmasq: startFakeDNS(t),
-		conf:    conf, file: filepath.Join(conf, TakeoverFileName), dir: dir, st: st,
-	}
-	e.tk = &DNSTakeover{
-		StateFile: "dns-takeover", Store: st, Services: e.svc, KernelAddr: e.kernel.addr, DnsmasqAddr: e.dnsmasq.addr,
-		MainConfigs: []string{filepath.Join(dir, "dnsmasq.conf.*")}, DefaultsFile: filepath.Join(dir, "no-defaults"),
-		HealthWait: 600 * time.Millisecond,
-	}
-	return e
-}
-
-func (e *tkEnv) wantNoFile(t *testing.T) {
-	t.Helper()
-	if _, err := os.Stat(e.file); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("接管文件不该存在: %v", err)
-	}
-}
-func (e *tkEnv) wantNoState(t *testing.T) {
-	t.Helper()
-	if got := store.RawValue(e.st.Dir(), "dns-takeover"); got != "" {
-		t.Fatalf("状态不该存在: %s", got)
-	}
-}
-
-func port(addr string) string { _, p, _ := net.SplitHostPort(addr); return p }
-
-// ---- Apply ----
-
-func TestApplyHappyPathAndIdempotent(t *testing.T) {
-	e := newTkEnv(t)
-	changed, err := e.tk.Apply(context.Background())
-	if err != nil || !changed {
-		t.Fatalf("changed=%v err=%v", changed, err)
-	}
-	b, err := os.ReadFile(e.file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := takeoverMarker + "\nno-resolv\nserver=127.0.0.1#" + port(e.kernel.addr) + "\n"
-	if string(b) != want {
-		t.Fatalf("内容不对:\n%s\n期望:\n%s", b, want)
-	}
-	if fi, _ := os.Stat(e.file); runtime.GOOS != "windows" && fi.Mode().Perm() != 0o644 { // Windows 没有 Unix 权限位
-		t.Errorf("权限 %v", fi.Mode().Perm())
-	}
-	if st, ok := e.tk.loadState(); !ok || st.Phase != phaseApplied || len(st.Files) != 1 || st.Files[0] != e.file {
-		t.Fatalf("状态 %+v %v", st, ok)
-	}
-	if e.svc.count() != 1 {
-		t.Fatalf("应重启 1 次,实际 %d", e.svc.count())
-	}
-	// 再来一次:已经是这个状态,不改、不重启
-	changed, err = e.tk.Apply(context.Background())
-	if err != nil || changed || e.svc.count() != 1 {
-		t.Fatalf("幂等失败: changed=%v err=%v restarts=%d", changed, err, e.svc.count())
-	}
-	if s := e.tk.Status(context.Background()); !s.Supported || !s.Applied || !reflect.DeepEqual(s.Dirs, []string{e.conf}) {
-		t.Fatalf("Status %+v", s)
-	}
-}
-
-func TestApplyKernelNotAnswering(t *testing.T) {
-	e := newTkEnv(t)
-	e.kernel.setUp(false)
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	_, err := e.tk.Apply(ctx)
-	if err == nil || !strings.Contains(err.Error(), "没有改任何设置") {
-		t.Fatalf("err=%v", err)
-	}
-	if !errors.Is(err, ErrKernelDNSDown) {
-		t.Fatalf("内核没应答要能用 errors.Is(ErrKernelDNSDown) 认出来,好让调用方等内核起来再试: %v", err)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 0 {
-		t.Fatal("内核没应答时不该重启 dnsmasq")
-	}
-}
-
-func TestApplyUnsupported(t *testing.T) {
-	t.Run("dnsmasq 没在运行", func(t *testing.T) {
-		e := newTkEnv(t)
-		e.svc.running = false
-		_, err := e.tk.Apply(context.Background())
-		if !errors.Is(err, ErrTakeoverUnsupported) || !strings.Contains(err.Error(), "hijack") {
-			t.Fatalf("err=%v", err)
-		}
-		e.wantNoFile(t)
-		e.wantNoState(t)
-	})
-	t.Run("查不到服务状态就不动", func(t *testing.T) {
-		e := newTkEnv(t)
-		e.svc.statusErr = errors.New("init 脚本不见了")
-		if _, err := e.tk.Apply(context.Background()); err == nil || errors.Is(err, ErrTakeoverUnsupported) {
-			t.Fatalf("err=%v", err)
-		}
-		e.wantNoFile(t)
-		if e.svc.count() != 0 {
-			t.Fatal("不该重启")
-		}
-	})
-	t.Run("找不到配置", func(t *testing.T) {
-		e := newTkEnv(t)
-		e.tk.MainConfigs = []string{filepath.Join(e.dir, "nothing.*")}
-		_, err := e.tk.Apply(context.Background())
-		if !errors.Is(err, ErrTakeoverUnsupported) || !strings.Contains(err.Error(), "找不到 dnsmasq 的主配置") {
-			t.Fatalf("err=%v", err)
-		}
-	})
-	t.Run("主配置里没有 conf-dir", func(t *testing.T) {
-		e := newTkEnv(t)
-		_ = os.WriteFile(filepath.Join(e.dir, "dnsmasq.conf.cfg01"), []byte("port=53\n"), 0o644)
-		if _, err := e.tk.Apply(context.Background()); !errors.Is(err, ErrTakeoverUnsupported) || !strings.Contains(err.Error(), "没有 conf-dir") {
-			t.Fatalf("err=%v", err)
-		}
-	})
-	t.Run("目录不存在", func(t *testing.T) {
-		e := newTkEnv(t)
-		_ = os.Remove(e.conf)
-		if _, err := e.tk.Apply(context.Background()); !errors.Is(err, ErrTakeoverUnsupported) || !strings.Contains(err.Error(), "目录不存在") {
-			t.Fatalf("err=%v", err)
-		}
-	})
-	t.Run("坏的内核地址", func(t *testing.T) {
-		e := newTkEnv(t)
-		e.tk.KernelAddr = "nonsense"
-		if _, err := e.tk.Apply(context.Background()); err == nil {
-			t.Fatal("应失败")
-		}
-		e.wantNoFile(t)
-	})
-}
-
-func TestApplyHealthFailureRollsBack(t *testing.T) {
-	e := newTkEnv(t)
-	// 第 1 次重启(带着接管文件)之后 dnsmasq 不再应答;第 2 次(撤销后)恢复
-	e.svc.onRestart = func(n int) { e.dnsmasq.setUp(n != 1) }
-	changed, err := e.tk.Apply(context.Background())
-	if err == nil || changed || !strings.Contains(err.Error(), "已自动撤销") || !strings.Contains(err.Error(), "不再应答") {
-		t.Fatalf("changed=%v err=%v", changed, err)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 2 {
-		t.Fatalf("应重启 2 次(应用、撤销),实际 %d", e.svc.count())
-	}
-}
-
-func TestApplyRestartFailureRollsBack(t *testing.T) {
-	e := newTkEnv(t)
-	e.svc.failAt[1] = true
-	_, err := e.tk.Apply(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "重启 dnsmasq 失败") || !strings.Contains(err.Error(), "已自动撤销") {
-		t.Fatalf("err=%v", err)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 2 {
-		t.Fatalf("restarts=%d", e.svc.count())
-	}
-}
-
-func TestApplyRollbackThatCannotRestartKeepsState(t *testing.T) {
-	e := newTkEnv(t)
-	e.svc.failAt[1], e.svc.failAt[2] = true, true
-	_, err := e.tk.Apply(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "请手动重启 dnsmasq") {
-		t.Fatalf("err=%v", err)
-	}
-	e.wantNoFile(t) // 文件总是先删掉
-	if _, ok := e.tk.loadState(); !ok {
-		t.Fatal("撤销没做完,状态文件要留着让 Recover 重试")
-	}
-}
-
-func TestApplyWriteFailureRollsBackWithoutRestart(t *testing.T) {
-	e := newTkEnv(t)
-	conf2 := filepath.Join(e.dir, "second.d")
-	_ = os.MkdirAll(conf2, 0o755)
-	_ = os.WriteFile(filepath.Join(e.dir, "dnsmasq.conf.cfg02"), []byte("conf-dir="+conf2+"\n"), 0o644)
-	var wrote []string
-	e.tk.WriteFile = func(p string, data []byte, perm os.FileMode) error {
-		if strings.HasPrefix(p, conf2) {
-			return errors.New("磁盘满了")
-		}
-		wrote = append(wrote, p)
-		return os.WriteFile(p, data, perm)
-	}
-	_, err := e.tk.Apply(context.Background())
-	// 两个目录按路径排序:dnsmasq.cfg01.d 先写成功,second.d 失败 → 前一个要被删掉
-	if err == nil || !strings.Contains(err.Error(), "磁盘满了") || !strings.Contains(err.Error(), "已自动撤销") {
-		t.Fatalf("err=%v", err)
-	}
-	if len(wrote) != 1 {
-		t.Fatalf("wrote=%v", wrote)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 0 {
-		t.Fatal("dnsmasq 还没读过新文件,不该重启")
-	}
-}
-
-func TestApplyMultipleInstances(t *testing.T) {
-	e := newTkEnv(t)
-	conf2 := filepath.Join(e.dir, "other.d")
-	_ = os.MkdirAll(conf2, 0o755)
-	_ = os.WriteFile(filepath.Join(e.dir, "dnsmasq.conf.cfg02"), []byte("conf-dir="+conf2+"\nconf-dir="+e.conf+"\n"), 0o644) // 重复目录只写一次
-	if _, err := e.tk.Apply(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	for _, p := range []string{e.file, filepath.Join(conf2, TakeoverFileName)} {
-		if !isOurs(p) {
-			t.Errorf("%s 应已写入", p)
-		}
-	}
-	if e.svc.count() != 1 {
-		t.Fatalf("多个实例也只重启一次(服务名是同一个),实际 %d", e.svc.count())
-	}
-}
-
-// ---- 撤销 / 恢复 / 同步 ----
-
-func TestRevert(t *testing.T) {
-	e := newTkEnv(t)
-	if _, err := e.tk.Apply(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if err := e.tk.Revert(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 2 {
-		t.Fatalf("restarts=%d", e.svc.count())
-	}
-	// 再撤销一次:什么都不做
-	if err := e.tk.Revert(context.Background()); err != nil || e.svc.count() != 2 {
-		t.Fatalf("err=%v restarts=%d", err, e.svc.count())
-	}
-}
-
-func TestRevertLeavesForeignFile(t *testing.T) {
-	e := newTkEnv(t)
-	_ = os.WriteFile(e.file, []byte("# 这是用户自己的文件\nlog-queries\n"), 0o644)
-	_ = e.tk.saveState(takeoverState{Phase: phaseApplied, Files: []string{e.file}})
-	if err := e.tk.Revert(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	if b, _ := os.ReadFile(e.file); !strings.Contains(string(b), "用户自己的") {
-		t.Fatal("没有标记的同名文件不能删")
-	}
-	if e.svc.count() != 0 {
-		t.Fatal("什么都没删就不该重启")
-	}
-	e.wantNoState(t)
-}
-
-func TestRevertWithoutStateCleansMarkedLeftover(t *testing.T) {
-	e := newTkEnv(t)
-	c, _ := e.tk.content()
-	_ = os.WriteFile(e.file, []byte(c), 0o644)
-	if err := e.tk.Revert(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.wantNoFile(t)
-	if e.svc.count() != 1 {
-		t.Fatalf("restarts=%d", e.svc.count())
-	}
-}
-
-func TestRevertSkipsRestartWhenDnsmasqNotRunning(t *testing.T) {
-	e := newTkEnv(t)
-	if _, err := e.tk.Apply(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.svc.running = false
-	if err := e.tk.Revert(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.wantNoFile(t)
-	e.wantNoState(t)
-	if e.svc.count() != 1 {
-		t.Fatalf("dnsmasq 没在跑就不用重启,restarts=%d", e.svc.count())
-	}
-}
-
-func TestRevertRestartFailureKeepsState(t *testing.T) {
-	e := newTkEnv(t)
-	if _, err := e.tk.Apply(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.svc.failAt[2] = true
-	err := e.tk.Revert(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "请手动重启 dnsmasq") {
-		t.Fatalf("err=%v", err)
-	}
-	e.wantNoFile(t)
-	if _, ok := e.tk.loadState(); !ok {
-		t.Fatal("没做完要留着状态")
-	}
-	// 之后再撤销一次可以补上
-	if err := e.tk.Revert(context.Background()); err != nil {
-		t.Fatal(err)
-	}
-	e.wantNoState(t)
-}
-
-func TestRecover(t *testing.T) {
-	t.Run("什么都没有", func(t *testing.T) {
-		e := newTkEnv(t)
-		if err := e.tk.Recover(context.Background()); err != nil || e.svc.count() != 0 {
-			t.Fatalf("err=%v restarts=%d", err, e.svc.count())
-		}
-	})
-	t.Run("已应用且内核正常:保留", func(t *testing.T) {
-		e := newTkEnv(t)
-		if _, err := e.tk.Apply(context.Background()); err != nil {
-			t.Fatal(err)
-		}
-		if err := e.tk.Recover(context.Background()); err != nil || !isOurs(e.file) || e.svc.count() != 1 {
-			t.Fatalf("err=%v restarts=%d", err, e.svc.count())
-		}
-	})
-	t.Run("已应用但内核没了:撤销", func(t *testing.T) {
-		e := newTkEnv(t)
-		if _, err := e.tk.Apply(context.Background()); err != nil {
-			t.Fatal(err)
-		}
-		e.kernel.setUp(false)
-		if err := e.tk.Recover(context.Background()); err != nil {
-			t.Fatal(err)
-		}
-		e.wantNoFile(t)
-		e.wantNoState(t)
-	})
-	t.Run("应用到一半崩了:撤销,即使内核正常", func(t *testing.T) {
-		e := newTkEnv(t)
-		c, _ := e.tk.content()
-		_ = os.WriteFile(e.file, []byte(c), 0o644)
-		_ = e.tk.saveState(takeoverState{Phase: phaseApplying, Files: []string{e.file}})
-		if err := e.tk.Recover(context.Background()); err != nil {
-			t.Fatal(err)
-		}
-		e.wantNoFile(t)
-		e.wantNoState(t)
-	})
-	t.Run("状态文件丢了但有带标记的遗留文件:撤销", func(t *testing.T) {
-		e := newTkEnv(t)
-		c, _ := e.tk.content()
-		_ = os.WriteFile(e.file, []byte(c), 0o644)
-		if err := e.tk.Recover(context.Background()); err != nil {
-			t.Fatal(err)
-		}
-		e.wantNoFile(t)
-	})
-}
-
-func TestSync(t *testing.T) {
-	e := newTkEnv(t)
-	ctx := context.Background()
-	if ch, err := e.tk.Sync(ctx, "dnsmasq"); err != nil || !ch || !isOurs(e.file) {
-		t.Fatalf("dnsmasq: %v %v", ch, err)
-	}
-	if ch, err := e.tk.Sync(ctx, "dnsmasq"); err != nil || ch {
-		t.Fatalf("重复 dnsmasq: %v %v", ch, err)
-	}
-	if ch, err := e.tk.Sync(ctx, "hijack"); err != nil || !ch {
-		t.Fatalf("hijack: %v %v", ch, err)
-	}
-	e.wantNoFile(t)
-	if ch, err := e.tk.Sync(ctx, "off"); err != nil || ch {
-		t.Fatalf("off: %v %v", ch, err)
-	}
-	n := e.svc.count()
-	if _, err := e.tk.Sync(ctx, "bogus"); err == nil || e.svc.count() != n {
-		t.Fatalf("未知模式应报错且不动系统: %v", err)
-	}
-}
-
-// ---- 找配置目录 ----
-
-func TestParseConfDirsAndFilters(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("dnsmasq 配置里写的是 Unix 绝对路径,filepath.IsAbs 在 Windows 上不认")
-	}
-	got := parseConfDirs("# conf-dir=/ignored\nconf-dir=/tmp/dnsmasq.d\n conf-dir = /etc/dnsmasq.d/,*.conf\nconf-dir=relative/dir\nconf-dir=/x,.bak,~\nport=53\n")
-	want := []confDir{
-		{Dir: "/tmp/dnsmasq.d"},
-		{Dir: "/etc/dnsmasq.d", Filters: []string{"*.conf"}},
-		{Dir: "/x", Filters: []string{".bak", "~"}},
-	}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %+v", got)
-	}
-	d := parseDefaultsConfigDir("# 注释\nENABLED=1\nCONFIG_DIR=/etc/dnsmasq.d,.dpkg-dist,.dpkg-old,.dpkg-new\n")
-	if len(d) != 1 || d[0].Dir != "/etc/dnsmasq.d" || len(d[0].Filters) != 3 {
-		t.Fatalf("defaults %+v", d)
-	}
-	if q := parseDefaultsConfigDir(`CONFIG_DIR="/etc/dnsmasq.d,.bak"`); len(q) != 1 || q[0].Dir != "/etc/dnsmasq.d" {
-		t.Fatalf("带引号 %+v", q)
-	}
-	for _, c := range []struct {
-		cd   confDir
-		want bool
-	}{
-		{confDir{Dir: "/a"}, true},
-		{confDir{Dir: "/a", Filters: []string{"*.conf"}}, true},
-		{confDir{Dir: "/a", Filters: []string{"*.cfg"}}, false},
-		{confDir{Dir: "/a", Filters: []string{".dpkg-dist", ".bak"}}, true},
-		{confDir{Dir: "/a", Filters: []string{".conf"}}, false}, // 排除以 .conf 结尾的
-		{confDir{Dir: "/a", Filters: []string{"*.conf", ".conf"}}, false},
-	} {
-		if got := c.cd.allows(TakeoverFileName); got != c.want {
-			t.Errorf("%+v: got %v", c.cd, got)
-		}
-	}
-}
-
-func TestDiscoverDebianLayoutAndWarnings(t *testing.T) {
-	e := newTkEnv(t)
-	deb := filepath.Join(e.dir, "etc-dnsmasq.d")
-	_ = os.MkdirAll(deb, 0o755)
-	_ = os.WriteFile(filepath.Join(e.dir, "default-dnsmasq"), []byte("CONFIG_DIR="+deb+",.dpkg-dist\n"), 0o644)
-	_ = os.WriteFile(filepath.Join(e.dir, "dnsmasq.conf.cfg01"), []byte("conf-dir="+e.conf+"\nserver=8.8.8.8\nserver=/example.com/1.1.1.1\nserver=8.8.8.8\n"), 0o644)
-	e.tk.DefaultsFile = filepath.Join(e.dir, "default-dnsmasq")
-	d := e.tk.discover()
-	want := []string{filepath.Join(deb, TakeoverFileName), e.file}
-	if !reflect.DeepEqual(d.Files, want) && !reflect.DeepEqual(d.Files, []string{want[1], want[0]}) {
-		t.Fatalf("files=%v", d.Files)
-	}
-	if len(d.Warnings) != 1 || !strings.Contains(d.Warnings[0], "server=8.8.8.8") {
-		t.Fatalf("warnings=%v", d.Warnings)
-	}
-	if s := e.tk.Status(context.Background()); len(s.Warnings) != 1 || len(s.Dirs) != 2 {
-		t.Fatalf("status=%+v", s)
-	}
-}
-
-func TestFilterThatExcludesOurFile(t *testing.T) {
-	e := newTkEnv(t)
-	_ = os.WriteFile(filepath.Join(e.dir, "dnsmasq.conf.cfg01"), []byte("conf-dir="+e.conf+",*.cfg\n"), 0o644)
-	_, err := e.tk.Apply(context.Background())
-	if !errors.Is(err, ErrTakeoverUnsupported) || !strings.Contains(err.Error(), "过滤规则") {
-		t.Fatalf("err=%v", err)
-	}
-	e.wantNoFile(t)
-}
-
-// ---- ProbeDNS ----
-
-func TestProbeDNS(t *testing.T) {
-	f := startFakeDNS(t)
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
-	defer cancel()
-	if err := ProbeDNS(ctx, f.addr); err != nil {
-		t.Fatalf("应答时应成功: %v", err)
-	}
-	f.mode.Store(1)
-	short, cancel2 := context.WithTimeout(context.Background(), 300*time.Millisecond)
-	defer cancel2()
-	if err := ProbeDNS(short, f.addr); err == nil {
-		t.Fatal("不应答应失败")
-	}
-	f.mode.Store(2) // 事务号不对的应答要被忽略
-	short2, cancel3 := context.WithTimeout(context.Background(), 300*time.Millisecond)
-	defer cancel3()
-	if err := ProbeDNS(short2, f.addr); err == nil {
-		t.Fatal("事务号不对不算应答")
-	}
-}
-
-func TestBuildProbeQuery(t *testing.T) {
-	q, id, err := buildProbeQuery("a.b.invalid")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if q[0] != id[0] || q[1] != id[1] || q[4] != 0 || q[5] != 1 {
-		t.Fatalf("头部不对: %v", q[:12])
-	}
-	want := []byte{1, 'a', 1, 'b', 7, 'i', 'n', 'v', 'a', 'l', 'i', 'd', 0, 0, 1, 0, 1}
-	if !reflect.DeepEqual(q[12:], want) {
-		t.Fatalf("问题段不对: %v", q[12:])
-	}
-	if _, _, err := buildProbeQuery("a..b"); err == nil {
-		t.Fatal("空标签应报错")
-	}
-	if _, _, err := buildProbeQuery(strings.Repeat("a", 64) + ".invalid"); err == nil {
-		t.Fatal("过长标签应报错")
-	}
-}
-
-// ---- 真 dnsmasq 的端到端验证 ----
-
-// realDnsmasq 把一个真的 dnsmasq 进程包装成 TakeoverServices:restart = 杀掉再按同样的参数拉起。
-type realDnsmasq struct {
-	t    *testing.T
-	bin  string
-	conf string
-	mu   sync.Mutex
-	cmd  *exec.Cmd
-	out  *strings.Builder
-	done chan struct{}
-}
-
-func (r *realDnsmasq) start() error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	r.out = &strings.Builder{}
-	cmd := exec.Command(r.bin, "--keep-in-foreground", "--conf-file="+r.conf, "--pid-file=")
-	cmd.Stdout, cmd.Stderr = r.out, r.out
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	r.cmd = cmd
-	r.done = make(chan struct{})
-	go func(c *exec.Cmd, d chan struct{}) { _ = c.Wait(); close(d) }(cmd, r.done)
-	return nil
-}
-
-func (r *realDnsmasq) stop() {
-	r.mu.Lock()
-	cmd, done := r.cmd, r.done
-	r.mu.Unlock()
-	if cmd == nil {
-		return
-	}
-	_ = cmd.Process.Kill()
-	<-done
-}
-
-func (r *realDnsmasq) Status(_ context.Context, _ string) (ServiceInfo, error) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	if r.cmd == nil {
-		return ServiceInfo{}, nil
-	}
-	select {
-	case <-r.done:
-		return ServiceInfo{}, nil
-	default:
-		return ServiceInfo{Running: true}, nil
-	}
-}
-
-func (r *realDnsmasq) Do(_ context.Context, _, action string) (ActionResult, error) {
-	if action != "restart" {
-		return ActionResult{}, errors.New("只支持 restart")
-	}
-	r.stop()
-	if err := r.start(); err != nil {
-		return ActionResult{OK: false, Code: 1, Stderr: err.Error()}, nil
-	}
-	return ActionResult{OK: true}, nil
-}
-
-func TestTakeoverWithRealDnsmasq(t *testing.T) {
-	bin, err := exec.LookPath("dnsmasq")
-	if err != nil {
-		t.Skip("没有 dnsmasq 可执行文件,跳过端到端验证")
-	}
-	// 模拟 OpenWrt 的布局:上游来自 resolv-file(「运营商 DNS」在 127.0.0.2:53),dnsmasq 监听另一个端口
-	isp := startFakeDNSAt(t, "127.0.0.2:53") // 绑不了(没有 root)就跳过
-	kernel := startFakeDNS(t)
-	dmAddr := freeDualAddr(t)
-
-	dir := t.TempDir()
-	conf := filepath.Join(dir, "dnsmasq.d")
-	if err := os.MkdirAll(conf, 0o755); err != nil {
-		t.Fatal(err)
-	}
-	resolv := filepath.Join(dir, "resolv.conf.auto")
-	_ = os.WriteFile(resolv, []byte("nameserver 127.0.0.2\n"), 0o644)
-	main := filepath.Join(dir, "dnsmasq.conf.cfg01")
-	_ = os.WriteFile(main, []byte("port="+port(dmAddr)+"\nlisten-address=127.0.0.1\nbind-interfaces\nuser=root\ngroup=root\n"+
-		"resolv-file="+resolv+"\ncache-size=0\nno-hosts\nconf-dir="+conf+"\n"), 0o644)
-
-	dm := &realDnsmasq{t: t, bin: bin, conf: main}
-	if err := dm.start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(dm.stop)
+	dataDir, confDir := t.TempDir(), t.TempDir()
+	f := &fakeDnsmasq{Servers: servers, ConfDir: confDir, Up: true}
 	tk := &DNSTakeover{
-		StateFile: filepath.Join(dir, "state", "dns-takeover.json"), Services: dm, KernelAddr: kernel.addr, DnsmasqAddr: dmAddr,
-		MainConfigs: []string{filepath.Join(dir, "dnsmasq.conf.*")}, DefaultsFile: filepath.Join(dir, "none"), HealthWait: 8 * time.Second,
+		DataDir:  dataDir,
+		Exec:     f.Run,
+		Kind:     InitOpenWrt,
+		Sleep:    func(context.Context, time.Duration) error { return nil },
+		Now:      func() time.Time { return time.Unix(1_800_000_000, 0) },
+		QueryLog: filepath.Join(t.TempDir(), "open-box-query.log"),
 	}
-	ctx := context.Background()
-	waitAnswer := func() {
-		t.Helper()
-		var last error
-		for i := 0; i < 40; i++ {
-			if last = ProbeDNS(ctx, dmAddr); last == nil {
-				return
-			}
-			time.Sleep(100 * time.Millisecond)
+	return &takeoverFixture{t: t, fake: f, tk: tk, dataDir: dataDir, confDir: confDir, logPath: tk.QueryLog}
+}
+
+func (fx *takeoverFixture) installed() string {
+	return filepath.Join(fx.confDir, DNSForwardConfName)
+}
+
+func (fx *takeoverFixture) read(p string) string {
+	b, err := os.ReadFile(p)
+	if err != nil {
+		fx.t.Fatalf("读 %s 失败: %v", p, err)
+	}
+	return string(b)
+}
+
+// confOrEmpty 读受管文件;没有(不需要 rebind 例外、也没开日志时会被拿掉)就当空串。
+func (fx *takeoverFixture) confOrEmpty() string {
+	b, err := os.ReadFile(fx.installed())
+	if err != nil {
+		return ""
+	}
+	return string(b)
+}
+
+func (fx *takeoverFixture) exists(p string) bool {
+	_, err := os.Stat(p)
+	return err == nil
+}
+
+// 形态 all:uci 只剩内核、noresolv=1;用户原来的上游进备份;状态文件记 plan=all。
+func TestTakeoverAllWritesUciAndBackup(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1", "8.8.8.8")
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"})
+	if err != nil {
+		t.Fatalf("ApplyWith 失败: %v", err)
+	}
+	if !res.Changed || res.Effective.Mode != PlanAll {
+		t.Fatalf("结果不对: %+v", res)
+	}
+	if got := strings.Join(res.Actions, ","); got != "backup,set-upstream,restart-dnsmasq" {
+		t.Fatalf("actions = %q", got)
+	}
+	if fx.fake.Upstream != "127.0.0.1#7853" {
+		t.Fatalf("写进 uci 的上游 = %q", fx.fake.Upstream)
+	}
+	if fx.fake.Noresolv != "1" {
+		t.Fatalf("noresolv = %q", fx.fake.Noresolv)
+	}
+	if fx.fake.Commits != 1 || fx.fake.Restarts != 1 {
+		t.Fatalf("commit %d 次、restart %d 次,都该只有一次", fx.fake.Commits, fx.fake.Restarts)
+	}
+	backup := fx.read(filepath.Join(fx.dataDir, dnsTakeoverBackupName))
+	if !strings.Contains(backup, "'1.1.1.1' '8.8.8.8'") {
+		t.Fatalf("备份里没有用户原来的上游:\n%s", backup)
+	}
+	state := fx.read(filepath.Join(fx.dataDir, dnsTakeoverStateName))
+	if !strings.HasPrefix(state, "plan=all\n") || !strings.Contains(state, "server=127.0.0.1#7853") || !strings.Contains(state, "noresolv=1") {
+		t.Fatalf("状态文件不对:\n%s", state)
+	}
+	// 没有 rebind 例外、也没开查询日志:conf-dir 里不该有受管文件
+	if fx.exists(fx.installed()) {
+		t.Fatalf("不该写 %s", fx.installed())
+	}
+}
+
+// 同一份计划再来一次:一个字都不动(不 commit、不重启 dnsmasq)。
+func TestTakeoverAllIsIdempotent(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	if _, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"}); err != nil {
+		t.Fatalf("第一次失败: %v", err)
+	}
+	commits, restarts := fx.fake.Commits, fx.fake.Restarts
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"})
+	if err != nil {
+		t.Fatalf("第二次失败: %v", err)
+	}
+	if res.Changed || strings.Join(res.Actions, ",") != "unchanged" {
+		t.Fatalf("第二次应当 unchanged: %+v", res)
+	}
+	if fx.fake.Commits != commits || fx.fake.Restarts != restarts {
+		t.Fatalf("第二次不该再 commit / restart(commit %d→%d,restart %d→%d)",
+			commits, fx.fake.Commits, restarts, fx.fake.Restarts)
+	}
+}
+
+// 形态 none:按备份把用户的上游还回去、noresolv 删掉、备份消费掉、状态记 none。
+func TestTakeoverNoneRestoresBaseline(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	if _, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"}); err != nil {
+		t.Fatalf("all 失败: %v", err)
+	}
+	// 模拟 uci 被我们写成了 all 的样子
+	fx.fake.Servers = []string{"127.0.0.1#7853"}
+	fx.fake.Noresolv = "1"
+
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq", Forward: &TakeoverPlan{Mode: PlanNone}})
+	if err != nil {
+		t.Fatalf("none 失败: %v", err)
+	}
+	if !res.Changed || strings.Join(res.Actions, ",") != "restore:none" {
+		t.Fatalf("结果不对: %+v", res)
+	}
+	if !containsString(fx.fake.Servers, "1.1.1.1") {
+		// 备份里的上游是通过 add_list 写回去的,假体只记最后一条
+		if fx.fake.Upstream != "1.1.1.1" {
+			t.Fatalf("没把用户的上游还回去(saw %q)", fx.fake.Upstream)
 		}
-		t.Fatalf("dnsmasq 一直不应答: %v\n%s", last, dm.out.String())
 	}
-	reset := func() { isp.hits.Store(0); kernel.hits.Store(0) }
+	state := fx.read(filepath.Join(fx.dataDir, dnsTakeoverStateName))
+	if state != "plan=none\n" {
+		t.Fatalf("状态文件应当只剩 plan=none:\n%s", state)
+	}
+	if fx.exists(filepath.Join(fx.dataDir, dnsTakeoverBackupName)) {
+		t.Fatal("还原到位后备份该被消费掉")
+	}
+}
 
-	// 1) 接管之前:查询走 resolv-file 里的「运营商 DNS」
-	waitAnswer()
-	if isp.hits.Load() == 0 {
-		t.Fatalf("接管前查询应到达原上游\n%s", dm.out.String())
-	}
-
-	// 2) 接管之后:查询只到内核,不再到原上游
-	reset()
-	if changed, err := tk.Apply(ctx); err != nil || !changed {
-		t.Fatalf("Apply: changed=%v err=%v\n%s", changed, err, dm.out.String())
-	}
-	reset() // Apply 自己的探测不算
-	for i := 0; i < 3; i++ {
-		if err := ProbeDNS(ctx, dmAddr); err != nil {
-			t.Fatalf("接管后 dnsmasq 应能答: %v", err)
-		}
-	}
-	if kernel.hits.Load() == 0 || isp.hits.Load() != 0 {
-		t.Fatalf("接管后查询应只到内核: kernel=%d isp=%d\n%s", kernel.hits.Load(), isp.hits.Load(), dm.out.String())
-	}
-	if !tk.Status(ctx).Applied {
-		t.Fatal("Status 应显示已接管")
-	}
-
-	// 3) 撤销之后:恢复到原上游
-	if err := tk.Revert(ctx); err != nil {
-		t.Fatalf("Revert: %v\n%s", err, dm.out.String())
-	}
-	reset()
-	waitAnswer()
-	if isp.hits.Load() == 0 || kernel.hits.Load() != 0 {
-		t.Fatalf("撤销后查询应回到原上游: kernel=%d isp=%d", kernel.hits.Load(), isp.hits.Load())
-	}
-	if _, err := os.Stat(filepath.Join(conf, TakeoverFileName)); !errors.Is(err, os.ErrNotExist) {
-		t.Fatalf("撤销后文件应不在: %v", err)
-	}
-
-	// 4) 内核没了、dnsmasq 却指着它(模拟后端崩溃后重启):Recover 撤销
-	if _, err := tk.Apply(ctx); err != nil {
+// 形态 domains:uci 保持用户基线原样,转发条目写进 conf-dir 的 open-box.conf。
+func TestTakeoverDomainsKeepsUserUci(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	resolv := filepath.Join(t.TempDir(), "resolv.conf.auto")
+	if err := os.WriteFile(resolv, []byte("nameserver 223.5.5.5\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	kernel.setUp(false)
-	rctx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
-	if err := tk.Recover(rctx); err != nil {
-		t.Fatalf("Recover: %v", err)
+	fx.fake.ResolvFile = resolv
+
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{
+		Mode:           "dnsmasq",
+		Forward:        &TakeoverPlan{Mode: PlanDomains, Domains: []string{"example.com", "*.foo.com"}},
+		RewriteSources: []string{"*.nas.lan"},
+	})
+	if err != nil {
+		t.Fatalf("domains 失败: %v", err)
 	}
-	reset()
-	waitAnswer()
-	if isp.hits.Load() == 0 {
-		t.Fatal("Recover 之后应回到原上游")
+	if res.Effective.Mode != PlanDomains || len(res.Effective.Domains) != 2 {
+		t.Fatalf("生效计划不对: %+v", res.Effective)
+	}
+	if got := strings.Join(res.Actions, ","); got != "backup,set-per-domain,restart-dnsmasq" {
+		t.Fatalf("actions = %q", got)
+	}
+	// uci 不动:用户的上游还在,noresolv 没设
+	if len(fx.fake.Servers) != 1 || fx.fake.Servers[0] != "1.1.1.1" || fx.fake.Noresolv != "" {
+		t.Fatalf("domains 不该改 uci:servers=%v noresolv=%q", fx.fake.Servers, fx.fake.Noresolv)
+	}
+	conf := fx.read(fx.installed())
+	for _, want := range []string{
+		"server=/example.com/127.0.0.1#7853",
+		"server=/*.foo.com/127.0.0.1#7853",
+		"rebind-domain-ok=/nas.lan",
+	} {
+		if !strings.Contains(conf, want) {
+			t.Fatalf("%s 里没有 %q:\n%s", fx.installed(), want, conf)
+		}
+	}
+	state := fx.read(filepath.Join(fx.dataDir, dnsTakeoverStateName))
+	if !strings.HasPrefix(state, "plan=domains\n") || !strings.Contains(state, "forward="+fx.installed()) {
+		t.Fatalf("状态文件不对:\n%s", state)
+	}
+}
+
+// 路由器自己一个上游都没有:domains 只能降成 all(否则没进名单的域名全解析不了)。
+func TestTakeoverDomainsDegradesWithoutOwnUpstream(t *testing.T) {
+	fx := newFixture(t, "/example.org/10.0.0.1")
+	fx.fake.Noresolv = "1"
+	fx.fake.ResolvFile = filepath.Join(t.TempDir(), "nonexistent")
+
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{
+		Mode:    "dnsmasq",
+		Forward: &TakeoverPlan{Mode: PlanDomains, Domains: []string{"example.com"}},
+	})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if res.Effective.Mode != PlanAll || !strings.Contains(res.Effective.Reason, "没有可用的 DNS 上游") {
+		t.Fatalf("应当降成 all:%+v", res.Effective)
+	}
+}
+
+// 名单里有个写不进 dnsmasq 的域名:降成 all,原因写明。
+func TestTakeoverDomainsDegradesOnBadDomain(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{
+		Mode:    "dnsmasq",
+		Forward: &TakeoverPlan{Mode: PlanDomains, Domains: []string{"ok.com", "bad domain"}},
+	})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if res.Effective.Mode != PlanAll || !strings.Contains(res.Effective.Reason, "bad domain") {
+		t.Fatalf("应当降成 all:%+v", res.Effective)
+	}
+}
+
+// 用户自己在 uci 里开了查询日志:不接管他的设置,记 reason=user。
+func TestTakeoverQueryLogUserWins(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	fx.fake.LogQueries = "1"
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq", QueryLog: true})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if res.QueryLog.Active || res.QueryLog.Reason != "user" {
+		t.Fatalf("查询日志状态不对:%+v", res.QueryLog)
+	}
+	if fx.exists(fx.installed()) {
+		t.Fatal("不该写受管文件(没有 rebind、也没加日志)")
+	}
+}
+
+// 没有用户自己的日志设置:受管文件里带上那两行,日志文件先建好。
+func TestTakeoverQueryLogAdded(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq", QueryLog: true})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if !res.QueryLog.Active {
+		t.Fatalf("查询日志应当打开:%+v", res.QueryLog)
+	}
+	conf := fx.read(fx.installed())
+	if !strings.Contains(conf, "log-queries=extra") || !strings.Contains(conf, "log-facility="+fx.logPath) {
+		t.Fatalf("受管文件里没有日志那两行:\n%s", conf)
+	}
+	if !fx.exists(fx.logPath) {
+		t.Fatalf("重启前该先把 %s 建出来", fx.logPath)
+	}
+}
+
+// 加了日志后 dnsmasq 起不来:自动撤掉那两行、再重启一次、记 failed。
+func TestTakeoverQueryLogFallsBackWhenDnsmasqDies(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	fx.fake.Up = false // pidof 一直失败 = dnsmasq 没起来
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq", QueryLog: true})
+	if err != nil {
+		t.Fatalf("带上日志那次失败后应当降级成功,却报错: %v", err)
+	}
+	if res.QueryLog.Active || res.QueryLog.Reason != "failed" {
+		t.Fatalf("查询日志应当记为 failed:%+v", res.QueryLog)
+	}
+	conf := fx.confOrEmpty()
+	if strings.Contains(conf, "log-queries") {
+		t.Fatalf("受管文件里不该还留着日志那两行:\n%s", conf)
+	}
+	if fx.fake.Restarts != 2 {
+		t.Fatalf("应当重启两次(带日志一次、去掉后再一次),实际 %d 次", fx.fake.Restarts)
+	}
+	if !fx.exists(filepath.Join(fx.dataDir, queryLogFailedName)) {
+		t.Fatal("该记下失败,之后不再重试")
+	}
+	if fx.exists(fx.logPath) {
+		t.Fatal("日志文件该被拿掉")
+	}
+}
+
+// 失败过之后不再重试(每次部署都重启一遍 dnsmasq 会断网)。
+func TestTakeoverQueryLogNotRetriedAfterFailure(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	if err := os.WriteFile(filepath.Join(fx.dataDir, queryLogFailedName), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq", QueryLog: true})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if res.QueryLog.Reason != "failed" || res.QueryLog.Active {
+		t.Fatalf("应当直接记 failed:%+v", res.QueryLog)
+	}
+	if strings.Contains(fx.confOrEmpty(), "log-queries") {
+		t.Fatal("失败过就不该再加日志那两行")
+	}
+}
+
+// 还原:有备份就按备份重建;没有备份只精确撤销我们那一条,绝不整段清空用户的上游。
+func TestRestoreWithoutBackupKeepsUserServers(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1", "223.5.5.5")
+	fx.fake.Servers = []string{"1.1.1.1", "223.5.5.5", "127.0.0.1#7853"}
+	if err := fx.tk.Revert(context.Background()); err != nil {
+		t.Fatalf("Revert 失败: %v", err)
+	}
+	joined := ""
+	for _, c := range fx.fake.Commands {
+		joined += strings.Join(c, " ") + "\n"
+	}
+	if strings.Contains(joined, "uci -q delete dhcp.@dnsmasq[0].server") {
+		t.Fatalf("没有备份时不该整段 delete:\n%s", joined)
+	}
+	if !strings.Contains(joined, "del_list dhcp.@dnsmasq[0].server=127.0.0.1#7853") {
+		t.Fatalf("该精确撤销我们那一条:\n%s", joined)
+	}
+}
+
+// 有备份时按备份重建(用户的上游、noresolv 都还原)。
+func TestRestoreUsesBackup(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	if _, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"}); err != nil {
+		t.Fatalf("接管失败: %v", err)
+	}
+	fx.fake.Servers = []string{"127.0.0.1#7853"}
+	fx.fake.Noresolv = "1"
+	if err := fx.tk.Revert(context.Background()); err != nil {
+		t.Fatalf("Revert 失败: %v", err)
+	}
+	if fx.fake.Upstream != "1.1.1.1" {
+		t.Fatalf("没按备份还回用户的上游(saw %q)", fx.fake.Upstream)
+	}
+	if fx.fake.Noresolv != "" {
+		t.Fatalf("用户的 noresolv 本来是没设,应当删掉,现在是 %q", fx.fake.Noresolv)
+	}
+	if fx.exists(filepath.Join(fx.dataDir, dnsTakeoverBackupName)) {
+		t.Fatal("还原成功后备份该删掉")
+	}
+}
+
+// 不是 OpenWrt 就没有 dnsmasq 接管这回事。
+func TestTakeoverUnsupportedOffOpenWrt(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	fx.tk.Kind = InitSystemd
+	_, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"})
+	if !errors.Is(err, ErrTakeoverUnsupported) {
+		t.Fatalf("应当返回 ErrTakeoverUnsupported,得到 %v", err)
+	}
+}
+
+// 档案不是 dnsmasq:什么都不做。
+func TestTakeoverSkippedForOtherModes(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	res, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "hijack"})
+	if err != nil {
+		t.Fatalf("失败: %v", err)
+	}
+	if res.Changed || len(fx.fake.Commands) != 0 {
+		t.Fatalf("不该动系统:%+v %v", res, fx.fake.Commands)
+	}
+}
+
+// uci add_list 失败(闪存写满):报错,不 commit。
+func TestTakeoverReportsUciWriteFailure(t *testing.T) {
+	fx := newFixture(t, "1.1.1.1")
+	fx.fake.failAdd = true
+	_, err := fx.tk.ApplyWith(context.Background(), TakeoverInput{Mode: "dnsmasq"})
+	if err == nil || !strings.Contains(err.Error(), "add_list") {
+		t.Fatalf("应当报 add_list 失败,得到 %v", err)
+	}
+	if fx.fake.Commits != 0 {
+		t.Fatalf("没写成功就不该 commit(commit %d 次)", fx.fake.Commits)
+	}
+}
+
+// 谁占着 53 端口:只记录,不含 dnsmasq / sing-box。
+func TestDetectDNSHolders(t *testing.T) {
+	out := "State  Recv-Q Send-Q Local Address:Port Peer Address:Port Process\n" +
+		"UNCONN 0 0 0.0.0.0:53 0.0.0.0:* users:((\"AdGuardHome\",pid=1234,fd=5))\n" +
+		"UNCONN 0 0 127.0.0.1:53 0.0.0.0:* users:((\"dnsmasq\",pid=99,fd=4))\n" +
+		"UNCONN 0 0 0.0.0.0:5353 0.0.0.0:* users:((\"avahi\",pid=77,fd=6))\n" +
+		"UNCONN 0 0 0.0.0.0:53 0.0.0.0:* users:((\"AdGuardHome\",pid=1235,fd=7))\n"
+	svc := &Services{Kind: InitOpenWrt, Run: func(_ context.Context, name string, args ...string) (RunResult, error) {
+		if name != "ss" {
+			return RunResult{Code: 1}, nil
+		}
+		return RunResult{Stdout: out}, nil
+	}}
+	got := svc.DetectDNSHolders(context.Background())
+	if len(got) != 1 || got[0].Process != "AdGuardHome" {
+		t.Fatalf("应当只记 AdGuardHome 一条(去重、排除自己人),得到 %+v", got)
+	}
+}
+
+// ss 没装、netstat 有输出时用 netstat 的 `pid/name` 写法。
+func TestDetectDNSHoldersFallsBackToNetstat(t *testing.T) {
+	svc := &Services{Kind: InitOpenWrt, Run: func(_ context.Context, name string, _ ...string) (RunResult, error) {
+		if name == "ss" {
+			return RunResult{Code: 127}, nil
+		}
+		return RunResult{Stdout: "tcp 0 0 0.0.0.0:53 0.0.0.0:* LISTEN 4321/smartdns\n"}, nil
+	}}
+	got := svc.DetectDNSHolders(context.Background())
+	if len(got) != 1 || got[0].Process != "smartdns" {
+		t.Fatalf("应当认出 smartdns,得到 %+v", got)
 	}
 }

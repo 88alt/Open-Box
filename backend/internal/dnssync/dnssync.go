@@ -23,6 +23,9 @@ import (
 // Taker 是用到的接管操作(*system.DNSTakeover 满足),测试里换假的。
 type Taker interface {
 	Sync(ctx context.Context, mode string) (changed bool, err error)
+	// SyncBeforeRestart 与 Sync 同义,区别只在 dnsmasq 模式:部署在重启内核**之前**接管,
+	// 这时内核的 DNS 入站可能还没应答,不该因此拒绝接管(上游 deploy.mjs 第 5 步的顺序)。
+	SyncBeforeRestart(ctx context.Context, mode string) (changed bool, err error)
 	Revert(ctx context.Context) error
 	Recover(ctx context.Context) error
 }
@@ -81,12 +84,45 @@ func (c *Coordinator) BeforeKernelStop(ctx context.Context) error {
 	return nil
 }
 
+// Revert 撤销接管:回滚到直连时用(内核停了,dnsmasq 不能还指着它)。没接管过时什么都不做。
+func (c *Coordinator) Revert(ctx context.Context) error {
+	if err := c.Taker.Revert(ctx); err != nil {
+		return fmt.Errorf("撤销 DNS 接管失败: %w", err)
+	}
+	return nil
+}
+
 // Result 是 AfterKernelStart 的结果。
 type Result struct {
 	// Mode 是对齐时用的 dns.mode(读不到时为空)。
 	Mode string
 	// Changed 为真表示这次真的改了系统(接管或撤销了)。
 	Changed bool
+}
+
+// BeforeRestart 在配置落盘之后、重启内核之前调用 —— 上游 v0.1.462 system/deploy.mjs 第 5 步
+// 就是这个位置:先按 dns.mode 接管(或还原)dnsmasq,再把服务脚本开机要读的状态写下来,
+// 然后才重启内核。顺序与「内核起来之后再接管」不同:接管失败会让这次部署直接回滚到直连,
+// 而不是「内核跑着、DNS 没接管」这种半截状态。
+func (c *Coordinator) BeforeRestart(ctx context.Context) (Result, error) {
+	mode, err := c.Mode(ctx)
+	if err != nil {
+		return Result{}, fmt.Errorf("读不到 DNS 模式,没有改 DNS: %w", err)
+	}
+	res := Result{Mode: mode}
+	// 顺序与上游一致:第 4 步「落盘」里配置和 config.meta.json 一起写,第 5 步才接管 DNS。
+	// 反过来的话,DNS 接管失败回滚后 meta 还停在旧值,而服务脚本开机时正是按 meta 决定要不要接管。
+	if c.Prepare != nil {
+		if perr := c.Prepare(ctx, mode); perr != nil {
+			return res, fmt.Errorf("准备服务脚本的 DNS 状态失败: %w", perr)
+		}
+	}
+	changed, serr := c.Taker.SyncBeforeRestart(ctx, mode)
+	res.Changed = changed
+	if serr != nil {
+		return res, serr
+	}
+	return res, nil
 }
 
 // AfterKernelStart 在内核(重新)起来、确认在运行之后调用:按 dns.mode 对齐。

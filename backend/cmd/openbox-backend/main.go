@@ -71,6 +71,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/controllerproxy"
 	"github.com/timeflysoon/Open-Box/backend/internal/core"
 	"github.com/timeflysoon/Open-Box/backend/internal/corewatch"
+	"github.com/timeflysoon/Open-Box/backend/internal/deployflow"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploykernel"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploystate"
 	"github.com/timeflysoon/Open-Box/backend/internal/diagnostics"
@@ -592,7 +593,9 @@ func runCleanup(args []string) int {
 	takeover := &system.DNSTakeover{
 		StateFile: "dns-takeover",
 		Store:     st,
-		Services:  svcCtl,
+		Exec:      svcCtl.Run,
+		Kind:      initKind,
+		DataDir:   cfg.DataDir,
 		QueryLog:  cfg.DNSQueryLog,
 	}
 	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
@@ -760,15 +763,18 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 内核看门狗(v0.1.495):面板侧独立观察内核是否反复退出。适配成 corewatch.Controller,
 	// 复用服务管理器读到的运行状态与运行时长(读不到时长就当作「不知道」,不计入稳定运行)。
 	coreWatch := corewatch.New(coreWatchController{svc: svcCtl, name: cfg.CoreService}, corewatch.Options{Log: log})
+	// 冲突名单与判定和上游 system/conflicts.mjs 同一份:六个代理插件的 init 脚本 + 运行目录。
+	// 自己的内核服务不在名单里,不用排除。
 	conflictDetector := &system.ConflictDetector{
-		Svc: svcCtl, Exclude: []string{cfg.CoreService, cfg.PanelService},
+		Svc:    svcCtl,
 		Exists: func(p string) bool { _, err := os.Stat(p); return err == nil },
 	}
 	// DNS 接管(档案 dns.mode = dnsmasq):停 / 重启 / 替换内核之前先撤销,内核起来后按 dns.mode 对齐,进程启动时清遗留。
 	// 状态文件放在状态目录;dnsmasq 的配置目录只从它自己的主配置里读,读不到就不动(见 system/dnstakeover.go)
 	// 接管时顺带让 dnsmasq 把查询日志写进 cfg.DNSQueryLog(默认在内存盘;-dns-query-log off 不写),DNS 过滤页的「查询记录」读它;
 	// 用户自己已经设了日志去向、或加了日志 dnsmasq 起不来时不加(见 system/dnstakeover.go),原因由 dns-filter 状态的 queryLog 告诉前端
-	takeover := &system.DNSTakeover{StateFile: "dns-takeover", Store: st, Services: svcCtl, QueryLog: cfg.DNSQueryLog}
+	takeover := &system.DNSTakeover{StateFile: "dns-takeover", Store: st, Exec: svcCtl.Run, Kind: initKind,
+		DataDir: cfg.DataDir, QueryLog: cfg.DNSQueryLog}
 	dnsSync := &dnssync.Coordinator{
 		Taker: takeover,
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
@@ -776,14 +782,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	if initKind == system.InitOpenWrt {
 		// OpenWrt 的内核服务脚本按这几个文件接管 / 还原 dnsmasq 的 uci 上游,见 system/initdstate.go
-		dnsSync.Prepare = (&system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir,
-			StopKernel: func(ctx context.Context) error {
-				res, err := svcCtl.Do(ctx, cfg.CoreService, "stop")
-				if err == nil && !res.OK {
-					err = fmt.Errorf("停内核失败(退出码 %d): %s", res.Code, res.Stderr)
-				}
-				return err
-			}}).Prepare
+		dnsSync.Prepare = (&system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir}).Prepare
 	}
 	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
 	coreDeploy := &deployHolder{}
@@ -1228,6 +1227,43 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	} else {
 		failoverMgr.SetPlan(p)
 	}
+	// 部署流程共用的三段(上游 system/deploy.mjs 第 6~7 步与回滚):
+	//   · 防火墙:六类 fw4 规则按目标状态对齐,全部改完只 commit + reload 一次;
+	//   · 重启前预检:tun 设备在不在(二进制 / 配置由部署流程自己查);
+	//   · 回滚到直连:停内核 → 还原 dnsmasq → 撤代理侧防火墙规则(不换回旧配置)。
+	panelPort := clientapp.PortOf(cfg.Listen)
+	applyFirewall := func(ctx context.Context, tunDevice string) error {
+		prof, err := profileSvc.Get(ctx)
+		if err != nil {
+			return err
+		}
+		spec := system.FirewallSpec{
+			PanelPort: panelPort, TunDevice: tunDevice, Servers: profileServers(prof),
+			// init 脚本 stop 时会把这些具名段删掉,直接 start 要能恢复(openbox_restore_firewall)
+			StartupFile: filepath.Join(cfg.DataDir, "firewall-startup.conf"),
+		}
+		if on, ok := prof["ipv6"].(bool); ok && !on {
+			spec.IPv6Block = true
+		}
+		_, err = svcCtl.ApplyFirewall(ctx, spec)
+		return err
+	}
+	rollbackToDirect := &deployflow.RollbackToDirect{
+		Service: svcCtl, ServiceName: cfg.CoreService, Kind: initKind,
+		DNS:      dnsSync.Revert,
+		Firewall: svcCtl.RemoveProxyFirewallRules,
+	}
+	// 别的代理工具在跑就不启动(无条件检测,上游第 1 步):两边都要接管防火墙、DNS 和路由。
+	runningConflicts := func(ctx context.Context) ([]string, error) {
+		found, err := conflictDetector.Find(ctx)
+		var names []string
+		for _, c := range found {
+			if c.Running {
+				names = append(names, c.Label)
+			}
+		}
+		return names, err
+	}
 	deployer := &singbox.Deployer{
 		Build:   singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}},
 		Files:   singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
@@ -1247,23 +1283,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			failoverMgr.SetPlan(p) // 部署成功:管理器换上新计划(没变的组保留数据),并按它对齐内核当前的选择
 			return nil
 		},
-		// 替换配置、重启内核之前撤销 DNS 接管;内核健康之后(含回滚后旧配置又健康)按 dns.mode 对齐
-		BeforeApply: dnsSync.BeforeKernelStop,
-		AfterRunning: func(ctx context.Context) string {
-			res, err := dnsSync.AfterKernelStart(ctx)
-			return dnssync.Note(res, err)
+		// 上游 system/deploy.mjs 的运行时顺序:落盘 → 接管 DNS(第 5 步)→ 防火墙(第 6 步)
+		// → 重启前预检(第 7 步)→ 重启 → 健康检查;任何一步失败都回滚到直连(rollbackToDirect)。
+		AfterWrite: func(ctx context.Context) error {
+			_, err := dnsSync.BeforeRestart(ctx)
+			return err
 		},
-		// 内核没在运行时,别的代理服务正在跑就不启动(同时跑会抢端口、DNS 和防火墙);只认正在运行的
-		Conflicts: func(ctx context.Context) ([]string, error) {
-			found, err := conflictDetector.Find(ctx)
-			var names []string
-			for _, c := range found {
-				if c.Running {
-					names = append(names, c.Label)
-				}
-			}
-			return names, err
-		},
+		Firewall:  applyFirewall,
+		Precheck:  func(ctx context.Context) error { return svcCtl.EnsureTunDevice(ctx) },
+		Rollback:  rollbackToDirect.RunSummary,
+		Conflicts: runningConflicts,
 		// 当前选中的内核不是 sing-box 时拒绝部署这份 sing-box 配置(见 Deployer.RouterKernel 的说明)
 		RouterKernel: func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
 	}
@@ -1291,21 +1320,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Home:     cfg.MihomoHome(),
 		Platform: platformName(initKind),
 		Service:  svcCtl, ServiceName: cfg.CoreService,
-		BeforeApply: dnsSync.BeforeKernelStop,
-		AfterRunning: func(ctx context.Context) string {
-			res, err := dnsSync.AfterKernelStart(ctx)
-			return dnssync.Note(res, err)
+		// 与 sing-box 那条完全同一组钩子、同一个顺序(上游 deploy.mjs 第 5~7 步 + rollbackToDirect)
+		AfterWrite: func(ctx context.Context) error {
+			_, err := dnsSync.BeforeRestart(ctx)
+			return err
 		},
-		Conflicts: func(ctx context.Context) ([]string, error) {
-			found, err := conflictDetector.Find(ctx)
-			var names []string
-			for _, c := range found {
-				if c.Running {
-					names = append(names, c.Label)
-				}
-			}
-			return names, err
-		},
+		Firewall:       applyFirewall,
+		Precheck:       func(ctx context.Context) error { return svcCtl.EnsureTunDevice(ctx) },
+		Rollback:       rollbackToDirect.RunSummary,
+		Conflicts:      runningConflicts,
 		SaveSelections: selectionsStore.Set,
 		// 与 sing-box 那条同:部署成功后记下输入指纹,pendingRestart 才会清零。
 		// 之前 mihomo 这条漏了这个字段,真机上「改配置 → 部署」后 pendingRestart 一直为真。
@@ -1330,30 +1353,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Kernel:  func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
 		SingBox: deployer.Deploy,
 		Mihomo:  mihomoDeployer,
+		// 失败时关掉开机自启(上游 api/deploy-runner.mjs 的收尾),否则重启设备会按磁盘上那份
+		// 没验证过的配置把内核拉起来。
+		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
-	//
-	// 部署成功后顺带把「IPv6 泄漏拦截」对齐到档案(上游 v0.1.462 system/firewall.mjs 的
-	// applyIpv6Block):ipv6 关着时 fw4 里加一条 lan → wan、family ipv6、REJECT 的具名规则,
-	// 否则局域网的 v6 仍按系统路由从 WAN 直出,绕开隧道。只改防火墙、不改部署结果;
-	// 失败只记日志(Debian / Docker 没有 fw4,EnsureIPv6Block 自己跳过)。
-	deployOnce := kernelDeployer.Deploy
-	deploySvc := &deploystate.Service{Store: st, Deploy: func(ctx context.Context) singbox.DeployResult {
-		res := deployOnce(ctx)
-		if !res.OK {
-			return res
-		}
-		ipv6On := true
-		if p, err := profileSvc.Get(ctx); err == nil {
-			if on, ok := p["ipv6"].(bool); ok && !on {
-				ipv6On = false
-			}
-		}
-		if _, err := svcCtl.EnsureIPv6Block(ctx, !ipv6On); err != nil {
-			log.Warn("同步 IPv6 泄漏拦截规则失败", "err", err)
-		}
-		return res
-	}}
+	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy}
 	appDeploySvc = deploySvc
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
 	if coreDeploy != nil {
@@ -1769,6 +1774,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		KernelVersion: func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
 		ServiceStatus: svcCtl.Status,
 		Profile:       profileSvc.Get,
+		DNSHolders:    svcCtl.DetectDNSHolders,
 	}})
 
 	// 系统时区:OpenWrt 走 uci + system reload,systemd 走 timedatectl;时区名单和 POSIX 时区串是内置的 IANA 数据
@@ -2091,6 +2097,19 @@ func platformName(kind system.InitKind) string {
 		return "systemd"
 	}
 	return "linux"
+}
+
+// profileServers 把档案里的共享网络服务器取成 []map[string]any —— 防火墙按它放行 WAN 端口
+// (下游 system.ApplyFirewall 自己跳过 mixed 和 enabled=false 的)。
+func profileServers(prof map[string]any) []map[string]any {
+	list, _ := prof["servers"].([]any)
+	out := make([]map[string]any, 0, len(list))
+	for _, it := range list {
+		if m, ok := it.(map[string]any); ok {
+			out = append(out, m)
+		}
+	}
+	return out
 }
 
 // initdPath 给出内核服务脚本的路径,只用来确认它存在(第 4 步的 system 一项)。

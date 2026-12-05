@@ -12,6 +12,7 @@ import (
 )
 
 type fakeTaker struct {
+	onCall     func()
 	calls      []string
 	syncErrs   []error // 依次返回;用完后返回 nil
 	changed    bool
@@ -20,7 +21,26 @@ type fakeTaker struct {
 }
 
 func (f *fakeTaker) Sync(ctx context.Context, mode string) (bool, error) {
+	if f.onCall != nil {
+		f.onCall()
+	}
 	f.calls = append(f.calls, "sync:"+mode)
+	if len(f.syncErrs) > 0 {
+		e := f.syncErrs[0]
+		f.syncErrs = f.syncErrs[1:]
+		if e != nil {
+			return false, e
+		}
+	}
+	return f.changed, nil
+}
+
+// SyncBeforeRestart 与 Sync 走同一条路,只是事件名不同:测试按它核对「接管发生在重启之前」。
+func (f *fakeTaker) SyncBeforeRestart(ctx context.Context, mode string) (bool, error) {
+	if f.onCall != nil {
+		f.onCall()
+	}
+	f.calls = append(f.calls, "sync-before-restart:"+mode)
 	if len(f.syncErrs) > 0 {
 		e := f.syncErrs[0]
 		f.syncErrs = f.syncErrs[1:]
@@ -185,5 +205,61 @@ func TestModeFromProfile(t *testing.T) {
 		if got, err := ModeFromProfile(g)(context.Background()); err == nil || got != "" {
 			t.Errorf("%s: 不确定就不动,必须返回错误: %q %v", name, got, err)
 		}
+	}
+}
+
+// 部署路径:先写服务脚本的开机状态(上游第 4 步「落盘」里 config.meta.json 和配置一起写),
+// 再在重启内核之前接管 DNS(第 5 步)。
+func TestBeforeRestartPreparesThenSyncs(t *testing.T) {
+	tk := &fakeTaker{changed: true}
+	var prepared []string
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Prepare: func(_ context.Context, m string) error {
+		prepared = append(prepared, m)
+		return nil
+	}}
+	res, err := c.BeforeRestart(context.Background())
+	if err != nil || !res.Changed || res.Mode != "dnsmasq" {
+		t.Fatalf("%+v %v", res, err)
+	}
+	if fmt.Sprint(tk.calls) != "[sync-before-restart:dnsmasq]" {
+		t.Fatalf("应当走重启前的那条接管路径: %v", tk.calls)
+	}
+	if fmt.Sprint(prepared) != "[dnsmasq]" {
+		t.Fatalf("开机状态要按 dns.mode 写: %v", prepared)
+	}
+}
+
+// 顺序:meta 先落盘,再接管 DNS(上游第 4 步 → 第 5 步)。
+func TestBeforeRestartOrderMatchesUpstream(t *testing.T) {
+	var order []string
+	tk := &fakeTaker{changed: true, onCall: func() { order = append(order, "dns") }}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Prepare: func(context.Context, string) error {
+		order = append(order, "prepare")
+		return nil
+	}}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(order) != "[prepare dns]" {
+		t.Fatalf("顺序不对: %v", order)
+	}
+}
+
+// 接管失败要如实返回错误,由调用方回滚到直连;meta 早在接管之前就落了盘(上游同一顺序),
+// 所以这里不再要求「失败就不写开机状态」。
+func TestBeforeRestartErrorIsReturned(t *testing.T) {
+	tk := &fakeTaker{syncErrs: []error{errors.New("dnsmasq 起不来")}}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Prepare: func(context.Context, string) error { return nil }}
+	if _, err := c.BeforeRestart(context.Background()); err == nil {
+		t.Fatal("接管失败必须返回错误")
+	}
+}
+
+// 读不到 dns.mode:不动 DNS。
+func TestBeforeRestartNoMode(t *testing.T) {
+	tk := &fakeTaker{}
+	c := &Coordinator{Taker: tk, Mode: mode("", errors.New("档案读不到"))}
+	if _, err := c.BeforeRestart(context.Background()); err == nil || len(tk.calls) != 0 {
+		t.Fatalf("%v %v", err, tk.calls)
 	}
 }

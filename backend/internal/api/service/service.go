@@ -252,8 +252,8 @@ func (d Deps) action(w http.ResponseWriter, r *http.Request) {
 	// 那句承诺的实现点:自己走一遍部署(生成 → 校验 → 替换 → 重启 → 健康检查 → 回滚),
 	// 而不是只 init.d restart 让内核重读旧文件。停止仍然是纯服务控制。
 	//
-	// DNS 接管不用在这里额外处理:部署流程自己会在停内核前撤销、起来后按 dns.mode 对齐
-	// (mihomo.Deployer 的 BeforeApply / AfterRunning),这里再撤一次是重复动作。
+	// DNS 接管不用在这里额外处理:部署流程自己会在重启内核之前按 dns.mode 接管、失败回滚到直连
+	// (singbox/mihomo.Deployer 的 AfterWrite / Rollback),这里再撤一次是重复动作。
 	if d.Deploy != nil && (action == "start" || action == "restart") {
 		d.deployForAction(w, r, action)
 		return
