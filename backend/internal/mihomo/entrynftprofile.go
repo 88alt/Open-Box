@@ -1,6 +1,10 @@
 package mihomo
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
+)
 
 // BuildEntryNftFromProfile 按档案生成入口 nft，供 sing-box 部署使用。
 //
@@ -8,10 +12,16 @@ import "errors"
 // mihomo 包反过来依赖 singbox（Built / ListedBuilder），singbox 不能 import 这里，
 // 所以由 main 把本函数注入 singbox.System.EntryNft。
 //
-// 只写与内核无关的两类规则：端口放行、不进内核 / 只决定谁进内核的终端。
-// 直连段交给 sing-box 自己的 route_exclude_address_set，终端 DNS 交给 tun 的 dns_mode=hijack，
-// 在 nft 里再写一份只会重复占内存。
-func BuildEntryNftFromProfile(profile, config map[string]any, lanIfaces []string, directAnswered bool) (string, error) {
+// 输入与上游 system/deploy.mjs 的 writeEntry 一一对应：端口名单、终端分流、tcpMss、
+// FakeIP 占位池、DNS 端口。上游把这一整组都交给 entryBypassNft；少一样就会错：
+//   - 少了 FakeIP 池：端口放行连发往 198.19.0.0/16 的包也打放行位放走，占位地址只有内核
+//     认得，放走之后从 WAN 发出去哪都到不了（上游 GitHub #572 / #517）；
+//   - 少了终端名单：dnsmasq 转发的查询来源都是本机，内核按终端答解析的那部分失效；
+//   - 少了 dnsPort：终端查询不会被改道进内核 DNS 入站。
+//
+// 直连段仍交给 sing-box 自己的 route_exclude_address_set，不在 nft 里重复。
+func BuildEntryNftFromProfile(req singbox.EntryNftRequest) (string, error) {
+	profile, config, lanIfaces := req.Profile, req.Config, req.LANIfaces
 	ports := BypassPortsOf(profile)
 	auto := tunAutoRedirect(config)
 
@@ -24,6 +34,26 @@ func BuildEntryNftFromProfile(profile, config map[string]any, lanIfaces []string
 		return "", errors.New("找不到可应用终端白名单的局域网接口")
 	}
 
+	dnsMode := nestedString(profile, "dns", "mode")
+	if dnsMode == "" {
+		dnsMode = "hijack"
+	}
+	directTag, blockTag := entryBuiltinTags(config, req.Builtin)
+	routes := NormalizeClientRoutes(profile["clientRoutes"], directTag)
+	opts := RouteOpts{
+		DNSMode: dnsMode, AutoRedirect: auto, PureTun: !auto,
+		DirectBypass: boolPtr(profile["directBypass"]),
+		SplitDNS:     isTrue(nestedValue(profile, "dns", "split")),
+		DirectTag:    directTag, BlockTag: blockTag,
+	}
+	fakeV4, fakeV6 := splitFamily(dedupeStrings(req.FakeIPPools))
+	// 「只让这些终端进内核」名单外终端的查询转给内核的直连 DNS 入站：配置里有这个入站才转
+	// （core 的 engine/config.mjs 按档案决定，tag / 端口与 core/internal/config/consts.go 一致）。
+	admitPort := 0
+	if hasInboundTag(config, "dns-in-direct") {
+		admitPort = mihomoAdmitDNSPort
+	}
+
 	return BuildEntryNft(EntryNftInput{
 		Ports:            ports.Ports,
 		PortsMode:        ports.Mode,
@@ -31,17 +61,66 @@ func BuildEntryNftFromProfile(profile, config map[string]any, lanIfaces []string
 		AutoRedirect:     auto,
 		PureTun:          !auto,
 		LANIfaces:        lanIfaces,
-		DirectAnswered:   directAnswered,
+		DirectAnswered:   req.DirectAnswered,
 		FallbackKeepIPv4: []string{},
 		DirectIPCidrs:    nil,
 		// tcpMss 两个内核都靠入口 nft 钳制:sing-box 的 tun 没有这个选项,
 		// 由 core/config/tunoptions.go 的 TunTCPMss 负责取值,与 mihomo 的 TunOf 同源。
 		TCPMss:          TunOf(profile).TCPMSS,
-		TerminalDNS:     TerminalSet{},
-		FakeIPCidrs:     FakeIPCidrs{},
+		TerminalDNS:     EntryLists(terminalCandidates(routes, profile, BuiltinNames{Direct: directTag, Block: blockTag}), opts),
+		DNSPort:         DNSListenPort,
+		DNSV6:           isTrue(profile["ipv6"]),
+		FakeIPCidrs:     FakeIPCidrs{V4: fakeV4, V6: fakeV6},
+		AdmitDNSPort:    admitPort,
 		TunDNSAddresses: TunDNS{},
 		ProtectTunDNS:   false,
 	}), nil
+}
+
+// entryBuiltinTags 取内置直连 / 拒绝的 tag：优先用 core 随配置回传的名字，
+// 缺了再从 outbounds 的 type 反推（block 唯一，direct 排除 dnsmasq 出站）。
+func entryBuiltinTags(config map[string]any, b singbox.BuiltinTags) (direct, block string) {
+	direct, block = b.Direct, b.Block
+	if direct != "" && block != "" {
+		return direct, block
+	}
+	outbounds, _ := config["outbounds"].([]any)
+	for _, o := range outbounds {
+		m, _ := o.(map[string]any)
+		if m == nil {
+			continue
+		}
+		tag, _ := m["tag"].(string)
+		switch m["type"] {
+		case "block":
+			if block == "" {
+				block = tag
+			}
+		case "direct":
+			if direct == "" && tag != "dnsmasq" {
+				direct = tag
+			}
+		}
+	}
+	if direct == "" {
+		direct = "direct"
+	}
+	if block == "" {
+		block = "block"
+	}
+	return direct, block
+}
+
+// hasInboundTag 报告配置里有没有这个 tag 的入站。
+func hasInboundTag(cfg map[string]any, tag string) bool {
+	inbounds, _ := cfg["inbounds"].([]any)
+	for _, o := range inbounds {
+		m, _ := o.(map[string]any)
+		if m != nil && m["tag"] == tag {
+			return true
+		}
+	}
+	return false
 }
 
 // tunAutoRedirect 报告这份配置的 tun 入站是不是 auto_redirect。

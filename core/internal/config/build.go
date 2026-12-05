@@ -640,6 +640,10 @@ func BuildDetailed(args any) (map[string]any, error) {
 		// fakeIpPools 是此刻生效的 FakeIP 占位池(v4 可被档案 dns.fakeIpRange 改,v6 固定)。
 		// 上游把这两个值写死在 engine/dns.mjs;main 的 v4 池能改,所以由这里给出实际值,后端不用再猜。
 		"fakeIpPools": []any{routing.FakeIPRange(profile), routing.FakeIPV6},
+		// builtin 是内置直连 / 拒绝的当前 tag(用户可改名)。入口 nft 要按它把终端分流规整成
+		// 「走直连 / 走拒绝 / 走节点」三类,不给出就得从 outbounds 的 type 反推。自研多带的键,
+		// 基线没有;金标准比对时去掉它。
+		"builtin": map[string]any{"direct": b.Direct(), "block": b.Block()},
 	}
 	// warnings:装配时「跳过了什么」的说明(目前只有节点端口会产出)。
 	// 没有警告时【不出现这个键】——金标准比对按基线逐字节校验,多一个空键也算不一致。

@@ -63,6 +63,7 @@ func TestBuildDetailedGolden(t *testing.T) {
 				delete(got, "nativeBypass")
 				delete(got, "nativeBypassPlan")
 				delete(got, "fakeIpPools")
+				delete(got, "builtin")
 				if !reflect.DeepEqual(toAny(got), want) {
 					bad++
 					if bad <= 3 {

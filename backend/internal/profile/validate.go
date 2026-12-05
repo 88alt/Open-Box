@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/fakeipfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodeport"
@@ -163,11 +164,13 @@ func checkPorts(m map[string]any, key string) error {
 	if len(s) > maxPortsLen {
 		return fmt.Errorf("%s 太长(上限 %d 字符)", key, maxPortsLen)
 	}
-	s = strings.NewReplacer("，", ",", "–", "-", "—", "-").Replace(s)
+	// 与上游 parsePortSpec 同一口径:逗号或空白分隔,只认 ASCII 的「,」。
+	// 全角逗号 / 全角连字符不在分隔符里,会整条落到「不是有效端口」——上游也是这么拒的
+	// (以前这里替换成全角再放行,校验过得了、生成配置时却按写坏丢掉,等于静默不生效)。
 	if strings.TrimSpace(s) == "" {
 		return nil
 	}
-	for _, part := range strings.Split(s, ",") {
+	for _, part := range splitPortTokens(s) {
 		part = strings.TrimSpace(part)
 		lo, hi, isRange := strings.Cut(part, "-")
 		a, errA := parsePort(strings.TrimSpace(lo))
@@ -238,6 +241,13 @@ func checkExpectedStatus(m map[string]any, key string) error {
 	return nil
 }
 
+// splitPortTokens 是上游 parsePortSpec 的分隔口径:`/[,\s]+/`。
+func splitPortTokens(s string) []string {
+	return strings.FieldsFunc(s, func(r rune) bool {
+		return r == ',' || unicode.IsSpace(r)
+	})
+}
+
 func checkTun(p map[string]any) error {
 	tun, err := wantObject(p, "tun", "tun")
 	if err != nil || tun == nil {
@@ -252,13 +262,13 @@ func checkTun(p map[string]any) error {
 	// 0 = 内核默认 / 不钳制
 	if n, ok, err := wantInt(tun, "mtu", "tun.mtu"); err != nil {
 		return err
-	} else if ok && n != 0 && (n < 576 || n > 65535) {
-		return fmt.Errorf("tun.mtu 只能是 0(内核默认)或 576~65535")
+	} else if ok && n != 0 && (n < 1280 || n > 65535) {
+		return fmt.Errorf("tun.mtu 只能是 0(内核默认)或 1280~65535")
 	}
 	if n, ok, err := wantInt(tun, "tcpMss", "tun.tcpMss"); err != nil {
 		return err
-	} else if ok && n != 0 && (n < 536 || n > 65535) {
-		return fmt.Errorf("tun.tcpMss 只能是 0(不钳制)或 536~65535")
+	} else if ok && n != 0 && (n < 536 || n > 65495) {
+		return fmt.Errorf("tun.tcpMss 只能是 0(不钳制)或 536~65495")
 	}
 	return nil
 }

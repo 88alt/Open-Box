@@ -406,6 +406,7 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		FlipFlags     map[string]bool `json:"flipFlags"`
 		BypassPlan    any             `json:"nativeBypassPlan"`
 		FakeIPPools   []string        `json:"fakeIpPools"`
+		Builtin       BuiltinTags     `json:"builtin"`
 	}
 	if err := g.core.CallInto(ctx, "configDetailed", []any{args}, &res); err != nil {
 		return nil, err
@@ -426,8 +427,18 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 				return nil, fmt.Errorf("读取局域网接口失败: %w", err)
 			}
 		}
-		directAnswered := g.sys.DirectAnswerFlag != nil && g.sys.DirectAnswerFlag()
-		entry, eerr := g.sys.EntryNft(prof, b.Config, lanIfaces, directAnswered)
+		// 直连应答放行:上游 system/deploy.mjs 传的是 directAnswered: autoRedirect——只要有 nft
+		// 重定向就建这两个带超时的集合(集合空着时规则不命中,等于没有)。以前这里只看
+		// DirectAnswerFlag 那个文件,而没有任何代码创建它,于是集合从来不建、直连站点的真实
+		// 地址也就从来不会被入口放行。保留 flag 作为「内核支持」的额外信号。
+		directAnswered := cfgAutoRedirect(b.Config)
+		if !directAnswered && g.sys.DirectAnswerFlag != nil {
+			directAnswered = g.sys.DirectAnswerFlag()
+		}
+		entry, eerr := g.sys.EntryNft(EntryNftRequest{
+			Profile: prof, Config: b.Config, LANIfaces: lanIfaces,
+			DirectAnswered: directAnswered, FakeIPPools: b.FakeIPPools, Builtin: res.Builtin,
+		})
 		if eerr != nil {
 			return nil, eerr
 		}
@@ -476,4 +487,18 @@ func Redacted(cfg map[string]any) map[string]any {
 		out["experimental"] = e
 	}
 	return out
+}
+
+// cfgAutoRedirect 报告这份配置的 tun 入站是不是 auto_redirect(有 nft 重定向)。
+func cfgAutoRedirect(cfg map[string]any) bool {
+	inbounds, _ := cfg["inbounds"].([]any)
+	for _, o := range inbounds {
+		m, _ := o.(map[string]any)
+		if m == nil || m["type"] != "tun" {
+			continue
+		}
+		on, _ := m["auto_redirect"].(bool)
+		return on
+	}
+	return false
 }

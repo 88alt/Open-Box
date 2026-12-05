@@ -1332,7 +1332,28 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Mihomo:  mihomoDeployer,
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
-	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy}
+	//
+	// 部署成功后顺带把「IPv6 泄漏拦截」对齐到档案(上游 v0.1.462 system/firewall.mjs 的
+	// applyIpv6Block):ipv6 关着时 fw4 里加一条 lan → wan、family ipv6、REJECT 的具名规则,
+	// 否则局域网的 v6 仍按系统路由从 WAN 直出,绕开隧道。只改防火墙、不改部署结果;
+	// 失败只记日志(Debian / Docker 没有 fw4,EnsureIPv6Block 自己跳过)。
+	deployOnce := kernelDeployer.Deploy
+	deploySvc := &deploystate.Service{Store: st, Deploy: func(ctx context.Context) singbox.DeployResult {
+		res := deployOnce(ctx)
+		if !res.OK {
+			return res
+		}
+		ipv6On := true
+		if p, err := profileSvc.Get(ctx); err == nil {
+			if on, ok := p["ipv6"].(bool); ok && !on {
+				ipv6On = false
+			}
+		}
+		if _, err := svcCtl.EnsureIPv6Block(ctx, !ipv6On); err != nil {
+			log.Warn("同步 IPv6 泄漏拦截规则失败", "err", err)
+		}
+		return res
+	}}
 	appDeploySvc = deploySvc
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
 	if coreDeploy != nil {
