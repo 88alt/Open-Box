@@ -105,6 +105,7 @@ func newDP(t *testing.T, cfg map[string]any, svc *fakeSvc) *Deployer {
 		ServiceName:   "sing-box",
 		Health:        markerHealth,
 		HealthTimeout: 60 * time.Millisecond, StableFor: 5 * time.Millisecond, Poll: 2 * time.Millisecond,
+		VerifySettle: 5 * time.Millisecond,
 	}
 }
 

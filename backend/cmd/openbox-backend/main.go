@@ -1264,8 +1264,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return names, err
 	}
+	// 同一份生成器:正常部署用它 Build,auto_redirect 起不来降级成纯 tun 时用 BuildPatch 重新生成
+	sbBuilder := singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}}
 	deployer := &singbox.Deployer{
-		Build:   singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}},
+		Build:   sbBuilder,
+		Rebuild: sbBuilder.BuildPatch,
 		Files:   singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
 		SingBox: cfg.SingBox, ConfigDir: cfg.ConfigDir,
 		EntryFile: cfg.EntryBypassFile(),
@@ -1310,8 +1313,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		m, _ := dns["mode"].(string)
 		return m
 	}
+	// 同一份生成器:正常部署用它 BuildMihomo,auto_redirect 起不来降级成纯 tun 时用 BuildMihomoPatch
+	// 重新装配(与 sing-box 那条的 Build/BuildPatch 同形)。
+	mihomoBuilder := kernelgen.MihomoBuilder{Gen: kg}
 	mihomoDeployer := &mihomo.Deployer{
-		Build: kernelgen.MihomoBuilder{Gen: kg},
+		Build:   mihomoBuilder,
+		Rebuild: mihomoBuilder.BuildMihomoPatch,
+		// 起内核失败时读它的 FATAL、认得出「再起一次就好」的两类错误(见 Deployer.KernelLog)
+		KernelLog: func(ctx context.Context) []string { return svcCtl.KernelLogLines(ctx, "mihomo") },
 		Paths: mihomo.ArtifactPaths{
 			Config: cfg.MihomoConfigFile(), Inputs: cfg.MihomoInputsFile(),
 			EntryBypass: cfg.MihomoEntryBypassFile(), RouterKernel: cfg.RouterKernelFile(),
@@ -1360,7 +1369,19 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
-	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy}
+	deploySvc := &deploystate.Service{Store: st, Deploy: kernelDeployer.Deploy,
+		// 后台盯防发现「确认在跑之后又崩了」并回滚时,把开机自启也关掉(上游 deploy-runner 的 disableService):
+		// 否则下次重启 procd 还会按那份没跑起来的配置把内核拉起来。
+		DisableAutostart: func(ctx context.Context) error {
+			res, err := svcCtl.Do(ctx, cfg.CoreService, "disable")
+			if err != nil {
+				return err
+			}
+			if !res.OK {
+				return fmt.Errorf("停用开机自启失败(退出码 %d)", res.Code)
+			}
+			return nil
+		}}
 	appDeploySvc = deploySvc
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
 	if coreDeploy != nil {
@@ -1823,6 +1844,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return err
 		},
+		// 手动回滚之后,上一次部署的后台盯防就此作废(它会看到「没在跑」并当成晚崩)
+		Invalidate: deploySvc.Invalidate,
 	})
 
 	// 激活和教程视频:没有对应概念,只回固定内容(DESIGN D9 和第 8 节),不保存任何东西

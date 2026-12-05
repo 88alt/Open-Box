@@ -288,12 +288,35 @@ func providerBehaviorOf(tag string) string {
 // MihomoBuild 装配一份 mihomo.yaml。规则集链接先同步成 .srs(与 sing-box 共用目录);
 // 已部署的 provider 不在这里复用(每次全量转换),转换结果写进 <DataDir>/mihomo/rules。
 func (g *Generator) MihomoBuild(ctx context.Context) (*mihomo.BuildResult, error) {
+	return g.mihomoBuild(ctx, nil)
+}
+
+// MihomoBuildPatch 与 MihomoBuild 相同,只是把 profilePatch 逐层盖在档案上再装配。
+//
+// 用途和 sing-box 那条的 BuildPatch 一样:auto_redirect 在 nftables 那层起不来时,关掉它重新
+// 生成一份纯 tun 的配置再起一次(上游 system/deploy.mjs 的降级)。不能只删配置里的那个键 ——
+// 排除表、DNS 改写、入口旁路都跟着 auto_redirect 变,必须整份重新装配。
+func (g *Generator) MihomoBuildPatch(ctx context.Context, profilePatch map[string]any) (*mihomo.BuildResult, error) {
+	return g.mihomoBuild(ctx, profilePatch)
+}
+
+func (g *Generator) mihomoBuild(ctx context.Context, profilePatch map[string]any) (*mihomo.BuildResult, error) {
 	if g.d.Compiler == nil || g.converter == nil {
 		return nil, fmt.Errorf("mihomo 装配没有配置完整(缺少 core 编译或数据目录)")
 	}
 	prof, err := g.d.Profiles.Get(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if len(profilePatch) > 0 {
+		// 先拷一层再盖:Get 回来的可能是存储里那份,原地改会把降级用的 tun.autoRedirect=false
+		// 写回用户的档案(下次正常部署就没有 auto_redirect 了)。sing-box 那条同样先拷再盖。
+		p := make(map[string]any, len(prof))
+		for k, v := range prof {
+			p[k] = v
+		}
+		singbox.MergePatch(p, profilePatch)
+		prof = p
 	}
 	groups, err := g.d.Groups.Groups(ctx)
 	if err != nil {

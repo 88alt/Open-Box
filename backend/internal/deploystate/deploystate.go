@@ -9,6 +9,8 @@ package deploystate
 import (
 	"context"
 	"log/slog"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
@@ -35,7 +37,19 @@ type Service struct {
 	Store *store.Store
 	// Deploy 做一次完整部署(singbox.Deployer.Deploy 满足)。
 	Deploy func(ctx context.Context) singbox.DeployResult
-	Now    func() time.Time
+	// DisableAutostart 是后台盯防发现「确认在跑之后又崩了并回滚」时关掉开机自启
+	// (上游 api/deploy-runner.mjs 的 disableService)。nil = 不管。
+	DisableAutostart func(ctx context.Context) error
+	Now              func() time.Time
+
+	// serial 是部署代次:后台盯防回来时若已经有新的部署开始,就不再改状态
+	// (上游 deploy-runner 的 serial / isStale)。
+	serial atomic.Int64
+	// watchID / watchCancel 是正在跑的那次后台盯防(见 Invalidate)。
+	watchMu     sync.Mutex
+	watchSeq    int64
+	watchID     int64
+	watchCancel context.CancelFunc
 }
 
 func (s *Service) now() time.Time {
@@ -65,25 +79,89 @@ func (s *Service) State() (State, error) {
 
 // Run 做一次部署并记下结果。「已有部署在进行」那种什么都没做的结果不记(正在进行的那次结束时会记)。
 // 记录失败只写日志,不影响返回的部署结果:系统已经变了,调用方必须拿到真实结果。
+//
+// 成功之后还有一件后台的事:部署流程会给出 Watch(上游 deploy.mjs 的 lateCrashWatch),确认在跑之后
+// 再盯一阵 —— post-start 排在 DNS 解析之后,节点域名走超时时 nft 那步能拖到第 5 秒才崩。崩了就在
+// 后台降级或回滚,把结果写回部署状态,失败时再关掉开机自启。
 func (s *Service) Run(ctx context.Context) singbox.DeployResult {
+	serial := s.serial.Add(1)
 	res := s.Deploy(ctx)
 	if res.Busy {
 		return res
 	}
-	msg := res.Message
+	s.save(res.OK, res.Stage, res.Message, res.BadTags)
+	if res.OK && res.Watch != nil {
+		watch := res.Watch
+		// 请求断开不能把后台盯防一起停掉:它要盯的正是「内核晚崩了」这件事。
+		// 但「用户手动停了内核」要能把它停掉 —— 那是 Invalidate 的事。
+		bg, cancel := context.WithCancel(context.WithoutCancel(ctx))
+		id := s.setWatchCancel(cancel)
+		go func() {
+			defer func() {
+				cancel()
+				s.clearWatchCancel(id)
+			}()
+			out := watch(bg)
+			if out == nil || s.serial.Load() != serial {
+				return
+			}
+			s.save(out.OK, out.Stage, out.Message, out.BadTags)
+			if !out.OK && s.DisableAutostart != nil {
+				if err := s.DisableAutostart(bg); err != nil {
+					slog.Warn("后台盯防回滚后关开机自启失败", "error", err)
+				}
+			}
+		}()
+	}
+	return res
+}
+
+// Invalidate 作废正在跑的后台盯防:用户手动停了内核(或做了别的让「这次部署」不再成立的事)。
+//
+// 不做这一步的话,盯防会把「内核没在跑」当成晚崩,回滚一次并把最近一次部署状态改成失败
+// —— 用户自己停的,却被记成部署失败。代次 +1 让已经跑完的结论也不再写回状态。
+func (s *Service) Invalidate() {
+	s.serial.Add(1)
+	s.watchMu.Lock()
+	cancel := s.watchCancel
+	s.watchCancel = nil
+	s.watchMu.Unlock()
+	if cancel != nil {
+		cancel()
+	}
+}
+
+func (s *Service) setWatchCancel(cancel context.CancelFunc) int64 {
+	s.watchMu.Lock()
+	defer s.watchMu.Unlock()
+	s.watchSeq++
+	s.watchID = s.watchSeq
+	s.watchCancel = cancel
+	return s.watchID
+}
+
+// clearWatchCancel 只清自己那一个,免得把后一次部署的盯防取消函数清掉。
+func (s *Service) clearWatchCancel(id int64) {
+	s.watchMu.Lock()
+	defer s.watchMu.Unlock()
+	if s.watchID == id {
+		s.watchCancel = nil
+	}
+}
+
+// save 把一次结果写进状态文件(超长消息截断)。
+func (s *Service) save(ok bool, stage, msg string, badTags []string) {
 	if r := []rune(msg); len(r) > maxMsgLen {
 		msg = string(r[:maxMsgLen]) + "…"
 	}
-	bad := res.BadTags
-	if bad == nil {
-		bad = []string{}
+	if badTags == nil {
+		badTags = []string{}
 	}
-	st := State{Stage: res.Stage, Message: msg, At: s.now().UnixMilli(), BadTags: bad}
-	if res.OK {
+	st := State{Stage: stage, Message: msg, At: s.now().UnixMilli(), BadTags: badTags}
+	if ok {
 		st.Stage = singbox.StageRunning
 	}
 	if err := s.Store.Save(fileName, st); err != nil {
 		slog.Warn("记录部署结果失败", "error", err)
 	}
-	return res
 }

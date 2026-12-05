@@ -251,6 +251,9 @@ type Override struct {
 	// RuleLists 非 nil:传给 core 的 ruleLists(规则集链接编出了域名 / IP 哪几份),core 据此决定引用哪几份 .srs。
 	// 不传时 core 对每个链接只引用 list-<hash> 一份。
 	RuleLists map[string]ListShape
+	// ProfilePatch 非 nil:先盖在档案上再交给 core(部署降级用,比如 {"tun": {"autoRedirect": false}})。
+	// 只能改标量 / 整块替换,DNS 过滤、节点、订阅这些照常从档案取。
+	ProfilePatch map[string]any
 }
 
 // PreviewOverride 把一份预览出来的节点(还没保存的订阅)变成 Override。
@@ -336,6 +339,7 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 	for k, v := range prof {
 		p[k] = v
 	}
+	MergePatch(p, o.profilePatch())
 	p["clashApiSecret"] = secret
 	var filterArt map[string]any
 	var filterKey string
@@ -501,4 +505,37 @@ func cfgAutoRedirect(cfg map[string]any) bool {
 		return on
 	}
 	return false
+}
+
+// profilePatch 是 Override 上要盖进档案的那几项;没有 Override 时为空。
+func (o *Override) profilePatch() map[string]any {
+	if o == nil {
+		return nil
+	}
+	return o.ProfilePatch
+}
+
+// MergePatch 把 patch 逐层盖进 dst(只处理 map[string]any 这一层嵌套;整块替换也行)。
+// 例如 {"tun": {"autoRedirect": false}} 只改 tun 的那个键,不会把 tun 的其它设置抹掉。
+//
+// 导出是因为 auto_redirect 降级要重新生成配置,kernelgen 那条(mihomo.yaml)也得按同一规则盖补丁
+// —— 两份配置的 tun 段是同一个形状,没必要各写一份合并逻辑。
+func MergePatch(dst, patch map[string]any) {
+	for k, v := range patch {
+		sub, ok := v.(map[string]any)
+		if !ok {
+			dst[k] = v
+			continue
+		}
+		cur, ok := dst[k].(map[string]any)
+		if !ok {
+			cur = map[string]any{}
+		}
+		merged := make(map[string]any, len(cur)+len(sub))
+		for kk, vv := range cur {
+			merged[kk] = vv
+		}
+		MergePatch(merged, sub)
+		dst[k] = merged
+	}
 }

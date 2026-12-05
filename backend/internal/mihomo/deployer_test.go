@@ -28,6 +28,14 @@ type fakeSvc struct {
 	failAction string
 	// afterStart 在 start/restart 成功后被调用(用来模拟内核起来 / 起不来)
 	afterStart func()
+	// dieAfterStart:起来了立刻又没(procd 拉起后崩掉的样子)—— 状态照样要报「没在跑」。
+	dieAfterStart bool
+}
+
+func (f *fakeSvc) setDie(v bool) {
+	f.mu.Lock()
+	f.dieAfterStart = v
+	f.mu.Unlock()
 }
 
 func (f *fakeSvc) Status(context.Context, string) (system.ServiceInfo, error) {
@@ -42,7 +50,7 @@ func (f *fakeSvc) Do(_ context.Context, _, action string) (system.ActionResult, 
 	fail := action == f.failAction
 	after := f.afterStart
 	if !fail && (action == "start" || action == "restart") {
-		f.running = true
+		f.running = !f.dieAfterStart
 	} else if !fail && action == "stop" {
 		f.running = false
 	}
@@ -119,6 +127,8 @@ func newDep(t *testing.T, svc *fakeSvc, res *BuildResult) *Deployer {
 		HealthTimeout: 80 * time.Millisecond,
 		StableFor:     5 * time.Millisecond,
 		Poll:          5 * time.Millisecond,
+		// 「看两眼」的间隔也调小,否则每个用例白等 3 秒
+		VerifySettle: 5 * time.Millisecond,
 	}
 }
 
@@ -233,6 +243,116 @@ func TestMihomoDeployVerifyFailsRollsBack(t *testing.T) {
 	}
 	if st, _ := svc.Status(context.Background(), "mihomo"); st.Running {
 		t.Fatal("回滚到直连后内核应当停下")
+	}
+}
+
+// fakeLog 是一份会增长的 syslog:内核每崩一次就多一行,标记之后才看得到新的 FATAL。
+type fakeLog struct {
+	mu    sync.Mutex
+	lines []string
+}
+
+func (l *fakeLog) add(line string) {
+	l.mu.Lock()
+	l.lines = append(l.lines, line)
+	l.mu.Unlock()
+}
+
+func (l *fakeLog) get(context.Context) []string {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return append([]string{}, l.lines...)
+}
+
+// testResultTun 是一份带 tun 段的配置(auto_redirect 按参数)。
+func testResultTun(addr, secret string, autoRedirect bool) *BuildResult {
+	m := NewOrdered()
+	m.Set("external-controller", addr)
+	m.Set("secret", secret)
+	m.Set("mode", "rule")
+	tun := NewOrdered()
+	tun.Set("enable", true)
+	tun.Set("auto-redirect", autoRedirect)
+	m.Set("tun", tun)
+	return &BuildResult{Config: m}
+}
+
+// 起不来的原因要写进提示里(上游 crashMessage):只报「内核启动后未在运行」用户没法排查。
+func TestMihomoDeployReportsKernelFatal(t *testing.T) {
+	_, addr := fakeController(t, "s")
+	log := &fakeLog{}
+	svc := &fakeSvc{running: true, dieAfterStart: true}
+	pid := 300
+	svc.afterStart = func() {
+		// 每次崩都是新进程,syslog 里多一行(sing-tun 把 tun 的错误原话写在 msg 里)
+		pid++
+		log.add(`Fri Dec  4 21:35:08 2026 daemon.err mihomo[` + strconv.Itoa(pid) +
+			`]: time="2026-12-04T21:35:08Z" level=fatal msg="Start TUN listening error: configure tun interface: device or resource busy"`)
+	}
+	d := newDep(t, svc, testResult(addr, "s"))
+	d.KernelLog = log.get
+
+	res := d.Deploy(context.Background())
+	if res.OK || res.Stage != MihomoStageVerify || !res.RolledBack {
+		t.Fatalf("%+v", res)
+	}
+	if !strings.Contains(res.Message, "configure tun interface") {
+		t.Fatalf("提示里要有内核原话:%s", res.Message)
+	}
+	if !strings.Contains(res.Message, "已恢复直连") {
+		t.Fatalf("提示里要有回滚结果:%s", res.Message)
+	}
+	// 起 tun 撞旧状态:原样再起一次(restart → restart),第二次还不行就回滚
+	if c := svc.callList(); c != "restart,restart,stop" {
+		t.Fatalf("调用序列:%s", c)
+	}
+}
+
+// auto_redirect 在 nftables 那层起不来:关掉它重新生成配置、按纯 tun 再起一次。
+func TestMihomoDeployAutoRedirectFallsBackToTun(t *testing.T) {
+	_, addr := fakeController(t, "s")
+	log := &fakeLog{}
+	svc := &fakeSvc{running: true, dieAfterStart: true}
+	pid := 300
+	svc.afterStart = func() {
+		pid++
+		log.add(`Fri Dec  4 21:35:08 2026 daemon.err mihomo[` + strconv.Itoa(pid) +
+			`]: time="2026-12-04T21:35:08Z" level=fatal msg="Start TUN listening error: auto redirect: set route: no buffer space available"`)
+	}
+	d := newDep(t, svc, testResultTun(addr, "s", true))
+	d.KernelLog = log.get
+	rebuilt := 0
+	d.Rebuild = func(_ context.Context, patch map[string]any) (*BuildResult, error) {
+		rebuilt++
+		if got := patch["tun"].(map[string]any)["autoRedirect"]; got != false {
+			t.Fatalf("降级补丁要关掉 auto_redirect,得到 %v", got)
+		}
+		// 换成纯 tun 之后能起来:不再崩,也不再写新日志
+		svc.setDie(false)
+		svc.afterStart = nil
+		return testResultTun(addr, "s", false), nil
+	}
+
+	res := d.Deploy(context.Background())
+	if !res.OK {
+		t.Fatalf("降级后起来了就该报成功:%+v", res)
+	}
+	if rebuilt != 1 {
+		t.Fatalf("只该降级一次,实际 %d 次", rebuilt)
+	}
+	if !strings.Contains(res.Message, "纯 tun") {
+		t.Fatalf("提示里要说明已降级:%s", res.Message)
+	}
+	// 落盘的是降级后的配置,而且 .prev 还是这次部署之前那份
+	text, err := os.ReadFile(d.Paths.Config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(text), "auto-redirect: false") {
+		t.Fatalf("落盘的该是纯 tun 配置:%s", text)
+	}
+	if res.Watch == nil {
+		t.Fatal("部署成功后该交出后台盯防")
 	}
 }
 

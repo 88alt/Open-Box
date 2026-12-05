@@ -290,6 +290,17 @@ type ListedBuilder struct {
 // 所以这里把失败的 tag 补成「空形状」:core 看到 has=true 但 domain / ip 都为 false,
 // 两份都不引用,内核照常起来;哪几条没生效由 Built.ListIssues 带给用户看。
 func (b ListedBuilder) Build(ctx context.Context) (*Built, error) {
+	return b.build(ctx, nil)
+}
+
+// BuildPatch 与 Build 相同,只是把 profilePatch 盖在档案上再生成配置。
+// 给「auto_redirect 起不来、关掉它重新生成一份纯 tun 配置」用(上游 deploy.mjs 的 rebuild):
+// 不能只把字段删掉 —— 排除表、DNS 改写、入口旁路都跟着变,所以整份重新生成。
+func (b ListedBuilder) BuildPatch(ctx context.Context, profilePatch map[string]any) (*Built, error) {
+	return b.build(ctx, profilePatch)
+}
+
+func (b ListedBuilder) build(ctx context.Context, profilePatch map[string]any) (*Built, error) {
 	urls, err := b.Gen.RuleListURLs(ctx)
 	if err != nil {
 		return nil, err
@@ -308,7 +319,7 @@ func (b ListedBuilder) Build(ctx context.Context) (*Built, error) {
 			shapes[is.Tag] = ListShape{Domain: false, IP: false}
 		}
 	}
-	built, err := b.Gen.BuildWith(ctx, &Override{RuleLists: shapes})
+	built, err := b.Gen.BuildWith(ctx, &Override{RuleLists: shapes, ProfilePatch: profilePatch})
 	if err != nil {
 		return nil, err
 	}

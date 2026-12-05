@@ -44,6 +44,9 @@ type Deps struct {
 	CoreService string
 	// Exclusive 在部署的锁里执行 fn;部署在进行时不执行 fn,返回 ErrBusy。为空 = 不互斥(测试用)。
 	Exclusive func(fn func() error) error
+	// Invalidate 作废上一次部署的后台盯防(为空 = 不管)。手动回滚到这里之后,盯防不该再
+	// 把「内核被我停了」当成晚崩去回滚一次、还把最近一次部署状态改成失败。
+	Invalidate func()
 }
 
 // Failure 是一步失败的说明。
@@ -115,7 +118,14 @@ func (d Deps) run(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), budget)
 	defer cancel()
 	var res Result
-	exec := func() error { res = d.Run(ctx); return nil }
+	exec := func() error {
+		// 进到互斥区里再作废盯防:锁外的情形(ErrBusy)什么都不做,让用户先等部署结束。
+		if d.Invalidate != nil {
+			d.Invalidate()
+		}
+		res = d.Run(ctx)
+		return nil
+	}
 	var err error
 	if d.Exclusive != nil {
 		err = d.Exclusive(exec)

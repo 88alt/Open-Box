@@ -85,6 +85,34 @@ func TestLongMessageTruncated(t *testing.T) {
 	}
 }
 
+// 后台盯防:晚崩的结果要写回状态,但「用户手动停了内核」之后就作废。
+func TestWatchResultIsRecordedAndInvalidateCancelsIt(t *testing.T) {
+	s, _ := newSvc(t, singbox.DeployResult{OK: true, Stage: singbox.StageRunning, Message: "已应用并正常运行"})
+
+	// 盯防跑起来、卡在「等一段时间」上,直到 ctx 被取消
+	started := make(chan struct{})
+	s.Deploy = func(context.Context) singbox.DeployResult {
+		return singbox.DeployResult{OK: true, Stage: singbox.StageRunning, Message: "已应用并正常运行",
+			Watch: func(ctx context.Context) *singbox.DeployResult {
+				close(started)
+				<-ctx.Done() // Invalidate 会取消它 —— 之后不该再写状态
+				return &singbox.DeployResult{Stage: singbox.StageVerify, Message: "内核启动后未在运行,已恢复直连"}
+			}}
+	}
+	s.Run(context.Background())
+	<-started
+	s.Invalidate()
+
+	// 等一下让 goroutine 走完(它不会写状态,因为 ctx 被取消、且代次已变)
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		if st, _ := s.State(); st.Message != "已应用并正常运行" {
+			t.Fatalf("手动停了内核,状态不该被改写成失败: %+v", st)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
 func TestPersistsAcrossInstancesAndCorruptFileIsAnError(t *testing.T) {
 	s, dir := newSvc(t, singbox.DeployResult{OK: true, Stage: singbox.StageRunning, Message: "ok"})
 	s.Run(context.Background())

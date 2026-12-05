@@ -72,13 +72,29 @@ func (d *Deployer) Deploy(ctx context.Context) singbox.DeployResult {
 				Message: "当前路由器内核是 mihomo,但这条构建没有配置 mihomo 部署流程,没有改动"}
 		}
 		r := d.Mihomo.Deploy(ctx)
-		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags, RolledBack: r.RolledBack, Busy: r.Busy})
+		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags,
+			RolledBack: r.RolledBack, Busy: r.Busy, Watch: watchOf(r.Watch)})
 	}
 	if d.SingBox == nil {
 		return singbox.DeployResult{Stage: singbox.StageError, BadTags: []string{},
 			Message: "当前路由器内核是 sing-box,但这条构建没有配置 sing-box 部署流程,没有改动"}
 	}
 	return d.settle(d.SingBox(ctx))
+}
+
+// watchOf 把 mihomo 那条的盯防结果翻成统一的形状。两条流程各返回自己包里的 DeployResult,
+// 内容同形但类型不同,这里转一手(只在后台跑一次,开销可以忽略)。
+func watchOf(w func(ctx context.Context) *mihomo.DeployResult) func(ctx context.Context) *singbox.DeployResult {
+	if w == nil {
+		return nil
+	}
+	return func(ctx context.Context) *singbox.DeployResult {
+		r := w(ctx)
+		if r == nil {
+			return nil
+		}
+		return &singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags}
+	}
 }
 
 // settle 是部署流水线的收尾(上游 api/deploy-runner.mjs):失败时按「回滚过的阶段、或内核

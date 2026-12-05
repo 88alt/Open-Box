@@ -20,3 +20,11 @@ func (b MihomoBuilder) BuildMihomo(ctx context.Context) (*mihomo.BuildResult, er
 	}
 	return b.Gen.MihomoBuild(ctx)
 }
+
+// BuildMihomoPatch 按改过的档案重新装配(部署降级成纯 tun 时用,与 sing-box 那条的 BuildPatch 同义)。
+func (b MihomoBuilder) BuildMihomoPatch(ctx context.Context, profilePatch map[string]any) (*mihomo.BuildResult, error) {
+	if b.Gen == nil {
+		return nil, fmt.Errorf("没有 Mihomo 配置生成器")
+	}
+	return b.Gen.MihomoBuildPatch(ctx, profilePatch)
+}

@@ -21,8 +21,10 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
@@ -47,6 +49,10 @@ type DeployResult struct {
 	RolledBack bool `json:"rolledBack,omitempty"`
 	// Busy:已有一次部署在进行,这次什么都没做(不进响应;HTTP 层据此回 409,也不记成「最近一次部署」)。
 	Busy bool `json:"-"`
+	// Watch 是「确认在跑之后继续盯一阵」的那段(上游 deploy.mjs 的 lateCrashWatch):
+	// 崩了就在后台降级 / 回滚,返回那次的结果;一直正常返回 nil。nil = 不盯。
+	// 只在内存里传给部署状态那层,不进 HTTP 响应。
+	Watch func(ctx context.Context) *DeployResult `json:"-"`
 }
 
 // Builder 生成配置(*Generator 满足)。
@@ -112,12 +118,21 @@ type Deployer struct {
 	// 重启前记一个标记,重启后失败时只认标记之后新进程留下的 FATAL,把原话放进失败提示(上游 deploy.mjs 的
 	// readLastKernelFatal),并据它决定要不要原样再起一次(见 kernelfatal.go)。nil = 不读,行为与以前一致。
 	KernelLog func(ctx context.Context) []string
+	// Rebuild 按改过的档案重新生成一份配置,profilePatch 是要盖上去的那几项
+	// (auto_redirect 起不来时用 map{"tun": {"autoRedirect": false}} 降级成纯 tun,上游 deploy.mjs 的 rebuild)。
+	// nil = 不降级,按普通崩溃回滚。
+	Rebuild func(ctx context.Context, profilePatch map[string]any) (*Built, error)
 
 	HealthTimeout time.Duration
 	StableFor     time.Duration
 	Poll          time.Duration
+	// VerifySettle 是「看第二眼」之前的等待,默认 3 秒(上游 VERIFY_SETTLE_MS)。测试里调小。
+	VerifySettle time.Duration
 
 	mu sync.Mutex
+	// gen 是部署代次:后台盯防据此判断「已经有新的部署开始了」(上游 deploy-runner 的 serial);
+	// 新一代开始就什么都不做,免得它拿旧配置去回滚一次刚部署好的内核。
+	gen atomic.Int64
 }
 
 func (d *Deployer) configPath() string {
@@ -173,6 +188,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	if d.Build == nil || d.Service == nil || d.ConfigDir == "" || d.ServiceName == "" {
 		return fail(StageError, "部署没有配置完整(缺少配置生成、服务管理或目录)", nil)
 	}
+	d.gen.Add(1) // 新一代部署开始:上一代的后台盯防据此停手
 
 	// 0. 当前路由器选中的内核不是 sing-box 时,这条流程（写 config.json、重启、按 sing-box 的控制接口
 	// 做健康检查）一定跑不通:配置文件名、控制接口地址和密钥都不一样。拒绝比「重启一次再回滚」安全,
@@ -306,35 +322,72 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		return d.toDirect(actx, StageStart, msg)
 	}
 
-	// 4. 重启内核,确认在跑。上游 deploy.mjs 第 8~9 步:重启前记日志标记,失败后读新进程的 FATAL;
-	// 起 tun 撞旧状态、nft 缓冲区满这两类错误原样再起一次,别的才回滚到直连。
+	// 4. 重启内核并确认它真的在跑(上游 deploy.mjs 第 8~9 步):重启前记日志标记;起完看两眼
+	// (立刻、3 秒后),而不是一眼 —— procd 会把崩掉的内核立刻拉起来形成死循环,只看第一眼正好撞上
+	// 「刚起来还没死」的那一瞬;崩了读新进程的 FATAL,按它决定原样再起一次 / 降级纯 tun / 回滚。
 	action := "start"
 	if before.Running {
 		action = "restart"
 	}
-	retry := startRetry{autoRedirect: autoRedirectOf(built.Config)}
+	autoRedirect := autoRedirectOf(built.Config)
+	fallbackTried := false
+	warning := ""
+	retry := startRetry{autoRedirect: autoRedirect}
+	var logMark logMark
 	for {
-		mark := d.kernelLogMark(actx)
+		logMark = d.kernelLogMark(actx)
 		res, err := d.Service.Do(actx, d.ServiceName, action)
 		if err != nil || !res.OK {
 			return d.toDirect(actx, StageStart, "内核"+actionName(action)+"失败:"+describe(res, err))
 		}
-		herr := d.waitHealthy(actx, built.Config)
-		if herr == nil {
+		crashed := false
+		for _, wait := range []time.Duration{0, d.verifySettle()} {
+			if wait > 0 && !sleep(actx, wait) {
+				return d.crashResult(actx, StageVerify, "")
+			}
+			// 读不到状态按没在跑处理(上游 serviceStatus 在命令失败时也返回 running:false)
+			if st, serr := d.Service.Status(actx, d.ServiceName); serr != nil || !st.Running {
+				crashed = true
+				break
+			}
+		}
+		var herr error
+		if !crashed {
+			// 进程在跑,再确认控制接口答话(比上游多这一道:内核活着但控制接口没起来时也能早点发现)
+			herr = d.waitHealthy(actx, built.Config)
+			crashed = herr != nil
+		}
+		if !crashed {
 			break
 		}
-		fatal := d.lastKernelFatal(actx, mark)
+		fatal := d.lastKernelFatal(actx, logMark)
 		if wait, again := retry.next(fatal); again {
 			if !sleep(actx, wait) {
-				return d.toDirectCrash(actx, StageVerify, fatal)
+				return d.crashResult(actx, StageVerify, fatal)
 			}
 			action = "restart"
 			continue
 		}
-		if fatal != "" {
-			return d.toDirectCrash(actx, StageVerify, fatal)
+		// auto_redirect 在 nftables 那层起不来:关掉它重新生成配置,按纯 tun 再起一次(只试一次)。
+		// 只删字段不行 —— 排除表、DNS 改写、入口旁路都跟着变,所以整份重新生成。
+		if autoRedirect && !fallbackTried && d.Rebuild != nil && autoRedirectFatal.MatchString(fatal) {
+			if nb, berr := d.Rebuild(actx, map[string]any{"tun": map[string]any{"autoRedirect": false}}); berr == nil {
+				if aerr := d.applyRebuilt(actx, nb); aerr == nil {
+					fallbackTried, autoRedirect, built = true, false, nb
+					warning = kernelwatch.FallbackWarning(fatal)
+					action = "restart"
+					continue
+				}
+			}
 		}
-		return d.toDirect(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+herr.Error())
+		if fatal != "" {
+			return d.crashResult(actx, StageVerify, fatal)
+		}
+		if herr != nil {
+			return d.toDirect(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+herr.Error())
+		}
+		// 进程没在跑、又没留下 FATAL(被杀 / OOM):上游那句「内核启动后未在运行」
+		return d.crashResult(actx, StageVerify, "")
 	}
 	// 5. 部署成功 = 这台机器确实要用这个内核,打开它的开机自启。
 	// 上游就是这么做的(装完/部署后重启路由器内核自己回来),否则用户每次重启后
@@ -356,7 +409,8 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			}
 		}
 	}
-	return DeployResult{OK: true, Stage: StageRunning, Message: joinNote("已应用并正常运行", note), BadTags: []string{}}
+	watch := d.lateWatch(logMark, autoRedirect, fallbackTried)
+	return DeployResult{OK: true, Stage: StageRunning, Message: joinNote("已应用并正常运行", joinNote(warning, note)), BadTags: []string{}, Watch: watch}
 }
 
 // toDirect 回滚到直连(上游 system/deploy.mjs 的 rollbackToDirect):停内核 → 还原 DNS →
@@ -366,10 +420,12 @@ func (d *Deployer) toDirect(ctx context.Context, stage, reason string) DeployRes
 	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true, Message: reason + "," + d.rollbackSummary(ctx)}
 }
 
-// toDirectCrash 是内核起来后崩了、读到它的 FATAL 时的回滚:提示写成上游那句
-// 「内核启动后崩溃,<回滚结果>:<FATAL 原话>」,用户不用再去翻 logread。
-func (d *Deployer) toDirectCrash(ctx context.Context, stage, fatal string) DeployResult {
-	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true, Message: "内核启动后崩溃," + d.rollbackSummary(ctx) + ":" + fatal}
+// crashResult 是「内核起来又没了」的回滚。读到 FATAL 就按上游那句
+// 「内核启动后崩溃,<回滚结果>:<FATAL 原话>」写,用户不用再去翻 logread;
+// 没读到(被杀 / OOM 没留日志)就写「内核启动后未在运行,<回滚结果>」。
+func (d *Deployer) crashResult(ctx context.Context, stage, fatal string) DeployResult {
+	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true,
+		Message: kernelwatch.CrashMessage(fatal, d.rollbackSummary(ctx))}
 }
 
 // rollbackSummary 回滚到直连并返回附在提示后面的一句话。

@@ -112,7 +112,7 @@ func TestAutoRedirectOf(t *testing.T) {
 func TestDeployerKernelLogNil(t *testing.T) {
 	d := &Deployer{}
 	m := d.kernelLogMark(context.Background())
-	if m.last != "" || len(m.pids) != 0 {
+	if m.Last != "" || len(m.Pids) != 0 {
 		t.Fatalf("nil KernelLog should give an empty mark")
 	}
 	if got := d.lastKernelFatal(context.Background(), m); got != "" {

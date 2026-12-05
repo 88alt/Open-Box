@@ -52,6 +52,13 @@ type Deployer interface {
 	Run(ctx context.Context) singbox.DeployResult
 }
 
+// watchCanceller 是「有人手动动了内核,后台盯防的结论就别再写了」能做的事
+// (*deploystate.Service 满足)。停止内核时用它作废正在跑的那次盯防:
+// 不然盯防会把「用户自己停的」当成晚崩,回滚一次还把最近一次部署状态改成失败。
+type watchCanceller interface {
+	Invalidate()
+}
+
 // Deps 是本分组的依赖。
 type Deps struct {
 	Services    Controller
@@ -265,6 +272,12 @@ func (d Deps) action(w http.ResponseWriter, r *http.Request) {
 		if err := d.DNS.BeforeKernelStop(dctx); err != nil {
 			httpx.Error(w, http.StatusInternalServerError, "为安全起见没有"+actionVerb(action)+"内核: "+err.Error())
 			return
+		}
+	}
+	// 手动停内核:上一次部署的后台盯防到此作废(它会看到「没在跑」并当成晚崩去回滚)。
+	if action == "stop" {
+		if c, ok := d.Deploy.(watchCanceller); ok {
+			c.Invalidate()
 		}
 	}
 	res, err := d.Services.Do(r.Context(), d.CoreService, action)
