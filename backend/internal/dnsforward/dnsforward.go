@@ -4,7 +4,8 @@
 // 对齐上游 v0.1.462 的 Node 明文后端:
 //   - api/terminal-test.mjs:按**生效的转发计划**分三态——all → 交给内核;domains → 读转发清单
 //     (system/lan-probe.mjs 的 dnsmasqForwardFor)看这个域名在不在名单里;none → 直接问上游;
-//   - 计划本身来自接管状态文件(system.DNSTakeover.Status 的 Plan),不是「我们打算怎么配」。
+//   - 计划本身优先取部署元数据(config.meta.json 的 firstLayer.dnsForward,上游 terminal-test 读的就是它);
+//     老部署没有这份记录时退回接管状态文件(system.DNSTakeover.Status 的 Plan)。两者都不是「我们打算怎么配」。
 //
 // 拿不准就如实说拿不准:模式不是 dnsmasq、接管没生效、转发清单读不到,都不猜。
 package dnsforward
@@ -41,11 +42,28 @@ type Service struct {
 	ForwardConf func() (string, error)
 	// KernelAddr 是内核 DNS 入站的地址,接管文件里转发到它。
 	KernelAddr string
+	// Deployed 返回部署元数据里记下的转发判定(system.ReadForwardMeta:config.meta.json 的
+	// firstLayer.dnsMode / dnsForward),拿不到 ok=false。
+	//
+	// 上游 api/terminal-test.mjs 的 firstLayer 与 dnsForward 都读这份部署记录(「这次部署时怎么定的」),
+	// 不是此刻推算;给了它就以它为准。老部署没有这份记录(升级上来还没重新部署)时退回读接管现状。
+	Deployed func(ctx context.Context) (mode, plan string, ok bool)
 }
 
 // Plan 只回答「此刻生效的是哪种转发计划」:读不到 / 没接管返回 ok=false,不猜。
 func (s *Service) Plan(ctx context.Context) (string, bool) {
-	if s == nil || s.Mode == nil || s.Status == nil {
+	if s == nil {
+		return "", false
+	}
+	if s.Deployed != nil {
+		if mode, plan, ok := s.Deployed(ctx); ok {
+			if mode != "dnsmasq" {
+				return "", false
+			}
+			return plan, true
+		}
+	}
+	if s.Mode == nil || s.Status == nil {
 		return "", false
 	}
 	mode, err := s.Mode(ctx)

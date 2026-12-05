@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -213,7 +214,24 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	}
 	defer os.Remove(tmp)
 	if err := Check(ctx, d.Mihomo, tmp, d.Home, 0); err != nil {
-		return mihomoFail(MihomoStageValidate, err.Error(), nil)
+		var ce *CheckError
+		if !errors.As(err, &ce) {
+			// 不是「配置不合法」:找不到 mihomo、超时、跑不起来。照实说,不归因。
+			return mihomoFail(MihomoStageValidate, err.Error(), nil)
+		}
+		// 归因(与 sing-box 那条同两步,见 validate.go):先按完整配置定位内核报错说的是哪个节点 / 组;
+		// 定位不到才把配置按节点逐个探测一遍,把坏节点名字塞进 badTags。
+		raw := FirstLine(ce.Output)
+		cfg, perr := ParseYAML(text)
+		if perr != nil {
+			return mihomoFail(MihomoStageValidate, ce.Error(), nil)
+		}
+		desc := DescribeConfigError(raw, cfg, res.Nodes, res.Subscriptions, nil)
+		if !desc.Located {
+			bad, _ := AttributeBadNodes(ctx, d.Mihomo, d.Home, filepath.Dir(d.Paths.Config), cfg)
+			desc = DescribeConfigError(raw, cfg, res.Nodes, res.Subscriptions, bad)
+		}
+		return mihomoFail(MihomoStageValidate, "mihomo 校验未通过:"+desc.Message, desc.BadTags)
 	}
 
 	// 校验通过、还没动系统:排队或校验期间用户点了停止,就到这里为止(上游 deploy.mjs 第 3 步

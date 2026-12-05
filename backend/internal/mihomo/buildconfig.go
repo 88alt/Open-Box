@@ -121,6 +121,10 @@ type BuildResult struct {
 	Selections map[string]string
 	// Warnings 是装配时「跳过了什么」的说明(不让内核起不来,但也不能让用户以为全部生效)。
 	Warnings []string
+	// Nodes / Subscriptions 是这次装配用到的节点与订阅:校验失败时 DescribeConfigError 用它们把
+	// 内核的编号报错说成「节点「X」，订阅「Y」，原名「Z」」(与 singbox.Built 的同名字段同义)。
+	Nodes         []map[string]any `json:"-"`
+	Subscriptions []map[string]any `json:"-"`
 }
 
 // BuildConfig 对应上游 di:装配整份配置。
@@ -547,6 +551,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		Monitoring: nil, NodeDirectResolution: nodeDirect, Providers: providers,
 		Selections: cloneSelections(model.First),
 		Warnings:   warnings,
+		Nodes:      in.Nodes, Subscriptions: in.Subscriptions,
 	}, nil
 }
 

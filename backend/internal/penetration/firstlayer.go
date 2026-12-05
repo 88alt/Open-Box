@@ -40,13 +40,17 @@ type EntryMode struct {
 	DirectAnswer bool     `json:"directAnswer,omitempty"`
 }
 
-// NewFirstLayer 把已部署配置、档案和 dnsmasq 接管状态接成 Service.FirstLayer。
+// NewFirstLayer 把已部署配置、档案和 DNS 转发判定接成 Service.FirstLayer。
 // config 用 routetest.ReadDeployedConfigFor,两个内核都返回推算形状。
+//
+// forward 给出「这次部署时 DNS 转发是怎么定的」(plan / reason,上游读 config.meta.json 的
+// firstLayer.dnsForward / dnsForwardReason);拿不到(老部署没有部署记录、接管没生效)时 ok=false,
+// 这时只能按现状说「拿不准」,不猜。
 func NewFirstLayer(
 	config func() (map[string]any, error),
 	profile func(context.Context) (map[string]any, error),
 	mode func(context.Context) (string, error),
-	plan func(context.Context) (string, bool),
+	forward func(context.Context) (plan, reason string, ok bool),
 ) func(context.Context) *FirstLayer {
 	return func(ctx context.Context) *FirstLayer {
 		cfg, err := config()
@@ -73,9 +77,9 @@ func NewFirstLayer(
 		}
 		if m != "dnsmasq" {
 			out.DNSForward, out.DNSForwardReason = "none", "dns.mode 不是 dnsmasq"
-		} else if plan != nil {
-			if p, ok := plan(ctx); ok {
-				out.DNSForward, out.DNSForwardReason = p, "dnsmasq 接管已生效"
+		} else if forward != nil {
+			if p, why, ok := forward(ctx); ok {
+				out.DNSForward, out.DNSForwardReason = p, why
 			} else {
 				out.DNSForwardReason = "dnsmasq 接管没有生效(或 dnsmasq 还有别的全局上游),查询不一定交给内核"
 			}

@@ -279,12 +279,15 @@ func (p *planTaker) ApplyWith(_ context.Context, in system.TakeoverInput) (syste
 	return p.res, p.err
 }
 
-func planOf(domains []string, sources []string) func(context.Context) (system.TakeoverInput, error) {
-	return func(context.Context) (system.TakeoverInput, error) {
-		return system.TakeoverInput{
-			Forward:        &system.TakeoverPlan{Mode: "domains", Domains: domains},
-			RewriteSources: sources,
-			QueryLog:       true,
+func planOf(domains []string, sources []string) func(context.Context) (PlanResult, error) {
+	return func(context.Context) (PlanResult, error) {
+		return PlanResult{
+			Input: system.TakeoverInput{
+				Forward:        &system.TakeoverPlan{Mode: "domains", Domains: domains},
+				RewriteSources: sources,
+				QueryLog:       true,
+			},
+			Planned: system.TakeoverPlan{Mode: "domains", Domains: domains},
 		}, nil
 	}
 }
@@ -326,8 +329,8 @@ func TestPlanOnlyForDnsmasqMode(t *testing.T) {
 
 func TestPlanFailureFallsBackToFullForward(t *testing.T) {
 	tk := &planTaker{}
-	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: func(context.Context) (system.TakeoverInput, error) {
-		return system.TakeoverInput{}, errors.New("算不出来")
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: func(context.Context) (PlanResult, error) {
+		return PlanResult{}, errors.New("算不出来")
 	}}
 	res, err := c.BeforeRestart(context.Background())
 	if err != nil {
@@ -349,5 +352,93 @@ func TestNoPlanSourceKeepsFullForward(t *testing.T) {
 	}
 	if len(tk.inputs) != 0 || tk.calls[0] != "sync-before-restart:dnsmasq" {
 		t.Fatalf("没有计划来源时应全量转发:%v / %+v", tk.calls, tk.inputs)
+	}
+}
+
+// ---- 部署元数据:记下实际执行的那份计划(上游 dnsForwardMeta) ----
+
+type recordCall struct {
+	mode             string
+	planned, applied system.TakeoverPlan
+}
+
+func recorder(calls *[]recordCall) func(context.Context, string, system.TakeoverPlan, system.TakeoverPlan) error {
+	return func(_ context.Context, mode string, planned, applied system.TakeoverPlan) error {
+		*calls = append(*calls, recordCall{mode: mode, planned: planned, applied: applied})
+		return nil
+	}
+}
+
+func TestRecordWritesPlannedAndApplied(t *testing.T) {
+	tk := &planTaker{res: system.TakeoverResult{Changed: true, Effective: system.TakeoverPlan{Mode: "domains", Domains: []string{"a.com"}}}}
+	var calls []recordCall
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: planOf([]string{"a.com"}, nil), Record: recorder(&calls)}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != 1 || calls[0].mode != "dnsmasq" {
+		t.Fatalf("记录:%+v", calls)
+	}
+	if calls[0].planned.Mode != "domains" || calls[0].applied.Mode != "domains" || len(calls[0].applied.Domains) != 1 {
+		t.Fatalf("计划 / 实际:%+v", calls[0])
+	}
+}
+
+func TestRecordUsesEffectiveWhenDegraded(t *testing.T) {
+	// 接管应用时把计划降级成 all(名单写不进 dnsmasq / 路由器没有可用上游):元数据必须记实际执行的
+	tk := &planTaker{res: system.TakeoverResult{Changed: true, Effective: system.TakeoverPlan{Mode: "all", Reason: "路由器自己没有可用的 DNS 上游"}}}
+	var calls []recordCall
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: planOf([]string{"a.com"}, nil), Record: recorder(&calls)}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != 1 || calls[0].applied.Mode != "all" || calls[0].applied.Reason == "" ||
+		len(calls[0].applied.Domains) != 0 || len(calls[0].applied.Expanded) != 0 || len(calls[0].applied.Superset) != 0 {
+		t.Fatalf("降级后:%+v", calls)
+	}
+	if calls[0].planned.Mode != "domains" {
+		t.Fatalf("计划阶段仍应是 domains:%+v", calls[0].planned)
+	}
+}
+
+func TestRecordOnFullForwardFallback(t *testing.T) {
+	// 没有计划来源 / 计划算不出来:实际执行的是全量转发,元数据记 all 并写明原因
+	for name, plan := range map[string]func(context.Context) (PlanResult, error){
+		"没有来源": nil,
+		"算不出来": func(context.Context) (PlanResult, error) { return PlanResult{}, errors.New("x") },
+	} {
+		tk := &planTaker{}
+		var calls []recordCall
+		c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: plan, Record: recorder(&calls)}
+		if _, err := c.BeforeRestart(context.Background()); err != nil {
+			t.Fatalf("%s:%v", name, err)
+		}
+		if len(calls) != 1 || calls[0].applied.Mode != "all" || calls[0].applied.Reason == "" {
+			t.Fatalf("%s:%+v", name, calls)
+		}
+	}
+}
+
+func TestRecordForNonDnsmasqModes(t *testing.T) {
+	tk := &planTaker{}
+	var calls []recordCall
+	c := &Coordinator{Taker: tk, Mode: mode("hijack", nil), Plan: planOf([]string{"a.com"}, nil), Record: recorder(&calls)}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	// 非 dnsmasq 模式也记:hijack → all 由 system.DNSForwardMeta 按 mode 算,这里只保证走到了
+	if len(calls) != 1 || calls[0].mode != "hijack" {
+		t.Fatalf("记录:%+v", calls)
+	}
+}
+
+func TestRecordFailureDoesNotFailDeploy(t *testing.T) {
+	tk := &planTaker{res: system.TakeoverResult{Changed: true}}
+	c := &Coordinator{Taker: tk, Mode: mode("dnsmasq", nil), Plan: planOf([]string{"a.com"}, nil),
+		Record: func(context.Context, string, system.TakeoverPlan, system.TakeoverPlan) error {
+			return errors.New("写不进去")
+		}}
+	if _, err := c.BeforeRestart(context.Background()); err != nil {
+		t.Fatalf("元数据写不成不该让部署失败:%v", err)
 	}
 }

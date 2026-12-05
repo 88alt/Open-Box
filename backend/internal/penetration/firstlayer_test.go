@@ -39,7 +39,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func() (map[string]any, error) { return cfg, nil },
 		func(context.Context) (map[string]any, error) { return profile, nil },
 		func(context.Context) (string, error) { return "hijack", nil },
-		func(context.Context) (string, bool) { return "all", true },
+		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
 	)(context.Background())
 	if fl == nil {
 		t.Fatal("firstLayer 不该为空")
@@ -58,7 +58,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func() (map[string]any, error) { return cfg, nil },
 		func(context.Context) (map[string]any, error) { return off, nil },
 		func(context.Context) (string, error) { return "dnsmasq", nil },
-		func(context.Context) (string, bool) { return "all", true },
+		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
 	)(context.Background())
 	if fl2.DNSForward != "all" || !strings.Contains(fl2.NativeBypass.Reason, "关闭") || fl2.FakeIP != nil || fl2.IPv6 != "off" {
 		t.Fatalf("%+v", fl2)

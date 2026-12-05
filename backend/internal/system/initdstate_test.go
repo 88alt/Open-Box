@@ -2,6 +2,7 @@ package system
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,8 +23,16 @@ func TestInitdDNSStatePrepareKeepsTakeoverFiles(t *testing.T) {
 			t.Fatalf("%s: %v", mode, err)
 		}
 		b, _ := os.ReadFile(filepath.Join(etc, initdMetaFile))
-		if !strings.Contains(string(b), `"dnsMode":"`+mode+`"`) {
+		// 元数据按上游的 JSON.stringify(…, null, 2) 缩进写;init 脚本用 `"dnsMode": *"…"` 匹配,两种都认
+		var meta map[string]any
+		if err := json.Unmarshal(b, &meta); err != nil {
+			t.Fatalf("config.meta.json 不是合法 JSON:%v(%s)", err, b)
+		}
+		if meta["dnsMode"] != mode {
 			t.Errorf("config.meta.json = %s", b)
+		}
+		if !strings.Contains(string(b), `"dnsMode": "`+mode+`"`) {
+			t.Errorf("init 脚本按 `\"dnsMode\": *\"…\"` 匹配,这份写法它认不出来:%s", b)
 		}
 		for _, n := range []string{"dnsmasq-takeover.txt", "dnsmasq-forward.conf", "dnsmasq-backup.txt"} {
 			if _, err := os.Stat(filepath.Join(data, n)); err != nil {

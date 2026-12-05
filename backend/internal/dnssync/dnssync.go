@@ -51,7 +51,12 @@ type Coordinator struct {
 	//
 	// 出错时协调器退回全量转发并记一条警告,不让这次部署失败:计划算不出来只是「少转发一份名单」,
 	// 而全量转发是今天一直在跑的行为,不会让局域网失去 DNS。
-	Plan func(ctx context.Context) (system.TakeoverInput, error)
+	Plan func(ctx context.Context) (PlanResult, error)
+
+	// Record 把这次对齐**实际执行**的转发计划写进部署元数据(上游 dnsForwardMeta → config.meta.json 的
+	// firstLayer);可为空。写不成只记一条警告,不让部署失败:元数据是「这次部署怎么定的」的记录,
+	// 写不进去只是少一条线索,不改系统状态。
+	Record func(ctx context.Context, mode string, planned, applied system.TakeoverPlan) error
 
 	// Wait 是内核起来后等它的 DNS 入站应答的上限(默认 20 秒),Poll 是重试间隔(默认 1 秒)。
 	Wait time.Duration
@@ -114,25 +119,84 @@ type Result struct {
 	Changed bool
 }
 
+// PlanResult 是 Coordinator.Plan 的返回。
+type PlanResult struct {
+	// Input 交给接管(Forward 是展开之后的那份)。
+	Input system.TakeoverInput
+	// Planned 是展开**之前**的那份计划(上游 dnsPlanned):元数据要分开记「计划阶段」与「实际执行」
+	// 两种形态——规则集要到部署时才展开,只看实际形态就说不清「本来打算只转发这几个域名」。
+	Planned system.TakeoverPlan
+}
+
 // apply 按 dns.mode 对齐系统。dnsmasq 模式且有计划来源时走 ApplyWith(上游 applyDnsTakeover 的 opts),
 // 否则走 Taker.Sync / SyncBeforeRestart(全量转发)。
 func (c *Coordinator) apply(ctx context.Context, mode string, beforeRestart bool) (bool, error) {
 	if mode == "dnsmasq" && c.Plan != nil {
 		if pt, ok := c.Taker.(PlanTaker); ok {
-			in, err := c.Plan(ctx)
+			pr, err := c.Plan(ctx)
 			if err != nil {
 				c.log().Warn("算不出 DNS 转发计划,退回全量转发", "error", err)
-			} else {
-				in.Mode = mode
-				res, aerr := pt.ApplyWith(ctx, in)
+				return c.applyFull(ctx, mode, beforeRestart, "算不出转发计划,只能全量转发")
+			}
+			pr.Input.Mode = mode
+			res, aerr := pt.ApplyWith(ctx, pr.Input)
+			if aerr != nil {
 				return res.Changed, aerr
 			}
+			c.record(ctx, mode, pr.Planned, effectivePlan(pr.Input.Forward, res))
+			return res.Changed, nil
 		}
 	}
+	return c.applyFull(ctx, mode, beforeRestart, "没有转发计划来源,全量转发")
+}
+
+// applyFull 是没有计划可用时的老口径:全部查询交给内核(上游 applyDnsTakeover 不带 forward 时的样子)。
+func (c *Coordinator) applyFull(ctx context.Context, mode string, beforeRestart bool, why string) (bool, error) {
+	var changed bool
+	var err error
 	if beforeRestart {
-		return c.Taker.SyncBeforeRestart(ctx, mode)
+		changed, err = c.Taker.SyncBeforeRestart(ctx, mode)
+	} else {
+		changed, err = c.Taker.Sync(ctx, mode)
 	}
-	return c.Taker.Sync(ctx, mode)
+	if err != nil {
+		return changed, err
+	}
+	applied := system.TakeoverPlan{}
+	if mode == "dnsmasq" {
+		applied = system.TakeoverPlan{Mode: system.PlanAll, Reason: why}
+	}
+	c.record(ctx, mode, applied, applied)
+	return changed, nil
+}
+
+// effectivePlan 取实际执行的那份计划:接管应用时可能把它降级(名单写不进 dnsmasq、路由器自己没有可用
+// 上游),这时以接管给的有效形态为准,并清掉展开记录(上游 `{ ...dnsForward, ...applied.effective,
+// expanded: [], superset: [] }`)。
+func effectivePlan(requested *system.TakeoverPlan, res system.TakeoverResult) system.TakeoverPlan {
+	applied := system.TakeoverPlan{}
+	if requested != nil {
+		applied = *requested
+	}
+	if res.Effective.Mode != "" && res.Effective.Mode != applied.Mode {
+		applied = res.Effective
+		applied.Expanded = nil
+		applied.Superset = nil
+	}
+	if applied.Mode == "" {
+		applied.Mode = system.PlanAll
+	}
+	return applied
+}
+
+// record 写部署元数据;失败只记日志。
+func (c *Coordinator) record(ctx context.Context, mode string, planned, applied system.TakeoverPlan) {
+	if c.Record == nil {
+		return
+	}
+	if err := c.Record(ctx, mode, planned, applied); err != nil {
+		c.log().Warn("写 DNS 转发元数据失败", "error", err)
+	}
 }
 
 // BeforeRestart 在配置落盘之后、重启内核之前调用 —— 上游 v0.1.462 system/deploy.mjs 第 5 步

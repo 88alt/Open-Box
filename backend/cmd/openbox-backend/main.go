@@ -781,10 +781,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
 		Log:   log,
 	}
+	initdDNS := &system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir}
 	if initKind == system.InitOpenWrt {
 		// OpenWrt 的内核服务脚本按这几个文件接管 / 还原 dnsmasq 的 uci 上游,见 system/initdstate.go
-		dnsSync.Prepare = (&system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir}).Prepare
+		dnsSync.Prepare = initdDNS.Prepare
 	}
+	// 部署元数据里记下这次实际执行的 DNS 转发判定(上游 dnsForwardMeta → config.meta.json 的 firstLayer)。
+	// 不分平台:服务脚本只有 OpenWrt 读它,但 terminal-test / penetration / 诊断包都要读,Debian 上也得有。
+	dnsSync.Record = initdDNS.RecordForward
 	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
 	coreDeploy := &deployHolder{}
 	serviceapi.Register(srv.Mux(), serviceapi.Deps{
@@ -1183,16 +1187,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	if mihomoCall != nil {
 		planCall := dnsplan.Call(mihomoCall)
-		dnsSync.Plan = func(ctx context.Context) (system.TakeoverInput, error) {
-			in := system.TakeoverInput{QueryLog: cfg.DNSQueryLog != ""}
+		dnsSync.Plan = func(ctx context.Context) (dnssync.PlanResult, error) {
+			out := dnssync.PlanResult{Input: system.TakeoverInput{QueryLog: cfg.DNSQueryLog != ""}}
 			prof, err := profileSvc.Get(ctx)
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			// 兜底站点集的名字(上游 normalizeRouting(profile.routing).fallback.name)
 			rawModel, err := planCall(ctx, "normalizeRouting", prof["routing"])
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			var rm struct {
 				Fallback struct {
@@ -1200,19 +1204,19 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				} `json:"fallback"`
 			}
 			if err := json.Unmarshal(rawModel, &rm); err != nil {
-				return in, fmt.Errorf("解析 normalizeRouting 的返回值失败: %w", err)
+				return out, fmt.Errorf("解析 normalizeRouting 的返回值失败: %w", err)
 			}
 			members, err := deployedPolicyMembers(rm.Fallback.Name)
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			groups, err := groupsSvc.Groups(ctx)
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			rawBuiltin, err := planCall(ctx, "builtinTags", groups)
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			// 此刻的选择:sing-box 问正在跑的内核,mihomo 用面板里存的那份(与两边装配配置时同源)
 			var selections map[string]any
@@ -1241,13 +1245,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			plan, err := dnsplan.Forward(ctx, planCall, prof["routing"], members, json.RawMessage(rawBuiltin), selections, rwDomains)
 			if err != nil {
-				return in, err
+				return out, err
 			}
 			plan = dnsplan.Filter(prof, plan)
-			plan = dnsForwardExpander.Expand(ctx, plan)
-			in.Forward = &plan
-			in.RewriteSources = rwSources
-			return in, nil
+			// 元数据要分开记「计划阶段」与「展开之后」两种形态(上游 dnsForwardMeta 的 dnsPlanned / dnsForward)
+			out.Planned = plan
+			expanded := dnsForwardExpander.Expand(ctx, plan)
+			out.Input.Forward = &expanded
+			out.Input.RewriteSources = rwSources
+			return out, nil
 		}
 	}
 	// v0.1.499 持久化:节点组改名后,把选中项快照里的旧组名迁到新组名。
@@ -1724,14 +1730,29 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 记账文件 terminal-net.json 是撤销用的,恢复出厂设置不删(见 factoryWipes)
 	// 当前内核:推算类接口(terminal-test 的 firstLayer、penetration)按它选已部署的配置文件
 	terminalProbe := system.RealTerminalProbe()
+	// 部署元数据里记的 DNS 转发判定(上游 terminal-test / penetration 读 config.meta.json 的 firstLayer):
+	// 它是「这次部署时怎么定的」的记录,不是此刻推算。老部署没有这份记录时,下面几处退回读接管现状。
+	deployedForward := func(ctx context.Context) (system.ForwardMeta, bool) {
+		return system.ReadForwardMeta(cfg.ConfigDir)
+	}
 	dnsFwd := &dnsforward.Service{
 		Mode: dnssync.ModeFromProfile(profileSvc.Get),
+		Deployed: func(ctx context.Context) (string, string, bool) {
+			m, ok := deployedForward(ctx)
+			return m.DNSMode, m.Forward, ok
+		},
 		Status: func(ctx context.Context) dnsforward.Status {
 			st := takeover.Status(ctx)
 			return dnsforward.Status{Applied: st.Applied, Plan: st.Plan, Competing: len(st.Competing)}
 		},
 		ForwardConf: func() (string, error) { return dnsforward.ReadConf(takeover.ForwardConfPath()) },
 		KernelAddr:  takeover.KernelAddress(),
+	}
+	deployedMode := func(ctx context.Context) (string, error) {
+		if m, ok := deployedForward(ctx); ok {
+			return m.DNSMode, nil
+		}
+		return dnsFwd.Mode(ctx)
 	}
 	terminaltestapi.Register(srv.Mux(), terminaltestapi.Deps{Capability: terminalProbe.Capability, Terminal: vterm, Prober: &nsprobe.Exec{}, Conntrack: &conntrack.Reader{}, DNSForward: dnsFwd.Describe,
 		// 探测前清 DNS 缓存:内核的答案按线路缓存,不清会拿上一条线路问出来的;dnsmasq 命中缓存时内核连这次
@@ -1751,7 +1772,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
 			return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
-		}, dnsFwd.Mode, dnsFwd.Plan),
+		}, deployedMode, dnsFwd.Plan),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
 			return kctl.Connections(ctx)
 		},
@@ -1799,7 +1820,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	penetrationConfig := func() (map[string]any, error) {
 		return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 	}
-	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, dnsFwd.Mode, dnsFwd.Plan)
+	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, deployedMode, func(ctx context.Context) (string, string, bool) {
+		if m, ok := deployedForward(ctx); ok {
+			return m.Forward, m.Reason, true
+		}
+		p, ok := dnsFwd.Plan(ctx)
+		if !ok {
+			return "", "", false
+		}
+		return p, "dnsmasq 接管已生效", true
+	})
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: penetrationConfig,
@@ -1938,7 +1968,18 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		KernelVersion: func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
 		ServiceStatus: svcCtl.Status,
 		Profile:       profileSvc.Get,
-		DNSHolders:    svcCtl.DetectDNSHolders,
+		ConfigMeta: func() (map[string]any, error) {
+			raw, err := os.ReadFile(filepath.Join(cfg.ConfigDir, "config.meta.json"))
+			if err != nil {
+				return nil, err
+			}
+			var m map[string]any
+			if err := json.Unmarshal(raw, &m); err != nil {
+				return nil, err
+			}
+			return m, nil
+		},
+		DNSHolders: svcCtl.DetectDNSHolders,
 	}})
 
 	// 系统时区:OpenWrt 走 uci + system reload,systemd 走 timedatectl;时区名单和 POSIX 时区串是内置的 IANA 数据

@@ -89,3 +89,43 @@ func TestDescribeDoesNotAskTakeoverWhenModeIsNotDnsmasq(t *testing.T) {
 		t.Fatal("模式不是 dnsmasq 就不用去查接管现状")
 	}
 }
+
+// ---- 部署元数据优先(上游 terminal-test 读 config.meta.json 的 firstLayer) ----
+
+func TestDeployedPlanWins(t *testing.T) {
+	s := &Service{
+		Mode:     func(context.Context) (string, error) { return "dnsmasq", nil },
+		Status:   func(context.Context) Status { return Status{Applied: true, Plan: "all"} },
+		Deployed: func(context.Context) (string, string, bool) { return "dnsmasq", "domains", true },
+	}
+	if p, ok := s.Plan(context.Background()); !ok || p != "domains" {
+		t.Fatalf("应以部署记录为准:%q %v", p, ok)
+	}
+	// 部署记录说不是 dnsmasq:不参与转发,拿不准
+	s.Deployed = func(context.Context) (string, string, bool) { return "hijack", "all", true }
+	if _, ok := s.Plan(context.Background()); ok {
+		t.Fatal("非 dnsmasq 不该给计划")
+	}
+	// 老部署没有这份记录:退回读接管现状
+	s.Deployed = func(context.Context) (string, string, bool) { return "", "", false }
+	if p, ok := s.Plan(context.Background()); !ok || p != "all" {
+		t.Fatalf("应退回接管现状:%q %v", p, ok)
+	}
+}
+
+func TestDescribeUsesDeployedPlan(t *testing.T) {
+	s := &Service{
+		Mode:        func(context.Context) (string, error) { return "dnsmasq", nil },
+		Status:      func(context.Context) Status { return Status{Applied: true, Plan: "all"} },
+		ForwardConf: func() (string, error) { return "server=/a.com/127.0.0.1#7853\n", nil },
+		KernelAddr:  "127.0.0.1:7853",
+		Deployed:    func(context.Context) (string, string, bool) { return "dnsmasq", "domains", true },
+	}
+	got := s.Describe(context.Background(), "www.a.com")
+	if got == nil || got.Plan != "domains" || got.Forward != "kernel" || got.Suffix != "a.com" {
+		t.Fatalf("%+v", got)
+	}
+	if got = s.Describe(context.Background(), "b.com"); got == nil || got.Forward != "upstream" {
+		t.Fatalf("%+v", got)
+	}
+}
