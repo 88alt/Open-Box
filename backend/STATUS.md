@@ -900,3 +900,23 @@ QUIC 与 IPv6 核对后本来就对齐:core 的 `canQuic`(已有 port/port_range
 沙箱验证(真实 sing-box 1.14.4):`TestResolveBypassDeductsPoolFromGeoLibrary`(计划→解码→扣池,只剩 `10.0.0.0/8`)、`TestFlipBypassNotApprovedResetsToPlaceholder`(上次放满的文件必须收回)、`TestFlipBypassTrimmedUsesPlanCidrs`、`TestFlipBypassNeverCarriesFakeIPPool`(整条链路走完,集合里不能出现 `198.18.` / `198.19.`)、`TestBuildDeductsGivenFakeIPPools` / `TestBuildDefaultsToUpstreamPools` / `TestBuildTrimsEndOfAddressSpace`、`TestRunFlushesDNSBeforeDomainProbe`、core 的 `TestBuildNativeBypassPlanExported` / `TestBuildFakeIPPoolsFollowProfile`。
 
 **需真机**(装新包后):`nft list table inet sing-box | grep -A3 inet4_route_exclude_address_set` 不应再出现 `198.19.0.0/16`;`data/flip/obflip-byp-geoip-private.srs` 解出来不含 `198.19.`;「真实路由」四项应全绿,右侧 DNS 一栏能看到内核日志里的 `match[N]`(清过缓存,内核真的收到了查询)。
+
+### 双内核入口旁路的对齐核对(mihomo / sing-box)
+
+用户要求「mihomo 与 sing-box 内核下都要对齐上游」。逐项核对后的结论与落点:
+
+| 环节 | sing-box | mihomo | 与上游 |
+|---|---|---|---|
+| 实现份数 | `Files.ResolveBypass` → `entrybypass.Build` | `BuildEntryBypass` → `entrybypass.Build` | 一份(上游 `system/native-bypass.mjs` 也是一份,deploy 同时喂两边) |
+| 扣除的占位池 | core 的 `fakeIpPools`(默认 `198.19.0.0/16` + `fc00::/18`,v4 可被档案 `dns.fakeIpRange` 改) | 中间结论扣 `198.19.0.0/16` + `2001:2::/49`;合并直连 IP 段后再扣自己的 `198.18.0.0/16` + `2001:2:0:8000::/49` 与 REJECT 段(`entryDirectReserved`,同上游 `[...ec, ...tc]`) | ✅ |
+| tun 集合装配 | `auto_redirect` 恒引用全部候选、内容三态由部署写;纯 tun 只引用 plan 点头 + trimmed | `route-exclude-address-set: [ob-entry-direct]`,provider 载荷 = 旁路段 + 直连 IP 段 − 四段池 | ✅(上游 config.mjs / entry-bypass.mjs) |
+| DNS 探测前清缓存 | `terminaltest.Deps.FlushDNS` | 同一条 API 路径 | ✅(上游 `api/terminal-test.mjs`) |
+
+**核对中确认的一处「字面差异、非缺陷」**:mihomo 的入口 nft `fakeIpCidrs` 传四段(自己的池 + REJECT 段 + sing-box 池),上游只传 `FAKEIP_V4/V6` 两段。多出来的两段是 mihomo 自己的占位池与 REJECT 段——上游只排除 sing-box 池,在 mihomo 下会把 `198.18.` 占位地址按端口放行。保留 main 的写法(更安全),不改回。
+
+**新增护栏**:
+
+- `TestBuildEntryDirectDeductsBothKernelPools`:同一份几何里同时放 `198.18.0.0/16` / `198.19.0.0/16` / `2001:2::/49` / `2001:2:0:8000::/49`,最终 provider 载荷只能剩真实网段;漏一段就是 sing-box 那个故障在 mihomo 下的翻版。
+- `TestEntryBypassHasOneImplementation`:源码层锁住「只有 `internal/entrybypass` 一份扣除实现」——mihomo 包里只有 `entrybypass.go` 允许调 `entrybypass.Build(`,且不得再定义 `subtractRanges` / `cidrToRanges` 之类的本地实现;sing-box 必须经同一个包。
+
+本地 Windows 上 `internal/mihomo` 有 9 个既有失败(`TestWriteProviderIdempotent` / `TestOSFSWriteFileAtomic` / `TestRuleSetPathFunc` / `TestConverter*` / `TestShapeReader*`),在**未改动的 HEAD 上同样失败**,与本轮无关(文件系统路径相关),以 CI 的 Linux 结果为准。

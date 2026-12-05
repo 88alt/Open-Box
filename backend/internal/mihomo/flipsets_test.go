@@ -3,6 +3,7 @@ package mihomo
 import (
 	"context"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -162,5 +163,56 @@ func TestMihomoSourceHasNoFlipSetLiterals(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("没扫到任何源文件,cwd 可能不对")
+	}
+}
+
+// TestEntryBypassHasOneImplementation 锁住「两个内核的入口旁路只有一份实现」:
+//
+//	上游把这件事放在唯一的 system/native-bypass.mjs 里,部署时同一份结论既喂 sing-box 的
+//	tun route_exclude_address_set,也喂 mihomo 的 route-exclude-address-set 与入口 nft。
+//	main 把它放在 internal/entrybypass,mihomo 与 singbox 都只转调,不各写一份。
+//
+// 以前 sing-box 侧没有接这条链路,自己按「候选集合一律写满网段」实现;mihomo 侧扣得干净,于是同一个
+// 档案在 mihomo 下正常、在 sing-box 下把 FakeIP 占位地址放走。两边一旦各写一份,这种分叉就会再出现。
+func TestEntryBypassHasOneImplementation(t *testing.T) {
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	bridge, checked := 0, 0
+	for _, e := range entries {
+		name := e.Name()
+		if e.IsDir() || !strings.HasSuffix(name, ".go") || strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		raw, err := os.ReadFile(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		checked++
+		src := string(raw)
+		if strings.Contains(src, "entrybypass.Build(") {
+			bridge++
+			if name != "entrybypass.go" {
+				t.Errorf("%s 直接调了 entrybypass.Build;mihomo 只能经 BuildEntryBypass 转调(它负责补默认池)", name)
+			}
+		}
+		// 本地又写一份区间 / 扣除实现,就是分叉的开始。
+		for _, def := range []string{"func subtractRanges(", "func cidrsToRanges(", "func mergeRanges(", "func cidrsToFakeIP"} {
+			if strings.Contains(src, def) {
+				t.Errorf("%s 里又定义了一份网段运算(%s):入口旁路只能有 internal/entrybypass 一份", name, def)
+			}
+		}
+	}
+	if checked == 0 || bridge != 1 {
+		t.Fatalf("扫描了 %d 个文件,转调点 %d 个;应当只有 entrybypass.go 这一处", checked, bridge)
+	}
+	// sing-box 侧必须经同一个包:ResolveBypass 是它唯一的入口。
+	raw, err := os.ReadFile(filepath.Join("..", "singbox", "rulefiles.go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(raw), "entrybypass.Build(") {
+		t.Error("singbox 的 ResolveBypass 没有转调 entrybypass.Build,两个内核又分叉了")
 	}
 }

@@ -210,3 +210,35 @@ func TestBuildEntryDirectNoPlan(t *testing.T) {
 		t.Errorf("不该写文件")
 	}
 }
+
+// 两个内核的占位段都必须从入口放行的网段里扣掉:
+//   - sing-box 的 198.19.0.0/16、2001:2::/49(上游 FAKEIP_V4/V6,也是 entrybypass.Build 默认扣的);
+//   - mihomo 自己的 198.18.0.0/16、2001:2:0:8000::/49(上游 entryDirectReserved 的 [...ec, ...tc]),
+//     以及它的 REJECT 段。
+//
+// 漏掉任何一段,占位地址都会被 route-exclude-address-set 排除出 tun,终端连上去只能等超时——
+// 这正是 sing-box 侧修过的故障在 mihomo 下的翻版。两个内核的扣除结论必须一致。
+func TestBuildEntryDirectDeductsBothKernelPools(t *testing.T) {
+	fs := newMemFS()
+	d := entryDirectDeps(fs, shapeOf(map[string][]string{
+		"p1": {"10.0.0.0/8", "198.18.0.0/16", "198.19.0.0/16", "2001:2::/49", "2001:2:0:8000::/49"},
+	}))
+	plan := RoutePlan{Plan: BypassPlan{Enabled: true, Sets: []string{"p1"}}}
+	got, err := BuildEntryDirect(context.Background(), plan, d, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Provider == nil {
+		t.Fatal("有网段却没写 provider")
+	}
+	full := filepath.Join(d.RulesDir, filepath.Base(got.Provider.Path))
+	payload := string(fs.files[full])
+	for _, pool := range []string{"198.18.", "198.19.", "2001:2::", "2001:2:0:8000"} {
+		if strings.Contains(payload, pool) {
+			t.Errorf("provider 里还有占位段 %s,两个内核的池都得扣:\n%s", pool, payload)
+		}
+	}
+	if want := "payload:\n  - 10.0.0.0/8\n"; payload != want {
+		t.Errorf("载荷 = %q; want %q", payload, want)
+	}
+}

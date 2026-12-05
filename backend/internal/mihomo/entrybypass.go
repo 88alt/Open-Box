@@ -35,8 +35,10 @@ type EntryBypassDeps = entrybypass.Deps
 
 // BuildEntryBypass 对应上游 ii。plan 为 nil、或没有要放行的站点集时,返回空结果(只带 plan 的 fakeIp 与 reason)。
 //
-// mihomo 的假 IP 池是它自己的两段(fakeIPPools:198.19.0.0/16、2001:2::/49),由这里补进依赖,
-// 调用方(entrydirect)不用关心。
+// 扣除用的池和上游一致是 sing-box 的占位段(fakeIPPools:198.19.0.0/16、2001:2::/49)——上游 native-bypass.mjs
+// 写死 FAKEIP_V4/V6,两个内核共用这一份结论。mihomo 自己的占位段(198.18.0.0/16、2001:2:0:8000::/49)与
+// 它的 REJECT 段由 entrydirect 在合并直连 IP 段之后统一扣(entryDirectReserved),口径与上游 provider 相同;
+// 这里不重复扣,免得同一份池出现两个来源、以后只改了一处。
 func BuildEntryBypass(ctx context.Context, plan *BypassPlan, d EntryBypassDeps) EntryBypass {
 	if len(d.FakeIPPools) == 0 {
 		d.FakeIPPools = fakeIPPools
