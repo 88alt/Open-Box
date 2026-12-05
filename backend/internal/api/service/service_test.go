@@ -22,6 +22,8 @@ type fake struct {
 	did      []string
 	result   system.ActionResult
 	doErr    error
+	// seq 非空时把动作也记进这条共享时间线(用来断言「先取消部署、再停」的先后)
+	seq *[]string
 }
 
 func (f *fake) Status(_ context.Context, name string) (system.ServiceInfo, error) {
@@ -33,6 +35,9 @@ func (f *fake) Status(_ context.Context, name string) (system.ServiceInfo, error
 
 func (f *fake) Do(_ context.Context, name, action string) (system.ActionResult, error) {
 	f.did = append(f.did, name+" "+action)
+	if f.seq != nil {
+		*f.seq = append(*f.seq, name+" "+action)
+	}
 	return f.result, f.doErr
 }
 

@@ -19,6 +19,10 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
 
+// stopWaitForDeploy 是「停止」等正在跑的那次部署收手的最长时间:部署在检查点上退出,通常几百
+// 毫秒;等这么久还没退,说明它卡在某个不做检查点的长操作里(拉规则集),照常往下停。
+const stopWaitForDeploy = 10 * time.Second
+
 // Controller 是服务控制的最小接口(*system.Services 实现它),测试里换假的。
 type Controller interface {
 	Status(ctx context.Context, name string) (system.ServiceInfo, error)
@@ -57,6 +61,18 @@ type Deployer interface {
 // 不然盯防会把「用户自己停的」当成晚崩,回滚一次还把最近一次部署状态改成失败。
 type watchCanceller interface {
 	Invalidate()
+}
+
+// deployStopper 在停止内核时「先把正在跑的那次部署叫停,再等它收手」(上游 api/service.mjs:
+// cancelPendingDeploys() 之后 runExclusive(...),停止和部署走同一个队列)。
+//
+// 只做 Invalidate 不够:部署是同步函数,不收手的话它会在停止之后接着把内核拉起来、还要
+// 打开开机自启 —— 用户看到「已停止」,刷新一下又变成运行中。把 stopGen 加一之后,部署在下一个
+// 检查点就退出(见 internal/deploycancel),WaitIdle 等它退到锁外面再动内核。
+// *deploystate.Service 满足。
+type deployStopper interface {
+	Invalidate()
+	WaitIdle(ctx context.Context, timeout time.Duration) bool
 }
 
 // Deps 是本分组的依赖。
@@ -274,9 +290,16 @@ func (d Deps) action(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	// 手动停内核:上一次部署的后台盯防到此作废(它会看到「没在跑」并当成晚崩去回滚)。
+	// 手动停内核:先叫停正在跑的那次部署与它的后台盯防,再等部署收手。
+	// 不做这一步,「停止」会被排在它前面的旧部署顶掉 —— 停止报成功,旧部署随后照样把内核拉起来、
+	// 打开自启(上游注释里点名的那个场景)。
 	if action == "stop" {
-		if c, ok := d.Deploy.(watchCanceller); ok {
+		if c, ok := d.Deploy.(deployStopper); ok {
+			c.Invalidate()
+			// 等它在检查点上退出:通常几百毫秒。等不到也照常停 —— 用户点的是停止,
+			// 不能被一次卡住的部署挡住。
+			c.WaitIdle(dctx, stopWaitForDeploy)
+		} else if c, ok := d.Deploy.(watchCanceller); ok {
 			c.Invalidate()
 		}
 	}

@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
@@ -45,6 +46,11 @@ type Service struct {
 	// serial 是部署代次:后台盯防回来时若已经有新的部署开始,就不再改状态
 	// (上游 deploy-runner 的 serial / isStale)。
 	serial atomic.Int64
+	// stopGen 是「停止 / 回滚」的代次(上游 deploy-runner 的 stopGeneration):部署在步骤边界上
+	// 比对它,一变就当这次部署已被取消,不再往下动系统(见 deploycancel 包)。
+	stopGen atomic.Int64
+	// inflight 是正在跑的那次部署(0 = 没有),WaitIdle 靠它等部署收手。
+	inflight atomic.Int64
 	// watchID / watchCancel 是正在跑的那次后台盯防(见 Invalidate)。
 	watchMu     sync.Mutex
 	watchSeq    int64
@@ -85,7 +91,12 @@ func (s *Service) State() (State, error) {
 // 后台降级或回滚,把结果写回部署状态,失败时再关掉开机自启。
 func (s *Service) Run(ctx context.Context) singbox.DeployResult {
 	serial := s.serial.Add(1)
-	res := s.Deploy(ctx)
+	// 进门先记下停止代次:排队 / 校验期间来了「停止」,部署在第一个检查点就退出(上游同一个写法),
+	// 不会把用户刚停掉的内核又拉起来。
+	stopGen := s.stopGen.Load()
+	s.inflight.Add(1)
+	defer s.inflight.Add(-1)
+	res := s.Deploy(deploycancel.With(ctx, func() bool { return s.stopGen.Load() != stopGen }))
 	if res.Busy {
 		return res
 	}
@@ -116,11 +127,16 @@ func (s *Service) Run(ctx context.Context) singbox.DeployResult {
 	return res
 }
 
-// Invalidate 作废正在跑的后台盯防:用户手动停了内核(或做了别的让「这次部署」不再成立的事)。
+// Invalidate 作废正在跑的那次部署与它的后台盯防:用户手动停了内核(或做了别的让「这次部署」
+// 不再成立的事,比如手动回滚)。
 //
-// 不做这一步的话,盯防会把「内核没在跑」当成晚崩,回滚一次并把最近一次部署状态改成失败
-// —— 用户自己停的,却被记成部署失败。代次 +1 让已经跑完的结论也不再写回状态。
+// 两件事都要做,对应上游 stopGeneration 的两个用途:
+//   - 代次 +1:正在跑 / 排队的那次部署在下一个检查点发现被取消就收手,不再把内核拉起来、
+//     不再打开开机自启(上游 api/deploy-runner.mjs 的 isCancelled);
+//   - 取消盯防:不然盯防会把「内核没在跑」当成晚崩,回滚一次并把最近一次部署状态改成失败
+//     —— 用户自己停的,却被记成部署失败。
 func (s *Service) Invalidate() {
+	s.stopGen.Add(1)
 	s.serial.Add(1)
 	s.watchMu.Lock()
 	cancel := s.watchCancel
@@ -128,6 +144,29 @@ func (s *Service) Invalidate() {
 	s.watchMu.Unlock()
 	if cancel != nil {
 		cancel()
+	}
+}
+
+// WaitIdle 等正在跑的那次部署收手,返回是否已经空出来。
+//
+// 停止内核之前要先等:部署发现被取消后会在检查点上退出,通常几百毫秒;但要等它真的退出,
+// 否则它可能正在写配置 / 重启内核,和随后的停止撞在一起(上游把两者排在同一个队列里,
+// 我们靠这个等)。等不到就返回 false,调用方照常往下做 —— 用户点的是停止,不能被一次
+// 卡住的部署挡住。
+func (s *Service) WaitIdle(ctx context.Context, timeout time.Duration) bool {
+	deadline := time.Now().Add(timeout)
+	for {
+		if s.inflight.Load() == 0 {
+			return true
+		}
+		if !time.Now().Before(deadline) {
+			return false
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(20 * time.Millisecond):
+		}
 	}
 }
 

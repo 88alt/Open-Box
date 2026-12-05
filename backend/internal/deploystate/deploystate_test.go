@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
@@ -126,5 +127,56 @@ func TestPersistsAcrossInstancesAndCorruptFileIsAnError(t *testing.T) {
 	}
 	if _, err := s2.State(); err == nil {
 		t.Fatal("文件坏了应该报错而不是当成 idle")
+	}
+}
+
+// 「停止」把代次加一之后,正在跑的那次部署必须在下一个检查点收手;WaitIdle 要等它真的退出。
+// 对应上游 stopGeneration / isCancelled:不然停止报成功,部署随后把内核又拉起来。
+func TestInvalidateCancelsRunningDeployAndWaitIdleWaits(t *testing.T) {
+	s, _ := newSvc(t, singbox.DeployResult{OK: true, Stage: singbox.StageRunning})
+	started := make(chan struct{})
+	release := make(chan struct{})
+	sawCancelled := make(chan bool, 1)
+	s.Deploy = func(ctx context.Context) singbox.DeployResult {
+		close(started)
+		<-release // 模拟部署跑到一半(比如正在校验 / 起内核)
+		sawCancelled <- deploycancel.Cancelled(ctx)
+		return singbox.DeployResult{OK: false, Stage: singbox.StageCancelled, Message: "部署被「停止」取消,没有改动系统"}
+	}
+
+	done := make(chan singbox.DeployResult, 1)
+	go func() { done <- s.Run(context.Background()) }()
+	<-started
+
+	if idle := s.WaitIdle(context.Background(), 10*time.Millisecond); idle {
+		t.Fatal("部署还在跑,WaitIdle 不该说空出来了")
+	}
+	s.Invalidate()
+	close(release)
+	if got := <-sawCancelled; !got {
+		t.Fatal("Invalidate 之后部署里的取消判定该是真的")
+	}
+	<-done
+	if idle := s.WaitIdle(context.Background(), time.Second); !idle {
+		t.Fatal("部署已经退出,WaitIdle 该说空出来了")
+	}
+	// 收手的那次结果照样记下来(用户能在面板上看到「被停止取消,没有改动系统」)
+	if st, _ := s.State(); st.Stage != singbox.StageCancelled {
+		t.Fatalf("%+v", st)
+	}
+}
+
+// Invalidate 只加代次:之后新起的那次部署不该被上一次的取消牵连。
+func TestInvalidateDoesNotCancelLaterDeploy(t *testing.T) {
+	s, _ := newSvc(t, singbox.DeployResult{OK: true, Stage: singbox.StageRunning})
+	s.Invalidate()
+	got := true
+	s.Deploy = func(ctx context.Context) singbox.DeployResult {
+		got = deploycancel.Cancelled(ctx)
+		return singbox.DeployResult{OK: true, Stage: singbox.StageRunning}
+	}
+	s.Run(context.Background())
+	if got {
+		t.Fatal("新部署不该继承上一次的取消状态")
 	}
 }

@@ -21,6 +21,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
@@ -32,9 +33,12 @@ const (
 	MihomoStageRunning  = "running"
 	MihomoStageConflict = "conflict"
 	MihomoStageValidate = "validate"
-	MihomoStageStart    = "start"
-	MihomoStageVerify   = "verify"
-	MihomoStageError    = "error"
+	// MihomoStageCancelled 是「这次部署被停止取消了」(上游 deploy-runner 的 stage 'cancelled')。
+	// 与 sing-box 那条同名同义:不是失败,系统状态由那个停止动作决定。
+	MihomoStageCancelled = "cancelled"
+	MihomoStageStart     = "start"
+	MihomoStageVerify    = "verify"
+	MihomoStageError     = "error"
 )
 
 // DeployResult 与 singbox.DeployResult 同形(前端只认这个形状)。
@@ -212,6 +216,12 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		return mihomoFail(MihomoStageValidate, err.Error(), nil)
 	}
 
+	// 校验通过、还没动系统:排队或校验期间用户点了停止,就到这里为止(上游 deploy.mjs 第 3 步
+	// 之后那个检查点)。一个文件都没写,内核也没动,所以不需要回滚。
+	if deploycancel.Cancelled(ctx) {
+		return mihomoFail(MihomoStageCancelled, "部署被「停止」取消,没有改动系统", nil)
+	}
+
 	// 3. 应用。从这里起不再理会请求取消
 	actx, cancel := context.WithTimeout(context.WithoutCancel(ctx), d.applyBudget())
 	defer cancel()
@@ -243,6 +253,12 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		}
 	}
 	// 3d. 重启前预检(上游第 7 步):二进制 / 配置在不在,再问 tun 设备。
+	//
+	// 预检之前先看「有没有被停止取消」:DNS / 防火墙已经按新配置改过了、内核还没起,这是半接管
+	// 状态,被取消就得回滚到直连(上游 deploy.mjs 第 6 步之后那个检查点)。
+	if deploycancel.Cancelled(actx) {
+		return d.toDirect(actx, MihomoStageCancelled, "部署被「停止」取消")
+	}
 	if err := d.precheck(actx); err != nil {
 		return d.toDirect(actx, MihomoStageStart, err.Error())
 	}
@@ -271,6 +287,11 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		for _, wait := range []time.Duration{0, d.verifySettle()} {
 			if wait > 0 && !sleepCtx(actx, wait) {
 				return d.crashResult(actx, MihomoStageVerify, "")
+			}
+			// 内核已经起了:被停止取消的话交给排在后面的那个停止动作去停,这里只要别报成功、
+			// 别开自启、别回滚(上游 deploy.mjs 验证循环里的检查点)。
+			if deploycancel.Cancelled(actx) {
+				return mihomoFail(MihomoStageCancelled, "部署被「停止」取消,内核由随后的停止动作处理", nil)
 			}
 			// 读不到状态按没在跑处理(上游 serviceStatus 在命令失败时也返回 running:false)
 			if st, serr := d.Service.Status(actx, d.ServiceName); serr != nil || !st.Running {

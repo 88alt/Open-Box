@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
@@ -155,5 +156,53 @@ func TestActionDeploySurvivesClientDisconnect(t *testing.T) {
 	}
 	if errors.Is(d.ctxErr, context.Canceled) {
 		t.Fatalf("部署不能拿到已取消的 ctx(会被打断在半路)")
+	}
+}
+
+// stopDeploy 是「停止前先把正在跑的那次部署叫停、并等它收手」用的假件。
+type stopDeploy struct {
+	invalidated int
+	waited      bool
+	// seq 与 fake.did 共用一条时间线:停止动作写进去时要能看出它排在 wait 之后
+	seq *[]string
+}
+
+func (s *stopDeploy) Run(context.Context) singbox.DeployResult {
+	return singbox.DeployResult{OK: true, Stage: singbox.StageRunning}
+}
+
+func (s *stopDeploy) Invalidate() {
+	s.invalidated++
+	*s.seq = append(*s.seq, "invalidate")
+}
+
+func (s *stopDeploy) WaitIdle(context.Context, time.Duration) bool {
+	s.waited = true
+	*s.seq = append(*s.seq, "wait")
+	return true
+}
+
+// 停止内核之前必须先作废正在跑的那次部署、等它收手,然后再停:否则旧部署会在停止之后
+// 接着把内核拉起来、打开自启(上游 api/service.mjs 的 cancelPendingDeploys + runExclusive)。
+func TestStopCancelsRunningDeployBeforeStopping(t *testing.T) {
+	var seq []string
+	f := &fake{result: system.ActionResult{OK: true}}
+	// fake.Do 里记的 name+action 也走同一条时间线
+	f.seq = &seq
+	d := &stopDeploy{seq: &seq}
+	mux := http.NewServeMux()
+	Register(mux, Deps{
+		Services: f, Kind: system.InitOpenWrt, CoreService: "openbox",
+		PanelName: "openbox-backend", Arch: "arm64", Deploy: d,
+	})
+	rec := do(mux, http.MethodPost, "/api/openbox/service/core/stop")
+	if rec.Code != 200 {
+		t.Fatalf("code=%d", rec.Code)
+	}
+	if d.invalidated != 1 || !d.waited {
+		t.Fatalf("该作废一次并等一次: invalidated=%d waited=%v", d.invalidated, d.waited)
+	}
+	if got := strings.Join(seq, ","); got != "invalidate,wait,openbox stop" {
+		t.Fatalf("顺序该是 invalidate,wait,stop,实际 %s", got)
 	}
 }

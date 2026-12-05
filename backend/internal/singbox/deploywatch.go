@@ -10,6 +10,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
@@ -121,8 +122,10 @@ func (d *Deployer) lateWatch(mark logMark, autoRedirect, fallbackTried bool) fun
 				})
 				return out
 			},
-			Sleep:   sleep,
-			IsStale: func() bool { return d.gen.Load() != gen },
+			Sleep: sleep,
+			// 新一代部署开始了,或者用户按了停止 / 回滚:都别再用这次部署的结论去动系统
+			// (上游 deploy.mjs 的 `if (isStale() || isCancelled())`)。
+			IsStale: func() bool { return d.gen.Load() != gen || deploycancel.Cancelled(ctx) },
 		}
 		out := w.Run(ctx)
 		if out == nil {
