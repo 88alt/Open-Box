@@ -108,6 +108,10 @@ type Deployer struct {
 	// (真机联调时踩到过:2026-11-25,设备跑 mihomo,点「部署」后被回滚且服务没有恢复成原样)。
 	// nil = 不检查(单内核的老用法)。
 	RouterKernel func() (string, error)
+	// KernelLog 返回内核最近的日志行(OpenWrt 的 logread -e sing-box;system.Services.KernelLogLines 满足)。
+	// 重启前记一个标记,重启后失败时只认标记之后新进程留下的 FATAL,把原话放进失败提示(上游 deploy.mjs 的
+	// readLastKernelFatal),并据它决定要不要原样再起一次(见 kernelfatal.go)。nil = 不读,行为与以前一致。
+	KernelLog func(ctx context.Context) []string
 
 	HealthTimeout time.Duration
 	StableFor     time.Duration
@@ -302,17 +306,35 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		return d.toDirect(actx, StageStart, msg)
 	}
 
-	// 4. 重启内核
+	// 4. 重启内核,确认在跑。上游 deploy.mjs 第 8~9 步:重启前记日志标记,失败后读新进程的 FATAL;
+	// 起 tun 撞旧状态、nft 缓冲区满这两类错误原样再起一次,别的才回滚到直连。
 	action := "start"
 	if before.Running {
 		action = "restart"
 	}
-	res, err := d.Service.Do(actx, d.ServiceName, action)
-	if err != nil || !res.OK {
-		return d.toDirect(actx, StageStart, "内核"+actionName(action)+"失败:"+describe(res, err))
-	}
-	if err := d.waitHealthy(actx, built.Config); err != nil {
-		return d.toDirect(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+err.Error())
+	retry := startRetry{autoRedirect: autoRedirectOf(built.Config)}
+	for {
+		mark := d.kernelLogMark(actx)
+		res, err := d.Service.Do(actx, d.ServiceName, action)
+		if err != nil || !res.OK {
+			return d.toDirect(actx, StageStart, "内核"+actionName(action)+"失败:"+describe(res, err))
+		}
+		herr := d.waitHealthy(actx, built.Config)
+		if herr == nil {
+			break
+		}
+		fatal := d.lastKernelFatal(actx, mark)
+		if wait, again := retry.next(fatal); again {
+			if !sleep(actx, wait) {
+				return d.toDirectCrash(actx, StageVerify, fatal)
+			}
+			action = "restart"
+			continue
+		}
+		if fatal != "" {
+			return d.toDirectCrash(actx, StageVerify, fatal)
+		}
+		return d.toDirect(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+herr.Error())
 	}
 	// 5. 部署成功 = 这台机器确实要用这个内核,打开它的开机自启。
 	// 上游就是这么做的(装完/部署后重启路由器内核自己回来),否则用户每次重启后
@@ -340,16 +362,27 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 // toDirect 回滚到直连(上游 system/deploy.mjs 的 rollbackToDirect):停内核 → 还原 DNS →
 // 撤掉代理侧防火墙规则。不换回旧配置 —— 用户要的是能上网,旧配置留在 .prev 里供人工恢复。
 func (d *Deployer) toDirect(ctx context.Context, stage, reason string) DeployResult {
-	summary, ok := "已恢复直连", true
-	if d.Rollback != nil {
-		summary, ok = d.Rollback(ctx)
-	} else if res, err := d.Service.Do(ctx, d.ServiceName, "stop"); err != nil || !res.OK {
-		// 步骤名与 deployflow.RollbackToDirect(上游 rollbackToDirect 的 stop-core)一致
-		summary, ok = "恢复直连未完成（stop-core: "+describe(res, err)+"）", false
-	}
-	_ = ok
 	// 上游的提示尾巴是 `${detail},${rollbackSummary}`:一个逗号接「已恢复直连」或没恢复成的那几步。
-	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true, Message: reason + "," + summary}
+	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true, Message: reason + "," + d.rollbackSummary(ctx)}
+}
+
+// toDirectCrash 是内核起来后崩了、读到它的 FATAL 时的回滚:提示写成上游那句
+// 「内核启动后崩溃,<回滚结果>:<FATAL 原话>」,用户不用再去翻 logread。
+func (d *Deployer) toDirectCrash(ctx context.Context, stage, fatal string) DeployResult {
+	return DeployResult{Stage: stage, BadTags: []string{}, RolledBack: true, Message: "内核启动后崩溃," + d.rollbackSummary(ctx) + ":" + fatal}
+}
+
+// rollbackSummary 回滚到直连并返回附在提示后面的一句话。
+func (d *Deployer) rollbackSummary(ctx context.Context) string {
+	if d.Rollback != nil {
+		summary, _ := d.Rollback(ctx)
+		return summary
+	}
+	if res, err := d.Service.Do(ctx, d.ServiceName, "stop"); err != nil || !res.OK {
+		// 步骤名与 deployflow.RollbackToDirect(上游 rollbackToDirect 的 stop-core)一致
+		return "恢复直连未完成（stop-core: " + describe(res, err) + "）"
+	}
+	return "已恢复直连"
 }
 
 // precheck 是重启前的核对(上游 deploy.mjs 第 7 步):二进制、配置文件在不在,再问 tun 设备。
