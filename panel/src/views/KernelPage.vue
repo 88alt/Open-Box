@@ -31,49 +31,48 @@
         <!-- 内核参数:DNS 劫持、直连、IPv6、测速地址。改动写进档案,重启内核后生效。
              相邻的设置合成三张大卡片,卡片之间用分隔线隔开。 -->
         <template v-if="profile">
-          <div class="card bg-base-100 border-base-300/60 border">
-            <div class="kernel-group overflow-hidden">
-              <DirectBypassCard
+          <!-- 与上游一致:一张大卡片,子卡片用 embedded,之间用分隔线隔开;kernel-group 只借用本页的胶囊形控件样式 -->
+          <div class="card bg-base-100 border-base-300/60 kernel-group overflow-hidden border">
+            <DirectBypassCard
+              :profile="profile"
+              :patch-profile="patchProfile"
+              embedded
+            />
+            <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+            <BlockQuicCard
+              :profile="profile"
+              :patch-profile="patchProfile"
+              embedded
+            />
+            <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+            <BypassPortsCard
+              :profile="profile"
+              :patch-profile="patchProfile"
+              embedded
+            />
+            <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+            <!-- Mihomo 才有:额外 TLS 嗅探端口 -->
+            <template v-if="kernelVersion?.kernel === 'mihomo'">
+              <MihomoTlsSniffPortsCard
+                :profile="profile"
+                :patch-profile="patchProfile"
+              />
+              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
+            </template>
+            <!-- 容器(Docker 旁路由)里没有 IPv6 开关 -->
+            <template v-if="serviceStatus?.platform !== 'container'">
+              <Ipv6Card
                 :profile="profile"
                 :patch-profile="patchProfile"
                 embedded
               />
               <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
-              <BlockQuicCard
-                :profile="profile"
-                :patch-profile="patchProfile"
-                embedded
-              />
-              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
-              <BypassPortsCard
-                :profile="profile"
-                :patch-profile="patchProfile"
-                embedded
-              />
-              <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
-              <!-- Mihomo 才有:额外 TLS 嗅探端口 -->
-              <template v-if="kernelVersion?.kernel === 'mihomo'">
-                <MihomoTlsSniffPortsCard
-                  :profile="profile"
-                  :patch-profile="patchProfile"
-                />
-                <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
-              </template>
-              <!-- 容器(Docker 旁路由)里没有 IPv6 开关 -->
-              <template v-if="serviceStatus?.platform !== 'container'">
-                <Ipv6Card
-                  :profile="profile"
-                  :patch-profile="patchProfile"
-                  embedded
-                />
-                <div class="border-base-300/60 mx-[var(--app-card-space)] border-t"></div>
-              </template>
-              <TunOptionsCard
-                :profile="profile"
-                :patch-profile="patchProfile"
-                embedded
-              />
-            </div>
+            </template>
+            <TunOptionsCard
+              :profile="profile"
+              :patch-profile="patchProfile"
+              embedded
+            />
           </div>
 
           <div class="card bg-base-100 border-base-300/60 border">
