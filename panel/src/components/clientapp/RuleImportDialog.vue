@@ -8,7 +8,7 @@
     content-class="flex flex-col overflow-hidden!"
   >
     <template #toolbar>
-      <div class="flex flex-col gap-3">
+      <div class="app-card-gap flex flex-col">
         <p class="text-base-content/60 text-xs">{{ $t(hintKey, { max }) }}</p>
         <div class="flex items-center gap-2">
           <input

@@ -13,8 +13,8 @@
          出口在这儿定死(而且能选到具体节点,站点集只能选到节点组),不在代理页点选。
          没选出口、或一条规则都没有时不进内核配置。 -->
     <div
-      class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border border-dashed p-3"
-      :class="customPolicy.enabled === false && 'opacity-50'"
+      class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border p-3"
+      :class="customPolicy.enabled === false && 'card-inactive'"
     >
       <!-- 拖拽柄那一格照样占着,只是置灰、不给 drag-handle 类:这条固定在最前面,拖不动。
            不占位的话标题就和下面的站点集对不齐。 -->
@@ -27,6 +27,7 @@
         <div class="flex items-center gap-2">
           <CountryFlag
             v-if="customPolicy.icon"
+            class="item-icon"
             :code="customPolicy.icon"
             :size="18"
             :scale="customPolicy.iconScale"
@@ -36,7 +37,7 @@
             v-else
             class="h-[18px] w-[18px] shrink-0"
           />
-          <span class="truncate text-base font-medium">{{ customPolicy.name }}</span>
+          <span class="item-title truncate text-base font-medium">{{ customPolicy.name }}</span>
           <span class="badge badge-ghost badge-sm shrink-0">{{ $t('routingCustomBadge') }}</span>
           <StatusBadge
             v-if="customPolicy.enabled === false"
@@ -53,7 +54,7 @@
       <button
         type="button"
         class="btn btn-ghost btn-square btn-sm"
-        :class="customPolicy.enabled === false ? 'text-base-content/40' : 'text-success'"
+        :class="customPolicy.enabled !== false && 'text-success'"
         v-tip="$t(customPolicy.enabled === false ? 'groupEnable' : 'groupDisable')"
         :aria-label="$t(customPolicy.enabled === false ? 'groupEnable' : 'groupDisable')"
         :disabled="saving"
@@ -101,13 +102,14 @@
       <template #item="{ element: policy }">
         <div
           class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border p-3"
-          :class="policy.enabled === false && 'opacity-50'"
+          :class="policy.enabled === false && 'card-inactive'"
         >
           <Bars3Icon class="drag-handle text-base-content/40 h-4 w-4 shrink-0 cursor-move" />
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <CountryFlag
                 v-if="policy.icon"
+                class="item-icon"
                 :code="policy.icon"
                 :size="18"
                 :scale="policy.iconScale"
@@ -116,7 +118,7 @@
                 v-else
                 class="h-[18px] w-[18px] shrink-0"
               />
-              <span class="truncate text-base font-medium">{{ policy.name }}</span>
+              <span class="item-title truncate text-base font-medium">{{ policy.name }}</span>
               <StatusBadge
                 v-if="policy.enabled === false"
                 :on="false"
@@ -132,7 +134,7 @@
           <button
             type="button"
             class="btn btn-ghost btn-square btn-sm"
-            :class="policy.enabled === false ? 'text-base-content/40' : 'text-success'"
+            :class="policy.enabled !== false && 'text-success'"
             v-tip="$t(policy.enabled === false ? 'groupEnable' : 'groupDisable')"
             :aria-label="$t(policy.enabled === false ? 'groupEnable' : 'groupDisable')"
             :disabled="saving"
@@ -165,7 +167,7 @@
     <!-- 兜底:上面都没命中的流量走它。系统生成、删不掉、拖不动——内核的 route.final
            必须指向某个出站,少了它整份配置就不成立。走哪条线路在「代理」页点选。 -->
     <div
-      class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border border-dashed p-3"
+      class="card bg-base-100 border-base-content/10 flex flex-row items-center gap-2 border p-3"
     >
       <Bars3Icon
         class="text-base-content/20 h-4 w-4 shrink-0 cursor-not-allowed"
@@ -225,10 +227,10 @@
         v-if="fallbackDraft"
         class="app-card-gap flex flex-col"
       >
-        <div class="flex items-end gap-2">
-          <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-end gap-2">
+          <div class="flex min-w-0 flex-col gap-1 max-sm:flex-1">
             <label class="text-xs font-medium">{{ $t('groupIconLabel') }}</label>
-            <div class="w-56">
+            <div class="w-56 max-sm:w-full">
               <CountrySelect
                 v-model="fallbackDraft.icon"
                 clearable
@@ -242,7 +244,7 @@
             <label class="text-xs font-medium">{{ $t('iconScaleLabel') }}</label>
             <IconScaleInput v-model="fallbackDraft.iconScale" />
           </div>
-          <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <div class="flex min-w-0 flex-1 flex-col gap-1 max-sm:basis-full">
             <label class="text-xs font-medium">{{ $t('routingPolicyNameLabel') }}</label>
             <input
               v-model="fallbackDraft.name"
@@ -283,7 +285,7 @@
       v-model="showDelete"
       :title="$t('routingPolicyDeleteTitle')"
     >
-      <div class="app-card-gap flex flex-col p-2">
+      <div class="app-card-gap flex flex-col">
         <p class="text-sm">
           {{ $t('routingPolicyDeleteConfirm', { name: pendingDelete?.name || '' }) }}
         </p>

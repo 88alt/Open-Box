@@ -3,26 +3,35 @@
     v-model="open"
     :title="tag || url || ''"
     box-class="w-full max-w-2xl"
+    content-class="flex flex-col overflow-hidden!"
   >
-    <div class="flex flex-col gap-3">
-      <!-- 这个分类是什么:和下拉框里的说明是同一份(helper/geoCatalog.ts) -->
-      <p
-        v-if="note"
-        class="text-base-content/70 text-sm leading-snug"
-      >
-        {{ note }}
-      </p>
-      <TextInput
-        v-model="keyword"
-        :placeholder="$t('geoEntriesSearch')"
-        clearable
-      />
+    <!-- 说明 / 搜索 / 条数固定在上面,列表只滚自己那一块(上游同一版式) -->
+    <template #toolbar>
+      <div class="app-card-gap flex flex-col">
+        <!-- 这个分类是什么:和下拉框里的说明是同一份(helper/geoCatalog.ts) -->
+        <p
+          v-if="note"
+          class="text-base-content/70 text-sm leading-snug"
+        >
+          {{ note }}
+        </p>
+        <TextInput
+          v-model="keyword"
+          :placeholder="$t('geoEntriesSearch')"
+          clearable
+        />
+        <p class="text-base-content/60 text-xs">
+          {{
+            keyword
+              ? $t('geoEntriesCountFiltered', { matched, total })
+              : $t('geoEntriesCount', { total })
+          }}
+        </p>
+      </div>
+    </template>
 
-      <p class="text-base-content/60 text-xs">
-        {{ keyword ? $t('geoEntriesCountFiltered', { matched, total }) : $t('geoEntriesCount', { total }) }}
-      </p>
-
-      <div class="border-base-300/60 h-80 overflow-y-auto rounded-lg border">
+    <div class="app-card-gap flex min-h-0 flex-1 flex-col">
+      <div class="border-base-300/60 h-80 min-h-0 overflow-y-auto overscroll-contain rounded-lg border">
         <div
           v-if="loading && !entries.length"
           class="flex h-full items-center justify-center"
@@ -47,7 +56,7 @@
         </ul>
       </div>
 
-      <div class="flex justify-center">
+      <div class="flex shrink-0 justify-center">
         <button
           v-if="entries.length < matched"
           type="button"

@@ -35,7 +35,7 @@
         :disabled="resetting"
         v-tip="$t('routingResetDefaults')"
         :aria-label="$t('routingResetDefaults')"
-        @click="resetDefaults"
+        @click="showReset = true"
       >
         <span
           v-if="resetting"
@@ -57,20 +57,53 @@
         <PlusIcon class="h-4 w-4" />
       </button>
     </Teleport>
+
+    <!-- 恢复默认会覆盖已设定的规则，先确认一次。用弹窗而不是浏览器原生的 confirm：
+         原生弹窗在手机上样式不可控，和其他确认弹窗也不一致(上游同样用弹窗)。 -->
+    <DialogWrapper
+      v-model="showReset"
+      :title="$t('routingResetDefaults')"
+    >
+      <div class="flex flex-col gap-3">
+        <p class="text-sm">
+          {{ $t('routingResetDefaultsConfirm') }}
+        </p>
+      </div>
+      <template #footer>
+        <button
+          type="button"
+          class="btn btn-sm"
+          @click="showReset = false"
+        >
+          {{ $t('cancel') }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-error"
+          :disabled="resetting"
+          @click="resetDefaults"
+        >
+          <span
+            v-if="resetting"
+            class="loading loading-spinner loading-xs"
+          />
+          {{ $t('confirm') }}
+        </button>
+      </template>
+    </DialogWrapper>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { OpenboxProfile } from '@/api/openbox'
 import { fetchDefaultRouting, fetchProfile, saveProfile } from '@/api/openbox'
+import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import RoutingPoliciesCard from '@/components/routing/RoutingPoliciesCard.vue'
 import { usePaddingForViews } from '@/composables/paddingViews'
 import { showNotification } from '@/helper/notification'
 import { ArrowUturnLeftIcon, PlusIcon } from '@heroicons/vue/24/outline'
 import { onMounted, ref, useTemplateRef } from 'vue'
-import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
 const { padding } = usePaddingForViews({
   offsetTop: 0,
   offsetBottom: 0,
@@ -105,13 +138,16 @@ const patchProfile = async (patch: Record<string, unknown>): Promise<OpenboxProf
   return updated
 }
 
-// 恢复默认目标分流:取随包默认的分流,经同一条保存路径写回(校验、落库不另开一条路);已设定的规则会被覆盖,先确认
+// 恢复默认目标分流:取随包默认的分流,经同一条保存路径写回(校验、落库不另开一条路);已设定的规则会被覆盖,先确认。
+// 确认走弹窗(showReset),这里只负责真正执行:成功关窗、失败留窗好让用户重试。
+const showReset = ref(false)
 const resetting = ref(false)
 const resetDefaults = async () => {
-  if (resetting.value || !window.confirm(t('routingResetDefaultsConfirm'))) return
+  if (resetting.value) return
   resetting.value = true
   try {
     await patchProfile({ routing: await fetchDefaultRouting() })
+    showReset.value = false
     showNotification({ content: 'routingResetDefaultsDone', type: 'alert-success' })
   } catch (error) {
     showNotification({
