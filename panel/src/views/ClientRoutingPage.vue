@@ -154,22 +154,6 @@ const routes = computed(() => profile.value?.clientRoutes || [])
 const rows = ref<OpenboxClientRoute[]>([])
 watch(routes, (v) => { rows.value = [...v] }, { immediate: true })
 
-// 白名单生效时提示一次「只有这几个终端进内核」。上游是右上角的 toast
-// (ClientRoutingPage 里 content:"clientRouteAdmitActive"、type:"alert-info"),
-// 不是页面里的内联条 —— 这里跟着改成 toast,免得同一句提示出现两种样式。
-// key 固定,连续改规则不会刷出一堆重复的;timeout 6 秒与上游一致。
-watch(admitCount, (n) => {
-  if (n > 0) {
-    showNotification({
-      content: 'clientRouteAdmitActive',
-      params: { count: String(n) },
-      key: 'client-route-admit',
-      type: 'alert-info',
-      timeout: 6000,
-    })
-  }
-})
-
 // 出口候选:内置直连 / 拒绝(用它们当前的名字)、启用的节点组、单个节点(带订阅名)
 const outboundOptions = computed(() => {
   const builtin = groups.value.filter((g) => g.kind && g.enabled !== false).map((g) => g.name)
@@ -203,6 +187,24 @@ const admitCount = computed(
         .flatMap((r) => (matchOf(r) === 'mac' ? (r.macs || []).map((m) => m.toLowerCase().replace(/-/g, ':')) : r.sources)),
     ).size,
 )
+
+// 白名单生效时提示一次「只有这几个终端进内核」。上游是右上角的 toast
+// (ClientRoutingPage 里 content:"clientRouteAdmitActive"、type:"alert-info"),
+// 不是页面里的内联条 —— 这里跟着改成 toast,免得同一句提示出现两种样式。
+// key 固定,连续改规则不会刷出一堆重复的;timeout 6 秒与上游一致。
+// 必须放在 admitCount 声明之后:const 有暂时性死区,放在前面会直接抛 ReferenceError,
+// 整个组件挂载失败、页面整块空白(2026-12-04 那次改动的回归)。
+watch(admitCount, (n) => {
+  if (n > 0) {
+    showNotification({
+      content: 'clientRouteAdmitActive',
+      params: { count: String(n) },
+      key: 'client-route-admit',
+      type: 'alert-info',
+      timeout: 6000,
+    })
+  }
+})
 
 const load = async () => {
   loading.value = true
