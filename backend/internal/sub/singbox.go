@@ -24,6 +24,7 @@ func parseSingBox(data []byte) (*Result, error) {
 	if err := json.Unmarshal(data, &top); err != nil {
 		return nil, fmt.Errorf("不是合法的 JSON:%v", err)
 	}
+	var hints []string
 	switch v := top.(type) {
 	case map[string]any:
 		if arr, ok := v["outbounds"].([]any); ok {
@@ -31,10 +32,11 @@ func parseSingBox(data []byte) (*Result, error) {
 		} else {
 			return nil, ErrUnrecognized
 		}
+		hints = singboxDNSHints(v)
 	case []any:
 		outs = v
 	}
-	res := &Result{Format: FormatSingBox, Nodes: []Node{}, Skipped: []Skipped{}}
+	res := &Result{Format: FormatSingBox, Nodes: []Node{}, Skipped: []Skipped{}, DNSHints: hints}
 	for _, o := range outs {
 		m, ok := o.(map[string]any)
 		if !ok {

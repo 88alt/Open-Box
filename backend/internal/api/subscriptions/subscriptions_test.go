@@ -711,3 +711,66 @@ func TestNodeShareUnencodableIs400(t *testing.T) {
 		t.Fatalf("%d %v", code, m)
 	}
 }
+
+// 预览把订阅原文 dns 段里的解析器带回来(上游 detectedNodeDns),保存时按 nodeDnsAuto 記「自动还是手填」。
+func TestPreviewDetectedNodeDNSAndAutoFlag(t *testing.T) {
+	e := newEnv(t)
+	clash := `dns:
+  proxy-server-nameserver:
+    - https://doh.pub/dns-query
+  default-nameserver:
+    - 223.5.5.5
+proxies:
+  - name: a
+    type: ss
+    server: 1.2.3.4
+    port: 443
+    cipher: aes-128-gcm
+    password: x
+`
+	e.pages["https://sub.example.com/x"] = clash
+
+	code, m := e.do("POST", "/api/openbox/subscriptions/preview", map[string]any{"url": "https://sub.example.com/x"})
+	if code != 200 {
+		t.Fatalf("preview: %d %v", code, m)
+	}
+	detected, _ := m["detectedNodeDns"].(map[string]any)
+	if detected == nil || detected["url"] != "https://doh.pub/dns-query" || detected["bootstrap"] != "223.5.5.5" {
+		t.Fatalf("detectedNodeDns = %v", m["detectedNodeDns"])
+	}
+
+	// 带着 auto 保存:记录里 nodeDnsAuto 为 true
+	e.create(t, "auto", "https://sub.example.com/x", map[string]any{"nodeDns": detected, "nodeDnsAuto": true})
+	recs := e.list(t)
+	if got := recs[0]["nodeDnsAuto"]; got != true {
+		t.Fatalf("nodeDnsAuto = %v, want true", got)
+	}
+
+	// 手填(不带 nodeDnsAuto):false
+	code, m = e.do("POST", "/api/openbox/subscriptions", map[string]any{
+		"name": "manual", "url": "https://sub.example.com/x",
+		"renameOptions": map[string]any{"enabled": false},
+		"nodeDns":       map[string]any{"url": "https://1.1.1.1/dns-query"},
+	})
+	if code != 200 {
+		t.Fatalf("create manual: %d %v", code, m)
+	}
+	recs = e.list(t)
+	for _, r := range recs {
+		if r["name"] == "manual" {
+			if got := r["nodeDnsAuto"]; got != false {
+				t.Fatalf("手填的 nodeDnsAuto = %v, want false", got)
+			}
+		}
+	}
+
+	// 链接订阅没有 dns 段:不带 detectedNodeDns
+	e.pages["https://sub.example.com/links"] = links("A")
+	code, m = e.do("POST", "/api/openbox/subscriptions/preview", map[string]any{"url": "https://sub.example.com/links"})
+	if code != 200 {
+		t.Fatalf("preview links: %d %v", code, m)
+	}
+	if v, has := m["detectedNodeDns"]; has && v != nil {
+		t.Fatalf("链接订阅不该有 detectedNodeDns: %v", v)
+	}
+}

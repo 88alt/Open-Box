@@ -452,6 +452,9 @@ export interface OpenboxSubscription {
   renameOptions?: OpenboxRenameOptions
   // 这份订阅的节点域名专用解析(DoH);没配就是没有这个字段
   nodeDns?: OpenboxSubscriptionNodeDns | null
+  // nodeDns 是预览时按订阅原文的 dns 段自动填的(上游 nodeDnsAuto):false / 没有 = 用户手填,
+  // 下次预览不再用检测值覆盖它
+  nodeDnsAuto?: boolean
   createdAt: number
   updatedAt: number
   usage?: OpenboxSubscriptionUsage | null
@@ -518,6 +521,9 @@ export interface OpenboxSubscriptionPreview {
   // 登录来源的预览会带上账号信息和用量
   account?: OpenboxSubscriptionAccount
   usage?: OpenboxSubscriptionUsage | null
+  // 订阅原文 dns 段里读到的、可用来解析节点域名的地址(上游 detectedNodeDns);
+  // 面板据此预填「订阅 DNS 解析」。原文没有 dns 段(链接订阅)时没有这个字段
+  detectedNodeDns?: OpenboxSubscriptionNodeDns | null
 }
 
 // 登录成功的结果:除了预览本身,还有后续预览 / 保存用的 loginId
@@ -738,6 +744,8 @@ export const createSubscription = async (payload: {
   renameOptions?: OpenboxRenameOptions
   autoUpdate?: OpenboxSubscriptionAutoUpdate
   nodeDns?: OpenboxSubscriptionNodeDns | null
+  // true = 这个 nodeDns 是预览时自动填的(上游 nodeDnsAuto);不传 = 用户手填
+  nodeDnsAuto?: boolean
 }): Promise<OpenboxSubscriptionSaveResult> => {
   return requestJson('/api/openbox/subscriptions', {
     method: 'POST',
@@ -750,7 +758,7 @@ export const createSubscription = async (payload: {
 // so a plain rename works even while the provider is unreachable (see subscriptions.mjs PATCH).
 export const updateSubscription = async (
   id: string,
-  payload: { name?: string; url?: string; urls?: string[]; urlEntries?: OpenboxSubscriptionUrlEntry[]; directSubscription?: boolean; directNodes?: boolean; content?: string; userAgent?: string; loginId?: string; renameOptions?: OpenboxRenameOptions; autoUpdate?: OpenboxSubscriptionAutoUpdate; nodeDns?: OpenboxSubscriptionNodeDns | null; enabled?: boolean },
+  payload: { name?: string; url?: string; urls?: string[]; urlEntries?: OpenboxSubscriptionUrlEntry[]; directSubscription?: boolean; directNodes?: boolean; content?: string; userAgent?: string; loginId?: string; renameOptions?: OpenboxRenameOptions; autoUpdate?: OpenboxSubscriptionAutoUpdate; nodeDns?: OpenboxSubscriptionNodeDns | null; nodeDnsAuto?: boolean; enabled?: boolean },
 ): Promise<OpenboxSubscriptionSaveResult> => {
   return requestJson(`/api/openbox/subscriptions/${encodeURIComponent(id)}`, {
     method: 'PATCH',

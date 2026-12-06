@@ -679,6 +679,31 @@ watch(nodeDnsError, (error) => {
 // 实际发出去的值:地址留空或校验没过就是 null(服务端存成没有)
 const effectiveNodeDns = computed<{ url: string; bootstrap?: string } | null>(() => dnsDraftValue(nodeDnsDraft))
 
+// 预览 / 登录把订阅原文 dns 段里的解析器(上游 detectedNodeDns)带回来时,自动填进上面的输入框。
+// autoDnsSnapshot 记的是「上一次自动填进去的值」:靠它判断用户后来有没有动过,以及保存时该不该带
+// nodeDnsAuto(带上 = 这份是自动填的,下次预览还可以覆盖)。
+const autoDnsSnapshot = ref('')
+const currentDnsJson = () => JSON.stringify(effectiveNodeDns.value ?? null)
+
+const maybeFillDetectedNodeDns = async (detected?: { url?: string; bootstrap?: string } | null) => {
+  if (!detected?.url) return
+  const sub = props.subscription
+  // 记录里明确是手填的(auto 为 false)且已经有值:一个字都不动
+  if (sub && sub.nodeDnsAuto === false && sub.nodeDns?.url) return
+  const current = currentDnsJson()
+  if (autoDnsSnapshot.value) {
+    // 自动填过:值变了说明用户自己改过,不再覆盖
+    if (current !== autoDnsSnapshot.value) return
+  } else if (current !== 'null' && !sub?.nodeDnsAuto) {
+    // 还没自动填过但已经有值,又不是记录里自动填的:那是用户手填的
+    return
+  }
+  Object.assign(nodeDnsDraft, createDnsDraft(detected))
+  nodeDnsOpen.value = true
+  await nextTick()
+  autoDnsSnapshot.value = currentDnsJson()
+}
+
 const renameEditor = ref<InstanceType<typeof RenameRulesEditor> | null>(null)
 const renameOptions = ref<OpenboxRenameOptions>({})
 const handleRenameOptionsChange = (value: OpenboxRenameOptions) => {
@@ -791,6 +816,7 @@ const runPreviewNow = async () => {
       account.value = result.account
       usage.value = result.usage || null
     }
+    await maybeFillDetectedNodeDns(result.detectedNodeDns)
   } catch (error) {
     if (seq !== previewSeq) return
     const message = error instanceof Error ? error.message : String(error)
@@ -851,6 +877,8 @@ const runLogin = async () => {
     loginForm.password = ''
     preview.value = result
     previewErrorMessage.value = ''
+    // 登录拿到的一定是新站点的数据,原文 dns 段的解析器可以放心预填(上游第三个参数传 true)
+    await maybeFillDetectedNodeDns(result.detectedNodeDns)
     return result
   } catch (error) {
     // 表单已经又改过 / 又登过一次:这次的结果作废,别把错误弹到新状态上
@@ -903,6 +931,8 @@ const resetForm = () => {
   bandwidthHelpOpen.value = false
   loginPasswordFresh.value = false
   Object.assign(nodeDnsDraft, createDnsDraft(props.subscription?.nodeDns))
+  // 表单重置后,「上次自动填的值」也跟着归零,否则第一次预览会误判成用户改过
+  autoDnsSnapshot.value = ''
   content.value = props.subscription?.content ?? ''
   overrides.value = { ...(props.subscription?.renameOptions?.overrides || {}) }
   disabledTags.value = [...(props.subscription?.renameOptions?.disabled || [])]
@@ -1000,6 +1030,9 @@ const handleSave = async () => {
       autoUpdate: sourceMode.value !== 'paste' ? autoUpdate.value : { enabled: false, days: 1, hour: 4 },
       // 地址留空或没通过校验 = 不用专用解析器(服务端存成没有);「订阅」「节点」两种来源都能配
       nodeDns: effectiveNodeDns.value,
+      // 值还是预览时自动填的那个就标上 auto(上游 nodeDnsAuto):下次预览还能覆盖;
+      // 用户改过一个字就按手填存,以后不再被检测值盖掉
+      ...(autoDnsSnapshot.value && currentDnsJson() === autoDnsSnapshot.value ? { nodeDnsAuto: true } : {}),
       bandwidthCheck: bandwidthCheck.value,
       // 粘贴来的订阅没有链接,不带这两个开关
       ...(sourceMode.value !== 'paste'

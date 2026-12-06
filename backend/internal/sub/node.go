@@ -67,4 +67,7 @@ type Result struct {
 	Format  string    `json:"format"`
 	Nodes   []Node    `json:"nodes"`
 	Skipped []Skipped `json:"skipped"`
+	// DNSHints 是原文 dns 段里自带的解析器地址(原样,未校验)。只在预览 / 登录响应里
+	// 用来预填「订阅 DNS 解析」;链接订阅(v2ray / base64)没有 dns 段,这里是空的。
+	DNSHints []string `json:"-"`
 }

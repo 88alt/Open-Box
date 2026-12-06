@@ -58,7 +58,7 @@ func parseClash(text string) (*Result, error) {
 	}
 	top, _ := v.(map[string]any)
 	list, _ := top["proxies"].([]any)
-	res := &Result{Format: FormatClash, Nodes: []Node{}, Skipped: []Skipped{}}
+	res := &Result{Format: FormatClash, Nodes: []Node{}, Skipped: []Skipped{}, DNSHints: clashDNSHints(text)}
 	for _, it := range list {
 		m, ok := it.(map[string]any)
 		if !ok {

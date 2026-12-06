@@ -54,13 +54,23 @@
   所以 `FlipSyncer.Active` 仍然只认 sing-box(内核是 mihomo 时什么也不做)。要支持 mihomo 需要先设计一套
   「重写 mihomo.yaml 的 DNS 段 + 触发内核重载」的机制,不能用 sing-box 的开关文件硬套。
 
-- **登录来源不返回「自动探测的节点 DNS」。** 上游 v0.1.500 的登录 / 预览响应里还带一个
-  `detectedNodeDns`,面板拿到后会自动填进「订阅 DNS 解析」,保存时再带 `nodeDnsAuto: true`
-  告诉服务端这份值是探测来的。这套探测活在上游 v0.1.463 起闭源的 Go 二进制里,没有可读实现,
-  本仓库的 `internal/subs` 既不产出 `detectedNodeDns`、也不认 `nodeDnsAuto`,所以「订阅 DNS 解析」
-  只能手动填。补齐之前得先确定上游的探测口径(探哪个域名、用哪个解析器、什么时候不覆盖用户手填的值)。
-  面板侧对应位置是 `panel/src/components/subscription/AddSubscriptionDialog.vue`,
-  上游等价物在 v0.1.500 打包产物的 `utLocalSensorV7t5k`(applyDetectedNodeDns)。
+- **`detectedNodeDns` 是「读出来的」,不是联网探测的。** 上游 v0.1.500 的登录 / 预览响应带一个
+  `detectedNodeDns`,面板拿到后自动填进「订阅 DNS 解析」,保存时再带 `nodeDnsAuto: true` 告诉服务端
+  这份值是自动填的。它的来源不是探测:上游二进制里对应 `engine.extractClashNodeDNS` /
+  `engine.extractSingboxNodeDNS` / `engine.normalizeDetectedNodeDNS`,就是从订阅原文的 `dns` 段里
+  读地址。本仓库同样实现:
+  - `internal/sub/dns.go` 切出顶层 `dns` 段读候选:Clash 的 `proxy-server-nameserver` →
+    `default-nameserver` → `nameserver`(三组都收,顺序即优先级);sing-box 取 `dns.servers`
+    的 `address` 或 1.12 起的 `type` + `server` 写法,带 `detour` 的排前面。
+  - `internal/subs/nodedns.go` 的 `DetectNodeDNS` 挑第一个可用的,过滤本机 / 内网 / 链路本地 /
+    组播 / `localhost` / 单段名字;DoH、DoT 的 host 是域名时必须配上同一份配置里的明文 IP 当
+    `bootstrap`(没有就整条不填 —— `validateNodeDNS` 存不下没 bootstrap 的域名地址)。
+  - 记录里的 `nodeDnsAuto` 由保存请求决定:`true` = 前端填的是预览值,下次还能覆盖;不传 = 手填,
+    以后不再覆盖。面板侧在 `AddSubscriptionDialog.vue` 的 `maybeFillDetectedNodeDns`。
+
+  与上游的一处差异:上游的 `nodeDns` 只有 `url`,本仓库的还多一个可选 `bootstrap`,
+  所以自动填的值有时会带 `bootstrap`(见上一条要求)。链接类订阅(v2ray / base64 / 粘贴的
+  纯节点行)没有 `dns` 段,这些来源不预填。
 
 ## 目录(以实际为准)
 ```

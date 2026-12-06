@@ -68,12 +68,15 @@ type Record struct {
 	NodeCount  int            `json:"nodeCount"`
 	Rename     map[string]any `json:"renameOptions,omitempty"`
 	NodeDNS    map[string]any `json:"nodeDns"`
-	CreatedAt  int64          `json:"createdAt"`
-	UpdatedAt  int64          `json:"updatedAt"`
-	Usage      *sub.Usage     `json:"usage"`
-	UserAgent  string         `json:"userAgent,omitempty"`
-	Account    map[string]any `json:"account"`
-	Skipped    []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
+	// NodeDNSAuto 表示 nodeDns 是预览时按原文预填的(上游 v0.1.500 的 nodeDnsAuto),
+	// 不是用户手填。false 就是手填 —— 下次预览不再用检测值覆盖它。
+	NodeDNSAuto bool           `json:"nodeDnsAuto"`
+	CreatedAt   int64          `json:"createdAt"`
+	UpdatedAt   int64          `json:"updatedAt"`
+	Usage       *sub.Usage     `json:"usage"`
+	UserAgent   string         `json:"userAgent,omitempty"`
+	Account     map[string]any `json:"account"`
+	Skipped     []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
 	// BandwidthCheck 是「定期带宽检查」(前端 bandwidthCheck)。只影响自动测速入队,不进 sing-box 配置。
 	BandwidthCheck bool `json:"bandwidthCheck,omitempty"`
 	// DirectSubscription / DirectNodes 是「订阅链接直连」「节点直连」(对齐上游 v0.1.473):
@@ -265,6 +268,9 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 		formats = appendUnique(formats, res.Format)
 		merged.Nodes = append(merged.Nodes, res.Nodes...)
 		merged.Skipped = append(merged.Skipped, res.Skipped...)
+		for _, h := range res.DNSHints {
+			merged.DNSHints = appendUnique(merged.DNSHints, h)
+		}
 	}
 	merged.Format = strings.Join(formats, "+")
 	if len(merged.Nodes) == 0 {
@@ -492,6 +498,10 @@ type Preview struct {
 	Usage    *sub.Usage       `json:"usage"`
 	// Account 只在登录来源有值(前端 OpenboxSubscriptionPreview.account)。
 	Account *Account `json:"account,omitempty"`
+	// DetectedNodeDNS 是订阅原文 dns 段里读到的、可以拿来解析节点域名的地址(上游 v0.1.500
+	// 的 detectedNodeDns)。面板拿它预填「订阅 DNS 解析」,用户没动过时才用;原文没有 dns 段
+	// (链接订阅)时为空。字段名对齐上游,但这里的值是「读出来的」,不是联网探测的。
+	DetectedNodeDNS map[string]any `json:"detectedNodeDns,omitempty"`
 }
 
 func names(list []string) []map[string]any {
@@ -529,6 +539,7 @@ func (s *Service) Preview(ctx context.Context, src Source, name string, rename m
 		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: nonNilSkipped(res.Skipped),
 		Excluded: names(ap.Excluded), Disabled: names(ap.Disabled), Preview: ap.Preview,
 		Groups: []map[string]any{}, Usage: usage, Account: r.account,
+		DetectedNodeDNS: DetectNodeDNS(res.DNSHints),
 	}, nil
 }
 
@@ -569,14 +580,17 @@ type SaveResult struct {
 
 // Input 是新增 / 修改的字段;指针和 nil 表示「没传」(PATCH 只改传了的)。
 type Input struct {
-	Name           *string
-	Source         *Source // 传了 url / urls / content 之一才非 nil
-	UserAgent      *string
-	Rename         map[string]any // nil = 没传
-	AutoUpdate     map[string]any
-	AutoSet        bool
-	NodeDNS        map[string]any
-	NodeDNSSet     bool
+	Name       *string
+	Source     *Source // 传了 url / urls / content 之一才非 nil
+	UserAgent  *string
+	Rename     map[string]any // nil = 没传
+	AutoUpdate map[string]any
+	AutoSet    bool
+	NodeDNS    map[string]any
+	NodeDNSSet bool
+	// NodeDNSAuto 只有和 nodeDns 一起传才有意义:true 表示前端填的是预览时的检测值,
+	// 后端存成「下次还能被覆盖」。没传 = 手填。
+	NodeDNSAuto    *bool
 	Enabled        *bool
 	BandwidthCheck *bool // nil = 没传
 	// DirectSubscription / DirectNodes:nil = 没传;传 true 存成 nil(默认就是开)
@@ -651,6 +665,12 @@ func validateAutoUpdate(m map[string]any) error {
 
 // ValidateNodeDNS 校验一份订阅的节点 DNS({url, bootstrap}),给别的包(装配 Mihomo 配置)复用同一套规则。
 func ValidateNodeDNS(m map[string]any) error { return validateNodeDNS(m) }
+
+// nodeDNSIsAuto 判断这次存进来的 nodeDns 是不是预览时自动填的:必须有值,且前端标了 nodeDnsAuto。
+// 清空(nodeDns 传 null)一律按手填算 —— 清空本来就是用户动作,不该再被检测值填回去。
+func nodeDNSIsAuto(in Input) bool {
+	return in.NodeDNSAuto != nil && *in.NodeDNSAuto && len(in.NodeDNS) > 0
+}
 
 func validateNodeDNS(m map[string]any) error {
 	if m == nil {
@@ -766,6 +786,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 		Rename: in.Rename, NodeDNS: in.NodeDNS, AutoUpdate: in.AutoUpdate,
 		CreatedAt: ts, UpdatedAt: ts, Usage: usage, UserAgent: r.ua, Skipped: res.Skipped,
 	}
+	rec.NodeDNSAuto = nodeDNSIsAuto(in)
 	if in.Enabled != nil {
 		rec.Enabled = *in.Enabled
 	}
@@ -962,6 +983,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*SaveResult,
 	}
 	if in.NodeDNSSet {
 		rec.NodeDNS = in.NodeDNS
+		rec.NodeDNSAuto = nodeDNSIsAuto(in)
 	}
 	if in.Enabled != nil {
 		rec.Enabled = *in.Enabled
