@@ -945,3 +945,32 @@ QUIC 与 IPv6 核对后本来就对齐:core 的 `canQuic`(已有 port/port_range
 3. **本地「测试全绿」不等于 CI 绿**:本地只跑 `go test`,CI 的第 6 步(shell)与第 7 步(装 sing-box)从来没在本地走过;`-race` 本地也跑不了(`CGO_ENABLED=0`,没有 gcc)。以后推送前至少手动跑一遍 `sh -n scripts/uninstall.sh`、`sh -n openwrt/initd/openbox` 与那两行 glob 展开。
 
 本地 Windows 上除上面 9 个 mihomo 用例外,`internal/nsprobe`(connectex 文案)、`internal/store`(并发文件)、`internal/traffic`(并发)同样是平台差异失败,在未改动的 HEAD 上一致复现;本轮涉及的 7 个包(`failover` / `singbox` / `profile` / `nodegroups` / `system` / `api/latency` / `api/profile`)本地全绿,Linux 下的 `-race` 结果以修复提交的 CI 为准。
+
+### 修完 glob 之后 #356 又红:TestChain 还在用旧的默认组名
+
+glob 修好后 `shell scripts` 这一步绿了,`go test` 这才第一次真跑,立刻暴露第二个问题:**`internal/api/latency` 的 `TestChain` 报 400**,body 里是「这条链式代理生成不出出站,请检查上游是否存在、是否成环」。
+
+根因是 `82a801da` 改默认组名的收尾没做完:默认组从自研的「自动选择 / 国内直连」换成上游的「所有-自动 / 所有-手动」,而 `latency_test.go` 里还有两处写着 `"自动选择"`:
+
+| 位置 | 后果 |
+|---|---|
+| `TestStoredJobs`(jobs 里塞一个组名,断 `not-found`) | 没红。旧名现在确实也不存在,结果还是 `not-found`,断言**空转**了 —— 注释写着「是组」,其实测不到「组名能识别」这条 |
+| `TestChain`(拿组名当链式上游) | 红。core 找不到这个上游 → 生成不出出站 → 400 |
+
+`TestChain` 那条报错还有一层容易看错的:`t.Fatalf("%d %v", w.Code, out)` 打出来的 `out` 同时带着 `error` 和上一轮的 `ok/via/ms` —— 因为 `json.Unmarshal` 往**已有的 map** 里解只覆盖出现的键,400 的 body 只有 `error`,旧字段就留在原地了。看着像"既报错又成功",实际只有 `error` 是真的。
+
+两处都改成「所有-自动」。
+
+**本地假绿的根源(第二次踩同一个坑)**:这两个用例开头就是 `needSingBox(t)`,本地没装 sing-box 直接 `t.Skip`,于是本地永远"绿"、CI 装了 sing-box 才真跑。STATUS 从 #322 那次起就记着这条教训,这次又发生了一次。本地能真跑的办法(Windows):
+
+```powershell
+# sing-box 1.14.4 windows-amd64 解到 %TEMP%,然后按 Windows 风格前置进 PATH
+$env:PATH = "$env:TEMP;" + $env:PATH
+go test -count=1 ./internal/api/latency/ -v
+```
+
+注意必须在 **PowerShell / cmd** 里前置(用 `;` 分隔);在 Git Bash 里 `export PATH="$dir:$PATH"` 不行 —— Go 在 Windows 上按 `;` 拆 PATH,bash 给的是 `:`,整串会被当成一个目录,`exec.LookPath` 照样找不到。`realCore(t)` 会现场 `go build ./cmd/openbox-core`,不需要预装 core。
+
+结果:`TestStoredJobs`(3.7s)与 `TestChain`(0.9s)真跑通过,`./internal/api/latency/` 整包带 sing-box 通过。
+
+**门禁结果**:`Backend:8361c66a Test 绿 / Build 红(skipped,Test 挂)` → `Backend:3fb7eead Test / Build amd64 / Build arm64 全绿`。
