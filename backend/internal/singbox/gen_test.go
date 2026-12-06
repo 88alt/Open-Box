@@ -115,19 +115,20 @@ func TestBuildDefaultsWithNodes(t *testing.T) {
 		t.Fatalf("NodeCount=%d", b.NodeCount)
 	}
 	out := tagsOf(b.Config, "outbounds")
-	want := map[string]string{"直连": "direct", "拒绝": "block", "自动选择": "urltest", "国内直连": "selector", "其他": "selector", "HK 01": "trojan", "US 01": "trojan"}
+	// 全新安装的默认组按上游种子:12 个站点集 + 「其他」兜底(都是 selector)、所有-自动(urltest)、所有-手动(selector)
+	want := map[string]string{"直连": "direct", "拒绝": "block", "所有-自动": "urltest", "所有-手动": "selector", "其他": "selector", "HK 01": "trojan", "US 01": "trojan"}
 	for tag, typ := range want {
 		if out[tag] != typ {
 			t.Errorf("出站 %q 类型=%q,期望 %q(全部: %v)", tag, out[tag], typ, out)
 		}
 	}
-	// 自动选择组的成员就是订阅里的节点
+	// 所有-自动组的成员就是订阅里的节点
 	for _, o := range b.Config["outbounds"].([]any) {
 		m := o.(map[string]any)
-		if m["tag"] == "自动选择" {
+		if m["tag"] == "所有-自动" {
 			mem := m["outbounds"].([]any)
 			if len(mem) != 2 || mem[0] != "HK 01" || mem[1] != "US 01" {
-				t.Fatalf("自动选择成员=%v", mem)
+				t.Fatalf("所有-自动成员=%v", mem)
 			}
 		}
 	}

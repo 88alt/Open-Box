@@ -428,8 +428,12 @@ func TestKernelUnreachableRetriesInTenSeconds(t *testing.T) {
 	e := newEnv(t, nil)
 	e.k.selErr = errKernelDown
 	g := e.round(0)
-	if !strings.Contains(g.LastError, "内核") || len(e.k.calls()) != 0 || g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 10000 {
+	// 读不到内核的这轮什么都没测出来:不记「上次检测」的时刻(对齐上游:skip 不更新 lastRoundAt),10 秒后再看
+	if !strings.Contains(g.LastError, "内核") || len(e.k.calls()) != 0 || g.NextRoundAt == nil || g.LastRoundAt != nil {
 		t.Fatalf("%+v calls=%v", g, e.k.calls())
+	}
+	if got := *g.NextRoundAt - e.clk.Now().UnixMilli(); got != 10000 {
+		t.Fatalf("10 秒后再看,实际 %d ms:%+v", got, g)
 	}
 	if g.Paused != "kernel" {
 		t.Fatalf("%+v", g)
@@ -627,7 +631,7 @@ func TestConcurrencyLimit(t *testing.T) {
 	k.sel["sub"] = "n0"
 	k.all["G"] = []string{"sub", "reject"}
 	k.sel["G"] = "sub"
-	m.SetPlan(Plan{{ID: "g", Tag: "G", RejectTag: "reject", Settings: Settings{IntervalMs: 60000, TimeoutMs: 1000},
+	m.SetPlan(Plan{{ID: "g", Tag: "G", RejectTag: "reject", Settings: Settings{IntervalMs: 60000, TimeoutMs: 1000, TestURL: "http://t.test/204"},
 		Lanes: []Lane{{ID: "L", Name: "x", Index: 0, Members: members, Valid: members, Mode: "urltest", Ref: sp("sub"), SubTag: sp("sub")}}}})
 	k.block = make(chan struct{})
 	m.Recheck("g") // 全测
@@ -665,5 +669,104 @@ func waitFor(t *testing.T, cond func() bool) {
 			t.Fatal("等待超时")
 		}
 		time.Sleep(5 * time.Millisecond)
+	}
+}
+
+// 没设检测地址就不测:上游 roundPlan 里 url 为空时一个 probe 都不排,页签全算未知、不切换。
+func TestNoTestURLProbesNothing(t *testing.T) {
+	e := newEnv(t, func(p Plan) { p[0].Settings.TestURL = "" })
+	g := e.round(0)
+	if got := e.k.calls(); len(got) != 0 {
+		t.Fatalf("没设检测地址不该测任何节点:%v", got)
+	}
+	if len(e.k.selects) != 0 || g.Status != "unknown" {
+		t.Fatalf("%+v selects=%v", g, e.k.selects)
+	}
+	for _, id := range []string{"L0", "L1", "L2"} {
+		if l := e.lane(g, id); l.Health != "unknown" {
+			t.Fatalf("%s:%+v", id, l)
+		}
+	}
+}
+
+// 测速优先级按上游:例行检测是 interactive;复查轮(当前页签确认失败)整轮都是 critical(保流量)。
+func TestProbePriorityFollowsUpstream(t *testing.T) {
+	e := newEnv(t, nil)
+	e.round()
+	if len(e.k.opts) == 0 {
+		t.Fatal("准备:第一轮应测过节点")
+	}
+	for _, o := range e.k.opts {
+		if o.Priority != "interactive" {
+			t.Fatalf("例行检测应是 interactive:%+v", o)
+		}
+	}
+	e.k.setFail("a")
+	e.round(0)
+	if g := e.m.Snapshot()[0]; !g.RecheckPending {
+		t.Fatalf("准备:主用不通应挂上复查:%+v", g)
+	}
+	e.k.resetCalls()
+	e.clk.Add(10 * time.Second)
+	e.round(0)
+	if len(e.k.opts) == 0 || len(e.k.opts) != len(e.k.calls()) {
+		t.Fatalf("复查轮应测过节点:%+v", e.k.calls())
+	}
+	for _, o := range e.k.opts {
+		if o.Priority != "critical" {
+			t.Fatalf("复查轮应是 critical:%+v", o)
+		}
+	}
+}
+
+// 名额按三档:background 最多占一半(limit=4 时最多 2 个在跑),其余排队。
+func TestLimiterBackgroundCap(t *testing.T) {
+	l := newLimiter(4)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	for i := 0; i < 4; i++ {
+		go func() { _ = l.acquire(ctx, "background") }()
+	}
+	waitFor(t, func() bool {
+		l.mu.Lock()
+		defer l.mu.Unlock()
+		return l.bgInUse == 2
+	})
+	l.mu.Lock()
+	bg, queued, inUse := l.bgInUse, len(l.queues[rankBackground]), l.inUse
+	l.mu.Unlock()
+	if bg != 2 || inUse != 2 || queued != 2 {
+		t.Fatalf("background 应最多占一半:在跑 %d 队列 %d 总在用 %d", bg, queued, inUse)
+	}
+}
+
+// 名额满了之后空出来一个:先给在排队的 critical,background 继续等。
+func TestLimiterCriticalFirst(t *testing.T) {
+	l := newLimiter(4)
+	ctx := context.Background()
+	for i := 0; i < 4; i++ {
+		if !l.acquire(ctx, "interactive") {
+			t.Fatal("acquire 失败")
+		}
+	}
+	bgDone := make(chan struct{}, 2)
+	for i := 0; i < 2; i++ {
+		go func() {
+			if l.acquire(ctx, "background") {
+				bgDone <- struct{}{}
+			}
+		}()
+	}
+	waitFor(t, func() bool { l.mu.Lock(); defer l.mu.Unlock(); return len(l.queues[rankBackground]) == 2 })
+	critDone := make(chan struct{})
+	go func() { _ = l.acquire(ctx, "critical"); close(critDone) }()
+	waitFor(t, func() bool { l.mu.Lock(); defer l.mu.Unlock(); return len(l.queues[rankCritical]) == 1 })
+	l.release(rankInteractive)
+	<-critDone
+	l.mu.Lock()
+	stillBg := len(l.queues[rankBackground])
+	l.mu.Unlock()
+	if stillBg != 2 {
+		t.Fatalf("critical 应插到 background 前面,background 还剩 %d", stillBg)
 	}
 }

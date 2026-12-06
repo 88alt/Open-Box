@@ -62,9 +62,6 @@ const (
 	KindError    = "error"
 )
 
-// DefaultTestURL 在组没有设检测地址时用。
-const DefaultTestURL = "http://www.gstatic.com/generate_204"
-
 // NodeResult 对应前端 OpenboxFailoverLaneStatus.nodes 里的一项。
 type NodeResult struct {
 	OK     *bool   `json:"ok"`
@@ -622,16 +619,15 @@ func (m *Manager) runRound(parent context.Context, gr *groupRT, seq int) {
 	})
 }
 
-// probeNode 占一个检测名额测一个节点。
+// probeNode 占一个检测名额测一个节点。名额按 priority 分三档排队(与内核那三档同一套说法)。
 func (m *Manager) probeNode(ctx context.Context, it probeItem, plan roundPlan, progress func()) NodeResult {
 	waitStart := m.now()
-	hi := it.priority != "background"
-	if !m.lim.acquire(ctx, hi) {
+	if !m.lim.acquire(ctx, it.priority) {
 		reason := "cancelled"
 		return NodeResult{At: m.now().UnixMilli(), Reason: &reason}
 	}
 	m.recordBacklog(m.now().Sub(waitStart))
-	defer m.lim.release(hi)
+	defer m.lim.release(rankOf(it.priority))
 
 	r := m.k.Delay(ctx, it.tag, DelayOptions{
 		URL: plan.url, Timeout: plan.timeout, Force: it.force, Since: it.since,
@@ -679,11 +675,9 @@ func (gr *groupRT) plan(proxies map[string]ProxyState, at time.Time) (roundPlan,
 	manualAt := gr.manualRecheckAt
 	forced := map[string]bool{}
 	if recheck {
-		for _, l := range g.Lanes {
-			if l.ID != gr.curLane {
-				continue
-			}
-			for _, t := range recheckTargets(l, parent.Now, proxies) {
+		// 复查的是「内核此刻选中的那个页签」,不是上一轮记下的那个:用户可能刚在界面上把父组切走了
+		if cur := gr.laneForNow(parent.Now); cur != nil {
+			for _, t := range recheckTargets(*cur, parent.Now, proxies) {
 				forced[t] = true
 			}
 		}
@@ -718,7 +712,8 @@ func (gr *groupRT) plan(proxies map[string]ProxyState, at time.Time) (roundPlan,
 		manualRecheck: !manualAt.IsZero(),
 	}
 	for _, t := range tags {
-		it := probeItem{tag: t, priority: "background"}
+		// 优先级按上游 roundPlan:不带就是「力测 → critical、否则 interactive」,「重新检测」是 force + interactive
+		it := probeItem{tag: t, priority: "interactive"}
 		if !manualAt.IsZero() && !forced[t] {
 			it.force, it.since, it.priority = true, manualAt, "interactive"
 			p.probes = append(p.probes, it)
@@ -731,9 +726,9 @@ func (gr *groupRT) plan(proxies map[string]ProxyState, at time.Time) (roundPlan,
 			} else {
 				it.since = gr.lastRoundAt
 			}
-			it.priority = "interactive"
+			it.priority = "critical" // 复查轮要保流量,排最前
 		} else if recheck {
-			it.priority = "interactive" // 复查轮是「马上要决定切不切」的时候,别的节点真要测也排前面
+			it.priority = "critical" // 复查轮里别的节点真要测也排最前
 		}
 		p.probes = append(p.probes, it)
 	}
@@ -1116,10 +1111,13 @@ func (gr *groupRT) finishRound(d *decision, parentNow, switchedTo string, at, st
 	}
 }
 
-// endRound 记「这一轮结束了」并排下一轮(持锁)。
+// endRound 记「这一轮结束了」并排下一轮(持锁)。没跑完的轮次(skip)不更新 lastRoundAt:
+// 那一轮什么都没测出来,上游 finishRound 只在真跑完时记这个时刻。
 func (gr *groupRT) endRound(now time.Time, interval time.Duration, skip string, kernelOK bool) {
 	gr.inFlight, gr.round = false, nil
-	gr.lastRoundAt = now
+	if skip == "" {
+		gr.lastRoundAt = now
+	}
 	if skip != "" {
 		if skip == "kernel" {
 			gr.paused = "kernel"
@@ -1156,18 +1154,68 @@ func (gr *groupRT) nextDelay(interval time.Duration) time.Duration {
 
 // ---- 探测名额 ----
 
-// limiter 是面板全局的探测名额:用户点出来的与复查轮(hi)排在例行检测(lo)前面。
+// 测速的三档优先级,与上游 probe-limiter 的 RANK 一致:
+//   - critical:复查轮 / 正在用的页签可能挂了,保流量,排最前;
+//   - interactive:例行的故障转移检测、用户点出来的测速,有人在等;
+//   - background:内核自己的定时测速,只能占一半名额(不能被饿死,也不能占满)。
+const (
+	rankCritical    = 0
+	rankInteractive = 1
+	rankBackground  = 2
+)
+
+// rankOf 把 priority 字符串折成档位;不认得的按 interactive(和上游 rankOf 一样)。
+func rankOf(priority string) int {
+	switch priority {
+	case "critical":
+		return rankCritical
+	case "background":
+		return rankBackground
+	}
+	return rankInteractive
+}
+
+// limiter 是面板全局的探测名额(和内核那 4 个一样多)。三档排队,空出来的名额先给 critical;
+// interactive 与 background 都在等、background 一个都没在跑时先给它一个;background 最多占一半。
 type limiter struct {
-	mu          sync.Mutex
-	limit       int
-	inUse       int
-	interactive int
-	background  int
-	hiQueue     []chan struct{}
-	loQueue     []chan struct{}
+	mu      sync.Mutex
+	limit   int
+	inUse   int
+	bgInUse int
+	running [3]int // 各档在跑几个
+	queues  [3][]chan struct{}
 }
 
 func newLimiter(limit int) *limiter { return &limiter{limit: limit} }
+
+// bgMax 是 background 同时能占几个名额(上游 Math.max(1, Math.floor(slots / 2)))。
+func (l *limiter) bgMax() int { return max(1, l.limit/2) }
+
+func (l *limiter) canStart(rank int) bool {
+	if l.inUse >= l.limit {
+		return false
+	}
+	return rank != rankBackground || l.bgInUse < l.bgMax()
+}
+
+// waitingAhead 说同档或更急的档是否已经有人在排队。
+func (l *limiter) waitingAhead(rank int) bool {
+	for r := 0; r <= rank; r++ {
+		if len(l.queues[r]) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// begin 占一个名额(调用方持锁)。
+func (l *limiter) begin(rank int) {
+	l.inUse++
+	l.running[rank]++
+	if rank == rankBackground {
+		l.bgInUse++
+	}
+}
 
 func (l *limiter) counts() (inUse, limit int) {
 	l.mu.Lock()
@@ -1175,91 +1223,85 @@ func (l *limiter) counts() (inUse, limit int) {
 	return l.inUse, l.limit
 }
 
+// stats 返回 interactive / background 两档此刻在测的节点数(前端 OpenboxProbeStats 用)。
 func (l *limiter) stats() (interactive, background int) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.interactive, l.background
+	return l.running[rankInteractive] + l.running[rankCritical], l.running[rankBackground]
 }
 
-func (l *limiter) acquire(ctx context.Context, hi bool) bool {
+func (l *limiter) acquire(ctx context.Context, priority string) bool {
+	rank := rankOf(priority)
 	l.mu.Lock()
-	if l.inUse < l.limit && len(l.hiQueue) == 0 && (hi || len(l.loQueue) == 0) {
-		l.inUse++
-		if hi {
-			l.interactive++
-		} else {
-			l.background++
-		}
+	if !l.waitingAhead(rank) && l.canStart(rank) {
+		l.begin(rank)
 		l.mu.Unlock()
 		return true
 	}
 	ch := make(chan struct{})
-	if hi {
-		l.hiQueue = append(l.hiQueue, ch)
-	} else {
-		l.loQueue = append(l.loQueue, ch)
-	}
+	l.queues[rank] = append(l.queues[rank], ch)
 	l.mu.Unlock()
 	select {
 	case <-ch:
 		return true
 	case <-ctx.Done():
 		l.mu.Lock()
-		if l.remove(hi, ch) {
+		if l.removeQueued(rank, ch) {
 			l.mu.Unlock()
 			return false
 		}
 		l.mu.Unlock()
 		<-ch // 已经派到名额了:让出去
-		l.release(hi)
+		l.release(rank)
 		return false
 	}
 }
 
-func (l *limiter) remove(hi bool, ch chan struct{}) bool {
-	q := &l.loQueue
-	if hi {
-		q = &l.hiQueue
-	}
-	for i, c := range *q {
+func (l *limiter) removeQueued(rank int, ch chan struct{}) bool {
+	q := l.queues[rank]
+	for i, c := range q {
 		if c == ch {
-			*q = append((*q)[:i], (*q)[i+1:]...)
+			l.queues[rank] = append(q[:i], q[i+1:]...)
 			return true
 		}
 	}
 	return false
 }
 
-func (l *limiter) release(hi bool) {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	l.inUse--
-	if hi {
-		l.interactive--
-	} else {
-		l.background--
-	}
+// dispatch 把空出来的名额按档派出去:critical 先;background 一个都没在跑时先给它一个;
+// 再 interactive;最后才轮到 background 的其余(受 bgMax 限制)。
+func (l *limiter) dispatch() {
 	for l.inUse < l.limit {
 		var ch chan struct{}
-		var h bool
+		var rank int
 		switch {
-		case len(l.hiQueue) > 0:
-			ch, h = l.hiQueue[0], true
-			l.hiQueue = l.hiQueue[1:]
-		case len(l.loQueue) > 0:
-			ch, h = l.loQueue[0], false
-			l.loQueue = l.loQueue[1:]
+		case len(l.queues[rankCritical]) > 0:
+			rank = rankCritical
+		case len(l.queues[rankBackground]) > 0 && l.bgInUse == 0:
+			rank = rankBackground
+		case len(l.queues[rankInteractive]) > 0:
+			rank = rankInteractive
+		case len(l.queues[rankBackground]) > 0 && l.bgInUse < l.bgMax():
+			rank = rankBackground
 		default:
 			return
 		}
-		l.inUse++
-		if h {
-			l.interactive++
-		} else {
-			l.background++
-		}
+		ch = l.queues[rank][0]
+		l.queues[rank] = l.queues[rank][1:]
+		l.begin(rank)
 		close(ch)
 	}
+}
+
+func (l *limiter) release(rank int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.inUse--
+	l.running[rank]--
+	if rank == rankBackground {
+		l.bgInUse--
+	}
+	l.dispatch()
 }
 
 // ---- 采样 / 工具 ----
@@ -1338,13 +1380,10 @@ func (m *Manager) DemandPerSec() float64 {
 	return total
 }
 
-// testURLOf 是这一轮用的测速地址:用户没设用 core 的默认地址;协议原样保留(随包内核认 http)。
+// testURLOf 是这一轮用的测速地址:只去掉首尾空白,协议原样保留(随包内核认 http)。
+// 没设地址就是空:这一轮一个节点都不测、页签全算未知、也不切换(上游 kernelTestUrl 只 trim,不拿默认地址兜底)。
 func testURLOf(u string) string {
-	u = strings.TrimSpace(u)
-	if u == "" {
-		return DefaultTestURL
-	}
-	return u
+	return strings.TrimSpace(u)
 }
 
 func intervalOf(s Settings) time.Duration {

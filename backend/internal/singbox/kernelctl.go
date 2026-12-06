@@ -132,8 +132,10 @@ func KernelDelayEx(ctx context.Context, configFile, name string, o DelayOptions)
 	if o.Expected != "" {
 		q.Set("expected", o.Expected)
 	}
-	// 内核自己按 timeout 收尾;我们多等一会儿,免得把内核的超时回答截断成「连不上」。强制测 / 排队时留得更宽。
-	wait := o.Timeout + 5*time.Second
+	// 内核自己按 timeout 收尾;我们多等一会儿,免得把内核的超时回答截断成「连不上」。
+	// 时限与上游 probeNode 一致:排队不算节点自己的超时,不强制测要留 60 秒等内核那一批测完;
+	// 强制测留 20 秒(内核拿到名额就开始计时,不用等别人)。
+	wait := o.Timeout + 60*time.Second
 	if o.Force {
 		wait = o.Timeout + 20*time.Second
 	}
