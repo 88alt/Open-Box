@@ -53,8 +53,11 @@ jobs:
       - name: go vet
         run: go vet ./...
       # 卸载脚本和 init 脚本没法用 go test 覆盖:它们靠 uci / ip 改系统状态,而真机只有一台。
-      # 这些用例用假的 uci / ip 在临时目录里跑(backend/scripts/dns-verify/),在 runner 上是秒级的;
-      # 不进 CI 就等于「只在本机绿过」——P0 那几处回归全靠它们守着。
+      # 过去用假 uci / ip 在临时目录里跑(backend/scripts/dns-verify/*-test.sh)守着自研的那套
+      # 预检 / 兜底还原;2026-12-07 卸载改回与上游逐字一致后,那批用例连同它们守的逻辑一起删了
+      # (f23fda96),这里只剩语法检查。
+      # shopt -s nullglob 必须有:目录里没有 *-test.sh 时,bash 默认会把这段字面量原样交给 sh,
+      # sh 报 "No such file or directory" 退出 127,set -e 下整步变红 —— 2026-12-07 连红三次就是它。
       - name: shell scripts (uninstall / initd)
         working-directory: .
         shell: bash
@@ -62,6 +65,7 @@ jobs:
           set -e
           sh -n scripts/uninstall.sh
           sh -n openwrt/initd/openbox
+          shopt -s nullglob
           for s in backend/scripts/dns-verify/*-test.sh; do
             echo "== $s"
             sh "$s"

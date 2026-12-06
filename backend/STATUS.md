@@ -929,3 +929,19 @@ QUIC 与 IPv6 核对后本来就对齐:core 的 `canQuic`(已有 port/port_range
 - `TestEntryBypassHasOneImplementation`:源码层锁住「只有 `internal/entrybypass` 一份扣除实现」——mihomo 包里只有 `entrybypass.go` 允许调 `entrybypass.Build(`,且不得再定义 `subtractRanges` / `cidrToRanges` 之类的本地实现;sing-box 必须经同一个包。
 
 本地 Windows 上 `internal/mihomo` 有 9 个既有失败(`TestWriteProviderIdempotent` / `TestOSFSWriteFileAtomic` / `TestRuleSetPathFunc` / `TestConverter*` / `TestShapeReader*`),在**未改动的 HEAD 上同样失败**,与本轮无关(文件系统路径相关),以 CI 的 Linux 结果为准。
+
+### CI 从 #353 连红三次:删掉 shell 测试后 workflow 的 for 循环没有 nullglob
+
+**现象**:Backend #353(`f23fda96`)、#354(`82a801da`)、#355(`f26c4c54`)三次都停在 `Test` 任务第 6 步 `shell scripts (uninstall / initd)` 上,`Build` 全部 skipped。这一步排在 `go test` 之前,所以三次红叉里 **`go test` 一次都没跑过** —— 红的原因跟那三个批次的代码无关。
+
+**根因**:`f23fda96` 按维护者口径把卸载里的预检 / 并集 / 兜底 / `--force` / 自救脚本全部删掉、回到上游原样,守着这批自研逻辑的 4 个用例(`backend/scripts/dns-verify/*-test.sh`)也一并删了。而 `backend.yml` 里那一段是 `for s in backend/scripts/dns-verify/*-test.sh`,**没有 `shopt -s nullglob`**:bash 在无匹配时把字面量原样交给 `sh`,`sh` 报 `No such file or directory` 退出 127,`set -e` 让整步变红。本地复现:`set -e; sh -n ...; for s in backend/scripts/dns-verify/*-test.sh; do sh "$s"; done` → `sh: backend/scripts/dns-verify/*-test.sh: No such file or directory`,退出码 127。
+
+**修法**:这一段加 `shopt -s nullglob`,注释改成事实(那批用例已随上游对齐删除,这里只剩 `sh -n` 语法检查;并写明为什么必须有 nullglob,免得以后有人当成多余行删掉)。卸载脚本与 init 脚本本身逐字未动。
+
+**教训(写进门禁执行)**:
+
+1. **删文件要扫引用**:`grep -rn 'dns-verify'` 会同时命中 `backend.yml` 和本文件的历史日志;第一批删用例时只看了 git 状态,没看自动化里还在按 glob 找它们。
+2. **CI 门禁第 3、4 条这次没执行**:连着推了三个 commit,一次都没查 `commits/<sha>/check-runs`,红叉才会攒成三行。规则原本就写着「红了就停在这一批」,是执行问题,不是规则问题。
+3. **本地「测试全绿」不等于 CI 绿**:本地只跑 `go test`,CI 的第 6 步(shell)与第 7 步(装 sing-box)从来没在本地走过;`-race` 本地也跑不了(`CGO_ENABLED=0`,没有 gcc)。以后推送前至少手动跑一遍 `sh -n scripts/uninstall.sh`、`sh -n openwrt/initd/openbox` 与那两行 glob 展开。
+
+本地 Windows 上除上面 9 个 mihomo 用例外,`internal/nsprobe`(connectex 文案)、`internal/store`(并发文件)、`internal/traffic`(并发)同样是平台差异失败,在未改动的 HEAD 上一致复现;本轮涉及的 7 个包(`failover` / `singbox` / `profile` / `nodegroups` / `system` / `api/latency` / `api/profile`)本地全绿,Linux 下的 `-race` 结果以修复提交的 CI 为准。
