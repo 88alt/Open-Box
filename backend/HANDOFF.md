@@ -94,6 +94,10 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
   B. 键保留,但 main 的显示或代码有意不同:
     - 链式代理空状态:不显示「安格超市」链接。文案「还没有链式代理。」(键 `chainProxyEmptyHint`);
       ChainProxyManager.vue 若出现 chainProxyEmptyHintSuffix 或该链接,删除;
+    - 订阅空状态:同样不显示「安格超市」链接。订阅管理页与代理页「订阅」标签的空状态,
+      文案统一「还没有订阅。」/「還沒有訂閱。」/「No subscriptions yet.」(键 `subscriptionEmptyHint`);
+      `subscriptionEmptyHintSuffix`(「买一个？」)不再引用。`MarketLink.vue` 与 `constant/market.ts` 已删除,
+      `marketName` 键保留但不引用——同步上游时若这几个文件/引用又回来,删掉,不要留;也要注意不要顺手把市场外链加回去;
     - 客户端下载卡:见下面 D,整张卡整体移除(不止 DownMan 那一行);
     - 概览页顶部文案:上游的两条市场外链(「机场、VPS 安格超市 | 原生住宅 IP TOPIP」「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」)不显示,换成本机版本:
       左侧「Open-Box <本机安装版本>」,发布包里与后端设置内核卡片标题的版本号一致(不查线上发布,不带 Latest 字样);

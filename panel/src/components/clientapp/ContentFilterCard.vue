@@ -345,7 +345,7 @@ const dialects: { value: OpenboxContentFilterDialect; label: string }[] = [
   { value: 'stash', label: 'Stash' },
 ]
 
-const list = ref<OpenboxContentFilterList>({ sets: [], sha256: '', size: 0 })
+const list = ref<OpenboxContentFilterList>({ sets: [], sha256: '', size: 0, version: 0, hostnames: [] })
 const loading = ref(true)
 const busy = ref(false)
 const editorOpen = ref(false)

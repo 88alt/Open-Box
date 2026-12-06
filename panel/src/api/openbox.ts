@@ -1039,6 +1039,8 @@ export interface OpenboxBandwidthSample {
 export interface OpenboxBandwidthMeasurement extends OpenboxBandwidthSample {
   enabled?: boolean
   pending?: boolean
+  // 上游 v0.1.493:最近一次测速失败还在降权时,测出正数也要按「继续测速可恢复」的说法提示
+  downloadFailed?: boolean
   // 手动重测:这次请求排队的时间、测完的时间(后者没有就是还没测完),用来认出「我点的这次」测完了没有
   requestedAt?: number
   completedAt?: number

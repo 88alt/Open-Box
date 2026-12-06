@@ -1236,7 +1236,7 @@ const zhTW: LANG_MESSAGE = {
   groupMembersRequired: '請至少選擇一個成員,或勾選「包含所有有效節點」。',
   subscriptionAdd: '新增訂閱或節點',
   subscriptionsManageTab: '訂閱管理',
-  subscriptionEmptyHint: '還沒有訂閱，去',
+  subscriptionEmptyHint: '還沒有訂閱。',
   subscriptionEmptyHintSuffix: '買一個？',
   subscriptionNodeCount: '{count} 個節點',
   subscriptionListFailed: '沒載入成功:{message}',

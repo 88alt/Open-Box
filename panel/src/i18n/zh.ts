@@ -1235,7 +1235,7 @@ const zh: LANG_MESSAGE = {
   groupMembersRequired: '请至少选择一个成员,或勾选「包含所有有效节点」。',
   subscriptionAdd: '添加订阅或节点',
   subscriptionsManageTab: '订阅管理',
-  subscriptionEmptyHint: '还没有订阅，去',
+  subscriptionEmptyHint: '还没有订阅。',
   subscriptionEmptyHintSuffix: '买一个？',
   subscriptionNodeCount: '{count} 个节点',
   subscriptionListFailed: '没加载出来:{message}',

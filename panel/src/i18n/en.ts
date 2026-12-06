@@ -1278,7 +1278,7 @@ const en = {
   groupMembersRequired: 'Pick at least one member, or tick “Include all valid nodes”.',
   subscriptionAdd: 'Add subscription or node',
   subscriptionsManageTab: 'Subscriptions',
-  subscriptionEmptyHint: 'No subscriptions yet — grab one from',
+  subscriptionEmptyHint: 'No subscriptions yet.',
   subscriptionEmptyHintSuffix: '?',
   subscriptionNodeCount: '{count} nodes',
   subscriptionListFailed: "Couldn't load subscriptions: {message}",
