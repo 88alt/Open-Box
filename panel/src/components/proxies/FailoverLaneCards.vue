@@ -18,6 +18,7 @@
           :icon-scale="lane.iconScale"
           :group-name="groupName"
           :active="lane.id === selectedLaneId"
+          :clickable="true"
           @click.stop="$emit('select', lane.id)"
         />
       </div>

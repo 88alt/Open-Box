@@ -114,16 +114,19 @@ const props = withDefaults(defineProps<{
   // 卡片图标用别的(URL;故障转移的页签卡片用页签图标,没挑就是父组的);给了空串 = 不显示图标
   icon?: string
   iconScale?: number
+  // 显式允许点击(与上游同名 prop):故障转移的上栏页签卡片,groupName 是故障转移父组本身,按组类型判下来
+  // 不可点,要由调用方打开。不传 = 沿用老规矩(看所在的组能不能手选),其余调用点行为不变
+  clickable?: boolean
 }>(), { autoScroll: true })
 const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const cardRef = ref()
 // 负载均衡组里「在用」的成员可能不止一个,按实际连接判断;其它组仍按父组件传来的选中状态
 const isActive = computed(() => isLoadBalanceNodeInUse(props.groupName, props.name) ?? props.active ?? false)
-// 能不能点了切换,按所在的组判(store/proxies.ts 的 isManualSelectable):站点集 / 手动组的成员可点;自动择优 /
-// 故障转移(含页签子组)的成员不可点——它们走哪个节点不由用户定。不用布尔 prop:Vue 对没传的布尔 prop 一律当
-// false,会把所有卡片都变成不可点
-const selectable = computed(() => isManualSelectable(props.groupName))
+// 能不能点了切换:调用方显式给了 clickable 就听它的,否则按所在的组判(store/proxies.ts 的 isManualSelectable):
+// 站点集 / 手动组的成员可点;自动择优 / 故障转移(含页签子组)的成员不可点——它们走哪个节点不由用户定。
+// 故障转移的主备栏例外:那一栏的卡片只换下栏看哪个页签,不改内核的选择,由 FailoverLaneCards 传 clickable
+const selectable = computed(() => Boolean(props.clickable) || isManualSelectable(props.groupName))
 // 点击只在可选的组里往外发(父组件据此切换);不可选的把事件吞掉,不让它冒泡到外层的折叠开关
 const onClick = (event: MouseEvent) => {
   event.stopPropagation()
