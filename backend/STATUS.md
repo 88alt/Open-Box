@@ -1007,3 +1007,7 @@ go test -count=1 ./internal/api/latency/ -v
 
 **⑥ 推送前的本地验证 —— 写进门禁执行,不再靠自觉。** 本地必须有同版本 sing-box(`%TEMP%\sing-box.exe` + Windows 风格前置 PATH)才能跑依赖内核的包;`skip` 一律不当通过,`REQUIRE_SINGBOX=1` 时缺依赖直接红。
 
+**门禁结果**:`Backend:5e255fcb Test / Build amd64 / Build arm64 全绿`。
+
+②的证据强度要说清:job 日志接口要 admin 权限(`403 Must have admin rights`),我拿不到 `=== RUN TestChain` 那种逐行输出。能确定的是这一步自己的判定逻辑 —— 装了 sing-box 后,任何「没有 sing-box」的跳过都会命中 `grep` 让整步红,`go test` 里 `REQUIRE_SINGBOX=1` 也把 helper 的跳过改成 `t.Fatalf`;`Test` 绿即意味着这两道都没触发。此前本地实测过「有开关 + 无依赖 → 退出码 1」,所以这两道不是摆设。
+
