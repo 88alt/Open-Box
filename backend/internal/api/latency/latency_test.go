@@ -179,7 +179,7 @@ func TestStoredJobs(t *testing.T) {
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"jobs": []any{
 		map[string]any{"tag": "PX 01", "url": target},
 		map[string]any{"tag": "已删除的节点", "url": target},
-		map[string]any{"tag": "自动选择", "url": target}, // 是组
+		map[string]any{"tag": "所有-自动", "url": target}, // 是默认的 urltest 组(82a801da 起默认组叫这个名)
 	}, "timeoutMs": 3000})
 	res := decodeResults(t, w)
 	if len(res) != 3 {
@@ -340,7 +340,7 @@ func TestChain(t *testing.T) {
 	}
 	// 上游是组:via 取组里默认选中的节点
 	w = e.post(t, "/api/openbox/chain-proxies/latency", map[string]any{
-		"link": fmt.Sprintf("http://u:p@127.0.0.1:%d#CH", port), "upstream": "自动选择", "testUrl": target, "timeoutMs": 3000,
+		"link": fmt.Sprintf("http://u:p@127.0.0.1:%d#CH", port), "upstream": "所有-自动", "testUrl": target, "timeoutMs": 3000,
 	})
 	_ = json.Unmarshal(w.Body.Bytes(), &out)
 	if w.Code != 200 || out["via"] != "PX 01" {
