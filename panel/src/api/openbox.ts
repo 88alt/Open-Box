@@ -714,6 +714,8 @@ export const loginSubscription = async (payload: {
   userAgent?: string
   username: string
   password: string
+  // 登录拿到的订阅链接主机要不要加进直连;服务端存账号时一并记住(上游 CS 的入参)
+  directSubscription?: boolean
   name?: string
   renameOptions?: OpenboxRenameOptions
 }): Promise<OpenboxSubscriptionLoginResult> => {

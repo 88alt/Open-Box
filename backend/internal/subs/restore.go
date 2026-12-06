@@ -151,7 +151,10 @@ func cleanRecord(r Record, nodeCount int, now int64) (Record, error) {
 	rec.setSource(src)
 	rec.UserAgent = src.ua
 	rec.NodeCount = nodeCount
-	rec.Account = nil // 账号登录来源不支持,备份里即使带了也不保存
+	// 登录来源:账号信息跟着备份走(前端要显示套餐和用量),凭据不跟着走——会话存在本机,
+	// 恢复之后要重新登录(上游 IS 抛的「登录凭据已失效或未随备份迁移,请重新登录」)。
+	// 形状不对的账号信息(没有 id)直接丢掉,免得留下一条谁也认不出的记录。
+	rec.Account = accountMap(accountFromMap(r.Account))
 	if rec.CreatedAt <= 0 {
 		rec.CreatedAt = now
 	}

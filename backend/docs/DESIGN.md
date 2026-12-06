@@ -69,7 +69,7 @@
 ## 8. 已按默认处理的事项(原「待维护者确认」;接手者直接按默认做,不用停下来问)
 | 事项 | 默认做法 |
 |---|---|
-| 订阅「登录」来源(`/api/openbox/subscriptions/login`) | M1 返回 501 + 中文错误「暂不支持」;以后需要再设计 |
+| 订阅「登录」来源(`/api/openbox/subscriptions/login`) | 已实装(对齐上游 v0.1.462 的 Node 明文实现 + v0.1.500 前端契约):站点探测 → Xboard / V2Board 登录 → 账号接口取 `subscribe_url` → 返回预览 + `loginId` + 账号信息;密码 AES-256-GCM 加密存进本机会话,定期更新用它自动重登。细节见 `internal/subs/login.go` 文首 |
 | 教程视频(`tutorial-videos`) | 返回 `{ "videos": [], "updatedAt": 0, "staleAfterMs": 86400000 }` |
 | 激活接口 | 固定的「无需激活」状态(D9) |
 | 默认监听地址与端口 | `0.0.0.0:3036`(与现有联调用的端口一致),可由参数覆盖 |

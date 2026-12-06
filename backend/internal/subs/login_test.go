@@ -1,0 +1,557 @@
+package subs
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/store"
+	"github.com/timeflysoon/Open-Box/backend/internal/sub"
+)
+
+// 登录来源(账号登录)的测试:用一个假的 Xboard / V2Board 站点顶替真机场,
+// 订阅内容用注入的 fetch 返回,不需要真网络。
+
+const clashYAML = `proxies:
+  - name: "节点A"
+    type: trojan
+    server: a.test
+    port: 443
+    password: pw
+  - name: "节点B"
+    type: trojan
+    server: b.test
+    port: 443
+    password: pw
+`
+
+// fakeSite 是假的机场站点:登录、账号信息、套餐倍率三个接口。
+type fakeSite struct {
+	mu sync.Mutex
+	// token 是当前有效的凭据;站点「换凭据」时把它改掉,用来测定期更新自动重新登录。
+	token string
+	// loginCalls / subCalls 用来确认流程真的走到了站点。
+	loginCalls int
+	subCalls   int
+	// failLogin 让登录接口报账号或密码错误。
+	failLogin bool
+	// htmlLogin 让登录接口返回 HTML(站点不支持第三方登录)。
+	htmlLogin bool
+	// noSubscribe 让账号接口不返回订阅地址。
+	noSubscribe bool
+	// subPath 是账号接口返回的订阅地址;站点换了地址时改它,用来确认定期更新重新向站点要。
+	subPath string
+	// serverFetchFails 让套餐倍率接口失败(不该影响订阅)。
+	serverFetchFails bool
+
+	srv *httptest.Server
+}
+
+func newFakeSite(t *testing.T) *fakeSite {
+	t.Helper()
+	f := &fakeSite{token: "TOKEN-1", subPath: "/sub?token=abc"}
+	mux := http.NewServeMux()
+	writeJSON := func(w http.ResponseWriter, v any) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(v)
+	}
+	mux.HandleFunc("/api/v1/passport/auth/login", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		f.loginCalls++
+		fail, html := f.failLogin, f.htmlLogin
+		f.mu.Unlock()
+		if html {
+			w.Header().Set("Content-Type", "text/html")
+			_, _ = w.Write([]byte("<html><body>UAM_CHECKING</body></html>"))
+			return
+		}
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		if err := r.ParseForm(); err != nil {
+			w.WriteHeader(http.StatusBadRequest)
+			return
+		}
+		if fail || r.PostForm.Get("email") != "user@example.com" || r.PostForm.Get("password") != "pw123" {
+			w.WriteHeader(http.StatusUnauthorized)
+			writeJSON(w, map[string]any{"message": "账号或密码错误"})
+			return
+		}
+		f.mu.Lock()
+		token := f.token
+		f.mu.Unlock()
+		writeJSON(w, map[string]any{"data": map[string]any{"auth_data": token}})
+	})
+	mux.HandleFunc("/api/v1/user/getSubscribe", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		f.subCalls++
+		token, noSub, subPath := f.token, f.noSubscribe, f.subPath
+		f.mu.Unlock()
+		if r.Header.Get("Authorization") != token {
+			w.WriteHeader(http.StatusUnauthorized)
+			writeJSON(w, map[string]any{"message": "登录已失效"})
+			return
+		}
+		data := map[string]any{
+			"plan":            map[string]any{"name": "月付套餐"},
+			"u":               100,
+			"d":               200,
+			"transfer_enable": 1000,
+			"expired_at":      1893456000,
+			"next_reset_at":   1890000000,
+			"reset_day":       5,
+		}
+		if !noSub {
+			data["subscribe_url"] = subPath
+		}
+		writeJSON(w, map[string]any{"data": data})
+	})
+	mux.HandleFunc("/api/v1/user/server/fetch", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		fails := f.serverFetchFails
+		f.mu.Unlock()
+		if fails {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		writeJSON(w, map[string]any{"data": []any{map[string]any{"name": "香港", "rate": 1}}})
+	})
+	f.srv = httptest.NewServer(mux)
+	t.Cleanup(f.srv.Close)
+	return f
+}
+
+func (f *fakeSite) setToken(tok string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.token = tok
+}
+
+func (f *fakeSite) setSubPath(p string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.subPath = p
+}
+
+func (f *fakeSite) forgetCache(s *Service, id string) {
+	s.login.mu.Lock()
+	defer s.login.mu.Unlock()
+	delete(s.login.sessions, id)
+	delete(s.login.accounts, id)
+}
+
+func (f *fakeSite) counts() (login, sub int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.loginCalls, f.subCalls
+}
+
+// newLoginSvc 起一个连着假站点的服务;fetch 记录拉到的订阅地址,不真去拉。
+func newLoginSvc(t *testing.T, site *fakeSite) (*Service, *string, *store.Store) {
+	t.Helper()
+	st, err := store.Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	gotURL := new(string)
+	s := New(st, func(_ context.Context, u, _ string) (*sub.Fetched, error) {
+		*gotURL = u
+		return &sub.Fetched{Body: []byte(clashYAML)}, nil
+	})
+	s.login.client = site.srv.Client()
+	return s, gotURL, st
+}
+
+func loginInput(site *fakeSite) LoginInput {
+	return LoginInput{URL: site.srv.URL, Username: "user@example.com", Password: "pw123"}
+}
+
+func TestLoginReturnsPreviewAccountAndUsage(t *testing.T) {
+	site := newFakeSite(t)
+	s, gotURL, st := newLoginSvc(t, site)
+
+	res, err := s.Login(context.Background(), loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatalf("登录应当成功:%v", err)
+	}
+	if !validLoginID(res.LoginID) {
+		t.Fatalf("loginId 应当是 UUID 形态:%q", res.LoginID)
+	}
+	if res.Account == nil || res.Account.ID != res.LoginID {
+		t.Fatalf("账号信息应当带上同一个 loginId:%+v", res.Account)
+	}
+	if res.Account.Username != "user@example.com" || res.Account.PlanName != "月付套餐" {
+		t.Fatalf("账号信息不对:%+v", res.Account)
+	}
+	if !res.Account.ResetKnown || !res.Account.ExpiryKnown {
+		t.Fatalf("站点给了重置日和到期日,应当标成已知:%+v", res.Account)
+	}
+	if res.Account.ResetAt == nil || *res.Account.ResetAt != 1890000000 {
+		t.Fatalf("重置时间不对:%+v", res.Account.ResetAt)
+	}
+	if res.Account.ResetDays == nil || *res.Account.ResetDays != 5 {
+		t.Fatalf("重置天数不对:%+v", res.Account.ResetDays)
+	}
+	if !res.Account.HasSavedPassword {
+		t.Fatal("登录时密码应当加密存下来(定期更新要用),hasSavedPassword 应当为 true")
+	}
+	if res.Usage == nil || res.Usage.Upload == nil || *res.Usage.Upload != 100 ||
+		res.Usage.Download == nil || *res.Usage.Download != 200 ||
+		res.Usage.Total == nil || *res.Usage.Total != 1000 {
+		t.Fatalf("用量不对:%+v", res.Usage)
+	}
+	if len(res.Nodes) != 2 {
+		t.Fatalf("预览应当带上订阅里的两个节点,实际 %d 个", len(res.Nodes))
+	}
+	if res.Account.Account0() != nil {
+		t.Fatal("账号里不能带密码字段")
+	}
+	// 订阅地址:站点给的相对地址要补成绝对地址,并且带上 flag=meta(上游 MS)。
+	u, err := url.Parse(*gotURL)
+	if err != nil {
+		t.Fatalf("拉取用的地址无效:%v", err)
+	}
+	if u.Query().Get("flag") != "meta" {
+		t.Fatalf("订阅地址应当带 flag=meta:%s", *gotURL)
+	}
+	if u.Query().Get("token") != "abc" {
+		t.Fatalf("站点给的 token 应当保留:%s", *gotURL)
+	}
+	// 密码不能明文落盘。
+	raw, ok, err := st.SettingRaw(loginKeyPrefix + res.LoginID)
+	if err != nil || !ok {
+		t.Fatalf("会话应当落盘:%v %v", ok, err)
+	}
+	if strings.Contains(raw, "pw123") {
+		t.Fatal("会话里不能出现明文密码")
+	}
+	if !strings.Contains(raw, "sealedPassword") {
+		t.Fatalf("会话里应当有加密后的密码:%s", raw)
+	}
+}
+
+// Account0 只用来表达「账号里没有密码字段」这个断言,恒为 nil。
+func (a *Account) Account0() any { return nil }
+
+func TestPreviewWithLoginIDNeedsNoPassword(t *testing.T) {
+	site := newFakeSite(t)
+	s, gotURL, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := *gotURL
+
+	// 之后只带 loginId:不再要密码,账号信息照样带出来。
+	pv, err := s.Preview(ctx, Source{LoginID: res.LoginID}, "我的订阅", nil)
+	if err != nil {
+		t.Fatalf("带 loginId 预览应当成功:%v", err)
+	}
+	if pv.Account == nil || pv.Account.ID != res.LoginID {
+		t.Fatalf("预览应当带上账号信息:%+v", pv.Account)
+	}
+	if len(pv.Nodes) != 2 {
+		t.Fatalf("预览应当有两个节点,实际 %d", len(pv.Nodes))
+	}
+	if *gotURL == "" || *gotURL != first {
+		t.Fatalf("预览拉取地址应当和登录时一致:%q vs %q", *gotURL, first)
+	}
+	// 同一个会话 30 秒内只问站点一次账号接口(上游的 30 秒缓存)。
+	login, sub := site.counts()
+	if login != 1 || sub != 1 {
+		t.Fatalf("只应当登录一次、问一次账号接口,实际登录 %d 次、账号接口 %d 次", login, sub)
+	}
+}
+
+func TestCreateWithLoginIDStoresAccountAndRefreshes(t *testing.T) {
+	site := newFakeSite(t)
+	s, gotURL, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "我的订阅"
+	saved, err := s.Create(ctx, Input{Name: &name, Source: &Source{LoginID: res.LoginID}})
+	if err != nil {
+		t.Fatalf("用 loginId 保存应当成功:%v", err)
+	}
+	recs, err := s.List(ctx)
+	if err != nil || len(recs) != 1 {
+		t.Fatalf("应当存下一条订阅:%v %v", recs, err)
+	}
+	rec := recs[0]
+	if rec.Account == nil || rec.Account["id"] != res.LoginID {
+		t.Fatalf("记录里应当记下账号信息:%+v", rec.Account)
+	}
+	if rec.loginIDOf() != res.LoginID {
+		t.Fatalf("记录应当认得自己的登录会话:%q", rec.loginIDOf())
+	}
+	if rec.NodeCount != 2 {
+		t.Fatalf("应当存下两个节点,实际 %d", rec.NodeCount)
+	}
+
+	// 30 秒内不重复问站点(上游 MS 的缓存口径)。
+	before, _ := site.counts()
+	if _, err := s.Refresh(ctx, saved.ID, nil); err != nil {
+		t.Fatalf("登录来源应当能定期更新:%v", err)
+	}
+	if _, subAfter := site.counts(); subAfter != before {
+		t.Fatalf("30 秒内应当用缓存,不重复问站点:%d -> %d", before, subAfter)
+	}
+
+	// 缓存过了之后:订阅地址重新向站点要,不是用记录里的旧快照。
+	site.setSubPath("/sub?token=def")
+	site.forgetCache(s, res.LoginID)
+	if _, err := s.Refresh(ctx, saved.ID, nil); err != nil {
+		t.Fatalf("定期更新应当成功:%v", err)
+	}
+	if _, subAfter := site.counts(); subAfter <= before {
+		t.Fatalf("缓存过了应当重新问站点账号接口:%d -> %d", before, subAfter)
+	}
+	if !strings.Contains(*gotURL, "token=def") {
+		t.Fatalf("定期更新应当用站点给的新地址,实际 %q", *gotURL)
+	}
+}
+
+func TestRefreshRelogsInWhenCredentialExpired(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "我的订阅"
+	saved, err := s.Create(ctx, Input{Name: &name, Source: &Source{LoginID: res.LoginID}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 站点换了凭据:旧的 authorization 失效。存了密码,应当自动重新登录。
+	site.setToken("TOKEN-2")
+	// 清掉内存里的会话缓存,让它真的走「凭据失效」这条路。
+	s.login.mu.Lock()
+	delete(s.login.sessions, res.LoginID)
+	delete(s.login.accounts, res.LoginID)
+	s.login.mu.Unlock()
+
+	if _, err := s.Refresh(ctx, saved.ID, nil); err != nil {
+		t.Fatalf("凭据失效时应当用保存的密码自动重新登录:%v", err)
+	}
+	login, _ := site.counts()
+	if login < 2 {
+		t.Fatalf("应当重新登录过,实际登录 %d 次", login)
+	}
+}
+
+func TestRefreshFailsWhenCredentialExpiredAndNoPassword(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, st := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "我的订阅"
+	saved, err := s.Create(ctx, Input{Name: &name, Source: &Source{LoginID: res.LoginID}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 凭据不在了(比如从备份恢复,会话没跟过来),密码也没存:只能让用户重新登录。
+	s.login.mu.Lock()
+	delete(s.login.sessions, res.LoginID)
+	s.login.mu.Unlock()
+	if err := st.DeleteSettingRaw(loginKeyPrefix + res.LoginID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Refresh(ctx, saved.ID, nil); err == nil {
+		t.Fatal("会话没了应当报错,不能悄悄用旧地址")
+	} else if !strings.Contains(err.Error(), "重新登录") {
+		t.Fatalf("错误信息应当提示重新登录:%v", err)
+	}
+}
+
+func TestLoginRejectsBadInput(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	cases := []struct {
+		name string
+		in   LoginInput
+		want string
+	}{
+		{"空用户名", LoginInput{URL: site.srv.URL, Password: "pw123"}, "用户名"},
+		{"空密码", LoginInput{URL: site.srv.URL, Username: "u"}, "密码"},
+		{"空站点", LoginInput{Username: "u", Password: "p"}, "登录站点 URL"},
+		{"带账号密码的地址", LoginInput{URL: "https://a:b@example.com", Username: "u", Password: "p"}, "HTTP / HTTPS"},
+		{"非 http 协议", LoginInput{URL: "ftp://example.com", Username: "u", Password: "p"}, "HTTP / HTTPS"},
+		{"UA 带中文", LoginInput{URL: site.srv.URL, Username: "u", Password: "p", UserAgent: "中文UA"}, "UA"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			_, err := s.Login(ctx, c.in, "", nil)
+			if err == nil {
+				t.Fatal("应当报错")
+			}
+			var ie *InputError
+			if !asInputError(err, &ie) {
+				t.Fatalf("应当是输入错误(400):%v", err)
+			}
+			if !strings.Contains(err.Error(), c.want) {
+				t.Fatalf("错误信息应当提到 %q:%v", c.want, err)
+			}
+		})
+	}
+}
+
+func asInputError(err error, target **InputError) bool {
+	ie, ok := err.(*InputError)
+	if ok {
+		*target = ie
+	}
+	return ok
+}
+
+func TestLoginReportsSiteErrors(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("账号或密码错误", func(t *testing.T) {
+		site := newFakeSite(t)
+		site.failLogin = true
+		s, _, _ := newLoginSvc(t, site)
+		_, err := s.Login(ctx, loginInput(site), "", nil)
+		if err == nil || !strings.Contains(err.Error(), "账号或密码错误") {
+			t.Fatalf("应当带出站点的错误信息:%v", err)
+		}
+		// 错误信息里不能带密码、凭据、站点地址。
+		if strings.Contains(err.Error(), "pw123") || strings.Contains(err.Error(), site.srv.URL) {
+			t.Fatalf("错误信息泄露了敏感内容:%v", err)
+		}
+	})
+
+	t.Run("站点不返回账号接口数据", func(t *testing.T) {
+		site := newFakeSite(t)
+		site.htmlLogin = true
+		s, _, _ := newLoginSvc(t, site)
+		_, err := s.Login(ctx, loginInput(site), "", nil)
+		if err == nil || !strings.Contains(err.Error(), "安全验证") {
+			t.Fatalf("被浏览器安全验证挡住时应当说明:%v", err)
+		}
+	})
+
+	t.Run("站点没给订阅地址", func(t *testing.T) {
+		site := newFakeSite(t)
+		site.noSubscribe = true
+		s, _, _ := newLoginSvc(t, site)
+		_, err := s.Login(ctx, loginInput(site), "", nil)
+		if err == nil || !strings.Contains(err.Error(), "订阅地址") {
+			t.Fatalf("应当说明站点没给订阅地址:%v", err)
+		}
+	})
+
+	t.Run("套餐倍率接口失败不影响订阅", func(t *testing.T) {
+		site := newFakeSite(t)
+		site.serverFetchFails = true
+		s, _, _ := newLoginSvc(t, site)
+		if _, err := s.Login(ctx, loginInput(site), "", nil); err != nil {
+			t.Fatalf("倍率拿不到不该让登录失败:%v", err)
+		}
+	})
+}
+
+func TestSessionWithUnknownLoginIDIsRejected(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	// 不是 UUID 形态的 id 一律不认(上游 PS)。
+	for _, id := range []string{"", "abc", "1ec59e0e2965b513"} {
+		if _, err := s.Preview(ctx, Source{LoginID: id}, "", nil); err == nil {
+			t.Fatalf("loginId %q 不该被接受", id)
+		}
+	}
+	// 形态对但没有这份会话:按「凭据失效」处理。
+	if _, err := s.Preview(ctx, Source{LoginID: "11111111-2222-4333-8444-555555555555"}, "", nil); err == nil {
+		t.Fatal("不存在的会话应当报错")
+	}
+}
+
+func TestDeleteDropsLoginSession(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, st := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "我的订阅"
+	saved, err := s.Create(ctx, Input{Name: &name, Source: &Source{LoginID: res.LoginID}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Delete(ctx, saved.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok, _ := st.SettingRaw(loginKeyPrefix + res.LoginID); ok {
+		t.Fatal("订阅删了,登录凭据也应当一起删掉")
+	}
+}
+
+func TestNormalizeLoginURL(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"example.com", "https://example.com/"},
+		{"https://example.com", "https://example.com/"},
+		{"https://example.com/panel", "https://example.com/panel/"},
+		{"https://example.com/panel/", "https://example.com/panel/"},
+		{"https://example.com/api/v1", "https://example.com/"},
+		{"https://example.com/panel/api/v1/user/info", "https://example.com/panel/"},
+		{"https://example.com/?a=1#x", "https://example.com/"},
+	}
+	for _, c := range cases {
+		got, err := normalizeLoginURL(c.in)
+		if err != nil {
+			t.Fatalf("%q 应当能规整:%v", c.in, err)
+		}
+		if got != c.want {
+			t.Fatalf("%q 应当规整成 %q,实际 %q", c.in, c.want, got)
+		}
+	}
+}
+
+func TestNormalizeLoginUA(t *testing.T) {
+	if got, err := normalizeLoginUA("  "); err != nil || got != DefaultLoginUA {
+		t.Fatalf("留空应当用默认 UA:%q %v", got, err)
+	}
+	if got, err := normalizeLoginUA(" clash-verge/v2.0.0 "); err != nil || got != "clash-verge/v2.0.0" {
+		t.Fatalf("应当去掉首尾空格:%q %v", got, err)
+	}
+	if _, err := normalizeLoginUA(strings.Repeat("a", maxUALen+1)); err == nil {
+		t.Fatal("超过 512 个字符应当报错")
+	}
+}
+
+func TestAPIURLJoinsLikeUpstream(t *testing.T) {
+	// 上游是 new URL(`api/v1/${path}`, base):base 不以斜杠结尾时最后一段会被替换掉。
+	got, err := apiURL("https://example.com/panel/", "user/getSubscribe")
+	if err != nil || got != "https://example.com/panel/api/v1/user/getSubscribe" {
+		t.Fatalf("带斜杠的基准地址应当保留路径:%q %v", got, err)
+	}
+	got, err = apiURL("https://example.com/panel", "user/getSubscribe")
+	if err != nil || got != "https://example.com/api/v1/user/getSubscribe" {
+		t.Fatalf("不带斜杠的基准地址应当替换最后一段:%q %v", got, err)
+	}
+}

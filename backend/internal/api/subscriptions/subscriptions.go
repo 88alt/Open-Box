@@ -247,8 +247,10 @@ func (h *handlers) fail(w http.ResponseWriter, err error, what string) {
 		httpx.Error(w, http.StatusBadRequest, ie.Msg)
 	case errors.Is(err, subs.ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, err.Error())
-	case errors.Is(err, subs.ErrNoLogin):
-		httpx.Error(w, http.StatusNotImplemented, err.Error())
+	// 登录来源的错误(站点那边的问题、凭据失效、loginId 不认)一律 400,对齐上游
+	// panel/server/index.mjs 里 /login、/preview 的 catch(p.status(400))。
+	case subs.IsLoginError(err):
+		httpx.Error(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, sub.ErrEmpty), errors.Is(err, sub.ErrNoNodes), errors.Is(err, sub.ErrUnrecognized), errors.Is(err, sub.ErrClashInvalid):
 		httpx.Error(w, http.StatusBadRequest, err.Error())
 	default:
@@ -339,8 +341,48 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, res)
 }
 
-func (h *handlers) login(w http.ResponseWriter, _ *http.Request) {
-	httpx.Error(w, http.StatusNotImplemented, subs.ErrNoLogin.Error())
+// login 登录来源:用机场账号(Xboard / V2Board)登录,返回预览 + loginId + 账号信息。
+// 密码只在这一次请求里出现,服务端加密存进会话,之后预览 / 保存 / 定期更新只带 loginId。
+func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
+	httpx.NoStore(w)
+	raw, ok := decode(w, r)
+	if !ok {
+		return
+	}
+	for _, k := range []string{"url", "userAgent", "username", "password"} {
+		if _, isStr := str(raw, k); !isStr {
+			httpx.Error(w, http.StatusBadRequest, k+" 必须是字符串")
+			return
+		}
+	}
+	var in subs.LoginInput
+	if v, _ := str(raw, "url"); v != nil {
+		in.URL = *v
+	}
+	if v, _ := str(raw, "userAgent"); v != nil {
+		in.UserAgent = *v
+	}
+	if v, _ := str(raw, "username"); v != nil {
+		in.Username = *v
+	}
+	if v, _ := str(raw, "password"); v != nil {
+		in.Password = *v
+	}
+	name := ""
+	if v, _ := str(raw, "name"); v != nil {
+		name = *v
+	}
+	rename, _, ok := obj(raw, "renameOptions")
+	if !ok {
+		httpx.Error(w, http.StatusBadRequest, "renameOptions 必须是对象")
+		return
+	}
+	res, err := h.s.Login(r.Context(), in, name, rename)
+	if err != nil {
+		h.fail(w, err, "登录订阅失败")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, res)
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {

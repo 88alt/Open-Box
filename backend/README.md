@@ -54,6 +54,14 @@
   所以 `FlipSyncer.Active` 仍然只认 sing-box(内核是 mihomo 时什么也不做)。要支持 mihomo 需要先设计一套
   「重写 mihomo.yaml 的 DNS 段 + 触发内核重载」的机制,不能用 sing-box 的开关文件硬套。
 
+- **登录来源不返回「自动探测的节点 DNS」。** 上游 v0.1.500 的登录 / 预览响应里还带一个
+  `detectedNodeDns`,面板拿到后会自动填进「订阅 DNS 解析」,保存时再带 `nodeDnsAuto: true`
+  告诉服务端这份值是探测来的。这套探测活在上游 v0.1.463 起闭源的 Go 二进制里,没有可读实现,
+  本仓库的 `internal/subs` 既不产出 `detectedNodeDns`、也不认 `nodeDnsAuto`,所以「订阅 DNS 解析」
+  只能手动填。补齐之前得先确定上游的探测口径(探哪个域名、用哪个解析器、什么时候不覆盖用户手填的值)。
+  面板侧对应位置是 `panel/src/components/subscription/AddSubscriptionDialog.vue`,
+  上游等价物在 v0.1.500 打包产物的 `utLocalSensorV7t5k`(applyDetectedNodeDns)。
+
 ## 目录(以实际为准)
 ```
 backend/

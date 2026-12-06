@@ -375,7 +375,7 @@
 
 另有 `GET /api/openbox/nodes/latency/queue`(前端没有调用,对齐上游;上游界面在手动测速前用它提示「已排队」):回 `{ busy, running, waiting }`。向内核控制接口的 `GET /openbox/probes`(3 秒时限,带 secret)取 `running` / `interactive` / `background` / `limit`,`waiting` = `interactive` + `background`,`busy` = `waiting > 0` 或(`limit > 0` 且 `running >= limit`)。内核没在跑 / 读不到控制接口 / 超时 / 非 2xx / 回的不是 JSON 对象(老内核没有这个接口)一律回 `{ busy:false, running:0, waiting:0 }`,状态码仍是 200;只有 GET(HEAD 兼容),其它方法 405。
 
-> 实现约定(M1):请求体有 `url` / `urls` / `content` / `loginId` 之一 = 预览(拉取、解析、改名后按 `tags` 测,不落盘,测速地址取档案 `testUrl`;`loginId` 返回 501),否则按 `jobs` 测已保存节点(`url` 缺省取档案 `testUrl`)。`results` 与 `tags` / `jobs` 一一对应。`reason`:`not-found`(是组或已不在订阅里)、`invalid`(地址不合法或 sing-box 起不来,`error` 带原因)、`timeout`、`failed`。`timeoutMs` 默认 5000,上限 30000;一次最多 500 个,同时测 16 个。`progress:true`(仅 jobs)回 NDJSON:每测完一个 `{"done":[下标]}`,最后 `{"results":[...]}`,出错 `{"error":"..."}`。找不到 sing-box 返回 503。**未做**:延迟历史(`record` 忽略,响应没有 `history`)。
+> 实现约定(M1):请求体有 `url` / `urls` / `urlEntries` / `content` / `loginId` 之一 = 预览(拉取、解析、改名后按 `tags` 测,不落盘,测速地址取档案 `testUrl`),否则按 `jobs` 测已保存节点(`url` 缺省取档案 `testUrl`)。`loginId` 与订阅预览同一套登录来源:错误回 400(站点那头出错 / 凭据失效),不再回 501。`results` 与 `tags` / `jobs` 一一对应。`reason`:`not-found`(是组或已不在订阅里)、`invalid`(地址不合法或 sing-box 起不来,`error` 带原因)、`timeout`、`failed`。`timeoutMs` 默认 5000,上限 30000;一次最多 500 个,同时测 16 个。`progress:true`(仅 jobs)回 NDJSON:每测完一个 `{"done":[下标]}`,最后 `{"results":[...]}`,出错 `{"error":"..."}`。找不到 sing-box 返回 503。**未做**:延迟历史(`record` 忽略,响应没有 `history`)。
 
 ## `/api/openbox/penetration`
 
@@ -494,7 +494,7 @@
 
 ## `/api/openbox/subscriptions`
 
-实现约定(M1):错误码 400 = 输入有问题(含订阅内容里没有可用节点),404 = 订阅不存在,501 = `login`(账号登录来源暂不支持),502 = 订阅服务器那头出错(连不上 / 超时 / HTTP 非 2xx)。`url` 与 `urls` 同时给时 `url` 排第一;`content` 优先于地址。传 `urlEntries`(`[{url, enabled}]`)时以它为准,停用的链接保留在列表里但不拉取,至少要启用一条(400);记录里 `url` / `urls` 只含启用的,老记录按全部启用读。`directSubscription` / `directNodes`(布尔,没设置 = 开)控制这条订阅的链接主机 / 节点服务器地址是否进「订阅和节点站点直连」,只写出明确关掉的那个,改它们不重新拉取、`changed` 为真。时间戳 `createdAt` / `updatedAt` 是毫秒。`PATCH` 只改传了的字段,`autoUpdate` / `nodeDns` 传 `null` = 清除。
+实现约定(M1):错误码 400 = 输入有问题(含订阅内容里没有可用节点;以及登录来源那头出错——站点连不上 / 返回非 JSON / 找不到 API 地址 / 凭据失效 / `loginId` 不认),404 = 订阅不存在,502 = 订阅服务器那头出错(连不上 / 超时 / HTTP 非 2xx)。`url` 与 `urls` 同时给时 `url` 排第一;`content` 优先于地址。传 `urlEntries`(`[{url, enabled}]`)时以它为准,停用的链接保留在列表里但不拉取,至少要启用一条(400);记录里 `url` / `urls` 只含启用的,老记录按全部启用读。`directSubscription` / `directNodes`(布尔,没设置 = 开)控制这条订阅的链接主机 / 节点服务器地址是否进「订阅和节点站点直连」,只写出明确关掉的那个,改它们不重新拉取、`changed` 为真。时间戳 `createdAt` / `updatedAt` 是毫秒。`PATCH` 只改传了的字段,`autoUpdate` / `nodeDns` 传 `null` = 清除;来源字段(`url` / `urls` / `urlEntries` / `content` / `loginId` / `userAgent`)一个都不传就沿用记录里的,不重新拉取(上游 v0.1.500 的保存也是这么判的)。登录来源:只带 `loginId` 时订阅地址由站点的账号接口现取(`internal/subs/login.go`),预览 / 保存 / 测速 / 定期更新都走同一条路;密码只在 `POST /login` 那一次出现,加密存进本机会话,`account.hasSavedPassword` 表示它还在。
 
 | 方法 | 路径 | 前端函数(文件:行) | 响应类型 | 参数 |
 |---|---|---|---|---|

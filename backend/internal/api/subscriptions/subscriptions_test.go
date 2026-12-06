@@ -177,7 +177,7 @@ func TestCreateValidation(t *testing.T) {
 		{"autoUpdate 缺 enabled", map[string]any{"name": "x", "url": "https://a.example/sub", "autoUpdate": map[string]any{"days": 1, "hour": 1}}, 400},
 		{"nodeDns 不是 https", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "http://1.1.1.1/dns"}}, 400},
 		{"nodeDns 域名缺 bootstrap", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "https://dns.example/q"}}, 400},
-		{"登录来源", map[string]any{"name": "x", "loginId": "abc"}, 501},
+		{"登录来源", map[string]any{"name": "x", "loginId": "abc"}, 400},
 		{"订阅服务器 404", map[string]any{"name": "x", "url": "https://nope.example/"}, 502},
 		{"内容里没有可用节点", map[string]any{"name": "x", "url": "https://empty.example/"}, 400},
 		{"不是 JSON", "not json", 400},
@@ -450,7 +450,7 @@ func TestReorderAndDelete(t *testing.T) {
 
 func TestLoginAndMethods(t *testing.T) {
 	e := newEnv(t)
-	if code, m := e.do("POST", "/api/openbox/subscriptions/login", map[string]any{"url": "https://x", "username": "u", "password": "p"}); code != 501 || m["error"] == nil {
+	if code, m := e.do("POST", "/api/openbox/subscriptions/login", map[string]any{"url": "https://x", "username": "u", "password": "p"}); code != 400 || m["error"] == nil {
 		t.Fatal(code, m)
 	}
 	if code, _ := e.do("GET", "/api/openbox/subscriptions/preview", nil); code != 405 {
@@ -688,9 +688,9 @@ func TestNodeShareBadInput(t *testing.T) {
 			t.Errorf("%s: %d %v", name, code, m)
 		}
 	}
-	// 登录来源与预览一致:501
-	if code, _ := e.do("POST", path, map[string]any{"loginId": "x", "originalTag": "A"}); code != 501 {
-		t.Errorf("登录来源应 501,得到 %d", code)
+	// 登录来源与预览一致:400(上游 /login、/preview 的 catch 都是 400)
+	if code, _ := e.do("POST", path, map[string]any{"loginId": "x", "originalTag": "A"}); code != 400 {
+		t.Errorf("登录来源应 400,得到 %d", code)
 	}
 	if code, _ := e.do("GET", path, nil); code != 405 {
 		t.Errorf("GET 应 405,得到 %d", code)

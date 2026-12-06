@@ -14,6 +14,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"net"
 	"net/url"
 	"reflect"
@@ -40,7 +41,8 @@ const (
 // 业务错误(调用方按类型映射状态码)。
 var (
 	ErrNotFound = errors.New("订阅不存在")
-	// ErrNoLogin:账号登录来源暂不支持(DESIGN「待维护者确认」)。
+	// ErrNoLogin 已经不返回了(登录来源在 v0.1.500 前后补齐,错误改用 IsLoginError 判断)。
+	// 留著名是为了不让外面的调用方编译不过。
 	ErrNoLogin = errors.New("暂不支持账号登录来源的订阅")
 )
 
@@ -134,6 +136,9 @@ type Service struct {
 	now   func() time.Time
 	mu    sync.Mutex
 
+	login *loginState  // 登录来源的会话与账号缓存(见 login.go)
+	log   *slog.Logger // 登录来源里「不影响主流程」的问题记在这里
+
 	wmu  sync.Mutex    // 护 wake
 	wake chan struct{} // 下一次写盘时关闭(见 revision.go)
 }
@@ -144,7 +149,7 @@ func New(st *store.Store, fetch Fetcher) *Service {
 		client := sub.NewClient()
 		fetch = func(ctx context.Context, u, ua string) (*sub.Fetched, error) { return sub.Fetch(ctx, client, u, ua) }
 	}
-	return &Service{st: st, fetch: fetch, now: time.Now}
+	return &Service{st: st, fetch: fetch, now: time.Now, login: newLoginState(), log: slog.Default()}
 }
 
 // Source 是订阅来源:urls 与 content 二选一(content 优先)。
@@ -168,12 +173,22 @@ type resolved struct {
 	entries []URLEntry // 全部链接(含停用)
 	content string
 	ua      string
+	// loginID / account 只在登录来源有值:预览要把账号信息带给前端,保存要把它记进记录。
+	loginID string
+	account *Account
+}
+
+// resolveSource 把来源规整成能拉取的形态。只有 loginId 时走登录来源:凭据在服务端,
+// 订阅地址由站点账号接口给出(见 login.go)。登录来源同时还带了地址 / 内容时按普通来源处理,
+// 与上游 normalizeSource 的判断一致。
+func (s *Service) resolveSource(ctx context.Context, src Source) (*resolved, error) {
+	if src.LoginID != "" && src.URL == "" && len(src.URLs) == 0 && len(src.URLEntries) == 0 && strings.TrimSpace(src.Content) == "" {
+		return s.loginResolved(ctx, src.LoginID)
+	}
+	return normalizeSource(src)
 }
 
 func normalizeSource(s Source) (*resolved, error) {
-	if s.LoginID != "" && s.URL == "" && len(s.URLs) == 0 && s.Content == "" {
-		return nil, ErrNoLogin
-	}
 	r := &resolved{ua: strings.TrimSpace(s.UserAgent)}
 	if len(r.ua) > 200 {
 		return nil, bad("User-Agent 太长")
@@ -475,6 +490,8 @@ type Preview struct {
 	Preview  []PreviewEntry   `json:"preview"`
 	Groups   []map[string]any `json:"groups"`
 	Usage    *sub.Usage       `json:"usage"`
+	// Account 只在登录来源有值(前端 OpenboxSubscriptionPreview.account)。
+	Account *Account `json:"account,omitempty"`
 }
 
 func names(list []string) []map[string]any {
@@ -495,7 +512,7 @@ func summaries(nodes []sub.Node) []NodeSummary {
 
 // Preview 不落盘:拉取 → 解析 → 改名过滤,与已有订阅的节点重名也按保存时的规则处理。
 func (s *Service) Preview(ctx context.Context, src Source, name string, rename map[string]any) (*Preview, error) {
-	r, err := normalizeSource(src)
+	r, err := s.resolveSource(ctx, src)
 	if err != nil {
 		return nil, err
 	}
@@ -511,13 +528,13 @@ func (s *Service) Preview(ctx context.Context, src Source, name string, rename m
 	return &Preview{
 		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: nonNilSkipped(res.Skipped),
 		Excluded: names(ap.Excluded), Disabled: names(ap.Disabled), Preview: ap.Preview,
-		Groups: []map[string]any{}, Usage: usage,
+		Groups: []map[string]any{}, Usage: usage, Account: r.account,
 	}, nil
 }
 
 // PreviewNodes 做与 Preview 相同的拉取、解析、改名过滤,但返回完整的节点(给测速用,不落盘)。
 func (s *Service) PreviewNodes(ctx context.Context, src Source, name string, rename map[string]any) ([]sub.Node, error) {
-	r, err := normalizeSource(src)
+	r, err := s.resolveSource(ctx, src)
 	if err != nil {
 		return nil, err
 	}
@@ -716,7 +733,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.UserAgent != nil {
 		src.UserAgent = *in.UserAgent
 	}
-	r, err := normalizeSource(src)
+	r, err := s.resolveSource(ctx, src)
 	if err != nil {
 		return nil, err
 	}
@@ -770,6 +787,7 @@ func (rec *Record) setSource(r *resolved) {
 	rec.URLs = nil
 	rec.URL = ""
 	rec.URLEntries = nil
+	rec.Account = accountMap(r.account)
 	if len(r.urls) > 0 {
 		rec.URL = r.urls[0]
 		if len(r.urls) > 1 {
@@ -781,8 +799,51 @@ func (rec *Record) setSource(r *resolved) {
 	}
 }
 
+// accountMap 把账号信息存成记录里的 map(前端直接读 account);没有账号就是 nil。
+func accountMap(a *Account) map[string]any {
+	if a == nil {
+		return nil
+	}
+	raw, err := json.Marshal(a)
+	if err != nil {
+		return nil
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil {
+		return nil
+	}
+	return m
+}
+
+// accountFromMap 是 accountMap 的反向:记录里的账号信息读回结构体。
+func accountFromMap(m map[string]any) *Account {
+	if len(m) == 0 {
+		return nil
+	}
+	raw, err := json.Marshal(m)
+	if err != nil {
+		return nil
+	}
+	var a Account
+	if err := json.Unmarshal(raw, &a); err != nil || a.ID == "" {
+		return nil
+	}
+	return &a
+}
+
+// loginIDOf 读记录里记下的登录会话 id(登录来源才有)。
+func (rec *Record) loginIDOf() string {
+	if a := accountFromMap(rec.Account); a != nil {
+		return a.ID
+	}
+	return ""
+}
+
 func (rec *Record) source() *resolved {
-	r := &resolved{content: rec.Content, ua: rec.UserAgent}
+	r := &resolved{content: rec.Content, ua: rec.UserAgent, account: accountFromMap(rec.Account)}
+	if a := r.account; a != nil {
+		r.loginID = a.ID
+	}
 	switch {
 	case len(rec.URLEntries) > 0:
 		r.entries = append([]URLEntry(nil), rec.URLEntries...)
@@ -879,7 +940,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*SaveResult,
 		if in.UserAgent != nil {
 			src.UserAgent = *in.UserAgent
 		}
-		r, err := normalizeSource(src)
+		r, err := s.resolveSource(ctx, src)
 		if err != nil {
 			return nil, err
 		}
@@ -954,7 +1015,18 @@ func (rec *Record) directKey() string {
 
 // rebuild 按记录里保存的来源重新拉取 / 解析 / 改名,更新 rec 的格式、用量、节点数、skipped。
 func (s *Service) rebuild(ctx context.Context, rec *Record, recs []Record, nodes map[string][]sub.Node) ([]sub.Node, error) {
-	res, usage, err := s.load(ctx, rec.source())
+	src := rec.source()
+	// 登录来源:订阅地址每次都向站点重新要(token 会变),不能只用记录里的快照。
+	if id := rec.loginIDOf(); id != "" {
+		r, err := s.loginResolved(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		src = r
+		rec.setSource(r)
+		rec.UserAgent = r.ua
+	}
+	res, usage, err := s.load(ctx, src)
 	if err != nil {
 		return nil, err
 	}
@@ -1021,6 +1093,8 @@ func (s *Service) Delete(ctx context.Context, id string) (changed bool, err erro
 		return false, ErrNotFound
 	}
 	changed = recs[i].Enabled && len(nodes[id]) > 0
+	// 登录来源:订阅删了,凭据也一起删(上游 au 里 e.delRaw(La(t)))。
+	s.dropSession(recs[i].loginIDOf())
 	recs = append(recs[:i:i], recs[i+1:]...)
 	defer s.notify()
 	// 先写元数据再写节点:中途失败留下的是没人引用的节点
