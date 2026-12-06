@@ -665,14 +665,22 @@ openbox_dnsmasq_restart_checked() {
 	pidof dnsmasq >/dev/null 2>&1
 }
 
+# 接管记录里有没有写明 noresolv=1:那是「这个 noresolv 是我们写上去的」的唯一凭据。
+# 文件存在只证明接管过,不能证明 noresolv 归我们——凭什么删用户自己设的 noresolv?
+openbox_took_noresolv() {
+	[ -f "$DNSMASQ_TAKEOVER" ] && grep -qx 'noresolv=1' "$DNSMASQ_TAKEOVER" 2>/dev/null
+}
+
 # 摘掉 uci 里指向内核的上游(不依赖备份)。没有我们的条目就什么都不做,所以 hijack 模式 / 用户自己的上游一个字不碰。
+# noresolv 只有在我们确实写过它(接管记录里有 noresolv=1)时才一并摘;否则留着,交给卸载的核对报出来。
 openbox_strip_kernel_upstream() {
 	openbox_uci_has_kernel_upstream || return 0
 	for _ob_v in $(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null); do
 		case "$_ob_v" in *"$OPENBOX_DNS_UPSTREAM") uci -q del_list dhcp.@dnsmasq[0].server="$_ob_v" ;; esac
 	done
 	if [ -z "$(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null)" ] \
-		&& [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]; then
+		&& [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] \
+		&& openbox_took_noresolv; then
 		uci -q delete dhcp.@dnsmasq[0].noresolv
 	fi
 	if uci -q commit dhcp; then

@@ -67,6 +67,8 @@ setup() {
   rm -rf "$U" "$CONFD" "$INSTALL_ROOT" "$T/sys" "$T/restarts" "$T/ip.log" "$T/netns" "$T/resolv.auto"
   mkdir -p "$U/work" "$CONFD" "$INSTALL_ROOT/data" "$T/sys"
   RESOLVFILE=""
+  # 每个场景都从「没有接管记录」开始:要不要删 noresolv 全看场景自己给不给证据。
+  OB_TOOK_NORESOLV=0; OB_TAKEOVER_SNAPSHOT="$T/takeover.snapshot"
   printf 'nameserver 223.5.5.5\n' > "$T/resolv.auto"
   : > "$U/work/server"
   for _s in $1; do echo "$_s" >> "$U/work/server"; done
@@ -152,22 +154,33 @@ case "$OB_NET_PROBLEMS" in *7853*) r=0 ;; *) r=1 ;; esac; check "8 问题里点�
 
 # 9. 真机顺序:后端 cleanup 先跑。它第一步就删掉 data/dnsmasq-takeover.txt(dnstakeover.go 的
 #    restoreLocked 无条件删,不管 uci 到底还原成没成功),而且它的「无备份」分支只摘我们那一行、
-#    不碰 noresolv。之后脚本必须仍认「接管过」这个账,否则「内核那条摘了、noresolv 留着」没人修。
+#    不碰 noresolv。之后脚本必须仍认这个账——凭据是 cleanup 之前抄下来的那份内容,不是文件本身
+#    (文件已经没了)。这也是这一版把判据从「文件存在」改成「文件里写着 noresolv=1」的原因。
 setup "" 1 "" ""
 mkdir -p "$INSTALL_ROOT/bin"
 printf '#!/bin/sh\nrm -f "%s/data/dnsmasq-takeover.txt"\nexit 0\n' "$INSTALL_ROOT" > "$INSTALL_ROOT/bin/openbox-panel"
 chmod +x "$INSTALL_ROOT/bin/openbox-panel"
-: > "$INSTALL_ROOT/data/dnsmasq-takeover.txt"
+printf 'plan=all\nnoresolv=1\n' > "$INSTALL_ROOT/data/dnsmasq-takeover.txt"
 ob_backend_cleanup
 [ -e "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; check "9 后端 cleanup 已经把状态文件删了" "$?" 1
+[ -e "$T/takeover.snapshot" ]; check "9 删之前留了内容副本" "$?" 0
+check "9 认得出 noresolv 是我们写的" "$OB_TOOK_NORESOLV" "1"
 ob_net_verify; check "9 这种状态核对不通过" "$?" 1
 ob_net_repair; ob_net_verify; check "9 修复后通过" "$?" 0
 check "9 noresolv 被去掉" "$(nr)" "none"
 
+# 9b. 同样的残留,但快照和接管记录都没了(--purge / data 损坏 / 上次卸载中途被打断):
+#     拿不到「noresolv 是我们写的」的证据。这时宁可不动、让核对停下来讲清楚,
+#     也不能替用户删掉他自己设的 noresolv——那是改人家的网络。
+setup "" 1 "" ""
+ob_net_repair; ob_net_verify; check "9b 没有证据时核对不通过" "$?" 1
+check "9b noresolv 一个字没动" "$(nr)" "1"
+case "$OB_NET_SUMMARY" in *"可用上游"*) r=0 ;; *) r=1 ;; esac; check "9b 问题里点名了没有可用上游" "$r" 0
+
 # 10. 这台旁路由的形态:上游全靠 server 固化、resolvfile=/dev/null。备份丢了,我们的条目也摘掉了,
 #     这时 noresolv 一去就真的一个上游都没有——核对必须报出来,不能因为「server 空 + noresolv 没了」放行。
 setup "" 1 "" ""
-OB_HAD_TAKEOVER=1
+OB_TOOK_NORESOLV=1
 RESOLVFILE="/dev/null"
 ob_net_repair; ob_net_verify; check "10 resolvfile=/dev/null 修不好,核对不通过" "$?" 1
 check "10 noresolv 去掉了但确实没上游" "$(nr)" "none"
@@ -176,7 +189,7 @@ case "$OB_NET_SUMMARY" in *"可用上游"*) r=0 ;; *) r=1 ;; esac; check "10 问
 # 11-14. 停服务之前的预检:算的是「停完、修完之后」的状态。算不出来就不开始,因为服务一停
 #        网络已经断了,事后再核对只是亡羊补牢。
 setup "" 1 "" ""
-OB_HAD_TAKEOVER=1
+OB_TOOK_NORESOLV=1
 ob_dns_would_survive; check "11 无备份但能回退 WAN DNS:放行" "$?" 0
 setup "" 1 "" ""
 RESOLVFILE="/dev/null"
@@ -192,5 +205,16 @@ setup "" 1 "" ""
 RESOLVFILE="/dev/null"
 rm -f "$T/dnsmasq.enabled"
 ob_dns_would_survive; check "15 dnsmasq 没启用:不拦" "$?" 0
+
+# 16. 卸载之后留下的自救脚本:/etc/openbox-restore.sh 是脚本里一段 heredoc 生成的。真机写 /etc
+#     这里不碰,只把那段摘出来做语法检查——生成的是坏脚本,就等于「卸载完再出问题还是没有工具」。
+sed -n "/<<'OBRESTORE'\$/,/^OBRESTORE\$/p" "$UNINSTALL" | sed '1d;$d' > "$T/restore.sh"
+[ -s "$T/restore.sh" ]; check "16 摘得到自救脚本" "$?" 0
+if [ -s "$T/restore.sh" ]; then
+  sh -n "$T/restore.sh"; check "16 自救脚本语法通过" "$?" 0
+  grep -q 'openbox-dnsmasq-backup.txt' "$T/restore.sh"; check "16 自救脚本读的是 /etc 那份备份" "$?" 0
+  grep -q "127.0.0.1#7853" "$T/restore.sh"; check "16 自救脚本会摘掉内核上游" "$?" 0
+fi
+grep -q '^openbox_leave_restore_helper() {' "$UNINSTALL"; check "16 卸载里确实会留这个脚本" "$?" 0
 
 exit "$fail"

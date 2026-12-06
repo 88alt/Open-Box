@@ -10,10 +10,14 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
+      - 'scripts/uninstall.sh'
+      - 'openwrt/initd/openbox'
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
       - 'backend/**'
+      - 'scripts/uninstall.sh'
+      - 'openwrt/initd/openbox'
       - '.github/workflows/backend.yml'
   workflow_dispatch:
 
@@ -48,6 +52,20 @@ jobs:
           fi
       - name: go vet
         run: go vet ./...
+      # 卸载脚本和 init 脚本没法用 go test 覆盖:它们靠 uci / ip 改系统状态,而真机只有一台。
+      # 这些用例用假的 uci / ip 在临时目录里跑(backend/scripts/dns-verify/),在 runner 上是秒级的;
+      # 不进 CI 就等于「只在本机绿过」——P0 那几处回归全靠它们守着。
+      - name: shell scripts (uninstall / initd)
+        working-directory: .
+        shell: bash
+        run: |
+          set -e
+          sh -n scripts/uninstall.sh
+          sh -n openwrt/initd/openbox
+          for s in backend/scripts/dns-verify/*-test.sh; do
+            echo "== $s"
+            sh "$s"
+          done
       # 测速、校验的测试要真的 sing-box;固定版本,没有它这些测试会被 t.Skip 跳过
       - name: Install sing-box
         working-directory: .

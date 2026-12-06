@@ -258,9 +258,15 @@ OB_NET_PROBLEMS=""
 # 同一批问题的单行版本:die 写进 /tmp/openbox-uninstall.status 的 message 只能一行
 # (面板 parseUninstallStatus 按行读 key=value),所以这里顺手拼一份,面板上才看得到「坏在哪几项」。
 OB_NET_SUMMARY=""
-# 调用后端 cleanup 之前记下的「我们接管过」:后端的 Revert 第一步就删 data/dnsmasq-takeover.txt
-# (dnstakeover.go restoreLocked),不管 uci 到底还原成没成功。之后再想从文件判断接管过没有就晚了。
-OB_HAD_TAKEOVER=0
+# 调用后端 cleanup 之前留的证据:后端的 Revert 第一步就删 data/dnsmasq-takeover.txt
+# (dnstakeover.go restoreLocked),不管 uci 到底还原成没成功;之后再想判断只能靠这份副本。
+# 只有里面写着 noresolv=1,才说明「这个 noresolv 是我们写上去的」——文件存在只能证明接管过,
+# 证明不了 noresolv 归我们,而卸载不该删用户自己设的东西。
+# 卸载里唯一一处「不是重放快照」的改动(去 noresolv),靠的就是这一行证据;拿不到证据就不动,
+# 交给核对拦住并讲清楚,绝不靠猜。
+OB_TOOK_NORESOLV=0
+# cleanup 第一步就会删掉那个文件,先把内容抄一份,后面取证只看这份副本。
+OB_TAKEOVER_SNAPSHOT="/tmp/openbox-takeover.precleanup.txt"
 
 ob_problem() {
   OB_NET_PROBLEMS="$OB_NET_PROBLEMS
@@ -276,10 +282,14 @@ ob_problem() {
 # 后端自己撤销它做过的改动(openbox-panel 的 cleanup 子命令,M6 第五节)。退出码非 0 不终止卸载:
 # 后面有 shell 版还原 + 核对兜底;但要把原因留在日志里。限时 90 秒,别让一个卡住的子命令把卸载挂死。
 ob_backend_cleanup() {
-  # 先记「接管过」这件事,再看能不能调 cleanup:cleanup 会删掉那个状态文件,而它是
+  # 先留证据,再看能不能调 cleanup:cleanup 会删掉那个状态文件,而它是
   # 「这次有没有我们留下的 dnsmasq 残留」的唯一凭据。cleanup 不在(半装)、失败、超时,都还要靠它。
+  # 内容也抄一份:光有文件不足以证明 noresolv 是我们写的,得看里面有没有 noresolv=1 那一行。
   if [ -f "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; then
-    OB_HAD_TAKEOVER=1
+    cp -f "$INSTALL_ROOT/data/dnsmasq-takeover.txt" "$OB_TAKEOVER_SNAPSHOT" 2>/dev/null || true
+    if grep -qx 'noresolv=1' "$OB_TAKEOVER_SNAPSHOT" 2>/dev/null; then
+      OB_TOOK_NORESOLV=1
+    fi
   fi
   _obc_bin="$INSTALL_ROOT/bin/openbox-panel"
   [ -x "$_obc_bin" ] || return 0
@@ -365,11 +375,11 @@ ob_uci_has_kernel_upstream() {
 
 # 内核那条已经被摘掉了,但 noresolv=1 还留着、server 又是空的:结果和「还指着内核」一样,
 # 都是全 LAN 无解析,只是少了一步。真机上很常见——后端 Revert 的「无备份」分支只 del_list
-# 我们那一行,不碰 noresolv,摘完就报成功了。判据用调用 cleanup 之前拍下的 OB_HAD_TAKEOVER:
-# cleanup 的第一步就是删 data/dnsmasq-takeover.txt,事后没法再从文件判断到底接管过没有。
-# 只有确实接管过才认这个账,用户自己设的 noresolv 一个字不碰。
+# 我们那一行,不碰 noresolv,摘完就报成功了。判据用调用 cleanup 之前抄下的接管记录:
+# cleanup 的第一步就是删 data/dnsmasq-takeover.txt,事后没法再从文件判断到底接管过没有;
+# 而且必须是记录里明确写了 noresolv=1 —— 只证明「接管过」不够,用户自己设的 noresolv 不能动。
 ob_uci_stranded_noresolv() {
-  [ "$OB_HAD_TAKEOVER" = "1" ] || return 1
+  [ "$OB_TOOK_NORESOLV" = "1" ] || return 1
   [ -z "$(ob_uci_servers)" ] || return 1
   [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]
 }
@@ -510,9 +520,13 @@ ob_net_repair() {
       done
     fi
     # 折腾完仍然没有可用上游(server 空 + resolvfile=/dev/null 这种),就把 noresolv 去掉,
-    # 让 dnsmasq 回退到 WAN 下发的 resolv.conf。去完还是没有,那就是真的没上游了——
-    # 不假装修好,交给下面的核对报出来并停下。
-    if [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] && ! ob_dnsmasq_has_upstream; then
+    # 让 dnsmasq 回退到 WAN 下发的 resolv.conf。但前提是接管记录里写着 noresolv=1 ——
+    # 那是「这个 noresolv 是我们加的」的唯一证据。证据拿不到就不动:用户自己设的 noresolv
+    # 删了就是改了人家的网络,宁可让下面的核对报出来、停下来讲清楚。
+    # 去完还是没有上游,那就是真的没上游了——不假装修好。
+    if [ "$OB_TOOK_NORESOLV" = "1" ] \
+       && [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] \
+       && ! ob_dnsmasq_has_upstream; then
       uci -q delete dhcp.@dnsmasq[0].noresolv || true
     fi
     if [ -n "$(uci -q changes dhcp 2>/dev/null)" ]; then
@@ -662,7 +676,9 @@ if ! ob_net_verify; then
     warn "网络还原核对未通过,但指定了 --force,继续卸载。"
   else
     # 清单要进 status 的 message(单行),否则面板上只看到「失败」,看不到坏在哪几项。
-    die "网络没有完全还原,为避免留下断网的路由器,已停止卸载(init 脚本和程序文件都还在)。问题:${OB_NET_SUMMARY}。处理完重新执行 sh /opt/open-box/uninstall.sh;确认无碍可加 --force 继续。"
+    # 「服务已停、文件未删」这半卸状态也要写清楚:备份、init 脚本、二进制都还在,start 能回去,
+    # 修完再跑一次或 --force 都能继续——这是它可恢复的前提,不写用户就以为只能重装。
+    die "网络没有完全还原,为避免留下断网的路由器,已停止卸载:服务已停、init 脚本和程序文件都还在(可 sh /etc/init.d/openbox start 临时恢复,或用 /etc/openbox-restore.sh)。问题:${OB_NET_SUMMARY}。处理完重新执行 sh /opt/open-box/uninstall.sh;确认无碍可加 --force 继续。"
   fi
 fi
 
@@ -698,9 +714,95 @@ else
   warn "未找到 uci 命令,跳过防火墙规则清理。"
 fi
 
+# ---------- 留一个自救入口 ----------
+# 卸载完成之后还可能再出网络问题:重启后 dnsmasq 配置被重新生成、用户又跑了别的 DNS 优化脚本、
+# resolv 文件变了。那时 init 脚本和程序都已经删掉,用户只剩「重装一遍」这一条路——而这恰恰是
+# 最不该发生的事。所以删之前把「按备份还原 dnsmasq」单独留成一个小脚本,输入用 /etc 那份备份镜像。
+# 它不装服务、不常驻、不改别的东西,只在用户手动执行时跑一次。
+openbox_leave_restore_helper() {
+  [ "$PLATFORM" = "openwrt" ] || return 0
+  command -v uci >/dev/null 2>&1 || return 0
+  if ! cat > /etc/openbox-restore.sh 2>/dev/null <<'OBRESTORE'
+#!/bin/sh
+# Open-Box 卸载时留下的 DNS 自救脚本(uninstall.sh 生成,不是常驻服务)。
+# 用途:卸载之后 LAN 又解析不了域名时,执行  sh /etc/openbox-restore.sh
+# 它只做一件事:把 dnsmasq 的上游从「指向已经不在的内核」改回卸载前的样子。
+# 输入是 /etc/openbox-dnsmasq-backup.txt(接管前的基线);没有那份备份时只摘掉我们自己的条目,
+# 用户自己配的上游一个字不动。
+set -u
+BK=/etc/openbox-dnsmasq-backup.txt
+OURS='127.0.0.1#7853'
+changed=0
+
+servers() { uci -q get dhcp.@dnsmasq[0].server 2>/dev/null; }
+
+has_ours() {
+	for v in $(servers); do
+		case "$v" in *"$OURS") return 0 ;; esac
+	done
+	return 1
+}
+
+if [ -f "$BK" ]; then
+	uci -q delete dhcp.@dnsmasq[0].server
+	uci -q delete dhcp.@dnsmasq[0].noresolv
+	nr=''
+	while IFS= read -r line || [ -n "$line" ]; do
+		case "$line" in
+			*.server=*)
+				rhs=${line#*.server=}
+				while [ -n "$rhs" ]; do
+					case "$rhs" in
+						"'"*) rhs=${rhs#\'}; val=${rhs%%\'*}; rhs=${rhs#*\'}; rhs=${rhs# } ;;
+						*) val=$rhs; rhs='' ;;
+					esac
+					case "$val" in *"$OURS") val='' ;; esac
+					[ -n "$val" ] && uci -q add_list dhcp.@dnsmasq[0].server="$val"
+				done
+				;;
+			*.noresolv=*) nr=${line#*.noresolv=}; nr=${nr#\'}; nr=${nr%\'} ;;
+		esac
+	done < "$BK"
+	[ -n "$nr" ] && uci -q set dhcp.@dnsmasq[0].noresolv="$nr"
+	changed=1
+elif has_ours; then
+	for v in $(servers); do
+		case "$v" in *"$OURS") uci -q del_list dhcp.@dnsmasq[0].server="$v" ;; esac
+	done
+	changed=1
+fi
+
+if [ "$changed" = 1 ] && [ -n "$(uci -q changes dhcp 2>/dev/null)" ]; then
+	if uci -q commit dhcp; then
+		/etc/init.d/dnsmasq restart >/dev/null 2>&1 || true
+	else
+		uci -q revert dhcp
+		echo "还原失败:uci commit dhcp 没成功(闪存写满?),配置未改动。" >&2
+		exit 1
+	fi
+fi
+
+if [ -n "$(servers)" ]; then
+	echo "dnsmasq 上游:$(servers)"
+elif [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]; then
+	echo "dnsmasq 仍是 noresolv=1 且没有上游,请手动检查 /etc/config/dhcp。" >&2
+	exit 1
+else
+	echo "dnsmasq 没有显式上游,依赖 resolvfile;若仍解析不了,检查 WAN 下发 DNS。"
+fi
+OBRESTORE
+  then
+    warn "没能留下 /etc/openbox-restore.sh(不影响卸载)"
+    return 0
+  fi
+  chmod 0755 /etc/openbox-restore.sh 2>/dev/null || true
+  info "已留下 DNS 自救脚本:/etc/openbox-restore.sh"
+}
+
 # ---------- 删除 init 脚本与 LuCI 三文件 ----------
 info "删除 init 脚本与 LuCI 文件..."
 write_status files ""
+openbox_leave_restore_helper
 rm -f /etc/init.d/openbox /etc/init.d/openbox-panel
 # Debian / Ubuntu:systemd 单元和 /usr/local/bin 下的命令行软链接
 if [ "$PLATFORM" = "systemd" ]; then
@@ -748,6 +850,8 @@ write_status removing ""
 if [ "$PURGE" -eq 1 ]; then
   info "删除 $INSTALL_ROOT(含数据)..."
   safe_rm_rf "$INSTALL_ROOT"
+  # --purge 意味着"什么都不留":自救脚本和它依赖的那份备份镜像也一并清掉。
+  rm -f /etc/openbox-dnsmasq-backup.txt /etc/openbox-restore.sh 2>/dev/null || true
   echo ""
   echo "Open-Box 已完全卸载(含数据)。"
 else
@@ -767,6 +871,8 @@ else
     safe_rm_rf "$entry"
   done
   echo ""
+  # /etc/openbox-dnsmasq-backup.txt 故意留着:它和 /etc/openbox-restore.sh 是一对,
+  # 卸载之后再出 DNS 问题还能按「卸载前的基线」还原一次。只有 --purge 才清掉。
   echo "Open-Box 已卸载,数据保留在 $INSTALL_ROOT/data。"
   echo "如需完全删除,请重新执行: sh uninstall.sh --purge"
 fi
