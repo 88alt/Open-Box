@@ -583,10 +583,9 @@ var UNINSTALL_PATH = '/opt/open-box/uninstall.sh';
 var UNINSTALL_STATUS_PATH = '/tmp/openbox-uninstall.status';
 var UNINSTALL_LOG_PATH = '/tmp/openbox-uninstall.log';
 var UNINSTALL_POLL_INTERVAL_MS = 1000;
-// 5 分钟,不是 3 分钟:卸载里多了几段有下限耗时的工作——后端 cleanup 限时 90 秒、
-// dnsmasq 每轮重启要等 1+2+1 秒确认真的起来了(还可能要重试)、停服之前还有一次
-// 「停完还上不上得了网」的预判。这些都不是卡住,是必须等;按老的 3 分钟会在正常卸载
-// 时报「可能还在后台跑」,把人误导成失败。
+// 5 分钟,不是上游的 3 分钟:自研后端在停服之间多跑一次 cleanup(限时 90 秒,撤虚拟终端的
+// netns + veth),这段是有下限的耗时,不是卡住。按上游的 3 分钟,正常卸载会被误报成
+// 「可能还在后台跑」。
 var UNINSTALL_POLL_TIMEOUT_MS = 300000;
 
 // 卸载走本地脚本(随发布包铺下来的那份),不依赖外网——这个页面存在的意义就是
@@ -598,11 +597,8 @@ var UNINSTALL_POLL_TIMEOUT_MS = 300000;
 // request timed out」,而后台其实一路删到底,用户还以为失败了去刷新,结果整个
 // 插件页都没了(这正是用户报的那一幕)。--detach 让脚本立刻返回,进度改由
 // pollUninstall() 轮询状态文件。
-function runUninstall(purge, force) {
+function runUninstall(purge) {
 	var args = purge ? [ '--detach', '--purge' ] : [ '--detach' ];
-	// --force:脚本在「停完会没有可用上游」和「核对没通过」这两处会主动停下(宁可不卸,
-	// 也不留下一个断网的路由器)。面板上得给用户一个明确的出口,否则他卡在半路只能等 SSH。
-	if (force) args.push('--force');
 	return fs.exec(UNINSTALL_PATH, args).then(function (res) {
 		if (!res || res.code !== 0) {
 			var detail = (res && (res.stderr || res.stdout)) || ('exit ' + (res ? res.code : '?'));
@@ -1335,7 +1331,7 @@ return view.extend({
 		// 触发卸载 + 盯进度 + 报结论。脚本带 --detach 立刻返回,所以这里不等 fs.exec
 		// 的结果下结论(它只是"有没有成功触发"的参考):轮询与 exec 并行起跑,由
 		// pollUninstall() 给出 done / failed / timeout。
-		function startUninstall(purge, staleStatusText, force) {
+		function startUninstall(purge, staleStatusText) {
 			var progress = E('p', { 'class': 'spinning' }, tr('Uninstalling...'));
 			ui.showModal(tr('Uninstall Open-Box'), [ progress ]);
 
@@ -1366,25 +1362,14 @@ return view.extend({
 						var msg = res.result === 'failed'
 							? (res.message ? fmt('Uninstall failed: %s', res.message) : tr('Uninstall failed.'))
 							: tr('No result yet. The uninstall may still be running in the background — check over SSH: cat /tmp/openbox-uninstall.status');
-						// 脚本主动停下只有两种原因:停完会没有可用上游(预判),或核对没通过。
-						// 两种情况都是「为了不留下断网的路由器」,所以必须给用户一个明确的出口,
-						// 否则他在面板上无路可走,只能自己 SSH 去猜命令。别的失败加 --force 没用,
-						// 就不摆这个按钮,免得让人以为「再点一次就好了」。
-						var extra = [];
-						if (res.result === 'failed' && !force
-							&& /网络|上游|DNS|network|resolve/i.test(String(res.message || ''))) {
-							extra.push(E('button', { 'class': 'cbi-button cbi-button-reset', 'click': function () {
-								startUninstall(purge, staleStatusText, true);
-							}}, tr('Uninstall anyway (--force)')));
-						}
 						showUpdateFailure(msg, String(logTail || '').split('\n').slice(-12).join('\n'),
-							tr('Uninstall Open-Box'), tr('Recent uninstall log:'), extra);
+							tr('Uninstall Open-Box'), tr('Recent uninstall log:'));
 					});
 			});
 
 			// fs.exec 这一路只用来抓"根本没触发起来"的硬错误(脚本不存在 / ACL 没授
 			// exec)。XHR 超时之类不作数——--detach 本来就该秒回,真超时了也让轮询说话。
-			runUninstall(purge, force).catch(function (err) {
+			runUninstall(purge).catch(function (err) {
 				var msg = String(err && err.message || err);
 				if (/not found|No such file/i.test(msg)) {
 					poll.cancel();
@@ -1454,7 +1439,7 @@ return view.extend({
 		// 弹窗结构都一样(消息 + 日志尾巴 + 关闭按钮),必须始终可关闭——这里的
 		// 关闭按钮就是那个不变式的落地点。
 		// logLabel 可选:卸载复用这个弹窗,日志那一栏得叫"最近的卸载日志",不能照抄"更新"。
-		function showUpdateFailure(msg, logTail, title, logLabel, extraButtons) {
+		function showUpdateFailure(msg, logTail, title, logLabel) {
 			var body = [ E('p', {}, msg) ];
 			if (logTail) {
 				body.push(E('p', { 'style': 'font-weight:bold;margin:.6em 0 .2em 0' }, logLabel || tr('Recent update log:')));
@@ -1464,8 +1449,6 @@ return view.extend({
 				}, logTail));
 			}
 			var buttons = [ E('button', { 'class': 'cbi-button', 'click': function () { ui.hideModal(); } }, tr('Close')) ];
-			// 额外的出口(卸载「网络没还原但用户仍要卸」时那个 --force 按钮)排在 Close 前面。
-			if (extraButtons && extraButtons.length) buttons = extraButtons.concat(buttons);
 			body.push(E('div', { 'class': 'right', 'style': BTNROW }, buttons));
 			ui.showModal(title || tr('Update failed'), body);
 		}

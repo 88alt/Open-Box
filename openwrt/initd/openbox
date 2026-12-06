@@ -252,10 +252,6 @@ openbox_apply_takeover() {
 		&& [ "$_ob_want_noresolv" = "$_ob_have_noresolv" ] && [ -z "$_ob_restart" ]; then
 		return 0
 	fi
-	# 备份文件是 stop 清理与面板还原的依据:第一次接管前先留底
-	if [ ! -f "$DNSMASQ_BACKUP" ]; then
-		openbox_snapshot_dnsmasq
-	fi
 	uci -q delete dhcp.@dnsmasq[0].server
 	for _ob_server in $_ob_want; do
 		uci -q add_list dhcp.@dnsmasq[0].server="$_ob_server"
@@ -621,117 +617,6 @@ start_service() {
 	openbox_watch_start
 }
 
-# main 自研后端(backend/internal/system/dnstakeover.go)的 dnsmasq 接管:往 dnsmasq 读的 conf-dir 里放一个带标记的
-# openbox-dns.conf(no-resolv + server=127.0.0.1#7853),不碰 uci、不写 dnsmasq-backup.txt。上游官方版没有这个文件,
-# 上游安装上它永远不存在,这里什么都不做。
-# 只删第一行带 openbox-dns-takeover 标记的文件(与后端 isOurs 同一判据),同名的别人的文件不碰。
-# 目录来源:uci 的 confdir、dnsmasq 主配置里的 conf-dir、OpenWrt / Debian 的默认位置。删了至少一个返回 0。
-DNSMASQ_BACKEND_CONF=openbox-dns.conf
-openbox_remove_backend_takeover() {
-	_ob_removed=1
-	_ob_dirs="$(openbox_dnsmasq_confdir)"
-	for _ob_m in /var/etc/dnsmasq.conf.* /etc/dnsmasq.conf; do
-		[ -f "$_ob_m" ] || continue
-		_ob_dirs="$_ob_dirs $(sed -n 's/^[[:space:]]*conf-dir=\([^,[:space:]]*\).*/\1/p' "$_ob_m" 2>/dev/null)"
-	done
-	for _ob_d in $_ob_dirs /tmp/dnsmasq*.d /etc/dnsmasq.d; do
-		_ob_f="$_ob_d/$DNSMASQ_BACKEND_CONF"
-		[ -f "$_ob_f" ] || continue
-		head -n 1 "$_ob_f" 2>/dev/null | grep -q '^# openbox-dns-takeover:' || continue
-		rm -f "$_ob_f" && _ob_removed=0
-	done
-	[ "$_ob_removed" = 0 ] && rm -f /var/run/openbox-dnsmasq.log
-	return "$_ob_removed"
-}
-
-# uci 里 dnsmasq 的上游列表中,有没有指向内核的条目(与后端 isOurs 同一判据:以 127.0.0.1#7853 结尾)。
-openbox_uci_has_kernel_upstream() {
-	for _ob_v in $(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null); do
-		case "$_ob_v" in *"$OPENBOX_DNS_UPSTREAM") return 0 ;; esac
-	done
-	return 1
-}
-
-# 重启 dnsmasq 并确认它真的在跑:restart 的退出码不可信(配置有错时 procd 隔几秒再拉),
-# 起不来再试一次。卸载 / 停止时 dnsmasq 是全 LAN 的 DNS,宁可多等 2 秒。
-openbox_dnsmasq_restart_checked() {
-	/etc/init.d/dnsmasq restart >/dev/null 2>&1
-	sleep 1
-	pidof dnsmasq >/dev/null 2>&1 && return 0
-	sleep 2
-	pidof dnsmasq >/dev/null 2>&1 && return 0
-	/etc/init.d/dnsmasq restart >/dev/null 2>&1
-	sleep 1
-	pidof dnsmasq >/dev/null 2>&1
-}
-
-# 接管记录里有没有写明 noresolv=1:那是「这个 noresolv 是我们写上去的」的唯一凭据。
-# 文件存在只证明接管过,不能证明 noresolv 归我们——凭什么删用户自己设的 noresolv?
-openbox_took_noresolv() {
-	[ -f "$DNSMASQ_TAKEOVER" ] && grep -qx 'noresolv=1' "$DNSMASQ_TAKEOVER" 2>/dev/null
-}
-
-# 摘掉 uci 里指向内核的上游(不依赖备份)。没有我们的条目就什么都不做,所以 hijack 模式 / 用户自己的上游一个字不碰。
-# noresolv 只有在我们确实写过它(接管记录里有 noresolv=1)时才一并摘;否则留着,交给卸载的核对报出来。
-openbox_strip_kernel_upstream() {
-	openbox_uci_has_kernel_upstream || return 0
-	for _ob_v in $(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null); do
-		case "$_ob_v" in *"$OPENBOX_DNS_UPSTREAM") uci -q del_list dhcp.@dnsmasq[0].server="$_ob_v" ;; esac
-	done
-	if [ -z "$(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null)" ] \
-		&& [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] \
-		&& openbox_took_noresolv; then
-		uci -q delete dhcp.@dnsmasq[0].noresolv
-	fi
-	if uci -q commit dhcp; then
-		openbox_dnsmasq_restart_checked
-		logger -t openbox "dnsmasq still pointed at the kernel without a backup; removed that upstream" 2>/dev/null
-	else
-		uci -q revert dhcp
-		echo "openbox: uci commit dhcp failed while removing the kernel upstream" >&2
-	fi
-}
-
-# 接管前留底(用户基线)。不能直接把 uci show 全量抄进去:如果这台机器上次没收干净、uci 里
-# 还留着我们自己那条 127.0.0.1#7853,抄下来的「备份」就成了「用户基线 + 我们的条目」——而还原时
-# 那条又必须丢掉,用户的国内上游就再也回不来了。真机上「偶发:卸载完还得修网络」的来源之一。
-# 所以抄的时候就把我们那条剔掉;剔完一个上游都不剩、noresolv 又是接管时设的,就连 noresolv 一起
-# 不写(否则还原成「既不许读 resolv.conf、也没有上游」)。与后端 readBaseline 的 backupHadOurs 同判据。
-openbox_snapshot_dnsmasq() {
-	_obs_key=''
-	_obs_ours=''
-	_obs_servers=''
-	for _obs_v in $(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null); do
-		case "$_obs_v" in
-			*"$OPENBOX_DNS_UPSTREAM") _obs_ours=1 ;;
-			*) _obs_servers="$_obs_servers $_obs_v" ;;
-		esac
-	done
-	_obs_key="$(uci -q show dhcp.@dnsmasq[0] 2>/dev/null | sed -n 's/^\(dhcp\.[^.=]*\)=.*/\1/p' | head -n 1)"
-	[ -n "$_obs_key" ] || return 1
-	mkdir -p "$DATA" 2>/dev/null || true
-	{
-		# 除 server / noresolv 之外原样抄:domainneeded、rebind、cache 大小这些都不是我们改的,
-		# 备份里带着它们,面板的还原逻辑读的时候才不会以为用户是一张白纸。
-		uci -q show dhcp.@dnsmasq[0] 2>/dev/null | grep -v -e '\.server=' -e '\.noresolv='
-		_obs_line=''
-		for _obs_v in $_obs_servers; do
-			_obs_line="$_obs_line'$_obs_v' "
-		done
-		[ -n "$_obs_line" ] && echo "$_obs_key.server=${_obs_line% }"
-		if [ -n "$_obs_ours" ] && [ -z "$_obs_line" ]; then
-			# 只剩我们那条被剔掉后为空:noresolv 是接管时加的,不能写回备份
-			:
-		else
-			_obs_nr="$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)"
-			[ -n "$_obs_nr" ] && echo "$_obs_key.noresolv='$_obs_nr'"
-		fi
-		# 块里最后一条必须恒成功:用户没设 noresolv 时上面那条 `[ -n ] && echo` 返回 1,
-		# 整个复合命令就成了非 0,后面的 mv 不会执行——备份静默地写不出来。
-		:
-	} > "$DNSMASQ_BACKUP.$$" && mv -f "$DNSMASQ_BACKUP.$$" "$DNSMASQ_BACKUP"
-}
-
 # 停止后让系统回到"能正常上网"的状态:
 # - 摘掉指向已死内核的 dnsmasq 上游(否则全 LAN DNS 中断);整体接管与按域名转发
 #   两种形态都要摘
@@ -755,9 +640,6 @@ openbox_cleanup() {
 		rm -f "$_ob_installed"
 		_ob_had_forward=1
 	fi
-	# main 自研后端的接管不走 uci、也不写备份文件,下面按备份还原的那段碰不到它:单独撤掉它的 conf-dir 文件。
-	# 撤掉了就和上面的转发文件一样记一笔,保证后面一定会重启 dnsmasq(有备份时还原那段本来就会重启)
-	openbox_remove_backend_takeover && _ob_had_forward=1
 	# 仅当我们确实接管过 dnsmasq 时才动它:备份文件存在 <=> 接管发生过。
 	# hijack 模式从不碰 dnsmasq,此处必须完全不作为,否则会清掉用户自己设的
 	# noresolv(AdGuard Home / Pi-hole 之类会自行设置)、或者仅因用户自己配置了
@@ -781,9 +663,6 @@ openbox_cleanup() {
 							"'"*) _ob_rhs="${_ob_rhs#\'}"; _ob_val="${_ob_rhs%%\'*}"; _ob_rhs="${_ob_rhs#*\'}"; _ob_rhs="${_ob_rhs# }" ;;
 							*) _ob_val="$_ob_rhs"; _ob_rhs="" ;;
 						esac
-						# 备份若是在「接管还留着」的状态下拍的(上一次卸载没收干净、重装后又留了底),
-						# 里面会带着我们自己的 127.0.0.1#7853;原样写回就等于把死上游又接上去。和后端 isOurs 同一判据:丢掉
-						case "$_ob_val" in *"$OPENBOX_DNS_UPSTREAM") _ob_val="" ;; esac
 						[ -n "$_ob_val" ] && uci -q add_list dhcp.@dnsmasq[0].server="$_ob_val"
 					done
 					;;
@@ -799,7 +678,7 @@ openbox_cleanup() {
 			# commit 成功(dnsmasq 真的回到接管前)才删备份;闪存写满 commit 失败就把暂存的改动
 			# 撤掉、备份留着,下次 stop 或面板还原还能重来
 			if uci -q commit dhcp; then
-				openbox_dnsmasq_restart_checked
+				/etc/init.d/dnsmasq restart >/dev/null 2>&1
 				rm -f "$DNSMASQ_BACKUP"
 			else
 				uci -q revert dhcp
@@ -807,15 +686,11 @@ openbox_cleanup() {
 			fi
 		else
 			rm -f "$DNSMASQ_BACKUP"
-			[ -n "$_ob_had_forward" ] && openbox_dnsmasq_restart_checked
+			[ -n "$_ob_had_forward" ] && /etc/init.d/dnsmasq restart >/dev/null 2>&1
 		fi
 	elif [ -n "$_ob_had_forward" ]; then
-		openbox_dnsmasq_restart_checked
+		/etc/init.d/dnsmasq restart >/dev/null 2>&1
 	fi
-	# 兜底:没有备份(或备份没把我们的条目带走),uci 里却还留着指向内核的上游——常见于备份被提前消费、
-	# 重装复用旧 data、或上一次卸载中途被打断。dnsmasq 会一直问一个不存在的 127.0.0.1#7853,全 LAN 无解析。
-	# 只精确摘掉我们自己的条目;摘完没有任何上游又 noresolv=1 的话,noresolv 也一并去掉(那样 dnsmasq 一个上游都没有)。
-	openbox_strip_kernel_upstream
 	# 受管文件拿掉、dnsmasq 重启过之后,查询日志没人写了
 	rm -f "$DNSMASQ_QUERY_LOG"
 
