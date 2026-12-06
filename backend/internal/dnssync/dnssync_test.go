@@ -522,10 +522,10 @@ func TestReflowSkipsWhenNothingToCompare(t *testing.T) {
 	// 非 dnsmasq 模式 / 没有计划来源 / 读不到元数据 / 读不到 dns.mode:都不动系统
 	cases := map[string]*Coordinator{
 		"非 dnsmasq": {Taker: &planTaker{}, Mode: mode("hijack", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)},
-		"没有计划来源":  {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Recorded: recordedOf("none", true)},
-		"读不到元数据":  {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("", false)},
-		"没有元数据读法": {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil)},
-		"读不到模式":   {Taker: &planTaker{}, Mode: mode("", errors.New("档案坏了")), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)},
+		"没有计划来源":    {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Recorded: recordedOf("none", true)},
+		"读不到元数据":    {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil), Recorded: recordedOf("", false)},
+		"没有元数据读法":   {Taker: &planTaker{}, Mode: mode("dnsmasq", nil), Plan: plannedOf("domains", nil)},
+		"读不到模式":     {Taker: &planTaker{}, Mode: mode("", errors.New("档案坏了")), Plan: plannedOf("domains", nil), Recorded: recordedOf("none", true)},
 	}
 	for name, c := range cases {
 		changed, err := c.Reflow(context.Background())

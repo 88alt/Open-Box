@@ -933,7 +933,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		AfterChange: func(ctx context.Context) { dnsFlushLayers.Flush(ctx) },
 		// 指纹闸:分流改过而内核还没重新部署时一个开关文件都不写。
-		RoutingHash: routingHashNow,
+		RoutingHash:  routingHashNow,
 		DeployedHash: func() (string, bool) { return system.ReadRoutingHash(cfg.ConfigDir) },
 		// 回退:上游由调用方决定(经面板切换的走老路径重新部署)。自研后端没有「分流改过就自动重新部署」
 		// 的机制——改了只在服务状态里报「待重启」,由用户自己点部署——所以这里不自创新的部署流程,
