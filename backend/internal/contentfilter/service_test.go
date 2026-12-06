@@ -45,8 +45,10 @@ func newEnv(t *testing.T) *env {
 			}
 			return []byte(p), nil
 		},
-		Now:   func() time.Time { return time.Date(2026, 11, 4, 8, 0, 0, 0, time.UTC) },
-		NewID: func() string { n++; return fmt.Sprintf("cf%d", n) },
+		// 单测不依赖随包数据:默认集为空,才好在上面测「增删改查」本身。
+		Defaults: func() ([]Default, error) { return nil, nil },
+		Now:      func() time.Time { return time.Date(2026, 11, 4, 8, 0, 0, 0, time.UTC) },
+		NewID:    func() string { n++; return fmt.Sprintf("cf%d", n) },
 	}
 	return e
 }

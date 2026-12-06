@@ -34,6 +34,8 @@ func newMux(t *testing.T) *http.ServeMux {
 			}
 			return nil, &rulelist.FetchError{Msg: "无法连接"}
 		},
+		// 单测不依赖随包默认集(全新安装会自动铺那三份),这里当成「默认集为空」测接口本身。
+		Defaults: func() ([]cf.Default, error) { return nil, nil },
 	}
 	mux := http.NewServeMux()
 	Register(mux, Deps{Service: svc})
@@ -76,8 +78,14 @@ func TestFullFlow(t *testing.T) {
 	if s["enabled"] != true || s["ruleCount"] != float64(1) || s["scriptCount"] != float64(0) || s["arguments"].(map[string]any)["values"].(map[string]any)["h"] != "a.com" {
 		t.Fatalf("记录: %v", s)
 	}
-	if _, has := s["skipped"]; has {
-		t.Fatal("skipped 为 0 时不输出")
+	// 对齐 v0.1.509:skipped 是 0 也照样带出来(官方面板的返回就是这个形状)
+	if s["skipped"] != float64(0) {
+		t.Fatalf("skipped 应为 0: %v", s["skipped"])
+	}
+	for _, k := range []string{"sourceUrl", "hostnames", "arguments"} {
+		if _, has := s[k]; !has {
+			t.Fatalf("字段 %q 应始终存在: %v", k, s)
+		}
 	}
 
 	code, m = call(t, mux, "GET", "/api/openbox/content-filter/"+id+"/source", "")
@@ -91,40 +99,14 @@ func TestFullFlow(t *testing.T) {
 		t.Fatalf("停用: %d %v", code, m)
 	}
 
-	// 恢复默认(DESIGN 第 8 节):三份随包规则回来并启用,用户自己加的保留原样(这里是刚被停用的「甲」)
+	// 恢复默认:这个测试的默认集是空的(见 newMux),按 DESIGN 第 8 节 = 清空列表。
+	// 「随包默认三份与官方 v0.1.509 一致」在 internal/contentfilter/official509_test.go 里验。
 	code, m = call(t, mux, "POST", "/api/openbox/content-filter/restore-defaults", "")
-	if code != 200 {
-		t.Fatalf("恢复默认: %d %v", code, m)
+	if code != 200 || len(m["sets"].([]any)) != 0 {
+		t.Fatalf("默认集为空时恢复默认应清空列表: %d %v", code, m)
 	}
-	byID := map[string]map[string]any{}
-	for _, e := range m["sets"].([]any) {
-		set := e.(map[string]any)
-		byID[set["id"].(string)] = set
-	}
-	if len(byID) != 4 {
-		t.Fatalf("应是三份随包规则加用户自己的一份: %v", m)
-	}
-	for id, want := range map[string][2]string{
-		"2aec6f268d71d8f4": {"综合省流", "quantumultx"},
-		"7f19db176d8f1d7b": {"Youtube-Surge", "surge"},
-		"a08ac43e05eb8590": {"Youtube-补丁", "surge"},
-	} {
-		set := byID[id]
-		if set == nil || set["name"] != want[0] || set["dialect"] != want[1] || set["enabled"] != true {
-			t.Fatalf("随包规则 %s 应回来并启用: %v", id, set)
-		}
-	}
-	if mine := byID[id]; mine == nil || mine["name"] != "甲" || mine["enabled"] != false {
-		t.Fatalf("用户自己加的要保留原样(仍是停用): %v", mine)
-	}
-
-	code, m = call(t, mux, "DELETE", "/api/openbox/content-filter/"+id, "")
-	if code != 200 || len(m["sets"].([]any)) != 3 {
-		t.Fatalf("删除用户自己加的: %d %v", code, m)
-	}
-	code, _ = call(t, mux, "DELETE", "/api/openbox/content-filter/"+id, "")
-	if code != 404 {
-		t.Fatalf("已删除,再删应 404: %d", code)
+	if code, _ = call(t, mux, "DELETE", "/api/openbox/content-filter/"+id, ""); code != 404 {
+		t.Fatalf("已清空,再删应 404: %d", code)
 	}
 }
 

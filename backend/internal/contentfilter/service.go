@@ -43,8 +43,8 @@ var ErrNotFound = errors.New("没有这份内容过滤规则")
 
 // Arguments 是规则集的参数值({{{名字}}} 的替换值)和声明列表。
 type Arguments struct {
-	Values   map[string]any `json:"values,omitempty"`
-	Declared []Argument     `json:"declared,omitempty"`
+	Values   map[string]any `json:"values"`
+	Declared []Argument     `json:"declared"`
 }
 
 // Set 是一份规则集的记录(规则文本和结构化结果在 file 里,不在这里)。
@@ -52,23 +52,28 @@ type Set struct {
 	ID          string     `json:"id"`
 	Name        string     `json:"name"`
 	Dialect     Dialect    `json:"dialect"`
-	SourceURL   string     `json:"sourceUrl,omitempty"`
+	SourceURL   string     `json:"sourceUrl"`
 	Enabled     bool       `json:"enabled"`
 	RuleCount   int        `json:"ruleCount"`
 	ScriptCount int        `json:"scriptCount"`
-	Skipped     int        `json:"skipped,omitempty"`
-	Hostnames   []string   `json:"hostnames,omitempty"`
+	Skipped     int        `json:"skipped"`
+	Hostnames   []string   `json:"hostnames"`
 	UpdatedAt   string     `json:"updatedAt"`
-	Arguments   *Arguments `json:"arguments,omitempty"`
+	Arguments   *Arguments `json:"arguments"`
 	// Incomplete:结构化里脚本抓不全,面板可提示「立即更新」。
 	Incomplete bool `json:"incomplete,omitempty"`
 }
 
-// List 是整份列表;sha256 / size 对「启用的集合按 id 排序后的规范化内容」算。
+// List 是整份列表。
+//
+// 对齐上游 v0.1.509 的形状:除了 sets / sha256 / size,还带文档的 version 与合并后的 hostnames
+// (官方面板与 App 都从这几个字段读「要不要重新同步」)。
 type List struct {
-	Sets   []Set  `json:"sets"`
-	SHA256 string `json:"sha256"`
-	Size   int    `json:"size"`
+	Sets      []Set    `json:"sets"`
+	SHA256    string   `json:"sha256"`
+	Size      int      `json:"size"`
+	Version   int      `json:"version"`
+	Hostnames []string `json:"hostnames"`
 }
 
 // SaveInput 是新建 / 更新的请求。
@@ -103,9 +108,11 @@ type Service struct {
 }
 
 type digest struct {
-	key  string
-	sha  string
-	size int
+	key       string
+	sha       string
+	size      int
+	version   int
+	hostnames []string
 }
 
 func (s *Service) now() time.Time {
@@ -139,8 +146,21 @@ func (s *Service) fetch(ctx context.Context, u string) ([]byte, error) {
 
 func (s *Service) load() (*file, error) {
 	f := &file{}
-	if _, err := s.Store.Load(fileName, f); err != nil {
+	found, err := s.Store.Load(fileName, f)
+	if err != nil {
 		return nil, fmt.Errorf("读取内容过滤失败: %w", err)
+	}
+	if !found {
+		// 库里还没有这一行 = 全新安装。官方(v0.1.509)的 ReadFilterSets 在这种情况下直接返回
+		// 随包默认,面板一打开就是 YouTube / 今日头条 / 知乎 三份。这里照做,并顺手把这三份落库,
+		// 免得「默认集还没落库」时启停 / 改参数找不到 id。
+		if seeded, err := s.seedDefaults(f); err != nil {
+			return nil, err
+		} else if seeded {
+			if err := s.Store.Save(fileName, f); err != nil {
+				return nil, fmt.Errorf("写入默认内容过滤失败: %w", err)
+			}
+		}
 	}
 	s.importLegacy(f)
 	return f, nil
@@ -188,12 +208,35 @@ func (s *Service) listLocked() (List, error) {
 			return List{}, err
 		}
 		if built != nil {
-			s.cache = &digest{key: key, sha: built.Metadata.SHA256, size: built.Metadata.Size}
+			s.cache = &digest{
+				key: key, sha: built.Metadata.SHA256, size: built.Metadata.Size,
+				version: built.Document.Version, hostnames: built.Document.Hostnames,
+			}
 		} else {
-			s.cache = &digest{key: key, sha: "", size: MaxDocBytes + 1}
+			s.cache = &digest{key: key, sha: "", size: MaxDocBytes + 1, version: DocVersion}
 		}
 	}
-	return List{Sets: sets, SHA256: s.cache.sha, Size: s.cache.size}, nil
+	hostnames := s.cache.hostnames
+	if hostnames == nil {
+		hostnames = []string{}
+	}
+	// 官方面板的返回里 sourceUrl / skipped / hostnames / arguments 一律带出来(空也给空值),
+	// 这里补成同样的形状,面板与 App 不必再判断字段缺不缺。
+	for i := range sets {
+		if sets[i].Hostnames == nil {
+			sets[i].Hostnames = []string{}
+		}
+		if sets[i].Arguments == nil {
+			sets[i].Arguments = &Arguments{Values: map[string]any{}, Declared: []Argument{}}
+		} else if sets[i].Arguments.Values == nil && sets[i].Arguments.Declared == nil {
+			sets[i].Arguments.Values = map[string]any{}
+			sets[i].Arguments.Declared = []Argument{}
+		}
+	}
+	return List{
+		Sets: sets, SHA256: s.cache.sha, Size: s.cache.size,
+		Version: s.cache.version, Hostnames: hostnames,
+	}, nil
 }
 
 // Source 返回一份规则的文本。
@@ -505,36 +548,107 @@ func (s *Service) Delete(_ context.Context, id string) (List, error) {
 	return s.listLocked()
 }
 
-// RestoreDefaults 恢复默认。随包默认为空时 = 清空列表(DESIGN 第 8 节);
-// 不为空时:每份默认规则回到随包内容和启用状态(被删的补回),自己加的保留。
-func (s *Service) RestoreDefaults(context.Context) (List, error) {
+// defaultPrepared 是一份待写入的默认规则(列表记录 + 原文 + 结构化结果)。
+type defaultPrepared struct {
+	d     Default
+	text  string
+	st    storedSet
+	rules []Rule
+	skip  int
+	hos   []string
+}
+
+// prepareDefaults 把随包默认整理成可以直接落盘的结构。
+//
+// v0.1.509 起的默认文件是**已结构化**的(rules / hostnames / scripts / arguments / 跳过计数都在),
+// 直接照抄就好了:恢复默认不重新解析、不联网抓脚本,写出来的行与官方面板恢复默认写出来的一致
+// (含 updatedAt)。老的「只有 text」的默认写法仍然认,退回去解析原文。
+func (s *Service) prepareDefaults() ([]defaultPrepared, error) {
 	defs := s.Defaults
 	if defs == nil {
 		defs = BuiltinDefaults
 	}
 	ds, err := defs()
 	if err != nil {
-		return List{}, err
+		return nil, err
 	}
-	type prepared struct {
-		d    Default
-		text string
-		st   storedSet
-		a    *Analysis
-	}
-	var ps []prepared
+	var ps []defaultPrepared
 	ctx := context.Background()
 	for _, d := range ds {
 		dl, ok := ParseDialect(string(d.Dialect))
 		if !ok || !idRe.MatchString(d.ID) {
-			return List{}, fmt.Errorf("内嵌的默认规则「%s」不合法", d.ID)
+			return nil, fmt.Errorf("内嵌的默认规则「%s」不合法", d.ID)
 		}
 		d.Dialect = dl
+		if d.structured() {
+			st := storedSet{
+				ID: d.ID, Name: d.Name, Dialect: dl,
+				Hostnames: append([]string{}, d.Hostnames...),
+				Rules:     d.Rules,
+				Scripts:   d.Scripts,
+				Skipped:   d.skipped(),
+			}
+			if d.Arguments != nil {
+				st.Declared = d.Arguments.Declared
+			}
+			ps = append(ps, defaultPrepared{d: d, text: d.Text, st: st, rules: d.Rules, skip: d.skipped(), hos: d.Hostnames})
+			continue
+		}
 		st, a, err := s.buildStored(ctx, d.ID, d.Name, dl, d.Text, d.SourceURL, nil)
 		if err != nil {
-			return List{}, fmt.Errorf("内嵌的默认规则「%s」不合法: %w", d.ID, err)
+			return nil, fmt.Errorf("内嵌的默认规则「%s」不合法: %w", d.ID, err)
 		}
-		ps = append(ps, prepared{d, d.Text, st, a})
+		ps = append(ps, defaultPrepared{d: d, text: d.Text, st: st, rules: a.Rules, skip: a.Skipped(), hos: a.Hostnames})
+	}
+	return ps, nil
+}
+
+// putDefault 把一份默认写进 f:列表记录、原文、结构化结果一起。
+func (s *Service) putDefault(f *file, p defaultPrepared) {
+	p.st.ID = p.d.ID
+	f.put(p.d.ID, p.text, p.st)
+	sc := 0
+	for _, r := range p.rules {
+		if r.Action == "script" {
+			sc++
+		}
+	}
+	set := Set{
+		ID: p.d.ID, Name: p.d.Name, Dialect: p.d.Dialect,
+		SourceURL: p.d.SourceURL, Enabled: p.d.Enabled, Arguments: p.d.Arguments,
+		RuleCount: len(p.rules), ScriptCount: sc, Skipped: p.skip, Hostnames: p.hos,
+		UpdatedAt: restoredAt(p.d.UpdatedAt, s.now()), Incomplete: p.st.Incomplete,
+	}
+	if i := slices.IndexFunc(f.Sets, func(st Set) bool { return st.ID == p.d.ID }); i >= 0 {
+		f.Sets[i] = set
+		return
+	}
+	f.Sets = append(f.Sets, set)
+}
+
+// seedDefaults 在库里还没有这一行时,把随包默认铺进 f。返回是否铺了东西。
+func (s *Service) seedDefaults(f *file) (bool, error) {
+	ps, err := s.prepareDefaults()
+	if err != nil {
+		return false, err
+	}
+	if len(ps) == 0 {
+		return false, nil
+	}
+	f.text, f.body, f.extra, f.legacy = nil, nil, nil, nil
+	f.Sets = make([]Set, 0, len(ps))
+	for _, p := range ps {
+		s.putDefault(f, p)
+	}
+	return true, nil
+}
+
+// RestoreDefaults 恢复默认。随包默认为空时 = 清空列表(DESIGN 第 8 节);
+// 不为空时:每份默认规则回到随包内容和启用状态(被删的补回),自己加的保留。
+func (s *Service) RestoreDefaults(context.Context) (List, error) {
+	ps, err := s.prepareDefaults()
+	if err != nil {
+		return List{}, err
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -549,24 +663,7 @@ func (s *Service) RestoreDefaults(context.Context) (List, error) {
 			return nil
 		}
 		for _, p := range ps {
-			p.st.ID = p.d.ID
-			f.put(p.d.ID, p.text, p.st)
-			sc := 0
-			for _, r := range p.a.Rules {
-				if r.Action == "script" {
-					sc++
-				}
-			}
-			set := Set{
-				ID: p.d.ID, Name: p.d.Name, Dialect: p.d.Dialect, SourceURL: p.d.SourceURL, Enabled: p.d.Enabled,
-				RuleCount: len(p.a.Rules), ScriptCount: sc, Skipped: p.a.Skipped(), Hostnames: p.a.Hostnames,
-				UpdatedAt: s.now().UTC().Format(time.RFC3339), Incomplete: p.st.Incomplete,
-			}
-			if i := slices.IndexFunc(f.Sets, func(st Set) bool { return st.ID == p.d.ID }); i >= 0 {
-				f.Sets[i] = set
-			} else {
-				f.Sets = append(f.Sets, set)
-			}
+			s.putDefault(f, p)
 		}
 		return nil
 	})
@@ -576,4 +673,13 @@ func (s *Service) RestoreDefaults(context.Context) (List, error) {
 	s.removeLegacy(gone)
 	s.cache = nil
 	return s.listLocked()
+}
+
+// restoredAt 用默认规则自带的 updatedAt(官方面板就是这样:恢复默认后列表里显示的仍是那份规则的
+// 原始时间);没带或格式不认再用当前时间。
+func restoredAt(raw string, now time.Time) string {
+	if _, err := time.Parse(time.RFC3339, strings.TrimSpace(raw)); err == nil {
+		return raw
+	}
+	return now.UTC().Format(time.RFC3339)
 }

@@ -29,6 +29,9 @@ const (
 	MaxDocBytes     = 2 << 20
 )
 
+// DocVersion 是同步给 App 的文档版本(对齐上游 v0.1.509:文档与元数据都是 1)。
+const DocVersion = 1
+
 // ErrDocTooLarge 表示启用的规则合起来超过上限。
 var ErrDocTooLarge = errors.New("内容过滤规则过大,请减少启用的规则集(最多 2 MiB)")
 
@@ -93,10 +96,10 @@ func normHost(h string) string {
 
 // BuildDocument 把传进来的集合(调用方只传启用的、并按稳定顺序排好)合并成文档。
 func BuildDocument(sets []SetData) (*Built, error) {
-	doc := Document{Version: 1, Hostnames: []string{}, Rules: []Rule{}, Scripts: map[string]string{}}
+	doc := Document{Version: DocVersion, Hostnames: []string{}, Rules: []Rule{}, Scripts: map[string]string{}}
 	seenHost := map[string]bool{}
 	usedID := map[string]bool{}
-	meta := Metadata{Version: 1, Hostnames: []string{}, Sets: []SetMeta{}}
+	meta := Metadata{Version: DocVersion, Hostnames: []string{}, Sets: []SetMeta{}}
 	for _, s := range sets {
 		for _, h := range s.Hostnames {
 			if h = normHost(h); h != "" && !seenHost[h] {

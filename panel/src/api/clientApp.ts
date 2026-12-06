@@ -252,14 +252,21 @@ export interface OpenboxContentFilterSet {
   ruleCount: number
   scriptCount: number
   skipped?: number
+  hostnames?: string[]
   updatedAt: string
-  arguments?: { values?: Record<string, unknown> }
+  arguments?: {
+    values?: Record<string, unknown>
+    declared?: { key: string; defaultValue: string }[]
+  }
 }
 
+// 与 v0.1.509 官方返回一致:除 sets / sha256 / size 外,还带文档版本与合并后的主机名。
 export interface OpenboxContentFilterList {
   sets: OpenboxContentFilterSet[]
   sha256: string
   size: number
+  version: number
+  hostnames: string[]
 }
 
 export interface OpenboxContentFilterInput {
