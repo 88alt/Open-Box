@@ -74,6 +74,16 @@ type Runtime interface {
 	Probes() (inUse, limit int)
 }
 
+// ProbeReporter 是可选能力:管理器分别给出「用户点出来的」与「后台例行」两档在测的节点数。
+type ProbeReporter interface {
+	ProbeStats() (interactive, background int)
+}
+
+// DemandReporter 是可选能力:管理器按各组间隔算出每秒要测几个。
+type DemandReporter interface {
+	DemandPerSec() float64
+}
+
 // ProbeSampler 是可选能力:管理器能给出真实吞吐与积压时由 BuildStatusWith 填进 ProbeStats。
 type ProbeSampler interface {
 	ProbeThroughput() *float64
@@ -121,13 +131,20 @@ func BuildStatusWith(ctx context.Context, plan Plan, kernel KernelFunc, rt Runti
 		}
 		inUse, limit := rt.Probes()
 		ps := ProbeStats{Background: inUse, Limit: limit}
+		if rep, ok := rt.(ProbeReporter); ok {
+			ps.Interactive, ps.Background = rep.ProbeStats()
+		}
 		demand := 0.0
-		for _, g := range plan {
-			nodes := 0
-			for _, l := range g.Lanes {
-				nodes += len(l.Valid)
+		if rep, ok := rt.(DemandReporter); ok {
+			demand = rep.DemandPerSec()
+		} else {
+			for _, g := range plan {
+				nodes := 0
+				for _, l := range g.Lanes {
+					nodes += len(l.Valid)
+				}
+				demand += float64(nodes) / intervalOf(g.Settings).Seconds()
 			}
-			demand += float64(nodes) / intervalOf(g.Settings).Seconds()
 		}
 		ps.DemandPerSec = &demand
 		if s, ok := rt.(ProbeSampler); ok {
@@ -195,7 +212,14 @@ func overlay(gs *GroupStatus, r GroupRuntime, haveKernel bool) {
 		gs.Status = r.Status
 	}
 	gs.LastError = r.LastError
+	gs.Paused = r.Paused
 	gs.CurrentSince = r.CurrentSince
+	if len(r.LaneOrder) > 0 {
+		gs.LaneOrder = r.LaneOrder
+	}
+	if r.Reorder != nil {
+		gs.Reorder = r.Reorder
+	}
 	if r.LastSwitch != nil {
 		gs.LastSwitch = r.LastSwitch
 	}

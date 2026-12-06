@@ -4,13 +4,12 @@
 // 子组(urltest,或手动选择时是 selector),同时随配置给出每个组的「运行计划」(Built.Failover:页签顺序、每个页签落成了
 // 哪个出站、检测参数)。主备切换本该由后台根据检测结果去改父 selector 的当前选择。
 //
-// 本包目前做第一部分(自己的设计,依据前端 OpenboxFailoverStatus 等类型和注释、core 的 FailoverState、sing-box 官方
-// Clash API 文档,没有参照上游):
+// 本包的几个部分:
 //   - 部署成功后把运行计划存成文件(SavePlan),状态接口按「已部署的那份」计划说话;
-//   - 只读状态(Status):计划 + 内核此刻的选择(GET /proxies),推出每个组现在用的是哪个页签、是主用还是备用。
-//
-// 检测与切换的状态机在 manager.go(第二步,纯逻辑,对内核的动作和时钟都是注入的);还没接进 main.go、状态接口
-// 也还没带上它的数据(第三步),所以 GET /failover/status 里 running 现在仍恒为 false、各页签 health 仍恒为 unknown。
+//   - 状态(Status):计划 + 内核此刻的选择(GET /proxies),叠上管理器的运行数据,推出每个组现在用的是哪个页签、
+//     是主用还是备用;
+//   - 检测与切换的状态机在 manager.go / assess.go,对齐上游 v0.1.462 的 engine/failover-core.mjs 与
+//     system/failover-manager.mjs(字段与节奏按 v0.1.509 的 /api/openbox/failover/status 校准)。
 package failover
 
 import (

@@ -11,6 +11,11 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
 
+var (
+	errKernelDown = errors.New("connection refused")
+	errSelect     = &singbox.KernelError{Status: 400, Message: "Selector update error: not found"}
+)
+
 type clock struct {
 	mu sync.Mutex
 	t  time.Time
@@ -20,22 +25,31 @@ func (c *clock) Now() time.Time      { c.mu.Lock(); defer c.mu.Unlock(); return 
 func (c *clock) Add(d time.Duration) { c.mu.Lock(); c.t = c.t.Add(d); c.mu.Unlock() }
 
 type fakeKernel struct {
-	mu        sync.Mutex
-	sel       map[string]string
-	selErr    error
-	fail      map[string]bool  // 节点 → 测不通
-	errFor    map[string]error // 节点 → 返回这个错误
-	delays    []string         // 测过的节点(按顺序)
-	urls      []string
-	selects   [][2]string
-	selectErr error
-	block     chan struct{} // 非 nil 时 Delay 先等它
-	inflight  int
-	maxFlight int
+	mu           sync.Mutex
+	sel          map[string]string
+	all          map[string][]string
+	selErr       error
+	fail         map[string]bool // 节点 → 测不通(内核回 503)
+	infra        map[string]bool // 节点 → 测速基础设施出问题(OK=null)
+	delays       []string        // 测过的节点(按顺序)
+	urls         []string
+	opts         []DelayOptions
+	selects      [][2]string
+	selectErr    error
+	reselects    []string
+	reselectNoop bool
+	block        chan struct{} // 非 nil 时 Delay 先等它
+	inflight     int
+	maxFlight    int
 }
 
 func newKernel() *fakeKernel {
-	return &fakeKernel{sel: map[string]string{"G": "a", "sub2": "c1"}, fail: map[string]bool{}, errFor: map[string]error{}}
+	return &fakeKernel{
+		sel:   map[string]string{"G": "a", "sub2": "c1"},
+		all:   map[string][]string{"G": {"a", "b", "sub2", "reject"}, "sub2": {"c1", "c2"}},
+		fail:  map[string]bool{},
+		infra: map[string]bool{},
+	}
 }
 
 func (k *fakeKernel) Selected(context.Context) (map[string]string, error) {
@@ -51,31 +65,86 @@ func (k *fakeKernel) Selected(context.Context) (map[string]string, error) {
 	return out, nil
 }
 
-func (k *fakeKernel) Delay(ctx context.Context, name, u string, _ time.Duration) (time.Duration, error) {
+func (k *fakeKernel) Proxies(context.Context) (map[string]ProxyState, error) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	if k.selErr != nil {
+		return nil, k.selErr
+	}
+	out := map[string]ProxyState{}
+	for g, m := range k.all {
+		out[g] = ProxyState{Now: k.sel[g], All: append([]string{}, m...)}
+	}
+	for _, m := range k.all {
+		for _, t := range m {
+			if _, isGroup := k.all[t]; isGroup {
+				continue
+			}
+			if _, ok := out[t]; !ok {
+				out[t] = ProxyState{}
+			}
+		}
+	}
+	return out, nil
+}
+
+func (k *fakeKernel) Delay(ctx context.Context, name string, o DelayOptions) DelayResult {
 	k.mu.Lock()
 	k.delays = append(k.delays, name)
-	k.urls = append(k.urls, u)
+	k.urls = append(k.urls, o.URL)
+	k.opts = append(k.opts, o)
 	k.inflight++
-	k.maxFlight = max(k.maxFlight, k.inflight)
+	if k.inflight > k.maxFlight {
+		k.maxFlight = k.inflight
+	}
 	blk := k.block
+	infra, bad := k.infra[name], k.fail[name]
 	k.mu.Unlock()
 	defer func() { k.mu.Lock(); k.inflight--; k.mu.Unlock() }()
 	if blk != nil {
 		select {
 		case <-blk:
 		case <-ctx.Done():
-			return 0, ctx.Err()
+			reason := "cancelled"
+			return DelayResult{At: 0, Reason: &reason}
 		}
 	}
+	at := time.Now().UnixMilli()
+	if !infra && !bad {
+		ok, d := true, 50
+		return DelayResult{OK: &ok, Delay: &d, At: at}
+	}
+	if infra {
+		reason := "http-500"
+		return DelayResult{At: at, Reason: &reason}
+	}
+	ok := false
+	reason, kind := "failed", KindError
+	msg := "An error occurred in the delay test"
+	if bad {
+		reason, kind = "timeout", KindTimeout
+	}
+	return DelayResult{OK: &ok, At: at, Reason: &reason, Kind: &kind, Error: &msg}
+}
+
+func (k *fakeKernel) Reselect(_ context.Context, group, _ string, _ time.Duration, _ string) bool {
 	k.mu.Lock()
 	defer k.mu.Unlock()
-	if e := k.errFor[name]; e != nil {
-		return 0, e
+	k.reselects = append(k.reselects, group)
+	members, ok := k.all[group]
+	if !ok {
+		return false
 	}
-	if k.fail[name] {
-		return 0, &singbox.KernelError{Status: 503, Message: "An error occurred in the delay test"}
+	if k.reselectNoop {
+		return true
 	}
-	return 50 * time.Millisecond, nil
+	for _, m := range members {
+		if !k.fail[m] && !k.infra[m] {
+			k.sel[group] = m
+			return true
+		}
+	}
+	return true
 }
 
 func (k *fakeKernel) Select(_ context.Context, group, choice string) error {
@@ -98,19 +167,32 @@ func (k *fakeKernel) setFail(names ...string) {
 	}
 }
 
+func (k *fakeKernel) setInfra(names ...string) {
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	k.infra = map[string]bool{}
+	for _, n := range names {
+		k.infra[n] = true
+	}
+}
+
 func (k *fakeKernel) selected(g string) string { k.mu.Lock(); defer k.mu.Unlock(); return k.sel[g] }
 func (k *fakeKernel) calls() []string {
 	k.mu.Lock()
 	defer k.mu.Unlock()
 	return append([]string(nil), k.delays...)
 }
-func (k *fakeKernel) resetCalls() { k.mu.Lock(); k.delays, k.urls = nil, nil; k.mu.Unlock() }
+func (k *fakeKernel) resetCalls() {
+	k.mu.Lock()
+	k.delays, k.urls, k.opts, k.reselects = nil, nil, nil, nil
+	k.mu.Unlock()
+}
 
 // testPlan:主用 a(单节点)、备用 b(单节点)、再备用 sub2(urltest,c1 / c2)。
 func testPlan() Plan {
 	return Plan{{
 		ID: "g1", Tag: "G", RejectTag: "reject",
-		Settings: Settings{IntervalMs: 60000, TimeoutMs: 2000, FailureThreshold: 3, RestorePrimary: true, RecoveryHoldMs: 120000, TestURL: "https://t.test/204"},
+		Settings: Settings{IntervalMs: 60000, TimeoutMs: 2000, FailureThreshold: 3, RestorePrimary: true, RecoveryHoldMs: 120000, TestURL: "http://t.test/204"},
 		Lanes: []Lane{
 			{ID: "L0", Name: "主用", Index: 0, Members: []string{"a"}, Valid: []string{"a"}, Mode: "single", Ref: sp("a")},
 			{ID: "L1", Name: "备用", Index: 1, Members: []string{"b"}, Valid: []string{"b"}, Mode: "single", Ref: sp("b")},
@@ -155,7 +237,7 @@ func (e *env) round(adv ...time.Duration) GroupRuntime {
 
 func (e *env) lane(g GroupRuntime, id string) LaneRuntime { return g.Lanes[id] }
 
-func TestFirstRoundAllUp(t *testing.T) {
+func TestFirstRoundTestsEveryNode(t *testing.T) {
 	e := newEnv(t, nil)
 	if g := e.m.Snapshot()[0]; g.Status != "pending" || g.LastRoundAt != nil {
 		t.Fatalf("还没测过应是 pending:%+v", g)
@@ -173,19 +255,31 @@ func TestFirstRoundAllUp(t *testing.T) {
 	if g.CurrentLaneID == nil || *g.CurrentLaneID != "L0" || g.KernelNow == nil || *g.KernelNow != "a" || g.InFlight || g.Round != nil {
 		t.Fatalf("%+v", g)
 	}
-	n := e.lane(g, "L0").Nodes["a"]
-	if n.OK == nil || !*n.OK || n.Delay == nil || *n.Delay != 50 || n.Reason != nil {
-		t.Fatalf("%+v", n)
+	// 一轮把所有页签的有效节点都测一遍(上游 plan.probes 就是这么排的)
+	calls := e.k.calls()
+	for _, n := range []string{"a", "b", "c1", "c2"} {
+		found := false
+		for _, c := range calls {
+			if c == n {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatalf("%s 没被测:%v", n, calls)
+		}
 	}
-	// 多节点页签:只测了内核子组选中的 c1,通过就不再测 c2
-	if _, ok := e.lane(g, "L2").Nodes["c2"]; ok {
-		t.Fatal("c1 通过后不该再测 c2")
-	}
+	// 多节点页签:内核按已有结果重选后选中的是通过的 c1
 	if l2 := e.lane(g, "L2"); l2.KernelNow == nil || *l2.KernelNow != "c1" || l2.Confirmed == nil || !*l2.Confirmed {
 		t.Fatalf("%+v", l2)
 	}
 	if len(e.k.selects) != 0 {
 		t.Fatal("一切正常不该切")
+	}
+	// 测速地址按用户给的协议原样用(随包内核认 http)
+	for _, u := range e.k.urls {
+		if u != "http://t.test/204" {
+			t.Fatalf("检测地址应原样传:%s", u)
+		}
 	}
 	// 没到下一轮时间:再 Step 不会再测
 	e.clk.Add(-30 * time.Second)
@@ -197,42 +291,54 @@ func TestFirstRoundAllUp(t *testing.T) {
 	}
 }
 
-func TestFailoverOnlyAfterThresholdThenRestoreAfterHold(t *testing.T) {
+func TestLaneDownRechecksThenSwitches(t *testing.T) {
 	e := newEnv(t, nil)
 	e.round()
 	e.k.setFail("a")
-	for i := 1; i <= 2; i++ {
-		g := e.round()
-		if l := e.lane(g, "L0"); l.Health != "down" || l.FailStreak != i || l.UpSince != nil {
-			t.Fatalf("第 %d 轮失败:%+v", i, l)
-		}
-		if g.Status != "failing" || e.k.selected("G") != "a" {
-			t.Fatalf("没确认前不该切:%s %s", g.Status, e.k.selected("G"))
-		}
+	g := e.round(0) // 主用不通:先排 10 秒后复查,不切
+	if e.k.selected("G") != "a" || len(e.k.selects) != 0 {
+		t.Fatalf("第一次不通不该切:%s %v", e.k.selected("G"), e.k.selects)
 	}
-	g := e.round() // 第 3 轮:确认,切
+	if !g.RecheckPending || g.Status != "failing" || g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 10000 {
+		t.Fatalf("应 10 秒后复查:%+v", g)
+	}
+	e.clk.Add(10 * time.Second)
+	g = e.round(0) // 复查仍不通:换页签
 	if e.k.selected("G") != "b" {
-		t.Fatalf("应切到 b:%s", e.k.selected("G"))
+		t.Fatalf("复查仍不通应切到 b:%s", e.k.selected("G"))
 	}
-	if g.LastSwitch == nil || g.LastSwitch.From.LaneID == nil || *g.LastSwitch.From.LaneID != "L0" || *g.LastSwitch.To.LaneID != "L1" || g.LastSwitch.To.Ref != "b" || !strings.Contains(g.LastSwitch.Reason, "连续 3 轮") {
+	if g.LastSwitch == nil || g.LastSwitch.From.LaneID == nil || *g.LastSwitch.From.LaneID != "L0" || *g.LastSwitch.To.LaneID != "L1" || g.LastSwitch.To.Ref != "b" {
 		t.Fatalf("%+v", g.LastSwitch)
 	}
-	if g.CurrentLaneID == nil || *g.CurrentLaneID != "L1" || g.Status != "backup" {
+	if g.CurrentLaneID == nil || *g.CurrentLaneID != "L1" || g.Status != "backup" || g.RecheckPending {
 		t.Fatalf("%+v", g)
 	}
+	if g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 60000 {
+		t.Fatalf("换到新页签应回到正常周期:%+v", g)
+	}
+}
 
-	// a 恢复:持续可用满 120 秒才切回
+func TestRestorePrimaryAfterHold(t *testing.T) {
+	e := newEnv(t, nil)
+	e.round()
+	e.k.setFail("a")
+	e.round()
+	e.round() // 复查仍不通 → b
+	if e.k.selected("G") != "b" {
+		t.Fatal("准备:应在 b")
+	}
+	// a 恢复:连续通过满 120 秒才切回
 	e.k.setFail()
-	g = e.round() // a 开始可用(upSince = 此刻)
+	g := e.round() // a 开始可用(upSince = 此刻)
 	if e.k.selected("G") != "b" || e.lane(g, "L0").UpSince == nil {
 		t.Fatalf("刚恢复不该切回:%s", e.k.selected("G"))
 	}
-	g = e.round() // 60 秒
+	e.round() // +60 秒
 	if e.k.selected("G") != "b" {
 		t.Fatal("才持续 60 秒,不该切回")
 	}
-	g = e.round() // 120 秒
-	if e.k.selected("G") != "a" || !strings.Contains(g.LastSwitch.Reason, "切回") || g.Status != "ok" {
+	g = e.round() // +120 秒
+	if e.k.selected("G") != "a" || g.LastSwitch == nil || g.LastSwitch.Reason != "restore-primary" || g.Status != "ok" {
 		t.Fatalf("持续可用满 120 秒应切回 a:%s %+v", e.k.selected("G"), g.LastSwitch)
 	}
 }
@@ -241,7 +347,6 @@ func TestNoRestoreWhenRestorePrimaryOff(t *testing.T) {
 	e := newEnv(t, func(p Plan) { p[0].Settings.RestorePrimary = false })
 	e.round()
 	e.k.setFail("a")
-	e.round()
 	e.round()
 	e.round()
 	if e.k.selected("G") != "b" {
@@ -256,109 +361,88 @@ func TestNoRestoreWhenRestorePrimaryOff(t *testing.T) {
 	}
 }
 
-func TestShortFailuresDoNotSwitch(t *testing.T) {
-	e := newEnv(t, nil)
-	e.round()
-	for i := 0; i < 5; i++ { // 失败两轮、好一轮,反复:永远到不了 3 轮
-		e.k.setFail("a")
-		e.round()
-		e.round()
-		e.k.setFail()
-		e.round()
-	}
-	if len(e.k.selects) != 0 {
-		t.Fatalf("不该切:%v", e.k.selects)
-	}
-}
-
-func TestAllDownGoesToRejectThenRecovers(t *testing.T) {
-	e := newEnv(t, nil)
-	e.round()
+func TestAllDownGoesToRejectThenRetriesEveryMinute(t *testing.T) {
+	// 间隔 10 分钟:拒绝态每分钟的复查轮只测候选,整组盘点照旧按间隔来
+	e := newEnv(t, func(p Plan) { p[0].Settings.IntervalMs = 600000 })
+	e.round(10 * time.Minute)
 	e.k.setFail("a", "b", "c1", "c2")
-	var g GroupRuntime
-	for i := 0; i < 3; i++ {
-		g = e.round()
+	g := e.round(0) // 全挂:先 10 秒后复查
+	if len(e.k.selects) != 0 || !g.RecheckPending {
+		t.Fatalf("%+v", g)
 	}
+	e.clk.Add(10 * time.Second)
+	g = e.round(0) // 复查仍全挂、没有未知 → 拒绝
 	if e.k.selected("G") != "reject" || g.Status != "reject" || g.CurrentLaneID != nil || g.LastSwitch == nil || g.LastSwitch.To.LaneID != nil || g.LastSwitch.To.Ref != "reject" {
 		t.Fatalf("%s %+v", e.k.selected("G"), g)
 	}
-	// 多节点页签:c1(内核选中)和 c2 都测过了
-	if got := e.lane(g, "L2").Nodes; got["c1"].OK == nil || *got["c1"].OK || got["c2"].OK == nil {
-		t.Fatalf("%+v", got)
+	if g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 60000 {
+		t.Fatalf("在拒绝上应每 60 秒再看一次:%+v", g)
 	}
-	// b 恢复:从拒绝出站切回(优先级最高的可用页签)
+	// 拒绝状态下两次整组盘点之间只测候选(每个页签一个)
+	e.k.resetCalls()
+	e.clk.Add(60 * time.Second)
+	g = e.round(0)
+	if got := e.k.calls(); len(got) != 3 {
+		t.Fatalf("拒绝态复查只测每个页签的候选:%v", got)
+	}
+	// b 恢复:从拒绝切回(优先级最高的可用页签)
 	e.k.setFail("a", "c1", "c2")
+	e.clk.Add(60 * time.Second)
 	g = e.round()
-	if e.k.selected("G") != "b" || !strings.Contains(g.LastSwitch.Reason, "拒绝出站切回") {
+	if e.k.selected("G") != "b" || g.LastSwitch == nil || g.LastSwitch.Reason != "recovered" {
 		t.Fatalf("%s %+v", e.k.selected("G"), g.LastSwitch)
 	}
 }
 
-func TestMultiNodeLaneConfirmedFalseButLaneUp(t *testing.T) {
-	e := newEnv(t, nil)
-	e.k.setFail("c1") // 内核子组选中的 c1 不通,c2 通
-	g := e.round()
-	l2 := e.lane(g, "L2")
-	if l2.Health != "up" || l2.Confirmed == nil || *l2.Confirmed {
-		t.Fatalf("%+v", l2)
-	}
-	if got := e.k.calls(); strings.Join(got, ",") != "a,b,c1,c2" && strings.Join(got, ",") != "b,a,c1,c2" && !contains3(got, "c1", "c2") {
-		t.Fatalf("先测 c1 再测 c2:%v", got)
-	}
-	if l2.Nodes["c1"].OK == nil || *l2.Nodes["c1"].OK || l2.Nodes["c2"].OK == nil || !*l2.Nodes["c2"].OK {
-		t.Fatalf("%+v", l2.Nodes)
-	}
-}
-
-func contains3(all []string, first, second string) bool {
-	i, j := -1, -1
-	for n, v := range all {
-		if v == first {
-			i = n
-		}
-		if v == second {
-			j = n
-		}
-	}
-	return i >= 0 && j > i
-}
-
-func TestOnlyBackupLaneInMultiNodeIsUsed(t *testing.T) {
+func TestPriorityChangeMovesToFirstUpLane(t *testing.T) {
 	e := newEnv(t, nil)
 	e.round()
-	e.k.setFail("a", "b") // 只剩多节点页签可用
-	for i := 0; i < 3; i++ {
-		e.round()
+	e.k.setFail("a")
+	e.round()
+	e.round() // 切到 b
+	if e.k.selected("G") != "b" {
+		t.Fatal("准备:应在 b")
 	}
+	// 用户把备用 2 排到第一位:下一轮按新顺序重选(不要求当前页签先失败)
+	e.k.setFail("a")
+	p := testPlan()
+	p[0].Lanes[2], p[0].Lanes[0] = p[0].Lanes[0], p[0].Lanes[2]
+	p[0].Lanes[0].Index, p[0].Lanes[1].Index, p[0].Lanes[2].Index = 0, 1, 2
+	e.m.SetPlan(p)
+	g := e.m.Snapshot()[0]
+	if g.Reorder == nil || g.Reorder.Reason != "priority-changed" {
+		t.Fatalf("应记「按新顺序重选」的待办:%+v", g)
+	}
+	// 新顺序里第一个通过的是 sub2:c1 / c2 都通
+	e.clk.Add(2 * time.Second)
+	g = e.round()
 	if e.k.selected("G") != "sub2" {
-		t.Fatalf("应切到 sub2:%s", e.k.selected("G"))
+		t.Fatalf("应按新顺序挪到 sub2:%s", e.k.selected("G"))
+	}
+	if g.Reorder != nil && !g.Reorder.Evaluated {
+		t.Fatalf("挪到位应标记已判断:%+v", g.Reorder)
 	}
 }
 
-func TestAlignWhenCurrentSelectionNotInPlan(t *testing.T) {
+func TestKernelUnreachableRetriesInTenSeconds(t *testing.T) {
 	e := newEnv(t, nil)
-	e.k.sel["G"] = "zzz" // 比如重新部署后,当前选择不在计划里
-	g := e.round()
-	if e.k.selected("G") != "a" || !strings.Contains(g.LastSwitch.Reason, "不在计划里") {
-		t.Fatalf("按优先级选 a:%s %+v", e.k.selected("G"), g.LastSwitch)
+	e.k.selErr = errKernelDown
+	g := e.round(0)
+	if !strings.Contains(g.LastError, "内核") || len(e.k.calls()) != 0 || g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 10000 {
+		t.Fatalf("%+v calls=%v", g, e.k.calls())
 	}
-
-	// 都不可用:先不动,连续 3 轮才切拒绝
-	e2 := newEnv(t, nil)
-	e2.k.sel["G"] = "zzz"
-	e2.k.setFail("a", "b", "c1", "c2")
-	e2.round()
-	e2.round()
-	if len(e2.k.selects) != 0 {
-		t.Fatal("没确认前不动")
+	if g.Paused != "kernel" {
+		t.Fatalf("%+v", g)
 	}
-	e2.round()
-	if e2.k.selected("G") != "reject" {
-		t.Fatalf("%s", e2.k.selected("G"))
+	e.k.selErr = nil
+	e.clk.Add(10 * time.Second)
+	g = e.round(0)
+	if g.LastError != "" || g.Status != "ok" || g.Paused != "" {
+		t.Fatalf("%+v", g)
 	}
 }
 
-func TestForcedRecheckTestsEveryNode(t *testing.T) {
+func TestRecheckTestsEveryNode(t *testing.T) {
 	e := newEnv(t, nil)
 	e.round()
 	e.k.resetCalls()
@@ -368,16 +452,14 @@ func TestForcedRecheckTestsEveryNode(t *testing.T) {
 	if !e.m.Recheck("g1") {
 		t.Fatal("g1 存在")
 	}
-	snap := e.m.Snapshot()[0]
-	if !snap.ManualRecheck || !snap.RecheckPending {
+	if snap := e.m.Snapshot()[0]; !snap.ManualRecheck {
 		t.Fatalf("%+v", snap)
 	}
 	g := e.round(0)
-	calls := e.k.calls()
-	if len(calls) != 4 { // a b c1 c2 全测
-		t.Fatalf("重新检测应测全部节点:%v", calls)
+	if len(e.k.calls()) != 4 { // a b c1 c2 全测
+		t.Fatalf("重新检测应测全部节点:%v", e.k.calls())
 	}
-	if g.ManualRecheck || g.RecheckPending {
+	if g.ManualRecheck {
 		t.Fatalf("做完应清掉标记:%+v", g)
 	}
 	if l2 := e.lane(g, "L2"); l2.Nodes["c1"].OK == nil || l2.Nodes["c2"].OK == nil {
@@ -385,18 +467,62 @@ func TestForcedRecheckTestsEveryNode(t *testing.T) {
 	}
 }
 
-func TestKernelUnreachableSkipsRound(t *testing.T) {
+func TestMultiNodeLaneReselectsToPassingNode(t *testing.T) {
 	e := newEnv(t, nil)
-	e.k.selErr = errors.New("connection refused")
-	g := e.round(0)
-	if g.Status != "unknown" || !strings.Contains(g.LastError, "内核") || len(e.k.calls()) != 0 || g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 30000 {
-		t.Fatalf("%+v calls=%v", g, e.k.calls())
+	e.k.setFail("c1") // 内核子组原本选中的 c1 不通,c2 通
+	g := e.round()
+	l2 := e.lane(g, "L2")
+	if l2.Health != "up" || l2.Confirmed == nil || !*l2.Confirmed || l2.KernelNow == nil || *l2.KernelNow != "c2" {
+		t.Fatalf("%+v", l2)
 	}
-	e.k.selErr = nil
-	e.clk.Add(30 * time.Second)
-	g = e.round(0)
-	if g.LastError != "" || g.Status != "ok" {
-		t.Fatalf("%+v", g)
+	if l2.Nodes["c1"].OK == nil || *l2.Nodes["c1"].OK || l2.Nodes["c2"].OK == nil || !*l2.Nodes["c2"].OK {
+		t.Fatalf("%+v", l2.Nodes)
+	}
+}
+
+func TestUnconfirmedLaneRetriesInTenSeconds(t *testing.T) {
+	e := newEnv(t, nil)
+	// 内核子组停在失败的 c1 上、重选也不生效:这轮「未确认」,10 秒后再看
+	e.k.setFail("c1")
+	e.k.reselectNoop = true
+	g := e.round(0)
+	if l2 := e.lane(g, "L2"); l2.Health != "unknown" {
+		t.Fatalf("%+v", l2)
+	}
+	if g.NextRoundAt == nil || *g.NextRoundAt-*g.LastRoundAt != 10000 {
+		t.Fatalf("有页签没确认应很快再看:%+v", g)
+	}
+}
+
+func TestEmptyLaneIsDownAndNeverProbed(t *testing.T) {
+	e := newEnv(t, func(p Plan) {
+		p[0].Lanes = append(p[0].Lanes, Lane{ID: "L3", Name: "空", Index: 3, Members: []string{"x"}, Valid: []string{}, Mode: "empty"})
+	})
+	g := e.round(0)
+	if l := e.lane(g, "L3"); l.Health != "down" || len(l.Nodes) != 0 {
+		t.Fatalf("%+v", l)
+	}
+	for _, c := range e.k.calls() {
+		if c == "x" {
+			t.Fatal("没有有效节点的页签不测")
+		}
+	}
+}
+
+func TestCurrentSelectionNotInPlanAligns(t *testing.T) {
+	e := newEnv(t, nil)
+	e.k.sel["G"] = "zzz" // 比如重新部署后,当前选择不在计划里
+	g := e.round()
+	if e.k.selected("G") != "a" || g.LastSwitch == nil || g.LastSwitch.Reason != "initial" {
+		t.Fatalf("按优先级选 a:%s %+v", e.k.selected("G"), g.LastSwitch)
+	}
+	// 都不可用、当前选择又不在计划里:没有「当前页签」可等,直接去兜底拒绝
+	e2 := newEnv(t, nil)
+	e2.k.sel["G"] = "zzz"
+	e2.k.setFail("a", "b", "c1", "c2")
+	e2.round()
+	if e2.k.selected("G") != "reject" {
+		t.Fatalf("%s", e2.k.selected("G"))
 	}
 }
 
@@ -404,124 +530,59 @@ func TestSelectFailureIsReportedAndRetried(t *testing.T) {
 	e := newEnv(t, nil)
 	e.round()
 	e.k.setFail("a")
-	e.k.selectErr = &singbox.KernelError{Status: 400, Message: "Selector update error: not found"}
-	e.round()
-	e.round()
+	e.k.selectErr = errSelect
+	e.round() // 不通 → 复查
+	e.clk.Add(10 * time.Second)
 	g := e.round()
 	if g.LastSwitch != nil || !strings.Contains(g.LastError, "切换失败") || e.k.selected("G") != "a" {
 		t.Fatalf("%+v", g)
 	}
 	e.k.selectErr = nil
-	g = e.round() // 下一轮重试
+	e.clk.Add(60 * time.Second)
+	g = e.round()
 	if e.k.selected("G") != "b" || g.LastSwitch == nil || g.LastError != "" {
 		t.Fatalf("%s %+v", e.k.selected("G"), g)
 	}
 }
 
-func TestHTTPTestURLIsUpgraded(t *testing.T) {
-	for in, want := range map[string]string{
-		"http://www.gstatic.com/generate_204": "https://www.gstatic.com/generate_204",
-		"https://x.test/a?b=1":                "https://x.test/a?b=1",
-		"":                                    DefaultTestURL,
-		"  http://h.test/x ":                  "https://h.test/x",
-	} {
-		if got := httpsURL(in); got != want {
-			t.Errorf("%q → %q,想要 %q", in, got, want)
-		}
-	}
-	e := newEnv(t, func(p Plan) { p[0].Settings.TestURL = "http://y.test/204" })
-	e.round(0)
-	e.k.mu.Lock()
-	defer e.k.mu.Unlock()
-	for _, u := range e.k.urls {
-		if u != "https://y.test/204" {
-			t.Fatalf("检测地址:%s", u)
-		}
-	}
-}
-
-func TestFailureKinds(t *testing.T) {
+func TestFailureKindsAndInfraUnknown(t *testing.T) {
 	e := newEnv(t, nil)
-	e.k.errFor["a"] = &singbox.KernelError{Status: 504, Message: "Timeout"}
-	e.k.errFor["b"] = &singbox.KernelError{Status: 404, Message: "resource not found"}
-	e.k.errFor["c1"] = errors.New(strings.Repeat("x", 500))
+	e.k.setFail("a")  // 内核回 503
+	e.k.setInfra("b") // 测速接口自己出问题 → 未知
 	g := e.round(0)
-	a, b, c1 := e.lane(g, "L0").Nodes["a"], e.lane(g, "L1").Nodes["b"], e.lane(g, "L2").Nodes["c1"]
-	if *a.Kind != KindTimeout || *a.Reason != KindTimeout || a.OK == nil || *a.OK || a.Delay != nil {
+	a, b := e.lane(g, "L0").Nodes["a"], e.lane(g, "L1").Nodes["b"]
+	if a.OK == nil || *a.OK || a.Kind == nil || *a.Kind != KindTimeout {
 		t.Fatalf("%+v", a)
 	}
-	if *b.Kind != KindNotFound {
+	if b.OK != nil || b.Reason == nil || *b.Reason != "http-500" {
 		t.Fatalf("%+v", b)
 	}
-	if *c1.Kind != KindError || len([]rune(*c1.Error)) > maxErrLen+1 {
-		t.Fatalf("%+v", c1)
+	if e.lane(g, "L1").Health != "unknown" {
+		t.Fatalf("探不清的页签算未知:%+v", e.lane(g, "L1"))
 	}
 }
 
-func TestCooldownBlocksRestoreButNotFailure(t *testing.T) {
-	e := newEnv(t, func(p Plan) { p[0].Settings.RecoveryHoldMs = 0 })
-	e.round()
-	e.k.setFail("a")
-	e.round()
-	e.round()
-	e.round(0) // 第 3 轮切到 b,时钟不动:记 T 为切换时刻
-	if e.k.selected("G") != "b" {
-		t.Fatal("应在 b")
-	}
-	e.k.setFail() // a 马上恢复,恢复保持时间 0:只有冷却(检测间隔的一半 = 30 秒)拦着
-	e.m.Refresh()
-	e.round(10 * time.Second) // T+0
-	e.m.Refresh()
-	e.round(10 * time.Second) // T+10
-	e.m.Refresh()
-	e.round(0) // T+20
-	if e.k.selected("G") != "b" {
-		t.Fatal("冷却期内(20 秒)不该切回")
-	}
-	e.clk.Add(10 * time.Second) // T+30:冷却过了
-	e.m.Refresh()
-	e.round(0)
-	if e.k.selected("G") != "a" {
-		t.Fatalf("冷却过了应切回:%s", e.k.selected("G"))
-	}
-	// 失败确认引起的切换不受冷却限制:刚切回就连续 3 轮失败,5 秒一轮也照样走
-	e.k.setFail("a")
-	for i := 0; i < 3; i++ {
-		e.m.Refresh()
-		e.round(5 * time.Second)
-	}
-	if e.k.selected("G") != "b" {
-		t.Fatalf("失败确认的切换不该被冷却拦住:%s", e.k.selected("G"))
-	}
-}
-
-func TestThresholdDefaultsToOne(t *testing.T) {
-	e := newEnv(t, func(p Plan) { p[0].Settings.FailureThreshold = 0 })
-	e.round()
-	e.k.setFail("a")
-	e.round()
-	if e.k.selected("G") != "b" {
-		t.Fatalf("阈值 0 按 1 算:%s", e.k.selected("G"))
-	}
-}
-
-func TestSetPlanKeepsUnchangedAndResetsChanged(t *testing.T) {
+func TestSetPlanResetsHealthAndDetectsOrderChange(t *testing.T) {
 	e := newEnv(t, nil)
 	e.k.setFail("a")
 	e.round()
-	if e.lane(e.m.Snapshot()[0], "L0").FailStreak != 1 {
+	if e.lane(e.m.Snapshot()[0], "L0").Health != "down" {
 		t.Fatal("准备")
 	}
-	e.m.SetPlan(testPlan()) // 完全一样:保留
-	if l := e.lane(e.m.Snapshot()[0], "L0"); l.FailStreak != 1 {
-		t.Fatalf("没变的组该保留运行数据:%+v", l)
+	e.m.SetPlan(testPlan()) // 顺序没变:保留关联,健康重新核
+	g := e.m.Snapshot()[0]
+	if l := e.lane(g, "L0"); l.Health != "unknown" {
+		t.Fatalf("配置重新生成后健康要重新测:%+v", l)
+	}
+	if g.Reorder != nil {
+		t.Fatalf("顺序没变不该有待办:%+v", g.Reorder)
 	}
 	p := testPlan()
-	p[0].Settings.FailureThreshold = 5 // 变了:从头来
+	p[0].Lanes[0], p[0].Lanes[1] = p[0].Lanes[1], p[0].Lanes[0]
+	p[0].Lanes[0].Index, p[0].Lanes[1].Index = 0, 1
 	e.m.SetPlan(p)
-	g := e.m.Snapshot()[0]
-	if l := e.lane(g, "L0"); l.FailStreak != 0 || l.Health != "unknown" || g.Status != "pending" || g.LastRoundAt != nil {
-		t.Fatalf("变了的组该重置:%+v %+v", l, g)
+	if g := e.m.Snapshot()[0]; g.Reorder == nil || g.Reorder.Reason != "priority-changed" {
+		t.Fatalf("顺序变了应记待办:%+v", g)
 	}
 	e.m.SetPlan(Plan{})
 	if e.m.Running() || len(e.m.Snapshot()) != 0 {
@@ -529,7 +590,7 @@ func TestSetPlanKeepsUnchangedAndResetsChanged(t *testing.T) {
 	}
 }
 
-func TestRefreshAndSetPlanInvalidateRoundInFlight(t *testing.T) {
+func TestRefreshInvalidatesInFlightRound(t *testing.T) {
 	e := newEnv(t, nil)
 	e.k.block = make(chan struct{})
 	e.m.Step(context.Background())
@@ -537,7 +598,7 @@ func TestRefreshAndSetPlanInvalidateRoundInFlight(t *testing.T) {
 	if g := e.m.Snapshot()[0]; !g.InFlight || g.Round == nil || g.Round.StartedAt == 0 {
 		t.Fatalf("%+v", g)
 	}
-	e.m.Refresh() // 作废进行中的一轮
+	e.m.Refresh()
 	if g := e.m.Snapshot()[0]; g.InFlight {
 		t.Fatal("作废后不该还显示在检测")
 	}
@@ -546,8 +607,8 @@ func TestRefreshAndSetPlanInvalidateRoundInFlight(t *testing.T) {
 	if g := e.m.Snapshot()[0]; g.LastRoundAt != nil || e.lane(g, "L0").Health != "unknown" {
 		t.Fatalf("被作废的一轮不该写结果:%+v", g)
 	}
-	// 新的一轮正常做
 	e.k.block = nil
+	e.clk.Add(2 * time.Second)
 	g := e.round(0)
 	if g.LastRoundAt == nil || e.lane(g, "L0").Health != "up" {
 		t.Fatalf("%+v", g)
@@ -562,9 +623,12 @@ func TestConcurrencyLimit(t *testing.T) {
 	for i := 0; i < 10; i++ {
 		members = append(members, "n"+itoa(i))
 	}
-	m.SetPlan(Plan{{ID: "g", Tag: "G", RejectTag: "reject", Settings: Settings{IntervalMs: 60000, TimeoutMs: 1000, FailureThreshold: 1},
+	k.all["sub"] = members
+	k.sel["sub"] = "n0"
+	k.all["G"] = []string{"sub", "reject"}
+	k.sel["G"] = "sub"
+	m.SetPlan(Plan{{ID: "g", Tag: "G", RejectTag: "reject", Settings: Settings{IntervalMs: 60000, TimeoutMs: 1000},
 		Lanes: []Lane{{ID: "L", Name: "x", Index: 0, Members: members, Valid: members, Mode: "urltest", Ref: sp("sub"), SubTag: sp("sub")}}}})
-	k.sel = map[string]string{"G": "sub", "sub": "n0"}
 	k.block = make(chan struct{})
 	m.Recheck("g") // 全测
 	m.Step(context.Background())
@@ -577,21 +641,6 @@ func TestConcurrencyLimit(t *testing.T) {
 	}
 	if len(k.calls()) != 10 {
 		t.Fatalf("%v", k.calls())
-	}
-}
-
-func TestSkippedLanesAreDownAndNeverChosen(t *testing.T) {
-	e := newEnv(t, func(p Plan) {
-		p[0].Lanes = append(p[0].Lanes, Lane{ID: "L3", Name: "空", Index: 3, Members: []string{"x"}, Valid: []string{}, Mode: "empty"})
-	})
-	g := e.round(0)
-	if l := e.lane(g, "L3"); l.Health != "down" || len(l.Nodes) != 0 {
-		t.Fatalf("%+v", l)
-	}
-	for _, c := range e.k.calls() {
-		if c == "x" {
-			t.Fatal("没有有效节点的页签不测")
-		}
 	}
 }
 

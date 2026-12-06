@@ -18,11 +18,12 @@ type KernelPoint struct {
 }
 
 // KernelProxy 是 Clash API `GET /proxies` 里一个代理的、和延迟历史有关的部分。
-// 节点组的 Now 是它当前选中的节点名;内核每个代理只留最新一次(测失败时记录被删掉)。
+// 节点组的 Now 是它当前选中的节点名;All 是组里所有可选的成员;内核每个代理只留最新一次(测失败时记录被删掉)。
 type KernelProxy struct {
 	Name    string
 	Type    string
 	Now     string
+	All     []string
 	History []KernelPoint
 }
 
@@ -90,6 +91,7 @@ func parseKernelProxies(r io.Reader) ([]KernelProxy, error) {
 		Proxies map[string]struct {
 			Type    string        `json:"type"`
 			Now     string        `json:"now"`
+			All     []string      `json:"all"`
 			History []KernelPoint `json:"history"`
 		} `json:"proxies"`
 	}
@@ -98,7 +100,11 @@ func parseKernelProxies(r io.Reader) ([]KernelProxy, error) {
 	}
 	out := make([]KernelProxy, 0, len(doc.Proxies))
 	for name, p := range doc.Proxies {
-		out = append(out, KernelProxy{Name: name, Type: p.Type, Now: p.Now, History: p.History})
+		all := p.All
+		if all == nil {
+			all = []string{}
+		}
+		out = append(out, KernelProxy{Name: name, Type: p.Type, Now: p.Now, All: all, History: p.History})
 	}
 	return out, nil
 }

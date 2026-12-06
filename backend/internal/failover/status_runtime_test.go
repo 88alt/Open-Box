@@ -231,7 +231,12 @@ func TestManagerProbeSampling(t *testing.T) {
 type noopKernel struct{}
 
 func (noopKernel) Selected(context.Context) (map[string]string, error) { return nil, nil }
-func (noopKernel) Delay(context.Context, string, string, time.Duration) (time.Duration, error) {
-	return 0, nil
+func (noopKernel) Proxies(context.Context) (map[string]ProxyState, error) {
+	return map[string]ProxyState{}, nil
 }
-func (noopKernel) Select(context.Context, string, string) error { return nil }
+func (noopKernel) Delay(context.Context, string, DelayOptions) DelayResult {
+	ok := true
+	return DelayResult{OK: &ok}
+}
+func (noopKernel) Reselect(context.Context, string, string, time.Duration, string) bool { return true }
+func (noopKernel) Select(context.Context, string, string) error                         { return nil }

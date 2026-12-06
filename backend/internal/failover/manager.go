@@ -3,48 +3,57 @@ package failover
 import (
 	"context"
 	"errors"
-	"net/url"
 	"sort"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
-
-	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
 
 // 故障转移管理器:按每个组的检测间隔去测各页签的节点,按结果改父 selector 的当前选择(主备切换)。
-// 自己的设计,依据前端 OpenboxFailoverStatus / OpenboxFailoverSettings 的类型和注释、core 的 FailoverState、
-// sing-box 官方 Clash API 文档,没有参照上游。
 //
-// 这里只有「状态机」:对内核的三个动作(读选择、测延迟、改选择)和时钟都是注入的,单元测试用假的。
-// 后台循环、接口和状态里的真实数据是下一步(STATUS.md 的「故障转移管理器第三步」)。
+// 逻辑对齐上游(参考 v0.1.462 的 engine/failover-core.mjs 与 system/failover-manager.mjs,
+// 字段与节奏按 v0.1.509 的 /api/openbox/failover/status 校准):
 //
-// 规则(都是保守的:不确定就不动):
-//   - 每一轮:每个页签各测一次。单节点页签测那个节点;多节点页签先测内核子组此刻选中的节点,不行再依次测别的,
-//     有一个通过就算这个页签可用(urltest 子组会自己挑最优,不用我们管)。「重新检测」把所有节点都测一遍。
-//   - 页签可用 → 连续失败轮数清零、记下开始可用的时间;一轮里一个可用节点都没有 → 连续失败轮数加一、health 记为 down。
-//   - 只在「确认」后才转移:当前页签连续失败达到 failureThreshold 轮,才切到优先级最高的可用页签;
-//     没有可用页签,且已经连续 failureThreshold 轮都没有任何页签可用,才切到拒绝出站。
-//   - 切回主用(restorePrimary):比当前页签优先级高的页签,持续可用满 recoveryHoldMs 后切过去。
-//   - 当前选择不在计划里(例如重启内核或重新部署后),按优先级选一个可用页签;都不可用就先不动。
-//   - 当前在拒绝出站,有页签可用就切回优先级最高的那个。
-//   - 不抖动:恢复类的切换(切回主用 / 从拒绝恢复 / 对齐)在上一次切换后的一段时间(检测间隔的一半,至少 5 秒)内不做;
-//     因失败确认而做的切换不受这个限制(失败了就该走)。
-//   - 内核读不到(没在运行)就不测、不切,等下一轮。
+//   - 一轮:GET /proxies 确认内核可达、父组和页签引用都在(部署到一半 / 内核重启时不动手);
+//     组内所有有效节点各测一次(同一节点被几个页签共用只测一次),多节点页签先让内核按已有结果
+//     重选(reselect_only)再读回 now 确认内核实际选中的是通过的节点;确认不了的页签这轮算「未知」,
+//     不算恢复也不算失败。
+//   - 页签健康:通过 = 有节点通过;失败 = 所有有效节点都明确失败;其余 = 未知。空页签永远不可用。
+//   - 决策:当前页签仍通过就留着(备用延迟更低不是切换理由)。当前页签确认失败 → 10 秒后强制复查
+//     当前页签一次 → 复查通过就回到正常周期,复查仍不通才按页签顺序转到第一个通过的候选(不看
+//     档案里的 failureThreshold);当前不是主用、主用连续通过满 recoveryHoldMs 且开了「恢复后切回」
+//     就切回主用;全部候选都确认失败就切到兜底拒绝(不转直连),之后每 60 秒复查一次,有候选恢复
+//     再切回去;未知不触发任何切换。
+//   - 用户改了页签顺序(按稳定页签 id 的先后比)是一次「按新优先级重选」的待办:更靠前的页签这轮
+//     确认通过就挪过去,不要求当前页签先失败、也和「恢复后切回」开关无关。
+//   - 切换 = PUT /proxies/<父组> {name},再读回 now 确认;失败保留实际状态并记原因。
 //
-// 检测用的地址:core 默认的 http://www.gstatic.com/generate_204 内核不认 http(会悄悄改测别的地址),
-// 所以 http:// 一律升成 https://(默认的 gstatic 等价;自定义的 http 地址升级后连不上就如实显示失败)。
+// 自动选择是运行状态,不回写用户的页签顺序;只把「当前在哪个页签」按稳定页签 id 记在运行数据里,
+// 配置重新生成后据此恢复关联,但健康一定重新检测过才动手。
+//
+// 调度:每个组的轮次各跑各的,Step 只把到点的组派出去、不等它们跑完;配置一变各组按顺序错开 2 秒
+// 再开始。测速都经面板全局的一份名额(和内核的 4 个一样多),用户点出来的与复查轮排在前,
+// 例行检测排在后。
 
-// Kernel 是管理器对运行中内核的三个动作。
-type Kernel interface {
-	// Selected 返回各代理当前选中的出站(代理名 → 它此刻选的);读不到(内核没在运行等)返回 error。
-	Selected(ctx context.Context) (map[string]string, error)
-	// Delay 让内核经出站 name 访问 testURL(https),返回端到端延迟。
-	Delay(ctx context.Context, name, testURL string, timeout time.Duration) (time.Duration, error)
-	// Select 把 selector group 的当前选择改成 choice。
-	Select(ctx context.Context, group, choice string) error
-}
+const (
+	defaultIntervalMs  = 300000 // 组没设间隔时的默认值(和 core 的 300s 一致)
+	minIntervalMs      = 5000   // 上游 roundIntervalOf 的下限:再短就是在轰炸节点
+	defaultTimeoutMs   = 5000
+	defaultConcurrency = 4
+	maxErrLen          = 200
+
+	// 当前页签不通之后多久复查一次(上游 RECHECK_DELAY_MS)
+	recheckDelay = 10 * time.Second
+	// 已经切到兜底拒绝时多久再看一次(上游 REJECT_RETRY_MS)
+	rejectRetry = 60 * time.Second
+	// 内核读不到 / 父组和映射对不上时多久再看一次
+	skipRetry = 10 * time.Second
+	// 配置一变各组首轮错开多少
+	firstRoundStagger = 2 * time.Second
+	// 一轮最长多久:超过就当卡住了,作废重来
+	roundWatchdog = time.Hour
+)
 
 // 取值与前端 latencyReasonText 认得的 kind 一致。
 const (
@@ -54,18 +63,7 @@ const (
 )
 
 // DefaultTestURL 在组没有设检测地址时用。
-const DefaultTestURL = "https://www.gstatic.com/generate_204"
-
-const (
-	defaultIntervalMs  = 300000 // 与 core 的默认 300s 一致
-	minIntervalMs      = 10000  // 再短就是在轰炸节点了
-	defaultTimeoutMs   = 5000
-	minTimeoutMs       = 500
-	maxTimeoutMs       = 30000
-	defaultConcurrency = 4
-	minCooldown        = 5 * time.Second
-	maxErrLen          = 200
-)
+const DefaultTestURL = "http://www.gstatic.com/generate_204"
 
 // NodeResult 对应前端 OpenboxFailoverLaneStatus.nodes 里的一项。
 type NodeResult struct {
@@ -98,6 +96,13 @@ type Switch struct {
 	Reason string    `json:"reason"`
 }
 
+// Reorder 是「用户改了页签顺序、还没按新顺序重选完」的待办(前端原样显示)。
+type Reorder struct {
+	Since     int64  `json:"since"`
+	Reason    string `json:"reason"` // priority-changed / order-unknown
+	Evaluated bool   `json:"evaluated"`
+}
+
 // LaneRuntime 是一个页签的运行数据。
 type LaneRuntime struct {
 	Health     string // up / down / unknown
@@ -112,6 +117,7 @@ type LaneRuntime struct {
 type GroupRuntime struct {
 	ID             string
 	Status         string // pending / ok / backup / failing / reject / unknown
+	Paused         string
 	LastError      string
 	CurrentLaneID  *string
 	CurrentSince   *int64
@@ -119,6 +125,8 @@ type GroupRuntime struct {
 	LastSwitch     *Switch
 	LastRoundAt    *int64
 	NextRoundAt    *int64
+	LaneOrder      []string
+	Reorder        *Reorder
 	InFlight       bool
 	Round          *Round
 	ManualRecheck  bool
@@ -138,115 +146,65 @@ type Options struct {
 type laneRT struct {
 	health     string
 	failStreak int
-	upSince    time.Time // 零值 = 没有
+	upSince    time.Time
 	kernelNow  string
 	confirmed  *bool
 	nodes      map[string]NodeResult
 }
 
 type groupRT struct {
-	g     Group
-	lanes map[string]*laneRT
+	g         Group
+	lanes     map[string]*laneRT
+	nodes     map[string]NodeResult // 节点名 → 最近一次检测结果(所有页签共用)
+	laneOrder []string
+	reorder   *Reorder
 
-	status        string
-	lastError     string
-	curLane       string // 当前页签 id;"" = 不是任何页签
-	curKnown      bool   // 读到过内核当前选择
-	curRef        string
-	curSince      time.Time
-	lastSwitch    *Switch
-	lastSwitchAt  time.Time
-	lastRoundAt   time.Time
-	nextAt        time.Time
-	inFlight      bool
-	round         *Round
-	manualRecheck bool
-	recheckWait   bool
-	force         bool // 下一轮把所有节点都测一遍
-	noneStreak    int  // 连续几轮没有任何页签可用
-	seq           int  // 每次作废进行中的一轮就加一
-	cancel        context.CancelFunc
+	status          string
+	paused          string
+	lastError       string
+	curLane         string // 当前页签 id;"" = 不是任何页签
+	curKnown        bool   // 读到过内核当前选择
+	curRef          string
+	kernelNow       string
+	curSince        time.Time
+	lastSwitch      *Switch
+	lastRoundAt     time.Time
+	lastFullRoundAt time.Time
+	nextAt          time.Time
+	inFlight        bool
+	round           *Round
+	manualRecheckAt time.Time
+	recheckPending  bool
+	planFull        bool // 这一轮是不是整组盘点(拒绝状态下两次盘点之间只测候选)
+	primaryUpSince  time.Time
+	seq             int // 每次作废进行中的一轮就加一
+	cancel          context.CancelFunc
 }
 
 // Manager 是故障转移管理器。方法都可以并发调用。
 type Manager struct {
 	k   Kernel
 	now func() time.Time
-	sem chan struct{}
+	lim *limiter
 
 	mu     sync.Mutex
 	order  []string
 	groups map[string]*groupRT
 	wg     sync.WaitGroup
 
-	// 探测吞吐采样(对应前端 OpenboxProbeStats.throughputPerSec / backlogMs,上游 v0.1.500 的
-	// 「探测压力过高」判据用真实完成速率而不是名额占用):只统计 probeNode 真正测完的次数,
-	// 按最近 probeWindow 内的完成数折算每秒;积压 = 此刻想测却排不上队的等待时长(取最近一次的最大值)。
+	// 探测吞吐采样(对应前端 OpenboxProbeStats 的 throughputPerSec / backlogMs):
+	// 只统计真正测完的次数,按最近 probeWindow 内的完成数折算每秒;积压 = 此刻想测却排不上队的等待时长。
 	probeMu       sync.Mutex
-	probeDone     []time.Time // 最近 probeWindow 内每个节点的完成时刻
+	probeDone     []time.Time
 	probeBacklog  time.Duration
 	probeBacklogA time.Time
+
+	// 每秒要测几个(按各组间隔;管理器的真实需求)
+	demandMu sync.Mutex
 }
 
-// probeWindow 是吞吐统计的滑动窗口。上游按「最近 3 分钟真实探测处理能力」统计,这里取同一个口径。
+// probeWindow 是吞吐统计的滑动窗口(上游按最近 3 分钟的真实探测处理能力统计)。
 const probeWindow = 3 * time.Minute
-
-// recordProbeDone 记一次探测完成(带时间戳,自动裁掉窗口外的旧样本)。
-func (m *Manager) recordProbeDone() {
-	t := m.now()
-	m.probeMu.Lock()
-	defer m.probeMu.Unlock()
-	m.probeDone = append(m.probeDone, t)
-	cut := t.Add(-probeWindow)
-	i := 0
-	for i < len(m.probeDone) && !m.probeDone[i].After(cut) {
-		i++
-	}
-	if i > 0 {
-		m.probeDone = append(m.probeDone[:0], m.probeDone[i:]...)
-	}
-}
-
-// recordBacklog 记一次「等名额」的时长;保留最近 1 分钟内的最大值,过期自动归零。
-func (m *Manager) recordBacklog(d time.Duration) {
-	t := m.now()
-	m.probeMu.Lock()
-	defer m.probeMu.Unlock()
-	if t.Sub(m.probeBacklogA) > time.Minute {
-		m.probeBacklog = 0
-	}
-	if d > m.probeBacklog {
-		m.probeBacklog = d
-		m.probeBacklogA = t
-	}
-}
-
-// ProbeThroughput 返回最近窗口内每秒实际完成的探测数(样本不足时返回 nil,让前端按「未知」处理)。
-func (m *Manager) ProbeThroughput() *float64 {
-	m.probeMu.Lock()
-	defer m.probeMu.Unlock()
-	if len(m.probeDone) == 0 {
-		return nil
-	}
-	first := m.probeDone[0]
-	span := m.now().Sub(first).Seconds()
-	if span < 1 {
-		span = 1
-	}
-	v := float64(len(m.probeDone)) / span
-	return &v
-}
-
-// ProbeBacklog 返回此刻的探测积压毫秒(最近 1 分钟内的最大等待)。
-func (m *Manager) ProbeBacklog() *float64 {
-	m.probeMu.Lock()
-	defer m.probeMu.Unlock()
-	if m.now().Sub(m.probeBacklogA) > time.Minute {
-		return nil
-	}
-	v := float64(m.probeBacklog / time.Millisecond)
-	return &v
-}
 
 // NewManager 创建管理器(还没有计划,SetPlan 之后才有组)。
 func NewManager(o Options) *Manager {
@@ -258,11 +216,11 @@ func NewManager(o Options) *Manager {
 	if now == nil {
 		now = time.Now
 	}
-	return &Manager{k: o.Kernel, now: now, sem: make(chan struct{}, n), groups: map[string]*groupRT{}}
+	return &Manager{k: o.Kernel, now: now, lim: newLimiter(n), groups: map[string]*groupRT{}}
 }
 
-// SetPlan 换上新的计划(部署成功后调用)。和旧计划完全一样的组保留它的运行数据;
-// 新增的、变了的组从头来过,并且马上安排一轮(按新计划对齐内核当前的选择);没有了的组连同进行中的一轮一起丢掉。
+// SetPlan 换上新的计划(部署成功后调用)。页签顺序没变的组保留运行数据;新增的、内容变了的组从头来过,
+// 并按组的先后错开首轮;没有了的组连同进行中的一轮一起丢掉。
 func (m *Manager) SetPlan(p Plan) {
 	now := m.now()
 	m.mu.Lock()
@@ -270,13 +228,19 @@ func (m *Manager) SetPlan(p Plan) {
 	old := m.groups
 	m.groups = map[string]*groupRT{}
 	m.order = m.order[:0]
+	i := 0
 	for _, g := range p {
-		if prev, ok := old[g.ID]; ok && sameGroup(prev.g, g) {
-			m.groups[g.ID] = prev
-			delete(old, g.ID)
+		prev := old[g.ID]
+		delete(old, g.ID)
+		var gr *groupRT
+		if prev != nil {
+			gr = newGroupRT(g, prev, now)
 		} else {
-			m.groups[g.ID] = newGroupRT(g, now)
+			gr = newGroupRT(g, nil, now)
 		}
+		gr.nextAt = now.Add(time.Duration(i) * firstRoundStagger)
+		i++
+		m.groups[g.ID] = gr
 		m.order = append(m.order, g.ID)
 	}
 	for _, gone := range old { // 没有了的组:作废进行中的一轮
@@ -287,13 +251,37 @@ func (m *Manager) SetPlan(p Plan) {
 	}
 }
 
-func newGroupRT(g Group, now time.Time) *groupRT {
+func newGroupRT(g Group, prev *groupRT, now time.Time) *groupRT {
 	sort.SliceStable(g.Lanes, func(i, j int) bool { return g.Lanes[i].Index < g.Lanes[j].Index })
-	gr := &groupRT{g: g, lanes: map[string]*laneRT{}, status: "pending", nextAt: now}
+	gr := &groupRT{g: g, lanes: map[string]*laneRT{}, nodes: map[string]NodeResult{}, status: "pending", nextAt: now}
 	for _, l := range g.Lanes {
 		gr.lanes[l.ID] = &laneRT{health: "unknown", nodes: map[string]NodeResult{}}
+		gr.laneOrder = append(gr.laneOrder, l.ID)
+	}
+	if prev == nil {
+		return gr
+	}
+	// 关联提示:配置重新生成前在哪个页签,只当提示——健康没重新核过之前不据此宣布任何事
+	gr.curLane, gr.curSince, gr.lastSwitch = prev.curLane, prev.curSince, prev.lastSwitch
+	if !sameOrder(prev.laneOrder, gr.laneOrder) {
+		gr.reorder = &Reorder{Since: now.UnixMilli(), Reason: "priority-changed"}
+	} else if prev.reorder != nil {
+		r := *prev.reorder
+		gr.reorder = &r
 	}
 	return gr
+}
+
+func sameOrder(a, b []string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
 }
 
 func sameGroup(a, b Group) bool {
@@ -302,14 +290,17 @@ func sameGroup(a, b Group) bool {
 	return ab == bb
 }
 
-// Refresh 让所有组马上重新检测一轮(进行中的一轮作废重来)。POST /failover/refresh 用。
+// Refresh 让所有组马上重新检测一轮(进行中的一轮作废,首轮按顺序错开)。POST /failover/refresh 用。
 func (m *Manager) Refresh() {
 	now := m.now()
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	for _, gr := range m.groups {
+	i := 0
+	for _, id := range m.order {
+		gr := m.groups[id]
 		m.invalidate(gr)
-		gr.nextAt = now
+		gr.nextAt = now.Add(time.Duration(i) * firstRoundStagger)
+		i++
 	}
 }
 
@@ -323,7 +314,7 @@ func (m *Manager) Recheck(id string) bool {
 		return false
 	}
 	m.invalidate(gr)
-	gr.force, gr.manualRecheck, gr.recheckWait = true, true, true
+	gr.manualRecheckAt = now
 	gr.nextAt = now
 	return true
 }
@@ -343,7 +334,7 @@ func (m *Manager) invalidate(gr *groupRT) {
 func (m *Manager) Wait() { m.wg.Wait() }
 
 // Probes 返回全局测速名额此刻在用几个、一共几个(所有组共用)。
-func (m *Manager) Probes() (inUse, limit int) { return len(m.sem), cap(m.sem) }
+func (m *Manager) Probes() (inUse, limit int) { return m.lim.counts() }
 
 // Running 说明管理器此刻有没有组在管(有计划)。
 func (m *Manager) Running() bool {
@@ -356,28 +347,34 @@ func (m *Manager) Running() bool {
 func (m *Manager) Step(ctx context.Context) {
 	now := m.now()
 	type job struct {
-		gr    *groupRT
-		seq   int
-		force bool
+		gr  *groupRT
+		seq int
 	}
 	var jobs []job
 	m.mu.Lock()
 	for _, id := range m.order {
 		gr := m.groups[id]
-		if gr.inFlight || gr.nextAt.After(now) {
+		if gr.inFlight {
+			if gr.round != nil && now.Sub(time.UnixMilli(gr.round.StartedAt)) > roundWatchdog {
+				m.invalidate(gr) // 卡住的一轮作废,10 秒后再来
+				gr.nextAt = now.Add(skipRetry)
+			}
+			continue
+		}
+		if gr.nextAt.After(now) {
 			continue
 		}
 		gr.inFlight = true
 		gr.round = &Round{StartedAt: now.UnixMilli()}
-		jobs = append(jobs, job{gr, gr.seq, gr.force})
+		jobs = append(jobs, job{gr, gr.seq})
 	}
 	m.mu.Unlock()
 	for _, j := range jobs {
 		m.wg.Add(1)
-		go func() {
+		go func(j job) {
 			defer m.wg.Done()
-			m.runRound(ctx, j.gr, j.seq, j.force)
-		}()
+			m.runRound(ctx, j.gr, j.seq)
+		}(j)
 	}
 }
 
@@ -389,22 +386,27 @@ func (m *Manager) Snapshot() []GroupRuntime {
 	for _, id := range m.order {
 		gr := m.groups[id]
 		rt := GroupRuntime{
-			ID: gr.g.ID, Status: gr.status, LastError: gr.lastError, InFlight: gr.inFlight,
-			ManualRecheck: gr.manualRecheck, RecheckPending: gr.recheckWait,
+			ID: gr.g.ID, Status: gr.status, Paused: gr.paused, LastError: gr.lastError, InFlight: gr.inFlight,
+			ManualRecheck: !gr.manualRecheckAt.IsZero(), RecheckPending: gr.recheckPending,
 			LastRoundAt: ms(gr.lastRoundAt), NextRoundAt: ms(gr.nextAt), CurrentSince: ms(gr.curSince),
-			Lanes: map[string]LaneRuntime{},
+			LaneOrder: append([]string{}, gr.laneOrder...),
+			Lanes:     map[string]LaneRuntime{},
 		}
 		if gr.curLane != "" {
-			id := gr.curLane
-			rt.CurrentLaneID = &id
+			v := gr.curLane
+			rt.CurrentLaneID = &v
 		}
 		if gr.curKnown {
-			r := gr.curRef
-			rt.KernelNow = &r
+			v := gr.curRef
+			rt.KernelNow = &v
 		}
 		if gr.lastSwitch != nil {
 			s := *gr.lastSwitch
 			rt.LastSwitch = &s
+		}
+		if gr.reorder != nil {
+			r := *gr.reorder
+			rt.Reorder = &r
 		}
 		if gr.round != nil {
 			r := *gr.round
@@ -440,15 +442,27 @@ func ms(t time.Time) *int64 {
 
 // ---- 一轮检测 ----
 
-type laneProbe struct {
-	lane      Lane
-	skipped   bool // 没有可测的节点
-	passed    bool
-	confirmed *bool
-	results   map[string]NodeResult
+// probeItem 是这一轮要测的一个节点。
+type probeItem struct {
+	tag      string
+	force    bool
+	since    time.Time
+	priority string
 }
 
-func (m *Manager) runRound(parent context.Context, gr *groupRT, seq int, force bool) {
+// roundPlan 是一轮的执行参数。
+type roundPlan struct {
+	url           string
+	expected      string
+	timeout       time.Duration
+	interval      time.Duration
+	recheck       bool
+	manualRecheck bool
+	manualAt      time.Time
+	probes        []probeItem
+}
+
+func (m *Manager) runRound(parent context.Context, gr *groupRT, seq int) {
 	ctx, cancel := context.WithCancel(parent)
 	defer cancel()
 	m.mu.Lock()
@@ -458,9 +472,8 @@ func (m *Manager) runRound(parent context.Context, gr *groupRT, seq int, force b
 	}
 	gr.cancel = cancel
 	g := gr.g
-	m.mu.Unlock()
-
 	interval := intervalOf(g.Settings)
+	m.mu.Unlock()
 
 	finish := func(apply func()) bool { // 持锁收尾;这一轮已经被作废就什么也不改
 		m.mu.Lock()
@@ -474,249 +487,327 @@ func (m *Manager) runRound(parent context.Context, gr *groupRT, seq int, force b
 		return true
 	}
 
-	sel, err := m.k.Selected(ctx)
+	proxies, err := m.k.Proxies(ctx)
 	if err != nil {
 		finish(func() {
+			gr.paused = "kernel"
 			gr.lastError = "读不到内核的当前状态(内核没在运行?): " + clip(err.Error())
-			gr.status = "unknown"
-			gr.curKnown = false
-			gr.endRound(m.now(), interval, false)
+			gr.endRound(m.now(), interval, "kernel", false)
 		})
 		return
 	}
-
-	// 1. 测
-	var done, total atomic.Int64
-	probes := make([]*laneProbe, len(g.Lanes))
-	var wg sync.WaitGroup
-	testURL := httpsURL(g.Settings.TestURL)
-	timeout := nodeTimeout(g.Settings.TimeoutMs)
-	for i, l := range g.Lanes {
-		lp := &laneProbe{lane: l, results: map[string]NodeResult{}}
-		probes[i] = lp
-		nodes := probeOrder(l, sel, force)
-		if len(nodes) == 0 {
-			lp.skipped = true
-			continue
-		}
-		if force {
-			total.Add(int64(len(nodes)))
-		} else {
-			total.Add(1)
-		}
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			m.probeLane(ctx, lp, nodes, sel, force, testURL, timeout, &done, &total, func() {
-				finish(func() {
-					if gr.round != nil {
-						gr.round.Done, gr.round.Total = int(done.Load()), int(total.Load())
-					}
-				})
-			})
-		}()
+	if ctx.Err() != nil {
+		finish(func() { gr.inFlight, gr.round = false, nil })
+		return
 	}
-	wg.Wait()
+
+	startedAt := m.now()
+	var plan roundPlan
+	var skip string
+	m.mu.Lock()
+	if gr.seq != seq {
+		m.mu.Unlock()
+		return
+	}
+	plan, skip = gr.plan(proxies, startedAt)
+	m.mu.Unlock()
+	if skip != "" {
+		finish(func() { gr.endRound(m.now(), interval, skip, false) })
+		return
+	}
+
+	// 1. 测:这一轮的测速项一次全交给名额排队,拿到名额才发
+	results := map[string]NodeResult{}
+	if plan.url != "" && len(plan.probes) > 0 {
+		finish(func() { gr.round.Total = len(plan.probes) })
+		var mu sync.Mutex
+		var wg sync.WaitGroup
+		var done atomic.Int64
+		for _, it := range plan.probes {
+			wg.Add(1)
+			go func(it probeItem) {
+				defer wg.Done()
+				r := m.probeNode(ctx, it, plan, func() {
+					n := int(done.Add(1))
+					finish(func() {
+						if gr.round != nil {
+							gr.round.Done = n
+						}
+					})
+				})
+				mu.Lock()
+				results[it.tag] = r
+				mu.Unlock()
+			}(it)
+		}
+		wg.Wait()
+	}
 	if ctx.Err() != nil { // 被作废或整体退出:不用半截的结果
 		finish(func() {
-			if parent.Err() != nil { // 整体退出:只把「在检测」标记去掉
+			if parent.Err() != nil {
 				gr.inFlight, gr.round = false, nil
 			}
 		})
 		return
 	}
 
-	// 2. 记结果、定要不要切
-	now := m.now()
-	var dec *decision
+	// 2. 记结果(「重新检测」的全量强制测速这一轮做完了)
 	ok := finish(func() {
 		gr.lastError = ""
-		gr.applyProbes(probes, sel, now)
-		dec = gr.decide(sel, now, interval)
+		gr.paused = ""
+		for tag, r := range results {
+			gr.nodes[tag] = r
+		}
+		if plan.manualRecheck && gr.manualRecheckAt.Equal(plan.manualAt) {
+			gr.manualRecheckAt = time.Time{}
+		}
 	})
 	if !ok {
 		return
 	}
 
-	// 3. 切(不持锁)
-	var selErr error
-	if dec != nil {
-		selErr = m.k.Select(ctx, g.Tag, dec.toRef)
+	// 3. 再确认内核还在,然后判页签健康(多节点页签要让内核按已有结果重选,再读回 now)
+	proxies, err = m.k.Proxies(ctx)
+	if err != nil {
+		finish(func() {
+			gr.paused = "kernel"
+			gr.lastError = "读不到内核的当前状态(内核没在运行?): " + clip(err.Error())
+			gr.endRound(m.now(), interval, "kernel", false)
+		})
+		return
 	}
-	finish(func() {
-		if dec != nil {
-			if selErr != nil {
-				gr.lastError = "切换失败: " + clip(selErr.Error())
+	assessed, parentNow := gr.assessLanes(ctx, m, proxies, plan, startedAt)
+	if ctx.Err() != nil {
+		finish(func() {
+			if parent.Err() != nil {
+				gr.inFlight, gr.round = false, nil
+			}
+		})
+		return
+	}
+
+	// 4. 决策 → 切换(PUT 父组,再读回 now 确认)
+	var dec *decision
+	at := m.now()
+	ok = finish(func() {
+		gr.applyAssess(assessed)
+		gr.curKnown = true
+		gr.curRef = parentNow
+		dec = gr.decide(parentNow, plan.recheck, at)
+	})
+	if !ok {
+		return
+	}
+	var selErr error
+	var switchedTo string
+	if dec != nil && dec.toRef != "" && dec.toRef != parentNow {
+		selErr = m.k.Select(ctx, g.Tag, dec.toRef)
+		if selErr == nil {
+			// 再读回 now 确认:内核没照做就按切换失败处理,不谎报已经切过去
+			if check, err := m.k.Proxies(ctx); err != nil {
+				selErr = err
+			} else if got := check[g.Tag].Now; got != dec.toRef {
+				selErr = errSwitchVerify(got)
 			} else {
-				gr.recordSwitch(dec, now)
+				switchedTo = dec.toRef
 			}
 		}
-		gr.endRound(now, interval, true)
+	}
+	finish(func() {
+		if dec != nil && selErr != nil {
+			gr.lastError = "切换失败: " + clip(selErr.Error())
+		}
+		gr.finishRound(dec, parentNow, switchedTo, at, startedAt)
+		gr.endRound(at, interval, "", true)
 	})
 }
 
-// endRound 收尾(持锁):记时间、排下一轮、算组状态。
-func (gr *groupRT) endRound(now time.Time, interval time.Duration, kernelOK bool) {
-	gr.inFlight, gr.round = false, nil
-	gr.lastRoundAt = now
-	gr.nextAt = now.Add(interval)
-	if !kernelOK {
-		// 内核读不到:别等满一个间隔(可能是五分钟)才重试,最多等 30 秒
-		gr.nextAt = now.Add(min(interval, 30*time.Second))
-	} else {
-		gr.force, gr.manualRecheck, gr.recheckWait = false, false, false
-	}
-	if kernelOK {
-		gr.status = gr.computeStatus()
-	}
-}
-
-func (m *Manager) probeLane(ctx context.Context, lp *laneProbe, nodes []string, sel map[string]string, force bool, testURL string, timeout time.Duration, done, total *atomic.Int64, progress func()) {
-	kn := ""
-	if lp.lane.SubTag != nil {
-		kn = sel[*lp.lane.SubTag]
-	}
-	one := func(node string) NodeResult {
-		r := m.probeNode(ctx, node, testURL, timeout)
-		done.Add(1)
-		progress()
-		return r
-	}
-	if force { // 全测,并发
-		var mu sync.Mutex
-		var wg sync.WaitGroup
-		for _, n := range nodes {
-			wg.Add(1)
-			go func() {
-				defer wg.Done()
-				r := one(n)
-				mu.Lock()
-				lp.results[n] = r
-				if r.OK != nil && *r.OK {
-					lp.passed = true
-				}
-				mu.Unlock()
-			}()
-		}
-		wg.Wait()
-	} else { // 先测第一个,不通再依次测别的,有一个通过就停
-		for i, n := range nodes {
-			if i > 0 {
-				total.Add(1)
-			}
-			r := one(n)
-			lp.results[n] = r
-			if r.OK != nil && *r.OK {
-				lp.passed = true
-				break
-			}
-			if ctx.Err() != nil {
-				return
-			}
-		}
-	}
-	if lp.lane.SubTag != nil && kn != "" {
-		if r, ok := lp.results[kn]; ok && r.OK != nil {
-			v := *r.OK
-			lp.confirmed = &v
-		}
-	}
-}
-
-// probeNode 占一个并发名额测一个节点。
-func (m *Manager) probeNode(ctx context.Context, node, testURL string, timeout time.Duration) NodeResult {
+// probeNode 占一个检测名额测一个节点。
+func (m *Manager) probeNode(ctx context.Context, it probeItem, plan roundPlan, progress func()) NodeResult {
 	waitStart := m.now()
-	select {
-	case m.sem <- struct{}{}:
-		m.recordBacklog(m.now().Sub(waitStart))
-		defer func() { <-m.sem }()
-	case <-ctx.Done():
-		return NodeResult{At: m.now().UnixMilli()}
+	hi := it.priority != "background"
+	if !m.lim.acquire(ctx, hi) {
+		reason := "cancelled"
+		return NodeResult{At: m.now().UnixMilli(), Reason: &reason}
 	}
-	d, err := m.k.Delay(ctx, node, testURL, timeout)
+	m.recordBacklog(m.now().Sub(waitStart))
+	defer m.lim.release(hi)
+
+	r := m.k.Delay(ctx, it.tag, DelayOptions{
+		URL: plan.url, Timeout: plan.timeout, Force: it.force, Since: it.since,
+		Interval: plan.interval, Priority: it.priority, Expected: plan.expected,
+	})
 	m.recordProbeDone()
-	r := NodeResult{At: m.now().UnixMilli()}
-	if err == nil {
-		ok, v := true, int(d/time.Millisecond)
-		r.OK, r.Delay = &ok, &v
-		return r
-	}
-	ok := false
-	kind := KindError
-	switch {
-	case singbox.IsTimeout(err) || errors.Is(err, context.DeadlineExceeded):
-		kind = KindTimeout
-	case singbox.IsNotFound(err):
-		kind = KindNotFound
-	}
-	msg := clip(err.Error())
-	r.OK, r.Reason, r.Kind, r.Error = &ok, &kind, &kind, &msg
-	return r
+	progress()
+	return NodeResult{OK: r.OK, Delay: r.Delay, At: r.At, Reason: r.Reason, Kind: r.Kind, Error: r.Error}
 }
 
-// probeOrder 是这个页签这一轮要测的节点的顺序:单节点页签就是那一个;多节点页签先测内核子组此刻选中的,再测别的;
-// force 时全部都要测。没有可测的(没有有效节点、没落成出站)返回空。
-func probeOrder(l Lane, sel map[string]string, force bool) []string {
-	if l.Ref == nil || len(l.Valid) == 0 {
+// plan 算这一轮要测什么(持锁)。skip 非空表示这轮不动手(内核和映射对不上 / 父组不在)。
+func (gr *groupRT) plan(proxies map[string]ProxyState, at time.Time) (roundPlan, string) {
+	g := gr.g
+	s := g.Settings
+	parent, ok := proxies[g.Tag]
+	if !ok || parent.All == nil || len(parent.All) == 0 {
+		return roundPlan{}, "parent-missing"
+	}
+	inAll := func(ref string) bool {
+		for _, t := range parent.All {
+			if t == ref {
+				return true
+			}
+		}
+		return false
+	}
+	for _, l := range g.Lanes {
+		if l.Ref == nil || *l.Ref == "" {
+			continue
+		}
+		if !inAll(*l.Ref) {
+			return roundPlan{}, "kernel-mismatch"
+		}
+		if _, ok := proxies[*l.Ref]; !ok {
+			return roundPlan{}, "kernel-mismatch"
+		}
+	}
+	if g.RejectTag != "" && !inAll(g.RejectTag) {
+		return roundPlan{}, "kernel-mismatch"
+	}
+	url := testURLOf(s.TestURL)
+	interval := intervalOf(s)
+	recheck := gr.recheckPending
+	inReject := g.RejectTag != "" && parent.Now == g.RejectTag
+	manualAt := gr.manualRecheckAt
+	forced := map[string]bool{}
+	if recheck {
+		for _, l := range g.Lanes {
+			if l.ID != gr.curLane {
+				continue
+			}
+			for _, t := range recheckTargets(l, parent.Now, proxies) {
+				forced[t] = true
+			}
+		}
+	}
+	if inReject {
+		for _, t := range rejectTargets(g.Lanes, proxies) {
+			forced[t] = true
+		}
+	}
+	candidatesOnly := inReject && manualAt.IsZero() && !gr.lastFullRoundAt.IsZero() && at.Sub(gr.lastFullRoundAt) < interval
+	gr.planFull = !candidatesOnly
+	tags := []string{}
+	if candidatesOnly {
+		for t := range forced {
+			tags = append(tags, t)
+		}
+	} else {
+		seen := map[string]bool{}
+		for _, l := range g.Lanes {
+			for _, t := range l.Valid {
+				if !seen[t] {
+					seen[t] = true
+					tags = append(tags, t)
+				}
+			}
+		}
+	}
+	sort.Strings(tags)
+	p := roundPlan{
+		url: url, expected: s.ExpectedStatus, timeout: nodeTimeout(s.TimeoutMs),
+		interval: interval, recheck: recheck, manualAt: manualAt,
+		manualRecheck: !manualAt.IsZero(),
+	}
+	for _, t := range tags {
+		it := probeItem{tag: t, priority: "background"}
+		if !manualAt.IsZero() && !forced[t] {
+			it.force, it.since, it.priority = true, manualAt, "interactive"
+			p.probes = append(p.probes, it)
+			continue
+		}
+		it.force = forced[t]
+		if it.force {
+			if prev, ok := gr.nodes[t]; ok && prev.OK != nil && !*prev.OK && prev.At > 0 {
+				it.since = time.UnixMilli(prev.At)
+			} else {
+				it.since = gr.lastRoundAt
+			}
+			it.priority = "interactive"
+		} else if recheck {
+			it.priority = "interactive" // 复查轮是「马上要决定切不切」的时候,别的节点真要测也排前面
+		}
+		p.probes = append(p.probes, it)
+	}
+	return p, ""
+}
+
+// recheckTargets 复查看哪几个节点:当前页签(手动选择的只看用户选中的那个节点)。
+func recheckTargets(l Lane, parentNow string, proxies map[string]ProxyState) []string {
+	if l.Ref == nil || *l.Ref != parentNow || l.Mode == "empty" {
 		return nil
 	}
-	if len(l.Valid) == 1 || l.SubTag == nil {
-		return []string{l.Valid[0]}
-	}
-	order := make([]string, 0, len(l.Valid))
-	cur := sel[*l.SubTag]
-	if cur != "" {
-		for _, n := range l.Valid {
-			if n == cur {
-				order = append(order, n)
-				break
+	if l.Mode == "selector" {
+		if l.SubTag == nil {
+			return nil
+		}
+		picked := proxies[*l.SubTag].Now
+		for _, v := range l.Valid {
+			if v == picked {
+				return []string{picked}
 			}
 		}
+		return nil
 	}
-	for _, n := range l.Valid {
-		if len(order) == 0 || n != order[0] {
-			order = append(order, n)
-		}
-	}
-	return order
+	return append([]string{}, l.Valid...)
 }
 
-// applyProbes 把一轮的结果记进运行数据(持锁)。
-func (gr *groupRT) applyProbes(probes []*laneProbe, sel map[string]string, now time.Time) {
-	anyUp := false
-	for _, p := range probes {
-		l := gr.lanes[p.lane.ID]
+// rejectTargets 已经在兜底拒绝上时每个页签强制测哪一个。
+func rejectTargets(lanes []Lane, proxies map[string]ProxyState) []string {
+	out := []string{}
+	seen := map[string]bool{}
+	for _, l := range lanes {
+		if l.Mode == "empty" || len(l.Valid) == 0 {
+			continue
+		}
+		pick := l.Valid[0]
+		if l.SubTag != nil {
+			now := proxies[*l.SubTag].Now
+			for _, v := range l.Valid {
+				if v == now {
+					pick = now
+					break
+				}
+			}
+		}
+		if !seen[pick] {
+			seen[pick] = true
+			out = append(out, pick)
+		}
+	}
+	return out
+}
+
+// laneAssess 是一个页签这一轮的判定结果。
+type laneAssess struct {
+	id        string
+	health    string
+	confirmed *bool
+	kernelNow string
+	nodes     map[string]NodeResult
+}
+
+// assessLanes 判每个页签这一轮的健康(不持锁:多节点页签要调内核重选)。
+// applyAssess 把判定结果写进运行数据(持锁)。
+func (gr *groupRT) applyAssess(list []laneAssess) {
+	for _, a := range list {
+		l := gr.lanes[a.id]
 		if l == nil {
 			continue
 		}
-		l.kernelNow, l.confirmed = "", nil
-		if p.lane.SubTag != nil {
-			l.kernelNow = sel[*p.lane.SubTag]
+		l.kernelNow, l.confirmed = a.kernelNow, a.confirmed
+		l.health = a.health
+		for k, v := range a.nodes {
+			l.nodes[k] = v
 		}
-		if p.skipped {
-			l.health, l.failStreak, l.upSince = "down", 0, time.Time{}
-			continue
-		}
-		for n, r := range p.results {
-			l.nodes[n] = r
-		}
-		l.confirmed = p.confirmed
-		if p.passed {
-			l.health, l.failStreak = "up", 0
-			if l.upSince.IsZero() {
-				l.upSince = now
-			}
-			anyUp = true
-		} else {
-			l.health = "down"
-			l.failStreak++
-			l.upSince = time.Time{}
-		}
-	}
-	if anyUp {
-		gr.noneStreak = 0
-	} else {
-		gr.noneStreak++
 	}
 }
 
@@ -726,49 +817,72 @@ type decision struct {
 	reason   string
 	fromLane string
 	fromRef  string
+	reorder  bool
+	recheck  bool
 }
 
 // decide 按这一轮的结果定要不要切(持锁)。返回 nil = 不切。
-func (gr *groupRT) decide(sel map[string]string, now time.Time, interval time.Duration) *decision {
+func (gr *groupRT) decide(parentNow string, recheckRound bool, at time.Time) *decision {
 	g := gr.g
-	curRef, known := sel[g.Tag]
-	prevLane := gr.curLane
-	gr.curKnown, gr.curRef = known && curRef != "", curRef
-	gr.curLane = ""
-	if gr.curKnown {
-		for _, l := range g.Lanes {
-			if l.Ref != nil && *l.Ref == curRef {
-				gr.curLane = l.ID
-				break
+	cur := gr.laneForNow(parentNow)
+	if cur != nil && cur.ID != gr.curLane {
+		if gr.curSince.IsZero() {
+			gr.curSince = at
+		}
+		gr.curLane = cur.ID
+	}
+	if cur == nil {
+		gr.curLane = ""
+	}
+	// 连续通过 / 连续失败的计时
+	for _, l := range g.Lanes {
+		rt := gr.lanes[l.ID]
+		if rt == nil {
+			continue
+		}
+		if rt.health == "up" {
+			if rt.upSince.IsZero() {
+				rt.upSince = at
 			}
+		} else {
+			rt.upSince = time.Time{}
+		}
+		if rt.health == "down" {
+			rt.failStreak++
+		} else if rt.health == "up" {
+			rt.failStreak = 0
 		}
 	}
-	if gr.curLane != prevLane || gr.curSince.IsZero() {
-		gr.curSince = now
-	}
-	if !gr.curKnown {
-		return nil // 读不到这个组的当前选择:不动
+	if len(g.Lanes) > 0 {
+		rt := gr.lanes[g.Lanes[0].ID]
+		if rt != nil && rt.health == "up" {
+			if gr.primaryUpSince.IsZero() {
+				gr.primaryUpSince = at
+			}
+		} else {
+			gr.primaryUpSince = time.Time{}
+		}
 	}
 
-	threshold := int(max(g.Settings.FailureThreshold, 1))
-	cooldown := max(interval/2, minCooldown)
-	cool := !gr.lastSwitchAt.IsZero() && now.Sub(gr.lastSwitchAt) < cooldown
-
-	usable := func(l Lane) bool {
-		rt := gr.lanes[l.ID]
-		return l.Ref != nil && rt != nil && rt.health == "up"
-	}
-	firstUsable := func(below int) *Lane { // 优先级最高的可用页签;below >= 0 时只看 Index 比它小的
+	hold := time.Duration(max(g.Settings.RecoveryHoldMs, 0)) * time.Millisecond
+	firstUp := func(except string) *Lane {
 		for i := range g.Lanes {
 			l := g.Lanes[i]
-			if (below < 0 || l.Index < below) && usable(l) {
+			if l.ID != except && gr.healthOf(l.ID) == "up" {
 				return &l
 			}
 		}
 		return nil
 	}
-	mk := func(to *Lane, reason string) *decision {
-		d := &decision{reason: reason, fromLane: gr.curLane, fromRef: curRef}
+	anyUnknown := false
+	for _, l := range g.Lanes {
+		if gr.healthOf(l.ID) == "unknown" {
+			anyUnknown = true
+			break
+		}
+	}
+	mk := func(to *Lane, reason string, reorder bool) *decision {
+		d := &decision{reason: reason, fromLane: gr.curLane, fromRef: parentNow, reorder: reorder, recheck: recheckRound}
 		if to == nil {
 			d.toRef = g.RejectTag
 		} else {
@@ -777,108 +891,462 @@ func (gr *groupRT) decide(sel map[string]string, now time.Time, interval time.Du
 		return d
 	}
 
-	switch {
-	case gr.curLane != "": // 当前在某个页签上
-		var cur Lane
-		for _, l := range g.Lanes {
-			if l.ID == gr.curLane {
-				cur = l
+	var target *Lane
+	var toReject bool
+	var reason string
+	moved := false
+	// 按新顺序重选的待办
+	if cur != nil && gr.reorder != nil {
+		var preferred *Lane
+		for i := range g.Lanes {
+			if gr.healthOf(g.Lanes[i].ID) == "up" {
+				preferred = &g.Lanes[i]
+				break
 			}
 		}
-		rt := gr.lanes[cur.ID]
-		if rt != nil && rt.failStreak >= threshold { // 确认没用了:走(不受冷却限制)
-			if to := firstUsable(-1); to != nil {
-				return mk(to, "当前页签连续 "+itoa(rt.failStreak)+" 轮没有可用节点,转到「"+to.Name+"」")
-			}
-			if gr.noneStreak >= threshold && curRef != g.RejectTag {
-				return mk(nil, "所有页签都连续 "+itoa(gr.noneStreak)+" 轮没有可用节点,转到拒绝出站")
-			}
-			return nil
-		}
-		if g.Settings.RestorePrimary && !cool {
-			for i := range g.Lanes {
-				l := g.Lanes[i]
-				if l.Index >= cur.Index {
-					break
+		if preferred != nil && !gr.unknownAbove(preferred) {
+			switch {
+			case preferred.ID == cur.ID:
+				gr.settleIfDone()
+			case !gr.reorder.Evaluated && gr.reorder.Reason == "priority-changed":
+				target, reason, moved = preferred, "priority-changed", true
+			case preferred.Index == 0:
+				if !g.Settings.RestorePrimary {
+					gr.settleReorder("目标是主用而「恢复后切回」关着")
+				} else {
+					gr.reorder.Evaluated = true
 				}
-				lt := gr.lanes[l.ID]
-				if usable(l) && lt != nil && !lt.upSince.IsZero() && now.Sub(lt.upSince) >= time.Duration(g.Settings.RecoveryHoldMs)*time.Millisecond {
-					return mk(&l, "「"+l.Name+"」已恢复并持续可用,切回")
+			default:
+				p := gr.lanes[preferred.ID]
+				if !gr.reorder.Evaluated || (p != nil && !p.upSince.IsZero() && at.Sub(p.upSince) >= hold) {
+					target, reason, moved = preferred, "priority-changed", true
+				} else {
+					gr.reorder.Evaluated = true
 				}
 			}
 		}
-	case curRef == g.RejectTag: // 在拒绝出站上
-		if to := firstUsable(-1); to != nil && !cool {
-			return mk(to, "「"+to.Name+"」恢复可用,从拒绝出站切回")
+	}
+	if target != nil {
+		// 按新顺序重选已经定了目标
+	} else if cur != nil {
+		if gr.healthOf(cur.ID) == "up" {
+			if g.Settings.RestorePrimary && cur.Index != 0 && !gr.primaryUpSince.IsZero() && at.Sub(gr.primaryUpSince) >= hold {
+				first := &g.Lanes[0]
+				if gr.healthOf(first.ID) == "up" {
+					target, reason = first, "restore-primary"
+				}
+			}
+		} else if gr.healthOf(cur.ID) == "down" && recheckRound {
+			// 复查仍不通:换页签
+			if next := firstUp(cur.ID); next != nil {
+				target, reason = next, "lane-failed"
+			} else if !anyUnknown && g.RejectTag != "" {
+				toReject, reason = true, "all-failed"
+			}
 		}
-	default: // 当前选择不在计划里
-		if to := firstUsable(-1); to != nil && !cool {
-			return mk(to, "当前选择不在计划里,按优先级转到「"+to.Name+"」")
+	} else {
+		if next := firstUp(""); next != nil {
+			reason = "initial"
+			if parentNow == g.RejectTag {
+				reason = "recovered"
+			}
+			target = next
+		} else if !anyUnknown && g.RejectTag != "" && parentNow != g.RejectTag {
+			toReject, reason = true, "all-failed"
 		}
-		if gr.noneStreak >= threshold && !cool {
-			return mk(nil, "当前选择不在计划里,而且所有页签都没有可用节点,转到拒绝出站")
+	}
+	if target == nil && !toReject {
+		return nil
+	}
+	if target != nil && *target.Ref == parentNow {
+		// 内核已经在这个页签上:不用切,只把关联挪过去
+		if target.ID != gr.curLane {
+			gr.curLane, gr.curSince = target.ID, at
+			if moved && gr.reorder != nil {
+				gr.reorder.Evaluated = true
+			}
+		}
+		return nil
+	}
+	return mk(target, reason, moved)
+}
+
+// errSwitchVerify 是「PUT 之后读回的选择不是要切的那个」。
+func errSwitchVerify(got string) error {
+	if got == "" {
+		got = "(空)"
+	}
+	return errors.New("切过去之后读回的是 " + got)
+}
+
+func (gr *groupRT) healthOf(id string) string {
+	if rt := gr.lanes[id]; rt != nil {
+		return rt.health
+	}
+	return "unknown"
+}
+
+func (gr *groupRT) laneForNow(now string) *Lane {
+	if now == "" || now == gr.g.RejectTag {
+		return nil
+	}
+	if gr.curLane != "" {
+		for i := range gr.g.Lanes {
+			l := &gr.g.Lanes[i]
+			if l.ID == gr.curLane && l.Ref != nil && *l.Ref == now {
+				return l
+			}
+		}
+	}
+	for i := range gr.g.Lanes {
+		l := &gr.g.Lanes[i]
+		if l.Ref != nil && *l.Ref == now {
+			return l
 		}
 	}
 	return nil
 }
 
-// recordSwitch 记下一次成功的切换(持锁)。
-func (gr *groupRT) recordSwitch(d *decision, now time.Time) {
-	from := SwitchEnd{Ref: d.fromRef}
-	if d.fromLane != "" {
-		id := d.fromLane
-		from.LaneID = &id
-	}
-	to := SwitchEnd{Ref: d.toRef}
-	if d.toLane != "" {
-		id := d.toLane
-		to.LaneID = &id
-	}
-	gr.lastSwitch = &Switch{At: now.UnixMilli(), From: from, To: to, Reason: d.reason}
-	gr.lastSwitchAt = now
-	gr.curLane, gr.curRef, gr.curKnown, gr.curSince = d.toLane, d.toRef, true, now
-	// 切过去的页签,它的失败计数不带过去的旧账(它刚被确认可用)
-}
-
-// computeStatus 算组的总体状态(持锁)。
-func (gr *groupRT) computeStatus() string {
-	if gr.lastRoundAt.IsZero() {
-		return "pending"
-	}
-	if !gr.curKnown {
-		return "unknown"
-	}
-	if gr.curRef == gr.g.RejectTag {
-		return "reject"
-	}
-	if gr.curLane == "" {
-		return "unknown"
-	}
-	rt := gr.lanes[gr.curLane]
-	if rt != nil && rt.failStreak > 0 {
-		return "failing"
-	}
-	for _, l := range gr.g.Lanes {
-		if l.ID == gr.curLane && l.Index == 0 {
-			return "ok"
+func (gr *groupRT) unknownAbove(l *Lane) bool {
+	for i := range gr.g.Lanes {
+		x := &gr.g.Lanes[i]
+		if x.Index < l.Index && gr.healthOf(x.ID) == "unknown" {
+			return true
 		}
 	}
-	return "backup"
+	return false
 }
 
-func httpsURL(u string) string {
+func (gr *groupRT) settleReorder(why string) {
+	if gr.reorder == nil {
+		return
+	}
+	gr.reorder = nil
+}
+
+// settleIfDone 当前页签就是新顺序里第一个通过的:落定(或记为已判断)。
+func (gr *groupRT) settleIfDone() {
+	if gr.reorder == nil || gr.curLane == "" {
+		return
+	}
+	var cur, preferred *Lane
+	for i := range gr.g.Lanes {
+		l := &gr.g.Lanes[i]
+		if l.ID == gr.curLane {
+			cur = l
+		}
+		if preferred == nil && gr.healthOf(l.ID) == "up" {
+			preferred = l
+		}
+	}
+	if cur == nil || gr.healthOf(cur.ID) != "up" || preferred == nil || preferred.ID != cur.ID {
+		return
+	}
+	if gr.unknownAbove(preferred) {
+		return
+	}
+	nothingAbove := true
+	for i := range gr.g.Lanes {
+		l := &gr.g.Lanes[i]
+		if l.Index < cur.Index && l.Mode != "empty" {
+			nothingAbove = false
+			break
+		}
+	}
+	if nothingAbove || gr.reorder.Reason != "priority-changed" {
+		gr.settleReorder("当前已是顺序里第一个通过的页签")
+	} else {
+		gr.reorder.Evaluated = true
+	}
+}
+
+// finishRound 收尾(持锁):记切换、复查待办、状态。
+func (gr *groupRT) finishRound(d *decision, parentNow, switchedTo string, at, startedAt time.Time) {
+	g := gr.g
+	if d != nil && switchedTo != "" {
+		from := SwitchEnd{Ref: parentNow}
+		if d.fromLane != "" {
+			id := d.fromLane
+			from.LaneID = &id
+		}
+		to := SwitchEnd{Ref: switchedTo}
+		if d.toLane != "" {
+			id := d.toLane
+			to.LaneID = &id
+		}
+		gr.lastSwitch = &Switch{At: at.UnixMilli(), From: from, To: to, Reason: d.reason}
+		gr.curLane, gr.curSince, gr.curKnown, gr.curRef = d.toLane, at, true, switchedTo
+		gr.lastError = ""
+		if d.reorder && gr.reorder != nil {
+			gr.reorder.Evaluated = true
+		}
+	}
+	var cur *Lane
+	if gr.curLane != "" {
+		for i := range g.Lanes {
+			if g.Lanes[i].ID == gr.curLane {
+				cur = &g.Lanes[i]
+			}
+		}
+	}
+	moved := switchedTo != ""
+	// 当前页签不通(第一次)→ 10 秒后复查;复查仍不通就换页签
+	gr.recheckPending = cur != nil && !moved && (gr.healthOf(cur.ID) == "down" || (d != nil && d.recheck && gr.healthOf(cur.ID) == "unknown"))
+	gr.settleIfDone()
+	kernelSel := parentNow
+	if moved {
+		kernelSel = switchedTo
+	}
+	gr.kernelNow = kernelSel
+	switch {
+	case kernelSel == g.RejectTag || cur == nil:
+		gr.status = "reject"
+	case gr.healthOf(cur.ID) == "up" && cur.Index == 0:
+		gr.status = "ok"
+	case gr.healthOf(cur.ID) == "up":
+		gr.status = "backup"
+	case gr.healthOf(cur.ID) == "down":
+		gr.status = "failing"
+	default:
+		gr.status = "unknown"
+	}
+	gr.lastRoundAt = startedAt
+	if gr.planFull {
+		gr.lastFullRoundAt = startedAt
+	}
+}
+
+// endRound 记「这一轮结束了」并排下一轮(持锁)。
+func (gr *groupRT) endRound(now time.Time, interval time.Duration, skip string, kernelOK bool) {
+	gr.inFlight, gr.round = false, nil
+	gr.lastRoundAt = now
+	if skip != "" {
+		if skip == "kernel" {
+			gr.paused = "kernel"
+		} else {
+			gr.paused = skip
+		}
+		gr.nextAt = now.Add(min(interval, skipRetry))
+		return
+	}
+	gr.paused = ""
+	gr.nextAt = now.Add(gr.nextDelay(interval))
+}
+
+// nextDelay 是下一轮隔多久(对齐上游 nextRoundDelay)。
+func (gr *groupRT) nextDelay(interval time.Duration) time.Duration {
+	if gr.recheckPending {
+		return min(recheckDelay, interval)
+	}
+	unconfirmed := false
+	for _, l := range gr.lanes {
+		if l.confirmed != nil && !*l.confirmed {
+			unconfirmed = true
+			break
+		}
+	}
+	if unconfirmed {
+		return min(skipRetry, interval)
+	}
+	if gr.status == "reject" {
+		return min(rejectRetry, interval)
+	}
+	return interval
+}
+
+// ---- 探测名额 ----
+
+// limiter 是面板全局的探测名额:用户点出来的与复查轮(hi)排在例行检测(lo)前面。
+type limiter struct {
+	mu          sync.Mutex
+	limit       int
+	inUse       int
+	interactive int
+	background  int
+	hiQueue     []chan struct{}
+	loQueue     []chan struct{}
+}
+
+func newLimiter(limit int) *limiter { return &limiter{limit: limit} }
+
+func (l *limiter) counts() (inUse, limit int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.inUse, l.limit
+}
+
+func (l *limiter) stats() (interactive, background int) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	return l.interactive, l.background
+}
+
+func (l *limiter) acquire(ctx context.Context, hi bool) bool {
+	l.mu.Lock()
+	if l.inUse < l.limit && len(l.hiQueue) == 0 && (hi || len(l.loQueue) == 0) {
+		l.inUse++
+		if hi {
+			l.interactive++
+		} else {
+			l.background++
+		}
+		l.mu.Unlock()
+		return true
+	}
+	ch := make(chan struct{})
+	if hi {
+		l.hiQueue = append(l.hiQueue, ch)
+	} else {
+		l.loQueue = append(l.loQueue, ch)
+	}
+	l.mu.Unlock()
+	select {
+	case <-ch:
+		return true
+	case <-ctx.Done():
+		l.mu.Lock()
+		if l.remove(hi, ch) {
+			l.mu.Unlock()
+			return false
+		}
+		l.mu.Unlock()
+		<-ch // 已经派到名额了:让出去
+		l.release(hi)
+		return false
+	}
+}
+
+func (l *limiter) remove(hi bool, ch chan struct{}) bool {
+	q := &l.loQueue
+	if hi {
+		q = &l.hiQueue
+	}
+	for i, c := range *q {
+		if c == ch {
+			*q = append((*q)[:i], (*q)[i+1:]...)
+			return true
+		}
+	}
+	return false
+}
+
+func (l *limiter) release(hi bool) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.inUse--
+	if hi {
+		l.interactive--
+	} else {
+		l.background--
+	}
+	for l.inUse < l.limit {
+		var ch chan struct{}
+		var h bool
+		switch {
+		case len(l.hiQueue) > 0:
+			ch, h = l.hiQueue[0], true
+			l.hiQueue = l.hiQueue[1:]
+		case len(l.loQueue) > 0:
+			ch, h = l.loQueue[0], false
+			l.loQueue = l.loQueue[1:]
+		default:
+			return
+		}
+		l.inUse++
+		if h {
+			l.interactive++
+		} else {
+			l.background++
+		}
+		close(ch)
+	}
+}
+
+// ---- 采样 / 工具 ----
+
+// recordProbeDone 记一次探测完成(带时间戳,自动裁掉窗口外的旧样本)。
+func (m *Manager) recordProbeDone() {
+	t := m.now()
+	m.probeMu.Lock()
+	defer m.probeMu.Unlock()
+	m.probeDone = append(m.probeDone, t)
+	cut := t.Add(-probeWindow)
+	i := 0
+	for i < len(m.probeDone) && !m.probeDone[i].After(cut) {
+		i++
+	}
+	if i > 0 {
+		m.probeDone = append([]time.Time{}, m.probeDone[i:]...)
+	}
+}
+
+// recordBacklog 记一次「想测但排不上队」的等待时长。
+func (m *Manager) recordBacklog(d time.Duration) {
+	if d <= 0 {
+		return
+	}
+	m.probeMu.Lock()
+	defer m.probeMu.Unlock()
+	now := m.now()
+	if now.Sub(m.probeBacklogA) > time.Minute || d > m.probeBacklog {
+		m.probeBacklog, m.probeBacklogA = d, now
+	}
+}
+
+// ProbeThroughput 是最近 probeWindow 内每秒真正测完几个节点;样本不足返回 nil。
+func (m *Manager) ProbeThroughput() *float64 {
+	m.probeMu.Lock()
+	defer m.probeMu.Unlock()
+	if len(m.probeDone) < 2 {
+		return nil
+	}
+	span := m.probeDone[len(m.probeDone)-1].Sub(m.probeDone[0]).Seconds()
+	if span <= 0 {
+		return nil
+	}
+	v := float64(len(m.probeDone)-1) / span
+	return &v
+}
+
+// ProbeBacklog 是此刻探测排队积压(毫秒);没有积压或样本太旧返回 nil。
+func (m *Manager) ProbeBacklog() *float64 {
+	m.probeMu.Lock()
+	defer m.probeMu.Unlock()
+	if m.probeBacklog <= 0 || m.now().Sub(m.probeBacklogA) > time.Minute {
+		return nil
+	}
+	v := float64(m.probeBacklog / time.Millisecond)
+	return &v
+}
+
+// ProbeStats 对应前端 OpenboxProbeStats.interactive / background。
+func (m *Manager) ProbeStats() (interactive, background int) { return m.lim.stats() }
+
+// DemandPerSec 是按各组间隔每秒要测几个(上限:每个页签的有效节点都测)。
+func (m *Manager) DemandPerSec() float64 {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var total float64
+	for _, id := range m.order {
+		gr := m.groups[id]
+		nodes := 0
+		for _, l := range gr.g.Lanes {
+			nodes += len(l.Valid)
+		}
+		total += float64(nodes) / intervalOf(gr.g.Settings).Seconds()
+	}
+	return total
+}
+
+// testURLOf 是这一轮用的测速地址:用户没设用 core 的默认地址;协议原样保留(随包内核认 http)。
+func testURLOf(u string) string {
 	u = strings.TrimSpace(u)
 	if u == "" {
 		return DefaultTestURL
 	}
-	if p, err := url.Parse(u); err == nil && p.Scheme == "http" {
-		p.Scheme = "https"
-		return p.String()
-	}
 	return u
 }
 
-// intervalOf 是两轮检测之间的间隔:没设用 core 的默认 300 秒,设得太短(< 10 秒)按 10 秒算。
 func intervalOf(s Settings) time.Duration {
 	v := int64(s.IntervalMs)
 	if v <= 0 {
@@ -891,7 +1359,6 @@ func nodeTimeout(msv int64) time.Duration {
 	if msv <= 0 {
 		msv = defaultTimeoutMs
 	}
-	msv = min(max(msv, minTimeoutMs), maxTimeoutMs)
 	return time.Duration(msv) * time.Millisecond
 }
 
@@ -907,9 +1374,33 @@ func itoa(n int) string {
 	if n == 0 {
 		return "0"
 	}
+	neg := n < 0
+	if neg {
+		n = -n
+	}
 	var b []byte
 	for ; n > 0; n /= 10 {
 		b = append([]byte{byte('0' + n%10)}, b...)
 	}
+	if neg {
+		return "-" + string(b)
+	}
 	return string(b)
 }
+
+func min(a, b time.Duration) time.Duration {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func max[T int | int64 | float64](a, b T) T {
+	if a > b {
+		return a
+	}
+	return b
+}
+
+// 管理器提供探测吞吐 / 积压采样(可选能力)。
+var _ ProbeSampler = (*Manager)(nil)

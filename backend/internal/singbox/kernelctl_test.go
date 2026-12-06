@@ -59,9 +59,9 @@ func TestKernelDelayErrors(t *testing.T) {
 		to        time.Duration
 	}{
 		{"", u, time.Second},
-		{"a", "http://x.test/", time.Second},
 		{"a", "x.test", time.Second},
 		{"a", "https://", time.Second},
+		{"a", "ftp://x.test/", time.Second},
 		{"a", u, 0},
 		{"a", u, 2 * time.Minute},
 	} {
@@ -72,6 +72,14 @@ func TestKernelDelayErrors(t *testing.T) {
 	if hits != 0 {
 		t.Fatalf("被拒绝的参数不该发请求,发了 %d 次", hits)
 	}
+	// 上游默认测速地址就是 http:// 明文(不强制升 https),这里必须放行。
+	if _, err := KernelDelay(ctx, cfg, "a", "http://x.test/", time.Second); err != nil {
+		t.Errorf("http:// 的测速地址应该允许: %v", err)
+	}
+	if hits != 1 {
+		t.Fatalf("http:// 的测速地址应该真的发了请求,发了 %d 次", hits)
+	}
+	hits = 0
 
 	status, body = 503, `{"message":"An error occurred in the delay test"}`
 	_, err := KernelDelay(ctx, cfg, "a", u, time.Second)
