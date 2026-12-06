@@ -33,6 +33,7 @@ STATUS_ON=0
 # 见下面 openbox_pick_tmp_parent:自迁移副本要放在一个真能写的地方
 UNINSTALL_TMP_PARENT=""
 PURGE=0
+FORCE=0
 
 info() { echo "[open-box] $*"; }
 warn() { echo "[open-box] 警告:$*" >&2; }
@@ -158,11 +159,12 @@ die() {
 
 usage() {
   cat <<'EOF'
-用法: sh uninstall.sh [--purge] [--detach]
+用法: sh uninstall.sh [--purge] [--detach] [--force]
 
   --purge     同时删除 /opt/open-box/data(数据库、订阅、规则集等)。默认保留。
   --detach    交给后台进程执行,自己立即返回;进度写进
               /tmp/openbox-uninstall.status,输出写进同名 .log。
+  --force     网络还原核对没通过时也继续删文件(默认会停下并保留 init 脚本,方便重试)。
   -h, --help  显示本帮助
 EOF
 }
@@ -206,12 +208,16 @@ while [ $# -gt 0 ]; do
       DETACH=1
       shift
       ;;
+    --force)
+      FORCE=1
+      shift
+      ;;
     -h|--help)
       usage
       exit 0
       ;;
     *)
-      die "未知参数:$1(可用 --detach、--purge;--help 查看用法)"
+      die "未知参数:$1(可用 --detach、--purge、--force;--help 查看用法)"
       ;;
   esac
 done
@@ -239,6 +245,197 @@ detect_platform() {
     die "未检测到 OpenWrt(缺少 /etc/openwrt_release),也不是 systemd 系统。Open-Box 支持 OpenWrt 路由器和 Debian / Ubuntu(systemd)。"
   fi
 }
+
+# ---- openbox-net-verify:start ----
+# 卸载时的网络还原:后端 cleanup、核对、兜底修复。这一段只依赖 uci / ip / nft / pidof 和下面两个变量,
+# 测试(backend/scripts/dns-verify/uninstall-net-verify-test.sh)会把它单独摘出来、用假的 uci 跑。
+OB_KERNEL_DNS='127.0.0.1#7853'
+OB_TUN=openbox-tun
+OB_SYS_NET=/sys/class/net
+OB_VTERM_NS=obterm
+OB_VTERM_IFS="obtv-h obtv-t"
+OB_NET_PROBLEMS=""
+
+ob_problem() { OB_NET_PROBLEMS="$OB_NET_PROBLEMS
+  - $*"; warn "$*"; }
+
+# 后端自己撤销它做过的改动(openbox-backend 的 cleanup 子命令,M6 第五节)。退出码非 0 不终止卸载:
+# 后面有 shell 版还原 + 核对兜底;但要把原因留在日志里。限时 90 秒,别让一个卡住的子命令把卸载挂死。
+ob_backend_cleanup() {
+  _obc_bin="$INSTALL_ROOT/bin/openbox-panel"
+  [ -x "$_obc_bin" ] || return 0
+  _obc_to=""
+  command -v timeout >/dev/null 2>&1 && _obc_to="timeout 90"
+  # shellcheck disable=SC2086
+  if $_obc_to "$_obc_bin" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" 2>&1 | sed 's/^/[open-box] cleanup: /'; then
+    :
+  fi
+  return 0
+}
+
+# dnsmasq 读的 conf-dir 候选:uci 的 confdir、按段名推出来的 /tmp/dnsmasq.<段>.d、通配、/etc/dnsmasq.d、主配置里的 conf-dir=
+ob_dnsmasq_dirs() {
+  _obd_c="$(uci -q get dhcp.@dnsmasq[0].confdir 2>/dev/null | cut -d, -f1)"
+  [ -n "$_obd_c" ] && echo "$_obd_c"
+  _obd_s="$(uci -q show dhcp.@dnsmasq[0] 2>/dev/null | sed -n 's/^dhcp\.\([^.=]*\)=dnsmasq.*/\1/p' | head -n 1)"
+  [ -n "$_obd_s" ] && echo "/tmp/dnsmasq.$_obd_s.d"
+  for _obd_d in /tmp/dnsmasq*.d /etc/dnsmasq.d; do
+    [ -d "$_obd_d" ] && echo "$_obd_d"
+  done
+  for _obd_m in /var/etc/dnsmasq.conf.* /etc/dnsmasq.conf; do
+    [ -f "$_obd_m" ] || continue
+    sed -n 's/^[[:space:]]*conf-dir=\([^,[:space:]]*\).*/\1/p' "$_obd_m" 2>/dev/null
+  done
+}
+
+# 我们的受管文件还在不在:open-box.conf(按域名转发 / rebind 例外 / 查询日志,整个文件都是我们的)
+# 和 openbox-dns.conf(自研后端的接管,只认第一行带标记的)
+ob_dnsmasq_conf_leftovers() {
+  for _obl_d in $(ob_dnsmasq_dirs | sort -u); do
+    [ -f "$_obl_d/open-box.conf" ] && echo "$_obl_d/open-box.conf"
+    if [ -f "$_obl_d/openbox-dns.conf" ] && head -n 1 "$_obl_d/openbox-dns.conf" 2>/dev/null | grep -q '^# openbox-dns-takeover:'; then
+      echo "$_obl_d/openbox-dns.conf"
+    fi
+  done
+}
+
+ob_uci_servers() { uci -q get dhcp.@dnsmasq[0].server 2>/dev/null; }
+
+# 这台机器的 dnsmasq 本来就该在跑吗:init 脚本在、并且开机自启开着。DNS / DHCP 交给 AdGuard Home 等别的程序、
+# 把 dnsmasq 关掉的路由器上,dnsmasq 没在跑是正常的——不能因此拦住卸载,更不能替用户把它拉起来(会抢 53 端口)。
+ob_dnsmasq_expected() {
+  [ -x /etc/init.d/dnsmasq ] && /etc/init.d/dnsmasq enabled >/dev/null 2>&1
+}
+
+ob_uci_has_kernel_upstream() {
+  for _obu_v in $(ob_uci_servers); do
+    case "$_obu_v" in *"$OB_KERNEL_DNS") return 0 ;; esac
+  done
+  return 1
+}
+
+# 按备份把 dnsmasq 的 server / noresolv 还原(丢掉备份里混进来的内核上游),和 init 脚本 openbox_cleanup 同一语义。
+ob_restore_dnsmasq_from_backup() {
+  _obr_bk="$INSTALL_ROOT/data/dnsmasq-backup.txt"
+  [ -f "$_obr_bk" ] || return 1
+  uci -q delete dhcp.@dnsmasq[0].server || true
+  uci -q delete dhcp.@dnsmasq[0].noresolv || true
+  _obr_nr=""
+  while IFS= read -r _obr_line || [ -n "$_obr_line" ]; do
+    case "$_obr_line" in
+      *.server=*)
+        _obr_rhs="${_obr_line#*.server=}"
+        while [ -n "$_obr_rhs" ]; do
+          case "$_obr_rhs" in
+            "'"*) _obr_rhs="${_obr_rhs#\'}"; _obr_val="${_obr_rhs%%\'*}"; _obr_rhs="${_obr_rhs#*\'}"; _obr_rhs="${_obr_rhs# }" ;;
+            *) _obr_val="$_obr_rhs"; _obr_rhs="" ;;
+          esac
+          case "$_obr_val" in *"$OB_KERNEL_DNS") _obr_val="" ;; esac
+          [ -n "$_obr_val" ] && uci -q add_list dhcp.@dnsmasq[0].server="$_obr_val"
+        done
+        ;;
+      *.noresolv=*)
+        _obr_nr="${_obr_line#*.noresolv=}"; _obr_nr="${_obr_nr#\'}"; _obr_nr="${_obr_nr%\'}"
+        ;;
+    esac
+  done < "$_obr_bk"
+  [ -n "$_obr_nr" ] && uci -q set dhcp.@dnsmasq[0].noresolv="$_obr_nr"
+  return 0
+}
+
+# 把 dnsmasq 重启到「真的在跑」;起不来再试一次,还不行就报告失败
+ob_dnsmasq_restart() {
+  /etc/init.d/dnsmasq restart >/dev/null 2>&1 || true
+  sleep 1
+  pidof dnsmasq >/dev/null 2>&1 && return 0
+  sleep 2
+  pidof dnsmasq >/dev/null 2>&1 && return 0
+  /etc/init.d/dnsmasq restart >/dev/null 2>&1 || true
+  sleep 1
+  pidof dnsmasq >/dev/null 2>&1
+}
+
+# 兜底修复:到这里 stop 已经跑过。凡是还留着的,就地处理。每一步都容错——修复自己出错不能把卸载杀掉。
+ob_net_repair() {
+  # 1. 隧道网卡 / 虚拟终端:内核和面板都停了,这些不该再存在
+  if command -v ip >/dev/null 2>&1; then
+    if [ -e "$OB_SYS_NET/$OB_TUN" ]; then
+      ip link del "$OB_TUN" >/dev/null 2>&1 || true
+    fi
+    if ip netns list 2>/dev/null | awk '{print $1}' | grep -qx "$OB_VTERM_NS"; then
+      ip netns del "$OB_VTERM_NS" >/dev/null 2>&1 || true
+    fi
+    for _obp_if in $OB_VTERM_IFS; do
+      [ -e "$OB_SYS_NET/$_obp_if" ] && { ip link del "$_obp_if" >/dev/null 2>&1 || true; }
+    done
+    # 内核被强杀留下的悬空策略路由
+    if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
+      "$INSTALL_ROOT/bin/openbox-panel" sweep-iprules >/dev/null 2>&1 || true
+    fi
+  fi
+
+  # 2. dnsmasq(只有 OpenWrt + uci 才有这回事)
+  [ "$PLATFORM" = "openwrt" ] || return 0
+  command -v uci >/dev/null 2>&1 || return 0
+  _obp_dirty=""
+  _obp_left="$(ob_dnsmasq_conf_leftovers)"
+  if [ -n "$_obp_left" ]; then
+    for _obp_f in $_obp_left; do rm -f "$_obp_f" || true; done
+    _obp_dirty=1
+  fi
+  if ob_uci_has_kernel_upstream; then
+    if ! ob_restore_dnsmasq_from_backup; then
+      # 没有备份:精确摘掉我们的条目
+      for _obp_v in $(ob_uci_servers); do
+        case "$_obp_v" in *"$OB_KERNEL_DNS") uci -q del_list dhcp.@dnsmasq[0].server="$_obp_v" || true ;; esac
+      done
+    fi
+    # 摘完没有任何上游、又 noresolv=1:dnsmasq 一个上游都没有,必然全 LAN 无解析——去掉 noresolv 回退到 WAN 的 resolv
+    if [ -z "$(ob_uci_servers)" ] && [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]; then
+      uci -q delete dhcp.@dnsmasq[0].noresolv || true
+    fi
+    if [ -n "$(uci -q changes dhcp 2>/dev/null)" ]; then
+      if uci -q commit dhcp; then
+        rm -f "$INSTALL_ROOT/data/dnsmasq-backup.txt"
+      else
+        uci -q revert dhcp || true
+      fi
+    fi
+    _obp_dirty=1
+  fi
+  # dnsmasq 没在跑(上一次重启中途被打断之类)也要拉起来:它是全 LAN 的 DNS 和 DHCP
+  if ob_dnsmasq_expected && { [ -n "$_obp_dirty" ] || ! pidof dnsmasq >/dev/null 2>&1; }; then
+    ob_dnsmasq_restart || true
+  fi
+  rm -f /var/run/dnsmasq/open-box-query.log /var/run/openbox-dnsmasq.log 2>/dev/null || true
+  return 0
+}
+
+# 核对:全部通过返回 0;有残留就把每一项记进 OB_NET_PROBLEMS 并返回 1。
+ob_net_verify() {
+  OB_NET_PROBLEMS=""
+  if [ "$PLATFORM" = "openwrt" ] && command -v uci >/dev/null 2>&1; then
+    ob_uci_has_kernel_upstream && ob_problem "dnsmasq 的上游里仍有 $OB_KERNEL_DNS(内核已停,全 LAN 会没有 DNS):uci show dhcp.@dnsmasq[0]"
+    _obv_left="$(ob_dnsmasq_conf_leftovers)"
+    [ -n "$_obv_left" ] && ob_problem "dnsmasq 的受管配置文件仍在:$(echo $_obv_left)"
+    if [ -z "$(ob_uci_servers)" ] && [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] \
+       && [ -f "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; then
+      ob_problem "dnsmasq 设了 noresolv=1 却没有任何上游(Open-Box 接管的残留)"
+    fi
+    if ob_dnsmasq_expected && ! pidof dnsmasq >/dev/null 2>&1; then
+      ob_problem "dnsmasq 没有在运行(DNS / DHCP 全停):/etc/init.d/dnsmasq restart"
+    fi
+  fi
+  if command -v ip >/dev/null 2>&1; then
+    [ -e "$OB_SYS_NET/$OB_TUN" ] && ob_problem "隧道网卡 $OB_TUN 仍存在"
+    ip netns list 2>/dev/null | awk '{print $1}' | grep -qx "$OB_VTERM_NS" && ob_problem "虚拟终端的网络命名空间 $OB_VTERM_NS 仍存在"
+    for _obv_if in $OB_VTERM_IFS; do
+      [ -e "$OB_SYS_NET/$_obv_if" ] && ob_problem "虚拟终端的网卡 $_obv_if 仍存在"
+    done
+  fi
+  [ -z "$OB_NET_PROBLEMS" ]
+}
+# ---- openbox-net-verify:end ----
 
 # 卸载真正开工前打开环境信息(参数错误不打)
 ENV_REPORT_ON=1
@@ -271,6 +468,7 @@ if [ "$DETACH" = "1" ]; then
   trap - EXIT
   _detach_args=""
   [ "$PURGE" -eq 1 ] && _detach_args="--purge"
+  [ "$FORCE" -eq 1 ] && _detach_args="$_detach_args --force"
   # setsid 也套一层子壳 ( … & ):worker 直接挂在派发进程底下时,rpcd 的 fs.exec 一直不回话(GitHub #469,见 update.sh)
   if command -v setsid >/dev/null 2>&1; then
     # shellcheck disable=SC2086
@@ -301,17 +499,35 @@ STATUS_ON=1
 write_status starting ""
 
 # ---------- 停止并禁用两个服务 ----------
-# openbox 的 stop 会顺带做 P5 的安全清理(见文件头注释);restart 才会跳过清理,
-# 这里调用的是普通 stop,清理一定会跑。
+# 顺序:先停面板(它是唯一会往 dnsmasq / 防火墙里写接管的后台进程,不先停它,下面撤销的时候它可能又写回去),
+# 再让后端自己撤销它做过的系统改动(DNS 接管、虚拟终端的网络命名空间 + veth),最后停内核——
+# 内核 stop 时 init 脚本还会再做一遍 shell 版的还原(两份幂等,谁先谁后都行,双保险)。
+# 以前这里只有「停服务 + 把所有输出丢掉」,后端那条 cleanup 子命令写了却没人调用,
+# 还原失败也没人知道:init 脚本和程序照删不误,留下一个指着死上游的 dnsmasq(用户原话:每次卸载完还要网络修复)。
 info "停止服务..."
 write_status stopping ""
 if [ -x "$PANEL_SVC" ]; then
   "$PANEL_SVC" stop >/dev/null 2>&1 || true
   "$PANEL_SVC" disable >/dev/null 2>&1 || true
 fi
+ob_backend_cleanup
 if [ -x "$CORE_SVC" ]; then
   "$CORE_SVC" stop >/dev/null 2>&1 || true
   "$CORE_SVC" disable >/dev/null 2>&1 || true
+fi
+
+# ---------- 核对并兜底还原网络 ----------
+# 不信「stop 返回了」:逐项看 dnsmasq / 隧道网卡 / 命名空间 / 防火墙表是不是真的回到了安装前,
+# 没回去的就地修;修完还不对,就停在这里(不删 init 脚本和程序),把剩下什么讲清楚。
+info "核对网络是否已还原..."
+write_status verifying ""
+ob_net_repair
+if ! ob_net_verify; then
+  if [ "$FORCE" -eq 1 ]; then
+    warn "网络还原核对未通过,但指定了 --force,继续卸载。"
+  else
+    die "网络没有完全还原(见上面的警告),为避免留下断网的路由器,已停止卸载:init 脚本和程序文件都还在。请先处理上面列出的项目后重新执行 sh uninstall.sh;确认无碍时可加 --force 继续。"
+  fi
 fi
 
 # ---------- 卸载独有的系统清理:移除面板放行规则 ----------

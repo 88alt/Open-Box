@@ -1,0 +1,147 @@
+#!/bin/sh
+# 验证 scripts/uninstall.sh 里 openbox-net-verify 那一段:卸载后 dnsmasq / 隧道网卡 / 命名空间是不是真的还原了,
+# 没还原的能不能就地修好,修不好是不是会被核对拦住(而不是悄悄继续删文件)。
+# 用假的 uci / ip / pidof 在临时目录里跑,不动系统。用法: sh backend/scripts/dns-verify/uninstall-net-verify-test.sh
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+UNINSTALL="$HERE/../../../scripts/uninstall.sh"
+T="$(mktemp -d)" || exit 1
+trap 'rm -rf "$T"' EXIT
+fail=0
+check() { if [ "$2" = "$3" ]; then echo "ok   $1"; else echo "FAIL $1 (got '$2', want '$3')"; fail=1; fi; }
+
+sed -n '/^# ---- openbox-net-verify:start ----$/,/^# ---- openbox-net-verify:end ----$/p' "$UNINSTALL" > "$T/block.sh"
+[ -s "$T/block.sh" ] || { echo "FAIL 摘不到 openbox-net-verify 段"; exit 1; }
+
+INSTALL_ROOT="$T/root"; PLATFORM=openwrt
+U="$T/uci"; CONFD="$T/conf.d"
+warn() { :; }
+. "$T/block.sh"
+OB_SYS_NET="$T/sys"
+
+# ---- 假的 uci:work = 暂存区,commited = 已提交;revert 把暂存区退回已提交 ----
+uci() {
+  [ "$1" = "-q" ] && shift
+  _c=$1; shift
+  case "$_c" in
+    get)
+      case "$1" in
+        *.server) tr '\n' ' ' < "$U/work/server" | sed 's/ *$//' ;;
+        *.noresolv) [ -f "$U/work/noresolv" ] && cat "$U/work/noresolv" || return 1 ;;
+        *.confdir) echo "$CONFD" ;;
+        *) return 1 ;;
+      esac ;;
+    show) echo "dhcp.cfg01=dnsmasq" ;;
+    delete)
+      case "$1" in *.server) : > "$U/work/server" ;; *.noresolv) rm -f "$U/work/noresolv" ;; esac
+      touch "$U/dirty" ;;
+    del_list) _v=${1#*.server=}; grep -vxF -- "$_v" "$U/work/server" > "$U/w2"; mv "$U/w2" "$U/work/server"; touch "$U/dirty" ;;
+    add_list) echo "${1#*.server=}" >> "$U/work/server"; touch "$U/dirty" ;;
+    set) case "$1" in *.noresolv=*) echo "${1#*=}" > "$U/work/noresolv" ;; esac; touch "$U/dirty" ;;
+    changes) [ -f "$U/dirty" ] && echo "dhcp.cfg01.changed" ; return 0 ;;
+    commit)
+      [ -f "$U/failcommit" ] && return 1
+      rm -rf "$U/committed"; cp -a "$U/work" "$U/committed"; rm -f "$U/dirty"; echo c >> "$U/commits" ;;
+    revert) rm -rf "$U/work"; cp -a "$U/committed" "$U/work"; rm -f "$U/dirty" ;;
+  esac
+}
+pidof() { [ -f "$T/dnsmasq.running" ]; }
+ip() {
+  case "$1 $2" in
+    "netns list") [ -f "$T/netns" ] && cat "$T/netns" ; return 0 ;;
+    "netns del") : > "$T/netns"; echo "netns-del $3" >> "$T/ip.log" ;;
+    "link del") rm -f "$OB_SYS_NET/$3"; echo "link-del $3" >> "$T/ip.log" ;;
+  esac
+  return 0
+}
+sleep() { :; }
+ob_dnsmasq_expected() { [ -f "$T/dnsmasq.enabled" ]; }
+ob_dnsmasq_restart() { echo restart >> "$T/restarts"; touch "$T/dnsmasq.running"; return 0; }
+
+# 每个场景一个干净环境。$1 = server 列表(空格分隔) $2 = noresolv(空 = 没设) $3 = 备份里的 server $4 = 备份里的 noresolv
+setup() {
+  rm -rf "$U" "$CONFD" "$INSTALL_ROOT" "$T/sys" "$T/restarts" "$T/ip.log" "$T/netns"
+  mkdir -p "$U/work" "$CONFD" "$INSTALL_ROOT/data" "$T/sys"
+  : > "$U/work/server"
+  for _s in $1; do echo "$_s" >> "$U/work/server"; done
+  [ -n "$2" ] && echo "$2" > "$U/work/noresolv"
+  cp -a "$U/work" "$U/committed"; : > "$U/commits"
+  touch "$T/dnsmasq.running" "$T/dnsmasq.enabled"
+  if [ -n "$3$4" ]; then
+    {
+      echo "dhcp.cfg01=dnsmasq"
+      [ -n "$3" ] && { printf "dhcp.cfg01.server="; for _s in $3; do printf "'%s' " "$_s"; done | sed 's/ $//'; echo; }
+      [ -n "$4" ] && echo "dhcp.cfg01.noresolv='$4'"
+    } > "$INSTALL_ROOT/data/dnsmasq-backup.txt"
+  fi
+}
+servers() { tr '\n' ' ' < "$U/committed/server" | sed 's/ *$//'; }
+nr() { [ -f "$U/committed/noresolv" ] && cat "$U/committed/noresolv" || echo none; }
+commits() { wc -l < "$U/commits" | tr -d ' '; }
+
+# 1. 接管还在 + 备份正常(用户基线 = 国内上游 + noresolv=1,和真机上一样):按备份还原
+setup "127.0.0.1#7853" 1 "223.5.5.5 119.29.29.29" 1
+ob_net_verify; check "1 污染时核对不通过" "$?" 1
+ob_net_repair; ob_net_verify; check "1 修复后核对通过" "$?" 0
+check "1 上游回到备份" "$(servers)" "223.5.5.5 119.29.29.29"
+check "1 noresolv 回到备份" "$(nr)" "1"
+[ -e "$INSTALL_ROOT/data/dnsmasq-backup.txt" ]; check "1 备份已消费" "$?" 1
+
+# 2. 备份本身就是污染的(重装时在接管还留着的状态下拍的):内核上游不能被写回去,也不能留下 noresolv=1 无上游
+setup "127.0.0.1#7853" 1 "127.0.0.1#7853" 1
+ob_net_repair; ob_net_verify; check "2 污染备份修复后通过" "$?" 0
+check "2 没有内核上游" "$(servers)" ""
+check "2 无上游时 noresolv 被去掉" "$(nr)" "none"
+
+# 3. 没有备份:只摘我们的条目,用户别的上游和 noresolv 原样
+setup "223.5.5.5 127.0.0.1#7853" 1 "" ""
+ob_net_repair; ob_net_verify; check "3 无备份修复后通过" "$?" 0
+check "3 只摘掉内核上游" "$(servers)" "223.5.5.5"
+check "3 还有上游时 noresolv 保留" "$(nr)" "1"
+
+# 4. 受管文件残留:open-box.conf 和带标记的 openbox-dns.conf 删;没标记的同名文件(别人的)不碰
+setup "223.5.5.5" "" "" ""
+printf 'server=/a.com/127.0.0.1#7853\n' > "$CONFD/open-box.conf"
+printf '# openbox-dns-takeover: generated\nno-resolv\n' > "$CONFD/openbox-dns.conf"
+ob_net_verify; check "4 有残留时核对不通过" "$?" 1
+ob_net_repair; ob_net_verify; check "4 残留清掉后通过" "$?" 0
+[ -e "$CONFD/open-box.conf" ]; check "4 open-box.conf 已删" "$?" 1
+[ -e "$CONFD/openbox-dns.conf" ]; check "4 带标记的 openbox-dns.conf 已删" "$?" 1
+setup "223.5.5.5" "" "" ""
+printf 'server=9.9.9.9\n' > "$CONFD/openbox-dns.conf"
+ob_net_repair; ob_net_verify; check "4b 别人的同名文件不算残留" "$?" 0
+[ -e "$CONFD/openbox-dns.conf" ]; check "4b 别人的文件保留" "$?" 0
+
+# 5. 本来就干净:一次 commit、一次重启都不该有(不能无谓地重启全 LAN 的 DNS)
+setup "223.5.5.5" 1 "" ""
+rm -f "$T/restarts"
+ob_net_repair; ob_net_verify; check "5 干净系统通过" "$?" 0
+check "5 没有多余的 uci commit" "$(commits)" "0"
+[ -e "$T/restarts" ]; check "5 没有多余的 dnsmasq 重启" "$?" 1
+
+# 6. 隧道网卡 / 虚拟终端残留:删掉
+setup "223.5.5.5" "" "" ""
+touch "$T/sys/openbox-tun" "$T/sys/obtv-h"; echo "obterm (id: 0)" > "$T/netns"
+ob_net_verify; check "6 有隧道 / 命名空间残留时不通过" "$?" 1
+ob_net_repair; ob_net_verify; check "6 清掉后通过" "$?" 0
+grep -q 'netns-del obterm' "$T/ip.log"; check "6 删了命名空间" "$?" 0
+grep -q 'link-del openbox-tun' "$T/ip.log"; check "6 删了隧道网卡" "$?" 0
+
+# 7. dnsmasq 本来就没启用(DNS 交给别的程序):没在跑不算问题,也不替用户拉起来
+setup "223.5.5.5" "" "" ""
+rm -f "$T/dnsmasq.running" "$T/dnsmasq.enabled"
+ob_net_repair; ob_net_verify; check "7 dnsmasq 未启用时通过" "$?" 0
+[ -e "$T/dnsmasq.running" ]; check "7 没有替用户拉起 dnsmasq" "$?" 1
+# 启用却没在跑:要拉起来
+touch "$T/dnsmasq.enabled"; rm -f "$T/dnsmasq.running"
+ob_net_verify; check "7b 启用却没在跑 -> 核对不通过" "$?" 1
+ob_net_repair; ob_net_verify; check "7b 拉起后通过" "$?" 0
+
+# 8. uci commit 失败(闪存写满):修不好,核对必须报出来,而不是放行
+setup "127.0.0.1#7853" 1 "223.5.5.5" 1
+touch "$U/failcommit"
+ob_net_repair; ob_net_verify; check "8 commit 失败时核对不通过" "$?" 1
+case "$OB_NET_PROBLEMS" in *7853*) r=0 ;; *) r=1 ;; esac; check "8 问题里点名了内核上游" "$r" 0
+[ -e "$INSTALL_ROOT/data/dnsmasq-backup.txt" ]; check "8 失败时备份留着,方便重试" "$?" 0
+
+exit "$fail"
