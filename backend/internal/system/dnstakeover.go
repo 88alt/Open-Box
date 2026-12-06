@@ -1301,6 +1301,14 @@ func (t *DNSTakeover) restoreLocked(ctx context.Context) (bool, error) {
 			// 绝不能 delete 整个 server 列表——那会连用户自己配置的上游一并清空并 commit 进闪存。
 			// 只精确撤销 Open-Box 可能写入的那一条,幂等无害。
 			_, _ = t.exec(ctx, "uci", "-q", "del_list", "dhcp.@dnsmasq[0].server="+t.upstream())
+			// 摘掉我们那一行之后一个上游都不剩、noresolv 又是 1(接管时设的):这就是
+			// 「既不许读 resolv.conf、也没有任何上游」,全 LAN 直接没有 DNS——比接管前更坏。
+			// 只在列表真的空了的时候才删 noresolv,用户自己还有别的上游就一个字不碰
+			// (与 init 脚本的 openbox_strip_kernel_upstream、脚本卸载时的核对同一语义)。
+			if strings.TrimSpace(t.quiet(ctx, "uci", "-q", "get", "dhcp.@dnsmasq[0].server")) == "" &&
+				strings.TrimSpace(t.quiet(ctx, "uci", "-q", "get", "dhcp.@dnsmasq[0].noresolv")) == "1" {
+				_, _ = t.exec(ctx, "uci", "-q", "delete", "dhcp.@dnsmasq[0].noresolv")
+			}
 		}
 		if err := t.must(ctx, "uci", []string{"commit", "dhcp"}, "uci commit dhcp"); err != nil {
 			return err

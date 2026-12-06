@@ -255,13 +255,32 @@ OB_SYS_NET=/sys/class/net
 OB_VTERM_NS=obterm
 OB_VTERM_IFS="obtv-h obtv-t"
 OB_NET_PROBLEMS=""
+# 同一批问题的单行版本:die 写进 /tmp/openbox-uninstall.status 的 message 只能一行
+# (面板 parseUninstallStatus 按行读 key=value),所以这里顺手拼一份,面板上才看得到「坏在哪几项」。
+OB_NET_SUMMARY=""
+# 调用后端 cleanup 之前记下的「我们接管过」:后端的 Revert 第一步就删 data/dnsmasq-takeover.txt
+# (dnstakeover.go restoreLocked),不管 uci 到底还原成没成功。之后再想从文件判断接管过没有就晚了。
+OB_HAD_TAKEOVER=0
 
-ob_problem() { OB_NET_PROBLEMS="$OB_NET_PROBLEMS
-  - $*"; warn "$*"; }
+ob_problem() {
+  OB_NET_PROBLEMS="$OB_NET_PROBLEMS
+  - $*"
+  if [ -n "$OB_NET_SUMMARY" ]; then
+    OB_NET_SUMMARY="$OB_NET_SUMMARY;$*"
+  else
+    OB_NET_SUMMARY="$*"
+  fi
+  warn "$*"
+}
 
-# 后端自己撤销它做过的改动(openbox-backend 的 cleanup 子命令,M6 第五节)。退出码非 0 不终止卸载:
+# 后端自己撤销它做过的改动(openbox-panel 的 cleanup 子命令,M6 第五节)。退出码非 0 不终止卸载:
 # 后面有 shell 版还原 + 核对兜底;但要把原因留在日志里。限时 90 秒,别让一个卡住的子命令把卸载挂死。
 ob_backend_cleanup() {
+  # 先记「接管过」这件事,再看能不能调 cleanup:cleanup 会删掉那个状态文件,而它是
+  # 「这次有没有我们留下的 dnsmasq 残留」的唯一凭据。cleanup 不在(半装)、失败、超时,都还要靠它。
+  if [ -f "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; then
+    OB_HAD_TAKEOVER=1
+  fi
   _obc_bin="$INSTALL_ROOT/bin/openbox-panel"
   [ -x "$_obc_bin" ] || return 0
   _obc_to=""
@@ -301,6 +320,36 @@ ob_dnsmasq_conf_leftovers() {
 
 ob_uci_servers() { uci -q get dhcp.@dnsmasq[0].server 2>/dev/null; }
 
+# dnsmasq 起不来时会去读的 resolv 文件。没设 resolvfile 就是 OpenWrt 的默认
+# /tmp/resolv.conf.d/resolv.conf.auto(由 netifd 按 WAN 下发写)。
+ob_dnsmasq_resolvfile() {
+  _obrf="$(uci -q get dhcp.@dnsmasq[0].resolvfile 2>/dev/null)"
+  if [ -n "$_obrf" ]; then
+    echo "$_obrf"
+  else
+    echo "/tmp/resolv.conf.d/resolv.conf.auto"
+  fi
+}
+
+# 给定「还原之后」的 server 列表和 noresolv,判断 dnsmasq 还能不能找到上游。
+# 判据照 dnsmasq 自己的回退顺序:显式 server 非空 → 有;noresolv=1 → 只认 server;
+# 否则看 resolvfile(未设 = /tmp/resolv.conf.d/resolv.conf.auto)里有没有 nameserver。
+# $1 = server 列表(空格分隔) $2 = noresolv(空 = 没设)
+ob_servers_have_upstream() {
+  [ -n "$1" ] && return 0
+  [ "$2" = "1" ] && return 1
+  _obsu_rf="$(ob_dnsmasq_resolvfile)"
+  [ "$_obsu_rf" = "/dev/null" ] && return 1
+  [ -s "$_obsu_rf" ] && grep -q '^nameserver[[:space:]]' "$_obsu_rf" 2>/dev/null
+}
+
+# dnsmasq 现在到底有没有「能用的」上游。只看 server 列表空不空不够,这台旁路由(ipv6 优化脚本)
+# 就是把上游固化成 server + noresolv=1 + resolvfile=/dev/null:摘掉我们的条目、删掉 noresolv 之后,
+# server 仍然是空的,而 resolvfile 指向 /dev/null —— 配置看着干净,DNS 全死。
+ob_dnsmasq_has_upstream() {
+  ob_servers_have_upstream "$(ob_uci_servers)" "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)"
+}
+
 # 这台机器的 dnsmasq 本来就该在跑吗:init 脚本在、并且开机自启开着。DNS / DHCP 交给 AdGuard Home 等别的程序、
 # 把 dnsmasq 关掉的路由器上,dnsmasq 没在跑是正常的——不能因此拦住卸载,更不能替用户把它拉起来(会抢 53 端口)。
 ob_dnsmasq_expected() {
@@ -314,6 +363,65 @@ ob_uci_has_kernel_upstream() {
   return 1
 }
 
+# 内核那条已经被摘掉了,但 noresolv=1 还留着、server 又是空的:结果和「还指着内核」一样,
+# 都是全 LAN 无解析,只是少了一步。真机上很常见——后端 Revert 的「无备份」分支只 del_list
+# 我们那一行,不碰 noresolv,摘完就报成功了。判据用调用 cleanup 之前拍下的 OB_HAD_TAKEOVER:
+# cleanup 的第一步就是删 data/dnsmasq-takeover.txt,事后没法再从文件判断到底接管过没有。
+# 只有确实接管过才认这个账,用户自己设的 noresolv 一个字不碰。
+ob_uci_stranded_noresolv() {
+  [ "$OB_HAD_TAKEOVER" = "1" ] || return 1
+  [ -z "$(ob_uci_servers)" ] || return 1
+  [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]
+}
+
+# 停服务之前先算一遍:停掉、还原之后,dnsmasq 还能不能找到上游。算出来「不能」就别开始——
+# 服务一停网络就断了,后面再怎么核对都只是亡羊补牢(真机上「卸载完还得修网络」就是这么来的)。
+# 判的是「修复之后」的状态,不是「现在」:
+#   有备份 → 还原成备份里的上游(过滤掉我们那条),备份里也空了就等于没有上游、要靠 resolv.conf;
+#   无备份 → 现在的 uci 去掉我们那条;
+# 两种都再套一遍 repair 的规则(列表空了 noresolv 也会被去掉),最后看 resolvfile 能不能兜住。
+ob_dns_would_survive() {
+  [ "$PLATFORM" = "openwrt" ] && command -v uci >/dev/null 2>&1 || return 0
+  # dnsmasq 本来就不归它管(DNS 交给 AdGuard 等):停了也不影响解析,不该拦
+  ob_dnsmasq_expected || return 0
+  _obw_servers=""
+  _obw_nr=""
+  if [ -f "$INSTALL_ROOT/data/dnsmasq-backup.txt" ]; then
+    while IFS= read -r _obw_line || [ -n "$_obw_line" ]; do
+      case "$_obw_line" in
+        *.server=*)
+          _obw_rhs="${_obw_line#*.server=}"
+          while [ -n "$_obw_rhs" ]; do
+            case "$_obw_rhs" in
+              "'"*) _obw_rhs="${_obw_rhs#\'}"; _obw_v="${_obw_rhs%%\'*}"; _obw_rhs="${_obw_rhs#*\'}"; _obw_rhs="${_obw_rhs# }" ;;
+              *) _obw_v="$_obw_rhs"; _obw_rhs="" ;;
+            esac
+            case "$_obw_v" in
+              ""|*"$OB_KERNEL_DNS") ;;
+              *) _obw_servers="$_obw_servers $_obw_v" ;;
+            esac
+          done
+          ;;
+        *.noresolv=*)
+          _obw_nr="${_obw_line#*.noresolv=}"; _obw_nr="${_obw_nr#\'}"; _obw_nr="${_obw_nr%\'}"
+          ;;
+      esac
+    done < "$INSTALL_ROOT/data/dnsmasq-backup.txt"
+  else
+    for _obw_v in $(ob_uci_servers); do
+      case "$_obw_v" in *"$OB_KERNEL_DNS") ;; *) _obw_servers="$_obw_servers $_obw_v" ;; esac
+    done
+    _obw_nr="$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)"
+  fi
+  # 和 ob_net_repair 一致:列表空了 noresolv 会被去掉,只剩 resolvfile 兜底
+  if [ -z "$(echo $_obw_servers)" ]; then
+    _obw_nr=""
+  fi
+  # 上面两个分支都可能以非 0 结束(while read 读到 EOF 返回 1),set -e 下不能让它把卸载杀掉
+  :
+  ob_servers_have_upstream "$_obw_servers" "$_obw_nr"
+}
+
 # 按备份把 dnsmasq 的 server / noresolv 还原(丢掉备份里混进来的内核上游),和 init 脚本 openbox_cleanup 同一语义。
 ob_restore_dnsmasq_from_backup() {
   _obr_bk="$INSTALL_ROOT/data/dnsmasq-backup.txt"
@@ -321,6 +429,7 @@ ob_restore_dnsmasq_from_backup() {
   uci -q delete dhcp.@dnsmasq[0].server || true
   uci -q delete dhcp.@dnsmasq[0].noresolv || true
   _obr_nr=""
+  _obr_had_ours=""
   while IFS= read -r _obr_line || [ -n "$_obr_line" ]; do
     case "$_obr_line" in
       *.server=*)
@@ -330,7 +439,9 @@ ob_restore_dnsmasq_from_backup() {
             "'"*) _obr_rhs="${_obr_rhs#\'}"; _obr_val="${_obr_rhs%%\'*}"; _obr_rhs="${_obr_rhs#*\'}"; _obr_rhs="${_obr_rhs# }" ;;
             *) _obr_val="$_obr_rhs"; _obr_rhs="" ;;
           esac
-          case "$_obr_val" in *"$OB_KERNEL_DNS") _obr_val="" ;; esac
+          case "$_obr_val" in
+            *"$OB_KERNEL_DNS") _obr_had_ours=1; _obr_val="" ;;
+          esac
           [ -n "$_obr_val" ] && uci -q add_list dhcp.@dnsmasq[0].server="$_obr_val"
         done
         ;;
@@ -339,6 +450,12 @@ ob_restore_dnsmasq_from_backup() {
         ;;
     esac
   done < "$_obr_bk"
+  # 备份里只有我们自己的条目(重装时在「上次没收干净」的状态下拍的):过滤之后一个上游都不剩,
+  # 这时候再把 noresolv=1 写回去,就是「既不许读 resolv.conf、也没有上游」——比不还原还坏。
+  # 和后端 readBaseline 的 backupHadOurs 处理、init 脚本拍备份时的过滤是同一套判据。
+  if [ -n "$_obr_had_ours" ] && [ -z "$(ob_uci_servers)" ] && [ "$_obr_nr" = "1" ]; then
+    _obr_nr=""
+  fi
   [ -n "$_obr_nr" ] && uci -q set dhcp.@dnsmasq[0].noresolv="$_obr_nr"
   return 0
 }
@@ -383,15 +500,19 @@ ob_net_repair() {
     for _obp_f in $_obp_left; do rm -f "$_obp_f" || true; done
     _obp_dirty=1
   fi
-  if ob_uci_has_kernel_upstream; then
+  # 「还指着内核」和「内核那条已摘掉、noresolv 却留着」是同一种结果(全 LAN 无解析),都要处理。
+  if ob_uci_has_kernel_upstream || ob_uci_stranded_noresolv; then
+    # 有备份就按备份重建(顺手过滤污染、顺手处理「备份里只剩我们的条目」);没有备份才逐条摘,
+    # 逐条摘只认我们自己那一行,用户自己的上游不动。
     if ! ob_restore_dnsmasq_from_backup; then
-      # 没有备份:精确摘掉我们的条目
       for _obp_v in $(ob_uci_servers); do
         case "$_obp_v" in *"$OB_KERNEL_DNS") uci -q del_list dhcp.@dnsmasq[0].server="$_obp_v" || true ;; esac
       done
     fi
-    # 摘完没有任何上游、又 noresolv=1:dnsmasq 一个上游都没有,必然全 LAN 无解析——去掉 noresolv 回退到 WAN 的 resolv
-    if [ -z "$(ob_uci_servers)" ] && [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ]; then
+    # 折腾完仍然没有可用上游(server 空 + resolvfile=/dev/null 这种),就把 noresolv 去掉,
+    # 让 dnsmasq 回退到 WAN 下发的 resolv.conf。去完还是没有,那就是真的没上游了——
+    # 不假装修好,交给下面的核对报出来并停下。
+    if [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] && ! ob_dnsmasq_has_upstream; then
       uci -q delete dhcp.@dnsmasq[0].noresolv || true
     fi
     if [ -n "$(uci -q changes dhcp 2>/dev/null)" ]; then
@@ -414,13 +535,16 @@ ob_net_repair() {
 # 核对:全部通过返回 0;有残留就把每一项记进 OB_NET_PROBLEMS 并返回 1。
 ob_net_verify() {
   OB_NET_PROBLEMS=""
+  OB_NET_SUMMARY=""
   if [ "$PLATFORM" = "openwrt" ] && command -v uci >/dev/null 2>&1; then
     ob_uci_has_kernel_upstream && ob_problem "dnsmasq 的上游里仍有 $OB_KERNEL_DNS(内核已停,全 LAN 会没有 DNS):uci show dhcp.@dnsmasq[0]"
     _obv_left="$(ob_dnsmasq_conf_leftovers)"
     [ -n "$_obv_left" ] && ob_problem "dnsmasq 的受管配置文件仍在:$(echo $_obv_left)"
-    if [ -z "$(ob_uci_servers)" ] && [ "$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)" = "1" ] \
-       && [ -f "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; then
-      ob_problem "dnsmasq 设了 noresolv=1 却没有任何上游(Open-Box 接管的残留)"
+    # 这一条看的是「真有没有上游」,不是「某个键删干净了没有」:server 空 + noresolv 删掉,
+    # 在 resolvfile=/dev/null 的机器上依然是死配置(见 ob_dnsmasq_has_upstream 的注释)。
+    # dnsmasq 本来就没启用的机器(53 端口交给 AdGuard Home)不算问题——它不解析也不影响谁。
+    if ob_dnsmasq_expected && ! ob_dnsmasq_has_upstream; then
+      ob_problem "dnsmasq 没有任何可用上游(server 列表是空的,resolvfile=$(ob_dnsmasq_resolvfile) 里也没有 nameserver):LAN 上的设备会完全解析不了域名"
     fi
     if ob_dnsmasq_expected && ! pidof dnsmasq >/dev/null 2>&1; then
       ob_problem "dnsmasq 没有在运行(DNS / DHCP 全停):/etc/init.d/dnsmasq restart"
@@ -498,6 +622,17 @@ fi
 STATUS_ON=1
 write_status starting ""
 
+# ---------- 动服务之前:先算停完还上不上得了网 ----------
+# 这一步在停止任何服务之前。服务一停,网络就已经断了——事后的「核对 + 修复」只能拦住继续删文件,
+# 拦不住已经断掉的 DNS;真机上遇到的正是这个顺序问题。算不出可用上游就原地退出,什么都不改。
+if ! ob_dns_would_survive; then
+  if [ "$FORCE" -eq 1 ]; then
+    warn "停掉 Open-Box 之后 dnsmasq 会没有任何可用上游,但指定了 --force,继续。"
+  else
+    die "停掉 Open-Box 之后 dnsmasq 会没有任何可用上游(resolvfile=$(ob_dnsmasq_resolvfile) 里读不到 nameserver,备份和 uci 里也没有你自己的上游),继续会让路由器整个断掉 DNS。已停止,服务和配置都没动。请先给 dnsmasq 配一个上游(或跑一次网络修复脚本)再来卸载;确认无碍可加 --force。"
+  fi
+fi
+
 # ---------- 停止并禁用两个服务 ----------
 # 顺序:先停面板(它是唯一会往 dnsmasq / 防火墙里写接管的后台进程,不先停它,下面撤销的时候它可能又写回去),
 # 再让后端自己撤销它做过的系统改动(DNS 接管、虚拟终端的网络命名空间 + veth),最后停内核——
@@ -526,7 +661,8 @@ if ! ob_net_verify; then
   if [ "$FORCE" -eq 1 ]; then
     warn "网络还原核对未通过,但指定了 --force,继续卸载。"
   else
-    die "网络没有完全还原(见上面的警告),为避免留下断网的路由器,已停止卸载:init 脚本和程序文件都还在。请先处理上面列出的项目后重新执行 sh uninstall.sh;确认无碍时可加 --force 继续。"
+    # 清单要进 status 的 message(单行),否则面板上只看到「失败」,看不到坏在哪几项。
+    die "网络没有完全还原,为避免留下断网的路由器,已停止卸载(init 脚本和程序文件都还在)。问题:${OB_NET_SUMMARY}。处理完重新执行 sh /opt/open-box/uninstall.sh;确认无碍可加 --force 继续。"
   fi
 fi
 

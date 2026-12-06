@@ -513,6 +513,37 @@ func TestRestoreUsesBackup(t *testing.T) {
 	}
 }
 
+// 没有备份、摘掉我们那一条之后一个上游都不剩、noresolv 又是接管时设的:必须把 noresolv 一起删掉。
+// 否则 dnsmasq 变成「既不许读 resolv.conf、也没有任何上游」,全 LAN 直接没有 DNS——比接管前更坏。
+// 真机上的表现就是卸载完 curl 报 Could not resolve host。
+func TestRestoreWithoutBackupDropsNoresolvWhenNoUpstreamLeft(t *testing.T) {
+	fx := newFixture(t)
+	fx.fake.Servers = []string{"127.0.0.1#7853"}
+	fx.fake.Noresolv = "1"
+	if err := fx.tk.Revert(context.Background()); err != nil {
+		t.Fatalf("Revert 失败: %v", err)
+	}
+	if len(fx.fake.Servers) != 0 {
+		t.Fatalf("我们那一条该摘掉,现在是 %v", fx.fake.Servers)
+	}
+	if fx.fake.Noresolv != "" {
+		t.Fatalf("摘完一个上游都不剩,noresolv 该一起删掉,现在是 %q", fx.fake.Noresolv)
+	}
+}
+
+// 反过来:用户自己还有别的上游时,noresolv 一个字不碰——那可能是他自己设的,不是我们的残留。
+func TestRestoreWithoutBackupKeepsNoresolvWhenUserUpstreamLeft(t *testing.T) {
+	fx := newFixture(t)
+	fx.fake.Servers = []string{"223.5.5.5", "127.0.0.1#7853"}
+	fx.fake.Noresolv = "1"
+	if err := fx.tk.Revert(context.Background()); err != nil {
+		t.Fatalf("Revert 失败: %v", err)
+	}
+	if fx.fake.Noresolv != "1" {
+		t.Fatalf("还有用户自己的上游时不该动 noresolv,现在是 %q", fx.fake.Noresolv)
+	}
+}
+
 // 不是 OpenWrt 就没有 dnsmasq 接管这回事。
 func TestTakeoverUnsupportedOffOpenWrt(t *testing.T) {
 	fx := newFixture(t, "1.1.1.1")

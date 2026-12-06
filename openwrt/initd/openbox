@@ -254,8 +254,7 @@ openbox_apply_takeover() {
 	fi
 	# 备份文件是 stop 清理与面板还原的依据:第一次接管前先留底
 	if [ ! -f "$DNSMASQ_BACKUP" ]; then
-		mkdir -p "$DATA"
-		uci -q show dhcp.@dnsmasq[0] > "$DNSMASQ_BACKUP"
+		openbox_snapshot_dnsmasq
 	fi
 	uci -q delete dhcp.@dnsmasq[0].server
 	for _ob_server in $_ob_want; do
@@ -683,6 +682,46 @@ openbox_strip_kernel_upstream() {
 		uci -q revert dhcp
 		echo "openbox: uci commit dhcp failed while removing the kernel upstream" >&2
 	fi
+}
+
+# 接管前留底(用户基线)。不能直接把 uci show 全量抄进去:如果这台机器上次没收干净、uci 里
+# 还留着我们自己那条 127.0.0.1#7853,抄下来的「备份」就成了「用户基线 + 我们的条目」——而还原时
+# 那条又必须丢掉,用户的国内上游就再也回不来了。真机上「偶发:卸载完还得修网络」的来源之一。
+# 所以抄的时候就把我们那条剔掉;剔完一个上游都不剩、noresolv 又是接管时设的,就连 noresolv 一起
+# 不写(否则还原成「既不许读 resolv.conf、也没有上游」)。与后端 readBaseline 的 backupHadOurs 同判据。
+openbox_snapshot_dnsmasq() {
+	_obs_key=''
+	_obs_ours=''
+	_obs_servers=''
+	for _obs_v in $(uci -q get dhcp.@dnsmasq[0].server 2>/dev/null); do
+		case "$_obs_v" in
+			*"$OPENBOX_DNS_UPSTREAM") _obs_ours=1 ;;
+			*) _obs_servers="$_obs_servers $_obs_v" ;;
+		esac
+	done
+	_obs_key="$(uci -q show dhcp.@dnsmasq[0] 2>/dev/null | sed -n 's/^\(dhcp\.[^.=]*\)=.*/\1/p' | head -n 1)"
+	[ -n "$_obs_key" ] || return 1
+	mkdir -p "$DATA" 2>/dev/null || true
+	{
+		# 除 server / noresolv 之外原样抄:domainneeded、rebind、cache 大小这些都不是我们改的,
+		# 备份里带着它们,面板的还原逻辑读的时候才不会以为用户是一张白纸。
+		uci -q show dhcp.@dnsmasq[0] 2>/dev/null | grep -v -e '\.server=' -e '\.noresolv='
+		_obs_line=''
+		for _obs_v in $_obs_servers; do
+			_obs_line="$_obs_line'$_obs_v' "
+		done
+		[ -n "$_obs_line" ] && echo "$_obs_key.server=${_obs_line% }"
+		if [ -n "$_obs_ours" ] && [ -z "$_obs_line" ]; then
+			# 只剩我们那条被剔掉后为空:noresolv 是接管时加的,不能写回备份
+			:
+		else
+			_obs_nr="$(uci -q get dhcp.@dnsmasq[0].noresolv 2>/dev/null)"
+			[ -n "$_obs_nr" ] && echo "$_obs_key.noresolv='$_obs_nr'"
+		fi
+		# 块里最后一条必须恒成功:用户没设 noresolv 时上面那条 `[ -n ] && echo` 返回 1,
+		# 整个复合命令就成了非 0,后面的 mv 不会执行——备份静默地写不出来。
+		:
+	} > "$DNSMASQ_BACKUP.$$" && mv -f "$DNSMASQ_BACKUP.$$" "$DNSMASQ_BACKUP"
 }
 
 # 停止后让系统回到"能正常上网"的状态:

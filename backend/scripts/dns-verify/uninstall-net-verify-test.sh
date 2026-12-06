@@ -29,6 +29,10 @@ uci() {
         *.server) tr '\n' ' ' < "$U/work/server" | sed 's/ *$//' ;;
         *.noresolv) [ -f "$U/work/noresolv" ] && cat "$U/work/noresolv" || return 1 ;;
         *.confdir) echo "$CONFD" ;;
+        # resolvfile 决定「没有 server 时 dnsmasq 还能不能读 WAN 下发的 DNS」:默认给一个带
+        # nameserver 的假文件(真机上就是 /tmp/resolv.conf.d/resolv.conf.auto),需要测「读了也是空」
+        # 的场景就设 RESOLVFILE=/dev/null。
+        *.resolvfile) echo "${RESOLVFILE:-$T/resolv.auto}" ;;
         *) return 1 ;;
       esac ;;
     show) echo "dhcp.cfg01=dnsmasq" ;;
@@ -60,8 +64,10 @@ ob_dnsmasq_restart() { echo restart >> "$T/restarts"; touch "$T/dnsmasq.running"
 
 # 每个场景一个干净环境。$1 = server 列表(空格分隔) $2 = noresolv(空 = 没设) $3 = 备份里的 server $4 = 备份里的 noresolv
 setup() {
-  rm -rf "$U" "$CONFD" "$INSTALL_ROOT" "$T/sys" "$T/restarts" "$T/ip.log" "$T/netns"
+  rm -rf "$U" "$CONFD" "$INSTALL_ROOT" "$T/sys" "$T/restarts" "$T/ip.log" "$T/netns" "$T/resolv.auto"
   mkdir -p "$U/work" "$CONFD" "$INSTALL_ROOT/data" "$T/sys"
+  RESOLVFILE=""
+  printf 'nameserver 223.5.5.5\n' > "$T/resolv.auto"
   : > "$U/work/server"
   for _s in $1; do echo "$_s" >> "$U/work/server"; done
   [ -n "$2" ] && echo "$2" > "$U/work/noresolv"
@@ -143,5 +149,48 @@ touch "$U/failcommit"
 ob_net_repair; ob_net_verify; check "8 commit 失败时核对不通过" "$?" 1
 case "$OB_NET_PROBLEMS" in *7853*) r=0 ;; *) r=1 ;; esac; check "8 问题里点名了内核上游" "$r" 0
 [ -e "$INSTALL_ROOT/data/dnsmasq-backup.txt" ]; check "8 失败时备份留着,方便重试" "$?" 0
+
+# 9. 真机顺序:后端 cleanup 先跑。它第一步就删掉 data/dnsmasq-takeover.txt(dnstakeover.go 的
+#    restoreLocked 无条件删,不管 uci 到底还原成没成功),而且它的「无备份」分支只摘我们那一行、
+#    不碰 noresolv。之后脚本必须仍认「接管过」这个账,否则「内核那条摘了、noresolv 留着」没人修。
+setup "" 1 "" ""
+mkdir -p "$INSTALL_ROOT/bin"
+printf '#!/bin/sh\nrm -f "%s/data/dnsmasq-takeover.txt"\nexit 0\n' "$INSTALL_ROOT" > "$INSTALL_ROOT/bin/openbox-panel"
+chmod +x "$INSTALL_ROOT/bin/openbox-panel"
+: > "$INSTALL_ROOT/data/dnsmasq-takeover.txt"
+ob_backend_cleanup
+[ -e "$INSTALL_ROOT/data/dnsmasq-takeover.txt" ]; check "9 后端 cleanup 已经把状态文件删了" "$?" 1
+ob_net_verify; check "9 这种状态核对不通过" "$?" 1
+ob_net_repair; ob_net_verify; check "9 修复后通过" "$?" 0
+check "9 noresolv 被去掉" "$(nr)" "none"
+
+# 10. 这台旁路由的形态:上游全靠 server 固化、resolvfile=/dev/null。备份丢了,我们的条目也摘掉了,
+#     这时 noresolv 一去就真的一个上游都没有——核对必须报出来,不能因为「server 空 + noresolv 没了」放行。
+setup "" 1 "" ""
+OB_HAD_TAKEOVER=1
+RESOLVFILE="/dev/null"
+ob_net_repair; ob_net_verify; check "10 resolvfile=/dev/null 修不好,核对不通过" "$?" 1
+check "10 noresolv 去掉了但确实没上游" "$(nr)" "none"
+case "$OB_NET_SUMMARY" in *"可用上游"*) r=0 ;; *) r=1 ;; esac; check "10 问题里点名了没有可用上游" "$r" 0
+
+# 11-14. 停服务之前的预检:算的是「停完、修完之后」的状态。算不出来就不开始,因为服务一停
+#        网络已经断了,事后再核对只是亡羊补牢。
+setup "" 1 "" ""
+OB_HAD_TAKEOVER=1
+ob_dns_would_survive; check "11 无备份但能回退 WAN DNS:放行" "$?" 0
+setup "" 1 "" ""
+RESOLVFILE="/dev/null"
+ob_dns_would_survive; check "12 resolvfile=/dev/null 且没有备份:拦住" "$?" 1
+setup "127.0.0.1#7853" 1 "223.5.5.5 119.29.29.29" 1
+RESOLVFILE="/dev/null"
+ob_dns_would_survive; check "13 备份里有用户上游:放行" "$?" 0
+setup "127.0.0.1#7853" 1 "127.0.0.1#7853" 1
+RESOLVFILE="/dev/null"
+ob_dns_would_survive; check "14 备份本身也被污染:拦住" "$?" 1
+# dnsmasq 不归它管时(DNS 交给 AdGuard),怎么算都不该拦
+setup "" 1 "" ""
+RESOLVFILE="/dev/null"
+rm -f "$T/dnsmasq.enabled"
+ob_dns_would_survive; check "15 dnsmasq 没启用:不拦" "$?" 0
 
 exit "$fail"
