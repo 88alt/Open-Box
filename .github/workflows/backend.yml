@@ -66,10 +66,16 @@ jobs:
           sh -n scripts/uninstall.sh
           sh -n openwrt/initd/openbox
           shopt -s nullglob
-          for s in backend/scripts/dns-verify/*-test.sh; do
-            echo "== $s"
-            sh "$s"
-          done
+          scripts=(backend/scripts/dns-verify/*-test.sh)
+          if [ ${#scripts[@]} -eq 0 ]; then
+            # 不是漏了:2026-12-07 卸载对齐上游,守着自研兜底的这批用例已删(f23fda96)
+            echo "没有 shell 用例,只做了语法检查"
+          else
+            for s in "${scripts[@]}"; do
+              echo "== $s"
+              sh "$s"
+            done
+          fi
       # 测速、校验的测试要真的 sing-box;固定版本,没有它这些测试会被 t.Skip 跳过
       - name: Install sing-box
         working-directory: .
@@ -83,10 +89,15 @@ jobs:
       - name: go test
         # pipefail:没有它的话 `go test | tee` 的退出码是 tee 的(永远 0),
         # 测试失败也不会让这一步变红。bash 默认就是这个行为,要显式打开。
+        # REQUIRE_SINGBOX=1:上面已经装了 sing-box,依赖它的用例必须真跑 —— 缺依赖时跳过
+        # 就等于「绿勾但没测」,2026-12-07 的 TestChain 就这么躲了很久。
         shell: bash
+        env:
+          REQUIRE_SINGBOX: '1'
         run: |
           set -o pipefail
-          go test -race -count=1 ./... 2>&1 | tee /tmp/gotest.log || {
+          # -v 是为了能看到每个用例:通过时默认不打印 SKIP,下面对「依赖内核却跳过」的检查就白做
+          go test -race -count=1 -v ./... > /tmp/gotest.log 2>&1 || {
             code=$?
             echo "::error::go test 失败,下面是 --- FAIL 行与上下文"
             grep -nE '^(--- FAIL|--- SKIP.*FAIL|FAIL|panic:)' /tmp/gotest.log | head -50
@@ -97,6 +108,14 @@ jobs:
             awk '/^--- FAIL/{ f=$0; getline; if (++n<=10) print "::error::" f " | " $0 }' /tmp/gotest.log
             exit $code
           }
+          # 上面装了 sing-box,这里还有用例因为「没有 sing-box」跳过,说明依赖没被找到 ——
+          # 那种 skip 会让 CI 显示全绿但实际没测(2026-12-07 TestChain 就这么躲了很久)。
+          if grep -q '没有 sing-box' /tmp/gotest.log; then
+            echo "::error::CI 已装 sing-box,但下列用例仍跳过(依赖没找到,等于没测)"
+            grep -n '没有 sing-box' /tmp/gotest.log | head -20
+            exit 1
+          fi
+          echo "已装 sing-box,没有「没有 sing-box」的跳过"
       # 失败时把测试输出传上来。日志接口要 admin 权限才能下,artifact 不用 ——
       # 看不到真实报错就只能靠猜,2026-12-03 为此连着猜错两次。
       - name: Upload test log

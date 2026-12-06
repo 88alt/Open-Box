@@ -974,3 +974,36 @@ go test -count=1 ./internal/api/latency/ -v
 结果:`TestStoredJobs`(3.7s)与 `TestChain`(0.9s)真跑通过,`./internal/api/latency/` 整包带 sing-box 通过。
 
 **门禁结果**:`Backend:8361c66a Test 绿 / Build 红(skipped,Test 挂)` → `Backend:3fb7eead Test / Build amd64 / Build arm64 全绿`。
+
+### 六条隐患的处置(维护者 2026-12-07 提出,全部落地)
+
+**① `TestStoredJobs` 断言空转 —— 补正向断言。** 原来 jobs 里塞一个组名,断它 `not-found`;但组和「已删除的节点」在 `nodes/latency` 里都返回 `not-found`(`probe` 的注释就写着「不是节点的任务(组、已不存在)得到 not-found」),所以旧名改不改都是绿的,断言什么也没证明。现在测试先查 `nodegroups.Groups` 断言「所有-自动」**真的存在于节点组**(`env` 加了 `groups` 字段),再断 `nodes/latency` 对它 `not-found` —— 这样 `not-found` 的语义被钉成「组不参与节点测速」,而不是「名字不存在」。带 sing-box 真跑通过(2.9s)。
+
+**② CI 里的 skip 可能是静默的 —— 两层拦截。**
+
+- `needSingBox`(`internal/api/latency`、`internal/probe` 两处)读环境变量 `REQUIRE_SINGBOX`:设了还找不到依赖就 `t.Fatalf`,不再 `t.Skip`;`backend.yml` 的 `go test` 步骤设 `REQUIRE_SINGBOX=1`。
+- 其余十几个包是直接 `exec.LookPath("sing-box")` 后自己 skip,不走 helper,所以再加一道:`go test` 改 `-v` 写文件,跑完 grep `没有 sing-box`,命中就报错并列出位置(CI 里已装 sing-box,还有这种 skip 只能是依赖没找到)。Windows 上那两条「用 shell 脚本充当 sing-box」的合法 skip 只在 Windows 出现,CI 是 Linux,不会误报。
+
+本地实测三种情况:有开关 + 无 sing-box → `FAIL`(退出码 1);有开关 + 有 sing-box → `PASS`(`TestChain` 0.78s / `TestStoredJobs` 2.9s);无开关 + 无 sing-box → `SKIP` 且整体绿(本地开发不受影响)。
+
+**③ 全仓库旧默认组名 —— 分类处置。** 一字不差地 grep `自动选择` / `国内直连` 后分四类:
+
+| 类别 | 位置 | 处置 |
+|---|---|---|
+| 走真实默认组(会失效) | `api/latency/latency_test.go` 两处 | 已改「所有-自动」 |
+| 文档事实错误 | `docs/DESIGN.md` 的默认分流 / 默认节点组 / 档案默认值三行 | 按 `82a801da` 重写(12 站点集、所有-自动、HTTP 测速地址、保留 3 个月) |
+| 普通词语,不引用组名 | `dnstest.go` 的 note「出口是自动选择组…」、`openbox.ts` / `core` 的注释、i18n「正在自动选择最快下载源」 | 不动(描述行为,不是组名) |
+| 测试自造数据 | `kernelctl` / `kerneldns` / `latencyhistory` / `collect` / `mihomo compile` / `backup` 各测试 | 不动(与被测逻辑无关,字面量叫什么都行) |
+
+**④ 老用户升级后的默认组名 —— 不需要迁移,依据三条。**
+
+1. 分流策略不存组名:`policies[].default` 只可能是占位符 `proxy` / `direct`(前端 `OpenboxRuleAction = 'direct' | 'proxy'`),种子原值也是这两个。
+2. 即使 `default` 指向了已经不存在的组,`core` 的 `effectiveOutbound` 会回落到成员表第一项(函数注释原文:「default 空着(或指向已经不存在的组)时,内核落到成员表第一项」),不会 400、不会断流。
+3. 节点组只在「存盘里还没有 `openbox/groups`」时种子(`nodegroups.storedAndSeed`),老用户那份「自动选择」原样保留、照常选中。
+
+所以 `TestChain` 那种「找不到上游 → 400」只发生在测试里(它把手写的组名字符串当上游);产品路径上没有任何地方硬编码默认组名 —— 生产代码里 `自动选择` 只出现在注释和一条 note 文案里。
+
+**⑤ shell 步骤静默 —— 改成能看出「没有」而不是「漏了」。** `shopt -s nullglob` 之后用数组收匹配,为空时 `echo "没有 shell 用例,只做了语法检查"`,并把原因(2026-12-07 卸载对齐上游,那批用例已删)写在紧邻的注释里。
+
+**⑥ 推送前的本地验证 —— 写进门禁执行,不再靠自觉。** 本地必须有同版本 sing-box(`%TEMP%\sing-box.exe` + Windows 风格前置 PATH)才能跑依赖内核的包;`skip` 一律不当通过,`REQUIRE_SINGBOX=1` 时缺依赖直接红。
+

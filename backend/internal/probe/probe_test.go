@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
@@ -18,7 +19,12 @@ func needSingBox(t *testing.T) string {
 	t.Helper()
 	p, err := exec.LookPath("sing-box")
 	if err != nil {
-		t.Skip("没有 sing-box,跳过(云端 Actions 里装好后跑)")
+		// 云端 Actions 里装了 sing-box,这些用例必须真跑:缺依赖时跳过就等于「绿勾但没测」。
+		// 2026-12-07 为此在 CI 里设 REQUIRE_SINGBOX=1,让缺依赖直接红。
+		if os.Getenv("REQUIRE_SINGBOX") != "" {
+			t.Fatalf("没有 sing-box,而 REQUIRE_SINGBOX 已设置:云端跑测试时缺依赖必须红,不能跳: %v", err)
+		}
+		t.Skip("没有 sing-box,跳过(设 REQUIRE_SINGBOX=1 可让缺依赖直接失败)")
 	}
 	return p
 }

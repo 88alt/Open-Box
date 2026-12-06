@@ -75,11 +75,11 @@
 | 默认监听地址与端口 | `0.0.0.0:3036`(与现有联调用的端口一致),可由参数覆盖 |
 | v0.1.318 快照的许可 | 不可用,见第 7 节 |
 | 版本号 | 过渡期 `v0.1.<上游号>-main.<n>` |
-| 默认分流(`defaults/routing`) | 一个「国内直连」站点集(`geosite-cn` + `geoip-cn`,默认直连),兜底「其他」走第一个节点组;自研定的起点,没有参照上游。规则集名在随包规则库里没有时会被 core 过滤 |
-| 默认节点组(`defaults/groups`) | 内置直连 / 拒绝 + 一个动态 urltest 组「自动选择」(全部节点),由 core `normalizeGroups` 补全字段 |
+| 默认分流(`defaults/routing`) | 上游 `panel/server/defaults/profile-defaults.json` 原样(go:embed):12 个站点集(Speed / AI / Youtube / TikTok / Netflix / Github / Google / Microsoft / Apple / Games / 国外 / 国内)+ 前置自定义分流 + 兜底「其他」(icon `globe:generic`,默认直连)。策略里的 `default` 是种子原值占位符 `proxy` / `direct`,由 core 的 `effectiveOutbound` 解析,不存组名。规则集名在随包规则库里没有时会被 core 过滤 |
+| 默认节点组(`defaults/groups`) | 内置直连 + `all-auto`「所有-自动」(urltest,300s,容差 100,idle 12h)+ `all-manual`「所有-手动」(selector)+ 内置拒绝,由 core `normalizeGroups` 补全字段;只在首次读取(存盘里还没有 `openbox/groups`)时落盘,老用户配置不动 |
 | DNS 重写默认项(`dnsRewriteDefaults`) | 空数组:没有可靠依据的规则不预置,「恢复默认」= 清空;以后有依据再补 |
 | 客户端 App 的默认地区分流(`client-app/info` 的 `defaultShareRegions`,「恢复默认」= 存空数组) | 三组:「中国大陆」(`CN`;geosite cn、geoip cn 本地直连,其余经路由器;DNS 直连系统 DNS、代理 TCP 1.1.1.1)、「港澳」(`HK`、`MO`)、「其他地区」(默认组,`CN` / `HK` / `MO` 之外);后两组本地直连、只把 geosite cn、geoip cn 送回路由器,DNS 两侧都是系统 DNS(与前端 `regionDnsDefaults` 一致)。自研定的起点,没有参照上游;用户可随时改 |
-| 档案默认值 | `region` 默认 `cn`;DNS 上游按前端 `regionDefaultsPatch`;`testUrl` 用 gstatic 204,`directTestUrl` 用华为 connectivitycheck 204;流量保留 12 个月 |
+| 档案默认值 | `region` 默认 `cn`;DNS 上游按前端 `regionDefaultsPatch`;`testUrl` 用 HTTP 的 gstatic `generate_204`,`directTestUrl` 用 HTTP 的华为 connectivitycheck `generate_204`(与上游一致,协议就是 http,不要改成 https);流量保留 3 个月 |
 | DNS 查询日志位置(`-dns-query-log`) | 默认 `/var/run/openbox-dnsmasq.log`(内存盘,不写闪存 / SD 卡),DNS 接管时让 dnsmasq 写到这里;`off` = 不开不读;用户自己设了日志去向就不覆盖 |
 | 热切换开关状态(`flipFlags`) | core 在 `configDetailed` 的返回里多带 `flipFlags`(`{tag: bool}`),不新增方法;core 的金标准只手写期望值或用自己的测试向量,不用官方二进制 / 压缩 bundle 重新生成;后端不改 core,core 做完后在 `WriteLocalSets` 写 `obflip-*` 的初始状态,运行中热切换留到真机阶段 |
 | core 现有金标准 | 保留只读,不再重新生成,逐步换成自己写的测试向量(core/HANDOFF 第四节 2) |

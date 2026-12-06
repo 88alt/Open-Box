@@ -95,10 +95,11 @@ func fwdProxy(t *testing.T) (port int, hits func() int) {
 }
 
 type env struct {
-	mux  *http.ServeMux
-	subs *subs.Service
-	prof *profile.Service
-	hist *latencyhistory.Service
+	mux    *http.ServeMux
+	subs   *subs.Service
+	prof   *profile.Service
+	hist   *latencyhistory.Service
+	groups *nodegroups.Service
 }
 
 func newEnv(t *testing.T, singbox_ string) *env {
@@ -113,6 +114,7 @@ func newEnv(t *testing.T, singbox_ string) *env {
 	e := &env{subs: subs.New(st, nil), mux: http.NewServeMux()}
 	e.prof = profile.New(st, profile.CoreAdapter{C: cc}, nil)
 	groups := nodegroups.New(st, nodegroups.CoreAdapter{C: cc}, e.subs, nodegroups.ChainsFromProfile(e.prof))
+	e.groups = groups
 	gen := singbox.NewGenerator(cc, st, e.prof, groups, e.subs, singbox.System{}, singbox.Options{
 		RulesetDir: "/data/rules", CacheFile: "/data/cache.db", CertPath: "/etc/c.crt", KeyPath: "/etc/c.key",
 	})
@@ -125,7 +127,12 @@ func needSingBox(t *testing.T) string {
 	t.Helper()
 	p, err := exec.LookPath("sing-box")
 	if err != nil {
-		t.Skip("没有 sing-box,跳过(云端 Actions 里装好后跑)")
+		// 云端 Actions 里装了 sing-box,这些用例必须真跑:缺依赖时跳过就等于「绿勾但没测」。
+		// 2026-12-07 为此在 CI 里设 REQUIRE_SINGBOX=1,让缺依赖直接红。
+		if os.Getenv("REQUIRE_SINGBOX") != "" {
+			t.Fatalf("没有 sing-box,而 REQUIRE_SINGBOX 已设置:云端跑测试时缺依赖必须红,不能跳: %v", err)
+		}
+		t.Skip("没有 sing-box,跳过(设 REQUIRE_SINGBOX=1 可让缺依赖直接失败)")
 	}
 	return p
 }
@@ -175,6 +182,22 @@ func TestStoredJobs(t *testing.T) {
 	port, hits := fwdProxy(t)
 	e := newEnv(t, bin)
 	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+
+	// 第 3 个 job 用的是默认 urltest 组名。先确认这个组真的在:否则它和「已删除的节点」
+	// 一样,只是因为名字不存在才 not-found —— 断言会空转(2026-12-07 就这么绿了很久)。
+	gs, err := e.groups.Groups(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	inGroup := false
+	for _, g := range gs {
+		if m, ok := g.(map[string]any); ok && m["name"] == "所有-自动" {
+			inGroup = true
+		}
+	}
+	if !inGroup {
+		t.Fatalf("默认组「所有-自动」不在节点组里,后面那条 not-found 就证明不了「组不参与节点测速」: %v", gs)
+	}
 
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"jobs": []any{
 		map[string]any{"tag": "PX 01", "url": target},
