@@ -20,14 +20,16 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/latencyhistory"
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
+	"github.com/timeflysoon/Open-Box/backend/internal/profile"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
 )
 
 const (
-	maxBody        = 16 << 20
-	defaultTestURL = "https://www.gstatic.com/generate_204"
+	maxBody = 16 << 20
+	// 与档案默认值同源(上游 engine/test-url.mjs 的 DEFAULT_TEST_URL 是 HTTP,协议原样保留)。
+	defaultTestURL = profile.DefaultTestURL
 	chainProbeTag  = "ob-chain-probe"
 )
 

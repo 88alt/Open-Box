@@ -133,14 +133,38 @@ func (s *Service) migrate(ctx context.Context, eff map[string]any) bool {
 	return true
 }
 
-// Get 返回完整档案。读到旧版分流时迁移并写回。
+// fixLegacyTestURL 把「恰好等于旧版 https 默认值」的测速地址改回上游现用的 HTTP 默认
+// (对应上游 engine/test-url.mjs 的 ensureTestUrlDefaults)。返回是否改动了 eff。
+//
+// 只认两个旧默认值本身:用户自己填的地址(哪怕只是换了端口或路径)一个字都不动。
+func (s *Service) fixLegacyTestURL(eff map[string]any) bool {
+	changed := false
+	if v, ok := eff["testUrl"].(string); ok && v == legacyTestURL {
+		eff["testUrl"] = DefaultTestURL
+		changed = true
+	}
+	if v, ok := eff["directTestUrl"].(string); ok {
+		for _, old := range legacyDirectTestURLs {
+			if v == old {
+				eff["directTestUrl"] = DefaultDirectTestURL
+				changed = true
+				break
+			}
+		}
+	}
+	return changed
+}
+
+// Get 返回完整档案。读到旧版分流 / 旧版测速默认值时迁移并写回。
 func (s *Service) Get(ctx context.Context) (map[string]any, error) {
 	stored := map[string]any{}
 	if _, err := s.st.Load(storeName, &stored); err != nil {
 		return nil, fmt.Errorf("读取档案失败: %w", err)
 	}
 	eff := effective(stored)
-	if s.migrate(ctx, eff) || hasRemovedKey(stored) {
+	migrated := s.migrate(ctx, eff)
+	urlFixed := s.fixLegacyTestURL(eff)
+	if migrated || urlFixed || hasRemovedKey(stored) {
 		return s.Patch(ctx, map[string]any{}) // 在锁里重新迁移并落盘
 	}
 	return eff, nil
@@ -154,6 +178,12 @@ func (s *Service) Patch(ctx context.Context, patch map[string]any) (map[string]a
 	err := s.st.Update(storeName, &stored, func() error {
 		cur := effective(stored)
 		s.migrate(ctx, cur)
+		// 旧版 https 默认值改回上游现用的 HTTP 默认;用户这次显式写了测速地址就不动它。
+		_, setTest := patch["testUrl"]
+		_, setDirectTest := patch["directTestUrl"]
+		if !setTest && !setDirectTest {
+			s.fixLegacyTestURL(cur)
+		}
 		clean := prepare(cur, patch)
 		if err := normalizeClientApp(cur, clean); err != nil {
 			return &ValidationError{Msg: err.Error()}

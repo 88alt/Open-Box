@@ -52,6 +52,67 @@ func TestDefaultPassesCheck(t *testing.T) {
 	}
 }
 
+// 默认分流必须与上游随包的 panel/server/defaults/profile-defaults.json 一致:
+// 全新安装的「目标分流」页签因此有 13 张卡(12 个站点集 + 兜底「其他」),
+// 加上固定置顶的「前置自定义分流」是 14 张;代理页「策略」页签是 13 个(12 + 前置)。
+func TestDefaultRoutingMatchesUpstreamSeed(t *testing.T) {
+	r := DefaultRouting()
+	seed, err := seedRouting()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ps, _ := r["policies"].([]any)
+	sp, _ := seed["policies"].([]any)
+	if len(ps) != len(sp) || len(ps) != 12 {
+		t.Fatalf("默认站点集应为 12 个(与上游种子一致),得到 %d", len(ps))
+	}
+	wantNames := []string{"Speed", "AI", "Youtube", "TikTok", "Netflix", "Github",
+		"Google", "Microsoft", "Apple", "Games", "国外", "国内"}
+	for i, e := range ps {
+		got := e.(map[string]any)
+		want := sp[i].(map[string]any)
+		if got["name"] != wantNames[i] {
+			t.Fatalf("第 %d 个站点集名字 = %v,期望 %v(Speed 必须排最前,否则 speedtest.net 会被「国外」先接走)", i, got["name"], wantNames[i])
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("站点集 %v 与上游种子不一致:\n got=%v\nwant=%v", wantNames[i], got, want)
+		}
+	}
+	for k, want := range map[string]any{
+		"fallbackName": "其他", "fallbackIcon": "globe:generic", "fallbackDefault": "direct",
+	} {
+		if r[k] != want {
+			t.Fatalf("routing.%s = %v,期望 %v", k, r[k], want)
+		}
+	}
+	// 种子里那些改版前的老字段不该出现在默认值里(上游读档案时会把它们迁移删掉)。
+	for _, k := range []string{"regions", "regionId", "regionMode", "proxyTag", "outboundOptions", "adBlock", "adRuleset"} {
+		if _, has := r[k]; has {
+			t.Fatalf("默认分流不该带老字段 %s: %v", k, r)
+		}
+	}
+}
+
+// 默认测速地址与上游 engine/test-url.mjs 一致:HTTP,协议原样保留。
+func TestDefaultTestURLsAreHTTP(t *testing.T) {
+	if DefaultTestURL != "http://www.gstatic.com/generate_204" {
+		t.Fatalf("DefaultTestURL = %q", DefaultTestURL)
+	}
+	if DefaultDirectTestURL != "http://connectivitycheck.platform.hicloud.com/generate_204" {
+		t.Fatalf("DefaultDirectTestURL = %q", DefaultDirectTestURL)
+	}
+	p := Default()
+	if p["testUrl"] != DefaultTestURL || p["directTestUrl"] != DefaultDirectTestURL {
+		t.Fatalf("档案默认测速地址 = %v / %v", p["testUrl"], p["directTestUrl"])
+	}
+	if m := p["traffic"].(map[string]any)["keepMonths"]; m != float64(3) {
+		t.Fatalf("traffic.keepMonths 默认应为 3(上游),得到 %v", m)
+	}
+	if v := p["dns"].(map[string]any)["fakeIpForProxy"]; v != true {
+		t.Fatalf("dns.fakeIpForProxy 默认应为 true(上游 2026-09-24 起),得到 %v", v)
+	}
+}
+
 func TestDefaultDNSByRegion(t *testing.T) {
 	cn, intl := DefaultDNS(RegionCN), DefaultDNS(RegionIntl)
 	if cn["proxy"] != "1.1.1.1" || cn["proxyProtocol"] != "tcp" {
@@ -471,7 +532,21 @@ func TestDefaultGroups(t *testing.T) {
 	}
 	svc, _ = newSvc(t, &fakeCore{})
 	g, err := svc.DefaultGroups(context.Background())
-	if err != nil || len(g) != 3 {
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 上游 defaultGroups():内置直连 + 「所有-自动」+「所有-手动」+ 内置拒绝。
+	// 全新安装的代理页「节点」页签因此是 2 张卡、「出站节点」页签是 4 张。
+	names := make([]string, 0, len(g))
+	for _, e := range g {
+		if m, ok := e.(map[string]any); ok {
+			n, _ := m["name"].(string)
+			names = append(names, n)
+		}
+	}
+	want := []string{"所有-自动", "所有-手动"}
+	if len(g) != 4 || !strings.Contains(strings.Join(names, ","), want[0]) ||
+		!strings.Contains(strings.Join(names, ","), want[1]) {
 		t.Fatalf("默认节点组 = %v, %v", g, err)
 	}
 }
@@ -571,6 +646,46 @@ func TestPatchNodeScoreWeightsAndIntervalUnit(t *testing.T) {
 	again, _ := svc.Get(ctx)
 	if w2, _ := again["nodeScoreWeights"].(map[string]any); w2["latency"] != 70.0 {
 		t.Fatalf("校验失败不该改动已保存的权重: %v", again["nodeScoreWeights"])
+	}
+}
+
+// 旧版随包的 https 默认测速地址要改回上游现用的 HTTP 默认(engine/test-url.mjs 的
+// ensureTestUrlDefaults),并且落盘,不然每次读都要再改一遍。用户自己填的地址一个字不动。
+func TestLegacyTestURLMigratedToHTTP(t *testing.T) {
+	svc, st := newSvc(t, nil)
+	ctx := context.Background()
+	if err := st.Save(storeName, map[string]any{
+		"testUrl":       legacyTestURL,
+		"directTestUrl": legacyDirectTestURLs[0],
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["testUrl"] != DefaultTestURL || got["directTestUrl"] != DefaultDirectTestURL {
+		t.Fatalf("旧默认值没迁移: %v / %v", got["testUrl"], got["directTestUrl"])
+	}
+	var disk map[string]any
+	if _, err := st.Load(storeName, &disk); err != nil {
+		t.Fatal(err)
+	}
+	if disk["testUrl"] != DefaultTestURL {
+		t.Fatalf("迁移结果没落盘: %v", disk["testUrl"])
+	}
+
+	// 用户自定义(哪怕只改了路径 / 主机)不动
+	custom := "https://www.gstatic.com/generate_204?probe=1"
+	if err := st.Save(storeName, map[string]any{"testUrl": custom}); err != nil {
+		t.Fatal(err)
+	}
+	got, err = svc.Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got["testUrl"] != custom {
+		t.Fatalf("用户自定义的测速地址被改了: %v", got["testUrl"])
 	}
 }
 

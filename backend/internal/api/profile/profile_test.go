@@ -212,7 +212,9 @@ func TestDefaultGroups(t *testing.T) {
 	if code != 200 {
 		t.Fatal(code, body)
 	}
-	if g, _ := body["groups"].([]any); len(g) != 2 {
+	// stub 只补一个内置直连,所以是「直连 + 所有-自动 + 所有-手动」;
+	// 真实核心还会补内置拒绝(见 TestWithRealCore)。
+	if g, _ := body["groups"].([]any); len(g) != 3 {
 		t.Fatalf("groups = %v", body["groups"])
 	}
 }
@@ -267,7 +269,7 @@ func TestWithRealCore(t *testing.T) {
 	for _, g := range body["groups"].([]any) {
 		ids[g.(map[string]any)["id"].(string)] = true
 	}
-	for _, id := range []string{"builtin-direct", "builtin-block", "auto"} {
+	for _, id := range []string{"builtin-direct", "builtin-block", "all-auto", "all-manual"} {
 		if !ids[id] {
 			t.Errorf("默认节点组缺少 %s: %v", id, ids)
 		}

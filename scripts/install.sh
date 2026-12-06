@@ -1844,12 +1844,16 @@ fi
 
 mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"
 
-# 规则库自检:发布包随带 MetaCubeX 全量 Geo 规则集(geodata/,与上游一致)。这里只确认默认分流
-# 必用的 geosite-cn / geoip-cn 在不在;缺了不会让安装失败,但切换到 sing-box 内核时后端会因为
-# 「规则集还没准备好」拦下来,所以装的时候就说清楚:缺什么、放哪里、然后怎么让它生效。
+# 规则库自检:发布包随带 MetaCubeX 全量 Geo 规则集(geodata/,与上游一致)。这里确认默认分流
+# (12 个站点集,与上游随包档案 profile-defaults.json 一致)引用的分类在不在;缺了不会让安装失败,
+# 但切换到 sing-box 内核时后端会因为「规则集还没准备好」拦下来,所以装的时候就说清楚:
+# 缺什么、放哪里、然后怎么让它生效。
+#
+# 清单要跟着默认站点集走:漏掉一项,用户就会在面板上看到一张「规则集不完整」的卡片却查不出原因。
+_ob_geo_tags='geosite-openspeedtest geosite-category-ai-!cn geosite-youtube geosite-tiktok geosite-tiktok@!cn geosite-netflix geoip-netflix geosite-github geosite-google geosite-microsoft geosite-apple geosite-steam geosite-sony geosite-gfw geoip-cloudflare geoip-facebook geoip-cloudfront geoip-fastly geoip-google geoip-telegram geoip-tor geoip-twitter geosite-cn geoip-cn geoip-private'
 if [ -d "$INSTALL_ROOT/geodata" ]; then
   _ob_geo_missing=""
-  for _ob_tag in geosite-cn geoip-cn; do
+  for _ob_tag in $_ob_geo_tags; do
     [ -s "$INSTALL_ROOT/geodata/$_ob_tag.srs" ] || _ob_geo_missing="$_ob_geo_missing $_ob_tag"
   done
   if [ -n "$_ob_geo_missing" ]; then
@@ -1863,6 +1867,7 @@ else
   warn "  安装与启动不受影响,但切换到 sing-box 内核会被拦下(规则集没准备好)。"
   warn "  需要时把 MetaCubeX 的 geosite-*.srs / geoip-*.srs 放进 $INSTALL_ROOT/geodata/,再重切一次内核。"
 fi
+unset _ob_geo_tags
 
 # 面板端口落盘:init 脚本启动面板时读它(没有这个文件的老机器继续用 2026)
 mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"

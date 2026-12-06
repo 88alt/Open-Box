@@ -2,6 +2,7 @@ package nodegroups
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"reflect"
 	"strings"
@@ -152,5 +153,36 @@ func TestSaveStillMigratesRenames(t *testing.T) {
 	}
 	if m := res.Groups[1].(map[string]any)["members"].([]any); len(m) != 1 || m[0] != "新名" {
 		t.Fatalf("g2 里的引用应跟着改: %v", m)
+	}
+}
+
+// 全新安装第一次读节点组:把上游的默认组(所有-自动 / 所有-手动 + 内置直连 / 拒绝)
+// 规范化后落盘,而不是每次现编。与上游 store/openbox-store.mjs 的 getGroups 一致。
+func TestFirstGetSeedsDefaultGroups(t *testing.T) {
+	s, st := newRestoreSvc(t, fakeCore{}, "节点甲")
+	ctx := context.Background()
+	if ok, _ := st.Load(fileGroups, &groupsFile{}); ok {
+		t.Fatal("一开始不该有存档")
+	}
+	got, err := s.Groups(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, g := range got {
+		names = append(names, g.(map[string]any)["name"].(string))
+	}
+	if len(names) != 2 || names[0] != "所有-自动" || names[1] != "所有-手动" {
+		t.Fatalf("默认组应是上游那两条,得到 %v", names)
+	}
+	var disk []any
+	if ok, _ := st.Load(fileGroups, &disk); !ok {
+		t.Fatal("第一次读之后应把默认组落盘(上游 getGroups 就是第一次读取时写回)")
+	}
+	// JSON 往返会把 int 变成 float64,tolerance 之类不能直接 DeepEqual。
+	a, _ := json.Marshal(disk)
+	b, _ := json.Marshal(got)
+	if string(a) != string(b) {
+		t.Fatalf("落盘内容应与返回的一致:\n disk=%s\n got=%s", a, b)
 	}
 }
