@@ -312,8 +312,9 @@ func TestPreview(t *testing.T) {
 	if w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"content": "x", "tags": []string{}}); w.Code != 400 {
 		t.Fatalf("tags 为空应 400: %d", w.Code)
 	}
-	if w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"loginId": "abc", "tags": []string{"a"}}); w.Code != 501 {
-		t.Fatalf("login 来源应 501: %d %s", w.Code, w.Body)
+	// 登录来源已实装:loginId 认不出(这里没登录过)与预览同口径,回 400
+	if w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"loginId": "abc", "tags": []string{"a"}}); w.Code != 400 {
+		t.Fatalf("未知 loginId 应 400: %d %s", w.Code, w.Body)
 	}
 }
 
