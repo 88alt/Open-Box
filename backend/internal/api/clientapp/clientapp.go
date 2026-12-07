@@ -25,6 +25,7 @@ type Service interface {
 // ConfigService 是本地分流同步状态要用的功能(*clientapp.Service 满足)。
 type ConfigService interface {
 	ClientConfig(ctx context.Context) (clientapp.Issue, error)
+	Issued(ctx context.Context) (clientapp.Issue, error)
 	SetClientConfigEnabled(ctx context.Context, enabled bool) (bool, error)
 	RotateClientConfig(ctx context.Context) (clientapp.Issue, error)
 }
@@ -180,7 +181,7 @@ func (d Deps) configGet(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
 	}
-	is, err := d.Config.ClientConfig(r.Context())
+	is, err := d.Config.Issued(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取客户端配置失败: "+err.Error())
 		return

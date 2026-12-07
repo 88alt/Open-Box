@@ -74,6 +74,7 @@ type fakeConfig struct {
 }
 
 func (f *fakeConfig) ClientConfig(context.Context) (clientapp.Issue, error) { return f.is, f.err }
+func (f *fakeConfig) Issued(context.Context) (clientapp.Issue, error)       { return f.is, f.err }
 func (f *fakeConfig) SetClientConfigEnabled(_ context.Context, on bool) (bool, error) {
 	f.setArg = &on
 	return on, f.err
@@ -248,7 +249,7 @@ func (f *fakeFile) ExportFile(_ context.Context, lan, pub string) (clientapp.Bun
 func TestClientConfigFile(t *testing.T) {
 	f := &fakeFile{b: clientapp.Bundle{Format: clientapp.BundleFormat, Version: 1,
 		Router: clientapp.BundleRouter{ID: "r", Name: "n"},
-		KDF:    clientapp.KDFParams{Alg: clientapp.SealKDF, Iterations: 200000, Salt: "s"}, Data: "d", ExportedAt: 7}}
+		KDF:    clientapp.KDFParams{Alg: clientapp.SealKDF, Iterations: 200000, Salt: "s"}, Data: "d"}}
 	rec := callPath(t, Deps{File: f}, http.MethodPost, "/api/openbox/client-config/file", `{"lan":"192.168.5.1","publicBase":"https://h/"}`)
 	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
@@ -261,7 +262,7 @@ func TestClientConfigFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	kdf, _ := got["kdf"].(map[string]any)
-	if got["format"] != "open-box-client-sealed" || got["version"] != float64(1) || got["exportedAt"] != float64(7) ||
+	if got["format"] != "open-box-client-sealed" || got["version"] != float64(1) || len(got) != 5 ||
 		got["data"] != "d" || kdf["alg"] != "pbkdf2-sha256" || kdf["iterations"] != float64(200000) || kdf["salt"] != "s" {
 		t.Fatalf("响应形状: %s", rec.Body)
 	}

@@ -30,11 +30,13 @@ const (
 	pairFailWin = 10 * time.Minute
 )
 
-// 设备凭据(库里只存 token 哈希,token 明文只在配对响应的 sealed 里出现一次)。
+// 设备凭据(库里存 token 哈希与密钥;token 明文另存一份给「统一的那一个码」用,
+// 对齐上游 v0.1.462 的 unifiedCredential —— 面板要能随时把同一个码再显示出来)。
 type device struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Via          string `json:"via,omitempty"`
+	Token        string `json:"token,omitempty"`
 	TokenHash    string `json:"tokenHash"`
 	Key          string `json:"key"` // base64url,32 字节
 	CreatedAt    int64  `json:"createdAt"`
@@ -178,7 +180,7 @@ func (s *Service) PairPost(ctx context.Context, routerID string, nonce, proof st
 	}
 	dev := device{
 		ID: id, Name: "app", Via: "pair",
-		TokenHash: sha256Hex(tok), Key: devKey,
+		Token: tok, TokenHash: sha256Hex(tok), Key: devKey,
 		CreatedAt: now.UnixMilli(),
 	}
 	var st state
@@ -240,12 +242,18 @@ func (s *Service) ConfigByToken(ctx context.Context, routerID, token, ip string)
 	if err != nil {
 		return TokenBundle{}, err
 	}
+	_ = is
 	hash := sha256Hex(token)
 	var st state
-	plain, now, err := s.plainConfig(ctx, is, "")
+	b, err := s.clientBundle(ctx, "", false)
 	if err != nil {
 		return TokenBundle{}, err
 	}
+	plain, err := json.Marshal(b)
+	if err != nil {
+		return TokenBundle{}, fmt.Errorf("编码配置失败: %w", err)
+	}
+	now := s.now().UnixMilli()
 	bundle, err := sealToken(dev.Key, plain, s.Rand)
 	if err != nil {
 		return TokenBundle{}, err
@@ -263,6 +271,51 @@ func (s *Service) ConfigByToken(ctx context.Context, routerID, token, ip string)
 		return nil
 	})
 	return bundle, nil
+}
+
+// unifiedDevice 返回「统一的那一个码」用的凭据,对齐上游 v0.1.462 的 unifiedCredential:
+// 库里存着原码(有 token 明文且哈希对得上)的那条优先、按最近同步时间取;只留这一条,
+// 更早的版本只存了摘要、原码拿不回来的,换成新发的一套。
+func (s *Service) unifiedDevice(ctx context.Context) (*device, error) {
+	var st state
+	if _, err := s.Store.Load(stateFile, &st); err != nil {
+		return nil, fmt.Errorf("读取设备失败: %w", err)
+	}
+	var keep *device
+	for _, d := range st.Devices {
+		if d == nil || !validToken(d.Token) || sha256Hex(d.Token) != d.TokenHash {
+			continue
+		}
+		if keep == nil || d.LastSyncAt > keep.LastSyncAt {
+			c := *d
+			keep = &c
+		}
+	}
+	if keep != nil && len(st.Devices) == 1 {
+		return keep, nil
+	}
+	if keep == nil {
+		tok, err := randomToken(s.Rand)
+		if err != nil {
+			return nil, err
+		}
+		key, err := randomDeviceKey(s.Rand)
+		if err != nil {
+			return nil, err
+		}
+		id, err := randomDeviceID(s.Rand)
+		if err != nil {
+			return nil, err
+		}
+		keep = &device{ID: id, Name: "app", Token: tok, TokenHash: sha256Hex(tok), Key: key, CreatedAt: s.now().UnixMilli()}
+	}
+	if err := s.Store.Update(stateFile, &st, func() error {
+		st.Devices = []*device{keep}
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("保存设备失败: %w", err)
+	}
+	return keep, nil
 }
 
 func pairDeriveKey(pairCode, routerID, nonce string) ([]byte, error) {

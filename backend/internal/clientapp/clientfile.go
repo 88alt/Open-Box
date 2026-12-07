@@ -2,20 +2,27 @@ package clientapp
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
 	"net/url"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/contentfilter"
+	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
 )
 
 // POST /api/openbox/client-config/file:导出文件。把本地分流的配置用配对码封好,连同「导入码」一起给面板存成 .json。
-// 对齐上游 v0.1.402 封包外形(open-box-client-sealed + PBKDF2 20 万次 + AES-GCM);导入码仍按前端 helper/clientAppCode.ts 字段顺序拼进二维码。
+// 对齐上游 v0.1.462:外壳 open-box-client-sealed + PBKDF2 20 万次 + AES-GCM,里面封的是 open-box-client v2 的 bundle
+// (config / source / view … 与公开同步接口同一份);导入码按前端 helper/clientAppCode.ts 的字段顺序拼进二维码。
 //
 // 导出不看同步开关:开关管的是 App 用的公开接口,文件是用户手动拿走的。
 // 导出文件等于凭据(配对码 4 位,文件被拿走后可离线爆破,20 万次 PBKDF2 只是拖慢),面板的响应是 no-store。
@@ -25,64 +32,78 @@ const (
 	BundleFormat = "open-box-client-sealed"
 	// BundleVersion 对齐上游 version:1。
 	BundleVersion = 1
+	// ClientBundleFormat / ClientBundleVersion 是封在里面的客户端配置外形,对齐上游 open-box-client / version:2。
+	// version 2 起订阅和节点站点直连改成引用 rulesets/obnode-direct*.json(带 ruleFiles);旧 App 按版本号拦。
+	ClientBundleFormat  = "open-box-client"
+	ClientBundleVersion = 2
 
 	maxLanLen        = 253
 	maxPublicBaseLen = 2048
-
-	// profileFile 是档案的存储名(internal/profile 的 storeName)。这里只读 clientSystemDns 和 dns 两项,
-	// 不引 profile 包(它反过来引本包,会成环)。
-	profileFile = "profile"
-	// maxClientDNSExtras 与档案里直连备用上游的上限一致(每侧最多 3 个)。
-	maxClientDNSExtras = 3
 )
 
-// BundleRouter 是导出文件里的路由器标识。
+// BundleRouter 是导出文件外层里的路由器标识(上游只有 id 和 name 两项)。
 type BundleRouter struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 }
 
-// Bundle 是导出文件的内容,外形对齐上游 v0.1.402:
-// format / version / router / kdf / data;data = base64url(iv||ct||tag)。
-// 前端当 Record<string, unknown> 原样存成 JSON。
+// Bundle 是导出文件的外壳,对齐上游 v0.1.462:format / version / router{id,name} / kdf / data;
+// data = base64url(iv||ct||tag)。前端当 Record<string, unknown> 原样存成 JSON。
 type Bundle struct {
-	Format     string       `json:"format"`
-	Version    int          `json:"version"`
-	Router     BundleRouter `json:"router"`
-	KDF        KDFParams    `json:"kdf"`
-	Data       string       `json:"data"`
-	ExportedAt int64        `json:"exportedAt,omitempty"`
+	Format  string       `json:"format"`
+	Version int          `json:"version"`
+	Router  BundleRouter `json:"router"`
+	KDF     KDFParams    `json:"kdf"`
+	Data    string       `json:"data"`
 }
 
 // Seal 方便测试与公开同步接口取同一份密文。
 func (b Bundle) Seal() Envelope { return Envelope{KDF: b.KDF, Data: b.Data} }
 
-// payload 是封进去的明文:App 导入后要用的整份本地分流配置。
-// shareRegions 是此刻生效的地区分流(没改过 = 默认三组)。App 发给内核时每组最前面要自己带上
-// 「lanSubnets 这些网段 → 回路由器」(前端对 lanSubnets 的说明),所以这里只给网段、不改每组的规则。
-//
-// contentFilter 是启用的内容过滤集合的快照(规则和脚本的文本,App 在手机上执行,见 contentfilter.Snapshot):
-// {sha256, size, sets:[{id, name, dialect, ruleCount, scriptCount, updatedAt, text}]},sha256 / size 与 GET /content-filter
-// 同一口径,App 拿它判断本地的快照要不要换。这一项是新增的可选键,payload 的 v 仍是 1(旧 App 忽略不认识的键);
-// 没有接内容过滤服务时整个键不出现,接了而没有启用的集合时是空的 sets。
-// 不分块:启用集合总量有 4 MiB 的上限(contentfilter.MaxSnapshotSize),整份放进同一个封包,局域网里一次传完。
-type payload struct {
-	V             int                     `json:"v"`
-	Kind          string                  `json:"kind"`
-	GeneratedAt   int64                   `json:"generatedAt"`
-	Router        payloadRtr              `json:"router"`
-	ShareRegions  []Group                 `json:"shareRegions"`
-	ContentFilter *contentfilter.Snapshot `json:"contentFilter,omitempty"`
-	ImportCode    string                  `json:"importCode,omitempty"`
+// ClientRouter 是 bundle 里的路由器标识(上游 router: id / name / lan / panelPort / openboxVersion)。
+type ClientRouter struct {
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	LAN            string `json:"lan"`
+	PanelPort      int    `json:"panelPort"`
+	OpenboxVersion string `json:"openboxVersion"`
 }
 
-type payloadRtr struct {
-	ID           string     `json:"id"`
-	Name         string     `json:"name"`
-	LanAddresses []string   `json:"lanAddresses"`
-	LanSubnets   []string   `json:"lanSubnets"`
-	PanelPort    int        `json:"panelPort"`
-	ServerInfo   ServerInfo `json:"serverInfo"`
+// RuleSet 是 bundle 里的一份规则集摘要(带 data 的是导出文件里附上的用户规则集内容)。
+type RuleSet struct {
+	Tag    string `json:"tag"`
+	SHA256 string `json:"sha256"`
+	Size   int    `json:"size"`
+	Data   string `json:"data,omitempty"`
+}
+
+// ClientBundle 是封进文件 / 公开同步接口下发的明文,字段与上游 v0.1.462 的 bundle 一一对应。
+//
+// config / flags / ruleFiles / directTag / failover 是手机要跑的那份内核配置及附带文件;
+// source 是算出它的全部输入(App 本机刷新订阅后按同一套算法重算,并用来核对 config);
+// view 是 App「策略 / 节点 / 订阅」页签的展示信息(不进内核);
+// ruleSets 是 config 引用的本地规则集摘要(导出文件里连用户规则集的内容一起带上)。
+//
+// importCode 只有导出文件里有(面板界面把它原样放进二维码 / 复制链接),公开同步接口不带。
+type ClientBundle struct {
+	Format      string       `json:"format"`
+	Version     int          `json:"version"`
+	GeneratedAt string       `json:"generatedAt"`
+	Fingerprint string       `json:"fingerprint"`
+	Router      ClientRouter `json:"router"`
+	Kernel      string       `json:"kernel"`
+
+	Config    map[string]any `json:"config"`
+	Flags     []any          `json:"flags"`
+	RuleFiles map[string]any `json:"ruleFiles"`
+	DirectTag string         `json:"directTag"`
+	Failover  any            `json:"failover"`
+	View      map[string]any `json:"view"`
+	Source    map[string]any `json:"source"`
+	RuleSets  []RuleSet      `json:"ruleSets"`
+
+	ContentFilter *contentfilter.Snapshot `json:"contentFilter,omitempty"`
+	ImportCode    string                  `json:"importCode,omitempty"`
 }
 
 // InputError 是调用方传的参数不合格(接口回 400)。
@@ -96,6 +117,9 @@ type ContentFilterTooLargeError struct{ Size, Max int }
 func (e *ContentFilterTooLargeError) Error() string {
 	return (&contentfilter.TooLargeError{Size: e.Size, Max: e.Max}).Error() + ",请先在「内容过滤」里停用或删除一些"
 }
+
+// ErrClientBuildUnavailable 是没有接内核配置生成器(纯前端联调、单元测试)时的错误。
+var ErrClientBuildUnavailable = errors.New("内核配置生成器不可用")
 
 // maxConcurrentSeals 是同一时刻最多几份封包在生成。明文最大约 4 MiB,生成时内存里同时有明文、密文、base64 和响应体,
 // 路由器上不能让一堆同步请求各占一份;多出来的请求等着(可随连接断开取消),不拒绝。
@@ -128,28 +152,35 @@ func (s *Service) ExportFile(ctx context.Context, lan, publicBase string) (Bundl
 	if err := checkPublicBase(publicBase); err != nil {
 		return Bundle{}, err
 	}
-	is, err := s.ClientConfig(ctx) // 第一次会补齐并保存配对码和 nonce
+	is, err := s.Issued(ctx) // 第一次会补齐并保存配对码、nonce 和统一的那套凭据
 	if err != nil {
 		return Bundle{}, err
 	}
-	code := ImportCode(is.RouterID, is.RouterName, lan, is.PanelPort, publicBase, is.Nonce)
-	env, now, err := s.sealConfig(ctx, is, code)
+	code := ImportCode(is.RouterID, is.RouterName, lan, is.PanelPort, publicBase, is.Token, is.Key)
+	env, err := s.sealConfig(ctx, is, code, true)
 	if err != nil {
 		return Bundle{}, err
 	}
 	return Bundle{
 		Format: BundleFormat, Version: BundleVersion,
 		Router: BundleRouter{ID: is.RouterID, Name: is.RouterName},
-		KDF:    env.KDF, Data: env.Data, ExportedAt: now,
+		KDF:    env.KDF, Data: env.Data,
 	}, nil
 }
 
-// sealConfig 把此刻的本地分流配置按 is 里的配对码封好。导出文件和公开同步接口共用,返回封包和生成时刻(毫秒)。
-// importCode 非空时写入明文(导出文件需要;公开同步可空)。
-func (s *Service) plainConfig(ctx context.Context, is Issue, importCode string) ([]byte, int64, error) {
+// clientBundle 生成此刻的客户端配置(App 导入后要用的整份)。导出文件和公开同步接口共用,只差 importCode 与
+// 用户规则集的内容(withData)。importCode 非空时写进明文(导出文件需要;公开同步为空)。
+func (s *Service) clientBundle(ctx context.Context, importCode string, withData bool) (ClientBundle, error) {
+	if s.BuildClient == nil {
+		return ClientBundle{}, ErrClientBuildUnavailable
+	}
+	built, err := s.BuildClient(ctx)
+	if err != nil {
+		return ClientBundle{}, err
+	}
 	info, err := s.Info(ctx)
 	if err != nil {
-		return nil, 0, err
+		return ClientBundle{}, err
 	}
 	var cf *contentfilter.Snapshot
 	if s.ContentFilter != nil {
@@ -157,165 +188,184 @@ func (s *Service) plainConfig(ctx context.Context, is Issue, importCode string) 
 		if err != nil {
 			var tl *contentfilter.TooLargeError
 			if errors.As(err, &tl) {
-				return nil, 0, &ContentFilterTooLargeError{Size: tl.Size, Max: tl.Max}
+				return ClientBundle{}, &ContentFilterTooLargeError{Size: tl.Size, Max: tl.Max}
 			}
-			return nil, 0, fmt.Errorf("读取内容过滤失败: %w", err)
+			return ClientBundle{}, fmt.Errorf("读取内容过滤失败: %w", err)
 		}
 		cf = &sn
 	}
-	now := s.now().UnixMilli()
-	regions, err := s.clientShareRegions(ctx, info.ShareRegions)
+	sets, err := s.ruleSets(built, withData)
 	if err != nil {
-		return nil, 0, err
+		return ClientBundle{}, err
 	}
-	plain, err := json.Marshal(payload{
-		V: 1, Kind: "client-config", GeneratedAt: now,
-		Router: payloadRtr{
-			ID: info.RouterID, Name: info.RouterName, LanAddresses: info.LanAddresses,
-			LanSubnets: info.LanSubnets, PanelPort: info.PanelPort, ServerInfo: info.ServerInfo,
+
+	view := make(map[string]any, len(built.View)+4)
+	for k, v := range built.View {
+		view[k] = v
+	}
+	view["server"] = info.ServerInfo
+	// 面板背景的元数据进指纹(换了图 App 要拿到),图本身另走接口下
+	view["background"] = s.backgroundMeta(ctx)
+	view["testSites"] = []any{}
+	view["testSettings"] = map[string]any{}
+
+	b := ClientBundle{
+		Format: ClientBundleFormat, Version: ClientBundleVersion,
+		GeneratedAt: s.now().UTC().Format("2006-01-02T15:04:05.000Z"),
+		Router: ClientRouter{
+			ID: info.RouterID, Name: info.RouterName, LAN: firstLAN(info.LanAddresses),
+			PanelPort: info.PanelPort, OpenboxVersion: s.Version,
 		},
-		ShareRegions:  regions,
+		Kernel:        built.Kernel,
+		Config:        built.Config,
+		Flags:         built.Flags,
+		RuleFiles:     built.RuleFiles,
+		DirectTag:     built.DirectTag,
+		Failover:      built.Failover,
+		View:          view,
+		Source:        built.Source,
+		RuleSets:      sets,
 		ContentFilter: cf,
 		ImportCode:    importCode,
-	})
-	if err != nil {
-		return nil, 0, fmt.Errorf("编码配置失败: %w", err)
 	}
-	return plain, now, nil
+	b.Fingerprint = fingerprintOf(b)
+	return b, nil
 }
 
-// clientShareRegions 按档案里的「客户端直连 DNS 使用当前网络」(clientSystemDns,默认开)处理各组 DNS。
-// 开着 = 各组的 "wan" 原样下发,App 用手机 / 电脑此刻网络的系统 DNS(上游 v0.1.509 把 dns-direct 换成
-// {type: local} 就是这个意思);关掉 = 把 "wan" 换成路由器档案里的直连 DNS 上游,离开局域网也能解析。
-func (s *Service) clientShareRegions(ctx context.Context, groups []Group) ([]Group, error) {
-	on, err := s.clientSystemDns()
-	if err != nil {
-		return nil, err
-	}
-	if on {
-		return groups, nil
-	}
-	return withRouterDirectDNS(groups, s.routerDirectDNS()), nil
-}
-
-// clientSystemDns 读档案开关。没设过 / 读不出来都按开着算,与上游「只有显式 false 才算关」一致。
-func (s *Service) clientSystemDns() (bool, error) {
-	var p struct {
-		ClientSystemDns *bool `json:"clientSystemDns"`
-	}
-	if _, err := s.Store.Load(profileFile, &p); err != nil {
-		return false, fmt.Errorf("读取客户端 DNS 开关失败: %w", err)
-	}
-	if p.ClientSystemDns == nil {
-		return true, nil
-	}
-	return *p.ClientSystemDns, nil
-}
-
-// routerDirectDNS 取档案里直连 DNS 的主上游加备用上游。"wan" 是路由器自己的上游 DNS,换不了,跳过。
-func (s *Service) routerDirectDNS() []DNSUpstream {
-	var p struct {
-		DNS struct {
-			Direct         string        `json:"direct"`
-			DirectProtocol string        `json:"directProtocol"`
-			DirectPort     int           `json:"directPort"`
-			DirectExtras   []DNSUpstream `json:"directExtras"`
-		} `json:"dns"`
-	}
-	if _, err := s.Store.Load(profileFile, &p); err != nil {
-		return nil
-	}
-	norm := func(u DNSUpstream) DNSUpstream {
-		if u.Protocol == "" {
-			u.Protocol = "udp"
-		}
-		if u.Port == 0 {
-			u.Port = 53
-		}
-		return u
-	}
-	var out []DNSUpstream
-	if d := p.DNS.Direct; d != "" && d != wanUpstream {
-		out = append(out, norm(DNSUpstream{Server: d, Protocol: p.DNS.DirectProtocol, Port: p.DNS.DirectPort}))
-	}
-	for _, e := range p.DNS.DirectExtras {
-		if e.Server == "" || e.Server == wanUpstream {
-			continue
-		}
-		if len(out) >= 1+maxClientDNSExtras {
-			break
-		}
-		out = append(out, norm(e))
-	}
-	return out
-}
-
-// withRouterDirectDNS 把每组里的 "wan" 换成路由器的直连上游:主上游换第一条,备用里的 "wan" 依次往后换。
-// 没有可换的上游(档案也没设)就原样返回,保持「用当前网络」。
-func withRouterDirectDNS(groups []Group, ups []DNSUpstream) []Group {
-	if len(ups) == 0 {
-		return groups
-	}
-	out := make([]Group, len(groups))
-	for i, g := range groups {
-		d := g.DNS
-		if d.Direct == wanUpstream {
-			d.Direct, d.DirectProtocol, d.DirectPort = ups[0].Server, ups[0].Protocol, ups[0].Port
-		}
-		rest := ups[1:]
-		extras := make([]DNSUpstream, 0, len(d.DirectExtras)+len(rest))
-		for _, e := range d.DirectExtras {
-			if e.Server != wanUpstream {
-				extras = append(extras, e)
+// ruleSets 收集 config 引用到的本地规则集摘要:内核配置引用的,加上「域名穿透」要在手机上解的。
+// 用户规则集(非 geosite / geoip)在导出文件里连内容一起带上;随包规则库只列摘要,App 用安装包里的。
+func (s *Service) ruleSets(built *ClientBuilt, withData bool) ([]RuleSet, error) {
+	tags := append([]string{}, built.RuleSets...)
+	if policies, ok := built.View["policies"].([]any); ok {
+		for _, it := range policies {
+			p, ok := it.(map[string]any)
+			if !ok {
 				continue
 			}
-			if len(rest) > 0 {
-				extras = append(extras, rest[0])
-				rest = rest[1:]
+			drill, _ := p["drill"].(map[string]any)
+			list, _ := drill["rulesets"].([]any)
+			for _, r := range list {
+				rm, ok := r.(map[string]any)
+				if !ok {
+					continue
+				}
+				parts, _ := rm["parts"].([]any)
+				for _, part := range parts {
+					if tag, ok := part.(string); ok {
+						tags = append(tags, tag)
+					}
+				}
 			}
 		}
-		for _, u := range rest {
-			if len(extras) >= maxClientDNSExtras {
-				break
-			}
-			extras = append(extras, u)
-		}
-		d.DirectExtras = extras
-		g.DNS = d
-		out[i] = g
 	}
-	return out
+	out := make([]RuleSet, 0, len(tags))
+	seen := map[string]bool{}
+	for _, tag := range tags {
+		if tag == "" || seen[tag] {
+			continue
+		}
+		seen[tag] = true
+		dir := s.RulesetDir
+		if geodata.ValidTag(tag) {
+			dir = s.GeoDir
+		}
+		if dir == "" {
+			return nil, fmt.Errorf("规则集 %s 还没准备好,先在路由器上启动一次内核再试", tag)
+		}
+		data, err := os.ReadFile(filepath.Join(dir, tag+".srs"))
+		if err != nil {
+			return nil, fmt.Errorf("规则集 %s 还没准备好,先在路由器上启动一次内核再试", tag)
+		}
+		sum := sha256.Sum256(data)
+		item := RuleSet{Tag: tag, SHA256: hex.EncodeToString(sum[:]), Size: len(data)}
+		if withData && !geodata.ValidTag(tag) {
+			item.Data = base64.StdEncoding.EncodeToString(data)
+		}
+		out = append(out, item)
+	}
+	return out, nil
 }
 
-func (s *Service) sealConfig(ctx context.Context, is Issue, importCode string) (Envelope, int64, error) {
+// backgroundMeta 是面板背景的元数据(没有背景时是 null,与上游 panelBackgroundMeta 一致)。
+func (s *Service) backgroundMeta(ctx context.Context) any {
+	id, err := s.RouterID(ctx)
+	if err != nil {
+		return nil
+	}
+	img, err := s.PublicBackground(ctx, id)
+	if err != nil {
+		return nil
+	}
+	return map[string]any{"version": img.Version}
+}
+
+// fingerprintOf 是「内容一变就变」的指纹:App 比它决定要不要重载内核。
+// 只算进内核的东西加 view / source;规则集只取 tag + 摘要。对齐上游 buildClientBundle。
+func fingerprintOf(b ClientBundle) string {
+	sets := make([]any, len(b.RuleSets))
+	for i, r := range b.RuleSets {
+		sets[i] = []any{r.Tag, r.SHA256}
+	}
+	body := map[string]any{
+		"config": b.Config, "flags": b.Flags, "ruleFiles": b.RuleFiles, "directTag": b.DirectTag,
+		"failover": b.Failover, "view": b.View, "source": b.Source, "ruleSets": sets,
+	}
+	raw, err := json.Marshal(body)
+	if err != nil {
+		return ""
+	}
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])[:16]
+}
+
+func firstLAN(addrs []string) string {
+	for _, a := range addrs {
+		if a != "" && !strings.Contains(a, ":") {
+			return a
+		}
+	}
+	if len(addrs) > 0 {
+		return addrs[0]
+	}
+	return ""
+}
+
+func (s *Service) sealConfig(ctx context.Context, is Issue, importCode string, withData bool) (Envelope, error) {
 	release, err := s.acquireSeal(ctx)
 	if err != nil {
-		return Envelope{}, 0, err
+		return Envelope{}, err
 	}
 	defer release()
-	plain, now, err := s.plainConfig(ctx, is, importCode)
+	b, err := s.clientBundle(ctx, importCode, withData)
 	if err != nil {
-		return Envelope{}, 0, err
+		return Envelope{}, err
+	}
+	plain, err := json.Marshal(b)
+	if err != nil {
+		return Envelope{}, fmt.Errorf("编码配置失败: %w", err)
 	}
 	iter := s.kdfIter()
 	env, err := seal(is.PairCode, iter, plain, s.Rand)
 	if err != nil {
-		return Envelope{}, 0, fmt.Errorf("封包失败: %w", err)
+		return Envelope{}, fmt.Errorf("封包失败: %w", err)
 	}
 	if salt, err := b64.DecodeString(env.KDF.Salt); err == nil {
 		_, _ = s.keys.get(is.PairCode, salt, iter)
 	}
-	return env, now, nil
+	return env, nil
 }
 
 // ImportCode 拼本地分流的导入码,字段顺序和写法与前端 helper/clientAppCode.ts 的 buildClientImportCode 一致:
-// openbox://import?v=2&r=路由器ID&n=路由器名&lan=…&port=…[&pub=…]&p=nonce,各值按 encodeURIComponent 转义。
-func ImportCode(routerID, routerName, lan string, port int, publicBase, nonce string) string {
-	q := [][2]string{{"v", "2"}, {"r", routerID}, {"n", routerName}, {"lan", lan}, {"port", strconv.Itoa(port)}}
+// openbox://import?v=1&r=路由器ID&n=路由器名&lan=…&port=…[&pub=…]&t=token&k=密钥,各值按 encodeURIComponent 转义。
+//
+// v=1 且带 t / k 是对齐上游 v0.1.462 的码:App 拿 token 到 /client/v1/:routerId/config/:token 取配置、
+// 用密钥解密,之后还能再同步。旧实现是 v=2 加 p=nonce(只能当离线快照用)。
+func ImportCode(routerID, routerName, lan string, port int, publicBase, token, key string) string {
+	q := [][2]string{{"v", "1"}, {"r", routerID}, {"n", routerName}, {"lan", lan}, {"port", strconv.Itoa(port)}}
 	if publicBase != "" {
 		q = append(q, [2]string{"pub", publicBase})
 	}
-	q = append(q, [2]string{"p", nonce})
+	q = append(q, [2]string{"t", token}, [2]string{"k", key})
 	parts := make([]string, len(q))
 	for i, kv := range q {
 		parts[i] = kv[0] + "=" + escapeComponent(kv[1])

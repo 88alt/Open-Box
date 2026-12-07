@@ -36,6 +36,14 @@ func TestPublicSyncBypassesLoginButAPIDoesNot(t *testing.T) {
 		LAN:       func() ([]string, []string) { return []string{"192.168.5.1"}, []string{"192.168.5.0/24"} },
 		PanelPort: 3036,
 		KDFIter:   1000,
+		// 这里只验路由与鉴权,配置怎么算由 internal/clientbuild 的测试管
+		BuildClient: func(context.Context) (*clientapp.ClientBuilt, error) {
+			return &clientapp.ClientBuilt{
+				Config: map[string]any{"outbounds": []any{}}, RuleFiles: map[string]any{},
+				Source: map[string]any{"engineVersion": 2}, View: map[string]any{},
+				DirectTag: "direct",
+			}, nil
+		},
 	}
 	mux := http.NewServeMux()
 	Register(mux, Deps{Service: svc, Config: svc, File: svc, Sync: svc, Pair: svc, Share: svc})

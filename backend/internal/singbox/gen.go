@@ -147,6 +147,9 @@ type Built struct {
 	BypassPlan any `json:"nativeBypassPlan"`
 	// FakeIPPools 是此刻生效的 FakeIP 占位池(core 按档案算好;旧版本没有时退回上游的两个固定值)。
 	FakeIPPools []string `json:"fakeIpPools"`
+	// Builtin 是内置直连 / 拒绝两组的名字(core 算的)。客户端模板要用它给出 bundle 的 directTag
+	// (上游 v0.1.462 的 builtinTags(groups).direct 同位物)。
+	Builtin BuiltinTags `json:"builtin"`
 	// Bypass 是上面那份计划解码、扣完地址之后的结论,由部署流程用随包规则库算出来(Files.ResolveBypass)。
 	Bypass        *entrybypass.EntryBypass `json:"-"`
 	NodeCount     int                      `json:"-"`
@@ -420,7 +423,7 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		return nil, err
 	}
 	b := &Built{DNSRuleOwners: res.DNSRuleOwners, DirectHosts: res.DirectHosts, Failover: res.Failover, FlipFlags: res.FlipFlags,
-		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools,
+		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools, Builtin: res.Builtin,
 		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config),
 		Nodes: nodes, Subscriptions: subList}
 	if err := json.Unmarshal(res.Config, &b.Config); err != nil {

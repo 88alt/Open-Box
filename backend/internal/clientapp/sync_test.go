@@ -41,8 +41,9 @@ func TestSyncSuccessOpensAndRecordsLastSync(t *testing.T) {
 	if err != nil {
 		t.Fatalf("配对码应能解开: %v", err)
 	}
-	var p payload
-	if err := json.Unmarshal(plain, &p); err != nil || p.Kind != "client-config" || len(p.ShareRegions) != 3 {
+	var p ClientBundle
+	if err := json.Unmarshal(plain, &p); err != nil || p.Format != ClientBundleFormat || p.Version != ClientBundleVersion ||
+		p.Config == nil || p.ImportCode != "" {
 		t.Fatalf("明文: %v %+v", err, p)
 	}
 	after, _ := s.ClientConfig(ctx)

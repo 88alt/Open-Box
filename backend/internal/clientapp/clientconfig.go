@@ -50,6 +50,9 @@ func (s *Service) ClientConfigEnabled() (bool, error) {
 }
 
 // Issue 是 GET /api/openbox/client-config 的响应,字段与前端 OpenboxClientConfigIssue 一一对应。
+// Token / Key / Device 是「统一的那一个码」用的凭据(对齐上游 v0.1.462 的 issued):码里带 token + 密钥,
+// App 拿 token 到 /client/v1/:routerId/config/:token 取配置、用密钥解密,之后还能再同步。
+// 它们和配对码一样是凭据:只回给已登录的面板,响应带 no-store。
 type Issue struct {
 	Enabled      bool     `json:"enabled"`
 	PairCode     string   `json:"pairCode"`
@@ -59,6 +62,18 @@ type Issue struct {
 	RouterName   string   `json:"routerName"`
 	LanAddresses []string `json:"lanAddresses"`
 	PanelPort    int      `json:"panelPort"`
+	Token        string   `json:"token"`
+	Key          string   `json:"key"`
+	Device       Device   `json:"device"`
+}
+
+// Device 是界面上要看的设备信息(不带 token 和密钥)。
+type Device struct {
+	ID           string `json:"id"`
+	Name         string `json:"name"`
+	CreatedAt    int64  `json:"createdAt"`
+	LastSyncAt   int64  `json:"lastSyncAt"`
+	LastSyncFrom string `json:"lastSyncFrom"`
 }
 
 // ClientConfig 返回当前状态。第一次读时生成配对码和 nonce 并保存。
@@ -170,6 +185,23 @@ func (s *Service) configChange(ctx context.Context, mutate func(*configState) er
 		Enabled: enabled, PairCode: c.PairCode, Nonce: c.Nonce, LastSyncAt: c.LastSyncAt,
 		RouterID: info.RouterID, RouterName: info.RouterName, LanAddresses: info.LanAddresses, PanelPort: info.PanelPort,
 	}, nil
+}
+
+// Issued 是面板「本地分流」卡片要的整份:在 ClientConfig 之上再带上统一的那套凭据(token / 密钥 / 设备),
+// 对齐上游 v0.1.462 的 issued。只有登录后的 GET /client-config 用它 —— 公开接口那边认设备,
+// 不能顺手把别的设备收掉。
+func (s *Service) Issued(ctx context.Context) (Issue, error) {
+	is, err := s.ClientConfig(ctx)
+	if err != nil {
+		return Issue{}, err
+	}
+	dev, err := s.unifiedDevice(ctx)
+	if err != nil {
+		return Issue{}, err
+	}
+	is.Token, is.Key = dev.Token, dev.Key
+	is.Device = Device{ID: dev.ID, Name: dev.Name, CreatedAt: dev.CreatedAt, LastSyncAt: dev.LastSyncAt, LastSyncFrom: dev.LastSyncFrom}
+	return is, nil
 }
 
 func validPairCode(s string) bool {

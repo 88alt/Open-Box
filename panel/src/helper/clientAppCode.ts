@@ -1,10 +1,12 @@
 // Open-Box App(手机 / 电脑)的「码」:面板拼出来,App 扫码 / 点链接 / 导入文件后解析。
 // 这是和 App 之间的约定,格式不能随意改(App 认不出就配不上对)。参数顺序和字段名对照上游面板 v0.1.359 的构建产物。
 //
-// 两种码,都是 openbox:// 开头、各字段 encodeURIComponent 后用 & 连接(码里不带凭据,
-// App 导入时要再输入「配对码」才能解开):
-//   import  本地分流(客户端配置):openbox://import?v=2&r=路由器ID&n=路由器名&lan=…&port=…[&pub=…]&p=nonce
+// 两种码,都是 openbox:// 开头、各字段 encodeURIComponent 后用 & 连接:
+//   import  本地分流(客户端配置):openbox://import?v=1&r=路由器ID&n=路由器名&lan=…&port=…[&pub=…]&t=token&k=密钥
 //   share   共享网络服务器:       openbox://share?v=3&r=…&n=…&lan=…&port=…[&pub=…]&g=代数&sid=服务器ID
+// import 的 v=1 + t/k 对齐上游 v0.1.462:码里带 token 和 32 字节密钥,App 扫码后到
+// /client/v1/:routerId/config/:token 取配置(内容用密钥 AES-256-GCM 加密),之后还能再同步。
+// 旧实现是 v=2 加 p=nonce(只能当离线快照用,拿不到 token 就没法在线同步)。
 // share 的 v=3 是低密度码:不再把密文(s)和服务器名(nm)塞进码里,码短了,二维码的格子少、扫起来容易,
 // 服务器名再长也不影响。App 扫到后用 sid + 代数 + 配对码,经路由器面板取回节点配置,所以首次导入需能访问路由器面板。
 // 代数 g 是 16 位小写十六进制(POST /api/openbox/client-app/share-codes 返回),不是这个格式就不出码。
@@ -38,9 +40,16 @@ const head = (router: AppCodeRouter): [string, string | number][] => [
   ...where(router),
 ]
 
-// 本地分流的码。nonce 不是凭据(没有配对码解不开配置),但也别随手发出去
-export const buildClientImportCode = (router: AppCodeRouter & { nonce: string }) =>
-  `openbox://import?${query([...head(router), ['p', router.nonce]])}`
+// 本地分流的码(v=1)。token 和密钥是凭据:码泄露等于配置泄露(面板按 no-store 回,别随手发出去)
+export const buildClientImportCode = (router: AppCodeRouter & { token: string; key: string }) =>
+  `openbox://import?${query([
+    ['v', '1'],
+    ['r', router.routerId],
+    ['n', router.routerName],
+    ...where(router),
+    ['t', router.token],
+    ['k', router.key],
+  ])}`
 
 // 共享网络服务器的码(v=3 低密度)。seal 是服务端给的代数;代数不合格式、没有路由器 ID 或服务器 ID 时回空串
 const GEN_RE = /^[0-9a-f]{16}$/

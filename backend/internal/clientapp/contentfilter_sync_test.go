@@ -46,11 +46,11 @@ func TestExportCarriesContentFilterSnapshot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	var p payload
+	var p ClientBundle
 	if err := json.Unmarshal(plain, &p); err != nil {
 		t.Fatal(err)
 	}
-	if p.V != 1 || p.Kind != "client-config" || len(p.ShareRegions) != 3 {
+	if p.Format != ClientBundleFormat || p.Version != ClientBundleVersion || p.Config == nil {
 		t.Fatalf("原有内容不该变: %+v", p)
 	}
 	cf := p.ContentFilter

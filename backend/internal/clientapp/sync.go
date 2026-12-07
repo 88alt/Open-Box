@@ -72,10 +72,11 @@ func (s *Service) Sync(ctx context.Context, nonce, ip string) (SyncResult, error
 	if err != nil {
 		return SyncResult{}, err
 	}
-	env, now, err := s.sealConfig(ctx, is, "")
+	env, err := s.sealConfig(ctx, is, "", false)
 	if err != nil {
 		return SyncResult{}, err
 	}
+	now := s.now().UnixMilli()
 	// 只在配对码没被换掉的前提下记下同步时刻(换码时 lastSyncAt 清零,不能被迟到的同步写回去)
 	err = s.Store.Update(stateFile, &st, func() error {
 		if st.Config == nil || st.Config.Nonce != is.Nonce {

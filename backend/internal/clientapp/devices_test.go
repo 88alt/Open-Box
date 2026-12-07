@@ -104,3 +104,64 @@ func TestPairDeriveMatchesUpstreamParams(t *testing.T) {
 		t.Fatal("derive mismatch")
 	}
 }
+
+// 「统一的那一个码」:第一次读就发一套 token + 密钥并落库,之后每次读都是同一套(码固定),
+// 库里多余的设备收成一条;老记录只存了摘要、拿不回原码的,换成新的一套。
+func TestIssuedKeepsOneUnifiedCredential(t *testing.T) {
+	s := fileSvc(t)
+	ctx := context.Background()
+	a, err := s.Issued(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !validToken(a.Token) || len(a.Key) != 43 || a.Device.ID == "" {
+		t.Fatalf("应发一套凭据: %+v", a)
+	}
+	b, err := s.Issued(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Token != a.Token || b.Key != a.Key || b.Device.ID != a.Device.ID {
+		t.Fatalf("码要固定: %+v vs %+v", a, b)
+	}
+	// 老记录(没有 token 明文)会被换掉
+	var st state
+	if err := s.Store.Update(stateFile, &st, func() error {
+		st.Devices = []*device{
+			{ID: "old", TokenHash: sha256Hex("0123456789abcdef0123456789abcdef0123456789abcdef"), Key: a.Key, CreatedAt: 1},
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	c, err := s.Issued(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !validToken(c.Token) || c.Token == a.Token {
+		t.Fatalf("老记录拿不回原码,应重发: %+v", c)
+	}
+	if _, err := s.Store.Load(stateFile, &st); err != nil {
+		t.Fatal(err)
+	}
+	if len(st.Devices) != 1 || st.Devices[0].Token != c.Token {
+		t.Fatalf("库里应只剩这一条: %+v", st.Devices)
+	}
+}
+
+// 同步开关与配对码不该因为读「统一凭据」被动过。
+func TestIssuedKeepsPairCode(t *testing.T) {
+	s := fileSvc(t)
+	ctx := context.Background()
+	before, err := s.ClientConfig(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Issued(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.PairCode != before.PairCode || got.Nonce != before.Nonce || !got.Enabled {
+		t.Fatalf("配对码 / 开关不该变: %+v vs %+v", before, got)
+	}
+}

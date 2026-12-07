@@ -42,6 +42,20 @@ type state struct {
 	Devices []*device `json:"clientDevices,omitempty"`
 }
 
+// ClientBuilt 是「客户端那一份内核配置」及其附带信息,字段与 internal/clientbuild.Built 一一对应。
+// 这里单独定义是为了不引 clientbuild(它引 singbox,而 profile 的测试又引本包,会成环)。
+type ClientBuilt struct {
+	Config    map[string]any
+	Flags     []any
+	RuleSets  []string
+	RuleFiles map[string]any
+	DirectTag string
+	Failover  any
+	Source    map[string]any
+	View      map[string]any
+	Kernel    string
+}
+
 // ServerInfo 是档案里的路由器标识(serverInfo),四个字段都可以空。原样回给前端。
 type ServerInfo struct {
 	Name    string `json:"name,omitempty"`
@@ -107,6 +121,11 @@ type Service struct {
 	// App 经 config/:token/rule-set/:tag 取规则集文件时按这两处找;空 = 对应的一类回 404。
 	GeoDir     string
 	RulesetDir string
+	// BuildClient 生成客户端那一份内核配置(config / flags / ruleFiles / directTag / failover / source / view),
+	// 由 internal/clientbuild 实现。nil = 导出与公开同步接口回 503(纯前端联调、单元测试)。
+	BuildClient func(ctx context.Context) (*ClientBuilt, error)
+	// Version 是面板 / 后端的版本号,写进 bundle 的 router.openboxVersion。
+	Version string
 
 	// UpdateServer 在档案里原子地改一台共享服务器:读出 id 对应的那一台(副本)交给 change 修改再写回,没有这台回 ErrServerNotFound
 	// (profile.Service.UpdateServer 的包装,把它的错误换成本包的)。nil = 不支持,share-codes/{x}/rotate 回 503。

@@ -167,7 +167,7 @@ export const saveServerInfo = (serverInfo: OpenboxServerInfo) => saveProfile({ s
 export interface OpenboxClientConfigIssue {
   // 同步开关(电源图标)。关着时 App 用的公开接口一律回 403 { error: 'disabled' }
   enabled: boolean
-  // 配对码:App 导入码时要输入,服务端用它派生密钥。属于凭据,不要写日志
+  // 配对码:导出文件用它派生密钥。属于凭据,不要写日志
   pairCode: string
   nonce: string
   // 最后一次被 App 同步的时刻(毫秒),从没同步过是 0
@@ -176,6 +176,20 @@ export interface OpenboxClientConfigIssue {
   routerName: string
   lanAddresses: string[]
   panelPort: number
+  // 统一的那一个码用的凭据(对齐上游 v0.1.462):码里带 token + 密钥,App 拿 token 到
+  // /client/v1/:routerId/config/:token 取配置、用密钥解密,之后还能再同步。属于凭据,不要写日志
+  token: string
+  key: string
+  device: OpenboxClientDevice
+}
+
+// 界面上要看的设备信息(不带 token 和密钥)
+export interface OpenboxClientDevice {
+  id: string
+  name: string
+  createdAt: number
+  lastSyncAt: number
+  lastSyncFrom: string
 }
 
 export const fetchClientConfig = () =>

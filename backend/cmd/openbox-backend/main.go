@@ -66,6 +66,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/bandwidth"
 	"github.com/timeflysoon/Open-Box/backend/internal/cleanup"
 	"github.com/timeflysoon/Open-Box/backend/internal/clientapp"
+	"github.com/timeflysoon/Open-Box/backend/internal/clientbuild"
 	"github.com/timeflysoon/Open-Box/backend/internal/conntrack"
 	"github.com/timeflysoon/Open-Box/backend/internal/contentfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/controllerproxy"
@@ -704,8 +705,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	backupapi.Register(srv.Mux(), backupapi.Deps{Exporter: backupSvc, Importer: backupSvc})
 	var genCore singbox.Caller
+	var coreClient *core.Client
 	if core.Available(cfg.Core) {
-		genCore = core.New(cfg.Core)
+		coreClient = core.New(cfg.Core)
+		genCore = coreClient
 	}
 	gen := singbox.NewGenerator(genCore, st, profileSvc, groupsSvc, subsSvc,
 		singbox.System{
@@ -2134,6 +2137,70 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Store: st, GeoDir: cfg.GeoDir, RulesetDir: filepath.Join(cfg.DataDir, "rules"), Profile: profileSvc.Get, LAN: system.LAN, PanelPort: clientapp.PortOf(cfg.Listen),
 		ContentFilter:      func(ctx context.Context) (contentfilter.Snapshot, error) { return contentFilterSvc.Snapshot(ctx, 0) },
 		ContentFilterBuilt: func(ctx context.Context) (*contentfilter.Built, error) { return contentFilterSvc.BuiltSnapshot(ctx, 0) },
+		// 客户端那一份内核配置(config / flags / ruleFiles / directTag / failover / source / view):
+		// 用部署同一个生成器 + 客户端补丁生成,再改写成客户端模板(见 internal/clientbuild)。
+		BuildClient: func(ctx context.Context) (*clientapp.ClientBuilt, error) {
+			b, err := (&clientbuild.Builder{
+				Gen:      gen,
+				Profiles: profileSvc.Get,
+				Groups:   groupsSvc.Groups,
+				Catalog:  subsSvc.Catalog,
+				Selections: func(ctx context.Context) map[string]any {
+					if k, err := kernelOf(); err != nil || (k != "" && k != "sing-box") {
+						return nil
+					}
+					sel, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
+					if err != nil {
+						return nil
+					}
+					return sel
+				},
+				Normalize: func(ctx context.Context, routing map[string]any) (clientbuild.Routing, error) {
+					var out clientbuild.Routing
+					if coreClient == nil {
+						return out, nil
+					}
+					if err := coreClient.CallInto(ctx, "normalizeRouting", []any{routing}, &out); err != nil {
+						return clientbuild.Routing{}, err
+					}
+					return out, nil
+				},
+				// 规则集链接的形状:按磁盘上已经编好的 list-<hash>*.srs 判断,不现拉网络
+				RuleLists: func(ctx context.Context) (map[string]singbox.ListShape, error) {
+					prof, err := profileSvc.Get(ctx)
+					if err != nil {
+						return nil, err
+					}
+					dir := filepath.Join(cfg.DataDir, "rules")
+					out := map[string]singbox.ListShape{}
+					for _, u := range singbox.CollectRuleURLs(prof["routing"]) {
+						tag := policyentries.ListTagForURL(strings.TrimSpace(u))
+						if tag == "" {
+							continue
+						}
+						_, dErr := os.Stat(filepath.Join(dir, tag+".srs"))
+						_, iErr := os.Stat(filepath.Join(dir, tag+"-ip.srs"))
+						out[tag] = singbox.ListShape{Domain: dErr == nil, IP: iErr == nil}
+					}
+					return out, nil
+				},
+				Kernel:     func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
+				GeoDir:     cfg.GeoDir,
+				RulesetDir: filepath.Join(cfg.DataDir, "rules"),
+			}).Build(ctx)
+			if err != nil {
+				return nil, err
+			}
+			flags := make([]any, len(b.Flags))
+			for i, f := range b.Flags {
+				flags[i] = f
+			}
+			return &clientapp.ClientBuilt{
+				Config: b.Config, Flags: flags, RuleSets: b.RuleSets, RuleFiles: b.RuleFiles,
+				DirectTag: b.DirectTag, Failover: b.Failover, Source: b.Source, View: b.View, Kernel: b.Kernel,
+			}, nil
+		},
+		Version: version,
 		// 共享服务器换配对码:密码在档案里原子地换(读改写在档案的存储锁里),再走部署让新密码生效;部署和面板的「部署」共用同一份「最近一次部署」记录
 		UpdateServer: func(ctx context.Context, id string, change func(map[string]any) error) (map[string]any, error) {
 			out, err := profileSvc.UpdateServer(ctx, id, change)
