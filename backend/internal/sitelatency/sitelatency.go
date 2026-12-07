@@ -41,7 +41,10 @@ const (
 
 	maxURLLen   = 2048
 	maxBodyRead = 1 << 20 // 响应正文最多读 1 MiB 就不读了(读不完这条连接就不能复用)
-	chainSep    = " → "
+	// secondRoundCap 是第二次请求最多再等这么久(上游 SECOND_ROUND_MS = 2000):
+	// 对端答完第一次就关连接、不理第二个请求时,等满这个时间就用第一次的耗时,不能拖到整轮超时。
+	secondRoundCap = 2 * time.Second
+	chainSep       = " → "
 )
 
 var idRe = regexp.MustCompile(`^[a-z0-9-]{1,32}$`)
@@ -253,8 +256,8 @@ func (s *Service) measure(ctx context.Context, site Site) *probe {
 		Transport:     p.tr,
 		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 	}
-	do := func() (time.Duration, error) {
-		cctx, cancel := context.WithTimeout(ctx, s.timeout())
+	do := func(limit time.Duration) (time.Duration, error) {
+		cctx, cancel := context.WithTimeout(ctx, limit)
 		defer cancel()
 		req, err := http.NewRequestWithContext(cctx, http.MethodGet, strings.TrimSpace(site.URL), nil)
 		if err != nil {
@@ -273,7 +276,7 @@ func (s *Service) measure(ctx context.Context, site Site) *probe {
 		return took, nil
 	}
 
-	open, err := do()
+	open, err := do(s.timeout())
 	if err != nil {
 		msg := s.describe(err)
 		p.res.Error = &msg
@@ -281,8 +284,9 @@ func (s *Service) measure(ctx context.Context, site Site) *probe {
 	}
 	openMS := ms(open)
 	p.res.OpenMS = &openMS
-	// 第二次请求:连接复用时才是「连接建好之后的往返」;复用不了(服务器关了连接、正文太大)就用第一次的耗时
-	second, err := do()
+	// 第二次请求:连接复用时才是「连接建好之后的往返」;复用不了(服务器关了连接、正文太大)就用第一次的耗时。
+	// 最多等 secondRoundCap,不占满整轮超时。
+	second, err := do(min(s.timeout(), secondRoundCap))
 	if err == nil {
 		v := ms(second)
 		p.res.MS = &v

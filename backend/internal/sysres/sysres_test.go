@@ -232,3 +232,109 @@ func TestOpenboxMemoryFollowsKernel(t *testing.T) {
 		t.Fatalf("sing-box 下 Open-Box 常驻内存: %+v", snap.Memory)
 	}
 }
+
+// steal 是虚拟化宿主借走的时间,不算本机负载(上游 CalcCPUUsage 扣的是 idle + iowait + steal)。
+// 这一次采样:总量 +1100,idle 900、steal 100 → 只有 100 是真正在干活 → 9.1%(不扣 steal 会算成 18.2%)。
+func TestCPUUsageExcludesSteal(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "stat", "cpu  0 0 0 1000 0 0 0 0 0 0\ncpu0 0 0 0 1000 0 0 0 0 0 0\n")
+	write(t, dir, "meminfo", meminfo)
+	now := time.UnixMilli(1_700_000_000_000)
+	s := &Service{ProcDir: dir, Now: func() time.Time { return now }}
+	s.Sleep = func(context.Context, time.Duration) {
+		write(t, dir, "stat", "cpu  100 0 0 1900 0 0 0 100 0 0\ncpu0 100 0 0 1900 0 0 0 100 0 0\n")
+		now = now.Add(time.Second)
+	}
+	snap, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap.CPU.Usage != 9.1 {
+		t.Fatalf("steal 应该不算负载,总使用率: %v", snap.CPU.Usage)
+	}
+}
+
+// 起了后台采样之后,请求拿的是缓存:10 秒内即使 /proc 变了也照样给上一次的结果(上游 snapshot 的 10 秒判定);
+// 过了 10 秒才重算。
+func TestSnapshotServedFromCache(t *testing.T) {
+	s, dir, now := fixture(t)
+	s.serveCache = true // 等价于 Start 之后的状态(这里不真的起 goroutine)
+	first, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	write(t, dir, "stat", "cpu  1 0 1 1 0 0 0 0 0 0\n")
+	*now = now.Add(time.Second)
+	again, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.CPU.Usage != first.CPU.Usage || again.At != first.At {
+		t.Fatalf("10 秒内应该给缓存:first=%+v again=%+v", first.CPU, again.CPU)
+	}
+	*now = now.Add(11 * time.Second)
+	later, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if later.At == first.At {
+		t.Fatalf("超过 10 秒应该重算: %+v", later)
+	}
+}
+
+// 同名进程里,只有真的在跑本配置的才算进 Open-Box 常驻内存;check / format 这些一次性子命令不算。
+func TestOpenboxMemorySkipsOneShotCommands(t *testing.T) {
+	s, dir, _ := fixture(t)
+	write(t, dir, "91/comm", "sing-box\n")
+	write(t, dir, "91/status", "Name:/tsing-box/nVmRSS:/t  40000 kB\n") // 部署时的 check 进程
+	write(t, dir, "91/cmdline", "sing-box\x00check\x00-c\x00/etc/openbox/config.json\x00")
+	write(t, dir, "77/cmdline", "sing-box\x00run\x00-c\x00/etc/openbox/config.json\x00")
+	s.ConfigFile = func() string { return "/etc/openbox/config.json" }
+	snap, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := snap.Memory; m == nil || m.Openbox == nil || *m.Openbox != 5000*1024 { // 后端自己 2000 + 正在跑的 3000
+		t.Fatalf("不该把 check 进程算进来: %+v", snap.Memory)
+	}
+	// 配置路径对不上(比如内核跑的是别的配置):同样不算
+	s.ConfigFile = func() string { return "/etc/openbox/other.json" }
+	s.mu.Lock()
+	s.hasRSS, s.hasPrev = false, false
+	s.mu.Unlock()
+	snap, err = s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := snap.Memory; m == nil || m.Openbox == nil || *m.Openbox != 2000*1024 {
+		t.Fatalf("路径对不上时只剩后端自己: %+v", snap.Memory)
+	}
+}
+
+// 邻居表 60 秒才重读一次(上游 identityIntervalMs),不必每个采样都去读 ARP / 跑 ip neigh。
+func TestNeighborsCached(t *testing.T) {
+	s, _, now := fixture(t)
+	calls := 0
+	s.Sources = func(context.Context) ([]string, error) { return []string{"192.168.1.10"}, nil }
+	s.Neighbors = func(context.Context) map[string]string {
+		calls++
+		return map[string]string{"192.168.1.10": "aa:aa"}
+	}
+	s.LocalAddrs = func() []netip.Addr { return nil }
+	for i := 0; i < 3; i++ {
+		if _, err := s.Snapshot(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		*now = now.Add(time.Second)
+	}
+	if calls != 1 {
+		t.Fatalf("60 秒内应该只读一次邻居表,实际 %d 次", calls)
+	}
+	*now = now.Add(61 * time.Second)
+	if _, err := s.Snapshot(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 2 {
+		t.Fatalf("过了 60 秒要重读一次,实际 %d 次", calls)
+	}
+}

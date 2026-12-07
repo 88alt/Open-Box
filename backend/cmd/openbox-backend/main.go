@@ -1672,13 +1672,30 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	updateapi.Register(srv.Mux(), updateapi.Deps{Service: updateSvc})
 
-	// 系统资源(概览页「硬件负载」、侧边栏卡片、概览的「活跃终端」):CPU / 内存读 /proc,活跃终端取内核连接的来源 IP 并按邻居表的 MAC 合并
-	// 邻居表也给 route-test 用:请求带 sourceIp 时按那台终端的 MAC 判断 source_mac_address
-	neighbors := sysres.Neighbors("/proc", system.ExecRunner)
+	// 系统资源(概览页「硬件负载」、侧边栏卡片、概览的「活跃终端」):CPU / 内存读 /proc,活跃终端取内核连接的来源 IP 并按 MAC 合并
+	// 邻居表也给 route-test 用:请求带 sourceIp 时按那台终端的 MAC 判断 source_mac_address。
+	// 除了 ARP / IPv6 邻居,再把 DHCP 租约里的「IP → MAC」并进来:上游的 ParseTerminalIdentities 就是这么三路合一的,
+	// 刚从邻居表过期掉、但租约还在的设备也能把 IPv4 / IPv6 认成同一台。
+	arpNeighbors := sysres.Neighbors("/proc", system.ExecRunner)
+	neighbors := func(ctx context.Context) map[string]string {
+		out := arpNeighbors(ctx)
+		for _, c := range system.ReadDHCPLeases(system.DHCPLeaseFiles, time.Now()) {
+			if c.IP == "" || c.MAC == "" {
+				continue
+			}
+			if _, ok := out[c.IP]; !ok {
+				out[c.IP] = strings.ToLower(c.MAC)
+			}
+		}
+		return out
+	}
 	// 虚拟终端的实例(sysres 要按它的 MAC 把测试用的假终端排掉,terminal-test 也用它)
 	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
 
-	sysresapi.Register(srv.Mux(), sysresapi.Deps{Service: &sysres.Service{
+	// 口径照上游的采集器:后台每秒采一次,请求拿缓存(CPU 使用率的窗口就是这 1 秒;按请求现算时窗口会变成
+	// 前端 2 秒的轮询间隔,尖峰被摊平一倍)。ConfigFile 让「Open-Box 常驻内存」只算真的在跑本配置的那个内核进程,
+	// 部署时顺手跑的 sing-box check / format 不算。
+	sysresSvc := &sysres.Service{
 		// 内核进程名跟着当前内核走:mihomo 下统计 mihomo 进程,不再只算后端自己
 		Kernel: func() string {
 			if k, err := kernelOf(); err == nil && k == system.KernelMihomo {
@@ -1686,6 +1703,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return "sing-box"
 		},
+		ConfigFile: func() string { return cfg.KernelConfigFile() },
 		Sources: func(ctx context.Context) ([]string, error) {
 			snap, err := kctl.Connections(ctx)
 			if err != nil {
@@ -1706,7 +1724,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return nil
 		},
-	}})
+	}
+	sysresapi.Register(srv.Mux(), sysresapi.Deps{Service: sysresSvc})
 
 	// route-test 判断「DNS 规则是不是旧的」要按档案的站点集认归属(core normalizeRouting 的 activePolicies / fallback)
 	var routePolicies func(ctx context.Context) ([]routetest.Policy, string, error)
@@ -2475,6 +2494,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		done := make(chan struct{})
 		go func() { defer close(done); nodeHistory.Collect(ctx, 0) }()
 		return func() { wait(); <-done }
+	}
+	// 再加一项:系统资源后台采样。上游是每秒采一次的常驻循环(CPU 使用率的窗口就是这 1 秒),
+	// 请求只读缓存;ctx 取消即退出,不用等它
+	withHistory := background
+	background = func(ctx context.Context) func() {
+		wait := func() {}
+		if withHistory != nil {
+			wait = withHistory(ctx)
+		}
+		sysresSvc.Start(ctx)
+		return wait
 	}
 	return srv, background, nil
 }
