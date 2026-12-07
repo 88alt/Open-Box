@@ -35,11 +35,6 @@ type FileService interface {
 	ExportFile(ctx context.Context, lan, publicBase string) (clientapp.Bundle, error)
 }
 
-// SyncService 是 App 公开同步接口要用的功能(*clientapp.Service 满足)。
-type SyncService interface {
-	Sync(ctx context.Context, nonce, ip string) (clientapp.SyncResult, error)
-}
-
 // PairService 是上游口径的 App 在线配对与按 token 拉配置(*clientapp.Service 满足)。
 type PairService interface {
 	PairGet(ctx context.Context, routerID string) (nonce string, err error)
@@ -70,12 +65,11 @@ type EgressService interface {
 	DetectEgressCountry(ctx context.Context) (clientapp.EgressCountry, error)
 }
 
-// Deps 是本分组的依赖。Config 为 nil 时 client-config* 回 503,File 为 nil 时 client-config/file 回 503,Sync 为 nil 时 /client/v1/config 回 503,Share 为 nil 时 share-codes(含 {id}/rotate)和 /client/v1/share 回 503,Egress 为 nil 时 egress-country 回 503。
+// Deps 是本分组的依赖。Config 为 nil 时 client-config* 回 503,File 为 nil 时 client-config/file 回 503,Share 为 nil 时 share-codes(含 {id}/rotate)和 /client/v1/share 回 503,Egress 为 nil 时 egress-country 回 503。
 type Deps struct {
 	Service Service
 	Config  ConfigService
 	File    FileService
-	Sync    SyncService
 	Pair    PairService
 	Share   ShareService
 	Egress  EgressService
@@ -101,10 +95,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/client-config/file", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodPost: d.configFile,
 	}))
-	// App 用的公开同步接口:路径在 /api/ 之外,不过登录鉴权(鉴权只拦 /api/),凭 nonce 访问。
-	mux.HandleFunc("/client/v1/config", httpx.Methods(map[string]http.HandlerFunc{
-		http.MethodGet: d.syncConfig,
-	}))
+	// App 用的公开接口:路径在 /api/ 之外,不过登录鉴权(鉴权只拦 /api/)。
 	mux.HandleFunc("/client/v1/share", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: d.shareGet,
 	}))
@@ -264,40 +255,6 @@ func (d Deps) configFile(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, b)
 }
 
-// syncConfig 是 App 的公开同步接口:GET /client/v1/config?p=<nonce>(nonce 就是导入码里的 p)。
-// 同步开关关着 403 {error:"disabled"}(前端注释写明的约定);来源 IP 被限速 429 加 Retry-After;nonce 对不上 404;
-// nonce 对上了但启用的内容过滤规则超过同步上限 409 {error:"content filter too large"}(不截断,也不更新 lastSyncAt);
-// 成功 200 返回封包(没有配对码解不开)。取来源 IP 用连接对端地址,不信任 X-Forwarded-For(谁都能伪造)。
-// 响应一律 no-store;日志只记方法、路径和状态,query 里的 nonce 不进日志。
-func (d Deps) syncConfig(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
-	if d.Sync == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
-		return
-	}
-	res, err := d.Sync.Sync(r.Context(), r.URL.Query().Get("p"), peerIP(r))
-	if err != nil {
-		var le *clientapp.LimitedError
-		var tl *clientapp.ContentFilterTooLargeError
-		switch {
-		case errors.Is(err, clientapp.ErrDisabled):
-			httpx.Error(w, http.StatusForbidden, "disabled")
-		case errors.As(err, &le):
-			secs := int((le.After + time.Second - 1) / time.Second)
-			w.Header().Set("Retry-After", strconv.Itoa(max(secs, 1)))
-			httpx.Error(w, http.StatusTooManyRequests, le.Error())
-		case errors.Is(err, clientapp.ErrSyncNotFound):
-			httpx.Error(w, http.StatusNotFound, "not found")
-		case errors.As(err, &tl): // 已通过 nonce 才会走到这里;启用的内容过滤规则超过同步上限,不截断
-			httpx.Error(w, http.StatusConflict, "content filter too large")
-		default:
-			httpx.Error(w, http.StatusInternalServerError, "同步失败")
-		}
-		return
-	}
-	httpx.JSON(w, http.StatusOK, res)
-}
-
 // maxShareCodesBody 是 POST share-codes 的请求体上限:最多 64 台服务器、每条链接最多 4096 个字符(JSON 转义和多字节字符留足余量)。
 const maxShareCodesBody = 1 << 20
 
@@ -362,7 +319,7 @@ func (d Deps) shareRotate(w http.ResponseWriter, r *http.Request) {
 }
 
 // shareGet 是 App 取回共享服务器节点配置的公开接口:GET /client/v1/share?sid=<服务器 id>&g=<代数>(码里的 sid 和 g)。
-// 口径与 /client/v1/config 相同:同步开关关着 403 {error:"disabled"},来源 IP 被限速 429 加 Retry-After,
+// 同步开关关着 403 {error:"disabled"},来源 IP 被限速 429 加 Retry-After,
 // 服务器不存在 / 代数对不上 404,成功 200 返回封包(没有这台服务器的配对码解不开)。响应 no-store,日志不记 query。
 func (d Deps) shareGet(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)

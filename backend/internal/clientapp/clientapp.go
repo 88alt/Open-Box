@@ -1,7 +1,7 @@
 // Package clientapp 是「客户端 App」页面(手机 / 电脑 App 与路由器配合)在路由器这一侧的服务层。
 //
 // 本包只做前端类型(panel/src/api/clientApp.ts)能推出来的部分:路由器标识、局域网信息、地区分流、路由器名称。
-// App 自己的私有约定(配对码封包、App 用的公开同步接口)前端没有规定,这里不涉及,见 STATUS.md 对应条目。
+// App 自己的私有约定(配对码封包、App 按 token 取配置)前端没有规定,这里不涉及,见 STATUS.md 对应条目。
 // 自己的设计,没有参照上游。
 package clientapp
 
@@ -111,7 +111,7 @@ type Service struct {
 	Now func() time.Time
 	// KDFIter 是配对码封包的 PBKDF2 迭代次数,0 = DefaultSealIter(60 万次);只有测试会改小。
 	KDFIter int
-	// ContentFilter 取启用的内容过滤集合的快照(*contentfilter.Service.Snapshot 的包装),并进导出文件和公开同步接口共用的明文。
+	// ContentFilter 取启用的内容过滤集合的快照(*contentfilter.Service.Snapshot 的包装),并进导出文件与 App 按 token 取配置共用的明文。
 	// nil = 明文里不带 contentFilter 这一项;返回 *contentfilter.TooLargeError 时导出和同步如实报 *ContentFilterTooLargeError。
 	ContentFilter func(ctx context.Context) (contentfilter.Snapshot, error)
 	// ContentFilterBuilt 取合并文档(含 Body),给 token 子资源 .../content-filter/:hash;nil 时从 ContentFilter 重编码文档字段。
@@ -122,7 +122,7 @@ type Service struct {
 	GeoDir     string
 	RulesetDir string
 	// BuildClient 生成客户端那一份内核配置(config / flags / ruleFiles / directTag / failover / source / view),
-	// 由 internal/clientbuild 实现。nil = 导出与公开同步接口回 503(纯前端联调、单元测试)。
+	// 由 internal/clientbuild 实现。nil = 导出与 App 按 token 取配置回 503(纯前端联调、单元测试)。
 	BuildClient func(ctx context.Context) (*ClientBuilt, error)
 	// Version 是面板 / 后端的版本号,写进 bundle 的 router.openboxVersion。
 	Version string
@@ -134,7 +134,7 @@ type Service struct {
 	Deploy func(ctx context.Context) DeployResult
 
 	keys      keyCache    // 当前这一代配对码派生出的密钥,只在内存里
-	syncLimit syncLimiter // 公开同步接口按来源 IP 的失败限速
+	syncLimit syncLimiter // 公开取回接口(共享服务器 App 码)按来源 IP 的失败限速
 	sealOnce  sync.Once
 	sealSem   chan struct{} // 同一时刻最多几份封包在生成,见 acquireSeal
 

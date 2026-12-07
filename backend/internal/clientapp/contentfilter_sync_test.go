@@ -62,20 +62,6 @@ func TestExportCarriesContentFilterSnapshot(t *testing.T) {
 	}
 }
 
-func TestSyncCarriesSameContentFilterSnapshot(t *testing.T) {
-	s, is, _ := syncSvc(t)
-	s.ContentFilter = func(context.Context) (contentfilter.Snapshot, error) { return fakeSnapshot(), nil }
-	res, err := s.Sync(context.Background(), is.Nonce, "10.0.0.2")
-	if err != nil {
-		t.Fatal(err)
-	}
-	m := openPlain(t, res.Seal(), is)
-	var cf contentfilter.Snapshot
-	if err := json.Unmarshal(m["contentFilter"], &cf); err != nil || cf.SHA256 != "abc123" || len(cf.Sets) != 2 || cf.Sets[1].ID != "cf2" {
-		t.Fatalf("%v %+v", err, cf)
-	}
-}
-
 func TestPayloadEmptySnapshotIsEmptyArrayNotNull(t *testing.T) {
 	s := fileSvc(t)
 	s.ContentFilter = func(context.Context) (contentfilter.Snapshot, error) {

@@ -22,7 +22,7 @@ import (
 
 // POST /api/openbox/client-config/file:导出文件。把本地分流的配置用配对码封好,连同「导入码」一起给面板存成 .json。
 // 对齐上游 v0.1.462:外壳 open-box-client-sealed + PBKDF2 20 万次 + AES-GCM,里面封的是 open-box-client v2 的 bundle
-// (config / source / view … 与公开同步接口同一份);导入码按前端 helper/clientAppCode.ts 的字段顺序拼进二维码。
+// (config / source / view … 与 App 按 token 取配置同一份);导入码按前端 helper/clientAppCode.ts 的字段顺序拼进二维码。
 //
 // 导出不看同步开关:开关管的是 App 用的公开接口,文件是用户手动拿走的。
 // 导出文件等于凭据(配对码 4 位,文件被拿走后可离线爆破,20 万次 PBKDF2 只是拖慢),面板的响应是 no-store。
@@ -57,7 +57,7 @@ type Bundle struct {
 	Data    string       `json:"data"`
 }
 
-// Seal 方便测试与公开同步接口取同一份密文。
+// Seal 方便测试与 App 取配置共用同一份密文。
 func (b Bundle) Seal() Envelope { return Envelope{KDF: b.KDF, Data: b.Data} }
 
 // ClientRouter 是 bundle 里的路由器标识(上游 router: id / name / lan / panelPort / openboxVersion)。
@@ -77,14 +77,14 @@ type RuleSet struct {
 	Data   string `json:"data,omitempty"`
 }
 
-// ClientBundle 是封进文件 / 公开同步接口下发的明文,字段与上游 v0.1.462 的 bundle 一一对应。
+// ClientBundle 是封进文件 / App 按 token 取配置下发的明文,字段与上游 v0.1.462 的 bundle 一一对应。
 //
 // config / flags / ruleFiles / directTag / failover 是手机要跑的那份内核配置及附带文件;
 // source 是算出它的全部输入(App 本机刷新订阅后按同一套算法重算,并用来核对 config);
 // view 是 App「策略 / 节点 / 订阅」页签的展示信息(不进内核);
 // ruleSets 是 config 引用的本地规则集摘要(导出文件里连用户规则集的内容一起带上)。
 //
-// importCode 只有导出文件里有(面板界面把它原样放进二维码 / 复制链接),公开同步接口不带。
+// importCode 只有导出文件里有(面板界面把它原样放进二维码 / 复制链接),App 取配置不带。
 type ClientBundle struct {
 	Format      string       `json:"format"`
 	Version     int          `json:"version"`
@@ -168,7 +168,7 @@ func (s *Service) ExportFile(ctx context.Context, lan, publicBase string) (Bundl
 	}, nil
 }
 
-// clientBundle 生成此刻的客户端配置(App 导入后要用的整份)。导出文件和公开同步接口共用,只差 importCode 与
+// clientBundle 生成此刻的客户端配置(App 导入后要用的整份)。导出文件和 App 按 token 取配置共用,只差 importCode 与
 // 用户规则集的内容(withData)。importCode 非空时写进明文(导出文件需要;公开同步为空)。
 func (s *Service) clientBundle(ctx context.Context, importCode string, withData bool) (ClientBundle, error) {
 	if s.BuildClient == nil {
