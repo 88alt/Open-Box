@@ -478,6 +478,7 @@ import PasswordInput from '@/components/common/PasswordInput.vue'
 import BandwidthSettingsHelpDialog from '@/components/kernel/BandwidthSettingsHelpDialog.vue'
 import { ChevronDownIcon, PlusIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { debounce } from 'lodash'
+import { refreshServiceStatus } from '@/composables/kernelService'
 import { createDnsDraft, dnsDraftError, dnsDraftValue } from '@/helper/customDns'
 import { showNotification } from '@/helper/notification'
 import { prettyBytesHelper } from '@/helper/utils'
@@ -674,8 +675,11 @@ const setDirect = async (key: DirectKey, value: boolean) => {
     // 存下去之后内核用上没有:上游 v0.1.509 的三档提示 ——
     // 需要重启内核 = warning;内核热更新没成功 = warning 带原因;只落在档案里(内核没跑 / 还没部署) = 已保存;其余 = 已生效。
     const applied = res.applied
+    const skipped = applied?.skipped === 'not-running' || applied?.skipped === 'not-deployed'
     if (applied?.pendingRestart?.pending) {
       showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionSavedRestartRequired', type: 'alert-warning' })
+      // 「待重启」要马上出现在右上角,不等轮询(上游同一个分支里也是立刻重取一次服务状态)
+      void refreshServiceStatus().catch(() => {})
     } else if (applied && applied.ok === false && applied.message) {
       showNotification({
         key: 'subscription-direct-toggle',
@@ -683,7 +687,7 @@ const setDirect = async (key: DirectKey, value: boolean) => {
         type: 'alert-warning',
         params: { message: applied.message },
       })
-    } else if (applied?.skipped) {
+    } else if (skipped) {
       showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionDirectSaved', type: 'alert-success', timeout: 2200 })
     } else {
       showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionDirectApplied', type: 'alert-success', timeout: 2200 })
