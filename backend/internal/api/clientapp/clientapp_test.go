@@ -307,7 +307,6 @@ func TestClientConfigFileErrors(t *testing.T) {
 	}
 }
 
-
 // 上游 v0.1.462 没有 GET /client/v1/config?p=<nonce> 这个口,main 里的旧同步口已删除:
 // 现在落到 /client/v1/ 的回落处理,回 JSON 404,而不是 503 或 200。
 func TestOldSyncRouteRemoved(t *testing.T) {
