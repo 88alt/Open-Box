@@ -6,14 +6,8 @@
       <p class="text-base-content/60 text-xs leading-relaxed">{{ $t('shareAppCodesDescription') }}</p>
     </div>
 
-    <div
-      v-if="loading"
-      class="flex justify-center py-4"
-    >
-      <span class="loading loading-spinner loading-md" />
-    </div>
     <p
-      v-else-if="!rows.length"
+      v-if="!rows.length"
       class="text-base-content/50 text-xs"
     >
       {{ $t('shareAppCodesEmpty') }}
@@ -185,7 +179,7 @@ import {
   type OpenboxClientAppInfo,
   type OpenboxShareCodeSeal,
 } from '@/api/clientApp'
-import { fetchProfile, type OpenboxServer } from '@/api/openbox'
+import { type OpenboxServer } from '@/api/openbox'
 import PairCodeRotateConfirm from '@/components/clientapp/PairCodeRotateConfirm.vue'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
@@ -196,14 +190,14 @@ import { buildShareLink, isLocalAddress } from '@/helper/shareLink'
 import { ArrowPathIcon, ClipboardDocumentIcon, QrCodeIcon, ServerStackIcon } from '@heroicons/vue/24/outline'
 import { useElementSize } from '@vueuse/core'
 import QRCode from 'qrcode'
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-const props = defineProps<{ info: OpenboxClientAppInfo }>()
+const props = defineProps<{ info: OpenboxClientAppInfo; servers: OpenboxServer[] }>()
+// 换过配对码的服务器交回页面整条替换(对齐上游 ShareAppCodesCard 的 server-updated)
+const emit = defineEmits<{ (e: 'server-updated', server: OpenboxServer): void }>()
 
 type Row = { server: OpenboxServer; code: string; link: string; pairCode: string }
 
-const servers = ref<OpenboxServer[]>([])
-const loading = ref(true)
 const showQr = ref(false)
 const currentId = ref('')
 const qrDataUrl = ref('')
@@ -242,7 +236,7 @@ const router = computed(() => ({
 }))
 
 const rows = computed<Row[]>(() =>
-  servers.value.map((server) => {
+  props.servers.map((server) => {
     const link = buildShareLink(server) || ''
     const seal = seals.value[server.id]
     return {
@@ -260,7 +254,7 @@ let sealSeq = 0
 const loadSeals = async () => {
   const mine = ++sealSeq
   const links = Object.fromEntries(
-    servers.value.map((s) => [s.id, buildShareLink(s)] as const).filter(([, link]) => link),
+    props.servers.map((s) => [s.id, buildShareLink(s)] as const).filter(([, link]) => link),
   )
   if (!Object.keys(links).length) {
     seals.value = {}
@@ -273,7 +267,7 @@ const loadSeals = async () => {
     showNotification({ content: 'pairCodeLoadFailed', params: { message: errorMessage(error) }, type: 'alert-error' })
   }
 }
-watch(servers, loadSeals, { deep: true })
+watch(() => props.servers, loadSeals, { deep: true, immediate: true })
 
 // 更换这台服务器的配对码:密码一起换并立即应用。换完拿回来的服务器整条替换列表里的那条
 const rotate = async (server: OpenboxServer) => {
@@ -281,7 +275,7 @@ const rotate = async (server: OpenboxServer) => {
   rotatingId.value = server.id
   try {
     const r = await rotateShareCode(server.id)
-    servers.value = servers.value.map((s) => (s.id === r.server.id ? r.server : s))
+    emit('server-updated', r.server)
     showNotification(
       r.applied === 'failed'
         ? { content: 'pairCodeApplyFailed', params: { code: r.pairCode, message: r.message ?? '' }, type: 'alert-error' }
@@ -332,19 +326,4 @@ watch(
   },
   { immediate: true },
 )
-
-onMounted(async () => {
-  try {
-    const profile = await fetchProfile()
-    servers.value = profile.servers ?? []
-  } catch (error) {
-    showNotification({
-      content: 'clientConfigLoadFailed',
-      params: { message: error instanceof Error ? error.message : String(error) },
-      type: 'alert-error',
-    })
-  } finally {
-    loading.value = false
-  }
-})
 </script>

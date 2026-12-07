@@ -15,9 +15,13 @@
         <template v-else-if="info">
           <RouterIdentityCard :info="info" />
           <div class="card bg-base-100 border-base-300/60 overflow-hidden border">
-            <ShareRegionsList :info="info" @saved="load" />
+            <ShareRegionsList :info="info" @saved="loadInfo" />
             <div class="border-base-300/60 mx-[var(--app-card-space)] border-t" />
-            <ShareNodeCodesCard :info="info" />
+            <ShareNodeCodesCard
+              :info="info"
+              :servers="servers"
+              @server-updated="onServerUpdated"
+            />
           </div>
           <LocalRoutingCard :info="info" />
           <ContentFilterCard />
@@ -29,6 +33,7 @@
 
 <script setup lang="ts">
 import { fetchClientAppInfo, type OpenboxClientAppInfo } from '@/api/clientApp'
+import { fetchProfile, type OpenboxServer } from '@/api/openbox'
 import ContentFilterCard from '@/components/clientapp/ContentFilterCard.vue'
 import LocalRoutingCard from '@/components/clientapp/LocalRoutingCard.vue'
 import RouterIdentityCard from '@/components/clientapp/RouterIdentityCard.vue'
@@ -41,20 +46,46 @@ import { onMounted, ref } from 'vue'
 const { padding } = usePaddingForViews({ offsetTop: 0, offsetBottom: 0 })
 
 const info = ref<OpenboxClientAppInfo | null>(null)
+// 共享服务器列表来自档案(profile.servers),和上游 ClientAppsPage 一样在页面这一层取一次,
+// 再往下传给「节点分流」卡;卡片自己不再单独读档案。
+const servers = ref<OpenboxServer[]>([])
 const loading = ref(true)
 
-const load = async () => {
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
+// 只重读路由器信息(改地区分流后刷新用,和上游 ShareRegionsCard 的 saved 一致)
+const loadInfo = async () => {
   try {
     info.value = await fetchClientAppInfo()
   } catch (error) {
     showNotification({
       content: 'shareCodeInfoFailed',
-      params: { message: error instanceof Error ? error.message : String(error) },
+      params: { message: errorMessage(error) },
+      type: 'alert-error',
+    })
+  }
+}
+
+const load = async () => {
+  loading.value = true
+  try {
+    const [profile, appInfo] = await Promise.all([fetchProfile(), fetchClientAppInfo()])
+    servers.value = profile.servers ?? []
+    info.value = appInfo
+  } catch (error) {
+    showNotification({
+      content: 'routingLoadFailed',
+      params: { message: errorMessage(error) },
       type: 'alert-error',
     })
   } finally {
     loading.value = false
   }
+}
+
+// 换过配对码的那台服务器整条替换(和上游 server-updated 一致)
+const onServerUpdated = (server: OpenboxServer) => {
+  servers.value = servers.value.map((s) => (s.id === server.id ? server : s))
 }
 
 onMounted(load)
