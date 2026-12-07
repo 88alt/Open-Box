@@ -38,7 +38,8 @@ const (
 // Check 校验合并后的完整档案。只检查「已知字段」,未知字段原样放行。
 // 唯一会改动入参的是 traffic.keepMonths:超出 1~36 时夹到范围内(前端的约定),而不是报错。
 func Check(p map[string]any) error {
-	for _, k := range []string{"ipv6", "directForNodes", "directBypass", "rejectQuic"} {
+	// clientSystemDns:客户端直连 DNS 是否用当前网络(默认开,对齐上游 v0.1.509 的同名档案字段)
+	for _, k := range []string{"ipv6", "directForNodes", "directBypass", "rejectQuic", "clientSystemDns"} {
 		if err := wantBool(p, k, k); err != nil {
 			return err
 		}

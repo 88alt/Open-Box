@@ -60,6 +60,7 @@ import { findBrand } from '@/constant/brands'
 import { countryName, findCountry } from '@/constant/countries'
 import { iconSvgOf } from '@/helper/iconSvg'
 import { showNotification } from '@/helper/notification'
+import { DARK_THEME, theme } from '@/store/settings'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -70,8 +71,10 @@ const DAY = 24 * 3600 * 1000
 const DEFAULT_ICONS = ['brand:openbox', 'brand:openbox-light']
 
 const defaultName = computed(() => props.info.serverInfoDefaults.name || 'Open-Box')
-// 没选图标时 App 画 Open-Box 标志;占位处也显示它(main 里没有这个品牌图标就不显示)
-const defaultIcon = findBrand('brand:openbox') ? 'brand:openbox' : ''
+// 没选图标时 App 画 Open-Box 标志;占位处也显示它。暗色主题用浅色版,否则黑图标在深底上看不见
+const defaultIcon = computed(() =>
+  findBrand('brand:openbox') ? (theme.value === DARK_THEME ? 'brand:openbox-light' : 'brand:openbox') : '',
+)
 
 const form = reactive({
   name: props.info.serverInfo.name || defaultName.value,
@@ -79,9 +82,8 @@ const form = reactive({
   region: props.info.serverInfo.region || '',
 })
 
-// 最近一次保存成功的值:保存失败时退回它;iconSvg 只在图标没换时沿用
+// 最近一次保存成功的值:保存失败时退回它
 let last = { ...form }
-let lastSvg = props.info.serverInfo.iconSvg ?? ''
 
 const detected = ref(props.info.egressCountry?.country || '')
 const detecting = ref(false)
@@ -114,16 +116,17 @@ const detect = async (force: boolean) => {
 }
 
 let chain: Promise<void> = Promise.resolve()
+// 保存序号:只有最后一次保存的成败会提示 / 回滚,排队时被更新的保存取代就直接不发(对齐上游)
+let saveSeq = 0
 
-const doSave = async () => {
+const doSave = async (seq: number) => {
   const name = form.name.trim() || defaultName.value
   form.name = name
   const icon = form.icon.trim()
   const region = form.region.trim().toUpperCase()
   try {
-    // 图标本身要跟着一起交给 App(App 不带图标素材):换了图标就重新解析一份新的 SVG,
-    // 没换就沿用上次存下的那份,免得每次改名都重新拼一遍
-    const iconSvg = !icon ? '' : icon === last.icon ? lastSvg : await iconSvgOf(icon)
+    // 图标要跟着一起交给 App(App 不带图标素材):每次保存都重新解析一份 SVG
+    const iconSvg = icon ? await iconSvgOf(icon) : ''
     await saveServerInfo({
       name: name === defaultName.value ? '' : name,
       icon,
@@ -131,10 +134,11 @@ const doSave = async () => {
       region,
     })
     last = { name, icon, region }
-    lastSvg = iconSvg
+    if (seq !== saveSeq) return
     showNotification({ content: 'serverInfoSaved', type: 'alert-success' })
     if (!region && !detected.value) void detect(true)
   } catch (error) {
+    if (seq !== saveSeq) return
     Object.assign(form, last)
     showNotification({
       content: 'routingSaveFailed',
@@ -145,7 +149,8 @@ const doSave = async () => {
 }
 
 const save = () => {
-  chain = chain.then(doSave)
+  const seq = ++saveSeq
+  chain = chain.then(() => (seq === saveSeq ? doSave(seq) : undefined))
 }
 
 const onIcon = (value: string) => {

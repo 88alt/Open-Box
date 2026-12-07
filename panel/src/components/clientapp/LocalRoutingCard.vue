@@ -187,7 +187,7 @@
 </template>
 
 <script setup lang="ts">
-import { getConfigsAPI, patchConfigsAPI } from '@/api'
+import { fetchProfile, saveProfile } from '@/api/openbox'
 import {
   fetchClientConfig,
   fetchClientConfigFile,
@@ -226,10 +226,12 @@ const { t } = useI18n()
 const systemDns = ref(true)
 const systemDnsBusy = ref(true)
 
+// 开关存在档案里(profile.clientSystemDns,默认开),不是内核配置:它决定导给 App 的分组 DNS
+// 是「用手机此刻网络的系统 DNS」还是「路由器档案里的直连 DNS 上游」(后端 clientShareRegions)。
 onMounted(async () => {
   try {
-    const { data } = await getConfigsAPI()
-    systemDns.value = (data as unknown as Record<string, unknown>).clientSystemDns !== false
+    const profile = await fetchProfile()
+    systemDns.value = profile.clientSystemDns !== false
   } catch (error) {
     showNotification({
       content: 'clientConfigLoadFailed',
@@ -246,8 +248,8 @@ const setSystemDns = async (event: Event) => {
   const next = input.checked
   systemDnsBusy.value = true
   try {
-    await patchConfigsAPI({ clientSystemDns: next })
-    systemDns.value = next
+    const profile = await saveProfile({ clientSystemDns: next })
+    systemDns.value = profile.clientSystemDns !== false
   } catch (error) {
     input.checked = systemDns.value
     showNotification({

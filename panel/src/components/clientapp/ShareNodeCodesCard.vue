@@ -55,6 +55,7 @@
           type="button"
           class="btn btn-ghost btn-square btn-xs"
           :disabled="!r.code"
+          :aria-label="$t('shareCodeButton')"
           v-tip="$t('shareCodeButton')"
           @click="openQr(r)"
         >
@@ -64,6 +65,7 @@
           type="button"
           class="btn btn-ghost btn-square btn-xs"
           :disabled="!r.code"
+          :aria-label="$t('copyLink')"
           v-tip="$t('copyLink')"
           @click="copy(r.code)"
         >

@@ -339,6 +339,8 @@ export interface OpenboxProfile {
   bandwidth?: OpenboxBandwidthSettings
   // 节点评分权重(百分点,三项合计 100,可以为 0);没设置时是 40 / 30 / 30
   nodeScoreWeights?: OpenboxNodeScoreWeights
+  // 客户端直连 DNS 使用当前网络(默认开):关掉后导给 App 的分组 DNS 换成这里配置的直连上游
+  clientSystemDns?: boolean
   rulesetDir?: string
 }
 

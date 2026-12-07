@@ -28,6 +28,12 @@ const (
 
 	maxLanLen        = 253
 	maxPublicBaseLen = 2048
+
+	// profileFile 是档案的存储名(internal/profile 的 storeName)。这里只读 clientSystemDns 和 dns 两项,
+	// 不引 profile 包(它反过来引本包,会成环)。
+	profileFile = "profile"
+	// maxClientDNSExtras 与档案里直连备用上游的上限一致(每侧最多 3 个)。
+	maxClientDNSExtras = 3
 )
 
 // BundleRouter 是导出文件里的路由器标识。
@@ -158,13 +164,17 @@ func (s *Service) plainConfig(ctx context.Context, is Issue, importCode string) 
 		cf = &sn
 	}
 	now := s.now().UnixMilli()
+	regions, err := s.clientShareRegions(ctx, info.ShareRegions)
+	if err != nil {
+		return nil, 0, err
+	}
 	plain, err := json.Marshal(payload{
 		V: 1, Kind: "client-config", GeneratedAt: now,
 		Router: payloadRtr{
 			ID: info.RouterID, Name: info.RouterName, LanAddresses: info.LanAddresses,
 			LanSubnets: info.LanSubnets, PanelPort: info.PanelPort, ServerInfo: info.ServerInfo,
 		},
-		ShareRegions:  info.ShareRegions,
+		ShareRegions:  regions,
 		ContentFilter: cf,
 		ImportCode:    importCode,
 	})
@@ -172,6 +182,109 @@ func (s *Service) plainConfig(ctx context.Context, is Issue, importCode string) 
 		return nil, 0, fmt.Errorf("编码配置失败: %w", err)
 	}
 	return plain, now, nil
+}
+
+// clientShareRegions 按档案里的「客户端直连 DNS 使用当前网络」(clientSystemDns,默认开)处理各组 DNS。
+// 开着 = 各组的 "wan" 原样下发,App 用手机 / 电脑此刻网络的系统 DNS(上游 v0.1.509 把 dns-direct 换成
+// {type: local} 就是这个意思);关掉 = 把 "wan" 换成路由器档案里的直连 DNS 上游,离开局域网也能解析。
+func (s *Service) clientShareRegions(ctx context.Context, groups []Group) ([]Group, error) {
+	on, err := s.clientSystemDns()
+	if err != nil {
+		return nil, err
+	}
+	if on {
+		return groups, nil
+	}
+	return withRouterDirectDNS(groups, s.routerDirectDNS()), nil
+}
+
+// clientSystemDns 读档案开关。没设过 / 读不出来都按开着算,与上游「只有显式 false 才算关」一致。
+func (s *Service) clientSystemDns() (bool, error) {
+	var p struct {
+		ClientSystemDns *bool `json:"clientSystemDns"`
+	}
+	if _, err := s.Store.Load(profileFile, &p); err != nil {
+		return false, fmt.Errorf("读取客户端 DNS 开关失败: %w", err)
+	}
+	if p.ClientSystemDns == nil {
+		return true, nil
+	}
+	return *p.ClientSystemDns, nil
+}
+
+// routerDirectDNS 取档案里直连 DNS 的主上游加备用上游。"wan" 是路由器自己的上游 DNS,换不了,跳过。
+func (s *Service) routerDirectDNS() []DNSUpstream {
+	var p struct {
+		DNS struct {
+			Direct         string        `json:"direct"`
+			DirectProtocol string        `json:"directProtocol"`
+			DirectPort     int           `json:"directPort"`
+			DirectExtras   []DNSUpstream `json:"directExtras"`
+		} `json:"dns"`
+	}
+	if _, err := s.Store.Load(profileFile, &p); err != nil {
+		return nil
+	}
+	norm := func(u DNSUpstream) DNSUpstream {
+		if u.Protocol == "" {
+			u.Protocol = "udp"
+		}
+		if u.Port == 0 {
+			u.Port = 53
+		}
+		return u
+	}
+	var out []DNSUpstream
+	if d := p.DNS.Direct; d != "" && d != wanUpstream {
+		out = append(out, norm(DNSUpstream{Server: d, Protocol: p.DNS.DirectProtocol, Port: p.DNS.DirectPort}))
+	}
+	for _, e := range p.DNS.DirectExtras {
+		if e.Server == "" || e.Server == wanUpstream {
+			continue
+		}
+		if len(out) >= 1+maxClientDNSExtras {
+			break
+		}
+		out = append(out, norm(e))
+	}
+	return out
+}
+
+// withRouterDirectDNS 把每组里的 "wan" 换成路由器的直连上游:主上游换第一条,备用里的 "wan" 依次往后换。
+// 没有可换的上游(档案也没设)就原样返回,保持「用当前网络」。
+func withRouterDirectDNS(groups []Group, ups []DNSUpstream) []Group {
+	if len(ups) == 0 {
+		return groups
+	}
+	out := make([]Group, len(groups))
+	for i, g := range groups {
+		d := g.DNS
+		if d.Direct == wanUpstream {
+			d.Direct, d.DirectProtocol, d.DirectPort = ups[0].Server, ups[0].Protocol, ups[0].Port
+		}
+		rest := ups[1:]
+		extras := make([]DNSUpstream, 0, len(d.DirectExtras)+len(rest))
+		for _, e := range d.DirectExtras {
+			if e.Server != wanUpstream {
+				extras = append(extras, e)
+				continue
+			}
+			if len(rest) > 0 {
+				extras = append(extras, rest[0])
+				rest = rest[1:]
+			}
+		}
+		for _, u := range rest {
+			if len(extras) >= maxClientDNSExtras {
+				break
+			}
+			extras = append(extras, u)
+		}
+		d.DirectExtras = extras
+		g.DNS = d
+		out[i] = g
+	}
+	return out
 }
 
 func (s *Service) sealConfig(ctx context.Context, is Issue, importCode string) (Envelope, int64, error) {

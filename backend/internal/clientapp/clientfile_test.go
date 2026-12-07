@@ -224,3 +224,87 @@ func TestExportFileInputErrorWritesNothing(t *testing.T) {
 		t.Fatalf("参数不合格不该写存储: %v %+v", err, st.Config)
 	}
 }
+
+// 「客户端直连 DNS 使用当前网络」关掉后,分组的 "wan" 要换成档案里的直连上游;开着(默认)原样下发。
+func TestClientSystemDnsSubstitutesRouterDirectDNS(t *testing.T) {
+	s := fileSvc(t)
+	ctx := context.Background()
+	info, err := s.Info(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// 没设过 = 开着:wan 原样下发
+	got, err := s.clientShareRegions(ctx, info.ShareRegions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].DNS.Direct != wanUpstream {
+		t.Fatalf("默认应原样下发 wan,拿到 %q", got[0].DNS.Direct)
+	}
+
+	// 显式关掉:换成档案里的直连上游
+	if err := s.Store.Save(profileFile, map[string]any{
+		"clientSystemDns": false,
+		"dns": map[string]any{
+			"direct": "223.5.5.5", "directProtocol": "udp", "directPort": 53,
+			"directExtras": []any{map[string]any{"server": "119.29.29.29", "protocol": "udp", "port": 53}},
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	got, err = s.clientShareRegions(ctx, info.ShareRegions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, g := range got {
+		if g.DNS.Direct != "223.5.5.5" || g.DNS.DirectPort != 53 || g.DNS.DirectProtocol != "udp" {
+			t.Fatalf("组 %s 的直连上游应换成档案里的: %+v", g.ID, g.DNS)
+		}
+	}
+	if got[0].DNS.Proxy != "1.1.1.1" || got[0].DNS.ProxyPort != 53 {
+		t.Fatalf("代理侧不该动: %+v", got[0].DNS)
+	}
+
+	// 再打开:又回到 wan
+	if err := s.Store.Save(profileFile, map[string]any{"clientSystemDns": true}); err != nil {
+		t.Fatal(err)
+	}
+	got, err = s.clientShareRegions(ctx, info.ShareRegions)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got[0].DNS.Direct != wanUpstream {
+		t.Fatalf("开着时应保持 wan,拿到 %q", got[0].DNS.Direct)
+	}
+}
+
+// 备用上游里的 wan 依次换成档案里的备用;档案没设备用就丢掉这条 wan(不留一条无意义的备用)。
+func TestWithRouterDirectDNSExtras(t *testing.T) {
+	ups := []DNSUpstream{
+		{Server: "223.5.5.5", Protocol: "udp", Port: 53},
+		{Server: "119.29.29.29", Protocol: "udp", Port: 53},
+	}
+	groups := []Group{{
+		ID: "cn",
+		DNS: GroupDNS{
+			Direct: wanUpstream, DirectProtocol: "udp", DirectPort: 53,
+			DirectExtras: []DNSUpstream{{Server: wanUpstream, Protocol: "udp", Port: 53}, {Server: "9.9.9.9", Protocol: "udp", Port: 53}},
+			Proxy:        "1.1.1.1", ProxyProtocol: "tcp", ProxyPort: 53,
+		},
+	}}
+	got := withRouterDirectDNS(groups, ups)
+	d := got[0].DNS
+	if d.Direct != "223.5.5.5" || len(d.DirectExtras) != 2 ||
+		d.DirectExtras[0].Server != "119.29.29.29" || d.DirectExtras[1].Server != "9.9.9.9" {
+		t.Fatalf("wan 应换成备用上游、显式上游保留: %+v", d)
+	}
+	// 原分组不能被改(导出时用的是副本)
+	if groups[0].DNS.Direct != wanUpstream || groups[0].DNS.DirectExtras[0].Server != wanUpstream {
+		t.Fatal("不该改到入参")
+	}
+	// 档案没有直连上游:原样返回,保持「用当前网络」
+	if same := withRouterDirectDNS(groups, nil); same[0].DNS.Direct != wanUpstream {
+		t.Fatalf("没有可换的上游时应原样: %+v", same[0].DNS)
+	}
+}

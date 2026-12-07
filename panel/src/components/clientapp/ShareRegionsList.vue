@@ -268,8 +268,8 @@ const remove = async (g: OpenboxShareRegionGroup) => {
 }
 
 const reset = async () => {
-  // 没改过(服务器上就是默认的三组,或者手里的列表正好等于默认)就不用再恢复
-  if (!props.info.shareRegionsCustomized || isDefaultList(list.value)) {
+  // 手里的列表已经等于默认三组就不用再恢复(只看列表,不看 shareRegionsCustomized,与上游一致)
+  if (isDefaultList(list.value)) {
     showNotification({ content: 'shareRegionsAlreadyDefault', type: 'alert-info' })
     return
   }
