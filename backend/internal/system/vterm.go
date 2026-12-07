@@ -39,6 +39,10 @@ const (
 	VTermDefaultPeerIf    = "obtv-t"
 )
 
+// VTermProbeName 是这台虚拟终端对外报的名字:DHCP 请求里的 hostname、面板上「虚拟终端 …」显示的名字。
+// 上游 PROBE_HOSTNAME = PROBE_NETNS = "openbox-probe";本机命名空间仍叫 obterm(内核里的实现细节)。
+const VTermProbeName = "openbox-probe"
+
 const (
 	vtermPhaseCreating = "creating"
 	vtermPhaseReady    = "ready"

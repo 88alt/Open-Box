@@ -239,7 +239,7 @@ func TestRunBuildsTerminalAndReturnsSource(t *testing.T) {
 		t.Errorf("Ensure 要用能力检测挑出的 LAN 口: %v", lan)
 	}
 	src, _ := got["source"].(map[string]any)
-	want := map[string]any{"kind": "virtual", "name": "obterm", "ip": "192.168.5.77", "mac": "02:00:00:aa:bb:cc", "via": "dhcp",
+	want := map[string]any{"kind": "virtual", "name": "openbox-probe", "ip": "192.168.5.77", "mac": "02:00:00:aa:bb:cc", "via": "dhcp",
 		"gateway": "192.168.5.1", "lanDevice": "br-lan", "reused": true, "dhcpMs": float64(42)}
 	for k, v := range want {
 		if src[k] != v {

@@ -101,7 +101,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 		want := []string{
 			"ip -n obterm addr flush dev obtv-t",
 			"ip -n obterm route flush dev obtv-t",
-			"ip netns exec obterm /sbin/udhcpc -i obtv-t -n -q -f -t 3 -T 2 -s /run/obtest/obterm-dhcp.sh",
+			"ip netns exec obterm /sbin/udhcpc -i obtv-t -n -q -f -t 3 -T 2 -x hostname:openbox-probe -s /run/obtest/obterm-dhcp.sh",
 			"ip -n obterm addr add 192.168.1.50/24 dev obtv-t",
 			"ip -n obterm route add default via 192.168.1.1 dev obtv-t",
 		}

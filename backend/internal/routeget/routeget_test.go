@@ -36,16 +36,18 @@ func sysWithTun(t *testing.T, tunDev string) string {
 
 func TestGetViaWanDevice(t *testing.T) {
 	var got []string
-	g := &Getter{Run: fake("93.184.216.34 from 192.168.5.77 via 10.0.0.1 dev eth1 table main \\    cache iif br-lan\n", "", 0, nil, &got), SysClassNet: sysWithTun(t, "tun0")}
+	// iproute2 的真实输出:第一行是这一跳,`cache iif <入口>` 另起一行。上游只取第一行,面板上也只显示这一行。
+	g := &Getter{Run: fake("93.184.216.34 from 192.168.5.77 via 10.0.0.1 dev eth1 table main\n    cache iif br-lan\n", "", 0, nil, &got), SysClassNet: sysWithTun(t, "tun0")}
 	info, err := g.Get(context.Background(), "93.184.216.34", "192.168.5.77", "br-lan")
 	if err != nil || info.Dev != "eth1" || info.Via != "10.0.0.1" || info.Tun {
 		t.Fatalf("%+v %v", info, err)
 	}
-	if strings.Join(got, " ") != "ip -o route get 93.184.216.34 from 192.168.5.77 iif br-lan" {
+	if strings.Join(got, " ") != "ip route get 93.184.216.34 from 192.168.5.77 iif br-lan" {
 		t.Fatalf("命令:%v", got)
 	}
-	if strings.Contains(info.Line, `\`) || strings.Contains(info.Line, "  ") {
-		t.Errorf("Line 要规整成一行:%q", info.Line)
+	// 不能把第二行的 cache / iif 尾巴拼进来(加了 -o 就会拼成一行,面板上多出一截上游没有的字)
+	if want := "93.184.216.34 from 192.168.5.77 via 10.0.0.1 dev eth1 table main"; info.Line != want {
+		t.Errorf("Line 只取第一行:%q,想要 %q", info.Line, want)
 	}
 }
 

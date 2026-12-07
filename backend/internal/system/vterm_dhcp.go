@@ -246,7 +246,9 @@ func (n *VTermNet) runDHCPClient(ctx context.Context, ns, peer, client, kind str
 		return DHCPLease{}, err
 	}
 	defer func() { _ = n.remove(script) }()
-	r, err := runIn("-i", peer, "-n", "-q", "-f", "-t", "3", "-T", "2", "-s", script)
+	// -x hostname:DHCP 请求里带上主机名(上游 udhcpc 也是这么发的):路由器 / 旁路由的租约表里
+	// 这台虚拟终端显示成 openbox-probe,而不是一串 MAC 或别人的默认名。
+	r, err := runIn("-i", peer, "-n", "-q", "-f", "-t", "3", "-T", "2", "-x", "hostname:"+VTermProbeName, "-s", script)
 	if err != nil {
 		return DHCPLease{}, err
 	}

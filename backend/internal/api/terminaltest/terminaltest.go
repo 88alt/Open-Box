@@ -234,7 +234,7 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 		override, gateway, dns = true, c.LAN.Address, []string{c.LAN.Address}
 	}
 	src := map[string]any{
-		"kind": "virtual", "name": v.Namespace, "ip": lease.IP, "mac": v.MAC, "via": "dhcp",
+		"kind": "virtual", "name": probeTerminalName, "ip": lease.IP, "mac": v.MAC, "via": "dhcp",
 		"dns": dns, "gateway": gateway, "lanDevice": v.LANDevice, "reused": v.Reused, "dhcpMs": lease.Ms,
 	}
 	if override {
@@ -551,3 +551,7 @@ func probeIPFrom(out map[string]any) string {
 	}
 	return list[0]
 }
+
+// probeTerminalName 是面板上显示的虚拟终端名:与 DHCP 里报的 hostname 同一个值(上游 PROBE_HOSTNAME /
+// PROBE_NETNS 都叫这个名字)。网络命名空间在本机仍叫 obterm(内核里的实现细节),不在这里改。
+const probeTerminalName = system.VTermProbeName
