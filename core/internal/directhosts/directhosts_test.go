@@ -198,3 +198,18 @@ func TestCollectURLEntriesSkipDisabled(t *testing.T) {
 		}}}
 	collect(t, nil, subs, []string{"one.example.com"}, []string{})
 }
+
+// 官网直连(上游 v0.1.509):登录来源的站点地址进直连,关掉就不进;订阅链接的开关管不到它。
+func TestCollectWebsiteSwitch(t *testing.T) {
+	subs := []any{
+		// 没设置 = 开:account.url 与识别出来的 apiOrigin 都进
+		M{"id": "a", "url": "https://sub-a.example.com/x", "account": M{"url": "https://panel.example.net/login", "apiOrigin": "https://api.example.net"}},
+		// 关掉:只有订阅链接主机,没有官网
+		M{"id": "b", "url": "https://sub-b.example.com/x", "directWebsite": false, "account": M{"url": "https://panel-b.example.net/"}},
+		// 链接直连关掉不影响官网:两个开关各管各的
+		M{"id": "c", "url": "https://sub-c.example.com/x", "directSubscription": false, "account": M{"url": "https://panel-c.example.net/"}},
+	}
+	collect(t, nil, subs,
+		[]string{"sub-a.example.com", "panel.example.net", "api.example.net", "sub-b.example.com", "panel-c.example.net"},
+		[]string{})
+}

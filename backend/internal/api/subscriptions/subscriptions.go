@@ -21,10 +21,16 @@ type PendingFunc func(ctx context.Context) (pending bool, reasons []string)
 // DeployedNodesFunc 给出「已部署进内核的节点名集合」,用来算 kernelStale。
 type DeployedNodesFunc func(ctx context.Context) (map[string]struct{}, error)
 
+// RuntimeFunc 告诉接口「内核此刻在不在跑、有没有已部署的配置」。两个都不成立时,订阅的动作只写进了档案,
+// 说「已生效」是假的:上游 v0.1.509 的 applied 用 skipped=not-running / not-deployed 表达这件事,
+// 面板据此提示「已保存」而不是「已生效」。为空 = 判断不了,退回只看 pending。
+type RuntimeFunc func(ctx context.Context) (running bool, deployed bool)
+
 // Deps 是本分组的依赖。
 type Deps struct {
 	Subs    *subs.Service
 	Pending PendingFunc // 为空 = 保存 / 刷新的返回里不带 applied
+	Runtime RuntimeFunc // 为空 = applied 里不带 skipped
 	// DeployedNodes 返回已部署配置里的节点名集合;为空时列表接口不算 kernelStale。
 	DeployedNodes DeployedNodesFunc
 	// UpdatesWait 是 updates 长轮询最长挂多久,0 = 20 秒(面板那边 25 秒没回就掐掉重来)。
@@ -34,14 +40,18 @@ type Deps struct {
 type handlers struct {
 	s        *subs.Service
 	pending  PendingFunc
+	runtime  RuntimeFunc
 	deployed DeployedNodesFunc
 	wait     time.Duration
 }
 
 // applied 是保存 / 刷新之后「内核用上没有」:订阅的动作从不自动重启内核(重启会断开连接,什么时候重启由
 // 用户决定),所以节点变了而内核在跑时 ok=false、pendingRestart.pending=true,面板据此提示「重启内核后生效」。
+// skipped 表示「连核心里都还没这份配置」:not-running(内核没在跑)/ not-deployed(还没有已部署配置),
+// 这时面板只说「已保存」。
 type applied struct {
 	OK             bool           `json:"ok"`
+	Skipped        string         `json:"skipped,omitempty"`
 	PendingRestart pendingRestart `json:"pendingRestart"`
 }
 
@@ -58,7 +68,20 @@ type saved struct {
 
 // withApplied 给保存 / 刷新的结果补上 applied。节点池没变、或没接判断时原样返回。
 func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
-	if res == nil || h.pending == nil || !res.Changed {
+	if res == nil || !res.Changed || (h.pending == nil && h.runtime == nil) {
+		return res
+	}
+	// 内核没在跑、或压根还没有已部署的配置:这次改动只落在档案里,给 skipped 让面板说「已保存」。
+	if h.runtime != nil {
+		if running, deployed := h.runtime(ctx); !running || !deployed {
+			skip := "not-running"
+			if running {
+				skip = "not-deployed"
+			}
+			return saved{SaveResult: *res, Applied: &applied{OK: false, Skipped: skip}}
+		}
+	}
+	if h.pending == nil {
 		return res
 	}
 	pending, reasons := h.pending(ctx)
@@ -70,7 +93,7 @@ func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
 
 // Register 把本分组的接口挂到 mux 上。字面路径(preview / login / node-share / order)比 {id} 优先。
 func Register(mux *http.ServeMux, d Deps) {
-	h := &handlers{s: d.Subs, pending: d.Pending, deployed: d.DeployedNodes, wait: d.UpdatesWait}
+	h := &handlers{s: d.Subs, pending: d.Pending, runtime: d.Runtime, deployed: d.DeployedNodes, wait: d.UpdatesWait}
 	if h.wait <= 0 {
 		h.wait = 20 * time.Second
 	}
@@ -222,7 +245,7 @@ func parse(w http.ResponseWriter, raw map[string]any) (subs.Input, subs.Source, 
 		}
 		in.Enabled = &b
 	}
-	for _, k := range []string{"directSubscription", "directNodes"} {
+	for _, k := range []string{"directWebsite", "directSubscription", "directNodes"} {
 		v, has := raw[k]
 		if !has || v == nil {
 			continue
@@ -231,9 +254,12 @@ func parse(w http.ResponseWriter, raw map[string]any) (subs.Input, subs.Source, 
 		if !isBool {
 			return fail(k + " 必须是布尔值")
 		}
-		if k == "directSubscription" {
+		switch k {
+		case "directWebsite":
+			in.DirectWebsite = &b
+		case "directSubscription":
 			in.DirectSubscription = &b
-		} else {
+		default:
 			in.DirectNodes = &b
 		}
 	}

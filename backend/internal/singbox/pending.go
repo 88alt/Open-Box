@@ -134,6 +134,7 @@ type subInput struct {
 	NodeDNS map[string]any `json:"nodeDns"`
 	// 下面三个影响「订阅和节点站点直连」的主机集合
 	URLEntries         []subs.URLEntry `json:"urlEntries,omitempty"`
+	DirectWebsite      *bool           `json:"directWebsite,omitempty"`
 	DirectSubscription *bool           `json:"directSubscription,omitempty"`
 	DirectNodes        *bool           `json:"directNodes,omitempty"`
 }
@@ -160,7 +161,7 @@ func ComputeFingerprint(in FingerprintInput) Fingerprint {
 	var subList []subInput
 	for _, r := range in.Subs {
 		if r.Enabled {
-			subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, NodeDNS: r.NodeDNS, URLEntries: r.URLEntries, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
+			subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, NodeDNS: r.NodeDNS, URLEntries: r.URLEntries, DirectWebsite: r.DirectWebsite, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
 		}
 	}
 	parts[ReasonNodes]["subscriptions"] = subList
@@ -291,7 +292,7 @@ func detailParts(in FingerprintInput) map[string]map[string]any {
 			continue
 		}
 		resolvers = append(resolvers, resolver{ID: r.ID, NodeDNS: r.NodeDNS})
-		subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, URLEntries: r.URLEntries, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
+		subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, URLEntries: r.URLEntries, DirectWebsite: r.DirectWebsite, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
 	}
 	put(DetailDNSNodeResolver, "resolvers", resolvers)
 	put(DetailNodesAndGroups, "subscriptions", subList)

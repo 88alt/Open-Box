@@ -332,6 +332,21 @@
               class="flex flex-wrap items-center gap-4"
               data-subscription-direct
             >
+              <!-- 官网直连只有登录来源才有意义:粘贴 / 订阅链接两种来源没有站点账号,也就没有「官网」。
+                   上游 v0.1.509 里这一个开关也只在登录模式显示。 -->
+              <label
+                v-if="sourceMode === 'login'"
+                class="flex items-center gap-2 font-medium"
+              >
+                {{ $t('subscriptionDirectWebsite') }}
+                <input
+                  :checked="directWebsite"
+                  :disabled="directSaving || saving"
+                  type="checkbox"
+                  class="toggle toggle-sm toggle-primary"
+                  @change="setDirect('directWebsite', ($event.target as HTMLInputElement).checked)"
+                />
+              </label>
               <label class="flex items-center gap-2 font-medium">
                 {{ $t('subscriptionDirectUrl') }}
                 <input
@@ -638,20 +653,41 @@ const autoUpdateInterval = computed({
 // 带宽定期检查:开关跟着订阅存(bandwidthCheck);周期和单次上限是后端统一设置,这里只读来显示
 const bandwidthCheck = ref(props.subscription?.bandwidthCheck === true)
 
-// 订阅链接直连 / 节点直连:默认开;关了就不把这条订阅的链接主机 / 节点服务器地址加进直连。
-// 编辑已有订阅时点一下就存(失败了开关弹回去);新建时只记在这里,跟着保存一起提交。
+// 官网直连 / 订阅链接直连 / 节点直连:默认都开;关了就不把这条订阅的官网地址 / 链接主机 / 节点服务器地址
+// 加进直连。编辑已有订阅时点一下就存(失败了开关弹回去);新建时只记在这里,跟着保存一起提交。
+// 官网直连是上游 v0.1.509 的开关,只在登录来源显示(订阅链接 / 粘贴两种来源没有站点账号)。
+const directWebsite = ref(props.subscription?.directWebsite !== false)
 const directSubscription = ref(props.subscription?.directSubscription !== false)
 const directNodes = ref(props.subscription?.directNodes !== false)
-const setDirect = async (key: 'directSubscription' | 'directNodes', value: boolean) => {
-  const target = key === 'directSubscription' ? directSubscription : directNodes
+type DirectKey = 'directWebsite' | 'directSubscription' | 'directNodes'
+const setDirect = async (key: DirectKey, value: boolean) => {
+  const refs = { directWebsite, directSubscription, directNodes }
+  const target = refs[key]
   const previous = target.value
   target.value = value
   const sub = props.subscription
   if (!sub) return
   directSaving.value = true
   try {
-    await updateSubscription(sub.id, { [key]: value })
+    const res = await updateSubscription(sub.id, { [key]: value })
     emit('refresh')
+    // 存下去之后内核用上没有:上游 v0.1.509 的三档提示 ——
+    // 需要重启内核 = warning;内核热更新没成功 = warning 带原因;只落在档案里(内核没跑 / 还没部署) = 已保存;其余 = 已生效。
+    const applied = res.applied
+    if (applied?.pendingRestart?.pending) {
+      showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionSavedRestartRequired', type: 'alert-warning' })
+    } else if (applied && applied.ok === false && applied.message) {
+      showNotification({
+        key: 'subscription-direct-toggle',
+        content: 'subscriptionDirectApplyFailed',
+        type: 'alert-warning',
+        params: { message: applied.message },
+      })
+    } else if (applied?.skipped) {
+      showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionDirectSaved', type: 'alert-success', timeout: 2200 })
+    } else {
+      showNotification({ key: 'subscription-direct-toggle', content: 'subscriptionDirectApplied', type: 'alert-success', timeout: 2200 })
+    }
   } catch (error) {
     target.value = previous
     showNotification({
@@ -803,8 +839,9 @@ const runPreviewNow = async () => {
   try {
     const result = await previewSubscription({
       ...src,
-      // 预览和保存用同一份直连设置(上游 zRecordForLazyWfm);粘贴来源没有链接
+      // 预览和保存用同一份直连设置(上游 zRecordForLazyWfm);粘贴来源没有链接。官网直连只有登录来源有
       ...(sourceMode.value !== 'paste' ? { directSubscription: directSubscription.value } : {}),
+      ...(sourceMode.value === 'login' ? { directWebsite: directWebsite.value } : {}),
       renameOptions: effectiveRenameOptions.value,
     })
     if (seq !== previewSeq) return
@@ -865,7 +902,10 @@ const runLogin = async () => {
   try {
     const result = await loginSubscription({
       ...loginForm,
-      ...(sourceMode.value !== 'paste' ? { directSubscription: directSubscription.value } : {}),
+      // 登录一并把两个直连开关带给服务端(上游把 directSubscription / directWebsite 都放在登录入参里),
+      // 服务端存账号时记住它们,后面保存订阅时沿用
+      directSubscription: directSubscription.value,
+      ...(sourceMode.value === 'login' ? { directWebsite: directWebsite.value } : {}),
       name: effectiveName.value,
       renameOptions: effectiveRenameOptions.value,
     })
@@ -923,6 +963,7 @@ const resetForm = () => {
   // 编辑模式下用现存值预填;新建时清空
   name.value = props.subscription?.name ?? ''
   urlEntries.value = initialUrls()
+  directWebsite.value = props.subscription?.directWebsite !== false
   directSubscription.value = props.subscription?.directSubscription !== false
   directNodes.value = props.subscription?.directNodes !== false
   directSaving.value = false
@@ -1034,10 +1075,11 @@ const handleSave = async () => {
       // 用户改过一个字就按手填存,以后不再被检测值盖掉
       ...(autoDnsSnapshot.value && currentDnsJson() === autoDnsSnapshot.value ? { nodeDnsAuto: true } : {}),
       bandwidthCheck: bandwidthCheck.value,
-      // 粘贴来的订阅没有链接,不带这两个开关
+      // 粘贴来的订阅没有链接,不带这两个开关;官网直连只有登录来源有(没有账号就没有官网地址)
       ...(sourceMode.value !== 'paste'
         ? { directSubscription: directSubscription.value, directNodes: directNodes.value }
         : {}),
+      ...(sourceMode.value === 'login' ? { directWebsite: directWebsite.value } : {}),
     }
     const res = props.subscription
       ? await updateSubscription(props.subscription.id, payload)

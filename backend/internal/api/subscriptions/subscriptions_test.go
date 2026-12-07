@@ -774,3 +774,69 @@ proxies:
 		t.Fatalf("链接订阅不该有 detectedNodeDns: %v", v)
 	}
 }
+
+// 官网直连(上游 v0.1.509 的 directWebsite):和另外两个开关一样的存法(明确关才写 false,设回开就清掉),
+// 改它同样要标记「配置变了」。
+func TestDirectWebsiteSwitchStored(t *testing.T) {
+	e := newEnv(t)
+	e.pages["https://a/1"] = links("A")
+	id := e.create(t, "官网直连", "https://a/1", nil)
+	if _, has := e.list(t)[0]["directWebsite"]; has {
+		t.Fatal("没设置时不写出(默认就是开)")
+	}
+	code, m := e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": false})
+	if code != 200 || m["changed"] != true {
+		t.Fatalf("改官网直连要标记配置变了: %d %v", code, m)
+	}
+	if s := e.list(t)[0]; s["directWebsite"] != false || s["directSubscription"] != nil || s["directNodes"] != nil {
+		t.Fatalf("只写出明确关掉的那一个: %v", s)
+	}
+	if _, m = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": false}); m["changed"] != false {
+		t.Fatalf("没变就不该标记: %v", m)
+	}
+	e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": true})
+	if _, has := e.list(t)[0]["directWebsite"]; has {
+		t.Fatal("设回开就清掉字段")
+	}
+	if code, _ = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": "no"}); code != 400 {
+		t.Fatal("必须是布尔值")
+	}
+}
+
+// applied.skipped(上游 v0.1.509):内核没在跑 / 还没有已部署配置时,直连开关只能说「已保存」,
+// 不能说「已生效」——ok=false 且 skipped 分别是 not-running / not-deployed。
+func TestAppliedSkippedWhenKernelNotReady(t *testing.T) {
+	e := newEnv(t)
+	e.pages["https://a"] = links("A")
+	running, deployed := false, false
+	mux := http.NewServeMux()
+	Register(mux, Deps{
+		Subs:    e.svc,
+		Pending: func(context.Context) (bool, []string) { return true, []string{"nodes"} },
+		Runtime: func(context.Context) (bool, bool) { return running, deployed },
+	})
+	e.h = mux
+
+	code, m := e.do("POST", "/api/openbox/subscriptions", map[string]any{"name": "S", "url": "https://a", "renameOptions": map[string]any{"enabled": false}})
+	ap, _ := m["applied"].(map[string]any)
+	if code != 200 || ap == nil || ap["ok"] != false || ap["skipped"] != "not-running" {
+		t.Fatalf("内核没跑: %d %v", code, m)
+	}
+	// 内核在跑但还没部署过配置
+	running = true
+	e.pages["https://a"] = links("A", "NEW")
+	code, m = e.do("POST", "/api/openbox/subscriptions/"+m["id"].(string)+"/refresh", "{}")
+	ap, _ = m["applied"].(map[string]any)
+	if code != 200 || ap["skipped"] != "not-deployed" {
+		t.Fatalf("还没部署: %d %v", code, m)
+	}
+	// 都在跑 / 有配置:回到待重启的口径,不再带 skipped
+	deployed = true
+	e.pages["https://a"] = links("A", "NEW", "MORE")
+	code, m = e.do("POST", "/api/openbox/subscriptions/"+m["id"].(string)+"/refresh", "{}")
+	ap, _ = m["applied"].(map[string]any)
+	pr, _ := ap["pendingRestart"].(map[string]any)
+	if code != 200 || ap["skipped"] != nil || ap["ok"] != false || pr["pending"] != true {
+		t.Fatalf("内核就绪: %d %v", code, m)
+	}
+}

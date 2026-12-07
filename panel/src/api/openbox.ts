@@ -444,7 +444,9 @@ export interface OpenboxSubscription {
   urls?: string[]
   // 带「启用 / 停用」的链接列表;停用的链接留在列表里,但不拉取、也不进直连
   urlEntries?: OpenboxSubscriptionUrlEntry[]
-  // 订阅链接直连 / 节点直连:关了就不把这条订阅的链接主机 / 节点服务器地址加进直连;没有这个字段 = 开
+  // 官网直连 / 订阅链接直连 / 节点直连:关了就不把这条订阅的官网地址 / 链接主机 / 节点服务器地址
+  // 加进直连;没有这个字段 = 开。官网直连是上游 v0.1.509 的开关,只有登录来源才有官网地址。
+  directWebsite?: boolean
   directSubscription?: boolean
   directNodes?: boolean
   // 「节点」模式(粘贴保存)的订阅没有 url,内容存在这里
@@ -541,8 +543,10 @@ export interface OpenboxSubscriptionSaveResult {
   skipped: OpenboxSkippedNode[]
   // 节点池变没变:变了面板提示"重启内核生效"(订阅的动作从不自动重启内核)
   changed?: boolean
-  // 变了之后内核用上没有:ok=false 且 pendingRestart.pending=true 时提示"部分变更需重启内核后生效"。节点没变时不带
-  applied?: { ok?: boolean; pendingRestart?: { pending: boolean; reasons?: string[] } }
+  // 变了之后内核用上没有:ok=false 且 pendingRestart.pending=true 时提示"部分变更需重启内核后生效"。节点没变时不带。
+  // skipped 是「连核心里都还没有这份配置」:not-running(内核没跑)/ not-deployed(还没有已部署配置),
+  // 这时只说「已保存」;message 是热更新本身失败的原因(上游 v0.1.509 的 applied)。
+  applied?: { ok?: boolean; skipped?: string; message?: string; pendingRestart?: { pending: boolean; reasons?: string[] } }
   // 降级说明:登录来源的定期更新先自动登录、登录失败时退回用原链接刷新,这时带着失败原因。
   // 有它就按「降级」提示(文案 subscriptionRefreshDegraded),不再说「刷新成功」
   warning?: string
@@ -700,6 +704,7 @@ export const previewSubscription = async (payload: {
   urls?: string[]
   urlEntries?: OpenboxSubscriptionUrlEntry[]
   directSubscription?: boolean
+  directWebsite?: boolean
   content?: string
   userAgent?: string
   loginId?: string
@@ -724,6 +729,8 @@ export const loginSubscription = async (payload: {
   password: string
   // 登录拿到的订阅链接主机要不要加进直连;服务端存账号时一并记住(上游 CS 的入参)
   directSubscription?: boolean
+  // 官网直连(上游 v0.1.509 的登录入参);同样只是带给服务端,登录本身不受影响
+  directWebsite?: boolean
   name?: string
   renameOptions?: OpenboxRenameOptions
 }): Promise<OpenboxSubscriptionLoginResult> => {
@@ -737,6 +744,7 @@ export const createSubscription = async (payload: {
   url?: string
   urls?: string[]
   urlEntries?: OpenboxSubscriptionUrlEntry[]
+  directWebsite?: boolean
   directSubscription?: boolean
   directNodes?: boolean
   content?: string
@@ -760,7 +768,7 @@ export const createSubscription = async (payload: {
 // so a plain rename works even while the provider is unreachable (see subscriptions.mjs PATCH).
 export const updateSubscription = async (
   id: string,
-  payload: { name?: string; url?: string; urls?: string[]; urlEntries?: OpenboxSubscriptionUrlEntry[]; directSubscription?: boolean; directNodes?: boolean; content?: string; userAgent?: string; loginId?: string; renameOptions?: OpenboxRenameOptions; autoUpdate?: OpenboxSubscriptionAutoUpdate; nodeDns?: OpenboxSubscriptionNodeDns | null; nodeDnsAuto?: boolean; enabled?: boolean },
+  payload: { name?: string; url?: string; urls?: string[]; urlEntries?: OpenboxSubscriptionUrlEntry[]; directWebsite?: boolean; directSubscription?: boolean; directNodes?: boolean; content?: string; userAgent?: string; loginId?: string; renameOptions?: OpenboxRenameOptions; autoUpdate?: OpenboxSubscriptionAutoUpdate; nodeDns?: OpenboxSubscriptionNodeDns | null; nodeDnsAuto?: boolean; enabled?: boolean },
 ): Promise<OpenboxSubscriptionSaveResult> => {
   return requestJson(`/api/openbox/subscriptions/${encodeURIComponent(id)}`, {
     method: 'PATCH',

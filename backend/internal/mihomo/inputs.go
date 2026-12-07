@@ -79,8 +79,16 @@ type Hosts struct {
 	CIDRs   []string
 }
 
-// HostsOf 收集节点服务器(跳过链式节点)和订阅(各个启用的地址、账号地址)里的主机。
+// HostsOf 收集节点服务器(跳过链式节点)和订阅(各个启用的地址、官网地址)里的主机。
 // 去掉首尾空白、小写、去掉方括号和末尾的点;localhost、空、不像域名(没有点)的丢掉。
+//
+// 订阅上的三个开关都在这儿生效(没设置或不是 false 都按开):
+//   - directWebsite:关了,官网(account.url / 识别出来的 apiOrigin)不进直连;
+//   - directSubscription:关了,订阅链接的主机不进直连;
+//   - directNodes:关了,它名下节点的服务器地址不进直连。
+//
+// 口径必须与 sing-box 一侧 core/internal/directhosts.Collect 一致——两个内核直连的域名不一样,
+// 就是同一个开关在两个内核下行为不同。
 func HostsOf(nodes, subs []map[string]any) Hosts {
 	domains, cidrs := map[string]bool{}, map[string]bool{}
 	var dOrder, cOrder []string
@@ -110,11 +118,35 @@ func HostsOf(nodes, subs []map[string]any) Hosts {
 			}
 		}
 	}
+	// 各订阅的开关先收成 id 集合,后面的节点 / 链接 / 官网三段分别按它过滤。
+	// 老记录里没有这些键 = 开;只有明确写 false 才算关(与 subs.directFlag 的存法一致)。
+	noWebsite, noDirectSub, noDirectNodes := map[string]bool{}, map[string]bool{}, map[string]bool{}
+	for _, s := range subs {
+		if s == nil {
+			continue
+		}
+		id, _ := s["id"].(string)
+		if id == "" {
+			continue
+		}
+		if s["directWebsite"] == false {
+			noWebsite[id] = true
+		}
+		if s["directSubscription"] == false {
+			noDirectSub[id] = true
+		}
+		if s["directNodes"] == false {
+			noDirectNodes[id] = true
+		}
+	}
 	for _, n := range nodes {
 		if n == nil {
 			continue
 		}
 		if chain, _ := n["chain"].(bool); chain {
+			continue
+		}
+		if id, _ := n["subscriptionId"].(string); id != "" && noDirectNodes[id] {
 			continue
 		}
 		if s, ok := n["server"].(string); ok {
@@ -125,22 +157,24 @@ func HostsOf(nodes, subs []map[string]any) Hosts {
 		if s == nil {
 			continue
 		}
+		id, _ := s["id"].(string)
 		var urls []any
-		if entries, ok := s["urlEntries"].([]any); ok {
-			for _, e := range entries {
-				if m, _ := e.(map[string]any); m != nil && m["enabled"] == true {
-					urls = append(urls, m["url"])
+		if !noDirectSub[id] {
+			if entries, ok := s["urlEntries"].([]any); ok {
+				for _, e := range entries {
+					if m, _ := e.(map[string]any); m != nil && m["enabled"] == true {
+						urls = append(urls, m["url"])
+					}
 				}
+			} else if list, ok := s["urls"].([]any); ok && len(list) > 0 {
+				urls = list
+			} else {
+				urls = []any{s["url"]}
 			}
-		} else if list, ok := s["urls"].([]any); ok && len(list) > 0 {
-			urls = list
-		} else {
-			urls = []any{s["url"]}
 		}
-		if acc, _ := s["account"].(map[string]any); acc != nil {
+		// 官网:登录来源才知道站点地址,没登录过就没有 account,自然什么都不加
+		if acc, _ := s["account"].(map[string]any); acc != nil && !noWebsite[id] {
 			urls = append(urls, acc["url"], acc["apiOrigin"])
-		} else {
-			urls = append(urls, nil, nil)
 		}
 		for _, u := range urls {
 			raw, _ := u.(string)

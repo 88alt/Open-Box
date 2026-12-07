@@ -835,6 +835,18 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return false, nil
 	}
+	// 订阅接口要知道「内核在不在跑、有没有已部署的配置」:直连开关这类改动只落在档案里时,
+	// applied 给 skipped(not-running / not-deployed),面板据此说「已保存」而不是「已生效」——
+	// 上游 v0.1.509 的 applied.skipped。
+	subsRuntime := func(ctx context.Context) (bool, bool) {
+		if initKind == system.InitNone {
+			return false, false
+		}
+		core, err := svcCtl.Status(ctx, cfg.CoreService)
+		running := err == nil && core.Running
+		_, statErr := os.Stat(cfg.KernelConfigFile())
+		return running, statErr == nil
+	}
 	// 列表接口要算「本订阅有多少节点还没进内核」:直接从**已部署的配置文件**解析出站 tag。
 	// 不用 KernelProxies(那个要问正在运行的内核的 Clash API,内核没在跑就读不到,而
 	// 「节点没同步进内核」恰恰就是内核没跟上配置的场景)。
@@ -869,7 +881,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return out, nil
 	}
-	subsapi.Register(srv.Mux(), subsapi.Deps{Subs: subsSvc, Pending: pendingRestart, DeployedNodes: deployedNodes})
+	subsapi.Register(srv.Mux(), subsapi.Deps{Subs: subsSvc, Pending: pendingRestart, Runtime: subsRuntime, DeployedNodes: deployedNodes})
 
 	// 节点测速和 DNS 上游测试共用的临时目录:临时配置放在数据目录下的 tmp(0700),用完即删
 	probeDir := filepath.Join(cfg.DataDir, "tmp")

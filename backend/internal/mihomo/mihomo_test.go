@@ -318,3 +318,32 @@ func TestFingerprint(t *testing.T) {
 	p["tun"] = nil
 	diff("tun 写成 null", p, nodes, groups, subs)
 }
+
+// 三个直连开关在 Mihomo 一侧也要生效,并且与 sing-box 一侧(core 的 directhosts.Collect)同一口径:
+// directWebsite 管官网地址、directSubscription 管订阅链接、directNodes 管节点服务器。
+func TestHostsOfDirectSwitches(t *testing.T) {
+	subs := []map[string]any{
+		// 没设置:三个都开
+		{"id": "a", "url": "https://sub-a.example.com/x", "account": map[string]any{"url": "https://panel-a.example.net/login"}},
+		// 官网关掉:链接照旧直连,官网不进
+		{"id": "b", "url": "https://sub-b.example.com/x", "directWebsite": false, "account": map[string]any{"url": "https://panel-b.example.net/"}},
+		// 链接关掉:官网照旧直连
+		{"id": "c", "url": "https://sub-c.example.com/x", "directSubscription": false, "account": map[string]any{"url": "https://panel-c.example.net/"}},
+		// 节点关掉:它名下节点的服务器不进直连
+		{"id": "d", "url": "https://sub-d.example.com/x", "directNodes": false},
+	}
+	nodes := []map[string]any{
+		{"server": "n-a.example.com", "subscriptionId": "a"},
+		{"server": "n-d.example.com", "subscriptionId": "d"},
+		{"server": "n-manual.example.com"},
+	}
+	got := HostsOf(nodes, subs)
+	wantD := []string{"n-a.example.com", "n-manual.example.com", "sub-a.example.com", "panel-a.example.net",
+		"sub-b.example.com", "panel-c.example.net", "sub-d.example.com"}
+	if !reflect.DeepEqual(got.Domains, wantD) {
+		t.Errorf("域名 %v\n想要 %v", got.Domains, wantD)
+	}
+	if len(got.CIDRs) != 0 {
+		t.Errorf("CIDR 应为空: %v", got.CIDRs)
+	}
+}

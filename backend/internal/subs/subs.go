@@ -79,9 +79,12 @@ type Record struct {
 	Skipped     []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
 	// BandwidthCheck 是「定期带宽检查」(前端 bandwidthCheck)。只影响自动测速入队,不进 sing-box 配置。
 	BandwidthCheck bool `json:"bandwidthCheck,omitempty"`
-	// DirectSubscription / DirectNodes 是「订阅链接直连」「节点直连」(对齐上游 v0.1.473):
-	// 前者关了,这条订阅的链接主机不进直连;后者关了,它名下节点的服务器地址不进直连。
+	// DirectWebsite / DirectSubscription / DirectNodes 是「官网直连」「订阅链接直连」「节点直连」:
+	// 前两个是上游 v0.1.473 拆出来的,DirectWebsite 是上游 v0.1.509 补上的(462 只有一个合并开关、没有官网)。
+	// DirectWebsite 关了,登录来源订阅的官网(account.url)不进直连;DirectSubscription 关了,这条订阅的
+	// 链接主机不进直连;DirectNodes 关了,它名下节点的服务器地址不进直连。
 	// nil(没设置)= 开,所以老记录行为不变;只在明确设成 false 时才写出。
+	DirectWebsite      *bool `json:"directWebsite,omitempty"`
 	DirectSubscription *bool `json:"directSubscription,omitempty"`
 	DirectNodes        *bool `json:"directNodes,omitempty"`
 	// KernelStale 是「本订阅有多少节点还没进已部署的内核配置」(上游 v0.1.499 的
@@ -593,7 +596,8 @@ type Input struct {
 	NodeDNSAuto    *bool
 	Enabled        *bool
 	BandwidthCheck *bool // nil = 没传
-	// DirectSubscription / DirectNodes:nil = 没传;传 true 存成 nil(默认就是开)
+	// DirectWebsite / DirectSubscription / DirectNodes:nil = 没传;传 true 存成 nil(默认就是开)
+	DirectWebsite      *bool
 	DirectSubscription *bool
 	DirectNodes        *bool
 }
@@ -793,7 +797,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.BandwidthCheck != nil {
 		rec.BandwidthCheck = *in.BandwidthCheck
 	}
-	rec.DirectSubscription, rec.DirectNodes = directFlag(in.DirectSubscription), directFlag(in.DirectNodes)
+	rec.DirectWebsite, rec.DirectSubscription, rec.DirectNodes = directFlag(in.DirectWebsite), directFlag(in.DirectSubscription), directFlag(in.DirectNodes)
 	rec.setSource(r)
 	nodes[rec.ID] = ap.Nodes
 	recs = append(recs, rec)
@@ -991,6 +995,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*SaveResult,
 	if in.BandwidthCheck != nil {
 		rec.BandwidthCheck = *in.BandwidthCheck
 	}
+	if in.DirectWebsite != nil {
+		rec.DirectWebsite = directFlag(in.DirectWebsite)
+	}
 	if in.DirectSubscription != nil {
 		rec.DirectSubscription = directFlag(in.DirectSubscription)
 	}
@@ -1032,7 +1039,7 @@ func (rec *Record) directKey() string {
 		}
 		return "1"
 	}
-	return on(rec.DirectSubscription) + on(rec.DirectNodes) + "|" + strings.Join(rec.source().urls, "\n")
+	return on(rec.DirectWebsite) + on(rec.DirectSubscription) + on(rec.DirectNodes) + "|" + strings.Join(rec.source().urls, "\n")
 }
 
 // rebuild 按记录里保存的来源重新拉取 / 解析 / 改名,更新 rec 的格式、用量、节点数、skipped。
