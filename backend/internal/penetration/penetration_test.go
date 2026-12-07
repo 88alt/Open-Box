@@ -84,8 +84,10 @@ func TestQueryMatchedChainAndOwner(t *testing.T) {
 	if strings.Join(r.Chain, ">") != "AI>hk-01" || r.FinalOutbound == nil || *r.FinalOutbound != "hk-01" {
 		t.Fatalf("%v %v", r.Chain, r.FinalOutbound)
 	}
-	// 前面判断不了的规则(私网 / NTP / 节点站点里按 IP 的)进前提,带叶子和是否同结果
-	if len(r.Assumed) != 2 {
+	// 前面判断不了的规则(私网)进前提,带叶子和是否同结果。
+	// NTP 那条是 network:"udp",推算的是 TCP 连接,整条跳过(上游同样跳过),不算前提;
+	// obnode-direct 对 chat.openai.com 是确定不命中,也不进前提
+	if len(r.Assumed) != 1 || r.Assumed[0].Index != 1 {
 		t.Fatalf("%+v", r.Assumed)
 	}
 	for _, a := range r.Assumed {

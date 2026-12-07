@@ -67,16 +67,20 @@ func TestAnalyzeExchangedViaUDPServer(t *testing.T) {
 	if a := get(t, m, "answers").([]string); len(a) != 1 || a[0] != "198.51.100.5" {
 		t.Fatalf("%v", m)
 	}
-	if c := get(t, m, "chain").([]string); len(c) != 0 {
-		t.Fatalf("没走代理 chain 为空:%v", c)
+	if c := get(t, m, "chain").([]string); len(c) != 1 || c[0] != "d2" {
+		// 上游 kernelDnsFromTap:只要解析器写了 detour 就给 chain(拨号节点就是 d2,截到它为止),
+		// 走不走代理由 viaProxy 说,chain 不承担这个语义
+		t.Fatalf("chain 给 detour:%v", c)
 	}
 }
 
 func TestAnalyzeViaProxyNodeFromDialLine(t *testing.T) {
-	cfg := cfgJSON(t, strings.Replace(testCfg, `"detour":"d2"`, `"detour":"代理组"`, 1))
+	// 代理侧解析器的 tag 按上游 isProxyResolverTag 认(dns-proxy / dns-policy-N / dns-custom-N / dns-client-N),
+	// 不看 detour:目标分流把它上游改成直连时就没有 detour 了
+	cfg := cfgJSON(t, strings.Replace(strings.Replace(testCfg, `"detour":"d2"`, `"detour":"代理组"`, 1), `"tag":"up"`, `"tag":"dns-proxy"`, 1))
 	r := Analyze(ents(
 		"debug|[9 0ms] dns: exchange x.up.test. IN A",
-		"debug|[9 0ms] dns: match[0] domain_suffix=up.test => route(up)",
+		"debug|[9 0ms] dns: match[0] domain_suffix=up.test => route(dns-proxy)",
 		"info|[9 3ms] outbound/vless[节点A]: outbound packet connection to 1.1.1.1:53",
 		"debug|[9 80ms] dns: exchanged x.up.test NOERROR 300",
 	), "x.up.test", cfg)
@@ -84,13 +88,31 @@ func TestAnalyzeViaProxyNodeFromDialLine(t *testing.T) {
 	if get(t, m, "viaProxy") != true || get(t, m, "outbound") != "节点A" || get(t, m, "ms") != 80 {
 		t.Fatalf("%v", m)
 	}
-	if c := get(t, m, "chain").([]string); len(c) != 1 || c[0] != "代理组" {
-		t.Fatalf("chain 先给 detour:%v", c)
+	if c := get(t, m, "chain").([]string); len(c) != 1 || c[0] != "节点A" {
+		// 没有内核代理列表时推算链只有 detour,日志里实际拨的节点不在链里 → 上游把最后一节换成它
+		t.Fatalf("chain 收口到实际拨号的节点:%v", c)
 	}
-	// 没有拨号行时按配置:detour 不是直连类型出站就算走代理
-	r = Analyze(ents("debug|[9 0ms] dns: exchange x.up.test. IN A", "debug|[9 0ms] dns: match[0] domain_suffix=up.test => route(up)"), "x.up.test", cfg)
+	// 没有拨号行时:detour 在,chain 给 detour;走不走代理仍按 tag 认
+	r = Analyze(ents("debug|[9 0ms] dns: exchange x.up.test. IN A", "debug|[9 0ms] dns: match[0] domain_suffix=up.test => route(dns-proxy)"), "x.up.test", cfg)
 	if r.Map()["viaProxy"] != true {
 		t.Fatalf("%v", r.Map())
+	}
+	if c := r.Map()["chain"].([]string); len(c) != 1 || c[0] != "代理组" {
+		t.Fatalf("chain:%v", c)
+	}
+}
+
+// 不叫 dns-proxy / dns-policy-N 这类名字的解析器不是代理侧解析器,即使写了 detour:
+// 上游 viaProxy 只按 tag 认(api/terminal-test.mjs 的 kernelDnsFromTap)。
+func TestAnalyzeViaProxyOnlyByTag(t *testing.T) {
+	cfg := cfgJSON(t, strings.Replace(testCfg, `"detour":"d2"`, `"detour":"代理组"`, 1))
+	r := Analyze(ents(
+		"debug|[9 0ms] dns: exchange x.up.test. IN A",
+		"debug|[9 0ms] dns: match[0] domain_suffix=up.test => route(up)",
+		"info|[9 3ms] outbound/vless[节点A]: outbound packet connection to 1.1.1.1:53",
+	), "x.up.test", cfg)
+	if m := r.Map(); m["viaProxy"] != false {
+		t.Fatalf("tag 不是代理侧解析器就不算走代理:%v", m)
 	}
 }
 

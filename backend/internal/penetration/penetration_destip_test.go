@@ -123,12 +123,16 @@ func TestQueryMatchedByDomainHasNoViaIP(t *testing.T) {
 }
 
 func TestQueryFakeIPAddressesAreNotUsedAsDestination(t *testing.T) {
-	// 占位地址:连接进内核后按域名找回目标,没有真实的目的 IP,IP 条件仍是前提;fakeIp 要标出来
+	// 占位地址:连接进内核后按域名找回目标,没有真实的目的 IP。按 IP 判的条件因此「确认不命中」、
+	// 不记成前提(上游 destUnknown 只在「没解析到」时置位);fakeIp 要标出来
 	r := &fakeResolver{fake: true, addrs: []string{"198.19.0.7"}}
 	s, _ := withResolver(t, r)
 	res, _ := s.Query(context.Background(), "nas.example")
-	if res.Matched != nil || res.Resolved == nil || !res.Resolved.FakeIP || len(res.Assumed) == 0 {
-		t.Fatalf("%+v / %+v / %+v", res.Matched, res.Resolved, res.Assumed)
+	if res.Matched != nil || res.Resolved == nil || !res.Resolved.FakeIP {
+		t.Fatalf("%+v / %+v", res.Matched, res.Resolved)
+	}
+	if len(res.Assumed) != 0 {
+		t.Fatalf("占位地址下按 IP 判的条件是确认不命中,不该记前提: %+v", res.Assumed)
 	}
 }
 

@@ -7,8 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/timeflysoon/Open-Box/backend/internal/routedecide"
 )
 
 func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
@@ -40,6 +38,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func(context.Context) (map[string]any, error) { return profile, nil },
 		func(context.Context) (string, error) { return "hijack", nil },
 		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
+		nil,
 	)(context.Background())
 	if fl == nil {
 		t.Fatal("firstLayer 不该为空")
@@ -59,6 +58,7 @@ func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
 		func(context.Context) (map[string]any, error) { return off, nil },
 		func(context.Context) (string, error) { return "dnsmasq", nil },
 		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
+		nil,
 	)(context.Background())
 	if fl2.DNSForward != "all" || !strings.Contains(fl2.NativeBypass.Reason, "关闭") || fl2.FakeIP != nil || fl2.IPv6 != "off" {
 		t.Fatalf("%+v", fl2)
@@ -107,9 +107,7 @@ func TestQueryCarriesFirstLayerAndPreMatch(t *testing.T) {
 	s := svc(t, proxies, nil)
 	fl := &FirstLayer{DNSMode: "hijack", FakeIP: func() *bool { v := true; return &v }()}
 	s.FirstLayer = func(context.Context) *FirstLayer { return fl }
-	s.PreMatch = func(_ context.Context, t routedecide.Target, d *routedecide.Decision, _ *Resolved) *PreMatch {
-		return PreMatchFor(t, d, fl, &Resolved{FakeIP: true, Addresses: []string{"198.18.0.9"}})
-	}
+	s.PreMatch = PreMatchVerdict
 	r, err := s.Query(context.Background(), "chat.openai.com")
 	if err != nil {
 		t.Fatal(err)
@@ -117,11 +115,13 @@ func TestQueryCarriesFirstLayerAndPreMatch(t *testing.T) {
 	if r.FirstLayer != fl {
 		t.Fatalf("firstLayer 没进结果: %+v", r)
 	}
-	if r.PreMatch == nil || r.PreMatch.Verdict != "kernel" || r.PreMatch.Reason != "fakeip" {
-		t.Fatalf("preMatch = %+v", r.PreMatch)
+	// 这份配置里没有「首包预判放行」规则(不带出口的 bypass):入口那一步没有可预判的,
+	// 响应不带 preMatch,由前端按 firstLayer 的入口模式说(上游同样如此)
+	if r.PreMatch != nil {
+		t.Fatalf("没有预判规则时不该带 preMatch: %+v", r.PreMatch)
 	}
 	b, _ := json.Marshal(r)
-	if !strings.Contains(string(b), `"firstLayer"`) || !strings.Contains(string(b), `"preMatch"`) {
+	if !strings.Contains(string(b), `"firstLayer"`) {
 		t.Fatalf("JSON 没带字段: %s", b)
 	}
 }

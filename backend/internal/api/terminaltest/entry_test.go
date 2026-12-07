@@ -45,13 +45,14 @@ const (
 )
 
 type scenario struct {
-	res    nsprobe.Result
-	conns  []singbox.KernelConn
-	kerr   error
-	ct     []string
-	cterr  error
-	route  *fakeRoute
-	noHold bool
+	res      nsprobe.Result
+	conns    []singbox.KernelConn
+	kerr     error
+	ct       []string
+	cterr    error
+	route    *fakeRoute
+	noHold   bool
+	devAddrs map[string][]string
 }
 
 func connectedRes() nsprobe.Result {
@@ -84,6 +85,8 @@ func runScenario(t *testing.T, sc scenario) map[string]any {
 	if sc.route != nil {
 		d.Route = sc.route
 	}
+	// 网卡地址:masquerade 判的是「回包发往的地址是不是这块设备上路由器自己的地址」,真机上来自系统网卡
+	d.DeviceAddrs = func(dev string) []string { return sc.devAddrs[dev] }
 	return decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
 }
 
@@ -124,12 +127,45 @@ func TestEntryKernelSeenViaConnectionTable(t *testing.T) {
 
 func TestEntryKernelSeenRedirectAndTun(t *testing.T) {
 	e := entryOf(t, runScenario(t, scenario{res: connectedRes(), conns: []singbox.KernelConn{ownConn()}, ct: []string{ctRedirectIn}, route: &fakeRoute{info: wanRoute}}))
-	if e["kind"] != "kernel" || e["via"] != "redirect" || e["redirectPort"] != float64(7892) || e["rewrittenTo"] != "192.168.5.1" {
+	// 上游只给 redirectPort,不给 rewrittenTo(那是 dnat-elsewhere 的字段)
+	if e["kind"] != "kernel" || e["via"] != "redirect" || e["redirectPort"] != float64(7892) {
 		t.Fatalf("回复方被改写成路由器自己的地址:%v", e)
 	}
+	if _, has := e["rewrittenTo"]; has {
+		t.Errorf("redirect 不该带 rewrittenTo:%v", e)
+	}
 	e = entryOf(t, runScenario(t, scenario{res: connectedRes(), conns: []singbox.KernelConn{ownConn()}, ct: []string{ctPlain}, route: &fakeRoute{info: tunRoute}}))
-	if e["kind"] != "kernel" || e["via"] != "tun" || evOf(e)["tunDevice"] != "tun0" || evOf(e)["route"] != tunRoute.Line {
+	// 纯 tun(没 auto_redirect)不打标记,靠「内核连接表里有这条连接」认;via 是 connection-table 而不是 tun
+	if e["kind"] != "kernel" || e["via"] != "connection-table" || evOf(e)["tunDevice"] != "tun0" || evOf(e)["route"] != tunRoute.Line {
 		t.Fatalf("路由进 tun 且内核里有:%v", e)
+	}
+}
+
+// 流被打了 tun 的输入标记 → kernel via tun(上游 classifyEntry 的 marked 分支,排在连接表之前)。
+func TestEntryMarkedTun(t *testing.T) {
+	marked := "ipv4 2 tcp 6 100 ESTABLISHED src=192.168.5.77 dst=93.184.216.34 sport=40123 dport=443 src=93.184.216.34 dst=192.168.5.77 sport=443 dport=40123 [ASSURED] mark=8227 use=2"
+	got := runScenario(t, scenario{res: connectedRes(), ct: []string{marked}, route: &fakeRoute{info: wanRoute}})
+	e := entryOf(t, got)
+	if e["kind"] != "kernel" || e["via"] != "tun" {
+		t.Fatalf("打了 tun 标记就是进了内核:%v", e)
+	}
+	if evOf(e)["mark"] != float64(8227) {
+		t.Errorf("mark 要如实给出:%v", evOf(e))
+	}
+	// auto_redirect 下标记可能不是默认值:按配置里写的那个认
+	other := "ipv4 2 tcp 6 100 ESTABLISHED src=192.168.5.77 dst=93.184.216.34 sport=40123 dport=443 src=93.184.216.34 dst=192.168.5.77 sport=443 dport=40123 [ASSURED] mark=9000 use=2"
+	d := capableDeps(newFakeTerm())
+	d.Prober = &holdProber{fakeProber: &fakeProber{res: connectedRes()}}
+	d.Kernel = func(context.Context) (singbox.KernelSnapshot, error) { return singbox.KernelSnapshot{}, nil }
+	d.Conntrack = &fakeCT{entries: []conntrack.Entry{ctEntry(t, other)}}
+	d.Route = &fakeRoute{info: wanRoute}
+	d.DeviceAddrs = func(string) []string { return nil }
+	d.FirstLayer = func(context.Context) *FirstLayer {
+		return &FirstLayer{DNSMode: "hijack", TunDevice: "tun9", InputMark: 9000}
+	}
+	e = entryOf(t, decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`)))
+	if e["kind"] != "kernel" || e["via"] != "tun" || evOf(e)["tunDevice"] != "tun9" {
+		t.Fatalf("标记和设备名要按已部署配置:%v", e)
 	}
 }
 
@@ -149,7 +185,8 @@ func TestEntryKernelMatchesOnlyOwnSourceAndPort(t *testing.T) {
 
 func TestEntryBypass(t *testing.T) {
 	rt := &fakeRoute{info: wanRoute}
-	got := runScenario(t, scenario{res: connectedRes(), ct: []string{ctMasq}, route: rt})
+	got := runScenario(t, scenario{res: connectedRes(), ct: []string{ctMasq}, route: rt,
+		devAddrs: map[string][]string{"eth1": {"10.0.0.2"}}})
 	e := entryOf(t, got)
 	if e["kind"] != "bypass" || e["device"] != "eth1" || e["gateway"] != "10.0.0.1" || e["masquerade"] != true || evOf(e)["kernelConn"] != false {
 		t.Fatalf("%v", e)
@@ -162,9 +199,10 @@ func TestEntryBypass(t *testing.T) {
 		t.Fatalf("路由查询的参数:%v", rt.calls)
 	}
 	// 没有 NAT:回复直接发回终端
-	got = runScenario(t, scenario{res: connectedRes(), ct: []string{ctPlain}, route: &fakeRoute{info: wanRoute}})
+	got = runScenario(t, scenario{res: connectedRes(), ct: []string{ctPlain}, route: &fakeRoute{info: wanRoute},
+		devAddrs: map[string][]string{"eth1": {"10.0.0.2"}}})
 	e = entryOf(t, got)
-	if e["kind"] != "bypass" || e["masquerade"] != false || got["exit"].(map[string]any)["forward"].(map[string]any)["address"] != "" {
+	if e["kind"] != "bypass" || e["masquerade"] != false || got["exit"].(map[string]any)["forward"].(map[string]any)["address"] != "10.0.0.2" {
 		t.Fatalf("%v", got)
 	}
 	if k := got["kernel"].(map[string]any); k["seen"] != false {
@@ -192,26 +230,22 @@ func TestEntryUnknownCases(t *testing.T) {
 	}{
 		{"改写到别处", scenario{res: connectedRes(), ct: []string{ctDnatOther}, route: &fakeRoute{info: wanRoute}}, "dnat-elsewhere",
 			func(t *testing.T, e map[string]any) {
-				if e["rewrittenTo"] != "10.9.9.9" {
+				// 上游给的是 ip:port
+				if e["rewrittenTo"] != "10.9.9.9:8443" {
 					t.Errorf("%v", e)
 				}
 			}},
 		{"conntrack 里没有这条连接", scenario{res: connectedRes(), route: &fakeRoute{info: wanRoute}}, "no-conntrack", nil},
 		{"读不到 conntrack", scenario{res: connectedRes(), cterr: errors.New("permission denied"), route: &fakeRoute{info: wanRoute}}, "no-conntrack",
 			func(t *testing.T, e map[string]any) {
-				if evOf(e)["conntrackError"] != "permission denied" {
+				// 上游记的是这个固定值,不当成「没有这条流」
+				if evOf(e)["conntrackError"] != "unreadable" {
 					t.Errorf("%v", e)
 				}
 			}},
 		{"路由查询失败", scenario{res: connectedRes(), ct: []string{ctPlain}, route: &fakeRoute{err: errors.New("unreachable")}}, "no-route", nil},
 		{"没接路由查询", scenario{res: connectedRes(), ct: []string{ctPlain}}, "no-route", nil},
 		{"没被改写、内核没有、路由却进 tun", scenario{res: connectedRes(), ct: []string{ctPlain}, route: &fakeRoute{info: tunRoute}}, "route-tun", nil},
-		{"读内核连接表出错", scenario{res: connectedRes(), kerr: errors.New("控制接口连不上"), ct: []string{ctPlain}, route: &fakeRoute{info: wanRoute}}, "evidence-failed",
-			func(t *testing.T, e map[string]any) {
-				if e["error"] != "控制接口连不上" || evOf(e)["kernelError"] != "控制接口连不上" {
-					t.Errorf("%v", e)
-				}
-			}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -230,33 +264,71 @@ func TestEntryUnknownCases(t *testing.T) {
 	}
 }
 
-func TestEntryNotConnected(t *testing.T) {
-	// DNS 没解析出地址
-	r := nsprobe.Result{OK: false, Error: "解析失败", DNS: &nsprobe.DNSResult{Server: "192.168.5.1", OK: false, Answers: []string{}, Error: "解析失败"}}
-	if e := entryOf(t, runScenario(t, scenario{res: r})); e["kind"] != "unknown" || e["reason"] != "not-connected" {
-		t.Fatalf("%v", e)
-	}
-	// 目标是 IP、连接没建起来:拿不到连接信息
-	r = nsprobe.Result{OK: false, Error: "连接被拒绝"}
-	if e := entryOf(t, runScenario(t, scenario{res: r})); e["kind"] != "unknown" || e["reason"] != "no-connection" {
+// 读内核连接表出错只是少了一份辅证:上游把它记在 evidence.kernelError 里,判定照旧走 conntrack + 路由。
+// 拿「读不到连接表」当证据失败会把正常的旁路说成未知。
+func TestEntryKernelReadErrorStillClassifies(t *testing.T) {
+	got := runScenario(t, scenario{res: connectedRes(), kerr: errors.New("控制接口连不上"), ct: []string{ctPlain},
+		route: &fakeRoute{info: wanRoute}, devAddrs: map[string][]string{"eth1": {"10.0.0.2"}}})
+	e := entryOf(t, got)
+	if e["kind"] != "bypass" || evOf(e)["kernelError"] != "控制接口连不上" || evOf(e)["kernelConn"] != false {
 		t.Fatalf("%v", e)
 	}
 }
 
-func TestEntryAndKernelAbsentWithoutHoldOrKernelDep(t *testing.T) {
-	got := runScenario(t, scenario{res: connectedRes(), conns: []singbox.KernelConn{ownConn()}, ct: []string{ctPlain}, noHold: true})
-	for _, k := range []string{"entry", "kernel"} {
-		if _, has := got[k]; has {
-			t.Errorf("探测器不能留连接时不该有 %s", k)
+func TestEntryNotConnected(t *testing.T) {
+	// DNS 没解析出地址:上游在 DNS 阶段就关掉连接、不留证据 → not-connected
+	r := nsprobe.Result{OK: false, Error: "解析失败", DNS: &nsprobe.DNSResult{Server: "192.168.5.1", OK: false, Answers: []string{}, Error: "解析失败"}}
+	if e := entryOf(t, runScenario(t, scenario{res: r})); e["kind"] != "unknown" || e["reason"] != "not-connected" {
+		t.Fatalf("%v", e)
+	}
+	// 目标是 IP、连接没建起来:上游照样去 conntrack 里找那条 SYN_SENT(按目标找,不看源端口),
+	// 找不到就是 no-conntrack —— 不是「没拿到连接信息」
+	r = nsprobe.Result{OK: false, Error: "连接被拒绝"}
+	if e := entryOf(t, runScenario(t, scenario{res: r})); e["kind"] != "unknown" || e["reason"] != "no-conntrack" {
+		t.Fatalf("%v", e)
+	}
+	// 子进程既没报响应也没报错(被杀 / 崩溃):没有连接信息
+	if e := entryOf(t, runScenario(t, scenario{res: nsprobe.Result{}})); e["kind"] != "unknown" || e["reason"] != "no-connection" {
+		t.Fatalf("%v", e)
+	}
+}
+
+// 连接没建起来时也要按目标去 conntrack 里找(SYN_SENT 那条能说明包被送去了哪),源端口不参与过滤。
+func TestEntryConntrackWithoutLocalPort(t *testing.T) {
+	ct := &fakeCT{}
+	d := capableDeps(newFakeTerm())
+	d.Prober = &holdProber{fakeProber: &fakeProber{res: nsprobe.Result{OK: false, Error: "连接被拒绝", ConnectTo: "93.184.216.34"}}}
+	d.Kernel = func(context.Context) (singbox.KernelSnapshot, error) { return singbox.KernelSnapshot{}, nil }
+	d.Conntrack = ct
+	d.Route = &fakeRoute{info: wanRoute}
+	decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"93.184.216.34","port":443}`))
+	found := false
+	for _, q := range ct.queries {
+		if q.Dst == "93.184.216.34" && q.Sport == 0 {
+			found = true
 		}
 	}
+	if !found {
+		t.Fatalf("没建起连接时也要按目标找:%+v", ct.queries)
+	}
+}
+
+func TestEntryKernelAbsentWithoutKernelDep(t *testing.T) {
+	// 没接 Kernel:entry 照样给(判旁路不需要连接表),kernel 只报 seen:false
+	got := runScenario(t, scenario{res: connectedRes(), ct: []string{ctPlain}, noHold: true,
+		route: &fakeRoute{info: wanRoute}, devAddrs: map[string][]string{"eth1": {"10.0.0.2"}}})
+	if e := entryOf(t, got); e["kind"] != "bypass" {
+		t.Fatalf("%v", e)
+	}
+	if k, has := got["kernel"].(map[string]any); !has || k["seen"] != false {
+		t.Fatalf("没接 Kernel 时 kernel 应是 seen:false:%v", got["kernel"])
+	}
+	// 连 conntrack 和路由都没接:取不到任何系统证据,如实回 no-connection
 	d := capableDeps(newFakeTerm())
-	d.Prober = &holdProber{fakeProber: &fakeProber{res: connectedRes()}} // 没接 Kernel
+	d.Prober = &holdProber{fakeProber: &fakeProber{res: connectedRes()}}
 	got = decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
-	for _, k := range []string{"entry", "kernel"} {
-		if _, has := got[k]; has {
-			t.Errorf("没接 Kernel 不该有 %s", k)
-		}
+	if e := entryOf(t, got); e["kind"] != "unknown" || e["reason"] != "no-connection" {
+		t.Fatalf("%v", e)
 	}
 }
 

@@ -147,12 +147,12 @@ func TestDecideDomainTargets(t *testing.T) {
 		wantAssumed  []int
 	}{
 		// 前面的 IP 条件 / 端口 / 来源条件对域名判断不了,按不满足处理并记成前提;站点集 openai 命中
-		{"站点集命中", "chat.openai.com", 8, "AI", []int{3, 4, 5, 6, 7}},
+		{"站点集命中", "chat.openai.com", 8, "AI", []int{3, 4, 6, 7}},
 		// geoip-cn 那份带「没有域名」的前提,域名连接不适用,所以不进前提;geosite-cn 命中
-		{"国内站点", "www.baidu.com", 10, "国内直连", []int{3, 4, 5, 6, 7}},
-		{"大小写和末尾点", "WWW.Baidu.COM.", 10, "国内直连", []int{3, 4, 5, 6, 7}},
-		{"没有命中走兜底", "unknown.example", -1, "其他", []int{3, 4, 5, 6, 7}},
-		{"节点站点直连", "x.airport.example", 6, "direct", []int{3, 4, 5}},
+		{"国内站点", "www.baidu.com", 10, "国内直连", []int{3, 4, 6, 7}},
+		{"大小写和末尾点", "WWW.Baidu.COM.", 10, "国内直连", []int{3, 4, 6, 7}},
+		{"没有命中走兜底", "unknown.example", -1, "其他", []int{3, 4, 6, 7}},
+		{"节点站点直连", "x.airport.example", 6, "direct", []int{3, 4}},
 	}
 	for _, c := range cases {
 		d := Decide(context.Background(), v, defaultSets(), domain(c.target))
@@ -171,7 +171,6 @@ func TestDecideAssumptionContent(t *testing.T) {
 	}{
 		3: {[]string{NeedDestIP}, "reject", ""},
 		4: {[]string{NeedDestIP}, "route", "direct"},
-		5: {[]string{NeedPort}, "route", "direct"},
 		6: {[]string{NeedDestIP}, "route", "direct"},
 		7: {[]string{NeedSourceIP}, "route", "hk-01"},
 	}
@@ -201,9 +200,9 @@ func TestDecideIPTargets(t *testing.T) {
 		{"私网", "192.168.1.8", 4, "route", "direct", nil},
 		{"内核 fake-ip 段:防回环拒绝", "198.19.0.5", 3, "reject", "", nil},
 		// 端口、来源判断不了;按 IP 判的 geoip-cn(带「没有域名」前提,IP 连接适用)命中
-		{"国内 IP", "8.8.8.8", 9, "route", "国内直连", []int{5, 7}},
-		{"节点服务器的 IP", "203.0.113.9", 6, "route", "direct", []int{5}},
-		{"没有命中走兜底", "1.1.1.1", -1, "route", "其他", []int{5, 7}},
+		{"国内 IP", "8.8.8.8", 9, "route", "国内直连", []int{7}},
+		{"节点服务器的 IP", "203.0.113.9", 6, "route", "direct", []int{}},
+		{"没有命中走兜底", "1.1.1.1", -1, "route", "其他", []int{7}},
 		{"IPv4 映射地址按 IPv4 比", "::ffff:192.168.1.8", 4, "route", "direct", nil},
 	}
 	for _, c := range cases {
@@ -314,11 +313,33 @@ func TestDecideDefiniteNoBeatsUnknown(t *testing.T) {
 
 func TestDecideNeedsAreSortedAndDeduped(t *testing.T) {
 	v := view(t, `{"route":{"final":"F","rules":[
-	  {"source_ip_cidr":["10.0.0.1/32"],"source_mac_address":["aa:bb:cc:dd:ee:ff"],"port":[1],"port_range":["10:20"],"network":"udp","ip_version":6,"ip_is_private":true,"outbound":"X"}]}}`)
+	  {"source_ip_cidr":["10.0.0.1/32"],"source_mac_address":["aa:bb:cc:dd:ee:ff"],"port":[1],"port_range":["10:20"],"network":"tcp","ip_version":6,"ip_is_private":true,"outbound":"X"}]}}`)
 	d := Decide(context.Background(), v, &fakeSets{}, domain("a.com"))
-	want := []string{NeedSourceIP, NeedSourceMAC, NeedPort, NeedDestIP, NeedIPVersion}
+	want := []string{NeedDestIP, NeedIPVersion, NeedSourceIP, NeedSourceMAC, NeedPort}
 	if len(d.Assumed) != 1 || !reflect.DeepEqual(d.Assumed[0].Needs, want) {
 		t.Fatalf("%+v", d.Assumed)
+	}
+}
+
+// 只管 UDP 的规则和推算的这条 TCP 连接无关:整条跳过,不记前提(上游 api/penetration.mjs 同样跳过)。
+// 以前把它记成「缺端口」前提,是「规则匹配」那一步前提数量比上游多几条的原因之一。
+func TestDecideSkipsUDPOnlyRules(t *testing.T) {
+	v := view(t, `{"route":{"final":"F","rules":[
+	  {"network":"udp","port":[443],"action":"reject"},
+	  {"network":["tcp","udp"],"port":[443],"outbound":"Y"},
+	  {"network":"tcp","port":[443],"outbound":"Z"}]}}`)
+	d := Decide(context.Background(), v, &fakeSets{}, domain("a.com"))
+	// 第 0 条整条跳过;第 1、2 条都管 TCP,只是缺端口
+	if got := assumedIdx(d); !reflect.DeepEqual(got, []int{1, 2}) {
+		t.Fatalf("assumed=%v", got)
+	}
+	// source_port 上游一律当满足(推算的是终端自己随机选的源端口),不记前提
+	v = view(t, `{"route":{"final":"F","rules":[
+	  {"source_port":[1234],"outbound":"A"},
+	  {"source_port_range":["1000:2000"],"outbound":"B"}]}}`)
+	d = Decide(context.Background(), v, &fakeSets{}, domain("a.com"))
+	if d.Outbound != "A" || idx(d) != 0 {
+		t.Fatalf("source_port 该当满足:%+v", d)
 	}
 }
 

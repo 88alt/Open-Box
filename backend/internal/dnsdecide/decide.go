@@ -30,6 +30,15 @@ var ErrUnknownSet = errors.New("规则集判断不了")
 // 总是和 ErrUnknownSet 一起出现(errors.Is 两个都成立)。调用方可据此区分「缺一个条件(这次没给 IP)」和「规则集读不出来」。
 var ErrSetPartial = errors.New("规则集里有这次判断不了的规则")
 
+// proxyResolverTag 是「代理侧解析器」的 tag(对齐上游 engine/dns.mjs 的 isProxyResolverTag):
+// dns-proxy、每个站点集的 dns-policy-<n>、前置自定义的 dns-custom-<n>、按终端答的 dns-client-<n>,
+// 备用上游在后面挂 __alt<k>。界面上的「代理 DNS / 直连 DNS」按 tag 认,不看 detour——
+// 代理侧上游被目标分流改成走直连时没有 detour,但它仍然是代理那一侧的解析器。
+var proxyResolverTag = regexp.MustCompile(`^dns-(proxy|policy-\d+|custom-\d+|client-\d+)(__alt\d+)?$`)
+
+// IsProxyResolverTag 报告这个解析器 tag 是不是代理侧的(见 proxyResolverTag)。
+func IsProxyResolverTag(tag string) bool { return proxyResolverTag.MatchString(tag) }
+
 // MatchAddr 是 domain / domain_suffix / domain_keyword / domain_regex 这一组条件:任意一个命中即可(d 要已转小写)。
 func MatchAddr(rule map[string]any, d string) bool { return matchAddr(rule, d) }
 
@@ -202,7 +211,7 @@ func DecideFrom(ctx context.Context, v *View, sets Sets, domain, qtype string, s
 				s = Server{Tag: srv}
 			}
 			d.Server = &s
-			via := s.Detour != "" && v.Types[s.Detour] != "direct"
+			via := IsProxyResolverTag(s.Tag)
 			d.ViaProxy = &via
 		}
 		for i := range assumed { // 这条前提和最终结果是不是一回事,前端用它判断有没有影响

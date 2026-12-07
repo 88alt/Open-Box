@@ -1879,6 +1879,73 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	penetrationConfig := func() (map[string]any, error) {
 		return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 	}
+	// 入口默认走法(白名单 / 黑名单):和部署时同一份口径——core 的 entryPlan + 档案 + 内核此刻的选择。
+	// 拿不到(没有 core、读不到已部署配置 / 选择)就不带,firstLayer 退回黑名单。
+	penetrationEntryPlan := func(ctx context.Context) (*penetration.EntryMode, bool) {
+		if mihomoCompiler == nil {
+			return nil, false
+		}
+		prof, err := profileSvc.Get(ctx)
+		if err != nil || prof == nil {
+			return nil, false
+		}
+		routing, _ := prof["routing"].(map[string]any)
+		model, err := mihomoCompiler.NormalizeRouting(ctx, routing)
+		if err != nil {
+			return nil, false
+		}
+		var groups []any
+		if g, err := groupsSvc.Groups(ctx); err == nil {
+			groups = g
+		}
+		builtin, err := mihomoCompiler.BuiltinTags(ctx, groups)
+		if err != nil {
+			return nil, false
+		}
+		members, err := deployedPolicyMembers(model.Fallback.Name)
+		if err != nil || len(members) == 0 {
+			return nil, false
+		}
+		sel := map[string]any{}
+		if k, err := kernelOf(); err == nil && (k == "" || k == "sing-box") {
+			if s, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); err == nil {
+				for k, v := range s {
+					sel[k] = v
+				}
+			}
+		}
+		if len(sel) == 0 {
+			for k, v := range selectionsStore.Get() {
+				sel[k] = v
+			}
+		}
+		dnsMode := mihomo.DNSModeOf(prof)
+		autoRedirect := true
+		if tun, ok := prof["tun"].(map[string]any); ok {
+			if v, ok := tun["autoRedirect"].(bool); ok && !v {
+				autoRedirect = false
+			}
+		}
+		if dnsMode == "off" {
+			autoRedirect = false
+		}
+		enabled := true
+		if v, ok := prof["directBypass"].(bool); ok {
+			enabled = v
+		}
+		em := penetration.EntryModePlan(penetration.EntryModeInput{
+			Model:        model,
+			Selections:   sel,
+			Members:      members,
+			Builtin:      builtin,
+			ClientRoutes: mihomo.NormalizeClientRoutes(prof["clientRoutes"], builtin.Direct),
+			FakeIP:       mihomo.FakeIPForProxy(prof),
+			DNSMode:      dnsMode,
+			AutoRedirect: autoRedirect,
+			Enabled:      enabled,
+		})
+		return &em, true
+	}
 	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, deployedMode, func(ctx context.Context) (string, string, bool) {
 		if m, ok := deployedForward(ctx); ok {
 			return m.Forward, m.Reason, true
@@ -1888,7 +1955,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return "", "", false
 		}
 		return p, "dnsmasq 接管已生效", true
-	})
+	}, penetrationEntryPlan)
 	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: penetrationConfig,
@@ -1926,9 +1993,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		// 入口这一层:两个内核都从已部署配置 + 档案推算,不再显示「没有部署记录」。
 		FirstLayer: penetrationFirstLayer,
-		PreMatch: func(ctx context.Context, t routedecide.Target, d *routedecide.Decision, resolved *penetration.Resolved) *penetration.PreMatch {
-			return penetration.PreMatchFor(t, d, penetrationFirstLayer(ctx), resolved)
-		},
+		// 入口预判:按已部署配置里「首包预判放行」规则的取反条件判这次连接在入口放不放行
+		// (上游 preMatchVerdict)。有没有这类规则由 Service.Query 先看一遍,没有就不调。
+		PreMatch: penetration.PreMatchVerdict,
 	}})
 
 	// 每日流量:后台每 10 秒读一次内核的连接快照(/connections),按天、按小时、按终端 / 节点 / 访问目标

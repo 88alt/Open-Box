@@ -60,7 +60,9 @@ type Service struct {
 	// FirstLayer 返回「进内核之前」那一层的配置状态(NewFirstLayer 接出来的);nil = 响应不带这个字段。
 	FirstLayer func(ctx context.Context) *FirstLayer
 	// PreMatch 给这次查询的入口预判;nil = 响应不带这个字段,前端按 firstLayer 显示。
-	PreMatch func(ctx context.Context, t routedecide.Target, d *routedecide.Decision, resolved *Resolved) *PreMatch
+	// 只有已部署配置里真有「首包预判放行」规则(不带出口的 bypass)时才会被调用——上游同样如此,
+	// 没有这类规则时入口那一步交给 firstLayer 的入口模式说。
+	PreMatch func(ctx context.Context, in PreMatchInput) *PreMatch
 }
 
 type Matched struct {
@@ -172,8 +174,22 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 	if s.FirstLayer != nil {
 		res.FirstLayer = s.FirstLayer(ctx)
 	}
-	if s.PreMatch != nil {
-		res.PreMatch = s.PreMatch(ctx, t, d, resolved)
+	if s.PreMatch != nil && hasPreMatchRules(v.Rules) {
+		// 目标此刻的地址:IP 目标就是它自己;域名目标是这次解析出来的那个,拿到占位地址时为空
+		// (连接进内核后按域名找回目标,入口按 IP 分不出它是不是节点服务器)
+		targetIP := ""
+		fakeIP := false
+		if t.IsIP() {
+			targetIP = t.IP.String()
+		} else if resolved != nil {
+			fakeIP = resolved.FakeIP
+			if !resolved.FakeIP {
+				if a := pickDest(resolved.Addresses); a.IsValid() {
+					targetIP = a.String()
+				}
+			}
+		}
+		res.PreMatch = s.PreMatch(ctx, PreMatchInput{Rules: v.Rules, TargetIP: targetIP, FakeIP: fakeIP, Sets: sets})
 	}
 	if s.Stale != nil {
 		res.RoutingStale = s.Stale(ctx)

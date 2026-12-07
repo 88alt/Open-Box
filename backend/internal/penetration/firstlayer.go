@@ -30,8 +30,9 @@ type NativeBypass struct {
 	Via     string   `json:"via,omitempty"`
 }
 
-// EntryMode 是入口默认走法。本后端只会产出 blacklist(默认进内核,名单里的放行);
-// whitelist 需要 core 的 entryPlan 指纹,没有就不猜。
+// EntryMode 是入口默认走法(上游 entryModePlan):blacklist 默认进内核、名单里的放行;
+// whitelist 默认放行、只有必须进内核的集合 / 网段进内核。由 core 的 entryPlan 算出来(见 entrymode.go),
+// 拿不到时退回 blacklist 并写明原因。
 type EntryMode struct {
 	Mode         string   `json:"mode"`
 	NeedSets     []string `json:"needSets,omitempty"`
@@ -51,6 +52,7 @@ func NewFirstLayer(
 	profile func(context.Context) (map[string]any, error),
 	mode func(context.Context) (string, error),
 	forward func(context.Context) (plan, reason string, ok bool),
+	entryPlan func(context.Context) (*EntryMode, bool),
 ) func(context.Context) *FirstLayer {
 	return func(ctx context.Context) *FirstLayer {
 		cfg, err := config()
@@ -69,7 +71,14 @@ func NewFirstLayer(
 			return nil
 		}
 		out := &FirstLayer{DNSMode: m, NativeBypass: nativeBypassOf(cfg, p)}
-		out.EntryMode = EntryMode{Mode: "blacklist", NeedSets: out.NativeBypass.Sets, Reason: out.NativeBypass.Reason}
+		// 入口默认走法:能拿到 core 的 entryPlan 就按它(白名单 / 黑名单,和部署时同一份口径);
+		// 拿不到时只敢说黑名单,名单沿用已部署配置里的入口旁路集合。
+		out.EntryMode = EntryMode{Mode: EntryModeBlacklist, NeedSets: out.NativeBypass.Sets, Reason: out.NativeBypass.Reason}
+		if entryPlan != nil {
+			if em, ok := entryPlan(ctx); ok && em != nil {
+				out.EntryMode = *em
+			}
+		}
 		out.DNSSourceRules, out.DirectIPBypassCount = dnsSourceRulesOf(cfg), directIPRulesOf(cfg)
 		out.IPv6 = mihomo.IPv6Mode(p)
 		if f := mihomo.FakeIPForProxy(p); f {
@@ -95,9 +104,37 @@ func NewFirstLayer(
 // 老部署里只有一个占位地址(192.0.2.255),直连目标其实照样进内核。这里再确认集合文件
 // 确实有内容(占位 .srs 只有一百多字节,真实 geoip 集合是几 MB),才敢说旁路生效。
 func nativeBypassOf(cfg map[string]any, profile map[string]any) NativeBypass {
-	sets := []string{}
-	via := ""
-	skipped := 0
+	sets, via, skipped := nativeBypassSets(cfg)
+	reason := "已部署配置里没有入口旁路名单"
+	switch {
+	case len(sets) > 0:
+		reason = "入口旁路名单取自已部署配置"
+	case skipped > 0:
+		reason = "入口旁路集合还是空占位,直连目标仍会进内核(重新部署后填充)"
+	}
+	if off, ok := profile["directBypass"].(bool); ok && !off {
+		reason = "设置里关闭了直连不进内核"
+	}
+	return NativeBypass{Enabled: len(sets) > 0, Sets: sets, Reason: reason, Via: via}
+}
+
+// NativeBypassSets 给出入口旁路名单(和 FirstLayer.NativeBypass 同一口径),给 terminal-test 的
+// firstLayer 用。上游两个接口读的是同一份部署记录(api/penetration.mjs 与 api/terminal-test.mjs
+// 都取 config.meta.json 的 firstLayer.nativeBypass),所以「规则路由」和「真实路由」两页必须说同一件事;
+// 这里合成一处,避免两边各算一套出现不一致。
+func NativeBypassSets(cfg map[string]any) (bool, []string) {
+	sets, _, _ := nativeBypassSets(cfg)
+	return len(sets) > 0, sets
+}
+
+// flipBypassPrefix 是 core 为热切换裁剪出来的旁路集合名字前缀(core 的 routing.FlipBypassTag)。
+const flipBypassPrefix = "obflip-byp-"
+
+// nativeBypassSets 是入口旁路名单的唯一实现:按已部署 tun 入站的 route_exclude_address_set 顺序列出
+// 确实装着内容的集合,obflip-byp- 前缀还原成原名。via 是名单从哪来(route = 热切换裁剪名,nft = 原名),
+// skipped 是因为还是空占位被跳过的条数(用来说清「为什么没开」)。
+func nativeBypassSets(cfg map[string]any) (sets []string, via string, skipped int) {
+	sets = []string{}
 	ins, _ := cfg["inbounds"].([]any)
 	for _, e := range ins {
 		m, _ := e.(map[string]any)
@@ -110,31 +147,28 @@ func nativeBypassOf(cfg map[string]any, profile map[string]any) NativeBypass {
 			if !ok || s == "" {
 				continue
 			}
-			if !setHasContent(cfg, s) {
+			// 名字先还原再查内容:热切换裁剪过的集合在配置里的登记名可能是 obflip-byp-<原名>
+			// (标签和引用一起改名),也可能只有引用带前缀(登记还是原名)。两种都查,哪个有内容算哪个,
+			// 两个都没有才算空占位——只查带前缀的那一个会把正常名单判成空的。
+			name, prefixed := s, false
+			if rest, cut := strings.CutPrefix(s, flipBypassPrefix); cut && rest != "" {
+				name, prefixed = rest, true
+			}
+			if !setHasContent(cfg, s) && !(prefixed && setHasContent(cfg, name)) {
 				skipped++
 				continue
 			}
-			if rest, cut := strings.CutPrefix(s, "obflip-byp-"); cut && rest != "" {
-				s, via = rest, "route"
+			if prefixed {
+				via = "route"
 			}
-			sets = append(sets, s)
+			sets = append(sets, name)
 		}
 		break
 	}
 	if via == "" && len(sets) > 0 {
 		via = "nft"
 	}
-	reason := "已部署配置里没有入口旁路名单"
-	switch {
-	case len(sets) > 0:
-		reason = "入口旁路名单取自已部署配置"
-	case skipped > 0:
-		reason = "入口旁路集合还是空占位,直连目标仍会进内核(重新部署后填充)"
-	}
-	if off, ok := profile["directBypass"].(bool); ok && !off {
-		reason = "设置里关闭了直连不进内核"
-	}
-	return NativeBypass{Enabled: len(sets) > 0, Sets: sets, Reason: reason, Via: via}
+	return sets, via, skipped
 }
 
 // placeholderSRSBytes 是「空占位」与「真实网段」的大致分界。占位集合只有 192.0.2.255

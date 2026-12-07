@@ -12,7 +12,9 @@
 // 域名目标可以带一个 DestIP:终端自己解析出域名后按这个真实地址连进内核,内核再嗅探出域名,所以连接同时带域名和目的 IP
 // (core 生成的「看 IP 的规则」都带「连接没有域名」的前提,有域名的连接不会被它们命中;私网直连、节点服务器直连、
 // 内核占位段这类不带这个前提的规则则按目的 IP 判)。带了 DestIP,IP 条件(ip_cidr、ip_is_private、ip_version、
-// 规则集里的 IP 条目)按它判并在命中时记下(Decision.ViaIP);没带(没解析到、只拿到 fake-ip 占位地址)仍记成前提。
+// 规则集里的 IP 条目)按它判并在命中时记下(Decision.ViaIP)。
+// 拿到的是 fake-ip 占位地址时连接进内核后只按域名判,IP 条件确认不命中、不记成前提(与上游一致);
+// 只有域名、连占位地址都没有(没解析到)时才把 IP 条件记成「缺目标 IP」的前提。
 //
 // 判断不了的条件不猜:来源(source_ip_cidr / source_mac_address)、端口和网络类型(port / port_range / network)、
 // 地址族(域名目标的 ip_version)这些前端预留了「前提」的位置,记进 Assumed(needs 取 sourceIp / sourceMac / port / destIp / ipVersion);
@@ -98,7 +100,10 @@ const (
 	NeedIPVersion = "ipVersion"
 )
 
-var needOrder = []string{NeedSourceIP, NeedSourceMAC, NeedPort, NeedDestIP, NeedIPVersion}
+// needOrder 是前端把前提写成一行人话时的顺序。与上游一致:目标 IP 排最前(它是「这条规则要按 IP 判、
+// 这次没解析到」),然后才是 ipVersion / sourceIp / sourceMac / port(上游 evaluateRuleGroups 的 push 顺序,
+// 而 destIp 是调用方 prepend 的)。
+var needOrder = []string{NeedDestIP, NeedIPVersion, NeedSourceIP, NeedSourceMAC, NeedPort}
 
 // Assumption 对应前端 OpenboxRuleAssumption:一条「其余条件满足、只差判断不了的条件」的规则。
 // Leaf / SameOutcome 要知道内核此刻的线路才算得出,由调用方填。
@@ -147,6 +152,9 @@ type evalCtx struct {
 	via   bool   // 有 IP 条件靠 DestIP 命中过
 	// noAddr 为真:当前这条规则带 no-resolve、而连接只有域名(占位地址),它的 IP 条件一定不命中,不是「判断不了」
 	noAddr bool
+	// fakeOnly 为真:目标是域名、内核 DNS 给的是占位地址(FakeIP)。连接进内核后只按域名判,
+	// 按 IP 判的条件本来就不参与——确认不命中,不记成「缺目标 IP」的前提(与上游一致)。
+	fakeOnly bool
 }
 
 // dest 返回 IP 条件该用的目的地址:IP 目标是它自己,域名目标是 DestIP(可能无效)。
@@ -184,7 +192,27 @@ var skipKeys = map[string]bool{
 	"sniffer": true, "timeout": true, "strategy": true, "method": true, "no_drop": true,
 	"network_strategy": true, "fallback_delay": true, "udp_disable_domain_unmapping": true,
 	"udp_connect": true, "udp_timeout": true, "tls_fragment": true, "tls_record_fragment": true,
+	// 上游(api/penetration.mjs 的 hasContextCondition / evaluateRuleGroups)不判这两组:
+	// network 用来整条跳过(只管 UDP 的规则和一条 TCP 连接无关),source_port 一律当满足——
+	// 推算的是一条 TCP 连接,源端口是终端自己随机选的,这里没有它的值,记成前提只会淹掉真正有用的那条。
+	"network": true, "source_port": true, "source_port_range": true,
 	NoResolveKey: true,
+}
+
+// ruleMatchesNetwork 报告这条规则管不管 TCP:network 缺省就是 tcp+udp;写成 "udp" 或 ["udp"]
+// 的规则(比如「同条件 + UDP 443 → 拒绝」那条屏蔽 QUIC 的规则)和推算的这条 TCP 连接无关,整条跳过。
+// 上游 terminal/penetration 都这么处理,以前把它记成「缺端口」前提会让前提数量虚高。
+func ruleMatchesNetwork(rule map[string]any) bool {
+	v, has := rule["network"]
+	if !has || v == nil {
+		return true
+	}
+	for _, s := range strs(v) {
+		if strings.EqualFold(s, "tcp") {
+			return true
+		}
+	}
+	return false
 }
 
 // Decide 预测 t 的走向。
@@ -211,6 +239,10 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 		}
 		outbound, _ := rule["outbound"].(string)
 		if action != "reject" && outbound == "" {
+			continue
+		}
+		// 只管 UDP 的规则和推算的这条 TCP 连接无关:整条跳过,不记前提(上游同样跳过)
+		if !ruleMatchesNetwork(rule) {
 			continue
 		}
 		ec := &evalCtx{ctx: ctx, sets: sets, t: t, needs: map[string]bool{}}
@@ -339,6 +371,7 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 	addrDone := false
 	noResolve, _ := rule[NoResolveKey].(bool)
 	e.noAddr = noResolve && e.t.FakeIP && !e.dest().IsValid()
+	e.fakeOnly = e.t.FakeIP && !e.dest().IsValid()
 	for _, k := range keys {
 		val := rule[k]
 		if skipKeys[k] || empty(val) {
@@ -356,7 +389,7 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 			want, _ := val.(bool)
 			if a := e.dest(); a.IsValid() {
 				add(e.viaDest(boolTri(nonPublic(a) == want)))
-			} else if e.noAddr {
+			} else if e.noAddr || e.fakeOnly {
 				add(no)
 			} else {
 				e.need(NeedDestIP)
@@ -377,7 +410,7 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 		case "source_mac_address":
 			e.need(NeedSourceMAC)
 			add(unknown)
-		case "port", "port_range", "source_port", "source_port_range", "network":
+		case "port", "port_range":
 			e.need(NeedPort)
 			add(unknown)
 		default:
@@ -398,7 +431,7 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 func (e *evalCtx) evalCIDR(val any) tri {
 	ip := e.dest()
 	if !ip.IsValid() {
-		if e.noAddr {
+		if e.noAddr || e.fakeOnly {
 			return no
 		}
 		e.need(NeedDestIP)
@@ -435,6 +468,8 @@ func (e *evalCtx) evalRuleSets(val any) tri {
 		case err == nil:
 		case e.noAddr && errors.Is(err, dnsdecide.ErrSetPartial):
 			// no-resolve 规则、连接只有域名:规则集里按 IP 判的部分一定不命中
+		case e.fakeOnly && errors.Is(err, dnsdecide.ErrSetPartial):
+			// 连接拿的是占位地址:内核只按域名判,规则集里按 IP 判的部分不参与,确认不命中
 		case !e.t.IsIP() && !e.t.DestIP.IsValid() && errors.Is(err, dnsdecide.ErrSetPartial):
 			// 规则集读得出来,但里面有只能按 IP 判的规则:缺的是目标 IP
 			e.need(NeedDestIP)

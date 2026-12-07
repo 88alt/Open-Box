@@ -84,30 +84,43 @@ func TestMihomoFakeIPSkipsNoResolveRules(t *testing.T) {
 				t.Errorf("no-resolve 的 IP 规则对占位地址一定不命中,不该列成前提: %+v", a)
 			}
 		}
-		// AND 规则要摊平成顶层条件,界面才能写出端口
-		if a.Rule["port"] == nil {
-			t.Errorf("端口前提应在规则顶层带 port: %+v", a.Rule)
-		}
 		for k := range a.Rule {
 			if strings.HasPrefix(k, "openbox") {
 				t.Errorf("内部标记不能出现在响应里: %s", k)
 			}
 		}
 	}
-	if len(res.Assumed) != 2 {
-		t.Errorf("只剩两条按端口的前提: %+v", res.Assumed)
+	// mihomo 内建规则里按端口的两条(NTP 123、屏蔽 QUIC 的 UDP 443)都是 network:"udp":
+	// 推算的是 TCP 连接,整条跳过,不该出现在前提里(上游同样跳过)
+	if len(res.Assumed) != 0 {
+		t.Errorf("只管 UDP 的规则不该进前提: %+v", res.Assumed)
 	}
 }
 
 func TestPreMatchSaysFakeIPOnlyWhenKernelReturnedOne(t *testing.T) {
-	on := true
-	fl := &FirstLayer{FakeIP: &on}
-	t1 := routedecide.Target{Domain: "www.baidu.com"}
-	if p := PreMatchFor(t1, &routedecide.Decision{}, fl, &Resolved{Addresses: []string{"223.109.82.16"}}); p != nil {
-		t.Errorf("解析到真实地址不能说拿到占位地址: %+v", p)
+	// 只有「直连终端」那条规则才按占位地址下结论:终端拿到占位地址就说明它这次要进内核,
+	// 入口不能按 IP 把它放走。目标是节点服务器时,拿到占位地址意味着目标 IP 不知道,同样不下 bypass 结论
+	rules := []any{map[string]any{
+		"type": "logical", "mode": "and", "action": "bypass",
+		"rules": []any{map[string]any{"source_ip_cidr": []any{"192.168.1.5/32"}}},
+	}}
+	base := PreMatchInput{Rules: rules, SourceIP: "192.168.1.5"}
+	in := base
+	in.TargetIP = "223.109.82.16"
+	if p := PreMatchVerdict(context.Background(), in); p == nil || p.Verdict != "bypass" || p.Kind != "terminal" {
+		t.Errorf("真实地址、来源命中: %+v", p)
 	}
-	if p := PreMatchFor(t1, &routedecide.Decision{}, fl, &Resolved{FakeIP: true}); p == nil || p.Reason != "fakeip" {
+	in = base
+	in.FakeIP = true
+	if p := PreMatchVerdict(context.Background(), in); p == nil || p.Reason != "fakeip" || p.Verdict != "kernel" {
 		t.Errorf("拿到占位地址: %+v", p)
+	}
+	// 来源没命中(没给来源 IP):这条规则不沾,入口那一步没有可说的
+	in = base
+	in.SourceIP = ""
+	in.FakeIP = true
+	if p := PreMatchVerdict(context.Background(), in); p != nil {
+		t.Errorf("来源没命中不该下结论: %+v", p)
 	}
 }
 

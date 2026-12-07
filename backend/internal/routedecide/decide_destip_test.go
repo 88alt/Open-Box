@@ -62,7 +62,7 @@ func TestDecideDomainWithoutDestIPUnchanged(t *testing.T) {
 		t.Fatalf("idx=%d via=%q", idx(d), via(d))
 	}
 	// 与改动前的实测一致:ip_cidr 拒绝、私网直连、NTP(要端口)、节点站点直连、终端分流(要来源)都判断不了
-	if got := assumedIdx(d); !sameInts(got, []int{3, 4, 5, 6, 7}) {
+	if got := assumedIdx(d); !sameInts(got, []int{3, 4, 6, 7}) {
 		t.Fatalf("前提的规则下标应与原来一致: %v", got)
 	}
 	for _, a := range d.Assumed {

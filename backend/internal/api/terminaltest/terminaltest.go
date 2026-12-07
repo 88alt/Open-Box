@@ -72,6 +72,9 @@ type Deps struct {
 	Kernel func(ctx context.Context) (singbox.KernelSnapshot, error)
 	// Route 问系统路由(*routeget.Getter),判旁路用;为空时不判旁路(entry 里 no-route)。
 	Route RouteGetter
+	// DeviceAddrs 给出一块网卡上的全部地址(判 masquerade 用:回包发往的地址是不是这块设备上路由器自己的地址)。
+	// 为空时用系统网卡(*net.Interface 的地址),测试里换假的。
+	DeviceAddrs func(dev string) []string
 	// KernelLog 订阅内核日志流(singbox.OpenKernelLogs)。为空 = 不做 kernelDns。订阅必须在发探测之前开、探测完关,
 	// 内核的日志流只给订阅期间产生的行。
 	KernelLog func(ctx context.Context) (LogTap, error)
@@ -238,13 +241,15 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 		src["override"] = map[string]any{"gateway": gateway}
 	}
 	out["source"] = src
+	var fl *FirstLayer
 	if h.d.FirstLayer != nil {
-		if fl := h.d.FirstLayer(r.Context()); fl != nil {
-			out["firstLayer"] = fl
+		if got := h.d.FirstLayer(r.Context()); got != nil {
+			fl = got
+			out["firstLayer"] = got
 		}
 	}
 	if h.d.Prober != nil {
-		h.probe(r.Context(), out, probeEnv{ns: v.Namespace, dns: dns, lanAddr: c.LAN.Address, lanDevice: c.LAN.Device, srcIP: lease.IP}, in)
+		h.probe(r.Context(), out, probeEnv{ns: v.Namespace, dns: dns, lanAddr: c.LAN.Address, lanDevice: c.LAN.Device, srcIP: lease.IP, firstLayer: fl}, in)
 		if r.Context().Err() != nil {
 			return
 		}
@@ -260,6 +265,8 @@ type probeEnv struct {
 	lanAddr   string
 	lanDevice string
 	srcIP     string
+	// firstLayer 是这一层的配置状态(入口模式、tun 设备),给入口证据用;可能为 nil。
+	firstLayer *FirstLayer
 }
 
 // probe 在虚拟终端里发探测,把 dns / exit / kernel / entry(和探测进程的 stderr)放进 out。
@@ -364,8 +371,13 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 	if res.Error != "" {
 		ex["error"] = res.Error
 	}
-	if hold {
+	// 入口取证该不该跑,和上游 api/terminal-test.mjs 的 startGather 一致:连上了就跑;没连上但失败发生在
+	// 连接阶段也跑(SYN_SENT 那条照样能说明包被送去了哪);DNS 阶段就失败时不跑,直接按「没连上」回。
+	// 判旁路不需要内核连接表,所以没接 Kernel 时照样做,只有「内核里有没有这条连接」这一项退化成 seen:false。
+	if (h.d.Conntrack != nil || h.d.Route != nil) && gatherable(res) {
 		h.fillKernelAndEntry(ctx, out, ex, env, in, res, k)
+	} else {
+		entryFallback(out, res)
 	}
 	out["exit"] = ex
 	if stderr != "" {
