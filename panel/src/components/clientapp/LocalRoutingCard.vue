@@ -233,11 +233,9 @@ onMounted(async () => {
     const profile = await fetchProfile()
     systemDns.value = profile.clientSystemDns !== false
   } catch (error) {
-    showNotification({
-      content: 'clientConfigLoadFailed',
-      params: { message: errorMessage(error) },
-      type: 'alert-error',
-    })
+    // 对齐上游 v0.1.462 的 ClientConfigCard:读档案失败就原样显示错误,
+    // 不要套「没读到本地分流的码」——那是拿码失败(clientConfigLoadFailed)才用的。
+    showNotification({ content: errorMessage(error), type: 'alert-error' })
   } finally {
     systemDnsBusy.value = false
   }
