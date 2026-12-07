@@ -21,13 +21,32 @@ const (
 	pairCodeLen      = 4  // 上游 cS:4 个字符
 	nonceBytes       = 12 // 上游 nP:12 字节 → 24 位十六进制
 	maxRotateTries   = 16 // 换码时最多重抽几次,保证新旧不同(随机源坏了才会用尽)
+
+	// configEnabledKey 是本地分流同步开关的存储键,与上游同一个 key、同一套语义:
+	// 单独一行裸字符串,只有明确写了 "0" 才算关,**没设过 = 开着**(上游 v0.1.462 起如此,
+	// v0.1.509 的二进制里仍是这个键)。不带 openbox/ 前缀进导出的那套约定,它自己带前缀、不进导出。
+	configEnabledKey = "openbox/client-config-enabled"
+	configEnabledOn  = "1"
+	configEnabledOff = "0"
 )
 
+// configState 只放配对码这一套凭据;同步开关见 configEnabledKey(单独一行)。
+// 老版本把 enabled 写在 clientConfig 里,现在不再读也不再写:结构体里没有这个字段,
+// 下一次落盘时旧的 "enabled" 就自然消失了。
 type configState struct {
-	Enabled    bool   `json:"enabled"`
 	PairCode   string `json:"pairCode"`
 	Nonce      string `json:"nonce"`
 	LastSyncAt int64  `json:"lastSyncAt,omitempty"` // 毫秒;从没同步过是 0
+}
+
+// ClientConfigEnabled 读同步开关。没设过 = 开着(对齐上游:老设备照旧能同步,
+// 只有用户在面板上明确点过电源图标才关)。读库失败照实报错,不猜。
+func (s *Service) ClientConfigEnabled() (bool, error) {
+	v, ok, err := s.Store.SettingRaw(configEnabledKey)
+	if err != nil {
+		return false, fmt.Errorf("读取本地分流同步开关失败: %w", err)
+	}
+	return !ok || v != configEnabledOff, nil
 }
 
 // Issue 是 GET /api/openbox/client-config 的响应,字段与前端 OpenboxClientConfigIssue 一一对应。
@@ -42,16 +61,26 @@ type Issue struct {
 	PanelPort    int      `json:"panelPort"`
 }
 
-// ClientConfig 返回当前状态。第一次读时生成配对码和 nonce 并保存,同步开关默认关着
-// (开着就等于对局域网和外网放出 App 用的公开接口,要用户自己点开)。
+// ClientConfig 返回当前状态。第一次读时生成配对码和 nonce 并保存。
+// 同步开关默认开着(对齐上游:没设过 = 开着),要关得用户自己点电源图标。
 func (s *Service) ClientConfig(ctx context.Context) (Issue, error) {
 	return s.configChange(ctx, nil)
 }
 
 // SetClientConfigEnabled 打开或关闭同步开关,返回新值。不动配对码和最后同步时刻。
+// 先把状态读齐(读不到档案就报错、什么都不写,和读配对码一样),再写开关那一行。
 func (s *Service) SetClientConfigEnabled(ctx context.Context, enabled bool) (bool, error) {
-	is, err := s.configChange(ctx, func(c *configState) error { c.Enabled = enabled; return nil })
-	return is.Enabled, err
+	if _, err := s.configChange(ctx, nil); err != nil {
+		return false, err
+	}
+	v := configEnabledOff
+	if enabled {
+		v = configEnabledOn
+	}
+	if err := s.Store.PutSettingRaw(configEnabledKey, v); err != nil {
+		return false, fmt.Errorf("保存本地分流同步开关失败: %w", err)
+	}
+	return enabled, nil
 }
 
 // RotateClientConfig 更换配对码和 nonce(之前导入的设备、导出的文件随之失效),
@@ -131,9 +160,14 @@ func (s *Service) configChange(ctx context.Context, mutate func(*configState) er
 	if err != nil && !errors.Is(err, errNoChange) {
 		return Issue{}, fmt.Errorf("读写客户端配置状态失败: %w", err)
 	}
+	// 开关是单独一行,和配对码不是一个文件;读它失败就照实报错,不把状态当成关
+	enabled, err := s.ClientConfigEnabled()
+	if err != nil {
+		return Issue{}, err
+	}
 	c := st.Config
 	return Issue{
-		Enabled: c.Enabled, PairCode: c.PairCode, Nonce: c.Nonce, LastSyncAt: c.LastSyncAt,
+		Enabled: enabled, PairCode: c.PairCode, Nonce: c.Nonce, LastSyncAt: c.LastSyncAt,
 		RouterID: info.RouterID, RouterName: info.RouterName, LanAddresses: info.LanAddresses, PanelPort: info.PanelPort,
 	}, nil
 }

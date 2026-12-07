@@ -52,7 +52,13 @@ func (s *Service) Sync(ctx context.Context, nonce, ip string) (SyncResult, error
 		return SyncResult{}, fmt.Errorf("读取客户端配置状态失败: %w", err)
 	}
 	c := st.Config
-	if c == nil || !c.Enabled || !validPairCode(c.PairCode) || !validNonce(c.Nonce) {
+	if c == nil || !validPairCode(c.PairCode) || !validNonce(c.Nonce) {
+		return SyncResult{}, ErrDisabled
+	}
+	// 同步开关单独一行(没设过 = 开着);关着时公开接口一律回 ErrDisabled
+	if on, err := s.ClientConfigEnabled(); err != nil {
+		return SyncResult{}, err
+	} else if !on {
 		return SyncResult{}, ErrDisabled
 	}
 	if d := s.syncLimit.blocked(ip, s.now()); d > 0 {

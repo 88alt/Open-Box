@@ -21,7 +21,7 @@
         <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5 text-sm">
           <span class="truncate">{{ name }}</span>
           <StatusBadge
-            v-if="!issue.enabled"
+            v-if="issue.enabled === false"
             :on="false"
             on-text=""
             :off-text="$t('groupDisabledBadge')"
@@ -44,9 +44,9 @@
         <button
           type="button"
           class="btn btn-ghost btn-square btn-xs"
-          :class="issue.enabled ? 'text-success' : 'text-base-content/40'"
-          :disabled="toggling"
-          v-tip.contain="$t(issue.enabled ? 'clientConfigPowerOff' : 'clientConfigPowerOn')"
+          :class="issue.enabled !== false ? 'text-success' : 'text-base-content/40'"
+          :disabled="!issue || toggling"
+          v-tip.contain="$t(issue.enabled !== false ? 'clientConfigPowerOff' : 'clientConfigPowerOn')"
           @click="toggleEnabled"
         >
           <PowerIcon class="h-4 w-4" />
@@ -93,7 +93,7 @@
         </div>
         <input
           type="checkbox"
-          class="toggle toggle-success shrink-0"
+          class="toggle toggle-sm shrink-0"
           :checked="systemDns"
           :disabled="systemDnsBusy"
           @change="setSystemDns"
@@ -166,16 +166,16 @@
         >
           {{ $t('clientConfigNoLan') }}
         </p>
-        <div class="flex justify-end">
-          <button
-            type="button"
-            class="btn btn-sm"
-            @click="showQr = false"
-          >
-            {{ $t('close') }}
-          </button>
-        </div>
       </div>
+      <template #footer>
+        <button
+          type="button"
+          class="btn btn-sm"
+          @click="showQr = false"
+        >
+          {{ $t('close') }}
+        </button>
+      </template>
     </DialogWrapper>
 
     <PairCodeRotateConfirm
@@ -215,10 +215,13 @@ import {
   PowerIcon,
   QrCodeIcon,
 } from '@heroicons/vue/24/outline'
+import dayjs from 'dayjs'
 import QRCode from 'qrcode'
 import { computed, onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ info: OpenboxClientAppInfo }>()
+const { t } = useI18n()
 
 const systemDns = ref(true)
 const systemDnsBusy = ref(true)
@@ -265,7 +268,11 @@ const showQr = ref(false)
 const qrDataUrl = ref('')
 
 const name = computed(
-  () => props.info.serverInfo.name || props.info.serverInfoDefaults.name || issue.value?.routerName || props.info.routerName,
+  () =>
+    props.info.serverInfo.name?.trim() ||
+    props.info.serverInfoDefaults.name ||
+    issue.value?.routerName ||
+    t('clientConfigTitle'),
 )
 
 // 码里的 lan / pub 跟着浏览器当前打开面板的地址走(见 helper/clientAppCode.ts)
@@ -285,9 +292,10 @@ const code = computed(() => {
   })
 })
 
+// 最后同步时刻:和上游一样是「YYYY-MM-DD HH:mm」,不跟系统区域设置走
 const lastSync = computed(() => {
   const at = issue.value?.lastSyncAt
-  return at ? new Date(at).toLocaleString() : ''
+  return at ? dayjs(at).format('YYYY-MM-DD HH:mm') : ''
 })
 
 // 更换配对码:之前导入的设备和导出的文件都会失效,所以先确认一次
@@ -358,7 +366,7 @@ const toggleEnabled = async () => {
     current.enabled = r.enabled
     showNotification({
       content: r.enabled ? 'clientConfigSyncEnabled' : 'clientConfigSyncDisabled',
-      type: r.enabled ? 'alert-success' : 'alert-info',
+      type: 'alert-success',
     })
   } catch (error) {
     showNotification({
@@ -386,8 +394,9 @@ const exportFile = async () => {
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    showNotification({ content: 'clientConfigExported', params: { file: fileName }, type: 'alert-success' })
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    // 和上游一样把配对码一起报出来:导出的文件要配这个码才导入得进去
+    showNotification({ content: 'clientConfigExported', params: { file: fileName, code: current.pairCode ?? '' }, type: 'alert-success' })
   } catch (error) {
     showNotification({
       content: 'clientConfigExportFailed',

@@ -10,7 +10,7 @@
       <div class="flex flex-wrap items-end gap-2">
         <div class="flex min-w-[14rem] flex-1 items-end gap-2">
           <div class="flex shrink-0 flex-col gap-1">
-            <label class="text-xs font-medium">{{ $t('icon') }}</label>
+            <label class="text-xs font-medium">{{ $t('groupIconLabel') }}</label>
             <CountrySelect
               :model-value="form.icon"
               clearable
@@ -58,6 +58,7 @@ import {
 import CountrySelect from '@/components/common/CountrySelect.vue'
 import { findBrand } from '@/constant/brands'
 import { countryName, findCountry } from '@/constant/countries'
+import { iconSvgOf } from '@/helper/iconSvg'
 import { showNotification } from '@/helper/notification'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -119,22 +120,24 @@ const doSave = async () => {
   form.name = name
   const icon = form.icon.trim()
   const region = form.region.trim().toUpperCase()
-  const svg = icon && icon === last.icon ? lastSvg : ''
   try {
+    // 图标本身要跟着一起交给 App(App 不带图标素材):换了图标就重新解析一份新的 SVG,
+    // 没换就沿用上次存下的那份,免得每次改名都重新拼一遍
+    const iconSvg = !icon ? '' : icon === last.icon ? lastSvg : await iconSvgOf(icon)
     await saveServerInfo({
       name: name === defaultName.value ? '' : name,
       icon,
-      iconSvg: svg,
+      iconSvg,
       region,
     })
     last = { name, icon, region }
-    lastSvg = svg
+    lastSvg = iconSvg
     showNotification({ content: 'serverInfoSaved', type: 'alert-success' })
     if (!region && !detected.value) void detect(true)
   } catch (error) {
     Object.assign(form, last)
     showNotification({
-      content: 'saveFailed',
+      content: 'routingSaveFailed',
       params: { message: errorMessage(error) },
       type: 'alert-error',
     })

@@ -118,6 +118,7 @@ import {
 } from '@/api/clientApp'
 import CountryFlag from '@/components/common/CountryFlag.vue'
 import ShareRegionEditDialog from '@/components/clientapp/ShareRegionEditDialog.vue'
+import { confirm } from '@/composables/confirm'
 import { countryName, findCountry } from '@/constant/countries'
 import { showNotification } from '@/helper/notification'
 import {
@@ -192,10 +193,30 @@ const validate = (groups: OpenboxShareRegionGroup[]): Problem | null => {
 
 // ---- 保存 ----
 
+// 和后端 / 上游同一个判断:两边的键按字典序排好再比,免得只是字段顺序不同就算「改过」。
+// 改回默认三组时提交空数组(后端把它当「没改过」,面板也就不用再显示「恢复默认」了)。
+const canonical = (value: unknown): unknown => {
+  if (Array.isArray(value)) return value.map(canonical)
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, canonical(v)]),
+    )
+  }
+  return value
+}
+const isDefaultList = (groups: OpenboxShareRegionGroup[]) =>
+  JSON.stringify(canonical(groups)) === JSON.stringify(canonical(props.info.defaultShareRegions))
+
 const persist = async (groups: OpenboxShareRegionGroup[]): Promise<boolean> => {
   saving.value = true
   try {
-    await saveShareRegions(groups)
+    const saved = await saveShareRegions(isDefaultList(groups) ? [] : groups)
+    // 以服务器返回的为准(档案里的 shareRegions 不在 OpenboxProfile 的类型里,这里按形状取):
+    // 提交空数组时回来的是默认三组
+    const next = (saved as unknown as { shareRegions?: OpenboxShareRegionGroup[] }).shareRegions
+    list.value = next?.length ? clone(next) : clone(props.info.defaultShareRegions)
     showNotification({ content: 'shareRegionsSaved', type: 'alert-success' })
     emit('saved')
     return true
@@ -203,7 +224,7 @@ const persist = async (groups: OpenboxShareRegionGroup[]): Promise<boolean> => {
     // 后端校验不过时回的是英文原因,原样给出来;列表退回服务器上的样子
     list.value = clone(props.info.shareRegions)
     showNotification({
-      content: 'saveFailed',
+      content: 'routingSaveFailed',
       params: { message: errorMessage(error) },
       type: 'alert-error',
     })
@@ -242,17 +263,17 @@ const remove = async (g: OpenboxShareRegionGroup) => {
     showNotification({ content: 'shareRegionsDeleteDefault', type: 'alert-warning' })
     return
   }
-  if (!window.confirm(t('shareRegionsDeleteConfirm', { name: groupName(g) }))) return
+  if (!(await confirm({ message: t('shareRegionsDeleteConfirm', { name: groupName(g) }) }))) return
   await persist(list.value.filter((x) => x.id !== g.id))
 }
 
 const reset = async () => {
-  // 没改过(服务器上就是默认的三组)就不用再恢复
-  if (!props.info.shareRegionsCustomized) {
+  // 没改过(服务器上就是默认的三组,或者手里的列表正好等于默认)就不用再恢复
+  if (!props.info.shareRegionsCustomized || isDefaultList(list.value)) {
     showNotification({ content: 'shareRegionsAlreadyDefault', type: 'alert-info' })
     return
   }
-  if (!window.confirm(t('shareRegionsRestoreConfirm'))) return
+  if (!(await confirm({ message: t('shareRegionsRestoreConfirm') }))) return
   await persist([])
 }
 </script>

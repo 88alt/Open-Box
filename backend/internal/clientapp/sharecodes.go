@@ -276,7 +276,13 @@ func (s *Service) Share(ctx context.Context, sid, gen, ip string) (ShareResult, 
 	if _, err := s.Store.Load(stateFile, &st); err != nil {
 		return ShareResult{}, fmt.Errorf("读取客户端配置状态失败: %w", err)
 	}
-	if c := st.Config; c == nil || !c.Enabled {
+	if st.Config == nil {
+		return ShareResult{}, ErrDisabled
+	}
+	// 同步开关单独一行(没设过 = 开着)
+	if on, err := s.ClientConfigEnabled(); err != nil {
+		return ShareResult{}, err
+	} else if !on {
 		return ShareResult{}, ErrDisabled
 	}
 	if d := s.syncLimit.blocked(ip, s.now()); d > 0 {

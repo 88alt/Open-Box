@@ -115,6 +115,7 @@
               <CountrySelect
                 model-value=""
                 :placeholder="$t('shareRegionsAddRegion')"
+                :only="availableRegions"
                 @update:model-value="addRegion"
               />
             </div>
@@ -357,7 +358,7 @@ import DialogWrapper from '@/components/common/DialogWrapper.vue'
 import TagInput from '@/components/common/TagInput.vue'
 import GeoRuleValue from '@/components/routing/GeoRuleValue.vue'
 import RuleUrlValue from '@/components/routing/RuleUrlValue.vue'
-import { countryName, findCountry } from '@/constant/countries'
+import { countryName, findCountry, COUNTRIES } from '@/constant/countries'
 import { WAN_UPSTREAM, regionDnsDefaults } from '@/constant/shareRegionDns'
 import { showNotification } from '@/helper/notification'
 import { ADDRESS_SEPARATOR, splitTags } from '@/helper/tagInput'
@@ -469,6 +470,23 @@ const regionName = (code: string) => {
 // 这一组含不含中国大陆:「在这些地区」里有 CN,或「在这些地区之外」里没有 CN
 const inCnOf = (f: Form) => (f.regionMatch === 'outside' ? !f.regions.includes('CN') : f.regions.includes('CN'))
 const inCn = computed(() => (form.value ? inCnOf(form.value) : false))
+
+// 别的组已经占了的地区:一个地区只能属于一组(后端也这么校验)。
+// 选择器里直接不给这些,省得选完才在保存时被打回来。
+const claimedRegions = computed(() => {
+  const mine = form.value?.id
+  return new Set(
+    props.groups.filter((g) => g.id !== mine && g.regionMatch !== 'outside').flatMap((g) => g.regions),
+  )
+})
+// 可选的地区:去掉已经在这一组里的和别的组占着的,按当前语言的国家名排序
+const availableRegions = computed(() => {
+  const mine = new Set(form.value?.regions || [])
+  const outside = form.value?.regionMatch === 'outside'
+  return COUNTRIES.filter((c) => !mine.has(c.code) && (outside || !claimedRegions.value.has(c.code)))
+    .sort((a, b) => countryName(a, locale.value).localeCompare(countryName(b, locale.value), locale.value))
+    .map((c) => c.code)
+})
 
 // 地区一改,DNS 还是旧预设的就跟着换成新预设(用户自己改过的不动)
 const syncDnsPreset = (was: boolean) => {
@@ -611,7 +629,17 @@ const ruleValueOk = (type: string, value: string) => {
 
 const showImport = ref(false)
 const filledRules = () => (form.value?.rules || []).filter((r) => r.value.trim())
-const importMax = computed(() => Math.max(0, SHARE_REGION_LIMITS.rulesPerGroup - filledRules().length))
+// 一行里可能塞了多个值(保存时会拆成一行一个),算「还能导入多少条」要按拆开后的条数算
+const partsOf = (row: RuleRow) =>
+  row.type === 'geosite' || row.type === 'geoip' || row.type === 'ruleUrl'
+    ? [row.value.trim()].filter(Boolean)
+    : row.value
+        .split(SPLIT_PATTERN)
+        .map((s) => s.trim())
+        .filter(Boolean)
+const importMax = computed(() =>
+  Math.max(0, SHARE_REGION_LIMITS.rulesPerGroup - filledRules().flatMap(partsOf).length),
+)
 const IMPORT_TYPES: Record<string, OpenboxShareRuleType | undefined> = {
   domain: 'domain',
   domain_suffix: 'domainSuffix',
@@ -648,6 +676,19 @@ const submit = () => {
     tab.value = 'name'
     showNotification({ content: 'shareRegionsErrOutsideEmpty', type: 'alert-error' })
     return
+  }
+  // 一个地区只能属于一组:「在这些地区」里不能出现别的组已经用过的
+  if (f.regionMatch !== 'outside') {
+    const taken = f.regions.find((c) => claimedRegions.value.has(c))
+    if (taken) {
+      tab.value = 'name'
+      showNotification({
+        content: 'shareRegionsErrRegionTaken',
+        params: { region: regionName(taken) },
+        type: 'alert-error',
+      })
+      return
+    }
   }
   if (inCnOf(f) && [f.dns.proxy, ...f.dns.proxyExtras.map((x) => x.server)].includes(WAN_UPSTREAM)) {
     tab.value = 'dns'
