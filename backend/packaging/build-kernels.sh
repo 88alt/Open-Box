@@ -40,9 +40,6 @@ mkdir -p "$2"
 OUT=$(CDPATH= cd -- "$2" && pwd)
 
 TMPBASE="${TMPDIR:-/tmp}"
-# 缓存键用「上游基准的哈希/提交号」而不是版本串:v0.1.482 → v0.1.484 时补丁源码包**同名但
-# 内容变了**,按版本串做键会一直用旧的那份。现在基准是官方 tarball,键取它的 sha256;
-# 跟随时取提交号(上游不给 tarball 哈希,但提交号唯一)。
 # 缓存键用「源码包的 sha256」而不是版本串:v0.1.482 → v0.1.484 时源码包**同名但内容变了**,
 # 按版本串做键会一直用旧的那份,然后在校验和上失败。
 _sb_key=$(printf '%s' "${SINGBOX_SOURCE_SHA256:-$SINGBOX_BUILD_VERSION}" | cut -c1-12)
@@ -51,9 +48,9 @@ CACHE="${OPENBOX_KERNEL_CACHE:-$TMPBASE/openbox-kernels/$_sb_key-$_mh_key}"
 mkdir -p "$CACHE"
 CACHE=$(CDPATH= cd -- "$CACHE" && pwd)
 
-# 产物缓存(规范第六节第 7 步):标识是「上游提交号或基准 sha256 + 补丁集 + 标签 + 参数 +
-# Go 版本 + 架构」的哈希,算法在 kernel-fingerprint.sh 里,工作流用它当 actions/cache 的 key。
-# **两个内核各算各的**:sing-box 升一个补丁不该让 mihomo 跟着重编(第八节层间隔离)。
+# 产物缓存(规范第六节第 7 步):标识是「源码包 sha256 + 标签 + 参数 + Go 版本 + 架构」的哈希,
+# 算法在 kernel-fingerprint.sh 里,工作流用它当 actions/cache 的 key。
+# **两个内核各算各的**:sing-box 升一个修订不该让 mihomo 跟着重编(第八节层间隔离)。
 # 指纹一样就直接拷上次的二进制,不重编。
 OUT_CACHE_ROOT="${OPENBOX_KERNEL_OUT_CACHE:-$CACHE/out}"
 kernel_fp() {

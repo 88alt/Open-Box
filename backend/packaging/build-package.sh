@@ -164,8 +164,8 @@ cat > "$STAGE/meta.json" <<METAEOF
 METAEOF
 
 # 包根 BUILD-INFO.json:这个包由哪些层拼的(第三节、第七节第 2 条)。
-# 每份内核旁边还有自己的 <名字>.BUILD-INFO.json,记「这个二进制怎么来的」(源码/补丁集/
-# 标签/工具链/指纹);这份记整包:两个内核 + 规则库 + 面板,出问题时先看它,
+# 每份内核旁边还有自己的 <名字>.BUILD-INFO.json,记「这个二进制怎么来的」(源码包/标签/
+# 工具链/指纹);这份记整包:两个内核 + 规则库 + 面板,出问题时先看它,
 # 再按指纹回退到上一个成功产物。
 if [ -n "$GEODATA_DIR" ] && [ -f "$GEODATA_DIR/COUNTS" ]; then
   python3 "$HERE/write-build-info.py" \

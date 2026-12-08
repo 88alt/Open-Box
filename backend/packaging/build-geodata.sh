@@ -46,7 +46,7 @@ CACHE=${OPENBOX_GEODATA_CACHE:-$KERNEL_CACHE}/geodata
 # 而 CI runner 是 x86_64 —— 直接执行会 exec format error。之前这里只看文件在不在、
 # 可不可执行(-x),arm64 打包就会在这里挂掉。
 #
-# 所以按「能用」排序试:显式指定的 → 目标架构那份 → PATH 里的 → 从补丁源码 go run。
+# 所以按「能用」排序试:显式指定的 → 目标架构那份 → PATH 里的 → 从内核源码 go run。
 # 逐个真的跑一次 `version` 确认能执行,不只是看权限位。
 SB=""
 SB_MODE=""
@@ -61,29 +61,31 @@ for c in "${SINGBOX_BIN:-}" "${BIN_DIR:+$BIN_DIR/sing-box}" "$(command -v sing-b
   try_bin "$c" && { SB_MODE=bin; break; }
 done
 
-# 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用补丁源码现编一个本机的。
-# build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<SINGBOX_SOURCE_DIR>
-# ——注意中间那层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
+# 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用内核源码现编一个本机的。
+# build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<源码包顶层目录>
+# ——那层顶层目录是 versions.env 的 SINGBOX_SOURCE_TOP(source-bundle);
+# 注意中间还有一层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
 # 就是 Release #5 上 Package (arm64) 变红的原因。
 # build-package.sh 的顺序是「先编内核、再编规则库」,所以走到这里源码一定已经解开了。
 if [ -z "$SB" ]; then
   SRC_DIR=""
+  _sb_top=${SINGBOX_SOURCE_TOP:-source-bundle}
   for d in \
-    "$KERNEL_CACHE"/*/src/"$SINGBOX_SOURCE_DIR" \
-    "$KERNEL_CACHE"/src/"$SINGBOX_SOURCE_DIR" \
+    "$KERNEL_CACHE"/*/src/"$_sb_top" \
+    "$KERNEL_CACHE"/src/"$_sb_top" \
     "$KERNEL_CACHE"/*/src/*; do
     # 认准「有 go.mod 且带 cmd/sing-box」的目录,不靠名字猜
     [ -d "$d" ] && [ -f "$d/go.mod" ] && [ -d "$d/cmd/sing-box" ] && { SRC_DIR=$d; break; }
   done
   if [ -n "$SRC_DIR" ] && command -v go >/dev/null 2>&1; then
-    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box 是 $ARCH 的),改用补丁源码 $(basename "$SRC_DIR") 编一个本机的来编规则集"
+    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box 是 $ARCH 的),改用内核源码 $(basename "$SRC_DIR") 编一个本机的来编规则集"
     SB_MODE=gorun
     SB_SRC=$SRC_DIR
   fi
 fi
 [ -n "$SB" ] || [ -n "$SB_MODE" ] || die "找不到能执行的 sing-box,也没有可用的内核源码。
      编规则集要跑 \`sing-box rule-set compile\`。给 SINGBOX_BIN 指定一个本机能跑的二进制,
-     或先用 build-kernels.sh 把补丁源码解到 $KERNEL_CACHE 下。"
+     或先用 build-kernels.sh 把内核源码解到 $KERNEL_CACHE 下。"
 
 # 统一成一个「调用 sing-box」的函数,两种模式都走它
 sb_run() {

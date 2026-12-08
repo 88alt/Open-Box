@@ -8,7 +8,7 @@ name: Release (backend)
 #               (发布不可覆盖,重复跑请用 version 输入指定新号)。
 #   2. panel    在 panel/ 里 pnpm install --frozen-lockfile + pnpm build,产出 panel/dist(与架构无关,只做一次)。
 #   3. package  按 amd64 / arm64 各跑一次 backend/packaging/build-package.sh:
-#               后端、openbox-core、sing-box(补丁源码自己编)、Mihomo(同上)、panel/dist、
+#               后端、openbox-core、sing-box(上游源码包自己编)、Mihomo(同上)、panel/dist、
 #               同步来的 openwrt / debian、后端服务脚本 -> manifest.json + tar.gz + SHA256SUMS。
 #   4. release  把两个架构的包、合并后的 SHA256SUMS、install.sh / uninstall.sh 附到发布上。
 #               默认**直接发布**(draft=false),这样 update 的 check 立刻能看到新版本;
@@ -175,8 +175,8 @@ jobs:
           name: panel-dist
           path: panel/dist
 
-      # 内核产物指纹(规范第六节第 7 步):上游提交号(钉住时是基准 + 官方 tarball sha256)+
-      # 补丁集 + 标签 + 参数 + Go 版本 + 架构。同一指纹 = 同一份二进制,不用重编。
+      # 内核产物指纹(规范第六节第 7 步):源码包 sha256 + 标签 + 参数 + Go 版本 + 架构。
+      # 同一指纹 = 同一份二进制,不用重编。
       # **两个内核分开算**:sing-box 升级不该让 mihomo 跟着重编(第八节层间隔离);
       # 规则库单独升级时两个指纹都不变,内核二进制的 SHA256 必须与上一版相同。
       - id: fp
@@ -458,9 +458,9 @@ jobs:
           geodate=$(printf '%s\n' "$fields" | sed -n 6p)
           count=$(printf '%s\n' "$fields" | sed -n 7p)
 
-          # 上游提交号(第七节第 2 条:新提交号写进 BUILD-INFO.json **和发布说明**)。
-          # 包根 BUILD-INFO.json 记的是这次实际用的:内核钉住时是补丁源码 sha256,
-          # 跟随上游时是上游提交号;规则库永远是提交号。按清单取最浅的那个,兼容套目录的老包。
+          # 内核源码包与规则库的标识(第七节第 2 条:要写进 BUILD-INFO.json **和发布说明**)。
+          # 包根 BUILD-INFO.json 记的是这次实际用的:内核是源码包 sha256,规则库是提交号。
+          # 按清单取最浅的那个,兼容套目录的老包。
           _bi_path=$(grep -E '(^|/)BUILD-INFO\.json$' /tmp/mf_list.txt | awk '{print length, $0}' | sort -n | head -n 1 | cut -d' ' -f2-)
           up_sb=""; up_mh=""; up_geo=""
           if [ -n "$_bi_path" ]; then
@@ -485,9 +485,9 @@ jobs:
             echo "- 上游对齐版本:\`v0.1.${OPENBOX_UPSTREAM}\`"
             echo "- 构建时间(UTC):\`$(printf '%s\n' "$fields" | sed -n 2p)\`"
             echo "- openbox-core:\`${core:-未标注}\`"
-            echo "- sing-box:\`${singbox:-未标注}\`(上游 \`v${SINGBOX_UPSTREAM_VERSION:-1.14.4}\` + 补丁集自己编)"
-            echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(上游 \`${MIHOMO_UPSTREAM_REF:-v1.19.34}\` + 补丁集自己编)"
-            echo "- 上游提交:sing-box \`${up_sb:-未记录}\` · Mihomo \`${up_mh:-未记录}\` · 规则库 \`${up_geo:-未记录}\`"
+            echo "- sing-box:\`${singbox:-未标注}\`(作者源码包自己编)"
+            echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(作者源码包自己编)"
+            echo "- 源码包 sha256:sing-box \`${up_sb:-未记录}\` · Mihomo \`${up_mh:-未记录}\` · 规则库 \`${up_geo:-未记录}\`"
             if [ -n "$geo" ]; then
               echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}——全部分类已编译进包的 \`.srs\`,装机即生效"
             else
