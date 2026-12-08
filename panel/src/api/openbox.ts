@@ -2407,12 +2407,13 @@ export const fetchNodeQuality = (query: OpenboxNodeQualityQuery, signal?: AbortS
 
 // 概览页「硬件负载」和侧边栏用的系统资源快照:CPU(总 + 每核)、内存(总 / 可用 / 已用 / Open-Box 常驻)、活跃终端数
 export interface SystemResources {
-  // 采样时间(毫秒时间戳)
-  at?: number
+  // 采样时间(毫秒时间戳)。采集循环卡住超过 10 秒时上游给 null(连同 cpu 与 memory 一起清空)
+  at?: number | null
   // usage 为 null = 刚启动、还没有可比的上一次采样(上游 v0.1.462 的第一次 tick 也是 null)
   cpu: { usage: number | null; cores: { id: string; usage: number | null }[] }
   memory?: { total: number; available: number; used: number; openbox?: number } | null
-  activeTerminals?: number
+  // 拿不到终端来源时是 null(上游同样有这个键、值为 null)
+  activeTerminals?: number | null
 }
 export const fetchSystemResources = (signal?: AbortSignal) =>
   requestJson<SystemResources>('/api/openbox/system/resources', { signal })

@@ -59,11 +59,13 @@ type Memory struct {
 }
 
 // Snapshot 是某一刻的系统资源。At 是毫秒时间戳。
+// 采集循环卡住超过 10 秒时上游给的是 null(连同 cpu 与 memory 一起清空,cores 给空数组),
+// 不是拿请求这一刻的数据顶上,所以 At 可空。
 type Snapshot struct {
-	At              int64   `json:"at"`
+	At              *int64  `json:"at"`
 	CPU             CPU     `json:"cpu"`
 	Memory          *Memory `json:"memory"`
-	ActiveTerminals *int    `json:"activeTerminals,omitempty"`
+	ActiveTerminals *int    `json:"activeTerminals"`
 }
 
 // TerminalSource 是一条内核连接里「谁发起的」那部分:来源 IP、连接自带的来源 MAC、入站名。
@@ -157,7 +159,8 @@ func (s *Service) now() time.Time {
 	return time.Now()
 }
 
-// Start 起后台采样:先按 200ms 建一次基线,之后每秒采一次(tickGap),结果缓存给 Snapshot 用。
+// Start 起后台采样:立刻采一次(只建基线,第一次的 CPU 使用率是 null,和上游一样),
+// 之后每秒采一次(tickGap),结果缓存给 Snapshot 用。
 // 不调用它就是「按请求现算」的行为(测试和一次性采样用),口径不受影响。
 func (s *Service) Start(ctx context.Context) {
 	s.mu.Lock()
@@ -182,32 +185,47 @@ func (s *Service) Start(ctx context.Context) {
 	}()
 }
 
-// Snapshot 采一次。读不到 /proc/stat(不是 Linux)返回 error;内存读不到、终端读不到只是少对应的字段。
-// 起了后台采样(Start)时直接给最近一次的缓存(10 秒内),否则现算。
+// Snapshot 给概览页用的快照。起了后台采样(Start)时只给缓存:超过 10 秒没有新采样,
+// 就按上游给「空壳」——at / cpu.usage / memory 都是 null,cores 是空数组——
+// 而不是拿请求这一刻的数据现采一次顶上(那会把「采集循环卡住了」显示成一切正常)。
+// 活跃终端是另一条线:上游 snapshot() 每次都按当前的连接来源现算,采集循环卡住时它可能还有值,
+// 所以空壳这一支也现算一次(内核答不出连接就是 null)。
+// 没有 Start 时(测试、一次性采样)仍然按请求现算。
 func (s *Service) Snapshot(ctx context.Context) (Snapshot, error) {
 	s.mu.Lock()
-	use, cached, at := s.serveCache && s.hasCache, s.cached, s.cachedAt
+	serving := s.serveCache
+	hasCache, cached, at := s.hasCache, s.cached, s.cachedAt
 	s.mu.Unlock()
-	if use && s.now().Sub(at) <= cacheTTL {
+	if !serving {
+		return s.refresh(ctx)
+	}
+	if hasCache && s.now().Sub(at) <= cacheTTL {
 		return cached, nil
 	}
-	return s.refresh(ctx)
+	out := Snapshot{CPU: CPU{Cores: []Core{}}}
+	if srcs, err := s.terminalSources(ctx); err == nil {
+		n := s.countTerminals(ctx, srcs)
+		out.ActiveTerminals = &n
+	}
+	return out, nil
 }
 
-// refresh 采一次并写进缓存。后台循环和「缓存过期后的请求」都走这里。
+// refresh 采一次并写进缓存。后台循环和「没有后台循环时的请求」都走这里。
 func (s *Service) refresh(ctx context.Context) (Snapshot, error) {
 	cpu, err := s.sampleCPU(ctx)
 	if err != nil {
 		return Snapshot{}, err
 	}
-	out := Snapshot{At: s.now().UnixMilli(), CPU: cpu}
+	now := s.now()
+	at := now.UnixMilli()
+	out := Snapshot{At: &at, CPU: cpu}
 	out.Memory = s.memory()
 	if srcs, err := s.terminalSources(ctx); err == nil {
 		n := s.countTerminals(ctx, srcs)
 		out.ActiveTerminals = &n
 	}
 	s.mu.Lock()
-	s.cached, s.cachedAt, s.hasCache = out, s.now(), true
+	s.cached, s.cachedAt, s.hasCache = out, now, true
 	s.mu.Unlock()
 	return out, nil
 }

@@ -96,7 +96,7 @@ func TestSnapshotCPUMemory(t *testing.T) {
 	if m.Openbox == nil || *m.Openbox != 5000*1024 { // 后端自己 2000 + sing-box 3000,不含 dnsmasq
 		t.Fatalf("Open-Box 常驻内存: %v", m.Openbox)
 	}
-	if snap.At != now.UnixMilli() || snap.ActiveTerminals != nil {
+	if snap.At == nil || *snap.At != now.UnixMilli() || snap.ActiveTerminals != nil {
 		t.Fatalf("%+v", snap)
 	}
 }
@@ -284,7 +284,7 @@ func TestCPUUsageExcludesSteal(t *testing.T) {
 }
 
 // 起了后台采样之后,请求拿的是缓存:10 秒内即使 /proc 变了也照样给上一次的结果(上游 snapshot 的 10 秒判定);
-// 过了 10 秒才重算。
+// 过了 10 秒不再现采一次顶上,而是按上游给「空壳」:at / cpu.usage / memory 都是 null,cores 是空数组。
 func TestSnapshotServedFromCache(t *testing.T) {
 	s, dir, now := fixture(t)
 	base, err := s.Snapshot(context.Background()) // 第一次:建基线并写进缓存
@@ -298,18 +298,63 @@ func TestSnapshotServedFromCache(t *testing.T) {
 		t.Fatal(err)
 	}
 	if again.At != base.At {
-		t.Fatalf("10 秒内应该给缓存:base=%d again=%d", base.At, again.At)
+		t.Fatalf("10 秒内应该给缓存:base=%v again=%v", base.At, again.At)
 	}
 	*now = now.Add(11 * time.Second)
 	later, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if later.At == base.At {
-		t.Fatalf("超过 10 秒应该重算: %+v", later)
+	if later.At != nil {
+		t.Fatalf("超过 10 秒应该给 at:null(不现算): %v", *later.At)
 	}
-	// 重算用的是「上一次采样(statA)」和「现在(statB)」的差
-	wantUsage(t, later.CPU.Usage, 21.05, "缓存过期后重算的总使用率")
+	if later.CPU.Usage != nil {
+		t.Fatalf("空壳的 cpu.usage 应该是 null: %v", *later.CPU.Usage)
+	}
+	if later.CPU.Cores == nil || len(later.CPU.Cores) != 0 {
+		t.Fatalf("空壳的 cores 应该是空数组: %#v", later.CPU.Cores)
+	}
+	if later.Memory != nil {
+		t.Fatalf("空壳的 memory 应该是 null: %+v", later.Memory)
+	}
+	if later.ActiveTerminals != nil {
+		t.Fatalf("活跃终端也过期了,应该是 null: %v", *later.ActiveTerminals)
+	}
+	// 后台采样恢复(模拟下一次 tick)之后又是新鲜快照
+	if _, err := s.refresh(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	fresh, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fresh.At == nil || *fresh.At != now.UnixMilli() {
+		t.Fatalf("重新采样后应该又是新鲜快照: %+v", fresh.At)
+	}
+}
+
+// 活跃终端和 cpu 快照是两条线(上游 snapshot() 每次都按当前连接来源现算 activeTerminals,
+// cpu 则可能已经是空壳)。采集循环卡住、cpu 清空时,只要内核还答得出连接,终端数照给。
+func TestSnapshotTerminalsSurviveStaleCPU(t *testing.T) {
+	s, _, now := fixture(t)
+	s.TerminalSources = func(context.Context) ([]TerminalSource, error) {
+		return []TerminalSource{{IP: "192.168.1.9"}}, nil
+	}
+	if _, err := s.Snapshot(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	s.serveCache = true
+	*now = now.Add(11 * time.Second)
+	snap, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap.At != nil || snap.CPU.Usage != nil {
+		t.Fatalf("cpu 应该已经是空壳: %+v", snap)
+	}
+	if snap.ActiveTerminals == nil || *snap.ActiveTerminals != 1 {
+		t.Fatalf("终端数应该照给: %v", snap.ActiveTerminals)
+	}
 }
 
 // 同名进程里,只有真的在跑本配置的才算进 Open-Box 常驻内存;check / format 这些一次性子命令不算。

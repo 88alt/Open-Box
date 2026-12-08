@@ -40,8 +40,8 @@ func TestGetResources(t *testing.T) {
 	if _, ok := cpu["cores"].([]any); !ok || mem["total"] != float64(1000*1024) || got["at"] == nil {
 		t.Fatalf("%s", rec.Body.String())
 	}
-	if _, has := got["activeTerminals"]; has {
-		t.Fatal("没接连接来源时不该有 activeTerminals")
+	if v, has := got["activeTerminals"]; !has || v != nil {
+		t.Fatalf("没接连接来源时 activeTerminals 应该存在且为 null(上游同样有这个键): %v", got["activeTerminals"])
 	}
 }
 
