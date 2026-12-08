@@ -87,7 +87,6 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.v.outputs.version }}
-      upstream: ${{ steps.v.outputs.upstream }}
     steps:
       - uses: actions/checkout@v4
 
@@ -121,9 +120,12 @@ jobs:
             echo "tag $version 已经存在。重跑请用 Run workflow 的 version 输入指定一个新号。" >&2
             exit 1
           fi
-          echo "版本号:$version(上游对齐 v0.1.$OPENBOX_UPSTREAM)"
+          # 上游对齐号不在这里算:versions.env 已经把版本号全部交给 resolve-kernel-release.sh,
+          # 这里再取一次只会拿到未定义变量(set -u 直接失败,Release #46 就是这么挂的)。
+          # 真正的对齐号由 package 阶段写进包根 BUILD-INFO.json 的 upstream_alignment,
+          # 发布说明从那份文件读,与包内实际编的版本天然一致。
+          echo "版本号:$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "upstream=$OPENBOX_UPSTREAM" >> "$GITHUB_OUTPUT"
 
   panel:
     name: Build panel
@@ -464,7 +466,7 @@ jobs:
           # 包根 BUILD-INFO.json 记的是这次实际用的:内核是源码包 sha256,规则库是提交号。
           # 按清单取最浅的那个,兼容套目录的老包。
           _bi_path=$(grep -E '(^|/)BUILD-INFO\.json$' /tmp/mf_list.txt | awk '{print length, $0}' | sort -n | head -n 1 | cut -d' ' -f2-)
-          up_sb=""; up_mh=""; up_geo=""
+          up_sb=""; up_mh=""; up_geo=""; up_align=""; up_mhver=""
           if [ -n "$_bi_path" ]; then
             _bi=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" "$_bi_path" | python3 -c '
             import json, sys
@@ -473,22 +475,28 @@ jobs:
             def one(name):
                 e = k.get(name) or {}
                 return e.get("upstream_commit") or (e.get("source_sha256") or "")[:12] or e.get("version", "")
-            for v in (one("sing-box"), one("mihomo"), (d.get("geodata") or {}).get("ref", "")):
+            for v in (one("sing-box"), one("mihomo"), (d.get("geodata") or {}).get("ref", ""),
+                      d.get("upstream_alignment") or (d.get("kernel_source") or {}).get("release", ""),
+                      (k.get("mihomo") or {}).get("version", "")):
                 print(v)')
             up_sb=$(printf '%s\n' "$_bi" | sed -n 1p)
             up_mh=$(printf '%s\n' "$_bi" | sed -n 2p)
             up_geo=$(printf '%s\n' "$_bi" | sed -n 3p)
+            # 对齐号与 Mihomo 版本都从包内取,不从 versions.env 取:那里已经不钉版本了,
+            # 硬读只会拿到未定义变量(set -u 下直接失败),或者与包内实际编的版本对不上。
+            up_align=$(printf '%s\n' "$_bi" | sed -n 4p)
+            up_mhver=$(printf '%s\n' "$_bi" | sed -n 5p)
           fi
           {
             echo "## Open-Box ${version}"
             echo ""
             echo "自研后端 + 自研 core + 同步的前端面板,不依赖上游闭源服务端。"
             echo ""
-            echo "- 上游对齐版本:\`v0.1.${OPENBOX_UPSTREAM}\`"
+            echo "- 上游对齐版本:\`${up_align:-未记录}\`"
             echo "- 构建时间(UTC):\`$(printf '%s\n' "$fields" | sed -n 2p)\`"
             echo "- openbox-core:\`${core:-未标注}\`"
             echo "- sing-box:\`${singbox:-未标注}\`(作者源码包自己编)"
-            echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(作者源码包自己编)"
+            echo "- Mihomo:\`${up_mhver:-未记录}\`(作者源码包自己编)"
             echo "- 源码包 sha256:sing-box \`${up_sb:-未记录}\` · Mihomo \`${up_mh:-未记录}\` · 规则库 \`${up_geo:-未记录}\`"
             if [ -n "$geo" ]; then
               echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}——全部分类已编译进包的 \`.srs\`,装机即生效"
