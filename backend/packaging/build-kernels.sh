@@ -8,6 +8,9 @@
 # openbox-* 字段、Mihomo 的 openbox-* 补丁键),官方二进制没有这些,配置会起不来或功能不全。
 # 上游 release 直接发**打好补丁的整棵源码树**(go.mod 的 replace 已指向包内 third_party/ deps/),
 # 所以这里只有下载、校验、解压、go build 四步,不套任何 patch,也不碰闭源产物。
+# 下载走 KERNEL_SOURCE_BASE(本仓库自己的备份 release),不是作者的仓库:作者删仓库、
+# 清旧 release、把 tag 指向别的内容,这里都不受影响。探测作者的仓库是 check-upstream 的事。
+# 两者的哈希必须一致 —— 备份就是同一份文件,不是重新打包的。
 #
 # 缓存:源码包与解包结果放 ${OPENBOX_KERNEL_CACHE:-$TMPDIR/openbox-kernels/<两个源码包的 sha256 前 12 位>},
 # 同一台机器上重复构建不会重新下载。校验和每次都核,缓存命中也要核。
@@ -208,6 +211,8 @@ tags_json() {
 #
 # 源码包本身就是「打好补丁的整树」,所以没有 patchset_sha256 / upstream_ref 这类字段:
 # source_repo + source_release + source_asset + source_sha256 唯一确定这棵树,换包就换哈希。
+# source_repo 是实际下载处(我们自己的备份 release),upstream_repo 是这份源码对应的作者仓库 ——
+# 两个分开记,出问题时才能一眼看出「这个包是从备份拿的,对应作者哪个版本」。
 write_build_info() {
   _name=$1
   _ver=$2
@@ -229,7 +234,8 @@ write_build_info() {
   "target": "linux-$ARCH",
   "arch": "$ARCH",
   "source": "upstream-source-tarball",
-  "source_repo": "${KERNEL_SOURCE_REPO:-}",
+  "source_repo": "${KERNEL_BACKUP_REPO:-}",
+  "upstream_repo": "${KERNEL_SOURCE_REPO:-}",
   "source_release": "$_rel",
   "source_asset": "$_asset",
   "source_sha256": "$_asset_sha",

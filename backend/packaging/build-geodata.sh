@@ -143,7 +143,10 @@ if [ "$GEODATA_SOURCE" = "pinned" ]; then
   if [ ! -d "$SRC" ]; then
     ARCHIVE="$CACHE/$GEODATA_SOURCE_ASSET"
     if [ ! -f "$ARCHIVE" ]; then
-      # 主源是上游 release;OPENBOX_GEODATA_BASE 可以指到镜像或自建备份
+      # 主源是上游 release;OPENBOX_GEODATA_BASE 可以指到镜像或自建备份。
+      # 兜底用 KERNEL_SOURCE_BASE(现在是本仓库的备份 release,里面也确实带了 geodata 资产),
+      # 但资产名按 GEODATA_PIN_REF 拼,备份里必须有那个提交的包 —— 缺了就是 404,
+      # 所以 pinned 只是离线兜底,默认走上面的 upstream 分支。
       BASE=${OPENBOX_GEODATA_BASE:-$KERNEL_SOURCE_BASE}
       URL="$BASE/$GEODATA_SOURCE_ASSET"
       info "下载 $GEODATA_SOURCE_ASSET"
