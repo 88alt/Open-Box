@@ -200,22 +200,29 @@ def compare(args):
     force = args.force == "1"
     stale_days = int(args.stale_days)
 
-    # ---- 内核层:只有「上游 tag 变了」或「源码包资产名变了」才需要重编 ----
+    # ---- 内核层:比的是「实际会编的版本」,不是「作者最新」 ----
+    # 构建时由 resolve-kernel-release.sh 取备份仓里最大的 v0.1.*。备份还没跟上作者最新时,
+    # 构建会停在备份里那一版(能成功),而不是失败 —— 所以这里的基准必须取备份的 tag,
+    # 否则会天天报「内核变了」而实际编的还是老版本。
     st = state.get("kernel_source") or {}
     obs = observed.get("kernel_source") or {}
+    bk = observed.get("kernel_backup") or {}
     st_tag = st.get("tag") or ""
-    obs_tag = obs.get("tag") or ""
-
+    obs_tag = obs.get("tag") or ""          # 作者最新
+    bk_tag = bk.get("tag") or ""            # 备份最大 = 实际会编的
+    build_tag = bk_tag or obs_tag
+    # 资产名只在「备份已经就是作者最新」时才可信:备份落后时,作者那边的资产名是新版的,
+    # 拿它跟上次记录比会误报变更。
     reasons = []
-    if st_tag and obs_tag and st_tag != obs_tag:
-        reasons.append(f"内核 {st_tag}→{obs_tag}")
-    if st.get("singbox_asset") and obs.get("singbox_asset") and st["singbox_asset"] != obs["singbox_asset"]:
-        reasons.append(f"sing-box 源码包 {st['singbox_asset']}→{obs['singbox_asset']}")
-    if st.get("mihomo_asset") and obs.get("mihomo_asset") and st["mihomo_asset"] != obs["mihomo_asset"]:
-        reasons.append(f"mihomo 源码包 {st['mihomo_asset']}→{obs['mihomo_asset']}")
+    if st_tag and build_tag and st_tag != build_tag:
+        reasons.append(f"内核 {st_tag}→{build_tag}")
+    if not bk_tag or bk_tag == obs_tag:
+        for key, label in (("singbox_asset", "sing-box 源码包"), ("mihomo_asset", "mihomo 源码包")):
+            if st.get(key) and obs.get(key) and st[key] != obs[key]:
+                reasons.append(f"{label} {st[key]}→{obs[key]}")
     # 没有历史记录(首次发布)时,不管上游变没变都当「变了」,先编一次把基准记下来
-    if not st_tag and obs_tag:
-        reasons.append(f"内核首次记录 {obs_tag}")
+    if not st_tag and build_tag:
+        reasons.append(f"内核首次记录 {build_tag}")
     kernel_changed = force or bool(reasons)
 
     # ---- 停更信号:这两个是「该自己拆魔改」的触发条件,不是普通变化 ----
@@ -235,13 +242,13 @@ def compare(args):
     obs_geo = (observed.get("geodata") or {}).get("commit") or ""
     rules_changed = force or st_geo != obs_geo
 
-    # ---- 备份仓:跟没跟上作者。落后不是错误,是「先备份再升级」的顺序提醒 ----
-    bk = observed.get("kernel_backup") or {}
-    backup_ref = bk.get("tag") or ""
+    # ---- 备份仓:跟没跟上作者。落后不是错误,构建会自动停在备份里那一版 ----
+    backup_ref = bk_tag
     backup_ready = bool(bk.get("ready"))
     backup_line = ""
     if backup_ref and not backup_ready:
-        backup_line = f"备份落后:备份最大 {backup_ref},作者已到 {obs_tag},先按 SOP 备份再升级"
+        backup_line = (f"备份落后:备份最大 {backup_ref},作者已到 {obs_tag}"
+                       f"(构建会停在 {build_tag};要跟新版先按 SOP 备份)")
     elif not backup_ref:
         backup_line = "备份未知:备份仓里没有 v0.1.* tag(查不到或还没备份)"
 
@@ -266,7 +273,10 @@ def compare(args):
     summary.append(rules_line)
 
     print(f"kernel_changed={'true' if kernel_changed else 'false'}")
-    print(f"kernel_ref={obs_tag}")
+    # kernel_ref 是「实际会编的版本」(备份里最大那个);kernel_upstream_ref 是作者最新。
+    # 两者不同就说明备份落后,不是构建出错。
+    print(f"kernel_ref={build_tag}")
+    print(f"kernel_upstream_ref={obs_tag}")
     print(f"kernel_tag_commit={obs.get('tag_commit', '')}")
     print(f"kernel_asset_singbox={obs.get('singbox_asset', '')}")
     print(f"kernel_asset_mihomo={obs.get('mihomo_asset', '')}")

@@ -8,11 +8,13 @@
 #   参数是 workflow_dispatch 的 force:1 = 哈希没变也当「变了」,强制重编内核与规则库。
 #
 # 输出(GITHUB_OUTPUT 格式,本地跑就直接打在屏幕上):
-#   kernel_changed / kernel_ref / kernel_asset_singbox / kernel_asset_mihomo / kernel_has_source /
-#   kernel_stale / backup_ref / backup_ready / rules_changed / geodata_ref / summary
+#   kernel_changed / kernel_ref / kernel_upstream_ref / kernel_asset_singbox /
+#   kernel_asset_mihomo / kernel_has_source / kernel_stale / backup_ref / backup_ready /
+#   rules_changed / geodata_ref / summary
 #
-# backup_ready=false 的意思是「备份仓里最大的 v0.1.* 还不是作者最新那一版」,跟版顺序是
-# 先按 SOP 备份到本仓库,再改 versions.env 的 OPENBOX_UPSTREAM。跳过这步会下载失败。
+# kernel_ref 是「实际会编的版本」(备份仓里最大的 v0.1.*),kernel_upstream_ref 是作者最新。
+# 两者不同 = 备份落后,这时构建会停在备份那一版(能成功),不是失败;
+# 要跟新版就按 SOP 把新版源码包备份进本仓库,下一次构建自己就跟上了,不用改任何文件。
 # 备份仓的 tag 有两套(v0.1.* 和 v1.1.*),所以不能看 /releases/latest —— 它指向整包发布。
 #
 # kernel_stale=1 有两个含义,都指向同一件事「该自己拆魔改了」:
@@ -76,7 +78,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "- 规则库:\`$(printf '%s\n' "$OUT" | sed -n 's/^geodata_ref=//p')\`"
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^backup_ready=//p')" = "false" ]; then
       echo ""
-      echo "> **备份未就绪**:先按 SOP 把新版源码包备份到 \`$KERNEL_BACKUP_REPO\`,再改 \`versions.env\`。"
+      echo "> **备份落后**:作者已到 \`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_upstream_ref=//p')\`,备份仓还停在 \`$(printf '%s\n' "$OUT" | sed -n 's/^backup_ref=//p')\`。构建会自动用备份那一版;要跟新版就按 SOP 把源码包备份进 \`$KERNEL_BACKUP_REPO\`,下次构建自己跟上,不用改文件。"
     fi
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^kernel_stale=//p')" = "true" ]; then
       echo ""

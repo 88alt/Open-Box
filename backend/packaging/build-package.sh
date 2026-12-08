@@ -55,6 +55,20 @@ REPO=$(CDPATH= cd -- "$HERE/../.." && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
+# 内核版本/资产名/哈希全部从备份 release 现算(见 resolve-kernel-release.sh),versions.env
+# 里不再钉。解析一次后 export 下去:build-kernels.sh 和 build-geodata.sh 直接复用,
+# 不会各算一遍 —— 也就不会出现「两个子任务解析到不同版本」。
+# shellcheck disable=SC2086
+_kv=$(sh "$HERE/resolve-kernel-release.sh" ${KERNEL_SOURCE_TAG:+--tag "$KERNEL_SOURCE_TAG"}) \
+  || die "解析内核版本失败(先按 SOP 把新版备份到 $KERNEL_BACKUP_REPO?)"
+eval "$_kv"
+KERNEL_RESOLVED=1
+export KERNEL_RESOLVED OPENBOX_UPSTREAM KERNEL_SOURCE_TAG KERNEL_SOURCE_BASE \
+  SINGBOX_VERSION SINGBOX_PATCH SINGBOX_BUILD_VERSION \
+  SINGBOX_SOURCE_ASSET SINGBOX_SOURCE_TOP SINGBOX_SOURCE_SHA256 \
+  MIHOMO_VERSION MIHOMO_PATCH MIHOMO_BUILD_VERSION \
+  MIHOMO_SOURCE_ASSET MIHOMO_SOURCE_TOP MIHOMO_SOURCE_SHA256
+
 VERSION="${VERSION:-v1.1.0-local}"
 PANEL_DIST="${PANEL_DIST:-$REPO/panel/dist}"
 

@@ -26,6 +26,15 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
+# 版本号/源码包哈希不在 versions.env 里了,由 resolve-kernel-release.sh 现算。
+# 正常路径是父进程(build-kernels.sh)已经 export 好,这里直接继承、不再联网;
+# 单独跑本脚本时(调试缓存键)才自己解析一次。set -u 下不兜这一手会直接报错。
+if [ -z "${SINGBOX_PATCH:-}" ] || [ -z "${SINGBOX_SOURCE_SHA256:-}" ] \
+   || [ -z "${MIHOMO_PATCH:-}" ] || [ -z "${MIHOMO_SOURCE_SHA256:-}" ]; then
+  # shellcheck disable=SC2086
+  eval "$(sh "$HERE/resolve-kernel-release.sh" ${KERNEL_SOURCE_TAG:+--tag "$KERNEL_SOURCE_TAG"})"
+fi
+
 # 输入一律走 sha256sum / shasum / openssl,与 build-kernels.sh 同一套兜底
 sha256_stdin() {
   if command -v sha256sum >/dev/null 2>&1; then

@@ -39,6 +39,25 @@ HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
+# 编哪个版本、源码包叫什么、哈希多少 —— 全部从备份 release 现算,不读钉死的值。
+# build-package.sh 已经解析过就直接用(它 export 了 KERNEL_RESOLVED=1),一次构建只解析一遍。
+if [ "${KERNEL_RESOLVED:-0}" != "1" ]; then
+  # shellcheck disable=SC2086
+  _kv=$(sh "$HERE/resolve-kernel-release.sh" ${KERNEL_SOURCE_TAG:+--tag "$KERNEL_SOURCE_TAG"}) \
+    || die "解析内核版本失败(备份 release 里缺 components.json 或源码包?)"
+  eval "$_kv"
+  KERNEL_RESOLVED=1
+  export KERNEL_RESOLVED
+fi
+# export 下去:kernel-fingerprint.sh 是子进程,它靠环境里的修订号和源码包哈希算指纹。
+# 以前这些值是 versions.env 里的 shell 变量,子进程拿不到也无所谓(指纹脚本自己也 source),
+# 现在值是现算的,不 export 就会算出一个「空来源」的指纹,缓存永远打不中。
+export OPENBOX_UPSTREAM KERNEL_SOURCE_TAG KERNEL_SOURCE_BASE \
+  SINGBOX_VERSION SINGBOX_PATCH SINGBOX_BUILD_VERSION \
+  SINGBOX_SOURCE_ASSET SINGBOX_SOURCE_TOP SINGBOX_SOURCE_SHA256 \
+  MIHOMO_VERSION MIHOMO_PATCH MIHOMO_BUILD_VERSION \
+  MIHOMO_SOURCE_ASSET MIHOMO_SOURCE_TOP MIHOMO_SOURCE_SHA256
+
 mkdir -p "$2"
 OUT=$(CDPATH= cd -- "$2" && pwd)
 
