@@ -116,3 +116,21 @@ func TestParseKernelConnectionsKeepsInbound(t *testing.T) {
 		t.Fatalf("%+v %v", snap, err)
 	}
 }
+
+// metadata 里的 sourceMAC / sourceMac / inboundName 要解出来:活跃终端按它们排掉面板与探针连接、
+// 并把同一台设备的 IPv4 / IPv6 合成一台(mihomo 用小写 sourceMac,sing-box 用 sourceMAC,两种都认)。
+func TestParseKernelConnectionsMetadataExtras(t *testing.T) {
+	body := `{"connections":[
+	 {"id":"a","metadata":{"sourceIP":"192.168.1.7","sourceMAC":"AA:BB:CC:DD:EE:0F","inboundName":"panel-in","type":"redirect"}},
+	 {"id":"b","metadata":{"sourceIP":"192.168.1.8","sourceMac":"aa:bb:cc:dd:ee:10","inboundName":"openbox-probe-3"}}]}`
+	s, err := parseKernelConnections(strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Conns[0].SourceMAC != "AA:BB:CC:DD:EE:0F" || s.Conns[0].InboundName != "panel-in" || s.Conns[0].Inbound != "redirect" {
+		t.Fatalf("sing-box 形状没解出来: %+v", s.Conns[0])
+	}
+	if s.Conns[1].SourceMAC != "aa:bb:cc:dd:ee:10" || s.Conns[1].InboundName != "openbox-probe-3" {
+		t.Fatalf("mihomo 形状没解出来: %+v", s.Conns[1])
+	}
+}

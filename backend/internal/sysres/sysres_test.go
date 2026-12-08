@@ -2,6 +2,7 @@ package sysres
 
 import (
 	"context"
+	"math"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -39,26 +40,55 @@ func fixture(t *testing.T) (*Service, string, *time.Time) {
 	write(t, dir, "88/status", "VmRSS:\t 9999 kB\n")
 	now := time.UnixMilli(1_700_000_000_000)
 	s := &Service{ProcDir: dir, Now: func() time.Time { return now }}
-	// 第一次采样的「等 200ms」在测试里变成:写入第二份 /proc/stat 并把时间往前拨
-	s.Sleep = func(context.Context, time.Duration) {
-		write(t, dir, "stat", statB)
-		now = now.Add(time.Second)
-	}
 	return s, dir, &now
 }
 
+// step 模拟后台循环的下一拍:换一份 /proc/stat,并把时间往前拨 1 秒(tickGap)。
+// 第一次 Snapshot 只建基线(usage 为 null),第二次才有数值 —— 和上游第一次 tick 一致。
+func step(t *testing.T, dir string, now *time.Time, stat string) {
+	t.Helper()
+	write(t, dir, "stat", stat)
+	*now = now.Add(time.Second)
+}
+
+func f64(v float64) *float64 { return &v }
+
+func wantUsage(t *testing.T, got *float64, want float64, what string) {
+	t.Helper()
+	if got == nil {
+		t.Fatalf("%s:拿到 null,期望 %.3f", what, want)
+	}
+	if math.Abs(*got-want) > 0.05 {
+		t.Fatalf("%s:%.4f,期望 %.3f", what, *got, want)
+	}
+}
+
 func TestSnapshotCPUMemory(t *testing.T) {
-	s, _, now := fixture(t)
+	s, dir, now := fixture(t)
+	first, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 第一次只建基线:总量和每核都没有数值(上游第一次 tick 也是 null)
+	if first.CPU.Usage != nil {
+		t.Fatalf("第一次采样不该给使用率: %v", *first.CPU.Usage)
+	}
+	if len(first.CPU.Cores) != 2 || first.CPU.Cores[0].Usage != nil || first.CPU.Cores[1].Usage != nil {
+		t.Fatalf("第一次采样的每核也该是 null: %+v", first.CPU.Cores)
+	}
+
+	step(t, dir, now, statB)
 	snap, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if snap.CPU.Usage != 21.1 {
-		t.Fatalf("总使用率: %v", snap.CPU.Usage)
-	}
-	if len(snap.CPU.Cores) != 2 || snap.CPU.Cores[0].ID != "cpu0" || snap.CPU.Cores[0].Usage != 44.4 || snap.CPU.Cores[1].Usage != 0 {
+	// 总量 +950(空闲 +750)→ 21.05%;cpu0 +450(空闲 +250)→ 44.44%;cpu1 +500(空闲 +500)→ 0%
+	wantUsage(t, snap.CPU.Usage, 21.05, "总使用率")
+	if len(snap.CPU.Cores) != 2 || snap.CPU.Cores[0].ID != "cpu0" {
 		t.Fatalf("每核: %+v", snap.CPU.Cores)
 	}
+	wantUsage(t, snap.CPU.Cores[0].Usage, 44.44, "cpu0")
+	wantUsage(t, snap.CPU.Cores[1].Usage, 0, "cpu1")
 	m := snap.Memory
 	if m == nil || m.Total != 1000*1024 || m.Available != 400*1024 || m.Used != 600*1024 {
 		t.Fatalf("内存: %+v", m)
@@ -71,29 +101,30 @@ func TestSnapshotCPUMemory(t *testing.T) {
 	}
 }
 
-// 距上一次采样不到 500ms:CPU 直接用上一次的结果,不重新采
-func TestCPUThrottled(t *testing.T) {
-	s, dir, now := fixture(t)
-	first, _ := s.Snapshot(context.Background())
-	write(t, dir, "stat", "cpu  1 0 1 1 0 0 0 0 0 0\n")
-	*now = now.Add(100 * time.Millisecond)
-	again, err := s.Snapshot(context.Background())
-	if err != nil || again.CPU.Usage != first.CPU.Usage || len(again.CPU.Cores) != 2 {
-		t.Fatalf("%+v %v", again.CPU, err)
+// 总量行缺失时用每核平均顶上(上游同一条退路);只有单核时总量就等于那一核。
+func TestCPUTotalFallsBackToCoreAverage(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir, "stat", "cpu0 0 0 0 1000 0 0 0 0\ncpu1 0 0 0 1000 0 0 0 0\n")
+	write(t, dir, "meminfo", meminfo)
+	now := time.UnixMilli(1_700_000_000_000)
+	s := &Service{ProcDir: dir, Now: func() time.Time { return now }}
+	if _, err := s.Snapshot(context.Background()); err != nil {
+		t.Fatal(err)
 	}
-	// 过了 500ms 才重新采;这里计数回绕(总量变小)按 0 算,不出负数
-	*now = now.Add(time.Second)
-	later, _ := s.Snapshot(context.Background())
-	if later.CPU.Usage != 0 {
-		t.Fatalf("%+v", later.CPU)
+	step(t, dir, &now, "cpu0 100 0 0 1900 0 0 0 0\ncpu1 0 0 0 1900 0 0 0 0\n")
+	snap, err := s.Snapshot(context.Background())
+	if err != nil {
+		t.Fatal(err)
 	}
+	// cpu0 10%,cpu1 0% → 平均 5%
+	wantUsage(t, snap.CPU.Usage, 5, "总量行缺失时的平均")
 }
 
 func TestMemAvailableFallbackAndNoOpenbox(t *testing.T) {
 	dir := t.TempDir()
 	write(t, dir, "stat", statA)
 	write(t, dir, "meminfo", "MemTotal: 1000 kB\nMemFree: 100 kB\nBuffers: 10 kB\nCached: 20 kB\n")
-	s := &Service{ProcDir: dir, Sleep: func(context.Context, time.Duration) {}}
+	s := &Service{ProcDir: dir}
 	snap, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -241,45 +272,44 @@ func TestCPUUsageExcludesSteal(t *testing.T) {
 	write(t, dir, "meminfo", meminfo)
 	now := time.UnixMilli(1_700_000_000_000)
 	s := &Service{ProcDir: dir, Now: func() time.Time { return now }}
-	s.Sleep = func(context.Context, time.Duration) {
-		write(t, dir, "stat", "cpu  100 0 0 1900 0 0 0 100 0 0\ncpu0 100 0 0 1900 0 0 0 100 0 0\n")
-		now = now.Add(time.Second)
+	if _, err := s.Snapshot(context.Background()); err != nil {
+		t.Fatal(err)
 	}
+	step(t, dir, &now, "cpu  100 0 0 1900 0 0 0 100 0 0\ncpu0 100 0 0 1900 0 0 0 100 0 0\n")
 	snap, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if snap.CPU.Usage != 9.1 {
-		t.Fatalf("steal 应该不算负载,总使用率: %v", snap.CPU.Usage)
-	}
+	wantUsage(t, snap.CPU.Usage, 9.09, "steal 不算负载的总使用率")
 }
 
 // 起了后台采样之后,请求拿的是缓存:10 秒内即使 /proc 变了也照样给上一次的结果(上游 snapshot 的 10 秒判定);
 // 过了 10 秒才重算。
 func TestSnapshotServedFromCache(t *testing.T) {
 	s, dir, now := fixture(t)
-	s.serveCache = true // 等价于 Start 之后的状态(这里不真的起 goroutine)
-	first, err := s.Snapshot(context.Background())
+	base, err := s.Snapshot(context.Background()) // 第一次:建基线并写进缓存
 	if err != nil {
 		t.Fatal(err)
 	}
-	write(t, dir, "stat", "cpu  1 0 1 1 0 0 0 0 0 0\n")
-	*now = now.Add(time.Second)
+	s.serveCache = true // 等价于 Start 之后的状态(这里不真的起 goroutine)
+	step(t, dir, now, statB)
 	again, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if again.CPU.Usage != first.CPU.Usage || again.At != first.At {
-		t.Fatalf("10 秒内应该给缓存:first=%+v again=%+v", first.CPU, again.CPU)
+	if again.At != base.At {
+		t.Fatalf("10 秒内应该给缓存:base=%d again=%d", base.At, again.At)
 	}
 	*now = now.Add(11 * time.Second)
 	later, err := s.Snapshot(context.Background())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if later.At == first.At {
+	if later.At == base.At {
 		t.Fatalf("超过 10 秒应该重算: %+v", later)
 	}
+	// 重算用的是「上一次采样(statA)」和「现在(statB)」的差
+	wantUsage(t, later.CPU.Usage, 21.05, "缓存过期后重算的总使用率")
 }
 
 // 同名进程里,只有真的在跑本配置的才算进 Open-Box 常驻内存;check / format 这些一次性子命令不算。
@@ -336,5 +366,32 @@ func TestNeighborsCached(t *testing.T) {
 	}
 	if calls != 2 {
 		t.Fatalf("过了 60 秒要重读一次,实际 %d 次", calls)
+	}
+}
+
+// 上游 Ij() 的三条排除/合并规则:面板自己的入站(panel-in)、路由测试的探针入站(openbox-probe*)、
+// 探针网卡的固定 MAC 都不算终端;连接自带 sourceMAC 时按它把同一台设备的多个 IP 合并(不必查邻居表)。
+func TestActiveTerminalsSkipsPanelProbeAndMergesByConnMAC(t *testing.T) {
+	s, _, _ := fixture(t)
+	s.TerminalSources = func(context.Context) ([]TerminalSource, error) {
+		return []TerminalSource{
+			{IP: "192.168.1.30", MAC: "aa:bb:cc:dd:ee:01", InboundName: "panel-in"},    // 你开面板的那条
+			{IP: "192.168.1.31", MAC: "aa:bb:cc:dd:ee:02", Inbound: "openbox-probe-1"}, // 探针
+			{IP: "192.168.1.32", MAC: "AA:BB:CC:DD:EE:03"},                             // 真终端(大写 MAC)
+			{IP: "192.168.1.33", MAC: "aa:bb:cc:dd:ee:03"},                             // 同一台设备
+			{IP: "192.168.1.34", MAC: "02:4f:42:00:00:01"},                             // 探针网卡固定 MAC
+			{IP: "192.168.1.35", MAC: "01:00:5e:00:00:01"},                             // 组播位 MAC,不可信
+			{IP: "224.0.0.1"},       // 组播地址
+			{IP: "255.255.255.255"}, // 广播
+		}, nil
+	}
+	s.LocalAddrs = func() []netip.Addr { return nil }
+	snap, err := s.Snapshot(context.Background())
+	if err != nil || snap.ActiveTerminals == nil {
+		t.Fatalf("%+v %v", snap.ActiveTerminals, err)
+	}
+	// 32/33 按 MAC 合并成 1 台;35 的 MAC 不可信、邻居表也没有 → 按 IP 算 1 台;其余全被排掉
+	if *snap.ActiveTerminals != 2 {
+		t.Fatalf("应为 2 台,实际 %d", *snap.ActiveTerminals)
 	}
 }

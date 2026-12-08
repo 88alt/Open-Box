@@ -2409,8 +2409,9 @@ export const fetchNodeQuality = (query: OpenboxNodeQualityQuery, signal?: AbortS
 export interface SystemResources {
   // 采样时间(毫秒时间戳)
   at?: number
-  cpu: { usage: number; cores: { id: string; usage: number }[] }
-  memory?: { total: number; available: number; used: number; openbox?: number }
+  // usage 为 null = 刚启动、还没有可比的上一次采样(上游 v0.1.462 的第一次 tick 也是 null)
+  cpu: { usage: number | null; cores: { id: string; usage: number | null }[] }
+  memory?: { total: number; available: number; used: number; openbox?: number } | null
   activeTerminals?: number
 }
 export const fetchSystemResources = (signal?: AbortSignal) =>

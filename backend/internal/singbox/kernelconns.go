@@ -27,8 +27,14 @@ type KernelConn struct {
 	// 规则类型和它的内容);没有时为空。route-test 靠它告诉用户是哪条规则管的。
 	Rule        string
 	RulePayload string
-	// Inbound 是连接进来的入站(Clash API metadata.type 原文,例如 "redirect/redirect-in"),没有时为空。
+	// Inbound 是连接进来的入站类型(Clash API metadata.type 原文,例如 "redirect"),没有时为空。
 	Inbound string
+	// InboundName 是入站的名字(metadata.inboundName,例如 "panel-in" / "openbox-probe-xxx"),
+	// 上游按它把面板自己的连接和探针连接从「活跃终端」里排掉。
+	InboundName string
+	// SourceMAC 是内核给的来源 MAC(metadata.sourceMAC,没有时为空)。有它就不必再查邻居表,
+	// 也能把同一台设备的 IPv4 / IPv6 合成一台。
+	SourceMAC string
 }
 
 // KernelSnapshot 是某一刻的连接快照。UploadTotal / DownloadTotal 是内核自启动以来的累计总量
@@ -101,9 +107,12 @@ func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {
 			Metadata    struct {
 				SourceIP      string `json:"sourceIP"`
 				SourcePort    any    `json:"sourcePort"`
+				SourceMAC     string `json:"sourceMAC"`
+				SourceMac     string `json:"sourceMac"`
 				Host          string `json:"host"`
 				DestinationIP string `json:"destinationIP"`
 				Type          string `json:"type"`
+				InboundName   string `json:"inboundName"`
 			} `json:"metadata"`
 		} `json:"connections"`
 	}
@@ -115,11 +124,16 @@ func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {
 		if c.ID == "" {
 			continue
 		}
+		mac := c.Metadata.SourceMAC
+		if mac == "" {
+			mac = c.Metadata.SourceMac
+		}
 		snap.Conns = append(snap.Conns, KernelConn{
 			ID: c.ID, Upload: c.Upload, Download: c.Download, Chains: c.Chains,
 			Source: c.Metadata.SourceIP, Host: c.Metadata.Host, DestIP: c.Metadata.DestinationIP,
 			SourcePort: portString(c.Metadata.SourcePort),
-			Rule:       c.Rule, RulePayload: c.RulePayload, Inbound: c.Metadata.Type,
+			Rule:       c.Rule, RulePayload: c.RulePayload,
+			Inbound: c.Metadata.Type, InboundName: c.Metadata.InboundName, SourceMAC: mac,
 		})
 	}
 	return snap, nil

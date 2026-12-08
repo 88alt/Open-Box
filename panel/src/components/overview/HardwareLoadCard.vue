@@ -130,7 +130,7 @@ const bytes = (value: number) => prettyBytesHelper(value, { binary: true })
 // 一张图:当前值 + 历史曲线;pick 从快照里取这一项的值,取不到(没这个字段)就跳过那个点
 const makeCard = (
   label: string,
-  pick: (snapshot: SystemResources) => number | undefined,
+  pick: (snapshot: SystemResources) => number | null | undefined,
   format: (value: number) => string,
   axis: (value: number) => string,
   scale: number,
@@ -162,7 +162,7 @@ const makeCard = (
   }
 }
 
-const cpuCard = (label: string, pick: (snapshot: SystemResources) => number | undefined) =>
+const cpuCard = (label: string, pick: (snapshot: SystemResources) => number | null | undefined) =>
   makeCard(label, pick, percent, (value) => `${value}%`, 100, 'cpu')
 
 const cards = computed(() => {

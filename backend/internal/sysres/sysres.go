@@ -8,14 +8,16 @@
 //   - 后台每秒采一次(Start),快照缓存 10 秒(前端 2 秒轮询就落在这个缓存里)。这一点是数值口径的关键:
 //     使用率是「相邻两次 /proc/stat 的差」,窗口就是采样周期。按请求现算时窗口等于轮询间隔(2 秒),
 //     尖峰被摊平一倍;上游始终是 1 秒窗口,所以同为瞬时负载,上游的数字更尖。
+//   - 第一次采样只建基线,usage 给 null(上游第一次 tick 也是 null);不四舍五入,小数位交给前端 toFixed(1)。
 //   - CPU 读 /proc/stat:使用率 = 1 − (idle + iowait + steal) / total。steal 不算「本机在用」,
-//     上游的 CalcCPUUsage 就是这么扣的。只有一个核时不列每核。
+//     上游的 CalcCPUUsage 就是这么扣的。只有一个核时不列每核。总量行缺失时用每核平均顶上(上游同一条退路)。
 //   - 内存读 /proc/meminfo:可用 = MemAvailable(老内核没有就用 MemFree + Buffers + Cached + SReclaimable − Shmem),
 //     夹在 [0, 总量] 之间;已用 = 总 − 可用。
 //   - Open-Box 常驻内存 = 后端自己 + 正在跑本配置的内核进程的 VmRSS 之和(读不到进程就不给这个字段)。
 //     5 秒才重读一次(上游 memoryIntervalMs),中间的采样沿用上一次的值。
-//   - 活跃终端:内核当前连接里出现的来源 IP,去掉本机地址、回环、未指定地址;邻居表里认得出的按 MAC 合并
-//     IPv4 / IPv6,认不出的 IP 各算一个。邻居表 60 秒缓存一次(上游 identityIntervalMs),不必每个采样都去读 ARP。
+//   - 活跃终端:内核当前连接里出现的来源 IP,先排掉面板自己的入站(panel-in)与探针入站(openbox-probe*),
+//     再排掉本机地址、回环、未指定、组播/广播;连接自带 sourceMAC 时按 MAC 合并 IPv4 / IPv6,
+//     没有就查邻居表,认不出的 IP 各算一个。邻居表 60 秒缓存一次(上游 identityIntervalMs)。
 package sysres
 
 import (
@@ -36,15 +38,16 @@ import (
 )
 
 // Core 是一个 CPU 核的负载。ID 形如 cpu0(前端转成大写显示)。
+// Usage 为 nil 表示这一轮没有可比的上一次采样(刚启动后的第一次),上游此时给的是 null 而不是 0。
 type Core struct {
-	ID    string  `json:"id"`
-	Usage float64 `json:"usage"`
+	ID    string   `json:"id"`
+	Usage *float64 `json:"usage"`
 }
 
-// CPU 总负载和每核负载,单位 %,一位小数。
+// CPU 总负载和每核负载,单位 %。上游不算小数位,由前端 toFixed(1) 显示。
 type CPU struct {
-	Usage float64 `json:"usage"`
-	Cores []Core  `json:"cores"`
+	Usage *float64 `json:"usage"`
+	Cores []Core   `json:"cores"`
 }
 
 // Memory 单位字节。Openbox 读不到时为 nil。
@@ -59,8 +62,18 @@ type Memory struct {
 type Snapshot struct {
 	At              int64   `json:"at"`
 	CPU             CPU     `json:"cpu"`
-	Memory          *Memory `json:"memory,omitempty"`
+	Memory          *Memory `json:"memory"`
 	ActiveTerminals *int    `json:"activeTerminals,omitempty"`
+}
+
+// TerminalSource 是一条内核连接里「谁发起的」那部分:来源 IP、连接自带的来源 MAC、入站名。
+// 上游 Ij() 就是按这三样算活跃终端的:面板自己的入站(panel-in)和路由测试的探针入站
+// (openbox-probe*)不算终端;连接自带 sourceMAC 时优先用它把同一台设备的 IPv4 / IPv6 合并。
+type TerminalSource struct {
+	IP          string
+	MAC         string
+	Inbound     string
+	InboundName string
 }
 
 // Service 采样。零值可用(读真实的 /proc,没有终端统计)。
@@ -69,10 +82,13 @@ type Service struct {
 	ProcDir string
 	// Now 默认 time.Now。
 	Now func() time.Time
-	// Sleep 第一次采样时的间隔,默认等 200ms(可被 ctx 取消);测试里换成空函数。
-	Sleep func(ctx context.Context, d time.Duration)
 	// Sources 返回内核当前连接的来源 IP;nil = 不统计活跃终端。
+	// 只给 IP 时按邻居表合并同一台设备;要按连接自带的 MAC 合并、要排掉面板与探针入站,
+	// 用 TerminalSources(装配层走那条)。
 	Sources func(ctx context.Context) ([]string, error)
+	// TerminalSources 是 Sources 的完整版:除 IP 还带入站名与连接自带的来源 MAC。
+	// 非 nil 时优先于 Sources(上游 Ij() 就按这几样算)。
+	TerminalSources func(ctx context.Context) ([]TerminalSource, error)
 	// Neighbors 返回邻居表里 IP → MAC(小写);nil 或出错 = 都当作未知 MAC。
 	Neighbors func(ctx context.Context) map[string]string
 	// LocalAddrs 返回本机所有接口地址(要从终端里排除);nil = 不排除。
@@ -94,7 +110,6 @@ type Service struct {
 
 	mu       sync.Mutex
 	prev     cpuSample
-	prevAt   time.Time
 	hasPrev  bool
 	cpu      CPU
 	cached   Snapshot
@@ -116,8 +131,6 @@ type Service struct {
 }
 
 const (
-	firstGap = 200 * time.Millisecond
-	minGap   = 500 * time.Millisecond
 	// tickGap 是后台采样周期。上游 intervalMs = 1s,CPU 使用率的窗口就是它。
 	tickGap = time.Second
 	// cacheTTL 是快照最长复用时间(上游 snapshot 里 10 秒的判定)。
@@ -126,6 +139,8 @@ const (
 	rssGap = 5 * time.Second
 	// identityGap 是邻居表的缓存时长(上游 identityIntervalMs)。
 	identityGap = 60 * time.Second
+	// probeIfMAC 是上游写死的「探针网卡」MAC(路由测试临时建的那张),按它排掉假终端。
+	probeIfMAC = "02:4f:42:00:00:01"
 )
 
 func (s *Service) procDir() string {
@@ -187,15 +202,33 @@ func (s *Service) refresh(ctx context.Context) (Snapshot, error) {
 	}
 	out := Snapshot{At: s.now().UnixMilli(), CPU: cpu}
 	out.Memory = s.memory()
-	if s.Sources != nil {
-		if srcs, err := s.Sources(ctx); err == nil {
-			n := s.countTerminals(ctx, srcs)
-			out.ActiveTerminals = &n
-		}
+	if srcs, err := s.terminalSources(ctx); err == nil {
+		n := s.countTerminals(ctx, srcs)
+		out.ActiveTerminals = &n
 	}
 	s.mu.Lock()
 	s.cached, s.cachedAt, s.hasCache = out, s.now(), true
 	s.mu.Unlock()
+	return out, nil
+}
+
+// terminalSources 优先用完整版(TerminalSources),否则把只有 IP 的 Sources 包一层。
+// 两个都没接时返回 error,调用方据此不给 activeTerminals 字段。
+func (s *Service) terminalSources(ctx context.Context) ([]TerminalSource, error) {
+	if s.TerminalSources != nil {
+		return s.TerminalSources(ctx)
+	}
+	if s.Sources == nil {
+		return nil, errors.New("没有接终端来源")
+	}
+	ips, err := s.Sources(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]TerminalSource, 0, len(ips))
+	for _, ip := range ips {
+		out = append(out, TerminalSource{IP: ip})
+	}
 	return out, nil
 }
 
@@ -204,8 +237,9 @@ func (s *Service) refresh(ctx context.Context) (Snapshot, error) {
 type cpuTimes struct{ idle, total uint64 }
 
 type cpuSample struct {
-	all   cpuTimes
-	cores []namedTimes
+	all    cpuTimes
+	hasAll bool
+	cores  []namedTimes
 }
 
 type namedTimes struct {
@@ -259,9 +293,10 @@ func parseStat(b []byte) (cpuSample, error) {
 			idle += vals[7]
 		}
 		t := cpuTimes{idle: idle, total: total}
+		got = true
 		if f[0] == "cpu" {
 			out.all = t
-			got = true
+			out.hasAll = true
 		} else {
 			out.cores = append(out.cores, namedTimes{id: f[0], t: t})
 		}
@@ -272,57 +307,72 @@ func parseStat(b []byte) (cpuSample, error) {
 	return out, nil
 }
 
-func usage(prev, cur cpuTimes) float64 {
-	if cur.total <= prev.total {
-		return 0
+// usage 是两次采样的差,和上游 Rj() 同口径:没有上一次、计数回绕、总量没动都给 null(前端显示 0.0%);
+// 不四舍五入,小数位由前端 toFixed(1) 决定。
+func usage(prev, cur cpuTimes) *float64 {
+	if cur.total < prev.total || cur.idle < prev.idle {
+		return nil
 	}
 	dt := float64(cur.total - prev.total)
-	di := float64(0)
-	if cur.idle > prev.idle {
-		di = float64(cur.idle - prev.idle)
+	if dt == 0 {
+		return nil
 	}
+	di := float64(cur.idle - prev.idle)
 	u := (1 - di/dt) * 100
-	return math.Round(math.Min(100, math.Max(0, u))*10) / 10
+	v := math.Min(100, math.Max(0, u))
+	return &v
 }
 
+// sampleCPU 采一次。窗口就是两次采样之间(后台循环下是 tickGap = 1s,和上游 intervalMs 一致);
+// 第一次只建基线,不给数值(上游第一次 tick 的 usage 也是 null)。
 func (s *Service) sampleCPU(ctx context.Context) (CPU, error) {
+	_ = ctx
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	now := s.now()
-	if s.hasPrev && now.Sub(s.prevAt) < minGap {
-		return s.cpu, nil
-	}
-	if !s.hasPrev {
-		first, err := s.readCPU()
-		if err != nil {
-			return CPU{}, err
-		}
-		s.prev, s.prevAt, s.hasPrev = first, now, true
-		if s.Sleep != nil {
-			s.Sleep(ctx, firstGap)
-		} else {
-			select {
-			case <-time.After(firstGap):
-			case <-ctx.Done():
-				return CPU{}, ctx.Err()
-			}
-		}
-		now = s.now()
-	}
 	cur, err := s.readCPU()
 	if err != nil {
 		return CPU{}, err
 	}
-	res := CPU{Usage: usage(s.prev.all, cur.all), Cores: []Core{}}
+	out := CPU{Cores: make([]Core, 0, len(cur.cores))}
+	if !s.hasPrev {
+		for _, c := range cur.cores {
+			out.Cores = append(out.Cores, Core{ID: c.id})
+		}
+		s.prev, s.hasPrev, s.cpu = cur, true, out
+		return out, nil
+	}
 	prevCores := make(map[string]cpuTimes, len(s.prev.cores))
 	for _, c := range s.prev.cores {
 		prevCores[c.id] = c.t
 	}
 	for _, c := range cur.cores {
-		res.Cores = append(res.Cores, Core{ID: c.id, Usage: usage(prevCores[c.id], c.t)})
+		var u *float64
+		if p, ok := prevCores[c.id]; ok {
+			u = usage(p, c.t)
+		}
+		out.Cores = append(out.Cores, Core{ID: c.id, Usage: u})
 	}
-	s.prev, s.prevAt, s.cpu = cur, now, res
-	return res, nil
+	if s.prev.hasAll && cur.hasAll {
+		out.Usage = usage(s.prev.all, cur.all)
+	}
+	if out.Usage == nil {
+		// 总量行缺失或不可用:上游用每核平均顶上(全部核都有数值时才算)
+		sum, n := 0.0, 0
+		for _, c := range out.Cores {
+			if c.Usage == nil {
+				n = -1
+				break
+			}
+			sum += *c.Usage
+			n++
+		}
+		if n > 0 {
+			v := sum / float64(n)
+			out.Usage = &v
+		}
+	}
+	s.prev, s.cpu = cur, out
+	return out, nil
 }
 
 // ---- 内存 ----
@@ -492,7 +542,7 @@ func (s *Service) identities(ctx context.Context) map[string]string {
 	return ident
 }
 
-func (s *Service) countTerminals(ctx context.Context, sources []string) int {
+func (s *Service) countTerminals(ctx context.Context, sources []TerminalSource) int {
 	local := map[netip.Addr]bool{}
 	if s.LocalAddrs != nil {
 		for _, a := range s.LocalAddrs() {
@@ -508,23 +558,84 @@ func (s *Service) countTerminals(ctx context.Context, sources []string) int {
 			}
 		}
 	}
+	virtual[probeIfMAC] = true
 	seen := map[string]bool{}
-	for _, raw := range sources {
-		a, ok := parseAddr(raw)
-		if !ok || a.IsLoopback() || a.IsUnspecified() || local[a] {
+	for _, src := range sources {
+		// 面板自己的入站(panel-in)与路由测试的探针入站(openbox-probe*)不是终端:
+		// 前者是你在浏览器里开面板,后者是我们自己发起的测试连接。
+		if panelOrProbeInbound(src.Inbound) || panelOrProbeInbound(src.InboundName) {
+			continue
+		}
+		a, ok := parseAddr(src.IP)
+		if !ok || !isTerminalAddr(a) || local[a] {
 			continue
 		}
 		key := a.String()
-		if mac := neigh[key]; mac != "" {
-			// 邻居表认出来的 MAC 是虚拟终端的:这是测试建的假设备,不算活跃终端
+		mac := normalizeMAC(src.MAC)
+		if mac == "" {
+			mac = neigh[key]
+		}
+		if mac != "" {
 			if virtual[strings.ToLower(mac)] {
 				continue
 			}
-			key = "mac:" + mac
+			key = "mac:" + strings.ToLower(mac)
 		}
 		seen[key] = true
 	}
 	return len(seen)
+}
+
+// panelOrProbeInbound 判这条连接是不是面板自身或探针的入站(上游 Ij() 的排除条件)。
+func panelOrProbeInbound(name string) bool {
+	return name == "panel-in" || strings.HasPrefix(name, "openbox-probe")
+}
+
+// isTerminalAddr 是上游 Id() 的地址过滤:本机回环、未指定、组播/广播都不算终端。
+func isTerminalAddr(a netip.Addr) bool {
+	if a.IsLoopback() || a.IsUnspecified() || a.IsMulticast() {
+		return false
+	}
+	if a.Is4() {
+		b := a.As4()
+		return b[0] < 224 // 224.0.0.0 起是组播,255.255.255.255 是广播
+	}
+	// IPv6: :: 与 ::1 已在上面排掉,ff00::/8 是组播(IsMulticast 已覆盖)
+	return true
+}
+
+// normalizeMAC 只接受单播、非全零的 MAC(上游 Jv()):组播位或全零说明这条连接没给出可信 MAC。
+func normalizeMAC(s string) string {
+	s = strings.ToLower(strings.TrimSpace(s))
+	if len(s) != 17 {
+		return ""
+	}
+	var b [6]byte
+	for i := 0; i < 6; i++ {
+		hi, ok1 := hexVal(s[i*3])
+		lo, ok2 := hexVal(s[i*3+1])
+		if !ok1 || !ok2 || (i < 5 && s[i*3+2] != ':') {
+			return ""
+		}
+		b[i] = hi<<4 | lo
+	}
+	if b[0]&1 != 0 { // 组播位
+		return ""
+	}
+	if b == [6]byte{} {
+		return ""
+	}
+	return s
+}
+
+func hexVal(c byte) (byte, bool) {
+	switch {
+	case c >= '0' && c <= '9':
+		return c - '0', true
+	case c >= 'a' && c <= 'f':
+		return c - 'a' + 10, true
+	}
+	return 0, false
 }
 
 func parseAddr(s string) (netip.Addr, bool) {

@@ -1802,6 +1802,21 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return out, nil
 		},
+		// 完整版:带上入站名与连接自带的来源 MAC。上游按入站名排掉面板自己的连接(panel-in)
+		// 和路由测试的探针连接(openbox-probe*),并按 MAC 把同一台设备的 IPv4 / IPv6 合成一台。
+		TerminalSources: func(ctx context.Context) ([]sysres.TerminalSource, error) {
+			snap, err := kctl.Connections(ctx)
+			if err != nil {
+				return nil, err
+			}
+			out := make([]sysres.TerminalSource, 0, len(snap.Conns))
+			for _, c := range snap.Conns {
+				out = append(out, sysres.TerminalSource{
+					IP: c.Source, MAC: c.SourceMAC, Inbound: c.Inbound, InboundName: c.InboundName,
+				})
+			}
+			return out, nil
+		},
 		Neighbors:  neighbors,
 		LocalAddrs: sysres.LocalAddrs,
 		// 虚拟终端(路由测试 / 终端测试临时建的那台)不是真终端:按它的 MAC 排掉。
