@@ -102,38 +102,115 @@ unpack() {
   printf '%s\n' "$_dir"
 }
 
+# 上游的额外链接参数(release/LDFLAGS):内容是运行时默认值 multipathtcp=0,tlssha1=1 和
+# -checklinkname=0(与 badlinkname 标签配套)。不读它,同一份源码编出来的运行时行为就不一样,
+# 不只是体积差。
+ldflags_extra() {
+  [ -f "$1/release/LDFLAGS" ] || die "$1 里没有 release/LDFLAGS(上游用它带运行时默认值)"
+  tr -d '\r\n' < "$1/release/LDFLAGS"
+}
+
+# 逗号分隔的标签 → JSON 数组字面量
+tags_json() {
+  _j=""
+  for _t in $(printf '%s' "$1" | tr ',' ' '); do
+    _j="$_j\"$_t\","
+  done
+  printf '[%s]' "${_j%,}"
+}
+
+# write_build_info <名字> <版本串> <源码资产名> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录>
+# 产物旁落一份 BUILD-INFO.json。没有它,以后只能靠体积反推「这个内核带哪些标签、是哪个源码编的」;
+# 这次多出来的 34 MB 就是这么被漏掉的。
+#
+# upstream_commit / patchset_sha256 现在留空:手上是上游打好的整包源码,没有独立的补丁集与上游
+# 提交号。等补丁集导出后填(M6 落地顺序第三步),在那之前靠 source_sha256 区分内容。
+write_build_info() {
+  _name=$1
+  _ver=$2
+  _asset=$3
+  _asset_sha=$4
+  _tags=$5
+  _tc=$6
+  _ldf=$7
+  _src=$8
+  _bin="$OUT/$_name"
+  _sha=$(sha256_of "$_bin")
+  _size=$(wc -c < "$_bin" | tr -d ' ')
+  _gov=$( ( cd "$_src" && GOTOOLCHAIN="$_tc" go version ) 2>/dev/null || echo unknown )
+  cat > "$OUT/$_name.BUILD-INFO.json" <<INFOEOF
+{
+  "name": "$_name",
+  "version": "$_ver",
+  "target": "linux-$ARCH",
+  "arch": "$ARCH",
+  "source_asset": "$_asset",
+  "source_sha256": "$_asset_sha",
+  "upstream_commit": "",
+  "patchset_sha256": "",
+  "build_tags": $(tags_json "$_tags"),
+  "go_toolchain": "$_tc",
+  "go_version": "$_gov",
+  "cgo_enabled": false,
+  "trimpath": true,
+  "ldflags_extra": "$_ldf",
+  "binary_sha256": "$_sha",
+  "binary_size": $_size,
+  "built_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+INFOEOF
+  info "BUILD-INFO: $OUT/$_name.BUILD-INFO.json"
+}
+
 build_singbox() {
   fetch "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256"
   SRC=$(unpack "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_DIR")
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
-  # 构建标签从源码包自己带的清单读,不写死:上游改了标签清单我们不用跟着改
-  TAGS=$(tr -d '\r\n' < "$SRC/release/DEFAULT_BUILD_TAGS_OTHERS")
-  [ -n "$TAGS" ] || die "读不到 $SRC/release/DEFAULT_BUILD_TAGS_OTHERS"
-  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH)"
-  ( cd "$SRC" && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" \
-      go build -trimpath -tags "$TAGS" \
-        -ldflags "-X 'github.com/sagernet/sing-box/constant.Version=$SINGBOX_BUILD_VERSION' -s -w -buildid=" \
-        -o "$OUT/sing-box" ./cmd/sing-box ) || die "sing-box 编译失败"
+  [ -n "${SINGBOX_BUILD_TAGS:-}" ] || die "versions.env 里没写 SINGBOX_BUILD_TAGS"
+  # 标签不读源码包的 DEFAULT_BUILD_TAGS_OTHERS:那是 sing-box 全平台发布用的全量清单,
+  # 会多编 acme / tailscale / openvpn 等八项,体积从 44.3 MiB 顶到 75 MiB 量级。
+  _ldf=$(ldflags_extra "$SRC")
+  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH,$SINGBOX_GO_TOOLCHAIN)"
+  (
+    cd "$SRC" || exit 1
+    export CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" GOTOOLCHAIN="$SINGBOX_GO_TOOLCHAIN"
+    # 指令集按目标架构注入,两个都设会被 go 忽略一个,但别让 go version -m 的输出和断言对不上
+    if [ "$ARCH" = amd64 ]; then export GOAMD64="${GOAMD64_LEVEL:-v1}"; else export GOARM64="${GOARM64_LEVEL:-v8.0}"; fi
+    go build -trimpath -tags "$SINGBOX_BUILD_TAGS" \
+      -ldflags "-X 'github.com/sagernet/sing-box/constant.Version=$SINGBOX_BUILD_VERSION' $_ldf -s -w -buildid=" \
+      -o "$OUT/sing-box" ./cmd/sing-box
+  ) || die "sing-box 编译失败"
   [ -s "$OUT/sing-box" ] || die "没有产出 $OUT/sing-box"
   chmod 0755 "$OUT/sing-box"
+  write_build_info sing-box "$SINGBOX_BUILD_VERSION" "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256" \
+    "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC"
 }
 
 build_mihomo() {
   fetch "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256"
   SRC=$(unpack "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_DIR")
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
-  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH)"
-  # 与 mihomo 自己的 Makefile 一致:-tags with_gvisor,版本与构建时间走 constant 包的 -X
-  ( cd "$SRC" && CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" \
-      go build -tags with_gvisor -trimpath \
-        -ldflags "-X 'github.com/metacubex/mihomo/constant.Version=$MIHOMO_BUILD_VERSION' -X 'github.com/metacubex/mihomo/constant.BuildTime=$BUILD_TIME' -w -s" \
-        -o "$OUT/mihomo" . ) || die "Mihomo 编译失败"
+  [ -n "${MIHOMO_BUILD_TAGS:-}" ] || die "versions.env 里没写 MIHOMO_BUILD_TAGS"
+  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH,$MIHOMO_GO_TOOLCHAIN)"
+  # 与 mihomo 自己的 Makefile 一致:-tags with_gvisor,版本走 constant 包的 -X。
+  #
+  # 不写 BuildTime:上游 v0.1.500 的 mihomo 里没有构建时间(只有 2006-01-02T15:04:05Z 这个
+  # 格式模板),传了反而有两个坏处 —— 每次构建哈希都不同(规则库单独升级时没法靠 SHA256
+  # 判断内核层有没有被触动),而且跟上游不再逐字节相同。实测:同源码 + 同标签 + 同工具链 +
+  # -trimpath -buildid= + 不写 BuildTime,编出来的 linux/amd64 与上游 sha256 完全一致。
+  (
+    cd "$SRC" || exit 1
+    export CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" GOTOOLCHAIN="$MIHOMO_GO_TOOLCHAIN"
+    if [ "$ARCH" = amd64 ]; then export GOAMD64="${GOAMD64_LEVEL:-v1}"; else export GOARM64="${GOARM64_LEVEL:-v8.0}"; fi
+    go build -tags "$MIHOMO_BUILD_TAGS" -trimpath \
+      -ldflags "-X 'github.com/metacubex/mihomo/constant.Version=$MIHOMO_BUILD_VERSION' -w -s -buildid=" \
+      -o "$OUT/mihomo" .
+  ) || die "Mihomo 编译失败"
   [ -s "$OUT/mihomo" ] || die "没有产出 $OUT/mihomo"
   chmod 0755 "$OUT/mihomo"
+  write_build_info mihomo "$MIHOMO_BUILD_VERSION" "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256" \
+    "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC"
 }
-
-BUILD_TIME="${SOURCE_DATE_EPOCH:+$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)}"
-BUILD_TIME="${BUILD_TIME:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 case "$WHICH" in
   sing-box) build_singbox ;;

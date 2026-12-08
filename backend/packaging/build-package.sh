@@ -168,7 +168,7 @@ MODES="$OUT/.staging-$ARCH/modes.txt"
   done
   for f in $( cd "$STAGE" && find bin -type f ); do
     case "$f" in
-      bin/core-build.json) echo "0644 $f" ;;
+      bin/core-build.json|bin/*.BUILD-INFO.json) echo "0644 $f" ;;
       *) echo "0755 $f" ;;
     esac
   done

@@ -1,0 +1,59 @@
+{
+  "_unit": "bytes",
+  "_note": [
+    "体积门禁。总计是硬闸,单项是早期预警(单项上限之和大于总计,以总计为准)。",
+    "所有数字都是字节,断言脚本按字节比较,不看 du 的占盘:同一批文件在 ext4 / ubifs / squashfs 上占盘不同。",
+    "total_bytes 是包内所有普通文件的大小之和;upstream 的 141 MiB 是 du 占盘口径,不能直接当门禁值。",
+    "current 里为 null 的项在首次实编后填,填完才能启用对应的单项预警。",
+    "2026-12-08 amd64 实编:sing-box 46,452,884 / mihomo 64,811,134,两者的 sha256 都与上游 v0.1.500 逐字节相同(同源码 + 同标签 + 同工具链 + -trimpath -buildid=)。换上游版本后这组数字要跟着更新。",
+    "与上一版比:任一二进制比 current 增大超过 5%,暂停发布并写明原因。"
+  ],
+  "amd64": {
+    "upstream_v0_1_500": {
+      "sing_box": 46452884,
+      "mihomo": 64811134,
+      "panel": 22402841,
+      "geodata_content": 4904127,
+      "total_bytes": 144252778
+    },
+    "current": {
+      "sing_box": 46452884,
+      "mihomo": 64811134,
+      "panel": null,
+      "geodata_content": null,
+      "total_bytes": null
+    },
+    "limit": {
+      "sing_box": 52428800,
+      "mihomo": 68157440,
+      "panel": 26214400,
+      "geodata_content": 6291456,
+      "total_bytes": 162529280,
+      "tarball": 62914560
+    }
+  },
+  "arm64": {
+    "upstream_v0_1_500": {
+      "sing_box": 43581588,
+      "mihomo": 59965566,
+      "panel": null,
+      "geodata_content": 4904127,
+      "total_bytes": null
+    },
+    "current": {
+      "sing_box": 43581588,
+      "mihomo": 59965566,
+      "panel": null,
+      "geodata_content": null,
+      "total_bytes": null
+    },
+    "limit": {
+      "sing_box": 52428800,
+      "mihomo": 68157440,
+      "panel": 26214400,
+      "geodata_content": 6291456,
+      "total_bytes": 162529280,
+      "tarball": 62914560
+    }
+  }
+}

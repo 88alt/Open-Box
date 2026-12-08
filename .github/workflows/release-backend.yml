@@ -243,6 +243,22 @@ jobs:
           fi
           echo "文件数:$(wc -l < /tmp/files.txt)"
 
+      # 体积门禁 + 内核构建标签(M6 第四节、第五节)。阈值与基线在
+      # backend/packaging/size-baseline.json(字节),标签在 versions.env。
+      # 脚本独立可跑,本地复现 CI 结论用同一条命令:
+      #   sh backend/packaging/check-size.sh amd64 pkg/openbox-....tar.gz
+      - name: Size and kernel-tag gate
+        shell: bash
+        run: |
+          set -eu
+          shopt -s nullglob
+          pkgs=(pkg/*.tar.gz)
+          if [ ${#pkgs[@]} -ne 1 ]; then
+            echo "::error::pkg 里应当只有一个安装包,实际:$(ls pkg 2>/dev/null | tr '\n' ' ')"
+            exit 1
+          fi
+          sh backend/packaging/check-size.sh '${{ matrix.arch }}' "${pkgs[0]}"
+
       - uses: actions/upload-artifact@v4
         with:
           name: openbox-linux-${{ matrix.arch }}
