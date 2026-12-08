@@ -9,7 +9,11 @@
 #
 # 输出(GITHUB_OUTPUT 格式,本地跑就直接打在屏幕上):
 #   kernel_changed / kernel_ref / kernel_asset_singbox / kernel_asset_mihomo / kernel_has_source /
-#   kernel_stale / rules_changed / geodata_ref / summary
+#   kernel_stale / backup_ref / backup_ready / rules_changed / geodata_ref / summary
+#
+# backup_ready=false 的意思是「备份仓里最大的 v0.1.* 还不是作者最新那一版」,跟版顺序是
+# 先按 SOP 备份到本仓库,再改 versions.env 的 OPENBOX_UPSTREAM。跳过这步会下载失败。
+# 备份仓的 tag 有两套(v0.1.* 和 v1.1.*),所以不能看 /releases/latest —— 它指向整包发布。
 #
 # kernel_stale=1 有两个含义,都指向同一件事「该自己拆魔改了」:
 #   - 上游最新 release 不再提供 *-source.tar.gz(只剩预编译内核);
@@ -39,10 +43,11 @@ command -v git >/dev/null 2>&1 || die "需要 git(用 ls-remote 取上游标签)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP" 2>/dev/null || true' EXIT INT TERM
 
-info "取上游最新号码(内核 $KERNEL_SOURCE_REPO)"
+info "取上游最新号码(探测 $KERNEL_SOURCE_REPO,备份 $KERNEL_BACKUP_REPO)"
 python3 "$HERE/check-upstream.py" resolve \
   --out "$TMP/observed.json" \
   --repo-kernel "https://github.com/$KERNEL_SOURCE_REPO" \
+  --repo-backup "https://github.com/$KERNEL_BACKUP_REPO" \
   --repo-geodata "https://github.com/$GEODATA_UPSTREAM_REPO" \
   --geodata-branch "$GEODATA_UPSTREAM_BRANCH" || die "取上游号码失败"
 
@@ -65,9 +70,14 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "$_sum" | tr ';' '\n' | sed 's/^/- /'
     echo ""
     echo "- 内核:\`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_ref=//p')\`"
+    echo "- 备份:\`$(printf '%s\n' "$OUT" | sed -n 's/^backup_ref=//p')\`"
     echo "- sing-box 源码包:\`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_asset_singbox=//p')\`"
     echo "- mihomo 源码包:\`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_asset_mihomo=//p')\`"
     echo "- 规则库:\`$(printf '%s\n' "$OUT" | sed -n 's/^geodata_ref=//p')\`"
+    if [ "$(printf '%s\n' "$OUT" | sed -n 's/^backup_ready=//p')" = "false" ]; then
+      echo ""
+      echo "> **备份未就绪**:先按 SOP 把新版源码包备份到 \`$KERNEL_BACKUP_REPO\`,再改 \`versions.env\`。"
+    fi
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^kernel_stale=//p')" = "true" ]; then
       echo ""
       echo "> **停更信号**:上游可能不再维护内核源码包,已到「自己拆魔改」的时点。"

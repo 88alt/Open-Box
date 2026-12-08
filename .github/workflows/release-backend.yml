@@ -70,6 +70,8 @@ jobs:
       kernel_asset_mihomo: ${{ steps.c.outputs.kernel_asset_mihomo }}
       kernel_has_source: ${{ steps.c.outputs.kernel_has_source }}
       kernel_stale: ${{ steps.c.outputs.kernel_stale }}
+      backup_ref: ${{ steps.c.outputs.backup_ref }}
+      backup_ready: ${{ steps.c.outputs.backup_ready }}
       rules_changed: ${{ steps.c.outputs.rules_changed }}
       geodata_ref: ${{ steps.c.outputs.geodata_ref }}
       summary: ${{ steps.c.outputs.summary }}

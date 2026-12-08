@@ -6,6 +6,10 @@
   kernel_source  作者的内核发布仓库(liandu2024/Open-Box)的最新 release 标签,
                  以及该 release 里那两个 *-source.tar.gz 的资产名。
                  源码包本身就是「打好补丁的整棵树」,所以它一变就得重编。
+  kernel_backup  本仓库的备份 release(timeflysoon/Open-Box)。构建从备份下载,所以这里
+                 只看一件事:备份里的 v0.1.* 跟到作者最新了没有。没跟上就是「先备份」,
+                 不是构建错误。**不能用 /releases/latest** —— 那个被我们自己的
+                 整包发布(v1.1.x)占着,tag 必须按 v0.1.* 前缀自己筛。
   meta-rules-dat sing 分支最新提交(geo/ 下的规则库源码),我们始终跟最新、自己编译。
 
 不再比对 SagerNet/sing-box 和 MetaCubeX/mihomo 的 tag:我们不在它们的标签上打补丁,
@@ -35,6 +39,9 @@ RETRIES = 3
 
 # 作者用 vX.Y.Z 这种三段式发布标签(v0.1.509)。预发布一律不认:源码包只随正式版发。
 RELEASE_TAG = re.compile(r"^refs/tags/v(\d+)\.(\d+)\.(\d+)$")
+# 备份仓里混着两套 tag:v0.1.*(从作者同步的内核备份)和 v1.1.*(我们自己的整包发布),
+# 三段式正则会同时匹配上两种。「最大的」只在 v0.1.* 里取,否则会取到 v1.1.522。
+BACKUP_TAG = re.compile(r"^refs/tags/v0\.1\.(\d+)$")
 
 
 def ls_remote(url, *patterns, allow_pseudo=False):
@@ -121,6 +128,24 @@ def resolve(args):
     if not geo_sha:
         raise RuntimeError(f"{args.repo_geodata} 没有 {args.geodata_branch} 分支")
 
+    # 备份仓:取最大的 v0.1.*,就是「备份已经备到哪一版」。查不到(网络抖、仓库改名)
+    # 只告警不失败 —— 它是「该备份了吗」的提醒,不是发布的前提。
+    backup_ref = ""
+    backup_sha = ""
+    try:
+        btags = ls_remote(args.repo_backup, "refs/tags/v0.1.*")
+    except Exception as exc:
+        print(f"  [warn] 查备份仓 {args.repo_backup} 失败:{exc}", file=sys.stderr)
+        btags = {}
+    bparsed = []
+    for name, sha in btags.items():
+        m = BACKUP_TAG.match(name)
+        if m:
+            bparsed.append((int(m.group(1)), m.group(0)[len("refs/tags/"):], sha))
+    if bparsed:
+        bparsed.sort()
+        _, backup_ref, backup_sha = bparsed[-1]
+
     observed = {
         "kernel_source": {
             "tag": k_ref,
@@ -128,6 +153,14 @@ def resolve(args):
             "singbox_asset": sb_asset,
             "mihomo_asset": mh_asset,
             "has_source": has_source,
+        },
+        "kernel_backup": {
+            "repo": repo_slug(args.repo_backup),
+            "tag": backup_ref,
+            "tag_commit": backup_sha,
+            # 备份里最大的 v0.1.* 是不是已经是作者最新那一版。false 就是「先备份再升级」,
+            # 这时改 versions.env 会因为没有资产而下载失败。
+            "ready": bool(backup_ref) and backup_ref == k_ref,
         },
         "geodata": {"ref": f"{args.geodata_branch}@{geo_sha[:12]}", "commit": geo_sha},
     }
@@ -137,6 +170,11 @@ def resolve(args):
     print(
         f"上游最新:内核 {k_ref}({k_sha[:12]}) "
         f"源码包 {sb_asset or '无'} / {mh_asset or '无'} / rules {geo_sha[:12]}",
+        file=sys.stderr,
+    )
+    print(
+        f"备份仓:{backup_ref or '无 v0.1.* tag'}"
+        f"{'(已跟上)' if backup_ref and backup_ref == k_ref else '(落后,先备份)' if backup_ref else ''}",
         file=sys.stderr,
     )
 
@@ -197,6 +235,16 @@ def compare(args):
     obs_geo = (observed.get("geodata") or {}).get("commit") or ""
     rules_changed = force or st_geo != obs_geo
 
+    # ---- 备份仓:跟没跟上作者。落后不是错误,是「先备份再升级」的顺序提醒 ----
+    bk = observed.get("kernel_backup") or {}
+    backup_ref = bk.get("tag") or ""
+    backup_ready = bool(bk.get("ready"))
+    backup_line = ""
+    if backup_ref and not backup_ready:
+        backup_line = f"备份落后:备份最大 {backup_ref},作者已到 {obs_tag},先按 SOP 备份再升级"
+    elif not backup_ref:
+        backup_line = "备份未知:备份仓里没有 v0.1.* tag(查不到或还没备份)"
+
     if kernel_changed:
         kernel_line = "内核:" + ("重编(" + ",".join(reasons) + ")" if reasons else "强制重编")
     else:
@@ -206,11 +254,15 @@ def compare(args):
     print(f"  {kernel_line}", file=sys.stderr)
     for r in stale_reasons:
         print(f"  停更信号:{r}", file=sys.stderr)
+    if backup_line:
+        print(f"  {backup_line}", file=sys.stderr)
     print(f"  {rules_line}", file=sys.stderr)
 
     summary = [kernel_line]
     if stale_reasons:
         summary.append("停更信号:" + " / ".join(stale_reasons))
+    if backup_line:
+        summary.append(backup_line)
     summary.append(rules_line)
 
     print(f"kernel_changed={'true' if kernel_changed else 'false'}")
@@ -220,6 +272,8 @@ def compare(args):
     print(f"kernel_asset_mihomo={obs.get('mihomo_asset', '')}")
     print(f"kernel_has_source={'' if obs.get('has_source') is None else ('true' if obs.get('has_source') else 'false')}")
     print(f"kernel_stale={'true' if kernel_stale else 'false'}")
+    print(f"backup_ref={backup_ref}")
+    print(f"backup_ready={'true' if backup_ready else 'false'}")
     print(f"rules_changed={'true' if rules_changed else 'false'}")
     print(f"geodata_ref={obs_geo}")
     # 一行摘要进工作流摘要;GITHUB_OUTPUT 不接受换行
@@ -233,6 +287,7 @@ def main():
     r = sub.add_parser("resolve")
     r.add_argument("--out", required=True)
     r.add_argument("--repo-kernel", default="https://github.com/liandu2024/Open-Box")
+    r.add_argument("--repo-backup", default="https://github.com/timeflysoon/Open-Box")
     r.add_argument("--repo-geodata", default="https://github.com/MetaCubeX/meta-rules-dat")
     r.add_argument("--geodata-branch", default="sing")
 
