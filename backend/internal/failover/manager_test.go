@@ -727,10 +727,12 @@ func TestLimiterBackgroundCap(t *testing.T) {
 	for i := 0; i < 4; i++ {
 		go func() { _ = l.acquire(ctx, "background") }()
 	}
+	// 等到「2 个在跑 + 2 个在排队」都成立再断言。只等 bgInUse==2 不够:另外两个
+	// goroutine 可能还没调度到,甚至只交了半个,此时 queued 是 0 或 1,断言随机失败。
 	waitFor(t, func() bool {
 		l.mu.Lock()
 		defer l.mu.Unlock()
-		return l.bgInUse == 2
+		return l.bgInUse == 2 && len(l.queues[rankBackground]) == 2
 	})
 	l.mu.Lock()
 	bg, queued, inUse := l.bgInUse, len(l.queues[rankBackground]), l.inUse
