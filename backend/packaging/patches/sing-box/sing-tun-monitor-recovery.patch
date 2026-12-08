@@ -1,0 +1,38 @@
+--- a/redirect_nftables_docker.go
++++ b/redirect_nftables_docker.go
+@@ -4,8 +4,10 @@
+ 
+ import (
+ 	"bytes"
++	"errors"
+ 	"slices"
+ 	"strings"
++	"syscall"
+ 
+ 	"github.com/sagernet/nftables"
+ 	"github.com/sagernet/nftables/expr"
+@@ -65,13 +67,20 @@
+ func (r *autoRedirect) loopDockerFirewallMonitor(events <-chan *nftables.MonitorEvents, doneCh chan<- struct{}) {
+ 	defer close(doneCh)
+ 	for monitorEvents := range events {
++		resync := false
+ 		if monitorEvents != nil && monitorEvents.GeneratedBy != nil && monitorEvents.GeneratedBy.Error != nil {
++			if !errors.Is(monitorEvents.GeneratedBy.Error, syscall.ENOBUFS) {
++				if r.logger != nil {
++					r.logger.Warn("nftables monitor closed: ", monitorEvents.GeneratedBy.Error)
++				}
++				return
++			}
++			resync = true
+ 			if r.logger != nil {
+-				r.logger.Warn("nftables monitor closed: ", monitorEvents.GeneratedBy.Error)
++				r.logger.Warn("nftables monitor lost events; reconciling docker firewall: ", monitorEvents.GeneratedBy.Error)
+ 			}
+-			return
+-		}
+-		if !nftablesDockerFirewallEventsRelevant(monitorEvents) {
++		}
++		if !resync && !nftablesDockerFirewallEventsRelevant(monitorEvents) {
+ 			continue
+ 		}
+ 		err := r.configureDockerFirewall(false)

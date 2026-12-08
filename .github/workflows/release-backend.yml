@@ -61,10 +61,15 @@ jobs:
     name: Check upstream
     runs-on: ubuntu-latest
     outputs:
+      singbox_changed: ${{ steps.c.outputs.singbox_changed }}
+      mihomo_changed: ${{ steps.c.outputs.mihomo_changed }}
       kernel_changed: ${{ steps.c.outputs.kernel_changed }}
+      singbox_drift: ${{ steps.c.outputs.singbox_drift }}
+      mihomo_drift: ${{ steps.c.outputs.mihomo_drift }}
       kernel_drift: ${{ steps.c.outputs.kernel_drift }}
       rules_changed: ${{ steps.c.outputs.rules_changed }}
       geodata_ref: ${{ steps.c.outputs.geodata_ref }}
+      singbox_ref: ${{ steps.c.outputs.singbox_ref }}
       singbox_commit: ${{ steps.c.outputs.singbox_commit }}
       mihomo_commit: ${{ steps.c.outputs.mihomo_commit }}
       summary: ${{ steps.c.outputs.summary }}
@@ -170,19 +175,32 @@ jobs:
           name: panel-dist
           path: panel/dist
 
-      # 内核产物指纹(规范第六节第 7 步):上游提交号(钉住时是补丁源码 sha256)+ 补丁集 +
-      # 标签 + 参数 + Go 版本 + 架构。同一指纹 = 同一份二进制,不用重编。
-      # 规则库单独升级时,内核层不该被触动 —— 上游提交号没变,内核二进制的 SHA256 必须与上一版相同。
+      # 内核产物指纹(规范第六节第 7 步):上游提交号(钉住时是基准 + 官方 tarball sha256)+
+      # 补丁集 + 标签 + 参数 + Go 版本 + 架构。同一指纹 = 同一份二进制,不用重编。
+      # **两个内核分开算**:sing-box 升级不该让 mihomo 跟着重编(第八节层间隔离);
+      # 规则库单独升级时两个指纹都不变,内核二进制的 SHA256 必须与上一版相同。
       - id: fp
-        name: Kernel fingerprint
-        run: echo "value=$(sh backend/packaging/kernel-fingerprint.sh '${{ matrix.arch }}')" >> "$GITHUB_OUTPUT"
+        name: Kernel fingerprints
+        run: |
+          set -eu
+          {
+            echo "sb=$(sh backend/packaging/kernel-fingerprint.sh '${{ matrix.arch }}' --kernel sing-box)"
+            echo "mh=$(sh backend/packaging/kernel-fingerprint.sh '${{ matrix.arch }}' --kernel mihomo)"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Restore kernel cache
+      - name: Restore sing-box cache
         if: ${{ !inputs.force }}
         uses: actions/cache@v4
         with:
           path: ~/.cache/openbox-kernel-bin
-          key: kernels-${{ steps.fp.outputs.value }}
+          key: kernel-sing-box-${{ steps.fp.outputs.sb }}
+
+      - name: Restore mihomo cache
+        if: ${{ !inputs.force }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/openbox-kernel-bin
+          key: kernel-mihomo-${{ steps.fp.outputs.mh }}
 
       # 规则库按提交号缓存:2286 个分类重编一次要几分钟,而大多数发布规则库都没变
       - name: Restore geodata cache
@@ -195,17 +213,30 @@ jobs:
       - name: Point builds at the caches
         run: |
           set -eu
+          # 默认值(0/0)在 versions.env 里;仓库变量或下面 env 里的同名值可以覆盖它
+          . backend/packaging/versions.env
           {
             echo "OPENBOX_KERNEL_OUT_CACHE=$HOME/.cache/openbox-kernel-bin"
             echo "OPENBOX_GEODATA_OUT_CACHE=$HOME/.cache/openbox-geodata"
             echo "OPENBOX_KERNEL_FORCE=${{ inputs.force && '1' || '0' }}"
-            # 用 check-upstream 取到的提交号,别让构建自己再取一次(两次之间上游可能又动)
+            # 用 check-upstream 取到的号码,别让构建自己再取一次(两次之间上游可能又动)
             echo "GEODATA_REF=${{ needs.check-upstream.outputs.geodata_ref }}"
+            # 两个开关照 versions.env 的定义(也允许用仓库变量临时打开);跟踪打开时基准取上游最新
+            echo "SINGBOX_TRACK_UPSTREAM=$SINGBOX_TRACK_UPSTREAM"
+            echo "MIHOMO_TRACK_UPSTREAM=$MIHOMO_TRACK_UPSTREAM"
+            if [ "$SINGBOX_TRACK_UPSTREAM" = "1" ]; then
+              echo "SINGBOX_UPSTREAM_VERSION=${{ needs.check-upstream.outputs.singbox_ref }}"
+              echo "SINGBOX_UPSTREAM_COMMIT=${{ needs.check-upstream.outputs.singbox_commit }}"
+            fi
+            if [ "$MIHOMO_TRACK_UPSTREAM" = "1" ]; then
+              echo "MIHOMO_UPSTREAM_REF=${{ needs.check-upstream.outputs.mihomo_commit }}"
+              echo "MIHOMO_UPSTREAM_COMMIT=${{ needs.check-upstream.outputs.mihomo_commit }}"
+            fi
           } >> "$GITHUB_ENV"
 
       - name: Upstream summary
         run: |
-          echo "内核变更:${{ needs.check-upstream.outputs.kernel_changed }},规则库变更:${{ needs.check-upstream.outputs.rules_changed }}"
+          echo "内核变更:sing-box=${{ needs.check-upstream.outputs.singbox_changed }} mihomo=${{ needs.check-upstream.outputs.mihomo_changed }},规则库变更:${{ needs.check-upstream.outputs.rules_changed }}"
           echo "${{ needs.check-upstream.outputs.summary }}"
 
       # 内核要现编:两个都是打过 open-box 补丁的源码(地址与 sha256 钉在 versions.env),
@@ -464,8 +495,8 @@ jobs:
             echo "- 上游对齐版本:\`v0.1.${OPENBOX_UPSTREAM}\`"
             echo "- 构建时间(UTC):\`$(printf '%s\n' "$fields" | sed -n 2p)\`"
             echo "- openbox-core:\`${core:-未标注}\`"
-            echo "- sing-box:\`${singbox:-未标注}\`(补丁源码 \`${SINGBOX_SOURCE_ASSET}\` 自己编)"
-            echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(补丁源码 \`${MIHOMO_SOURCE_ASSET}\` 自己编)"
+            echo "- sing-box:\`${singbox:-未标注}\`(上游 \`v${SINGBOX_UPSTREAM_VERSION:-1.14.4}\` + 补丁集自己编)"
+            echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(上游 \`${MIHOMO_UPSTREAM_REF:-v1.19.34}\` + 补丁集自己编)"
             echo "- 上游提交:sing-box \`${up_sb:-未记录}\` · Mihomo \`${up_mh:-未记录}\` · 规则库 \`${up_geo:-未记录}\`"
             if [ -n "$geo" ]; then
               echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}——全部分类已编译进包的 \`.srs\`,装机即生效"
@@ -520,13 +551,16 @@ jobs:
       - name: Record upstream state
         env:
           GEODATA_COMMIT: ${{ needs.check-upstream.outputs.geodata_ref }}
+          SINGBOX_REF: ${{ needs.check-upstream.outputs.singbox_ref }}
           SINGBOX_COMMIT: ${{ needs.check-upstream.outputs.singbox_commit }}
           MIHOMO_COMMIT: ${{ needs.check-upstream.outputs.mihomo_commit }}
         run: |
           set -eu
           # shellcheck source=/dev/null
           . backend/packaging/versions.env
-          TRACK="$KERNEL_TRACK_UPSTREAM" \
+          TRACK_SINGBOX="$SINGBOX_TRACK_UPSTREAM" \
+          TRACK_MIHOMO="$MIHOMO_TRACK_UPSTREAM" \
+          SINGBOX_REF="$SINGBOX_REF" \
           GEODATA_COMMIT="$GEODATA_COMMIT" \
           SINGBOX_COMMIT="$SINGBOX_COMMIT" \
           MIHOMO_COMMIT="$MIHOMO_COMMIT" \
@@ -540,12 +574,19 @@ jobs:
           if geo:
               doc["geodata"] = {"ref": geo, "commit": geo}
 
-          # 内核还钉在补丁源码包上时,不能把上游最新提交记进来:记了下次比对就以为
+          # 某一层还钉在补丁基准上时,不能把上游最新提交记进来:记了下次比对就以为
           # 已经跟上,而包里的内核还是旧的 —— 比「没跟」更坏,是假的「已对齐」。
-          if os.environ.get("TRACK") == "1":
+          # 两个开关各管各的:sing-box 跟了、mihomo 没跟,就只记 sing-box。
+          if os.environ.get("TRACK_SINGBOX") == "1":
               doc["sing_box"]["commit"] = os.environ.get("SINGBOX_COMMIT") or None
+              doc["sing_box"]["source"] = "upstream"
+              if os.environ.get("SINGBOX_REF"):
+                  doc["sing_box"]["ref"] = os.environ["SINGBOX_REF"]
+          if os.environ.get("TRACK_MIHOMO") == "1":
               doc["mihomo"]["commit"] = os.environ.get("MIHOMO_COMMIT") or None
-              doc["sing_box"]["source"] = doc["mihomo"]["source"] = "upstream"
+              doc["mihomo"]["source"] = "upstream"
+              if os.environ.get("MIHOMO_COMMIT"):
+                  doc["mihomo"]["ref"] = os.environ["MIHOMO_COMMIT"]
 
           path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY

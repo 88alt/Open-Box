@@ -1,0 +1,2211 @@
+diff -ruN r25/component/resolver/service.go r26/component/resolver/service.go
+--- r25/component/resolver/service.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/component/resolver/service.go	1970-01-01 08:00:00.000000000 +0800
+@@ -18,6 +18,24 @@
+ 	return addr
+ }
+ 
++type DNSDialTrace struct {
++	ViaProxy bool
++	Outbound string
++	Chain    []string
++}
++
++type dnsDialTraceKey struct{}
++
++func WithDNSDialTrace(ctx context.Context, fn func(DNSDialTrace)) context.Context {
++	return context.WithValue(ctx, dnsDialTraceKey{}, fn)
++}
++
++func ReportDNSDialTrace(ctx context.Context, info DNSDialTrace) {
++	if fn, ok := ctx.Value(dnsDialTraceKey{}).(func(DNSDialTrace)); ok && fn != nil {
++		fn(info)
++	}
++}
++
+ var DefaultService Service
+ 
+ type Service interface {
+diff -ruN r25/config/config.go r26/config/config.go
+--- r25/config/config.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/config/config.go	1970-01-01 08:00:00.000000000 +0800
+@@ -181,6 +181,7 @@
+ 	DirectNameServer       []dns.NameServer
+ 	DirectFollowPolicy     bool
+ 	OpenBoxTerminalDNS     []dns.TerminalDNSRule
++	OpenBoxDomainUpstreams []C.Rule
+ 	OpenBoxTerminalExempt  []C.Rule
+ 	OpenBoxTerminalRewrite []C.Rule
+ 	OpenBoxTerminalProxy   []dns.NameServer
+@@ -250,6 +251,7 @@
+ 	OpenBoxRealIPv6 bool `yaml:"openbox-real-ipv6" json:"openbox-real-ipv6"`
+ 	OpenBoxDNSPolicy dns.OpenBoxDNSPolicyOptions `yaml:"openbox-dns-policy" json:"openbox-dns-policy"`
+ 	OpenBoxTerminalDNS     []rawOpenBoxTerminalDNS `yaml:"openbox-terminal-dns" json:"openbox-terminal-dns"`
++	OpenBoxDomainUpstreams []string                `yaml:"openbox-domain-upstreams" json:"openbox-domain-upstreams"`
+ 	OpenBoxTerminalExempt  []string                `yaml:"openbox-terminal-dns-exempt" json:"openbox-terminal-dns-exempt"`
+ 	OpenBoxTerminalRewrite []string                `yaml:"openbox-terminal-dns-rewrite" json:"openbox-terminal-dns-rewrite"`
+ 	OpenBoxTerminalProxy   []string                `yaml:"openbox-terminal-proxy-nameserver" json:"openbox-terminal-proxy-nameserver"`
+@@ -1487,14 +1489,14 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			policy[idx] = dns.Policy{Matcher: matcher, NameServers: nameservers}
++			policy[idx] = dns.Policy{Domain: domain, Matcher: matcher, NameServers: nameservers}
+ 		} else if strings.HasPrefix(domain, "geosite:") {
+ 			country := domain[8:]
+ 			matcher, err := RC.NewGEOSITE(country, adapterName)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			policy[idx] = dns.Policy{Matcher: matcher, NameServers: nameservers}
++			policy[idx] = dns.Policy{Domain: domain, Matcher: matcher, NameServers: nameservers}
+ 		} else {
+ 			if _, err := trie.ValidAndSplitDomain(domain); err != nil {
+ 				return nil, fmt.Errorf("%s[%d]: %w", adapterName, idx, err)
+@@ -1598,6 +1600,23 @@
+ 	dnsCfg.OpenBoxDNSPolicy, err = dns.NewOpenBoxDNSPolicy(cfg.OpenBoxDNSPolicy)
+ 	if err != nil { return nil, err }
+ 
++	for _, line := range cfg.OpenBoxDomainUpstreams {
++		kind, value, _, params := RC.ParseRulePayload(line, false)
++		rule, err := R.ParseRule(kind, value, "", params, nil)
++		if err != nil {
++			return nil, fmt.Errorf("Open-Box domain upstream rule: %w", err)
++		}
++		if !isDomainRule(rule.RuleType()) {
++			return nil, fmt.Errorf("invalid Open-Box domain upstream rule %q", line)
++		}
++		for _, name := range rule.ProviderNames() {
++			if _, ok := ruleProviders[name]; !ok {
++				return nil, fmt.Errorf("unknown Open-Box domain upstream rule-set %q", name)
++			}
++		}
++		dnsCfg.OpenBoxDomainUpstreams = append(dnsCfg.OpenBoxDomainUpstreams, rule)
++	}
++
+ 	if len(cfg.OpenBoxTerminalDNS) != 0 {
+ 		for _, row := range cfg.OpenBoxTerminalDNS {
+ 			rule := dns.TerminalDNSRule{Sources: row.Sources, Action: row.Action, Bypass: row.Bypass, Strict: row.Outbound != "", IPv6Only: row.IPv6Only, IPv4Only: row.IPv4Only}
+diff -ruN r25/config/openbox_domain_dns_config_test.go r26/config/openbox_domain_dns_config_test.go
+--- r25/config/openbox_domain_dns_config_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/config/openbox_domain_dns_config_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,66 @@
++package config
++
++import "testing"
++
++func TestOpenboxDomainUpstreamsAndPolicyKeysConfigParse(t *testing.T) {
++	raw := []byte(`
++dns:
++  enable: true
++  listen: 0.0.0.0:7853
++  enhanced-mode: fake-ip
++  fake-ip-range: 198.18.0.1/16
++  default-nameserver:
++    - udp://223.5.5.5:53
++  direct-nameserver:
++    - udp://223.5.5.5:53
++  nameserver:
++    - tcp://1.1.1.1:53#RULES
++  nameserver-policy:
++    "+.topip.sbs":
++      - udp://223.5.5.5:53
++    "rule-set:ob-local-dns": udp://127.0.0.1:53
++  openbox-domain-upstreams:
++    - DOMAIN-SUFFIX,topip.sbs
++    - DOMAIN-SUFFIX,corp.internal
++  openbox-dns-policy:
++    local: false
++    suppress-https: true
++    local-domains:
++      - DOMAIN-SUFFIX,corp.internal
++rule-providers:
++  ob-local-dns:
++    type: inline
++    behavior: domain
++    payload:
++      - "+.lan"
++rules:
++  - MATCH,DIRECT
++`)
++	rawCfg, err := UnmarshalRawConfig(raw)
++	if err != nil {
++		t.Fatalf("UnmarshalRawConfig: %v", err)
++	}
++	ruleProviders, err := parseRuleProviders(rawCfg)
++	if err != nil {
++		t.Fatalf("parseRuleProviders: %v", err)
++	}
++	dnsCfg, err := parseDNS(rawCfg, ruleProviders)
++	if err != nil {
++		t.Fatalf("parseDNS: %v", err)
++	}
++	if len(dnsCfg.OpenBoxDomainUpstreams) != 2 {
++		t.Fatalf("expected 2 parsed OpenBoxDomainUpstreams rules, got %d", len(dnsCfg.OpenBoxDomainUpstreams))
++	}
++	if dnsCfg.OpenBoxDNSPolicy == nil {
++		t.Fatal("expected non-nil OpenBoxDNSPolicy")
++	}
++	foundRuleSetKey := false
++	for _, pol := range dnsCfg.NameServerPolicy {
++		if pol.Domain == "rule-set:ob-local-dns" && pol.Matcher != nil {
++			foundRuleSetKey = true
++		}
++	}
++	if !foundRuleSetKey {
++		t.Fatalf("expected rule-set:ob-local-dns policy to retain Domain key alongside Matcher, got %+v", dnsCfg.NameServerPolicy)
++	}
++}
+diff -ruN r25/dns/middleware.go r26/dns/middleware.go
+--- r25/dns/middleware.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/middleware.go	1970-01-01 08:00:00.000000000 +0800
+@@ -88,6 +88,10 @@
+ 			}
+ 
+ 			ctx.SetType(icontext.DNSTypeHost)
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("hosts")
++				t.setResult("exchanged")
++			}
+ 			msg.SetRcode(r, D.RcodeSuccess)
+ 			msg.Authoritative = true
+ 			msg.RecursionAvailable = true
+@@ -160,6 +164,10 @@
+ 			switch q.Qtype {
+ 			case D.TypeA:
+ 				if fakePool == nil {
++					if t := openBoxDNSTraceFromContext(ctx); t != nil {
++						t.setStage("fakeip")
++						t.setResult("exchanged")
++					}
+ 					return handleMsgWithEmptyAnswer(r), nil
+ 				}
+ 				ip := fakePool.Lookup(host)
+@@ -172,6 +180,10 @@
+ 					if len(realIPv6) != 0 && realIPv6[0] {
+ 						return next(ctx, r)
+ 					}
++					if t := openBoxDNSTraceFromContext(ctx); t != nil {
++						t.setStage("fakeip")
++						t.setResult("exchanged")
++					}
+ 					return handleMsgWithEmptyAnswer(r), nil
+ 				}
+ 				ip := fakePool6.Lookup(host)
+@@ -180,6 +192,10 @@
+ 					AAAA: ip.AsSlice(),
+ 				}
+ 			case D.TypeSVCB, D.TypeHTTPS:
++				if t := openBoxDNSTraceFromContext(ctx); t != nil {
++					t.setStage("fakeip")
++					t.setResult("exchanged")
++				}
+ 				return handleMsgWithEmptyAnswer(r), nil
+ 			default:
+ 				return next(ctx, r)
+@@ -189,6 +205,10 @@
+ 			msg.Answer = []D.RR{rr}
+ 
+ 			ctx.SetType(icontext.DNSTypeFakeIP)
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("fakeip")
++				t.setResult("exchanged")
++			}
+ 			setMsgTTL(msg, uint32(fakeIPTTL))
+ 			msg.SetRcode(r, D.RcodeSuccess)
+ 			msg.Authoritative = true
+@@ -207,6 +227,10 @@
+ 
+ 		// return a empty AAAA msg when ipv6 disabled
+ 		if !ipv6 && q.Qtype == D.TypeAAAA {
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStageIfEmpty("default")
++				t.setResult("rejected")
++			}
+ 			return handleMsgWithEmptyAnswer(r), nil
+ 		}
+ 
+diff -ruN r25/dns/openbox_dns_filter.go r26/dns/openbox_dns_filter.go
+--- r25/dns/openbox_dns_filter.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/openbox_dns_filter.go	1970-01-01 08:00:00.000000000 +0800
+@@ -262,23 +262,108 @@
+ type OpenBoxDNSPolicyOptions struct {
+ 	Filter        string   `yaml:"filter" json:"filter"`
+ 	Rewrite       []string `yaml:"rewrite" json:"rewrite"`
++	LocalDomains  []string `yaml:"local-domains" json:"local-domains"`
+ 	Local         bool     `yaml:"local" json:"local"`
+ 	SuppressHTTPS bool     `yaml:"suppress-https" json:"suppress-https"`
+ }
++type compiledPolicyMatcher struct {
++	exact    map[string]bool
++	suffixes []string
++	regexes  []*regexp.Regexp
++}
++
++func compilePolicyLines(lines []string) *compiledPolicyMatcher {
++	if len(lines) == 0 {
++		return nil
++	}
++	m := &compiledPolicyMatcher{}
++	for _, line := range lines {
++		kind, value, ok := strings.Cut(line, ",")
++		if !ok || value == "" {
++			continue
++		}
++		switch kind {
++		case "DOMAIN":
++			if m.exact == nil {
++				m.exact = map[string]bool{}
++			}
++			m.exact[strings.ToLower(value)] = true
++		case "DOMAIN-SUFFIX":
++			m.suffixes = append(m.suffixes, strings.ToLower(value))
++		case "DOMAIN-REGEX":
++			if re, err := regexp.Compile(value); err == nil {
++				m.regexes = append(m.regexes, re)
++			}
++		}
++	}
++	return m
++}
++
++func (m *compiledPolicyMatcher) match(host string) bool {
++	if m == nil {
++		return false
++	}
++	if m.exact != nil && m.exact[host] {
++		return true
++	}
++	for _, s := range m.suffixes {
++		if host == s || strings.HasSuffix(host, "."+s) {
++			return true
++		}
++	}
++	for _, re := range m.regexes {
++		if re.MatchString(host) {
++			return true
++		}
++	}
++	return false
++}
++
++func matchesPolicyLines(lines []string, host string) bool {
++	for _, line := range lines {
++		kind, value, ok := strings.Cut(line, ",")
++		if !ok || value == "" {
++			continue
++		}
++		switch kind {
++		case "DOMAIN":
++			if host == strings.ToLower(value) {
++				return true
++			}
++		case "DOMAIN-SUFFIX":
++			v := strings.ToLower(value)
++			if host == v || strings.HasSuffix(host, "."+v) {
++				return true
++			}
++		case "DOMAIN-REGEX":
++			if yes, _ := regexp.MatchString(value, host); yes {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ type OpenBoxDNSPolicy struct {
+-	options   OpenBoxDNSPolicyOptions
+-	mu        sync.Mutex
+-	nextCheck time.Time
+-	modified  time.Time
+-	size      int64
+-	snapshot  *filterSnapshot
++	options          OpenBoxDNSPolicyOptions
++	rewriteMatcher   *compiledPolicyMatcher
++	localDomMatcher  *compiledPolicyMatcher
++	mu               sync.Mutex
++	nextCheck        time.Time
++	modified         time.Time
++	size             int64
++	snapshot         *filterSnapshot
+ }
+ 
+ func NewOpenBoxDNSPolicy(o OpenBoxDNSPolicyOptions) (*OpenBoxDNSPolicy, error) {
+-	if o.Filter == "" && !o.Local && !o.SuppressHTTPS && len(o.Rewrite) == 0 {
++	if o.Filter == "" && !o.Local && !o.SuppressHTTPS && len(o.Rewrite) == 0 && len(o.LocalDomains) == 0 {
+ 		return nil, nil
+ 	}
+-	c := &OpenBoxDNSPolicy{options: o}
++	c := &OpenBoxDNSPolicy{
++		options:         o,
++		rewriteMatcher:  compilePolicyLines(o.Rewrite),
++		localDomMatcher: compilePolicyLines(o.LocalDomains),
++	}
+ 	if o.Filter != "" {
+ 		if !C.Path.IsSafePath(o.Filter) {
+ 			return nil, C.Path.ErrNotSafePath(o.Filter)
+@@ -313,25 +398,21 @@
+ 	return c.snapshot
+ }
+ func (c *OpenBoxDNSPolicy) exempt(host string) bool {
+-	return (c.options.Local && terminalLocalName(host)) || c.matchesRewrite(host)
++	return (c.options.Local && terminalLocalName(host)) || c.matchesRewrite(host) || c.matchesLocalDomain(host)
+ }
+ 
+ func (c *OpenBoxDNSPolicy) matchesRewrite(host string) bool {
+-	for _, line := range c.options.Rewrite {
+-		kind, value, ok := strings.Cut(line, ",")
+-		if !ok {
+-			continue
+-		}
+-		if kind == "DOMAIN" && host == value {
+-			return true
+-		}
+-		if kind == "DOMAIN-REGEX" {
+-			if yes, _ := regexp.MatchString(value, host); yes {
+-				return true
+-			}
+-		}
++	if c.rewriteMatcher != nil {
++		return c.rewriteMatcher.match(host)
+ 	}
+-	return false
++	return matchesPolicyLines(c.options.Rewrite, host)
++}
++
++func (c *OpenBoxDNSPolicy) matchesLocalDomain(host string) bool {
++	if c.localDomMatcher != nil {
++		return c.localDomMatcher.match(host)
++	}
++	return matchesPolicyLines(c.options.LocalDomains, host)
+ }
+ func (c *OpenBoxDNSPolicy) wrap(next handler) handler {
+ 	return func(ctx *icontext.DNSContext, msg *D.Msg) (reply *D.Msg, err error) {
+@@ -357,12 +438,21 @@
+ 			return next(ctx, msg)
+ 		}
+ 		if c.options.SuppressHTTPS && (q.Qtype == D.TypeHTTPS || q.Qtype == D.TypeSVCB) {
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("filter")
++				t.setAction("predefined")
++			}
+ 			return new(D.Msg).SetReply(msg), nil
+ 		}
+ 		if snapshot := c.current(); snapshot != nil {
+ 			for i, match := range snapshot.rules {
+ 				if match(host, q.Qtype) {
+ 					result, list = "blocked", snapshot.names[i]
++					if t := openBoxDNSTraceFromContext(ctx); t != nil {
++						t.setStage("filter")
++						t.setRule(list)
++						t.setAction("reject")
++					}
+ 					return new(D.Msg).SetRcode(msg, D.RcodeNameError), nil
+ 				}
+ 			}
+diff -ruN r25/dns/openbox_dns_trace.go r26/dns/openbox_dns_trace.go
+--- r25/dns/openbox_dns_trace.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/openbox_dns_trace.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,431 @@
++package dns
++
++import (
++	"context"
++	"encoding/json"
++	"math"
++	"net/netip"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++
++	"github.com/metacubex/mihomo/component/resolver"
++	"github.com/metacubex/mihomo/log"
++	D "github.com/miekg/dns"
++)
++
++type openBoxDNSTraceKey struct{}
++type openBoxClientWinnerKey struct{}
++
++type openBoxClientWinner struct {
++	upstream  string
++	proxyName string
++	dial      resolver.DNSDialTrace
++	hasDial   bool
++}
++
++type openBoxCachedTrace struct {
++	upstream string
++	viaProxy bool
++	outbound string
++	chain    []string
++}
++
++type openBoxDNSTracePayload struct {
++	Domain   string   `json:"domain"`
++	QType    string   `json:"qtype"`
++	Source   string   `json:"source,omitempty"`
++	Stage    string   `json:"stage,omitempty"`
++	Rule     string   `json:"rule,omitempty"`
++	Upstream string   `json:"upstream,omitempty"`
++	ViaProxy bool     `json:"viaProxy,omitempty"`
++	Outbound string   `json:"outbound,omitempty"`
++	Chain    []string `json:"chain,omitempty"`
++	Result   string   `json:"result,omitempty"`
++	Action   string   `json:"action,omitempty"`
++	RCode    string   `json:"rcode,omitempty"`
++	TTL      *uint32  `json:"ttl,omitempty"`
++	Answers  []string `json:"answers,omitempty"`
++	MS       float64  `json:"ms"`
++	Error    string   `json:"error,omitempty"`
++}
++
++type openBoxDNSTrace struct {
++	mu       sync.Mutex
++	started  time.Time
++	domain   string
++	qtype    string
++	source   string
++	stage    string
++	rule     string
++	upstream string
++	viaProxy bool
++	outbound string
++	chain    []string
++	result   string
++	action   string
++}
++
++func newOpenBoxDNSTrace(ctx context.Context, msg *D.Msg) *openBoxDNSTrace {
++	if msg == nil || len(msg.Question) == 0 {
++		return nil
++	}
++	q := msg.Question[0]
++	qtype := D.TypeToString[q.Qtype]
++	if qtype == "" {
++		qtype = strconv.Itoa(int(q.Qtype))
++	}
++	source := ""
++	if addr := resolver.DNSSource(ctx); addr.IsValid() {
++		source = addr.String()
++	}
++	return &openBoxDNSTrace{
++		started: time.Now(),
++		domain:  strings.ToLower(strings.TrimSuffix(q.Name, ".")),
++		qtype:   qtype,
++		source:  source,
++	}
++}
++
++func withOpenBoxDNSTrace(ctx context.Context, trace *openBoxDNSTrace) context.Context {
++	if trace == nil {
++		return ctx
++	}
++	return context.WithValue(ctx, openBoxDNSTraceKey{}, trace)
++}
++
++func openBoxDNSTraceFromContext(ctx context.Context) *openBoxDNSTrace {
++	if ctx == nil {
++		return nil
++	}
++	trace, _ := ctx.Value(openBoxDNSTraceKey{}).(*openBoxDNSTrace)
++	return trace
++}
++
++func withOpenBoxClientWinner(ctx context.Context, fn func(openBoxClientWinner)) context.Context {
++	return context.WithValue(ctx, openBoxClientWinnerKey{}, fn)
++}
++
++func openBoxReportClientWinner(ctx context.Context, c dnsClient, dial resolver.DNSDialTrace, hasDial bool) {
++	if ctx == nil || c == nil {
++		return
++	}
++	fn, ok := ctx.Value(openBoxClientWinnerKey{}).(func(openBoxClientWinner))
++	if !ok || fn == nil {
++		return
++	}
++	fn(openBoxClientWinner{
++		upstream:  c.Address(),
++		proxyName: clientProxyName(c),
++		dial:      dial,
++		hasDial:   hasDial,
++	})
++}
++
++func (t *openBoxDNSTrace) setStage(stage string) {
++	t.mu.Lock()
++	t.stage = stage
++	t.mu.Unlock()
++}
++
++func (t *openBoxDNSTrace) setStageIfEmpty(stage string) {
++	t.mu.Lock()
++	if t.stage == "" {
++		t.stage = stage
++	}
++	t.mu.Unlock()
++}
++
++func (t *openBoxDNSTrace) setRule(rule string) {
++	t.mu.Lock()
++	t.rule = rule
++	t.mu.Unlock()
++}
++
++func (t *openBoxDNSTrace) setResult(result string) {
++	t.mu.Lock()
++	t.result = result
++	t.mu.Unlock()
++}
++
++func (t *openBoxDNSTrace) setAction(action string) {
++	t.mu.Lock()
++	t.action = action
++	if t.result == "" {
++		t.result = "action"
++	}
++	t.mu.Unlock()
++}
++
++func (t *openBoxDNSTrace) setExchange(stage, rule string, meta openBoxCachedTrace, result string) {
++	t.mu.Lock()
++	if t.stage == "" && stage != "" {
++		t.stage = stage
++	}
++	if t.rule == "" && rule != "" {
++		t.rule = rule
++	}
++	if meta.upstream != "" {
++		t.upstream = meta.upstream
++	}
++	t.viaProxy = meta.viaProxy
++	t.outbound = meta.outbound
++	if len(meta.chain) > 0 {
++		t.chain = append([]string(nil), meta.chain...)
++	} else {
++		t.chain = nil
++	}
++	if t.result == "" && result != "" {
++		t.result = result
++	}
++	t.mu.Unlock()
++}
++
++func classifyOpenBoxDNSStage(ruleKey, upstream string) string {
++	if upstream == "udp://127.0.0.1:7854" {
++		return "rewrite"
++	}
++	if ruleKey == "rule-set:ob-local-dns" {
++		return "local"
++	}
++	if ruleKey != "" {
++		return "policy"
++	}
++	return "default"
++}
++
++func unwrapRawDNSClient(c dnsClient) dnsClient {
++	for c != nil {
++		u, ok := c.(interface{ Unwrap() dnsClient })
++		if !ok {
++			break
++		}
++		c = u.Unwrap()
++	}
++	return c
++}
++
++func clientProxyName(c dnsClient) string {
++	switch raw := unwrapRawDNSClient(c).(type) {
++	case *client:
++		if raw.dialer != nil {
++			return raw.dialer.ProxyName()
++		}
++	case *dnsOverHTTPS:
++		if raw.dialer != nil {
++			return raw.dialer.ProxyName()
++		}
++	case *dnsOverTLS:
++		if raw.dialer != nil {
++			return raw.dialer.ProxyName()
++		}
++	case *dnsOverQUIC:
++		if raw.dialer != nil {
++			return raw.dialer.ProxyName()
++		}
++	}
++	return ""
++}
++
++func clientsUseProxy(clients []dnsClient) bool {
++	for _, c := range clients {
++		if clientProxyName(c) != "" {
++			return true
++		}
++	}
++	return false
++}
++
++func defaultMetaFromClients(clients []dnsClient) openBoxCachedTrace {
++	if len(clients) == 0 {
++		return openBoxCachedTrace{}
++	}
++	c := clients[0]
++	pn := clientProxyName(c)
++	return openBoxCachedTrace{
++		upstream: c.Address(),
++		viaProxy: pn != "" && !strings.EqualFold(pn, "DIRECT"),
++	}
++}
++
++func metaFromWinner(w openBoxClientWinner, fallbackClients []dnsClient) openBoxCachedTrace {
++	if w.upstream == "" {
++		return defaultMetaFromClients(fallbackClients)
++	}
++	meta := openBoxCachedTrace{upstream: w.upstream}
++	if w.hasDial {
++		meta.viaProxy = w.dial.ViaProxy
++		meta.outbound = w.dial.Outbound
++		if len(w.dial.Chain) > 0 {
++			meta.chain = append([]string(nil), w.dial.Chain...)
++		}
++	} else {
++		meta.viaProxy = w.proxyName != "" && !strings.EqualFold(w.proxyName, "DIRECT")
++	}
++	return meta
++}
++
++func extractOpenBoxDNSAnswers(reply *D.Msg) ([]string, *uint32) {
++	if reply == nil {
++		return nil, nil
++	}
++	var answers []string
++	var minTTL uint32
++	hasTTL := false
++	for _, rr := range reply.Answer {
++		if hdr := rr.Header(); hdr != nil {
++			if !hasTTL || hdr.Ttl < minTTL {
++				minTTL = hdr.Ttl
++				hasTTL = true
++			}
++		}
++		switch v := rr.(type) {
++		case *D.A:
++			if ip, ok := netip.AddrFromSlice(v.A); ok {
++				answers = append(answers, ip.Unmap().String())
++			}
++		case *D.AAAA:
++			if ip, ok := netip.AddrFromSlice(v.AAAA); ok {
++				answers = append(answers, ip.Unmap().String())
++			}
++		}
++	}
++	var ttlPtr *uint32
++	if hasTTL {
++		ttlPtr = &minTTL
++	}
++	return answers, ttlPtr
++}
++
++func (t *openBoxDNSTrace) emit(reply *D.Msg, err error) {
++	if t == nil {
++		return
++	}
++	t.mu.Lock()
++	p := openBoxDNSTracePayload{
++		Domain:   t.domain,
++		QType:    t.qtype,
++		Source:   t.source,
++		Stage:    t.stage,
++		Rule:     t.rule,
++		Upstream: t.upstream,
++		ViaProxy: t.viaProxy,
++		Outbound: t.outbound,
++		Chain:    t.chain,
++		Result:   t.result,
++		Action:   t.action,
++		MS:       math.Round(float64(time.Since(t.started).Microseconds())/100) / 10,
++	}
++	t.mu.Unlock()
++
++	if err != nil {
++		p.Result = "failed"
++		p.Error = err.Error()
++	} else if reply != nil {
++		if rcode, ok := D.RcodeToString[reply.Rcode]; ok {
++			p.RCode = rcode
++		} else {
++			p.RCode = strconv.Itoa(reply.Rcode)
++		}
++		p.Answers, p.TTL = extractOpenBoxDNSAnswers(reply)
++		if strings.HasPrefix(p.Upstream, "rcode://") && p.Result != "action" {
++			p.Result = "action"
++			if p.Action == "" {
++				p.Action = "reject"
++			}
++		}
++		if p.Result == "" {
++			p.Result = "exchanged"
++		}
++	}
++	body, mErr := json.Marshal(p)
++	if mErr != nil {
++		return
++	}
++	log.Debugln("[OpenBox DNS Trace] %s", body)
++}
++
++func (r *Resolver) matchDirectPolicy(m *D.Msg) ([]dnsClient, string) {
++	if r == nil || r.policy == nil {
++		return nil, ""
++	}
++	domain := msgToDomain(m)
++	if domain == "" {
++		return nil, ""
++	}
++	for _, policy := range r.policy {
++		tp, ok := policy.(domainTriePolicy)
++		if !ok {
++			continue
++		}
++		clients, key := tp.MatchWithKey(domain)
++		if len(clients) == 0 {
++			continue
++		}
++		if clientsUseProxy(clients) {
++			continue
++		}
++		return clients, key
++	}
++	return nil, ""
++}
++
++func (r *Resolver) exchangeDirectPolicy(ctx context.Context, m *D.Msg, ipv6 bool) (*D.Msg, bool, error) {
++	if r == nil || m == nil || len(m.Question) == 0 {
++		return nil, false, nil
++	}
++	clients, ruleKey := r.matchDirectPolicy(m)
++	if len(clients) == 0 {
++		return nil, false, nil
++	}
++	q := m.Question[0]
++	if !ipv6 && q.Qtype == D.TypeAAAA {
++		if t := openBoxDNSTraceFromContext(ctx); t != nil {
++			t.setExchange(classifyOpenBoxDNSStage(ruleKey, clients[0].Address()), ruleKey, defaultMetaFromClients(clients), "rejected")
++		}
++		return handleMsgWithEmptyAnswer(m), true, nil
++	}
++	if r.cache != nil {
++		if cached, expireTime, hit := getMsgFromCache(r.cache, q); hit {
++			now := time.Now()
++			if expireTime.Before(now) {
++				setMsgTTL(cached, 1)
++			} else {
++				updateMsgTTL(cached, uint32(time.Until(expireTime).Seconds()))
++			}
++			cached.SetRcode(m, cached.Rcode)
++			cached.Authoritative = true
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				meta, ok := r.getCachedTrace(q)
++				if !ok {
++					meta = defaultMetaFromClients(clients)
++				}
++				t.setExchange(classifyOpenBoxDNSStage(ruleKey, meta.upstream), ruleKey, meta, "cached")
++			}
++			return cached, true, nil
++		}
++	}
++	var winner openBoxClientWinner
++	exCtx := withOpenBoxClientWinner(ctx, func(w openBoxClientWinner) {
++		winner = w
++	})
++	resp, cacheable, err := batchExchange(exCtx, clients, m)
++	meta := metaFromWinner(winner, clients)
++	if err != nil {
++		if t := openBoxDNSTraceFromContext(ctx); t != nil {
++			t.setExchange(classifyOpenBoxDNSStage(ruleKey, meta.upstream), ruleKey, meta, "failed")
++		}
++		return resp, true, err
++	}
++	if cacheable && r.cache != nil {
++		putMsgToCache(r.cache, q, resp)
++		r.setCachedTrace(q, meta)
++	}
++	resp.SetRcode(m, resp.Rcode)
++	resp.Authoritative = true
++	if t := openBoxDNSTraceFromContext(ctx); t != nil {
++		t.setExchange(classifyOpenBoxDNSStage(ruleKey, meta.upstream), ruleKey, meta, "exchanged")
++	}
++	return resp, true, nil
++}
+diff -ruN r25/dns/openbox_dns_trace_test.go r26/dns/openbox_dns_trace_test.go
+--- r25/dns/openbox_dns_trace_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/openbox_dns_trace_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,530 @@
++package dns
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"net"
++	"net/netip"
++	"os"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/metacubex/mihomo/common/lru"
++	"github.com/metacubex/mihomo/component/fakeip"
++	"github.com/metacubex/mihomo/component/resolver"
++	"github.com/metacubex/mihomo/component/trie"
++	C "github.com/metacubex/mihomo/constant"
++	icontext "github.com/metacubex/mihomo/context"
++	"github.com/metacubex/mihomo/log"
++	R "github.com/metacubex/mihomo/rules"
++	RC "github.com/metacubex/mihomo/rules/common"
++	D "github.com/miekg/dns"
++)
++
++type traceStubDNSClient struct {
++	addr     string
++	answer   string
++	ttl      uint32
++	err      error
++	dial     *resolver.DNSDialTrace
++	calls    int
++	mu       sync.Mutex
++}
++
++func (c *traceStubDNSClient) ExchangeContext(ctx context.Context, m *D.Msg) (*D.Msg, error) {
++	c.mu.Lock()
++	c.calls++
++	c.mu.Unlock()
++	if c.dial != nil {
++		resolver.ReportDNSDialTrace(ctx, *c.dial)
++	}
++	if c.err != nil {
++		return nil, c.err
++	}
++	resp := new(D.Msg).SetReply(m)
++	q := m.Question[0]
++	if q.Qtype == D.TypeA && c.answer != "" {
++		ip := net.ParseIP(c.answer).To4()
++		ttl := c.ttl
++		if ttl == 0 {
++			ttl = 120
++		}
++		resp.Answer = []D.RR{&D.A{
++			Hdr: D.RR_Header{Name: q.Name, Rrtype: D.TypeA, Class: D.ClassINET, Ttl: ttl},
++			A:   ip,
++		}}
++	}
++	return resp, nil
++}
++
++func (c *traceStubDNSClient) Address() string { return c.addr }
++func (c *traceStubDNSClient) ResetConnection() {}
++func (c *traceStubDNSClient) count() int {
++	c.mu.Lock()
++	defer c.mu.Unlock()
++	return c.calls
++}
++
++type fakeDomainMatcher struct {
++	match func(string) bool
++}
++
++func (f fakeDomainMatcher) MatchDomain(domain string) bool { return f.match(domain) }
++func (f fakeDomainMatcher) Name() string                   { return "fake-rule-set" }
++
++func mustParseDomainRule(t *testing.T, line string) C.Rule {
++	t.Helper()
++	kind, value, _, params := RC.ParseRulePayload(line, false)
++	rule, err := R.ParseRule(kind, value, "", params, nil)
++	if err != nil {
++		t.Fatalf("parse rule %q: %v", line, err)
++	}
++	return rule
++}
++
++func newTestFakeEnhancer(t *testing.T, filterLines []string) *ResolverEnhancer {
++	t.Helper()
++	pool, err := fakeip.New(fakeip.Options{
++		IPNet: netip.MustParsePrefix("198.18.0.0/16"),
++		Size:  64,
++	})
++	if err != nil {
++		t.Fatalf("fakeip.New: %v", err)
++	}
++	var rules []C.Rule
++	for _, line := range filterLines {
++		kind, value, target, params := RC.ParseRulePayload(line, true)
++		r, err := R.ParseRule(kind, value, target, params, nil)
++		if err != nil {
++			t.Fatalf("parse fake-ip-filter %q: %v", line, err)
++		}
++		rules = append(rules, r)
++	}
++	return NewEnhancer(EnhancerConfig{
++		IPv6:         false,
++		EnhancedMode: C.DNSFakeIP,
++		FakeIPPool:   pool,
++		FakeIPSkipper: &fakeip.Skipper{
++			Mode:  C.FilterRule,
++			Rules: rules,
++		},
++		FakeIPTTL: 1,
++	})
++}
++
++func newTestResolverWithPolicies(mainClient dnsClient, policies []dnsPolicy) *Resolver {
++	return &Resolver{
++		ipv6:       false,
++		main:       []dnsClient{mainClient},
++		cache:      Config{CacheMaxSize: 128}.newCache(),
++		traceCache: lru.New(lru.WithSize[string, openBoxCachedTrace](128)),
++		policy:     policies,
++	}
++}
++
++func newTestTriePolicy(t *testing.T, entries map[string]dnsClient) dnsPolicy {
++	t.Helper()
++	tr := trie.New[openBoxPolicyEntry]()
++	for k, c := range entries {
++		if err := tr.Insert(k, openBoxPolicyEntry{key: k, clients: []dnsClient{c}}); err != nil {
++			t.Fatalf("trie insert %q: %v", k, err)
++		}
++	}
++	tr.Optimize()
++	return domainTriePolicy{tr}
++}
++
++func collectTraceLines(t *testing.T, fn func()) []openBoxDNSTracePayload {
++	t.Helper()
++	sub := log.Subscribe()
++	var unsubOnce sync.Once
++	unsub := func() { unsubOnce.Do(func() { log.UnSubscribe(sub) }) }
++	defer unsub()
++	var traces []openBoxDNSTracePayload
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for ev := range sub {
++			if after, ok := strings.CutPrefix(ev.Payload, "[OpenBox DNS Trace] "); ok {
++				var p openBoxDNSTracePayload
++				if err := json.Unmarshal([]byte(after), &p); err == nil {
++					traces = append(traces, p)
++				}
++			}
++		}
++	}()
++	fn()
++	time.Sleep(30 * time.Millisecond)
++	unsub()
++	<-done
++	return traces
++}
++
++func queryA(t *testing.T, svc *Service, src, domain string) *D.Msg {
++	t.Helper()
++	ctx := context.Background()
++	if src != "" {
++		ctx = resolver.WithDNSSource(ctx, netip.MustParseAddr(src))
++	}
++	resp, err := svc.ServeMsg(ctx, new(D.Msg).SetQuestion(D.Fqdn(domain), D.TypeA))
++	if err != nil {
++		t.Fatalf("ServeMsg(%s, %s) failed: %v", src, domain, err)
++	}
++	return resp
++}
++
++func firstA(msg *D.Msg) string {
++	if msg == nil {
++		return ""
++	}
++	for _, rr := range msg.Answer {
++		if a, ok := rr.(*D.A); ok {
++			return a.A.String()
++		}
++	}
++	return ""
++}
++
++func TestOpenBoxTerminalDNSDomainUpstreamsBypassStrictAndLocal(t *testing.T) {
++	duClient := &traceStubDNSClient{addr: "udp://223.5.5.5:53", answer: "104.21.4.134", ttl: 275}
++	localDuClient := &traceStubDNSClient{addr: "udp://10.0.0.53:53", answer: "10.0.0.88", ttl: 60}
++	rewriteClient := &traceStubDNSClient{addr: "udp://127.0.0.1:7854", answer: "10.0.0.99", ttl: 30}
++	customProxyClient := &traceStubDNSClient{addr: "tcp://1.1.1.1:53", answer: "9.9.9.9", ttl: 60}
++	defaultProxyClient := &traceStubDNSClient{addr: "tcp://1.1.1.1:53", answer: "8.8.8.8", ttl: 60}
++	termDirectClient := &traceStubDNSClient{addr: "udp://114.114.114.114:53", answer: "114.1.1.1", ttl: 60}
++	termLocalClient := &traceStubDNSClient{addr: "udp://127.0.0.1:53", answer: "192.168.3.1", ttl: 60}
++	strictProxyClient := &traceStubDNSClient{addr: "tcp://8.8.8.8:53", answer: "8.8.4.4", ttl: 60}
++
++	triePol := newTestTriePolicy(t, map[string]dnsClient{
++		"override.lan": rewriteClient,
++		"+.topip.sbs":  duClient,
++		"+.corp.lan":   localDuClient,
++	})
++	mainRes := newTestResolverWithPolicies(defaultProxyClient, []dnsPolicy{
++		triePol,
++		domainMatcherPolicy{
++			key:        "rule-set:custom-proxy",
++			matcher:    fakeDomainMatcher{match: func(d string) bool { return d == "custom-proxy.example" }},
++			dnsClients: []dnsClient{customProxyClient},
++		},
++	})
++	mapper := newTestFakeEnhancer(t, []string{
++		"DOMAIN,override.lan,real-ip",
++		"DOMAIN-SUFFIX,topip.sbs,real-ip",
++		"DOMAIN-SUFFIX,corp.lan,real-ip",
++		"DOMAIN,custom-proxy.example,fake-ip",
++		"MATCH,fake-ip",
++	})
++
++	terminal := &TerminalDNSConfig{
++		Rules: []TerminalDNSRule{
++			{Sources: []netip.Prefix{netip.MustParsePrefix("192.168.3.10/32")}, Action: "direct", Bypass: true},
++			{Sources: []netip.Prefix{netip.MustParsePrefix("192.168.3.20/32")}, Action: "proxy", Strict: true},
++			{Sources: []netip.Prefix{netip.MustParsePrefix("192.168.3.30/32")}, Action: "direct"},
++			{Sources: []netip.Prefix{netip.MustParsePrefix("192.168.3.40/32")}, Action: "reject"},
++		},
++		Rewrite: []C.Rule{mustParseDomainRule(t, "DOMAIN,override.lan")},
++		DomainUpstreams: []C.Rule{
++			mustParseDomainRule(t, "DOMAIN-SUFFIX,topip.sbs"),
++			mustParseDomainRule(t, "DOMAIN-SUFFIX,corp.lan"),
++		},
++		Exempt: []C.Rule{
++			mustParseDomainRule(t, "DOMAIN-SUFFIX,topip.sbs"),
++			mustParseDomainRule(t, "DOMAIN-SUFFIX,corp.lan"),
++			mustParseDomainRule(t, "DOMAIN,custom-proxy.example"),
++		},
++		Direct: NewResolverFromClient(termDirectClient),
++		Proxy:  NewResolverFromClient(strictProxyClient),
++		Local:  NewResolverFromClient(termLocalClient),
++	}
++	svc := NewService(mainRes, mapper, terminal, nil)
++
++	// 1. bypass terminal: domainUpstreams (public & local) win, rewrite wins, custom proxy exempt does NOT leak FakeIP
++	if got := firstA(queryA(t, svc, "192.168.3.10", "topip.sbs")); got != "104.21.4.134" {
++		t.Fatalf("bypass terminal topip.sbs = %q, want 104.21.4.134 (domainUpstreams direct real IP)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.10", "app.corp.lan")); got != "10.0.0.88" {
++		t.Fatalf("bypass terminal app.corp.lan = %q, want 10.0.0.88 (domainUpstreams before local)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.10", "override.lan")); got != "10.0.0.99" {
++		t.Fatalf("bypass terminal override.lan = %q, want 10.0.0.99 (rewrite)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.10", "printer.lan")); got != "192.168.3.1" {
++		t.Fatalf("bypass terminal printer.lan = %q, want 192.168.3.1 (local fallback)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.10", "custom-proxy.example")); got != "114.1.1.1" {
++		t.Fatalf("bypass terminal custom-proxy.example = %q, want 114.1.1.1 (must not leak FakeIP from custom proxy rule)", got)
++	}
++
++	// 2. strict proxy terminal: domainUpstreams (public & local) win with real IP; other domains still get FakeIP/local
++	if got := firstA(queryA(t, svc, "192.168.3.20", "www.topip.sbs")); got != "104.21.4.134" {
++		t.Fatalf("strict terminal www.topip.sbs = %q, want 104.21.4.134 (domainUpstreams real IP)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.20", "nas.corp.lan")); got != "10.0.0.88" {
++		t.Fatalf("strict terminal nas.corp.lan = %q, want 10.0.0.88 (domainUpstreams before local)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.20", "router.lan")); got != "192.168.3.1" {
++		t.Fatalf("strict terminal router.lan = %q, want 192.168.3.1 (local)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.20", "google.com")); !strings.HasPrefix(got, "198.18.") {
++		t.Fatalf("strict terminal google.com = %q, want FakeIP 198.18.x.x", got)
++	}
++
++	// 3. ordinary direct terminal: rewrite > domainUpstreams > local > exempt
++	if got := firstA(queryA(t, svc, "192.168.3.30", "db.corp.lan")); got != "10.0.0.88" {
++		t.Fatalf("direct terminal db.corp.lan = %q, want 10.0.0.88 (domainUpstreams before local)", got)
++	}
++	if got := firstA(queryA(t, svc, "192.168.3.30", "other.lan")); got != "192.168.3.1" {
++		t.Fatalf("direct terminal other.lan = %q, want 192.168.3.1 (local)", got)
++	}
++
++	// 4. reject terminal: local hostname resolves, domainUpstreams/internet refused
++	if got := firstA(queryA(t, svc, "192.168.3.40", "router.lan")); got != "192.168.3.1" {
++		t.Fatalf("reject terminal router.lan = %q, want 192.168.3.1 (local allowed)", got)
++	}
++	if resp := queryA(t, svc, "192.168.3.40", "topip.sbs"); resp.Rcode != D.RcodeRefused {
++		t.Fatalf("reject terminal topip.sbs rcode = %d, want REFUSED", resp.Rcode)
++	}
++}
++
++func TestOpenBoxAdmitDNSUsesDomainUpstreamsWithoutProxyLeak(t *testing.T) {
++	duClient := &traceStubDNSClient{addr: "udp://223.5.5.5:53", answer: "104.21.4.134", ttl: 200}
++	localDuClient := &traceStubDNSClient{addr: "udp://10.0.0.53:53", answer: "10.0.0.55", ttl: 60}
++	proxyPolicyClient := &client{host: "1.1.1.1", port: "53", schema: "tcp", dialer: newDNSDialer(nil, nil, RespectRules, nil)}
++	directClient := &traceStubDNSClient{addr: "udp://114.114.114.114:53", answer: "114.1.2.3", ttl: 60}
++
++	triePol := newTestTriePolicy(t, map[string]dnsClient{
++		"+.topip.sbs":     duClient,
++		"+.corp.internal": localDuClient,
++		"proxied.example": proxyPolicyClient,
++	})
++	mainRes := newTestResolverWithPolicies(proxyPolicyClient, []dnsPolicy{
++		triePol,
++		domainMatcherPolicy{
++			key:        "rule-set:proxy-sites",
++			matcher:    fakeDomainMatcher{match: func(d string) bool { return d == "google.com" || d == "orphan.example" }},
++			dnsClients: []dnsClient{proxyPolicyClient},
++		},
++	})
++	directRes := NewResolverFromClient(directClient)
++	mapper := NewEnhancer(EnhancerConfig{IPv6: false, EnhancedMode: C.DNSNormal})
++	policy, err := NewOpenBoxDNSPolicy(OpenBoxDNSPolicyOptions{
++		Local:         false,
++		SuppressHTTPS: true,
++		Rewrite:       []string{"DOMAIN,override.lan"},
++		LocalDomains:  []string{"DOMAIN-SUFFIX,corp.internal"},
++	})
++	if err != nil {
++		t.Fatalf("NewOpenBoxDNSPolicy: %v", err)
++	}
++	domainUpstreams := []C.Rule{
++		mustParseDomainRule(t, "DOMAIN-SUFFIX,topip.sbs"),
++		mustParseDomainRule(t, "DOMAIN-SUFFIX,corp.internal"),
++		mustParseDomainRule(t, "DOMAIN,proxied.example"),
++		mustParseDomainRule(t, "DOMAIN,orphan.example"),
++	}
++	admitSvc := NewOpenboxAdmitDNS(directRes, mapper, policy, "udp://127.0.0.1:53", mainRes, domainUpstreams)
++
++	traces := collectTraceLines(t, func() {
++		// 1. Public domainUpstream hits 223.5.5.5 directly
++		if got := firstA(queryA(t, admitSvc, "192.168.3.99", "topip.sbs")); got != "104.21.4.134" {
++			t.Errorf("admit topip.sbs = %q, want 104.21.4.134", got)
++		}
++		// 2. Local suffix domainUpstream hits 10.0.0.53 BEFORE local DNS
++		if got := firstA(queryA(t, admitSvc, "192.168.3.99", "app.corp.internal")); got != "10.0.0.55" {
++			t.Errorf("admit app.corp.internal = %q, want 10.0.0.55", got)
++		}
++		// 3. Normal internet domain (in proxy rule-set) must NOT touch proxy DNS, falls back to directResolver
++		if got := firstA(queryA(t, admitSvc, "192.168.3.99", "google.com")); got != "114.1.2.3" {
++			t.Errorf("admit google.com = %q, want 114.1.2.3 (direct fallback)", got)
++		}
++		// 4. Even if domainUpstreams accidentally references a proxied trie entry or rule-set-only domain, admit rejects proxy & falls back to direct
++		if got := firstA(queryA(t, admitSvc, "192.168.3.99", "proxied.example")); got != "114.1.2.3" {
++			t.Errorf("admit proxied.example = %q, want 114.1.2.3 (must never use proxied client)", got)
++		}
++		if got := firstA(queryA(t, admitSvc, "192.168.3.99", "orphan.example")); got != "114.1.2.3" {
++			t.Errorf("admit orphan.example = %q, want 114.1.2.3 (must never use rule-set matcher)", got)
++		}
++	})
++	if len(traces) < 3 {
++		t.Fatalf("expected admit trace events, got %+v", traces)
++	}
++	if traces[0].Stage != "policy" || traces[0].Rule != "+.topip.sbs" || traces[0].Upstream != "udp://223.5.5.5:53" || traces[0].ViaProxy {
++		t.Fatalf("unexpected admit domainUpstream trace[0]: %+v", traces[0])
++	}
++	if traces[2].Stage != "admit" || traces[2].Upstream != "udp://114.114.114.114:53" || traces[2].ViaProxy {
++		t.Fatalf("unexpected admit direct fallback trace[2]: %+v", traces[2])
++	}
++}
++
++func TestOpenBoxDNSPolicyLocalDomainsExemptHTTPSAndFilterWhenLocalFalse(t *testing.T) {
++	doc := filterDocument{
++		Sets: map[string][]filterRule{
++			"block": {{Suffix: []string{"corp.internal", "nas.lan", "home.arpa", "topip.sbs"}}},
++		},
++		Rules: []filterRule{
++			{Sets: []string{"block"}, Action: "predefined", Rcode: "NXDOMAIN"},
++		},
++		Names: map[string]string{"block": "TestBlock"},
++	}
++	tmpDir := t.TempDir()
++	origHome := C.Path.HomeDir()
++	C.SetHomeDir(tmpDir)
++	defer C.SetHomeDir(origHome)
++	file := filepath.Join(tmpDir, "filter.json")
++	raw, _ := json.Marshal(doc)
++	if err := os.WriteFile(file, raw, 0o600); err != nil {
++		t.Fatal(err)
++	}
++	policy, err := NewOpenBoxDNSPolicy(OpenBoxDNSPolicyOptions{
++		Filter:        file,
++		Local:         false, // e.g., OpenWrt dnsmasq / systemd listen53 / Docker lanDNS53
++		SuppressHTTPS: true,
++		LocalDomains: []string{
++			"DOMAIN,nas.lan",
++			"DOMAIN-SUFFIX,corp.internal",
++			`DOMAIN-REGEX,^.+\.home\.arpa$`,
++		},
++	})
++	if err != nil {
++		t.Fatalf("NewOpenBoxDNSPolicy: %v", err)
++	}
++	called := 0
++	h := policy.wrap(func(_ *icontext.DNSContext, msg *D.Msg) (*D.Msg, error) {
++		called++
++		return new(D.Msg).SetReply(msg), nil
++	})
++	ask := func(host string, qtype uint16) int {
++		r, err := h(icontext.NewDNSContext(context.Background()), new(D.Msg).SetQuestion(D.Fqdn(host), qtype))
++		if err != nil {
++			t.Fatal(err)
++		}
++		return r.Rcode
++	}
++
++	// Local domainUpstreams must pass BOTH A (bypass filter) and HTTPS/SVCB (bypass suppress-https)
++	for _, tc := range []struct {
++		host  string
++		qtype uint16
++	}{
++		{"nas.lan", D.TypeA},
++		{"nas.lan", D.TypeHTTPS},
++		{"app.corp.internal", D.TypeA},
++		{"app.corp.internal", D.TypeSVCB},
++		{"gw.home.arpa", D.TypeA},
++		{"gw.home.arpa", D.TypeHTTPS},
++	} {
++		before := called
++		if code := ask(tc.host, tc.qtype); code != D.RcodeSuccess || called != before+1 {
++			t.Fatalf("%s/%d: expected pass-through (NOERROR + next called), got rcode=%d calledDelta=%d", tc.host, tc.qtype, code, called-before)
++		}
++	}
++
++	// Non-local domain (topip.sbs) still gets HTTPS suppressed and A blocked by filter
++	before := called
++	if code := ask("topip.sbs", D.TypeHTTPS); code != D.RcodeSuccess || called != before {
++		t.Fatalf("topip.sbs/HTTPS: expected suppress-https without calling next, got rcode=%d calledDelta=%d", code, called-before)
++	}
++	if code := ask("topip.sbs", D.TypeA); code != D.RcodeNameError || called != before {
++		t.Fatalf("topip.sbs/A: expected NXDOMAIN from filter, got rcode=%d calledDelta=%d", code, called-before)
++	}
++}
++
++func TestOpenBoxDNSTraceLogsAllStages(t *testing.T) {
++	duClient := &traceStubDNSClient{addr: "udp://223.5.5.5:53", answer: "104.21.4.134", ttl: 275}
++	rewriteClient := &traceStubDNSClient{addr: "udp://127.0.0.1:7854", answer: "10.0.0.7", ttl: 60}
++	localClient := &traceStubDNSClient{addr: "udp://127.0.0.1:53", answer: "192.168.3.1", ttl: 60}
++	proxyDial := &resolver.DNSDialTrace{ViaProxy: true, Outbound: "hk-02", Chain: []string{"香港-负载", "hk-02"}}
++	proxyClient := &traceStubDNSClient{addr: "tcp://1.1.1.1:53", answer: "1.2.3.4", ttl: 60, dial: proxyDial}
++	failClient := &traceStubDNSClient{addr: "udp://198.51.100.1:53", err: errors.New("i/o timeout")}
++
++	triePol := newTestTriePolicy(t, map[string]dnsClient{
++		"+.topip.sbs":    duClient,
++		"rewrite.lan":    rewriteClient,
++		"fail.example":   failClient,
++	})
++	mainRes := newTestResolverWithPolicies(proxyClient, []dnsPolicy{
++		triePol,
++		domainMatcherPolicy{
++			key:        "rule-set:ob-local-dns",
++			matcher:    fakeDomainMatcher{match: func(d string) bool { return d == "router.lan" }},
++			dnsClients: []dnsClient{localClient},
++		},
++	})
++	mapper := newTestFakeEnhancer(t, []string{
++		"DOMAIN-SUFFIX,topip.sbs,real-ip",
++		"DOMAIN,rewrite.lan,real-ip",
++		"DOMAIN,router.lan,real-ip",
++		"DOMAIN,proxied.example,real-ip",
++		"DOMAIN,fail.example,real-ip",
++		"MATCH,fake-ip",
++	})
++	policy, err := NewOpenBoxDNSPolicy(OpenBoxDNSPolicyOptions{SuppressHTTPS: true})
++	if err != nil {
++		t.Fatal(err)
++	}
++	svc := NewService(mainRes, mapper, nil, policy)
++
++	traces := collectTraceLines(t, func() {
++		// 1. policy exchange
++		_ = queryA(t, svc, "127.0.0.1", "topip.sbs")
++		// 2. policy cache hit
++		_ = queryA(t, svc, "127.0.0.1", "topip.sbs")
++		// 3. fakeip hit
++		_ = queryA(t, svc, "192.168.3.162", "google.com")
++		// 4. rewrite
++		_ = queryA(t, svc, "127.0.0.1", "rewrite.lan")
++		// 5. local rule-set
++		_ = queryA(t, svc, "127.0.0.1", "router.lan")
++		// 6. default proxied upstream with outbound & chain
++		_ = queryA(t, svc, "127.0.0.1", "proxied.example")
++		// 7. HTTPS suppressed by filter policy
++		_, _ = svc.ServeMsg(resolver.WithDNSSource(context.Background(), netip.MustParseAddr("127.0.0.1")), new(D.Msg).SetQuestion("topip.sbs.", D.TypeHTTPS))
++		// 8. failed exchange
++		_, _ = svc.ServeMsg(resolver.WithDNSSource(context.Background(), netip.MustParseAddr("127.0.0.1")), new(D.Msg).SetQuestion("fail.example.", D.TypeA))
++	})
++
++	if len(traces) != 8 {
++		t.Fatalf("expected 8 trace events, got %d: %+v", len(traces), traces)
++	}
++	// 1. policy exchanged
++	if traces[0].Domain != "topip.sbs" || traces[0].Stage != "policy" || traces[0].Rule != "+.topip.sbs" ||
++		traces[0].Upstream != "udp://223.5.5.5:53" || traces[0].ViaProxy || traces[0].Result != "exchanged" ||
++		len(traces[0].Answers) != 1 || traces[0].Answers[0] != "104.21.4.134" || traces[0].TTL == nil || *traces[0].TTL != 275 {
++		t.Fatalf("unexpected trace[0] (policy exchanged): %+v", traces[0])
++	}
++	// 2. policy cached
++	if traces[1].Stage != "policy" || traces[1].Rule != "+.topip.sbs" || traces[1].Upstream != "udp://223.5.5.5:53" || traces[1].Result != "cached" {
++		t.Fatalf("unexpected trace[1] (policy cached): %+v", traces[1])
++	}
++	// 3. fakeip
++	if traces[2].Stage != "fakeip" || traces[2].Source != "192.168.3.162" || traces[2].Result != "exchanged" ||
++		len(traces[2].Answers) != 1 || !strings.HasPrefix(traces[2].Answers[0], "198.18.") {
++		t.Fatalf("unexpected trace[2] (fakeip): %+v", traces[2])
++	}
++	// 4. rewrite
++	if traces[3].Stage != "rewrite" || traces[3].Upstream != "udp://127.0.0.1:7854" || traces[3].Result != "exchanged" {
++		t.Fatalf("unexpected trace[3] (rewrite): %+v", traces[3])
++	}
++	// 5. local
++	if traces[4].Stage != "local" || traces[4].Rule != "rule-set:ob-local-dns" || traces[4].Upstream != "udp://127.0.0.1:53" {
++		t.Fatalf("unexpected trace[4] (local): %+v", traces[4])
++	}
++	// 6. default proxied
++	if traces[5].Stage != "default" || traces[5].Upstream != "tcp://1.1.1.1:53" || !traces[5].ViaProxy ||
++		traces[5].Outbound != "hk-02" || len(traces[5].Chain) != 2 || traces[5].Chain[0] != "香港-负载" {
++		t.Fatalf("unexpected trace[5] (default proxy): %+v", traces[5])
++	}
++	// 7. filter HTTPS suppress
++	if traces[6].Stage != "filter" || traces[6].Result != "action" || traces[6].Action != "predefined" || traces[6].QType != "HTTPS" {
++		t.Fatalf("unexpected trace[6] (filter suppress): %+v", traces[6])
++	}
++	// 8. failed
++	if traces[7].Stage != "policy" || traces[7].Rule != "fail.example" || traces[7].Result != "failed" || traces[7].Error == "" {
++		t.Fatalf("unexpected trace[7] (failed): %+v", traces[7])
++	}
++}
+diff -ruN r25/dns/openbox_terminal_dns.go r26/dns/openbox_terminal_dns.go
+--- r25/dns/openbox_terminal_dns.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/openbox_terminal_dns.go	1970-01-01 08:00:00.000000000 +0800
+@@ -25,13 +25,14 @@
+ }
+ 
+ type TerminalDNSConfig struct {
+-	Rules   []TerminalDNSRule
+-	Exempt  []C.Rule
+-	Rewrite []C.Rule
+-	Direct  *Resolver
+-	Proxy   *Resolver
+-	Local   *Resolver
+-	Custom  []resolver.Resolver
++	Rules           []TerminalDNSRule
++	DomainUpstreams []C.Rule
++	Exempt          []C.Rule
++	Rewrite         []C.Rule
++	Direct          *Resolver
++	Proxy           *Resolver
++	Local           *Resolver
++	Custom          []resolver.Resolver
+ }
+ 
+ func terminalDomainMatches(rules []C.Rule, host string) bool {
+@@ -102,18 +103,46 @@
+ 			if !matched {
+ 				continue
+ 			}
++			if rule.Action == "reject" {
++				if c.Local != nil && terminalLocalName(host) {
++					if t := openBoxDNSTraceFromContext(ctx); t != nil {
++						t.setStage("local")
++					}
++					return local(ctx, msg)
++				}
++				if t := openBoxDNSTraceFromContext(ctx); t != nil {
++					t.setStage("terminal")
++					t.setAction("reject")
++				}
++				reply := new(D.Msg).SetRcode(msg, D.RcodeRefused)
++				return reply, nil
++			}
+ 			if !rule.Strict && terminalDomainMatches(c.Rewrite, host) {
+ 				return next(ctx, msg)
+ 			}
++			if terminalDomainMatches(c.DomainUpstreams, host) {
++				return next(ctx, msg)
++			}
+ 			if c.Local != nil && terminalLocalName(host) {
++				if t := openBoxDNSTraceFromContext(ctx); t != nil {
++					t.setStage("local")
++				}
+ 				return local(ctx, msg)
+ 			}
+ 			if !rule.Bypass && !rule.Strict && terminalDomainMatches(c.Exempt, host) {
+ 				return next(ctx, msg)
+ 			}
+ 			if rule.IPv4Only && msg.Question[0].Qtype == D.TypeAAAA {
++				if t := openBoxDNSTraceFromContext(ctx); t != nil {
++					t.setStage("terminal")
++					t.setResult("rejected")
++					t.setAction("ipv4-only")
++				}
+ 				return new(D.Msg).SetReply(msg), nil
+ 			}
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("terminal")
++			}
+ 			switch rule.Action {
+ 			case "custom":
+ 				if custom[i] != nil {
+@@ -127,9 +156,6 @@
+ 					return custom[i](ctx, msg)
+ 				}
+ 				return proxy(ctx, msg)
+-			case "reject":
+-				reply := new(D.Msg).SetRcode(msg, D.RcodeRefused)
+-				return reply, nil
+ 			}
+ 		}
+ 		return next(ctx, msg)
+diff -ruN r25/dns/openbox_upstream_dns.go r26/dns/openbox_upstream_dns.go
+--- r25/dns/openbox_upstream_dns.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/openbox_upstream_dns.go	1970-01-01 08:00:00.000000000 +0800
+@@ -10,6 +10,7 @@
+ 	"strings"
+ 
+ 	"github.com/metacubex/mihomo/component/resolver"
++	C "github.com/metacubex/mihomo/constant"
+ 	icontext "github.com/metacubex/mihomo/context"
+ 	D "github.com/miekg/dns"
+ )
+@@ -50,66 +51,102 @@
+ func (c openboxRaceClient) Unwrap() dnsClient { return c.dnsClient }
+ 
+ type openboxDNSResult struct {
+-	index int
+-	msg   *D.Msg
+-	err   error
++	index    int
++	client   dnsClient
++	dial     resolver.DNSDialTrace
++	hasDial  bool
++	msg      *D.Msg
++	err      error
+ }
+ 
+ // On a positive DNS exchange accept the first NOERROR, including a NODATA
+ // answer. When all exchanges fail that test, return whatever the primary
+ // server answered, including an authoritative NXDOMAIN.
+ func openboxRaceExchange(ctx context.Context, clients []dnsClient, query *D.Msg) (*D.Msg, error) {
+-	ctx, cancel := context.WithTimeout(ctx, resolver.DefaultDNSTimeout)
++	raceCtx, cancel := context.WithTimeout(ctx, resolver.DefaultDNSTimeout)
+ 	defer cancel()
+ 	results := make(chan openboxDNSResult, len(clients))
+ 	for index, client := range clients {
+ 		// Prepare private copies before dispatching clients that may mutate them.
+ 		request := query.Copy()
+ 		go func(index int, client dnsClient, request *D.Msg) {
+-			msg, err := client.ExchangeContext(ctx, request)
+-			results <- openboxDNSResult{index: index, msg: msg, err: err}
++			var dialInfo resolver.DNSDialTrace
++			var hasDial bool
++			cCtx := resolver.WithDNSDialTrace(raceCtx, func(info resolver.DNSDialTrace) {
++				dialInfo = info
++				hasDial = true
++			})
++			msg, err := client.ExchangeContext(cCtx, request)
++			results <- openboxDNSResult{index: index, client: client, dial: dialInfo, hasDial: hasDial, msg: msg, err: err}
+ 		}(index, client, request)
+ 	}
++	report := func(res openboxDNSResult) {
++		if res.client == nil {
++			return
++		}
++		openBoxReportClientWinner(ctx, res.client, res.dial, res.hasDial)
++	}
+ 	primary := openboxDNSResult{err: context.DeadlineExceeded}
+ 	for range clients {
+ 		select {
+ 		case result := <-results:
+ 			if result.err == nil && result.msg != nil && result.msg.Rcode == D.RcodeSuccess {
++				report(result)
+ 				return result.msg, nil
+ 			}
+ 			if result.index == 0 {
+ 				primary = result
+ 			}
+-		case <-ctx.Done():
++		case <-raceCtx.Done():
++			report(primary)
+ 			if primary.msg == nil {
+-				return nil, ctx.Err()
++				return nil, raceCtx.Err()
+ 			}
+ 			return primary.msg, primary.err
+ 		}
+ 	}
++	report(primary)
+ 	if primary.msg == nil && primary.err == nil {
+ 		return nil, errors.New("no response from primary DNS upstream")
+ 	}
+ 	return primary.msg, primary.err
+ }
+ 
+-// Give excluded LAN terminals real addresses, using the same hosts, rewrite
+-// and filtering rules as ordinary DNS but without FakeIP or proxy routing.
+-func NewOpenboxAdmitDNS(direct *Resolver, mapper *ResolverEnhancer, policy *OpenBoxDNSPolicy, local string) *Service {
++// Give excluded LAN terminals real addresses, using the same hosts, rewrite,
++// per-domain direct upstreams, and filtering rules as ordinary DNS, without
++// FakeIP or proxy routing.
++func NewOpenboxAdmitDNS(direct *Resolver, mapper *ResolverEnhancer, policy *OpenBoxDNSPolicy, local string, mainResolver *Resolver, domainUpstreams []C.Rule) *Service {
+ 	h := withResolver(direct, mapper.ipv6)
+-	localNS, _ := ParseNameServer([]string{local})
+-	rewriteNS, _ := ParseNameServer([]string{"udp://127.0.0.1:7854"})
++	var localNS, rewriteNS []NameServer
++	if ParseNameServer != nil {
++		localNS, _ = ParseNameServer([]string{local})
++		rewriteNS, _ = ParseNameServer([]string{"udp://127.0.0.1:7854"})
++	}
+ 	localDNS := withResolver(NewResolver(Config{Main: localNS, IPv6: mapper.ipv6}).Resolver, mapper.ipv6)
+ 	rewriteDNS := withResolver(NewResolver(Config{Main: rewriteNS, IPv6: mapper.ipv6}).Resolver, mapper.ipv6)
+ 	upstream := h
+ 	h = func(ctx *icontext.DNSContext, msg *D.Msg) (*D.Msg, error) {
+ 		host := strings.ToLower(strings.TrimSuffix(msg.Question[0].Name, "."))
+ 		if policy != nil && policy.matchesRewrite(host) {
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("rewrite")
++			}
+ 			return rewriteDNS(ctx, msg)
+ 		}
++		if mainResolver != nil && terminalDomainMatches(domainUpstreams, host) {
++			if resp, matched, err := mainResolver.exchangeDirectPolicy(ctx, msg, mapper.ipv6); matched {
++				return resp, err
++			}
++		}
+ 		if terminalLocalName(host) {
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				t.setStage("local")
++			}
+ 			return localDNS(ctx, msg)
+ 		}
++		if t := openBoxDNSTraceFromContext(ctx); t != nil {
++			t.setStage("admit")
++		}
+ 		return upstream(ctx, msg)
+ 	}
+ 	if policy != nil {
+diff -ruN r25/dns/policy.go r26/dns/policy.go
+--- r25/dns/policy.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/policy.go	1970-01-01 08:00:00.000000000 +0800
+@@ -7,28 +7,46 @@
+ 
+ type dnsPolicy interface {
+ 	Match(domain string) []dnsClient
++	MatchWithKey(domain string) ([]dnsClient, string)
++}
++
++type openBoxPolicyEntry struct {
++	key     string
++	clients []dnsClient
+ }
+ 
+ type domainTriePolicy struct {
+-	*trie.DomainTrie[[]dnsClient]
++	*trie.DomainTrie[openBoxPolicyEntry]
+ }
+ 
+ func (p domainTriePolicy) Match(domain string) []dnsClient {
++	clients, _ := p.MatchWithKey(domain)
++	return clients
++}
++
++func (p domainTriePolicy) MatchWithKey(domain string) ([]dnsClient, string) {
+ 	record := p.DomainTrie.Search(domain)
+ 	if record != nil {
+-		return record.Data()
++		entry := record.Data()
++		return entry.clients, entry.key
+ 	}
+-	return nil
++	return nil, ""
+ }
+ 
+ type domainMatcherPolicy struct {
++	key        string
+ 	matcher    C.DomainMatcher
+ 	dnsClients []dnsClient
+ }
+ 
+ func (p domainMatcherPolicy) Match(domain string) []dnsClient {
++	clients, _ := p.MatchWithKey(domain)
++	return clients
++}
++
++func (p domainMatcherPolicy) MatchWithKey(domain string) ([]dnsClient, string) {
+ 	if p.matcher.MatchDomain(domain) {
+-		return p.dnsClients
++		return p.dnsClients, p.key
+ 	}
+-	return nil
++	return nil, ""
+ }
+diff -ruN r25/dns/resolver.go r26/dns/resolver.go
+--- r25/dns/resolver.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/resolver.go	1970-01-01 08:00:00.000000000 +0800
+@@ -34,6 +34,14 @@
+ type result struct {
+ 	Msg   *D.Msg
+ 	Error error
++	Meta  openBoxCachedTrace
++}
++
++type openBoxSingleflightValue struct {
++	msg   *D.Msg
++	meta  openBoxCachedTrace
++	stage string
++	rule  string
+ }
+ 
+ type Resolver struct {
+@@ -44,12 +52,27 @@
+ 	fallbackDomainFilters []C.DomainMatcher
+ 	fallbackIPFilters     []C.IpMatcher
+ 	fallbackLazyQuery     bool
+-	group                 singleflight.Group[*D.Msg]
++	group                 singleflight.Group[*openBoxSingleflightValue]
+ 	cache                 dnsCache
++	traceCache            *lru.LruCache[string, openBoxCachedTrace]
+ 	policy                []dnsPolicy
+ 	defaultResolver       *Resolver
+ }
+ 
++func (r *Resolver) getCachedTrace(q D.Question) (openBoxCachedTrace, bool) {
++	if r == nil || r.traceCache == nil {
++		return openBoxCachedTrace{}, false
++	}
++	return r.traceCache.Get(q.String())
++}
++
++func (r *Resolver) setCachedTrace(q D.Question, meta openBoxCachedTrace) {
++	if r == nil || r.traceCache == nil || meta.upstream == "" {
++		return
++	}
++	r.traceCache.Set(q.String(), meta)
++}
++
+ func (r *Resolver) LookupIPPrimaryIPv4(ctx context.Context, host string) (ips []netip.Addr, err error) {
+ 	ch := make(chan []netip.Addr, 1)
+ 	go func() {
+@@ -169,6 +192,17 @@
+ 	msg, expireTime, hit := getMsgFromCache(r.cache, q)
+ 	if hit {
+ 		log.Debugln("[DNS] cache hit %s --> %s, expire at %s", domain, msgToLogString(msg), expireTime.Format("2006-01-02 15:04:05"))
++		if t := openBoxDNSTraceFromContext(ctx); t != nil {
++			clients, ruleKey := r.matchPolicyWithKey(m)
++			if len(clients) == 0 {
++				clients = r.main
++			}
++			meta, ok := r.getCachedTrace(q)
++			if !ok {
++				meta = defaultMetaFromClients(clients)
++			}
++			t.setExchange(classifyOpenBoxDNSStage(ruleKey, meta.upstream), ruleKey, meta, "cached")
++		}
+ 		now := time.Now()
+ 		if expireTime.Before(now) {
+ 			setMsgTTL(msg, uint32(1)) // Continue fetch
+@@ -188,41 +222,57 @@
+ 
+ 	retryNum := 0
+ 	retryMax := 3
+-	fn := func() (result *D.Msg, err error) {
++	fn := func() (sfVal *openBoxSingleflightValue, err error) {
+ 		ctx, cancel := context.WithTimeout(context.Background(), resolver.DefaultDNSTimeout) // reset timeout in singleflight
+ 		defer cancel()
+ 		cache := false
++		sfVal = &openBoxSingleflightValue{}
+ 
+ 		defer func() {
+ 			if err != nil {
+-				result = &D.Msg{}
+-				result.Opcode = retryNum
++				sfVal.msg = &D.Msg{}
++				sfVal.msg.Opcode = retryNum
+ 				retryNum++
+ 				return
+ 			}
+ 
+ 			if cache {
+-				putMsgToCache(r.cache, q, result)
++				putMsgToCache(r.cache, q, sfVal.msg)
++				r.setCachedTrace(q, sfVal.meta)
+ 			}
+ 		}()
+ 
+ 		isIPReq := isIPRequest(q)
+ 		if isIPReq {
+ 			cache = true
+-			return r.ipExchange(ctx, m)
++			sfVal.msg, sfVal.meta, sfVal.stage, sfVal.rule, err = r.ipExchange(ctx, m)
++			return
+ 		}
+ 
+-		if matched := r.matchPolicy(m); len(matched) != 0 {
+-			result, cache, err = batchExchange(ctx, matched, m)
++		if matched, ruleKey := r.matchPolicyWithKey(m); len(matched) != 0 {
++			var winner openBoxClientWinner
++			cCtx := withOpenBoxClientWinner(ctx, func(w openBoxClientWinner) {
++				winner = w
++			})
++			sfVal.msg, cache, err = batchExchange(cCtx, matched, m)
++			sfVal.meta = metaFromWinner(winner, matched)
++			sfVal.rule = ruleKey
++			sfVal.stage = classifyOpenBoxDNSStage(ruleKey, sfVal.meta.upstream)
+ 			return
+ 		}
+-		result, cache, err = batchExchange(ctx, r.main, m)
++		var winner openBoxClientWinner
++		cCtx := withOpenBoxClientWinner(ctx, func(w openBoxClientWinner) {
++			winner = w
++		})
++		sfVal.msg, cache, err = batchExchange(cCtx, r.main, m)
++		sfVal.meta = metaFromWinner(winner, r.main)
++		sfVal.stage = "default"
+ 		return
+ 	}
+ 
+ 	ch := r.group.DoChan(q.String(), fn)
+ 
+-	var result singleflight.Result[*D.Msg]
++	var result singleflight.Result[*openBoxSingleflightValue]
+ 
+ 	select {
+ 	case result = <-ch:
+@@ -232,10 +282,18 @@
+ 		case result = <-ch: // maybe ctxDone and chFinish in same time, get DoChan's result as much as possible
+ 			break
+ 		default:
++			if t := openBoxDNSTraceFromContext(ctx); t != nil {
++				clients, ruleKey := r.matchPolicyWithKey(m)
++				if len(clients) == 0 {
++					clients = r.main
++				}
++				meta := defaultMetaFromClients(clients)
++				t.setExchange(classifyOpenBoxDNSStage(ruleKey, meta.upstream), ruleKey, meta, "failed")
++			}
+ 			go func() { // start a retrying monitor in background
+ 				result := <-ch
+ 				ret, err, shared := result.Val, result.Err, result.Shared
+-				if err != nil && !shared && ret.Opcode < retryMax { // retry
++				if err != nil && !shared && ret != nil && ret.msg != nil && ret.msg.Opcode < retryMax { // retry
+ 					r.group.DoChan(q.String(), fn)
+ 				}
+ 			}()
+@@ -244,12 +302,20 @@
+ 	}
+ 
+ 	ret, err, shared := result.Val, result.Err, result.Shared
+-	if err != nil && !shared && ret.Opcode < retryMax { // retry
++	if err != nil && !shared && ret != nil && ret.msg != nil && ret.msg.Opcode < retryMax { // retry
+ 		r.group.DoChan(q.String(), fn)
+ 	}
+ 
+-	if err == nil {
+-		msg = ret
++	if t := openBoxDNSTraceFromContext(ctx); t != nil && ret != nil {
++		resState := "exchanged"
++		if err != nil {
++			resState = "failed"
++		}
++		t.setExchange(ret.stage, ret.rule, ret.meta, resState)
++	}
++
++	if err == nil && ret != nil {
++		msg = ret.msg
+ 		if shared {
+ 			msg = msg.Copy()
+ 		}
+@@ -259,21 +325,26 @@
+ }
+ 
+ func (r *Resolver) matchPolicy(m *D.Msg) []dnsClient {
++	clients, _ := r.matchPolicyWithKey(m)
++	return clients
++}
++
++func (r *Resolver) matchPolicyWithKey(m *D.Msg) ([]dnsClient, string) {
+ 	if r.policy == nil {
+-		return nil
++		return nil, ""
+ 	}
+ 
+ 	domain := msgToDomain(m)
+ 	if domain == "" {
+-		return nil
++		return nil, ""
+ 	}
+ 
+ 	for _, policy := range r.policy {
+-		if dnsClients := policy.Match(domain); len(dnsClients) > 0 {
+-			return dnsClients
++		if dnsClients, key := policy.MatchWithKey(domain); len(dnsClients) > 0 {
++			return dnsClients, key
+ 		}
+ 	}
+-	return nil
++	return nil, ""
+ }
+ 
+ func (r *Resolver) shouldOnlyQueryFallback(m *D.Msg) bool {
+@@ -296,25 +367,24 @@
+ 	return false
+ }
+ 
+-func (r *Resolver) ipExchange(ctx context.Context, m *D.Msg) (msg *D.Msg, err error) {
+-	if matched := r.matchPolicy(m); len(matched) != 0 {
++func (r *Resolver) ipExchange(ctx context.Context, m *D.Msg) (msg *D.Msg, meta openBoxCachedTrace, stage string, ruleKey string, err error) {
++	if matched, key := r.matchPolicyWithKey(m); len(matched) != 0 {
+ 		res := <-r.asyncExchange(ctx, matched, m)
+-		return res.Msg, res.Error
++		return res.Msg, res.Meta, classifyOpenBoxDNSStage(key, res.Meta.upstream), key, res.Error
+ 	}
+ 
+ 	onlyFallback := r.shouldOnlyQueryFallback(m)
+ 
+ 	if onlyFallback {
+ 		res := <-r.asyncExchange(ctx, r.fallback, m)
+-		return res.Msg, res.Error
++		return res.Msg, res.Meta, "default", "", res.Error
+ 	}
+ 
+ 	msgCh := r.asyncExchange(ctx, r.main, m)
+ 
+ 	if r.fallback == nil { // directly return if no fallback servers are available
+ 		res := <-msgCh
+-		msg, err = res.Msg, res.Error
+-		return
++		return res.Msg, res.Meta, "default", "", res.Error
+ 	}
+ 
+ 	var fallbackMsg <-chan *result
+@@ -328,8 +398,7 @@
+ 				return !r.shouldIPFallback(ip)
+ 			})
+ 			if shouldNotFallback {
+-				msg, err = res.Msg, res.Error // no need to wait for fallback result
+-				return
++				return res.Msg, res.Meta, "default", "", res.Error // no need to wait for fallback result
+ 			}
+ 		}
+ 	}
+@@ -338,8 +407,7 @@
+ 		fallbackMsg = r.asyncExchange(ctx, r.fallback, m)
+ 	}
+ 	res = <-fallbackMsg
+-	msg, err = res.Msg, res.Error
+-	return
++	return res.Msg, res.Meta, "default", "", res.Error
+ }
+ 
+ func (r *Resolver) lookupIP(ctx context.Context, host string, dnsType uint16) (ips []netip.Addr, err error) {
+@@ -376,8 +444,12 @@
+ func (r *Resolver) asyncExchange(ctx context.Context, client []dnsClient, msg *D.Msg) <-chan *result {
+ 	ch := make(chan *result, 1)
+ 	go func() {
+-		res, _, err := batchExchange(ctx, client, msg)
+-		ch <- &result{Msg: res, Error: err}
++		var winner openBoxClientWinner
++		cCtx := withOpenBoxClientWinner(ctx, func(w openBoxClientWinner) {
++			winner = w
++		})
++		res, _, err := batchExchange(cCtx, client, msg)
++		ch <- &result{Msg: res, Error: err, Meta: metaFromWinner(winner, client)}
+ 	}()
+ 	return ch
+ }
+@@ -391,8 +463,13 @@
+ }
+ 
+ func (r *Resolver) ClearCache() {
+-	if r != nil && r.cache != nil {
+-		r.cache.Clear()
++	if r != nil {
++		if r.cache != nil {
++			r.cache.Clear()
++		}
++		if r.traceCache != nil {
++			r.traceCache.Clear()
++		}
+ 	}
+ }
+ 
+@@ -517,9 +594,10 @@
+ 
+ func NewResolverFromClient(client dnsClient) *Resolver {
+ 	return &Resolver{
+-		ipv6:  true,
+-		main:  []dnsClient{client},
+-		cache: Config{}.newCache(),
++		ipv6:       true,
++		main:       []dnsClient{client},
++		cache:      Config{}.newCache(),
++		traceCache: lru.New(lru.WithSize[string, openBoxCachedTrace](1024)),
+ 	}
+ }
+ 
+@@ -566,7 +644,7 @@
+ 	}
+ 
+ 	makePolicy := func(policies []Policy) (dnsPolicies []dnsPolicy) {
+-		var triePolicy *trie.DomainTrie[[]dnsClient]
++		var triePolicy *trie.DomainTrie[openBoxPolicyEntry]
+ 		insertPolicy := func(policy dnsPolicy) {
+ 			if triePolicy != nil {
+ 				triePolicy.Optimize()
+@@ -580,12 +658,12 @@
+ 
+ 		for _, policy := range policies {
+ 			if policy.Matcher != nil {
+-				insertPolicy(domainMatcherPolicy{matcher: policy.Matcher, dnsClients: cacheTransform(policy.NameServers)})
++				insertPolicy(domainMatcherPolicy{key: policy.Domain, matcher: policy.Matcher, dnsClients: cacheTransform(policy.NameServers)})
+ 			} else {
+ 				if triePolicy == nil {
+-					triePolicy = trie.New[[]dnsClient]()
++					triePolicy = trie.New[openBoxPolicyEntry]()
+ 				}
+-				if err := triePolicy.Insert(policy.Domain, cacheTransform(policy.NameServers)); err != nil {
++				if err := triePolicy.Insert(policy.Domain, openBoxPolicyEntry{key: policy.Domain, clients: cacheTransform(policy.NameServers)}); err != nil {
+ 					log.Warnln("[DNS] skip invalid nameserver policy: %s", err)
+ 				}
+ 			}
+@@ -598,6 +676,7 @@
+ 		ipv6:        config.IPv6,
+ 		main:        cacheTransform(config.Main),
+ 		cache:       config.newCache(),
++		traceCache:  lru.New(lru.WithSize[string, openBoxCachedTrace](1024)),
+ 		ipv6Timeout: time.Duration(config.IPv6Timeout) * time.Millisecond,
+ 		policy:      makePolicy(config.Policy),
+ 	}
+@@ -609,6 +688,7 @@
+ 			ipv6:        config.IPv6,
+ 			main:        cacheTransform(config.ProxyServer),
+ 			cache:       config.newCache(),
++			traceCache:  lru.New(lru.WithSize[string, openBoxCachedTrace](1024)),
+ 			ipv6Timeout: time.Duration(config.IPv6Timeout) * time.Millisecond,
+ 			policy:      makePolicy(config.ProxyServerPolicy),
+ 		}
+@@ -619,6 +699,7 @@
+ 			ipv6:        config.IPv6,
+ 			main:        cacheTransform(config.DirectServer),
+ 			cache:       config.newCache(),
++			traceCache:  lru.New(lru.WithSize[string, openBoxCachedTrace](1024)),
+ 			ipv6Timeout: time.Duration(config.IPv6Timeout) * time.Millisecond,
+ 		}
+ 		if config.DirectFollowPolicy {
+diff -ruN r25/dns/service.go r26/dns/service.go
+--- r25/dns/service.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/service.go	1970-01-01 08:00:00.000000000 +0800
+@@ -19,7 +19,10 @@
+ 		return nil, errors.New("at least one question is required")
+ 	}
+ 
++	trace := newOpenBoxDNSTrace(ctx, msg)
++	ctx = withOpenBoxDNSTrace(ctx, trace)
+ 	r, err := s.handler(icontext.NewDNSContext(ctx), msg)
++	trace.emit(r, err)
+ 	if err != nil {
+ 		return r, err
+ 	}
+diff -ruN r25/dns/util.go r26/dns/util.go
+--- r25/dns/util.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/dns/util.go	1970-01-01 08:00:00.000000000 +0800
+@@ -427,19 +427,32 @@
+ 		}
+ 	}
+ 	cache = true
+-	fast, ctx := picker.WithTimeout[*D.Msg](ctx, resolver.DefaultDNSTimeout)
++	type batchItem struct {
++		msg     *D.Msg
++		client  dnsClient
++		dial    resolver.DNSDialTrace
++		hasDial bool
++	}
++	fast, pickCtx := picker.WithTimeout[*batchItem](ctx, resolver.DefaultDNSTimeout)
+ 	defer fast.Close()
+ 	domain := msgToDomain(m)
+ 	_, qTypeStr := msgToQtype(m)
+ 	for _, client := range clients {
+ 		if _, isRCodeClient := client.(rcodeClient); isRCodeClient {
+-			msg, err = client.ExchangeContext(ctx, m)
++			openBoxReportClientWinner(ctx, client, resolver.DNSDialTrace{}, false)
++			msg, err = client.ExchangeContext(pickCtx, m)
+ 			return msg, false, err
+ 		}
+ 		client := client // shadow define client to ensure the value captured by the closure will not be changed in the next loop
+-		fast.Go(func() (*D.Msg, error) {
++		fast.Go(func() (*batchItem, error) {
+ 			log.Debugln("[DNS] resolve %s %s from %s", domain, qTypeStr, client.Address())
+-			m, err := client.ExchangeContext(ctx, m)
++			var dialInfo resolver.DNSDialTrace
++			var hasDial bool
++			cCtx := resolver.WithDNSDialTrace(pickCtx, func(info resolver.DNSDialTrace) {
++				dialInfo = info
++				hasDial = true
++			})
++			m, err := client.ExchangeContext(cCtx, m)
+ 			if err != nil {
+ 				return nil, err
+ 			} else if cache && (m.Rcode == D.RcodeServerFailure || m.Rcode == D.RcodeRefused) {
+@@ -448,16 +461,19 @@
+ 				return nil, errors.New("server failure: " + D.RcodeToString[m.Rcode])
+ 			}
+ 			log.Debugln("[DNS] %s --> %s from %s", domain, msgToLogString(m), client.Address())
+-			return m, nil
++			return &batchItem{msg: m, client: client, dial: dialInfo, hasDial: hasDial}, nil
+ 		})
+ 	}
+ 
+-	msg = fast.Wait()
+-	if msg == nil {
++	item := fast.Wait()
++	if item == nil || item.msg == nil {
+ 		err = errors.New("all DNS requests failed")
+ 		if fErr := fast.Error(); fErr != nil {
+ 			err = fmt.Errorf("%w, first error: %w", err, fErr)
+ 		}
++		return
+ 	}
++	openBoxReportClientWinner(ctx, item.client, item.dial, item.hasDial)
++	msg = item.msg
+ 	return
+ }
+diff -ruN r25/hub/executor/executor.go r26/hub/executor/executor.go
+--- r25/hub/executor/executor.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/hub/executor/executor.go	1970-01-01 08:00:00.000000000 +0800
+@@ -289,11 +289,12 @@
+ 			return dns.NewResolver(dns.Config{Main: servers, Default: c.DefaultNameserver, IPv6: ipv6, IPv6Timeout: c.IPv6Timeout}).Resolver
+ 		}
+ 		terminal = &dns.TerminalDNSConfig{
+-			Rules:   c.OpenBoxTerminalDNS,
+-			Exempt:  c.OpenBoxTerminalExempt,
+-			Rewrite: c.OpenBoxTerminalRewrite,
+-			Direct:  r.DirectResolver,
+-			Proxy:   makeResolver(c.OpenBoxTerminalProxy),
++			Rules:           c.OpenBoxTerminalDNS,
++			DomainUpstreams: c.OpenBoxDomainUpstreams,
++			Exempt:          c.OpenBoxTerminalExempt,
++			Rewrite:         c.OpenBoxTerminalRewrite,
++			Direct:          r.DirectResolver,
++			Proxy:           makeResolver(c.OpenBoxTerminalProxy),
+ 		}
+ 		terminal.Custom = make([]resolver.Resolver, len(terminal.Rules))
+ 		for i, rule := range terminal.Rules {
+@@ -338,7 +339,7 @@
+ 		if c.OpenBoxAdmitDNSLocal {
+ 			local = "udp://127.0.0.1:53"
+ 		}
+-		admitDNS := dns.NewOpenboxAdmitDNS(r.DirectResolver, m, c.OpenBoxDNSPolicy, local)
++		admitDNS := dns.NewOpenboxAdmitDNS(r.DirectResolver, m, c.OpenBoxDNSPolicy, local, r.Resolver, c.OpenBoxDomainUpstreams)
+ 		dns.ReCreateOpenBoxAdmitServer(c.OpenBoxAdmitDNSListen, lc, admitDNS)
+ 	}
+ }
+diff -ruN r25/tunnel/dns_dialer.go r26/tunnel/dns_dialer.go
+--- r25/tunnel/dns_dialer.go	1970-01-01 08:00:00.000000000 +0800
++++ r26/tunnel/dns_dialer.go	1970-01-01 08:00:00.000000000 +0800
+@@ -29,6 +29,60 @@
+ 	return &DNSDialer{r: r, proxyAdapter: proxyAdapter, proxyName: proxyName}
+ }
+ 
++func (d *DNSDialer) ProxyName() string {
++	if d == nil {
++		return ""
++	}
++	return d.proxyName
++}
++
++func isOpenBoxDirectProxyName(name string) bool {
++	if name == "" {
++		return false
++	}
++	configMux.RLock()
++	p := proxies[name]
++	directAlias := builtinName("DIRECT")
++	configMux.RUnlock()
++	if name == "DIRECT" || (directAlias != "" && name == directAlias) {
++		return true
++	}
++	return p != nil && p.Type() == C.Direct
++}
++
++func reportOpenBoxDNSDial(ctx context.Context, proxyAdapter C.ProxyAdapter, conn C.Connection) {
++	if proxyAdapter == nil {
++		resolver.ReportDNSDialTrace(ctx, resolver.DNSDialTrace{ViaProxy: false})
++		return
++	}
++	var rawChain []string
++	if conn != nil {
++		rawChain = conn.Chains()
++	}
++	if len(rawChain) == 0 {
++		if name := proxyAdapter.Name(); name != "" {
++			rawChain = []string{name}
++		}
++	}
++	leaf := ""
++	if len(rawChain) > 0 {
++		leaf = rawChain[0]
++	}
++	if proxyAdapter.Type() == C.Direct || isOpenBoxDirectProxyName(leaf) {
++		resolver.ReportDNSDialTrace(ctx, resolver.DNSDialTrace{ViaProxy: false})
++		return
++	}
++	chain := make([]string, len(rawChain))
++	for i := range rawChain {
++		chain[i] = rawChain[len(rawChain)-1-i]
++	}
++	resolver.ReportDNSDialTrace(ctx, resolver.DNSDialTrace{
++		ViaProxy: true,
++		Outbound: leaf,
++		Chain:    chain,
++	})
++}
++
+ func (d *DNSDialer) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+ 	r := d.r
+ 	proxyName := d.proxyName
+@@ -85,6 +139,7 @@
+ 	}
+ 	if metadata.NetWork == C.TCP {
+ 		if proxyAdapter == nil {
++			reportOpenBoxDNSDial(ctx, nil, nil)
+ 			opts = append(opts, dialer.WithResolver(r))
+ 			return dialer.DialContext(ctx, network, addr, opts...)
+ 		}
+@@ -105,6 +160,7 @@
+ 			logMetadataErr(metadata, rule, proxyAdapter, err)
+ 			return nil, err
+ 		}
++		reportOpenBoxDNSDial(ctx, proxyAdapter, conn)
+ 		logMetadata(metadata, rule, conn)
+ 
+ 		conn = statistic.NewTCPTracker(conn, statistic.DefaultManager, metadata, rule, 0, 0, false)
+@@ -112,6 +168,7 @@
+ 		return conn, nil
+ 	} else {
+ 		if proxyAdapter == nil {
++			reportOpenBoxDNSDial(ctx, nil, nil)
+ 			return dialer.DialContext(ctx, network, metadata.AddrPort().String(), opts...)
+ 		}
+ 
+@@ -127,6 +184,7 @@
+ 			logMetadataErr(metadata, rule, proxyAdapter, err)
+ 			return nil, err
+ 		}
++		reportOpenBoxDNSDial(ctx, proxyAdapter, packetConn)
+ 		logMetadata(metadata, rule, packetConn)
+ 
+ 		packetConn = statistic.NewUDPTracker(packetConn, statistic.DefaultManager, metadata, rule, 0, 0, false)
+@@ -180,6 +238,7 @@
+ 		if d.RequireProxy {
+ 			return nil, fmt.Errorf("terminal DNS outbound %q is unavailable", proxyName)
+ 		}
++		reportOpenBoxDNSDial(ctx, nil, nil)
+ 		return dialer.NewDialer(opts...).ListenPacket(ctx, network, "", metadata.AddrPort())
+ 	}
+ 
+@@ -195,6 +254,7 @@
+ 		logMetadataErr(metadata, rule, proxyAdapter, err)
+ 		return nil, err
+ 	}
++	reportOpenBoxDNSDial(ctx, proxyAdapter, packetConn)
+ 	logMetadata(metadata, rule, packetConn)
+ 
+ 	packetConn = statistic.NewUDPTracker(packetConn, statistic.DefaultManager, metadata, rule, 0, 0, false)

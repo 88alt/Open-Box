@@ -48,7 +48,8 @@ def main():
     ap.add_argument("--geodata-ref", default="")
     ap.add_argument("--geodata-counts", default="")
     ap.add_argument("--geodata-repo", default="MetaCubeX/meta-rules-dat")
-    ap.add_argument("--track-kernels", default="0")
+    ap.add_argument("--track-singbox", default="0")
+    ap.add_argument("--track-mihomo", default="0")
     args = ap.parse_args()
 
     kernels = {}
@@ -75,7 +76,10 @@ def main():
         # 与上游 v0.1.<N> 对齐的那个 N,和 manifest 里的 upstream 一致
         "upstream_alignment": f"v0.1.{args.upstream}" if args.upstream else "",
         # 内核是否跟随上游最新提交(0 = 钉在补丁源码包上,内容靠 kernels[].source_sha256 区分)
-        "kernel_tracking": args.track_kernels == "1",
+        "kernel_tracking": {
+            "sing-box": args.track_singbox == "1",
+            "mihomo": args.track_mihomo == "1",
+        },
         "kernels": kernels,
         "geodata": geodata,
     }

@@ -1,0 +1,23 @@
+--- a/session/client.go
++++ b/session/client.go
+@@ -12,6 +12,7 @@
+ 	"github.com/anytls/sing-anytls/padding"
+ 	"github.com/anytls/sing-anytls/skiplist"
+ 	"github.com/anytls/sing-anytls/util"
++	"github.com/sagernet/sing/common"
+ 	"github.com/sagernet/sing/common/atomic"
+ 	"github.com/sagernet/sing/common/logger"
+ )
+@@ -50,6 +51,12 @@
+ 		idleSessionTimeout: idleSessionTimeout,
+ 		minIdleSession:     minIdleSession,
+ 		logger:             logger,
++	}
++	// Low-memory clients do not keep completed probe sessions warm for a minute.
++	// Explicit settings and active streams retain their original semantics.
++	if common.LowMemory {
++		if idleSessionCheckInterval == 0 { idleSessionCheckInterval = 10 * time.Second }
++		if c.idleSessionTimeout == 0 { c.idleSessionTimeout = 10 * time.Second }
+ 	}
+ 	if idleSessionCheckInterval <= time.Second*5 {
+ 		idleSessionCheckInterval = time.Second * 30

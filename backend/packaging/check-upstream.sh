@@ -5,7 +5,7 @@
 #   参数是 workflow_dispatch 的 force:1 = 哈希没变也当「变了」,强制重编内核与规则库。
 #
 # 输出(GITHUB_OUTPUT 格式,本地跑就直接打在屏幕上):
-#   kernel_changed / kernel_drift / rules_changed / geodata_ref / singbox_ref /
+#   singbox_changed / mihomo_changed / singbox_drift / mihomo_drift / rules_changed / geodata_ref / singbox_ref /
 #   singbox_commit / mihomo_commit / summary
 #
 # 只读 upstream-state.json,不写它:状态只在**手动发布成功后**由发布任务更新,
@@ -37,14 +37,16 @@ python3 "$HERE/check-upstream.py" resolve \
   --out "$TMP/observed.json" \
   --repo-singbox "https://github.com/$SINGBOX_UPSTREAM_REPO" \
   --repo-mihomo "https://github.com/$MIHOMO_UPSTREAM_REPO" \
+  --mihomo-branch "$MIHOMO_UPSTREAM_BRANCH" \
   --repo-geodata "https://github.com/$GEODATA_UPSTREAM_REPO" \
   --geodata-branch "$GEODATA_UPSTREAM_BRANCH" || die "取上游号码失败"
 
-info "与 upstream-state.json 比对(内核跟踪=$KERNEL_TRACK_UPSTREAM,force=$FORCE)"
+info "与 upstream-state.json 比对(sing-box 跟踪=$SINGBOX_TRACK_UPSTREAM,mihomo 跟踪=$MIHOMO_TRACK_UPSTREAM,force=$FORCE)"
 OUT=$(python3 "$HERE/check-upstream.py" compare \
   --state "$HERE/upstream-state.json" \
   --observed "$TMP/observed.json" \
-  --track-kernels "${KERNEL_TRACK_UPSTREAM:-0}" \
+  --track-singbox "${SINGBOX_TRACK_UPSTREAM:-0}" \
+  --track-mihomo "${MIHOMO_TRACK_UPSTREAM:-0}" \
   --force "$FORCE") || die "比对失败"
 
 printf '%s\n' "$OUT"

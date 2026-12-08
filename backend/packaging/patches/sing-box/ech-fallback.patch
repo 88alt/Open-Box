@@ -1,0 +1,379 @@
+--- a/common/tls/client.go
++++ b/common/tls/client.go
+@@ -132,6 +132,28 @@
+ 	return "reality verification failed"
+ }
+ 
++type ECHFallbackRetryError struct {
++	Err error
++}
++
++func (e *ECHFallbackRetryError) Error() string {
++	if e != nil && e.Err != nil {
++		return e.Err.Error()
++	}
++	return "ECH handshake failed, retry without ECH"
++}
++
++func (e *ECHFallbackRetryError) Unwrap() error {
++	if e == nil {
++		return nil
++	}
++	return e.Err
++}
++
++type echFallbackCapable interface {
++	EnableECHBypass()
++}
++
+ type Dialer interface {
+ 	N.Dialer
+ 	DialTLSContext(ctx context.Context, destination M.Socksaddr) (Conn, error)
+@@ -158,10 +180,10 @@
+ }
+ 
+ func (d *defaultDialer) DialTLSContext(ctx context.Context, destination M.Socksaddr) (Conn, error) {
+-	return d.dialContext(ctx, destination, true)
++	return d.dialContext(ctx, destination, true, true)
+ }
+ 
+-func (d *defaultDialer) dialContext(ctx context.Context, destination M.Socksaddr, echRetry bool) (Conn, error) {
++func (d *defaultDialer) dialContext(ctx context.Context, destination M.Socksaddr, echRetry bool, fallbackRetry bool) (Conn, error) {
+ 	conn, err := d.dialer.DialContext(ctx, N.NetworkTCP, destination)
+ 	if err != nil {
+ 		return nil, err
+@@ -173,14 +195,24 @@
+ 		if echRetry && errors.As(err, &echErr) && len(echErr.RetryConfigList) > 0 {
+ 			if echConfig, isECH := d.config.(ECHCapableConfig); isECH {
+ 				echConfig.SetECHConfigList(echErr.RetryConfigList)
+-				return d.dialContext(ctx, destination, false)
++				return d.dialContext(ctx, destination, false, fallbackRetry)
+ 			}
+ 		}
+ 		// Open-Box tcp23(GitHub #527 #555):REALITY 换了一种 key share(带 / 不带 X25519MLKEM768)、值得再试时,重新拨一次
+ 		var realityErr *RealityVerificationError
+ 		if echRetry && errors.As(err, &realityErr) && realityErr.Retry {
+-			return d.dialContext(ctx, destination, false)
++			return d.dialContext(ctx, destination, false, fallbackRetry)
+ 		}
++		var echFallbackErr *ECHFallbackRetryError
++		if fallbackRetry && errors.As(err, &echFallbackErr) {
++			return d.dialContext(ctx, destination, false, false)
++		}
++		if !echRetry && fallbackRetry && errors.As(err, &echErr) {
++			if fb, ok := d.config.(echFallbackCapable); ok {
++				fb.EnableECHBypass()
++				return d.dialContext(ctx, destination, false, false)
++			}
++		}
+ 		return nil, err
+ 	}
+ 	return tlsConn, nil
+--- a/common/tls/ech.go
++++ b/common/tls/ech.go
+@@ -7,13 +7,14 @@
+ 	"crypto/tls"
+ 	"encoding/base64"
+ 	"encoding/pem"
++	"errors"
+ 	"net"
+ 	"strings"
+ 	"sync"
++	"sync/atomic"
+ 	"time"
+ 
+ 	"github.com/sagernet/sing-box/adapter"
+-	"github.com/sagernet/sing-box/dns"
+ 	"github.com/sagernet/sing-box/option"
+ 	E "github.com/sagernet/sing/common/exceptions"
+ 	aTLS "github.com/sagernet/sing/common/tls"
+@@ -24,6 +25,8 @@
+ 	"golang.org/x/crypto/cryptobyte"
+ )
+ 
++var openBoxECHDNSFailCooldown = 60 * time.Second
++
+ func parseECHClientConfig(ctx context.Context, clientConfig ECHCapableConfig, options option.OutboundTLSOptions) (Config, error) {
+ 	var echConfig []byte
+ 	if len(options.ECH.Config) > 0 {
+@@ -45,12 +48,17 @@
+ 			return nil, E.New("invalid ECH configs pem")
+ 		}
+ 		clientConfig.SetECHConfigList(block.Bytes)
+-		return clientConfig, nil
++		return &ECHClientConfig{
++			ECHCapableConfig: clientConfig,
++			isStatic:         true,
++			bypassECH:        &atomic.Bool{},
++		}, nil
+ 	} else {
+ 		return &ECHClientConfig{
+ 			ECHCapableConfig: clientConfig,
+ 			dnsRouter:        service.FromContext[adapter.DNSRouter](ctx),
+ 			queryServerName:  options.ECH.QueryServerName,
++			bypassECH:        &atomic.Bool{},
+ 		}, nil
+ 	}
+ }
+@@ -111,80 +119,208 @@
+ 	access          sync.Mutex
+ 	dnsRouter       adapter.DNSRouter
+ 	queryServerName string
++	isStatic        bool
+ 	lastTTL         time.Duration
+ 	lastUpdate      time.Time
++	dnsFailedAt     time.Time
++	bypassECH       *atomic.Bool
+ }
+ 
++func (s *ECHClientConfig) isBypassed() bool {
++	return s.bypassECH != nil && s.bypassECH.Load()
++}
++
++func (s *ECHClientConfig) EnableECHBypass() {
++	if s.bypassECH != nil {
++		s.bypassECH.Store(true)
++	}
++}
++
++func (s *ECHClientConfig) resetBypassForSelfHeal() {
++	if s.bypassECH != nil {
++		s.bypassECH.Store(false)
++	}
++	s.access.Lock()
++	s.dnsFailedAt = time.Time{}
++	s.access.Unlock()
++}
++
++func (s *ECHClientConfig) SetECHConfigList(ECHConfigList []byte) {
++	s.access.Lock()
++	if len(ECHConfigList) > 0 {
++		s.lastUpdate = time.Now()
++		if s.lastTTL == 0 {
++			s.lastTTL = time.Minute
++		}
++	}
++	s.ECHCapableConfig.SetECHConfigList(ECHConfigList)
++	s.access.Unlock()
++}
++
++func (s *ECHClientConfig) cloneBase() ECHCapableConfig {
++	s.access.Lock()
++	cloned := s.ECHCapableConfig.Clone().(ECHCapableConfig)
++	s.access.Unlock()
++	return cloned
++}
++
++func (s *ECHClientConfig) clientWithECH(conn net.Conn, list []byte) (aTLS.Conn, error) {
++	cloned := s.cloneBase()
++	cloned.SetECHConfigList(append([]byte(nil), list...))
++	return cloned.Client(conn)
++}
++
++func (s *ECHClientConfig) clientWithoutECH(conn net.Conn) (aTLS.Conn, error) {
++	cloned := s.cloneBase()
++	cloned.SetECHConfigList(nil)
++	return cloned.Client(conn)
++}
++
+ func (s *ECHClientConfig) ClientHandshake(ctx context.Context, conn net.Conn) (aTLS.Conn, error) {
+-	tlsConn, err := s.fetchAndHandshake(ctx, conn)
++	if s.isBypassed() {
++		tlsConn, err := s.clientWithoutECH(conn)
++		if err != nil {
++			return nil, err
++		}
++		err = tlsConn.HandshakeContext(ctx)
++		if err != nil {
++			if ctx.Err() == nil {
++				s.resetBypassForSelfHeal()
++				return nil, &ECHFallbackRetryError{Err: err}
++			}
++			return nil, err
++		}
++		return tlsConn, nil
++	}
++
++	echList, useECH, err := s.resolveECHConfigList(ctx)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if !useECH {
++		tlsConn, err := s.clientWithoutECH(conn)
++		if err != nil {
++			return nil, err
++		}
++		err = tlsConn.HandshakeContext(ctx)
++		if err != nil {
++			return nil, err
++		}
++		return tlsConn, nil
++	}
++
++	tlsConn, err := s.clientWithECH(conn, echList)
++	if err != nil {
++		return nil, err
++	}
+ 	err = tlsConn.HandshakeContext(ctx)
+ 	if err != nil {
++		var echErr *tls.ECHRejectionError
++		if errors.As(err, &echErr) && len(echErr.RetryConfigList) > 0 {
++			return nil, err
++		}
++		if ctx.Err() == nil {
++			s.EnableECHBypass()
++			return nil, &ECHFallbackRetryError{Err: err}
++		}
+ 		return nil, err
+ 	}
+ 	return tlsConn, nil
+ }
+ 
+-func (s *ECHClientConfig) fetchAndHandshake(ctx context.Context, conn net.Conn) (aTLS.Conn, error) {
++func (s *ECHClientConfig) resolveECHConfigList(ctx context.Context) ([]byte, bool, error) {
+ 	s.access.Lock()
+ 	defer s.access.Unlock()
+-	if len(s.ECHConfigList()) == 0 || s.lastTTL == 0 || time.Since(s.lastUpdate) > s.lastTTL {
+-		queryServerName := s.queryServerName
+-		if queryServerName == "" {
+-			queryServerName = s.ServerName()
++	if s.isStatic {
++		cur := s.ECHCapableConfig.ECHConfigList()
++		if len(cur) == 0 {
++			return nil, false, nil
+ 		}
+-		message := &mDNS.Msg{
+-			MsgHdr: mDNS.MsgHdr{
+-				RecursionDesired: true,
++		return append([]byte(nil), cur...), true, nil
++	}
++	if cur := s.ECHCapableConfig.ECHConfigList(); len(cur) > 0 && s.lastTTL > 0 && time.Since(s.lastUpdate) <= s.lastTTL {
++		return append([]byte(nil), cur...), true, nil
++	}
++	if !s.dnsFailedAt.IsZero() && time.Since(s.dnsFailedAt) < openBoxECHDNSFailCooldown {
++		return nil, false, nil
++	}
++	if s.dnsRouter == nil {
++		s.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	queryServerName := s.queryServerName
++	if queryServerName == "" {
++		queryServerName = s.ServerName()
++	}
++	message := &mDNS.Msg{
++		MsgHdr: mDNS.MsgHdr{
++			RecursionDesired: true,
++		},
++		Question: []mDNS.Question{
++			{
++				Name:   mDNS.Fqdn(queryServerName),
++				Qtype:  mDNS.TypeHTTPS,
++				Qclass: mDNS.ClassINET,
+ 			},
+-			Question: []mDNS.Question{
+-				{
+-					Name:   mDNS.Fqdn(queryServerName),
+-					Qtype:  mDNS.TypeHTTPS,
+-					Qclass: mDNS.ClassINET,
+-				},
+-			},
++		},
++	}
++	response, err := s.dnsRouter.Exchange(ctx, message, adapter.DNSQueryOptions{})
++	if err != nil {
++		if ctx.Err() != nil {
++			return nil, false, E.Cause(err, "fetch ECH config list")
+ 		}
+-		response, err := s.dnsRouter.Exchange(ctx, message, adapter.DNSQueryOptions{})
+-		if err != nil {
+-			return nil, E.Cause(err, "fetch ECH config list")
+-		}
+-		if response.Rcode != mDNS.RcodeSuccess {
+-			return nil, E.Cause(dns.RcodeError(response.Rcode), "fetch ECH config list")
+-		}
+-	match:
+-		for _, rr := range response.Answer {
+-			switch resource := rr.(type) {
+-			case *mDNS.HTTPS:
+-				for _, value := range resource.Value {
+-					if value.Key().String() == "ech" {
+-						echConfigList, err := base64.StdEncoding.DecodeString(value.String())
+-						if err != nil {
+-							return nil, E.Cause(err, "decode ECH config")
+-						}
+-						s.lastTTL = time.Duration(rr.Header().Ttl) * time.Second
+-						s.lastUpdate = time.Now()
+-						s.SetECHConfigList(echConfigList)
+-						break match
++		s.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	if response.Rcode != mDNS.RcodeSuccess {
++		s.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	var resolved []byte
++match:
++	for _, rr := range response.Answer {
++		switch resource := rr.(type) {
++		case *mDNS.HTTPS:
++			for _, value := range resource.Value {
++				if value.Key().String() == "ech" {
++					echConfigList, decodeErr := base64.StdEncoding.DecodeString(value.String())
++					if decodeErr != nil {
++						s.dnsFailedAt = time.Now()
++						return nil, false, nil
+ 					}
++					s.lastTTL = time.Duration(rr.Header().Ttl) * time.Second
++					s.lastUpdate = time.Now()
++					s.ECHCapableConfig.SetECHConfigList(echConfigList)
++					resolved = append([]byte(nil), echConfigList...)
++					break match
+ 				}
+ 			}
+ 		}
+-		if len(s.ECHConfigList()) == 0 {
+-			return nil, E.New("no ECH config found in DNS records")
+-		}
+ 	}
+-	return s.Client(conn)
++	if len(resolved) == 0 {
++		s.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	s.dnsFailedAt = time.Time{}
++	return resolved, true, nil
+ }
+ 
+ func (s *ECHClientConfig) Clone() Config {
++	s.access.Lock()
++	defer s.access.Unlock()
++	bypass := s.bypassECH
++	if bypass == nil {
++		bypass = &atomic.Bool{}
++	}
+ 	return &ECHClientConfig{
+ 		ECHCapableConfig: s.ECHCapableConfig.Clone().(ECHCapableConfig),
+ 		dnsRouter:        s.dnsRouter,
+ 		queryServerName:  s.queryServerName,
++		isStatic:         s.isStatic,
++		lastTTL:          s.lastTTL,
+ 		lastUpdate:       s.lastUpdate,
++		dnsFailedAt:      s.dnsFailedAt,
++		bypassECH:        bypass,
+ 	}
+ }
+ 
+--- a/transport/sip003/v2ray.go
++++ b/transport/sip003/v2ray.go
+@@ -36,6 +36,9 @@
+ 		fixedCert := certHead + "\n" + certRaw + "\n" + certTail
+ 		tlsOptions.Certificate = []string{fixedCert}
+ 	}
++	if tlsOptions.Enabled && tlsOptions.CertificatePath == "" && len(tlsOptions.Certificate) == 0 {
++		tlsOptions.Insecure = true
++	}
+ 
+ 	mode := "websocket"
+ 	if modeOpt, loaded := pluginOpts.Get("mode"); loaded {

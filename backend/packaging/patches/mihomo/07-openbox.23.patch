@@ -1,0 +1,2814 @@
+diff -ruN r22/adapter/adapter.go r23/adapter/adapter.go
+--- r22/adapter/adapter.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/adapter.go	1970-01-01 08:00:00.000000000 +0800
+@@ -257,8 +257,12 @@
+ 		TLSClientConfig:       tlsConfig,
+ 	}
+ 
++	clientTimeout := time.Duration(0)
++	if _, hasDeadline := ctx.Deadline(); !hasDeadline {
++		clientTimeout = 30 * time.Second
++	}
+ 	client := http.Client{
+-		Timeout:   30 * time.Second,
++		Timeout:   clientTimeout,
+ 		Transport: transport,
+ 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+ 			return http.ErrUseLastResponse
+diff -ruN r22/adapter/outbound/openbox_node_compatibility_test.go r23/adapter/outbound/openbox_node_compatibility_test.go
+--- r22/adapter/outbound/openbox_node_compatibility_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outbound/openbox_node_compatibility_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -499,6 +499,87 @@
+ 	if _, err := (OpenBoxPluginCA{Path: link}).read(); err == nil {
+ 		t.Fatal("symlink should be rejected")
+ 	}
++
++	// Unpinned QUIC v2ray-plugin skips certificate verification against self-signed servers,
++	// while explicit OpenBoxPluginCA continues to enforce verification against the custom root.
++	fixture := httptest.NewTLSServer(nil)
++	serverCert := fixture.TLS.Certificates[0]
++	fixture.Close()
++	listener, err := quic.ListenAddr("127.0.0.1:0", &tls.Config{
++		NextProtos: []string{"h3"},
++		Certificates: []tls.Certificate{{
++			Certificate: serverCert.Certificate,
++			PrivateKey:  serverCert.PrivateKey,
++		}},
++	}, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer listener.Close()
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	go func() {
++		for {
++			qconn, err := listener.Accept(ctx)
++			if err != nil {
++				return
++			}
++			go func(c *quic.Conn) {
++				stream, err := c.AcceptStream(ctx)
++				if err != nil {
++					return
++				}
++				_, _ = io.Copy(stream, stream)
++				_ = stream.Close()
++			}(qconn)
++		}
++	}()
++	qHost, qPortStr, err := net.SplitHostPort(listener.Addr().String())
++	if err != nil {
++		t.Fatal(err)
++	}
++	qPort, err := strconv.Atoi(qPortStr)
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	unpinnedSS, err := NewShadowSocks(ShadowSocksOption{
++		Name:                    "ss-quic-unpinned",
++		Server:                  qHost,
++		Port:                    qPort,
++		Password:                "password",
++		Cipher:                  "aes-128-gcm",
++		OpenBoxPluginQUIC:       true,
++		OpenBoxPluginServerName: "selfsigned.example.test",
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer unpinnedSS.Close()
++	qStream, err := unpinnedSS.openBoxQUIC.dial(ctx)
++	if err != nil {
++		t.Fatalf("expected unpinned SS QUIC plugin to skip cert verify, got %v", err)
++	}
++	_ = qStream.Close()
++
++	pinnedWrongSS, err := NewShadowSocks(ShadowSocksOption{
++		Name:                    "ss-quic-wrong-ca",
++		Server:                  qHost,
++		Port:                    qPort,
++		Password:                "password",
++		Cipher:                  "aes-128-gcm",
++		OpenBoxPluginQUIC:       true,
++		OpenBoxPluginServerName: "selfsigned.example.test",
++		OpenBoxPluginCA:         OpenBoxPluginCA{Path: cert},
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer pinnedWrongSS.Close()
++	if badStream, err := pinnedWrongSS.openBoxQUIC.dial(ctx); err == nil {
++		_ = badStream.Close()
++		t.Fatal("expected SS QUIC plugin with mismatched custom CA to reject self-signed cert")
++	}
+ }
+ 
+ type openBoxPrefixConn struct {
+@@ -1282,10 +1363,12 @@
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+-	echCfg := &ech.Config{
+-		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
+-			return echBytes, nil
+-		},
++	newECHCfg := func() *ech.Config {
++		return &ech.Config{
++			GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++				return echBytes, nil
++			},
++		}
+ 	}
+ 
+ 	assertClientHelloHasECH := func(t *testing.T, record []byte) {
+@@ -1323,7 +1406,7 @@
+ 				SkipCertVerify:    true,
+ 				ClientFingerprint: fp,
+ 				NextProtos:        []string{"h2"},
+-				ECH:               echCfg,
++				ECH:               newECHCfg(),
+ 			})
+ 			if dialErr != nil && strings.Contains(dialErr.Error(), "malformed outer client hello") {
+ 				t.Fatalf("fp=%s failed with malformed outer client hello: %v", fp, dialErr)
+@@ -1352,7 +1435,7 @@
+ 				Path:              "/ws",
+ 				TLS:               true,
+ 				TLSConfig:         &tls.Config{ServerName: "cloudflare-ech.com", InsecureSkipVerify: true, NextProtos: []string{"http/1.1"}},
+-				ECHConfig:         echCfg,
++				ECHConfig:         newECHCfg(),
+ 				ClientFingerprint: fp,
+ 			})
+ 			if dialErr != nil && strings.Contains(dialErr.Error(), "malformed outer client hello") {
+diff -ruN r22/adapter/outbound/shadowsocks.go r23/adapter/outbound/shadowsocks.go
+--- r22/adapter/outbound/shadowsocks.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outbound/shadowsocks.go	1970-01-01 08:00:00.000000000 +0800
+@@ -543,7 +543,7 @@
+ 	}
+ 	outbound.dialer = option.NewDialer(outbound.DialOptions())
+ 	if option.OpenBoxPluginQUIC {
+-		outbound.openBoxQUIC, err = newOpenBoxQUICTransport(outbound.Base, true, false, option.Server,
++		outbound.openBoxQUIC, err = newOpenBoxQUICTransport(outbound.Base, true, rootCAs == nil, option.Server,
+ 			option.OpenBoxPluginServerName, nil, ca.Option{}, rootCAs)
+ 		if err != nil {
+ 			return nil, err
+diff -ruN r22/adapter/outboundgroup/openbox_business.go r23/adapter/outboundgroup/openbox_business.go
+--- r22/adapter/outboundgroup/openbox_business.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outboundgroup/openbox_business.go	1970-01-01 08:00:00.000000000 +0800
+@@ -25,10 +25,11 @@
+ 	businessTargetLimit    = 128
+ 	businessMemberLimit    = 8
+ 	businessSampleLimit    = 18
+-	businessTrialGap       = 5 * time.Second
+-	businessTargetTrialGap = 15 * time.Second
+-	businessTrialLease     = 30 * time.Second
+-	businessCreditLimit    = 4
++	businessTrialGap        = 5 * time.Second
++	businessTargetTrialGap  = 15 * time.Second
++	businessTrialLease      = 30 * time.Second
++	businessCreditLimit     = 4
++	businessPeerScoreMargin = 15.0
+ )
+ 
+ type businessTarget struct {
+@@ -379,16 +380,38 @@
+ // The caller owns eligibility and capacity. In particular LoadBalance passes
+ // only its least-occupied tier: business evidence cannot override admission.
+ func (p *businessPreference) chooseCandidates(key businessTarget, baseline C.Proxy, candidates []C.Proxy, now time.Time) (C.Proxy, businessChoice) {
+-	leaf, reason, lease := p.chooseAttempt(key, baseline, candidates, now)
++	return p.chooseCandidatesScored(key, baseline, candidates, nil, now)
++}
++
++func (p *businessPreference) chooseCandidatesScored(key businessTarget, baseline C.Proxy, candidates []C.Proxy, scores map[string]float64, now time.Time) (C.Proxy, businessChoice) {
++	leaf, reason, lease := p.chooseAttemptScored(key, baseline, candidates, scores, now)
+ 	p.finishAttempt(key, leaf, lease)
+ 	return leaf, reason
+ }
+ 
+ func (p *businessPreference) chooseAttempt(key businessTarget, baseline C.Proxy, candidates []C.Proxy, now time.Time) (C.Proxy, businessChoice, uint64) {
++	return p.chooseAttemptScored(key, baseline, candidates, nil, now)
++}
++
++func (p *businessPreference) chooseAttemptScored(key businessTarget, baseline C.Proxy, candidates []C.Proxy, scores map[string]float64, now time.Time) (C.Proxy, businessChoice, uint64) {
+ 	if !isBusinessProxy(baseline) {
+ 		return baseline, businessOriginal, 0
+ 	}
+ 	allowed := func(leaf C.Proxy) bool { return isBusinessProxy(leaf) && slices.Contains(candidates, leaf) }
++	baseScore, hasBaseScore := 0.0, false
++	if len(scores) > 0 {
++		baseScore, hasBaseScore = scores[baseline.Name()]
++	}
++	peerQuality := func(leaf C.Proxy) bool {
++		if !hasBaseScore || leaf == nil || leaf == baseline {
++			return true
++		}
++		candScore, ok := scores[leaf.Name()]
++		if !ok {
++			return true
++		}
++		return baseScore-candScore <= businessPeerScoreMargin
++	}
+ 	p.mu.Lock()
+ 	defer p.mu.Unlock()
+ 	p.sweep(now)
+@@ -403,12 +426,12 @@
+ 	s.baseline = baseline
+ 	current, reason := baseline, businessOriginal
+ 	winnerWindow := max(5*time.Minute, p.performanceTTL)
+-	preserveWinner := s.winner != nil && !allowed(s.winner) && !s.member(s.winner).down(now, p.reliabilityHalfLife) && !s.member(s.winner).unstable(now, winnerWindow) && !s.member(s.winner).responseUntil(now, winnerWindow).IsZero()
++	preserveWinner := s.winner != nil && !allowed(s.winner) && (s.winnerReason != businessPerformance || peerQuality(s.winner)) && !s.member(s.winner).down(now, p.reliabilityHalfLife) && !s.member(s.winner).unstable(now, winnerWindow) && !s.member(s.winner).responseUntil(now, winnerWindow).IsZero()
+ 	// Fresh comparison proof authorizes a change; successful serving refreshes
+ 	// the incumbent independently. A temporarily full LB tier need not erase it.
+ 	if s.winner != nil && allowed(s.winner) {
+ 		member := s.member(s.winner)
+-		if !member.down(now, p.reliabilityHalfLife) && !member.unstable(now, winnerWindow) && !member.responseUntil(now, winnerWindow).IsZero() {
++		if (s.winnerReason != businessPerformance || peerQuality(s.winner)) && !member.down(now, p.reliabilityHalfLife) && !member.unstable(now, winnerWindow) && !member.responseUntil(now, winnerWindow).IsZero() {
+ 			current, reason = s.winner, s.winnerReason
+ 			p.noteEvidence(member.responseUntil(now, winnerWindow))
+ 		} else {
+@@ -450,11 +473,11 @@
+ 			return baseline, businessOriginal, 0
+ 		}
+ 	}
+-	// At most eight leaves retain observations, and every eligible candidate can
+-	// be admitted by the rotating real-flow trials below.
++	// At most eight leaves retain observations, and every eligible peer-quality
++	// candidate can be admitted by the rotating real-flow trials below.
+ 	for i := range s.members {
+ 		candidate := &s.members[i]
+-		if candidate.leaf == current || !allowed(candidate.leaf) || candidate.down(now, p.reliabilityHalfLife) || candidate.unstable(now, winnerWindow) {
++		if candidate.leaf == current || !allowed(candidate.leaf) || !peerQuality(candidate.leaf) || candidate.down(now, p.reliabilityHalfLife) || candidate.unstable(now, winnerWindow) {
+ 			continue
+ 		}
+ 		until, faster, _ := p.comparePerformance(candidate, s.member(current), now)
+@@ -503,7 +526,7 @@
+ 		}
+ 		member := s.member(leaf)
+ 		if !member.down(now, p.reliabilityHalfLife) {
+-			return true
++			return peerQuality(leaf)
+ 		}
+ 		// Real-flow recovery trials, with a cooldown, can rehabilitate a target
+ 		// without treating a generic probe as evidence about that target.
+@@ -557,6 +580,48 @@
+ 	}
+ }
+ 
++func (p *businessPreference) activeWinnerTags(now time.Time) []string {
++	if p == nil {
++		return nil
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	winnerWindow := max(5*time.Minute, p.performanceTTL)
++	var tags []string
++	for _, s := range p.targets {
++		if s == nil || s.winner == nil {
++			continue
++		}
++		m := s.member(s.winner)
++		if !m.down(now, p.reliabilityHalfLife) && !m.unstable(now, winnerWindow) && !m.responseUntil(now, winnerWindow).IsZero() {
++			tag := s.winner.Name()
++			if tag != "" && !slices.Contains(tags, tag) {
++				tags = append(tags, tag)
++			}
++		}
++	}
++	return tags
++}
++
++func (p *businessPreference) hasActiveWinner(leaf C.Proxy, now time.Time) bool {
++	if p == nil || leaf == nil {
++		return false
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	winnerWindow := max(5*time.Minute, p.performanceTTL)
++	for _, s := range p.targets {
++		if s == nil || s.winner != leaf {
++			continue
++		}
++		m := s.member(leaf)
++		if !m.down(now, p.reliabilityHalfLife) && !m.unstable(now, winnerWindow) && !m.responseUntil(now, winnerWindow).IsZero() {
++			return true
++		}
++	}
++	return false
++}
++
+ func (p *businessPreference) excluded(key businessTarget, leaf C.Proxy, now time.Time) bool {
+ 	p.mu.Lock()
+ 	defer p.mu.Unlock()
+@@ -566,6 +631,21 @@
+ 	return false
+ }
+ 
++func (p *businessPreference) needsEscape(key businessTarget, leaf C.Proxy, now time.Time) bool {
++	if p == nil || leaf == nil {
++		return false
++	}
++	p.mu.Lock()
++	defer p.mu.Unlock()
++	s := p.targets[key]
++	if s == nil {
++		return false
++	}
++	m := s.member(leaf)
++	winnerWindow := max(5*time.Minute, p.performanceTTL)
++	return m.down(now, p.reliabilityHalfLife) || m.unstable(now, winnerWindow)
++}
++
+ // This eligibility check is advisory. chooseAttempt atomically reserves the
+ // recovery lease before a caller dispatches work. It never revives a node that
+ // the caller's own generic/target health checks have excluded.
+diff -ruN r22/adapter/outboundgroup/openbox_business_test.go r23/adapter/outboundgroup/openbox_business_test.go
+--- r22/adapter/outboundgroup/openbox_business_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outboundgroup/openbox_business_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -393,3 +393,43 @@
+ 		t.Fatal("confirmed down member was evicted by healthy members")
+ 	}
+ }
++
++func TestOpenBoxBusinessPreferenceScoredPerformanceGatesLowScoreWhileReliabilityEscapes(t *testing.T) {
++	high, peer, throttled := &recoveryLeaf{tag: "high"}, &recoveryLeaf{tag: "peer"}, &recoveryLeaf{tag: "throttled"}
++	p := newBusinessPreference(&BusinessPreferenceOptions{}, 0)
++	key := businessTarget{M.ParseSocksaddr("video.example:443"), 4}
++	now := time.Now()
++	scores := map[string]float64{"high": 96, "peer": 84, "throttled": 58}
++	// Seed faster first-byte observations on throttled (30ms) and peer (80ms) vs high (220ms).
++	for _, age := range []int{25, 10} {
++		at := now.Add(-time.Duration(age) * time.Second)
++		p.record(key, high, at, 220*time.Millisecond)
++		p.record(key, peer, at, 80*time.Millisecond)
++		p.record(key, throttled, at, 30*time.Millisecond)
++	}
++	// Policy 3: throttled (gap 38 > 15) must NOT win performance promotion over high;
++	// peer (gap 12 <= 15) IS eligible and wins performance promotion.
++	chosen, reason := p.chooseCandidatesScored(key, high, []C.Proxy{high, peer, throttled}, scores, now)
++	if chosen != peer || reason != businessPerformance {
++		t.Fatalf("expected peer-tier candidate to win performance while blocking low-score node, got %v (%v)", chosen.Name(), reason)
++	}
++	// Even when only high and throttled are candidates, throttled cannot overthrow high on performance or exploration trial.
++	p.credits = 2
++	chosen2, reason2, lease2 := p.chooseAttemptScored(key, high, []C.Proxy{high, throttled}, scores, now.Add(20*time.Second))
++	p.finishAttempt(key, chosen2, lease2)
++	if chosen2 != high || reason2 != businessOriginal {
++		t.Fatalf("low-score throttled node overthrew high-score primary: %v (%v)", chosen2.Name(), reason2)
++	}
++	// Fault escape (businessReliability) remains unrestricted across all healthy nodes!
++	failKey := businessTarget{M.ParseSocksaddr("blocked-on-high.example:443"), 4}
++	p.record(failKey, high, now.Add(-4*time.Second), 0)
++	p.record(failKey, high, now.Add(-2*time.Second), 0)
++	p.record(failKey, throttled, now.Add(-2*time.Second), 90*time.Millisecond)
++	escaped, escapeReason := p.chooseCandidatesScored(failKey, high, []C.Proxy{high, throttled}, scores, now)
++	if escaped != throttled || escapeReason != businessReliability {
++		t.Fatalf("reliability escape was blocked by node quality score: %v (%v)", escaped.Name(), escapeReason)
++	}
++	if !p.hasActiveWinner(throttled, now) {
++		t.Fatal("active reliability winner was not reported by hasActiveWinner")
++	}
++}
+diff -ruN r22/adapter/outboundgroup/openbox_group.go r23/adapter/outboundgroup/openbox_group.go
+--- r22/adapter/outboundgroup/openbox_group.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outboundgroup/openbox_group.go	1970-01-01 08:00:00.000000000 +0800
+@@ -7,6 +7,7 @@
+ 	"encoding/json"
+ 	"errors"
+ 	"net"
++	"slices"
+ 	"sync"
+ 	"time"
+ 
+@@ -33,9 +34,10 @@
+ 	PerformanceTTLSeconds      int `json:"performance_ttl_seconds"`
+ }
+ type openBoxGroupOptions struct {
+-	Bandwidth bool                       `json:"bandwidth"`
+-	Business  *BusinessPreferenceOptions `json:"business_preference"`
+-	Weights   *OB.NodeScoreWeights       `json:"node_score_weights"`
++	Bandwidth      bool                       `json:"bandwidth"`
++	Business       *BusinessPreferenceOptions `json:"business_preference"`
++	Weights        *OB.NodeScoreWeights       `json:"node_score_weights"`
++	ProbeTimeoutMs int                        `json:"probe_timeout_ms,omitempty"`
+ }
+ type openBoxURLTest = URLTest
+ type OpenBoxGroup struct {
+@@ -44,6 +46,7 @@
+ 	options       openBoxGroupOptions
+ 	balance       bool
+ 	interval      time.Duration
++	probeTimeout  time.Duration
+ 	currentTCP    C.Proxy
+ 	currentUDP    C.Proxy
+ 	sinceTCP      time.Time
+@@ -65,6 +68,7 @@
+ 		openBoxURLTest: u,
+ 		balance:        option.Type == "load-balance",
+ 		interval:       interval,
++		probeTimeout:   time.Duration(option.TestTimeout) * time.Millisecond,
+ 		dialFailedTCP:  map[string]time.Time{},
+ 		dialFailedUDP:  map[string]time.Time{},
+ 		dialProbeAt:    map[string]time.Time{},
+@@ -80,6 +84,9 @@
+ 	if g.options.Weights != nil && !g.options.Weights.Valid() {
+ 		return nil, errors.New("invalid Open-Box score weights")
+ 	}
++	if g.options.ProbeTimeoutMs >= 1000 && g.options.ProbeTimeoutMs <= 60000 {
++		OB.SetDefaultProbeTimeout(time.Duration(g.options.ProbeTimeoutMs) * time.Millisecond)
++	}
+ 	if g.options.Business != nil {
+ 		g.business = newBusinessPreference(g.options.Business, 0)
+ 	}
+@@ -117,11 +124,18 @@
+ 		return false, false
+ 	}
+ 	if g.balance {
+-		return true, OB.Bandwidth.Active(proxy.Name(), g.Name()) > 0
++		used := OB.Bandwidth.Active(proxy.Name(), g.Name()) > 0
++		if !used && g.business != nil {
++			used = g.business.hasActiveWinner(proxy, time.Now())
++		}
++		return true, used
+ 	}
+ 	g.mu.Lock()
+ 	used := g.currentTCP == proxy || g.currentUDP == proxy
+ 	g.mu.Unlock()
++	if !used && g.business != nil {
++		used = g.business.hasActiveWinner(proxy, time.Now())
++	}
+ 	return true, used
+ }
+ 
+@@ -184,15 +198,19 @@
+ 		return
+ 	}
+ 	testURL, expected := g.testUrl, g.expectedStatus
++	probeTimeout := g.probeTimeout
+ 	go func() {
+ 		var ranges utils.IntRanges[uint16]
+ 		if expected != "" {
+ 			ranges, _ = utils.NewUnsignedRanges[uint16](expected)
+ 		}
++		if probeTimeout <= 0 {
++			probeTimeout = OB.DefaultProbeTimeout()
++		}
+ 		probeCtx := OB.WithProbeOptions(context.Background(), OB.ProbeOptions{
+ 			Force:    true,
+ 			Priority: "critical",
+-			Timeout:  openBoxDialAttemptTimeout,
++			Timeout:  probeTimeout,
+ 		})
+ 		_, _ = p.URLTest(probeCtx, testURL, ranges)
+ 	}()
+@@ -272,15 +290,8 @@
+ 	return nil, nil
+ }
+ 
+-func (g *OpenBoxGroup) baselineLocked(ps []C.Proxy, udp bool, now time.Time) C.Proxy {
+-	current := g.currentTCP
+-	since := g.sinceTCP
+-	if udp {
+-		current = g.currentUDP
+-		since = g.sinceUDP
+-	}
+-	best := ps[0]
+-	probes := map[string]OB.ProbeQuality{}
++func (g *OpenBoxGroup) collectProbesLocked(ps []C.Proxy, now time.Time) map[string]OB.ProbeQuality {
++	probes := make(map[string]OB.ProbeQuality, len(ps))
+ 	for _, p := range ps {
+ 		if g.healthy(p, now) {
+ 			probe := OB.Quality(OB.Condition(p.Name(), g.testUrl, g.expectedStatus), now)
+@@ -291,6 +302,20 @@
+ 			}
+ 			probes[p.Name()] = probe
+ 		}
++	}
++	return probes
++}
++
++func (g *OpenBoxGroup) baselineLocked(ps []C.Proxy, udp bool, now time.Time) (C.Proxy, map[string]float64) {
++	current := g.currentTCP
++	since := g.sinceTCP
++	if udp {
++		current = g.currentUDP
++		since = g.sinceUDP
++	}
++	best := ps[0]
++	probes := g.collectProbesLocked(ps, now)
++	for _, p := range ps {
+ 		a := OB.Result(OB.Condition(p.Name(), g.testUrl, g.expectedStatus))
+ 		b := OB.Result(OB.Condition(best.Name(), g.testUrl, g.expectedStatus))
+ 		if a.Delay > 0 && (b.Delay == 0 || a.Delay < b.Delay) {
+@@ -315,7 +340,11 @@
+ 		if p == current && g.healthy(p, now) {
+ 			if scored {
+ 				bestScore := scores[best.Name()]
+-				if score, ok := scores[p.Name()]; ok && (score == bestScore || (!since.IsZero() && now.Sub(since) < time.Minute && bestScore-score < 15)) {
++				minGain := 3.0
++				if !since.IsZero() && now.Sub(since) < time.Minute {
++					minGain = 15.0
++				}
++				if score, ok := scores[p.Name()]; ok && (score == bestScore || bestScore-score < minGain) {
+ 					best = p
+ 				}
+ 			} else {
+@@ -338,7 +367,7 @@
+ 			g.currentTCP, g.sinceTCP = best, nextSince
+ 		}
+ 	}
+-	return best
++	return best, scores
+ }
+ 
+ func (g *OpenBoxGroup) pick(m *C.Metadata, tried map[string]bool, reserve bool) (C.Proxy, businessTarget, businessChoice, uint64) {
+@@ -352,14 +381,16 @@
+ 	udp := m != nil && m.NetWork == C.UDP
+ 	key, observe := businessDestination(m)
+ 	observe = observe && g.business != nil && !udp
++	chooseBusiness := observe && reserve && len(tried) == 0
+ 	current := g.currentTCP
+ 	if udp {
+ 		current = g.currentUDP
+ 	}
+ 	now := time.Now()
+-	if !g.balance && current != nil && (!udp || current.SupportUDP()) && !tried[current.Name()] &&
++	holdCurrent := !g.balance && current != nil && (!udp || current.SupportUDP()) && !tried[current.Name()] &&
+ 		!g.inDialCooldownLocked(current.Name(), udp, now) &&
+-		OB.HoldCurrent(OB.Condition(current.Name(), g.testUrl, g.expectedStatus)) {
++		OB.HoldCurrent(OB.Condition(current.Name(), g.testUrl, g.expectedStatus))
++	if holdCurrent && !chooseBusiness {
+ 		g.mu.Unlock()
+ 		return current, current.Name(), key, businessOriginal, 0
+ 	}
+@@ -376,6 +407,21 @@
+ 			}
+ 		}
+ 	}
++	if holdCurrent {
++		if !slices.Contains(ps, current) {
++			ps = append([]C.Proxy{current}, ps...)
++		}
++		var scores map[string]float64
++		if g.options.Bandwidth {
++			scores, _ = OB.Bandwidth.QualityScores(g.collectProbesLocked(ps, now), now, g.options.Weights)
++		}
++		chosen, choice, lease := g.business.chooseAttemptScored(key, current, ps, scores, now)
++		g.mu.Unlock()
++		if emergencyToProbe != nil {
++			g.triggerCriticalProbe(emergencyToProbe)
++		}
++		return chosen, current.Name(), key, choice, lease
++	}
+ 	if len(ps) == 0 {
+ 		g.mu.Unlock()
+ 		return g.EmptyFallback(), "", businessTarget{}, businessOriginal, 0
+@@ -386,7 +432,7 @@
+ 		// bounded real-flow recovery can rehabilitate previously failed targets.
+ 		eligible := make([]C.Proxy, 0, len(ps))
+ 		for _, p := range ps {
+-			if !g.business.excluded(key, p, now) || g.business.recoveryDue(key, p, now) {
++			if !g.business.excluded(key, p, now) || (chooseBusiness && g.business.recoveryDue(key, p, now)) {
+ 				eligible = append(eligible, p)
+ 			}
+ 		}
+@@ -394,7 +440,7 @@
+ 			ps = eligible
+ 		}
+ 	}
+-	baseline := g.baselineLocked(ps, udp, now)
++	baseline, baselineScores := g.baselineLocked(ps, udp, now)
+ 	baselineName := baseline.Name()
+ 	chosen := baseline
+ 	choice := businessOriginal
+@@ -429,13 +475,15 @@
+ 				allFreshDelay = false
+ 			}
+ 		}
++		var balanceScores map[string]float64
+ 		usedBandwidthWeights := false
+ 		if g.options.Bandwidth {
+-			if measured, ok := OB.Bandwidth.LoadBalanceWeights(probes, now, g.options.Weights); ok {
+-				for tag, w := range measured {
+-					weights[tag] = w
++			if measuredScores, ok := OB.Bandwidth.QualityScores(probes, now, g.options.Weights); ok {
++				balanceScores = measuredScores
++				if measuredWeights := OB.LoadBalanceWeightsFromScores(measuredScores); len(measuredWeights) > 0 {
++					weights = measuredWeights
++					usedBandwidthWeights = true
+ 				}
+-				usedBandwidthWeights = true
+ 			}
+ 		}
+ 		// Match sing-box non-bandwidth load balance: keep load first (weights < 2),
+@@ -450,7 +498,28 @@
+ 			}
+ 		}
+ 		var prefer func(int, []int) int
+-		if observe {
++		if chooseBusiness {
++			if usedBandwidthWeights {
++				allQualifiedNeedEscape := true
++				for _, p := range ps {
++					if weights[p.Name()] > 0 && !g.business.needsEscape(key, p, now) {
++						allQualifiedNeedEscape = false
++						break
++					}
++				}
++				if allQualifiedNeedEscape {
++					escapeWeights := make(map[string]float64, len(ps))
++					for k, v := range weights {
++						escapeWeights[k] = v
++					}
++					for _, p := range ps {
++						if escapeWeights[p.Name()] <= 0 {
++							escapeWeights[p.Name()] = 1.0
++						}
++					}
++					weights = escapeWeights
++				}
++			}
+ 			prefer = func(index int, eligible []int) int {
+ 				candidates := make([]C.Proxy, 0, len(eligible))
+ 				for _, i := range eligible {
+@@ -458,7 +527,7 @@
+ 				}
+ 				baselineName = ps[index].Name()
+ 				var winner C.Proxy
+-				winner, choice, lease = g.business.chooseAttempt(key, ps[index], candidates, now)
++				winner, choice, lease = g.business.chooseAttemptScored(key, ps[index], candidates, balanceScores, now)
+ 				for _, i := range eligible {
+ 					if ps[i] == winner {
+ 						return i
+@@ -471,8 +540,8 @@
+ 		if i >= 0 {
+ 			chosen = ps[i]
+ 		}
+-	} else if observe && reserve {
+-		chosen, choice, lease = g.business.chooseAttempt(key, baseline, ps, now)
++	} else if chooseBusiness {
++		chosen, choice, lease = g.business.chooseAttemptScored(key, baseline, ps, baselineScores, now)
+ 	}
+ 	g.mu.Unlock()
+ 	if emergencyToProbe != nil {
+@@ -884,16 +953,12 @@
+ }
+ func (g *OpenBoxGroup) Now() string { return g.Unwrap(nil, false).Name() }
+ 
+-// ReselectBandwidth clears the hold timer so freshly pushed bandwidth samples
+-// can immediately promote a better node on the next selection.
++// ReselectBandwidth re-evaluates selection while preserving the 60-second
++// anti-oscillation hold (matching sing-box URLTestGroup.selectBandwidth).
+ func (g *OpenBoxGroup) ReselectBandwidth() {
+ 	if !g.options.Bandwidth {
+ 		return
+ 	}
+-	g.mu.Lock()
+-	g.sinceTCP = time.Time{}
+-	g.sinceUDP = time.Time{}
+-	g.mu.Unlock()
+ 	_ = g.Unwrap(nil, false)
+ }
+ 
+@@ -935,23 +1000,74 @@
+ 	return false
+ }
+ func (g *OpenBoxGroup) IsL3Protocol(m *C.Metadata) bool { return g.Unwrap(m, false).IsL3Protocol(m) }
++func collectMihomoBandwidthMembers(proxies []C.Proxy, visited map[string]bool, out []string) []string {
++	for _, p := range proxies {
++		if p == nil {
++			continue
++		}
++		name := p.Name()
++		if name != "" && !slices.Contains(out, name) {
++			out = append(out, name)
++		}
++		if name == "" || visited[name] {
++			continue
++		}
++		visited[name] = true
++		if pg, ok := p.Adapter().(interface{ GetProxies(bool) []C.Proxy }); ok {
++			out = collectMihomoBandwidthMembers(pg.GetProxies(false), visited, out)
++		}
++	}
++	return out
++}
++
+ func (g *OpenBoxGroup) BandwidthMembers() []string {
+ 	if !g.options.Bandwidth {
+ 		return nil
+ 	}
+-	tags := []string{}
+-	for _, p := range g.GetProxies(false) {
+-		tags = append(tags, p.Name())
+-	}
+-	return tags
++	return collectMihomoBandwidthMembers(g.GetProxies(false), map[string]bool{g.Name(): true}, nil)
+ }
+-func (g *OpenBoxGroup) BandwidthHealthy(tag string) bool {
+-	for _, p := range g.GetProxies(false) {
+-		if p.Name() == tag {
+-			return g.healthy(p, time.Now())
++
++func (g *OpenBoxGroup) bandwidthHealthyVisited(tag string, visited map[string]bool) bool {
++	now := time.Now()
++	var walk func(proxies []C.Proxy) bool
++	walk = func(proxies []C.Proxy) bool {
++		for _, p := range proxies {
++			if p == nil {
++				continue
++			}
++			if p.Name() == tag && g.healthy(p, now) {
++				return true
++			}
++			name := p.Name()
++			if name == "" || visited[name] {
++				continue
++			}
++			visited[name] = true
++			if subOB, ok := p.Adapter().(*OpenBoxGroup); ok {
++				if subOB.bandwidthHealthyVisited(tag, visited) {
++					return true
++				}
++				continue
++			}
++			if subBW, ok := p.Adapter().(interface{ BandwidthHealthy(string) bool }); ok {
++				if subBW.BandwidthHealthy(tag) {
++					return true
++				}
++				continue
++			}
++			if pg, ok := p.Adapter().(interface{ GetProxies(bool) []C.Proxy }); ok {
++				if walk(pg.GetProxies(false)) {
++					return true
++				}
++			}
+ 		}
++		return false
+ 	}
+-	return false
++	return walk(g.GetProxies(false))
++}
++
++func (g *OpenBoxGroup) BandwidthHealthy(tag string) bool {
++	return g.bandwidthHealthyVisited(tag, map[string]bool{g.Name(): true})
+ }
+ func (g *OpenBoxGroup) MarshalJSON() ([]byte, error) {
+ 	now := time.Now()
+diff -ruN r22/adapter/outboundgroup/openbox_group_interval_test.go r23/adapter/outboundgroup/openbox_group_interval_test.go
+--- r22/adapter/outboundgroup/openbox_group_interval_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/outboundgroup/openbox_group_interval_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -192,3 +192,107 @@
+ 	_ = N.NeedHandshake(rc)
+ 	_ = lbConn.Close()
+ }
++
++func TestOpenBoxGroupHoldCurrentAllowsBusinessEscapeAndBalanceHedgeSkipsBusiness(t *testing.T) {
++	prevSpacing := OB.ProbeSpacing
++	prevDelay := OB.ConfirmDelay
++	OB.ProbeSpacing = 0
++	OB.ConfirmDelay = 5 * time.Second
++	defer func() {
++		OB.ProbeSpacing = prevSpacing
++		OB.ConfirmDelay = prevDelay
++		OB.SetGroupInspector(nil)
++	}()
++
++	aAdapter := &dialStubAdapter{Base: outbound.NewBase(outbound.BaseOption{Name: "hc-a", Type: C.Vless, UDP: true})}
++	bAdapter := &dialStubAdapter{Base: outbound.NewBase(outbound.BaseOption{Name: "hc-b", Type: C.Vless, UDP: true})}
++	pa, pb := adapter.NewProxy(aAdapter), adapter.NewProxy(bAdapter)
++	fallback := adapter.NewProxy(outbound.NewDirect())
++	providers := map[string]P.ProxyProvider{}
++	group, err := ParseProxyGroup(map[string]any{
++		"name": "hc-urltest", "type": "url-test", "url": "http://probe.invalid",
++		"proxies": []string{pa.Name(), pb.Name()}, "empty-fallback": fallback.Name(),
++		"openbox": map[string]any{"business_preference": map[string]any{}},
++	}, map[string]C.Proxy{pa.Name(): pa, pb.Name(): pb, fallback.Name(): fallback}, providers, nil, nil)
++	require.NoError(t, err)
++	g := group.(*OpenBoxGroup)
++	defer providers[g.Name()].(*provider.CompatibleProvider).Close()
++	OB.SetGroupInspector(func(identity any, c OB.ProbeCondition) (bool, bool) {
++		p, _ := identity.(C.Proxy)
++		if p == nil {
++			return false, false
++		}
++		return g.InspectMemberUsage(p, c)
++	})
++
++	_, _ = OB.Probe(context.Background(), pa, OB.Condition(pa.Name(), g.testUrl, g.expectedStatus), func(context.Context) (uint16, error) { return 15, nil })
++	_, _ = OB.Probe(context.Background(), pb, OB.Condition(pb.Name(), g.testUrl, g.expectedStatus), func(context.Context) (uint16, error) { return 40, nil })
++	require.Equal(t, pa.Name(), g.Now())
++
++	// Put pa into HoldCurrent (first failed probe on active member).
++	_, _ = OB.Probe(OB.WithProbeOptions(context.Background(), OB.ProbeOptions{Force: true}), pa, OB.Condition(pa.Name(), g.testUrl, g.expectedStatus), func(context.Context) (uint16, error) {
++		return 0, errors.New("timeout")
++	})
++	require.True(t, OB.HoldCurrent(OB.Condition(pa.Name(), g.testUrl, g.expectedStatus)))
++
++	// Record target-specific failure on pa so businessPreference wants pb.
++	meta := &C.Metadata{Type: C.TUN, NetWork: C.TCP, Host: "escape.invalid", DstPort: 443}
++	key, ok := businessDestination(meta)
++	require.True(t, ok)
++	now := time.Now()
++	g.business.record(key, pa, now.Add(-2*time.Second), 0)
++	g.business.record(key, pa, now.Add(-time.Second), 0)
++	g.business.record(key, pb, now.Add(-time.Second), 50*time.Millisecond)
++
++	// Unrelated target stays on HoldCurrent pa, while failing target escapes to pb!
++	otherMeta := &C.Metadata{Type: C.TUN, NetWork: C.TCP, Host: "normal.invalid", DstPort: 443}
++	pickedNormal := g.Unwrap(otherMeta, false)
++	require.Equal(t, pa.Name(), pickedNormal.Name())
++	escaped, choiceKey, choice, lease := g.pick(meta, nil, true)
++	g.business.finishAttempt(choiceKey, escaped, lease)
++	require.Equal(t, pb.Name(), escaped.Name())
++	require.Equal(t, businessReliability, choice)
++
++	// Secondary hedge attempt (len(tried) > 0) must not advance businessPreference starts or overwrite baseline.
++	startsBefore := g.business.starts
++	_, _, _, hedgeChoice, hedgeLease := g.pickWithOptions(meta, map[string]bool{pa.Name(): true}, true, true)
++	require.Equal(t, businessOriginal, hedgeChoice)
++	require.Zero(t, hedgeLease)
++	require.Equal(t, startsBefore, g.business.starts)
++
++	// Load-balance with node scoring + businessPreference escapes unstable high-score nodes to healthy low-score fallback.
++	pc := adapter.NewProxy(&dialStubAdapter{Base: outbound.NewBase(outbound.BaseOption{Name: "hc-c", Type: C.Vless, UDP: true})})
++	lbGroupRaw, err := ParseProxyGroup(map[string]any{
++		"name": "hc-lb-scored", "type": "load-balance", "url": "http://probe.invalid",
++		"proxies": []string{pa.Name(), pb.Name(), pc.Name()}, "empty-fallback": fallback.Name(),
++		"openbox": map[string]any{"bandwidth": true, "business_preference": map[string]any{}},
++	}, map[string]C.Proxy{pa.Name(): pa, pb.Name(): pb, pc.Name(): pc, fallback.Name(): fallback}, providers, nil, nil)
++	require.NoError(t, err)
++	lbGroup := lbGroupRaw.(*OpenBoxGroup)
++	defer providers[lbGroup.Name()].(*provider.CompatibleProvider).Close()
++	_, _ = OB.Probe(OB.WithProbeOptions(context.Background(), OB.ProbeOptions{Force: true}), pa, OB.Condition(pa.Name(), lbGroup.testUrl, lbGroup.expectedStatus), func(context.Context) (uint16, error) { return 25, nil })
++	_, _ = OB.Probe(OB.WithProbeOptions(context.Background(), OB.ProbeOptions{Force: true}), pb, OB.Condition(pb.Name(), lbGroup.testUrl, lbGroup.expectedStatus), func(context.Context) (uint16, error) { return 30, nil })
++	_, _ = OB.Probe(OB.WithProbeOptions(context.Background(), OB.ProbeOptions{Force: true}), pc, OB.Condition(pc.Name(), lbGroup.testUrl, lbGroup.expectedStatus), func(context.Context) (uint16, error) { return 260, nil })
++	nowMs := time.Now().UnixMilli()
++	OB.Bandwidth.Replace(map[string]OB.BandwidthSample{
++		pa.Name(): {Mbps: 300, At: nowMs, PeriodMs: 7200000},
++		pb.Name(): {Mbps: 260, At: nowMs, PeriodMs: 7200000},
++		pc.Name(): {Mbps: 2, At: nowMs, PeriodMs: 7200000},
++	})
++	flapMeta := &C.Metadata{Type: C.TUN, NetWork: C.TCP, Host: "flap.invalid", DstPort: 443}
++	flapKey, _ := businessDestination(flapMeta)
++	baseNow := time.Now()
++	for _, p := range []C.Proxy{pa, pb} {
++		lbGroup.business.record(flapKey, p, baseNow.Add(-15*time.Second), 40*time.Millisecond)
++		lbGroup.business.record(flapKey, p, baseNow.Add(-12*time.Second), 0)
++		lbGroup.business.record(flapKey, p, baseNow.Add(-9*time.Second), 40*time.Millisecond)
++		lbGroup.business.record(flapKey, p, baseNow.Add(-6*time.Second), 0)
++		lbGroup.business.record(flapKey, p, baseNow.Add(-3*time.Second), 40*time.Millisecond)
++	}
++	lbGroup.business.record(flapKey, pc, baseNow.Add(-3*time.Second), 60*time.Millisecond)
++	lbEscaped, _, lbChoice, lbLease := lbGroup.pick(flapMeta, nil, true)
++	lbGroup.business.finishAttempt(flapKey, lbEscaped, lbLease)
++	OB.Bandwidth.Release(lbEscaped.Name(), []string{lbGroup.Name()})
++	require.Equal(t, pc.Name(), lbEscaped.Name())
++	require.Equal(t, businessReliability, lbChoice)
++}
+diff -ruN r22/adapter/provider/healthcheck.go r23/adapter/provider/healthcheck.go
+--- r22/adapter/provider/healthcheck.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/adapter/provider/healthcheck.go	1970-01-01 08:00:00.000000000 +0800
+@@ -40,6 +40,7 @@
+ 	lastTouch      atomic.TypedValue[time.Time]
+ 	singleDo       *singledo.Single[struct{}]
+ 	timeout        time.Duration
++	defaultTimeout bool
+ }
+ 
+ func (hc *HealthCheck) process() {
+@@ -179,7 +180,11 @@
+ 
+ 		p := proxy
+ 		b.Go(func() error {
+-			ctx := OB.WithProbeOptions(hc.ctx, OB.ProbeOptions{Interval: hc.interval, Timeout: hc.timeout, Priority: "background"})
++			probeTimeout := hc.timeout
++			if hc.defaultTimeout {
++				probeTimeout = 0
++			}
++			ctx := OB.WithProbeOptions(hc.ctx, OB.ProbeOptions{Interval: hc.interval, Timeout: probeTimeout, Priority: "background"})
+ 			log.Debugln("Health Checking, proxy: %s, url: %s, id: {%s}", p.Name(), url, uid)
+ 			_, _ = p.URLTest(ctx, url, expectedStatus)
+ 			log.Debugln("Health Checked, proxy: %s, url: %s, alive: %t, delay: %d ms uid: {%s}", p.Name(), url, p.AliveForTestUrl(url), p.LastDelayForTestUrl(url), uid)
+@@ -201,7 +206,9 @@
+ 		expectedStatus = nil
+ 		interval = 0
+ 	}
++	defaultTimeout := false
+ 	if timeout == 0 {
++		defaultTimeout = true
+ 		timeout = 5000
+ 	}
+ 	ctx, cancel := context.WithCancel(context.Background())
+@@ -212,6 +219,7 @@
+ 		proxies:        proxies,
+ 		url:            url,
+ 		timeout:        time.Duration(timeout) * time.Millisecond,
++		defaultTimeout: defaultTimeout,
+ 		extra:          map[string]*extraOption{},
+ 		interval:       interval,
+ 		lazy:           lazy,
+diff -ruN r22/component/ech/ech.go r23/component/ech/ech.go
+--- r22/component/ech/ech.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/ech/ech.go	1970-01-01 08:00:00.000000000 +0800
+@@ -2,23 +2,124 @@
+ 
+ import (
+ 	"context"
+-	"fmt"
++	"errors"
++	"sync"
++	"sync/atomic"
++	"time"
+ 
+ 	tlsC "github.com/metacubex/mihomo/component/tls"
+ 	"github.com/metacubex/tls"
+ )
+ 
++var OpenBoxDNSFailCooldown = 60 * time.Second
++
++type FallbackRetryError struct {
++	Err error
++}
++
++func (e *FallbackRetryError) Error() string {
++	if e != nil && e.Err != nil {
++		return e.Err.Error()
++	}
++	return "ECH handshake failed, retry without ECH"
++}
++
++func (e *FallbackRetryError) Unwrap() error {
++	if e == nil {
++		return nil
++	}
++	return e.Err
++}
++
++func (e *FallbackRetryError) OpenBoxShouldRetry() bool {
++	return e != nil
++}
++
++func ShouldRetryECH(err error) bool {
++	var retryable interface{ OpenBoxShouldRetry() bool }
++	return errors.As(err, &retryable) && retryable.OpenBoxShouldRetry()
++}
++
+ type Config struct {
+ 	GetEncryptedClientHelloConfigList func(ctx context.Context, serverName string) ([]byte, error)
++
++	mu          sync.Mutex
++	bypassECH   atomic.Bool
++	dnsFailedAt time.Time
++}
++
++func (cfg *Config) ShouldBypass() bool {
++	return cfg != nil && cfg.bypassECH.Load()
++}
++
++func (cfg *Config) MarkBypass(v bool) {
++	if cfg == nil {
++		return
++	}
++	cfg.bypassECH.Store(v)
++	if !v {
++		cfg.mu.Lock()
++		cfg.dnsFailedAt = time.Time{}
++		cfg.mu.Unlock()
++	}
++}
++
++func (cfg *Config) ResolveForHandshake(ctx context.Context, serverName string) ([]byte, bool, error) {
++	if cfg == nil || cfg.GetEncryptedClientHelloConfigList == nil || cfg.bypassECH.Load() {
++		return nil, false, nil
++	}
++	cfg.mu.Lock()
++	defer cfg.mu.Unlock()
++	if cfg.bypassECH.Load() {
++		return nil, false, nil
++	}
++	if !cfg.dnsFailedAt.IsZero() && time.Since(cfg.dnsFailedAt) < OpenBoxDNSFailCooldown {
++		return nil, false, nil
++	}
++	echConfigList, err := cfg.GetEncryptedClientHelloConfigList(ctx, serverName)
++	if err != nil {
++		if ctx.Err() != nil {
++			return nil, false, err
++		}
++		cfg.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	if len(echConfigList) == 0 {
++		cfg.dnsFailedAt = time.Now()
++		return nil, false, nil
++	}
++	cfg.dnsFailedAt = time.Time{}
++	return echConfigList, true, nil
++}
++
++func (cfg *Config) HandleHandshakeError(ctx context.Context, usedECH bool, err error) error {
++	if cfg == nil || err == nil || ctx.Err() != nil {
++		return err
++	}
++	if usedECH {
++		cfg.bypassECH.Store(true)
++		return &FallbackRetryError{Err: err}
++	}
++	if cfg.bypassECH.CompareAndSwap(true, false) {
++		cfg.mu.Lock()
++		cfg.dnsFailedAt = time.Time{}
++		cfg.mu.Unlock()
++		return &FallbackRetryError{Err: err}
++	}
++	return err
+ }
+ 
+ func (cfg *Config) ClientHandle(ctx context.Context, tlsConfig *tls.Config) (err error) {
+ 	if cfg == nil {
+ 		return nil
+ 	}
+-	echConfigList, err := cfg.GetEncryptedClientHelloConfigList(ctx, tlsConfig.ServerName)
++	echConfigList, useECH, err := cfg.ResolveForHandshake(ctx, tlsConfig.ServerName)
+ 	if err != nil {
+-		return fmt.Errorf("resolve ECH config error: %w", err)
++		return err
++	}
++	if !useECH {
++		tlsConfig.EncryptedClientHelloConfigList = nil
++		return nil
+ 	}
+ 
+ 	tlsConfig.EncryptedClientHelloConfigList = echConfigList
+@@ -35,9 +136,13 @@
+ 	if cfg == nil {
+ 		return nil
+ 	}
+-	echConfigList, err := cfg.GetEncryptedClientHelloConfigList(ctx, tlsConfig.ServerName)
++	echConfigList, useECH, err := cfg.ResolveForHandshake(ctx, tlsConfig.ServerName)
+ 	if err != nil {
+-		return fmt.Errorf("resolve ECH config error: %w", err)
++		return err
++	}
++	if !useECH {
++		tlsConfig.EncryptedClientHelloConfigList = nil
++		return nil
+ 	}
+ 
+ 	tlsConfig.EncryptedClientHelloConfigList = echConfigList
+diff -ruN r22/component/openbox/bandwidth.go r23/component/openbox/bandwidth.go
+--- r22/component/openbox/bandwidth.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/openbox/bandwidth.go	1970-01-01 08:00:00.000000000 +0800
+@@ -3,6 +3,7 @@
+ package openbox
+ 
+ import (
++	"maps"
+ 	"math"
+ 	"slices"
+ 	"sync"
+@@ -23,6 +24,7 @@
+ 	aliases    map[string]string
+ 	access     sync.Mutex
+ 	samples    map[string]BandwidthSample
++	failed     map[string]BandwidthSample
+ 	active     map[string]int
+ 	groups     map[string]map[string]int
+ 	monitoring map[string]ProbeCondition
+@@ -44,7 +46,7 @@
+ }
+ 
+ 
+-func (s *BandwidthState) SetAliases(aliases map[string]string) {
++func (s *BandwidthState) SetAliases(aliases map[string]string) bool {
+ 	s.access.Lock()
+ 	defer s.access.Unlock()
+ 	for tag, id := range s.aliases {
+@@ -52,7 +54,9 @@
+ 			aliases[tag] = id
+ 		}
+ 	}
++	changed := !maps.Equal(s.aliases, aliases)
+ 	s.aliases = aliases
++	return changed
+ }
+ func (s *BandwidthState) identityLocked(tag string) string {
+ 	if id := s.aliases[tag]; id != "" {
+@@ -60,10 +64,19 @@
+ 	}
+ 	return tag
+ }
+-func (s *BandwidthState) Replace(samples map[string]BandwidthSample) {
++func (s *BandwidthState) Replace(samples map[string]BandwidthSample) bool {
+ 	s.access.Lock()
+ 	defer s.access.Unlock()
++	changed := !maps.Equal(s.samples, samples)
+ 	s.samples = samples
++	return changed
++}
++func (s *BandwidthState) SetFailed(failed map[string]BandwidthSample) bool {
++	s.access.Lock()
++	defer s.access.Unlock()
++	changed := !maps.Equal(s.failed, failed)
++	s.failed = failed
++	return changed
+ }
+ func bandwidthMedian(v []float64) float64 {
+ 	slices.Sort(v)
+@@ -85,6 +98,8 @@
+ 		weights = *configured
+ 	}
+ 	scores := make(map[string]float64, len(probes))
++	var failedSet map[string]bool
++	measuredCount := 0
+ 	baseline := 0.0
+ 	if weights.Download > 0 {
+ 		s.access.Lock()
+@@ -92,22 +107,50 @@
+ 		for tag := range probes {
+ 			v := s.samples[tag]
+ 			age := now.UnixMilli() - v.At
+-			if v.Mbps <= 0 || math.IsNaN(v.Mbps) || math.IsInf(v.Mbps, 0) || v.PeriodMs <= 0 || age < 0 || age/2 >= v.PeriodMs {
++			if v.Mbps > 0 && !math.IsNaN(v.Mbps) && !math.IsInf(v.Mbps, 0) && v.PeriodMs > 0 && age >= 0 && age/2 < v.PeriodMs {
++				scores[tag] = v.Mbps
++				samples = append(samples, v.Mbps)
+ 				continue
+ 			}
+-			scores[tag] = v.Mbps
+-			samples = append(samples, v.Mbps)
++			if f, ok := s.failed[tag]; ok && f.PeriodMs > 0 {
++				fAge := now.UnixMilli() - f.At
++				if fAge >= 0 && fAge/2 < f.PeriodMs {
++					if failedSet == nil {
++						failedSet = make(map[string]bool)
++					}
++					failedSet[tag] = true
++				}
++			}
+ 		}
+ 		s.access.Unlock()
+-		if len(samples) == 0 {
+-			return nil, false
++		measuredCount = len(samples)
++		if measuredCount == 0 {
++			hasDegradedAvailability := false
++			if weights.Latency+weights.Jitter > 0 {
++				for _, probe := range probes {
++					if probe.Availability > 0 && probe.Availability < 85 {
++						hasDegradedAvailability = true
++						break
++					}
++				}
++			}
++			if !hasDegradedAvailability {
++				return nil, false
++			}
++		} else {
++			baseline = bandwidthMedian(samples)
+ 		}
+-		baseline = bandwidthMedian(samples)
+ 	}
+ 	for tag, probe := range probes {
+ 		mbps := scores[tag]
+ 		if mbps == 0 {
+-			mbps = baseline
++			if measuredCount > 0 && failedSet[tag] {
++				// Prevent nodes whose bandwidth probe failed from inheriting the
++				// healthy group median; score their download component as 0.
++				mbps = 0.01
++			} else {
++				mbps = baseline
++			}
+ 		}
+ 		if score, ok := qualityScore(probe, mbps, weights); ok {
+ 			scores[tag] = score
+@@ -116,14 +159,43 @@
+ 	return scores, len(scores) > 0
+ }
+ 
+-// Keep weights below 2 so an idle eligible member is used before assigning
+-// another connection to an occupied member.
++const (
++	loadBalanceScoreTierWindow = 25.0
++	loadBalanceMaxExtraWeight  = 4.0
++)
++
++func LoadBalanceWeightsFromScores(scores map[string]float64) map[string]float64 {
++	if len(scores) == 0 {
++		return nil
++	}
++	best := -1.0
++	for _, score := range scores {
++		if score > best {
++			best = score
++		}
++	}
++	floor := max(0.0, best-loadBalanceScoreTierWindow)
++	weights := make(map[string]float64, len(scores))
++	for tag, score := range scores {
++		if score+1e-9 < floor {
++			continue
++		}
++		norm := min(1.0, max(0.0, score/100.0))
++		weights[tag] = 1.0 + loadBalanceMaxExtraWeight*norm*norm*norm
++	}
++	return weights
++}
++
++// Eliminate poor/slow candidates significantly below the group's best score
++// (keeping them only as fallback when top-tier nodes are unavailable), and skew
++// weights across the qualified subset so higher-scoring nodes carry more load.
+ func (s *BandwidthState) LoadBalanceWeights(probes map[string]ProbeQuality, now time.Time, configured *NodeScoreWeights) (map[string]float64, bool) {
+ 	scores, ok := s.QualityScores(probes, now, configured)
+-	for tag, score := range scores {
+-		scores[tag] = 1 + 0.9*score/100
++	if !ok {
++		return nil, false
+ 	}
+-	return scores, ok
++	weights := LoadBalanceWeightsFromScores(scores)
++	return weights, len(weights) > 0
+ }
+ 
+ func (s *BandwidthState) reserveLocked(tag string, groups []string) {
+@@ -203,13 +275,16 @@
+ 	}
+ 	if best >= 0 {
+ 		if prefer != nil {
+-			load := totals[s.identityLocked(tags[best])]
+ 			eligible := make([]int, 0, len(tags))
+ 			for i, tag := range tags {
+-				if weights[tag] > 0 && totals[s.identityLocked(tag)] == load {
++				w := weights[tag]
++				if w > 0 && float64(totals[s.identityLocked(tag)])/w < cost-1e-12 {
+ 					eligible = append(eligible, i)
+ 				}
+ 			}
++			if !slices.Contains(eligible, best) {
++				eligible = append([]int{best}, eligible...)
++			}
+ 			if chosen := prefer(best, eligible); slices.Contains(eligible, chosen) {
+ 				best = chosen
+ 			}
+diff -ruN r22/component/openbox/bandwidth_test.go r23/component/openbox/bandwidth_test.go
+--- r22/component/openbox/bandwidth_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/openbox/bandwidth_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -24,13 +24,26 @@
+ 	if _, ok := s.QualityScores(probes, now.Add(4*time.Hour), nil); ok {
+ 		t.Fatal("expired history still influences selection")
+ 	}
++	degraded := map[string]ProbeQuality{
++		"steady": {Delay: 80, Jitter: 5, HasJitter: true},
++		"lossy":  {Delay: 40, Jitter: 80, HasJitter: true, Availability: 55},
++	}
++	if coldScores, coldOK := s.QualityScores(degraded, now.Add(4*time.Hour), nil); !coldOK || coldScores["steady"] <= coldScores["lossy"]+30 {
++		t.Fatalf("cold-start packet-loss fallback did not penalize lossy node: %v %v", coldScores, coldOK)
++	}
+ 	scores, ok = s.QualityScores(probes, now.Add(4*time.Hour), &NodeScoreWeights{Latency: 100})
+ 	if !ok || scores["a"] != 90 || scores["b"] != 100 {
+ 		t.Fatal("latency-only scoring depends on bandwidth or kept the old ranking", scores, ok)
+ 	}
+-	weighted, ok := s.LoadBalanceWeights(probes, now, &NodeScoreWeights{Jitter: 100})
+-	if !ok || len(weighted) != 2 || weighted["a"] <= weighted["b"] {
+-		t.Fatal("jitter-only load balancing scored an unmeasured node or used the wrong metric", weighted, ok)
++	jitterProbes := map[string]ProbeQuality{
++		"a":       {Delay: 100, Jitter: 10, HasJitter: true},
++		"peer":    {Delay: 50, Jitter: 20, HasJitter: true},
++		"b":       {Delay: 50, Jitter: 40, HasJitter: true},
++		"unknown": {Delay: 100},
++	}
++	weighted, ok := s.LoadBalanceWeights(jitterProbes, now, &NodeScoreWeights{Jitter: 100})
++	if !ok || len(weighted) != 2 || weighted["a"] <= weighted["peer"] || weighted["b"] != 0 || weighted["unknown"] != 0 {
++		t.Fatal("jitter-only load balancing failed to eliminate poor jitter node or scored an unmeasured node", weighted, ok)
+ 	}
+ }
+ 
+@@ -63,35 +76,64 @@
+ 	}
+ }
+ 
+-func TestOpenBoxBandwidthLoadBalancePreservesEqualCapacity(t *testing.T) {
+-	for _, delays := range [][]uint32{{0, 1, 3, 4, 4, 4, 4, 4, 17, 3}, {20, 35, 55, 80, 120, 200, 300, 500, 800, 1200}} {
+-		s := NewBandwidthState()
+-		now := time.Now()
+-		samples := map[string]BandwidthSample{}
+-		latencies := map[string]ProbeQuality{}
+-		tags := []string{}
+-		for i, delay := range delays {
+-			tag := fmt.Sprint(i)
+-			tags = append(tags, tag)
+-			latencies[tag] = ProbeQuality{Delay: float64(delay)}
+-			samples[tag] = BandwidthSample{50, now.UnixMilli(), 7200000}
+-		}
+-		s.Replace(samples)
+-		weights, ok := s.LoadBalanceWeights(latencies, now, nil)
+-		if !ok {
+-			t.Fatal("fresh measurements ignored")
+-		}
+-		for range tags {
+-			if s.Pick(tags, weights, "balance") < 0 {
+-				t.Fatal("no healthy candidate")
+-			}
++func TestOpenBoxBandwidthLoadBalancePreservesEqualCapacityAndEliminatesSlowNodes(t *testing.T) {
++	// Equal-score peer nodes preserve full equal capacity.
++	s := NewBandwidthState()
++	now := time.Now()
++	peerDelays := []uint32{0, 1, 3, 4, 4, 4, 4, 4, 17, 3}
++	samples := map[string]BandwidthSample{}
++	latencies := map[string]ProbeQuality{}
++	tags := []string{}
++	for i, delay := range peerDelays {
++		tag := fmt.Sprint(i)
++		tags = append(tags, tag)
++		latencies[tag] = ProbeQuality{Delay: float64(delay)}
++		samples[tag] = BandwidthSample{50, now.UnixMilli(), 7200000}
++	}
++	s.Replace(samples)
++	weights, ok := s.LoadBalanceWeights(latencies, now, nil)
++	if !ok {
++		t.Fatal("fresh measurements ignored")
++	}
++	for range tags {
++		if s.Pick(tags, weights, "balance") < 0 {
++			t.Fatal("no healthy candidate")
+ 		}
+-		for _, tag := range tags {
+-			if s.active[tag] != 1 {
+-				t.Fatalf("RTT skew stranded equal bandwidth: latencies=%v active=%v weights=%v", delays, s.active, weights)
+-			}
++	}
++	for _, tag := range tags {
++		if s.active[tag] != 1 {
++			t.Fatalf("RTT skew stranded equal bandwidth: latencies=%v active=%v weights=%v", peerDelays, s.active, weights)
+ 		}
+ 	}
++
++	// Policy 1: significantly lower-scoring slow nodes (>25 pts below best) are
++	// eliminated from normal balancing, while remaining available as fallback.
++	s2 := NewBandwidthState()
++	s2.Replace(map[string]BandwidthSample{
++		"high":      {300, now.UnixMilli(), 7200000},
++		"mid":       {50, now.UnixMilli(), 7200000},
++		"throttled": {2, now.UnixMilli(), 7200000},
++	})
++	mixedProbes := map[string]ProbeQuality{
++		"high":      {Delay: 30, Jitter: 3, HasJitter: true},
++		"mid":       {Delay: 80, Jitter: 10, HasJitter: true},
++		"throttled": {Delay: 250, Jitter: 45, HasJitter: true},
++	}
++	mixedWeights, ok := s2.LoadBalanceWeights(mixedProbes, now, nil)
++	if !ok || mixedWeights["throttled"] != 0 || mixedWeights["high"] <= mixedWeights["mid"] {
++		t.Fatalf("expected throttled node eliminated and high > mid weight, got %v (ok=%v)", mixedWeights, ok)
++	}
++	for range 20 {
++		picked := s2.Pick([]string{"high", "mid", "throttled"}, mixedWeights, "balance")
++		if picked == 2 {
++			t.Fatal("eliminated slow node received normal load-balance traffic")
++		}
++	}
++	// When top-tier nodes are unavailable/tried, the slow node still serves as fallback.
++	fallbackWeights, ok := s2.LoadBalanceWeights(map[string]ProbeQuality{"throttled": mixedProbes["throttled"]}, now, nil)
++	if !ok || fallbackWeights["throttled"] <= 0 {
++		t.Fatalf("slow node could not act as all-down fallback: %v (ok=%v)", fallbackWeights, ok)
++	}
+ }
+ 
+ func TestOpenBoxBandwidthLoadBalanceFavorsHigherQuality(t *testing.T) {
+@@ -185,3 +227,53 @@
+ 		}
+ 	}
+ }
++
++func TestOpenBoxBandwidthFailedProbeCannotBorrowMedianAndWeightedTierPreference(t *testing.T) {
++	s := NewBandwidthState()
++	now := time.Now()
++	s.Replace(map[string]BandwidthSample{
++		"good": {300, now.UnixMilli(), 7200000},
++	})
++	s.SetFailed(map[string]BandwidthSample{
++		"broken-bw": {0, now.UnixMilli(), 7200000},
++	})
++	probes := map[string]ProbeQuality{
++		"good":      {Delay: 100, Jitter: 10, HasJitter: true},
++		"broken-bw": {Delay: 25, Jitter: 2, HasJitter: true},
++		"unknown":   {Delay: 100, Jitter: 10, HasJitter: true},
++	}
++	scores, ok := s.QualityScores(probes, now, nil)
++	if !ok {
++		t.Fatal("expected quality scores")
++	}
++	if scores["broken-bw"] >= scores["good"] || scores["broken-bw"] > 70 {
++		t.Fatalf("failed bandwidth node borrowed healthy median baseline: %v", scores)
++	}
++	if scores["unknown"] != scores["good"] {
++		t.Fatalf("truly unmeasured node lost median fallback: %v", scores)
++	}
++
++	// Weighted occupancy tier: when high-weight A has 4 active connections and
++	// peer-tier B has 3 active connections (lower weighted load ratio 3/wB < 5/wA),
++	// PickWithPreference must expose B in eligible so businessPreference keeps working.
++	ws := NewBandwidthState()
++	tags := []string{"a", "b"}
++	weights := LoadBalanceWeightsFromScores(map[string]float64{"a": 95, "b": 82})
++	for range 4 {
++		ws.Reserve("a", []string{"lb"})
++	}
++	for range 3 {
++		ws.Reserve("b", []string{"lb"})
++	}
++	picked := ws.PickWithPreference(tags, weights, "lb", func(baseline int, eligible []int) int {
++		for _, i := range eligible {
++			if tags[i] == "b" {
++				return i
++			}
++		}
++		return baseline
++	})
++	if picked != 1 {
++		t.Fatalf("weighted steady-state blocked lower-ratio peer B from businessPreference tier: picked=%d weights=%v", picked, weights)
++	}
++}
+diff -ruN r22/component/openbox/openbox_probe.go r23/component/openbox/openbox_probe.go
+--- r22/component/openbox/openbox_probe.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/openbox/openbox_probe.go	1970-01-01 08:00:00.000000000 +0800
+@@ -7,9 +7,31 @@
+ 	C "github.com/metacubex/mihomo/constant"
+ 	"math"
+ 	"sync"
++	"sync/atomic"
+ 	"time"
+ )
+ 
++const BackgroundProbeTimeout = 5 * time.Second
++
++var defaultProbeTimeoutNs atomic.Int64
++
++func init() {
++	defaultProbeTimeoutNs.Store(int64(BackgroundProbeTimeout))
++}
++
++func DefaultProbeTimeout() time.Duration {
++	if ns := defaultProbeTimeoutNs.Load(); ns > 0 {
++		return time.Duration(ns)
++	}
++	return BackgroundProbeTimeout
++}
++
++func SetDefaultProbeTimeout(d time.Duration) {
++	if d >= time.Second && d <= 60*time.Second {
++		defaultProbeTimeoutNs.Store(int64(d))
++	}
++}
++
+ type NodeScoreWeights struct {
+ 	Latency  float64 `json:"latency"`
+ 	Download float64 `json:"download"`
+@@ -33,6 +55,7 @@
+ type probeEntry struct {
+ 	identity  any
+ 	result    ProbeResult
++	startedAt time.Time
+ 	quality   recentProbeQuality
+ 	flight    *probeFlight
+ 	lastGood  time.Time
+@@ -40,13 +63,14 @@
+ 	confirmed bool
+ }
+ type probeFlight struct {
+-	waiter   *slotWaiter
+-	done     chan struct{}
+-	result   ProbeResult
+-	cancel   context.CancelFunc
+-	waiters  int
+-	started  bool
+-	priority int
++	waiter    *slotWaiter
++	done      chan struct{}
++	result    ProbeResult
++	cancel    context.CancelFunc
++	waiters   int
++	started   bool
++	startedAt time.Time
++	priority  int
+ }
+ 
+ // ConfirmDelay controls the grace period before a second critical probe
+@@ -234,7 +258,7 @@
+ 		entry = &probeEntry{identity: identity}
+ 		state.entries[c] = entry
+ 	}
+-	if !entry.result.Time.IsZero() && ((!o.Force && o.Interval > 0 && time.Since(entry.result.Time) < o.Interval) || (o.Since > 0 && entry.result.Time.UnixMilli() > o.Since)) {
++	if !entry.result.Time.IsZero() && ((!o.Force && o.Interval > 0 && time.Since(entry.result.Time) < o.Interval && (entry.startedAt.IsZero() || time.Since(entry.startedAt) < o.Interval)) || (o.Since > 0 && entry.result.Time.UnixMilli() > o.Since)) {
+ 		result := entry.result
+ 		state.Unlock()
+ 		return result.Delay, result.Err, true
+@@ -263,11 +287,12 @@
+ 	}
+ 	flightCtx, flightCancel := context.WithCancel(context.Background())
+ 	flight := &probeFlight{
+-		done:     make(chan struct{}),
+-		waiter:   &slotWaiter{ready: make(chan struct{}), priority: priority},
+-		cancel:   flightCancel,
+-		waiters:  1,
+-		priority: priority,
++		done:      make(chan struct{}),
++		waiter:    &slotWaiter{ready: make(chan struct{}), priority: priority},
++		cancel:    flightCancel,
++		waiters:   1,
++		priority:  priority,
++		startedAt: time.Now(),
+ 	}
+ 	entry.flight = flight
+ 	state.waiting[priority]++
+@@ -311,12 +336,12 @@
+ 	state.Unlock()
+ 
+ 	var delay uint16
++	probeTimeout := timeout
++	if probeTimeout <= 0 {
++		probeTimeout = DefaultProbeTimeout()
++	}
+ 	if acquired {
+ 		defer release()
+-		probeTimeout := timeout
+-		if probeTimeout <= 0 {
+-			probeTimeout = 5 * time.Second
+-		}
+ 		runCtx, cancel := context.WithTimeout(flightCtx, probeTimeout)
+ 		delay, err = run(runCtx)
+ 		cancel()
+@@ -335,6 +360,7 @@
+ 		r := ProbeResult{Time: now, Delay: delay, Err: err}
+ 		entry.quality.record(entry.result, r)
+ 		entry.result = r
++		entry.startedAt = flight.startedAt
+ 		if err == nil && delay > 0 {
+ 			entry.lastGood = r.Time
+ 			entry.failedAt = time.Time{}
+@@ -349,7 +375,7 @@
+ 		} else {
+ 			if entry.failedAt.IsZero() {
+ 				entry.failedAt = r.Time
+-				go scheduleConfirmRecheck(identity, c, entry, r.Time, confirmDelay, run)
++				go scheduleConfirmRecheck(identity, c, entry, r.Time, confirmDelay, timeout, run)
+ 			} else if r.Time.Sub(entry.failedAt) >= confirmThreshold(confirmDelay) {
+ 				entry.confirmed = true
+ 			}
+@@ -384,7 +410,7 @@
+ 	return delay * 9 / 10
+ }
+ 
+-func scheduleConfirmRecheck(identity any, c ProbeCondition, entry *probeEntry, failed time.Time, delay time.Duration, run func(context.Context) (uint16, error)) {
++func scheduleConfirmRecheck(identity any, c ProbeCondition, entry *probeEntry, failed time.Time, delay time.Duration, timeout time.Duration, run func(context.Context) (uint16, error)) {
+ 	if delay > 0 {
+ 		time.Sleep(delay)
+ 	}
+@@ -396,8 +422,12 @@
+ 		if !valid {
+ 			return
+ 		}
++		recheckTimeout := timeout
++		if recheckTimeout <= 0 {
++			recheckTimeout = DefaultProbeTimeout()
++		}
+ 		since := failed.Add(threshold).UnixMilli()
+-		retry := WithProbeOptions(context.Background(), ProbeOptions{Force: true, Since: since, Priority: "critical", Timeout: 5 * time.Second})
++		retry := WithProbeOptions(context.Background(), ProbeOptions{Force: true, Since: since, Priority: "critical", Timeout: recheckTimeout})
+ 		_, err := Probe(retry, identity, c, run)
+ 		state.Lock()
+ 		stuck := state.entries[c] == entry && entry.failedAt.Equal(failed) && !entry.confirmed
+diff -ruN r22/component/openbox/openbox_probe_test.go r23/component/openbox/openbox_probe_test.go
+--- r22/component/openbox/openbox_probe_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/openbox/openbox_probe_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -323,3 +323,59 @@
+ 		t.Fatalf("expected flaky node to score far below steady node: %+v", scores)
+ 	}
+ }
++
++func TestProbeFixedCadenceDoesNotSkipAlternateIntervalsAndHonorsDefaultTimeout(t *testing.T) {
++	prevSpacing := ProbeSpacing
++	ProbeSpacing = 0
++	prevTimeout := DefaultProbeTimeout()
++	defer func() {
++		ProbeSpacing = prevSpacing
++		SetDefaultProbeTimeout(prevTimeout)
++	}()
++
++	SetDefaultProbeTimeout(12 * time.Second)
++	if got := DefaultProbeTimeout(); got != 12*time.Second {
++		t.Fatalf("DefaultProbeTimeout = %v, want 12s", got)
++	}
++	var observedDeadline time.Duration
++	cTimeout := Condition(t.Name()+"-timeout", "http://example.test", "")
++	_, err := Probe(context.Background(), "node-t", cTimeout, func(ctx context.Context) (uint16, error) {
++		if dl, ok := ctx.Deadline(); ok {
++			observedDeadline = time.Until(dl)
++		}
++		return 15, nil
++	})
++	if err != nil || observedDeadline < 10*time.Second || observedDeadline > 13*time.Second {
++		t.Fatalf("probe did not inherit DefaultProbeTimeout: err=%v remaining=%v", err, observedDeadline)
++	}
++
++	// Simulate fixed-cadence ticker firing at T0 and T0 + interval where probe takes 30ms.
++	interval := 80 * time.Millisecond
++	cCadence := Condition(t.Name()+"-cadence", "http://example.test", "")
++	var runs atomic.Int32
++	probeOnce := func() bool {
++		reused := false
++		ctx := WithProbeOptions(context.Background(), ProbeOptions{Interval: interval, Reused: &reused})
++		_, _ = Probe(ctx, "node-c", cCadence, func(context.Context) (uint16, error) {
++			runs.Add(1)
++			time.Sleep(30 * time.Millisecond)
++			return 30, nil
++		})
++		return reused
++	}
++	t0 := time.Now()
++	if probeOnce() {
++		t.Fatal("initial probe unexpectedly reused cache")
++	}
++	// Immediate read within the same interval reuses cache.
++	if !probeOnce() {
++		t.Fatal("same-round read did not reuse fresh probe")
++	}
++	// Wait until T0 + interval (note: completion was at T0 + 30ms, so time.Since(result.Time) is only ~50ms < 80ms!).
++	if wait := time.Until(t0.Add(interval + 2*time.Millisecond)); wait > 0 {
++		time.Sleep(wait)
++	}
++	if probeOnce() || runs.Load() != 2 {
++		t.Fatalf("fixed-cadence second tick was skipped due to completion timestamp drift: runs=%d", runs.Load())
++	}
++}
+diff -ruN r22/component/tls/reality.go r23/component/tls/reality.go
+--- r22/component/tls/reality.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/component/tls/reality.go	1970-01-01 08:00:00.000000000 +0800
+@@ -92,9 +92,17 @@
+ 	return e.Err
+ }
+ 
++type openBoxRetryableError interface {
++	OpenBoxShouldRetry() bool
++}
++
+ func ShouldRetryReality(err error) bool {
+ 	var realityErr *RealityVerificationError
+-	return errors.As(err, &realityErr) && realityErr.Retry
++	if errors.As(err, &realityErr) && realityErr.Retry {
++		return true
++	}
++	var retryable openBoxRetryableError
++	return errors.As(err, &retryable) && retryable.OpenBoxShouldRetry()
+ }
+ 
+ func realityMLKEMOptional(extensions []utls.TLSExtension) bool {
+diff -ruN r22/hub/route/groups.go r23/hub/route/groups.go
+--- r22/hub/route/groups.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/hub/route/groups.go	1970-01-01 08:00:00.000000000 +0800
+@@ -71,8 +71,8 @@
+ 		return
+ 	}
+ 	url := query.Get("url")
+-	timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 32)
+-	if err != nil {
++	timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 64)
++	if err != nil || timeout <= 0 || timeout > 60000 {
+ 		render.Status(r, http.StatusBadRequest)
+ 		render.JSON(w, r, ErrBadRequest)
+ 		return
+diff -ruN r22/hub/route/openbox_api.go r23/hub/route/openbox_api.go
+--- r22/hub/route/openbox_api.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/hub/route/openbox_api.go	1970-01-01 08:00:00.000000000 +0800
+@@ -25,14 +25,22 @@
+ 		ready, failure := listener.OpenBoxTunStatus()
+ 		render.JSON(w, r, render.M{"ready": ready, "error": failure})
+ 	})
++	r.Get("/recent-routes", func(w http.ResponseWriter, r *http.Request) {
++		render.JSON(w, r, render.M{"routes": tunnel.OpenBoxRecentRoutes()})
++	})
+ 	r.Post("/probes/snapshot", func(w http.ResponseWriter, r *http.Request) {
+ 		var q struct {
+-			Conditions []OB.ProbeCondition `json:"conditions"`
++			Conditions     []OB.ProbeCondition `json:"conditions"`
++			KeepAlive      bool                `json:"keepAlive"`
++			ProbeTimeoutMs int64               `json:"probeTimeoutMs"`
+ 		}
+ 		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20)).Decode(&q) != nil || len(q.Conditions) > 4096 {
+ 			http.Error(w, "invalid conditions", 400)
+ 			return
+ 		}
++		if q.ProbeTimeoutMs >= 1000 && q.ProbeTimeoutMs <= 60000 {
++			OB.SetDefaultProbeTimeout(time.Duration(q.ProbeTimeoutMs) * time.Millisecond)
++		}
+ 		render.JSON(w, r, OB.Snapshot(q.Conditions))
+ 	})
+ 	r.Put("/bandwidth", openboxBandwidthUpdate())
+diff -ruN r22/hub/route/openbox_api_test.go r23/hub/route/openbox_api_test.go
+--- r22/hub/route/openbox_api_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/hub/route/openbox_api_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,28 @@
++package route
++
++import (
++	"encoding/json"
++	"testing"
++
++	"github.com/metacubex/http"
++	"github.com/metacubex/http/httptest"
++)
++
++func TestOpenBoxRecentRoutesEndpoint(t *testing.T) {
++	handler := openboxRouter()
++	req := httptest.NewRequest(http.MethodGet, "/recent-routes", nil)
++	rec := httptest.NewRecorder()
++	handler.ServeHTTP(rec, req)
++	if rec.Code != http.StatusOK {
++		t.Fatalf("expected HTTP 200, got %d: %s", rec.Code, rec.Body.String())
++	}
++	var body struct {
++		Routes []map[string]any `json:"routes"`
++	}
++	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
++		t.Fatalf("unmarshal response: %v", err)
++	}
++	if body.Routes == nil {
++		t.Fatalf("expected non-nil routes slice")
++	}
++}
+diff -ruN r22/hub/route/openbox_bandwidth.go r23/hub/route/openbox_bandwidth.go
+--- r22/hub/route/openbox_bandwidth.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/hub/route/openbox_bandwidth.go	1970-01-01 08:00:00.000000000 +0800
+@@ -19,6 +19,7 @@
+ 	"slices"
+ 	"strconv"
+ 	"strings"
++	"sync/atomic"
+ 	"time"
+ )
+ 
+@@ -46,11 +47,13 @@
+ func openboxBandwidthUpdate() http.HandlerFunc {
+ 	return func(w http.ResponseWriter, r *http.Request) {
+ 		var q struct {
+-			Samples    map[string]openbox.BandwidthSample `json:"samples"`
+-			Aliases    map[string]string                  `json:"aliases"`
+-			Monitoring []openbox.ProbeCondition           `json:"monitoring"`
++			Samples        map[string]openbox.BandwidthSample `json:"samples"`
++			Failed         map[string]openbox.BandwidthSample `json:"failed"`
++			Aliases        map[string]string                  `json:"aliases"`
++			Monitoring     []openbox.ProbeCondition           `json:"monitoring"`
++			ProbeTimeoutMs int64                              `json:"probeTimeoutMs"`
+ 		}
+-		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20)).Decode(&q) != nil || len(q.Samples) > 4096 || len(q.Aliases) > 4096 || len(q.Monitoring) > 4096 {
++		if json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20)).Decode(&q) != nil || len(q.Samples) > 4096 || len(q.Failed) > 4096 || len(q.Aliases) > 4096 || len(q.Monitoring) > 4096 {
+ 			http.Error(w, "invalid samples", 400)
+ 			return
+ 		}
+@@ -85,18 +88,35 @@
+ 			}
+ 			safe[tag] = s
+ 		}
++		safeFailed := map[string]openbox.BandwidthSample{}
++		for tag, f := range q.Failed {
++			if !allowed[tag] {
++				continue
++			}
++			if f.At <= 0 || f.At > time.Now().Add(time.Minute).UnixMilli() || f.PeriodMs < 3600000 {
++				http.Error(w, "invalid failed measurement", 400)
++				return
++			}
++			safeFailed[tag] = openbox.BandwidthSample{At: f.At, PeriodMs: f.PeriodMs}
++		}
+ 		aliases := map[string]string{}
+ 		for tag, id := range q.Aliases {
+ 			if len(id) == 64 && allowed[tag] {
+ 				aliases[tag] = id
+ 			}
+ 		}
++		if q.ProbeTimeoutMs >= 1000 && q.ProbeTimeoutMs <= 60000 {
++			openbox.SetDefaultProbeTimeout(time.Duration(q.ProbeTimeoutMs) * time.Millisecond)
++		}
+ 		openbox.Bandwidth.SetMonitoring(q.Monitoring)
+-		openbox.Bandwidth.SetAliases(aliases)
+-		openbox.Bandwidth.Replace(safe)
+-		for _, o := range tunnel.Proxies() {
+-			if g, ok := o.Adapter().(interface{ ReselectBandwidth() }); ok {
+-				g.ReselectBandwidth()
++		aliasesChanged := openbox.Bandwidth.SetAliases(aliases)
++		samplesChanged := openbox.Bandwidth.Replace(safe)
++		failedChanged := openbox.Bandwidth.SetFailed(safeFailed)
++		if aliasesChanged || samplesChanged || failedChanged {
++			for _, o := range tunnel.Proxies() {
++				if g, ok := o.Adapter().(interface{ ReselectBandwidth() }); ok {
++					g.ReselectBandwidth()
++				}
+ 			}
+ 		}
+ 		render.JSON(w, r, map[string]any{"ok": true, "monitoringSupported": true})
+@@ -164,11 +184,19 @@
+ 			return
+ 		}
+ 		started := time.Now()
+-		timer := time.AfterFunc(5*time.Second, cancel)
++		var windowDone atomic.Bool
++		timer := time.AfterFunc(5*time.Second, func() {
++			windowDone.Store(true)
++			cancel()
++		})
+ 		defer timer.Stop()
+ 		n, readErr := readBandwidthBody(response.Body, q.MaxBytes)
+ 		elapsed := time.Since(started).Seconds()
+-		if n < 256000 || elapsed < 0.05 || readErr != nil && ctx.Err() == nil {
++		minBytes := int64(256000)
++		if windowDone.Load() {
++			minBytes = 1
++		}
++		if n < minBytes || elapsed < 0.05 || readErr != nil && ctx.Err() == nil {
+ 			http.Error(w, "insufficient bandwidth sample", 502)
+ 			return
+ 		}
+diff -ruN r22/transport/vmess/openbox_ech_fallback_test.go r23/transport/vmess/openbox_ech_fallback_test.go
+--- r22/transport/vmess/openbox_ech_fallback_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/transport/vmess/openbox_ech_fallback_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,387 @@
++package vmess
++
++import (
++	"bytes"
++	"context"
++	"crypto/ecdsa"
++	"crypto/elliptic"
++	"crypto/rand"
++	"crypto/x509"
++	"crypto/x509/pkix"
++	"errors"
++	"io"
++	"math/big"
++	"net"
++	"sync"
++	"sync/atomic"
++	"testing"
++	"time"
++
++	"github.com/metacubex/http"
++	"github.com/metacubex/mihomo/component/ech"
++	tlsC "github.com/metacubex/mihomo/component/tls"
++	"github.com/metacubex/tls"
++)
++
++func openBoxTestServer(t *testing.T, serverName string, failNext *atomic.Bool) (string, *tls.Config) {
++	t.Helper()
++	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tmpl := &x509.Certificate{
++		SerialNumber: big.NewInt(1),
++		Subject:      pkix.Name{CommonName: serverName},
++		DNSNames:     []string{serverName},
++		NotBefore:    time.Now().Add(-time.Hour),
++		NotAfter:     time.Now().Add(24 * time.Hour),
++		KeyUsage:     x509.KeyUsageKeyEncipherment | x509.KeyUsageDigitalSignature,
++		ExtKeyUsage:  []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
++	}
++	der, err := x509.CreateCertificate(rand.Reader, tmpl, tmpl, &priv.PublicKey, priv)
++	if err != nil {
++		t.Fatal(err)
++	}
++	srvCfg := &tls.Config{
++		Certificates: []tls.Certificate{{Certificate: [][]byte{der}, PrivateKey: priv}},
++	}
++
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = ln.Close() })
++	go func() {
++		for {
++			conn, err := ln.Accept()
++			if err != nil {
++				return
++			}
++			go func(c net.Conn) {
++				defer c.Close()
++				if failNext != nil && failNext.Swap(false) {
++					return
++				}
++				_ = c.SetDeadline(time.Now().Add(3 * time.Second))
++				tlsConn := tls.Server(c, srvCfg.Clone())
++				if err := tlsConn.HandshakeContext(context.Background()); err != nil {
++					return
++				}
++				_ = c.SetDeadline(time.Time{})
++				_, _ = io.Copy(io.Discard, tlsConn)
++			}(conn)
++		}
++	}()
++	return ln.Addr().String(), srvCfg
++}
++
++func openBoxTestWSServer(t *testing.T, serverName string) string {
++	t.Helper()
++	addr, srvCfg := openBoxTestServer(t, serverName, nil)
++	_ = addr
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Cleanup(func() { _ = ln.Close() })
++	go func() {
++		for {
++			conn, err := ln.Accept()
++			if err != nil {
++				return
++			}
++			go func(c net.Conn) {
++				defer c.Close()
++				_ = c.SetDeadline(time.Now().Add(3 * time.Second))
++				tlsConn := tls.Server(c, srvCfg.Clone())
++				if err := tlsConn.HandshakeContext(context.Background()); err != nil {
++					return
++				}
++				buf := make([]byte, 512)
++				n, err := tlsConn.Read(buf)
++				if err != nil || n == 0 {
++					return
++				}
++				if bytes.Contains(buf[:n], []byte("Upgrade: websocket")) {
++					_, _ = tlsConn.Write([]byte("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n\r\n"))
++				}
++			}(conn)
++		}
++	}()
++	return ln.Addr().String()
++}
++
++func openBoxDummyECHConfigList() []byte {
++	publicName := []byte("public.example.com")
++	var single bytes.Buffer
++	single.Write([]byte{0xfe, 0x0d}) // ECH version
++	// payload built explicitly to compute length
++	var inner bytes.Buffer
++	inner.WriteByte(1)                      // config_id
++	inner.Write([]byte{0x00, 0x20})         // X25519 KEM
++	inner.Write([]byte{0x00, 0x20})         // pk length = 32
++	inner.Write(bytes.Repeat([]byte{0x42}, 32))
++	inner.Write([]byte{0x00, 0x04, 0x00, 0x01, 0x00, 0x01}) // HKDF-SHA256 + AES-128-GCM
++	inner.WriteByte(64)                                      // max_name_len
++	inner.WriteByte(byte(len(publicName)))
++	inner.Write(publicName)
++	inner.Write([]byte{0x00, 0x00}) // extensions
++	single.WriteByte(byte(inner.Len() >> 8))
++	single.WriteByte(byte(inner.Len()))
++	single.Write(inner.Bytes())
++
++	var list bytes.Buffer
++	list.WriteByte(byte(single.Len() >> 8))
++	list.WriteByte(byte(single.Len()))
++	list.Write(single.Bytes())
++	return list.Bytes()
++}
++
++func TestOpenBoxMihomoECHDNSFailureZeroRedial(t *testing.T) {
++	oldCooldown := ech.OpenBoxDNSFailCooldown
++	ech.OpenBoxDNSFailCooldown = 5 * time.Second
++	defer func() { ech.OpenBoxDNSFailCooldown = oldCooldown }()
++
++	addr, _ := openBoxTestServer(t, "ech.example.test", nil)
++	wsAddr := openBoxTestWSServer(t, "ech.example.test")
++
++	var queries atomic.Int32
++	echCfg := &ech.Config{
++		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++			queries.Add(1)
++			return nil, errors.New("dns blocked")
++		},
++	}
++
++	for _, fp := range []string{"", "chrome"} {
++		raw, err := net.DialTimeout("tcp", addr, 3*time.Second)
++		if err != nil {
++			t.Fatal(err)
++		}
++		conn, err := StreamTLSConn(context.Background(), raw, &TLSConfig{
++			Host:              "ech.example.test",
++			SkipCertVerify:    true,
++			ClientFingerprint: fp,
++			ECH:               echCfg,
++		})
++		if err != nil {
++			_ = raw.Close()
++			t.Fatalf("fp=%q StreamTLSConn expected zero-redial plain TLS fallback, got %v", fp, err)
++		}
++		_ = conn.Close()
++	}
++
++	rawWS, err := net.DialTimeout("tcp", wsAddr, 3*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	wsConn, err := StreamWebsocketConn(context.Background(), rawWS, &WebsocketConfig{
++		Host:             "ech.example.test",
++		Port:             "443",
++		Path:             "/ws",
++		Headers:          http.Header{},
++		TLS:              true,
++		TLSConfig:        &tls.Config{ServerName: "ech.example.test", InsecureSkipVerify: true, NextProtos: []string{"http/1.1"}},
++		ECHConfig:        echCfg,
++		V2rayHttpUpgrade: true,
++	})
++	if err != nil {
++		_ = rawWS.Close()
++		t.Fatalf("StreamWebsocketConn expected zero-redial plain TLS fallback, got %v", err)
++	}
++	_ = wsConn.Close()
++
++	if got := queries.Load(); got != 1 {
++		t.Fatalf("expected 1 DNS query across cooldown window, got %d", got)
++	}
++}
++
++func TestOpenBoxMihomoECHHandshakeFailureMarksBypassAndRetryable(t *testing.T) {
++	addr, _ := openBoxTestServer(t, "ech.example.test", nil)
++	echList := openBoxDummyECHConfigList()
++	echCfg := &ech.Config{
++		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++			return echList, nil
++		},
++	}
++
++	for _, fp := range []string{"", "chrome"} {
++		echCfg.MarkBypass(false)
++		raw1, err := net.DialTimeout("tcp", addr, 3*time.Second)
++		if err != nil {
++			t.Fatal(err)
++		}
++		_, err = StreamTLSConn(context.Background(), raw1, &TLSConfig{
++			Host:              "ech.example.test",
++			SkipCertVerify:    true,
++			ClientFingerprint: fp,
++			ECH:               echCfg,
++		})
++		_ = raw1.Close()
++		if err == nil {
++			t.Fatalf("fp=%q expected initial ECH rejection against non-ECH server", fp)
++		}
++		if !echCfg.ShouldBypass() {
++			t.Fatalf("fp=%q expected bypass flag after ECH handshake rejection", fp)
++		}
++		if !tlsC.ShouldRetryReality(err) || !ech.ShouldRetryECH(err) {
++			t.Fatalf("fp=%q expected retryable ECH fallback error, got %T: %v", fp, err, err)
++		}
++
++		// Immediate retry succeeds cleanly over plain TLS without re-enabling ECH.
++		raw2, err := net.DialTimeout("tcp", addr, 3*time.Second)
++		if err != nil {
++			t.Fatal(err)
++		}
++		conn2, err := StreamTLSConn(context.Background(), raw2, &TLSConfig{
++			Host:              "ech.example.test",
++			SkipCertVerify:    true,
++			ClientFingerprint: fp,
++			ECH:               echCfg,
++		})
++		if err != nil {
++			_ = raw2.Close()
++			t.Fatalf("fp=%q retry after bypass failed: %v", fp, err)
++		}
++		_ = conn2.Close()
++	}
++}
++
++func TestOpenBoxMihomoECHBypassSelfHealing(t *testing.T) {
++	var failNext atomic.Bool
++	addr, _ := openBoxTestServer(t, "heal.example.test", &failNext)
++	var queries atomic.Int32
++	echCfg := &ech.Config{
++		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++			queries.Add(1)
++			return nil, errors.New("no ech")
++		},
++	}
++	echCfg.MarkBypass(true)
++	failNext.Store(true)
++
++	raw1, err := net.DialTimeout("tcp", addr, 3*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, err = StreamTLSConn(context.Background(), raw1, &TLSConfig{
++		Host:           "heal.example.test",
++		SkipCertVerify: true,
++		ECH:            echCfg,
++	})
++	_ = raw1.Close()
++	if err == nil {
++		t.Fatal("expected bypassed plain TLS failure when connection dropped")
++	}
++	if echCfg.ShouldBypass() {
++		t.Fatal("expected ShouldBypass() to reset after bypassed handshake failure")
++	}
++	if !tlsC.ShouldRetryReality(err) {
++		t.Fatalf("expected self-heal error to trigger outbound retry, got %v", err)
++	}
++
++	raw2, err := net.DialTimeout("tcp", addr, 3*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	conn2, err := StreamTLSConn(context.Background(), raw2, &TLSConfig{
++		Host:           "heal.example.test",
++		SkipCertVerify: true,
++		ECH:            echCfg,
++	})
++	if err != nil {
++		_ = raw2.Close()
++		t.Fatalf("expected recovered connection after self-heal, got %v", err)
++	}
++	_ = conn2.Close()
++	if got := queries.Load(); got != 1 {
++		t.Fatalf("expected self-heal retry to invoke ECH DNS lookup once, got %d", got)
++	}
++}
++
++func TestOpenBoxMihomoECHWebsocketSharedTLSConfigNotMutated(t *testing.T) {
++	wsAddr := openBoxTestWSServer(t, "ech.example.test")
++	echList := openBoxDummyECHConfigList()
++	sharedTLS := &tls.Config{ServerName: "ech.example.test", InsecureSkipVerify: true, NextProtos: []string{"http/1.1"}}
++	echCfg := &ech.Config{
++		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++			return echList, nil
++		},
++	}
++
++	raw1, err := net.DialTimeout("tcp", wsAddr, 3*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, err = StreamWebsocketConn(context.Background(), raw1, &WebsocketConfig{
++		Host:             "ech.example.test",
++		Port:             "443",
++		Path:             "/ws",
++		Headers:          http.Header{},
++		TLS:              true,
++		TLSConfig:        sharedTLS,
++		ECHConfig:        echCfg,
++		V2rayHttpUpgrade: true,
++	})
++	_ = raw1.Close()
++	if err == nil {
++		t.Fatal("expected first WS handshake with dummy ECH to fail against non-ECH server")
++	}
++	if len(sharedTLS.EncryptedClientHelloConfigList) != 0 {
++		t.Fatal("expected shared WebsocketConfig.TLSConfig not to be mutated by ECH handler")
++	}
++
++	raw2, err := net.DialTimeout("tcp", wsAddr, 3*time.Second)
++	if err != nil {
++		t.Fatal(err)
++	}
++	conn2, err := StreamWebsocketConn(context.Background(), raw2, &WebsocketConfig{
++		Host:             "ech.example.test",
++		Port:             "443",
++		Path:             "/ws",
++		Headers:          http.Header{},
++		TLS:              true,
++		TLSConfig:        sharedTLS,
++		ECHConfig:        echCfg,
++		V2rayHttpUpgrade: true,
++	})
++	if err != nil {
++		_ = raw2.Close()
++		t.Fatalf("expected second WS handshake after bypass to succeed, got %v", err)
++	}
++	_ = conn2.Close()
++}
++
++func TestOpenBoxMihomoECHConcurrentRace(t *testing.T) {
++	addr, _ := openBoxTestServer(t, "race.example.test", nil)
++	echCfg := &ech.Config{
++		GetEncryptedClientHelloConfigList: func(ctx context.Context, serverName string) ([]byte, error) {
++			return nil, errors.New("dns blocked")
++		},
++	}
++	var wg sync.WaitGroup
++	for i := 0; i < 8; i++ {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			raw, err := net.DialTimeout("tcp", addr, 3*time.Second)
++			if err != nil {
++				t.Errorf("dial failed: %v", err)
++				return
++			}
++			conn, err := StreamTLSConn(context.Background(), raw, &TLSConfig{
++				Host:              "race.example.test",
++				SkipCertVerify:    true,
++				ClientFingerprint: "chrome",
++				ECH:               echCfg,
++			})
++			if err != nil {
++				_ = raw.Close()
++				t.Errorf("StreamTLSConn failed: %v", err)
++				return
++			}
++			_ = conn.Close()
++		}()
++	}
++	wg.Wait()
++}
+diff -ruN r22/transport/vmess/tls.go r23/transport/vmess/tls.go
+--- r22/transport/vmess/tls.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/transport/vmess/tls.go	1970-01-01 08:00:00.000000000 +0800
+@@ -125,7 +125,8 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if len(tlsConfig.EncryptedClientHelloConfigList) > 0 {
++		usedECH := len(tlsConfig.EncryptedClientHelloConfigList) > 0
++		if usedECH {
+ 			clientFingerprint = tlsC.ECHSafeFingerprint(clientFingerprint)
+ 		}
+ 		tlsConn := tlsC.UClient(conn, tlsConfig, clientFingerprint)
+@@ -134,7 +135,7 @@
+ 		}
+ 		err = tlsConn.HandshakeContext(ctx)
+ 		if err != nil {
+-			return nil, err
++			return nil, cfg.ECH.HandleHandshakeError(ctx, usedECH, err)
+ 		}
+ 		return tlsConn, nil
+ 	}
+@@ -146,9 +147,13 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	usedECH := len(tlsConfig.EncryptedClientHelloConfigList) > 0
+ 
+ 	tlsConn := tls.Client(conn, tlsConfig)
+ 
+ 	err = tlsConn.HandshakeContext(ctx)
+-	return tlsConn, err
++	if err != nil {
++		return nil, cfg.ECH.HandleHandshakeError(ctx, usedECH, err)
++	}
++	return tlsConn, nil
+ }
+diff -ruN r22/transport/vmess/websocket.go r23/transport/vmess/websocket.go
+--- r22/transport/vmess/websocket.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/transport/vmess/websocket.go	1970-01-01 08:00:00.000000000 +0800
+@@ -357,9 +357,10 @@
+ 		config := c.TLSConfig
+ 		if config == nil { // The config cannot be nil
+ 			config = &tls.Config{NextProtos: []string{"http/1.1"}}
++		} else {
++			config = config.Clone()
+ 		}
+ 		if config.ServerName == "" && !config.InsecureSkipVerify { // users must set either ServerName or InsecureSkipVerify in the config.
+-			config = config.Clone()
+ 			config.ServerName = c.Host
+ 		}
+ 
+@@ -378,7 +379,8 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			if len(tlsConfig.EncryptedClientHelloConfigList) > 0 {
++			usedECH := len(tlsConfig.EncryptedClientHelloConfigList) > 0
++			if usedECH {
+ 				clientFingerprint = tlsC.ECHSafeFingerprint(clientFingerprint)
+ 			}
+ 			tlsConn := tlsC.UClient(conn, tlsConfig, clientFingerprint)
+@@ -387,7 +389,7 @@
+ 			}
+ 			err = tlsConn.HandshakeContext(ctx)
+ 			if err != nil {
+-				return nil, err
++				return nil, c.ECHConfig.HandleHandshakeError(ctx, usedECH, err)
+ 			}
+ 			conn = tlsConn
+ 		} else {
+@@ -395,10 +397,11 @@
+ 			if err != nil {
+ 				return nil, err
+ 			}
++			usedECH := len(config.EncryptedClientHelloConfigList) > 0
+ 			tlsConn := tls.Client(conn, config)
+ 			err = tlsConn.HandshakeContext(ctx)
+ 			if err != nil {
+-				return nil, err
++				return nil, c.ECHConfig.HandleHandshakeError(ctx, usedECH, err)
+ 			}
+ 			conn = tlsConn
+ 		}
+diff -ruN r22/tunnel/openbox_recent_routes.go r23/tunnel/openbox_recent_routes.go
+--- r22/tunnel/openbox_recent_routes.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/tunnel/openbox_recent_routes.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,266 @@
++package tunnel
++
++import (
++	"net/netip"
++	"strconv"
++	"sync"
++	"time"
++
++	"github.com/gofrs/uuid/v5"
++	C "github.com/metacubex/mihomo/constant"
++)
++
++const (
++	openBoxRecentRoutesLimit = 256
++	openBoxRecentRouteMaxAge = 2 * time.Minute
++)
++
++// OpenBoxRecentRouteMetadata mirrors statistic.TrackerInfo's metadata fields
++// while preserving the original destination IP before FakeIP host mapping clears DstIP.
++type OpenBoxRecentRouteMetadata struct {
++	NetWork     string   `json:"network"`
++	Type        string   `json:"type"`
++	SrcIP       string   `json:"sourceIP"`
++	DstIP       string   `json:"destinationIP"`
++	OriginDstIP string   `json:"originDestinationIP,omitempty"`
++	SrcPort     string   `json:"sourcePort"`
++	DstPort     string   `json:"destinationPort"`
++	InIP        string   `json:"inboundIP"`
++	InPort      string   `json:"inboundPort"`
++	InName      string   `json:"inboundName"`
++	Host        string   `json:"host"`
++	DNSMode     string   `json:"dnsMode"`
++	RemoteDst   string   `json:"remoteDestination"`
++	ProxyHops   []string `json:"proxyHops,omitempty"`
++}
++
++// OpenBoxRecentRoute records a routed connection decision immediately after
++// resolveMetadata selects an outbound, without inserting transient/pending/failed
++// entries into statistic.DefaultManager (/connections).
++type OpenBoxRecentRoute struct {
++	ID          string                     `json:"id"`
++	Metadata    OpenBoxRecentRouteMetadata `json:"metadata"`
++	Start       time.Time                  `json:"start"`
++	Chains      []string                   `json:"chains"`
++	Rule        string                     `json:"rule"`
++	RulePayload string                     `json:"rulePayload"`
++	DialState   string                     `json:"dialState"`
++	DialMs      int64                      `json:"dialMs"`
++	DialError   string                     `json:"dialError,omitempty"`
++}
++
++type openBoxRecentRouteSlot struct {
++	entry    OpenBoxRecentRoute
++	rejected bool
++}
++
++type openBoxRecentRouteRing struct {
++	mu    sync.RWMutex
++	slots [openBoxRecentRoutesLimit]*openBoxRecentRouteSlot
++	next  int
++	count int
++}
++
++var defaultOpenBoxRecentRoutes openBoxRecentRouteRing
++
++type openBoxRecentRouteHandle struct {
++	ring *openBoxRecentRouteRing
++	slot *openBoxRecentRouteSlot
++}
++
++func openBoxAddrString(ip netip.Addr) string {
++	if !ip.IsValid() {
++		return ""
++	}
++	return ip.Unmap().String()
++}
++
++func unwrapOpenBoxChains(proxy C.Proxy, metadata *C.Metadata) ([]string, bool) {
++	if proxy == nil {
++		return nil, false
++	}
++	var forward []string
++	rejected := false
++	seen := make(map[string]struct{}, 8)
++	cur := proxy
++	for range 16 {
++		if cur == nil {
++			break
++		}
++		name := cur.Name()
++		if name != "" {
++			if _, dup := seen[name]; dup {
++				break
++			}
++			seen[name] = struct{}{}
++			forward = append(forward, name)
++		}
++		if tp := cur.Type(); tp == C.Reject || tp == C.RejectDrop {
++			rejected = true
++		}
++		next := cur.Unwrap(metadata, false)
++		if next == nil || next == cur {
++			break
++		}
++		cur = next
++	}
++	chains := make([]string, len(forward))
++	for i := range forward {
++		chains[i] = forward[len(forward)-1-i]
++	}
++	return chains, rejected
++}
++
++func isOpenBoxRejectChain(chains []string) bool {
++	if len(chains) == 0 {
++		return false
++	}
++	configMux.RLock()
++	active := proxies
++	rejectAlias := builtinName("REJECT")
++	rejectDropAlias := builtinName("REJECT-DROP")
++	configMux.RUnlock()
++	for _, name := range chains {
++		if name == "REJECT" || name == "REJECT-DROP" || name == rejectAlias || name == rejectDropAlias {
++			return true
++		}
++		if p := active[name]; p != nil {
++			if tp := p.Type(); tp == C.Reject || tp == C.RejectDrop {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func beginOpenBoxRecentRoute(id uuid.UUID, metadata *C.Metadata, originDstIP netip.Addr, proxy C.Proxy, rule C.Rule) openBoxRecentRouteHandle {
++	return defaultOpenBoxRecentRoutes.begin(time.Now(), id, metadata, originDstIP, proxy, rule)
++}
++
++func (r *openBoxRecentRouteRing) begin(now time.Time, id uuid.UUID, metadata *C.Metadata, originDstIP netip.Addr, proxy C.Proxy, rule C.Rule) openBoxRecentRouteHandle {
++	if r == nil || metadata == nil || metadata.Type == C.INNER {
++		return openBoxRecentRouteHandle{}
++	}
++	chains, rejected := unwrapOpenBoxChains(proxy, metadata)
++	if chains == nil {
++		chains = []string{}
++	}
++	ruleType := ""
++	rulePayload := ""
++	if rule != nil {
++		ruleType = rule.RuleType().String()
++		rulePayload = rule.Payload()
++	}
++	idStr := ""
++	if id != uuid.Nil {
++		idStr = id.String()
++	}
++	slot := &openBoxRecentRouteSlot{
++		rejected: rejected,
++		entry: OpenBoxRecentRoute{
++			ID: idStr,
++			Metadata: OpenBoxRecentRouteMetadata{
++				NetWork:     metadata.NetWork.String(),
++				Type:        metadata.Type.String(),
++				SrcIP:       openBoxAddrString(metadata.SrcIP),
++				DstIP:       openBoxAddrString(metadata.DstIP),
++				OriginDstIP: openBoxAddrString(originDstIP),
++				SrcPort:     strconv.FormatUint(uint64(metadata.SrcPort), 10),
++				DstPort:     strconv.FormatUint(uint64(metadata.DstPort), 10),
++				InIP:        openBoxAddrString(metadata.InIP),
++				InPort:      strconv.FormatUint(uint64(metadata.InPort), 10),
++				InName:      metadata.InName,
++				Host:        metadata.Host,
++				DNSMode:     metadata.DNSMode.String(),
++				RemoteDst:   metadata.RemoteDst,
++			},
++			Start:       now,
++			Chains:      chains,
++			Rule:        ruleType,
++			RulePayload: rulePayload,
++			DialState:   "dialing",
++		},
++	}
++	r.mu.Lock()
++	r.slots[r.next] = slot
++	r.next = (r.next + 1) % openBoxRecentRoutesLimit
++	if r.count < openBoxRecentRoutesLimit {
++		r.count++
++	}
++	r.mu.Unlock()
++	return openBoxRecentRouteHandle{ring: r, slot: slot}
++}
++
++func (h openBoxRecentRouteHandle) finish(elapsed time.Duration, conn C.Connection, metadata, dialMetadata *C.Metadata, err error) {
++	if h.ring == nil || h.slot == nil {
++		return
++	}
++	ms := elapsed.Milliseconds()
++	if ms < 0 {
++		ms = 0
++	}
++	var connChains []string
++	var remoteDst string
++	if conn != nil {
++		connChains = append([]string(nil), conn.Chains()...)
++		remoteDst = conn.RemoteDestination()
++	}
++	var proxyHops []string
++	if metadata != nil && len(metadata.ProxyHops) > 0 {
++		proxyHops = append([]string(nil), metadata.ProxyHops...)
++	}
++	rejected := err == nil && (h.slot.rejected || isOpenBoxRejectChain(connChains))
++
++	h.ring.mu.Lock()
++	defer h.ring.mu.Unlock()
++	h.slot.entry.DialMs = ms
++	if dialMetadata != nil && h.slot.entry.Metadata.DstIP == "" && dialMetadata.DstIP.IsValid() {
++		h.slot.entry.Metadata.DstIP = openBoxAddrString(dialMetadata.DstIP)
++	}
++	if remoteDst != "" {
++		h.slot.entry.Metadata.RemoteDst = remoteDst
++	}
++	if len(proxyHops) > 0 {
++		h.slot.entry.Metadata.ProxyHops = proxyHops
++	}
++	if len(connChains) > 0 {
++		h.slot.entry.Chains = connChains
++	}
++	switch {
++	case err != nil:
++		h.slot.entry.DialState = "failed"
++		h.slot.entry.DialError = err.Error()
++	case rejected:
++		h.slot.entry.DialState = "rejected"
++	default:
++		h.slot.entry.DialState = "established"
++	}
++}
++
++func (r *openBoxRecentRouteRing) snapshot(now time.Time) []OpenBoxRecentRoute {
++	r.mu.RLock()
++	defer r.mu.RUnlock()
++	out := make([]OpenBoxRecentRoute, 0, r.count)
++	for i := range r.count {
++		idx := (r.next - 1 - i + openBoxRecentRoutesLimit) % openBoxRecentRoutesLimit
++		slot := r.slots[idx]
++		if slot == nil {
++			continue
++		}
++		if now.Sub(slot.entry.Start) > openBoxRecentRouteMaxAge {
++			continue
++		}
++		cp := slot.entry
++		cp.Chains = append([]string(nil), slot.entry.Chains...)
++		if len(slot.entry.Metadata.ProxyHops) > 0 {
++			cp.Metadata.ProxyHops = append([]string(nil), slot.entry.Metadata.ProxyHops...)
++		}
++		out = append(out, cp)
++	}
++	return out
++}
++
++// OpenBoxRecentRoutes returns recent route-matched connections newest-first.
++func OpenBoxRecentRoutes() []OpenBoxRecentRoute {
++	return defaultOpenBoxRecentRoutes.snapshot(time.Now())
++}
+diff -ruN r22/tunnel/openbox_recent_routes_test.go r23/tunnel/openbox_recent_routes_test.go
+--- r22/tunnel/openbox_recent_routes_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/tunnel/openbox_recent_routes_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,180 @@
++package tunnel
++
++import (
++	"context"
++	"errors"
++	"net/netip"
++	"strconv"
++	"testing"
++	"time"
++
++	"github.com/gofrs/uuid/v5"
++	C "github.com/metacubex/mihomo/constant"
++)
++
++type stubRecentRule struct {
++	tp      C.RuleType
++	payload string
++	adapter string
++}
++
++func (r stubRecentRule) RuleType() C.RuleType { return r.tp }
++func (r stubRecentRule) Match(*C.Metadata, C.RuleMatchHelper) (bool, string) {
++	return true, r.adapter
++}
++func (r stubRecentRule) Adapter() string      { return r.adapter }
++func (r stubRecentRule) Payload() string      { return r.payload }
++func (r stubRecentRule) ShouldResolveIP() bool { return false }
++func (r stubRecentRule) ShouldFindProcess() bool {
++	return false
++}
++func (r stubRecentRule) ProviderNames() []string { return nil }
++
++type stubRecentProxy struct {
++	C.Proxy
++	name string
++	tp   C.AdapterType
++	next C.Proxy
++}
++
++func (p *stubRecentProxy) Name() string                      { return p.name }
++func (p *stubRecentProxy) Type() C.AdapterType               { return p.tp }
++func (p *stubRecentProxy) Unwrap(*C.Metadata, bool) C.Proxy  { return p.next }
++func (p *stubRecentProxy) DialContext(context.Context, *C.Metadata) (C.Conn, error) {
++	return nil, nil
++}
++
++type stubRecentConn struct {
++	chains    C.Chain
++	remoteDst string
++}
++
++func (c stubRecentConn) Chains() C.Chain                 { return c.chains }
++func (c stubRecentConn) ProviderChains() C.Chain         { return nil }
++func (c stubRecentConn) AppendToChains(C.ProxyAdapter)   {}
++func (c stubRecentConn) RemoteDestination() string       { return c.remoteDst }
++
++func TestOpenBoxRecentRoutesUnwrapLifecycleAndRingBounds(t *testing.T) {
++	var ring openBoxRecentRouteRing
++	now := time.Now()
++
++	direct := &stubRecentProxy{name: "__openbox_builtin_DIRECT", tp: C.Direct}
++	reject := &stubRecentProxy{name: "__openbox_builtin_REJECT", tp: C.Reject}
++	groupProxy := &stubRecentProxy{name: "国外", tp: C.Selector, next: direct}
++
++	// 1. INNER connections must not enter the recent routes buffer.
++	innerMeta := &C.Metadata{
++		NetWork: C.TCP,
++		Type:    C.INNER,
++		SrcIP:   netip.MustParseAddr("127.0.0.1"),
++		DstIP:   netip.MustParseAddr("1.1.1.1"),
++		SrcPort: 10000,
++		DstPort: 443,
++	}
++	ring.begin(now, uuid.Nil, innerMeta, innerMeta.DstIP, groupProxy, nil)
++	if got := ring.snapshot(now); len(got) != 0 {
++		t.Fatalf("expected INNER metadata to be ignored, got %d", len(got))
++	}
++
++	// 2. FakeIP cleared DstIP preserves OriginDstIP and unwraps chains immediately in "dialing" state.
++	id1, _ := uuid.NewV4()
++	fakeOrig := netip.MustParseAddr("198.18.0.42")
++	meta1 := &C.Metadata{
++		NetWork: C.TCP,
++		Type:    C.REDIR,
++		SrcIP:   netip.MustParseAddr("10.0.0.160"),
++		DstIP:   netip.Addr{}, // cleared by preHandleMetadata for FakeIP
++		SrcPort: 51234,
++		DstPort: 443,
++		Host:    "example.com",
++		DNSMode: C.DNSFakeIP,
++	}
++	rule1 := stubRecentRule{tp: C.DomainSuffix, payload: "example.com", adapter: "国外"}
++	h1 := ring.begin(now, id1, meta1, fakeOrig, groupProxy, rule1)
++	snap := ring.snapshot(now)
++	if len(snap) != 1 {
++		t.Fatalf("expected 1 entry, got %d", len(snap))
++	}
++	if snap[0].DialState != "dialing" {
++		t.Fatalf("expected dialing state, got %q", snap[0].DialState)
++	}
++	if snap[0].Metadata.DstIP != "" || snap[0].Metadata.OriginDstIP != "198.18.0.42" {
++		t.Fatalf("unexpected FakeIP dst metadata: %+v", snap[0].Metadata)
++	}
++	if len(snap[0].Chains) != 2 || snap[0].Chains[0] != "__openbox_builtin_DIRECT" || snap[0].Chains[1] != "国外" {
++		t.Fatalf("unexpected unwrapped chains: %v", snap[0].Chains)
++	}
++
++	// Transition to failed state.
++	h1.finish(412*time.Millisecond, nil, meta1, meta1, errors.New("dial tcp: i/o timeout"))
++	snap = ring.snapshot(now)
++	if snap[0].DialState != "failed" || snap[0].DialMs != 412 || snap[0].DialError != "dial tcp: i/o timeout" {
++		t.Fatalf("unexpected failed entry: %+v", snap[0])
++	}
++
++	// 3. Reject leaf marks dialState="rejected" even when DialContext returns nil error.
++	groupReject := &stubRecentProxy{name: "国外", tp: C.Selector, next: reject}
++	id2, _ := uuid.NewV4()
++	meta2 := &C.Metadata{
++		NetWork: C.TCP,
++		Type:    C.HTTP,
++		SrcIP:   netip.MustParseAddr("127.0.0.1"),
++		DstIP:   netip.MustParseAddr("2001:4860:4860::8888"),
++		SrcPort: 52000,
++		DstPort: 443,
++	}
++	h2 := ring.begin(now.Add(time.Millisecond), id2, meta2, meta2.DstIP, groupReject, stubRecentRule{tp: C.IPCIDR, payload: "::/0", adapter: reject.Name()})
++	h2.finish(2*time.Millisecond, stubRecentConn{chains: C.Chain{reject.Name(), "国外"}}, meta2, meta2, nil)
++	snap = ring.snapshot(now.Add(2 * time.Millisecond))
++	if len(snap) != 2 || snap[0].ID != id2.String() || snap[0].DialState != "rejected" {
++		t.Fatalf("expected newest entry rejected, got %+v", snap[0])
++	}
++
++	// 4. Established connection records runtime chains, proxyHops, and remoteDestination.
++	id3, _ := uuid.NewV4()
++	meta3 := meta1.Clone()
++	h3 := ring.begin(now.Add(3*time.Millisecond), id3, meta3, fakeOrig, direct, rule1)
++	meta3.ProxyHops = C.Chain{"Relay-JP"}
++	dialedMeta := meta3.Clone()
++	dialedMeta.DstIP = netip.MustParseAddr("93.184.216.34")
++	h3.finish(85*time.Millisecond, stubRecentConn{
++		chains:    C.Chain{"HK-01", "香港自动", "国外"},
++		remoteDst: "93.184.216.34",
++	}, meta3, dialedMeta, nil)
++	snap = ring.snapshot(now.Add(4 * time.Millisecond))
++	if snap[0].DialState != "established" || snap[0].DialMs != 85 || snap[0].Metadata.DstIP != "93.184.216.34" || snap[0].Metadata.RemoteDst != "93.184.216.34" {
++		t.Fatalf("unexpected established entry: %+v", snap[0])
++	}
++	if len(snap[0].Metadata.ProxyHops) != 1 || snap[0].Metadata.ProxyHops[0] != "Relay-JP" {
++		t.Fatalf("unexpected proxyHops: %v", snap[0].Metadata.ProxyHops)
++	}
++	if len(snap[0].Chains) != 3 || snap[0].Chains[0] != "HK-01" || snap[0].Chains[2] != "国外" {
++		t.Fatalf("unexpected runtime chains: %v", snap[0].Chains)
++	}
++
++	// 5. Ring wrap-around & TTL expiration.
++	base := now.Add(10 * time.Second)
++	for i := range openBoxRecentRoutesLimit + 20 {
++		m := &C.Metadata{
++			NetWork: C.TCP,
++			Type:    C.REDIR,
++			SrcIP:   netip.MustParseAddr("10.0.0.160"),
++			DstIP:   netip.MustParseAddr("8.8.8.8"),
++			SrcPort: uint16(30000 + i),
++			DstPort: 443,
++		}
++		ring.begin(base.Add(time.Duration(i)*time.Millisecond), uuid.Nil, m, m.DstIP, direct, nil)
++	}
++	wrapped := ring.snapshot(base.Add(time.Second))
++	if len(wrapped) != openBoxRecentRoutesLimit {
++		t.Fatalf("expected %d entries after wrap, got %d", openBoxRecentRoutesLimit, len(wrapped))
++	}
++	lastPort := strconv.Itoa(30000 + openBoxRecentRoutesLimit + 19)
++	if wrapped[0].Metadata.SrcPort != lastPort {
++		t.Fatalf("expected newest srcPort %s, got %s", lastPort, wrapped[0].Metadata.SrcPort)
++	}
++	expired := ring.snapshot(base.Add(openBoxRecentRouteMaxAge + time.Minute))
++	if len(expired) != 0 {
++		t.Fatalf("expected expired entries to be filtered out, got %d", len(expired))
++	}
++}
+diff -ruN r22/tunnel/tunnel.go r23/tunnel/tunnel.go
+--- r22/tunnel/tunnel.go	1970-01-01 08:00:00.000000000 +0800
++++ r23/tunnel/tunnel.go	1970-01-01 08:00:00.000000000 +0800
+@@ -475,6 +475,7 @@
+ 				return nil, nil, err
+ 			}
+ 
++			originDstIP := metadata.DstIP
+ 			_ = preHandleMetadata(metadata) // error was pre-checked
+ 
+ 			proxy, rule, err := resolveMetadata(metadata)
+@@ -483,8 +484,11 @@
+ 				return nil, nil, err
+ 			}
+ 
++			connID := utils.NewUUIDV4()
++			recentRoute := beginOpenBoxRecentRoute(connID, metadata, originDstIP, proxy, rule)
++			dialStart := time.Now()
+ 			dialMetadata := metadata.Pure()
+-			ctx, cancel := context.WithTimeout(icontext.WithOpenBoxConnectionOrigin(context.Background(), utils.NewUUIDV4(), metadata), C.DefaultUDPTimeout)
++			ctx, cancel := context.WithTimeout(icontext.WithOpenBoxConnectionOrigin(context.Background(), connID, metadata), C.DefaultUDPTimeout)
+ 			defer cancel()
+ 			rawPc, err := retry(ctx, func(ctx context.Context) (C.PacketConn, error) {
+ 				ctx, path := icontext.NewOpenBoxProxyPath(ctx)
+@@ -496,6 +500,7 @@
+ 			}, func(err error) {
+ 				logMetadataErr(metadata, rule, proxy, err)
+ 			})
++			recentRoute.finish(time.Since(dialStart), rawPc, metadata, dialMetadata, err)
+ 			if err != nil {
+ 				return nil, nil, err
+ 			}
+@@ -540,6 +545,7 @@
+ 		return
+ 	}
+ 	fixMetadata(metadata) // fix some metadata not set via metadata.SetRemoteAddr or metadata.SetRemoteAddress
++	originDstIP := metadata.DstIP
+ 
+ 	preHandleFailed := false
+ 	if err := preHandleMetadata(metadata); err != nil {
+@@ -596,6 +602,8 @@
+ 	var peekBytes []byte
+ 	var peekLen int
+ 
++	recentRoute := beginOpenBoxRecentRoute(connCtx.ID(), metadata, originDstIP, proxy, rule)
++	dialStart := time.Now()
+ 	ctx, cancel := context.WithTimeout(icontext.WithOpenBoxConnectionOrigin(context.Background(), connCtx.ID(), metadata), C.DefaultTCPTimeout)
+ 	defer cancel()
+ 	remoteConn, err := retry(ctx, func(ctx context.Context) (remoteConn C.Conn, err error) {
+@@ -638,6 +646,7 @@
+ 	}, func(err error) {
+ 		logMetadataErr(metadata, rule, proxy, err)
+ 	})
++	recentRoute.finish(time.Since(dialStart), remoteConn, metadata, dialMetadata, err)
+ 	if err != nil {
+ 		return
+ 	}

@@ -1,0 +1,58 @@
+--- a/common/domain/matcher.go
++++ b/common/domain/matcher.go
+@@ -3,6 +3,7 @@
+ import (
+ 	"slices"
+ 	"sort"
++	"runtime"
+ 	"unicode/utf8"
+ 
+ 	"github.com/sagernet/sing/common/varbin"
+@@ -15,6 +16,7 @@
+ 
+ type Matcher struct {
+ 	set *succinctSet
++	mapped []byte
+ }
+ 
+ func NewMatcher(domains []string, domainSuffix []string, generateLegacy bool) *Matcher {
+@@ -47,7 +49,7 @@
+ 	}
+ 	sort.Strings(domainList)
+ 	domainList = slices.Compact(domainList)
+-	return &Matcher{newSuccinctSet(domainList)}
++	return &Matcher{set: newSuccinctSet(domainList)}
+ }
+ 
+ func ReadMatcher(reader varbin.Reader) (*Matcher, error) {
+@@ -55,15 +57,19 @@
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return &Matcher{set}, nil
++	return &Matcher{set:set}, nil
+ }
+ 
+ func (m *Matcher) Write(writer varbin.Writer) error {
+-	return m.set.Write(writer)
++	err:=m.set.Write(writer)
++	runtime.KeepAlive(m)
++	return err
+ }
+ 
+ func (m *Matcher) Match(domain string) bool {
+-	return m.has(reverseDomain(domain))
++	result:=m.has(reverseDomain(domain))
++	runtime.KeepAlive(m)
++	return result
+ }
+ 
+ func (m *Matcher) has(key string) bool {
+@@ -107,6 +113,7 @@
+ }
+ 
+ func (m *Matcher) Dump() (domainList []string, prefixList []string) {
++	defer runtime.KeepAlive(m)
+ 	domainMap := make(map[string]bool)
+ 	prefixMap := make(map[string]bool)
+ 	for _, key := range m.set.keys() {

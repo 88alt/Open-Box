@@ -1,0 +1,1211 @@
+diff -ruN r16/adapter/adapter.go r17/adapter/adapter.go
+--- r16/adapter/adapter.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/adapter.go	1970-01-01 08:00:00.000000000 +0800
+@@ -233,6 +233,18 @@
+ 		return
+ 	}
+ 
++	// Match Open-Box sing-box (common/urltest/urltest.go): exclude proxy dial/TLS/transport
++	// setup from reported delay for proxy outbounds, while keeping dial time for DIRECT.
++	isDirect := p.Type() == C.Direct
++	if !isDirect {
++		if unwrapped := p.Unwrap(&addr, false); unwrapped != nil && unwrapped.Type() == C.Direct {
++			isDirect = true
++		}
++	}
++	if !isDirect {
++		start = time.Now()
++	}
++
+ 	transport := &http.Transport{
+ 		DialContext: func(context.Context, string, string) (net.Conn, error) {
+ 			return instance, nil
+diff -ruN r16/adapter/openbox_urltest_test.go r17/adapter/openbox_urltest_test.go
+--- r16/adapter/openbox_urltest_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/openbox_urltest_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,74 @@
++package adapter
++
++import (
++	"context"
++	"net"
++	stdhttp "net/http"
++	"net/http/httptest"
++	"testing"
++	"time"
++
++	"github.com/metacubex/mihomo/adapter/outbound"
++	OB "github.com/metacubex/mihomo/component/openbox"
++	C "github.com/metacubex/mihomo/constant"
++)
++
++type slowDialAdapter struct {
++	*outbound.Base
++	dialDelay time.Duration
++}
++
++func (a *slowDialAdapter) DialContext(ctx context.Context, metadata *C.Metadata) (C.Conn, error) {
++	select {
++	case <-time.After(a.dialDelay):
++	case <-ctx.Done():
++		return nil, ctx.Err()
++	}
++	conn, err := (&net.Dialer{}).DialContext(ctx, "tcp", metadata.RemoteAddress())
++	if err != nil {
++		return nil, err
++	}
++	return outbound.NewConn(conn, a), nil
++}
++
++// TestOpenBoxURLTestExcludesProxyDialLatency verifies that proxy URLTest delay
++// matches Open-Box sing-box semantics by excluding proxy dial/handshake time,
++// while DIRECT keeps full connection latency.
++func TestOpenBoxURLTestExcludesProxyDialLatency(t *testing.T) {
++	prevSpacing := OB.ProbeSpacing
++	OB.ProbeSpacing = 0
++	defer func() { OB.ProbeSpacing = prevSpacing }()
++
++	srv := httptest.NewServer(stdhttp.HandlerFunc(func(w stdhttp.ResponseWriter, r *stdhttp.Request) {
++		time.Sleep(15 * time.Millisecond)
++		w.WriteHeader(stdhttp.StatusNoContent)
++	}))
++	defer srv.Close()
++
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++
++	proxy := NewProxy(&slowDialAdapter{
++		Base:      outbound.NewBase(outbound.BaseOption{Name: "slow-dial-proxy", Type: C.Vless}),
++		dialDelay: 200 * time.Millisecond,
++	})
++	delay, err := proxy.URLTest(ctx, srv.URL, nil)
++	if err != nil {
++		t.Fatalf("proxy URLTest failed: %v", err)
++	}
++	if delay >= 150 {
++		t.Fatalf("proxy URLTest included 200ms dial delay: got %dms", delay)
++	}
++
++	direct := NewProxy(&slowDialAdapter{
++		Base:      outbound.NewBase(outbound.BaseOption{Name: "slow-dial-direct", Type: C.Direct}),
++		dialDelay: 120 * time.Millisecond,
++	})
++	directDelay, err := direct.URLTest(ctx, srv.URL, nil)
++	if err != nil {
++		t.Fatalf("direct URLTest failed: %v", err)
++	}
++	if directDelay < 120 {
++		t.Fatalf("direct URLTest should retain dial delay (>=120ms), got %dms", directDelay)
++	}
++}
+diff -ruN r16/adapter/outbound/http.go r17/adapter/outbound/http.go
+--- r16/adapter/outbound/http.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/http.go	1970-01-01 08:00:00.000000000 +0800
+@@ -83,21 +83,22 @@
+ 
+ // DialContext implements C.ProxyAdapter
+ func (h *Http) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.Conn, err error) {
+-	c, err := h.dialer.DialContext(ctx, "tcp", h.addr)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %w", h.addr, err)
++	for attempt := 0; attempt < 2; attempt++ {
++		c, dialErr := h.dialer.DialContext(ctx, "tcp", h.addr)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %w", h.addr, dialErr)
++		}
++		streamed, streamErr := h.StreamConnContext(ctx, c, metadata)
++		if streamErr == nil {
++			return NewConn(streamed, h), nil
++		}
++		safeConnClose(c, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, streamErr
+ 	}
+-
+-	defer func(c net.Conn) {
+-		safeConnClose(c, err)
+-	}(c)
+-
+-	c, err = h.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	return NewConn(c, h), nil
++	return nil, errors.New("REALITY authentication failed")
+ }
+ 
+ // ProxyInfo implements C.ProxyAdapter
+diff -ruN r16/adapter/outbound/openbox_node_compatibility_test.go r17/adapter/outbound/openbox_node_compatibility_test.go
+--- r16/adapter/outbound/openbox_node_compatibility_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/openbox_node_compatibility_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"bufio"
++	"bytes"
+ 	"context"
+ 	"crypto/ecdh"
+ 	"crypto/ed25519"
+@@ -487,3 +488,332 @@
+ 		t.Fatal("symlink should be rejected")
+ 	}
+ }
++
++type openBoxPrefixConn struct {
++	net.Conn
++	prefix []byte
++}
++
++func (c *openBoxPrefixConn) Read(p []byte) (int, error) {
++	if len(c.prefix) > 0 {
++		n := copy(p, c.prefix)
++		c.prefix = c.prefix[n:]
++		return n, nil
++	}
++	return c.Conn.Read(p)
++}
++
++func readTLSRecord(conn net.Conn) ([]byte, error) {
++	var header [5]byte
++	if _, err := io.ReadFull(conn, header[:]); err != nil {
++		return nil, err
++	}
++	length := int(binary.BigEndian.Uint16(header[3:5]))
++	record := make([]byte, 5+length)
++	copy(record[:5], header[:])
++	if _, err := io.ReadFull(conn, record[5:]); err != nil {
++		return nil, err
++	}
++	return record, nil
++}
++
++// TestOpenBoxRealityClientVerAndMLKEMFallback verifies:
++// 1. REALITY reports ClientVer 26.9.30 so Xray 26.3.27..26.9.7 servers with MinClientVer=[26,3,27] accept it.
++// 2. When support-x25519mlkem768 is omitted, both VLESS TCP and VLESS XHTTP start with X25519MLKEM768,
++//    automatically retry once without it against legacy servers that reject MLKEM, and remember the result.
++// 3. Explicit support-x25519mlkem768=false never sends MLKEM; explicit true does not silently downgrade.
++func TestOpenBoxRealityClientVerAndMLKEMFallback(t *testing.T) {
++	key, err := ecdh.X25519().GenerateKey(rand.Reader)
++	if err != nil {
++		t.Fatal(err)
++	}
++	pubKey := base64.RawURLEncoding.EncodeToString(key.PublicKey().Bytes())
++	mlkemTag := []byte{0x11, 0xec} // utls.X25519MLKEM768
++
++	// 1. MinClientVer = [26, 3, 27] acceptance
++	t.Run("MinClientVer26", func(t *testing.T) {
++		backend := httptest.NewTLSServer(nil)
++		defer backend.Close()
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		server, client := net.Pipe()
++		defer server.Close()
++		defer client.Close()
++		done := make(chan error, 1)
++		go func() {
++			secured, err := utls.RealityServer(ctx, server, &utls.RealityConfig{
++				Config:       utls.Config{NextProtos: []string{"http/1.1"}, SessionTicketsDisabled: true},
++				Type:         "tcp",
++				Dest:         backend.Listener.Addr().String(),
++				ServerNames:  map[string]bool{"example.com": true},
++				PrivateKey:   key.Bytes(),
++				MinClientVer: []byte{26, 3, 27},
++				ShortIds:     map[[8]byte]bool{{}: true},
++				DialContext:  (&net.Dialer{}).DialContext,
++			})
++			if err != nil {
++				done <- err
++				return
++			}
++			defer secured.Close()
++			req, err := http.ReadRequest(bufio.NewReader(secured))
++			if err == nil && req.Method != "CONNECT" {
++				err = fmt.Errorf("unexpected method: %s", req.Method)
++			}
++			if err == nil {
++				_, err = io.WriteString(secured, "HTTP/1.1 200 OK\r\n\r\nok")
++			}
++			done <- err
++		}()
++		proxy, err := NewHttp(HttpOption{
++			Server: "127.0.0.1", Port: 443, TLS: true, SNI: "example.com",
++			ALPN: []string{"http/1.1"}, ClientFingerprint: "chrome",
++			RealityOpts: RealityOptions{PublicKey: pubKey},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		conn, err := proxy.StreamConnContext(ctx, client, &C.Metadata{Host: "fixture.test", DstPort: 80})
++		if err != nil {
++			t.Fatalf("REALITY MinClientVer=[26,3,27] failed: %v", err)
++		}
++		var out [2]byte
++		if _, err := io.ReadFull(conn, out[:]); err != nil || string(out[:]) != "ok" {
++			t.Fatalf("response %q err %v", out, err)
++		}
++		if err := <-done; err != nil {
++			t.Fatal(err)
++		}
++	})
++
++	startLegacyServer := func(t *testing.T, rejectMLKEM bool, handleSecured func(net.Conn)) (*net.TCPAddr, *atomic.Int32, *atomic.Int32, func()) {
++		t.Helper()
++		backend := httptest.NewTLSServer(nil)
++		listener, err := net.Listen("tcp4", "127.0.0.1:0")
++		if err != nil {
++			backend.Close()
++			t.Fatal(err)
++		}
++		var totalConns, mlkemConns atomic.Int32
++		ctx, cancel := context.WithCancel(context.Background())
++		go func() {
++			for {
++				conn, err := listener.Accept()
++				if err != nil {
++					return
++				}
++				go func(c net.Conn) {
++					defer c.Close()
++					_ = c.SetDeadline(time.Now().Add(5 * time.Second))
++					totalConns.Add(1)
++					record, err := readTLSRecord(c)
++					if err != nil {
++						return
++					}
++					hasMLKEM := bytes.Contains(record, mlkemTag)
++					if hasMLKEM {
++						mlkemConns.Add(1)
++					}
++					replay := &openBoxPrefixConn{Conn: c, prefix: record}
++					if rejectMLKEM && hasMLKEM {
++						// Simulate legacy Xray (< 25.5.16) forwarding MLKEM ClientHello to the decoy TLS backend.
++						decoy, err := (&net.Dialer{}).DialContext(ctx, "tcp", backend.Listener.Addr().String())
++						if err != nil {
++							return
++						}
++						defer decoy.Close()
++						_ = c.SetDeadline(time.Now().Add(time.Second))
++						_ = decoy.SetDeadline(time.Now().Add(time.Second))
++						go func() {
++							_, _ = io.Copy(decoy, replay)
++							_ = decoy.Close()
++						}()
++						_, _ = io.Copy(c, decoy)
++						return
++					}
++					secured, err := utls.RealityServer(ctx, replay, &utls.RealityConfig{
++						Config:       utls.Config{NextProtos: []string{"h2", "http/1.1"}, SessionTicketsDisabled: true},
++						Type:         "tcp",
++						Dest:         backend.Listener.Addr().String(),
++						ServerNames:  map[string]bool{"example.com": true},
++						PrivateKey:   key.Bytes(),
++						MinClientVer: []byte{26, 3, 27},
++						ShortIds:     map[[8]byte]bool{{}: true},
++						DialContext:  (&net.Dialer{}).DialContext,
++					})
++					if err != nil {
++						return
++					}
++					defer secured.Close()
++					handleSecured(secured)
++				}(conn)
++			}
++		}()
++		cleanup := func() {
++			cancel()
++			_ = listener.Close()
++			backend.CloseClientConnections()
++			backend.Close()
++		}
++		return listener.Addr().(*net.TCPAddr), &totalConns, &mlkemConns, cleanup
++	}
++
++	// 2. VLESS TCP auto MLKEM fallback and memory
++	t.Run("VLESSAutoFallback", func(t *testing.T) {
++		addr, totalConns, mlkemConns, cleanup := startLegacyServer(t, true, func(secured net.Conn) {
++			buf := make([]byte, 64)
++			if _, err := secured.Read(buf); err != nil {
++				return
++			}
++			// VLESS response header (version=0, addons_len=0) + payload
++			_, _ = secured.Write([]byte{0x00, 0x00, 'o', 'k'})
++		})
++		defer cleanup()
++
++		proxy, err := NewVless(VlessOption{
++			Server: addr.IP.String(), Port: addr.Port,
++			UUID: "11111111-1111-1111-1111-111111111111", TLS: true,
++			ServerName: "example.com", ClientFingerprint: "chrome",
++			RealityOpts: RealityOptions{PublicKey: pubKey},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer proxy.Close()
++
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++
++		for i := 0; i < 2; i++ {
++			conn, err := proxy.DialContext(ctx, &C.Metadata{Host: "fixture.test", DstPort: 80})
++			if err != nil {
++				t.Fatalf("dial %d failed: %v", i, err)
++			}
++			if _, err := io.WriteString(conn, "hi"); err != nil {
++				conn.Close()
++				t.Fatalf("write %d failed: %v", i, err)
++			}
++			var resp [2]byte
++			if _, err := io.ReadFull(conn, resp[:]); err != nil || string(resp[:]) != "ok" {
++				conn.Close()
++				t.Fatalf("read %d got %q err %v", i, resp, err)
++			}
++			_ = conn.Close()
++		}
++		if got := mlkemConns.Load(); got != 1 {
++			t.Fatalf("expected 1 initial MLKEM attempt before remembering fallback, got %d", got)
++		}
++		if got := totalConns.Load(); got != 3 {
++			t.Fatalf("expected 3 total server connections (1 failed MLKEM + 1 retry + 1 remembered), got %d", got)
++		}
++	})
++
++	// 3. VLESS XHTTP auto MLKEM fallback
++	t.Run("XHTTPAutoFallback", func(t *testing.T) {
++		addr, totalConns, mlkemConns, cleanup := startLegacyServer(t, true, func(secured net.Conn) {
++			req, err := http.ReadRequest(bufio.NewReader(secured))
++			if err != nil {
++				return
++			}
++			buf := make([]byte, 64)
++			if _, err := req.Body.Read(buf); err != nil {
++				return
++			}
++			_, _ = io.WriteString(secured, "HTTP/1.1 200 OK\r\nContent-Length: 4\r\n\r\n\x00\x00ok")
++			_, _ = io.Copy(io.Discard, req.Body)
++		})
++		defer cleanup()
++
++		proxy, err := NewVless(VlessOption{
++			Server: addr.IP.String(), Port: addr.Port,
++			UUID: "11111111-1111-1111-1111-111111111111", TLS: true,
++			Network: "xhttp", ALPN: []string{"http/1.1"},
++			ServerName: "example.com", ClientFingerprint: "chrome",
++			XHTTPOpts:   XHTTPOptions{Path: "/xhttp", Mode: "stream-one"},
++			RealityOpts: RealityOptions{PublicKey: pubKey},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer proxy.Close()
++
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		conn, err := proxy.DialContext(ctx, &C.Metadata{Host: "fixture.test", DstPort: 80})
++		if err != nil {
++			t.Fatalf("XHTTP dial failed: %v", err)
++		}
++		defer conn.Close()
++		if _, err := io.WriteString(conn, "hi"); err != nil {
++			t.Fatalf("XHTTP write failed: %v", err)
++		}
++		var resp [2]byte
++		if _, err := io.ReadFull(conn, resp[:]); err != nil || string(resp[:]) != "ok" {
++			t.Fatalf("XHTTP read got %q err %v", resp, err)
++		}
++		if got := mlkemConns.Load(); got != 1 {
++			t.Fatalf("expected 1 MLKEM attempt before XHTTP fallback, got %d", got)
++		}
++		if got := totalConns.Load(); got != 2 {
++			t.Fatalf("expected 2 total connections for XHTTP fallback, got %d", got)
++		}
++	})
++
++	// 4. Explicit support-x25519mlkem768=false never sends MLKEM; explicit true does not silently downgrade.
++	t.Run("ExplicitMLKEMOverride", func(t *testing.T) {
++		addr, totalConns, mlkemConns, cleanup := startLegacyServer(t, true, func(secured net.Conn) {
++			buf := make([]byte, 64)
++			if _, err := secured.Read(buf); err != nil {
++				return
++			}
++			_, _ = secured.Write([]byte{0x00, 0x00, 'o', 'k'})
++		})
++		defer cleanup()
++
++		falseVal := false
++		proxyFalse, err := NewVless(VlessOption{
++			Server: addr.IP.String(), Port: addr.Port,
++			UUID: "11111111-1111-1111-1111-111111111111", TLS: true,
++			ServerName: "example.com", ClientFingerprint: "chrome",
++			RealityOpts: RealityOptions{PublicKey: pubKey, SupportX25519MLKEM768: &falseVal},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer proxyFalse.Close()
++
++		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++		defer cancel()
++		conn, err := proxyFalse.DialContext(ctx, &C.Metadata{Host: "fixture.test", DstPort: 80})
++		if err != nil {
++			t.Fatalf("explicit false dial failed: %v", err)
++		}
++		_, _ = io.WriteString(conn, "hi")
++		var resp [2]byte
++		if _, err := io.ReadFull(conn, resp[:]); err != nil || string(resp[:]) != "ok" {
++			t.Fatalf("explicit false read got %q err %v", resp, err)
++		}
++		_ = conn.Close()
++		if mlkemConns.Load() != 0 || totalConns.Load() != 1 {
++			t.Fatalf("explicit false sent mlkem=%d total=%d", mlkemConns.Load(), totalConns.Load())
++		}
++
++		trueVal := true
++		proxyTrue, err := NewVless(VlessOption{
++			Server: addr.IP.String(), Port: addr.Port,
++			UUID: "11111111-1111-1111-1111-111111111111", TLS: true,
++			ServerName: "example.com", ClientFingerprint: "chrome",
++			RealityOpts: RealityOptions{PublicKey: pubKey, SupportX25519MLKEM768: &trueVal},
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer proxyTrue.Close()
++		if _, err := proxyTrue.DialContext(ctx, &C.Metadata{Host: "fixture.test", DstPort: 80}); err == nil {
++			t.Fatal("explicit true should not silently downgrade against legacy server")
++		}
++		if mlkemConns.Load() != 1 || totalConns.Load() != 2 {
++			t.Fatalf("explicit true expected 1 MLKEM attempt and no retry, got mlkem=%d total=%d", mlkemConns.Load(), totalConns.Load())
++		}
++	})
++}
+diff -ruN r16/adapter/outbound/reality.go r17/adapter/outbound/reality.go
+--- r16/adapter/outbound/reality.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/reality.go	1970-01-01 08:00:00.000000000 +0800
+@@ -14,13 +14,17 @@
+ 	PublicKey string `proxy:"public-key"`
+ 	ShortID   string `proxy:"short-id,omitempty"`
+ 
+-	SupportX25519MLKEM768 bool `proxy:"support-x25519mlkem768,omitempty"`
++	SupportX25519MLKEM768 *bool `proxy:"support-x25519mlkem768,omitempty"`
+ }
+ 
+ func (o RealityOptions) Parse() (*tlsC.RealityConfig, error) {
+ 	if o.PublicKey != "" {
+ 		config := new(tlsC.RealityConfig)
+-		config.SupportX25519MLKEM768 = o.SupportX25519MLKEM768
++		if o.SupportX25519MLKEM768 != nil {
++			config.SupportX25519MLKEM768 = *o.SupportX25519MLKEM768
++		} else {
++			config.EnableAutoMLKEM()
++		}
+ 
+ 		const x25519ScalarSize = 32
+ 		publicKey, err := base64.RawURLEncoding.DecodeString(o.PublicKey)
+diff -ruN r16/adapter/outbound/trojan.go r17/adapter/outbound/trojan.go
+--- r16/adapter/outbound/trojan.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/trojan.go	1970-01-01 08:00:00.000000000 +0800
+@@ -261,20 +261,22 @@
+ 
+ // DialContext implements C.ProxyAdapter
+ func (t *Trojan) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.Conn, err error) {
+-	c, err := t.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %w", t.addr, err)
++	for attempt := 0; attempt < 2; attempt++ {
++		c, dialErr := t.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %w", t.addr, dialErr)
++		}
++		streamed, streamErr := t.StreamConnContext(ctx, c, metadata)
++		if streamErr == nil {
++			return NewConn(streamed, t), nil
++		}
++		safeConnClose(c, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %w", t.addr, streamErr)
+ 	}
+-	defer func(c net.Conn) {
+-		safeConnClose(c, err)
+-	}(c)
+-
+-	c, err = t.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %w", t.addr, err)
+-	}
+-
+-	return NewConn(c, t), err
++	return nil, fmt.Errorf("%s connect error: REALITY authentication failed", t.addr)
+ }
+ 
+ // ListenPacketContext implements C.ProxyAdapter
+@@ -283,19 +285,27 @@
+ 		return nil, err
+ 	}
+ 
+-	c, err := t.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %w", t.addr, err)
++	var c net.Conn
++	for attempt := 0; attempt < 2; attempt++ {
++		raw, dialErr := t.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %w", t.addr, dialErr)
++		}
++		streamed, streamErr := t.StreamConnContext(ctx, raw, metadata)
++		if streamErr == nil {
++			c = streamed
++			break
++		}
++		safeConnClose(raw, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %w", t.addr, streamErr)
+ 	}
+ 	defer func(c net.Conn) {
+ 		safeConnClose(c, err)
+ 	}(c)
+ 
+-	c, err = t.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %w", t.addr, err)
+-	}
+-
+ 	pc := trojan.NewPacketConn(c)
+ 	return NewPacketConn(pc, t), err
+ }
+diff -ruN r16/adapter/outbound/vless.go r17/adapter/outbound/vless.go
+--- r16/adapter/outbound/vless.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/vless.go	1970-01-01 08:00:00.000000000 +0800
+@@ -382,19 +382,22 @@
+ 
+ // DialContext implements C.ProxyAdapter
+ func (v *Vless) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.Conn, err error) {
+-	c, err := v.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
++	for attempt := 0; attempt < 2; attempt++ {
++		c, dialErr := v.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %s", v.addr, dialErr.Error())
++		}
++		streamed, streamErr := v.StreamConnContext(ctx, c, metadata)
++		if streamErr == nil {
++			return NewConn(streamed, v), nil
++		}
++		safeConnClose(c, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %s", v.addr, streamErr.Error())
+ 	}
+-	defer func(c net.Conn) {
+-		safeConnClose(c, err)
+-	}(c)
+-
+-	c, err = v.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
+-	}
+-	return NewConn(c, v), err
++	return nil, fmt.Errorf("%s connect error: REALITY authentication failed", v.addr)
+ }
+ 
+ // ListenPacketContext implements C.ProxyAdapter
+@@ -403,19 +406,27 @@
+ 		return nil, err
+ 	}
+ 
+-	c, err := v.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
++	var c net.Conn
++	for attempt := 0; attempt < 2; attempt++ {
++		raw, dialErr := v.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %s", v.addr, dialErr.Error())
++		}
++		streamed, streamErr := v.StreamConnContext(ctx, raw, metadata)
++		if streamErr == nil {
++			c = streamed
++			break
++		}
++		safeConnClose(raw, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %s", v.addr, streamErr.Error())
+ 	}
+ 	defer func(c net.Conn) {
+ 		safeConnClose(c, err)
+ 	}(c)
+ 
+-	c, err = v.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
+-	}
+-
+ 	if v.option.XUDP {
+ 		var globalID [8]byte
+ 		if metadata.SourceValid() {
+diff -ruN r16/adapter/outbound/vmess.go r17/adapter/outbound/vmess.go
+--- r16/adapter/outbound/vmess.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/adapter/outbound/vmess.go	1970-01-01 08:00:00.000000000 +0800
+@@ -436,19 +436,22 @@
+ 
+ // DialContext implements C.ProxyAdapter
+ func (v *Vmess) DialContext(ctx context.Context, metadata *C.Metadata) (_ C.Conn, err error) {
+-	c, err := v.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
++	for attempt := 0; attempt < 2; attempt++ {
++		c, dialErr := v.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %s", v.addr, dialErr.Error())
++		}
++		streamed, streamErr := v.StreamConnContext(ctx, c, metadata)
++		if streamErr == nil {
++			return NewConn(streamed, v), nil
++		}
++		safeConnClose(c, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %s", v.addr, streamErr.Error())
+ 	}
+-	defer func(c net.Conn) {
+-		safeConnClose(c, err)
+-	}(c)
+-
+-	c, err = v.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
+-	}
+-	return NewConn(c, v), err
++	return nil, fmt.Errorf("%s connect error: REALITY authentication failed", v.addr)
+ }
+ 
+ // ListenPacketContext implements C.ProxyAdapter
+@@ -457,19 +460,27 @@
+ 		return nil, err
+ 	}
+ 
+-	c, err := v.dialContext(ctx)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
++	var c net.Conn
++	for attempt := 0; attempt < 2; attempt++ {
++		raw, dialErr := v.dialContext(ctx)
++		if dialErr != nil {
++			return nil, fmt.Errorf("%s connect error: %s", v.addr, dialErr.Error())
++		}
++		streamed, streamErr := v.StreamConnContext(ctx, raw, metadata)
++		if streamErr == nil {
++			c = streamed
++			break
++		}
++		safeConnClose(raw, streamErr)
++		if attempt == 0 && tlsC.ShouldRetryReality(streamErr) {
++			continue
++		}
++		return nil, fmt.Errorf("%s connect error: %s", v.addr, streamErr.Error())
+ 	}
+ 	defer func(c net.Conn) {
+ 		safeConnClose(c, err)
+ 	}(c)
+ 
+-	c, err = v.StreamConnContext(ctx, c, metadata)
+-	if err != nil {
+-		return nil, fmt.Errorf("%s connect error: %s", v.addr, err.Error())
+-	}
+-
+ 	if pc, ok := c.(net.PacketConn); ok {
+ 		return NewPacketConn(N.NewThreadSafePacketConn(pc), v), nil
+ 	}
+diff -ruN r16/component/openbox/openbox_probe.go r17/component/openbox/openbox_probe.go
+--- r16/component/openbox/openbox_probe.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/component/openbox/openbox_probe.go	1970-01-01 08:00:00.000000000 +0800
+@@ -62,13 +62,19 @@
+ 
+ type slotWaiter struct {
+ 	ready                      chan struct{}
++	startAt                    time.Time
+ 	priority                   int
+ 	granted, cancelled, queued bool
+ }
+ 
++// ProbeSpacing mirrors Open-Box sing-box's probe pacer (250ms between new probe starts)
++// so large subscription sweeps do not burst connections and inflate latency under NAT limits.
++var ProbeSpacing = 250 * time.Millisecond
++
+ var admission = struct {
+ 	sync.Mutex
+ 	active, background int
++	next               time.Time
+ 	queues             [3][]*slotWaiter
+ }{}
+ 
+@@ -94,6 +100,17 @@
+ 		if next == nil {
+ 			return
+ 		}
++		now := time.Now()
++		startAt := admission.next
++		if startAt.Before(now) {
++			startAt = now
++		}
++		if ProbeSpacing > 0 {
++			admission.next = startAt.Add(ProbeSpacing)
++		} else {
++			admission.next = now
++		}
++		next.startAt = startAt
+ 		next.granted = true
+ 		admission.active++
+ 		if next.priority == 2 {
+@@ -134,6 +151,16 @@
+ 	}
+ 	select {
+ 	case <-w.ready:
++		if d := time.Until(w.startAt); d > 0 {
++			timer := time.NewTimer(d)
++			select {
++			case <-timer.C:
++			case <-ctx.Done():
++				timer.Stop()
++				release()
++				return nil, ctx.Err()
++			}
++		}
+ 		return release, nil
+ 	case <-ctx.Done():
+ 		admission.Lock()
+diff -ruN r16/component/openbox/openbox_probe_test.go r17/component/openbox/openbox_probe_test.go
+--- r16/component/openbox/openbox_probe_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/component/openbox/openbox_probe_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -33,6 +33,9 @@
+ }
+ 
+ func TestProbeQueueTimeoutStartsAfterAdmission(t *testing.T) {
++	prevSpacing := ProbeSpacing
++	ProbeSpacing = 0
++	defer func() { ProbeSpacing = prevSpacing }()
+ 	releases := []func(){}
+ 	for i := 0; i < 3; i++ {
+ 		r, e := acquire(context.Background(), 2)
+@@ -73,6 +76,9 @@
+ }
+ 
+ func TestProbeCancelledQueueDoesNotPublishFailure(t *testing.T) {
++	prevSpacing := ProbeSpacing
++	ProbeSpacing = 0
++	defer func() { ProbeSpacing = prevSpacing }()
+ 	releases := []func(){}
+ 	for i := 0; i < 3; i++ {
+ 		r, _ := acquire(context.Background(), 2)
+@@ -93,6 +99,9 @@
+ }
+ 
+ func TestProbeCriticalPromotesQueuedSharedFlight(t *testing.T) {
++	prevSpacing := ProbeSpacing
++	ProbeSpacing = 0
++	defer func() { ProbeSpacing = prevSpacing }()
+ 	releases := []func(){}
+ 	for i := 0; i < 3; i++ {
+ 		r, _ := acquire(context.Background(), 2)
+@@ -128,3 +137,47 @@
+ 		t.Fatal("shared flight was not reused", err, calls.Load())
+ 	}
+ }
++
++func TestProbeSpacingThrottlesBurstStarts(t *testing.T) {
++	prevSpacing := ProbeSpacing
++	ProbeSpacing = 30 * time.Millisecond
++	admission.Lock()
++	admission.next = time.Time{}
++	admission.Unlock()
++	defer func() {
++		ProbeSpacing = prevSpacing
++		admission.Lock()
++		admission.next = time.Time{}
++		admission.Unlock()
++	}()
++
++	starts := make(chan time.Time, 3)
++	errs := make(chan error, 3)
++	for i := 0; i < 3; i++ {
++		c := Condition(t.Name()+string(rune('A'+i)), "http://example.test", "")
++		go func(cond ProbeCondition) {
++			_, err := Probe(WithProbeOptions(context.Background(), ProbeOptions{Timeout: time.Second}), cond.Tag, cond, func(context.Context) (uint16, error) {
++				starts <- time.Now()
++				return 5, nil
++			})
++			errs <- err
++		}(c)
++	}
++	var minAt, maxAt time.Time
++	for i := 0; i < 3; i++ {
++		if err := <-errs; err != nil {
++			t.Fatal(err)
++		}
++		at := <-starts
++		if minAt.IsZero() || at.Before(minAt) {
++			minAt = at
++		}
++		if maxAt.IsZero() || at.After(maxAt) {
++			maxAt = at
++		}
++	}
++	span := maxAt.Sub(minAt)
++	if span < 45*time.Millisecond {
++		t.Fatalf("expected 3 burst starts to span at least ~60ms with 30ms spacing, got %v", span)
++	}
++}
+diff -ruN r16/component/tls/reality.go r17/component/tls/reality.go
+--- r16/component/tls/reality.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/component/tls/reality.go	1970-01-01 08:00:00.000000000 +0800
+@@ -15,6 +15,7 @@
+ 	"errors"
+ 	"net"
+ 	"strings"
++	"sync/atomic"
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/log"
+@@ -33,6 +34,85 @@
+ 	ShortID   [RealityMaxShortIDLen]byte
+ 
+ 	SupportX25519MLKEM768 bool
++	autoMLKEM             bool
++	withoutMLKEM          atomic.Bool
++}
++
++// EnableAutoMLKEM starts with X25519MLKEM768 enabled (matching modern Xray servers)
++// and remembers a per-outbound fallback without it if an older server rejects MLKEM.
++func (c *RealityConfig) EnableAutoMLKEM() {
++	if c == nil {
++		return
++	}
++	c.SupportX25519MLKEM768 = true
++	c.autoMLKEM = true
++	c.withoutMLKEM.Store(false)
++}
++
++func (c *RealityConfig) shouldDropMLKEM() bool {
++	if c == nil {
++		return true
++	}
++	if c.autoMLKEM {
++		return c.withoutMLKEM.Load()
++	}
++	return !c.SupportX25519MLKEM768
++}
++
++func (c *RealityConfig) switchMLKEM(triedWithout, optional bool) bool {
++	if c == nil || !c.autoMLKEM || !optional {
++		return false
++	}
++	if c.withoutMLKEM.CompareAndSwap(triedWithout, !triedWithout) {
++		if triedWithout {
++			log.Infoln("REALITY authentication failed without X25519MLKEM768, retrying with it")
++		} else {
++			log.Infoln("REALITY authentication failed with X25519MLKEM768, retrying without it")
++		}
++	}
++	return c.withoutMLKEM.Load() != triedWithout
++}
++
++type RealityVerificationError struct {
++	Retry bool
++	Err   error
++}
++
++func (e *RealityVerificationError) Error() string {
++	if e != nil && e.Err != nil {
++		return e.Err.Error()
++	}
++	return "REALITY authentication failed"
++}
++
++func (e *RealityVerificationError) Unwrap() error {
++	if e == nil {
++		return nil
++	}
++	return e.Err
++}
++
++func ShouldRetryReality(err error) bool {
++	var realityErr *RealityVerificationError
++	return errors.As(err, &realityErr) && realityErr.Retry
++}
++
++func realityMLKEMOptional(extensions []utls.TLSExtension) bool {
++	hasMLKEM, hasOther := false, false
++	for _, extension := range extensions {
++		if ks, ok := extension.(*utls.KeyShareExtension); ok {
++			for _, share := range ks.KeyShares {
++				group := uint16(share.Group)
++				switch {
++				case share.Group == utls.X25519MLKEM768:
++					hasMLKEM = true
++				case group&0x0f0f != 0x0a0a:
++					hasOther = true
++				}
++			}
++		}
++	}
++	return hasMLKEM && hasOther
+ }
+ 
+ func GetRealityConn(ctx context.Context, conn net.Conn, fingerprint UClientHelloID, serverName string, realityConfig *RealityConfig, alpn []string) (net.Conn, error) {
+@@ -55,7 +135,9 @@
+ 			return nil, err
+ 		}
+ 
+-		if !realityConfig.SupportX25519MLKEM768 { // for X25519MLKEM768 does not work properly with the old reality server
++		mlkemOptional := realityMLKEMOptional(uConn.Extensions)
++		withoutMLKEM := realityConfig.shouldDropMLKEM()
++		if withoutMLKEM && (!realityConfig.autoMLKEM || mlkemOptional) { // for X25519MLKEM768 does not work properly with the old reality server
+ 			err = BuildRemovedX25519MLKEM768HandshakeState(uConn)
+ 			if err != nil {
+ 				return nil, err
+@@ -74,9 +156,11 @@
+ 		binary.BigEndian.PutUint64(hello.SessionId, uint64(ntp.Now().Unix()))
+ 
+ 		copy(hello.SessionId[8:], realityConfig.ShortID[:])
+-		hello.SessionId[0] = 1
+-		hello.SessionId[1] = 8
+-		hello.SessionId[2] = 2
++		// Match Open-Box sing-box: report current Xray client version so Xray 26.3.27..26.9.7
++		// servers with the default minClientVer accept this client.
++		hello.SessionId[0] = 26
++		hello.SessionId[1] = 9
++		hello.SessionId[2] = 30
+ 
+ 		//log.Debugln("REALITY hello.sessionId[:16]: %v", hello.SessionId[:16])
+ 
+@@ -120,14 +204,18 @@
+ 
+ 		err = uConn.HandshakeContext(ctx)
+ 		if err != nil {
++			if verifier.fallback && !verifier.verified && realityConfig.switchMLKEM(withoutMLKEM, mlkemOptional) {
++				return nil, &RealityVerificationError{Retry: true, Err: err}
++			}
+ 			return nil, err
+ 		}
+ 
+ 		log.Debugln("REALITY Authentication: %v, AEAD: %T", verifier.verified, aeadCipher)
+ 
+ 		if !verifier.verified {
++			retryMLKEM := realityConfig.switchMLKEM(withoutMLKEM, mlkemOptional)
+ 			go realityClientFallback(uConn, uConfig.ServerName, fingerprint)
+-			return nil, errors.New("REALITY authentication failed")
++			return nil, &RealityVerificationError{Retry: retryMLKEM}
+ 		}
+ 
+ 		return uConn, nil
+@@ -172,6 +260,7 @@
+ 	serverName string
+ 	authKey    []byte
+ 	verified   bool
++	fallback   bool
+ }
+ 
+ func (c *realityVerifier) VerifyConnection(state utls.ConnectionState) error {
+@@ -185,6 +274,7 @@
+ 			return nil
+ 		}
+ 	}
++	c.fallback = true
+ 	opts := x509.VerifyOptions{
+ 		DNSName:       c.serverName,
+ 		Intermediates: x509.NewCertPool(),
+diff -ruN r16/transport/anytls/client.go r17/transport/anytls/client.go
+--- r16/transport/anytls/client.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/transport/anytls/client.go	1970-01-01 08:00:00.000000000 +0800
+@@ -9,6 +9,7 @@
+ 	"time"
+ 
+ 	"github.com/metacubex/mihomo/common/buf"
++	tlsC "github.com/metacubex/mihomo/component/tls"
+ 	"github.com/metacubex/mihomo/transport/anytls/padding"
+ 	"github.com/metacubex/mihomo/transport/anytls/session"
+ 	"github.com/metacubex/mihomo/transport/vmess"
+@@ -66,8 +67,21 @@
+ }
+ 
+ func (c *Client) createOutboundTLSConnection(ctx context.Context) (net.Conn, error) {
+-	conn, err := c.dialer.DialContext(ctx, N.NetworkTCP, c.server)
+-	if err != nil {
++	var tlsConn net.Conn
++	for attempt := 0; attempt < 2; attempt++ {
++		conn, err := c.dialer.DialContext(ctx, N.NetworkTCP, c.server)
++		if err != nil {
++			return nil, err
++		}
++
++		tlsConn, err = vmess.StreamTLSConn(ctx, conn, c.tlsConfig)
++		if err == nil {
++			break
++		}
++		conn.Close()
++		if attempt == 0 && tlsC.ShouldRetryReality(err) {
++			continue
++		}
+ 		return nil, err
+ 	}
+ 
+@@ -84,13 +98,7 @@
+ 		b.WriteZeroN(paddingLen)
+ 	}
+ 
+-	tlsConn, err := vmess.StreamTLSConn(ctx, conn, c.tlsConfig)
+-	if err != nil {
+-		conn.Close()
+-		return nil, err
+-	}
+-
+-	_, err = b.WriteTo(tlsConn)
++	_, err := b.WriteTo(tlsConn)
+ 	if err != nil {
+ 		tlsConn.Close()
+ 		return nil, err
+diff -ruN r16/transport/gun/gun.go r17/transport/gun/gun.go
+--- r16/transport/gun/gun.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/transport/gun/gun.go	1970-01-01 08:00:00.000000000 +0800
+@@ -264,29 +264,35 @@
+ 	dialFunc := func(ctx context.Context, network, addr string) (net.Conn, error) {
+ 		ctx, cancel := context.WithTimeout(ctx, C.DefaultTLSTimeout)
+ 		defer cancel()
+-		pconn, err := dialFn(ctx, network, addr)
+-		if err != nil {
+-			return nil, err
+-		}
++		for attempt := 0; attempt < 2; attempt++ {
++			pconn, err := dialFn(ctx, network, addr)
++			if err != nil {
++				return nil, err
++			}
+ 
+-		if tlsConfig == nil {
+-			return pconn, nil
+-		}
++			if tlsConfig == nil {
++				return pconn, nil
++			}
+ 
+-		conn, err := vmess.StreamTLSConn(ctx, pconn, tlsConfig)
+-		if err != nil {
+-			_ = pconn.Close()
+-			return nil, err
+-		}
++			conn, err := vmess.StreamTLSConn(ctx, pconn, tlsConfig)
++			if err != nil {
++				_ = pconn.Close()
++				if attempt == 0 && tlsC.ShouldRetryReality(err) {
++					continue
++				}
++				return nil, err
++			}
+ 
+-		if tlsConfig.ShadowTLS == nil && tlsConfig.Restls == nil && tlsConfig.Reality == nil && tlsConfig.TLSMirror == nil { // shadowtls, restls, reality and tlsmirror don't return the negotiated ALPN
+-			state := tlsC.GetTLSConnectionState(conn)
+-			if p := state.NegotiatedProtocol; p != Http2NextProtoTLS {
+-				_ = conn.Close()
+-				return nil, fmt.Errorf("http2: unexpected ALPN protocol %s, want %s", p, Http2NextProtoTLS)
++			if tlsConfig.ShadowTLS == nil && tlsConfig.Restls == nil && tlsConfig.Reality == nil && tlsConfig.TLSMirror == nil { // shadowtls, restls, reality and tlsmirror don't return the negotiated ALPN
++				state := tlsC.GetTLSConnectionState(conn)
++				if p := state.NegotiatedProtocol; p != Http2NextProtoTLS {
++					_ = conn.Close()
++					return nil, fmt.Errorf("http2: unexpected ALPN protocol %s, want %s", p, Http2NextProtoTLS)
++				}
+ 			}
++			return conn, nil
+ 		}
+-		return conn, nil
++		return nil, errors.New("gun dial failed")
+ 	}
+ 
+ 	// use h2c mode to disallow the net/http fallback to http1.1
+@@ -459,7 +465,11 @@
+ }
+ 
+ func StreamGunWithConn(conn net.Conn, tlsConfig *vmess.TLSConfig, gunCfg *Config) (net.Conn, error) {
++	var used atomic.Bool
+ 	dialFn := func(ctx context.Context, network, addr string) (net.Conn, error) {
++		if !used.CompareAndSwap(false, true) {
++			return nil, net.ErrClosed
++		}
+ 		return conn, nil
+ 	}
+ 
+diff -ruN r16/transport/xhttp/client.go r17/transport/xhttp/client.go
+--- r16/transport/xhttp/client.go	1970-01-01 08:00:00.000000000 +0800
++++ r17/transport/xhttp/client.go	1970-01-01 08:00:00.000000000 +0800
+@@ -14,6 +14,7 @@
+ 
+ 	"github.com/metacubex/mihomo/common/contextutils"
+ 	"github.com/metacubex/mihomo/common/httputils"
++	tlsC "github.com/metacubex/mihomo/component/tls"
+ 
+ 	"github.com/metacubex/http"
+ 	"github.com/metacubex/http/httptrace"
+@@ -174,18 +175,27 @@
+ 			},
+ 		}
+ 	}
+-	if len(alpn) == 1 && alpn[0] == "http/1.1" { // `alpn: [http/1.1]` means using http/1.1 mode
+-		dialContext := func(ctx context.Context, network, addr string) (net.Conn, error) {
++	dialTLS := func(ctx context.Context, isH2 bool) (net.Conn, error) {
++		for attempt := 0; attempt < 2; attempt++ {
+ 			raw, err := dialRaw(ctx)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			wrapped, err := wrapTLS(ctx, raw, false)
+-			if err != nil {
+-				_ = raw.Close()
+-				return nil, err
++			wrapped, err := wrapTLS(ctx, raw, isH2)
++			if err == nil {
++				return wrapped, nil
+ 			}
+-			return wrapped, nil
++			_ = raw.Close()
++			if attempt == 0 && tlsC.ShouldRetryReality(err) {
++				continue
++			}
++			return nil, err
++		}
++		return nil, errors.New("xhttp dial failed")
++	}
++	if len(alpn) == 1 && alpn[0] == "http/1.1" { // `alpn: [http/1.1]` means using http/1.1 mode
++		dialContext := func(ctx context.Context, network, addr string) (net.Conn, error) {
++			return dialTLS(ctx, false)
+ 		}
+ 		return &http.Transport{
+ 			DialContext:       dialContext,
+@@ -209,16 +219,7 @@
+ 	protocols.SetUnencryptedHTTP2(true)
+ 	return &http.Transport{
+ 		DialTLSContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+-			raw, err := dialRaw(ctx)
+-			if err != nil {
+-				return nil, err
+-			}
+-			wrapped, err := wrapTLS(ctx, raw, true)
+-			if err != nil {
+-				_ = raw.Close()
+-				return nil, err
+-			}
+-			return wrapped, nil
++			return dialTLS(ctx, true)
+ 		},
+ 		IdleConnTimeout: ConnIdleTimeout,
+ 		Protocols:       protocols,

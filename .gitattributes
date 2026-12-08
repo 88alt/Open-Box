@@ -19,3 +19,6 @@ debian/shim/* text eol=lf
 docker/bin/* text eol=lf
 backend/packaging/*.sh text eol=lf
 scripts/*.sh text eol=lf
+
+# 补丁集里带着 go.mod replace 指向的本地分叉,里面有 Windows 的 wintun.dll:/n# 按文本处理会在索引里被转成 LF,字节一变,编出来的模块就和上游不同了。
+*.dll binary

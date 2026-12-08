@@ -1,0 +1,12 @@
+--- a/tun_darwin.go
++++ b/tun_darwin.go
+@@ -94,6 +94,9 @@
+ func New(options Options) (Tun, error) {
+ 	var tunFd int
+ 	batchSize := ((512 * 1024) / int(options.MTU)) + 1
++	if common.LowMemory {
++		batchSize = min(batchSize, 32)
++	}
+ 	if options.FileDescriptor == 0 {
+ 		ifIndex := -1
+ 		_, err := fmt.Sscanf(options.Name, "utun%d", &ifIndex)

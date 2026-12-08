@@ -1,0 +1,148 @@
+diff -ruN r17/config/config.go r19/config/config.go
+--- r17/config/config.go	1970-01-01 08:00:00.000000000 +0800
++++ r19/config/config.go	1970-01-01 08:00:00.000000000 +0800
+@@ -1847,7 +1847,7 @@
+ 				case P.IPCIDR:
+ 					return nil, fmt.Errorf("dns.fake-ip-filter[%d] [%s] error: rule-set behavior is %s, must be domain or classical", idx, line, rp.Behavior())
+ 				case P.Classical:
+-					log.Warnln("%s provider is %s, only matching domain rules in fake-ip-filter", rp.Name(), rp.Behavior())
++					log.Debugln("%s provider is %s, only matching domain rules in fake-ip-filter", rp.Name(), rp.Behavior())
+ 				default:
+ 				}
+ 			}
+@@ -2184,7 +2184,7 @@
+ 		case P.IPCIDR:
+ 			return nil, fmt.Errorf("rule provider type error, expect domain,actual %s", rp.Behavior())
+ 		case P.Classical:
+-			log.Warnln("%s provider is %s, only matching it contain domain rule", rp.Name(), rp.Behavior())
++			log.Debugln("%s provider is %s, only matching it contain domain rule", rp.Name(), rp.Behavior())
+ 		default:
+ 		}
+ 	}
+diff -ruN r17/hub/executor/openbox_policy_executor.go r19/hub/executor/openbox_policy_executor.go
+--- r17/hub/executor/openbox_policy_executor.go	1970-01-01 08:00:00.000000000 +0800
++++ r19/hub/executor/openbox_policy_executor.go	1970-01-01 08:00:00.000000000 +0800
+@@ -40,6 +40,15 @@
+ 	if err != nil {
+ 		return err
+ 	}
++	inlineEntrySync := changeEntry && !changeTun
++	if inlineEntrySync {
++		if policy.Entry == nil {
++			return fmt.Errorf("entry provider removal requires TUN update")
++		}
++		if !listener.CanSyncOpenBoxTunExcludeRule(policy.Entry.Name()) {
++			return fmt.Errorf("managed TUN cannot update entry exclude rule in place")
++		}
++	}
+ 	if policy.Entry != nil {
+ 		if err := policy.Entry.Initial(); err != nil {
+ 			return err
+@@ -48,6 +57,7 @@
+ 	if err := ctx.Err(); err != nil {
+ 		return err
+ 	}
++	oldEntry := providers["ob-entry-direct"]
+ 	if err := selector.Set(name); err != nil {
+ 		return err
+ 	}
+@@ -55,6 +65,15 @@
+ 	updateDNS(policy.DNS, policy.IPv6)
+ 	if policy.Tun != nil {
+ 		updateTun(policy.Tun)
++	} else if inlineEntrySync {
++		if !listener.SyncOpenBoxTunExcludeRule(policy.Entry) {
++			return fmt.Errorf("managed TUN failed to sync entry exclude rule")
++		}
++	}
++	if changeEntry && oldEntry != nil && oldEntry != policy.Entry {
++		if closer, ok := oldEntry.(interface{ Close() error }); ok {
++			_ = closer.Close()
++		}
+ 	}
+ 	if !listener.GetTunConf().Enable || selector.Now() != name {
+ 		return fmt.Errorf("managed TUN or policy is not ready")
+diff -ruN r17/listener/openbox_listener_entry.go r19/listener/openbox_listener_entry.go
+--- r17/listener/openbox_listener_entry.go	1970-01-01 08:00:00.000000000 +0800
++++ r19/listener/openbox_listener_entry.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,25 @@
++package listener
++
++import P "github.com/metacubex/mihomo/constant/provider"
++
++// CanSyncOpenBoxTunExcludeRule reports whether the running TUN listener can
++// synchronously update the named exclude rule provider without recreating TUN.
++func CanSyncOpenBoxTunExcludeRule(name string) bool {
++	tunMux.Lock()
++	defer tunMux.Unlock()
++	if tunLister == nil {
++		return false
++	}
++	return tunLister.CanSyncOpenBoxExcludeRule(name)
++}
++
++// SyncOpenBoxTunExcludeRule synchronously applies an updated exclude rule
++// provider to the running TUN listener without recreating the TUN interface.
++func SyncOpenBoxTunExcludeRule(ruleProvider P.RuleProvider) bool {
++	tunMux.Lock()
++	defer tunMux.Unlock()
++	if tunLister == nil {
++		return false
++	}
++	return tunLister.SyncOpenBoxExcludeRule(ruleProvider)
++}
+diff -ruN r17/listener/sing_tun/openbox_sing_tun_entry.go r19/listener/sing_tun/openbox_sing_tun_entry.go
+--- r17/listener/sing_tun/openbox_sing_tun_entry.go	1970-01-01 08:00:00.000000000 +0800
++++ r19/listener/sing_tun/openbox_sing_tun_entry.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,25 @@
++package sing_tun
++
++import (
++	P "github.com/metacubex/mihomo/constant/provider"
++	"golang.org/x/exp/slices"
++)
++
++// CanSyncOpenBoxExcludeRule reports whether an already-registered
++// route-exclude-address-set provider can be updated in place without recreating TUN.
++func (l *Listener) CanSyncOpenBoxExcludeRule(name string) bool {
++	if l == nil || l.closed || l.autoRedirect == nil || name == "" {
++		return false
++	}
++	return slices.Contains(l.options.RouteExcludeAddressSet, name)
++}
++
++// SyncOpenBoxExcludeRule synchronously updates an already-registered
++// route-exclude-address-set provider in place without recreating TUN.
++func (l *Listener) SyncOpenBoxExcludeRule(ruleProvider P.RuleProvider) bool {
++	if ruleProvider == nil || !l.CanSyncOpenBoxExcludeRule(ruleProvider.Name()) {
++		return false
++	}
++	l.updateRule(ruleProvider, true, true)
++	return true
++}
+diff -ruN r17/listener/sing_tun/openbox_sing_tun_entry_test.go r19/listener/sing_tun/openbox_sing_tun_entry_test.go
+--- r17/listener/sing_tun/openbox_sing_tun_entry_test.go	1970-01-01 08:00:00.000000000 +0800
++++ r19/listener/sing_tun/openbox_sing_tun_entry_test.go	1970-01-01 08:00:00.000000000 +0800
+@@ -0,0 +1,22 @@
++package sing_tun
++
++import (
++	"testing"
++
++	LC "github.com/metacubex/mihomo/listener/config"
++)
++
++func TestSyncOpenBoxExcludeRuleRejectsUnreadyListener(t *testing.T) {
++	var nilListener *Listener
++	if nilListener.SyncOpenBoxExcludeRule(nil) {
++		t.Fatalf("nil listener must reject sync update")
++	}
++	closed := &Listener{closed: true, options: LC.Tun{RouteExcludeAddressSet: []string{"ob-entry-direct"}}}
++	if closed.SyncOpenBoxExcludeRule(nil) {
++		t.Fatalf("closed listener must reject sync update")
++	}
++	noRedirect := &Listener{options: LC.Tun{RouteExcludeAddressSet: []string{"ob-entry-direct"}}}
++	if noRedirect.SyncOpenBoxExcludeRule(nil) {
++		t.Fatalf("listener without autoRedirect must reject sync update")
++	}
++}
