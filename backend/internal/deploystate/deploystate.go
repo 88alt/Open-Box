@@ -147,6 +147,12 @@ func (s *Service) Invalidate() {
 	}
 }
 
+// Busy 报告此刻有没有一次部署在跑(含排队的那一小段)。
+//
+// 在线换出站(backend/internal/hotapply)据此让路:那次部署会把所有改动一起应用,插进去只会和它
+// 抢 config.json(上游把两者排在同一个 runExclusive 队列里,这里用「跳过」达到同样的效果)。
+func (s *Service) Busy() bool { return s.inflight.Load() != 0 }
+
 // WaitIdle 等正在跑的那次部署收手,返回是否已经空出来。
 //
 // 停止内核之前要先等:部署发现被取消后会在检查点上退出,通常几百毫秒;但要等它真的退出,

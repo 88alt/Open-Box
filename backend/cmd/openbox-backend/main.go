@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -88,6 +89,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/factoryreset"
 	"github.com/timeflysoon/Open-Box/backend/internal/failover"
 	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
+	"github.com/timeflysoon/Open-Box/backend/internal/hotapply"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelctl"
 	"github.com/timeflysoon/Open-Box/backend/internal/kerneldns"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelgen"
@@ -800,10 +802,47 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 启动 / 重启要走真正的部署(生成配置并应用),deploySvc 在下面才建好,先用 holder 占位
 	coreDeploy := &deployHolder{}
+	// 在线换出站(不重启内核):档案 / 节点 / 节点组 / 订阅一改就在后台重算一份配置,只有出站 / endpoint
+	// 变了才换(见 backend/internal/hotapply;口径对齐上游 v0.1.462 的 api/hot-apply.mjs)。
+	// 只有出站能这样换,DNS / 分流 / 入站 / 系统设置仍然由「待重启」提示,用户自己挑时间重启。
+	hotDeploying := func() bool { return false }
+	hotSvc := &hotapply.Service{
+		Kernel: kernelOf,
+		Running: func(ctx context.Context) (bool, error) {
+			st, err := svcCtl.Status(ctx, cfg.CoreService)
+			if err != nil {
+				return false, err
+			}
+			return st.Running, nil
+		},
+		Deploying: func() bool { return hotDeploying() },
+		SignBox: &hotapply.SingBoxSwap{
+			ConfigFile: filepath.Join(cfg.ConfigDir, "config.json"),
+			Build:      gen.Build,
+			Check: func(ctx context.Context, data []byte) error {
+				return singbox.Check(ctx, cfg.SingBox, cfg.ConfigDir, data)
+			},
+			WriteConfig: func(data []byte) error {
+				return store.WriteFileAtomic(filepath.Join(cfg.ConfigDir, "config.json"), data, 0o600)
+			},
+			WriteNodeDirect: func(ctx context.Context, c map[string]any, direct any) ([]string, error) {
+				return (singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir}).WriteNodeDirectSets(ctx, c, direct)
+			},
+			Controller: func() (string, string, error) {
+				return singbox.ControllerFromFile(filepath.Join(cfg.ConfigDir, "config.json"))
+			},
+		},
+		Track: applied,
+		Log:   log,
+		Store: st,
+	}
+	// 服务状态与订阅保存的返回都用这一份:在线更新排着 / 正在跑的一两秒里先把 nodes 按住,
+	// 别让右上角闪一下「要重启内核」(上游 createRestartPending 的 hotApplier.busy())。
+	pendingWatch := hotapply.PendingWatch{Base: applied, Busy: hotSvc.Busy}
 	serviceapi.Register(srv.Mux(), serviceapi.Deps{
 		Services:    svcCtl,
 		Conflicts:   conflictDetector,
-		Pending:     applied,
+		Pending:     pendingWatch,
 		DNS:         dnsSync,
 		Deploy:      coreDeploy,
 		Kind:        initKind,
@@ -830,7 +869,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		if core, err := svcCtl.Status(ctx, cfg.CoreService); err != nil || !core.Running {
 			return false, nil
 		}
-		if p, err := applied.Pending(ctx); err == nil && p.Pending {
+		if p, err := pendingWatch.Pending(ctx); err == nil && p.Pending {
 			return true, p.Reasons
 		}
 		return false, nil
@@ -1425,6 +1464,33 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	} else {
 		failoverMgr.SetPlan(p)
 	}
+	// 在线换完出站之后同步故障转移计划:页签的成员是节点 tag,节点增删之后计划里会留着旧名字,
+	// 故障转移去选一个内核里不存在的出站会失败。没变就不落盘(上游按 generatedAt 决定要不要让
+	// 管理器重载,这里按内容比)。
+	syncFailoverPlan := func(ctx context.Context, v any) {
+		if v == nil {
+			return
+		}
+		next, err := failover.ParsePlan(v)
+		if err != nil {
+			log.Warn("在线更新后的故障转移计划读不出来,先不落盘", "error", err)
+			return
+		}
+		if cur, err := failover.LoadPlan(failoverPlanPath); err == nil {
+			a, aerr := json.Marshal(cur)
+			b, berr := json.Marshal(next)
+			if aerr == nil && berr == nil && bytes.Equal(a, b) {
+				return
+			}
+		}
+		if err := failover.SavePlan(failoverPlanPath, next); err != nil {
+			log.Warn("在线更新后写故障转移计划失败", "error", err)
+			return
+		}
+		failoverMgr.SetPlan(next)
+	}
+	hotSvc.SignBox.SyncPlan = syncFailoverPlan
+
 	// 部署流程共用的三段(上游 system/deploy.mjs 第 6~7 步与回滚):
 	//   · 防火墙:六类 fw4 规则按目标状态对齐,全部改完只 commit + reload 一次;
 	//   · 重启前预检:tun 设备在不在(二进制 / 配置由部署流程自己查);
@@ -1514,6 +1580,25 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 同一份生成器:正常部署用它 BuildMihomo,auto_redirect 起不来降级成纯 tun 时用 BuildMihomoPatch
 	// 重新装配(与 sing-box 那条的 Build/BuildPatch 同形)。
 	mihomoBuilder := kernelgen.MihomoBuilder{Gen: kg}
+	// mihomo 的在线更新:只在差异限于 proxies / proxy-groups(只有节点变了)时重载,别的段落一变就
+	// 交给重启(见 hotapply.MihomoSwap 的说明)。
+	hotSvc.Mihomo = &hotapply.MihomoSwap{
+		ConfigFile: cfg.MihomoConfigFile(),
+		HotFile:    filepath.Join(cfg.ConfigDir, "mihomo.hot.yaml"),
+		Build:      mihomoBuilder.BuildMihomo,
+		Parse:      mihomo.ParseYAML,
+		Marshal:    mihomo.MarshalYAML,
+		WriteConfig: func(data []byte) error {
+			return store.WriteFileAtomic(cfg.MihomoConfigFile(), data, 0o600)
+		},
+		WriteHot: func(data []byte) error {
+			return store.WriteFileAtomic(filepath.Join(cfg.ConfigDir, "mihomo.hot.yaml"), data, 0o600)
+		},
+		Controller: func() (string, string, error) {
+			return mihomo.ControllerFromFile(cfg.MihomoConfigFile())
+		},
+	}
+	hotSvc.Mihomo.SyncPlan = syncFailoverPlan
 	mihomoDeployer := &mihomo.Deployer{
 		Build:   mihomoBuilder,
 		Rebuild: mihomoBuilder.BuildMihomoPatch,
@@ -1601,6 +1686,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return nil
 		}}
 	appDeploySvc = deploySvc
+	// 部署在进行时在线更新让路(那次部署会把所有改动一起应用)
+	hotDeploying = deploySvc.Busy
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
 	if coreDeploy != nil {
 		coreDeploy.Set(deploySvc)
@@ -2358,6 +2445,19 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 前端静态文件与前端路由回落;最后挂,/api 下的路径由各接口分组优先处理
 	srv.Mux().Handle("/", server.StaticHandler(cfg.WebDir))
+
+	// 再加一项:在线换出站(不重启内核)。起来先对一轮账 —— 面板停着时改过的、上次没换进去的,
+	// 第一轮就补上(上游 createHotApplier 的 start → request);之后跟着档案 / 节点 / 节点组 / 订阅的
+	// 改动攒批跑(1.5 秒)。退出时停掉攒批,正在跑的那一轮自己收尾。
+	withHotApply := background
+	background = func(ctx context.Context) func() {
+		wait := func() {}
+		if withHotApply != nil {
+			wait = withHotApply(ctx)
+		}
+		stop := hotSvc.Start(ctx)
+		return func() { wait(); stop() }
+	}
 
 	// 启动后台任务之外再加一项:先清上次异常退出遗留的 DNS 接管(内核正常就保留,内核不在了就撤销)。
 	// 放在后台做:它要探测内核、必要时重启 dnsmasq,不拖慢面板的启动;退出时等它做完,别把 dnsmasq 留在半截

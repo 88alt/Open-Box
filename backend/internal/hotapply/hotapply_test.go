@@ -1,0 +1,432 @@
+package hotapply
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
+	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
+)
+
+type fakeTracker struct {
+	mu    sync.Mutex
+	calls int
+	err   error
+}
+
+func (f *fakeTracker) RecordNodes(context.Context) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.calls++
+	return f.err
+}
+
+func (f *fakeTracker) count() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.calls
+}
+
+type call struct {
+	method, path string
+	body         []byte
+	secret       string
+}
+
+func fakeDoer(status int, resp string, calls *[]call) Doer {
+	return func(_ context.Context, method, path string, body []byte, secret string) (int, []byte, error) {
+		*calls = append(*calls, call{method: method, path: path, body: body, secret: secret})
+		return status, []byte(resp), nil
+	}
+}
+
+func configJSON(t *testing.T, s string) map[string]any {
+	t.Helper()
+	var m map[string]any
+	if err := json.Unmarshal([]byte(s), &m); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const deployedCfg = `{"log":{"level":"warn"},
+ "outbounds":[
+  {"type":"shadowsocks","tag":"HK","server":"hk.example.com","server_port":8388,"password":"old"},
+  {"type":"selector","tag":"手动","outbounds":["HK"]}
+ ],
+ "route":{"final":"手动"}}`
+
+// 节点换了密码:节点和拿着它的组一起交给内核,成功后配置写成新的,只记 nodes 这组已应用。
+func TestSingBoxSwapAppliesNewOutbounds(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	writeFile(t, cfgPath, deployedCfg)
+
+	fresh := configJSON(t, `{"log":{"level":"warn"},
+	 "outbounds":[
+	  {"type":"shadowsocks","tag":"HK","server":"hk.example.com","server_port":8388,"password":"new"},
+	  {"type":"selector","tag":"手动","outbounds":["HK"]}
+	 ],
+	 "route":{"final":"手动"}}`)
+
+	var calls []call
+	var written []byte
+	checked := 0
+	swap := &SingBoxSwap{
+		ConfigFile: cfgPath,
+		Build:      func(context.Context) (*singbox.Built, error) { return &singbox.Built{Config: fresh}, nil },
+		Check:      func(context.Context, []byte) error { checked++; return nil },
+		WriteConfig: func(data []byte) error {
+			written = data
+			return os.WriteFile(cfgPath, data, 0o600)
+		},
+		Controller: func() (string, string, error) { return "127.0.0.1:9095", "sec", nil },
+		Do:         fakeDoer(200, `{"created":[],"replaced":[],"removed":[]}`, &calls),
+	}
+	track := &fakeTracker{}
+	res := swap.Apply(context.Background(), track, nil)
+	if !res.OK || res.Changed != 2 {
+		t.Fatalf("应换掉节点和组: %+v", res)
+	}
+	if checked != 1 {
+		t.Fatalf("换之前要 check 一次,实际 %d", checked)
+	}
+	if len(calls) != 1 || calls[0].method != "PUT" || calls[0].path != "/openbox/outbounds" || calls[0].secret != "sec" {
+		t.Fatalf("请求: %+v", calls)
+	}
+	var body struct {
+		Outbounds []map[string]any `json:"outbounds"`
+		Remove    []string         `json:"remove"`
+	}
+	if err := json.Unmarshal(calls[0].body, &body); err != nil {
+		t.Fatal(err)
+	}
+	if len(body.Outbounds) != 2 || body.Outbounds[0]["password"] != "new" || body.Remove == nil || len(body.Remove) != 0 {
+		t.Fatalf("请求体: %s", calls[0].body)
+	}
+	var next map[string]any
+	if err := json.Unmarshal(written, &next); err != nil {
+		t.Fatal(err)
+	}
+	outs, _ := next["outbounds"].([]any)
+	if len(outs) != 2 {
+		t.Fatalf("写回去的配置: %s", written)
+	}
+	if route, _ := next["route"].(map[string]any); route["final"] != "手动" {
+		t.Fatalf("出站以外的段落要原样: %s", written)
+	}
+	if track.count() != 1 {
+		t.Fatalf("应记一次 nodes,实际 %d", track.count())
+	}
+
+	// 再跑一次:运行中的已经是新的,什么都不发
+	res = swap.Apply(context.Background(), track, nil)
+	if !res.OK || res.Changed != 0 || len(calls) != 1 || track.count() != 1 {
+		t.Fatalf("第二次应什么都不做: %+v calls=%d", res, len(calls))
+	}
+}
+
+// 老内核没有接口 / 内核核对不过 / 校验不过:配置文件一个字节都不动,也不记 nodes。
+func TestSingBoxSwapLeavesConfigAloneOnFailure(t *testing.T) {
+	fresh := configJSON(t, `{"outbounds":[{"type":"shadowsocks","tag":"HK","password":"new"}]}`)
+	cases := []struct {
+		name   string
+		status int
+		body   string
+		check  error
+		reason string
+	}{
+		{"老内核", 404, "", nil, "kernel-old"},
+		{"内核拒绝", 409, `{"message":"group[x] holds y"}`, nil, "kernel-error"},
+		{"建到一半失败", 500, `{"message":"boom"}`, nil, "kernel-error"},
+		{"校验不过", 200, `{}`, errors.New("FATAL: bad"), "validate"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			cfgPath := filepath.Join(dir, "config.json")
+			writeFile(t, cfgPath, deployedCfg)
+			var calls []call
+			wrote := false
+			swap := &SingBoxSwap{
+				ConfigFile:  cfgPath,
+				Build:       func(context.Context) (*singbox.Built, error) { return &singbox.Built{Config: fresh}, nil },
+				Check:       func(context.Context, []byte) error { return c.check },
+				WriteConfig: func([]byte) error { wrote = true; return nil },
+				Controller:  func() (string, string, error) { return "127.0.0.1:9095", "", nil },
+				Do:          fakeDoer(c.status, c.body, &calls),
+			}
+			track := &fakeTracker{}
+			res := swap.Apply(context.Background(), track, nil)
+			if res.OK || res.Reason != c.reason {
+				t.Fatalf("%s: %+v", c.name, res)
+			}
+			if wrote {
+				t.Fatal("失败了不能写配置")
+			}
+			if track.count() != 0 {
+				t.Fatal("失败了不能记 nodes 已应用")
+			}
+			if c.check != nil && len(calls) != 0 {
+				t.Fatal("校验不过不该找内核")
+			}
+			now, _ := os.ReadFile(cfgPath)
+			if string(now) != deployedCfg {
+				t.Fatal("配置文件必须保持原样")
+			}
+		})
+	}
+}
+
+// 没有配置(内核从没部署过):跳过,不报错。
+func TestSingBoxSwapSkipsWhenNoConfig(t *testing.T) {
+	swap := &SingBoxSwap{
+		ConfigFile: filepath.Join(t.TempDir(), "config.json"),
+		Build:      func(context.Context) (*singbox.Built, error) { return nil, nil },
+	}
+	res := swap.Apply(context.Background(), nil, nil)
+	if !res.OK || res.Skipped != "not-deployed" {
+		t.Fatalf("%+v", res)
+	}
+}
+
+// 只有订阅地址变了(出站没变、直连规则集要重写):照样记 nodes,不然右上角会一直提示重启。
+func TestSingBoxSwapRecordsNodesForDirectSetsOnly(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	writeFile(t, cfgPath, deployedCfg)
+	fresh := configJSON(t, deployedCfg)
+	wrote := ""
+	swap := &SingBoxSwap{
+		ConfigFile: cfgPath,
+		Build: func(context.Context) (*singbox.Built, error) {
+			return &singbox.Built{Config: fresh, DirectHosts: map[string]any{}}, nil
+		},
+		Check:       func(context.Context, []byte) error { return nil },
+		WriteConfig: func([]byte) error { return nil },
+		WriteNodeDirect: func(context.Context, map[string]any, any) ([]string, error) {
+			wrote = "obnode-direct"
+			return []string{"obnode-direct"}, nil
+		},
+		Controller: func() (string, string, error) { return "127.0.0.1:9095", "", nil },
+	}
+	track := &fakeTracker{}
+	res := swap.Apply(context.Background(), track, nil)
+	if !res.OK || res.Changed != 0 || len(res.NodeDirect) != 1 || wrote == "" {
+		t.Fatalf("%+v", res)
+	}
+	if track.count() != 1 {
+		t.Fatal("规则集已按新名单写好,节点这组要记成已应用")
+	}
+}
+
+// mihomo:只有节点变了 → 写临时配置、PUT /configs、把正式配置也换成新的。
+func TestMihomoSwapReloadsWhenOnlyNodesChanged(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "mihomo.yaml")
+	deployedMap := map[string]any{
+		"proxies":      []any{map[string]any{"name": "HK", "type": "ss", "password": "old"}},
+		"proxy-groups": []any{map[string]any{"name": "手动", "type": "select", "proxies": []any{"HK"}}},
+		"rules":        []any{"MATCH,手动"},
+	}
+	writeFile(t, cfgPath, yamlOf(t, deployedMap))
+
+	freshMap := map[string]any{
+		"proxies":      []any{map[string]any{"name": "HK", "type": "ss", "password": "new"}},
+		"proxy-groups": []any{map[string]any{"name": "手动", "type": "select", "proxies": []any{"HK"}}},
+		"rules":        []any{"MATCH,手动"},
+	}
+	built := &mihomo.BuildResult{Config: mustOrdered(t, freshMap)}
+
+	var calls []call
+	hotWrote, cfgWrote := "", ""
+	swap := &MihomoSwap{
+		ConfigFile:  cfgPath,
+		HotFile:     filepath.Join(dir, "mihomo.hot.yaml"),
+		Build:       func(context.Context) (*mihomo.BuildResult, error) { return built, nil },
+		Parse:       mihomo.ParseYAML,
+		Marshal:     mihomo.MarshalYAML,
+		WriteConfig: func(data []byte) error { cfgWrote = string(data); return nil },
+		WriteHot:    func(data []byte) error { hotWrote = string(data); return nil },
+		Controller:  func() (string, string, error) { return "127.0.0.1:9095", "s", nil },
+		Do:          fakeDoer(204, "", &calls),
+	}
+	track := &fakeTracker{}
+	res := swap.Apply(context.Background(), track, nil)
+	if !res.OK || res.Changed == 0 {
+		t.Fatalf("%+v", res)
+	}
+	if hotWrote == "" || cfgWrote == "" {
+		t.Fatal("临时配置和正式配置都要写")
+	}
+	if len(calls) != 1 || calls[0].method != "PUT" || calls[0].path != "/configs?force=true" {
+		t.Fatalf("请求: %+v", calls)
+	}
+	if !strings.Contains(string(calls[0].body), "mihomo.hot.yaml") {
+		t.Fatalf("请求体要指向临时配置: %s", calls[0].body)
+	}
+	if track.count() != 1 {
+		t.Fatal("应记 nodes")
+	}
+	if _, err := os.Stat(swap.HotFile); !os.IsNotExist(err) {
+		t.Fatal("临时配置用完要删掉")
+	}
+}
+
+// mihomo:规则等别的段落变了 → 不热重载(整份重载会把该重启的东西也应用),交给重启。
+func TestMihomoSwapSkipsWhenOtherSectionsChanged(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "mihomo.yaml")
+	writeFile(t, cfgPath, "proxies:\n  - name: HK\n    type: ss\nproxy-groups: []\nrules:\n  - MATCH,DIRECT\n")
+
+	freshMap := map[string]any{
+		"proxies":      []any{map[string]any{"name": "HK", "type": "ss"}},
+		"proxy-groups": []any{},
+		"rules":        []any{"MATCH,手动"},
+	}
+	var calls []call
+	wrote := false
+	swap := &MihomoSwap{
+		ConfigFile: cfgPath,
+		HotFile:    filepath.Join(dir, "mihomo.hot.yaml"),
+		Build: func(context.Context) (*mihomo.BuildResult, error) {
+			return &mihomo.BuildResult{Config: mustOrdered(t, freshMap)}, nil
+		},
+		Parse:       mihomo.ParseYAML,
+		Marshal:     func(any) ([]byte, error) { return []byte("x"), nil },
+		WriteConfig: func([]byte) error { wrote = true; return nil },
+		WriteHot:    func([]byte) error { wrote = true; return nil },
+		Controller:  func() (string, string, error) { return "127.0.0.1:9095", "", nil },
+		Do:          fakeDoer(204, "", &calls),
+	}
+	track := &fakeTracker{}
+	res := swap.Apply(context.Background(), track, nil)
+	if !res.OK || res.Reason != "restart-required" {
+		t.Fatalf("%+v", res)
+	}
+	if len(calls) != 0 || wrote || track.count() != 0 {
+		t.Fatal("别的段落变了就该什么都不做")
+	}
+}
+
+// Service:内核没在跑 / 正在部署都跳过;读不到当前内核算失败。
+func TestServiceSkips(t *testing.T) {
+	sb := &SingBoxSwap{ConfigFile: filepath.Join(t.TempDir(), "config.json")}
+	s := &Service{Kernel: func() (string, error) { return "sing-box", nil }, Running: func(context.Context) (bool, error) { return false, nil }, SignBox: sb}
+	if res := s.Apply(context.Background()); !res.OK || res.Skipped != "not-running" {
+		t.Fatalf("没在跑: %+v", res)
+	}
+	s.Running = func(context.Context) (bool, error) { return true, nil }
+	s.Deploying = func() bool { return true }
+	if res := s.Apply(context.Background()); !res.OK || res.Skipped != "deploying" {
+		t.Fatalf("正在部署: %+v", res)
+	}
+	s.Deploying = nil
+	s.Kernel = func() (string, error) { return "", errors.New("坏文件") }
+	if res := s.Apply(context.Background()); res.OK || res.Reason != "error" {
+		t.Fatalf("读不到内核: %+v", res)
+	}
+}
+
+// 连着几次改动攒成一轮。
+func TestServiceDebounces(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	writeFile(t, cfgPath, deployedCfg)
+	var mu sync.Mutex
+	builds := 0
+	swap := &SingBoxSwap{
+		ConfigFile: cfgPath,
+		Build: func(context.Context) (*singbox.Built, error) {
+			mu.Lock()
+			builds++
+			mu.Unlock()
+			return &singbox.Built{Config: configJSON(t, deployedCfg)}, nil
+		},
+		Check:       func(context.Context, []byte) error { return nil },
+		WriteConfig: func([]byte) error { return nil },
+		Controller:  func() (string, string, error) { return "127.0.0.1:1", "", nil },
+	}
+	s := &Service{Kernel: func() (string, error) { return "sing-box", nil }, Running: func(context.Context) (bool, error) { return true, nil }, SignBox: swap, Debounce: 30 * time.Millisecond}
+	s.Request()
+	s.Request()
+	s.Request()
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		mu.Lock()
+		n := builds
+		mu.Unlock()
+		if n > 0 {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	time.Sleep(80 * time.Millisecond)
+	mu.Lock()
+	defer mu.Unlock()
+	if builds != 1 {
+		t.Fatalf("三次改动应攒成一轮,实际 %d", builds)
+	}
+}
+
+// 待重启:在线更新排着 / 正在跑时把 nodes 按住,别的照报。
+func TestPendingWatchSuppressesNodesWhenBusy(t *testing.T) {
+	base := fakePending{res: singbox.PendingRestart{Pending: true, Reasons: []string{"nodes", "dns"}, Details: []string{"nodes_and_groups", "dns_mode"}}}
+	busy := true
+	w := PendingWatch{Base: base, Busy: func() bool { return busy }}
+	p, err := w.Pending(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !p.Pending || strings.Join(p.Reasons, ",") != "dns" || strings.Join(p.Details, ",") != "dns_mode" {
+		t.Fatalf("忙时应只剩 dns: %+v", p)
+	}
+	busy = false
+	if p, _ = w.Pending(context.Background()); strings.Join(p.Reasons, ",") != "nodes,dns" {
+		t.Fatalf("闲下来要照实报: %+v", p)
+	}
+	only := fakePending{res: singbox.PendingRestart{Pending: true, Reasons: []string{"nodes"}, Details: []string{"chain_proxies"}}}
+	busy = true
+	if p, _ = (PendingWatch{Base: only, Busy: func() bool { return true }}).Pending(context.Background()); p.Pending || len(p.Reasons) != 0 || len(p.Details) != 0 {
+		t.Fatalf("只有 nodes 时忙就等于没提示: %+v", p)
+	}
+}
+
+type fakePending struct{ res singbox.PendingRestart }
+
+func (f fakePending) Pending(context.Context) (singbox.PendingRestart, error) { return f.res, nil }
+
+// yamlOf 用项目自己的写出器生成 YAML:解析器只认这种形状(与真机上的 mihomo.yaml 一致)。
+func yamlOf(t *testing.T, m map[string]any) string {
+	t.Helper()
+	b, err := mihomo.MarshalYAML(mustOrdered(t, m))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func mustOrdered(t *testing.T, m map[string]any) *mihomo.OrderedMap {
+	t.Helper()
+	om := mihomo.NewOrdered()
+	for _, k := range []string{"proxies", "proxy-groups", "rules"} {
+		if v, ok := m[k]; ok {
+			om.Set(k, v)
+		}
+	}
+	return om
+}

@@ -97,6 +97,36 @@ var profileKeyReason = map[string]string{
 
 // profileKeyIgnored:确定不会进 sing-box 配置的档案键。改它们不该提示重启。
 // updates 是自动更新计划,traffic 是流量保留月数,shareRegions / serverInfo 是给手机 App 的,clashApiSecret 是后端自己加的,bandwidth 是测速参数(只在后端调度,不进配置;节点组自己的 bandwidth 开关在 userGroups 里,归「节点」),mihomoTlsSniffPorts 只有 Mihomo 的配置会用(sing-box 配置不读它;core 生成 Mihomo 配置那一步做完后改成归「系统」,见 STATUS.md 双内核第 3 步)。
+// directForNodes 读「订阅和节点站点直连」的总开关(档案里没写就是开着,与 core 的默认一致)。
+func directForNodes(profile map[string]any) bool {
+	if v, ok := profile["directForNodes"].(bool); ok {
+		return v
+	}
+	return true
+}
+
+// subFingerprint 把一条订阅缩成指纹用的样子。
+//
+// 「订阅和节点站点直连」关着时,订阅地址 / 节点服务器不进配置的任何一段(直连规则集都不生成),
+// 改它们不该提示重启 —— 上游的待重启比的是配置文件本身,这种改动在那里根本比不出来。
+// 开着时相反:地址变了要么换出站、要么重写直连规则集,两样都由在线更新收掉(见 hotapply)。
+func subFingerprint(r subs.Record, direct bool) subInput {
+	if !direct {
+		return subInput{ID: r.ID, Name: r.Name, NodeDNS: r.NodeDNS}
+	}
+	return subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, NodeDNS: r.NodeDNS,
+		URLEntries: r.URLEntries, DirectWebsite: r.DirectWebsite,
+		DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes}
+}
+
+// subFingerprintNoDNS 是明细分组用的同一份输入,但不带 nodeDns:节点专用 DNS 有自己的明细码
+// (dns_node_resolver),带上会让「只改了节点 DNS」同时报出 nodes_and_groups。
+func subFingerprintNoDNS(r subs.Record, direct bool) subInput {
+	s := subFingerprint(r, direct)
+	s.NodeDNS = nil
+	return s
+}
+
 var profileKeyIgnored = map[string]bool{
 	"updates": true, "traffic": true, "shareRegions": true, "serverInfo": true, "clashApiSecret": true, "bandwidth": true, "mihomoTlsSniffPorts": true,
 }
@@ -158,10 +188,11 @@ func ComputeFingerprint(in FingerprintInput) Fingerprint {
 		parts[r]["profile."+k] = v
 	}
 	parts[ReasonNodes]["groups"] = in.Groups
+	directNodes := directForNodes(in.Profile)
 	var subList []subInput
 	for _, r := range in.Subs {
 		if r.Enabled {
-			subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, NodeDNS: r.NodeDNS, URLEntries: r.URLEntries, DirectWebsite: r.DirectWebsite, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
+			subList = append(subList, subFingerprint(r, directNodes))
 		}
 	}
 	parts[ReasonNodes]["subscriptions"] = subList
@@ -292,7 +323,7 @@ func detailParts(in FingerprintInput) map[string]map[string]any {
 			continue
 		}
 		resolvers = append(resolvers, resolver{ID: r.ID, NodeDNS: r.NodeDNS})
-		subList = append(subList, subInput{ID: r.ID, Name: r.Name, URL: r.URL, URLs: r.URLs, URLEntries: r.URLEntries, DirectWebsite: r.DirectWebsite, DirectSubscription: r.DirectSubscription, DirectNodes: r.DirectNodes})
+		subList = append(subList, subFingerprintNoDNS(r, directForNodes(in.Profile)))
 	}
 	put(DetailDNSNodeResolver, "resolvers", resolvers)
 	put(DetailNodesAndGroups, "subscriptions", subList)
@@ -438,6 +469,48 @@ func (a *Applied) AdoptBaseline(ctx context.Context, deployedFile string) (bool,
 		return false, ferr
 	}
 	return true, a.Record(fp)
+}
+
+// nodesDetailCodes 是「节点」这个原因下的明细码:在线换出站成功之后,这两条也要一起记成已应用,
+// 否则原因清掉了、明细还挂在那里(前端按明细说话,会继续提示「节点和节点组」)。
+var nodesDetailCodes = []string{DetailNodesAndGroups, DetailChainProxies}
+
+// RecordNodes 只把「节点」这一组记成已应用。
+//
+// 用在「出站已经在线换进内核、但内核没重启」之后(见 backend/internal/hotapply):内核里的出站
+// 此刻就是新的,所以 nodes 这一组不该再提示;而 DNS / 分流 / 入站还是旧配置,那几组必须继续报,
+// 所以不能像 Record 那样整份覆盖。
+//
+// 没有记录时什么都不做(从没通过本后端部署过,本来就不判断待重启)。
+// 记录的时间戳跟着更新成现在:在线换出站会重写 config.json(修改时间变新),而 AdoptBaseline
+// 把「配置文件比记录新」当成「中间有别人部署过」,不改时间戳的话下次启动会把 DNS / 分流那几组
+// 待重启一并当成已应用,提示就丢了。
+func (a *Applied) RecordNodes(ctx context.Context) error {
+	var rec appliedFile
+	ok, err := a.Store.Load(fileApplied, &rec)
+	if err != nil || !ok || len(rec.Fingerprint) == 0 {
+		return err
+	}
+	cur, err := a.Source.Fingerprint(ctx)
+	if err != nil {
+		return err
+	}
+	if cur[ReasonNodes] == "" {
+		// 算不出当前指纹(别的 FingerprintSource):不猜,保持原样
+		return nil
+	}
+	rec.Fingerprint[ReasonNodes] = cur[ReasonNodes]
+	for _, c := range nodesDetailCodes {
+		if k := detailKeyPrefix + c; cur[k] != "" {
+			rec.Fingerprint[k] = cur[k]
+		}
+	}
+	now := time.Now
+	if a.Now != nil {
+		now = a.Now
+	}
+	rec.At = now().UnixMilli()
+	return a.Store.Save(fileApplied, rec)
 }
 
 // Pending 比较存着的记录和当前输入。没有记录就是「没有」,读不到记录或算不出当前指纹返回错误(调用方当作没有)。

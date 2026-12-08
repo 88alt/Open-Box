@@ -28,8 +28,34 @@ var ErrInvalidName = errors.New("store: 文件名不合法")
 // Store 管理一个目录下的若干 <name>.json 文件。
 type Store struct {
 	dir   string
-	mu    sync.Mutex // 保护 locks
+	mu    sync.Mutex // 保护 locks / onChange
 	locks map[string]*sync.Mutex
+	// onChange 是「写成功之后」的通知(在线热更新靠它知道档案 / 节点 / 订阅变了),见 OnChange。
+	onChange func(name string)
+}
+
+// OnChange 注册一个写入通知:Save / Update / Delete 成功之后以存储键调用(同一时刻只有一个回调,
+// 再调用一次就替换)。回调在写锁之外执行,但仍在调用方的 goroutine 里,所以不能在这里做重活 ——
+// 热更新自己会攒批(见 backend/internal/hotapply)。
+//
+// 为什么放在存储层:档案、节点组、订阅、节点是四个不同的接口分组写进去的,逐个接口挂回调容易漏;
+// 上游 v0.1.462 的 store.onChange 也是同一种做法(api/hot-apply.mjs 的 createHotApplier)。
+func (s *Store) OnChange(fn func(name string)) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.onChange = fn
+}
+
+// notify 在写成功之后叫一声;回调 panic 不能把写入结果弄成失败(数据已经落库了)。
+func (s *Store) notify(name string) {
+	s.mu.Lock()
+	fn := s.onChange
+	s.mu.Unlock()
+	if fn == nil {
+		return
+	}
+	defer func() { _ = recover() }()
+	fn(name)
 }
 
 // Open 打开(必要时创建)数据目录并接上 SQLite。目录权限 0700。
@@ -89,14 +115,20 @@ func (s *Store) Load(name string, v any) (bool, error) {
 	return s.load(name, v)
 }
 
-// Save 用 v 整体替换 name。
+// Save 用 v 整体替换 name。写成功之后通知一次(见 OnChange)。
+//
+// 通知在放锁之后:回调里如果要读同一个键(判断「到底改了什么」),不会把自己锁死。
 func (s *Store) Save(name string, v any) error {
 	l, err := s.lock(name)
 	if err != nil {
 		return err
 	}
-	defer l.Unlock()
-	return s.save(name, v)
+	werr := s.save(name, v)
+	l.Unlock()
+	if werr == nil {
+		s.notify(name)
+	}
+	return werr
 }
 
 // Update 在持有锁的情况下完成「读 → 改 → 写」:
@@ -106,14 +138,19 @@ func (s *Store) Update(name string, v any, fn func() error) error {
 	if err != nil {
 		return err
 	}
-	defer l.Unlock()
+	var werr error
 	if _, err := s.load(name, v); err != nil {
-		return err
+		werr = err
+	} else if err := fn(); err != nil {
+		werr = err
+	} else {
+		werr = s.save(name, v)
 	}
-	if err := fn(); err != nil {
-		return err
+	l.Unlock()
+	if werr == nil {
+		s.notify(name)
 	}
-	return s.save(name, v)
+	return werr
 }
 
 // RawList 只读地列出库里 key 以 prefix 开头的全部行(原样的 key 和 value)。
@@ -156,11 +193,16 @@ func (s *Store) Delete(name string) error {
 	if err != nil {
 		return err
 	}
-	defer l.Unlock()
 	if err := ValidName(name); err != nil {
+		l.Unlock()
 		return err
 	}
-	return sqlDelete(s.dir, name)
+	derr := sqlDelete(s.dir, name)
+	l.Unlock()
+	if derr == nil {
+		s.notify(name)
+	}
+	return derr
 }
 
 // Clear 删掉库里所有业务 key(openbox/ 前缀)、背景图和面板设置行(config/*),keep 里列出的名字除外;

@@ -1,6 +1,7 @@
 package singbox
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -231,6 +232,40 @@ func geoShape(lib *geodata.Library) entrybypass.ShapeFunc {
 // WriteLocalSets 不带开关状态:flip-flag 一律报缺。部署用 WriteLocalSetsFlip。
 func (f Files) WriteLocalSets(ctx context.Context, cfg map[string]any, direct any) (*FilesReport, error) {
 	return f.WriteLocalSetsFlip(ctx, cfg, direct, nil)
+}
+
+// WriteNodeDirectSets 只重写「订阅和节点站点直连」的两份规则集(obnode-direct / obnode-direct-ip),
+// 内容变了才写。返回改写过的 tag。
+//
+// 给在线换出站之后用(backend/internal/hotapply):节点的服务器域名 / 订阅地址变了,内核换完出站
+// 还要按新名单走直连。这两份是 source 格式的本地规则集,内核带 fswatch 自己重新加载,不用重启;
+// 内容没变就不动文件,免得白让内核重载一次(上游 system/node-direct-files.mjs 的 writeNodeDirectSets)。
+//
+// 与 WriteLocalSetsFlip 的区别:不碰 flip 动态集、不碰 flip 开关、不碰规则库里的 .srs —— 那些只随
+// 部署变,在线换出站不该顺手改它们(改错了没有回滚)。
+func (f Files) WriteNodeDirectSets(ctx context.Context, cfg map[string]any, direct any) ([]string, error) {
+	domains, cidrs := directHostLists(direct)
+	written := []string{}
+	for _, s := range LocalSets(cfg) {
+		if err := ctx.Err(); err != nil {
+			return written, err
+		}
+		if Classify(s) != KindNodeDirect || s.Format != "source" {
+			continue
+		}
+		data, err := nodeDirectSource(s.Tag, domains, cidrs)
+		if err != nil {
+			continue
+		}
+		if old, err := os.ReadFile(s.Path); err == nil && bytes.Equal(old, data) {
+			continue
+		}
+		if err := writeFile(s.Path, data); err != nil {
+			return written, err
+		}
+		written = append(written, s.Tag)
+	}
+	return written, nil
 }
 
 // WriteLocalSetsFlip 处理 cfg 引用的本地规则集:
