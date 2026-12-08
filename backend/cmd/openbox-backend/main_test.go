@@ -110,8 +110,13 @@ func TestAppWiring(t *testing.T) {
 		RouterName   string `json:"routerName"`
 		ShareRegions []any  `json:"shareRegions"`
 	}
+	// routerName 是主机名(上游 issued() / handleClientConfigGet 都是 os.hostname),不是档案里的显示名
+	wantName, nameErr := os.Hostname()
+	if wantName = strings.TrimSpace(wantName); nameErr != nil || wantName == "" {
+		wantName = "Open-Box"
+	}
 	code, body := get(c, ts.URL+"/api/openbox/client-app/info")
-	if code != 200 || json.Unmarshal([]byte(body), &first) != nil || len(first.RouterID) != 32 || first.RouterName != "Open-Box" || len(first.ShareRegions) != 3 {
+	if code != 200 || json.Unmarshal([]byte(body), &first) != nil || len(first.RouterID) != 32 || first.RouterName != wantName || len(first.ShareRegions) != 3 {
 		t.Fatalf("client-app/info: %d %s", code, body)
 	}
 	if resp, err := c.Post(ts.URL+"/api/openbox/client-app/info", "application/json", strings.NewReader("{}")); err != nil || resp.StatusCode != 405 {
