@@ -1,0 +1,25 @@
+{
+  "_note": [
+    "上次**成功发布**时实际用的三个上游提交号(规范第七节第 7 条)。只在手动发布成功后更新。",
+    "check-upstream.sh 每次构建拿它跟上游最新提交比对:哈希没变就复用上次产物,变了就重编。",
+    "commit 为 null 表示这一层还没跟上上游:内核现在钉在 versions.env 的补丁源码包上",
+    "(KERNEL_TRACK_UPSTREAM=0,补丁集未导出),没有可记录的上游提交号,靠 source_sha256 区分内容。",
+    "geodata.ref 是随包规则库源码的提交号,也是构建时拉 git 用的 ref。"
+  ],
+  "sing_box": {
+    "ref": "v1.14.4",
+    "commit": null,
+    "source": "pinned",
+    "source_sha256": "20243d45ac7153ddec0b4a3cf974b595dbb17403079fc8bdb5ffd6be35aafa24"
+  },
+  "mihomo": {
+    "ref": "v1.19.34",
+    "commit": null,
+    "source": "pinned",
+    "source_sha256": "f4ace0277cab30e8e60884e07a01a5023a76d64f3d670a62bfb9b5420fe50a1f"
+  },
+  "geodata": {
+    "ref": "12f5451acf88c4b7e49ec0cca0b20f9cde36bfa7",
+    "commit": "12f5451acf88c4b7e49ec0cca0b20f9cde36bfa7"
+  }
+}

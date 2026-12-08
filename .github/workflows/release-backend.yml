@@ -15,8 +15,15 @@ name: Release (backend)
 #               想先自己确认再点发布,就在 Run workflow 时把 draft 勾上。
 #
 # 规则库:versions.env 里 INCLUDE_GEODATA=1,随包带上。构建时用 --geodata-build
-# 让 build-package.sh 调 build-geodata.sh:下载规则库开源源码(按 sha256 校验)、
-# 解压,再用刚编好的 sing-box 把其中**全部**分类 rule-set compile 成 .srs 放进包。
+# 让 build-package.sh 调 build-geodata.sh:取 MetaCubeX/meta-rules-dat 的 sing 分支
+# **最新提交**,再用刚编好的 sing-box 把其中**全部**分类 rule-set compile 成 .srs 放进包。
+#
+# 分层(规范第七节):三个上游各自独立判断,谁变了只重编那一层。
+#   check-upstream  取 sing-box / mihomo / meta-rules-dat 的最新号码,与 upstream-state.json
+#                   比对,把「哪几个变了」传给后面的任务(只读 state,不写)
+#   package         内核按指纹做 actions/cache,规则库按提交号做 cache;没变就整段复用
+#   release         发布成功后更新 upstream-state.json,记录这次实际用的提交号
+# 发布只由人手动触发;定时的试编默认注释掉(见文件末尾)。
 #
 # 可选的仓库变量(Settings → Secrets and variables → Actions → Variables):
 #   OPENBOX_UPDATE_MIRROR  只写进 release notes 的镜像前缀示例,构建不用
@@ -31,6 +38,14 @@ on:
         description: '建草稿发布(直接发就用默认的 false;想先自己确认再点发布就勾上)'
         type: boolean
         default: false
+      force:
+        description: '忽略哈希比对,强制重编内核与规则库(平时不用勾)'
+        type: boolean
+        default: false
+  # 定时试编:默认注释掉,需要时自己取消注释。启用后只检查与试编,永远不发布。
+  # 每天都在跑;上游没变就直接结束,有变化才试编并写工作流摘要,产物只作 artifact 保留。
+  # schedule:
+  #   - cron: '17 3 * * *'
 
 permissions:
   contents: read
@@ -40,6 +55,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 三个上游的最新号码 vs 上次发布记录的(规范第七节第 3 条)。
+  # 只用 git ls-remote:不要 token,也不吃 GitHub API 的匿名限额。
+  check-upstream:
+    name: Check upstream
+    runs-on: ubuntu-latest
+    outputs:
+      kernel_changed: ${{ steps.c.outputs.kernel_changed }}
+      kernel_drift: ${{ steps.c.outputs.kernel_drift }}
+      rules_changed: ${{ steps.c.outputs.rules_changed }}
+      geodata_ref: ${{ steps.c.outputs.geodata_ref }}
+      singbox_commit: ${{ steps.c.outputs.singbox_commit }}
+      mihomo_commit: ${{ steps.c.outputs.mihomo_commit }}
+      summary: ${{ steps.c.outputs.summary }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: c
+        name: Compare with last release
+        # force 勾了就当「全变了」:重编内核与规则库,用来排除缓存/产物的问题
+        run: sh backend/packaging/check-upstream.sh '${{ inputs.force && '1' || '0' }}'
+
   prepare:
     name: Prepare
     runs-on: ubuntu-latest
@@ -116,7 +151,7 @@ jobs:
 
   package:
     name: Package (${{ matrix.arch }})
-    needs: [prepare, panel]
+    needs: [prepare, panel, check-upstream]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -134,6 +169,44 @@ jobs:
         with:
           name: panel-dist
           path: panel/dist
+
+      # 内核产物指纹(规范第六节第 7 步):上游提交号(钉住时是补丁源码 sha256)+ 补丁集 +
+      # 标签 + 参数 + Go 版本 + 架构。同一指纹 = 同一份二进制,不用重编。
+      # 规则库单独升级时,内核层不该被触动 —— 上游提交号没变,内核二进制的 SHA256 必须与上一版相同。
+      - id: fp
+        name: Kernel fingerprint
+        run: echo "value=$(sh backend/packaging/kernel-fingerprint.sh '${{ matrix.arch }}')" >> "$GITHUB_OUTPUT"
+
+      - name: Restore kernel cache
+        if: ${{ !inputs.force }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/openbox-kernel-bin
+          key: kernels-${{ steps.fp.outputs.value }}
+
+      # 规则库按提交号缓存:2286 个分类重编一次要几分钟,而大多数发布规则库都没变
+      - name: Restore geodata cache
+        if: ${{ !inputs.force }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/openbox-geodata
+          key: geodata-${{ needs.check-upstream.outputs.geodata_ref }}
+
+      - name: Point builds at the caches
+        run: |
+          set -eu
+          {
+            echo "OPENBOX_KERNEL_OUT_CACHE=$HOME/.cache/openbox-kernel-bin"
+            echo "OPENBOX_GEODATA_OUT_CACHE=$HOME/.cache/openbox-geodata"
+            echo "OPENBOX_KERNEL_FORCE=${{ inputs.force && '1' || '0' }}"
+            # 用 check-upstream 取到的提交号,别让构建自己再取一次(两次之间上游可能又动)
+            echo "GEODATA_REF=${{ needs.check-upstream.outputs.geodata_ref }}"
+          } >> "$GITHUB_ENV"
+
+      - name: Upstream summary
+        run: |
+          echo "内核变更:${{ needs.check-upstream.outputs.kernel_changed }},规则库变更:${{ needs.check-upstream.outputs.rules_changed }}"
+          echo "${{ needs.check-upstream.outputs.summary }}"
 
       # 内核要现编:两个都是打过 open-box 补丁的源码(地址与 sha256 钉在 versions.env),
       # 不能用 SagerNet / MetaCubeX 的官方二进制(见 docs/M6.md 第六节 c)。
@@ -272,7 +345,9 @@ jobs:
     # 这个名字原来叫 "Draft release",但实际是不是草稿由 draft 输入决定(默认 false)。
     # 名字会显示在运行图上,容易让人以为「没勾 draft 还是发了草稿」。
     name: Publish release
-    needs: [prepare, package]
+    # 定时试编(取消注释 schedule 后)只出 artifact,永远不发布
+    if: ${{ github.event_name == 'workflow_dispatch' }}
+    needs: [prepare, package, check-upstream]
     runs-on: ubuntu-latest
     permissions:
       # 只有这个任务需要写权限
@@ -361,6 +436,26 @@ jobs:
           geo=$(printf '%s\n' "$fields" | sed -n 5p)
           geodate=$(printf '%s\n' "$fields" | sed -n 6p)
           count=$(printf '%s\n' "$fields" | sed -n 7p)
+
+          # 上游提交号(第七节第 2 条:新提交号写进 BUILD-INFO.json **和发布说明**)。
+          # 包根 BUILD-INFO.json 记的是这次实际用的:内核钉住时是补丁源码 sha256,
+          # 跟随上游时是上游提交号;规则库永远是提交号。按清单取最浅的那个,兼容套目录的老包。
+          _bi_path=$(grep -E '(^|/)BUILD-INFO\.json$' /tmp/mf_list.txt | awk '{print length, $0}' | sort -n | head -n 1 | cut -d' ' -f2-)
+          up_sb=""; up_mh=""; up_geo=""
+          if [ -n "$_bi_path" ]; then
+            _bi=$(tar -xzOf "openbox-${version}-linux-amd64.tar.gz" "$_bi_path" | python3 -c '
+            import json, sys
+            d = json.load(sys.stdin)
+            k = d.get("kernels") or {}
+            def one(name):
+                e = k.get(name) or {}
+                return e.get("upstream_commit") or (e.get("source_sha256") or "")[:12] or e.get("version", "")
+            for v in (one("sing-box"), one("mihomo"), (d.get("geodata") or {}).get("ref", "")):
+                print(v)')
+            up_sb=$(printf '%s\n' "$_bi" | sed -n 1p)
+            up_mh=$(printf '%s\n' "$_bi" | sed -n 2p)
+            up_geo=$(printf '%s\n' "$_bi" | sed -n 3p)
+          fi
           {
             echo "## Open-Box ${version}"
             echo ""
@@ -371,6 +466,7 @@ jobs:
             echo "- openbox-core:\`${core:-未标注}\`"
             echo "- sing-box:\`${singbox:-未标注}\`(补丁源码 \`${SINGBOX_SOURCE_ASSET}\` 自己编)"
             echo "- Mihomo:\`${MIHOMO_BUILD_VERSION}\`(补丁源码 \`${MIHOMO_SOURCE_ASSET}\` 自己编)"
+            echo "- 上游提交:sing-box \`${up_sb:-未记录}\` · Mihomo \`${up_mh:-未记录}\` · 规则库 \`${up_geo:-未记录}\`"
             if [ -n "$geo" ]; then
               echo "- 规则库:\`${geo}\`${geodate:+(数据日期 ${geodate})}——全部分类已编译进包的 \`.srs\`,装机即生效"
             else
@@ -417,3 +513,50 @@ jobs:
             *.sh
             *.sha256
             SHA256SUMS
+
+      # 记录这次实际用的上游提交号(第七节第 7 条):state 只在**手动发布成功后**更新,
+      # 试编和失败的运行都不动它,否则「上次发布用的什么」就失真了,下次比对会把旧内容
+      # 当成已经跟上的,永远不重编。
+      - name: Record upstream state
+        env:
+          GEODATA_COMMIT: ${{ needs.check-upstream.outputs.geodata_ref }}
+          SINGBOX_COMMIT: ${{ needs.check-upstream.outputs.singbox_commit }}
+          MIHOMO_COMMIT: ${{ needs.check-upstream.outputs.mihomo_commit }}
+        run: |
+          set -eu
+          # shellcheck source=/dev/null
+          . backend/packaging/versions.env
+          TRACK="$KERNEL_TRACK_UPSTREAM" \
+          GEODATA_COMMIT="$GEODATA_COMMIT" \
+          SINGBOX_COMMIT="$SINGBOX_COMMIT" \
+          MIHOMO_COMMIT="$MIHOMO_COMMIT" \
+          python3 - <<'PY'
+          import json, os, pathlib
+
+          path = pathlib.Path("backend/packaging/upstream-state.json")
+          doc = json.loads(path.read_text(encoding="utf-8"))
+
+          geo = os.environ.get("GEODATA_COMMIT") or ""
+          if geo:
+              doc["geodata"] = {"ref": geo, "commit": geo}
+
+          # 内核还钉在补丁源码包上时,不能把上游最新提交记进来:记了下次比对就以为
+          # 已经跟上,而包里的内核还是旧的 —— 比「没跟」更坏,是假的「已对齐」。
+          if os.environ.get("TRACK") == "1":
+              doc["sing_box"]["commit"] = os.environ.get("SINGBOX_COMMIT") or None
+              doc["mihomo"]["commit"] = os.environ.get("MIHOMO_COMMIT") or None
+              doc["sing_box"]["source"] = doc["mihomo"]["source"] = "upstream"
+
+          path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          if git diff --quiet -- backend/packaging/upstream-state.json; then
+            echo "上游状态没变,不提交"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add backend/packaging/upstream-state.json
+          git commit -m "chore(release): 记录本次发布所用的上游提交号"
+          # 推不上去(分支保护 / 并发提交)只警告:发布已经发出去了,让下次构建
+          # 多重编一次,比让一次已经成功的发布变成失败要好。
+          git push origin "HEAD:main" || echo "::warning::upstream-state.json 没推上去,请手工更新"

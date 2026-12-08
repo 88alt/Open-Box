@@ -45,6 +45,20 @@ CACHE="${OPENBOX_KERNEL_CACHE:-$TMPBASE/openbox-kernels/$_sb_key-$_mh_key}"
 mkdir -p "$CACHE"
 CACHE=$(CDPATH= cd -- "$CACHE" && pwd)
 
+# 产物缓存(规范第六节第 7 步):标识是「上游提交号或源码 sha256 + 补丁集 + 标签 + 参数 +
+# Go 版本 + 架构」的哈希,算法在 kernel-fingerprint.sh 里,工作流用它当 actions/cache 的 key。
+# 指纹一样就直接拷上次的二进制,不重编 —— 规则库单独升级时内核层不该被触动,
+# 否则同一份源码每次编出来的哈希都不同,「内核没变」这件事没法验证。
+FP=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" 2>/dev/null) || FP=""
+OUT_CACHE="${OPENBOX_KERNEL_OUT_CACHE:-$CACHE/out}/${FP:-no-fp}"
+if [ -n "$FP" ]; then
+  info "内核指纹 $FP($ARCH)"
+else
+  # 拿不到指纹不该静默跳过缓存(那样每次都重编还查不出原因),但也不该拦发布
+  info "警告:算不出内核指纹,本次不使用产物缓存"
+fi
+
+
 # sha256_of <文件>:优先 sha256sum(linux / busybox),其次 shasum -a 256(macOS),再其次 openssl
 sha256_of() {
   if command -v sha256sum >/dev/null 2>&1; then
@@ -102,6 +116,33 @@ unpack() {
   printf '%s\n' "$_dir"
 }
 
+# reuse_kernel <名字>:缓存里有同一指纹的产物就直接用,返回 0 表示不用编了。
+# 拷之前按它自己的 BUILD-INFO 校验 sha256:缓存可能被别的东西写过,
+# 也可能在 CI 的 cache 里被截断,校验不过就当没命中。
+reuse_kernel() {
+  if [ "${OPENBOX_KERNEL_FORCE:-0}" = "1" ]; then return 1; fi
+  if [ -z "$FP" ]; then return 1; fi
+  [ -s "$OUT_CACHE/$1" ] || return 1
+  [ -f "$OUT_CACHE/$1.BUILD-INFO.json" ] || return 1
+  _want=$(sed -n 's/.*"binary_sha256": *"\([0-9a-f]*\)".*/\1/p' "$OUT_CACHE/$1.BUILD-INFO.json")
+  [ -n "$_want" ] || return 1
+  [ "$(sha256_of "$OUT_CACHE/$1")" = "$_want" ] || return 1
+  cp "$OUT_CACHE/$1" "$OUT/$1" || return 1
+  cp "$OUT_CACHE/$1.BUILD-INFO.json" "$OUT/" || return 1
+  chmod 0755 "$OUT/$1"
+  info "复用缓存里的 $1(指纹 $FP),不重编"
+  return 0
+}
+
+# save_kernel <名字>:把刚编好的产物存进缓存。存不进去只提示,不影响本次发布。
+save_kernel() {
+  [ -n "$FP" ] || return 0
+  mkdir -p "$OUT_CACHE" 2>/dev/null || return 0
+  cp "$OUT/$1" "$OUT_CACHE/$1" 2>/dev/null || return 0
+  cp "$OUT/$1.BUILD-INFO.json" "$OUT_CACHE/" 2>/dev/null || return 0
+  return 0
+}
+
 # 上游的额外链接参数(release/LDFLAGS):内容是运行时默认值 multipathtcp=0,tlssha1=1 和
 # -checklinkname=0(与 badlinkname 标签配套)。不读它,同一份源码编出来的运行时行为就不一样,
 # 不只是体积差。
@@ -119,12 +160,13 @@ tags_json() {
   printf '[%s]' "${_j%,}"
 }
 
-# write_build_info <名字> <版本串> <源码资产名> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录>
+# write_build_info <名字> <版本串> <源码资产名> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录> <上游提交号>
 # 产物旁落一份 BUILD-INFO.json。没有它,以后只能靠体积反推「这个内核带哪些标签、是哪个源码编的」;
 # 这次多出来的 34 MB 就是这么被漏掉的。
 #
-# upstream_commit / patchset_sha256 现在留空:手上是上游打好的整包源码,没有独立的补丁集与上游
-# 提交号。等补丁集导出后填(M6 落地顺序第三步),在那之前靠 source_sha256 区分内容。
+# upstream_commit 现在为空:手上是上游打好的整包源码,没有独立的上游提交号。
+# 补丁集导出、KERNEL_TRACK_UPSTREAM=1 之后,这里记的是真正的上游提交号,
+# 在那之前靠 source_sha256 与 fingerprint 区分内容。
 write_build_info() {
   _name=$1
   _ver=$2
@@ -134,6 +176,13 @@ write_build_info() {
   _tc=$6
   _ldf=$7
   _src=$8
+  _upstream=${9:-}
+  _source=pinned
+  [ -n "$_upstream" ] && _source=upstream
+  case "$_name" in
+    sing-box) _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset sing-box 2>/dev/null || true) ;;
+    *)        _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset mihomo 2>/dev/null || true) ;;
+  esac
   _bin="$OUT/$_name"
   _sha=$(sha256_of "$_bin")
   _size=$(wc -c < "$_bin" | tr -d ' ')
@@ -144,10 +193,12 @@ write_build_info() {
   "version": "$_ver",
   "target": "linux-$ARCH",
   "arch": "$ARCH",
+  "source": "$_source",
   "source_asset": "$_asset",
   "source_sha256": "$_asset_sha",
-  "upstream_commit": "",
-  "patchset_sha256": "",
+  "upstream_commit": "$_upstream",
+  "patchset_sha256": "${_ps:-}",
+  "fingerprint": "$FP",
   "build_tags": $(tags_json "$_tags"),
   "go_toolchain": "$_tc",
   "go_version": "$_gov",
@@ -163,6 +214,7 @@ INFOEOF
 }
 
 build_singbox() {
+  if reuse_kernel sing-box; then return 0; fi
   fetch "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256"
   SRC=$(unpack "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_DIR")
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
@@ -183,10 +235,12 @@ build_singbox() {
   [ -s "$OUT/sing-box" ] || die "没有产出 $OUT/sing-box"
   chmod 0755 "$OUT/sing-box"
   write_build_info sing-box "$SINGBOX_BUILD_VERSION" "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256" \
-    "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC"
+    "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC" "${SINGBOX_UPSTREAM_COMMIT:-}"
+  save_kernel sing-box
 }
 
 build_mihomo() {
+  if reuse_kernel mihomo; then return 0; fi
   fetch "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256"
   SRC=$(unpack "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_DIR")
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
@@ -209,7 +263,8 @@ build_mihomo() {
   [ -s "$OUT/mihomo" ] || die "没有产出 $OUT/mihomo"
   chmod 0755 "$OUT/mihomo"
   write_build_info mihomo "$MIHOMO_BUILD_VERSION" "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256" \
-    "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC"
+    "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC" "${MIHOMO_UPSTREAM_COMMIT:-}"
+  save_kernel mihomo
 }
 
 case "$WHICH" in

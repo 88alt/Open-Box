@@ -104,23 +104,8 @@ for f in uninstall.sh update.sh; do
   cp "$REPO/scripts/$f" "$STAGE/$f" || die "复制 $f 失败"
 done
 
-# meta.json:LuCI 页面按它显示版本号,安装脚本也读它。官方的包里有这个文件,
-# 字段照官方写(arch 用官方的 x64 / arm64 口径,不是 amd64)。
-# 之前漏了这一步,包能造出来但 CI 的「包内必备文件」校验会拦下;真装上则是
-# LuCI 显示「未安装」、卸载入口找不到脚本。
-ARCH_META="$ARCH"
-[ "$ARCH" = "amd64" ] && ARCH_META="x64"
-cat > "$STAGE/meta.json" <<METAEOF
-{
-  "version": "$VERSION",
-  "singboxVersion": "${SINGBOX_BUILD_VERSION:-}",
-  "mihomoVersion": "${MIHOMO_BUILD_VERSION:-}",
-  "panelRuntime": "go-static",
-  "arch": "$ARCH_META",
-  "builtAt": "$BUILT_AT",
-  "geoVersion": "${GEODATA_REF:-}"
-}
-METAEOF
+# meta.json 与包根 BUILD-INFO.json 放到规则库之后写(见下面「规则库用的提交号」一段):
+# 里面要填这次**实际**用的规则库提交号,而它是 build-geodata.sh 现取/现编时才确定的。
 
 # 面板的服务脚本不再单独放:直接用随包同步来的上游原件
 # (openwrt/initd/openbox-panel、debian/systemd/openbox-panel.service、debian/bin/openbox-panel-run)。
@@ -142,13 +127,58 @@ if [ -n "$GEODATA_DIR" ]; then
   info "放规则库"
   mkdir -p "$STAGE/geodata"
   cp "$GEODATA_DIR"/*.srs "$STAGE/geodata/" 2>/dev/null || die "规则库目录里没有 .srs"
-  [ -f "$GEODATA_DIR/LICENSE" ] && cp "$GEODATA_DIR/LICENSE" "$STAGE/geodata/LICENSE"
+  if [ -f "$GEODATA_DIR/LICENSE" ]; then cp "$GEODATA_DIR/LICENSE" "$STAGE/geodata/LICENSE"; fi
 elif [ "$INCLUDE_GEODATA" = 1 ]; then
   # 版本表说要带,构建又没给:这是配置错误,发出去就是「装完缺功能」,当场停下
   die "versions.env 里 INCLUDE_GEODATA=1,但这次打包没编也没传规则库。
      加 --geodata-build(推荐,自动下载并编译),或用 --geodata <目录> 指定已编好的 .srs 目录。"
 else
   info "不随包规则库(INCLUDE_GEODATA=0)"
+fi
+
+# ---- 规则库用的提交号 ----
+# build-geodata.sh 把这次**实际**用的提交号写在 <geodata>/REF 里(没钉住时它是运行时现取的
+# 最新提交,不是 versions.env 里的空值)。manifest 的 geodata 版本、meta.json、BUILD-INFO
+# 都读这个值 —— 三处各写各的,发布说明和实际内容就会对不上。
+GEO_REF="${GEODATA_REF:-}"
+if [ -n "$GEODATA_DIR" ] && [ -f "$GEODATA_DIR/REF" ]; then
+  GEO_REF=$(tr -d '\r\n' < "$GEODATA_DIR/REF")
+fi
+
+# meta.json:LuCI 页面按它显示版本号,安装脚本也读它。官方的包里有这个文件,
+# 字段照官方写(arch 用官方的 x64 / arm64 口径,不是 amd64)。
+# 之前漏了这一步,包能造出来但 CI 的「包内必备文件」校验会拦下;真装上则是
+# LuCI 显示「未安装」、卸载入口找不到脚本。
+ARCH_META="$ARCH"
+[ "$ARCH" = "amd64" ] && ARCH_META="x64"
+cat > "$STAGE/meta.json" <<METAEOF
+{
+  "version": "$VERSION",
+  "singboxVersion": "${SINGBOX_BUILD_VERSION:-}",
+  "mihomoVersion": "${MIHOMO_BUILD_VERSION:-}",
+  "panelRuntime": "go-static",
+  "arch": "$ARCH_META",
+  "builtAt": "$BUILT_AT",
+  "geoVersion": "${GEO_REF}"
+}
+METAEOF
+
+# 包根 BUILD-INFO.json:这个包由哪些层拼的(第三节、第七节第 2 条)。
+# 每份内核旁边还有自己的 <名字>.BUILD-INFO.json,记「这个二进制怎么来的」(源码/补丁集/
+# 标签/工具链/指纹);这份记整包:两个内核 + 规则库 + 面板,出问题时先看它,
+# 再按指纹回退到上一个成功产物。
+if [ -n "$GEODATA_DIR" ] && [ -f "$GEODATA_DIR/COUNTS" ]; then
+  python3 "$HERE/write-build-info.py" \
+    --stage "$STAGE" --version "$VERSION" --arch "$ARCH" --built-at "$BUILT_AT" \
+    --upstream "$OPENBOX_UPSTREAM" --geodata-ref "$GEO_REF" \
+    --track-kernels "${KERNEL_TRACK_UPSTREAM:-0}" --geodata-counts "$GEODATA_DIR/COUNTS" \
+    || die "写 BUILD-INFO.json 失败"
+else
+  python3 "$HERE/write-build-info.py" \
+    --stage "$STAGE" --version "$VERSION" --arch "$ARCH" --built-at "$BUILT_AT" \
+    --upstream "$OPENBOX_UPSTREAM" --geodata-ref "$GEO_REF" \
+    --track-kernels "${KERNEL_TRACK_UPSTREAM:-0}" \
+    || die "写 BUILD-INFO.json 失败"
 fi
 
 # 清掉 macOS 的垃圾文件:同步来的目录里偶尔带 .DS_Store,不能进包。
@@ -180,7 +210,7 @@ if [ -n "$GEODATA_DIR" ]; then
       -root "$STAGE" -version "$VERSION" -arch "$ARCH" \
       -upstream "$OPENBOX_UPSTREAM" -out "$OUT" -built-at "$BUILT_AT" -modes "$MODES" \
       -singbox-version "$SINGBOX_BUILD_VERSION" \
-      -geodata-version "$GEODATA_REF" -geodata-date "$(date -u +%Y-%m-%d)" ) || die "打包失败"
+      -geodata-version "$GEO_REF" -geodata-date "$(date -u +%Y-%m-%d)" ) || die "打包失败"
 else
   ( cd "$REPO/backend" && go run ./packaging/pack \
       -root "$STAGE" -version "$VERSION" -arch "$ARCH" \

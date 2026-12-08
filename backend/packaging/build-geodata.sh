@@ -119,64 +119,162 @@ if [ "$SB_MODE" = gorun ]; then
   fi
 fi
 
-# 源码包缓存:与 build-kernels.sh 同一目录约定,重复构建不重下
+# 源码缓存:与 build-kernels.sh 同一目录约定,重复构建不重下
 # (缓存目录已在上文定义,这里不必重复)
 
-# ---- 取源码包(与 build-kernels.sh 同一套 fetch + sha256 校验)----
+# ---- 取源码(第八节:每次构建取 sing 分支最新)----
+#
+# 两种来源,由 versions.env 的 GEODATA_SOURCE 选:
+#   upstream(默认) 按提交号从 GEODATA_TARBALL_BASE 取整份源码,只留 geo/。提交号由
+#                  GEODATA_REF 指定(发布工作流传 check-upstream 取到的),留空就现取分支头。
+#                  实际用的提交号写进 REF,随包 manifest 与 BUILD-INFO 都读它。
+#   pinned         用固定提交的源码包(上游 release 资产,sha256 校验),离线复现与回滚用。
+#
+# 以前只有 pinned:规则库半年不动,上游删分类、改 geoip 写法都不会被发现,而 sing-box 遇到
+# 不认识的引用会在启动时报错。
+RESOLVED_REF=""
 FRESH=0
-SRC="$CACHE/geodata-$GEODATA_REF"
-if [ ! -d "$SRC" ]; then
-  ARCHIVE="$CACHE/$GEODATA_SOURCE_ASSET"
-  if [ ! -f "$ARCHIVE" ]; then
-    # 主源是上游 release;OPENBOX_GEODATA_BASE 可以指到镜像或自建备份
-    BASE=${OPENBOX_GEODATA_BASE:-$KERNEL_SOURCE_BASE}
-    URL="$BASE/$GEODATA_SOURCE_ASSET"
-    info "下载 $GEODATA_SOURCE_ASSET"
-    mkdir -p "$CACHE"
-    if command -v curl >/dev/null 2>&1; then
-      curl -fsSL --retry 3 --connect-timeout 20 -o "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
-    elif command -v wget >/dev/null 2>&1; then
-      wget -q -O "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
-    else
-      die "找不到 curl / wget,没法下载 $URL"
+
+if [ "$GEODATA_SOURCE" = "pinned" ]; then
+  RESOLVED_REF=$GEODATA_PIN_REF
+  SRC="$CACHE/geodata-$GEODATA_PIN_REF"
+  if [ ! -d "$SRC" ]; then
+    ARCHIVE="$CACHE/$GEODATA_SOURCE_ASSET"
+    if [ ! -f "$ARCHIVE" ]; then
+      # 主源是上游 release;OPENBOX_GEODATA_BASE 可以指到镜像或自建备份
+      BASE=${OPENBOX_GEODATA_BASE:-$KERNEL_SOURCE_BASE}
+      URL="$BASE/$GEODATA_SOURCE_ASSET"
+      info "下载 $GEODATA_SOURCE_ASSET"
+      mkdir -p "$CACHE"
+      if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 3 --connect-timeout 20 -o "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
+      elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
+      else
+        die "找不到 curl / wget,没法下载 $URL"
+      fi
+      mv "$ARCHIVE.part" "$ARCHIVE"
     fi
-    mv "$ARCHIVE.part" "$ARCHIVE"
+    info "校验 sha256"
+    # 取第一列:sha256sum/shasum 的格式是 "<hash>  <path>" 或 "<hash> *<path>",
+    # 用 awk 取首列最稳(早先这里用 sed 剥 "*",在不同 sed 实现上会把空匹配吃掉,
+    # 结果留下一个反斜杠,sha256 永远对不上)。
+    if command -v sha256sum >/dev/null 2>&1; then
+      got=$(sha256sum "$ARCHIVE" | awk '{print $1}')
+    elif command -v shasum >/dev/null 2>&1; then
+      got=$(shasum -a 256 "$ARCHIVE" | awk '{print $1}')
+    else
+      got=$(openssl dgst -sha256 "$ARCHIVE" | awk '{print $NF}')
+    fi
+    [ "$got" = "$GEODATA_SOURCE_SHA256" ] || die "$GEODATA_SOURCE_ASSET 的 sha256 是 $got,versions.env 写的是 $GEODATA_SOURCE_SHA256"
+    info "解压到 $CACHE"
+    rm -rf "$SRC" "$SRC.tmp"
+    mkdir -p "$SRC.tmp"
+    tar -xJf "$ARCHIVE" -C "$SRC.tmp" || die "解压 $GEODATA_SOURCE_ASSET 失败(需要 tar 支持 xz)"
+    mv "$SRC.tmp" "$SRC"
+    FRESH=1
   fi
-  info "校验 sha256"
-  # 取第一列:sha256sum/shasum 的格式是 "<hash>  <path>" 或 "<hash> *<path>",
-  # 用 awk 取首列最稳(早先这里用 sed 剥 "*",在不同 sed 实现上会把空匹配吃掉,
-  # 结果留下一个反斜杠,sha256 永远对不上)。
-  if command -v sha256sum >/dev/null 2>&1; then
-    got=$(sha256sum "$ARCHIVE" | awk '{print $1}')
-  elif command -v shasum >/dev/null 2>&1; then
-    got=$(shasum -a 256 "$ARCHIVE" | awk '{print $1}')
-  else
-    got=$(openssl dgst -sha256 "$ARCHIVE" | awk '{print $NF}')
+else
+  command -v git >/dev/null 2>&1 || die "需要 git(从 $GEODATA_SOURCE_BASE 取规则库源码)"
+  WANT=${GEODATA_REF:-}
+  if [ -z "$WANT" ]; then
+    info "取 $GEODATA_UPSTREAM_REPO 的 $GEODATA_UPSTREAM_BRANCH 分支最新提交"
+    WANT=$(git ls-remote --refs "$GEODATA_SOURCE_BASE" "refs/heads/$GEODATA_UPSTREAM_BRANCH" 2>/dev/null \
+      | awk '{print $1}' | head -n 1)
+    [ -n "$WANT" ] || die "取不到 $GEODATA_SOURCE_BASE 的 $GEODATA_UPSTREAM_BRANCH 分支(网络不通?分支改名?)"
   fi
-  [ "$got" = "$GEODATA_SOURCE_SHA256" ] || die "$GEODATA_SOURCE_ASSET 的 sha256 是 $got,versions.env 写的是 $GEODATA_SOURCE_SHA256"
-  info "解压到 $CACHE"
-  rm -rf "$SRC" "$SRC.tmp"
-  mkdir -p "$SRC.tmp"
-  tar -xJf "$ARCHIVE" -C "$SRC.tmp" || die "解压 $GEODATA_SOURCE_ASSET 失败(需要 tar 支持 xz)"
-  mv "$SRC.tmp" "$SRC"
-  FRESH=1
+  # 只认提交号:传个分支名进来会让「提交号没变就复用产物」失效
+  case "$WANT" in
+    *[!0-9a-f]*) die "GEODATA_REF 只认提交号(40 位十六进制),得到:$WANT" ;;
+  esac
+  RESOLVED_REF=$WANT
+  _short=$(printf '%s' "$RESOLVED_REF" | cut -c1-12)
+  SRC="$CACHE/tar-$_short"
+  if [ ! -d "$SRC/geo" ]; then
+    ARCHIVE="$CACHE/geo-$_short.tar.gz"
+    if [ ! -f "$ARCHIVE" ]; then
+      # 按提交号取整份源码:单次请求、走 CDN,实测这个仓库的 tip 约 24 MB / 6 秒。
+      # 不用 git 部分克隆:两千多份 json 的 blob 要逐个懒加载,一个文件一个请求,
+      # 几分钟都下不完(实测 checkout 直接超时)。
+      URL="$GEODATA_TARBALL_BASE/$RESOLVED_REF"
+      info "下载 $GEODATA_UPSTREAM_REPO@$_short 的源码"
+      mkdir -p "$CACHE"
+      if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 3 --connect-timeout 20 -o "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
+      elif command -v wget >/dev/null 2>&1; then
+        wget -q -O "$ARCHIVE.part" "$URL" || die "下载失败:$URL"
+      else
+        die "找不到 curl / wget,没法下载 $URL"
+      fi
+      mv "$ARCHIVE.part" "$ARCHIVE"
+    fi
+    info "解包(只取 geo/)"
+    # 整包解要落地几百 MB、上万个文件(仓库里还有 asn/、mrs/ 这些用不到的产物),
+    # 在 Windows 上光是解包就十几分钟。按精确路径只取 geo/ —— 不用通配符:
+    # MSYS / bsdtar 对 --wildcards 的处理不一致,精确路径两边都认。
+    _top="meta-rules-dat-$RESOLVED_REF"
+    rm -rf "$SRC.tmp"
+    mkdir -p "$SRC.tmp"
+    if ! tar -xzf "$ARCHIVE" -C "$SRC.tmp" "$_top/geo" 2>/dev/null; then
+      # 顶层目录名不是 meta-rules-dat-<提交>(上游改了打包方式)就退回整包解,慢但不会错
+      info "按路径取 geo/ 失败,退回整包解包"
+      tar -xzf "$ARCHIVE" -C "$SRC.tmp" || die "解包 $ARCHIVE 失败"
+      _top=""
+      for _d in "$SRC.tmp"/*; do
+        if [ -d "$_d/geo" ]; then _top=$(basename "$_d"); break; fi
+      done
+      [ -n "$_top" ] || die "$ARCHIVE 里没有 <顶层目录>/geo(上游改了仓库结构?)"
+    fi
+    mkdir -p "$SRC"
+    mv "$SRC.tmp/$_top/geo" "$SRC/geo" || die "把 geo/ 挪到 $SRC 失败"
+    rm -rf "$SRC.tmp"
+    FRESH=1
+  fi
 fi
 
+# geo/ 是上游仓库的结构(geo/geosite/*.json、geo/geoip/*.json);pinned 源码包把 geo/
+# 的内容直接放在顶层。两种都认,不按名字猜。
+if [ -d "$SRC/geo/geosite" ] || [ -d "$SRC/geo/geoip" ]; then
+  GEO_SRC="$SRC/geo"
+else
+  GEO_SRC="$SRC"
+fi
+info "规则库源码:$RESOLVED_REF($GEO_SRC)"
+
 mkdir -p "$OUT_DIR"
+
+# 提交号没变就复用上次编好的:2286 个分类重编一次要几分钟,而规则库大多数发布都不变。
+# 缓存目录由工作流按提交号做 key(OPENBOX_GEODATA_OUT_CACHE);本地不设就不走这条。
+if [ -n "${OPENBOX_GEODATA_OUT_CACHE:-}" ] && [ "${OPENBOX_GEODATA_FORCE:-0}" != "1" ]; then
+  HIT="$OPENBOX_GEODATA_OUT_CACHE/$RESOLVED_REF"
+  if [ -f "$HIT/REF" ] && [ "$(cat "$HIT/REF")" = "$RESOLVED_REF" ]; then
+    _cached=$(ls "$HIT"/*.srs 2>/dev/null | wc -l | tr -d ' ')
+    if [ "$_cached" -ge 1000 ]; then
+      info "复用 $RESOLVED_REF 的编译结果($_cached 份),不重编"
+      cp "$HIT"/*.srs "$OUT_DIR/" || die "复制缓存的 .srs 失败"
+      printf '%s\n' "$RESOLVED_REF" > "$OUT_DIR/REF"
+      if [ -f "$HIT/COUNTS" ]; then cp "$HIT/COUNTS" "$OUT_DIR/COUNTS"; fi
+      if [ -f "$HIT/LICENSE" ]; then cp "$HIT/LICENSE" "$OUT_DIR/LICENSE"; fi
+      info "完成:$OUT_DIR(缓存)"
+      exit 0
+    fi
+  fi
+fi
+
 
 # 没指定分类就编源码包里的全部:geosite/<名>.json → geosite-<名>.srs,geoip 同理。
 # 不再手挑清单:清单一漏,对应分流就缺规则集(真机现象:GeoSite / GeoIP 各只有 1 份)。
 if [ -z "$SERIES" ]; then
   for kind in geosite geoip; do
-    [ -d "$SRC/$kind" ] || die "源码包里没有 $kind 目录"
-    for f in "$SRC/$kind"/*.json; do
+    [ -d "$GEO_SRC/$kind" ] || die "源码里没有 $kind 目录($GEO_SRC)"
+    for f in "$GEO_SRC/$kind"/*.json; do
       [ -f "$f" ] || continue
       n=$(basename "$f" .json)
       SERIES="$SERIES $kind-$n"
     done
   done
 fi
-[ -n "$SERIES" ] || die "源码包里没有任何分类"
+[ -n "$SERIES" ] || die "源码里没有任何分类"
 
 # ---- 逐个分类编译 ----
 # 分类名形如 geosite-cn / geoip-cn;<类型>/<名字>.json 是源码包里的路径。
@@ -187,8 +285,8 @@ for tag in $SERIES; do
     geosite|geoip) ;;
     *) die "分类名 $tag 不认识(只支持 geosite-<名> / geoip-<名>)" ;;
   esac
-  src="$SRC/$kind/$name.json"
-  [ -s "$src" ] || die "源码包里没有 $kind/$name.json(分类数:$(ls "$SRC/$kind" 2>/dev/null | wc -l))"
+  src="$GEO_SRC/$kind/$name.json"
+  [ -s "$src" ] || die "源码里没有 $kind/$name.json(分类数:$(ls "$GEO_SRC/$kind" 2>/dev/null | wc -l))"
   dst="$OUT_DIR/$tag.srs"
   # 已经编过且不比源码旧就不用重编(本地反复打包时省时间)
   if [ "$FRESH" = 0 ] && [ -s "$dst" ] && [ "$dst" -nt "$src" ]; then
@@ -204,6 +302,22 @@ for tag in $SERIES; do
 done
 
 # 规则集由 GPL-3.0 的源码编成,协议文本随规则库一起放
-[ -f "$SRC/LICENSE" ] && cp "$SRC/LICENSE" "$OUT_DIR/LICENSE"
+if [ -f "$SRC/LICENSE" ]; then cp "$SRC/LICENSE" "$OUT_DIR/LICENSE"; fi
 
-info "完成:$OUT_DIR(geosite $(ls "$OUT_DIR"/geosite-*.srs 2>/dev/null | wc -l) 份 / geoip $(ls "$OUT_DIR"/geoip-*.srs 2>/dev/null | wc -l) 份)"
+# 这次到底用的是哪个提交、编了多少份:manifest 的 geodata 版本、BUILD-INFO、分类清单对比
+# 都读这两个文件,不再靠「运行时再猜一遍」。
+N_SITE=$(ls "$OUT_DIR"/geosite-*.srs 2>/dev/null | wc -l | tr -d ' ')
+N_IP=$(ls "$OUT_DIR"/geoip-*.srs 2>/dev/null | wc -l | tr -d ' ')
+printf '%s\n' "$RESOLVED_REF" > "$OUT_DIR/REF"
+printf 'geosite %s\ngeoip %s\n' "$N_SITE" "$N_IP" > "$OUT_DIR/COUNTS"
+
+# 回填缓存(工作流按提交号做 key,下次同一个提交就直接拷)
+if [ -n "${OPENBOX_GEODATA_OUT_CACHE:-}" ]; then
+  DEST="$OPENBOX_GEODATA_OUT_CACHE/$RESOLVED_REF"
+  mkdir -p "$DEST"
+  cp "$OUT_DIR"/*.srs "$DEST/" 2>/dev/null || true
+  cp "$OUT_DIR/REF" "$OUT_DIR/COUNTS" "$DEST/" 2>/dev/null || true
+  if [ -f "$OUT_DIR/LICENSE" ]; then cp "$OUT_DIR/LICENSE" "$DEST/"; fi
+fi
+
+info "完成:$OUT_DIR($RESOLVED_REF,geosite $N_SITE 份 / geoip $N_IP 份)"
