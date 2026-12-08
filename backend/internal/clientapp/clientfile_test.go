@@ -50,7 +50,7 @@ func TestExportFileRoundTrip(t *testing.T) {
 		t.Fatal(err)
 	}
 	is, _ := s.Issued(ctx)
-	if b.Format != BundleFormat || b.Version != BundleVersion || b.Router.ID != is.RouterID || b.Router.Name != "客厅 & 书房" {
+	if b.Format != BundleFormat || b.Version != BundleVersion || b.Router.ID != is.RouterID || b.Router.Name != hostname() {
 		t.Fatalf("文件头: %+v", b)
 	}
 	if b.KDF.Alg != SealKDF || b.KDF.Iterations != testIter || b.Data == "" {

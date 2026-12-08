@@ -31,7 +31,7 @@ func TestClientConfigFirstReadGeneratesAndPersists(t *testing.T) {
 	if !a.Enabled || a.LastSyncAt != 0 {
 		t.Fatalf("开关默认开着、从没同步过: %+v", a)
 	}
-	if a.RouterName != "客厅" || a.PanelPort != 3036 || len(a.LanAddresses) != 1 || !validRouterID(a.RouterID) {
+	if a.RouterName != hostname() || a.PanelPort != 3036 || len(a.LanAddresses) != 1 || !validRouterID(a.RouterID) {
 		t.Fatalf("路由器信息: %+v", a)
 	}
 	// 再读、换实例(模拟重启)读:不变

@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"io"
 	"net"
+	"os"
 	"strconv"
 	"strings"
 	"sync"
@@ -23,8 +24,19 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
 
-// DefaultRouterName 是路由器没起名字时用的名字(前端 serverInfoDefaults.name 注释写的是「Open-Box」)。
+// DefaultRouterName 是取不到主机名时用的名字(前端 serverInfoDefaults.name 注释写的是「Open-Box」)。
 const DefaultRouterName = "Open-Box"
+
+// hostname 取这台机器的主机名(上游 routerName / 导出文件 router.name 用的就是它)。
+// 取不到才回 DefaultRouterName:上游那边 os.hostname() 抛错会整个接口 500,这里退一步,不值得为它打不开页面。
+func hostname() string {
+	if h, err := os.Hostname(); err == nil {
+		if h = strings.TrimSpace(h); h != "" {
+			return h
+		}
+	}
+	return DefaultRouterName
+}
 
 // stateFile 是本包的数据文件(<状态目录>/client-app.json)。后面的条目(配对码、同步开关等)也存在这里,
 // 所以读改写一律走 store.Update,不覆盖别的字段。
@@ -226,12 +238,10 @@ func (s *Service) Info(ctx context.Context) (Info, error) {
 			subnets = n
 		}
 	}
-	name := strings.TrimSpace(si.Name)
-	if name == "" {
-		name = DefaultRouterName
-	}
+	// 路由器名用主机名,不用档案里的 serverInfo.name:上游 v0.1.462 的 issued() 是 routerName: os.hostname(),
+	// v0.1.509 的 handleClientConfigGet 里同样调 os.hostname。serverInfo.name 只走下面 serverInfo 那一项。
 	return Info{
-		RouterID: id, RouterName: name,
+		RouterID: id, RouterName: hostname(),
 		LanAddresses: addrs, LanSubnets: subnets, PanelPort: s.PanelPort,
 		ShareRegions: regions, ShareRegionsCustomized: customized, DefaultShareRegions: DefaultShareRegions(),
 		ServerInfo: si, ServerInfoDefaults: serverDefault{Name: DefaultRouterName},

@@ -122,7 +122,7 @@ func TestInfoDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !validRouterID(info.RouterID) || info.RouterName != "Open-Box" || info.ServerInfoDefaults.Name != "Open-Box" {
+	if !validRouterID(info.RouterID) || info.RouterName != hostname() || info.ServerInfoDefaults.Name != "Open-Box" {
 		t.Errorf("%+v", info)
 	}
 	if info.PanelPort != 3036 || len(info.LanAddresses) != 1 || info.LanSubnets[0] != "192.168.5.0/24" {
@@ -184,16 +184,16 @@ func TestInfoJSONShape(t *testing.T) {
 
 func TestInfoServerInfoAndName(t *testing.T) {
 	tests := []struct {
-		name     string
-		si       any
-		wantName string
+		name string
+		si   any
+		want ServerInfo
 	}{
-		{"没设置", nil, "Open-Box"},
-		{"空对象", map[string]any{}, "Open-Box"},
-		{"只有空白", map[string]any{"name": "   "}, "Open-Box"},
-		{"设了名字", map[string]any{"name": " 家里 ", "icon": "US", "region": "CN"}, "家里"},
-		{"类型不对当作没设", "oops", "Open-Box"},
-		{"字段类型不对忽略", map[string]any{"name": 5, "icon": []any{}}, "Open-Box"},
+		{"没设置", nil, ServerInfo{}},
+		{"空对象", map[string]any{}, ServerInfo{}},
+		{"只有空白", map[string]any{"name": "   "}, ServerInfo{Name: "   "}},
+		{"设了名字", map[string]any{"name": " 家里 ", "icon": "US", "region": "CN"}, ServerInfo{Name: " 家里 ", Icon: "US", Region: "CN"}},
+		{"类型不对当作没设", "oops", ServerInfo{}},
+		{"字段类型不对忽略", map[string]any{"name": 5, "icon": []any{}}, ServerInfo{}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -202,8 +202,12 @@ func TestInfoServerInfoAndName(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if info.RouterName != tt.wantName {
-				t.Errorf("routerName = %q,想要 %q", info.RouterName, tt.wantName)
+			// routerName 固定是主机名(上游 issued() / handleClientConfigGet 都是 os.hostname),和档案里的名字无关
+			if info.RouterName != hostname() {
+				t.Errorf("routerName = %q,想要主机名 %q", info.RouterName, hostname())
+			}
+			if info.ServerInfo != tt.want {
+				t.Errorf("serverInfo = %+v,想要 %+v", info.ServerInfo, tt.want)
 			}
 		})
 	}
