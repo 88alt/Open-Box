@@ -132,6 +132,7 @@ def resolve(args):
     # 只告警不失败 —— 它是「该备份了吗」的提醒,不是发布的前提。
     backup_ref = ""
     backup_sha = ""
+    backup_skipped = []
     try:
         btags = ls_remote(args.repo_backup, "refs/tags/v0.1.*")
     except Exception as exc:
@@ -142,9 +143,19 @@ def resolve(args):
         m = BACKUP_TAG.match(name)
         if m:
             bparsed.append((int(m.group(1)), m.group(0)[len("refs/tags/"):], sha))
-    if bparsed:
-        bparsed.sort()
-        _, backup_ref, backup_sha = bparsed[-1]
+    # 从大到小找第一个「资产齐」的,与 resolve-kernel-release.sh 的口径保持一致:
+    # tag 推了但 release 还没传完,那种版本构建用不了,不能算「备份已经跟上」。
+    # 通常第一个就命中,只多一次 API 调用。
+    for _num, _tag, _sha in sorted(bparsed, reverse=True):
+        assets = fetch_release_assets(args.repo_backup, _tag)
+        if assets is None:
+            # 查不到 ≠ 没有。网络抖一下不该把最新备份判成不可用。
+            backup_ref, backup_sha = _tag, _sha
+            break
+        if pick(assets, "sing-box-") and pick(assets, "mihomo-"):
+            backup_ref, backup_sha = _tag, _sha
+            break
+        backup_skipped.append(_tag)
 
     observed = {
         "kernel_source": {
@@ -177,6 +188,12 @@ def resolve(args):
         f"{'(已跟上)' if backup_ref and backup_ref == k_ref else '(落后,先备份)' if backup_ref else ''}",
         file=sys.stderr,
     )
+    if backup_skipped:
+        print(
+            f"  [warn] 备份里这些 tag 的 release 资产不齐(缺 *-source.tar.gz),已跳过:"
+            f"{', '.join(backup_skipped)}",
+            file=sys.stderr,
+        )
 
 
 def _days_since(stamp):

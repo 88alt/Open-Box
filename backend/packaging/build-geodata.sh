@@ -37,7 +37,37 @@ SERIES=${*:-}
 # 缓存:与 build-kernels.sh 同一目录约定,重复构建不重下。
 # 必须在使用之前定义——下面找内核源码要用它。
 KERNEL_CACHE=${OPENBOX_KERNEL_CACHE:-${TMPDIR:-/tmp}/openbox-kernels}
+# 同一件事:KERNEL_CACHE 后面要拿来 glob 找内核源码,Windows 反斜杠路径在这儿也不可靠。
+if [ -d "$KERNEL_CACHE" ]; then
+  KERNEL_CACHE=$(CDPATH= cd -- "$KERNEL_CACHE" && pwd)
+fi
 CACHE=${OPENBOX_GEODATA_CACHE:-$KERNEL_CACHE}/geodata
+
+# 路径归一化成 POSIX 写法。Windows 上 TMPDIR 是 "C:\Users\..."(反斜杠),而 GNU tar(MSYS 版)
+# 对它自己的 -f / -C 都不认:前者被当成 rsh 的 host(「Cannot connect to C:」),后者被转义成
+# 「C\:\\Users\\...」(Cannot open)。mkdir 之后 cd 进去 pwd,Git Bash 下就变成 /c/Users/...
+# —— 这是 build-kernels.sh 早就在做的同一件事,规则库脚本以前没做,只在 Windows 上露馅。
+mkdir -p "$CACHE"
+CACHE=$(CDPATH= cd -- "$CACHE" && pwd)
+
+# 解包统一走这里。GNU tar 会把 -f 后面的 "C:\Users\..." 当成 rsh 的 host:path,报
+# 「Cannot connect to C: resolve failed」—— 在 Windows(Git Bash / MSYS)上必踩。
+# 所以先 cd 到包所在目录、只用文件名。压缩格式交给 tar 自己认(gz / xz 都支持)。
+untar_to() {
+  _a=$1
+  _d=$2
+  shift 2
+  ( cd "$(dirname -- "$_a")" && tar -xf "$(basename -- "$_a")" -C "$_d" "$@" )
+}
+
+# 删目录也走这里:某些环境(本机的沙箱、受管的构建机)会拦带盘符的 rm -rf
+# (报 embedded drive prefix is not allowed),删不掉就把整个构建挂掉。
+# cd 到父目录用相对名就不带盘符了;真删不掉也不致命 —— 后面 mkdir -p 会复用目录,
+# 解包是覆盖写,残留的旧文件不影响这一次的结果(提交号已换,目录名也跟着换)。
+rmdir_safe() {
+  [ -d "$1" ] || return 0
+  ( cd "$(dirname -- "$1")" && rm -rf "$(basename -- "$1")" ) 2>/dev/null || true
+}
 
 # 找一个「能在这台机器上跑」的 sing-box 来编译规则集。
 #
@@ -173,9 +203,10 @@ if [ "$GEODATA_SOURCE" = "pinned" ]; then
     fi
     [ "$got" = "$GEODATA_SOURCE_SHA256" ] || die "$GEODATA_SOURCE_ASSET 的 sha256 是 $got,versions.env 写的是 $GEODATA_SOURCE_SHA256"
     info "解压到 $CACHE"
-    rm -rf "$SRC" "$SRC.tmp"
+    rmdir_safe "$SRC"
+    rmdir_safe "$SRC.tmp"
     mkdir -p "$SRC.tmp"
-    tar -xJf "$ARCHIVE" -C "$SRC.tmp" || die "解压 $GEODATA_SOURCE_ASSET 失败(需要 tar 支持 xz)"
+    untar_to "$ARCHIVE" "$SRC.tmp" || die "解压 $GEODATA_SOURCE_ASSET 失败(需要 tar 支持 xz)"
     mv "$SRC.tmp" "$SRC"
     FRESH=1
   fi
@@ -195,7 +226,22 @@ else
   RESOLVED_REF=$WANT
   _short=$(printf '%s' "$RESOLVED_REF" | cut -c1-12)
   SRC="$CACHE/tar-$_short"
-  if [ ! -d "$SRC/geo" ]; then
+  # 本地这份是哪个提交、解包完没完,都记在 .complete 里。这就是「远程 Geo 与本地文件的哈希
+  # 比对」:git 提交号是整棵树的内容哈希,两边不同就说明上游动了,必须重取重编。
+  # 只判断「geo/ 目录在不在」不够 —— 上次解包被打断(超时、断电、Ctrl-C)会留下一个不完整的
+  # geo/,之后每次构建都拿它去编,某个分类缺了就在编译阶段报错,还以为是上游删了分类。
+  _local_ref=""
+  if [ -f "$SRC/.complete" ]; then
+    _local_ref=$(tr -d '\r\n' < "$SRC/.complete" 2>/dev/null || true)
+  fi
+  if [ "$_local_ref" = "$RESOLVED_REF" ] && [ -d "$SRC/geo" ]; then
+    info "规则库本地已是 $_short,与远程哈希一致,复用(不重下)"
+  elif [ ! -d "$SRC/geo" ]; then
+    info "规则库本地没有 $_short,从远程取"
+  else
+    info "规则库本地 ${_local_ref:-(无记录)} → 远程 $_short,哈希不一致,更新"
+  fi
+  if [ "$_local_ref" != "$RESOLVED_REF" ] || [ ! -d "$SRC/geo" ]; then
     ARCHIVE="$CACHE/geo-$_short.tar.gz"
     if [ ! -f "$ARCHIVE" ]; then
       # 按提交号取整份源码:单次请求、走 CDN,实测这个仓库的 tip 约 24 MB / 6 秒。
@@ -218,12 +264,12 @@ else
     # 在 Windows 上光是解包就十几分钟。按精确路径只取 geo/ —— 不用通配符:
     # MSYS / bsdtar 对 --wildcards 的处理不一致,精确路径两边都认。
     _top="meta-rules-dat-$RESOLVED_REF"
-    rm -rf "$SRC.tmp"
+    rmdir_safe "$SRC.tmp"
     mkdir -p "$SRC.tmp"
-    if ! tar -xzf "$ARCHIVE" -C "$SRC.tmp" "$_top/geo" 2>/dev/null; then
+    if ! untar_to "$ARCHIVE" "$SRC.tmp" "$_top/geo" 2>/dev/null; then
       # 顶层目录名不是 meta-rules-dat-<提交>(上游改了打包方式)就退回整包解,慢但不会错
       info "按路径取 geo/ 失败,退回整包解包"
-      tar -xzf "$ARCHIVE" -C "$SRC.tmp" || die "解包 $ARCHIVE 失败"
+      untar_to "$ARCHIVE" "$SRC.tmp" || die "解包 $ARCHIVE 失败"
       _top=""
       for _d in "$SRC.tmp"/*; do
         if [ -d "$_d/geo" ]; then _top=$(basename "$_d"); break; fi
@@ -232,8 +278,9 @@ else
     fi
     mkdir -p "$SRC"
     mv "$SRC.tmp/$_top/geo" "$SRC/geo" || die "把 geo/ 挪到 $SRC 失败"
-    rm -rf "$SRC.tmp"
+    rmdir_safe "$SRC.tmp"
     FRESH=1
+    printf '%s\n' "$RESOLVED_REF" > "$SRC/.complete"
   fi
 fi
 

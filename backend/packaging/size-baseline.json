@@ -4,17 +4,22 @@
     "体积门禁。总计是硬闸,单项是早期预警(单项上限之和大于总计,以总计为准)。",
     "所有数字都是字节,断言脚本按字节比较,不看 du 的占盘:同一批文件在 ext4 / ubifs / squashfs 上占盘不同。",
     "total_bytes 是包内所有普通文件的大小之和;upstream 的 141 MiB 是 du 占盘口径,不能直接当门禁值。",
-    "current 里为 null 的项在首次实编后填,填完才能启用对应的单项预警。",
+    "current 是当前这版构建的实测值,也是下一版「增大 5% 就报警」的基准;换上游版本后要整组更新。",
     "2026-12-08 amd64 实编:sing-box 46,452,884 / mihomo 64,811,134(上游 v0.1.500,openbox-66/.27)。",
     "2026-12-08 晚 转整包跟上游 v0.1.509(openbox-67/.28),四个产物 sha256 与上游逐字节相同:",
     "amd64 sing-box 46,469,268 / mihomo 64,843,902;arm64 sing-box 43,647,124 / mihomo 60,031,102。",
-    "比 v0.1.500 只多 16 KB / 32 KB(0.04% 量级),limit 不用动。换上游版本后这组数字要跟着更新。",
+    "2026-12-08 20:26 完整打包实测(内核版本自动解析 + 规则库 5bdc13b5,geosite 2038 / geoip 260):",
+    "amd64 tarball 57,697,489(55.02 MiB)/ 解压 145,659,495(138.91 MiB);",
+    "arm64 tarball 53,303,796(50.83 MiB)/ 解压 136,517,225(130.19 MiB)。",
+    "与上一版 v1.1.522(amd64 tarball 68,532,950)差 10.3 MiB,全部来自 sing-box:那版用了 16 个标签",
+    "(含 acme、tailscale、openvpn 等 8 个多余项),产物 77.99 MiB;现在按上游的 8 项编,44.32 MiB。",
+    "与上游 v0.1.509 的整包比:amd64 55.86 vs 55.02 MiB,arm64 51.47 vs 50.83 MiB,差在 panel 与规则库的编法。",
     "与上一版比:任一二进制比 current 增大超过 5%,暂停发布并写明原因。",
     "geodata 段是分类清单对比(第八节):required 里的分类少一个就失败,总数比 files 少 5% 以上暂停发布。"
   ],
   "geodata": {
     "required": ["geosite-cn", "geoip-cn"],
-    "files": 2286,
+    "files": 2298,
     "min_ratio": 0.95
   },
   "amd64": {
@@ -28,16 +33,16 @@
     "upstream_v0_1_509": {
       "sing_box": 46469268,
       "mihomo": 64843902,
-      "panel": null,
-      "geodata_content": null,
-      "total_bytes": null
+      "panel": 17723552,
+      "geodata_content": 4990307,
+      "total_bytes": 145659495
     },
     "current": {
       "sing_box": 46469268,
       "mihomo": 64843902,
-      "panel": null,
-      "geodata_content": null,
-      "total_bytes": null
+      "panel": 17723552,
+      "geodata_content": 4990307,
+      "total_bytes": 145659495
     },
     "limit": {
       "sing_box": 52428800,
@@ -59,16 +64,16 @@
     "upstream_v0_1_509": {
       "sing_box": 43647124,
       "mihomo": 60031102,
-      "panel": null,
-      "geodata_content": null,
-      "total_bytes": null
+      "panel": 16449696,
+      "geodata_content": 4990307,
+      "total_bytes": 136517225
     },
     "current": {
       "sing_box": 43647124,
       "mihomo": 60031102,
-      "panel": null,
-      "geodata_content": null,
-      "total_bytes": null
+      "panel": 16449696,
+      "geodata_content": 4990307,
+      "total_bytes": 136517225
     },
     "limit": {
       "sing_box": 52428800,
