@@ -5,7 +5,10 @@
     "所有数字都是字节,断言脚本按字节比较,不看 du 的占盘:同一批文件在 ext4 / ubifs / squashfs 上占盘不同。",
     "total_bytes 是包内所有普通文件的大小之和;upstream 的 141 MiB 是 du 占盘口径,不能直接当门禁值。",
     "current 里为 null 的项在首次实编后填,填完才能启用对应的单项预警。",
-    "2026-12-08 amd64 实编:sing-box 46,452,884 / mihomo 64,811,134,两者的 sha256 都与上游 v0.1.500 逐字节相同(同源码 + 同标签 + 同工具链 + -trimpath -buildid=)。换上游版本后这组数字要跟着更新。",
+    "2026-12-08 amd64 实编:sing-box 46,452,884 / mihomo 64,811,134(上游 v0.1.500,openbox-66/.27)。",
+    "2026-12-08 晚 转整包跟上游 v0.1.509(openbox-67/.28),四个产物 sha256 与上游逐字节相同:",
+    "amd64 sing-box 46,469,268 / mihomo 64,843,902;arm64 sing-box 43,647,124 / mihomo 60,031,102。",
+    "比 v0.1.500 只多 16 KB / 32 KB(0.04% 量级),limit 不用动。换上游版本后这组数字要跟着更新。",
     "与上一版比:任一二进制比 current 增大超过 5%,暂停发布并写明原因。",
     "geodata 段是分类清单对比(第八节):required 里的分类少一个就失败,总数比 files 少 5% 以上暂停发布。"
   ],
@@ -22,9 +25,16 @@
       "geodata_content": 4904127,
       "total_bytes": 144252778
     },
+    "upstream_v0_1_509": {
+      "sing_box": 46469268,
+      "mihomo": 64843902,
+      "panel": null,
+      "geodata_content": null,
+      "total_bytes": null
+    },
     "current": {
-      "sing_box": 46452884,
-      "mihomo": 64811134,
+      "sing_box": 46469268,
+      "mihomo": 64843902,
       "panel": null,
       "geodata_content": null,
       "total_bytes": null
@@ -46,9 +56,16 @@
       "geodata_content": 4904127,
       "total_bytes": null
     },
+    "upstream_v0_1_509": {
+      "sing_box": 43647124,
+      "mihomo": 60031102,
+      "panel": null,
+      "geodata_content": null,
+      "total_bytes": null
+    },
     "current": {
-      "sing_box": 43581588,
-      "mihomo": 59965566,
+      "sing_box": 43647124,
+      "mihomo": 60031102,
       "panel": null,
       "geodata_content": null,
       "total_bytes": null

@@ -18,11 +18,12 @@ name: Release (backend)
 # 让 build-package.sh 调 build-geodata.sh:取 MetaCubeX/meta-rules-dat 的 sing 分支
 # **最新提交**,再用刚编好的 sing-box 把其中**全部**分类 rule-set compile 成 .srs 放进包。
 #
-# 分层(规范第七节):三个上游各自独立判断,谁变了只重编那一层。
-#   check-upstream  取 sing-box / mihomo / meta-rules-dat 的最新号码,与 upstream-state.json
-#                   比对,把「哪几个变了」传给后面的任务(只读 state,不写)
+# 分层(规范第七节):两个上游各自独立判断,谁变了只重编那一层。
+#   check-upstream  取作者内核发布仓库(liandu2024/Open-Box)的最新 release 标签与两个
+#                   源码包资产名,加上 meta-rules-dat 的最新提交,与 upstream-state.json
+#                   比对,把「哪些变了」传给后面的任务(只读 state,不写)
 #   package         内核按指纹做 actions/cache,规则库按提交号做 cache;没变就整段复用
-#   release         发布成功后更新 upstream-state.json,记录这次实际用的提交号
+#   release         发布成功后更新 upstream-state.json,记录这次实际用的 release 与资产名
 # 发布只由人手动触发;定时的试编默认注释掉(见文件末尾)。
 #
 # 可选的仓库变量(Settings → Secrets and variables → Actions → Variables):
@@ -55,23 +56,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 三个上游的最新号码 vs 上次发布记录的(规范第七节第 3 条)。
-  # 只用 git ls-remote:不要 token,也不吃 GitHub API 的匿名限额。
+  # 上游最新号码 vs 上次发布记录的(规范第七节第 3 条)。
+  # 内核只跟作者的内核发布仓库(liandu2024/Open-Box),规则库跟 MetaCubeX。
+  # 标签用 git ls-remote;只有最新那一个 release 会调一次 API 查源码包资产。
   check-upstream:
     name: Check upstream
     runs-on: ubuntu-latest
     outputs:
-      singbox_changed: ${{ steps.c.outputs.singbox_changed }}
-      mihomo_changed: ${{ steps.c.outputs.mihomo_changed }}
       kernel_changed: ${{ steps.c.outputs.kernel_changed }}
-      singbox_drift: ${{ steps.c.outputs.singbox_drift }}
-      mihomo_drift: ${{ steps.c.outputs.mihomo_drift }}
-      kernel_drift: ${{ steps.c.outputs.kernel_drift }}
+      kernel_ref: ${{ steps.c.outputs.kernel_ref }}
+      kernel_tag_commit: ${{ steps.c.outputs.kernel_tag_commit }}
+      kernel_asset_singbox: ${{ steps.c.outputs.kernel_asset_singbox }}
+      kernel_asset_mihomo: ${{ steps.c.outputs.kernel_asset_mihomo }}
+      kernel_has_source: ${{ steps.c.outputs.kernel_has_source }}
+      kernel_stale: ${{ steps.c.outputs.kernel_stale }}
       rules_changed: ${{ steps.c.outputs.rules_changed }}
       geodata_ref: ${{ steps.c.outputs.geodata_ref }}
-      singbox_ref: ${{ steps.c.outputs.singbox_ref }}
-      singbox_commit: ${{ steps.c.outputs.singbox_commit }}
-      mihomo_commit: ${{ steps.c.outputs.mihomo_commit }}
       summary: ${{ steps.c.outputs.summary }}
     steps:
       - uses: actions/checkout@v4
@@ -213,31 +213,21 @@ jobs:
       - name: Point builds at the caches
         run: |
           set -eu
-          # 默认值(0/0)在 versions.env 里;仓库变量或下面 env 里的同名值可以覆盖它
-          . backend/packaging/versions.env
           {
             echo "OPENBOX_KERNEL_OUT_CACHE=$HOME/.cache/openbox-kernel-bin"
             echo "OPENBOX_GEODATA_OUT_CACHE=$HOME/.cache/openbox-geodata"
             echo "OPENBOX_KERNEL_FORCE=${{ inputs.force && '1' || '0' }}"
             # 用 check-upstream 取到的号码,别让构建自己再取一次(两次之间上游可能又动)
             echo "GEODATA_REF=${{ needs.check-upstream.outputs.geodata_ref }}"
-            # 两个开关照 versions.env 的定义(也允许用仓库变量临时打开);跟踪打开时基准取上游最新
-            echo "SINGBOX_TRACK_UPSTREAM=$SINGBOX_TRACK_UPSTREAM"
-            echo "MIHOMO_TRACK_UPSTREAM=$MIHOMO_TRACK_UPSTREAM"
-            if [ "$SINGBOX_TRACK_UPSTREAM" = "1" ]; then
-              echo "SINGBOX_UPSTREAM_VERSION=${{ needs.check-upstream.outputs.singbox_ref }}"
-              echo "SINGBOX_UPSTREAM_COMMIT=${{ needs.check-upstream.outputs.singbox_commit }}"
-            fi
-            if [ "$MIHOMO_TRACK_UPSTREAM" = "1" ]; then
-              echo "MIHOMO_UPSTREAM_REF=${{ needs.check-upstream.outputs.mihomo_commit }}"
-              echo "MIHOMO_UPSTREAM_COMMIT=${{ needs.check-upstream.outputs.mihomo_commit }}"
-            fi
           } >> "$GITHUB_ENV"
 
       - name: Upstream summary
         run: |
-          echo "内核变更:sing-box=${{ needs.check-upstream.outputs.singbox_changed }} mihomo=${{ needs.check-upstream.outputs.mihomo_changed }},规则库变更:${{ needs.check-upstream.outputs.rules_changed }}"
+          echo "内核变更:${{ needs.check-upstream.outputs.kernel_changed }}(${{ needs.check-upstream.outputs.kernel_ref }}),规则库变更:${{ needs.check-upstream.outputs.rules_changed }}"
           echo "${{ needs.check-upstream.outputs.summary }}"
+          if [ "${{ needs.check-upstream.outputs.kernel_stale }}" = "true" ]; then
+            echo "::warning::上游可能不再维护内核源码包,已到「自己拆魔改」的时点"
+          fi
 
       # 内核要现编:两个都是打过 open-box 补丁的源码(地址与 sha256 钉在 versions.env),
       # 不能用 SagerNet / MetaCubeX 的官方二进制(见 docs/M6.md 第六节 c)。
@@ -551,21 +541,14 @@ jobs:
       - name: Record upstream state
         env:
           GEODATA_COMMIT: ${{ needs.check-upstream.outputs.geodata_ref }}
-          SINGBOX_REF: ${{ needs.check-upstream.outputs.singbox_ref }}
-          SINGBOX_COMMIT: ${{ needs.check-upstream.outputs.singbox_commit }}
-          MIHOMO_COMMIT: ${{ needs.check-upstream.outputs.mihomo_commit }}
+          KERNEL_REF: ${{ needs.check-upstream.outputs.kernel_ref }}
+          KERNEL_TAG_COMMIT: ${{ needs.check-upstream.outputs.kernel_tag_commit }}
+          KERNEL_ASSET_SINGBOX: ${{ needs.check-upstream.outputs.kernel_asset_singbox }}
+          KERNEL_ASSET_MIHOMO: ${{ needs.check-upstream.outputs.kernel_asset_mihomo }}
         run: |
           set -eu
-          # shellcheck source=/dev/null
-          . backend/packaging/versions.env
-          TRACK_SINGBOX="$SINGBOX_TRACK_UPSTREAM" \
-          TRACK_MIHOMO="$MIHOMO_TRACK_UPSTREAM" \
-          SINGBOX_REF="$SINGBOX_REF" \
-          GEODATA_COMMIT="$GEODATA_COMMIT" \
-          SINGBOX_COMMIT="$SINGBOX_COMMIT" \
-          MIHOMO_COMMIT="$MIHOMO_COMMIT" \
           python3 - <<'PY'
-          import json, os, pathlib
+          import datetime, json, os, pathlib
 
           path = pathlib.Path("backend/packaging/upstream-state.json")
           doc = json.loads(path.read_text(encoding="utf-8"))
@@ -574,19 +557,25 @@ jobs:
           if geo:
               doc["geodata"] = {"ref": geo, "commit": geo}
 
-          # 某一层还钉在补丁基准上时,不能把上游最新提交记进来:记了下次比对就以为
-          # 已经跟上,而包里的内核还是旧的 —— 比「没跟」更坏,是假的「已对齐」。
-          # 两个开关各管各的:sing-box 跟了、mihomo 没跟,就只记 sing-box。
-          if os.environ.get("TRACK_SINGBOX") == "1":
-              doc["sing_box"]["commit"] = os.environ.get("SINGBOX_COMMIT") or None
-              doc["sing_box"]["source"] = "upstream"
-              if os.environ.get("SINGBOX_REF"):
-                  doc["sing_box"]["ref"] = os.environ["SINGBOX_REF"]
-          if os.environ.get("TRACK_MIHOMO") == "1":
-              doc["mihomo"]["commit"] = os.environ.get("MIHOMO_COMMIT") or None
-              doc["mihomo"]["source"] = "upstream"
-              if os.environ.get("MIHOMO_COMMIT"):
-                  doc["mihomo"]["ref"] = os.environ["MIHOMO_COMMIT"]
+          # 内核层只有一个来源:作者的 release + 两个源码包。记下这次真的用了什么,
+          # 下次比对就靠 tag / 资产名判断要不要重编。first_seen_at 只在 tag 变化时重置,
+          # 它是「上游多久没动」的起点,不能每次发布都刷成今天。
+          k_ref = os.environ.get("KERNEL_REF") or ""
+          if k_ref:
+              ks = doc.setdefault("kernel_source", {})
+              prev = ks.get("tag")
+              ks["tag"] = k_ref
+              if os.environ.get("KERNEL_TAG_COMMIT"):
+                  ks["tag_commit"] = os.environ["KERNEL_TAG_COMMIT"]
+              if os.environ.get("KERNEL_ASSET_SINGBOX"):
+                  ks["singbox_asset"] = os.environ["KERNEL_ASSET_SINGBOX"]
+              if os.environ.get("KERNEL_ASSET_MIHOMO"):
+                  ks["mihomo_asset"] = os.environ["KERNEL_ASSET_MIHOMO"]
+              ks["has_source"] = True
+              if prev != k_ref or not ks.get("first_seen_at"):
+                  ks["first_seen_at"] = datetime.datetime.now(datetime.timezone.utc).strftime(
+                      "%Y-%m-%dT%H:%M:%SZ"
+                  )
 
           path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY

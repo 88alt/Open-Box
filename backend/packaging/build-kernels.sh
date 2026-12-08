@@ -1,17 +1,18 @@
 #!/bin/sh
-# 从 versions.env 钉住的「补丁源码」编两个内核(双内核第 7 步 / M6 第六节 c)。
+# 从 versions.env 钉住的「整包源码」编两个内核(双内核第 7 步 / M6 第六节 c)。
 #
 # 用法: sh backend/packaging/build-kernels.sh <amd64|arm64> <outdir> [sing-box|mihomo|all]
 # 产出: <outdir>/sing-box、<outdir>/mihomo,都是 linux 静态二进制(CGO_ENABLED=0)。
 #
 # 为什么自己编:发布包里的内核必须是打过 open-box 补丁的那份(sing-box 的 node_score_weights / bandwidth /
 # openbox-* 字段、Mihomo 的 openbox-* 补丁键),官方二进制没有这些,配置会起不来或功能不全。
-# 上游把补丁源码作为 release 资产公开,所以这里下载源码自己编,不碰闭源产物。
+# 上游 release 直接发**打好补丁的整棵源码树**(go.mod 的 replace 已指向包内 third_party/ deps/),
+# 所以这里只有下载、校验、解压、go build 四步,不套任何 patch,也不碰闭源产物。
 #
 # 缓存:源码包与解包结果放 ${OPENBOX_KERNEL_CACHE:-$TMPDIR/openbox-kernels/<两个源码包的 sha256 前 12 位>},
 # 同一台机器上重复构建不会重新下载。校验和每次都核,缓存命中也要核。
-# 缓存键用 sha256 而不是版本串:v0.1.482 → v0.1.484 时 sing-box 的补丁源码包**同名但内容变了**
-# (版本串还是 1.14.4-openbox-60),按版本串做键会一直用旧的那份,然后在校验和上失败。
+# 缓存键用 sha256 而不是版本串:v0.1.482 → v0.1.484 时源码包**同名但内容变了**,
+# 按版本串做键会一直用旧的那份,然后在校验和上失败。
 set -eu
 
 die() { echo "[build-kernels] 错误:$*" >&2; exit 1; }
@@ -42,8 +43,10 @@ TMPBASE="${TMPDIR:-/tmp}"
 # 缓存键用「上游基准的哈希/提交号」而不是版本串:v0.1.482 → v0.1.484 时补丁源码包**同名但
 # 内容变了**,按版本串做键会一直用旧的那份。现在基准是官方 tarball,键取它的 sha256;
 # 跟随时取提交号(上游不给 tarball 哈希,但提交号唯一)。
-_sb_key=$(printf '%s' "${SINGBOX_UPSTREAM_COMMIT:-${SINGBOX_UPSTREAM_SHA256:-$SINGBOX_VERSION}}" | cut -c1-12)
-_mh_key=$(printf '%s' "${MIHOMO_UPSTREAM_COMMIT:-${MIHOMO_UPSTREAM_SHA256:-$MIHOMO_VERSION}}" | cut -c1-12)
+# 缓存键用「源码包的 sha256」而不是版本串:v0.1.482 → v0.1.484 时源码包**同名但内容变了**,
+# 按版本串做键会一直用旧的那份,然后在校验和上失败。
+_sb_key=$(printf '%s' "${SINGBOX_SOURCE_SHA256:-$SINGBOX_BUILD_VERSION}" | cut -c1-12)
+_mh_key=$(printf '%s' "${MIHOMO_SOURCE_SHA256:-$MIHOMO_BUILD_VERSION}" | cut -c1-12)
 CACHE="${OPENBOX_KERNEL_CACHE:-$TMPBASE/openbox-kernels/$_sb_key-$_mh_key}"
 mkdir -p "$CACHE"
 CACHE=$(CDPATH= cd -- "$CACHE" && pwd)
@@ -127,79 +130,18 @@ unpack() {
   printf '%s\n' "$_dir"
 }
 
-# fetch_official <完整 URL> <目标文件> <期望 sha256 或空>:取官方源码 tarball。
-# 不复用 fetch():fetch 拼的是 KERNEL_SOURCE_BASE(我们自己 release 的资产),
-# 官方源码在 codeload 上,两套地址不能混。期望值为空时只算不核(跟随最新时上游不给哈希)。
-fetch_official() {
-  _url=$1; _file=$2; _want=$3
-  if [ ! -f "$_file" ]; then
-    info "下载官方源码 $_url"
-    if command -v curl >/dev/null 2>&1; then
-      curl -fsSL --retry 3 --connect-timeout 20 -o "$_file.part" "$_url" || die "下载失败:$_url"
-    elif command -v wget >/dev/null 2>&1; then
-      wget -q -O "$_file.part" "$_url" || die "下载失败:$_url"
-    else
-      die "找不到 curl / wget,没法下载 $_url"
-    fi
-    mv "$_file.part" "$_file"
-  fi
-  _got=$(sha256_of "$_file")
-  if [ -n "$_want" ] && [ "$_got" != "$_want" ]; then
-    rm -f "$_file"
-    die "$_file 的 sha256 是 $_got,versions.env 写的是 $_want(已删掉,请核对来源)"
-  fi
-  printf '%s' "$_got"
-}
-
-# prepare_singbox_tree:官方 tarball + 补丁集,套完把源码树写进全局 SRC。
-# 用全局而不是 $(...) 返回路径:下载算出来的 tarball sha256 也要留给 BUILD-INFO,
+# prepare_singbox_tree:下载上游整包源码 → 校验 → 解压,把树写进全局 SRC。
+# 用全局而不是 $(...) 返回路径:源码包 sha256 也要留给 BUILD-INFO,
 # 走命令替换会丢在子 shell 里(第一版就是这么把 source_sha256 记成空的)。
-# 补丁顺序在 patches/sing-box/prepare-source.sh 里(60 个 .patch + 一百多个新 .go +
-# 五个依赖库的分叉),照抄一遍没有意义,直接 source 它,只从外面覆盖「基准版本/哈希」。
-# 套不上就是套不上:按规范第九节停下,不修补丁绕过。
+# 包里是 source-bundle/,go.mod 的五个 replace 已指向内置 third_party/*-patched,解压即可编。
 prepare_singbox_tree() {
-  _ver=${SINGBOX_UPSTREAM_VERSION:-$SINGBOX_VERSION}
-  _pdir="$HERE/${SINGBOX_PATCHSET_DIR:-patches/sing-box}"
-  [ -d "$_pdir" ] || die "没有补丁集目录 $_pdir(不能再退回打好的整包源码,见规范第三节)"
-  [ -f "$_pdir/prepare-source.sh" ] || die "$_pdir 里没有 prepare-source.sh"
-  # 钉住的版本核官方哈希;跟随最新时上游不给哈希,只记录实际值(进 BUILD-INFO)
-  _want=""
-  [ "$_ver" = "$SINGBOX_VERSION" ] && _want="${SINGBOX_UPSTREAM_SHA256:-}"
-  _tarball="$CACHE/sing-box-v$_ver.tar.gz"
-  _sha=$(fetch_official "$SINGBOX_TARBALL_BASE/refs/tags/v$_ver" "$_tarball" "$_want")
-
-  _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset sing-box 2>/dev/null || true)
-  _tree="$CACHE/patched/sing-box-v$_ver-${_ps:-nops}"
-  if [ ! -d "$_tree" ]; then
-    info "套补丁:sing-box v$_ver($(ls "$_pdir"/*.patch 2>/dev/null | wc -l | tr -d ' ') 个补丁)"
-    _work=$(mktemp -d "${TMPBASE%/}/openbox-sbpatch.XXXXXX")
-    (
-      cd "$_work" || exit 1
-      . "$_pdir/versions.sh"
-      # 这两个变量决定 prepare-source.sh 取哪个标签、核哪个哈希。跟随最新时它们都不是
-      # versions.sh 里钉的值,所以在 source 之后覆盖,不改上游脚本本身。
-      SINGBOX_UPSTREAM_VERSION="$_ver"
-      SINGBOX_SOURCE_SHA256="$_sha"
-      export SINGBOX_UPSTREAM_VERSION SINGBOX_SOURCE_SHA256
-      hotfix_dir="$_pdir"
-      hotfix_go=$(command -v go)
-      OPENBOX_SINGBOX_SOURCE_ARCHIVE="$_tarball"
-      export OPENBOX_SINGBOX_SOURCE_ARCHIVE
-      # stdout 让给下面的路径:prepare-source.sh 的日志一律走 stderr
-      . "$_pdir/prepare-source.sh" 1>&2 || exit 1
-      printf '%s' "$hotfix_src"
-    ) > "$_work/.tree" || die "sing-box 补丁集套用失败(补丁打不上/编不过就是这里,按第九节停下由人处理)"
-    _src_tmp=$(cat "$_work/.tree")
-    [ -d "$_src_tmp" ] || die "prepare-source.sh 没给出源码树路径"
-    mkdir -p "$CACHE/patched"
-    rm -rf "$_tree"
-    mv "$_src_tmp" "$_tree" || die "把补丁后的源码树挪到 $_tree 失败"
-    rm -rf "$_work"
-  else
-    info "复用已套补丁的源码树($_tree)"
-  fi
-  SB_UPSTREAM_SHA=$_sha
-  SRC=$_tree
+  [ -n "${SINGBOX_SOURCE_ASSET:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_ASSET"
+  [ -n "${SINGBOX_SOURCE_TOP:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_TOP"
+  [ -n "${SINGBOX_SOURCE_SHA256:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_SHA256"
+  fetch "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256"
+  SB_UPSTREAM_SHA="$SINGBOX_SOURCE_SHA256"
+  SRC=$(unpack "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_TOP")
+  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(源码包结构变了?)"
 }
 
 # reuse_kernel <名字>:缓存里有同一指纹的产物就直接用,返回 0 表示不用编了。
@@ -233,49 +175,17 @@ save_kernel() {
   return 0
 }
 
-# prepare_mihomo_tree:官方 tarball + 补丁集(按修订拆的 11 个)+ deps/ 分叉,套完把树写进全局 SRC。
-# 上游不发补丁,只发改好的整树;补丁集是我们按相邻修订反推的,见 patches/mihomo/README.md。
-# 补丁打不上就停(第九节):说明上游改了我们也改过的地方,要人看一眼,不能自动跳过。
+# prepare_mihomo_tree:整包解压。mihomo 包内是 mihomo-<版本>-<修订>/ + deps/ 五个依赖分叉,
+# go.mod 的 replace 指向 deps/,解压即可编 —— 包里没有 .patch,也不需要。
 prepare_mihomo_tree() {
-  _ref=${MIHOMO_UPSTREAM_REF:-$MIHOMO_VERSION}
-  _pdir="$HERE/${MIHOMO_PATCHSET_DIR:-patches/mihomo}"
-  [ -d "$_pdir" ] || die "没有补丁集目录 $_pdir"
-  [ -n "$(ls "$_pdir"/*.patch 2>/dev/null | head -n 1)" ] || die "$_pdir 里没有 .patch"
-  [ -d "$_pdir/deps" ] || die "$_pdir 里没有 deps/(go.mod 的 replace 指向它,缺了编不过)"
-  case "$_ref" in
-    v[0-9]*) _url="$MIHOMO_TARBALL_BASE/refs/tags/$_ref" ;;
-    *)       _url="$MIHOMO_TARBALL_BASE/$_ref" ;;
-  esac
-  # 钉住的标签核官方哈希;跟随最新时基准是提交号,上游不给 tarball 哈希,只记录实际值
-  _want=""
-  [ "$_ref" = "$MIHOMO_VERSION" ] && _want="${MIHOMO_UPSTREAM_SHA256:-}"
-  _tarball="$CACHE/mihomo-$_ref.tar.gz"
-  _sha=$(fetch_official "$_url" "$_tarball" "$_want")
-
-  _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset mihomo 2>/dev/null || true)
-  _tree="$CACHE/patched/mihomo-$_ref-${_ps:-nops}"
-  if [ ! -d "$_tree" ]; then
-    info "套补丁:Mihomo $_ref($(ls "$_pdir"/*.patch | wc -l | tr -d ' ') 个补丁 + deps/)"
-    _work=$(mktemp -d "${TMPBASE%/}/openbox-mhpatch.XXXXXX")
-    tar xzf "$_tarball" -C "$_work" || die "解包 $_tarball 失败"
-    _top=$(find "$_work" -mindepth 1 -maxdepth 1 -type d | head -n 1)
-    [ -n "$_top" ] || die "$_tarball 里没有顶层目录"
-    for _p in "$_pdir"/*.patch; do
-      if ! patch -p1 -d "$_top" --no-backup-if-mismatch < "$_p" > "$_work/patch.log" 2>&1; then
-        tail -20 "$_work/patch.log" >&2
-        die "补丁 $(basename "$_p") 打不上(基准 $_ref)。按第九节停下,由人把补丁对齐到新上游,不绕过。"
-      fi
-    done
-    cp -R "$_pdir/deps" "$_top/deps" || die "拷 deps/ 失败"
-    mkdir -p "$CACHE/patched"
-    rm -rf "$_tree"
-    mv "$_top" "$_tree" || die "把补丁后的源码树挪到 $_tree 失败"
-    rm -rf "$_work"
-  else
-    info "复用已套补丁的源码树($_tree)"
-  fi
-  MH_UPSTREAM_SHA=$_sha
-  SRC=$_tree
+  [ -n "${MIHOMO_SOURCE_ASSET:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_ASSET"
+  [ -n "${MIHOMO_SOURCE_TOP:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_TOP"
+  [ -n "${MIHOMO_SOURCE_SHA256:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_SHA256"
+  fetch "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256"
+  MH_UPSTREAM_SHA="$MIHOMO_SOURCE_SHA256"
+  SRC=$(unpack "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_TOP")
+  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(源码包结构变了?)"
+  [ -d "$SRC/deps" ] || die "$SRC 里没有 deps/(go.mod 的 replace 指向它,缺了编不过)"
 }
 
 # 上游的额外链接参数(release/LDFLAGS):内容是运行时默认值 multipathtcp=0,tlssha1=1 和
@@ -295,12 +205,12 @@ tags_json() {
   printf '[%s]' "${_j%,}"
 }
 
-# write_build_info <名字> <版本串> <源码来源> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录> <上游 ref> [上游提交号]
+# write_build_info <名字> <版本串> <源码资产名> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录>
 # 产物旁落一份 BUILD-INFO.json。没有它,以后只能靠体积反推「这个内核带哪些标签、是哪个源码编的」;
 # 这次多出来的 34 MB 就是这么被漏掉的。
 #
-# upstream_ref 是补丁集套用的上游标签(如 v1.14.4)或提交号;跟随时它与 upstream_commit 都指向
-# 真实提交,钉住时 upstream_commit 为空、靠 ref + patchset_sha256 区分内容。
+# 源码包本身就是「打好补丁的整树」,所以没有 patchset_sha256 / upstream_ref 这类字段:
+# source_repo + source_release + source_asset + source_sha256 唯一确定这棵树,换包就换哈希。
 write_build_info() {
   _name=$1
   _ver=$2
@@ -310,14 +220,7 @@ write_build_info() {
   _tc=$6
   _ldf=$7
   _src=$8
-  _ref=${9:-}
-  _upstream=${10:-}
-  _source=pinned
-  [ -n "$_ref" ] && _source=upstream
-  case "$_name" in
-    sing-box) _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset sing-box 2>/dev/null || true) ;;
-    *)        _ps=$(sh "$HERE/kernel-fingerprint.sh" "$ARCH" --patchset mihomo 2>/dev/null || true) ;;
-  esac
+  _rel=${KERNEL_SOURCE_BASE##*/download/}
   _bin="$OUT/$_name"
   _sha=$(sha256_of "$_bin")
   _size=$(wc -c < "$_bin" | tr -d ' ')
@@ -328,12 +231,11 @@ write_build_info() {
   "version": "$_ver",
   "target": "linux-$ARCH",
   "arch": "$ARCH",
-  "source": "$_source",
+  "source": "upstream-source-tarball",
+  "source_repo": "${KERNEL_SOURCE_REPO:-}",
+  "source_release": "$_rel",
   "source_asset": "$_asset",
   "source_sha256": "$_asset_sha",
-  "upstream_ref": "$_ref",
-  "upstream_commit": "$_upstream",
-  "patchset_sha256": "${_ps:-}",
   "fingerprint": "$(kernel_fp "$_name")",
   "build_tags": $(tags_json "$_tags"),
   "go_toolchain": "$_tc",
@@ -357,21 +259,23 @@ build_singbox() {
   # 标签不读源码包的 DEFAULT_BUILD_TAGS_OTHERS:那是 sing-box 全平台发布用的全量清单,
   # 会多编 acme / tailscale / openvpn 等八项,体积从 44.3 MiB 顶到 75 MiB 量级。
   _ldf=$(ldflags_extra "$SRC")
-  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH,$SINGBOX_GO_TOOLCHAIN,基准 v${SINGBOX_UPSTREAM_VERSION:-$SINGBOX_VERSION})"
+  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH,$SINGBOX_GO_TOOLCHAIN,源码 $SINGBOX_SOURCE_ASSET)"
   (
     cd "$SRC" || exit 1
     export CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" GOTOOLCHAIN="$SINGBOX_GO_TOOLCHAIN"
     # 指令集按目标架构注入,两个都设会被 go 忽略一个,但别让 go version -m 的输出和断言对不上
     if [ "$ARCH" = amd64 ]; then export GOAMD64="${GOAMD64_LEVEL:-v1}"; else export GOARM64="${GOARM64_LEVEL:-v8.0}"; fi
-    go build -trimpath -tags "$SINGBOX_BUILD_TAGS" \
+    # -buildvcs=false 不是可选项:解压目录一旦落在 git 仓库里(本地构建常见),
+    # Go 会把 vcs.revision / vcs.modified 嵌进二进制,同一份源码换个目录编出来就换了哈希。
+    # 上游产物里没有这段,加上它才能和上游逐字节一致。
+    go build -buildvcs=false -trimpath -tags "$SINGBOX_BUILD_TAGS" \
       -ldflags "-X 'github.com/sagernet/sing-box/constant.Version=$SINGBOX_BUILD_VERSION' $_ldf -s -w -buildid=" \
       -o "$OUT/sing-box" ./cmd/sing-box
   ) || die "sing-box 编译失败"
   [ -s "$OUT/sing-box" ] || die "没有产出 $OUT/sing-box"
   chmod 0755 "$OUT/sing-box"
-  write_build_info sing-box "$SINGBOX_BUILD_VERSION" "SagerNet/sing-box@v${SINGBOX_UPSTREAM_VERSION:-$SINGBOX_VERSION}" \
-    "${SB_UPSTREAM_SHA:-}" "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC" \
-    "v${SINGBOX_UPSTREAM_VERSION:-$SINGBOX_VERSION}" "${SINGBOX_UPSTREAM_COMMIT:-}"
+  write_build_info sing-box "$SINGBOX_BUILD_VERSION" "$SINGBOX_SOURCE_ASSET" \
+    "${SB_UPSTREAM_SHA:-}" "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC"
   save_kernel sing-box
 }
 
@@ -380,26 +284,25 @@ build_mihomo() {
   [ -n "${MIHOMO_BUILD_TAGS:-}" ] || die "versions.env 里没写 MIHOMO_BUILD_TAGS"
   prepare_mihomo_tree
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
-  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH,$MIHOMO_GO_TOOLCHAIN,基准 ${MIHOMO_UPSTREAM_REF:-$MIHOMO_VERSION})"
+  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH,$MIHOMO_GO_TOOLCHAIN,源码 $MIHOMO_SOURCE_ASSET)"
   # 与 mihomo 自己的 Makefile 一致:-tags with_gvisor,版本走 constant 包的 -X。
   #
-  # 不写 BuildTime:上游 v0.1.500 的 mihomo 里没有构建时间(只有 2006-01-02T15:04:05Z 这个
+  # 不写 BuildTime:上游的 mihomo 里没有构建时间(只有 2006-01-02T15:04:05Z 这个
   # 格式模板),传了反而有两个坏处 —— 每次构建哈希都不同(规则库单独升级时没法靠 SHA256
   # 判断内核层有没有被触动),而且跟上游不再逐字节相同。实测:同源码 + 同标签 + 同工具链 +
-  # -trimpath -buildid= + 不写 BuildTime,编出来的 linux/amd64 与上游 sha256 完全一致。
+  # -trimpath -buildid= -buildvcs=false + 不写 BuildTime,编出来的 linux/amd64 与上游 sha256 完全一致。
   (
     cd "$SRC" || exit 1
     export CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" GOTOOLCHAIN="$MIHOMO_GO_TOOLCHAIN"
     if [ "$ARCH" = amd64 ]; then export GOAMD64="${GOAMD64_LEVEL:-v1}"; else export GOARM64="${GOARM64_LEVEL:-v8.0}"; fi
-    go build -tags "$MIHOMO_BUILD_TAGS" -trimpath \
+    go build -buildvcs=false -tags "$MIHOMO_BUILD_TAGS" -trimpath \
       -ldflags "-X 'github.com/metacubex/mihomo/constant.Version=$MIHOMO_BUILD_VERSION' -w -s -buildid=" \
       -o "$OUT/mihomo" .
   ) || die "Mihomo 编译失败"
   [ -s "$OUT/mihomo" ] || die "没有产出 $OUT/mihomo"
   chmod 0755 "$OUT/mihomo"
-  write_build_info mihomo "$MIHOMO_BUILD_VERSION" "MetaCubeX/mihomo@${MIHOMO_UPSTREAM_REF:-$MIHOMO_VERSION}" \
-    "${MH_UPSTREAM_SHA:-}" "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC" \
-    "${MIHOMO_UPSTREAM_REF:-$MIHOMO_VERSION}" "${MIHOMO_UPSTREAM_COMMIT:-}"
+  write_build_info mihomo "$MIHOMO_BUILD_VERSION" "$MIHOMO_SOURCE_ASSET" \
+    "${MH_UPSTREAM_SHA:-}" "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC"
   save_kernel mihomo
 }
 

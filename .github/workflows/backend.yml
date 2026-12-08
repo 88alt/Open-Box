@@ -46,10 +46,7 @@ jobs:
           cache: false
       - name: gofmt
         run: |
-          # packaging/patches/ 下是内核补丁集的原样副本(sing-box 的新增 .go、mihomo 的
-          # deps/ 分叉),不是后端的代码。go vet / go test 靠那层的 go.mod 边界自动跳过,
-          # gofmt 不看模块边界,只能在这里排掉 —— 否则 CI 会因为别人的源码风格变红。
-          unformatted="$(gofmt -l . | grep -vE 'patches[/\\]' || true)"
+          unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then
             echo "下列文件需要 gofmt:"; echo "$unformatted"; exit 1
           fi

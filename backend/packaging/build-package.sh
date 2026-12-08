@@ -171,14 +171,14 @@ if [ -n "$GEODATA_DIR" ] && [ -f "$GEODATA_DIR/COUNTS" ]; then
   python3 "$HERE/write-build-info.py" \
     --stage "$STAGE" --version "$VERSION" --arch "$ARCH" --built-at "$BUILT_AT" \
     --upstream "$OPENBOX_UPSTREAM" --geodata-ref "$GEO_REF" \
-    --track-singbox "${SINGBOX_TRACK_UPSTREAM:-0}" --track-mihomo "${MIHOMO_TRACK_UPSTREAM:-0}" \
+    --kernel-repo "$KERNEL_SOURCE_REPO" --kernel-release "v0.1.$OPENBOX_UPSTREAM" \
     --geodata-counts "$GEODATA_DIR/COUNTS" \
     || die "写 BUILD-INFO.json 失败"
 else
   python3 "$HERE/write-build-info.py" \
     --stage "$STAGE" --version "$VERSION" --arch "$ARCH" --built-at "$BUILT_AT" \
     --upstream "$OPENBOX_UPSTREAM" --geodata-ref "$GEO_REF" \
-    --track-singbox "${SINGBOX_TRACK_UPSTREAM:-0}" --track-mihomo "${MIHOMO_TRACK_UPSTREAM:-0}" \
+    --kernel-repo "$KERNEL_SOURCE_REPO" --kernel-release "v0.1.$OPENBOX_UPSTREAM" \
     || die "写 BUILD-INFO.json 失败"
 fi
 
