@@ -38,6 +38,7 @@ import (
 	factoryresetapi "github.com/timeflysoon/Open-Box/backend/internal/api/factoryreset"
 	failoverapi "github.com/timeflysoon/Open-Box/backend/internal/api/failover"
 	groupsapi "github.com/timeflysoon/Open-Box/backend/internal/api/groups"
+	iconsapi "github.com/timeflysoon/Open-Box/backend/internal/api/icons"
 	kernelapi "github.com/timeflysoon/Open-Box/backend/internal/api/kernel"
 	latencyapi "github.com/timeflysoon/Open-Box/backend/internal/api/latency"
 	latencyhistoryapi "github.com/timeflysoon/Open-Box/backend/internal/api/latencyhistory"
@@ -736,6 +737,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	})
 	authapi.Register(srv.Mux(), authapi.Deps{Auth: authMgr, Log: log})
 	storageapi.Register(srv.Mux(), storageapi.Deps{Store: st})
+	// 图标库(igoutu / iconify 搜索、下载到本地、本地图标增删查):对齐上游 v0.1.509
+	iconsapi.Register(srv.Mux(), iconsapi.Deps{Store: st, Log: log})
 
 	// 核心不可用时档案接口照常工作,只是旧版分流迁移和默认节点组不可用
 	var coreAPI profile.Core

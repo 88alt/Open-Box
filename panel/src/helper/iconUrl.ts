@@ -2,9 +2,11 @@
 // <img :src> 的地址。代理页的卡片(ProxyIcon.vue)只认 URL,不认这些短码。
 // 国旗/地球/通用图标是文件,直接给 Vite 处理出来的 URL;公司标识在 constant/brands.ts
 // 里是 svg 标记或单色路径,拼成 data: URI。
+import { customIconURL, isCustomIcon } from '@/api/icons'
 import { findBrand } from '@/constant/brands'
 import { isGlobeIcon } from '@/constant/countries'
 import { isMiscIcon } from '@/constant/misc-icons'
+import { findCustomIcon } from '@/store/customIcons'
 
 // 和 components/common/CountryFlag.vue 同一批目录;import.meta.glob 的路径必须是字面量,
 // 没法从那边导出来复用
@@ -27,6 +29,7 @@ export const iconUrlFor = (code?: string): string => {
   if (!value) return ''
   if (isGlobeIcon(value)) return safeUrl(GLOBE_URL[`../assets/globes/${value.slice('globe:'.length).toLowerCase()}.svg`] || '')
   if (isMiscIcon(value)) return safeUrl(MISC_URL[`../assets/misc/${value.slice('misc:'.length).toLowerCase()}.svg`] || '')
+  if (isCustomIcon(value)) return findCustomIcon(value)?.dataUrl || customIconURL(value)
   const brand = findBrand(value)
   if (brand) {
     if (brand.svg) return `data:image/svg+xml;utf8,${encodeURIComponent(brand.svg)}`

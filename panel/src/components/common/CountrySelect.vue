@@ -36,11 +36,12 @@
         <!-- 搜索框用全局那个 TextInput(带清除按钮),和别处的搜索长一样 -->
         <TextInput
           v-model="keyword"
-          :placeholder="$t('subscriptionRenameCountrySearch')"
+          :placeholder="searchPlaceholder"
           clearable
         />
         <!-- 分类:图标一多就得分,不然找个公司要在几十面国旗里翻。
-           只有真给了公司图标的地方才显示这一行(比如地区关键词那边就只能选国家)。 -->
+           只有真给了公司图标的地方才显示这一行(比如地区关键词那边就只能选国家)。
+           后两栏是联网搜索第三方图标库(igoutu / iconify),选中即下载到本地。 -->
         <div
           v-if="brands"
           role="tablist"
@@ -59,98 +60,247 @@
         </div>
 
         <ul class="mt-1 min-h-0 flex-1 overflow-y-auto">
-          <li
-            v-for="b in brandOptions"
-            :key="b.value"
-          >
-            <button
-              type="button"
-              class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-              :class="{ 'bg-base-200': b.value === modelValue }"
-              :data-active="b.value === modelValue"
-              @click="choose(b.value)"
+          <!-- ============ 在线图标库(igoutu / iconify) ============ -->
+          <template v-if="online">
+            <!-- 已经下载到本地的:排在最上面,顺手能删 -->
+            <template v-if="downloadedOptions.length">
+              <li class="text-base-content/45 flex items-center gap-1.5 px-2 pt-1 pb-0.5 text-[11px]">
+                <span class="truncate">{{ $t('iconIgoutuDownloaded') }}</span>
+                <span class="ml-auto shrink-0">{{ downloadedOptions.length }}</span>
+              </li>
+              <li
+                v-for="d in downloadedOptions"
+                :key="d.id"
+              >
+                <div
+                  class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm"
+                  :class="{ 'bg-base-200': d.code === modelValue }"
+                >
+                  <button
+                    type="button"
+                    class="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    :data-active="d.code === modelValue"
+                    @click="choose(d.code)"
+                  >
+                    <CountryFlag
+                      :code="d.code"
+                      :size="16"
+                    />
+                    <span class="truncate">{{ d.label }}</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-xs btn-square shrink-0"
+                    :class="
+                      deleteBlocked(d)
+                        ? 'text-base-content/25 cursor-not-allowed'
+                        : 'text-base-content/40 hover:text-error'
+                    "
+                    :aria-disabled="deleteBlocked(d) ? 'true' : undefined"
+                    :title="deleteTip(d)"
+                    :disabled="deletingId === d.id"
+                    @click.stop="removeDownloaded(d)"
+                  >
+                    <TrashIcon class="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </li>
+            </template>
+
+            <!-- 在线结果:标题 + 命中总数 -->
+            <li class="text-base-content/45 flex items-center gap-1.5 px-2 pt-1.5 pb-0.5 text-[11px]">
+              <span class="truncate">{{ online ? $t(onlineHeaderKey) : '' }}</span>
+              <span
+                v-if="searched && !searching && !searchError && resultTotal > 0"
+                class="ml-auto shrink-0"
+              >
+                {{ $t('iconIgoutuTotalCount', { count: String(resultTotal) }) }}
+              </span>
+            </li>
+            <li
+              v-if="searching"
+              class="text-base-content/50 px-2 py-3 text-center text-xs"
             >
-              <CountryFlag
-                :code="b.value"
-                :size="16"
-              />
-              <span class="truncate">{{ b.label }}</span>
-            </button>
-          </li>
-          <li
-            v-for="m in miscOptions"
-            :key="m.value"
-          >
-            <button
-              type="button"
-              class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-              :class="{ 'bg-base-200': m.value === modelValue }"
-              :data-active="m.value === modelValue"
-              @click="choose(m.value)"
+              {{ $t(searchingKey) }}
+            </li>
+            <li
+              v-else-if="searchError"
+              class="text-error px-2 py-3 text-center text-xs"
             >
-              <CountryFlag
-                :code="m.value"
-                :size="16"
-              />
-              <span class="truncate">{{ m.label }}</span>
-            </button>
-          </li>
-          <!-- 可清空时给一条「无」:图标是可选的,选错了得有路退回去 -->
-          <!-- 地球图标排在国旗前面:跨地区的组(所有-自动、回国)配国旗都不对,
-             这几个才是它们该用的。 -->
-          <li
-            v-for="g in globeOptions"
-            :key="g.value"
-          >
-            <button
-              type="button"
-              class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-              :class="{ 'bg-base-200': g.value === modelValue }"
-              :data-active="g.value === modelValue"
-              @click="choose(g.value)"
+              {{ $t(searchFailedKey, { error: searchError }) }}
+            </li>
+            <li
+              v-else-if="!keyword.trim()"
+              class="text-base-content/50 px-2 py-3 text-center text-xs"
             >
-              <CountryFlag
-                :code="g.value"
-                :size="16"
-              />
-              <span class="truncate">{{ g.label }}</span>
-            </button>
-          </li>
-          <li v-if="clearable">
-            <button
-              type="button"
-              class="hover:bg-base-200 text-base-content/60 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-              :class="{ 'bg-base-200': !modelValue }"
-              @click="choose('')"
+              {{ $t(onlineEmptyHintKey) }}
+            </li>
+            <li
+              v-else-if="!onlineItems.length"
+              class="text-base-content/50 px-2 py-3 text-center text-xs"
             >
-              {{ placeholder || $t('subscriptionRenameCountrySearch') }}
-            </button>
-          </li>
-          <li
-            v-for="c in filtered"
-            :key="c.code"
-          >
-            <button
-              type="button"
-              class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
-              :class="{ 'bg-base-200': c.code === modelValue }"
-              :data-active="c.code === modelValue"
-              @click="choose(c.code)"
+              {{ $t(onlineEmptyKey) }}
+            </li>
+            <li
+              v-else
+              class="px-1 py-1"
             >
-              <CountryFlag
-                :code="c.code"
-                :size="16"
-              />
-              <span class="truncate">{{ c.label }}</span>
-              <span class="text-base-content/40 ml-auto text-xs">{{ c.code }}</span>
-            </button>
-          </li>
-          <li
-            v-if="!filtered.length && !brandOptions.length && !globeOptions.length && !miscOptions.length"
-            class="text-base-content/50 px-2 py-3 text-center text-xs"
-          >
-            {{ $t('subscriptionRenameCountryNoMatch') }}
-          </li>
+              <div class="grid grid-cols-6 gap-1">
+                <button
+                  v-for="item in onlineItems"
+                  :key="item.id"
+                  type="button"
+                  class="hover:bg-base-200 relative flex aspect-square items-center justify-center rounded-md"
+                  :class="item.code === modelValue && 'bg-base-200'"
+                  :title="item.name"
+                  :disabled="downloadingId === item.id"
+                  @click="pickOnline(item)"
+                >
+                  <img
+                    :src="item.previewUrl"
+                    :alt="item.name"
+                    class="pointer-events-none h-7 w-7 object-contain"
+                    loading="lazy"
+                  />
+                  <!-- 正在下载 / 已下载的角标 -->
+                  <span
+                    v-if="downloadingId === item.id"
+                    class="loading loading-spinner loading-xs absolute right-0.5 bottom-0.5"
+                  />
+                  <span
+                    v-else-if="item.downloaded"
+                    class="bg-base-content/70 absolute right-0.5 bottom-0.5 h-1.5 w-1.5 rounded-full"
+                  />
+                </button>
+              </div>
+            </li>
+            <!-- 来源署名:和上游一样链到图标站本身 -->
+            <li class="text-base-content/40 flex justify-end px-2 pt-1 text-[11px]">
+              <a
+                :href="onlineHome"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:text-base-content/70 transition-colors"
+                @click.stop
+              >
+                {{ category }}
+              </a>
+            </li>
+          </template>
+
+          <!-- ============ 内置图标 ============ -->
+          <template v-else>
+            <li
+              v-for="b in brandOptions"
+              :key="b.value"
+            >
+              <button
+                type="button"
+                class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': b.value === modelValue }"
+                :data-active="b.value === modelValue"
+                @click="choose(b.value)"
+              >
+                <CountryFlag
+                  :code="b.value"
+                  :size="16"
+                />
+                <span class="truncate">{{ b.label }}</span>
+              </button>
+            </li>
+            <li
+              v-for="m in miscOptions"
+              :key="m.value"
+            >
+              <button
+                type="button"
+                class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': m.value === modelValue }"
+                :data-active="m.value === modelValue"
+                @click="choose(m.value)"
+              >
+                <CountryFlag
+                  :code="m.value"
+                  :size="16"
+                />
+                <span class="truncate">{{ m.label }}</span>
+              </button>
+            </li>
+            <!-- 可清空时给一条「无」:图标是可选的,选错了得有路退回去 -->
+            <!-- 地球图标排在国旗前面:跨地区的组(所有-自动、回国)配国旗都不对,
+               这几个才是它们该用的。 -->
+            <li
+              v-for="g in globeOptions"
+              :key="g.value"
+            >
+              <button
+                type="button"
+                class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': g.value === modelValue }"
+                :data-active="g.value === modelValue"
+                @click="choose(g.value)"
+              >
+                <CountryFlag
+                  :code="g.value"
+                  :size="16"
+                />
+                <span class="truncate">{{ g.label }}</span>
+              </button>
+            </li>
+            <!-- 本地下载的第三方图标也列进来,不然选过之后想再选一次得先打开联网那一栏 -->
+            <li
+              v-for="d in localDownloadedOptions"
+              :key="d.id"
+            >
+              <button
+                type="button"
+                class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': d.code === modelValue }"
+                :data-active="d.code === modelValue"
+                @click="choose(d.code)"
+              >
+                <CountryFlag
+                  :code="d.code"
+                  :size="16"
+                />
+                <span class="truncate">{{ d.label }}</span>
+              </button>
+            </li>
+            <li v-if="clearable">
+              <button
+                type="button"
+                class="hover:bg-base-200 text-base-content/60 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': !modelValue }"
+                @click="choose('')"
+              >
+                {{ $t('groupIconNone') }}
+              </button>
+            </li>
+            <li
+              v-for="c in filtered"
+              :key="c.code"
+            >
+              <button
+                type="button"
+                class="hover:bg-base-200 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm"
+                :class="{ 'bg-base-200': c.code === modelValue }"
+                :data-active="c.code === modelValue"
+                @click="choose(c.code)"
+              >
+                <CountryFlag
+                  :code="c.code"
+                  :size="16"
+                />
+                <span class="truncate">{{ c.label }}</span>
+              </button>
+            </li>
+            <li
+              v-if="!filtered.length && !brandOptions.length && !globeOptions.length && !miscOptions.length && !localDownloadedOptions.length"
+              class="text-base-content/50 px-2 py-3 text-center text-xs"
+            >
+              {{ $t('subscriptionRenameCountryNoMatch') }}
+            </li>
+          </template>
         </ul>
       </div>
     </Teleport>
@@ -160,6 +310,13 @@
 <script setup lang="ts">
 import CountryFlag from '@/components/common/CountryFlag.vue'
 import TextInput from '@/components/common/TextInput.vue'
+import {
+  downloadIconifyIcon,
+  downloadIgoutuIcon,
+  type OnlineIcon,
+  searchIconifyIcons,
+  searchIgoutuIcons,
+} from '@/api/icons'
 import { useAnchoredDropdown } from '@/composables/anchoredDropdown'
 import { BRANDS, BRAND_PREFIX, brandName, findBrand } from '@/constant/brands'
 import {
@@ -170,8 +327,10 @@ import {
   globeIconKey,
 } from '@/constant/countries'
 import { MISC_ICONS, MISC_PREFIX, findMiscIcon, miscIconName } from '@/constant/misc-icons'
-import { ChevronDownIcon } from '@heroicons/vue/24/outline'
-import { computed, ref } from 'vue'
+import { showNotification } from '@/helper/notification'
+import { loadCustomIcons, removeCustomIconEverywhere, upsertCustomIcon, customIcons } from '@/store/customIcons'
+import { ChevronDownIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{
@@ -183,7 +342,7 @@ const props = defineProps<{
   clearable?: boolean
   // 列出地球图标(节点组用;地区关键词那边必须选真国家)
   globes?: boolean
-  // 列出公司/服务图标(策略、节点组用)。给了它才会出现「全部/地区/公司」分类
+  // 列出公司/服务图标(策略、节点组用)。给了它才会出现「全部/地区/公司/其他/igoutu/iconify」分类
   brands?: boolean
   // 只给这些国家可选(按给定顺序,不再按名字排)。调用方用它把范围收窄到
   // "当前节点里真有的国家"——给一个选了也没用的选项没有意义。
@@ -199,16 +358,43 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>()
 const { t, locale } = useI18n()
 const keyword = ref('')
 
-const { open, triggerRef, panelRef, style, toggle, close } = useAnchoredDropdown({ minWidth: 256 })
+const { open, triggerRef, panelRef, style, toggle, close } = useAnchoredDropdown({
+  // 多了两栏联网搜索,窗口宽一点才排得下六个页签
+  minWidth: props.brands ? 384 : 256,
+  maxHeight: props.brands ? 360 : 320,
+})
 
-type Category = 'all' | 'regions' | 'brands' | 'misc'
+type Category = 'all' | 'regions' | 'brands' | 'misc' | 'igoutu' | 'iconify'
 const CATEGORY_TABS: { key: Category; labelKey: string }[] = [
   { key: 'all', labelKey: 'iconCategoryAll' },
   { key: 'regions', labelKey: 'iconCategoryRegions' },
   { key: 'brands', labelKey: 'iconCategoryBrands' },
   { key: 'misc', labelKey: 'iconCategoryMisc' },
+  { key: 'igoutu', labelKey: 'iconCategoryIgoutu' },
+  { key: 'iconify', labelKey: 'iconCategoryIconify' },
 ]
 const category = ref<Category>('all')
+
+// igoutu / iconify 这两栏不是本地目录,是联网搜索:选中就下载到本地(见 pickOnline)
+const online = computed(() => category.value === 'igoutu' || category.value === 'iconify')
+const keywordKey = computed(() => (category.value === 'iconify' ? 'iconify' : 'igoutu'))
+const searchPlaceholder = computed(() => {
+  if (category.value === 'igoutu') return t('iconIgoutuSearchPlaceholder')
+  if (category.value === 'iconify') return t('iconIconifySearchPlaceholder')
+  return t('subscriptionRenameCountrySearch')
+})
+const onlineHeaderKey = computed(() => (keywordKey.value === 'iconify' ? 'iconIconifyAllOnlineHeader' : 'iconIgoutuAllOnlineHeader'))
+const searchingKey = computed(() => (keywordKey.value === 'iconify' ? 'iconIconifySearching' : 'iconIgoutuSearching'))
+const searchFailedKey = computed(() =>
+  keywordKey.value === 'iconify' ? 'iconIconifySearchFailed' : 'iconIgoutuSearchFailed',
+)
+const onlineEmptyHintKey = computed(() =>
+  keywordKey.value === 'iconify' ? 'iconIconifyEmptyHint' : 'iconIgoutuEmptyHint',
+)
+const onlineEmptyKey = computed(() => (keywordKey.value === 'iconify' ? 'iconIconifyNoMatch' : 'iconIgoutuNoMatch'))
+const onlineHome = computed(() =>
+  keywordKey.value === 'iconify' ? 'https://icon-sets.iconify.design' : 'https://igoutu.cn',
+)
 
 const label = computed(() => {
   if (props.modelValue && props.modelValue.startsWith('globe:'))
@@ -217,6 +403,8 @@ const label = computed(() => {
   if (brand) return brandName(brand, locale.value)
   const misc = findMiscIcon(props.modelValue)
   if (misc) return miscIconName(misc, locale.value)
+  const custom = customIcons.value.find((i) => i.code === props.modelValue)
+  if (custom) return custom.name
   const c = findCountry(props.modelValue || '')
   return c ? countryName(c, locale.value) : ''
 })
@@ -268,6 +456,17 @@ const brandOptions = computed(() => {
   }))
 })
 
+// 「全部」那栏里把下载过的第三方图标也带上(只在搜索词为空或命中时列),
+// 免得为了再选一次还得切到联网那一栏
+const localDownloadedOptions = computed(() => {
+  if (online.value) return []
+  if (category.value === 'regions' || category.value === 'brands' || category.value === 'misc') return []
+  const kw = keyword.value.trim().toLowerCase()
+  return customIcons.value
+    .filter((i) => matches(kw, i.name, i.enName, i.id, ...(i.keywords || [])))
+    .map((i) => ({ id: i.id, code: i.code, label: i.name }))
+})
+
 const filtered = computed(() => {
   if (category.value === 'brands' || category.value === 'misc') return []
   const kw = keyword.value.trim().toLowerCase()
@@ -276,6 +475,168 @@ const filtered = computed(() => {
     matches(kw, c.label, c.code, ...(findCountry(c.code)?.keywords || [])),
   )
 })
+
+// ---------------------------------------------------------------- 联网搜索
+
+const onlineItems = ref<OnlineIcon[]>([])
+const resultTotal = ref(0)
+const searched = ref('')
+const searching = ref(false)
+const searchError = ref('')
+const downloadingId = ref('')
+const deletingId = ref('')
+let controller: AbortController | null = null
+let debounceTimer: number | undefined
+
+const scope = computed(() => (category.value === 'iconify' ? 'iconify' : 'igoutu'))
+
+// 已下载的(本地)里挑出当前这一栏的来源,再按搜索词过滤
+const downloadedOptions = computed(() => {
+  if (!online.value) return []
+  const kw = keyword.value.trim().toLowerCase()
+  return customIcons.value
+    .filter((i) => i.source === scope.value)
+    .filter((i) => matches(kw, i.name, i.enName, i.id, ...(i.keywords || [])))
+    .map((i) => ({
+      id: i.id,
+      code: i.code,
+      label: i.name,
+      inUse: i.inUse,
+      refCount: i.refCount,
+      refs: i.refs || [],
+    }))
+})
+
+type DownloadedOption = { id: string; code: string; label: string; inUse: boolean; refCount: number; refs: string[] }
+
+const deleteBlocked = (d: DownloadedOption) => d.inUse || d.code === props.modelValue
+const deleteTip = (d: DownloadedOption) => {
+  if (d.code === props.modelValue) return t('iconIgoutuDeleteBlockedSelected')
+  if (!d.inUse) return t('iconIgoutuDeleteTip')
+  const refs = (d.refs || []).slice(0, 2).join(locale.value.startsWith('zh') ? '、' : ', ')
+  if (d.refCount > 2 && refs) {
+    return t('iconIgoutuDeleteBlockedInUseMore', { refs, count: String(d.refCount) })
+  }
+  if (refs) return t('iconIgoutuDeleteBlockedInUse', { refs })
+  return t('iconIgoutuDeleteBlockedGeneric')
+}
+
+const runSearch = async () => {
+  controller?.abort()
+  searchError.value = ''
+  const kw = keyword.value.trim()
+  if (!online.value || !kw) {
+    onlineItems.value = []
+    resultTotal.value = 0
+    searched.value = ''
+    searching.value = false
+    return
+  }
+  const ctrl = new AbortController()
+  controller = ctrl
+  searching.value = true
+  try {
+    const result =
+      scope.value === 'iconify'
+        ? await searchIconifyIcons(kw, { limit: 32, signal: ctrl.signal })
+        : await searchIgoutuIcons(kw, { amount: 30, signal: ctrl.signal })
+    if (ctrl.signal.aborted) return
+    onlineItems.value = result.items
+    resultTotal.value = result.total
+    searched.value = result.query || kw
+  } catch (e) {
+    if (ctrl.signal.aborted) return
+    onlineItems.value = []
+    resultTotal.value = 0
+    searchError.value = e instanceof Error ? e.message : String(e)
+  } finally {
+    if (!ctrl.signal.aborted) searching.value = false
+  }
+}
+
+const scheduleSearch = () => {
+  window.clearTimeout(debounceTimer)
+  // 输入框每敲一个字就发一次请求太浪费,攒一下再发
+  debounceTimer = window.setTimeout(() => void runSearch(), 350)
+}
+
+watch([category, keyword, open], () => {
+  if (!open.value) return
+  if (!online.value) {
+    controller?.abort()
+    searching.value = false
+    onlineItems.value = []
+    resultTotal.value = 0
+    searched.value = ''
+    return
+  }
+  // 切到联网那一栏、或者改了关键词:都重新搜
+  if (!keyword.value.trim()) {
+    void runSearch()
+    return
+  }
+  scheduleSearch()
+})
+
+// 打开面板时把本地图标表刷一遍(别的窗口 / 别的页签可能刚下载过)
+watch(open, (value) => {
+  if (value) void loadCustomIcons({ force: true })
+})
+
+// 当前选中的是下载过的第三方图标时,先把本地图标表读进来,否则只显示一个兜底图
+if (/^custom:/i.test(String(props.modelValue || ''))) void loadCustomIcons()
+
+onBeforeUnmount(() => {
+  window.clearTimeout(debounceTimer)
+  controller?.abort()
+})
+
+// 选中在线结果:下载到本地,再回填短码。下载失败就提示,不改变当前选择。
+const pickOnline = async (item: OnlineIcon) => {
+  if (downloadingId.value) return
+  downloadingId.value = item.id
+  try {
+    const result =
+      scope.value === 'iconify'
+        ? await downloadIconifyIcon(item, keyword.value)
+        : await downloadIgoutuIcon(item, keyword.value)
+    upsertCustomIcon(result.icon)
+    const index = onlineItems.value.findIndex((i) => i.id === item.id)
+    if (index >= 0) onlineItems.value[index] = { ...onlineItems.value[index], downloaded: true }
+    showNotification({ content: 'iconIgoutuDownloadSuccess', params: { name: result.icon.name }, type: 'alert-success' })
+    choose(result.icon.code)
+  } catch (e) {
+    showNotification({
+      content: 'iconIgoutuDownloadFailed',
+      params: { error: e instanceof Error ? e.message : String(e) },
+      type: 'alert-error',
+      timeout: 6000,
+    })
+  } finally {
+    downloadingId.value = ''
+  }
+}
+
+const removeDownloaded = async (d: DownloadedOption) => {
+  if (deletingId.value || deleteBlocked(d)) return
+  deletingId.value = d.id
+  try {
+    await removeCustomIconEverywhere(d.code)
+    showNotification({ content: 'iconIgoutuDeleteSuccess', params: { name: d.label }, type: 'alert-success' })
+    const index = onlineItems.value.findIndex((i) => i.code === d.code)
+    if (index >= 0) onlineItems.value[index] = { ...onlineItems.value[index], downloaded: false }
+  } catch (e) {
+    const blockedRefs = (e as { refs?: string[] })?.refs || []
+    showNotification({
+      content: 'iconIgoutuDeleteFailed',
+      params: { error: blockedRefs.length ? blockedRefs.slice(0, 2).join('、') : e instanceof Error ? e.message : String(e) },
+      type: 'alert-error',
+      timeout: 6000,
+    })
+  } finally {
+    deletingId.value = ''
+  }
+}
 
 const choose = (code: string) => {
   emit('update:modelValue', code)

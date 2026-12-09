@@ -36,6 +36,12 @@
       <path :d="brand.path" />
     </svg>
     <img
+      v-else-if="customSrc"
+      :src="customSrc"
+      :alt="code"
+      :style="{ width: `${glyph}px`, height: `${glyph}px`, objectFit: 'contain' }"
+    />
+    <img
       v-else-if="src"
       :src="src"
       :alt="code"
@@ -59,10 +65,12 @@
 </template>
 
 <script setup lang="ts">
+import { customIconURL, isCustomIcon } from '@/api/icons'
 import { findBrand } from '@/constant/brands'
 import { iconScaleFactor } from '@/helper/iconScale'
 import { isGlobeIcon } from '@/constant/countries'
 import { isMiscIcon } from '@/constant/misc-icons'
+import { findCustomIcon, loadCustomIcons } from '@/store/customIcons'
 import {
   GlobeAltIcon,
   GlobeAmericasIcon,
@@ -101,6 +109,17 @@ const FLAG_URL = import.meta.glob<string>('../../assets/flags/*.svg', {
 const isGlobe = computed(() => isGlobeIcon(props.code))
 const isMisc = computed(() => isMiscIcon(props.code))
 const brand = computed(() => findBrand(props.code))
+
+// 本地自定义图标(igoutu / iconify 下载下来的):短码 custom:<id>,真正画的是记录的 dataUrl。
+// 列表还没读进来时先用后端的图片地址顶上,别让图标位空一下再跳出来。
+const isCustom = computed(() => isCustomIcon(props.code))
+const customSrc = computed(() => {
+  if (!isCustom.value) return ''
+  return findCustomIcon(props.code)?.dataUrl || customIconURL(props.code)
+})
+
+// 第一次用到自定义图标时把本地图标表读进来
+if (isCustom.value) void loadCustomIcons()
 
 const brandSvg = computed(() => {
   const svg = brand.value?.svg

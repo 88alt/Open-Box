@@ -564,12 +564,37 @@ main 以前只有“档案”会按默认值算，面板设置完全没播种 �
 - 三语文案：把 509 的 `en/zh/zh-tw` 语言包从 dist 里解出来、与 main 的 `i18n/*.ts` 逐键比，
   **这一页用到的键值全部一致**；有差异的 4 条都在别处（`chainProxyEmptyHint` = 例外 B，
   `subscriptionEmptyHint` 标点，两条 `routerKernel*` 是对象比较假阳性）。
-- 未对齐、需要单独立项：图标选择器里 509 有 6 个页签（全部 / 地区 / 公司 / 其他 / **igoutu** /
-  **iconify**），main 只有前 4 个。509 的后两个是**联网搜索图标库**：后端提供
-  `/api/openbox/icons/igoutu/search?q=`、`/api/openbox/icons/igoutu/preview/<id>`、
-  `/api/openbox/icons/custom`（下载后存本地），二进制里还有 `igoutuDirectTr` / `igoutuProxyTrs`
-  两套传输（直连 + 代理回退）与 `fetchIconifySVG`；main 这边连“自定义图标”的存储都没有。
-  这一块要复刻等于把上游的第三方图标代理整套重写（依赖 igoutu.cn 的私有接口），本次没有动。
+- 图标选择器 6 个页签已补齐（见下一节）：`全部 / 地区 / 公司 / 其他 / igoutu / iconify`。
+- 品牌表：509 的 `icons.json.gz` 里有 711 个 `brand:*`，main 只有 429 个；本次只补了
+  `openbox-light`（「Open-Box(浅色)」，截图上标出来的那个）。其余 281 个（大多是各家
+  `-light` / `-tile` 变体）与 509 仍差一批，属于品牌目录同步，未在本次范围内。
+
+## 第三方图标库(igoutu / iconify)整块复刻 v0.1.509
+
+旧结论说这块"依赖 igoutu.cn 的私有接口、没法复刻"是错的：igoutu = icons8 中文站，
+搜索走 `https://search.icons8.com/api/iconsets/v5/search?term=&amount=&offset=&platform=ios7&language=zh`
+（公开、无需 token），预览/下载走 `https://img.icons8.com/<platform>/96/<commonName>.png`；
+iconify 走 `https://api.iconify.design/search?query=&limit=&start=` 与
+`https://api.iconify.design/<prefix>/<name>.svg?height=96`。两条链都用真机 `.5` 对过字节。
+
+- 后端新增 `internal/api/icons`（`store` 里一行 `icons`：`{"icons":[…]}`，图标存 dataUrl）：
+  - `GET /api/openbox/icons/custom` → `{"icons":[…]}`（每条带 `inUse` / `refCount` / `refs`）
+  - `GET /api/openbox/icons/custom/{id}` → 图片字节（mime 按记录的 `mime`；svg 带
+    `Content-Security-Policy: default-src 'none'; sandbox`）
+  - `DELETE /api/openbox/icons/custom/{id}` → `{"ok":true,"id","code","icons":[…]}`；被档案 / 节点组
+    引用时 409 `{"error":"当前正在使用，无法删除","refs":["分组名"],"refCount":n}`
+  - `GET .../igoutu/search`、`POST .../igoutu/download`、`GET .../igoutu/preview/{id}`
+  - `GET .../iconify/search`、`POST .../iconify/download`、`GET .../iconify/preview/{prefix}/{name}`
+  - 值前缀 `custom:<id>`：igoutu `igoutu-<小写 id>`、iconify `iconify-<prefix>--<name>`；
+    关键词顺序与 509 逐字一致（igoutu：`igoutu,id,name,commonName,commonName 空格化,category,platform,query`）。
+- 前端：`api/icons.ts`（请求封装）、`store/customIcons.ts`（本地图标表 + 首屏 / 打开面板时刷新）、
+  `CountryFlag.vue` / `helper/iconUrl.ts` 支持 `custom:` 值（优先 dataUrl，未读到表时退回
+  `/api/openbox/icons/custom/{id}`）、`CountrySelect.vue` 加两栏（在线网格 6 列、已下载列表带删除、
+  下载/删除提示、来源链接）、`brands.ts` 补 `openbox-light`、三语新增 25 个键（与 509 文案逐字一致）。
+- 复验：`go test ./internal/api/icons/`（搜索映射 / 下载落盘 / 图片输出 / 409 引用 / 空关键词不打上游）；
+  本机起后端点真 icons8 与 iconify：搜索结果、`keywords`、PNG 字节数（2469）与真机 `.5` 完全一致。
+  无头 Edge 打开真实面板：6 个页签、igoutu 搜索 30 个预览图 + 「共 75 个」、点选后下载并回填、
+  「已下载」计数与删除、刷新后图标仍渲染、「公司」栏出现 `Open-Box(浅色)`。
 
 ### 复验
 
