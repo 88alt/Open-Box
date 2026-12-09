@@ -152,11 +152,11 @@ func (s *Service) ExportFile(ctx context.Context, lan, publicBase string) (Bundl
 	if err := checkPublicBase(publicBase); err != nil {
 		return Bundle{}, err
 	}
-	is, err := s.Issued(ctx) // 第一次会补齐并保存配对码、nonce 和统一的那套凭据
+	is, err := s.Issued(ctx) // 第一次会补齐并保存配对码和 nonce
 	if err != nil {
 		return Bundle{}, err
 	}
-	code := ImportCode(is.RouterID, is.RouterName, lan, is.PanelPort, publicBase, is.Token, is.Key)
+	code := ImportCode(is.RouterID, is.RouterName, lan, is.PanelPort, publicBase, is.Nonce)
 	env, err := s.sealConfig(ctx, is, code, true)
 	if err != nil {
 		return Bundle{}, err
@@ -360,12 +360,15 @@ func (s *Service) sealConfig(ctx context.Context, is Issue, importCode string, w
 //
 // v=1 且带 t / k 是对齐上游 v0.1.462 的码:App 拿 token 到 /client/v1/:routerId/config/:token 取配置、
 // 用密钥解密,之后还能再同步。旧实现是 v=2 加 p=nonce(只能当离线快照用)。
-func ImportCode(routerID, routerName, lan string, port int, publicBase, token, key string) string {
-	q := [][2]string{{"v", "1"}, {"r", routerID}, {"n", routerName}, {"lan", lan}, {"port", strconv.Itoa(port)}}
+// ImportCode 是面板拼出来的「本地分流」导入码,和前端 helper/clientAppCode.ts 的 buildClientImportCode 同一份。
+// 对齐上游 v0.1.509(shareLink 里那个 w 函数):v=2 + p=<nonce>,码里不带 token / 密钥 ——
+// 凭据改成配对成功时发给那台 App,v0.1.462 的 v=1&t=&k= 已经不用了。
+func ImportCode(routerID, routerName, lan string, port int, publicBase, nonce string) string {
+	q := [][2]string{{"v", "2"}, {"r", routerID}, {"n", routerName}, {"lan", lan}, {"port", strconv.Itoa(port)}}
 	if publicBase != "" {
 		q = append(q, [2]string{"pub", publicBase})
 	}
-	q = append(q, [2]string{"t", token}, [2]string{"k", key})
+	q = append(q, [2]string{"p", nonce})
 	parts := make([]string, len(q))
 	for i, kv := range q {
 		parts[i] = kv[0] + "=" + escapeComponent(kv[1])

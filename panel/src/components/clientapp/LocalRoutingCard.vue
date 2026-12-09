@@ -288,8 +288,7 @@ const code = computed(() => {
     lan: lan.value,
     panelPort: i.panelPort,
     publicBase: publicBase.value,
-    token: i.token,
-    key: i.key,
+    nonce: i.nonce,
   })
 })
 

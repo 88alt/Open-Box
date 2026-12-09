@@ -101,18 +101,18 @@ func TestExportFileRoundTrip(t *testing.T) {
 	if p.Fingerprint == "" || len(p.Fingerprint) != 16 {
 		t.Fatalf("指纹: %q", p.Fingerprint)
 	}
-	// 导出文件里的导入码:带 token + 密钥,v=1
-	if !strings.HasPrefix(p.ImportCode, "openbox://import?v=1&") ||
-		!strings.Contains(p.ImportCode, "&t="+is.Token) || !strings.Contains(p.ImportCode, "&k="+is.Key) {
+	// 导出文件里的导入码:v=2 + 配对用的 nonce,码里不带 token / 密钥(对齐上游 v0.1.509)
+	if !strings.HasPrefix(p.ImportCode, "openbox://import?v=2&") ||
+		!strings.Contains(p.ImportCode, "&p="+is.Nonce) ||
+		strings.Contains(p.ImportCode, "&t=") || strings.Contains(p.ImportCode, "&k=") {
 		t.Fatalf("导入码: %s", p.ImportCode)
 	}
 	// 凭据不出现在不封的部分(密文里当然可能有任意字符,所以只看外壳里除 data 以外的部分)
 	shellNoData, _ := json.Marshal(map[string]any{
 		"format": b.Format, "version": b.Version, "router": b.Router, "kdf": b.KDF,
 	})
-	if bytes.Contains(shellNoData, []byte(is.PairCode)) || (is.Token != "" && bytes.Contains(shellNoData, []byte(is.Token))) ||
-		(is.Key != "" && bytes.Contains(shellNoData, []byte(is.Key))) {
-		t.Fatalf("配对码 / token / 密钥不能出现在导出文件外层: %s", shellNoData)
+	if bytes.Contains(shellNoData, []byte(is.PairCode)) || bytes.Contains(shellNoData, []byte(is.Nonce)) {
+		t.Fatalf("配对码 / nonce 不能出现在导出文件外层: %s", shellNoData)
 	}
 }
 
@@ -220,22 +220,22 @@ func TestSealUsesFreshIVAndSalt(t *testing.T) {
 
 func TestImportCodeMatchesFrontendFormat(t *testing.T) {
 	// 与前端 buildClientImportCode 的字段顺序和 encodeURIComponent 转义一致
-	got := ImportCode("0123456789abcdef0123456789abcdef", "客厅 & 书房", "192.168.5.1", 3036, "https://box.example.com:8443/p/", "00ff00ff00ff00ff", "a-b_c")
-	want := "openbox://import?v=1&r=0123456789abcdef0123456789abcdef&n=%E5%AE%A2%E5%8E%85%20%26%20%E4%B9%A6%E6%88%BF&lan=192.168.5.1&port=3036&pub=https%3A%2F%2Fbox.example.com%3A8443%2Fp%2F&t=00ff00ff00ff00ff&k=a-b_c"
+	got := ImportCode("0123456789abcdef0123456789abcdef", "客厅 & 书房", "192.168.5.1", 3036, "https://box.example.com:8443/p/", "00ff00ff00ff00ff")
+	want := "openbox://import?v=2&r=0123456789abcdef0123456789abcdef&n=%E5%AE%A2%E5%8E%85%20%26%20%E4%B9%A6%E6%88%BF&lan=192.168.5.1&port=3036&pub=https%3A%2F%2Fbox.example.com%3A8443%2Fp%2F&p=00ff00ff00ff00ff"
 	if got != want {
 		t.Fatalf("\n得到 %s\n想要 %s", got, want)
 	}
 	// 没有 pub 就不带;lan 为空仍带 lan=
-	got = ImportCode("r", "Open-Box", "", 80, "", "t0k3n", "k3y")
-	if got != "openbox://import?v=1&r=r&n=Open-Box&lan=&port=80&t=t0k3n&k=k3y" {
+	got = ImportCode("r", "Open-Box", "", 80, "", "n0nce")
+	if got != "openbox://import?v=2&r=r&n=Open-Box&lan=&port=80&p=n0nce" {
 		t.Fatalf("没有 pub / lan: %s", got)
 	}
 	// 能被标准库还原
-	u, err := url.Parse(ImportCode("r", "a b+c/d", "10.0.0.1", 1, "http://h/", "t0k3n", "k3y"))
+	u, err := url.Parse(ImportCode("r", "a b+c/d", "10.0.0.1", 1, "http://h/", "n0nce"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if q := u.Query(); q.Get("n") != "a b+c/d" || q.Get("pub") != "http://h/" || q.Get("t") != "t0k3n" || q.Get("k") != "k3y" || q.Get("v") != "1" || u.Host != "import" {
+	if q := u.Query(); q.Get("n") != "a b+c/d" || q.Get("pub") != "http://h/" || q.Get("p") != "n0nce" || q.Get("v") != "2" || u.Host != "import" {
 		t.Fatalf("还原: %v %s", q, u.Host)
 	}
 	// encodeURIComponent 不转义的符号

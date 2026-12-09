@@ -176,21 +176,11 @@ export interface OpenboxClientConfigIssue {
   routerName: string
   lanAddresses: string[]
   panelPort: number
-  // 统一的那一个码用的凭据(对齐上游 v0.1.462):码里带 token + 密钥,App 拿 token 到
-  // /client/v1/:routerId/config/:token 取配置、用密钥解密,之后还能再同步。属于凭据,不要写日志
-  token: string
-  key: string
-  device: OpenboxClientDevice
 }
 
-// 界面上要看的设备信息(不带 token 和密钥)
-export interface OpenboxClientDevice {
-  id: string
-  name: string
-  createdAt: number
-  lastSyncAt: number
-  lastSyncFrom: string
-}
+// 注意:这条接口只有上面 8 个键(对齐上游 v0.1.509 的 handleClientConfigGet)。
+// v0.1.462 还会回 token / key / device,509 改成配对码那套以后不再从这条接口给凭据 ——
+// token 与密钥是 App 用配对码 POST /client/v1/{routerId}/pair 配对成功时才发给它的。
 
 export const fetchClientConfig = () =>
   requestJson<OpenboxClientConfigIssue>('/api/openbox/client-config')

@@ -107,21 +107,22 @@ func TestPairDeriveMatchesUpstreamParams(t *testing.T) {
 
 // 「统一的那一个码」:第一次读就发一套 token + 密钥并落库,之后每次读都是同一套(码固定),
 // 库里多余的设备收成一条;老记录只存了摘要、拿不回原码的,换成新的一套。
-func TestIssuedKeepsOneUnifiedCredential(t *testing.T) {
+// v0.1.509 起 GET client-config 不再回这套凭据(改成配对时下发),所以直接测 unifiedDevice。
+func TestUnifiedCredentialKeepsOneDevice(t *testing.T) {
 	s := fileSvc(t)
 	ctx := context.Background()
-	a, err := s.Issued(ctx)
+	a, err := s.unifiedDevice(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !validToken(a.Token) || len(a.Key) != 43 || a.Device.ID == "" {
+	if !validToken(a.Token) || len(a.Key) != 43 || a.ID == "" {
 		t.Fatalf("应发一套凭据: %+v", a)
 	}
-	b, err := s.Issued(ctx)
+	b, err := s.unifiedDevice(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.Token != a.Token || b.Key != a.Key || b.Device.ID != a.Device.ID {
+	if b.Token != a.Token || b.Key != a.Key || b.ID != a.ID {
 		t.Fatalf("码要固定: %+v vs %+v", a, b)
 	}
 	// 老记录(没有 token 明文)会被换掉
@@ -134,7 +135,7 @@ func TestIssuedKeepsOneUnifiedCredential(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	c, err := s.Issued(ctx)
+	c, err := s.unifiedDevice(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
