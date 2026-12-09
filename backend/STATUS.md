@@ -1039,3 +1039,11 @@ go test -count=1 ./internal/api/latency/ -v
   - **导入码格式**:509 前端产物 `shareLink-*.js` 里 `w = o => "openbox://import?" + [v=2, r=routerId, n=routerName, lan, port, (pub), p=nonce]`,**码里不带 token / 密钥**;我们用的一直是 462 的 `v=1&…&t=token&k=key`。改成 v=2 + `p=nonce`,服务端 `ImportCode()`(导出文件里的 `importCode`)与前端 `buildClientImportCode()` 同步改。二维码仍然保留——509 的弹窗里就是 `<img alt="QR">` + `toDataURL`,只是码的内容变了。
   - **`GET /api/openbox/client-config` 只回 8 个键**:`enabled` / `pairCode` / `nonce` / `lastSyncAt` / `routerId` / `routerName` / `lanAddresses` / `panelPort`。我们原来还回 `token` / `key` / `device`(462 的 issued)。反汇编 509 的 `handleClientConfigGet` 只写这 8 个键,`handleClientConfigRotate` 也是转调它(所以换码后同样只有 8 个),实机响应也一致 → 删掉那三个键,`Issued()` 收敛成 `ClientConfig()`。
   - 影响面:前端 `OpenboxClientConfigIssue` 类型、`LocalRoutingCard` 的码构造、导出文件里的 `importCode`、以及 `TestIssuedKeepsOneUnifiedCredential`(改成直接测 `unifiedDevice`,凭据仍然存在、只是不再从这条接口下发)。
+
+- 2026-12-09 panel(**三语文案与上游逐键比对**:客户端页文案本来就对齐,只有两处非例外不一致,已改): 用 node 真实加载 `panel/src/i18n/{zh,zh-tw,en}.ts`,与上游 v0.1.509 的 `dist/assets/{zh,zh-tw,en}-*.js` 逐键比(各 2468 键)。
+  - **客户端页文案一致**:上游独有且与客户端相关的只有 `clientDownload*` 13 条(D:客户端下载卡整体移除)与 `businessOverviewColClient`(C:业务优选不做),都在例外清单里。
+  - **值不一致只剩 2 条,且都是 B 例外**:`chainProxyEmptyHint`(上游「没有住宅 IP？去」)、`subscriptionEmptyHint`(上游「还没有订阅，去」)——都是接市场外链的半句,我们按 B 保留「还没有链式代理。」「还没有订阅。」,不要"顺手"改回去。
+  - **改掉的两条**:
+    - `dnsDomainUpstreamDescription`:上游「匹配后不再进入 FakeIP 或全局代理 DNS」,我们写的是「不改变是否进入 FakeIP」——**我们的文案写反了**。实现上 mihomo 走 `nameserver-policy`、sing-box 走专用 DNS server,命中后都返回真实 IP,不会再发 FakeIP,所以按上游改。
+    - `unitMinute`:上游 `分` / `分` / `m`,我们 `分钟` / `分鐘` / `m`,按上游改。
+  - 我们另有 117 条自研键(`dnsFakeIpFilter*` 等,对应 E 例外「不进 FakeIP 的域名」),上游没有,保留。

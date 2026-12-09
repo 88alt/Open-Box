@@ -1753,7 +1753,7 @@ const en = {
     'Delete the rewrite for “{source}”? It will not come back automatically.',
   dnsRewriteAlreadyDefault: 'Both default rewrites are already present.',
   dnsDomainUpstreamTitle: 'Domain-specific DNS',
-  dnsDomainUpstreamDescription: 'Route matching exact domains or wildcard subdomains to a dedicated direct upstream DNS. Matches are resolved by that upstream (this does not change whether a FakeIP is issued); to get real IPs, add them under "Domains excluded from FakeIP".',
+  dnsDomainUpstreamDescription: 'Route matching exact domains or wildcard subdomains to a dedicated direct upstream DNS, bypassing FakeIP and proxy DNS.',
   dnsDomainUpstreamEmpty: 'No domain-specific DNS rules.',
   dnsFakeIpFilterModeNeedConvert: 'These entries use list syntax, but rule mode needs "type,value,action". Stayed in the previous mode; run the converter first to switch.',
   dnsFakeIpFilterModeNeedBack: 'These entries use rule syntax, but list mode takes one domain per line. Stayed in rule mode; rewrite the entries before switching.',
