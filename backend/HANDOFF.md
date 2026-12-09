@@ -613,6 +613,48 @@ iconify 走 `https://api.iconify.design/search?query=&limit=&start=` 与
 - 另起一个全新实例（`.6:3037`，空 `data/`）：首启日志 `全新安装:已写入默认面板设置 rows=81`，
   打开面板即上游默认外观（不需要任何手工操作）。
 
+## 地区自动识别（出口 IP + 随包 geoip）对齐 v0.1.509
+
+症状：自研面板「设置 · 客户端」→「路由器标识」的地区显示 `自动:美国`，上游 `.5` 同一台网络是 `自动:中国`。
+
+根因不是文案也不是坐标，是**取出口 IP 的方式**：旧代码问 `api.ip.sb / ipwho.is / api.ipapi.is`
+（`regiondetect.Detector`，注释里写着「自己的设计，没有参照上游」）。路由器开着 tun / auto_redirect 时，
+**路由器自己发起的连接一样会被抓进内核按分流规则走**，这些「IP 检测」站正好落进代理规则，回的是节点的 IP：
+
+```
+.6 直连 curl https://api.ip.sb/geoip  → 209.141.37.44 / US / FranTech Solutions（节点出口）
+.6 直连 curl https://ip.3322.net      → 39.190.55.110（真实 WAN，CN）
+.6 直连 curl https://ddns.oray.com/checkip → Current IP Address: 39.190.55.110
+.5 与 .7 的 egressCountry            → {"ip":"39.190.55.110","country":"CN"}（462 与 509 一致）
+```
+
+对齐口径照上游 `system/router-region.mjs`（v0.1.462 明文，509 行为一致）：
+
+- 出口 IP 只问两家国内 DDNS 回显（`ip.3322.net`、`ddns.oray.com/checkip`），且**经打上内核自身流量标记
+  （mark `0x2024`，十进制 8228）的连接直连去取**——nftables 里 `meta mark 0x00002024 … return`，不走 tun。
+  自研这边用临时 sing-box `tools fetch` 实现（Go 直接 `SO_MARK` 也能做，但临时实例不用自己解析域名，
+  fake-ip 也不会掺进来）。`default_mark` 只在 Linux 写，其它平台写了就是配置不合法。
+- 国家不看任何外部接口，按随包 `geoip-<cc>.srs` 查（和内核匹配同一份名单）：地区分流里出现的国家先查，
+  再按上游 `COMMON_COUNTRIES` 的顺序，最后才遍历目录里的全部国家；命中就停。
+- 「DNS 上游」卡片的地区判定（`/dns/region-detect`）与客户端页的 `egress-country` **共用同一个判定器**
+  （上游两处本来就是一个 `fetchEgressIp`）。
+
+改动：新增 `internal/egresscountry`（Fetcher + Countries + Detector），`cmd/openbox-backend/main.go`
+把 `dns/region-detect` 与 `client-app/egress-country` 都接到它上面；`geodata` 库提前到 DNS 接口注册之前建好。
+
+复验（真机 `.6`，换新 `openbox-panel`）：
+
+```
+POST /api/openbox/client-app/egress-country → {"ip":"39.190.55.110","country":"CN","at":…}   0.76s
+POST /api/openbox/dns/region-detect         → {"region":"cn","ip":"39.190.55.110"}            0.56s
+GET  /api/openbox/client-app/info           → egressCountry = 同上（此后一天内不再重判）
+无头 Edge 打开 /#/settings?tab=apps          → 地区显示「自动:中国」（与 .5 逐字一致）
+```
+
+`go test ./internal/egresscountry/` 覆盖：两家回显竞速（快的那家先回就用）、私网 / CGNAT / fake-ip 回显按失败算、
+临时配置内容（只有 direct 出站 + 一台直连 DNS + Linux 上 `default_mark=8228`）、国家顺序
+（地区分流国家 → Common → 目录其余）、坏掉的 geoip 跳过、查不到时返回空串。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

@@ -1,5 +1,11 @@
-// Package regiondetect 按路由器出口公网 IP 判断它在哪(mainland China 还是境外),
+// Package regiondetect 按出口公网 IP 判断它在哪(mainland China 还是境外),
 // 给 DNS 上游的默认值选 cn / intl。只做一次只读的查询,不改任何设置。
+//
+// 注意:面板上「地区」与「DNS 上游 · 地区」的自动判定已经改用 internal/egresscountry
+// (和上游 v0.1.509 同一口径:两家国内 DDNS 回显取出口 IP + 随包 geoip 规则库查国家)。
+// 这里剩下的按 IP 查国家(LookupCountry)只给节点出口归属、入口判定这类用途;
+// Detector.Detect 问的是 api.ip.sb 这类「查 IP」接口,在开着 tun / auto_redirect 的路由器上
+// 会被分流送进代理、回节点的 IP,所以不要再拿它判路由器自己的地区。
 package regiondetect
 
 import (

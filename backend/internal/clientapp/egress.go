@@ -10,7 +10,8 @@ import (
 
 // 按出口公网 IP 判国家(POST /api/openbox/client-app/egress-country),结果缓存在 client-app.json 的
 // egressCountry 里,GET client-app/info 原样带回(前端一天内不再重判)。
-// 只做一次只读的查询(复用 regiondetect 的三家接口),不改任何设置。自己的设计,没有参照上游。
+// 判断本身交给 internal/egresscountry(和上游 v0.1.509 的 system/router-region.mjs 同一口径:
+// 两家国内 DDNS 回显取出口 IP + 随包 geoip 规则库查国家);这里只管「什么时候判、结果怎么存」。
 
 // ErrUnavailable 表示没有接上出口判断(面板不在路由器上 / 没配服务管理)。接口回 503。
 var ErrUnavailable = errors.New("出口国家判断不可用")

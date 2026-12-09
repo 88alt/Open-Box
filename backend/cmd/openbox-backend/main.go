@@ -87,6 +87,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsrewrite"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnssync"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnstest"
+	"github.com/timeflysoon/Open-Box/backend/internal/egresscountry"
 	"github.com/timeflysoon/Open-Box/backend/internal/factoryreset"
 	"github.com/timeflysoon/Open-Box/backend/internal/failover"
 	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
@@ -981,6 +982,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		log.Warn("创建测速临时目录失败,节点测速、DNS 上游测试不可用", "dir", probeDir, "error", err)
 	}
 	probeRunner := &probe.Runner{Bin: cfg.SingBox, Dir: probeDir}
+	// 随包规则库(只读):按分类名查条目时交给 sing-box 解码;临时文件放在上面建好的 tmp 里。
+	// 出口 IP 的国家判定(egresscountry)也用这一份,所以先建好
+	geoLib := geodata.New(cfg.GeoDir, cfg.SingBox, probeDir)
 
 	// 档案里的 DNS 地区;读不到按 cn(与前端一致)
 	dnsRegion := func(ctx context.Context) string {
@@ -996,6 +1000,49 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		return "cn"
 	}
 	wanDNS := func() []string { return system.ReadWANDNS(system.WANResolverFiles) }
+
+	// 出口 IP 与所在国家:和上游 v0.1.509 的 system/router-region.mjs 一个口径。
+	//   - 出口 IP 只问两家国内 DDNS 的回显(ip.3322.net、ddns.oray.com/checkip),并且让临时 sing-box
+	//     打上内核自身流量的标记从直连侧去取。内核开着 tun / auto_redirect 时路由器自己发的连接也会被抓去
+	//     按分流规则走,api.ip.sb、ipwho.is、ipify 这类「IP 检测」站正好落进代理规则,回的是节点的 IP
+	//     ——中国大陆的路由器因此被判成境外(实测:真实出口 39.190.55.110,问 api.ip.sb 回 209.141.37.44 美国)。
+	//   - 国家不看任何外部接口,按随包 geoip 规则库查(见 internal/egresscountry)。
+	// 直连侧问哪台 DNS:档案里直连那台(不是「上游 DNS」记号就照用),否则用系统上游 DNS,
+	// 都没有时由 Fetcher 兜底(223.5.5.5,和随包默认的直连上游一致)
+	directDNS := func() []string {
+		if p, err := profileSvc.Get(context.Background()); err == nil {
+			if d, ok := p["dns"].(map[string]any); ok {
+				if s, _ := d["direct"].(string); s != "" && s != profile.WAN {
+					return []string{s}
+				}
+			}
+		}
+		return wanDNS()
+	}
+	// 先查哪些国家:地区分流里出现的那些(上游 detectEgressCountry 的 first)
+	shareCountries := func(ctx context.Context) []string {
+		groups := clientapp.DefaultShareRegions()
+		if p, err := profileSvc.Get(ctx); err == nil {
+			if arr, ok := p["shareRegions"].([]any); ok && len(arr) > 0 {
+				if raw, err := json.Marshal(arr); err == nil {
+					var custom []clientapp.Group
+					if json.Unmarshal(raw, &custom) == nil && len(custom) > 0 {
+						groups = custom
+					}
+				}
+			}
+		}
+		out := make([]string, 0, 8)
+		for _, g := range groups {
+			out = append(out, g.Regions...)
+		}
+		return out
+	}
+	egressDetector := &egresscountry.Detector{
+		Fetcher:   &egresscountry.Fetcher{Bin: cfg.SingBox, Dir: probeDir, DNS: directDNS},
+		Countries: &egresscountry.Countries{Dir: cfg.GeoDir, Lib: geoLib},
+		First:     shareCountries,
+	}
 
 	// 清 DNS 缓存:内核(读正式配置里的控制接口)、dnsmasq(给进程发 SIGHUP)、systemd-resolved
 	dnsFlushLayers := dnscache.Layers{
@@ -1058,7 +1105,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	dnsapi.Register(srv.Mux(), dnsapi.Deps{
 		WAN:      wanDNS,
 		Region:   dnsRegion,
-		Detector: &regiondetect.Detector{},
+		Detector: egressDetector,
 		// 上游测试:临时 sing-box 让内核真查一次;代理侧经生成配置里的兜底出站
 		Test: (&dnstest.Tester{
 			Query:   probeRunner,
@@ -1234,8 +1281,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		return ruleSetDecoder(ctx, rulelist.BinaryMRS, body)
 	})
 	lists := rulelist.NewService(nil).WithDecoder(ruleSetDecoder)
-	// 随包规则库(只读):按分类名查条目时交给 sing-box 解码;临时文件放在上面建好的 tmp 里
-	geoLib := geodata.New(cfg.GeoDir, cfg.SingBox, probeDir)
 	// 规则集链接「立即更新」:只对一个链接重拉重编 .srs(目录与配置生成用的规则集目录一致),不重启、不部署
 	refresher := &singbox.Refresher{
 		Lists: singbox.ListFiles{SingBox: cfg.SingBox, Dir: filepath.Join(cfg.DataDir, "rules")},
@@ -2399,7 +2444,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 客户端 App 页的信息:路由器标识、局域网地址与网段、地区分流、路由器名称。只读网卡和档案,
 	// 路由器 ID 第一次读时生成并存进状态目录。本地分流的同步状态(client-config:开关、配对码、换码)也在这里;封包等私有约定另列条目
-	egressDetector := &regiondetect.Detector{} // 与 dns/region-detect 各用各的:互不占用「判断中」状态
 	// 内容过滤:规则集和脚本的快照(记录在 content-filter.json,每份文本另存 content-filter/<id>.txt),路由器只存不执行。
 	// 同一个实例既给 content-filter* 接口用,也给本地分流的同步明文取启用集合的快照(同一把锁,拿到的是同一时刻的内容)
 	contentFilterSvc := &contentfilter.Service{Store: st, Dir: filepath.Join(cfg.DataDir, "content-filter")}
@@ -2487,14 +2531,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			r := deploySvc.Run(ctx)
 			return clientapp.DeployResult{OK: r.OK, Busy: r.Busy, Message: r.Message}
 		},
-		// 出口国家:内核在运行时才判(只查询,不改任何设置),结果缓存在状态目录里
-		DetectEgress: func(ctx context.Context) (string, string, error) {
-			r := egressDetector.Detect(ctx)
-			if r.Region == nil {
-				return "", "", errors.New(r.Error)
-			}
-			return r.IP, r.Country, nil
-		},
+		// 出口国家:只查询、不改任何设置,结果缓存在状态目录里(与 dns/region-detect 共用同一个判定器,
+		// 和上游「两处用同一个 fetchEgressIp」一致)
+		DetectEgress: egressDetector.Egress,
 		Running: func(ctx context.Context) (bool, error) {
 			info, err := svcCtl.Status(ctx, cfg.CoreService)
 			if errors.Is(err, system.ErrNoInit) { // 面板不在路由器上(没有 procd / systemd):判断不可用,不是出错
