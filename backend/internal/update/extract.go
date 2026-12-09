@@ -91,7 +91,7 @@ func Extract(ctx context.Context, r io.Reader, total int64, dir string, h Extrac
 		// 扁平包里的 "bin/a" 这类是根下的子目录,不算「外层目录」——靠 knownDirs
 		// 认出包内固定会有的目录名,跳过统一性判断;其余仍按旧规则要求只有一个外层目录。
 		switch first {
-		case release.ManifestName, "bin", "panel", "openwrt", "debian", "geodata", "node":
+		case release.ManifestName, release.MetaName, "bin", "panel", "openwrt", "debian", "geodata", "node":
 			flat = true // 扁平包,不参与外层目录判断
 		default:
 			if top == "" {

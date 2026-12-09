@@ -108,6 +108,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
 	"github.com/timeflysoon/Open-Box/backend/internal/profile"
 	"github.com/timeflysoon/Open-Box/backend/internal/regiondetect"
+	"github.com/timeflysoon/Open-Box/backend/internal/release"
 	"github.com/timeflysoon/Open-Box/backend/internal/routedecide"
 	"github.com/timeflysoon/Open-Box/backend/internal/routeget"
 	"github.com/timeflysoon/Open-Box/backend/internal/routetest"
@@ -137,6 +138,19 @@ var version = "dev"
 
 // builtAt 由编译时 -ldflags "-X main.builtAt=..." 注入(构建时间,给「组件更新」页显示);没注入就是空串。
 var builtAt = ""
+
+// installedVersion 回答「这台设备上装的是哪一版」。
+// 上游 v0.1.509 的答案是安装根目录的 meta.json(LuCI 页面、面板顶栏、组件更新页都读它),
+// 与此刻跑的二进制是怎么编出来的无关;只有 meta 不存在(源码直接跑、开发机)时才用编译时注入的版本。
+// 不这么做的话,二进制一旦被换过——本地 go build、手工替换、升级时只换了 bin 没重打包——
+// 版本号就掉成 "dev",面板顶栏、后端设置的标识行、组件更新页一起显示成 dev,
+// 连「检查更新」也因为没有可比的版本号而失效。
+func installedVersion(installRoot string) (string, string) {
+	if m, ok := release.ReadMeta(installRoot); ok {
+		return m.Version, m.BuiltAt
+	}
+	return version, builtAt
+}
 
 func main() { os.Exit(run(os.Args[1:])) }
 
@@ -653,6 +667,9 @@ func (h *deployHolder) Run(ctx context.Context) singbox.DeployResult {
 // newApp 组装存储、各接口分组和中间件。返回的 background 在进程启动后调用(传入随退出信号结束的 ctx),
 // 启动后台任务(每日流量的采样、启动时清 DNS 接管的遗留)并返回等它们收尾的函数。
 func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx context.Context) (wait func()), error) {
+	// 这台设备上装的是哪一版:优先读安装根的 meta.json,读不到才用编译时注入的版本(见 installedVersion)。
+	// 面板顶栏、后端设置的标识行、组件更新页、检查更新都用这一个来源,不能各读各的。
+	appVersion, appBuiltAt := installedVersion(cfg.InstallRoot)
 	// 当前内核与按内核选控制接口的读取器:连接快照 / 代理列表 / 清 DNS 缓存 / 内核日志都经它,
 	// 不再写死读 sing-box 的 config.json(mihomo 下那份是过期的)
 	kernelOf := func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) }
@@ -681,7 +698,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	srv := server.New(server.Options{
 		Logger:     log,
-		Version:    version,
+		Version:    appVersion,
 		DBPath:     filepath.Join(cfg.DataDir, "openbox.sqlite"),
 		Middleware: []server.Middleware{authapi.Require(authMgr)},
 	})
@@ -704,7 +721,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 备份:导出(档案 + 节点组,可选订阅和节点,外加面板设置和背景图)和导入;两者共用一个服务(导入同一时刻只做一次)
 	backupSvc := &backup.Service{
-		Profiles: profileSvc, Groups: groupsSvc, Subs: subsSvc, Panel: storageapi.Panel{Store: st}, Version: version,
+		Profiles: profileSvc, Groups: groupsSvc, Subs: subsSvc, Panel: storageapi.Panel{Store: st}, Version: appVersion,
 	}
 	backupapi.Register(srv.Mux(), backupapi.Deps{Exporter: backupSvc, Importer: backupSvc})
 	var genCore singbox.Caller
@@ -1743,7 +1760,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 提交(替换文件并重启)是 M6-6,还没接上,所以跑完会明确回一句「本次没有改动系统」
 	updateSvc := &update.Service{
 		Checker: &update.Checker{MirrorPrefix: cfg.UpdateMirror, APIBase: cfg.UpdateAPI},
-		Version: version, BuiltAt: builtAt,
+		Version: appVersion, BuiltAt: appBuiltAt,
 		KernelVersion:  func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
 		DataDir:        cfg.DataDir,
 		GeoDir:         cfg.GeoDir,
@@ -2237,7 +2254,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 诊断包:版本 / 固件 / 服务状态 / 脱敏的运行配置和档案 / 最近日志,只读
 	diagnosticsapi.Register(srv.Mux(), diagnosticsapi.Deps{Service: &diagnostics.Service{
-		Version: version, CoreService: cfg.CoreService, PanelService: cfg.PanelService,
+		Version: appVersion, CoreService: cfg.CoreService, PanelService: cfg.PanelService,
 		ConfigFile: filepath.Join(cfg.ConfigDir, "config.json"), Init: system.DetectInitHere(),
 		KernelVersion: func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
 		ServiceStatus: svcCtl.Status,
@@ -2306,7 +2323,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// 激活和教程视频:没有对应概念,只回固定内容(DESIGN D9 和第 8 节),不保存任何东西
 	activationapi.Register(srv.Mux(), activationapi.Deps{
-		Version:      version,
+		Version:      appVersion,
 		RouterKernel: func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
 		SingBoxVersion: func(ctx context.Context) string {
 			return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version
@@ -2415,7 +2432,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				DirectTag: b.DirectTag, Failover: b.Failover, Source: b.Source, View: b.View, Kernel: b.Kernel,
 			}, nil
 		},
-		Version: version,
+		Version: appVersion,
 		// 共享服务器换配对码:密码在档案里原子地换(读改写在档案的存储锁里),再走部署让新密码生效;部署和面板的「部署」共用同一份「最近一次部署」记录
 		UpdateServer: func(ctx context.Context, id string, change func(map[string]any) error) (map[string]any, error) {
 			out, err := profileSvc.UpdateServer(ctx, id, change)

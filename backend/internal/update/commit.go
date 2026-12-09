@@ -36,6 +36,10 @@ const (
 // 每一项都是目录:整个目录换掉比逐个文件换简单,也不会留下新旧混着的半套文件。
 var replaceList = []string{"bin", "panel/dist", "geodata", "openwrt", "debian"}
 
+// replaceFiles 是随包一起换的单个文件。meta.json 记「这台装的是哪一版」,后端启动时读它
+// (见 release.ReadMeta),不换的话升级完成后版本号还会停在装之前那一版。
+var replaceFiles = []string{release.MetaName}
+
 // JournalEntry 是一条换位记录。
 type JournalEntry struct {
 	// Path 是相对安装根的目标,例如 bin、panel/dist。
@@ -261,6 +265,17 @@ func planCommit(root, staging string) ([]JournalEntry, error) {
 	}
 	if out[0].Path != "bin" {
 		return nil, errors.New("暂存目录里没有 bin/,不像是安装包")
+	}
+	// 单个文件(目前只有 meta.json)接在目录后面:换位的两步对文件同样适用(rename 文件即可)。
+	for _, p := range replaceFiles {
+		src := filepath.Join(staging, filepath.FromSlash(p))
+		if _, err := os.Stat(src); errors.Is(err, fs.ErrNotExist) {
+			continue
+		} else if err != nil {
+			return nil, fmt.Errorf("看不了暂存目录里的 %s:%w", p, err)
+		}
+		_, statErr := os.Lstat(filepath.Join(root, filepath.FromSlash(p)))
+		out = append(out, JournalEntry{Path: p, Fresh: errors.Is(statErr, fs.ErrNotExist)})
 	}
 	return out, nil
 }

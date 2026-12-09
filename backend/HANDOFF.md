@@ -357,6 +357,42 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
 
 三语文案(采用大图标 / 採用大圖示 / Use large proxy group icons 等三条)main 本来就与上游逐字相同,未改。
 
+## 八·八 版本号来源：读安装根的 meta.json（v0.1.509 真机）
+
+用户报「概览顶栏和后端设置标识行的版本号,刚装时正常,过一阵变成只显示 Open-Box / Open-Box dev」。
+
+**上游的做法(462 与 509 一致,不需分版本)**:版本号与构建时间都在安装根 `/opt/open-box/meta.json`
+(`version` / `builtAt`),跟此刻跑的二进制怎么编出来的无关。实测三台:
+
+| | `meta.json` | `/api/openbox/update/status` | `activation.defaults.left` |
+| --- | --- | --- | --- |
+| `.7`(462) | `v0.1.462` / `2026-11-19T15:25:16Z` | 逐字相同 | `Open-Box v0.1.462` |
+| `.5`(509) | `v0.1.509` / `2026-12-04T10:01:22Z` | 逐字相同 | `Open-Box v0.1.509` |
+| `.6`(main,修前) | `v1.1.524` / `2026-12-09T08:26:38Z` | **`dev` / 空** | **`Open-Box`** |
+
+两台上游的 `bin/` 里都没有后端二进制(462 是 Node、509 是 go-static 的 `openbox-panel`),
+说明它不靠「二进制自带版本」。**main 的偏离**:`version` / `builtAt` 是编译期
+`-ldflags "-X main.version=..."` 注入,`build-package.sh` 会注入、`backend.yml`(开发构建)注入的是
+`dev-<sha7>`,而**本地 `go build`、手工替换二进制、或升级只换 bin 都会掉成 `dev`** ——
+于是面板顶栏、后端设置标识行、组件更新页一起显示 dev,连「检查更新」也因为 `ParseVersion("dev")`
+不成立而没法比版本。`.6` 上当时跑的就是 18:01 换上去的本地构建(vcs.revision=adc35e96,无 ldflags)。
+
+**改法**:
+- 新增 `internal/release/meta.go`:`release.MetaName` + `ReadMeta(installRoot)`,读不出一律 ok=false。
+- `cmd/openbox-backend/main.go` 新增 `installedVersion(installRoot)`:meta 优先,没有才回落编译注入;
+  `newApp` 里算出 `appVersion/appBuiltAt`,server / clientapp / diagnostics / update / activation 五处统一用它。
+- 升级提交(`internal/update`):`replaceList` 只换目录,`meta.json` 一直没被换过 → 加 `replaceFiles`,
+  `planCommit` 追加文件条目(两步 rename 对文件同样适用),否则升级完成后版本号会停在旧版;
+  `extract.go` 的扁平包识别名单里补上 `meta.json`,免得它被当成外层目录。
+- 测试:`meta_test.go`(正常/去空白/缺失/坏 JSON/空版本)、`commit_test.go` 加「换 meta.json + 能回滚」
+  与「包内没 meta.json 时不凭空造条目」两条。
+
+**真机复验**(`.6` 换成**故意不带 `-X main.version`** 的本地构建,证明不再依赖注入):
+`update/status` → `"version":"v1.1.524","builtAt":"2026-12-09T08:26:38Z"`;
+`activation.defaults.left` → `Open-Box v1.1.524`;两个页面截图均显示版本号
+(概览 `Open-Box v1.1.524`,后端设置 `OPEN-BOX v1.1.524`)。旧二进制留底
+`bin/openbox-panel.bak-before-meta`。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

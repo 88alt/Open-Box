@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/release"
 )
 
 func writeFile(t *testing.T, name, body string) {
@@ -303,5 +305,54 @@ func TestSnapshotRestoreState(t *testing.T) {
 	}
 	if err := RestoreState(empty, filepath.Join(dir, "restored")); err != nil {
 		t.Fatalf("空快照恢复: %v", err)
+	}
+}
+
+// meta.json 记着「这台装的是哪一版」,后端启动时读它。升级必须把它一起换掉,
+// 否则换完 bin 重启后版本号还停在装之前那一版(面板顶栏、后端设置、组件更新页都是它)。
+func TestCommitReplacesMetaJSON(t *testing.T) {
+	root, staging, stateDir, journal := seed(t)
+	writeFile(t, filepath.Join(root, release.MetaName), `{"version":"v1.1.100"}`)
+	writeFile(t, filepath.Join(staging, release.MetaName), `{"version":"v1.1.200"}`)
+
+	ctx := context.Background()
+	j, err := Commit(ctx, req(root, staging, stateDir, journal), Ops{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(j.Entries) != 5 || j.Entries[len(j.Entries)-1].Path != release.MetaName {
+		t.Fatalf("换位清单应当多出 meta.json:%+v", j.Entries)
+	}
+	if got := readFile(t, filepath.Join(root, release.MetaName)); got != `{"version":"v1.1.200"}` {
+		t.Errorf("meta.json = %q,想要新版本那份", got)
+	}
+	// 旧的那份留在 .old 里,回滚要能换回去
+	if got := readFile(t, filepath.Join(root, release.MetaName+".old")); got != `{"version":"v1.1.100"}` {
+		t.Errorf("meta.json.old = %q,应当留着旧版本", got)
+	}
+
+	if err := Rollback(ctx, journal, j, Ops{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFile(t, filepath.Join(root, release.MetaName)); got != `{"version":"v1.1.100"}` {
+		t.Errorf("回滚后 meta.json = %q,想要旧版本", got)
+	}
+}
+
+// 暂存目录里没有 meta.json(老包)时不能凭空造一条,换位清单保持原样。
+func TestCommitWithoutMetaJSONKeepsEntries(t *testing.T) {
+	root, staging, stateDir, journal := seed(t)
+	writeFile(t, filepath.Join(root, release.MetaName), `{"version":"v1.1.100"}`)
+
+	j, err := Commit(context.Background(), req(root, staging, stateDir, journal), Ops{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(j.Entries) != 4 {
+		t.Fatalf("不该多出条目:%+v", j.Entries)
+	}
+	// 安装根里那份原样留着
+	if got := readFile(t, filepath.Join(root, release.MetaName)); got != `{"version":"v1.1.100"}` {
+		t.Errorf("meta.json = %q,不该被动过", got)
 	}
 }
