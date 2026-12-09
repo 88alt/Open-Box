@@ -65,6 +65,9 @@ func TestUserFakeIPFilterOrderAndPriority(t *testing.T) {
 	}
 	want := []string{
 		"DOMAIN,a.test,real-ip",
+		"DOMAIN,ghfast.top,real-ip",
+		"DOMAIN,gh-proxy.com,real-ip",
+		"DOMAIN,gh.llkk.cc,real-ip",
 		"RULE-SET,ob-local-dns,real-ip",
 		"DOMAIN-SUFFIX,google.com,real-ip",
 		`DOMAIN-REGEX,^a{2,3}\.x$,real-ip`, // 含逗号的正则整体保留
@@ -92,9 +95,9 @@ func TestUserFakeIPFilterOrderAndPriority(t *testing.T) {
 	if idx("DOMAIN-SUFFIX,google.com,real-ip") > idx("DOMAIN-SUFFIX,google.com,fake-ip") {
 		t.Error("用户的 real-ip 必须排在自动 fake-ip 之前")
 	}
-	// 用户盖不过前两项
-	if idx("DOMAIN,a.test,real-ip") != 0 || idx("RULE-SET,ob-local-dns,real-ip") != 1 {
-		t.Error("DNS 重写与本地主机名必须在最前面")
+	// 用户盖不过前两项(重写条目 + 509 写死的 ghfast 三条)
+	if idx("DOMAIN,a.test,real-ip") != 0 || idx("RULE-SET,ob-local-dns,real-ip") != 4 {
+		t.Error("DNS 重写、ghfast 与本地主机名必须在最前面")
 	}
 }
 
@@ -189,6 +192,9 @@ func TestUserFakeIPFilterAbsentIsNoOp(t *testing.T) {
 	}
 	want := []string{
 		"DOMAIN,a.test,real-ip",
+		"DOMAIN,ghfast.top,real-ip",
+		"DOMAIN,gh-proxy.com,real-ip",
+		"DOMAIN,gh.llkk.cc,real-ip",
 		"RULE-SET,ob-local-dns,real-ip",
 		"DOMAIN-SUFFIX,google.com,fake-ip",
 		"DOMAIN-SUFFIX,cn.com,real-ip",

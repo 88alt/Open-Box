@@ -305,6 +305,28 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
 随后 `build-geodata.sh arm64 … geosite-cn` 50s 走「改用内核源码 source-bundle 编一个本机的」,
 产出 `geosite-cn.srs`(434275 字节,`SRS` 头自检通过)。指纹与 CI 一致(arm64 `11737994019a9626`)。
 
+## 八·六 mihomo 侧 FakeIP / 代理服务器解析对齐（v0.1.509 真机）
+
+三台设备都切到 mihomo 后,取 `.5`(509)、`.7`(462)、`.6`(自研) 的 `/opt/open-box/etc/mihomo.yaml` 逐段比:
+
+- **462 与 509 的 mihomo 产物只差 3 条**:`rules` 里 `DOMAIN,ghfast.top|gh-proxy.com|gh.llkk.cc,DIRECT`
+  与 `fake-ip-filter` 里同样三条 `real-ip`;其余(dns 段、proxies、groups、fake-ip-range 198.18.0.1/16、
+  nameserver-policy 90 vs 87 条中的共有键)完全一致 → 462 与 509 在 mihomo 侧口径一致,ghfast 是 509 新增。
+- **自研三处偏离**(真机 `.6` 产物):`proxy-server-nameserver` 写成了代理 DNS(`tcp://1.1.1.1:53#RULES`),
+  上游是直连 DNS 原样 `udp://223.5.5.5:53`;代理服务器域名一条都没进 `fake-ip-filter`(上游 11 个域名全在,
+  按 proxies 顺序 `DOMAIN,<host>,real-ip`);ghfast 三条缺失。
+  已修:`proxy-server-nameserver` 改用直连上游、`BuildDNSInput.ProxyHosts` 收集 proxies 的域名型 server
+  去重后写进 real-ip 段、补 ghfast 三条;新增 `proxyhosts_test.go` 两条断言,`dnsconfig_test`/`fakeipfilter_test`
+  的期望随之补上 ghfast。
+- **真机复验**(`.6` 换新 panel → `POST /deploy` 200「已应用并正常运行」):`proxy-server-nameserver` 变成
+  `["udp://223.5.5.5:53"]`;代理域名覆盖 0/11 → **11/11**;real-ip 18 条 vs 上游 22 条,差的 4 条是
+  `.6` 档案 `dns.rewrite` 没种默认两条(状态差异,见八·五待决策 6)+ 上游自己的两个节点域名(订阅不同)。
+- **仍未对齐(核心侧,需先定金标准)**:509 在 sing-box 写死的 `{"action":"reject","ip_cidr":
+  ["198.18.0.0/16","2001:2:0:8000::/49"]}`(route 第 6 条)、ghfast 直连(route 第 9 条 + dns 第 4 条
+  `→dns-direct`),以及每个出站挂 `domain_resolver: dns-sub-<hash16>`(509 有 53/71 个出站带,
+  dns.servers 里多一台 `{"type":"udp","server":"223.5.5.5","tag":"dns-sub-…"}`)。
+  这三处一改就会打翻 `route_golden.json`/dns 金标准/`TestMihomoRules*`(全是 462 口径),要动必须先重建基线。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

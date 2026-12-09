@@ -187,6 +187,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 
 	// 节点的「节点 DNS」:域名节点补一条 openbox-node-dns。
 	proxies := withNodeDNS(model.Proxies, in.Nodes, in.Subscriptions)
+	proxyHosts := proxyServerHosts(proxies)
 
 	directTag := targetOf(model, "direct", "DIRECT")
 	blockTag := targetOf(model, "block", "REJECT")
@@ -370,7 +371,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		Profile: profile, Rules: rules.Rules, ClassOf: classOf, Kinds: kinds, Upstreams: upstreams,
 		TerminalDNS: terminalDNS, EndTerminal: rules.EndTerminal, DirectTerminal: rules.DirectTerminal,
 		FirstPolicy: rules.FirstPolicy, IPv6Mode: ipv6Mode, Platform: platform,
-		DeployedProviders: in.DeployedProviders,
+		DeployedProviders: in.DeployedProviders, ProxyHosts: proxyHosts,
 	})
 	if err != nil {
 		return nil, err
@@ -690,6 +691,21 @@ func membersOf(publicTags []string, b BuiltinNames) []string {
 		return []string{b.Direct}
 	}
 	return out
+}
+
+// proxyServerHosts 取 proxies 里的 server 字段(按出现顺序)。IP 字面量与重复项交给
+// normalizeProxyHosts 过滤。上游 v0.1.509 的 fake-ip-filter 里代理域名正是按 proxies
+// 顺序排列的(真机 .5:kttwo → tw → tw2 → kg → …)。
+func proxyServerHosts(proxies []any) []string {
+	hosts := make([]string, 0, len(proxies))
+	for _, p := range proxies {
+		m, _ := p.(map[string]any)
+		if m == nil {
+			continue
+		}
+		hosts = append(hosts, strOf(m["server"]))
+	}
+	return normalizeProxyHosts(hosts)
 }
 
 func withNodeDNS(proxies []any, nodes []map[string]any, subs []map[string]any) []any {

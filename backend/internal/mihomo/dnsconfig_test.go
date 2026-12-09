@@ -66,9 +66,10 @@ func TestBuildDNSConfigBasics(t *testing.T) {
 	if got := cfg["direct-nameserver"].([]string); len(got) != 1 || got[0] != "udp://223.5.5.5:53" {
 		t.Errorf("direct-nameserver = %v", got)
 	}
+	// 代理服务器域名用「直连 DNS 原样」解析(上游 v0.1.509 真机 .5 = ["udp://223.5.5.5:53"]):
+	// 隧道还没起来时不能依赖规则分流,所以这里不带 #RULES,也不带 openbox-* 标记。
 	proxy := cfg["proxy-server-nameserver"].([]string)
-	if len(proxy) != 1 || !strings.HasPrefix(proxy[0], "https://dns.google:443/dns-query#RULES&openbox-bootstrap=") ||
-		!strings.Contains(proxy[0], "openbox-node-post=true") {
+	if len(proxy) != 1 || proxy[0] != "udp://223.5.5.5:53" {
 		t.Errorf("proxy-server-nameserver = %v", proxy)
 	}
 	// 兜底分类是 direct
@@ -168,6 +169,9 @@ func TestBuildDNSConfigRewriteAndFakeIP(t *testing.T) {
 		`DOMAIN-REGEX,^.+\.example\.com$,real-ip`,
 		"DOMAIN,a.test,real-ip",
 		`DOMAIN-REGEX,^.+\.wild\.test$,real-ip`,
+		"DOMAIN,ghfast.top,real-ip",
+		"DOMAIN,gh-proxy.com,real-ip",
+		"DOMAIN,gh.llkk.cc,real-ip",
 		"RULE-SET,ob-local-dns,real-ip",
 		"MATCH,real-ip",
 	}
