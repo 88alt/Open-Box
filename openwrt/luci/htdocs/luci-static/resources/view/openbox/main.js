@@ -924,6 +924,29 @@ function isUpdateStartStuck(status, elapsedMs) {
 	return stillStarting && elapsedMs >= STARTING_STUCK_TIMEOUT_MS;
 }
 
+// starting 阶段的计时推进(纯函数,同样为了能脱离页面单独验证)。
+//
+// 只按 stage 累计时长是不够的:update.sh 在真正动工前后有一长段"单步但很慢"的活
+// ——逐个下载源重试取升级脚本(断网时直连 + 三个镜像各 5~15 秒)、预检、依赖检查、
+// 取 SHA256SUMS。这些步骤都会重写状态文件里的 message,但 stage 一直是 starting。
+// 真机复现(2026-12-09,.6 断网):光取脚本就 23 秒,之后取校验文件又 23 秒都没有
+// 一次阶段推进,于是页面在第 20 秒弹出"启动失败/无响应",把脚本随后真正报的
+// "下载校验文件失败"盖掉——结论错在把"慢"当成了"没起来"。
+//
+// 所以这里认两件事:阶段推进到 starting 之外 => 计时归零;阶段还是 starting
+// 但状态内容(stage/message/pid)变了 => 也算"还在动",计时同样归零。只有内容
+// 一个字都不变地干等满阈值,才是真的卡死。返回新的 { elapsedMs, fingerprint },
+// 由调用方保存。
+function advanceStartingWatchdog(prevFingerprint, status, elapsedMs) {
+	var fingerprint = status
+		? JSON.stringify([ status.stage, status.message, status.pid ])
+		: '';
+	var stillStarting = !status || !status.stage || status.stage === 'starting';
+	if (!stillStarting) return { elapsedMs: 0, fingerprint: fingerprint };
+	if (fingerprint !== prevFingerprint) return { elapsedMs: 0, fingerprint: fingerprint };
+	return { elapsedMs: elapsedMs + UPDATE_STATUS_POLL_INTERVAL_MS, fingerprint: fingerprint };
+}
+
 // 取消一次正在运行的更新:调用 update.sh --cancel(协作式,不发任何信号——见该
 // 脚本对应小节的说明),解析 stdout 第一个词得到三种结局之一。exec 本身失败
 // (脚本不存在、ACL 拒绝等)走 reject,和 runUpdate() 同样的
@@ -1648,6 +1671,7 @@ return view.extend({
 			}
 
 			var startingElapsedMs = 0;
+			var lastStartingFingerprint = null; // 见 advanceStartingWatchdog()
 			var statusReadFailMs = 0;
 			var statusUnreadableShown = false;
 			// 状态文件是否至少成功读到过一次。没有的话进度就完全没法显示(真机上就是
@@ -1676,8 +1700,11 @@ return view.extend({
 						statusReadFailMs = 0;
 						statusEverRead = true;
 						applyStatus(res.status);
-						var stillStarting = !res.status.stage || res.status.stage === 'starting';
-						startingElapsedMs = stillStarting ? startingElapsedMs + UPDATE_STATUS_POLL_INTERVAL_MS : 0;
+						// 计时推进见 advanceStartingWatchdog():阶段不动但内容在变
+						// (换下载源/进下一步)也算在动,不记入卡死时长。
+						var tickState = advanceStartingWatchdog(lastStartingFingerprint, res.status, startingElapsedMs);
+						lastStartingFingerprint = tickState.fingerprint;
+						startingElapsedMs = tickState.elapsedMs;
 						if (isUpdateStartStuck(res.status, startingElapsedMs)) {
 							handleStartingStuck();
 						}

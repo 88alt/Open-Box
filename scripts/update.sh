@@ -399,6 +399,17 @@ status_field() {
   sed -n "s/^$1=//p" "$STATUS_PATH" | head -n 1
 }
 
+# 长时间的单步操作(逐个下载源重试、检查系统依赖)里只改 message、不推进 stage:
+# 面板除了阶段还看 message 变没变,变了就算"还在动"。没有这个,断网时"fetch 脚本
+# + 预检 + 取校验文件"整段都停在 stage=starting 且一个字都不刷新,面板会在 20 秒后
+# 把它当成"更新没启动起来",真正的失败原因(下载校验文件失败)反而被盖掉。
+status_note() {
+  [ -n "$STATUS_PID" ] || return 0
+  _sn_stage=$(status_field stage 2>/dev/null) || _sn_stage=""
+  [ -n "$_sn_stage" ] || _sn_stage="starting"
+  write_status "$_sn_stage" "" "" "$1"
+}
+
 cancel_requested() {
   [ -e "$CANCEL_FLAG" ]
 }
@@ -985,10 +996,18 @@ fetch_to_file_trusted() {
   _ftt_ifs=$IFS
   IFS='
 '
+  case "$_ftt_kind" in
+    sums|sha) _ftt_label="校验文件" ;;
+    json) _ftt_label="组件清单" ;;
+    *) _ftt_label="文件" ;;
+  esac
   for _ftt_line in $(openbox_download_sources "$_ftt_url"); do
     IFS=$_ftt_ifs
     _ftt_src=${_ftt_line%% *}
     _ftt_full=${_ftt_line#* }
+    _ftt_src_label="$_ftt_src"
+    [ "$_ftt_src" != "direct" ] || _ftt_src_label="GitHub 直连"
+    status_note "正在获取${_ftt_label}(${_ftt_src_label})"
     if [ "$_ftt_src" = "direct" ] && { [ "$CHANNEL" = "auto" ] || [ "$TRUSTED_DIRECT_BROKEN" = "1" ]; }; then
       IFS='
 '
@@ -2146,7 +2165,7 @@ echo "$$" > "$UPDATE_LOCK/pid" 2>/dev/null || true
 # 派发进程在 fork 之前已经清过一次取消标志;这里再清会把"派发到 worker 启动之间"到达的
 # 取消请求抹掉。只有前台直接执行(没有派发进程)才需要在这里清残留。
 [ "${OPENBOX_UPDATE_DISPATCHED:-0}" = "1" ] || rm -f "$CANCEL_FLAG" 2>/dev/null || true
-write_status starting "" "" ""
+write_status starting "" "" "正在预检环境"
 
 # ---- openbox-musl-check:start ----
 # 随包 Node 的运行库(libgcc_s / libstdc++,取自 Alpine)用了 DT_RELR 重定位,musl 1.2.4 起才支持:更老的 musl 加载时
@@ -2254,6 +2273,7 @@ dep_feeds() {
   esac
 }
 ensure_dependencies() {
+  status_note "正在检查系统依赖"
   if [ "${OPENBOX_SKIP_DEPS:-}" = "1" ]; then
     info "按 OPENBOX_SKIP_DEPS=1 跳过系统依赖检查。"
     return 0

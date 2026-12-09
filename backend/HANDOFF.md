@@ -393,6 +393,50 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
 (概览 `Open-Box v1.1.524`,后端设置 `OPEN-BOX v1.1.524`)。旧二进制留底
 `bin/openbox-panel.bak-before-meta`。
 
+## 八·九 “检查更新”弹「启动更新失败/无响应」：20 秒看门狗误判（v0.1.509 真机）
+
+用户报：LuCI 里点「检查更新」，弹窗说「更新未能启动,20 秒内没有任何响应」。
+真机（`.6`）查下来是两层，得分开看。
+
+**表层（环境，不是代码）**：`.6` 当时选中的节点 `🇺🇸美国01-拉斯维加斯`(anytls
+16.106.37.201:4725) 已经连不通，整机出网全挂（`curl` 到 gstatic / api.github.com 全 000），
+所以 `update.sh` 下不到 `SHA256SUMS`。脚本本身是对的：它 `die` 出
+「下载校验文件失败(或其中没有 openbox-v1.1.525-linux-amd64.tar.gz)…现有安装未改动。」
+同网段另一个节点 42.200.177.31:24484 TCP 44 ms 就通，`.5`(509) 也是同样出不去。
+
+**深层（代码，真 bug）**：`update.sh` 在「取脚本 → 预检 → 取校验文件」这整段里阶段一直是
+`starting`，而且取脚本结束后还写过一条**空 message** 的 `stage=starting`，之后 20 多秒一个字
+都不刷新。LuCI 的 `STARTING_STUCK_TIMEOUT_MS = 20000` 只看 stage，于是第 20 秒判「没启动起来」，
+`handleStartingStuck()` 把 `finished` 置真、换了弹窗，脚本随后真正报的错被吞掉 —— 用户看到
+的永远是「无响应」，永远看不到「下载校验文件失败」。
+
+真机复现（`.6`，断网时每个源 ~5s）：
+
+```
+t=1  starting 正在获取最新升级脚本(GitHub 直连)
+t=11 starting 正在获取最新升级脚本(ghfast.top)      …每 5~6s 换一个源
+t=19 starting 正在获取最新升级脚本(gh.llkk.cc)
+t=24 starting （空 message，从这里开始 23 秒不动）
+t=46 failed   下载校验文件失败(…)                     ← 真结论，但第 20 秒就被盖掉了
+```
+
+**462 与 509 在这件事上没有差别**：`isUpdateStartStuck()` 与 `update.sh` 的阶段写入序列逐字
+相同（两版差异只在渠道：462 有下拉框，509 改成自动选源，main 已是 509 口径）。所以这是上游
+共有的缺陷，main 修的是「误报」，不是把对齐口径改回去。
+
+**改法**：
+- `scripts/update.sh`：新增 `status_note()`（只改 message、不推进 stage）；把取脚本之后那条
+  空 `starting` 改成「正在预检环境」；`ensure_dependencies()` 开头刷「正在检查系统依赖」；
+  `fetch_to_file_trusted()` 的镜像循环里逐源刷「正在获取校验文件(<源>)」。
+- `openwrt/luci/.../main.js`：新增纯函数 `advanceStartingWatchdog()`——阶段推进到 starting
+  之外归零；阶段仍是 starting 但状态内容(stage/message/pid)变了也归零，只有内容一字不变地
+  干等满 20 秒才算卡死。
+
+**复验**：同一失败路径再跑，状态刷新最大间隔 10s（`t=1/11/16/19/24/34/39/41/46`），
+不再有 20 秒真空；把两条纯函数抽出来喂真机时间线跑仿真：修复前第 20 秒误判、
+修复后不误报、真卡死（内容不变干等）第 21 秒判定。`.6` 上换的是新 `update.sh`
+（留底 `update.sh.bak-20261209`）与新 LuCI `main.js`（留底 `main.js.bak-20261209`）。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。
