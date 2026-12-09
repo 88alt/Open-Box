@@ -401,8 +401,8 @@ func TestBadRequests(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "/api/openbox/nodes/latency", nil)
 	w := httptest.NewRecorder()
 	e.mux.ServeHTTP(w, req)
-	if w.Code != 405 {
-		t.Fatalf("GET 应 405: %d", w.Code)
+	if w.Code != 404 {
+		t.Fatalf("GET 应 404: %d", w.Code)
 	}
 }
 

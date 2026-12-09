@@ -5,6 +5,7 @@ package clientapp
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net"
 	"net/http"
@@ -255,8 +256,9 @@ func (d Deps) configFile(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, b)
 }
 
-// maxShareCodesBody 是 POST share-codes 的请求体上限:最多 64 台服务器、每条链接最多 4096 个字符(JSON 转义和多字节字符留足余量)。
-const maxShareCodesBody = 1 << 20
+// maxShareCodesBody 是 POST share-codes 的请求体上限。实测 v0.1.509:请求体 60027 字节回 200、
+// 65563 字节回 400 links required,边界就是 64 KiB(上游用 http.MaxBytesReader 的同一档)。
+const maxShareCodesBody = 64 << 10
 
 // shareCodes 对应前端 fetchShareCodeSeals:请求体 {links: {服务器 id: 节点分享链接}},返回 {服务器 id: {pairCode, gen, sealed}}。
 // 档案里没有的服务器、链接为空或超过 4096 字符的,回包里没有。第一次为某台服务器出码时生成它的配对码,配对码属于凭据:
@@ -270,11 +272,12 @@ func (d Deps) shareCodes(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Links map[string]string `json:"links"`
 	}
-	if !httpx.DecodeJSON(w, r, &body, maxShareCodesBody) {
-		return
-	}
-	if body.Links == nil {
-		httpx.Error(w, http.StatusBadRequest, "links 必须是对象")
+	// 实测 v0.1.509:空请求体、坏 JSON、links 不是对象、请求体超 64 KiB 一律 400 {"error":"links required"},
+	// 不区分原因、也不回 413。v0.1.462 在 links 是数组时反而回 200 {}、坏 JSON 回 express 的解析文案,
+	// 两版不一致,按口径对齐 509。
+	r.Body = http.MaxBytesReader(w, r.Body, maxShareCodesBody)
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil || body.Links == nil {
+		httpx.Error(w, http.StatusBadRequest, "links required")
 		return
 	}
 	out, err := d.Share.ShareCodes(r.Context(), body.Links)
@@ -305,7 +308,8 @@ func (d Deps) shareRotate(w http.ResponseWriter, r *http.Request) {
 		var ie *clientapp.InputError
 		switch {
 		case errors.Is(err, clientapp.ErrServerNotFound):
-			httpx.Error(w, http.StatusNotFound, "没有这台共享服务器")
+			// 实测 .5(v0.1.509)与 .7(v0.1.462)都是 404 {"error":"not found"},文案照上游。
+			httpx.Error(w, http.StatusNotFound, "not found")
 		case errors.Is(err, clientapp.ErrUnavailable):
 			httpx.Error(w, http.StatusServiceUnavailable, "更换配对码不可用")
 		case errors.As(err, &ie):
@@ -583,7 +587,8 @@ func (d Deps) clientV1Fallback(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	httpx.Error(w, http.StatusNotFound, "not found")
+	// 其余 /client/v1/* 一律纯文本 404,与上游 v0.1.509 一致(462 会回落到前端入口页,509 不会)
+	httpx.NotFound(w, r)
 }
 
 func (d Deps) regionsGet(w http.ResponseWriter, r *http.Request) {

@@ -65,7 +65,7 @@ func TestErrors(t *testing.T) {
 	if rec := do(&fake{err: errors.New("读不到当前配置")}, http.MethodPost, `{"target":"a.com"}`); rec.Code != 500 || !strings.Contains(rec.Body.String(), "读不到当前配置") {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	if rec := do(&fake{}, http.MethodGet, ``); rec.Code != http.StatusMethodNotAllowed {
+	if rec := do(&fake{}, http.MethodGet, ``); rec.Code != http.StatusNotFound {
 		t.Fatalf("%d", rec.Code)
 	}
 	if rec := do(&fake{}, http.MethodPost, `{bad`); rec.Code != 400 {

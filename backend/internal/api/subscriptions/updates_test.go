@@ -68,12 +68,12 @@ func TestUpdatesImmediate(t *testing.T) {
 	if _, r := e.poll(t, "old-revision"); r != r0 { // 版本不同:立刻回当前的
 		t.Errorf("同样的数据版本该一样: %v %v", r, r0)
 	}
-	// 路由没被 {id} 接走(接走会回 405 / 404)
+	// 路由没被 {id} 接走(接走会回 404 / 404)
 	if code, _ := e.do("GET", "/api/openbox/subscriptions/updates?since=", nil); code != 200 {
 		t.Errorf("updates 被别的路由接走了: %d", code)
 	}
-	if code, _ := e.do("POST", "/api/openbox/subscriptions/updates", nil); code != http.StatusMethodNotAllowed {
-		t.Errorf("POST 该 405: %d", code)
+	if code, _ := e.do("POST", "/api/openbox/subscriptions/updates", nil); code != http.StatusNotFound {
+		t.Errorf("POST 该 404: %d", code)
 	}
 }
 

@@ -53,7 +53,7 @@ func TestGetResourcesUnavailable(t *testing.T) {
 	}
 	rec = httptest.NewRecorder()
 	newMux(t, t.TempDir()).ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/openbox/system/resources", nil))
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusNotFound {
 		t.Fatalf("POST: %d", rec.Code)
 	}
 }

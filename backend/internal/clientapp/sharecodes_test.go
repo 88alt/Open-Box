@@ -135,16 +135,20 @@ func TestShareCodesSkipsUnacceptable(t *testing.T) {
 	}
 }
 
-func TestShareCodesTooMany(t *testing.T) {
+// TestShareCodesManyLinks 覆盖「不设条数上限」:实测 v0.1.509 / v0.1.462 交 65 条、1000 条都是 200 {},
+// 所以条数再多也不该报错,只是档案里没有的 id 不出现在回包里。
+func TestShareCodesManyLinks(t *testing.T) {
 	e := shareSvc(t)
 	links := map[string]string{}
-	for i := 0; i <= MaxShareLinks; i++ {
-		links[string(rune('a'+i%26))+strings.Repeat("0", i/26)] = linkA
+	for i := 0; i <= 200; i++ {
+		links["zz"+string(rune('a'+i%26))+strings.Repeat("0", i/26)] = linkA
 	}
-	_, err := e.s.ShareCodes(context.Background(), links)
-	var ie *InputError
-	if !errors.As(err, &ie) {
-		t.Fatalf("超过上限应是 *InputError: %v", err)
+	out, err := e.s.ShareCodes(context.Background(), links)
+	if err != nil {
+		t.Fatalf("条数不该有上限: %v", err)
+	}
+	if len(out) != 0 {
+		t.Fatalf("档案里没有的 id 不应出现在回包里: %+v", out)
 	}
 }
 

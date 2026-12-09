@@ -34,7 +34,7 @@ func do(t *testing.T, h http.Handler, method, path, body string) (int, map[strin
 	h.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
 	var m map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &m)
-	if cc := rec.Header().Get("Cache-Control"); rec.Code != http.StatusMethodNotAllowed && !strings.Contains(cc, "no-store") {
+	if cc := rec.Header().Get("Cache-Control"); rec.Code != http.StatusNotFound && !strings.Contains(cc, "no-store") {
 		t.Errorf("%s %s: Cache-Control = %q", method, path, cc)
 	}
 	return rec.Code, m
@@ -152,16 +152,16 @@ func TestErrors(t *testing.T) {
 		{"改不存在的", "PATCH", base + "/nope", `{"enabled":true}`, 404},
 		{"换不存在的", "POST", base + "/nope/regenerate", ``, 404},
 		{"删不存在的", "DELETE", base + "/nope", ``, 404},
-		{"列表不收 PUT", "PUT", base, `{}`, 405},
-		{"单条不收 GET", "GET", base + "/x", ``, 405},
-		{"换 token 不收 GET", "GET", base + "/x/regenerate", ``, 405},
+		{"列表不收 PUT", "PUT", base, `{}`, 404},
+		{"单条不收 GET", "GET", base + "/x", ``, 404},
+		{"换 token 不收 GET", "GET", base + "/x/regenerate", ``, 404},
 	} {
 		code, m := do(t, h, c.method, c.path, c.body)
 		if code != c.want {
 			t.Errorf("%s: %d(想要 %d) %v", c.name, code, c.want, m)
 			continue
 		}
-		if c.want < 500 && c.want != 405 {
+		if c.want < 500 && c.want != 404 {
 			if msg, _ := m["error"].(string); msg == "" {
 				t.Errorf("%s: 错误响应里没有 error: %v", c.name, m)
 			}

@@ -15,25 +15,26 @@ import (
 func quietLogger() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
 func TestHealthAndNotFound(t *testing.T) {
-	s := New(Options{Logger: quietLogger(), Version: "t1"})
+	s := New(Options{Logger: quietLogger(), Version: "t1", DBPath: "/opt/open-box/data/openbox.sqlite"})
 	rec := httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, httptest.NewRequest("GET", "/api/health", nil))
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"version":"t1"`) {
+	// 与上游 v0.1.509 逐键一致:{dbPath, ok},不再带 version
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"dbPath":"/opt/open-box/data/openbox.sqlite"`) || strings.Contains(rec.Body.String(), `"version"`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 
-	for _, p := range []string{"/api", "/api/", "/api/nope/deeper"} {
+	for _, p := range []string{"/api/", "/api/nope/deeper"} {
 		rec = httptest.NewRecorder()
 		s.Handler().ServeHTTP(rec, httptest.NewRequest("GET", p, nil))
-		if rec.Code != 404 || !strings.Contains(rec.Body.String(), `"error"`) {
+		if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
 			t.Errorf("%s: %d %s", p, rec.Code, rec.Body)
 		}
 	}
 
 	rec = httptest.NewRecorder()
 	s.Handler().ServeHTTP(rec, httptest.NewRequest("POST", "/api/health", nil))
-	if rec.Code != 405 {
-		t.Fatalf("POST /api/health 应为 405, 得到 %d", rec.Code)
+	if rec.Code != 404 {
+		t.Fatalf("POST /api/health 应为 404, 得到 %d", rec.Code)
 	}
 }
 

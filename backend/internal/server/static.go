@@ -9,30 +9,41 @@ import (
 	"strings"
 )
 
+// SPAHandler 永远返回 index.html,不判方法也不判路径。
+//
+// 上游 v0.1.509 的 GET /api(以及 POST /api)落到的就是前端入口页(实测 200 + index.html),
+// 因为它的静态回落挂在路由之前;这里用一个显式处理器复刻这个行为,免得 /api 被
+// ServeMux 当成 "/api/" 子树根做 301。
+func SPAHandler(dir string) http.Handler {
+	fsys := os.DirFS(dir)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !serveFile(w, r, fsys, "index.html") {
+			http.Error(w, "前端文件不存在,请用 --web-dir 指定 panel/dist 目录: "+dir, http.StatusServiceUnavailable)
+		}
+	})
+}
+
 // StaticHandler 提供前端构建产物(panel/dist)。
 //   - 存在的文件原样返回;
-//   - 不存在且没有扩展名的路径(前端路由)回落到 index.html;
-//   - 不存在且带扩展名的路径(缺失的 js / css / 图片)返回 404,避免把 HTML 当脚本执行。
+//   - 其余一切(GET 找不到的文件、非 GET 方法)都回落到 index.html。
+//
+// 这条「无条件回落」是对齐上游 v0.1.509 的实测行为:GET /assets/nope-123.js、GET /nope.png、
+// POST /、PUT /overview、POST /sub/<token> 在 .5 上全是 200 + index.html,而 .7(v0.1.462)
+// 是 404。两版不一致,按口径对齐 509。自研以前对「带扩展名但不存在」返回 404、对非 GET
+// 返回 405,都与 509 不同,已去掉。
 //
 // index.html 不缓存;assets/ 下是带哈希的文件,长期缓存。
 func StaticHandler(dir string) http.Handler {
 	fsys := os.DirFS(dir)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet && r.Method != http.MethodHead {
-			w.Header().Set("Allow", "GET, HEAD")
-			http.Error(w, "不支持的请求方法", http.StatusMethodNotAllowed)
-			return
-		}
 		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
 		if name == "" {
 			name = "index.html"
 		}
-		if serveFile(w, r, fsys, name) {
-			return
-		}
-		if name != "index.html" && path.Ext(name) != "" {
-			http.NotFound(w, r)
-			return
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			if serveFile(w, r, fsys, name) {
+				return
+			}
 		}
 		if !serveFile(w, r, fsys, "index.html") {
 			http.Error(w, "前端文件不存在,请用 --web-dir 指定 panel/dist 目录: "+dir, http.StatusServiceUnavailable)

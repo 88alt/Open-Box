@@ -60,7 +60,7 @@ func TestInfoErrors(t *testing.T) {
 	if rec := call(t, Deps{}, http.MethodGet); rec.Code != 503 {
 		t.Errorf("没接服务: %d %s", rec.Code, rec.Body)
 	}
-	if rec := call(t, Deps{Service: fake{}}, http.MethodPost); rec.Code != 405 {
+	if rec := call(t, Deps{Service: fake{}}, http.MethodPost); rec.Code != 404 {
 		t.Errorf("POST: %d", rec.Code)
 	}
 }
@@ -167,7 +167,7 @@ func TestClientConfigErrorsAndMethods(t *testing.T) {
 		{http.MethodGet, "/api/openbox/client-config/rotate"},
 		{http.MethodPut, "/api/openbox/client-config/rotate"},
 	} {
-		if rec := callPath(t, Deps{Config: &fakeConfig{}}, c.method, c.path, ""); rec.Code != 405 {
+		if rec := callPath(t, Deps{Config: &fakeConfig{}}, c.method, c.path, ""); rec.Code != 404 {
 			t.Errorf("%s %s: %d", c.method, c.path, rec.Code)
 		}
 	}
@@ -226,7 +226,7 @@ func TestEgressCountryHandler(t *testing.T) {
 		t.Errorf("没接服务: %d", rec.Code)
 	}
 	for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
-		if rec := callPath(t, Deps{Egress: ok}, m, path, ""); rec.Code != 405 {
+		if rec := callPath(t, Deps{Egress: ok}, m, path, ""); rec.Code != 404 {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}
@@ -273,11 +273,11 @@ func TestClientConfigFile(t *testing.T) {
 }
 
 func TestClientConfigFileErrors(t *testing.T) {
-	// 没接服务 503;GET 405
+	// 没接服务 503;GET 404
 	if rec := callPath(t, Deps{}, http.MethodPost, "/api/openbox/client-config/file", `{}`); rec.Code != 503 {
 		t.Errorf("没接服务: %d", rec.Code)
 	}
-	if rec := callPath(t, Deps{File: &fakeFile{}}, http.MethodGet, "/api/openbox/client-config/file", ""); rec.Code != 405 {
+	if rec := callPath(t, Deps{File: &fakeFile{}}, http.MethodGet, "/api/openbox/client-config/file", ""); rec.Code != 404 {
 		t.Errorf("GET: %d", rec.Code)
 	}
 	// 请求体不是 JSON / 后面还跟东西 / 太大:400 或 413,且没调用服务
@@ -308,13 +308,14 @@ func TestClientConfigFileErrors(t *testing.T) {
 }
 
 // 上游 v0.1.462 没有 GET /client/v1/config?p=<nonce> 这个口,main 里的旧同步口已删除:
-// 现在落到 /client/v1/ 的回落处理,回 JSON 404,而不是 503 或 200。
+// 现在落到 /client/v1/ 的回落处理,回 404,而不是 503 或 200。
 func TestOldSyncRouteRemoved(t *testing.T) {
 	mux := http.NewServeMux()
 	Register(mux, Deps{})
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/client/v1/config?p=0123456789abcdef", nil))
-	if rec.Code != 404 || !strings.Contains(rec.Body.String(), `"error":"not found"`) {
+	// 上游 v0.1.509 这里是纯文本 404(462 会回落到前端入口页,509 不会)
+	if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
 		t.Fatalf("旧同步口应已删除: %d %s", rec.Code, rec.Body)
 	}
 }

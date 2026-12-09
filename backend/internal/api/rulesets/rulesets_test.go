@@ -123,7 +123,7 @@ func TestNotImplementedEndpoints(t *testing.T) {
 	if code, m := get(h, "POST", "/api/openbox/rulesets/refresh"); code != 503 || m["error"] == nil {
 		t.Fatalf("refresh: %d %v", code, m)
 	}
-	if code, _ := get(h, "POST", "/api/openbox/rulesets/preview?url=x"); code != http.StatusMethodNotAllowed {
+	if code, _ := get(h, "POST", "/api/openbox/rulesets/preview?url=x"); code != http.StatusNotFound {
 		t.Fatalf("method: %d", code)
 	}
 }
@@ -226,8 +226,8 @@ func TestRefreshBadBodyAndMethod(t *testing.T) {
 	if f.got != "" {
 		t.Fatalf("请求体不合格不该调用更新: %q", f.got)
 	}
-	if code, _ := get(h, "GET", "/api/openbox/rulesets/refresh"); code != http.StatusMethodNotAllowed {
-		t.Fatalf("GET 应 405: %d", code)
+	if code, _ := get(h, "GET", "/api/openbox/rulesets/refresh"); code != http.StatusNotFound {
+		t.Fatalf("GET 应 404: %d", code)
 	}
 }
 

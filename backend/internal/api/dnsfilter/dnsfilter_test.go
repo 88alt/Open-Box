@@ -149,7 +149,7 @@ func TestPutProfileErrors(t *testing.T) {
 }
 
 func TestMethodNotAllowed(t *testing.T) {
-	if rec := serve(t, &fakeProfiles{p: map[string]any{}}, http.MethodDelete, ""); rec.Code != http.StatusMethodNotAllowed {
+	if rec := serve(t, &fakeProfiles{p: map[string]any{}}, http.MethodDelete, ""); rec.Code != http.StatusNotFound {
 		t.Fatal(rec.Code)
 	}
 }

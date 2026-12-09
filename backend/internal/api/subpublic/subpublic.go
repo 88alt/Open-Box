@@ -6,7 +6,6 @@ import (
 	"errors"
 	"net"
 	"net/http"
-	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
@@ -19,8 +18,12 @@ type Deps struct {
 }
 
 // Register 挂到 mux;路径在 /api/ 之外。
+//
+// 只认 GET(HEAD 由 ServeMux 按 GET 处理):上游 v0.1.509 实测 POST /sub/<token> 是 200 +
+// 前端入口页(落到静态回落),而 /sub/(空 token)、/sub/a/b(多段)也是入口页。所以这里用
+// "GET /sub/{token}" 而不是 "/sub/":其余形态自然落到前端的静态回落。
 func Register(mux *http.ServeMux, d Deps) {
-	mux.HandleFunc("/sub/", d.serve)
+	mux.HandleFunc("GET /sub/{token}", d.serve)
 }
 
 func peerIP(r *http.Request) string {
@@ -33,20 +36,11 @@ func peerIP(r *http.Request) string {
 
 func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		httpx.Error(w, http.StatusMethodNotAllowed, "method not allowed")
-		return
-	}
 	if d.Public == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "not available")
 		return
 	}
-	tok := strings.TrimPrefix(r.URL.Path, "/sub/")
-	tok = strings.Trim(tok, "/")
-	if tok == "" || strings.Contains(tok, "/") {
-		httpx.Error(w, http.StatusNotFound, "not found")
-		return
-	}
+	tok := r.PathValue("token")
 	format := subshare.DetectFormat(r.URL.Query().Get("format"), r.Header.Get("User-Agent"))
 	res, err := d.Public.Serve(r.Context(), tok, format, peerIP(r))
 	if err != nil {
@@ -54,7 +48,8 @@ func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
 		case errors.Is(err, subshare.ErrPublicLocked):
 			httpx.Error(w, http.StatusTooManyRequests, "locked")
 		default:
-			httpx.Error(w, http.StatusNotFound, "not found")
+			// 与上游 v0.1.509 逐字一致:纯文本 "subscription share not found"(404,28 字节含换行)
+			http.Error(w, "subscription share not found", http.StatusNotFound)
 		}
 		return
 	}

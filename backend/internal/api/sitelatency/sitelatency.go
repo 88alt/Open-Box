@@ -17,19 +17,43 @@ type Service interface {
 	Run(ctx context.Context, sites []sitelatency.Site) (*sitelatency.Run, error)
 }
 
-// Deps 是本分组的依赖。
-type Deps struct{ Service Service }
+// Deps 是本分组的依赖。Sites 返回面板设置里的测速站点(GET 不带参数时测的那一组),
+// 为空时用 sitelatency.DefaultSites()(上游的四个默认站点)。
+type Deps struct {
+	Service Service
+	Sites   func(ctx context.Context) []sitelatency.Site
+}
 
 const maxBody = 32 << 10
 
 // Register 把接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
-	h := &handlers{s: d.Service}
-	mux.HandleFunc("/api/openbox/site-latency", httpx.Methods(map[string]http.HandlerFunc{http.MethodPost: h.run}))
+	h := &handlers{s: d.Service, sites: d.Sites}
+	// GET 与上游一致:不带参数就按默认站点(或面板设置里的站点)真测一轮,返回
+	// {sites, testedAt, history, timeoutMs};POST 用请求体里的站点表测。
+	mux.HandleFunc("/api/openbox/site-latency", httpx.Methods(map[string]http.HandlerFunc{
+		http.MethodGet:  h.runDefault,
+		http.MethodPost: h.run,
+	}))
 	mux.HandleFunc("/api/openbox/site-latency/history", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.history}))
 }
 
-type handlers struct{ s Service }
+type handlers struct {
+	s     Service
+	sites func(ctx context.Context) []sitelatency.Site
+}
+
+// runDefault 是 GET /api/openbox/site-latency:站点取面板设置(或上游那四个默认站点)。
+func (h *handlers) runDefault(w http.ResponseWriter, r *http.Request) {
+	httpx.NoStore(w)
+	list := sitelatency.DefaultSites()
+	if h.sites != nil {
+		if custom := h.sites(r.Context()); len(custom) > 0 {
+			list = custom
+		}
+	}
+	h.replyRun(w, r, list)
+}
 
 func (h *handlers) history(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
@@ -49,7 +73,11 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	if !httpx.DecodeJSON(w, r, &in, maxBody) {
 		return
 	}
-	res, err := h.s.Run(r.Context(), in.Sites)
+	h.replyRun(w, r, in.Sites)
+}
+
+func (h *handlers) replyRun(w http.ResponseWriter, r *http.Request, list []sitelatency.Site) {
+	res, err := h.s.Run(r.Context(), list)
 	if err != nil {
 		var ie *sitelatency.InputError
 		switch {

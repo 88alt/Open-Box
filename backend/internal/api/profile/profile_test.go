@@ -153,8 +153,8 @@ func TestMethodNotAllowed(t *testing.T) {
 	h := newHandler(t, nil)
 	for _, p := range []string{"/api/openbox/profile", "/api/openbox/profile/defaults", "/api/openbox/defaults/routing", "/api/openbox/defaults/groups"} {
 		code, _ := call(h, "DELETE", p, "")
-		if code != 405 {
-			t.Errorf("DELETE %s = %d,期望 405", p, code)
+		if code != 404 {
+			t.Errorf("DELETE %s = %d,期望 404", p, code)
 		}
 	}
 }

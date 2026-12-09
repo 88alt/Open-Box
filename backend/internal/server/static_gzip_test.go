@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -80,12 +81,16 @@ func TestStaticGzipOnlyAsset(t *testing.T) {
 		}
 	})
 
-	t.Run("不接受 gzip 时按缺失处理", func(t *testing.T) {
+	t.Run("不接受 gzip 时回落到入口页", func(t *testing.T) {
+		// 只有 .gz 的文件在客户端不收 gzip 时按缺失处理,而缺失一律回 index.html(对齐 509)
 		req := httptest.NewRequest(http.MethodGet, "/assets/index-ABC.js", nil)
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, req)
-		if w.Code != http.StatusNotFound {
-			t.Fatalf("客户端不接受 gzip 时应 404,拿到 %d", w.Code)
+		if w.Code != http.StatusOK || !strings.Contains(strings.ToLower(w.Body.String()), "doctype") {
+			t.Fatalf("应收入口页,拿到 %d %s", w.Code, w.Body)
+		}
+		if ce := w.Header().Get("Content-Encoding"); ce != "" {
+			t.Fatalf("不该带 Content-Encoding: %q", ce)
 		}
 	})
 

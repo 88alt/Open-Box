@@ -76,8 +76,8 @@ func TestAppFactoryReset(t *testing.T) {
 	if code, body := call(c, "POST", ts.URL+"/api/auth/setup", `{"password":"secret-1"}`); code != 200 {
 		t.Fatalf("设置密码: %d %s", code, body)
 	}
-	if code, _ := call(c, "GET", ts.URL+"/api/openbox/factory-reset", ""); code != 405 {
-		t.Fatalf("GET 应是 405: %d", code)
+	if code, _ := call(c, "GET", ts.URL+"/api/openbox/factory-reset", ""); code != 404 {
+		t.Fatalf("GET 应是 404: %d", code)
 	}
 
 	// 留下各处的数据:面板设置、背景图(经真实接口),以及磁盘上的各种派生文件

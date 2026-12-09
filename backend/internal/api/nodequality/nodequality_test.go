@@ -56,7 +56,7 @@ func TestBadNumbersAreIgnoredAndMethod(t *testing.T) {
 	if want := (nq.Query{Page: -3}); f.got != want {
 		t.Fatalf("got %+v", f.got)
 	}
-	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality"); rec.Code != http.StatusMethodNotAllowed {
+	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality"); rec.Code != http.StatusNotFound {
 		t.Fatalf("POST → %d", rec.Code)
 	}
 }

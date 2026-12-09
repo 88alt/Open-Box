@@ -65,7 +65,7 @@ func TestListEmptyIsArrayNotNull(t *testing.T) {
 
 func TestListRejectsOtherMethods(t *testing.T) {
 	for _, m := range []string{http.MethodPost, http.MethodPut, http.MethodDelete} {
-		if rec := call(t, Deps{}, m); rec.Code != http.StatusMethodNotAllowed {
+		if rec := call(t, Deps{}, m); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}

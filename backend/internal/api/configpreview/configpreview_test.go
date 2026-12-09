@@ -122,7 +122,7 @@ func TestPreviewCoreUnavailable(t *testing.T) {
 
 func TestPreviewMethod(t *testing.T) {
 	h, _ := handler(t, false)
-	if code, _ := get(h, "POST"); code != http.StatusMethodNotAllowed {
+	if code, _ := get(h, "POST"); code != http.StatusNotFound {
 		t.Fatalf("code=%d", code)
 	}
 }

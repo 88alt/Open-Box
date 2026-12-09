@@ -33,7 +33,7 @@ func TestMethods(t *testing.T) {
 		http.MethodGet:  func(w http.ResponseWriter, r *http.Request) { JSON(w, 200, map[string]string{"m": r.Method}) },
 		http.MethodPost: func(w http.ResponseWriter, r *http.Request) { JSON(w, 201, nil) },
 	})
-	for method, want := range map[string]int{"GET": 200, "HEAD": 200, "POST": 201, "DELETE": 405, "PUT": 405} {
+	for method, want := range map[string]int{"GET": 200, "HEAD": 200, "POST": 201, "DELETE": 404, "PUT": 404} {
 		rec := httptest.NewRecorder()
 		h(rec, httptest.NewRequest(method, "/x", nil))
 		if rec.Code != want {
@@ -42,11 +42,15 @@ func TestMethods(t *testing.T) {
 	}
 	rec := httptest.NewRecorder()
 	h(rec, httptest.NewRequest("DELETE", "/x", nil))
-	if got := rec.Header().Get("Allow"); got != "GET, HEAD, POST" {
-		t.Fatalf("Allow = %q", got)
+	// 与上游 v0.1.509 一致:方法不匹配是 http.NotFound 的纯文本 404,没有 Allow 头
+	if got := rec.Header().Get("Allow"); got != "" {
+		t.Fatalf("不该有 Allow 头,得到 %q", got)
 	}
-	if !strings.Contains(rec.Body.String(), `"error"`) {
-		t.Fatal("405 应是 JSON 错误")
+	if strings.TrimSpace(rec.Body.String()) != "404 page not found" {
+		t.Fatalf("404 应是纯文本: %q", rec.Body.String())
+	}
+	if ct := rec.Header().Get("Content-Type"); !strings.HasPrefix(ct, "text/plain") {
+		t.Fatalf("Content-Type = %q", ct)
 	}
 }
 

@@ -385,7 +385,7 @@ func TestCoreUnavailable(t *testing.T) {
 
 func TestMethodNotAllowed(t *testing.T) {
 	e := newEnv(t)
-	if code, _ := e.do("DELETE", "/api/openbox/groups", nil); code != http.StatusMethodNotAllowed {
+	if code, _ := e.do("DELETE", "/api/openbox/groups", nil); code != http.StatusNotFound {
 		t.Fatalf("code=%d", code)
 	}
 }

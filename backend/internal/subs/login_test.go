@@ -71,7 +71,7 @@ func newFakeSite(t *testing.T) *fakeSite {
 			return
 		}
 		if r.Method != http.MethodPost {
-			w.WriteHeader(http.StatusMethodNotAllowed)
+			w.WriteHeader(http.StatusNotFound)
 			return
 		}
 		if err := r.ParseForm(); err != nil {

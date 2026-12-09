@@ -79,7 +79,7 @@ func TestPortCheckErrorsAndMethods(t *testing.T) {
 	if code, m = get(nil, "GET", "/api/openbox/servers/port-check?port=9000&id=x"); code != 503 || m["error"] == nil {
 		t.Fatalf("没接检测应 503: %d %v", code, m)
 	}
-	if code, _ = get(&fakePorts{}, "POST", "/api/openbox/servers/port-check?port=9000"); code != http.StatusMethodNotAllowed {
-		t.Fatalf("POST 应 405: %d", code)
+	if code, _ = get(&fakePorts{}, "POST", "/api/openbox/servers/port-check?port=9000"); code != http.StatusNotFound {
+		t.Fatalf("POST 应 404: %d", code)
 	}
 }

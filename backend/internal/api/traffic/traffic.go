@@ -5,7 +5,9 @@ package traffic
 import (
 	"errors"
 	"net/http"
+	"regexp"
 	"strconv"
+	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/traffic"
@@ -43,7 +45,13 @@ func Register(mux *http.ServeMux, d Deps) {
 		httpx.JSON(w, http.StatusOK, d.Source.Usage())
 	}))
 	mux.HandleFunc("/api/openbox/traffic/month", get(func(w http.ResponseWriter, r *http.Request) {
-		res, err := d.Source.Month(r.URL.Query().Get("month"), countDirect(r))
+		month := r.URL.Query().Get("month")
+		if month != "" && !monthRe.MatchString(month) {
+			// 与上游 v0.1.509 一致:纯 message 字段、英文文案(462 是 {"error":"month 应为 YYYY-MM"})
+			httpx.Message(w, http.StatusBadRequest, "month must be YYYY-MM")
+			return
+		}
+		res, err := d.Source.Month(month, countDirect(r))
 		reply(w, res, err)
 	}))
 	mux.HandleFunc("/api/openbox/traffic/day", get(func(w http.ResponseWriter, r *http.Request) {
@@ -63,7 +71,13 @@ func Register(mux *http.ServeMux, d Deps) {
 			return
 		}
 		q := r.URL.Query()
-		res, err := d.Source.Drill(day, hour, q.Get("kind"), q.Get("key"), q.Get("by"), limit, countDirect(r))
+		kind, key, by := q.Get("kind"), q.Get("key"), q.Get("by")
+		// 上游 v0.1.509 对 drill 的参数错误统一回 {"message":"invalid day or key"}
+		if !validDim(kind) || !validDim(by) || kind == by || key == "" {
+			httpx.Message(w, http.StatusBadRequest, "invalid day or key")
+			return
+		}
+		res, err := d.Source.Drill(day, hour, kind, key, by, limit, countDirect(r))
 		if err == nil && res.By == "client" {
 			d.name(res.Rows)
 		}
@@ -75,31 +89,52 @@ func Register(mux *http.ServeMux, d Deps) {
 func countDirect(r *http.Request) bool { return r.URL.Query().Get("direct") != "0" }
 
 // dayParams 解析 day(必填)、limit(缺省交给库用 500)、hour(可选 0 到 23)。
+// dayParams 按上游 v0.1.509 的口径解析 day / limit / hour:
+//   - day 缺省取今天(462 那版是必填,509 改成缺省今天);
+//   - day 格式不对 → 400 {"message":"day must be YYYY-MM-DD"};
+//   - limit 夹在 1..2000、缺省 500,非法值直接当缺省(上游 `Number(x)||500` 的语义,不报错);
+//   - hour 缺省不筛;给了但不是 0..23 → 400 {"message":"hour must be 0..23"}。
 func dayParams(w http.ResponseWriter, r *http.Request) (day string, limit int, hour *int, ok bool) {
 	q := r.URL.Query()
 	day = q.Get("day")
 	if day == "" {
-		httpx.Error(w, http.StatusBadRequest, "缺少 day(YYYY-MM-DD)")
+		day = time.Now().Format(dayLayout)
+	}
+	if !dayRe.MatchString(day) {
+		httpx.Message(w, http.StatusBadRequest, "day must be YYYY-MM-DD")
 		return
 	}
+	limit = 500
 	if s := q.Get("limit"); s != "" {
-		n, err := strconv.Atoi(s)
-		if err != nil {
-			httpx.Error(w, http.StatusBadRequest, "limit 要是整数")
-			return
+		if n, err := strconv.Atoi(s); err == nil {
+			limit = n
 		}
-		limit = n
+	}
+	if limit < 1 {
+		limit = 1
+	}
+	if limit > 2000 {
+		limit = 2000
 	}
 	if s := q.Get("hour"); s != "" {
 		n, err := strconv.Atoi(s)
-		if err != nil {
-			httpx.Error(w, http.StatusBadRequest, "hour 要是 0 到 23 的整数")
+		if err != nil || n < 0 || n > 23 {
+			httpx.Message(w, http.StatusBadRequest, "hour must be 0..23")
 			return
 		}
 		hour = &n
 	}
 	return day, limit, hour, true
 }
+
+// validDim 判断 drill 的维度名是否合法(上游只认这三个)。
+func validDim(s string) bool { return s == "client" || s == "node" || s == "host" }
+
+var (
+	dayLayout = "2006-01-02"
+	monthRe   = regexp.MustCompile(`^\d{4}-(0[1-9]|1[0-2])$`)
+	dayRe     = regexp.MustCompile(`^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$`)
+)
 
 // name 给「终端」那一维补两样东西:DHCP 主机名,以及「这个地址是路由器自己的」。
 // 两样都缺时原样返回,不往响应里塞空字段。

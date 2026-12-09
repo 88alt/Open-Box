@@ -22,6 +22,8 @@ type Middleware func(http.Handler) http.Handler
 type Options struct {
 	Logger  *slog.Logger
 	Version string
+	// DBPath 是业务库文件的绝对路径,/api/health 原样带回去(与上游 v0.1.509 的响应键一致)。
+	DBPath string
 	// Middleware 在恢复 panic 和访问日志「里面」按顺序生效(第一个在最外层),例如鉴权。
 	Middleware []Middleware
 }
@@ -44,10 +46,11 @@ func New(opts Options) *Server {
 	s.mux.HandleFunc("/api/health", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: func(w http.ResponseWriter, _ *http.Request) {
 			httpx.NoStore(w)
-			httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "version": opts.Version})
+			// 与上游 v0.1.509 逐键一致:{"dbPath":"…/openbox.sqlite","ok":true}。
+			// 自研以前多带一个 version,上游两版都没有,已去掉。
+			httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "dbPath": opts.DBPath})
 		},
 	}))
-	s.mux.HandleFunc("/api", httpx.NotFound)
 	s.mux.HandleFunc("/api/", httpx.NotFound)
 
 	var h http.Handler = s.mux

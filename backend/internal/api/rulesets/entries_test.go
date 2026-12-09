@@ -149,7 +149,7 @@ func TestEntriesErrors(t *testing.T) {
 			t.Fatalf("空 tag 不该走到规则库: %q", g.asked)
 		}
 	}
-	if code, _ := get(h, "POST", "/api/openbox/rulesets/entries?tag=geosite-cn"); code != http.StatusMethodNotAllowed {
+	if code, _ := get(h, "POST", "/api/openbox/rulesets/entries?tag=geosite-cn"); code != http.StatusNotFound {
 		t.Fatalf("entries 只收 GET: %d", code)
 	}
 }

@@ -55,6 +55,17 @@ type Site struct {
 	URL string `json:"url"`
 }
 
+// DefaultSites 是面板设置里「测试站点」没改过时的四个,与上游 v0.1.462 / v0.1.509 的
+// SITES 常量逐条一致(GET /api/openbox/site-latency 不带参数时测的就是这四个)。
+func DefaultSites() []Site {
+	return []Site{
+		{ID: "baidu", URL: "https://www.baidu.com/favicon.ico"},
+		{ID: "google", URL: "https://www.google.com/generate_204"},
+		{ID: "openai", URL: "https://api.openai.com/v1/models"},
+		{ID: "telegram", URL: "https://telegram.org/favicon.ico"},
+	}
+}
+
 // InputError 是请求的内容有问题(400)。
 type InputError struct{ Msg string }
 

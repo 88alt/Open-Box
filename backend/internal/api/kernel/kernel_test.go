@@ -135,7 +135,7 @@ func TestPreflightMethodNotAllowed(t *testing.T) {
 	mux := newMux(t, nil)
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/openbox/kernel/switch/preflight?kernel=sing-box", nil))
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusNotFound {
 		t.Fatalf("code = %d", rec.Code)
 	}
 }
@@ -181,7 +181,7 @@ func TestSwitchEndpoint(t *testing.T) {
 	// GET 不允许。
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/openbox/kernel/switch", nil))
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusNotFound {
 		t.Fatalf("code=%d", rec.Code)
 	}
 }

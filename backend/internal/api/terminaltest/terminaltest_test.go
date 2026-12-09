@@ -82,10 +82,10 @@ func TestNoDepsIsNotCapable(t *testing.T) {
 
 func TestMethods(t *testing.T) {
 	d := fixed(system.TerminalCapability{})
-	if rec := serve(t, d, "POST", "/api/openbox/terminal-test/capability", ""); rec.Code != http.StatusMethodNotAllowed {
+	if rec := serve(t, d, "POST", "/api/openbox/terminal-test/capability", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("capability POST: %d", rec.Code)
 	}
-	if rec := serve(t, d, "GET", "/api/openbox/terminal-test", ""); rec.Code != http.StatusMethodNotAllowed {
+	if rec := serve(t, d, "GET", "/api/openbox/terminal-test", ""); rec.Code != http.StatusNotFound {
 		t.Errorf("terminal-test GET: %d", rec.Code)
 	}
 }

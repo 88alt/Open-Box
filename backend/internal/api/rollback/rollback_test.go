@@ -191,8 +191,8 @@ func TestRollbackNoInit(t *testing.T) {
 func TestRollbackMethods(t *testing.T) {
 	svc := &fakeSvc{}
 	for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
-		if code, _ := post(t, Deps{Services: svc, Kind: system.InitSystemd, CoreService: "x"}, m); code != http.StatusMethodNotAllowed {
-			t.Fatalf("%s 应 405,得到 %d", m, code)
+		if code, _ := post(t, Deps{Services: svc, Kind: system.InitSystemd, CoreService: "x"}, m); code != http.StatusNotFound {
+			t.Fatalf("%s 应 404,得到 %d", m, code)
 		}
 	}
 	if len(svc.calls) != 0 {

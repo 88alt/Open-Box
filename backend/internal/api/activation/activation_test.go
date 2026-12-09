@@ -64,8 +64,8 @@ func TestActivationDefaultsWithoutVersions(t *testing.T) {
 }
 
 func TestActivationRejectsOtherMethods(t *testing.T) {
-	if rec := call(t, Deps{}, http.MethodPatch, "/api/openbox/activation", ""); rec.Code != 405 {
-		t.Errorf("PATCH 应 405: %d", rec.Code)
+	if rec := call(t, Deps{}, http.MethodPatch, "/api/openbox/activation", ""); rec.Code != 404 {
+		t.Errorf("PATCH 应 404: %d", rec.Code)
 	}
 }
 
@@ -79,8 +79,8 @@ func TestTutorialVideosEmptyList(t *testing.T) {
 	if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got.Videos == nil || len(got.Videos) != 0 || got.UpdatedAt != 0 || got.StaleAfterMs != 86400000 {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	if rec := call(t, Deps{}, http.MethodPost, "/api/openbox/tutorial-videos", ""); rec.Code != 405 {
-		t.Errorf("POST 应 405: %d", rec.Code)
+	if rec := call(t, Deps{}, http.MethodPost, "/api/openbox/tutorial-videos", ""); rec.Code != 404 {
+		t.Errorf("POST 应 404: %d", rec.Code)
 	}
 }
 

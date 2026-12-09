@@ -67,7 +67,7 @@ func TestPutErrors(t *testing.T) {
 	if rec := do(&fake{err: errors.New("x")}, http.MethodGet, ""); rec.Code != 500 {
 		t.Errorf("GET 内部错误应 500: %d", rec.Code)
 	}
-	if rec := do(f, http.MethodDelete, ""); rec.Code != 405 {
-		t.Errorf("DELETE 应 405: %d", rec.Code)
+	if rec := do(f, http.MethodDelete, ""); rec.Code != 404 {
+		t.Errorf("DELETE 应 404: %d", rec.Code)
 	}
 }

@@ -88,7 +88,7 @@ func TestRun(t *testing.T) {
 		t.Errorf("坏请求体回 400: %d", rec.Code)
 	}
 	for _, c := range [][2]string{{"POST", "/api/openbox/update/status"}, {"GET", "/api/openbox/update/run"}, {"POST", "/api/openbox/update/check"}} {
-		if rec := do(mux, c[0], c[1], ""); rec.Code != http.StatusMethodNotAllowed {
+		if rec := do(mux, c[0], c[1], ""); rec.Code != http.StatusNotFound {
 			t.Errorf("%v: %d", c, rec.Code)
 		}
 	}

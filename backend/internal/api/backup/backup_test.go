@@ -91,10 +91,10 @@ func TestImportWithoutImporterIs501AndMethods(t *testing.T) {
 	if rec := do(&fake{}, http.MethodPost, "/api/openbox/backup/import?subscriptions=replace"); rec.Code != 501 {
 		t.Fatal(rec.Code, rec.Body)
 	}
-	if rec := do(&fake{}, http.MethodPost, "/api/openbox/backup"); rec.Code != 405 {
+	if rec := do(&fake{}, http.MethodPost, "/api/openbox/backup"); rec.Code != 404 {
 		t.Fatal(rec.Code)
 	}
-	if rec := do(&fake{}, http.MethodGet, "/api/openbox/backup/import"); rec.Code != 405 {
+	if rec := do(&fake{}, http.MethodGet, "/api/openbox/backup/import"); rec.Code != 404 {
 		t.Fatal(rec.Code)
 	}
 }

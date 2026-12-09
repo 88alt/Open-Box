@@ -49,7 +49,8 @@ func call(t *testing.T, mux *http.ServeMux, method, path, body string) (int, map
 	mux.ServeHTTP(rec, req)
 	var m map[string]any
 	if rec.Body.Len() > 0 {
-		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil {
+		// 路由层 404 是纯文本(上游 v0.1.509 同样如此),不是 JSON,不算失败
+		if err := json.Unmarshal(rec.Body.Bytes(), &m); err != nil && !strings.HasPrefix(rec.Body.String(), "404 page not found") {
 			t.Fatalf("%s %s 响应不是 JSON: %q", method, path, rec.Body.String())
 		}
 	}
@@ -125,15 +126,15 @@ func TestErrorStatuses(t *testing.T) {
 		{"缺 enabled", "PATCH", "/api/openbox/content-filter/x", `{}`, 400},
 		{"启停不存在的", "PATCH", "/api/openbox/content-filter/x", `{"enabled":true}`, 404},
 		{"取不存在的文本", "GET", "/api/openbox/content-filter/x/source", "", 404},
-		{"方法不对", "PUT", "/api/openbox/content-filter", "", 405},
-		{"preview 不收 GET", "GET", "/api/openbox/content-filter/preview", "", 405},
+		{"方法不对", "PUT", "/api/openbox/content-filter", "", 404},
+		{"preview 不收 GET", "GET", "/api/openbox/content-filter/preview", "", 404},
 	}
 	for _, c := range cases {
 		code, m := call(t, mux, c.method, c.path, c.body)
 		if code != c.want {
 			t.Errorf("%s: 得到 %d %v,期望 %d", c.name, code, m, c.want)
 		}
-		if c.want >= 400 && c.want != 405 && m["error"] == nil {
+		if c.want >= 400 && c.want != 404 && m["error"] == nil {
 			t.Errorf("%s: 错误响应要带 error 字段: %v", c.name, m)
 		}
 	}

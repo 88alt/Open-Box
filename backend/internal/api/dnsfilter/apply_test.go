@@ -86,8 +86,8 @@ func TestApplyBadRequestAndUnavailable(t *testing.T) {
 	Register(mux, Deps{Profiles: &fakeProfiles{p: map[string]any{}}, Filter: f})
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/openbox/dns-filter/apply", nil))
-	if rec.Code != 405 {
-		t.Errorf("GET apply 应 405: %d", rec.Code)
+	if rec.Code != 404 {
+		t.Errorf("GET apply 应 404: %d", rec.Code)
 	}
 }
 

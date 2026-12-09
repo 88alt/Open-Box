@@ -91,7 +91,7 @@ func TestErrors(t *testing.T) {
 		{"输入有问题", &fake{err: &routetest.InputError{Msg: "请填写要测试的域名或 IP"}}, http.MethodPost, `{}`, 400, "请填写"},
 		{"不是 JSON", &fake{}, http.MethodPost, `不是json`, 400, ""},
 		{"其它错误", &fake{err: errors.New("boom")}, http.MethodPost, `{"target":"a.com"}`, 500, "boom"},
-		{"只收 POST", &fake{}, http.MethodGet, ``, 405, ""},
+		{"只收 POST", &fake{}, http.MethodGet, ``, 404, ""},
 	} {
 		rec := do(t, c.f, c.method, c.body)
 		if rec.Code != c.code {

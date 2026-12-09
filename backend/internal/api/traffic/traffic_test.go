@@ -102,19 +102,27 @@ func TestBadRequests(t *testing.T) {
 	d := Deps{Source: newReal(t)}
 	for _, u := range []string{
 		"/api/openbox/traffic/month?month=2026-13",
-		"/api/openbox/traffic/day",
 		"/api/openbox/traffic/day?day=abc",
-		"/api/openbox/traffic/day?day=2026-10-28&limit=x",
-		"/api/openbox/traffic/day?day=2026-10-28&limit=99999",
 		"/api/openbox/traffic/day?day=2026-10-28&hour=x",
 		"/api/openbox/traffic/day?day=2026-10-28&hour=24",
 		"/api/openbox/traffic/drill?day=2026-10-28&kind=host&key=a.com&by=host",
 		"/api/openbox/traffic/drill?day=2026-10-28&kind=host&by=client",
-		"/api/openbox/traffic/drill?kind=host&key=a.com&by=client",
 	} {
 		rec := get(d, "GET", u)
-		if rec.Code != 400 || !strings.Contains(rec.Body.String(), `"error"`) {
+		// 上游 v0.1.509 的流量接口参数错误是纯 {"message":"英文"} 的 400
+		if rec.Code != 400 || !strings.Contains(rec.Body.String(), `"message"`) {
 			t.Errorf("%s: %d %s", u, rec.Code, rec.Body.String())
+		}
+	}
+	// 缺省 day = 今天;limit 非法值按缺省处理(上游 Number(x)||500 的语义),都不是错误
+	for _, u := range []string{
+		"/api/openbox/traffic/day",
+		"/api/openbox/traffic/day?day=2026-10-28&limit=x",
+		"/api/openbox/traffic/day?day=2026-10-28&limit=99999",
+		"/api/openbox/traffic/drill?kind=host&key=a.com&by=client",
+	} {
+		if rec := get(d, "GET", u); rec.Code != 200 {
+			t.Errorf("%s 应 200: %d %s", u, rec.Code, rec.Body.String())
 		}
 	}
 }
@@ -134,7 +142,7 @@ func TestOtherCases(t *testing.T) {
 	}
 	for _, p := range []string{"month", "day", "drill", "usage"} {
 		for _, m := range []string{http.MethodPost, http.MethodPut, http.MethodDelete} {
-			if rec := get(Deps{Source: newReal(t)}, m, "/api/openbox/traffic/"+p); rec.Code != http.StatusMethodNotAllowed {
+			if rec := get(Deps{Source: newReal(t)}, m, "/api/openbox/traffic/"+p); rec.Code != http.StatusNotFound {
 				t.Errorf("%s %s: %d", m, p, rec.Code)
 			}
 		}

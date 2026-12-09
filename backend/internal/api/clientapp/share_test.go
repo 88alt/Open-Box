@@ -80,12 +80,22 @@ func TestShareCodesErrors(t *testing.T) {
 		"links 不是对象":   `{"links":[1]}`,
 		"值不是字符串":       `{"links":{"a":5}}`,
 	} {
-		if rec := post(Deps{Share: f}, body); rec.Code != 400 {
+		rec := post(Deps{Share: f}, body)
+		// 上游 v0.1.509 对这些一律回 400 {"error":"links required"},不区分原因
+		if rec.Code != 400 || strings.TrimSpace(rec.Body.String()) != `{"error":"links required"}` {
 			t.Errorf("%s: %d %s", name, rec.Code, rec.Body)
 		}
 	}
 	if f.gotLinks != nil {
 		t.Error("请求体不合格不该碰服务层")
+	}
+	// 请求体超过 64 KiB 也是 400 links required(实测 .5:65563 字节 400、60027 字节 200),不是 413
+	big := `{"links":{"a":"ss://` + strings.Repeat("x", 65536) + `"}}`
+	if rec := post(Deps{Share: f}, big); rec.Code != 400 || !strings.Contains(rec.Body.String(), "links required") {
+		t.Errorf("超大请求体: %d %s", rec.Code, rec.Body)
+	}
+	if f.gotLinks != nil {
+		t.Error("超大请求体不该碰服务层")
 	}
 	if rec := post(Deps{Share: &fakeShare{err: &clientapp.InputError{Msg: "一次最多 64 台服务器"}}}, `{"links":{}}`); rec.Code != 400 || !strings.Contains(rec.Body.String(), "最多 64") {
 		t.Errorf("输入错误: %d %s", rec.Code, rec.Body)
@@ -96,14 +106,8 @@ func TestShareCodesErrors(t *testing.T) {
 	if rec := post(Deps{}, `{"links":{}}`); rec.Code != 503 {
 		t.Errorf("没接服务: %d", rec.Code)
 	}
-	if rec := callPath(t, Deps{Share: f}, http.MethodGet, "/api/openbox/client-app/share-codes", ""); rec.Code != 405 {
+	if rec := callPath(t, Deps{Share: f}, http.MethodGet, "/api/openbox/client-app/share-codes", ""); rec.Code != 404 {
 		t.Errorf("GET: %d", rec.Code)
-	}
-	// 请求体超过上限:413 或 400,不能走到服务层
-	big := `{"links":{"a":"` + strings.Repeat("x", maxShareCodesBody) + `"}}`
-	f2 := &fakeShare{}
-	if rec := post(Deps{Share: f2}, big); rec.Code < 400 || rec.Code >= 500 || f2.gotLinks != nil {
-		t.Errorf("超大请求体: %d", rec.Code)
 	}
 }
 
@@ -151,8 +155,8 @@ func TestShareRotateErrors(t *testing.T) {
 		code int
 		want string
 	}{
-		{"服务器不存在", clientapp.ErrServerNotFound, 404, "没有这台共享服务器"},
-		{"包了一层的不存在", fmt.Errorf("x: %w", clientapp.ErrServerNotFound), 404, "没有这台共享服务器"},
+		{"服务器不存在", clientapp.ErrServerNotFound, 404, "not found"},
+		{"包了一层的不存在", fmt.Errorf("x: %w", clientapp.ErrServerNotFound), 404, "not found"},
 		{"没接档案修改", clientapp.ErrUnavailable, 503, "不可用"},
 		{"别的服务器不合格", ie, 400, "第 2 台服务器"},
 		{"内部错误", errors.New("磁盘满了"), 500, "更换配对码失败"},
@@ -169,7 +173,7 @@ func TestShareRotateErrors(t *testing.T) {
 		t.Errorf("没接服务: %d", rec.Code)
 	}
 	f := &fakeShare{}
-	if rec := callPath(t, Deps{Share: f}, http.MethodGet, path, ""); rec.Code != 405 || len(f.gotRotate) != 0 {
+	if rec := callPath(t, Deps{Share: f}, http.MethodGet, path, ""); rec.Code != 404 || len(f.gotRotate) != 0 {
 		t.Errorf("GET: %d", rec.Code)
 	}
 	// 别的子路径回 JSON 404,不落到前端页面,也不碰服务层
@@ -180,7 +184,8 @@ func TestShareRotateErrors(t *testing.T) {
 		"/api/openbox/client-app/share-codes/",
 	} {
 		rec := callPath(t, Deps{Share: f}, http.MethodPost, p, "")
-		if rec.Code != 404 || !strings.Contains(rec.Body.String(), `"error"`) || strings.Contains(rec.Body.String(), "<html") {
+		// 路由层 404 与上游 v0.1.509 一致:纯文本 "404 page not found"
+		if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
 			t.Errorf("%s: %d %s", p, rec.Code, rec.Body)
 		}
 	}
@@ -247,7 +252,7 @@ func TestShareGetErrors(t *testing.T) {
 	for _, c := range []struct {
 		method, path string
 		code         int
-	}{{http.MethodGet, "/client/v1/share", 503}, {http.MethodPost, "/client/v1/share", 405}} {
+	}{{http.MethodGet, "/client/v1/share", 503}, {http.MethodPost, "/client/v1/share", 404}} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(c.method, c.path, nil))
 		if rec.Code != c.code {

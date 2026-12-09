@@ -682,6 +682,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	srv := server.New(server.Options{
 		Logger:     log,
 		Version:    version,
+		DBPath:     filepath.Join(cfg.DataDir, "openbox.sqlite"),
 		Middleware: []server.Middleware{authapi.Require(authMgr)},
 	})
 	authapi.Register(srv.Mux(), authapi.Deps{Auth: authMgr, Log: log})
@@ -1853,12 +1854,26 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 
 	// 站点延迟(概览页):请求经内核的面板入站走一遍路由,从内核连接列表认出线路;历史单独存 site-latency-history,不和节点历史混
-	sitelatencyapi.Register(srv.Mux(), sitelatencyapi.Deps{Service: &sitelatency.Service{
-		Hist: &latencyhistory.Service{Store: st, File: "site-latency-history"},
-		Snapshot: func(ctx context.Context) (singbox.KernelSnapshot, error) {
-			return kctl.Connections(ctx)
+	// GET 用面板设置里的「测试站点」;clientAppSvc 在下面才建,所以这里通过闭包取(建好之前为空,用上游默认四个)
+	var clientTestSites func(ctx context.Context) []clientapp.TestSite
+	sitelatencyapi.Register(srv.Mux(), sitelatencyapi.Deps{
+		Service: &sitelatency.Service{
+			Hist: &latencyhistory.Service{Store: st, File: "site-latency-history"},
+			Snapshot: func(ctx context.Context) (singbox.KernelSnapshot, error) {
+				return kctl.Connections(ctx)
+			},
 		},
-	}})
+		Sites: func(ctx context.Context) []sitelatency.Site {
+			if clientTestSites == nil {
+				return nil
+			}
+			out := make([]sitelatency.Site, 0, len(clientTestSites(ctx)))
+			for _, s := range clientTestSites(ctx) {
+				out = append(out, sitelatency.Site{ID: s.ID, URL: s.URL})
+			}
+			return out
+		},
+	})
 
 	// 真实路由测试(做了 DNS 判定、经内核 DNS 入站的解析、真实访问和线路;还没做的见 STATUS.md):经内核的面板入站访问一次,从连接列表认出命中的规则和线路;
 	// 探测前让内核丢掉 DNS 缓存(只是让缓存失效)
@@ -2433,6 +2448,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return info.Running, err
 		},
 	}
+	// 站点延迟 GET 用面板设置里的「测试站点」,与客户端页 / App 的 regions 用同一份
+	clientTestSites = clientAppSvc.TestSites
 	clientappapi.Register(srv.Mux(), clientappapi.Deps{Service: clientAppSvc, Config: clientAppSvc, File: clientAppSvc, Pair: clientAppSvc, Share: clientAppSvc, Egress: clientAppSvc})
 
 	contentfilterapi.Register(srv.Mux(), contentfilterapi.Deps{Service: contentFilterSvc})
@@ -2459,6 +2476,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}})
 
 	// 前端静态文件与前端路由回落;最后挂,/api 下的路径由各接口分组优先处理
+	//
+	// /api 精确路径单独挂前端入口页:上游 v0.1.509 实测 GET/POST /api 都是 200 + index.html
+	// (静态回落挂在路由之前),而 /api/ 子树仍是纯文本 404(见 server.New)。不挂这个的话
+	// ServeMux 会因为存在 "/api/" 而把 /api 301 到 /api/,与上游不一致。
+	srv.Mux().Handle("/api", server.SPAHandler(cfg.WebDir))
 	srv.Mux().Handle("/", server.StaticHandler(cfg.WebDir))
 
 	// 再加一项:在线换出站(不重启内核)。起来先对一轮账 —— 面板停着时改过的、上次没换进去的,

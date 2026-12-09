@@ -108,8 +108,8 @@ func TestSettingsLimitsAndBadInput(t *testing.T) {
 	if code, _ := call(h, "PUT", "/api/storage", huge); code != 413 {
 		t.Fatalf("请求体过大应 413: %d", code)
 	}
-	if code, _ := call(h, "POST", "/api/storage", `{}`); code != 405 {
-		t.Fatalf("POST 应 405: %d", code)
+	if code, _ := call(h, "POST", "/api/storage", `{}`); code != 404 {
+		t.Fatalf("POST 应 404: %d", code)
 	}
 }
 

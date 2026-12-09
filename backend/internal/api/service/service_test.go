@@ -134,7 +134,7 @@ func TestActionErrors(t *testing.T) {
 	}
 	// 只接受 POST
 	rec = do(setup(f, system.InitSystemd), http.MethodGet, "/api/openbox/service/core/start")
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusNotFound {
 		t.Fatalf("%d", rec.Code)
 	}
 }

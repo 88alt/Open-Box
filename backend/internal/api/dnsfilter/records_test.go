@@ -139,7 +139,7 @@ func TestRecordsSummaryMethods(t *testing.T) {
 	for _, p := range []string{"/api/openbox/dns-filter/records", "/api/openbox/dns-filter/summary"} {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, p, nil))
-		if rec.Code != http.StatusMethodNotAllowed {
+		if rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", p, rec.Code)
 		}
 	}

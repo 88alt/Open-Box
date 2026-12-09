@@ -28,7 +28,7 @@ func TestGetAndMethods(t *testing.T) {
 	}
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/openbox/diagnostics", nil))
-	if rec.Code != 405 {
-		t.Errorf("POST 应 405: %d", rec.Code)
+	if rec.Code != 404 {
+		t.Errorf("POST 应 404: %d", rec.Code)
 	}
 }

@@ -94,8 +94,8 @@ func TestErrorMapping(t *testing.T) {
 		{http.MethodPost, "/api/openbox/latency-history"}, {http.MethodGet, "/api/openbox/latency-history/samples"},
 		{http.MethodGet, "/api/openbox/latency-history/sync"}, {http.MethodPost, "/api/openbox/latency-history/version"},
 	} {
-		if rec := do(f, c.m, c.p, ""); rec.Code != 405 {
-			t.Errorf("%s %s 应 405: %d", c.m, c.p, rec.Code)
+		if rec := do(f, c.m, c.p, ""); rec.Code != 404 {
+			t.Errorf("%s %s 应 404: %d", c.m, c.p, rec.Code)
 		}
 	}
 }

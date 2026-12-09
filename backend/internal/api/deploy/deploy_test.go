@@ -103,11 +103,11 @@ func TestState(t *testing.T) {
 
 func TestMethods(t *testing.T) {
 	f := &fake{}
-	if rec := do(t, f, http.MethodGet, "/api/openbox/deploy"); rec.Code != 405 {
-		t.Errorf("GET /deploy 应该 405: %d", rec.Code)
+	if rec := do(t, f, http.MethodGet, "/api/openbox/deploy"); rec.Code != 404 {
+		t.Errorf("GET /deploy 应该 404: %d", rec.Code)
 	}
-	if rec := do(t, f, http.MethodPost, "/api/openbox/deploy/state"); rec.Code != 405 {
-		t.Errorf("POST /deploy/state 应该 405: %d", rec.Code)
+	if rec := do(t, f, http.MethodPost, "/api/openbox/deploy/state"); rec.Code != 404 {
+		t.Errorf("POST /deploy/state 应该 404: %d", rec.Code)
 	}
 	if f.called != 0 {
 		t.Error("方法不对不能触发部署")

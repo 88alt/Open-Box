@@ -453,10 +453,10 @@ func TestLoginAndMethods(t *testing.T) {
 	if code, m := e.do("POST", "/api/openbox/subscriptions/login", map[string]any{"url": "https://x", "username": "u", "password": "p"}); code != 400 || m["error"] == nil {
 		t.Fatal(code, m)
 	}
-	if code, _ := e.do("GET", "/api/openbox/subscriptions/preview", nil); code != 405 {
+	if code, _ := e.do("GET", "/api/openbox/subscriptions/preview", nil); code != 404 {
 		t.Fatal(code)
 	}
-	if code, _ := e.do("PUT", "/api/openbox/subscriptions", "{}"); code != 405 {
+	if code, _ := e.do("PUT", "/api/openbox/subscriptions", "{}"); code != 404 {
 		t.Fatal(code)
 	}
 }
@@ -692,8 +692,8 @@ func TestNodeShareBadInput(t *testing.T) {
 	if code, _ := e.do("POST", path, map[string]any{"loginId": "x", "originalTag": "A"}); code != 400 {
 		t.Errorf("登录来源应 400,得到 %d", code)
 	}
-	if code, _ := e.do("GET", path, nil); code != 405 {
-		t.Errorf("GET 应 405,得到 %d", code)
+	if code, _ := e.do("GET", path, nil); code != 404 {
+		t.Errorf("GET 应 404,得到 %d", code)
 	}
 	// 订阅拉取失败 → 502
 	e.fail = &sub.FetchError{Msg: "连不上"}

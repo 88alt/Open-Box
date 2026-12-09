@@ -118,7 +118,7 @@ func TestSubresourceErrors(t *testing.T) {
 	Register(mux, Deps{Pair: &fakePair{}})
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/client/v1/r1/config/tok1/background", nil))
-	if rec.Code != http.StatusMethodNotAllowed {
+	if rec.Code != http.StatusNotFound {
 		t.Errorf("POST: %d", rec.Code)
 	}
 }

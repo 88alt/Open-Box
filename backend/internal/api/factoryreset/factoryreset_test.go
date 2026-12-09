@@ -85,8 +85,8 @@ func TestOnlyPost(t *testing.T) {
 	for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
 		f := &fakeService{}
 		rec := do(t, f, m)
-		if rec.Code != http.StatusMethodNotAllowed || f.calls != 0 {
-			t.Errorf("%s 应 405 且不执行: %d calls=%d", m, rec.Code, f.calls)
+		if rec.Code != http.StatusNotFound || f.calls != 0 {
+			t.Errorf("%s 应 404 且不执行: %d calls=%d", m, rec.Code, f.calls)
 		}
 	}
 }

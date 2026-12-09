@@ -54,7 +54,7 @@ func TestWAN(t *testing.T) {
 
 func TestWANMethodNotAllowed(t *testing.T) {
 	for _, m := range []string{http.MethodPost, http.MethodPut, http.MethodDelete} {
-		if rec := call(Deps{}, m); rec.Code != http.StatusMethodNotAllowed {
+		if rec := call(Deps{}, m); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}
@@ -131,7 +131,7 @@ func TestRegionDetect(t *testing.T) {
 		t.Fatalf("%d", rec.Code)
 	}
 	for _, m := range []string{http.MethodPut, http.MethodDelete} {
-		if rec := callPath(Deps{Detector: f}, m, "/api/openbox/dns/region-detect"); rec.Code != http.StatusMethodNotAllowed {
+		if rec := callPath(Deps{Detector: f}, m, "/api/openbox/dns/region-detect"); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}
@@ -161,7 +161,7 @@ func TestFlushCache(t *testing.T) {
 	}
 	// 清缓存会动系统,只接受 POST
 	for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
-		if rec := callPath(Deps{Flush: func(context.Context) dnscache.Result { return dnscache.Result{Kernel: true} }}, m, "/api/openbox/dns/flush-cache"); rec.Code != http.StatusMethodNotAllowed {
+		if rec := callPath(Deps{Flush: func(context.Context) dnscache.Result { return dnscache.Result{Kernel: true} }}, m, "/api/openbox/dns/flush-cache"); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}
@@ -233,7 +233,7 @@ func TestUpstreamTest(t *testing.T) {
 		t.Errorf("坏 JSON: %d", rec.Code)
 	}
 	for _, m := range []string{http.MethodGet, http.MethodPut, http.MethodDelete} {
-		if rec := callPath(Deps{Test: ok}, m, "/api/openbox/dns/upstream-test"); rec.Code != http.StatusMethodNotAllowed {
+		if rec := callPath(Deps{Test: ok}, m, "/api/openbox/dns/upstream-test"); rec.Code != http.StatusNotFound {
 			t.Errorf("%s: %d", m, rec.Code)
 		}
 	}

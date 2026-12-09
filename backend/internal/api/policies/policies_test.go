@@ -146,7 +146,7 @@ func TestLimitClampingAndMethod(t *testing.T) {
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/openbox/policies/entries?name=p", nil))
-	if rec.Code != http.StatusMethodNotAllowed {
-		t.Errorf("POST 应返回 405,得到 %d", rec.Code)
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("POST 应返回 404,得到 %d", rec.Code)
 	}
 }

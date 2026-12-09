@@ -178,7 +178,10 @@ func (h *Handler) handler(prefix string, ws bool) http.Handler {
 				if errors.Is(err, r.Context().Err()) && r.Context().Err() != nil {
 					return // 浏览器自己走了
 				}
-				badGateway(w, "内核控制接口连不上(内核没在运行?)")
+				// 与上游 v0.1.509 一致:502 的 message 是底层错误原文。
+				// 实测 .5 把调试头指到死端口时回 {"message":"Get \"http://127.0.0.1:1/version\": dial tcp ...: connect: connection refused"};
+				// v0.1.462 的明文是 t.status(502).json({message:l.message}),同样是原始错误。
+				badGateway(w, err.Error())
 			},
 		}
 		p.ServeHTTP(w, r)

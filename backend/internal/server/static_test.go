@@ -43,12 +43,14 @@ func TestStaticServing(t *testing.T) {
 		{"带哈希资源长缓存", "GET", "/assets/app-abc123.js", 200, "console.log", "public, max-age=31536000, immutable"},
 		{"根目录文件", "GET", "/favicon.svg", 200, "<svg/>", "no-cache"},
 		{"前端路由回落", "GET", "/dashboard/nodes", 200, "INDEX", "no-cache"},
-		{"缺失资源 404", "GET", "/assets/missing.js", 404, "", ""},
-		{"缺失带扩展名 404", "GET", "/nope.png", 404, "", ""},
+		// 上游 v0.1.509 实测:缺失的带扩展名资源也回 index.html(462 是 404,按口径对齐 509)
+		{"缺失资源回落", "GET", "/assets/missing.js", 200, "INDEX", "no-cache"},
+		{"缺失带扩展名回落", "GET", "/nope.png", 200, "INDEX", "no-cache"},
 		{"目录回落 index", "GET", "/assets", 200, "INDEX", "no-cache"},
 		{"路径穿越被规整", "GET", "/../../etc/passwd", 200, "INDEX", "no-cache"},
 		{"HEAD", "HEAD", "/", 200, "", "no-cache"},
-		{"POST 不允许", "POST", "/", 405, "", ""},
+		// 非 GET 也是入口页(509 实测 POST / → 200 index.html)
+		{"POST 回落", "POST", "/", 200, "INDEX", "no-cache"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -80,9 +82,9 @@ func TestStaticMountedBesideAPI(t *testing.T) {
 	if rec := get(s.Handler(), "GET", "/some/route"); rec.Code != 200 || !strings.Contains(rec.Body.String(), "INDEX") {
 		t.Fatalf("%d", rec.Code)
 	}
-	// /api 下的未知路径必须仍是 JSON 404,不能被回落成 index.html
+	// /api 下的未知路径必须仍是 404 纯文本,不能被回落成 index.html
 	rec := get(s.Handler(), "GET", "/api/unknown")
-	if rec.Code != 404 || !strings.Contains(rec.Body.String(), `"error"`) {
+	if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }
