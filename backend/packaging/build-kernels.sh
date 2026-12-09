@@ -274,7 +274,22 @@ INFOEOF
 }
 
 build_singbox() {
-  if reuse_kernel sing-box; then return 0; fi
+  if reuse_kernel sing-box; then
+    # 复用的必然是**目标架构**的产物。而规则库那一步(build-geodata.sh)要拿一个
+    # 「本机能跑」的 sing-box 去跑 `rule-set compile`:
+    #   - amd64 任务:x86 runner 直接跑得动那份 amd64 二进制,不需要源码;
+    #   - arm64 任务:那份 arm64 二进制在 x86 runner 上 exec format error,脚本会退到
+    #     「用内核源码现编一个本机的」——可缓存命中时源码根本没解包,于是直接 die
+    #     「找不到可执行的 sing-box,也没有可用的内核源码」。
+    # 表现就是同一份代码 amd64 绿、arm64 红,唯一差异是「这份二进制能不能在这台机器上执行」。
+    # 所以这里试跑一次(不是看权限位),跑不了就把源码解出来:只解包、不编译,
+    # 把「编一个本机版」留给规则库那一步(它编一次就缓存到 geodata 缓存目录里复用)。
+    if ! "$OUT/sing-box" version >/dev/null 2>&1; then
+      info "复用的 sing-box($ARCH)在这台机器上跑不了,解一份源码给规则库编译用"
+      prepare_singbox_tree
+    fi
+    return 0
+  fi
   [ -n "${SINGBOX_BUILD_TAGS:-}" ] || die "versions.env 里没写 SINGBOX_BUILD_TAGS"
   prepare_singbox_tree
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"

@@ -285,6 +285,26 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
 
 
 
+**发布流水线的 arm64 规则库编译**(Release (backend) #48,`c12ffce`):Package (amd64) 绿、Package (arm64) 红,
+失败在 `Build package` 的最后一句「找不到可执行的 sing-box,也没有可用的内核源码」。链路是这样:
+1. arm64 任务命中内核二进制缓存(`sing-box-<指纹>`,指纹含 arch,所以复用的是 arm64 ELF),`reuse_kernel`
+   直接拷走、**不解源码**;
+2. 规则库那一步要跑 `sing-box rule-set compile`,需要一个**本机能执行**的 sing-box。x86 runner 跑不了
+   arm64 二进制,脚本按设计退回「用内核源码现编一个本机的」;
+3. 可源码根本没解包 → 两个来源同时为空 → die。amd64 之所以绿,只是那份二进制在 runner 上直接能跑。
+
+修两处:
+- `backend/packaging/build-kernels.sh`:`reuse_kernel sing-box` 命中后试跑一次 `$OUT/sing-box version`
+  (不是看权限位),跑不了就 `prepare_singbox_tree` —— **只解包不编译**,把「编本机版」留给规则库那步。
+- `backend/packaging/build-geodata.sh`:把「找可执行 sing-box / 编本机版」整段从「取源码」之前挪到
+  **geodata 缓存判断之后**。缓存命中时(`REF` 相同、`.srs` ≥1000 份)本来就不需要 sing-box,
+  原来却先 die 在找内核上,多了一层没必要的失败面。
+
+本地实测(Windows/amd64 上跑 arm64 目标,等价于 CI 的交叉场景):第一次 `build-kernels.sh arm64 … sing-box`
+19s 命中复用并打出「复用的 sing-box(arm64)在这台机器上跑不了,解一份源码给规则库编译用」;
+随后 `build-geodata.sh arm64 … geosite-cn` 50s 走「改用内核源码 source-bundle 编一个本机的」,
+产出 `geosite-cn.srs`(434275 字节,`SRS` 头自检通过)。指纹与 CI 一致(arm64 `11737994019a9626`)。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

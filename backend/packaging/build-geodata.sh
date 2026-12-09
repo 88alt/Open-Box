@@ -69,87 +69,6 @@ rmdir_safe() {
   ( cd "$(dirname -- "$1")" && rm -rf "$(basename -- "$1")" ) 2>/dev/null || true
 }
 
-# 找一个「能在这台机器上跑」的 sing-box 来编译规则集。
-#
-# 为什么不能直接用 $BIN_DIR/sing-box:build-kernels.sh 是按目标架构编的
-# (CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH),arm64 任务里那份是 arm64 二进制,
-# 而 CI runner 是 x86_64 —— 直接执行会 exec format error。之前这里只看文件在不在、
-# 可不可执行(-x),arm64 打包就会在这里挂掉。
-#
-# 所以按「能用」排序试:显式指定的 → 目标架构那份 → PATH 里的 → 从内核源码 go run。
-# 逐个真的跑一次 `version` 确认能执行,不只是看权限位。
-SB=""
-SB_MODE=""
-try_bin() {
-  [ -n "$1" ] && [ -f "$1" ] || return 1
-  # 只跑个无害的子命令探测;不能执行(exec format error)、缺动态库等都返回非 0
-  "$1" version >/dev/null 2>&1 || return 1
-  SB=$1
-  return 0
-}
-for c in "${SINGBOX_BIN:-}" "${BIN_DIR:+$BIN_DIR/sing-box}" "$(command -v sing-box 2>/dev/null || true)"; do
-  try_bin "$c" && { SB_MODE=bin; break; }
-done
-
-# 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用内核源码现编一个本机的。
-# build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<源码包顶层目录>
-# ——那层顶层目录是 versions.env 的 SINGBOX_SOURCE_TOP(source-bundle);
-# 注意中间还有一层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
-# 就是 Release #5 上 Package (arm64) 变红的原因。
-# build-package.sh 的顺序是「先编内核、再编规则库」,所以走到这里源码一定已经解开了。
-if [ -z "$SB" ]; then
-  SRC_DIR=""
-  _sb_top=${SINGBOX_SOURCE_TOP:-source-bundle}
-  for d in \
-    "$KERNEL_CACHE"/*/src/"$_sb_top" \
-    "$KERNEL_CACHE"/src/"$_sb_top" \
-    "$KERNEL_CACHE"/*/src/*; do
-    # 认准「有 go.mod 且带 cmd/sing-box」的目录,不靠名字猜
-    [ -d "$d" ] && [ -f "$d/go.mod" ] && [ -d "$d/cmd/sing-box" ] && { SRC_DIR=$d; break; }
-  done
-  if [ -n "$SRC_DIR" ] && command -v go >/dev/null 2>&1; then
-    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box 是 $ARCH 的),改用内核源码 $(basename "$SRC_DIR") 编一个本机的来编规则集"
-    SB_MODE=gorun
-    SB_SRC=$SRC_DIR
-  fi
-fi
-[ -n "$SB" ] || [ -n "$SB_MODE" ] || die "找不到能执行的 sing-box,也没有可用的内核源码。
-     编规则集要跑 \`sing-box rule-set compile\`。给 SINGBOX_BIN 指定一个本机能跑的二进制,
-     或先用 build-kernels.sh 把内核源码解到 $KERNEL_CACHE 下。"
-
-# 统一成一个「调用 sing-box」的函数,两种模式都走它
-sb_run() {
-  if [ "$SB_MODE" = gorun ]; then
-    ( cd "$SB_SRC" && go run ./cmd/sing-box "$@" )
-  else
-    "$SB" "$@"
-  fi
-}
-
-# gorun 模式下先编一个本机的静态二进制再用,别每个分类都 go run 一次
-# (go run 每次都要判断缓存,编两个分类就多等两轮;而且报错信息会被 go 的编译输出淹没)。
-# 编不出来就算了,退回 go run——能编规则集才是目的。
-if [ "$SB_MODE" = gorun ]; then
-  mkdir -p "$CACHE"
-  LOCAL_SB="$CACHE/sing-box-local"
-  if [ -x "$LOCAL_SB" ]; then
-    SB=$LOCAL_SB; SB_MODE=bin
-  else
-    info "编一个本机的 sing-box 用于编规则集(一次,之后复用)"
-    # 不带源码包那串 DEFAULT_BUILD_TAGS_OTHERS:那是给「随包内核」用的完整功能集,
-    # 里面的 tfogo_checklinkname0 只是校验用的 linkname 开关,在某些 Go 版本上直接
-    # 链接失败(invalid reference to net.(*netFD).init,本机实测)。
-    # 这里只要 `rule-set compile` 能跑,默认标签足够,编得也快得多。
-    if ( cd "$SB_SRC" && CGO_ENABLED=0 go build -trimpath \
-           -ldflags "-s -w" -o "$LOCAL_SB" ./cmd/sing-box ) 2>/dev/null \
-       && [ -x "$LOCAL_SB" ]; then
-      SB=$LOCAL_SB; SB_MODE=bin
-      info "用 $LOCAL_SB"
-    else
-      info "本机编译失败,退回 go run(会慢一些)"
-    fi
-  fi
-fi
 
 # 源码缓存:与 build-kernels.sh 同一目录约定,重复构建不重下
 # (缓存目录已在上文定义,这里不必重复)
@@ -309,6 +228,89 @@ if [ -n "${OPENBOX_GEODATA_OUT_CACHE:-}" ] && [ "${OPENBOX_GEODATA_FORCE:-0}" !=
       if [ -f "$HIT/LICENSE" ]; then cp "$HIT/LICENSE" "$OUT_DIR/LICENSE"; fi
       info "完成:$OUT_DIR(缓存)"
       exit 0
+    fi
+  fi
+fi
+
+
+# 找一个「能在这台机器上跑」的 sing-box 来编译规则集。
+#
+# 为什么不能直接用 $BIN_DIR/sing-box:build-kernels.sh 是按目标架构编的
+# (CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH),arm64 任务里那份是 arm64 二进制,
+# 而 CI runner 是 x86_64 —— 直接执行会 exec format error。之前这里只看文件在不在、
+# 可不可执行(-x),arm64 打包就会在这里挂掉。
+#
+# 所以按「能用」排序试:显式指定的 → 目标架构那份 → PATH 里的 → 从内核源码 go run。
+# 逐个真的跑一次 `version` 确认能执行,不只是看权限位。
+SB=""
+SB_MODE=""
+try_bin() {
+  [ -n "$1" ] && [ -f "$1" ] || return 1
+  # 只跑个无害的子命令探测;不能执行(exec format error)、缺动态库等都返回非 0
+  "$1" version >/dev/null 2>&1 || return 1
+  SB=$1
+  return 0
+}
+for c in "${SINGBOX_BIN:-}" "${BIN_DIR:+$BIN_DIR/sing-box}" "$(command -v sing-box 2>/dev/null || true)"; do
+  try_bin "$c" && { SB_MODE=bin; break; }
+done
+
+# 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用内核源码现编一个本机的。
+# build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<源码包顶层目录>
+# ——那层顶层目录是 versions.env 的 SINGBOX_SOURCE_TOP(source-bundle);
+# 注意中间还有一层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
+# 就是 Release #5 上 Package (arm64) 变红的原因。
+# build-package.sh 的顺序是「先编内核、再编规则库」,所以走到这里源码一定已经解开了。
+if [ -z "$SB" ]; then
+  SRC_DIR=""
+  _sb_top=${SINGBOX_SOURCE_TOP:-source-bundle}
+  for d in \
+    "$KERNEL_CACHE"/*/src/"$_sb_top" \
+    "$KERNEL_CACHE"/src/"$_sb_top" \
+    "$KERNEL_CACHE"/*/src/*; do
+    # 认准「有 go.mod 且带 cmd/sing-box」的目录,不靠名字猜
+    [ -d "$d" ] && [ -f "$d/go.mod" ] && [ -d "$d/cmd/sing-box" ] && { SRC_DIR=$d; break; }
+  done
+  if [ -n "$SRC_DIR" ] && command -v go >/dev/null 2>&1; then
+    info "目标内核在这台机器上跑不了($BIN_DIR/sing-box 是 $ARCH 的),改用内核源码 $(basename "$SRC_DIR") 编一个本机的来编规则集"
+    SB_MODE=gorun
+    SB_SRC=$SRC_DIR
+  fi
+fi
+[ -n "$SB" ] || [ -n "$SB_MODE" ] || die "找不到能执行的 sing-box,也没有可用的内核源码。
+     编规则集要跑 \`sing-box rule-set compile\`。给 SINGBOX_BIN 指定一个本机能跑的二进制,
+     或先用 build-kernels.sh 把内核源码解到 $KERNEL_CACHE 下。"
+
+# 统一成一个「调用 sing-box」的函数,两种模式都走它
+sb_run() {
+  if [ "$SB_MODE" = gorun ]; then
+    ( cd "$SB_SRC" && go run ./cmd/sing-box "$@" )
+  else
+    "$SB" "$@"
+  fi
+}
+
+# gorun 模式下先编一个本机的静态二进制再用,别每个分类都 go run 一次
+# (go run 每次都要判断缓存,编两个分类就多等两轮;而且报错信息会被 go 的编译输出淹没)。
+# 编不出来就算了,退回 go run——能编规则集才是目的。
+if [ "$SB_MODE" = gorun ]; then
+  mkdir -p "$CACHE"
+  LOCAL_SB="$CACHE/sing-box-local"
+  if [ -x "$LOCAL_SB" ]; then
+    SB=$LOCAL_SB; SB_MODE=bin
+  else
+    info "编一个本机的 sing-box 用于编规则集(一次,之后复用)"
+    # 不带源码包那串 DEFAULT_BUILD_TAGS_OTHERS:那是给「随包内核」用的完整功能集,
+    # 里面的 tfogo_checklinkname0 只是校验用的 linkname 开关,在某些 Go 版本上直接
+    # 链接失败(invalid reference to net.(*netFD).init,本机实测)。
+    # 这里只要 `rule-set compile` 能跑,默认标签足够,编得也快得多。
+    if ( cd "$SB_SRC" && CGO_ENABLED=0 go build -trimpath \
+           -ldflags "-s -w" -o "$LOCAL_SB" ./cmd/sing-box ) 2>/dev/null \
+       && [ -x "$LOCAL_SB" ]; then
+      SB=$LOCAL_SB; SB_MODE=bin
+      info "用 $LOCAL_SB"
+    else
+      info "本机编译失败,退回 go run(会慢一些)"
     fi
   fi
 fi
