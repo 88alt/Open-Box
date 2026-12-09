@@ -169,6 +169,41 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
 - 所有改动 `gofmt -l .` 无输出、`go vet ./...` 与 `go test ./...` 全绿才推。
 
 
+# 八·五、真机比对结论(2026-12-09:v0.1.462 / v0.1.509 / 自研)
+
+方法:154 条路径 × GET/POST/PUT/DELETE/PATCH × 有无会话 = 924 格,三台机各打一遍,只比状态码;
+已登录 GET 另比响应体。脚本与原始结果在 `E:/Projects/_probe3`(`probe_matrix.py` / `matrix.json`)。
+
+**462 vs 509**:924 格里 34 格不同,**全部**落在「静态回落 / 守卫 / 路由存在性」上,业务路由零差异。
+已登录 GET 的 154 条路径状态码与响应体**逐条相同**。
+
+**自研 vs 509**:0 处真差异(唯一一格是 .5 被连续错密打成 `429 ACCESS_LOCKED`,自研同样有限流)。
+
+以下是 509 的实际行为,写代码前先看这一段,别再凭 462 的 Node 明文猜:
+
+- 路由层方法不匹配 = **404 纯文本** `404 page not found\n`(19 字节、无 `Allow`),不是 405。
+- 守卫只拦 `/api/` 前缀:`/api` 本身全方法通(回落入口页)。豁免集合只有 health / status / setup。
+- 静态回落是**无条件**的:缺失资源、非 GET 方法、`/sub/<token>` 非 GET 全回 200 + index.html(462 是 404)。
+  例外是显式 `/index.html`:GET 与 PUT/DELETE/PATCH 都 **301 到 `/`**(查询串保留),只有 POST 回 200。
+- `POST /api/auth/login` 空体 / 坏 JSON = 401 `ACCESS_PASSWORD_INVALID`(当空密码试一次、计入失败次数),不是 400。
+- `POST /client/v1/{rid}/pair`(与 `share/{sid}/pair`)空体 = 404 `{"error":"unpaired"}`:先认路由器,再管请求体。
+- 非 POST 的 `/api/auth/change-password` 落到路由层 = 404 纯文本(509 的 auth 组不在会话中间件下,改密由处理函数自查)。
+- `client-config/file` 与 `client-app/egress-country` 是 **POST-only**,GET 回 404 是正常,不是路径不存在。
+- `POST client-app/share-codes`:请求体任何问题(空体 / 坏 JSON / `links` 非对象 / **超 64 KiB**)一律
+  400 `{"error":"links required"}`,不区分原因、不回 413;**没有条数上限**(65 条、1000 条都 200)。
+  `rotate` 不存在的服务器 = 404 `{"error":"not found"}`。
+- `/api/controller*` 代理失败 = 502 `{"message":"<底层错误原文>"}`(462 明文是 `t.status(502).json({message:l.message})`)。
+  内核没起时前端会刷出一片 502,属正常。
+
+**egress 自动探测**:509 面板 09:25 启动、`at` 是 09:26 → `isDue` 为真时启动后等 60s 补跑一次
+(`NewTimer` 常量 `0xdf8475800` = 60s,已反汇编确认)。之后只读轮询 72 分钟 `at` 未动,后台 ticker 周期
+(`+0x2a0` 字段)没取到常量 → **间隔未确认,不实现后台循环**,只保留 POST 触发即刷新(与 462 相同)。
+
+**双内核真机**(自研机实切):`kernel/switch` 两向都成功,mihomo 产物过 `mihomo -t`。
+E 类「不进 FakeIP 的域名」**只在 mihomo 生效**(出现在 `fake-ip-filter` 头部);sing-box 的 `config.json`
+里一条都没有 —— `core/internal/routing/dns.go` 没有 fakeIpFilter 概念。**这一处待维护者定口径**。
+
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。
