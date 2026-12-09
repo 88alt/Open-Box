@@ -402,3 +402,52 @@ func TestFetchDNSUpstreams(t *testing.T) {
 		t.Errorf("proxyExtras = %+v", set.ProxyExtras)
 	}
 }
+
+// 真机 v0.1.509 的 MihomoFakeIPRangeOption:自定义网段取「网络地址 +1」,没填用写死的 198.18.0.1/16。
+// 上一版把这两条都写死成 198.18.0.1/16,档案里改了网段 mihomo 侧等于没改(.5 真机产物 / 反汇编都指向 +1)。
+func TestMihomoFakeIPRangeFollowsProfile(t *testing.T) {
+	cases := []struct {
+		name string
+		dns  map[string]any
+		want string
+	}{
+		{"没填用上游默认", map[string]any{}, "198.18.0.1/16"},
+		{"留空用上游默认", map[string]any{"fakeIpRange": ""}, "198.18.0.1/16"},
+		{"只有空白用上游默认", map[string]any{"fakeIpRange": "  "}, "198.18.0.1/16"},
+		{"默认网段原样加一", map[string]any{"fakeIpRange": "198.18.0.0/16"}, "198.18.0.1/16"},
+		{"自定义 /16", map[string]any{"fakeIpRange": "198.20.0.0/16"}, "198.20.0.1/16"},
+		{"自定义 /15", map[string]any{"fakeIpRange": "198.18.0.0/15"}, "198.18.0.1/15"},
+		{"自定义 /24", map[string]any{"fakeIpRange": "192.168.77.0/24"}, "192.168.77.1/24"},
+		{"/24 的 .255 进到下一段(上游同样不拦)", map[string]any{"fakeIpRange": "192.168.77.255/24"}, "192.168.78.0/24"},
+		{"不是 IPv4 CIDR 用默认", map[string]any{"fakeIpRange": "fd00::/16"}, "198.18.0.1/16"},
+		{"写法错用默认", map[string]any{"fakeIpRange": "abc"}, "198.18.0.1/16"},
+		{"类型错用默认", map[string]any{"fakeIpRange": 16}, "198.18.0.1/16"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := mihomoFakeIPRange(c.dns); got != c.want {
+				t.Fatalf("mihomoFakeIPRange = %q, want %q", got, c.want)
+			}
+		})
+	}
+}
+
+// 网段要真的进 mihomo.yaml 的 dns 段(FakeIP 开着 + 自定义网段)。
+func TestBuildDNSConfigUsesProfileFakeIPRange(t *testing.T) {
+	fs := newMemFS()
+	in := DNSBuildInput{
+		Profile: map[string]any{"ipv6": false, "dns": map[string]any{
+			"split": false, "mode": "hijack", "fakeIpForProxy": true, "fakeIpRange": "198.20.0.0/16",
+		}},
+		Upstreams: dnsTestUpstreams(),
+		IPv6Mode:  "off",
+		Platform:  "linux",
+	}
+	r, err := BuildDNSConfig(fs, "/d/mihomo/rules", in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg := dnsConfigMap(t, r); cfg["fake-ip-range"] != "198.20.0.1/16" {
+		t.Fatalf("fake-ip-range = %v, want 198.20.0.1/16", cfg["fake-ip-range"])
+	}
+}

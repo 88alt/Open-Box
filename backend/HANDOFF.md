@@ -199,9 +199,90 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
 (`NewTimer` 常量 `0xdf8475800` = 60s,已反汇编确认)。之后只读轮询 72 分钟 `at` 未动,后台 ticker 周期
 (`+0x2a0` 字段)没取到常量 → **间隔未确认,不实现后台循环**,只保留 POST 触发即刷新(与 462 相同)。
 
+**egress 周期:查清了,是「没有周期」(2026-12-09 收尾)**。给 `_dis509` 加了 `--callers=<地址>`(扫 .text 里
+所有 CALL 到该地址的指令并标出所属函数)与 `--leas=<地址>`(扫 LEA 取方法值 / 函数指针的位置),扫出 509 里
+**全部 14 处 `time.NewTicker`** 调用点:corewatch.Run、probe.waitListening、bandwidth.Loop、
+subs.Scheduler.Run、singbox.FlipSyncer.Run、dnsqlog.flushLoop、latencyhistory.Collect、
+nodequality.Run(×2)、routetest.confirmEstablished、sysres.Start.func1、traffic.Collector.Run、
+update.Scheduler.Run、main.newApp.func159.2。**没有一处碰 clientapp / egress**;`DetectEgressCountry` 的直接
+调用者是 0 个(只有 `api/clientapp.Register` 用 `-fm` 方法值挂成 HTTP 处理函数),`cachedEgress` 的唯一调用者
+是 `(*Service).Info`。→ 509 的 `egressCountry.at` **只由 `GET/POST /api/openbox/client-app/egress-country`
+按需推进**,没有后台循环;`+0x2a0` 那个「周期字段」在 509 里不存在赋值点。
+**只读轮询 128 次 / 3 小时 0 分(`egress_at.log`,1796790528→1796801346)`at` 恒为 1796790508990 不变**,两路对上。
+main 的形态(egress.go 只在 DetectEgressCountry 里写 At)与之一致,**不需要实现后台循环**。
+仍缺的是 509 的「启动后 60s 补跑一次」:main 没有这个启动补跑(`60s` 的 NewTimer 在 main 里没有对应物)。
+补跑时 `isDue` 的判定口径没取到(只有时间戳巧合 + 常量两条证据),**先不做,标疑问**。
+
+**FakeIP(sing-box 侧全部实测,2026-12-09)**:
+- 同一份档案(FakeIP 开、网段留空)`.5` 与 `.6` 产物一致:`dns.servers` 有
+  `{"type":"fakeip","tag":"dns-fakeip","inet4_range":"198.19.0.0/16"}`,14 条带 `dns-fakeip` 的逻辑规则,
+  `experimental.cache_file.path` 形如 `…/cache.db.fakeip-198_19_0_0_16_fc00___18` 且 `store_fakeip:true`。
+- 网段跟着档案走:`/15` → `inet4_range` 与 cache 文件名一起变(`…_15_…`),`198.20.0.0/16` → `…/16` 且文件名换。
+- 关 FakeIP:`cache.db`、`store_fakeip:false`、没有 fakeip server / 规则;路由规则条数不变(43)。
+- 保存只存档案(200,24ms),产物不动,`pendingRestart.details=["dns_fakeip"]`;`POST /deploy`(200,10.8s)才生效。
+- 非法网段(`/14`、`/25`、IPv6、`abc`、无掩码)一律 400 +
+  `dns.fakeIpRange 只能是掩码 /15~/24 的 IPv4 网段(例如 198.20.0.0/16),留空用内核默认`;留空存 `''`。
+  前端 `dnsFakeIpRangeInvalid` 三语与上游逐字相同(相关 17 键三语全一致)。
+- **mihomo 侧修了一个 bug**:`fake-ip-range` 原来写死 `198.18.0.1/16`,档案 `dns.fakeIpRange` 在 mihomo 下等于无效
+  (真机 `.6` 设 `198.20.0.0/16` 后产物仍是 `198.18.0.1/16`)。按上游反汇编
+  `internal/kernel.MihomoFakeIPRangeOption`(`%s/%d` + 网络地址 +1,失败回落字面量)改成
+  `mihomoFakeIPRange()`;测试 `TestMihomoFakeIPRangeFollowsProfile`(11 例)、
+  `TestBuildDNSConfigUsesProfileFakeIPRange`。**mihomo 的 FakeIP 开/关与 DNS 联动仍只验了网段,没逐项比产物**。
+
+**导入码**:代码与后端测试都是 `v=2&p=<nonce>`(`clientfile.go`),`.5` 弹窗读到
+`v=2&r=…&n=…&lan=192.168.2.5&port=3036&p=2f0a85…`。`.6` 弹窗显示 `v=1&t=undefined&k=undefined` 是因为设备上跑的是
+`built_at 2026-12-08T14:19:57Z` 的包,早于修复提交 `1bfe4e19`(2026-12-09 10:41)—— **属构建产物过期,代码已对**;
+顺手删掉了 `clientfile.go` 里那段说「v=1 带 t/k」的自相矛盾注释。
+
+**regions 逐键对照(`GET /client/v1/{rid}/regions`,测速设置没有面板卡片,只能用这个接口比)**:
+`testSettings` **完全一致**;`testSites`、`nodes`、`groups` 结构一致。差异三处:
+1. `server` 段形状不同 —— 509 是 `{name, region:"CN", regionAuto:true, icon:"", iconSvg:"", regionSvg:"<embedded 国旗 svg>"}`,
+   main 是 `{serverInfo:{}, detectedRegion:"US"}`。**main 这边是照 client-app/info 的 serverInfo 猜的,口径不对**。
+   要补 `regionSvg` 得从面板 dist 的 `assets/<cc>-<hash>.svg` 取(509 就是这么发的:59 个国旗文件,
+   main 的 `panel/src/assets/flags` 只有 53 个),实现前先定「国旗 SVG 从哪来、缺的 6 面怎么补」。
+2. `groups[].rules` 509 **多一条 LAN 网段直连** `{"type":"ipcidr","value":"192.168.2.0/24"}`(每个分组第 0 条)。
+3. `version` 是 groups 的摘要,不同属正常;`background` 是状态(没设背景图就是 null)。
+
+**共享码(在自研机 .6 上实测,项 4)**:档案加一台 `{"id":"s1","name":"测试共享","protocol":"mixed","port":7080}` →
+`POST /api/openbox/client-app/share-codes` 200 `{"s1":{pairCode:"<4 位>", gen:"0000000000000001", sealed:"{kdf:{alg:pbkdf2-sha256,iterations:200000,salt:…},data:…}"}}`;
+`GET regions` 的 `nodes` 变成 `[{"id":"s1","name":"测试共享","g":"0000000000000001"}]`;
+`POST …/share-codes/s1/rotate` 200 `{pairCode:"<换了一个>", gen:"0000000000000002", server:{…}, applied:"saved"}`。
+取回 `GET /client/v1/share?sid=s1&g=<代数>` 在设备上两代都 404 —— 仍是旧包(`state.Config` 与 `Shares` 的
+写入口径在 `2026-12-08` 那版之后改过),仓库里的 `public_e2e_test.go` 覆盖了 200/404 两条路径。测完已恢复
+`servers:[]` 并 `POST /deploy`(200 `{"ok":true,"stage":"running"}`,`pendingRestart` 回到 false)。
+**三语显示**由键集核对覆盖:share* 相关键三语与上游零差异。
+
+**三语键集重算(期望集 = 上游 − A/C/D + E)**:上游 2491 键 / main 2468 键 / 期望集 2414。
+- 上游有 main 缺 **58**:`quality{Health,NodeDownload,Status,ColTime}`(4)、`nodeTip*`(9)、`nodeUnlock*`(16)、
+  `icon{Igoutu,Iconify,Custom}*` 等图标库 26、`customDnsAdd`、`unitSecond`、`chainProxyEmptyHintSuffix`(B 类,有意不引用)。
+- main 有上游无 **1**:`uptimeUnderMinute`(上游只有 `kernelUptimeLabel`,不足 1 分钟没有专门文案)—— 这是 main 自有键。
+- 共有但值不同 **2**:`subscriptionEmptyHint`、`chainProxyEmptyHint`,**都是 B 类**(main 有意不显示「安格超市」链接)。
+除掉 B 类后**值差异为 0**。那 57 个缺失键对应**两整套上游功能**,不是接口小缺口:
+节点评分/解锁检测(`node-quality/scores` 与概览节点卡片的评分/解锁/风险 tab)、图标库在线搜索
+(`icons/custom` + igoutu/iconify)。**都不属 A/C/D/E,按口径该对齐;量级是两个子系统,待维护者拍板**。
+
+**同期发现、已实测但没实施的 core 差异**(sing-box 产物 byte 级):509 的 `route.rules` 45 条、main 43 条,差的正是:
+1. `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`,位置:tun 防回环 reject 之后、
+   `ip_is_private` 之前;档案里搜不到这两个网段 → 上游写死。
+2. `{"domain":["ghfast.top","gh-proxy.com","gh.llkk.cc"],"outbound":"直连"}`,位置:「订阅和节点站点直连」那条之后、
+   站点集之前;DNS 侧对应 `{"domain":[…同上…],"server":"dns-direct"}`,位置:`obnode-direct` 那条之后。
+**没实施的原因**:core 的 `testdata/route_golden.json`(1000 条)与 `dns_golden.json` 是 462 的 JS 生成的金标准,
+插这两条规则会让 route 金标准**整批**不一致;按既有做法只能加「跳过判定」,那等于把 1000 条 route 回归全部跳过,
+代价不可接受。要动就得先定「金标准要不要按 509 重建」——**留给维护者决定**。
+另外 `.5` 的 DNS 比 main 多一条 `dns-rewrite` 规则(googleapis.cn/google.cn),那是**档案状态**差异
+(`.5` 的 `dns.rewrite = {initialized:1, rules:[2 条默认]}`、`.6` 是 `{enabled:false, initialized:0, rules:[]}`),
+不是代码差异;上游首次运行会种两条默认重写规则,main 的默认档案没种 —— 这条单列。
+
 **双内核真机**(自研机实切):`kernel/switch` 两向都成功,mihomo 产物过 `mihomo -t`。
 E 类「不进 FakeIP 的域名」**只在 mihomo 生效**(出现在 `fake-ip-filter` 头部);sing-box 的 `config.json`
 里一条都没有 —— `core/internal/routing/dns.go` 没有 fakeIpFilter 概念。**这一处待维护者定口径**。
+四条回归测试落点:节点端口 sing-box = `core/internal/config/nodeport_e2e_test.go` 的 `TestNodePortsEndToEnd`
+(入站 + inbound 路由规则 + 排在 `action:sniff` 之后),mihomo = `backend/internal/mihomo/buildconfig_test.go` 的
+`TestBuildConfigNodePortsEndToEnd`(listeners 段);fakeIpFilter sing-box = 新增
+`core/internal/config/fakeipfilter_singbox_test.go` 两条(产物里一条都不出现 / 开关两份 config 逐字节相同),
+mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前端置灰在
+`panel/src/components/dns/DnsFakeIpFilterCard.vue` 的 `notMihomo`(内核是 sing-box 时整卡 inert)。
+
 
 
 # 九、提交记录

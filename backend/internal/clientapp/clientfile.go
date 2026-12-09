@@ -355,11 +355,6 @@ func (s *Service) sealConfig(ctx context.Context, is Issue, importCode string, w
 	return env, nil
 }
 
-// ImportCode 拼本地分流的导入码,字段顺序和写法与前端 helper/clientAppCode.ts 的 buildClientImportCode 一致:
-// openbox://import?v=1&r=路由器ID&n=路由器名&lan=…&port=…[&pub=…]&t=token&k=密钥,各值按 encodeURIComponent 转义。
-//
-// v=1 且带 t / k 是对齐上游 v0.1.462 的码:App 拿 token 到 /client/v1/:routerId/config/:token 取配置、
-// 用密钥解密,之后还能再同步。旧实现是 v=2 加 p=nonce(只能当离线快照用)。
 // ImportCode 是面板拼出来的「本地分流」导入码,和前端 helper/clientAppCode.ts 的 buildClientImportCode 同一份。
 // 对齐上游 v0.1.509(shareLink 里那个 w 函数):v=2 + p=<nonce>,码里不带 token / 密钥 ——
 // 凭据改成配对成功时发给那台 App,v0.1.462 的 v=1&t=&k= 已经不用了。

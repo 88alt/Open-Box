@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net"
+	"net/netip"
 	"strings"
 )
 
@@ -297,6 +298,23 @@ type DNSBuildResult struct {
 	Warnings []string
 }
 
+// mihomoFakeIPRange 是上游 internal/kernel.MihomoFakeIPRangeOption(真机 v0.1.509 反汇编):
+// 档案 dns.fakeIpRange 填了合法 IPv4 网段时取「网络地址 +1」当 mihomo 的 fake-ip-range
+// (198.20.0.0/16 → 198.20.0.1/16,和上游写死的 198.18.0.1/16 同一写法:占位地址从 +1 起);
+// 没填 / 不是 IPv4 CIDR 时用上游写死的 198.18.0.1/16。上游不校验 +1 之后是否还在网段内(/24 的 .255 会进到下一段),
+// 这里同样不校验,保持逐字节一致。
+func mihomoFakeIPRange(dns map[string]any) string {
+	s, _ := dns["fakeIpRange"].(string)
+	if s = strings.TrimSpace(s); s != "" {
+		if p, err := netip.ParsePrefix(s); err == nil && p.Addr().Is4() {
+			if next := p.Addr().Next(); next.Is4() {
+				return fmt.Sprintf("%s/%d", next, p.Bits())
+			}
+		}
+	}
+	return fakeIPRangeV4
+}
+
 // BuildDNSConfig 对应上游 EC:装配 dns 段与它要用的 rule-providers。
 // rulesDir 必须已存在(provider 文件写在这里);fs 一般传 OSFS。
 func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, error) {
@@ -524,7 +542,7 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 	} else {
 		cfg.Set("enhanced-mode", "redir-host")
 	}
-	cfg.Set("fake-ip-range", fakeIPRangeV4)
+	cfg.Set("fake-ip-range", mihomoFakeIPRange(dns))
 	range6 := ""
 	if in.IPv6Mode == "node" {
 		range6 = fakeIPRangeV6
