@@ -173,3 +173,70 @@ func mustURL(t *testing.T, s string) *neturl.URL {
 	}
 	return req.URL
 }
+
+// 全新安装:后端启动时把随包的面板设置快照与默认背景图写进库,面板首屏就是上游 v0.1.509
+// 那套默认(圆角 16、透明度 75、模糊 7、默认背景图)。已经设置过的安装不该被改(另有单测)。
+func TestFreshInstallSeedsPanelDefaults(t *testing.T) {
+	root := t.TempDir()
+	web := filepath.Join(root, "web")
+	_ = os.MkdirAll(web, 0o755)
+	_ = os.WriteFile(filepath.Join(web, "index.html"), []byte("<html>PANEL</html>"), 0o644)
+	cfg := system.Config{Paths: system.Paths{DataDir: filepath.Join(root, "data"), ConfigDir: filepath.Join(root, "conf"), WebDir: web},
+		CoreService: "openbox-test-no-such-service", PanelService: "openbox-test-no-such-panel"}
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	srv, _, err := newApp(cfg, log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ts := httptest.NewServer(srv.Handler())
+	t.Cleanup(ts.Close)
+	jar, _ := cookiejar.New(nil)
+	c := &http.Client{Jar: jar}
+	resp, err := c.Post(ts.URL+"/api/auth/setup", "application/json", strings.NewReader(`{"password":"secret-1"}`))
+	if err != nil || resp.StatusCode != 200 {
+		t.Fatalf("设置密码: %v %v", err, resp)
+	}
+	resp.Body.Close()
+
+	resp, err = c.Get(ts.URL + "/api/storage")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var snap struct {
+		Entries map[string]string `json:"entries"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&snap)
+	resp.Body.Close()
+	var keys []string
+	for k := range snap.Entries {
+		if !strings.HasPrefix(k, "config/access-") {
+			keys = append(keys, k)
+		}
+	}
+	if len(keys) != 80 {
+		t.Fatalf("/api/storage 返回 %d 条默认设置(不含 access-*),应为 80 条", len(keys))
+	}
+	for k, want := range map[string]string{
+		"config/corner-radius":         "16",
+		"config/dashboard-transparent": "75",
+		"config/blur-intensity":        "7",
+		"config/custom-background-image": "local-image-1788361724032",
+	} {
+		if got := snap.Entries[k]; got != want {
+			t.Errorf("%s = %q,应为 %q", k, got, want)
+		}
+	}
+
+	resp, err = c.Get(ts.URL + "/api/background-image")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var img struct {
+		Image string `json:"image"`
+	}
+	_ = json.NewDecoder(resp.Body).Decode(&img)
+	resp.Body.Close()
+	if !strings.HasPrefix(img.Image, "data:image/jpeg;base64,") {
+		t.Fatalf("默认背景图没写进库: %.60q", img.Image)
+	}
+}

@@ -102,6 +102,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/nodequality"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodesharing"
 	"github.com/timeflysoon/Open-Box/backend/internal/nsprobe"
+	"github.com/timeflysoon/Open-Box/backend/internal/panelseed"
 	"github.com/timeflysoon/Open-Box/backend/internal/penetration"
 	"github.com/timeflysoon/Open-Box/backend/internal/policyentries"
 	"github.com/timeflysoon/Open-Box/backend/internal/portcheck"
@@ -703,6 +704,21 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		log.Warn("清理旧版 state/*.json 时有问题", "adopted", res.Adopted, "removed", res.Removed, "err", err)
 	} else if res.Removed > 0 {
 		log.Info("旧版 state/*.json 已收尾", "adopted", res.Adopted, "removed", res.Removed)
+	}
+	// 全新安装(库里一条 config/* 都没有)时写入随包的面板设置快照与默认背景图,对齐上游
+	// v0.1.509:新装机器打开面板就是那套主题 / 圆角 16 / 透明度 75 / 模糊 7 / 默认背景图。
+	// 已经在用的安装一律不动(用户改过的值不会被默认值盖掉),判据与上游一致。
+	if n, err := panelseed.Seed(st); err != nil {
+		log.Warn("写入默认面板设置失败", "err", err)
+	} else if n > 0 {
+		log.Info("全新安装:已写入默认面板设置", "rows", n)
+	}
+	// 在这次补充播种逻辑之前装的机器:补一次随包默认背景(只补 background 相关,用户调过的
+	// 透明度 / 模糊不动),让升级上来的面板也和上游 509 一样有那张背景。只做一次,标记在库里。
+	if fixed, err := panelseed.Repair(st); err != nil {
+		log.Warn("补默认面板背景失败", "err", err)
+	} else if fixed {
+		log.Info("已补上随包默认面板背景(此前没有播种逻辑的老安装)")
 	}
 	authMgr, err := auth.NewManager(st)
 	if err != nil {
@@ -2308,6 +2324,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		factoryreset.RemoveFiles("内核缓存", filepath.Join(cfg.DataDir, "cache.db")),
 		// 订阅、节点、节点组、档案、面板设置、背景图、各种状态……全部 .json;访问密码留到最后,DNS 接管和虚拟终端的记录是撤销用的、不删
 		factoryreset.Step{Name: "已保存的数据", Run: func(context.Context) error { _, err := st.Clear("auth", "dns-takeover", "terminal-net"); return err }},
+		// 面板设置刚被清空,按随包默认重新播种(上游 wipeAll 之后也再播一次):恢复出厂后面板还是
+		// 上游那套默认外观,而不是前端代码里的出厂值(透明度 90 / 模糊 10 / 没有背景图)
+		factoryreset.Step{Name: "面板默认设置", Run: func(context.Context) error { _, err := panelseed.Seed(st); return err }},
 	)
 	factoryresetapi.Register(srv.Mux(), factoryresetapi.Deps{Service: &factoryreset.Service{
 		Services: svcCtl, CoreService: cfg.CoreService, DNS: dnsSync,
