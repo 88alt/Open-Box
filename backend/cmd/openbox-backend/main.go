@@ -152,6 +152,19 @@ func installedVersion(installRoot string) (string, string) {
 	return version, builtAt
 }
 
+// cliInstallRoot 给不确定安装根的子命令(version)猜一个:环境变量优先,
+// 否则按「自己在 <安装根>/bin/ 里」取上两级。猜错只会回落到注入版本,不会读到别人家的 meta。
+func cliInstallRoot() string {
+	if v := strings.TrimSpace(os.Getenv(system.EnvInstallRoot)); v != "" {
+		return v
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	return filepath.Dir(filepath.Dir(exe))
+}
+
 func main() { os.Exit(run(os.Args[1:])) }
 
 func run(args []string) int {
@@ -192,7 +205,10 @@ func run(args []string) int {
 	// 并要求输出以 "openbox-panel " 开头)。改名成 openbox-panel 之后这条
 	// 变成硬要求 —— 以前名字不同,官方脚本找不到文件会直接报错;同名后它会真的执行到这里。
 	if len(args) == 1 && (args[0] == "-version" || args[0] == "--version" || args[0] == "version") {
-		fmt.Println("openbox-panel", version)
+		// 与面板显示同一个来源:安装根的 meta.json 优先,单独拷出来跑或装到非标准位置时才回落注入值。
+		// 不然会出现「面板显示 v1.1.524、命令行却报 dev」这种自相矛盾。
+		v, _ := installedVersion(cliInstallRoot())
+		fmt.Println("openbox-panel", v)
 		return 0
 	}
 	// password 子命令:与上游面板同一个契约。两个调用方:
