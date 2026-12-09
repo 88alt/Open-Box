@@ -28,12 +28,12 @@ import { computed, watch } from 'vue'
 
 // global
 // 主题只有三档:跟随系统 / 亮色 / 暗色。亮色 = daisyUI 的 emerald,暗色 = forest;
-// 不再有主题列表和自定义主题。默认亮色。
+// 不再有主题列表和自定义主题。默认跟随系统(对齐上游 v0.1.509)。
 export type ThemeMode = 'system' | 'light' | 'dark'
 export const THEME_MODES: ThemeMode[] = ['system', 'light', 'dark']
 export const LIGHT_THEME = 'emerald'
 export const DARK_THEME = 'forest'
-export const themeMode = useStorage<ThemeMode>('config/theme-mode', 'light')
+export const themeMode = useStorage<ThemeMode>('config/theme-mode', 'system')
 export const theme = computed(() => {
   if (themeMode.value === 'dark') return DARK_THEME
   if (themeMode.value === 'system' && isPreferredDark.value) return DARK_THEME
@@ -94,7 +94,33 @@ export const customBackgroundURL = useStorage('config/custom-background-image', 
 export const customBackgroundEnabled = useStorage('config/custom-background-enabled', true)
 export const dashboardTransparent = useStorage('config/dashboard-transparent', 90)
 // 全局圆角基数(px):对齐上游默认 16。字段/选择器 = 本值,卡片 = +1,面板 = +2,见 App.vue 的 appStyles。
-export const globalRadius = useStorage('config/global-radius', 16)
+// 上游把存储键从 config/global-radius 换成 config/corner-radius:旧键里存的 15 / 16 都是旧默认值,
+// 迁移时一律回到 16;其余自定义值按 0~50 夹取后沿用。
+const DEFAULT_CORNER_RADIUS = 16
+const MAX_CORNER_RADIUS = 50
+const clampCornerRadius = (value: number) =>
+  Number.isFinite(value)
+    ? Math.min(MAX_CORNER_RADIUS, Math.max(0, Math.round(value)))
+    : DEFAULT_CORNER_RADIUS
+const legacyCornerRadius = (() => {
+  try {
+    return Number(localStorage.getItem('config/global-radius') ?? NaN)
+  } catch {
+    return NaN
+  }
+})()
+const cornerRadiusConfig = useStorage(
+  'config/corner-radius',
+  legacyCornerRadius === 15 || legacyCornerRadius === 16
+    ? DEFAULT_CORNER_RADIUS
+    : clampCornerRadius(legacyCornerRadius),
+)
+export const globalRadius = computed({
+  get: () => clampCornerRadius(cornerRadiusConfig.value),
+  set: (value: number) => {
+    cornerRadiusConfig.value = clampCornerRadius(value)
+  },
+})
 export const autoUpgrade = useStorage('config/auto-upgrade', false)
 export const checkUpgradeCore = useStorage('config/check-upgrade-core', true)
 export const autoUpgradeCore = useStorage('config/auto-upgrade-core', false)
