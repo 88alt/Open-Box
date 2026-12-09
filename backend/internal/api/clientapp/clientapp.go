@@ -410,9 +410,9 @@ func (d Deps) pairPost(w http.ResponseWriter, r *http.Request) {
 		Nonce string `json:"nonce"`
 		Proof string `json:"proof"`
 	}
-	if !httpx.DecodeJSON(w, r, &body, 2<<10) {
-		return
-	}
+	// 上游 v0.1.509 先认路由器、再看请求体:空请求体是 404 {"error":"unpaired"},不是 400。
+	// 解析不出来就按空 nonce/proof 走,由服务层判「没配对」。
+	_ = httpx.DecodeJSONTolerant(w, r, &body, 2<<10)
 	sealed, err := d.Pair.PairPost(r.Context(), r.PathValue("routerId"), body.Nonce, body.Proof)
 	if err != nil {
 		writePairErr(w, err)
@@ -558,9 +558,8 @@ func (d Deps) sharePairPost(w http.ResponseWriter, r *http.Request) {
 		Nonce string `json:"nonce"`
 		Proof string `json:"proof"`
 	}
-	if !httpx.DecodeJSON(w, r, &body, 2<<10) {
-		return
-	}
+	// 同上:共享服务器的 pair 也是先认路由器/服务器,空请求体走 404,不报 400。
+	_ = httpx.DecodeJSONTolerant(w, r, &body, 2<<10)
 	sealed, err := d.Share.SharePairPost(r.Context(), r.PathValue("routerId"), r.PathValue("serverId"), body.Nonce, body.Proof)
 	if err != nil {
 		writePairErr(w, err)

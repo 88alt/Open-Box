@@ -96,6 +96,17 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, v any, maxBytes int64) b
 	return false
 }
 
+// DecodeJSONTolerant 与 DecodeJSON 一样读请求体,但解析失败时不写响应、直接返回 false,
+// 由调用方决定「解析不出来」怎么处理。
+//
+// 用在两处上游语义是「坏请求体等于空参数」的接口(实测 v0.1.509):
+//   - POST /api/auth/login 空体 / 坏 JSON → 401 ACCESS_PASSWORD_INVALID(当空密码试一次);
+//   - POST /client/v1/{routerId}/pair 空体 → 404 {"error":"unpaired"}(先认路由器,再管请求体)。
+func DecodeJSONTolerant(w http.ResponseWriter, r *http.Request, v any, maxBytes int64) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
+	return json.NewDecoder(r.Body).Decode(v) == nil
+}
+
 // NoStore 禁止缓存响应(鉴权、配置类接口用)。
 func NoStore(w http.ResponseWriter) {
 	w.Header().Set("Cache-Control", "no-store")

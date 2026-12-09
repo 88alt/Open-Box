@@ -37,6 +37,17 @@ func StaticHandler(dir string) http.Handler {
 	fsys := os.DirFS(dir)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		// 显式 /index.html 重定向到 /(301,查询串原样带过去):实测 v0.1.509 的 GET/PUT/DELETE
+		// /index.html 都是 301 到 /,那是 http.FileServer 对 index.html 的规范化行为。
+		// v0.1.462 是 GET 200 / PUT 404,两版不一致,按口径对齐 509。
+		if name == "index.html" {
+			target := "/"
+			if q := r.URL.RawQuery; q != "" {
+				target += "?" + q
+			}
+			http.Redirect(w, r, target, http.StatusMovedPermanently)
+			return
+		}
 		if name == "" {
 			name = "index.html"
 		}

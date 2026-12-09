@@ -319,3 +319,36 @@ func TestOldSyncRouteRemoved(t *testing.T) {
 		t.Fatalf("旧同步口应已删除: %d %s", rec.Code, rec.Body)
 	}
 }
+
+// fakePairPost 记下 pair 收到的 nonce / proof,按固定错误返回。
+type fakePairPost struct {
+	PairService
+	gotNonce, gotProof string
+	err                error
+}
+
+func (f *fakePairPost) PairPost(_ context.Context, _, nonce, proof string) (string, error) {
+	f.gotNonce, f.gotProof = nonce, proof
+	return "", f.err
+}
+
+// TestPairPostTolerantBody 覆盖「空请求体不是 400」:实测 v0.1.509 的
+// POST /client/v1/{routerId}/pair 带空体回 404 {"error":"unpaired"}(先认路由器,再管请求体)。
+func TestPairPostTolerantBody(t *testing.T) {
+	for _, body := range []string{"", "notjson"} {
+		f := &fakePairPost{err: clientapp.ErrPairUnpaired}
+		rec := callPath(t, Deps{Pair: f}, http.MethodPost, "/client/v1/probe-rid/pair", body)
+		if rec.Code != 404 || !strings.Contains(rec.Body.String(), `"error":"unpaired"`) {
+			t.Fatalf("body=%q: %d %s", body, rec.Code, rec.Body)
+		}
+		if f.gotNonce != "" || f.gotProof != "" {
+			t.Fatalf("body=%q 应交给服务层空 nonce/proof: %q %q", body, f.gotNonce, f.gotProof)
+		}
+	}
+	// 正常请求体照样解出来
+	f := &fakePairPost{}
+	rec := callPath(t, Deps{Pair: f}, http.MethodPost, "/client/v1/probe-rid/pair", `{"nonce":"n1","proof":"p1"}`)
+	if rec.Code != 200 || f.gotNonce != "n1" || f.gotProof != "p1" {
+		t.Fatalf("正常请求体: %d %q %q", rec.Code, f.gotNonce, f.gotProof)
+	}
+}

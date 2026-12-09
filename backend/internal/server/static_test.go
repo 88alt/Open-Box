@@ -39,7 +39,8 @@ func TestStaticServing(t *testing.T) {
 		bodyHas, cache       string
 	}{
 		{"根路径", "GET", "/", 200, "INDEX", "no-cache"},
-		{"index.html", "GET", "/index.html", 200, "INDEX", "no-cache"},
+		// 显式 /index.html 301 到 /(509 实测 GET/PUT 都是 301,462 是 200/404,按口径对齐 509)
+		{"index.html 重定向", "GET", "/index.html", 301, "", ""},
 		{"带哈希资源长缓存", "GET", "/assets/app-abc123.js", 200, "console.log", "public, max-age=31536000, immutable"},
 		{"根目录文件", "GET", "/favicon.svg", 200, "<svg/>", "no-cache"},
 		{"前端路由回落", "GET", "/dashboard/nodes", 200, "INDEX", "no-cache"},

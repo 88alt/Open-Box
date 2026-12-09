@@ -219,6 +219,37 @@ func TestMethodsAndResponseHeaders(t *testing.T) {
 	}
 }
 
+// TestChangePasswordNonPostIs404 覆盖「非 POST 的 change-password 由路由器回 404」:
+// 实测 v0.1.509 的 GET/PUT/DELETE/PATCH 都是 404 纯文本(它的 auth 组没有会话中间件,
+// 改密由处理函数自查),而 v0.1.462 是全局守卫先回 401。两版不一致,按口径对齐 509。
+func TestChangePasswordNonPostIs404(t *testing.T) {
+	e := newEnv(t)
+	c := e.client()
+	// 先设好密码,确保走的是「设了密码」这条分支
+	e.do(c, "POST", "/api/auth/setup", `{"password":"1111"}`).want(t, 200, "", "")
+	for _, m := range []string{"GET", "PUT", "DELETE", "PATCH"} {
+		r := e.do(c, m, "/api/auth/change-password", "")
+		// 路由层 404 是纯文本,解析不出 JSON,所以 body 是 nil
+		if r.status != 404 || r.body != nil {
+			t.Fatalf("%s 应是 404 纯文本: %d %v", m, r.status, r.body)
+		}
+	}
+	// POST 仍然要求会话(没有会话时处理函数自己回 401)
+	e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"x","newPassword":"yyyy"}`).
+		want(t, 401, "code", "ACCESS_PASSWORD_REQUIRED")
+}
+
+// TestLoginTolerantBody 覆盖「空体 / 坏 JSON 当空密码试一次」:
+// 实测 v0.1.509 对这两种请求体都回 401 ACCESS_PASSWORD_INVALID(并计入失败次数),不是 400。
+func TestLoginTolerantBody(t *testing.T) {
+	e := newEnv(t)
+	c := e.client()
+	e.do(c, "POST", "/api/auth/setup", `{"password":"1111"}`).want(t, 200, "", "")
+	e.do(e.client(), "POST", "/api/auth/login", "").want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	e.do(e.client(), "POST", "/api/auth/login", "notjson").want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	e.do(e.client(), "POST", "/api/auth/login", `{"password":""}`).want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+}
+
 func TestOversizedBodyRejected(t *testing.T) {
 	e := newEnv(t)
 	big := `{"password":"` + strings.Repeat("x", 10_000) + `"}`

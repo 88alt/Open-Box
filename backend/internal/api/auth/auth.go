@@ -109,9 +109,9 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	var body passwordBody
-	if !httpx.DecodeJSON(w, r, &body, maxBody) {
-		return
-	}
+	// 上游 v0.1.509 对空请求体 / 坏 JSON 不报 400:解析不出来就当空密码试一次,
+	// 回 401 ACCESS_PASSWORD_INVALID 并计入失败次数(实测 .5 空体 = 401)。
+	_ = httpx.DecodeJSONTolerant(w, r, &body, maxBody)
 	token, err := h.auth.Login(body.Password, clientKey(r))
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidPassword) {
@@ -230,6 +230,13 @@ func Require(m *auth.Manager) func(http.Handler) http.Handler {
 			}
 			switch p {
 			case "/api/health", "/api/auth/status", "/api/auth/setup":
+				next.ServeHTTP(w, r)
+				return
+			}
+			// change-password 只有 POST。上游 v0.1.509 把 /api/auth/* 这一组挂在会话中间件之外,
+			// 改密由处理函数自己查会话,所以非 POST 走到路由层就是 404 纯文本;v0.1.462 是全局守卫
+			// 先回 401。两版不一致,按口径对齐 509:非 POST 放行给路由器,POST 仍走下面的守卫。
+			if p == "/api/auth/change-password" && r.Method != http.MethodPost {
 				next.ServeHTTP(w, r)
 				return
 			}
