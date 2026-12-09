@@ -2,8 +2,11 @@ package nodequality
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -45,20 +48,24 @@ type Charts struct {
 
 // Node 对应 OpenboxQualityNode(字段与上游一致)。lastAt / firstAt 没有检测时是 0。
 type Node struct {
-	Availability  *float64 `json:"availability"`
-	Latency       *float64 `json:"latency"`
-	Jitter        *float64 `json:"jitter"`
-	Download      *float64 `json:"download"`
-	Upload        *float64 `json:"upload"`
-	State         string   `json:"state"`
-	Score         *int     `json:"score"`
-	Provisional   bool     `json:"provisional"`
-	Checks        int      `json:"checks"`
-	FirstAt       int64    `json:"firstAt"`
-	LastAt        int64    `json:"lastAt"`
-	DownloadAt    *int64   `json:"downloadAt"`
-	LowerBound    bool     `json:"lowerBound"`
-	DownloadStale bool     `json:"downloadStale"`
+	Availability *float64 `json:"availability"`
+	Latency      *float64 `json:"latency"`
+	Jitter       *float64 `json:"jitter"`
+	Download     *float64 `json:"download"`
+	Upload       *float64 `json:"upload"`
+	State        string   `json:"state"`
+	Score        *int     `json:"score"`
+	// ScoreAt 是这次分数的「算出于」时刻(毫秒);ScoreStale 为真表示这一轮没测出新分,
+	// score 是沿用的上一次(对齐上游 v0.1.462 起的 scoreStale / scoreAt)。
+	ScoreAt       int64  `json:"scoreAt"`
+	ScoreStale    bool   `json:"scoreStale"`
+	Provisional   bool   `json:"provisional"`
+	Checks        int    `json:"checks"`
+	FirstAt       int64  `json:"firstAt"`
+	LastAt        int64  `json:"lastAt"`
+	DownloadAt    *int64 `json:"downloadAt"`
+	LowerBound    bool   `json:"lowerBound"`
+	DownloadStale bool   `json:"downloadStale"`
 	// DownloadFailed 对上游 v0.1.490 的 downloadFailed:最近一次带宽测速失败(与「从未测过」分开)。
 	DownloadFailed bool    `json:"downloadFailed"`
 	ActiveMs       int64   `json:"activeMs"`
@@ -73,33 +80,38 @@ type Node struct {
 
 // SubscriptionQuality 对应 OpenboxQualitySubscription(字段与上游一致)。
 type SubscriptionQuality struct {
-	ID             string   `json:"id"`
-	Name           string   `json:"name"`
-	Mode           string   `json:"mode"`
-	Enabled        bool     `json:"enabled"`
-	BandwidthCheck bool     `json:"bandwidthCheck"`
-	Total          int      `json:"total"`
-	Usable         int      `json:"usable"`
-	Failed         int      `json:"failed"`
-	Unknown        int      `json:"unknown"`
-	Assessed       int      `json:"assessed"`
-	Coverage       float64  `json:"coverage"`
-	Score          *int     `json:"score"`
-	Grade          string   `json:"grade"`
-	Checks         int      `json:"checks"`
-	Provisional    bool     `json:"provisional"`
-	Availability   *float64 `json:"availability"`
-	Latency        *float64 `json:"latency"`
-	Jitter         *float64 `json:"jitter"`
-	Download       *float64 `json:"download"`
-	Upload         *float64 `json:"upload"`
-	BandwidthCount int      `json:"bandwidthCount"`
-	Up             int64    `json:"up"`
-	Down           int64    `json:"down"`
-	ActiveMs       int64    `json:"activeMs"`
-	Nodes          []Node   `json:"nodes,omitempty"`
-	NodePage       int      `json:"nodePage,omitempty"`
-	NodePageSize   int      `json:"nodePageSize,omitempty"`
+	ID             string  `json:"id"`
+	Name           string  `json:"name"`
+	Mode           string  `json:"mode"`
+	Enabled        bool    `json:"enabled"`
+	BandwidthCheck bool    `json:"bandwidthCheck"`
+	Total          int     `json:"total"`
+	Usable         int     `json:"usable"`
+	Failed         int     `json:"failed"`
+	Unknown        int     `json:"unknown"`
+	Assessed       int     `json:"assessed"`
+	Coverage       float64 `json:"coverage"`
+	Score          *int    `json:"score"`
+	// 覆盖率不足 0.8 时沿用上一次的订阅整体评分,scoreAt 是那一次的时间,scoreStale 标「不是这一轮算的」。
+	ScoreAt    int64 `json:"scoreAt"`
+	ScoreStale bool  `json:"scoreStale"`
+	// ScoreHistory 是最近 60 个订阅整体评分点(对齐上游 v0.1.510 的 subscriptions[].scoreHistory)
+	ScoreHistory   []scorePoint `json:"scoreHistory"`
+	Grade          string       `json:"grade"`
+	Checks         int          `json:"checks"`
+	Provisional    bool         `json:"provisional"`
+	Availability   *float64     `json:"availability"`
+	Latency        *float64     `json:"latency"`
+	Jitter         *float64     `json:"jitter"`
+	Download       *float64     `json:"download"`
+	Upload         *float64     `json:"upload"`
+	BandwidthCount int          `json:"bandwidthCount"`
+	Up             int64        `json:"up"`
+	Down           int64        `json:"down"`
+	ActiveMs       int64        `json:"activeMs"`
+	Nodes          []Node       `json:"nodes,omitempty"`
+	NodePage       int          `json:"nodePage,omitempty"`
+	NodePageSize   int          `json:"nodePageSize,omitempty"`
 }
 
 // Result 对应 OpenboxNodeQuality。
@@ -365,6 +377,8 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 	s.loadLocked()
 	nowMs := s.now().UnixMilli()
 
+	// 这一轮评分的「条件」:测速周期 + 三项权重。条件变了,旧分不沿用(与上游 condition 一致)。
+	nodeCond := nodeCondition(periodMs, weights)
 	type built struct{ sq SubscriptionQuality }
 	all := make([]built, 0, len(picked))
 	for _, sub := range picked {
@@ -372,6 +386,10 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 		rows := make([]nodeRow, 0, len(sub.Nodes))
 		nodes := make([]Node, 0, len(sub.Nodes))
 		seenTag := map[string]bool{}
+		// tags 是这个订阅的成员(排序后参与订阅条件的哈希);downTags 是「最近一次探测是失败」的节点,
+		// 订阅沿用旧分时要按 down 重算一次(与上游 J 集合一致)。
+		tags := make([]string, 0, len(sub.Nodes))
+		downTags := map[string]bool{}
 		for _, ni := range sub.Nodes {
 			if seenTag[ni.Tag] {
 				continue
@@ -383,10 +401,48 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 				sm = hours.summarize(nowMs, union)
 			}
 			ev := evaluate(sm, downloadOf(bw[ni.Tag], nowMs, periodMs), nowMs, periodMs, fresh, weights)
+			tags = append(tags, ni.Tag)
+			if sm.LastAt > 0 && sm.LastAt <= nowMs && !sm.LastOK {
+				downTags[ni.Tag] = true
+			}
+			// 这一轮测不出分(state 是 stale / unknown)时,按上游口径沿用上一次的分:
+			//   - 最近一次探测就是失败(节点此刻是 down 的「前身」)不沿用,宁可没有分,也不能报旧的好分;
+			//   - 否则先查 last;没有就按「上次探测时刻」重算一次(带宽也取那个时刻之前的),算出来就记住。
+			var scoreAt int64
+			var scoreStale bool
+			switch {
+			case ev.Score != nil:
+				scoreAt = sm.LastAt
+				if ev.DownloadAt != nil && *ev.DownloadAt > scoreAt {
+					scoreAt = *ev.DownloadAt
+				}
+				s.rememberScoreLocked("node", ni.Tag, nodeCond, lastScore{At: scoreAt, Score: *ev.Score, Provisional: ev.Provisional})
+			case ev.State == "stale" || ev.State == "unknown":
+				var ls lastScore
+				ok := false
+				if !downTags[ni.Tag] {
+					ls, ok = s.lastScoreLocked("node", ni.Tag, nodeCond)
+				}
+				if !ok && !downTags[ni.Tag] && ev.State == "stale" && sm.LastOK && sm.LastAt > 0 && sm.LastAt <= nowMs {
+					past := evaluate(sm, downloadOf(bw[ni.Tag], sm.LastAt, periodMs), sm.LastAt, periodMs, fresh, weights)
+					if past.Score != nil {
+						ls = lastScore{At: sm.LastAt, Score: *past.Score, Provisional: past.Provisional}
+						ok = true
+						s.rememberScoreLocked("node", ni.Tag, nodeCond, ls)
+					}
+				}
+				if ok {
+					sc := ls.Score
+					ev.Score = &sc
+					ev.Provisional = ls.Provisional
+					scoreAt, scoreStale = ls.At, true
+				}
+			}
 			rows = append(rows, nodeRow{ev: ev, up: sm.Up, down: sm.Down})
 			n := Node{
 				Availability: ev.Availability, Latency: ev.Latency, Jitter: ev.Jitter, Download: ev.Download,
-				State: ev.State, Score: ev.Score, Provisional: ev.Provisional, Checks: ev.Checks,
+				State: ev.State, Score: ev.Score, ScoreAt: scoreAt, ScoreStale: scoreStale,
+				Provisional: ev.Provisional, Checks: ev.Checks,
 				FirstAt: sm.FirstAt, LastAt: sm.LastAt, DownloadAt: ev.DownloadAt,
 				LowerBound: ev.LowerBound, DownloadStale: ev.DownloadStale, DownloadFailed: ev.DownloadFailed,
 				ActiveMs: sm.ActiveMs, Up: sm.Up, Down: sm.Down,
@@ -418,6 +474,67 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 			nodes = append(nodes, n)
 		}
 		ag := aggregateNodes(rows)
+		// 订阅整体分数的沿用(对齐上游 v0.1.462):
+		//   1) 覆盖率够且算出了分 → 记住这一份,scoreAt 取「这一轮最早可以用到的时刻」;
+		//   2) 覆盖率不够 / 没有分 → 用上一次的(grade 一起),标 stale;
+		//   3) 没有 last,但本轮有节点沿用了旧分或有节点最近一次探测失败 → 按「失败的当 down、沿用的当 healthy」重算一次,
+		//      算得出来就用,仍标 stale。这样内核停掉 / 全部超时时,卡片上不会整段消失。
+		sort.Strings(tags)
+		subCond := subscriptionCondition(nodeCond, tags)
+		var scoreAt int64
+		var scoreStale bool
+		if ag.Coverage >= minCoverage && ag.Score != nil {
+			for _, n := range nodes {
+				if n.State != "healthy" && n.State != "down" {
+					continue
+				}
+				if n.ScoreAt > scoreAt {
+					scoreAt = n.ScoreAt
+				}
+				if n.LastAt > scoreAt {
+					scoreAt = n.LastAt
+				}
+			}
+			s.rememberScoreLocked("subscription", sub.ID, subCond, lastScore{At: scoreAt, Score: *ag.Score, Grade: ag.Grade, Provisional: ag.Provisional})
+			s.pushScoreHistoryLocked(sub.ID, subCond, scorePoint{At: scoreAt, Score: *ag.Score, Provisional: ag.Provisional})
+		} else if ls, ok := s.lastScoreLocked("subscription", sub.ID, subCond); ok {
+			sc := ls.Score
+			ag.Score, ag.Grade, ag.Provisional = &sc, ls.Grade, ls.Provisional
+			scoreAt, scoreStale = ls.At, true
+		} else {
+			anyStale := false
+			for _, n := range nodes {
+				if n.ScoreStale || (n.State == "stale" && downTags[n.Tag]) {
+					anyStale = true
+					break
+				}
+			}
+			if anyStale {
+				rows2 := append([]nodeRow(nil), rows...)
+				for i, n := range nodes {
+					if i >= len(rows2) {
+						break
+					}
+					if downTags[n.Tag] {
+						rows2[i].ev.State, rows2[i].ev.Score = "down", nil
+					} else if n.ScoreStale {
+						rows2[i].ev.State = "healthy"
+					}
+				}
+				if ag2 := aggregateNodes(rows2); ag2.Score != nil {
+					ag.Score = ag2.Score
+					for _, n := range nodes {
+						if n.ScoreAt > scoreAt {
+							scoreAt = n.ScoreAt
+						}
+						if downTags[n.Tag] && n.LastAt > scoreAt {
+							scoreAt = n.LastAt
+						}
+					}
+					scoreStale = true
+				}
+			}
+		}
 		var active int64
 		for _, b := range union {
 			active += popcountMs(b)
@@ -425,13 +542,19 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 		sq := SubscriptionQuality{
 			ID: sub.ID, Name: sub.Name, Mode: sub.Mode, Enabled: sub.Enabled, BandwidthCheck: sub.BandwidthCheck,
 			Total: ag.Total, Usable: ag.Usable, Failed: ag.Failed, Unknown: ag.Unknown, Assessed: ag.Assessed,
-			Coverage: ag.Coverage, Score: ag.Score, Grade: ag.Grade, Checks: ag.Checks, Provisional: ag.Provisional,
+			Coverage: ag.Coverage, Score: ag.Score, ScoreAt: scoreAt, ScoreStale: scoreStale,
+			ScoreHistory: append([]scorePoint{}, s.scoreHistoryLocked(sub.ID, subCond)...),
+			Grade:        ag.Grade, Checks: ag.Checks, Provisional: ag.Provisional,
 			Availability: ag.Availability, Latency: ag.Latency, Jitter: ag.Jitter, Download: ag.Download, Upload: ag.Upload,
 			BandwidthCount: ag.BandwidthCount, Up: ag.Up, Down: ag.Down, ActiveMs: active,
 		}
-		if q.Details == sub.ID {
+		if q.Details == sub.ID || (q.AllNodes && q.Details == "") {
 			sort.SliceStable(nodes, func(i, j int) bool { return availKey(nodes[i].Availability) > availKey(nodes[j].Availability) })
 			np, nsz, from, to := pageOf(len(nodes), q.NodePage, q.NodePageSize, q.AllNodes)
+			if q.Details == "" {
+				// 只要分数表(GET /node-quality/scores):不分页,一条订阅的全部节点都要
+				from, to, np, nsz = 0, len(nodes), 1, len(nodes)
+			}
 			sq.Nodes = append([]Node{}, nodes[from:to]...)
 			sq.NodePage, sq.NodePageSize = np, nsz
 		}
@@ -474,4 +597,55 @@ func bwDrop(n int) float64 {
 		return 30
 	}
 	return d
+}
+
+// nodeCondition 是节点分的「条件」:测速周期 + 三项权重。与上游一致,条件变了旧分就不再沿用
+// (改了权重还拿旧权重算出的分对比,会得出错的结论)。
+func nodeCondition(periodMs int64, w scoreweights.Weights) string {
+	return strconv.FormatInt(periodMs, 10) + "/" + strconv.FormatFloat(w.Latency, 'g', -1, 64) +
+		"/" + strconv.FormatFloat(w.Jitter, 'g', -1, 64) + "/" + strconv.FormatFloat(w.Download, 'g', -1, 64)
+}
+
+// subscriptionCondition 是订阅分的条件:节点条件 + 成员集合(排序后)的哈希。
+// 订阅换了一批节点,旧的订阅整体分就不该再沿用。
+func subscriptionCondition(nodeCond string, tags []string) string {
+	h := sha256.New()
+	_, _ = h.Write([]byte(nodeCond))
+	for _, t := range tags {
+		_, _ = h.Write([]byte{0})
+		_, _ = h.Write([]byte(t))
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// NodeScore 是 GET /api/openbox/node-quality/scores 里一条节点的分。
+// 字段与上游 v0.1.510 逐键一致(实测 /scores):downloadFailed / provisional / score / scoreStale / state。
+type NodeScore struct {
+	Score          *int   `json:"score"`
+	ScoreStale     bool   `json:"scoreStale"`
+	Provisional    bool   `json:"provisional"`
+	DownloadFailed bool   `json:"downloadFailed"`
+	State          string `json:"state"`
+}
+
+// ScoresResult 对齐上游 GET /api/openbox/node-quality/scores:一次给全部节点的分,
+// 面板的延迟标签 / 代理页整页评分只问这一支,不用按订阅逐条展开。
+type ScoresResult struct {
+	At     int64                `json:"at"`
+	Scores map[string]NodeScore `json:"scores"`
+}
+
+// Scores 回答一次「全部节点的分」。
+func (s *Service) Scores(ctx context.Context) (ScoresResult, error) {
+	res, err := s.Query(ctx, Query{AllSubscriptions: true, AllNodes: true})
+	if err != nil {
+		return ScoresResult{}, err
+	}
+	out := ScoresResult{At: res.At, Scores: make(map[string]NodeScore)}
+	for _, sub := range res.Subscriptions {
+		for _, n := range sub.Nodes {
+			out.Scores[n.Tag] = NodeScore{Score: n.Score, ScoreStale: n.ScoreStale, Provisional: n.Provisional, DownloadFailed: n.DownloadFailed, State: n.State}
+		}
+	}
+	return out, nil
 }

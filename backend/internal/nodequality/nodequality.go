@@ -21,6 +21,7 @@ package nodequality
 import (
 	"context"
 	"log/slog"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -31,19 +32,43 @@ import (
 )
 
 const (
-	fileName      = "node-quality"
-	fileVersion   = 2
-	maxNames      = 5000
-	maxNameLen    = 200
+	fileName    = "node-quality"
+	fileVersion = 3
+	maxNames    = 5000
+	maxNameLen  = 200
+	// maxScores 是 last 表的条数上限(超了就丢最旧的一半)。
+	maxScores     = 20000
 	tickInterval  = 10 * time.Second
 	flushInterval = time.Minute
 	resolveEvery  = time.Minute
 )
 
 type file struct {
-	V         int                  `json:"v"`
-	Nodes     map[string]nodeHours `json:"nodes"`
-	UpdatedAt int64                `json:"updatedAt"`
+	V     int                  `json:"v"`
+	Nodes map[string]nodeHours `json:"nodes"`
+	// Last 是「上一次算出来的分数」,按 scope|id|condition 存。对齐上游 node_quality_last_scores:
+	// 这一轮测不出分(state 是 stale / unknown)时沿用上一次的分,并在响应里标 scoreStale + scoreAt,
+	// 面板上「上次评分 · 时间」就是读它。condition 把权重 / 测速周期变了之前的旧分隔开。
+	Last map[string]lastScore `json:"last,omitempty"`
+	// Hist 是订阅整体评分的历史(每次算出新的分追加一个点,每个订阅留最近 60 个)。
+	// 对齐上游 node_quality_score_history;面板的订阅分趋势读的就是 subscriptions[].scoreHistory。
+	Hist      map[string][]scorePoint `json:"hist,omitempty"`
+	UpdatedAt int64                   `json:"updatedAt"`
+}
+
+// scorePoint 是订阅评分历史里的一个点(与上游 v0.1.510 的 scoreHistory 逐键一致)。
+type scorePoint struct {
+	At          int64 `json:"at"`
+	Score       int   `json:"score"`
+	Provisional bool  `json:"provisional,omitempty"`
+}
+
+// lastScore 是一次评分结果(节点或订阅)。
+type lastScore struct {
+	At          int64  `json:"at"`
+	Score       int    `json:"score"`
+	Grade       string `json:"grade,omitempty"`
+	Provisional bool   `json:"provisional,omitempty"`
 }
 
 // NodeInfo 是目录里的一个节点。
@@ -134,16 +159,102 @@ func (s *Service) loadLocked() {
 		return
 	}
 	s.loaded = true
-	s.data = file{V: fileVersion, Nodes: map[string]nodeHours{}}
+	s.data = file{V: fileVersion, Nodes: map[string]nodeHours{}, Last: map[string]lastScore{}, Hist: map[string][]scorePoint{}}
 	if s.Store == nil {
 		return
 	}
 	var f file
-	if ok, err := s.Store.Load(fileName, &f); err == nil && ok && f.V == fileVersion {
+	// v2 的旧文件照读:只是没有 last(上次评分),小时统计不能丢
+	if ok, err := s.Store.Load(fileName, &f); err == nil && ok && (f.V == fileVersion || f.V == 2) {
 		if f.Nodes != nil {
 			s.data.Nodes = f.Nodes
 		}
+		if f.Last != nil {
+			s.data.Last = f.Last
+		}
+		if f.Hist != nil {
+			s.data.Hist = f.Hist
+		}
 		s.data.UpdatedAt = f.UpdatedAt
+	}
+}
+
+// scoreKey 是 last 表的键:scope(node/subscription) + id(节点 tag / 订阅 id) + condition。
+func scoreKey(scope, id, condition string) string {
+	return scope + "\x00" + id + "\x00" + condition
+}
+
+// lastScoreLocked 取上一次的分;没有返回 false。调用方须持有 s.mu。
+func (s *Service) lastScoreLocked(scope, id, condition string) (lastScore, bool) {
+	v, ok := s.data.Last[scoreKey(scope, id, condition)]
+	return v, ok
+}
+
+// rememberScoreLocked 记下这一次的分。与上游一致:**不比已有的更晚就不覆盖**
+// (乱序算出来的旧分不能把新分盖掉)。调用方须持有 s.mu。
+func (s *Service) rememberScoreLocked(scope, id, condition string, v lastScore) {
+	if v.At <= 0 {
+		return
+	}
+	k := scoreKey(scope, id, condition)
+	if old, ok := s.data.Last[k]; ok && old.At > v.At {
+		return
+	}
+	if s.data.Last == nil {
+		s.data.Last = map[string]lastScore{}
+	}
+	if len(s.data.Last) >= maxScores {
+		s.trimScoresLocked()
+	}
+	s.data.Last[k] = v
+	s.dirty = true
+}
+
+// maxHistory 是每个订阅保留的评分点数(与上游一致:最近 60 个)。
+const maxHistory = 60
+
+// pushScoreHistoryLocked 追加一个订阅评分点。同一个时刻只留一个(30 秒轮询会反复报到同一个 at)。
+func (s *Service) pushScoreHistoryLocked(id, condition string, p scorePoint) {
+	if p.At <= 0 {
+		return
+	}
+	k := scoreKey("subscription-history", id, condition)
+	list := s.data.Hist[k]
+	if n := len(list); n > 0 && list[n-1].At >= p.At {
+		return
+	}
+	list = append(list, p)
+	if len(list) > maxHistory {
+		list = list[len(list)-maxHistory:]
+	}
+	if s.data.Hist == nil {
+		s.data.Hist = map[string][]scorePoint{}
+	}
+	s.data.Hist[k] = list
+	s.dirty = true
+}
+
+// scoreHistoryLocked 取一个订阅的评分历史(旧→新)。
+func (s *Service) scoreHistoryLocked(id, condition string) []scorePoint {
+	return s.data.Hist[scoreKey("subscription-history", id, condition)]
+}
+
+// trimScoresLocked 在表过大时丢掉最旧的一半,别让路由器闪存被这张表撑爆。
+func (s *Service) trimScoresLocked() {
+	if len(s.data.Last) < maxScores {
+		return
+	}
+	type kv struct {
+		k  string
+		at int64
+	}
+	all := make([]kv, 0, len(s.data.Last))
+	for k, v := range s.data.Last {
+		all = append(all, kv{k: k, at: v.At})
+	}
+	sort.Slice(all, func(i, j int) bool { return all[i].at < all[j].at })
+	for _, e := range all[:len(all)/2] {
+		delete(s.data.Last, e.k)
 	}
 }
 

@@ -228,38 +228,39 @@ func aggregateNodes(rows []nodeRow) aggregate {
 		if r.ev.Availability != nil {
 			avail = append(avail, *r.ev.Availability)
 		}
+		healthy := r.ev.State == "healthy"
 		isDown := r.ev.State == "down"
 		hasScore := r.ev.Score != nil
-		if isDown || hasScore {
-			ag.Assessed++
+		// 口径与上游 Ph 一致:已评估 = 「健康且有分」+「down」。
+		// 不能把「沿用了上次分数的 stale / unknown 节点」算进分母——它有分但不是这一轮的,
+		// 算进去会把订阅整体分往下拉(甚至拉成 0)。
+		if healthy {
+			ag.Usable++
+			if hasScore {
+				ag.Assessed++
+				scoreSum += *r.ev.Score
+				if r.ev.Provisional {
+					ag.Provisional = true
+				}
+			}
+			if r.ev.Latency != nil {
+				lats = append(lats, *r.ev.Latency)
+			}
+			if r.ev.Jitter != nil {
+				jits = append(jits, *r.ev.Jitter)
+			}
+			if r.ev.Download != nil {
+				downs = append(downs, *r.ev.Download)
+				ag.BandwidthCount++
+			}
+			continue
 		}
 		if isDown {
 			ag.Failed++
-		}
-		if !isDown && !hasScore {
-			ag.Unknown++
-		}
-		if r.ev.State != "healthy" {
-			continue
-		}
-		ag.Usable++
-		if hasScore {
-			scoreSum += *r.ev.Score
-			if r.ev.Provisional {
-				ag.Provisional = true
-			}
-		}
-		if r.ev.Latency != nil {
-			lats = append(lats, *r.ev.Latency)
-		}
-		if r.ev.Jitter != nil {
-			jits = append(jits, *r.ev.Jitter)
-		}
-		if r.ev.Download != nil {
-			downs = append(downs, *r.ev.Download)
-			ag.BandwidthCount++
+			ag.Assessed++
 		}
 	}
+	ag.Unknown = ag.Total - ag.Assessed
 	if ag.Total > 0 {
 		ag.Coverage = float64(ag.Assessed) / float64(ag.Total)
 	}

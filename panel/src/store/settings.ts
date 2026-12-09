@@ -222,6 +222,8 @@ export const speedtestUrl = useStorage<string>('config/speedtest-url', TEST_URL)
 export const directTestUrl = useStorage<string>('config/direct-test-url', DIRECT_TEST_URL)
 export const independentLatencyTest = useStorage('config/independent-latency-test', false)
 export const speedtestTimeout = useStorage<number>('config/speedtest-timeout', 5000)
+// 可接受的测速状态码(来自档案 testExpectedStatus,写法 200-399 / 204):测速时随 jobs 交给后端判
+export const speedtestExpectedStatus = useStorage<string>('config/speedtest-expected-status', '')
 export const proxySortType = useStorage<PROXY_SORT_TYPE>(
   'config/proxy-sort-type',
   PROXY_SORT_TYPE.DEFAULT,

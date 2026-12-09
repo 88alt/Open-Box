@@ -52,12 +52,15 @@ import {
   iconReflectList,
   independentLatencyTest,
   IPv6test,
+  speedtestExpectedStatus,
   speedtestTimeout,
   speedtestUrl,
   directTestUrl,
 } from './settings'
 import { initSmartWeights } from './smart'
+import { testStoredLatencyStream } from '@/api/openbox'
 import {
+  applyServerHistory,
   commitLatencySuccesses,
   insertLocalLatency,
   latencyHistory,
@@ -741,6 +744,13 @@ const testLatencyOneByOneWithTip = async (
   await fetchProxies()
 }
 
+// 订阅卡片 / 节点列表的「测这一组节点」:走服务端的批量测速(对齐上游 v0.1.5xx 的 Be/Rx)。
+// 与逐个 /proxies/{name}/delay 的区别:
+//   - 一次请求最多 40 个任务,服务端自己起临时内核并发测,不用前端限流抢名额;
+//   - 每个任务可以带自己的 url 和 expected(期望状态码),与内核 urltest 的口径一致;
+//   - 结果按请求顺序回,服务端顺手记进延迟历史,返回值里带整份 history,页面立刻就能看到新点。
+const BATCH_SIZE = 40
+
 export const proxyNodesLatencyTest = async (
   scopeName: string,
   nodes: string[],
@@ -758,7 +768,54 @@ export const proxyNodesLatencyTest = async (
     url = getTestUrl(scopeName),
   } = options ?? {}
 
-  return testLatencyOneByOneWithTip(scopeName, nodes, url, displayName, keyName)
+  const expected = speedtestExpectedStatus.value.trim()
+  const total = nodes.length
+  const key = TIP_KEY + keyName
+  const name = getNameForNotification(displayName, url)
+  const notify = (content: string, params: Record<string, string>, timeout = 0) =>
+    showNotification({ content, key, params, type: 'alert-info', timeout })
+
+  let done = 0
+  const all: { ok: boolean; reason?: string }[] = []
+  notify('testFinishedTip', { name, total: String(total), number: '0' })
+  try {
+    for (let from = 0; from < nodes.length; from += BATCH_SIZE) {
+      const batch = nodes.slice(from, from + BATCH_SIZE)
+      const jobs = batch.map((tag) => ({ tag, url, ...(expected ? { expected } : {}) }))
+      const res = await testStoredLatencyStream(
+        jobs,
+        (indices) => {
+          done = Math.min(total, done + indices.length)
+          notify('testFinishedTip', { name, total: String(total), number: String(done) })
+        },
+        Math.max(1000, speedtestTimeout.value),
+      )
+      if (res.history) applyServerHistory(res.history)
+      all.push(...res.results.map((r) => ({ ok: r.ok, reason: r.reason })))
+      done = Math.min(total, from + batch.length)
+    }
+  } catch (err) {
+    notify('testRequestFailedTip', { message: err instanceof Error ? err.message : String(err) }, 6000)
+    return
+  }
+  // 与上游一致:完成提示一律 info(蓝);有失败时多停一会儿,并把失败原因归类列出来
+  const failed = all.filter((r) => !r.ok).length
+  if (failed) {
+    notify(
+      'testFinishedReasonsTip',
+      {
+        name,
+        total: String(total),
+        success: String(total - failed),
+        failed: String(failed),
+        reasons: summarizeLatencyReasons(all),
+      },
+      6000,
+    )
+  } else {
+    notify('testFinishedResultTip', { name, total: String(total), success: String(total), failed: '0' }, 3000)
+  }
+  await fetchProxies()
 }
 
 export const proxyGroupLatencyTest = async (proxyGroupName: string) => {

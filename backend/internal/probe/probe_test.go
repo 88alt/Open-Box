@@ -279,3 +279,21 @@ func TestCapture(t *testing.T) {
 		t.Fatalf("正文和地址不进 JSON: %s", b)
 	}
 }
+
+// 期望状态码:与面板里的 expectedStatus 同一写法(区间 / 单选 / 多段);空按 2xx。
+func TestStatusAllowed(t *testing.T) {
+	cases := []struct {
+		code int
+		spec string
+		want bool
+	}{
+		{204, "", true}, {404, "", false}, {200, "200-399", true}, {399, "200-399", true},
+		{404, "200-399", false}, {204, "204", true}, {200, "204", false},
+		{204, "200/204", true}, {301, "200/204", false}, {0, "x", false},
+	}
+	for _, c := range cases {
+		if got := statusAllowed(c.code, c.spec); got != c.want {
+			t.Fatalf("statusAllowed(%d,%q)=%v want %v", c.code, c.spec, got, c.want)
+		}
+	}
+}

@@ -1,10 +1,12 @@
-// 节点评分的共享缓存(上游 v0.1.494 代理页用):
-// 代理页一屏可能有上百个节点卡,每张卡各自去拉 /api/openbox/node-quality 会把后端打爆,
-// 所以这里整页拉一次(先取订阅列表,再按订阅 id 逐条展开节点),按节点名摊平成一张表给卡片查。
+// 节点评分的共享缓存(上游 v0.1.5xx 代理页用):
+// 代理页一屏可能有上百个节点卡,每张卡各自去拉评分会把后端打爆,所以这里整页拉一次,按节点名摊平成一张表。
 //
-// 刷新时机:进入代理页时拉一次;后台节点质量是每 10 秒更新的,这里也按 30 秒过期,
-// 过期后再进页面会重拉。拿不到就返回空表,卡片上不显示评分那一段(不影响其它功能)。
-import { fetchNodeQuality } from '@/api/openbox'
+// 上游从 v0.1.509 起把两件事拆成了两支接口、两套轮询:
+//   - 节点分:GET /api/openbox/node-quality/scores(一次给全部节点,不分页、不带图表);
+//   - 订阅整体分:GET /api/openbox/node-quality?allSubscriptions=true&search=(只给订阅汇总)。
+// 拆开的好处是订阅管理页只订阅订阅分,不用跟着把每条订阅的节点都展开一遍;两边各自 30 秒刷新、
+// 各自按「有没有人挂着标签」计数,标签页不可见时停。
+import { fetchNodeQuality, fetchNodeQualityScores } from '@/api/openbox'
 import type { OpenboxQualityGrade, OpenboxQualitySubscription } from '@/api/openbox'
 import { ref, watch } from 'vue'
 
@@ -23,8 +25,10 @@ type SubscriptionScoreEntry = {
 
 const scores = ref<Record<string, ScoreEntry>>({})
 const subscriptionScores = ref<Record<string, SubscriptionScoreEntry>>({})
-const loadedAt = ref(0)
-const loading = ref(false)
+const nodesLoadedAt = ref(0)
+const subsLoadedAt = ref(0)
+const nodesLoading = ref(false)
+const subsLoading = ref(false)
 
 // 评分多久算过期(毫秒)
 const TTL = 30_000
@@ -57,145 +61,178 @@ const collectSubscriptionScores = (
   }
 }
 
-export const nodeScoresLoading = loading
+export const nodeScoresLoading = nodesLoading
+export const subscriptionScoresLoading = subsLoading
 
-// 拉一次全部节点的评分。force=true 时忽略 TTL(刷新评分按钮用)
-export const loadNodeScores = async (force = false) => {
-  if (loading.value) return
+// 拉一次订阅整体评分(1 次请求,只取订阅汇总)。force=true 时忽略 TTL(刷新评分按钮用)
+export const loadSubscriptionScores = async (force = false) => {
+  if (subsLoading.value) return
   const now = Date.now()
-  if (!force && loadedAt.value && now - loadedAt.value < TTL) return
-  loading.value = true
+  if (!force && subsLoadedAt.value && now - subsLoadedAt.value < TTL) return
+  subsLoading.value = true
   try {
-    // 后端的 details 要传「订阅 id」才会展开那条订阅的节点(传 'nodes' 这类别的值什么都展开不出来,
-    // 评分表就永远是空的)。所以先拿订阅列表,再按订阅逐条展开,一条一页给全部节点。
-    const list = await fetchNodeQuality({ allSubscriptions: true })
-    const ids = (list.subscriptions ?? []).filter((sub) => sub.total > 0).map((sub) => sub.id)
-    const expanded = await Promise.all(
-      ids.map((id) => fetchNodeQuality({ allSubscriptions: true, details: id, allNodes: true }).catch(() => null)),
-    )
-    const next: Record<string, ScoreEntry> = {}
-    // 订阅整体评分:列表里就有(订阅额度/评分不依赖节点展开),展开结果再覆盖一次
-    const nextSubs: Record<string, SubscriptionScoreEntry> = {}
-    collectSubscriptionScores(nextSubs, list.subscriptions)
-    for (const res of expanded) {
-      collectSubscriptionScores(nextSubs, res?.subscriptions)
-      for (const sub of res?.subscriptions ?? []) {
-        for (const n of sub.nodes ?? []) {
-          // 同名节点在不同订阅里极少见;后出现的覆盖前面的,与按名字查的口径一致
-          next[n.tag] = { score: n.score, stale: n.scoreStale === true }
-        }
-      }
-    }
-    scores.value = next
-    subscriptionScores.value = nextSubs
-    loadedAt.value = Date.now()
+    const res = await fetchNodeQuality({ allSubscriptions: true, search: '' })
+    const next: Record<string, SubscriptionScoreEntry> = {}
+    collectSubscriptionScores(next, res.subscriptions)
+    subscriptionScores.value = next
+    subsLoadedAt.value = Date.now()
   } catch {
-    // 拉不到就保持上一次的表(首次为空),不弹错、不打断代理页
+    // 拉不到就保持上一次的表(首次为空),不弹错、不打断页面
   } finally {
-    loading.value = false
+    subsLoading.value = false
   }
 }
 
-// ===== 共享轮询(对齐上游 v0.1.500)=====
+// 拉一次全部节点的评分(1 次请求)。force=true 时忽略 TTL
+export const loadNodeScores = async (force = false) => {
+  if (nodesLoading.value) return
+  const now = Date.now()
+  if (!force && nodesLoadedAt.value && now - nodesLoadedAt.value < TTL) return
+  nodesLoading.value = true
+  try {
+    const res = await fetchNodeQualityScores()
+    const next: Record<string, ScoreEntry> = {}
+    for (const [tag, item] of Object.entries(res.scores ?? {})) {
+      next[tag] = { score: typeof item.score === 'number' ? item.score : null, stale: item.scoreStale === true }
+    }
+    scores.value = next
+    nodesLoadedAt.value = Date.now()
+  } catch {
+    // 同上:拿不到就保持原样,卡片上不显示评分那一段
+  } finally {
+    nodesLoading.value = false
+  }
+}
+
+// ===== 共享轮询(对齐上游 v0.1.5xx)=====
 // 上游的评分不靠页面手动去拉:只要有节点标签挂在页面上,就自动订阅这一份共享轮询——
 // 第一个订阅者进来时立即拉一次(距上次不足 2 秒就等到整 30 秒再拉),之后每 30 秒刷新;
 // 标签页不可见时停,重新可见时按距上次的间隔补拉;最后一个订阅者走了就整个停掉。
-// main 之前只有代理页 onMounted 拉一次,订阅管理页的节点卡片就永远没有评分那一段。
+// 节点分与订阅分各有一份独立的计数与定时器,互不影响。
 const POLL_MS = 30_000
 const MIN_GAP_MS = 2_000
-let subscribers = 0
-let pollTimer: ReturnType<typeof setInterval> | undefined
-let kickTimer: ReturnType<typeof setTimeout> | undefined
+
+type Poll = {
+  load: (force?: boolean) => Promise<void>
+  loadedAt: () => number
+  subscribers: number
+  timer?: ReturnType<typeof setInterval>
+  kick?: ReturnType<typeof setTimeout>
+}
+
+const makePoll = (load: (force?: boolean) => Promise<void>, loadedAt: () => number): Poll => ({
+  load,
+  loadedAt,
+  subscribers: 0,
+})
+
+const nodePoll = makePoll(loadNodeScores, () => nodesLoadedAt.value)
+const subsPoll = makePoll(loadSubscriptionScores, () => subsLoadedAt.value)
+const polls = [nodePoll, subsPoll]
+
 let visibilityBound = false
 
 const isHidden = () => typeof document !== 'undefined' && document.hidden
 
-const stopTimers = () => {
-  if (pollTimer) {
-    clearInterval(pollTimer)
-    pollTimer = undefined
+const stopPoll = (p: Poll) => {
+  if (p.timer) {
+    clearInterval(p.timer)
+    p.timer = undefined
   }
-  if (kickTimer) {
-    clearTimeout(kickTimer)
-    kickTimer = undefined
+  if (p.kick) {
+    clearTimeout(p.kick)
+    p.kick = undefined
   }
 }
 
-const startPolling = () => {
-  if (pollTimer) return
-  pollTimer = setInterval(() => {
-    if (subscribers <= 0 || isHidden()) {
-      stopTimers()
+const startPoll = (p: Poll) => {
+  if (p.timer) return
+  p.timer = setInterval(() => {
+    if (p.subscribers <= 0 || isHidden()) {
+      stopPoll(p)
       return
     }
-    void loadNodeScores(true)
+    void p.load(true)
   }, POLL_MS)
 }
 
 // 距上次拉取不够久:先等到整 30 秒再拉,拉的时候顺带把定时器接上
-const scheduleNext = (delay: number) => {
-  if (kickTimer) clearTimeout(kickTimer)
-  if (subscribers <= 0 || isHidden()) return
-  kickTimer = setTimeout(
+const scheduleNext = (p: Poll, delay: number) => {
+  if (p.kick) clearTimeout(p.kick)
+  if (p.subscribers <= 0 || isHidden()) return
+  p.kick = setTimeout(
     () => {
-      kickTimer = undefined
-      if (subscribers <= 0 || isHidden()) return
-      startPolling()
-      void loadNodeScores(true)
+      p.kick = undefined
+      if (p.subscribers <= 0 || isHidden()) return
+      startPoll(p)
+      void p.load(true)
     },
     Math.max(0, Math.min(delay, POLL_MS)),
   )
 }
 
 const onVisibilityChange = () => {
-  if (subscribers <= 0) return
-  if (isHidden()) {
-    stopTimers()
-    return
-  }
-  const elapsed = Date.now() - loadedAt.value
-  if (!loadedAt.value || elapsed < 0 || elapsed >= POLL_MS) {
-    startPolling()
-    void loadNodeScores(true)
-  } else {
-    scheduleNext(POLL_MS - elapsed)
+  for (const p of polls) {
+    if (p.subscribers <= 0) continue
+    if (isHidden()) {
+      stopPoll(p)
+      continue
+    }
+    const elapsed = Date.now() - p.loadedAt()
+    if (!p.loadedAt() || elapsed < 0 || elapsed >= POLL_MS) {
+      startPoll(p)
+      void p.load(true)
+    } else {
+      scheduleNext(p, POLL_MS - elapsed)
+    }
   }
 }
 
-// 在组件 setup 里调:组件在页面上期间订阅评分轮询,卸载自动退订。
-// enabled 给 false 时不订阅(用来给「不显示评分」的场合留口子,默认一直订阅)。
-export const useNodeScores = (enabled: () => boolean = () => true) => {
+const bindVisibility = () => {
+  if (visibilityBound || typeof document === 'undefined') return
+  document.addEventListener('visibilitychange', onVisibilityChange)
+  visibilityBound = true
+}
+
+const unbindVisibility = () => {
+  if (!visibilityBound || polls.some((p) => p.subscribers > 0)) return
+  if (typeof document === 'undefined') return
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  visibilityBound = false
+}
+
+const usePoll = (p: Poll, enabled: () => boolean) => {
   watch(
     enabled,
     (on, _prev, onCleanup) => {
       if (!on) return
-      subscribers += 1
-      if (subscribers === 1) {
-        if (!visibilityBound && typeof document !== 'undefined') {
-          document.addEventListener('visibilitychange', onVisibilityChange)
-          visibilityBound = true
-        }
+      p.subscribers += 1
+      if (p.subscribers === 1) {
+        bindVisibility()
         if (!isHidden()) {
-          const elapsed = Date.now() - loadedAt.value
-          if (!loadedAt.value || elapsed < 0 || elapsed >= MIN_GAP_MS) {
-            startPolling()
-            void loadNodeScores(true)
+          const elapsed = Date.now() - p.loadedAt()
+          if (!p.loadedAt() || elapsed < 0 || elapsed >= MIN_GAP_MS) {
+            startPoll(p)
+            void p.load(true)
           } else {
-            scheduleNext(POLL_MS - elapsed)
+            scheduleNext(p, POLL_MS - elapsed)
           }
         }
       }
       onCleanup(() => {
-        subscribers = Math.max(0, subscribers - 1)
-        if (subscribers === 0) {
-          stopTimers()
-          if (visibilityBound && typeof document !== 'undefined') {
-            document.removeEventListener('visibilitychange', onVisibilityChange)
-            visibilityBound = false
-          }
+        p.subscribers = Math.max(0, p.subscribers - 1)
+        if (p.subscribers === 0) {
+          stopPoll(p)
+          setTimeout(unbindVisibility, 0)
         }
       })
     },
     { immediate: true },
   )
 }
+
+// 节点分轮询:节点标签 / 节点卡在页面上时订阅。enabled 给 false 时不订阅。
+export const useNodeScores = (enabled: () => boolean = () => true) => usePoll(nodePoll, enabled)
+
+// 订阅整体分轮询:订阅卡片在页面上时订阅(与上游 SubscriptionCard 里的 oe() 一致)。
+export const useSubscriptionScores = (enabled: () => boolean = () => true) => usePoll(subsPoll, enabled)

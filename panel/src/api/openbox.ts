@@ -2200,8 +2200,10 @@ export interface OpenboxStoredLatencyJob {
   tag: string
   // 测速地址,不传用档案里的 testUrl
   url?: string
-  // 是否记进延迟历史,默认记;传 false 只测不记
-  record?: boolean
+	// 是否记进延迟历史,默认记;传 false 只测不记
+	record?: boolean
+	// 可接受的 HTTP 状态码(对齐上游 v0.1.5xx):空 = 不校验,写法同组设置的 expectedStatus(200-399 / 204 / 200-204)
+	expected?: string
 }
 export type OpenboxStoredLatencyResult = OpenboxLatencyResult
 export interface OpenboxStoredLatencyResponse {
@@ -2383,6 +2385,8 @@ export type OpenboxQualitySubscription = OpenboxQualityStats & {
   scoreAt?: number | string | null
   grade: OpenboxQualityGrade
   provisional?: boolean
+  // 最近 60 个订阅整体评分点(对齐上游 v0.1.510)
+  scoreHistory?: { at: number; score: number; provisional?: boolean }[]
   bandwidthCount: number
   nodes?: OpenboxQualityNode[]
 }
@@ -2404,6 +2408,22 @@ export const fetchNodeQuality = (query: OpenboxNodeQualityQuery, signal?: AbortS
     )}`,
     { signal },
   )
+
+// 全部节点的分(对齐上游 v0.1.509 的 GET /node-quality/scores):一次给一张按节点名查的表,
+// 不分页、不带图表。代理页 / 节点标签页只需要这几个字段,不用再按订阅逐条展开。
+export interface OpenboxNodeScoreEntry {
+  score: number | null
+  scoreStale: boolean
+  provisional: boolean
+  downloadFailed: boolean
+  state: OpenboxQualityState
+}
+export interface OpenboxNodeScores {
+  at: number
+  scores: Record<string, OpenboxNodeScoreEntry>
+}
+export const fetchNodeQualityScores = (signal?: AbortSignal) =>
+  requestJson<OpenboxNodeScores>('/api/openbox/node-quality/scores', { signal })
 
 // 概览页「硬件负载」和侧边栏用的系统资源快照:CPU(总 + 每核)、内存(总 / 可用 / 已用 / Open-Box 常驻)、活跃终端数
 export interface SystemResources {

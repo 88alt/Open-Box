@@ -10,11 +10,19 @@ import (
 	nq "github.com/timeflysoon/Open-Box/backend/internal/nodequality"
 )
 
-type fake struct{ got nq.Query }
+type fake struct {
+	got       nq.Query
+	scoresGot int
+}
 
 func (f *fake) Query(_ context.Context, q nq.Query) (nq.Result, error) {
 	f.got = q
 	return nq.Result{Subscriptions: []nq.SubscriptionQuality{{ID: "s1", Grade: "pending"}}}, nil
+}
+
+func (f *fake) Scores(context.Context) (nq.ScoresResult, error) {
+	f.scoresGot++
+	return nq.ScoresResult{At: 1, Scores: map[string]nq.NodeScore{"a": {State: "healthy"}}}, nil
 }
 
 func serve(t *testing.T, f *fake, method, url string) *httptest.ResponseRecorder {
@@ -57,6 +65,31 @@ func TestBadNumbersAreIgnoredAndMethod(t *testing.T) {
 		t.Fatalf("got %+v", f.got)
 	}
 	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality"); rec.Code != http.StatusNotFound {
+		t.Fatalf("POST → %d", rec.Code)
+	}
+}
+
+// GET /node-quality/scores:一次给全部节点的分(对齐上游);只认 GET。
+func TestScoresEndpoint(t *testing.T) {
+	f := &fake{}
+	rec := serve(t, f, http.MethodGet, "/api/openbox/node-quality/scores")
+	if rec.Code != 200 {
+		t.Fatalf("code=%d %s", rec.Code, rec.Body)
+	}
+	if f.scoresGot != 1 {
+		t.Fatalf("Scores 调用次数=%d", f.scoresGot)
+	}
+	var body struct {
+		At     int64                     `json:"at"`
+		Scores map[string]map[string]any `json:"scores"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("%v %s", err, rec.Body)
+	}
+	if body.Scores["a"] == nil {
+		t.Fatalf("缺少节点 a:%s", rec.Body)
+	}
+	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality/scores"); rec.Code != http.StatusNotFound {
 		t.Fatalf("POST → %d", rec.Code)
 	}
 }

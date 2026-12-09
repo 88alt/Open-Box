@@ -40,6 +40,11 @@ export const pollLatencyHistoryVersion = async () => {
 }
 
 // 手动测完:让服务端立刻读一次内核,把新结果记下来并返回整份
+// 测速接口顺带把整份历史交回来(服务端刚记完这一批),直接覆盖本地镜像,不用再单独拉一次。
+export const applyServerHistory = (history: Record<string, LatencySample[]>) => {
+  if (history && typeof history === 'object') latencyHistory.value = history
+}
+
 export const syncLatencyHistory = async () => {
   const mine = ++loadSeq
   try {

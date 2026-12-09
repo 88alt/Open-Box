@@ -189,7 +189,7 @@ import { useRenderProxies } from '@/composables/renderProxies'
 import { getColorForNodeScore, getNodeScoreGrade } from '@/helper'
 import { prettyBytesHelper } from '@/helper/utils'
 import { loadOpenboxNodeGroups, nodeProviders } from '@/store/openboxSiteSets'
-import { loadNodeScores, subscriptionScore, useNodeScores } from '@/store/nodeScore'
+import { loadNodeScores, loadSubscriptionScores, subscriptionScore, useSubscriptionScores } from '@/store/nodeScore'
 import { proxiesFilter, proxyMap, proxyNodesLatencyTest } from '@/store/proxies'
 import { hideUnavailableProxies } from '@/store/settings'
 import { ArrowPathIcon, Bars3Icon, BoltIcon, PencilSquareIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
@@ -327,7 +327,7 @@ const usageInfo = computed(() => {
 const isLatencyTesting = ref(false)
 // 卡片在页面上期间订阅评分轮询:后台节点质量每 10 秒更新,这里每 30 秒刷一次,
 // 测速完也能立刻看到新的订阅评分(与上游 v0.1.510 一致)
-useNodeScores()
+useSubscriptionScores()
 const handleLatencyTest = async () => {
   if (isLatencyTesting.value) return
   isLatencyTesting.value = true
@@ -343,8 +343,10 @@ const handleLatencyTest = async () => {
       displayName: props.subscription.name,
       keyName: `subscription:${props.subscription.id}`,
     })
-    // 测完立刻拉一次评分:新延迟要等后台下一轮才进评分,这里先按最新结果重算(与上游一致)
+    // 测完立刻拉一次评分:新延迟要等后台下一轮才进评分,这里先按最新结果重算。
+    // 订阅整体分和节点分各拉一次(上游是 re({force:!0}),顺带会把订阅分一起刷了)
     void loadNodeScores(true)
+    void loadSubscriptionScores(true)
   } finally {
     isLatencyTesting.value = false
   }

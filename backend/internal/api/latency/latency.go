@@ -71,6 +71,8 @@ type storedJob struct {
 	Tag    string `json:"tag"`
 	URL    string `json:"url"`
 	Record *bool  `json:"record"`
+	// Expected 是该节点可接受的 HTTP 状态码(空 = 不校验),对齐上游 v0.1.5xx 的 jobs[].expected
+	Expected string `json:"expected"`
 }
 
 type nodesReq struct {
@@ -193,7 +195,7 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 			if u == "" {
 				u = def
 			}
-			jobs = append(jobs, probe.Job{Tag: j.Tag, URL: u})
+			jobs = append(jobs, probe.Job{Tag: j.Tag, URL: u, Expected: strings.TrimSpace(j.Expected)})
 		}
 		if built, err = h.Gen.Build(ctx); err != nil {
 			fail(w, err, "生成配置失败")

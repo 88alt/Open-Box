@@ -25,6 +25,7 @@ import (
 	"os"
 	"os/exec"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -75,6 +76,9 @@ type Job struct {
 	Fallback []string
 	// Discard > 0:带宽测速——最多读 Discard 字节后丢掉,记 Result.Bytes,不进 Body。
 	Discard int64
+	// Expected 是「可接受的 HTTP 状态码」,空表示不校验(与面板里组的 expectedStatus 同一个写法:
+	// 200-399 这样的区间,多个用 / 连接)。对齐上游 v0.1.5xx:同一个测速地址,204/404 的结论不一样。
+	Expected string
 }
 
 // Material 是从完整配置里摘出的、测速要用的部分。
@@ -385,7 +389,7 @@ func runJob(ctx context.Context, proxyAddr, user string, j Job, timeout time.Dur
 		return fetchDiscard(ctx, proxyAddr, user, j.URL, timeout, j.Discard)
 	}
 	if j.Capture <= 0 {
-		return fetch(ctx, proxyAddr, user, j.URL, timeout, 0)
+		return fetch(ctx, proxyAddr, user, j.URL, timeout, 0, j.Expected)
 	}
 	urls := []string{j.URL}
 	for _, f := range j.Fallback {
@@ -396,7 +400,7 @@ func runJob(ctx context.Context, proxyAddr, user string, j Job, timeout time.Dur
 	var fails []string
 	var last Result
 	for _, u := range urls {
-		r := fetch(ctx, proxyAddr, user, u, timeout, j.Capture)
+		r := fetch(ctx, proxyAddr, user, u, timeout, j.Capture, "")
 		if r.OK {
 			r.URL = u
 			return r
@@ -492,7 +496,7 @@ func (b *bufConn) Read(p []byte) (int, error) { return b.r.Read(p) }
 // capture == 0:返回从发起请求到收到响应头的耗时,不看状态码(204 / 404 都算线路通)。
 // capture > 0:要求 2xx,并读回最多 capture 字节正文;耗时算到正文读完。
 // 证书不校验:测的是线路是否通,不是目标站点的证书(与节点出站的做法一致;路由器上常常没有根证书包)。
-func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Duration, capture int) Result {
+func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Duration, capture int, expected string) Result {
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	req, err := http.NewRequestWithContext(cctx, http.MethodGet, target, nil)
@@ -517,6 +521,10 @@ func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Dur
 	defer resp.Body.Close()
 	if capture <= 0 {
 		elapsed := time.Since(start)
+		// 给了期望状态码就按它判(与内核 urltest / 上游一致);没给就保持老口径:连上了就算通。
+		if expected != "" && !statusAllowed(resp.StatusCode, expected) {
+			return Result{Error: fmt.Sprintf("HTTP %d", resp.StatusCode), Reason: "failed"}
+		}
 		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4<<10))
 		return Result{OK: true, Ms: msOf(elapsed)}
 	}
@@ -572,6 +580,33 @@ func fetchDiscard(ctx context.Context, proxyAddr, user, target string, timeout t
 		return Result{Error: "响应是空的", Reason: "failed"}
 	}
 	return Result{OK: true, Ms: msOf(elapsed), Bytes: n}
+}
+
+// statusAllowed 判断状态码是否在期望里。写法与面板的 expectedStatus 一致:
+// 「200-399」「204」「200/204」,空或解析不出来时按 2xx 算(与内核 urltest 的默认一致)。
+func statusAllowed(code int, spec string) bool {
+	spec = strings.TrimSpace(spec)
+	if spec == "" {
+		return code >= 200 && code <= 299
+	}
+	for _, part := range strings.Split(spec, "/") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if i := strings.IndexByte(part, '-'); i > 0 {
+			lo, err1 := strconv.Atoi(strings.TrimSpace(part[:i]))
+			hi, err2 := strconv.Atoi(strings.TrimSpace(part[i+1:]))
+			if err1 == nil && err2 == nil && lo <= code && code <= hi {
+				return true
+			}
+			continue
+		}
+		if n, err := strconv.Atoi(part); err == nil && n == code {
+			return true
+		}
+	}
+	return false
 }
 
 func msOf(d time.Duration) int {
