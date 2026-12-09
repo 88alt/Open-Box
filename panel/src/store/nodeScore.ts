@@ -5,11 +5,24 @@
 // 刷新时机:进入代理页时拉一次;后台节点质量是每 10 秒更新的,这里也按 30 秒过期,
 // 过期后再进页面会重拉。拿不到就返回空表,卡片上不显示评分那一段(不影响其它功能)。
 import { fetchNodeQuality } from '@/api/openbox'
+import type { OpenboxQualityGrade, OpenboxQualitySubscription } from '@/api/openbox'
 import { ref, watch } from 'vue'
 
 type ScoreEntry = { score: number | null; stale: boolean }
 
+// 订阅整体评分(node-quality 的 subscriptions[].score):订阅卡片上「58 分」那一段用它,
+// 按订阅 id 存。字段与上游一样:覆盖率不足 80% 且不是沿用的旧分就不显示,所以 coverage 要带上。
+type SubscriptionScoreEntry = {
+  score: number | null
+  stale: boolean
+  scoreAt: number | string | null
+  coverage: number
+  grade: OpenboxQualityGrade
+  provisional: boolean
+}
+
 const scores = ref<Record<string, ScoreEntry>>({})
+const subscriptionScores = ref<Record<string, SubscriptionScoreEntry>>({})
 const loadedAt = ref(0)
 const loading = ref(false)
 
@@ -19,6 +32,29 @@ const TTL = 30_000
 export const nodeScore = (name?: string | null): ScoreEntry | null => {
   if (!name) return null
   return scores.value[name] ?? null
+}
+
+export const subscriptionScore = (id?: string | null): SubscriptionScoreEntry | null => {
+  if (!id) return null
+  return subscriptionScores.value[id] ?? null
+}
+
+// 一份 subscriptions[] 摊进订阅评分表;后出现的覆盖前面的(与按订阅 id 查的口径一致)
+const collectSubscriptionScores = (
+  into: Record<string, SubscriptionScoreEntry>,
+  subs: OpenboxQualitySubscription[] | undefined,
+) => {
+  for (const sub of subs ?? []) {
+    if (!sub?.id) continue
+    into[sub.id] = {
+      score: typeof sub.score === 'number' ? sub.score : null,
+      stale: sub.scoreStale === true,
+      scoreAt: sub.scoreAt ?? null,
+      coverage: typeof sub.coverage === 'number' && Number.isFinite(sub.coverage) ? sub.coverage : 0,
+      grade: sub.grade,
+      provisional: sub.provisional === true,
+    }
+  }
 }
 
 export const nodeScoresLoading = loading
@@ -38,7 +74,11 @@ export const loadNodeScores = async (force = false) => {
       ids.map((id) => fetchNodeQuality({ allSubscriptions: true, details: id, allNodes: true }).catch(() => null)),
     )
     const next: Record<string, ScoreEntry> = {}
+    // 订阅整体评分:列表里就有(订阅额度/评分不依赖节点展开),展开结果再覆盖一次
+    const nextSubs: Record<string, SubscriptionScoreEntry> = {}
+    collectSubscriptionScores(nextSubs, list.subscriptions)
     for (const res of expanded) {
+      collectSubscriptionScores(nextSubs, res?.subscriptions)
       for (const sub of res?.subscriptions ?? []) {
         for (const n of sub.nodes ?? []) {
           // 同名节点在不同订阅里极少见;后出现的覆盖前面的,与按名字查的口径一致
@@ -47,6 +87,7 @@ export const loadNodeScores = async (force = false) => {
       }
     }
     scores.value = next
+    subscriptionScores.value = nextSubs
     loadedAt.value = Date.now()
   } catch {
     // 拉不到就保持上一次的表(首次为空),不弹错、不打断代理页

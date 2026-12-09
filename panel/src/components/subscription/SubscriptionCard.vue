@@ -23,6 +23,14 @@
               <!-- 来源徽标:登录账号 / 订阅链接 / 手动节点,与 v0.1.378 一致 -->
               <span class="badge badge-ghost badge-sm shrink-0 whitespace-nowrap">{{ $t(sourceKindKey) }}</span>
               <span class="text-base-content/60 shrink-0 text-xs">({{ countText }})</span>
+              <!-- 订阅整体评分(与上游 v0.1.510 一致):覆盖率不足 80% 且不是沿用的旧分就不显示;悬停给等级/上次评分说明 -->
+              <span
+                v-if="scoreInfo"
+                class="ml-1 shrink-0 text-sm font-semibold whitespace-nowrap tabular-nums"
+                :class="scoreInfo.color"
+                v-tip="scoreInfo.tip"
+                data-subscription-score
+              >{{ scoreInfo.score }}<span class="ml-0.5 text-xs font-normal">{{ $t('qualityPoints') }}</span></span>
               <!-- 订阅记的节点比运行中的内核加载的多(内核不支持的协议、或还没重启):给个提示,不说"内核里没有节点" -->
               <span
                 v-if="unloadedCount > 0 && allProxies.length > 0"
@@ -178,8 +186,10 @@ import ProxyNodeCard from '@/components/proxies/ProxyNodeCard.vue'
 import ProxyNodeList from '@/components/proxies/ProxyNodeList.vue'
 import ProxyPreview from '@/components/proxies/ProxyPreview.vue'
 import { useRenderProxies } from '@/composables/renderProxies'
+import { getColorForNodeScore, getNodeScoreGrade } from '@/helper'
 import { prettyBytesHelper } from '@/helper/utils'
 import { loadOpenboxNodeGroups, nodeProviders } from '@/store/openboxSiteSets'
+import { loadNodeScores, subscriptionScore, useNodeScores } from '@/store/nodeScore'
 import { proxiesFilter, proxyMap, proxyNodesLatencyTest } from '@/store/proxies'
 import { hideUnavailableProxies } from '@/store/settings'
 import { ArrowPathIcon, Bars3Icon, BoltIcon, PencilSquareIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
@@ -217,11 +227,12 @@ const allProxies = computed(() =>
 )
 const { renderProxies, proxiesCount } = useRenderProxies(allProxies)
 
-// 名字后面的来源徽标:有登录账号 → 登录;有订阅链接 → 订阅;否则是手动添加的节点
+// 名字后面的来源徽标:有登录账号 → 登录;有订阅链接 → 订阅;否则是手动添加的节点。
+// urlEntries 也算「有订阅链接」:链接全部停用时 url / urls 是空的,但条目还在,不能显示成「节点」
 const sourceKindKey = computed(() => {
   const sub = props.subscription
   if (sub.account) return 'subscriptionTabLogin'
-  if (sub.url || sub.urls?.length) return 'subscriptionTabSource'
+  if (sub.url || sub.urls?.length || sub.urlEntries?.length) return 'subscriptionTabSource'
   return 'subscriptionTabNodes'
 })
 
@@ -245,6 +256,25 @@ const unloadedCount = computed(() =>
   kernelLoaded.value && props.subscription.enabled !== false ? Math.max(0, props.subscription.nodeCount - allProxies.value.length) : 0,
 )
 const updatedAtText = computed(() => dayjs(props.subscription.updatedAt).fromNow())
+
+// 订阅整体评分(上游 v0.1.510 卡片上「58 分」那一段):分数、覆盖率都来自 /api/openbox/node-quality,
+// 由 store/nodeScore 的共享缓存和轮询提供。覆盖不足 80% 且不是沿用的旧分就不显示——那时分数不代表现状。
+// 颜色/等级按「设置 → 前端面板 → 检测阈值」的节点评分阈值分档,与节点评分卡一致。
+const scoreInfo = computed(() => {
+  const entry = subscriptionScore(props.subscription.id)
+  if (!entry || entry.score === null || !Number.isFinite(entry.score) || (!entry.stale && entry.coverage < 0.8)) return null
+  const score = Math.round(entry.score)
+  const grade = getNodeScoreGrade(entry.score)
+  const gradeText = t(grade ? `qualityGrade_${grade}` : `qualityGrade_${entry.grade}`)
+  const tip = entry.stale
+    ? entry.scoreAt
+      ? `${t('qualityPreviousScore')} · ${dayjs(entry.scoreAt).format('YYYY-MM-DD HH:mm')}`
+      : t('qualityPreviousScore')
+    : entry.provisional
+      ? `${gradeText} · ${t('qualityProvisional')} — ${t('qualityProvisionalTip')}`
+      : gradeText
+  return { score, color: getColorForNodeScore(entry.score, entry.stale), tip }
+})
 
 // 定期更新的计划,写成一句:每天 04:00 自动更新 / 每 3 天 04:00 自动更新 / 每 6 小时自动更新
 const { t } = useI18n()
@@ -295,6 +325,9 @@ const usageInfo = computed(() => {
 })
 
 const isLatencyTesting = ref(false)
+// 卡片在页面上期间订阅评分轮询:后台节点质量每 10 秒更新,这里每 30 秒刷一次,
+// 测速完也能立刻看到新的订阅评分(与上游 v0.1.510 一致)
+useNodeScores()
 const handleLatencyTest = async () => {
   if (isLatencyTesting.value) return
   isLatencyTesting.value = true
@@ -310,6 +343,8 @@ const handleLatencyTest = async () => {
       displayName: props.subscription.name,
       keyName: `subscription:${props.subscription.id}`,
     })
+    // 测完立刻拉一次评分:新延迟要等后台下一轮才进评分,这里先按最新结果重算(与上游一致)
+    void loadNodeScores(true)
   } finally {
     isLatencyTesting.value = false
   }
