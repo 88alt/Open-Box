@@ -498,6 +498,94 @@ curl http://www.baidu.com       → 失败（curl: (6) Could not resolve host）
 **已在坏状态里的机器怎么救**：把 dnsmasq 的上游改回自己的（或跑一遍自己的硬化脚本）再启动一次内核，
 新 init 脚本会自己补上备份；只升级不修 dnsmasq 的话，下一次卸载仍然会把上游留在内核上。
 
+## 八·十一 「前端面板」页签：默认外观与控件逐项对齐（v0.1.509 真机）
+
+用户给的两张截图（图一说是 v0.1.509，图二 main）里三处箭头看着不一样：`全局圆角` 15 vs 16、
+`面板背景` 有图 vs 空、`主题` 两边都是“跟随系统”。逐个查下来只有一处是 main 的锅。
+
+**先比 462 与 509**（规则：一致才按 462，不一致必须按 509）：
+
+| 项 | v0.1.462 | v0.1.509 | 依据 |
+|---|---|---|---|
+| `config/corner-radius` | `15` | `16` | 两版随包 `panel/server/defaults/storage-defaults.json` |
+| `config/dashboard-transparent` | `75` | `75` | 同上 |
+| `config/blur-intensity` | `7` | `7` | 同上 |
+| `config/custom-background-image` | `local-image-1788361724032` | 同左 | 同上 |
+| `config/theme-mode` | `system` | `system` | 同上 |
+| `background-image.txt` | 38939 B | 38939 B（sha256 相同） | 两版随包文件 |
+| `node-score-poor/fair-threshold` | 没有 | `30` / `70` | 509 新增“节点评分” |
+
+→ 两版**不一致**，按 509。
+
+**图一里那个 15 其实是 462 的默认值，不是 509 的**：
+
+- `.7`(v0.1.462) 的库里 `config/corner-radius` = `15`（updated_at = 它今天的安装时间）；
+  `.5`(v0.1.509) 的同一条 = `16`（安装时间 2026-12-09 01:26:32，74 条 `config/*` 与
+  `__background_image__` 就是那次全新安装播种进去的）。
+- 直接打开 `.5` 读 DOM：`input#global-corner-radius` 的 `value="16"`，`select`（主题）的
+  `value="system"` —— 和 main 现在完全一样。所以「圆角」「主题」两处 main 本来就是对的，
+  按用户定的规则（462 与 509 不一致 → 对齐 509）**不能**改成 15。
+
+**真正对不上的只有“默认背景”这一条**，而且根因不在前端：上游在面板进程启动时把随包的
+`storage-defaults.json`（74 条）+ `background-image.txt`（data URL JPEG）整份写进 `app_storage`
+（`panel/server/system/seed-defaults.mjs` 的 `seedDefaultStorage`：**库里一条 `config/*` 都没有**时才播）。
+main 以前只有“档案”会按默认值算，面板设置完全没播种 → 新装机器库里 0 条 `config/*`，前端于是把
+自己代码里的出厂值回传上去（透明度 90 / 模糊 10 / 背景地址空），看起来就和上游不一样：
+没有那张模糊背景、没有 `local-image-…` 标签、没有“清空 / 调参”两个按钮。
+
+### 改法
+
+1. **随包播种**（`backend/internal/panelseed`，新增）：内嵌 509 的
+   `defaults/storage-defaults.json`（80 个 key，含 `config/access-*` 过滤规则）与
+   `defaults/background-image.txt`；`Seed(st)` 在「库里还没有任何 `config/*`」时写入 80 条设置
+   + `__background_image__`（裸 data URL，与上游一致；main 读取时两种写法都认）。
+2. **一次性补账**（同包 `Repair(st)`）：给“在这套逻辑之前装上的机器”补一次默认背景 ——
+   仅当**既没有背景图、也没有背景地址**时写入随包图 + `local-image-…`；透明度 / 模糊
+   **只在还是前端出厂值 90 / 10 时**才改成 75 / 7（用户调过的值不动）。标记键
+   `openbox/repair/panel-defaults-20261209`，只跑一次；用户之后清掉背景不会被塞回来。
+3. **恢复出厂设置**：在清空数据之后补一步 `panelseed.Seed`，重置完还是上游那套默认外观
+   （上游 `wipeAll` 之后也再播一次）。
+4. 顺带修 `store.Clear`：官方库里有带子路径的 key（`openbox/repair/…`、`openbox/private/…`、
+   `openbox/subscription-login/<uuid>`），去掉前缀不是合法文件名，以前会让「恢复出厂设置」
+   整段失败；现在这类 key 按原样 key 删掉。
+
+### 同一页签里的其它差异（逐项量过）
+
+用无头 Edge + CDP 把 `.5` 与本机新装的 main 逐行量 DOM / 文本 / 几何：
+
+- 三个卡片（`通用` / `检测阈值` / `测试站点`）的标题、行序、文案、控件类型、选项表、
+  每一行的 `x/y/w/h` **完全一致**（卡片 317 / 327 / 142 px 也对得上）；420 px 手机视口下也一样。
+- 差异只有三处样式细节，已按上游改：
+  1. 阈值刻度上的单位：上游是 `500<span class="font-normal"> ms</span>`（数字半粗、单位常规），
+     main 原来整串半粗 —— `ThresholdRangeBar.vue` 改成同样的 `span.font-normal`。
+  2. 面板背景那行少 `min-w-0` / `shrink-0`（窄屏会被挤压）—— 补齐到与上游同一组类。
+  3. 全局圆角外面多套了一层 `max-w-64` —— 去掉。
+  4. `隐藏不可用节点` 的开关键补 `:aria-label`（上游有，main 漏了）。
+- 三语文案：把 509 的 `en/zh/zh-tw` 语言包从 dist 里解出来、与 main 的 `i18n/*.ts` 逐键比，
+  **这一页用到的键值全部一致**；有差异的 4 条都在别处（`chainProxyEmptyHint` = 例外 B，
+  `subscriptionEmptyHint` 标点，两条 `routerKernel*` 是对象比较假阳性）。
+- 未对齐、需要单独立项：图标选择器里 509 有 6 个页签（全部 / 地区 / 公司 / 其他 / **igoutu** /
+  **iconify**），main 只有前 4 个。509 的后两个是**联网搜索图标库**：后端提供
+  `/api/openbox/icons/igoutu/search?q=`、`/api/openbox/icons/igoutu/preview/<id>`、
+  `/api/openbox/icons/custom`（下载后存本地），二进制里还有 `igoutuDirectTr` / `igoutuProxyTrs`
+  两套传输（直连 + 代理回退）与 `fetchIconifySVG`；main 这边连“自定义图标”的存储都没有。
+  这一块要复刻等于把上游的第三方图标代理整套重写（依赖 igoutu.cn 的私有接口），本次没有动。
+
+### 复验
+
+- `go test ./internal/panelseed/`：全新安装播 81 行（80 设置 + 背景图）、已有设置不覆盖、
+  幂等、补账只做一次、用户调过的 60/20 不动、已有背景图不覆盖。
+- `go test ./cmd/openbox-backend/`：`TestFreshInstallSeedsPanelDefaults` 走完整装配 →
+  `GET /api/storage` 返回 80 条（`corner-radius=16`、`dashboard-transparent=75`、
+  `blur-intensity=7`、`custom-background-image=local-image-1788361724032`）、
+  `GET /api/background-image` 返回 `data:image/jpeg;base64,…`。
+- `.6`（v1.1.525 真机，换新后端 + 新 dist）启动日志
+  `已补上随包默认面板背景(此前没有播种逻辑的老安装)`；`/api/storage` 变为 75 / 7 /
+  `local-image-1788361724032` / 16 / system，`/api/background-image` 出 JPEG。
+  面板截图与 `.5` 并排：背景、标签、两个按钮、刻度文字粗细全部一致，只剩侧边栏内核名与统计数字不同。
+- 另起一个全新实例（`.6:3037`，空 `data/`）：首启日志 `全新安装:已写入默认面板设置 rows=81`，
+  打开面板即上游默认外观（不需要任何手工操作）。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

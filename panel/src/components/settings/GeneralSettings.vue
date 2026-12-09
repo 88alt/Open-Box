@@ -161,6 +161,7 @@
           <input
             class="toggle"
             type="checkbox"
+            :aria-label="$t('hideUnavailableProxies')"
             v-model="hideUnavailableProxies"
           />
         </div>

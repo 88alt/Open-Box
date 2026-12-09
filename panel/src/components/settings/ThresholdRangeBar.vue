@@ -120,7 +120,10 @@
           :title="marker.ariaLabel || marker.label"
           @click="startEdit(index)"
         >
-          {{ formatValue(marker.value) }}{{ unitGap }}{{ unit }}
+          {{ formatValue(marker.value) }}<span
+            v-if="unit"
+            class="font-normal"
+          >{{ unitGap }}{{ unit }}</span>
         </button>
       </div>
     </div>

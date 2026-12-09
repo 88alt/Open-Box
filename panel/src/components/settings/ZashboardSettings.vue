@@ -33,7 +33,7 @@
           />
         </label>
         <div
-          class="join"
+          class="join min-w-0"
           :class="isBackgroundDragOver ? 'ring-primary rounded-field ring-1' : ''"
           @dragenter.prevent="isBackgroundDragOver = true"
           @dragover.prevent="isBackgroundDragOver = true"
@@ -41,20 +41,20 @@
           @drop.prevent="handleBackgroundDrop"
         >
           <TextInput
-            class="join-item w-38"
+            class="join-item w-38 min-w-0"
             v-model="customBackgroundURL"
             :clearable="true"
             @update:modelValue="handlerBackgroundURLChange"
           />
           <button
-            class="btn join-item btn-sm"
+            class="btn join-item btn-sm shrink-0"
             @click="handlerClickUpload"
           >
             <ArrowUpTrayIcon class="h-4 w-4" />
           </button>
         </div>
         <button
-          class="btn btn-circle join-item btn-sm"
+          class="btn btn-circle join-item btn-sm shrink-0"
           v-if="customBackgroundURL"
           @click="displayBgProperty = !displayBgProperty"
         >
@@ -114,7 +114,6 @@
         </label>
         <NumberStepper
           id="global-corner-radius"
-          class="max-w-64"
           v-model="globalRadius"
           :label="$t('globalRadius')"
           unit="px"
