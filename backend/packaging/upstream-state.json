@@ -9,12 +9,12 @@
     "geodata.ref 是随包规则库源码的提交号,也是构建时拉 git 用的 ref。"
   ],
   "kernel_source": {
-    "tag": "v0.1.509",
+    "tag": "v0.1.510",
     "tag_commit": "bbc22eada07e412a15281d706913fb32809d020c",
     "singbox_asset": "sing-box-1.14.4-openbox-68-source.tar.gz",
     "mihomo_asset": "mihomo-v1.19.34-openbox.29-source.tar.gz",
     "has_source": true,
-    "first_seen_at": "2026-12-08T14:27:39Z"
+    "first_seen_at": "2026-12-09T22:38:15Z"
   },
   "geodata": {
     "ref": "da831ff5626d7659b9eed3b94226ced6b0eb1ee7",
