@@ -217,9 +217,9 @@ func TestFreshInstallSeedsPanelDefaults(t *testing.T) {
 		t.Fatalf("/api/storage 返回 %d 条默认设置(不含 access-*),应为 80 条", len(keys))
 	}
 	for k, want := range map[string]string{
-		"config/corner-radius":         "16",
-		"config/dashboard-transparent": "75",
-		"config/blur-intensity":        "7",
+		"config/corner-radius":           "16",
+		"config/dashboard-transparent":   "75",
+		"config/blur-intensity":          "7",
 		"config/custom-background-image": "local-image-1788361724032",
 	} {
 		if got := snap.Entries[k]; got != want {

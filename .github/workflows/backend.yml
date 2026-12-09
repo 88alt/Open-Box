@@ -11,12 +11,14 @@ on:
     paths:
       - 'backend/**'
       - 'scripts/uninstall.sh'
+      - 'scripts/check-eol.sh'
       - 'openwrt/initd/openbox'
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
       - 'backend/**'
       - 'scripts/uninstall.sh'
+      - 'scripts/check-eol.sh'
       - 'openwrt/initd/openbox'
       - '.github/workflows/backend.yml'
   workflow_dispatch:
@@ -44,6 +46,12 @@ jobs:
         with:
           go-version-file: backend/go.mod
           cache: false
+      # 行尾门禁:CRLF 在本地看不出来 —— Windows 上编辑过的脚本 sh 会报
+      # "illegal option -",gofmt 也会把整文件判成未格式化,而 git status 因为 eol=lf 归一化
+      # 显示干净。2026-12-09 因为这个连着红了两次,所以放在第一步拦。
+      - name: line endings (LF)
+        working-directory: .
+        run: sh scripts/check-eol.sh
       - name: gofmt
         run: |
           unformatted="$(gofmt -l .)"
