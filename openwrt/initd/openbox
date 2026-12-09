@@ -252,6 +252,11 @@ openbox_apply_takeover() {
 		&& [ "$_ob_want_noresolv" = "$_ob_have_noresolv" ] && [ -z "$_ob_restart" ]; then
 		return 0
 	fi
+	# 备份文件是 stop 清理与面板还原的依据:第一次接管前先留底
+	if [ ! -f "$DNSMASQ_BACKUP" ]; then
+		mkdir -p "$DATA"
+		uci -q show dhcp.@dnsmasq[0] > "$DNSMASQ_BACKUP"
+	fi
 	uci -q delete dhcp.@dnsmasq[0].server
 	for _ob_server in $_ob_want; do
 		uci -q add_list dhcp.@dnsmasq[0].server="$_ob_server"

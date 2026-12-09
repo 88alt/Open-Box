@@ -437,6 +437,67 @@ t=46 failed   下载校验文件失败(…)                     ← 真结论，
 修复后不误报、真卡死（内容不变干等）第 21 秒判定。`.6` 上换的是新 `update.sh`
 （留底 `update.sh.bak-20261209`）与新 LuCI `main.js`（留底 `main.js.bak-20261209`）。
 
+## 八·十 卸载“破坏底层网络”：开机自接管没留 dnsmasq 备份（v0.1.509 真机）
+
+用户报：卸载 Open-Box 之后路由器的底层网络就坏了，得跑一遍自己的静态 IPv4 硬化脚本
+（`/root/clashkit/sr_static_onlyIPv4.sh`，重设 dnsmasq 上游 + 重启 dnsmasq）才恢复；
+`curl` 的第一句就是 `Could not resolve host: gh-proxy.org` —— 全 LAN 没有 DNS 的典型现场。
+
+**先对齐上游**：`.5`(v0.1.509) 与 `.7`(v0.1.462) 的 `uninstall.sh` **逐字节相同**
+（md5 `aaea7ecbb29c02c83d24dcf4b792285f`），`openbox_apply_takeover` / `openbox_cleanup`
+两个函数也逐字相同 → 卸载口径按 509 即可，462 无更新。main 的 `uninstall.sh` 与它只差
+「停面板后调一次 `openbox-panel cleanup`」（撤自研 netns+veth）+ 注释。
+
+**根因（main 独有，不是上游）**：上游 `openbox_apply_takeover` 在改写 dnsmasq 的 uci 之前有一道
+「第一次接管前先留底」：
+
+```sh
+# 备份文件是 stop 清理与面板还原的依据:第一次接管前先留底
+if [ ! -f "$DNSMASQ_BACKUP" ]; then
+	mkdir -p "$DATA"
+	uci -q show dhcp.@dnsmasq[0] > "$DNSMASQ_BACKUP"
+fi
+```
+
+main 这边**没有这五行** —— `f23fda96`（卸载还原回退成上游 509 原样）删自研 `openbox_snapshot_dnsmasq`
+时把这五行的调用一起删了，却没有换回上游的 inline 版本。后果是：只要接管是 init 脚本发起的
+（开机、`/etc/init.d/openbox start`、面板重启内核之后），uci 被改成 `server=127.0.0.1#7853`
++ `noresolv=1`，**而 `data/dnsmasq-backup.txt` 根本不存在** → 之后 stop / 卸载的
+`openbox_cleanup` 走 `[ -f "$DNSMASQ_BACKUP" ]` 分支为假，什么都不做 → dnsmasq 一直指着一个
+已经停掉的内核。这台机器的 dnsmasq 是 `noresolv=1` + `resolvfile=/dev/null` + 显式
+`223.5.5.5 / 119.29.29.29`，上游列表被换成内核且没有备份可还原 = **路由器自己和全 LAN 都没有解析**，
+看起来就是「底层网络被卸载搞坏了」。
+
+真机复现（`.6`，缺失该块的 init 脚本）：
+
+```
+# 内核停着、uci 只剩内核条目、data/ 下没有 dnsmasq-backup.txt
+/etc/init.d/openbox stop        → uci 仍是 server='127.0.0.1#7853' / noresolv='1'
+nslookup www.baidu.com          → 只有 CNAME、没有 Address
+curl http://www.baidu.com       → 失败（curl: (6) Could not resolve host）
+```
+
+**改法**：把上游那五行原样放回 `openwrt/initd/openbox` 的 `openbox_apply_takeover`
+（排在 `uci -q delete dhcp.@dnsmasq[0].server` 之前）。改完与 509 的 init 脚本只差自研的
+`openbox_clean_stale_iprules` 两处调用。
+
+**复验（`.6` 换新 init 脚本）**：
+
+- 先把 dnsmasq 基线恢复成 `server='223.5.5.5' '119.29.29.29'` + `noresolv='1'`、删掉残留备份，
+  再 `/etc/init.d/openbox start`：uci → `127.0.0.1#7853`，`data/dnsmasq-backup.txt` 出现且
+  **894 字节**（整份 `uci show`，含用户上游列表）。
+- `/etc/init.d/openbox stop`：uci 回到 `'223.5.5.5' '119.29.29.29'` + `noresolv='1'`，
+  备份被消费掉，`nslookup www.baidu.com` 出 Address，`curl http://www.baidu.com` 200。
+- 卸载的其余两步（`nft delete table inet openbox`、删 `firewall.openbox_*` + `firewall reload`）
+  单独跑过：`/etc/config/network` 的 md5 前后一字不差（`d6325bd5…`），DNS 与出网不受影响 →
+  卸载不会碰 `network` / `dhcp` 的结构，能坏的只有「dnsmasq 上游指向」这一处。
+
+**回归测试**：`backend/internal/system/initdtakeover_test.go` 直接从仓库里的 init 脚本截出
+`openbox_apply_takeover`，钉住「备份块在，且排在改写 uci 之前」。
+
+**已在坏状态里的机器怎么救**：把 dnsmasq 的上游改回自己的（或跑一遍自己的硬化脚本）再启动一次内核，
+新 init 脚本会自己补上备份；只升级不修 dnsmasq 的话，下一次卸载仍然会把上游留在内核上。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。
