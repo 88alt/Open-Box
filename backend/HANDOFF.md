@@ -565,9 +565,11 @@ main 以前只有“档案”会按默认值算，面板设置完全没播种 �
   **这一页用到的键值全部一致**；有差异的 4 条都在别处（`chainProxyEmptyHint` = 例外 B，
   `subscriptionEmptyHint` 标点，两条 `routerKernel*` 是对象比较假阳性）。
 - 图标选择器 6 个页签已补齐（见下一节）：`全部 / 地区 / 公司 / 其他 / igoutu / iconify`。
-- 品牌表：509 的 `icons.json.gz` 里有 711 个 `brand:*`，main 只有 429 个；本次只补了
-  `openbox-light`（「Open-Box(浅色)」，截图上标出来的那个）。其余 281 个（大多是各家
-  `-light` / `-tile` 变体）与 509 仍差一批，属于品牌目录同步，未在本次范围内。
+- 品牌表：已整表对齐 509 的 711 条 `brand:*`——顺序、`zh` / `en` / `keywords` 逐条照上游，
+  缺的 281 条（各家 `-light` / `-tile` 变体居多）补齐；另有 133 条 main 原来用单色
+  `path` + 品牌色，509 用的是彩色 `svg`，一并换成彩色；7 条关键词与上游有出入的也改齐。
+  彩色标记统一内联在 `panel/src/constant/brands.ts`（`assets/openbox-logo*.svg` 随之删掉，
+  内容已在表里）。
 
 ## 第三方图标库(igoutu / iconify)整块复刻 v0.1.509
 
