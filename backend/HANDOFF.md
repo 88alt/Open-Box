@@ -327,6 +327,36 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
   dns.servers 里多一台 `{"type":"udp","server":"223.5.5.5","tag":"dns-sub-…"}`)。
   这三处一改就会打翻 `route_golden.json`/dns 金标准/`TestMihomoRules*`(全是 462 口径),要动必须先重建基线。
 
+## 八·七 策略 / 节点页签的组卡片标题：桌面端恒用大图标（v0.1.509 真机）
+
+用户报「509 的策略、节点页签卡片是大图标,main 是小图标」。用 `.5`(509)、`.7`(462) 的 dist 逐块比,
+再在 `.6` 上用 CDP 量 DOM,结论:
+
+- **上游 462 与 509 一致**,两版都不需要再分。`ProxyGroup` 组件的 chunk 里**只有一套标题布局**
+  ——`class:"relative flex items-center gap-[var(--app-card-space)]"` + 图标容器
+  `class:"flex shrink-0 items-center justify-center overflow-visible"`,图标尺寸 `Math.max(iconSize,46)`,
+  没有小图标分支。`use-large-proxy-group-icon` 这个设置在设置页照旧存在、默认 `false`、键名不变,
+  但它**不决定组卡片的布局**。
+- 真正用到「`!isMobile || 开关`」的只有**嵌套组** `ProxyEmbeddedGroup` 和故障转移页签标题
+  `FailoverLaneDetail`(`runtime-streams` 里 `TR=computed(()=>!ve.value||d0.value)`,`ve` 是
+  `matchMedia("(max-width: 768px)")`,与 main 的 `isMiddleScreen` 同口径),两版相同。
+- **main 的偏离**:`ProxyGroup.vue` 自己保留了大图标 / 小图标两套布局,并且两套都由开关决定,
+  开关默认 `false` 就落到小图标 → 桌面也画 24px 小图标。
+- **改法**:`store/settings.ts` 新增 `largeProxyGroupIcon = computed(() => !isMiddleScreen.value ||
+  useLargeProxyGroupIcon.value)`(留给嵌套组/故障转移页签);`ProxyGroup.vue` 默认恒大图标,
+  加 `compactIcon` prop 给连接详情(`ConnectionDetails.vue`)、规则卡片(`RuleCard.vue`)两处调用,
+  这两处行为与改前完全一致。范围只落在策略 / 节点两个页签,其他页签不动。
+
+真机复验(`.6` 换新 dist,`panel/dist` 外置目录,`dist.bak-20261209` 留底),用 CDP 量同一台机器与 `.5`:
+
+| 指标 | `.5`(509) | `.6`(改后) |
+| --- | --- | --- |
+| 组图标 `img` | 46×46 @ (288, 81) | 46×46 @ (288, 81) |
+| 卡片周期(相邻图标 y 差) | 112px | 112px |
+| 标题 / 类型 / 当前节点字号 | 16/24 · 12/16 · 14/20 | 16/24 · 12/16 · 14/20 |
+
+三语文案(采用大图标 / 採用大圖示 / Use large proxy group icons 等三条)main 本来就与上游逐字相同,未改。
+
 # 九、提交记录
 
 以 `git log -- backend` 为准;更早的提交清单已删(都在 git 历史里)。

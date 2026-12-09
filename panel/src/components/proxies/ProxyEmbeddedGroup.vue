@@ -8,7 +8,7 @@
       @click="showCollapse = !showCollapse"
     >
       <div
-        v-if="useLargeProxyGroupIcon"
+        v-if="largeProxyGroupIcon"
         class="relative flex items-start gap-3"
       >
         <div
@@ -101,7 +101,7 @@
         />
       </div>
       <div
-        v-if="!useLargeProxyGroupIcon"
+        v-if="!largeProxyGroupIcon"
         class="text-base-content/80 mt-1.5 flex items-center gap-2"
       >
         <div class="flex flex-1 items-center gap-1 truncate text-sm">
@@ -173,10 +173,10 @@ import {
 import {
   collapseGroupMap,
   groupProxiesByProvider,
+  largeProxyGroupIcon,
   manageHiddenGroup,
   proxyGroupIconMargin,
   proxyGroupIconSize,
-  useLargeProxyGroupIcon,
 } from '@/store/settings'
 import { failoverDisplayName, failoverMembersOf, isFailoverGroup } from '@/store/openboxFailover'
 import { EyeIcon, EyeSlashIcon } from '@heroicons/vue/24/outline'

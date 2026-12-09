@@ -8,7 +8,7 @@
     @contextmenu.prevent.stop="handlerLatencyTest"
   >
     <div
-      v-if="useLargeProxyGroupIcon"
+      v-if="largeProxyGroupIcon"
       class="relative flex items-start gap-3"
     >
       <div
@@ -130,7 +130,7 @@ import {
   proxyLatencyTest,
   proxyMap,
 } from '@/store/proxies'
-import { proxyGroupIconMargin, proxyGroupIconSize, useLargeProxyGroupIcon } from '@/store/settings'
+import { largeProxyGroupIcon, proxyGroupIconMargin, proxyGroupIconSize } from '@/store/settings'
 import { twMerge } from 'tailwind-merge'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'

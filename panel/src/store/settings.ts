@@ -308,6 +308,12 @@ export const customGlobalNode = useStorage('config/custom-global-node-name', GLO
 export const proxyGroupIconSize = useStorage('config/proxy-group-icon-size', 24)
 export const proxyGroupIconMargin = useStorage('config/proxy-group-icon-margin', 6)
 export const useLargeProxyGroupIcon = useStorage('config/use-large-proxy-group-icon', false)
+// 策略 / 节点两个页签的组卡片到底用哪套标题:上游 v0.1.462 / v0.1.509 都是
+// `!isMobile || useLargeProxyGroupIcon`——桌面端恒用大图标,只有窄屏才看设置里那个开关。
+// 设置项本身照旧保留、照旧读写同一条 localStorage,只是不再决定桌面端的布局。
+export const largeProxyGroupIcon = computed(
+  () => !isMiddleScreen.value || useLargeProxyGroupIcon.value,
+)
 export const iconReflectList = useStorage<
   {
     icon: string

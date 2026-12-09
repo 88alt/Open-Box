@@ -6,7 +6,7 @@
   >
     <template v-slot:title>
       <div
-        v-if="useLargeProxyGroupIcon"
+        v-if="useLargeIcon"
         class="relative flex items-center gap-[var(--app-card-space)]"
       >
         <div
@@ -148,7 +148,7 @@
         />
       </div>
       <div
-        v-if="!useLargeProxyGroupIcon"
+        v-if="!useLargeIcon"
         class="text-base-content/80 @container mt-1.5 mb-1 flex items-center gap-2"
       >
         <div class="min-w-0 flex-1 text-sm">
@@ -256,7 +256,13 @@ import ProxyPreview from './ProxyPreview.vue'
 
 const props = defineProps<{
   name: string
+  // 连接详情、规则卡片里那几个小卡片:仍按设置开关决定标题用大图标还是小图标。
+  // 策略 / 节点两个页签不传(上游 v0.1.462 / v0.1.509 的组卡片只有大图标一套标题布局)。
+  compactIcon?: boolean
 }>()
+// 组卡片标题是否用大图标:上游这两版里 ProxyGroup 压根没有小图标分支,
+// 只有嵌套组(ProxyEmbeddedGroup)、故障转移页签标题才按 `!isMobile || 开关` 选。
+const useLargeIcon = computed(() => (props.compactIcon ? useLargeProxyGroupIcon.value : true))
 const proxyGroup = computed(() => proxyMap.value[props.name])
 // 故障转移组:成员是各页签的引用加末尾的兜底拒绝,拒绝不是候选,圆点 / 计数里不算它
 const isFailover = computed(() => isFailoverGroup(props.name))

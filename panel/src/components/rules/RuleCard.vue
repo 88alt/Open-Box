@@ -96,6 +96,7 @@
       <div class="border-base-content/15 border-b"></div>
       <ProxyGroup
         :name="selected"
+        compact-icon
         class="transparent-collapse"
       />
     </template>

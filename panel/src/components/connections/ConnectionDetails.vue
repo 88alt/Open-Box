@@ -126,6 +126,7 @@
         <div class="md:w-128">
           <ProxyGroup
             :name="proxyChainStart"
+            compact-icon
             class="transparent-collapse"
           />
         </div>
