@@ -222,6 +222,18 @@ func (s *Store) Clear(keep ...string) ([]string, error) {
 		if slices.Contains(keep, name) {
 			continue
 		}
+		// 官方库里有带子路径的 key(openbox/repair/login-defaults-…、openbox/private/overview-links、
+		// openbox/subscription-login/<uuid>…),去掉前缀后不是合法文件名。它们不是我们写的,
+		// 但确实属于用户数据,恢复出厂设置要连它们一起清掉;以前这里会报「文件名不合法」,
+		// 于是从官方版转过来的机器一按恢复出厂就整段失败。
+		if ValidName(name) != nil {
+			if err := sqlDeleteKey(s.dir, keyPrefix+name); err != nil {
+				errs = append(errs, err)
+				continue
+			}
+			removed = append(removed, name)
+			continue
+		}
 		if err := s.Delete(name); err != nil {
 			errs = append(errs, err)
 			continue

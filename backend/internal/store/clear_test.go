@@ -107,3 +107,32 @@ func TestClearOnEmptyStore(t *testing.T) {
 		t.Fatalf("空库应清掉 0 项,实际 %v", removed)
 	}
 }
+
+// 官方库里有带子路径的 key(repair/…、private/…、subscription-login/<uuid>):
+// 恢复出厂设置要连它们一起清掉,不能因为「去掉前缀后不是合法文件名」整段失败。
+func TestClearRemovesSubPathKeys(t *testing.T) {
+	st := newStore(t)
+	for _, k := range []string{"openbox/repair/panel-defaults-20261209", "openbox/private/overview-links", "openbox/subscription-login/abc-123"} {
+		if err := st.PutSettingRaw(k, "x"); err != nil {
+			t.Fatalf("写 %s 失败: %v", k, err)
+		}
+	}
+	if err := st.PutSettingRaw("config/corner-radius", "16"); err != nil {
+		t.Fatal(err)
+	}
+	removed, err := st.Clear()
+	if err != nil {
+		t.Fatalf("Clear 报错: %v", err)
+	}
+	if len(removed) != 3 {
+		t.Errorf("应清掉 3 条子路径 key,实际 %d(%v)", len(removed), removed)
+	}
+	for _, k := range []string{"openbox/repair/panel-defaults-20261209", "openbox/private/overview-links", "openbox/subscription-login/abc-123"} {
+		if _, ok, _ := st.SettingRaw(k); ok {
+			t.Errorf("%s 没被清掉", k)
+		}
+	}
+	if rows, _ := st.RawList("config/"); len(rows) != 0 {
+		t.Errorf("面板设置没清干净: %v", rows)
+	}
+}
