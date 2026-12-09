@@ -3,8 +3,6 @@ package contentfilter
 import (
 	"context"
 	"fmt"
-	"slices"
-	"strings"
 )
 
 // 同步给 App 的内容过滤快照:合并后的结构化文档(对齐上游文档口径)。
@@ -49,13 +47,14 @@ func (s *Service) BuiltSnapshot(ctx context.Context, limit int) (*Built, error) 
 	if err != nil {
 		return nil, err
 	}
+	// 不重排:上游按库里存的顺序合并(全新安装就是 YouTube / 今日头条 / 知乎),
+	// 排序会改掉 hostnames 与 rules 的先后,sha256 / size 跟着变,和上游对不上。
 	on := make([]Set, 0)
 	for _, st := range f.Sets {
 		if st.Enabled {
 			on = append(on, st)
 		}
 	}
-	slices.SortFunc(on, func(a, b Set) int { return strings.Compare(a.ID, b.ID) })
 	data := make([]SetData, 0, len(on))
 	for _, st := range on {
 		sd, err := s.setDataLocked(ctx, f, st)

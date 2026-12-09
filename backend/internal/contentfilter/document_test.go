@@ -35,9 +35,10 @@ func TestBuildDocument(t *testing.T) {
 	if ids := fmt.Sprint(c.Document.Rules[0].ID, c.Document.Rules[1].ID, c.Document.Rules[2].ID); ids != "a:r-1a:r-1-2a:r-1-3" {
 		t.Fatal(ids)
 	}
-	// 正文:不转义 <>&;drop 没有 params 键;元数据的 sha256 / size 就是正文的
+	// 正文:与上游 509 一样用 Go 默认转义(< > & 变成 \u003c \u003e \u0026);drop 没有 params 键;
+	// 元数据的 sha256 / size 就是正文的
 	body := string(got.Body)
-	if !strings.Contains(body, "<ok>&") || strings.Contains(body, `"params":null`) || !strings.HasPrefix(body, `{"version":1,"hostnames":["x.com"],"rules":[{"id":"a:r-1","ruleSetId":"a","dialect":"loon"`) {
+	if !strings.Contains(body, `\u003cok\u003e\u0026`) || strings.Contains(body, `"params":null`) || !strings.HasPrefix(body, `{"version":1,"hostnames":["x.com"],"rules":[{"id":"a:r-1","ruleSetId":"a","dialect":"loon"`) {
 		t.Fatal(body)
 	}
 	sum := sha256.Sum256(got.Body)

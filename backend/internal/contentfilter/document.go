@@ -12,7 +12,6 @@ package contentfilter
 // 脚本按内容 sha256 去重存放。上限:5000 条规则、2000 个主机名、正文 2 MiB,超了整份拒绝、不截断。
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -131,7 +130,7 @@ func BuildDocument(sets []SetData) (*Built, error) {
 	if len(doc.Rules) > MaxDocRules || len(doc.Hostnames) > MaxDocHostnames {
 		return nil, ErrDocTooLarge
 	}
-	body, err := marshalNoEscape(doc)
+	body, err := marshalDocument(doc)
 	if err != nil {
 		return nil, fmt.Errorf("生成内容过滤快照失败: %w", err)
 	}
@@ -143,13 +142,9 @@ func BuildDocument(sets []SetData) (*Built, error) {
 	return &Built{Document: doc, Body: body, Metadata: meta}, nil
 }
 
-// marshalNoEscape 与 JSON.stringify 一样不把 < > & 转成 \u00xx。
-func marshalNoEscape(v any) ([]byte, error) {
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	if err := enc.Encode(v); err != nil {
-		return nil, err
-	}
-	return bytes.TrimSuffix(buf.Bytes(), []byte("\n")), nil
+// marshalDocument 按上游 v0.1.509 的口径序列化文档正文:就是 Go encoding/json 的默认行为,
+// < > & 转成 \u003c / \u003e / \u0026。别改成 SetEscapeHTML(false):上游没关,
+// 同一份规则集算出来的 sha256 / size 会和上游对不上(实测差 12415 字节,正好是 & 被转义的那些)。
+func marshalDocument(v any) ([]byte, error) {
+	return json.Marshal(v)
 }

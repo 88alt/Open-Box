@@ -176,3 +176,36 @@ func TestRestoreDefaultsMatchesOfficialRow(t *testing.T) {
 		}
 	}
 }
+
+// TestSnapshotBytesMatchOfficial509:同一份规则集(官方 509 在路由器上真实写下的那一行),
+// 自研合并出来的文档正文必须与官方的 sha256 / size 一字不差。
+//
+// 这三个值是从上游 v0.1.509 实机(192.168.2.5)拉下来的:配对后取
+// GET /client/v1/{routerId}/config/{token}/content-filter 解封,meta 里
+// sha256=3efc2cd3…、size=227615,正文再算一次 sha256 也是它。
+//
+// 差异只可能来自序列化口径,别去改规则解析:
+//   - Go encoding/json 默认把 < > & 转成 \u003c/\u003e/\u0026,上游没关(关掉会少 12415 字节);
+//   - 集合按库里存的顺序合并,不要按 id 重排(重排会改 hostnames 与 rules 的先后)。
+func TestSnapshotBytesMatchOfficial509(t *testing.T) {
+	root := t.TempDir()
+	st, err := store.Open(filepath.Join(root, "data"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	if err := st.PutSettingRaw("openbox/content-filter", string(load509Fixture(t))); err != nil {
+		t.Fatal(err)
+	}
+	svc := &Service{Store: st, Now: func() time.Time { return time.Date(2026, 12, 6, 0, 0, 0, 0, time.UTC) }}
+	built, err := svc.BuiltSnapshot(context.Background(), 0)
+	if err != nil {
+		t.Fatalf("生成快照失败: %v", err)
+	}
+	const wantSHA = "3efc2cd37efe29273bc80174e7b8d5abd00c46a17bd7329e945644e71caf172e"
+	const wantSize = 227615
+	if built.Metadata.SHA256 != wantSHA || built.Metadata.Size != wantSize {
+		t.Fatalf("文档正文与上游 509 不一致:sha=%s size=%d,想要 sha=%s size=%d",
+			built.Metadata.SHA256, built.Metadata.Size, wantSHA, wantSize)
+	}
+}
