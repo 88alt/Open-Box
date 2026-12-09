@@ -1047,3 +1047,4 @@ go test -count=1 ./internal/api/latency/ -v
     - `dnsDomainUpstreamDescription`:上游「匹配后不再进入 FakeIP 或全局代理 DNS」,我们写的是「不改变是否进入 FakeIP」——**我们的文案写反了**。实现上 mihomo 走 `nameserver-policy`、sing-box 走专用 DNS server,命中后都返回真实 IP,不会再发 FakeIP,所以按上游改。
     - `unitMinute`:上游 `分` / `分` / `m`,我们 `分钟` / `分鐘` / `m`,按上游改。
   - 我们另有 117 条自研键(`dnsFakeIpFilter*` 等,对应 E 例外「不进 FakeIP 的域名」),上游没有,保留。
+  - 补一句口径:egress 后台刷新目前**只有代码证据**(509 的 `Start.func1` 里有 `isDue` + `time.NewTimer` + `runOnce`),运行时没观察到——两台机器 `egressCountry.at` 从 09:26 跳到 09:52 那次是我自己 `POST /client-app/egress-country` 触发的,不能当后台循环的证据。间隔也没从反汇编里定死,要加就等确认,不猜。
