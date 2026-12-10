@@ -166,12 +166,12 @@ func evaluate(sm summary, dl *download, nowMs, periodMs, freshMs int64, w scorew
 		add(ev.Latency, w.Latency, latencyKnots)
 		add(ev.Download, w.Download, downloadKnots)
 		add(ev.Jitter, w.Jitter, jitterKnots)
-		// v0.1.491:窗口内的带宽测速失败次数按 1.5 倍几何阶梯**扣减下载单项分**
-		// (默认 30% 权重下依次扣 3 / 7.5 / 14.25 / 24.375 / 30 分),按带宽权重等比折算,
+		// 上游 v0.1.511:窗口内的带宽测速失败次数按 2 倍几何阶梯**扣减下载单项分**
+		// (默认 30% 权重下依次扣 6 / 18 / 30 分,第 3 次起封顶),按带宽权重等比折算,
 		// **不倒扣延时与抖动**——所以这里是从 sv 里减掉「下载那一项已有的分」,
 		// 而不是直接把总分压低。下载分扣到 0 即视为带宽失败(标记由 downloadOf 给出)。
 		if downloadDroppedOut := ev.Download != nil && dl != nil && dl.Fails > 0 && w.Download > 0; downloadDroppedOut {
-			// 扣减量由 bwDrop 给出(封闭公式,见 query.go 里的推导:相邻差的公比 1.5)。
+			// 扣减量由 bwDrop 给出(封闭公式,见 query.go 里的推导:相邻增量的公比 2、首项 6)。
 			// 权重不是 30% 时按比例折算,保证等比缩放。
 			drop := bwDrop(dl.Fails)
 			// 折算:扣的是「下载项分数 ×(权重/100)」,再乘 (100/权重) 还原成下载项自己的分,

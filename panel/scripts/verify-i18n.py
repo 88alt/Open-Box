@@ -8,7 +8,8 @@
   4. zh-tw 不许混入简体、zh 不许整段是繁体(用特征字计数兜底)。
 
 给了 --upstream 时再比对上游三份语言包,差异必须落在例外 A~F 或 i18n-pending.txt 里,
-否则以退出码 1 报错——这是防「键集悄悄漂移」的闸门,不是报告工具。
+否则以退出码 1 报错——这是防「键集悄悄漂移」的闸门,不是报告工具。比对之前先验上游那三份
+本身(繁简特征 + 不许两份内容相同),避免把解压错的包当成上游基准。
 
 用法:
   python panel/scripts/verify-i18n.py                       # 只做离线检查
@@ -105,14 +106,17 @@ def check_offline(main: dict) -> list:
     return errs
 
 
-def check_language_flavour(main: dict) -> list:
+def check_language_flavour(packs: dict, prefix: str = "") -> list:
+    """按特征字抓「简中包其实是繁体」这类事故。prefix 用来标明查的是上游还是 main。"""
     errs = []
     for l, bad, good in (("zh-tw", SIMP_ONLY, TRAD_ONLY), ("zh", TRAD_ONLY, SIMP_ONLY)):
-        vals = [v for v in main[l].values() if isinstance(v, str)]
+        vals = [v for v in packs[l].values() if isinstance(v, str)]
         bad_hits = sum(sum(ch in v for ch in bad) for v in vals)
         good_hits = sum(sum(ch in v for ch in good) for v in vals)
         if bad_hits > good_hits:
-            errs.append(f"{l} 简体/繁体特征反了(可疑字 {bad_hits} 次 vs 正常字 {good_hits} 次),疑似语言包取错")
+            errs.append(
+                f"{prefix}{l} 简体/繁体特征反了(可疑字 {bad_hits} 次 vs 正常字 {good_hits} 次),疑似语言包取错"
+            )
     return errs
 
 
@@ -137,6 +141,14 @@ def write_pending(keys) -> None:
 
 def check_upstream(main: dict, up: dict, update_pending: bool) -> list:
     errs = []
+    # 先验上游那三份本身对不对:喂错文件(把 zh-tw 解成 zh.js)会把两千多条文案判成「不一致」,
+    # 2026-12-10 就是栽在这一步,所以这里必须自己先挡。
+    errs += check_language_flavour(up, prefix="上游 ")
+    if up["zh"] == up["zh-tw"]:
+        errs.append("上游 zh 与 zh-tw 解析结果完全相同,几乎肯定是同一个文件;检查解压时的文件名匹配")
+    if up["en"] == up["zh"]:
+        errs.append("上游 en 与 zh 解析结果完全相同,几乎肯定是同一个文件;检查解压时的文件名匹配")
+
     pending = read_pending()
     missing = [k for k in sorted(set(up["en"]) - set(main["en"])) if not k.startswith(MISSING_PREFIXES)]
     unexpected = [k for k in missing if k not in pending]

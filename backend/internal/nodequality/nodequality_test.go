@@ -660,14 +660,14 @@ func TestEvaluateDistinguishesBandwidthFailedFromUnmeasured(t *testing.T) {
 	}
 }
 
-// 上游 v0.1.491 的失败扣分:相邻差等比(公比 1.5)累加,封顶 30。
-// 逐点验证面板文案给的 3 / 7.5 / 14.25 / 24.375 / 30,并验证边界。
+// 上游 v0.1.511 的失败扣分:相邻增量等比(公比 2,首项 6)累加,封顶 30。
+// 逐点验证 511 文案给的「刚失败 1 次扣 6 分、等效 2 次扣 18 分」,并验证封顶与边界。
 func TestBwDropFormula(t *testing.T) {
 	for _, c := range []struct {
 		n    int
 		want float64
 	}{
-		{0, 0}, {1, 3}, {2, 7.5}, {3, 14.25}, {4, 24.375}, {5, 30}, {9, 30}, {-1, 0},
+		{0, 0}, {1, 6}, {2, 18}, {3, 30}, {4, 30}, {9, 30}, {-1, 0},
 	} {
 		if got := bwDrop(c.n); math.Abs(got-c.want) > 1e-9 {
 			t.Fatalf("bwDrop(%d) 应为 %.4f,得 %.4f", c.n, c.want, got)
@@ -675,11 +675,11 @@ func TestBwDropFormula(t *testing.T) {
 	}
 }
 
-// 权重不是 30% 时按比例折算:15%(一半)时第一次扣下载项 6 分(等价总分 1.5)。
+// 权重不是 30% 时按比例折算:15%(一半)时第一次扣下载项 12 分(= 6×30/15)。
 func TestBwDropScalesWithWeight(t *testing.T) {
 	scaled := bwDrop(1) * (bwDropBaseWeight / 15)
-	if math.Abs(scaled-6) > 1e-9 {
-		t.Fatalf("权重 15%% 时第一次应扣下载项 6 分,得 %.2f", scaled)
+	if math.Abs(scaled-12) > 1e-9 {
+		t.Fatalf("权重 15%% 时第一次应扣下载项 12 分,得 %.2f", scaled)
 	}
 }
 

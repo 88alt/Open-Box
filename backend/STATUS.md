@@ -25,7 +25,10 @@
    依据:462 2230 键、500 2420 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*`;`uptimeUnderMinute` 在 462 与 500 都有、511 删除;500→511 新增 96 键、改写 10 条长文案(评分公式、订阅登录提示等)。
    已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(511 已删)。
    已对齐(2026-12-10 晚):22 个 `subscriptionProgress*` + `subscriptionPreviewRetry`。后端在 `POST /subscriptions`、`/preview`、`/login`、`PATCH /{id}` 上按 `Accept: application/x-ndjson` 逐行回 `{progress}` / `{result}` / `{error}`,阶段 `login → fetching → parsing → vetting → saving → applying`;前端 `requestNdjson` 在 content-type 不是 ndjson 时回落 `json()`,老后端照样能用。
-   **文案已改、代码未改**:`bwDrop` 仍是 6·(1.5ⁿ−1)(3 / 7.5 / 14.25 / 24.375 / 30);511 文案是首次 6 分、有效权重 2 时 18 分,对应 6·(2ⁿ−1)(封顶值未在文案里出现,按 30 推)。改代码要连 `nodequality` 的测试一起,否则面板说明与选路结果不符。
+   **评分扣分阶梯已改代码**(2026-12-10 晚):`bwDrop` 由 6·(1.5ⁿ−1)(3 / 7.5 / 14.25 / 24.375 / 30)改为
+   6·(2ⁿ−1)(6 / 18 / 30 封顶),与 511 文案「刚失败 1 次扣 6 分、等效 2 次扣 18 分」一致;底数走 `bwFailStep`、
+   首项走 `bwDropUnit` 两个常量,`TestBwDropFormula` / `TestBwDropScalesWithWeight` 已同步。511 文案没再给封顶值,
+   沿用原封顶 30(= 30% 权重下该维度能贡献的上限),所以第 3 次失败起就扣到顶。
    已对齐(2026-12-10 晚,节点标签 25 键 + 6 个 `nodeScoreRefresh*` 死键):
    - 浮层改成上游 v0.1.511 的六页签:延时 / 带宽 / 评分 / 解锁 / 节点 / 风险。**页签标签**用 `nodeTipTab*` 六个键,
      **标题栏**用 `nodeTipLatency` / `nodeTipBandwidth` / `nodeTipScore` / `nodeTipUnlock` / `nodeInfo` / `nodeRiskAssessment`(与上游同一分工)。
@@ -43,10 +46,14 @@
      **判定是自己写的**:上游后端闭源,`source` 写的 `MediaUnlockTest` 那个同名开源项目没有 LICENSE,不能 import 也不能拷逻辑;
      这里只按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
      **区分不出「全部剧集 / 仅自制剧」**,地区也留空。站点被 Cloudflare 拦成 403 时会误判成封禁,这一档要用真机节点校准。
-   剩余 1 键:**`customDnsAdd`**。不是改名:上游是「一处配多条 DNS」的列表(`CustomDnsList` 的 model
+   剩余 1 键:**`customDnsAdd`**,**2026-12-10 决定暂缓(维护者选 b),不在本轮做**。`panel/scripts/i18n-pending.txt`
+   保留这一行,闸门会一直把它算作「已知缺键」,不算漂移;补完删掉该行即完全对齐。
+   暂缓的理由:一是这块会动 DNS 地基(sing-box 的 `domain_resolver` 只能挂一台,备用没有对应写法),二是要先定
+   sing-box 侧「备用」的语义(只取首选 还是 自己排 `dns.rules` 链)。
+   做的时候按这份清单动:不是改名,上游是「一处配多条 DNS」的列表(`CustomDnsList` 的 model
    `{url, bootstrap?, fallbacks?: [{url, bootstrap?}]}`,上限 4 条,在链式代理 / 客户端路由 / 设置 / 订阅四处复用),
-   main 只有单条 `CustomDnsFields`(`{url, bootstrap?}`)。补齐要动:面板 `helper/customDns.ts` 改成草稿数组 + 新列表组件、
-   三处调用点(`AddSubscriptionDialog` / `ClientRouteEditDialog` / `ChainProxyManager`)、
+   main 只有单条 `CustomDnsFields`(`{url, bootstrap?}`)。要动:面板 `helper/customDns.ts` 改成草稿数组 + 新列表组件、
+   三个调用点(`ClientRouteEditDialog` / `AddSubscriptionDialog` / `ChainProxyManager`)、
    `core/internal/config/nodedns.go`(每订阅一台解析器)与 `backend/internal/mihomo/dnsurl.go`(mihomo 的 `nameserver` 能吃一串,
    顺序即首选 / 备用)、sing-box 侧的 `dns.servers`(只能给 `domain_resolver` 挂一台,**备用没有对应写法**,要么只取首选、
    要么自己排一条 `dns.rules` 链)。这是一整块新功能,单独一个补丁做,不要和别的键混。
