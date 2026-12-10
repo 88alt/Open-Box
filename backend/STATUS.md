@@ -114,8 +114,16 @@
 
 - DNS 页「不进 FakeIP 的域名」(mihomo `fake-ip-filter`,例外 E)的后端部分。
   2026-12-10 在测试机 192.168.2.6(自研 v1.1.523,linux/amd64)上跑了 `kernel/switch/preflight?kernel=mihomo`:
-  九项检查全 passed,其中 `config` 给出「mihomo 配置已通过自检(54970 字节)」——即 mihomo 侧配置能生成、能过自检;
-  **运行时还没切过内核**(要切得改设备状态,且该机的 `nodePorts` / `fakeIpFilter` 都是关闭的,观察不到这两项)。
+  九项检查全 passed,其中 `config` 给出「mihomo 配置已通过自检(54970 字节)」——即 mihomo 侧配置能生成、能过自检。
+  **2026-12-11 运行时真切过一遍**(同一台机,先开 `nodePorts` + `fakeIpFilter` 再切,切完切回,档案已按备份还原):
+  - 开 `nodePorts`(台湾节点 → 127.0.0.1:8001)后部署:sing-box 侧 `netstat` 有 8001,经它出去的出口 IP = 该节点的
+    118.169.79.185;`dns.fakeIpFilter` 在 sing-box 侧不渲染(例外 E:只有 mihomo 有 `fake-ip-filter`),符合预期。
+  - `kernel/switch` 到 mihomo:回 `{ok:true,code:0}`,面板与 `/kernel/version` 都变 mihomo;8001 仍在监听且出口 IP 不变
+    (mihomo 的 `listeners` 渲染成 `name: <tag>_p`);`mihomo.yaml` 里 `fake-ip-filter-mode: blacklist` +
+    `fake-ip-filter: [www.baidu.com, "*.cn"]` 与档案一致;7891 出口、DNS 解析都正常。
+  - 切回 sing-box:进程回到 `sing-box run -c /opt/open-box/etc/config.json`,8001 / 7891 出口不变,面板 200。
+  - 还原档案后 `nodePorts` / `fakeIpFilter` 都回到关闭、条目回到原样,`deploy/state` = 已应用并正常运行。
+  结论:双内核下这两项都能正常渲染与工作,切换来回不需要手工修配置。
 - 路由页两列根因修复(`ip_is_private` 内建兜底、mihomo `no-resolve` 与 `AND` 端口规则、`preMatch` 的真实地址判定、`mihomo-dnsmasq` 标记与服务脚本 uci 全量接管)。
 - 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。
 - 站点集翻面 FlipSyncer 的 routingHash 闸与前两项正确性补齐(只覆盖 sing-box)。
