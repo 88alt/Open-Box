@@ -255,18 +255,18 @@ export const useKernelActions = () => {
   return { runKernelAction }
 }
 
-// 「1天2小时3分钟」:为 0 的高位不显示;没在跑显示 —(不足一分钟显示 0m,与上游一致)
+// 「1天2小时」「1小时3分钟」「3分钟20秒」:与上游 v0.1.511 逐字一致——按天 / 小时 / 分钟三档,
+// 只显示当前档和下一档;不足一小时就带秒(unitSecond),所以不会有「0m」这种半句。
 export const formatUptime = (seconds: number | null | undefined, t: (key: string) => string) => {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '—'
   const total = Math.max(0, Math.floor(seconds))
   const days = Math.floor(total / 86400)
   const hours = Math.floor((total % 86400) / 3600)
   const minutes = Math.floor((total % 3600) / 60)
-  const parts: string[] = []
-  if (days) parts.push(`${days}${t('unitDay')}`)
-  if (days || hours) parts.push(`${hours}${t('unitHour')}`)
-  parts.push(`${minutes}${t('unitMinute')}`)
-  return parts.join('')
+  const secs = total % 60
+  if (days) return `${days}${t('unitDay')}${hours}${t('unitHour')}`.trim()
+  if (hours) return `${hours}${t('unitHour')}${minutes}${t('unitMinute')}`.trim()
+  return `${minutes}${t('unitMinute')}${secs}${t('unitSecond')}`.trim()
 }
 export const kernelUptimeText = (t: (key: string) => string) =>
   serviceStatus.value?.core.running ? formatUptime(serviceStatus.value.core.uptimeSeconds, t) : '—'

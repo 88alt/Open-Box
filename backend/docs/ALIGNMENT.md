@@ -76,6 +76,7 @@ fi
 ### G. 整体不做:添加自定义 DNS(备用 DNS)
 - `customDnsAdd` 键及三语文案 main 不补;面板不做「添加 DNS」按钮,不支持给同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条),也不改 DNS 相关后端;节点自定义 DNS 维持现有单条行为。
 - 核对键集和引用时,`customDnsAdd` 从「缺失」中剔除(`verify-i18n.py` 的 `MISSING_PREFIXES` 已含);上游以后新增同类的备用 DNS 键也不补,发现新的就加进那份前缀表。
+- `dnsUpstreamAdd`(上游 DNS / 地区组那套「添加 DNS 上游」,见 `DnsUpstreamCard.vue`、`ShareRegionDnsList.vue`)是**另一个键**,与本节无关,照常按上游保留、引用。
 - 原因:涉及 DNS 底层,mihomo 与 sing-box 都要实测;sing-box 的 `domain_resolver` 只能挂一台,**备用没有对应写法**;收益只是备用容灾,不值得。
 - 若以后要做,单独立项:先查清两种内核对备用 DNS 的支持,再在 mihomo 与 sing-box 下分别实测。
 

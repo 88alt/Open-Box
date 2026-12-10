@@ -298,7 +298,11 @@ const rateMap = computed(() => new Map((props.preview?.nodes || []).map((node) =
 const overrideCount = computed(() => Object.keys(props.overrides || {}).length)
 
 const { t } = useI18n()
-const progressText = computed(() => subscriptionProgressLabel(t, 'preview', props.progress, props.totalHint))
+// 还没有任何进度行时显示上游的「加载中…」(subscriptionPreviewLoading);拿到第一条进度后
+// 换成按阶段写清的句子,不再用笼统的一行。
+const progressText = computed(() =>
+  props.progress ? subscriptionProgressLabel(t, 'preview', props.progress, props.totalHint) : t('subscriptionPreviewLoading'),
+)
 const progressPercent = computed(() => subscriptionProgressPercent(props.progress, props.totalHint))
 // 跳过的条目按原因写:插件内核没有 / 字段不合法 / 类型不认识
 const skippedText = (item: OpenboxSkippedNode) => {

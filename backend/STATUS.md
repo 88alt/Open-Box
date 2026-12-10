@@ -51,6 +51,13 @@
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;
    闸门按前缀表把它从「缺失」里剔除,`panel/scripts/i18n-pending.txt` 为空。上游以后新增同类的备用 DNS 键也不补。
    原因与「以后要做」的前置(两内核分别实测、sing-box 的 `domain_resolver` 只能挂一台)见 `docs/ALIGNMENT.md` 第 3 节 G。
+   引用补齐(2026-12-10 晚,按 511 dist 的 `$t("键")` 字面量对账,非例外项清零):
+   `subscriptionPreviewLoading`(预览区第一帧文案,有进度后换阶段文案)、`unitSecond`(`formatUptime` 改成上游的三档:
+   按天 / 小时 / 分钟,不足一小时带秒,如 `3m20s`,不再是 `3m`)。
+   **仍存疑、未改**:main 引用而上游 511 bundle 里 grep 不到的 4 个键——`qualityShowAllNodes`、`qualityShowFirstNodes`、
+   `qualityBandwidthUnmeasured`、`trafficHourSelected`。上游卡片同位置用的是 `qualityExpand` / `qualityCollapse`(带 `{name}`,
+   是「展开/收起某个分组」而不是整卡「显示全部」),未测带宽处返回 `undefined` 不显示文案。这个方向受 dist 短名映射影响、
+   本不可采信,但这 4 个键在上游语言包里仍存在却无人引用,大概率是 500 时代留下的旧写法;要改得先对上游界面逐处确认语义,别顺手替换。
 
 2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),
