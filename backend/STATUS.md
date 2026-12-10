@@ -15,8 +15,12 @@
 
 - 模块:M0 骨架、M1 配置流水线、M2 DNS 与过滤、M3 观测、M4 自动化、M5 系统运维、M6 打包与发布,代码与单元测试均已完成;
   双内核(sing-box / Mihomo)装配、预检、切换与回滚已完成;`update` 的下载 → 校验 → 解包 → 提交 → 重启已在隔离安装根上真跑通。
-- 与上游:`catch-up-upstream` 当前是 v0.1.511;main 近期按 v0.1.509 / v0.1.510 对齐(见 `git log`)。键集与引用的核对口径见 `docs/ALIGNMENT.md` 第 2 节。
-- 面板 / 后端接口:面板调用的接口后端全部有路由,`docs/ENDPOINTS.md` 无「缺口」条目。
+- 与上游:`catch-up-upstream` 当前是 v0.1.511,main 已按 511 对齐,**非例外差集为 0**(2026-12-11 复核):
+  缺 64 键 = 例外 C 49 + D 14 + G 1;多 97 键全属例外 E;值差异 2 属例外 B 白名单;引用差 69 全在例外 A/B/C/D/G 内。
+  三语各 2548 键,`verify-i18n.py --upstream` 退出码 0。口径见 `docs/ALIGNMENT.md` 第 2 节。
+- 面板 / 后端接口:面板调用的接口后端全部有路由(102 条 `/api/openbox/...` 调用逐条核对,未注册 0),`docs/ENDPOINTS.md` 无「缺口」条目。
+- 解锁判定:12 项里 10 项与 511 在 TW/JP/HK/KR/SG/MY 逐项一致(含 region);`gemini` 与 `max` 两项是 511 自身不稳
+  (前者全域 failed、后者同地区换节点就翻转),main 按真实响应判定,不照抄其错误结果。详见下方待办 1 的解锁段。
 - 工作流:`origin/main` 上 `backend.yml` 与 `release-backend.yml` 都在(同步脚本删过它们多次,开工先确认)。
 
 ## 待办(按顺序做)
