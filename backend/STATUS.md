@@ -22,8 +22,9 @@
 ## 待办(按顺序做)
 
 1. **对齐 v0.1.511 的剩余 51 键**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考)。
-   依据:462 2230 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*` / `uptimeUnderMinute`;500 与 511 的 `en` 包 md5 相同(`ca559c…`),说明上游 500→511 没再动英文键集。
-   已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(上游 500 起已无)。
+   依据:462 2230 键、500 2420 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*`;`uptimeUnderMinute` 在 462 与 500 都有、511 删除;500→511 新增 96 键、改写 10 条长文案(评分公式、订阅登录提示等)。
+   已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(511 已删)。
+   **文案已改、代码未改**:`bwDrop` 仍是 6·(1.5ⁿ−1)(3 / 7.5 / 14.25 / 24.375 / 30);511 文案是首次 6 分、有效权重 2 时 18 分,对应 6·(2ⁿ−1)(封顶值未在文案里出现,按 30 推)。改代码要连 `nodequality` 的测试一起,否则面板说明与选路结果不符。
    剩余 51 键都必须**连配套代码一起做**,只补键会变成死键且与上游引用不一致:
    - 节点标签 30 键(`nodeTip*` / `nodeUnlock*` / `nodeScoreRefresh*` 的引用):落点 `panel/src/components/proxies/NodeLatencyTip.vue`(加 score / unlock 两个 tab)与 `LatencyTag.vue`(刷新评分按钮);解锁检测还要后端接口(现在后端没有);
    - 订阅导入进度 21 键(`subscriptionProgress*` + `subscriptionPreviewRetry`):落点订阅页,需要后端把导入阶段作为事件推给面板;
