@@ -32,7 +32,7 @@ ROOT = os.path.dirname(HERE)
 I18N = {l: os.path.join(ROOT, "src", "i18n", f"{l}.ts") for l in ("en", "zh", "zh-tw")}
 PENDING = os.path.join(HERE, "i18n-pending.txt")
 
-# 例外 C / D:上游有、main 有意没有的键前缀。
+# 例外 C / D / G:上游有、main 有意没有的键前缀。
 MISSING_PREFIXES = (
     "businessOverview",
     "businessPreference",
@@ -41,9 +41,9 @@ MISSING_PREFIXES = (
     "businessPerformanceTtl",
     "bandwidthHelpCurrentBusiness",
     "clientDownload",
+    # 例外 G:添加自定义 DNS(备用 DNS)整体不做;上游以后新增同类的备用 DNS 键也不补。
+    "customDnsAdd",
 )
-# 例外 G:上游有这个键、main 直接删除(不保留、不占位、不当成「待补」)。以后也不做,上游再冒同类键同样删。
-DELETED_KEYS = {"customDnsAdd"}
 # 例外 B:键保留但上游 en 就是空串(main 也不引用它);空值检查对它放行,别的键仍不许空。
 EMPTY_OK = {"chainProxyEmptyHintSuffix"}
 # 例外 E:main 独有,上游没有。
@@ -152,11 +152,7 @@ def check_upstream(main: dict, up: dict, update_pending: bool) -> list:
         errs.append("上游 en 与 zh 解析结果完全相同,几乎肯定是同一个文件;检查解压时的文件名匹配")
 
     pending = read_pending()
-    missing = [
-        k
-        for k in sorted(set(up["en"]) - set(main["en"]))
-        if not k.startswith(MISSING_PREFIXES) and k not in DELETED_KEYS
-    ]
+    missing = [k for k in sorted(set(up["en"]) - set(main["en"])) if not k.startswith(MISSING_PREFIXES)]
     unexpected = [k for k in missing if k not in pending]
     if update_pending:
         write_pending(set(missing))
@@ -167,10 +163,6 @@ def check_upstream(main: dict, up: dict, update_pending: bool) -> list:
     extra = [k for k in sorted(set(main["en"]) - set(up["en"])) if not k.startswith(EXTRA_PREFIXES)]
     if extra:
         errs.append(f"多出 {len(extra)} 个上游没有的键(例外 E 之外):{extra[:10]}")
-
-    back = sorted(set(main["en"]) & DELETED_KEYS)
-    if back:
-        errs.append(f"例外 G 的这些键已删除,三语里不许再出现(同步上游时被带回来的就删掉):{back}")
 
     for l in ("en", "zh", "zh-tw"):
         diff = sorted(

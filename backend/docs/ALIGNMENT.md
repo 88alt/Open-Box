@@ -73,19 +73,18 @@ fi
 - 原因:面板 init 没设 `term_timeout`,procd 5 秒就 SIGKILL,后端退出时来不及拆,会留下 netns `openbox-probe` 和 veth `obprobe0`(重启前一直在)。账存在 SQLite,`--purge` 删库后账也没了,`Guard` 无从清。
 - 口径:`uninstall.sh` 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一段加回去;核对脚本差异时,该段的命中视为预期。
 
-### G. 整体不做:多 DNS 列表
-- `customDnsAdd` 键及其三语文案 **main 直接删除**:三语里不留这个键,也不留占位、待补记录,**以后也不做**。面板不做「添加 DNS」按钮和多条 DNS 列表;DNS 相关后端也不改,节点自定义 DNS 维持现有单条行为。
-- 闸门的落法:该键记在 `verify-i18n.py` 的 `DELETED_KEYS`(**不是** `MISSING_PREFIXES`,那是「键保留、只是不补」的 C/D 类),核对时既不计入「缺失」,**三语里再出现就直接报错**——同步上游时被带回来就删掉。上游以后新增同类的多 DNS 键,一样不补、一样记进 `DELETED_KEYS`。
-- 原因:涉及 DNS 底层,两种内核都要实测,收益只是备用容灾,不值得。
+### G. 整体不做:添加自定义 DNS(备用 DNS)
+- `customDnsAdd` 键及三语文案 main 不补;面板不做「添加 DNS」按钮,不支持给同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条),也不改 DNS 相关后端;节点自定义 DNS 维持现有单条行为。
+- 核对键集和引用时,`customDnsAdd` 从「缺失」中剔除(`verify-i18n.py` 的 `MISSING_PREFIXES` 已含);上游以后新增同类的备用 DNS 键也不补,发现新的就加进那份前缀表。
+- 原因:涉及 DNS 底层,mihomo 与 sing-box 都要实测;sing-box 的 `domain_resolver` 只能挂一台,**备用没有对应写法**;收益只是备用容灾,不值得。
 - 若以后要做,单独立项:先查清两种内核对备用 DNS 的支持,再在 mihomo 与 sing-box 下分别实测。
-  已知的形状差异(供立项时用):上游是「一处配多条」(`{url, bootstrap?, fallbacks?}`),main 只有单条;mihomo 的 `nameserver` 能吃一串、顺序即首选/备用,sing-box 只能给 `domain_resolver` 挂一台,**备用没有对应写法**。
 
 ## 4. 跟进上游的流程
 
 1. 在 `catch-up-upstream` 拉取上游最新 release;从 `panel/dist` 提取键集与引用。
 2. 与 main 对比,先按 A~G 剔除例外,再处理差异。
 3. 前、后端分别对齐;改动以 patch 交付,基于最新 `origin/main`。
-4. 合并后复核:A~G 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一段在 `uninstall.sh` 里;G 的 `customDnsAdd` 三语里没有、`grep -rn "customDnsAdd" panel/src backend core` 为空,闸门还会主动拦「又出现」的情况;别拿 `customDns`(单条 DNS 的 helper,`helper/customDns.ts`)或 `fallbacks`(评分长文案里就有这个词)当关键字)。
+4. 合并后复核:A~G 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一段在 `uninstall.sh` 里;G 的 `customDnsAdd` 三语里没有、`grep -rn "customDnsAdd" panel/src backend core` 为空,别拿 `customDns`(单条 DNS 的 helper,`helper/customDns.ts`)或 `fallbacks`(评分长文案里就有这个词)当关键字)。
 5. **三语取值**:简体、繁中、English 都取同一最新版本 `panel/dist` 里的对应语言包,三者互不相同(v0.1.511:`zh` md5 `1253d4ea`(简体)、`zh-tw` `b0c4e520`(繁体)、`en` `ca559c6c`)。解压时按 `zh-tw-` 优先匹配;用 `${f%%-*}` 这类截断会把 `zh-tw-*.js` 写成 `zh.js` 并覆盖简中,曾因此误判「511 的简中被繁体覆盖」,不要再用那种写法。
 6. **改完 i18n 必须跑闸门**:`python panel/scripts/verify-i18n.py --upstream <解压后的目录>`,退出码 0 才算对齐。它查三语键集一致、占位符逐语言对照上游、空值/重复键、繁简特征反串,并把「已知缺键」放在 `panel/scripts/i18n-pending.txt`——补完一个删一行,清空即完全对齐。
    比对上游之前它先验上游那三份本身:zh 若命中繁体特征字、或 zh 与 zh-tw 解析结果完全相同,直接报错——喂错包会把两千多条文案误判成「不一致」,先挡住比事后排查省事。

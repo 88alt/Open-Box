@@ -47,10 +47,10 @@
      这里只按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
      **区分不出「全部剧集 / 仅自制剧」**,地区也留空。站点被 Cloudflare 拦成 403 时会误判成封禁,这一档要用真机节点校准。
    没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
-   原剩的 **`customDnsAdd`(多 DNS 列表)已归入例外 G:直接删除、以后也不做**(2026-12-10 维护者确认)。三语里没有这个键、
-   面板不做「添加 DNS」按钮与多条列表、DNS 后端保持单条;它记在闸门的 `DELETED_KEYS`(不是待补),三语里再出现即报错,
-   `panel/scripts/i18n-pending.txt` 为空。上游以后新增同类的多 DNS 键一样删。理由与「以后要做」的前置(两种内核分别实测)
-   见 `docs/ALIGNMENT.md` 第 3 节 G。
+   原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
+   面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;
+   闸门按前缀表把它从「缺失」里剔除,`panel/scripts/i18n-pending.txt` 为空。上游以后新增同类的备用 DNS 键也不补。
+   原因与「以后要做」的前置(两内核分别实测、sing-box 的 `domain_resolver` 只能挂一台)见 `docs/ALIGNMENT.md` 第 3 节 G。
 
 2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),

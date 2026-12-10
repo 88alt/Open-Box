@@ -96,7 +96,7 @@ main 的形态(egress.go 只在 DetectEgressCountry 里写 At)与之一致,**不
   `icon{Igoutu,Iconify,Custom}*` 等图标库 26、`customDnsAdd`(G 类,多 DNS 列表整体不做)、`unitSecond`、`chainProxyEmptyHintSuffix`(B 类,有意不引用)。
 - main 有上游无 **1**:`uptimeUnderMinute`(上游只有 `kernelUptimeLabel`,不足 1 分钟没有专门文案)—— 这是 main 自有键。
 - 共有但值不同 **2**:`subscriptionEmptyHint`、`chainProxyEmptyHint`,**都是 B 类**(main 有意不显示「安格超市」链接)。
-（2026-12-10 之后:`chainProxyEmptyHintSuffix` 按 B 类保留、只是不引用,不再算缺;`customDnsAdd` 归入 G 直接删除。当前差集以 `verify-i18n.py` 的输出为准。）
+（2026-12-10 之后:`chainProxyEmptyHintSuffix` 按 B 类保留、只是不引用,不再算缺;`customDnsAdd` 归入 G(添加自定义 DNS / 备用 DNS 整体不做),按前缀从缺失中剔除。当前差集以 `verify-i18n.py` 的输出为准。）
 除掉 B 类后**值差异为 0**。那 57 个缺失键对应**两整套上游功能**,不是接口小缺口:
 节点评分/解锁检测(`node-quality/scores` 与概览节点卡片的评分/解锁/风险 tab)、图标库在线搜索
 (`icons/custom` + igoutu/iconify)。**都不属 A/C/D/E,按口径该对齐;量级是两个子系统,待维护者拍板**。

@@ -134,6 +134,8 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
       上游 dist 里没有对应界面;同步面板、后端、core 时都要完整保留,具体落点见 backend/HANDOFF.md 的 D 段。
   F. 虚拟终端卸载清理(uninstall.sh 多一步 `openbox-panel cleanup`):见 `backend/docs/ALIGNMENT.md` 第 3 节 F。
     正本只有那一处,这里不再抄一份(抄本已经漂过一次)。
+  G. 整体不做添加自定义 DNS / 备用 DNS:见 `backend/docs/ALIGNMENT.md` 第 3 节 G。
+    `customDnsAdd` 不补、按前缀从「缺失」中剔除;面板不做「添加 DNS」按钮,一声不吭地维持单条(nodeDns 仍是每订阅一台解析器)。
 
 维护者记录
 - (2026-11-23)有意例外整理成 A / B / C 三类(见上),其中 C「业务优选整体不做」此前只在提交说明和第三节里提到,第五节没写;跟随上游同步面板、后端、core 时一律按这份清单取舍,不用再问。
