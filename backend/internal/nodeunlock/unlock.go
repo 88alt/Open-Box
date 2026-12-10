@@ -8,17 +8,19 @@
 //	2xx             → yes
 //	429             → restricted(rate_limit)
 //	451             → banned(vpn)
-//	403             → banned
+//	403 + Cloudflare 人机验证页 → restricted(站点答话了,只是要求浏览器验证,不是地区封禁)
+//	403 其余        → banned
 //	其余 3xx / 4xx / 5xx → no
 //
-// 也就是说「全部剧集 / 仅自制剧」这一档区分不出来:nettflix 之外的站点一律答 yes,由面板显示成「可访问」;
-// netflix 的 yes 面板会显示成「全部剧集」(与上游一致)。地区字段留空,面板不显示。
-// 探的是各站首页:站点被 Cloudflare 拦下答 403 时会被判成 banned,这一档要靠真机节点校准。
+// netflix 单独一档:首页 2xx 只说明站点能打开,再探两个固定标题页才分得出「全部剧集 / 仅自制剧」——
+// 非原创标题(Breaking Bad)能打开 → yes + detail=full;只有原创标题(Stranger Things)能打开 → originals。
+// 两个标题都打不开时保留首页结论(不把「能打开」降级成不可访问)。地区字段留空,面板不显示。
 package nodeunlock
 
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 	"time"
 
@@ -54,11 +56,14 @@ const (
 var ErrNoOutbound = errors.New("这个节点在当前配置里没有可用的出站(可能没启用,或是节点组)")
 
 // Item 是一个服务的检测结果;前端按 id 对上自己的名字表。
+// name / region 与上游 v0.1.511 的返回同形:name 是固定的英文品牌名(不进语言包),
+// region 是服务自己报的地区(拿不到就空串)。main 的面板不读这两个字段,留着是为了形状一致。
 type Item struct {
 	ID     string `json:"id"`
+	Name   string `json:"name"`
 	Status string `json:"status"`
-	Detail string `json:"detail,omitempty"`
-	Region string `json:"region,omitempty"`
+	Detail string `json:"detail"`
+	Region string `json:"region"`
 }
 
 // Result 对应前端 api/openbox.ts 的 OpenboxNodeUnlock。
@@ -71,29 +76,39 @@ type Result struct {
 	AI        []Item `json:"ai"`
 }
 
-// provider 是一个要探的服务:顺序与前端的两张表一致(id、名字、首页地址)。
+// netflix 的两个固定标题页(2026-12-10 实测:不存在的 ID 返回 404,这两个都返回 200;
+// 只放原创剧的区域,非原创那个会 404)。非原创 = Breaking Bad(授权剧),原创 = Stranger Things。
+const (
+	netflixNonOriginalURL = "https://www.netflix.com/title/70143836"
+	netflixOriginalURL    = "https://www.netflix.com/title/80057281"
+)
+
+// provider 是一个要探的服务:顺序与前端的两张表一致(id、英文名、首页地址)。
+// extra 是补充探测的地址,顺序即结果顺序(接在所有首页之后);目前只有 netflix 用。
 type provider struct {
-	id  string
-	url string
+	id    string
+	name  string
+	url   string
+	extra []string
 }
 
 // streaming 与 ai 是两张表,前端按同样的顺序渲染(流媒体在前)。
 var streamingProviders = []provider{
-	{"tiktok", "https://www.tiktok.com/"},
-	{"primevideo", "https://www.primevideo.com/"},
-	{"disneyplus", "https://www.disneyplus.com/"},
-	{"netflix", "https://www.netflix.com/"},
-	{"max", "https://www.max.com/"},
-	{"4gtv", "https://www.4gtv.tv/"},
+	{"tiktok", "TikTok", "https://www.tiktok.com/", nil},
+	{"primevideo", "Amazon Prime", "https://www.primevideo.com/", nil},
+	{"disneyplus", "Disney+", "https://www.disneyplus.com/", nil},
+	{"netflix", "Netflix", "https://www.netflix.com/", []string{netflixNonOriginalURL, netflixOriginalURL}},
+	{"max", "HBO MAX", "https://www.max.com/", nil},
+	{"4gtv", "4GTV", "https://www.4gtv.tv/", nil},
 }
 
 var aiProviders = []provider{
-	{"chatgpt", "https://chatgpt.com/"},
-	{"claude", "https://claude.ai/"},
-	{"gemini", "https://gemini.google.com/"},
-	{"copilot", "https://copilot.microsoft.com/"},
-	{"grok", "https://grok.com/"},
-	{"dola", "https://www.dola.ai/"},
+	{"chatgpt", "ChatGPT", "https://chatgpt.com/", nil},
+	{"claude", "Claude", "https://claude.ai/", nil},
+	{"gemini", "Gemini", "https://gemini.google.com/", nil},
+	{"copilot", "Copilot", "https://copilot.microsoft.com/", nil},
+	{"grok", "Grok", "https://grok.com/", nil},
+	{"dola", "Dola", "https://www.dola.ai/", nil},
 }
 
 // Probes 经 tag 这个出站依次探 urls(结果按传入顺序返回,没探到的项以零值占位)。
@@ -129,6 +144,11 @@ func classify(r probe.Result) (string, string) {
 	case r.Status == 451:
 		return StatusBanned, DetailVPN
 	case r.Status == 403:
+		// 403 有两种:真的按地区封了,和 Cloudflare 的人机验证页。后者站点是通的,
+		// 只是要求浏览器验证,判成「受限」比「封禁」准(面板文案也随之不同)。
+		if cloudflareChallenge(r.Body) {
+			return StatusRestricted, ""
+		}
 		return StatusBanned, ""
 	// 3xx:探测不跟随跳转(首页多半会 301 到别的路径或 http),只当「站点答话了」,算可访问
 	case r.Status >= 300 && r.Status <= 399:
@@ -138,6 +158,39 @@ func classify(r probe.Result) (string, string) {
 	default:
 		return StatusNo, ""
 	}
+}
+
+// cloudflareChallenge:403 的正文是 Cloudflare 的人机验证 / 拦截页。
+// 只认几个各家都用的标记,宁可漏判(仍按封禁)也不要把真封禁洗成受限。
+func cloudflareChallenge(body string) bool {
+	if body == "" {
+		return false
+	}
+	b := strings.ToLower(body)
+	for _, m := range []string{"just a moment", "cf-chl", "_cf_chl_opt", "cf-browser-verification", "attention required"} {
+		if strings.Contains(b, m) {
+			return true
+		}
+	}
+	return false
+}
+
+// is2xx:这个探测结果是不是「页面正常打开了」(取正文的任务里,非 2xx 一律 OK=false 但带状态码)。
+func is2xx(r probe.Result) bool { return r.Status >= 200 && r.Status <= 299 }
+
+// refineNetflix:首页能打开只说明站点通,分不出「全部剧集 / 仅自制剧」。
+// 非原创标题能打开 → 全部剧集;只有原创标题能打开 → 仅自制剧;两个都不通 → 保留首页结论。
+func refineNetflix(home Item, extra []probe.Result) Item {
+	if home.Status != StatusYes {
+		return home
+	}
+	if len(extra) > 0 && is2xx(extra[0]) {
+		return Item{ID: home.ID, Name: home.Name, Status: StatusYes, Detail: DetailFull}
+	}
+	if len(extra) > 1 && is2xx(extra[1]) {
+		return Item{ID: home.ID, Name: home.Name, Status: StatusOriginals}
+	}
+	return home
 }
 
 // decisive:至少有一个服务给出了结论(不是 failed)。全部 failed 时面板保留上一次结果。
@@ -181,12 +234,20 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 	}
 	s.mu.Unlock()
 
-	urls := make([]string, 0, len(streamingProviders)+len(aiProviders))
-	for _, p := range streamingProviders {
+	// 先排 12 个首页,再把补充探测接在后面(netflix 的两个标题页),结果按这个顺序回来。
+	all := make([]provider, 0, len(streamingProviders)+len(aiProviders))
+	all = append(all, streamingProviders...)
+	all = append(all, aiProviders...)
+	urls := make([]string, 0, len(all)+2)
+	for _, p := range all {
 		urls = append(urls, p.url)
 	}
-	for _, p := range aiProviders {
-		urls = append(urls, p.url)
+	extraAt := make(map[string]int, 1)
+	for _, p := range all {
+		if len(p.extra) > 0 {
+			extraAt[p.id] = len(urls)
+			urls = append(urls, p.extra...)
+		}
 	}
 	runCtx, cancel := context.WithTimeout(ctx, runTimeout)
 	defer cancel()
@@ -196,11 +257,16 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 	}
 
 	res := Result{OK: true, At: now.UnixMilli(), Source: Source}
-	for i, p := range streamingProviders {
-		res.Streaming = append(res.Streaming, itemOf(p, got, i))
-	}
-	for i, p := range aiProviders {
-		res.AI = append(res.AI, itemOf(p, got, len(streamingProviders)+i))
+	for i, p := range all {
+		it := itemOf(p, resultAt(got, i))
+		if at, ok := extraAt[p.id]; ok {
+			it = refineNetflix(it, resultsBetween(got, at, len(p.extra)))
+		}
+		if i < len(streamingProviders) {
+			res.Streaming = append(res.Streaming, it)
+		} else {
+			res.AI = append(res.AI, it)
+		}
 	}
 
 	s.mu.Lock()
@@ -214,13 +280,27 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 	return &out, nil
 }
 
-// itemOf 取第 i 个探测结果;没给到(长度不够)按失败算。
-func itemOf(p provider, got []probe.Result, i int) Item {
+// resultAt 取第 i 个探测结果;没给到(长度不够)按「没响应」算,由 classify 折成 failed。
+func resultAt(got []probe.Result, i int) probe.Result {
 	if i >= len(got) {
-		return Item{ID: p.id, Status: StatusFailed}
+		return probe.Result{}
 	}
-	status, detail := classify(got[i])
-	return Item{ID: p.id, Status: status, Detail: detail}
+	return got[i]
+}
+
+// resultsBetween 取从 at 开始的 n 个结果;缺的按「没响应」补齐,长度总是 n。
+func resultsBetween(got []probe.Result, at, n int) []probe.Result {
+	out := make([]probe.Result, n)
+	for i := 0; i < n; i++ {
+		out[i] = resultAt(got, at+i)
+	}
+	return out
+}
+
+// itemOf 把一个首页的探测结果折成一项。
+func itemOf(p provider, home probe.Result) Item {
+	status, detail := classify(home)
+	return Item{ID: p.id, Name: p.name, Status: status, Detail: detail}
 }
 
 // AllFailed:一份结果的 12 项全是 failed(面板据此提示「全部失败或超时」)。

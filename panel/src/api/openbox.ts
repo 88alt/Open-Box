@@ -2435,6 +2435,9 @@ export const fetchNodeExit = (tag: string, refresh = false) =>
 export type OpenboxNodeUnlockStatus = 'yes' | 'originals' | 'restricted' | 'banned' | 'no' | 'failed'
 export interface OpenboxNodeUnlockItem {
   id: string
+  // 上游 v0.1.511 每条都带 name(固定英文品牌名)与 region(服务自己报的地区);
+  // 面板显示用的是自己的 NAMES 表,这两个字段只为形状一致
+  name?: string
   status: OpenboxNodeUnlockStatus
   detail?: 'full' | 'rate_limit' | 'vpn' | 'timeout'
   region?: string

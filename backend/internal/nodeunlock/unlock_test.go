@@ -2,6 +2,7 @@ package nodeunlock
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -46,6 +47,8 @@ func TestClassify(t *testing.T) {
 		{"429 限流", probe.Result{Status: 429}, StatusRestricted, DetailRateLimit},
 		{"451 地区封禁", probe.Result{Status: 451}, StatusBanned, DetailVPN},
 		{"403 封禁", probe.Result{Status: 403}, StatusBanned, ""},
+		{"403 + Cloudflare 人机验证页算受限", probe.Result{Status: 403, Body: "<html><title>Just a moment...</title>"}, StatusRestricted, ""},
+		{"403 + cf 验证脚本算受限", probe.Result{Status: 403, Body: `window._cf_chl_opt={}`}, StatusRestricted, ""},
 		{"444 不可用", probe.Result{Status: 404}, StatusNo, ""},
 		{"5xx 失败", probe.Result{Status: 503}, StatusFailed, ""},
 		{"超时", probe.Result{Reason: "timeout"}, StatusFailed, DetailTimeout},
@@ -159,5 +162,96 @@ func TestQueryShortResultsFillFailed(t *testing.T) {
 	}
 	if res.Streaming[3].Status != StatusFailed || res.AI[5].Status != StatusFailed {
 		t.Fatalf("没给到的项应为 failed:%+v %+v", res.Streaming[3], res.AI[5])
+	}
+}
+
+// netflixProbe 造一份「12 个首页 + 2 个 netflix 标题页」的探测结果:
+// 其余服务一律 200,netflix 首页与两个标题页按参数给状态码。
+func netflixProbe(home, nonOriginal, original int) []probe.Result {
+	statuses := make([]int, 14)
+	for i := range statuses {
+		statuses[i] = 200
+	}
+	statuses[3] = home // 流媒体第 4 个是 netflix
+	statuses[12] = nonOriginal
+	statuses[13] = original
+	return full(statuses...)
+}
+
+func netflixItemOf(t *testing.T, home, nonOriginal, original int) Item {
+	t.Helper()
+	svc := &Service{Probes: fakeProbes(netflixProbe(home, nonOriginal, original), nil)}
+	res, err := svc.Query(context.Background(), "n1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Streaming) != 6 || len(res.AI) != 6 {
+		t.Fatalf("项数不对:%d / %d", len(res.Streaming), len(res.AI))
+	}
+	if res.Streaming[3].ID != "netflix" {
+		t.Fatalf("第 4 个流媒体应是 netflix:%+v", res.Streaming[3])
+	}
+	return res.Streaming[3]
+}
+
+func TestNetflixFullAndOriginals(t *testing.T) {
+	// 两个标题都能打开:全剧集(面板按 detail=full 显示「全部剧集」)
+	if it := netflixItemOf(t, 200, 200, 200); it.Status != StatusYes || it.Detail != DetailFull {
+		t.Fatalf("全剧集:%+v", it)
+	}
+	// 非原创 404、原创 200:仅自制剧
+	if it := netflixItemOf(t, 200, 404, 200); it.Status != StatusOriginals {
+		t.Fatalf("仅自制剧:%+v", it)
+	}
+	// 两个标题都不通:保留首页结论,不把「能打开」降级
+	if it := netflixItemOf(t, 200, 404, 404); it.Status != StatusYes || it.Detail != "" {
+		t.Fatalf("标题页都不通应保留首页结论:%+v", it)
+	}
+	// 首页本身就封了:标题页再好也不改判
+	if it := netflixItemOf(t, 403, 200, 200); it.Status != StatusBanned {
+		t.Fatalf("首页封禁不该被标题页改判:%+v", it)
+	}
+}
+
+func TestNetflixExtraURLsAreProbed(t *testing.T) {
+	var got []string
+	svc := &Service{Probes: func(_ context.Context, _ string, urls []string) ([]probe.Result, error) {
+		got = append([]string{}, urls...)
+		return netflixProbe(200, 404, 200), nil
+	}}
+	if _, err := svc.Query(context.Background(), "n1", false); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 14 {
+		t.Fatalf("应探 14 个地址(12 首页 + 2 标题页),实际 %d:%v", len(got), got)
+	}
+	if got[12] != netflixNonOriginalURL || got[13] != netflixOriginalURL {
+		t.Fatalf("标题页顺序不对:%v", got[12:])
+	}
+}
+
+// 返回形状对齐上游 v0.1.511:每条都带 id / name / status / detail / region,
+// detail 与 region 即使是空串也要出现(上游是空串,不是省略)。
+func TestItemJSONShape(t *testing.T) {
+	svc := &Service{Probes: fakeProbes(netflixProbe(200, 200, 200), nil)}
+	res, err := svc.Query(context.Background(), "n1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(res.Streaming[3])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"id", "name", "status", "detail", "region"} {
+		if _, ok := m[k]; !ok {
+			t.Errorf("缺字段 %q:%s", k, b)
+		}
+	}
+	if m["name"] != "Netflix" {
+		t.Errorf("name 应是固定的英文品牌名:%v", m["name"])
 	}
 }

@@ -44,8 +44,16 @@
    - 后端新增 `backend/internal/nodeunlock`:`POST /api/openbox/node-info/{tag}/unlock`(body `{refresh}`,55 秒预算,
      30 分钟缓存、15 秒内重复刷新仍按缓存),经节点起临时 sing-box 一次并行探 12 个首页,`probe.Result` 新增 `Status` 字段供判定。
      **判定是自己写的**:上游后端闭源,`source` 写的 `MediaUnlockTest` 那个同名开源项目没有 LICENSE,不能 import 也不能拷逻辑;
-     这里只按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
-     **区分不出「全部剧集 / 仅自制剧」**,地区也留空。站点被 Cloudflare 拦成 403 时会误判成封禁,这一档要用真机节点校准。
+     按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
+     另加两条(2026-12-10):**403 且正文是 Cloudflare 人机验证页 → restricted**(不再是 banned);
+     **netflix 用两个固定标题页分「全部剧集 / 仅自制剧」**——非原创(Breaking Bad `70143836`)2xx → yes+detail=full,
+     只有原创(Stranger Things `80057281`)2xx → originals,两个都不通就保留首页结论(实测:不存在的 ID 返回 404)。
+     返回形状已与上游对齐:每条带 `id/name/status/detail/region`,`detail`、`region` 为空也照发(上游是空串不是省略);
+     **`region` 恒为空串**——上游填的是各服务自己报的地区(main 的判定拿不到)。
+     **真机比对(2026-12-10,对上游 v0.1.511 的 192.168.2.5 实测)**:同一条线路 `tiktok` 在 HK=no、TW/KR/JP=yes,
+     `primevideo` 在 TW/KR=banned、JP=yes,`max` 在 TW=failed、KR/JP=yes,`gemini` 四个地区全 failed,netflix 四个地区全 `yes/full`。
+     说明上游是**按服务 + 地区**判的,只看状态码复现不出来:同一节点我们可能与 511 不一致(尤其 tiktok / primevideo / claude);
+     `originals` 这一档在四个地区都没出现,真机未验证过。要对齐得逐服务重写判定(仍然不能拷 MediaUnlockTest 的代码)。
    没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
    原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;
@@ -87,6 +95,9 @@
 以下在旧日志里标了「需真机」,真机验完后从这里删掉:
 
 - DNS 页「不进 FakeIP 的域名」(mihomo `fake-ip-filter`,例外 E)的后端部分。
+  2026-12-10 在测试机 192.168.2.6(自研 v1.1.523,linux/amd64)上跑了 `kernel/switch/preflight?kernel=mihomo`:
+  九项检查全 passed,其中 `config` 给出「mihomo 配置已通过自检(54970 字节)」——即 mihomo 侧配置能生成、能过自检;
+  **运行时还没切过内核**(要切得改设备状态,且该机的 `nodePorts` / `fakeIpFilter` 都是关闭的,观察不到这两项)。
 - 路由页两列根因修复(`ip_is_private` 内建兜底、mihomo `no-resolve` 与 `AND` 端口规则、`preMatch` 的真实地址判定、`mihomo-dnsmasq` 标记与服务脚本 uci 全量接管)。
 - 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。
 - 站点集翻面 FlipSyncer 的 routingHash 闸与前两项正确性补齐(只覆盖 sing-box)。

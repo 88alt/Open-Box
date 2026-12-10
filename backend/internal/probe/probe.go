@@ -530,7 +530,11 @@ func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Dur
 		return Result{OK: true, Ms: msOf(elapsed)}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return Result{Error: fmt.Sprintf("HTTP %d", resp.StatusCode), Reason: "failed", Status: resp.StatusCode}
+		// 非 2xx 也把正文带回去(最多 capture 字节):解锁检测要靠正文里的标记区分
+		// 「Cloudflare 人机验证」和「真的封了这个地区」。OK 仍为 false,调用方照旧按失败处理。
+		buf, _ := io.ReadAll(io.LimitReader(resp.Body, int64(capture)))
+		return Result{Error: fmt.Sprintf("HTTP %d", resp.StatusCode), Reason: "failed", Status: resp.StatusCode,
+			Body: strings.ToValidUTF8(string(buf), "\uFFFD")}
 	}
 	buf, err := io.ReadAll(io.LimitReader(resp.Body, int64(capture)))
 	if err != nil {
