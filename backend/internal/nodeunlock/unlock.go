@@ -108,6 +108,7 @@ const (
 	kindStatus  kind = "status" // 只看状态码(通用规则)
 	kindTrace   kind = "trace"  // Cloudflare /cdn-cgi/trace:读 loc= 当地区
 	kindJSON    kind = "json"   // 读 JSON 里的 regionCode 当地区
+	kindTikTok  kind = "tiktok" // 302 到 /<地区>/about = 该地区不提供
 	kindNetflix kind = "netflix"
 	kindGemini  kind = "gemini"
 	kindMax     kind = "max"
@@ -155,7 +156,8 @@ type provider struct {
 
 // streaming 与 ai 是两张表,前端按同样的顺序渲染(流媒体在前)。
 var streamingProviders = []provider{
-	{id: "tiktok", name: "TikTok", kind: kindStatus, url: "https://www.tiktok.com/explore"},
+	// tiktok 在不提供的地区(HK)会把 /explore 302 到 /hk/about,只看状态码会当成「跳转=可用」。
+	{id: "tiktok", name: "TikTok", kind: kindTikTok, url: "https://www.tiktok.com/explore"},
 	{id: "primevideo", name: "Amazon Prime", kind: kindStatus, url: "https://www.primevideo.com"},
 	{id: "disneyplus", name: "Disney+", kind: kindDisney, url: disneyDevicesURL},
 	{
@@ -212,8 +214,17 @@ var jsonRegion = regexp.MustCompile(`"regionCode"\s*:\s*"([A-Za-z]{2})"`)
 // netflixRegion 从跳转地址里取地区段:/tw-en/title/… 或 /tw/title/…
 var netflixRegion = regexp.MustCompile(`netflix\.com/([a-z]{2})(?:-[a-z]{2})?/title/`)
 
-// grok 在台湾/香港/大陆判 banned(实测 TW=banned,KR/JP=yes):它只在这些地区开放。
-var grokBlocked = map[string]bool{"TW": true, "HK": true, "CN": true, "MO": true}
+// claude / chatgpt / grok 的探测地址都是 /cdn-cgi/trace(与上游一致),它在任何出口都 200,
+// 可用性只能靠服务自己的地区名单:
+//
+//	claude 在 HK 会把首页 302 到 claude.com/app-unavailable-in-region(判 no);
+//	chatgpt 在 HK 判 banned(OpenAI 不提供服务);
+//	grok 在 TW/HK/SG 首页回 403 + Cloudflare 挑战页(判 banned)。
+var (
+	claudeBlocked  = map[string]bool{"HK": true, "MO": true, "CN": true}
+	chatgptBlocked = map[string]bool{"HK": true, "MO": true, "CN": true}
+	grokBlocked    = map[string]bool{"TW": true, "HK": true, "MO": true, "CN": true, "SG": true}
+)
 
 func locOf(body string) string {
 	if m := traceLoc.FindStringSubmatch(body); len(m) == 2 {
@@ -243,11 +254,42 @@ func judge(p provider, home probe.Result, extra []probe.Result, exitRegion strin
 			it.Status = StatusFailed
 			return it
 		}
-		if p.id == "grok" && grokBlocked[loc] {
-			it.Status = StatusBanned
-			return it
+		switch p.id {
+		case "claude":
+			if claudeBlocked[loc] {
+				it.Status = StatusNo
+				return it
+			}
+		case "chatgpt":
+			if chatgptBlocked[loc] {
+				it.Status = StatusBanned
+				return it
+			}
+		case "grok":
+			if grokBlocked[loc] {
+				it.Status = StatusBanned
+				return it
+			}
 		}
 		it.Status = StatusYes
+		return it
+
+	case kindTikTok:
+		// 不提供的地区会把 /explore 302 到 /<地区>/about(实测 HK → /hk/about),
+		// 只看「3xx 即通」会把这种情况当成可用。
+		if home.Status == 0 {
+			it.Status, it.Detail = failedOf(home)
+			return it
+		}
+		if home.Status >= 300 && home.Status <= 399 {
+			if strings.Contains(home.Location, "/about") {
+				it.Status = StatusNo
+				return it
+			}
+			it.Status = StatusYes
+			return it
+		}
+		it.Status, it.Detail = classifyStatus(home.Status)
 		return it
 
 	case kindJSON:
@@ -537,7 +579,12 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 			Method: p.method, Body: p.body})
 	}
 	extraAt := make(map[int]int, 1)
+	// traceAt 记下所有 trace 任务的结果位置,出口地区就从这些里取第一个成功的。
+	var traceAt []int
 	for i, p := range all {
+		if p.kind == kindTrace && jobAt[i] >= 0 {
+			traceAt = append(traceAt, jobAt[i])
+		}
 		if len(p.extra) > 0 {
 			extraAt[i] = len(jobs)
 			for _, u := range p.extra {
@@ -566,11 +613,8 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 
 	// 出口地区:同一次检测里 trace 报的 loc=。4gtv 只能靠它分地区(见 kind4GTV)。
 	exitRegion := ""
-	for i, p := range all {
-		if p.kind != kindTrace || jobAt[i] < 0 {
-			continue
-		}
-		if r := resultAt(got, jobAt[i]); r.Status >= 200 && r.Status <= 299 {
+	for _, at := range traceAt {
+		if r := resultAt(got, at); r.Status >= 200 && r.Status <= 299 {
 			if loc := locOf(r.Body); loc != "" {
 				exitRegion = loc
 				break

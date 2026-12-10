@@ -127,18 +127,55 @@ func TestTraceReadsRegion(t *testing.T) {
 	}
 	// 200 但正文没有 loc(不是 trace):按失败算,不是「可用」
 	r := defaults()
-	r[atClaude] = withBody(200, "<html>login</html>")
-	if it := query(t, r)["claude"]; it.Status != StatusFailed {
+	r[atChatGPT] = withBody(200, "<html>login</html>")
+	if it := query(t, r)["chatgpt"]; it.Status != StatusFailed {
 		t.Fatalf("没有 loc 应判 failed:%+v", it)
 	}
-	// grok 在 TW/HK 判 banned(KR/JP 才 yes)
-	r = defaults()
-	r[atGrok] = withBody(200, "loc=TW\n")
-	if it := query(t, r)["grok"]; it.Status != StatusBanned || it.Region != "TW" {
-		t.Fatalf("grok TW:%+v", it)
+}
+
+func TestTikTokUnavailableRedirect(t *testing.T) {
+	// HK 的 /explore 302 到 /hk/about:该地区不提供,上游判 no
+	r := defaults()
+	r[atTikTok] = redir(302, "https://www.tiktok.com/hk/about")
+	if it := query(t, r)["tiktok"]; it.Status != StatusNo {
+		t.Fatalf("跳 /about 应判 no:%+v", it)
 	}
-	if it := query(t, defaults())["grok"]; it.Status != StatusYes || it.Region != "JP" {
-		t.Fatalf("grok JP:%+v", it)
+	// 同站普通跳转仍算可用
+	r = defaults()
+	r[atTikTok] = redir(302, "https://www.tiktok.com/foryou")
+	if it := query(t, r)["tiktok"]; it.Status != StatusYes {
+		t.Fatalf("普通跳转应判 yes:%+v", it)
+	}
+}
+
+func TestClaudeRegionBlocked(t *testing.T) {
+	// trace 在哪个出口都 200,HK 这类不提供的地区只能按 loc 判 no(实测 HK 首页会 302 到
+	// claude.com/app-unavailable-in-region),TW/KR/JP 判 yes。
+	r := defaults()
+	r[atClaude] = withBody(200, "fl=abc\nloc=HK\n")
+	if it := query(t, r)["claude"]; it.Status != StatusNo || it.Region != "HK" {
+		t.Fatalf("HK 应判 no:%+v", it)
+	}
+	if it := query(t, defaults())["claude"]; it.Status != StatusYes || it.Region != "TW" {
+		t.Fatalf("TW 应判 yes:%+v", it)
+	}
+}
+
+func TestGrokRegion(t *testing.T) {
+	// grok 在 TW/HK/SG 判 banned(这些地区首页回 403 + Cloudflare 挑战页),KR/JP/MY 判 yes。
+	for _, loc := range []string{"TW", "HK", "SG"} {
+		r := defaults()
+		r[atGrok] = withBody(200, "loc="+loc+"\n")
+		if it := query(t, r)["grok"]; it.Status != StatusBanned || it.Region != loc {
+			t.Fatalf("%s 应判 banned:%+v", loc, it)
+		}
+	}
+	for _, loc := range []string{"KR", "JP", "MY"} {
+		r := defaults()
+		r[atGrok] = withBody(200, "loc="+loc+"\n")
+		if it := query(t, r)["grok"]; it.Status != StatusYes {
+			t.Fatalf("%s 应判 yes:%+v", loc, it)
+		}
 	}
 }
 
@@ -227,9 +264,8 @@ func Test4GTVByRegion(t *testing.T) {
 	}
 	// 出口是 KR(trace 报 KR)→ no
 	r := defaults()
-	for _, i := range []int{atChatGPT, atClaude} {
-		r[i] = withBody(200, "fl=abc\nloc=KR\n")
-	}
+	r[atChatGPT] = withBody(200, "fl=abc\nloc=KR\n")
+	r[atClaude] = withBody(200, "loc=KR\n")
 	r[atGrok] = withBody(200, "loc=KR\n")
 	if it := query(t, r)["4gtv"]; it.Status != StatusNo {
 		t.Fatalf("KR 应判 no:%+v", it)
@@ -536,5 +572,17 @@ func TestItemJSONShape(t *testing.T) {
 	}
 	if m["name"] != "Netflix" {
 		t.Errorf("name 应是固定的英文品牌名:%v", m["name"])
+	}
+}
+
+func TestChatGPTRegionBlocked(t *testing.T) {
+	// OpenAI 不向 HK 提供服务:511 在 HK 判 banned,trace 仍是 200,只能按 loc 判
+	r := defaults()
+	r[atChatGPT] = withBody(200, "fl=abc\nh=chatgpt.com\nloc=HK\n")
+	if it := query(t, r)["chatgpt"]; it.Status != StatusBanned {
+		t.Fatalf("HK 应判 banned:%+v", it)
+	}
+	if it := query(t, defaults())["chatgpt"]; it.Status != StatusYes {
+		t.Fatalf("TW 应判 yes:%+v", it)
 	}
 }

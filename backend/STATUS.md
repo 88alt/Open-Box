@@ -69,9 +69,18 @@
        拿不到地区(所有 trace 都失败)时退回「接口可达即 yes」。
      - `primevideo` / `claude` / `gemini` 那几项经复测是上游自己抖动(同一节点连查三次,结论会变),
        不是判定口径不同,保持原样。
-     **复测(2026-12-11)**:TW 12/12 与上游逐项一致(含 region),JP 12/12,KR 只差 `gemini`
-     (我们拿到真页面判 yes,上游连查三次都是 failed——Google 对同一出口的判定不稳定);
-     HK/SG/US/VN 的节点在我们这边连不上(同一节点上游能通),没法对账。
+     **2026-12-11 第二轮对账(用上游 511 @2.5 与 main @2.6 逐节点比,只取上游能给出结论的节点)**:
+     又发现三处「只看状态码就判 yes」的漏判,都已按上游口径补上:
+     - `tiktok`:不提供的地区(HK)把 `/explore` **302 到 `/hk/about`**,原来按「3xx=通」判了 yes;
+       现在跳到 `/about` 判 **no**(其余同站跳转仍算 yes)。
+     - `claude`:HK 首页 302 到 `claude.com/app-unavailable-in-region`,但该出口的 trace 仍是 200/`loc=HK`,
+       所以只看 trace 会误判 yes;现在按地区名单判 **no**(HK/MO/CN)。
+     - `chatgpt`:同上,OpenAI 不向 HK 提供服务,按地区名单判 **banned**(HK/MO/CN)。
+     - `grok`:TW/HK 之外,**SG 也判 banned**(这些地区首页回 403 + Cloudflare 挑战页);KR/JP/MY/US 判 yes。
+     **这一轮之后的差异**只剩两项,且两项都是上游 511 自己不稳,不是口径不同:
+     `gemini`(511 在 US/JP/HK/TW/KR/SG **全部** failed,MY 甚至报 `no/CN`,我们按实际页面判 yes);
+     `max`(511 同一地区不同节点会翻转:SG01/SG02 banned、SG03 yes;TW 一会 yes 一会 failed)。
+     其余 10 项在 HK/TW/JP/KR/SG/MY 上逐项一致(含 region),HK 已从 8/12 提到 11/12。
    没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
    原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;
