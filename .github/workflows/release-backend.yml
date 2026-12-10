@@ -418,6 +418,26 @@ jobs:
           done
           ls -l ./*.tar.gz ./*.sh ./*.sha256 SHA256SUMS
 
+      # 上游格式的资产别名。update.sh 照搬上游取法时用的是
+      #   open-box-<版本>-linux-<架构>.tar.gz(带版本号)或 open-box-linux-<架构>.tar.gz(稳定名),
+      # 校验一律「资产名.sha256」,不是合并的 SHA256SUMS。
+      # 放在 release 阶段而不是打包阶段:pkg/ 里保持只有唯一的那个包,
+      # 打包步骤的 `pkgs=(pkg/*.tar.gz)` 单包断言和 `tar -tzf pkg/*.tar.gz` 才不会被打破。
+      # 旧的 openbox-<版本>-... 必须一起发出去,已经装在机器上的旧 update.sh 认那个名字。
+      - name: Add upstream-format aliases
+        run: |
+          set -eu
+          version='${{ needs.prepare.outputs.version }}'
+          for arch in amd64 arm64; do
+            src="openbox-${version}-linux-${arch}.tar.gz"
+            [ -f "$src" ] || { echo "::error::缺少 $src"; exit 1; }
+            for alias in "open-box-${version}-linux-${arch}.tar.gz" "open-box-linux-${arch}.tar.gz"; do
+              cp "$src" "$alias"
+              sha256sum "$alias" > "$alias.sha256"
+            done
+          done
+          ls -l open-box-*.tar.gz open-box-*.sha256
+
       - name: Compose release notes
         run: |
           set -eu
