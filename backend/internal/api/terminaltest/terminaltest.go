@@ -553,5 +553,5 @@ func probeIPFrom(out map[string]any) string {
 }
 
 // probeTerminalName 是面板上显示的虚拟终端名:与 DHCP 里报的 hostname 同一个值(上游 PROBE_HOSTNAME /
-// PROBE_NETNS 都叫这个名字)。网络命名空间在本机仍叫 obterm(内核里的实现细节),不在这里改。
+// PROBE_NETNS 都叫这个名字)。网络命名空间在本机仍叫 openbox-probe(内核里的实现细节),不在这里改。
 const probeTerminalName = system.VTermProbeName

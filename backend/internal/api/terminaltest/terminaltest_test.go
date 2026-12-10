@@ -162,7 +162,7 @@ func (f *fakeTerm) Ensure(_ context.Context, lan string) (system.VirtualTerminal
 	if f.ensureErr != nil {
 		return system.VirtualTerminal{}, f.ensureErr
 	}
-	return system.VirtualTerminal{Namespace: "obterm", HostIf: "obtv-h", PeerIf: "obtv-t", LANDevice: lan, MAC: "02:00:00:aa:bb:cc", Reused: f.reused}, nil
+	return system.VirtualTerminal{Namespace: "openbox-probe", HostIf: "obprobe0", PeerIf: "obprobe1", LANDevice: lan, MAC: "02:00:00:aa:bb:cc", Reused: f.reused}, nil
 }
 
 func (f *fakeTerm) PointGatewayAt(_ context.Context, _ system.VirtualTerminal, gw string) error {
@@ -277,9 +277,9 @@ func TestRunLeaseWithoutGatewayOrDNSKeepsShape(t *testing.T) {
 
 func TestRunEnsureFailureIsSetupError(t *testing.T) {
 	f := newFakeTerm()
-	f.ensureErr = errors.New("名字 obterm 已被占用,没有动它")
+	f.ensureErr = errors.New("名字 openbox-probe 已被占用,没有动它")
 	got := decode(t, serve(t, capableDeps(f), "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
-	if got["capable"] != true || got["setupError"] != "名字 obterm 已被占用,没有动它" {
+	if got["capable"] != true || got["setupError"] != "名字 openbox-probe 已被占用,没有动它" {
 		t.Fatalf("%v", got)
 	}
 	if got["source"] != nil {
@@ -482,7 +482,7 @@ func TestRunProbesInsideTerminalAndFillsDNSAndExit(t *testing.T) {
 	d := capableDeps(f)
 	d.Prober = pr
 	got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com","port":443,"method":"head"}`))
-	if len(pr.ns) != 1 || pr.ns[0] != "obterm" {
+	if len(pr.ns) != 1 || pr.ns[0] != "openbox-probe" {
 		t.Fatalf("要在虚拟终端的命名空间里探测:%v", pr.ns)
 	}
 	r := pr.reqs[0]

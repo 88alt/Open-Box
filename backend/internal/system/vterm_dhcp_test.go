@@ -99,19 +99,19 @@ func TestVTermAcquireDHCP(t *testing.T) {
 			t.Fatalf("租约不对:%+v", l)
 		}
 		want := []string{
-			"ip -n obterm addr flush dev obtv-t",
-			"ip -n obterm route flush dev obtv-t",
-			"ip netns exec obterm /sbin/udhcpc -i obtv-t -n -q -f -t 3 -T 2 -x hostname:openbox-probe -s /run/obtest/obterm-dhcp.sh",
-			"ip -n obterm addr add 192.168.1.50/24 dev obtv-t",
-			"ip -n obterm route add default via 192.168.1.1 dev obtv-t",
+			"ip -n openbox-probe addr flush dev obprobe1",
+			"ip -n openbox-probe route flush dev obprobe1",
+			"ip netns exec openbox-probe /sbin/udhcpc -i obprobe1 -n -q -f -t 3 -T 2 -x hostname:openbox-probe -s /run/obtest/openbox-probe-dhcp.sh",
+			"ip -n openbox-probe addr add 192.168.1.50/24 dev obprobe1",
+			"ip -n openbox-probe route add default via 192.168.1.1 dev obprobe1",
 		}
 		if strings.Join(d.dcalls, "\n") != strings.Join(want, "\n") {
 			t.Fatalf("命令不对:\n%s", strings.Join(d.dcalls, "\n"))
 		}
-		if perm, ok := rec.written["/run/obtest/obterm-dhcp.sh"]; !ok || perm != 0o700 {
+		if perm, ok := rec.written["/run/obtest/openbox-probe-dhcp.sh"]; !ok || perm != 0o700 {
 			t.Fatalf("脚本没写或权限不对:%v", rec.written)
 		}
-		if len(rec.removed) != 1 || rec.removed[0] != "/run/obtest/obterm-dhcp.sh" {
+		if len(rec.removed) != 1 || rec.removed[0] != "/run/obtest/openbox-probe-dhcp.sh" {
 			t.Fatalf("脚本该删:%v", rec.removed)
 		}
 	})
@@ -131,7 +131,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 	})
 	t.Run("不是本进程在用的虚拟终端:什么都不做", func(t *testing.T) {
 		n, d, rec := newDHCPNet(t)
-		if _, err := n.AcquireDHCP(ctx, VirtualTerminal{Namespace: "obterm", PeerIf: "obtv-t"}); err == nil {
+		if _, err := n.AcquireDHCP(ctx, VirtualTerminal{Namespace: "openbox-probe", PeerIf: "obprobe1"}); err == nil {
 			t.Fatal("没 Ensure 过应报错")
 		}
 		v, _ := n.Ensure(ctx, "br-lan")
@@ -179,7 +179,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 			}
 			return "", errors.New("nf")
 		}
-		d.execOut = "reason='TEST'\ninterface='obtv-t'\nnew_ip_address='192.168.1.77'\nnew_subnet_cidr='24'\nnew_subnet_mask='255.255.255.0'\nnew_routers='192.168.1.1'\nnew_domain_name_servers='192.168.1.1 8.8.4.4'\nnew_dhcp_server_identifier='192.168.1.1'\nnew_dhcp_lease_time='7200'\n"
+		d.execOut = "reason='TEST'\ninterface='obprobe1'\nnew_ip_address='192.168.1.77'\nnew_subnet_cidr='24'\nnew_subnet_mask='255.255.255.0'\nnew_routers='192.168.1.1'\nnew_domain_name_servers='192.168.1.1 8.8.4.4'\nnew_dhcp_server_identifier='192.168.1.1'\nnew_dhcp_lease_time='7200'\n"
 		v, _ := n.Ensure(ctx, "br-lan")
 		l, err := n.AcquireDHCP(ctx, v)
 		if err != nil {
@@ -190,11 +190,11 @@ func TestVTermAcquireDHCP(t *testing.T) {
 			t.Fatalf("租约不对:%+v", l)
 		}
 		want := []string{
-			"ip -n obterm addr flush dev obtv-t",
-			"ip -n obterm route flush dev obtv-t",
-			"ip netns exec obterm /sbin/dhcpcd -T -4 -t 6 -f /dev/null obtv-t",
-			"ip -n obterm addr add 192.168.1.77/24 dev obtv-t",
-			"ip -n obterm route add default via 192.168.1.1 dev obtv-t",
+			"ip -n openbox-probe addr flush dev obprobe1",
+			"ip -n openbox-probe route flush dev obprobe1",
+			"ip netns exec openbox-probe /sbin/dhcpcd -T -4 -t 6 -f /dev/null obprobe1",
+			"ip -n openbox-probe addr add 192.168.1.77/24 dev obprobe1",
+			"ip -n openbox-probe route add default via 192.168.1.1 dev obprobe1",
 		}
 		if strings.Join(d.dcalls, "\n") != strings.Join(want, "\n") {
 			t.Fatalf("命令不对:\n%s", strings.Join(d.dcalls, "\n"))
@@ -211,7 +211,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 			}
 			return "", errors.New("nf")
 		}
-		d.execOut, d.execCode, d.execStderr = "", 1, "obtv-t: soliciting a DHCP lease\ntimed out\n"
+		d.execOut, d.execCode, d.execStderr = "", 1, "obprobe1: soliciting a DHCP lease\ntimed out\n"
 		v, _ := n.Ensure(ctx, "br-lan")
 		_, err := n.AcquireDHCP(ctx, v)
 		if err == nil || !strings.Contains(err.Error(), "timed out") || !strings.Contains(err.Error(), "退出码 1") {
@@ -241,7 +241,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 		if l.IP != "10.9.8.7" || l.Mask != 24 || l.Gateway != "10.9.8.1" || l.LeaseSeconds != 3600 {
 			t.Fatalf("租约不对:%+v", l)
 		}
-		wantRun := "ip netns exec obterm /sbin/dhclient -4 -1 -d -sf /run/obtest/obterm-dhcp.sh -pf /run/obtest/obterm-dhclient.pid -lf /run/obtest/obterm-dhclient.leases obtv-t"
+		wantRun := "ip netns exec openbox-probe /sbin/dhclient -4 -1 -d -sf /run/obtest/openbox-probe-dhcp.sh -pf /run/obtest/openbox-probe-dhclient.pid -lf /run/obtest/openbox-probe-dhclient.leases obprobe1"
 		found := false
 		for _, c := range d.dcalls {
 			if c == wantRun {
@@ -251,7 +251,7 @@ func TestVTermAcquireDHCP(t *testing.T) {
 		if !found {
 			t.Fatalf("命令不对:\n%s", strings.Join(d.dcalls, "\n"))
 		}
-		if perm, ok := rec.written["/run/obtest/obterm-dhcp.sh"]; !ok || perm != 0o700 {
+		if perm, ok := rec.written["/run/obtest/openbox-probe-dhcp.sh"]; !ok || perm != 0o700 {
 			t.Fatalf("脚本没写或权限不对:%v", rec.written)
 		}
 		if len(rec.removed) != 3 {
@@ -340,8 +340,8 @@ func TestVTermAcquireDHCP(t *testing.T) {
 			if _, err := n.AcquireDHCP(ctx, v); err == nil || !strings.Contains(err.Error(), "boom") {
 				t.Fatalf("%s: err=%v", bad, err)
 			}
-			if len(d.dcalls) < 2 || !strings.HasSuffix(d.dcalls[len(d.dcalls)-1], "route flush dev obtv-t") ||
-				!strings.HasSuffix(d.dcalls[len(d.dcalls)-2], "addr flush dev obtv-t") {
+			if len(d.dcalls) < 2 || !strings.HasSuffix(d.dcalls[len(d.dcalls)-1], "route flush dev obprobe1") ||
+				!strings.HasSuffix(d.dcalls[len(d.dcalls)-2], "addr flush dev obprobe1") {
 				t.Fatalf("%s: 失败后该清掉:%v", bad, d.dcalls)
 			}
 		}
@@ -549,7 +549,7 @@ func TestVTermPointGatewayAt(t *testing.T) {
 		if err := n.PointGatewayAt(ctx, v, "192.168.1.9"); err != nil {
 			t.Fatal(err)
 		}
-		if got := strings.Join(d.dcalls, "\n"); got != "ip -n obterm route replace default via 192.168.1.9 dev obtv-t" {
+		if got := strings.Join(d.dcalls, "\n"); got != "ip -n openbox-probe route replace default via 192.168.1.9 dev obprobe1" {
 			t.Fatalf("命令不对:%s", got)
 		}
 	})
@@ -563,7 +563,7 @@ func TestVTermPointGatewayAt(t *testing.T) {
 	})
 	t.Run("不是本进程在用的终端 / 网关不是 IPv4:什么都不做", func(t *testing.T) {
 		n, d, _ := newDHCPNet(t)
-		if err := n.PointGatewayAt(ctx, VirtualTerminal{Namespace: "obterm", PeerIf: "obtv-t"}, "192.168.1.9"); err == nil {
+		if err := n.PointGatewayAt(ctx, VirtualTerminal{Namespace: "openbox-probe", PeerIf: "obprobe1"}, "192.168.1.9"); err == nil {
 			t.Fatal("没 Ensure 过应报错")
 		}
 		v, _ := n.Ensure(ctx, "br-lan")

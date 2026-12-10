@@ -64,12 +64,12 @@ func IsSelfAddr(addr string) bool {
 }
 
 // isTunIfaceName 比 isTunName 宽一点:除了 tun/sing/wg 开头,
-// 还认「名字里带 tun」的(自研内核的 openbox-tun、iproute2 建的 obterm 之类),
+// 还认「名字里带 tun」的(自研内核的 openbox-tun、iproute2 建的 openbox-probe 之类),
 // 这些口上的地址既不是家里局域网也不是外网出口。
 func isTunIfaceName(n string) bool {
 	if isTunName(n) {
 		return true
 	}
 	l := strings.ToLower(n)
-	return strings.Contains(l, "tun") || strings.HasPrefix(l, "obterm")
+	return strings.Contains(l, "tun") || strings.HasPrefix(l, "openbox-probe")
 }

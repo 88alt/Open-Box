@@ -250,11 +250,11 @@ func TestExecProbe(t *testing.T) {
 			got = append([]string{name}, args...)
 			return system.RunResult{Stdout: `{"url":"https://a.test/","port":443,"method":"GET","ok":true,"status":204,"ms":12}` + "\n", Stderr: "warn\nlast line\n"}, nil
 		}}
-		res, se, err := e.Probe(ctx, "obterm", Request{Target: "a.test", Method: "GET", DNS: []string{"10.0.0.1"}})
+		res, se, err := e.Probe(ctx, "openbox-probe", Request{Target: "a.test", Method: "GET", DNS: []string{"10.0.0.1"}})
 		if err != nil || !res.OK || *res.Status != 204 || se != "last line" {
 			t.Fatalf("%+v %q %v", res, se, err)
 		}
-		if got[0] != "ip" || strings.Join(got[1:6], " ") != "netns exec obterm /usr/bin/openbox-backend ns-probe" || !strings.Contains(got[6], `"target":"a.test"`) || !strings.Contains(got[6], `"dns":["10.0.0.1"]`) {
+		if got[0] != "ip" || strings.Join(got[1:6], " ") != "netns exec openbox-probe /usr/bin/openbox-backend ns-probe" || !strings.Contains(got[6], `"target":"a.test"`) || !strings.Contains(got[6], `"dns":["10.0.0.1"]`) {
 			t.Fatalf("命令不对:%q", got)
 		}
 	})
@@ -624,7 +624,7 @@ func TestExecProbeHold(t *testing.T) {
 		var started []string
 		var duringSaw Result
 		stdinClosedInDuring := true
-		res, _, err := holdExec(fp, &started).ProbeHold(context.Background(), "obterm", Request{Target: "a.b", Method: "TCP"}, func(r Result) {
+		res, _, err := holdExec(fp, &started).ProbeHold(context.Background(), "openbox-probe", Request{Target: "a.b", Method: "TCP"}, func(r Result) {
 			duringSaw = r
 			select {
 			case <-fp.stdinClosed:
@@ -635,7 +635,7 @@ func TestExecProbeHold(t *testing.T) {
 		if err != nil || !res.OK || duringSaw.LocalPort != 40001 || stdinClosedInDuring {
 			t.Fatalf("res=%+v err=%v during=%+v stdinClosedInDuring=%v", res, err, duringSaw, stdinClosedInDuring)
 		}
-		if started[0] != "ip" || strings.Join(started[1:5], " ") != "netns exec obterm /bin/self" || !strings.Contains(started[6], `"holdMs":6000`) {
+		if started[0] != "ip" || strings.Join(started[1:5], " ") != "netns exec openbox-probe /bin/self" || !strings.Contains(started[6], `"holdMs":6000`) {
 			t.Fatalf("命令:%q", started)
 		}
 	})

@@ -41,7 +41,7 @@ type DHCPLease struct {
 
 const (
 	vtermDHCPTimeout = 20 * time.Second
-	vtermScriptName  = "obterm-dhcp.sh"
+	vtermScriptName  = "openbox-probe-dhcp.sh"
 )
 
 // udhcpc 在事件发生时运行这个脚本、把租约放在环境变量里;脚本只把值逐行打到标准输出,
@@ -217,8 +217,8 @@ func (n *VTermNet) runDHCPClient(ctx context.Context, ns, peer, client, kind str
 		if err != nil {
 			return DHCPLease{}, err
 		}
-		pid := path.Join(dir, "obterm-dhclient.pid")
-		lf := path.Join(dir, "obterm-dhclient.leases")
+		pid := path.Join(dir, "openbox-probe-dhclient.pid")
+		lf := path.Join(dir, "openbox-probe-dhclient.leases")
 		defer func() {
 			_ = n.remove(script)
 			_ = n.remove(pid)

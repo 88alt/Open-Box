@@ -32,15 +32,20 @@ import (
 //   - 拆是幂等的、可重复执行:不存在算已拆;拆完要回头确认两个名字确实没了才删状态文件;
 //   - Recover 给进程启动和退出时用:清掉上次异常退出遗留的命名空间和 veth。
 
-// 默认名字:命名空间 / 接到网桥的一头 / 放进命名空间的一头。接口名最长 15 个字符。
+// 默认名字,与上游 lan-probe.mjs 的 PROBE_NETNS / PROBE_VETH_HOST / PROBE_VETH_NS 一致:
+// 命名空间叫 openbox-probe,veth 两头是 obprobe0 / obprobe1。接口名最长 15 个字符。
 const (
-	VTermDefaultNamespace = "obterm"
-	VTermDefaultHostIf    = "obtv-h"
-	VTermDefaultPeerIf    = "obtv-t"
+	VTermDefaultNamespace = "openbox-probe"
+	VTermDefaultHostIf    = "obprobe0"
+	VTermDefaultPeerIf    = "obprobe1"
 )
 
+// VTermMAC 是 veth 在命名空间里那半根的固定 MAC(上游 PROBE_MAC)。
+// 每次重建都用同一个,所以 dnsmasq 每次发的是同一个租约,租约表里只出现一台 openbox-probe。
+const VTermMAC = "02:4f:42:00:00:01"
+
 // VTermProbeName 是这台虚拟终端对外报的名字:DHCP 请求里的 hostname、面板上「虚拟终端 …」显示的名字。
-// 上游 PROBE_HOSTNAME = PROBE_NETNS = "openbox-probe";本机命名空间仍叫 obterm(内核里的实现细节)。
+// 与上游 PROBE_HOSTNAME 一致(上游 PROBE_HOSTNAME = PROBE_NETNS = "openbox-probe")。
 const VTermProbeName = "openbox-probe"
 
 const (
@@ -304,8 +309,8 @@ func (n *VTermNet) isVethLink(ctx context.Context, dev string) (bool, error) {
 
 // ownsNamespace 判断一个「记账里没有」的命名空间是不是本程序建的。
 //
-// 依据只认我们自己的名字:命名空间里有配置里的对端网卡(peer,默认 obtv-t),或者主命名空间里那半个
-// veth(host,默认 obtv-h)还在——这两个名字来自本程序配置,别人不会用。都没有就说明不是我们建的,
+// 依据只认我们自己的名字:命名空间里有配置里的对端网卡(peer,默认 obprobe1),或者主命名空间里那半个
+// veth(host,默认 obprobe0)还在——这两个名字来自本程序配置,别人不会用。都没有就说明不是我们建的,
 // 交给调用方保持「不确定就不动」。命令失败照样报错(不猜)。
 func (n *VTermNet) ownsNamespace(ctx context.Context, ns, host, peer string) (bool, error) {
 	if ok, err := n.linkExistsInNS(ctx, ns, peer); err != nil {
@@ -386,8 +391,8 @@ func (n *VTermNet) Ensure(ctx context.Context, lanDevice string) (VirtualTermina
 	}
 	// 名字被占、记账里却没有:可能是我们自己的残留。记账存在 SQLite 里,重置数据库、换数据目录、
 	// 或者在 /tmp 下另起一个隔离实例验完之后,记账会跟着没了,而命名空间和 veth 还留在系统里
-	// (命名空间名是全局的,两个实例会撞同一个 obterm)。真机 2026-12-04 就是这样卡住的:
-	// 隔离实例删了 /tmp 目录,obterm 还在,正式实例此后一直报「已被占用,且不是本程序建的」。
+	// (命名空间名是全局的,两个实例会撞同一个 openbox-probe)。真机 2026-12-04 就是这样卡住的:
+	// 隔离实例删了 /tmp 目录,openbox-probe 还在,正式实例此后一直报「已被占用,且不是本程序建的」。
 	//
 	// 能确认是我们的才拆(依据见 ownsNamespace);确认不了保持原来的做法:一个字都不动。
 	if ok, err := n.netnsExists(ctx, ns); err != nil {
@@ -439,6 +444,9 @@ func (n *VTermNet) Ensure(ctx context.Context, lanDevice string) (VirtualTermina
 		{"link", "set", host, "master", lanDevice},
 		{"link", "set", host, "up"},
 		{"-n", ns, "link", "set", "lo", "up"},
+		// 固定 MAC(上游同样在建的过程中 set address):不设就是内核随机生成,
+		// 每次重建都换一个,dnsmasq 会当成新设备再发一个租约。
+		{"-n", ns, "link", "set", peer, "address", VTermMAC},
 		{"-n", ns, "link", "set", peer, "up"},
 	}
 	for _, s := range steps {
@@ -447,20 +455,11 @@ func (n *VTermNet) Ensure(ctx context.Context, lanDevice string) (VirtualTermina
 		}
 	}
 
-	r, err := n.ip(ctx, "-n", ns, "-o", "link", "show", "dev", peer)
-	if err != nil {
-		return VirtualTerminal{}, n.rollbackLocked(ctx, err)
-	}
-	m := macRe.FindStringSubmatch(strings.ToLower(r.Stdout))
-	if m == nil {
-		return VirtualTerminal{}, n.rollbackLocked(ctx, fmt.Errorf("读不到命名空间里 %s 的 MAC 地址", peer))
-	}
-
 	st.Phase = vtermPhaseReady
 	if err := n.writeState(st); err != nil {
 		return VirtualTerminal{}, n.rollbackLocked(ctx, fmt.Errorf("写虚拟终端状态文件失败:%w", err))
 	}
-	t := VirtualTerminal{Namespace: ns, HostIf: host, PeerIf: peer, LANDevice: lanDevice, MAC: m[1]}
+	t := VirtualTerminal{Namespace: ns, HostIf: host, PeerIf: peer, LANDevice: lanDevice, MAC: VTermMAC}
 	n.cur = &t
 	return t, nil
 }
