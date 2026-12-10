@@ -19,24 +19,30 @@
         class="bg-primary text-secondary border-t-base-100/70 hidden"
       />
     </div>
-    <div class="text-base-content/70 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs tabular-nums">
-      <span>
-        <span
-          v-if="shownPrefix"
-          class="text-base-content/50"
-        >
-          {{ shownPrefix }}
+    <div
+      class="text-base-content/70 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs tabular-nums"
+      :class="{ invisible: !legendVisible }"
+      :aria-hidden="!legendVisible"
+    >
+      <template v-if="legendVisible">
+        <span>
+          <span
+            v-if="shownPrefix"
+            class="text-base-content/50"
+          >
+            {{ shownPrefix }}
+          </span>
+          {{ shown.label }}
         </span>
-        {{ shown.label }}
-      </span>
-      <span class="inline-flex items-center gap-1.5">
-        <i class="bg-primary inline-block h-2.5 w-2.5 rounded-sm" />
-        {{ $t('trafficIn') }} {{ fmt(shown.down) }}
-      </span>
-      <span class="inline-flex items-center gap-1.5">
-        <i class="bg-secondary inline-block h-2.5 w-2.5 rounded-sm" />
-        {{ $t('trafficOut') }} {{ fmt(shown.up) }}
-      </span>
+        <span class="inline-flex items-center gap-1.5">
+          <i class="bg-primary inline-block h-2.5 w-2.5 rounded-sm" />
+          {{ $t('trafficIn') }} {{ fmt(shown.down) }}
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <i class="bg-secondary inline-block h-2.5 w-2.5 rounded-sm" />
+          {{ $t('trafficOut') }} {{ fmt(shown.up) }}
+        </span>
+      </template>
     </div>
   </div>
 </template>
@@ -60,7 +66,7 @@ const props = defineProps<{
   hours: OpenboxTrafficHour[]
   // 今天只画到当前这个小时,后面的还没发生,画成一条贴地的 0 只会误导
   upToHour?: number
-  // 父组件当前只看的那个小时(null 是整天):图上画根虚线,图例那行默认写它
+  // 父组件当前只看的那个小时(null 是整天):图上画根虚线,图例那行隐去(上游 511 同口径)
   selectedHour?: number | null
 }>()
 const emit = defineEmits<{ select: [hour: number] }>()
@@ -100,24 +106,29 @@ const hoverIndex = ref<number | null>(null)
 const selectedIndex = computed(() =>
   props.selectedHour === null || props.selectedHour === undefined ? -1 : drawn.value.findIndex((h) => h.hour === props.selectedHour),
 )
-// 图例那行写谁:悬停的 > 选中的 > 峰值
+// 图例那行写谁:悬停的;不悬停就是峰值那个小时(与上游 v0.1.511 一致:
+// 上游选中某个小时后图例整行隐去,数值不跟选中走)
 const shown = computed(() => {
   const list = drawn.value
   const i =
     hoverIndex.value !== null && hoverIndex.value < list.length
       ? hoverIndex.value
-      : selectedIndex.value >= 0
-        ? selectedIndex.value
-        : peakIndex.value
+      : peakIndex.value
   const h = list[i]
   if (!h) return { label: '', up: 0, down: 0, total: 0 }
   const hh = String(h.hour).padStart(2, '0')
   return { label: `${hh}:00–${hh}:59`, up: h.up, down: h.down, total: h.up + h.down }
 })
+// 悬停时写这一小时的量;否则写峰值(上游 hover 常常是 '' + 峰值那句)
 const shownPrefix = computed(() => {
   if (hoverIndex.value !== null) return ''
-  if (selectedIndex.value >= 0) return t('trafficHourSelected')
   return shown.value.total > 0 ? t('trafficPeakHour') : ''
+})
+// 图例整行的显隐:悬停时显示;选中了某一小时且没在悬停时隐去;其余看有没有量(上游同口径)
+const legendVisible = computed(() => {
+  if (hoverIndex.value !== null) return true
+  if (selectedIndex.value >= 0) return false
+  return shown.value.total > 0
 })
 
 // 颜色要先折算成 rgb(见 cssColorToRgb 的说明),不然一悬停曲线就没了

@@ -54,10 +54,16 @@
    引用补齐(2026-12-10 晚,按 511 dist 的 `$t("键")` 字面量对账,非例外项清零):
    `subscriptionPreviewLoading`(预览区第一帧文案,有进度后换阶段文案)、`unitSecond`(`formatUptime` 改成上游的三档:
    按天 / 小时 / 分钟,不足一小时带秒,如 `3m20s`,不再是 `3m`)。
-   **仍存疑、未改**:main 引用而上游 511 bundle 里 grep 不到的 4 个键——`qualityShowAllNodes`、`qualityShowFirstNodes`、
-   `qualityBandwidthUnmeasured`、`trafficHourSelected`。上游卡片同位置用的是 `qualityExpand` / `qualityCollapse`(带 `{name}`,
-   是「展开/收起某个分组」而不是整卡「显示全部」),未测带宽处返回 `undefined` 不显示文案。这个方向受 dist 短名映射影响、
-   本不可采信,但这 4 个键在上游语言包里仍存在却无人引用,大概率是 500 时代留下的旧写法;要改得先对上游界面逐处确认语义,别顺手替换。
+   **4 个旧写法键已按 511 对齐(2026-12-10 晚,查清上游 dist 后改代码;键仍保留在三语里,只删引用)**:
+   原以为「上游用 `qualityExpand` / `qualityCollapse` 换名」,实际是上游把这些交互改了,不是换键。
+   - `qualityShowAllNodes` / `qualityShowFirstNodes`:上游 511 的 `NodeQualityCard` 没有任何分页(`.slice` 只用于分数历史),
+     展开一个订阅就把该组节点全画出来;main 原有的「默认只画前 10 个 + 显示全部」是 391~500 时代的写法,已删掉这段分页。
+   - `qualityBandwidthUnmeasured`:上游只用 `qualityBandwidthUnmeasuredTip`(tip 里),行内短标签对「没测过带宽」也写
+     `qualityProvisional`(暂估),与「暂估」同一档;main 已改成同一档,原键保留不引用。
+   - `trafficHourSelected`:上游 511 选中某小时后**图例整行 `invisible`**(`hover ? true : selected>=0 ? false : total>0`),
+     数值只跟「悬停 > 峰值」;main 原来写「已选」那行字并让数值跟选中,已按上游改。小时选中本身上游也有,不是 main 独有。
+   复核:`cmp-upstream-refs.py` 的「main 引用、上游没引用」从 6 降到 2(`manageHiddenGroup` / `customIcon` 两个 `v-if` 动态键误报),
+   这 4 个键落到「两侧都没引用」。
    **2026-12-10 晚复核更正**(维护者独立核对 511 dist 后指出,数字以此为准):键集差 **64** = C 49 + D 14 + G 1,
    A 类(activation / comingSoon / tutorial)的键 main 都保留着,**不算缺**;main 多出 **97** 全属 E(`dnsFakeIpFilter*` / `nodePort*`)。
    引用差 **69** = A 19 + B 3 + C 32 + D 14 + G 1,**非例外 0**;B 的 3 个是 `marketName`、`subscriptionEmptyHintSuffix`、

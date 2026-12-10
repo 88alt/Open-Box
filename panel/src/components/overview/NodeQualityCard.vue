@@ -178,7 +178,7 @@
                 <span class="loading loading-spinner loading-sm"></span>
               </div>
               <article
-                v-for="node in visibleNodes"
+                v-for="node in (sub.nodes ?? [])"
                 :key="node.tag"
                 class="bg-base-100 border-base-300/60 rounded-box min-w-0 border app-card-inset"
                 data-quality-node
@@ -296,25 +296,6 @@
                   </div>
                 </ExpandTransition>
               </article>
-
-              <button
-                v-if="(sub.nodes?.length ?? 0) > NODE_PAGE_SIZE"
-                type="button"
-                class="app-compact-action btn btn-ghost btn-xs w-fit font-normal"
-                data-quality-show-all
-                :aria-expanded="showAll"
-                @click="toggleAll"
-              >
-                {{ $t(showAll ? 'qualityShowFirstNodes' : 'qualityShowAllNodes') }}
-                <ChevronUpIcon
-                  v-if="showAll"
-                  class="h-4 w-4"
-                />
-                <ChevronDownIcon
-                  v-else
-                  class="h-4 w-4"
-                />
-              </button>
             </div>
           </ExpandTransition>
         </article>
@@ -389,18 +370,13 @@ const data = ref<OpenboxNodeQuality | null>(null)
 const search = ref('')
 const openSub = ref('')
 const openNode = ref('')
-const showAll = ref(false)
 const loading = ref(false)
 const helpOpen = ref(false)
 const exitState = computed(() => useNodeExit(openNode.value))
 
-// 展开订阅后一次拿全部节点,默认只画前 10 个,「显示全部」再画剩下的(上游 v0.1.500)
-const NODE_PAGE_SIZE = 10
+// 展开订阅后一次拿全部节点,展开的组把节点全画出来(上游 v0.1.511:511 已去掉「只画前 10 个」那套分页,
+// 只保留分组 / 单节点的展开收起)
 const openSubscription = computed(() => data.value?.subscriptions.find((s) => s.id === openSub.value))
-const visibleNodes = computed(() => {
-  const nodes = openSubscription.value?.nodes ?? []
-  return showAll.value ? nodes : nodes.slice(0, NODE_PAGE_SIZE)
-})
 
 const detailItems = [
   { key: 'latency', label: 'nodeTipLatency' },
@@ -453,8 +429,9 @@ const bandwidthStateLabel = (s: QualityRow) => {
   switch (bandwidthState(s)) {
     case 'bandwidthFailed':
       return t('qualityBandwidthFailed')
+    // 上游 511:行内短标签只分「带宽失败 / 暂估」两种,没测过带宽也写「暂估」,
+    // 具体为什么(未测 / 暂估)放在 tip 里(qualityBandwidthUnmeasuredTip)
     case 'bandwidthUnmeasured':
-      return t('qualityBandwidthUnmeasured')
     case 'provisional':
       return t('qualityProvisional')
     default:
@@ -505,7 +482,7 @@ const load = async () => {
     if (mine !== seq) return
     data.value = res
     if (!res.subscriptions.some((s) => s.id === openSub.value)) openSub.value = ''
-    if (!visibleNodes.value.some((n) => n.tag === openNode.value)) openNode.value = ''
+    if (!(openSubscription.value?.nodes ?? []).some((n) => n.tag === openNode.value)) openNode.value = ''
   } catch (err) {
     if (mine === seq && !controller.signal.aborted) {
       showNotification({
@@ -526,7 +503,6 @@ const toggleSub = (id: string, e?: Event) => {
   const release = anchorCard(e)
   openNode.value = ''
   openSub.value = openSub.value === id ? '' : id
-  showAll.value = false
   release?.()
   void load()
 }
@@ -536,15 +512,10 @@ const toggleNode = (tag: string, e?: Event) => {
   release?.()
   void load()
 }
-const toggleAll = () => {
-  showAll.value = !showAll.value
-  if (!visibleNodes.value.some((n) => n.tag === openNode.value)) openNode.value = ''
-}
 
 watch(search, () => {
   clearTimeout(debounce)
   debounce = setTimeout(() => {
-    showAll.value = false
     openSub.value = ''
     openNode.value = ''
     void load()
