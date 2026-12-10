@@ -27,6 +27,7 @@ package nodeunlock
 import (
 	"context"
 	"errors"
+	"fmt"
 	"regexp"
 	"strings"
 	"sync"
@@ -42,6 +43,8 @@ const (
 	runTimeout = 55 * time.Second // 与面板的 55 秒一致
 	// 取回的正文字节数:trace 约 300 字节、copilot 的 JSON 约 500 字节,4KB 足够。
 	captureBytes = 4096
+	// 迪士尼的授权响应要大得多(见 Service.disney),16KB 才装得下 refresh_token / countryCode。
+	disneyCapture = 16 << 10
 )
 
 // Source 是返回里 source 字段的值(与上游字面量一致;不代表真的用了那个开源项目,见包注释)。
@@ -109,6 +112,34 @@ const (
 	kindGemini  kind = "gemini"
 	kindMax     kind = "max"
 	kind4GTV    kind = "4gtv"
+	kindDisney  kind = "disney" // 三步 OAuth 流程,见 Service.disney
+)
+
+// 迪士尼的可用性只能从它自己的授权接口问出来:首页在「不能用」的地区照样 200 且内容一致
+// (实测 TW 与 JP 的 HTML 只差一个脚本 hash 的 124 字节),状态码分不出来。
+// 流程是 设备注册 → 换令牌 → refreshToken 查询,三步串行:
+//
+//	devices  201 + assertion
+//	token    200 + refresh_token;400 unauthorized_client/forbidden-location = 该地区不能用(判 no)
+//	graphql  200,正文里有 inSupportedLocation / countryCode
+//
+// 客户端密钥是 disneyplus.com 页面里公开的那个(同一份 HTML 里就有 clientApiKey)。
+const (
+	disneyAPIKey     = "Bearer ZGlzbmV5JmJyb3dzZXImMS4wLjA.Cu56AgSfBTDag5NiRA81oLHkDZfu5L3CKadnefEAY84"
+	disneyDevicesURL = "https://disney.api.edge.bamgrid.com/devices"
+	disneyTokenURL   = "https://disney.api.edge.bamgrid.com/token"
+	disneyGraphQLURL = "https://disney.api.edge.bamgrid.com/graph/v1/device/graphql"
+	disneyDeviceBody = `{"deviceFamily":"browser","applicationRuntime":"chrome","deviceProfile":"windows","attributes":{}}`
+	disneyTokenForm  = "grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Atoken-exchange&latitude=0&longitude=0&platform=browser" +
+		"&subject_token_type=urn%3Abamtech%3Aparams%3Aoauth%3Atoken-type%3Adevice&subject_token="
+	disneyRefreshQuery = `{"query":"mutation refreshToken($input: RefreshTokenInput!) { refreshToken(refreshToken: $input) { activeSession { sessionId } } }","variables":{"input":{"refreshToken":"%s"}}}`
+)
+
+var (
+	disneyAssertion = regexp.MustCompile(`"assertion"\s*:\s*"([^"]+)"`)
+	disneyRefresh   = regexp.MustCompile(`"refresh_token"\s*:\s*"([^"]+)"`)
+	disneyCountry   = regexp.MustCompile(`"countryCode"\s*:\s*"([A-Za-z]{2})"`)
+	disneySupported = regexp.MustCompile(`"inSupportedLocation"\s*:\s*(true|false)`)
 )
 
 // provider 是一个要探的服务:顺序与前端的两张表一致。
@@ -126,12 +157,14 @@ type provider struct {
 var streamingProviders = []provider{
 	{id: "tiktok", name: "TikTok", kind: kindStatus, url: "https://www.tiktok.com/explore"},
 	{id: "primevideo", name: "Amazon Prime", kind: kindStatus, url: "https://www.primevideo.com"},
-	{id: "disneyplus", name: "Disney+", kind: kindStatus, url: "https://www.disneyplus.com"},
+	{id: "disneyplus", name: "Disney+", kind: kindDisney, url: disneyDevicesURL},
 	{
 		id: "netflix", name: "Netflix", kind: kindNetflix, url: netflixNonOriginalURL,
 		extra: []string{netflixNonOriginalURL2, netflixOriginalURL},
 	},
-	{id: "max", name: "HBO MAX", kind: kindMax, url: "https://www.max.com"},
+	// max.com 现在整站 301 到 hbomax.com(品牌合并),两边的地区可用性一样;
+	// 直接探 hbomax.com 才看得到 200 / 403,不会被那条固定跳转盖住。
+	{id: "max", name: "HBO MAX", kind: kindMax, url: "https://www.hbomax.com/"},
 	// 4gtv 的 Vod 接口只认 POST;GET 会 405。上游探的就是这个接口。
 	{
 		id: "4gtv", name: "4GTV", kind: kind4GTV, method: "POST",
@@ -189,8 +222,9 @@ func locOf(body string) string {
 	return ""
 }
 
-// judge 把一次探测(首页 + 补充)折成一项。
-func judge(p provider, home probe.Result, extra []probe.Result) Item {
+// judge 把一次探测(首页 + 补充)折成一项。exitRegion 是同一次检测里 trace 报的出口地区,
+// 只有 4gtv 用得上(见 kind4GTV 分支)。
+func judge(p provider, home probe.Result, extra []probe.Result, exitRegion string) Item {
 	it := Item{ID: p.id, Name: p.name}
 	switch p.kind {
 	case kindTrace:
@@ -291,38 +325,37 @@ func judge(p provider, home probe.Result, extra []probe.Result) Item {
 		return it
 
 	case kindMax:
-		// max.com 现在 301 到 hbomax.com(品牌合并);上游对这种「跳到别的域名」判 failed。
-		if home.Status >= 300 && home.Status <= 399 {
-			if strings.Contains(home.Location, "hbomax.com") {
-				it.Status = StatusFailed
-				return it
-			}
-			it.Status = StatusYes
-			return it
-		}
+		// 探的是 hbomax.com 本身:2xx 就是能用,401/403 是「这个地区不提供」,其余按状态码。
 		if home.Status == 0 {
 			it.Status, it.Detail = failedOf(home)
-			return it
-		}
-		if home.Status >= 200 && home.Status <= 299 {
-			it.Status = StatusYes
 			return it
 		}
 		it.Status, it.Detail = classifyStatus(home.Status)
 		return it
 
 	case kind4GTV:
-		// 接口答 202 + {"Success":false} 在 TW 也是这个结果,单看它分不出地区。
-		// 这里只判「接口可达」:2xx → yes,连不上 → failed,其余按状态码。
+		// 4gtv 是台湾本地服务:接口在哪个地区都回 202 + {"Success":false,"ErrMessage":"失敗"}
+		// (实测 TW / KR / JP 三家响应逐字相同),状态码和正文都分不出地区。
+		// 上游的结论只有 TW 判 yes、其余地区判 no,所以这里按本次检测的出口地区判:
+		// 拿不到地区(所有 trace 都失败)时退回「接口可达即 yes」。
 		if home.Status == 0 {
 			it.Status, it.Detail = failedOf(home)
 			return it
 		}
 		if home.Status >= 200 && home.Status <= 299 {
+			if exitRegion != "" && exitRegion != "TW" {
+				it.Status = StatusNo
+				return it
+			}
 			it.Status = StatusYes
 			return it
 		}
 		it.Status, it.Detail = classifyStatus(home.Status)
+		return it
+
+	case kindDisney:
+		// 走 Service.disney 单独跑,这里只是兜底(Probes 里没有 ProbesJobs 时)。
+		it.Status = StatusFailed
 		return it
 	}
 
@@ -374,6 +407,15 @@ func classifyStatus(code int) (string, string) {
 	}
 }
 
+// hasRegion:这个结论要不要带地区(上游只在「服务答话了」的项上显示地区,failed 的不带)。
+func hasRegion(status string) bool {
+	switch status {
+	case StatusYes, StatusOriginals, StatusRestricted, StatusBanned:
+		return true
+	}
+	return false
+}
+
 // decisive:至少有一个服务给出了结论(不是 failed)。全部 failed 时面板保留上一次结果。
 func decisive(items []Item) bool {
 	for _, it := range items {
@@ -389,6 +431,68 @@ func (s *Service) now() time.Time {
 		return s.Now()
 	}
 	return time.Now()
+}
+
+// disney 跑迪士尼的三步 OAuth 流程(见 kindDisney 的注释),把结果折成一项。
+// 每一步都是一次独立的探测(各自经这个节点出去);任何一步没拿到预期响应就按失败算。
+func (s *Service) disney(ctx context.Context, tag string) Item {
+	it := Item{ID: "disneyplus", Name: "Disney+"}
+	if s.ProbesJobs == nil {
+		it.Status = StatusFailed
+		return it
+	}
+	call := func(method, target, body string, headers map[string]string) probe.Result {
+		// 这三步的正文比别家大得多:换令牌的响应约 5KB(refresh_token 在后半段)、
+		// GraphQL 约 13KB(countryCode 也在后半段),按 4KB 截会取不到字段。
+		j := probe.Job{Tag: tag, URL: target, Method: method, Body: body, Headers: headers,
+			Capture: disneyCapture, UA: browserUA}
+		got, err := s.ProbesJobs(ctx, tag, []probe.Job{j})
+		if err != nil || len(got) == 0 {
+			return probe.Result{}
+		}
+		return got[0]
+	}
+	jsonHdr := map[string]string{"Content-Type": "application/json; charset=UTF-8", "Authorization": disneyAPIKey}
+	formHdr := map[string]string{"Content-Type": "application/x-www-form-urlencoded", "Authorization": disneyAPIKey}
+
+	dev := call("POST", disneyDevicesURL, disneyDeviceBody, jsonHdr)
+	m := disneyAssertion.FindStringSubmatch(dev.Body)
+	if dev.Status != 201 || len(m) != 2 {
+		it.Status = StatusFailed
+		return it
+	}
+
+	tok := call("POST", disneyTokenURL, disneyTokenForm+m[1], formHdr)
+	if tok.Status == 400 && strings.Contains(tok.Body, "forbidden-location") {
+		// 该地区不在迪士尼的授权范围里:站点可达,但用不了。
+		it.Status = StatusNo
+		return it
+	}
+	rt := disneyRefresh.FindStringSubmatch(tok.Body)
+	if tok.Status < 200 || tok.Status > 299 || len(rt) != 2 {
+		it.Status = StatusFailed
+		return it
+	}
+
+	gq := call("POST", disneyGraphQLURL, fmt.Sprintf(disneyRefreshQuery, rt[1]), jsonHdr)
+	if gq.Status < 200 || gq.Status > 299 {
+		it.Status = StatusFailed
+		return it
+	}
+	if c := disneyCountry.FindStringSubmatch(gq.Body); len(c) == 2 {
+		it.Region = strings.ToUpper(c[1])
+	}
+	sup := disneySupported.FindStringSubmatch(gq.Body)
+	switch {
+	case len(sup) == 2 && sup[1] == "true":
+		it.Status = StatusYes
+	case len(sup) == 2:
+		// 有明确结论但这一地区还没上线(上游把它算作不可用)
+		it.Status = StatusNo
+	default:
+		it.Status = StatusFailed
+	}
+	return it
 }
 
 // Query 查一个节点。refresh 为真时跳过缓存(15 秒内刚查过的仍按缓存答,与出口查询同一口径)。
@@ -419,16 +523,26 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 	all = append(all, streamingProviders...)
 	all = append(all, aiProviders...)
 
-	// 先排 12 个主地址,再把补充探测接在后面(netflix 的两个标题页),结果按这个顺序回来。
-	urls := make([]string, 0, len(all)+4)
-	for _, p := range all {
-		urls = append(urls, p.url)
+	// 每个服务一个主地址,补充探测(迪士尼的三步、netflix 的两个标题页)接在后面。
+	// 迪士尼不能并进这一批(要按上一步的结果串起来),它的主地址位置留空,结果单独跑。
+	jobAt := make([]int, len(all))
+	jobs := make([]probe.Job, 0, len(all)+4)
+	for i, p := range all {
+		if p.kind == kindDisney {
+			jobAt[i] = -1
+			continue
+		}
+		jobAt[i] = len(jobs)
+		jobs = append(jobs, probe.Job{Tag: tag, URL: p.url, Capture: captureBytes, UA: browserUA,
+			Method: p.method, Body: p.body})
 	}
-	extraAt := make(map[string]int, 1)
-	for _, p := range all {
+	extraAt := make(map[int]int, 1)
+	for i, p := range all {
 		if len(p.extra) > 0 {
-			extraAt[p.id] = len(urls)
-			urls = append(urls, p.extra...)
+			extraAt[i] = len(jobs)
+			for _, u := range p.extra {
+				jobs = append(jobs, probe.Job{Tag: tag, URL: u, Capture: captureBytes, UA: browserUA})
+			}
 		}
 	}
 
@@ -438,36 +552,59 @@ func (s *Service) Query(ctx context.Context, tag string, refresh bool) (*Result,
 	var got []probe.Result
 	var err error
 	if s.ProbesJobs != nil {
-		jobs := make([]probe.Job, 0, len(urls))
-		for i, p := range all {
-			jobs = append(jobs, probe.Job{Tag: tag, URL: p.url, Capture: captureBytes, UA: browserUA, Method: p.method, Body: p.body})
-			_ = i
-		}
-		for _, p := range all {
-			for _, u := range p.extra {
-				jobs = append(jobs, probe.Job{Tag: tag, URL: u, Capture: captureBytes, UA: browserUA})
-			}
-		}
 		got, err = s.ProbesJobs(runCtx, tag, jobs)
 	} else {
+		urls := make([]string, len(jobs))
+		for i, j := range jobs {
+			urls[i] = j.URL
+		}
 		got, err = s.Probes(runCtx, tag, urls)
 	}
 	if err != nil {
 		return nil, err
 	}
 
+	// 出口地区:同一次检测里 trace 报的 loc=。4gtv 只能靠它分地区(见 kind4GTV)。
+	exitRegion := ""
+	for i, p := range all {
+		if p.kind != kindTrace || jobAt[i] < 0 {
+			continue
+		}
+		if r := resultAt(got, jobAt[i]); r.Status >= 200 && r.Status <= 299 {
+			if loc := locOf(r.Body); loc != "" {
+				exitRegion = loc
+				break
+			}
+		}
+	}
+
 	res := Result{OK: true, At: now.UnixMilli(), Source: Source}
 	for i, p := range all {
-		home := resultAt(got, i)
-		var extra []probe.Result
-		if at, ok := extraAt[p.id]; ok {
-			extra = resultsBetween(got, at, len(p.extra))
+		var it Item
+		if p.kind == kindDisney {
+			it = s.disney(runCtx, tag)
+		} else {
+			home := resultAt(got, jobAt[i])
+			var extra []probe.Result
+			if at, ok := extraAt[i]; ok {
+				extra = resultsBetween(got, at, len(p.extra))
+			}
+			it = judge(p, home, extra, exitRegion)
 		}
-		it := judge(p, home, extra)
 		if i < len(streamingProviders) {
 			res.Streaming = append(res.Streaming, it)
 		} else {
 			res.AI = append(res.AI, it)
+		}
+	}
+
+	// 服务自己没报地区的,用本次的出口地区补上(上游在 7 个地区都是这么显示的:
+	// 有结论的项都带地区,唯独 4gtv 不带;failed 的项也不带)。
+	for _, list := range [][]Item{res.Streaming, res.AI} {
+		for i := range list {
+			if list[i].Region == "" && exitRegion != "" && list[i].ID != "4gtv" && hasRegion(list[i].Status) {
+				list[i].Region = exitRegion
+			}
 		}
 	}
 

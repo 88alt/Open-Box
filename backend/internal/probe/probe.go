@@ -82,6 +82,9 @@ type Job struct {
 	// UA 是这次请求的 User-Agent;留空用默认的 openbox-probe/1。
 	// 解锁检测要传浏览器 UA:primevideo / netflix 这类站点对非浏览器 UA 直接断连(实测 EOF)。
 	UA string
+	// Headers 是额外请求头。解锁检测里迪士尼的 OAuth 流程要带 Authorization / Content-Type,
+	// 不传就换不到令牌(实测 token 端点回 api-key.invalid)。
+	Headers map[string]string
 	// Discard > 0:带宽测速——最多读 Discard 字节后丢掉,记 Result.Bytes,不进 Body。
 	Discard int64
 	// Expected 是「可接受的 HTTP 状态码」,空表示不校验(与面板里组的 expectedStatus 同一个写法:
@@ -397,7 +400,7 @@ func runJob(ctx context.Context, proxyAddr, user string, j Job, timeout time.Dur
 		return fetchDiscard(ctx, proxyAddr, user, j.URL, timeout, j.Discard)
 	}
 	if j.Capture <= 0 {
-		return fetch(ctx, proxyAddr, user, j.URL, timeout, 0, j.Expected, j.UA, j.Method, j.Body)
+		return fetch(ctx, proxyAddr, user, j.spec(j.URL), timeout, 0, j.Expected)
 	}
 	urls := []string{j.URL}
 	for _, f := range j.Fallback {
@@ -408,7 +411,7 @@ func runJob(ctx context.Context, proxyAddr, user string, j Job, timeout time.Dur
 	var fails []string
 	var last Result
 	for _, u := range urls {
-		r := fetch(ctx, proxyAddr, user, u, timeout, j.Capture, "", j.UA, j.Method, j.Body)
+		r := fetch(ctx, proxyAddr, user, j.spec(u), timeout, j.Capture, "")
 		if r.OK {
 			r.URL = u
 			return r
@@ -500,28 +503,47 @@ type bufConn struct {
 
 func (b *bufConn) Read(p []byte) (int, error) { return b.r.Read(p) }
 
+// spec 把任务折成一次请求要的字段(target 可能是回退列表里的另一个地址)。
+func (j Job) spec(target string) reqSpec {
+	return reqSpec{target: target, method: j.Method, body: j.Body, ua: j.UA, headers: j.Headers}
+}
+
+// reqSpec 是一次 HTTP 请求的可变部分。
+type reqSpec struct {
+	target  string
+	method  string
+	body    string
+	ua      string
+	headers map[string]string
+}
+
 // fetch 经临时入站(用户名 = 任务)请求 target。
 // capture == 0:返回从发起请求到收到响应头的耗时,不看状态码(204 / 404 都算线路通)。
 // capture > 0:要求 2xx,并读回最多 capture 字节正文;耗时算到正文读完。
 // 证书不校验:测的是线路是否通,不是目标站点的证书(与节点出站的做法一致;路由器上常常没有根证书包)。
-func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Duration, capture int, expected, ua, method, body string) Result {
+func fetch(ctx context.Context, proxyAddr, user string, spec reqSpec, timeout time.Duration, capture int, expected string) Result {
 	cctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
+	method := spec.method
 	if method == "" {
 		method = http.MethodGet
 	}
 	var reqBody io.Reader
-	if body != "" {
-		reqBody = strings.NewReader(body)
+	if spec.body != "" {
+		reqBody = strings.NewReader(spec.body)
 	}
-	req, err := http.NewRequestWithContext(cctx, method, target, reqBody)
+	req, err := http.NewRequestWithContext(cctx, method, spec.target, reqBody)
 	if err != nil {
 		return Result{Error: "测速地址不合法", Reason: "invalid"}
 	}
+	ua := spec.ua
 	if ua == "" {
 		ua = "openbox-probe/1"
 	}
 	req.Header.Set("User-Agent", ua)
+	for k, v := range spec.headers {
+		req.Header.Set(k, v)
+	}
 	tr := &http.Transport{
 		DisableKeepAlives:     true,
 		TLSClientConfig:       &tls.Config{InsecureSkipVerify: true},

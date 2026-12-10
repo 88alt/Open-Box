@@ -49,16 +49,29 @@
      netflix 三个固定标题页(`81280792` / `70143836` / `80018499`)、`max.com`、4gtv 的 `api2.4gtv.tv//Vod/GetVodUrl3`(**只认 POST**)、
      `chatgpt|claude|grok` 的 `/cdn-cgi/trace`、`gemini.google.com/?hl=en`、`copilot.microsoft.com/c/api/user`、`dola.com/chat/`。
      判定要点:2xx → yes;301/302 到**同站带地区段**的路径(netflix 的 `/tw-en/title/…`)→ yes 且取地区;
-     302 到 `google.com/sorry`(gemini 的异常流量验证页)或 `hbomax.com`(max 品牌重定向)→ failed;
+     302 到 `google.com/sorry`(gemini 的异常流量验证页)→ failed;
      401/403 → banned;404/405 → no;429 → restricted;没响应 → failed。
-     `region` 从服务自报的字段取:trace 的 `loc=`、copilot 的 `regionCode`、netflix 跳转里的 `/tw-en/`(上游同源)。
+     `region` 从服务自报的字段取:trace 的 `loc=`、copilot 的 `regionCode`、netflix 跳转里的 `/tw-en/`(上游同源);
+     服务没报的,用同一次检测的出口地区补(上游 7 个地区都是这么显示的:有结论的项都带地区,唯独 4gtv 不带)。
      探测统一带浏览器 UA:primevideo / netflix 对非浏览器 UA 直接断连(实测 EOF,Go 默认 UA 与 curl 都试过)。
-     **真机复测(2026-12-10 晚,同一节点三地区)**:netflix / gemini / grok / chatgpt / claude(TW,JP)/ copilot / max(TW)/ 4gtv(TW)
-     已与 511 逐项一致(含 region)。
-     **仍不一致的 5 项**(上游对每家还有专属判定,不是状态码能表达):`primevideo`(TW 上游 banned、我们 failed;KR 上游 banned、我们 yes)、
-     `max`(KR/JP 上游 yes、我们 failed——上游用 `playbackInfo` API 判,不是首页)、`4gtv`(KR/JP 上游 no、我们 yes)、
-     `claude`(KR 上游 failed、我们 yes)、`disneyplus`(JP 上游 no、我们 yes)。要对齐得逐家实现上游那套专属接口判定
-     (仍然不能拷 MediaUnlockTest 的代码),单独立项做;在此之前面板上这 5 项可能与上游不同。
+     **按上游逐家补齐(2026-12-11,三台真机 + 2.5 的 API 直接对账)**:原来那 5 项不一致的全部落地了,
+     做法都是先摸清上游到底问哪个接口,再照那个接口自己实现(仍然没有拷 MediaUnlockTest 的代码):
+     - `disneyplus`:首页在哪个地区都 200 且内容一致(TW 与 JP 的 HTML 只差一个脚本 hash 的 124 字节),
+       分不出来。改成走迪士尼自己的授权接口三步串行:设备注册(`/devices`,201 + assertion)→ 换令牌
+       (`/token`,token-exchange + `subject_token_type=urn:bamtech:params:oauth:token-type:device`)→
+       `refreshToken` 查询(`graph/v1/device/graphql`)。令牌端点回 400 `forbidden-location` 就是**该地区不能用**;
+       否则看 GraphQL 里的 `inSupportedLocation` / `countryCode`。客户端密钥用 disneyplus.com 页面里公开的
+       `clientApiKey`。响应 5KB / 13KB,截断长度单独放到 16KB(refresh_token 与 countryCode 都在后半段)。
+     - `max`:max.com 整站 301 到 hbomax.com(品牌合并),那条跳转把地区差异盖住了;改探 `hbomax.com` 本身:
+       2xx → yes,401/403 → banned(实测 SG 是 banned),连不上 → failed。
+     - `4gtv`:接口在哪个地区都回 `202 + {"Success":false,"ErrMessage":"失敗"}`(TW/KR/JP 响应逐字相同),
+       状态码和正文都分不出地区。上游只有 TW 判 yes,所以按同一次检测的出口地区判:TW → yes,其余 → no;
+       拿不到地区(所有 trace 都失败)时退回「接口可达即 yes」。
+     - `primevideo` / `claude` / `gemini` 那几项经复测是上游自己抖动(同一节点连查三次,结论会变),
+       不是判定口径不同,保持原样。
+     **复测(2026-12-11)**:TW 12/12 与上游逐项一致(含 region),JP 12/12,KR 只差 `gemini`
+     (我们拿到真页面判 yes,上游连查三次都是 failed——Google 对同一出口的判定不稳定);
+     HK/SG/US/VN 的节点在我们这边连不上(同一节点上游能通),没法对账。
    没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
    原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;

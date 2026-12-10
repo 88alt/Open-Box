@@ -10,23 +10,23 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
 )
 
-// 位置约定:12 个主地址按 providers 的顺序,后面接 netflix 的两个补充标题页。
+// 位置约定:批里的任务按 providers 的顺序(迪士尼要三步串行,不进这一批),
+// 后面接 netflix 的两个补充标题页。
 const (
 	atTikTok     = 0
 	atPrime      = 1
-	atDisney     = 2
-	atNetflix    = 3
-	atMax        = 4
-	at4GTV       = 5
-	atChatGPT    = 6
-	atClaude     = 7
-	atGemini     = 8
-	atCopilot    = 9
-	atGrok       = 10
-	atDola       = 11
-	atNetflixNF  = 12 // 70143836(非原创)
-	atNetflixOG  = 13 // 80018499(原创)
-	totalResults = 14
+	atNetflix    = 2
+	atMax        = 3
+	at4GTV       = 4
+	atChatGPT    = 5
+	atClaude     = 6
+	atGemini     = 7
+	atCopilot    = 8
+	atGrok       = 9
+	atDola       = 10
+	atNetflixNF  = 11 // 70143836(非原创)
+	atNetflixOG  = 12 // 80018499(原创)
+	totalResults = 13
 )
 
 func ok(code int) probe.Result { return probe.Result{OK: code >= 200 && code <= 299, Status: code} }
@@ -46,7 +46,6 @@ func defaults() []probe.Result {
 	out := make([]probe.Result, totalResults)
 	out[atTikTok] = ok(200)
 	out[atPrime] = ok(200)
-	out[atDisney] = ok(200)
 	out[atNetflix] = redir(301, "https://www.netflix.com/tw-en/title/81280792")
 	out[atMax] = ok(200)
 	out[at4GTV] = ok(202)
@@ -204,28 +203,119 @@ func TestGeminiSorryPage(t *testing.T) {
 	}
 }
 
-func TestMaxBrandRedirect(t *testing.T) {
-	// max.com 301 到 hbomax.com:上游判 failed
-	r := defaults()
-	r[atMax] = redir(301, "https://www.hbomax.com/")
-	if it := query(t, r)["max"]; it.Status != StatusFailed {
-		t.Fatalf("跳 hbomax 应判 failed:%+v", it)
-	}
-	// 200 → 可用
+func TestMaxStatus(t *testing.T) {
+	// 探的是 hbomax.com 本身:200 → 可用,403 → 这个地区不提供,连不上 → failed
 	if it := query(t, defaults())["max"]; it.Status != StatusYes {
 		t.Fatalf("200 应判 yes:%+v", it)
 	}
+	r := defaults()
+	r[atMax] = ok(403)
+	if it := query(t, r)["max"]; it.Status != StatusBanned {
+		t.Fatalf("403 应判 banned:%+v", it)
+	}
+	r = defaults()
+	r[atMax] = noResp("timeout")
+	if it := query(t, r)["max"]; it.Status != StatusFailed || it.Detail != DetailTimeout {
+		t.Fatalf("超时应判 failed:%+v", it)
+	}
 }
 
-func Test4GTVReachable(t *testing.T) {
-	// 接口 202 + {"Success":false} 在 TW 也是这个结果,只判「接口可达」
+func Test4GTVByRegion(t *testing.T) {
+	// 接口在哪个地区都回 202 + Success:false,分地区只能看出口:TW 判 yes,其余判 no。
 	if it := query(t, defaults())["4gtv"]; it.Status != StatusYes {
-		t.Fatalf("202 应判 yes:%+v", it)
+		t.Fatalf("TW 应判 yes:%+v", it)
 	}
+	// 出口是 KR(trace 报 KR)→ no
 	r := defaults()
+	for _, i := range []int{atChatGPT, atClaude} {
+		r[i] = withBody(200, "fl=abc\nloc=KR\n")
+	}
+	r[atGrok] = withBody(200, "loc=KR\n")
+	if it := query(t, r)["4gtv"]; it.Status != StatusNo {
+		t.Fatalf("KR 应判 no:%+v", it)
+	}
+	// 出口地区拿不到(所有 trace 都失败)→ 退回「接口可达即 yes」
+	r = defaults()
+	for _, i := range []int{atChatGPT, atClaude, atGrok} {
+		r[i] = noResp("timeout")
+	}
+	if it := query(t, r)["4gtv"]; it.Status != StatusYes {
+		t.Fatalf("拿不到地区应退回 yes:%+v", it)
+	}
+	// 连不上 → failed
+	r = defaults()
 	r[at4GTV] = noResp("refused")
 	if it := query(t, r)["4gtv"]; it.Status != StatusFailed {
 		t.Fatalf("连不上应判 failed:%+v", it)
+	}
+}
+
+// disneyProbes 按 URL 应答迪士尼三步流程;batch 里的任务统一给 zero(调用方不看)。
+func disneyProbes(batch []probe.Result, dev, tok, gq probe.Result) ProbesJobs {
+	return func(_ context.Context, _ string, jobs []probe.Job) ([]probe.Result, error) {
+		if len(jobs) == 1 {
+			switch jobs[0].URL {
+			case disneyDevicesURL:
+				return []probe.Result{dev}, nil
+			case disneyTokenURL:
+				return []probe.Result{tok}, nil
+			case disneyGraphQLURL:
+				return []probe.Result{gq}, nil
+			}
+			return []probe.Result{{}}, nil
+		}
+		out := make([]probe.Result, len(jobs))
+		copy(out, batch)
+		return out, nil
+	}
+}
+
+func disneyQuery(t *testing.T, dev, tok, gq probe.Result) Item {
+	t.Helper()
+	svc := &Service{ProbesJobs: disneyProbes(defaults(), dev, tok, gq)}
+	res, err := svc.Query(context.Background(), "n1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range res.Streaming {
+		if it.ID == "disneyplus" {
+			return it
+		}
+	}
+	t.Fatal("没有 disneyplus 项")
+	return Item{}
+}
+
+const (
+	disneyOKDev = `{"assertion":"eyJhbGciOiJIUzUxMiJ9.aaa.bbb"}`
+	disneyOKTok = `{"refresh_token":"rt-123","access_token":"at-1"}`
+	disneyOKGQ  = `{"data":{"refreshToken":{"activeSession":{"sessionId":"s1"}}},` +
+		`"extensions":{"location":{"countryCode":"TW"},"inSupportedLocation":true}}`
+)
+
+func TestDisney(t *testing.T) {
+	// 三步都通 → yes + 地区
+	it := disneyQuery(t, withBody(201, disneyOKDev), withBody(200, disneyOKTok), withBody(200, disneyOKGQ))
+	if it.Status != StatusYes || it.Region != "TW" {
+		t.Fatalf("全通应判 yes/TW:%+v", it)
+	}
+	// 令牌端点回 forbidden-location(该地区不在授权范围)→ no
+	tok := withBody(400, `{"error":"unauthorized_client","error_description":"forbidden-location"}`)
+	if it := disneyQuery(t, withBody(201, disneyOKDev), tok, withBody(200, disneyOKGQ)); it.Status != StatusNo {
+		t.Fatalf("forbidden-location 应判 no:%+v", it)
+	}
+	// 明确 not supported → no
+	gq := withBody(200, `{"extensions":{"location":{"countryCode":"JP"},"inSupportedLocation":false}}`)
+	if it := disneyQuery(t, withBody(201, disneyOKDev), withBody(200, disneyOKTok), gq); it.Status != StatusNo || it.Region != "JP" {
+		t.Fatalf("not supported 应判 no/JP:%+v", it)
+	}
+	// 设备注册没给 assertion → failed
+	if it := disneyQuery(t, withBody(500, ""), withBody(200, disneyOKTok), withBody(200, disneyOKGQ)); it.Status != StatusFailed {
+		t.Fatalf("设备注册失败应判 failed:%+v", it)
+	}
+	// 令牌拿到了但 GraphQL 答非预期 → failed
+	if it := disneyQuery(t, withBody(201, disneyOKDev), withBody(200, disneyOKTok), withBody(200, `{"data":{}}`)); it.Status != StatusFailed {
+		t.Fatalf("GraphQL 无结论应判 failed:%+v", it)
 	}
 }
 
@@ -306,7 +396,7 @@ func TestQueryNoOutbound(t *testing.T) {
 }
 
 func TestQueryShortResultsFillFailed(t *testing.T) {
-	svc := &Service{Probes: fakeProbes(defaults()[:3], nil)}
+	svc := &Service{Probes: fakeProbes(defaults()[:2], nil)}
 	res, err := svc.Query(context.Background(), "n1", false)
 	if err != nil {
 		t.Fatal(err)
@@ -324,16 +414,18 @@ func TestProbeTableMatchesUpstream(t *testing.T) {
 	want := map[string]string{
 		"tiktok":     "https://www.tiktok.com/explore",
 		"primevideo": "https://www.primevideo.com",
-		"disneyplus": "https://www.disneyplus.com",
+		// 迪士尼的可用性只能问它自己的授权接口(首页在哪个地区都一样),这里是流程第一步
+		"disneyplus": disneyDevicesURL,
 		"netflix":    "https://www.netflix.com/title/81280792",
-		"max":        "https://www.max.com",
-		"4gtv":       "https://api2.4gtv.tv//Vod/GetVodUrl3",
-		"chatgpt":    "https://chatgpt.com/cdn-cgi/trace",
-		"claude":     "https://claude.ai/cdn-cgi/trace",
-		"gemini":     "https://gemini.google.com/?hl=en",
-		"copilot":    "https://copilot.microsoft.com/c/api/user?api-version=2",
-		"grok":       "https://grok.com/cdn-cgi/trace",
-		"dola":       "https://www.dola.com/chat/",
+		// max.com 整站 301 到 hbomax.com,直接探后者才看得到地区差异
+		"max":     "https://www.hbomax.com/",
+		"4gtv":    "https://api2.4gtv.tv//Vod/GetVodUrl3",
+		"chatgpt": "https://chatgpt.com/cdn-cgi/trace",
+		"claude":  "https://claude.ai/cdn-cgi/trace",
+		"gemini":  "https://gemini.google.com/?hl=en",
+		"copilot": "https://copilot.microsoft.com/c/api/user?api-version=2",
+		"grok":    "https://grok.com/cdn-cgi/trace",
+		"dola":    "https://www.dola.com/chat/",
 	}
 	for _, p := range append(append([]provider{}, streamingProviders...), aiProviders...) {
 		if w, ok := want[p.id]; !ok {
@@ -357,22 +449,67 @@ func TestProbeTableMatchesUpstream(t *testing.T) {
 }
 
 func TestProbeJobsCarryMethodAndUA(t *testing.T) {
-	var got []probe.Job
+	var batch []probe.Job
 	svc := &Service{ProbesJobs: func(_ context.Context, _ string, jobs []probe.Job) ([]probe.Result, error) {
-		got = append([]probe.Job{}, jobs...)
+		if len(jobs) == 1 { // 迪士尼的三步
+			return []probe.Result{{}}, nil
+		}
+		batch = append([]probe.Job{}, jobs...)
 		return defaults(), nil
 	}}
 	if _, err := svc.Query(context.Background(), "n1", false); err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != totalResults {
-		t.Fatalf("应有 %d 个任务,实际 %d", totalResults, len(got))
+	if len(batch) != totalResults {
+		t.Fatalf("批里应有 %d 个任务,实际 %d", totalResults, len(batch))
 	}
-	if got[at4GTV].Method != "POST" || got[at4GTV].Body == "" {
-		t.Errorf("4gtv 任务应带 POST 与正文:%+v", got[at4GTV])
+	if batch[at4GTV].Method != "POST" || batch[at4GTV].Body == "" {
+		t.Errorf("4gtv 任务应带 POST 与正文:%+v", batch[at4GTV])
 	}
-	if got[atNetflix].UA == "" || got[atChatGPT].UA == "" {
+	if batch[atNetflix].UA == "" || batch[atChatGPT].UA == "" {
 		t.Errorf("任务应带浏览器 UA")
+	}
+	for _, j := range batch {
+		if j.URL == disneyDevicesURL {
+			t.Errorf("迪士尼不该进这一批(要三步串行)")
+		}
+	}
+}
+
+// 迪士尼的三步要带上 Authorization 与 Content-Type,否则 token 端点回 api-key.invalid。
+func TestDisneyFlowCarriesHeaders(t *testing.T) {
+	var steps []probe.Job
+	svc := &Service{ProbesJobs: func(_ context.Context, _ string, jobs []probe.Job) ([]probe.Result, error) {
+		if len(jobs) != 1 {
+			out := make([]probe.Result, len(jobs))
+			copy(out, defaults())
+			return out, nil
+		}
+		steps = append(steps, jobs[0])
+		switch jobs[0].URL {
+		case disneyDevicesURL:
+			return []probe.Result{withBody(201, disneyOKDev)}, nil
+		case disneyTokenURL:
+			return []probe.Result{withBody(200, disneyOKTok)}, nil
+		}
+		return []probe.Result{withBody(200, disneyOKGQ)}, nil
+	}}
+	if _, err := svc.Query(context.Background(), "n1", false); err != nil {
+		t.Fatal(err)
+	}
+	if len(steps) != 3 {
+		t.Fatalf("迪士尼应跑 3 步,实际 %d", len(steps))
+	}
+	for _, j := range steps {
+		if j.Headers["Authorization"] == "" || j.Headers["Content-Type"] == "" {
+			t.Errorf("%s 缺请求头:%+v", j.URL, j.Headers)
+		}
+	}
+	if steps[1].Method != "POST" || steps[1].Body == "" {
+		t.Errorf("换令牌应带 POST 与表单正文:%+v", steps[1])
+	}
+	if steps[0].UA == "" {
+		t.Errorf("流程里的请求也要带浏览器 UA")
 	}
 }
 
