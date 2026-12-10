@@ -2429,6 +2429,31 @@ export const fetchNodeExit = (tag: string, refresh = false) =>
     signal: AbortSignal.timeout(60_000),
   })
 
+// ===== 解锁检测(节点标签浮层的「解锁」页签,对齐上游 v0.1.511) =====
+// 服务端经这个节点逐一探 12 个服务的首页,按 HTTP 状态判:yes / originals / restricted / banned / no / failed;
+// detail 细分成 full / rate_limit / vpn / timeout。刷新跳过 30 分钟缓存(15 秒内的重复刷新仍按缓存答)。
+export type OpenboxNodeUnlockStatus = 'yes' | 'originals' | 'restricted' | 'banned' | 'no' | 'failed'
+export interface OpenboxNodeUnlockItem {
+  id: string
+  status: OpenboxNodeUnlockStatus
+  detail?: 'full' | 'rate_limit' | 'vpn' | 'timeout'
+  region?: string
+}
+export interface OpenboxNodeUnlock {
+  ok: boolean
+  at: number
+  cached?: boolean
+  source: string
+  streaming: OpenboxNodeUnlockItem[]
+  ai: OpenboxNodeUnlockItem[]
+}
+export const fetchNodeUnlock = (tag: string, refresh = false, signal?: AbortSignal) =>
+  requestJson<OpenboxNodeUnlock>(`/api/openbox/node-info/${encodeURIComponent(tag)}/unlock`, {
+    method: 'POST',
+    body: JSON.stringify({ refresh }),
+    signal: signal ?? AbortSignal.timeout(55_000),
+  })
+
 // ===== 节点质量(概览页「节点质量」卡,对齐上游 v0.1.391) =====
 export type OpenboxQualityState = 'healthy' | 'down' | 'unknown' | 'stale'
 export type OpenboxQualityGrade = 'pending' | 'attention' | 'fair' | 'good' | 'excellent'

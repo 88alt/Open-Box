@@ -59,9 +59,10 @@ type Result struct {
 	Reason string `json:"reason,omitempty"` // invalid / not-found / timeout / refused / failed
 
 	// 以下两项只在取回正文的任务(Job.Capture > 0)成功时才有,不进 JSON:由调用方自己决定怎么交给前端。
-	URL   string `json:"-"` // 实际答话的地址(回退时可能不是 Job.URL)
-	Body  string `json:"-"` // 响应正文,最多 Job.Capture 字节,已规整成合法 UTF-8
-	Bytes int64  `json:"-"` // Discard 模式下实际读到的字节数
+	URL    string `json:"-"` // 实际答话的地址(回退时可能不是 Job.URL)
+	Body   string `json:"-"` // 响应正文,最多 Job.Capture 字节,已规整成合法 UTF-8
+	Bytes  int64  `json:"-"` // Discard 模式下实际读到的字节数
+	Status int    `json:"-"` // 取正文时对方答的 HTTP 状态码(0 = 没拿到响应);解锁检测按它判可用 / 封禁 / 限流
 }
 
 // Job 是一次测速任务。
@@ -529,16 +530,16 @@ func fetch(ctx context.Context, proxyAddr, user, target string, timeout time.Dur
 		return Result{OK: true, Ms: msOf(elapsed)}
 	}
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return Result{Error: fmt.Sprintf("HTTP %d", resp.StatusCode), Reason: "failed"}
+		return Result{Error: fmt.Sprintf("HTTP %d", resp.StatusCode), Reason: "failed", Status: resp.StatusCode}
 	}
 	buf, err := io.ReadAll(io.LimitReader(resp.Body, int64(capture)))
 	if err != nil {
 		return classify(err, cctx)
 	}
 	if len(buf) == 0 {
-		return Result{Error: "响应是空的", Reason: "failed"}
+		return Result{Error: "响应是空的", Reason: "failed", Status: resp.StatusCode}
 	}
-	return Result{OK: true, Ms: msOf(time.Since(start)), Body: strings.ToValidUTF8(string(buf), "\uFFFD")}
+	return Result{OK: true, Ms: msOf(time.Since(start)), Body: strings.ToValidUTF8(string(buf), "\uFFFD"), Status: resp.StatusCode}
 }
 
 func fetchDiscard(ctx context.Context, proxyAddr, user, target string, timeout time.Duration, maxBytes int64) Result {

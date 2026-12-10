@@ -2,15 +2,16 @@
   <!-- 延迟标签悬停浮层:「测速延时」页签是原来的时间线,「节点信息」页签查入口和出口。
        节点信息第一次点开才查(浮层里默认不发请求),之后来回切换不重查。 -->
   <div :class="['app-card-gap flex max-w-[calc(100vw-var(--app-card-space,12px)*4)] flex-col', widthClass]">
-    <!-- 标题栏:当前页签的名字 + 刷新(测速延时:重测延迟;带宽:重测带宽;节点信息 / 风险评估:重查)+ 关闭 -->
+    <!-- 标题栏:当前页签的名字(nodeTip* 是标题,nodeTipTab* 才是页签上的字)+ 刷新(测速延时:重测延迟;
+         带宽:重测带宽;评分:重拉评分;解锁:重测解锁;节点信息 / 风险评估:重查)+ 关闭 -->
     <div class="flex min-w-0 items-center justify-between gap-2">
       <div class="flex min-w-0 items-center gap-2">
-        <span class="min-w-0 truncate text-sm font-semibold">{{ $t(currentLabel) }}</span>
+        <span class="min-w-0 truncate text-sm font-semibold">{{ $t(currentTitle) }}</span>
         <button
           type="button"
           class="btn btn-ghost btn-circle btn-xs shrink-0"
           :disabled="refreshing"
-          :aria-label="`${$t(currentLabel)} · ${$t('refresh')}`"
+          :aria-label="`${$t(currentTitle)} · ${$t('refresh')}`"
           :aria-busy="refreshing || undefined"
           @click.stop="refresh"
         >
@@ -116,6 +117,32 @@
           </span>
         </template>
       </div>
+      <!-- 评分页签:分数 + 单位(上游 v0.1.511 的评分页签是 10 条历史,main 只有当前分,所以只显示当前分) -->
+      <div
+        v-show="tab === 'score'"
+        class="flex h-full flex-col items-center justify-center gap-1"
+      >
+        <div class="flex items-baseline gap-1">
+          <span :class="['text-3xl font-semibold tabular-nums', scoreText ? scoreClass : 'text-base-content/30']">
+            {{ scoreText || '—' }}
+          </span>
+          <span class="text-base-content/60 text-xs">{{ $t('nodeTipScoreUnit') }}</span>
+        </div>
+        <p
+          v-if="!scoreText"
+          class="text-base-content/50 text-xs"
+        >
+          {{ $t('noData') }}
+        </p>
+      </div>
+      <!-- 解锁页签:第一次点开才探(浮层里默认不发请求),之后来回切换不重探 -->
+      <NodeUnlockPanel
+        v-if="unlockOpened"
+        v-show="tab === 'unlock'"
+        ref="unlockPanel"
+        class="h-full"
+        :name="name"
+      />
       <NodeInfoPanel
         v-if="infoOpened"
         v-show="tab === 'info' || tab === 'risk'"
@@ -147,6 +174,7 @@
 
 <script setup lang="ts">
 import NodeInfoPanel from '@/components/proxies/NodeInfoPanel.vue'
+import NodeUnlockPanel from '@/components/proxies/NodeUnlockPanel.vue'
 import { getBgColorForBandwidth, getColorForBandwidth } from '@/helper'
 import { showNotification } from '@/helper/notification'
 import { testNodeBandwidth, useBandwidth } from '@/store/bandwidth'
@@ -184,7 +212,10 @@ const scoreStale = ref(false)
 const scoreText = computed(() => (nodeScore.value == null ? '' : String(Math.round(nodeScore.value))))
 const scoreClass = computed(() => getColorForNodeScore(nodeScore.value, scoreStale.value))
 
+const scoreBusy = ref(false)
 const loadScore = async () => {
+  if (scoreBusy.value) return
+  scoreBusy.value = true
   try {
     const res = await fetchNodeQuality({ node: props.name, allSubscriptions: true, details: 'nodes' })
     for (const sub of res.subscriptions) {
@@ -197,6 +228,8 @@ const loadScore = async () => {
     }
   } catch {
     // 拿不到评分就不显示那一行,不打扰
+  } finally {
+    scoreBusy.value = false
   }
 }
 // 最近 10 条,新的在上;不足 10 条时空行占位放在上面(和延时时间线一致),让线对齐
@@ -208,32 +241,39 @@ const maxMbps = computed(() => Math.max(1, ...rows.value.filter((r) => r && !r.f
 // 失败的满格(红),其余按这批里最大的折算
 const barPercent = (r: OpenboxBandwidthSample) => (r.failed ? 100 : Math.min(100, Math.max(0, (r.mbps / maxMbps.value) * 100)))
 const dotClass = (r: OpenboxBandwidthSample | null) => (!r ? 'bg-base-content/10' : r.failed ? 'bg-high-latency' : getBgColorForBandwidth(r.mbps))
+// 上游 v0.1.511 的顺序与写法:title 是标题栏上的字,label 是页签上的字(短)
 const allTabs = [
-  { key: 'latency', label: 'nodeTipLatency' },
-  { key: 'bandwidth', label: 'nodeTipBandwidth' },
-  { key: 'info', label: 'nodeInfo' },
-  { key: 'risk', label: 'nodeRiskAssessment' },
+  { key: 'latency', title: 'nodeTipLatency', label: 'nodeTipTabLatency' },
+  { key: 'bandwidth', title: 'nodeTipBandwidth', label: 'nodeTipTabBandwidth' },
+  { key: 'score', title: 'nodeTipScore', label: 'nodeTipTabScore' },
+  { key: 'unlock', title: 'nodeTipUnlock', label: 'nodeTipTabUnlock' },
+  { key: 'info', title: 'nodeInfo', label: 'nodeTipTabInfo' },
+  { key: 'risk', title: 'nodeRiskAssessment', label: 'nodeTipTabRisk' },
 ] as const
 const tabs = computed(() => allTabs.filter((t) => t.key !== 'bandwidth' || measurement.value?.enabled))
 type TabKey = (typeof allTabs)[number]['key']
 const tab = ref<TabKey>('latency')
 const infoOpened = ref(false)
+const unlockOpened = ref(false)
 const historyHost = ref<HTMLElement>()
 const infoPanel = ref<InstanceType<typeof NodeInfoPanel>>()
+const unlockPanel = ref<InstanceType<typeof NodeUnlockPanel>>()
 const hasHistory = ref(!!props.history)
 const latencyBusy = ref(false)
-const currentLabel = computed(() => allTabs.find((t) => t.key === tab.value)?.label ?? 'nodeTipLatency')
+const currentTitle = computed(() => allTabs.find((t) => t.key === tab.value)?.title ?? 'nodeTipLatency')
 // 当前页签正在刷新就把按钮换成转圈
-const refreshing = computed(() =>
-  tab.value === 'latency'
-    ? latencyBusy.value
-    : tab.value === 'bandwidth'
-      ? !!(measurement.value?.pending || bandwidthPendingNodes.value[props.name])
-      : !!infoPanel.value?.loading,
-)
+const refreshing = computed(() => {
+  if (tab.value === 'latency') return latencyBusy.value
+  if (tab.value === 'bandwidth') return !!(measurement.value?.pending || bandwidthPendingNodes.value[props.name])
+  if (tab.value === 'score') return scoreBusy.value
+  if (tab.value === 'unlock') return !!unlockPanel.value?.loading
+  return !!infoPanel.value?.loading
+})
 const refresh = async () => {
   if (refreshing.value) return
   if (tab.value === 'bandwidth') return testNodeBandwidth(props.name)
+  if (tab.value === 'score') return loadScore()
+  if (tab.value === 'unlock') return unlockPanel.value?.refresh()
   if (tab.value === 'info' || tab.value === 'risk') return infoPanel.value?.refresh()
   latencyBusy.value = true
   try {
@@ -256,6 +296,7 @@ const refresh = async () => {
 const select = (key: TabKey) => {
   tab.value = key
   if (key === 'info' || key === 'risk') infoOpened.value = true
+  if (key === 'unlock') unlockOpened.value = true
 }
 
 onMounted(() => {

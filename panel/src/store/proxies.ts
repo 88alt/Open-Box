@@ -659,6 +659,8 @@ export const proxyLatencyTest = async (
     void commitLatencySuccesses(successes, before)
   }
 
+  // 返回原始结果:调用方(节点标签的「刷新评分」)要按 status / delay 判断这次延迟检测过没过
+  return res
 }
 
 const setHistory = (proxyName: string, delay: number) => {

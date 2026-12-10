@@ -1,28 +1,3 @@
 # 已确认「尚未补齐」的上游键:每补完一个删一行,清单清空即表示完全对齐。
 # 只放键词,不放原因;原因写在 backend/STATUS.md 的待办里。
 customDnsAdd
-nodeTipScore
-nodeTipScoreUnit
-nodeTipTabBandwidth
-nodeTipTabInfo
-nodeTipTabLatency
-nodeTipTabRisk
-nodeTipTabScore
-nodeTipTabUnlock
-nodeTipUnlock
-nodeUnlockAI
-nodeUnlockAllFailed
-nodeUnlockAvailable
-nodeUnlockBanned
-nodeUnlockFailed
-nodeUnlockFull
-nodeUnlockLoadFailed
-nodeUnlockOriginals
-nodeUnlockRateLimit
-nodeUnlockRefreshComplete
-nodeUnlockRefreshFailed
-nodeUnlockRestricted
-nodeUnlockStreaming
-nodeUnlockTimeout
-nodeUnlockUnavailable
-nodeUnlockVpnBanned

@@ -13,6 +13,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/nodeexit"
 	ni "github.com/timeflysoon/Open-Box/backend/internal/nodeinfo"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodesharing"
+	"github.com/timeflysoon/Open-Box/backend/internal/nodeunlock"
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
@@ -280,5 +281,58 @@ func TestSharingDoesNotShadowNodeRoutes(t *testing.T) {
 	}
 	if rec := doFull(d, http.MethodGet, "/api/openbox/node-info/HK/unknown"); rec.Code != 404 {
 		t.Errorf("未知子路径应 404: %d", rec.Code)
+	}
+}
+
+type fakeUnlock struct {
+	res     *nodeunlock.Result
+	err     error
+	tag     string
+	refresh bool
+}
+
+func (f *fakeUnlock) Query(_ context.Context, tag string, refresh bool) (*nodeunlock.Result, error) {
+	f.tag, f.refresh = tag, refresh
+	return f.res, f.err
+}
+
+func doUnlock(f *fakeUnlock, method, path, body string) *httptest.ResponseRecorder {
+	mux := http.NewServeMux()
+	Register(mux, Deps{Service: &fake{}, Unlock: f})
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
+	return rec
+}
+
+func TestUnlockRoute(t *testing.T) {
+	fu := &fakeUnlock{res: &nodeunlock.Result{OK: true, At: 1, Source: nodeunlock.Source,
+		Streaming: []nodeunlock.Item{{ID: "netflix", Status: "yes", Detail: "full"}},
+		AI:        []nodeunlock.Item{{ID: "chatgpt", Status: "banned"}}}}
+	rec := doUnlock(fu, http.MethodPost, "/api/openbox/node-info/n%201/unlock", `{"refresh":true}`)
+	if rec.Code != 200 || fu.tag != "n 1" || !fu.refresh {
+		t.Fatalf("%d tag=%q refresh=%v %s", rec.Code, fu.tag, fu.refresh, rec.Body)
+	}
+	var got nodeunlock.Result
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Streaming) != 1 || got.Streaming[0].Detail != "full" || got.AI[0].Status != "banned" {
+		t.Fatalf("形状不对:%+v", got)
+	}
+	// 不带 body 也认(不刷新)
+	if rec := doUnlock(fu, http.MethodPost, "/api/openbox/node-info/x/unlock", ""); rec.Code != 200 || fu.refresh {
+		t.Fatalf("空 body:%d refresh=%v", rec.Code, fu.refresh)
+	}
+	// GET 不认
+	if rec := doUnlock(fu, http.MethodGet, "/api/openbox/node-info/x/unlock", ""); rec.Code != 404 {
+		t.Errorf("GET 应 404: %d", rec.Code)
+	}
+	// 没配 Unlock 时不挂路由
+	if rec := doFull(Deps{Service: &fake{}}, http.MethodPost, "/api/openbox/node-info/x/unlock"); rec.Code != 404 {
+		t.Errorf("没挂应 404: %d", rec.Code)
+	}
+	// 没有可探测出站 → 404
+	if rec := doUnlock(&fakeUnlock{err: nodeunlock.ErrNoOutbound}, http.MethodPost, "/api/openbox/node-info/x/unlock", ""); rec.Code != 404 {
+		t.Errorf("没出站应 404: %d", rec.Code)
 	}
 }

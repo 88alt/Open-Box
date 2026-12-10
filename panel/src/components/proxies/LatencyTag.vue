@@ -38,16 +38,26 @@
         class="text-base-content/40"
         aria-hidden="true"
       >|</span>
-      <span
-        :class="['flex h-full items-center justify-center px-1.5', scoreColor]"
+      <button
+        type="button"
+        class="flex h-full cursor-pointer items-center justify-center px-1.5 disabled:cursor-default"
+        :class="scoreColor"
         :title="$t('nodeScoreTipLabel')"
+        :disabled="scoreBusy"
+        :aria-label="`${$t('nodeScoreRefresh')} · ${name}`"
+        :aria-busy="scoreBusy || undefined"
+        @click.stop="refreshScore"
       >
-        <template v-if="hasScore">{{ scoreText }}</template>
+        <span
+          v-if="scoreBusy"
+          class="loading loading-dots loading-xs"
+        ></span>
+        <template v-else-if="hasScore">{{ scoreText }}</template>
         <ScoreRefreshIcon
           v-else
           class="text-base-content h-3 w-3"
         />
-      </span>
+      </button>
     </template>
     <!-- 带宽段只在 bandwidthOnly(规则页 / 路由比对)里出现,节点卡片上不画:
          上游 v0.1.500 的节点卡片只有「延迟 | 评分」两段,订阅开了带宽检查也一样。
@@ -88,8 +98,10 @@
 import { NOT_CONNECTED } from '@/constant'
 import { getColorForBandwidth, getColorForLatency, getColorForNodeScore } from '@/helper'
 import { latencyReasonText } from '@/helper/latencyReason'
+import { showNotification } from '@/helper/notification'
 import { NON_NODE_TYPES, infoNodeOf, showNodeTip } from '@/helper/nodeTip'
-import { getLatencyByName, proxyMap } from '@/store/proxies'
+import { getLatencyByName, getTestUrl, proxyLatencyTest, proxyMap } from '@/store/proxies'
+import { loadNodeScores } from '@/store/nodeScore'
 import { testNodeBandwidth, useBandwidth } from '@/store/bandwidth'
 import { BoltIcon, ChartBarIcon } from '@heroicons/vue/24/outline'
 import { CountUp } from 'countup.js'
@@ -157,6 +169,40 @@ const bandwidthFailText = computed(() =>
   !bandwidthBusy.value && (bandwidth.value?.error || bandwidth.value?.failed) ? latencyReasonText(bandwidth.value?.reason || 'error') : '',
 )
 const latency = computed(() => getLatencyByName(props.name ?? '', props.groupName))
+
+// 「刷新评分」(上游 v0.1.511):先重测这个节点的延迟(评分靠延迟样本算),所属订阅开了带宽检查时
+// 再把带宽实测排进队列(带宽也是一项权重),最后让评分表强刷一次。
+// 六条提示与上游一致:开始 / 延迟没通过 / 已排队带宽 / 完成 / 失败。
+const scoreBusy = ref(false)
+const refreshScore = async () => {
+  const name = props.name ?? ''
+  if (!name || scoreBusy.value || !infoNode()) return
+  scoreBusy.value = true
+  showNotification({ content: 'nodeScoreRefreshStarted', params: { name }, type: 'alert-info' })
+  try {
+    const res = await proxyLatencyTest(name, getTestUrl(props.groupName))
+    // 「拒绝」出站固定回 0,和超时一样算没通过(这一次的结果照样进了评分)
+    const passed = res?.status === 200 && res.data.delay > NOT_CONNECTED
+    if (!passed) {
+      showNotification({ content: 'nodeScoreRefreshUnavailable', params: { name }, type: 'alert-warning' })
+    } else if (bandwidthMeasurements.value[name]?.enabled) {
+      void testNodeBandwidth(name)
+      showNotification({ content: 'nodeScoreRefreshQueued', params: { name }, type: 'alert-success' })
+    } else {
+      showNotification({ content: 'nodeScoreRefreshDone', params: { name }, type: 'alert-success' })
+    }
+    // 服务端要等延迟样本落库后重算,稍等一下再强刷评分表
+    setTimeout(() => void loadNodeScores(true), 500)
+  } catch (err) {
+    showNotification({
+      content: 'nodeScoreRefreshFailed',
+      params: { message: err instanceof Error ? err.message : String(err) },
+      type: 'alert-error',
+    })
+  } finally {
+    scoreBusy.value = false
+  }
+}
 let countUp: CountUp | null = null
 
 onMounted(() => {
