@@ -42,18 +42,23 @@
      `restricted`(detail=rate_limit)/ `banned`(detail=vpn)/ `no` / `failed`(detail=timeout));全部失败时保留上一次结果并提示
      `nodeUnlockAllFailed`。
    - 后端新增 `backend/internal/nodeunlock`:`POST /api/openbox/node-info/{tag}/unlock`(body `{refresh}`,55 秒预算,
-     30 分钟缓存、15 秒内重复刷新仍按缓存),经节点起临时 sing-box 一次并行探 12 个首页,`probe.Result` 新增 `Status` 字段供判定。
-     **判定是自己写的**:上游后端闭源,`source` 写的 `MediaUnlockTest` 那个同名开源项目没有 LICENSE,不能 import 也不能拷逻辑;
-     按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
-     另加两条(2026-12-10):**403 且正文是 Cloudflare 人机验证页 → restricted**(不再是 banned);
-     **netflix 用两个固定标题页分「全部剧集 / 仅自制剧」**——非原创(Breaking Bad `70143836`)2xx → yes+detail=full,
-     只有原创(Stranger Things `80057281`)2xx → originals,两个都不通就保留首页结论(实测:不存在的 ID 返回 404)。
-     返回形状已与上游对齐:每条带 `id/name/status/detail/region`,`detail`、`region` 为空也照发(上游是空串不是省略);
-     **`region` 恒为空串**——上游填的是各服务自己报的地区(main 的判定拿不到)。
-     **真机比对(2026-12-10,对上游 v0.1.511 的 192.168.2.5 实测)**:同一条线路 `tiktok` 在 HK=no、TW/KR/JP=yes,
-     `primevideo` 在 TW/KR=banned、JP=yes,`max` 在 TW=failed、KR/JP=yes,`gemini` 四个地区全 failed,netflix 四个地区全 `yes/full`。
-     说明上游是**按服务 + 地区**判的,只看状态码复现不出来:同一节点我们可能与 511 不一致(尤其 tiktok / primevideo / claude);
-     `originals` 这一档在四个地区都没出现,真机未验证过。要对齐得逐服务重写判定(仍然不能拷 MediaUnlockTest 的代码)。
+     30 分钟缓存、15 秒内重复刷新仍按缓存),经节点起临时 sing-box 一次并行探完,`probe.Result` 新增 `Status`/`Location` 字段供判定。
+     **判定是自己写的**:上游后端闭源,`source` 写的 `MediaUnlockTest` 那个同名开源项目没有 LICENSE,不能 import 也不能拷逻辑。
+     探测表与判定口径按 2026-12-10 真机对账(上游 511 @192.168.2.5 与 main @192.168.2.6,**同一节点、出口 IP 相同**)重写:
+     探的不是各家首页,而是上游实际用的端点——`tiktok.com/explore`、`primevideo.com`、`disneyplus.com`、
+     netflix 三个固定标题页(`81280792` / `70143836` / `80018499`)、`max.com`、4gtv 的 `api2.4gtv.tv//Vod/GetVodUrl3`(**只认 POST**)、
+     `chatgpt|claude|grok` 的 `/cdn-cgi/trace`、`gemini.google.com/?hl=en`、`copilot.microsoft.com/c/api/user`、`dola.com/chat/`。
+     判定要点:2xx → yes;301/302 到**同站带地区段**的路径(netflix 的 `/tw-en/title/…`)→ yes 且取地区;
+     302 到 `google.com/sorry`(gemini 的异常流量验证页)或 `hbomax.com`(max 品牌重定向)→ failed;
+     401/403 → banned;404/405 → no;429 → restricted;没响应 → failed。
+     `region` 从服务自报的字段取:trace 的 `loc=`、copilot 的 `regionCode`、netflix 跳转里的 `/tw-en/`(上游同源)。
+     探测统一带浏览器 UA:primevideo / netflix 对非浏览器 UA 直接断连(实测 EOF,Go 默认 UA 与 curl 都试过)。
+     **真机复测(2026-12-10 晚,同一节点三地区)**:netflix / gemini / grok / chatgpt / claude(TW,JP)/ copilot / max(TW)/ 4gtv(TW)
+     已与 511 逐项一致(含 region)。
+     **仍不一致的 5 项**(上游对每家还有专属判定,不是状态码能表达):`primevideo`(TW 上游 banned、我们 failed;KR 上游 banned、我们 yes)、
+     `max`(KR/JP 上游 yes、我们 failed——上游用 `playbackInfo` API 判,不是首页)、`4gtv`(KR/JP 上游 no、我们 yes)、
+     `claude`(KR 上游 failed、我们 yes)、`disneyplus`(JP 上游 no、我们 yes)。要对齐得逐家实现上游那套专属接口判定
+     (仍然不能拷 MediaUnlockTest 的代码),单独立项做;在此之前面板上这 5 项可能与上游不同。
    没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
    原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;

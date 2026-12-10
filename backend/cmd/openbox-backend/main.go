@@ -1278,7 +1278,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Country:  entryDetector.LookupCountry,
 		IsPublic: regiondetect.Public,
 	}, Exit: &nodeexit.Service{Probe: nodeexit.ProbeVia(gen, probeRunner, 8*time.Second)},
-		Unlock:  &nodeunlock.Service{Probes: nodeunlock.ProbesVia(gen, probeRunner, 8*time.Second)},
+		Unlock:  &nodeunlock.Service{ProbesJobs: nodeunlock.ProbesJobsVia(gen, probeRunner, 8*time.Second)},
 		Sharing: &nodesharing.Service{IsPublic: regiondetect.Public}})
 
 	// 规则集链接服务共用一份(含 60 秒内存缓存):规则集预览和「域名穿透」都会拉同一批链接

@@ -10,13 +10,63 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
 )
 
+// 位置约定:12 个主地址按 providers 的顺序,后面接 netflix 的两个补充标题页。
+const (
+	atTikTok     = 0
+	atPrime      = 1
+	atDisney     = 2
+	atNetflix    = 3
+	atMax        = 4
+	at4GTV       = 5
+	atChatGPT    = 6
+	atClaude     = 7
+	atGemini     = 8
+	atCopilot    = 9
+	atGrok       = 10
+	atDola       = 11
+	atNetflixNF  = 12 // 70143836(非原创)
+	atNetflixOG  = 13 // 80018499(原创)
+	totalResults = 14
+)
+
+func ok(code int) probe.Result { return probe.Result{OK: code >= 200 && code <= 299, Status: code} }
+
+func redir(code int, loc string) probe.Result {
+	return probe.Result{Status: code, Location: loc}
+}
+
+func withBody(code int, body string) probe.Result {
+	return probe.Result{OK: code >= 200 && code <= 299, Status: code, Body: body}
+}
+
+func noResp(reason string) probe.Result { return probe.Result{Reason: reason} }
+
+// defaults 造一份「全部正常」的探测结果(TW 线路),测试里只改关心的那几项。
+func defaults() []probe.Result {
+	out := make([]probe.Result, totalResults)
+	out[atTikTok] = ok(200)
+	out[atPrime] = ok(200)
+	out[atDisney] = ok(200)
+	out[atNetflix] = redir(301, "https://www.netflix.com/tw-en/title/81280792")
+	out[atMax] = ok(200)
+	out[at4GTV] = ok(202)
+	out[atChatGPT] = withBody(200, "fl=abc\nh=chatgpt.com\nip=1.2.3.4\nloc=TW\nwarp=off\n")
+	out[atClaude] = withBody(200, "fl=abc\nh=claude.ai\nip=1.2.3.4\nloc=TW\nwarp=off\n")
+	out[atGemini] = ok(200)
+	out[atCopilot] = withBody(200, `{"id":"x","regionCode":"TW","isPro":false}`)
+	out[atGrok] = withBody(200, "fl=abc\nh=grok.com\nip=1.2.3.4\nloc=JP\nwarp=off\n")
+	out[atDola] = ok(200)
+	out[atNetflixNF] = redir(301, "https://www.netflix.com/tw-en/title/70143836")
+	out[atNetflixOG] = redir(301, "https://www.netflix.com/tw-en/title/80018499")
+	return out
+}
+
 func fakeProbes(results []probe.Result, calls *int) Probes {
 	return func(_ context.Context, _ string, urls []string) ([]probe.Result, error) {
 		if calls != nil {
 			*calls++
 		}
-		if len(results) == 0 {
-			// 按 urls 的个数造一份「全部超时」,便于验证 12 项都在
+		if results == nil {
 			out := make([]probe.Result, len(urls))
 			for i := range out {
 				out[i] = probe.Result{Reason: "timeout"}
@@ -27,45 +77,160 @@ func fakeProbes(results []probe.Result, calls *int) Probes {
 	}
 }
 
-func full(statuses ...int) []probe.Result {
-	out := make([]probe.Result, 0, len(statuses))
-	for _, s := range statuses {
-		out = append(out, probe.Result{OK: s >= 200 && s <= 299, Status: s})
+// query 用给定的结果跑一次,返回按 id 索引的项。
+func query(t *testing.T, results []probe.Result) map[string]Item {
+	t.Helper()
+	svc := &Service{Probes: fakeProbes(results, nil)}
+	res, err := svc.Query(context.Background(), "n1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Streaming) != 6 || len(res.AI) != 6 {
+		t.Fatalf("项数不对:%d / %d", len(res.Streaming), len(res.AI))
+	}
+	out := map[string]Item{}
+	for _, it := range append(append([]Item{}, res.Streaming...), res.AI...) {
+		out[it.ID] = it
 	}
 	return out
 }
 
-func TestClassify(t *testing.T) {
+func TestClassifyStatus(t *testing.T) {
 	cases := []struct {
-		name   string
-		in     probe.Result
+		code   int
 		status string
 		detail string
 	}{
-		{"2xx 可用", probe.Result{Status: 200}, StatusYes, ""},
-		{"3xx 当可访问", probe.Result{Status: 301}, StatusYes, ""},
-		{"429 限流", probe.Result{Status: 429}, StatusRestricted, DetailRateLimit},
-		{"451 地区封禁", probe.Result{Status: 451}, StatusBanned, DetailVPN},
-		{"403 封禁", probe.Result{Status: 403}, StatusBanned, ""},
-		{"403 + Cloudflare 人机验证页算受限", probe.Result{Status: 403, Body: "<html><title>Just a moment...</title>"}, StatusRestricted, ""},
-		{"403 + cf 验证脚本算受限", probe.Result{Status: 403, Body: `window._cf_chl_opt={}`}, StatusRestricted, ""},
-		{"444 不可用", probe.Result{Status: 404}, StatusNo, ""},
-		{"5xx 失败", probe.Result{Status: 503}, StatusFailed, ""},
-		{"超时", probe.Result{Reason: "timeout"}, StatusFailed, DetailTimeout},
-		{"没响应", probe.Result{Reason: "refused"}, StatusFailed, ""},
+		{200, StatusYes, ""},
+		{204, StatusYes, ""},
+		{301, StatusYes, ""},
+		{401, StatusBanned, ""},
+		{403, StatusBanned, ""},
+		{404, StatusNo, ""},
+		{405, StatusNo, ""},
+		{429, StatusRestricted, DetailRateLimit},
+		{451, StatusBanned, DetailVPN},
+		{503, StatusFailed, ""},
+		{0, StatusFailed, ""},
 	}
 	for _, c := range cases {
-		status, detail := classify(c.in)
+		status, detail := classifyStatus(c.code)
 		if status != c.status || detail != c.detail {
-			t.Errorf("%s: got %q/%q, want %q/%q", c.name, status, detail, c.status, c.detail)
+			t.Errorf("%d: got %q/%q, want %q/%q", c.code, status, detail, c.status, c.detail)
 		}
 	}
 }
 
+func TestTraceReadsRegion(t *testing.T) {
+	// 正常:loc=TW → yes + region
+	if it := query(t, defaults())["chatgpt"]; it.Status != StatusYes || it.Region != "TW" {
+		t.Fatalf("chatgpt:%+v", it)
+	}
+	// 200 但正文没有 loc(不是 trace):按失败算,不是「可用」
+	r := defaults()
+	r[atClaude] = withBody(200, "<html>login</html>")
+	if it := query(t, r)["claude"]; it.Status != StatusFailed {
+		t.Fatalf("没有 loc 应判 failed:%+v", it)
+	}
+	// grok 在 TW/HK 判 banned(KR/JP 才 yes)
+	r = defaults()
+	r[atGrok] = withBody(200, "loc=TW\n")
+	if it := query(t, r)["grok"]; it.Status != StatusBanned || it.Region != "TW" {
+		t.Fatalf("grok TW:%+v", it)
+	}
+	if it := query(t, defaults())["grok"]; it.Status != StatusYes || it.Region != "JP" {
+		t.Fatalf("grok JP:%+v", it)
+	}
+}
+
+func TestCopilotRegionCode(t *testing.T) {
+	if it := query(t, defaults())["copilot"]; it.Status != StatusYes || it.Region != "TW" {
+		t.Fatalf("copilot:%+v", it)
+	}
+	// 200 但不是预期的 JSON(登录页/挑战页)
+	r := defaults()
+	r[atCopilot] = withBody(200, "<html>sign in</html>")
+	if it := query(t, r)["copilot"]; it.Status != StatusFailed {
+		t.Fatalf("没有 regionCode 应判 failed:%+v", it)
+	}
+}
+
+func TestNetflix(t *testing.T) {
+	// 三个标题页都能打开 → 全部剧集 + 地区
+	if it := query(t, defaults())["netflix"]; it.Status != StatusYes || it.Detail != DetailFull || it.Region != "TW" {
+		t.Fatalf("全部剧集:%+v", it)
+	}
+	// 两个非原创都 404、只有原创能开 → 仅自制剧
+	r := defaults()
+	r[atNetflix] = ok(404)
+	r[atNetflixNF] = ok(404)
+	if it := query(t, r)["netflix"]; it.Status != StatusOriginals || it.Region != "TW" {
+		t.Fatalf("仅自制剧:%+v", it)
+	}
+	// 三个都被封 → banned
+	r = defaults()
+	r[atNetflix] = ok(403)
+	r[atNetflixNF] = ok(403)
+	r[atNetflixOG] = ok(403)
+	if it := query(t, r)["netflix"]; it.Status != StatusBanned {
+		t.Fatalf("全封:%+v", it)
+	}
+	// 连不上 → failed
+	r = defaults()
+	r[atNetflix] = noResp("timeout")
+	r[atNetflixNF] = noResp("timeout")
+	r[atNetflixOG] = noResp("timeout")
+	if it := query(t, r)["netflix"]; it.Status != StatusFailed || it.Detail != DetailTimeout {
+		t.Fatalf("超时:%+v", it)
+	}
+}
+
+func TestGeminiSorryPage(t *testing.T) {
+	// 302 到 google.com/sorry = 异常流量验证页,上游判 failed
+	r := defaults()
+	r[atGemini] = redir(302, "https://www.google.com/sorry/index?continue=https://gemini.google.com/")
+	if it := query(t, r)["gemini"]; it.Status != StatusFailed {
+		t.Fatalf("sorry 页应判 failed:%+v", it)
+	}
+	// 直接 200 → 可用
+	if it := query(t, defaults())["gemini"]; it.Status != StatusYes {
+		t.Fatalf("200 应判 yes:%+v", it)
+	}
+	// 别的 302(不是 sorry)当可访问
+	r = defaults()
+	r[atGemini] = redir(302, "https://gemini.google.com/app")
+	if it := query(t, r)["gemini"]; it.Status != StatusYes {
+		t.Fatalf("普通跳转应判 yes:%+v", it)
+	}
+}
+
+func TestMaxBrandRedirect(t *testing.T) {
+	// max.com 301 到 hbomax.com:上游判 failed
+	r := defaults()
+	r[atMax] = redir(301, "https://www.hbomax.com/")
+	if it := query(t, r)["max"]; it.Status != StatusFailed {
+		t.Fatalf("跳 hbomax 应判 failed:%+v", it)
+	}
+	// 200 → 可用
+	if it := query(t, defaults())["max"]; it.Status != StatusYes {
+		t.Fatalf("200 应判 yes:%+v", it)
+	}
+}
+
+func Test4GTVReachable(t *testing.T) {
+	// 接口 202 + {"Success":false} 在 TW 也是这个结果,只判「接口可达」
+	if it := query(t, defaults())["4gtv"]; it.Status != StatusYes {
+		t.Fatalf("202 应判 yes:%+v", it)
+	}
+	r := defaults()
+	r[at4GTV] = noResp("refused")
+	if it := query(t, r)["4gtv"]; it.Status != StatusFailed {
+		t.Fatalf("连不上应判 failed:%+v", it)
+	}
+}
+
 func TestQueryShapeAndOrder(t *testing.T) {
-	// 12 个服务:先给 2xx 的 6 个流媒体,再给 403 的 6 个 AI
-	statuses := []int{200, 200, 200, 200, 200, 200, 403, 403, 403, 403, 403, 403}
-	svc := &Service{Probes: fakeProbes(full(statuses...), nil)}
+	svc := &Service{Probes: fakeProbes(defaults(), nil)}
 	res, err := svc.Query(context.Background(), "n1", false)
 	if err != nil {
 		t.Fatal(err)
@@ -73,19 +238,16 @@ func TestQueryShapeAndOrder(t *testing.T) {
 	if !res.OK || res.Source != Source || res.At == 0 {
 		t.Fatalf("头不对:%+v", res)
 	}
-	if len(res.Streaming) != 6 || len(res.AI) != 6 {
-		t.Fatalf("项数不对:%d / %d", len(res.Streaming), len(res.AI))
-	}
 	wantStreaming := []string{"tiktok", "primevideo", "disneyplus", "netflix", "max", "4gtv"}
 	wantAI := []string{"chatgpt", "claude", "gemini", "copilot", "grok", "dola"}
 	for i, it := range res.Streaming {
-		if it.ID != wantStreaming[i] || it.Status != StatusYes {
-			t.Errorf("流媒体 %d: %+v", i, it)
+		if it.ID != wantStreaming[i] {
+			t.Errorf("流媒体 %d 应是 %s:%+v", i, wantStreaming[i], it)
 		}
 	}
 	for i, it := range res.AI {
-		if it.ID != wantAI[i] || it.Status != StatusBanned {
-			t.Errorf("AI %d: %+v", i, it)
+		if it.ID != wantAI[i] {
+			t.Errorf("AI %d 应是 %s:%+v", i, wantAI[i], it)
 		}
 	}
 	if res.AllFailed() {
@@ -106,30 +268,23 @@ func TestQueryCacheAndRefresh(t *testing.T) {
 		t.Fatalf("第一次: cached=%v calls=%d allFailed=%v", first.Cached, calls, first.AllFailed())
 	}
 
-	// 缓存期内再问:不重新探
-	second, err := svc.Query(context.Background(), "n1", false)
-	if err != nil {
-		t.Fatal(err)
-	}
+	second, _ := svc.Query(context.Background(), "n1", false)
 	if !second.Cached || calls != 1 {
 		t.Fatalf("缓存命中: cached=%v calls=%d", second.Cached, calls)
 	}
 
-	// 15 秒内的 refresh 仍按缓存答
 	now = now.Add(5 * time.Second)
 	third, _ := svc.Query(context.Background(), "n1", true)
 	if !third.Cached || calls != 1 {
 		t.Fatalf("15 秒内 refresh: cached=%v calls=%d", third.Cached, calls)
 	}
 
-	// 超过 15 秒再 refresh:重探
 	now = now.Add(20 * time.Second)
 	fourth, _ := svc.Query(context.Background(), "n1", true)
 	if fourth.Cached || calls != 2 {
 		t.Fatalf("超时后 refresh: cached=%v calls=%d", fourth.Cached, calls)
 	}
 
-	// 另一个节点各算各的
 	if _, err := svc.Query(context.Background(), "n2", false); err != nil {
 		t.Fatal(err)
 	}
@@ -151,8 +306,7 @@ func TestQueryNoOutbound(t *testing.T) {
 }
 
 func TestQueryShortResultsFillFailed(t *testing.T) {
-	// 探测只给回前 3 项(比如一半任务没建起来),其余按失败算,项数仍是 12
-	svc := &Service{Probes: fakeProbes(full(200, 200, 200), nil)}
+	svc := &Service{Probes: fakeProbes(defaults()[:3], nil)}
 	res, err := svc.Query(context.Background(), "n1", false)
 	if err != nil {
 		t.Fatal(err)
@@ -165,75 +319,67 @@ func TestQueryShortResultsFillFailed(t *testing.T) {
 	}
 }
 
-// netflixProbe 造一份「12 个首页 + 2 个 netflix 标题页」的探测结果:
-// 其余服务一律 200,netflix 首页与两个标题页按参数给状态码。
-func netflixProbe(home, nonOriginal, original int) []probe.Result {
-	statuses := make([]int, 14)
-	for i := range statuses {
-		statuses[i] = 200
+func TestProbeTableMatchesUpstream(t *testing.T) {
+	// 探测表按上游 v0.1.511 的 dist 逐字对齐,改这里要先对过上游。
+	want := map[string]string{
+		"tiktok":     "https://www.tiktok.com/explore",
+		"primevideo": "https://www.primevideo.com",
+		"disneyplus": "https://www.disneyplus.com",
+		"netflix":    "https://www.netflix.com/title/81280792",
+		"max":        "https://www.max.com",
+		"4gtv":       "https://api2.4gtv.tv//Vod/GetVodUrl3",
+		"chatgpt":    "https://chatgpt.com/cdn-cgi/trace",
+		"claude":     "https://claude.ai/cdn-cgi/trace",
+		"gemini":     "https://gemini.google.com/?hl=en",
+		"copilot":    "https://copilot.microsoft.com/c/api/user?api-version=2",
+		"grok":       "https://grok.com/cdn-cgi/trace",
+		"dola":       "https://www.dola.com/chat/",
 	}
-	statuses[3] = home // 流媒体第 4 个是 netflix
-	statuses[12] = nonOriginal
-	statuses[13] = original
-	return full(statuses...)
-}
-
-func netflixItemOf(t *testing.T, home, nonOriginal, original int) Item {
-	t.Helper()
-	svc := &Service{Probes: fakeProbes(netflixProbe(home, nonOriginal, original), nil)}
-	res, err := svc.Query(context.Background(), "n1", false)
-	if err != nil {
-		t.Fatal(err)
+	for _, p := range append(append([]provider{}, streamingProviders...), aiProviders...) {
+		if w, ok := want[p.id]; !ok {
+			t.Errorf("多出的服务 %s", p.id)
+		} else if p.url != w {
+			t.Errorf("%s 的地址是 %s,上游是 %s", p.id, p.url, w)
+		}
 	}
-	if len(res.Streaming) != 6 || len(res.AI) != 6 {
-		t.Fatalf("项数不对:%d / %d", len(res.Streaming), len(res.AI))
+	if len(streamingProviders)+len(aiProviders) != len(want) {
+		t.Errorf("服务数不对:%d", len(streamingProviders)+len(aiProviders))
 	}
-	if res.Streaming[3].ID != "netflix" {
-		t.Fatalf("第 4 个流媒体应是 netflix:%+v", res.Streaming[3])
-	}
-	return res.Streaming[3]
-}
-
-func TestNetflixFullAndOriginals(t *testing.T) {
-	// 两个标题都能打开:全剧集(面板按 detail=full 显示「全部剧集」)
-	if it := netflixItemOf(t, 200, 200, 200); it.Status != StatusYes || it.Detail != DetailFull {
-		t.Fatalf("全剧集:%+v", it)
-	}
-	// 非原创 404、原创 200:仅自制剧
-	if it := netflixItemOf(t, 200, 404, 200); it.Status != StatusOriginals {
-		t.Fatalf("仅自制剧:%+v", it)
-	}
-	// 两个标题都不通:保留首页结论,不把「能打开」降级
-	if it := netflixItemOf(t, 200, 404, 404); it.Status != StatusYes || it.Detail != "" {
-		t.Fatalf("标题页都不通应保留首页结论:%+v", it)
-	}
-	// 首页本身就封了:标题页再好也不改判
-	if it := netflixItemOf(t, 403, 200, 200); it.Status != StatusBanned {
-		t.Fatalf("首页封禁不该被标题页改判:%+v", it)
+	// 4gtv 只认 POST;netflix 三个标题页
+	for _, p := range streamingProviders {
+		if p.id == "4gtv" && p.method != "POST" {
+			t.Errorf("4gtv 应走 POST")
+		}
+		if p.id == "netflix" && len(p.extra) != 2 {
+			t.Errorf("netflix 应有 2 个补充标题页")
+		}
 	}
 }
 
-func TestNetflixExtraURLsAreProbed(t *testing.T) {
-	var got []string
-	svc := &Service{Probes: func(_ context.Context, _ string, urls []string) ([]probe.Result, error) {
-		got = append([]string{}, urls...)
-		return netflixProbe(200, 404, 200), nil
+func TestProbeJobsCarryMethodAndUA(t *testing.T) {
+	var got []probe.Job
+	svc := &Service{ProbesJobs: func(_ context.Context, _ string, jobs []probe.Job) ([]probe.Result, error) {
+		got = append([]probe.Job{}, jobs...)
+		return defaults(), nil
 	}}
 	if _, err := svc.Query(context.Background(), "n1", false); err != nil {
 		t.Fatal(err)
 	}
-	if len(got) != 14 {
-		t.Fatalf("应探 14 个地址(12 首页 + 2 标题页),实际 %d:%v", len(got), got)
+	if len(got) != totalResults {
+		t.Fatalf("应有 %d 个任务,实际 %d", totalResults, len(got))
 	}
-	if got[12] != netflixNonOriginalURL || got[13] != netflixOriginalURL {
-		t.Fatalf("标题页顺序不对:%v", got[12:])
+	if got[at4GTV].Method != "POST" || got[at4GTV].Body == "" {
+		t.Errorf("4gtv 任务应带 POST 与正文:%+v", got[at4GTV])
+	}
+	if got[atNetflix].UA == "" || got[atChatGPT].UA == "" {
+		t.Errorf("任务应带浏览器 UA")
 	}
 }
 
 // 返回形状对齐上游 v0.1.511:每条都带 id / name / status / detail / region,
 // detail 与 region 即使是空串也要出现(上游是空串,不是省略)。
 func TestItemJSONShape(t *testing.T) {
-	svc := &Service{Probes: fakeProbes(netflixProbe(200, 200, 200), nil)}
+	svc := &Service{Probes: fakeProbes(defaults(), nil)}
 	res, err := svc.Query(context.Background(), "n1", false)
 	if err != nil {
 		t.Fatal(err)
