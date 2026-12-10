@@ -54,28 +54,28 @@ openbox_kernel_mem_env() {
 	case "${OPENBOX_KERNEL:-sing-box}" in
 		mihomo)
 			if [ "$_ob_mem_kb" -lt 393216 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=96MiB; _ob_default_gogc=30
+				OPENBOX_KERNEL_GOMEMLIMIT=112MiB; _ob_default_gogc=55
 			elif [ "$_ob_mem_kb" -lt 786432 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=144MiB; _ob_default_gogc=40
+				OPENBOX_KERNEL_GOMEMLIMIT=192MiB; _ob_default_gogc=75
 			elif [ "$_ob_mem_kb" -lt 1572864 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=224MiB; _ob_default_gogc=50
+				OPENBOX_KERNEL_GOMEMLIMIT=320MiB; _ob_default_gogc=90
 			elif [ "$_ob_mem_kb" -lt 3145728 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=320MiB; _ob_default_gogc=60
+				OPENBOX_KERNEL_GOMEMLIMIT=512MiB; _ob_default_gogc=100
 			else
-				OPENBOX_KERNEL_GOMEMLIMIT=512MiB; _ob_default_gogc=75
+				OPENBOX_KERNEL_GOMEMLIMIT=768MiB; _ob_default_gogc=100
 			fi
 			;;
 		*)
 			if [ "$_ob_mem_kb" -lt 393216 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=72MiB; _ob_default_gogc=35
+				OPENBOX_KERNEL_GOMEMLIMIT=96MiB; _ob_default_gogc=60
 			elif [ "$_ob_mem_kb" -lt 786432 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=112MiB; _ob_default_gogc=50
+				OPENBOX_KERNEL_GOMEMLIMIT=160MiB; _ob_default_gogc=80
 			elif [ "$_ob_mem_kb" -lt 1572864 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=176MiB; _ob_default_gogc=60
+				OPENBOX_KERNEL_GOMEMLIMIT=256MiB; _ob_default_gogc=100
 			elif [ "$_ob_mem_kb" -lt 3145728 ]; then
-				OPENBOX_KERNEL_GOMEMLIMIT=256MiB; _ob_default_gogc=75
+				OPENBOX_KERNEL_GOMEMLIMIT=448MiB; _ob_default_gogc=100
 			else
-				OPENBOX_KERNEL_GOMEMLIMIT=384MiB; _ob_default_gogc=80
+				OPENBOX_KERNEL_GOMEMLIMIT=640MiB; _ob_default_gogc=100
 			fi
 			;;
 	esac
