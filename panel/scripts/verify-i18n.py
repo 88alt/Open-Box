@@ -7,7 +7,7 @@
   3. 不许有空值、顶层重复键;
   4. zh-tw 不许混入简体、zh 不许整段是繁体(用特征字计数兜底)。
 
-给了 --upstream 时再比对上游三份语言包,差异必须落在例外 A~F 或 i18n-pending.txt 里,
+给了 --upstream 时再比对上游三份语言包,差异必须落在例外 A~G 或 i18n-pending.txt 里,
 否则以退出码 1 报错——这是防「键集悄悄漂移」的闸门,不是报告工具。比对之前先验上游那三份
 本身(繁简特征 + 不许两份内容相同),避免把解压错的包当成上游基准。
 
@@ -41,6 +41,8 @@ MISSING_PREFIXES = (
     "businessPerformanceTtl",
     "bandwidthHelpCurrentBusiness",
     "clientDownload",
+    # 例外 G:多 DNS 列表整体不做,上游以后新增同类的也不补。
+    "customDnsAdd",
     # 例外 B:键保留,main 不引用。
     "chainProxyEmptyHintSuffix",
 )

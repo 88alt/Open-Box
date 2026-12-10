@@ -21,7 +21,7 @@
 
 ## 待办(按顺序做)
 
-1. **对齐 v0.1.511 的剩余 1 键**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考。节点标签 25 键已于 2026-12-10 晚随代码补齐)。
+1. **对齐 v0.1.511:已完成,差集只剩例外 A~G**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考。节点标签 25 键已于 2026-12-10 晚随代码补齐)。
    依据:462 2230 键、500 2420 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*`;`uptimeUnderMinute` 在 462 与 500 都有、511 删除;500→511 新增 96 键、改写 10 条长文案(评分公式、订阅登录提示等)。
    已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(511 已删)。
    已对齐(2026-12-10 晚):22 个 `subscriptionProgress*` + `subscriptionPreviewRetry`。后端在 `POST /subscriptions`、`/preview`、`/login`、`PATCH /{id}` 上按 `Accept: application/x-ndjson` 逐行回 `{progress}` / `{result}` / `{error}`,阶段 `login → fetching → parsing → vetting → saving → applying`;前端 `requestNdjson` 在 content-type 不是 ndjson 时回落 `json()`,老后端照样能用。
@@ -46,17 +46,10 @@
      **判定是自己写的**:上游后端闭源,`source` 写的 `MediaUnlockTest` 那个同名开源项目没有 LICENSE,不能 import 也不能拷逻辑;
      这里只按 HTTP 状态判(2xx/3xx=yes,429=restricted+rate_limit,451=banned+vpn,403=banned,其余=no,没响应=failed/超时),
      **区分不出「全部剧集 / 仅自制剧」**,地区也留空。站点被 Cloudflare 拦成 403 时会误判成封禁,这一档要用真机节点校准。
-   剩余 1 键:**`customDnsAdd`**,**2026-12-10 决定暂缓(维护者选 b),不在本轮做**。`panel/scripts/i18n-pending.txt`
-   保留这一行,闸门会一直把它算作「已知缺键」,不算漂移;补完删掉该行即完全对齐。
-   暂缓的理由:一是这块会动 DNS 地基(sing-box 的 `domain_resolver` 只能挂一台,备用没有对应写法),二是要先定
-   sing-box 侧「备用」的语义(只取首选 还是 自己排 `dns.rules` 链)。
-   做的时候按这份清单动:不是改名,上游是「一处配多条 DNS」的列表(`CustomDnsList` 的 model
-   `{url, bootstrap?, fallbacks?: [{url, bootstrap?}]}`,上限 4 条,在链式代理 / 客户端路由 / 设置 / 订阅四处复用),
-   main 只有单条 `CustomDnsFields`(`{url, bootstrap?}`)。要动:面板 `helper/customDns.ts` 改成草稿数组 + 新列表组件、
-   三个调用点(`ClientRouteEditDialog` / `AddSubscriptionDialog` / `ChainProxyManager`)、
-   `core/internal/config/nodedns.go`(每订阅一台解析器)与 `backend/internal/mihomo/dnsurl.go`(mihomo 的 `nameserver` 能吃一串,
-   顺序即首选 / 备用)、sing-box 侧的 `dns.servers`(只能给 `domain_resolver` 挂一台,**备用没有对应写法**,要么只取首选、
-   要么自己排一条 `dns.rules` 链)。这是一整块新功能,单独一个补丁做,不要和别的键混。
+   没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2547 键。
+   原剩的 **`customDnsAdd`(多 DNS 列表)已归入例外 G:整体不做**(2026-12-10 维护者确认)。三语不补、面板不做
+   「添加 DNS」按钮与多条列表、DNS 后端保持单条;该键已在闸门的前缀表里剔除,`panel/scripts/i18n-pending.txt` 随之清空,
+   上游以后新增同类的多 DNS 键也不补。理由与「以后要做」的前置(两种内核分别实测)见 `docs/ALIGNMENT.md` 第 3 节 G。
 
 2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),

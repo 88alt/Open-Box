@@ -91,9 +91,9 @@ main 的形态(egress.go 只在 DetectEgressCountry 里写 At)与之一致,**不
 `servers:[]` 并 `POST /deploy`(200 `{"ok":true,"stage":"running"}`,`pendingRestart` 回到 false)。
 **三语显示**由键集核对覆盖:share* 相关键三语与上游零差异。
 
-**三语键集重算(期望集 = 上游 − A/C/D + E)**:上游 2491 键 / main 2468 键 / 期望集 2414。
+**三语键集重算(期望集 = 上游 − A/C/D/G + E)**:上游 2491 键 / main 2468 键 / 期望集 2414。
 - 上游有 main 缺 **58**:`quality{Health,NodeDownload,Status,ColTime}`(4)、`nodeTip*`(9)、`nodeUnlock*`(16)、
-  `icon{Igoutu,Iconify,Custom}*` 等图标库 26、`customDnsAdd`、`unitSecond`、`chainProxyEmptyHintSuffix`(B 类,有意不引用)。
+  `icon{Igoutu,Iconify,Custom}*` 等图标库 26、`customDnsAdd`(G 类,多 DNS 列表整体不做)、`unitSecond`、`chainProxyEmptyHintSuffix`(B 类,有意不引用)。
 - main 有上游无 **1**:`uptimeUnderMinute`(上游只有 `kernelUptimeLabel`,不足 1 分钟没有专门文案)—— 这是 main 自有键。
 - 共有但值不同 **2**:`subscriptionEmptyHint`、`chainProxyEmptyHint`,**都是 B 类**(main 有意不显示「安格超市」链接)。
 除掉 B 类后**值差异为 0**。那 57 个缺失键对应**两整套上游功能**,不是接口小缺口:

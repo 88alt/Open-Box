@@ -1,3 +1,3 @@
 # 已确认「尚未补齐」的上游键:每补完一个删一行,清单清空即表示完全对齐。
 # 只放键词,不放原因;原因写在 backend/STATUS.md 的待办里。
-customDnsAdd
+# 当前为空。`customDnsAdd` 已归入例外 G(整体不做多 DNS 列表),由 verify-i18n.py 的前缀表剔除,不再记在这里。
