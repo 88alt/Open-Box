@@ -428,10 +428,15 @@ jobs:
         run: |
           set -eu
           version='${{ needs.prepare.outputs.version }}'
-          for arch in amd64 arm64; do
-            src="openbox-${version}-linux-${arch}.tar.gz"
+          # 架构后缀要按 update.sh 的写法:x86_64 → x64,arm64 → arm64。
+          # 包本身叫 ...-linux-amd64 / -arm64,但别名必须换成 x64:
+          # update.sh 的 ARCH 是 x64,名字不一致就永远取不到。
+          for pair in "amd64:x64" "arm64:arm64"; do
+            src_arch="${pair%%:*}"
+            ob_arch="${pair##*:}"
+            src="openbox-${version}-linux-${src_arch}.tar.gz"
             [ -f "$src" ] || { echo "::error::缺少 $src"; exit 1; }
-            for alias in "open-box-${version}-linux-${arch}.tar.gz" "open-box-linux-${arch}.tar.gz"; do
+            for alias in "open-box-${version}-linux-${ob_arch}.tar.gz" "open-box-linux-${ob_arch}.tar.gz"; do
               cp "$src" "$alias"
               sha256sum "$alias" > "$alias.sha256"
             done
