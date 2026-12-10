@@ -34,7 +34,43 @@ const (
 	// teardownBudget 是拆虚拟终端的独立预算。几条 ip 命令正常不到一秒,留 15 秒兜住
 	// 「命名空间里还有进程要杀」的情况。这笔预算不受调用方 ctx 取消影响,见 Run 第 4 步。
 	teardownBudget = 15 * time.Second
+	// 前几步各自的子超时。连同拆终端合计须小于卸载脚本的 timeout 90;
+	// 没有 timeout 命令的系统上,这是唯一能保证走到拆终端那一步的东西。
+	statusBudget = 5 * time.Second
+	dnsBudget    = 30 * time.Second
+	kernelBudget = 30 * time.Second
+	// stepGrace 是子超时 / 取消之后留给该步自己返回错误的时间,过了就不再等。
+	stepGrace = time.Second
 )
+
+// bounded 在 budget 内执行 fn;到期(或 ctx 取消)后最多再等 stepGrace 就放弃等待。
+// 单靠 ctx 不够:外部命令的子进程握着输出管道时,被取消的命令仍可能不返回。
+// 结果走通道返回,放弃之后 fn 不会再写调用方的变量。
+func bounded[T any](ctx context.Context, budget time.Duration, fn func(context.Context) (T, error)) (T, error) {
+	sctx, cancel := context.WithTimeout(ctx, budget)
+	defer cancel()
+	type out struct {
+		v   T
+		err error
+	}
+	ch := make(chan out, 1)
+	go func() {
+		v, err := fn(sctx)
+		ch <- out{v, err}
+	}()
+	select {
+	case o := <-ch:
+		return o.v, o.err
+	case <-sctx.Done():
+	}
+	select {
+	case o := <-ch:
+		return o.v, o.err
+	case <-time.After(stepGrace):
+		var zero T
+		return zero, fmt.Errorf("这一步没有按时返回:%w", sctx.Err())
+	}
+}
 
 // Controller 是读 / 停内核服务的最小接口(*system.Services 满足),测试里换假的。
 type Controller interface {
@@ -109,7 +145,9 @@ func (s *Service) Run(ctx context.Context) (Result, error) {
 		managed bool
 	)
 	if s.Services != nil {
-		info, err := s.Services.Status(ctx, s.CoreService)
+		info, err := bounded(ctx, statusBudget, func(c context.Context) (system.ServiceInfo, error) {
+			return s.Services.Status(c, s.CoreService)
+		})
 		switch {
 		case errors.Is(err, system.ErrNoInit):
 			// 没有服务管理器:开发机 / 容器里跑,内核服务这一步管不了,不算失败
@@ -125,7 +163,9 @@ func (s *Service) Run(ctx context.Context) (Result, error) {
 
 	// 2. 撤销 DNS 接管。内核已经停了也要撤:接管留在 dnsmasq 里指着一个没在运行的内核,整个局域网就没有 DNS
 	if s.DNS != nil {
-		if err := s.DNS.BeforeKernelStop(ctx); err != nil {
+		if _, err := bounded(ctx, dnsBudget, func(c context.Context) (struct{}, error) {
+			return struct{}{}, s.DNS.BeforeKernelStop(c)
+		}); err != nil {
 			errs = append(errs, err)
 		} else {
 			res.DNSReverted = true
@@ -134,7 +174,9 @@ func (s *Service) Run(ctx context.Context) (Result, error) {
 
 	// 3. 停内核并确认。前两步失败也照做:卸载本来就要停内核,这里不停只会靠脚本后面那次 stop 兜底。
 	if managed {
-		if err := s.stopKernel(ctx, running); err != nil {
+		if _, err := bounded(ctx, kernelBudget, func(c context.Context) (struct{}, error) {
+			return struct{}{}, s.stopKernel(c, running)
+		}); err != nil {
 			errs = append(errs, err)
 		} else {
 			res.KernelStopped = true

@@ -56,7 +56,7 @@
 - 三语里另有一批自研键(`dnsFakeIpFilter*`、节点端口相关等),上游没有,保留。
 
 ### F. 虚拟终端卸载清理:`uninstall.sh` 多一步 `openbox-panel cleanup`
-- 位置:停面板之后、停内核之前,即在 `if [ -x "$CORE_SVC" ]` 这一段之前插入下面这段。cleanup 依次撤 DNS 接管、停内核、拆 netns `openbox-probe` / veth `obprobe0`、`obprobe1`;**拆终端无论前两步成败、无论是否被 timeout 杀掉都要执行**——它排在最容易失败的 DNS 之后,跳过它就正好留下这条例外要消灭的东西。上方注释写明这是有意例外及原因。
+- 位置:停面板之后、停内核之前,即在 `if [ -x "$CORE_SVC" ]` 这一段之前插入下面这段。cleanup 依次撤 DNS 接管、停内核、拆 netns `openbox-probe` / veth `obprobe0`、`obprobe1`;前三步各有子超时(读服务状态 5s、撤 DNS 30s、停内核 30s,连同拆终端 15s 合计小于脚本的 90s),收到 SIGTERM 时 ctx 取消,未完成的步骤不再等、直接进拆终端;**拆终端无论前几步成败、无论是否被 timeout 杀掉都要执行**——它排在最容易失败的 DNS 之后,跳过它就正好留下这条例外要消灭的东西。上方注释写明这是有意例外及原因。
 - 没有 `timeout` 命令时不限时(cleanup 内部有自己的预算);失败只 warn,不中止卸载。
 ```sh
 if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then

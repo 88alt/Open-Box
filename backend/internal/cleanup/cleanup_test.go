@@ -297,3 +297,34 @@ func TestRunNothingConfigured(t *testing.T) {
 		t.Fatalf("什么都没接时结果应为空:%+v", res)
 	}
 }
+
+type hangDNS struct{ release chan struct{} }
+
+// 故意无视 ctx:模拟被取消后仍不返回的外部命令。
+func (h hangDNS) BeforeKernelStop(context.Context) error { <-h.release; return nil }
+
+// DNS 那一步卡死且不理会取消:仍然要走到拆终端。
+func TestRunTearsDownTerminalWhenDNSHangs(t *testing.T) {
+	release := make(chan struct{})
+	defer close(release)
+	vt := &fakeVTerm{}
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+
+	res, err := (&Service{DNS: hangDNS{release}, VTerm: vt}).Run(ctx)
+	if err == nil || res.DNSReverted {
+		t.Fatalf("卡死的 DNS 步骤应当报错:res=%+v err=%v", res, err)
+	}
+	if vt.calls != 1 || !res.TerminalRemoved || vt.gotCanceled != nil {
+		t.Fatalf("拆终端没有照常执行:calls=%d ctxErr=%v", vt.calls, vt.gotCanceled)
+	}
+}
+
+// 各步预算之和必须小于卸载脚本的 timeout 90:没有 timeout 命令的系统上,
+// 只有这一步能保证 cleanup 在脚本放弃之前把终端拆掉。
+func TestStepBudgetsFitScriptTimeout(t *testing.T) {
+	sum := statusBudget + dnsBudget + kernelBudget + teardownBudget + 3*stepGrace
+	if sum >= 90*time.Second {
+		t.Fatalf("各步预算合计 %v 已够到脚本的 90 秒上限", sum)
+	}
+}
