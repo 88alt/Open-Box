@@ -2,7 +2,7 @@
 //
 // 依据前端 api/openbox.ts 的 OpenboxUpdateStatus / OpenboxUpdateNotes 类型和注释、
 // composables/openboxUpdate.ts 与 OpenboxUpdateCard.vue 的用法、GitHub 官方 REST API 文档的 Releases 一节,
-// 以及 docs/M6.md 第六到第八节(自己定的发布包格式与升级流程),没有参照上游。
+// 以及 internal/release 里定的发布包格式与升级流程。
 //   - 当前状态(版本、内核版本、规则库版本、安装通道、升级进度);
 //   - 检查有没有新版(读仓库的公开发布列表,只认带本架构安装包的发布);
 //   - 取某一版的更新说明;
