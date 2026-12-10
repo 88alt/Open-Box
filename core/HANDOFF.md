@@ -109,7 +109,7 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
 
 产品边界(与对齐无关)
 - 不加激活机制;授权三个方法固定返回「未限制」。
-- 有意不与上游一致、同步时不要改回、也不要补回的(2026-11-23 维护者给出的完整清单;除 A / B / C 外,main 里没有别的自有键,也没有别的有意缺失的键):
+- 有意不与上游一致、同步时不要改回、也不要补回的(2026-11-23 维护者给出的完整清单;除 A~F 外,main 里没有别的自有键,也没有别的有意缺失的键):
   A. 键保留,main 有意不引用:
     - 激活码类、comingSoon 的键;
     - 教程类的键:后端设置页顶部的「使用教程」按钮(YouTube 图标,tutorialButton / tutorialHint / tutorialChecking / tutorialCheckFailed)。main 不放这个按钮,也不做教程视频列表相关的面板与后端;
@@ -132,6 +132,14 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
   E. main 自有功能(上游没有;同步上游时不要当成「多出来的偏差」删掉、覆盖或破坏):
     - 「不进 FakeIP 的域名」(档案 `dns.fakeIpFilter`)与「节点端口」(档案 `nodePorts`)是 main 后加的模块,
       上游 dist 里没有对应界面;同步面板、后端、core 时都要完整保留,具体落点见 backend/HANDOFF.md 的 D 段。
+  F. 虚拟终端卸载清理:uninstall.sh 多一步 `openbox-panel cleanup`(与上游「只差这一处」):
+    - 位置:停面板之后、停内核之前(cleanup 自己会撤 DNS、停内核、拆 netns/veth);限时 90 秒,失败不挡卸载。调用行上方注释写明这是有意例外及原因;
+    - 保留:后端 cleanup 子命令、internal/cleanup 包、vterm 落盘记账(terminal-net / Recover / Guard),不得当死代码删;
+    - 原因:账存在 SQLite,卸载 --purge 删库后 Guard 无从清,残留 netns/veth 再没人知道;
+    - 口径:uninstall.sh 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一处加回去;
+    - 不属于本例外、仍与上游对齐的:内核不自启、不恢复 --file / --version / --force 离线安装;
+    - 核对脚本差异与 A–E 扫描时,uninstall.sh 里 `openbox-panel cleanup` 的命中视为预期;
+    - **【待落地,2026-12-09】** 现状与本条不符:提交 32f445c 已删除 cleanup 子命令与 internal/cleanup 包,uninstall.sh 目前与上游逐字节一致(md5 aaea7ecb…,21895 字节),F 还没做。要做:① 从 `git show 32f445c^` 取回 internal/cleanup 与 main.go 的 cleanup 子命令(dnsReverter / runCleanup);② 提交 07c3cbf 已把 vterm 的命名空间 / veth 命名与固定 MAC 改成对齐上游,恢复后必须核对 cleanup 拆的名字是新名字,否则拆不到;③ uninstall.sh 在「$PANEL_SVC disable」之后、「$CORE_SVC stop」之前插入一行(限时 90 秒、`|| true`);④ 落地后删掉本条「待落地」。
 
 维护者记录
 - (2026-11-23)有意例外整理成 A / B / C 三类(见上),其中 C「业务优选整体不做」此前只在提交说明和第三节里提到,第五节没写;跟随上游同步面板、后端、core 时一律按这份清单取舍,不用再问。

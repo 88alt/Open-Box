@@ -78,14 +78,14 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
 - 本仓库 `core/` 只当使用者调用,改 core 走 `core/HANDOFF.md`。
 - 实现与测试自己维护;上游安装包不必放进 `backend/`。
 
-**遇到拿不准的地方不要停**:按「对齐最新上游」(例外 A/B/C 除外)定结论;反推不出就换方法继续反推
+**遇到拿不准的地方不要停**:按「对齐最新上游」(例外 A~F 除外)定结论;反推不出就换方法继续反推
 (看 dist 的键与结构、跑上游基准面板观察实际行为、真机核对),直到对齐为止。**只有触碰红线才停。**
 
 
 # 四、产品边界(与对齐无关;**各区只有这一处**)
 
 - 不加激活机制;授权三个方法固定返回「未限制」。
-- 有意不与上游一致、同步时不要改回、也不要补回的;除 A / B / C 外,main 里没有别的自有键,也没有别的有意缺失的键:
+- 有意不与上游一致、同步时不要改回、也不要补回的;除 A~F 外,main 里没有别的自有键,也没有别的有意缺失的键:
   A. 键保留,main 有意不引用:
     - 激活码类、comingSoon 的键;
     - 教程类的键:后端设置页顶部的「使用教程」按钮(YouTube 图标,tutorialButton / tutorialHint / tutorialChecking / tutorialCheckFailed)。
@@ -127,6 +127,15 @@ Go 版本:backend 与 core 各自以自己 `go.mod` 写的为准,不强行统一
       sing-box 侧渲染成「入站 + inbound 路由规则」且必须排在全局 `action:sniff` 之后。
     - 六条与上游不一致的语义(维护者已确认,不要「修正」):左右栏一一对应、左栏随订阅实时同步、
       右栏保存后固定不变、失效节点只是不通、端口持久不按序号重算、监听 0.0.0.0 必须设认证。
+
+  F. 虚拟终端卸载清理:uninstall.sh 多一步 `openbox-panel cleanup`(与上游「只差这一处」):
+    - 位置:停面板之后、停内核之前(cleanup 自己会撤 DNS、停内核、拆 netns/veth);限时 90 秒,失败不挡卸载。调用行上方注释写明这是有意例外及原因;
+    - 保留:后端 cleanup 子命令、internal/cleanup 包、vterm 落盘记账(terminal-net / Recover / Guard),不得当死代码删;
+    - 原因:账存在 SQLite,卸载 --purge 删库后 Guard 无从清,残留 netns/veth 再没人知道;
+    - 口径:uninstall.sh 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一处加回去;
+    - 不属于本例外、仍与上游对齐的:内核不自启、不恢复 --file / --version / --force 离线安装;
+    - 核对脚本差异与 A–E 扫描时,uninstall.sh 里 `openbox-panel cleanup` 的命中视为预期;
+    - **【待落地,2026-12-09】** 现状与本条不符:提交 32f445c 已删除 cleanup 子命令与 internal/cleanup 包,uninstall.sh 目前与上游逐字节一致(md5 aaea7ecb…,21895 字节),F 还没做。要做:① 从 `git show 32f445c^` 取回 internal/cleanup 与 main.go 的 cleanup 子命令(dnsReverter / runCleanup);② 提交 07c3cbf 已把 vterm 的命名空间 / veth 命名与固定 MAC 改成对齐上游,恢复后必须核对 cleanup 拆的名字是新名字,否则拆不到;③ uninstall.sh 在「$PANEL_SVC disable」之后、「$CORE_SVC stop」之前插入一行(限时 90 秒、`|| true`);④ 落地后删掉本条「待落地」。
 
 
 # 五、红线(任何情况下都不做)
