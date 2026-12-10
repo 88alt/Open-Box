@@ -343,6 +343,7 @@ func (s *Service) Login(ctx context.Context, in LoginInput, name string, rename 
 		return nil, bad("%s", err.Error())
 	}
 	sess := &loginSession{ID: newLoginID(), URL: site, UserAgent: ua, Username: username}
+	report(ctx, Progress{Stage: "login", Host: hostOf(site)})
 	data, err := s.loginAndFetch(ctx, sess, in.Password)
 	if err != nil {
 		return nil, err

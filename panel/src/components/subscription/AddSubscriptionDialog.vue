@@ -410,6 +410,8 @@
           :loading="previewing"
           :error="previewErrorMessage"
           :preview="preview"
+          :progress="previewProgress"
+          :total-hint="urlCount"
           :overrides="overrides"
           :source="effectiveSource"
           :rename-options="effectiveRenameOptions"
@@ -417,6 +419,7 @@
           @override="handleOverride"
           @reset-overrides="overrides = {}"
           @toggle-disabled="handleToggleDisabled"
+          @retry="runPreviewNow"
         />
       </div>
     </div>
@@ -424,7 +427,14 @@
     <!-- 底栏走 DialogWrapper 的 footer 插槽(和 v0.1.317 一样):弹窗高度封顶在视口的 90%,
          内容多了只滚中间的内容区,标题栏和底栏固定不动,不会再顶到上面的页签 -->
     <template #footer>
-      <div class="flex justify-end gap-2">
+      <div class="flex items-center justify-end gap-2">
+        <!-- 保存时后端逐行推进度:写清「正在抓取 2/3」「正在保存配置」,不然只剩一个转圈 -->
+        <span
+          v-if="saving"
+          class="text-base-content/60 mr-auto truncate text-xs"
+        >
+          {{ saveProgressText }}
+        </span>
         <button
           type="button"
           class="btn btn-sm"
@@ -468,6 +478,7 @@ import type {
   OpenboxSubscriptionPreview,
   OpenboxSubscriptionUrlEntry,
   OpenboxSubscriptionUsage,
+  SubscriptionProgress,
 } from '@/api/openbox'
 import { createSubscription, fetchProfile, loginSubscription, previewSubscription, updateSubscription } from '@/api/openbox'
 import CustomDnsFields from '@/components/common/CustomDnsFields.vue'
@@ -478,6 +489,7 @@ import PasswordInput from '@/components/common/PasswordInput.vue'
 import BandwidthSettingsHelpDialog from '@/components/kernel/BandwidthSettingsHelpDialog.vue'
 import { ChevronDownIcon, PlusIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { debounce } from 'lodash'
+import { subscriptionProgressLabel } from '@/helper/subscriptionProgress'
 import { refreshServiceStatus } from '@/composables/kernelService'
 import { createDnsDraft, dnsDraftError, dnsDraftValue } from '@/helper/customDns'
 import { showNotification } from '@/helper/notification'
@@ -777,7 +789,12 @@ const effectiveRenameOptions = computed<OpenboxRenameOptions>(() => ({
 const preview = ref<OpenboxSubscriptionPreview | null>(null)
 const previewing = ref(false)
 const previewErrorMessage = ref('')
+const previewProgress = ref<SubscriptionProgress | null>(null)
+const saveProgress = ref<SubscriptionProgress | null>(null)
 const saving = ref(false)
+// 多链接抓取时前端知道条数,后端没带 total 也能按它算「第几条 / 共几条」
+const urlCount = computed(() => urlEntries.value.filter(({ url }) => url.trim()).length)
+const saveProgressText = computed(() => subscriptionProgressLabel(t, 'save', saveProgress.value, urlCount.value))
 
 // content (when the paste-mode textarea is non-empty) wins over url — mirrors
 // server/api/subscriptions.mjs's resolveNodes priority, so what's shown in the preview panel is
@@ -839,6 +856,7 @@ const runPreviewNow = async () => {
   const seq = ++previewSeq
   previewing.value = true
   previewErrorMessage.value = ''
+  previewProgress.value = null
 
   try {
     const result = await previewSubscription({
@@ -847,6 +865,10 @@ const runPreviewNow = async () => {
       ...(sourceMode.value !== 'paste' ? { directSubscription: directSubscription.value } : {}),
       ...(sourceMode.value === 'login' ? { directWebsite: directWebsite.value } : {}),
       renameOptions: effectiveRenameOptions.value,
+    }, {
+      onProgress: (progress) => {
+        if (seq === previewSeq) previewProgress.value = progress
+      },
     })
     if (seq !== previewSeq) return
     preview.value = result
@@ -1054,6 +1076,7 @@ const handleSave = async () => {
   }
 
   saving.value = true
+  saveProgress.value = null
 
   try {
     // 规则编辑器里「打了字但没回车」的关键词先收进标签再取快照
@@ -1086,8 +1109,16 @@ const handleSave = async () => {
       ...(sourceMode.value === 'login' ? { directWebsite: directWebsite.value } : {}),
     }
     const res = props.subscription
-      ? await updateSubscription(props.subscription.id, payload)
-      : await createSubscription(payload)
+      ? await updateSubscription(props.subscription.id, payload, {
+          onProgress: (progress) => {
+            saveProgress.value = progress
+          },
+        })
+      : await createSubscription(payload, {
+          onProgress: (progress) => {
+            saveProgress.value = progress
+          },
+        })
     emit('saved')
     isOpen.value = false
     notifySubscriptionSaved(res.changed, 'saved', res.skipped, res.applied)

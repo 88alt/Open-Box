@@ -78,6 +78,7 @@ fi
 3. 前、后端分别对齐;改动以 patch 交付,基于最新 `origin/main`。
 4. 合并后复核:A~F 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一段在 `uninstall.sh` 里)。
 5. **三语取值**:简体、繁中、English 都取同一最新版本 `panel/dist` 里的对应语言包,三者互不相同(v0.1.511:`zh` md5 `1253d4ea`(简体)、`zh-tw` `b0c4e520`(繁体)、`en` `ca559c6c`)。解压时按 `zh-tw-` 优先匹配;用 `${f%%-*}` 这类截断会把 `zh-tw-*.js` 写成 `zh.js` 并覆盖简中,曾因此误判「511 的简中被繁体覆盖」,不要再用那种写法。
+6. **改完 i18n 必须跑闸门**:`python panel/scripts/verify-i18n.py --upstream <解压后的目录>`,退出码 0 才算对齐。它查三语键集一致、占位符逐语言对照上游、空值/重复键、繁简特征反串,并把「已知缺键」放在 `panel/scripts/i18n-pending.txt`——补完一个删一行,清空即完全对齐。
 
 ## 5. 红线
 

@@ -10,17 +10,36 @@
     </div>
 
     <template v-else>
-      <!-- 加载中只留一个转圈(文字给读屏用);格式徽章和地区分组标签上游 v0.1.500 没有 -->
+      <!-- 加载中:有进度就写清「做到哪一步」,单条抓取没有确切百分比,画一条来回走的条 -->
       <template v-if="loading && !preview">
-        <span class="loading loading-spinner loading-xs" />
-        <span class="sr-only">{{ $t('subscriptionPreviewLoading') }}</span>
+        <div class="text-base-content/60 flex flex-col items-center justify-center gap-2 py-6 text-sm">
+          <span class="loading loading-spinner loading-xs" />
+          <span>{{ progressText }}</span>
+          <progress
+            v-if="progressPercent !== null"
+            class="progress progress-primary h-1 w-40"
+            :value="progressPercent"
+            max="100"
+          />
+          <progress
+            v-else
+            class="progress progress-primary h-1 w-40"
+          />
+        </div>
       </template>
 
       <p
         v-if="error"
-        class="border-error/30 bg-error/10 text-error rounded-lg border px-3 py-2 text-sm"
+        class="border-error/30 bg-error/10 text-error flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
       >
-        {{ error }}
+        <span class="min-w-0 flex-1">{{ error }}</span>
+        <button
+          type="button"
+          class="btn btn-ghost btn-xs shrink-0"
+          @click="emit('retry')"
+        >
+          {{ $t('subscriptionPreviewRetry') }}
+        </button>
       </p>
 
       <template v-if="preview && !error">
@@ -231,12 +250,13 @@
 </template>
 
 <script setup lang="ts">
-import type { OpenboxLatencyResult, OpenboxRenameOptions, OpenboxSubscriptionNodeDns, OpenboxSubscriptionPreview, OpenboxSubscriptionUrlEntry, OpenboxSkippedNode } from '@/api/openbox'
+import type { OpenboxLatencyResult, OpenboxRenameOptions, OpenboxSubscriptionNodeDns, OpenboxSubscriptionPreview, OpenboxSubscriptionUrlEntry, OpenboxSkippedNode, SubscriptionProgress } from '@/api/openbox'
 import { shareSubscriptionNode, testNodeLatency } from '@/api/openbox'
 import SubscriptionNodeShareDialog from '@/components/subscription/SubscriptionNodeShareDialog.vue'
 import { getColorForLatency } from '@/helper'
 import { latencyReasonText } from '@/helper/latencyReason'
 import { showNotification } from '@/helper/notification'
+import { subscriptionProgressLabel, subscriptionProgressPercent } from '@/helper/subscriptionProgress'
 import {
   ArrowRightIcon,
   ArrowUturnLeftIcon,
@@ -259,12 +279,17 @@ const props = defineProps<{
   renameOptions?: OpenboxRenameOptions
   // 这份订阅的节点域名专用解析;测速要按同样的解析重新拉订阅
   nodeDns?: OpenboxSubscriptionNodeDns | null
+  // 正在进行的预览进度(ndjson 推回来的那一行);没有就是老后端,退回只转圈
+  progress?: SubscriptionProgress | null
+  // 多链接时后端不一定带 total,拿表单里的链接条数兜底
+  totalHint?: number
 }>()
 
 const emit = defineEmits<{
   override: [{ originalTag: string; newTag: string }]
   resetOverrides: []
   toggleDisabled: [{ originalTag: string; disabled: boolean }]
+  retry: []
 }>()
 
 // 机场给的节点倍率(登录来源才有),按原名对齐
@@ -273,6 +298,8 @@ const rateMap = computed(() => new Map((props.preview?.nodes || []).map((node) =
 const overrideCount = computed(() => Object.keys(props.overrides || {}).length)
 
 const { t } = useI18n()
+const progressText = computed(() => subscriptionProgressLabel(t, 'preview', props.progress, props.totalHint))
+const progressPercent = computed(() => subscriptionProgressPercent(props.progress, props.totalHint))
 // 跳过的条目按原因写:插件内核没有 / 字段不合法 / 类型不认识
 const skippedText = (item: OpenboxSkippedNode) => {
   if (item.reason === 'unsupported-plugin') return t('subscriptionSkippedPlugin', { name: item.name, plugin: item.detail || '' })

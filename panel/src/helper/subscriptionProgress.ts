@@ -1,0 +1,110 @@
+// 订阅导入进度的文案与百分比。
+//
+// 后端(或上游)用 ndjson 逐行推 `{progress:{stage,host,total,completed,failed,nodes,method}}`,
+// 阶段顺序:login → bridge → fetching → parsing → vetting → saving → applying。
+// 这里把「阶段 + 第几条 / 共几条」翻译成一句人话,并给出进度条该走多长。
+// 文案全部来自语言包,键名与上游 v0.1.511 一致(subscriptionProgress*)。
+import type { SubscriptionProgress } from '@/api/openbox'
+
+// kind 决定「单条抓取」这一步用哪组词:
+//   preview = 正在检测订阅…   save = 正在拉取订阅…   login = 正在登录…   direct = 正在保存直连设置…
+export type ProgressKind = 'preview' | 'save' | 'login' | 'direct'
+
+const defaultKey = (kind: ProgressKind): string => {
+  switch (kind) {
+    case 'login':
+      return 'subscriptionProgressLogin'
+    case 'direct':
+      return 'subscriptionProgressSavingDirect'
+    case 'save':
+      return 'subscriptionProgressSaving'
+    default:
+      return 'subscriptionProgressPreviewSingle'
+  }
+}
+
+export const subscriptionProgressLabel = (
+  t: (key: string, params?: Record<string, unknown>) => string,
+  kind: ProgressKind,
+  progress: SubscriptionProgress | null | undefined,
+  totalHint = 0,
+): string => {
+  if (!progress) return t(defaultKey(kind))
+  const host = progress.host || ''
+  const withHost = (key: string) => (host ? `${t(key, { host })}` : t(key))
+
+  switch (progress.stage) {
+    case 'login':
+      return withHost(host ? 'subscriptionProgressLoginHost' : 'subscriptionProgressLogin')
+    case 'bridge':
+      return withHost(host ? 'subscriptionProgressBridgeHost' : 'subscriptionProgressBridge')
+    case 'fetching': {
+      const total = progress.total && progress.total > 1 ? progress.total : totalHint
+      if (total > 1) {
+        const params = {
+          completed: String(progress.completed ?? 0),
+          total: String(total),
+          failed: String(progress.failed ?? 0),
+        }
+        const failed = (progress.failed ?? 0) > 0
+        const key =
+          kind === 'preview'
+            ? failed
+              ? 'subscriptionProgressPreviewFetchingFailed'
+              : 'subscriptionProgressPreviewFetching'
+            : failed
+              ? 'subscriptionProgressSaveFetchingFailed'
+              : 'subscriptionProgressSaveFetching'
+        const label = t(key, params)
+        return host ? `${label} · ${host}` : label
+      }
+      if (progress.method === 'proxy') {
+        return host ? t('subscriptionProgressFetchingProxyHost', { host }) : t('subscriptionProgressFetchingProxy')
+      }
+      if (progress.method === 'curl') {
+        return host ? t('subscriptionProgressFetchingCurlHost', { host }) : t('subscriptionProgressFetchingCurl')
+      }
+      if (kind === 'preview') {
+        return host ? t('subscriptionProgressPreviewSingleHost', { host }) : t('subscriptionProgressPreviewSingle')
+      }
+      return host ? t('subscriptionProgressSaveSingleHost', { host }) : t('subscriptionProgressSaveSingle')
+    }
+    case 'parsing':
+      return t('subscriptionProgressParsing')
+    case 'vetting':
+      return progress.nodes
+        ? t('subscriptionProgressVettingCount', { count: String(progress.nodes) })
+        : t('subscriptionProgressVetting')
+    case 'saving':
+      return t(kind === 'direct' ? 'subscriptionProgressSavingDirect' : 'subscriptionProgressSaving')
+    case 'applying':
+      return t('subscriptionProgressApplying')
+    default:
+      return t(defaultKey(kind))
+  }
+}
+
+// 只有多链接抓取、以及后半段固定阶段有确切的百分比;单条抓取是「不确定进度」,返回 null,
+// 界面画一条来回走的进度条(与上游一致)。
+export const subscriptionProgressPercent = (
+  progress: SubscriptionProgress | null | undefined,
+  totalHint = 0,
+): number | null => {
+  if (!progress) return null
+  const total = progress.total && progress.total > 1 ? progress.total : totalHint
+  switch (progress.stage) {
+    case 'fetching':
+      if (total > 1) return Math.min(85, Math.round(((progress.completed ?? 0) / total) * 85))
+      return null
+    case 'parsing':
+      return 88
+    case 'vetting':
+      return 92
+    case 'saving':
+      return 96
+    case 'applying':
+      return 98
+    default:
+      return null
+  }
+}

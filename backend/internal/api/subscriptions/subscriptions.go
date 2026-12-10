@@ -3,12 +3,10 @@ package subscriptions
 
 import (
 	"context"
-	"errors"
 	"net/http"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
-	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
 )
 
@@ -274,27 +272,8 @@ func parse(w http.ResponseWriter, raw map[string]any) (subs.Input, subs.Source, 
 }
 
 func (h *handlers) fail(w http.ResponseWriter, err error, what string) {
-	var ie *subs.InputError
-	switch {
-	case errors.As(err, &ie):
-		httpx.Error(w, http.StatusBadRequest, ie.Msg)
-	case errors.Is(err, subs.ErrNotFound):
-		httpx.Error(w, http.StatusNotFound, err.Error())
-	// 登录来源的错误(站点那边的问题、凭据失效、loginId 不认)一律 400,对齐上游
-	// panel/server/index.mjs 里 /login、/preview 的 catch(p.status(400))。
-	case subs.IsLoginError(err):
-		httpx.Error(w, http.StatusBadRequest, err.Error())
-	case errors.Is(err, sub.ErrEmpty), errors.Is(err, sub.ErrNoNodes), errors.Is(err, sub.ErrUnrecognized), errors.Is(err, sub.ErrClashInvalid):
-		httpx.Error(w, http.StatusBadRequest, err.Error())
-	default:
-		// 拉取失败(连不上、HTTP 非 2xx、超时)等:来自订阅服务器,用 502 区别于本机错误
-		var fe *sub.FetchError
-		if errors.As(err, &fe) {
-			httpx.Error(w, http.StatusBadGateway, err.Error())
-			return
-		}
-		httpx.Error(w, http.StatusInternalServerError, what+": "+err.Error())
-	}
+	code, msg := errStatus(err, what)
+	httpx.Error(w, code, msg)
 }
 
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
@@ -344,12 +323,22 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.s.Create(r.Context(), in)
-	if err != nil {
-		h.fail(w, err, "保存订阅失败")
+	if !acceptsNDJSON(r) {
+		res, err := h.s.Create(r.Context(), in)
+		if err != nil {
+			h.fail(w, err, "保存订阅失败")
+			return
+		}
+		httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
 		return
 	}
-	httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
+	st := newStream(w)
+	res, err := h.s.Create(subs.WithProgress(r.Context(), st.progress), in)
+	if err != nil {
+		st.fail(err, "保存订阅失败")
+		return
+	}
+	st.result(h.withApplied(r.Context(), res))
 }
 
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
@@ -366,12 +355,22 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 	if in.Name != nil {
 		name = *in.Name
 	}
-	res, err := h.s.Preview(r.Context(), src, name, in.Rename)
-	if err != nil {
-		h.fail(w, err, "预览订阅失败")
+	if !acceptsNDJSON(r) {
+		res, err := h.s.Preview(r.Context(), src, name, in.Rename)
+		if err != nil {
+			h.fail(w, err, "预览订阅失败")
+			return
+		}
+		httpx.JSON(w, http.StatusOK, res)
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	st := newStream(w)
+	res, err := h.s.Preview(subs.WithProgress(r.Context(), st.progress), src, name, in.Rename)
+	if err != nil {
+		st.fail(err, "预览订阅失败")
+		return
+	}
+	st.result(res)
 }
 
 // login 登录来源:用机场账号(Xboard / V2Board)登录,返回预览 + loginId + 账号信息。
@@ -410,12 +409,22 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "renameOptions 必须是对象")
 		return
 	}
-	res, err := h.s.Login(r.Context(), in, name, rename)
-	if err != nil {
-		h.fail(w, err, "登录订阅失败")
+	if !acceptsNDJSON(r) {
+		res, err := h.s.Login(r.Context(), in, name, rename)
+		if err != nil {
+			h.fail(w, err, "登录订阅失败")
+			return
+		}
+		httpx.JSON(w, http.StatusOK, res)
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	st := newStream(w)
+	res, err := h.s.Login(subs.WithProgress(r.Context(), st.progress), in, name, rename)
+	if err != nil {
+		st.fail(err, "登录订阅失败")
+		return
+	}
+	st.result(res)
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
@@ -428,12 +437,22 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	res, err := h.s.Update(r.Context(), r.PathValue("id"), in)
-	if err != nil {
-		h.fail(w, err, "修改订阅失败")
+	if !acceptsNDJSON(r) {
+		res, err := h.s.Update(r.Context(), r.PathValue("id"), in)
+		if err != nil {
+			h.fail(w, err, "修改订阅失败")
+			return
+		}
+		httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
 		return
 	}
-	httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
+	st := newStream(w)
+	res, err := h.s.Update(subs.WithProgress(r.Context(), st.progress), r.PathValue("id"), in)
+	if err != nil {
+		st.fail(err, "修改订阅失败")
+		return
+	}
+	st.result(h.withApplied(r.Context(), res))
 }
 
 func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {

@@ -244,13 +244,16 @@ func normalizeSource(s Source) (*resolved, error) {
 // load 拉取 / 解析原始节点(改名之前)。
 func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usage, error) {
 	if r.content != "" {
+		report(ctx, Progress{Stage: "parsing"})
 		res, err := sub.Parse([]byte(r.content))
 		return res, nil, err
 	}
 	merged := &sub.Result{Nodes: []sub.Node{}, Skipped: []sub.Skipped{}}
 	var usage *sub.Usage
 	var formats []string
+	total := len(r.urls)
 	for i, u := range r.urls {
+		report(ctx, Progress{Stage: "fetching", Host: hostOf(u), Total: total, Completed: i})
 		f, err := s.fetch(ctx, u, r.ua)
 		if err != nil {
 			if len(r.urls) > 1 {
@@ -274,11 +277,13 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 		for _, h := range res.DNSHints {
 			merged.DNSHints = appendUnique(merged.DNSHints, h)
 		}
+		report(ctx, Progress{Stage: "fetching", Host: hostOf(u), Total: total, Completed: i + 1})
 	}
 	merged.Format = strings.Join(formats, "+")
 	if len(merged.Nodes) == 0 {
 		return nil, nil, sub.ErrNoNodes
 	}
+	report(ctx, Progress{Stage: "parsing"})
 	return merged, usage, nil
 }
 
@@ -525,6 +530,9 @@ func summaries(nodes []sub.Node) []NodeSummary {
 
 // Preview 不落盘:拉取 → 解析 → 改名过滤,与已有订阅的节点重名也按保存时的规则处理。
 func (s *Service) Preview(ctx context.Context, src Source, name string, rename map[string]any) (*Preview, error) {
+	if src.LoginID != "" {
+		report(ctx, Progress{Stage: "login", Host: hostOf(src.URL)})
+	}
 	r, err := s.resolveSource(ctx, src)
 	if err != nil {
 		return nil, err
@@ -538,6 +546,7 @@ func (s *Service) Preview(ctx context.Context, src Source, name string, rename m
 		return nil, err
 	}
 	ap := apply(res.Nodes, parseRenameOpts(rename), name, takenTags(recs, nodes, ""))
+	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	return &Preview{
 		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: nonNilSkipped(res.Skipped),
 		Excluded: names(ap.Excluded), Disabled: names(ap.Disabled), Preview: ap.Preview,
@@ -757,6 +766,9 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.UserAgent != nil {
 		src.UserAgent = *in.UserAgent
 	}
+	if src.LoginID != "" {
+		report(ctx, Progress{Stage: "login", Host: hostOf(src.URL)})
+	}
 	r, err := s.resolveSource(ctx, src)
 	if err != nil {
 		return nil, err
@@ -784,6 +796,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if len(ap.Nodes) == 0 {
 		return nil, bad("过滤和禁用之后没有剩下可导入的节点")
 	}
+	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	ts := s.now().UnixMilli()
 	rec := Record{
 		ID: newID(), Name: name, Enabled: true, Format: res.Format, NodeCount: len(ap.Nodes),
@@ -801,9 +814,11 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	rec.setSource(r)
 	nodes[rec.ID] = ap.Nodes
 	recs = append(recs, rec)
+	report(ctx, Progress{Stage: "saving"})
 	if err := s.persist(recs, nodes); err != nil {
 		return nil, err
 	}
+	report(ctx, Progress{Stage: "applying"})
 	return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: rec.NodeCount, Skipped: nonNilSkipped(res.Skipped), Changed: rec.Enabled}, nil
 }
 
@@ -1014,9 +1029,11 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*SaveResult,
 	rec.UpdatedAt = s.now().UnixMilli()
 	recs[i] = rec
 	nodes[id] = after
+	report(ctx, Progress{Stage: "saving"})
 	if err := s.persist(recs, nodes); err != nil {
 		return nil, err
 	}
+	report(ctx, Progress{Stage: "applying"})
 	// 直连开关、启用的链接主机变了,生成的配置就变了(即使节点没变)
 	changed := rec.Enabled != wasEnabled || (rec.Enabled && (!reflect.DeepEqual(before, after) || rec.directKey() != wasDirect))
 	return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: rec.NodeCount, Skipped: nonNilSkipped(rec.Skipped), Changed: changed}, nil
@@ -1047,6 +1064,7 @@ func (s *Service) rebuild(ctx context.Context, rec *Record, recs []Record, nodes
 	src := rec.source()
 	// 登录来源:订阅地址每次都向站点重新要(token 会变),不能只用记录里的快照。
 	if id := rec.loginIDOf(); id != "" {
+		report(ctx, Progress{Stage: "login"})
 		r, err := s.loginResolved(ctx, id)
 		if err != nil {
 			return nil, err
@@ -1063,6 +1081,7 @@ func (s *Service) rebuild(ctx context.Context, rec *Record, recs []Record, nodes
 	if len(ap.Nodes) == 0 {
 		return nil, bad("过滤和禁用之后没有剩下可导入的节点")
 	}
+	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	rec.Format = res.Format
 	rec.NodeCount = len(ap.Nodes)
 	rec.Skipped = res.Skipped
@@ -1102,9 +1121,11 @@ func (s *Service) Refresh(ctx context.Context, id string, rename map[string]any)
 	rec.UpdatedAt = s.now().UnixMilli()
 	recs[i] = rec
 	nodes[id] = after
+	report(ctx, Progress{Stage: "saving"})
 	if err := s.persist(recs, nodes); err != nil {
 		return nil, err
 	}
+	report(ctx, Progress{Stage: "applying"})
 	return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: rec.NodeCount, Skipped: nonNilSkipped(rec.Skipped),
 		Changed: rec.Enabled && !reflect.DeepEqual(before, after)}, nil
 }
