@@ -48,7 +48,7 @@ MISSING_PREFIXES = (
 EMPTY_OK = {"chainProxyEmptyHintSuffix"}
 # 例外 E:main 独有,上游没有。
 EXTRA_PREFIXES = ("dnsFakeIpFilter", "nodePort")
-# 例外 B:值有意不同。
+# 例外 B:值有意不同——两处「不显示安格超市」把句子改短了,见 ALIGNMENT 第 3 节 B。
 VALUE_DIFF_OK = {"chainProxyEmptyHint", "subscriptionEmptyHint"}
 
 # 语言特征字:用来抓「简中包被繁体覆盖」这类事故。

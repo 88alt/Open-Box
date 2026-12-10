@@ -58,6 +58,15 @@
    `qualityBandwidthUnmeasured`、`trafficHourSelected`。上游卡片同位置用的是 `qualityExpand` / `qualityCollapse`(带 `{name}`,
    是「展开/收起某个分组」而不是整卡「显示全部」),未测带宽处返回 `undefined` 不显示文案。这个方向受 dist 短名映射影响、
    本不可采信,但这 4 个键在上游语言包里仍存在却无人引用,大概率是 500 时代留下的旧写法;要改得先对上游界面逐处确认语义,别顺手替换。
+   **2026-12-10 晚复核更正**(维护者独立核对 511 dist 后指出,数字以此为准):键集差 **64** = C 49 + D 14 + G 1,
+   A 类(activation / comingSoon / tutorial)的键 main 都保留着,**不算缺**;main 多出 **97** 全属 E(`dnsFakeIpFilter*` / `nodePort*`)。
+   引用差 **69** = A 19 + B 3 + C 32 + D 14 + G 1,**非例外 0**;B 的 3 个是 `marketName`、`subscriptionEmptyHintSuffix`、
+   `chainProxyEmptyHintSuffix`。值差异 **2**(`chainProxyEmptyHint`、`subscriptionEmptyHint`),不是「零差异」,
+   其余共用键逐字一致。`cmp-upstream-refs.py` 已改成按 A~G 打标签并单独打印「非例外 N 个」:上一版把 D 标成 `[例外C]`、
+   A 类完全不标,人工照抄标签才把 A 算进缺键、把 C 数成 46、漏掉 D。
+   **订阅空状态留在例外 B**(2026-12-10 定,不改回上游):与链式代理、概览顶栏同属「不显示安格超市」一条政策;
+   改回要恢复 `MarketLink.vue`、`constant/market.ts` 与两页引用,并把第三方商店链接塞回空状态、句子变长;
+   留着只需文档一条 + 白名单一项,且随时可逆。
 
 2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),

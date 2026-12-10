@@ -33,7 +33,8 @@ A~G 均为「与上游对齐」的例外,**优先于对齐规则**:同步上游�
 ### B. 键保留,但 main 的显示或代码有意不同
 - 链式代理空状态:不显示「安格超市」链接。上游的「没有住宅 IP？去 安格超市 买一个」在 main 是「还没有链式代理。」(键 `chainProxyEmptyHint`);`ChainProxyManager.vue` 若出现 `chainProxyEmptyHintSuffix` 或该链接,删掉这处引用,**键保留**。
   现状:`chainProxyEmptyHintSuffix` 三语都在、取值照上游(`en` 是空串、`zh` 买一个、`zh-tw` 買一個),但没有任何组件引用它。它的 `en` 就是空串,所以 `verify-i18n.py` 用 `EMPTY_OK` 只对它放行空值检查,别的键仍不许空。
-- 订阅空状态:同上,不显示「安格超市」链接。订阅管理页与代理页「订阅」标签的空状态统一为「还没有订阅。」/「還沒有訂閱。」/「No subscriptions yet.」(键 `subscriptionEmptyHint`);`subscriptionEmptyHintSuffix` 保留但不再引用。`MarketLink.vue` 与 `constant/market.ts` 已删除,`marketName` 键保留但不引用;同步上游时这几个文件或引用若又回来,删掉。
+- 订阅空状态:与上一条同源,也是「不显示安格超市」。订阅管理页与代理页「订阅」标签的空状态统一为「还没有订阅。」/「還沒有訂閱。」/「No subscriptions yet.」(键 `subscriptionEmptyHint`);`subscriptionEmptyHintSuffix` 保留但不再引用。`MarketLink.vue` 与 `constant/market.ts` 已删除,`marketName` 键保留但不引用;同步上游时这几个文件或引用若又回来,删掉。
+  核对口径:上游引用而 main 不引用 `marketName` / `subscriptionEmptyHintSuffix` 属 B 类预期,`cmp-upstream-refs.py` 会打 `[例外B]`;`subscriptionEmptyHint` 的取值差异也已登记在 `verify-i18n.py` 的 `VALUE_DIFF_OK`。
 - 概览页顶部文案:「机场、VPS 安格超市 | 原生住宅 IP TOPIP」不显示,改为「Open-Box <本机安装版本>」,与后端设置内核卡片标题的版本号一致(不查线上发布,不带 Latest 字样);「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」不显示,改为当前运行内核的版本号,与内核卡片完全一致(`sing-box-<版本>` / `mihomo-<版本>`,两处共用 `panel/src/helper/kernelVersionText.ts`),切换内核后跟着变。
   后端侧:`overview-links` 有意不做;`internal/api/activation` 的 `defaults.left` / `defaults.right` 给这两个值。
 

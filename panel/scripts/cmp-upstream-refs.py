@@ -20,16 +20,26 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDE_PREFIX = (
-    "businessOverview",
-    "businessPreference",
-    "businessSettingsHelp",
-    "businessReliabilityHalfLife",
-    "businessPerformanceTtl",
-    "bandwidthHelpCurrentBusiness",
-    # 客户端下载卡:main 有意整张移除,上游的 clientDownload* 键不再需要
-    "clientDownload",
+# 例外 A~G 里「上游引用、main 有意不引用」的键。标签必须写准:2026-12-10 自查时
+# 脚本把 clientDownload 也标成「例外C」、A 类的 activation/tutorial 干脆不标,
+# 结果人工照抄标签,把 A 算进「缺键」、把 C 数成 46、D 漏掉。分类错了比不分类更坏。
+REF_EXCEPTIONS = (
+    ("A", ("activation", "comingSoon", "tutorial", "marketPromo", "aiRelayLabel", "aiRelaySubscription", "aiRelayOnDemand")),
+    ("B", ("marketName", "subscriptionEmptyHintSuffix", "chainProxyEmptyHintSuffix")),
+    ("C", ("businessOverview", "businessPreference", "businessSettingsHelp",
+           "businessReliabilityHalfLife", "businessPerformanceTtl", "bandwidthHelpCurrentBusiness")),
+    ("D", ("clientDownload",)),
+    ("G", ("customDnsAdd",)),
 )
+
+
+def exception_tag(key: str) -> str:
+    """键若属于某条例外,返回「例外X」;不属任何例外返回空串。"""
+    for name, prefixes in REF_EXCEPTIONS:
+        if key.startswith(prefixes):
+            return f" [例外{name}]"
+    return ""
+
 
 spec = importlib.util.spec_from_file_location("cmp_i18n", ROOT / "scripts" / "cmp-upstream-i18n.py")
 cmp_i18n = importlib.util.module_from_spec(spec)
@@ -89,8 +99,9 @@ def main() -> None:
     extra_ref = [k for k in keys if loc[k] and not up[k]]
     print(f"\n上游引用、main 没引用({len(missing_ref)}):")
     for k in missing_ref:
-        tag = " [例外C]" if k.startswith(EXCLUDE_PREFIX) else ""
-        print(f"  {k} (上游 {up[k]} 次){tag}")
+        print(f"  {k} (上游 {up[k]} 次){exception_tag(k)}")
+    gaps = [k for k in missing_ref if not exception_tag(k)]
+    print(f"  其中非例外 {len(gaps)} 个" + (f":{gaps}" if gaps else "(应为空)"))
     print(f"\nmain 引用、上游没引用({len(extra_ref)}):")
     for k in extra_ref:
         print(f"  {k} (main {loc[k]} 次)")
