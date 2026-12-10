@@ -530,6 +530,17 @@
                 :placeholder="$t(placeholderKey(rule.type))"
                 @change="splitRule(rules.findIndex((r) => r.key === rule.key))"
               />
+              <!-- 格式化:粘贴整条 URL 或带路径的域名,点一下按类型削成域名 / 后缀 / 关键词 -->
+              <button
+                v-if="canFormatRule(rule.type)"
+                type="button"
+                data-rule-format
+                class="btn btn-ghost btn-xs shrink-0"
+                @mousedown.prevent
+                @click="formatRuleRow(rule)"
+              >
+                {{ $t('routingPolicyRuleFormat') }}
+              </button>
             </div>
             <!-- 备注:给这一行写一句说明,存在这一行自己身上 -->
             <input
@@ -653,6 +664,7 @@ import GeoRuleValue from '@/components/routing/GeoRuleValue.vue'
 import RuleUrlValue from '@/components/routing/RuleUrlValue.vue'
 import { showNotification } from '@/helper/notification'
 import { isInvalidOutboundName } from '@/helper/outboundName'
+import { canFormatRule, formatRuleTags } from '@/helper/ruleFormat'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import { Bars3Icon, PencilSquareIcon, PlusIcon, PowerIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch } from 'vue'
@@ -1167,6 +1179,13 @@ const TAG_INPUT_TYPES: RuleType[] = ['domainSuffix', 'domain', 'domainKeyword', 
 const splitTagsOf = (value: string) =>
   value.split(SPLIT_PATTERN).map((x) => x.trim()).filter(Boolean)
 const SPLITTABLE = new Set<RuleType>(['domainSuffix', 'domain', 'domainKeyword', 'ipCidr'])
+// 「格式化」:把这一行里的每个值按类型削一遍(URL → 域名、co.uk 不被削成 co.uk、去重)。
+// 只对 domain / domainSuffix / domainKeyword 三种出现(上游同款,其余类型没有可削的)。
+const formatRuleRow = (row: { type: RuleType; value: string }) => {
+  const formatted = formatRuleTags(row.type, splitTagsOf(row.value))
+  if (!formatted.length) return
+  row.value = formatted.join(',')
+}
 const splitRule = (index: number) => {
   const row = rules.value[index]
   if (!row || !SPLITTABLE.has(row.type)) return

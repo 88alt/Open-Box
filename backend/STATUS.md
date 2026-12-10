@@ -21,15 +21,15 @@
 
 ## 待办(按顺序做)
 
-1. **对齐 v0.1.511 的剩余 28 键**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考)。
+1. **对齐 v0.1.511 的剩余 26 键**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考)。
    依据:462 2230 键、500 2420 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*`;`uptimeUnderMinute` 在 462 与 500 都有、511 删除;500→511 新增 96 键、改写 10 条长文案(评分公式、订阅登录提示等)。
    已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(511 已删)。
    已对齐(2026-12-10 晚):22 个 `subscriptionProgress*` + `subscriptionPreviewRetry`。后端在 `POST /subscriptions`、`/preview`、`/login`、`PATCH /{id}` 上按 `Accept: application/x-ndjson` 逐行回 `{progress}` / `{result}` / `{error}`,阶段 `login → fetching → parsing → vetting → saving → applying`;前端 `requestNdjson` 在 content-type 不是 ndjson 时回落 `json()`,老后端照样能用。
    **文案已改、代码未改**:`bwDrop` 仍是 6·(1.5ⁿ−1)(3 / 7.5 / 14.25 / 24.375 / 30);511 文案是首次 6 分、有效权重 2 时 18 分,对应 6·(2ⁿ−1)(封顶值未在文案里出现,按 30 推)。改代码要连 `nodequality` 的测试一起,否则面板说明与选路结果不符。
-   剩余 28 键(节点标签 25、单点 3)都必须**连配套代码一起做**,只补键会变成死键且与上游引用不一致:
+   剩余 26 键(节点标签 25、单点 1)都必须**连配套代码一起做**,只补键会变成死键且与上游引用不一致:
    - **节点标签 25 键**:`nodeTip*` 9 + `nodeUnlock*` 16。其中 6 个 tab 键里 4 个是**改名**(`nodeTipTabLatency/Bandwidth/Info/Risk` ↔ 现在用的 `nodeTipLatency` / `nodeTipBandwidth` / `nodeInfo` / `nodeRiskAssessment`,文案也不同),另 2 个是新 tab(score / unlock)。落点 `NodeLatencyTip.vue`;`LatencyTag.vue` 的评分刷新入口按上游改。
      解锁检测后端没有,**但不必从零猜**:上游调 `POST /api/openbox/node-info/{节点}/unlock`、请求体 `{refresh}`、返回 6 个流媒体与 6 个 AI 服务的状态,状态取值 `yes / originals / restricted / banned / no / failed`,detail 里再分 `full / rate_limit / vpn / timeout`;来源字段写的是 `MediaUnlockTest`。
-   - **单点 3 键**:`customDnsAdd` / `iconIgoutuOnlineResults` / `routingPolicyRuleFormat`。`customDnsAdd` 不是改名:上游是「一条规则下挂多条上游服务器」的列表(`CustomDnsList` 在链式代理 / 客户端路由 / 设置 / 订阅四处复用),main 弹窗里只有一条 `CustomDnsFields`,要补列表。另两个是补界面(在线结果标题、路由规则格式化按钮)。
+   - **单点 1 键**:`customDnsAdd`。`customDnsAdd` 不是改名:上游是「一条规则下挂多条上游服务器」的列表(`CustomDnsList` 在链式代理 / 客户端路由 / 设置 / 订阅四处复用),main 弹窗里只有一条 `CustomDnsFields`,要补列表。(另两个 `iconIgoutuOnlineResults` / `routingPolicyRuleFormat` 已在 2026-12-10 晚随界面补上。)
    - **顺带**:`nodeScoreRefresh*` 6 键 main 语言包里已有、代码里没有引用,属死键;其中只有 `nodeScoreRefresh` 是刷新按钮的 aria-label,另外 5 个是 Toast,做节点标签时一起接上。
    
 2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):

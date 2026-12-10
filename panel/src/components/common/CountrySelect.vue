@@ -53,6 +53,7 @@
             :key="tab.key"
             role="tab"
             :class="['tab flex-1', category === tab.key && 'tab-active']"
+            :aria-label="tab.key === 'igoutu' ? $t('iconIgoutuAllOnlineHeader') : tab.key === 'iconify' ? $t('iconIconifyAllOnlineHeader') : undefined"
             @click.stop="category = tab.key"
           >
             {{ $t(tab.labelKey) }}
@@ -107,9 +108,10 @@
               </li>
             </template>
 
-            <!-- 在线结果:标题 + 命中总数 -->
+            <!-- 在线结果:标题 + 命中总数。标题用通用的「在线结果」,页签上再用带库名的
+                 完整说法(igoutu 在线结果 / iconify 在线结果)给读屏 -->
             <li class="text-base-content/45 flex items-center gap-1.5 px-2 pt-1.5 pb-0.5 text-[11px]">
-              <span class="truncate">{{ online ? $t(onlineHeaderKey) : '' }}</span>
+              <span class="truncate">{{ online ? $t('iconIgoutuOnlineResults') : '' }}</span>
               <span
                 v-if="searched && !searching && !searchError && resultTotal > 0"
                 class="ml-auto shrink-0"
@@ -383,7 +385,6 @@ const searchPlaceholder = computed(() => {
   if (category.value === 'iconify') return t('iconIconifySearchPlaceholder')
   return t('subscriptionRenameCountrySearch')
 })
-const onlineHeaderKey = computed(() => (keywordKey.value === 'iconify' ? 'iconIconifyAllOnlineHeader' : 'iconIgoutuAllOnlineHeader'))
 const searchingKey = computed(() => (keywordKey.value === 'iconify' ? 'iconIconifySearching' : 'iconIgoutuSearching'))
 const searchFailedKey = computed(() =>
   keywordKey.value === 'iconify' ? 'iconIconifySearchFailed' : 'iconIgoutuSearchFailed',
