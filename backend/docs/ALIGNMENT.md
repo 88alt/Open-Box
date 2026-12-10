@@ -56,12 +56,20 @@
 - 三语里另有一批自研键(`dnsFakeIpFilter*`、节点端口相关等),上游没有,保留。
 
 ### F. 虚拟终端卸载清理:`uninstall.sh` 多一步 `openbox-panel cleanup`
-- 位置:停面板之后、停内核之前(cleanup 自己会撤 DNS、停内核、拆 netns/veth);限时 90 秒,失败不挡卸载。调用行上方注释写明这是有意例外及原因。
-- 保留:后端 `cleanup` 子命令、`internal/cleanup` 包、vterm 落盘记账(`terminal-net` / Recover / Guard),不得当死代码删。
-- 原因:账存在 SQLite,卸载 `--purge` 删库后 Guard 无从清,残留 netns/veth 再没人知道。
-- 口径:`uninstall.sh` 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一处加回去。核对脚本差异时,该行的命中视为预期。
-- 不属于本例外、仍与上游对齐的:内核不自启、不恢复 `--file` / `--version` / `--force` 离线安装。
-- 落地进度见 `backend/STATUS.md`。
+- 位置:停面板之后、停内核之前,即在 `if [ -x "$CORE_SVC" ]` 这一段之前插入下面这段。cleanup 依次撤 DNS 接管、停内核、拆 netns `openbox-probe` / veth `obprobe0`、`obprobe1`;**拆终端无论前两步成败、无论是否被 timeout 杀掉都要执行**——它排在最容易失败的 DNS 之后,跳过它就正好留下这条例外要消灭的东西。上方注释写明这是有意例外及原因。
+- 没有 `timeout` 命令时不限时(cleanup 内部有自己的预算);失败只 warn,不中止卸载。
+```sh
+if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 90 "$INSTALL_ROOT/bin/openbox-panel" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" || warn "openbox-panel cleanup 没跑成(退出码 $?),继续卸载"
+  else
+    "$INSTALL_ROOT/bin/openbox-panel" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" || warn "openbox-panel cleanup 没跑成(退出码 $?),继续卸载"
+  fi
+fi
+```
+- 保留:`cleanup` 子命令、`internal/cleanup` 包、vterm 的落盘记账(`terminal-net`)与 `Recover` / `Guard`(运行时链,不属 cleanup),不得当死代码删。
+- 原因:面板 init 没设 `term_timeout`,procd 5 秒就 SIGKILL,后端退出时来不及拆,会留下 netns `openbox-probe` 和 veth `obprobe0`(重启前一直在)。账存在 SQLite,`--purge` 删库后账也没了,`Guard` 无从清。
+- 口径:`uninstall.sh` 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一段加回去;核对脚本差异时,该段的命中视为预期。
 
 ## 4. 跟进上游的流程
 

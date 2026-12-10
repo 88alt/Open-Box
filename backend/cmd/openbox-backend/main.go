@@ -66,6 +66,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/auth"
 	"github.com/timeflysoon/Open-Box/backend/internal/backup"
 	"github.com/timeflysoon/Open-Box/backend/internal/bandwidth"
+	"github.com/timeflysoon/Open-Box/backend/internal/cleanup"
 	"github.com/timeflysoon/Open-Box/backend/internal/clientapp"
 	"github.com/timeflysoon/Open-Box/backend/internal/clientbuild"
 	"github.com/timeflysoon/Open-Box/backend/internal/conntrack"
@@ -174,6 +175,12 @@ func run(args []string) int {
 	// 它不读配置、不碰数据目录,只发一次探测、打一份 JSON。
 	if len(args) >= 1 && args[0] == "ns-probe" {
 		return nsprobe.Main(args[1:], os.Stdout, os.Stderr)
+	}
+	// 隐藏子命令:卸载脚本先调它把后端对系统的改动收干净(撤销 DNS 接管、停内核、拆虚拟终端),
+	// 退出码非 0 就不继续删文件。不建目录、不读档案、不开端口——这时候这些东西可能正在被删。
+	// 有意例外(ALIGNMENT.md 的例外 F):上游没有虚拟终端网络,netns/veth 只能靠这一步拆。
+	if len(args) >= 1 && args[0] == "cleanup" {
+		return runCleanup(args[1:])
 	}
 	// serve:与上游面板同一个启动契约(/etc/init.d/openbox-panel 里是 `openbox-panel serve`)。
 	// 上游那份脚本用 PORT / HOST / OPENBOX_ROOT 三个环境变量传参,这里把它们翻成本程序自己的参数,
@@ -378,6 +385,16 @@ func recoverUpdate(ctx context.Context, cfg system.Config, ln net.Listener, log 
 	if err != nil {
 		log.Error("升级恢复失败", "err", err)
 	}
+}
+
+// dnsReverter 把 system.DNSTakeover 接到 cleanup 的接口上,错误文案与停内核那条路一致。
+type dnsReverter struct{ t *system.DNSTakeover }
+
+func (r dnsReverter) BeforeKernelStop(ctx context.Context) error {
+	if err := r.t.Revert(ctx); err != nil {
+		return fmt.Errorf("撤销 DNS 接管失败: %w", err)
+	}
+	return nil
 }
 
 // runDeployOnce 执行一次完整部署然后返回:给 `openbox-panel deploy` 用。
@@ -592,6 +609,57 @@ func serveArgs(getenv func(string) string) []string {
 		"-install-root", root,
 	)
 	return out
+}
+
+// runCleanup 是 `openbox-panel cleanup` 的实现。成功时往 stdout 打一行结果,失败时原因在 stderr 与日志里。
+//
+// ctx 跟着 SIGTERM / SIGINT 取消:卸载脚本是 `timeout 90`,面板退出时 procd 也发 SIGTERM。
+// 取消只用来让前几步(撤 DNS、等内核)别再干等;拆虚拟终端在 cleanup.Run 里另有一笔
+// 不受取消影响的预算,否则收到信号那一刻正好什么都不拆,卸载后再没人知道那两个网卡。
+func runCleanup(args []string) int {
+	cfg, err := system.LoadConfig(args, os.Getenv, os.Stderr)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "参数错误:", err)
+		return 2
+	}
+	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
+	initKind := system.DetectInitHere()
+	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+	// 接管与虚拟终端的记账现在在库里:cleanup 要读它才知道上次改过什么
+	st, err := store.Open(cfg.DataDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "打开数据目录失败:", err)
+		return 1
+	}
+	defer st.Close()
+	takeover := &system.DNSTakeover{
+		StateFile: "dns-takeover",
+		Store:     st,
+		Exec:      svcCtl.Run,
+		Kind:      initKind,
+		DataDir:   cfg.DataDir,
+		QueryLog:  cfg.DNSQueryLog,
+	}
+	vterm := &system.VTermNet{Run: system.ExecRunner, StateFile: "terminal-net", Store: st}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	res, err := (&cleanup.Service{
+		Services:    svcCtl,
+		CoreService: cfg.CoreService,
+		DNS:         dnsReverter{takeover},
+		VTerm:       vterm,
+		Log:         log,
+	}).Run(ctx)
+	if err != nil {
+		log.Error("卸载前清理失败", "err", err)
+		fmt.Fprintln(os.Stderr, "清理失败:", err)
+		return 1
+	}
+	fmt.Printf("清理完成:撤销 DNS 接管 %v,内核 %v,虚拟终端 %v(服务管理器:%v)\n",
+		res.DNSReverted, res.KernelStopped, res.TerminalRemoved, res.Managed)
+	return 0
 }
 
 // deployHolder 让「服务接口的启动/重启走部署」这件事能跨过声明顺序:

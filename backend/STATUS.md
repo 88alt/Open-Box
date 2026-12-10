@@ -21,14 +21,7 @@
 
 ## 待办(按顺序做)
 
-1. **落地例外 F:卸载多调一次 `openbox-panel cleanup`(代码尚未落地,先做这个)。**
-   现状与 F 不符:`32f445c` 已删掉 `cleanup` 子命令与 `internal/cleanup` 包,`scripts/uninstall.sh` 目前与上游逐字节一致。要做:
-   - `git show 32f445c^` 取回 `internal/cleanup`(`cleanup.go` / `cleanup_test.go`)与 `main.go` 里的 `cleanup` 子命令(`dnsReverter` / `runCleanup`);
-   - `07c3cbf` 已把 vterm 的命名空间 / veth 命名与固定 MAC 对齐上游,恢复后核对 cleanup 拆的是**新名字**,跑 `go build ./...` 与 `go test ./internal/system/... ./internal/cleanup/...`;
-   - `scripts/uninstall.sh` 在「`$PANEL_SVC disable`」之后、「`$CORE_SVC stop`」之前插入一行:限时 90 秒、`|| true`,上方注释写明这是有意例外及原因;
-   - 核对 A~F 扫描时把这一行的命中视为预期;落地后删掉本条。
-   **别再删 cleanup**:它是例外,不是死代码。
-2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
+1. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),
      以及出站挂 `domain_resolver: dns-sub-<hash16>`;改它们会打翻 `core/testdata/route_golden.json` 与 dns 金标准(462 口径),需先定基线策略;
    - `GET /client/v1/{rid}/regions`:`server` 段形状(509 是 `{name, region, regionAuto, icon, iconSvg, regionSvg}`)与 `groups[].rules` 多一条 LAN 网段直连;

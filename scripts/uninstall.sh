@@ -309,6 +309,18 @@ if [ -x "$PANEL_SVC" ]; then
   "$PANEL_SVC" stop >/dev/null 2>&1 || true
   "$PANEL_SVC" disable >/dev/null 2>&1 || true
 fi
+# 有意例外(见 backend/docs/ALIGNMENT.md 的例外 F):上游没有虚拟终端网络,
+# 自研的 netns openbox-probe 与 veth obprobe0/1 只有后端 cleanup 会拆。
+# 面板 init 没设 term_timeout(procd 5 秒即 SIGKILL),退出时常常来不及自己拆;
+# --purge 删库后账也没了,下次安装的 Guard 按账 Recover 是空转。删文件前这是最后一次机会。
+# 限时 90 秒;没有 timeout 命令就不限时(cleanup 内部有自己的预算)。失败只 warn,不中止卸载。
+if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 90 "$INSTALL_ROOT/bin/openbox-panel" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" || warn "openbox-panel cleanup 没跑成(退出码 $?),继续卸载"
+  else
+    "$INSTALL_ROOT/bin/openbox-panel" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" || warn "openbox-panel cleanup 没跑成(退出码 $?),继续卸载"
+  fi
+fi
 if [ -x "$CORE_SVC" ]; then
   "$CORE_SVC" stop >/dev/null 2>&1 || true
   "$CORE_SVC" disable >/dev/null 2>&1 || true
