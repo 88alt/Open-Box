@@ -2537,6 +2537,7 @@ const zh: LANG_MESSAGE = {
   chainProxyTab: '链式代理',
   chainProxyAdd: '添加链式代理',
   chainProxyEmptyHint: '还没有链式代理。',
+  chainProxyEmptyHintSuffix: '买一个',
   chainUpstreamLayer: '前置',
   chainUpstreamLayerTip: '前置代理层:目标节点经这条线路去连',
   chainTargetTip: '目标节点(链式代理)',

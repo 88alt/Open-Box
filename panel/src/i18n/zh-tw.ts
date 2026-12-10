@@ -2538,6 +2538,7 @@ const zhTW: LANG_MESSAGE = {
   chainProxyTab: '鏈式代理',
   chainProxyAdd: '新增鏈式代理',
   chainProxyEmptyHint: '還沒有鏈式代理。',
+  chainProxyEmptyHintSuffix: '買一個',
   chainUpstreamLayer: '前置',
   chainUpstreamLayerTip: '前置代理層:目標節點經這條線路去連',
   chainTargetTip: '目標節點(鏈式代理)',

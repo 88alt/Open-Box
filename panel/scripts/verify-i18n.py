@@ -41,11 +41,11 @@ MISSING_PREFIXES = (
     "businessPerformanceTtl",
     "bandwidthHelpCurrentBusiness",
     "clientDownload",
-    # 例外 G:多 DNS 列表整体不做,上游以后新增同类的也不补。
-    "customDnsAdd",
-    # 例外 B:键保留,main 不引用。
-    "chainProxyEmptyHintSuffix",
 )
+# 例外 G:上游有这个键、main 直接删除(不保留、不占位、不当成「待补」)。以后也不做,上游再冒同类键同样删。
+DELETED_KEYS = {"customDnsAdd"}
+# 例外 B:键保留但上游 en 就是空串(main 也不引用它);空值检查对它放行,别的键仍不许空。
+EMPTY_OK = {"chainProxyEmptyHintSuffix"}
 # 例外 E:main 独有,上游没有。
 EXTRA_PREFIXES = ("dnsFakeIpFilter", "nodePort")
 # 例外 B:值有意不同。
@@ -85,7 +85,7 @@ def check_offline(main: dict) -> list:
             errs.append(f"{l} 与 en 键集不同:en 有它没有 {only_main[:8]},它有 en 没有 {only_lang[:8]}")
 
     for l, data in main.items():
-        empty = [k for k, v in data.items() if isinstance(v, str) and not v.strip()]
+        empty = [k for k, v in data.items() if isinstance(v, str) and not v.strip() and k not in EMPTY_OK]
         if empty:
             errs.append(f"{l} 有空值:{empty[:8]}")
         dup = sorted({k for k in data if list(data).count(k) > 1})
@@ -152,7 +152,11 @@ def check_upstream(main: dict, up: dict, update_pending: bool) -> list:
         errs.append("上游 en 与 zh 解析结果完全相同,几乎肯定是同一个文件;检查解压时的文件名匹配")
 
     pending = read_pending()
-    missing = [k for k in sorted(set(up["en"]) - set(main["en"])) if not k.startswith(MISSING_PREFIXES)]
+    missing = [
+        k
+        for k in sorted(set(up["en"]) - set(main["en"]))
+        if not k.startswith(MISSING_PREFIXES) and k not in DELETED_KEYS
+    ]
     unexpected = [k for k in missing if k not in pending]
     if update_pending:
         write_pending(set(missing))
@@ -163,6 +167,10 @@ def check_upstream(main: dict, up: dict, update_pending: bool) -> list:
     extra = [k for k in sorted(set(main["en"]) - set(up["en"])) if not k.startswith(EXTRA_PREFIXES)]
     if extra:
         errs.append(f"多出 {len(extra)} 个上游没有的键(例外 E 之外):{extra[:10]}")
+
+    back = sorted(set(main["en"]) & DELETED_KEYS)
+    if back:
+        errs.append(f"例外 G 的这些键已删除,三语里不许再出现(同步上游时被带回来的就删掉):{back}")
 
     for l in ("en", "zh", "zh-tw"):
         diff = sorted(

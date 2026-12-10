@@ -2669,6 +2669,7 @@ const en = {
   chainProxyTab: 'Chain proxy',
   chainProxyAdd: 'Add chain proxy',
   chainProxyEmptyHint: 'No chain proxies yet.',
+  chainProxyEmptyHintSuffix: '',
   chainUpstreamLayer: 'Upstream',
   chainUpstreamLayerTip: 'Upstream layer: the target node dials out through this route',
   chainTargetTip: 'Target node (chain proxy)',
