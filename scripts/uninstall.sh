@@ -301,21 +301,13 @@ STATUS_ON=1
 write_status starting ""
 
 # ---------- 停止并禁用两个服务 ----------
-# 与上游同一套:先停面板(它是唯一会往 dnsmasq / 防火墙里写接管的后台进程),再停内核——
-# 内核 stop 走 init 脚本的 openbox_cleanup,由它按备份把 dnsmasq 还原到接管前(唯一一份还原逻辑)。
+# openbox 的 stop 会顺带做 P5 的安全清理(见文件头注释);restart 才会跳过清理,
+# 这里调用的是普通 stop,清理一定会跑。
 info "停止服务..."
 write_status stopping ""
 if [ -x "$PANEL_SVC" ]; then
   "$PANEL_SVC" stop >/dev/null 2>&1 || true
   "$PANEL_SVC" disable >/dev/null 2>&1 || true
-fi
-# 上游没有虚拟终端网络;自研的 netns + veth 只能靠后端 cleanup 撤,顺手让它把 DNS 也幂等还原一次
-# (与 init 的清理同语义,谁先谁后都行)。限时 90 秒,卡住的子命令不能把卸载挂死。
-if [ -x "$INSTALL_ROOT/bin/openbox-panel" ]; then
-  _ob_bc_to=""
-  command -v timeout >/dev/null 2>&1 && _ob_bc_to="timeout 90"
-  # shellcheck disable=SC2086
-  $_ob_bc_to "$INSTALL_ROOT/bin/openbox-panel" cleanup -data-dir "$INSTALL_ROOT/data" -install-root "$INSTALL_ROOT" >/dev/null 2>&1 || true
 fi
 if [ -x "$CORE_SVC" ]; then
   "$CORE_SVC" stop >/dev/null 2>&1 || true
