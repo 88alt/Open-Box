@@ -76,7 +76,8 @@ fi
 1. 在 `catch-up-upstream` 拉取上游最新 release;从 `panel/dist` 提取键集与引用。
 2. 与 main 对比,先按 A~F 剔除例外,再处理差异。
 3. 前、后端分别对齐;改动以 patch 交付,基于最新 `origin/main`。
-4. 合并后复核:A~F 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一行在 `uninstall.sh` 里)。
+4. 合并后复核:A~F 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一段在 `uninstall.sh` 里)。
+5. **上游产物已知缺陷,不要照抄**:v0.1.511 的 `panel/dist` 里 `zh-*.js` 与 `zh-tw-*.js` 完全相同(都是繁体,md5 `b0c4e5…`),简中包被覆盖;v0.1.500 的 `zh` 才是简体。所以键集和引用以 `en` 为准,简中以上一版简体包为基准,繁中取最新 dist;新增键的简中按简中写,不要从繁体转。
 
 ## 5. 红线
 

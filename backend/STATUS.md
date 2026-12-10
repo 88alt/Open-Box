@@ -21,7 +21,14 @@
 
 ## 待办(按顺序做)
 
-1. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
+1. **对齐 v0.1.511 的剩余 51 键**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考)。
+   依据:462 2230 键、511 2515 键;462 独有 `bandwidthManualTest` / `obUpdateChannel*` / `uptimeUnderMinute`;500 与 511 的 `en` 包 md5 相同(`ca559c…`),说明上游 500→511 没再动英文键集。
+   已对齐:6 条评分公式长文案(1.5×→2×、每周期补测 2 次、最新成功记录)、`unitMinute` / `unitSecond`、4 个 `quality*` 键(上游亦未引用)、删除 `uptimeUnderMinute`(上游 500 起已无)。
+   剩余 51 键都必须**连配套代码一起做**,只补键会变成死键且与上游引用不一致:
+   - 节点标签 30 键(`nodeTip*` / `nodeUnlock*` / `nodeScoreRefresh*` 的引用):落点 `panel/src/components/proxies/NodeLatencyTip.vue`(加 score / unlock 两个 tab)与 `LatencyTag.vue`(刷新评分按钮);解锁检测还要后端接口(现在后端没有);
+   - 订阅导入进度 21 键(`subscriptionProgress*` + `subscriptionPreviewRetry`):落点订阅页,需要后端把导入阶段作为事件推给面板;
+   - 单点 4 键:`customDnsAdd` / `iconIgoutuOnlineResults` / `routingPolicyRuleFormat` / `subscriptionPreviewRetry`,要把 main 对应 UI 的键名迁到上游这些键上,不能只补键。
+2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
    - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),
      以及出站挂 `domain_resolver: dns-sub-<hash16>`;改它们会打翻 `core/testdata/route_golden.json` 与 dns 金标准(462 口径),需先定基线策略;
    - `GET /client/v1/{rid}/regions`:`server` 段形状(509 是 `{name, region, regionAuto, icon, iconSvg, regionSvg}`)与 `groups[].rules` 多一条 LAN 网段直连;

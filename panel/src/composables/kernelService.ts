@@ -255,7 +255,7 @@ export const useKernelActions = () => {
   return { runKernelAction }
 }
 
-// 「1天2小时3分钟」:为 0 的高位不显示;不足一分钟单独说;没在跑显示 —
+// 「1天2小时3分钟」:为 0 的高位不显示;没在跑显示 —(不足一分钟显示 0m,与上游一致)
 export const formatUptime = (seconds: number | null | undefined, t: (key: string) => string) => {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return '—'
   const total = Math.max(0, Math.floor(seconds))
@@ -266,7 +266,6 @@ export const formatUptime = (seconds: number | null | undefined, t: (key: string
   if (days) parts.push(`${days}${t('unitDay')}`)
   if (days || hours) parts.push(`${hours}${t('unitHour')}`)
   parts.push(`${minutes}${t('unitMinute')}`)
-  if (!days && !hours && !minutes) return t('uptimeUnderMinute')
   return parts.join('')
 }
 export const kernelUptimeText = (t: (key: string) => string) =>
