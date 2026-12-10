@@ -458,24 +458,14 @@ function waitDeploy(deadline, target) {
 // 版本
 // ---------------------------------------------------------------------------
 var META_PATH = '/opt/open-box/meta.json';
-// 旧版发布包里只有 manifest.json(meta.json 是后加的),LuCI 的版本号两处都要认,
-// 否则已经装在机器上的旧包会一直显示「未安装」。
-var MANIFEST_PATH = '/opt/open-box/manifest.json';
 var REPO = 'timeflysoon/Open-Box';
 
-function readVersionFrom(path) {
-	return fs.read(path).then(function (txt) {
+function readInstalledVersion() {
+	return fs.read(META_PATH).then(function (txt) {
 		var meta = JSON.parse(txt);
 		return meta && meta.version ? String(meta.version) : null;
 	}).catch(function () {
 		return null;
-	});
-}
-
-function readInstalledVersion() {
-	return readVersionFrom(META_PATH).then(function (v) {
-		if (v) return v;
-		return readVersionFrom(MANIFEST_PATH);
 	});
 }
 
@@ -583,10 +573,7 @@ var UNINSTALL_PATH = '/opt/open-box/uninstall.sh';
 var UNINSTALL_STATUS_PATH = '/tmp/openbox-uninstall.status';
 var UNINSTALL_LOG_PATH = '/tmp/openbox-uninstall.log';
 var UNINSTALL_POLL_INTERVAL_MS = 1000;
-// 5 分钟,不是上游的 3 分钟:自研后端在停服之间多跑一次 cleanup(限时 90 秒,撤虚拟终端的
-// netns + veth),这段是有下限的耗时,不是卡住。按上游的 3 分钟,正常卸载会被误报成
-// 「可能还在后台跑」。
-var UNINSTALL_POLL_TIMEOUT_MS = 300000;
+var UNINSTALL_POLL_TIMEOUT_MS = 180000; // 3 分钟:停服务 + 重载防火墙 + 删几百 MB 的宽松上限
 
 // 卸载走本地脚本(随发布包铺下来的那份),不依赖外网——这个页面存在的意义就是
 // 面板/网络出问题时还能操作。fs.exec 需要 ACL 里对该路径的 exec 授权。
@@ -625,9 +612,6 @@ function parseUninstallStatus(txt) {
 function uninstallStageText(stage) {
 	switch (stage) {
 		case 'stopping': return tr('Stopping services...');
-		// 停完、删文件之前的那一步:逐项核对 dnsmasq / 隧道网卡 / 命名空间是不是真的回到了安装前。
-		// 不给它文案会落进 default 显示「正在卸载…」,用户看不出卡在哪。
-		case 'verifying': return tr('Checking that the network was restored...');
 		case 'firewall': return tr('Reverting firewall rules...');
 		case 'files': return tr('Removing init scripts and LuCI files...');
 		case 'removing': return tr('Deleting program files...');
@@ -668,10 +652,7 @@ function pollUninstall(onStage, staleText) {
 					if (staleText !== null && staleText !== undefined && String(txt) === String(staleText)) return null;
 					return parseUninstallStatus(txt);
 				}).catch(function () { return null; }),
-				// 安装目录还在不在:meta.json 与 manifest.json 都在才算还在(旧包只有后者)。
-				fs.read(META_PATH).then(function () { return true; }).catch(function () {
-					return fs.read(MANIFEST_PATH).then(function () { return true; }).catch(function () { return false; });
-				})
+				fs.read(META_PATH).then(function () { return true; }).catch(function () { return false; })
 			]).then(function (r) {
 				var status = r[0], metaThere = r[1];
 				if (status && status.stage && onStage) onStage(status.stage);
@@ -922,29 +903,6 @@ function lastProgressLine(logTail) {
 function isUpdateStartStuck(status, elapsedMs) {
 	var stillStarting = !status || !status.stage || status.stage === 'starting';
 	return stillStarting && elapsedMs >= STARTING_STUCK_TIMEOUT_MS;
-}
-
-// starting 阶段的计时推进(纯函数,同样为了能脱离页面单独验证)。
-//
-// 只按 stage 累计时长是不够的:update.sh 在真正动工前后有一长段"单步但很慢"的活
-// ——逐个下载源重试取升级脚本(断网时直连 + 三个镜像各 5~15 秒)、预检、依赖检查、
-// 取 SHA256SUMS。这些步骤都会重写状态文件里的 message,但 stage 一直是 starting。
-// 真机复现(2026-12-09,.6 断网):光取脚本就 23 秒,之后取校验文件又 23 秒都没有
-// 一次阶段推进,于是页面在第 20 秒弹出"启动失败/无响应",把脚本随后真正报的
-// "下载校验文件失败"盖掉——结论错在把"慢"当成了"没起来"。
-//
-// 所以这里认两件事:阶段推进到 starting 之外 => 计时归零;阶段还是 starting
-// 但状态内容(stage/message/pid)变了 => 也算"还在动",计时同样归零。只有内容
-// 一个字都不变地干等满阈值,才是真的卡死。返回新的 { elapsedMs, fingerprint },
-// 由调用方保存。
-function advanceStartingWatchdog(prevFingerprint, status, elapsedMs) {
-	var fingerprint = status
-		? JSON.stringify([ status.stage, status.message, status.pid ])
-		: '';
-	var stillStarting = !status || !status.stage || status.stage === 'starting';
-	if (!stillStarting) return { elapsedMs: 0, fingerprint: fingerprint };
-	if (fingerprint !== prevFingerprint) return { elapsedMs: 0, fingerprint: fingerprint };
-	return { elapsedMs: elapsedMs + UPDATE_STATUS_POLL_INTERVAL_MS, fingerprint: fingerprint };
 }
 
 // 取消一次正在运行的更新:调用 update.sh --cancel(协作式,不发任何信号——见该
@@ -1471,8 +1429,9 @@ return view.extend({
 						'padding:.5em;font-size:85%;white-space:pre-wrap;margin:0'
 				}, logTail));
 			}
-			var buttons = [ E('button', { 'class': 'cbi-button', 'click': function () { ui.hideModal(); } }, tr('Close')) ];
-			body.push(E('div', { 'class': 'right', 'style': BTNROW }, buttons));
+			body.push(E('div', { 'class': 'right', 'style': BTNROW }, [
+				E('button', { 'class': 'cbi-button', 'click': function () { ui.hideModal(); } }, tr('Close'))
+			]));
 			ui.showModal(title || tr('Update failed'), body);
 		}
 
@@ -1671,7 +1630,6 @@ return view.extend({
 			}
 
 			var startingElapsedMs = 0;
-			var lastStartingFingerprint = null; // 见 advanceStartingWatchdog()
 			var statusReadFailMs = 0;
 			var statusUnreadableShown = false;
 			// 状态文件是否至少成功读到过一次。没有的话进度就完全没法显示(真机上就是
@@ -1700,11 +1658,8 @@ return view.extend({
 						statusReadFailMs = 0;
 						statusEverRead = true;
 						applyStatus(res.status);
-						// 计时推进见 advanceStartingWatchdog():阶段不动但内容在变
-						// (换下载源/进下一步)也算在动,不记入卡死时长。
-						var tickState = advanceStartingWatchdog(lastStartingFingerprint, res.status, startingElapsedMs);
-						lastStartingFingerprint = tickState.fingerprint;
-						startingElapsedMs = tickState.elapsedMs;
+						var stillStarting = !res.status.stage || res.status.stage === 'starting';
+						startingElapsedMs = stillStarting ? startingElapsedMs + UPDATE_STATUS_POLL_INTERVAL_MS : 0;
 						if (isUpdateStartStuck(res.status, startingElapsedMs)) {
 							handleStartingStuck();
 						}

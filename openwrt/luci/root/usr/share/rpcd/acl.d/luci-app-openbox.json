@@ -5,7 +5,6 @@
 			"ubus": { "luci": [ "getInitList" ], "service": [ "list" ] },
 			"file": {
 				"/opt/open-box/meta.json": [ "read" ],
-				"/opt/open-box/manifest.json": [ "read" ],
 				"/tmp/openbox-update.log": [ "read" ],
 				"/tmp/openbox-update.status": [ "read" ],
 				"/tmp/openbox-uninstall.log": [ "read" ],
