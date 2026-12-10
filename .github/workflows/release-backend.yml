@@ -234,7 +234,7 @@ jobs:
           fi
 
       # 内核要现编:两个都是打过 open-box 补丁的源码(地址与 sha256 钉在 versions.env),
-      # 不能用 SagerNet / MetaCubeX 的官方二进制(见 docs/M6.md 第六节 c)。
+      # 不能用 SagerNet / MetaCubeX 的官方二进制。
       # --geodata-build:下载规则库源码(校验 sha256)并用刚编好的 sing-box 把全部分类编成 .srs 随包。
       # versions.env 的 INCLUDE_GEODATA=1 时,这一步缺了会在 build-package.sh 里直接失败。
       - name: Build package

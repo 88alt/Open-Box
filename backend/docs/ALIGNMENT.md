@@ -1,0 +1,78 @@
+# 与上游对齐:口径与有意例外(唯一正本)
+
+其他文档(HANDOFF、STATUS、UI-ALIGN、core/HANDOFF、各 README)只链接这里,不再各抄一份。
+历史记录见 `git log` 与 tag `docs-before-cleanup-*`。
+
+放在 `backend/docs/` 是有意的:同步脚本每次会用上游覆盖根 `docs/`,只有 `core`、`backend`、`.github/workflows`、`scripts` 这几个 KEEP 目录和 `panel/` 不会被覆盖。
+
+## 1. 基准与分支
+
+- 仓库 timeflysoon/Open-Box,上游 liandu2024/Open-Box。`catch-up-upstream` 只拉取上游,自研只在 `main`。
+- 上游只有编译后的 `panel/dist`,没有源码;键集和引用从 dist 提取。
+- 上游自 v0.1.463 起后端是闭源 Go 二进制;v0.1.462 是最后一版 Node 明文后端,可作行为参考。
+- 以上游最新 release 为准(编写时 `catch-up-upstream` 为 v0.1.511),其字段和函数可能比 main 已对齐的版本更新、更完整,可酌情参考。
+- 旧文档里「v0.1.494 固定基准、只做增量」的口径已作废,不要再引用。
+
+## 2. 对齐口径
+
+- 除 A~F 外,其余部分均须与上游对齐;main 没有其他自有键,也没有其他有意缺失的键。
+- 涉及前后端依赖的,前、后端分别对齐上游,确保依赖完整、兼容、协同运行正常。
+- A~F 优先于对齐规则:同步上游时不改回、不补回;核对键集和引用时不当作缺失、多余或错误。
+- 拿不准的地方不要停:按「对齐最新上游」定结论;反推不出就换方法继续反推(看 dist 的键与结构、跑上游基准面板观察实际行为、真机核对)。只有触碰红线才停。
+- 对账方法:`panel/scripts/cmp-upstream-i18n.py`(键集)、`panel/scripts/cmp-upstream-refs.py`(引用)。注意「main 引用、上游未引用」这个方向**不可采信**:dist 压缩后键名走短名映射,字面量 grep 不到。
+
+## 3. 有意例外 A~F
+
+### A. 键保留,main 有意不引用
+- 激活码类、comingSoon 的键。
+- 教程类键(tutorialButton / tutorialHint / tutorialChecking / tutorialCheckFailed):后端设置页顶部不放「使用教程」按钮(YouTube 图标),也不做教程视频列表相关的面板与后端。
+- marketPromo、aiRelayLabel、aiRelaySubscription、aiRelayOnDemand(上游已不引用,main 也不引用)。
+
+### B. 键保留,但 main 的显示或代码有意不同
+- 链式代理空状态:不显示「安格超市」链接,文案「还没有链式代理。」(键 `chainProxyEmptyHint`);`ChainProxyManager.vue` 若出现 `chainProxyEmptyHintSuffix` 或该链接,删除引用,键保留。
+- 订阅空状态:同样不显示「安格超市」链接。订阅管理页与代理页「订阅」标签的空状态统一为「还没有订阅。」/「還沒有訂閱。」/「No subscriptions yet.」(键 `subscriptionEmptyHint`);`subscriptionEmptyHintSuffix` 不再引用。`MarketLink.vue` 与 `constant/market.ts` 已删除,`marketName` 键保留但不引用;同步上游时这几个文件或引用若又回来,删掉。
+- 概览页顶部文案:上游的两条市场外链(「机场、VPS 安格超市 | 原生住宅 IP TOPIP」「AI 中转站 · 订阅服务 SUPERDOOR | 按需付费 OPENDOOR」)不显示,换成本机版本:
+  - 左侧「Open-Box <本机安装版本>」,与后端设置内核卡片标题的版本号一致(不查线上发布,不带 Latest 字样);
+  - 右侧是当前运行内核的版本,与内核卡片完全一致(`sing-box-<版本>` / `mihomo-<版本>`,两处共用 `panel/src/helper/kernelVersionText.ts`),切换内核后跟着变。
+  - 后端侧:`overview-links` 有意不做;`internal/api/activation` 的 `defaults.left` / `defaults.right` 给这两个值。
+
+### C. 整体不做:键、面板、后端、core 全部没有
+- 「业务优选」一切都不要:设置页「业务优选」卡、概览页「业务优选」统计卡、内核按连接证据选路,以及对应的接口、档案字段和三语键。
+- 按前缀识别,上游以后新增同类的键也不补:businessOverview*、businessPreference*、businessSettingsHelp*、businessReliabilityHalfLife、businessPerformanceTtl、bandwidthHelpCurrentBusiness。
+- `ipTypeBusiness`(商业宽带)与业务优选无关,照常按上游保留。
+- 核对键集和引用时,把以上键从「缺失」中剔除。
+
+### D. 整体移除「客户端下载卡」
+- 范围:卡片本体、组件(`ClientDownloadsCard.vue` 一类)、接口、i18n 键(`clientDownload*` 全部,含 `clientDownloadFastWith`)、后端与 core 实现,不得有任何相关残留。
+- 上游 dist 里仍有这块,同步时不要补回,也不要只删 DownMan 那一行而留下整张卡。
+- 核对:`grep -rn "clientDownload\|DOWNMAN" panel/src backend core` 必须为空;这些键同样从「缺失」中剔除。
+
+### E. main 独有的后增功能,完整保留
+上游没有;同步上游时不要当成「多出来的偏差」删掉、覆盖或破坏。
+- **「不进 FakeIP 的域名」(档案 `dns.fakeIpFilter`)**:DNS 页第 2 张卡,条目原样写进 mihomo 的 `fake-ip-filter`(rule 模式写法),不做自动转换。仅适用于 mihomo;切到 sing-box 时整卡置灰(`panel/src/components/dns/DnsFakeIpFilterCard.vue` 的 `notMihomo`)。**sing-box 配置里没有对应规则是预期设计,不是功能缺失,严禁补充。** 校验在 `backend/internal/fakeipfilter`,渲染在 `backend/internal/mihomo/dnsconfig.go`;引用未注册的规则集时渲染跳过并进 `Warnings`,不让内核起不来。
+- **节点端口(档案 `nodePorts`)**:一个节点一个本地监听端口,流量直连该节点、绕过所有分流;与「共享网络」(`profile.servers`)不是一回事。**mihomo 与 sing-box 两种内核下均须正常工作**:mihomo 侧并入现有 `listeners`,sing-box 侧渲染成「入站 + inbound 路由规则」且必须排在全局 `action:sniff` 之后。校验在 `backend/internal/nodeport`;监听非本机时认证必填。
+- 六条与上游不一致的语义(维护者已确认,不要「修正」):左右栏一一对应、左栏随订阅实时同步、右栏保存后固定不变、失效节点只是不通、端口持久不按序号重算、监听 0.0.0.0 必须设认证。
+- 回归测试落点:节点端口 sing-box = `core/internal/config/nodeport_e2e_test.go`,mihomo = `backend/internal/mihomo/buildconfig_test.go`;fakeIpFilter = `core/internal/config/fakeipfilter_singbox_test.go`(sing-box 产物里一条都不出现)与 `fakeipfilter_test.go`(mihomo)。
+- 三语里另有一批自研键(`dnsFakeIpFilter*`、节点端口相关等),上游没有,保留。
+
+### F. 虚拟终端卸载清理:`uninstall.sh` 多一步 `openbox-panel cleanup`
+- 位置:停面板之后、停内核之前(cleanup 自己会撤 DNS、停内核、拆 netns/veth);限时 90 秒,失败不挡卸载。调用行上方注释写明这是有意例外及原因。
+- 保留:后端 `cleanup` 子命令、`internal/cleanup` 包、vterm 落盘记账(`terminal-net` / Recover / Guard),不得当死代码删。
+- 原因:账存在 SQLite,卸载 `--purge` 删库后 Guard 无从清,残留 netns/veth 再没人知道。
+- 口径:`uninstall.sh` 与上游「只差这一处」,不算多余;其余仍须一致。同步上游时取上游版本,再把这一处加回去。核对脚本差异时,该行的命中视为预期。
+- 不属于本例外、仍与上游对齐的:内核不自启、不恢复 `--file` / `--version` / `--force` 离线安装。
+- 落地进度见 `backend/STATUS.md`。
+
+## 4. 跟进上游的流程
+
+1. 在 `catch-up-upstream` 拉取上游最新 release;从 `panel/dist` 提取键集与引用。
+2. 与 main 对比,先按 A~F 剔除例外,再处理差异。
+3. 前、后端分别对齐;改动以 patch 交付,基于最新 `origin/main`。
+4. 合并后复核:A~F 没被改回(D 的 grep 为空;E 两项功能在,fake-ip-filter 在 sing-box 下仍置灰且没生成规则;F 那一行在 `uninstall.sh` 里)。
+
+## 5. 红线
+
+- 不用上游压缩后的 `index.mjs`、官方 `openbox-core` 二进制来对齐实现。
+- 不碰授权绕过;不加激活机制。
+- 不 force push;不删分支或 tag;不改动 `catch-up-upstream` 上的上游备份 release。
+- 详见 `core/HANDOFF.md` 第五、六节。

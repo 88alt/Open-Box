@@ -4,32 +4,23 @@
 目录名故意不用 `panel/server`:同步脚本会把 `panel/server` 从 main 里剔除,而 `backend/` 在 `sync-main.sh` 的 `KEEP` 里,不会被上游覆盖。
 
 ## 接手前先读(按顺序)
-1. 本文件:规则和工作方式;再读 `HANDOFF.md`(交接笔记、协作约定、同步与 KEEP 规则)。
-2. `docs/DESIGN.md`:架构、已定的决定、分阶段计划、每阶段的验收标准。
-3. `STATUS.md`:先读文首的「CI 门禁」(**每批推送前后必做**),再看进度清单。**从第一个没打勾的条目开始做**,不要跳阶段。
-4. `docs/ENDPOINTS.md`:前端调用的全部接口(方法、路径、前端函数、类型位置)。这是接口契约。改接口时再读。
-5. `docs/M6.md`:打包与发布的设计与落地记录(M6-1~M6-7 的代码都已完成),只在做 M6-8 真机联调、或排查打包 / 升级问题时读。
+1. `docs/ALIGNMENT.md`:对齐口径与有意例外 A~F(唯一正本,其他文档只链接它)。
+2. 本文件,再读 `HANDOFF.md`:规则、协作约定、同步与 KEEP 规则、红线。
+3. `STATUS.md`:当前状态、待办、已知限制、推送前后的 CI 门禁(**每批推送前后必做**)。历史在 `git log -- backend`,不在文档里。
+4. 按需:`docs/ENDPOINTS.md`(前端调用的全部接口,是接口契约,改接口时读)、`docs/DESIGN.md`(设计决定与双内核切换)、`docs/UPSTREAM-DIFF.md`(对上游真机比对的结论,写代码前先看相关一节)。
 
 ## 怎么接着做(不用再问维护者)
-1. **先对账,再动手**:`git fetch` 后把 `git log --oneline origin/main -- backend/`(必要时加 `--stat`)和 `STATUS.md` 对照着看。
-   - 提交里已经做了、`STATUS.md` 却没打勾的:先补打勾和日志(单独一个提交 `backend: 补记进度 <条目>`),**不要重复实现、重复推送**。
-   - `STATUS.md` 打了勾、却找不到对应提交的:当作未完成。
-   - 每次推送前再 `git fetch` 一次,看 `origin/main` 有没有新提交,避免和别人重复或漏掉。
-2. 取第一个未完成条目,按 `docs/DESIGN.md` 里该阶段的约定实现,**同时写测试**(没有测试的条目不算完成)。
-3. 完成后:在 `STATUS.md` 打勾并在「日志」里加一行(日期、条目、一句话);**打勾和日志必须与代码放在同一个提交里,不要拆开,
-   也不要留到最后再补**(额度或时间可能随时用完,拆开就会出现代码已交付、清单没更新的漂移);提交说明格式 `backend: <阶段> <做了什么>`,
-   例如 `backend: M1 订阅 CRUD 与预览接口`。一次提交只做一个条目。
-4. 遇到要决策的事:**不要停,不要问**。先看 `docs/DESIGN.md` 第 8 节与 `docs/M6.md` 第十二节,有默认就按默认做,
-   并在提交说明里写明用了默认值;没有默认就按「对齐最新上游」(例外 A/B/C 除外)定结论,反推不出就换方法继续反推
-   (看 dist 的键与结构、跑上游基准面板观察实际行为、真机核对),直到对齐为止。
-   只有触碰红线(`core/HANDOFF.md` 第五、六节)、或满足 STATUS「CI 门禁」的停止条件才停。
-5. 发现前端的接口调用和 `docs/ENDPOINTS.md` 对不上(漏了、多了、类型变了):先改 `docs/ENDPOINTS.md`,再改实现,同一个提交里完成。
+1. **先对账,再动手**:`git fetch` 后把 `git log --oneline origin/main -- backend/` 和 `STATUS.md` 的待办对照着看;每次推送前再 `git fetch` 一次,避免和别人重复。
+2. 取 `STATUS.md` 待办里的第一项,**同时写测试**(没有测试的不算完成)。
+3. 完成后更新 `STATUS.md`(待办 / 状态 / 已知限制有变化就改),**与代码放在同一个提交里**;提交说明格式 `backend: <做了什么>`。一次提交只做一件事。
+4. 遇到要决策的事:**不要停,不要问**。先看 `docs/DESIGN.md` 的「已按默认处理的事项」,有默认就按默认做并在提交说明里写明;没有默认就按「对齐最新上游」(例外 A~F 除外)定结论,反推不出就换方法继续反推,直到对齐为止。只有触碰红线(`core/HANDOFF.md` 第五、六节)、或满足 `STATUS.md`「CI 门禁」的停止条件才停。
+5. 前端的接口调用和 `docs/ENDPOINTS.md` 对不上(漏了、多了、类型变了):先改 `docs/ENDPOINTS.md`,再改实现,同一个提交里完成。
 6. 改 `core/` 的批次:`.github/workflows/backend.yml` 只在 `backend/**` 或它自己变动时才跑,**不覆盖 `core/`**。只改 core 的推送不会有任何检查,这是正常的;推送前必须在 `core/` 下本地跑 `go vet ./...` 和 `go test ./...`(见 `core/HANDOFF.md` 第二节)。同一批如果也改了 `backend/`,仍要按 STATUS「CI 门禁」等 Backend 全绿。
 
 ## 工作约定
-- **对齐**:口径见 `HANDOFF.md` 第三节(基线固定、只做增量、怎样反推),这里不重复。
+- **对齐**:口径与例外 A~F 见 `docs/ALIGNMENT.md`,这里不重复。
 - **工作流文件**:`.github/workflows/backend.yml` 和 `release-backend.yml` 不许删、不许改(维护者要求改的除外);同步脚本多次把它们悄悄删掉,发现不在就恢复,步骤见 STATUS 文首「CI 门禁」第 1 条。
-- **产品边界**:例外 A/B/C 见 `HANDOFF.md` 第四节;后端没有「激活 / 授权」概念,`/api/openbox/activation*` 只返回固定的「无需激活」状态。
+- **产品边界**:有意例外 A~F 见 `docs/ALIGNMENT.md`;后端没有「激活 / 授权」概念,`/api/openbox/activation*` 只返回固定的「无需激活」状态。
 - **变更安全**:见 `docs/DESIGN.md`「变更安全」一节。
 - **目录**:自研只放 `backend/`;`panel/server/` 与上游同步目录(`openwrt/`、`debian/`、`docker/`、`docs/` 等)会被同步覆盖,不要往里放自研改动。上游安装包不必进 `backend/`。
 
@@ -82,7 +73,7 @@ backend/
                               观测(traffic、latencyhistory、sitelatency、nodeinfo、nodequality ...)、客户端 App(clientapp、subshare ...)、
                               鉴权(auth)、存储(store,原子写)、core 子进程客户端(core)等
   internal/system/            会改系统的代码(DNS 接管、服务控制、路径、虚拟终端等),通过接口抽象,测试用假实现
-  packaging/  打包与发布:build-*.sh、install.sh / uninstall.sh、service/(procd 与 systemd 脚本)、versions.env
-  docs/       DESIGN.md  ENDPOINTS.md  M6.md
+  packaging/  打包与发布:build-*.sh、service/(procd 与 systemd 脚本)、versions.env(install / uninstall / update 三个脚本在仓库根 scripts/)
+  docs/       ALIGNMENT.md  DESIGN.md  ENDPOINTS.md  UPSTREAM-DIFF.md
 ```
 包的完整列表看 `ls internal`;新增包时不用改这里,STATUS 的条目里写明包名即可。

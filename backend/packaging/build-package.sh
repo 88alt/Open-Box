@@ -14,7 +14,7 @@
 #
 # 产出:<outdir>/openbox-<版本>-linux-<架构>.tar.gz 与 SHA256SUMS。
 #
-# 目录布局见 backend/docs/M6.md 第四节(跟 /opt/open-box 走)。包里的 openwrt/ 与 debian/
+# 目录布局跟 /opt/open-box 走(见 scripts/install.sh)。包里的 openwrt/ 与 debian/
 # 是同步来的上游脚本(内核服务、LuCI、安装辅助),install.sh 从包里取它们;我们自己的后端服务脚本
 # 在 service/ 下,install.sh 按平台挑一个装。
 set -eu
