@@ -884,3 +884,11 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
 - `.6` 实测六种上游与 `.5` 相同：1.1.1.1→国外、223.5.5.5→国内、198.18.0.1→拒绝、192.168.2.1 不写、
   DoT `dns.google`→Google + `dns-proxy-bootstrap`、DoH→国外 + path；内核停止后部署仍为国外。
 - 至此 `.6` 的 dns 段与 `.5` 逐项一致（`dns-sub` 的 tag 除外），route 45/45。
+
+**14. domains 模式补 noresolv=1（2026-12-12，与 462/511 一致）**
+
+- 真机：`.5`(511)/`.7`(462) 的 `/etc/config/dhcp` 都有 `option noresolv '1'`，`dnsmasq-takeover.txt`
+  也记 `noresolv=1`；`.6` 没有。462 与 511 一致 → main 必须补。
+- 修复：domains 分支的 uci 目标里强制 `noresolv=1`（备份仍记用户原值，切回 none 时还原）。
+- 实测：`.6` 的 `/etc/config/dhcp` 与 `.5` 逐行一致；内核停止后部署仍为 1，转发 5689 行、
+  dnsForward=domains/5686。
