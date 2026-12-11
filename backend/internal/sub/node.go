@@ -48,6 +48,10 @@ type Node struct {
 	Server     string         `json:"server"`
 	ServerPort int            `json:"server_port"`
 	Fields     map[string]any `json:"fields"`
+	// Rate 是机场给的节点倍率(1 = 不计倍,2 = 双倍消耗)。只有登录来源拿得到
+	// (user/server/fetch 里每个节点的 rate),链接订阅留空;面板在原名称后面显示「2×」。
+	// 退出对齐时它不参与内核配置,只是随节点存下来。
+	Rate *int64 `json:"rate,omitempty"`
 	// SubscriptionID 是节点所属订阅的 id。官方 openbox/nodes 存的是扁平数组,
 	// 每个节点自带 subscriptionId;main 早先按订阅分组存进 sub-nodes。
 	// 现在两边同一份数据:读的时候按它分组,写的时候平铺回去。

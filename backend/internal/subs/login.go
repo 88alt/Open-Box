@@ -157,6 +157,10 @@ type accountData struct {
 	Account *Account
 	Usage   *sub.Usage
 	URL     string
+	// Rates 是 user/server/fetch 给的节点倍率表(name → 倍率),上游 MS 拿它显示「2×」。
+	// 同一个名字出现多次时置空(上游 d.has(p.name) ? d.set(p.name,null) : ...):分不清哪个
+	// 节点的倍率,宁可不显示,也不能张冠李戴。
+	Rates map[string]*int64
 }
 
 type sessionEntry struct {
@@ -361,8 +365,15 @@ func (s *Service) Login(ctx context.Context, in LoginInput, name string, rename 
 	s.rememberSession(sess)
 	s.rememberAccount(sess.ID, data)
 
-	src := Source{URL: data.URL, UserAgent: ua}
-	pv, err := s.Preview(ctx, src, name, rename)
+	// 直接拿刚解析好的来源做预览(上游 CS 里预览走的是同一份 MS 结果),倍率表随来源一起带上。
+	pv, err := s.previewResolved(ctx, &resolved{
+		urls:    []string{data.URL},
+		entries: []URLEntry{{URL: data.URL, Enabled: true}},
+		ua:      ua,
+		account: data.Account,
+		loginID: sess.ID,
+		rates:   data.Rates,
+	}, name, rename)
 	if err != nil {
 		// 登录成了但订阅拉不下来:这份凭据没人用,清掉(上游 catch 里的 m && au(t, m))。
 		s.dropSession(sess.ID)
@@ -529,9 +540,13 @@ func (s *Service) accountInfo(ctx context.Context, sess *loginSession, force boo
 	}
 	// user/server/fetch 只用来算套餐倍率,拿不到不影响订阅;上游是 Promise.all,这里不因它失败。
 	rateRaw, rerr := s.providerAPI(ctx, sess, "user/server/fetch", nil)
-	_ = rateRaw
-	if rerr != nil && s.log != nil {
-		s.log.Debug("站点套餐倍率没取到", "error", rerr)
+	rates := map[string]*int64{}
+	if rerr != nil {
+		if s.log != nil {
+			s.log.Debug("站点套餐倍率没取到", "error", rerr)
+		}
+	} else {
+		rates = parseRates(rateRaw)
 	}
 
 	subURL, err := subscribeURL(info, sess.apiBase())
@@ -563,10 +578,34 @@ func (s *Service) accountInfo(ctx context.Context, sess *loginSession, force boo
 			Total:    numOrNil(info["transfer_enable"]),
 			Expire:   tsOrNil(info["expired_at"]),
 		},
-		URL: subURL,
+		URL:   subURL,
+		Rates: rates,
 	}
 	s.rememberAccount(sess.ID, data)
 	return data, nil
+}
+
+// parseRates 解析 user/server/fetch 的 data(上游 MS 里 `for (const p of a)`):数组里每项是
+// {name, rate},name 不是字符串就跳过,rate 走 numOrNil(空串 / 负数 / 非数字都算没有)。
+// 同一个 name 出现两次就把这一项的倍率置空——上游同样这么做,分不清就不显示。
+func parseRates(raw json.RawMessage) map[string]*int64 {
+	rates := map[string]*int64{}
+	var list []map[string]any
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return rates
+	}
+	for _, item := range list {
+		name, ok := item["name"].(string)
+		if !ok || name == "" {
+			continue
+		}
+		if _, seen := rates[name]; seen {
+			rates[name] = nil
+			continue
+		}
+		rates[name] = numOrNil(item["rate"])
+	}
+	return rates
 }
 
 func hasKey(m map[string]any, k string) bool {
@@ -755,6 +794,7 @@ func (s *Service) loginResolved(ctx context.Context, loginID string) (*resolved,
 		ua:      ua,
 		account: data.Account,
 		loginID: sess.ID,
+		rates:   data.Rates,
 	}
 	return r, nil
 }

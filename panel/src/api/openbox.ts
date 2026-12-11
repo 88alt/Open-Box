@@ -487,6 +487,8 @@ export interface OpenboxNodeSummary {
   originalTag: string
   type: string
   server: string
+  // 节点的国家代码(ISO 3166-1 alpha-2),上游预览的 nodes[] 也带这一项
+  regionCode?: string
   // 机场给的节点倍率(登录来源才有)
   rate?: number | null
 }

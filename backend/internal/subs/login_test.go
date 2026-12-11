@@ -48,6 +48,8 @@ type fakeSite struct {
 	subPath string
 	// serverFetchFails 让套餐倍率接口失败(不该影响订阅)。
 	serverFetchFails bool
+	// rates 是套餐倍率接口返回的节点倍率表;nil 用默认值(只有一个「香港」,对不上测试节点)。
+	rates []any
 
 	srv *httptest.Server
 }
@@ -120,7 +122,13 @@ func newFakeSite(t *testing.T) *fakeSite {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		writeJSON(w, map[string]any{"data": []any{map[string]any{"name": "香港", "rate": 1}}})
+		f.mu.Lock()
+		rates := f.rates
+		f.mu.Unlock()
+		if rates == nil {
+			rates = []any{map[string]any{"name": "香港", "rate": 1}}
+		}
+		writeJSON(w, map[string]any{"data": rates})
 	})
 	f.srv = httptest.NewServer(mux)
 	t.Cleanup(f.srv.Close)
@@ -553,5 +561,86 @@ func TestAPIURLJoinsLikeUpstream(t *testing.T) {
 	got, err = apiURL("https://example.com/panel", "user/getSubscribe")
 	if err != nil || got != "https://example.com/api/v1/user/getSubscribe" {
 		t.Fatalf("不带斜杠的基准地址应当替换最后一段:%q %v", got, err)
+	}
+}
+
+// 倍率:user/server/fetch 里每个节点的 rate 要挂到预览的 nodes[].rate 上,面板靠它显示「2×」。
+// 同名出现两次时置空(上游 d.set(p.name, null))——分不清就不显示,不能张冠李戴。
+func TestPreviewCarriesNodeRate(t *testing.T) {
+	site := newFakeSite(t)
+	site.rates = []any{
+		map[string]any{"name": "节点A", "rate": 2},
+		map[string]any{"name": "节点B", "rate": 3},
+		map[string]any{"name": "节点B", "rate": 5},
+	}
+	s, _, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	byOrig := map[string]*int64{}
+	for _, n := range res.Nodes {
+		byOrig[n.OriginalTag] = n.Rate
+	}
+	if r := byOrig["节点A"]; r == nil || *r != 2 {
+		t.Fatalf("节点A 的倍率应当是 2,实际 %v", r)
+	}
+	if r, ok := byOrig["节点B"]; !ok || r != nil {
+		t.Fatalf("同名节点分不清倍率时应当留空,实际 %v", r)
+	}
+
+	// 只带 loginId 的预览同样要带倍率(改订阅时那张表就是这么来的)。
+	pv, err := s.Preview(ctx, Source{LoginID: res.LoginID}, "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var seen bool
+	for _, n := range pv.Nodes {
+		if n.OriginalTag == "节点A" {
+			seen = true
+			if n.Rate == nil || *n.Rate != 2 {
+				t.Fatalf("预览里的节点A 应当带倍率 2,实际 %v", n.Rate)
+			}
+		}
+	}
+	if !seen {
+		t.Fatal("预览里没找到节点A")
+	}
+}
+
+// 「修改订阅」的节点表:已有订阅里的同名节点不该让新名称变成「名字 2」。
+// 上游预览(462 engine/rename.mjs 的 previewRename)不跟库里节点比名字,保存时才处理重名。
+func TestPreviewDoesNotSuffixNamesAlreadyInPool(t *testing.T) {
+	site := newFakeSite(t)
+	s, _, _ := newLoginSvc(t, site)
+	ctx := context.Background()
+
+	res, err := s.Login(ctx, loginInput(site), "我的订阅", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := "我的订阅"
+	rename := map[string]any{"enabled": false}
+	if _, err := s.Create(ctx, Input{
+		Name:   &name,
+		Source: &Source{LoginID: res.LoginID},
+		Rename: rename,
+	}); err != nil {
+		t.Fatalf("保存订阅应当成功:%v", err)
+	}
+
+	pv, err := s.Preview(ctx, Source{LoginID: res.LoginID}, name, rename)
+	if err != nil {
+		t.Fatalf("预览应当成功:%v", err)
+	}
+	if len(pv.Preview) != 2 {
+		t.Fatalf("预览应当有两行,实际 %d", len(pv.Preview))
+	}
+	for _, e := range pv.Preview {
+		if e.NewTag != e.OriginalTag {
+			t.Fatalf("预览的新名称应当就是原名(不加序号),%q -> %q", e.OriginalTag, e.NewTag)
+		}
 	}
 }

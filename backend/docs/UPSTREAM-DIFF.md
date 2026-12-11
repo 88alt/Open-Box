@@ -494,3 +494,44 @@ GET  /api/openbox/client-app/info           → egressCountry = 同上（此后�
 `go test ./internal/egresscountry/` 覆盖：两家回显竞速（快的那家先回就用）、私网 / CGNAT / fake-ip 回显按失败算、
 临时配置内容（只有 direct 出站 + 一台直连 DNS + Linux 上 `default_mark=8228`）、国家顺序
 （地区分流国家 → Common → 目录其余）、坏掉的 geoip 跳过、查不到时返回空串。
+
+## 八·十二 「修改订阅」的节点表：倍率徽标与「名字 2」后缀（v0.1.462 / v0.1.511 真机）
+
+症状：同一张「修改订阅 → 节点」表，上游 `.5`（v0.1.511）与 `.7`（v0.1.462）都是「原名称 + `1×` 徽标 / 新名称 = 原名」；
+自研 `.6` 同一份订阅**没有徽标**，且新名称一栏整表都多一个后缀，变成「🇭🇰香港hkt2-原生 2」。
+
+两个根因，彼此无关：
+
+1. **倍率数据没进预览。** 倍率不是订阅内容里的东西，是登录站点的 `user/server/fetch`
+   （462 `panel/server/index.mjs` 里那份 `rates` Map：`name → rate`，同一个 name 出现第二次就 `set(name, null)`）。
+   预览的 `nodes[]` 每项带 `rate`，面板 `SubscriptionPreviewPanel.vue` 的 `rateMap` 按 `originalTag` 取值才画得出徽标——
+   面板代码一直在，缺的是后端不给这个字段。上游把 `rate` 也落盘：`.5` / `.7` 的 `openbox/nodes` 里每项都有 `"rate":1`、`regionCode`。
+2. **预览把库存节点名当占用了。** main 的 `Preview` 传的是 `takenTags(recs, nodes, "")`——库里所有节点名（含这份订阅自己的）
+   都算被占，`unique()` 于是给每一行补「 2」。上游预览（462 `engine/rename.mjs` 的 `previewRename`）**压根不传 taken**，
+   重名只在保存时才处理。所以这不是「上游也去重、只是序号不同」，是预览这一步根本不该去重。
+
+改法：
+
+- `internal/sub/node.go`：`Node.Rate *int64`（`json:"rate,omitempty"`，与上游落盘形态一致）。
+- `internal/subs/login.go`：`accountInfo` 把 `user/server/fetch` 解成 `accountData.Rates`（`parseRates`：name 非字符串跳过，
+  `rate` 走 `numOrNil`，同名第二次置空）；`loginResolved` 带上它；登录成功后的那次预览改走 `previewResolved`，
+  用同一份已解析来源 + 同一份倍率表（不再重复打一次账号接口）。
+- `internal/subs/subs.go`：`resolved.rates` + `attachRates`（按 `originalTag` 挂，没这张表就一个都不动）；
+  `Preview` / `PreviewNodes` 改为 `apply(..., nil)`，不再比库存节点名（`apply` 内部的 `used` 仍保证同一份订阅内不撞名）；
+  保存 / 重建路径的 `takenTags` **原样不动**。`NodeSummary` 补 `rate`、`regionCode`（上游 `nodes[]` 两个都有）。
+- 面板只补类型（`OpenboxNodeSummary.regionCode`），渲染逻辑本来就在。
+
+复验（三台机各 50 行，逐行文本比对，同时截图）：
+
+```
+.5  v0.1.511 : "🇭🇰香港hkt2-原生 1×  ==>  🇭🇰香港hkt2-原生" ...
+.7  v0.1.462 : 同上，50 行与 .5 完全一致
+.6  自研(新) : 同上，50 行与 .5 / .7 完全一致
+.6  自研(旧) : 每行 "…  ==>  … 2"、无徽标（改前的状态）
+```
+
+`.6` 上的对照用的是隔离实例（`/tmp/obdata` 复制一份库、`:3037`、`-config-dir /tmp/obetc`），没动在跑的那份安装；
+无头 Edge 走「设置 → 订阅管理 → 修改订阅 → 节点」原路点进去读表。
+
+注意（别「修正」）：预览不比名字是上游口径，保存仍按 `taken` 去重——跨订阅重名时「预览看到的新名」与「存下来的 tag」
+可能差一个序号，这是上游行为。`TestPreviewDoesNotSuffixNamesAlreadyInPool` 与 `TestPreviewCarriesNodeRate` 钉住这两点。
