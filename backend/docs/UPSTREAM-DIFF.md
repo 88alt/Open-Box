@@ -631,3 +631,71 @@ sing-box 下两边都是 `notSeen`,不受影响。
 - 面板两处跟着改(纯显示条件):「真实路由」的规则详情在 `notSeen` 且非内核诊断模式下不展开、内核诊断那句
   「不能用右列补齐左列」也只在该模式出现(上游同此);出口 IP 那句在 `resolve.fakeIp` 为真时不说
   「节点拿到的是 IP」,改说 `routeTestExitByIp` / `routeTestExitByIpDirectDns`(既有键,三语齐)。
+
+### 2026-12-11 下半场：mihomo 回归 + 节点直连内联 + firstLayer（对齐 511）
+
+三台都在 mihomo（`.5` = v0.1.511、`.6` = 自研 main、`.7` = v0.1.462），用 `/e/tmp/sb.sh`（19 个规则路由目标 +
+7 个真实路由目标）与 `extra.sh`（172.19.0.1 / 198.18.0.1 / 不存在域名）逐字段比对。
+
+**1. 规则路由的数据来源与形状（`.5` 对 `.6`，mihomo）**
+
+- `dns.server` 五键 `tag/type/server/port/detour` 恒有；`.6` 除 `www.google.cn`（`.5` 档案开了 DNS 重写、
+  `.6` 档案 `rewrite.enabled=false`）外与 `.5` 完全一致。`www.google.cn` 那处 `.5` 多一个 `server_port:7854`
+  （重写服务器显式端口），是环境差异；`fakeIpRule` 的下标差异也只是两份 `fake-ip-filter` 长度不同
+  （逐条比对文本一致：`geosite-google` 81 vs 77、`geosite-youtube` 76 vs 72……）。
+- 规则路由不再带 `runtimeChain` / `runtimeLeaf` / `stale`；`resolve` 不带 `cached` / `status`；
+  真实路由仍按需带 `runtimeChain` / `runtimeLeaf`（mihomo 下 `detour` 恒空，所以样例里都不出现）。
+- 真实路由的 `exit.debug`（v0.1.462 `api/route-test.mjs` 的 `{connections,sample}`）在 v0.1.511 的 mihomo 下
+  **不再出现**：`.5` 对 198.19.0.1 / 不存在域名都是 `chains` 有值、没有 `debug`。main 已按 511 去掉。
+- `IP-CIDR,198.19.0.0/16,REJECT,no-resolve` / `IP-CIDR6,2001:2::/49,REJECT,no-resolve` 两台都在。
+- `/openbox/recent-routes`（mihomo 补丁接口）正常：被拒目标 `chains:["REJECT"]`、`dialState:"rejected"`；
+  解析失败目标 `chains:["DIRECT","其他"]` + `dialError:"dns resolve failed: couldn't find ip"`。
+
+**2. 节点直连地址内联（511 按当前设置重新生成规则表）**
+
+`.5` 查节点服务器域名 `kttwo.client.nexkt.cloud`：`matched.rule` 是内联的 `{domain:[…], ip_cidr:[…]}`、
+`owner` 是 `{kind:"builtin",name:"nodes"}`；main 原来引用规则集 `obnode-direct`，解析失败的域名还多一条
+「缺目标 IP」前提。现在 main 的推算把规则集引用内联掉（`dnsdecide.InlineNodeDirect`），并且：
+
+- mihomo 部署时按上游 `resolve-hosts.mjs` 的口径现查节点域名（直连上游 DNS 取 core 的
+  `mihomoDnsUpstreams`），解析结果写进 `config.meta.json.nodeDirectResolution`，内联时优先用它；
+  `.5` 的 `config.json` 里 `obnode-direct-ip` 还是切内核之前解析的旧地址，只看文件会漏掉新 IP。
+- 规则里多个「目的」条件（domain 组 / `ip_cidr` / `ip_is_private` / `rule_set`）按**或**算，其余条件仍是**且**
+  （上游 `api/penetration.mjs` 的 `destMatch`）。真机 `.5` 查 IP 目标 `42.200.177.31`——内联规则里只有
+  `ip_cidr` 能对上——照样命中；main 原来按「且」算，查节点域名解析出的地址不在旧名单里就不命中。
+  域名自己命中时不再带 `viaIp`（只有靠地址命中才带）。
+- `entries` 按「域名 + 解析出的地址」两个目标列（节点域名同时列出 `domain` 与 `ip_cidr` 两条）；
+  规则里有多份规则集时只列**命中的那一份**（上游 `onlyTags`；真机 `www.tiktok.com` 只列 `geosite-tiktok`）。
+- mihomo 翻译里 `AND` 规则含两个以上目的条件时不再压平成一条普通规则（压平会把「且」变成「或」）。
+
+**3. 第一层（firstLayer）：原样回传部署记录**
+
+- v0.1.511 的响应 `firstLayer` 与 `config.meta.json.firstLayer` 逐字段相等（真机 `.5` 核过）。main 现在
+  原样回传元数据里的这一份，不再自己按已部署配置 / 档案推算 9 个键；老部署缺键时原样返回、不报错。
+- 部署侧（mihomo）补齐到与 511 相同的键集（`.5` 实测 16 键）：`dnsMode`、`dnsForward*`（7 个，DNS 接管后写）、
+  `nativeBypass`、`entryMode`、`policyClasses`、`directIpBypassCount`、`sourceScopedFallback`、`fakeIp`、
+  `ipv6`、`rejectQuic`、`dnsSourceRules`。`.6` 重新部署后键集与 `.5` **完全一致**，响应与 meta 逐字段相等。
+- 取值差异只剩档案差异：`.5` 的兜底站点集「其他」是直连（`dnsForward:"domains"`、5683 个域名、
+  `sourceScopedFallback:true`），`.6` 的「其他」走代理（`dnsForward:"all"`、`sourceScopedFallback:false`）。
+- **待办（sing-box 部署特有的 7 个键）**：`inputs`、`nativeBypassPlanned`、`nativeBypassPlanKey`、
+  `directIpBypassKey`、`directIpExtraCount`、`directIpPlanKey`、`directIpPlanCount`。511 的 sing-box 部署会写
+  （462 的 `deploy.mjs` 同一形状），但当前三台都在 mihomo、`.5` 不能切内核复核，且 `inputs` 是档案指纹
+  （main 还没有等价实现）、`directIp*` 要在 sing-box 部署流程里新算。这些键在 mihomo 下 511 也不写，
+  所以 `.6` 现在的键集与 `.5` 一致；sing-box 部署前要补上，否则那 7 个键缺失（读取侧已按可选处理，不报错）。
+- 前端 `panel/src/api/openbox.ts` 的 `firstLayer` 类型已补全到 22 键（全部可选）。页面实际只读
+  `directIpBypassCount`、`entryMode`、`nativeBypass`（`distscan` 扫 `.5` 的 1197 个 dist 文件确认）。
+
+**4. baidu 的 DNS 步骤（7.4）与截图里其余三处（7.5）——都是数据 / 环境差异**
+
+- baidu：`.5` / `.6` 的 `/etc/config/dhcp` 只有 dnsmasq 的 `list server` 不同（`.5` 是运营商上游
+  `223.5.5.5` / `119.29.29.29`，`.6` 是内核 `127.0.0.1#7853`），`/tmp/dnsmasq.d` 两边都没有。baidu 的
+  DNS 判定两台一致（`ruleKey:rule-set:geosite-cn`、`dns-direct` 223.5.5.5 udp、`viaProxy:false`），
+  只有 `ruleIndex` 差（两份 `nameserver-policy` 长度不同）。文案不用改。
+- 徽标「按前提推算 / 已推算」：前端与 511 dist 同一段代码（`assumed` 里有没有会改变出口的前提）；
+  22 个目标的 `assumed` 现在两台都为空。
+- 「目标端口为 时拒绝」：511 的模板与 main 相同（`[...rule.port, ...rule.port_range]`），端口在子规则里时
+  读不到；这条前提来自逻辑子规则里 `network:udp` 的端口，已在上一轮按 511 修掉（现在不产生这条前提）。
+- DNS 步骤标题「直连 DNS / 代理 DNS」：两边都按 `dns.viaProxy` 判，22 个目标里除 `www.google.cn`
+  （档案重写差异）外 `viaProxy` 一致。
+- FakeIP 地址上误报「节点拿到的是 IP…」：main 的 `exitNodeNote` 已带 `resolve.fakeIp` 这个闸
+  （与 511 dist 的 `Mn` 同一条件），截图是修复前的。
