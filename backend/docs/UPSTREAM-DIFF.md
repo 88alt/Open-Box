@@ -575,6 +575,9 @@ terminal-test 与 nsprobe 的 URL 走同一个 `ProbeURL`,terminal-test 也接 `
 `DOMAIN-SUFFIX,google.com` 一条都对不上 —— `www.google.com` 掉进了 `geosite-gfw`,页面上的规则与线路
 (`国外` vs `Google`)因此和上游不同。现在明文载荷按内容判行为(`providerBehaviorOfPayload`),`.mrs`
 看不到内容才按名字判。**这项改动在下一次生成配置(切内核 / 部署)后生效。**
+拿 `.6` 上已部署的 `data/mihomo/rules`(84 个文件)直接喂 `scanDeployedProviders` 核对:认出的 26 个 provider 里
+`geosite-google` → `classical`、`geosite-cn` / `geosite-gfw` / `geosite-apple` → `domain`、`geoip-cn` → `ipcidr`,
+其余 58 个是 `ob-dns-*` 的 DNS 规则文件(不是 provider,本来就跳过)。
 
 复验(`.5` = v0.1.511,`.6` = 自研新构建;两台都在 sing-box 与 mihomo 下各跑一遍):
 

@@ -168,8 +168,10 @@ func TestRealSingBoxKernelDNSTrace(t *testing.T) {
 		}
 	}
 	m = Analyze(first, "x.up.test", c).Map()
+	// source 是裸地址:内核日志写 `inbound/… connection from 127.0.0.1:端口`,上游 system/dns-trace.mjs 的
+	// hostOf 把端口摘掉再给界面(界面拿它和 DHCP 给终端的地址比,带端口永远比不上)
 	if m["result"] != "exchanged" || m["outbound"] != "d2" || m["viaProxy"] != false || m["rcode"] != "NOERROR" ||
-		m["answers"].([]string)[0] != "198.51.100.5" || m["ms"] == nil || !strings.HasPrefix(m["source"].(string), "127.0.0.1:") ||
+		m["answers"].([]string)[0] != "198.51.100.5" || m["ms"] == nil || m["source"] != "127.0.0.1" ||
 		m["server"].(map[string]any)["port"] != upPort {
 		t.Fatalf("x.up.test 第一次:%v", m)
 	}
