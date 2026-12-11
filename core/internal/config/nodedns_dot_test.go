@@ -30,7 +30,7 @@ func TestValidateNodeDNSDoT(t *testing.T) {
 		{"tls 裸 host 带路径", obj("protocol", "tls", "server", "dns.example/x", "bootstrap", "8.8.8.8"), "nodeDns.server must be a DoT host"},
 		{"tls URL 端口越界", obj("protocol", "tls", "server", "tls://dns.example:70000", "bootstrap", "8.8.8.8"), "nodeDns.server must be a DoT host"},
 		{"tls IPv6 字面量", obj("protocol", "tls", "server", "2001:db8::1"), ""},
-		{"协议非法", obj("protocol", "udp", "server", "1.1.1.1"), "nodeDns.protocol must be https or tls"},
+		{"udp 协议合法", obj("protocol", "udp", "server", "1.1.1.1"), ""},
 		{"protocol 必须是字符串", obj("protocol", 1.0), "nodeDns.protocol must be a string"},
 		{"协议大小写不敏感", obj("protocol", "TLS", "server", "1.1.1.1"), ""},
 		{"https 仍可用 server 写 URL", obj("protocol", "https", "server", "https://1.1.1.1/dns-query"), ""},
@@ -52,17 +52,17 @@ func TestNodeDNSServersDoT(t *testing.T) {
 	}
 	// IP:单条,默认端口不写 server_port
 	tag, servers, ok := NodeDNSServers(obj("protocol", "tls", "server", "1.1.1.1"), "s1")
-	if !ok || tag != "dns-sub-s1" {
+	if !ok || !isNodeDNSTag(tag) {
 		t.Fatalf("tag=%q ok=%v", tag, ok)
 	}
-	if want := []map[string]any{{"type": "tls", "tag": "dns-sub-s1", "server": "1.1.1.1"}}; !reflect.DeepEqual(servers, want) {
+	if want := []map[string]any{{"type": "tls", "tag": tag, "server": "1.1.1.1"}}; !reflect.DeepEqual(servers, want) {
 		t.Fatalf("IP:%+v", servers)
 	}
 	// 域名 + port 字段:带 server_port、domain_resolver 与 udp bootstrap
-	_, servers, ok = NodeDNSServers(obj("protocol", "tls", "server", "dns.example", "port", 8853.0, "bootstrap", "8.8.8.8"), "s2")
+	tag2, servers, ok := NodeDNSServers(obj("protocol", "tls", "server", "dns.example", "port", 8853.0, "bootstrap", "8.8.8.8"), "s2")
 	want := []map[string]any{
-		{"type": "tls", "tag": "dns-sub-s2", "server": "dns.example", "server_port": 8853, "domain_resolver": "dns-sub-s2-bootstrap"},
-		{"type": "udp", "tag": "dns-sub-s2-bootstrap", "server": "8.8.8.8"},
+		{"type": "tls", "tag": tag2, "server": "dns.example", "server_port": 8853, "domain_resolver": tag2 + "-bootstrap"},
+		{"type": "udp", "tag": tag2 + "-bootstrap", "server": "8.8.8.8"},
 	}
 	if !ok || !reflect.DeepEqual(servers, want) {
 		t.Fatalf("域名:%+v", servers)

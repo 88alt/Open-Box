@@ -210,7 +210,12 @@ func BuildDetailed(args any) (map[string]any, error) {
 		if err != nil {
 			return nil, err
 		}
-		outbounds = append(outbounds, WithNodeResolver(o, nodeDns.Lookup(jsx.Get(n, "subscriptionId"))))
+		resolver := nodeDns.Lookup(jsx.Get(n, "subscriptionId"))
+		if resolver == "" {
+			// 订阅没配节点 DNS:与 511 一样显式指到 dns-direct(而不是留给内核的 default_domain_resolver)
+			resolver = "dns-direct"
+		}
+		outbounds = append(outbounds, WithNodeResolver(o, resolver))
 	}
 	endpoints := []any{}
 	for _, n := range wireguardNodes {

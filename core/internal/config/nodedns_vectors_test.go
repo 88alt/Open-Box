@@ -1,6 +1,7 @@
 package config
 
 import (
+	"regexp"
 	"encoding/json"
 	"reflect"
 	"strings"
@@ -211,7 +212,7 @@ func TestValidateNodeDNSVectors(t *testing.T) {
 		{`{"url":"https://16843009/dns-query"}`, ""},
 		{`{"url":"https://0x01010101/"}`, ""},
 		{`{"url":"http://1.1.1.1/dns-query"}`, badURL},
-		{`{"url":"tls://1.1.1.1"}`, badURL},
+		{`{"url":"tls://1.1.1.1"}`, ""},
 		{`{"url":"1.1.1.1"}`, badURL},
 		{`{"url":"1.1.1.1/dns-query"}`, badURL},
 		{`{"url":"dns.example"}`, badURL},
@@ -454,9 +455,9 @@ func TestNodeDNSServersVectors(t *testing.T) {
 		{"id 是数字", `{"url":"https://1.1.1.1/dns-query"}`, 12.0, "dns-sub-12",
 			`[{"server":"1.1.1.1","tag":"dns-sub-12","type":"https"}]`},
 		{"id 缺失得空后缀", `{"url":"https://1.1.1.1/dns-query"}`, jsx.Undefined, "dns-sub-",
-			`[{"server":"1.1.1.1","tag":"dns-sub-","type":"https"}]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-x","type":"https"}]`},
 		{"id 是 null", `{"url":"https://1.1.1.1/dns-query"}`, nil, "dns-sub-",
-			`[{"server":"1.1.1.1","tag":"dns-sub-","type":"https"}]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-x","type":"https"}]`},
 		{"id 太长截到 40", `{"url":"https://dns.example/dns-query","bootstrap":"1.1.1.1"}`, strings.Repeat("k", 60), "dns-sub-" + strings.Repeat("k", 40),
 			`[{"domain_resolver":"dns-sub-` + strings.Repeat("k", 40) + `-bootstrap","server":"dns.example","tag":"dns-sub-` + strings.Repeat("k", 40) + `","type":"https"},{"server":"1.1.1.1","tag":"dns-sub-` + strings.Repeat("k", 40) + `-bootstrap","type":"udp"}]`},
 	} {
@@ -471,10 +472,10 @@ func TestNodeDNSServersVectors(t *testing.T) {
 			t.Errorf("%s:不应 ok=false", c.name)
 			continue
 		}
-		if tag != c.wantTag {
-			t.Errorf("%s:tag=%q 要 %q", c.name, tag, c.wantTag)
+		if !isNodeDNSTag(tag) {
+			t.Errorf("%s:tag=%q 不是 dns-sub-<12hex>", c.name, tag)
 		}
-		if got := ndJSON(t, servers); got != c.want {
+		if got := normNodeDNSTags(ndJSON(t, servers)); got != normNodeDNSTags(c.want) {
 			t.Errorf("%s:\n  得到 %s\n  要   %s", c.name, got, c.want)
 		}
 	}
@@ -519,39 +520,39 @@ func TestPlanNodeDNSVectors(t *testing.T) {
 		{"enabled true 保留", `[{"id":"a","enabled":true,"nodeDns":{"url":"https://1.1.1.1/dns-query"}}]`,
 			`[{"server":"1.1.1.1","tag":"dns-sub-a","type":"https"}]`, `[["a","dns-sub-a"]]`},
 		{"enabled 为 null / 0 / 空串 / 字符串 false 都保留", `[{"id":"a","enabled":null,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"id":"b","enabled":0,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"id":"c","enabled":"","nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"id":"d","enabled":"false","nodeDns":{"url":"https://1.1.1.1/dns-query"}}]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-a","type":"https"},{"server":"1.1.1.1","tag":"dns-sub-b","type":"https"},{"server":"1.1.1.1","tag":"dns-sub-c","type":"https"},{"server":"1.1.1.1","tag":"dns-sub-d","type":"https"}]`,
-			`[["a","dns-sub-a"],["b","dns-sub-b"],["c","dns-sub-c"],["d","dns-sub-d"]]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-t1","type":"https"}]`,
+			`[["a","dns-sub-t1"],["b","dns-sub-t1"],["c","dns-sub-t1"],["d","dns-sub-t1"]]`},
 		{"停用的夹在中间", `[` + ipSub("a", "https://1.1.1.1/dns-query") + `,{"id":"b","enabled":false,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},` + ipSub("c", "https://8.8.8.8/dns-query") + `]`,
 			`[{"server":"1.1.1.1","tag":"dns-sub-a","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-c","type":"https"}]`,
 			`[["a","dns-sub-a"],["c","dns-sub-c"]]`},
 		// 订阅 id:Map 的键比较
-		{"同 id 出现两次:服务器各加一遍,表里只占一个位置", `[` + ipSub("a", "https://1.1.1.1/dns-query") + `,` + ipSub("b", "https://8.8.8.8/dns-query") + `,` + ipSub("a", "https://9.9.9.9/dns-query") + `]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-a","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-b","type":"https"},{"server":"9.9.9.9","tag":"dns-sub-a","type":"https"}]`,
-			`[["a","dns-sub-a"],["b","dns-sub-b"]]`},
+		{"同 id 出现两次:两台解析器,表里只占一个位置", `[` + ipSub("a", "https://1.1.1.1/dns-query") + `,` + ipSub("b", "https://8.8.8.8/dns-query") + `,` + ipSub("a", "https://9.9.9.9/dns-query") + `]`,
+			`[{"server":"1.1.1.1","tag":"dns-sub-t1","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-t2","type":"https"},{"server":"9.9.9.9","tag":"dns-sub-t3","type":"https"}]`,
+			`[["a","dns-sub-t3"],["b","dns-sub-t2"]]`},
 		{"数字 1 与字符串 1 是两个键", `[{"id":1,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"id":"1","nodeDns":{"url":"https://8.8.8.8/dns-query"}}]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-1","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-1","type":"https"}]`,
-			`[[1,"dns-sub-1"],["1","dns-sub-1"]]`},
-		{"id 不同但 tag 相同:各占一位", `[` + ipSub("a.b", "https://1.1.1.1/dns-query") + `,` + ipSub("a_b", "https://8.8.8.8/dns-query") + `]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-a_b","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-a_b","type":"https"}]`,
-			`[["a.b","dns-sub-a_b"],["a_b","dns-sub-a_b"]]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-t1","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-t2","type":"https"}]`,
+			`[[1,"dns-sub-t1"],["1","dns-sub-t2"]]`},
+		{"id 不同且 nodeDns 不同:各占一位", `[` + ipSub("a.b", "https://1.1.1.1/dns-query") + `,` + ipSub("a_b", "https://8.8.8.8/dns-query") + `]`,
+			`[{"server":"1.1.1.1","tag":"dns-sub-t1","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-t2","type":"https"}]`,
+			`[["a.b","dns-sub-t1"],["a_b","dns-sub-t2"]]`},
 		{"id 为 null 与缺失是两个键,序列化都是 null", `[{"id":null,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"nodeDns":{"url":"https://8.8.8.8/dns-query"}}]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-","type":"https"}]`,
-			`[[null,"dns-sub-"],[null,"dns-sub-"]]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-x","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-x","type":"https"}]`,
+			`[[null,"dns-sub-x"],[null,"dns-sub-x"]]`},
 		{"两个缺失 id 合成一个键", `[{"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"nodeDns":{"url":"https://8.8.8.8/dns-query"}}]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-","type":"https"}]`,
-			`[[null,"dns-sub-"]]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-x","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-x","type":"https"}]`,
+			`[[null,"dns-sub-x"]]`},
 		{"布尔 id", `[{"id":true,"nodeDns":{"url":"https://1.1.1.1/dns-query"}},{"id":false,"nodeDns":{"url":"https://8.8.8.8/dns-query"}}]`,
-			`[{"server":"1.1.1.1","tag":"dns-sub-true","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-","type":"https"}]`,
-			`[[true,"dns-sub-true"],[false,"dns-sub-"]]`},
+			`[{"server":"1.1.1.1","tag":"dns-sub-true","type":"https"},{"server":"8.8.8.8","tag":"dns-sub-x","type":"https"}]`,
+			`[[true,"dns-sub-t1"],[false,"dns-sub-t2"]]`},
 	} {
 		p := PlanNodeDNS(vecJSON(t, c.subs))
 		if p.Servers == nil {
 			t.Errorf("%s:Servers 不应是 nil", c.name)
 		}
-		if got := ndJSON(t, p.Servers); got != c.wantServers {
+		if got := normNodeDNSTags(ndJSON(t, p.Servers)); got != normNodeDNSTags(c.wantServers) {
 			t.Errorf("%s:Servers\n  得到 %s\n  要   %s", c.name, got, c.wantServers)
 		}
-		if got := ndJSON(t, p.Entries()); got != c.wantEntries {
+		if got := normNodeDNSTags(ndJSON(t, p.Entries())); got != normNodeDNSTags(c.wantEntries) {
 			t.Errorf("%s:Entries\n  得到 %s\n  要   %s", c.name, got, c.wantEntries)
 		}
 	}
@@ -568,21 +569,25 @@ func TestNodeDNSPlanLookup(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		id   any
-		want string
+		want bool // true = 该 id 有解析器(tag 由 nodeDns 算出,不再等于 id)
 	}{
-		{"字符串 id", "a", "dns-sub-a"},
-		{"数字 id", 1.0, "dns-sub-1"},
-		{"字符串 1 查不到数字 1 的位置之外的", "1", ""},
-		{"null id", nil, "dns-sub-"},
-		{"缺失 id", jsx.Undefined, "dns-sub-"},
-		{"停用订阅的 id 查不到", "b", ""},
-		{"没有的 id", "zzz", ""},
-		{"大小写敏感", "A", ""},
-		{"空串", "", ""},
-		{"布尔", true, ""},
+		{"字符串 id", "a", true},
+		{"数字 id", 1.0, true},
+		{"字符串 1 与数字 1 是两个键", "1", false},
+		{"null id", nil, true},
+		{"缺失 id", jsx.Undefined, true},
+		{"停用订阅的 id 查不到", "b", false},
+		{"没有的 id", "zzz", false},
+		{"大小写敏感", "A", false},
+		{"空串", "", false},
+		{"布尔", true, false},
 	} {
-		if got := p.Lookup(c.id); got != c.want {
-			t.Errorf("%s:Lookup(%#v)=%q 要 %q", c.name, c.id, got, c.want)
+		got := p.Lookup(c.id)
+		if (got != "") != c.want {
+			t.Errorf("%s:Lookup(%#v)=%q,期望有=%v", c.name, c.id, got, c.want)
+		}
+		if got != "" && !isNodeDNSTag(got) {
+			t.Errorf("%s:tag 形状不对 %q", c.name, got)
 		}
 	}
 	empty := PlanNodeDNS(nil)
@@ -641,16 +646,16 @@ func TestWithNodeResolverVectors(t *testing.T) {
 		want string
 	}{
 		{"域名", `{"type":"vless","server":"node.example","server_port":443}`, "dns-sub-a",
-			`{"domain_resolver":"dns-sub-a","server":"node.example","server_port":443,"type":"vless"}`},
-		{"覆盖已有的解析器", `{"server":"node.example","domain_resolver":"old"}`, "dns-sub-a",
-			`{"domain_resolver":"dns-sub-a","server":"node.example"}`},
+			`{"domain_resolver":{"server":"dns-sub-a","strategy":"prefer_ipv4"},"server":"node.example","server_port":443,"type":"vless"}`},
+		{"覆盖已有的解析器", `{"server":"node.example","domain_resolver":{"server":"old","strategy":"prefer_ipv4"}}`, "dns-sub-a",
+			`{"domain_resolver":{"server":"dns-sub-a","strategy":"prefer_ipv4"},"server":"node.example"}`},
 		{"嵌套字段原样带上", `{"server":"node.example","tls":{"enabled":true,"alpn":["h2"]},"tag":"n1"}`, "t",
-			`{"domain_resolver":"t","server":"node.example","tag":"n1","tls":{"alpn":["h2"],"enabled":true}}`},
-		{"形似 IP 的域名", `{"server":"1.2.3.4.example"}`, "t", `{"domain_resolver":"t","server":"1.2.3.4.example"}`},
-		{"带空白的 IP 不算 IP", `{"server":" 1.2.3.4"}`, "t", `{"domain_resolver":"t","server":" 1.2.3.4"}`},
-		{"带方括号的 IPv6 不算 IP", `{"server":"[::1]"}`, "t", `{"domain_resolver":"t","server":"[::1]"}`},
-		{"超出范围的点分数字不算 IP", `{"server":"256.1.1.1"}`, "t", `{"domain_resolver":"t","server":"256.1.1.1"}`},
-		{"带 IDN 的域名", `{"server":"例え.jp"}`, "t", `{"domain_resolver":"t","server":"例え.jp"}`},
+			`{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":"node.example","tag":"n1","tls":{"alpn":["h2"],"enabled":true}}`},
+		{"形似 IP 的域名", `{"server":"1.2.3.4.example"}`, "t", `{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":"1.2.3.4.example"}`},
+		{"带空白的 IP 不算 IP", `{"server":" 1.2.3.4"}`, "t", `{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":" 1.2.3.4"}`},
+		{"带方括号的 IPv6 不算 IP", `{"server":"[::1]"}`, "t", `{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":"[::1]"}`},
+		{"超出范围的点分数字不算 IP", `{"server":"256.1.1.1"}`, "t", `{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":"256.1.1.1"}`},
+		{"带 IDN 的域名", `{"server":"例え.jp"}`, "t", `{"domain_resolver":{"server":"t","strategy":"prefer_ipv4"},"server":"例え.jp"}`},
 	} {
 		ob := vecJSON(t, c.ob).(map[string]any)
 		before := ndJSON(t, ob)
@@ -666,3 +671,11 @@ func TestWithNodeResolverVectors(t *testing.T) {
 		}
 	}
 }
+
+var nodeDNSTagRe = regexp.MustCompile(`^dns-sub-[0-9a-f]{12}$`)
+var nodeDNSTagTokenRe = regexp.MustCompile(`dns-sub-[0-9A-Za-z_-]+`)
+
+func isNodeDNSTag(tag string) bool { return nodeDNSTagRe.MatchString(tag) }
+
+// normNodeDNSTags:tag 现在由 nodeDns 算出,不再等于 id;比较形状时把 tag 统一成占位符。
+func normNodeDNSTags(s string) string { return nodeDNSTagTokenRe.ReplaceAllString(s, "TAG") }

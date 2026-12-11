@@ -1,6 +1,8 @@
 package config
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"strconv"
 	"strings"
 	"unicode/utf16"
@@ -70,18 +72,57 @@ func ValidateNodeDNS(raw any) string {
 	}
 	proto, _ := strField(m, "protocol")
 	proto = strings.ToLower(jsx.Trim(proto))
-	if proto == "" {
-		proto = "https"
-	}
-	if proto != "https" && proto != "tls" {
-		return "nodeDns.protocol must be https or tls"
-	}
 	url, _ := strField(m, "url")
 	url = jsx.Trim(url)
 	server, _ := strField(m, "server")
 	server = jsx.Trim(server)
 	bootstrap, _ := strField(m, "bootstrap")
 	bootstrap = jsx.Trim(bootstrap)
+	// 协议按 url 的 scheme 补:上游 511 的 udp:// / tcp:// 里不带 protocol 字段
+	if proto == "" {
+		switch {
+		case strings.HasPrefix(strings.ToLower(url), "udp://"):
+			proto = "udp"
+		case strings.HasPrefix(strings.ToLower(url), "tcp://"):
+			proto = "tcp"
+		case strings.HasPrefix(strings.ToLower(url), "tls://"):
+			proto = "tls"
+		default:
+			proto = "https"
+		}
+	}
+	if proto != "https" && proto != "tls" && proto != "udp" && proto != "tcp" {
+		return "nodeDns.protocol must be https, tls, udp or tcp"
+	}
+	if proto == "udp" || proto == "tcp" {
+		// 明文 UDP/TCP 只收 IP:域名要 bootstrap,而内核的 udp/tcp 解析器没有 bootstrap 字段
+		host := url
+		if host == "" {
+			host = server
+		}
+		if !strings.Contains(host, "://") {
+			host = proto + "://" + host
+		}
+		u, ok := urlx.Parse(host)
+		if !ok || strings.TrimSpace(u.Hostname) == "" {
+			return "nodeDns.url must be a " + proto + ":// address"
+		}
+		if u.Port != "" {
+			if n, err := strconv.Atoi(u.Port); err != nil || n < 1 || n > 65535 {
+				return "nodeDns.url must be a " + proto + ":// address"
+			}
+		}
+		if !isIP(strings.TrimPrefix(strings.TrimSuffix(u.Hostname, "]"), "[")) {
+			return "nodeDns.url must use an IP address for " + proto
+		}
+		if u.Pathname != "" && u.Pathname != "/" {
+			return "nodeDns.url must not contain a path for " + proto
+		}
+		if bootstrap != "" {
+			return "nodeDns.bootstrap is not supported for " + proto
+		}
+		return ""
+	}
 
 	if proto == "tls" {
 		host := server
@@ -169,15 +210,51 @@ func NormalizeNodeDNS(raw any) *NodeDNSConf {
 	}
 	proto, _ := strField(m, "protocol")
 	proto = strings.ToLower(jsx.Trim(proto))
-	if proto == "" {
-		proto = "https"
-	}
 	url, _ := strField(m, "url")
+	if proto == "" {
+		switch {
+		case strings.HasPrefix(strings.ToLower(jsx.Trim(url)), "udp://"):
+			proto = "udp"
+		case strings.HasPrefix(strings.ToLower(jsx.Trim(url)), "tcp://"):
+			proto = "tcp"
+		case strings.HasPrefix(strings.ToLower(jsx.Trim(url)), "tls://"):
+			proto = "tls"
+		default:
+			proto = "https"
+		}
+	}
 	url = jsx.Trim(url)
 	server, _ := strField(m, "server")
 	server = jsx.Trim(server)
 	bootstrap, _ := strField(m, "bootstrap")
 	bootstrap = jsx.Trim(bootstrap)
+
+	if proto == "udp" || proto == "tcp" {
+		host := url
+		if host == "" {
+			host = server
+		}
+		if !strings.Contains(host, "://") {
+			host = proto + "://" + host
+		}
+		u, ok := urlx.Parse(host)
+		if !ok {
+			return nil
+		}
+		h := strings.TrimPrefix(strings.TrimSuffix(u.Hostname, "]"), "[")
+		port := 53
+		if u.Port != "" {
+			if n, err := strconv.Atoi(u.Port); err == nil {
+				port = n
+			}
+		}
+		if v, ok := m["port"].(float64); ok {
+			if int(v) >= 1 && int(v) <= 65535 && v == float64(int(v)) {
+				port = int(v)
+			}
+		}
+		return &NodeDNSConf{Protocol: proto, Server: h, Port: port}
+	}
 
 	if proto == "tls" {
 		host := server
@@ -243,16 +320,22 @@ func safeID(id any) string {
 	return b.String()
 }
 
-// NodeDNSServers:一份 nodeDns → 内核的 DNS 服务器(DoH 或 DoT 一台,地址是域名时再加一台 udp bootstrap)。tag 按订阅 id 取,稳定。
+// NodeDNSServers:一份 nodeDns → 内核的 DNS 服务器(udp / tcp / DoT / DoH 一台,地址是域名时再加一台
+// udp bootstrap)。tag 按 nodeDns 的规范化串取,同一份 nodeDns 永远同一个 tag,不同 nodeDns 不冲突。
 func NodeDNSServers(nodeDns any, id any) (tag string, servers []map[string]any, ok bool) {
 	conf := NormalizeNodeDNS(nodeDns)
 	if conf == nil {
 		return "", nil, false
 	}
-	tag = NodeDNSTagPrefix + safeID(id)
+	tag = NodeDNSTagPrefix + nodeDNSTag(conf)
 	typ, defaultPort := "https", 443
-	if conf.Protocol == "tls" {
+	switch conf.Protocol {
+	case "tls":
 		typ, defaultPort = "tls", 853
+	case "udp":
+		typ, defaultPort = "udp", 53
+	case "tcp":
+		typ, defaultPort = "tcp", 53
 	}
 	entry := map[string]any{"type": typ, "tag": tag, "server": conf.Server}
 	if conf.Port != defaultPort {
@@ -334,7 +417,22 @@ func PlanNodeDNS(subscriptions any) NodeDNSPlan {
 		if !ok {
 			continue
 		}
-		plan.Servers = append(plan.Servers, servers...)
+		// 两份订阅用同一份 nodeDns 时只留一台解析器(同 tag 重复写,内核会判重复 tag)
+		seen := map[string]bool{}
+		for _, srv := range plan.Servers {
+			if t, _ := srv["tag"].(string); t != "" {
+				seen[t] = true
+			}
+		}
+		for _, srv := range servers {
+			if t, _ := srv["tag"].(string); t != "" && seen[t] {
+				continue
+			}
+			plan.Servers = append(plan.Servers, srv)
+			if t, _ := srv["tag"].(string); t != "" {
+				seen[t] = true
+			}
+		}
 		replaced := false
 		for i := range plan.bySubscription {
 			if sameValueZero(plan.bySubscription[i].id, id) {
@@ -361,6 +459,21 @@ func WithNodeResolver(outbound map[string]any, tag string) map[string]any {
 	for k, v := range outbound {
 		out[k] = v
 	}
-	out["domain_resolver"] = tag
+	// 与上游 511 一样写成对象:tag + 地址族偏好(IPv4 优先;V6 优先的场景等 IPv6 开关实测后再定)
+	out["domain_resolver"] = map[string]any{"server": tag, "strategy": "prefer_ipv4"}
 	return out
+}
+
+// nodeDNSTag:12 位十六进制,由协议/主机/端口/路径(以及 bootstrap)算出来。
+// 不用订阅 id:main 的 id 是随机 8 字节、恢复时还可能重建;nodeDns 本身才是配置的实质。
+func nodeDNSTag(conf *NodeDNSConf) string {
+	canonical := conf.Protocol + "://" + conf.Server + ":" + strconv.Itoa(conf.Port)
+	if conf.Path != "" {
+		canonical += conf.Path
+	}
+	if conf.Bootstrap != "" {
+		canonical += "|" + conf.Bootstrap
+	}
+	sum := sha256.Sum256([]byte(canonical))
+	return hex.EncodeToString(sum[:])[:12]
 }
