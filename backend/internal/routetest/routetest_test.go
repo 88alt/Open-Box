@@ -270,7 +270,7 @@ func TestRunTLS(t *testing.T) {
 	_, ps, _ := net.SplitHostPort(plain.Listener.Addr().String())
 	pp, _ := strconv.Atoi(ps)
 	res, _ = (&Service{ProxyAddr: p2.addr(), Timeout: 2 * time.Second}).Run(context.Background(), Input{Target: "127.0.0.1", Port: pp, Method: "TLS"})
-	if res.Exit.OK || res.Exit.Error == "" || res.Exit.MS != nil {
+	if res.Exit.OK || res.Exit.Error == "" {
 		t.Errorf("对端不是 TLS 应该失败: %+v", res.Exit)
 	}
 }
@@ -281,8 +281,9 @@ func TestRunFailures(t *testing.T) {
 	dead := ln.Addr().String()
 	ln.Close()
 	res, err := (&Service{ProxyAddr: dead, Timeout: time.Second}).Run(context.Background(), Input{Target: "1.1.1.1"})
-	if err != nil || res.Exit.OK || !strings.Contains(res.Exit.Error, "内核") {
-		t.Errorf("入口连不上应该提示内核没运行: %+v %v", res.Exit, err)
+	// 上游 v0.1.511 的 exit.error 是探测错误的原文,这里也按原文给(界面自己按原文认原因)。
+	if err != nil || res.Exit.OK || res.Exit.Error == "" {
+		t.Errorf("入口连不上应该失败并带原因: %+v %v", res.Exit, err)
 	}
 	// 内核拒绝建隧道
 	res, _ = (&Service{ProxyAddr: newFakeProxy(t, 403, "").addr(), DNSAddr: closedAddr(t), Timeout: time.Second}).Run(context.Background(), Input{Target: "1.1.1.1"})
@@ -292,7 +293,7 @@ func TestRunFailures(t *testing.T) {
 	// 证书校验失败(没给信任的证书)
 	port, _, up := tlsServer(t, func(w http.ResponseWriter, r *http.Request) {})
 	res, _ = (&Service{ProxyAddr: newFakeProxy(t, 200, up).addr(), Timeout: 2 * time.Second}).Run(context.Background(), Input{Target: "127.0.0.1", Port: port})
-	if res.Exit.OK || res.Exit.Error != "证书校验失败" {
+	if res.Exit.OK || !strings.Contains(res.Exit.Error, "certificate") {
 		t.Errorf("证书不被信任应该失败: %+v", res.Exit)
 	}
 	// 失败时不读连接表

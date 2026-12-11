@@ -32,6 +32,8 @@ const (
 	rtFlagFB = `{"rule_set":["obflip-fallback"]}`
 	rtTun    = "172.19.0.0/30"
 	rtMedia  = `{"id":"p-media","name":"流媒体","default":"美国","domainSuffix":["netflix.com"]}`
+	// 另一个内核的假 IP 池整段拒绝:排在 tun 防回环之后、前置自定义分流之前(上游 v0.1.511 真机口径)。
+	rtForeign = `{"ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"],"action":"reject"}`
 )
 
 func rtList(parts ...string) string { return "[" + strings.Join(parts, ",") + "]" }
@@ -48,9 +50,22 @@ func rtOut(match, out string) string {
 func rtFlag(tag string) string { return `{"rule_set":["` + tag + `"]}` }
 
 // rtRules:默认骨架(hijack)——sniff、两条接管、pre、ip_is_private、NTP、post。
+// pre 里开头那几条骨架规则(dnsmasq 改写、tun 防回环)之后插「另一个内核假 IP 池」的拒绝,
+// 再接前置自定义分流(见 route.go:它排在 tun 防回环之后、前置自定义分流之前)。
 func rtRules(pre []string, post ...string) string {
 	parts := []string{rtSniff, rtProto, rtIn}
-	parts = append(parts, pre...)
+	head := 0
+	for head < len(pre) {
+		r := pre[head]
+		if strings.Contains(r, `"override_address"`) || strings.HasPrefix(r, `{"ip_cidr":[`) && strings.HasSuffix(r, `],"action":"reject"}`) {
+			head++
+			continue
+		}
+		break
+	}
+	parts = append(parts, pre[:head]...)
+	parts = append(parts, rtForeign)
+	parts = append(parts, pre[head:]...)
 	parts = append(parts, rtPriv, rtNTP)
 	parts = append(parts, post...)
 	return rtList(parts...)
@@ -169,34 +184,34 @@ func TestBuildRouteSkeletonAndDNS(t *testing.T) {
 		{name: "空对象同上", routing: `{}`, rules: rtRules(nil)},
 		{name: "模式写 hijack 与缺省相同", o: RouteOptions{DNSMode: "hijack"}, rules: rtRules(nil)},
 		{name: "hijack:名单外终端的专用入站和 dns-in 一起接管", o: RouteOptions{DNSDirectInbound: "dns-in-direct"},
-			rules: rtList(rtSniff, rtProto, hijackDirect, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, rtProto, hijackDirect, rtForeign, rtPriv, rtNTP)},
 		{name: "off:只有 dns-in,专用入站不写", o: RouteOptions{DNSMode: "off", DNSDirectInbound: "dns-in-direct"},
-			rules: rtList(rtSniff, rtIn, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, rtIn, rtForeign, rtPriv, rtNTP)},
 		{name: "dnsmasq:只写入站接管,没有协议接管", o: RouteOptions{DNSMode: "dnsmasq"},
-			rules: rtList(rtSniff, rtIn, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, rtIn, rtForeign, rtPriv, rtNTP)},
 		{name: "dnsmasq:专用入站一起接管", o: RouteOptions{DNSMode: "dnsmasq", DNSDirectInbound: "dns-in-direct"},
-			rules: rtList(rtSniff, hijackDirect, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, hijackDirect, rtForeign, rtPriv, rtNTP)},
 		{name: "dnsmasq + tun 网段 + dnsmasq 出站:先改写 53 端口再防回环 reject",
 			o:     RouteOptions{DNSMode: "dnsmasq", TunCidrs: []string{rtTun}, DnsmasqTag: "dnsmasq-out"},
-			rules: rtList(rtSniff, rtIn, dnsmasqRoute, tunReject, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, rtIn, dnsmasqRoute, tunReject, rtForeign, rtPriv, rtNTP)},
 		{name: "dnsmasq 有 tun 网段但没有 dnsmasq 出站:只有 reject",
-			o: RouteOptions{DNSMode: "dnsmasq", TunCidrs: []string{rtTun}}, rules: rtList(rtSniff, rtIn, tunReject, rtPriv, rtNTP)},
+			o: RouteOptions{DNSMode: "dnsmasq", TunCidrs: []string{rtTun}}, rules: rtList(rtSniff, rtIn, tunReject, rtForeign, rtPriv, rtNTP)},
 		{name: "dnsmasq 有出站但没有 tun 网段:两条都不写",
-			o: RouteOptions{DNSMode: "dnsmasq", DnsmasqTag: "dnsmasq-out"}, rules: rtList(rtSniff, rtIn, rtPriv, rtNTP)},
+			o: RouteOptions{DNSMode: "dnsmasq", DnsmasqTag: "dnsmasq-out"}, rules: rtList(rtSniff, rtIn, rtForeign, rtPriv, rtNTP)},
 		{name: "多个 tun 网段整体进同一条规则",
 			o:     RouteOptions{DNSMode: "dnsmasq", TunCidrs: []string{rtTun, "fd00::/126"}, DnsmasqTag: "dnsmasq-out"},
-			rules: rtList(rtSniff, rtIn, `{"ip_cidr":["`+rtTun+`","fd00::/126"],"port":[53],"action":"route","outbound":"dnsmasq-out","override_address":"127.0.0.1"}`, `{"ip_cidr":["`+rtTun+`","fd00::/126"],"action":"reject"}`, rtPriv, rtNTP)},
+			rules: rtList(rtSniff, rtIn, `{"ip_cidr":["`+rtTun+`","fd00::/126"],"port":[53],"action":"route","outbound":"dnsmasq-out","override_address":"127.0.0.1"}`, `{"ip_cidr":["`+rtTun+`","fd00::/126"],"action":"reject"}`, rtForeign, rtPriv, rtNTP)},
 		{name: "hijack + tun 网段:不写 dnsmasq 改写,reject 排在接管后面",
 			o: RouteOptions{TunCidrs: []string{rtTun}, DnsmasqTag: "dnsmasq-out"}, rules: rtRules([]string{tunReject})},
 		{name: "off + tun 网段:同样只有 reject",
-			o: RouteOptions{DNSMode: "off", TunCidrs: []string{rtTun}, DnsmasqTag: "dnsmasq-out"}, rules: rtList(rtSniff, rtIn, tunReject, rtPriv, rtNTP)},
+			o: RouteOptions{DNSMode: "off", TunCidrs: []string{rtTun}, DnsmasqTag: "dnsmasq-out"}, rules: rtList(rtSniff, rtIn, tunReject, rtForeign, rtPriv, rtNTP)},
 		{name: "不认识的模式:没有任何 DNS 规则,tun 防回环照写",
-			o: RouteOptions{DNSMode: "bogus", TunCidrs: []string{rtTun}}, rules: rtList(rtSniff, tunReject, rtPriv, rtNTP)},
+			o: RouteOptions{DNSMode: "bogus", TunCidrs: []string{rtTun}}, rules: rtList(rtSniff, tunReject, rtForeign, rtPriv, rtNTP)},
 		{name: "不认识的模式、没有 tun:只剩 sniff 与两条直连",
-			o: RouteOptions{DNSMode: "bogus", DNSDirectInbound: "dns-in-direct"}, rules: rtList(rtSniff, rtPriv, rtNTP)},
+			o: RouteOptions{DNSMode: "bogus", DNSDirectInbound: "dns-in-direct"}, rules: rtList(rtSniff, rtForeign, rtPriv, rtNTP)},
 		{name: "内置直连改名:ip_is_private 与 NTP 的出口跟着改",
 			o:     RouteOptions{DirectTag: "直连", BlockTag: "拒绝"},
-			rules: rtList(rtSniff, rtProto, rtIn, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`)},
+			rules: rtList(rtSniff, rtProto, rtIn, rtForeign, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`)},
 		{name: "兜底改名:final 取新名字", routing: `{"fallbackName":"我的兜底"}`, final: "我的兜底", rules: rtRules(nil)},
 	})
 }
@@ -389,7 +404,7 @@ func TestBuildRouteCustom(t *testing.T) {
 		{name: "内置直连 / 拒绝改名:direct / block 记号换成新名字,新名字本身也认;核对表按新名字查",
 			routing: rtCustom(rtRow("domain", "a.example", "direct"), rtRow("domain", "b.example", "block"), rtRow("domain", "c.example", "直连"), rtRow("domain", "d.example", "拒绝")),
 			o:       RouteOptions{DirectTag: "直连", BlockTag: "拒绝", KnownOutbounds: rtKnown("直连", "拒绝")},
-			rules: rtList(rtSniff, rtProto, rtIn, `{"domain":["a.example"],"outbound":"直连"}`, `{"domain":["b.example"],"outbound":"拒绝"}`,
+			rules: rtList(rtSniff, rtProto, rtIn, rtForeign, `{"domain":["a.example"],"outbound":"直连"}`, `{"domain":["b.example"],"outbound":"拒绝"}`,
 				`{"domain":["c.example"],"outbound":"直连"}`, `{"domain":["d.example"],"outbound":"拒绝"}`,
 				`{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`)},
 		{name: "没改名时「直连」「拒绝」只是普通名字", routing: rtCustom(rtRow("domain", "a.example", "直连")),
@@ -418,7 +433,7 @@ func TestBuildRouteDirectHostsAndClients(t *testing.T) {
 		{name: "规则集形态:一条规则引用两份本地规则集,排在 NTP 后面;这两份不进规则集清单",
 			o: RouteOptions{DirectHostSets: sets}, rules: rtRules(nil, setRule)},
 		{name: "规则集形态遇到改名的直连:出口跟着改", o: RouteOptions{DirectHostSets: sets, DirectTag: "直连"},
-			rules: rtList(rtSniff, rtProto, rtIn, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`, `{"rule_set":["hs-dom","hs-ip"],"outbound":"直连"}`)},
+			rules: rtList(rtSniff, rtProto, rtIn, rtForeign, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`, `{"rule_set":["hs-dom","hs-ip"],"outbound":"直连"}`)},
 		{name: "直接给地址:域名与网段各一个字段,原样带出", o: RouteOptions{DirectHosts: &DirectHosts{Domains: []string{"b.example", "a.example"}, Cidrs: []string{"1.2.3.0/24"}}},
 			rules: rtRules(nil, `{"domain":["b.example","a.example"],"ip_cidr":["1.2.3.0/24"],"outbound":"direct"}`)},
 		{name: "直接给地址:只有域名", o: RouteOptions{DirectHosts: &DirectHosts{Domains: []string{"a.example"}}},
@@ -429,7 +444,7 @@ func TestBuildRouteDirectHostsAndClients(t *testing.T) {
 		{name: "直接给地址:零值不写规则", o: RouteOptions{DirectHosts: &DirectHosts{}}, rules: rtRules(nil)},
 		{name: "两种形态都给:只用规则集那份", o: RouteOptions{DirectHostSets: sets, DirectHosts: &DirectHosts{Domains: []string{"a.example"}}}, rules: rtRules(nil, setRule)},
 		{name: "直接给地址遇到改名的直连", o: RouteOptions{DirectTag: "直连", DirectHosts: &DirectHosts{Domains: []string{"a.example"}}},
-			rules: rtList(rtSniff, rtProto, rtIn, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`, `{"domain":["a.example"],"outbound":"直连"}`)},
+			rules: rtList(rtSniff, rtProto, rtIn, rtForeign, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`, `{"domain":["a.example"],"outbound":"直连"}`)},
 
 		{name: "终端分流:按 IP 来源 / 按 MAC,出口原样,顺序按给定",
 			o:     RouteOptions{ClientRoutes: []clientroutes.Route{tmIP("美国", ip10, false), tmMAC("direct", mac1, false)}},
@@ -480,27 +495,27 @@ func TestBuildRoutePreMatchBypass(t *testing.T) {
 	rtRun(t, []rtCase{
 		{name: "开着:规则集那份 IP、直连终端各一条放行,排在 sniff 前面;其余规则照旧",
 			o: RouteOptions{PreMatchBypass: true, DirectHostSets: sets, TunCidrs: []string{rtTun}, ClientRoutes: routes},
-			rules: rtList(byp(`{"rule_set":["hs-ip"]}`), byp(`{"source_ip_cidr":["192.168.1.20/32"]}`), rtSniff, rtProto, rtIn, tunReject, rtPriv, rtNTP,
+			rules: rtList(byp(`{"rule_set":["hs-ip"]}`), byp(`{"source_ip_cidr":["192.168.1.20/32"]}`), rtSniff, rtProto, rtIn, tunReject, rtForeign, rtPriv, rtNTP,
 				`{"rule_set":["hs-dom","hs-ip"],"outbound":"direct"}`, `{"source_ip_cidr":["192.168.1.20/32"],"outbound":"direct"}`, `{"source_ip_cidr":["192.168.1.21/32"],"outbound":"美国"}`)},
 		{name: "没开:同样的输入不写放行规则",
 			o: RouteOptions{DirectHostSets: sets, TunCidrs: []string{rtTun}, ClientRoutes: routes},
-			rules: rtList(rtSniff, rtProto, rtIn, tunReject, rtPriv, rtNTP,
+			rules: rtList(rtSniff, rtProto, rtIn, tunReject, rtForeign, rtPriv, rtNTP,
 				`{"rule_set":["hs-dom","hs-ip"],"outbound":"direct"}`, `{"source_ip_cidr":["192.168.1.20/32"],"outbound":"direct"}`, `{"source_ip_cidr":["192.168.1.21/32"],"outbound":"美国"}`)},
 		{name: "开着但没有可放行的(没有直连终端、没有站点直连):不写", o: RouteOptions{PreMatchBypass: true, ClientRoutes: routes[1:]},
 			rules: rtRules(nil, `{"source_ip_cidr":["192.168.1.21/32"],"outbound":"美国"}`)},
 		{name: "直接给的地址形态:没有 IP 那份规则集时用地址里的网段",
 			o:     RouteOptions{PreMatchBypass: true, DirectHosts: &DirectHosts{Domains: []string{"a.example"}, Cidrs: []string{"1.2.3.0/24"}}},
-			rules: rtList(`{"type":"logical","mode":"and","rules":[{"ip_cidr":["1.2.3.0/24"]},{"port":[53],"invert":true}],"action":"bypass"}`, rtSniff, rtProto, rtIn, rtPriv, rtNTP, `{"domain":["a.example"],"ip_cidr":["1.2.3.0/24"],"outbound":"direct"}`)},
+			rules: rtList(`{"type":"logical","mode":"and","rules":[{"ip_cidr":["1.2.3.0/24"]},{"port":[53],"invert":true}],"action":"bypass"}`, rtSniff, rtProto, rtIn, rtForeign, rtPriv, rtNTP, `{"domain":["a.example"],"ip_cidr":["1.2.3.0/24"],"outbound":"direct"}`)},
 		{name: "内置直连改名:按新名字认直连终端",
 			o: RouteOptions{PreMatchBypass: true, DirectTag: "直连", ClientRoutes: []clientroutes.Route{tmIP("直连", "192.168.1.20/32", false), tmIP("direct", "192.168.1.22/32", false)}},
 			rules: rtList(`{"type":"logical","mode":"and","rules":[{"source_ip_cidr":["192.168.1.20/32"]},{"port":[53],"invert":true}],"action":"bypass"}`,
-				rtSniff, rtProto, rtIn, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`,
+				rtSniff, rtProto, rtIn, rtForeign, `{"ip_is_private":true,"outbound":"直连"}`, `{"network":"udp","port":[123],"outbound":"直连"}`,
 				`{"source_ip_cidr":["192.168.1.20/32"],"outbound":"直连"}`, `{"source_ip_cidr":["192.168.1.22/32"],"outbound":"direct"}`)},
 		{name: "规则集链接的形状表也传给放行:域名、IP 两份都从放行里挖掉,与路由里的两份对得上",
 			routing: rtCustom(rtRow("ruleUrl", urlA, "美国")),
 			o:       RouteOptions{PreMatchBypass: true, RuleLists: ruleLists{tagA: ruleShape{domain: true, ip: true}}, ClientRoutes: routes[:1]},
 			rules: rtList(`{"type":"logical","mode":"and","rules":[{"source_ip_cidr":["192.168.1.20/32"]},{"rule_set":["`+tagA+`","`+tagA+`-ip"],"invert":true},{"port":[53],"invert":true}],"action":"bypass"}`,
-				rtSniff, rtProto, rtIn,
+				rtSniff, rtProto, rtIn, rtForeign,
 				`{"rule_set":["`+tagA+`"],"outbound":"美国"}`, rtAnd(`"outbound":"美国"`, `{"rule_set":["`+tagA+`-ip"]}`, rtG),
 				rtPriv, rtNTP, `{"source_ip_cidr":["192.168.1.20/32"],"outbound":"direct"}`),
 			tags: []string{tagA, tagA + "-ip"}},
@@ -508,7 +523,7 @@ func TestBuildRoutePreMatchBypass(t *testing.T) {
 			routing: rtCustom(rtRow("ipCidr", "10.0.0.0/8", "美国"), rtRow("ipCidr", "11.0.0.0/8", "不存在"), rtRow("geosite", "netflix", "美国"), rtRow("port", "443", "美国")),
 			o:       RouteOptions{PreMatchBypass: true, KnownOutbounds: rtKnown("direct", "美国"), ClientRoutes: routes[:1]},
 			rules: rtList(`{"type":"logical","mode":"and","rules":[{"source_ip_cidr":["192.168.1.20/32"]},{"ip_cidr":["10.0.0.0/8"],"invert":true},{"rule_set":["geosite-netflix"],"invert":true},{"port":[53,443],"invert":true}],"action":"bypass"}`,
-				rtSniff, rtProto, rtIn,
+				rtSniff, rtProto, rtIn, rtForeign,
 				rtAnd(`"outbound":"美国"`, `{"ip_cidr":["10.0.0.0/8"]}`, rtG), `{"rule_set":["geosite-netflix"],"outbound":"美国"}`, `{"port":[443],"outbound":"美国"}`,
 				rtPriv, rtNTP, `{"source_ip_cidr":["192.168.1.20/32"],"outbound":"direct"}`),
 			tags: []string{"geosite-netflix"}},
@@ -609,6 +624,7 @@ func TestBuildRouteFullOrder(t *testing.T) {
 		`{"inbound":["dns-in","dns-in-direct"],"action":"hijack-dns"}`,
 		`{"ip_cidr":["`+rtTun+`"],"port":[53],"action":"route","outbound":"dnsmasq-out","override_address":"127.0.0.1"}`,
 		`{"ip_cidr":["`+rtTun+`"],"action":"reject"}`,
+		rtForeign,
 		`{"domain_suffix":["qq.com"],"ip_version":6,"action":"reject"}`,
 		`{"domain_suffix":["qq.com"],"network":"udp","port":443,"action":"reject"}`,
 		`{"domain_suffix":["qq.com"],"outbound":"direct"}`,
@@ -621,8 +637,7 @@ func TestBuildRouteFullOrder(t *testing.T) {
 		rtAnd(rtReject, media, rtFlag(flMedia), rtQuic),
 		`{"domain_suffix":["netflix.com"],"outbound":"流媒体"}`,
 		rtAnd(rtReject, rtFlagFB, `{"ip_version":6}`),
-		rtAnd(rtReject, rtFlagFB, rtQuic),
-	)
+		rtAnd(rtReject, rtFlagFB, rtQuic))
 	rtRun(t, []rtCase{{
 		name:    "dnsmasq + 全部块",
 		routing: `{"custom":{"enabled":true,"rules":[` + rtRow("domainSuffix", "qq.com", "direct") + `]},"policies":[` + rtMedia + `]}`,

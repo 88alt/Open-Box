@@ -27,10 +27,6 @@ type DNSPredictor struct {
 	// Rewrites 读档案里已启用的 DNS 重写规则,预测命中重写服务器时补上 rewrite;nil = 不补。
 	Rewrites func(ctx context.Context) ([]dnsrewrite.Rule, error)
 
-	// Policies 返回档案里启用中的站点集和兜底站点名(core normalizeRouting 的 activePolicies / fallback),
-	// 用来判断 dns.stale;nil = 不判断。
-	Policies func(ctx context.Context) (policies []Policy, fallback string, err error)
-
 	// Config 非 nil 时用它取配置,不再读 ConfigFile(mihomo 下 DNS 段没有翻译,由它返回「不支持」的说明)。
 	Config func() (map[string]any, error)
 
@@ -58,13 +54,24 @@ func ReadConfig(file string) (map[string]any, error) {
 	return cfg, nil
 }
 
-// Predict 返回 domain 的预测。读不到或解不开当前配置时返回 error(调用方写进 dns.error)。
+// Predict 返回 domain 的预测(「真实路由」用:命中代理侧解析器时补上内核此刻的实际线路)。
+// 读不到或解不开当前配置时返回 error(调用方写进 dns.error)。
 func (p *DNSPredictor) Predict(ctx context.Context, domain string) (*dnsdecide.Decision, error) {
-	return p.PredictFrom(ctx, domain, nil)
+	return p.predict(ctx, domain, nil, true)
+}
+
+// PredictPlain 同 Predict,但不补 runtimeChain / runtimeLeaf——「规则路由」(penetration)用:
+// 上游 v0.1.511 的 penetration 响应里没有这两个键(2026-12-11 真机逐字段核过),route-test 才有。
+func (p *DNSPredictor) PredictPlain(ctx context.Context, domain string) (*dnsdecide.Decision, error) {
+	return p.predict(ctx, domain, nil, false)
 }
 
 // PredictFrom 同 Predict,另外按查询来源(src)判断 source_* 条件;src 为 nil 时与 Predict 一样。
 func (p *DNSPredictor) PredictFrom(ctx context.Context, domain string, src *dnsdecide.Source) (*dnsdecide.Decision, error) {
+	return p.predict(ctx, domain, src, true)
+}
+
+func (p *DNSPredictor) predict(ctx context.Context, domain string, src *dnsdecide.Source, runtime bool) (*dnsdecide.Decision, error) {
 	read := func() (map[string]any, error) { return ReadConfig(p.ConfigFile) }
 	if p.Config != nil {
 		read = p.Config
@@ -80,15 +87,23 @@ func (p *DNSPredictor) PredictFrom(ctx context.Context, domain string, src *dnsd
 	p.sets.SingBox, p.sets.TmpDir = p.SingBox, p.TmpDir
 	d := dnsdecide.DecideFrom(ctx, v, p.sets.Bind(dnsdecide.SetDefsFromConfig(cfg)), domain, "A", src)
 	p.annotateRewrite(ctx, d, domain)
-	if d.Server != nil && (p.Proxies != nil) {
-		if proxies, err := p.Proxies(ctx); err == nil {
-			if d.Server.Detour != "" {
-				p.fillRuntime(d, v, proxies)
-			}
-			p.annotateStale(ctx, cfg, d, proxies) // DNS 规则是不是旧的,见 stale.go
+	if runtime && d.Server != nil && p.Proxies != nil {
+		if proxies, err := p.Proxies(ctx); err == nil && d.Server.Detour != "" {
+			p.fillRuntime(d, v, proxies)
 		}
 	}
 	return d, nil
+}
+
+// isMihomoDNSShape 报告这份 DNS 配置是不是 mihomo.yaml 翻过来的(见 mihomo.DNSShapeWithOrder):
+// 只有它带 dns.fakeip_rules 这一项。
+func isMihomoDNSShape(cfg map[string]any) bool {
+	dns, _ := cfg["dns"].(map[string]any)
+	if dns == nil {
+		return false
+	}
+	_, ok := dns["fakeip_rules"]
+	return ok
 }
 
 // fillRuntime 从 detour 出发,沿着内核此刻「当前选中」的节点一路走到末尾,得到实际线路(runtimeChain /

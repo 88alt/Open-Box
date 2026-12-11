@@ -365,11 +365,11 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 			d.MatchError = ec.err
 			return d
 		case unknown:
-			a := Assumption{Index: i, Rule: publicRule(rule), Needs: ec.sortedNeeds(), Outbound: outbound}
+			a := Assumption{Index: i, Rule: assumptionRule(rule), Needs: ec.sortedNeeds(), Outbound: outbound}
+			// action 只在规则自己写了 action 时才给:上游 v0.1.462 的 api/penetration.mjs 是
+			// `if (rule.action !== undefined) a.action = rule.action`,v0.1.511 同一口径(真机上
+			// 规则没写 action 的前提条目里没有 action 键),不自己补一个 "route"。
 			a.Action = action
-			if a.Action == "" {
-				a.Action = "route"
-			}
 			d.Assumed = append(d.Assumed, a)
 		case yes:
 			idx := i
@@ -380,7 +380,9 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 			if action == "reject" {
 				d.Action = "reject"
 			} else {
-				d.Outbound, d.Action = outbound, "route"
+				// 同上:规则没写 action 就不给 action(上游 v0.1.511 的 matched 里没有这个键;
+				// 规则自己写了 action:"route" 才照抄)。
+				d.Outbound, d.Action = outbound, action
 			}
 			return d
 		}
@@ -390,6 +392,49 @@ func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 }
 
 // publicRule 去掉推算用的内部标记(含子规则里的),给响应用。
+// assumptionRule 是前提里给前端的那份规则形状。
+//
+// 逻辑规则(and / or)把条件放在子规则里(例如「openspeedtest 集合 + udp + 443 端口 → 拒绝」),
+// 而前端读的是顶层的 port / source_ip_cidr / rule_set …(RouteComparison.vue 的 assumptionLine),
+// 顶层没有就显示成「目标端口为  时拒绝」——2026-12-11 真机上 main 就是这样,上游 v0.1.511 能显示出端口。
+// 这里把子规则里的这几类条件提到顶层(原来的 rules 原样保留,信息不丢;只影响显示,不影响判定)。
+var hoistKeys = []string{
+	"port", "port_range", "source_ip_cidr", "source_mac_address",
+	"rule_set", "ip_cidr", "ip_is_private", "ip_version",
+}
+
+func assumptionRule(rule map[string]any) map[string]any {
+	out := publicRule(rule)
+	subs, _ := rule["rules"].([]any)
+	if len(subs) == 0 {
+		return out
+	}
+	for _, s := range subs {
+		m, _ := s.(map[string]any)
+		if m == nil {
+			continue
+		}
+		for _, k := range hoistKeys {
+			v, ok := m[k]
+			if !ok {
+				continue
+			}
+			cur, has := out[k]
+			if !has {
+				out[k] = v
+				continue
+			}
+			// 顶层已有同名键:两边都是列表就合并(例如两个子规则各带一个 rule_set),否则以顶层为准。
+			a, aok := cur.([]any)
+			b, bok := v.([]any)
+			if aok && bok {
+				out[k] = append(append([]any{}, a...), b...)
+			}
+		}
+	}
+	return out
+}
+
 func publicRule(rule map[string]any) map[string]any {
 	out := make(map[string]any, len(rule))
 	for k, v := range rule {
@@ -413,6 +458,14 @@ func publicRule(rule map[string]any) map[string]any {
 }
 
 func (e *evalCtx) evalRule(rule map[string]any) tri {
+	// 只管 UDP 的条件放在逻辑规则的子规则里时(例如「openspeedtest 集合 + udp + 443 端口 → 拒绝」),
+	// 和推算的这条 TCP 连接无关,这一项就算不满足——顶层规则是这么整条跳过的,子规则也该一样。
+	// 以前子规则里的 network 被当成「已满足」,于是整条逻辑规则因为「缺端口」变成前提:
+	// 真机上表现为徽标变「按前提推算」、还多一行「目标端口为  时拒绝」(端口在子规则里,前端读不到)。
+	// 上游 v0.1.511 同一条查询的前提是 0 条(2026-12-11 真机对照)。
+	if !ruleMatchesNetwork(rule) {
+		return no
+	}
 	var res tri
 	if t, _ := rule["type"].(string); t == "logical" {
 		res = e.evalLogical(rule)
@@ -503,11 +556,11 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 			want, _ := val.(bool)
 			if a := e.dest(); a.IsValid() {
 				add(e.viaDest(boolTri(nonPublic(a) == want)))
-			} else if e.noAddr || e.fakeOnly {
-				add(no)
 			} else {
-				e.need(NeedDestIP)
-				add(unknown)
+				// 手写的 ip_is_private 和一个解析不出地址的域名撞上的机会极小:按「不命中」算,不记成
+				// 「缺目标 IP」的前提(上游 v0.1.462 的 api/penetration.mjs 就是这么写的,v0.1.511 同口径:
+				// 真机上查不出来的域名,上游的前提是 0 条)。
+				add(no)
 			}
 		case "ip_version":
 			if a := e.dest(); a.IsValid() {
@@ -545,11 +598,8 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 func (e *evalCtx) evalCIDR(val any) tri {
 	ip := e.dest()
 	if !ip.IsValid() {
-		if e.noAddr || e.fakeOnly {
-			return no
-		}
-		e.need(NeedDestIP)
-		return unknown
+		// 手写的 ip_cidr 同 ip_is_private:没有目的地址就按「不命中」算,不记前提(见上面的说明)。
+		return no
 	}
 	for _, s := range strs(val) {
 		if pf, err := parseCIDROrAddr(s); err == nil && pf.Contains(ip) {

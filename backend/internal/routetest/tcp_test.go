@@ -204,8 +204,10 @@ func TestTCPFailureCodes(t *testing.T) {
 		rep  byte
 		want string
 	}{
-		{1, "一般性失败"}, {2, "规则不允许"}, {3, "网络不可达"}, {4, "主机不可达"}, {5, "拒绝了连接"},
-		{6, "超时"}, {7, "不支持这个操作"}, {8, "不支持这个地址类型"}, {0x42, "0x42"},
+		// 上游不翻译错误,这里也按原文口径给。
+		{1, "general failure"}, {2, "not allowed"}, {3, "network unreachable"}, {4, "host unreachable"},
+		{5, "connection refused"}, {6, "timeout"}, {7, "command not supported"},
+		{8, "address type not supported"}, {0x42, "0x42"},
 	} {
 		f := newFakeSocks(t)
 		f.rep = c.rep
@@ -219,7 +221,7 @@ func TestTCPFailureCodes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if res.Exit.OK || res.Exit.MS != nil || !strings.Contains(res.Exit.Error, c.want) || !strings.HasPrefix(res.Exit.Error, "内核") {
+		if res.Exit.OK || !strings.Contains(res.Exit.Error, c.want) {
 			t.Errorf("应答码 %d:%+v", c.rep, res.Exit)
 		}
 		// 失败也要读一次连接表:内核报错前那条连接可能已经在表里出现过,那是「命中哪条规则、准备走哪条线」的唯一证据。
@@ -256,7 +258,7 @@ func TestTCPFailureKeepsRouteEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Exit.OK || !strings.Contains(res.Exit.Error, "拒绝") {
+	if res.Exit.OK || !strings.Contains(res.Exit.Error, "connection refused") {
 		t.Fatalf("应当是连接被拒: %+v", res.Exit)
 	}
 	if len(res.Exit.Chains) == 0 || res.Exit.Rule != "rule_set=geosite-gfw" || res.Exit.DestinationIP != "149.154.167.99" {
@@ -272,14 +274,14 @@ func TestTCPProtocolAndConnectionProblems(t *testing.T) {
 	f := newFakeSocks(t)
 	f.greeting = []byte("HT")
 	res, _ := (&Service{ProxyAddr: f.addr(), Timeout: 2 * time.Second}).Run(context.Background(), Input{Target: "1.2.3.4", Port: 22, Method: "TCP"})
-	if res.Exit.OK || res.Exit.Error != "内核的本地代理入口没有按 SOCKS5 应答" {
+	if res.Exit.OK || res.Exit.Error != "invalid socks5 response" {
 		t.Errorf("%+v", res.Exit)
 	}
 	// 问候后就关连接
 	f2 := newFakeSocks(t)
 	f2.greeting = []byte{}
 	res, _ = (&Service{ProxyAddr: f2.addr(), Timeout: 2 * time.Second}).Run(context.Background(), Input{Target: "1.2.3.4", Port: 22, Method: "TCP"})
-	if res.Exit.OK || res.Exit.Error != "内核的本地代理入口没有按 SOCKS5 应答" {
+	if res.Exit.OK || res.Exit.Error == "" {
 		t.Errorf("%+v", res.Exit)
 	}
 	// 入口连不上
@@ -287,7 +289,7 @@ func TestTCPProtocolAndConnectionProblems(t *testing.T) {
 	dead := ln.Addr().String()
 	ln.Close()
 	res, _ = (&Service{ProxyAddr: dead, Timeout: time.Second}).Run(context.Background(), Input{Target: "1.2.3.4", Port: 22, Method: "TCP"})
-	if res.Exit.OK || !strings.Contains(res.Exit.Error, "内核没在运行") {
+	if res.Exit.OK || res.Exit.Error == "" {
 		t.Errorf("%+v", res.Exit)
 	}
 	// 内核一直没应答(还在连目标):按超时报,不能当成功
@@ -295,7 +297,7 @@ func TestTCPProtocolAndConnectionProblems(t *testing.T) {
 	f3.silent = true
 	start := time.Now()
 	res, _ = (&Service{ProxyAddr: f3.addr(), Timeout: 400 * time.Millisecond}).Run(context.Background(), Input{Target: "1.2.3.4", Port: 22, Method: "TCP"})
-	if res.Exit.OK || !strings.HasPrefix(res.Exit.Error, "超时") || time.Since(start) > 3*time.Second {
+	if res.Exit.OK || res.Exit.Error == "" || time.Since(start) > 3*time.Second {
 		t.Errorf("%+v 耗时 %v", res.Exit, time.Since(start))
 	}
 }
@@ -354,11 +356,12 @@ func TestTCPDeferredReplyClosedMeansFailure(t *testing.T) {
 	if res.Exit.OK || res.Exit.Error == "" {
 		t.Fatalf("应答之后被关掉连接,应该判失败: %+v", res.Exit)
 	}
-	if !strings.Contains(res.Exit.Error, "没有连上") {
-		t.Errorf("失败原因应该说清楚是「内核报告目标没有连上」: %q", res.Exit.Error)
+	// 上游 v0.1.511 在这个形状下给的是原文 `connection closed`(面板按它认「被关掉」)。
+	if res.Exit.Error != "connection closed" {
+		t.Errorf("失败原因应是原文 connection closed: %q", res.Exit.Error)
 	}
-	if res.Exit.MS != nil {
-		t.Errorf("失败时不该给耗时: %v", *res.Exit.MS)
+	if res.Exit.MS == nil {
+		t.Errorf("上游失败时也带 ms,这里也要有")
 	}
 }
 

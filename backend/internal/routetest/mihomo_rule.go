@@ -49,19 +49,6 @@ func mihomoRuleText(rule, payload string) (text string, noDomain bool) {
 	return rule, noDomain
 }
 
-// mihomoIPKind 判断这次命中的是不是看目标 IP 的规则(IP-CIDR / geoip-* 规则集):
-// 这样的规则只在连接没有域名时才靠得上(等价于配置里的 no-resolve / 上游那段「没有域名」的 AND)。
-// 规则集内容看不到域名还是 IP,只认得出名字的那一类(geoip-*)。
-func mihomoIPKind(rule, payload string) bool {
-	switch strings.ToUpper(strings.TrimSpace(rule)) {
-	case "IPCIDR", "IPCIDR6", "GEOIP", "IP-ASN", "IPSUFFIX":
-		return true
-	case "RULESET":
-		return strings.HasPrefix(strings.ToLower(strings.TrimSpace(payload)), "geoip-")
-	}
-	return false
-}
-
 // splitRuleExpr 拆开内核渲染的逻辑表达式:先去掉最外一层括号,再按顶层的 ` && ` / ` || ` 拆。
 // 只认同一种连接符并且至少两项的写法;嵌套括号、混合连接符一律返回 false。
 func splitRuleExpr(s string) ([]string, bool) {

@@ -84,19 +84,21 @@ func predict(t *testing.T, dir, home string, tg routedecide.Target) *routedecide
 
 func TestMihomoRoutePrediction(t *testing.T) {
 	dir, home := mihomoFixture(t)
+	// action 只在规则自己写了 action 时才给(上游 v0.1.511 的 matched 里没有这个键):mihomo 的
+	// DOMAIN / RULE-SET 规则翻译过来都不带 action,只有拒绝规则才写 action:"reject"
 	cases := []struct {
 		name   string
 		target routedecide.Target
 		out    string
 		action string
 	}{
-		{"后缀规则", routedecide.Target{Domain: "www.baidu.com"}, "国内直连", "route"},
-		{"精确规则", routedecide.Target{Domain: "hc.local"}, "DIRECT", "route"},
-		{"provider +. 后缀", routedecide.Target{Domain: "im.qq.com"}, "国内直连", "route"},
-		{"provider 精确", routedecide.Target{Domain: "exact.cn"}, "国内直连", "route"},
-		{"provider 单层通配", routedecide.Target{Domain: "a.wild.cn"}, "国内直连", "route"},
-		{"都没命中走 MATCH", routedecide.Target{Domain: "www.google.com"}, "代理", "route"},
-		{"IP 规则集", routedecide.Target{IP: netip.MustParseAddr("10.9.1.1")}, "国内直连", "route"},
+		{"后缀规则", routedecide.Target{Domain: "www.baidu.com"}, "国内直连", ""},
+		{"精确规则", routedecide.Target{Domain: "hc.local"}, "DIRECT", ""},
+		{"provider +. 后缀", routedecide.Target{Domain: "im.qq.com"}, "国内直连", ""},
+		{"provider 精确", routedecide.Target{Domain: "exact.cn"}, "国内直连", ""},
+		{"provider 单层通配", routedecide.Target{Domain: "a.wild.cn"}, "国内直连", ""},
+		{"都没命中走 MATCH", routedecide.Target{Domain: "www.google.com"}, "代理", ""},
+		{"IP 规则集", routedecide.Target{IP: netip.MustParseAddr("10.9.1.1")}, "国内直连", ""},
 	}
 	for _, c := range cases {
 		d := predict(t, dir, home, c.target)

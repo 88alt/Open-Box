@@ -157,13 +157,14 @@ func TestDecideDomainTargets(t *testing.T) {
 		wantOutbound string
 		wantAssumed  []int
 	}{
-		// 前面的 IP 条件 / 端口 / 来源条件对域名判断不了,按不满足处理并记成前提;站点集 openai 命中
-		{"站点集命中", "chat.openai.com", 8, "AI", []int{3, 4, 6, 7}},
+		// 手写的 IP 条件(防回环 reject、私网直连)没有目的地址时按「不命中」算,不记前提;靠规则集按 IP 判的
+		// (节点站点直连)和要来源的(终端分流)才记前提;站点集 openai 命中
+		{"站点集命中", "chat.openai.com", 8, "AI", []int{6, 7}},
 		// geoip-cn 那份带「没有域名」的前提,域名连接不适用,所以不进前提;geosite-cn 命中
-		{"国内站点", "www.baidu.com", 10, "国内直连", []int{3, 4, 6, 7}},
-		{"大小写和末尾点", "WWW.Baidu.COM.", 10, "国内直连", []int{3, 4, 6, 7}},
-		{"没有命中走兜底", "unknown.example", -1, "其他", []int{3, 4, 6, 7}},
-		{"节点站点直连", "x.airport.example", 6, "direct", []int{3, 4}},
+		{"国内站点", "www.baidu.com", 10, "国内直连", []int{6, 7}},
+		{"大小写和末尾点", "WWW.Baidu.COM.", 10, "国内直连", []int{6, 7}},
+		{"没有命中走兜底", "unknown.example", -1, "其他", []int{6, 7}},
+		{"节点站点直连", "x.airport.example", 6, "direct", []int{}},
 	}
 	for _, c := range cases {
 		d := Decide(context.Background(), v, defaultSets(), domain(c.target))
@@ -180,10 +181,13 @@ func TestDecideAssumptionContent(t *testing.T) {
 		action string
 		out    string
 	}{
-		3: {[]string{NeedDestIP}, "reject", ""},
-		4: {[]string{NeedDestIP}, "route", "direct"},
-		6: {[]string{NeedDestIP}, "route", "direct"},
-		7: {[]string{NeedSourceIP}, "route", "hk-01"},
+		// action 只在规则自己写了 action 时才有(上游 v0.1.511 的前提条目里没有 action 键时不写):
+		// 这两条规则都没写 action,所以是空串。
+		6: {[]string{NeedDestIP}, "", "direct"},
+		7: {[]string{NeedSourceIP}, "", "hk-01"},
+	}
+	if len(d.Assumed) != len(want) {
+		t.Fatalf("前提条数不对: %+v", d.Assumed)
 	}
 	for _, a := range d.Assumed {
 		w := want[a.Index]
@@ -208,13 +212,14 @@ func TestDecideIPTargets(t *testing.T) {
 		wantOutbound string
 		wantAssumed  []int
 	}{
-		{"私网", "192.168.1.8", 4, "route", "direct", nil},
+		// action 只在规则自己写了 action 时才给(上游 v0.1.511 的 matched 里没有这个键),这几条规则都没写
+		{"私网", "192.168.1.8", 4, "", "direct", nil},
 		{"内核 fake-ip 段:防回环拒绝", "198.19.0.5", 3, "reject", "", nil},
 		// 端口、来源判断不了;按 IP 判的 geoip-cn(带「没有域名」前提,IP 连接适用)命中
-		{"国内 IP", "8.8.8.8", 9, "route", "国内直连", []int{7}},
-		{"节点服务器的 IP", "203.0.113.9", 6, "route", "direct", []int{}},
-		{"没有命中走兜底", "1.1.1.1", -1, "route", "其他", []int{7}},
-		{"IPv4 映射地址按 IPv4 比", "::ffff:192.168.1.8", 4, "route", "direct", nil},
+		{"国内 IP", "8.8.8.8", 9, "", "国内直连", []int{7}},
+		{"节点服务器的 IP", "203.0.113.9", 6, "", "direct", []int{}},
+		{"没有命中走兜底", "1.1.1.1", -1, "", "其他", []int{7}},
+		{"IPv4 映射地址按 IPv4 比", "::ffff:192.168.1.8", 4, "", "direct", nil},
 	}
 	for _, c := range cases {
 		d := Decide(context.Background(), v, defaultSets(), ip(c.target))
@@ -324,11 +329,31 @@ func TestDecideDefiniteNoBeatsUnknown(t *testing.T) {
 
 func TestDecideNeedsAreSortedAndDeduped(t *testing.T) {
 	v := view(t, `{"route":{"final":"F","rules":[
-	  {"source_ip_cidr":["10.0.0.1/32"],"source_mac_address":["aa:bb:cc:dd:ee:ff"],"port":[1],"port_range":["10:20"],"network":"tcp","ip_version":6,"ip_is_private":true,"outbound":"X"}]}}`)
+	  {"source_ip_cidr":["10.0.0.1/32"],"source_mac_address":["aa:bb:cc:dd:ee:ff"],"port":[1],"port_range":["10:20"],"network":"tcp","ip_version":6,"outbound":"X"}]}}`)
 	d := Decide(context.Background(), v, &fakeSets{}, domain("a.com"))
-	want := []string{NeedDestIP, NeedIPVersion, NeedSourceIP, NeedSourceMAC, NeedPort}
+	want := []string{NeedIPVersion, NeedSourceIP, NeedSourceMAC, NeedPort}
 	if len(d.Assumed) != 1 || !reflect.DeepEqual(d.Assumed[0].Needs, want) {
 		t.Fatalf("%+v", d.Assumed)
+	}
+}
+
+// 手写的 ip_cidr / ip_is_private 在没有目的地址时按「不命中」算,不记成「缺目标 IP」的前提:
+// 上游 v0.1.462 的 api/penetration.mjs 注释写明「每次解析不到都把它们列成前提只会淹掉真正有用的那条」,
+// v0.1.511 真机上查不出来的域名前提是 0 条。
+func TestDecideHandwrittenIPConditionsWithoutDestAreNotAssumed(t *testing.T) {
+	v := view(t, `{"route":{"final":"F","rules":[
+	  {"ip_cidr":["203.0.113.0/24"],"outbound":"A"},
+	  {"ip_is_private":true,"outbound":"B"},
+	  {"ip_version":6,"outbound":"C"},
+	  {"rule_set":["only-ip"],"outbound":"D"}]}}`)
+	s := &fakeSets{m: map[string]fakeSet{"only-ip": {cidrs: []string{"8.8.8.0/24"}}}}
+	d := Decide(context.Background(), v, s, domain("a.com"))
+	// 前两条整条不命中、不进前提;后两条(靠规则集按 IP 判 / 要地址族)才记前提
+	if got := assumedIdx(d); !reflect.DeepEqual(got, []int{2, 3}) {
+		t.Fatalf("assumed=%v", got)
+	}
+	if d.Outbound != "F" || d.Index != nil {
+		t.Fatalf("%+v", d)
 	}
 }
 

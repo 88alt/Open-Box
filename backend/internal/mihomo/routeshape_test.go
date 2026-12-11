@@ -221,27 +221,35 @@ func TestDNSShapeTranslatesMihomoPolicy(t *testing.T) {
 	if _, ok := servers["dns-direct"]; !ok {
 		t.Fatalf("没有直连解析器: %v", servers)
 	}
-	if p, ok := servers["dns-proxy"]; !ok || p["detour"] != "其他" {
-		t.Fatalf("代理解析器 detour = %v", servers["dns-proxy"])
+	// 上游 v0.1.511 在 mihomo 下不给 detour(`#RULES` 是「按分流规则走」),也不给 port
+	if p, ok := servers["dns-proxy"]; !ok {
+		t.Fatalf("没有代理解析器: %v", servers)
+	} else if _, has := p["detour"]; has {
+		t.Fatalf("代理解析器不该有 detour: %v", p)
 	}
-	if _, ok := servers["dns-fakeip"]; !ok {
-		t.Fatalf("没有 fakeip 解析器: %v", servers)
+	if _, ok := servers["dns-fakeip"]; ok {
+		t.Fatalf("fake-ip-filter 单独成表,不该再有 dns-fakeip 解析器: %v", servers)
 	}
 	var suffix, ruleSet, fake int
 	for _, e := range dns["rules"].([]any) {
 		m := e.(map[string]any)
 		if v, ok := m["domain_suffix"].([]any); ok && len(v) == 1 && v[0] == "baidu.com" && m["server"] == "dns-direct" {
 			suffix++
+			if m["ruleKey"] != "+.baidu.com" {
+				t.Fatalf("规则没带 ruleKey: %v", m)
+			}
 		}
 		if v, ok := m["rule_set"].([]any); ok && len(v) == 1 && v[0] == "geosite-private" && m["server"] == "dns-proxy" {
 			ruleSet++
 		}
-		if m["server"] == "dns-fakeip" {
+	}
+	for _, e := range dns["fakeip_rules"].([]any) {
+		if m, ok := e.(map[string]any); ok && m["action"] == "fake-ip" {
 			fake++
 		}
 	}
 	if suffix != 1 || ruleSet != 1 || fake == 0 {
-		t.Fatalf("规则不对: suffix=%d ruleSet=%d fake=%d rules=%v", suffix, ruleSet, fake, dns["rules"])
+		t.Fatalf("规则不对: suffix=%d ruleSet=%d fake=%d rules=%v fakeip=%v", suffix, ruleSet, fake, dns["rules"], dns["fakeip_rules"])
 	}
 	sets := shape["route"].(map[string]any)["rule_set"].([]any)
 	if len(sets) != 1 {

@@ -391,6 +391,9 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 	if len(o.TunCidrs) > 0 {
 		rules = append(rules, map[string]any{"ip_cidr": o.TunCidrs, "action": "reject"})
 	}
+	// 别处发来的占位地址(另一个内核的假 IP 池)整个拒绝:上游 v0.1.511 写在 tun 防回环那条之后、
+	// 前置自定义分流与 ip_is_private 之前(见 dns.go 的 ForeignFakeIPV4 / ForeignFakeIPV6)。
+	rules = append(rules, map[string]any{"ip_cidr": []string{ForeignFakeIPV4, ForeignFakeIPV6}, "action": "reject"})
 
 	// 前置自定义分流:排在所有分流规则最前面;出口必须是配置里真有的 outbound。一行一个出口,按行的先后进配置。
 	// IP 只管 IP、域名只管域名(customRuleParts)

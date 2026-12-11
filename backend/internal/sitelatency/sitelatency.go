@@ -406,9 +406,29 @@ func (s *Service) dialTunnel(ctx context.Context, addr string) (net.Conn, string
 
 // DialTunnel 连到面板入站 proxyAddr,发 CONNECT addr,收到 200 后把这条连接交出去;同时返回本地端口(用来认线路)。
 // 注意:200 只说明内核接了这个请求,不说明它已经连上了目标——目标连不上时内核之后才关连接。
+// DialNetwork 按要连的地址选网络名:IPv4 字面量用 tcp4、IPv6 字面量用 tcp6、主机名用 tcp。
+//
+// 只影响 Go 错误原文里的网络名(`read tcp4 127.0.0.1:x->127.0.0.1:7891: …`)。上游 v0.1.511 的
+// exit.error 就是这个原文(2026-12-11 真机:被拒绝 / 查不到的目标上给的是 `read tcp4 …`),
+// 用 "tcp" 时 Go 写的是 `read tcp …`,界面上错误文案和上游对不上。
+func DialNetwork(addr string) string {
+	host, _, err := net.SplitHostPort(addr)
+	if err != nil {
+		return "tcp"
+	}
+	ip := net.ParseIP(host)
+	if ip == nil {
+		return "tcp"
+	}
+	if ip.To4() != nil {
+		return "tcp4"
+	}
+	return "tcp6"
+}
+
 func DialTunnel(ctx context.Context, proxyAddr string, timeout time.Duration, addr string) (net.Conn, string, error) {
 	d := &net.Dialer{Timeout: timeout}
-	c, err := d.DialContext(ctx, "tcp", proxyAddr)
+	c, err := d.DialContext(ctx, DialNetwork(proxyAddr), proxyAddr)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, "", err

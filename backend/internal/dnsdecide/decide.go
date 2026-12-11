@@ -15,6 +15,7 @@ package dnsdecide
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/netip"
 	"regexp"
@@ -48,11 +49,42 @@ type Sets interface {
 }
 
 // Server 是预测命中的 DNS 服务器,字段对应前端 server。
+//
+// 形状按内核分两种(2026-12-11 在两台真机上逐字段核过上游 v0.1.511):
+//   - sing-box 形状:tag / type / server 三个键恒有;detour 有值才写;端口写 server_port(没有就不写)。
+//     真机:`{"server":"223.5.5.5","tag":"dns-direct","type":"udp"}`、
+//     `{"detour":"国外","server":"1.1.1.1","tag":"dns-proxy","type":"tcp"}`、
+//     `{"server":"127.0.0.1","server_port":7854,"tag":"dns-rewrite","type":"udp"}`。
+//   - mihomo 形状(由 mihomo.DNSShape 从 mihomo.yaml 翻过来):tag / type / server / port / detour 五个键恒有,
+//     没有值时 detour 是空串、port 是 null。真机:
+//     `{"detour":"","port":null,"server":"223.5.5.5","tag":"dns-direct","type":"udp"}`。
+//
+// 两种形状的键名不一样(port vs server_port),所以用 MarshalJSON 按 mihomo 标记分别输出。
 type Server struct {
-	Tag    string `json:"tag"`
-	Type   string `json:"type,omitempty"`
-	Server string `json:"server,omitempty"`
-	Detour string `json:"detour,omitempty"`
+	Tag    string
+	Type   string
+	Server string
+	Port   *int
+	Detour string
+	// mihomo:这份形状是 mihomo.yaml 翻过来的(见 mihomo.DNSShapeWithOrder),按 mihomo 的键名输出。
+	mihomo bool
+}
+
+// MarshalJSON 按内核形状输出(键顺序与上游一致:上游是 map 序列化,键按字母序)。
+func (s Server) MarshalJSON() ([]byte, error) {
+	m := map[string]any{"tag": s.Tag, "type": s.Type, "server": s.Server}
+	if s.mihomo {
+		m["port"] = s.Port // nil → null
+		m["detour"] = s.Detour
+	} else {
+		if s.Detour != "" {
+			m["detour"] = s.Detour
+		}
+		if s.Port != nil {
+			m["server_port"] = *s.Port
+		}
+	}
+	return json.Marshal(m)
 }
 
 // RewriteHit 对应前端 OpenboxDnsRewriteHit:命中的那条重写规则的原样内容(Domain 和 Addresses 二选一,另一个是空)。
@@ -75,7 +107,10 @@ type Assumption struct {
 
 // Decision 是预测结果。RuleIndex 为 nil 表示没有规则命中、走了 dns.final。
 type Decision struct {
-	RuleIndex  *int    `json:"ruleIndex"`
+	RuleIndex *int `json:"ruleIndex"`
+	// RuleKey:命中的是 mihomo nameserver-policy 里的哪一项(上游 v0.1.511 在 mihomo 下回的就是这个键,
+	// 例如 "rule-set:geosite-cn"、".google.cn";sing-box 形状没有这个键,不写)。
+	RuleKey    string  `json:"ruleKey,omitempty"`
 	Rejected   bool    `json:"rejected,omitempty"`
 	Server     *Server `json:"server,omitempty"`
 	ViaProxy   *bool   `json:"viaProxy,omitempty"`
@@ -85,11 +120,9 @@ type Decision struct {
 	Assumed []Assumption `json:"assumed,omitempty"`
 	// RuntimeChain / RuntimeLeaf:服务器走代理(detour)时,内核此刻实际的线路——detour 的站点集 → 节点组 → 节点,
 	// 末尾是 RuntimeLeaf。预测本身不填,调用方读了内核的代理列表后补上。
+	// 只有「真实路由」带这两个键:上游 v0.1.511 的「规则路由」(penetration)不带(2026-12-11 真机逐字段核过)。
 	RuntimeLeaf  string   `json:"runtimeLeaf,omitempty"`
 	RuntimeChain []string `json:"runtimeChain,omitempty"`
-	// Stale:已部署的 DNS 规则把命中的站点集指向了这一侧,而该站点集此刻在档案 / 内核里已经翻到另一侧
-	// (值是「现在应该在的一侧」:direct / proxy),说明 DNS 规则是旧的。预测本身不知道,调用方补。
-	Stale string `json:"stale,omitempty"`
 }
 
 // View 是从配置里取出来的、判断要用的部分。
@@ -99,6 +132,12 @@ type View struct {
 	First   string // 第一台服务器的 tag(没写 final 时用它)
 	Final   string
 	Types   map[string]string // 出站 tag → 类型,用来判断 detour 是不是直连
+	// FakeIPRules:mihomo 形状下 fake-ip-filter 单独成表(见 mihomo.DNSShape),按顺序取第一条命中的:
+	// 标 fake-ip 的记成 fakeIpRule(下标是它在 filter 里的位置),标 real-ip 的不记。
+	// sing-box 形状没有这一项(fakeip 规则就在 Rules 里,由 DecideFrom 顺手记)。
+	FakeIPRules []any
+	// Mihomo:这份 DNS 段是 mihomo.yaml 翻过来的形状(带 fakeip_rules),server 按 mihomo 的键名输出。
+	Mihomo bool
 }
 
 // FromConfig 从完整的 sing-box 配置(已解码成 map)里取出 DNS 部分。没有 dns 段返回 error。
@@ -109,6 +148,10 @@ func FromConfig(cfg map[string]any) (*View, error) {
 	}
 	v := &View{Servers: map[string]Server{}, Types: map[string]string{}}
 	v.Rules, _ = dns["rules"].([]any)
+	if raw, ok := dns["fakeip_rules"]; ok { // 有这个键就是 mihomo 形状(见 mihomo.DNSShapeWithOrder)
+		v.FakeIPRules, _ = raw.([]any)
+		v.Mihomo = true
+	}
 	v.Final, _ = dns["final"].(string)
 	servers, _ := dns["servers"].([]any)
 	for _, e := range servers {
@@ -117,10 +160,18 @@ func FromConfig(cfg map[string]any) (*View, error) {
 		if tag == "" {
 			continue
 		}
-		s := Server{Tag: tag}
+		s := Server{Tag: tag, mihomo: v.Mihomo}
 		s.Type, _ = m["type"].(string)
 		s.Server, _ = m["server"].(string)
 		s.Detour, _ = m["detour"].(string)
+		switch p := m["server_port"].(type) {
+		case float64:
+			n := int(p)
+			s.Port = &n
+		case int:
+			n := p
+			s.Port = &n
+		}
 		v.Servers[tag] = s
 		if v.First == "" {
 			v.First = tag
@@ -150,11 +201,13 @@ const (
 )
 
 // 规则里和动作有关、不属于匹配条件的键。
+// ruleKey 是 mihomo 形状带过来的「这条规则是 nameserver-policy 里的哪一项」(见 mihomo.DNSShape),
+// 只用来回给前端,不是条件。
 var actionKeys = map[string]bool{
 	"action": true, "server": true, "strategy": true, "disable_cache": true, "rewrite_ttl": true,
 	"client_subnet": true, "rcode": true, "answer": true, "ns": true, "extra": true, "method": true,
 	"no_drop": true, "timeout": true, "invert": true, "type": true, "mode": true, "rules": true,
-	"disable_optimistic_cache": true,
+	"disable_optimistic_cache": true, "ruleKey": true,
 }
 
 var sourceKeys = map[string]bool{
@@ -203,12 +256,14 @@ func DecideFrom(ctx context.Context, v *View, sets Sets, domain, qtype string, s
 	d := &Decision{}
 	var assumed []Assumption
 	var fakeIdx *int
+	var ruleKey string
 	finish := func(idx *int, srv string, rejected bool) *Decision {
 		d.RuleIndex, d.Rejected, d.FakeIPRule = idx, rejected, fakeIdx
+		d.RuleKey = ruleKey
 		if srv != "" {
 			s := v.Servers[srv]
 			if s.Tag == "" {
-				s = Server{Tag: srv}
+				s = Server{Tag: srv, mihomo: v.Mihomo}
 			}
 			d.Server = &s
 			via := IsProxyResolverTag(s.Tag)
@@ -223,6 +278,25 @@ func DecideFrom(ctx context.Context, v *View, sets Sets, domain, qtype string, s
 		}
 		d.Assumed = assumed
 		return d
+	}
+	// mihomo 形状:fake-ip-filter 单独成表,按顺序取第一条命中的——标 fake-ip 的记成 fakeIpRule
+	// (下标是它在 filter 里的位置,上游 v0.1.511 给的就是这个下标),标 real-ip 的不记。
+	if len(v.FakeIPRules) > 0 {
+		for i, r := range v.FakeIPRules {
+			rule, _ := r.(map[string]any)
+			if rule == nil {
+				continue
+			}
+			ec := &evalCtx{ctx: ctx, sets: sets, domain: domain, qtype: qtype, src: src}
+			if ec.evalRule(rule) != yes {
+				continue
+			}
+			if act, _ := rule["action"].(string); act == "fake-ip" {
+				idx := i
+				fakeIdx = &idx
+			}
+			break
+		}
 	}
 	for i, r := range v.Rules {
 		rule, _ := r.(map[string]any)
@@ -244,6 +318,7 @@ func DecideFrom(ctx context.Context, v *View, sets Sets, domain, qtype string, s
 		if st != yes {
 			continue
 		}
+		ruleKey, _ = rule["ruleKey"].(string)
 		action, _ := rule["action"].(string)
 		srv, _ := rule["server"].(string)
 		switch {
@@ -277,6 +352,7 @@ func DecideFrom(ctx context.Context, v *View, sets Sets, domain, qtype string, s
 	if final == "" {
 		final = v.First
 	}
+	ruleKey = "" // 走到 final 说明没有规则命中,不留前面 continue 掉的那条规则的键
 	return finish(nil, final, false)
 }
 

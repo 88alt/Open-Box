@@ -56,6 +56,13 @@ type MihomoRulesResult struct {
 	FirstPolicy    int      `json:"firstPolicy"`
 }
 
+// ipOnlyRule 把一条 IP 条件(match 里已经带了 no-resolve)包成「连接没有域名时才算」的规则:
+// `AND,((NOT,((DOMAIN-REGEX,^.+$))),(<match>)),<target>`。
+// 写法与上游 v0.1.511 的 mihomo.yaml 一致(2026-12-11 在 .5 上逐条核过)。
+func ipOnlyRule(match, target string) string {
+	return "AND,((NOT,((DOMAIN-REGEX,^.+$))),(" + match + "))," + target
+}
+
 // MihomoTargetRules 的入参见上。
 func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 	conf := normalizeRouting(jsx.Get(args, "routing"))
@@ -87,6 +94,14 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 
 	// 一条 sing-box 风格的匹配条件 → 若干条 Mihomo 规则(同一出口,OR 关系)。
 	// IP 类一律带 no-resolve:只管已经是 IP 的连接,不为了匹配 IP 规则去解析域名(对应 sing-box 里 ip 规则只看没有域名的连接)。
+	//
+	// 另外 IP 条件还要套一层「连接没有域名」的前提(上游 v0.1.511 的 mihomo.yaml 就是这么写的,2026-12-11 真机核过):
+	//
+	//	AND,((NOT,((DOMAIN-REGEX,^.+$))),(RULE-SET,geoip-cloudflare,no-resolve)),国外
+	//
+	// sing-box 的 IP 规则本来就只看没有域名的连接;只写 no-resolve 时,mihomo 会拿嗅探出来的域名 + 目的 IP
+	// 去比 IP 规则,于是 example.com 这种「有域名、解析到 Cloudflare」的连接被 geoip-cloudflare 截走
+	// (真机:上游走兜底「其他 → 直连」,自研走「国外」)。
 	convert := func(m map[string]any, target string) ([]string, error) {
 		var out []string
 		t := encodeTarget(target)
@@ -97,7 +112,7 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 					return nil, fmt.Errorf("mihomo 不支持规则集 %s", tag)
 				}
 				if kind == "ipcidr" {
-					out = append(out, "RULE-SET,"+tag+","+t+",no-resolve")
+					out = append(out, ipOnlyRule("RULE-SET,"+tag+",no-resolve", t))
 				} else {
 					out = append(out, "RULE-SET,"+tag+","+t)
 				}
@@ -116,7 +131,7 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 				if strings.Contains(v, ":") {
 					kind = "IP-CIDR6"
 				}
-				out = append(out, kind+","+v+","+t+",no-resolve")
+				out = append(out, ipOnlyRule(kind+","+v+",no-resolve", t))
 			}
 		}
 		if l, ok := m["port"].([]int); ok {
@@ -153,12 +168,13 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 	}
 
 	// 内网 / NTP / 订阅节点直连
+	// 内网那条上游写的是小写 `GEOIP,lan`(2026-12-11 真机核过),不套「没有域名」的前提。
 	directTarget, ok := targetOf("direct")
 	if !ok {
 		directTarget = "DIRECT"
 	}
 	dt := encodeTarget(directTarget)
-	direct = append(direct, "GEOIP,LAN,"+dt+",no-resolve", "AND,((NETWORK,UDP),(DST-PORT,123)),"+dt)
+	direct = append(direct, "GEOIP,lan,"+dt+",no-resolve", "AND,((NETWORK,UDP),(DST-PORT,123)),"+dt)
 	for _, d := range strs("directDomains") {
 		direct = append(direct, "DOMAIN,"+d+","+dt)
 	}
@@ -167,7 +183,7 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 		if strings.Contains(c, ":") {
 			kind = "IP-CIDR6"
 		}
-		direct = append(direct, kind+","+c+","+dt+",no-resolve")
+		direct = append(direct, ipOnlyRule(kind+","+c+",no-resolve", dt))
 	}
 
 	// 终端分流:严格的排最前,其余跟在直连后面

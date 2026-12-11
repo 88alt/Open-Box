@@ -37,6 +37,22 @@ func ReadDeployedConfig(configDir string, kernel func() (string, error)) (map[st
 // ErrKernelConfigUnsupported 表示当前内核的配置格式还没被推算层支持(现在只有 mihomo)。
 var ErrKernelConfigUnsupported = errors.New("当前内核是 mihomo,还没有把 mihomo 配置翻译成推算用的形状;请在内核切到 sing-box 后重试")
 
+// ReadSingBoxConfig 恒读 <configDir>/config.json(sing-box 形状),不看当前内核。
+//
+// 上游两版都是这么做的,2026-12-11 真机核过:
+//   - v0.1.462 的 api/penetration.mjs 与 api/terminal-test.mjs 只读 paths.configPath(etc/config.json),
+//     整个文件里没有一处 mihomo;
+//   - v0.1.511 在内核切到 mihomo 的 .5 上,推算出来的 matched.index / matched.rule 仍与 etc/config.json
+//     的规则一一对上(私网直连 6、geosite-google 29、speed.cloudflare.com 13、geoip 39),而不是
+//     mihomo.yaml 的 198 条。
+//
+// 自研以前按内核切到 mihomo.yaml 的翻译形状,于是同一台机上「规则路由」和上游对不上:下标、规则形状不同,
+// geosite-google / geosite-microsoft 这类 classical 规则集在翻译形状里匹配不上(google 落到了 geosite-gfw),
+// 私网直连认不出 owner。规则路由推算与入口层改回读 config.json,与上游一致。
+func ReadSingBoxConfig(configDir string) (map[string]any, error) {
+	return ReadConfig(filepath.Join(configDir, "config.json"))
+}
+
 // currentKernel 取当前内核;kernel 为 nil 时读 <configDir>/router-kernel。
 func currentKernel(configDir string, kernel func() (string, error)) (string, error) {
 	if kernel != nil {
@@ -83,15 +99,23 @@ func ReadDeployedConfigForWithGeo(ctx context.Context, configDir, mihomoHome str
 
 // ReadDNSConfigFor 按当前内核取推算 DNS 用的配置。sing-box 直接读 config.json;mihomo 读
 // mihomo.yaml 的 DNS 段翻成 sing-box 形状(含 rule_set 登记),DNS 判定不再因为内核不同而未知。
+//
+// mihomo 下按 nameserver-policy 在配置文件里的先后给规则排序(上游 v0.1.511 的 ruleIndex 就是这个下标),
+// 所以这里要把原文一起读出来,不能只拿解析后的 map。
 func ReadDNSConfigFor(ctx context.Context, configDir, mihomoHome string, kernel func() (string, error), decode mihomo.RulesetDecoder) (map[string]any, error) {
-	cfg, err := readDeployedMihomo(ctx, configDir, mihomoHome, kernel)
-	if cfg == nil && err == nil {
+	k, err := currentKernel(configDir, kernel)
+	if err != nil || k != system.KernelMihomo {
 		return ReadConfig(filepath.Join(configDir, "config.json"))
 	}
+	raw, err := os.ReadFile(filepath.Join(configDir, "mihomo.yaml"))
+	if err != nil {
+		return nil, errors.New("读不到 mihomo 配置(还没有部署过?)")
+	}
+	cfg, err := mihomo.ParseYAML(raw)
 	if err != nil {
 		return nil, err
 	}
-	return mihomo.DNSShape(ctx, cfg, mihomoHome, decode)
+	return mihomo.DNSShapeWithOrder(ctx, cfg, mihomoHome, decode, mihomo.DNSPolicyKeyOrder(raw))
 }
 
 // readDeployedMihomo 当前内核是 mihomo 时返回解析后的配置;其它内核返回 (nil, nil),让调用方读 config.json。

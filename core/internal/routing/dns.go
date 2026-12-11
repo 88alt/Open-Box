@@ -28,6 +28,13 @@ const (
 	FakeIPV6  = "fc00::/18"
 	fakeIPTag = "dns-fakeip"
 
+	// ForeignFakeIPV4 / ForeignFakeIPV6 是「另一个内核」的假 IP 池(mihomo 的 198.18.0.0/16 与 2001:2:0:8000::/49)。
+	// sing-box 模式下上游 v0.1.511 在 route.rules 里紧跟 tun 防回环那条 reject 之后把这两个段整个拒绝
+	// (2026-12-11 真机:.5 的 config.json 第 5 条 `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`;
+	// v0.1.462 的 sing-box 配置里没有这一条,511 才有 → 按协议对齐 511)。
+	ForeignFakeIPV4 = "198.18.0.0/16"
+	ForeignFakeIPV6 = "2001:2:0:8000::/49"
+
 	// ProxyResolverTag 是代理侧的解析器:走代理的域名(站点集、兜底、前置自定义分流、终端分流)都交给它。
 	// 连上游走哪条线路由部署时的「目标分流」按上游地址判(Node 端写 detour),这里先写兜底的 selector。
 	ProxyResolverTag = "dns-proxy"

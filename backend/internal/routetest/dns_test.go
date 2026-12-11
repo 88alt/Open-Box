@@ -150,10 +150,15 @@ func TestRunWithDNSPredictor(t *testing.T) {
 		t.Fatalf("%#v", res.DNS)
 	}
 	b, _ := json.Marshal(res)
-	for _, want := range []string{`"ruleIndex":0`, `"server":{"tag":"dns-direct"`, `"viaProxy":false`} {
+	for _, want := range []string{`"ruleIndex":0`, `"viaProxy":false`} {
 		if !strings.Contains(string(b), want) {
 			t.Errorf("响应里没有 %s: %s", want, b)
 		}
+	}
+	// sing-box 的 server 形状:tag / type / server 三个键恒有,detour 有值才写,端口写 server_port
+	// (上游 v0.1.511 真机:{"server":"223.5.5.5","tag":"dns-direct","type":"udp"};mihomo 才是五个键)
+	if sb, _ := json.Marshal(d.Server); string(sb) != `{"server":"223.5.5.5","tag":"dns-direct","type":"udp"}` {
+		t.Errorf("sing-box 的 server 形状不对: %s", sb)
 	}
 	// IP 目标不预测;预测失败写 error;没接预测器写「没有接入」
 	if res, _ = s.Run(context.Background(), Input{Target: "1.1.1.1", Method: "GET"}); asMap(res.DNS)["skipped"] != true {

@@ -187,21 +187,25 @@ func TestResolveIPv6AndFakeIP(t *testing.T) {
 
 func TestResolveFailures(t *testing.T) {
 	cases := []struct {
-		name  string
-		h     func(req []byte, _ bool) []byte
-		want  string
-		wantS int
+		name   string
+		h      func(req []byte, _ bool) []byte
+		want   string
+		wantS  int
+		wantOK bool
 	}{
-		{"NXDOMAIN", func(req []byte, _ bool) []byte { return reply(req, 3, false) }, "域名不存在(NXDOMAIN)", 3},
-		{"SERVFAIL", func(req []byte, _ bool) []byte { return reply(req, 2, false) }, "SERVFAIL", 2},
-		{"REFUSED", func(req []byte, _ bool) []byte { return reply(req, 5, false) }, "REFUSED", 5},
-		{"没有 A 记录", func(req []byte, _ bool) []byte { return reply(req, 0, false) }, "没有 A 记录", 0},
-		{"只有 CNAME", func(req []byte, _ bool) []byte { return reply(req, 0, false, rr{qtypeCNAME, 5, []byte{0}}) }, "没有 A 记录", 0},
+		// 域名不存在 / 没有这类记录:上游 v0.1.511 不算错误,给 `{ok:true, answers:[], ms}`
+		// (真机:nonexistent-xyz123abc.com → `{"answers": [], "ms": 106, "ok": true}`),不写 error
+		{"NXDOMAIN", func(req []byte, _ bool) []byte { return reply(req, 3, false) }, "", 3, true},
+		{"SERVFAIL", func(req []byte, _ bool) []byte { return reply(req, 2, false) }, "SERVFAIL", 2, false},
+		{"REFUSED", func(req []byte, _ bool) []byte { return reply(req, 5, false) }, "REFUSED", 5, false},
+		{"没有 A 记录", func(req []byte, _ bool) []byte { return reply(req, 0, false) }, "", 0, true},
+		{"只有 CNAME", func(req []byte, _ bool) []byte { return reply(req, 0, false, rr{qtypeCNAME, 5, []byte{0}}) }, "", 0, true},
 	}
 	for _, c := range cases {
 		f := newFakeDNS(t, false, c.h)
 		r := (&Service{DNSAddr: f.addr, Timeout: 2 * time.Second}).resolve(context.Background(), "x.example.com", false)
-		if r.OK || !strings.Contains(r.Error, c.want) || r.Status == nil || *r.Status != c.wantS || r.Answers == nil || len(r.Answers) != 0 {
+		if r.OK != c.wantOK || (c.want == "" && r.Error != "") || (c.want != "" && !strings.Contains(r.Error, c.want)) ||
+			r.Status == nil || *r.Status != c.wantS || r.Answers == nil || len(r.Answers) != 0 {
 			t.Errorf("%s:%+v", c.name, r)
 		}
 		if r.TTL != nil {
@@ -257,6 +261,7 @@ func TestResolveFallsBackToTCPWhenTruncated(t *testing.T) {
 }
 
 func TestResolveJSONShape(t *testing.T) {
+	// 域名不存在:上游 v0.1.511 的形状是 `{"answers": [], "ms": 106, "ok": true}`——没有 error 键
 	f := newFakeDNS(t, false, func(req []byte, _ bool) []byte { return reply(req, 3, false) })
 	r := (&Service{DNSAddr: f.addr, Timeout: time.Second}).resolve(context.Background(), "nx.example.com", false)
 	b, _ := json.Marshal(r)
@@ -267,15 +272,22 @@ func TestResolveJSONShape(t *testing.T) {
 	if a, ok := m["answers"].([]any); !ok || len(a) != 0 {
 		t.Errorf("answers 要是空数组,不能是 null:%s", b)
 	}
-	for _, k := range []string{"ok", "ms", "status", "error"} {
+	for _, k := range []string{"ok", "ms"} {
 		if _, ok := m[k]; !ok {
 			t.Errorf("缺字段 %s:%s", k, b)
 		}
 	}
-	for _, k := range []string{"answers6", "ok6", "ttl", "fakeIp"} {
+	// 上游 v0.1.511 的 resolve 不带 status / status6(2026-12-11 真机逐字段核过);NXDOMAIN 也不带 error
+	for _, k := range []string{"error", "answers6", "ok6", "status", "status6", "ttl", "fakeIp"} {
 		if _, ok := m[k]; ok {
 			t.Errorf("不该有字段 %s:%s", k, b)
 		}
+	}
+	// 真出错(SERVFAIL)时才写 error
+	f = newFakeDNS(t, false, func(req []byte, _ bool) []byte { return reply(req, 2, false) })
+	r = (&Service{DNSAddr: f.addr, Timeout: time.Second}).resolve(context.Background(), "x.example.com", false)
+	if b, _ = json.Marshal(r); r.OK || !strings.Contains(r.Error, "SERVFAIL") || !strings.Contains(string(b), `"error"`) {
+		t.Errorf("%+v %s", r, b)
 	}
 }
 

@@ -48,7 +48,9 @@ type dns struct {
 	err error
 }
 
-func (f dns) Predict(context.Context, string) (*dnsdecide.Decision, error) { return f.d, f.err }
+func (f dns) PredictPlain(context.Context, string) (*dnsdecide.Decision, error) {
+	return f.d, f.err
+}
 
 func svc(t *testing.T, ps []singbox.KernelProxy, perr error) *Service {
 	t.Helper()
@@ -81,22 +83,91 @@ func TestQueryMatchedChainAndOwner(t *testing.T) {
 	if r.Owner == nil || r.Owner.Kind != "policy" || r.Owner.Name != "AI" {
 		t.Fatalf("%+v", r.Owner)
 	}
-	if strings.Join(r.Chain, ">") != "AI>hk-01" || r.FinalOutbound == nil || *r.FinalOutbound != "hk-01" {
+	// finalOutbound 是命中规则指向的出站(上游 v0.1.511 的口径),不是链末尾的节点。
+	if strings.Join(r.Chain, ">") != "AI>hk-01" || r.FinalOutbound == nil || *r.FinalOutbound != "AI" {
 		t.Fatalf("%v %v", r.Chain, r.FinalOutbound)
 	}
-	// 前面判断不了的规则(私网)进前提,带叶子和是否同结果。
-	// NTP 那条是 network:"udp",推算的是 TCP 连接,整条跳过(上游同样跳过),不算前提;
+	// 手写的 ip_is_private 没有目的地址时按「不命中」算,不记前提(上游 v0.1.511 真机:查不出来的域名前提 0 条);
+	// NTP 那条是 network:"udp",推算的是 TCP 连接,整条跳过(上游同样跳过),也不算前提;
 	// obnode-direct 对 chat.openai.com 是确定不命中,也不进前提
-	if len(r.Assumed) != 1 || r.Assumed[0].Index != 1 {
+	if len(r.Assumed) != 0 {
 		t.Fatalf("%+v", r.Assumed)
-	}
-	for _, a := range r.Assumed {
-		if a.Leaf != "direct" || a.SameOutcome == nil || *a.SameOutcome {
-			t.Errorf("前提的叶子是直连,和 hk-01 不同: %+v", a)
-		}
 	}
 	if r.DNS == nil || r.RoutingStale {
 		t.Fatalf("%+v", r)
+	}
+}
+
+// 每一条前提都要带 leaf / sameOutcome(上游 v0.1.462 的 api/penetration.mjs、v0.1.511 真机同一口径):
+// 命中的是普通规则、命中的是拒绝,前提都要标——命中拒绝时前提的 leaf 照样给,sameOutcome 看「前提也是拒绝
+// 且这次命中的也是拒绝」才算没影响。
+func TestQueryAssumedLeafAndSameOutcome(t *testing.T) {
+	// 三条缺端口的规则都排在命中的那两条前面(推算在第一条命中的规则处停下,之后的规则不进前提)
+	const js = `{"route":{"final":"其他","rules":[
+	  {"port":[443],"outbound":"direct"},
+	  {"port":[8443],"outbound":"国内"},
+	  {"port":[9443],"action":"reject"},
+	  {"rule_set":["geosite-openai"],"outbound":"AI"},
+	  {"domain_suffix":["ads.example"],"action":"reject"}]},
+	 "outbounds":[{"tag":"direct","type":"direct"},{"tag":"AI","type":"selector"},{"tag":"国内","type":"selector"},{"tag":"其他","type":"selector"}]}`
+	s := svc(t, proxies, nil)
+	s.Config = func() (map[string]any, error) {
+		var m map[string]any
+		return m, json.Unmarshal([]byte(js), &m)
+	}
+
+	// 命中 AI(叶子 hk-01):三条缺端口的前提各按自己的出站算叶子,和 hk-01 不同 → sameOutcome=false
+	r, err := s.Query(context.Background(), "chat.openai.com")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Matched == nil || r.Matched.Index != 3 || strings.Join(r.Chain, ">") != "AI>hk-01" {
+		t.Fatalf("%+v %v", r.Matched, r.Chain)
+	}
+	if len(r.Assumed) != 3 {
+		t.Fatalf("%+v", r.Assumed)
+	}
+	for _, a := range r.Assumed {
+		if a.SameOutcome == nil || *a.SameOutcome {
+			t.Errorf("第 %d 条前提和 hk-01 不同结果: %+v", a.Index, a)
+		}
+		switch a.Index {
+		case 0, 1:
+			if a.Leaf != "direct" {
+				t.Errorf("第 %d 条前提的叶子应是 direct: %+v", a.Index, a)
+			}
+		case 2:
+			if a.Action != "reject" || a.Leaf != "" {
+				t.Errorf("前提是拒绝:不给叶子: %+v", a)
+			}
+		}
+	}
+
+	// 命中拒绝(没有线路):前提照样带叶子;前提自己也是拒绝、这次命中的也是拒绝 → sameOutcome=true
+	r, err = s.Query(context.Background(), "x.ads.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Matched == nil || r.Matched.Action != "reject" || len(r.Chain) != 0 {
+		t.Fatalf("%+v", r.Matched)
+	}
+	if len(r.Assumed) != 3 {
+		t.Fatalf("%+v", r.Assumed)
+	}
+	for _, a := range r.Assumed {
+		if a.SameOutcome == nil {
+			t.Fatalf("命中拒绝时前提也要标 sameOutcome: %+v", a)
+		}
+		switch a.Index {
+		case 0, 1:
+			if a.Leaf != "direct" || *a.SameOutcome {
+				t.Errorf("第 %d 条前提:叶子 direct、有影响: %+v", a.Index, a)
+			}
+		case 2:
+			if a.Action != "reject" || !*a.SameOutcome {
+				t.Errorf("前提也是拒绝、这次命中的也是拒绝:算没影响: %+v", a)
+			}
+		}
 	}
 }
 
@@ -105,7 +176,8 @@ func TestQueryFallthroughToFinal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.Matched != nil || r.Owner == nil || r.Owner.Name != "other" || strings.Join(r.Chain, ">") != "其他>jp-01" {
+	// 没有规则命中、走 final:final 是站点集分组,owner 算站点集(上游 v0.1.511 对 example.com 的口径)。
+	if r.Matched != nil || r.Owner == nil || r.Owner.Kind != "policy" || r.Owner.Name != "其他" || strings.Join(r.Chain, ">") != "其他>jp-01" {
 		t.Fatalf("%+v %v", r, r.Chain)
 	}
 }

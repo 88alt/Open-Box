@@ -30,7 +30,7 @@ func TestMihomoRulesSectionOrder(t *testing.T) {
 	}
 	strict := idx("SRC-IP-CIDR,192.168.1.10/32,Proxy")
 	custom := idx("DOMAIN-SUFFIX,x.com,Proxy")
-	lan := idx("GEOIP,LAN,")
+	lan := idx("GEOIP,lan,")
 	ntp := idx("AND,((NETWORK,UDP),(DST-PORT,123))")
 	nodeDomain := idx("DOMAIN,node.example.com,")
 	policy := idx("RULE-SET,geosite-cn,")

@@ -143,7 +143,9 @@ func TestQueryResolveFailureBehavesLikeBefore(t *testing.T) {
 	if res.Resolved == nil || res.Resolved.Error == "" || res.Resolved.Addresses == nil || len(res.Resolved.Addresses) != 0 {
 		t.Fatalf("没有地址时 addresses 是空数组、error 写原因: %+v", res.Resolved)
 	}
-	if res.Matched != nil || len(res.Assumed) == 0 {
+	// 解析不出来 → 没有目的地址:手写的 ip_is_private 按「不命中」算、不记前提(上游 v0.1.511 真机:
+	// 查不出来的域名前提是 0 条),其余规则对 gone.example 都是确定不命中
+	if res.Matched != nil || len(res.Assumed) != 0 {
 		t.Fatalf("%+v %+v", res.Matched, res.Assumed)
 	}
 	b, _ := json.Marshal(res.Resolved)

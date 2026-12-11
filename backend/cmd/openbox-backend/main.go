@@ -1954,29 +1954,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		return b.Direct, b.Block
 	}
 
-	// route-test 判断「DNS 规则是不是旧的」要按档案的站点集认归属(core normalizeRouting 的 activePolicies / fallback)
-	var routePolicies func(ctx context.Context) ([]routetest.Policy, string, error)
-	if mihomoCompiler != nil {
-		routePolicies = func(ctx context.Context) ([]routetest.Policy, string, error) {
-			prof, err := profileSvc.Get(ctx)
-			if err != nil {
-				return nil, "", err
-			}
-			model, err := mihomoCompiler.NormalizeRouting(ctx, prof["routing"])
-			if err != nil {
-				return nil, "", err
-			}
-			out := make([]routetest.Policy, 0, len(model.ActivePolicies))
-			for _, p := range model.ActivePolicies {
-				if p.Name == "" {
-					continue
-				}
-				out = append(out, routetest.Policy{Name: p.Name, Rulesets: p.Rulesets, DomainSuffix: p.DomainSuffix})
-			}
-			return out, model.Fallback.Name, nil
-		}
-	}
-
 	// 站点延迟(概览页):请求经内核的面板入站走一遍路由,从内核连接列表认出线路;历史单独存 site-latency-history,不和节点历史混
 	// GET 用面板设置里的「测试站点」;clientAppSvc 在下面才建,所以这里通过闭包取(建好之前为空,用上游默认四个)
 	var clientTestSites func(ctx context.Context) []clientapp.TestSite
@@ -2019,8 +1996,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
 		},
-		// 启用中的站点集与兜底站点(判断 dns.stale 用);core 不可用时为 nil,就不判断
-		Policies: routePolicies,
 	}
 	routeSvc := &routetest.Service{
 		Snapshot: func(ctx context.Context) (singbox.KernelSnapshot, error) {
@@ -2041,6 +2016,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Kernel: func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
 		// 链路里的 DIRECT / REJECT 换成配置里的「直连」「拒绝」(界面只该出现后者)
 		Builtin: builtinNames,
+		// 连接表里没认到时用内核记的最近拨号记录补规则与线路(只有 Open-Box 的 mihomo 补丁有这接口;
+		// 上游 v0.1.511 的「真实路由」就是这么拿到被拒绝 / 解析失败那两类连接的结果的)
+		RecentRoutes: func(ctx context.Context) ([]singbox.RecentRoute, error) {
+			return kctl.RecentRoutes(ctx)
+		},
 		FakeIPRange: func(ctx context.Context) string {
 			p, err := profileSvc.Get(ctx)
 			if err != nil {
@@ -2105,7 +2085,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		},
 		Builtin: builtinNames,
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
-			return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
+			// 入口层同样读 sing-box 的 config.json:上游 v0.1.462 的 api/terminal-test.mjs 就是读 paths.configPath
+			return routetest.ReadSingBoxConfig(cfg.ConfigDir)
 		}, deployedMode, dnsFwd.Plan),
 		Kernel: func(ctx context.Context) (singbox.KernelSnapshot, error) {
 			return kctl.Connections(ctx)
@@ -2151,8 +2132,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Log: log})
 
 	// 域名穿透:按已部署配置里的路由规则推算一个域名 / IP 会命中哪条规则、走哪条线路(DNS 判定和真实路由测试共用一个预测器)
+	//
+	// 读的是 sing-box 的 config.json,不看当前内核——上游 v0.1.462 / v0.1.511 的推算都只读这一份
+	// (2026-12-11 真机核过,见 routetest.ReadSingBoxConfig 的说明)。以前这里按内核切到 mihomo.yaml 的翻译形状,
+	// 同一台机上「规则路由」的下标、规则形状、规则集命中都和上游对不上。
 	penetrationConfig := func() (map[string]any, error) {
-		return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
+		return routetest.ReadSingBoxConfig(cfg.ConfigDir)
 	}
 	// 入口默认走法(白名单 / 黑名单):和部署时同一份口径——core 的 entryPlan + 档案 + 内核此刻的选择。
 	// 拿不到(没有 core、读不到已部署配置 / 选择)就不带,firstLayer 退回黑名单。
@@ -2257,6 +2242,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
 		},
+		// mihomo 把内置出站叫 DIRECT / REJECT,推算出来的链路要换成配置里的名字(上游就是这么显示的)
+		Mihomo: func(context.Context) bool {
+			k, err := kernelOf()
+			return err == nil && k == system.KernelMihomo
+		},
+		Builtin: builtinNames,
 		// 内核跑的还是不是当前这份分流设置(上游 api/penetration.mjs 的 routingStale):只比**分流**指纹——
 		// 部署元数据里的 routingHash 和 core 现算的 routingFingerprint(profile.routing)。只改节点 / 分组 /
 		// DNS 重写、分流没动时内核的路由规则仍是当前设置,这时不该说「规则路由和真实路由会对不上」。

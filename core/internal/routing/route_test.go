@@ -100,6 +100,11 @@ func preMatchOptionsFromJSON(v any) PreMatchOptions {
 	return o
 }
 
+// TestRouteGoldenAgainstUpstream 用上游基线生成的向量核 buildRoute / preMatchBypassRules。
+//
+// 与上游基线的有意偏差(2026-12-11 真机核过):上游 v0.1.511 的 sing-box 配置在 tun 防回环那条 reject 之后
+// 多一条「另一个内核的假 IP 池整段拒绝」(`{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`),
+// v0.1.462 没有;按对齐协议以 511 为准,向量里也补上了这一条(见 route.go 与 dns.go 的 ForeignFakeIPV4 / V6)。
 func TestRouteGoldenAgainstUpstream(t *testing.T) {
 	b, err := os.ReadFile("../../testdata/route_golden.json")
 	if err != nil {

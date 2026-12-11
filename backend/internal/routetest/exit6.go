@@ -88,7 +88,7 @@ func (s *Service) probeExit6(ctx context.Context, in Input, rs *Resolve) *Exit6 
 	}
 	out.OK, out.Status, out.MS = p.ok, p.status, p.ms
 	if p.err != nil {
-		out.Error = s.describeErr(p.err)
+		out.Error = errText(p.err)
 	}
 	return out
 }

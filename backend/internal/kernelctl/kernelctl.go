@@ -88,6 +88,19 @@ func (c Ctl) FlushDNS(ctx context.Context) error {
 	return singbox.KernelFlushDNSAt(ctx, addr, secret)
 }
 
+// RecentRoutes 读内核记的最近拨号记录。只有 Open-Box 的 mihomo 补丁有 /openbox/recent-routes,
+// 官方 mihomo 与 sing-box 都没有(route-test 用来补「被拒绝 / 解析失败」那两类连接,见 routetest/routehistory.go)。
+func (c Ctl) RecentRoutes(ctx context.Context) ([]singbox.RecentRoute, error) {
+	if !c.mihomo() {
+		return nil, singbox.ErrRouteHistoryUnsupported
+	}
+	addr, secret, _, err := c.target()
+	if err != nil {
+		return nil, err
+	}
+	return singbox.KernelRecentRoutesAt(ctx, addr, secret)
+}
+
 // OpenLogs 订阅内核日志。
 func (c Ctl) OpenLogs(ctx context.Context) (*singbox.LogTap, error) {
 	if !c.mihomo() {

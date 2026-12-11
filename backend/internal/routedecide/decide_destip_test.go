@@ -54,19 +54,21 @@ func TestDecideDomainConnectionIsNotJudgedByNoDomainIPRules(t *testing.T) {
 	}
 }
 
-// 没带 DestIP:和原来一模一样(IP 条件记成前提)。
+// 没带 DestIP:手写的 IP 条件(ip_cidr / ip_is_private)按「不命中」算,不记前提——上游 v0.1.462 的
+// api/penetration.mjs 写明「手写的 ip_cidr / ip_is_private 不这样记:每次解析不到都把它们列成前提只会淹掉
+// 真正有用的那条」,v0.1.511 同一口径(真机:查不出来的域名上游的前提是 0 条)。只有靠规则集按 IP 判的
+// (节点站点直连)和要来源 / 端口条件的才记前提。
 func TestDecideDomainWithoutDestIPUnchanged(t *testing.T) {
 	v := view(t, routeJSON)
 	d := Decide(context.Background(), v, defaultSets(), domain("nas.example"))
 	if d.Index != nil || via(d) != "" {
 		t.Fatalf("idx=%d via=%q", idx(d), via(d))
 	}
-	// 与改动前的实测一致:ip_cidr 拒绝、私网直连、NTP(要端口)、节点站点直连、终端分流(要来源)都判断不了
-	if got := assumedIdx(d); !sameInts(got, []int{3, 4, 6, 7}) {
+	if got := assumedIdx(d); !sameInts(got, []int{6, 7}) {
 		t.Fatalf("前提的规则下标应与原来一致: %v", got)
 	}
 	for _, a := range d.Assumed {
-		if a.Index == 4 && strings.Join(a.Needs, ",") != NeedDestIP {
+		if a.Index == 6 && strings.Join(a.Needs, ",") != NeedDestIP {
 			t.Errorf("%+v", a)
 		}
 	}

@@ -84,14 +84,17 @@ func TestViewOfRejectChainName(t *testing.T) {
 	}
 }
 
-// 命中 IP 类规则、连接又没有域名时,要给出「只管没有域名的连接」这条说明(与上游 511 一致)。
+// 「只管没有域名的连接」这条前提只看规则内容本身:内核给的规则里带着那层 AND 才算(上游 v0.1.511
+// 就是这个口径 —— 同一个 IP 目标,geoip 规则集那条标 noDomain、开头的 198.19.0.0/16 REJECT 不标)。
 func TestViewOfMihomoNoDomain(t *testing.T) {
 	conn := &singbox.KernelConn{
-		ID: "1", Chains: []string{"国外", "所有-手动", "node"}, Rule: "RuleSet", RulePayload: "geoip-cloudflare", DestIP: "1.1.1.1",
+		ID:     "1",
+		Chains: []string{"国外", "所有-手动", "node"}, Rule: "AND", DestIP: "1.1.1.1",
+		RulePayload: "((NOT,(!(DomainRegex,^.+$))) && (RuleSet,geoip-cloudflare))",
 	}
 	v, _ := ViewOf(conn, []string{"DIRECT"}, ViewConfig{Mihomo: true, Direct: "直连", Block: "拒绝"})
-	if !v.NoDomain {
-		t.Errorf("命中 geoip-* 规则集应该标 noDomain:%+v", v)
+	if !v.NoDomain || v.Rule != "RuleSet(geoip-cloudflare)" {
+		t.Errorf("带无域名前提的规则集应该标 noDomain:%+v", v)
 	}
 	// 域名规则不算
 	conn.Rule, conn.RulePayload, conn.Host = "RuleSet", "geosite-cn", ""
@@ -99,10 +102,16 @@ func TestViewOfMihomoNoDomain(t *testing.T) {
 	if v.NoDomain {
 		t.Errorf("域名规则不该标 noDomain:%+v", v)
 	}
-	// IP-CIDR 也一样
+	// 没套那层前提的 IP 规则也不算(上游 config 里 198.19.0.0/16 这条就是裸的 no-resolve)
 	conn.Rule, conn.RulePayload = "IPCIDR", "198.19.0.0/16"
 	v, _ = ViewOf(conn, []string{"DIRECT"}, ViewConfig{Mihomo: true})
-	if !v.NoDomain {
-		t.Errorf("IP-CIDR 应该标 noDomain:%+v", v)
+	if v.NoDomain || v.Rule != "IPCIDR(198.19.0.0/16)" {
+		t.Errorf("裸的 IP-CIDR 不该标 noDomain:%+v", v)
+	}
+	// 真带前提的 IP 规则要标
+	conn.Rule, conn.RulePayload = "AND", "((NOT,(!(DomainRegex,^.+$))) && (IPCIDR,1.1.1.1/32))"
+	v, _ = ViewOf(conn, []string{"DIRECT"}, ViewConfig{Mihomo: true})
+	if !v.NoDomain || v.Rule != "IPCIDR(1.1.1.1/32)" {
+		t.Errorf("带前提的 IP-CIDR 应该标 noDomain:%+v", v)
 	}
 }

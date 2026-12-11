@@ -7,6 +7,7 @@ import (
 	"io"
 	"net"
 	"net/netip"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -48,18 +49,29 @@ const deferredPollEvery = 250 * time.Millisecond
 // 而 mihomo 的失败路径约 5~6 秒才关,所以窗口要比它长。默认探测总超时 8 秒,这里取 6.5 秒。
 const deferredFallbackWait = 6500 * time.Millisecond
 
-// probeError 是我们自己判断出的、已经是给人看的中文的失败原因。
+// probeError 是我们自己判断出的失败原因。文字按上游 v0.1.511 的口径给原文(英文、不翻译):
+// 上游的 exit.error 就是探测错误的原文,面板再按原文认「超时 / 被关掉 / 被拒绝」,见 RouteComparison.vue 的 errorText。
 type probeError struct{ msg string }
 
 func (e *probeError) Error() string { return e.msg }
 
-// describeErr 把探测错误翻成给人看的中文(自己的 probeError 原样,其它交给 sitelatency)。
-func (s *Service) describeErr(err error) string {
+// errText 把探测错误原样给出去(自己的 probeError 取它的原文,其它就是 err.Error())。
+//
+// http.Client 会把错误包成 *url.Error(`Get "https://…": EOF`),上游 v0.1.511 给的是里面的原文
+// (`EOF` / `read tcp4 …: connection reset by peer`),所以这里把这一层剥掉,和上游一样。
+func errText(err error) string {
+	if err == nil {
+		return ""
+	}
 	var pe *probeError
 	if errors.As(err, &pe) {
 		return pe.msg
 	}
-	return sitelatency.DescribeError(err, s.timeout())
+	var ue *url.Error
+	if errors.As(err, &ue) && ue.Err != nil {
+		return ue.Err.Error()
+	}
+	return err.Error()
 }
 
 // probeTCP 做一次 TCP 探测。connectTo 非空时连这个 IP(含义同 probeHTTP:像终端拿到 DNS 答案后那样),
@@ -76,12 +88,12 @@ func (s *Service) probeTCP(ctx context.Context, in Input, connectTo string) *pro
 	}
 	start := time.Now()
 	d := &net.Dialer{Timeout: s.timeout()}
-	c, err := d.DialContext(ctx, "tcp", s.proxyAddr())
+	c, err := d.DialContext(ctx, sitelatency.DialNetwork(s.proxyAddr()), s.proxyAddr())
 	if err != nil {
 		if ctx.Err() != nil {
 			p.err = err
 		} else {
-			p.err = &probeError{msg: "连不上内核的本地代理入口(内核没在运行?)"}
+			p.err = err
 		}
 		return p
 	}
@@ -140,7 +152,7 @@ func (s *Service) confirmEstablished(ctx context.Context, c net.Conn, localPort 
 		}
 	}
 	if wait <= 0 {
-		return &probeError{msg: "内核先应答后连接,没来得及确认目标是否连上"}
+		return &probeError{msg: "i/o timeout"}
 	}
 	deadline := time.Now().Add(wait)
 
@@ -172,7 +184,7 @@ func (s *Service) confirmEstablished(ctx context.Context, c net.Conn, localPort 
 			if seenConn(ctx, s.Snapshot, localPort) {
 				return nil
 			}
-			return &probeError{msg: "内核报告目标没有连上(应答之后连接被关闭)"}
+			return &probeError{msg: "connection closed"}
 		case <-tick.C:
 			if seenConn(ctx, s.Snapshot, localPort) {
 				return nil
@@ -194,7 +206,7 @@ func (s *Service) acceptIfSeen(ctx context.Context, localPort string) error {
 	if seenConn(ctx, s.Snapshot, localPort) {
 		return nil
 	}
-	return &probeError{msg: "内核报告目标没有连上(连接表里没有这条连接)"}
+	return &probeError{msg: "connection closed"}
 }
 
 // snapshotUsable 判断连接表此刻读不读得到(判据只在读得到时才有意义)。
@@ -227,23 +239,18 @@ func seenConn(ctx context.Context, snapshot func(context.Context) (singbox.Kerne
 	return false
 }
 
-var errNotSocks = &probeError{msg: "内核的本地代理入口没有按 SOCKS5 应答"}
+var errNotSocks = &probeError{msg: "invalid socks5 response"}
 
-// readErr 区分「超时 / 取消」(原样交给 DescribeError)和「对方不是按协议答的」。
-func readErr(err error) error {
-	var ne net.Error
-	if errors.As(err, &ne) && ne.Timeout() {
-		return err
-	}
-	return errNotSocks
-}
+// readErr 读握手应答失败时的错误:原样给出去(上游的 exit.error 就是探测错误的原文,
+// 例如 sing-box 下常见的 `read tcp4 127.0.0.1:x->127.0.0.1:7891: read: connection reset by peer`)。
+func readErr(err error) error { return err }
 
 // socks5Connect 在已连上的 c 上做无认证的 SOCKS5 CONNECT 握手。成功时返回应答里带的出站地址信息:
 // deferred 为真表示这次 0x00 不能当作「已经连上」的证据(内核把入站自己的地址填在了 BND.ADDR 上,
 // 说明它是先应答后连),调用方要再确认一次,见包注释与 confirmEstablished。
 func socks5Connect(c net.Conn, host string, port int) (socksOK, error) {
 	if _, err := c.Write([]byte{0x05, 0x01, 0x00}); err != nil {
-		return socksOK{}, &probeError{msg: "和内核的本地代理入口通信失败"}
+		return socksOK{}, err
 	}
 	var greet [2]byte
 	if _, err := io.ReadFull(c, greet[:]); err != nil {
@@ -266,14 +273,14 @@ func socks5Connect(c net.Conn, host string, port int) (socksOK, error) {
 		}
 	} else {
 		if len(host) == 0 || len(host) > 255 {
-			return socksOK{}, &probeError{msg: "目标域名长度不合法"}
+			return socksOK{}, &probeError{msg: "invalid domain name"}
 		}
 		req = append(req, 0x03, byte(len(host)))
 		req = append(req, host...)
 	}
 	req = append(req, byte(port>>8), byte(port))
 	if _, err := c.Write(req); err != nil {
-		return socksOK{}, &probeError{msg: "和内核的本地代理入口通信失败"}
+		return socksOK{}, err
 	}
 	var head [4]byte
 	if _, err := io.ReadFull(c, head[:]); err != nil {
@@ -345,25 +352,25 @@ func boundHostText(atyp byte, b []byte) string {
 	return string(b)
 }
 
-// socksReplyText 把 RFC 1928 的应答码翻成中文。内核在出站没连上时按原因给码,这里只如实转述,不多猜。
+// socksReplyText 把 RFC 1928 的应答码翻成原文口径的说明(上游不翻译,这里也不翻译)。
 func socksReplyText(rep byte) string {
 	switch rep {
 	case 0x01:
-		return "内核没能连上目标(一般性失败)"
+		return "general failure"
 	case 0x02:
-		return "内核的规则不允许连这个目标"
+		return "connection not allowed by ruleset"
 	case 0x03:
-		return "内核报告网络不可达"
+		return "network unreachable"
 	case 0x04:
-		return "内核报告目标主机不可达"
+		return "host unreachable"
 	case 0x05:
-		return "内核报告目标拒绝了连接"
+		return "connection refused"
 	case 0x06:
-		return "内核连目标超时"
+		return "timeout"
 	case 0x07:
-		return "内核不支持这个操作"
+		return "command not supported"
 	case 0x08:
-		return "内核不支持这个地址类型"
+		return "address type not supported"
 	}
-	return fmt.Sprintf("内核报告连接失败(代码 0x%02x)", rep)
+	return fmt.Sprintf("socks5 error 0x%02x", rep)
 }

@@ -31,8 +31,9 @@ func (e *InputError) Error() string { return e.Msg }
 var targetPattern = regexp.MustCompile(`^[A-Za-z0-9._:-]+$`)
 
 // DNSPredictor 预测域名的 DNS 走向(*routetest.DNSPredictor 满足)。
+// 用 PredictPlain:「规则路由」不带 runtimeChain / runtimeLeaf(上游 v0.1.511 的 penetration 响应里没有这两个键)。
 type DNSPredictor interface {
-	Predict(ctx context.Context, domain string) (*dnsdecide.Decision, error)
+	PredictPlain(ctx context.Context, domain string) (*dnsdecide.Decision, error)
 }
 
 // Resolver 向内核的 DNS 入站解析一个域名(*routetest.Service 满足):返回答案里有没有占位地址(fake-ip)、
@@ -52,6 +53,11 @@ type Service struct {
 	Resolver Resolver
 	// Proxies 读内核的代理列表;nil 或返回 error 时线路写 chainError。
 	Proxies func(ctx context.Context) ([]singbox.KernelProxy, error)
+	// Mihomo 报告当前内核是不是 mihomo;nil = 按不是处理。
+	// 只有 mihomo 把内置出站叫 DIRECT / REJECT(配置里用的是用户给的名字,上游的推算结果里显示的也是后者)。
+	Mihomo func(ctx context.Context) bool
+	// Builtin 返回内置直连 / 拒绝在配置里的名字;nil 或读不到 = 链里原样保留内核的名字。
+	Builtin func(ctx context.Context) (direct, block string)
 	// Stale 报告「内核还在跑旧的分流配置」;nil = 否。
 	Stale func(ctx context.Context) bool
 	// CustomName 返回前置自定义分流(固定置顶那一条)的名字。只在命中的规则落在自定义分流那一段时才调用;
@@ -200,7 +206,7 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 	case s.DNS == nil:
 		res.DNS = map[string]any{"error": "DNS 判定没有接入"}
 	default:
-		if dd, err := s.DNS.Predict(ctx, t.Domain); err != nil {
+		if dd, err := s.DNS.PredictPlain(ctx, t.Domain); err != nil {
 			res.DNS = map[string]any{"error": fmt.Sprintf("DNS 判定失败: %v", err)}
 		} else {
 			res.DNS = dd
@@ -239,28 +245,56 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 		res.Matched.OwnerName = res.Owner.Name
 	}
 
-	// 线路:从命中的出站(没命中是 final)出发,顺着内核当前选中的节点走到叶子;reject 没有线路
-	if d.Action == "reject" || d.Outbound == "" {
-		return res, nil
+	// 线路:从命中的出站(没命中是 final)出发,顺着内核当前选中的节点走到叶子;reject 没有线路。
+	// finalLeaf 是「这次推算结果的叶子」:没有线路(拒绝 / 没有出站)时为空,前提的 sameOutcome 一律 false。
+	var now map[string]string
+	var known map[string]bool
+	finalLeaf := ""
+	if d.Action != "reject" && d.Outbound != "" {
+		var perr error
+		now, known, perr = s.proxyState(ctx)
+		if perr != nil {
+			res.Chain = []string{d.Outbound}
+			res.ChainError = "读不到内核的代理列表,线路只到这一层: " + perr.Error()
+			finalLeaf = d.Outbound // 读不到内核状态:按名字比(上游 v0.1.462 的 api/penetration.mjs 同样处理)
+		} else {
+			res.Chain = s.chainNames(ctx, drill(d.Outbound, now, known))
+			// finalOutbound 是命中那条规则指向的出站(上游 v0.1.511 给的就是这一层,2026-12-11 真机核过:
+			// 百度 → 「国内」、谷歌 → 「Google」,不是链末尾的节点)。
+			policy := d.Outbound
+			res.FinalOutbound = &policy
+			finalLeaf = res.Chain[len(res.Chain)-1]
+		}
+	} else if len(res.Assumed) > 0 {
+		// 命中的是拒绝 / 没有出站:这次没有线路可走,但前提的叶子照样要按内核此刻的线路算
+		// (上游 v0.1.511 真机:命中拒绝时前提条目照样带 leaf)。读不到就按出站名比。
+		now, known, _ = s.proxyState(ctx)
 	}
-	now, known, perr := s.proxyState(ctx)
-	if perr != nil {
-		res.Chain = []string{d.Outbound}
-		res.ChainError = "读不到内核的代理列表,线路只到这一层: " + perr.Error()
-		return res, nil
-	}
-	res.Chain = drill(d.Outbound, now, known)
-	leaf := res.Chain[len(res.Chain)-1]
-	res.FinalOutbound = &leaf
+	// 每一条前提都要给 sameOutcome(上游 v0.1.462 的 api/penetration.mjs 就是这么写的,511 同一口径):
+	// 前端按它决定这条前提要不要提示——给不出就等于「有影响」,徽标会从「已推算」变成「按前提推算」。
+	// 命中的是拒绝 / 没有线路时也要标(真机:172.19.0.1 命中拒绝,上游的前提条目照样带 leaf 与 sameOutcome=false)。
+	//   - 前提是拒绝:和这次命中的结果一样(也命中拒绝)才算没影响;
+	//   - 前提没有出站:有影响;
+	//   - 其余:看它命中时的叶子是不是和这次结果的叶子同一个。
 	for i := range res.Assumed {
 		a := &res.Assumed[i]
-		if a.Outbound == "" {
-			continue
+		switch {
+		case a.Action == "reject":
+			same := res.Matched != nil && res.Matched.Action == "reject"
+			a.SameOutcome = &same
+		case a.Outbound == "":
+			same := false
+			a.SameOutcome = &same
+		default:
+			leaf := a.Outbound // 读不到内核代理列表时按名字比
+			if now != nil {
+				l := s.chainNames(ctx, drill(a.Outbound, now, known))
+				leaf = l[len(l)-1]
+			}
+			a.Leaf = leaf
+			same := finalLeaf != "" && leaf == finalLeaf
+			a.SameOutcome = &same
 		}
-		l := drill(a.Outbound, now, known)
-		a.Leaf = l[len(l)-1]
-		same := a.Leaf == leaf
-		a.SameOutcome = &same
 	}
 	return res, nil
 }
@@ -308,6 +342,32 @@ func (s *Service) proxyState(ctx context.Context) (now map[string]string, known 
 	return now, known, nil
 }
 
+// chainNames 把链路里的内置出站换成配置里的名字(只有 mihomo 才把内置直连 / 拒绝叫 DIRECT / REJECT)。
+func (s *Service) chainNames(ctx context.Context, chain []string) []string {
+	if s.Mihomo == nil || !s.Mihomo(ctx) || s.Builtin == nil {
+		return chain
+	}
+	direct, block := s.Builtin(ctx)
+	if direct == "" && block == "" {
+		return chain
+	}
+	out := make([]string, len(chain))
+	for i, n := range chain {
+		switch n {
+		case "DIRECT":
+			if direct != "" {
+				n = direct
+			}
+		case "REJECT", "REJECT-DROP":
+			if block != "" {
+				n = block
+			}
+		}
+		out[i] = n
+	}
+	return out
+}
+
 const maxChain = 8
 
 // drill 从 name 出发沿着「当前选中」往下走,最多 maxChain 层(防环)。选中的是内核代理列表里没有的叶子(内置直连等)也记进去。
@@ -326,9 +386,16 @@ func drill(name string, now map[string]string, known map[string]bool) []string {
 
 // ownerOf 判断命中的规则属于谁:先看是不是前置自定义分流(按它在配置里的位置认,见 inCustomSpan),
 // 再按内置规则的形状认(私网、NTP、节点站点、终端、内核占位段),出站是站点集分组的算站点集;
-// 认不出的不给,不猜。没有规则命中走 final = 内置的「其他」。customName 取前置自定义分流的名字(只在命中它时才调用)。
+// 认不出的不给,不猜。没有规则命中走 final:final 是站点集分组时算站点集,否则算内置的「其他」。
+// customName 取前置自定义分流的名字(只在命中它时才调用)。
 func ownerOf(d *routedecide.Decision, v *routedecide.View, customName func() string) *Owner {
 	if d.Index == nil {
+		// 没有规则命中、走 final。上游 v0.1.511 对 example.com(没命中任何规则、final = 「其他」)
+		// 给的是 {kind:"policy", name:"其他"}——2026-12-11 真机核过;main 原来一律给 builtin/other。
+		switch v.Types[d.Outbound] {
+		case "selector", "urltest", "loadbalance":
+			return &Owner{Kind: "policy", Name: d.Outbound}
+		}
 		return &Owner{Kind: "builtin", Name: "other"}
 	}
 	if inCustomSpan(v, *d.Index) {
