@@ -59,6 +59,26 @@ func hasLegacyRouting(r map[string]any) bool {
 	return false
 }
 
+// normalizePolicyDefaults 把策略默认出口的哨兵写法 proxy 规整成具体组 所有-手动(与上游 v0.1.511 一致)。
+// 哨兵只在“没有当前选择”时才起作用:main 的 effectiveOutbound 把 proxy 解析成第一个非内置成员
+// (所有-自动),511 存的是具体组(所有-手动),选择缺失时落到的组不同。规整后语义与 511 相同。
+func normalizePolicyDefaults(eff map[string]any) {
+	routing, _ := eff["routing"].(map[string]any)
+	if routing == nil {
+		return
+	}
+	list, _ := routing["policies"].([]any)
+	for _, item := range list {
+		p, _ := item.(map[string]any)
+		if p == nil {
+			continue
+		}
+		if def, _ := p["default"].(string); def == "proxy" {
+			p["default"] = "所有-手动"
+		}
+	}
+}
+
 // removedProfileKeys 是已经整体下线的档案字段。业务优选(businessPreference)整块功能拿掉了,
 // 老库里还留着那个对象:留着会让人以为功能还在,将来也可能被某个解析逻辑误用,所以读到就丢掉。
 var removedProfileKeys = []string{"businessPreference"}
@@ -88,6 +108,7 @@ func effective(stored map[string]any) map[string]any {
 		delete(d, "routing")
 	}
 	eff := Merge(d, stored)
+	normalizePolicyDefaults(eff)
 	renameCustomURL(eff)
 	dropRemovedKeys(eff)
 	return eff

@@ -703,3 +703,32 @@ func TestEffectiveRenamesLegacyCustomURL(t *testing.T) {
 		t.Fatal("不该改动传入的 stored")
 	}
 }
+
+// 策略默认出口的哨兵 proxy 读出来要规整成具体组 所有-手动(对齐 511):
+// 选择缺失时 main 的 effectiveOutbound 会把 proxy 解析成第一个非内置成员(所有-自动),
+// 511 存的是 所有-手动,落到的组不同。
+func TestNormalizePolicyDefaults(t *testing.T) {
+	stored := j(t, `{"routing":{"fallbackDefault":"direct","policies":[
+		{"name":"AI","default":"proxy"},
+		{"name":"Microsoft","default":"direct"},
+		{"name":"国外","default":"所有-自动"}
+	]}}`)
+	eff := effective(stored)
+	list := eff["routing"].(map[string]any)["policies"].([]any)
+	got := []string{}
+	for _, item := range list {
+		got = append(got, item.(map[string]any)["default"].(string))
+	}
+	want := []string{"所有-手动", "direct", "所有-自动"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("default 规整结果 %v,期望 %v", got, want)
+	}
+	// 已保存的那份不被改写(读时规整,写回时按规整后的档案存)
+	if stored["routing"].(map[string]any)["policies"].([]any)[0].(map[string]any)["default"] != "proxy" {
+		t.Fatal("effective 不应改动入参")
+	}
+	// 幂等
+	if eff2 := effective(stored); !reflect.DeepEqual(eff, eff2) {
+		t.Fatal("规整不幂等")
+	}
+}
