@@ -320,7 +320,14 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 			// 它只随入口模式变化,而模式变了必然重新生成配置,所以每次部署按当前语义重写:
 			// 内容没变时 compileSRS 返回 changed=false,不会白改文件。
 			if s.Tag == flipNeedAllTag {
-				changed, err := compileSRS(ctx, f.SingBox, s.Path, []byte(needAllSource), flipNeedAllTag+".json")
+				// 与 462/511 一致:whitelist 模式 need-all 只有 ::/0;blacklist 才是 0/0 + ::/0
+				whitelist := f.Bypass != nil && f.Bypass.Enabled && f.Bypass.FakeIP
+				src, serr := needAllSourceFor(whitelist)
+				if serr != nil {
+					miss("生成 obflip-need-all 失败:" + serr.Error())
+					continue
+				}
+				changed, err := compileSRS(ctx, f.SingBox, s.Path, src, flipNeedAllTag+".json")
 				switch {
 				case err != nil:
 					miss(err.Error())
@@ -350,8 +357,51 @@ func (f Files) WriteLocalSetsFlip(ctx context.Context, cfg map[string]any, direc
 				}
 				continue
 			}
-			// 其余 need-<tag>:main 只有黑名单入口(obflip-need-all 已经是「全部」),这些集合的内容
-			// 不影响任何流量。上游只在白名单模式下给它们「满」,这里恒写占位:内核启动时每份文件都得在。
+			// need-fakeip:与 462/511 的 flip-files.mjs 第 100 行一致——whitelist 且 FakeIP 开着时
+			// 写占位池(198.18.0.0/15 + 2001:2::/49),否则占位。
+			if s.Tag == flipNeedPrefix+"fakeip" {
+				whitelist := f.Bypass != nil && f.Bypass.Enabled && f.Bypass.FakeIP
+				if whitelist {
+					src, serr := json.Marshal(map[string]any{
+						"version": ruleSetSourceVersion,
+						"rules":   []any{map[string]any{"ip_cidr": []string{"198.18.0.0/15", "2001:2::/49"}}},
+					})
+					if serr != nil {
+						miss(serr.Error())
+						continue
+					}
+					changed, err := compileSRS(ctx, f.SingBox, s.Path, src, "obflip-need-fakeip.json")
+					switch {
+					case err != nil:
+						miss(err.Error())
+					case changed:
+						rep.Written = append(rep.Written, s.Path)
+					default:
+						rep.Kept = append(rep.Kept, s.Path)
+					}
+					continue
+				}
+			}
+			// need-<geoip>:该候选此刻走代理 / 拒绝 → full(原 geoip 集合的拷贝,必须进内核);
+			// 走直连(入口旁路已放行)→ 占位。与 462/511 的 flip-files.mjs 第 107 行同一条规则。
+			if geo, ok := strings.CutPrefix(s.Tag, flipNeedPrefix); ok && geodata.ValidTag(geo) {
+				bypassed := false
+				if f.Bypass != nil {
+					bypassed, _ = f.Bypass.Approved(geo)
+				}
+				if !bypassed && lib != nil {
+					changed, err := f.copyGeo(geo, s.Path)
+					switch {
+					case err != nil:
+						miss(err.Error())
+					case changed:
+						rep.Written = append(rep.Written, s.Path)
+					default:
+						rep.Kept = append(rep.Kept, s.Path)
+					}
+					continue
+				}
+			}
 			changed, err := f.writePlaceholderSRS(ctx, s.Path)
 			switch {
 			case err != nil:
