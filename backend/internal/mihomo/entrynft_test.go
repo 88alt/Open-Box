@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -134,5 +135,27 @@ func TestBuildEntryNftPorts(t *testing.T) {
 	broken.Ports = "70000"
 	if got := BuildEntryNft(broken); got != "" {
 		t.Errorf("端口写坏应当作没配: %q", got)
+	}
+}
+
+// dnsmasq 兜底(511):所有局域网终端发往非私网的 53 改回本机 53,排在具体终端规则之后;
+// 关掉开关就不写(纯 hijack / sing-box 不写)。
+func TestBuildEntryNftDnsmasqLanRedirect(t *testing.T) {
+	in := EntryNftInput{
+		AutoRedirect: true, LANIfaces: []string{"br-lan"}, LANRedirectDNS: true,
+		DNSPort: 7853, TerminalDNS: TerminalSet{IPs: []string{"192.168.1.10"}},
+		TunDNSAddresses: TunDNS{V4: "198.18.0.2"},
+	}
+	got := BuildEntryNft(in)
+	tail := `iifname { "br-lan" } fib daddr type unicast ip daddr != { 0.0.0.0/8, 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/3 } meta l4proto { tcp, udp } th dport 53 redirect to :53`
+	if !strings.Contains(got, tail) {
+		t.Fatalf("缺少 dnsmasq 兜底规则:\n%s", got)
+	}
+	if strings.Index(got, "dnat ip to 198.18.0.2") > strings.Index(got, "redirect to :53") {
+		t.Error("兜底应排在具体终端规则之后")
+	}
+	in.LANRedirectDNS = false
+	if strings.Contains(BuildEntryNft(in), "redirect to :53") {
+		t.Error("关掉开关不该写兜底")
 	}
 }

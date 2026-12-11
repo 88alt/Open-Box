@@ -159,7 +159,7 @@ func TestEntryNftFromProfileProtectTunDNS(t *testing.T) {
 	}
 	for _, want := range []string{
 		"chain entry_bypass_out",
-		`meta skuid 0 ip daddr 223.5.5.5 meta l4proto { tcp, udp } th dport 53`,
+		`meta skuid 0 ip daddr { 223.5.5.5 } meta l4proto { tcp, udp } th dport 53`,
 		"chain terminal_dns_forward", "chain terminal_dns_egress",
 		`oifname != "openbox-tun" ip daddr 172.19.0.2 meta l4proto { tcp, udp } th dport 53 counter drop`,
 		`oifname != "openbox-tun" ip daddr 198.18.0.0/15 counter drop`,
@@ -195,7 +195,7 @@ func TestEntryNftFromProfileProtectTunDNS(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out, "ip daddr 223.6.6.6") {
+	if !strings.Contains(out, "ip daddr { 223.6.6.6 }") {
 		t.Errorf("DoT 直连 DNS 应取 bootstrap IP:\n%s", out)
 	}
 }

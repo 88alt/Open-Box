@@ -913,3 +913,27 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
   各自规则库下 `.6=2069`，差异只来自 geoip-cloudflare/google/tor/cn/facebook 的版本（md5 不同）。
 - `kttwo.client.nexkt.cloud`：`entry=bypass, via=forward`，与 `.5` 一致。
 - 例外 E：`nodePorts` 仍在（档案与渲染未动），sing-box 配置里 fake-ip-filter 规则数 0（仅 mihomo）。
+
+**17. 入口 nft 按 511 对齐（2026-12-12）**
+
+- 462/511 逐项实测：`directBypass` 关、规则为空时，511 **不写** `entry_bypass_in`（推翻「无条件写」的推断），
+  但仍写一条 dnsmasq 兜底 `terminal_dns`（`iifname br-lan` + 非私网目标 + `redirect to :53`）；切到 hijack 后这条消失。
+  462 没有这条兜底。`entry_bypass_in` 的 fallback_keep4 在 511 下即使 clientRoutes 为空也生成
+  （`firstLayer.sourceScopedFallback=true`，reason「Mihomo 使用入口 nft 排除集合按来源放行直连地址」）。
+- 511 的 `terminal_dns_forward/egress` 顺序固定为 `172.19.0.2 → 198.18.0.0/15 → 198.18.0.2 → 2001:2::/48 → fdfe`，
+  且 `direct_ip4/6`、`fallback_keep4` 的 elements 按字符串排序；`entry_bypass_out` 单条地址也带花括号
+  `{ 223.5.5.5 }`。main 已按此改 `entrynft.go`，mihomo 入口 nft 与 `.5` **md5 相同**（29 行 86891 字节）。
+- `DirectIPCidrs` 实测（在 `.5` 加一条终端分流触发 scoped）：direct_ip4/6 = 入口旁路集合 + 直连 IP 计划，
+  扣 fakeip / benchmark 保留段后的 4311/1459 条；非 scoped 不写（provider 走 mihomo.yaml）。
+  与 `.6` scoped 逐元素一致，来源是计划合并结果，不是读 `ob-entry-direct` provider。
+- `ob-entry-direct` 第三处依据：`.5` 的 rule-provider 为 `format: "mrs"`、path `*.mrs`，
+  `.5` 全部 22 个 provider 都是 mrs（4 个 text、0 个 yaml）；`.7`（462）与 `.6`（main）仍是 yaml。
+  本轮只记录依据，未改导出格式。
+- 双内核验收：切「后端设置 → 切换内核」后，
+  mihomo 开/关 directBypass 两台 md5 分别 `43b0dc44…` / `612a9d42…`；
+  sing-box 开/关两台 md5 均 `8c5c02f4…`（32 行 1941 字节）。
+- 节点端口（例外 E）`.6` 两内核都监听 `127.0.0.1:8001`，经它访问 `ip.net.coffee` 出口
+  `209.9.202.239` / `loc=HK`；fake-ip-filter 仍只在 mihomo 配置里（sing-box 0 条，预期）。
+- 回归：baidu/google/kttwo 的规则路由 matched/owner/chain 两内核一致；kttwo 真实拨号在 mihomo 下两台都
+  `connection refused`（目标侧），sing-box 下 `.5` 成功、`.6` `connection closed`，另见 `route.auto_detect_interface`
+  的既有 true/false 差异（未在本轮改）。

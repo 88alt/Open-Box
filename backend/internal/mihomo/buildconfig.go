@@ -336,6 +336,20 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	}
 
 	entry := ""
+	// 511 的 mihomo 入口改成「用入口 nft 排除集合按来源放行直连地址」后,即使没有终端分流
+	// 也要算这份兜底(真机 .5 在 clientRoutes 为空时仍写 fallback_keep4 + entry_bypass_in);
+	// 462 只在有终端走代理时才算。这里只补 mihomo 路径(单独立计划,不改 sing-box 的 RoutePlan)。
+	if !reuseBypass && havePlan && len(entryDirect.FallbackKeepIPv4) == 0 && autoRedirect {
+		variant, err := d.Compiler.EntryPlanOf(ctx, profile["routing"], PlanOptions{
+			Members: members, Builtin: builtin, Selections: in.Selections,
+			ClientRoutes: NormalizeClientRoutes(profile["clientRoutes"], builtin.Direct),
+			FakeIP:       FakeIPForProxy(profile), DNSMode: dnsMode,
+		})
+		if err == nil && variant.Mode == entryModeWhitelist {
+			entryDirect.FallbackKeepIPv4 = FallbackKeepIPv4(ctx, entryDeps.bypassDeps().Shape,
+				variant.NeedSets, variant.NeedCidrs, entryDirectReserved())
+		}
+	}
 	if reuseBypass {
 		entry = in.DeployedBypass.Entry
 		entryDirect.Provider = in.DeployedBypass.Provider
@@ -366,6 +380,8 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 			FakeIPCidrs:  FakeIPCidrs{V4: []string{mihomoPoolV4, mihomoRejectV4}, V6: []string{mihomoPoolV6, mihomoRejectV6}},
 			AdmitDNSPort: pickInt(admitDNS, mihomoAdmitDNSPort), ProxyTerminals: proxyTerminals,
 			TunDNSAddresses: defaultTunDNS, ProtectTunDNS: true,
+			// 511 的 dnsmasq 兜底:局域网终端的对外 53 改回本机 53。hijack 模式不写(实测 511 同样)。
+			LANRedirectDNS: dnsMode == "dnsmasq",
 		})
 	}
 
