@@ -117,6 +117,8 @@ type BuildResult struct {
 	Monitoring           json.RawMessage
 	NodeDirectResolution any
 	Providers            map[string]Provider
+	// FirstLayer 是这次部署时第一层的判定,写进 config.meta.json 的 firstLayer(规则路由原样回传)。
+	FirstLayer map[string]any
 	// Selections 是装配后各组此刻的第一选择({组名: 节点名}),切换成功后存成选中项快照。
 	Selections map[string]string
 	// Warnings 是装配时「跳过了什么」的说明(不让内核起不来,但也不能让用户以为全部生效)。
@@ -302,30 +304,35 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	needLanIfaces := (bypassPorts.Mode == "whitelist" && NormalizePorts(bypassPorts.Ports) != "") ||
 		len(admitList.IPs) > 0
 	var entryDirect EntryDirect
-	reuseBypass := in.DeployedBypass != nil
-	if reuseBypass {
-		entryDirect = EntryDirect{FallbackKeepIPv4: []string{}}
-	} else if autoRedirect && directBypassOn(profile) {
-		emitted, err := d.Compiler.PublicTags(ctx, in.Groups, in.Nodes)
-		if err != nil {
-			return nil, err
-		}
-		plan, err := d.Compiler.RoutePlan(ctx, RoutePlanInput{
-			Profile: profile, Builtin: builtin, Members: membersOf(emitted.PublicTags, builtin),
+	emitted, err := d.Compiler.PublicTags(ctx, in.Groups, in.Nodes)
+	if err != nil {
+		return nil, err
+	}
+	members := membersOf(emitted.PublicTags, builtin)
+	// 旁路计划不管入口 nft 这份要不要复用已部署的都要算:config.meta.json 的 firstLayer.nativeBypass 用它。
+	var routePlan RoutePlan
+	havePlan := autoRedirect && directBypassOn(profile)
+	if havePlan {
+		routePlan, err = d.Compiler.RoutePlan(ctx, RoutePlanInput{
+			Profile: profile, Builtin: builtin, Members: members,
 			Selections: in.Selections, Model: model,
 		})
 		if err != nil {
 			return nil, err
 		}
-		entryDirect, err = BuildEntryDirect(ctx, plan, EntryDirectDeps{
-			FS: d.FS, RulesDir: rulesDir, MihomoDir: mihomoDir,
-			Bypass: d.Bypass, Deployed: in.DeployedProviders,
-		}, d.EntryCache)
+	}
+	entryDeps := EntryDirectDeps{
+		FS: d.FS, RulesDir: rulesDir, MihomoDir: mihomoDir,
+		Bypass: d.Bypass, Deployed: in.DeployedProviders,
+	}
+	reuseBypass := in.DeployedBypass != nil
+	if reuseBypass || !havePlan {
+		entryDirect = EntryDirect{FallbackKeepIPv4: []string{}}
+	} else {
+		entryDirect, err = BuildEntryDirect(ctx, routePlan, entryDeps, d.EntryCache)
 		if err != nil {
 			return nil, err
 		}
-	} else {
-		entryDirect = EntryDirect{FallbackKeepIPv4: []string{}}
 	}
 
 	entry := ""
@@ -548,12 +555,57 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	cfg.Set("rule-providers", rp)
 	cfg.Set("rules", toAnyList(finalRules))
 
+	// 部署时写进 config.meta.json 的 firstLayer(规则路由原样回传它,见 penetration.MetaFirstLayer)。
+	// 键集按上游 v0.1.511 的 mihomo 部署在真机 .5 上写下的那一份(2026-12-11 逐键核过):
+	// dnsMode、dnsForward*(由 DNS 接管写)、nativeBypass、entryMode、policyClasses、directIpBypassCount、
+	// sourceScopedFallback、fakeIp、ipv6、rejectQuic、dnsSourceRules。
+	classes, err := d.Compiler.Classes(ctx, profile["routing"], members, builtin, RouteSelections(model, nil, builtin, in.Selections))
+	if err != nil {
+		return nil, err
+	}
+	via := "nft"
+	if !autoRedirect {
+		via = "route"
+	}
+	nativeBypass := map[string]any{"enabled": false, "sets": []any{}, "reason": "", "via": via}
+	if havePlan {
+		bypass := BuildEntryBypass(ctx, &routePlan.Plan, entryDeps.bypassDeps())
+		nativeBypass = map[string]any{"enabled": bypass.Enabled, "sets": toAnyList(bypass.Sets), "reason": bypass.Reason, "via": via}
+	} else if !directBypassOn(profile) {
+		nativeBypass["reason"] = "设置里关闭了直连不进内核"
+	}
+	entryMode := map[string]any{"mode": "blacklist", "needSets": []any{}, "needCidrs": 0, "directAnswer": false}
+	if autoRedirect {
+		entryMode["reason"] = "Mihomo 使用入口 nft 排除集合按来源放行直连地址"
+	}
+	dnsSourceRules := len(routes) > 0
+	if dnsMode != "hijack" {
+		dnsSourceRules = len(terminalDNS) > 0
+	}
+	policyClasses := map[string]any{}
+	for k, v := range classes {
+		policyClasses[k] = v
+	}
+	firstLayer := map[string]any{
+		"dnsMode":              dnsMode,
+		"nativeBypass":         nativeBypass,
+		"entryMode":            entryMode,
+		"policyClasses":        policyClasses,
+		"directIpBypassCount":  0, // mihomo 的入口旁路走 provider 集合,没有独立的直连 IP 段集合(真机 .5 也是 0)
+		"sourceScopedFallback": len(entryDirect.FallbackKeepIPv4) > 0,
+		"fakeIp":               FakeIPForProxy(profile),
+		"ipv6":                 ipv6Mode,
+		"rejectQuic":           isTrue(profile["rejectQuic"]),
+		"dnsSourceRules":       dnsSourceRules,
+	}
+
 	return &BuildResult{
 		Config: cfg, Entry: entry, Failover: nonEmptyJSON(model.Failover),
 		Monitoring: nil, NodeDirectResolution: nodeDirect, Providers: providers,
 		Selections: cloneSelections(model.First),
 		Warnings:   warnings,
 		Nodes:      in.Nodes, Subscriptions: in.Subscriptions,
+		FirstLayer: firstLayer,
 	}, nil
 }
 

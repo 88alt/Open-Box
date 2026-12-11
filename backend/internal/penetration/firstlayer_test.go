@@ -5,63 +5,51 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
 
-func TestNewFirstLayerFromDeployedConfig(t *testing.T) {
-	// 入口旁路是否生效要看集合文件里有没有真实网段(占位 .srs 只有一百多字节),
-	// 这里造一份「已填充」的本地规则集。
-	filled := writeSetFile(t, 4096)
-	cfg := map[string]any{
-		"inbounds": []any{map[string]any{"type": "tun", "route_exclude_address_set": []any{"obflip-byp-geoip-cn"}}},
-		"outbounds": []any{
-			map[string]any{"tag": "direct", "type": "direct"},
-			map[string]any{"tag": "AI", "type": "selector"},
-		},
-		"route": map[string]any{
-			"rules": []any{
-				map[string]any{"ip_cidr": []any{"10.0.0.0/8"}, "outbound": "direct"},
-				map[string]any{"rule_set": []any{"geosite-openai"}, "outbound": "AI"},
-			},
-			"rule_set": []any{map[string]any{"tag": "obflip-byp-geoip-cn", "type": "local", "format": "binary", "path": filled}},
-		},
-		"dns": map[string]any{"rules": []any{map[string]any{"rule_set": []any{"geosite-cn"}, "server": "dns-direct"}}},
+// 响应里的 firstLayer 就是部署时写进 config.meta.json 的那一份,原样回传(上游 v0.1.511 的口径)。
+func TestMetaFirstLayerPassthrough(t *testing.T) {
+	dir := t.TempDir()
+	fl := map[string]any{
+		"dnsMode": "dnsmasq", "dnsForward": "domains", "dnsForwardDomains": 5683,
+		"nativeBypass":  map[string]any{"enabled": true, "sets": []any{"geoip-cn"}, "reason": "x", "via": "nft"},
+		"entryMode":     map[string]any{"mode": "blacklist", "needSets": []any{}, "needCidrs": 0, "directAnswer": false},
+		"policyClasses": map[string]any{"国内": "direct", "国外": "proxy"},
+		"rejectQuic":    true, "sourceScopedFallback": true,
 	}
-	profile := map[string]any{
-		"directBypass": true,
-		"ipv6":         true,
-		"dns":          map[string]any{"mode": "hijack", "fakeIpForProxy": true},
+	meta, _ := json.Marshal(map[string]any{"dnsMode": "dnsmasq", "firstLayer": fl})
+	if err := os.WriteFile(filepath.Join(dir, "config.meta.json"), meta, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	fl := NewFirstLayer(
-		func() (map[string]any, error) { return cfg, nil },
-		func(context.Context) (map[string]any, error) { return profile, nil },
-		func(context.Context) (string, error) { return "hijack", nil },
-		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
-		nil,
-	)(context.Background())
-	if fl == nil {
-		t.Fatal("firstLayer 不该为空")
+	got := MetaFirstLayer(dir)(context.Background())
+	// 按 JSON 比(数字解出来是 float64、数组是 []any,值一样就算原样)
+	gotJSON, _ := json.Marshal(got)
+	wantJSON, _ := json.Marshal(fl)
+	if !reflect.DeepEqual(got, fl) && string(gotJSON) != string(wantJSON) {
+		t.Fatalf("该原样回传: %s", gotJSON)
 	}
-	if fl.DNSMode != "hijack" || fl.DNSForward != "none" || fl.DNSForwardReason == "" {
-		t.Fatalf("%+v", fl)
+	// 老部署的元数据只有 DNS 转发那几个键:原样返回,不补、不报错
+	old, _ := json.Marshal(map[string]any{"firstLayer": map[string]any{"dnsMode": "dnsmasq", "dnsForward": "all"}})
+	if err := os.WriteFile(filepath.Join(dir, "config.meta.json"), old, 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if !fl.NativeBypass.Enabled || len(fl.NativeBypass.Sets) != 1 || fl.NativeBypass.Sets[0] != "geoip-cn" || fl.NativeBypass.Via != "route" {
-		t.Fatalf("nativeBypass = %+v", fl.NativeBypass)
+	if got = MetaFirstLayer(dir)(context.Background()); len(got) != 2 || got["dnsForward"] != "all" {
+		t.Fatalf("缺键时原样返回: %#v", got)
 	}
-	if !fl.DNSSourceRules || fl.DirectIPBypassCount != 1 || fl.IPv6 != "node" || fl.FakeIP == nil || !*fl.FakeIP {
-		t.Fatalf("%+v", fl)
+	// 没有部署记录 / 元数据读不懂 / 没有 firstLayer:不带这个字段
+	for _, body := range []string{"", "{", `{"dnsMode":"dnsmasq"}`} {
+		if err := os.WriteFile(filepath.Join(dir, "config.meta.json"), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if got = MetaFirstLayer(dir)(context.Background()); got != nil {
+			t.Fatalf("不该带 firstLayer: %#v", got)
+		}
 	}
-	off := map[string]any{"directBypass": false, "ipv6": false, "dns": map[string]any{"mode": "dnsmasq"}}
-	fl2 := NewFirstLayer(
-		func() (map[string]any, error) { return cfg, nil },
-		func(context.Context) (map[string]any, error) { return off, nil },
-		func(context.Context) (string, error) { return "dnsmasq", nil },
-		func(context.Context) (string, string, bool) { return "all", "接管已生效", true },
-		nil,
-	)(context.Background())
-	if fl2.DNSForward != "all" || !strings.Contains(fl2.NativeBypass.Reason, "关闭") || fl2.FakeIP != nil || fl2.IPv6 != "off" {
-		t.Fatalf("%+v", fl2)
+	if got = MetaFirstLayer(filepath.Join(dir, "none"))(context.Background()); got != nil {
+		t.Fatalf("没有元数据时不该带: %#v", got)
 	}
 }
 
@@ -105,14 +93,14 @@ func writeSetFile(t *testing.T, size int) string {
 
 func TestQueryCarriesFirstLayerAndPreMatch(t *testing.T) {
 	s := svc(t, proxies, nil)
-	fl := &FirstLayer{DNSMode: "hijack", FakeIP: func() *bool { v := true; return &v }()}
-	s.FirstLayer = func(context.Context) *FirstLayer { return fl }
+	fl := map[string]any{"dnsMode": "hijack", "fakeIp": true}
+	s.FirstLayer = func(context.Context) map[string]any { return fl }
 	s.PreMatch = PreMatchVerdict
 	r, err := s.Query(context.Background(), "chat.openai.com")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.FirstLayer != fl {
+	if !reflect.DeepEqual(r.FirstLayer, fl) {
 		t.Fatalf("firstLayer 没进结果: %+v", r)
 	}
 	// 这份配置里没有「首包预判放行」规则(不带出口的 bypass):入口那一步没有可预判的,

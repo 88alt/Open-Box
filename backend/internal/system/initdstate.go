@@ -135,3 +135,22 @@ func ReadNodeDirectResolution(configDir string) (map[string]any, bool) {
 	}
 	return map[string]any{"key": doc.Resolution.Key, "cidrs": doc.Resolution.CIDRs}, true
 }
+
+// RecordFirstLayer 把这次部署的第一层判定写进 config.meta.json 的 firstLayer(上游 deploy.mjs 里
+// writeConfigAndMeta 的 firstLayer)。DNS 转发那几个键由 RecordForward 写(接管应用之后才知道实际形态),
+// 这里只合并本次部署算出来的其余键,已有的别的键原样留着。老部署的元数据没有这些键时照样写,不报错。
+func (s *InitdDNSState) RecordFirstLayer(_ context.Context, firstLayer map[string]any) error {
+	if len(firstLayer) == 0 {
+		return nil
+	}
+	return s.update(func(meta map[string]any) {
+		fl, _ := meta["firstLayer"].(map[string]any)
+		if fl == nil {
+			fl = map[string]any{}
+		}
+		for k, v := range firstLayer {
+			fl[k] = v
+		}
+		meta["firstLayer"] = fl
+	})
+}

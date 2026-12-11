@@ -1741,6 +1741,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 与 sing-box 那条同:部署成功后把节点域名解析出的直连 IP 段记进 config.meta.json。
 		// 规则路由内联 obnode-direct-ip 时读它(config.json 里那份还是切内核之前解析的)。
 		RecordNodeDirect: func(v any) error { return initdDNS.RecordNodeDirectResolution(context.Background(), v) },
+		// 第一层判定写进 config.meta.json 的 firstLayer(规则路由原样回传它,见 penetration.MetaFirstLayer)。
+		RecordFirstLayer: func(v map[string]any) error { return initdDNS.RecordFirstLayer(context.Background(), v) },
 		SavePlan: func(v any) error {
 			p, err := failover.ParsePlan(v)
 			if err != nil {
@@ -2155,83 +2157,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		penetrationSets.InlineNodeDirect(context.Background(), c, direct)
 		return c, nil
 	}
-	// 入口默认走法(白名单 / 黑名单):和部署时同一份口径——core 的 entryPlan + 档案 + 内核此刻的选择。
-	// 拿不到(没有 core、读不到已部署配置 / 选择)就不带,firstLayer 退回黑名单。
-	penetrationEntryPlan := func(ctx context.Context) (*penetration.EntryMode, bool) {
-		if mihomoCompiler == nil {
-			return nil, false
-		}
-		prof, err := profileSvc.Get(ctx)
-		if err != nil || prof == nil {
-			return nil, false
-		}
-		routing, _ := prof["routing"].(map[string]any)
-		model, err := mihomoCompiler.NormalizeRouting(ctx, routing)
-		if err != nil {
-			return nil, false
-		}
-		var groups []any
-		if g, err := groupsSvc.Groups(ctx); err == nil {
-			groups = g
-		}
-		builtin, err := mihomoCompiler.BuiltinTags(ctx, groups)
-		if err != nil {
-			return nil, false
-		}
-		members, err := deployedPolicyMembers(model.Fallback.Name)
-		if err != nil || len(members) == 0 {
-			return nil, false
-		}
-		sel := map[string]any{}
-		if k, err := kernelOf(); err == nil && (k == "" || k == "sing-box") {
-			if s, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); err == nil {
-				for k, v := range s {
-					sel[k] = v
-				}
-			}
-		}
-		if len(sel) == 0 {
-			for k, v := range selectionsStore.Get() {
-				sel[k] = v
-			}
-		}
-		dnsMode := mihomo.DNSModeOf(prof)
-		autoRedirect := true
-		if tun, ok := prof["tun"].(map[string]any); ok {
-			if v, ok := tun["autoRedirect"].(bool); ok && !v {
-				autoRedirect = false
-			}
-		}
-		if dnsMode == "off" {
-			autoRedirect = false
-		}
-		enabled := true
-		if v, ok := prof["directBypass"].(bool); ok {
-			enabled = v
-		}
-		em := penetration.EntryModePlan(penetration.EntryModeInput{
-			Model:        model,
-			Selections:   sel,
-			Members:      members,
-			Builtin:      builtin,
-			ClientRoutes: mihomo.NormalizeClientRoutes(prof["clientRoutes"], builtin.Direct),
-			FakeIP:       mihomo.FakeIPForProxy(prof),
-			DNSMode:      dnsMode,
-			AutoRedirect: autoRedirect,
-			Enabled:      enabled,
-		})
-		return &em, true
-	}
-	penetrationFirstLayer := penetration.NewFirstLayer(penetrationConfig, profileSvc.Get, deployedMode, func(ctx context.Context) (string, string, bool) {
-		if m, ok := deployedForward(ctx); ok {
-			return m.Forward, m.Reason, true
-		}
-		p, ok := dnsFwd.Plan(ctx)
-		if !ok {
-			return "", "", false
-		}
-		return p, "dnsmasq 接管已生效", true
-	}, penetrationEntryPlan)
+	// 第一层:原样回传部署时写进 config.meta.json 的 firstLayer(上游 v0.1.511 的口径),不再自己推算。
+	penetrationFirstLayer := penetration.MetaFirstLayer(cfg.ConfigDir)
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: penetrationConfig,
 		Sets:   func(c map[string]any) routedecide.Sets { return penetrationSets.Bind(dnsdecide.SetDefsFromConfig(c)) },
@@ -2279,7 +2206,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return now != deployed
 		},
-		// 入口这一层:两个内核都从已部署配置 + 档案推算,不再显示「没有部署记录」。
+		// 入口这一层:部署时写下的判定(没有部署记录就不带)。
 		FirstLayer: penetrationFirstLayer,
 		// 入口预判:按已部署配置里「首包预判放行」规则的取反条件判这次连接在入口放不放行
 		// (上游 preMatchVerdict)。有没有这类规则由 Service.Query 先看一遍,没有就不调。

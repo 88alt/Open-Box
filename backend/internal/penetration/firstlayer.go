@@ -2,26 +2,17 @@ package penetration
 
 import (
 	"context"
+	"encoding/json"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 )
 
-// FirstLayer 对应前端 OpenboxPenetrationResult.firstLayer:这一层的状态来自「已部署配置」和档案,
-// 不是本次查询的观测。对齐官方 dist 的字段,拿不到的部分留空 / false,不猜。
-type FirstLayer struct {
-	DNSMode             string       `json:"dnsMode"`
-	DNSForward          string       `json:"dnsForward"`
-	DNSForwardReason    string       `json:"dnsForwardReason"`
-	NativeBypass        NativeBypass `json:"nativeBypass"`
-	DNSSourceRules      bool         `json:"dnsSourceRules"`
-	EntryMode           EntryMode    `json:"entryMode"`
-	DirectIPBypassCount int          `json:"directIpBypassCount,omitempty"`
-	FakeIP              *bool        `json:"fakeIp,omitempty"`
-	IPv6                string       `json:"ipv6,omitempty"`
-}
-
+// firstLayer 是部署时写进 config.meta.json 的那一层判定,响应原样回传(上游 v0.1.511 就是这么做的:
+// 响应里的 firstLayer 与 config.meta.json.firstLayer 逐字段相等,2026-12-11 在 .5 真机上核过)。
+// 以前这里自己按已部署配置和档案推算 9 个键,和部署时写下的那份不是一回事,两边对不上。
 // NativeBypass 是入口原生旁路(落在名单里的地址不进内核)。
 type NativeBypass struct {
 	Enabled bool     `json:"enabled"`
@@ -41,59 +32,22 @@ type EntryMode struct {
 	DirectAnswer bool     `json:"directAnswer,omitempty"`
 }
 
-// NewFirstLayer 把已部署配置、档案和 DNS 转发判定接成 Service.FirstLayer。
-// config 用 routetest.ReadDeployedConfigFor,两个内核都返回推算形状。
-//
-// forward 给出「这次部署时 DNS 转发是怎么定的」(plan / reason,上游读 config.meta.json 的
-// firstLayer.dnsForward / dnsForwardReason);拿不到(老部署没有部署记录、接管没生效)时 ok=false,
-// 这时只能按现状说「拿不准」,不猜。
-func NewFirstLayer(
-	config func() (map[string]any, error),
-	profile func(context.Context) (map[string]any, error),
-	mode func(context.Context) (string, error),
-	forward func(context.Context) (plan, reason string, ok bool),
-	entryPlan func(context.Context) (*EntryMode, bool),
-) func(context.Context) *FirstLayer {
-	return func(ctx context.Context) *FirstLayer {
-		cfg, err := config()
-		if err != nil || cfg == nil {
+// MetaFirstLayer 把 <configDir>/config.meta.json 里的 firstLayer 原样回传。
+// 没有部署记录、元数据读不懂、或里面没有 firstLayer 时返回 nil(响应不带这个字段);
+// 老部署的元数据缺键时原样返回,不补、不报错。
+func MetaFirstLayer(configDir string) func(context.Context) map[string]any {
+	return func(context.Context) map[string]any {
+		raw, err := os.ReadFile(filepath.Join(configDir, "config.meta.json"))
+		if err != nil {
 			return nil
 		}
-		p, err := profile(ctx)
-		if err != nil || p == nil {
+		var doc struct {
+			FirstLayer map[string]any `json:"firstLayer"`
+		}
+		if err := json.Unmarshal(raw, &doc); err != nil {
 			return nil
 		}
-		m, err := mode(ctx)
-		if err != nil || m == "" {
-			m = mihomo.DNSModeOf(p)
-		}
-		if m == "" {
-			return nil
-		}
-		out := &FirstLayer{DNSMode: m, NativeBypass: nativeBypassOf(cfg, p)}
-		// 入口默认走法:能拿到 core 的 entryPlan 就按它(白名单 / 黑名单,和部署时同一份口径);
-		// 拿不到时只敢说黑名单,名单沿用已部署配置里的入口旁路集合。
-		out.EntryMode = EntryMode{Mode: EntryModeBlacklist, NeedSets: out.NativeBypass.Sets, Reason: out.NativeBypass.Reason}
-		if entryPlan != nil {
-			if em, ok := entryPlan(ctx); ok && em != nil {
-				out.EntryMode = *em
-			}
-		}
-		out.DNSSourceRules, out.DirectIPBypassCount = dnsSourceRulesOf(cfg), directIPRulesOf(cfg)
-		out.IPv6 = mihomo.IPv6Mode(p)
-		if f := mihomo.FakeIPForProxy(p); f {
-			out.FakeIP = &f
-		}
-		if m != "dnsmasq" {
-			out.DNSForward, out.DNSForwardReason = "none", "dns.mode 不是 dnsmasq"
-		} else if forward != nil {
-			if p, why, ok := forward(ctx); ok {
-				out.DNSForward, out.DNSForwardReason = p, why
-			} else {
-				out.DNSForwardReason = "dnsmasq 接管没有生效(或 dnsmasq 还有别的全局上游),查询不一定交给内核"
-			}
-		}
-		return out
+		return doc.FirstLayer
 	}
 }
 

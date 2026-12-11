@@ -107,6 +107,8 @@ func minimalDeps(t *testing.T, fs *memFS, lists ListLoader) Deps {
 			`"first":{"PROXY":"n1"},"targets":{"direct":"DIRECT","block":"REJECT","PROXY":"PROXY","n1":"n1"},` +
 			`"builtins":{"direct":"direct","block":"block"},"failover":[]}`,
 		"mihomoTargetRules": `{"rules":["DOMAIN-SUFFIX,example.com,PROXY","MATCH,PROXY"],"firstTerminal":0,"endTerminal":0,"directTerminal":0,"firstPolicy":0}`,
+		"classes":           `{"PROXY":"proxy","其他":"direct"}`,
+		"emitGroups":        `{"publicTags":["direct","block","PROXY","n1"],"outbounds":[]}`,
 	}
 	return Deps{
 		Profiles: fakeProfiles{p: map[string]any{
@@ -334,5 +336,42 @@ func TestMihomoBuildNeedsLanIfaces(t *testing.T) {
 	d.LANIfaces = func() ([]string, error) { return []string{"br-lan"}, nil }
 	if _, err := New(d).MihomoBuild(context.Background()); err != nil {
 		t.Fatalf("给了局域网口仍然出错: %v", err)
+	}
+}
+
+// 部署时写进 config.meta.json 的 firstLayer:键集按上游 v0.1.511 的 mihomo 部署(真机 .5 逐键核过)。
+func TestMihomoBuildFirstLayer(t *testing.T) {
+	fs := newMemFS()
+	d := minimalDeps(t, fs, fakeLists{})
+	d.Profiles = fakeProfiles{p: map[string]any{
+		"ipv6": false, "directForNodes": false, "rejectQuic": true,
+		"tun":     map[string]any{"stack": "mixed", "autoRedirect": false},
+		"dns":     map[string]any{"mode": "hijack", "split": true, "fakeIpForProxy": true},
+		"servers": []any{}, "clientRoutes": []any{},
+	}}
+	res, err := New(d).MihomoBuild(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	fl := res.FirstLayer
+	want := map[string]bool{"dnsMode": true, "nativeBypass": true, "entryMode": true, "policyClasses": true,
+		"directIpBypassCount": true, "sourceScopedFallback": true, "fakeIp": true, "ipv6": true,
+		"rejectQuic": true, "dnsSourceRules": true}
+	if len(fl) != len(want) {
+		t.Fatalf("键集不对: %v", fl)
+	}
+	for k := range want {
+		if _, ok := fl[k]; !ok {
+			t.Fatalf("缺少 %s: %v", k, fl)
+		}
+	}
+	if fl["dnsMode"] != "hijack" || fl["rejectQuic"] != true || fl["fakeIp"] != true || fl["ipv6"] != "off" {
+		t.Fatalf("%v", fl)
+	}
+	if em, _ := fl["entryMode"].(map[string]any); em["mode"] != "blacklist" || em["directAnswer"] != false {
+		t.Fatalf("%v", em)
+	}
+	if pc, _ := fl["policyClasses"].(map[string]any); pc["PROXY"] != "proxy" {
+		t.Fatalf("%v", pc)
 	}
 }

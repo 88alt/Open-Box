@@ -1644,22 +1644,43 @@ export interface OpenboxPenetrationResult {
   // addresses 是解析到的地址;解析不到时 error 是原因。有域名的访问不看 IP 条件,这个地址只拿去比
   // 内置的私网直连、节点站点直连和按 IP 判的规则
   resolved?: { fakeIp?: boolean; addresses: string[]; error?: string } | null
-  // 部署时第一层的判定(config.meta.json 的 firstLayer,见 server/system/deploy.mjs)
+  // 部署时第一层的判定(config.meta.json 的 firstLayer,见 server/system/deploy.mjs)。
+  // 后端把部署时写下的这一份原样回传(上游 v0.1.511 同一口径);老部署的元数据可能缺键,读取时都按可选。
   firstLayer?: {
-    dnsMode: string
-    dnsForward: 'none' | 'domains' | 'all'
-    dnsForwardReason: string
-    nativeBypass: { enabled: boolean; sets: string[]; reason: string; via?: 'nft' | 'route' }
-    dnsSourceRules: boolean
+    dnsMode?: string
+    dnsForward?: 'none' | 'domains' | 'all'
+    dnsForwardReason?: string
+    dnsForwardPlanned?: 'none' | 'domains' | 'all'
+    dnsForwardDomains?: number
+    dnsForwardExpanded?: string[]
+    dnsForwardSuperset?: string[]
+    nativeBypass?: { enabled: boolean; sets: string[]; reason: string; via?: 'nft' | 'route' }
+    // 入口旁路的计划(规则集还没展开)与它的指纹:入口旁路变了、而这台设备是纯 tun 时据此要求重新部署
+    nativeBypassPlanned?: { sets: string[]; pending: string[] }
+    nativeBypassPlanKey?: string
+    dnsSourceRules?: boolean
     // 入口放行方式:whitelist = 默认放行,只有名单里的地址才进内核(needSets 是进内核的集合,
     // needCidrs 是手写网段的段数);其它 = 默认进内核、名单里的放行,reason 说明为什么没用默认放行
     entryMode?: { mode: string; needSets?: string[]; needCidrs?: number; reason?: string; directAnswer?: boolean }
     // 走直连出口、没有挂在原生旁路名单里的 IP 规则个数(旁路没开时,这些 IP 要先进内核才能放行)
     directIpBypassCount?: number
+    // 直连 IP 段旁路:段数、指纹,以及计划阶段(还没扣重叠 / 保留段)的指纹与段数
+    directIpBypassKey?: string
+    directIpPlanKey?: string
+    directIpPlanCount?: number
+    directIpExtraCount?: number
     // 走代理的域名由内核发占位地址(FakeIP 原型)
     fakeIp?: boolean
     // IPv6 分层:off 老关闭语义 / node 代理 v6 交给节点 / ipv4 走代理的降为 IPv4
     ipv6?: 'off' | 'node' | 'ipv4'
+    // 站点集(含兜底)此刻的出口类别 direct / block / proxy
+    policyClasses?: Record<string, string>
+    // 走代理的 QUIC(UDP 443)直接拒绝
+    rejectQuic?: boolean
+    // 全局兜底直连需要按来源收窄入口放行(入口 nft 按来源判)
+    sourceScopedFallback?: boolean
+    // 部署时的档案指纹(上游用它判断「档案改过、要重新生成配置」)
+    inputs?: string
   }
 }
 

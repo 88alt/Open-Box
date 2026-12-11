@@ -130,3 +130,42 @@ func TestReadForwardMetaWithoutRecord(t *testing.T) {
 		t.Fatal("firstLayer 没有 dnsForward 不该拿到")
 	}
 }
+
+// 部署时把第一层判定合并进 config.meta.json 的 firstLayer:DNS 转发那几个键(接管之后才写)要留着,
+// 新键并进去;老元数据缺键时照样写,不报错。
+func TestRecordFirstLayerMerge(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "config.meta.json"),
+		[]byte(`{"dnsMode":"dnsmasq","firstLayer":{"dnsMode":"dnsmasq","dnsForward":"all","dnsForwardReason":"x"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := &InitdDNSState{ConfigDir: dir}
+	if err := s.RecordFirstLayer(context.Background(), map[string]any{
+		"nativeBypass": map[string]any{"enabled": true}, "rejectQuic": true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "config.meta.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var meta map[string]any
+	if err := json.Unmarshal(raw, &meta); err != nil {
+		t.Fatal(err)
+	}
+	fl, _ := meta["firstLayer"].(map[string]any)
+	if fl["dnsForward"] != "all" || fl["dnsForwardReason"] != "x" || fl["rejectQuic"] != true {
+		t.Fatalf("%v", fl)
+	}
+	if nb, _ := fl["nativeBypass"].(map[string]any); nb["enabled"] != true {
+		t.Fatalf("%v", fl)
+	}
+	// 没有 firstLayer 的元数据:新建一份,不报错
+	dir2 := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir2, "config.meta.json"), []byte(`{"dnsMode":"hijack"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := (&InitdDNSState{ConfigDir: dir2}).RecordFirstLayer(context.Background(), map[string]any{"fakeIp": true}); err != nil {
+		t.Fatal(err)
+	}
+}

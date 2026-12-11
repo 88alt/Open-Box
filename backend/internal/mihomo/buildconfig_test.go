@@ -33,6 +33,8 @@ func minimalCall(t *testing.T) stubCall {
 			`"proxy":{"protocol":"tcp","server":"1.1.1.1","port":53},"directExtras":[],"proxyExtras":[]}`,
 		"mihomoTargetRules": `{"rules":["DOMAIN-SUFFIX,example.com,PROXY","MATCH,PROXY"],` +
 			`"firstTerminal":0,"endTerminal":0,"directTerminal":0,"firstPolicy":0}`,
+		"emitGroups": `{"publicTags":["direct","block","PROXY","n1"],"outbounds":[]}`,
+		"classes":    `{"PROXY":"proxy","其他":"direct"}`,
 	}
 }
 

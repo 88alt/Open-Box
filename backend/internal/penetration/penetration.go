@@ -63,8 +63,8 @@ type Service struct {
 	// CustomName 返回前置自定义分流(固定置顶那一条)的名字。只在命中的规则落在自定义分流那一段时才调用;
 	// nil 或返回空 = 不知道名字,这时不给 owner(不猜)。
 	CustomName func(ctx context.Context) string
-	// FirstLayer 返回「进内核之前」那一层的配置状态(NewFirstLayer 接出来的);nil = 响应不带这个字段。
-	FirstLayer func(ctx context.Context) *FirstLayer
+	// FirstLayer 返回部署时写下的那一层判定(config.meta.json 的 firstLayer,原样回传,见 MetaFirstLayer);nil = 响应不带这个字段。
+	FirstLayer func(ctx context.Context) map[string]any
 	// PreMatch 给这次查询的入口预判;nil = 响应不带这个字段,前端按 firstLayer 显示。
 	// 只有已部署配置里真有「首包预判放行」规则(不带出口的 bypass)时才会被调用——上游同样如此,
 	// 没有这类规则时入口那一步交给 firstLayer 的入口模式说。
@@ -123,7 +123,7 @@ type Result struct {
 	ChainError    string                   `json:"chainError,omitempty"`
 	MatchError    string                   `json:"matchError,omitempty"`
 	RoutingStale  bool                     `json:"routingStale,omitempty"`
-	FirstLayer    *FirstLayer              `json:"firstLayer,omitempty"`
+	FirstLayer    map[string]any           `json:"firstLayer,omitempty"`
 	PreMatch      *PreMatch                `json:"preMatch,omitempty"`
 }
 

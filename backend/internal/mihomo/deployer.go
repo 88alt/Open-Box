@@ -115,6 +115,9 @@ type Deployer struct {
 	// (上游 system/deploy.mjs 里 mihomo 部署时写的那份)。nil = 不做记录(老调用方)。
 	// 规则路由的内联要用它:config.json 里的 obnode-direct-ip 还是切内核之前的解析结果。
 	RecordNodeDirect func(resolution any) error
+	// RecordFirstLayer 在 DNS 接管之后(与上游写 config.meta.json 的时机一致)把这次部署的第一层判定
+	// 写进 config.meta.json 的 firstLayer;nil = 不写(老调用方)。
+	RecordFirstLayer func(firstLayer map[string]any) error
 
 	HealthTimeout time.Duration
 	StableFor     time.Duration
@@ -266,6 +269,12 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	if d.AfterWrite != nil {
 		if err := d.AfterWrite(actx); err != nil {
 			return d.toDirect(actx, MihomoStageError, "接管 DNS 失败:"+err.Error())
+		}
+	}
+	// 3b-2. 第一层判定写进 config.meta.json(上游在 DNS 接管之后重写元数据,规则路由原样回传它)。
+	if d.RecordFirstLayer != nil && res.FirstLayer != nil {
+		if err := d.RecordFirstLayer(res.FirstLayer); err != nil {
+			return d.toDirect(actx, MihomoStageError, "写入第一层判定失败:"+err.Error())
 		}
 	}
 	// 3c. 防火墙(上游第 6 步)。
