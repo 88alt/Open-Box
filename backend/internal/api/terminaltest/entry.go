@@ -250,6 +250,7 @@ func (h *handlers) fillKernelAndEntry(ctx context.Context, out map[string]any, e
 		addrs := h.deviceAddrs(route.Dev)
 		masq := containsAddr(addrs, ct.RDst)
 		entry["kind"], entry["device"], entry["masquerade"] = "bypass", route.Dev, masq
+		entry["via"] = "forward" // 与上游 511 一致:旁路经转发
 		if route.Via != "" {
 			entry["gateway"] = route.Via
 		}
