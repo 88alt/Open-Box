@@ -858,3 +858,17 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
   一条 `fwmark 0x2024 lookup main`（pref 8997）——升级前部署的旧配置仍用 0x2024，保留这条让它们
   继续走 main 表；它不影响新配置（新配置带的是 0x2000024）。因此 `.6` 与 `.5` 的 ip rule 逐条一致，
   内部多出来的只是「旧 pref 8999 的清理逻辑」。
+
+**12. 节点 DNS（dns-sub）已对齐（2026-12-11 深夜，`2c6383ca`）**
+
+- 根因：core 的 `ValidateNodeDNS` 只认 https/tls，`udp://223.5.5.5` 被判非法 → 不生成解析器、
+  节点也不带 `domain_resolver`。
+- 修复：协议按 url scheme 推断（udp/tcp/tls/https），udp/tcp 只收 IP、不带路径/bootstrap；
+  tag 改为 `dns-sub-<sha256(proto://host:port[/path]|bootstrap) 前 12 位>`（订阅 id 是随机 8 字节、
+  恢复时还会重建，不能用作稳定键）；同 nodeDns 只生成一台（同 tag 去重）；订阅没配 nodeDns 时
+  节点 resolver 指 `dns-direct`；resolver 写成 `{server, strategy: prefer_ipv4}`。
+- `.6` 实测（49 个节点，全为域名型）：
+  udp/tcp/tls/https 各生成对应 type 的 dns-sub，49 个出站带 resolver；`nodeDns=null` 时不生成
+  dns-sub，49 个 resolver 指 dns-direct；tag 在多次部署间稳定。
+- 与 `.5` 对照：`dns.servers` 现在逐项相同（`dns-sub` 的 tag 除外，类型/服务器一致），
+  只差 `dns-proxy.detour`（`其他` 对 `国外`，属最后一项修复）。
