@@ -677,11 +677,15 @@ sing-box 下两边都是 `notSeen`,不受影响。
   `ipv6`、`rejectQuic`、`dnsSourceRules`。`.6` 重新部署后键集与 `.5` **完全一致**，响应与 meta 逐字段相等。
 - 取值差异只剩档案差异：`.5` 的兜底站点集「其他」是直连（`dnsForward:"domains"`、5683 个域名、
   `sourceScopedFallback:true`），`.6` 的「其他」走代理（`dnsForward:"all"`、`sourceScopedFallback:false`）。
-- **待办（sing-box 部署特有的 7 个键）**：`inputs`、`nativeBypassPlanned`、`nativeBypassPlanKey`、
-  `directIpBypassKey`、`directIpExtraCount`、`directIpPlanKey`、`directIpPlanCount`。511 的 sing-box 部署会写
-  （462 的 `deploy.mjs` 同一形状），但当前三台都在 mihomo、`.5` 不能切内核复核，且 `inputs` 是档案指纹
-  （main 还没有等价实现）、`directIp*` 要在 sing-box 部署流程里新算。这些键在 mihomo 下 511 也不写，
-  所以 `.6` 现在的键集与 `.5` 一致；sing-box 部署前要补上，否则那 7 个键缺失（读取侧已按可选处理，不报错）。
+- **sing-box 部署的 22 键（2026-12-11 晚补齐，`ff723387`）**：三台切到 sing-box 后按协议先比 462 与 511：
+  两边 `config.meta.json.firstLayer` 都是 22 键、键集一致，取值逐键一致，**只有「直连 IP 计划为空」时
+  `directIpPlanKey` 不同——462 给 `"[]"`、511 给 `"null"`**，按 511 写。其余差异只是规则库 / geo 数据版本
+  （462 的 `dnsForwardExpanded` 计数、`nativeBypass.cidrs` 的 `geoip-private` 段数与 511 不同）。
+  main 现在在 sing-box 生成阶段补算这 15 个键（DNS 转发那 7 个由接管流程写），部署时合并进
+  `config.meta.json`；写盘时保留 DNS 转发键、其余整份替换，切内核后不会留下另一个内核的键。
+  `.6` 重新部署后 22 键与 `.5` **键集一致**，除 `nativeBypass` 里 `geoip-private` 的段数
+  （`.5` 200 段 / `.6` 175 段，随包 geo 数据版本不同）外逐键一致；响应与 meta 逐字段相等。
+  页面实际只读 `directIpBypassCount` / `entryMode` / `nativeBypass`，其余是给「待重启 / 热切换」判断用的。
 - 前端 `panel/src/api/openbox.ts` 的 `firstLayer` 类型已补全到 22 键（全部可选）。页面实际只读
   `directIpBypassCount`、`entryMode`、`nativeBypass`（`distscan` 扫 `.5` 的 1197 个 dist 文件确认）。
 
