@@ -1638,9 +1638,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 同一份生成器:正常部署用它 Build,auto_redirect 起不来降级成纯 tun 时用 BuildPatch 重新生成
 	sbBuilder := singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}}
+	// 部署用的构建要顺带算好 config.meta.json 的 firstLayer(规则路由原样回传它)。
+	sbBuild := firstLayerBuilder{inner: sbBuilder, gen: kg}
 	deployer := &singbox.Deployer{
-		Build:   sbBuilder,
-		Rebuild: sbBuilder.BuildPatch,
+		Build:   sbBuild,
+		Rebuild: sbBuild.BuildPatch,
 		Files:   singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
 		SingBox: cfg.SingBox, ConfigDir: cfg.ConfigDir,
 		EntryFile: cfg.EntryBypassFile(),
@@ -1664,10 +1666,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			_, err := dnsSync.BeforeRestart(ctx)
 			return err
 		},
-		Firewall:  applyFirewall,
-		Precheck:  func(ctx context.Context) error { return svcCtl.EnsureTunDevice(ctx) },
-		Rollback:  rollbackToDirect.RunSummary,
-		Conflicts: runningConflicts,
+		// DNS 接管之后把第一层判定写进 config.meta.json(规则路由原样回传它,见 penetration.MetaFirstLayer)。
+		RecordFirstLayer: func(v map[string]any) error { return initdDNS.RecordFirstLayer(context.Background(), v) },
+		Firewall:         applyFirewall,
+		Precheck:         func(ctx context.Context) error { return svcCtl.EnsureTunDevice(ctx) },
+		Rollback:         rollbackToDirect.RunSummary,
+		Conflicts:        runningConflicts,
 		// 起内核失败时读它的 FATAL、认得出「再起一次就好」的两类错误(见 Deployer.KernelLog)
 		KernelLog: func(ctx context.Context) []string { return svcCtl.KernelLogLines(ctx, "sing-box") },
 		// 当前选中的内核不是 sing-box 时拒绝部署这份 sing-box 配置(见 Deployer.RouterKernel 的说明)
@@ -2760,4 +2764,38 @@ func initdPath(kind system.InitKind, service string) string {
 		return filepath.Join("/etc/systemd/system", service+".service")
 	}
 	return ""
+}
+
+// firstLayerBuilder 包一层 sing-box 的构建器:配置生成之后补算 config.meta.json 的 firstLayer。
+// 部署走的是 singbox.ListedBuilder(带规则集链接问题的版本),不经过 kernelgen.SingboxBuild,
+// 所以在这里补;空壳 / 老调用方不接这一步也不影响部署。
+type firstLayerBuilder struct {
+	inner singbox.ListedBuilder
+	gen   *kernelgen.Generator
+}
+
+func (b firstLayerBuilder) Build(ctx context.Context) (*singbox.Built, error) {
+	built, err := b.inner.Build(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if b.gen != nil {
+		if err := b.gen.FillSingboxFirstLayer(ctx, built); err != nil {
+			return nil, err
+		}
+	}
+	return built, nil
+}
+
+func (b firstLayerBuilder) BuildPatch(ctx context.Context, patch map[string]any) (*singbox.Built, error) {
+	built, err := b.inner.BuildPatch(ctx, patch)
+	if err != nil {
+		return nil, err
+	}
+	if b.gen != nil {
+		if err := b.gen.FillSingboxFirstLayer(ctx, built); err != nil {
+			return nil, err
+		}
+	}
+	return built, nil
 }

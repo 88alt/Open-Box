@@ -158,6 +158,13 @@ type Built struct {
 	// 校验失败时 describeConfigError 用它们把内核的编号报错说成「节点「X」，订阅「Y」」。
 	Nodes         []any `json:"-"`
 	Subscriptions []any `json:"-"`
+	// Profile / Groups / Selections 是这次生成用的输入:部署时算 config.meta.json 的 firstLayer 用,不落盘。
+	Profile    map[string]any `json:"-"`
+	Groups     []any          `json:"-"`
+	Selections map[string]any `json:"-"`
+	// FirstLayer 是这次部署要写进 config.meta.json 的 firstLayer(除 DNS 转发那 7 个键之外的部分),
+	// 由 kernelgen 生成后算好;部署流程在 DNS 接管之后合并写盘。nil = 不算。
+	FirstLayer map[string]any `json:"-"`
 	// ListIssues:规则集链接没处理好的(tag → 原因),只有 ListedBuilder 会填;部署据此把原因写给用户。
 	ListIssues     map[string]string `json:"-"`
 	rawConfigBytes []byte
@@ -425,7 +432,8 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 	b := &Built{DNSRuleOwners: res.DNSRuleOwners, DirectHosts: res.DirectHosts, Failover: res.Failover, FlipFlags: res.FlipFlags,
 		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools, Builtin: res.Builtin,
 		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config),
-		Nodes: nodes, Subscriptions: subList}
+		Nodes: nodes, Subscriptions: subList,
+		Profile: prof, Groups: groups, Selections: selections}
 	if err := json.Unmarshal(res.Config, &b.Config); err != nil {
 		return nil, fmt.Errorf("核心返回的配置不是 JSON 对象: %w", err)
 	}

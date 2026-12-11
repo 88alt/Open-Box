@@ -160,6 +160,19 @@ func TestRecordFirstLayerMerge(t *testing.T) {
 	if nb, _ := fl["nativeBypass"].(map[string]any); nb["enabled"] != true {
 		t.Fatalf("%v", fl)
 	}
+	// 另一个内核留下的键要清掉(切内核后键集不同):先塞一个多余键再写一次
+	if err := s.RecordFirstLayer(context.Background(), map[string]any{"fakeIp": true}); err != nil {
+		t.Fatal(err)
+	}
+	raw, _ = os.ReadFile(filepath.Join(dir, "config.meta.json"))
+	_ = json.Unmarshal(raw, &meta)
+	fl, _ = meta["firstLayer"].(map[string]any)
+	if _, has := fl["nativeBypass"]; has {
+		t.Fatalf("不该留下另一个内核的键: %v", fl)
+	}
+	if fl["dnsForward"] != "all" || fl["fakeIp"] != true {
+		t.Fatalf("DNS 转发的键要保留: %v", fl)
+	}
 	// 没有 firstLayer 的元数据:新建一份,不报错
 	dir2 := t.TempDir()
 	if err := os.WriteFile(filepath.Join(dir2, "config.meta.json"), []byte(`{"dnsMode":"hijack"}`), 0o600); err != nil {

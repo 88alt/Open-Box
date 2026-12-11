@@ -136,21 +136,33 @@ func ReadNodeDirectResolution(configDir string) (map[string]any, bool) {
 	return map[string]any{"key": doc.Resolution.Key, "cidrs": doc.Resolution.CIDRs}, true
 }
 
+// dnsForwardKeys 是 firstLayer 里由 DNS 接管流程(RecordForward)写的键:接管应用之后才知道实际形态,
+// 写第一层判定时要保留它们。
+var dnsForwardKeys = []string{
+	"dnsMode", "dnsForward", "dnsForwardReason", "dnsForwardPlanned",
+	"dnsForwardDomains", "dnsForwardExpanded", "dnsForwardSuperset",
+}
+
 // RecordFirstLayer 把这次部署的第一层判定写进 config.meta.json 的 firstLayer(上游 deploy.mjs 里
 // writeConfigAndMeta 的 firstLayer)。DNS 转发那几个键由 RecordForward 写(接管应用之后才知道实际形态),
-// 这里只合并本次部署算出来的其余键,已有的别的键原样留着。老部署的元数据没有这些键时照样写,不报错。
+// 保留;其余整份换成这次给的 —— mihomo 部署写 16 键、sing-box 部署写 22 键,键集不同,
+// 切内核之后不能把另一个内核的键留在里面。老部署的元数据没有这些键时照样写,不报错。
 func (s *InitdDNSState) RecordFirstLayer(_ context.Context, firstLayer map[string]any) error {
 	if len(firstLayer) == 0 {
 		return nil
 	}
 	return s.update(func(meta map[string]any) {
-		fl, _ := meta["firstLayer"].(map[string]any)
-		if fl == nil {
-			fl = map[string]any{}
+		next := map[string]any{}
+		if old, ok := meta["firstLayer"].(map[string]any); ok {
+			for _, k := range dnsForwardKeys {
+				if v, ok := old[k]; ok {
+					next[k] = v
+				}
+			}
 		}
 		for k, v := range firstLayer {
-			fl[k] = v
+			next[k] = v
 		}
-		meta["firstLayer"] = fl
+		meta["firstLayer"] = next
 	})
 }

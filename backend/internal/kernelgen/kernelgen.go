@@ -149,7 +149,15 @@ func (g *Generator) SingboxBuild(ctx context.Context, gen *singbox.Generator) (*
 	if gen == nil {
 		return nil, fmt.Errorf("没有 sing-box 配置生成器")
 	}
-	return gen.Build(ctx)
+	built, err := gen.Build(ctx)
+	if err != nil {
+		return nil, err
+	}
+	// 部署时写进 config.meta.json 的 firstLayer(规则路由原样回传它,见 penetration.MetaFirstLayer)。
+	if err := g.fillSingboxFirstLayer(ctx, built); err != nil {
+		return nil, err
+	}
+	return built, nil
 }
 
 // SingboxRulesets 核对配置引用的本地规则集是否就位。不写文件(部署时才写):
@@ -710,4 +718,10 @@ func toMap(v any) (map[string]any, error) {
 	}
 	var m map[string]any
 	return m, json.Unmarshal(b, &m)
+}
+
+// FillSingboxFirstLayer 给已经生成好的 sing-box 配置补上 firstLayer(部署流程在 DNS 接管之后写盘)。
+// 部署用的是 singbox.ListedBuilder(带规则集链接问题的版本),不经过 SingboxBuild,所以单独导出。
+func (g *Generator) FillSingboxFirstLayer(ctx context.Context, built *singbox.Built) error {
+	return g.fillSingboxFirstLayer(ctx, built)
 }
