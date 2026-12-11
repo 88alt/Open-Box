@@ -374,4 +374,10 @@ func TestMihomoBuildFirstLayer(t *testing.T) {
 	if pc, _ := fl["policyClasses"].(map[string]any); pc["PROXY"] != "proxy" {
 		t.Fatalf("%v", pc)
 	}
+	// mihomo 的完整 firstLayer = 这 10 个键 + DNS 接管写的 6 个(dnsMode 已在上面),共 16 键,
+	// 与上游 511 在 mihomo 下实测的键集一致。
+	dnsKeys := []string{"dnsForward", "dnsForwardReason", "dnsForwardPlanned", "dnsForwardDomains", "dnsForwardExpanded", "dnsForwardSuperset"}
+	if len(fl)+len(dnsKeys) != 16 {
+		t.Fatalf("mihomo firstLayer 键数应为 16: %d + %d", len(fl), len(dnsKeys))
+	}
 }

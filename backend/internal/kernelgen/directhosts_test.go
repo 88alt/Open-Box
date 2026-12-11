@@ -2,9 +2,13 @@ package kernelgen
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
@@ -70,5 +74,36 @@ func TestMihomoBuildResolvesDirectHosts(t *testing.T) {
 	}
 	if key, _ := m["key"].(string); key == "" || !strings.Contains(key, "node.example.com") {
 		t.Fatalf("key=%q", key)
+	}
+}
+
+// 选择来源:实时选择优先;内核没在跑时退回保存的快照,并把 mihomo 时代的内置名翻成内置组名。
+// mihomo 侧只是把「翻译」补到快照回退这一步:实时那条路径的返回与以前完全相同,
+// 快照里本来就是内置组名(直连/拒绝)的条目也原样不变。
+func TestKernelgenSelectionsFallbackTranslation(t *testing.T) {
+	groups := []any{}
+	d := minimalDeps(t, newMemFS(), fakeLists{})
+	d.Compiler = mihomo.NewCompiler(func(_ context.Context, method string, _ ...any) (json.RawMessage, error) {
+		if method == "builtinTags" {
+			return json.RawMessage(`{"direct":"直连","block":"拒绝","directEnabled":true,"blockEnabled":true}`), nil
+		}
+		return nil, fmt.Errorf("unexpected %s", method)
+	})
+	d.Selections = func(context.Context) map[string]any {
+		return map[string]any{"Microsoft": "DIRECT", "国内": "直连", "AI": "所有-手动"}
+	}
+	g := New(d)
+	// 实时选择拿不到(nil):退回快照并翻译
+	got := g.selections(context.Background(), groups)
+	if got["Microsoft"] != "直连" || got["国内"] != "直连" || got["AI"] != "所有-手动" {
+		t.Fatalf("快照翻译: %v", got)
+	}
+	// 实时选择有值:和以前一样按 SelectionsToTags 返回
+	d.LiveSelections = func(context.Context) (map[string]string, error) {
+		return map[string]string{"Microsoft": "DIRECT", "AI": "n1"}, nil
+	}
+	got = New(d).selections(context.Background(), groups)
+	if got["Microsoft"] != "直连" || got["AI"] != "n1" {
+		t.Fatalf("实时选择: %v", got)
 	}
 }
