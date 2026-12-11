@@ -892,3 +892,13 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
 - 修复：domains 分支的 uci 目标里强制 `noresolv=1`（备份仍记用户原值，切回 none 时还原）。
 - 实测：`.6` 的 `/etc/config/dhcp` 与 `.5` 逐行一致；内核停止后部署仍为 1，转发 5689 行、
   dnsForward=domains/5686。
+
+**15. terminal-test 取证字段：旁路补 `via=forward`（2026-12-12）**
+
+- `.5` 的旁路结果带 `entry.via="forward"`，main 只写 kind/device/masquerade；已补。
+- 复测 `.6` `www.baidu.com`：`kind=bypass, via=forward, device=br-lan`，与 `.5` 一致。
+- `kernel.seen=false`（github/youtube/netflix）：现场抓证——探测期间 Clash `/connections` 里抓到
+  `sourceIP=192.168.2.160, sourcePort=45264`（与该次 `exit.localPort` 相同）且 host=github.com；
+  conntrack 同为 `sport=45264` 的 TIME_WAIT、回包被改写（sport=36923）；`entry=redirect`、GET 200。
+  说明连接确实进了内核，`seen=false` 是读取瞬间连接已从内核连接表消失的时序（读表窗口 1.5s×150ms
+  与 462/511 的 0/150/250/350/450ms 同量级），不是分流差异，归「与 511 一致」。
