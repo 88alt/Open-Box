@@ -57,8 +57,8 @@ func TestBuildDNSNoSplit(t *testing.T) {
 		obj{"source": "off.example.com", "domain": "x.example.com", "enabled": false},
 	}}
 	rwRules := []any{
-		obj{"domain": []any{"a.example.com"}, "server": "dns-rewrite"},
-		obj{"domain_suffix": []any{".corp.example"}, "server": "dns-rewrite"},
+		obj{"domain": []any{"a.example.com"}, "query_type": []string{"A", "AAAA", "CNAME"}, "server": "dns-rewrite"},
+		obj{"domain_suffix": []any{".corp.example"}, "query_type": []string{"A", "AAAA", "CNAME"}, "server": "dns-rewrite"},
 	}
 	filter := []any{obj{"domain": []string{"ads.example"}, "action": "reject"}}
 

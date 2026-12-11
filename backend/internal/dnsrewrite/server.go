@@ -237,20 +237,18 @@ func (s *Server) Handle(ctx context.Context, req []byte) []byte {
 	want6 := q.qtype == qtypeAAAA
 	var addrs []netip.Addr
 	if rule.Domain != "" {
-		if Match(rules, rule.Domain) != nil {
+		// 域名型规则答 CNAME(上游 v0.1.511 的行为:www.googleapis.cn → www.googleapis.com),
+		// 目标里的 *. 用查询名对应的标签替换;客户端会拿目标域名再问一次,由后续规则/解析器给地址。
+		target := rewriteTarget(*rule, q.name)
+		if target == "" {
+			return reply(q, rcodeServFail, nil, 0)
+		}
+		if Match(rules, target) != nil {
 			return reply(q, rcodeServFail, nil, 0) // 目标域名本身又是重写源:不跟着转,免得绕圈
 		}
-		if s.Resolve == nil {
-			return reply(q, rcodeServFail, nil, 0)
-		}
-		addrs, err = s.Resolve(ctx, rule.Domain, want6)
-		if err != nil {
-			if s.Log != nil {
-				s.Log.Debug("DNS 重写:目标域名解析失败", "source", rule.Source, "target", rule.Domain, "error", err)
-			}
-			return reply(q, rcodeServFail, nil, 0)
-		}
-	} else {
+		return replyCNAME(q, target, s.ttl())
+	}
+	{
 		for _, a := range rule.Addresses {
 			if ip, err := netip.ParseAddr(a); err == nil {
 				addrs = append(addrs, ip)
@@ -290,5 +288,74 @@ func reply(q *question, rcode int, addrs []netip.Addr, ttl uint32) []byte {
 		b = binary.BigEndian.AppendUint16(b, uint16(len(rd)))
 		b = append(b, rd...)
 	}
+	return b
+}
+
+// rewriteTarget 把域名型规则的目标域名中的 *. 用查询名的对应标签替换。
+// 源 *.googleapis.cn、目标 *.googleapis.com、查询 www.googleapis.cn → www.googleapis.com;
+// 目标没有通配时原样返回;替换后不是合法主机名返回空串。
+func rewriteTarget(rule Rule, name string) string {
+	target := rule.Domain
+	if strings.HasPrefix(target, "*.") {
+		suffix := strings.TrimPrefix(rule.Source, "*.")
+		name = strings.TrimRight(strings.ToLower(name), ".")
+		if suffix == "" || name == suffix || !strings.HasSuffix(name, "."+suffix) {
+			return ""
+		}
+		prefix := strings.TrimSuffix(name[:len(name)-len(suffix)], ".")
+		if prefix == "" {
+			return ""
+		}
+		target = prefix + "." + target[2:]
+	}
+	if !validHost(target) {
+		return ""
+	}
+	return target
+}
+
+// validHost 检查主机名能否写进 DNS 答案(标签 1~63 字节、总长 ≤ 253、字符集同 RFC 1123 的宽松版)。
+func validHost(host string) bool {
+	host = strings.TrimRight(strings.ToLower(host), ".")
+	if host == "" || len(host) > 253 {
+		return false
+	}
+	for _, l := range strings.Split(host, ".") {
+		if len(l) < 1 || len(l) > 63 || strings.HasPrefix(l, "-") || strings.HasSuffix(l, "-") {
+			return false
+		}
+		for i := 0; i < len(l); i++ {
+			c := l[i]
+			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-' || c == '_') {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// replyCNAME 拼 CNAME 答复:名字用指向问题的压缩指针,答案名字按标签逐段写(不压缩)。
+func replyCNAME(q *question, target string, ttl uint32) []byte {
+	rd := []byte{}
+	for _, l := range strings.Split(strings.TrimRight(strings.ToLower(target), "."), ".") {
+		rd = append(rd, byte(len(l)))
+		rd = append(rd, l...)
+	}
+	rd = append(rd, 0)
+	flags := uint16(0x8000|0x0080) | (q.flags & 0x0100)
+	b := make([]byte, 12, 12+len(q.raw)+len(rd)+12)
+	binary.BigEndian.PutUint16(b, q.id)
+	binary.BigEndian.PutUint16(b[2:], flags)
+	if q.raw != nil {
+		binary.BigEndian.PutUint16(b[4:], 1)
+		b = append(b, q.raw...)
+	}
+	binary.BigEndian.PutUint16(b[6:], 1) // ancount
+	b = append(b, 0xC0, 0x0C)
+	b = binary.BigEndian.AppendUint16(b, 5) // CNAME
+	b = binary.BigEndian.AppendUint16(b, 1)
+	b = binary.BigEndian.AppendUint32(b, ttl)
+	b = binary.BigEndian.AppendUint16(b, uint16(len(rd)))
+	b = append(b, rd...)
 	return b
 }

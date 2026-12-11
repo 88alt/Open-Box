@@ -107,7 +107,9 @@ func normalizeRule(raw any, index int) Rule {
 			}
 		}
 	}
-	domain := NormalizeDomain(jsx.Get(raw, "domain"), false)
+	// 目标域名允许通配:上游 v0.1.511 的默认两条(源 *.googleapis.cn → 目标 *.googleapis.com)就是这种形状,
+	// 不能通配会把整条规则丢掉(.5 的 dns-rewrite server 与 2 条默认规则因此消失)。
+	domain := NormalizeDomain(jsx.Get(raw, "domain"), true)
 	r := Rule{Source: NormalizeDomain(jsx.Get(raw, "source"), true), Domain: domain, Addresses: addresses}
 	if id, ok := jsx.NonEmpty(jsx.Get(raw, "id")); ok {
 		r.ID = id
@@ -183,12 +185,15 @@ func RewriteDnsRules(rules []Rule) []any {
 			exact = append(exact, r.Source)
 		}
 	}
+	// 只把 A / AAAA / CNAME 交给重写服务器(与上游 v0.1.511 的产物逐字一致:
+	// 其余类型(HTTPS/SVCB)在重写这里没有意义,让后面那条 predefined 规则答空)。
 	out := []any{}
+	qtypes := []string{"A", "AAAA", "CNAME"}
 	if len(exact) > 0 {
-		out = append(out, map[string]any{"domain": exact, "server": Tag})
+		out = append(out, map[string]any{"domain": exact, "query_type": append([]string{}, qtypes...), "server": Tag})
 	}
 	if len(suffix) > 0 {
-		out = append(out, map[string]any{"domain_suffix": suffix, "server": Tag})
+		out = append(out, map[string]any{"domain_suffix": suffix, "query_type": append([]string{}, qtypes...), "server": Tag})
 	}
 	return out
 }

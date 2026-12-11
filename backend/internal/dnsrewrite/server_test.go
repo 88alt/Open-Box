@@ -30,6 +30,7 @@ type answer struct {
 	flags uint16
 	rcode int
 	addrs []netip.Addr
+	cname string
 	ttls  []uint32
 	qd    int
 }
@@ -60,6 +61,17 @@ func parse(t *testing.T, b []byte) answer {
 		rd := b[off+12 : off+12+rdlen]
 		off += 12 + rdlen
 		switch {
+		case typ == 5:
+			var labels []string
+			for i := 0; i < rdlen; {
+				l := int(rd[i])
+				if l == 0 {
+					break
+				}
+				labels = append(labels, string(rd[i+1:i+1+l]))
+				i += 1 + l
+			}
+			a.cname = strings.Join(labels, ".")
 		case typ == 1 && rdlen == 4:
 			a.addrs = append(a.addrs, netip.AddrFrom4([4]byte(rd)))
 		case typ == 28 && rdlen == 16:
@@ -110,31 +122,38 @@ func TestFixedAddresses(t *testing.T) {
 }
 
 func TestDomainTarget(t *testing.T) {
+	// 域名型规则答 CNAME(上游 511 的行为),不再自己去解析目标
 	s := newServer([]Rule{{Source: "services.googleapis.cn", Domain: "target.example"}})
 	a := parse(t, s.Handle(ctx, query(1, "services.googleapis.cn", qtypeA)))
-	if a.rcode != 0 || len(a.addrs) != 1 || a.addrs[0].String() != "93.184.216.34" {
+	if a.rcode != 0 || a.cname != "target.example" || len(a.addrs) != 0 {
 		t.Fatalf("%+v", a)
 	}
-	if a = parse(t, s.Handle(ctx, query(2, "services.googleapis.cn", qtypeAAAA))); len(a.addrs) != 1 || !a.addrs[0].Is6() {
+	// AAAA 也是同一条 CNAME
+	if a = parse(t, s.Handle(ctx, query(2, "services.googleapis.cn", qtypeAAAA))); a.cname != "target.example" {
 		t.Fatalf("%+v", a)
 	}
-	// 目标解析失败 = SERVFAIL;没接解析 = SERVFAIL
-	s = newServer([]Rule{{Source: "a.test", Domain: "bad.example"}})
-	if a = parse(t, s.Handle(ctx, query(3, "a.test", qtypeA))); a.rcode != rcodeServFail {
+}
+
+func TestWildcardTargetSubstitution(t *testing.T) {
+	// 源 *.googleapis.cn → 目标 *.googleapis.com:查询名的对应标签要带到目标上
+	s := newServer([]Rule{{Source: "*.googleapis.cn", Domain: "*.googleapis.com"}})
+	a := parse(t, s.Handle(ctx, query(3, "www.googleapis.cn", qtypeA)))
+	if a.rcode != 0 || a.cname != "www.googleapis.com" {
 		t.Fatalf("%+v", a)
 	}
-	s.Resolve = nil
-	if a = parse(t, s.Handle(ctx, query(3, "a.test", qtypeA))); a.rcode != rcodeServFail {
+	if a = parse(t, s.Handle(ctx, query(4, "oauth2.googleapis.cn", qtypeA))); a.cname != "oauth2.googleapis.com" {
+		t.Fatalf("%+v", a)
+	}
+	// 源域本身(不在 *. 之下)= 不命中,拒答
+	if a = parse(t, s.Handle(ctx, query(5, "googleapis.cn", qtypeA))); a.rcode != rcodeRefused {
 		t.Fatalf("%+v", a)
 	}
 }
 
 func TestTargetThatIsItselfASourceIsNotFollowed(t *testing.T) {
-	var called atomic.Int32
 	s := newServer([]Rule{{Source: "a.test", Domain: "b.test"}, {Source: "b.test", Domain: "a.test"}})
-	s.Resolve = func(context.Context, string, bool) ([]netip.Addr, error) { called.Add(1); return nil, nil }
-	if a := parse(t, s.Handle(ctx, query(1, "a.test", qtypeA))); a.rcode != rcodeServFail || called.Load() != 0 {
-		t.Fatalf("环要断开,且不去解析: %+v %d", a, called.Load())
+	if a := parse(t, s.Handle(ctx, query(1, "a.test", qtypeA))); a.rcode != rcodeServFail {
+		t.Fatalf("环要断开: %+v", a)
 	}
 }
 

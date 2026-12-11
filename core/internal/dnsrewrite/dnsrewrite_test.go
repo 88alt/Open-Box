@@ -100,7 +100,7 @@ func TestNormalizeDnsRewriteRules(t *testing.T) {
 		map[string]any{"source": "A.com", "domain": "B.com", "addresses": []any{"1.1.1.1"}},                                                                  // 1 域名型压过 IP 型
 		map[string]any{"source": "*.Lan", "addresses": []any{"1.2.3.4", "1.2.3.4", "::1", "FE80::1", "bad", float64(5)}, "enabled": false, "note": "  hi  "}, // 2
 		map[string]any{"source": "c.com"},                                                              // 3 没有目标,丢弃
-		map[string]any{"source": "d.com", "domain": "*.e.com"},                                         // 4 目标不许泛域名,丢弃
+		map[string]any{"source": "d.com", "domain": "*.e.com"},                                         // 4 目标允许泛域名(对齐 511),保留
 		map[string]any{"id": "mine", "source": "f.com", "addresses": []any{"::2"}, "note": float64(7)}, // 5
 		map[string]any{"id": "", "source": "g.com", "domain": "h.com"},                                 // 6 空 id 回落到序号
 		"not-an-object", // 7
@@ -108,6 +108,7 @@ func TestNormalizeDnsRewriteRules(t *testing.T) {
 	want := []Rule{
 		{ID: "rw-2", Enabled: true, Source: "a.com", Domain: "b.com", Addresses: []string{}, Note: ""},
 		{ID: "rw-3", Enabled: false, Source: "*.lan", Domain: "", Addresses: []string{"1.2.3.4", "::1", "fe80::1"}, Note: "hi"},
+		{ID: "rw-5", Enabled: true, Source: "d.com", Domain: "*.e.com", Addresses: []string{}, Note: ""},
 		{ID: "mine", Enabled: true, Source: "f.com", Domain: "", Addresses: []string{"::2"}, Note: ""},
 		{ID: "rw-7", Enabled: true, Source: "g.com", Domain: "h.com", Addresses: []string{}, Note: ""},
 	}
@@ -144,21 +145,22 @@ func TestRewriteDnsRules(t *testing.T) {
 		{Enabled: true, Source: "exact2.com", Addresses: []string{"::1"}},
 		{Enabled: true, Source: "*.wild2.com", Domain: "y.com"},
 	}
+	qt := []string{"A", "AAAA", "CNAME"}
 	want := []any{
-		map[string]any{"domain": []any{"exact.com", "exact2.com"}, "server": "dns-rewrite"},
-		map[string]any{"domain_suffix": []any{".wild.com", ".wild2.com"}, "server": "dns-rewrite"},
+		map[string]any{"domain": []any{"exact.com", "exact2.com"}, "query_type": qt, "server": "dns-rewrite"},
+		map[string]any{"domain_suffix": []any{".wild.com", ".wild2.com"}, "query_type": qt, "server": "dns-rewrite"},
 	}
 	if got := RewriteDnsRules(rules); !reflect.DeepEqual(got, want) {
 		t.Errorf("RewriteDnsRules = %#v, want %#v", got, want)
 	}
 	// 只有泛域名:只出 domain_suffix 一条
 	only := RewriteDnsRules([]Rule{{Enabled: true, Source: "*.z.com", Domain: "y.com"}})
-	if !reflect.DeepEqual(only, []any{map[string]any{"domain_suffix": []any{".z.com"}, "server": "dns-rewrite"}}) {
+	if !reflect.DeepEqual(only, []any{map[string]any{"domain_suffix": []any{".z.com"}, "query_type": qt, "server": "dns-rewrite"}}) {
 		t.Errorf("只有泛域名时 = %#v", only)
 	}
 	// 只有一条精确域名:只出 domain 一条,不带 domain_suffix
 	one := RewriteDnsRules([]Rule{{Enabled: true, Source: "one.com", Domain: "y.com"}})
-	if !reflect.DeepEqual(one, []any{map[string]any{"domain": []any{"one.com"}, "server": "dns-rewrite"}}) {
+	if !reflect.DeepEqual(one, []any{map[string]any{"domain": []any{"one.com"}, "query_type": qt, "server": "dns-rewrite"}}) {
 		t.Errorf("只有一条精确域名时 = %#v", one)
 	}
 	// 没有可用规则:空切片而不是 nil
@@ -172,5 +174,34 @@ func TestRewriteDnsServer(t *testing.T) {
 	want := map[string]any{"type": "udp", "tag": "dns-rewrite", "server": "127.0.0.1", "server_port": float64(7854)}
 	if got := RewriteDnsServer(); !reflect.DeepEqual(got, want) {
 		t.Errorf("RewriteDnsServer = %#v, want %#v", got, want)
+	}
+}
+
+// 目标域名允许通配:上游 511 的两条默认规则是「源 *.googleapis.cn → 目标 *.googleapis.com」,
+// 目标不接受通配会把整条规则丢掉(dns-rewrite 服务器与对应 dns 规则都不再生成)。
+func TestWildcardTargetKept(t *testing.T) {
+	r := NormalizeRuleForTest(map[string]any{
+		"id": "default-services-googleapis-cn", "source": "*.googleapis.cn",
+		"domain": "*.googleapis.com", "addresses": []any{}, "enabled": true,
+	}, 0)
+	if r.Source != "*.googleapis.cn" || r.Domain != "*.googleapis.com" || len(r.Addresses) != 0 {
+		t.Fatalf("规则形状不对: %+v", r)
+	}
+	rules := []Rule{r}
+	out := RewriteDnsRules(rules)
+	if len(out) != 1 {
+		t.Fatalf("应生成 1 条 dns 规则: %v", out)
+	}
+	m, _ := out[0].(map[string]any)
+	if got, _ := m["domain_suffix"].([]any); len(got) != 1 || got[0] != ".googleapis.cn" || m["server"] != Tag {
+		t.Fatalf("dns 规则不对: %v", m)
+	}
+	if qt, _ := m["query_type"].([]string); len(qt) != 3 || qt[0] != "A" || qt[1] != "AAAA" || qt[2] != "CNAME" {
+		t.Fatalf("query_type 应与 511 一致: %v", m)
+	}
+	// 目标不带通配时行为不变(对照)
+	r2 := NormalizeRuleForTest(map[string]any{"source": "a.test", "domain": "b.test"}, 1)
+	if r2.Domain != "b.test" {
+		t.Fatalf("普通目标被改了: %+v", r2)
 	}
 }
