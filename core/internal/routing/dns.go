@@ -108,6 +108,8 @@ type DNSOptions struct {
 	// 这些行不写 DNS 规则(否则会引用路由里没声明的规则集,sing-box 1.14 起判整份配置非法)。
 	// 行本身不删,下标仍与档案一致,Resolvers.Custom 也照样占位。nil = 不跳(直接调 BuildDNS 的测试不受影响)。
 	SkipRuleSetRows []bool
+	// GhfastDirect:订阅加速域名用直连侧解析(同路由那条)。生产装配置 true,测试默认 false。
+	GhfastDirect bool
 }
 
 // Resolvers 是「谁用哪台解析器」:站点集名 → 解析器 tag、前置自定义分流每一行 → tag(拒绝行 / 纯 IP 行为 null)、
@@ -656,6 +658,13 @@ func BuildDNS(profile any, o DNSOptions) (DNSResult, error) {
 	} else if len(o.DirectDomains) > 0 {
 		own("directHosts", 0, "", func() {
 			pushRaceOrPlain(plain(map[string]any{"domain": o.DirectDomains}), "dns-direct", directExtras)
+		})
+	}
+
+	// 订阅加速域名(上游 v0.1.509 写死):交给直连侧解析,排在节点/订阅直连之后,位置与 511 的 dns 规则一致
+	if o.GhfastDirect {
+		own("ghfast", 0, "", func() {
+			pushRaceOrPlain(plain(map[string]any{"domain": append([]string{}, ghfastDirectDomains...)}), "dns-direct", directExtras)
 		})
 	}
 

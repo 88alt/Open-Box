@@ -408,6 +408,8 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		"profile":       p,
 		"systemDns":     strs(resolvers),
 		"localSubnets":  strs(subnets),
+		// 订阅加速域名(上游 v0.1.509 写死的三条):route 直连 + dns 直连解析。462 没有,511 有。
+		"ghfastDirect": true,
 		"chainNodes":    chains,
 	}
 	if o != nil && o.RuleLists != nil {

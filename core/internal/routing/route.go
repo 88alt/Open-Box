@@ -10,6 +10,10 @@ import (
 // preResolveRules(「预解析」规则)正式生成不启用(config.mjs 不传 resolvers,注释里写明留待后续方案验证),所以没有移植,
 // options.resolvers 对应的入参也没有。
 
+// ghfastDirectDomains 是上游 v0.1.509 写死的订阅加速域名:路由直连 + 用直连侧解析(mihomo 的
+// DOMAIN,…,DIRECT 三条与之同源;三条的顺序照 511 的产物)。462 没有这三条。
+var ghfastDirectDomains = []string{"ghfast.top", "gh-proxy.com", "gh.llkk.cc"}
+
 // DirectHosts 是订阅和节点站点直连的名单(域名 + 节点域名解析出来的 IP 段)。
 type DirectHosts struct {
 	Domains []string
@@ -19,6 +23,9 @@ type DirectHosts struct {
 // RouteOptions 是 buildRoute 的 options。
 type RouteOptions struct {
 	DNSMode   string // 空 = hijack
+	// GhfastDirect:订阅加速域名(上游 v0.1.509 写死的三条)直连。生产装配(config.build)置 true;
+	// 直接调 BuildRoute 的测试默认 false,免得 1000 条历史 golden 全变。
+	GhfastDirect bool
 	DirectTag string // 内置直连当前的名字;空 = "direct"
 	BlockTag  string // 空 = "block"
 	// 订阅和节点站点直连:部署的配置用两份本地规则集(DirectHostSets),直接给地址的(DirectHosts,测试)照旧写进规则
@@ -431,6 +438,11 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 			rule["ip_cidr"] = dh.Cidrs
 		}
 		rules = append(rules, rule)
+	}
+
+	// 订阅加速域名(上游 v0.1.509 写死):排在订阅/节点直连之后、所有站点集之前,顺序与 511 一致
+	if o.GhfastDirect {
+		rules = append(rules, map[string]any{"domain": append([]string{}, ghfastDirectDomains...), "outbound": directTag})
 	}
 
 	// 终端分流:来源 IP / 网段或 MAC,排在站点集之前
