@@ -872,3 +872,15 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
   dns-sub，49 个 resolver 指 dns-direct；tag 在多次部署间稳定。
 - 与 `.5` 对照：`dns.servers` 现在逐项相同（`dns-sub` 的 tag 除外，类型/服务器一致），
   只差 `dns-proxy.detour`（`其他` 对 `国外`，属最后一项修复）。
+
+**13. dns-proxy detour 已对齐（2026-12-12 凌晨，`ad7cfdd1`）**
+
+- 部署装配后按目标分流给每个 `dns-proxy*` 上游判一次：内置直连删 detour、拒绝写内置拒绝、其余写
+  命中出口；判不出来保留兜底并记 warning。**detour 指向选择器**，组内换节点不影响它；改规则需重新部署。
+- 实现坑：`Built.JSON()` 在 `rawConfigBytes` 非空时直接返回 core 的原始字节，改 map 会被静默丢掉；
+  加 `InvalidateRaw()` 并在钩子之后调用才写出新内容。
+- 钩子放在规则集路径落盘之后（否则 FileSets 读不到路径，判定退化成兜底）。
+- DoH 显式写 `path: /dns-query`（core `dnsServerEntry`），与 511 逐字一致。
+- `.6` 实测六种上游与 `.5` 相同：1.1.1.1→国外、223.5.5.5→国内、198.18.0.1→拒绝、192.168.2.1 不写、
+  DoT `dns.google`→Google + `dns-proxy-bootstrap`、DoH→国外 + path；内核停止后部署仍为国外。
+- 至此 `.6` 的 dns 段与 `.5` 逐项一致（`dns-sub` 的 tag 除外），route 45/45。
