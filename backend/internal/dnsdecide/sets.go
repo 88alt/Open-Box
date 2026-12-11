@@ -284,6 +284,8 @@ func (f *FileSets) cachePut(path string, size, mod int64, m *setMatcher) {
 
 // setMatcher 是一个规则集里「只含域名类条件」的规则合在一起的匹配器;partial 为真表示还有判断不了的规则。
 type setMatcher struct {
+	// raw 是规则集源码里的规则原文(内联规则集就是配置里写的那几条),ListEntries 拿它列全部条目。
+	raw     []any
 	exact   map[string]struct{}
 	suffix  []string
 	keyword []string
@@ -321,6 +323,53 @@ func (b *Bound) Entries(ctx context.Context, tag, domain string, ip netip.Addr) 
 		return nil, err
 	}
 	return m.entries(domain, ip), nil
+}
+
+// ListEntries 列出规则集里的全部地址条目(按规则在文件里的顺序、规则内按 domain / domain_suffix /
+// domain_keyword / domain_regex / ip_cidr 的顺序)。给 InlineNodeDirect 把节点直连规则集内联成规则条件用。
+// 规则集读不出来、或里面有不是纯地址条件的规则(logical、取反、带端口等)时返回 error:调用方原样保留规则集引用,不猜。
+func (b *Bound) ListEntries(ctx context.Context, tag string) ([]Entry, error) {
+	def, ok := b.defs[tag]
+	if !ok {
+		return nil, fmt.Errorf("%w: 配置里没有规则集 %s", ErrUnknownSet, tag)
+	}
+	m, err := b.f.load(ctx, tag, def)
+	if err != nil {
+		return nil, err
+	}
+	return m.listEntries()
+}
+
+func (m *setMatcher) listEntries() ([]Entry, error) {
+	var out []Entry
+	for _, r := range m.raw {
+		rule, _ := r.(map[string]any)
+		if rule == nil {
+			continue
+		}
+		if t, _ := rule["type"].(string); t == "logical" {
+			return nil, fmt.Errorf("规则集里有 logical 规则")
+		}
+		if inv, _ := rule["invert"].(bool); inv {
+			return nil, fmt.Errorf("规则集里有取反的规则")
+		}
+		for k, v := range rule {
+			if k == "type" || empty(v) {
+				continue
+			}
+			switch k {
+			case "domain", "domain_suffix", "domain_keyword", "domain_regex", "ip_cidr":
+			default:
+				return nil, fmt.Errorf("规则集里有 %s 条件", k)
+			}
+		}
+		for _, k := range []string{"domain", "domain_suffix", "domain_keyword", "domain_regex", "ip_cidr"} {
+			for _, s := range strs(rule[k]) {
+				out = append(out, Entry{Type: k, Value: s})
+			}
+		}
+	}
+	return out, nil
 }
 
 func (m *setMatcher) entries(d string, ip netip.Addr) []Entry {
@@ -440,7 +489,7 @@ func nonPublic(ip netip.Addr) bool {
 }
 
 func compile(rules []any) *setMatcher {
-	m := &setMatcher{exact: map[string]struct{}{}}
+	m := &setMatcher{raw: rules, exact: map[string]struct{}{}}
 	for _, r := range rules {
 		rule, _ := r.(map[string]any)
 		if rule == nil {

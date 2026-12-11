@@ -2136,8 +2136,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 读的是 sing-box 的 config.json,不看当前内核——上游 v0.1.462 / v0.1.511 的推算都只读这一份
 	// (2026-12-11 真机核过,见 routetest.ReadSingBoxConfig 的说明)。以前这里按内核切到 mihomo.yaml 的翻译形状,
 	// 同一台机上「规则路由」的下标、规则形状、规则集命中都和上游对不上。
+	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationConfig := func() (map[string]any, error) {
-		return routetest.ReadSingBoxConfig(cfg.ConfigDir)
+		c, err := routetest.ReadSingBoxConfig(cfg.ConfigDir)
+		if err != nil {
+			return nil, err
+		}
+		// 节点直连的地址直接写进推算用的规则(上游 v0.1.462 / v0.1.511 的规则路由就是 inlineDirectHosts:
+		// 'aligned' 重新生成规则表;真机上 matched.rule 是 domain / ip_cidr,不是规则集引用)。
+		penetrationSets.InlineNodeDirect(context.Background(), c)
+		return c, nil
 	}
 	// 入口默认走法(白名单 / 黑名单):和部署时同一份口径——core 的 entryPlan + 档案 + 内核此刻的选择。
 	// 拿不到(没有 core、读不到已部署配置 / 选择)就不带,firstLayer 退回黑名单。
@@ -2216,7 +2224,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return p, "dnsmasq 接管已生效", true
 	}, penetrationEntryPlan)
-	penetrationSets := &dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}
 	penetrationapi.Register(srv.Mux(), penetrationapi.Deps{Service: &penetration.Service{
 		Config: penetrationConfig,
 		Sets:   func(c map[string]any) routedecide.Sets { return penetrationSets.Bind(dnsdecide.SetDefsFromConfig(c)) },

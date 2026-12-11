@@ -420,6 +420,11 @@ func ownerOf(d *routedecide.Decision, v *routedecide.View, customName func() str
 		return &Owner{Kind: "builtin", Name: "clients"}
 	case d.Action == "reject" && hasKey(r, "ip_cidr"):
 		return &Owner{Kind: "builtin", Name: "kernel"}
+	// 内联后的节点直连(上游 v0.1.511 的推算规则表把节点地址直接写进规则,见 dnsdecide.InlineNodeDirect):
+	// 出站是内置直连、规则带 domain / domain_suffix / ip_cidr 的算「订阅和节点站点直连」
+	// (上游 engine/rule-owner.mjs 同一口径;真机:节点服务器域名 → {kind:"builtin", name:"nodes"})。
+	case v.Types[d.Outbound] == "direct" && (hasKey(r, "domain") || hasKey(r, "domain_suffix") || hasKey(r, "ip_cidr")):
+		return &Owner{Kind: "builtin", Name: "nodes"}
 	}
 	switch v.Types[d.Outbound] {
 	case "selector", "urltest", "loadbalance":
