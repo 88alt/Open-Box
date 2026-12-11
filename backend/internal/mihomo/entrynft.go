@@ -92,10 +92,10 @@ func BuildEntryNft(in EntryNftInput) string {
 	if auto {
 		v4, v6 := splitFamily(upstreamIPList(in.DNSUpstreamIPs))
 		if len(v4) > 0 {
-			s = append(s, "meta skuid 0 ip daddr "+braceList(v4)+" "+nftDNSProto+" "+nftMarkRule)
+			s = append(s, "meta skuid 0 ip daddr "+addrList(v4)+" "+nftDNSProto+" "+nftMarkRule)
 		}
 		if len(v6) > 0 {
-			s = append(s, "meta skuid 0 ip6 daddr "+braceList(v6)+" "+nftDNSProto+" "+nftMarkRule)
+			s = append(s, "meta skuid 0 ip6 daddr "+addrList(v6)+" "+nftDNSProto+" "+nftMarkRule)
 		}
 	}
 
@@ -366,23 +366,32 @@ func BuildEntryNft(in EntryNftInput) string {
 
 	// 防泄露:从别的出口出去的 53 端口一律丢弃。
 	if auto || pure {
+		// 顺序照上游 v0.1.511 的产物:tun DNS v4 → fakeip v4 宽段 → legacy 198.18.0.2 →
+		// fakeip v6 宽段 → tun DNS v6(真机 mihomo-entry-bypass.nft 的 5 条同序)。
 		if in.ProtectTunDNS {
-			for _, item := range [][3]any{{"ip", "198.18.0.2", 4}, {"ip", "172.19.0.2", 4}, {"ip6", "fdfe:dcba:9876::2", 6}} {
-				q = append(q, dropDNSRule(item[0].(string), item[1].(string)))
+			if isAddrFamily(in.TunDNSAddresses.V4, 4) {
+				q = append(q, dropDNSRule("ip", in.TunDNSAddresses.V4))
 			}
-		}
-		if isAddrFamily(in.TunDNSAddresses.V4, 4) {
-			q = append(q, dropDNSRule("ip", in.TunDNSAddresses.V4))
-		}
-		if in.DNSV6 && isAddrFamily(in.TunDNSAddresses.V6, 6) {
-			q = append(q, dropDNSRule("ip6", in.TunDNSAddresses.V6))
-		}
-		if in.ProtectTunDNS {
 			if len(in.FakeIPCidrs.V4) > 0 {
 				q = append(q, "oifname != \""+tunDevice+"\" ip daddr 198.18.0.0/15 counter drop")
 			}
+			q = append(q, dropDNSRule("ip", "198.18.0.2"))
 			if len(in.FakeIPCidrs.V6) > 0 {
 				q = append(q, "oifname != \""+tunDevice+"\" ip6 daddr 2001:2::/48 counter drop")
+			}
+			// TUN DNS 的 v6 地址是写死的 fdfe:dcba:9876::2:IPv6 没进内核时也照样拦
+			// (真机 511 的产物里,ipv6 关着时这条也在)。
+			if isAddrFamily(in.TunDNSAddresses.V6, 6) {
+				q = append(q, dropDNSRule("ip6", in.TunDNSAddresses.V6))
+			} else {
+				q = append(q, dropDNSRule("ip6", "fdfe:dcba:9876::2"))
+			}
+		} else {
+			if isAddrFamily(in.TunDNSAddresses.V4, 4) {
+				q = append(q, dropDNSRule("ip", in.TunDNSAddresses.V4))
+			}
+			if in.DNSV6 && isAddrFamily(in.TunDNSAddresses.V6, 6) {
+				q = append(q, dropDNSRule("ip6", in.TunDNSAddresses.V6))
 			}
 		}
 	}
@@ -584,4 +593,12 @@ func stringsOf(v any) []string {
 		return out
 	}
 	return nil
+}
+
+// addrList:一项时原样写,多项才用 { a, b }(上游 511 的 entry_bypass_out 单条 DNS 不带花括号)。
+func addrList(list []string) string {
+	if len(list) == 1 {
+		return list[0]
+	}
+	return braceList(list)
 }

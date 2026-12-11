@@ -2,6 +2,7 @@ package mihomo
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
@@ -54,6 +55,7 @@ func BuildEntryNftFromProfile(req singbox.EntryNftRequest) (string, error) {
 		admitPort = mihomoAdmitDNSPort
 	}
 
+	tunV4, tunV6 := tunDNSAddresses(config)
 	return BuildEntryNft(EntryNftInput{
 		Ports:            ports.Ports,
 		PortsMode:        ports.Mode,
@@ -72,8 +74,11 @@ func BuildEntryNftFromProfile(req singbox.EntryNftRequest) (string, error) {
 		DNSV6:           isTrue(profile["ipv6"]),
 		FakeIPCidrs:     FakeIPCidrs{V4: fakeV4, V6: fakeV6},
 		AdmitDNSPort:    admitPort,
-		TunDNSAddresses: TunDNS{},
-		ProtectTunDNS:   false,
+		TunDNSAddresses: TunDNS{V4: tunV4, V6: tunV6},
+		// 与 511 一致:auto_redirect 且有 TUN DNS 地址时,另建两条 drop 链,拦终端绕过 dnsmasq
+		// 直接打 TUN DNS / fake-ip 池(不拦的话 dnsmasq 接管等于被绕开)。
+		ProtectTunDNS:   auto && (tunV4 != "" || tunV6 != ""),
+		DNSUpstreamIPs: directDNSIPs(config),
 	}), nil
 }
 
@@ -136,4 +141,76 @@ func tunAutoRedirect(cfg map[string]any) bool {
 		return on
 	}
 	return false
+}
+
+// tunDNSAddresses 取 tun 入站的 dns_address(v4 / v6 各一个)。没有就返回空串。
+func tunDNSAddresses(config map[string]any) (string, string) {
+	list, _ := config["inbounds"].([]any)
+	for _, item := range list {
+		m, _ := item.(map[string]any)
+		if m == nil || m["type"] != "tun" {
+			continue
+		}
+		addrs, _ := m["dns_address"].([]any)
+		var v4, v6 string
+		for _, a := range addrs {
+			s, _ := a.(string)
+			switch ipFamily(s) {
+			case 4:
+				if v4 == "" {
+					v4 = s
+				}
+			case 6:
+				if v6 == "" {
+					v6 = s
+				}
+			}
+		}
+		return v4, v6
+	}
+	return "", ""
+}
+
+// directDNSIPs 取这份配置里直连侧上游 DNS 的 IP:只收 IP;DoT/DoH 的 server 是域名时,
+// 取它 domain_resolver 指向的 bootstrap 那台的 IP(取不到就不写,不猜)。
+func directDNSIPs(config map[string]any) []string {
+	dns, _ := config["dns"].(map[string]any)
+	if dns == nil {
+		return nil
+	}
+	servers, _ := dns["servers"].([]any)
+	byTag := map[string]string{}
+	for _, item := range servers {
+		m, _ := item.(map[string]any)
+		if m == nil {
+			continue
+		}
+		if tag, ok := m["tag"].(string); ok {
+			if srv, ok := m["server"].(string); ok {
+				byTag[tag] = srv
+			}
+		}
+	}
+	out := []string{}
+	for _, item := range servers {
+		m, _ := item.(map[string]any)
+		if m == nil {
+			continue
+		}
+		tag, _ := m["tag"].(string)
+		if tag != "dns-direct" && !strings.HasPrefix(tag, "dns-direct__") {
+			continue
+		}
+		srv, _ := m["server"].(string)
+		if isIPText(srv) {
+			out = append(out, srv)
+			continue
+		}
+		if boot, ok := m["domain_resolver"].(string); ok {
+			if v := byTag[boot]; isIPText(v) {
+				out = append(out, v)
+			}
+		}
+	}
+	return out
 }

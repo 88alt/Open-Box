@@ -137,3 +137,65 @@ func TestEntryNftFromProfileTerminalDNS(t *testing.T) {
 		t.Errorf("缺终端 DNS 改道:\n%s", out)
 	}
 }
+
+// auto_redirect + TUN DNS 时,sing-box 也要有 511 的三条链:
+// 路由器自身到直连 DNS 走 main 表(entry_bypass_out),终端绕过 dnsmasq 直打 TUN DNS / fake-ip 池要 drop。
+func TestEntryNftFromProfileProtectTunDNS(t *testing.T) {
+	cfg := map[string]any{
+		"inbounds": []any{map[string]any{"type": "tun", "auto_redirect": true, "dns_mode": "hijack",
+			"dns_address": []any{"172.19.0.2"}}},
+		"dns": map[string]any{"servers": []any{
+			map[string]any{"type": "udp", "tag": "dns-direct", "server": "223.5.5.5"},
+			map[string]any{"type": "tcp", "tag": "dns-proxy", "server": "1.1.1.1", "detour": "其他"},
+			map[string]any{"type": "fakeip", "tag": "dns-fakeip"},
+		}},
+	}
+	out, err := BuildEntryNftFromProfile(singbox.EntryNftRequest{
+		Profile: map[string]any{}, Config: cfg, LANIfaces: []string{"br-lan"},
+		FakeIPPools: []string{"198.19.0.0/16"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"chain entry_bypass_out",
+		`meta skuid 0 ip daddr 223.5.5.5 meta l4proto { tcp, udp } th dport 53`,
+		"chain terminal_dns_forward", "chain terminal_dns_egress",
+		`oifname != "openbox-tun" ip daddr 172.19.0.2 meta l4proto { tcp, udp } th dport 53 counter drop`,
+		`oifname != "openbox-tun" ip daddr 198.18.0.0/15 counter drop`,
+		`oifname != "openbox-tun" ip6 daddr fdfe:dcba:9876::2`, 
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("缺 %q:\n%s", want, out)
+		}
+	}
+
+	// 关掉 auto_redirect:三条链都不该出现(纯 tun 没有 redirect,也不需要护 TUN DNS)
+	out, err = BuildEntryNftFromProfile(singbox.EntryNftRequest{Profile: map[string]any{}, Config: tunCfg(false)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 纯 tun 只有应答方向放行,不该有 DNS 上游记号与两条终端 DNS 链
+	for _, bad := range []string{"chain terminal_dns_forward", "chain terminal_dns_egress", "meta skuid 0 ip daddr"} {
+		if strings.Contains(out, bad) {
+			t.Errorf("纯 tun 不该有 %q:\n%s", bad, out)
+		}
+	}
+
+	// 直连 DNS 是 DoT 域名时,取它 bootstrap 的 IP(不猜)
+	cfg2 := map[string]any{
+		"inbounds": []any{map[string]any{"type": "tun", "auto_redirect": true,
+			"dns_address": []any{"172.19.0.2"}}},
+		"dns": map[string]any{"servers": []any{
+			map[string]any{"type": "tls", "tag": "dns-direct", "server": "dns.example", "domain_resolver": "dns-direct-bootstrap"},
+			map[string]any{"type": "udp", "tag": "dns-direct-bootstrap", "server": "223.6.6.6"},
+		}},
+	}
+	out, err = BuildEntryNftFromProfile(singbox.EntryNftRequest{Profile: map[string]any{}, Config: cfg2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out, "ip daddr 223.6.6.6") {
+		t.Errorf("DoT 直连 DNS 应取 bootstrap IP:\n%s", out)
+	}
+}
