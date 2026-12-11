@@ -86,8 +86,9 @@ func TestTakeoverAllToDomainsKeepsBaseline(t *testing.T) {
 	if !containsString(fx.fake.Servers, "9.9.9.9") || !containsString(fx.fake.Servers, "223.5.5.5") {
 		t.Fatalf("uci 基线不对:%v", fx.fake.Servers)
 	}
-	if fx.fake.Noresolv != "" {
-		t.Fatalf("all 设的 noresolv=1 不是用户的,应当恢复成没设,现在 %q", fx.fake.Noresolv)
+	// domains 与 462/511 一致强制 noresolv=1(切回 none 时才按备份还原)
+	if fx.fake.Noresolv != "1" {
+		t.Fatalf("domains 应设 noresolv=1,现在 %q", fx.fake.Noresolv)
 	}
 }
 
@@ -162,8 +163,9 @@ func TestTakeoverDomainsPreservesUserNoresolv(t *testing.T) {
 		}); err != nil {
 			t.Fatal(err)
 		}
-		if fx.fake.Noresolv != c.want {
-			t.Fatalf("原本 noresolv=%q,应用后应当是 %q,实际 %q", c.in, c.want, fx.fake.Noresolv)
+		// domains 下统一写 1(原值只在备份里留作还原)
+		if fx.fake.Noresolv != "1" {
+			t.Fatalf("原本 noresolv=%q,domains 应用后应当是 \"1\",实际 %q", c.in, fx.fake.Noresolv)
 		}
 	}
 }

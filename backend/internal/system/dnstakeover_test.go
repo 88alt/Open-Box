@@ -340,9 +340,9 @@ func TestTakeoverDomainsKeepsUserUci(t *testing.T) {
 	if got := strings.Join(res.Actions, ","); got != "backup,set-per-domain,restart-dnsmasq" {
 		t.Fatalf("actions = %q", got)
 	}
-	// uci 不动:用户的上游还在,noresolv 没设
-	if len(fx.fake.Servers) != 1 || fx.fake.Servers[0] != "1.1.1.1" || fx.fake.Noresolv != "" {
-		t.Fatalf("domains 不该改 uci:servers=%v noresolv=%q", fx.fake.Servers, fx.fake.Noresolv)
+	// 用户的上游还在;noresolv 与 462/511 一致写 1(否则 dnsmasq 还会读 resolv.conf 的上游)
+	if len(fx.fake.Servers) != 1 || fx.fake.Servers[0] != "1.1.1.1" || fx.fake.Noresolv != "1" {
+		t.Fatalf("domains uci 不对:servers=%v noresolv=%q", fx.fake.Servers, fx.fake.Noresolv)
 	}
 	conf := fx.read(fx.installed())
 	for _, want := range []string{
