@@ -902,3 +902,14 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
   conntrack 同为 `sport=45264` 的 TIME_WAIT、回包被改写（sport=36923）；`entry=redirect`、GET 200。
   说明连接确实进了内核，`seen=false` 是读取瞬间连接已从内核连接表消失的时序（读表窗口 1.5s×150ms
   与 462/511 的 0/150/250/350/450ms 同量级），不是分流差异，归「与 511 一致」。
+
+**16. 入口 need 集合按 462/511 的 flip-files 生成（2026-12-12，`9dd02437`）**
+
+- 462 明文 `system/flip-files.mjs`：whitelist 时 `need-all=["::/0"]`（blacklist 才 0/0+::/0）；
+  `need-<geoip>` = 该集合此刻走代理/拒绝 ? full : placeholder；`need-fakeip` = 198.18.0.0/15 + 2001:2::/49。
+- `.5` 反编译佐证：`need-all.srs` 只有 `::/0`，`need-fakeip` = 198.18.0.0/15 + 2001:2::/49，
+  `need-cidr` = 74.125.250.0/24 + 142.251.215.0/24（与 geoip-google 重叠，占位不影响并集）。
+- main 改为同一规则；用 `.5` 的 5 份 geoip 做同库对照：`.5=2024`、`.6=2024`，逐元素差异 0；
+  各自规则库下 `.6=2069`，差异只来自 geoip-cloudflare/google/tor/cn/facebook 的版本（md5 不同）。
+- `kttwo.client.nexkt.cloud`：`entry=bypass, via=forward`，与 `.5` 一致。
+- 例外 E：`nodePorts` 仍在（档案与渲染未动），sing-box 配置里 fake-ip-filter 规则数 0（仅 mihomo）。
