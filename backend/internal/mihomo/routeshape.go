@@ -313,7 +313,8 @@ func markNoResolve(cond map[string]any, params []string) {
 
 // flattenAnd 把「几个互不重叠的简单条件相与」写成一条普通规则(sing-box 同一条规则里不同条件本来就是「且」):
 // 界面按规则顶层的 port / network / rule_set 说明这条规则看什么,套在 logical 里会显示成空白。
-// 有子逻辑、取反、条件重名、或两种域名条件(在一条规则里会变成「或」)时保持原样。
+// 有子逻辑、取反、条件重名、两种域名条件(在一条规则里会变成「或」)、或两个以上的目的条件
+// (domain 组 / ip_cidr / ip_is_private / rule_set:推算层按「或」算,压平就把「且」改成了「或」)时保持原样。
 func flattenAnd(cond map[string]any) map[string]any {
 	subs, _ := cond["rules"].([]any)
 	if cond["type"] != "logical" || cond["mode"] != "and" || cond["invert"] == true || len(subs) == 0 {
@@ -321,10 +322,21 @@ func flattenAnd(cond map[string]any) map[string]any {
 	}
 	out := map[string]any{}
 	domains := 0
+	dests := 0
 	for _, s := range subs {
 		m, _ := s.(map[string]any)
 		if m == nil || m["type"] == "logical" {
 			return cond
+		}
+		dest := false
+		for k := range m {
+			switch k {
+			case "domain", "domain_suffix", "domain_keyword", "domain_regex", "ip_cidr", "ip_is_private", "rule_set":
+				dest = true
+			}
+		}
+		if dest {
+			dests++
 		}
 		for k, v := range m {
 			if k == routedecide.NoResolveKey {
@@ -340,7 +352,7 @@ func flattenAnd(cond map[string]any) map[string]any {
 			out[k] = v
 		}
 	}
-	if domains > 1 {
+	if domains > 1 || dests > 1 {
 		return cond
 	}
 	return out

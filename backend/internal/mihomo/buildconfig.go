@@ -274,8 +274,9 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	if d.ResolveDirectHosts && d.LookupHost != nil && len(hosts.Domains) > 0 {
 		sorted := append([]string(nil), hosts.Domains...)
 		sortStrings(sorted)
-		key := StableJSON([]any{sorted, upstreamServersForLookup(profile, in.SystemDNS)})
-		cidrs, err := d.LookupHost(ctx, sorted, in.SystemDNS)
+		servers := upstreamServersForLookup(ctx, d.Compiler, profile, in.SystemDNS)
+		key := StableJSON([]any{sorted, servers})
+		cidrs, err := d.LookupHost(ctx, sorted, servers)
 		if err != nil {
 			return nil, err
 		}
@@ -907,11 +908,72 @@ func nonEmptyJSON(raw json.RawMessage) json.RawMessage {
 }
 
 // upstreamServersForLookup 是上游 `Bn(d,c)`:直连侧的上游 DNS(只给解析器用)。
-func upstreamServersForLookup(profile map[string]any, systemDNS []any) []any {
-	if v, ok := nestedValue(profile, "dns", "direct").(string); ok && v != "" {
-		return []any{v}
+// 取法与生成 mihomo.yaml 的 DNS 上游同源(core 的 mihomoDnsUpstreams),不另抄一份档案解析,
+// 免得「部署用的上游」和「内核直连解析用的上游」对不上。取不到(老 core / core 不可用)时退回系统 DNS。
+func upstreamServersForLookup(ctx context.Context, c *Compiler, profile map[string]any, systemDNS []any) []any {
+	set, err := c.DNSUpstreams(ctx, profile, systemDNS)
+	if err != nil {
+		return systemDNS
 	}
-	return systemDNS
+	out := []any{}
+	for _, u := range append([]DNSUpstreamServer{set.Direct}, set.DirectExtras...) {
+		s := lookupServerText(u, systemDNS)
+		if s == "" {
+			continue
+		}
+		dup := false
+		for _, x := range out {
+			if x == s {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			out = append(out, s)
+		}
+	}
+	if len(out) == 0 {
+		return systemDNS
+	}
+	return out
+}
+
+// lookupServerText 把一台上游 DNS 写成 node:dns 那种 host:port(IPv6 加方括号),和上游 Bn 一致:
+// wan 上游用系统 DNS;DoH / DoT 用它的 bootstrap(没有就用系统 DNS 的第一台);端口省略时是 53。
+func lookupServerText(u DNSUpstreamServer, systemDNS []any) string {
+	server, port := u.Server, u.Port
+	if u.Wan && len(systemDNS) > 0 {
+		if s, ok := systemDNS[0].(string); ok && s != "" {
+			return joinLookupHost(s, 53)
+		}
+	}
+	if u.Protocol == "https" || u.Protocol == "tls" {
+		port = 53
+		if u.Bootstrap != nil && u.Bootstrap.Server != "" {
+			server = u.Bootstrap.Server
+		} else if len(systemDNS) > 0 {
+			if s, ok := systemDNS[0].(string); ok {
+				server = s
+			}
+		}
+	}
+	if server == "" {
+		return ""
+	}
+	if port == 0 {
+		port = 53
+	}
+	return joinLookupHost(server, port)
+}
+
+func joinLookupHost(host string, port int) string {
+	if port == 53 {
+		return host
+	}
+	if strings.Contains(host, ":") && !strings.HasPrefix(host, "[") {
+		return "[" + host + "]:" + strconv.Itoa(port)
+	}
+	return host + ":" + strconv.Itoa(port)
 }
 
 func filterDirectCIDRs(in []string) []string {

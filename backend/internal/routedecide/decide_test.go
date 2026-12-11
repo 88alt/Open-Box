@@ -275,14 +275,20 @@ func TestDecideRuleSetProblemsStopThePrediction(t *testing.T) {
 	}
 }
 
-func TestDecideNoMismatchWhenAnEarlierConditionFails(t *testing.T) {
-	// 一条规则里别的条件已经确定不满足时,规则集再读不出来也不影响结论
+func TestDecideRuleSetCheckedWhenAddressConditionsMiss(t *testing.T) {
+	// 目的条件(domain 组 / ip_cidr / ip_is_private / rule_set)之间是「或」:域名条件没对上时规则集照样要查,
+	// 读不出来就是没能检查(上游 v0.1.511:destMatch 没对上才查规则集,查不动就报 rule #N 的错)。
 	v := view(t, `{"route":{"final":"F","rules":[
 	  {"domain_suffix":["a.com"],"rule_set":["broken"],"outbound":"X"},
 	  {"domain_suffix":["b.com"],"outbound":"Y"}]}}`)
 	s := &fakeSets{m: map[string]fakeSet{"broken": {err: errors.New("坏了")}}}
 	d := Decide(context.Background(), v, s, domain("b.com"))
-	if d.MatchError != "" || d.Outbound != "Y" || idx(d) != 1 {
+	if d.MatchError == "" || d.Index != nil {
+		t.Fatalf("%+v", d)
+	}
+	// 规则集读得出来、只是没对上:接着往下走
+	s = &fakeSets{m: map[string]fakeSet{"broken": {}}}
+	if d = Decide(context.Background(), v, s, domain("b.com")); d.MatchError != "" || d.Outbound != "Y" || idx(d) != 1 {
 		t.Fatalf("%+v", d)
 	}
 }

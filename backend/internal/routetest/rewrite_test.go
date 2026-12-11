@@ -25,8 +25,11 @@ func TestAnnotateRewrite(t *testing.T) {
 	if d := mk("other"); func() bool { p.annotateRewrite(context.Background(), d, "a.com"); return d.Rewrite != nil }() {
 		t.Fatal("没命中重写服务器不该补")
 	}
-	if d := mk(dnsrewrite.Tag); func() bool { p.annotateRewrite(context.Background(), d, "zzz.com"); return d.Rewrite != nil }() {
-		t.Fatal("档案里没有对应规则时不补")
+	if d := mk(dnsrewrite.Tag); func() bool {
+		p.annotateRewrite(context.Background(), d, "zzz.com")
+		return d.Rewrite == nil || d.Rewrite.Source != ""
+	}() {
+		t.Fatal("档案里没有对应规则时给空形状(上游同样回 rewrite)")
 	}
 	p.Rewrites = func(context.Context) ([]dnsrewrite.Rule, error) { return nil, errors.New("x") }
 	if d := mk(dnsrewrite.Tag); func() bool { p.annotateRewrite(context.Background(), d, "a.com"); return d.Rewrite != nil }() {
@@ -63,5 +66,25 @@ func TestPredictReportsRewriteHit(t *testing.T) {
 	}
 	if d, _ = p.Predict(context.Background(), "baidu.com"); d.Rewrite != nil {
 		t.Fatalf("没命中重写不该带 rewrite: %+v", d.Rewrite)
+	}
+}
+
+// 上游 v0.1.511 在 mihomo 下命中泛域名重写时,rewrite.domain 是「目标里的 * 换成实际域名」的结果
+// (真机 .5:www.google.cn → {source:"*.google.cn", domain:"www.google.com", addresses:[]});
+// 档案里没有对应规则时也回 {source:"",domain:"",addresses:[]} 这个空形状,不是不带 rewrite。
+func TestAnnotateRewriteWildcardAndEmpty(t *testing.T) {
+	p := &DNSPredictor{Rewrites: func(context.Context) ([]dnsrewrite.Rule, error) {
+		return []dnsrewrite.Rule{{Source: "*.google.cn", Domain: "*.google.com"}}, nil
+	}}
+	d := &dnsdecide.Decision{Server: &dnsdecide.Server{Tag: dnsrewrite.Tag}}
+	p.annotateRewrite(context.Background(), d, "www.google.cn")
+	if d.Rewrite == nil || d.Rewrite.Source != "*.google.cn" || d.Rewrite.Domain != "www.google.com" || len(d.Rewrite.Addresses) != 0 {
+		t.Fatalf("泛域名重写: %+v", d.Rewrite)
+	}
+	p.Rewrites = func(context.Context) ([]dnsrewrite.Rule, error) { return nil, nil }
+	d = &dnsdecide.Decision{Server: &dnsdecide.Server{Tag: dnsrewrite.Tag}}
+	p.annotateRewrite(context.Background(), d, "www.google.cn")
+	if d.Rewrite == nil || d.Rewrite.Source != "" || d.Rewrite.Domain != "" || d.Rewrite.Addresses == nil {
+		t.Fatalf("档案里没有这条规则时该给空形状: %+v", d.Rewrite)
 	}
 }

@@ -117,8 +117,10 @@ func TestQueryMatchedByDomainHasNoViaIP(t *testing.T) {
 	if res.Matched == nil || res.Matched.Index != 4 || res.Matched.ViaIP != "" {
 		t.Fatalf("%+v", res.Matched)
 	}
-	if len(is.asked) != 1 || !strings.HasSuffix(is.asked[0], "|invalid IP") {
-		t.Fatalf("按域名命中的,条目只按域名问: %v", is.asked)
+	// 条目要把「域名」和「解析出的地址」两个目标各自对上的条件都列出来(上游 v0.1.511 的 entries 就是这么列的):
+	// 靠域名命中时不带 viaIp,但规则集 / 规则自己写的 IP 条件照样按解析出的地址比一遍。
+	if len(is.asked) != 1 || is.asked[0] != "geosite-openai|chat.openai.com|104.18.1.1" {
+		t.Fatalf("按域名命中的,条目要把解析出的地址一起问: %v", is.asked)
 	}
 }
 

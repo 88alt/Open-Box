@@ -611,8 +611,9 @@ func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string, conn *si
 	}
 	v, ok := ViewOf(found, snap.DirectTags, s.viewConfig(ctx))
 	if !ok {
+		// 上游 v0.1.462 的连接表会给 debug;v0.1.511 在 mihomo 下查不到时不给(真机 .5 对
+		// 198.19.0.1 / 不存在域名都是 chains 有值、没有 debug),按 511 只留 notSeen。
 		ex.NotSeen = true
-		ex.Debug = debugOf(snap)
 		return
 	}
 	applyView(ex, v)

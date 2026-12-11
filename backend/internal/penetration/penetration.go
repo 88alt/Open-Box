@@ -224,7 +224,12 @@ func (s *Service) Query(ctx context.Context, raw string) (*Result, error) {
 		et := t
 		if d.ViaIP.IsValid() {
 			res.Matched.ViaIP = d.ViaIP.String()
-			et.IP = d.ViaIP // 靠地址命中的:条目里把 IP 条目也列出来
+		}
+		// 条目要把「域名」和「它解析出的地址」两个目标各自对上的条件都列出来(上游 v0.1.511 的 entries
+		// 就是这么列的):真机上查节点域名,内联的节点直连规则同时列出 domain 和 ip_cidr 两条。
+		// 拿到的只是占位地址(FakeIP)时不按地址列(上游同样只按域名)。
+		if !et.IP.IsValid() && t.DestIP.IsValid() {
+			et.IP = t.DestIP
 		}
 		if es, ok := sets.(EntrySets); ok {
 			all := collectEntries(ctx, es, d.Rule, et)
@@ -548,14 +553,18 @@ func collectEntries(ctx context.Context, es EntrySets, rule map[string]any, t ro
 		}
 	}
 	walk(rule)
+	// 规则集只列「让这条规则命中的那一份」:上游 v0.1.511 在命中后按 onlyTags:[命中的 tag] 展开,
+	// 真机上 www.tiktok.com 命中 {rule_set:["geosite-tiktok","geosite-tiktok@!cn"]} 只列 geosite-tiktok 一条
+	// (main 原来两份都列,多出一条)。
 	for _, tag := range tags {
 		es2, err := es.Entries(ctx, tag, t.Domain, t.IP)
-		if err != nil {
+		if err != nil || len(es2) == 0 {
 			continue
 		}
 		for _, e := range es2 {
 			add(Entry{Type: e.Type, Value: e.Value, Source: tag})
 		}
+		break
 	}
 	return out
 }

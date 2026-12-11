@@ -18,8 +18,9 @@ const (
 // {"outbound":"直连","rule_set":["obnode-direct","obnode-direct-ip"]}、entries 的 source 是 obnode-direct,
 // 并且解析失败的域名会多出一条「缺目标 IP」的前提(上游 0 条)。
 //
+// direct 非空时用它给这次部署现查的 IP 段替换 obnode-direct-ip 的内容(见上)。
 // 规则集读不出来、或形状不是纯地址条件(logical / 取反 / 带端口等)时原样保留引用,不猜。
-func (f *FileSets) InlineNodeDirect(ctx context.Context, cfg map[string]any) {
+func (f *FileSets) InlineNodeDirect(ctx context.Context, cfg map[string]any, direct map[string]any) {
 	route, _ := cfg["route"].(map[string]any)
 	if route == nil {
 		return
@@ -31,6 +32,18 @@ func (f *FileSets) InlineNodeDirect(ctx context.Context, cfg map[string]any) {
 	b := f.Bind(SetDefsFromConfig(cfg))
 	cache := map[string][]Entry{}
 	bad := map[string]bool{}
+	// direct 是这次部署时现查的节点 IP 段(mihomo 装配时写进 config.meta.json 的 nodeDirectResolution):
+	// 上游是「按当前设置重新生成规则表」,IP 用的是现查的这份,不是 sing-box 那份规则集文件里的旧地址。
+	// 给了它就用它替换 obnode-direct-ip;没有(老部署 / sing-box)照旧读规则集文件。
+	if direct != nil {
+		var entries []Entry
+		if list, ok := direct["cidrs"].([]string); ok {
+			for _, c := range list {
+				entries = append(entries, Entry{Type: "ip_cidr", Value: c})
+			}
+		}
+		cache[NodeDirectIPTag] = entries
+	}
 	list := func(tag string) ([]Entry, bool) {
 		if e, ok := cache[tag]; ok {
 			return e, !bad[tag]

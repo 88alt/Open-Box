@@ -73,6 +73,9 @@ type Deps struct {
 	// LiveSelections 问正在运行的内核要各组此刻的选择(Mihomo 的 GET /proxies);读不到返回 error,退到快照。
 	LiveSelections func(ctx context.Context) (map[string]string, error)
 	FS             mihomo.FS
+	// LookupHost 注入「装配时现查节点域名」的解析器(测试用);nil 且 FS 是真实文件系统时用默认实现
+	// (直接问直连侧上游 DNS,见 lookupDirectHosts)。假 FS 的测试不联网,不会隐式开解析。
+	LookupHost func(ctx context.Context, hosts []string, servers []any) ([]string, error)
 }
 
 // selections 取装配用的选中项(对齐上游:实时选择优先,读不到用上次切换存下的快照,都没有就是空)。
@@ -493,6 +496,14 @@ func (g *Generator) mihomoBuild(ctx context.Context, profilePatch map[string]any
 			SrsPath:   mihomo.RuleSetPathFunc(g.d.GeoDir, g.d.RulesetDir),
 			FS:        g.d.FS,
 		},
+	}
+	// 解析直接问直连 DNS(和内核自己直连解析用的是同一批:档案里的直连 DNS,否则系统的上游 DNS),
+	// 不走路由器的系统 resolver(内核刚停掉时 dnsmasq 的上游已还原成原来的那台,经它解析会超时);
+	// 没有上游时才退回系统 resolver。单个域名解析失败 / 超时一律跳过,不能让部署失败。
+	deps.ResolveDirectHosts = true
+	deps.LookupHost = g.d.LookupHost
+	if deps.LookupHost == nil {
+		deps.LookupHost = lookupDirectHosts
 	}
 	return mihomo.BuildConfig(ctx, in, deps)
 }

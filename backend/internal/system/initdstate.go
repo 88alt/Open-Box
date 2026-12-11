@@ -101,3 +101,37 @@ func ReadRoutingHash(configDir string) (string, bool) {
 	}
 	return doc.RoutingHash, true
 }
+
+// RecordNodeDirectResolution 把这次 mihomo 部署时「节点域名 → 直连 IP 段」的解析结果写进
+// config.meta.json(与 <配置目录>/mihomo.inputs 里的 nodeDirectResolution 同一份,上游部署时两者都写)。
+// 规则路由按当前设置推算时要用它把 obnode-direct-ip 内联成 ip_cidr:sing-box 那份规则集文件还是
+// 切内核之前的解析结果,只读它会把已经变了的节点 IP 漏掉(2026-12-11 真机复现)。
+// 传 nil 表示这次没解析(没有节点域名),把旧记录删掉,免得拿上一次的地址继续内联。
+func (s *InitdDNSState) RecordNodeDirectResolution(_ context.Context, resolution any) error {
+	return s.update(func(meta map[string]any) {
+		if resolution == nil {
+			delete(meta, "nodeDirectResolution")
+			return
+		}
+		meta["nodeDirectResolution"] = resolution
+	})
+}
+
+// ReadNodeDirectResolution 读 config.meta.json 里记的节点直连解析结果({key, cidrs})。
+// 没有这份记录、读不懂、或者 cidrs 不是字符串列表,都返回 ok=false(调用方退回读规则集文件)。
+func ReadNodeDirectResolution(configDir string) (map[string]any, bool) {
+	raw, err := os.ReadFile(filepath.Join(configDir, initdMetaFile))
+	if err != nil {
+		return nil, false
+	}
+	var doc struct {
+		Resolution *struct {
+			Key   string   `json:"key"`
+			CIDRs []string `json:"cidrs"`
+		} `json:"nodeDirectResolution"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil || doc.Resolution == nil {
+		return nil, false
+	}
+	return map[string]any{"key": doc.Resolution.Key, "cidrs": doc.Resolution.CIDRs}, true
+}

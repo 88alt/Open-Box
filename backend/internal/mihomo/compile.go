@@ -374,3 +374,9 @@ func (c *Compiler) TargetRules(ctx context.Context, in RulesInput, baseKey strin
 	out.Rules = append([]string(nil), base.Rules...)
 	return &out, nil
 }
+
+// DNSUpstreams 调 core 的 mihomoDnsUpstreams(上游 Bn 用的那份上游 DNS:直连 / 代理两侧各一台主上游
+// 加各自的额外上游)。装配时现查节点域名用的就是直连侧这一组(见 upstreamServersForLookup)。
+func (c *Compiler) DNSUpstreams(ctx context.Context, profile any, systemDNS []any) (DNSUpstreamSet, error) {
+	return FetchDNSUpstreams(ctx, c.call, profile, systemDNS)
+}

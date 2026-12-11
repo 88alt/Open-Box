@@ -150,12 +150,14 @@ const (
 )
 
 type evalCtx struct {
-	ctx   context.Context
-	sets  Sets
-	t     Target
-	needs map[string]bool
-	err   string // 第一个没能检查的原因
-	via   bool   // 有 IP 条件靠 DestIP 命中过
+	ctx    context.Context
+	sets   Sets
+	t      Target
+	needs  map[string]bool
+	err    string // 第一个没能检查的原因
+	via    bool   // 命中靠的是 IP 条件(DestIP),域名条件没有自己命中
+	domHit bool   // 目的条件里有一个靠域名命中了
+	ipHit  bool   // 目的条件里有一个靠目的地址命中了
 	// noAddr 为真:当前这条规则带 no-resolve、而连接只有域名(占位地址),它的 IP 条件一定不命中,不是「判断不了」
 	noAddr bool
 	// fakeOnly 为真:目标是域名、内核 DNS 给的是占位地址(FakeIP)。连接进内核后只按域名判,
@@ -171,10 +173,11 @@ func (e *evalCtx) dest() netip.Addr {
 	return e.t.DestIP.Unmap()
 }
 
-// viaDest 在判断是靠域名目标的 DestIP 做出的时候记一笔。
+// viaDest 在判断是靠域名目标的 DestIP 做出的时候记一笔(命中之后由 evalDefault 决定带不带 viaIp:
+// 域名条件自己也命中了就不带,见 evalDefault 末尾)。
 func (e *evalCtx) viaDest(r tri) tri {
 	if r == yes && !e.t.IsIP() {
-		e.via = true
+		e.ipHit = true
 	}
 	return r
 }
@@ -539,6 +542,28 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 	noResolve, _ := rule[NoResolveKey].(bool)
 	e.noAddr = noResolve && e.t.FakeIP && !e.dest().IsValid()
 	e.fakeOnly = e.t.FakeIP && !e.dest().IsValid()
+	e.domHit, e.ipHit = false, false
+	// 目的条件(domain 组 / ip_cidr / ip_is_private / rule_set)之间是「或」,其余条件(source_* / port /
+	// ip_version 等)和它们是「且」——上游 v0.1.511 的 api/penetration.mjs 就是这么算的:先算出 destMatch
+	// (任何一个目的条件对上「域名或它解析出的地址」就算对上),再用 Nd() 把其余条件逐项核对。
+	// 真机证据:内联后的节点直连规则同时带 domain 和 ip_cidr,查 IP 目标 42.200.177.31(只有 ip_cidr
+	// 能对上)511 照样命中;查节点域名时 domain 和 ip_cidr 都列进 entries。
+	var destYes, destUnknown, destHard, hasDest bool
+	mark := func(r tri, byIP bool) {
+		switch r {
+		case yes:
+			destYes = true
+			if byIP {
+				e.ipHit = true
+			} else {
+				e.domHit = true
+			}
+		case unknown:
+			destUnknown = true
+		case hard:
+			destHard = true
+		}
+	}
 	for _, k := range keys {
 		val := rule[k]
 		if skipKeys[k] || empty(val) {
@@ -548,29 +573,38 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 		case "domain", "domain_suffix", "domain_keyword", "domain_regex":
 			if !addrDone { // 这四个是同一组,任意一个命中即可
 				addrDone = true
-				add(boolTri(!e.t.IsIP() && dnsdecide.MatchAddr(rule, e.t.Domain)))
+				hasDest = true
+				if !e.t.IsIP() && dnsdecide.MatchAddr(rule, e.t.Domain) {
+					mark(yes, false)
+				}
 			}
 		case "ip_cidr":
-			add(e.evalCIDR(val))
+			hasDest = true
+			mark(e.evalCIDR(val), true)
 		case "ip_is_private":
+			hasDest = true
 			want, _ := val.(bool)
 			if a := e.dest(); a.IsValid() {
-				add(e.viaDest(boolTri(nonPublic(a) == want)))
-			} else {
-				// 手写的 ip_is_private 和一个解析不出地址的域名撞上的机会极小:按「不命中」算,不记成
-				// 「缺目标 IP」的前提(上游 v0.1.462 的 api/penetration.mjs 就是这么写的,v0.1.511 同口径:
-				// 真机上查不出来的域名,上游的前提是 0 条)。
-				add(no)
+				if nonPublic(a) == want {
+					mark(yes, true)
+				}
 			}
+			// 手写的 ip_is_private 和一个解析不出地址的域名撞上的机会极小:按「不命中」算,不记成
+			// 「缺目标 IP」的前提(上游 v0.1.462 的 api/penetration.mjs 就是这么写的,v0.1.511 同口径:
+			// 真机上查不出来的域名,上游的前提是 0 条)。
 		case "ip_version":
 			if a := e.dest(); a.IsValid() {
-				add(e.viaDest(boolTri(matchIPVersion(val, a))))
+				add(boolTri(matchIPVersion(val, a)))
 			} else {
 				e.need(NeedIPVersion)
 				add(unknown)
 			}
 		case "rule_set":
-			add(e.evalRuleSets(val))
+			hasDest = true
+			if destYes {
+				continue // 别的目的条件已经对上了,规则集不用再看(上游同样只在 destMatch 没对上时才查规则集)
+			}
+			mark(e.evalRuleSets(val), true)
 		case "source_ip_cidr", "source_ip_is_private":
 			e.need(NeedSourceIP)
 			add(unknown)
@@ -584,15 +618,29 @@ func (e *evalCtx) evalDefault(rule map[string]any) tri {
 			add(no) // 入站、协议、clash_mode 等描述连接来历的条件:见包注释
 		}
 	}
+	if destYes && e.ipHit && !e.domHit && !e.t.IsIP() {
+		e.via = true // 域名没对上、靠解析出的地址对上的:告诉界面「这条是按地址命中的」
+	}
+	// 目的条件确定不满足(一个都没对上、也没有判断不了的)时整条规则就不命中,其余条件缺不缺都不记前提
+	// (上游 Nd() 里 destMatch === false 直接判 miss)。
+	destNo := hasDest && !destYes && !destUnknown && !destHard
 	switch {
+	case destNo:
+		return no
 	case anyNo: // 有一个不满足就不用管判断不了的了
 		return no
 	case anyHard:
 		return hard
 	case anyUnknown:
 		return unknown
+	case destYes || !hasDest:
+		return yes
+	case destHard:
+		return hard
+	case destUnknown:
+		return unknown
 	}
-	return yes
+	return no
 }
 
 func (e *evalCtx) evalCIDR(val any) tri {
@@ -603,7 +651,7 @@ func (e *evalCtx) evalCIDR(val any) tri {
 	}
 	for _, s := range strs(val) {
 		if pf, err := parseCIDROrAddr(s); err == nil && pf.Contains(ip) {
-			return e.viaDest(yes)
+			return yes
 		}
 	}
 	return no
@@ -618,6 +666,9 @@ func (e *evalCtx) evalRuleSets(val any) tri {
 			m, err = e.sets.MatchIP(e.ctx, tag, e.t.IP)
 		} else {
 			m, err = e.sets.Match(e.ctx, tag, e.t.Domain)
+			if m {
+				e.domHit = true
+			}
 			if !m && e.t.DestIP.IsValid() && (err == nil || errors.Is(err, dnsdecide.ErrSetPartial)) {
 				// 域名没中(规则集里只能按 IP 判的那部分也读得出来):再按终端会连的那个地址比一遍,判法和 IP 目标一样
 				// (读不出来 / 判断不了就是没能检查)

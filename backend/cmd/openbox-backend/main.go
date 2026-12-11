@@ -1738,6 +1738,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 与 sing-box 那条同:部署成功后把故障转移计划存进配置目录。
 		// 之前 mihomo 这条也漏了,真机上配了 failover 组、部署成功,`failover.json` 一直是 `[]`
 		// (2026-11-27 真机再次复现:官方面板日志能认出 1 个组,自研后端这条却写不进去)。
+		// 与 sing-box 那条同:部署成功后把节点域名解析出的直连 IP 段记进 config.meta.json。
+		// 规则路由内联 obnode-direct-ip 时读它(config.json 里那份还是切内核之前解析的)。
+		RecordNodeDirect: func(v any) error { return initdDNS.RecordNodeDirectResolution(context.Background(), v) },
 		SavePlan: func(v any) error {
 			p, err := failover.ParsePlan(v)
 			if err != nil {
@@ -2144,7 +2147,12 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		// 节点直连的地址直接写进推算用的规则(上游 v0.1.462 / v0.1.511 的规则路由就是 inlineDirectHosts:
 		// 'aligned' 重新生成规则表;真机上 matched.rule 是 domain / ip_cidr,不是规则集引用)。
-		penetrationSets.InlineNodeDirect(context.Background(), c)
+		// mihomo 下优先用这次部署时现查的 IP 段(config.json 里那份还是切内核之前解析的)。
+		var direct map[string]any
+		if m, ok := system.ReadNodeDirectResolution(cfg.ConfigDir); ok {
+			direct = m
+		}
+		penetrationSets.InlineNodeDirect(context.Background(), c, direct)
 		return c, nil
 	}
 	// 入口默认走法(白名单 / 黑名单):和部署时同一份口径——core 的 entryPlan + 档案 + 内核此刻的选择。

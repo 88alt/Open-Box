@@ -46,7 +46,7 @@ func TestInlineNodeDirect(t *testing.T) {
 			map[string]any{"outbound": "直连", "rule_set": []any{"geosite-cn", NodeDirectDomainTag}},
 		},
 	}}
-	(&FileSets{}).InlineNodeDirect(context.Background(), cfg)
+	(&FileSets{}).InlineNodeDirect(context.Background(), cfg, nil)
 	rules := cfg["route"].(map[string]any)["rules"].([]any)
 
 	sub := rules[0].(map[string]any)["rules"].([]any)[0].(map[string]any)
@@ -77,4 +77,34 @@ func jsonHasRuleSet(v any) bool {
 	m, _ := v.(map[string]any)
 	_, ok := m["rule_set"]
 	return ok
+}
+
+// 部署时现查的 IP 段(nodeDirectResolution)优先于规则集文件里的旧地址:
+// mihomo 的 config.json 是切内核之前生成的,里面的 obnode-direct-ip 可能还是上一次的解析结果。
+func TestInlineNodeDirectUsesResolvedCIDRs(t *testing.T) {
+	dir := t.TempDir()
+	ip := filepath.Join(dir, "obnode-direct-ip.json")
+	if err := os.WriteFile(ip, []byte(`{"version":3,"rules":[{"ip_cidr":["192.0.2.255/32"]}]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := map[string]any{"route": map[string]any{
+		"rule_set": []any{map[string]any{"tag": NodeDirectIPTag, "type": "local", "format": "source", "path": ip}},
+		"rules":    []any{map[string]any{"outbound": "直连", "rule_set": []any{NodeDirectIPTag}}},
+	}}
+	(&FileSets{}).InlineNodeDirect(context.Background(), cfg, map[string]any{"key": "k", "cidrs": []string{"42.200.177.31/32"}})
+	rule := cfg["route"].(map[string]any)["rules"].([]any)[0]
+	b, _ := json.Marshal(rule)
+	if string(b) != `{"ip_cidr":["42.200.177.31/32"],"outbound":"直连"}` {
+		t.Fatalf("该用现查的 IP 段: %s", b)
+	}
+	// 没有记录时退回读文件
+	cfg2 := map[string]any{"route": map[string]any{
+		"rule_set": []any{map[string]any{"tag": NodeDirectIPTag, "type": "local", "format": "source", "path": ip}},
+		"rules":    []any{map[string]any{"outbound": "直连", "rule_set": []any{NodeDirectIPTag}}},
+	}}
+	(&FileSets{}).InlineNodeDirect(context.Background(), cfg2, nil)
+	b, _ = json.Marshal(cfg2["route"].(map[string]any)["rules"].([]any)[0])
+	if string(b) != `{"ip_cidr":["192.0.2.255/32"],"outbound":"直连"}` {
+		t.Fatalf("没有记录该退回规则集文件: %s", b)
+	}
 }

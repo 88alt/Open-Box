@@ -111,6 +111,10 @@ type Deployer struct {
 	// 部署成功后 failover.json 仍是空的、failover/status 的 groups 也一直空
 	// ——真机 2026-11-26 用带 lanes 的 failover 组复现。
 	SavePlan func(failover any) error
+	// RecordNodeDirect 把这次部署时解析出的「节点域名 → 直连 IP 段」写进 config.meta.json
+	// (上游 system/deploy.mjs 里 mihomo 部署时写的那份)。nil = 不做记录(老调用方)。
+	// 规则路由的内联要用它:config.json 里的 obnode-direct-ip 还是切内核之前的解析结果。
+	RecordNodeDirect func(resolution any) error
 
 	HealthTimeout time.Duration
 	StableFor     time.Duration
@@ -384,6 +388,16 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	// 之前 mihomo 这条完全没有这一步,真机上「改配置 → 部署」之后 pendingRestart 一直是真。
 	d.recordApplied(fp)
 	// 存故障转移计划(与 sing-box 那条同义)。漏了它,mihomo 下配了 failover 组也不会有计划。
+	if d.RecordNodeDirect != nil {
+		if err := d.RecordNodeDirect(res.NodeDirectResolution); err != nil {
+			m := "节点直连解析结果没写进部署元数据:" + err.Error()
+			if note == "" {
+				note = m
+			} else {
+				note += ";" + m
+			}
+		}
+	}
 	if d.SavePlan != nil {
 		if err := d.SavePlan(res.Failover); err != nil {
 			m := "故障转移计划没保存成功,故障转移状态可能不准:" + err.Error()
