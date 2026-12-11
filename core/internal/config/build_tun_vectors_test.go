@@ -170,6 +170,9 @@ func TestBuildTunStackAndMTU(t *testing.T) {
 		if _, has := m["auto_redirect"]; has {
 			t.Errorf("tun=%s 不该开 auto_redirect", bad)
 		}
+		if _, has := m["auto_redirect_output_mark"]; has {
+			t.Errorf("tun=%s 不该写 auto_redirect_output_mark", bad)
+		}
 	}
 }
 
@@ -180,6 +183,10 @@ func TestBuildTunAutoRedirect(t *testing.T) {
 	m := tunBuild(t, on, "")
 	if m["auto_redirect"] != true || m["dns_mode"] != "hijack" || bhJSON(t, m["dns_address"]) != `["172.19.0.2"]` {
 		t.Errorf("auto_redirect 开启: %v", m)
+	}
+	// 输出标记:与 511 的 tun 入站逐字一致(sing-box auto_redirect 的固定默认值 0x02000024)
+	if got := m["auto_redirect_output_mark"]; got != float64(33554468) {
+		t.Errorf("auto_redirect 开启应写 auto_redirect_output_mark=33554468,得到 %v", got)
 	}
 	if got := tunExclude(t, m); !sameList(got, o["v4"]) {
 		t.Errorf("v4 下 auto_redirect 的排除段该和默认一致(v4 里没有地址空间末尾的地址),条数 %d", len(got))

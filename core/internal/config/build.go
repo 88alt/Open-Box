@@ -285,6 +285,7 @@ func BuildDetailed(args any) (map[string]any, error) {
 		SystemDNS: asList(get("systemDns")), GroupTags: groupTags, Builtin: b, Selections: selections,
 		DirectHostSets: directHostSets, RuleLists: routing.ParseRuleLists(get("ruleLists")), ClientRoutes: clientRoutes,
 		KnownOutbounds: knownOutbounds, FilterRules: filtering.Rules, SkipRuleSetRows: skipRuleSetRows,
+		GhfastDirect: jsx.Truthy(get("ghfastDirect")),
 		Terminal: routing.TerminalDNS{AutoRedirect: autoRedirect, DirectBypassOff: !directBypass, AdmitDirect: admitTag},
 	}
 	if inlineHosts != nil {
@@ -319,6 +320,7 @@ func BuildDetailed(args any) (map[string]any, error) {
 		RejectV6For: rejectV6For, RejectQuicFor: rejectQuicFor, TunCidrs: tunCidrs, DnsmasqTag: dnsmasqTag,
 		ClientRoutes: clientRoutes, KnownOutbounds: knownOutbounds, RuleLists: routing.ParseRuleLists(get("ruleLists")),
 		PreMatchBypass: autoRedirect && directBypass, DNSDirectInbound: admitTag,
+		GhfastDirect: jsx.Truthy(get("ghfastDirect")),
 	})
 	route := toAny(routeRaw).(map[string]any)
 	if len(filtering.Sets) > 0 {
@@ -407,6 +409,12 @@ func BuildDetailed(args any) (map[string]any, error) {
 	}
 	if autoRedirect {
 		tunInbound["auto_redirect"] = true
+		// 与上游 v0.1.511 的 tun 入站一致:显式写 auto_redirect_output_mark。
+		// 33554468 = 0x02000024,是 sing-box auto_redirect 的固定输出标记(默认值),不从本机其他
+		// mark 推导;内核据此自己建 `8997: from all fwmark 0x2000024 lookup main` 与
+		// `9000 … goto 9002`,让「内核自己发出、经 redirect 的包」不再被重定向。tun 的输入标记是
+		// 0x2023 / 0x2024,两者不同,互不冲突。
+		tunInbound["auto_redirect_output_mark"] = float64(33554468)
 	}
 	if bypassMacs := clientroutes.BypassSources(jsx.Get(profile, "clientRoutes")).Macs; autoRedirect && len(bypassMacs) > 0 {
 		tunInbound["exclude_mac_address"] = strsToAny(bypassMacs)

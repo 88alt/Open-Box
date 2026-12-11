@@ -35,8 +35,11 @@ CONF_META="$OPENBOX_ROOT/etc/config.meta.json"
 # 所以只作为没有元数据时的兜底)。
 DNSMASQ_OUTBOUND_TAG=dnsmasq
 # sing-box 自己流量的 fwmark(tun 的 auto_redirect_output_mark 默认值):带这个标记的包
-# 会被内核的 nft output 链直接放行、ip rule 9000 跳过 tun 路由表
-SINGBOX_OUTPUT_MARK=0x2024
+# 会被内核的 nft output 链直接放行、ip rule 9000 跳过 tun 路由表。
+# 0x02000024 = 放行位 0x02000000 | 0x24,与上游 v0.1.511 的 tun 入站写死值一致;
+# 老版本只写了 0x2024(input mark),下面 apply 时两条都装,和 .5 的 ip rule 逐条对齐。
+SINGBOX_OUTPUT_MARK=0x02000024
+SINGBOX_LEGACY_OUTPUT_MARK=0x2024
 # Open-Box 的放行位(内核 1.14.1-openbox-tcp15 起认,见 system/entry-bypass.mjs):进内核前放行的流量只按位或上这一位,
 # 别的位(mwan3 记在连接上的线路等)原样留着,怎么走交给路由器自己的路由
 OPENBOX_PASS_MARK=0x02000000
@@ -302,7 +305,9 @@ openbox_entry_bypass() {
 #   32767(排在系统的 lookup default 之后): fwmark <放行位>/<放行位> unreachable   主表、default 表都查不到路由时到此为止,
 #         不掉进 auto_redirect 的兜底规则 `32768: not from all fwmark 0x2024 lookup <tun 表>`
 # mwan3 的规则(1001~3002)排在这些之前,带 mwan3 标记的包照 mwan3 走。放行位避开了上面 GL.iNet 那条的 0xf000。
-OPENBOX_MARK_RULE_PREF=8999
+OPENBOX_MARK_RULE_PREF=8997
+# 老脚本用过的优先级:升级后清掉,免得留下一条旧的 lookup main
+OPENBOX_MARK_RULE_LEGACY_PREF=8999
 OPENBOX_PASS_RULE_PREF=8998
 OPENBOX_PASS_SKIP_TO=9010
 OPENBOX_PASS_LAST_PREF=32767
@@ -312,6 +317,8 @@ openbox_apply_mark_rule() {
 	openbox_clear_mark_rule
 	ip rule add pref $OPENBOX_MARK_RULE_PREF fwmark $SINGBOX_OUTPUT_MARK lookup main >/dev/null 2>&1
 	ip -6 rule add pref $OPENBOX_MARK_RULE_PREF fwmark $SINGBOX_OUTPUT_MARK lookup main >/dev/null 2>&1
+	# 老版本的输出标记(0x2024):与 511 的 ip rule 一样保留一条,升级前部署的配置仍能走 main 表
+	ip rule add pref $OPENBOX_MARK_RULE_PREF fwmark $SINGBOX_LEGACY_OUTPUT_MARK lookup main >/dev/null 2>&1
 	for _ob_ip in "ip" "ip -6"; do
 		$_ob_ip rule add pref $OPENBOX_PASS_RULE_PREF fwmark $OPENBOX_PASS_MARK/$OPENBOX_PASS_MARK goto $OPENBOX_PASS_SKIP_TO >/dev/null 2>&1
 		$_ob_ip rule add pref $OPENBOX_PASS_LAST_PREF fwmark $OPENBOX_PASS_MARK/$OPENBOX_PASS_MARK unreachable >/dev/null 2>&1
@@ -323,6 +330,8 @@ openbox_clear_mark_rule() {
 	command -v ip >/dev/null 2>&1 || return 0
 	while ip rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done
 	while ip -6 rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done
+	# 老版本(0x2024 + pref 8999)留下的规则:清掉,否则和 511 的 ip rule 对不上
+	while ip rule del pref $OPENBOX_MARK_RULE_LEGACY_PREF >/dev/null 2>&1; do :; done
 	# 32767 上还有系统自己的 lookup default:只按放行位那条的条件删,不能光按优先级删
 	for _ob_ip in "ip" "ip -6"; do
 		while $_ob_ip rule del pref $OPENBOX_PASS_RULE_PREF fwmark $OPENBOX_PASS_MARK/$OPENBOX_PASS_MARK >/dev/null 2>&1; do :; done
