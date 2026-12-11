@@ -70,10 +70,12 @@ func TestRealSingBoxDNSInbound(t *testing.T) {
 		t.Fatalf("双栈解析不对:%+v\n%s", r, out.String())
 	}
 	r = s.resolve(context.Background(), "nope.example.test", false)
-	if r.OK || r.Error == "" {
-		t.Fatalf("不存在的域名应该失败:%+v", r)
+	// 上游 v0.1.511 的口径:域名不存在 / 没有这类记录不算错误,给 {ok:true, answers:[], ms},不写 error
+	// (真机:nonexistent-xyz123abc.com → {"answers": [], "ms": 106, "ok": true})
+	if !r.OK || r.Error != "" || r.Answers == nil || len(r.Answers) != 0 {
+		t.Fatalf("不存在的域名:ok 应为 true、answers 空、不写 error:%+v", r)
 	}
-	t.Logf("v4 ttl/ms 正常;不存在的域名:%q status=%v", r.Error, *r.Status)
+	t.Logf("v4 ttl/ms 正常;不存在的域名:error=%q status=%v", r.Error, *r.Status)
 }
 
 // 用真实的 sing-box 取 /connections 里 rule 的写法,检验 noDomainRule 认得出 IP 规则(没有 sing-box 可执行文件时跳过):
@@ -255,7 +257,9 @@ func TestRealSingBoxTCPMethod(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if res.Exit.OK || !strings.Contains(res.Exit.Error, "内核没在运行") {
+		// 入口还没在听时,拨号失败的错误按上游口径给原文(dial tcp4 …: connect: connection refused),
+		// 不再是自研那句「内核没在运行」:只要还是「连不上入口」就继续等
+		if res.Exit.OK || !strings.Contains(res.Exit.Error, "connection refused") {
 			break
 		}
 		time.Sleep(100 * time.Millisecond)
@@ -276,7 +280,7 @@ func TestRealSingBoxTCPMethod(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("端口关着:ok=%v error=%q", res.Exit.OK, res.Exit.Error)
-	if res.Exit.OK || res.Exit.Error != "内核报告目标拒绝了连接" {
+	if res.Exit.OK || res.Exit.Error != "connection refused" {
 		t.Fatalf("目标端口关着应该报连接被拒绝:%+v\n%s", res.Exit, out.String())
 	}
 
