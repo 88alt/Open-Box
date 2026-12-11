@@ -2,6 +2,7 @@
 package main
 
 import (
+	"net/netip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -10,7 +11,6 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
-	"net/netip"
 	"os"
 	"os/signal"
 	"path"
@@ -1663,7 +1663,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 部署用的构建要顺带算好 config.meta.json 的 firstLayer(规则路由原样回传它)。
 	sbBuild := firstLayerBuilder{inner: sbBuilder, gen: kg}
 	deployer := &singbox.Deployer{
-		Build:   sbBuild,
+		Build: sbBuild,
+		// 部署后处理:按目标分流给 dns-proxy 的上游写 detour(上游 511 的 applyProxyUpstreamRoutes)。
+		// 只读这份配置的 route 段与规则集;判不出来时保留 core 的兜底并记日志。
+		AfterBuild: func(ctx context.Context, c map[string]any) error {
+			sets := (&dnsdecide.FileSets{SingBox: cfg.SingBox, TmpDir: probeDir}).Bind(dnsdecide.SetDefsFromConfig(c))
+			for _, w := range singbox.FixProxyDetour(ctx, c, sets) {
+				slog.Warn(w)
+			}
+			return nil
+		},
 		Rebuild: sbBuild.BuildPatch,
 		Files:   singbox.Files{SingBox: cfg.SingBox, GeoDir: cfg.GeoDir},
 		SingBox: cfg.SingBox, ConfigDir: cfg.ConfigDir,
@@ -2821,3 +2830,4 @@ func (b firstLayerBuilder) BuildPatch(ctx context.Context, patch map[string]any)
 	}
 	return built, nil
 }
+

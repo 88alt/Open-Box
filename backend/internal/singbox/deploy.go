@@ -101,6 +101,9 @@ type Deployer struct {
 	// nil = 不写(老调用方)。
 	RecordFirstLayer func(firstLayer map[string]any) error
 	AfterWrite       func(ctx context.Context) error
+	// AfterBuild 在配置生成之后、落盘之前调用一次(部署后处理:按目标分流给 dns-proxy 写 detour)。
+	// 返回 error = 这次部署失败(main 里接的是 FixProxyDetour)。
+	AfterBuild func(ctx context.Context, cfg map[string]any) error
 	// Firewall 在重启之前把 fw4 规则(面板 / DNS / tun forward / tun input / v6 拦截 / 共享网络)
 	// 对齐到这份配置(上游第 6 步),参数是这份配置的 tun 设备名(空 = 没有 tun)。
 	// 返回 error = 防火墙没对齐,回滚到直连。nil = 不碰防火墙。
@@ -264,6 +267,15 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			why = append(why, m.Tag+"("+reason+")")
 		}
 		return fail(StageValidate, "配置引用的规则集还没准备好,未应用:"+strings.Join(why, "、"), bad)
+	}
+	// 部署后处理:规则集路径落盘之后再按目标分流给 dns-proxy 的上游写 detour
+	// (上游 v0.1.511 的 applyProxyUpstreamRoutes 也在配置成形之后做)。
+	if d.AfterBuild != nil {
+		if werr := d.AfterBuild(ctx, built.Config); werr != nil {
+			return fail(StageError, "dns 上游分流判定失败:"+werr.Error(), nil)
+		}
+		// 改过 Config 之后丢掉 core 的原始字节,否则写盘仍用旧内容
+		built.InvalidateRaw()
 	}
 	data, err := built.JSON()
 	if err != nil {

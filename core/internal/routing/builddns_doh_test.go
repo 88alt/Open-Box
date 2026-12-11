@@ -52,8 +52,8 @@ func TestBuildDNSDoH(t *testing.T) {
 
 	t.Run("域名 DoH 没指定 bootstrap:退回上游 DNS(udp)", func(t *testing.T) {
 		s := build(t, map[string]any{"mode": "dnsmasq", "direct": "https://dns.example/dns-query", "directProtocol": "https"})
-		if _, has := s["dns-direct"]["path"]; has {
-			t.Fatalf("默认 /dns-query 不应写 path:%+v", s["dns-direct"])
+		if s["dns-direct"]["path"] != "/dns-query" {
+			t.Fatalf("DoH 应显式写 path=/dns-query(对齐 511):%+v", s["dns-direct"])
 		}
 		b := s["dns-direct-bootstrap"]
 		if b["type"] != "udp" || b["server"] != "8.8.8.8" {

@@ -178,6 +178,10 @@ func (b *Built) JSON() ([]byte, error) {
 	return json.Marshal(b.Config)
 }
 
+// InvalidateRaw 让下次 JSON() 按 Config 重新序列化。部署后处理改过 Config 之后必须调用,
+// 否则会写出 core 的原始字节(rawConfigBytes),改动静默丢失。
+func (b *Built) InvalidateRaw() { b.rawConfigBytes = nil }
+
 // ClashSecret 取(没有就生成并保存)内核控制接口的密钥。双内核切换的预检与装配也要用它。
 func (g *Generator) ClashSecret() (string, error) { return g.clashSecret() }
 

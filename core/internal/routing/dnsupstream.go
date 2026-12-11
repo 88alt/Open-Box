@@ -303,8 +303,13 @@ func dnsServerEntry(up upstream, tag, detour string) map[string]any {
 	if up.Port != dnsDefaultPort(up.Protocol) {
 		m["server_port"] = up.Port
 	}
-	if up.Protocol == "https" && up.Path != "" && up.Path != "/dns-query" {
-		m["path"] = up.Path
+	if up.Protocol == "https" {
+		// 511 对 DoH 显式写 path(默认 /dns-query),这里照做,产物逐字对齐
+		path := up.Path
+		if path == "" {
+			path = "/dns-query"
+		}
+		m["path"] = path
 	}
 	if detour != "" {
 		m["detour"] = detour

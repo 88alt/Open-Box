@@ -63,8 +63,8 @@ func TestDoHUpstream(t *testing.T) {
 	// 默认 path 不写;bootstrap 留空 = 上游 DNS(udp)
 	prof2 := map[string]any{"dns": map[string]any{"direct": "https://dns.example/dns-query", "directProtocol": "https"}}
 	e2 := dnsServerEntries(directUpstream(prof2, sys), "dns-direct", "", prof2, sys)
-	if _, has := e2[0]["path"]; has {
-		t.Fatalf("默认 /dns-query 不应写 path:%+v", e2[0])
+	if e2[0]["path"] != "/dns-query" {
+		t.Fatalf("DoH 应显式写 path=/dns-query(对齐 511):%+v", e2[0])
 	}
 	if len(e2) != 2 || e2[1]["type"] != "udp" || e2[1]["server"] != "8.8.8.8" {
 		t.Fatalf("默认 bootstrap %+v", e2)
