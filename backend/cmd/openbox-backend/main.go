@@ -794,18 +794,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			CertPath:   filepath.Join(cfg.ConfigDir, "certs", "server.crt"),
 			KeyPath:    filepath.Join(cfg.ConfigDir, "certs", "server.key"),
 		})
-	// 装配时带上内核此刻的节点选择(只对 sing-box):DNS 解析方向和热切换开关要和连接方向一致。
-	// 此前这里是空的,开关按站点集的默认出口(多半是直连)写死,用户在代理页改过选择之后 DNS 仍走直连解析。
-	gen.WithSelections(func(ctx context.Context) map[string]any {
-		if k, err := kernelOf(); err != nil || (k != "" && k != "sing-box") {
-			return nil
-		}
-		sel, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json"))
-		if err != nil {
-			return nil
-		}
-		return sel
-	})
 	configpreviewapi.Register(srv.Mux(), configpreviewapi.Deps{Gen: gen})
 	// 「上次成功部署用的输入指纹」:部署成功时记,服务状态的 pendingRestart 用它判断配置改了、内核还没用上
 	applied := &singbox.Applied{Store: st, Source: gen}
@@ -1312,6 +1300,27 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	// 面板里各节点组的选中项:切换成功时存快照;装配时先问正在运行的 Mihomo,读不到再用快照。
 	selectionsStore := mihomo.SelectionsStore{Store: st}
+	// 装配 sing-box 配置时带上内核此刻的节点选择(DNS 解析方向和热切换开关要和连接方向一致)。
+	// 内核没在跑(刚升级 / 部署一开始就停着)时退回保存的选择快照,并把 mihomo 时代的内置名
+	// (DIRECT / REJECT)换成当前配置里的内置组名(直连 / 拒绝)。以前这里直接返回空,快照里的
+	// Microsoft:"DIRECT" 会按档案默认(proxy)算成「走代理」——geosite-microsoft 含域名关键词,
+	// 整台机器的 dnsmasq 转发就被降成全量转发(真机 2026-12-11 复现,.7 的 462 同口径:live 否则快照)。
+	gen.WithSelections(func(ctx context.Context) map[string]any {
+		builtin := mihomo.BuiltinNames{}
+		if mihomoCompiler != nil {
+			if groups, err := groupsSvc.Groups(ctx); err == nil {
+				if b, err := mihomoCompiler.BuiltinTags(ctx, groups); err == nil {
+					builtin = b
+				}
+			}
+		}
+		if k, err := kernelOf(); err == nil && (k == "" || k == "sing-box") {
+			if sel, err := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); err == nil && len(sel) > 0 {
+				return mihomo.SelectionsAnyToTags(sel, builtin)
+			}
+		}
+		return mihomo.SelectionsAnyToTags(selectionsStore.Get(), builtin)
+	})
 
 	// DNS 转发计划(上游 system/deploy.mjs 的 applyDnsForwardNow):计划(core 的 forwardPlan)→ 展开
 	// (把走代理的规则集解码成域名,展不开就降成 all)→ 交给 DNSTakeover 应用。
@@ -1416,13 +1425,26 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			if err != nil {
 				return out, err
 			}
-			// 此刻的选择:sing-box 问正在跑的内核,mihomo 用面板里存的那份(与两边装配配置时同源)
+			// 此刻的选择:sing-box 问正在跑的内核,mihomo 用面板里存的那份(与两边装配配置时同源)。
+			// 内核没在跑(部署一开始就停着 / 刚升级)时,按上游 io(live, snapshot) 退回保存的快照,
+			// 并把 mihomo 时代的内置名(DIRECT / REJECT)翻成内置组名(上游 Pr)。
+			// 以前这里退回的是空选择:某个站点集若档案默认走代理(如 Microsoft),会被算成走代理,
+			// 它的规则集含域名关键词 → 整台机器的 dnsmasq 转发降成 all(真机 2026-12-11 复现,
+			// .7 的 462 在同样情况下用快照,得到 domains)。
 			var selections map[string]any
 			if k, kerr := kernelOf(); kerr == nil && k == system.KernelMihomo {
 				selections = selectionsStore.Get()
-			} else if sel, serr := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); serr == nil {
+			} else if sel, serr := singbox.KernelSelections(ctx, filepath.Join(cfg.ConfigDir, "config.json")); serr == nil && len(sel) > 0 {
 				selections = sel
 			}
+			if len(selections) == 0 {
+				selections = selectionsStore.Get()
+			}
+			var builtinNames mihomo.BuiltinNames
+			if err := json.Unmarshal(rawBuiltin, &builtinNames); err != nil {
+				return out, fmt.Errorf("解析 builtinTags 的返回值失败: %w", err)
+			}
+			selections = mihomo.SelectionsAnyToTags(selections, builtinNames)
 			// DNS 重写:源域名在 dnsmasq 转发模式下也要进转发名单(不然在原上游就被正常解析了),
 			// 同时给 dnsmasq 加 rebind 例外(固定地址 / CNAME 目标可能是内网地址)。
 			rwRules := dnsrewrite.RulesFromProfile(prof)

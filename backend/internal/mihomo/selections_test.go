@@ -157,3 +157,15 @@ func TestSelectionsToTags(t *testing.T) {
 		t.Errorf("got %v", got)
 	}
 }
+
+// 保存的选择快照是 mihomo 时代的写法(DIRECT / REJECT):部署时退回快照要先换成配置里的内置组名,
+// 否则 Microsoft:"DIRECT" 会被当成「不是直连」,按档案默认算成走代理。
+func TestSelectionsAnyToTags(t *testing.T) {
+	got := SelectionsAnyToTags(map[string]any{
+		"Microsoft": "DIRECT", "国外": "REJECT", "AI": "所有-手动", "空的": nil, "": "DIRECT",
+	}, BuiltinNames{Direct: "直连", Block: "拒绝"})
+	want := map[string]any{"Microsoft": "直连", "国外": "拒绝", "AI": "所有-手动"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+}

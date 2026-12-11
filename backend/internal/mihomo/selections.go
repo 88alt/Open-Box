@@ -179,3 +179,16 @@ func RenameSelections(sel map[string]any, pairs [][2]string) map[string]any {
 	}
 	return out
 }
+
+// SelectionsAnyToTags 同 SelectionsToTags,输入是保存的选择快照(map[string]any)。
+// 部署时内核没在跑(刚升级 / 部署一开始就停着)会退回这份快照:里面可能是 mihomo 时代的内置名
+// DIRECT / REJECT,要换成当前配置里的内置组名(直连 / 拒绝),否则按「不是直连」算成走代理。
+func SelectionsAnyToTags(sel map[string]any, b BuiltinNames) map[string]any {
+	in := make(map[string]string, len(sel))
+	for k, v := range sel {
+		if s, ok := v.(string); ok {
+			in[k] = s
+		}
+	}
+	return SelectionsToTags(in, b)
+}

@@ -81,20 +81,21 @@ type Deps struct {
 // selections 取装配用的选中项(对齐上游:实时选择优先,读不到用上次切换存下的快照,都没有就是空)。
 // Mihomo 的实时选择里内置出站叫 DIRECT / REJECT,要换成我们自己配置里的内置组名字。
 func (g *Generator) selections(ctx context.Context, groups []any) map[string]any {
+	builtin := mihomo.BuiltinNames{}
+	if g.d.Compiler != nil {
+		if b, err := g.d.Compiler.BuiltinTags(ctx, groups); err == nil {
+			builtin = b
+		}
+	}
 	if g.d.LiveSelections != nil {
 		if now, err := g.d.LiveSelections(ctx); err == nil && len(now) > 0 {
-			builtin := mihomo.BuiltinNames{}
-			if g.d.Compiler != nil {
-				if b, err := g.d.Compiler.BuiltinTags(ctx, groups); err == nil {
-					builtin = b
-				}
-			}
 			return mihomo.SelectionsToTags(now, builtin)
 		}
 	}
 	if g.d.Selections != nil {
 		if sel := g.d.Selections(ctx); len(sel) > 0 {
-			return sel
+			// 快照可能是 mihomo 时代的写法(DIRECT / REJECT),换成配置里的内置组名再用
+			return mihomo.SelectionsAnyToTags(sel, builtin)
 		}
 	}
 	return map[string]any{}
