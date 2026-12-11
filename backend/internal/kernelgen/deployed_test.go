@@ -12,18 +12,21 @@ import (
 func TestScanDeployedProviders(t *testing.T) {
 	dir := t.TempDir()
 	const h = "e7cbf0abb6e8f0a328e5174c30c7db5c485bc67519aa8d32aa02f8143287ff62"
-	files := []string{
-		"geosite-cn-" + h + ".mrs",      // 官方 .mrs,带哈希
-		"geoip-cn-" + h + ".mrs",        // 同上,ipcidr
-		"geosite-google-" + h + ".txt",  // 文本格式
-		"list-abc123-" + h + ".yaml",    // 用户规则集
-		"list-abc123-ip-" + h + ".mrs",  // 用户 IP 规则集
-		"ob-entry-direct-" + h + ".mrs", // 入口旁路
-		"readme.md",                     // 不认识的扩展名,应跳过
-		"random.mrs",                    // 没有 tag 前缀但能解析成 tag=random
+	// 明文载荷按内容判行为(见 providerBehaviorOfPayload):含 DOMAIN-REGEX 的就是 classical,
+	// 纯域名(+.x / x)是 domain,.mrs 看不到内容按名字判。
+	files := map[string]string{
+		"geosite-cn-" + h + ".mrs":      "x", // 官方 .mrs,带哈希
+		"geoip-cn-" + h + ".mrs":        "x", // 同上,ipcidr
+		"geosite-google-" + h + ".txt":  "DOMAIN-SUFFIX,google.com\nDOMAIN-REGEX,^r+[0-9]+\\.googlevideo\\.com$\n",
+		"geosite-gfw-" + h + ".yaml":    "payload:\n  - +.000webhost.com\n  - +.0rz.tw\n",
+		"list-abc123-" + h + ".yaml":    "payload:\n  - example.com\n",
+		"list-abc123-ip-" + h + ".mrs":  "x", // 用户 IP 规则集
+		"ob-entry-direct-" + h + ".mrs": "x", // 入口旁路
+		"readme.md":                     "x", // 不认识的扩展名,应跳过
+		"random.mrs":                    "x", // 没有 tag 前缀但能解析成 tag=random
 	}
-	for _, f := range files {
-		if err := os.WriteFile(filepath.Join(dir, f), []byte("x"), 0o600); err != nil {
+	for f, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, f), []byte(body), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -33,7 +36,8 @@ func TestScanDeployedProviders(t *testing.T) {
 	cases := map[string]struct{ format, behavior string }{
 		"geosite-cn":      {"mrs", "domain"},
 		"geoip-cn":        {"mrs", "ipcidr"},
-		"geosite-google":  {"text", "domain"},
+		"geosite-google":  {"text", "classical"}, // 含 DOMAIN-REGEX:必须是 classical,写成 domain 内核一条都匹配不上
+		"geosite-gfw":     {"yaml", "domain"},
 		"list-abc123":     {"yaml", "domain"},
 		"list-abc123-ip":  {"mrs", "ipcidr"},
 		"ob-entry-direct": {"mrs", "ipcidr"},

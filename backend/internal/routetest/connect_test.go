@@ -66,25 +66,34 @@ func TestMainProbeConnectsToFirstRealA(t *testing.T) {
 	}
 }
 
-func TestMainProbeKeepsDomainWhenNoUsableAnswer(t *testing.T) {
-	cases := map[string][]string{
-		"第一个是占位地址": {"198.19.0.7", "93.184.216.34"},
-		"没有 A 答案":  nil,
+func TestMainProbeConnectsLikeTerminal(t *testing.T) {
+	cases := map[string]struct {
+		answers   []string
+		connectTo string
+	}{
+		// 终端拿到的就是占位地址:照连(上游 api/route-test.mjs 的 connectTo = answers[0],不看是不是 fake-ip)
+		"第一个是占位地址": {[]string{"198.19.0.7", "93.184.216.34"}, "198.19.0.7"},
+		// 查不到答案:让内核按域名去连
+		"没有 A 答案": {nil, ""},
 	}
-	for name, answers := range cases {
+	for name, c := range cases {
 		port, tlsCfg, up := tlsServer(t, func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(204) })
 		p := newFakeProxy(t, 200, up)
-		f := connectDNS(t, answers...)
+		f := connectDNS(t, c.answers...)
 		s := &Service{ProxyAddr: p.addr(), TLSConfig: tlsCfg, DNSAddr: f.addr, Timeout: 3 * time.Second}
 		res, err := s.Run(context.Background(), Input{Target: "example.com", Port: port})
 		if err != nil {
 			t.Fatal(err)
 		}
-		if res.Exit.ConnectTo != "" {
-			t.Errorf("%s: 不该有 connectTo: %+v", name, res.Exit)
+		if res.Exit.ConnectTo != c.connectTo {
+			t.Errorf("%s: connectTo=%q,想要 %q", name, res.Exit.ConnectTo, c.connectTo)
 		}
-		if got := connectsOf(p); len(got) != 1 || got[0] != "example.com:"+strconv.Itoa(port) {
-			t.Errorf("%s: 应让内核按域名去连: %v", name, got)
+		want := "example.com:" + strconv.Itoa(port)
+		if c.connectTo != "" {
+			want = c.connectTo + ":" + strconv.Itoa(port)
+		}
+		if got := connectsOf(p); len(got) != 1 || got[0] != want {
+			t.Errorf("%s: 应连 %s: %v", name, want, got)
 		}
 	}
 }
@@ -112,7 +121,7 @@ func TestFirstV4(t *testing.T) {
 		{"nil", nil, ""},
 		{"没查成", &Resolve{OK: false, Answers: []string{"93.184.216.34"}}, ""},
 		{"第一个", &Resolve{OK: true, Answers: []string{"93.184.216.34", "1.1.1.1"}}, "93.184.216.34"},
-		{"占位地址打头:整组不用", &Resolve{OK: true, Answers: []string{"198.19.1.1", "1.1.1.1"}}, ""},
+		{"占位地址打头:终端照样连它", &Resolve{OK: true, Answers: []string{"198.19.1.1", "1.1.1.1"}}, "198.19.1.1"},
 		{"跳过解析不了的", &Resolve{OK: true, Answers: []string{"nope", "8.8.8.8"}}, "8.8.8.8"},
 		{"跳过 v6", &Resolve{OK: true, Answers: []string{"2001:db8::1", "8.8.4.4"}}, "8.8.4.4"},
 		{"没有答案", &Resolve{OK: true}, ""},

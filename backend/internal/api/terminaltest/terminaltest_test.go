@@ -537,7 +537,7 @@ func TestRunProbeIPTargetAndTCPShape(t *testing.T) {
 		t.Fatalf("目标是 IP:dns 应是 {skipped:true}:%v", got["dns"])
 	}
 	ex, _ := got["exit"].(map[string]any)
-	if ex["url"] != "1.1.1.1:443" || ex["port"] != float64(443) || ex["method"] != "TCP" || ex["ok"] != true || ex["status"] != nil || ex["connectTo"] != nil {
+	if ex["url"] != "tcp://1.1.1.1:80" || ex["port"] != float64(80) || ex["method"] != "TCP" || ex["ok"] != true || ex["status"] != nil || ex["connectTo"] != nil {
 		t.Fatalf("exit:%v", ex)
 	}
 	if _, has := got["probeStderr"]; has {
@@ -812,9 +812,12 @@ func TestRunOverridesGatewayAndDNSWhenDHCPGatewayIsNotThisDevice(t *testing.T) {
 	d.Prober = p
 	got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"1.1.1.1"}`))
 	src := got["source"].(map[string]any)
+	// override 记的是 DHCP 原来给的(网关 + DNS),source.gateway / source.dns 是改指之后的
 	ov, _ := src["override"].(map[string]any)
+	ovDns, _ := ov["dns"].([]any)
 	dns, _ := src["dns"].([]any)
-	if ov["gateway"] != "192.168.5.1" || len(ov) != 1 || src["gateway"] != "192.168.5.1" || len(dns) != 1 || dns[0] != "192.168.5.1" {
+	if ov["gateway"] != "192.168.5.2" || len(ovDns) != 2 || ovDns[0] != "192.168.5.2" || ovDns[1] != "223.5.5.5" ||
+		src["gateway"] != "192.168.5.1" || len(dns) != 1 || dns[0] != "192.168.5.1" {
 		t.Fatalf("source:%v", src)
 	}
 	if len(f.pointCalls) != 1 || f.pointCalls[0] != "192.168.5.1" {

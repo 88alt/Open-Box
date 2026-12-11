@@ -93,10 +93,11 @@ func TestPredictRuntimeChain(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(d.RuntimeChain, []string{"其他", "自动选择", "hk-01"}) || d.RuntimeLeaf != "hk-01" || !*d.ViaProxy {
 		t.Fatalf("%+v %v", d, err)
 	}
-	// 当前选中的是内置直连:这台 DNS 此刻其实没走代理
+	// 当前选中的是内置直连:运行时线路跟着变,但 viaProxy 仍按解析器 tag 判(代理侧解析器就是代理 DNS,
+	// 与上游 engine/dns.mjs 的 isProxyResolverTag 同口径),不按叶子改写
 	proxies[0].Now = "直连"
 	d, _ = p.Predict(context.Background(), "a.g.test")
-	if !reflect.DeepEqual(d.RuntimeChain, []string{"其他", "直连"}) || d.RuntimeLeaf != "直连" || *d.ViaProxy {
+	if !reflect.DeepEqual(d.RuntimeChain, []string{"其他", "直连"}) || d.RuntimeLeaf != "直连" || !*d.ViaProxy {
 		t.Fatalf("%+v", d)
 	}
 	// 环:不会死循环
@@ -170,7 +171,14 @@ func TestRunWithDNSPredictor(t *testing.T) {
 
 func TestAnnotateResolve(t *testing.T) {
 	yes, no := true, false
-	viaProxy := func(v *bool) *dnsdecide.Decision { return &dnsdecide.Decision{ViaProxy: v, RuntimeLeaf: "hk-01"} }
+	// 代理侧解析器:带 detour 的服务器(上游判缓存看的就是 dns.server.detour)
+	viaProxy := func(v *bool) *dnsdecide.Decision {
+		return &dnsdecide.Decision{ViaProxy: v, RuntimeLeaf: "hk-01", Server: &dnsdecide.Server{Tag: "dns-proxy", Detour: "其他"}}
+	}
+	// 直连解析器:没有 detour
+	direct := func() *dnsdecide.Decision {
+		return &dnsdecide.Decision{ViaProxy: &no, Server: &dnsdecide.Server{Tag: "dns-direct", Server: "223.5.5.5"}}
+	}
 	cases := []struct {
 		name       string
 		r          Resolve
@@ -178,17 +186,19 @@ func TestAnnotateResolve(t *testing.T) {
 		wantFrom   string
 		wantCached bool
 	}{
-		{"代理侧回了别处的 fake-ip:标出应答的节点", Resolve{OK: true, FakeIP: true, MS: 80}, viaProxy(&yes), "hk-01", false},
-		{"内核自己的 fake-ip 不是节点发的", Resolve{OK: true, FakeIP: true, FakeIPLocal: true, MS: 1}, viaProxy(&yes), "", false},
-		{"直连解析回了 fake-ip:没有 fakeIpFrom", Resolve{OK: true, FakeIP: true, MS: 80}, viaProxy(&no), "", false},
-		{"代理侧几毫秒就回来:缓存", Resolve{OK: true, MS: 2}, viaProxy(&yes), "", true},
-		{"刚好在阈值上也算", Resolve{OK: true, MS: cachedMaxMS}, viaProxy(&yes), "", true},
-		{"代理侧正常耗时:不是缓存", Resolve{OK: true, MS: cachedMaxMS + 1}, viaProxy(&yes), "", false},
-		{"直连很快是正常的,不标缓存", Resolve{OK: true, MS: 1}, viaProxy(&no), "", false},
+		{"代理侧回了别处的 fake-ip:标出应答的节点", Resolve{OK: true, FakeIP: true, MS: 80, Answers: []string{"198.18.0.2"}}, viaProxy(&yes), "hk-01", false},
+		{"内核自己的 fake-ip 不是节点发的", Resolve{OK: true, FakeIP: true, FakeIPLocal: true, MS: 1, Answers: []string{"198.19.0.2"}}, viaProxy(&yes), "", true},
+		{"直连解析回了 fake-ip:没有 fakeIpFrom", Resolve{OK: true, FakeIP: true, MS: 80, Answers: []string{"198.18.0.2"}}, direct(), "", false},
+		{"代理侧几毫秒就回来:缓存", Resolve{OK: true, MS: 2, Answers: []string{"93.184.216.34"}}, viaProxy(&yes), "", true},
+		{"刚好在阈值之下也算", Resolve{OK: true, MS: cachedMaxMS - 1, Answers: []string{"93.184.216.34"}}, viaProxy(&yes), "", true},
+		{"到阈值就不算(上游 ms < 20)", Resolve{OK: true, MS: cachedMaxMS, Answers: []string{"93.184.216.34"}}, viaProxy(&yes), "", false},
+		{"代理侧正常耗时:不是缓存", Resolve{OK: true, MS: cachedMaxMS + 1, Answers: []string{"93.184.216.34"}}, viaProxy(&yes), "", false},
+		{"直连很快是正常的,不标缓存", Resolve{OK: true, MS: 1, Answers: []string{"93.184.216.34"}}, direct(), "", false},
 		{"没查到(失败)很快也不标缓存", Resolve{OK: false, MS: 1, Error: "NXDOMAIN"}, viaProxy(&yes), "", false},
-		{"是否走代理判断不了:不猜", Resolve{OK: true, MS: 1}, viaProxy(nil), "", false},
-		{"判定失败({error}):不补", Resolve{OK: true, MS: 1}, map[string]any{"error": "x"}, "", false},
-		{"判定没接入:不补", Resolve{OK: true, MS: 1}, nil, "", false},
+		{"没有答案不标缓存", Resolve{OK: true, MS: 1}, viaProxy(&yes), "", false},
+		{"是否走代理判断不了:不猜", Resolve{OK: true, MS: 1, Answers: []string{"93.184.216.34"}}, viaProxy(nil), "", true},
+		{"判定失败({error}):不补", Resolve{OK: true, MS: 1, Answers: []string{"93.184.216.34"}}, map[string]any{"error": "x"}, "", false},
+		{"判定没接入:不补", Resolve{OK: true, MS: 1, Answers: []string{"93.184.216.34"}}, nil, "", false},
 	}
 	for _, c := range cases {
 		r := c.r
@@ -198,6 +208,15 @@ func TestAnnotateResolve(t *testing.T) {
 		}
 	}
 	annotateResolve(nil, viaProxy(&yes)) // 没有 resolve(目标是 IP)不能 panic
+}
+
+// 「是否走代理」判断不了(null)时缓存这一项照样按 detour 判:上游只看 dns.server.detour,不看 viaProxy。
+func TestAnnotateResolveCachedIgnoresViaProxy(t *testing.T) {
+	r := Resolve{OK: true, MS: 1, Answers: []string{"93.184.216.34"}}
+	annotateResolve(&r, &dnsdecide.Decision{Server: &dnsdecide.Server{Tag: "dns-proxy", Detour: "其他"}})
+	if !r.Cached {
+		t.Fatalf("带 detour 的解析器几毫秒回来就是缓存: %+v", r)
+	}
 }
 
 func TestRunAnnotatesResolveWithDecision(t *testing.T) {
@@ -222,7 +241,11 @@ func TestRunAnnotatesResolveWithDecision(t *testing.T) {
 			t.Errorf("JSON 里没有 %s: %s", want, b)
 		}
 	}
-	if strings.Contains(string(b), "fakeIpLocal") || strings.Contains(string(b), "cached") {
-		t.Errorf("不该带 fakeIpLocal / cached: %s", b)
+	// 解析器带 detour(走代理问)、1 ms 就回来:上游同一条件也标「命中内核缓存」——占位地址同样进缓存
+	if !strings.Contains(string(b), `"cached":true`) {
+		t.Errorf("代理侧解析器几毫秒回来应标缓存: %s", b)
+	}
+	if strings.Contains(string(b), "fakeIpLocal") {
+		t.Errorf("不该带 fakeIpLocal: %s", b)
 	}
 }

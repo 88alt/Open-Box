@@ -85,6 +85,9 @@ type Deps struct {
 	// 内核是 mihomo 时日志里的 DNS 追踪记录格式与 sing-box 不同,截不出内核 DNS 决策,
 	// 此时 kernelDns 回 reason=unsupported-log 并尽量附上按已部署 mihomo 配置推算的走向。
 	KernelKind func(ctx context.Context) string
+	// Builtin 返回内置直连 / 拒绝在配置里的名字。mihomo 的链路里这两个出站固定叫 DIRECT / REJECT,
+	// 界面上要写成配置里的名字(上游 terminal-test 同一口径);为空或读不到时原样显示。
+	Builtin func(ctx context.Context) (direct, block string)
 	// MihomoKernelDNS 在内核是 mihomo 时给出推算结果(MihomoConfigured / ProbeFakeIP)。
 	// 为空时 unsupported-log 只报原因、不带推算走向。
 	MihomoKernelDNS func(ctx context.Context, domain string, probeIP string) (*kerneldns.Config, error)
@@ -221,7 +224,7 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	// 旁路由场景:DHCP 给的网关不是本机(主路由在发地址),终端的流量根本不经过本机。这时把虚拟终端的网关和 DNS
 	// 改指到本机 LAN 口的地址,模拟「终端手动指向旁路由」,测的才是经本机的那条路。DHCP 没给网关(没有默认路由)
 	// 不算旁路由、不改;本机 LAN 地址认不出来也不改。
-	override := false
+	var override map[string]any
 	if lan := net.ParseIP(c.LAN.Address); lan != nil && lan.To4() != nil && gateway != "" && !sameIP(gateway, c.LAN.Address) {
 		if err := h.d.Terminal.PointGatewayAt(r.Context(), v, c.LAN.Address); err != nil {
 			if r.Context().Err() != nil {
@@ -231,14 +234,17 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 			done()
 			return
 		}
-		override, gateway, dns = true, c.LAN.Address, []string{c.LAN.Address}
+		// override 记的是「DHCP 原来给的」(网关 + DNS),界面用它说「DHCP 给的网关 X 不是本机,已改指到本机 Y」;
+		// 改指之后的网关 / DNS 在 source.gateway / source.dns(上游 terminal-test.mjs 同此口径)。
+		override = map[string]any{"gateway": gateway, "dns": append([]string{}, dns...)}
+		gateway, dns = c.LAN.Address, []string{c.LAN.Address}
 	}
 	src := map[string]any{
 		"kind": "virtual", "name": probeTerminalName, "ip": lease.IP, "mac": v.MAC, "via": "dhcp",
 		"dns": dns, "gateway": gateway, "lanDevice": v.LANDevice, "reused": v.Reused, "dhcpMs": lease.Ms,
 	}
-	if override {
-		src["override"] = map[string]any{"gateway": gateway}
+	if override != nil {
+		src["override"] = override
 	}
 	out["source"] = src
 	var fl *FirstLayer
@@ -319,10 +325,7 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 	if port == 0 {
 		port = 443
 	}
-	url := routetest.ProbeURL(in.Target, in.Port)
-	if in.Method == routetest.MethodTCP {
-		url = net.JoinHostPort(in.Target, strconv.Itoa(port))
-	}
+	url := routetest.ProbeURL(in.Target, in.Port, in.Method)
 	if err != nil {
 		if ctx.Err() != nil {
 			return

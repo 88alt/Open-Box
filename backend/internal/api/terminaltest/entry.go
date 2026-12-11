@@ -39,6 +39,18 @@ type kernelLook struct {
 	err    error
 }
 
+// viewConfig 取整理内核连接要用的上下文(见 routetest.ViewConfig):mihomo 的规则写法与内置出站名不一样。
+func (h *handlers) viewConfig(ctx context.Context) routetest.ViewConfig {
+	cfg := routetest.ViewConfig{}
+	if h.d.KernelKind != nil && h.d.KernelKind(ctx) == "mihomo" {
+		cfg.Mihomo = true
+	}
+	if h.d.Builtin != nil {
+		cfg.Direct, cfg.Block = h.d.Builtin(ctx)
+	}
+	return cfg
+}
+
 // lookupKernel 在连接还开着的时候查内核连接表。刚建立的连接不会立刻出现在表里,链路也往往只记到节点组
 // (叶子节点还在拨号),所以这里按上游的节奏重试几次,并在一小会儿后重读一次拿更长的链路。
 // 一次没查到就判「没进内核」会把正常走代理的连接说成「连接表里没找到」——那是错判,不是事实。
@@ -141,7 +153,7 @@ func (h *handlers) fillKernelAndEntry(ctx context.Context, out map[string]any, e
 		if k.err != nil {
 			ev["kernelError"] = k.err.Error()
 		}
-		if v, ok := routetest.ViewOf(k.conn, k.direct); ok {
+		if v, ok := routetest.ViewOf(k.conn, k.direct, h.viewConfig(ctx)); ok {
 			kernelSeen = true
 			kv = map[string]any{"seen": true, "rule": v.Rule, "rulePayload": v.RulePayload, "chains": v.Chains, "viaProxy": v.ViaProxy}
 			if v.DestinationIP != "" {

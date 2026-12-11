@@ -20,7 +20,11 @@ type KernelConn struct {
 	Chains   []string // 出站链:第一个是实际出口(节点或直连),最后一个是路由选中的组(官方 Clash API 的约定)
 	Source   string   // 终端的来源 IP
 	Host     string   // 访问目标的域名(嗅探 / 解析出来的),没有时为空
-	DestIP   string   // 访问目标的 IP,没有时为空
+	DestIP   string   // 访问目标的 IP(metadata.destinationIP),没有时为空
+	// RemoteDestIP 是内核实际连出去的地址(metadata.remoteDestination)。mihomo 走 fake-ip 时
+	// destinationIP 是空的(连接是往占位地址发起的),真地址只在这里;上游 v0.1.511 的「连到 IP」
+	// 就是这么补上的(真机 v1.19.34-openbox.29 实测)。
+	RemoteDestIP string
 	// SourcePort 是来源端口(十进制字符串),没有时为空。站点延迟靠「来源 IP + 端口」认出自己发的那条连接。
 	SourcePort string
 	// Rule / RulePayload 是内核说这条连接命中了哪条路由规则(Clash API 的 rule / rulePayload,例如
@@ -111,8 +115,10 @@ func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {
 				SourceMac     string `json:"sourceMac"`
 				Host          string `json:"host"`
 				DestinationIP string `json:"destinationIP"`
-				Type          string `json:"type"`
-				InboundName   string `json:"inboundName"`
+				// RemoteDestination 是 mihomo 记的「实际连出去的那个地址」,sing-box 没有这个字段。
+				RemoteDestination string `json:"remoteDestination"`
+				Type              string `json:"type"`
+				InboundName       string `json:"inboundName"`
 			} `json:"metadata"`
 		} `json:"connections"`
 	}
@@ -131,8 +137,9 @@ func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {
 		snap.Conns = append(snap.Conns, KernelConn{
 			ID: c.ID, Upload: c.Upload, Download: c.Download, Chains: c.Chains,
 			Source: c.Metadata.SourceIP, Host: c.Metadata.Host, DestIP: c.Metadata.DestinationIP,
-			SourcePort: portString(c.Metadata.SourcePort),
-			Rule:       c.Rule, RulePayload: c.RulePayload,
+			RemoteDestIP: c.Metadata.RemoteDestination,
+			SourcePort:   portString(c.Metadata.SourcePort),
+			Rule:         c.Rule, RulePayload: c.RulePayload,
 			Inbound: c.Metadata.Type, InboundName: c.Metadata.InboundName, SourceMAC: mac,
 		})
 	}

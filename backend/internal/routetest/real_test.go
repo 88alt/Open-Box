@@ -171,13 +171,20 @@ func TestRealSingBoxRuleStringNoDomain(t *testing.T) {
 
 	byIP := look(fmt.Sprintf("127.0.0.3:%d", tport))
 	t.Logf("按 IP 连:rule=%q host=%q chains=%v", byIP.Rule, byIP.Host, byIP.Chains)
-	if byIP.Host != "" || !noDomainRule(byIP.Rule, byIP.Host) {
-		t.Fatalf("按 IP 连命中 ip_cidr 规则,应认作 noDomain: %+v", byIP)
+	// 按 IP 连时连接里没有域名(noDomain 要靠规则原文里那段前提才标,这里的配置没有那段)
+	if byIP.Host != "" {
+		t.Fatalf("按 IP 连不该有 host: %+v", byIP)
+	}
+	if _, nd := stripRuleGuards(byIP.Rule); nd {
+		t.Fatalf("这条规则原文没有「没有域名」那段前提,不该标 noDomain: %+v", byIP)
 	}
 	byName := look(fmt.Sprintf("other.test:%d", tport))
 	t.Logf("按域名连:rule=%q host=%q chains=%v", byName.Rule, byName.Host, byName.Chains)
-	if byName.Host != "other.test" || noDomainRule(byName.Rule, byName.Host) {
-		t.Fatalf("按域名连有域名,不该认作 noDomain: %+v", byName)
+	if byName.Host != "other.test" {
+		t.Fatalf("按域名连应该有 host: %+v", byName)
+	}
+	if _, nd := stripRuleGuards(byName.Rule); nd {
+		t.Fatalf("按域名连不该认作 noDomain: %+v", byName)
 	}
 }
 

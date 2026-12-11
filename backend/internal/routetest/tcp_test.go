@@ -152,8 +152,8 @@ func TestTCPSuccessWithDomainAndRoute(t *testing.T) {
 	if !ex.OK || ex.Error != "" || ex.MS == nil || ex.Status != nil || ex.Method != "TCP" {
 		t.Fatalf("TCP 应该成功,没有状态码: %+v", ex)
 	}
-	if ex.URL != "example.com:22" {
-		t.Errorf("TCP 的 url 应该是 主机:端口,不是网址: %q", ex.URL)
+	if ex.URL != "tcp://example.com:22" {
+		t.Errorf("TCP 的 url 应该是 协议 + 主机:端口(上游同一写法): %q", ex.URL)
 	}
 	if r := f.last(); r.atyp != 3 || r.host != "example.com" || r.port != 22 {
 		t.Errorf("域名目标应该用域名地址类型交给内核解析: %+v", r)
@@ -175,9 +175,9 @@ func TestTCPDefaultPortAndAddressTypes(t *testing.T) {
 		wantPort                int
 		wantURL                 string
 	}{
-		{"没指定端口按 443", "example.com", "", 0, 3, "example.com", 443, "example.com:443"},
-		{"IPv4 字面量", "1.2.3.4", "", 80, 1, "1.2.3.4", 80, "1.2.3.4:80"},
-		{"IPv6 字面量", "2001:db8::1", "", 8443, 4, "2001:db8::1", 8443, "[2001:db8::1]:8443"},
+		{"没指定端口按 443", "example.com", "", 0, 3, "example.com", 443, "tcp://example.com:443"},
+		{"IPv4 字面量", "1.2.3.4", "", 80, 1, "1.2.3.4", 80, "tcp://1.2.3.4:80"},
+		{"IPv6 字面量", "2001:db8::1", "", 8443, 4, "2001:db8::1", 8443, "tcp://[2001:db8::1]:8443"},
 		{"连 DNS 答案的 IP", "example.com", "93.184.216.34", 443, 1, "93.184.216.34", 443, ""},
 		{"连 v6 答案", "example.com", "2001:db8::2", 443, 4, "2001:db8::2", 443, ""},
 	} {
@@ -192,7 +192,7 @@ func TestTCPDefaultPortAndAddressTypes(t *testing.T) {
 			t.Errorf("%s: %+v", c.name, r)
 		}
 		if c.wantURL != "" {
-			if got := tcpAddr(Input{Target: c.target, Port: c.port}); got != c.wantURL {
+			if got := ProbeURL(c.target, c.port, MethodTCP); got != c.wantURL {
 				t.Errorf("%s: url %q, want %q", c.name, got, c.wantURL)
 			}
 		}
@@ -326,7 +326,7 @@ func TestTCPRunDoesFlushAndResolveAndExit6(t *testing.T) {
 		t.Errorf("TCP 也要清缓存、做 resolve: flushed=%d %+v", flushed, res.Resolve)
 	}
 	// 像终端一样连 DNS 给的第一个 IPv4
-	if !res.Exit.OK || res.Exit.ConnectTo != "93.184.216.34" || res.Exit.URL != "example.com:22" {
+	if !res.Exit.OK || res.Exit.ConnectTo != "93.184.216.34" || res.Exit.URL != "tcp://example.com:22" {
 		t.Errorf("%+v", res.Exit)
 	}
 	// exit6:第一个 v6 地址再连一次,方式也是 TCP

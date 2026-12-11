@@ -13,6 +13,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/netip"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -216,6 +217,16 @@ func scanDeployedProviders(rulesDir string) map[string]mihomo.Provider {
 		if behavior == "" {
 			continue
 		}
+		// .yaml / .txt 是明文载荷,行为按内容判:我们自己写出来的 provider 可能是 classical
+		// (规则集里含 DOMAIN-REGEX / DOMAIN-KEYWORD 这类写法时就是),只按名字猜成 domain
+		// 会让内核拿 domain 的匹配法去比 classical 的条目,一条都对不上(真机实测:geosite-google
+		// 里的 `DOMAIN-SUFFIX,google.com` 永远不命中,www.google.com 落进了兜底规则)。
+		// .mrs 是编译后的二进制,看不到内容,只能按名字判(官方那批就是按域名 / IP 分两种行为)。
+		if format != "mrs" {
+			if b, ok := providerBehaviorOfPayload(filepath.Join(rulesDir, e.Name())); ok {
+				behavior = b
+			}
+		}
 		// 同名 tag 只留第一份(目录里同一个 tag 理论上只有一个哈希文件)
 		if _, dup := out[tag]; dup {
 			continue
@@ -226,6 +237,65 @@ func scanDeployedProviders(rulesDir string) map[string]mihomo.Provider {
 		return nil
 	}
 	return out
+}
+
+// providerBehaviorOfPayload 读 provider 载荷(或原样的文本规则),按条目判 mihomo 的 provider 行为:
+//
+//	一行一个网段(1.2.3.0/24、::/0)                → ipcidr
+//	出现带规则名的条目(DOMAIN-SUFFIX,xxx、IP-CIDR,...)→ classical
+//	其余(纯域名,+ .example.com)                    → domain
+//
+// 读不到或认不出时返回 false,调用方退回按规则集名猜。判法与 mihomo 自己加载载荷的口径一致。
+func providerBehaviorOfPayload(path string) (string, bool) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return "", false
+	}
+	cidrOnly, plainDomain, classical := true, true, false
+	seen := 0
+	for _, line := range strings.Split(string(raw), "\n") {
+		item := strings.TrimSpace(line)
+		item = strings.TrimPrefix(item, "-")
+		item = strings.TrimSpace(item)
+		item = strings.Trim(item, `'"`)
+		if item == "" || item == "payload:" || item == "rules:" || strings.HasPrefix(item, "#") {
+			continue
+		}
+		seen++
+		if _, err := netip.ParsePrefix(item); err != nil {
+			cidrOnly = false
+		}
+		upper := strings.ToUpper(item)
+		if _, hasType := knownRuleTypes[strings.SplitN(upper, ",", 2)[0]]; hasType && strings.Contains(upper, ",") {
+			classical = true
+			plainDomain = false
+			continue
+		}
+		if strings.Contains(item, ",") || strings.ContainsAny(item, " \t") {
+			plainDomain = false
+		}
+	}
+	switch {
+	case seen == 0:
+		return "", false
+	case cidrOnly:
+		return "ipcidr", true
+	case classical:
+		return "classical", true
+	case plainDomain:
+		return "domain", true
+	}
+	return "", false
+}
+
+// knownRuleTypes 是 mihomo 载荷里会出现的规则名(大写)。出现任何一个就说明这是 classical 载荷。
+var knownRuleTypes = map[string]struct{}{
+	"DOMAIN": {}, "DOMAIN-SUFFIX": {}, "DOMAIN-KEYWORD": {}, "DOMAIN-REGEX": {}, "DOMAIN-WILDCARD": {},
+	"GEOIP": {}, "GEOSITE": {}, "IP-CIDR": {}, "IP-CIDR6": {}, "IP-SUFFIX": {}, "IP-ASN": {},
+	"SRC-IP-CIDR": {}, "SRC-IP-SUFFIX": {}, "SRC-GEOIP": {}, "SRC-IP-ASN": {},
+	"DST-PORT": {}, "SRC-PORT": {}, "PROCESS-NAME": {}, "PROCESS-PATH": {}, "PROCESS-NAME-REGEX": {},
+	"PROCESS-PATH-REGEX": {}, "RULE-SET": {}, "NETWORK": {}, "IN-TYPE": {}, "IN-USER": {}, "IN-NAME": {},
+	"UID": {}, "DSCP": {}, "MATCH": {}, "AND": {}, "OR": {}, "NOT": {}, "SUB-RULE": {},
 }
 
 // parseProviderFileName 把 <tag>[-<64 位十六进制>].<ext> 拆成 tag 与 format。

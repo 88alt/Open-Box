@@ -93,6 +93,30 @@ func (b *Bound) Match(ctx context.Context, tag, domain string) (bool, error) {
 	return b.f.match(ctx, b.defs, tag, domain)
 }
 
+// FlipFlagOn 回答热切换开关规则集(obflip-<id> / obflip-fallback)此刻是开还是关:开时文件里只有一条
+// network [tcp, udp](flipFlagOnSource),关时只有一条永不命中的域名(flipFlagOffSource)。读不出来、配置里没有
+// 这个集合、或者文件内容不是这两种形状,都回 ok=false(调用方按「不知道」处理,不猜)。
+//
+// 为什么要从文件判断而不是从档案判断:内核按文件走,翻面(api/deploy-runner.mjs 的 applyHotFlip 同位物)只改文件。
+// 文件内容和内核此刻的实际行为是同一份事实。
+func (b *Bound) FlipFlagOn(ctx context.Context, tag string) (on, ok bool) {
+	def, has := b.defs[tag]
+	if !has {
+		return false, false
+	}
+	m, err := b.f.load(ctx, tag, def)
+	if err != nil {
+		return false, false
+	}
+	switch {
+	case m.all:
+		return true, true
+	case m.off:
+		return false, true
+	}
+	return false, false
+}
+
 // MatchIP 回答「这个规则集包含不包含这个 IP」。规则集里只含域名条件的规则对 IP(没有域名的连接)恒不命中;
 // 只含 ip_cidr 的规则按网段判断;其余形状(logical、invert、域名和 IP 混在一条里、端口等)判断不了,
 // 没有别的规则命中时返回 ErrUnknownSet,不猜。
@@ -268,6 +292,9 @@ type setMatcher struct {
 	// all 为真表示有一条规则对任何 TCP / UDP 连接都成立(只写了 network: [tcp, udp]):热切换开关「开」时落盘的内容就是这个,
 	// 见 singbox 的 flipFlagOnSource。命中它的规则集对任何域名、任何 IP 都算包含。
 	all bool
+	// off 为真表示规则集只有「永不命中的那条占位域名」(热切换开关「关」时落盘的内容,见 singbox 的 flipFlagOffSource)。
+	// 只有 FlipFlagOn 用它:开关文件的内容和常量对不上时不猜(ok=false)。
+	off bool
 	// private 为真表示包含全部私有 / 回环 / 链路本地 / 组播地址(ip_is_private: true 的规则)
 	private bool
 	// 按 IP 判断用:只含 ip_cidr 的规则合在一起;ipPartial 为真表示还有对 IP 判断不了的规则
@@ -368,6 +395,30 @@ func isMatchAll(rule map[string]any) bool {
 	return tcp && udp
 }
 
+// flipOffDomain 是热切换开关「关」时落盘的那条域名(永不命中,见 singbox 的 flipFlagOffSource)。
+const flipOffDomain = "obflip-off.invalid"
+
+// isMatchOff:规则只有 domain: ["obflip-off.invalid"] 一个条件——热切换开关「关」时那份开关文件的内容。
+// 和 isMatchAll 对称:只有 FlipFlagOn(判断开关此刻开还是关)用它,不参与「规则集包含不包含这个域名」的判断
+// (那条域名仍然按普通精确条目记,虽然不会有谁去查它)。
+func isMatchOff(rule map[string]any) bool {
+	n := 0
+	for k, v := range rule {
+		if k == "type" || empty(v) {
+			continue
+		}
+		if k != "domain" {
+			return false
+		}
+		n++
+	}
+	if n != 1 {
+		return false
+	}
+	list := strs(rule["domain"])
+	return len(list) == 1 && strings.EqualFold(list[0], flipOffDomain)
+}
+
 // isPrivateOnly:规则只有 ip_is_private: true 一个条件。
 func isPrivateOnly(rule map[string]any) bool {
 	n := 0
@@ -405,6 +456,10 @@ func compile(rules []any) *setMatcher {
 		}
 		if isMatchAll(rule) {
 			m.all = true
+			continue
+		}
+		if isMatchOff(rule) {
+			m.off = true
 			continue
 		}
 		pure, hasAddr, ipOnly, hasKey := true, false, true, false

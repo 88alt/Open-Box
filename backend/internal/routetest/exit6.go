@@ -47,8 +47,9 @@ func firstV6(r *Resolve) (netip.Addr, bool) {
 	return netip.Addr{}, false
 }
 
-// firstV4 取 resolve 里第一个 IPv4 答案;它落在内核 fake-ip 池里(占位地址)就不算,返回 false。
-// 与 firstV6 对应,给主探测的 exit.connectTo 用:终端拿到真实地址就直接连它。
+// firstV4 取 resolve 里第一个 IPv4 答案,给主探测的 exit.connectTo 用:终端拿到什么地址就连什么地址,
+// 连内核发的占位地址(FakeIP)也照连——终端拿到的就是它,连接进内核后按它找回域名(上游 api/route-test.mjs
+// 第 388 行同一口径:`connectTo = out.resolve.answers[0]`,不区分是不是占位地址)。
 func firstV4(r *Resolve) (netip.Addr, bool) {
 	if r == nil || !r.OK {
 		return netip.Addr{}, false
@@ -57,9 +58,6 @@ func firstV4(r *Resolve) (netip.Addr, bool) {
 		ad, err := netip.ParseAddr(a)
 		if err != nil || !ad.Is4() {
 			continue
-		}
-		if inFakePool(ad) {
-			return netip.Addr{}, false
 		}
 		return ad, true
 	}

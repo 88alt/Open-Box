@@ -168,6 +168,7 @@ var (
 	failedRe   = regexp.MustCompile(`^exchange failed for (\S+) IN (?:A|AAAA): (.*)$`)
 	rejectedRe = regexp.MustCompile(`^response rejected for `)
 	fromRe     = regexp.MustCompile(`^inbound (?:packet )?connection from (\S+)$`)
+	portTailRe = regexp.MustCompile(`:\d+$`)
 	dialRe     = regexp.MustCompile(`^outbound (?:packet )?connection to `)
 	outTagRe   = regexp.MustCompile(`^outbound/([^\[]+)\[(.*)\]$`)
 	routeRe    = regexp.MustCompile(`^route\(([^,)]*)`)
@@ -213,6 +214,19 @@ func durMS(s string) *int {
 }
 
 func normDomain(s string) string { return strings.ToLower(strings.TrimSuffix(s, ".")) }
+
+// hostOnly 把一个来源地址(内核日志里的 127.0.0.1:33763 / [::1]:33763)取成地址本身。
+// 上游 system/dns-trace.mjs 的 hostOf 就是去掉末尾的端口和 IPv6 的方括号——界面拿它和 DHCP 给终端的
+// 地址比,带端口永远比不上。裸地址(日志里没写端口)原样返回,免得把 `::1` 尾巴上的 `:1` 当成端口切掉。
+func hostOnly(addr string) string {
+	if i := strings.LastIndex(addr, "]"); i > 0 && strings.HasPrefix(addr, "[") {
+		return addr[1:i]
+	}
+	if _, err := netip.ParseAddr(addr); err == nil {
+		return addr
+	}
+	return portTailRe.ReplaceAllString(addr, "")
+}
 
 // Analyze 在 entries(订阅期间收到的日志行)里找域名 domain 的 A 查询(没有 A 就找 AAAA),整理出它的过程。
 // 同一个域名在订阅期间被问了几次(重试、别的终端)时取最后一次。cfg 为 nil 时不补服务器信息。
@@ -273,7 +287,7 @@ func summarize(lines []line, cfg *Config) (*Query, string) {
 		switch {
 		case strings.HasPrefix(l.tag, "inbound/"):
 			if m := fromRe.FindStringSubmatch(l.msg); m != nil && q.Source == "" {
-				q.Source = m[1]
+				q.Source = hostOnly(m[1])
 			}
 		case strings.HasPrefix(l.tag, "outbound/"):
 			if dialRe.MatchString(l.msg) {

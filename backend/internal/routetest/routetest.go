@@ -116,6 +116,9 @@ type Service struct {
 	IPv6 func(ctx context.Context) bool
 	// Kernel 返回当前路由器内核(sing-box / mihomo),用来认「内核自己的 fake-ip 池」;nil 或读不出来按 sing-box。
 	Kernel func() (string, error)
+	// Builtin 返回内置直连 / 拒绝在配置里的名字(内核链路里的 DIRECT / REJECT 要换成它们再给界面看,
+	// 上游就是这么显示的);nil = 原样显示内核对这两个出站的叫法。
+	Builtin func(ctx context.Context) (direct, block string)
 	// FakeIPRange 返回档案里的 dns.fakeIpRange(空 = 用该内核的默认段);nil 当作空。
 	FakeIPRange func(ctx context.Context) string
 	// Timeout 是整次探测的超时,0 = DefaultTimeout。
@@ -136,6 +139,20 @@ func (s *Service) ownFakePool() []netip.Prefix {
 		rangeV4 = s.FakeIPRange(context.Background())
 	}
 	return ownFakePool(kernel, rangeV4)
+}
+
+// viewConfig 取整理连接要用的内核上下文(见 ViewConfig)。读不到内核按 sing-box 处理。
+func (s *Service) viewConfig(ctx context.Context) ViewConfig {
+	cfg := ViewConfig{}
+	if s.Kernel != nil {
+		if k, err := s.Kernel(); err == nil && k == "mihomo" {
+			cfg.Mihomo = true
+		}
+	}
+	if s.Builtin != nil {
+		cfg.Direct, cfg.Block = s.Builtin(ctx)
+	}
+	return cfg
 }
 
 func (s *Service) timeout() time.Duration {
@@ -176,6 +193,16 @@ func Parse(in Input) (Input, error) {
 	default:
 		return in, &InputError{Msg: "探测方式只能是 GET、HEAD、TCP 或 TLS"}
 	}
+	// 端口没给就按方式定:TCP / GET / HEAD 对 IP 目标用 80(和浏览器直连一个 IP 一样),
+	// 其余 443。TLS 一律 443 —— 上游 v0.1.511 就是这个口径(v0.1.462 对 IP 目标给 80,
+	// 真机上 `tls://1.1.1.1:80` 必然失败,511 改掉了)。
+	if in.Port == 0 {
+		if in.Method != MethodTLS && isIP(in.Target) {
+			in.Port = 80
+		} else {
+			in.Port = 443
+		}
+	}
 	// 来源只用来预测 DNS 判定:不是合法 IP 就当没给(与上游一致,不报错)
 	in.SourceIP = strings.TrimSpace(in.SourceIP)
 	if in.SourceIP != "" {
@@ -207,9 +234,23 @@ func isIP(target string) bool {
 	return err == nil
 }
 
-// ProbeURL 是这次探测的地址:没指定端口按 https;指定 80 用 http;其它端口一律 https(TLS 方式本来就是 https)。
-// 前端把它显示成「方式 + 地址」。
-func ProbeURL(target string, port int) string {
+// ProbeURL 是这次探测的地址。前端把它显示成「方式 + 地址」,所以写法要和探测方式一致(上游同一口径):
+//
+//	tcp://host:443    TCP 方式:主机 + 端口
+//	tls://host:443    TLS 方式
+//	https://host/     GET / HEAD:端口 80 用 http,443 不写端口,其它写 `https://host:端口/`
+func ProbeURL(target string, port int, method string) string {
+	if port == 0 { // 还没走 Parse 就直接问(测试、老调用):按同一套默认值补齐
+		if method != MethodTLS && isIP(target) {
+			port = 80
+		} else {
+			port = 443
+		}
+	}
+	switch method {
+	case MethodTCP, MethodTLS:
+		return strings.ToLower(method) + "://" + net.JoinHostPort(target, strconv.Itoa(port))
+	}
 	scheme, host := "https", target
 	if isIP(target) && strings.Contains(target, ":") {
 		host = "[" + target + "]" // IPv6 字面量
@@ -217,7 +258,7 @@ func ProbeURL(target string, port int) string {
 	if port == 80 {
 		scheme = "http"
 	}
-	if port == 0 || (scheme == "http" && port == 80) || (scheme == "https" && port == 443) {
+	if (scheme == "http" && port == 80) || (scheme == "https" && port == 443) {
 		return scheme + "://" + host + "/"
 	}
 	return scheme + "://" + host + ":" + strconv.Itoa(port) + "/"
@@ -230,14 +271,10 @@ func (s *Service) Run(ctx context.Context, in Input) (*Result, error) {
 		return nil, err
 	}
 	res := &Result{Target: in.Target, DNS: s.predictDNS(ctx, in)}
-	res.Exit = Exit{URL: ProbeURL(in.Target, in.Port), Method: in.Method}
+	res.Exit = Exit{URL: ProbeURL(in.Target, in.Port, in.Method), Method: in.Method}
 	// 请求指定了终端来源:上面的 DNS 判定是按该终端预测的;解析和访问仍是面板自己发起、没有该终端的来源
 	if in.SourceIP != "" && !isIP(in.Target) {
 		res.Context = &Context{SourceIP: in.SourceIP, PredictedFor: "terminal", ProbeOrigin: "panel", SourceVerified: false}
-	}
-
-	if in.Method == MethodTCP {
-		res.Exit.URL = tcpAddr(in) // 没有网址,显示「主机:端口」
 	}
 
 	if s.FlushDNS != nil {
@@ -258,8 +295,9 @@ func (s *Service) Run(ctx context.Context, in Input) (*Result, error) {
 
 	pctx, cancel := context.WithTimeout(ctx, s.timeout())
 	defer cancel()
-	// 像终端那样:DNS 给了真实的 IPv4 就按第一个去连(Host / SNI / 证书校验仍用域名),
-	// 没有可用答案(查不到、第一个是内核的占位地址)才让内核按域名去连
+	// 像终端那样:DNS 给了 IPv4 答案就按第一个去连(Host / SNI / 证书校验仍用域名);拿到的是内核发的
+	// 占位地址(FakeIP)也一样连——终端拿到的就是它,连接进内核后按它找回域名(上游路由测试同一做法)。
+	// 只有查不到答案时才让内核按域名去连
 	connectTo := ""
 	if ad, ok := firstV4(res.Resolve); ok {
 		connectTo = ad.String()
@@ -385,7 +423,7 @@ func (s *Service) probeHTTP(ctx context.Context, in Input, connectTo string) *pr
 	if in.Method == MethodHEAD {
 		method = http.MethodHead
 	}
-	req, err := http.NewRequestWithContext(ctx, method, ProbeURL(in.Target, in.Port), nil)
+	req, err := http.NewRequestWithContext(ctx, method, ProbeURL(in.Target, in.Port, in.Method), nil)
 	if err != nil {
 		p.err = err
 		return p
@@ -458,7 +496,7 @@ func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string, conn *si
 		return
 	}
 	if conn != nil {
-		if v, ok := ViewOf(conn, direct); ok {
+		if v, ok := ViewOf(conn, direct, s.viewConfig(ctx)); ok {
 			applyView(ex, v)
 			return
 		}
@@ -477,7 +515,7 @@ func (s *Service) fillRoute(ctx context.Context, ex *Exit, port string, conn *si
 			found = c // 同一端口只会有一条;万一重复取最后一条
 		}
 	}
-	v, ok := ViewOf(found, snap.DirectTags)
+	v, ok := ViewOf(found, snap.DirectTags, s.viewConfig(ctx))
 	if !ok {
 		ex.NotSeen = true
 		return

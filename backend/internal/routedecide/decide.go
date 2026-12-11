@@ -63,6 +63,12 @@ type Sets interface {
 	MatchIP(ctx context.Context, tag string, ip netip.Addr) (bool, error)
 }
 
+// FlipFlags 是可选能力:Sets 能回答热切换开关(obflip-<id> / obflip-fallback)此刻是开还是关时实现它
+// (*dnsdecide.Bound 实现)。没实现就按「每个开关都关着」处理——和上游 readFlipState 读不到时一样。
+type FlipFlags interface {
+	FlipFlagOn(ctx context.Context, tag string) (on, ok bool)
+}
+
 // View 是从配置里取出来的、判断要用的部分。
 type View struct {
 	Rules []any
@@ -215,15 +221,123 @@ func ruleMatchesNetwork(rule map[string]any) bool {
 	return false
 }
 
+// 热切换开关的命名(engine/flip.mjs 的 FLIP_TAG_PREFIX / FLIP_BYPASS_PREFIX)。
+const (
+	flipTagPrefix    = "obflip-"
+	flipBypassPrefix = "obflip-byp-"
+)
+
+func isFlipTag(tag string) bool       { return strings.HasPrefix(tag, flipTagPrefix) }
+func isFlipBypassTag(tag string) bool { return strings.HasPrefix(tag, flipBypassPrefix) }
+
+// ruleSetTags 取一条规则里的 rule_set(字符串或数组两种写法)。
+func ruleSetTags(rule map[string]any) []string {
+	return strs(rule["rule_set"])
+}
+
+// flipFlagOfRule 找「含热切换开关的 logical AND 规则」里的开关 tag(上游 engine/flip.mjs 的 flipFlagOfRule):
+// 子规则里恰好有一条只写了 rule_set: [obflip-*](入口旁路的 obflip-byp-* 不算)时,它就是开关。
+func flipFlagOfRule(rule map[string]any) string {
+	if t, _ := rule["type"].(string); t != "logical" {
+		return ""
+	}
+	if m, _ := rule["mode"].(string); m != "and" {
+		return ""
+	}
+	subs, _ := rule["rules"].([]any)
+	for _, s := range subs {
+		sub, _ := s.(map[string]any)
+		if sub == nil {
+			continue
+		}
+		tags := ruleSetTags(sub)
+		if len(tags) == 1 && isFlipTag(tags[0]) && !isFlipBypassTag(tags[0]) && len(sub) == 1 {
+			return tags[0]
+		}
+	}
+	return ""
+}
+
+// flattenFlipRule 按开关状态把一条规则展开成「按当前状态实际生效的样子」(上游 engine/flip.mjs 的 flattenFlipRule):
+//
+//	含开关的 logical AND 规则:开关关 → live=false(这条此刻不会命中,整条跳过);开 → 把除开关以外的子规则
+//	并成一条普通规则(每个子规则是一组条件,并起来与 AND 等价),动作 / 选项照抄;
+//	只写了开关的那条(兜底站点集的代理支 { rule_set: [开关], server }):关 → 跳过,开 → 去掉 rule_set 只剩动作;
+//	不含开关的规则原样返回。
+//
+// flags 为 nil(没有接入开关状态)时按「关着」处理,和上游 readFlipState 读不到时一致。
+func flattenFlipRule(ctx context.Context, rule map[string]any, flags FlipFlags) (map[string]any, bool) {
+	isOn := func(tag string) bool {
+		if flags == nil {
+			return false
+		}
+		on, ok := flags.FlipFlagOn(ctx, tag)
+		return ok && on
+	}
+	flag := flipFlagOfRule(rule)
+	if flag == "" {
+		t, _ := rule["type"].(string)
+		tags := ruleSetTags(rule)
+		if t != "logical" && len(tags) == 1 && isFlipTag(tags[0]) && !isFlipBypassTag(tags[0]) {
+			if !isOn(tags[0]) {
+				return nil, false
+			}
+			out := make(map[string]any, len(rule))
+			for k, v := range rule {
+				if k != "rule_set" {
+					out[k] = v
+				}
+			}
+			return out, true
+		}
+		return rule, true
+	}
+	if !isOn(flag) {
+		return nil, false
+	}
+	out := map[string]any{}
+	subs, _ := rule["rules"].([]any)
+	for _, s := range subs {
+		sub, _ := s.(map[string]any)
+		if sub == nil {
+			continue
+		}
+		tags := ruleSetTags(sub)
+		if len(tags) == 1 && tags[0] == flag && len(sub) == 1 {
+			continue // 开关自己不是条件
+		}
+		for k, v := range sub {
+			out[k] = v
+		}
+	}
+	for k, v := range rule {
+		switch k {
+		case "type", "mode", "rules":
+			continue
+		default:
+			out[k] = v // 动作 / 选项(server、action、outbound …)照抄
+		}
+	}
+	return out, true
+}
+
 // Decide 预测 t 的走向。
 func Decide(ctx context.Context, v *View, sets Sets, t Target) *Decision {
 	if !t.IsIP() {
 		t.Domain = strings.ToLower(strings.TrimSuffix(strings.TrimSpace(t.Domain), "."))
 	}
+	flags, _ := sets.(FlipFlags)
 	d := &Decision{}
 	for i, r := range v.Rules {
-		rule, _ := r.(map[string]any)
-		if rule == nil {
+		raw, _ := r.(map[string]any)
+		if raw == nil {
+			continue
+		}
+		// 热切换开关(engine/flip.mjs):含开关的规则先按开关状态展开——关着的整条跳过(它此刻不会命中),
+		// 开着的把其余子规则并成一条普通规则。以前不展开:开关那一条本来是「永不命中 / 匹配一切」的规则集,
+		// 并被当成普通集合去解,于是「同条件 + UDP 443 → 拒绝」那条会被说成「缺目标端口的前提」。
+		rule, live := flattenFlipRule(ctx, raw, flags)
+		if !live {
 			continue
 		}
 		action, _ := rule["action"].(string)

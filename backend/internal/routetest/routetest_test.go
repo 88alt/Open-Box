@@ -119,9 +119,12 @@ func TestParse(t *testing.T) {
 		in   Input
 		want Input
 	}{
-		{Input{Target: " example.com "}, Input{Target: "example.com", Method: "GET"}},
+		// 端口没给时按方式补齐:域名 443,IP 目标 80(GET / HEAD / TCP),TLS 一律 443
+		{Input{Target: " example.com "}, Input{Target: "example.com", Port: 443, Method: "GET"}},
 		{Input{Target: "1.1.1.1", Port: 443, Method: "tls"}, Input{Target: "1.1.1.1", Port: 443, Method: "TLS"}},
-		{Input{Target: "2001:db8::1", Method: "head"}, Input{Target: "2001:db8::1", Method: "HEAD"}},
+		{Input{Target: "2001:db8::1", Method: "head"}, Input{Target: "2001:db8::1", Port: 80, Method: "HEAD"}},
+		{Input{Target: "1.2.3.4", Method: "TCP"}, Input{Target: "1.2.3.4", Port: 80, Method: "TCP"}},
+		{Input{Target: "1.2.3.4", Method: "TLS"}, Input{Target: "1.2.3.4", Port: 443, Method: "TLS"}},
 		{Input{Target: "a_b-c.d", Port: 65535, Method: "TCP"}, Input{Target: "a_b-c.d", Port: 65535, Method: "TCP"}},
 	}
 	for _, c := range ok {
@@ -148,18 +151,28 @@ func TestProbeURL(t *testing.T) {
 	for _, c := range []struct {
 		target string
 		port   int
+		method string
 		want   string
 	}{
-		{"example.com", 0, "https://example.com/"},
-		{"example.com", 443, "https://example.com/"},
-		{"example.com", 80, "http://example.com/"},
-		{"example.com", 8443, "https://example.com:8443/"},
-		{"1.2.3.4", 8080, "https://1.2.3.4:8080/"},
-		{"2001:db8::1", 0, "https://[2001:db8::1]/"},
-		{"2001:db8::1", 8443, "https://[2001:db8::1]:8443/"},
+		{"example.com", 0, MethodGET, "https://example.com/"},
+		{"example.com", 443, MethodGET, "https://example.com/"},
+		{"example.com", 80, MethodGET, "http://example.com/"},
+		{"example.com", 8443, MethodGET, "https://example.com:8443/"},
+		{"1.2.3.4", 8080, MethodGET, "https://1.2.3.4:8080/"},
+		{"2001:db8::1", 0, MethodGET, "http://[2001:db8::1]/"},
+		{"2001:db8::1", 8443, MethodGET, "https://[2001:db8::1]:8443/"},
+		// IP 目标没给端口按 80(GET / HEAD / TCP);TLS 一律 443(上游 v0.1.511 的口径)
+		{"1.2.3.4", 0, MethodGET, "http://1.2.3.4/"},
+		{"1.2.3.4", 0, MethodHEAD, "http://1.2.3.4/"},
+		{"1.2.3.4", 0, MethodTCP, "tcp://1.2.3.4:80"},
+		{"1.2.3.4", 0, MethodTLS, "tls://1.2.3.4:443"},
+		// TCP / TLS 方式显示的是「协议 + 主机:端口」
+		{"example.com", 443, MethodTCP, "tcp://example.com:443"},
+		{"example.com", 443, MethodTLS, "tls://example.com:443"},
+		{"2001:db8::1", 443, MethodTCP, "tcp://[2001:db8::1]:443"},
 	} {
-		if got := ProbeURL(c.target, c.port); got != c.want {
-			t.Errorf("ProbeURL(%q,%d) = %q, want %q", c.target, c.port, got, c.want)
+		if got := ProbeURL(c.target, c.port, c.method); got != c.want {
+			t.Errorf("ProbeURL(%q,%d,%q) = %q, want %q", c.target, c.port, c.method, got, c.want)
 		}
 	}
 }

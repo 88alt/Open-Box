@@ -34,7 +34,7 @@ func TestForwardForMatchesUpstream(t *testing.T) {
 
 func TestDescribeFollowsEffectivePlan(t *testing.T) {
 	all := svc("dnsmasq", nil, Status{Applied: true, Plan: "all"})
-	if got := all.Describe(context.Background(), "example.com"); got == nil || got.Forward != "kernel" || got.Plan != "all" || got.To != "127.0.0.1:7853" {
+	if got := all.Describe(context.Background(), "example.com"); got == nil || got.Forward != "kernel" || got.Plan != "all" || got.To != "127.0.0.1#7853" {
 		t.Fatalf("all:%+v", got)
 	}
 	none := svc("dnsmasq", nil, Status{Applied: true, Plan: "none"})

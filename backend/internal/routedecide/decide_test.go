@@ -24,6 +24,17 @@ type fakeSet struct {
 type fakeSets struct {
 	m     map[string]fakeSet
 	calls []string
+	// flips 是热切换开关状态(实现 FlipFlags):"" / 没有这个 tag = 不知道。
+	flips map[string]bool
+}
+
+// FlipFlagOn 实现 FlipFlags:开关 file 内容说开 / 关。flips 为 nil 时回 ok=false(不知道)。
+func (f *fakeSets) FlipFlagOn(_ context.Context, tag string) (bool, bool) {
+	if f.flips == nil {
+		return false, false
+	}
+	on, ok := f.flips[tag]
+	return on, ok
 }
 
 func (f *fakeSets) Match(_ context.Context, tag, d string) (bool, error) {
@@ -409,4 +420,65 @@ func sameInts(a, b []int) bool {
 		}
 	}
 	return true
+}
+
+// 热切换开关(engine/flip.mjs):成对规则里的代理支是「站点集 + 开关 [+ 附加条件] → 动作」。
+// 开关关着的整条不参与(它此刻不会命中);开着的先展平成普通规则再判,展平后的 network 才会挡住
+// 「同条件 + UDP 443 → 拒绝」那条不该管 TCP 连接的规则。
+const flipRouteJSON = `{
+ "route": {"final": "其他", "rules": [
+  {"type": "logical", "mode": "and", "rules": [
+     {"rule_set": ["geosite-gg"]}, {"rule_set": ["obflip-abc"]}, {"port": [8443]}], "outbound": "Google"},
+  {"type": "logical", "mode": "and", "rules": [
+     {"rule_set": ["geosite-gg"]}, {"rule_set": ["obflip-abc"]}, {"network": "udp", "port": [443]}], "action": "reject"},
+  {"rule_set": ["geosite-gg"]}
+ ]},
+ "outbounds": [{"tag":"Google","type":"selector"},{"tag":"其他","type":"selector"}]
+}`
+
+func TestDecideFlipRuleFlatten(t *testing.T) {
+	sets := defaultSets()
+	sets.m["geosite-gg"] = fakeSet{domains: []string{"google.com"}}
+	// 开关关:两条带开关的规则都跳过,落到兜底(规则表最后一格就是 fallback)
+	sets.flips = map[string]bool{"obflip-abc": false}
+	d := Decide(context.Background(), view(t, flipRouteJSON), sets, domain("www.google.com"))
+	if idx(d) != -1 || d.Outbound != "" && d.Outbound != "其他" || len(d.Assumed) != 0 {
+		t.Fatalf("开关关着时带开关的规则整条跳过: %+v", d)
+	}
+	// 开关开:第 1 条展平后只剩「站点集 + 端口 8443」→ 缺端口,记前提(不是「命中了」,也不是「规则集判断不了」)
+	sets.flips = map[string]bool{"obflip-abc": true}
+	d = Decide(context.Background(), view(t, flipRouteJSON), sets, domain("www.google.com"))
+	if len(d.Assumed) != 1 || d.Assumed[0].Index != 0 || !reflect.DeepEqual(d.Assumed[0].Needs, []string{NeedPort}) || d.Assumed[0].Outbound != "Google" {
+		t.Fatalf("展平后的前提不对: %+v", d.Assumed)
+	}
+	// 展平:type / mode / rules 和开关自己都去掉,其余条件保持原样
+	r := d.Assumed[0].Rule
+	if _, has := r["rules"]; has {
+		t.Fatalf("展平后不应还带子规则: %v", r)
+	}
+	if _, has := r["type"]; has {
+		t.Fatalf("展平后不应还带 logical 标记: %v", r)
+	}
+	if tags, _ := r["rule_set"].([]any); len(tags) != 1 || tags[0] != "geosite-gg" {
+		t.Fatalf("展平后应只留非开关的规则集: %v", r)
+	}
+	// 第 2 条(同条件 + UDP 443 → 拒绝)展平后 network=udp,和这条 TCP 连接无关:整条跳过,不记前提
+	for _, a := range d.Assumed {
+		if a.Index == 1 {
+			t.Fatalf("只管 UDP 的规则不该进前提: %+v", a)
+		}
+	}
+	if d.MatchError != "" {
+		t.Fatalf("开关集合不该被当成普通规则集去判: %q", d.MatchError)
+	}
+}
+
+// 开关状态不知道(没有接入 / 文件读不出来)时按关着处理,和上游 readFlipState 读不到时一致。
+func TestDecideFlipRuleUnknownStateIsOff(t *testing.T) {
+	sets := defaultSets()
+	sets.m["geosite-gg"] = fakeSet{domains: []string{"google.com"}}
+	d := Decide(context.Background(), view(t, flipRouteJSON), sets, domain("www.google.com"))
+	if len(d.Assumed) != 0 || idx(d) != -1 {
+		t.Fatalf("%+v", d)
+	}
 }

@@ -346,16 +346,19 @@
             :target="target"
           />
           <template
-            v-if="hasResult && !actualError && !ruleView.skipped"
+            v-if="hasResult && !actualError && !ruleView.skipped && (!ruleView.notSeen || mode === 'kernel')"
             #details
           >
-            <p
-              v-if="ruleView.rule"
-              class="text-base-content/50 font-mono text-[11px] break-all"
-            >{{ ruleView.rule }}</p>
-            <p v-else>{{ $t('routeRuleNoIndex') }}</p>
-            <p v-if="ruleView.noDomain">{{ $t('routeRuleNoDomainNote') }}</p>
-            <p>{{ $t('routeRuleDiffBody') }}</p>
+            <template v-if="!ruleView.notSeen">
+              <p
+                v-if="ruleView.rule"
+                class="text-base-content/50 font-mono text-[11px] break-all"
+              >{{ ruleView.rule }}</p>
+              <p v-else>{{ $t('routeRuleNoIndex') }}</p>
+              <p v-if="ruleView.noDomain">{{ $t('routeRuleNoDomainNote') }}</p>
+            </template>
+            <!-- 「不能用右列补齐左列缺失的终端条件」只在内核诊断模式(左列没有终端来源)时成立,上游同此条件 -->
+            <p v-if="mode === 'kernel'">{{ $t('routeRuleDiffBody') }}</p>
           </template>
         </RouteStage>
 
@@ -1239,7 +1242,9 @@ const kernelEntry = computed(() => {
 // 走节点、拿到的是真实 IP:节点按它直接连。这个地址是不是节点位置就近的 CDN,看那次解析是经节点问的还是直连问的
 const exitNodeNote = computed(() => {
   const e = actual.value?.exit
-  if (!e?.viaProxy || fakeIpHop.value) return null
+  // 答案是内核自己发的占位地址(FakeIP)时,出口 IP 是占位地址,不是这条线路解析出来的真实 CDN 地址,
+  // 这里不能按「节点拿到的是 IP」去说(上游 Mn 里同样有 resolve.fakeIp 这一条)
+  if (!e?.viaProxy || actual.value?.resolve?.fakeIp || fakeIpHop.value) return null
   const ip = e.destinationIP || e.connectTo
   if (!ip) return null
   const viaProxyDns = Boolean(actualDecision.value?.viaProxy)
@@ -1456,7 +1461,11 @@ const exitDetails = computed<DetailLine[]>(() => {
     if (x.forward) out.push({ text: t('routeTermExitForwardAddress', { device: x.forward.device, address: x.forward.address || '—' }), mono: true })
     if (exitView.value.forward?.gateway) out.push({ text: t('routeTermExitGateway', { gateway: exitView.value.forward.gateway }), mono: true })
     if (x.challenge === 'cloudflare') out.push({ text: t('routeTestChallengeCloudflare'), warn: true })
-    if (tr.kernel?.seen && tr.kernel.viaProxy && x.connectTo) out.push({ text: t('routeTestExitByIpDirectDns', { ip: x.connectTo }), warn: true })
+    // 内核回了 FakeIP 占位地址时地址不是线路解析出来的,不说「节点拿到的是 IP」(上游同条件:内核 DNS 真解析过)
+    const kd = tr.kernelDns
+    if (tr.kernel?.seen && tr.kernel.viaProxy && x.connectTo && kd?.seen && !kd.fakeIpLocal) {
+      out.push({ text: t(kd.viaProxy ? 'routeTestExitByIp' : 'routeTestExitByIpDirectDns', { ip: x.connectTo }), warn: !kd.viaProxy })
+    }
     return out
   }
   const a = actual.value

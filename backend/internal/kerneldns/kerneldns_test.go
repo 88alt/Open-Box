@@ -58,7 +58,9 @@ func TestAnalyzeExchangedViaUDPServer(t *testing.T) {
 	}
 	m := r.Map()
 	srv := get(t, m, "server").(map[string]any)
-	if get(t, m, "source") != "127.0.0.1:45378" || get(t, m, "ruleIndex") != 0 || get(t, m, "ruleText") != "domain_suffix=up.test" ||
+	// source 只有地址,不带端口:上游 system/dns-trace.mjs 的 hostOf 去掉末尾端口和 IPv6 方括号,
+	// 界面拿它和 DHCP 给终端的地址(纯地址)比、说「这条查询是哪个来源发的」
+	if get(t, m, "source") != "127.0.0.1" || get(t, m, "ruleIndex") != 0 || get(t, m, "ruleText") != "domain_suffix=up.test" ||
 		get(t, m, "action") != "route(up)" || srv["tag"] != "up" || srv["type"] != "udp" || srv["server"] != "127.0.0.1" || srv["port"] != 15353 || srv["detour"] != "d2" ||
 		get(t, m, "result") != "exchanged" || get(t, m, "rcode") != "NOERROR" || get(t, m, "ttl") != 60 || get(t, m, "ms") != 12 ||
 		get(t, m, "outbound") != "d2" || get(t, m, "viaProxy") != false || get(t, m, "fakeIp") != false || get(t, m, "fakeIpLocal") != false || get(t, m, "rewrite") != false {

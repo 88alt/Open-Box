@@ -62,15 +62,6 @@ func (s *Service) describeErr(err error) string {
 	return sitelatency.DescribeError(err, s.timeout())
 }
 
-// tcpAddr 是 TCP 方式在 exit.url 里显示的地址:主机:端口(没指定端口按 443,IPv6 字面量带方括号)。
-func tcpAddr(in Input) string {
-	port := in.Port
-	if port == 0 {
-		port = defaultTCPPort
-	}
-	return net.JoinHostPort(in.Target, strconv.Itoa(port))
-}
-
 // probeTCP 做一次 TCP 探测。connectTo 非空时连这个 IP(含义同 probeHTTP:像终端拿到 DNS 答案后那样),
 // 否则连 in.Target(域名由内核自己解析并路由)。耗时是「连到面板入站 + 内核连上目标」。
 func (s *Service) probeTCP(ctx context.Context, in Input, connectTo string) *probed {

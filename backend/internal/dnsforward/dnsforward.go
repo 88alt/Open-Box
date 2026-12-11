@@ -12,6 +12,7 @@ package dnsforward
 
 import (
 	"context"
+	"net"
 	"os"
 	"regexp"
 	"strings"
@@ -90,7 +91,7 @@ func (s *Service) Describe(ctx context.Context, domain string) *Result {
 	}
 	switch plan {
 	case "all":
-		return &Result{Forward: "kernel", Plan: plan, To: s.KernelAddr}
+		return &Result{Forward: "kernel", Plan: plan, To: kernelAddrText(s.KernelAddr)}
 	case "domains":
 		if s.ForwardConf == nil {
 			return &Result{Forward: "unknown", Plan: plan}
@@ -101,12 +102,26 @@ func (s *Service) Describe(ctx context.Context, domain string) *Result {
 		}
 		forward, suffix, to := ForwardFor(text, domain)
 		if to == "" {
-			to = s.KernelAddr
+			to = kernelAddrText(s.KernelAddr)
 		}
 		return &Result{Forward: forward, Plan: plan, To: to, Suffix: suffix}
 	default:
 		return &Result{Forward: "upstream", Plan: plan}
 	}
+}
+
+// kernelAddrText 把内核 DNS 入站地址写成 dnsmasq 转发清单里的写法(127.0.0.1:7853 → 127.0.0.1#7853):
+// 界面上那句「把它交给内核 DNS {to}」直接照抄清单,和接管文件里那一行对得上(上游 terminal-test.mjs
+// 返回的 to 就是清单里的原文)。
+func kernelAddrText(addr string) string {
+	if addr == "" || strings.Contains(addr, "#") {
+		return addr
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return addr
+	}
+	return host + "#" + port
 }
 
 // serverLineRe 对应上游 `/^server=\/([^/]+)\/(\S+)/`。

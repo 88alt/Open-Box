@@ -1937,6 +1937,23 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	sysresapi.Register(srv.Mux(), sysresapi.Deps{Service: sysresSvc})
 
+	// 内置直连 / 拒绝在配置里的名字(界面显示用):mihomo 的链路里这两个出站固定叫 DIRECT / REJECT,
+	// 而配置里(和 sing-box 那边)用的是用户给的名字(默认「直连」「拒绝」)。读不到时返回空,界面原样显示。
+	builtinNames := func(ctx context.Context) (string, string) {
+		if mihomoCompiler == nil {
+			return "", ""
+		}
+		groups, err := groupsSvc.Groups(ctx)
+		if err != nil {
+			return "", ""
+		}
+		b, err := mihomoCompiler.BuiltinTags(ctx, groups)
+		if err != nil {
+			return "", ""
+		}
+		return b.Direct, b.Block
+	}
+
 	// route-test 判断「DNS 规则是不是旧的」要按档案的站点集认归属(core normalizeRouting 的 activePolicies / fallback)
 	var routePolicies func(ctx context.Context) ([]routetest.Policy, string, error)
 	if mihomoCompiler != nil {
@@ -2022,6 +2039,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 档案 dns.fakeIpRange 还能改掉 v4 段。设备跑 mihomo 时固定按 sing-box 判会把 198.18.x.x 当成别处的池
 		// (2026-11-26 真机:fakeIpLocal 缺失、fakeIpFrom 补不上)。
 		Kernel: func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) },
+		// 链路里的 DIRECT / REJECT 换成配置里的「直连」「拒绝」(界面只该出现后者)
+		Builtin: builtinNames,
 		FakeIPRange: func(ctx context.Context) string {
 			p, err := profileSvc.Get(ctx)
 			if err != nil {
@@ -2084,6 +2103,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return ""
 		},
+		Builtin: builtinNames,
 		FirstLayer: terminaltestapi.NewFirstLayer(func() (map[string]any, error) {
 			return routetest.ReadDeployedConfigForWithGeo(context.Background(), cfg.ConfigDir, cfg.MihomoHome(), kernelOf, mrsDecoder, routetest.GeoSetResolver(geoLib))
 		}, deployedMode, dnsFwd.Plan),
@@ -2237,14 +2257,21 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Proxies: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
 		},
-		// 配置改了、内核还没重启:界面上「规则路由」和「真实路由」对不上是正常的
+		// 内核跑的还是不是当前这份分流设置(上游 api/penetration.mjs 的 routingStale):只比**分流**指纹——
+		// 部署元数据里的 routingHash 和 core 现算的 routingFingerprint(profile.routing)。只改节点 / 分组 /
+		// DNS 重写、分流没动时内核的路由规则仍是当前设置,这时不该说「规则路由和真实路由会对不上」。
+		// 以前这里用的是通用的「待重启」判定(节点、DNS、分流任何一项变了都为真),于是只改了节点也会
+		// 弹出「分流规则改过了,内核还在跑旧配置」。老部署没有这个键时按「没有记录」处理,不判。
 		Stale: func(ctx context.Context) bool {
-			info, err := svcCtl.Status(ctx, cfg.CoreService)
-			if err != nil || !info.Running {
+			deployed, ok := system.ReadRoutingHash(cfg.ConfigDir)
+			if !ok || routingHashNow == nil {
 				return false
 			}
-			p, err := applied.Pending(ctx)
-			return err == nil && p.Pending
+			now, err := routingHashNow(ctx)
+			if err != nil || now == "" {
+				return false
+			}
+			return now != deployed
 		},
 		// 入口这一层:两个内核都从已部署配置 + 档案推算,不再显示「没有部署记录」。
 		FirstLayer: penetrationFirstLayer,

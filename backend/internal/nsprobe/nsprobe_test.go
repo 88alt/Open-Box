@@ -133,7 +133,7 @@ func TestRunMethods(t *testing.T) {
 		{"GET", func(r Result) bool { return r.OK && *r.Status == 403 && r.Challenge == "cloudflare" }},
 		{"head", func(r Result) bool { return r.OK && *r.Status == 403 && r.Method == "HEAD" }},
 		{"TCP", func(r Result) bool {
-			return r.OK && r.Status == nil && r.URL == "127.0.0.1:"+strconv.Itoa(port) && r.ConnectMs != nil
+			return r.OK && r.Status == nil && r.URL == "tcp://127.0.0.1:"+strconv.Itoa(port) && r.ConnectMs != nil
 		}},
 		{"TLS", func(r Result) bool { return r.OK && r.Status == nil && r.MS != nil }},
 	} {

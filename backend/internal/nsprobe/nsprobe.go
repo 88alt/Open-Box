@@ -119,16 +119,13 @@ func (p *prober) run(ctx context.Context, req Request) (Result, error) {
 	if req.TimeoutMs > 0 {
 		timeout = time.Duration(req.TimeoutMs) * time.Millisecond
 	}
+	// Parse 已经按方式补齐端口(TLS 443,其余 IP 目标 80 / 域名 443),这里只留兜底。
 	port := in.Port
 	if port == 0 {
 		port = defaultTCPPort
 	}
 	res := Result{Method: in.Method, Port: port}
-	if in.Method == routetest.MethodTCP {
-		res.URL = net.JoinHostPort(in.Target, strconv.Itoa(port))
-	} else {
-		res.URL = routetest.ProbeURL(in.Target, in.Port)
-	}
+	res.URL = routetest.ProbeURL(in.Target, in.Port, in.Method)
 
 	if _, err := netip.ParseAddr(in.Target); err != nil {
 		// 域名:先像终端那样问 DHCP 给的 DNS
