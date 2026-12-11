@@ -703,3 +703,25 @@ sing-box 下两边都是 `notSeen`,不受影响。
   （档案重写差异）外 `viaProxy` 一致。
 - FakeIP 地址上误报「节点拿到的是 IP…」：main 的 `exitNodeNote` 已带 `resolve.fakeIp` 这个闸
   （与 511 dist 的 `Mn` 同一条件），截图是修复前的。
+
+**5. dnsmasq 转发清单：内核停着部署时不能退回空选择（2026-12-11 晚修，`13030517`）**
+
+真机现象：`.6` 的 baidu「真实路由」右列显示「dnsmasq 把全部查询交给内核 DNS / 内核规则第 N 条命中」，
+`.5`（511）/`.7`（462）都是「LAN DNS / 转发清单里没有它 / 查询没有进内核」。`.5`/`.7` 一致，按上游行为对齐。
+
+- 真因不在「直连不进内核」：两台的入口取证都是 `kernelConn=false`、`route … dev br-lan`、
+  命中 tun 的 `inet4_route_exclude_address_set`，`nativeBypass` 的 `enabled/sets/via` 逐字段相同——
+  baidu 的 TCP 连接都没进内核。进内核的只是 DNS 查询。
+- `.7` 的明文口径：`io(live, snapshot)`——实时选择非空就用实时，否则退回保存的选择快照；`Pr` 把
+  `DIRECT/REJECT` 翻成配置里的内置组名。`system/dns-forward.mjs`：走代理的规则集里出现
+  `domain_keyword` → 整个计划降 `all`，`dnsForwardReason` 写「站点集「X」的规则集「tag」含域名关键词（…）,dnsmasq 展不开」。
+- main 的 `dnsSync` 转发计划在内核停着（部署一开始就停 / 刚升级）时传了**空选择**，于是按档案默认把
+  Microsoft 算成走代理（`.6` 的档案该字段是 proxy，`.5`/`.7` 是 direct），它的 `geosite-microsoft`
+  含 `1drv/onedrive/skydrive` → 整机转发降 `all`。
+- 修复：`dnsSync.Plan` 与 sing-box 装配的 selections 都按 `io(live, snapshot)` 退回快照并翻译内置名。
+  用 `.6` 同一份档案本地跑 core 验证：快照翻译后 expand 11 份（不含 geosite-microsoft）→ `domains`；
+  旧逻辑空选择 expand 12 份 → 关键词 → `all`。修后在「停内核再部署」场景复验：
+  `dnsForward=domains`、`dnsForwardDomains=5686`、`reason=""`，baidu 的模拟终端为
+  `LAN DNS / answeredBy=192.168.2.6 / hijacked=false / forward=upstream / kernelConn=false`，与 `.5` 逐字段一致。
+- 备注：`.6` 与 `.5` 的档案仍有一处不同（Microsoft 站点集默认出口 proxy vs direct），所以部署不能依赖
+  「默认值一样」；按上游「实时选择优先、其次快照」取就与档案差异无关。
