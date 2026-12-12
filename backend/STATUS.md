@@ -42,7 +42,8 @@
 
 - v0.1.462 明文 `panel/server/api/reset.mjs:41-86` 的恢复出厂只做：清整张 KV、按随包默认播种、停内核；**没有删除规则集/缓存目录**。
 - v0.1.511 的 `openbox-panel` 没有可隔离的 `-data-dir`/环境变量，无法在不碰生产数据的前提下实测它清了哪些目录；未对 `.5` 做破坏性恢复出厂。
-- 因此 main 只保留原行为的路径改名（`data/rules` → `data/rulesets`），**没有新增** `geo-cache` 清理；`TestAppFactoryReset` 只校验 `rulesets`、`dns-filter`、`content-filter` 三个目录。该目录清单标为**未实测依据**，不作为“已对齐”结论。
+- **结论：未对齐。** 462 的 `reset.mjs:41-86` + `index.mjs:371` 的 `wipeAll` 只清 KV、重新播种、停内核，**没有删除 rulesets / geo-cache / dns-filter / content-filter 任何目录**；main 当前仍会 `ClearDirs(rulesets, dns-filter, content-filter)`，只是把 `rules` 改名成 `rulesets`，并撤掉了新增的 `geo-cache` 清理。
+- 在拿到 v0.1.511 的实际目录清单前，这一项标为**未对齐/未完成**，不能算“与上游一致”。
 
 ### 面板服务（2026-12-12）
 
