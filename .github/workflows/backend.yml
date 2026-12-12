@@ -34,6 +34,7 @@ concurrency:
 
 jobs:
   test:
+    if: github.repository == 'timeflysoon/Open-Box'
     name: Test
     runs-on: ubuntu-latest
     defaults:
@@ -165,6 +166,7 @@ jobs:
           if-no-files-found: warn
 
   build:
+    if: github.repository == 'timeflysoon/Open-Box'
     name: Build (${{ matrix.arch }})
     needs: test
     runs-on: ubuntu-latest
