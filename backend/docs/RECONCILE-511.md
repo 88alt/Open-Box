@@ -100,10 +100,10 @@
 | off-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`ipv4_only`，28 条，QUIC 0，8443 2） | **一致**：`.5` 23 条排除、28 条、8443 2、QUIC 0，四段全同 |
 | off-q1-c0 | 已取 .6（QUIC 81） | 已取 .6（45 条，8443 0，QUIC 18） | **一致**：`.5` 重部署后 45 条、8443 0、QUIC 18，`inbounds/dns/route/log` 全同 |
 | off-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`ipv4_only`，46 条，QUIC 18，8443 2） | **一致**：`.5` 重新部署后 46 条、8443 2、QUIC 18，`inbounds/dns/route/log` 与 `.6` 全同 |
-| ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | 部分：`.5` 已取，`inbounds/route/log` 同、45 条、QUIC 0；detour `.5=国外`、`.6=拒绝` |
-| ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、47 条、8443 3、QUIC 0；detour 状态不同 |
+| ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | 部分：`.5` 已取，`inbounds/route/log` 同、45 条、QUIC 0；detour `.5=国外`、`.6=拒绝`，未定性 |
+| ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、47 条、8443 3、QUIC 0；detour 未定性 |
 | ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 部分：`.5` 已取，`inbounds/route/log` 同、63 条、QUIC 18；`dns-proxy.detour` `.5=国外`、`.6=拒绝`，属选路快照差异 |
-| ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、65 条、8443 3、QUIC 18；detour 状态不同 |
+| ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、65 条、8443 3、QUIC 18；detour 未定性 |
 | bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | **一致**：`.5` 27 条、8443 0、QUIC 0，detour 国外 |
 | bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **一致**：`.5` 28 条、8443 2、QUIC 0 |
 | bypass-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5` 45 条、8443 0、QUIC 18 |
@@ -130,11 +130,17 @@
 - 已同步 `FakeIPV6`、backend 默认池、routetest、golden 与 `config_tun_exclude_oracle`；core 全量测试通过，backend 的 routetest/entrybypass/singbox 通过。
 - node 其余 3 格（q0c1/q1c0/q1c1）已逐格重取，均与 `.5` 全同。
 
+### ipv4 detour 待核对
+
+- 现象：`.5` 的 `dns-proxy.detour = 国外`，`.6` = `拒绝`；`inbounds/route/log`、规则数、QUIC、8443 全同。
+- 已试：把 `.5` 的 `geo-cache` 与 `data/flip` 同版本复制到 `.6` 后重跑 `ipv4-q0-c0`，detour 仍是 `拒绝`。因此不是 geodata/flip 数据差异。
+- 已恢复 `.6` 的 geo/flip 备份和 `ipv6=false`。下一步查 `routedecide` 与选择快照，不把这条写成“数据差异”。
+
 ## 未核对统计
 
 - 未核对 **0** 条；部分核对 **0** 条。
 - 登记 1 条：R-18 路由级参数绑定/返回体，属非分流静态项。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **12/16 一致**（off 4 + bypass 4 + node 4）；`ipv4` 4 格部分（detour 因两侧规则集数据不同，route/dns 其余同）。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **12/16 一致**（off 4 + bypass 4 + node 4）；`ipv4` 4 格部分（detour 仍未定性，route/inbounds 其余同）。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
