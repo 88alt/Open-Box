@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsdecide"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnssync"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelgen"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
@@ -259,6 +260,11 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 		}
 		return nil, nil, nil, fmt.Errorf("规则集还没准备好,未切换: %s", strings.Join(why, "、"))
 	}
+	// 与部署路径一样,按目标分流给 dns-proxy 写 detour(上游 511 的 applyProxyUpstreamRoutes)。
+	// 切换内核不走 Deployer,所以这里必须自己做一次,否则 dns-proxy 会停在 core 的兜底“其他”。
+	sets := (&dnsdecide.FileSets{SingBox: d.SbxBin, TmpDir: filepath.Dir(d.SingBoxConfig)}).Bind(dnsdecide.SetDefsFromConfig(built.Config))
+	_ = singbox.FixProxyDetour(ctx, built.Config, sets)
+	built.InvalidateRaw() // 否则 JSON() 仍返回 core 的原始字节,detour 改动静默丢失
 	data, err := built.JSON()
 	if err != nil {
 		return nil, nil, nil, err

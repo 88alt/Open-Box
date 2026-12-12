@@ -68,3 +68,27 @@ func TestFixProxyDetour(t *testing.T) {
 		t.Fatalf("final=直连 时应删 detour,得到 %v", d)
 	}
 }
+
+// 切换内核时生成器给的是 []map[string]any(没有 JSON 往返),detour 也必须能改到。
+func TestFixProxyDetourTypedServers(t *testing.T) {
+	cfg := map[string]any{
+		"outbounds": []map[string]any{
+			{"type": "direct", "tag": "直连"},
+			{"type": "selector", "tag": "国外"},
+		},
+		"route": map[string]any{
+			"final": "其他",
+			"rules": []map[string]any{
+				{"ip_cidr": []string{"1.1.1.0/24"}, "outbound": "国外"},
+			},
+		},
+		"dns": map[string]any{"servers": []map[string]any{
+			{"type": "tcp", "tag": "dns-proxy", "server": "1.1.1.1", "detour": "其他"},
+		}},
+	}
+	FixProxyDetour(context.Background(), cfg, noSets{})
+	s := cfg["dns"].(map[string]any)["servers"].([]any)[0].(map[string]any)
+	if s["detour"] != "国外" {
+		t.Fatalf("detour = %v, want 国外", s["detour"])
+	}
+}

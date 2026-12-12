@@ -17,7 +17,10 @@
     "first_seen_at": "2026-12-10T06:40:31Z"
   },
   "geodata": {
-    "ref": "c23902cd520da6af2ae0a4edb8e9ae19e1058a21",
-    "commit": "c23902cd520da6af2ae0a4edb8e9ae19e1058a21"
+    "ref": "da831ff5626d7659b9eed3b94226ced6b0eb1ee7",
+    "commit": "da831ff5626d7659b9eed3b94226ced6b0eb1ee7",
+    "branch": "sing",
+    "geosite": 2039,
+    "geoip": 260
   }
 }
