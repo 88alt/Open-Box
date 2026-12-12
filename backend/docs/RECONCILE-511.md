@@ -104,16 +104,16 @@
 | ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、47 条、8443 3、QUIC 0；detour 状态不同 |
 | ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 部分：`.5` 已取，`inbounds/route/log` 同、63 条、QUIC 18；`dns-proxy.detour` `.5=国外`、`.6=拒绝`，属选路快照差异 |
 | ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、65 条、8443 3、QUIC 18；detour 状态不同 |
-| bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
-| bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | 未做：`.5` 未切同一档案 |
-| bypass-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，45 条规则） | 未做：`.5` 未切同一档案 |
-| bypass-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`prefer_ipv4`，46 条，QUIC 18，8443 2） | 未做：`.5` 未切同一档案 |
-| node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
-| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | 未做：`.5` 未切同一档案 |
-| node-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条规则） | 未做：`.5` 未切同一档案 |
-| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | 未做：`.5` 未切同一档案 |
+| bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | **一致**：`.5` 27 条、8443 0、QUIC 0，detour 国外 |
+| bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **一致**：`.5` 28 条、8443 2、QUIC 0 |
+| bypass-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5` 45 条、8443 0、QUIC 18 |
+| bypass-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **一致**：`.5` 46 条、8443 2、QUIC 18 |
+| node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | **不一致**：`.5` 27 条/QUIC 0，但 fakeip v6 `.5=2001:2::/49`、`.6=fc00::/18` |
+| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **不一致**：`.5` 28 条/8443 2/QUIC 0，fakeip v6 不同 |
+| node-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，45 条，QUIC 18） | **不一致**：`.5` 45 条/QUIC 18，fakeip v6 不同 |
+| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **不一致**：`.5` 46 条/8443 2/QUIC 18，fakeip v6 不同 |
 
-说明：`off-q1-c0` 只是 `.6` 当前档案的切换与产物对照；`.5` 当前还开着自定义 8443，档案不同，不能算这一格的 511 同档案验收。其余 15 格未做，不写“已完成”。
+说明：`off-q1-c0`、`off-q1-c1`、`off-q0-c0` 已完成 511 同档案验收；bypass 四格也已完成。`ipv4` 只差 detour 选路快照。`node` 四格暴露出 fakeip v6 真实差异。
 
 补充（`off-q1-c1` 同档案验收，已完成）：
 
@@ -123,10 +123,16 @@
 - `.5` 新产物：46 条、8443 2 条、QUIC 18；与 `.6` 的 `inbounds`、`dns`、`route`、`log` **完全相同**。`.6` 多出的两条确实是 8443 的 bypass 排除端口和 `{"outbound":"所有-手动","port":[8443]}`，`.5` 重部署后同样生成。
 - 结论：`off-q1-c1` **完成 511 同档案验收，一致**。
 
+### node 模式 fakeip v6 待核对
+
+- `.5` 的 sing-box `dns-fakeip.inet6_range = 2001:2::/49`；main/462 用 `fc00::/18`。这是真实 511 行为差异，不是状态。
+- 尝试把 `FakeIPV6` 改成 `2001:2::/49` 后，DNS fakeip 段能对上，但 main 的 TUN `route_exclude_address` 生成 339 条，`.5` 只有 263 条；golden/`config_tun_exclude_oracle` 也随之红。说明不能只改常量，还要先对齐 511 的 TUN 排除段生成规则。
+- 该试验已回退，未提交半成品；node 四格暂标“不一致”，下一步先修 TUN 排除段，再改 fakeip 常量。
+
 ## 未核对统计
 
 - 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **3/16** 一致（`off-q1-c0`、`off-q1-c1`、`off-q0-c0`）；`ipv4` 四格已取但 `dns-proxy.detour` 选路快照不同，标部分；其余 **9 格未做**。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **7/16 一致**（off 3 格 + bypass 4 格）；`ipv4` 4 格部分（detour 选路快照）；`node` 4 格**不一致**（fakeip v6：`.5=2001:2::/49`、`.6=fc00::/18`）；`off-q0-c1` 未做。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
