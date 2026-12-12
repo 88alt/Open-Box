@@ -25,16 +25,28 @@
 
 ### QUIC 对齐（2026-12-12，已关闭）
 
-- **v0.1.462 证据**：`ref-v0.1.462/engine/routing.mjs:195-223`（`QUIC_MATCH={udp,443}`、`canQuic` 跳过自带 port/port_range/network 的规则、`noDomain` 守卫、flip 开关、兜底 `:343`）；`ref-v0.1.462/engine/config.mjs:180-181`（`rejectQuicFor = profile.rejectQuic === true ? isProxyOutbound : null`）；`ref-v0.1.462/engine/dns.mjs:136-138`（IPv6 分层）。
+- **v0.1.462 证据**：`$OPENBOX_REF_462/engine/routing.mjs:195-223`（`QUIC_MATCH={udp,443}`、`canQuic` 跳过自带 port/port_range/network 的规则、`noDomain` 守卫、flip 开关、兜底 `:343`）；`$OPENBOX_REF_462/engine/config.mjs:180-181`（`rejectQuicFor = profile.rejectQuic === true ? isProxyOutbound : null`）；`$OPENBOX_REF_462/engine/dns.mjs:136-138`（IPv6 分层）。
 - **v0.1.511 实测**：
   - 设备状态：mihomo/sing-box 规则比对时，`.5`(192.168.2.5) 与 `.6`(192.168.2.6) 都是 `ipv6=false`、`rejectQuic` 开/关各一次、自定义分流关闭；自定义端口/v6 对照时两台都是 `ipv6=true`、`ipv6Proxy=ipv4`。
   - mihomo `rejectQuic=true`：`.5`/`.6` 各 **81 条** QUIC 拒绝，逐条相同；`false`：各 **0 条**。
   - sing-box `rejectQuic=true`：`.5`/`.6` 各 **18 条** logical reject，逐条相同；`false`：各 **0 条**。
   - 853：两端开/关均 **0 条**；v0.1.462 也只处理 UDP/443 → **上游既有行为，不是未对齐**，列入最终差异清单。
   - 真实 QUIC（quic-go HTTP/3，虚拟终端）：`.5` mihomo 开=`timeout`、关=`200`；`.6` mihomo 开=`timeout`、关=`200`；`.6` sing-box 开=`timeout`、关=`204`。
-- **DNS 泄露**：`.5`/`.6` 同查 `www.google.com TXT`，均为 `rule-set:geosite-google → tcp://1.1.1.1:53 → viaProxy:true → 国外/所有-手动/美国05`（NOERROR）；直连域名 `www.baidu.com` A 返回真实 `223.109.82.16`，配置 `geosite-cn → udp://223.5.5.5`（未单独抓 trace，记为部分证据）。
+- **DNS 泄露**：`.5`/`.6` 同查 `www.google.com TXT`，均为 `rule-set:geosite-google → tcp://1.1.1.1:53 → viaProxy:true → 国外/所有-手动/美国05`（NOERROR）。
+  直连域名同查 `q9z2.baidu.com TXT`（内核 DNS `:7853`），`.5`/`.6` 均为 `rule-set:geosite-cn → udp://223.5.5.5:53`（NXDOMAIN）；trace 没有 `viaProxy` 字段（只有 true 才写），即不经代理，与 511 一致。
 - **比对**：QUIC 规则、真实握手、DNS 泄露三项一致；v0.1.462 与 v0.1.511 在 QUIC 上无差异；853 为两者共同缺口。
-- **设备状态交接**：按用户 2026-12-12 指示，收尾不再改路由器；`.6` 保持 `ipv6=true`/`ipv4`，`.5` 保持 `ipv6=false`，两台均 mihomo。临时 QUIC 客户端在 `/tmp/quicprobe`，netns `qtest` 已拆除。
+- **CI**：`28109f6c` 的 Backend `Test`、`Build (amd64)`、`Build (arm64)` 均 **success**；`7b859238` 没有独立 run（同一次 push 只跑 head），它已包含在 `28109f6c` 里，由后者覆盖。
+- **设备状态交接**：旁路由收尾还原为 `ipv6=false`；`.6` 现在 `ipv6=false`、mode `node`、`rejectQuic=true`、mihomo；`.5` 同样 `ipv6=false`、mode `node`、`rejectQuic=true`、mihomo。临时 QUIC 客户端在 `/tmp/quicprobe`，netns `qtest` 已拆除。
+
+### 恢复出厂目录（2026-12-12，未实测依据）
+
+- v0.1.462 明文 `panel/server/api/reset.mjs:41-86` 的恢复出厂只做：清整张 KV、按随包默认播种、停内核；**没有删除规则集/缓存目录**。
+- v0.1.511 的 `openbox-panel` 没有可隔离的 `-data-dir`/环境变量，无法在不碰生产数据的前提下实测它清了哪些目录；未对 `.5` 做破坏性恢复出厂。
+- 因此 main 只保留原行为的路径改名（`data/rules` → `data/rulesets`），**没有新增** `geo-cache` 清理；`TestAppFactoryReset` 只校验 `rulesets`、`dns-filter`、`content-filter` 三个目录。该目录清单标为**未实测依据**，不作为“已对齐”结论。
+
+### 面板服务（2026-12-12）
+
+- `.5`：`/etc/init.d/openbox-panel enabled` 退出码 0，进程 `openbox-panel serve` 在跑；`http://127.0.0.1:3036/` 返回 200，浏览器打开标题 `Open-Box`，跳转 `#/login` 显示“密码登录”。
 
 ## 待办(按顺序做)
 
