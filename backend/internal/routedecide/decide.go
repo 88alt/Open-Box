@@ -475,7 +475,20 @@ func (e *evalCtx) evalRule(rule map[string]any) tri {
 	} else {
 		res = e.evalDefault(rule)
 	}
-	if inv, _ := rule["invert"].(bool); inv {
+	// 扁平化的 noDomain 守卫(domain_regex + invert 同时带 ip_cidr / ip_version / rule_set):
+	// 462/511 的 penetration.mjs 不会把整条规则翻转,否则 IPv4 目标会先因 ip_version:6 判 miss,
+	// 再被 invert 翻成 hit,误命中 v6 reject。普通逻辑/端口规则的 invert 仍然保留。
+	inv, _ := rule["invert"].(bool)
+	if inv {
+		_, hasRegex := rule["domain_regex"]
+		_, hasIP := rule["ip_cidr"]
+		_, hasVer := rule["ip_version"]
+		_, hasSet := rule["rule_set"]
+		if hasRegex && (hasIP || hasVer || hasSet) {
+			inv = false
+		}
+	}
+	if inv {
 		switch res {
 		case yes:
 			return no

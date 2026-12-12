@@ -513,3 +513,25 @@ func TestDecideFlipRuleUnknownStateIsOff(t *testing.T) {
 		t.Fatalf("%+v", d)
 	}
 }
+
+// 扁平化的 noDomain 守卫 + ip_version:6 不能把 IPv4 目标翻成命中(否则 v6 reject 会误伤 1.1.1.1)。
+func TestFlattenedNoDomainGuardKeepsIPv4Out(t *testing.T) {
+	cfg := map[string]any{
+		"outbounds": []any{map[string]any{"tag": "其他", "type": "selector"}},
+		"route": map[string]any{
+			"final": "其他",
+			"rules": []any{map[string]any{
+				"action": "reject", "domain_regex": []any{"^[^:]*[a-z][^:]*$"}, "invert": true,
+				"ip_cidr": []any{"142.251.215.0/24", "74.125.250.129/24"}, "ip_version": float64(6),
+			}},
+		},
+	}
+	v, err := FromConfig(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := Decide(context.Background(), v, defaultSets(), Target{IP: netip.MustParseAddr("1.1.1.1")})
+	if d.Index != nil || d.Action == "reject" {
+		t.Fatalf("IPv4 目标不该命中 v6 reject: %+v", d)
+	}
+}

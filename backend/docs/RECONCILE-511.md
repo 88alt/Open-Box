@@ -100,10 +100,10 @@
 | off-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`ipv4_only`，28 条，QUIC 0，8443 2） | **一致**：`.5` 23 条排除、28 条、8443 2、QUIC 0，四段全同 |
 | off-q1-c0 | 已取 .6（QUIC 81） | 已取 .6（45 条，8443 0，QUIC 18） | **一致**：`.5` 重部署后 45 条、8443 0、QUIC 18，`inbounds/dns/route/log` 全同 |
 | off-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`ipv4_only`，46 条，QUIC 18，8443 2） | **一致**：`.5` 重新部署后 46 条、8443 2、QUIC 18，`inbounds/dns/route/log` 与 `.6` 全同 |
-| ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | 部分：`.5` 已取，`inbounds/route/log` 同、45 条、QUIC 0；detour `.5=国外`、`.6=拒绝`，未定性 |
-| ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、47 条、8443 3、QUIC 0；detour 未定性 |
-| ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 部分：`.5` 已取，`inbounds/route/log` 同、63 条、QUIC 18；`dns-proxy.detour` `.5=国外`、`.6=拒绝`，属选路快照差异 |
-| ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | 部分：`.5` 已取，`inbounds/route/log` 同、65 条、8443 3、QUIC 18；detour 未定性 |
+| ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | **一致**：`.5/.6` 均 45 条、QUIC 0、detour 国外，四段全同 |
+| ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | **一致**：`.5/.6` 均 47 条、8443 3、QUIC 0、detour 国外 |
+| ipv4-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，63 条，QUIC 18） | **一致**：`.5/.6` 均 63 条、QUIC 18、detour 国外 |
+| ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | **一致**：`.5/.6` 均 65 条、8443 3、QUIC 18、detour 国外 |
 | bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | **一致**：`.5` 27 条、8443 0、QUIC 0，detour 国外 |
 | bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **一致**：`.5` 28 条、8443 2、QUIC 0 |
 | bypass-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5` 45 条、8443 0、QUIC 18 |
@@ -130,17 +130,17 @@
 - 已同步 `FakeIPV6`、backend 默认池、routetest、golden 与 `config_tun_exclude_oracle`；core 全量测试通过，backend 的 routetest/entrybypass/singbox 通过。
 - node 其余 3 格（q0c1/q1c0/q1c1）已逐格重取，均与 `.5` 全同。
 
-### ipv4 detour 待核对
+### ipv4 detour（已修复，四格已验证）
 
-- 现象：`.5` 的 `dns-proxy.detour = 国外`，`.6` = `拒绝`；`inbounds/route/log`、规则数、QUIC、8443 全同。
-- 已试：把 `.5` 的 `geo-cache` 与 `data/flip` 同版本复制到 `.6` 后重跑 `ipv4-q0-c0`，detour 仍是 `拒绝`。因此不是 geodata/flip 数据差异。
-- 已恢复 `.6` 的 geo/flip 备份和 `ipv6=false`。下一步查 `routedecide` 与选择快照，不把这条写成“数据差异”。
+- 根因：`routedecide.evalRule` 把 `invert` 当成整条规则取反；扁平化的 noDomain 守卫带 `domain_regex + invert + ip_version:6`，IPv4 目标先因 `ip_version:6` 判 miss，再被 invert 翻成 hit，误命中 v6 reject。
+- 462 的 `api/penetration.mjs:evaluateRuleGroups` 不处理整条规则 invert；main 按 511 行为改为：仅当 `invert` 与 `domain_regex`、且同时带 `ip_cidr/ip_version/rule_set` 时忽略整条翻转，普通逻辑/端口 invert 保留。
+- 新增回归 `TestFlattenedNoDomainGuardKeepsIPv4Out`；`.6` 的 ipv4 四格 detour 均从“拒绝”回到“国外”，`dns/route/inbounds` 与 `.5` 全同。
 
 ## 未核对统计
 
 - 未核对 **0** 条；部分核对 **0** 条。
 - 登记 1 条：R-18 路由级参数绑定/返回体，属非分流静态项。
-- R-20：`.6` 两侧 16/16 已取；`.5` 同档案 16 格全部有结论——**12 一致**（off 4 + bypass 4 + node 4），**4 格部分**（ipv4 仅 detour 未定性，route/inbounds/规则数/QUIC/8443 同）。
+- R-20：`.6` 两侧 16/16 已取；`.5` 同档案 **16/16 一致**（off 4 + bypass 4 + node 4 + ipv4 4）。
 - 待定性 1 项：ipv4 的 `dns-proxy.detour`（`.5=国外`、`.6=拒绝`）；已排除 geo-cache/flip 数据差异，下一步查 routedecide/选择快照。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
