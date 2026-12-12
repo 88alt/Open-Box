@@ -44,7 +44,7 @@ type FS interface {
 // 与上游逐字一致。
 const (
 	DefaultFakeIPv4Pool = "198.19.0.0/16"
-	DefaultFakeIPv6Pool = "fc00::/18"
+	DefaultFakeIPv6Pool = "2001:2::/49"
 )
 
 // DefaultFakeIPPools 是上游的固定池,给「没传池子」的调用方兜底。

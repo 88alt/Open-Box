@@ -24,7 +24,7 @@ func TestBuildDeductsGivenFakeIPPools(t *testing.T) {
 		"geoip-private": {CIDRs: []string{"10.0.0.0/8", "198.20.0.0/15"}, DomainKeys: []string{}, OtherKeys: []string{}},
 	}
 	// 这台设备的池是 198.20.0.0/15(档案 dns.fakeIpRange 改过),不是上游的 198.19.0.0/16
-	res := Build(context.Background(), &plan, Deps{Shape: fakeShape(shapes), FakeIPPools: []string{"198.20.0.0/15", "fc00::/18"}})
+	res := Build(context.Background(), &plan, Deps{Shape: fakeShape(shapes), FakeIPPools: []string{"198.20.0.0/15", "2001:2::/49"}})
 	if !res.Enabled {
 		t.Fatalf("应当放行: %+v", res.Checked)
 	}

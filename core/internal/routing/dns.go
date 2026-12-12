@@ -25,7 +25,7 @@ import (
 
 const (
 	FakeIPV4  = "198.19.0.0/16"
-	FakeIPV6  = "fc00::/18"
+	FakeIPV6  = "2001:2::/49"
 	fakeIPTag = "dns-fakeip"
 
 	// ForeignFakeIPV4 / ForeignFakeIPV6 是「另一个内核」的假 IP 池(mihomo 的 198.18.0.0/16 与 2001:2:0:8000::/49)。

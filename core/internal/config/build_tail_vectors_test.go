@@ -22,7 +22,7 @@ import (
 //     换成 obflip-byp-<tag> 在后),否则按 bypassPlan 算;关着或没有集合就没有 route_exclude_address_set;
 //   - 装配:顶层键 dns / experimental / inbounds / log / outbounds / route(有 wireguard 才加 endpoints);log 为 warn;clash_api 监听 127.0.0.1:9095,
 //     档案里写了 clashApiSecret(哪怕是空串)才带 secret;cache_file 开着,路径取 cacheFilePath(缺省 /opt/open-box/data/cache.db);
-//     FakeIP 开着时路径后面接 .fakeip-198_19_0_0_16_fc00___18 并且 store_fakeip 为 true,同时 selector 的 default 改成档案里记着的选择
+//     FakeIP 开着时路径后面接 .fakeip-198_19_0_0_16_2001_2___49 并且 store_fakeip 为 true,同时 selector 的 default 改成档案里记着的选择
 //     (只对 selector、选择在成员里的才改);
 //   - 终端分流的接线:出口认的是出站和 endpoint 的全部 tag;按 IP 的终端用 clientBindings 扩展出 IPv6 /128;有共享网络入站时按来源认终端的规则
 //     (路由和 DNS 两处)带「入站不是共享网络」的条件。
@@ -327,7 +327,7 @@ func TestBuildTailAssembly(t *testing.T) {
 	// FakeIP 开着(dns.split 不是假且 fakeIpForProxy 严格为 true):路径接池后缀、store_fakeip 为 true
 	const fakeProfile = `{"dns":{"fakeIpForProxy":true}}`
 	cf := bhCfg(tl(t, fakeProfile, `,"cacheFilePath":"/tmp/c.db"`))["experimental"].(map[string]any)["cache_file"]
-	if got := bhJSON(t, cf); got != `{"enabled":true,"path":"/tmp/c.db.fakeip-198_19_0_0_16_fc00___18","store_fakeip":true}` {
+	if got := bhJSON(t, cf); got != `{"enabled":true,"path":"/tmp/c.db.fakeip-198_19_0_0_16_2001_2___49","store_fakeip":true}` {
 		t.Errorf("FakeIP 缓存: %s", got)
 	}
 	// 没满足条件的写法都不开

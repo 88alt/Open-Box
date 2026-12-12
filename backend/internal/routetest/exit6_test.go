@@ -120,7 +120,7 @@ func TestExit6NotApplicable(t *testing.T) {
 	}
 	run("档案没开 IPv6", base(v6DNS(t, "2001:db8::1"), nil), Input{Target: "example.com"})
 	run("没有 AAAA 记录", base(v6DNS(t), ipv6On), Input{Target: "example.com"})
-	run("第一个就是 fake-ip", base(v6DNS(t, "fc00::1", "2001:db8::1"), ipv6On), Input{Target: "example.com"})
+	run("第一个就是 fake-ip", base(v6DNS(t, "2001:2::1", "2001:db8::1"), ipv6On), Input{Target: "example.com"})
 	run("IP 目标", base(v6DNS(t, "2001:db8::1"), ipv6On), Input{Target: "127.0.0.1"})
 	servfail := newFakeDNS(t, false, func(req []byte, _ bool) []byte {
 		if qtypeOf(req) == qtypeAAAA {
@@ -201,8 +201,8 @@ func TestFirstV6(t *testing.T) {
 		{"取第一个", r("2001:db8::1", "2001:db8::2"), "2001:db8::1"},
 		{"跳过写不对的和 v4", r("bad", "1.2.3.4", "2001:db8::3"), "2001:db8::3"},
 		{"跳过 v4 映射", r("::ffff:1.2.3.4", "2001:db8::4"), "2001:db8::4"},
-		{"第一个有效的是 fake-ip 就整组不测", r("fc00::5", "2001:db8::6"), ""},
-		{"fake-ip 在后面不影响", r("2001:db8::7", "fc00::8"), "2001:db8::7"},
+		{"第一个有效的是 fake-ip 就整组不测", r("2001:2::5", "2001:db8::6"), ""},
+		{"fake-ip 在后面不影响", r("2001:db8::7", "2001:2::8"), "2001:db8::7"},
 	}
 	for _, c := range cases {
 		got, ok := firstV6(c.in)

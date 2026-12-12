@@ -102,14 +102,14 @@ func TestEntryNftFromProfileExcludesFakeIPPool(t *testing.T) {
 	profile := map[string]any{"bypassPorts": "443"}
 	out, err := BuildEntryNftFromProfile(singbox.EntryNftRequest{
 		Profile: profile, Config: tunCfg(true), LANIfaces: []string{"br-lan"},
-		FakeIPPools: []string{"198.19.0.0/16", "fc00::/18"},
+		FakeIPPools: []string{"198.19.0.0/16", "2001:2::/49"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
 		"meta nfproto ipv4 ip daddr != { 198.19.0.0/16 }",
-		"meta nfproto ipv6 ip6 daddr != { fc00::/18 }",
+		"meta nfproto ipv6 ip6 daddr != { 2001:2::/49 }",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("端口放行没排除 FakeIP 池,缺 %q:/n%s", want, out)

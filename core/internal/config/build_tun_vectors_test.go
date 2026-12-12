@@ -15,7 +15,7 @@ import (
 //   - auto_redirect = profile.tun 为真值、tun.autoRedirect 真值、DNS 模式不是 "off"(缺省模式是 hijack);开着时 dns_mode = hijack,
 //     dns_address = tun 对端(v6 进内核时再加 v6 对端),没开时 dns_mode = disabled 且没有 dns_address;
 //   - route_exclude_address = 私网 / 链路本地 / 组播这几段(v6 进内核再加 fc00::/7、fe80::/10、ff00::/8)减去「洞」:
-//     洞默认是 tun 自己的两个网段;auto_redirect 且模式是 hijack 时再加 localSubnets;开着 FakeIP 且 ipv6Proxy 是 node(含缺省)时再加 fc00::/18;
+//     洞默认是 tun 自己的两个网段;auto_redirect 且模式是 hijack 时再加 localSubnets;开着 FakeIP 且 ipv6Proxy 是 node(含缺省)时再加 2001:2::/49;
 //     自定义分流(routing.custom 启用)里类型 ipCidr、值是合法网段、目标是已有的非内置出站、且与排除段重叠的行,
 //     把「该网段减去受保护网段(localSubnets、tun 网段、127/8、169.254/16、::1/128、fe80::/10)」的剩余也加进洞;
 //     auto_redirect 时再挖掉地址空间最后一个地址(255.255.255.255/32 与 v6 全 1 的 /128);
@@ -320,7 +320,7 @@ func TestBuildTunHoles(t *testing.T) {
 	if got := tunExclude(t, tunBuild(t, `,"routing":{"custom":{"enabled":true,"rules":[{"type":"domainSuffix","value":"10.1.0.0/16","outbound":"S"}]}}`, "")); !sameList(got, o["v4"]) {
 		t.Errorf("非 ipCidr 行不该挖洞,条数 %d", len(got))
 	}
-	// FakeIP:ipv6 进内核且 ipv6Proxy 是 node(含缺省)时再挖 fc00::/18;别的情形不挖
+	// FakeIP:ipv6 进内核且 ipv6Proxy 是 node(含缺省)时再挖 2001:2::/49;别的情形不挖
 	fake := `,"dns":{"fakeIpForProxy":true}`
 	build2 := func(extra string) []string {
 		a := sk("A", "s1.example.com", 1)
@@ -336,7 +336,7 @@ func TestBuildTunHoles(t *testing.T) {
 	}
 	for name, extra := range map[string]string{"ipv6Proxy=ipv4": `,"ipv6":true,"ipv6Proxy":"ipv4"`} {
 		if got := build2(extra); !sameList(got, o["v46"]) {
-			t.Errorf("FakeIP + %s 不该挖 fc00::/18,条数 %d", name, len(got))
+			t.Errorf("FakeIP + %s 不该挖 2001:2::/49,条数 %d", name, len(got))
 		}
 	}
 	if got := build2(``); !sameList(got, o["v4"]) {
@@ -347,7 +347,7 @@ func TestBuildTunHoles(t *testing.T) {
 	for _, d := range []string{`{"split":false,"fakeIpForProxy":true}`, `{"fakeIpForProxy":"true"}`, `{"fakeIpForProxy":1}`, `{}`} {
 		res := bhMust(t, `{"nodes":[`+a+`],"profile":{"dns":`+d+`,"ipv6":true}}`)
 		if got := tunExclude(t, tunOf(t, res)); !sameList(got, o["v46"]) {
-			t.Errorf("dns=%s 不该挖 fc00::/18,条数 %d", d, len(got))
+			t.Errorf("dns=%s 不该挖 2001:2::/49,条数 %d", d, len(got))
 		}
 	}
 }

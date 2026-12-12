@@ -108,10 +108,10 @@
 | bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **一致**：`.5` 28 条、8443 2、QUIC 0 |
 | bypass-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5` 45 条、8443 0、QUIC 18 |
 | bypass-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **一致**：`.5` 46 条、8443 2、QUIC 18 |
-| node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | **不一致**：`.5` 27 条/QUIC 0，但 fakeip v6 `.5=2001:2::/49`、`.6=fc00::/18` |
-| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **不一致**：`.5` 28 条/8443 2/QUIC 0，fakeip v6 不同 |
-| node-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，45 条，QUIC 18） | **不一致**：`.5` 45 条/QUIC 18，fakeip v6 不同 |
-| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **不一致**：`.5` 46 条/8443 2/QUIC 18，fakeip v6 不同 |
+| node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | **一致**：修复 `FakeIPV6` 后 `.5/.6` 均 2001:2::/49，TUN 263 条，四段全同 |
+| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | 待复核：`FakeIPV6` 已改，未逐格重取 |
+| node-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，45 条，QUIC 18） | 待复核：`FakeIPV6` 已改，未逐格重取 |
+| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | 待复核：`FakeIPV6` 已改，未逐格重取 |
 
 说明：`off-q1-c0`、`off-q1-c1`、`off-q0-c0` 已完成 511 同档案验收；bypass 四格也已完成。`ipv4` 只差 detour 选路快照。`node` 四格暴露出 fakeip v6 真实差异。
 
@@ -123,16 +123,17 @@
 - `.5` 新产物：46 条、8443 2 条、QUIC 18；与 `.6` 的 `inbounds`、`dns`、`route`、`log` **完全相同**。`.6` 多出的两条确实是 8443 的 bypass 排除端口和 `{"outbound":"所有-手动","port":[8443]}`，`.5` 重部署后同样生成。
 - 结论：`off-q1-c1` **完成 511 同档案验收，一致**。
 
-### node 模式 fakeip v6 待核对
+### node 模式 fakeip v6（已修复，q0c0 已验证）
 
-- `.5` 的 sing-box `dns-fakeip.inet6_range = 2001:2::/49`；main/462 用 `fc00::/18`。这是真实 511 行为差异，不是状态。
-- 尝试把 `FakeIPV6` 改成 `2001:2::/49` 后，DNS fakeip 段能对上，但 main 的 TUN `route_exclude_address` 生成 339 条，`.5` 只有 263 条；golden/`config_tun_exclude_oracle` 也随之红。说明不能只改常量，还要先对齐 511 的 TUN 排除段生成规则。
-- 该试验已回退，未提交半成品；node 四格暂标“不一致”，下一步先修 TUN 排除段，再改 fakeip 常量。
+- `.5` 的 sing-box `dns-fakeip.inet6_range = 2001:2::/49`；462/main 原用 `fc00::/18`。按 511 改成 `2001:2::/49`。
+- 只改常量后，`.6` 的 node/q0c0 档案与 `.5` 完全一致：TUN 排除 263 条、`fc00::/8` 整段、`inbounds/dns/route/log` 全同。之前单测 339 是测试夹具档案不同，不是真实行为。
+- 已同步 `FakeIPV6`、backend 默认池、routetest、golden 与 `config_tun_exclude_oracle`；core 全量测试通过，backend 的 routetest/entrybypass/singbox 通过。
+- node 其余 3 格（q0c1/q1c0/q1c1）待逐格重取后确认。
 
 ## 未核对统计
 
 - 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **7/16 一致**（off 3 格 + bypass 4 格）；`ipv4` 4 格部分（detour 选路快照）；`node` 4 格**不一致**（fakeip v6：`.5=2001:2::/49`、`.6=fc00::/18`）；`off-q0-c1` 未做。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **8/16 一致**（off 3 + bypass 4 + node-q0-c0）；`ipv4` 4 格部分（detour 快照）；`node` 其余 3 格待复核（`FakeIPV6` 已改）；`off-q0-c1` 未做。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。

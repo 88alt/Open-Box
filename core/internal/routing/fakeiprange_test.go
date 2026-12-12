@@ -44,7 +44,7 @@ func TestFakeIPRange(t *testing.T) {
 func TestFakeIPCachePathFollowsRange(t *testing.T) {
 	// 缓存文件按「此刻生效的池子」隔离:换了网段就不复用旧池的缓存。
 	custom := obj{"dns": obj{"fakeIpRange": "198.20.0.0/16"}}
-	if got, want := FakeIPCachePath("/data/c.db", custom), "/data/c.db.fakeip-198_20_0_0_16_fc00___18"; got != want {
+	if got, want := FakeIPCachePath("/data/c.db", custom), "/data/c.db.fakeip-198_20_0_0_16_2001_2___49"; got != want {
 		t.Errorf("自定义池的缓存路径 = %q,想要 %q", got, want)
 	}
 	// 写坏的值退回缺省池,路径与没有这个键时一致。

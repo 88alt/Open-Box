@@ -160,13 +160,13 @@ func TestResolveAnswersTTLAndStatus(t *testing.T) {
 func TestResolveIPv6AndFakeIP(t *testing.T) {
 	f := newFakeDNS(t, false, func(req []byte, _ bool) []byte {
 		if qtypeOf(req) == qtypeAAAA {
-			return reply(req, 0, false, a6("fc00::1234", 1))
+			return reply(req, 0, false, a6("2001:2::1234", 1))
 		}
 		return reply(req, 0, false, a4("198.19.0.7", 1))
 	})
 	s := &Service{DNSAddr: f.addr, Timeout: 2 * time.Second}
 	r := s.resolve(context.Background(), "example.com", true)
-	if !r.OK || r.OK6 == nil || !*r.OK6 || len(r.Answers6) != 1 || r.Answers6[0] != "fc00::1234" {
+	if !r.OK || r.OK6 == nil || !*r.OK6 || len(r.Answers6) != 1 || r.Answers6[0] != "2001:2::1234" {
 		t.Fatalf("%+v", r)
 	}
 	if !r.FakeIP || !r.FakeIPLocal {
@@ -175,7 +175,7 @@ func TestResolveIPv6AndFakeIP(t *testing.T) {
 	// 只有 AAAA 在池里也算
 	f2 := newFakeDNS(t, false, func(req []byte, _ bool) []byte {
 		if qtypeOf(req) == qtypeAAAA {
-			return reply(req, 0, false, a6("fc00::1", 1))
+			return reply(req, 0, false, a6("2001:2::1", 1))
 		}
 		return reply(req, 0, false, a4("1.2.3.4", 1))
 	})

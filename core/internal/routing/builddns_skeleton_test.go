@@ -67,7 +67,7 @@ var (
 	skProxy      = obj{"type": "tcp", "tag": "dns-proxy", "server": "1.1.1.1", "detour": "其他"}
 	skFbProxy    = obj{"rule_set": []string{skFlag}, "server": "dns-proxy"}
 	skFake4      = obj{"type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.19.0.0/16"}
-	skFake46     = obj{"type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.19.0.0/16", "inet6_range": "fc00::/18"}
+	skFake46     = obj{"type": "fakeip", "tag": "dns-fakeip", "inet4_range": "198.19.0.0/16", "inet6_range": "2001:2::/49"}
 	skFakeRuleA  = skAnd(obj{"server": "dns-fakeip"}, skSwitch(), obj{"query_type": []string{"A"}})
 	skFakeRuleAA = skAnd(obj{"server": "dns-fakeip"}, skSwitch(), obj{"query_type": []string{"A", "AAAA"}})
 	skEmptyAAAA  = skAnd(obj{"action": "predefined", "rcode": "NOERROR"}, skSwitch(), obj{"query_type": []string{"AAAA"}})

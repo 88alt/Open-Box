@@ -14,7 +14,7 @@ import (
 type obj = map[string]any
 
 func TestDNSConstants(t *testing.T) {
-	if FakeIPV4 != "198.19.0.0/16" || FakeIPV6 != "fc00::/18" {
+	if FakeIPV4 != "198.19.0.0/16" || FakeIPV6 != "2001:2::/49" {
 		t.Errorf("FakeIP 地址池:%q %q", FakeIPV4, FakeIPV6)
 	}
 	if fakeIPTag != "dns-fakeip" || ProxyResolverTag != "dns-proxy" || TerminalDirectTag != "dns-terminal-direct" {
@@ -26,8 +26,8 @@ func TestDNSConstants(t *testing.T) {
 }
 
 func TestFakeIPCachePath(t *testing.T) {
-	// 地址池 "198.19.0.0/16-fc00::/18" 里每个非字母数字字符换成 _(. / - : 各一个 _,"::" 是两个)
-	const suffix = ".fakeip-198_19_0_0_16_fc00___18"
+	// 地址池 "198.19.0.0/16-2001:2::/49" 里每个非字母数字字符换成 _(. / - : 各一个 _,"::" 是两个)
+	const suffix = ".fakeip-198_19_0_0_16_2001_2___49"
 	for in, want := range map[string]string{
 		"/etc/openbox/cache.db": "/etc/openbox/cache.db" + suffix,
 		"cache":                 "cache" + suffix,

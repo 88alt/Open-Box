@@ -198,7 +198,7 @@ func TestResolveBypassDeductsPoolFromGeoLibrary(t *testing.T) {
 	}
 	files := Files{SingBox: bin, GeoDir: geo}
 	plan := map[string]any{"enabled": true, "sets": []any{"geoip-fx"}, "pending": []any{}, "fakeIp": true, "reason": ""}
-	res, err := files.ResolveBypass(context.Background(), plan, []string{"198.19.0.0/16", "fc00::/18"})
+	res, err := files.ResolveBypass(context.Background(), plan, []string{"198.19.0.0/16", "2001:2::/49"})
 	if err != nil {
 		t.Fatal(err)
 	}

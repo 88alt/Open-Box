@@ -23,7 +23,7 @@ func TestBuildFakeIPRange(t *testing.T) {
 		t.Errorf("自定义池 = %v", got)
 	}
 	cache := bhCfg(custom)["experimental"].(map[string]any)["cache_file"].(map[string]any)["path"]
-	if cache != "/tmp/c.db.fakeip-198_20_0_0_16_fc00___18" {
+	if cache != "/tmp/c.db.fakeip-198_20_0_0_16_2001_2___49" {
 		t.Errorf("自定义池的缓存路径 = %v", cache)
 	}
 	if got, want := bhJSON(t, tunOf(t, custom)["route_exclude_address"]), bhJSON(t, tunOf(t, base)["route_exclude_address"]); got != want {

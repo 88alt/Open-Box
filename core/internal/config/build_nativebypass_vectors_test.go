@@ -98,9 +98,9 @@ func TestBuildFakeIPPoolsFollowProfile(t *testing.T) {
 	cases := []struct{ profile, want string }{
 		{`{"dns":{}}`, `[]`}, // 没开 FakeIP:不会有占位地址,池是空的
 		{`{"dns":{"fakeIpForProxy":true}}`, `["198.19.0.0/16"]`},
-		{`{"dns":{"fakeIpForProxy":true},"ipv6":true}`, `["198.19.0.0/16","fc00::/18"]`},
+		{`{"dns":{"fakeIpForProxy":true},"ipv6":true}`, `["198.19.0.0/16","2001:2::/49"]`},
 		{`{"dns":{"fakeIpForProxy":true},"ipv6":true,"ipv6Proxy":"ipv4"}`, `["198.19.0.0/16"]`},
-		{`{"dns":{"fakeIpForProxy":true,"fakeIpRange":"198.20.0.0/16"},"ipv6":true}`, `["198.20.0.0/16","fc00::/18"]`},
+		{`{"dns":{"fakeIpForProxy":true,"fakeIpRange":"198.20.0.0/16"},"ipv6":true}`, `["198.20.0.0/16","2001:2::/49"]`},
 		{`{"dns":{"fakeIpForProxy":true,"split":false}}`, `[]`},
 	}
 	for _, c := range cases {

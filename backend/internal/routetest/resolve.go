@@ -23,7 +23,7 @@ import (
 // cached / fakeIpFrom 要先知道是哪台 DNS 服务器答的,所以不在这里算,由 annotateResolve(dns.go)按 DNS 判定补上。
 
 // 内核的 fake-ip 地址池,必须与 core 的 routing.FakeIPV4 / FakeIPV6 保持一致。
-var fakeIPPools = []netip.Prefix{netip.MustParsePrefix("198.19.0.0/16"), netip.MustParsePrefix("fc00::/18")}
+var fakeIPPools = []netip.Prefix{netip.MustParsePrefix("198.19.0.0/16"), netip.MustParsePrefix("2001:2::/49")}
 
 // 别处的 fake-ip 池:代理节点那一侧的 DNS(常见是 mihomo / sing-box 的 fake-ip,默认 198.18.0.0/15)直接回的占位地址。
 // 内核自己的池 198.19.0.0/16 在这个段的上半,所以这里只列 198.18.0.0/16,两边不重叠。
@@ -173,7 +173,7 @@ func ownFakePool(kernel, rangeV4 string) []netip.Prefix {
 		}
 	}
 	// v6 只有 sing-box 有固定默认段;v4 段被改成别的时候 v6 仍然按这个认(没别的依据)
-	return append(p, netip.MustParsePrefix("fc00::/18"))
+	return append(p, netip.MustParsePrefix("2001:2::/49"))
 }
 
 func inPools(pools []netip.Prefix, a netip.Addr) bool {
