@@ -789,7 +789,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			EntryNft: mihomo.BuildEntryNftFromProfile,
 		},
 		singbox.Options{
-			RulesetDir: filepath.Join(cfg.DataDir, "rules"),
+			RulesetDir: filepath.Join(cfg.DataDir, "rulesets"),
 			CacheFile:  filepath.Join(cfg.DataDir, "cache.db"),
 			CertPath:   filepath.Join(cfg.ConfigDir, "certs", "server.crt"),
 			KeyPath:    filepath.Join(cfg.ConfigDir, "certs", "server.key"),
@@ -1281,7 +1281,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	lists := rulelist.NewService(nil).WithDecoder(ruleSetDecoder)
 	// 规则集链接「立即更新」:只对一个链接重拉重编 .srs(目录与配置生成用的规则集目录一致),不重启、不部署
 	refresher := &singbox.Refresher{
-		Lists: singbox.ListFiles{SingBox: cfg.SingBox, Dir: filepath.Join(cfg.DataDir, "rules")},
+		Lists: singbox.ListFiles{SingBox: cfg.SingBox, Dir: filepath.Join(cfg.DataDir, "rulesets")},
 		Fetch: lists, URLs: gen,
 	}
 	rulesetsapi.Register(srv.Mux(), rulesetsapi.Deps{Lists: lists, Geo: geoLib, Refresh: refresher})
@@ -1331,7 +1331,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	//
 	// 成员表按上游的口径从**已部署 / 刚生成的那份配置**里取(兜底 selector 的成员就是那一份),不另算一遍;
 	// 读不到就不猜——协调器会退回全量转发(今天的行为),不会让局域网失去 DNS。
-	rulesDirForPlan := filepath.Join(cfg.DataDir, "rules")
+	rulesDirForPlan := filepath.Join(cfg.DataDir, "rulesets")
 	dnsForwardExpander := &dnsplan.Expander{
 		SingBox:     cfg.SingBox,
 		DataDir:     cfg.DataDir,
@@ -1504,7 +1504,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Secret:   gen.ClashSecret,
 		Compiler: mihomoCompiler,
 		Platform: platformName(initKind), DataDir: cfg.DataDir, GeoDir: cfg.GeoDir,
-		RulesetDir: filepath.Join(cfg.DataDir, "rules"), SingBox: cfg.SingBox, Mihomo: cfg.Mihomo, ConfigDir: cfg.ConfigDir,
+		RulesetDir: filepath.Join(cfg.DataDir, "rulesets"), SingBox: cfg.SingBox, Mihomo: cfg.Mihomo, ConfigDir: cfg.ConfigDir,
 		SystemDNS: func() []string { return system.ReadResolvers("/etc/resolv.conf") },
 		LANIfaces: func() ([]string, error) { return system.LANDeviceNames(), nil },
 		Selections: func(context.Context) map[string]any {
@@ -1551,6 +1551,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Engine: kernelSwitch, Gen: kg, Sbx: gen, SbxBin: cfg.SingBox, Profile: profileSvc.Get,
 		Services: svcCtl, ServiceName: cfg.CoreService, DNS: dnsSync,
 		KernelFile: cfg.RouterKernelFile(), SingBoxConfig: filepath.Join(cfg.ConfigDir, "config.json"),
+		EntryBypass: cfg.EntryBypassFile(),
 		MihomoPaths: mihomo.ArtifactPaths{
 			Config: cfg.MihomoConfigFile(), Inputs: cfg.MihomoInputsFile(),
 			EntryBypass: cfg.MihomoEntryBypassFile(), RouterKernel: cfg.RouterKernelFile(),
@@ -1583,7 +1584,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 
 	// DNS 域名过滤:设置读写、名单预览、下载名单并应用(应用 = 编规则集 + 走一次完整部署:校验 → 原子替换 → 重启 → 健康检查 → 失败回滚)。
 	// 内核没在运行时只更新名单、不部署,不会为了应用名单把代理启动起来。
-	rulesDir := filepath.Join(cfg.DataDir, "rules")
+	rulesDir := filepath.Join(cfg.DataDir, "rulesets")
 	fetchList := func(ctx context.Context, u string) ([]byte, error) { return rulelist.Fetch(ctx, nil, u) }
 	failoverPlanPath := filepath.Join(cfg.ConfigDir, failover.PlanFileName)
 	// 故障转移检测管理器:按已部署的计划定时测各页签、确认后切换主备。对内核的动作经控制接口(内核没在运行就读不到,
@@ -2453,7 +2454,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 同一个实例既给 content-filter* 接口用,也给本地分流的同步明文取启用集合的快照(同一把锁,拿到的是同一时刻的内容)
 	contentFilterSvc := &contentfilter.Service{Store: st, Dir: filepath.Join(cfg.DataDir, "content-filter")}
 	clientAppSvc := &clientapp.Service{
-		Store: st, GeoDir: cfg.GeoDir, RulesetDir: filepath.Join(cfg.DataDir, "rules"), Profile: profileSvc.Get, LAN: system.LAN, PanelPort: clientapp.PortOf(cfg.Listen),
+		Store: st, GeoDir: cfg.GeoDir, RulesetDir: filepath.Join(cfg.DataDir, "rulesets"), Profile: profileSvc.Get, LAN: system.LAN, PanelPort: clientapp.PortOf(cfg.Listen),
 		ContentFilter:      func(ctx context.Context) (contentfilter.Snapshot, error) { return contentFilterSvc.Snapshot(ctx, 0) },
 		ContentFilterBuilt: func(ctx context.Context) (*contentfilter.Built, error) { return contentFilterSvc.BuiltSnapshot(ctx, 0) },
 		// 客户端那一份内核配置(config / flags / ruleFiles / directTag / failover / source / view):
@@ -2490,7 +2491,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 					if err != nil {
 						return nil, err
 					}
-					dir := filepath.Join(cfg.DataDir, "rules")
+					dir := filepath.Join(cfg.DataDir, "rulesets")
 					out := map[string]singbox.ListShape{}
 					for _, u := range singbox.CollectRuleURLs(prof["routing"]) {
 						tag := policyentries.ListTagForURL(strings.TrimSpace(u))
@@ -2505,7 +2506,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				},
 				Kernel:     func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
 				GeoDir:     cfg.GeoDir,
-				RulesetDir: filepath.Join(cfg.DataDir, "rules"),
+				RulesetDir: filepath.Join(cfg.DataDir, "rulesets"),
 			}).Build(ctx)
 			if err != nil {
 				return nil, err

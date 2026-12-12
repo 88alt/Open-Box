@@ -23,6 +23,9 @@ type DirectHosts struct {
 // RouteOptions 是 buildRoute 的 options。
 type RouteOptions struct {
 	DNSMode string // 空 = hijack
+	// GeoCacheDir 是随包 geoip-* / geosite-* 的缓存目录(511 的 <DataDir>/geo-cache)。
+	// 空 = 与 rulesetDir 同目录(旧布局/测试)。
+	GeoCacheDir string
 	// GhfastDirect:订阅加速域名(上游 v0.1.509 写死的三条)直连。生产装配(config.build)置 true;
 	// 直接调 BuildRoute 的测试默认 false,免得 1000 条历史 golden 全变。
 	GhfastDirect bool
@@ -494,7 +497,11 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 
 	ruleSet := make([]any, 0, len(tags.list))
 	for _, t := range tags.list {
-		ruleSet = append(ruleSet, map[string]any{"type": "local", "tag": t, "format": "binary", "path": rulesetDir + "/" + t + ".srs"})
+		dir := rulesetDir
+		if o.GeoCacheDir != "" && (strings.HasPrefix(t, "geoip-") || strings.HasPrefix(t, "geosite-")) {
+			dir = o.GeoCacheDir
+		}
+		ruleSet = append(ruleSet, map[string]any{"type": "local", "tag": t, "format": "binary", "path": dir + "/" + t + ".srs"})
 	}
 	route := map[string]any{
 		"auto_detect_interface":   false,

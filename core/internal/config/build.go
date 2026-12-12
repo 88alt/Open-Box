@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/core/internal/clientroutes"
 	"github.com/timeflysoon/Open-Box/core/internal/directhosts"
@@ -320,8 +321,14 @@ func BuildDetailed(args any) (map[string]any, error) {
 	if dnsMode == "dnsmasq" {
 		dnsmasqTag = DNSMasqOutboundTag
 	}
+	geoCacheDir := ""
+	// 生产布局是 <DataDir>/rulesets(随包 geo 集缓存在同级 geo-cache);测试/旧布局不拆。
+	if strings.HasSuffix(rulesetDir, "/rulesets") {
+		geoCacheDir = rulesetDir[:strings.LastIndex(rulesetDir, "/")] + "/geo-cache"
+	}
 	routeRaw, _ := routing.BuildRoute(jsx.Get(profile, "routing"), rulesetDir, routing.RouteOptions{
-		DNSMode: dnsMode, DirectTag: b.Direct(), BlockTag: b.Block(), DirectHostSets: directHostSets, DirectHosts: inlineHosts,
+		GeoCacheDir: geoCacheDir,
+		DNSMode:     dnsMode, DirectTag: b.Direct(), BlockTag: b.Block(), DirectHostSets: directHostSets, DirectHosts: inlineHosts,
 		RejectV6For: rejectV6For, RejectQuicFor: rejectQuicFor, TunCidrs: tunCidrs, DnsmasqTag: dnsmasqTag,
 		ClientRoutes: clientRoutes, KnownOutbounds: knownOutbounds, RuleLists: routing.ParseRuleLists(get("ruleLists")),
 		PreMatchBypass: autoRedirect && directBypass, DNSDirectInbound: admitTag,

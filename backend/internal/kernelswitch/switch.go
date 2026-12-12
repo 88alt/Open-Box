@@ -31,6 +31,7 @@ type SwitchDeps struct {
 
 	KernelFile    string
 	SingBoxConfig string // <ConfigDir>/config.json
+	EntryBypass   string // <ConfigDir>/entry-bypass.nft
 	MihomoPaths   mihomo.ArtifactPaths
 	FS            mihomo.FS
 	Platform      string
@@ -269,7 +270,20 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 	if err != nil {
 		return nil, nil, nil, err
 	}
-	return func() error { return d.fs().WriteFile(d.SingBoxConfig, data, 0o600) }, []string{d.SingBoxConfig}, nil, nil
+	outPaths := []string{d.SingBoxConfig}
+	if d.EntryBypass != "" {
+		outPaths = append(outPaths, d.EntryBypass)
+	}
+	return func() error {
+		if err := d.fs().WriteFile(d.SingBoxConfig, data, 0o600); err != nil {
+			return err
+		}
+		if d.EntryBypass != "" {
+			// 入口 nft 随配置一起换;端口白名单/黑名单就写在这份里。
+			return d.fs().WriteFile(d.EntryBypass, []byte(built.Entry), 0o644)
+		}
+		return nil
+	}, outPaths, nil, nil
 }
 
 func (d SwitchDeps) fs() mihomo.FS {
