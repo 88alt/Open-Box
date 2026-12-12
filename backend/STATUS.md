@@ -4,6 +4,12 @@
 2026-12-10 整理前的完整旧版(M0~M6 勾选清单、逐批日志)在 tag `docs-before-cleanup-*` 里,要查某个日期的细节就在那份里搜日期。
 规则与有意例外见 `docs/ALIGNMENT.md`,对上游真机比对的结论见 `docs/UPSTREAM-DIFF.md`。
 
+## 全局记录
+
+- 2026-12-12：对齐范围固定为 v0.1.511，不再追上游新版本。原因：上游自 v0.1.463 起为闭源二进制，逐项对账无终点。
+- 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
+- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 3 条。
+
 ## 怎么用
 
 1. 对账:`git fetch` 后 `git log --oneline origin/main -- backend`,和下面的「待办」对照;已做完的先改文档,不要重复实现。

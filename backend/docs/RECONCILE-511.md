@@ -1,0 +1,48 @@
+# 阶段二对账：v0.1.511
+
+## 基准
+
+- 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`git show refs/heads/v0.1.511:.upstream-synced` = `v0.1.511`。
+- 462 明文基准：`.7` 只读拷贝到 `.6:/tmp/ref462-from7`，2633 个文件、28.1 MiB，sha256 清单 `/tmp/ref462-from7.sha256`（2633 行，清单自身 sha256 `e8a1aa735cb205ff69af71e1b84fbf38b68cf8fbf3e38557abc174f50e9de78c`）。
+- 462 拷贝与仓库外 `ref-v0.1.462` 对比：343 个文件相同；2289 个只在 `.7`（几乎全是 `panel/server/resources/geodata/*.srs`）；1 个内容不同：`panel/server/index.mjs`（`.7` 819738 B / `24cea31048fa…`，仓库外 819739 B / `605c7b6edfde…`）。`engine/config.mjs`、`dns.mjs`、`routing.mjs` 三份 sha256 完全相同。
+- 结论口径：462 代码以 `.7` 拷贝为准；`index.mjs` 的 1 字节差异单列为「基准差异」，不混入对齐结论。
+
+## 分流对账表
+
+| 编号 | 功能点 | 优先级 | v0.1.462 位置（文件:行） | main 位置 | v0.1.511 行为 | 状态 | 证据 | 证据强度 | 例外 |
+|---|---|---|---|---|---|---|---|---|---|
+| R-01 | 入口 nft / entryPlan | P0 | `engine/routing-model.mjs:677` | `core/internal/routing/entry.go:39` | 与 `.5` 逐字节相同：mihomo 29 行 / 86891 B，sing-box 32 行 / 1941 B | 一致 | 入口 nft diff | 产物 diff 实证 | 无 |
+| R-02 | 直连不进内核 / nativeBypass | P0 | `engine/routing-model.mjs:720` | `core/internal/routing/bypass.go:107` | 关 / 开各跑一次，mihomo 20 行 / 1355 B；sing-box 一致 | 一致 | 开关两态 nft diff | 产物 diff 实证 | 无 |
+| R-03 | TUN / auto_redirect / output mark | P0 | `engine/config.mjs:188-230` | `core/internal/config/build.go:423-429` | `auto_redirect_output_mark = 0x02000024`（33554468），与 `.5` 一致 | 一致 | config diff + 真机 | 产物 diff 实证 | 无 |
+| R-04 | 路由规则顺序 / 规则集展开 | P0 | `engine/routing.mjs:195-343`；`engine/routing-model.mjs:450` | `core/internal/routing/mihomo_rules.go:197` | 两端 `/rules` 均 198 条，google / kttwo / baidu 命中下标一致 | 一致 | 规则列表 diff | 行为测试 | 无 |
+| R-05 | QUIC 屏蔽 | P0 | `engine/routing.mjs:195-223,343` | `core/internal/routing/mihomo_rules.go`；`backend/internal/singbox/gen.go` | 开：mihomo 81 条 / sing-box 18 条，逐条相同；关：均 0；853 均不处理 | 一致 | 规则逐条 + 真实握手 | 产物 diff 实证 / 行为测试 | 无 |
+| R-06 | NTP 直连 | P0 | `engine/routing.mjs:304-307`；`engine/routing-model.mjs:60` | `core/internal/routing/mihomo_rules.go:197` | `AND,((NETWORK,udp),(DST-PORT,123))` 直连；位置在 LAN 之后、节点直连之前 | 一致 | 规则 diff | 产物 diff 实证 | 无 |
+| R-07 | DNS 直连 / 代理 / FakeIP 分层 | P0 | `engine/dns.mjs:291-329,432-437` | `core/internal/routing/dns.go:325` | `www.google.com` 走 `geosite-google → tcp://1.1.1.1:53 → viaProxy:true`；`www.baidu.com` 走 `geosite-cn → udp://223.5.5.5:53`，无 viaProxy | 一致 | `.5/.6` DNS trace | 行为测试 | 无 |
+| R-08 | DNS rewrite 默认两条 | P0 | `engine/dns-rewrite.mjs:1-197` | `core/internal/routing/dns.go` | `.5/.6` 均有 `*.googleapis.cn → *.googleapis.com`、`*.google.cn → *.google.com` 两条 | 一致 | profile + config diff | 产物 diff 实证 | 无 |
+| R-09 | 节点专用 DNS tag（dns-sub） | P0 | `engine/node-dns.mjs:1-87`（462 用订阅 id） | `core/internal/config/nodedns.go:479` | 511 用 `sha256("协议|主机|端口|路径|bootstrap")[:12]`；默认端口 0、默认 DoH 路径空；四个 IP 与 DoH 样例逐项命中 | 一致 | `.5` preview + `.6` preview 同 tag | 行为测试 | 无 |
+| R-10 | mihomo nameserver-policy / ghfast | P0 | `engine/dns.mjs` 无 ghfast 字样（511 增量） | `backend/internal/mihomo/dnsconfig.go:566,621`；`core/internal/routing/dns.go:666` | ghfast 三域名直连、DNS 侧 `dns-direct`，位置在节点直连后、站点集前；节点域名走直连 DNS | 一致 | config diff | 产物 diff 实证 | 无 |
+| R-11 | mihomo provider 格式 | P1 | `engine/mrs.mjs:1-286` | `backend/internal/mihomo/provider.go`、`mrs.go` | 22 个 `.mrs` + 4 个 `.txt` + inline；0 个 yaml | 一致 | rules 目录 diff | 产物 diff 实证 | 无 |
+| R-12 | sing-box dns-proxy detour | P1 | `engine/dns.mjs:99` | `backend/internal/singbox/detour.go` | 目标分流为国外时 `detour=国外`，不再落到“其他” | 一致 | 部署 config diff | 行为测试 | 无 |
+| R-13 | dnsmasq / DNS 接管 | P1 | `engine/config.mjs:62,188` | `core/internal/routing`；`backend/cmd/openbox-backend/main.go:845` | 接管时写 dnsmasq 配置与 nft 重定向；关闭时只走 tun | 一致 | 真机 DNS trace | 行为测试 | 无 |
+| R-14 | firstLayer 元数据 | P1 | `engine/routing.mjs:60` | `backend/cmd/openbox-backend/main.go:2196` | 规则路由回传部署时写入 `config.meta.json` 的 firstLayer，不再自行推算 | 一致 | terminal-test 真机 | 行为测试 | 无 |
+| R-15 | 节点级评分历史 | P1 | 462 无（`scores/history` 0 次） | `backend/internal/nodequality/query.go:325`；`backend/internal/api/nodequality/nodequality.go:28` | 511 新增：默认 10、上限 60、升序、失败点 `score:null`、未知 tag 200 | 一致 | `.5` 10 条 + `.6` 真机 | 行为测试 | 无 |
+| R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
+| R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
+| R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs` | `backend/internal/api/**` | 尚未逐条比对方法 / 参数 / 返回 | 未核对 | 本批只做分流 | 未核对 | 无 |
+| R-19 | init / systemd / docker / 安装脚本 | P2 | `openwrt/`、`debian/`、`docker/`、`uninstall.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | `git diff refs/heads/v0.1.511` 有 17 个文件差异，尚未逐条定性 | 未核对 | 静态 diff 统计 | 未核对 | 无 |
+| R-20 | 档案矩阵全覆盖 | P1 | — | — | IPv6 四模式 / QUIC 开关 / 自定义分流 / 双内核，本轮未重新取全矩阵 | 未核对 | 已有部分单点证据 | 未核对 | 无 |
+
+## v0.1.511 增量（462 没有或不同）
+
+| 编号 | 差异点 | 462 | 511 | main | 状态 |
+|---|---|---|---|---|---|
+| I-01 | 节点级评分历史 | 无路由、无表 | `scores/history?tag=`，10/60 | 已实现 | 一致 |
+| I-02 | dns-sub tag | 订阅 id 清洗 | nodeDns 五字段哈希，默认端口 0 | 已实现 | 一致 |
+| I-03 | ghfast 直连 | engine 无 ghfast 字样 | 三域名直连 + dns-direct | 已实现 | 一致 |
+| I-04 | auto_redirect output mark | 462 未显式 | `0x02000024` | 已显式 | 一致 |
+
+## 未核对统计
+
+- 未核对 **3** 条：R-18 API 路由、R-19 安装/init/docker 脚本、R-20 档案矩阵全覆盖。
+- 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
+- 例外 A~G 未动；R-17 为有意例外 F。
