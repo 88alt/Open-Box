@@ -291,7 +291,7 @@ func BuildDetailed(args any) (map[string]any, error) {
 		DirectHostSets: directHostSets, RuleLists: routing.ParseRuleLists(get("ruleLists")), ClientRoutes: clientRoutes,
 		KnownOutbounds: knownOutbounds, FilterRules: filtering.Rules, SkipRuleSetRows: skipRuleSetRows,
 		GhfastDirect: jsx.Truthy(get("ghfastDirect")),
-		Terminal: routing.TerminalDNS{AutoRedirect: autoRedirect, DirectBypassOff: !directBypass, AdmitDirect: admitTag},
+		Terminal:     routing.TerminalDNS{AutoRedirect: autoRedirect, DirectBypassOff: !directBypass, AdmitDirect: admitTag},
 	}
 	if inlineHosts != nil {
 		dnsOpts.DirectDomains = inlineHosts.Domains

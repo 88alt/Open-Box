@@ -22,12 +22,12 @@ type DirectHosts struct {
 
 // RouteOptions 是 buildRoute 的 options。
 type RouteOptions struct {
-	DNSMode   string // 空 = hijack
+	DNSMode string // 空 = hijack
 	// GhfastDirect:订阅加速域名(上游 v0.1.509 写死的三条)直连。生产装配(config.build)置 true;
 	// 直接调 BuildRoute 的测试默认 false,免得 1000 条历史 golden 全变。
 	GhfastDirect bool
-	DirectTag string // 内置直连当前的名字;空 = "direct"
-	BlockTag  string // 空 = "block"
+	DirectTag    string // 内置直连当前的名字;空 = "direct"
+	BlockTag     string // 空 = "block"
 	// 订阅和节点站点直连:部署的配置用两份本地规则集(DirectHostSets),直接给地址的(DirectHosts,测试)照旧写进规则
 	DirectHosts    *DirectHosts
 	DirectHostSets *DirectHostSets

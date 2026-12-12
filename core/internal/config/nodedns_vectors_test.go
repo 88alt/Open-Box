@@ -1,9 +1,9 @@
 package config
 
 import (
-	"regexp"
 	"encoding/json"
 	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
