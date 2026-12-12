@@ -11,6 +11,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/nodegroups"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
+	"github.com/timeflysoon/Open-Box/backend/internal/subshare"
 )
 
 type fakeProfiles struct {
@@ -52,6 +53,18 @@ func (f fakeSubs) Restore(context.Context, subs.RestoreInput) (*subs.RestoreResu
 	return nil, nil
 }
 
+type fakeShares struct {
+	list     []subshare.Share
+	replaced []subshare.Share
+	err      error
+}
+
+func (f *fakeShares) Dump(context.Context) ([]subshare.Share, error) { return f.list, f.err }
+func (f *fakeShares) Replace(_ context.Context, in []subshare.Share) error {
+	f.replaced = in
+	return f.err
+}
+
 type fakePanel struct {
 	set    map[string]string
 	img    string
@@ -84,6 +97,7 @@ func newSvc() *Service {
 				"b": {{Tag: "n3", Type: "ss", Server: "c.test", ServerPort: 1}},
 			},
 		},
+		Shares:  &fakeShares{list: []subshare.Share{{ID: "sh1", Name: "分享", Token: "tok", Enabled: true}}},
 		Panel:   fakePanel{set: map[string]string{"config/theme": "dark"}, img: "data:image/png;base64,AAAA"},
 		Version: "0.9.9",
 		Now:     func() time.Time { return time.Date(2026, 10, 31, 8, 30, 0, 0, time.FixedZone("x", 8*3600)) },
@@ -143,6 +157,10 @@ func TestExportAllParts(t *testing.T) {
 	}
 	if m["panelSettings"].(map[string]any)["config/theme"] != "dark" || m["backgroundImage"] != "data:image/png;base64,AAAA" {
 		t.Fatalf("%v", m)
+	}
+	shares, ok := m["subscriptionShares"].([]any)
+	if !ok || len(shares) != 1 || shares[0].(map[string]any)["id"] != "sh1" {
+		t.Fatalf("订阅分享没导出:%v", m["subscriptionShares"])
 	}
 }
 

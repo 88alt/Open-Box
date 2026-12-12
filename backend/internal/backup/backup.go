@@ -22,6 +22,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/nodegroups"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
+	"github.com/timeflysoon/Open-Box/backend/internal/subshare"
 )
 
 // 文件格式标记和版本。
@@ -83,6 +84,7 @@ type Backup struct {
 	Groups         []any             `json:"groups"`
 	Subscriptions  any               `json:"subscriptions,omitempty"` // 没勾是 nil(整个键不出现);勾了但没有订阅是 []
 	Nodes          any               `json:"nodes,omitempty"`
+	Shares         []subshare.Share  `json:"subscriptionShares,omitempty"`
 	PanelSettings  map[string]string `json:"panelSettings"`
 	BackgroundImg  string            `json:"backgroundImage"`
 }
@@ -108,6 +110,11 @@ type (
 		CheckRestore(ctx context.Context, in subs.RestoreInput) (*subs.RestoreResult, error)
 		Restore(ctx context.Context, in subs.RestoreInput) (*subs.RestoreResult, error)
 	}
+	// Shares 读写订阅分享(只在勾了订阅时导出/导入)。
+	Shares interface {
+		Dump(ctx context.Context) ([]subshare.Share, error)
+		Replace(ctx context.Context, in []subshare.Share) error
+	}
 	// Panel 读写面板设置和背景图。
 	Panel interface {
 		Settings(ctx context.Context) (map[string]string, error)
@@ -124,6 +131,7 @@ type Service struct {
 	Profiles Profiles
 	Groups   Groups
 	Subs     Subs
+	Shares   Shares
 	Panel    Panel
 	// Version 写进文件的 openboxVersion,空就不写。
 	Version string
@@ -175,6 +183,13 @@ func (s *Service) Export(ctx context.Context, opts Options) (*Backup, error) {
 			recs = []subs.Record{}
 		}
 		out.Subscriptions, out.Nodes = recs, nodes
+		if s.Shares != nil {
+			shares, err := s.Shares.Dump(ctx)
+			if err != nil {
+				return nil, wrap("订阅分享", err)
+			}
+			out.Shares = shares
+		}
 	}
 	return out, nil
 }

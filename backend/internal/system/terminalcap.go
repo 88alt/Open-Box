@@ -25,6 +25,7 @@ type TerminalLAN struct {
 	Device  string `json:"device"`
 	Address string `json:"address"`
 	Mask    *int   `json:"mask"` // IPv4 前缀长度;读不出来是 null
+	Up      bool   `json:"up"`
 }
 
 // TerminalCapability 对应前端 OpenboxTerminalCapability。Missing 永远是数组(不是 null);LAN 找不到是 null。
@@ -60,7 +61,7 @@ func PickLANDevice(ifs []IfaceAddrs) *TerminalLAN {
 			}
 			isLAN := isLANName(ifc.Name)
 			if best == nil || (isLAN && !bestIsLAN) {
-				best = &TerminalLAN{Device: ifc.Name, Address: a.String(), Mask: mask}
+				best = &TerminalLAN{Device: ifc.Name, Address: a.String(), Mask: mask, Up: ifc.Up}
 				bestIsLAN = isLAN
 			}
 			break // 一块网卡只取第一个私有 IPv4

@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"os"
 	"os/exec"
 	"runtime"
 	"strings"
@@ -118,6 +119,7 @@ type kernelVersionResponse struct {
 	Kernel string `json:"kernel"`
 	singbox.KernelVersion
 	MihomoAvailable bool `json:"mihomoAvailable"`
+	MihomoInstalled bool `json:"mihomoInstalled"`
 }
 
 func (d Deps) kernelVersion(w http.ResponseWriter, r *http.Request) {
@@ -136,6 +138,7 @@ func (d Deps) kernelVersion(w http.ResponseWriter, r *http.Request) {
 	if d.Mihomo != "" {
 		_, lookErr := exec.LookPath(d.Mihomo)
 		resp.MihomoAvailable = lookErr == nil
+		resp.MihomoInstalled = resp.MihomoAvailable
 	}
 	httpx.JSON(w, http.StatusOK, resp)
 }
@@ -146,12 +149,19 @@ type coreInfo struct {
 	Kernel string `json:"kernel,omitempty"`
 }
 
+type panelInfo struct {
+	Running bool   `json:"running"`
+	Raw     string `json:"raw"`
+}
+
 type statusResponse struct {
-	Core      coreInfo           `json:"core"`
-	Panel     system.ServiceInfo `json:"panel"`
-	Conflicts []system.Conflict  `json:"conflicts"`
-	Platform  string             `json:"platform"`
-	Arch      string             `json:"arch"`
+	Core                coreInfo          `json:"core"`
+	Panel               panelInfo         `json:"panel"`
+	Conflicts           []system.Conflict `json:"conflicts"`
+	ConflictAutoStopped bool              `json:"conflictAutoStopped"`
+	OSRelease           string            `json:"osRelease"`
+	Platform            string            `json:"platform"`
+	Arch                string            `json:"arch"`
 	// 配置改了、内核还没用上的部分:内核在运行、且和上次成功部署时的输入不一样才有。
 	// 要部署一次(POST /api/openbox/deploy)才会清掉;单纯的重启只是让内核重读磁盘上的旧配置,不会。
 	PendingRestart pending `json:"pendingRestart"`
@@ -186,7 +196,8 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 		Arch:           d.Arch,
 		PendingRestart: pending{Reasons: []string{}, Details: []string{}},
 		// 后端自己:能回答这个请求就是在运行
-		Panel: system.ServiceInfo{Running: true, Raw: "running"},
+		Panel:     panelInfo{Running: true, Raw: "running"},
+		OSRelease: osRelease(),
 	}
 	if d.Kind == system.InitNone || d.Services == nil {
 		// 没有服务管理器:不是错误,界面按「没在跑」显示,并在 raw 里说明
@@ -223,10 +234,6 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 		} else if p.Pending {
 			resp.PendingRestart = pending{Pending: true, Reasons: append([]string{}, p.Reasons...), Details: append([]string{}, p.Details...)}
 		}
-	}
-	// 后端自己的开机自启:查不到就不带这个字段
-	if p, err := d.Services.Status(r.Context(), d.PanelName); err == nil {
-		resp.Panel.Autostart = p.Autostart
 	}
 	// 容器自检:只在容器里跑时才有(不在容器里 ProbeContainer 返回 nil,这个键就不出现)
 	if d.Container != nil {
@@ -396,4 +403,24 @@ func deployFailText(res singbox.DeployResult) string {
 		out += ";已回滚到上一份配置"
 	}
 	return out
+}
+
+// osRelease 返回发行版描述(与 511 的 service/status.osRelease 一致);读不到就是空串。
+func osRelease() string {
+	for _, f := range []string{"/etc/openwrt_release", "/etc/os-release"} {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		for _, line := range strings.Split(string(b), "\n") {
+			k, v, ok := strings.Cut(line, "=")
+			if !ok {
+				continue
+			}
+			if k == "DISTRIB_DESCRIPTION" || k == "PRETTY_NAME" {
+				return strings.Trim(strings.TrimSpace(v), `"'`)
+			}
+		}
+	}
+	return ""
 }

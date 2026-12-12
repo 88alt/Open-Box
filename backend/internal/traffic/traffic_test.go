@@ -2,6 +2,7 @@ package traffic
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -258,7 +259,7 @@ func TestMaintain(t *testing.T) {
 		}
 	}
 	rec("2025-08-01", 3)   // 超过 12 个月,会被删
-	rec("2026-09-20", 300) // 超过 30 天:合并冷门;超过 7 天:删小时明细
+	rec("2026-09-20", 400) // 超过 30 天:合并冷门;超过 7 天:删小时明细
 	rec("2026-10-25", 5)   // 小时明细还在
 	rec("2026-10-28", 5)   // 今天
 	ck.t = now
@@ -294,7 +295,7 @@ func TestMaintain(t *testing.T) {
 			other = h.Up
 		}
 	}
-	if r.HostsCount != keepHosts+1 || sum != 300*301/2 || other == 0 {
+	if r.HostsCount != keepHosts+1 || sum != 400*401/2 || other == 0 {
 		t.Errorf("合并后: 访问目标 %d 个,合计 %d,其他 %d", r.HostsCount, sum, other)
 	}
 	if other != 5050 { // h000 到 h099 的 up 之和
@@ -302,7 +303,7 @@ func TestMaintain(t *testing.T) {
 	}
 	found := false
 	for _, h := range r.Hosts {
-		found = found || h.Key == "h299.com"
+		found = found || h.Key == "h399.com"
 	}
 	if !found {
 		t.Errorf("最大的访问目标没了: %+v", r.Hosts[:3])
@@ -317,8 +318,17 @@ func TestMaintain(t *testing.T) {
 
 	u := s.Usage()
 	if u.Days != 3 || u.OldestDay != "2026-09-20" || u.NewestDay != "2026-10-28" || u.Bytes <= 0 || u.Rows <= 0 || u.PerDay <= 0 || u.OldPerDay <= 0 || u.HourPerDay <= 0 ||
-		u.HourKeepDays != HourKeepDays || u.CollapseAfterDays != CollapseAfterDays {
+		u.HourKeepDays != HourKeepDays || u.CollapseAfterDays != CollapseAfterDays || u.CollapseKeepHosts != CollapseKeepHosts ||
+		u.DayBytes <= 0 || u.HourBytes <= 0 || u.HourDays == 0 || u.OldDays == 0 || u.OldBytes == 0 {
 		t.Errorf("占用: %+v", u)
+	}
+	raw, _ := json.Marshal(u)
+	var m map[string]any
+	_ = json.Unmarshal(raw, &m)
+	for _, k := range []string{"dayBytes", "oldBytes", "oldDays", "hourBytes", "hourDays", "collapseKeepHosts"} {
+		if _, ok := m[k]; !ok {
+			t.Errorf("usage 缺字段 %s: %s", k, raw)
+		}
 	}
 	// 空库
 	s0, _, _ := newStore(t, now)

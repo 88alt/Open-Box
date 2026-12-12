@@ -154,9 +154,34 @@ func DefaultRouting() map[string]any {
 	return out
 }
 
+// SeedRouting 返回随包种子里的整份 routing(含 regions / proxyTag 等旧字段),
+// 对应 462/511 的 GET /api/openbox/defaults/routing。它只用于「恢复默认分流」接口,
+// 不参与档案迁移判断。
+func SeedRouting() map[string]any {
+	seed, err := seedRouting()
+	if err != nil {
+		return nil
+	}
+	out, _ := Clone(seed).(map[string]any)
+	return out
+}
+
 // DefaultDNSRewrite 是「DNS 重写」的默认项。目前为空:没有可靠依据的规则不预置
 // (见 docs/DESIGN.md「待维护者确认」)。
-func DefaultDNSRewrite() []any { return []any{} }
+func DefaultDNSRewrite() []any {
+	return []any{
+		map[string]any{
+			"id": "default-services-googleapis-cn", "enabled": true,
+			"source": "*.googleapis.cn", "domain": "*.googleapis.com",
+			"addresses": []any{}, "note": "",
+		},
+		map[string]any{
+			"id": "default-developers-google-cn", "enabled": true,
+			"source": "*.google.cn", "domain": "*.google.com",
+			"addresses": []any{}, "note": "",
+		},
+	}
+}
 
 // DefaultGroupsInput 是默认节点组的原始输入(交给 core 的 normalizeGroups 补全并带上内置直连 / 拒绝)。
 //
@@ -214,7 +239,15 @@ func Default() map[string]any {
 
 // RegionDefaults 是 GET /api/openbox/profile/defaults?region=x 的 defaults 字段。
 func RegionDefaults(region string) map[string]any {
-	return map[string]any{"region": region, "dns": DefaultDNS(region), "routing": DefaultRouting()}
+	fallback := "proxy"
+	if region != RegionCN {
+		fallback = "direct"
+	}
+	return map[string]any{
+		"fallbackDefault": fallback,
+		"dns":             map[string]any{"split": true},
+		"routing":         map[string]any{"fallbackDefault": fallback},
+	}
 }
 
 // Clone 深拷贝 JSON 形态的值(map[string]any / []any / 标量)。

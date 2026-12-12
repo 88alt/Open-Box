@@ -13,6 +13,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/profile"
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
+	"github.com/timeflysoon/Open-Box/backend/internal/subshare"
 )
 
 // script 记录每一次调用的顺序,并按名字注入错误。
@@ -111,6 +112,17 @@ func (u sSubs) Restore(_ context.Context, in subs.RestoreInput) (*subs.RestoreRe
 	return &subs.RestoreResult{Subscriptions: len(in.Records), Nodes: len(in.Nodes), Renamed: u.renamed}, nil
 }
 
+type sShares struct {
+	s  *script
+	in []subshare.Share
+}
+
+func (x *sShares) Dump(context.Context) ([]subshare.Share, error) { return x.in, nil }
+func (x *sShares) Replace(_ context.Context, in []subshare.Share) error {
+	x.in = in
+	return x.s.hit("shares.replace")
+}
+
 type sPanel struct{ s *script }
 
 func (p sPanel) Settings(context.Context) (map[string]string, error) { return nil, nil }
@@ -133,6 +145,7 @@ func newImporter(s *script) *Service {
 		Profiles: sProfiles{s: s, cur: map[string]any{"chainProxies": []any{map[string]any{"name": "现有链", "enabled": true}}}},
 		Groups:   sGroups{s: s},
 		Subs:     sSubs{s: s, enabled: map[string]bool{"n1": true}, pool: []sub.Node{{Tag: "pool1"}}},
+		Shares:   &sShares{s: s},
 		Panel:    sPanel{s: s},
 	}
 }
@@ -304,6 +317,23 @@ func TestImportOmittedPartsKeepCurrentState(t *testing.T) {
 	res, err = newImporter(sc).Import(context.Background(), f, "")
 	if err != nil || res.Imported.PanelSettings == nil || *res.Imported.PanelSettings != 0 {
 		t.Fatalf("%+v %v", res, err)
+	}
+}
+
+func TestImportRestoresSubscriptionShares(t *testing.T) {
+	sc := newScript()
+	f := fullFile()
+	f.Shares = &[]subshare.Share{{ID: "sh1", Name: "分享", Token: "tok", SubscriptionIDs: []string{"a"}}}
+	res, err := newImporter(sc).Import(context.Background(), f, subs.RestoreReplace)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"profile.check", "subs.check", "groups.check", "panel.clean", "panel.checkimage", "profile.replace", "subs.restore", "shares.replace", "groups.restore", "panel.settings", "panel.image"}
+	if !reflect.DeepEqual(sc.calls(), want) {
+		t.Fatalf("想要 %v 得到 %v", want, sc.calls())
+	}
+	if res.Imported.SubscriptionShares == nil || *res.Imported.SubscriptionShares != 1 {
+		t.Fatalf("%+v", res.Imported)
 	}
 }
 

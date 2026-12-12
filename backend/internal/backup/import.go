@@ -9,6 +9,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/nodegroups"
 	"github.com/timeflysoon/Open-Box/backend/internal/profile"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
+	"github.com/timeflysoon/Open-Box/backend/internal/subshare"
 )
 
 // 导入(POST /api/openbox/backup/import)。规则:
@@ -25,26 +26,28 @@ import (
 
 // ImportFile 是要导入的备份文件。指针 / 切片 / map 为 nil 表示文件里没有这个键(或是 null)。
 type ImportFile struct {
-	Format          string         `json:"format"`
-	Version         *float64       `json:"version"`
-	Profile         map[string]any `json:"profile"`
-	Groups          []any          `json:"groups"`
-	Subscriptions   *[]subs.Record `json:"subscriptions"`
-	Nodes           *[]Node        `json:"nodes"`
-	PanelSettings   map[string]any `json:"panelSettings"`
-	BackgroundImage *string        `json:"backgroundImage"`
+	Format          string            `json:"format"`
+	Version         *float64          `json:"version"`
+	Profile         map[string]any    `json:"profile"`
+	Groups          []any             `json:"groups"`
+	Subscriptions   *[]subs.Record    `json:"subscriptions"`
+	Nodes           *[]Node           `json:"nodes"`
+	Shares          *[]subshare.Share `json:"subscriptionShares"`
+	PanelSettings   map[string]any    `json:"panelSettings"`
+	BackgroundImage *string           `json:"backgroundImage"`
 }
 
 // Imported 对应前端 OpenboxBackupImportResult.imported;renamedNodes 是多出来的(前端不读)。
 type Imported struct {
-	Profile           bool    `json:"profile"`
-	Groups            int     `json:"groups"`
-	Subscriptions     int     `json:"subscriptions"`
-	Nodes             int     `json:"nodes"`
-	SubscriptionsMode *string `json:"subscriptionsMode"`
-	PanelSettings     *int    `json:"panelSettings,omitempty"`
-	BackgroundImage   *bool   `json:"backgroundImage,omitempty"`
-	RenamedNodes      int     `json:"renamedNodes,omitempty"`
+	Profile            bool    `json:"profile"`
+	Groups             int     `json:"groups"`
+	Subscriptions      int     `json:"subscriptions"`
+	Nodes              int     `json:"nodes"`
+	SubscriptionShares *int    `json:"subscriptionShares,omitempty"`
+	SubscriptionsMode  *string `json:"subscriptionsMode"`
+	PanelSettings      *int    `json:"panelSettings,omitempty"`
+	BackgroundImage    *bool   `json:"backgroundImage,omitempty"`
+	RenamedNodes       int     `json:"renamedNodes,omitempty"`
 }
 
 // ImportResult 是导入的结果。warnings 是多出来的:导入成功但有需要用户留意的地方(悬空的节点组成员等)。
@@ -237,6 +240,23 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 		if r.Renamed > 0 {
 			res.Warnings = append(res.Warnings, fmt.Sprintf("追加订阅时有 %d 个节点与现有节点重名,已在名字后面加了序号;节点组里引用旧名字的成员需要自己重新选", r.Renamed))
 		}
+	}
+	if f.Shares != nil {
+		if s.Shares == nil {
+			return nil, fail("订阅分享", errors.New("订阅分享未接入"))
+		}
+		valid := make([]subshare.Share, 0, len(*f.Shares))
+		for _, sh := range *f.Shares {
+			if strings.TrimSpace(sh.ID) != "" && strings.TrimSpace(sh.Token) != "" && strings.TrimSpace(sh.Name) != "" {
+				valid = append(valid, sh)
+			}
+		}
+		if err := s.Shares.Replace(ctx, valid); err != nil {
+			return nil, fail("订阅分享", err)
+		}
+		done = append(done, "订阅分享")
+		n := len(valid)
+		res.Imported.SubscriptionShares = &n
 	}
 
 	g, err := s.Groups.Restore(ctx, f.Groups)

@@ -24,8 +24,8 @@ func TestMaintainBoundaries(t *testing.T) {
 	rec("2026-10-21", 3)
 	rec("2026-10-20", 3)
 	// 合并:正好 30 天前(2026-09-28)不合并,31 天前(2026-09-27)合并
-	rec("2026-09-28", 300)
-	rec("2026-09-27", 300)
+	rec("2026-09-28", 400)
+	rec("2026-09-27", 400)
 
 	ck.t = now
 	if err := s.Maintain(now, 12); err != nil {

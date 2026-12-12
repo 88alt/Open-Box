@@ -25,11 +25,11 @@ func TestPickLANDevice(t *testing.T) {
 		{"br-lan 排在别的私网网卡前面", []IfaceAddrs{
 			{Name: "eth0", Up: true, Addrs: []netip.Prefix{tpfx("10.0.0.2/24")}},
 			{Name: "br-lan", Up: true, Addrs: []netip.Prefix{tpfx("192.168.5.1/24")}},
-		}, &TerminalLAN{Device: "br-lan", Address: "192.168.5.1", Mask: tintp(24)}},
+		}, &TerminalLAN{Device: "br-lan", Address: "192.168.5.1", Mask: tintp(24), Up: true}},
 		{"没有 LAN 名字就取第一块私网网卡", []IfaceAddrs{
 			{Name: "eth0", Up: true, Addrs: []netip.Prefix{tpfx("10.0.0.2/16")}},
 			{Name: "eth2", Up: true, Addrs: []netip.Prefix{tpfx("192.168.1.2/24")}},
-		}, &TerminalLAN{Device: "eth0", Address: "10.0.0.2", Mask: tintp(16)}},
+		}, &TerminalLAN{Device: "eth0", Address: "10.0.0.2", Mask: tintp(16), Up: true}},
 		{"跳过没起来的、隧道、容器网桥、veth、只有 IPv6 的", []IfaceAddrs{
 			{Name: "br-lan", Up: false, Addrs: []netip.Prefix{tpfx("192.168.5.1/24")}},
 			{Name: "tun0", Up: true, Addrs: []netip.Prefix{tpfx("10.1.0.1/24")}},
@@ -39,10 +39,10 @@ func TestPickLANDevice(t *testing.T) {
 		}, nil},
 		{"网卡第一个地址是公网、第二个是私网", []IfaceAddrs{
 			{Name: "lan1", Up: true, Addrs: []netip.Prefix{tpfx("203.0.113.9/24"), tpfx("192.168.9.1/24")}},
-		}, &TerminalLAN{Device: "lan1", Address: "192.168.9.1", Mask: tintp(24)}},
+		}, &TerminalLAN{Device: "lan1", Address: "192.168.9.1", Mask: tintp(24), Up: true}},
 		{"IPv4 映射写法的 128 位前缀还原成 IPv4 位数", []IfaceAddrs{
 			{Name: "br-lan", Up: true, Addrs: []netip.Prefix{netip.PrefixFrom(netip.MustParseAddr("::ffff:192.168.7.1"), 120)}},
-		}, &TerminalLAN{Device: "br-lan", Address: "192.168.7.1", Mask: tintp(24)}},
+		}, &TerminalLAN{Device: "br-lan", Address: "192.168.7.1", Mask: tintp(24), Up: true}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

@@ -88,7 +88,12 @@ func (h *handlers) regionDefaults(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) defaultRouting(w http.ResponseWriter, _ *http.Request) {
 	httpx.NoStore(w)
-	httpx.JSON(w, http.StatusOK, map[string]any{"routing": profile.DefaultRouting()})
+	routing := profile.SeedRouting()
+	if routing == nil {
+		httpx.Message(w, http.StatusServiceUnavailable, "随包的默认档案不可用")
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"routing": routing})
 }
 
 func (h *handlers) defaultGroups(w http.ResponseWriter, r *http.Request) {

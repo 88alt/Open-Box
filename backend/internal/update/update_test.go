@@ -212,10 +212,15 @@ func TestValidTag(t *testing.T) {
 }
 
 func TestServiceStatusRunCancel(t *testing.T) {
-	s := &Service{Checker: &Checker{}, Version: "v0.1.382-main.1", BuiltAt: "2026-10-30 12:00", KernelVersion: func(context.Context) string { return "1.14.4" }}
+	s := &Service{Checker: &Checker{}, Version: "v0.1.382-main.1", BuiltAt: "2026-10-30 12:00",
+		KernelVersion: func(context.Context) string { return "1.14.4" },
+		MihomoVersion: func(context.Context) string { return "1.19.0" }}
 	st := s.Status(context.Background())
-	if st.Version != "v0.1.382-main.1" || st.SingboxVersion != "1.14.4" || st.BuiltAt == "" || st.Channel != (Channel{"direct", ""}) || st.Status.Running || st.Status.Stage != "idle" {
+	if st.Version != "v0.1.382-main.1" || st.SingboxVersion != "1.14.4" || st.MihomoVersion != "1.19.0" || st.BuiltAt == "" || st.Channel != (Channel{"direct", ""}) || st.Status.Running || st.Status.Stage != "idle" {
 		t.Errorf("%+v", st)
+	}
+	if st.Status.Pid != "" || st.Status.Attempts != "" || st.Status.Item != "" || st.Status.Source != "" || st.Status.SourceLabel != "" || st.Status.SpeedBps != nil {
+		t.Errorf("空闲进度的空字段不对: %+v", st.Status)
 	}
 	s.Checker.MirrorPrefix = " https://m.example/ "
 	if c := s.Status(context.Background()).Channel; c.Mode != "mirror" || c.Prefix != "https://m.example/" {

@@ -72,8 +72,11 @@ func TestStatus(t *testing.T) {
 	if core["running"] != true || core["autostart"] != true {
 		t.Fatalf("core=%v", core)
 	}
-	if panel["running"] != true || panel["autostart"] != true {
+	if panel["running"] != true {
 		t.Fatalf("panel=%v", panel)
+	}
+	if _, has := panel["autostart"]; has {
+		t.Fatalf("511 的 panel 不带 autostart: %v", panel)
 	}
 	if got["platform"] != "openwrt" || got["arch"] != "arm64" {
 		t.Fatalf("%v", got)
@@ -341,7 +344,7 @@ func TestKernelVersionSelection(t *testing.T) {
 
 	// 没有选择文件:sing-box,Mihomo 在 PATH 里能找到 → mihomoAvailable
 	code, got := kernelVersionBody(t, Deps{SingBox: sb, Mihomo: mh, KernelFile: sel})
-	if code != 200 || got["kernel"] != "sing-box" || got["version"] != "1.14.4" || got["ok"] != true || got["mihomoAvailable"] != true {
+	if code != 200 || got["kernel"] != "sing-box" || got["version"] != "1.14.4" || got["ok"] != true || got["mihomoAvailable"] != true || got["mihomoInstalled"] != true {
 		t.Fatalf("%d %v", code, got)
 	}
 	// 选了 mihomo:版本取 mihomo -v 的第一行
@@ -355,13 +358,13 @@ func TestKernelVersionSelection(t *testing.T) {
 	// 安装包没带 Mihomo:mihomoAvailable=false(没配置路径、或路径找不到都一样)
 	for _, mihomo := range []string{"", "no-such-mihomo"} {
 		code, got = kernelVersionBody(t, Deps{SingBox: sb, Mihomo: mihomo})
-		if code != 200 || got["kernel"] != "sing-box" || got["mihomoAvailable"] != false {
+		if code != 200 || got["kernel"] != "sing-box" || got["mihomoAvailable"] != false || got["mihomoInstalled"] != false {
 			t.Fatalf("%q: %d %v", mihomo, code, got)
 		}
 	}
 	// 选了 mihomo 但没有 Mihomo:仍是 200,ok=false,version 为空
 	code, got = kernelVersionBody(t, Deps{SingBox: sb, Mihomo: "no-such-mihomo", KernelFile: sel})
-	if code != 200 || got["kernel"] != "mihomo" || got["ok"] != false || got["version"] != "" || got["mihomoAvailable"] != false {
+	if code != 200 || got["kernel"] != "mihomo" || got["ok"] != false || got["version"] != "" || got["mihomoAvailable"] != false || got["mihomoInstalled"] != false {
 		t.Fatalf("%d %v", code, got)
 	}
 	// 选择文件无效:500,不假装成 sing-box

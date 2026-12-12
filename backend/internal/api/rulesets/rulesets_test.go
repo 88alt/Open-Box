@@ -109,7 +109,7 @@ func TestErrors(t *testing.T) {
 	}
 	for _, c := range cases {
 		code, m := get(h, "GET", c.path)
-		if code != c.status || m["error"] == nil {
+		if code != c.status || m["message"] == nil {
 			t.Errorf("%s: %d %v", c.name, code, m)
 		}
 	}
@@ -117,10 +117,10 @@ func TestErrors(t *testing.T) {
 
 func TestNotImplementedEndpoints(t *testing.T) {
 	h, _ := setup(t, "") // setup 没接规则库和更新服务:entries、refresh 都不可用(503)
-	if code, m := get(h, "GET", "/api/openbox/rulesets/entries?tag=geosite-cn"); code != 503 || m["error"] == nil {
+	if code, m := get(h, "GET", "/api/openbox/rulesets/entries?tag=geosite-cn"); code != 503 || m["message"] == nil {
 		t.Fatalf("entries: %d %v", code, m)
 	}
-	if code, m := get(h, "POST", "/api/openbox/rulesets/refresh"); code != 503 || m["error"] == nil {
+	if code, m := get(h, "POST", "/api/openbox/rulesets/refresh"); code != 503 || m["message"] == nil {
 		t.Fatalf("refresh: %d %v", code, m)
 	}
 	if code, _ := get(h, "POST", "/api/openbox/rulesets/preview?url=x"); code != http.StatusNotFound {
@@ -131,7 +131,7 @@ func TestNotImplementedEndpoints(t *testing.T) {
 func TestImportTooMany(t *testing.T) {
 	h, base := setup(t, lines(maxImport+1))
 	code, m := get(h, "GET", "/api/openbox/rulesets/import?url="+url.QueryEscape(base+"/list"))
-	if code != 400 || m["error"] == nil {
+	if code != 400 || m["message"] == nil {
 		t.Fatalf("%d", code)
 	}
 }
@@ -201,13 +201,13 @@ func TestRefreshErrors(t *testing.T) {
 	}
 	for _, c := range cases {
 		code, m := postRefresh(refreshHandler(&fakeRefresher{err: c.err}), `{"url":"https://e.com/a.list"}`)
-		if code != c.status || m["error"] == nil {
+		if code != c.status || m["message"] == nil {
 			t.Errorf("%s: %d %v", c.name, code, m)
 		}
 	}
 	// 具体原因要带给用户
 	_, m := postRefresh(refreshHandler(&fakeRefresher{err: &rulelist.FetchError{Msg: "连接超时"}}), `{"url":"https://e.com/a.list"}`)
-	if m["error"] != "连接超时" {
+	if m["message"] != "连接超时" {
 		t.Fatalf("%v", m)
 	}
 }
@@ -216,7 +216,7 @@ func TestRefreshBadBodyAndMethod(t *testing.T) {
 	f := &fakeRefresher{}
 	h := refreshHandler(f)
 	for _, body := range []string{"", "不是 JSON", `{"url":`, `{"url":"https://e.com/a"} 多余`} {
-		if code, m := postRefresh(h, body); code != 400 || m["error"] == nil {
+		if code, m := postRefresh(h, body); code != 400 || m["message"] == nil {
 			t.Errorf("%q: %d %v", body, code, m)
 		}
 	}

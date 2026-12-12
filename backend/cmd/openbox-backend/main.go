@@ -762,11 +762,31 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	subsSvc := subs.New(st, nil)
 	profileapi.Register(srv.Mux(), profileapi.Deps{Profile: profileSvc})
 	groupsSvc := nodegroups.New(st, groupsCore, subsSvc, nodegroups.ChainsFromProfile(profileSvc))
-	groupsapi.Register(srv.Mux(), groupsapi.Deps{Groups: groupsSvc})
+	groupsapi.Register(srv.Mux(), groupsapi.Deps{Groups: groupsSvc, Bandwidth: func(ctx context.Context) any {
+		p, err := profileSvc.Get(ctx)
+		if err != nil {
+			return nil
+		}
+		return p["bandwidth"]
+	}})
 
+	subShareSvc := &subshare.Service{
+		Store: st,
+		SubscriptionIDs: func(ctx context.Context) ([]string, error) {
+			recs, err := subsSvc.List(ctx)
+			if err != nil {
+				return nil, err
+			}
+			ids := make([]string, 0, len(recs))
+			for _, r := range recs {
+				ids = append(ids, r.ID)
+			}
+			return ids, nil
+		},
+	}
 	// 备份:导出(档案 + 节点组,可选订阅和节点,外加面板设置和背景图)和导入;两者共用一个服务(导入同一时刻只做一次)
 	backupSvc := &backup.Service{
-		Profiles: profileSvc, Groups: groupsSvc, Subs: subsSvc, Panel: storageapi.Panel{Store: st}, Version: appVersion,
+		Profiles: profileSvc, Groups: groupsSvc, Subs: subsSvc, Shares: subShareSvc, Panel: storageapi.Panel{Store: st}, Version: appVersion,
 	}
 	backupapi.Register(srv.Mux(), backupapi.Deps{Exporter: backupSvc, Importer: backupSvc})
 	var genCore singbox.Caller
@@ -1893,6 +1913,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Checker: &update.Checker{MirrorPrefix: cfg.UpdateMirror, APIBase: cfg.UpdateAPI},
 		Version: appVersion, BuiltAt: appBuiltAt,
 		KernelVersion:  func(ctx context.Context) string { return singbox.ReadKernelVersion(ctx, cfg.SingBox).Version },
+		MihomoVersion:  func(ctx context.Context) string { return singbox.ReadMihomoVersion(ctx, cfg.Mihomo).Version },
 		DataDir:        cfg.DataDir,
 		GeoDir:         cfg.GeoDir,
 		ConfigFile:     filepath.Join(cfg.ConfigDir, "config.json"),
@@ -2556,20 +2577,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	contentfilterapi.Register(srv.Mux(), contentfilterapi.Deps{Service: contentFilterSvc})
 
 	// 订阅分享记录 + 公开 /sub/<token> 下发
-	subShareSvc := &subshare.Service{
-		Store: st,
-		SubscriptionIDs: func(ctx context.Context) ([]string, error) {
-			recs, err := subsSvc.List(ctx)
-			if err != nil {
-				return nil, err
-			}
-			ids := make([]string, 0, len(recs))
-			for _, r := range recs {
-				ids = append(ids, r.ID)
-			}
-			return ids, nil
-		},
-	}
 	subsharesapi.Register(srv.Mux(), subsharesapi.Deps{Service: subShareSvc})
 	subpublicapi.Register(srv.Mux(), subpublicapi.Deps{Public: &subshare.Public{
 		Shares: subShareSvc,

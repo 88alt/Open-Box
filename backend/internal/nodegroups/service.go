@@ -142,6 +142,7 @@ type SubRef struct {
 // Payload 对应前端 OpenboxGroupsPayload。
 type Payload struct {
 	Groups          []any           `json:"groups"`
+	Bandwidth       any             `json:"bandwidth,omitempty"`
 	Types           []string        `json:"types"`
 	AvailableNodes  []AvailableNode `json:"availableNodes"`
 	Subscriptions   []SubRef        `json:"subscriptions"`

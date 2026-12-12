@@ -8,7 +8,21 @@
 
 - 2026-12-12：对齐范围固定为 v0.1.511，不再追上游新版本。原因：上游自 v0.1.463 起为闭源二进制，逐项对账无终点。
 - 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
-- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 0 条；登记 1 条（R-18 路由级参数绑定/返回体，非分流）；R-20 的 `.5` 16 格 **16/16 一致**（含 ipv4 detour 修复）。
+- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 1 条（R-18 只剩 `/api/openbox/diagnostics` 返回体）；登记不修 0 条；R-20 的 `.5` 16 格 **16/16 一致**（含 ipv4 detour 修复）。
+
+### R-18 返回体补齐（2026-12-13）
+
+按 462 的 97 条方法路由和 31 条带参数路由逐条核对，main 均已挂载/读取；`.5` 与 `.6` 同路径 55 条 GET 做了键结构比对，已补齐这些返回体：
+
+- `traffic/usage`：`dayBytes`、`oldBytes`、`oldDays`、`hourBytes`、`hourDays`、`collapseKeepHosts`，长尾保留数改回 300（462/511）。
+- `kernel/version`：`mihomoInstalled`；`terminal-test/capability.lan.up`；`service/status` 的 `conflictAutoStopped`、`osRelease`，`panel` 收回 511 的 `{running,raw}`。
+- `update/status`：`mihomoVersion` 与空闲进度的 `pid/attempts/item/source/sourceLabel/speedBps`。
+- `backup`：`subscriptionShares` 的导出/导入（导入仍按 462 过滤 id/token/name）。
+- `dns-filter/summary`：`elapsed`、`timed`；`failover/status`：`lastError`、`probes.critical/running`；`groups`：`bandwidth`。
+- `profile/defaults` 收紧为 462/511 的 `{fallbackDefault,dns.split,routing.fallbackDefault}`，并补回两条默认 DNS 重写；`defaults/routing` 改回随包种子整份。
+- `rulesets/*`、`policies/entries` 的 400/404/503 错误体改为 `{"message":...}`（与 511 实测一致；`dns-filter/preview` 仍是 `{"error":...}`，未动）。
+
+`/api/openbox/diagnostics` 的返回体仍为 main 自有结构，与 511 的 `kernel/settings/subscriptions/system/versions/measurements/lastDeploy` 不同，继续做，未登记为“不修”。
 
 ## 怎么用
 

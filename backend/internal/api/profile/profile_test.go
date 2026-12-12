@@ -178,8 +178,16 @@ func TestRegionDefaults(t *testing.T) {
 		if want == "" {
 			want = "cn"
 		}
-		if d["region"] != want || d["dns"] == nil || d["routing"] == nil {
+		wantFallback := "proxy"
+		if want == "intl" {
+			wantFallback = "direct"
+		}
+		if d["fallbackDefault"] != wantFallback || d["dns"].(map[string]any)["split"] != true ||
+			d["routing"].(map[string]any)["fallbackDefault"] != wantFallback {
 			t.Errorf("%s: defaults = %v", path, d)
+		}
+		if _, has := d["region"]; has {
+			t.Errorf("%s: 不该再返回整份地区默认档案", path)
 		}
 		// fetchDnsRewriteDefaults 读 dnsRewriteDefaults,必须是数组而不是缺失
 		if _, isList := body["dnsRewriteDefaults"].([]any); !isList {

@@ -61,6 +61,8 @@ type GroupStatus struct {
 type ProbeStats struct {
 	Interactive    int      `json:"interactive"`
 	Background     int      `json:"background"` // 此刻在测的节点数
+	Critical       int      `json:"critical"`   // 临界档在测的节点数(用户点的测速/切换前复测)
+	Running        int      `json:"running"`    // 三档合计在测的节点数
 	Limit          int      `json:"limit"`
 	ThroughputPerS *float64 `json:"throughputPerSec"`
 	DemandPerSec   *float64 `json:"demandPerSec"` // 按各组间隔,每秒要测几个(上限:每个页签的有效节点都测)
@@ -90,13 +92,19 @@ type ProbeSampler interface {
 	ProbeBacklog() *float64
 }
 
+// ProbeDetail 是可选能力:分别给出临界档与三档合计的在测数。
+type ProbeDetail interface {
+	ProbeLanes() (critical, running int)
+}
+
 // Status 是 GET /api/openbox/failover/status 的响应。
 type Status struct {
-	Version *string       `json:"version"`
-	Paused  string        `json:"paused"`
-	Running bool          `json:"running"`
-	Probes  any           `json:"probes"`
-	Groups  []GroupStatus `json:"groups"`
+	Version   *string       `json:"version"`
+	Paused    string        `json:"paused"`
+	LastError string        `json:"lastError"`
+	Running   bool          `json:"running"`
+	Probes    any           `json:"probes"`
+	Groups    []GroupStatus `json:"groups"`
 }
 
 // KernelFunc 读内核当前的代理列表(*singbox.KernelProxy 的名字、类型、当前选择)。读不到返回 error。
@@ -133,6 +141,9 @@ func BuildStatusWith(ctx context.Context, plan Plan, kernel KernelFunc, rt Runti
 		ps := ProbeStats{Background: inUse, Limit: limit}
 		if rep, ok := rt.(ProbeReporter); ok {
 			ps.Interactive, ps.Background = rep.ProbeStats()
+		}
+		if rep, ok := rt.(ProbeDetail); ok {
+			ps.Critical, ps.Running = rep.ProbeLanes()
 		}
 		demand := 0.0
 		if rep, ok := rt.(DemandReporter); ok {

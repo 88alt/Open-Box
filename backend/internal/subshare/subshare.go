@@ -113,6 +113,21 @@ func (s *Service) List(context.Context) ([]Share, error) {
 	return f.Shares, nil
 }
 
+// Dump 返回全部分享,供备份导出使用。
+func (s *Service) Dump(ctx context.Context) ([]Share, error) { return s.List(ctx) }
+
+// Replace 用备份里的分享整体替换现有记录。只接受带 id / token / name 的条目(与 462 的导入过滤一致)。
+func (s *Service) Replace(_ context.Context, in []Share) error {
+	out := make([]Share, 0, len(in))
+	for _, sh := range in {
+		if strings.TrimSpace(sh.ID) == "" || strings.TrimSpace(sh.Token) == "" || strings.TrimSpace(sh.Name) == "" {
+			continue
+		}
+		out = append(out, sh)
+	}
+	return s.Store.Save(fileName, &file{Shares: out})
+}
+
 // Create 新建一条分享。name 和 subscriptionIds 必填。
 func (s *Service) Create(ctx context.Context, in Input) (Share, error) {
 	if in.Name == nil || in.SubscriptionIDs == nil {

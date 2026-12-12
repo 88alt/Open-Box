@@ -19,12 +19,17 @@ type Channel struct {
 
 // Progress 对应前端 OpenboxUpdateProgress。没有在升级时 stage 为 "idle"、running 为 false。
 type Progress struct {
-	Stage   string  `json:"stage"`
-	Pid     *string `json:"pid,omitempty"`
-	Bytes   *int64  `json:"bytes"`
-	Total   *int64  `json:"total"`
-	Message string  `json:"message"`
-	Running bool    `json:"running"`
+	Stage       string   `json:"stage"`
+	Pid         string   `json:"pid"`
+	Bytes       *int64   `json:"bytes"`
+	Total       *int64   `json:"total"`
+	Message     string   `json:"message"`
+	Running     bool     `json:"running"`
+	Attempts    string   `json:"attempts"`
+	Item        string   `json:"item"`
+	Source      string   `json:"source"`
+	SourceLabel string   `json:"sourceLabel"`
+	SpeedBps    *float64 `json:"speedBps"`
 }
 
 // Status 对应前端 OpenboxUpdateStatus。
@@ -32,6 +37,7 @@ type Progress struct {
 type Status struct {
 	Version        string     `json:"version"`
 	SingboxVersion string     `json:"singboxVersion"`
+	MihomoVersion  string     `json:"mihomoVersion"`
 	BuiltAt        string     `json:"builtAt"`
 	GeoVersion     string     `json:"geoVersion,omitempty"`
 	GeoDate        string     `json:"geoDate,omitempty"`
@@ -54,6 +60,8 @@ type Service struct {
 	Version, BuiltAt string
 	// KernelVersion 读 sing-box 内核版本,读不到返回空串;为空时 singboxVersion 是空串。
 	KernelVersion func(ctx context.Context) string
+	// MihomoVersion 读 mihomo 版本,读不到返回空串;为空时 mihomoVersion 是空串。
+	MihomoVersion func(ctx context.Context) string
 
 	// DataDir 是数据目录;升级的暂存放 <DataDir>/update/<版本>(与安装目标同一个文件系统,提交时改名就是原子的)。
 	DataDir string
@@ -97,6 +105,9 @@ func (s *Service) Status(ctx context.Context) Status {
 	st := Status{Version: s.Version, BuiltAt: s.BuiltAt, Channel: s.channel(), Status: Progress{Stage: "idle"}}
 	if s.KernelVersion != nil {
 		st.SingboxVersion = s.KernelVersion(ctx)
+	}
+	if s.MihomoVersion != nil {
+		st.MihomoVersion = s.MihomoVersion(ctx)
 	}
 	st.GeoVersion, st.GeoDate, st.GeoCounts = s.geo()
 	s.mu.Lock()

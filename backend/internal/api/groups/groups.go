@@ -2,6 +2,7 @@
 package groups
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -13,13 +14,20 @@ import (
 const maxBody = 4 << 20 // 4 MiB
 
 // Deps 是本分组的依赖。
-type Deps struct{ Groups *nodegroups.Service }
+type Deps struct {
+	Groups *nodegroups.Service
+	// Bandwidth 返回档案里的带宽检测设置(511 的 GET /groups 带这个对象);为空时不带。
+	Bandwidth func(ctx context.Context) any
+}
 
-type handlers struct{ g *nodegroups.Service }
+type handlers struct {
+	g         *nodegroups.Service
+	bandwidth func(ctx context.Context) any
+}
 
 // Register 把本分组的接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
-	h := &handlers{g: d.Groups}
+	h := &handlers{g: d.Groups, bandwidth: d.Bandwidth}
 	mux.HandleFunc("/api/openbox/groups", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: h.get,
 		http.MethodPut: h.put,
@@ -47,6 +55,9 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		h.fail(w, err, "读取节点组失败: ")
 		return
+	}
+	if h.bandwidth != nil {
+		p.Bandwidth = h.bandwidth(r.Context())
 	}
 	httpx.JSON(w, http.StatusOK, p)
 }

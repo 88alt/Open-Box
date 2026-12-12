@@ -65,7 +65,7 @@ func (h *handlers) load(w http.ResponseWriter, r *http.Request) (string, *ruleli
 	httpx.NoStore(w)
 	u := strings.TrimSpace(r.URL.Query().Get("url"))
 	if u == "" {
-		httpx.Error(w, http.StatusBadRequest, "缺少 url 参数")
+		httpx.Message(w, http.StatusBadRequest, "缺少 url 参数")
 		return "", nil, false
 	}
 	res, err := h.l.Load(r.Context(), u)
@@ -82,13 +82,13 @@ func writeLoadErr(w http.ResponseWriter, err error) {
 	var fe *rulelist.FetchError
 	switch {
 	case errors.As(err, &in):
-		httpx.Error(w, http.StatusBadRequest, in.Msg)
+		httpx.Message(w, http.StatusBadRequest, in.Msg)
 	case errors.As(err, &fe):
-		httpx.Error(w, http.StatusBadGateway, fe.Msg)
+		httpx.Message(w, http.StatusBadGateway, fe.Msg)
 	case errors.Is(err, rulelist.ErrBinary), errors.Is(err, rulelist.ErrEmpty):
-		httpx.Error(w, http.StatusBadRequest, err.Error())
+		httpx.Message(w, http.StatusBadRequest, err.Error())
 	default:
-		httpx.Error(w, http.StatusBadRequest, "规则集解析失败: "+err.Error())
+		httpx.Message(w, http.StatusBadRequest, "规则集解析失败: "+err.Error())
 	}
 }
 
@@ -98,7 +98,7 @@ func (h *handlers) raw(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	u := strings.TrimSpace(r.URL.Query().Get("url"))
 	if u == "" {
-		httpx.Error(w, http.StatusBadRequest, "缺少 url 参数")
+		httpx.Message(w, http.StatusBadRequest, "缺少 url 参数")
 		return
 	}
 	text, err := h.l.LoadRaw(r.Context(), u)
@@ -149,7 +149,7 @@ func (h *handlers) importAll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if len(res.Entries) > maxImport {
-		httpx.Error(w, http.StatusBadRequest, "名单条目太多(超过 "+strconv.Itoa(maxImport)+" 条),不适合整份导入;请改用「规则集链接」引用")
+		httpx.Message(w, http.StatusBadRequest, "名单条目太多(超过 "+strconv.Itoa(maxImport)+" 条),不适合整份导入;请改用「规则集链接」引用")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{
@@ -163,12 +163,12 @@ func (h *handlers) importAll(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	if h.g == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "规则库未启用")
+		httpx.Message(w, http.StatusServiceUnavailable, "规则库未启用")
 		return
 	}
 	tag := strings.TrimSpace(r.URL.Query().Get("tag"))
 	if tag == "" {
-		httpx.Error(w, http.StatusBadRequest, "缺少 tag 参数")
+		httpx.Message(w, http.StatusBadRequest, "缺少 tag 参数")
 		return
 	}
 	res, err := h.g.Entries(r.Context(), tag)
@@ -176,19 +176,19 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 		var de *geodata.DecodeError
 		switch {
 		case errors.Is(err, geodata.ErrInvalidTag):
-			httpx.Error(w, http.StatusBadRequest, err.Error())
+			httpx.Message(w, http.StatusBadRequest, err.Error())
 		case errors.Is(err, geodata.ErrNotFound):
-			httpx.Error(w, http.StatusNotFound, "规则库里没有分类 "+tag)
+			httpx.Message(w, http.StatusNotFound, "规则库里没有分类 "+tag)
 		case errors.Is(err, geodata.ErrNoLibrary):
-			httpx.Error(w, http.StatusServiceUnavailable, "随包规则库目录不存在(安装不完整,或 -geo-dir 路径不对)")
+			httpx.Message(w, http.StatusServiceUnavailable, "随包规则库目录不存在(安装不完整,或 -geo-dir 路径不对)")
 		case errors.Is(err, geodata.ErrNoSingBox):
-			httpx.Error(w, http.StatusServiceUnavailable, err.Error())
+			httpx.Message(w, http.StatusServiceUnavailable, err.Error())
 		case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
-			httpx.Error(w, http.StatusServiceUnavailable, "请求已取消或超时")
+			httpx.Message(w, http.StatusServiceUnavailable, "请求已取消或超时")
 		case errors.As(err, &de):
-			httpx.Error(w, http.StatusInternalServerError, de.Msg)
+			httpx.Message(w, http.StatusInternalServerError, de.Msg)
 		default:
-			httpx.Error(w, http.StatusInternalServerError, "读取规则库失败: "+err.Error())
+			httpx.Message(w, http.StatusInternalServerError, "读取规则库失败: "+err.Error())
 		}
 		return
 	}
@@ -213,13 +213,13 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	if h.r == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "规则集立即更新未启用")
+		httpx.Message(w, http.StatusServiceUnavailable, "规则集立即更新未启用")
 		return
 	}
 	var body struct {
 		URL string `json:"url"`
 	}
-	if !httpx.DecodeJSON(w, r, &body, maxRefreshBody) {
+	if !httpx.DecodeJSONMessage(w, r, &body, maxRefreshBody) {
 		return
 	}
 	res, err := h.r.Refresh(r.Context(), body.URL)
@@ -230,21 +230,21 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 		var fe *rulelist.FetchError
 		switch {
 		case errors.As(err, &ri):
-			httpx.Error(w, http.StatusBadRequest, ri.Msg)
+			httpx.Message(w, http.StatusBadRequest, ri.Msg)
 		case errors.As(err, &in):
-			httpx.Error(w, http.StatusBadRequest, in.Msg)
+			httpx.Message(w, http.StatusBadRequest, in.Msg)
 		case errors.As(err, &fe):
-			httpx.Error(w, http.StatusBadGateway, fe.Msg)
+			httpx.Message(w, http.StatusBadGateway, fe.Msg)
 		case errors.Is(err, rulelist.ErrBinary), errors.Is(err, rulelist.ErrEmpty):
-			httpx.Error(w, http.StatusBadRequest, err.Error())
+			httpx.Message(w, http.StatusBadRequest, err.Error())
 		case errors.Is(err, singbox.ErrNoSingBox):
-			httpx.Error(w, http.StatusServiceUnavailable, err.Error())
+			httpx.Message(w, http.StatusServiceUnavailable, err.Error())
 		case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
-			httpx.Error(w, http.StatusServiceUnavailable, "请求已取消或超时")
+			httpx.Message(w, http.StatusServiceUnavailable, "请求已取消或超时")
 		case errors.As(err, &rb):
-			httpx.Error(w, http.StatusInternalServerError, rb.Msg)
+			httpx.Message(w, http.StatusInternalServerError, rb.Msg)
 		default:
-			httpx.Error(w, http.StatusInternalServerError, "规则集更新失败: "+err.Error())
+			httpx.Message(w, http.StatusInternalServerError, "规则集更新失败: "+err.Error())
 		}
 		return
 	}

@@ -1364,6 +1364,13 @@ func (m *Manager) ProbeBacklog() *float64 {
 // ProbeStats 对应前端 OpenboxProbeStats.interactive / background。
 func (m *Manager) ProbeStats() (interactive, background int) { return m.lim.stats() }
 
+// ProbeLanes 给出临界档与三档合计的在测数。
+func (m *Manager) ProbeLanes() (critical, running int) {
+	m.lim.mu.Lock()
+	defer m.lim.mu.Unlock()
+	return m.lim.running[rankCritical], m.lim.running[0] + m.lim.running[1] + m.lim.running[2]
+}
+
 // DemandPerSec 是按各组间隔每秒要测几个(上限:每个页签的有效节点都测)。
 func (m *Manager) DemandPerSec() float64 {
 	m.mu.Lock()

@@ -128,9 +128,9 @@ func TestEntriesErrors(t *testing.T) {
 			t.Errorf("%s: 状态 %d,想要 %d(%s)", tc.name, rec.Code, tc.want, rec.Body)
 			continue
 		}
-		var e struct{ Error string }
-		if json.Unmarshal(rec.Body.Bytes(), &e) != nil || e.Error == "" {
-			t.Errorf("%s: 错误应是 {error:\"...\"}: %s", tc.name, rec.Body)
+		var e struct{ Message string }
+		if json.Unmarshal(rec.Body.Bytes(), &e) != nil || e.Message == "" {
+			t.Errorf("%s: 错误应是 {message:\"...\"}: %s", tc.name, rec.Body)
 		}
 	}
 }

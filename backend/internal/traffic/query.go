@@ -108,10 +108,16 @@ type UsageResult struct {
 	Rows              int    `json:"rows"`
 	Days              int    `json:"days"`
 	Bytes             int64  `json:"bytes"`
+	DayBytes          int64  `json:"dayBytes"`
+	OldBytes          int64  `json:"oldBytes"`
+	OldDays           int    `json:"oldDays"`
+	HourBytes         int64  `json:"hourBytes"`
+	HourDays          int    `json:"hourDays"`
 	PerDay            int64  `json:"perDay"`
 	HourPerDay        int64  `json:"hourPerDay"`
 	HourKeepDays      int    `json:"hourKeepDays"`
 	CollapseAfterDays int    `json:"collapseAfterDays"`
+	CollapseKeepHosts int    `json:"collapseKeepHosts"`
 	OldPerDay         int64  `json:"oldPerDay"`
 	OldestDay         string `json:"oldestDay"`
 	NewestDay         string `json:"newestDay"`
@@ -373,7 +379,7 @@ func (s *Store) Drill(day string, hour *int, kind, key, by string, limit int, co
 // Usage 估算库里存了多少、每天大概涨多少。
 func (s *Store) Usage() UsageResult {
 	now := s.now()
-	res := UsageResult{HourKeepDays: HourKeepDays, CollapseAfterDays: CollapseAfterDays}
+	res := UsageResult{HourKeepDays: HourKeepDays, CollapseAfterDays: CollapseAfterDays, CollapseKeepHosts: CollapseKeepHosts}
 	all, err := s.daysOf("")
 	if err != nil {
 		return res
@@ -383,9 +389,10 @@ func (s *Store) Usage() UsageResult {
 		res.OldestDay, res.NewestDay = all[0], all[len(all)-1]
 	}
 	cut := now.AddDate(0, 0, -CollapseAfterDays).Format(dayLayout)
-	var rows, bytes int64
-	var recent, hourBytes, old []int64
+	var rows, bytes, hourBytes int64
+	var recent, old, hourRows []int64
 	dayBytes := map[string]int64{}
+	hourDays := map[string]bool{}
 	_ = s.exec(func(db *sql.DB) error {
 		r, err := db.Query(`SELECT day, kind, key FROM traffic_daily`)
 		if err != nil {
@@ -402,7 +409,9 @@ func (s *Store) Usage() UsageResult {
 			rows++
 			bytes += sz
 			if strings.IndexByte(d, '@') >= 0 {
-				hourBytes = append(hourBytes, sz)
+				hourBytes += sz
+				hourRows = append(hourRows, sz)
+				hourDays[d[:len(dayLayout)]] = true
 			} else {
 				dayBytes[d] += sz
 			}
@@ -411,15 +420,29 @@ func (s *Store) Usage() UsageResult {
 	})
 	res.Rows = int(rows)
 	res.Bytes = bytes
+	var oldBytes int64
 	for d, b := range dayBytes {
 		if d < cut {
 			old = append(old, b)
+			oldBytes += b
+			res.OldDays++
 		} else {
 			recent = append(recent, b)
 		}
 	}
-	res.PerDay, res.HourPerDay, res.OldPerDay = avgTail(recent, 14), avgTail(hourBytes, 14), avgTail(old, 14)
+	res.DayBytes, res.OldBytes, res.HourBytes = sum(dayBytes), oldBytes, hourBytes
+	res.HourDays = len(hourDays)
+	res.PerDay, res.HourPerDay, res.OldPerDay = avgTail(recent, 14), avgTail(hourRows, 14), avgTail(old, 14)
 	return res
+}
+
+// sum 求一组按天字节数的总和。
+func sum(v map[string]int64) int64 {
+	var n int64
+	for _, x := range v {
+		n += x
+	}
+	return n
 }
 
 // avgTail 取最后 n 个数的平均。

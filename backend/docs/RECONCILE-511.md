@@ -28,7 +28,7 @@
 | R-15 | 节点级评分历史 | P1 | 462 无（`scores/history` 0 次） | `backend/internal/nodequality/query.go:325`；`backend/internal/api/nodequality/nodequality.go:28` | 511 新增：默认 10、上限 60、升序、失败点 `score:null`、未知 tag 200 | 一致 | `.5` 10 条 + `.6` 真机 | 行为测试 | 无 |
 | R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
-| R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（120 条方法路由） | 16 条 462 独有已逐条落地：8 条 `client/v1/*` 由 main 在 `/api/openbox` 前缀下提供（`.5/.6` 均 401）；4 条 `traffic/*` 在 `.6` 均 200；`client-config/file` 462 GET→511 POST，main POST；`node-info/{}/entry-country`、`node-info/{}/exit`、`subscription-shares/sub/{}` 在 `.5/.6` 均 404；`tutorial-videos/refresh` 属例外 A。非例外缺失 0；462 的 31 个 query/body 参数名在 main 均有出现（全局覆盖 31/31）；路由级参数绑定/返回体按非分流静态项登记，不修 | 一致 | `.5/.6` 同路径状态码 + 462 路由表 | 行为测试 | A（tutorial） |
+| R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（130 条方法路由） | 462 的 97 条方法路由已逐条落到 main：`client/v1/*` 由 `/api/openbox` 前缀或公开 `/client/v1` 提供，`traffic/*` 按前缀挂载，`node-info/{}/entry-country`、`/exit` 走子路径分发，`subscription-shares/sub/{}` 对应公开 `/sub/{token}`；`client-config/file` 462 GET 在 511 已改 POST，main 只留 POST；`tutorial-videos/refresh` 511 已 404，属例外 A。31 条带参数路由的 path/query/body 绑定已逐条核对，31/31 有对应读取。返回体按 `.5/.6` 同路径 GET 对 55 条做键结构比对，已补齐：`traffic/usage` 的 dayBytes/oldBytes/oldDays/hourBytes/hourDays/collapseKeepHosts 与 keepHosts=300、`kernel/version.mihomoInstalled`、`terminal-test/capability.lan.up`、`update/status.mihomoVersion` 与进度空字段、`backup.subscriptionShares` 导出/导入、`dns-filter/summary.elapsed/timed`、`failover/status.lastError` 与 probes.critical/running、`groups.bandwidth`、`profile/defaults` 裁剪与两条 DNS 重写默认、`defaults/routing` 随包种子、`service/status` 的 conflictAutoStopped/osRelease 与 panel 形状、`rulesets/*` 与 `policies/entries` 的 400/404/503 错误体改 `message`。剩余未完成：`/api/openbox/diagnostics` 的返回体仍是 main 自有结构，与 511 的 `kernel/settings/subscriptions/system/versions/measurements/lastDeploy` 结构不同（非 A~G，继续做） | 部分完成（剩 diagnostics） | 462 路由表 + `.5/.6` 55 条 GET 键结构 + 各包单测 | 行为测试 | A（tutorial-videos/refresh） |
 | R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*`、`scripts/update.sh`、`openwrt` 的 stale iprule 清理为非分流差异，登记不修 | 一致 | ctl 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl） | F |
 | R-20 | 档案矩阵全覆盖 | P1 | `engine/config.mjs:88`（离线输入同 462 夹具） | `core/internal/config/build.go:73`（离线 BuildDetailed） | 16 组离线矩阵（IPv6 off/ipv4/bypass/node × QUIC 开/关 × 自定义开/关）：TUN 地址、auto_redirect、output mark、stack、DNS strategy、fakeip 范围、QUIC 条数、8443 条数全部与 462 一致；main 恒定多一条 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，`.5` config 同有，属 511 新增。运行时矩阵（切内核/真实 LAN）仍待配合 | 待配合 | 离线 16 组合产物 diff + `.5` reject 规则 | 产物 diff 实证（离线）/ 行为测试（部分） | 无 |
 
@@ -138,8 +138,8 @@
 
 ## 未核对统计
 
-- 未核对 **0** 条；部分核对 **0** 条。
-- 登记 1 条：R-18 路由级参数绑定/返回体，属非分流静态项。
+- 未核对 **0** 条；部分核对 **1** 条：R-18 的 `/api/openbox/diagnostics` 返回体仍待对齐（非 A~G，继续做）。
+- 登记不修 **0** 条。
 - R-20：`.6` 两侧 16/16 已取；`.5` 同档案 **16/16 一致**（off 4 + bypass 4 + node 4 + ipv4 4）。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。

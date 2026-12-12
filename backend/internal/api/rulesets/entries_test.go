@@ -136,7 +136,7 @@ func TestEntriesErrors(t *testing.T) {
 	}
 	for _, c := range cases {
 		code, m := get(h, "GET", "/api/openbox/rulesets/entries"+c.query)
-		msg, _ := m["error"].(string)
+		msg, _ := m["message"].(string)
 		if code != c.code || !strings.Contains(msg, c.want) {
 			t.Errorf("%q: %d %v,想要 %d 且含 %q", c.query, code, m, c.code, c.want)
 		}

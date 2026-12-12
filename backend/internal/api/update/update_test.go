@@ -41,7 +41,10 @@ func TestEndpoints(t *testing.T) {
 	rec := do(mux, "GET", "/api/openbox/update/status", "")
 	var st map[string]any
 	json.Unmarshal(rec.Body.Bytes(), &st)
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") == "" || st["version"] != "v0.1.1" || st["status"].(map[string]any)["running"] != false || st["logTail"] != "" {
+	prog := st["status"].(map[string]any)
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") == "" || st["version"] != "v0.1.1" || prog["running"] != false || st["logTail"] != "" ||
+		prog["pid"] != "" || prog["attempts"] != "" || prog["item"] != "" || prog["source"] != "" || prog["sourceLabel"] != "" || prog["speedBps"] != nil {
+		t.Errorf("status: %d %s", rec.Code, rec.Body)
 		t.Errorf("status: %d %s", rec.Code, rec.Body)
 	}
 	rec = do(mux, "GET", "/api/openbox/update/check", "")

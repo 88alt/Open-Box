@@ -34,7 +34,7 @@ func fixed(c system.TerminalCapability) Deps {
 
 func TestCapabilityEndpoint(t *testing.T) {
 	m := 24
-	rec := serve(t, fixed(system.TerminalCapability{OK: true, Missing: []string{}, LAN: &system.TerminalLAN{Device: "br-lan", Address: "192.168.5.1", Mask: &m}}), "GET", "/api/openbox/terminal-test/capability", "")
+	rec := serve(t, fixed(system.TerminalCapability{OK: true, Missing: []string{}, LAN: &system.TerminalLAN{Device: "br-lan", Address: "192.168.5.1", Mask: &m, Up: true}}), "GET", "/api/openbox/terminal-test/capability", "")
 	if rec.Code != 200 {
 		t.Fatalf("code %d", rec.Code)
 	}
@@ -52,7 +52,7 @@ func TestCapabilityEndpoint(t *testing.T) {
 		t.Errorf("missing 要是空数组: %v", got["missing"])
 	}
 	lan := got["lan"].(map[string]any)
-	if lan["device"] != "br-lan" || lan["address"] != "192.168.5.1" || lan["mask"] != float64(24) {
+	if lan["device"] != "br-lan" || lan["address"] != "192.168.5.1" || lan["mask"] != float64(24) || lan["up"] != true {
 		t.Errorf("lan: %v", lan)
 	}
 }

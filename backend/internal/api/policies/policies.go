@@ -46,7 +46,7 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 	qs := r.URL.Query()
 	dir := qs.Get("dir")
 	if dir != "" && dir != "asc" && dir != "desc" {
-		httpx.Error(w, http.StatusBadRequest, "dir 只能是 asc 或 desc")
+		httpx.Message(w, http.StatusBadRequest, "dir 只能是 asc 或 desc")
 		return
 	}
 	res, err := h.e.Query(r.Context(), policyentries.Query{
@@ -64,17 +64,17 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 		var ce *core.CoreError
 		switch {
 		case errors.As(err, &in):
-			httpx.Error(w, http.StatusBadRequest, in.Msg)
+			httpx.Message(w, http.StatusBadRequest, in.Msg)
 		case errors.As(err, &nf):
-			httpx.Error(w, http.StatusNotFound, nf.Error())
+			httpx.Message(w, http.StatusNotFound, nf.Error())
 		case errors.Is(err, policyentries.ErrCoreUnavailable):
-			httpx.Error(w, http.StatusServiceUnavailable, err.Error())
+			httpx.Message(w, http.StatusServiceUnavailable, err.Error())
 		case errors.As(err, &ce):
-			httpx.Error(w, http.StatusBadRequest, "站点集无法处理:"+ce.Message)
+			httpx.Message(w, http.StatusBadRequest, "站点集无法处理:"+ce.Message)
 		case errors.Is(err, r.Context().Err()) && r.Context().Err() != nil:
-			httpx.Error(w, http.StatusGatewayTimeout, "请求已取消或超时")
+			httpx.Message(w, http.StatusGatewayTimeout, "请求已取消或超时")
 		default:
-			httpx.Error(w, http.StatusInternalServerError, "读取站点集条目失败: "+err.Error())
+			httpx.Message(w, http.StatusInternalServerError, "读取站点集条目失败: "+err.Error())
 		}
 		return
 	}

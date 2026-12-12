@@ -17,10 +17,12 @@ const (
 	HourKeepDays = 7
 	// CollapseAfterDays 是超过这么多天的日子合并冷门访问目标。
 	CollapseAfterDays = 30
+	// CollapseKeepHosts 是合并后每天保留的访问目标数(462 与 511 都是 300)。
+	CollapseKeepHosts = 300
 	// OtherLabel 是被合并的访问目标的名字。
 	OtherLabel = "其他"
 
-	keepHosts = 200 // 一天最多留这么多个访问目标,其余并到「其他」
+	keepHosts = CollapseKeepHosts // 一天最多留这么多个访问目标,其余并到「其他」
 
 	dayLayout       = "2006-01-02"
 	defaultKeepMths = 12

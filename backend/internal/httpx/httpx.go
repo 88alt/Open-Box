@@ -75,6 +75,15 @@ func Methods(m map[string]http.HandlerFunc) http.HandlerFunc {
 // DecodeJSON 读取并解析 JSON 请求体。失败时已经写好响应,返回 false。
 // maxBytes 是请求体上限(所有外部输入都要设上限)。
 func DecodeJSON(w http.ResponseWriter, r *http.Request, v any, maxBytes int64) bool {
+	return decodeJSON(w, r, v, maxBytes, Error)
+}
+
+// DecodeJSONMessage 与 DecodeJSON 相同,只是解析失败时写 {"message":"..."}(上游 511 的规则集接口)。
+func DecodeJSONMessage(w http.ResponseWriter, r *http.Request, v any, maxBytes int64) bool {
+	return decodeJSON(w, r, v, maxBytes, Message)
+}
+
+func decodeJSON(w http.ResponseWriter, r *http.Request, v any, maxBytes int64, writeErr func(http.ResponseWriter, int, string)) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
 	dec := json.NewDecoder(r.Body)
 	err := dec.Decode(v)
@@ -89,10 +98,10 @@ func DecodeJSON(w http.ResponseWriter, r *http.Request, v any, maxBytes int64) b
 	}
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
-		Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+		writeErr(w, http.StatusRequestEntityTooLarge, "请求体过大")
 		return false
 	}
-	Error(w, http.StatusBadRequest, "请求体不是有效的 JSON")
+	writeErr(w, http.StatusBadRequest, "请求体不是有效的 JSON")
 	return false
 }
 

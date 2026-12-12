@@ -318,6 +318,8 @@ type Summary struct {
 	Queries    int      `json:"queries"`
 	Blocked    int      `json:"blocked"`
 	AverageMs  *float64 `json:"averageMs"`
+	Elapsed    float64  `json:"elapsed"`
+	Timed      int      `json:"timed"`
 	Hourly     []Hour   `json:"hourly"`
 	TopDomains []Domain `json:"topDomains"`
 }
@@ -349,6 +351,7 @@ func (l *Log) Summarize(now time.Time) Summary {
 		timed += row.Timed
 		out.Hourly = append(out.Hourly, row)
 	}
+	out.Elapsed, out.Timed = elapsed, timed
 	if timed > 0 {
 		avg := elapsed / float64(timed)
 		out.AverageMs = &avg
