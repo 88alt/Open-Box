@@ -28,9 +28,9 @@
 | R-15 | 节点级评分历史 | P1 | 462 无（`scores/history` 0 次） | `backend/internal/nodequality/query.go:325`；`backend/internal/api/nodequality/nodequality.go:28` | 511 新增：默认 10、上限 60、升序、失败点 `score:null`、未知 tag 200 | 一致 | `.5` 10 条 + `.6` 真机 | 行为测试 | 无 |
 | R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
-| R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs` | `backend/internal/api/**` | 尚未逐条比对方法 / 参数 / 返回 | 未核对 | 本批只做分流 | 未核对 | 无 |
-| R-19 | init / systemd / docker / 安装脚本 | P2 | `openwrt/`、`debian/`、`docker/`、`uninstall.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | `git diff refs/heads/v0.1.511` 有 17 个文件差异，尚未逐条定性 | 未核对 | 静态 diff 统计 | 未核对 | 无 |
-| R-20 | 档案矩阵全覆盖 | P1 | — | — | IPv6 四模式 / QUIC 开关 / 自定义分流 / 双内核，本轮未重新取全矩阵 | 未核对 | 已有部分单点证据 | 未核对 | 无 |
+| R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（105 个 HandleFunc 路径） | 已做路径级对照：462 独有 13 条、main 独有 34 条；`client/v1/*` 8 条由 main 的 `/client/v1/` 前缀/回落处理，其余方法/参数/返回未逐条核对 | 部分核对 | 路径集合 diff；方法/参数未核对 | 读代码 | 无 |
+| R-19 | init / systemd / docker / 安装脚本 | P2 | `openwrt/`、`debian/`、`docker/`、`uninstall.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 17 个文件差异：`uninstall.sh` 属例外 F；`scripts/update.sh`、`openwrt/initd/openbox`、`debian/bin/openbox-ctl`、`docker/bin/*` 为运行时脚本，未逐条定性；`build-*.sh`、`check-eol.sh`、`precheck.sh`、`preflight.sh`、`repack-upstream.py`、`deploy-devboard.mjs` 为构建/开发脚本，非分流，登记不修 | 部分核对 | `git diff --stat` + 文件名清单 | 读代码 | F |
+| R-20 | 档案矩阵全覆盖 | P1 | — | — | 待配合组合：IPv6 off / ipv4 / bypass / node × QUIC 开/关 × 有无自定义分流 × mihomo/sing-box；切换内核和真实 LAN 设备需要人工配合 | 待配合 | 已有部分单点（ipv4/node/bypass、QUIC 双内核） | 行为测试（部分） | 无 |
 
 ## v0.1.511 增量（462 没有或不同）
 
@@ -43,6 +43,7 @@
 
 ## 未核对统计
 
-- 未核对 **3** 条：R-18 API 路由、R-19 安装/init/docker 脚本、R-20 档案矩阵全覆盖。
+- 未核对 **0** 条；部分核对 2 条：R-18 API 路由（方法/参数未逐条）、R-19 运行时脚本（未逐条定性）。
+- 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
