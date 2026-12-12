@@ -132,3 +132,25 @@ func TestWithNodeResolverSkipsIPServer(t *testing.T) {
 		t.Fatalf("域名节点应带 resolver: %v", got)
 	}
 }
+
+// 511 实测:tag = sha256("协议|主机|端口|路径|bootstrap")[:12],默认端口写 0,
+// DoH 默认路径 /dns-query 写空。四个 IP 与一个 DoH 样例都来自 .5 的 config/preview。
+func TestNodeDNSTagMatches511(t *testing.T) {
+	for _, c := range []struct {
+		raw string
+		tag string
+	}{
+		{`{"url":"udp://223.5.5.5"}`, "dns-sub-f7be06d94398"},
+		{`{"url":"udp://119.29.29.29"}`, "dns-sub-6779da8faf85"},
+		{`{"url":"udp://8.8.8.8"}`, "dns-sub-0d27ff5f35e9"},
+		{`{"url":"udp://1.1.1.1"}`, "dns-sub-31969c13df1f"},
+		// 显式 53 与默认 53 在 511 里是同一个 tag
+		{`{"url":"udp://223.5.5.5:53"}`, "dns-sub-f7be06d94398"},
+		{`{"url":"https://dns.alidns.com/dns-query","bootstrap":"223.5.5.5"}`, "dns-sub-3ea8128e390e"},
+	} {
+		tag, _, ok := NodeDNSServers(vecJSON(t, c.raw), "s1")
+		if !ok || tag != c.tag {
+			t.Errorf("%s → %q,要 %q", c.raw, tag, c.tag)
+		}
+	}
+}

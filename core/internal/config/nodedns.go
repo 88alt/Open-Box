@@ -195,7 +195,7 @@ type NodeDNSConf struct {
 	Protocol  string // https | tls
 	URL       string // DoH 完整 URL(https)
 	Server    string // DoT 主机或 DoH 解析出的 host
-	Port      int    // 0 表示默认
+	Port      int    // 默认端口(udp/tcp 53、tls 853、https 443)
 	Path      string // DoH path
 	Bootstrap string
 }
@@ -464,16 +464,29 @@ func WithNodeResolver(outbound map[string]any, tag string) map[string]any {
 	return out
 }
 
-// nodeDNSTag:12 位十六进制,由协议/主机/端口/路径(以及 bootstrap)算出来。
-// 不用订阅 id:main 的 id 是随机 8 字节、恢复时还可能重建;nodeDns 本身才是配置的实质。
+// nodeDNSTag 是 511 的算法:把「协议|主机|端口|路径|bootstrap」用 | 拼接后取 SHA-256
+// 前 12 位十六进制;默认端口在 511 里存 0(不是 53/853/443),这里必须一致。
 func nodeDNSTag(conf *NodeDNSConf) string {
-	canonical := conf.Protocol + "://" + conf.Server + ":" + strconv.Itoa(conf.Port)
-	if conf.Path != "" {
-		canonical += conf.Path
+	port := conf.Port
+	switch conf.Protocol {
+	case "tls":
+		if port == 853 {
+			port = 0
+		}
+	case "https":
+		if port == 443 {
+			port = 0
+		}
+	default:
+		if port == 53 {
+			port = 0
+		}
 	}
-	if conf.Bootstrap != "" {
-		canonical += "|" + conf.Bootstrap
+	path := conf.Path
+	if path == "/dns-query" {
+		path = ""
 	}
+	canonical := conf.Protocol + "|" + conf.Server + "|" + strconv.Itoa(port) + "|" + path + "|" + conf.Bootstrap
 	sum := sha256.Sum256([]byte(canonical))
 	return hex.EncodeToString(sum[:])[:12]
 }

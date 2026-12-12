@@ -57,6 +57,35 @@
 
 - `.5`：`/etc/init.d/openbox-panel enabled` 退出码 0，进程 `openbox-panel serve` 在跑；`http://127.0.0.1:3036/` 返回 200，浏览器打开标题 `Open-Box`，跳转 `#/login` 显示“密码登录”。
 
+### 节点级评分历史（2026-12-12，已对齐 511）
+
+- v0.1.462 没有这个功能：全文件无 `scores/history` / `node_quality_score_history`，只有 `GET /api/openbox/node-quality`（`panel/server/index.mjs:270`，byte `795166`），节点图表是 `probeSeries` 的原始延迟，不是 10 条评分历史。
+- v0.1.511 实测（`.5`）：
+  - `GET /api/openbox/node-quality/scores/history?tag=…` 默认 10 条，`limit=100` 最多返回 **60** 条；`limit=0/-1/abc` 都回落 10；`condition` 参数不生效。
+  - 未知 tag / 空 tag：**200**，`{"at":…,"history":[],"tag":"…"}`。
+  - 单条字段 `at/score/failed/provisional`；失败点 `score:null, failed:true`；按 `at` 升序。
+  - `openbox.sqlite` 的 `node_quality_score_history`：`node` 6217 行、`subscription` 120 行；每个 `(scope,id,condition)` 最多 **60** 行（node 每个 id 两个 condition，共 120），说明表保留 60 条/条件，接口只取最近 N 条。
+- main 实现：`backend/internal/nodequality` 新增 `NodeHist`（按 tag+condition 保留 60 条）、失败点 `Score *int`；`GET /api/openbox/node-quality/scores/history` 默认 10、上限 60、未知 tag 200 空数组。`backend/internal/api/nodequality` 与 `scorehistory_test.go` 覆盖。
+- `.6` 真机验收（新 panel/core）：`tag=__nope__` 返回 200 空数组；`tag=🇭🇰香港hkt2-原生` 返回 `history` 两条 `score:null, failed:true`，字段与 511 同形；`limit=100` 仍按 60 上限夹取。
+- 依据：`.5` 的接口输出 + `openbox.sqlite` 行数/条件分布（见本轮记录）。
+
+### dns-sub-* tag（2026-12-12，已对齐 511）
+
+- `.5` 的 `config/preview` 黑盒对照（同一订阅，仅改 `nodeDns`）：
+
+  | nodeDns | 511 tag |
+  |---|---|
+  | `udp://223.5.5.5` | `dns-sub-f7be06d94398` |
+  | `udp://119.29.29.29` | `dns-sub-6779da8faf85` |
+  | `udp://8.8.8.8` | `dns-sub-0d27ff5f35e9` |
+  | `udp://1.1.1.1` | `dns-sub-31969c13df1f` |
+  | `udp://223.5.5.5:53` | `dns-sub-f7be06d94398`（显式默认端口等同默认） |
+  | `https://dns.alidns.com/dns-query` + bootstrap `223.5.5.5` | `dns-sub-3ea8128e390e` |
+
+- 反推结果：`sha256("协议|主机|端口|路径|bootstrap")[:12]`；默认端口写 **0**（53/853/443 都归一为 0），DoH 默认路径 `/dns-query` 写空。与 462 的 `Cf/d0/Lf`（订阅 id 清洗）不是同一套；511 以 nodeDns 为准，两个订阅 DNS 相同会复用同一个 tag（`.5` 加第二个同 DNS 订阅实测仍是 `f7be06d94398`）。
+- main 已改 `core/internal/config/nodedns.go` 的 `nodeDNSTag`；`core/testdata/config_golden.json`、`configparts_golden.json` 按新 tag 重生，新增 `TestNodeDNSTagMatches511` 锁住 5 个实测值。
+- 注意：tag 变化会让已有配置的 `dns-sub-*` 文本变化，这是对齐 511 的预期结果。
+
 ## 待办(按顺序做)
 
 1. **对齐 v0.1.511:已完成,差集只剩例外 A~G**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考。节点标签 25 键已于 2026-12-10 晚随代码补齐)。
