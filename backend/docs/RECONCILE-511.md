@@ -30,7 +30,7 @@
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
 | R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（120 条方法路由） | 16 条 462 独有已逐条落地：8 条 `client/v1/*` 由 main 在 `/api/openbox` 前缀下提供（`.5/.6` 均 401）；4 条 `traffic/*` 在 `.6` 均 200；`client-config/file` 462 GET→511 POST，main POST；`node-info/{}/entry-country`、`node-info/{}/exit`、`subscription-shares/sub/{}` 在 `.5/.6` 均 404；`tutorial-videos/refresh` 属例外 A。非例外缺失 0；参数/返回体未逐条 | 部分核对 | `.5/.6` 同路径状态码 + 462 路由表 | 行为测试 | A（tutorial） |
 | R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*`、`scripts/update.sh`、`openwrt` 的 stale iprule 清理为非分流差异，登记不修 | 一致 | ctl 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl） | F |
-| R-20 | 档案矩阵全覆盖 | P1 | — | — | 待配合组合：IPv6 off / ipv4 / bypass / node × QUIC 开/关 × 有无自定义分流 × mihomo/sing-box；切换内核和真实 LAN 设备需要人工配合 | 待配合 | 已有部分单点（ipv4/node/bypass、QUIC 双内核） | 行为测试（部分） | 无 |
+| R-20 | 档案矩阵全覆盖 | P1 | `engine/config.mjs:88`（离线输入同 462 夹具） | `core/internal/config/build.go:73`（离线 BuildDetailed） | 16 组离线矩阵（IPv6 off/ipv4/bypass/node × QUIC 开/关 × 自定义开/关）：TUN 地址、auto_redirect、output mark、stack、DNS strategy、fakeip 范围、QUIC 条数、8443 条数全部与 462 一致；main 恒定多一条 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，`.5` config 同有，属 511 新增。运行时矩阵（切内核/真实 LAN）仍待配合 | 待配合 | 离线 16 组合产物 diff + `.5` reject 规则 | 产物 diff 实证（离线）/ 行为测试（部分） | 无 |
 
 ### R-19 462 → 511 对照（本批补做）
 
@@ -58,6 +58,13 @@
 - 已有单点：mihomo 的 ipv4/node/bypass、sing-box 的 ipv4；QUIC 双内核开/关；自定义 8443。
 - 缺：IPv6 `off` 的完整产物、sing-box 的 node/bypass、以及与 QUIC/自定义的交叉组合。
 - 需要人工：在 `.6` 面板切内核、改 IPv6/QUIC/自定义后部署；`.5` 只能读，若要 511 同档案对照需你授权改 `.5` 档案。
+
+### R-20 离线矩阵结果
+
+- 覆盖：IPv6 `off/ipv4/bypass/node` × QUIC `off/on` × 自定义 `off/on`，共 16 组。
+- 全同项：TUN address（off/ipv4/bypass 仅 v4，node 为 v4+v6）、`auto_redirect=true`、`stack=mixed`、`dns.strategy`、fakeip 的 v4/v6 范围、QUIC reject 条数、8443 自定义条数。
+- 唯一稳定差异：main 比 462 多一条 `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`；`.5` 的 `config.json:2498-2499` 有同一段，确认是 511 新增，不是 462 的缺失。
+- 这组是离线产物 diff，尚未在 `.6` 切内核/真实 LAN 上复跑；运行时矩阵仍按待配合处理。
 
 ## 未核对统计
 
