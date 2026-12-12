@@ -77,7 +77,7 @@ func BuildEntryNftFromProfile(req singbox.EntryNftRequest) (string, error) {
 		TunDNSAddresses: TunDNS{V4: tunV4, V6: tunV6},
 		// 与 511 一致:auto_redirect 且有 TUN DNS 地址时,另建两条 drop 链,拦终端绕过 dnsmasq
 		// 直接打 TUN DNS / fake-ip 池(不拦的话 dnsmasq 接管等于被绕开)。
-		ProtectTunDNS:   auto && (tunV4 != "" || tunV6 != ""),
+		ProtectTunDNS:  auto && (tunV4 != "" || tunV6 != ""),
 		DNSUpstreamIPs: directDNSIPs(config),
 	}), nil
 }

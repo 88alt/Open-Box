@@ -163,7 +163,7 @@ func TestEntryNftFromProfileProtectTunDNS(t *testing.T) {
 		"chain terminal_dns_forward", "chain terminal_dns_egress",
 		`oifname != "openbox-tun" ip daddr 172.19.0.2 meta l4proto { tcp, udp } th dport 53 counter drop`,
 		`oifname != "openbox-tun" ip daddr 198.18.0.0/15 counter drop`,
-		`oifname != "openbox-tun" ip6 daddr fdfe:dcba:9876::2`, 
+		`oifname != "openbox-tun" ip6 daddr fdfe:dcba:9876::2`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("缺 %q:\n%s", want, out)

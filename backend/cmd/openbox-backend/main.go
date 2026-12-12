@@ -2,7 +2,6 @@
 package main
 
 import (
-	"net/netip"
 	"bytes"
 	"context"
 	"encoding/json"
@@ -11,6 +10,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/netip"
 	"os"
 	"os/signal"
 	"path"
@@ -2830,4 +2830,3 @@ func (b firstLayerBuilder) BuildPatch(ctx context.Context, patch map[string]any)
 	}
 	return built, nil
 }
-

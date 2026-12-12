@@ -8,7 +8,7 @@ import (
 
 type noSets struct{}
 
-func (noSets) Match(context.Context, string, string) (bool, error)  { return false, nil }
+func (noSets) Match(context.Context, string, string) (bool, error)       { return false, nil }
 func (noSets) MatchIP(context.Context, string, netip.Addr) (bool, error) { return false, nil }
 
 func TestFixProxyDetour(t *testing.T) {
@@ -48,9 +48,9 @@ func TestFixProxyDetour(t *testing.T) {
 	want := map[string]any{
 		"dns-proxy":       "国外",     // 命中 ip_cidr → 国外
 		"dns-proxy__alt1": "其他",     // 没命中 → final 其他
-		"dns-proxy__alt2": nil,       // 私网 → 内置直连,删 detour
+		"dns-proxy__alt2": nil,      // 私网 → 内置直连,删 detour
 		"dns-proxy__alt3": "拒绝",     // 命中 reject → 内置拒绝
-		"dns-proxy__alt4": "Google",  // 域名规则命中
+		"dns-proxy__alt4": "Google", // 域名规则命中
 	}
 	for tag, w := range want {
 		if got[tag] != w {
