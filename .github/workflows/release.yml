@@ -208,7 +208,7 @@ jobs:
           name: Open-Box ${{ env.RELEASE_TAG }}
           tag_name: ${{ env.RELEASE_TAG }}
           target_commitish: ${{ github.sha }}
-          make_latest: false
+          make_latest: ${{ github.repository != 'timeflysoon/Open-Box' }}
           body_path: release-notes.md
           fail_on_unmatched_files: true
           files: |
