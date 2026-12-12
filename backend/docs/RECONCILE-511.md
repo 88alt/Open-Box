@@ -85,10 +85,10 @@
 | bypass-q0-c1 | 172.19.0.1/30 | prefer_ipv4 | - | 0 | True | 9 / 10 | 一致 |
 | bypass-q1-c0 | 172.19.0.1/30 | prefer_ipv4 | - | 1 | False | 9 / 10 | 一致 |
 | bypass-q1-c1 | 172.19.0.1/30 | prefer_ipv4 | - | 1 | True | 10 / 11 | 一致 |
-| node-q0-c0 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | fc00::/18 | 0 | False | 8 / 9 | 一致 |
-| node-q0-c1 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | fc00::/18 | 0 | True | 9 / 10 | 一致 |
-| node-q1-c0 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | fc00::/18 | 1 | False | 9 / 10 | 一致 |
-| node-q1-c1 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | fc00::/18 | 1 | True | 10 / 11 | 一致 |
+| node-q0-c0 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | 2001:2::/49 | 0 | False | 8 / 9 | 不一致（462 fc00 / main 2001，511 取 main） |
+| node-q0-c1 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | 2001:2::/49 | 0 | True | 9 / 10 | 不一致（462 fc00 / main 2001，511 取 main） |
+| node-q1-c0 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | 2001:2::/49 | 1 | False | 9 / 10 | 不一致（462 fc00 / main 2001，511 取 main） |
+| node-q1-c1 | 172.19.0.1/30, fdfe:dcba:9876::1/126 | prefer_ipv4 | 2001:2::/49 | 1 | True | 10 / 11 | 不一致（462 fc00 / main 2001，511 取 main） |
 
 说明：规则数 main 恒比 462 多 1，差的是 `.5` 也有的 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，属 511 新增；其余字段逐组一致。
 
@@ -109,9 +109,9 @@
 | bypass-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5` 45 条、8443 0、QUIC 18 |
 | bypass-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **一致**：`.5` 46 条、8443 2、QUIC 18 |
 | node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | **一致**：修复 `FakeIPV6` 后 `.5/.6` 均 2001:2::/49，TUN 263 条，四段全同 |
-| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | 待复核：`FakeIPV6` 已改，未逐格重取 |
-| node-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，45 条，QUIC 18） | 待复核：`FakeIPV6` 已改，未逐格重取 |
-| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | 待复核：`FakeIPV6` 已改，未逐格重取 |
+| node-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，28 条，QUIC 0，8443 2） | **一致**：`.5/.6` 均 263 条排除、2001:2::/49、28 条、8443 2、QUIC 0 |
+| node-q1-c0 | 已取 .6（mark 33554468） | 已取 .6（v4+v6，`prefer_ipv4`，45 条，QUIC 18） | **一致**：`.5/.6` 均 263 条排除、2001:2::/49、45 条、QUIC 18 |
+| node-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4+v6，`prefer_ipv4`，46 条，QUIC 18，8443 2） | **一致**：`.5/.6` 均 263 条排除、2001:2::/49、46 条、8443 2、QUIC 18 |
 
 说明：`off-q1-c0`、`off-q1-c1`、`off-q0-c0` 已完成 511 同档案验收；bypass 四格也已完成。`ipv4` 只差 detour 选路快照。`node` 四格暴露出 fakeip v6 真实差异。
 
@@ -128,12 +128,12 @@
 - `.5` 的 sing-box `dns-fakeip.inet6_range = 2001:2::/49`；462/main 原用 `fc00::/18`。按 511 改成 `2001:2::/49`。
 - 只改常量后，`.6` 的 node/q0c0 档案与 `.5` 完全一致：TUN 排除 263 条、`fc00::/8` 整段、`inbounds/dns/route/log` 全同。之前单测 339 是测试夹具档案不同，不是真实行为。
 - 已同步 `FakeIPV6`、backend 默认池、routetest、golden 与 `config_tun_exclude_oracle`；core 全量测试通过，backend 的 routetest/entrybypass/singbox 通过。
-- node 其余 3 格（q0c1/q1c0/q1c1）待逐格重取后确认。
+- node 其余 3 格（q0c1/q1c0/q1c1）已逐格重取，均与 `.5` 全同。
 
 ## 未核对统计
 
 - 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **8/16 一致**（off 3 + bypass 4 + node-q0-c0）；`ipv4` 4 格部分（detour 快照）；`node` 其余 3 格待复核（`FakeIPV6` 已改）；`off-q0-c1` 未做。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **11/16 一致**（off 3 + bypass 4 + node 4）；`ipv4` 4 格部分（detour 快照）；`off-q0-c1` 未做。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。

@@ -8,7 +8,7 @@
 
 - 2026-12-12：对齐范围固定为 v0.1.511，不再追上游新版本。原因：上游自 v0.1.463 起为闭源二进制，逐项对账无终点。
 - 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
-- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 1 条（R-18 API 参数/返回体）、待核对/待配合 1 条（R-20：`.5` 同档案 7/16 一致、ipv4 4 格 detour 状态差异、node 4 格 fakeip v6 不一致、off-q0-c1 未做）。
+- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 1 条（R-18 API 参数/返回体）、待核对/待配合 1 条（R-20：`.5` 同档案 11/16 一致；ipv4 4 格仅 detour 状态差异；off-q0-c1 未做；node fakeip v6 已按 511 修为 2001:2::/49）。
 
 ## 怎么用
 
