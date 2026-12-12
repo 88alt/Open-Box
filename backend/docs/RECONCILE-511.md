@@ -96,19 +96,19 @@
 
 | 组合 | mihomo | sing-box | 511 同档案结论 |
 |---|---|---|---|
-| off-q0-c0 | 未做 | 未做 | 未做 |
+| off-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`ipv4_only`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | off-q0-c1 | 未做 | 未做 | 未做 |
 | off-q1-c0 | 已取 .6 两侧产物 | .5 同档案未达（.5 仍开 8443） | 部分 |
 | off-q1-c1 | 未做 | 未做 | 未做 |
-| ipv4-q0-c0 | 未做 | 未做 | 未做 |
+| ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | ipv4-q0-c1 | 未做 | 未做 | 未做 |
 | ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 未做：`.5` 未切到同一档案 |
 | ipv4-q1-c1 | 未做 | 未做 | 未做 |
-| bypass-q0-c0 | 未做 | 未做 | 未做 |
+| bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | bypass-q0-c1 | 未做 | 未做 | 未做 |
 | bypass-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，45 条规则） | 未做：`.5` 未切同一档案 |
 | bypass-q1-c1 | 未做 | 未做 | 未做 |
-| node-q0-c0 | 未做 | 未做 | 未做 |
+| node-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | node-q0-c1 | 未做 | 未做 | 未做 |
 | node-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条规则） | 未做：`.5` 未切同一档案 |
 | node-q1-c1 | 未做 | 未做 | 未做 |
@@ -126,6 +126,6 @@
 
 - 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`ipv4-q1-c0`、`bypass-q1-c0`、`node-q1-c0` 已取 `.6` 两侧、`.5` 未取；其余 **11 格未做**。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`off/ipv4/bypass/node` 的 `q1-c0` 与 `q0-c0` 共 8 格已取 `.6` 两侧、`.5` 未取；`off-q1-c1` 尝试 1 格；其余 **7 格未做**。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
