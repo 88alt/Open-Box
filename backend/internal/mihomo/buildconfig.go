@@ -31,13 +31,16 @@ import (
 
 // Mihomo 配置里的固定项(上游 di / 常量)。
 const (
-	mihomoMixedPort         = 7891
-	mihomoRoutingMark       = 8236 // Number("0x2024")
-	mihomoAdmitDNSPort      = 7855 // Ia
-	mihomoHealthHost        = "openbox-health.invalid"
-	mihomoTrafficHealthHost = "openbox-traffic-health.invalid"
-	mihomoHealthAddr        = "192.0.2.1"
-	mihomoTrafficHealthAddr = "127.0.0.1"
+	mihomoMixedPort   = 7891
+	mihomoRoutingMark = 8236 // Number("0x2024")
+	// mihomoAutoRedirectOutputMark 是 511 在 auto-redirect 下写的 auto-redirect-output-mark
+	// (0x02000024,与 sing-box 的 auto_redirect_output_mark 同一个值)。
+	mihomoAutoRedirectOutputMark = 0x02000024
+	mihomoAdmitDNSPort           = 7855 // Ia
+	mihomoHealthHost             = "openbox-health.invalid"
+	mihomoTrafficHealthHost      = "openbox-traffic-health.invalid"
+	mihomoHealthAddr             = "192.0.2.1"
+	mihomoTrafficHealthAddr      = "127.0.0.1"
 	// Mihomo 自己的两个假 IP 池(与 sing-box 的 198.19.0.0/16 不同,别混)。
 	mihomoPoolV4      = "198.18.0.0/16"
 	mihomoPoolV6      = "2001:2:0:8000::/49"
@@ -324,6 +327,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	entryDeps := EntryDirectDeps{
 		FS: d.FS, RulesDir: rulesDir, MihomoDir: mihomoDir,
 		Bypass: d.Bypass, Deployed: in.DeployedProviders,
+		MRS: converterMRS(d),
 	}
 	reuseBypass := in.DeployedBypass != nil
 	if reuseBypass || !havePlan {
@@ -396,6 +400,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		TerminalDNS: terminalDNS, EndTerminal: rules.EndTerminal, DirectTerminal: rules.DirectTerminal,
 		FirstPolicy: rules.FirstPolicy, IPv6Mode: ipv6Mode, Platform: platform,
 		DeployedProviders: in.DeployedProviders, ProxyHosts: proxyHosts,
+		MRS: converterMRS(d),
 	})
 	if err != nil {
 		return nil, err
@@ -406,7 +411,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 
 	// rules:三条健康 / 假 IP 兜底,加共享入口的 IN-NAME,再逐条补 IPv4-only 与 QUIC 的拒绝。
 	finalRules := []string{
-		"DOMAIN," + mihomoHealthHost + "," + directTag,
+		"DOMAIN," + mihomoTrafficHealthHost + "," + directTag,
 		"IP-CIDR," + mihomoRejectV4 + "," + blockTag + ",no-resolve",
 		"IP-CIDR6," + mihomoRejectV6 + "," + blockTag + ",no-resolve",
 	}
@@ -494,7 +499,10 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	tunSection.Set("stack", tun.Stack)
 	tunSection.Set("auto-route", true)
 	tunSection.Set("auto-redirect", autoRedirect)
-	tunSection.Set("auto-detect-interface", true)
+	if autoRedirect {
+		tunSection.Set("auto-redirect-output-mark", mihomoAutoRedirectOutputMark)
+	}
+	tunSection.Set("auto-detect-interface", false)
 	if ipv6Mode == "bypass" {
 		tunSection.Set("inet6-address", []any{})
 	}
@@ -550,23 +558,27 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 	}
 	cfg.Set("proxy-groups", toAnyList2(model.Groups))
 	rp := NewOrdered()
-	for _, tag := range sortedKeysOf(providers) {
-		p := providers[tag]
+	setProvider := func(tag string, p Provider) {
 		item := NewOrdered()
+		if p.Type == "inline" {
+			// inline:只有 type / behavior / payload,没有 format 与 path(511 的 ob-dns-*)。
+			item.Set("type", p.Type)
+			item.Set("behavior", p.Behavior)
+			item.Set("payload", toAnyList(p.Payload))
+			rp.Set(tag, item)
+			return
+		}
 		item.Set("type", p.Type)
 		item.Set("behavior", p.Behavior)
 		item.Set("format", p.Format)
 		item.Set("path", p.Path)
 		rp.Set(tag, item)
 	}
+	for _, tag := range sortedKeysOf(providers) {
+		setProvider(tag, providers[tag])
+	}
 	if entryDirect.Provider != nil {
-		p := entryDirect.Provider
-		item := NewOrdered()
-		item.Set("type", p.Type)
-		item.Set("behavior", p.Behavior)
-		item.Set("format", p.Format)
-		item.Set("path", p.Path)
-		rp.Set(mihomoEntryDirect, item)
+		setProvider(mihomoEntryDirect, *entryDirect.Provider)
 	}
 	cfg.Set("rule-providers", rp)
 	cfg.Set("rules", toAnyList(finalRules))
@@ -1042,6 +1054,14 @@ func joinLookupHost(host string, port int) string {
 		return "[" + host + "]:" + strconv.Itoa(port)
 	}
 	return host + ":" + strconv.Itoa(port)
+}
+
+// converterMRS 取出规则集转换器上的 .mrs 编码器(nil = 没有内核文件,退回 yaml)。
+func converterMRS(d BuildDeps) MRSEncoder {
+	if d.Converter == nil {
+		return nil
+	}
+	return d.Converter.MRS
 }
 
 func filterDirectCIDRs(in []string) []string {

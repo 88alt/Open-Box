@@ -41,6 +41,8 @@ type EntryDirectDeps struct {
 	Bypass EntryBypassDeps
 	// Deployed 是已部署配置里的 rule-providers(tag → provider),用来直接读回 geoip 的网段。
 	Deployed map[string]Provider
+	// MRS 把 yaml 载荷转成 .mrs;nil = 退回 yaml(测试)。
+	MRS MRSEncoder
 }
 
 // EntryDirect 是 SC 的结果。Provider 为 nil 表示没有网段可写(上游 provider:null);
@@ -195,7 +197,7 @@ func BuildEntryDirect(ctx context.Context, plan RoutePlan, d EntryDirectDeps, ca
 	if plan.Scoped {
 		out.DirectIPCidrs = cidrs
 	} else if len(cidrs) > 0 {
-		p, err := WriteProvider(d.FS, d.RulesDir, entryDirectTag, NewSource(3, Rule{Strs("ip_cidr", cidrs...)}), "ipcidr")
+		p, err := WriteProviderEncoded(d.FS, d.RulesDir, entryDirectTag, NewSource(3, Rule{Strs("ip_cidr", cidrs...)}), "ipcidr", d.MRS)
 		if err != nil {
 			return EntryDirect{}, err
 		}

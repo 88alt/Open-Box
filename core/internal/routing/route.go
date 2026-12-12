@@ -497,7 +497,7 @@ func BuildRoute(routing any, rulesetDir string, o RouteOptions) (map[string]any,
 		ruleSet = append(ruleSet, map[string]any{"type": "local", "tag": t, "format": "binary", "path": rulesetDir + "/" + t + ".srs"})
 	}
 	route := map[string]any{
-		"auto_detect_interface":   true,
+		"auto_detect_interface":   false,
 		"default_domain_resolver": "dns-direct",
 		"rule_set":                ruleSet,
 		"rules":                   rules,

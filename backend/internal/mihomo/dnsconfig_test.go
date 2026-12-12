@@ -47,7 +47,7 @@ func TestBuildDNSConfigBasics(t *testing.T) {
 	wantKeys := []string{
 		"enable", "listen", "ipv6", "enhanced-mode", "fake-ip-range", "fake-ip-range6",
 		"default-nameserver", "use-system-hosts", "proxy-server-nameserver", "direct-nameserver",
-		"nameserver", "nameserver-policy", "openbox-admit-dns-listen", "openbox-dns-policy",
+		"nameserver", "nameserver-policy", "openbox-dns-policy",
 	}
 	if got := strings.Join(r.Config.Keys(), ","); got != strings.Join(wantKeys, ",") {
 		t.Fatalf("键序 = %s", got)
@@ -93,15 +93,15 @@ func TestBuildDNSConfigBasics(t *testing.T) {
 	if _, has := cfg["openbox-upstream-dns"]; has {
 		t.Error("不该带 openbox-upstream-dns")
 	}
-	// admit DNS 上游恒开(admitDns 就是 DNS 重写对象),非 openwrt 不带 -local
-	if cfg["openbox-admit-dns-listen"] != "0.0.0.0:7855" {
-		t.Errorf("openbox-admit-dns-listen = %v", cfg["openbox-admit-dns-listen"])
+	// 511 不再写 openbox-admit-dns-*(真机 .5 逐键核对)
+	if _, has := cfg["openbox-admit-dns-listen"]; has {
+		t.Error("不该带 openbox-admit-dns-listen")
 	}
 	if _, has := cfg["openbox-admit-dns-local"]; has {
-		t.Error("非 openwrt 不该带 openbox-admit-dns-local")
+		t.Error("不该带 openbox-admit-dns-local")
 	}
 	pb := cfg["openbox-dns-policy"].(*OrderedMap)
-	if v, _ := pb.Get("local"); v != true {
+	if v, _ := pb.Get("local"); v != false {
 		t.Errorf("openbox-dns-policy.local = %v", v)
 	}
 	if v, _ := pb.Get("suppress-https"); v != false {
@@ -145,7 +145,7 @@ func TestBuildDNSConfigRewriteAndFakeIP(t *testing.T) {
 	}
 	policy := cfg["nameserver-policy"].(*OrderedMap)
 	keys := strings.Join(policy.Keys(), ",")
-	if keys != ".example.com,a.test,.wild.test,rule-set:ob-local-dns" {
+	if keys != ".example.com,a.test,.wild.test,rule-set:ob-local-dns,rule-set:ob-dns-ece9302fd9d6cf10,rule-set:ob-dns-ead5860a26c099a6,rule-set:ob-dns-1f7e01c0517316df" {
 		t.Fatalf("nameserver-policy 键序 = %s", keys)
 	}
 	if v, _ := policy.Get(".example.com"); v != "udp://127.0.0.1:7854" {
@@ -224,7 +224,7 @@ func TestBuildDNSConfigSplitRules(t *testing.T) {
 	keys := policy.Keys()
 	// [0,endTerminal) 被跳过(那是终端分流自己的 DNS),留下的按规则顺序:规则集 + 最后一条
 	lateTag := "rule-set:ob-dns-" + ruleTagHash("DOMAIN", "late.com")
-	if strings.Join(keys, ",") != "rule-set:ob-local-dns,rule-set:geosite-x,"+lateTag {
+	if strings.Join(keys, ",") != "rule-set:ob-local-dns,rule-set:geosite-x,"+lateTag+",rule-set:ob-dns-ece9302fd9d6cf10,rule-set:ob-dns-ead5860a26c099a6,rule-set:ob-dns-1f7e01c0517316df" {
 		t.Fatalf("nameserver-policy = %v", keys)
 	}
 	if v, _ := policy.Get("rule-set:geosite-x"); v.(string) == "" || !strings.Contains(v.(string), "RULES") {
@@ -331,7 +331,7 @@ func TestBuildDNSConfigTerminalDNSAndContainer(t *testing.T) {
 		"enable", "listen", "ipv6", "enhanced-mode", "fake-ip-range", "fake-ip-range6",
 		"default-nameserver", "use-system-hosts", "proxy-server-nameserver", "direct-nameserver",
 		"nameserver", "nameserver-policy", "openbox-upstream-dns", "openbox-lan-dns-listen",
-		"openbox-real-ipv6", "openbox-admit-dns-listen", "openbox-dns-policy",
+		"openbox-real-ipv6", "openbox-dns-policy",
 		"openbox-terminal-dns", "openbox-terminal-dns-rewrite", "openbox-terminal-dns-exempt",
 		"openbox-terminal-proxy-nameserver",
 	}

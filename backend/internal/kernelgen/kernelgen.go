@@ -129,6 +129,7 @@ func New(d Deps) *Generator {
 			RulesDir:  filepath.Join(mihomoDir, "rules"),
 			SrsPath:   srs,
 			Decompile: mihomo.SingBoxDecompiler(d.SingBox),
+			MRS:       mihomo.MihomoMRSEncoder(d.Mihomo),
 		}
 		g.deployed = mihomo.NewDeployedReader(d.FS, mihomoDir)
 		g.shapes = &mihomo.ShapeReader{

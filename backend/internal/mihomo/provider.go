@@ -212,21 +212,32 @@ func validCIDR(s string) bool {
 	return n <= max
 }
 
-// Provider 是写进 mihomo.yaml 的 rule-providers 条目(file 型)。
+// Provider 是写进 mihomo.yaml 的 rule-providers 条目。
+// file 型有 format/path;inline 型(511 的 ob-dns-*)带 payload,没有 format/path。
 type Provider struct {
-	Type     string `json:"type"`
-	Behavior string `json:"behavior"`
-	Format   string `json:"format"`
-	Path     string `json:"path"`
+	Type     string   `json:"type"`
+	Behavior string   `json:"behavior"`
+	Format   string   `json:"format,omitempty"`
+	Path     string   `json:"path,omitempty"`
+	Payload  []string `json:"payload,omitempty"`
 }
 
 // BuildProvider 对应上游 Du:kind 是 "domain" 或 "ipcidr"(由规则集名决定,见 RuleSetKind)。
 // 返回 provider 的行为和 yaml 载荷。错误文案与上游一致。
 func BuildProvider(src Source, kind string) (behavior, payload string, err error) {
-	if src.Version < 1 || src.Version > 4 || !src.hasRule || (kind != "domain" && kind != "ipcidr") {
-		return "", "", errors.New("无效的规则集源文件")
+	behavior, items, err := buildProviderItems(src, kind)
+	if err != nil {
+		return "", "", err
 	}
-	var items []string
+	return behavior, yamlPayload(items), nil
+}
+
+// buildProviderItems 与 BuildProvider 同源,额外返回规整后的条目(text provider 要一行一条)。
+func buildProviderItems(src Source, kind string) (behavior string, items []string, err error) {
+	if src.Version < 1 || src.Version > 4 || !src.hasRule || (kind != "domain" && kind != "ipcidr") {
+		return "", nil, errors.New("无效的规则集源文件")
+	}
+	items = nil
 	seen := map[string]bool{}
 	add := func(s string) {
 		if !seen[s] {
@@ -236,29 +247,29 @@ func BuildProvider(src Source, kind string) (behavior, payload string, err error
 	}
 	for _, rule := range src.Rules {
 		if len(rule) == 0 {
-			return "", "", errors.New("无法转换空规则")
+			return "", nil, errors.New("无法转换空规则")
 		}
 		for _, f := range rule {
 			if kind == "ipcidr" {
 				if f.Key != "ip_cidr" {
-					return "", "", fmt.Errorf("无法转换规则字段 %s", f.Key)
+					return "", nil, fmt.Errorf("无法转换规则字段 %s", f.Key)
 				}
 			} else if _, ok := domainFieldTypes[f.Key]; !ok {
-				return "", "", fmt.Errorf("无法转换规则字段 %s", f.Key)
+				return "", nil, fmt.Errorf("无法转换规则字段 %s", f.Key)
 			}
 			for _, v := range f.Values {
 				s, ok := v.(string)
 				if !ok || s == "" || !jsTrimmed(s) || hasControl(s) {
-					return "", "", fmt.Errorf("无效的规则值 %s", f.Key)
+					return "", nil, fmt.Errorf("无效的规则值 %s", f.Key)
 				}
 				if kind == "ipcidr" {
 					if !validCIDR(s) {
-						return "", "", errors.New("无效的 IP 网段")
+						return "", nil, errors.New("无效的 IP 网段")
 					}
 					add(s)
 				} else {
 					if f.Key != "domain_regex" && strings.Contains(s, ",") {
-						return "", "", fmt.Errorf("无效的规则值 %s", f.Key)
+						return "", nil, fmt.Errorf("无效的规则值 %s", f.Key)
 					}
 					add(domainFieldTypes[f.Key] + "," + s)
 				}
@@ -266,7 +277,7 @@ func BuildProvider(src Source, kind string) (behavior, payload string, err error
 		}
 	}
 	if len(items) == 0 {
-		return "", "", errors.New("规则集没有可用条目")
+		return "", nil, errors.New("规则集没有可用条目")
 	}
 	allPlain := kind == "domain"
 	if allPlain {
@@ -294,7 +305,7 @@ func BuildProvider(src Source, kind string) (behavior, payload string, err error
 	default:
 		behavior = "ipcidr"
 	}
-	return behavior, yamlPayload(out), nil
+	return behavior, out, nil
 }
 
 // yamlPayload 等价于 yaml.stringify({payload: list}, {lineWidth: 0}):
@@ -447,29 +458,49 @@ func (OSFS) WriteFile(path string, data []byte, mode os.FileMode) error {
 	return nil
 }
 
-// ProviderFile 返回 provider 文件名:<tag>-<sha256(behavior \0 payload)>.yaml(上游 cg / $E)。
+// ProviderFile 返回 provider 文件名:<tag>-<sha256(behavior \0 payload)>.<ext>(上游 cg / $E)。
 // 内容相同文件名就相同,所以已存在就不用再写。
-func ProviderFile(tag, behavior, payload string) string {
+func ProviderFile(tag, behavior, payload, ext string) string {
 	h := sha256.New()
 	h.Write([]byte(behavior))
 	h.Write([]byte{0})
 	h.Write([]byte(payload))
-	return tag + "-" + hex.EncodeToString(h.Sum(nil)) + ".yaml"
+	return tag + "-" + hex.EncodeToString(h.Sum(nil)) + "." + ext
 }
 
-// WriteProvider 把载荷写进 <rulesDir>/<文件名>(0600;已存在不重写),返回 provider 条目。
-// 条目的 path 是相对 Mihomo 工作目录(<DataDir>/mihomo)的 `./rules/<文件名>`。rulesDir 必须已存在。
+// WriteProvider 是 WriteProviderEncoded 的「没有 mrs 编码器」版本,保留 yaml 格式(测试与降级用)。
 func WriteProvider(fs FS, rulesDir, tag string, src Source, kind string) (Provider, error) {
-	behavior, payload, err := BuildProvider(src, kind)
+	return WriteProviderEncoded(fs, rulesDir, tag, src, kind, nil)
+}
+
+// WriteProviderEncoded 把载荷写进 <rulesDir>/<文件名>(0600;已存在不重写),返回 provider 条目。
+// 条目的 path 是相对 Mihomo 工作目录(<DataDir>/mihomo)的 `./rules/<文件名>`。rulesDir 必须已存在。
+//
+// 格式按上游 v0.1.511:domain / ipcidr 写 .mrs(enc 非空时),classical 写 .txt 一行一条;
+// enc 为 nil 时退回 .yaml(没有 mihomo 可执行文件的测试环境)。
+func WriteProviderEncoded(fs FS, rulesDir, tag string, src Source, kind string, enc MRSEncoder) (Provider, error) {
+	behavior, items, err := buildProviderItems(src, kind)
 	if err != nil {
 		return Provider{}, err
 	}
-	name := ProviderFile(tag, behavior, payload)
+	payload := yamlPayload(items)
+	ext, format, data := "yaml", "yaml", []byte(payload)
+	if behavior == "classical" {
+		text := strings.Join(items, "\n") + "\n"
+		ext, format, data = "txt", "text", []byte(text)
+	} else if enc != nil {
+		b, err := enc(behavior, payload)
+		if err != nil {
+			return Provider{}, err
+		}
+		ext, format, data = "mrs", "mrs", b
+	}
+	name := ProviderFile(tag, behavior, payload, ext)
 	full := filepath.Join(rulesDir, name)
 	if !fs.Exists(full) {
-		if err := fs.WriteFile(full, []byte(payload), 0o600); err != nil {
+		if err := fs.WriteFile(full, data, 0o600); err != nil {
 			return Provider{}, err
 		}
 	}
-	return Provider{Type: "file", Behavior: behavior, Format: "yaml", Path: "./rules/" + name}, nil
+	return Provider{Type: "file", Behavior: behavior, Format: format, Path: "./rules/" + name}, nil
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"net/netip"
 	"regexp"
 	"strings"
 
@@ -63,6 +64,28 @@ func ipOnlyRule(match, target string) string {
 	return "AND,((NOT,((DOMAIN-REGEX,^.+$))),(" + match + "))," + target
 }
 
+// policyRuleSetTags 把站点集引用的规则集按域名类 / IP 类分开(顺序沿用站点集里的顺序)。
+func policyRuleSetTags(p Policy, l ruleLists) (domain, ip []string) {
+	for _, t := range routeRulesetTags(p.Rulesets, l) {
+		if isIPRuleSetTag(t) {
+			ip = append(ip, t)
+		} else {
+			domain = append(domain, t)
+		}
+	}
+	return domain, ip
+}
+
+// normalizeCIDR 把 CIDR 规整成网络地址(74.125.250.129/24 → 74.125.250.0/24),
+// 与上游 v0.1.511 的 mihomo.yaml 一致。解析失败原样返回,交给内核报错。
+func normalizeCIDR(s string) string {
+	p, err := netip.ParsePrefix(strings.TrimSpace(s))
+	if err != nil {
+		return s
+	}
+	return p.Masked().String()
+}
+
 // MihomoTargetRules 的入参见上。
 func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 	conf := normalizeRouting(jsx.Get(args, "routing"))
@@ -105,6 +128,29 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 	convert := func(m map[string]any, target string) ([]string, error) {
 		var out []string
 		t := encodeTarget(target)
+		for _, p := range [][2]string{{"domain", "DOMAIN"}, {"domain_suffix", "DOMAIN-SUFFIX"}, {"domain_keyword", "DOMAIN-KEYWORD"}} {
+			if l, ok := m[p[0]].([]string); ok {
+				for _, v := range l {
+					out = append(out, p[1]+","+v+","+t)
+				}
+			}
+		}
+		if l, ok := m["ip_cidr"].([]string); ok {
+			for _, v := range l {
+				out = append(out, ipOnlyRule("IP-CIDR,"+normalizeCIDR(v)+",no-resolve", t))
+			}
+		}
+		if l, ok := m["port"].([]int); ok {
+			for _, v := range l {
+				out = append(out, fmt.Sprintf("DST-PORT,%d,%s", v, t))
+			}
+		}
+		if l, ok := m["port_range"].([]string); ok {
+			for _, v := range l {
+				out = append(out, "DST-PORT,"+strings.ReplaceAll(v, ":", "-")+","+t)
+			}
+		}
+		// 规则集排在域名 / IP / 端口之后(511 的 Speed 段:域名 → ip_cidr → 规则集)。
 		if tags, ok := m["rule_set"].([]string); ok {
 			for _, tag := range tags {
 				kind, ok := kinds[tag].(string)
@@ -116,32 +162,6 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 				} else {
 					out = append(out, "RULE-SET,"+tag+","+t)
 				}
-			}
-		}
-		for _, p := range [][2]string{{"domain", "DOMAIN"}, {"domain_suffix", "DOMAIN-SUFFIX"}, {"domain_keyword", "DOMAIN-KEYWORD"}} {
-			if l, ok := m[p[0]].([]string); ok {
-				for _, v := range l {
-					out = append(out, p[1]+","+v+","+t)
-				}
-			}
-		}
-		if l, ok := m["ip_cidr"].([]string); ok {
-			for _, v := range l {
-				kind := "IP-CIDR"
-				if strings.Contains(v, ":") {
-					kind = "IP-CIDR6"
-				}
-				out = append(out, ipOnlyRule(kind+","+v+",no-resolve", t))
-			}
-		}
-		if l, ok := m["port"].([]int); ok {
-			for _, v := range l {
-				out = append(out, fmt.Sprintf("DST-PORT,%d,%s", v, t))
-			}
-		}
-		if l, ok := m["port_range"].([]string); ok {
-			for _, v := range l {
-				out = append(out, "DST-PORT,"+strings.ReplaceAll(v, ":", "-")+","+t)
 			}
 		}
 		return out, nil
@@ -174,16 +194,18 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 		directTarget = "DIRECT"
 	}
 	dt := encodeTarget(directTarget)
-	direct = append(direct, "GEOIP,lan,"+dt+",no-resolve", "AND,((NETWORK,UDP),(DST-PORT,123)),"+dt)
+	direct = append(direct, "GEOIP,lan,"+dt+",no-resolve", "AND,((NETWORK,udp),(DST-PORT,123)),"+dt)
+	// 上游 v0.1.511 写死的三条订阅加速域名直连(462 没有,509 起新增)。
+	for _, d := range ghfastDirectDomains {
+		direct = append(direct, "DOMAIN,"+d+","+dt)
+	}
 	for _, d := range strs("directDomains") {
 		direct = append(direct, "DOMAIN,"+d+","+dt)
 	}
 	for _, c := range strs("directCIDRs") {
-		kind := "IP-CIDR"
-		if strings.Contains(c, ":") {
-			kind = "IP-CIDR6"
-		}
-		direct = append(direct, ipOnlyRule(kind+","+c+",no-resolve", dt))
+		// 511 的 mihomo.yaml 对 v4/v6 一律写 IP-CIDR(含 /128),并把网段规整到网络地址;
+		// 462/自研此前对 v6 写 IP-CIDR6、保留 74.125.250.129/24 这样的主机位。
+		direct = append(direct, ipOnlyRule("IP-CIDR,"+normalizeCIDR(c)+",no-resolve", dt))
 	}
 
 	// 终端分流:严格的排最前,其余跟在直连后面
@@ -217,11 +239,26 @@ func MihomoTargetRules(args any) (*MihomoRulesResult, error) {
 			continue
 		}
 		domain, ip, port := policyRouteMatches(policy, lists)
+		delete(domain, "rule_set")
+		delete(ip, "rule_set")
 		for _, m := range []map[string]any{domain, ip, port} {
 			if m == nil {
 				continue
 			}
 			rs, err := convert(m, target)
+			if err != nil {
+				return nil, err
+			}
+			policies = append(policies, rs...)
+		}
+		// 规则集排在域名 / IP / 端口之后(511 的 Speed 段:域名 → ip_cidr → 规则集);
+		// 域名类规则集在前、IP 类在后(511 的国内段:geosite-cn → geoip-cn)。
+		dTags, iTags := policyRuleSetTags(policy, lists)
+		for _, tags := range [][]string{dTags, iTags} {
+			if len(tags) == 0 {
+				continue
+			}
+			rs, err := convert(map[string]any{"rule_set": tags}, target)
 			if err != nil {
 				return nil, err
 			}

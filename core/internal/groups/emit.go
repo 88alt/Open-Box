@@ -463,7 +463,8 @@ func EmitUserGroups(groupsRaw any, nodesRaw any, options any) (*EmitResult, erro
 					Type: "urltest", Tag: subTag, Outbounds: valid,
 					URL: orStr(g.TestURL, testURL), Interval: interval, Tolerance: &tol,
 					IdleTimeout: idleTimeoutFor(DefaultIdleTimeout, interval), ExpectedStatus: expectedOf(g),
-					Bandwidth: bandwidthOf(g), NodeScoreWeights: weightsOf(g),
+					InterruptExistConnections: true,
+					Bandwidth:                 bandwidthOf(g), NodeScoreWeights: weightsOf(g),
 				})
 				st.Mode, st.Ref, st.SubTag = "urltest", &subTag, &subTag
 				refs = append(refs, subTag)
@@ -553,7 +554,8 @@ func EmitUserGroups(groupsRaw any, nodesRaw any, options any) (*EmitResult, erro
 			outbounds = append(outbounds, Outbound{
 				Type: "urltest", Tag: g.Name, Outbounds: members, URL: orStr(g.TestURL, testURL),
 				Interval: interval, Tolerance: &tol, IdleTimeout: idleTimeoutFor(g.IdleTimeout, interval), ExpectedStatus: expectedOf(g),
-				Bandwidth: bandwidthOf(g), NodeScoreWeights: weightsOf(g),
+				InterruptExistConnections: true,
+				Bandwidth:                 bandwidthOf(g), NodeScoreWeights: weightsOf(g),
 			})
 		} else if g.Type == "loadbalance" {
 			outbounds = append(outbounds, Outbound{

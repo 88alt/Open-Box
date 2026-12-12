@@ -161,9 +161,6 @@ func Groups(args any) (*GroupsResult, error) {
 			first := pickFirst(o.Tag, members, o.Default)
 			g["proxies"] = append([]string{first}, without(members, first)...)
 			out.First[o.Tag] = first
-			if o.InterruptExistConnections {
-				g["interrupt-exist-connections"] = true
-			}
 		case "urltest", "loadbalance":
 			if o.Type == "urltest" {
 				g["type"] = "url-test"
@@ -178,18 +175,15 @@ func Groups(args any) (*GroupsResult, error) {
 			if o.ExpectedStatus != "" {
 				g["expected-status"] = o.ExpectedStatus
 			}
-			g["openbox-health-check-interval"] = checkInterval(o.Interval)
-			// 内核对自动组默认 lazy: true:组上最近没有流量就跳过定时检测,只在启动时测一次。
-			// 启动那一轮没测完或失败(网络还没好),节点会一直停在灰色(没有延迟记录)。
-			// 写 false 让内核按 openbox-health-check-interval 严格定时检测,与上游面板长期保持绿点一致。
+			// 511 的 url-test 组形状(真机 .5):interval 用秒数,空组回退 REJECT,
+			// openbox 下带 probe_timeout_ms;不再写 openbox-health-check-interval。
+			g["interval"] = intervalSeconds(o.Interval)
+			g["empty-fallback"] = "REJECT"
+			// 内核对自动组默认 lazy: true:组上最近没有流量就跳过定时检测。写 false 严格定时检测,
+			// 与上游面板长期保持绿点一致。
 			g["lazy"] = false
-			ob := map[string]any{"bandwidth": o.Bandwidth}
-			if weights != nil {
-				ob["node_score_weights"] = weights
-			}
-			g["openbox"] = ob
-			if o.InterruptExistConnections {
-				g["interrupt-exist-connections"] = true
+			g["openbox"] = map[string]any{
+				"bandwidth": o.Bandwidth, "node_score_weights": weights, "probe_timeout_ms": 5000,
 			}
 			out.First[o.Tag] = members[0]
 		default:
@@ -232,6 +226,14 @@ func without(l []string, s string) []string {
 }
 
 // checkInterval:sing-box 的检测间隔("3m" / "300s")→ Mihomo 的 Go 时长;写不对就按 3 分钟。
+// intervalSeconds 把 "3m" / "300s" 这类时长转成秒数(511 的 mihomo 组写 interval: 300)。
+func intervalSeconds(s string) int {
+	if d, err := time.ParseDuration(s); err == nil && d > 0 {
+		return int(d.Seconds())
+	}
+	return 180
+}
+
 func checkInterval(s string) string {
 	if d, err := time.ParseDuration(s); err == nil && d > 0 {
 		return s

@@ -50,7 +50,7 @@ func (d *DeployedReader) GeoIP(tag string, p Provider) ([]string, bool) {
 	if !strings.HasPrefix(content, "payload:\n") {
 		return nil, false
 	}
-	name := ProviderFile("", "ipcidr", content) // "-<摘要>.yaml"
+	name := ProviderFile("", "ipcidr", content, "yaml") // "-<摘要>.yaml"
 	if !strings.HasSuffix(p.Path, name) {
 		return nil, false
 	}

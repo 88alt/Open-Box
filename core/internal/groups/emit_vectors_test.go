@@ -56,7 +56,7 @@ func utOb(tag, url, interval, tol, idle, exp, bw string, members ...string) stri
 	if bw != "" {
 		bw = `,"bandwidth":true`
 	}
-	return fmt.Sprintf(`{"type":"urltest","tag":%q,"outbounds":%s,"url":%q,"interval":%q,"tolerance":%s,"idle_timeout":%q%s%s}`, tag, jl(members...), url, interval, tol, idle, exp, bw)
+	return fmt.Sprintf(`{"type":"urltest","tag":%q,"outbounds":%s,"url":%q,"interval":%q,"tolerance":%s,"idle_timeout":%q,"interrupt_exist_connections":true%s%s}`, tag, jl(members...), url, interval, tol, idle, exp, bw)
 }
 func lbOb(tag, url, interval, exp, bw string, members ...string) string {
 	if exp != "" {

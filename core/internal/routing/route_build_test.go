@@ -145,7 +145,7 @@ func rtRun(t *testing.T, cases []rtCase) {
 			}
 			want := roundTrip(t, obj{
 				"route": obj{
-					"auto_detect_interface":   true,
+					"auto_detect_interface":   false,
 					"default_domain_resolver": "dns-direct",
 					"rule_set":                ruleSet,
 					"rules":                   mustJSON(t, c.rules),
@@ -578,7 +578,7 @@ func TestBuildRouteShape(t *testing.T) {
 	route, tags := BuildRoute(routing, "/data/rs/", RouteOptions{})
 	got := roundTrip(t, route)
 	want := mustJSON(t, `{
-		"auto_detect_interface": true,
+		"auto_detect_interface": false,
 		"default_domain_resolver": "dns-direct",
 		"rule_set": [
 			{"type":"local","tag":"geosite-a","format":"binary","path":"/data/rs/geosite-a.srs"},

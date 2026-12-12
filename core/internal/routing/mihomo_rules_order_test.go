@@ -31,9 +31,9 @@ func TestMihomoRulesSectionOrder(t *testing.T) {
 	strict := idx("SRC-IP-CIDR,192.168.1.10/32,Proxy")
 	custom := idx("DOMAIN-SUFFIX,x.com,Proxy")
 	lan := idx("GEOIP,lan,")
-	ntp := idx("AND,((NETWORK,UDP),(DST-PORT,123))")
+	ntp := idx("AND,((NETWORK,udp),(DST-PORT,123))")
 	nodeDomain := idx("DOMAIN,node.example.com,")
-	policy := idx("RULE-SET,geosite-cn,")
+	policy := idx("DOMAIN,a.example.com,")
 	match := idx("MATCH,")
 
 	if strict < 0 || custom < 0 || lan < 0 || ntp < 0 || nodeDomain < 0 || policy < 0 || match < 0 {

@@ -65,7 +65,7 @@ func TestGroupsShape(t *testing.T) {
 		t.Fatalf("proxies: %d", len(r.Proxies))
 	}
 	auto := groupByName(t, r, "Auto")
-	want := `{"expected-status":"204","lazy":false,"name":"Auto","openbox":{"bandwidth":true,"node_score_weights":{"download":30,"jitter":20,"latency":50}},"openbox-health-check-interval":"3m","proxies":["hk1"],"tolerance":50,"type":"url-test","url":"http://cp.cloudflare.com/generate_204"}`
+	want := `{"empty-fallback":"REJECT","expected-status":"204","interval":180,"lazy":false,"name":"Auto","openbox":{"bandwidth":true,"node_score_weights":{"download":30,"jitter":20,"latency":50},"probe_timeout_ms":5000},"proxies":["hk1"],"tolerance":50,"type":"url-test","url":"http://cp.cloudflare.com/generate_204"}`
 	if jsonOf(auto) != want {
 		t.Errorf("Auto:\n got  %s\n want %s", jsonOf(auto), want)
 	}
@@ -73,12 +73,12 @@ func TestGroupsShape(t *testing.T) {
 	if lb["type"] != "load-balance" || jsonOf(lb["proxies"]) != `["hk1","jp1"]` || asMap(t, lb["openbox"])["bandwidth"] != false {
 		t.Errorf("LB: %s", jsonOf(lb))
 	}
-	if _, has := lb["interval"]; has {
-		t.Error("automatic group must not carry interval")
+	if lb["interval"] != 300 {
+		t.Errorf("load-balance interval = %v", lb["interval"])
 	}
 	// failover 在 Mihomo 里是 select,泳道由后端的故障转移管理器切
 	fo := groupByName(t, r, "FO")
-	if fo["type"] != "select" || jsonOf(fo["proxies"]) != `["hk1","jp1","REJECT"]` || fo["interrupt-exist-connections"] != true {
+	if fo["type"] != "select" || jsonOf(fo["proxies"]) != `["hk1","jp1","REJECT"]` {
 		t.Errorf("FO: %s", jsonOf(fo))
 	}
 	if len(r.Failover) != 1 || r.Failover[0].Tag != "FO" {
@@ -126,8 +126,8 @@ func TestGroupsBuiltinNameCollision(t *testing.T) {
 func TestGroupsWeightsAndBandwidthSwitches(t *testing.T) {
 	bad := runGroups(t, `{"profile":{"nodeScoreWeights":{"latency":50,"download":30,"jitter":10}},"nodes":[{"type":"trojan","tag":"hk1","server":"a","server_port":1,"fields":{"password":"p"},"regionName":"HK"}],
 	  "groups":[{"id":"a","name":"A","type":"urltest","mode":"dynamic","keywords":[],"interval":"3m","bandwidth":true,"enabled":true}]}`)
-	if _, has := asMap(t, groupByName(t, bad, "A")["openbox"])["node_score_weights"]; has {
-		t.Error("weights not summing to 100 must be ignored")
+	if jsonOf(asMap(t, groupByName(t, bad, "A")["openbox"])) != `{"bandwidth":true,"node_score_weights":null,"probe_timeout_ms":5000}` {
+		t.Error("weights not summing to 100 must be written as null")
 	}
 	off := runGroups(t, `{"profile":{"disableBandwidth":true},"nodes":[{"type":"trojan","tag":"hk1","server":"a","server_port":1,"fields":{"password":"p"},"regionName":"HK"}],
 	  "groups":[{"id":"a","name":"A","type":"urltest","mode":"dynamic","keywords":[],"interval":"3m","bandwidth":true,"enabled":true}]}`)
@@ -184,7 +184,7 @@ func TestGroupsRejectCollisionEmptyAndInterval(t *testing.T) {
 	if lb := groupByName(t, r, "LB"); jsonOf(lb["proxies"]) != `["`+alias+`"]` {
 		t.Errorf("empty group: %s", jsonOf(lb))
 	}
-	if u := groupByName(t, r, "U"); u["openbox-health-check-interval"] != "3m" {
+	if u := groupByName(t, r, "U"); u["interval"] != 180 {
 		t.Errorf("bad interval: %s", jsonOf(u))
 	}
 	// 内置直连 / 拒绝本身不出现在组里(它们是内核的 DIRECT / REJECT)

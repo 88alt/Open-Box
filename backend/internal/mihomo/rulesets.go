@@ -97,6 +97,8 @@ type Converter struct {
 	SrsPath func(tag string) (string, error)
 	// Decompile 把 .srs 还原成源文件 JSON 写到 out(SingBoxDecompiler)。
 	Decompile func(ctx context.Context, srs, out string) error
+	// MRS 把 yaml 载荷转成 .mrs(511 的 domain / ipcidr provider 格式);nil = 退回 yaml。
+	MRS MRSEncoder
 }
 
 // Converted 是 Convert 的结果:每个规则集名对应的 provider,和它的类别(domain / ipcidr)。
@@ -157,5 +159,5 @@ func (c *Converter) convertOne(ctx context.Context, tag, kind string) (Provider,
 	if err != nil {
 		return Provider{}, err
 	}
-	return WriteProvider(c.FS, c.RulesDir, tag, src, kind)
+	return WriteProviderEncoded(c.FS, c.RulesDir, tag, src, kind, c.MRS)
 }

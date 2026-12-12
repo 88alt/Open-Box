@@ -91,7 +91,7 @@ func TestDeployedReaderPayloadShape(t *testing.T) {
 		"空行夹在中间":        "payload:\n  - 1.0.0.0/24\n\n  - 2.0.0.0/24\n",
 	} {
 		fs := newMemFS()
-		file := ProviderFile("geoip-x", "ipcidr", content) // 文件名里的摘要是对的,只是内容不合格
+		file := ProviderFile("geoip-x", "ipcidr", content, "yaml") // 文件名里的摘要是对的,只是内容不合格
 		fs.files[filepath.Join(testMihomoDir, "rules", file)] = []byte(content)
 		p := Provider{Type: "file", Behavior: "ipcidr", Format: "yaml", Path: "./rules/" + file}
 		if got, ok := NewDeployedReader(fs, testMihomoDir).GeoIP("geoip-x", p); ok {
@@ -101,7 +101,7 @@ func TestDeployedReaderPayloadShape(t *testing.T) {
 	// 文件末尾多余的空白 / 换行不影响(上游先 trimEnd)。
 	fs := newMemFS()
 	content := "payload:\n  - 1.0.0.0/24\n  - ::1/128\n\n\n"
-	file := ProviderFile("geoip-x", "ipcidr", content)
+	file := ProviderFile("geoip-x", "ipcidr", content, "yaml")
 	fs.files[filepath.Join(testMihomoDir, "rules", file)] = []byte(content)
 	p := Provider{Type: "file", Behavior: "ipcidr", Format: "yaml", Path: "./rules/" + file}
 	got, ok := NewDeployedReader(fs, testMihomoDir).GeoIP("geoip-x", p)

@@ -297,6 +297,8 @@ type DNSBuildInput struct {
 	ProxyHosts []string
 
 	DeployedProviders map[string]Provider // 上次已经写过的 provider(tag → 条目),能复用就复用
+	// MRS 把 yaml 载荷转成 .mrs;nil = 退回 yaml(测试)。
+	MRS MRSEncoder
 }
 
 // DNSBuildResult 是 DNS 段的产物。
@@ -420,7 +422,7 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 		if p, ok := in.DeployedProviders["ob-local-dns"]; ok {
 			providers["ob-local-dns"] = p
 		} else {
-			p, err := WriteProvider(fs, rulesDir, "ob-local-dns", NewSource(3, Rule{Strs("domain_regex", localDNSRegex)}), "domain")
+			p, err := WriteProviderEncoded(fs, rulesDir, "ob-local-dns", NewSource(3, Rule{Strs("domain_regex", localDNSRegex)}), "domain", in.MRS)
 			if err != nil {
 				return nil, err
 			}
@@ -539,17 +541,14 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 		tag := r.value
 		if r.typ != "RULE-SET" {
 			tag = "ob-dns-" + ruleTagHash(r.typ, r.value)
-			if p, ok := in.DeployedProviders[tag]; ok {
-				providers[tag] = p
-			} else if !hasProvider(providers, tag) {
-				field := map[string]string{
-					"DOMAIN": "domain", "DOMAIN-SUFFIX": "domain_suffix", "DOMAIN-KEYWORD": "domain_keyword",
-				}[r.typ]
-				p, err := WriteProvider(fs, rulesDir, tag, NewSource(3, Rule{Strs(field, r.value)}), "domain")
-				if err != nil {
-					return nil, err
+			// 511 对这类单域名规则用 inline provider(behavior: domain, payload 一条),
+			// 不再落 .yaml 文件;DOMAIN-SUFFIX 的 payload 写 "+.<域名>"(真机 .5 一致)。
+			if !hasProvider(providers, tag) {
+				value := r.value
+				if r.typ == "DOMAIN-SUFFIX" {
+					value = "+." + value
 				}
-				providers[tag] = p
+				providers[tag] = Provider{Type: "inline", Behavior: "domain", Payload: []string{value}}
 			}
 		}
 		key := "rule-set:" + tag
@@ -564,12 +563,29 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 		}
 	}
 
+	// 订阅加速域名与节点域名也要走直连 DNS(511 的 nameserver-policy 里同样是 rule-set:ob-dns-*,
+	// provider 为 inline 一条)。它们已经写进 fake-ip-filter 的 real-ip 段,这里补 DNS 方向。
+	directNS := serversFor("direct")
+	for _, h := range append(append([]string{}, ghfastDirectHosts...), normalizeProxyHosts(in.ProxyHosts)...) {
+		tag := "ob-dns-" + ruleTagHash("DOMAIN", h)
+		if !hasProvider(providers, tag) {
+			providers[tag] = Provider{Type: "inline", Behavior: "domain", Payload: []string{h}}
+		}
+		key := "rule-set:" + tag
+		if policy.Has(key) {
+			continue
+		}
+		if len(directNS) == 1 {
+			policy.Set(key, directNS[0])
+		} else {
+			policy.Set(key, directNS)
+		}
+	}
+
 	ipv6 := isTrue(profile["ipv6"])
 	listen := "0.0.0.0:7853"
-	listenHost := "0.0.0.0"
 	if ipv6 {
 		listen = "[::]:7853"
-		listenHost = "[::]"
 	}
 
 	cfg := NewOrdered()
@@ -607,16 +623,11 @@ func BuildDNSConfig(fs FS, rulesDir string, in DNSBuildInput) (*DNSBuildResult, 
 	// 容器部署一直监听 53;systemd 部署由档案 dns.listen53 === true 打开(上游 v0.1.485,DNS 页「监听 53 端口」)
 	cfg.SetIf(platform == "container" || (platform == "systemd" && dns["listen53"] == true), "openbox-lan-dns-listen", "0.0.0.0:53")
 	cfg.SetIf(in.IPv6Mode == "bypass", "openbox-real-ipv6", true)
-	// 上游这里是 `...admitDns?{...}:{}`,而 admitDns 就是 vt(dns) 的返回(永远是个对象),
-	// 所以这两个键在非 container 平台上一直在。照上游写,不改语义。
-	cfg.Set("openbox-admit-dns-listen", fmt.Sprintf("%s:%d", listenHost, DNSAdmitPort))
-	if platform == "openwrt" {
-		cfg.Set("openbox-admit-dns-local", true)
-	}
+	// 上游 v0.1.511 的 mihomo.yaml 没有 openbox-admit-dns-listen / -local 两个键;
+	// openbox-dns-policy.local 也是 false(真机 .5 逐键核对,2026-12-12)。
 	policyBlock := NewOrdered()
 	policyBlock.Set("rewrite", nonNilStrings(rewriteMatches))
-	// 第三个条件同样是那个恒真的 admitDns,所以等价于「不是 container 就是本地」
-	policyBlock.Set("local", platform != "container")
+	policyBlock.Set("local", false)
 	policyBlock.Set("suppress-https", split)
 	cfg.Set("openbox-dns-policy", policyBlock)
 

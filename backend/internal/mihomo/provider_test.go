@@ -178,7 +178,7 @@ func TestDuplicateKeysKeepFirstPositionLastValue(t *testing.T) {
 func TestProviderFileName(t *testing.T) {
 	sum := sha256.Sum256([]byte("domain\x00payload:\n  - a.com\n"))
 	want := "geosite-x-" + hex.EncodeToString(sum[:]) + ".yaml"
-	if got := ProviderFile("geosite-x", "domain", "payload:\n  - a.com\n"); got != want {
+	if got := ProviderFile("geosite-x", "domain", "payload:\n  - a.com\n", "yaml"); got != want {
 		t.Errorf("文件名 %s,想要 %s", got, want)
 	}
 }
@@ -230,7 +230,7 @@ func TestWriteProviderIdempotent(t *testing.T) {
 		t.Errorf("落盘内容 %q 权限 %v", fs.files[full], fs.modes[full])
 	}
 	p2, err := WriteProvider(fs, "/d/mihomo/rules", "ob-x", src, "domain")
-	if err != nil || p2 != p1 || fs.writes != 1 {
+	if err != nil || p2.Path != p1.Path || p2.Format != p1.Format || fs.writes != 1 {
 		t.Errorf("同内容应复用文件: %+v %v 写了 %d 次", p2, err, fs.writes)
 	}
 	// 内容不同 → 文件名不同

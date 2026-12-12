@@ -46,27 +46,30 @@ func TestMihomoRulesLayout(t *testing.T) {
 		"RULE-SET,geosite-netflix,~openbox~aGssMQ",
 		// [6,13) 内网 / NTP / 订阅节点直连 + 其余终端
 		"GEOIP,lan,DIRECT,no-resolve",
-		"AND,((NETWORK,UDP),(DST-PORT,123)),DIRECT",
+		"AND,((NETWORK,udp),(DST-PORT,123)),DIRECT",
+		"DOMAIN,ghfast.top,DIRECT",
+		"DOMAIN,gh-proxy.com,DIRECT",
+		"DOMAIN,gh.llkk.cc,DIRECT",
 		"DOMAIN,node.example.com,DIRECT",
 		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR,203.0.113.0/24,no-resolve)),DIRECT",
-		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR6,2001:db8:1::/48,no-resolve)),DIRECT",
+		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR,2001:db8:1::/48,no-resolve)),DIRECT",
 		"OPENBOX-SRC-MAC,aa:bb:cc:dd:ee:ff,DIRECT",
 		"SRC-IP-CIDR,192.168.1.20/32,REJECT",
 		// [13,末) 站点集 + 兜底
-		"RULE-SET,geosite-cn,国内",
 		"DOMAIN,a.example.com,国内",
 		"DOMAIN-SUFFIX,example.cn,国内",
 		"DOMAIN-KEYWORD,kw,国内",
-		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(RULE-SET,geoip-cn,no-resolve)),国内",
 		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR,10.9.0.0/16,no-resolve)),国内",
-		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR6,2001:db8::/32,no-resolve)),国内",
+		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(IP-CIDR,2001:db8::/32,no-resolve)),国内",
+		"RULE-SET,geosite-cn,国内",
+		"AND,((NOT,((DOMAIN-REGEX,^.+$))),(RULE-SET,geoip-cn,no-resolve)),国内",
 		"RULE-SET,geosite-google,海外",
 		"MATCH,其他",
 	}
 	if strings.Join(r.Rules, "\n") != strings.Join(want, "\n") {
 		t.Errorf("rules:\n got\n%s\n want\n%s", strings.Join(r.Rules, "\n"), strings.Join(want, "\n"))
 	}
-	if r.FirstTerminal != 0 || r.EndTerminal != 1 || r.DirectTerminal != 6 || r.FirstPolicy != 13 {
+	if r.FirstTerminal != 0 || r.EndTerminal != 1 || r.DirectTerminal != 6 || r.FirstPolicy != 16 {
 		t.Errorf("sections: %+v", r)
 	}
 }
@@ -92,7 +95,7 @@ func TestMihomoRulesNoCustomNoTerminals(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.EndTerminal != 0 || r.DirectTerminal != 0 || r.FirstPolicy != 2 || r.Rules[len(r.Rules)-1] != "MATCH,其他" {
+	if r.EndTerminal != 0 || r.DirectTerminal != 0 || r.FirstPolicy != 5 || r.Rules[len(r.Rules)-1] != "MATCH,其他" {
 		t.Errorf("%+v", r)
 	}
 }
