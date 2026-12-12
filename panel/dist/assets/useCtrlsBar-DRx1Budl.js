@@ -1,1 +1,0 @@
-import{ae as c,ak as r,w as i,H as d,d as n,al as B}from"./vendor-vue-CC7s_lPG.js";import{c as a}from"./paddingViews-BBqcODU5.js";function p(o=720){const t=c(),{width:u}=r(t),l=n(()=>{const s=B(t);return s?.closest(".settings-menu")??s}),{bottom:e}=r(l),m=n(()=>u.value>o);return i(e,()=>{a.value=e.value},{immediate:!0}),d(()=>{a.value=0}),{isLargeCtrlsBar:m}}export{p as u};
