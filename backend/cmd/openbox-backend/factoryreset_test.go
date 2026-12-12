@@ -90,9 +90,13 @@ func TestAppFactoryReset(t *testing.T) {
 	data, conf := cfg.DataDir, cfg.ConfigDir
 	gone := []string{
 		filepath.Join(conf, "config.json"), filepath.Join(conf, "config.prev.json"), filepath.Join(conf, "failover.json"),
-		filepath.Join(data, "cache.db"), filepath.Join(data, "rulesets", "list-abc.srs"), filepath.Join(data, "dns-filter", "x", "y.txt"),
+		filepath.Join(data, "cache.db"), filepath.Join(data, "dns-filter", "x", "y.txt"), filepath.Join(data, "content-filter", "z.txt"),
 	}
-	kept := []string{filepath.Join(conf, "certs", "server.crt"), filepath.Join(conf, "certs", "server.key")}
+	kept := []string{
+		filepath.Join(conf, "certs", "server.crt"), filepath.Join(conf, "certs", "server.key"),
+		// 与 v0.1.511 实测一致：恢复出厂不删规则集和随包 geo 缓存
+		filepath.Join(data, "rulesets", "list-abc.srs"), filepath.Join(data, "geo-cache", "geosite-cn.mrs"),
+	}
 	for _, p := range append(append([]string{}, gone...), kept...) {
 		write(p)
 	}
@@ -136,7 +140,7 @@ func TestAppFactoryReset(t *testing.T) {
 	if len(left) != 2 || filepath.Base(left[0]) != "dns-takeover.json" || filepath.Base(left[1]) != "terminal-net.json" {
 		t.Errorf("状态目录里只该剩 dns-takeover.json 和 terminal-net.json: %v", left)
 	}
-	for _, d := range []string{filepath.Join(data, "rulesets"), filepath.Join(data, "dns-filter")} {
+	for _, d := range []string{filepath.Join(data, "rulesets"), filepath.Join(data, "geo-cache"), filepath.Join(data, "dns-filter"), filepath.Join(data, "content-filter")} {
 		if !exists(d) {
 			t.Errorf("目录本身要留着(别的代码还要往里写): %s", d)
 		}

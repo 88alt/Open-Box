@@ -38,12 +38,20 @@
 - **CI**：`28109f6c` 的 Backend `Test`、`Build (amd64)`、`Build (arm64)` 均 **success**；`7b859238` 没有独立 run（同一次 push 只跑 head），它已包含在 `28109f6c` 里，由后者覆盖。
 - **设备状态交接**：旁路由收尾还原为 `ipv6=false`；`.6` 现在 `ipv6=false`、mode `node`、`rejectQuic=true`、mihomo；`.5` 同样 `ipv6=false`、mode `node`、`rejectQuic=true`、mihomo。临时 QUIC 客户端在 `/tmp/quicprobe`，netns `qtest` 已拆除。
 
-### 恢复出厂目录（2026-12-12，未实测依据）
+### 恢复出厂目录（2026-12-12，已用 `.5` 实测对齐）
 
-- v0.1.462 明文 `panel/server/api/reset.mjs:41-86` 的恢复出厂只做：清整张 KV、按随包默认播种、停内核；**没有删除规则集/缓存目录**。
-- v0.1.511 的 `openbox-panel` 没有可隔离的 `-data-dir`/环境变量，无法在不碰生产数据的前提下实测它清了哪些目录；未对 `.5` 做破坏性恢复出厂。
-- **结论：未对齐。** 462 的 `reset.mjs:41-86` + `index.mjs:371` 的 `wipeAll` 只清 KV、重新播种、停内核，**没有删除 rulesets / geo-cache / dns-filter / content-filter 任何目录**；main 当前仍会 `ClearDirs(rulesets, dns-filter, content-filter)`，只是把 `rules` 改名成 `rulesets`，并撤掉了新增的 `geo-cache` 清理。
-- 在拿到 v0.1.511 的实际目录清单前，这一项标为**未对齐/未完成**，不能算“与上游一致”。
+- v0.1.462 明文 `panel/server/api/reset.mjs:41-86` + `panel/server/index.mjs:371` 的 `wipeAll`：清整张 KV、按随包默认播种、停内核，**不删任何目录**。
+- v0.1.511 在 `.5` 上的实测（先 `tar` 备份 `data`+`etc`，在各目录放 `__fr_probe__` 哨兵，再 `POST /api/openbox/factory-reset`，随后从 tar 原样还原）：
+  ```
+  {"kernelStopped":true,"ok":true,"profileSeeded":true,"seeded":81}
+  rulesets files=3        sentinel-kept
+  geo-cache files=27      sentinel-kept
+  dns-filter files=0      sentinel-gone
+  content-filter files=0  sentinel-gone
+  RESTORE: http=200, router-kernel=mihomo, openbox-panel+mihomo 3 进程
+  ```
+- 结论：511 与 462 在 `rulesets`、`geo-cache` 上一致（都保留）；511 额外清空 `dns-filter`、`content-filter` 两个目录里的文件。main 已按 511 改为 `ClearDirs("过滤名单和内容过滤文本", data/dns-filter, data/content-filter)`，**不再清 `rulesets`，也不清 `geo-cache`**；`TestAppFactoryReset` 同步断言 `rulesets/geo-cache` 文件保留、`dns-filter/content-filter` 文件删除且目录本身保留。
+- 依据：`.5` 实测输出（上框）+ `ref-v0.1.462/...` 行号；`.5` 已从 `/tmp/fr-bak.tar` 还原，`http://127.0.0.1:3036/` 200、内核 `mihomo`。
 
 ### 面板服务（2026-12-12）
 
