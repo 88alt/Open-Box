@@ -17,6 +17,16 @@ command -v go >/dev/null 2>&1 && go version || { echo "缺 go"; exit 1; }
 step "line endings (LF)"
 sh scripts/check-eol.sh || fail=1
 
+step "QUIC 对齐证据（STATUS + ref-v0.1.462）"
+for f in ref-v0.1.462/engine/routing.mjs ref-v0.1.462/engine/config.mjs ref-v0.1.462/engine/dns.mjs; do
+  [ -s "$f" ] || { echo "缺引用文件: $f"; fail=1; }
+done
+grep -q "QUIC_MATCH" ref-v0.1.462/engine/routing.mjs || { echo "routing.mjs 缺 QUIC_MATCH"; fail=1; }
+grep -q "QUIC 对齐（2026-12-12" backend/STATUS.md || { echo "STATUS 缺 QUIC 对齐小节"; fail=1; }
+for k in "v0.1.462" "v0.1.511 实测" "比对"; do
+  grep -q "$k" backend/STATUS.md || { echo "STATUS 缺标记: $k"; fail=1; }
+done
+
 step "backend: gofmt"
 ( cd backend && out=$(gofmt -l .) && { [ -z "$out" ] || { echo "$out"; exit 1; }; } ) || fail=1
 

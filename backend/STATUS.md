@@ -23,6 +23,19 @@
   (前者全域 failed、后者同地区换节点就翻转),main 按真实响应判定,不照抄其错误结果。详见下方待办 1 的解锁段。
 - 工作流:`origin/main` 上 `backend.yml` 与 `release-backend.yml` 都在(同步脚本删过它们多次,开工先确认)。
 
+### QUIC 对齐（2026-12-12，已关闭）
+
+- **v0.1.462 证据**：`ref-v0.1.462/engine/routing.mjs:195-223`（`QUIC_MATCH={udp,443}`、`canQuic` 跳过自带 port/port_range/network 的规则、`noDomain` 守卫、flip 开关、兜底 `:343`）；`ref-v0.1.462/engine/config.mjs:180-181`（`rejectQuicFor = profile.rejectQuic === true ? isProxyOutbound : null`）；`ref-v0.1.462/engine/dns.mjs:136-138`（IPv6 分层）。
+- **v0.1.511 实测**：
+  - 设备状态：mihomo/sing-box 规则比对时，`.5`(192.168.2.5) 与 `.6`(192.168.2.6) 都是 `ipv6=false`、`rejectQuic` 开/关各一次、自定义分流关闭；自定义端口/v6 对照时两台都是 `ipv6=true`、`ipv6Proxy=ipv4`。
+  - mihomo `rejectQuic=true`：`.5`/`.6` 各 **81 条** QUIC 拒绝，逐条相同；`false`：各 **0 条**。
+  - sing-box `rejectQuic=true`：`.5`/`.6` 各 **18 条** logical reject，逐条相同；`false`：各 **0 条**。
+  - 853：两端开/关均 **0 条**；v0.1.462 也只处理 UDP/443 → **上游既有行为，不是未对齐**，列入最终差异清单。
+  - 真实 QUIC（quic-go HTTP/3，虚拟终端）：`.5` mihomo 开=`timeout`、关=`200`；`.6` mihomo 开=`timeout`、关=`200`；`.6` sing-box 开=`timeout`、关=`204`。
+- **DNS 泄露**：`.5`/`.6` 同查 `www.google.com TXT`，均为 `rule-set:geosite-google → tcp://1.1.1.1:53 → viaProxy:true → 国外/所有-手动/美国05`（NOERROR）；直连域名 `www.baidu.com` A 返回真实 `223.109.82.16`，配置 `geosite-cn → udp://223.5.5.5`（未单独抓 trace，记为部分证据）。
+- **比对**：QUIC 规则、真实握手、DNS 泄露三项一致；v0.1.462 与 v0.1.511 在 QUIC 上无差异；853 为两者共同缺口。
+- **设备状态交接**：按用户 2026-12-12 指示，收尾不再改路由器；`.6` 保持 `ipv6=true`/`ipv4`，`.5` 保持 `ipv6=false`，两台均 mihomo。临时 QUIC 客户端在 `/tmp/quicprobe`，netns `qtest` 已拆除。
+
 ## 待办(按顺序做)
 
 1. **对齐 v0.1.511:已完成,差集只剩例外 A~G**(2026-12-10 比对结论:462 与 511 **不一致**,main 对齐 511;462 的 Node 明文只作理解参考。节点标签 25 键已于 2026-12-10 晚随代码补齐)。
