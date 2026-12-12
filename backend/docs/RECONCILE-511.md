@@ -64,7 +64,9 @@
 - 覆盖：IPv6 `off/ipv4/bypass/node` × QUIC `off/on` × 自定义 `off/on`，共 16 组。
 - 全同项：TUN address（off/ipv4/bypass 仅 v4，node 为 v4+v6）、`auto_redirect=true`、`stack=mixed`、`dns.strategy`、fakeip 的 v4/v6 范围、QUIC reject 条数、8443 自定义条数。
 - 唯一稳定差异：main 比 462 多一条 `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`；`.5` 的 `config.json:2498-2499` 有同一段，确认是 511 新增，不是 462 的缺失。
-- 这组是离线产物 diff，尚未在 `.6` 切内核/真实 LAN 上复跑；运行时矩阵仍按待配合处理。
+- 这组是离线产物 diff。
+- **运行时单点（2026-12-12）**：`.6` 预检 8 项全 passed，mihomo → sing-box → mihomo 成功；sing-box 的 `inbounds`、`dns`、`route`、`log` 与 `.5` 当前 `config.json` **结构完全相同**，仅 `experimental.clash_api` 不同（secret/端口）；切换前后 `.6` 档案 sha256 一致（`73634e33…`），回到 mihomo 后 3036 返回 200。
+- 其余 IPv6/QUIC/自定义交叉组合仍需切内核/真实 LAN，按待配合处理。
 
 ## 未核对统计
 
