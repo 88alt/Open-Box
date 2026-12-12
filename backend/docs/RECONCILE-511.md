@@ -102,7 +102,7 @@
 | off-q1-c1 | 已取 .6（QUIC 81，8443 1） | 已取 .6（v4，`ipv4_only`，46 条，QUIC 18，8443 2） | **一致**：`.5` 重新部署后 46 条、8443 2、QUIC 18，`inbounds/dns/route/log` 与 `.6` 全同 |
 | ipv4-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN v4+v6，`prefer_ipv4`，45 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | ipv4-q0-c1 | 已取 .6（QUIC 0，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，47 条，QUIC 0，8443 3） | 未做：`.5` 未切同一档案 |
-| ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 未做：`.5` 未切到同一档案 |
+| ipv4-q1-c0 | 已取 .6（`route-exclude-address-set=[ob-entry-direct]`，mark 33554468） | 已取 .6（TUN v4+v6，`prefer_ipv4`，63 条规则） | 部分：`.5` 已取，`inbounds/route/log` 同、63 条、QUIC 18；`dns-proxy.detour` `.5=国外`、`.6=拒绝`，属选路快照差异 |
 | ipv4-q1-c1 | 已取 .6（QUIC 81，8443 2） | 已取 .6（v4+v6，`prefer_ipv4`，65 条，QUIC 18，8443 3） | 未做：`.5` 未切同一档案 |
 | bypass-q0-c0 | 已取 .6（QUIC 0） | 已取 .6（TUN 仅 v4，`prefer_ipv4`，27 条，QUIC 0） | 未做：`.5` 未切同一档案 |
 | bypass-q0-c1 | 已取 .6（QUIC 0，8443 1） | 已取 .6（v4，`prefer_ipv4`，28 条，QUIC 0，8443 2） | 未做：`.5` 未切同一档案 |
@@ -127,6 +127,6 @@
 
 - 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
-- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **3/16** 已验：`off-q1-c0`、`off-q1-c1`、`off-q0-c0` 重部署后与 `.6` 的 `inbounds/dns/route/log` 全同；其余 13 格待配合。
+- R-20 运行时 16 格细分：`off-q1-c0` 仅取到 `.6` 两侧产物（`.5` 档案不同）；`off-q1-c1` 尝试但 `.5` sing-box 是旧产物；`.6` 两侧 16/16 已取（q0/q1 × off/ipv4/bypass/node × c0/c1）；`.5` 同档案 **3/16** 已验：`off-q1-c0`、`off-q1-c1`、`off-q0-c0` 重部署后与 `.6` 的 `inbounds/dns/route/log` 全同；`ipv4-q1-c0` 已取但 `dns-proxy.detour` 选路快照不同，未判一致；其余 12 格待配合。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
