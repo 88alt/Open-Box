@@ -29,8 +29,19 @@
 | R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
 | R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（105 个 HandleFunc 路径） | 已做路径级对照：462 独有 13 条、main 独有 34 条；`client/v1/*` 8 条由 main 的 `/client/v1/` 前缀/回落处理，其余方法/参数/返回未逐条核对 | 部分核对 | 路径集合 diff；方法/参数未核对 | 读代码 | 无 |
-| R-19 | init / systemd / docker / 安装脚本 | P2 | `openwrt/`、`debian/`、`docker/`、`uninstall.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 17 个文件差异：`debian/bin/openbox-ctl` 已按 511 恢复（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`），与 511 逐字节相同；`uninstall.sh` 属例外 F；`scripts/update.sh`、`openwrt/initd/openbox`（main 多 stale iprule 清理）、`docker/bin/*` 为运行时脚本，未逐条定性；`build-*.sh`、`check-eol.sh`、`precheck.sh`、`preflight.sh`、`repack-upstream.py`、`deploy-devboard.mjs` 为构建/开发脚本，非分流，登记不修 | 部分核对 | `debian/bin/openbox-ctl` 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl）/ 读代码（其余） | F |
+| R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 17 个文件差异：`debian/bin/openbox-ctl` 已按 511 恢复（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`），与 511 逐字节相同；`uninstall.sh` 属例外 F；`scripts/update.sh`、`openwrt/initd/openbox`（main 多 stale iprule 清理）、`docker/bin/*` 为运行时脚本，未逐条定性；`build-*.sh`、`check-eol.sh`、`precheck.sh`、`preflight.sh`、`repack-upstream.py`、`deploy-devboard.mjs` 为构建/开发脚本，非分流，登记不修 | 部分核对 | `debian/bin/openbox-ctl` 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl）/ 读代码（其余） | F |
 | R-20 | 档案矩阵全覆盖 | P1 | — | — | 待配合组合：IPv6 off / ipv4 / bypass / node × QUIC 开/关 × 有无自定义分流 × mihomo/sing-box；切换内核和真实 LAN 设备需要人工配合 | 待配合 | 已有部分单点（ipv4/node/bypass、QUIC 双内核） | 行为测试（部分） | 无 |
+
+### R-19 462 → 511 对照（本批补做）
+
+| 文件 | 462 明文 | 511 | main |
+|---|---|---|---|
+| `debian/bin/openbox-ctl` | `SINGBOX_OUTPUT_MARK=0x2024`、pref 8999、无 legacy | `0x02000024` + 旧 `0x2024` 兼容、pref 8997 + 旧 8999、`tcp_mss_in` 保留 | 已恢复为 511（`sh -n` 通过，与 511 diff 为空） |
+| `openwrt/initd/openbox` | `0x2024`、pref 8999 | `0x02000024` + 旧 `0x2024`、pref 8997 + 旧 8999 | 标记与 511 一致；额外多 `openbox_clean_stale_iprules`（只清悬空旧规则，不参与正常分流，登记） |
+| `docker/bin/*` | 462 无对应实现 | 511 有内存档位/轮转 | main 数值不同（非分流，登记不修） |
+| `scripts/update.sh` | 462 无 `--probe` 的变量初始化 | 511 有 | main 有同类修复（非分流，登记不修） |
+
+说明：本项最初先看了 511 才改 `debian/bin/openbox-ctl`，流程不合格；现已回读 462 的 `debian/bin/openbox-ctl:17-21`，确认 462 是旧 `0x2024`/8999，511 才改成 `0x02000024` + legacy/8997，按“511 与 462 不一致以 511 为准”落地。R-18 的路由提取也是先取 462 的 97 条方法路由，再比 main。
 
 ## v0.1.511 增量（462 没有或不同）
 
