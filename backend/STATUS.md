@@ -43,7 +43,8 @@
 - **比对**：QUIC 规则、真实握手、DNS 泄露三项一致；v0.1.462 与 v0.1.511 在 QUIC 上无差异；853 为两者共同缺口。
 - **CI**：`28109f6c` 的 Backend `Test`、`Build (amd64)`、`Build (arm64)` 均 **success**；`7b859238` 没有独立 run（同一次 push 只跑 head），它已包含在 `28109f6c` 里，由后者覆盖。
 - **设备状态交接**：旁路由收尾还原为 `ipv6=false`；`.5` 现在 `ipv6=false`、mode `node`、`rejectQuic=true`、mihomo。临时 QUIC 客户端在 `/tmp/quicprobe`，netns `qtest` 已拆除。
-- **2026-12-13 交接**：R-20 连续切内核/部署后，`.6` 整机 L2 掉线（`.5`/`.7` ping 100%，`.5` 邻居表 `192.168.2.6 FAILED`，SSH/3036 均不可达）；由用户处理路由器。恢复后需先确认 `router-kernel=mihomo`、`ipv6=false`、`rejectQuic=true`，再复跑 `.6` 的 16 格抽查。
+- **2026-12-13 交接**：R-20 连续切内核/部署后，`.6` 整机 L2 掉线（`.5`/`.7` ping 100%，`.5` 邻居表 `192.168.2.6 FAILED`）；由用户处理路由器。
+- **2026-12-13 01:06 恢复后状态**：`.6` SSH/3036 已恢复（200），`/opt/open-box` 存在，但 `/etc/router-kernel` 不存在、`sing-box` 在跑初始配置、API 返回 `PASSWORD_SETUP_REQUIRED`；旧 profile/DB 未恢复，属于**初始安装态**，不是做过 16 格验收的那份。未擅自写 `.6`。
 
 ### 恢复出厂目录（2026-12-12，已用 `.5` 实测对齐）
 
