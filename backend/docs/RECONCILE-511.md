@@ -67,6 +67,7 @@
 - 这组是离线产物 diff。
 - **运行时单点（2026-12-12）**：`.6` 预检 8 项全 passed，mihomo → sing-box → mihomo 成功；sing-box 的 `inbounds`、`dns`、`route`、`log` 与 `.5` 当前 `config.json` **结构完全相同**，仅 `experimental.clash_api` 不同（secret/端口）；切换前后 `.6` 档案 sha256 一致（`73634e33…`），回到 mihomo 后 3036 返回 200。
 - 其余 IPv6/QUIC/自定义交叉组合仍需切内核/真实 LAN，按待配合处理。
+- **同档案待核对**：`.5` mihomo 199 条规则 / 97 providers，`.6` 197 / 96；差 2 条对应 `.5` 仍开着的自定义 8443（`.6` 已关），属档案状态。另有 `.6` tun 多 `route-exclude-address-set=['ob-entry-direct']` 和同名 provider，`.5` 无；需把 `.6` 自定义 8443 打开后重新生成同一档案再判定，当前不标“一致”。
 
 ## 未核对统计
 
