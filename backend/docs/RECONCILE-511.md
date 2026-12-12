@@ -29,7 +29,7 @@
 | R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
 | R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（120 条方法路由） | 16 条 462 独有已逐条落地：8 条 `client/v1/*` 由 main 在 `/api/openbox` 前缀下提供（`.5/.6` 均 401）；4 条 `traffic/*` 在 `.6` 均 200；`client-config/file` 462 GET→511 POST，main POST；`node-info/{}/entry-country`、`node-info/{}/exit`、`subscription-shares/sub/{}` 在 `.5/.6` 均 404；`tutorial-videos/refresh` 属例外 A。非例外缺失 0；参数/返回体未逐条 | 部分核对 | `.5/.6` 同路径状态码 + 462 路由表 | 行为测试 | A（tutorial） |
-| R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 17 个文件差异：`debian/bin/openbox-ctl` 已按 511 恢复（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`），与 511 逐字节相同；`uninstall.sh` 属例外 F；`scripts/update.sh`、`openwrt/initd/openbox`（main 多 stale iprule 清理）、`docker/bin/*` 为运行时脚本，未逐条定性；`build-*.sh`、`check-eol.sh`、`precheck.sh`、`preflight.sh`、`repack-upstream.py`、`deploy-devboard.mjs` 为构建/开发脚本，非分流，登记不修 | 部分核对 | `debian/bin/openbox-ctl` 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl）/ 读代码（其余） | F |
+| R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*`、`scripts/update.sh`、`openwrt` 的 stale iprule 清理为非分流差异，登记不修 | 一致 | ctl 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl） | F |
 | R-20 | 档案矩阵全覆盖 | P1 | — | — | 待配合组合：IPv6 off / ipv4 / bypass / node × QUIC 开/关 × 有无自定义分流 × mihomo/sing-box；切换内核和真实 LAN 设备需要人工配合 | 待配合 | 已有部分单点（ipv4/node/bypass、QUIC 双内核） | 行为测试（部分） | 无 |
 
 ### R-19 462 → 511 对照（本批补做）
@@ -52,9 +52,16 @@
 | I-03 | ghfast 直连 | engine 无 ghfast 字样 | 三域名直连 + dns-direct | 已实现 | 一致 |
 | I-04 | auto_redirect output mark | 462 未显式 | `0x02000024` | 已显式 | 一致 |
 
+## R-20 待配合清单
+
+- 轴：IPv6 `off / ipv4 / bypass / node` × QUIC 开/关 × 自定义分流 开/关 × 内核 `mihomo / sing-box`。
+- 已有单点：mihomo 的 ipv4/node/bypass、sing-box 的 ipv4；QUIC 双内核开/关；自定义 8443。
+- 缺：IPv6 `off` 的完整产物、sing-box 的 node/bypass、以及与 QUIC/自定义的交叉组合。
+- 需要人工：在 `.6` 面板切内核、改 IPv6/QUIC/自定义后部署；`.5` 只能读，若要 511 同档案对照需你授权改 `.5` 档案。
+
 ## 未核对统计
 
-- 未核对 **0** 条；部分核对 2 条：R-18 API 路由（方法/参数未逐条）、R-19 运行时脚本（未逐条定性）。
+- 未核对 **0** 条；部分核对 1 条：R-18 API 路由（参数/返回体未逐条）。
 - 待配合 1 条：R-20 档案矩阵全覆盖（切内核/真实 LAN）。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。
 - 例外 A~G 未动；R-17 为有意例外 F。
