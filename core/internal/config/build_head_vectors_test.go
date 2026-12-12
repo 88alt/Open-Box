@@ -96,7 +96,8 @@ func sk(tag, server string, port int) string {
 }
 
 func skOut(tag, server string, port int) string {
-	return fmt.Sprintf(`{"server":%q,"server_port":%d,"tag":%q,"type":"socks"}`, server, port, tag)
+	// 511:域名服务器一律显式挂 dns-direct(没有订阅 DoH 时)。
+	return fmt.Sprintf(`{"domain_resolver":{"server":"dns-direct","strategy":"prefer_ipv4"},"server":%q,"server_port":%d,"tag":%q,"type":"socks"}`, server, port, tag)
 }
 
 const (
@@ -262,7 +263,7 @@ func TestBuildHeadChainMerge(t *testing.T) {
 	c := `{"tag":"C","type":"socks","server":"c.example.com","server_port":9,"detour":"A"}`
 	res := bhMust(t, bhArgs(`"chainNodes":[`+c+`]`, a))
 	if got := bhOutbounds(t, res); got != bhOuts(bhDirect, bhBlock, bhFallbackSel, skOut("A", "s1.example.com", 1080),
-		`{"detour":"A","server":"c.example.com","server_port":9,"tag":"C","type":"socks"}`) {
+		`{"detour":"A","domain_resolver":{"server":"dns-direct","strategy":"prefer_ipv4"},"server":"c.example.com","server_port":9,"tag":"C","type":"socks"}`) {
 		t.Errorf("并表: %s", got)
 	}
 	if got := bhJSON(t, res["directHosts"]); got != `{"cidrs":[],"domains":["s1.example.com"]}` {
@@ -430,7 +431,7 @@ func TestBuildHeadNodeOutbounds(t *testing.T) {
 	// 节点的 detour(字符串且非空)原样带到出站
 	d := `{"tag":"D","type":"socks","server":"d.example.com","server_port":1,"detour":"A"}`
 	res = bhMust(t, bhArgs("", a, d))
-	if got := bhOutbounds(t, res); !strings.Contains(got, `{"detour":"A","server":"d.example.com","server_port":1,"tag":"D","type":"socks"}`) {
+	if got := bhOutbounds(t, res); !strings.Contains(got, `{"detour":"A","domain_resolver":{"server":"dns-direct","strategy":"prefer_ipv4"},"server":"d.example.com","server_port":1,"tag":"D","type":"socks"}`) {
 		t.Errorf("detour: %s", got)
 	}
 	// dnsmasq 模式:末尾多一个 dnsmasq 回送出站
@@ -463,19 +464,25 @@ func TestBuildHeadNodeResolver(t *testing.T) {
 		m := o.(map[string]any)
 		byTag[m["tag"].(string)] = m
 	}
-	if byTag["A"]["domain_resolver"] != "dns-sub-s1" {
-		t.Errorf("A 该挂解析器: %v", byTag["A"])
+	tag, _, _ := NodeDNSServers(map[string]any{"url": "https://1.1.1.1/dns-query"}, "s1")
+	wantA := `{"server":"` + tag + `","strategy":"prefer_ipv4"}`
+	if got := bhJSON(t, byTag["A"]["domain_resolver"]); got != wantA {
+		t.Errorf("A 该挂解析器 %s: %s", wantA, got)
 	}
-	for _, tag := range []string{"B", "C", "D"} {
-		if _, has := byTag[tag]["domain_resolver"]; has {
-			t.Errorf("%s 不该挂解析器: %v", tag, byTag[tag])
+	// 511:域名服务器即使没用订阅 DoH 也显式挂 dns-direct;IP 服务器不挂。
+	for _, t2 := range []string{"C", "D"} {
+		if got := bhJSON(t, byTag[t2]["domain_resolver"]); got != `{"server":"dns-direct","strategy":"prefer_ipv4"}` {
+			t.Errorf("%s 该挂 dns-direct: %s", t2, got)
 		}
 	}
+	if _, has := byTag["B"]["domain_resolver"]; has {
+		t.Errorf("B 是 IP 服务器,不该挂解析器: %v", byTag["B"])
+	}
 	srvs := bhCfg(res)["dns"].(map[string]any)["servers"].([]any)
-	if got := bhJSON(t, srvs[len(srvs)-1]); got != `{"server":"1.1.1.1","tag":"dns-sub-s1","type":"https"}` {
+	if got := bhJSON(t, srvs[len(srvs)-1]); got != `{"server":"1.1.1.1","tag":"`+tag+`","type":"https"}` {
 		t.Errorf("追加的 DoH 服务器: %s", got)
 	}
-	if got := bhJSON(t, srvs[:len(srvs)-1]); strings.Contains(got, "dns-sub-s1") {
+	if got := bhJSON(t, srvs[:len(srvs)-1]); strings.Contains(got, tag) {
 		t.Errorf("DoH 服务器只该出现在末尾: %s", got)
 	}
 	// 订阅停用(布尔 false)或没配 nodeDns:没有服务器也不挂解析器
@@ -485,14 +492,14 @@ func TestBuildHeadNodeResolver(t *testing.T) {
 		`"subscriptions":[{"id":"s1","nodeDns":{"url":"http://1.1.1.1/dns-query"}}]`,
 	} {
 		res := bhMust(t, bhArgs(subs, a))
-		if strings.Contains(bhJSON(t, bhCfg(res)), "dns-sub-s1") {
+		if strings.Contains(bhJSON(t, bhCfg(res)), "dns-sub-") {
 			t.Errorf("%s 不该产生节点解析器", subs)
 		}
 	}
 	// 同一订阅两个域名节点都挂,服务器只追加一份
 	a2 := withSub(sk("A2", "s5.example.com", 5), "s1")
 	res = bhMust(t, bhArgs(sub, a, a2))
-	if n := strings.Count(bhJSON(t, bhCfg(res)["dns"].(map[string]any)["servers"]), `"tag":"dns-sub-s1"`); n != 1 {
+	if n := strings.Count(bhJSON(t, bhCfg(res)["dns"].(map[string]any)["servers"]), `"tag":"`+tag+`"`); n != 1 {
 		t.Errorf("服务器该只有一份,得到 %d", n)
 	}
 }
