@@ -15,6 +15,7 @@ import (
 type Service interface {
 	Query(ctx context.Context, q nq.Query) (nq.Result, error)
 	Scores(ctx context.Context) (nq.ScoresResult, error)
+	ScoreHistory(ctx context.Context, tag string, limit int) nq.ScoreHistoryResult
 }
 
 // Deps 是依赖。
@@ -26,6 +27,8 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/node-quality", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.get}))
 	// 全部节点的分(对齐上游):面板的延迟标签、代理页整页评分只问这一支
 	mux.HandleFunc("/api/openbox/node-quality/scores", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.scores}))
+	// 节点级评分历史(511 新增):默认 10 条,最多 60 条;未知 tag 返回 200 + 空数组
+	mux.HandleFunc("/api/openbox/node-quality/scores/history", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.scoreHistory}))
 }
 
 type handlers struct{ s Service }
@@ -73,4 +76,11 @@ func (h *handlers) scores(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)
+}
+
+// scoreHistory 是 GET /api/openbox/node-quality/scores/history?tag=&limit=。
+func (h *handlers) scoreHistory(w http.ResponseWriter, r *http.Request) {
+	httpx.NoStore(w)
+	p := r.URL.Query()
+	httpx.JSON(w, http.StatusOK, h.s.ScoreHistory(r.Context(), p.Get("tag"), intParam(p.Get("limit"))))
 }

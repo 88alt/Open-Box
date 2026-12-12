@@ -13,6 +13,8 @@ import (
 type fake struct {
 	got       nq.Query
 	scoresGot int
+	histTag   string
+	histLimit int
 }
 
 func (f *fake) Query(_ context.Context, q nq.Query) (nq.Result, error) {
@@ -23,6 +25,11 @@ func (f *fake) Query(_ context.Context, q nq.Query) (nq.Result, error) {
 func (f *fake) Scores(context.Context) (nq.ScoresResult, error) {
 	f.scoresGot++
 	return nq.ScoresResult{At: 1, Scores: map[string]nq.NodeScore{"a": {State: "healthy"}}}, nil
+}
+
+func (f *fake) ScoreHistory(_ context.Context, tag string, limit int) nq.ScoreHistoryResult {
+	f.histTag, f.histLimit = tag, limit
+	return nq.ScoreHistoryResult{At: 1, Tag: tag, History: []nq.NodeScorePoint{}}
 }
 
 func serve(t *testing.T, f *fake, method, url string) *httptest.ResponseRecorder {
@@ -90,6 +97,33 @@ func TestScoresEndpoint(t *testing.T) {
 		t.Fatalf("缺少节点 a:%s", rec.Body)
 	}
 	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality/scores"); rec.Code != http.StatusNotFound {
+		t.Fatalf("POST → %d", rec.Code)
+	}
+}
+
+// GET /node-quality/scores/history:默认/自定义 limit 都交给服务夹取;未知 tag 也是 200 + 空数组。
+func TestScoreHistoryEndpoint(t *testing.T) {
+	f := &fake{}
+	rec := serve(t, f, http.MethodGet, "/api/openbox/node-quality/scores/history?tag=a&limit=3")
+	if rec.Code != 200 {
+		t.Fatalf("code=%d %s", rec.Code, rec.Body)
+	}
+	if f.histTag != "a" || f.histLimit != 3 {
+		t.Fatalf("tag=%q limit=%d", f.histTag, f.histLimit)
+	}
+	var body struct {
+		At      int64            `json:"at"`
+		History []map[string]any `json:"history"`
+		Tag     string           `json:"tag"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil || body.Tag != "a" || body.History == nil {
+		t.Fatalf("%v %s", err, rec.Body)
+	}
+	f2 := &fake{}
+	if rec := serve(t, f2, http.MethodGet, "/api/openbox/node-quality/scores/history?tag=x&limit=abc"); rec.Code != 200 || f2.histLimit != 0 {
+		t.Fatalf("非法 limit 应交给服务按默认值: %d %+v", rec.Code, f2)
+	}
+	if rec := serve(t, &fake{}, http.MethodPost, "/api/openbox/node-quality/scores/history"); rec.Code != http.StatusNotFound {
 		t.Fatalf("POST → %d", rec.Code)
 	}
 }

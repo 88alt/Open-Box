@@ -52,8 +52,10 @@ type file struct {
 	Last map[string]lastScore `json:"last,omitempty"`
 	// Hist 是订阅整体评分的历史(每次算出新的分追加一个点,每个订阅留最近 60 个)。
 	// 对齐上游 node_quality_score_history;面板的订阅分趋势读的就是 subscriptions[].scoreHistory。
-	Hist      map[string][]scorePoint `json:"hist,omitempty"`
-	UpdatedAt int64                   `json:"updatedAt"`
+	Hist map[string][]scorePoint `json:"hist,omitempty"`
+	// NodeHist 是节点级评分历史(511 的 node_quality_score_history):按节点 tag + condition 留最近 60 条。
+	NodeHist  map[string][]NodeScorePoint `json:"nodeHist,omitempty"`
+	UpdatedAt int64                       `json:"updatedAt"`
 }
 
 // scorePoint 是订阅评分历史里的一个点(与上游 v0.1.510 的 scoreHistory 逐键一致)。
@@ -61,6 +63,15 @@ type scorePoint struct {
 	At          int64 `json:"at"`
 	Score       int   `json:"score"`
 	Provisional bool  `json:"provisional,omitempty"`
+}
+
+// NodeScorePoint 是节点级评分历史的一条(511 的 node_quality_score_history)。
+// 失败点没有分,score 必须是 null,failed=true。
+type NodeScorePoint struct {
+	At          int64 `json:"at"`
+	Score       *int  `json:"score"`
+	Failed      bool  `json:"failed"`
+	Provisional bool  `json:"provisional"`
 }
 
 // lastScore 是一次评分结果(节点或订阅)。
@@ -159,7 +170,7 @@ func (s *Service) loadLocked() {
 		return
 	}
 	s.loaded = true
-	s.data = file{V: fileVersion, Nodes: map[string]nodeHours{}, Last: map[string]lastScore{}, Hist: map[string][]scorePoint{}}
+	s.data = file{V: fileVersion, Nodes: map[string]nodeHours{}, Last: map[string]lastScore{}, Hist: map[string][]scorePoint{}, NodeHist: map[string][]NodeScorePoint{}}
 	if s.Store == nil {
 		return
 	}
@@ -174,6 +185,9 @@ func (s *Service) loadLocked() {
 		}
 		if f.Hist != nil {
 			s.data.Hist = f.Hist
+		}
+		if f.NodeHist != nil {
+			s.data.NodeHist = f.NodeHist
 		}
 		s.data.UpdatedAt = f.UpdatedAt
 	}
@@ -237,6 +251,41 @@ func (s *Service) pushScoreHistoryLocked(id, condition string, p scorePoint) {
 // scoreHistoryLocked 取一个订阅的评分历史(旧→新)。
 func (s *Service) scoreHistoryLocked(id, condition string) []scorePoint {
 	return s.data.Hist[scoreKey("subscription-history", id, condition)]
+}
+
+// maxNodeHistory 是每个节点、每个 condition 保留的评分点数(511 的库里是 60)。
+const maxNodeHistory = 60
+
+// pushNodeScoreHistoryLocked 追加一条节点评分历史。同一时刻只留一条。
+func (s *Service) pushNodeScoreHistoryLocked(tag, condition string, p NodeScorePoint) {
+	if p.At <= 0 {
+		return
+	}
+	if s.data.NodeHist == nil {
+		s.data.NodeHist = map[string][]NodeScorePoint{}
+	}
+	k := scoreKey("node-history", tag, condition)
+	list := s.data.NodeHist[k]
+	if n := len(list); n > 0 && list[n-1].At >= p.At {
+		return
+	}
+	list = append(list, p)
+	if len(list) > maxNodeHistory {
+		list = list[len(list)-maxNodeHistory:]
+	}
+	s.data.NodeHist[k] = list
+	s.dirty = true
+}
+
+// nodeScoreHistoryLocked 取一个节点的评分历史(旧→新),只返最后 limit 条。
+func (s *Service) nodeScoreHistoryLocked(tag, condition string, limit int) []NodeScorePoint {
+	list := s.data.NodeHist[scoreKey("node-history", tag, condition)]
+	if len(list) > limit {
+		list = list[len(list)-limit:]
+	}
+	out := make([]NodeScorePoint, len(list))
+	copy(out, list)
+	return out
 }
 
 // trimScoresLocked 在表过大时丢掉最旧的一半,别让路由器闪存被这张表撑爆。
