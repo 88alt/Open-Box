@@ -3775,32 +3775,32 @@ node-fields.test.mjs	13	normalizeVlessFlow 只认 xtls-rprx-vision	core/internal
 node-fields.test.mjs	24	normalizeRealityShortId:十六进制最长 16 位	core/internal/emit/fields.go；fields/emit 测试	一致
 node-fields.test.mjs	36	clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法	core/internal/emit/fields.go；fields/emit 测试	一致
 node-fields.test.mjs	46	sip003Plugin:ss:// 的 plugin= 参数	core/internal/emit/fields.go；fields/emit 测试	一致
-node-model.mjs	1	NODE_TYPES		未定位
-node-model.mjs	5	isNodeType		未定位
-node-model.mjs	11	nodeName		未定位
-node-model.mjs	12	typeof value === 'string' && value.length > 0		未定位
-node-model.mjs	13	number/boolean/bigint	backend/internal/contentfilter/rules.go:507	已定位
-node-model.mjs	14	return fallback		未定位
-node-model.mjs	17	createNode		未定位
-node-model.mjs	18	if (!input || typeof input !== 'object') throw		未定位
-node-model.mjs	20	if (!type || !isNodeType(type)) throw		未定位
-node-model.mjs	21	if (!server || typeof server !== 'string') throw		未定位
-node-model.mjs	22	port	backend/internal/clientapp/regions_check.go:424	已定位
-node-model.mjs	23	if (!Number.isInteger(port) || port <= 0 || port > 65535) throw		未定位
-node-model.mjs	26	if (source !== 'clash' && 'sharelink' && 'singbox') throw		未定位
-node-model.mjs	30	返回对象		未定位
-node-model.mjs	32	originalTag		未定位
-node-model.mjs	36	fields	backend/internal/sub/clash.go:195	已定位
-node-model.mjs	44	invalidField		未定位
-node-model.mjs	48	REALITY_PUBLIC_KEY		未定位
-node-model.mjs	49	normalizeRealityPublicKey		未定位
-node-model.mjs	51	return REALITY_PUBLIC_KEY.test(key) ? key : null		未定位
-node-model.mjs	54	checkedFields		未定位
-node-model.mjs	56	reality 判定		未定位
-node-model.mjs	57	if (!reality) return fields		未定位
-node-model.mjs	58	if (!reality.public_key) throw invalidField('missing reality public_key')		未定位
-node-model.mjs	60	if (!key) throw invalidField('invalid reality public_key')		未定位
-node-model.mjs	61	key === reality.public_key ? fields : { ...归一 }	backend/internal/clientbuild/build.go:212	已定位
+node-model.mjs	1	NODE_TYPES	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	5	isNodeType	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	11	nodeName	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	12	typeof value === 'string' && value.length > 0	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	13	number/boolean/bigint	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	14	return fallback	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	17	createNode	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	18	if (!input || typeof input !== 'object') throw	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	20	if (!type || !isNodeType(type)) throw	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	21	if (!server || typeof server !== 'string') throw	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	22	port	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	23	if (!Number.isInteger(port) || port <= 0 || port > 65535) throw	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	26	if (source !== 'clash' && 'sharelink' && 'singbox') throw	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	30	返回对象	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	32	originalTag	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	36	fields	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	44	invalidField	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	48	REALITY_PUBLIC_KEY	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	49	normalizeRealityPublicKey	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	51	return REALITY_PUBLIC_KEY.test(key) ? key : null	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	54	checkedFields	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	56	reality 判定	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	57	if (!reality) return fields	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	58	if (!reality.public_key) throw invalidField('missing reality public_key')	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	60	if (!key) throw invalidField('invalid reality public_key')	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.mjs	61	key === reality.public_key ? fields : { ...归一 }	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-model.test.mjs	1	node:assert/strict	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-model.test.mjs	2	node:test	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-model.test.mjs	3	createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）

@@ -1,0 +1,27 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-model.mjs	1	constant	NODE_TYPES	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	5	export	isNodeType	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	11	function	nodeName	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	12	branch	typeof value === 'string' && value.length > 0	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	13	branch	number/boolean/bigint	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	14	default	return fallback	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	17	export	createNode	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	18	branch	if (!input || typeof input !== 'object') throw	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	20	branch	if (!type || !isNodeType(type)) throw	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	21	branch	if (!server || typeof server !== 'string') throw	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	22	field	port	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	23	branch	if (!Number.isInteger(port) || port <= 0 || port > 65535) throw	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	26	branch	if (source !== 'clash' && 'sharelink' && 'singbox') throw	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	30	field	返回对象	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	32	default	originalTag	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	36	field	fields	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	44	function	invalidField	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	48	constant	REALITY_PUBLIC_KEY	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	49	export	normalizeRealityPublicKey	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	51	branch	return REALITY_PUBLIC_KEY.test(key) ? key : null	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	54	function	checkedFields	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	56	branch	reality 判定	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	57	branch	if (!reality) return fields	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	58	branch	if (!reality.public_key) throw invalidField('missing reality public_key')	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	60	branch	if (!key) throw invalidField('invalid reality public_key')	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.mjs	61	branch	key === reality.public_key ? fields : { ...归一 }	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	十协议/端口/originalTag/REALITY 公钥期望相同	sub 测试	行为测试	

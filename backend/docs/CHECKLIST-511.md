@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,033 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 3,559/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,059 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 3,585/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -68,7 +68,7 @@
 - [x] 462-055 `node-dns.test.mjs`：44/44 行，6 条登记，6/6 已对账。证据：`compare/node-dns.test.mjs.tsv` + nodedns 测试；提交 7b01f09e。
 - [x] 462-056 `node-fields.mjs`：99/99 行，35 条登记，35/35 已对账。证据：`compare/node-fields.mjs.tsv` + fields 测试；提交 7b01f09e。
 - [x] 462-057 `node-fields.test.mjs`：54/54 行，8 条登记，8/8 已对账。证据：`compare/node-fields.test.mjs.tsv` + fields 测试；提交 7b01f09e。
-- [x] 462-058 `node-model.mjs`：62/62 行，26 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-058 `node-model.mjs`：62/62 行，26 条登记，26/26 已对账。证据：`compare/node-model.mjs.tsv` + sub 测试；提交 7b01f09e。
 - [x] 462-059 `node-model.test.mjs`：64/64 行，10 条登记，10/10 已对账。证据：`compare/node-model.test.mjs.tsv` + sub 测试；提交 7b01f09e。
 - [x] 462-060 `node-pool.mjs`：71/71 行，18 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-061 `rename.mjs`：234/234 行，89 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。

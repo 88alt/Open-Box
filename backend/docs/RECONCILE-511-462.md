@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、server-info 27、server-info-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3778,32 +3778,32 @@
 | 3774 | `node-fields.test.mjs:24` | test | normalizeRealityShortId:十六进制最长 16 位 — 合法十六进制保留；null/undefined/'null'/空/非十六进制/17 位均 undefined（GitHub #19） | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
 | 3775 | `node-fields.test.mjs:36` | test | clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法 — obfs 默认 http、simple-obfs 别名；v2ray-plugin 拼 mode/host/path/tls/mux=0；shadow-tls/restls 抛 UnsupportedPluginError（GitHub #21） | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
 | 3776 | `node-fields.test.mjs:46` | test | sip003Plugin:ss:// 的 plugin= 参数 — 第一段插件名、其余原样为 plugin_opts；空/null undefined；shadow-tls 抛错 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
-| 3777 | `node-model.mjs:1` | constant | NODE_TYPES — Object.freeze 的十种协议：shadowsocks/vmess/vless/trojan/hysteria2/tuic/wireguard/anytls/socks/http |  |  | 未核对 |  |  |  |
-| 3778 | `node-model.mjs:5` | export | isNodeType — 导出函数 isNodeType(value)：判断是否在 NODE_TYPES 内 |  |  | 未核对 |  |  |  |
-| 3779 | `node-model.mjs:11` | function | nodeName — 节点名兜底逻辑，名称按机场原文保留，不校验字符集 |  |  | 未核对 |  |  |  |
-| 3780 | `node-model.mjs:12` | branch | typeof value === 'string' && value.length > 0 — 非空字符串原样返回 |  |  | 未核对 |  |  |  |
-| 3781 | `node-model.mjs:13` | branch | number/boolean/bigint — 标量转 String 保留 |  |  | 未核对 |  |  |  |
-| 3782 | `node-model.mjs:14` | default | return fallback — 空值用 server:port 兜底 |  |  | 未核对 |  |  |  |
-| 3783 | `node-model.mjs:17` | export | createNode — 导出函数 createNode(input)：校验并构造节点对象，函数体 17-39 |  |  | 未核对 |  |  |  |
-| 3784 | `node-model.mjs:18` | branch | if (!input // typeof input !== 'object') throw — 入参必须是对象 |  |  | 未核对 |  |  |  |
-| 3785 | `node-model.mjs:20` | branch | if (!type // !isNodeType(type)) throw — 协议类型非法报错 |  |  | 未核对 |  |  |  |
-| 3786 | `node-model.mjs:21` | branch | if (!server // typeof server !== 'string') throw — server 必须是字符串 |  |  | 未核对 |  |  |  |
-| 3787 | `node-model.mjs:22` | field | port — server_port 用 parseInt 归一为整数 |  |  | 未核对 |  |  |  |
-| 3788 | `node-model.mjs:23` | branch | if (!Number.isInteger(port) // port <= 0 // port > 65535) throw — 端口非法报错 |  |  | 未核对 |  |  |  |
-| 3789 | `node-model.mjs:26` | branch | if (source !== 'clash' && 'sharelink' && 'singbox') throw — 来源只允许 clash/sharelink/singbox |  |  | 未核对 |  |  |  |
-| 3790 | `node-model.mjs:30` | field | 返回对象 — { tag, originalTag, type, server, server_port, fields, source } |  |  | 未核对 |  |  |  |
-| 3791 | `node-model.mjs:32` | default | originalTag — 缺省等于 tag |  |  | 未核对 |  |  |  |
-| 3792 | `node-model.mjs:36` | field | fields — 非对象 fields 归一为 {}，并过 checkedFields 校验 |  |  | 未核对 |  |  |  |
-| 3793 | `node-model.mjs:44` | function | invalidField — 构造带 code='invalid-field' 与 detail 的错误，供「跳过」记录 |  |  | 未核对 |  |  |  |
-| 3794 | `node-model.mjs:48` | constant | REALITY_PUBLIC_KEY — /^[A-Za-z0-9_-]{43}$/，base64url 32 字节 |  |  | 未核对 |  |  |  |
-| 3795 | `node-model.mjs:49` | export | normalizeRealityPublicKey — 导出函数：标准 base64（+/ 和末尾 =）转 base64url，不符合 43 位返回 null |  |  | 未核对 |  |  |  |
-| 3796 | `node-model.mjs:51` | branch | return REALITY_PUBLIC_KEY.test(key) ? key : null — 合格返回归一后的 key，否则 null |  |  | 未核对 |  |  |  |
-| 3797 | `node-model.mjs:54` | function | checkedFields — 建节点时挡掉内核会整体起不来的字段错误（GitHub #518） |  |  | 未核对 |  |  |  |
-| 3798 | `node-model.mjs:56` | branch | reality 判定 — TLS 未关闭、reality.enabled 为真才校验 |  |  | 未核对 |  |  |  |
-| 3799 | `node-model.mjs:57` | branch | if (!reality) return fields — 非 reality 节点原样返回 |  |  | 未核对 |  |  |  |
-| 3800 | `node-model.mjs:58` | branch | if (!reality.public_key) throw invalidField('missing reality public_key') — 缺公钥即 invalid-field |  |  | 未核对 |  |  |  |
-| 3801 | `node-model.mjs:60` | branch | if (!key) throw invalidField('invalid reality public_key') — 公钥格式坏即 invalid-field |  |  | 未核对 |  |  |  |
-| 3802 | `node-model.mjs:61` | branch | key === reality.public_key ? fields : { ...归一 } — 需要时返回把 public_key 换成 base64url 的浅拷贝 |  |  | 未核对 |  |  |  |
+| 3777 | `node-model.mjs:1` | constant | NODE_TYPES — Object.freeze 的十种协议：shadowsocks/vmess/vless/trojan/hysteria2/tuic/wireguard/anytls/socks/http | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3778 | `node-model.mjs:5` | export | isNodeType — 导出函数 isNodeType(value)：判断是否在 NODE_TYPES 内 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3779 | `node-model.mjs:11` | function | nodeName — 节点名兜底逻辑，名称按机场原文保留，不校验字符集 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3780 | `node-model.mjs:12` | branch | typeof value === 'string' && value.length > 0 — 非空字符串原样返回 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3781 | `node-model.mjs:13` | branch | number/boolean/bigint — 标量转 String 保留 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3782 | `node-model.mjs:14` | default | return fallback — 空值用 server:port 兜底 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3783 | `node-model.mjs:17` | export | createNode — 导出函数 createNode(input)：校验并构造节点对象，函数体 17-39 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3784 | `node-model.mjs:18` | branch | if (!input // typeof input !== 'object') throw — 入参必须是对象 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3785 | `node-model.mjs:20` | branch | if (!type // !isNodeType(type)) throw — 协议类型非法报错 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3786 | `node-model.mjs:21` | branch | if (!server // typeof server !== 'string') throw — server 必须是字符串 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3787 | `node-model.mjs:22` | field | port — server_port 用 parseInt 归一为整数 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3788 | `node-model.mjs:23` | branch | if (!Number.isInteger(port) // port <= 0 // port > 65535) throw — 端口非法报错 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3789 | `node-model.mjs:26` | branch | if (source !== 'clash' && 'sharelink' && 'singbox') throw — 来源只允许 clash/sharelink/singbox | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3790 | `node-model.mjs:30` | field | 返回对象 — { tag, originalTag, type, server, server_port, fields, source } | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3791 | `node-model.mjs:32` | default | originalTag — 缺省等于 tag | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3792 | `node-model.mjs:36` | field | fields — 非对象 fields 归一为 {}，并过 checkedFields 校验 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3793 | `node-model.mjs:44` | function | invalidField — 构造带 code='invalid-field' 与 detail 的错误，供「跳过」记录 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3794 | `node-model.mjs:48` | constant | REALITY_PUBLIC_KEY — /^[A-Za-z0-9_-]{43}$/，base64url 32 字节 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3795 | `node-model.mjs:49` | export | normalizeRealityPublicKey — 导出函数：标准 base64（+/ 和末尾 =）转 base64url，不符合 43 位返回 null | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3796 | `node-model.mjs:51` | branch | return REALITY_PUBLIC_KEY.test(key) ? key : null — 合格返回归一后的 key，否则 null | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3797 | `node-model.mjs:54` | function | checkedFields — 建节点时挡掉内核会整体起不来的字段错误（GitHub #518） | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3798 | `node-model.mjs:56` | branch | reality 判定 — TLS 未关闭、reality.enabled 为真才校验 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3799 | `node-model.mjs:57` | branch | if (!reality) return fields — 非 reality 节点原样返回 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3800 | `node-model.mjs:58` | branch | if (!reality.public_key) throw invalidField('missing reality public_key') — 缺公钥即 invalid-field | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3801 | `node-model.mjs:60` | branch | if (!key) throw invalidField('invalid reality public_key') — 公钥格式坏即 invalid-field | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3802 | `node-model.mjs:61` | branch | key === reality.public_key ? fields : { ...归一 } — 需要时返回把 public_key 换成 base64url 的浅拷贝 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 十协议/端口/originalTag/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3803 | `node-model.test.mjs:1` | import | node:assert/strict — 测试断言 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3804 | `node-model.test.mjs:2` | import | node:test — 测试运行器 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3805 | `node-model.test.mjs:3` | import | createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey — 从 ./node-model.mjs 导入被测函数 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
