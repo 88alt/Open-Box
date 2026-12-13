@@ -1,0 +1,45 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+routing-model.test.mjs	1	import	assert	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	2	import	listTagForUrl	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	3	import	test	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	4	import	routing-model.mjs 导出	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	30	constant	GROUPS	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	34	test	没有任何条件的站点集被丢掉	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	38	test	叫「其他」的站点集被丢掉	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	43	test	兜底站点集永远存在	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	50	test	成员表按节点管理顺序，停用内置出站被去掉，空表回落直连	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	62	test	effectiveOutbound：成员里有就用它，否则按占位/第一项	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	75	test	地区档案：选中条按动作拆成站点集，catchAll 变兜底默认	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	94	test	已存 fallbackDefault 不再重复迁移地区	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	105	test	没有地区数据不凭空长站点集	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	109	test	更老档案：categories 变站点集，非中国的始终直连规则集单独成组	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	124	test	store 补出的空 policies 不该挡住迁移	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	133	test	已是新模型时不迁移老字段	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	143	constant	MEMBERS	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	144	function	forward	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	146	test	兜底直连 + 代理集合仅域名 → 可逐条转发	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	159	test	代理集合用规则集或关键词则无法逐条转发	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	170	test	兜底走代理时一律全局转发	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	177	test	全都直连时一个域名都不转发（审核 B2）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	185	test	转发计划区分 none/domains/all 并给原因（审核 B1 B2）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	221	test	原生旁路计划：直连站点集的 geoip 集合进入口旁路	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	255	test	原生旁路·真实 IP 基准（第四轮）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	301	test	原生旁路·规则集链接(#302) 在 FakeIP 下改为核对 IP 部分	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	321	test	policyClasses / bypassPlanKey 指纹（T2/T3）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	340	test	停用站点集留在 policies 但不进 activePolicies	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	358	test	dnsmasqForwardDomains 按内核此刻选择判断	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	379	test	前置自定义分流：默认值、生效条件、坏行丢弃	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	402	test	customRuleTag：一行引用的规则集名	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	409	test	自定义分流规则集链接进入待下载名单	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	414	test	parsePortSpec：单端口/范围/逗号空格分隔，越界反向非数字判错	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	425	test	原生旁路遵守站点集顺序（复审 R2）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	468	test	转发计划把要拒绝的域名也交给内核（复审 R7）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	481	test	原生旁路 + FakeIP 隔离试验开关（T4）	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	509	test	migrateStoredRouting：无老字段原样返回，有则翻译后删除	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	537	test	routingFingerprint：默认出口不算，规则/名字/顺序算	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	547	test	entryModePlan：兜底直连 + FakeIP -> 白名单	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	575	test	entryModePlan.directAnswer(#307)	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	591	test	后端设置「直连不进内核」关掉：入口黑名单且不旁路	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	606	test	规则备注(#238)：notes 按「类型:值」存、去空白截 60 字	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	620	test	域名/IP 条件分两份；规则集按类型分；拆「连接没有域名」前提	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	
+routing-model.test.mjs	640	test	stripNoDomainGuardText：去掉 domain_regex 前提改成标记	一致	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	归一化/迁移/规则拆分期望相同	routing 向量测试	行为测试	

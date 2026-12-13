@@ -3968,50 +3968,50 @@ rename.test.mjs	327	命中地区带国家代码，未命中为空		未定位
 rename.test.mjs	339	previewRename 一并给出国家代码		未定位
 rename.test.mjs	346	手工改名节点同样带国别		未定位
 rename.test.mjs	352	enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别	backend/internal/nodegroups/service.go:244	已定位
-routing-model.test.mjs	1	assert		未定位
-routing-model.test.mjs	2	listTagForUrl		未定位
-routing-model.test.mjs	3	test		未定位
-routing-model.test.mjs	4	routing-model.mjs 导出		未定位
-routing-model.test.mjs	30	GROUPS		未定位
-routing-model.test.mjs	34	没有任何条件的站点集被丢掉		未定位
-routing-model.test.mjs	38	叫「其他」的站点集被丢掉		未定位
-routing-model.test.mjs	43	兜底站点集永远存在		未定位
-routing-model.test.mjs	50	成员表按节点管理顺序，停用内置出站被去掉，空表回落直连		未定位
-routing-model.test.mjs	62	effectiveOutbound：成员里有就用它，否则按占位/第一项	backend/internal/penetration/entrymode.go:157	已定位
-routing-model.test.mjs	75	地区档案：选中条按动作拆成站点集，catchAll 变兜底默认		未定位
-routing-model.test.mjs	94	已存 fallbackDefault 不再重复迁移地区		未定位
-routing-model.test.mjs	105	没有地区数据不凭空长站点集		未定位
-routing-model.test.mjs	109	更老档案：categories 变站点集，非中国的始终直连规则集单独成组		未定位
-routing-model.test.mjs	124	store 补出的空 policies 不该挡住迁移		未定位
-routing-model.test.mjs	133	已是新模型时不迁移老字段		未定位
-routing-model.test.mjs	143	MEMBERS		未定位
-routing-model.test.mjs	144	forward	backend/internal/system/dnsmeta.go:50	已定位
-routing-model.test.mjs	146	兜底直连 + 代理集合仅域名 → 可逐条转发		未定位
-routing-model.test.mjs	159	代理集合用规则集或关键词则无法逐条转发		未定位
-routing-model.test.mjs	170	兜底走代理时一律全局转发		未定位
-routing-model.test.mjs	177	全都直连时一个域名都不转发（审核 B2）		未定位
-routing-model.test.mjs	185	转发计划区分 none/domains/all 并给原因（审核 B1 B2）		未定位
-routing-model.test.mjs	221	原生旁路计划：直连站点集的 geoip 集合进入口旁路		未定位
-routing-model.test.mjs	255	原生旁路·真实 IP 基准（第四轮）		未定位
-routing-model.test.mjs	301	原生旁路·规则集链接(#302) 在 FakeIP 下改为核对 IP 部分		未定位
-routing-model.test.mjs	321	policyClasses / bypassPlanKey 指纹（T2/T3）		未定位
-routing-model.test.mjs	340	停用站点集留在 policies 但不进 activePolicies		未定位
-routing-model.test.mjs	358	dnsmasqForwardDomains 按内核此刻选择判断		未定位
-routing-model.test.mjs	379	前置自定义分流：默认值、生效条件、坏行丢弃		未定位
-routing-model.test.mjs	402	customRuleTag：一行引用的规则集名		未定位
-routing-model.test.mjs	409	自定义分流规则集链接进入待下载名单		未定位
-routing-model.test.mjs	414	parsePortSpec：单端口/范围/逗号空格分隔，越界反向非数字判错		未定位
-routing-model.test.mjs	425	原生旁路遵守站点集顺序（复审 R2）		未定位
-routing-model.test.mjs	468	转发计划把要拒绝的域名也交给内核（复审 R7）		未定位
-routing-model.test.mjs	481	原生旁路 + FakeIP 隔离试验开关（T4）		未定位
-routing-model.test.mjs	509	migrateStoredRouting：无老字段原样返回，有则翻译后删除		未定位
-routing-model.test.mjs	537	routingFingerprint：默认出口不算，规则/名字/顺序算		未定位
-routing-model.test.mjs	547	entryModePlan：兜底直连 + FakeIP -> 白名单		未定位
-routing-model.test.mjs	575	entryModePlan.directAnswer(#307)		未定位
-routing-model.test.mjs	591	后端设置「直连不进内核」关掉：入口黑名单且不旁路		未定位
-routing-model.test.mjs	606	规则备注(#238)：notes 按「类型:值」存、去空白截 60 字		未定位
-routing-model.test.mjs	620	域名/IP 条件分两份；规则集按类型分；拆「连接没有域名」前提		未定位
-routing-model.test.mjs	640	stripNoDomainGuardText：去掉 domain_regex 前提改成标记		未定位
+routing-model.test.mjs	1	assert	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	2	listTagForUrl	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	3	test	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	4	routing-model.mjs 导出	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	30	GROUPS	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	34	没有任何条件的站点集被丢掉	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	38	叫「其他」的站点集被丢掉	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	43	兜底站点集永远存在	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	50	成员表按节点管理顺序，停用内置出站被去掉，空表回落直连	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	62	effectiveOutbound：成员里有就用它，否则按占位/第一项	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	75	地区档案：选中条按动作拆成站点集，catchAll 变兜底默认	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	94	已存 fallbackDefault 不再重复迁移地区	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	105	没有地区数据不凭空长站点集	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	109	更老档案：categories 变站点集，非中国的始终直连规则集单独成组	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	124	store 补出的空 policies 不该挡住迁移	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	133	已是新模型时不迁移老字段	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	143	MEMBERS	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	144	forward	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	146	兜底直连 + 代理集合仅域名 → 可逐条转发	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	159	代理集合用规则集或关键词则无法逐条转发	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	170	兜底走代理时一律全局转发	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	177	全都直连时一个域名都不转发（审核 B2）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	185	转发计划区分 none/domains/all 并给原因（审核 B1 B2）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	221	原生旁路计划：直连站点集的 geoip 集合进入口旁路	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	255	原生旁路·真实 IP 基准（第四轮）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	301	原生旁路·规则集链接(#302) 在 FakeIP 下改为核对 IP 部分	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	321	policyClasses / bypassPlanKey 指纹（T2/T3）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	340	停用站点集留在 policies 但不进 activePolicies	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	358	dnsmasqForwardDomains 按内核此刻选择判断	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	379	前置自定义分流：默认值、生效条件、坏行丢弃	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	402	customRuleTag：一行引用的规则集名	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	409	自定义分流规则集链接进入待下载名单	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	414	parsePortSpec：单端口/范围/逗号空格分隔，越界反向非数字判错	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	425	原生旁路遵守站点集顺序（复审 R2）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	468	转发计划把要拒绝的域名也交给内核（复审 R7）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	481	原生旁路 + FakeIP 隔离试验开关（T4）	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	509	migrateStoredRouting：无老字段原样返回，有则翻译后删除	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	537	routingFingerprint：默认出口不算，规则/名字/顺序算	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	547	entryModePlan：兜底直连 + FakeIP -> 白名单	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	575	entryModePlan.directAnswer(#307)	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	591	后端设置「直连不进内核」关掉：入口黑名单且不旁路	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	606	规则备注(#238)：notes 按「类型:值」存、去空白截 60 字	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	620	域名/IP 条件分两份；规则集按类型分；拆「连接没有域名」前提	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
+routing-model.test.mjs	640	stripNoDomainGuardText：去掉 domain_regex 前提改成标记	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
 routing.test.mjs	1	assert		未定位
 routing.test.mjs	2	test		未定位
 routing.test.mjs	3	buildRoute		未定位
