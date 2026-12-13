@@ -1,0 +1,51 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rename.test.mjs	1	import	assert	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	2	import	test	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	3	import	rename.mjs 导出	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	4	import	createNode	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	6	constant	mk	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	8	test	matchRegion 覆盖缩写/中文/城市/emoji	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	23	test	matchRegion 短 ASCII 码需 token 边界（修复4）	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	35	test	extractFeatures 返回命中关键词（转大写）去重	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	41	test	词典结构完整	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	48	test	renameNodes 模板 + 序号 + 特征省略	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	57	test	关键词 iplc,ipv6 全命中 -> 美国-IPLC-IPV6-01	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	62	test	旧档案两层 featureDict 仍能读	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	69	test	序号按 区域+特征 独立递增	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	74	test	未命中区域归到「其他」并正常编号	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	83	test	兜底国家目录：马来西亚/泰国/印尼不再是「其他」	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	90	test	兜底仅在用户词典未命中时用	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	97	test	兜底目录避开撞词的短码与泛词	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	102	test	renameNodes 不改原对象	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	109	test	previewRename 原名→新名	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	114	test	applyTemplate 元字符 $&/$1 不被误解析（修复7）	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	129	test	国旗 emoji 还原成国家代码	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	136	test	两个国旗连写不粘连	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	141	test	老词典残留国旗关键词仍有效	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	147	test	短码 token 边界保护未削弱	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	154	test	默认词典不含无法输入的国旗字符	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	167	test	命中过滤关键词的条目整条剔除	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	179	test	过滤发生在改名之前	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	185	test	自定义过滤词覆盖默认值	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	192	test	过滤词为空数组时不过滤	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	197	test	纯 ASCII 短过滤词受 token 边界保护	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	205	test	节点按地区词典顺序排列，未识别垫底	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	219	test	调换词典顺序节点顺序跟着变	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	230	test	组内保持订阅原始次序，序号连续	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	237	test	previewRename 按 originalTag 配对不错位	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	248	test	overrides 按原名覆盖节点名	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	253	test	改过名的节点不消耗序号	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	259	test	空/纯空白 override 视为未设	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	264	test	override 不影响排序	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	272	test	禁用节点不导入且与被过滤分开报	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	280	test	禁用优先于过滤	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	286	test	禁用节点不占序号	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	294	test	prefix 加在模板名前，格式「前缀 | 名字」	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	299	test	手工改名同样加前缀	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	306	test	手工名已带前缀不再叠加	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	314	test	前缀空串/纯空白不加任何东西	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	319	test	前缀不影响地区识别与排序	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	327	test	命中地区带国家代码，未命中为空	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	339	test	previewRename 一并给出国家代码	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	346	test	手工改名节点同样带国别	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	
+rename.test.mjs	352	test	enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别	一致	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征/去重期望相同	rename 测试	行为测试	

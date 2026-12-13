@@ -3918,56 +3918,56 @@ rename.mjs	229	previewRename		未定位
 rename.mjs	231	originalTag		未定位
 rename.mjs	232	newTag		未定位
 rename.mjs	233	regionCode		未定位
-rename.test.mjs	1	assert		未定位
-rename.test.mjs	2	test		未定位
-rename.test.mjs	3	rename.mjs 导出		未定位
-rename.test.mjs	4	createNode		未定位
-rename.test.mjs	6	mk		未定位
-rename.test.mjs	8	matchRegion 覆盖缩写/中文/城市/emoji	backend/internal/subs/rename.go:303	已定位
-rename.test.mjs	23	matchRegion 短 ASCII 码需 token 边界（修复4）	backend/internal/subs/rename.go:303	已定位
-rename.test.mjs	35	extractFeatures 返回命中关键词（转大写）去重		未定位
-rename.test.mjs	41	词典结构完整		未定位
-rename.test.mjs	48	renameNodes 模板 + 序号 + 特征省略		未定位
-rename.test.mjs	57	关键词 iplc,ipv6 全命中 -> 美国-IPLC-IPV6-01		未定位
-rename.test.mjs	62	旧档案两层 featureDict 仍能读		未定位
-rename.test.mjs	69	序号按 区域+特征 独立递增		未定位
-rename.test.mjs	74	未命中区域归到「其他」并正常编号		未定位
-rename.test.mjs	83	兜底国家目录：马来西亚/泰国/印尼不再是「其他」		未定位
-rename.test.mjs	90	兜底仅在用户词典未命中时用		未定位
-rename.test.mjs	97	兜底目录避开撞词的短码与泛词		未定位
-rename.test.mjs	102	renameNodes 不改原对象		未定位
-rename.test.mjs	109	previewRename 原名→新名		未定位
-rename.test.mjs	114	applyTemplate 元字符 $&/$1 不被误解析（修复7）		未定位
-rename.test.mjs	129	国旗 emoji 还原成国家代码		未定位
-rename.test.mjs	136	两个国旗连写不粘连		未定位
-rename.test.mjs	141	老词典残留国旗关键词仍有效		未定位
-rename.test.mjs	147	短码 token 边界保护未削弱		未定位
-rename.test.mjs	154	默认词典不含无法输入的国旗字符		未定位
-rename.test.mjs	167	命中过滤关键词的条目整条剔除		未定位
-rename.test.mjs	179	过滤发生在改名之前		未定位
-rename.test.mjs	185	自定义过滤词覆盖默认值		未定位
-rename.test.mjs	192	过滤词为空数组时不过滤		未定位
-rename.test.mjs	197	纯 ASCII 短过滤词受 token 边界保护		未定位
-rename.test.mjs	205	节点按地区词典顺序排列，未识别垫底		未定位
-rename.test.mjs	219	调换词典顺序节点顺序跟着变		未定位
-rename.test.mjs	230	组内保持订阅原始次序，序号连续		未定位
-rename.test.mjs	237	previewRename 按 originalTag 配对不错位		未定位
-rename.test.mjs	248	overrides 按原名覆盖节点名		未定位
-rename.test.mjs	253	改过名的节点不消耗序号		未定位
-rename.test.mjs	259	空/纯空白 override 视为未设		未定位
-rename.test.mjs	264	override 不影响排序	backend/internal/api/terminaltest/terminaltest.go:239	已定位
-rename.test.mjs	272	禁用节点不导入且与被过滤分开报		未定位
-rename.test.mjs	280	禁用优先于过滤		未定位
-rename.test.mjs	286	禁用节点不占序号		未定位
-rename.test.mjs	294	prefix 加在模板名前，格式「前缀 | 名字」	backend/internal/release/pack.go:111	已定位
-rename.test.mjs	299	手工改名同样加前缀		未定位
-rename.test.mjs	306	手工名已带前缀不再叠加		未定位
-rename.test.mjs	314	前缀空串/纯空白不加任何东西		未定位
-rename.test.mjs	319	前缀不影响地区识别与排序		未定位
-rename.test.mjs	327	命中地区带国家代码，未命中为空		未定位
-rename.test.mjs	339	previewRename 一并给出国家代码		未定位
-rename.test.mjs	346	手工改名节点同样带国别		未定位
-rename.test.mjs	352	enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别	backend/internal/nodegroups/service.go:244	已定位
+rename.test.mjs	1	assert	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	2	test	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	3	rename.mjs 导出	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	4	createNode	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	6	mk	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	8	matchRegion 覆盖缩写/中文/城市/emoji	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	23	matchRegion 短 ASCII 码需 token 边界（修复4）	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	35	extractFeatures 返回命中关键词（转大写）去重	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	41	词典结构完整	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	48	renameNodes 模板 + 序号 + 特征省略	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	57	关键词 iplc,ipv6 全命中 -> 美国-IPLC-IPV6-01	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	62	旧档案两层 featureDict 仍能读	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	69	序号按 区域+特征 独立递增	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	74	未命中区域归到「其他」并正常编号	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	83	兜底国家目录：马来西亚/泰国/印尼不再是「其他」	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	90	兜底仅在用户词典未命中时用	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	97	兜底目录避开撞词的短码与泛词	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	102	renameNodes 不改原对象	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	109	previewRename 原名→新名	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	114	applyTemplate 元字符 $&/$1 不被误解析（修复7）	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	129	国旗 emoji 还原成国家代码	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	136	两个国旗连写不粘连	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	141	老词典残留国旗关键词仍有效	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	147	短码 token 边界保护未削弱	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	154	默认词典不含无法输入的国旗字符	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	167	命中过滤关键词的条目整条剔除	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	179	过滤发生在改名之前	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	185	自定义过滤词覆盖默认值	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	192	过滤词为空数组时不过滤	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	197	纯 ASCII 短过滤词受 token 边界保护	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	205	节点按地区词典顺序排列，未识别垫底	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	219	调换词典顺序节点顺序跟着变	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	230	组内保持订阅原始次序，序号连续	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	237	previewRename 按 originalTag 配对不错位	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	248	overrides 按原名覆盖节点名	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	253	改过名的节点不消耗序号	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	259	空/纯空白 override 视为未设	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	264	override 不影响排序	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	272	禁用节点不导入且与被过滤分开报	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	280	禁用优先于过滤	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	286	禁用节点不占序号	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	294	prefix 加在模板名前，格式「前缀 | 名字」	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	299	手工改名同样加前缀	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	306	手工名已带前缀不再叠加	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	314	前缀空串/纯空白不加任何东西	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	319	前缀不影响地区识别与排序	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	327	命中地区带国家代码，未命中为空	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	339	previewRename 一并给出国家代码	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	346	手工改名节点同样带国别	backend/internal/subs/rename.go；rename_test.go	一致
+rename.test.mjs	352	enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别	backend/internal/subs/rename.go；rename_test.go	一致
 routing-model.test.mjs	1	assert	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
 routing-model.test.mjs	2	listTagForUrl	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
 routing-model.test.mjs	3	test	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致

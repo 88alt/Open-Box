@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3921,56 +3921,56 @@
 | 3917 | `rename.mjs:231` | field | originalTag — 预览行输出原节点名 |  |  | 未核对 |  |  |  |
 | 3918 | `rename.mjs:232` | field | newTag — 预览行输出新节点名 n.tag |  |  | 未核对 |  |  |  |
 | 3919 | `rename.mjs:233` | default | regionCode — 预览行输出 regionCode，缺省为空串 |  |  | 未核对 |  |  |  |
-| 3920 | `rename.test.mjs:1` | import | assert — node:assert/strict 断言库 |  |  | 未核对 |  |  |  |
-| 3921 | `rename.test.mjs:2` | import | test — node:test 测试运行器 |  |  | 未核对 |  |  |  |
-| 3922 | `rename.test.mjs:3` | import | rename.mjs 导出 — 导入 DEFAULT_REGION_DICT / DEFAULT_FEATURE_KEYWORDS / matchRegion / extractFeatures / renameNodes / previewRename / excludeNodes / isExcludedName |  |  | 未核对 |  |  |  |
-| 3923 | `rename.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入节点构造函数 |  |  | 未核对 |  |  |  |
-| 3924 | `rename.test.mjs:6` | constant | mk — 测试辅助：createNode 构造 trojan 节点（tag/type/server/server_port/fields/source=sharelink） |  |  | 未核对 |  |  |  |
-| 3925 | `rename.test.mjs:8` | test | matchRegion 覆盖缩写/中文/城市/emoji — 断言 US-CA-01/洛杉矶/回国/Back to China/CN01 归中国、CN2 GIA 为 null、HK01、🇺🇸 premium、香港 IEPL、unknown-place 为 null |  |  | 未核对 |  |  |  |
-| 3926 | `rename.test.mjs:23` | test | matchRegion 短 ASCII 码需 token 边界（修复4） — Russia/Sweden/Ukraine/Australia 均不误配为 US；既有 US/洛杉矶/🇺🇸/香港 断言不回归 |  |  | 未核对 |  |  |  |
-| 3927 | `rename.test.mjs:35` | test | extractFeatures 返回命中关键词（转大写）去重 — US-IEPL-2x -> ['IEPL','2X']；'普通节点' -> [] |  |  | 未核对 |  |  |  |
-| 3928 | `rename.test.mjs:41` | test | 词典结构完整 — DEFAULT_REGION_DICT 至少 8 项，且每项 code/name/keywords 非空 |  |  | 未核对 |  |  |  |
-| 3929 | `rename.test.mjs:48` | test | renameNodes 模板 + 序号 + 特征省略 — 断言 美国-IEPL-2X-01 / 美国-IEPL-02 / 美国-01，序号按区域+首个特征分组 |  |  | 未核对 |  |  |  |
-| 3930 | `rename.test.mjs:57` | test | 关键词 iplc,ipv6 全命中 -> 美国-IPLC-IPV6-01 — featureKeywords 自定义两项时按顺序拼接 |  |  | 未核对 |  |  |  |
-| 3931 | `rename.test.mjs:62` | test | 旧档案两层 featureDict 仍能读 — featureDict [{label:'专线',keywords:['iepl','iplc']}] 扁平化后输出 香港-IEPL-01 |  |  | 未核对 |  |  |  |
-| 3932 | `rename.test.mjs:69` | test | 序号按 区域+特征 独立递增 — 香港01/香港02/日本01 -> 香港-01/香港-02/日本-01 |  |  | 未核对 |  |  |  |
-| 3933 | `rename.test.mjs:74` | test | 未命中区域归到「其他」并正常编号 — 火星基地/月球基地/🇦🇶南极 -> 其他-01/02/03，不再把原名塞进 feature 位 |  |  | 未核对 |  |  |  |
-| 3934 | `rename.test.mjs:83` | test | 兜底国家目录：马来西亚/泰国/印尼不再是「其他」 — 断言 tag 与 regionCode 为 MY/TH/ID，火星基地 -> 其他-01 且 code 为空 |  |  | 未核对 |  |  |  |
-| 3935 | `rename.test.mjs:90` | test | 兜底仅在用户词典未命中时用 — 用户词典给出 大马(MY)，排序 大马-01 在 泰国-01 之前 |  |  | 未核对 |  |  |  |
-| 3936 | `rename.test.mjs:97` | test | 兜底目录避开撞词的短码与泛词 — 'IPLC in HK' -> 香港-IPLC-01，'New York'/'Back to Home' -> 其他 |  |  | 未核对 |  |  |  |
-| 3937 | `rename.test.mjs:102` | test | renameNodes 不改原对象 — 调用前后 input[0].tag 保持不变 |  |  | 未核对 |  |  |  |
-| 3938 | `rename.test.mjs:109` | test | previewRename 原名→新名 — US-01 -> {originalTag:'US-01',newTag:'美国-01',regionCode:'US'} |  |  | 未核对 |  |  |  |
-| 3939 | `rename.test.mjs:114` | test | applyTemplate 元字符 $&/$1 不被误解析（修复7） — unknownLabel 'A$&B' -> A$&B-01；featureKeywords ['$1'] -> 香港-$1-01 |  |  | 未核对 |  |  |  |
-| 3940 | `rename.test.mjs:129` | test | 国旗 emoji 还原成国家代码 — 🇭🇰香港 01 与仅 🇭🇰 01 均命中 {code:'HK',name:'香港'} |  |  | 未核对 |  |  |  |
-| 3941 | `rename.test.mjs:136` | test | 两个国旗连写不粘连 — 🇭🇰🇨🇳 01 仍命中 hk |  |  | 未核对 |  |  |  |
-| 3942 | `rename.test.mjs:141` | test | 老词典残留国旗关键词仍有效 — keywords ['🇭🇰'] 命中 🇭🇰 01；纯 '香港 01' 返回 null |  |  | 未核对 |  |  |  |
-| 3943 | `rename.test.mjs:147` | test | 短码 token 边界保护未削弱 — Russia/Australia 为 null，US-Premium 命中 |  |  | 未核对 |  |  |  |
-| 3944 | `rename.test.mjs:154` | test | 默认词典不含无法输入的国旗字符 — 遍历 DEFAULT_REGION_DICT 所有关键词，断言不含 U+1F1E6-U+1F1FF |  |  | 未核对 |  |  |  |
-| 3945 | `rename.test.mjs:167` | test | 命中过滤关键词的条目整条剔除 — 官网/工单公告被剔除，kept 保留 香港/美国 两条，excluded 长度 2 |  |  | 未核对 |  |  |  |
-| 3946 | `rename.test.mjs:179` | test | 过滤发生在改名之前 — 过滤后改名输出 香港-01/香港-02，序号不为被过滤项留号 |  |  | 未核对 |  |  |  |
-| 3947 | `rename.test.mjs:185` | test | 自定义过滤词覆盖默认值 — excludeKeywords ['测试'] 时默认「官网」不生效，kept 保留 官网 通知 |  |  | 未核对 |  |  |  |
-| 3948 | `rename.test.mjs:192` | test | 过滤词为空数组时不过滤 — kept.length 为 2 |  |  | 未核对 |  |  |  |
-| 3949 | `rename.test.mjs:197` | test | 纯 ASCII 短过滤词受 token 边界保护 — VIP-US-01 命中 vip；Advipsory 不命中 |  |  | 未核对 |  |  |  |
-| 3950 | `rename.test.mjs:205` | test | 节点按地区词典顺序排列，未识别垫底 — 香港组在前、美国组次之、其他最后，组内序号连续 |  |  | 未核对 |  |  |  |
-| 3951 | `rename.test.mjs:219` | test | 调换词典顺序节点顺序跟着变 — hkFirst 输出 香港-01/美国-01；usFirst 输出 美国-01/香港-01 |  |  | 未核对 |  |  |  |
-| 3952 | `rename.test.mjs:230` | test | 组内保持订阅原始次序，序号连续 — 美国-01/美国-02/香港-01/香港-02/香港-03 |  |  | 未核对 |  |  |  |
-| 3953 | `rename.test.mjs:237` | test | previewRename 按 originalTag 配对不错位 — 重排后行序为 香港01 -> 香港-01(HK)、火星01 -> 其他-01('') |  |  | 未核对 |  |  |  |
-| 3954 | `rename.test.mjs:248` | test | overrides 按原名覆盖节点名 — 香港02 -> 我的香港，其余仍为 香港-01 |  |  | 未核对 |  |  |  |
-| 3955 | `rename.test.mjs:253` | test | 改过名的节点不消耗序号 — 输出 香港-01/我的香港/香港-02，不跳号 |  |  | 未核对 |  |  |  |
-| 3956 | `rename.test.mjs:259` | test | 空/纯空白 override 视为未设 — overrides {'香港01':'   '} 仍输出 香港-01 |  |  | 未核对 |  |  |  |
-| 3957 | `rename.test.mjs:264` | test | override 不影响排序 — 香港01 改 ZZZ 仍按香港地区位次排在 美国-01 之后 |  |  | 未核对 |  |  |  |
-| 3958 | `rename.test.mjs:272` | test | 禁用节点不导入且与被过滤分开报 — kept=[香港01]，excluded=[官网 通知]，disabled=[香港02] |  |  | 未核对 |  |  |  |
-| 3959 | `rename.test.mjs:280` | test | 禁用优先于过滤 — 同时命中两者时 excluded 0 条、disabled 1 条 |  |  | 未核对 |  |  |  |
-| 3960 | `rename.test.mjs:286` | test | 禁用节点不占序号 — 禁用 香港02 后改名输出 香港-01/香港-02 |  |  | 未核对 |  |  |  |
-| 3961 | `rename.test.mjs:294` | test | prefix 加在模板名前，格式「前缀 / 名字」 — 破晓 / 香港-01 / 破晓 / 香港-02 |  |  | 未核对 |  |  |  |
-| 3962 | `rename.test.mjs:299` | test | 手工改名同样加前缀 — 破晓 / 我的香港 与 破晓 / 香港-01 |  |  | 未核对 |  |  |  |
-| 3963 | `rename.test.mjs:306` | test | 手工名已带前缀不再叠加 — override '破晓 / 我的香港' 保持单层前缀 |  |  | 未核对 |  |  |  |
-| 3964 | `rename.test.mjs:314` | test | 前缀空串/纯空白不加任何东西 — prefix '   ' 与 {} 均输出 香港-01 |  |  | 未核对 |  |  |  |
-| 3965 | `rename.test.mjs:319` | test | 前缀不影响地区识别与排序 — prefix 'P' 后按地区排序输出 P / 美国-01 / P / 香港-01 |  |  | 未核对 |  |  |  |
-| 3966 | `rename.test.mjs:327` | test | 命中地区带国家代码，未命中为空 — 香港-01/HK、美国-01/US（小写 us 归一为大写）、其他-01/'' |  |  | 未核对 |  |  |  |
-| 3967 | `rename.test.mjs:339` | test | previewRename 一并给出国家代码 — 日本01 -> 日本-01/JP |  |  | 未核对 |  |  |  |
-| 3968 | `rename.test.mjs:346` | test | 手工改名节点同样带国别 — override '我的节点' 仍带 regionCode HK |  |  | 未核对 |  |  |  |
-| 3969 | `rename.test.mjs:352` | test | enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别 — 断言 tag 为 机场 / 原名、regionCode US/HK/''、regionName 美国/香港/''；开启时改名并排序 |  |  | 未核对 |  |  |  |
+| 3920 | `rename.test.mjs:1` | import | assert — node:assert/strict 断言库 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3921 | `rename.test.mjs:2` | import | test — node:test 测试运行器 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3922 | `rename.test.mjs:3` | import | rename.mjs 导出 — 导入 DEFAULT_REGION_DICT / DEFAULT_FEATURE_KEYWORDS / matchRegion / extractFeatures / renameNodes / previewRename / excludeNodes / isExcludedName | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3923 | `rename.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入节点构造函数 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3924 | `rename.test.mjs:6` | constant | mk — 测试辅助：createNode 构造 trojan 节点（tag/type/server/server_port/fields/source=sharelink） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3925 | `rename.test.mjs:8` | test | matchRegion 覆盖缩写/中文/城市/emoji — 断言 US-CA-01/洛杉矶/回国/Back to China/CN01 归中国、CN2 GIA 为 null、HK01、🇺🇸 premium、香港 IEPL、unknown-place 为 null | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3926 | `rename.test.mjs:23` | test | matchRegion 短 ASCII 码需 token 边界（修复4） — Russia/Sweden/Ukraine/Australia 均不误配为 US；既有 US/洛杉矶/🇺🇸/香港 断言不回归 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3927 | `rename.test.mjs:35` | test | extractFeatures 返回命中关键词（转大写）去重 — US-IEPL-2x -> ['IEPL','2X']；'普通节点' -> [] | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3928 | `rename.test.mjs:41` | test | 词典结构完整 — DEFAULT_REGION_DICT 至少 8 项，且每项 code/name/keywords 非空 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3929 | `rename.test.mjs:48` | test | renameNodes 模板 + 序号 + 特征省略 — 断言 美国-IEPL-2X-01 / 美国-IEPL-02 / 美国-01，序号按区域+首个特征分组 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3930 | `rename.test.mjs:57` | test | 关键词 iplc,ipv6 全命中 -> 美国-IPLC-IPV6-01 — featureKeywords 自定义两项时按顺序拼接 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3931 | `rename.test.mjs:62` | test | 旧档案两层 featureDict 仍能读 — featureDict [{label:'专线',keywords:['iepl','iplc']}] 扁平化后输出 香港-IEPL-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3932 | `rename.test.mjs:69` | test | 序号按 区域+特征 独立递增 — 香港01/香港02/日本01 -> 香港-01/香港-02/日本-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3933 | `rename.test.mjs:74` | test | 未命中区域归到「其他」并正常编号 — 火星基地/月球基地/🇦🇶南极 -> 其他-01/02/03，不再把原名塞进 feature 位 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3934 | `rename.test.mjs:83` | test | 兜底国家目录：马来西亚/泰国/印尼不再是「其他」 — 断言 tag 与 regionCode 为 MY/TH/ID，火星基地 -> 其他-01 且 code 为空 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3935 | `rename.test.mjs:90` | test | 兜底仅在用户词典未命中时用 — 用户词典给出 大马(MY)，排序 大马-01 在 泰国-01 之前 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3936 | `rename.test.mjs:97` | test | 兜底目录避开撞词的短码与泛词 — 'IPLC in HK' -> 香港-IPLC-01，'New York'/'Back to Home' -> 其他 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3937 | `rename.test.mjs:102` | test | renameNodes 不改原对象 — 调用前后 input[0].tag 保持不变 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3938 | `rename.test.mjs:109` | test | previewRename 原名→新名 — US-01 -> {originalTag:'US-01',newTag:'美国-01',regionCode:'US'} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3939 | `rename.test.mjs:114` | test | applyTemplate 元字符 $&/$1 不被误解析（修复7） — unknownLabel 'A$&B' -> A$&B-01；featureKeywords ['$1'] -> 香港-$1-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3940 | `rename.test.mjs:129` | test | 国旗 emoji 还原成国家代码 — 🇭🇰香港 01 与仅 🇭🇰 01 均命中 {code:'HK',name:'香港'} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3941 | `rename.test.mjs:136` | test | 两个国旗连写不粘连 — 🇭🇰🇨🇳 01 仍命中 hk | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3942 | `rename.test.mjs:141` | test | 老词典残留国旗关键词仍有效 — keywords ['🇭🇰'] 命中 🇭🇰 01；纯 '香港 01' 返回 null | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3943 | `rename.test.mjs:147` | test | 短码 token 边界保护未削弱 — Russia/Australia 为 null，US-Premium 命中 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3944 | `rename.test.mjs:154` | test | 默认词典不含无法输入的国旗字符 — 遍历 DEFAULT_REGION_DICT 所有关键词，断言不含 U+1F1E6-U+1F1FF | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3945 | `rename.test.mjs:167` | test | 命中过滤关键词的条目整条剔除 — 官网/工单公告被剔除，kept 保留 香港/美国 两条，excluded 长度 2 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3946 | `rename.test.mjs:179` | test | 过滤发生在改名之前 — 过滤后改名输出 香港-01/香港-02，序号不为被过滤项留号 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3947 | `rename.test.mjs:185` | test | 自定义过滤词覆盖默认值 — excludeKeywords ['测试'] 时默认「官网」不生效，kept 保留 官网 通知 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3948 | `rename.test.mjs:192` | test | 过滤词为空数组时不过滤 — kept.length 为 2 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3949 | `rename.test.mjs:197` | test | 纯 ASCII 短过滤词受 token 边界保护 — VIP-US-01 命中 vip；Advipsory 不命中 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3950 | `rename.test.mjs:205` | test | 节点按地区词典顺序排列，未识别垫底 — 香港组在前、美国组次之、其他最后，组内序号连续 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3951 | `rename.test.mjs:219` | test | 调换词典顺序节点顺序跟着变 — hkFirst 输出 香港-01/美国-01；usFirst 输出 美国-01/香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3952 | `rename.test.mjs:230` | test | 组内保持订阅原始次序，序号连续 — 美国-01/美国-02/香港-01/香港-02/香港-03 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3953 | `rename.test.mjs:237` | test | previewRename 按 originalTag 配对不错位 — 重排后行序为 香港01 -> 香港-01(HK)、火星01 -> 其他-01('') | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3954 | `rename.test.mjs:248` | test | overrides 按原名覆盖节点名 — 香港02 -> 我的香港，其余仍为 香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3955 | `rename.test.mjs:253` | test | 改过名的节点不消耗序号 — 输出 香港-01/我的香港/香港-02，不跳号 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3956 | `rename.test.mjs:259` | test | 空/纯空白 override 视为未设 — overrides {'香港01':'   '} 仍输出 香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3957 | `rename.test.mjs:264` | test | override 不影响排序 — 香港01 改 ZZZ 仍按香港地区位次排在 美国-01 之后 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3958 | `rename.test.mjs:272` | test | 禁用节点不导入且与被过滤分开报 — kept=[香港01]，excluded=[官网 通知]，disabled=[香港02] | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3959 | `rename.test.mjs:280` | test | 禁用优先于过滤 — 同时命中两者时 excluded 0 条、disabled 1 条 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3960 | `rename.test.mjs:286` | test | 禁用节点不占序号 — 禁用 香港02 后改名输出 香港-01/香港-02 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3961 | `rename.test.mjs:294` | test | prefix 加在模板名前，格式「前缀 / 名字」 — 破晓 / 香港-01 / 破晓 / 香港-02 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3962 | `rename.test.mjs:299` | test | 手工改名同样加前缀 — 破晓 / 我的香港 与 破晓 / 香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3963 | `rename.test.mjs:306` | test | 手工名已带前缀不再叠加 — override '破晓 / 我的香港' 保持单层前缀 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3964 | `rename.test.mjs:314` | test | 前缀空串/纯空白不加任何东西 — prefix '   ' 与 {} 均输出 香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3965 | `rename.test.mjs:319` | test | 前缀不影响地区识别与排序 — prefix 'P' 后按地区排序输出 P / 美国-01 / P / 香港-01 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3966 | `rename.test.mjs:327` | test | 命中地区带国家代码，未命中为空 — 香港-01/HK、美国-01/US（小写 us 归一为大写）、其他-01/'' | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3967 | `rename.test.mjs:339` | test | previewRename 一并给出国家代码 — 日本01 -> 日本-01/JP | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3968 | `rename.test.mjs:346` | test | 手工改名节点同样带国别 — override '我的节点' 仍带 regionCode HK | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
+| 3969 | `rename.test.mjs:352` | test | enabled=false 保留原名/不排序，前缀与手工名照常，地区仍识别 — 断言 tag 为 机场 / 原名、regionCode US/HK/''、regionName 美国/香港/''；开启时改名并排序 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
 | 3970 | `routing-model.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
 | 3971 | `routing-model.test.mjs:2` | import | listTagForUrl — 从 ./rule-list.mjs 导入规则集链接标签生成 | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
 | 3972 | `routing-model.test.mjs:3` | import | test — node:test | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
