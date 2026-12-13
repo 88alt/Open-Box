@@ -95,7 +95,7 @@ dns-filter.mjs	191	default	room	一致（本轮补齐，单字段名单）	backe
 dns-filter.mjs	192	default	take	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
 dns-filter.mjs	195	command	push(and(...))	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
 dns-filter.mjs	199	default	chunkRules 返回	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
-dns-filter.mjs	202	export	ruleHasRegex	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
+dns-filter.mjs	202	export	ruleHasRegex	一致（本轮补齐）	backend/internal/dnsfilter/regex.go RuleHasRegex	递归 logical 子规则判断 domain_regex	测试通过	行为测试	
 dns-filter.mjs	204	export	buildFilterConfig	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	205	default	buildFilterConfig 未启用	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	206	branch	artifact key 校验	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
