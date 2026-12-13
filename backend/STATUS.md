@@ -198,13 +198,11 @@
    改回要恢复 `MarketLink.vue`、`constant/market.ts` 与两页引用,并把第三方商店链接塞回空状态、句子变长;
    留着只需文档一条 + 白名单一项,且随时可逆。
 
-2. **待核对的上游差异**(2026-12-09 真机比对留下的;之后的提交可能已处理一部分,开工前先看 `git log`,处理完删掉):
-   - core 金标准要不要按 509 重建:509 的 sing-box 产物比 main 多两条写死的路由规则(`reject` `198.18.0.0/16` + `2001:2:0:8000::/49`;ghfast 三个域名直连,DNS 侧对应 `dns-direct`),
-     以及出站挂 `domain_resolver: dns-sub-<hash16>`;改它们会打翻 `core/testdata/route_golden.json` 与 dns 金标准(462 口径),需先定基线策略;
-   - `GET /client/v1/{rid}/regions`:`server` 段形状(509 是 `{name, region, regionAuto, icon, iconSvg, regionSvg}`)与 `groups[].rules` 多一条 LAN 网段直连;
-   - 默认档案里 `dns.rewrite` 没种上游首次运行会种的两条默认重写规则;
-   - 509 面板启动后 60 秒补跑一次 egress 探测,main 没有(509 没有后台周期,只有这一次补跑和 POST 触发),`isDue` 口径未取到,先不做。
-   以上细节见 `docs/UPSTREAM-DIFF.md`。
+2. **已核对并处理的上游差异**(2026-12-13 复核):
+   - 509 的 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`、ghfast 三域名直连和 `domain_resolver: dns-sub-<hash>` 已按 511 纳入；R-20 离线 16 组与 `.5` 16 格一致。
+   - `GET /client/v1/{rid}/regions` 已补 511 的 `server` 六字段、`background.transparent/blur` 和每组自动 LAN 网段规则。
+   - 默认档案已种两条 `dns.rewrite`。
+   - 面板启动 60 秒后补跑一次 egress 探测已接上。
 
 ## 需真机验证(代码与单元测试已完成)
 
@@ -234,7 +232,7 @@
 - mihomo 的日志不含单次 DNS 解析行,所以 `terminal-test` 的 `kernelDns` 在 mihomo 下取不到,是内核能力差异,与上游一致。
 - 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft)。
 - 站点集翻面只覆盖 sing-box、`detectedNodeDns` 只读订阅原文的 `dns` 段:见 `backend/README.md`「已知限制」。
-- Docker(`container`)平台不在范围内,不做。
+- Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机没有 Docker，容器运行时未做真机验收。
 - 设备上 `PUT /profile` 是**补丁合并**,只带要改的键;带整份档案会写出重复键导致后写覆盖前写。
 - 路由器上没有 `nohup` / `pkill`,后台起进程用 `setsid`;交叉编译前先确认目标架构(amd64 / arm64)。
 - 面板整页白屏的教训:上游 `panel/dist` 入口文件只有 `.gz` 预压缩版,后端 `serveFile` 必须保留 gzip 回退(`internal/server/static.go`,带 `Content-Encoding` 与 `Vary`)。

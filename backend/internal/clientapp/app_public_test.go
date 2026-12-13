@@ -25,6 +25,12 @@ func TestHomeAndRegions(t *testing.T) {
 	if err != nil || len(p.Groups) != 3 || p.Version == "" {
 		t.Fatalf("%+v %v", p, err)
 	}
+	if p.Server.Name != "客厅 & 书房" || !p.Server.RegionAuto {
+		t.Errorf("server = %+v", p.Server)
+	}
+	if len(p.Groups[0].Rules) == 0 || p.Groups[0].Rules[0].Type != "ipcidr" || p.Groups[0].Rules[0].Value != "192.168.5.0/24" || p.Groups[0].Rules[0].Action != "proxy" {
+		t.Errorf("第一组应自动带家里网段: %+v", p.Groups[0].Rules)
+	}
 }
 
 func TestPublicGeoAndBackground(t *testing.T) {

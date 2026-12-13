@@ -203,11 +203,12 @@ func (s *Service) clientBundle(ctx context.Context, importCode string, withData 
 	for k, v := range built.View {
 		view[k] = v
 	}
-	view["server"] = info.ServerInfo
+	view["server"] = serverView(info)
+	view["icons"] = viewIcons(view)
 	// 面板背景的元数据进指纹(换了图 App 要拿到),图本身另走接口下
 	view["background"] = s.backgroundMeta(ctx)
-	view["testSites"] = []any{}
-	view["testSettings"] = map[string]any{}
+	view["testSites"] = s.TestSites(ctx)
+	view["testSettings"] = s.TestSettings(ctx)
 
 	b := ClientBundle{
 		Format: ClientBundleFormat, Version: ClientBundleVersion,
@@ -296,7 +297,10 @@ func (s *Service) backgroundMeta(ctx context.Context) any {
 	if err != nil {
 		return nil
 	}
-	return map[string]any{"version": img.Version}
+	return map[string]any{
+		"version": img.Version, "transparent": settingInt(s, "config/dashboard-transparent"),
+		"blur": settingInt(s, "config/blur-intensity"),
+	}
 }
 
 // fingerprintOf 是「内容一变就变」的指纹:App 比它决定要不要重载内核。
@@ -422,4 +426,35 @@ func checkPublicBase(p string) error {
 		return &InputError{"publicBase 必须是 http 或 https 地址,且不带账号密码"}
 	}
 	return nil
+}
+
+// viewIcons 收集策略 / 节点组 / 内置出口用到的图标代码,返回 App 可直接画的 SVG 表。
+// 与 462 的 clientView 里 Li([...]) 的取用范围一致。
+func viewIcons(view map[string]any) map[string]any {
+	codes := []string{}
+	add := func(v any) {
+		if s, _ := v.(string); s != "" {
+			codes = append(codes, s)
+		}
+	}
+	if list, ok := view["policies"].([]any); ok {
+		for _, it := range list {
+			if m, _ := it.(map[string]any); m != nil {
+				add(m["icon"])
+			}
+		}
+	}
+	if list, ok := view["groups"].([]any); ok {
+		for _, it := range list {
+			if m, _ := it.(map[string]any); m != nil {
+				add(m["icon"])
+			}
+		}
+	}
+	if m, ok := view["builtins"].(map[string]any); ok {
+		for _, v := range m {
+			add(v)
+		}
+	}
+	return iconsFor(codes)
 }

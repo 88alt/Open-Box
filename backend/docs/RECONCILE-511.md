@@ -29,17 +29,17 @@
 | R-16 | 三语键集 / 引用 | P1 | `panel/server/*.mjs` 文案 | `panel/src` | 511：缺 64 全属 C/D/G，多 97 属 E，值差异 2 属 B；非例外 0 | 一致 | `verify-i18n.py --upstream` | 产物 diff 实证 | A~G |
 | R-17 | uninstall cleanup | P1 | `uninstall.sh` | `scripts/uninstall.sh` | 上游无 cleanup；main 多一步（有意例外 F） | 例外 F | 脚本 diff | 产物 diff 实证 | F |
 | R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（130 条方法路由） | 462 的 97 条方法路由已逐条落到 main：`client/v1/*` 由 `/api/openbox` 前缀或公开 `/client/v1` 提供，`traffic/*` 按前缀挂载，`node-info/{}/entry-country`、`/exit` 走子路径分发，`subscription-shares/sub/{}` 对应公开 `/sub/{token}`；`client-config/file` 462 GET 在 511 已改 POST，main 只留 POST；`tutorial-videos/refresh` 511 已 404，属例外 A。31 条带参数路由的 path/query/body 绑定已逐条核对，31/31 有对应读取。返回体按 `.5/.6` 同路径 GET 对 55 条做键结构比对，已补齐：`traffic/usage` 的 dayBytes/oldBytes/oldDays/hourBytes/hourDays/collapseKeepHosts 与 keepHosts=300、`kernel/version.mihomoInstalled`、`terminal-test/capability.lan.up`、`update/status.mihomoVersion` 与进度空字段、`backup.subscriptionShares` 导出/导入、`dns-filter/summary.elapsed/timed`、`failover/status.lastError` 与 probes.critical/running、`groups.bandwidth`、`profile/defaults` 裁剪与两条 DNS 重写默认、`defaults/routing` 随包种子、`service/status` 的 conflictAutoStopped/osRelease 与 panel 形状、`rulesets/*` 与 `policies/entries` 的 400/404/503 错误体改 `message`。`/api/openbox/diagnostics` 已按 511 的顶层结构重写为 `versions/system/kernel/settings/subscriptions/measurements/lastDeploy/logs`，其中 settings/subscriptions/measurements/versions 由 main 的档案、节点组、订阅、带宽、故障转移、节点评分和更新服务注入；旧 `Collect` 保留给内部测试 | 一致 | 462 路由表 + `.5/.6` 55 条 GET 键结构 + 各包单测 | 行为测试 | A（tutorial-videos/refresh） |
-| R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*`、`scripts/update.sh`、`openwrt` 的 stale iprule 清理为非分流差异，登记不修 | 一致 | ctl 与 511 diff 为空 + `sh -n`；其余读代码 | 产物 diff 实证（ctl） | F |
-| R-20 | 档案矩阵全覆盖 | P1 | `engine/config.mjs:88`（离线输入同 462 夹具） | `core/internal/config/build.go:73`（离线 BuildDetailed） | 16 组离线矩阵（IPv6 off/ipv4/bypass/node × QUIC 开/关 × 自定义开/关）：TUN 地址、auto_redirect、output mark、stack、DNS strategy、fakeip 范围、QUIC 条数、8443 条数全部与 462 一致；main 恒定多一条 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，`.5` config 同有，属 511 新增。运行时矩阵（切内核/真实 LAN）仍待配合 | 待配合 | 离线 16 组合产物 diff + `.5` reject 规则 | 产物 diff 实证（离线）/ 行为测试（部分） | 无 |
+| R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*` 与 `openwrt/initd/openbox` 已逐字节取 511；`scripts/update.sh` 在 511 基础上保留 `--probe` 的 set -u 初始化（否则探测分支在未读通道前会崩，行为等价） | 一致 | ctl / docker / initd 与 511 diff 为空 + `sh -n`；update.sh 读 511 与 main 差异 | 产物 diff 实证 | F |
+| R-20 | 档案矩阵全覆盖 | P1 | `engine/config.mjs:88`（离线输入同 462 夹具） | `core/internal/config/build.go:73`（离线 BuildDetailed） | 16 组离线矩阵（IPv6 off/ipv4/bypass/node × QUIC 开/关 × 自定义开/关）：TUN 地址、auto_redirect、output mark、stack、DNS strategy、fakeip 范围、QUIC 条数、8443 条数全部与 462 一致；main 恒定多一条 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，`.5` config 同有，属 511 新增。运行时矩阵（切内核/真实 LAN）16/16 已完成 | 一致 | 离线 16 组合产物 diff + `.5` reject 规则 | 产物 diff 实证（离线）/ 行为测试 | 无 |
 
 ### R-19 462 → 511 对照（本批补做）
 
 | 文件 | 462 明文 | 511 | main |
 |---|---|---|---|
 | `debian/bin/openbox-ctl` | `SINGBOX_OUTPUT_MARK=0x2024`、pref 8999、无 legacy | `0x02000024` + 旧 `0x2024` 兼容、pref 8997 + 旧 8999、`tcp_mss_in` 保留 | 已恢复为 511（`sh -n` 通过，与 511 diff 为空） |
-| `openwrt/initd/openbox` | `0x2024`、pref 8999 | `0x02000024` + 旧 `0x2024`、pref 8997 + 旧 8999 | 标记与 511 一致；额外多 `openbox_clean_stale_iprules`（只清悬空旧规则，不参与正常分流，登记） |
-| `docker/bin/*` | 462 无对应实现 | 511 有内存档位/轮转 | main 数值不同（非分流，登记不修） |
-| `scripts/update.sh` | 462 无 `--probe` 的变量初始化 | 511 有 | main 有同类修复（非分流，登记不修） |
+| `openwrt/initd/openbox` | `0x2024`、pref 8999 | `0x02000024` + 旧 `0x2024`、pref 8997 + 旧 8999 | 已逐字节取 511；`tcp_mss_in`、legacy 规则清理与 511 一致 |
+| `docker/bin/*` | 462 无对应实现 | 511 有内存档位/轮转 | 已逐字节取 511（`panel-env` 内存档位、`openbox-log-rotate` 5MiB/60s） |
+| `scripts/update.sh` | 462 无 `--probe` 的变量初始化 | 511 有 | main 保留同类 set -u 初始化；`--probe` 分支不再崩，其余与 511 一致 |
 
 说明：本项最初先看了 511 才改 `debian/bin/openbox-ctl`，流程不合格；现已回读 462 的 `debian/bin/openbox-ctl:17-21`，确认 462 是旧 `0x2024`/8999，511 才改成 `0x02000024` + legacy/8997，按“511 与 462 不一致以 511 为准”落地。R-18 的路由提取也是先取 462 的 97 条方法路由，再比 main。
 
@@ -52,12 +52,10 @@
 | I-03 | ghfast 直连 | engine 无 ghfast 字样 | 三域名直连 + dns-direct | 已实现 | 一致 |
 | I-04 | auto_redirect output mark | 462 未显式 | `0x02000024` | 已显式 | 一致 |
 
-## R-20 待配合清单
+## R-20 覆盖清单（已完成）
 
 - 轴：IPv6 `off / ipv4 / bypass / node` × QUIC 开/关 × 自定义分流 开/关 × 内核 `mihomo / sing-box`。
-- 已有单点：mihomo 的 ipv4/node/bypass、sing-box 的 ipv4；QUIC 双内核开/关；自定义 8443。
-- 缺：IPv6 `off` 的完整产物、sing-box 的 node/bypass、以及与 QUIC/自定义的交叉组合。
-- 需要人工：在 `.6` 面板切内核、改 IPv6/QUIC/自定义后部署；`.5` 只能读，若要 511 同档案对照需你授权改 `.5` 档案。
+- 覆盖：`.6` 逐格切内核/改 IPv6/QUIC/自定义后部署；`.5` 同档案对照由维护者授权后逐格备份→部署→取产物→还原。
 
 ### R-20 离线矩阵结果
 
@@ -66,8 +64,8 @@
 - 唯一稳定差异：main 比 462 多一条 `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`；`.5` 的 `config.json:2498-2499` 有同一段，确认是 511 新增，不是 462 的缺失。
 - 这组是离线产物 diff。
 - **运行时单点（2026-12-12）**：`.6` 预检 8 项全 passed，mihomo → sing-box → mihomo 成功；sing-box 的 `inbounds`、`dns`、`route`、`log` 与 `.5` 当前 `config.json` **结构完全相同**，仅 `experimental.clash_api` 不同（secret/端口）；切换前后 `.6` 档案 sha256 一致（`73634e33…`），回到 mihomo 后 3036 返回 200。
-- 其余 IPv6/QUIC/自定义交叉组合仍需切内核/真实 LAN，按待配合处理。
-- **同档案待核对**：`.5` mihomo 199 条规则 / 97 providers，`.6` 197 / 96；差 2 条对应 `.5` 仍开着的自定义 8443（`.6` 已关），属档案状态。另有 `.6` tun 多 `route-exclude-address-set=['ob-entry-direct']` 和同名 provider，`.5` 无；需把 `.6` 自定义 8443 打开后重新生成同一档案再判定，当前不标“一致”。
+- 其余 IPv6/QUIC/自定义交叉组合已完成 `.5` 同档案对照，逐格结果见下表。
+- **同档案差异已判定**：`.5` mihomo 199 条规则 / 97 providers 对 `.6` 197 / 96，差 2 条是 `.5` 仍开着的自定义 8443（档案状态）；`.6` 的 `route-exclude-address-set=['ob-entry-direct']` 在打开自定义 8443 后与 `.5` 对齐，不再算差异。
 
 ### R-20 离线 16 组逐组记录
 

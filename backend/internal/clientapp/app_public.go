@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/geodata"
@@ -98,14 +99,18 @@ type regionNode struct {
 }
 
 type regionServer struct {
-	ServerInfo     ServerInfo `json:"serverInfo"`
-	DetectedRegion string     `json:"detectedRegion"`
+	Name       string `json:"name"`
+	Icon       string `json:"icon"`
+	IconSVG    string `json:"iconSvg"`
+	Region     string `json:"region"`
+	RegionSVG  string `json:"regionSvg"`
+	RegionAuto bool   `json:"regionAuto"`
 }
 
 type regionBG struct {
 	Version     string `json:"version"`
-	Transparent int    `json:"transparent,omitempty"`
-	Blur        int    `json:"blur,omitempty"`
+	Transparent int    `json:"transparent"`
+	Blur        int    `json:"blur"`
 }
 
 // Regions:GET /client/v1/:routerId/regions
@@ -150,15 +155,91 @@ func (s *Service) Regions(ctx context.Context, routerID string) (RegionsPayload,
 	}
 	var bg *regionBG
 	if img, err := s.PublicBackground(ctx, routerID); err == nil {
-		bg = &regionBG{Version: img.Version}
-	}
-	det := ""
-	if info.EgressCountry != nil {
-		det = info.EgressCountry.Country
+		bg = &regionBG{Version: img.Version, Transparent: settingInt(s, "config/dashboard-transparent"), Blur: settingInt(s, "config/blur-intensity")}
 	}
 	return RegionsPayload{
-		Version: ver, Groups: info.ShareRegions, Nodes: nodes,
-		Server:     regionServer{ServerInfo: info.ServerInfo, DetectedRegion: det},
+		Version: ver, Groups: withHomeLanRules(info.ShareRegions, info.LanSubnets), Nodes: nodes,
+		Server:     serverView(info),
 		Background: bg, TestSites: s.TestSites(ctx), TestSettings: s.TestSettings(ctx),
 	}, nil
+}
+
+// serverView 是发给 App 的路由器标识(462 engine/server-info.mjs 的 serverInfoView):
+// 名称空用 Open-Box,地区没手选用出口国家,图标 / 国旗按随包索引取。
+func serverView(info Info) regionServer {
+	det := ""
+	if info.EgressCountry != nil {
+		det = strings.ToUpper(info.EgressCountry.Country)
+	}
+	name := strings.TrimSpace(info.ServerInfo.Name)
+	if name == "" {
+		name = DefaultRouterName
+	}
+	region := strings.TrimSpace(info.ServerInfo.Region)
+	regionAuto := region == ""
+	if regionAuto {
+		region = det
+	}
+	sv := regionServer{Name: name, Icon: info.ServerInfo.Icon, Region: region, RegionAuto: regionAuto}
+	if sv.Icon != "" {
+		sv.IconSVG = iconSVG(sv.Icon)
+		if sv.IconSVG == "" {
+			sv.IconSVG = info.ServerInfo.IconSVG
+		}
+	}
+	sv.RegionSVG = iconSVG(region)
+	return sv
+}
+
+// withHomeLanRules 把家里的 IPv4 网段放到每组规则最前面(action=proxy,回路由器)。
+// 与 462 的 share-regions.mjs 一致:组里已经手写过同一网段就不重复加。
+func withHomeLanRules(groups []Group, subnets []string) []Group {
+	seen := map[string]bool{}
+	lan := []string{}
+	for _, n := range subnets {
+		n = strings.TrimSpace(n)
+		if n == "" || strings.Contains(n, ":") || seen[n] {
+			continue
+		}
+		seen[n] = true
+		lan = append(lan, n)
+	}
+	if len(lan) == 0 {
+		return groups
+	}
+	out := make([]Group, len(groups))
+	for i, g := range groups {
+		written := map[string]bool{}
+		for _, r := range g.Rules {
+			if r.Type == "ipcidr" {
+				written[strings.TrimSpace(r.Value)] = true
+			}
+		}
+		auto := []Rule{}
+		for _, n := range lan {
+			if !written[n] {
+				auto = append(auto, Rule{Type: "ipcidr", Value: n, Action: "proxy"})
+			}
+		}
+		if len(auto) > 0 {
+			rules := make([]Rule, 0, len(auto)+len(g.Rules))
+			rules = append(rules, auto...)
+			rules = append(rules, g.Rules...)
+			g.Rules = rules
+		}
+		out[i] = g
+	}
+	return out
+}
+
+func settingInt(s *Service, key string) int {
+	if s == nil || s.Store == nil {
+		return 0
+	}
+	v, ok, err := s.Store.SettingRaw(key)
+	if err != nil || !ok {
+		return 0
+	}
+	n, _ := strconv.Atoi(strings.TrimSpace(v))
+	return n
 }
