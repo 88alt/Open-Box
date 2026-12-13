@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2490,480 +2490,480 @@
 | 2486 | `codec.test.mjs:38` | test | parseUri userinfo 带冒号（tuic uuid:password） — colon preserved | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
 | 2487 | `codec.test.mjs:39` | constant | u — parseUri(tuic://uuid-x:pass-y@h.com:443?alpn=h3#t) | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
 | 2488 | `codec.test.mjs:40` | test | assert userinfo colon — uuid-x:pass-y | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
-| 2489 | `config.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 2490 | `config.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 2491 | `config.test.mjs:3` | import | FLIP_FALLBACK_TAG, andRule, flipFlagTag — from ./flip.mjs |  |  | 未核对 |  |  |  |
-| 2492 | `config.test.mjs:4` | import | buildConfig, buildConfigDetailed — from ./config.mjs |  |  | 未核对 |  |  |  |
-| 2493 | `config.test.mjs:5` | import | createNode — from ./node-model.mjs |  |  | 未核对 |  |  |  |
-| 2494 | `config.test.mjs:6` | import | cidrContains — from ../system/local-subnets.mjs |  |  | 未核对 |  |  |  |
-| 2495 | `config.test.mjs:7` | import | fakeIpCachePath — from ./dns.mjs |  |  | 未核对 |  |  |  |
-| 2496 | `config.test.mjs:8` | import | noDomainGuard, splitNoDomainGuard — from ./routing-model.mjs |  |  | 未核对 |  |  |  |
-| 2497 | `config.test.mjs:10` | constant | nodes — [美国-01 shadowsocks a.com:8388, WG-01 wireguard wg.com:51820] |  |  | 未核对 |  |  |  |
-| 2498 | `config.test.mjs:11` | field | node 美国-01 — createNode shadowsocks fields method/password source clash |  |  | 未核对 |  |  |  |
-| 2499 | `config.test.mjs:12` | field | node WG-01 — createNode wireguard keys local_address 10.0.0.2/32 |  |  | 未核对 |  |  |  |
-| 2500 | `config.test.mjs:14` | constant | regionGroups — [{name:美国,type:urltest,nodeTags:[美国-01]}] |  |  | 未核对 |  |  |  |
-| 2501 | `config.test.mjs:15` | constant | profile — base profile for most cases |  |  | 未核对 |  |  |  |
-| 2502 | `config.test.mjs:16` | default | profile.ipv6 — true |  |  | 未核对 |  |  |  |
-| 2503 | `config.test.mjs:17` | field | profile.dns — split direct 223.5.5.5 proxy 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 2504 | `config.test.mjs:18` | field | profile.routing — proxyTag PROXY categories [] directRulesets geosite-cn adBlock false fallback PROXY |  |  | 未核对 |  |  |  |
-| 2505 | `config.test.mjs:19` | field | profile.rulesetDir — /data/rulesets |  |  | 未核对 |  |  |  |
-| 2506 | `config.test.mjs:20` | field | profile.clashApiSecret — s3cr3t |  |  | 未核对 |  |  |  |
-| 2507 | `config.test.mjs:23` | test | buildConfig 顶层结构 — log/inbounds/experimental/outbounds baseline |  |  | 未核对 |  |  |  |
-| 2508 | `config.test.mjs:24` | export | buildConfig — nodes/regionGroups/profile |  |  | 未核对 |  |  |  |
-| 2509 | `config.test.mjs:25` | test | assert log.level — warn |  |  | 未核对 |  |  |  |
-| 2510 | `config.test.mjs:26` | test | assert inbound[0].type — tun |  |  | 未核对 |  |  |  |
-| 2511 | `config.test.mjs:27` | test | assert tun address count — 2 (v4+v6) |  |  | 未核对 |  |  |  |
-| 2512 | `config.test.mjs:28` | test | assert clash api controller — 127.0.0.1:9095 |  |  | 未核对 |  |  |  |
-| 2513 | `config.test.mjs:29` | test | assert clash api secret — s3cr3t |  |  | 未核对 |  |  |  |
-| 2514 | `config.test.mjs:31` | test | assert wireguard endpoint — WG-01 in endpoints |  |  | 未核对 |  |  |  |
-| 2515 | `config.test.mjs:32` | test | assert no wireguard outbound — WG-01 absent from outbounds |  |  | 未核对 |  |  |  |
-| 2516 | `config.test.mjs:34` | test | assert builtin direct — tag 直连 type direct |  |  | 未核对 |  |  |  |
-| 2517 | `config.test.mjs:35` | test | assert fallback selector — tag 其他 type selector |  |  | 未核对 |  |  |  |
-| 2518 | `config.test.mjs:36` | test | assert retired tags absent — no PROXY or 美国 outbound |  |  | 未核对 |  |  |  |
-| 2519 | `config.test.mjs:37` | test | assert node outbound — 美国-01 shadowsocks |  |  | 未核对 |  |  |  |
-| 2520 | `config.test.mjs:40` | test | ipv6 关:tun address 仅 v4 — single stack |  |  | 未核对 |  |  |  |
-| 2521 | `config.test.mjs:41` | export | buildConfig — profile.ipv6 false |  |  | 未核对 |  |  |  |
-| 2522 | `config.test.mjs:42` | test | assert address count 1 — v4 only |  |  | 未核对 |  |  |  |
-| 2523 | `config.test.mjs:43` | test | assert dns strategy — ipv4_only |  |  | 未核对 |  |  |  |
-| 2524 | `config.test.mjs:46` | test | 兜底改名后 route.final、DNS 和 selector 同名（GitHub #46） — fallbackName consistency |  |  | 未核对 |  |  |  |
-| 2525 | `config.test.mjs:47` | branch | for fallbackName — [漏网之鱼, Fallback] |  |  | 未核对 |  |  |  |
-| 2526 | `config.test.mjs:48` | export | buildConfig — routing fallbackName + fallbackDefault direct |  |  | 未核对 |  |  |  |
-| 2527 | `config.test.mjs:52` | constant | fallback — outbound named fallbackName |  |  | 未核对 |  |  |  |
-| 2528 | `config.test.mjs:53` | test | assert fallback selector — type selector |  |  | 未核对 |  |  |  |
-| 2529 | `config.test.mjs:54` | test | assert route.final — equals fallbackName |  |  | 未核对 |  |  |  |
-| 2530 | `config.test.mjs:55` | test | assert dns-proxy detour — equals fallbackName |  |  | 未核对 |  |  |  |
-| 2531 | `config.test.mjs:56` | test | assert no 其他 — no 其他 outbound |  |  | 未核对 |  |  |  |
-| 2532 | `config.test.mjs:60` | test | 每条策略生成一个同名 selector — members follow outbound tab choices |  |  | 未核对 |  |  |  |
-| 2533 | `config.test.mjs:61` | export | buildConfig — userGroups + policy p1 谷歌 |  |  | 未核对 |  |  |  |
-| 2534 | `config.test.mjs:64` | field | userGroups — 香港-自动 urltest dynamic |  |  | 未核对 |  |  |  |
-| 2535 | `config.test.mjs:69` | field | routing.regionMode — CN |  |  | 未核对 |  |  |  |
-| 2536 | `config.test.mjs:70` | field | routing.policies — p1 谷歌 rulesets geosite-google default 香港-自动 |  |  | 未核对 |  |  |  |
-| 2537 | `config.test.mjs:74` | field | sel — outbound 谷歌 |  |  | 未核对 |  |  |  |
-| 2538 | `config.test.mjs:75` | test | assert selector object — selector, outbounds 直连/香港-自动/拒绝, default 香港-自动 |  |  | 未核对 |  |  |  |
-| 2539 | `config.test.mjs:82` | test | assert block outbound — 拒绝 type block present |  |  | 未核对 |  |  |  |
-| 2540 | `config.test.mjs:83` | field | rule — route rule outbound 谷歌 |  |  | 未核对 |  |  |  |
-| 2541 | `config.test.mjs:84` | test | assert rule_set — [geosite-google] |  |  | 未核对 |  |  |  |
-| 2542 | `config.test.mjs:87` | test | 站点集 default 不在成员表时落第一个成员 — invalid default fallback |  |  | 未核对 |  |  |  |
-| 2543 | `config.test.mjs:88` | export | buildConfig — default 并不存在的组 |  |  | 未核对 |  |  |  |
-| 2544 | `config.test.mjs:95` | field | policies[0].default — 并不存在的组 |  |  | 未核对 |  |  |  |
-| 2545 | `config.test.mjs:99` | field | sel — outbound 谷歌 |  |  | 未核对 |  |  |  |
-| 2546 | `config.test.mjs:100` | test | assert default — sel.outbounds[0] |  |  | 未核对 |  |  |  |
-| 2547 | `config.test.mjs:103` | test | 停用拒绝:不生成 block 出站 — builtin-block disabled |  |  | 未核对 |  |  |  |
-| 2548 | `config.test.mjs:107` | field | userGroups — builtin-block 拒绝 enabled false |  |  | 未核对 |  |  |  |
-| 2549 | `config.test.mjs:112` | field | policies — p1 谷歌 rulesets geosite-google |  |  | 未核对 |  |  |  |
-| 2550 | `config.test.mjs:116` | test | assert no block — no type block outbound |  |  | 未核对 |  |  |  |
-| 2551 | `config.test.mjs:117` | test | assert selector members — [直连] |  |  | 未核对 |  |  |  |
-| 2552 | `config.test.mjs:120` | test | 内置直连改名后规则和空组占位跟着新名字 — builtin-direct rename |  |  | 未核对 |  |  |  |
-| 2553 | `config.test.mjs:124` | field | userGroups — builtin-direct 国内直出 + 空组 selector |  |  | 未核对 |  |  |  |
-| 2554 | `config.test.mjs:126` | field | 空组 — selector static members [] |  |  | 未核对 |  |  |  |
-| 2555 | `config.test.mjs:128` | field | profile.routing — policies [] |  |  | 未核对 |  |  |  |
-| 2556 | `config.test.mjs:130` | test | assert renamed direct — type direct tag 国内直出 |  |  | 未核对 |  |  |  |
-| 2557 | `config.test.mjs:131` | test | assert old name gone — no tag direct |  |  | 未核对 |  |  |  |
-| 2558 | `config.test.mjs:132` | test | assert private rule — ip_is_private true outbound 国内直出 |  |  | 未核对 |  |  |  |
-| 2559 | `config.test.mjs:133` | test | assert empty group members — [国内直出] |  |  | 未核对 |  |  |  |
-| 2560 | `config.test.mjs:136` | test | tun:私网/链路本地/组播排除,UDP 60s — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2561 | `config.test.mjs:137` | export | buildConfig — ipv6 false c4 |  |  | 未核对 |  |  |  |
-| 2562 | `config.test.mjs:138` | field | ex4 — inbounds[0].route_exclude_address |  |  | 未核对 |  |  |  |
-| 2563 | `config.test.mjs:139` | branch | for private prefixes — 10/8,100.64/10,169.254/16,192.168/16,224/4 included |  |  | 未核对 |  |  |  |
-| 2564 | `config.test.mjs:141` | test | assert 172.16.0.0/12 not excluded — tun subnet carved out |  |  | 未核对 |  |  |  |
-| 2565 | `config.test.mjs:142` | test | assert carved halves — 172.16.0.0/15 and 172.19.0.4/30 present |  |  | 未核对 |  |  |  |
-| 2566 | `config.test.mjs:143` | test | assert udp_timeout — 60s |  |  | 未核对 |  |  |  |
-| 2567 | `config.test.mjs:144` | export | buildConfig — ipv6 true c6 |  |  | 未核对 |  |  |  |
-| 2568 | `config.test.mjs:145` | field | ex6 — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2569 | `config.test.mjs:146` | test | assert fc00::/7 carved — absent |  |  | 未核对 |  |  |  |
-| 2570 | `config.test.mjs:147` | test | assert fe80::/10 present — link local excluded |  |  | 未核对 |  |  |  |
-| 2571 | `config.test.mjs:148` | import | cidrContains — dynamic import ../system/local-subnets.mjs |  |  | 未核对 |  |  |  |
-| 2572 | `config.test.mjs:149` | test | assert tun v6 subnet not excluded — fdfe:dcba:9876::2 not covered |  |  | 未核对 |  |  |  |
-| 2573 | `config.test.mjs:150` | test | assert other v6 private excluded — fd00::1 covered |  |  | 未核对 |  |  |  |
-| 2574 | `config.test.mjs:153` | test | 本机接口网段从排除表挖出（auto_redirect） — LAN DNS still hijacked |  |  | 未核对 |  |  |  |
-| 2575 | `config.test.mjs:154` | import | cidrContains — dynamic import |  |  | 未核对 |  |  |  |
-| 2576 | `config.test.mjs:156` | export | buildConfig — tun autoRedirect true, localSubnets 192.168.3/24 172.17/16 172.19/30 |  |  | 未核对 |  |  |  |
-| 2577 | `config.test.mjs:157` | field | ex — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2578 | `config.test.mjs:158` | test | assert LAN not excluded — 192.168.3.1 |  |  | 未核对 |  |  |  |
-| 2579 | `config.test.mjs:159` | test | assert tun gateway not excluded — 172.19.0.2 |  |  | 未核对 |  |  |  |
-| 2580 | `config.test.mjs:160` | test | assert other private excluded — 10.0.0.9 |  |  | 未核对 |  |  |  |
-| 2581 | `config.test.mjs:161` | test | assert same-/16 other excluded — 192.168.9.9 |  |  | 未核对 |  |  |  |
-| 2582 | `config.test.mjs:164` | test | 没有 auto_redirect 时本机网段整段排除 — avoid router packet drop / host lost |  |  | 未核对 |  |  |  |
-| 2583 | `config.test.mjs:165` | import | cidrContains — dynamic import |  |  | 未核对 |  |  |  |
-| 2584 | `config.test.mjs:166` | constant | subnets — 192.168.3/24 172.17/16 172.19/30 |  |  | 未核对 |  |  |  |
-| 2585 | `config.test.mjs:167` | export | buildConfig — dns mode off, tun autoRedirect true |  |  | 未核对 |  |  |  |
-| 2586 | `config.test.mjs:168` | test | assert auto_redirect undefined — off mode |  |  | 未核对 |  |  |  |
-| 2587 | `config.test.mjs:169` | test | assert LAN excluded — 192.168.3.1 |  |  | 未核对 |  |  |  |
-| 2588 | `config.test.mjs:170` | test | assert tun gateway carved — 172.19.0.2 not excluded |  |  | 未核对 |  |  |  |
-| 2589 | `config.test.mjs:171` | export | buildConfig — tun autoRedirect false |  |  | 未核对 |  |  |  |
-| 2590 | `config.test.mjs:172` | test | assert LAN excluded when redirect off — 192.168.3.1 |  |  | 未核对 |  |  |  |
-| 2591 | `config.test.mjs:173` | export | buildConfig — tun autoRedirect true hijack |  |  | 未核对 |  |  |  |
-| 2592 | `config.test.mjs:174` | test | assert auto_redirect true — set |  |  | 未核对 |  |  |  |
-| 2593 | `config.test.mjs:175` | test | assert LAN carved — only with auto_redirect |  |  | 未核对 |  |  |  |
-| 2594 | `config.test.mjs:178` | test | tun.autoRedirect 默认关闭,可开启 — default value |  |  | 未核对 |  |  |  |
-| 2595 | `config.test.mjs:179` | export | buildConfig — default profile |  |  | 未核对 |  |  |  |
-| 2596 | `config.test.mjs:180` | test | assert undefined by default — auto_redirect |  |  | 未核对 |  |  |  |
-| 2597 | `config.test.mjs:181` | export | buildConfig — tun autoRedirect true |  |  | 未核对 |  |  |  |
-| 2598 | `config.test.mjs:182` | test | assert enabled — auto_redirect true |  |  | 未核对 |  |  |  |
-| 2599 | `config.test.mjs:185` | test | dns.mode=hijack 全局 hijack-dns;dns-in 三种模式都有 — default mode |  |  | 未核对 |  |  |  |
-| 2600 | `config.test.mjs:186` | export | buildConfig — default profile |  |  | 未核对 |  |  |  |
-| 2601 | `config.test.mjs:187` | test | assert global hijack — action hijack-dns protocol dns |  |  | 未核对 |  |  |  |
-| 2602 | `config.test.mjs:188` | field | dnsIn — inbound tag dns-in |  |  | 未核对 |  |  |  |
-| 2603 | `config.test.mjs:189` | test | assert dns-in object — type direct listen :: port 7853 |  |  | 未核对 |  |  |  |
-| 2604 | `config.test.mjs:192` | test | dns.mode=off 只劫持 dns-in 自己 — no rewriting, no auto_redirect |  |  | 未核对 |  |  |  |
-| 2605 | `config.test.mjs:193` | export | buildConfig — mode off with autoRedirect true |  |  | 未核对 |  |  |  |
-| 2606 | `config.test.mjs:194` | constant | hijacks — route rules action hijack-dns |  |  | 未核对 |  |  |  |
-| 2607 | `config.test.mjs:195` | test | assert only inbound hijack — inbound dns-in only |  |  | 未核对 |  |  |  |
-| 2608 | `config.test.mjs:196` | test | assert dns-in listen — 0.0.0.0 or :: |  |  | 未核对 |  |  |  |
-| 2609 | `config.test.mjs:197` | test | assert auto_redirect undefined — off mode suppresses |  |  | 未核对 |  |  |  |
-| 2610 | `config.test.mjs:198` | test | assert auto_route true — still true |  |  | 未核对 |  |  |  |
-| 2611 | `config.test.mjs:199` | test | assert no dnsmasq outbound — hijack/off mode |  |  | 未核对 |  |  |  |
-| 2612 | `config.test.mjs:202` | test | dns.mode=dnsmasq:hijack 仅限 dns-in,DNS 入站 7853 — no self loop |  |  | 未核对 |  |  |  |
-| 2613 | `config.test.mjs:203` | export | buildConfig — mode dnsmasq |  |  | 未核对 |  |  |  |
-| 2614 | `config.test.mjs:204` | field | hijack — route rule action hijack-dns |  |  | 未核对 |  |  |  |
-| 2615 | `config.test.mjs:205` | test | assert hijack exists — present |  |  | 未核对 |  |  |  |
-| 2616 | `config.test.mjs:206` | test | assert hijack inbound — [dns-in] |  |  | 未核对 |  |  |  |
-| 2617 | `config.test.mjs:207` | test | assert no protocol — no global protocol dns |  |  | 未核对 |  |  |  |
-| 2618 | `config.test.mjs:208` | field | dnsIn — inbound type direct |  |  | 未核对 |  |  |  |
-| 2619 | `config.test.mjs:209` | test | assert listen — 0.0.0.0 or :: |  |  | 未核对 |  |  |  |
-| 2620 | `config.test.mjs:210` | test | assert listen_port — 7853 |  |  | 未核对 |  |  |  |
-| 2621 | `config.test.mjs:213` | test | directForNodes 默认开 — node/subscription hosts to direct rules |  |  | 未核对 |  |  |  |
-| 2622 | `config.test.mjs:214` | import | collectDirectHosts — dynamic import ./direct-hosts.mjs |  |  | 未核对 |  |  |  |
-| 2623 | `config.test.mjs:215` | field | hosts — collectDirectHosts(nodes domain/IP, subscriptions) |  |  | 未核对 |  |  |  |
-| 2624 | `config.test.mjs:219` | test | assert hosts — domains node+sub example.com, cidrs 5.6.7.8/32 |  |  | 未核对 |  |  |  |
-| 2625 | `config.test.mjs:222` | test | 订阅多地址时每个主机名都直连 — urls array plus legacy url |  |  | 未核对 |  |  |  |
-| 2626 | `config.test.mjs:223` | import | collectDirectHosts — dynamic import |  |  | 未核对 |  |  |  |
-| 2627 | `config.test.mjs:224` | field | hosts — collectDirectHosts([], subs with urls) |  |  | 未核对 |  |  |  |
-| 2628 | `config.test.mjs:228` | test | assert domains — a,b,old example.com |  |  | 未核对 |  |  |  |
-| 2629 | `config.test.mjs:231` | test | directHostCidrs 并进直连规则集,配置只引用两份规则集 — dedupe, no IP in rules, switch off removes |  |  | 未核对 |  |  |  |
-| 2630 | `config.test.mjs:232` | export | buildConfigDetailed — directHostCidrs with duplicates + v6 |  |  | 未核对 |  |  |  |
-| 2631 | `config.test.mjs:233` | field | rule — route rule outbound 直连 with rule_set obnode-direct |  |  | 未核对 |  |  |  |
-| 2632 | `config.test.mjs:234` | test | assert rule — rule_set obnode-direct + obnode-direct-ip, outbound 直连 |  |  | 未核对 |  |  |  |
-| 2633 | `config.test.mjs:235` | test | assert IP not inlined — 38.47.107.167 absent from rules JSON |  |  | 未核对 |  |  |  |
-| 2634 | `config.test.mjs:236` | test | assert rule_set entries — obnode-direct.json and obnode-direct-ip.json format source |  |  | 未核对 |  |  |  |
-| 2635 | `config.test.mjs:240` | test | assert DNS bypass by domain set — rule_set obnode-direct server dns-direct |  |  | 未核对 |  |  |  |
-| 2636 | `config.test.mjs:241` | test | assert directHosts.cidrs — includes 38.47.107.167/32 |  |  | 未核对 |  |  |  |
-| 2637 | `config.test.mjs:242` | test | assert dedupe — only one entry |  |  | 未核对 |  |  |  |
-| 2638 | `config.test.mjs:243` | export | buildConfigDetailed — directForNodes false |  |  | 未核对 |  |  |  |
-| 2639 | `config.test.mjs:244` | test | assert directHosts null — switch off |  |  | 未核对 |  |  |  |
-| 2640 | `config.test.mjs:245` | test | assert no obnode-direct — config JSON clean |  |  | 未核对 |  |  |  |
-| 2641 | `config.test.mjs:247` | export | buildConfig — inlineDirectHosts true |  |  | 未核对 |  |  |  |
-| 2642 | `config.test.mjs:248` | field | inlineRule — route rule 直连 with domain list |  |  | 未核对 |  |  |  |
-| 2643 | `config.test.mjs:249` | test | assert inline ip_cidr — includes 38.47.107.167/32 |  |  | 未核对 |  |  |  |
-| 2644 | `config.test.mjs:250` | test | assert no rule set ref — no obnode-direct |  |  | 未核对 |  |  |  |
-| 2645 | `config.test.mjs:253` | test | aligned 内联写法条数和部署一致 — empty placeholder rule |  |  | 未核对 |  |  |  |
-| 2646 | `config.test.mjs:254` | constant | empty — profile with directForNodes true |  |  | 未核对 |  |  |  |
-| 2647 | `config.test.mjs:255` | constant | deployed — buildConfig nodes [] regionGroups [] |  |  | 未核对 |  |  |  |
-| 2648 | `config.test.mjs:256` | constant | aligned — inlineDirectHosts aligned |  |  | 未核对 |  |  |  |
-| 2649 | `config.test.mjs:257` | test | assert route rule count — aligned equals deployed |  |  | 未核对 |  |  |  |
-| 2650 | `config.test.mjs:258` | test | assert dns rule count — aligned equals deployed |  |  | 未核对 |  |  |  |
-| 2651 | `config.test.mjs:259` | test | assert placeholder domain — obnode-direct.invalid present |  |  | 未核对 |  |  |  |
-| 2652 | `config.test.mjs:260` | constant | phone — inlineDirectHosts true |  |  | 未核对 |  |  |  |
-| 2653 | `config.test.mjs:261` | test | assert phone clean — no obnode-direct |  |  | 未核对 |  |  |  |
-| 2654 | `config.test.mjs:264` | test | 节点站点直连不收 Cloudflare 共享地址（#304） — CF nodes direct by domain only |  |  | 未核对 |  |  |  |
-| 2655 | `config.test.mjs:265` | constant | cfNodes — nodes + 优选-01 server 104.18.32.47 |  |  | 未核对 |  |  |  |
-| 2656 | `config.test.mjs:266` | export | buildConfigDetailed — directHostCidrs includes CF ranges |  |  | 未核对 |  |  |  |
-| 2657 | `config.test.mjs:267` | test | assert normal IP kept — 38.47.107.167/32 included |  |  | 未核对 |  |  |  |
-| 2658 | `config.test.mjs:268` | branch | for cf ranges — 104.18.32.47/32, 172.67.1.2/32, 2606:4700::6810:1/128 |  |  | 未核对 |  |  |  |
-| 2659 | `config.test.mjs:269` | test | assert CF not in cidrs — not direct by IP |  |  | 未核对 |  |  |  |
-| 2660 | `config.test.mjs:270` | test | assert CF not in bypass rules — absent from first-packet bypass |  |  | 未核对 |  |  |  |
-| 2661 | `config.test.mjs:274` | test | 防回环:目标 tun 网段直接拒绝且排在 ip_is_private 前 — rule order |  |  | 未核对 |  |  |  |
-| 2662 | `config.test.mjs:275` | export | buildConfig — default profile |  |  | 未核对 |  |  |  |
-| 2663 | `config.test.mjs:276` | constant | i — index of ip_cidr reject rule |  |  | 未核对 |  |  |  |
-| 2664 | `config.test.mjs:277` | constant | j — index of ip_is_private rule |  |  | 未核对 |  |  |  |
-| 2665 | `config.test.mjs:278` | test | assert order — i and j found, i < j |  |  | 未核对 |  |  |  |
-| 2666 | `config.test.mjs:279` | test | assert reject cidr — includes 172.19.0.0/30 |  |  | 未核对 |  |  |  |
-| 2667 | `config.test.mjs:280` | export | buildConfig — ipv6 true |  |  | 未核对 |  |  |  |
-| 2668 | `config.test.mjs:281` | field | r6 — reject rule |  |  | 未核对 |  |  |  |
-| 2669 | `config.test.mjs:282` | test | assert v6 cidr — 172.19.0.0/30 + fdfe:dcba:9876::/126 |  |  | 未核对 |  |  |  |
-| 2670 | `config.test.mjs:285` | test | dnsmasq 模式多一个绑定 lo 的直连出站 — dnsmasq outbound + override_address rule |  |  | 未核对 |  |  |  |
-| 2671 | `config.test.mjs:286` | export | buildConfig — mode dnsmasq |  |  | 未核对 |  |  |  |
-| 2672 | `config.test.mjs:287` | field | ob — outbound tag dnsmasq |  |  | 未核对 |  |  |  |
-| 2673 | `config.test.mjs:288` | test | assert dnsmasq outbound — type direct bind_interface lo |  |  | 未核对 |  |  |  |
-| 2674 | `config.test.mjs:289` | constant | back — index of rule override_address 127.0.0.1 |  |  | 未核对 |  |  |  |
-| 2675 | `config.test.mjs:290` | constant | reject — index of ip_cidr reject |  |  | 未核对 |  |  |  |
-| 2676 | `config.test.mjs:291` | test | assert order — back >= 0 and back < reject |  |  | 未核对 |  |  |  |
-| 2677 | `config.test.mjs:292` | test | assert outbound — dnsmasq |  |  | 未核对 |  |  |  |
-| 2678 | `config.test.mjs:293` | export | buildConfig — hijack default |  |  | 未核对 |  |  |  |
-| 2679 | `config.test.mjs:294` | test | assert no dnsmasq outbound — hijack mode |  |  | 未核对 |  |  |  |
-| 2680 | `config.test.mjs:295` | test | assert no override_address — hijack mode |  |  | 未核对 |  |  |  |
-| 2681 | `config.test.mjs:298` | test | 出站 tag 撞名直接报错 — human error instead of kernel duplicate tag FATAL |  |  | 未核对 |  |  |  |
-| 2682 | `config.test.mjs:300` | constant | twin — second node tagged 美国-01 |  |  | 未核对 |  |  |  |
-| 2683 | `config.test.mjs:301` | test | assert throws duplicate node — match 出站名称重复 美国-01 |  |  | 未核对 |  |  |  |
-| 2684 | `config.test.mjs:302` | constant | policyClash — policy named 美国-01 |  |  | 未核对 |  |  |  |
-| 2685 | `config.test.mjs:303` | test | assert throws policy clash — same error message |  |  | 未核对 |  |  |  |
-| 2686 | `config.test.mjs:306` | test | dns-in 监听地址随 ipv6 双栈/单栈 — :: vs 0.0.0.0 |  |  | 未核对 |  |  |  |
-| 2687 | `config.test.mjs:307` | field | on — ipv6 true dns-in |  |  | 未核对 |  |  |  |
-| 2688 | `config.test.mjs:308` | field | off — ipv6 false dns-in |  |  | 未核对 |  |  |  |
-| 2689 | `config.test.mjs:309` | test | assert dual stack — :: |  |  | 未核对 |  |  |  |
-| 2690 | `config.test.mjs:310` | test | assert v4 only — 0.0.0.0 |  |  | 未核对 |  |  |  |
-| 2691 | `config.test.mjs:313` | test | DNS 规则不引用含 IP 的规则集 — geoip and -ip tags never in DNS rules |  |  | 未核对 |  |  |  |
-| 2692 | `config.test.mjs:314` | constant | tag — fnv1a hash tag for rule url list |  |  | 未核对 |  |  |  |
-| 2693 | `config.test.mjs:315` | export | buildConfig — ruleLists tag domain+ip, policies p1/p2/p3 |  |  | 未核对 |  |  |  |
-| 2694 | `config.test.mjs:319` | field | ruleLists — {[tag]:{domain:true,ip:true}} |  |  | 未核对 |  |  |  |
-| 2695 | `config.test.mjs:326` | field | policy p1 Netflix — rulesets geosite-netflix + geoip-netflix |  |  | 未核对 |  |  |  |
-| 2696 | `config.test.mjs:327` | field | policy p2 Speed — ruleUrls [https://x.test/Check.list] |  |  | 未核对 |  |  |  |
-| 2697 | `config.test.mjs:328` | field | policy p3 国内 — rulesets geosite-cn + geoip-cn default 直连 |  |  | 未核对 |  |  |  |
-| 2698 | `config.test.mjs:334` | function | tagsOf — recursive collect rule_set incl logical children |  |  | 未核对 |  |  |  |
-| 2699 | `config.test.mjs:335` | constant | dnsTags — all dns rule tags except obflip- |  |  | 未核对 |  |  |  |
-| 2700 | `config.test.mjs:336` | test | assert dnsTags nonempty — length > 0 |  |  | 未核对 |  |  |  |
-| 2701 | `config.test.mjs:337` | test | assert dnsTags no IP sets — no geoip- prefix or -ip suffix |  |  | 未核对 |  |  |  |
-| 2702 | `config.test.mjs:339` | function | partsOf — rules by outbound to [rule_set, noDomain] |  |  | 未核对 |  |  |  |
-| 2703 | `config.test.mjs:340` | test | assert Netflix parts — geosite (false) + geoip (true) |  |  | 未核对 |  |  |  |
-| 2704 | `config.test.mjs:341` | test | assert Speed parts — [tag] false + [tag-ip] true |  |  | 未核对 |  |  |  |
-| 2705 | `config.test.mjs:342` | test | assert 国内 dns-direct — only [geosite-cn] |  |  | 未核对 |  |  |  |
-| 2706 | `config.test.mjs:346` | constant | subnets — [192.168.1.0/24] first-layer section |  |  | 未核对 |  |  |  |
-| 2707 | `config.test.mjs:347` | constant | firstLayerGroups — 香港-自动 urltest dynamic |  |  | 未核对 |  |  |  |
-| 2708 | `config.test.mjs:348` | function | firstLayerProfile(over) — dnsmasq + autoRedirect + 国内 policy, spread over |  |  | 未核对 |  |  |  |
-| 2709 | `config.test.mjs:350` | default | firstLayerProfile.ipv6 — true |  |  | 未核对 |  |  |  |
-| 2710 | `config.test.mjs:351` | default | firstLayerProfile.dns — split dnsmasq direct 223.5.5.5 proxy 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 2711 | `config.test.mjs:352` | default | firstLayerProfile.tun — autoRedirect true |  |  | 未核对 |  |  |  |
-| 2712 | `config.test.mjs:353` | default | firstLayerProfile.routing — fallbackDefault direct, one 国内 policy |  |  | 未核对 |  |  |  |
-| 2713 | `config.test.mjs:357` | test | 前置自定义分流送节点的私网段要从排除表挖出（审核 B5） — custom ipCidr rules |  |  | 未核对 |  |  |  |
-| 2714 | `config.test.mjs:358` | export | buildConfig — custom 10.77/16 and fd77::/48 to node; 10.88 direct; 10.99 missing outbound |  |  | 未核对 |  |  |  |
-| 2715 | `config.test.mjs:367` | field | ex — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2716 | `config.test.mjs:368` | test | assert 10.77 carved — not excluded |  |  | 未核对 |  |  |  |
-| 2717 | `config.test.mjs:369` | test | assert fd77 carved — not excluded |  |  | 未核对 |  |  |  |
-| 2718 | `config.test.mjs:370` | test | assert direct private kept — 10.88 excluded |  |  | 未核对 |  |  |  |
-| 2719 | `config.test.mjs:371` | test | assert missing outbound kept — 10.99 excluded |  |  | 未核对 |  |  |  |
-| 2720 | `config.test.mjs:372` | test | assert other 10/8 kept — 10.1.0.1 excluded |  |  | 未核对 |  |  |  |
-| 2721 | `config.test.mjs:374` | test | assert IP row guarded — noDomain + ip_cidr 10.77 + outbound |  |  | 未核对 |  |  |  |
-| 2722 | `config.test.mjs:377` | test | dnsmasq 模式不再挖本机网段（审核 A2） — hijack still carves |  |  | 未核对 |  |  |  |
-| 2723 | `config.test.mjs:378` | export | buildConfig — firstLayerProfile dnsmasq |  |  | 未核对 |  |  |  |
-| 2724 | `config.test.mjs:379` | test | assert auto_redirect — true |  |  | 未核对 |  |  |  |
-| 2725 | `config.test.mjs:380` | test | assert LAN excluded — 192.168.1.1 |  |  | 未核对 |  |  |  |
-| 2726 | `config.test.mjs:381` | export | buildConfig — mode hijack |  |  | 未核对 |  |  |  |
-| 2727 | `config.test.mjs:382` | test | assert LAN carved in hijack — 192.168.1.1 not excluded |  |  | 未核对 |  |  |  |
-| 2728 | `config.test.mjs:384` | branch | for both configs — tun subnet 172.19.0.2 carved in both modes |  |  | 未核对 |  |  |  |
-| 2729 | `config.test.mjs:387` | test | 原生旁路·nft:静态候选表,配置不随类别变 — dynamic bypass set per geoip |  |  | 未核对 |  |  |  |
-| 2730 | `config.test.mjs:388` | function | build(over,selections) — buildConfig with first-layer profile |  |  | 未核对 |  |  |  |
-| 2731 | `config.test.mjs:389` | constant | variants — 4 variants: default, custom rule, clientRoute, selection flip |  |  | 未核对 |  |  |  |
-| 2732 | `config.test.mjs:395` | branch | for variants — same static sets across variants |  |  | 未核对 |  |  |  |
-| 2733 | `config.test.mjs:396` | test | assert route_exclude_address_set — [obflip-byp-geoip-cn] |  |  | 未核对 |  |  |  |
-| 2734 | `config.test.mjs:397` | field | entry — rule_set obflip-byp-geoip-cn |  |  | 未核对 |  |  |  |
-| 2735 | `config.test.mjs:398` | test | assert format binary — binary |  |  | 未核对 |  |  |  |
-| 2736 | `config.test.mjs:399` | test | assert path — /flip/obflip-byp-geoip-cn.srs |  |  | 未核对 |  |  |  |
-| 2737 | `config.test.mjs:400` | test | assert original set — geoip-cn still registered |  |  | 未核对 |  |  |  |
-| 2738 | `config.test.mjs:401` | test | assert 国内 rules — [geosite-cn] and [geoip-cn] |  |  | 未核对 |  |  |  |
-| 2739 | `config.test.mjs:403` | test | assert route_address_set — obflip-need-all/fakeip/cidr/geoip-cn |  |  | 未核对 |  |  |  |
-| 2740 | `config.test.mjs:404` | branch | for route_address_set — each need set registered as local binary srs |  |  | 未核对 |  |  |  |
-| 2741 | `config.test.mjs:406` | test | assert need set entry — type local format binary path /flip/tag.srs |  |  | 未核对 |  |  |  |
-| 2742 | `config.test.mjs:411` | test | 原生旁路·纯 tun:静态写法,条件不满足不写（审核 A1） — route_exclude_address_set geoip-cn |  |  | 未核对 |  |  |  |
-| 2743 | `config.test.mjs:412` | function | pure(over) — firstLayerProfile with autoRedirect false |  |  | 未核对 |  |  |  |
-| 2744 | `config.test.mjs:413` | function | build(prof,selections) — buildConfig with profile |  |  | 未核对 |  |  |  |
-| 2745 | `config.test.mjs:414` | field | on — build(pure()) |  |  | 未核对 |  |  |  |
-| 2746 | `config.test.mjs:415` | test | assert exclude set — [geoip-cn] |  |  | 未核对 |  |  |  |
-| 2747 | `config.test.mjs:416` | test | assert no whitelist side — route_address_set undefined |  |  | 未核对 |  |  |  |
-| 2748 | `config.test.mjs:417` | test | assert geoip-cn registered — rule_set present |  |  | 未核对 |  |  |  |
-| 2749 | `config.test.mjs:418` | test | assert no obflip-byp — pure tun builds no dynamic set |  |  | 未核对 |  |  |  |
-| 2750 | `config.test.mjs:420` | test | assert custom rule suppresses — undefined |  |  | 未核对 |  |  |  |
-| 2751 | `config.test.mjs:422` | test | assert proxy client route suppresses — undefined |  |  | 未核对 |  |  |  |
-| 2752 | `config.test.mjs:423` | test | assert direct client route allowed — [geoip-cn] |  |  | 未核对 |  |  |  |
-| 2753 | `config.test.mjs:425` | test | assert selection flip suppresses — undefined |  |  | 未核对 |  |  |  |
-| 2754 | `config.test.mjs:429` | test | 纯 tun + 裁剪集合:裁剪的引用 obflip-byp 文件（GitHub #225） — trimmed vs whole |  |  | 未核对 |  |  |  |
-| 2755 | `config.test.mjs:430` | constant | pure — firstLayerProfile autoRedirect false |  |  | 未核对 |  |  |  |
-| 2756 | `config.test.mjs:431` | function | build(nativeBypass) — buildConfig with nativeBypass |  |  | 未核对 |  |  |  |
-| 2757 | `config.test.mjs:432` | constant | trimmed — nativeBypass trimmed geoip-cn cidrs 1.0.1.0/24 |  |  | 未核对 |  |  |  |
-| 2758 | `config.test.mjs:433` | test | assert trimmed set — [obflip-byp-geoip-cn] |  |  | 未核对 |  |  |  |
-| 2759 | `config.test.mjs:434` | field | entry — rule_set obflip-byp-geoip-cn |  |  | 未核对 |  |  |  |
-| 2760 | `config.test.mjs:435` | test | assert entry local binary — path /flip/obflip-byp-geoip-cn.srs |  |  | 未核对 |  |  |  |
-| 2761 | `config.test.mjs:436` | test | assert no whitelist — route_address_set undefined |  |  | 未核对 |  |  |  |
-| 2762 | `config.test.mjs:437` | constant | whole — nativeBypass trimmed {} untrimmed |  |  | 未核对 |  |  |  |
-| 2763 | `config.test.mjs:438` | test | assert whole set — [geoip-cn] direct reference |  |  | 未核对 |  |  |  |
-| 2764 | `config.test.mjs:439` | test | assert no obflip-byp entry — absent |  |  | 未核对 |  |  |  |
-| 2765 | `config.test.mjs:442` | test | 例外挖洞不挖本机网段/tun/回环/链路本地（复审 R6a） — 10/8 to node keeps LAN 10.0.0.0/24 |  |  | 未核对 |  |  |  |
-| 2766 | `config.test.mjs:443` | branch | for autoRedirect — [false,true] |  |  | 未核对 |  |  |  |
-| 2767 | `config.test.mjs:444` | export | buildConfig — localSubnets 10.0.0.0/24 custom 10.0.0.0/8 to node |  |  | 未核对 |  |  |  |
-| 2768 | `config.test.mjs:448` | field | ex — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2769 | `config.test.mjs:449` | test | assert LAN terminal excluded — 10.0.0.209 |  |  | 未核对 |  |  |  |
-| 2770 | `config.test.mjs:450` | test | assert tun carved — 172.19.0.2 not excluded |  |  | 未核对 |  |  |  |
-| 2771 | `config.test.mjs:451` | test | assert 10.77 carved — not excluded |  |  | 未核对 |  |  |  |
-| 2772 | `config.test.mjs:452` | test | assert rule exists — ip_cidr 10.0.0.0/8 |  |  | 未核对 |  |  |  |
-| 2773 | `config.test.mjs:456` | test | 例外规则比排除段大也要挖（复审 R6b） — 10.0.0.0/7 overlaps 10/8 |  |  | 未核对 |  |  |  |
-| 2774 | `config.test.mjs:457` | export | buildConfig — custom 10.0.0.0/7 to node, localSubnets 192.168.3/24 |  |  | 未核对 |  |  |  |
-| 2775 | `config.test.mjs:461` | field | ex — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2776 | `config.test.mjs:462` | test | assert 10.77 carved — not excluded |  |  | 未核对 |  |  |  |
-| 2777 | `config.test.mjs:463` | test | assert LAN excluded — 192.168.3.9 |  |  | 未核对 |  |  |  |
-| 2778 | `config.test.mjs:464` | test | assert other private excluded — 172.20.0.1 |  |  | 未核对 |  |  |  |
-| 2779 | `config.test.mjs:467` | test | FakeIP 原型:cache_file + v6 占位段挖出 + 部署结论优先 — store_fakeip, fc00::/18 carving, nativeBypass given |  |  | 未核对 |  |  |  |
-| 2780 | `config.test.mjs:468` | export | buildConfig — fakeIpForProxy true |  |  | 未核对 |  |  |  |
-| 2781 | `config.test.mjs:469` | test | assert store_fakeip — true |  |  | 未核对 |  |  |  |
-| 2782 | `config.test.mjs:470` | test | assert fakeip server — dns.servers has type fakeip |  |  | 未核对 |  |  |  |
-| 2783 | `config.test.mjs:471` | field | ex6 — route_exclude_address |  |  | 未核对 |  |  |  |
-| 2784 | `config.test.mjs:472` | test | assert 198.19 inside tun — 198.19.0.1 not excluded |  |  | 未核对 |  |  |  |
-| 2785 | `config.test.mjs:473` | test | assert fc00::1 carved — not excluded |  |  | 未核对 |  |  |  |
-| 2786 | `config.test.mjs:474` | test | assert fd00::1 excluded — rest of fc00::/7 remains |  |  | 未核对 |  |  |  |
-| 2787 | `config.test.mjs:475` | export | buildConfig — fakeip off |  |  | 未核对 |  |  |  |
-| 2788 | `config.test.mjs:476` | test | assert store_fakeip false — default |  |  | 未核对 |  |  |  |
-| 2789 | `config.test.mjs:477` | test | assert fc00::1 excluded — no carving |  |  | 未核对 |  |  |  |
-| 2790 | `config.test.mjs:480` | export | buildConfig — nativeBypass sets geoip-cn,geoip-hk, pure tun |  |  | 未核对 |  |  |  |
-| 2791 | `config.test.mjs:481` | test | assert given sets — [geoip-cn, geoip-hk] |  |  | 未核对 |  |  |  |
-| 2792 | `config.test.mjs:482` | export | buildConfig — nativeBypass disabled |  |  | 未核对 |  |  |  |
-| 2793 | `config.test.mjs:483` | test | assert undefined — empty sets do not write field |  |  | 未核对 |  |  |  |
-| 2794 | `config.test.mjs:486` | test | FakeIP 换池使用独立缓存并保留手动选择 — cache path switch |  |  | 未核对 |  |  |  |
-| 2795 | `config.test.mjs:487` | constant | args — nodes [], cacheFilePath /tmp/custom-cache.db, fakeIpForProxy true, selections 其他 to 拒绝 |  |  | 未核对 |  |  |  |
-| 2796 | `config.test.mjs:488` | field | on — buildConfig(args) |  |  | 未核对 |  |  |  |
-| 2797 | `config.test.mjs:489` | test | assert cache path — fakeIpCachePath(args.cacheFilePath) |  |  | 未核对 |  |  |  |
-| 2798 | `config.test.mjs:490` | test | assert path marker — /198_19_0_0_16/ |  |  | 未核对 |  |  |  |
-| 2799 | `config.test.mjs:491` | test | assert path differs — not equal raw path |  |  | 未核对 |  |  |  |
-| 2800 | `config.test.mjs:492` | test | assert selection kept — 其他 default 拒绝 |  |  | 未核对 |  |  |  |
-| 2801 | `config.test.mjs:493` | field | invalid — selection to deleted node |  |  | 未核对 |  |  |  |
-| 2802 | `config.test.mjs:494` | test | assert invalid falls back — 直连 |  |  | 未核对 |  |  |  |
-| 2803 | `config.test.mjs:495` | field | off — fakeIpForProxy false |  |  | 未核对 |  |  |  |
-| 2804 | `config.test.mjs:496` | test | assert plain cache path — equals args.cacheFilePath |  |  | 未核对 |  |  |  |
-| 2805 | `config.test.mjs:499` | test | IPv6 分层:ipv6Proxy=ipv4 时站点集前恒定 v6 拒绝,DNS 代理支只解析 A — independent of selection |  |  | 未核对 |  |  |  |
-| 2806 | `config.test.mjs:500` | function | p(over) — firstLayerProfile ipv6 true ipv6Proxy ipv4 with Google/国内 policies |  |  | 未核对 |  |  |  |
-| 2807 | `config.test.mjs:502` | field | policies — Google 香港-自动, 国内 direct |  |  | 未核对 |  |  |  |
-| 2808 | `config.test.mjs:508` | constant | G — flipFlagTag({id:'g'}) |  |  | 未核对 |  |  |  |
-| 2809 | `config.test.mjs:509` | constant | CN — flipFlagTag({id:'cn'}) |  |  | 未核对 |  |  |  |
-| 2810 | `config.test.mjs:510` | constant | split — buildConfig profile p() |  |  | 未核对 |  |  |  |
-| 2811 | `config.test.mjs:511` | constant | g — index of Google outbound rule |  |  | 未核对 |  |  |  |
-| 2812 | `config.test.mjs:512` | test | assert v6 reject before Google — andRule geosite-google + flag + ip_version 6 reject |  |  | 未核对 |  |  |  |
-| 2813 | `config.test.mjs:514` | test | assert IP pair — v6 reject with noDomain guard then Google outbound |  |  | 未核对 |  |  |  |
-| 2814 | `config.test.mjs:519` | constant | cn — index of 国内 rule |  |  | 未核对 |  |  |  |
-| 2815 | `config.test.mjs:520` | test | assert 国内 v6 reject — own CN flag |  |  | 未核对 |  |  |  |
-| 2816 | `config.test.mjs:521` | test | assert fallback v6 reject — last rule FLIP_FALLBACK_TAG + ip_version 6 |  |  | 未核对 |  |  |  |
-| 2817 | `config.test.mjs:522` | test | assert no bare v6 reject — no rule with ip_version 6 without flag |  |  | 未核对 |  |  |  |
-| 2818 | `config.test.mjs:523` | constant | gi — dns-proxy rule index for Google |  |  | 未核对 |  |  |  |
-| 2819 | `config.test.mjs:524` | test | assert AAAA predefined NOERROR — rule before proxy rule |  |  | 未核对 |  |  |  |
-| 2820 | `config.test.mjs:525` | test | assert dns proxy rule — geosite-google + flag to dns-proxy |  |  | 未核对 |  |  |  |
-| 2821 | `config.test.mjs:526` | test | assert dns direct rule — rule_set geosite-google server dns-direct |  |  | 未核对 |  |  |  |
-| 2822 | `config.test.mjs:527` | test | assert strategy — prefer_ipv4 |  |  | 未核对 |  |  |  |
-| 2823 | `config.test.mjs:528` | test | assert tun v6 address — address includes colon |  |  | 未核对 |  |  |  |
-| 2824 | `config.test.mjs:530` | export | buildConfig — selections flipped Google to 直连, 国内 to 香港-自动 |  |  | 未核对 |  |  |  |
-| 2825 | `config.test.mjs:531` | test | assert route rules unchanged — deepEqual split.route.rules |  |  | 未核对 |  |  |  |
-| 2826 | `config.test.mjs:532` | test | assert dns rules unchanged — deepEqual split.dns.rules |  |  | 未核对 |  |  |  |
-| 2827 | `config.test.mjs:534` | export | buildConfig — ipv6Proxy node |  |  | 未核对 |  |  |  |
-| 2828 | `config.test.mjs:535` | test | assert no ip_version — no v6 reject pair |  |  | 未核对 |  |  |  |
-| 2829 | `config.test.mjs:536` | export | buildConfig — ipv6 false |  |  | 未核对 |  |  |  |
-| 2830 | `config.test.mjs:537` | test | assert no ip_version — ipv6 off |  |  | 未核对 |  |  |  |
-| 2831 | `config.test.mjs:538` | test | assert strategy ipv4_only — ipv6 off |  |  | 未核对 |  |  |  |
-| 2832 | `config.test.mjs:539` | test | assert no v6 address — tun address v4 only |  |  | 未核对 |  |  |  |
-| 2833 | `config.test.mjs:542` | test | tun v6 排除表（T6）:组播段保留,auto_redirect 挖全 1 地址 — ff00::/8 handling |  |  | 未核对 |  |  |  |
-| 2834 | `config.test.mjs:543` | export | buildConfig — ipv6 true autoRedirect true |  |  | 未核对 |  |  |  |
-| 2835 | `config.test.mjs:544` | field | ex6 — v6 entries of route_exclude_address |  |  | 未核对 |  |  |  |
-| 2836 | `config.test.mjs:546` | test | assert ff3e covered — first half multicast |  |  | 未核对 |  |  |  |
-| 2837 | `config.test.mjs:547` | test | assert ffbe covered — second half multicast |  |  | 未核对 |  |  |  |
-| 2838 | `config.test.mjs:548` | test | assert max-1 covered — ffff:...:fffe |  |  | 未核对 |  |  |  |
-| 2839 | `config.test.mjs:550` | test | assert all-ones not excluded — ffff:...:ffff |  |  | 未核对 |  |  |  |
-| 2840 | `config.test.mjs:551` | test | assert ff00::/8 not literal — split for nft range encoding |  |  | 未核对 |  |  |  |
-| 2841 | `config.test.mjs:552` | test | assert fe80 present — entry starts with fe80:: |  |  | 未核对 |  |  |  |
-| 2842 | `config.test.mjs:554` | export | buildConfig — pure tun autoRedirect false |  |  | 未核对 |  |  |  |
-| 2843 | `config.test.mjs:555` | field | pure6 — v6 entries |  |  | 未核对 |  |  |  |
-| 2844 | `config.test.mjs:556` | test | assert ff00::/8 intact — pure tun |  |  | 未核对 |  |  |  |
-| 2845 | `config.test.mjs:557` | test | assert auto_redirect undefined — pure tun |  |  | 未核对 |  |  |  |
-| 2846 | `config.test.mjs:559` | branch | for on,pure — 224.0.0.0/4 present in both |  |  | 未核对 |  |  |  |
-| 2847 | `config.test.mjs:562` | test | 第四轮 T4:DNS 禁用模式不让直连集合越过域名代理集合 — pure tun plan check |  |  | 未核对 |  |  |  |
-| 2848 | `config.test.mjs:565` | field | p — pure tun, dns mode off + fakeIpForProxy, domain policy then geoip-cn direct |  |  | 未核对 |  |  |  |
-| 2849 | `config.test.mjs:568` | field | policies — a domain strategy example.test, b 后置直连 geoip-cn |  |  | 未核对 |  |  |  |
-| 2850 | `config.test.mjs:573` | export | buildConfig — profile p |  |  | 未核对 |  |  |  |
-| 2851 | `config.test.mjs:574` | test | assert no bypass — route_exclude_address_set undefined |  |  | 未核对 |  |  |  |
-| 2852 | `config.test.mjs:576` | export | buildConfig — same config with dnsmasq |  |  | 未核对 |  |  |  |
-| 2853 | `config.test.mjs:577` | test | assert geoip-cn allowed — [geoip-cn] |  |  | 未核对 |  |  |  |
-| 2854 | `config.test.mjs:579` | export | buildConfig — dnsmasq without fakeIp |  |  | 未核对 |  |  |  |
-| 2855 | `config.test.mjs:580` | test | assert blocked — undefined |  |  | 未核对 |  |  |  |
-| 2856 | `config.test.mjs:583` | test | 预解析不进正式配置:无 resolve 动作 — rules order and dns servers |  |  | 未核对 |  |  |  |
-| 2857 | `config.test.mjs:584` | field | p — firstLayerProfile with Google/电报/国内 policies |  |  | 未核对 |  |  |  |
-| 2858 | `config.test.mjs:591` | branch | for profile — [p, fakeIp variant] |  |  | 未核对 |  |  |  |
-| 2859 | `config.test.mjs:592` | export | buildConfig — firstLayerGroups + subnets |  |  | 未核对 |  |  |  |
-| 2860 | `config.test.mjs:593` | test | assert no resolve action — route.rules |  |  | 未核对 |  |  |  |
-| 2861 | `config.test.mjs:595` | test | assert rule order — Google, 电报, 国内, 国内 excluding obnode-direct |  |  | 未核对 |  |  |  |
-| 2862 | `config.test.mjs:597` | test | assert single proxy resolver — [dns-proxy] for dns proxy/policy tags |  |  | 未核对 |  |  |  |
-| 2863 | `config.test.mjs:601` | test | sing-box 1.14 tun dns_mode — hijack + dns_address, disabled otherwise |  |  | 未核对 |  |  |  |
-| 2864 | `config.test.mjs:602` | function | tun(over) — buildConfig(...).inbounds[0] |  |  | 未核对 |  |  |  |
-| 2865 | `config.test.mjs:603` | field | dm — dnsmasq + autoRedirect |  |  | 未核对 |  |  |  |
-| 2866 | `config.test.mjs:604` | test | assert dns_mode hijack — dnsmasq |  |  | 未核对 |  |  |  |
-| 2867 | `config.test.mjs:605` | test | assert dns_address — [172.19.0.2] |  |  | 未核对 |  |  |  |
-| 2868 | `config.test.mjs:606` | field | hj — ipv6 true hijack |  |  | 未核对 |  |  |  |
-| 2869 | `config.test.mjs:607` | test | assert hijack — dns_mode |  |  | 未核对 |  |  |  |
-| 2870 | `config.test.mjs:608` | test | assert dual dns_address — 172.19.0.2 + fdfe:dcba:9876::2 |  |  | 未核对 |  |  |  |
-| 2871 | `config.test.mjs:609` | field | off — mode off autoRedirect true |  |  | 未核对 |  |  |  |
-| 2872 | `config.test.mjs:610` | test | assert disabled — dns_mode |  |  | 未核对 |  |  |  |
-| 2873 | `config.test.mjs:611` | test | assert no dns_address — undefined |  |  | 未核对 |  |  |  |
-| 2874 | `config.test.mjs:612` | test | assert no auto_redirect — off mode |  |  | 未核对 |  |  |  |
-| 2875 | `config.test.mjs:613` | field | pure — autoRedirect false hijack |  |  | 未核对 |  |  |  |
-| 2876 | `config.test.mjs:614` | test | assert disabled — dns_mode |  |  | 未核对 |  |  |  |
-| 2877 | `config.test.mjs:615` | test | assert no dns_address — undefined |  |  | 未核对 |  |  |  |
-| 2878 | `config.test.mjs:618` | test | IPv6 ipv6Proxy=bypass:tun 无 v6 地址/不劫 v6/不插 v6 拒绝 — native v6 untouched |  |  | 未核对 |  |  |  |
-| 2879 | `config.test.mjs:619` | field | p — firstLayerProfile ipv6 true ipv6Proxy bypass, Google policy, fallback proxy |  |  | 未核对 |  |  |  |
-| 2880 | `config.test.mjs:623` | export | buildConfig — profile p |  |  | 未核对 |  |  |  |
-| 2881 | `config.test.mjs:624` | constant | tun — inbounds[0] |  |  | 未核对 |  |  |  |
-| 2882 | `config.test.mjs:625` | test | assert v4-only address — [172.19.0.1/30] |  |  | 未核对 |  |  |  |
-| 2883 | `config.test.mjs:626` | test | assert no v6 exclude — no colon entries |  |  | 未核对 |  |  |  |
-| 2884 | `config.test.mjs:627` | test | assert dns_address — [172.19.0.2] |  |  | 未核对 |  |  |  |
-| 2885 | `config.test.mjs:628` | test | assert no v6 reject — no ip_version 6 rule |  |  | 未核对 |  |  |  |
-| 2886 | `config.test.mjs:629` | test | assert strategy — prefer_ipv4 keeps AAAA |  |  | 未核对 |  |  |  |
-| 2887 | `config.test.mjs:631` | test | assert no AAAA predefined — no v6 reject DNS rule |  |  | 未核对 |  |  |  |
-| 2888 | `config.test.mjs:633` | test | assert v4-only loop reject — ip_cidr 172.19.0.0/30 action reject |  |  | 未核对 |  |  |  |
-| 2889 | `config.test.mjs:634` | export | buildConfig — bypass + fakeip |  |  | 未核对 |  |  |  |
-| 2890 | `config.test.mjs:635` | test | assert no inet6_range — fakeip server v4 only |  |  | 未核对 |  |  |  |
-| 2891 | `config.test.mjs:640` | test | IPv6 bypass 不生成严格路由拒绝（GitHub #47） — strict_route matrix |  |  | 未核对 |  |  |  |
-| 2892 | `config.test.mjs:641` | branch | for mode — dnsmasq/hijack/off |  |  | 未核对 |  |  |  |
-| 2893 | `config.test.mjs:642` | branch | for autoRedirect — [true,false] |  |  | 未核对 |  |  |  |
-| 2894 | `config.test.mjs:643` | branch | for ipv6 — [true,false] |  |  | 未核对 |  |  |  |
-| 2895 | `config.test.mjs:644` | branch | for ipv6Proxy — bypass/ipv4/node |  |  | 未核对 |  |  |  |
-| 2896 | `config.test.mjs:645` | field | p — firstLayerProfile matrix combination |  |  | 未核对 |  |  |  |
-| 2897 | `config.test.mjs:649` | export | buildConfig — per combination |  |  | 未核对 |  |  |  |
-| 2898 | `config.test.mjs:650` | default | bypass — ipv6 && ipv6Proxy === bypass |  |  | 未核对 |  |  |  |
-| 2899 | `config.test.mjs:651` | test | assert strict_route — !bypass |  |  | 未核对 |  |  |  |
-| 2900 | `config.test.mjs:652` | branch | if (bypass) — v4-only assertions |  |  | 未核对 |  |  |  |
-| 2901 | `config.test.mjs:653` | test | assert address — [172.19.0.1/30] |  |  | 未核对 |  |  |  |
-| 2902 | `config.test.mjs:654` | test | assert no v6 reject — route.rules |  |  | 未核对 |  |  |  |
-| 2903 | `config.test.mjs:655` | test | assert strategy — prefer_ipv4 |  |  | 未核对 |  |  |  |
-| 2904 | `config.test.mjs:663` | test | 终端不进内核（GitHub #39）:tun exclude_mac_address — dedupe, off/none absent, direct fallback rule |  |  | 未核对 |  |  |  |
-| 2905 | `config.test.mjs:664` | constant | routes — sw mac AA-BB.., ps two macs incl duplicate, tv proxy |  |  | 未核对 |  |  |  |
-| 2906 | `config.test.mjs:665` | field | route sw — bypass macs AA:BB:CC:DD:EE:FF |  |  | 未核对 |  |  |  |
-| 2907 | `config.test.mjs:666` | field | route ps — bypass macs duplicate + 00:15:5d:03:0a:28 |  |  | 未核对 |  |  |  |
-| 2908 | `config.test.mjs:667` | field | route tv — outbound 香港-自动 |  |  | 未核对 |  |  |  |
-| 2909 | `config.test.mjs:669` | export | buildConfig — autoRedirect true clientRoutes |  |  | 未核对 |  |  |  |
-| 2910 | `config.test.mjs:670` | test | assert exclude_mac_address — aa:bb:cc:dd:ee:ff + 00:15:5d:03:0a:28 |  |  | 未核对 |  |  |  |
-| 2911 | `config.test.mjs:671` | constant | direct — tag of direct outbound |  |  | 未核对 |  |  |  |
-| 2912 | `config.test.mjs:673` | test | assert direct fallback rule — source_mac_address + outbound direct |  |  | 未核对 |  |  |  |
-| 2913 | `config.test.mjs:674` | export | buildConfig — autoRedirect false |  |  | 未核对 |  |  |  |
-| 2914 | `config.test.mjs:675` | test | assert exclude undefined — pure tun |  |  | 未核对 |  |  |  |
-| 2915 | `config.test.mjs:676` | export | buildConfig — only proxy route |  |  | 未核对 |  |  |  |
-| 2916 | `config.test.mjs:677` | test | assert exclude undefined — no bypass terminals |  |  | 未核对 |  |  |  |
-| 2917 | `config.test.mjs:680` | test | 终端分流按 MAC:路由/DNS 写 source_mac_address;按 IP 白名单交 nft — match mac tab |  |  | 未核对 |  |  |  |
-| 2918 | `config.test.mjs:681` | constant | tv — match mac aa:bb:cc:00:00:09 to 香港-自动 |  |  | 未核对 |  |  |  |
-| 2919 | `config.test.mjs:682` | export | buildConfig — autoRedirect true hijack clientRoutes [tv] |  |  | 未核对 |  |  |  |
-| 2920 | `config.test.mjs:683` | test | assert route by mac — source_mac_address + outbound |  |  | 未核对 |  |  |  |
-| 2921 | `config.test.mjs:684` | test | assert no ip route — no source_ip_cidr |  |  | 未核对 |  |  |  |
-| 2922 | `config.test.mjs:685` | test | assert dns by mac — hijack DNS rule source_mac_address |  |  | 未核对 |  |  |  |
-| 2923 | `config.test.mjs:686` | constant | mixed — pc admit ip + ph admit mac |  |  | 未核对 |  |  |  |
-| 2924 | `config.test.mjs:690` | export | buildConfig — mixed admit list |  |  | 未核对 |  |  |  |
-| 2925 | `config.test.mjs:691` | test | assert no include_mac — IP admits hand to nft |  |  | 未核对 |  |  |  |
-| 2926 | `config.test.mjs:692` | export | buildConfig — ip bypass route |  |  | 未核对 |  |  |  |
-| 2927 | `config.test.mjs:693` | test | assert no exclude_mac — ip bypass not tun exclude |  |  | 未核对 |  |  |  |
-| 2928 | `config.test.mjs:694` | test | assert ip direct rule — source_ip_cidr 10.0.0.9/32 |  |  | 未核对 |  |  |  |
-| 2929 | `config.test.mjs:697` | test | 只让这些终端进内核（GitHub #187）:tun include_mac_address — dedupe, disabled ignored, no routing rules |  |  | 未核对 |  |  |  |
-| 2930 | `config.test.mjs:698` | constant | routes — pc admit mac AA-BB.., ph two macs, old disabled |  |  | 未核对 |  |  |  |
-| 2931 | `config.test.mjs:703` | export | buildConfig — autoRedirect true admit routes |  |  | 未核对 |  |  |  |
-| 2932 | `config.test.mjs:704` | test | assert include_mac_address — aa:bb:cc:00:00:01 + aa:bb:cc:00:00:02 |  |  | 未核对 |  |  |  |
-| 2933 | `config.test.mjs:705` | test | assert no source rules — no source_ip_cidr route rules |  |  | 未核对 |  |  |  |
-| 2934 | `config.test.mjs:706` | test | assert no dns source rules — 10.0.0.20 absent from dns rules |  |  | 未核对 |  |  |  |
-| 2935 | `config.test.mjs:707` | export | buildConfig — autoRedirect false |  |  | 未核对 |  |  |  |
-| 2936 | `config.test.mjs:708` | test | assert include undefined — pure tun |  |  | 未核对 |  |  |  |
-| 2937 | `config.test.mjs:709` | export | buildConfig — only disabled admit |  |  | 未核对 |  |  |  |
-| 2938 | `config.test.mjs:710` | test | assert include undefined — disabled ignored |  |  | 未核对 |  |  |  |
-| 2939 | `config.test.mjs:713` | test | 节点专用解析器（GitHub #136）:outbound domain_resolver + DoH server — subscription nodeDns |  |  | 未核对 |  |  |  |
-| 2940 | `config.test.mjs:714` | constant | doh — node AT-01 server hk.airport.example |  |  | 未核对 |  |  |  |
-| 2941 | `config.test.mjs:715` | constant | byIp — node AT-02 server 203.0.113.7 |  |  | 未核对 |  |  |  |
-| 2942 | `config.test.mjs:716` | export | buildConfig — nodes with subscriptionId air/other, subscriptions nodeDns |  |  | 未核对 |  |  |  |
-| 2943 | `config.test.mjs:719` | field | subscriptions — air nodeDns url https://dns.airport.example:2096/private bootstrap 223.5.5.5 |  |  | 未核对 |  |  |  |
-| 2944 | `config.test.mjs:721` | function | out(tag) — find outbound |  |  | 未核对 |  |  |  |
-| 2945 | `config.test.mjs:722` | test | assert AT-01 resolver — dns-sub-air |  |  | 未核对 |  |  |  |
-| 2946 | `config.test.mjs:723` | test | assert IP server none — AT-02 undefined |  |  | 未核对 |  |  |  |
-| 2947 | `config.test.mjs:724` | test | assert other sub none — 美国-01 undefined |  |  | 未核对 |  |  |  |
-| 2948 | `config.test.mjs:725` | field | doh1 — dns server dns-sub-air |  |  | 未核对 |  |  |  |
-| 2949 | `config.test.mjs:726` | test | assert DoH server — type https server dns.airport.example port 2096 path /private domain_resolver dns-sub-air-bootstrap |  |  | 未核对 |  |  |  |
-| 2950 | `config.test.mjs:727` | test | assert bootstrap server — 223.5.5.5 |  |  | 未核对 |  |  |  |
-| 2951 | `config.test.mjs:728` | test | assert not in dns.rules — dns-sub- absent |  |  | 未核对 |  |  |  |
-| 2952 | `config.test.mjs:732` | test | TUN 参数（#236 #239）:stack 默认 mixed,mtu 只在设了时写 — tun options |  |  | 未核对 |  |  |  |
-| 2953 | `config.test.mjs:733` | import | buildConfig — dynamic import ./config.mjs |  |  | 未核对 |  |  |  |
-| 2954 | `config.test.mjs:734` | constant | base — ipv6 false dns mode hijack routing policies [] |  |  | 未核对 |  |  |  |
-| 2955 | `config.test.mjs:735` | function | tunOf(profile) — buildConfig with empty nodes/groups, return tun inbound |  |  | 未核对 |  |  |  |
-| 2956 | `config.test.mjs:736` | constant | def — tunOf(base) |  |  | 未核对 |  |  |  |
-| 2957 | `config.test.mjs:737` | test | assert default stack — mixed |  |  | 未核对 |  |  |  |
-| 2958 | `config.test.mjs:738` | test | assert no mtu key — mtu not in def |  |  | 未核对 |  |  |  |
-| 2959 | `config.test.mjs:739` | constant | g — tunOf with stack gvisor mtu 1500 |  |  | 未核对 |  |  |  |
-| 2960 | `config.test.mjs:740` | test | assert gvisor — stack |  |  | 未核对 |  |  |  |
-| 2961 | `config.test.mjs:741` | test | assert mtu — 1500 |  |  | 未核对 |  |  |  |
-| 2962 | `config.test.mjs:743` | test | assert unknown stack fallback — lwip to mixed |  |  | 未核对 |  |  |  |
+| 2489 | `config.test.mjs:1` | import | assert — node:assert/strict | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2490 | `config.test.mjs:2` | import | test — node:test | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2491 | `config.test.mjs:3` | import | FLIP_FALLBACK_TAG, andRule, flipFlagTag — from ./flip.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2492 | `config.test.mjs:4` | import | buildConfig, buildConfigDetailed — from ./config.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2493 | `config.test.mjs:5` | import | createNode — from ./node-model.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2494 | `config.test.mjs:6` | import | cidrContains — from ../system/local-subnets.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2495 | `config.test.mjs:7` | import | fakeIpCachePath — from ./dns.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2496 | `config.test.mjs:8` | import | noDomainGuard, splitNoDomainGuard — from ./routing-model.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2497 | `config.test.mjs:10` | constant | nodes — [美国-01 shadowsocks a.com:8388, WG-01 wireguard wg.com:51820] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2498 | `config.test.mjs:11` | field | node 美国-01 — createNode shadowsocks fields method/password source clash | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2499 | `config.test.mjs:12` | field | node WG-01 — createNode wireguard keys local_address 10.0.0.2/32 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2500 | `config.test.mjs:14` | constant | regionGroups — [{name:美国,type:urltest,nodeTags:[美国-01]}] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2501 | `config.test.mjs:15` | constant | profile — base profile for most cases | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2502 | `config.test.mjs:16` | default | profile.ipv6 — true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2503 | `config.test.mjs:17` | field | profile.dns — split direct 223.5.5.5 proxy 1.1.1.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2504 | `config.test.mjs:18` | field | profile.routing — proxyTag PROXY categories [] directRulesets geosite-cn adBlock false fallback PROXY | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2505 | `config.test.mjs:19` | field | profile.rulesetDir — /data/rulesets | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2506 | `config.test.mjs:20` | field | profile.clashApiSecret — s3cr3t | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2507 | `config.test.mjs:23` | test | buildConfig 顶层结构 — log/inbounds/experimental/outbounds baseline | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2508 | `config.test.mjs:24` | export | buildConfig — nodes/regionGroups/profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2509 | `config.test.mjs:25` | test | assert log.level — warn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2510 | `config.test.mjs:26` | test | assert inbound[0].type — tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2511 | `config.test.mjs:27` | test | assert tun address count — 2 (v4+v6) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2512 | `config.test.mjs:28` | test | assert clash api controller — 127.0.0.1:9095 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2513 | `config.test.mjs:29` | test | assert clash api secret — s3cr3t | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2514 | `config.test.mjs:31` | test | assert wireguard endpoint — WG-01 in endpoints | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2515 | `config.test.mjs:32` | test | assert no wireguard outbound — WG-01 absent from outbounds | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2516 | `config.test.mjs:34` | test | assert builtin direct — tag 直连 type direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2517 | `config.test.mjs:35` | test | assert fallback selector — tag 其他 type selector | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2518 | `config.test.mjs:36` | test | assert retired tags absent — no PROXY or 美国 outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2519 | `config.test.mjs:37` | test | assert node outbound — 美国-01 shadowsocks | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2520 | `config.test.mjs:40` | test | ipv6 关:tun address 仅 v4 — single stack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2521 | `config.test.mjs:41` | export | buildConfig — profile.ipv6 false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2522 | `config.test.mjs:42` | test | assert address count 1 — v4 only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2523 | `config.test.mjs:43` | test | assert dns strategy — ipv4_only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2524 | `config.test.mjs:46` | test | 兜底改名后 route.final、DNS 和 selector 同名（GitHub #46） — fallbackName consistency | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2525 | `config.test.mjs:47` | branch | for fallbackName — [漏网之鱼, Fallback] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2526 | `config.test.mjs:48` | export | buildConfig — routing fallbackName + fallbackDefault direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2527 | `config.test.mjs:52` | constant | fallback — outbound named fallbackName | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2528 | `config.test.mjs:53` | test | assert fallback selector — type selector | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2529 | `config.test.mjs:54` | test | assert route.final — equals fallbackName | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2530 | `config.test.mjs:55` | test | assert dns-proxy detour — equals fallbackName | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2531 | `config.test.mjs:56` | test | assert no 其他 — no 其他 outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2532 | `config.test.mjs:60` | test | 每条策略生成一个同名 selector — members follow outbound tab choices | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2533 | `config.test.mjs:61` | export | buildConfig — userGroups + policy p1 谷歌 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2534 | `config.test.mjs:64` | field | userGroups — 香港-自动 urltest dynamic | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2535 | `config.test.mjs:69` | field | routing.regionMode — CN | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2536 | `config.test.mjs:70` | field | routing.policies — p1 谷歌 rulesets geosite-google default 香港-自动 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2537 | `config.test.mjs:74` | field | sel — outbound 谷歌 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2538 | `config.test.mjs:75` | test | assert selector object — selector, outbounds 直连/香港-自动/拒绝, default 香港-自动 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2539 | `config.test.mjs:82` | test | assert block outbound — 拒绝 type block present | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2540 | `config.test.mjs:83` | field | rule — route rule outbound 谷歌 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2541 | `config.test.mjs:84` | test | assert rule_set — [geosite-google] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2542 | `config.test.mjs:87` | test | 站点集 default 不在成员表时落第一个成员 — invalid default fallback | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2543 | `config.test.mjs:88` | export | buildConfig — default 并不存在的组 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2544 | `config.test.mjs:95` | field | policies[0].default — 并不存在的组 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2545 | `config.test.mjs:99` | field | sel — outbound 谷歌 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2546 | `config.test.mjs:100` | test | assert default — sel.outbounds[0] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2547 | `config.test.mjs:103` | test | 停用拒绝:不生成 block 出站 — builtin-block disabled | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2548 | `config.test.mjs:107` | field | userGroups — builtin-block 拒绝 enabled false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2549 | `config.test.mjs:112` | field | policies — p1 谷歌 rulesets geosite-google | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2550 | `config.test.mjs:116` | test | assert no block — no type block outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2551 | `config.test.mjs:117` | test | assert selector members — [直连] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2552 | `config.test.mjs:120` | test | 内置直连改名后规则和空组占位跟着新名字 — builtin-direct rename | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2553 | `config.test.mjs:124` | field | userGroups — builtin-direct 国内直出 + 空组 selector | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2554 | `config.test.mjs:126` | field | 空组 — selector static members [] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2555 | `config.test.mjs:128` | field | profile.routing — policies [] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2556 | `config.test.mjs:130` | test | assert renamed direct — type direct tag 国内直出 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2557 | `config.test.mjs:131` | test | assert old name gone — no tag direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2558 | `config.test.mjs:132` | test | assert private rule — ip_is_private true outbound 国内直出 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2559 | `config.test.mjs:133` | test | assert empty group members — [国内直出] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2560 | `config.test.mjs:136` | test | tun:私网/链路本地/组播排除,UDP 60s — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2561 | `config.test.mjs:137` | export | buildConfig — ipv6 false c4 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2562 | `config.test.mjs:138` | field | ex4 — inbounds[0].route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2563 | `config.test.mjs:139` | branch | for private prefixes — 10/8,100.64/10,169.254/16,192.168/16,224/4 included | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2564 | `config.test.mjs:141` | test | assert 172.16.0.0/12 not excluded — tun subnet carved out | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2565 | `config.test.mjs:142` | test | assert carved halves — 172.16.0.0/15 and 172.19.0.4/30 present | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2566 | `config.test.mjs:143` | test | assert udp_timeout — 60s | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2567 | `config.test.mjs:144` | export | buildConfig — ipv6 true c6 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2568 | `config.test.mjs:145` | field | ex6 — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2569 | `config.test.mjs:146` | test | assert fc00::/7 carved — absent | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2570 | `config.test.mjs:147` | test | assert fe80::/10 present — link local excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2571 | `config.test.mjs:148` | import | cidrContains — dynamic import ../system/local-subnets.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2572 | `config.test.mjs:149` | test | assert tun v6 subnet not excluded — fdfe:dcba:9876::2 not covered | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2573 | `config.test.mjs:150` | test | assert other v6 private excluded — fd00::1 covered | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2574 | `config.test.mjs:153` | test | 本机接口网段从排除表挖出（auto_redirect） — LAN DNS still hijacked | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2575 | `config.test.mjs:154` | import | cidrContains — dynamic import | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2576 | `config.test.mjs:156` | export | buildConfig — tun autoRedirect true, localSubnets 192.168.3/24 172.17/16 172.19/30 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2577 | `config.test.mjs:157` | field | ex — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2578 | `config.test.mjs:158` | test | assert LAN not excluded — 192.168.3.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2579 | `config.test.mjs:159` | test | assert tun gateway not excluded — 172.19.0.2 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2580 | `config.test.mjs:160` | test | assert other private excluded — 10.0.0.9 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2581 | `config.test.mjs:161` | test | assert same-/16 other excluded — 192.168.9.9 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2582 | `config.test.mjs:164` | test | 没有 auto_redirect 时本机网段整段排除 — avoid router packet drop / host lost | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2583 | `config.test.mjs:165` | import | cidrContains — dynamic import | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2584 | `config.test.mjs:166` | constant | subnets — 192.168.3/24 172.17/16 172.19/30 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2585 | `config.test.mjs:167` | export | buildConfig — dns mode off, tun autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2586 | `config.test.mjs:168` | test | assert auto_redirect undefined — off mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2587 | `config.test.mjs:169` | test | assert LAN excluded — 192.168.3.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2588 | `config.test.mjs:170` | test | assert tun gateway carved — 172.19.0.2 not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2589 | `config.test.mjs:171` | export | buildConfig — tun autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2590 | `config.test.mjs:172` | test | assert LAN excluded when redirect off — 192.168.3.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2591 | `config.test.mjs:173` | export | buildConfig — tun autoRedirect true hijack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2592 | `config.test.mjs:174` | test | assert auto_redirect true — set | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2593 | `config.test.mjs:175` | test | assert LAN carved — only with auto_redirect | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2594 | `config.test.mjs:178` | test | tun.autoRedirect 默认关闭,可开启 — default value | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2595 | `config.test.mjs:179` | export | buildConfig — default profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2596 | `config.test.mjs:180` | test | assert undefined by default — auto_redirect | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2597 | `config.test.mjs:181` | export | buildConfig — tun autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2598 | `config.test.mjs:182` | test | assert enabled — auto_redirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2599 | `config.test.mjs:185` | test | dns.mode=hijack 全局 hijack-dns;dns-in 三种模式都有 — default mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2600 | `config.test.mjs:186` | export | buildConfig — default profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2601 | `config.test.mjs:187` | test | assert global hijack — action hijack-dns protocol dns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2602 | `config.test.mjs:188` | field | dnsIn — inbound tag dns-in | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2603 | `config.test.mjs:189` | test | assert dns-in object — type direct listen :: port 7853 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2604 | `config.test.mjs:192` | test | dns.mode=off 只劫持 dns-in 自己 — no rewriting, no auto_redirect | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2605 | `config.test.mjs:193` | export | buildConfig — mode off with autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2606 | `config.test.mjs:194` | constant | hijacks — route rules action hijack-dns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2607 | `config.test.mjs:195` | test | assert only inbound hijack — inbound dns-in only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2608 | `config.test.mjs:196` | test | assert dns-in listen — 0.0.0.0 or :: | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2609 | `config.test.mjs:197` | test | assert auto_redirect undefined — off mode suppresses | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2610 | `config.test.mjs:198` | test | assert auto_route true — still true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2611 | `config.test.mjs:199` | test | assert no dnsmasq outbound — hijack/off mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2612 | `config.test.mjs:202` | test | dns.mode=dnsmasq:hijack 仅限 dns-in,DNS 入站 7853 — no self loop | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2613 | `config.test.mjs:203` | export | buildConfig — mode dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2614 | `config.test.mjs:204` | field | hijack — route rule action hijack-dns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2615 | `config.test.mjs:205` | test | assert hijack exists — present | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2616 | `config.test.mjs:206` | test | assert hijack inbound — [dns-in] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2617 | `config.test.mjs:207` | test | assert no protocol — no global protocol dns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2618 | `config.test.mjs:208` | field | dnsIn — inbound type direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2619 | `config.test.mjs:209` | test | assert listen — 0.0.0.0 or :: | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2620 | `config.test.mjs:210` | test | assert listen_port — 7853 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2621 | `config.test.mjs:213` | test | directForNodes 默认开 — node/subscription hosts to direct rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2622 | `config.test.mjs:214` | import | collectDirectHosts — dynamic import ./direct-hosts.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2623 | `config.test.mjs:215` | field | hosts — collectDirectHosts(nodes domain/IP, subscriptions) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2624 | `config.test.mjs:219` | test | assert hosts — domains node+sub example.com, cidrs 5.6.7.8/32 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2625 | `config.test.mjs:222` | test | 订阅多地址时每个主机名都直连 — urls array plus legacy url | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2626 | `config.test.mjs:223` | import | collectDirectHosts — dynamic import | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2627 | `config.test.mjs:224` | field | hosts — collectDirectHosts([], subs with urls) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2628 | `config.test.mjs:228` | test | assert domains — a,b,old example.com | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2629 | `config.test.mjs:231` | test | directHostCidrs 并进直连规则集,配置只引用两份规则集 — dedupe, no IP in rules, switch off removes | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2630 | `config.test.mjs:232` | export | buildConfigDetailed — directHostCidrs with duplicates + v6 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2631 | `config.test.mjs:233` | field | rule — route rule outbound 直连 with rule_set obnode-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2632 | `config.test.mjs:234` | test | assert rule — rule_set obnode-direct + obnode-direct-ip, outbound 直连 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2633 | `config.test.mjs:235` | test | assert IP not inlined — 38.47.107.167 absent from rules JSON | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2634 | `config.test.mjs:236` | test | assert rule_set entries — obnode-direct.json and obnode-direct-ip.json format source | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2635 | `config.test.mjs:240` | test | assert DNS bypass by domain set — rule_set obnode-direct server dns-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2636 | `config.test.mjs:241` | test | assert directHosts.cidrs — includes 38.47.107.167/32 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2637 | `config.test.mjs:242` | test | assert dedupe — only one entry | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2638 | `config.test.mjs:243` | export | buildConfigDetailed — directForNodes false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2639 | `config.test.mjs:244` | test | assert directHosts null — switch off | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2640 | `config.test.mjs:245` | test | assert no obnode-direct — config JSON clean | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2641 | `config.test.mjs:247` | export | buildConfig — inlineDirectHosts true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2642 | `config.test.mjs:248` | field | inlineRule — route rule 直连 with domain list | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2643 | `config.test.mjs:249` | test | assert inline ip_cidr — includes 38.47.107.167/32 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2644 | `config.test.mjs:250` | test | assert no rule set ref — no obnode-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2645 | `config.test.mjs:253` | test | aligned 内联写法条数和部署一致 — empty placeholder rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2646 | `config.test.mjs:254` | constant | empty — profile with directForNodes true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2647 | `config.test.mjs:255` | constant | deployed — buildConfig nodes [] regionGroups [] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2648 | `config.test.mjs:256` | constant | aligned — inlineDirectHosts aligned | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2649 | `config.test.mjs:257` | test | assert route rule count — aligned equals deployed | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2650 | `config.test.mjs:258` | test | assert dns rule count — aligned equals deployed | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2651 | `config.test.mjs:259` | test | assert placeholder domain — obnode-direct.invalid present | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2652 | `config.test.mjs:260` | constant | phone — inlineDirectHosts true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2653 | `config.test.mjs:261` | test | assert phone clean — no obnode-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2654 | `config.test.mjs:264` | test | 节点站点直连不收 Cloudflare 共享地址（#304） — CF nodes direct by domain only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2655 | `config.test.mjs:265` | constant | cfNodes — nodes + 优选-01 server 104.18.32.47 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2656 | `config.test.mjs:266` | export | buildConfigDetailed — directHostCidrs includes CF ranges | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2657 | `config.test.mjs:267` | test | assert normal IP kept — 38.47.107.167/32 included | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2658 | `config.test.mjs:268` | branch | for cf ranges — 104.18.32.47/32, 172.67.1.2/32, 2606:4700::6810:1/128 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2659 | `config.test.mjs:269` | test | assert CF not in cidrs — not direct by IP | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2660 | `config.test.mjs:270` | test | assert CF not in bypass rules — absent from first-packet bypass | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2661 | `config.test.mjs:274` | test | 防回环:目标 tun 网段直接拒绝且排在 ip_is_private 前 — rule order | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2662 | `config.test.mjs:275` | export | buildConfig — default profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2663 | `config.test.mjs:276` | constant | i — index of ip_cidr reject rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2664 | `config.test.mjs:277` | constant | j — index of ip_is_private rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2665 | `config.test.mjs:278` | test | assert order — i and j found, i < j | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2666 | `config.test.mjs:279` | test | assert reject cidr — includes 172.19.0.0/30 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2667 | `config.test.mjs:280` | export | buildConfig — ipv6 true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2668 | `config.test.mjs:281` | field | r6 — reject rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2669 | `config.test.mjs:282` | test | assert v6 cidr — 172.19.0.0/30 + fdfe:dcba:9876::/126 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2670 | `config.test.mjs:285` | test | dnsmasq 模式多一个绑定 lo 的直连出站 — dnsmasq outbound + override_address rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2671 | `config.test.mjs:286` | export | buildConfig — mode dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2672 | `config.test.mjs:287` | field | ob — outbound tag dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2673 | `config.test.mjs:288` | test | assert dnsmasq outbound — type direct bind_interface lo | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2674 | `config.test.mjs:289` | constant | back — index of rule override_address 127.0.0.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2675 | `config.test.mjs:290` | constant | reject — index of ip_cidr reject | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2676 | `config.test.mjs:291` | test | assert order — back >= 0 and back < reject | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2677 | `config.test.mjs:292` | test | assert outbound — dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2678 | `config.test.mjs:293` | export | buildConfig — hijack default | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2679 | `config.test.mjs:294` | test | assert no dnsmasq outbound — hijack mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2680 | `config.test.mjs:295` | test | assert no override_address — hijack mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2681 | `config.test.mjs:298` | test | 出站 tag 撞名直接报错 — human error instead of kernel duplicate tag FATAL | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2682 | `config.test.mjs:300` | constant | twin — second node tagged 美国-01 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2683 | `config.test.mjs:301` | test | assert throws duplicate node — match 出站名称重复 美国-01 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2684 | `config.test.mjs:302` | constant | policyClash — policy named 美国-01 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2685 | `config.test.mjs:303` | test | assert throws policy clash — same error message | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2686 | `config.test.mjs:306` | test | dns-in 监听地址随 ipv6 双栈/单栈 — :: vs 0.0.0.0 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2687 | `config.test.mjs:307` | field | on — ipv6 true dns-in | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2688 | `config.test.mjs:308` | field | off — ipv6 false dns-in | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2689 | `config.test.mjs:309` | test | assert dual stack — :: | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2690 | `config.test.mjs:310` | test | assert v4 only — 0.0.0.0 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2691 | `config.test.mjs:313` | test | DNS 规则不引用含 IP 的规则集 — geoip and -ip tags never in DNS rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2692 | `config.test.mjs:314` | constant | tag — fnv1a hash tag for rule url list | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2693 | `config.test.mjs:315` | export | buildConfig — ruleLists tag domain+ip, policies p1/p2/p3 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2694 | `config.test.mjs:319` | field | ruleLists — {[tag]:{domain:true,ip:true}} | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2695 | `config.test.mjs:326` | field | policy p1 Netflix — rulesets geosite-netflix + geoip-netflix | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2696 | `config.test.mjs:327` | field | policy p2 Speed — ruleUrls [https://x.test/Check.list] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2697 | `config.test.mjs:328` | field | policy p3 国内 — rulesets geosite-cn + geoip-cn default 直连 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2698 | `config.test.mjs:334` | function | tagsOf — recursive collect rule_set incl logical children | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2699 | `config.test.mjs:335` | constant | dnsTags — all dns rule tags except obflip- | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2700 | `config.test.mjs:336` | test | assert dnsTags nonempty — length > 0 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2701 | `config.test.mjs:337` | test | assert dnsTags no IP sets — no geoip- prefix or -ip suffix | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2702 | `config.test.mjs:339` | function | partsOf — rules by outbound to [rule_set, noDomain] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2703 | `config.test.mjs:340` | test | assert Netflix parts — geosite (false) + geoip (true) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2704 | `config.test.mjs:341` | test | assert Speed parts — [tag] false + [tag-ip] true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2705 | `config.test.mjs:342` | test | assert 国内 dns-direct — only [geosite-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2706 | `config.test.mjs:346` | constant | subnets — [192.168.1.0/24] first-layer section | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2707 | `config.test.mjs:347` | constant | firstLayerGroups — 香港-自动 urltest dynamic | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2708 | `config.test.mjs:348` | function | firstLayerProfile(over) — dnsmasq + autoRedirect + 国内 policy, spread over | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2709 | `config.test.mjs:350` | default | firstLayerProfile.ipv6 — true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2710 | `config.test.mjs:351` | default | firstLayerProfile.dns — split dnsmasq direct 223.5.5.5 proxy 1.1.1.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2711 | `config.test.mjs:352` | default | firstLayerProfile.tun — autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2712 | `config.test.mjs:353` | default | firstLayerProfile.routing — fallbackDefault direct, one 国内 policy | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2713 | `config.test.mjs:357` | test | 前置自定义分流送节点的私网段要从排除表挖出（审核 B5） — custom ipCidr rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2714 | `config.test.mjs:358` | export | buildConfig — custom 10.77/16 and fd77::/48 to node; 10.88 direct; 10.99 missing outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2715 | `config.test.mjs:367` | field | ex — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2716 | `config.test.mjs:368` | test | assert 10.77 carved — not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2717 | `config.test.mjs:369` | test | assert fd77 carved — not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2718 | `config.test.mjs:370` | test | assert direct private kept — 10.88 excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2719 | `config.test.mjs:371` | test | assert missing outbound kept — 10.99 excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2720 | `config.test.mjs:372` | test | assert other 10/8 kept — 10.1.0.1 excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2721 | `config.test.mjs:374` | test | assert IP row guarded — noDomain + ip_cidr 10.77 + outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2722 | `config.test.mjs:377` | test | dnsmasq 模式不再挖本机网段（审核 A2） — hijack still carves | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2723 | `config.test.mjs:378` | export | buildConfig — firstLayerProfile dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2724 | `config.test.mjs:379` | test | assert auto_redirect — true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2725 | `config.test.mjs:380` | test | assert LAN excluded — 192.168.1.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2726 | `config.test.mjs:381` | export | buildConfig — mode hijack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2727 | `config.test.mjs:382` | test | assert LAN carved in hijack — 192.168.1.1 not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2728 | `config.test.mjs:384` | branch | for both configs — tun subnet 172.19.0.2 carved in both modes | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2729 | `config.test.mjs:387` | test | 原生旁路·nft:静态候选表,配置不随类别变 — dynamic bypass set per geoip | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2730 | `config.test.mjs:388` | function | build(over,selections) — buildConfig with first-layer profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2731 | `config.test.mjs:389` | constant | variants — 4 variants: default, custom rule, clientRoute, selection flip | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2732 | `config.test.mjs:395` | branch | for variants — same static sets across variants | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2733 | `config.test.mjs:396` | test | assert route_exclude_address_set — [obflip-byp-geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2734 | `config.test.mjs:397` | field | entry — rule_set obflip-byp-geoip-cn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2735 | `config.test.mjs:398` | test | assert format binary — binary | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2736 | `config.test.mjs:399` | test | assert path — /flip/obflip-byp-geoip-cn.srs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2737 | `config.test.mjs:400` | test | assert original set — geoip-cn still registered | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2738 | `config.test.mjs:401` | test | assert 国内 rules — [geosite-cn] and [geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2739 | `config.test.mjs:403` | test | assert route_address_set — obflip-need-all/fakeip/cidr/geoip-cn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2740 | `config.test.mjs:404` | branch | for route_address_set — each need set registered as local binary srs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2741 | `config.test.mjs:406` | test | assert need set entry — type local format binary path /flip/tag.srs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2742 | `config.test.mjs:411` | test | 原生旁路·纯 tun:静态写法,条件不满足不写（审核 A1） — route_exclude_address_set geoip-cn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2743 | `config.test.mjs:412` | function | pure(over) — firstLayerProfile with autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2744 | `config.test.mjs:413` | function | build(prof,selections) — buildConfig with profile | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2745 | `config.test.mjs:414` | field | on — build(pure()) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2746 | `config.test.mjs:415` | test | assert exclude set — [geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2747 | `config.test.mjs:416` | test | assert no whitelist side — route_address_set undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2748 | `config.test.mjs:417` | test | assert geoip-cn registered — rule_set present | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2749 | `config.test.mjs:418` | test | assert no obflip-byp — pure tun builds no dynamic set | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2750 | `config.test.mjs:420` | test | assert custom rule suppresses — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2751 | `config.test.mjs:422` | test | assert proxy client route suppresses — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2752 | `config.test.mjs:423` | test | assert direct client route allowed — [geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2753 | `config.test.mjs:425` | test | assert selection flip suppresses — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2754 | `config.test.mjs:429` | test | 纯 tun + 裁剪集合:裁剪的引用 obflip-byp 文件（GitHub #225） — trimmed vs whole | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2755 | `config.test.mjs:430` | constant | pure — firstLayerProfile autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2756 | `config.test.mjs:431` | function | build(nativeBypass) — buildConfig with nativeBypass | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2757 | `config.test.mjs:432` | constant | trimmed — nativeBypass trimmed geoip-cn cidrs 1.0.1.0/24 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2758 | `config.test.mjs:433` | test | assert trimmed set — [obflip-byp-geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2759 | `config.test.mjs:434` | field | entry — rule_set obflip-byp-geoip-cn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2760 | `config.test.mjs:435` | test | assert entry local binary — path /flip/obflip-byp-geoip-cn.srs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2761 | `config.test.mjs:436` | test | assert no whitelist — route_address_set undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2762 | `config.test.mjs:437` | constant | whole — nativeBypass trimmed {} untrimmed | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2763 | `config.test.mjs:438` | test | assert whole set — [geoip-cn] direct reference | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2764 | `config.test.mjs:439` | test | assert no obflip-byp entry — absent | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2765 | `config.test.mjs:442` | test | 例外挖洞不挖本机网段/tun/回环/链路本地（复审 R6a） — 10/8 to node keeps LAN 10.0.0.0/24 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2766 | `config.test.mjs:443` | branch | for autoRedirect — [false,true] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2767 | `config.test.mjs:444` | export | buildConfig — localSubnets 10.0.0.0/24 custom 10.0.0.0/8 to node | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2768 | `config.test.mjs:448` | field | ex — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2769 | `config.test.mjs:449` | test | assert LAN terminal excluded — 10.0.0.209 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2770 | `config.test.mjs:450` | test | assert tun carved — 172.19.0.2 not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2771 | `config.test.mjs:451` | test | assert 10.77 carved — not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2772 | `config.test.mjs:452` | test | assert rule exists — ip_cidr 10.0.0.0/8 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2773 | `config.test.mjs:456` | test | 例外规则比排除段大也要挖（复审 R6b） — 10.0.0.0/7 overlaps 10/8 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2774 | `config.test.mjs:457` | export | buildConfig — custom 10.0.0.0/7 to node, localSubnets 192.168.3/24 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2775 | `config.test.mjs:461` | field | ex — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2776 | `config.test.mjs:462` | test | assert 10.77 carved — not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2777 | `config.test.mjs:463` | test | assert LAN excluded — 192.168.3.9 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2778 | `config.test.mjs:464` | test | assert other private excluded — 172.20.0.1 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2779 | `config.test.mjs:467` | test | FakeIP 原型:cache_file + v6 占位段挖出 + 部署结论优先 — store_fakeip, fc00::/18 carving, nativeBypass given | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2780 | `config.test.mjs:468` | export | buildConfig — fakeIpForProxy true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2781 | `config.test.mjs:469` | test | assert store_fakeip — true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2782 | `config.test.mjs:470` | test | assert fakeip server — dns.servers has type fakeip | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2783 | `config.test.mjs:471` | field | ex6 — route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2784 | `config.test.mjs:472` | test | assert 198.19 inside tun — 198.19.0.1 not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2785 | `config.test.mjs:473` | test | assert fc00::1 carved — not excluded | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2786 | `config.test.mjs:474` | test | assert fd00::1 excluded — rest of fc00::/7 remains | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2787 | `config.test.mjs:475` | export | buildConfig — fakeip off | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2788 | `config.test.mjs:476` | test | assert store_fakeip false — default | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2789 | `config.test.mjs:477` | test | assert fc00::1 excluded — no carving | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2790 | `config.test.mjs:480` | export | buildConfig — nativeBypass sets geoip-cn,geoip-hk, pure tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2791 | `config.test.mjs:481` | test | assert given sets — [geoip-cn, geoip-hk] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2792 | `config.test.mjs:482` | export | buildConfig — nativeBypass disabled | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2793 | `config.test.mjs:483` | test | assert undefined — empty sets do not write field | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2794 | `config.test.mjs:486` | test | FakeIP 换池使用独立缓存并保留手动选择 — cache path switch | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2795 | `config.test.mjs:487` | constant | args — nodes [], cacheFilePath /tmp/custom-cache.db, fakeIpForProxy true, selections 其他 to 拒绝 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2796 | `config.test.mjs:488` | field | on — buildConfig(args) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2797 | `config.test.mjs:489` | test | assert cache path — fakeIpCachePath(args.cacheFilePath) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2798 | `config.test.mjs:490` | test | assert path marker — /198_19_0_0_16/ | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2799 | `config.test.mjs:491` | test | assert path differs — not equal raw path | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2800 | `config.test.mjs:492` | test | assert selection kept — 其他 default 拒绝 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2801 | `config.test.mjs:493` | field | invalid — selection to deleted node | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2802 | `config.test.mjs:494` | test | assert invalid falls back — 直连 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2803 | `config.test.mjs:495` | field | off — fakeIpForProxy false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2804 | `config.test.mjs:496` | test | assert plain cache path — equals args.cacheFilePath | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2805 | `config.test.mjs:499` | test | IPv6 分层:ipv6Proxy=ipv4 时站点集前恒定 v6 拒绝,DNS 代理支只解析 A — independent of selection | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2806 | `config.test.mjs:500` | function | p(over) — firstLayerProfile ipv6 true ipv6Proxy ipv4 with Google/国内 policies | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2807 | `config.test.mjs:502` | field | policies — Google 香港-自动, 国内 direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2808 | `config.test.mjs:508` | constant | G — flipFlagTag({id:'g'}) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2809 | `config.test.mjs:509` | constant | CN — flipFlagTag({id:'cn'}) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2810 | `config.test.mjs:510` | constant | split — buildConfig profile p() | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2811 | `config.test.mjs:511` | constant | g — index of Google outbound rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2812 | `config.test.mjs:512` | test | assert v6 reject before Google — andRule geosite-google + flag + ip_version 6 reject | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2813 | `config.test.mjs:514` | test | assert IP pair — v6 reject with noDomain guard then Google outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2814 | `config.test.mjs:519` | constant | cn — index of 国内 rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2815 | `config.test.mjs:520` | test | assert 国内 v6 reject — own CN flag | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2816 | `config.test.mjs:521` | test | assert fallback v6 reject — last rule FLIP_FALLBACK_TAG + ip_version 6 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2817 | `config.test.mjs:522` | test | assert no bare v6 reject — no rule with ip_version 6 without flag | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2818 | `config.test.mjs:523` | constant | gi — dns-proxy rule index for Google | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2819 | `config.test.mjs:524` | test | assert AAAA predefined NOERROR — rule before proxy rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2820 | `config.test.mjs:525` | test | assert dns proxy rule — geosite-google + flag to dns-proxy | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2821 | `config.test.mjs:526` | test | assert dns direct rule — rule_set geosite-google server dns-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2822 | `config.test.mjs:527` | test | assert strategy — prefer_ipv4 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2823 | `config.test.mjs:528` | test | assert tun v6 address — address includes colon | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2824 | `config.test.mjs:530` | export | buildConfig — selections flipped Google to 直连, 国内 to 香港-自动 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2825 | `config.test.mjs:531` | test | assert route rules unchanged — deepEqual split.route.rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2826 | `config.test.mjs:532` | test | assert dns rules unchanged — deepEqual split.dns.rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2827 | `config.test.mjs:534` | export | buildConfig — ipv6Proxy node | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2828 | `config.test.mjs:535` | test | assert no ip_version — no v6 reject pair | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2829 | `config.test.mjs:536` | export | buildConfig — ipv6 false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2830 | `config.test.mjs:537` | test | assert no ip_version — ipv6 off | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2831 | `config.test.mjs:538` | test | assert strategy ipv4_only — ipv6 off | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2832 | `config.test.mjs:539` | test | assert no v6 address — tun address v4 only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2833 | `config.test.mjs:542` | test | tun v6 排除表（T6）:组播段保留,auto_redirect 挖全 1 地址 — ff00::/8 handling | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2834 | `config.test.mjs:543` | export | buildConfig — ipv6 true autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2835 | `config.test.mjs:544` | field | ex6 — v6 entries of route_exclude_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2836 | `config.test.mjs:546` | test | assert ff3e covered — first half multicast | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2837 | `config.test.mjs:547` | test | assert ffbe covered — second half multicast | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2838 | `config.test.mjs:548` | test | assert max-1 covered — ffff:...:fffe | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2839 | `config.test.mjs:550` | test | assert all-ones not excluded — ffff:...:ffff | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2840 | `config.test.mjs:551` | test | assert ff00::/8 not literal — split for nft range encoding | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2841 | `config.test.mjs:552` | test | assert fe80 present — entry starts with fe80:: | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2842 | `config.test.mjs:554` | export | buildConfig — pure tun autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2843 | `config.test.mjs:555` | field | pure6 — v6 entries | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2844 | `config.test.mjs:556` | test | assert ff00::/8 intact — pure tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2845 | `config.test.mjs:557` | test | assert auto_redirect undefined — pure tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2846 | `config.test.mjs:559` | branch | for on,pure — 224.0.0.0/4 present in both | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2847 | `config.test.mjs:562` | test | 第四轮 T4:DNS 禁用模式不让直连集合越过域名代理集合 — pure tun plan check | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2848 | `config.test.mjs:565` | field | p — pure tun, dns mode off + fakeIpForProxy, domain policy then geoip-cn direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2849 | `config.test.mjs:568` | field | policies — a domain strategy example.test, b 后置直连 geoip-cn | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2850 | `config.test.mjs:573` | export | buildConfig — profile p | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2851 | `config.test.mjs:574` | test | assert no bypass — route_exclude_address_set undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2852 | `config.test.mjs:576` | export | buildConfig — same config with dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2853 | `config.test.mjs:577` | test | assert geoip-cn allowed — [geoip-cn] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2854 | `config.test.mjs:579` | export | buildConfig — dnsmasq without fakeIp | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2855 | `config.test.mjs:580` | test | assert blocked — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2856 | `config.test.mjs:583` | test | 预解析不进正式配置:无 resolve 动作 — rules order and dns servers | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2857 | `config.test.mjs:584` | field | p — firstLayerProfile with Google/电报/国内 policies | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2858 | `config.test.mjs:591` | branch | for profile — [p, fakeIp variant] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2859 | `config.test.mjs:592` | export | buildConfig — firstLayerGroups + subnets | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2860 | `config.test.mjs:593` | test | assert no resolve action — route.rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2861 | `config.test.mjs:595` | test | assert rule order — Google, 电报, 国内, 国内 excluding obnode-direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2862 | `config.test.mjs:597` | test | assert single proxy resolver — [dns-proxy] for dns proxy/policy tags | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2863 | `config.test.mjs:601` | test | sing-box 1.14 tun dns_mode — hijack + dns_address, disabled otherwise | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2864 | `config.test.mjs:602` | function | tun(over) — buildConfig(...).inbounds[0] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2865 | `config.test.mjs:603` | field | dm — dnsmasq + autoRedirect | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2866 | `config.test.mjs:604` | test | assert dns_mode hijack — dnsmasq | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2867 | `config.test.mjs:605` | test | assert dns_address — [172.19.0.2] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2868 | `config.test.mjs:606` | field | hj — ipv6 true hijack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2869 | `config.test.mjs:607` | test | assert hijack — dns_mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2870 | `config.test.mjs:608` | test | assert dual dns_address — 172.19.0.2 + fdfe:dcba:9876::2 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2871 | `config.test.mjs:609` | field | off — mode off autoRedirect true | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2872 | `config.test.mjs:610` | test | assert disabled — dns_mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2873 | `config.test.mjs:611` | test | assert no dns_address — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2874 | `config.test.mjs:612` | test | assert no auto_redirect — off mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2875 | `config.test.mjs:613` | field | pure — autoRedirect false hijack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2876 | `config.test.mjs:614` | test | assert disabled — dns_mode | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2877 | `config.test.mjs:615` | test | assert no dns_address — undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2878 | `config.test.mjs:618` | test | IPv6 ipv6Proxy=bypass:tun 无 v6 地址/不劫 v6/不插 v6 拒绝 — native v6 untouched | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2879 | `config.test.mjs:619` | field | p — firstLayerProfile ipv6 true ipv6Proxy bypass, Google policy, fallback proxy | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2880 | `config.test.mjs:623` | export | buildConfig — profile p | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2881 | `config.test.mjs:624` | constant | tun — inbounds[0] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2882 | `config.test.mjs:625` | test | assert v4-only address — [172.19.0.1/30] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2883 | `config.test.mjs:626` | test | assert no v6 exclude — no colon entries | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2884 | `config.test.mjs:627` | test | assert dns_address — [172.19.0.2] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2885 | `config.test.mjs:628` | test | assert no v6 reject — no ip_version 6 rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2886 | `config.test.mjs:629` | test | assert strategy — prefer_ipv4 keeps AAAA | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2887 | `config.test.mjs:631` | test | assert no AAAA predefined — no v6 reject DNS rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2888 | `config.test.mjs:633` | test | assert v4-only loop reject — ip_cidr 172.19.0.0/30 action reject | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2889 | `config.test.mjs:634` | export | buildConfig — bypass + fakeip | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2890 | `config.test.mjs:635` | test | assert no inet6_range — fakeip server v4 only | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2891 | `config.test.mjs:640` | test | IPv6 bypass 不生成严格路由拒绝（GitHub #47） — strict_route matrix | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2892 | `config.test.mjs:641` | branch | for mode — dnsmasq/hijack/off | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2893 | `config.test.mjs:642` | branch | for autoRedirect — [true,false] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2894 | `config.test.mjs:643` | branch | for ipv6 — [true,false] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2895 | `config.test.mjs:644` | branch | for ipv6Proxy — bypass/ipv4/node | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2896 | `config.test.mjs:645` | field | p — firstLayerProfile matrix combination | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2897 | `config.test.mjs:649` | export | buildConfig — per combination | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2898 | `config.test.mjs:650` | default | bypass — ipv6 && ipv6Proxy === bypass | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2899 | `config.test.mjs:651` | test | assert strict_route — !bypass | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2900 | `config.test.mjs:652` | branch | if (bypass) — v4-only assertions | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2901 | `config.test.mjs:653` | test | assert address — [172.19.0.1/30] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2902 | `config.test.mjs:654` | test | assert no v6 reject — route.rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2903 | `config.test.mjs:655` | test | assert strategy — prefer_ipv4 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2904 | `config.test.mjs:663` | test | 终端不进内核（GitHub #39）:tun exclude_mac_address — dedupe, off/none absent, direct fallback rule | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2905 | `config.test.mjs:664` | constant | routes — sw mac AA-BB.., ps two macs incl duplicate, tv proxy | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2906 | `config.test.mjs:665` | field | route sw — bypass macs AA:BB:CC:DD:EE:FF | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2907 | `config.test.mjs:666` | field | route ps — bypass macs duplicate + 00:15:5d:03:0a:28 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2908 | `config.test.mjs:667` | field | route tv — outbound 香港-自动 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2909 | `config.test.mjs:669` | export | buildConfig — autoRedirect true clientRoutes | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2910 | `config.test.mjs:670` | test | assert exclude_mac_address — aa:bb:cc:dd:ee:ff + 00:15:5d:03:0a:28 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2911 | `config.test.mjs:671` | constant | direct — tag of direct outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2912 | `config.test.mjs:673` | test | assert direct fallback rule — source_mac_address + outbound direct | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2913 | `config.test.mjs:674` | export | buildConfig — autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2914 | `config.test.mjs:675` | test | assert exclude undefined — pure tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2915 | `config.test.mjs:676` | export | buildConfig — only proxy route | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2916 | `config.test.mjs:677` | test | assert exclude undefined — no bypass terminals | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2917 | `config.test.mjs:680` | test | 终端分流按 MAC:路由/DNS 写 source_mac_address;按 IP 白名单交 nft — match mac tab | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2918 | `config.test.mjs:681` | constant | tv — match mac aa:bb:cc:00:00:09 to 香港-自动 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2919 | `config.test.mjs:682` | export | buildConfig — autoRedirect true hijack clientRoutes [tv] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2920 | `config.test.mjs:683` | test | assert route by mac — source_mac_address + outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2921 | `config.test.mjs:684` | test | assert no ip route — no source_ip_cidr | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2922 | `config.test.mjs:685` | test | assert dns by mac — hijack DNS rule source_mac_address | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2923 | `config.test.mjs:686` | constant | mixed — pc admit ip + ph admit mac | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2924 | `config.test.mjs:690` | export | buildConfig — mixed admit list | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2925 | `config.test.mjs:691` | test | assert no include_mac — IP admits hand to nft | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2926 | `config.test.mjs:692` | export | buildConfig — ip bypass route | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2927 | `config.test.mjs:693` | test | assert no exclude_mac — ip bypass not tun exclude | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2928 | `config.test.mjs:694` | test | assert ip direct rule — source_ip_cidr 10.0.0.9/32 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2929 | `config.test.mjs:697` | test | 只让这些终端进内核（GitHub #187）:tun include_mac_address — dedupe, disabled ignored, no routing rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2930 | `config.test.mjs:698` | constant | routes — pc admit mac AA-BB.., ph two macs, old disabled | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2931 | `config.test.mjs:703` | export | buildConfig — autoRedirect true admit routes | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2932 | `config.test.mjs:704` | test | assert include_mac_address — aa:bb:cc:00:00:01 + aa:bb:cc:00:00:02 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2933 | `config.test.mjs:705` | test | assert no source rules — no source_ip_cidr route rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2934 | `config.test.mjs:706` | test | assert no dns source rules — 10.0.0.20 absent from dns rules | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2935 | `config.test.mjs:707` | export | buildConfig — autoRedirect false | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2936 | `config.test.mjs:708` | test | assert include undefined — pure tun | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2937 | `config.test.mjs:709` | export | buildConfig — only disabled admit | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2938 | `config.test.mjs:710` | test | assert include undefined — disabled ignored | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2939 | `config.test.mjs:713` | test | 节点专用解析器（GitHub #136）:outbound domain_resolver + DoH server — subscription nodeDns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2940 | `config.test.mjs:714` | constant | doh — node AT-01 server hk.airport.example | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2941 | `config.test.mjs:715` | constant | byIp — node AT-02 server 203.0.113.7 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2942 | `config.test.mjs:716` | export | buildConfig — nodes with subscriptionId air/other, subscriptions nodeDns | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2943 | `config.test.mjs:719` | field | subscriptions — air nodeDns url https://dns.airport.example:2096/private bootstrap 223.5.5.5 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2944 | `config.test.mjs:721` | function | out(tag) — find outbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2945 | `config.test.mjs:722` | test | assert AT-01 resolver — dns-sub-air | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2946 | `config.test.mjs:723` | test | assert IP server none — AT-02 undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2947 | `config.test.mjs:724` | test | assert other sub none — 美国-01 undefined | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2948 | `config.test.mjs:725` | field | doh1 — dns server dns-sub-air | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2949 | `config.test.mjs:726` | test | assert DoH server — type https server dns.airport.example port 2096 path /private domain_resolver dns-sub-air-bootstrap | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2950 | `config.test.mjs:727` | test | assert bootstrap server — 223.5.5.5 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2951 | `config.test.mjs:728` | test | assert not in dns.rules — dns-sub- absent | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2952 | `config.test.mjs:732` | test | TUN 参数（#236 #239）:stack 默认 mixed,mtu 只在设了时写 — tun options | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2953 | `config.test.mjs:733` | import | buildConfig — dynamic import ./config.mjs | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2954 | `config.test.mjs:734` | constant | base — ipv6 false dns mode hijack routing policies [] | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2955 | `config.test.mjs:735` | function | tunOf(profile) — buildConfig with empty nodes/groups, return tun inbound | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2956 | `config.test.mjs:736` | constant | def — tunOf(base) | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2957 | `config.test.mjs:737` | test | assert default stack — mixed | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2958 | `config.test.mjs:738` | test | assert no mtu key — mtu not in def | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2959 | `config.test.mjs:739` | constant | g — tunOf with stack gvisor mtu 1500 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2960 | `config.test.mjs:740` | test | assert gvisor — stack | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2961 | `config.test.mjs:741` | test | assert mtu — 1500 | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
+| 2962 | `config.test.mjs:743` | test | assert unknown stack fallback — lwip to mixed | core/internal/config/*_test.go；testdata config_golden.json | configDetailed 字段/顺序/错误期望相同 | 一致 | config golden/向量 | 行为测试 |  |
 | 2963 | `countries.mjs:6` | export | COUNTRY_CATALOG — Object.freeze([...]) 52 country entries (lines 7-58), each {code,name,keywords}; same data as src/constant/countries.ts |  |  | 未核对 |  |  |  |
 | 2964 | `countries.mjs:7` | constant | HK entry — {code:'HK',name:'香港',keywords:[hk,hong,香港,hong kong,hongkong,深港]} |  |  | 未核对 |  |  |  |
 | 2965 | `countries.mjs:12` | constant | US entry — {code:'US',name:'美国',keywords:[us,united,美国,美國,united states,america,...]} |  |  | 未核对 |  |  |  |

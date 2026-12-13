@@ -2487,480 +2487,480 @@ codec.test.mjs	35	assert ipv6 port	backend/internal/sub/parse.go；links.go；su
 codec.test.mjs	38	parseUri userinfo 带冒号（tuic uuid:password）	backend/internal/sub/parse.go；links.go；sub 测试	一致
 codec.test.mjs	39	u	backend/internal/sub/parse.go；links.go；sub 测试	一致
 codec.test.mjs	40	assert userinfo colon	backend/internal/sub/parse.go；links.go；sub 测试	一致
-config.test.mjs	1	assert		未定位
-config.test.mjs	2	test		未定位
-config.test.mjs	3	FLIP_FALLBACK_TAG, andRule, flipFlagTag		未定位
-config.test.mjs	4	buildConfig, buildConfigDetailed	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	5	createNode		未定位
-config.test.mjs	6	cidrContains		未定位
-config.test.mjs	7	fakeIpCachePath		未定位
-config.test.mjs	8	noDomainGuard, splitNoDomainGuard		未定位
-config.test.mjs	10	nodes	backend/internal/backup/backup.go:179	已定位
-config.test.mjs	11	node 美国-01	backend/internal/traffic/query.go:357	已定位
-config.test.mjs	12	node WG-01	backend/internal/traffic/query.go:357	已定位
-config.test.mjs	14	regionGroups		未定位
-config.test.mjs	15	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	16	profile.ipv6	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	17	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	18	profile.routing	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	19	profile.rulesetDir	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	20	profile.clashApiSecret	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	23	buildConfig 顶层结构	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	24	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	25	assert log.level		未定位
-config.test.mjs	26	assert inbound[0].type		未定位
-config.test.mjs	27	assert tun address count		未定位
-config.test.mjs	28	assert clash api controller		未定位
-config.test.mjs	29	assert clash api secret		未定位
-config.test.mjs	31	assert wireguard endpoint		未定位
-config.test.mjs	32	assert no wireguard outbound		未定位
-config.test.mjs	34	assert builtin direct		未定位
-config.test.mjs	35	assert fallback selector		未定位
-config.test.mjs	36	assert retired tags absent		未定位
-config.test.mjs	37	assert node outbound		未定位
-config.test.mjs	40	ipv6 关:tun address 仅 v4		未定位
-config.test.mjs	41	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	42	assert address count 1		未定位
-config.test.mjs	43	assert dns strategy		未定位
-config.test.mjs	46	兜底改名后 route.final、DNS 和 selector 同名（GitHub #46）		未定位
-config.test.mjs	47	for fallbackName		未定位
-config.test.mjs	48	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	52	fallback	backend/internal/mihomo/dnsconfig.go:461	已定位
-config.test.mjs	53	assert fallback selector		未定位
-config.test.mjs	54	assert route.final		未定位
-config.test.mjs	55	assert dns-proxy detour		未定位
-config.test.mjs	56	assert no 其他		未定位
-config.test.mjs	60	每条策略生成一个同名 selector		未定位
-config.test.mjs	61	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	64	userGroups		未定位
-config.test.mjs	69	routing.regionMode		未定位
-config.test.mjs	70	routing.policies		未定位
-config.test.mjs	74	sel		未定位
-config.test.mjs	75	assert selector object		未定位
-config.test.mjs	82	assert block outbound		未定位
-config.test.mjs	83	rule	backend/internal/geodata/geodata.go:243	已定位
-config.test.mjs	84	assert rule_set		未定位
-config.test.mjs	87	站点集 default 不在成员表时落第一个成员		未定位
-config.test.mjs	88	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	95	policies[0].default	backend/internal/clientbuild/build.go:220	已定位
-config.test.mjs	99	sel		未定位
-config.test.mjs	100	assert default		未定位
-config.test.mjs	103	停用拒绝:不生成 block 出站		未定位
-config.test.mjs	107	userGroups		未定位
-config.test.mjs	112	policies	backend/internal/clientbuild/build.go:220	已定位
-config.test.mjs	116	assert no block		未定位
-config.test.mjs	117	assert selector members		未定位
-config.test.mjs	120	内置直连改名后规则和空组占位跟着新名字		未定位
-config.test.mjs	124	userGroups		未定位
-config.test.mjs	126	空组		未定位
-config.test.mjs	128	profile.routing	backend/internal/diagnostics/diagnostics.go:218	已定位
-config.test.mjs	130	assert renamed direct		未定位
-config.test.mjs	131	assert old name gone		未定位
-config.test.mjs	132	assert private rule		未定位
-config.test.mjs	133	assert empty group members		未定位
-config.test.mjs	136	tun:私网/链路本地/组播排除,UDP 60s		未定位
-config.test.mjs	137	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	138	ex4		未定位
-config.test.mjs	139	for private prefixes		未定位
-config.test.mjs	141	assert 172.16.0.0/12 not excluded		未定位
-config.test.mjs	142	assert carved halves		未定位
-config.test.mjs	143	assert udp_timeout		未定位
-config.test.mjs	144	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	145	ex6		未定位
-config.test.mjs	146	assert fc00::/7 carved		未定位
-config.test.mjs	147	assert fe80::/10 present		未定位
-config.test.mjs	148	cidrContains		未定位
-config.test.mjs	149	assert tun v6 subnet not excluded		未定位
-config.test.mjs	150	assert other v6 private excluded		未定位
-config.test.mjs	153	本机接口网段从排除表挖出（auto_redirect）		未定位
-config.test.mjs	154	cidrContains		未定位
-config.test.mjs	156	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	157	ex	backend/internal/update/job.go:239	已定位
-config.test.mjs	158	assert LAN not excluded		未定位
-config.test.mjs	159	assert tun gateway not excluded		未定位
-config.test.mjs	160	assert other private excluded		未定位
-config.test.mjs	161	assert same-/16 other excluded		未定位
-config.test.mjs	164	没有 auto_redirect 时本机网段整段排除		未定位
-config.test.mjs	165	cidrContains		未定位
-config.test.mjs	166	subnets	backend/internal/clientapp/clientapp.go:238	已定位
-config.test.mjs	167	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	168	assert auto_redirect undefined		未定位
-config.test.mjs	169	assert LAN excluded		未定位
-config.test.mjs	170	assert tun gateway carved		未定位
-config.test.mjs	171	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	172	assert LAN excluded when redirect off		未定位
-config.test.mjs	173	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	174	assert auto_redirect true		未定位
-config.test.mjs	175	assert LAN carved		未定位
-config.test.mjs	178	tun.autoRedirect 默认关闭,可开启		未定位
-config.test.mjs	179	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	180	assert undefined by default		未定位
-config.test.mjs	181	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	182	assert enabled		未定位
-config.test.mjs	185	dns.mode=hijack 全局 hijack-dns;dns-in 三种模式都有	backend/internal/egresscountry/egresscountry.go:101	已定位
-config.test.mjs	186	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	187	assert global hijack		未定位
-config.test.mjs	188	dnsIn		未定位
-config.test.mjs	189	assert dns-in object		未定位
-config.test.mjs	192	dns.mode=off 只劫持 dns-in 自己	backend/internal/egresscountry/egresscountry.go:101	已定位
-config.test.mjs	193	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	194	hijacks		未定位
-config.test.mjs	195	assert only inbound hijack		未定位
-config.test.mjs	196	assert dns-in listen		未定位
-config.test.mjs	197	assert auto_redirect undefined		未定位
-config.test.mjs	198	assert auto_route true		未定位
-config.test.mjs	199	assert no dnsmasq outbound		未定位
-config.test.mjs	202	dns.mode=dnsmasq:hijack 仅限 dns-in,DNS 入站 7853	backend/internal/egresscountry/egresscountry.go:101	已定位
-config.test.mjs	203	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	204	hijack	backend/internal/mihomo/buildconfig.go:520	已定位
-config.test.mjs	205	assert hijack exists		未定位
-config.test.mjs	206	assert hijack inbound		未定位
-config.test.mjs	207	assert no protocol		未定位
-config.test.mjs	208	dnsIn		未定位
-config.test.mjs	209	assert listen		未定位
-config.test.mjs	210	assert listen_port		未定位
-config.test.mjs	213	directForNodes 默认开	backend/internal/singbox/pending.go:101	已定位
-config.test.mjs	214	collectDirectHosts		未定位
-config.test.mjs	215	hosts	backend/internal/mihomo/buildconfig.go:275	已定位
-config.test.mjs	219	assert hosts		未定位
-config.test.mjs	222	订阅多地址时每个主机名都直连		未定位
-config.test.mjs	223	collectDirectHosts		未定位
-config.test.mjs	224	hosts	backend/internal/mihomo/buildconfig.go:275	已定位
-config.test.mjs	228	assert domains		未定位
-config.test.mjs	231	directHostCidrs 并进直连规则集,配置只引用两份规则集		未定位
-config.test.mjs	232	buildConfigDetailed		未定位
-config.test.mjs	233	rule	backend/internal/geodata/geodata.go:243	已定位
-config.test.mjs	234	assert rule		未定位
-config.test.mjs	235	assert IP not inlined		未定位
-config.test.mjs	236	assert rule_set entries		未定位
-config.test.mjs	240	assert DNS bypass by domain set		未定位
-config.test.mjs	241	assert directHosts.cidrs		未定位
-config.test.mjs	242	assert dedupe		未定位
-config.test.mjs	243	buildConfigDetailed		未定位
-config.test.mjs	244	assert directHosts null		未定位
-config.test.mjs	245	assert no obnode-direct		未定位
-config.test.mjs	247	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	248	inlineRule		未定位
-config.test.mjs	249	assert inline ip_cidr		未定位
-config.test.mjs	250	assert no rule set ref		未定位
-config.test.mjs	253	aligned 内联写法条数和部署一致		未定位
-config.test.mjs	254	empty	backend/internal/dnsdecide/decide.go:577	已定位
-config.test.mjs	255	deployed		未定位
-config.test.mjs	256	aligned		未定位
-config.test.mjs	257	assert route rule count		未定位
-config.test.mjs	258	assert dns rule count		未定位
-config.test.mjs	259	assert placeholder domain		未定位
-config.test.mjs	260	phone		未定位
-config.test.mjs	261	assert phone clean		未定位
-config.test.mjs	264	节点站点直连不收 Cloudflare 共享地址（#304）		未定位
-config.test.mjs	265	cfNodes		未定位
-config.test.mjs	266	buildConfigDetailed		未定位
-config.test.mjs	267	assert normal IP kept		未定位
-config.test.mjs	268	for cf ranges		未定位
-config.test.mjs	269	assert CF not in cidrs		未定位
-config.test.mjs	270	assert CF not in bypass rules		未定位
-config.test.mjs	274	防回环:目标 tun 网段直接拒绝且排在 ip_is_private 前		未定位
-config.test.mjs	275	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	276	i	backend/internal/dnsplan/regex.go:158	已定位
-config.test.mjs	277	j		未定位
-config.test.mjs	278	assert order		未定位
-config.test.mjs	279	assert reject cidr		未定位
-config.test.mjs	280	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	281	r6		未定位
-config.test.mjs	282	assert v6 cidr		未定位
-config.test.mjs	285	dnsmasq 模式多一个绑定 lo 的直连出站		未定位
-config.test.mjs	286	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	287	ob		未定位
-config.test.mjs	288	assert dnsmasq outbound		未定位
-config.test.mjs	289	back		未定位
-config.test.mjs	290	reject	backend/internal/mihomo/dnsshape.go:131	已定位
-config.test.mjs	291	assert order		未定位
-config.test.mjs	292	assert outbound		未定位
-config.test.mjs	293	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	294	assert no dnsmasq outbound		未定位
-config.test.mjs	295	assert no override_address		未定位
-config.test.mjs	298	出站 tag 撞名直接报错		未定位
-config.test.mjs	300	twin		未定位
-config.test.mjs	301	assert throws duplicate node		未定位
-config.test.mjs	302	policyClash		未定位
-config.test.mjs	303	assert throws policy clash		未定位
-config.test.mjs	306	dns-in 监听地址随 ipv6 双栈/单栈	backend/internal/egresscountry/egresscountry.go:101	已定位
-config.test.mjs	307	on	backend/internal/contentfilter/service.go:188	已定位
-config.test.mjs	308	off	backend/internal/dnsqlog/tail.go:139	已定位
-config.test.mjs	309	assert dual stack		未定位
-config.test.mjs	310	assert v4 only		未定位
-config.test.mjs	313	DNS 规则不引用含 IP 的规则集		未定位
-config.test.mjs	314	tag	backend/internal/clientapp/app_public.go:63	已定位
-config.test.mjs	315	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	319	ruleLists		未定位
-config.test.mjs	326	policy p1 Netflix		未定位
-config.test.mjs	327	policy p2 Speed		未定位
-config.test.mjs	328	policy p3 国内		未定位
-config.test.mjs	334	tagsOf		未定位
-config.test.mjs	335	dnsTags		未定位
-config.test.mjs	336	assert dnsTags nonempty		未定位
-config.test.mjs	337	assert dnsTags no IP sets		未定位
-config.test.mjs	339	partsOf		未定位
-config.test.mjs	340	assert Netflix parts		未定位
-config.test.mjs	341	assert Speed parts		未定位
-config.test.mjs	342	assert 国内 dns-direct		未定位
-config.test.mjs	346	subnets	backend/internal/clientapp/clientapp.go:238	已定位
-config.test.mjs	347	firstLayerGroups		未定位
-config.test.mjs	348	firstLayerProfile(over)		未定位
-config.test.mjs	350	firstLayerProfile.ipv6		未定位
-config.test.mjs	351	firstLayerProfile.dns		未定位
-config.test.mjs	352	firstLayerProfile.tun		未定位
-config.test.mjs	353	firstLayerProfile.routing		未定位
-config.test.mjs	357	前置自定义分流送节点的私网段要从排除表挖出（审核 B5）		未定位
-config.test.mjs	358	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	367	ex	backend/internal/update/job.go:239	已定位
-config.test.mjs	368	assert 10.77 carved		未定位
-config.test.mjs	369	assert fd77 carved		未定位
-config.test.mjs	370	assert direct private kept		未定位
-config.test.mjs	371	assert missing outbound kept		未定位
-config.test.mjs	372	assert other 10/8 kept		未定位
-config.test.mjs	374	assert IP row guarded		未定位
-config.test.mjs	377	dnsmasq 模式不再挖本机网段（审核 A2）		未定位
-config.test.mjs	378	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	379	assert auto_redirect		未定位
-config.test.mjs	380	assert LAN excluded		未定位
-config.test.mjs	381	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	382	assert LAN carved in hijack		未定位
-config.test.mjs	384	for both configs		未定位
-config.test.mjs	387	原生旁路·nft:静态候选表,配置不随类别变		未定位
-config.test.mjs	388	build(over,selections)	backend/internal/singbox/rulelists.go:303	已定位
-config.test.mjs	389	variants		未定位
-config.test.mjs	395	for variants		未定位
-config.test.mjs	396	assert route_exclude_address_set		未定位
-config.test.mjs	397	entry	backend/internal/hotswap/hotswap.go:80	已定位
-config.test.mjs	398	assert format binary		未定位
-config.test.mjs	399	assert path		未定位
-config.test.mjs	400	assert original set		未定位
-config.test.mjs	401	assert 国内 rules		未定位
-config.test.mjs	403	assert route_address_set		未定位
-config.test.mjs	404	for route_address_set		未定位
-config.test.mjs	406	assert need set entry		未定位
-config.test.mjs	411	原生旁路·纯 tun:静态写法,条件不满足不写（审核 A1）		未定位
-config.test.mjs	412	pure(over)	backend/internal/dnsdecide/sets.go:539	已定位
-config.test.mjs	413	build(prof,selections)	backend/internal/singbox/rulelists.go:303	已定位
-config.test.mjs	414	on	backend/internal/contentfilter/service.go:188	已定位
-config.test.mjs	415	assert exclude set		未定位
-config.test.mjs	416	assert no whitelist side		未定位
-config.test.mjs	417	assert geoip-cn registered		未定位
-config.test.mjs	418	assert no obflip-byp		未定位
-config.test.mjs	420	assert custom rule suppresses		未定位
-config.test.mjs	422	assert proxy client route suppresses		未定位
-config.test.mjs	423	assert direct client route allowed		未定位
-config.test.mjs	425	assert selection flip suppresses		未定位
-config.test.mjs	429	纯 tun + 裁剪集合:裁剪的引用 obflip-byp 文件（GitHub #225）		未定位
-config.test.mjs	430	pure	backend/internal/dnsdecide/sets.go:539	已定位
-config.test.mjs	431	build(nativeBypass)	backend/internal/singbox/rulelists.go:303	已定位
-config.test.mjs	432	trimmed		未定位
-config.test.mjs	433	assert trimmed set		未定位
-config.test.mjs	434	entry	backend/internal/hotswap/hotswap.go:80	已定位
-config.test.mjs	435	assert entry local binary		未定位
-config.test.mjs	436	assert no whitelist		未定位
-config.test.mjs	437	whole		未定位
-config.test.mjs	438	assert whole set		未定位
-config.test.mjs	439	assert no obflip-byp entry		未定位
-config.test.mjs	442	例外挖洞不挖本机网段/tun/回环/链路本地（复审 R6a）		未定位
-config.test.mjs	443	for autoRedirect		未定位
-config.test.mjs	444	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	448	ex	backend/internal/update/job.go:239	已定位
-config.test.mjs	449	assert LAN terminal excluded		未定位
-config.test.mjs	450	assert tun carved		未定位
-config.test.mjs	451	assert 10.77 carved		未定位
-config.test.mjs	452	assert rule exists		未定位
-config.test.mjs	456	例外规则比排除段大也要挖（复审 R6b）		未定位
-config.test.mjs	457	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	461	ex	backend/internal/update/job.go:239	已定位
-config.test.mjs	462	assert 10.77 carved		未定位
-config.test.mjs	463	assert LAN excluded		未定位
-config.test.mjs	464	assert other private excluded		未定位
-config.test.mjs	467	FakeIP 原型:cache_file + v6 占位段挖出 + 部署结论优先		未定位
-config.test.mjs	468	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	469	assert store_fakeip		未定位
-config.test.mjs	470	assert fakeip server		未定位
-config.test.mjs	471	ex6		未定位
-config.test.mjs	472	assert 198.19 inside tun		未定位
-config.test.mjs	473	assert fc00::1 carved		未定位
-config.test.mjs	474	assert fd00::1 excluded		未定位
-config.test.mjs	475	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	476	assert store_fakeip false		未定位
-config.test.mjs	477	assert fc00::1 excluded		未定位
-config.test.mjs	480	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	481	assert given sets		未定位
-config.test.mjs	482	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	483	assert undefined		未定位
-config.test.mjs	486	FakeIP 换池使用独立缓存并保留手动选择		未定位
-config.test.mjs	487	args	backend/cmd/openbox-backend/main.go:191	已定位
-config.test.mjs	488	on	backend/internal/contentfilter/service.go:188	已定位
-config.test.mjs	489	assert cache path		未定位
-config.test.mjs	490	assert path marker		未定位
-config.test.mjs	491	assert path differs		未定位
-config.test.mjs	492	assert selection kept		未定位
-config.test.mjs	493	invalid	backend/internal/backup/import.go:86	已定位
-config.test.mjs	494	assert invalid falls back		未定位
-config.test.mjs	495	off	backend/internal/dnsqlog/tail.go:139	已定位
-config.test.mjs	496	assert plain cache path		未定位
-config.test.mjs	499	IPv6 分层:ipv6Proxy=ipv4 时站点集前恒定 v6 拒绝,DNS 代理支只解析 A		未定位
-config.test.mjs	500	p(over)	backend/internal/egresscountry/egresscountry.go:459	已定位
-config.test.mjs	502	policies	backend/internal/clientbuild/build.go:220	已定位
-config.test.mjs	508	G		未定位
-config.test.mjs	509	CN		未定位
-config.test.mjs	510	split		未定位
-config.test.mjs	511	g	backend/internal/mihomo/routeshape.go:271	已定位
-config.test.mjs	512	assert v6 reject before Google		未定位
-config.test.mjs	514	assert IP pair		未定位
-config.test.mjs	519	cn		未定位
-config.test.mjs	520	assert 国内 v6 reject		未定位
-config.test.mjs	521	assert fallback v6 reject		未定位
-config.test.mjs	522	assert no bare v6 reject		未定位
-config.test.mjs	523	gi		未定位
-config.test.mjs	524	assert AAAA predefined NOERROR		未定位
-config.test.mjs	525	assert dns proxy rule		未定位
-config.test.mjs	526	assert dns direct rule		未定位
-config.test.mjs	527	assert strategy		未定位
-config.test.mjs	528	assert tun v6 address		未定位
-config.test.mjs	530	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	531	assert route rules unchanged		未定位
-config.test.mjs	532	assert dns rules unchanged		未定位
-config.test.mjs	534	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	535	assert no ip_version		未定位
-config.test.mjs	536	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	537	assert no ip_version		未定位
-config.test.mjs	538	assert strategy ipv4_only		未定位
-config.test.mjs	539	assert no v6 address		未定位
-config.test.mjs	542	tun v6 排除表（T6）:组播段保留,auto_redirect 挖全 1 地址		未定位
-config.test.mjs	543	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	544	ex6		未定位
-config.test.mjs	546	assert ff3e covered		未定位
-config.test.mjs	547	assert ffbe covered		未定位
-config.test.mjs	548	assert max-1 covered		未定位
-config.test.mjs	550	assert all-ones not excluded		未定位
-config.test.mjs	551	assert ff00::/8 not literal		未定位
-config.test.mjs	552	assert fe80 present		未定位
-config.test.mjs	554	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	555	pure6		未定位
-config.test.mjs	556	assert ff00::/8 intact		未定位
-config.test.mjs	557	assert auto_redirect undefined		未定位
-config.test.mjs	559	for on,pure		未定位
-config.test.mjs	562	第四轮 T4:DNS 禁用模式不让直连集合越过域名代理集合		未定位
-config.test.mjs	565	p	backend/internal/egresscountry/egresscountry.go:459	已定位
-config.test.mjs	568	policies	backend/internal/clientbuild/build.go:220	已定位
-config.test.mjs	573	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	574	assert no bypass		未定位
-config.test.mjs	576	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	577	assert geoip-cn allowed		未定位
-config.test.mjs	579	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	580	assert blocked		未定位
-config.test.mjs	583	预解析不进正式配置:无 resolve 动作		未定位
-config.test.mjs	584	p	backend/internal/egresscountry/egresscountry.go:459	已定位
-config.test.mjs	591	for profile		未定位
-config.test.mjs	592	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	593	assert no resolve action		未定位
-config.test.mjs	595	assert rule order		未定位
-config.test.mjs	597	assert single proxy resolver		未定位
-config.test.mjs	601	sing-box 1.14 tun dns_mode		未定位
-config.test.mjs	602	tun(over)		未定位
-config.test.mjs	603	dm		未定位
-config.test.mjs	604	assert dns_mode hijack		未定位
-config.test.mjs	605	assert dns_address		未定位
-config.test.mjs	606	hj		未定位
-config.test.mjs	607	assert hijack		未定位
-config.test.mjs	608	assert dual dns_address		未定位
-config.test.mjs	609	off	backend/internal/dnsqlog/tail.go:139	已定位
-config.test.mjs	610	assert disabled		未定位
-config.test.mjs	611	assert no dns_address		未定位
-config.test.mjs	612	assert no auto_redirect		未定位
-config.test.mjs	613	pure	backend/internal/dnsdecide/sets.go:539	已定位
-config.test.mjs	614	assert disabled		未定位
-config.test.mjs	615	assert no dns_address		未定位
-config.test.mjs	618	IPv6 ipv6Proxy=bypass:tun 无 v6 地址/不劫 v6/不插 v6 拒绝		未定位
-config.test.mjs	619	p	backend/internal/egresscountry/egresscountry.go:459	已定位
-config.test.mjs	623	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	624	tun		未定位
-config.test.mjs	625	assert v4-only address		未定位
-config.test.mjs	626	assert no v6 exclude		未定位
-config.test.mjs	627	assert dns_address		未定位
-config.test.mjs	628	assert no v6 reject		未定位
-config.test.mjs	629	assert strategy		未定位
-config.test.mjs	631	assert no AAAA predefined		未定位
-config.test.mjs	633	assert v4-only loop reject		未定位
-config.test.mjs	634	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	635	assert no inet6_range		未定位
-config.test.mjs	640	IPv6 bypass 不生成严格路由拒绝（GitHub #47）		未定位
-config.test.mjs	641	for mode		未定位
-config.test.mjs	642	for autoRedirect		未定位
-config.test.mjs	643	for ipv6		未定位
-config.test.mjs	644	for ipv6Proxy		未定位
-config.test.mjs	645	p	backend/internal/egresscountry/egresscountry.go:459	已定位
-config.test.mjs	649	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	650	bypass		未定位
-config.test.mjs	651	assert strict_route		未定位
-config.test.mjs	652	if (bypass)		未定位
-config.test.mjs	653	assert address		未定位
-config.test.mjs	654	assert no v6 reject		未定位
-config.test.mjs	655	assert strategy		未定位
-config.test.mjs	663	终端不进内核（GitHub #39）:tun exclude_mac_address		未定位
-config.test.mjs	664	routes	backend/cmd/openbox-backend/main.go:2445	已定位
-config.test.mjs	665	route sw	backend/internal/clientbuild/clientbuild.go:182	已定位
-config.test.mjs	666	route ps	backend/internal/clientbuild/clientbuild.go:182	已定位
-config.test.mjs	667	route tv	backend/internal/clientbuild/clientbuild.go:182	已定位
-config.test.mjs	669	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	670	assert exclude_mac_address		未定位
-config.test.mjs	671	direct	backend/cmd/openbox-backend/main.go:2214	已定位
-config.test.mjs	673	assert direct fallback rule		未定位
-config.test.mjs	674	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	675	assert exclude undefined		未定位
-config.test.mjs	676	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	677	assert exclude undefined		未定位
-config.test.mjs	680	终端分流按 MAC:路由/DNS 写 source_mac_address;按 IP 白名单交 nft		未定位
-config.test.mjs	681	tv		未定位
-config.test.mjs	682	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	683	assert route by mac		未定位
-config.test.mjs	684	assert no ip route		未定位
-config.test.mjs	685	assert dns by mac		未定位
-config.test.mjs	686	mixed		未定位
-config.test.mjs	690	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	691	assert no include_mac		未定位
-config.test.mjs	692	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	693	assert no exclude_mac		未定位
-config.test.mjs	694	assert ip direct rule		未定位
-config.test.mjs	697	只让这些终端进内核（GitHub #187）:tun include_mac_address		未定位
-config.test.mjs	698	routes	backend/cmd/openbox-backend/main.go:2445	已定位
-config.test.mjs	703	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	704	assert include_mac_address		未定位
-config.test.mjs	705	assert no source rules		未定位
-config.test.mjs	706	assert no dns source rules		未定位
-config.test.mjs	707	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	708	assert include undefined		未定位
-config.test.mjs	709	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	710	assert include undefined		未定位
-config.test.mjs	713	节点专用解析器（GitHub #136）:outbound domain_resolver + DoH server		未定位
-config.test.mjs	714	doh		未定位
-config.test.mjs	715	byIp		未定位
-config.test.mjs	716	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	719	subscriptions	backend/internal/diagnostics/upstream.go:86	已定位
-config.test.mjs	721	out(tag)	backend/cmd/openbox-backend/main.go:597	已定位
-config.test.mjs	722	assert AT-01 resolver		未定位
-config.test.mjs	723	assert IP server none		未定位
-config.test.mjs	724	assert other sub none		未定位
-config.test.mjs	725	doh1		未定位
-config.test.mjs	726	assert DoH server		未定位
-config.test.mjs	727	assert bootstrap server		未定位
-config.test.mjs	728	assert not in dns.rules		未定位
-config.test.mjs	732	TUN 参数（#236 #239）:stack 默认 mixed,mtu 只在设了时写		未定位
-config.test.mjs	733	buildConfig	backend/internal/probe/probe.go:224	已定位
-config.test.mjs	734	base	backend/internal/kernelgen/kernelgen.go:332	已定位
-config.test.mjs	735	tunOf(profile)		未定位
-config.test.mjs	736	def	backend/internal/sub/links.go:492	已定位
-config.test.mjs	737	assert default stack		未定位
-config.test.mjs	738	assert no mtu key		未定位
-config.test.mjs	739	g	backend/internal/mihomo/routeshape.go:271	已定位
-config.test.mjs	740	assert gvisor		未定位
-config.test.mjs	741	assert mtu		未定位
-config.test.mjs	743	assert unknown stack fallback		未定位
+config.test.mjs	1	assert	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	2	test	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	3	FLIP_FALLBACK_TAG, andRule, flipFlagTag	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	4	buildConfig, buildConfigDetailed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	5	createNode	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	6	cidrContains	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	7	fakeIpCachePath	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	8	noDomainGuard, splitNoDomainGuard	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	10	nodes	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	11	node 美国-01	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	12	node WG-01	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	14	regionGroups	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	15	profile	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	16	profile.ipv6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	17	profile.dns	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	18	profile.routing	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	19	profile.rulesetDir	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	20	profile.clashApiSecret	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	23	buildConfig 顶层结构	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	24	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	25	assert log.level	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	26	assert inbound[0].type	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	27	assert tun address count	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	28	assert clash api controller	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	29	assert clash api secret	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	31	assert wireguard endpoint	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	32	assert no wireguard outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	34	assert builtin direct	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	35	assert fallback selector	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	36	assert retired tags absent	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	37	assert node outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	40	ipv6 关:tun address 仅 v4	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	41	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	42	assert address count 1	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	43	assert dns strategy	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	46	兜底改名后 route.final、DNS 和 selector 同名（GitHub #46）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	47	for fallbackName	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	48	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	52	fallback	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	53	assert fallback selector	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	54	assert route.final	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	55	assert dns-proxy detour	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	56	assert no 其他	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	60	每条策略生成一个同名 selector	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	61	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	64	userGroups	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	69	routing.regionMode	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	70	routing.policies	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	74	sel	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	75	assert selector object	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	82	assert block outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	83	rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	84	assert rule_set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	87	站点集 default 不在成员表时落第一个成员	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	88	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	95	policies[0].default	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	99	sel	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	100	assert default	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	103	停用拒绝:不生成 block 出站	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	107	userGroups	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	112	policies	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	116	assert no block	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	117	assert selector members	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	120	内置直连改名后规则和空组占位跟着新名字	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	124	userGroups	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	126	空组	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	128	profile.routing	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	130	assert renamed direct	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	131	assert old name gone	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	132	assert private rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	133	assert empty group members	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	136	tun:私网/链路本地/组播排除,UDP 60s	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	137	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	138	ex4	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	139	for private prefixes	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	141	assert 172.16.0.0/12 not excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	142	assert carved halves	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	143	assert udp_timeout	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	144	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	145	ex6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	146	assert fc00::/7 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	147	assert fe80::/10 present	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	148	cidrContains	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	149	assert tun v6 subnet not excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	150	assert other v6 private excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	153	本机接口网段从排除表挖出（auto_redirect）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	154	cidrContains	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	156	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	157	ex	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	158	assert LAN not excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	159	assert tun gateway not excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	160	assert other private excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	161	assert same-/16 other excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	164	没有 auto_redirect 时本机网段整段排除	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	165	cidrContains	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	166	subnets	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	167	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	168	assert auto_redirect undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	169	assert LAN excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	170	assert tun gateway carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	171	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	172	assert LAN excluded when redirect off	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	173	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	174	assert auto_redirect true	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	175	assert LAN carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	178	tun.autoRedirect 默认关闭,可开启	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	179	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	180	assert undefined by default	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	181	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	182	assert enabled	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	185	dns.mode=hijack 全局 hijack-dns;dns-in 三种模式都有	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	186	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	187	assert global hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	188	dnsIn	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	189	assert dns-in object	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	192	dns.mode=off 只劫持 dns-in 自己	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	193	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	194	hijacks	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	195	assert only inbound hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	196	assert dns-in listen	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	197	assert auto_redirect undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	198	assert auto_route true	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	199	assert no dnsmasq outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	202	dns.mode=dnsmasq:hijack 仅限 dns-in,DNS 入站 7853	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	203	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	204	hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	205	assert hijack exists	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	206	assert hijack inbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	207	assert no protocol	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	208	dnsIn	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	209	assert listen	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	210	assert listen_port	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	213	directForNodes 默认开	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	214	collectDirectHosts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	215	hosts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	219	assert hosts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	222	订阅多地址时每个主机名都直连	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	223	collectDirectHosts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	224	hosts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	228	assert domains	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	231	directHostCidrs 并进直连规则集,配置只引用两份规则集	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	232	buildConfigDetailed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	233	rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	234	assert rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	235	assert IP not inlined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	236	assert rule_set entries	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	240	assert DNS bypass by domain set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	241	assert directHosts.cidrs	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	242	assert dedupe	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	243	buildConfigDetailed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	244	assert directHosts null	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	245	assert no obnode-direct	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	247	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	248	inlineRule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	249	assert inline ip_cidr	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	250	assert no rule set ref	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	253	aligned 内联写法条数和部署一致	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	254	empty	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	255	deployed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	256	aligned	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	257	assert route rule count	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	258	assert dns rule count	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	259	assert placeholder domain	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	260	phone	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	261	assert phone clean	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	264	节点站点直连不收 Cloudflare 共享地址（#304）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	265	cfNodes	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	266	buildConfigDetailed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	267	assert normal IP kept	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	268	for cf ranges	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	269	assert CF not in cidrs	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	270	assert CF not in bypass rules	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	274	防回环:目标 tun 网段直接拒绝且排在 ip_is_private 前	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	275	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	276	i	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	277	j	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	278	assert order	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	279	assert reject cidr	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	280	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	281	r6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	282	assert v6 cidr	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	285	dnsmasq 模式多一个绑定 lo 的直连出站	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	286	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	287	ob	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	288	assert dnsmasq outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	289	back	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	290	reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	291	assert order	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	292	assert outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	293	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	294	assert no dnsmasq outbound	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	295	assert no override_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	298	出站 tag 撞名直接报错	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	300	twin	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	301	assert throws duplicate node	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	302	policyClash	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	303	assert throws policy clash	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	306	dns-in 监听地址随 ipv6 双栈/单栈	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	307	on	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	308	off	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	309	assert dual stack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	310	assert v4 only	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	313	DNS 规则不引用含 IP 的规则集	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	314	tag	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	315	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	319	ruleLists	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	326	policy p1 Netflix	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	327	policy p2 Speed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	328	policy p3 国内	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	334	tagsOf	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	335	dnsTags	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	336	assert dnsTags nonempty	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	337	assert dnsTags no IP sets	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	339	partsOf	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	340	assert Netflix parts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	341	assert Speed parts	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	342	assert 国内 dns-direct	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	346	subnets	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	347	firstLayerGroups	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	348	firstLayerProfile(over)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	350	firstLayerProfile.ipv6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	351	firstLayerProfile.dns	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	352	firstLayerProfile.tun	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	353	firstLayerProfile.routing	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	357	前置自定义分流送节点的私网段要从排除表挖出（审核 B5）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	358	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	367	ex	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	368	assert 10.77 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	369	assert fd77 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	370	assert direct private kept	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	371	assert missing outbound kept	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	372	assert other 10/8 kept	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	374	assert IP row guarded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	377	dnsmasq 模式不再挖本机网段（审核 A2）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	378	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	379	assert auto_redirect	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	380	assert LAN excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	381	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	382	assert LAN carved in hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	384	for both configs	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	387	原生旁路·nft:静态候选表,配置不随类别变	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	388	build(over,selections)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	389	variants	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	395	for variants	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	396	assert route_exclude_address_set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	397	entry	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	398	assert format binary	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	399	assert path	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	400	assert original set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	401	assert 国内 rules	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	403	assert route_address_set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	404	for route_address_set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	406	assert need set entry	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	411	原生旁路·纯 tun:静态写法,条件不满足不写（审核 A1）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	412	pure(over)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	413	build(prof,selections)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	414	on	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	415	assert exclude set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	416	assert no whitelist side	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	417	assert geoip-cn registered	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	418	assert no obflip-byp	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	420	assert custom rule suppresses	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	422	assert proxy client route suppresses	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	423	assert direct client route allowed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	425	assert selection flip suppresses	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	429	纯 tun + 裁剪集合:裁剪的引用 obflip-byp 文件（GitHub #225）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	430	pure	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	431	build(nativeBypass)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	432	trimmed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	433	assert trimmed set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	434	entry	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	435	assert entry local binary	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	436	assert no whitelist	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	437	whole	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	438	assert whole set	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	439	assert no obflip-byp entry	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	442	例外挖洞不挖本机网段/tun/回环/链路本地（复审 R6a）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	443	for autoRedirect	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	444	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	448	ex	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	449	assert LAN terminal excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	450	assert tun carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	451	assert 10.77 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	452	assert rule exists	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	456	例外规则比排除段大也要挖（复审 R6b）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	457	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	461	ex	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	462	assert 10.77 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	463	assert LAN excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	464	assert other private excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	467	FakeIP 原型:cache_file + v6 占位段挖出 + 部署结论优先	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	468	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	469	assert store_fakeip	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	470	assert fakeip server	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	471	ex6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	472	assert 198.19 inside tun	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	473	assert fc00::1 carved	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	474	assert fd00::1 excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	475	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	476	assert store_fakeip false	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	477	assert fc00::1 excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	480	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	481	assert given sets	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	482	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	483	assert undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	486	FakeIP 换池使用独立缓存并保留手动选择	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	487	args	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	488	on	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	489	assert cache path	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	490	assert path marker	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	491	assert path differs	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	492	assert selection kept	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	493	invalid	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	494	assert invalid falls back	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	495	off	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	496	assert plain cache path	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	499	IPv6 分层:ipv6Proxy=ipv4 时站点集前恒定 v6 拒绝,DNS 代理支只解析 A	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	500	p(over)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	502	policies	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	508	G	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	509	CN	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	510	split	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	511	g	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	512	assert v6 reject before Google	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	514	assert IP pair	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	519	cn	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	520	assert 国内 v6 reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	521	assert fallback v6 reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	522	assert no bare v6 reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	523	gi	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	524	assert AAAA predefined NOERROR	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	525	assert dns proxy rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	526	assert dns direct rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	527	assert strategy	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	528	assert tun v6 address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	530	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	531	assert route rules unchanged	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	532	assert dns rules unchanged	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	534	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	535	assert no ip_version	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	536	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	537	assert no ip_version	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	538	assert strategy ipv4_only	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	539	assert no v6 address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	542	tun v6 排除表（T6）:组播段保留,auto_redirect 挖全 1 地址	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	543	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	544	ex6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	546	assert ff3e covered	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	547	assert ffbe covered	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	548	assert max-1 covered	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	550	assert all-ones not excluded	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	551	assert ff00::/8 not literal	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	552	assert fe80 present	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	554	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	555	pure6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	556	assert ff00::/8 intact	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	557	assert auto_redirect undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	559	for on,pure	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	562	第四轮 T4:DNS 禁用模式不让直连集合越过域名代理集合	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	565	p	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	568	policies	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	573	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	574	assert no bypass	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	576	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	577	assert geoip-cn allowed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	579	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	580	assert blocked	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	583	预解析不进正式配置:无 resolve 动作	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	584	p	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	591	for profile	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	592	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	593	assert no resolve action	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	595	assert rule order	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	597	assert single proxy resolver	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	601	sing-box 1.14 tun dns_mode	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	602	tun(over)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	603	dm	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	604	assert dns_mode hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	605	assert dns_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	606	hj	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	607	assert hijack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	608	assert dual dns_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	609	off	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	610	assert disabled	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	611	assert no dns_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	612	assert no auto_redirect	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	613	pure	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	614	assert disabled	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	615	assert no dns_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	618	IPv6 ipv6Proxy=bypass:tun 无 v6 地址/不劫 v6/不插 v6 拒绝	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	619	p	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	623	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	624	tun	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	625	assert v4-only address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	626	assert no v6 exclude	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	627	assert dns_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	628	assert no v6 reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	629	assert strategy	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	631	assert no AAAA predefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	633	assert v4-only loop reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	634	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	635	assert no inet6_range	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	640	IPv6 bypass 不生成严格路由拒绝（GitHub #47）	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	641	for mode	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	642	for autoRedirect	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	643	for ipv6	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	644	for ipv6Proxy	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	645	p	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	649	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	650	bypass	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	651	assert strict_route	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	652	if (bypass)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	653	assert address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	654	assert no v6 reject	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	655	assert strategy	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	663	终端不进内核（GitHub #39）:tun exclude_mac_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	664	routes	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	665	route sw	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	666	route ps	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	667	route tv	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	669	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	670	assert exclude_mac_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	671	direct	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	673	assert direct fallback rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	674	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	675	assert exclude undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	676	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	677	assert exclude undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	680	终端分流按 MAC:路由/DNS 写 source_mac_address;按 IP 白名单交 nft	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	681	tv	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	682	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	683	assert route by mac	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	684	assert no ip route	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	685	assert dns by mac	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	686	mixed	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	690	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	691	assert no include_mac	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	692	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	693	assert no exclude_mac	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	694	assert ip direct rule	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	697	只让这些终端进内核（GitHub #187）:tun include_mac_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	698	routes	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	703	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	704	assert include_mac_address	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	705	assert no source rules	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	706	assert no dns source rules	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	707	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	708	assert include undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	709	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	710	assert include undefined	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	713	节点专用解析器（GitHub #136）:outbound domain_resolver + DoH server	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	714	doh	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	715	byIp	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	716	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	719	subscriptions	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	721	out(tag)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	722	assert AT-01 resolver	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	723	assert IP server none	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	724	assert other sub none	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	725	doh1	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	726	assert DoH server	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	727	assert bootstrap server	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	728	assert not in dns.rules	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	732	TUN 参数（#236 #239）:stack 默认 mixed,mtu 只在设了时写	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	733	buildConfig	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	734	base	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	735	tunOf(profile)	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	736	def	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	737	assert default stack	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	738	assert no mtu key	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	739	g	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	740	assert gvisor	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	741	assert mtu	core/internal/config/*_test.go；testdata config_golden.json	一致
+config.test.mjs	743	assert unknown stack fallback	core/internal/config/*_test.go；testdata config_golden.json	一致
 countries.mjs	6	COUNTRY_CATALOG		未定位
 countries.mjs	7	HK entry		未定位
 countries.mjs	12	US entry		未定位

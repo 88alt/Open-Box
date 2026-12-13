@@ -1,0 +1,475 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+config.test.mjs	1	import	assert	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	2	import	test	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	3	import	FLIP_FALLBACK_TAG, andRule, flipFlagTag	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	4	import	buildConfig, buildConfigDetailed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	5	import	createNode	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	6	import	cidrContains	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	7	import	fakeIpCachePath	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	8	import	noDomainGuard, splitNoDomainGuard	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	10	constant	nodes	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	11	field	node 美国-01	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	12	field	node WG-01	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	14	constant	regionGroups	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	15	constant	profile	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	16	default	profile.ipv6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	17	field	profile.dns	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	18	field	profile.routing	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	19	field	profile.rulesetDir	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	20	field	profile.clashApiSecret	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	23	test	buildConfig 顶层结构	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	24	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	25	test	assert log.level	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	26	test	assert inbound[0].type	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	27	test	assert tun address count	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	28	test	assert clash api controller	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	29	test	assert clash api secret	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	31	test	assert wireguard endpoint	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	32	test	assert no wireguard outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	34	test	assert builtin direct	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	35	test	assert fallback selector	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	36	test	assert retired tags absent	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	37	test	assert node outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	40	test	ipv6 关:tun address 仅 v4	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	41	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	42	test	assert address count 1	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	43	test	assert dns strategy	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	46	test	兜底改名后 route.final、DNS 和 selector 同名（GitHub #46）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	47	branch	for fallbackName	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	48	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	52	constant	fallback	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	53	test	assert fallback selector	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	54	test	assert route.final	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	55	test	assert dns-proxy detour	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	56	test	assert no 其他	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	60	test	每条策略生成一个同名 selector	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	61	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	64	field	userGroups	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	69	field	routing.regionMode	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	70	field	routing.policies	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	74	field	sel	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	75	test	assert selector object	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	82	test	assert block outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	83	field	rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	84	test	assert rule_set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	87	test	站点集 default 不在成员表时落第一个成员	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	88	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	95	field	policies[0].default	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	99	field	sel	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	100	test	assert default	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	103	test	停用拒绝:不生成 block 出站	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	107	field	userGroups	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	112	field	policies	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	116	test	assert no block	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	117	test	assert selector members	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	120	test	内置直连改名后规则和空组占位跟着新名字	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	124	field	userGroups	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	126	field	空组	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	128	field	profile.routing	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	130	test	assert renamed direct	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	131	test	assert old name gone	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	132	test	assert private rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	133	test	assert empty group members	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	136	test	tun:私网/链路本地/组播排除,UDP 60s	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	137	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	138	field	ex4	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	139	branch	for private prefixes	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	141	test	assert 172.16.0.0/12 not excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	142	test	assert carved halves	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	143	test	assert udp_timeout	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	144	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	145	field	ex6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	146	test	assert fc00::/7 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	147	test	assert fe80::/10 present	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	148	import	cidrContains	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	149	test	assert tun v6 subnet not excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	150	test	assert other v6 private excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	153	test	本机接口网段从排除表挖出（auto_redirect）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	154	import	cidrContains	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	156	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	157	field	ex	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	158	test	assert LAN not excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	159	test	assert tun gateway not excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	160	test	assert other private excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	161	test	assert same-/16 other excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	164	test	没有 auto_redirect 时本机网段整段排除	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	165	import	cidrContains	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	166	constant	subnets	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	167	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	168	test	assert auto_redirect undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	169	test	assert LAN excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	170	test	assert tun gateway carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	171	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	172	test	assert LAN excluded when redirect off	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	173	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	174	test	assert auto_redirect true	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	175	test	assert LAN carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	178	test	tun.autoRedirect 默认关闭,可开启	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	179	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	180	test	assert undefined by default	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	181	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	182	test	assert enabled	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	185	test	dns.mode=hijack 全局 hijack-dns;dns-in 三种模式都有	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	186	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	187	test	assert global hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	188	field	dnsIn	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	189	test	assert dns-in object	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	192	test	dns.mode=off 只劫持 dns-in 自己	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	193	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	194	constant	hijacks	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	195	test	assert only inbound hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	196	test	assert dns-in listen	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	197	test	assert auto_redirect undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	198	test	assert auto_route true	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	199	test	assert no dnsmasq outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	202	test	dns.mode=dnsmasq:hijack 仅限 dns-in,DNS 入站 7853	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	203	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	204	field	hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	205	test	assert hijack exists	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	206	test	assert hijack inbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	207	test	assert no protocol	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	208	field	dnsIn	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	209	test	assert listen	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	210	test	assert listen_port	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	213	test	directForNodes 默认开	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	214	import	collectDirectHosts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	215	field	hosts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	219	test	assert hosts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	222	test	订阅多地址时每个主机名都直连	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	223	import	collectDirectHosts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	224	field	hosts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	228	test	assert domains	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	231	test	directHostCidrs 并进直连规则集,配置只引用两份规则集	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	232	export	buildConfigDetailed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	233	field	rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	234	test	assert rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	235	test	assert IP not inlined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	236	test	assert rule_set entries	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	240	test	assert DNS bypass by domain set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	241	test	assert directHosts.cidrs	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	242	test	assert dedupe	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	243	export	buildConfigDetailed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	244	test	assert directHosts null	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	245	test	assert no obnode-direct	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	247	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	248	field	inlineRule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	249	test	assert inline ip_cidr	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	250	test	assert no rule set ref	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	253	test	aligned 内联写法条数和部署一致	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	254	constant	empty	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	255	constant	deployed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	256	constant	aligned	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	257	test	assert route rule count	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	258	test	assert dns rule count	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	259	test	assert placeholder domain	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	260	constant	phone	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	261	test	assert phone clean	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	264	test	节点站点直连不收 Cloudflare 共享地址（#304）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	265	constant	cfNodes	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	266	export	buildConfigDetailed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	267	test	assert normal IP kept	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	268	branch	for cf ranges	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	269	test	assert CF not in cidrs	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	270	test	assert CF not in bypass rules	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	274	test	防回环:目标 tun 网段直接拒绝且排在 ip_is_private 前	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	275	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	276	constant	i	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	277	constant	j	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	278	test	assert order	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	279	test	assert reject cidr	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	280	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	281	field	r6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	282	test	assert v6 cidr	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	285	test	dnsmasq 模式多一个绑定 lo 的直连出站	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	286	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	287	field	ob	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	288	test	assert dnsmasq outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	289	constant	back	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	290	constant	reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	291	test	assert order	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	292	test	assert outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	293	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	294	test	assert no dnsmasq outbound	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	295	test	assert no override_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	298	test	出站 tag 撞名直接报错	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	300	constant	twin	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	301	test	assert throws duplicate node	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	302	constant	policyClash	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	303	test	assert throws policy clash	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	306	test	dns-in 监听地址随 ipv6 双栈/单栈	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	307	field	on	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	308	field	off	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	309	test	assert dual stack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	310	test	assert v4 only	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	313	test	DNS 规则不引用含 IP 的规则集	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	314	constant	tag	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	315	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	319	field	ruleLists	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	326	field	policy p1 Netflix	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	327	field	policy p2 Speed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	328	field	policy p3 国内	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	334	function	tagsOf	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	335	constant	dnsTags	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	336	test	assert dnsTags nonempty	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	337	test	assert dnsTags no IP sets	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	339	function	partsOf	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	340	test	assert Netflix parts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	341	test	assert Speed parts	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	342	test	assert 国内 dns-direct	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	346	constant	subnets	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	347	constant	firstLayerGroups	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	348	function	firstLayerProfile(over)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	350	default	firstLayerProfile.ipv6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	351	default	firstLayerProfile.dns	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	352	default	firstLayerProfile.tun	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	353	default	firstLayerProfile.routing	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	357	test	前置自定义分流送节点的私网段要从排除表挖出（审核 B5）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	358	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	367	field	ex	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	368	test	assert 10.77 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	369	test	assert fd77 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	370	test	assert direct private kept	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	371	test	assert missing outbound kept	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	372	test	assert other 10/8 kept	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	374	test	assert IP row guarded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	377	test	dnsmasq 模式不再挖本机网段（审核 A2）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	378	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	379	test	assert auto_redirect	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	380	test	assert LAN excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	381	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	382	test	assert LAN carved in hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	384	branch	for both configs	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	387	test	原生旁路·nft:静态候选表,配置不随类别变	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	388	function	build(over,selections)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	389	constant	variants	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	395	branch	for variants	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	396	test	assert route_exclude_address_set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	397	field	entry	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	398	test	assert format binary	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	399	test	assert path	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	400	test	assert original set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	401	test	assert 国内 rules	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	403	test	assert route_address_set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	404	branch	for route_address_set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	406	test	assert need set entry	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	411	test	原生旁路·纯 tun:静态写法,条件不满足不写（审核 A1）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	412	function	pure(over)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	413	function	build(prof,selections)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	414	field	on	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	415	test	assert exclude set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	416	test	assert no whitelist side	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	417	test	assert geoip-cn registered	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	418	test	assert no obflip-byp	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	420	test	assert custom rule suppresses	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	422	test	assert proxy client route suppresses	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	423	test	assert direct client route allowed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	425	test	assert selection flip suppresses	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	429	test	纯 tun + 裁剪集合:裁剪的引用 obflip-byp 文件（GitHub #225）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	430	constant	pure	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	431	function	build(nativeBypass)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	432	constant	trimmed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	433	test	assert trimmed set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	434	field	entry	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	435	test	assert entry local binary	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	436	test	assert no whitelist	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	437	constant	whole	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	438	test	assert whole set	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	439	test	assert no obflip-byp entry	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	442	test	例外挖洞不挖本机网段/tun/回环/链路本地（复审 R6a）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	443	branch	for autoRedirect	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	444	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	448	field	ex	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	449	test	assert LAN terminal excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	450	test	assert tun carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	451	test	assert 10.77 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	452	test	assert rule exists	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	456	test	例外规则比排除段大也要挖（复审 R6b）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	457	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	461	field	ex	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	462	test	assert 10.77 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	463	test	assert LAN excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	464	test	assert other private excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	467	test	FakeIP 原型:cache_file + v6 占位段挖出 + 部署结论优先	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	468	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	469	test	assert store_fakeip	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	470	test	assert fakeip server	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	471	field	ex6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	472	test	assert 198.19 inside tun	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	473	test	assert fc00::1 carved	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	474	test	assert fd00::1 excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	475	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	476	test	assert store_fakeip false	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	477	test	assert fc00::1 excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	480	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	481	test	assert given sets	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	482	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	483	test	assert undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	486	test	FakeIP 换池使用独立缓存并保留手动选择	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	487	constant	args	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	488	field	on	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	489	test	assert cache path	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	490	test	assert path marker	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	491	test	assert path differs	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	492	test	assert selection kept	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	493	field	invalid	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	494	test	assert invalid falls back	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	495	field	off	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	496	test	assert plain cache path	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	499	test	IPv6 分层:ipv6Proxy=ipv4 时站点集前恒定 v6 拒绝,DNS 代理支只解析 A	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	500	function	p(over)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	502	field	policies	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	508	constant	G	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	509	constant	CN	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	510	constant	split	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	511	constant	g	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	512	test	assert v6 reject before Google	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	514	test	assert IP pair	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	519	constant	cn	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	520	test	assert 国内 v6 reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	521	test	assert fallback v6 reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	522	test	assert no bare v6 reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	523	constant	gi	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	524	test	assert AAAA predefined NOERROR	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	525	test	assert dns proxy rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	526	test	assert dns direct rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	527	test	assert strategy	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	528	test	assert tun v6 address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	530	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	531	test	assert route rules unchanged	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	532	test	assert dns rules unchanged	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	534	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	535	test	assert no ip_version	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	536	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	537	test	assert no ip_version	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	538	test	assert strategy ipv4_only	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	539	test	assert no v6 address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	542	test	tun v6 排除表（T6）:组播段保留,auto_redirect 挖全 1 地址	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	543	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	544	field	ex6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	546	test	assert ff3e covered	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	547	test	assert ffbe covered	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	548	test	assert max-1 covered	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	550	test	assert all-ones not excluded	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	551	test	assert ff00::/8 not literal	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	552	test	assert fe80 present	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	554	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	555	field	pure6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	556	test	assert ff00::/8 intact	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	557	test	assert auto_redirect undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	559	branch	for on,pure	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	562	test	第四轮 T4:DNS 禁用模式不让直连集合越过域名代理集合	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	565	field	p	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	568	field	policies	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	573	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	574	test	assert no bypass	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	576	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	577	test	assert geoip-cn allowed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	579	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	580	test	assert blocked	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	583	test	预解析不进正式配置:无 resolve 动作	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	584	field	p	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	591	branch	for profile	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	592	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	593	test	assert no resolve action	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	595	test	assert rule order	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	597	test	assert single proxy resolver	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	601	test	sing-box 1.14 tun dns_mode	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	602	function	tun(over)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	603	field	dm	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	604	test	assert dns_mode hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	605	test	assert dns_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	606	field	hj	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	607	test	assert hijack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	608	test	assert dual dns_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	609	field	off	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	610	test	assert disabled	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	611	test	assert no dns_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	612	test	assert no auto_redirect	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	613	field	pure	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	614	test	assert disabled	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	615	test	assert no dns_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	618	test	IPv6 ipv6Proxy=bypass:tun 无 v6 地址/不劫 v6/不插 v6 拒绝	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	619	field	p	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	623	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	624	constant	tun	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	625	test	assert v4-only address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	626	test	assert no v6 exclude	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	627	test	assert dns_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	628	test	assert no v6 reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	629	test	assert strategy	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	631	test	assert no AAAA predefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	633	test	assert v4-only loop reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	634	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	635	test	assert no inet6_range	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	640	test	IPv6 bypass 不生成严格路由拒绝（GitHub #47）	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	641	branch	for mode	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	642	branch	for autoRedirect	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	643	branch	for ipv6	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	644	branch	for ipv6Proxy	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	645	field	p	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	649	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	650	default	bypass	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	651	test	assert strict_route	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	652	branch	if (bypass)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	653	test	assert address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	654	test	assert no v6 reject	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	655	test	assert strategy	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	663	test	终端不进内核（GitHub #39）:tun exclude_mac_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	664	constant	routes	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	665	field	route sw	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	666	field	route ps	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	667	field	route tv	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	669	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	670	test	assert exclude_mac_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	671	constant	direct	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	673	test	assert direct fallback rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	674	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	675	test	assert exclude undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	676	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	677	test	assert exclude undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	680	test	终端分流按 MAC:路由/DNS 写 source_mac_address;按 IP 白名单交 nft	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	681	constant	tv	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	682	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	683	test	assert route by mac	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	684	test	assert no ip route	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	685	test	assert dns by mac	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	686	constant	mixed	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	690	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	691	test	assert no include_mac	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	692	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	693	test	assert no exclude_mac	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	694	test	assert ip direct rule	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	697	test	只让这些终端进内核（GitHub #187）:tun include_mac_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	698	constant	routes	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	703	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	704	test	assert include_mac_address	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	705	test	assert no source rules	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	706	test	assert no dns source rules	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	707	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	708	test	assert include undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	709	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	710	test	assert include undefined	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	713	test	节点专用解析器（GitHub #136）:outbound domain_resolver + DoH server	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	714	constant	doh	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	715	constant	byIp	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	716	export	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	719	field	subscriptions	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	721	function	out(tag)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	722	test	assert AT-01 resolver	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	723	test	assert IP server none	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	724	test	assert other sub none	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	725	field	doh1	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	726	test	assert DoH server	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	727	test	assert bootstrap server	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	728	test	assert not in dns.rules	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	732	test	TUN 参数（#236 #239）:stack 默认 mixed,mtu 只在设了时写	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	733	import	buildConfig	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	734	constant	base	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	735	function	tunOf(profile)	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	736	constant	def	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	737	test	assert default stack	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	738	test	assert no mtu key	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	739	constant	g	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	740	test	assert gvisor	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	741	test	assert mtu	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
+config.test.mjs	743	test	assert unknown stack fallback	一致	core/internal/config/*_test.go；testdata config_golden.json	configDetailed 字段/顺序/错误期望相同	config golden/向量	行为测试	
