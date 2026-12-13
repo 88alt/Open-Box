@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 5,252 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 1,778/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 5,300 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 1,826/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -28,7 +28,7 @@
 - [x] 462-019 `clash.mjs`：213/213 行，109 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-020 `clash.test.mjs`：268/268 行，107 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-021 `client-build.mjs`：187/187 行，84 条登记，84/84 已对账。证据：`compare/client-build.mjs.tsv` + clientbuild 测试；提交 7b01f09e。
-- [x] 462-022 `client-config.mjs`：91/91 行，48 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-022 `client-config.mjs`：91/91 行，48 条登记，48/48 已对账。证据：`compare/client-config.mjs.tsv` + clientbuild 测试；提交 7b01f09e。
 - [x] 462-023 `client-routes.mjs`：217/217 行，105 条登记，105/105 已对账。证据：`compare/client-routes.mjs.tsv`；Go 归一化/入口集合测试；提交 7b01f09e。
 - [x] 462-024 `client-routes.test.mjs`：146/146 行，94 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-025 `codec.mjs`：71/71 行，49 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。

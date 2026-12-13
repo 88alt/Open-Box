@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2166,54 +2166,54 @@
 | 2162 | `client-build.mjs:183` | default | entry — entryModePlan(profile.routing, options) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
 | 2163 | `client-build.mjs:184` | default | bypass — nativeBypassPlan(profile.routing, options) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
 | 2164 | `client-build.mjs:185` | default | fakeIpRanges — fakeIp ? [CLIENT_FAKEIP_V4, FAKEIP_V6] : [] | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
-| 2165 | `client-config.mjs:7` | import | isFlipBypassTag, isFlipNeedTag, isFlipTag — from ./flip.mjs |  |  | 未核对 |  |  |  |
-| 2166 | `client-config.mjs:8` | import | isNodeDirectTag — from ./direct-hosts.mjs |  |  | 未核对 |  |  |  |
-| 2167 | `client-config.mjs:11` | export | CLIENT_FAKEIP_V4 — constant '198.18.0.0/16' (no overlap with router 198.19/16) |  |  | 未核对 |  |  |  |
-| 2168 | `client-config.mjs:13` | export | CLIENT_RULESET_DIR — 'rulesets' |  |  | 未核对 |  |  |  |
-| 2169 | `client-config.mjs:14` | export | CLIENT_FLIP_DIR — 'flip' |  |  | 未核对 |  |  |  |
-| 2170 | `client-config.mjs:15` | export | CLIENT_CACHE_FILE — 'cache.db' |  |  | 未核对 |  |  |  |
-| 2171 | `client-config.mjs:18` | export | clientProfilePatch — (profile={}) → shallow patch overriding router-only features |  |  | 未核对 |  |  |  |
-| 2172 | `client-config.mjs:19` | constant | dns — profile.dns // {} |  |  | 未核对 |  |  |  |
-| 2173 | `client-config.mjs:22` | default | clientRoutes — [] (no LAN terminals on phone) |  |  | 未核对 |  |  |  |
-| 2174 | `client-config.mjs:23` | default | servers — [] |  |  | 未核对 |  |  |  |
-| 2175 | `client-config.mjs:24` | default | directBypass — false |  |  | 未核对 |  |  |  |
-| 2176 | `client-config.mjs:26` | default | ipv6 — false |  |  | 未核对 |  |  |  |
-| 2177 | `client-config.mjs:28` | default | tun — {...profile.tun, autoRedirect:false} no nft on phone |  |  | 未核对 |  |  |  |
-| 2178 | `client-config.mjs:29` | field | dns — spread profile dns with overrides below |  |  | 未核对 |  |  |  |
-| 2179 | `client-config.mjs:32` | default | dns.mode — 'hijack' (no dnsmasq/off on phone) |  |  | 未核对 |  |  |  |
-| 2180 | `client-config.mjs:34` | default | dns.rewrite — enabled:false, rules default [] |  |  | 未核对 |  |  |  |
-| 2181 | `client-config.mjs:35` | default | dns.filter — enabled:false |  |  | 未核对 |  |  |  |
-| 2182 | `client-config.mjs:45` | export | toClientTemplate — (config, {selections={},flagState={},flagSelectors={}}={}) → {config, flags, ruleSets} |  |  | 未核对 |  |  |  |
-| 2183 | `client-config.mjs:46` | constant | out — structuredClone(config) |  |  | 未核对 |  |  |  |
-| 2184 | `client-config.mjs:47` | file-write | out.inbounds — delete inbounds (client builds own) |  |  | 未核对 |  |  |  |
-| 2185 | `client-config.mjs:48` | file-write | out.experimental — delete experimental |  |  | 未核对 |  |  |  |
-| 2186 | `client-config.mjs:49` | file-write | out.log — delete log |  |  | 未核对 |  |  |  |
-| 2187 | `client-config.mjs:51` | branch | for out.outbounds — apply selections as selector defaults |  |  | 未核对 |  |  |  |
-| 2188 | `client-config.mjs:52` | constant | chosen — selections[outbound.tag] |  |  | 未核对 |  |  |  |
-| 2189 | `client-config.mjs:53` | branch | if selector && includes(chosen) — outbound.default = chosen |  |  | 未核对 |  |  |  |
-| 2190 | `client-config.mjs:58` | constant | dns — out.dns // {} |  |  | 未核对 |  |  |  |
-| 2191 | `client-config.mjs:59` | branch | dns.servers.map — rewrite direct server and fakeip range |  |  | 未核对 |  |  |  |
-| 2192 | `client-config.mjs:60` | branch | if tag === 'dns-direct' — replace with {type:'local', tag:'dns-direct'} |  |  | 未核对 |  |  |  |
-| 2193 | `client-config.mjs:61` | branch | if type === 'fakeip' — inet4_range = CLIENT_FAKEIP_V4 |  |  | 未核对 |  |  |  |
-| 2194 | `client-config.mjs:62` | default | return server — unchanged server |  |  | 未核对 |  |  |  |
-| 2195 | `client-config.mjs:65` | constant | route — out.route // {} |  |  | 未核对 |  |  |  |
-| 2196 | `client-config.mjs:66` | default | route.auto_detect_interface — true |  |  | 未核对 |  |  |  |
-| 2197 | `client-config.mjs:68` | constant | routerInbounds — Set of config.inbounds tags |  |  | 未核对 |  |  |  |
-| 2198 | `client-config.mjs:69` | branch | if Array.isArray(route.rules) — drop rules scoped only to router inbounds |  |  | 未核对 |  |  |  |
-| 2199 | `client-config.mjs:70` | branch | filter rules — remove rule whose inbound list is all router inbounds and not invert |  |  | 未核对 |  |  |  |
-| 2200 | `client-config.mjs:72` | constant | flags — [] |  |  | 未核对 |  |  |  |
-| 2201 | `client-config.mjs:73` | constant | ruleSets — [] |  |  | 未核对 |  |  |  |
-| 2202 | `client-config.mjs:74` | branch | for route.rule_set — rewrite paths / collect flags and rule sets |  |  | 未核对 |  |  |  |
-| 2203 | `client-config.mjs:75` | branch | if isFlipBypassTag // isFlipNeedTag — throw client must not contain entry dynamic sets |  |  | 未核对 |  |  |  |
-| 2204 | `client-config.mjs:79` | branch | if isFlipTag — path flip/<tag>.json and push flag |  |  | 未核对 |  |  |  |
-| 2205 | `client-config.mjs:80` | field | entry.path — `${CLIENT_FLIP_DIR}/${entry.tag}.json` |  |  | 未核对 |  |  |  |
-| 2206 | `client-config.mjs:81` | field | flags.push — {tag, selector: flagSelectors[tag]//'', on: Boolean(flagState[tag])} |  |  | 未核对 |  |  |  |
-| 2207 | `client-config.mjs:82` | branch | else if isNodeDirectTag — path rulesets/<tag>.json written by App |  |  | 未核对 |  |  |  |
-| 2208 | `client-config.mjs:84` | field | entry.path — `${CLIENT_RULESET_DIR}/${entry.tag}.json` |  |  | 未核对 |  |  |  |
-| 2209 | `client-config.mjs:85` | branch | else if entry.type === 'local' — ruleset .srs path and collect tag |  |  | 未核对 |  |  |  |
-| 2210 | `client-config.mjs:86` | field | entry.path — `${CLIENT_RULESET_DIR}/${entry.tag}.srs` |  |  | 未核对 |  |  |  |
-| 2211 | `client-config.mjs:87` | field | ruleSets.push — entry.tag |  |  | 未核对 |  |  |  |
-| 2212 | `client-config.mjs:90` | default | return — { config: out, flags, ruleSets } |  |  | 未核对 |  |  |  |
+| 2165 | `client-config.mjs:7` | import | isFlipBypassTag, isFlipNeedTag, isFlipTag — from ./flip.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2166 | `client-config.mjs:8` | import | isNodeDirectTag — from ./direct-hosts.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2167 | `client-config.mjs:11` | export | CLIENT_FAKEIP_V4 — constant '198.18.0.0/16' (no overlap with router 198.19/16) | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2168 | `client-config.mjs:13` | export | CLIENT_RULESET_DIR — 'rulesets' | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2169 | `client-config.mjs:14` | export | CLIENT_FLIP_DIR — 'flip' | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2170 | `client-config.mjs:15` | export | CLIENT_CACHE_FILE — 'cache.db' | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2171 | `client-config.mjs:18` | export | clientProfilePatch — (profile={}) → shallow patch overriding router-only features | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2172 | `client-config.mjs:19` | constant | dns — profile.dns // {} | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2173 | `client-config.mjs:22` | default | clientRoutes — [] (no LAN terminals on phone) | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2174 | `client-config.mjs:23` | default | servers — [] | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2175 | `client-config.mjs:24` | default | directBypass — false | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2176 | `client-config.mjs:26` | default | ipv6 — false | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2177 | `client-config.mjs:28` | default | tun — {...profile.tun, autoRedirect:false} no nft on phone | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2178 | `client-config.mjs:29` | field | dns — spread profile dns with overrides below | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2179 | `client-config.mjs:32` | default | dns.mode — 'hijack' (no dnsmasq/off on phone) | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2180 | `client-config.mjs:34` | default | dns.rewrite — enabled:false, rules default [] | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2181 | `client-config.mjs:35` | default | dns.filter — enabled:false | backend/internal/clientbuild/clientbuild.go:53-117 | Patch/客户端默认值 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2182 | `client-config.mjs:45` | export | toClientTemplate — (config, {selections={},flagState={},flagSelectors={}}={}) → {config, flags, ruleSets} | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2183 | `client-config.mjs:46` | constant | out — structuredClone(config) | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2184 | `client-config.mjs:47` | file-write | out.inbounds — delete inbounds (client builds own) | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2185 | `client-config.mjs:48` | file-write | out.experimental — delete experimental | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2186 | `client-config.mjs:49` | file-write | out.log — delete log | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2187 | `client-config.mjs:51` | branch | for out.outbounds — apply selections as selector defaults | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2188 | `client-config.mjs:52` | constant | chosen — selections[outbound.tag] | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2189 | `client-config.mjs:53` | branch | if selector && includes(chosen) — outbound.default = chosen | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2190 | `client-config.mjs:58` | constant | dns — out.dns // {} | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2191 | `client-config.mjs:59` | branch | dns.servers.map — rewrite direct server and fakeip range | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2192 | `client-config.mjs:60` | branch | if tag === 'dns-direct' — replace with {type:'local', tag:'dns-direct'} | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2193 | `client-config.mjs:61` | branch | if type === 'fakeip' — inet4_range = CLIENT_FAKEIP_V4 | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2194 | `client-config.mjs:62` | default | return server — unchanged server | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2195 | `client-config.mjs:65` | constant | route — out.route // {} | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2196 | `client-config.mjs:66` | default | route.auto_detect_interface — true | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2197 | `client-config.mjs:68` | constant | routerInbounds — Set of config.inbounds tags | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2198 | `client-config.mjs:69` | branch | if Array.isArray(route.rules) — drop rules scoped only to router inbounds | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2199 | `client-config.mjs:70` | branch | filter rules — remove rule whose inbound list is all router inbounds and not invert | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2200 | `client-config.mjs:72` | constant | flags — [] | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2201 | `client-config.mjs:73` | constant | ruleSets — [] | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2202 | `client-config.mjs:74` | branch | for route.rule_set — rewrite paths / collect flags and rule sets | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2203 | `client-config.mjs:75` | branch | if isFlipBypassTag // isFlipNeedTag — throw client must not contain entry dynamic sets | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2204 | `client-config.mjs:79` | branch | if isFlipTag — path flip/<tag>.json and push flag | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2205 | `client-config.mjs:80` | field | entry.path — `${CLIENT_FLIP_DIR}/${entry.tag}.json` | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2206 | `client-config.mjs:81` | field | flags.push — {tag, selector: flagSelectors[tag]//'', on: Boolean(flagState[tag])} | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2207 | `client-config.mjs:82` | branch | else if isNodeDirectTag — path rulesets/<tag>.json written by App | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2208 | `client-config.mjs:84` | field | entry.path — `${CLIENT_RULESET_DIR}/${entry.tag}.json` | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2209 | `client-config.mjs:85` | branch | else if entry.type === 'local' — ruleset .srs path and collect tag | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2210 | `client-config.mjs:86` | field | entry.path — `${CLIENT_RULESET_DIR}/${entry.tag}.srs` | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2211 | `client-config.mjs:87` | field | ruleSets.push — entry.tag | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2212 | `client-config.mjs:90` | default | return — { config: out, flags, ruleSets } | backend/internal/clientbuild/clientbuild.go:119-225 | Template 裁剪/规则集/flags | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
 | 2213 | `client-routes.mjs:6` | import | net — import net from node:net | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientroutes 对照 | 读代码 |  |
 | 2214 | `client-routes.mjs:11` | function | isIpv4 — net.isIPv4(s) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
 | 2215 | `client-routes.mjs:12` | function | isIpv6 — net.isIPv6(s) && !s.includes('%') (zone ids rejected) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |

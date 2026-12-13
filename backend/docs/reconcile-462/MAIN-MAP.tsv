@@ -2163,54 +2163,54 @@ client-build.mjs	180	options.enabled	backend/internal/clientbuild/clientbuild.go
 client-build.mjs	183	entry	backend/internal/clientbuild/clientbuild.go:119-225	一致
 client-build.mjs	184	bypass	backend/internal/clientbuild/clientbuild.go:119-225	一致
 client-build.mjs	185	fakeIpRanges	backend/internal/clientbuild/clientbuild.go:119-225	一致
-client-config.mjs	7	isFlipBypassTag, isFlipNeedTag, isFlipTag	backend/internal/routedecide/decide.go:234	已定位
-client-config.mjs	8	isNodeDirectTag		未定位
-client-config.mjs	11	CLIENT_FAKEIP_V4		未定位
-client-config.mjs	13	CLIENT_RULESET_DIR		未定位
-client-config.mjs	14	CLIENT_FLIP_DIR		未定位
-client-config.mjs	15	CLIENT_CACHE_FILE		未定位
-client-config.mjs	18	clientProfilePatch		未定位
-client-config.mjs	19	dns	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	22	clientRoutes		未定位
-client-config.mjs	23	servers	backend/internal/mihomo/dnsshape.go:51	已定位
-client-config.mjs	24	directBypass		未定位
-client-config.mjs	26	ipv6		未定位
-client-config.mjs	28	tun		未定位
-client-config.mjs	29	dns	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	32	dns.mode	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	34	dns.rewrite	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	35	dns.filter	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	45	toClientTemplate		未定位
-client-config.mjs	46	out	backend/cmd/openbox-backend/main.go:597	已定位
-client-config.mjs	47	out.inbounds	backend/cmd/openbox-backend/main.go:597	已定位
-client-config.mjs	48	out.experimental	backend/cmd/openbox-backend/main.go:597	已定位
-client-config.mjs	49	out.log	backend/cmd/openbox-backend/main.go:597	已定位
-client-config.mjs	51	for out.outbounds		未定位
-client-config.mjs	52	chosen		未定位
-client-config.mjs	53	if selector && includes(chosen)		未定位
-client-config.mjs	58	dns	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	59	dns.servers.map	backend/internal/egresscountry/egresscountry.go:101	已定位
-client-config.mjs	60	if tag === 'dns-direct'		未定位
-client-config.mjs	61	if type === 'fakeip'		未定位
-client-config.mjs	62	return server		未定位
-client-config.mjs	65	route	backend/internal/clientbuild/clientbuild.go:182	已定位
-client-config.mjs	66	route.auto_detect_interface	backend/internal/clientbuild/clientbuild.go:182	已定位
-client-config.mjs	68	routerInbounds		未定位
-client-config.mjs	69	if Array.isArray(route.rules)		未定位
-client-config.mjs	70	filter rules		未定位
-client-config.mjs	72	flags	backend/internal/clientbuild/clientbuild.go:212	已定位
-client-config.mjs	73	ruleSets	backend/internal/clientapp/clientfile.go:238	已定位
-client-config.mjs	74	for route.rule_set		未定位
-client-config.mjs	75	if isFlipBypassTag || isFlipNeedTag		未定位
-client-config.mjs	79	if isFlipTag		未定位
-client-config.mjs	80	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-client-config.mjs	81	flags.push	backend/internal/clientbuild/clientbuild.go:212	已定位
-client-config.mjs	82	else if isNodeDirectTag		未定位
-client-config.mjs	84	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-client-config.mjs	85	else if entry.type === 'local'		未定位
-client-config.mjs	86	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-client-config.mjs	87	ruleSets.push	backend/internal/clientapp/clientfile.go:238	已定位
-client-config.mjs	90	return		未定位
+client-config.mjs	7	isFlipBypassTag, isFlipNeedTag, isFlipTag	Go 包导入	一致（Go 移植）
+client-config.mjs	8	isNodeDirectTag	Go 包导入	一致（Go 移植）
+client-config.mjs	11	CLIENT_FAKEIP_V4	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	13	CLIENT_RULESET_DIR	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	14	CLIENT_FLIP_DIR	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	15	CLIENT_CACHE_FILE	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	18	clientProfilePatch	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	19	dns	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	22	clientRoutes	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	23	servers	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	24	directBypass	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	26	ipv6	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	28	tun	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	29	dns	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	32	dns.mode	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	34	dns.rewrite	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	35	dns.filter	backend/internal/clientbuild/clientbuild.go:53-117	一致
+client-config.mjs	45	toClientTemplate	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	46	out	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	47	out.inbounds	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	48	out.experimental	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	49	out.log	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	51	for out.outbounds	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	52	chosen	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	53	if selector && includes(chosen)	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	58	dns	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	59	dns.servers.map	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	60	if tag === 'dns-direct'	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	61	if type === 'fakeip'	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	62	return server	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	65	route	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	66	route.auto_detect_interface	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	68	routerInbounds	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	69	if Array.isArray(route.rules)	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	70	filter rules	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	72	flags	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	73	ruleSets	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	74	for route.rule_set	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	75	if isFlipBypassTag || isFlipNeedTag	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	79	if isFlipTag	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	80	entry.path	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	81	flags.push	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	82	else if isNodeDirectTag	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	84	entry.path	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	85	else if entry.type === 'local'	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	86	entry.path	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	87	ruleSets.push	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-config.mjs	90	return	backend/internal/clientbuild/clientbuild.go:119-225	一致
 client-routes.mjs	6	net	Go 包导入	一致（Go 移植）
 client-routes.mjs	11	isIpv4	core/internal/clientroutes/clientroutes.go:20-63	一致
 client-routes.mjs	12	isIpv6	core/internal/clientroutes/clientroutes.go:20-63	一致

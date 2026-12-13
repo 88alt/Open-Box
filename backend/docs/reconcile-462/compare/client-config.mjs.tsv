@@ -1,0 +1,49 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+client-config.mjs	7	import	isFlipBypassTag, isFlipNeedTag, isFlipTag	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-config.mjs	8	import	isNodeDirectTag	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-config.mjs	11	export	CLIENT_FAKEIP_V4	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	13	export	CLIENT_RULESET_DIR	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	14	export	CLIENT_FLIP_DIR	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	15	export	CLIENT_CACHE_FILE	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	18	export	clientProfilePatch	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	19	constant	dns	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	22	default	clientRoutes	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	23	default	servers	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	24	default	directBypass	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	26	default	ipv6	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	28	default	tun	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	29	field	dns	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	32	default	dns.mode	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	34	default	dns.rewrite	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	35	default	dns.filter	一致	backend/internal/clientbuild/clientbuild.go:53-117	Patch/客户端默认值	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	45	export	toClientTemplate	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	46	constant	out	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	47	file-write	out.inbounds	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	48	file-write	out.experimental	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	49	file-write	out.log	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	51	branch	for out.outbounds	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	52	constant	chosen	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	53	branch	if selector && includes(chosen)	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	58	constant	dns	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	59	branch	dns.servers.map	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	60	branch	if tag === 'dns-direct'	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	61	branch	if type === 'fakeip'	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	62	default	return server	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	65	constant	route	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	66	default	route.auto_detect_interface	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	68	constant	routerInbounds	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	69	branch	if Array.isArray(route.rules)	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	70	branch	filter rules	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	72	constant	flags	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	73	constant	ruleSets	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	74	branch	for route.rule_set	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	75	branch	if isFlipBypassTag || isFlipNeedTag	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	79	branch	if isFlipTag	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	80	field	entry.path	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	81	field	flags.push	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	82	branch	else if isNodeDirectTag	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	84	field	entry.path	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	85	branch	else if entry.type === 'local'	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	86	field	entry.path	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	87	field	ruleSets.push	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
+client-config.mjs	90	default	return	一致	backend/internal/clientbuild/clientbuild.go:119-225	Template 裁剪/规则集/flags	clientbuild 对照 + 测试	行为测试	
