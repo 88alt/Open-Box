@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -3685,39 +3685,39 @@
 | 3681 | `mrs.test.mjs:36` | test | 认得出 zstd 和 MRS 的魔数 — 压缩态只认 zstd，解压后才是 MRS；普通文本两者皆 false | backend/internal/rulelist/binary.go:43-60 DetectBinary | zstd 魔数 28 B5 2F FD 认出 MRS | 一致 | 测试通过 | 行为测试 |  |
 | 3682 | `mrs.test.mjs:44` | test | 不是 .mrs、或者是 classical 的,报错说清楚 — 普通文本抛「不是 .mrs」；behavior=2 抛 classical 错误 | backend/internal/mihomo/mrs.go；rulelist/binary.go:164 | 462 自己判 classical 并给固定文案；main 透传 mihomo 转换错误 | 差异（错误文案来自内核命令） | 代码对照 | 行为测试 |  |
 | 3683 | `mrs.test.mjs:50` | test | 文件被截断时报错,不吐出半份名单 — 截掉末尾 20 字节后 decodeMrs 抛「不完整」 | backend/internal/mihomo/mrs.go；rulelist/binary.go:164 | 462 明确报「不完整」；main 由内核转换报错 | 差异（截断错误来自内核命令） | 代码对照 | 行为测试 |  |
-| 3684 | `name-guard.mjs:6` | import | chainNodes — 从 ./chain-proxy.mjs 导入，取链式代理出站 |  |  | 未核对 |  |  |  |
-| 3685 | `name-guard.mjs:7` | import | normalizeRouting — 从 ./routing-model.mjs 导入，归一站点集与兜底 |  |  | 未核对 |  |  |  |
-| 3686 | `name-guard.mjs:8` | import | normalizeGroups — 从 ./user-groups.mjs 导入，归一节点组/内置出口 |  |  | 未核对 |  |  |  |
-| 3687 | `name-guard.mjs:12` | export | outboundNameOwners — 导出函数 outboundNameOwners({...})：列出每个出站名的使用者 { name, kind, label } |  |  | 未核对 |  |  |  |
-| 3688 | `name-guard.mjs:13` | field | subName — 订阅 id → 名称 Map，用于节点标签文案 |  |  | 未核对 |  |  |  |
-| 3689 | `name-guard.mjs:15` | branch | for (const n of nodes) — 节点登记为 kind=node，带订阅名 label |  |  | 未核对 |  |  |  |
-| 3690 | `name-guard.mjs:16` | branch | if (!n // !n.tag) continue — 跳过空节点/空 tag |  |  | 未核对 |  |  |  |
-| 3691 | `name-guard.mjs:20` | branch | for (const n of chainNodes({ chainProxies })) — 链式代理登记 kind=chain |  |  | 未核对 |  |  |  |
-| 3692 | `name-guard.mjs:21` | branch | for (const g of normalizeGroups(groups)) — 节点组登记；g.kind 存在则为 builtin（内置出口），否则 group |  |  | 未核对 |  |  |  |
-| 3693 | `name-guard.mjs:22` | branch | const conf = normalizeRouting(routing) — 归一站点集配置 |  |  | 未核对 |  |  |  |
-| 3694 | `name-guard.mjs:23` | branch | for (const p of conf.policies) — 站点集登记 kind=policy（停用的也算） |  |  | 未核对 |  |  |  |
-| 3695 | `name-guard.mjs:24` | branch | owners.push(conf.fallback) — 兜底站点集也占一个名字 |  |  | 未核对 |  |  |  |
-| 3696 | `name-guard.mjs:29` | export | findNameConflicts — 导出函数 findNameConflicts(owners)：按名字归组，返回 [{ name, owners }] |  |  | 未核对 |  |  |  |
-| 3697 | `name-guard.mjs:32` | branch | if (!byName.has(o.name)) byName.set(o.name, []) — 按名字聚合同名使用者 |  |  | 未核对 |  |  |  |
-| 3698 | `name-guard.mjs:37` | branch | if (list.length < 2) continue — 只有一个使用者不算撞名 |  |  | 未核对 |  |  |  |
-| 3699 | `name-guard.mjs:38` | branch | if (list.every((o) => o.kind === 'node')) continue — 节点与节点重名自动加 -2，不算冲突 |  |  | 未核对 |  |  |  |
-| 3700 | `name-guard.mjs:45` | export | describeNameConflict — 导出函数 describeNameConflict({ name, owners })：生成撞名说明文案 |  |  | 未核对 |  |  |  |
-| 3701 | `name-guard.mjs:46` | branch | [...new Set(owners.map(o => o.label))] — 同类多者只出现一次 |  |  | 未核对 |  |  |  |
-| 3702 | `name-guard.mjs:47` | branch | labels.length > 1 ? ... : '两个${labels[0]}同名' — 多类与同类的两种文案 |  |  | 未核对 |  |  |  |
-| 3703 | `name-guard.mjs:53` | export | subscriptionNameError — 导出函数 subscriptionNameError({ nodes, subscriptions, groups, routing, chainProxies, subscriptionIds, action = 'refresh' })：能存回 null，否则回一句话 |  |  | 未核对 |  |  |  |
-| 3704 | `name-guard.mjs:54` | constant | ids — 本次涉及的订阅 id 集合 |  |  | 未核对 |  |  |  |
-| 3705 | `name-guard.mjs:55` | branch | findNameConflicts(outboundNameOwners(...)) — 复用全量使用者列表找冲突 |  |  | 未核对 |  |  |  |
-| 3706 | `name-guard.mjs:57` | branch | const mine = nodes.find(...) — 只处理本次订阅的节点 |  |  | 未核对 |  |  |  |
-| 3707 | `name-guard.mjs:58` | branch | if (!mine) continue — 冲突不涉及本次订阅则跳过 |  |  | 未核对 |  |  |  |
-| 3708 | `name-guard.mjs:59` | branch | const others = ...filter(o => o.kind !== 'node') — 只看非节点类对手（节点间靠 -2 自动去重） |  |  | 未核对 |  |  |  |
-| 3709 | `name-guard.mjs:60` | branch | if (!others.length) continue — 没有非节点对手则不算错 |  |  | 未核对 |  |  |  |
-| 3710 | `name-guard.mjs:62` | branch | const subLabel = ... — 拼「订阅「X」」或「订阅」 |  |  | 未核对 |  |  |  |
-| 3711 | `name-guard.mjs:64` | branch | action === 'save' ? ... : ... — save 与 refresh 两种错误文案（refresh 说明本次更新没保存、旧节点照用） |  |  | 未核对 |  |  |  |
-| 3712 | `name-guard.mjs:68` | default | return null — 无冲突返回 null |  |  | 未核对 |  |  |  |
-| 3713 | `name-guard.mjs:72` | export | refreshNameError — 导出函数 refreshNameError(input)：订阅刷新（手动/定时/App 本机）场景，固定 action=refresh |  |  | 未核对 |  |  |  |
-| 3714 | `name-guard.mjs:76` | export | saveNameError — 导出函数 saveNameError(input, kinds)：保存节点组/站点集/链式代理前，只查本次保存的那几类 |  |  | 未核对 |  |  |  |
-| 3715 | `name-guard.mjs:77` | branch | findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind))) — 命中本次保存类别的冲突 |  |  | 未核对 |  |  |  |
-| 3716 | `name-guard.mjs:78` | branch | conflict ? `...不能保存。请换一个名字` : null — 有冲突则拒绝保存 |  |  | 未核对 |  |  |  |
+| 3684 | `name-guard.mjs:6` | import | chainNodes — 从 ./chain-proxy.mjs 导入，取链式代理出站 | core/internal/config/chain.go；core/internal/routing；core/internal/groups | 链式/站点集/节点组归一在 Go 各自包内 | 一致（Go 路径） | 代码对照 | 代码对照 |  |
+| 3685 | `name-guard.mjs:7` | import | normalizeRouting — 从 ./routing-model.mjs 导入，归一站点集与兜底 | core/internal/config/chain.go；core/internal/routing；core/internal/groups | 链式/站点集/节点组归一在 Go 各自包内 | 一致（Go 路径） | 代码对照 | 代码对照 |  |
+| 3686 | `name-guard.mjs:8` | import | normalizeGroups — 从 ./user-groups.mjs 导入，归一节点组/内置出口 | core/internal/config/chain.go；core/internal/routing；core/internal/groups | 链式/站点集/节点组归一在 Go 各自包内 | 一致（Go 路径） | 代码对照 | 代码对照 |  |
+| 3687 | `name-guard.mjs:12` | export | outboundNameOwners — 导出函数 outboundNameOwners({...})：列出每个出站名的使用者 { name, kind, label } | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3688 | `name-guard.mjs:13` | field | subName — 订阅 id → 名称 Map，用于节点标签文案 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3689 | `name-guard.mjs:15` | branch | for (const n of nodes) — 节点登记为 kind=node，带订阅名 label | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3690 | `name-guard.mjs:16` | branch | if (!n // !n.tag) continue — 跳过空节点/空 tag | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3691 | `name-guard.mjs:20` | branch | for (const n of chainNodes({ chainProxies })) — 链式代理登记 kind=chain | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3692 | `name-guard.mjs:21` | branch | for (const g of normalizeGroups(groups)) — 节点组登记；g.kind 存在则为 builtin（内置出口），否则 group | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3693 | `name-guard.mjs:22` | branch | const conf = normalizeRouting(routing) — 归一站点集配置 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3694 | `name-guard.mjs:23` | branch | for (const p of conf.policies) — 站点集登记 kind=policy（停用的也算） | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3695 | `name-guard.mjs:24` | branch | owners.push(conf.fallback) — 兜底站点集也占一个名字 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3696 | `name-guard.mjs:29` | export | findNameConflicts — 导出函数 findNameConflicts(owners)：按名字归组，返回 [{ name, owners }] | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3697 | `name-guard.mjs:32` | branch | if (!byName.has(o.name)) byName.set(o.name, []) — 按名字聚合同名使用者 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3698 | `name-guard.mjs:37` | branch | if (list.length < 2) continue — 只有一个使用者不算撞名 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3699 | `name-guard.mjs:38` | branch | if (list.every((o) => o.kind === 'node')) continue — 节点与节点重名自动加 -2，不算冲突 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3700 | `name-guard.mjs:45` | export | describeNameConflict — 导出函数 describeNameConflict({ name, owners })：生成撞名说明文案 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3701 | `name-guard.mjs:46` | branch | [...new Set(owners.map(o => o.label))] — 同类多者只出现一次 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3702 | `name-guard.mjs:47` | branch | labels.length > 1 ? ... : '两个${labels[0]}同名' — 多类与同类的两种文案 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3703 | `name-guard.mjs:53` | export | subscriptionNameError — 导出函数 subscriptionNameError({ nodes, subscriptions, groups, routing, chainProxies, subscriptionIds, action = 'refresh' })：能存回 null，否则回一句话 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3704 | `name-guard.mjs:54` | constant | ids — 本次涉及的订阅 id 集合 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3705 | `name-guard.mjs:55` | branch | findNameConflicts(outboundNameOwners(...)) — 复用全量使用者列表找冲突 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3706 | `name-guard.mjs:57` | branch | const mine = nodes.find(...) — 只处理本次订阅的节点 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3707 | `name-guard.mjs:58` | branch | if (!mine) continue — 冲突不涉及本次订阅则跳过 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3708 | `name-guard.mjs:59` | branch | const others = ...filter(o => o.kind !== 'node') — 只看非节点类对手（节点间靠 -2 自动去重） | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3709 | `name-guard.mjs:60` | branch | if (!others.length) continue — 没有非节点对手则不算错 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3710 | `name-guard.mjs:62` | branch | const subLabel = ... — 拼「订阅「X」」或「订阅」 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3711 | `name-guard.mjs:64` | branch | action === 'save' ? ... : ... — save 与 refresh 两种错误文案（refresh 说明本次更新没保存、旧节点照用） | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3712 | `name-guard.mjs:68` | default | return null — 无冲突返回 null | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3713 | `name-guard.mjs:72` | export | refreshNameError — 导出函数 refreshNameError(input)：订阅刷新（手动/定时/App 本机）场景，固定 action=refresh | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3714 | `name-guard.mjs:76` | export | saveNameError — 导出函数 saveNameError(input, kinds)：保存节点组/站点集/链式代理前，只查本次保存的那几类 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3715 | `name-guard.mjs:77` | branch | findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind))) — 命中本次保存类别的冲突 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
+| 3716 | `name-guard.mjs:78` | branch | conflict ? `...不能保存。请换一个名字` : null — 有冲突则拒绝保存 | backend/internal/api/groups；subs | 462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名 | 缺失（main 无统一出站名占用检查） | 代码对照 | 代码对照 |  |
 | 3717 | `name-guard.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
 | 3718 | `name-guard.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
 | 3719 | `name-guard.test.mjs:3` | import | describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError — 从 ./name-guard.mjs 导入被测函数 |  |  | 未核对 |  |  |  |

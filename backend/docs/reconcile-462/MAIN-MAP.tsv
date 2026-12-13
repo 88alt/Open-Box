@@ -3682,39 +3682,39 @@ mrs.test.mjs	24	ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对	backend
 mrs.test.mjs	36	认得出 zstd 和 MRS 的魔数	backend/internal/rulelist/binary.go:43-60 DetectBinary	一致
 mrs.test.mjs	44	不是 .mrs、或者是 classical 的,报错说清楚	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	差异（错误文案来自内核命令）
 mrs.test.mjs	50	文件被截断时报错,不吐出半份名单	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	差异（截断错误来自内核命令）
-name-guard.mjs	6	chainNodes	backend/internal/kernelgen/kernelgen.go:682	已定位
-name-guard.mjs	7	normalizeRouting		未定位
-name-guard.mjs	8	normalizeGroups		未定位
-name-guard.mjs	12	outboundNameOwners		未定位
-name-guard.mjs	13	subName		未定位
-name-guard.mjs	15	for (const n of nodes)		未定位
-name-guard.mjs	16	if (!n || !n.tag) continue		未定位
-name-guard.mjs	20	for (const n of chainNodes({ chainProxies }))		未定位
-name-guard.mjs	21	for (const g of normalizeGroups(groups))		未定位
-name-guard.mjs	22	const conf = normalizeRouting(routing)		未定位
-name-guard.mjs	23	for (const p of conf.policies)		未定位
-name-guard.mjs	24	owners.push(conf.fallback)		未定位
-name-guard.mjs	29	findNameConflicts		未定位
-name-guard.mjs	32	if (!byName.has(o.name)) byName.set(o.name, [])		未定位
-name-guard.mjs	37	if (list.length < 2) continue		未定位
-name-guard.mjs	38	if (list.every((o) => o.kind === 'node')) continue		未定位
-name-guard.mjs	45	describeNameConflict		未定位
-name-guard.mjs	46	[...new Set(owners.map(o => o.label))]		未定位
-name-guard.mjs	47	labels.length > 1 ? ... : '两个${labels[0]}同名'	backend/internal/dnsrewrite/server.go:198	已定位
-name-guard.mjs	53	subscriptionNameError		未定位
-name-guard.mjs	54	ids	backend/cmd/openbox-backend/main.go:783	已定位
-name-guard.mjs	55	findNameConflicts(outboundNameOwners(...))		未定位
-name-guard.mjs	57	const mine = nodes.find(...)		未定位
-name-guard.mjs	58	if (!mine) continue		未定位
-name-guard.mjs	59	const others = ...filter(o => o.kind !== 'node')		未定位
-name-guard.mjs	60	if (!others.length) continue		未定位
-name-guard.mjs	62	const subLabel = ...		未定位
-name-guard.mjs	64	action === 'save' ? ... : ...	backend/cmd/openbox-backend/componentupdate.go:89	已定位
-name-guard.mjs	68	return null		未定位
-name-guard.mjs	72	refreshNameError		未定位
-name-guard.mjs	76	saveNameError		未定位
-name-guard.mjs	77	findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind)))		未定位
-name-guard.mjs	78	conflict ? `...不能保存。请换一个名字` : null		未定位
+name-guard.mjs	6	chainNodes	core/internal/config/chain.go；core/internal/routing；core/internal/groups	一致（Go 路径）
+name-guard.mjs	7	normalizeRouting	core/internal/config/chain.go；core/internal/routing；core/internal/groups	一致（Go 路径）
+name-guard.mjs	8	normalizeGroups	core/internal/config/chain.go；core/internal/routing；core/internal/groups	一致（Go 路径）
+name-guard.mjs	12	outboundNameOwners	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	13	subName	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	15	for (const n of nodes)	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	16	if (!n || !n.tag) continue	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	20	for (const n of chainNodes({ chainProxies }))	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	21	for (const g of normalizeGroups(groups))	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	22	const conf = normalizeRouting(routing)	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	23	for (const p of conf.policies)	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	24	owners.push(conf.fallback)	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	29	findNameConflicts	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	32	if (!byName.has(o.name)) byName.set(o.name, [])	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	37	if (list.length < 2) continue	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	38	if (list.every((o) => o.kind === 'node')) continue	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	45	describeNameConflict	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	46	[...new Set(owners.map(o => o.label))]	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	47	labels.length > 1 ? ... : '两个${labels[0]}同名'	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	53	subscriptionNameError	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	54	ids	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	55	findNameConflicts(outboundNameOwners(...))	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	57	const mine = nodes.find(...)	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	58	if (!mine) continue	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	59	const others = ...filter(o => o.kind !== 'node')	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	60	if (!others.length) continue	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	62	const subLabel = ...	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	64	action === 'save' ? ... : ...	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	68	return null	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	72	refreshNameError	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	76	saveNameError	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	77	findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind)))	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
+name-guard.mjs	78	conflict ? `...不能保存。请换一个名字` : null	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
 name-guard.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
 name-guard.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
 name-guard.test.mjs	3	describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError		未定位
