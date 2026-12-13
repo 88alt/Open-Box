@@ -51,7 +51,9 @@ type Settings struct {
 // Default 返回关闭状态的默认设置(与 profile.DefaultDNS 里的 filter 一致)。
 func Default() Settings {
 	return Settings{
-		Lists:        []List{},
+		Lists: []List{{
+			ID: "anti-ad", Name: "anti-AD", URL: "https://anti-ad.net/easylist.txt", Enabled: true,
+		}},
 		AllowDomains: []string{},
 		AutoUpdate:   AutoUpdate{Days: 1, Hour: 4},
 	}
@@ -71,6 +73,8 @@ func ParseSettings(raw []byte) (Settings, error) {
 		return Settings{}, errors.New("设置格式不对:" + shortJSONError(err))
 	}
 	out := Default()
+	// 保存的是显式设置:空列表就是用户清空了,不能再把默认的 anti-AD 塞回去。
+	out.Lists = []List{}
 	out.Enabled = in.Enabled
 
 	if len(in.Lists) > MaxLists {

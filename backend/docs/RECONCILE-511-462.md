@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、dns-rewrite 94、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -340,111 +340,111 @@
 | 336 | `config.mjs:375` | branch | endpoints.length — 有 wireguard endpoint 时才写 config.endpoints | backend/internal/probe/dnsquery.go:73 | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 337 | `config.mjs:378` | default | buildConfigDetailed 返回 — 返回 { config, dnsRuleOwners, directHosts, failover } |  | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 338 | `config.mjs:381` | export | buildConfig — 导出函数:buildConfigDetailed(options).config,只要配置本体 | backend/internal/probe/probe.go:224 | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
-| 339 | `dns-filter.mjs:1` | import | createHash — 从 node:crypto 导入 createHash(内容寻址 key) |  |  | 未核对 |  |  |  |
-| 340 | `dns-filter.mjs:2` | import | domainToASCII — 从 node:url 导入 domainToASCII(IDNA → punycode) |  |  | 未核对 |  |  |  |
-| 341 | `dns-filter.mjs:4` | export | DNS_FILTER_DEFAULT — 导出默认配置:enabled false、一份 anti-AD 名单、allowDomains 空、autoUpdate {enabled:false, days:1, hour:4} |  |  | 未核对 |  |  |  |
-| 342 | `dns-filter.mjs:6` | default | DNS_FILTER_DEFAULT.lists — 默认名单 https://anti-ad.net/easylist.txt,id 'anti-ad',默认启用 |  |  | 未核对 |  |  |  |
-| 343 | `dns-filter.mjs:9` | default | DNS_FILTER_DEFAULT.autoUpdate — 默认 { enabled:false, days:1, hour:4 } |  |  | 未核对 |  |  |  |
-| 344 | `dns-filter.mjs:11` | export | DNS_FILTER_RUNTIME — 导出 'openbox/dns-filter-runtime':运行时集合 tag |  |  | 未核对 |  |  |  |
-| 345 | `dns-filter.mjs:12` | export | DNS_FILTER_RULESET_PREFIX — 导出 'dns-filter-':编译产物 tag 前缀 |  |  | 未核对 |  |  |  |
-| 346 | `dns-filter.mjs:15` | constant | COMPILED_LABEL — 新标签格式:user-allow 或 <名单 id>-<important/block/allow/allow-important>[-N] |  |  | 未核对 |  |  |  |
-| 347 | `dns-filter.mjs:16` | constant | LEGACY_LABEL — 老标签格式:<名>-<16 位内容摘要> |  |  | 未核对 |  |  |  |
-| 348 | `dns-filter.mjs:17` | export | isDnsFilterRulesetTag — 导出函数:tag 以 dns-filter- 开头且后缀符合新旧两种格式 |  |  | 未核对 |  |  |  |
-| 349 | `dns-filter.mjs:20` | export | filterSettings — 导出函数:档案 dns.filter 与默认值合并(autoUpdate 单独合并) |  |  | 未核对 |  |  |  |
-| 350 | `dns-filter.mjs:29` | export | contentKey — 导出函数:文本 sha256 前 16 位作为内容 key(替代 rest-spread 大对象) |  |  | 未核对 |  |  |  |
-| 351 | `dns-filter.mjs:30` | export | filterKey — 导出函数:设置的内容寻址 key(排除 autoUpdate,避免改时间造成待应用) |  |  | 未核对 |  |  |  |
-| 352 | `dns-filter.mjs:31` | branch | filterKey 字符串 — 直接走 contentKey |  |  | 未核对 |  |  |  |
-| 353 | `dns-filter.mjs:32` | branch | filterKey 对象 — 去掉 autoUpdate 后 JSON 序列化再哈希 |  |  | 未核对 |  |  |  |
-| 354 | `dns-filter.mjs:36` | export | filterForwardPlan — 导出函数:过滤开启时强制 DNS 全量转发(mode:'all'),否则原计划不变 |  |  | 未核对 |  |  |  |
-| 355 | `dns-filter.mjs:40` | function | domainName — 域名归一化:字符集校验 + domainToASCII + 标签校验,非法返回空串 |  |  | 未核对 |  |  |  |
-| 356 | `dns-filter.mjs:41` | default | domainName 类型 — 非字符串或含非法字符返回空串 |  |  | 未核对 |  |  |  |
-| 357 | `dns-filter.mjs:43` | default | domainName 返回 — 长度 ≤253、含点、每标签合法才返回 |  |  | 未核对 |  |  |  |
-| 358 | `dns-filter.mjs:45` | export | allowDomainCondition — 导出函数:放行域名 → 匹配条件(泛域名用 domain_regex) |  |  | 未核对 |  |  |  |
-| 359 | `dns-filter.mjs:46` | branch | wildcard — '*. ' 开头视为泛域名 |  |  | 未核对 |  |  |  |
-| 360 | `dns-filter.mjs:48` | default | allowDomainCondition 非法 — 域名非法直接抛错 |  |  | 未核对 |  |  |  |
-| 361 | `dns-filter.mjs:49` | default | allowDomainCondition 返回 — 泛域名 → '^.+\.name$' 正则,否则 domain |  |  | 未核对 |  |  |  |
-| 362 | `dns-filter.mjs:51` | export | validateDnsFilter — 导出函数:校验 dns.filter,合法返回 null,否则返回文案 |  |  | 未核对 |  |  |  |
-| 363 | `dns-filter.mjs:52` | branch | 非对象 — 返回 'dns.filter must be an object' |  |  | 未核对 |  |  |  |
-| 364 | `dns-filter.mjs:53` | branch | enabled 类型 — 必须是布尔 |  |  | 未核对 |  |  |  |
-| 365 | `dns-filter.mjs:54` | branch | autoUpdate — 存在时校验形状 |  |  | 未核对 |  |  |  |
-| 366 | `dns-filter.mjs:55` | branch | autoUpdate 类型 — 必须是对象 |  |  | 未核对 |  |  |  |
-| 367 | `dns-filter.mjs:57` | branch | autoUpdate.enabled — 必须是布尔 |  |  | 未核对 |  |  |  |
-| 368 | `dns-filter.mjs:58` | branch | autoUpdate.days — 1..30 整数 |  |  | 未核对 |  |  |  |
-| 369 | `dns-filter.mjs:59` | branch | autoUpdate.hour — 0..23 整数 |  |  | 未核对 |  |  |  |
-| 370 | `dns-filter.mjs:61` | branch | lists — 必须是数组且最多 8 份 |  |  | 未核对 |  |  |  |
-| 371 | `dns-filter.mjs:63` | branch | lists 循环 — 逐份校验 id / 名称 / enabled / url |  |  | 未核对 |  |  |  |
-| 372 | `dns-filter.mjs:64` | branch | id 校验 — 1-40 位字母数字下划线连字符且不重复 |  |  | 未核对 |  |  |  |
-| 373 | `dns-filter.mjs:66` | branch | name 校验 — 非空字符串且 ≤80 字 |  |  | 未核对 |  |  |  |
-| 374 | `dns-filter.mjs:67` | branch | enabled 校验 — 必须是布尔 |  |  | 未核对 |  |  |  |
-| 375 | `dns-filter.mjs:69` | branch | url 校验 — 必须 http(s)、无用户名密码、长度 ≤2048 |  |  | 未核对 |  |  |  |
-| 376 | `dns-filter.mjs:73` | branch | allowDomains — 必须是数组且最多 500 条 |  |  | 未核对 |  |  |  |
-| 377 | `dns-filter.mjs:74` | branch | allowDomains 逐条 — allowDomainCondition 抛错即返回统一文案 |  |  | 未核对 |  |  |  |
-| 378 | `dns-filter.mjs:75` | default | validateDnsFilter 通过 — 返回 null |  |  | 未核对 |  |  |  |
-| 379 | `dns-filter.mjs:78` | function | and — 单条直接返回,多条包 logical AND |  |  | 未核对 |  |  |  |
-| 380 | `dns-filter.mjs:79` | constant | TYPES — 支持的 DNS 查询类型集合(A/AAAA/.../ANY) |  |  | 未核对 |  |  |  |
-| 381 | `dns-filter.mjs:80` | function | escapeRegex — 正则元字符转义 |  |  | 未核对 |  |  |  |
-| 382 | `dns-filter.mjs:84` | export | parseDnsFilter — 导出函数:解析 adblock 风格名单 → { rules, count, unsupported, unsupportedExamples, entries? } |  |  | 未核对 |  |  |  |
-| 383 | `dns-filter.mjs:85` | constant | groups — 按 kind + 附加条件分组的 Map |  |  | 未核对 |  |  |  |
-| 384 | `dns-filter.mjs:86` | branch | entries — collectEntries 时才收集逐条明细 |  |  | 未核对 |  |  |  |
-| 385 | `dns-filter.mjs:88` | constant | 计数 — count / unsupported / regexCount 计数 |  |  | 未核对 |  |  |  |
-| 386 | `dns-filter.mjs:89` | branch | 按行循环 — 按 \r?\n 逐行解析 |  |  | 未核对 |  |  |  |
-| 387 | `dns-filter.mjs:91` | branch | 注释 / 空行 — 空行、! / # / [ 开头整行跳过 |  |  | 未核对 |  |  |  |
-| 388 | `dns-filter.mjs:94` | branch | 长度 / 条数上限 — 单行 >4096 或累计 >250000 视为不支持 |  |  | 未核对 |  |  |  |
-| 389 | `dns-filter.mjs:95` | branch | allow — '@@' 开头为放行规则 |  |  | 未核对 |  |  |  |
-| 390 | `dns-filter.mjs:98` | branch | 正则规则 — '/' 开头解析末尾 '/' 后的修饰符 |  |  | 未核对 |  |  |  |
-| 391 | `dns-filter.mjs:100` | branch | 正则格式非法 — 无收尾 / 或修饰符不以 $ 开头 → 不支持 |  |  | 未核对 |  |  |  |
-| 392 | `dns-filter.mjs:103` | branch | $ 修饰符 — 按 $ 切出修饰符 |  |  | 未核对 |  |  |  |
-| 393 | `dns-filter.mjs:110` | branch | 修饰符循环 — 逐个解析 important / dnstype / denyallow / dnsrewrite |  |  | 未核对 |  |  |  |
-| 394 | `dns-filter.mjs:111` | branch | important — 标记重要规则 |  |  | 未核对 |  |  |  |
-| 395 | `dns-filter.mjs:113` | branch | dnstype — 解析类型列表与取反,校验每个类型 |  |  | 未核对 |  |  |  |
-| 396 | `dns-filter.mjs:117` | command | extra.push(query_type) — 附加 query_type 条件(可 invert) |  |  | 未核对 |  |  |  |
-| 397 | `dns-filter.mjs:118` | branch | denyallow — 解析排除域名,附加 domain_suffix invert |  |  | 未核对 |  |  |  |
-| 398 | `dns-filter.mjs:122` | branch | dnsrewrite / 未知修饰符 — 只接受 dnsrewrite=0.0.0.0 / ::,其余不支持 |  |  | 未核对 |  |  |  |
-| 399 | `dns-filter.mjs:124` | constant | conditions — 本行的匹配条件列表 |  |  | 未核对 |  |  |  |
-| 400 | `dns-filter.mjs:125` | branch | 正则体 — /.../ 形式生成 domain_regex,超过 2048 条不支持 |  |  | 未核对 |  |  |  |
-| 401 | `dns-filter.mjs:128` | branch | hosts 写法 — 0.0.0.0 / 127.0.0.1 / :: 开头取域名列表 |  |  | 未核对 |  |  |  |
-| 402 | `dns-filter.mjs:130` | branch | hosts 域名校验 — 没有域名或有非法域名 → 不支持 |  |  | 未核对 |  |  |  |
-| 403 | `dns-filter.mjs:133` | branch | // 后缀 — '//' 开头表示域名后缀 |  |  | 未核对 |  |  |  |
-| 404 | `dns-filter.mjs:134` | branch | / 精确 — 单个 '/' 开头表示精确域名 |  |  | 未核对 |  |  |  |
-| 405 | `dns-filter.mjs:135` | command | line.replace — 去掉前导 // / / 与尾部 ^ / / |  |  | 未核对 |  |  |  |
-| 406 | `dns-filter.mjs:136` | branch | 含 * 的规则 — 必须带 //、字符集受限、正则数 ≤2048,生成 domain_regex |  |  | 未核对 |  |  |  |
-| 407 | `dns-filter.mjs:140` | branch | 普通域名 — domainName 校验后按后缀 / 精确写入 domain |  |  | 未核对 |  |  |  |
-| 408 | `dns-filter.mjs:145` | constant | kind — 分组键前缀:allow / block + Important |  |  | 未核对 |  |  |  |
-| 409 | `dns-filter.mjs:146` | constant | key — kind + 附加条件的 JSON 作为分组键 |  |  | 未核对 |  |  |  |
-| 410 | `dns-filter.mjs:147` | branch | 新建分组 — 不存在则建 { kind, extra, match:{} } |  |  | 未核对 |  |  |  |
-| 411 | `dns-filter.mjs:149` | branch | 合并条件 — 把条件值并入分组的 match 字段 |  |  | 未核对 |  |  |  |
-| 412 | `dns-filter.mjs:150` | branch | entries 收集 — 逐条记录 type / value / 原文 / 动作 / important / conditional |  |  | 未核对 |  |  |  |
-| 413 | `dns-filter.mjs:153` | command | count++ — 识别成功的行计数 |  |  | 未核对 |  |  |  |
-| 414 | `dns-filter.mjs:154` | branch | catch 不支持 — 解析失败计入 unsupported |  |  | 未核对 |  |  |  |
-| 415 | `dns-filter.mjs:156` | branch | unsupportedExamples — 最多留 5 条、每条截 200 字样例 |  |  | 未核对 |  |  |  |
-| 416 | `dns-filter.mjs:159` | constant | rules — 四类输出:block / allow / blockImportant / allowImportant |  |  | 未核对 |  |  |  |
-| 417 | `dns-filter.mjs:160` | branch | 分组循环 — 每组生成一条规则 |  |  | 未核对 |  |  |  |
-| 418 | `dns-filter.mjs:161` | command | match 去重 — 每个字段的值去重 |  |  | 未核对 |  |  |  |
-| 419 | `dns-filter.mjs:162` | command | rules[kind].push — match + 附加条件包成 and 规则 |  |  | 未核对 |  |  |  |
-| 420 | `dns-filter.mjs:164` | default | parseDnsFilter 返回 — { rules, count, unsupported, unsupportedExamples, entries? } |  |  | 未核对 |  |  |  |
-| 421 | `dns-filter.mjs:171` | export | DNS_FILTER_SET_ENTRIES — 导出 25000:单份规则集条目上限(控制内核编译峰值内存) |  |  | 未核对 |  |  |  |
-| 422 | `dns-filter.mjs:172` | constant | DOMAIN_FIELDS — domain / domain_suffix / domain_regex 三个域名类字段 |  |  | 未核对 |  |  |  |
-| 423 | `dns-filter.mjs:173` | function | matchEntries — 统计一条 match 的域名条目数 |  |  | 未核对 |  |  |  |
-| 424 | `dns-filter.mjs:174` | export | chunkRules — 导出函数:按条目数把规则切成多份集合 |  |  | 未核对 |  |  |  |
-| 425 | `dns-filter.mjs:177` | function | push — 超上限时开新 chunk,再追加并累计条目数 |  |  | 未核对 |  |  |  |
-| 426 | `dns-filter.mjs:178` | branch | push 换份 — used+size 超上限且当前份非空 → 新开一份 |  |  | 未核对 |  |  |  |
-| 427 | `dns-filter.mjs:182` | branch | rules 循环 — 逐条规则切分 |  |  | 未核对 |  |  |  |
-| 428 | `dns-filter.mjs:183` | branch | logical — logical 规则取第一段为 match,其余为附加条件 |  |  | 未核对 |  |  |  |
-| 429 | `dns-filter.mjs:187` | branch | 单条不超限 — 直接 push 原规则 |  |  | 未核对 |  |  |  |
-| 430 | `dns-filter.mjs:189` | branch | 单条超限 — 按域名条件顺序切段,每段带同样的附加条件 |  |  | 未核对 |  |  |  |
-| 431 | `dns-filter.mjs:191` | default | room — 当前份剩余空间(空份则为上限) |  |  | 未核对 |  |  |  |
-| 432 | `dns-filter.mjs:192` | default | take — 本次取多少条,受剩余空间与剩余条目限制 |  |  | 未核对 |  |  |  |
-| 433 | `dns-filter.mjs:195` | command | push(and(...)) — 切出的一段包成规则并写入 |  |  | 未核对 |  |  |  |
-| 434 | `dns-filter.mjs:199` | default | chunkRules 返回 — 过滤掉空份后返回 |  |  | 未核对 |  |  |  |
-| 435 | `dns-filter.mjs:202` | export | ruleHasRegex — 导出函数:规则(含 logical 子规则)是否含 domain_regex |  |  | 未核对 |  |  |  |
-| 436 | `dns-filter.mjs:204` | export | buildFilterConfig — 导出函数:由档案 + 编译产物生成 DNS 过滤规则与规则集 |  |  | 未核对 |  |  |  |
-| 437 | `dns-filter.mjs:205` | default | buildFilterConfig 未启用 — dns.filter.enabled 为假 → { rules: [], sets: [] } |  |  | 未核对 |  |  |  |
-| 438 | `dns-filter.mjs:206` | branch | artifact key 校验 — key 与当前设置不符直接抛错(名单未准备好) |  |  | 未核对 |  |  |  |
-| 439 | `dns-filter.mjs:207` | constant | artifact 解构 — sets / blocks / allow / allowImportant / userAllow,缺省空数组 |  |  | 未核对 |  |  |  |
-| 440 | `dns-filter.mjs:209` | branch | blocks 分组循环 — important 与非 important 两轮 |  |  | 未核对 |  |  |  |
-| 441 | `dns-filter.mjs:210` | constant | excluded — 放行集合:userAllow + allowImportant(+ 非重要轮再加 allow) |  |  | 未核对 |  |  |  |
-| 442 | `dns-filter.mjs:211` | command | rules.push(NXDOMAIN) — 命中 block 集合且不在放行集合 → predefined NXDOMAIN |  |  | 未核对 |  |  |  |
-| 443 | `dns-filter.mjs:213` | default | buildFilterConfig 返回 — 返回 { rules, sets } |  |  | 未核对 |  |  |  |
+| 339 | `dns-filter.mjs:1` | import | createHash — 从 node:crypto 导入 createHash(内容寻址 key) | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | dnsfilter/core 对照 | 读代码 |  |
+| 340 | `dns-filter.mjs:2` | import | domainToASCII — 从 node:url 导入 domainToASCII(IDNA → punycode) | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | dnsfilter/core 对照 | 读代码 |  |
+| 341 | `dns-filter.mjs:4` | export | DNS_FILTER_DEFAULT — 导出默认配置:enabled false、一份 anti-AD 名单、allowDomains 空、autoUpdate {enabled:false, days:1, hour:4} | backend/internal/dnsfilter/settings.go:55-65 | 511 默认 anti-AD | 一致（511增量） | dnsfilter/core 对照 + 测试 | 产物 diff 实证 |  |
+| 342 | `dns-filter.mjs:6` | default | DNS_FILTER_DEFAULT.lists — 默认名单 https://anti-ad.net/easylist.txt,id 'anti-ad',默认启用 | backend/internal/dnsfilter/settings.go:55-65 | 511 默认 anti-AD | 一致（511增量） | dnsfilter/core 对照 + 测试 | 产物 diff 实证 |  |
+| 343 | `dns-filter.mjs:9` | default | DNS_FILTER_DEFAULT.autoUpdate — 默认 { enabled:false, days:1, hour:4 } | backend/internal/dnsfilter/settings.go:55-65 | 511 默认 anti-AD | 一致（511增量） | dnsfilter/core 对照 + 测试 | 产物 diff 实证 |  |
+| 344 | `dns-filter.mjs:11` | export | DNS_FILTER_RUNTIME — 导出 'openbox/dns-filter-runtime':运行时集合 tag | core/internal/dnsfilter/dnsfilter.go:53 | 无独立 runtime tag | 一致（产物 key 驱动） | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 345 | `dns-filter.mjs:12` | export | DNS_FILTER_RULESET_PREFIX — 导出 'dns-filter-':编译产物 tag 前缀 | backend/internal/dnsfilter/artifact.go:20 | dns-filter- 前缀 | 一致 | dnsfilter/core 对照 | 读代码 |  |
+| 346 | `dns-filter.mjs:15` | constant | COMPILED_LABEL — 新标签格式:user-allow 或 <名单 id>-<important/block/allow/allow-important>[-N] | backend/internal/dnsfilter/artifact.go:150-173 | tag=id-kind-contenthash | 一致（511 产物 hash） | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 347 | `dns-filter.mjs:16` | constant | LEGACY_LABEL — 老标签格式:<名>-<16 位内容摘要> | backend/internal/dnsfilter/artifact.go:150-173 | tag=id-kind-contenthash | 一致（511 产物 hash） | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 348 | `dns-filter.mjs:17` | export | isDnsFilterRulesetTag — 导出函数:tag 以 dns-filter- 开头且后缀符合新旧两种格式 | backend/internal/singbox/filterfiles.go:17 | 只认 dns-filter-*.srs | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 349 | `dns-filter.mjs:20` | export | filterSettings — 导出函数:档案 dns.filter 与默认值合并(autoUpdate 单独合并) | backend/internal/dnsfilter/settings.go:130-160 | 默认+档案合并 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 350 | `dns-filter.mjs:29` | export | contentKey — 导出函数:文本 sha256 前 16 位作为内容 key(替代 rest-spread 大对象) | backend/internal/dnsfilter/artifact.go:56-76 | 排除 autoUpdate 的内容 key | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 351 | `dns-filter.mjs:30` | export | filterKey — 导出函数:设置的内容寻址 key(排除 autoUpdate,避免改时间造成待应用) | backend/internal/dnsfilter/artifact.go:56-76 | 排除 autoUpdate 的内容 key | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 352 | `dns-filter.mjs:31` | branch | filterKey 字符串 — 直接走 contentKey | backend/internal/dnsfilter/artifact.go:56-76 | 排除 autoUpdate 的内容 key | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 353 | `dns-filter.mjs:32` | branch | filterKey 对象 — 去掉 autoUpdate 后 JSON 序列化再哈希 | backend/internal/dnsfilter/artifact.go:56-76 | 排除 autoUpdate 的内容 key | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 354 | `dns-filter.mjs:36` | export | filterForwardPlan — 导出函数:过滤开启时强制 DNS 全量转发(mode:'all'),否则原计划不变 | backend/internal/dnsplan/plan.go:55 | 过滤开启转 all | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 355 | `dns-filter.mjs:40` | function | domainName — 域名归一化:字符集校验 + domainToASCII + 标签校验,非法返回空串 | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 356 | `dns-filter.mjs:41` | default | domainName 类型 — 非字符串或含非法字符返回空串 | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 357 | `dns-filter.mjs:43` | default | domainName 返回 — 长度 ≤253、含点、每标签合法才返回 | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 358 | `dns-filter.mjs:45` | export | allowDomainCondition — 导出函数:放行域名 → 匹配条件(泛域名用 domain_regex) | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 359 | `dns-filter.mjs:46` | branch | wildcard — '*. ' 开头视为泛域名 | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 360 | `dns-filter.mjs:48` | default | allowDomainCondition 非法 — 域名非法直接抛错 | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 361 | `dns-filter.mjs:49` | default | allowDomainCondition 返回 — 泛域名 → '^.+\.name$' 正则,否则 domain | backend/internal/dnsfilter/settings.go:271；artifact.go:137-144 | *.x 只匹配子域 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 362 | `dns-filter.mjs:51` | export | validateDnsFilter — 导出函数:校验 dns.filter,合法返回 null,否则返回文案 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 363 | `dns-filter.mjs:52` | branch | 非对象 — 返回 'dns.filter must be an object' | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 364 | `dns-filter.mjs:53` | branch | enabled 类型 — 必须是布尔 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 365 | `dns-filter.mjs:54` | branch | autoUpdate — 存在时校验形状 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 366 | `dns-filter.mjs:55` | branch | autoUpdate 类型 — 必须是对象 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 367 | `dns-filter.mjs:57` | branch | autoUpdate.enabled — 必须是布尔 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 368 | `dns-filter.mjs:58` | branch | autoUpdate.days — 1..30 整数 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 369 | `dns-filter.mjs:59` | branch | autoUpdate.hour — 0..23 整数 | backend/internal/dnsfilter/settings.go:78-105 | 形状/类型/id/url | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 370 | `dns-filter.mjs:61` | branch | lists — 必须是数组且最多 8 份 | backend/internal/dnsfilter/settings.go:89 | main 上限 20；511 未取到 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 371 | `dns-filter.mjs:63` | branch | lists 循环 — 逐份校验 id / 名称 / enabled / url | backend/internal/dnsfilter/settings.go:90-120 | id/name/url 校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 372 | `dns-filter.mjs:64` | branch | id 校验 — 1-40 位字母数字下划线连字符且不重复 | backend/internal/dnsfilter/settings.go:90-120 | id/name/url 校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 373 | `dns-filter.mjs:66` | branch | name 校验 — 非空字符串且 ≤80 字 | backend/internal/dnsfilter/settings.go:90-120 | id/name/url 校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 374 | `dns-filter.mjs:67` | branch | enabled 校验 — 必须是布尔 | backend/internal/dnsfilter/settings.go:90-120 | id/name/url 校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 375 | `dns-filter.mjs:69` | branch | url 校验 — 必须 http(s)、无用户名密码、长度 ≤2048 | backend/internal/dnsfilter/settings.go:90-120 | id/name/url 校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 376 | `dns-filter.mjs:73` | branch | allowDomains — 必须是数组且最多 500 条 | backend/internal/dnsfilter/settings.go:102 | main 上限 2000；511 未取到 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 377 | `dns-filter.mjs:74` | branch | allowDomains 逐条 — allowDomainCondition 抛错即返回统一文案 | backend/internal/dnsfilter/settings.go:103-115 | 白名单逐条校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 378 | `dns-filter.mjs:75` | default | validateDnsFilter 通过 — 返回 null | backend/internal/dnsfilter/settings.go:103-115 | 白名单逐条校验 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 379 | `dns-filter.mjs:78` | function | and — 单条直接返回,多条包 logical AND | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 380 | `dns-filter.mjs:79` | constant | TYPES — 支持的 DNS 查询类型集合(A/AAAA/.../ANY) | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 381 | `dns-filter.mjs:80` | function | escapeRegex — 正则元字符转义 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 382 | `dns-filter.mjs:84` | export | parseDnsFilter — 导出函数:解析 adblock 风格名单 → { rules, count, unsupported, unsupportedExamples, entries? } | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 383 | `dns-filter.mjs:85` | constant | groups — 按 kind + 附加条件分组的 Map | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 384 | `dns-filter.mjs:86` | branch | entries — collectEntries 时才收集逐条明细 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 385 | `dns-filter.mjs:88` | constant | 计数 — count / unsupported / regexCount 计数 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 386 | `dns-filter.mjs:89` | branch | 按行循环 — 按 \r?\n 逐行解析 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 387 | `dns-filter.mjs:91` | branch | 注释 / 空行 — 空行、! / # / [ 开头整行跳过 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 388 | `dns-filter.mjs:94` | branch | 长度 / 条数上限 — 单行 >4096 或累计 >250000 视为不支持 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 389 | `dns-filter.mjs:95` | branch | allow — '@@' 开头为放行规则 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 390 | `dns-filter.mjs:98` | branch | 正则规则 — '/' 开头解析末尾 '/' 后的修饰符 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 391 | `dns-filter.mjs:100` | branch | 正则格式非法 — 无收尾 / 或修饰符不以 $ 开头 → 不支持 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 392 | `dns-filter.mjs:103` | branch | $ 修饰符 — 按 $ 切出修饰符 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 393 | `dns-filter.mjs:110` | branch | 修饰符循环 — 逐个解析 important / dnstype / denyallow / dnsrewrite | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 394 | `dns-filter.mjs:111` | branch | important — 标记重要规则 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 395 | `dns-filter.mjs:113` | branch | dnstype — 解析类型列表与取反,校验每个类型 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 396 | `dns-filter.mjs:117` | command | extra.push(query_type) — 附加 query_type 条件(可 invert) | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 397 | `dns-filter.mjs:118` | branch | denyallow — 解析排除域名,附加 domain_suffix invert | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 398 | `dns-filter.mjs:122` | branch | dnsrewrite / 未知修饰符 — 只接受 dnsrewrite=0.0.0.0 / ::,其余不支持 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 399 | `dns-filter.mjs:124` | constant | conditions — 本行的匹配条件列表 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 400 | `dns-filter.mjs:125` | branch | 正则体 — /.../ 形式生成 domain_regex,超过 2048 条不支持 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 401 | `dns-filter.mjs:128` | branch | hosts 写法 — 0.0.0.0 / 127.0.0.1 / :: 开头取域名列表 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 402 | `dns-filter.mjs:130` | branch | hosts 域名校验 — 没有域名或有非法域名 → 不支持 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 403 | `dns-filter.mjs:133` | branch | // 后缀 — '//' 开头表示域名后缀 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 404 | `dns-filter.mjs:134` | branch | / 精确 — 单个 '/' 开头表示精确域名 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 405 | `dns-filter.mjs:135` | command | line.replace — 去掉前导 // / / 与尾部 ^ / / | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 406 | `dns-filter.mjs:136` | branch | 含 * 的规则 — 必须带 //、字符集受限、正则数 ≤2048,生成 domain_regex | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 407 | `dns-filter.mjs:140` | branch | 普通域名 — domainName 校验后按后缀 / 精确写入 domain | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 408 | `dns-filter.mjs:145` | constant | kind — 分组键前缀:allow / block + Important | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 409 | `dns-filter.mjs:146` | constant | key — kind + 附加条件的 JSON 作为分组键 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 410 | `dns-filter.mjs:147` | branch | 新建分组 — 不存在则建 { kind, extra, match:{} } | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 411 | `dns-filter.mjs:149` | branch | 合并条件 — 把条件值并入分组的 match 字段 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 412 | `dns-filter.mjs:150` | branch | entries 收集 — 逐条记录 type / value / 原文 / 动作 / important / conditional | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 413 | `dns-filter.mjs:153` | command | count++ — 识别成功的行计数 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 414 | `dns-filter.mjs:154` | branch | catch 不支持 — 解析失败计入 unsupported | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 415 | `dns-filter.mjs:156` | branch | unsupportedExamples — 最多留 5 条、每条截 200 字样例 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 416 | `dns-filter.mjs:159` | constant | rules — 四类输出:block / allow / blockImportant / allowImportant | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 417 | `dns-filter.mjs:160` | branch | 分组循环 — 每组生成一条规则 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 418 | `dns-filter.mjs:161` | command | match 去重 — 每个字段的值去重 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 419 | `dns-filter.mjs:162` | command | rules[kind].push — match + 附加条件包成 and 规则 | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 420 | `dns-filter.mjs:164` | default | parseDnsFilter 返回 — { rules, count, unsupported, unsupportedExamples, entries? } | backend/internal/dnsfilter/parse.go:86-275 | adblock 解析 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 421 | `dns-filter.mjs:171` | export | DNS_FILTER_SET_ENTRIES — 导出 25000:单份规则集条目上限(控制内核编译峰值内存) | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 422 | `dns-filter.mjs:172` | constant | DOMAIN_FIELDS — domain / domain_suffix / domain_regex 三个域名类字段 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 423 | `dns-filter.mjs:173` | function | matchEntries — 统计一条 match 的域名条目数 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 424 | `dns-filter.mjs:174` | export | chunkRules — 导出函数:按条目数把规则切成多份集合 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 425 | `dns-filter.mjs:177` | function | push — 超上限时开新 chunk,再追加并累计条目数 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 426 | `dns-filter.mjs:178` | branch | push 换份 — used+size 超上限且当前份非空 → 新开一份 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 427 | `dns-filter.mjs:182` | branch | rules 循环 — 逐条规则切分 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 428 | `dns-filter.mjs:183` | branch | logical — logical 规则取第一段为 match,其余为附加条件 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 429 | `dns-filter.mjs:187` | branch | 单条不超限 — 直接 push 原规则 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 430 | `dns-filter.mjs:189` | branch | 单条超限 — 按域名条件顺序切段,每段带同样的附加条件 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 431 | `dns-filter.mjs:191` | default | room — 当前份剩余空间(空份则为上限) | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 432 | `dns-filter.mjs:192` | default | take — 本次取多少条,受剩余空间与剩余条目限制 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 433 | `dns-filter.mjs:195` | command | push(and(...)) — 切出的一段包成规则并写入 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 434 | `dns-filter.mjs:199` | default | chunkRules 返回 — 过滤掉空份后返回 | backend/internal/dnsfilter/parse.go:43；无 chunkRules | 462 按 25000 切份；511 未取到；main 未按份切 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 435 | `dns-filter.mjs:202` | export | ruleHasRegex — 导出函数:规则(含 logical 子规则)是否含 domain_regex | core/internal/dnsfilter/dnsfilter.go:53-110 | main 无独立 ruleHasRegex；由 core 规则生成 | 未核对 | dnsfilter/core 对照 | 读代码 |  |
+| 436 | `dns-filter.mjs:204` | export | buildFilterConfig — 导出函数:由档案 + 编译产物生成 DNS 过滤规则与规则集 | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 437 | `dns-filter.mjs:205` | default | buildFilterConfig 未启用 — dns.filter.enabled 为假 → { rules: [], sets: [] } | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 438 | `dns-filter.mjs:206` | branch | artifact key 校验 — key 与当前设置不符直接抛错(名单未准备好) | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 439 | `dns-filter.mjs:207` | constant | artifact 解构 — sets / blocks / allow / allowImportant / userAllow,缺省空数组 | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 440 | `dns-filter.mjs:209` | branch | blocks 分组循环 — important 与非 important 两轮 | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 441 | `dns-filter.mjs:210` | constant | excluded — 放行集合:userAllow + allowImportant(+ 非重要轮再加 allow) | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 442 | `dns-filter.mjs:211` | command | rules.push(NXDOMAIN) — 命中 block 集合且不在放行集合 → predefined NXDOMAIN | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
+| 443 | `dns-filter.mjs:213` | default | buildFilterConfig 返回 — 返回 { rules, sets } | core/internal/dnsfilter/dnsfilter.go:53-110 | key 校验 + NXDOMAIN 规则 | 一致 | dnsfilter/core 对照 + 测试 | 行为测试 |  |
 | 444 | `dns-rewrite.mjs:19` | import | net — 从 node:net 导入 net(IP 校验) | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | core/backend 对照 | 读代码 |  |
 | 445 | `dns-rewrite.mjs:20` | import | dnsmasqSafeDomain — 从 ./dns-names.mjs 导入 dnsmasq 域名规范化 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | core/backend 对照 | 读代码 |  |
 | 446 | `dns-rewrite.mjs:22` | export | DNS_REWRITE_TAG — 导出 'dns-rewrite':重写解析器 tag | core/internal/dnsrewrite/dnsrewrite.go:15-18 | 同 tag / 端口 | 一致 | core/backend 对照 | 读代码 |  |

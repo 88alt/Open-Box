@@ -80,8 +80,12 @@ func DefaultDNS(region string) map[string]any {
 			"entriesByMode": map[string]any{"blacklist": []any{}, "whitelist": []any{}, "rule": []any{}},
 		},
 		"filter": map[string]any{
-			"enabled": false, "lists": []any{}, "allowDomains": []any{},
-			"autoUpdate": map[string]any{"enabled": false, "days": float64(1), "hour": float64(4)},
+			"enabled": false,
+			"lists": []any{map[string]any{
+				"id": "anti-ad", "name": "anti-AD", "url": "https://anti-ad.net/easylist.txt", "enabled": true,
+			}},
+			"allowDomains": []any{},
+			"autoUpdate":   map[string]any{"enabled": false, "days": float64(1), "hour": float64(4)},
 		},
 	}
 }

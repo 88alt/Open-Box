@@ -63,8 +63,14 @@ func TestCompileGroupsAndTags(t *testing.T) {
 		t.Error("正则条目丢了")
 	}
 	user := byTag[art.UserAllow[0]].Rule
-	if !reflect.DeepEqual(user["domain"], []string{"exact.org"}) || !reflect.DeepEqual(user["domain_suffix"], []string{"safe.com"}) {
-		t.Errorf("用户放行: %v", user)
+	if !reflect.DeepEqual(user["domain"], []string{"exact.org"}) {
+		t.Errorf("用户精确放行: %v", user)
+	}
+	if _, ok := user["domain_suffix"]; ok {
+		t.Errorf("泛域名放行不能写成 domain_suffix(会连根域一起放行): %v", user)
+	}
+	if !reflect.DeepEqual(user["domain_regex"], []string{`^.+\.safe\.com$`}) {
+		t.Errorf("泛域名放行只匹配子域: %v", user)
 	}
 
 	// 同样的输入 → 同样的 tag;内容变了 → tag 变了

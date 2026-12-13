@@ -337,111 +337,111 @@ config.mjs	372	outbound.type==='selector' && includes(selected)	backend/internal
 config.mjs	375	endpoints.length	backend/internal/probe/dnsquery.go:73	已定位
 config.mjs	378	buildConfigDetailed 返回		未定位
 config.mjs	381	buildConfig	backend/internal/probe/probe.go:224	已定位
-dns-filter.mjs	1	createHash		未定位
-dns-filter.mjs	2	domainToASCII		未定位
-dns-filter.mjs	4	DNS_FILTER_DEFAULT		未定位
-dns-filter.mjs	6	DNS_FILTER_DEFAULT.lists		未定位
-dns-filter.mjs	9	DNS_FILTER_DEFAULT.autoUpdate		未定位
-dns-filter.mjs	11	DNS_FILTER_RUNTIME		未定位
-dns-filter.mjs	12	DNS_FILTER_RULESET_PREFIX		未定位
-dns-filter.mjs	15	COMPILED_LABEL		未定位
-dns-filter.mjs	16	LEGACY_LABEL		未定位
-dns-filter.mjs	17	isDnsFilterRulesetTag		未定位
-dns-filter.mjs	20	filterSettings		未定位
-dns-filter.mjs	29	contentKey		未定位
-dns-filter.mjs	30	filterKey		未定位
-dns-filter.mjs	31	filterKey 字符串		未定位
-dns-filter.mjs	32	filterKey 对象		未定位
-dns-filter.mjs	36	filterForwardPlan		未定位
-dns-filter.mjs	40	domainName		未定位
-dns-filter.mjs	41	domainName 类型		未定位
-dns-filter.mjs	43	domainName 返回		未定位
-dns-filter.mjs	45	allowDomainCondition		未定位
-dns-filter.mjs	46	wildcard	backend/internal/mihomo/dnsconfig.go:185	已定位
-dns-filter.mjs	48	allowDomainCondition 非法		未定位
-dns-filter.mjs	49	allowDomainCondition 返回		未定位
-dns-filter.mjs	51	validateDnsFilter		未定位
-dns-filter.mjs	52	非对象		未定位
-dns-filter.mjs	53	enabled 类型	backend/internal/nodegroups/service.go:244	已定位
-dns-filter.mjs	54	autoUpdate		未定位
-dns-filter.mjs	55	autoUpdate 类型		未定位
-dns-filter.mjs	57	autoUpdate.enabled		未定位
-dns-filter.mjs	58	autoUpdate.days		未定位
-dns-filter.mjs	59	autoUpdate.hour		未定位
-dns-filter.mjs	61	lists	backend/internal/dnsfilter/settings.go:170	已定位
-dns-filter.mjs	63	lists 循环	backend/internal/dnsfilter/settings.go:170	已定位
-dns-filter.mjs	64	id 校验	backend/internal/contentfilter/document.go:113	已定位
-dns-filter.mjs	66	name 校验	backend/internal/clientapp/app_public.go:176	已定位
-dns-filter.mjs	67	enabled 校验	backend/internal/nodegroups/service.go:244	已定位
-dns-filter.mjs	69	url 校验	backend/internal/bandwidth/worker.go:27	已定位
-dns-filter.mjs	73	allowDomains		未定位
-dns-filter.mjs	74	allowDomains 逐条		未定位
-dns-filter.mjs	75	validateDnsFilter 通过		未定位
-dns-filter.mjs	78	and		未定位
-dns-filter.mjs	79	TYPES		未定位
-dns-filter.mjs	80	escapeRegex		未定位
-dns-filter.mjs	84	parseDnsFilter		未定位
-dns-filter.mjs	85	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-dns-filter.mjs	86	entries	backend/internal/dnsdecide/inline.go:42	已定位
-dns-filter.mjs	88	计数		未定位
-dns-filter.mjs	89	按行循环		未定位
-dns-filter.mjs	91	注释 / 空行		未定位
-dns-filter.mjs	94	长度 / 条数上限		未定位
-dns-filter.mjs	95	allow	backend/internal/dnsfilter/parse.go:163	已定位
-dns-filter.mjs	98	正则规则		未定位
-dns-filter.mjs	100	正则格式非法		未定位
-dns-filter.mjs	103	$ 修饰符		未定位
-dns-filter.mjs	110	修饰符循环		未定位
-dns-filter.mjs	111	important	backend/internal/dnsfilter/parse.go:171	已定位
-dns-filter.mjs	113	dnstype		未定位
-dns-filter.mjs	117	extra.push(query_type)	backend/internal/contentfilter/analyze.go:146	已定位
-dns-filter.mjs	118	denyallow		未定位
-dns-filter.mjs	122	dnsrewrite / 未知修饰符		未定位
-dns-filter.mjs	124	conditions		未定位
-dns-filter.mjs	125	正则体		未定位
-dns-filter.mjs	128	hosts 写法	backend/internal/mihomo/buildconfig.go:275	已定位
-dns-filter.mjs	130	hosts 域名校验	backend/internal/mihomo/buildconfig.go:275	已定位
-dns-filter.mjs	133	|| 后缀		未定位
-dns-filter.mjs	134	| 精确		未定位
-dns-filter.mjs	135	line.replace	backend/internal/conntrack/conntrack.go:54	已定位
-dns-filter.mjs	136	含 * 的规则		未定位
-dns-filter.mjs	140	普通域名		未定位
-dns-filter.mjs	145	kind	backend/internal/contentfilter/parse.go:54	已定位
-dns-filter.mjs	146	key	backend/internal/clientbuild/build.go:212	已定位
-dns-filter.mjs	147	新建分组		未定位
-dns-filter.mjs	149	合并条件		未定位
-dns-filter.mjs	150	entries 收集	backend/internal/dnsdecide/inline.go:42	已定位
-dns-filter.mjs	153	count++		未定位
-dns-filter.mjs	154	catch 不支持		未定位
-dns-filter.mjs	156	unsupportedExamples		未定位
-dns-filter.mjs	159	rules	backend/internal/clientapp/app_public.go:226	已定位
-dns-filter.mjs	160	分组循环		未定位
-dns-filter.mjs	161	match 去重	backend/internal/conntrack/conntrack.go:133	已定位
-dns-filter.mjs	162	rules[kind].push	backend/internal/clientapp/app_public.go:226	已定位
-dns-filter.mjs	164	parseDnsFilter 返回		未定位
-dns-filter.mjs	171	DNS_FILTER_SET_ENTRIES		未定位
-dns-filter.mjs	172	DOMAIN_FIELDS		未定位
-dns-filter.mjs	173	matchEntries		未定位
-dns-filter.mjs	174	chunkRules		未定位
-dns-filter.mjs	177	push		未定位
-dns-filter.mjs	178	push 换份		未定位
-dns-filter.mjs	182	rules 循环	backend/internal/clientapp/app_public.go:226	已定位
-dns-filter.mjs	183	logical		未定位
-dns-filter.mjs	187	单条不超限		未定位
-dns-filter.mjs	189	单条超限		未定位
-dns-filter.mjs	191	room		未定位
-dns-filter.mjs	192	take		未定位
-dns-filter.mjs	195	push(and(...))		未定位
-dns-filter.mjs	199	chunkRules 返回		未定位
-dns-filter.mjs	202	ruleHasRegex		未定位
-dns-filter.mjs	204	buildFilterConfig		未定位
-dns-filter.mjs	205	buildFilterConfig 未启用		未定位
-dns-filter.mjs	206	artifact key 校验		未定位
-dns-filter.mjs	207	artifact 解构		未定位
-dns-filter.mjs	209	blocks 分组循环	backend/internal/dnsfilter/artifact.go:200	已定位
-dns-filter.mjs	210	excluded	backend/internal/penetration/prematch.go:175	已定位
-dns-filter.mjs	211	rules.push(NXDOMAIN)	backend/internal/clientapp/app_public.go:226	已定位
-dns-filter.mjs	213	buildFilterConfig 返回		未定位
+dns-filter.mjs	1	createHash	Go 包导入	一致（Go 移植）
+dns-filter.mjs	2	domainToASCII	Go 包导入	一致（Go 移植）
+dns-filter.mjs	4	DNS_FILTER_DEFAULT	backend/internal/dnsfilter/settings.go:55-65	一致（511增量）
+dns-filter.mjs	6	DNS_FILTER_DEFAULT.lists	backend/internal/dnsfilter/settings.go:55-65	一致（511增量）
+dns-filter.mjs	9	DNS_FILTER_DEFAULT.autoUpdate	backend/internal/dnsfilter/settings.go:55-65	一致（511增量）
+dns-filter.mjs	11	DNS_FILTER_RUNTIME	core/internal/dnsfilter/dnsfilter.go:53	一致（产物 key 驱动）
+dns-filter.mjs	12	DNS_FILTER_RULESET_PREFIX	backend/internal/dnsfilter/artifact.go:20	一致
+dns-filter.mjs	15	COMPILED_LABEL	backend/internal/dnsfilter/artifact.go:150-173	一致（511 产物 hash）
+dns-filter.mjs	16	LEGACY_LABEL	backend/internal/dnsfilter/artifact.go:150-173	一致（511 产物 hash）
+dns-filter.mjs	17	isDnsFilterRulesetTag	backend/internal/singbox/filterfiles.go:17	一致
+dns-filter.mjs	20	filterSettings	backend/internal/dnsfilter/settings.go:130-160	一致
+dns-filter.mjs	29	contentKey	backend/internal/dnsfilter/artifact.go:56-76	一致
+dns-filter.mjs	30	filterKey	backend/internal/dnsfilter/artifact.go:56-76	一致
+dns-filter.mjs	31	filterKey 字符串	backend/internal/dnsfilter/artifact.go:56-76	一致
+dns-filter.mjs	32	filterKey 对象	backend/internal/dnsfilter/artifact.go:56-76	一致
+dns-filter.mjs	36	filterForwardPlan	backend/internal/dnsplan/plan.go:55	一致
+dns-filter.mjs	40	domainName	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	41	domainName 类型	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	43	domainName 返回	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	45	allowDomainCondition	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	46	wildcard	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	48	allowDomainCondition 非法	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	49	allowDomainCondition 返回	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	一致
+dns-filter.mjs	51	validateDnsFilter	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	52	非对象	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	53	enabled 类型	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	54	autoUpdate	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	55	autoUpdate 类型	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	57	autoUpdate.enabled	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	58	autoUpdate.days	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	59	autoUpdate.hour	backend/internal/dnsfilter/settings.go:78-105	一致
+dns-filter.mjs	61	lists	backend/internal/dnsfilter/settings.go:89	未核对
+dns-filter.mjs	63	lists 循环	backend/internal/dnsfilter/settings.go:90-120	一致
+dns-filter.mjs	64	id 校验	backend/internal/dnsfilter/settings.go:90-120	一致
+dns-filter.mjs	66	name 校验	backend/internal/dnsfilter/settings.go:90-120	一致
+dns-filter.mjs	67	enabled 校验	backend/internal/dnsfilter/settings.go:90-120	一致
+dns-filter.mjs	69	url 校验	backend/internal/dnsfilter/settings.go:90-120	一致
+dns-filter.mjs	73	allowDomains	backend/internal/dnsfilter/settings.go:102	未核对
+dns-filter.mjs	74	allowDomains 逐条	backend/internal/dnsfilter/settings.go:103-115	一致
+dns-filter.mjs	75	validateDnsFilter 通过	backend/internal/dnsfilter/settings.go:103-115	一致
+dns-filter.mjs	78	and	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	79	TYPES	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	80	escapeRegex	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	84	parseDnsFilter	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	85	groups	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	86	entries	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	88	计数	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	89	按行循环	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	91	注释 / 空行	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	94	长度 / 条数上限	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	95	allow	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	98	正则规则	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	100	正则格式非法	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	103	$ 修饰符	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	110	修饰符循环	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	111	important	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	113	dnstype	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	117	extra.push(query_type)	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	118	denyallow	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	122	dnsrewrite / 未知修饰符	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	124	conditions	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	125	正则体	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	128	hosts 写法	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	130	hosts 域名校验	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	133	|| 后缀	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	134	| 精确	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	135	line.replace	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	136	含 * 的规则	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	140	普通域名	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	145	kind	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	146	key	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	147	新建分组	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	149	合并条件	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	150	entries 收集	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	153	count++	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	154	catch 不支持	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	156	unsupportedExamples	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	159	rules	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	160	分组循环	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	161	match 去重	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	162	rules[kind].push	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	164	parseDnsFilter 返回	backend/internal/dnsfilter/parse.go:86-275	一致
+dns-filter.mjs	171	DNS_FILTER_SET_ENTRIES	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	172	DOMAIN_FIELDS	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	173	matchEntries	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	174	chunkRules	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	177	push	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	178	push 换份	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	182	rules 循环	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	183	logical	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	187	单条不超限	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	189	单条超限	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	191	room	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	192	take	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	195	push(and(...))	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	199	chunkRules 返回	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
+dns-filter.mjs	202	ruleHasRegex	core/internal/dnsfilter/dnsfilter.go:53-110	未核对
+dns-filter.mjs	204	buildFilterConfig	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	205	buildFilterConfig 未启用	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	206	artifact key 校验	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	207	artifact 解构	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	209	blocks 分组循环	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	210	excluded	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	211	rules.push(NXDOMAIN)	core/internal/dnsfilter/dnsfilter.go:53-110	一致
+dns-filter.mjs	213	buildFilterConfig 返回	core/internal/dnsfilter/dnsfilter.go:53-110	一致
 dns-rewrite.mjs	19	net	Go 包导入	一致（Go 移植）
 dns-rewrite.mjs	20	dnsmasqSafeDomain	Go 包导入	一致（Go 移植）
 dns-rewrite.mjs	22	DNS_REWRITE_TAG	core/internal/dnsrewrite/dnsrewrite.go:15-18	一致

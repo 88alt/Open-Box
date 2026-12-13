@@ -128,14 +128,16 @@ func Compile(s Settings, parsed map[string]*Parsed) *Artifact {
 			}
 		}
 	}
-	// 用户放行:"*.x" 是 x 和它所有子域名(domain_suffix),其余是精确域名。
+	// 用户放行:511 的文案是「*.example.com 只匹配子域名」,所以泛域名不能写成
+	// domain_suffix(那会把根域也放行),和 462 的 allowDomainCondition 一样用正则。
 	user := map[string][]string{}
 	for _, d := range s.AllowDomains {
 		d = strings.ToLower(strings.TrimSpace(d))
 		switch {
 		case d == "":
 		case strings.HasPrefix(d, "*."):
-			user[TypeDomainSuffix] = append(user[TypeDomainSuffix], strings.TrimPrefix(d, "*."))
+			base := strings.TrimPrefix(d, "*.")
+			user[TypeDomainRegex] = append(user[TypeDomainRegex], `^.+\.`+strings.ReplaceAll(base, ".", `\.`)+`$`)
 		default:
 			user[TypeDomain] = append(user[TypeDomain], d)
 		}

@@ -31,6 +31,14 @@ func TestParseSettingsNormalizes(t *testing.T) {
 	}
 }
 
+func TestDefaultHasAntiAD(t *testing.T) {
+	d := Default()
+	if len(d.Lists) != 1 || d.Lists[0].ID != "anti-ad" || d.Lists[0].Name != "anti-AD" ||
+		d.Lists[0].URL != "https://anti-ad.net/easylist.txt" || !d.Lists[0].Enabled {
+		t.Fatalf("默认名单不对: %+v", d.Lists)
+	}
+}
+
 func TestParseSettingsDefaults(t *testing.T) {
 	s, err := ParseSettings([]byte(`{}`))
 	if err != nil {

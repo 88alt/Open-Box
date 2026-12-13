@@ -1,0 +1,106 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns-filter.mjs	1	import	createHash	一致（Go 移植）	Go 包导入	Go 编译期导入	dnsfilter/core 对照	读代码	
+dns-filter.mjs	2	import	domainToASCII	一致（Go 移植）	Go 包导入	Go 编译期导入	dnsfilter/core 对照	读代码	
+dns-filter.mjs	4	export	DNS_FILTER_DEFAULT	一致（511增量）	backend/internal/dnsfilter/settings.go:55-65	511 默认 anti-AD	dnsfilter/core 对照 + 测试	产物 diff 实证	
+dns-filter.mjs	6	default	DNS_FILTER_DEFAULT.lists	一致（511增量）	backend/internal/dnsfilter/settings.go:55-65	511 默认 anti-AD	dnsfilter/core 对照 + 测试	产物 diff 实证	
+dns-filter.mjs	9	default	DNS_FILTER_DEFAULT.autoUpdate	一致（511增量）	backend/internal/dnsfilter/settings.go:55-65	511 默认 anti-AD	dnsfilter/core 对照 + 测试	产物 diff 实证	
+dns-filter.mjs	11	export	DNS_FILTER_RUNTIME	一致（产物 key 驱动）	core/internal/dnsfilter/dnsfilter.go:53	无独立 runtime tag	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	12	export	DNS_FILTER_RULESET_PREFIX	一致	backend/internal/dnsfilter/artifact.go:20	dns-filter- 前缀	dnsfilter/core 对照	读代码	
+dns-filter.mjs	15	constant	COMPILED_LABEL	一致（511 产物 hash）	backend/internal/dnsfilter/artifact.go:150-173	tag=id-kind-contenthash	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	16	constant	LEGACY_LABEL	一致（511 产物 hash）	backend/internal/dnsfilter/artifact.go:150-173	tag=id-kind-contenthash	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	17	export	isDnsFilterRulesetTag	一致	backend/internal/singbox/filterfiles.go:17	只认 dns-filter-*.srs	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	20	export	filterSettings	一致	backend/internal/dnsfilter/settings.go:130-160	默认+档案合并	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	29	export	contentKey	一致	backend/internal/dnsfilter/artifact.go:56-76	排除 autoUpdate 的内容 key	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	30	export	filterKey	一致	backend/internal/dnsfilter/artifact.go:56-76	排除 autoUpdate 的内容 key	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	31	branch	filterKey 字符串	一致	backend/internal/dnsfilter/artifact.go:56-76	排除 autoUpdate 的内容 key	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	32	branch	filterKey 对象	一致	backend/internal/dnsfilter/artifact.go:56-76	排除 autoUpdate 的内容 key	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	36	export	filterForwardPlan	一致	backend/internal/dnsplan/plan.go:55	过滤开启转 all	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	40	function	domainName	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	41	default	domainName 类型	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	43	default	domainName 返回	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	45	export	allowDomainCondition	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	46	branch	wildcard	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	48	default	allowDomainCondition 非法	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	49	default	allowDomainCondition 返回	一致	backend/internal/dnsfilter/settings.go:271；artifact.go:137-144	*.x 只匹配子域	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	51	export	validateDnsFilter	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	52	branch	非对象	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	53	branch	enabled 类型	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	54	branch	autoUpdate	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	55	branch	autoUpdate 类型	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	57	branch	autoUpdate.enabled	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	58	branch	autoUpdate.days	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	59	branch	autoUpdate.hour	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	61	branch	lists	未核对	backend/internal/dnsfilter/settings.go:89	main 上限 20；511 未取到	dnsfilter/core 对照	读代码	
+dns-filter.mjs	63	branch	lists 循环	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	64	branch	id 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	66	branch	name 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	67	branch	enabled 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	69	branch	url 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	73	branch	allowDomains	未核对	backend/internal/dnsfilter/settings.go:102	main 上限 2000；511 未取到	dnsfilter/core 对照	读代码	
+dns-filter.mjs	74	branch	allowDomains 逐条	一致	backend/internal/dnsfilter/settings.go:103-115	白名单逐条校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	75	default	validateDnsFilter 通过	一致	backend/internal/dnsfilter/settings.go:103-115	白名单逐条校验	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	78	function	and	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	79	constant	TYPES	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	80	function	escapeRegex	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	84	export	parseDnsFilter	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	85	constant	groups	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	86	branch	entries	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	88	constant	计数	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	89	branch	按行循环	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	91	branch	注释 / 空行	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	94	branch	长度 / 条数上限	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	95	branch	allow	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	98	branch	正则规则	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	100	branch	正则格式非法	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	103	branch	$ 修饰符	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	110	branch	修饰符循环	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	111	branch	important	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	113	branch	dnstype	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	117	command	extra.push(query_type)	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	118	branch	denyallow	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	122	branch	dnsrewrite / 未知修饰符	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	124	constant	conditions	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	125	branch	正则体	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	128	branch	hosts 写法	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	130	branch	hosts 域名校验	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	133	branch	|| 后缀	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	134	branch	| 精确	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	135	command	line.replace	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	136	branch	含 * 的规则	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	140	branch	普通域名	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	145	constant	kind	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	146	constant	key	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	147	branch	新建分组	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	149	branch	合并条件	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	150	branch	entries 收集	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	153	command	count++	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	154	branch	catch 不支持	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	156	branch	unsupportedExamples	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	159	constant	rules	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	160	branch	分组循环	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	161	command	match 去重	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	162	command	rules[kind].push	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	164	default	parseDnsFilter 返回	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	171	export	DNS_FILTER_SET_ENTRIES	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	172	constant	DOMAIN_FIELDS	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	173	function	matchEntries	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	174	export	chunkRules	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	177	function	push	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	178	branch	push 换份	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	182	branch	rules 循环	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	183	branch	logical	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	187	branch	单条不超限	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	189	branch	单条超限	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	191	default	room	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	192	default	take	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	195	command	push(and(...))	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	199	default	chunkRules 返回	未核对	backend/internal/dnsfilter/parse.go:43；无 chunkRules	462 按 25000 切份；511 未取到；main 未按份切	dnsfilter/core 对照	读代码	
+dns-filter.mjs	202	export	ruleHasRegex	未核对	core/internal/dnsfilter/dnsfilter.go:53-110	main 无独立 ruleHasRegex；由 core 规则生成	dnsfilter/core 对照	读代码	
+dns-filter.mjs	204	export	buildFilterConfig	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	205	default	buildFilterConfig 未启用	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	206	branch	artifact key 校验	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	207	constant	artifact 解构	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	209	branch	blocks 分组循环	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	210	constant	excluded	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	211	command	rules.push(NXDOMAIN)	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
+dns-filter.mjs	213	default	buildFilterConfig 返回	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
