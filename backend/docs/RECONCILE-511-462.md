@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、share-regions 116、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4150,122 +4150,122 @@
 | 4146 | `servers.test.mjs:5` | constant | tls — 测试证书路径 {certPath:'/c.crt',keyPath:'/c.key'} |  |  | 未核对 |  |  |  |
 | 4147 | `servers.test.mjs:7` | test | 四种协议各自的入站；停用不出；TUIC/HY2 自签 TLS，VLESS 按开关 — tag 依次 share-a..share-e（f 停用被过滤）；SS 字段完整；VLESS tls:true 带 certificate_path、tls:false 无 tls；TUIC alpn h3 + congestion_control bbr；HY2 obfs salamander；configNeedsTlsKeypair 判定；防火墙协议 tcp udp / tcp / udp |  |  | 未核对 |  |  |  |
 | 4148 | `servers.test.mjs:31` | test | mixed：SOCKS5+HTTP 同端口，填用户名才认证，只走 TCP，不在 WAN 放行 — 无认证入站仅基础字段；有 username 时 users=[{username,password}]；不需要 TLS keypair；firewallProto 'tcp'；serverWanExposed mixed=false、shadowsocks=true |  |  | 未核对 |  |  |  |
-| 4149 | `share-regions.mjs:1` | field | shareRegions — 注释：档案字段 shareRegions，未存/空数组 = 使用默认三组（中国大陆/港澳/其他） |  |  | 未核对 |  |  |  |
-| 4150 | `share-regions.mjs:2` | file-write | defaults/share-share-regions-default.json — 默认值与 clients/core/regions-default.json 为同一份拷贝（测试核对一字不差） |  |  | 未核对 |  |  |  |
-| 4151 | `share-regions.mjs:14` | import | createHash — node:crypto，用于地区分流版本指纹 |  |  | 未核对 |  |  |  |
-| 4152 | `share-regions.mjs:15` | import | fs — node:fs，读取默认地区分流 JSON |  |  | 未核对 |  |  |  |
-| 4153 | `share-regions.mjs:16` | import | normalizeCidr — 从 ./client-routes.mjs 导入 CIDR 规范化 |  |  | 未核对 |  |  |  |
-| 4154 | `share-regions.mjs:17` | import | listTagForUrl — 从 ./rule-list.mjs 导入规则集链接 tag 生成 |  |  | 未核对 |  |  |  |
-| 4155 | `share-regions.mjs:18` | import | dns-upstream.mjs 导出 — 导入 DEFAULT_DNS_PORT/MAX_DNS_EXTRAS/WAN_UPSTREAM/isDnsProtocol/isValidDnsPort/isValidDnsUpstream/isWanUpstream/regionDnsDefaults |  |  | 未核对 |  |  |  |
-| 4156 | `share-regions.mjs:22` | export | SHARE_REGIONS_DEFAULT_FILE — 导出常量：默认 JSON 的 URL（../defaults/share-regions-default.json 相对 import.meta.url） |  |  | 未核对 |  |  |  |
-| 4157 | `share-regions.mjs:25` | export | SHARE_REGION_RULE_TYPES — 导出常量（冻结）：geosite/geoip/domain/domainSuffix/domainKeyword/ipcidr/ruleUrl |  |  | 未核对 |  |  |  |
-| 4158 | `share-regions.mjs:27` | export | SHARE_REGION_LEGACY_RULE_TYPES — 导出常量（冻结）：老 App 只认 geosite/geoip/domain/domainSuffix/ipcidr |  |  | 未核对 |  |  |  |
-| 4159 | `share-regions.mjs:29` | export | SHARE_REGION_ACTIONS — 导出常量（冻结）：['direct','proxy'] |  |  | 未核对 |  |  |  |
-| 4160 | `share-regions.mjs:30` | export | SHARE_GROUP_NAME_MAX — 导出常量：组名最大 30 字 |  |  | 未核对 |  |  |  |
-| 4161 | `share-regions.mjs:31` | export | SHARE_GROUP_DESCRIPTION_MAX — 导出常量：组说明最大 120 字 |  |  | 未核对 |  |  |  |
-| 4162 | `share-regions.mjs:32` | constant | LEGACY_NAME_LOCALES — 老多语种名称取值顺序 ['zh-CN','zh-TW','en'] |  |  | 未核对 |  |  |  |
-| 4163 | `share-regions.mjs:33` | constant | MAX_GROUPS — 最多 12 组 |  |  | 未核对 |  |  |  |
-| 4164 | `share-regions.mjs:34` | constant | MAX_RULES — 每组最多 200 条规则 |  |  | 未核对 |  |  |  |
-| 4165 | `share-regions.mjs:35` | constant | GEO_NAME — 正则 /^[a-z0-9!@._-]{1,80}$/：geosite/geoip 名单名 |  |  | 未核对 |  |  |  |
-| 4166 | `share-regions.mjs:36` | constant | DOMAIN — 正则 /^[A-Za-z0-9*_.-]{1,253}$/：域名类规则值 |  |  | 未核对 |  |  |  |
-| 4167 | `share-regions.mjs:38` | constant | RULE_URL — 正则 /^https?:\/\/\S+$/i：规则集链接 |  |  | 未核对 |  |  |  |
-| 4168 | `share-regions.mjs:39` | constant | RULE_URL_MAX — 规则集链接最长 2048 |  |  | 未核对 |  |  |  |
-| 4169 | `share-regions.mjs:40` | constant | SIDES — DNS 两侧 ['direct','proxy'] |  |  | 未核对 |  |  |  |
-| 4170 | `share-regions.mjs:42` | function | isPlainObject — 内部箭头函数：非 null 非数组的 object |  |  | 未核对 |  |  |  |
-| 4171 | `share-regions.mjs:52` | export | shareGroupInCn — 导出函数：判断该组是否面向中国大陆（outside 组取反） |  |  | 未核对 |  |  |  |
-| 4172 | `share-regions.mjs:53` | constant | listed — regions 中包含 'CN' |  |  | 未核对 |  |  |  |
-| 4173 | `share-regions.mjs:54` | branch | regionMatch === 'outside' — 「之外」的组未列中国才算在中国大陆使用，故取反 |  |  | 未核对 |  |  |  |
-| 4174 | `share-regions.mjs:56` | export | shareGroupDnsDefaults — 导出函数：按 cn/intl 取 regionDnsDefaults 的 DNS 默认值 |  |  | 未核对 |  |  |  |
-| 4175 | `share-regions.mjs:59` | function | upstreamOf — 内部函数：系统 DNS 记号为固定 UDP 53；其余 trim 并用 fallbackProtocol/DEFAULT_DNS_PORT 补默认 |  |  | 未核对 |  |  |  |
-| 4176 | `share-regions.mjs:60` | branch | isWanUpstream(server) — wan 记号 -> {server: WAN_UPSTREAM, protocol:'udp', port: 53} |  |  | 未核对 |  |  |  |
-| 4177 | `share-regions.mjs:61` | branch | else — 普通上游：protocol ?? fallbackProtocol，port ?? DEFAULT_DNS_PORT |  |  | 未核对 |  |  |  |
-| 4178 | `share-regions.mjs:62` | constant | FALLBACK_PROTOCOL — 两侧默认协议 { direct:'udp', proxy:'tcp' } |  |  | 未核对 |  |  |  |
-| 4179 | `share-regions.mjs:65` | function | normalizeShareGroupDns — 内部函数：补齐/换算一组 DNS（含老写法 directResolver），只整理形状不校验 |  |  | 未核对 |  |  |  |
-| 4180 | `share-regions.mjs:67` | branch | !isPlainObject(dns) — 未给 dns 时直接返回默认值 |  |  | 未核对 |  |  |  |
-| 4181 | `share-regions.mjs:68` | branch | !SIDES.some(side => side in dns) — 老写法 { directResolver } 分支 |  |  | 未核对 |  |  |  |
-| 4182 | `share-regions.mjs:70` | field | directResolver — 读取老字段 directResolver 并 trim |  |  | 未核对 |  |  |  |
-| 4183 | `share-regions.mjs:71` | branch | resolver ? — 有值则替换 direct 为 udp/53，否则用默认 |  |  | 未核对 |  |  |  |
-| 4184 | `share-regions.mjs:74` | branch | for (const side of SIDES) — 分别整理 direct / proxy 两侧 |  |  | 未核对 |  |  |  |
-| 4185 | `share-regions.mjs:75` | branch | typeof dns[side] === 'string' && trim — 写了主上游则经 upstreamOf 归一 |  |  | 未核对 |  |  |  |
-| 4186 | `share-regions.mjs:77` | default | head — 未写主上游时回落默认 server/protocol/port |  |  | 未核对 |  |  |  |
-| 4187 | `share-regions.mjs:78` | branch | extras — 备用上游取数组，过滤非对象/空 server 后逐条 upstreamOf |  |  | 未核对 |  |  |  |
-| 4188 | `share-regions.mjs:81` | field | side/directProtocol/directPort/directExtras — 写回 {side, sideProtocol, sidePort, sideExtras} 四个字段 |  |  | 未核对 |  |  |  |
-| 4189 | `share-regions.mjs:86` | function | legacyName — 内部函数：多语种 name 按 zh-CN→zh-TW→en→任意非空取第一个 |  |  | 未核对 |  |  |  |
-| 4190 | `share-regions.mjs:87` | branch | LEGACY_NAME_LOCALES.map(...).find — 按固定语种顺序取非空字符串 |  |  | 未核对 |  |  |  |
-| 4191 | `share-regions.mjs:88` | default | Object.values(name).find — 固定语种都没有时取任意非空值 |  |  | 未核对 |  |  |  |
-| 4192 | `share-regions.mjs:89` | default | legacyName:'' — 都取不到返回空串 |  |  | 未核对 |  |  |  |
-| 4193 | `share-regions.mjs:93` | export | normalizeShareGroup — 导出函数：把一组整理成当前形状（老写法换算） |  |  | 未核对 |  |  |  |
-| 4194 | `share-regions.mjs:94` | branch | !isPlainObject(g) — 非对象原样返回，由校验拦截 |  |  | 未核对 |  |  |  |
-| 4195 | `share-regions.mjs:96` | field | id — 组 id 原样保留 |  |  | 未核对 |  |  |  |
-| 4196 | `share-regions.mjs:97` | branch | name — 字符串 trim；对象走 legacyName；其余空串 |  |  | 未核对 |  |  |  |
-| 4197 | `share-regions.mjs:98` | field | description — 字符串 trim，否则空串 |  |  | 未核对 |  |  |  |
-| 4198 | `share-regions.mjs:99` | field | regions — 国家代码数组原样保留 |  |  | 未核对 |  |  |  |
-| 4199 | `share-regions.mjs:100` | branch | regionMatch === 'outside' — 仅 outside 时写入 regionMatch 字段 |  |  | 未核对 |  |  |  |
-| 4200 | `share-regions.mjs:101` | branch | default === true — 仅 true 时写入 default 字段 |  |  | 未核对 |  |  |  |
-| 4201 | `share-regions.mjs:102` | field | rules — 规则数组原样保留 |  |  | 未核对 |  |  |  |
-| 4202 | `share-regions.mjs:103` | field | catchAll — 规则都未命中时的动作原样保留 |  |  | 未核对 |  |  |  |
-| 4203 | `share-regions.mjs:104` | field | dns — 经 normalizeShareGroupDns 补齐，inCn 由 shareGroupInCn 判定 |  |  | 未核对 |  |  |  |
-| 4204 | `share-regions.mjs:108` | constant | DEFAULT_SHARE_REGIONS — 启动时 fs.readFileSync 读取默认 JSON 并逐组 normalizeShareGroup，Object.freeze |  |  | 未核对 |  |  |  |
-| 4205 | `share-regions.mjs:111` | export | effectiveShareRegions — 导出函数：profile.shareRegions 非空则用之，否则默认三组，均 normalize |  |  | 未核对 |  |  |  |
-| 4206 | `share-regions.mjs:115` | export | shareRegionsVersion — 导出函数：sha256(JSON) 取前 16 位作为客户端重拉指纹 |  |  | 未核对 |  |  |  |
-| 4207 | `share-regions.mjs:118` | function | shareGroupDnsError — 内部函数：一组 DNS 校验，返回英文错误或 null |  |  | 未核对 |  |  |  |
-| 4208 | `share-regions.mjs:120` | branch | for (const side of SIDES) — 两侧分别校验 |  |  | 未核对 |  |  |  |
-| 4209 | `share-regions.mjs:122` | branch | extras.length > MAX_DNS_EXTRAS — 备用上游超限报错 |  |  | 未核对 |  |  |  |
-| 4210 | `share-regions.mjs:125` | branch | isWanUpstream(e.server) — 系统 DNS 记号跳过 IP/协议/端口校验 |  |  | 未核对 |  |  |  |
-| 4211 | `share-regions.mjs:126` | branch | !isValidDnsUpstream — 必须是 IP 或系统 DNS 记号 |  |  | 未核对 |  |  |  |
-| 4212 | `share-regions.mjs:127` | branch | !isDnsProtocol — 协议必须是 udp 或 tcp |  |  | 未核对 |  |  |  |
-| 4213 | `share-regions.mjs:128` | branch | !isValidDnsPort — 端口必须 1-65535 |  |  | 未核对 |  |  |  |
-| 4214 | `share-regions.mjs:131` | branch | new Set(keys).size !== keys.length — 同一侧上游重复报错 |  |  | 未核对 |  |  |  |
-| 4215 | `share-regions.mjs:133` | branch | shareGroupInCn(g) && proxy 侧含 wan — 中国大陆组的代理侧不得使用系统 DNS（境外域名被污染） |  |  | 未核对 |  |  |  |
-| 4216 | `share-regions.mjs:136` | default | shareGroupDnsError:null — 无问题返回 null |  |  | 未核对 |  |  |  |
-| 4217 | `share-regions.mjs:141` | export | validateShareRegions — 导出函数：校验 shareRegions，返回英文错误或 null |  |  | 未核对 |  |  |  |
-| 4218 | `share-regions.mjs:142` | branch | !Array.isArray(input) — 非数组报错 |  |  | 未核对 |  |  |  |
-| 4219 | `share-regions.mjs:143` | branch | input.length > MAX_GROUPS — 超过 12 组报错 |  |  | 未核对 |  |  |  |
-| 4220 | `share-regions.mjs:144` | branch | !input.length — 空数组合法（回到默认三组） |  |  | 未核对 |  |  |  |
-| 4221 | `share-regions.mjs:145` | branch | some(g => !isPlainObject(g)) — 条目必须是对象 |  |  | 未核对 |  |  |  |
-| 4222 | `share-regions.mjs:146` | branch | 'default' in g && typeof !== boolean — default 必须是布尔 |  |  | 未核对 |  |  |  |
-| 4223 | `share-regions.mjs:147` | branch | regionMatch 值校验 — 只能是 inside 或 outside |  |  | 未核对 |  |  |  |
-| 4224 | `share-regions.mjs:153` | branch | id 格式 — 必须匹配 /^[a-z0-9_-]{1,32}$/ |  |  | 未核对 |  |  |  |
-| 4225 | `share-regions.mjs:154` | branch | ids.has(g.id) — id 重复报错 |  |  | 未核对 |  |  |  |
-| 4226 | `share-regions.mjs:156` | branch | !g.name — 组名必填 |  |  | 未核对 |  |  |  |
-| 4227 | `share-regions.mjs:157` | branch | g.name.length > 30 — 组名超长报错 |  |  | 未核对 |  |  |  |
-| 4228 | `share-regions.mjs:158` | branch | description 超长 — 说明超过 120 字报错 |  |  | 未核对 |  |  |  |
-| 4229 | `share-regions.mjs:159` | branch | regions 校验 — 必须是 ISO 3166-1 alpha-2 两位大写代码数组 |  |  | 未核对 |  |  |  |
-| 4230 | `share-regions.mjs:162` | branch | regionMatch === 'outside' — outside 组必须至少列一个地区 |  |  | 未核对 |  |  |  |
-| 4231 | `share-regions.mjs:164` | branch | else — inside 组：同一地区不得归两组 |  |  | 未核对 |  |  |  |
-| 4232 | `share-regions.mjs:167` | branch | claimed.has(r) — 地区归属冲突报错（同地区在两个 inside 组） |  |  | 未核对 |  |  |  |
-| 4233 | `share-regions.mjs:171` | branch | g.default === true — 统计默认组数量 |  |  | 未核对 |  |  |  |
-| 4234 | `share-regions.mjs:172` | branch | catchAll 不在 SHARE_REGION_ACTIONS — catchAll 必须是 direct 或 proxy |  |  | 未核对 |  |  |  |
-| 4235 | `share-regions.mjs:174` | branch | dnsError — DNS 校验失败即返回其错误 |  |  | 未核对 |  |  |  |
-| 4236 | `share-regions.mjs:175` | branch | rules 非数组或超过 200 — 规则数量校验 |  |  | 未核对 |  |  |  |
-| 4237 | `share-regions.mjs:177` | branch | rules 条目非对象 — 每条规则必须是对象 |  |  | 未核对 |  |  |  |
-| 4238 | `share-regions.mjs:178` | branch | SHARE_REGION_RULE_TYPES.includes(r.type) — 规则类型必须白名单内 |  |  | 未核对 |  |  |  |
-| 4239 | `share-regions.mjs:179` | branch | SHARE_REGION_ACTIONS.includes(r.action) — 规则动作必须 direct 或 proxy |  |  | 未核对 |  |  |  |
-| 4240 | `share-regions.mjs:181` | branch | ok（按类型选正则） — geosite/geoip 用 GEO_NAME；ipcidr 用 normalizeCidr 非空；ruleUrl 用 RULE_URL 且 <=2048；其余用 DOMAIN |  |  | 未核对 |  |  |  |
-| 4241 | `share-regions.mjs:185` | branch | !ok — 规则值不合法报错 |  |  | 未核对 |  |  |  |
-| 4242 | `share-regions.mjs:188` | branch | defaults !== 1 — 必须恰好一个默认组（无地区命中时使用） |  |  | 未核对 |  |  |  |
-| 4243 | `share-regions.mjs:189` | default | validateShareRegions:null — 校验通过返回 null |  |  | 未核对 |  |  |  |
-| 4244 | `share-regions.mjs:193` | export | collectShareRegionRuleUrls — 导出函数：收集地区组引用的规则集链接（去重） |  |  | 未核对 |  |  |  |
-| 4245 | `share-regions.mjs:195` | branch | for (const g of groups) — groups 非数组按空处理 |  |  | 未核对 |  |  |  |
-| 4246 | `share-regions.mjs:196` | branch | for (const r of g.rules) — 遍历每条规则 |  |  | 未核对 |  |  |  |
-| 4247 | `share-regions.mjs:197` | branch | r.type === 'ruleUrl' — 取 trim 后的 URL，其余类型为空串 |  |  | 未核对 |  |  |  |
-| 4248 | `share-regions.mjs:198` | branch | !seen.has(url) — 按 URL 去重，tag 由 listTagForUrl 生成 |  |  | 未核对 |  |  |  |
-| 4249 | `share-regions.mjs:201` | default | {url,tag,optional:true} — 返回列表，optional:true（拉不到不让路由器部署失败） |  |  | 未核对 |  |  |  |
-| 4250 | `share-regions.mjs:206` | export | shareRegionsForClient — 导出函数：发给 App 的组配置，默认 rulesVersion=1、setsFor=()=>[] |  |  | 未核对 |  |  |  |
-| 4251 | `share-regions.mjs:209` | branch | rulesVersion >= 2 // LEGACY 类型 — 新 App 保留全部类型；老 App 只留五种老类型 |  |  | 未核对 |  |  |  |
-| 4252 | `share-regions.mjs:210` | branch | r.type === 'ruleUrl' — 给规则集链接补 sets（路由器编好的 .srs 清单） |  |  | 未核对 |  |  |  |
-| 4253 | `share-regions.mjs:214` | function | cidrKey — 内部函数：IPv4 网段归一化键（掩码对齐），其它按 normalizeCidr |  |  | 未核对 |  |  |  |
-| 4254 | `share-regions.mjs:217` | branch | !m — 非 IPv4 直接返回 normalizeCidr 结果 |  |  | 未核对 |  |  |  |
-| 4255 | `share-regions.mjs:219` | default | mask — bits 为 0 时掩码为 0，否则 (0xffffffff << (32-bits)) >>> 0 |  |  | 未核对 |  |  |  |
-| 4256 | `share-regions.mjs:220` | constant | net — IP 与掩码按位与得到网络地址 |  |  | 未核对 |  |  |  |
-| 4257 | `share-regions.mjs:221` | default | cidrKey 输出 — 格式化为 a.b.c.d/bits |  |  | 未核对 |  |  |  |
-| 4258 | `share-regions.mjs:228` | export | withHomeLanRules — 导出函数：给每组最前面自动加「局域网网段 -> 回路由器」规则，不写档案 |  |  | 未核对 |  |  |  |
-| 4259 | `share-regions.mjs:229` | constant | lan — subnets 经 cidrKey 去重并过滤空值 |  |  | 未核对 |  |  |  |
-| 4260 | `share-regions.mjs:230` | branch | !lan.length — 没有局域网网段时原样返回 |  |  | 未核对 |  |  |  |
-| 4261 | `share-regions.mjs:232` | field | rules — 组规则数组，非数组按空处理 |  |  | 未核对 |  |  |  |
-| 4262 | `share-regions.mjs:233` | constant | written — 该组已写过的 ipcidr 网段集合（cidrKey） |  |  | 未核对 |  |  |  |
-| 4263 | `share-regions.mjs:234` | branch | auto — 仅加入未写过的网段，动作为 proxy（回路由器） |  |  | 未核对 |  |  |  |
-| 4264 | `share-regions.mjs:235` | default | auto.length ? — 有自动规则则前置合并，否则返回原组 |  |  | 未核对 |  |  |  |
+| 4149 | `share-regions.mjs:1` | field | shareRegions — 注释：档案字段 shareRegions，未存/空数组 = 使用默认三组（中国大陆/港澳/其他） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4150 | `share-regions.mjs:2` | file-write | defaults/share-share-regions-default.json — 默认值与 clients/core/regions-default.json 为同一份拷贝（测试核对一字不差） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4151 | `share-regions.mjs:14` | import | createHash — node:crypto，用于地区分流版本指纹 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4152 | `share-regions.mjs:15` | import | fs — node:fs，读取默认地区分流 JSON | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4153 | `share-regions.mjs:16` | import | normalizeCidr — 从 ./client-routes.mjs 导入 CIDR 规范化 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4154 | `share-regions.mjs:17` | import | listTagForUrl — 从 ./rule-list.mjs 导入规则集链接 tag 生成 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4155 | `share-regions.mjs:18` | import | dns-upstream.mjs 导出 — 导入 DEFAULT_DNS_PORT/MAX_DNS_EXTRAS/WAN_UPSTREAM/isDnsProtocol/isValidDnsPort/isValidDnsUpstream/isWanUpstream/regionDnsDefaults | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4156 | `share-regions.mjs:22` | export | SHARE_REGIONS_DEFAULT_FILE — 导出常量：默认 JSON 的 URL（../defaults/share-regions-default.json 相对 import.meta.url） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4157 | `share-regions.mjs:25` | export | SHARE_REGION_RULE_TYPES — 导出常量（冻结）：geosite/geoip/domain/domainSuffix/domainKeyword/ipcidr/ruleUrl | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4158 | `share-regions.mjs:27` | export | SHARE_REGION_LEGACY_RULE_TYPES — 导出常量（冻结）：老 App 只认 geosite/geoip/domain/domainSuffix/ipcidr | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4159 | `share-regions.mjs:29` | export | SHARE_REGION_ACTIONS — 导出常量（冻结）：['direct','proxy'] | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4160 | `share-regions.mjs:30` | export | SHARE_GROUP_NAME_MAX — 导出常量：组名最大 30 字 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4161 | `share-regions.mjs:31` | export | SHARE_GROUP_DESCRIPTION_MAX — 导出常量：组说明最大 120 字 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4162 | `share-regions.mjs:32` | constant | LEGACY_NAME_LOCALES — 老多语种名称取值顺序 ['zh-CN','zh-TW','en'] | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4163 | `share-regions.mjs:33` | constant | MAX_GROUPS — 最多 12 组 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4164 | `share-regions.mjs:34` | constant | MAX_RULES — 每组最多 200 条规则 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4165 | `share-regions.mjs:35` | constant | GEO_NAME — 正则 /^[a-z0-9!@._-]{1,80}$/：geosite/geoip 名单名 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4166 | `share-regions.mjs:36` | constant | DOMAIN — 正则 /^[A-Za-z0-9*_.-]{1,253}$/：域名类规则值 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4167 | `share-regions.mjs:38` | constant | RULE_URL — 正则 /^https?:\/\/\S+$/i：规则集链接 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4168 | `share-regions.mjs:39` | constant | RULE_URL_MAX — 规则集链接最长 2048 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4169 | `share-regions.mjs:40` | constant | SIDES — DNS 两侧 ['direct','proxy'] | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4170 | `share-regions.mjs:42` | function | isPlainObject — 内部箭头函数：非 null 非数组的 object | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4171 | `share-regions.mjs:52` | export | shareGroupInCn — 导出函数：判断该组是否面向中国大陆（outside 组取反） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4172 | `share-regions.mjs:53` | constant | listed — regions 中包含 'CN' | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4173 | `share-regions.mjs:54` | branch | regionMatch === 'outside' — 「之外」的组未列中国才算在中国大陆使用，故取反 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4174 | `share-regions.mjs:56` | export | shareGroupDnsDefaults — 导出函数：按 cn/intl 取 regionDnsDefaults 的 DNS 默认值 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4175 | `share-regions.mjs:59` | function | upstreamOf — 内部函数：系统 DNS 记号为固定 UDP 53；其余 trim 并用 fallbackProtocol/DEFAULT_DNS_PORT 补默认 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4176 | `share-regions.mjs:60` | branch | isWanUpstream(server) — wan 记号 -> {server: WAN_UPSTREAM, protocol:'udp', port: 53} | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4177 | `share-regions.mjs:61` | branch | else — 普通上游：protocol ?? fallbackProtocol，port ?? DEFAULT_DNS_PORT | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4178 | `share-regions.mjs:62` | constant | FALLBACK_PROTOCOL — 两侧默认协议 { direct:'udp', proxy:'tcp' } | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4179 | `share-regions.mjs:65` | function | normalizeShareGroupDns — 内部函数：补齐/换算一组 DNS（含老写法 directResolver），只整理形状不校验 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4180 | `share-regions.mjs:67` | branch | !isPlainObject(dns) — 未给 dns 时直接返回默认值 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4181 | `share-regions.mjs:68` | branch | !SIDES.some(side => side in dns) — 老写法 { directResolver } 分支 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4182 | `share-regions.mjs:70` | field | directResolver — 读取老字段 directResolver 并 trim | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4183 | `share-regions.mjs:71` | branch | resolver ? — 有值则替换 direct 为 udp/53，否则用默认 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4184 | `share-regions.mjs:74` | branch | for (const side of SIDES) — 分别整理 direct / proxy 两侧 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4185 | `share-regions.mjs:75` | branch | typeof dns[side] === 'string' && trim — 写了主上游则经 upstreamOf 归一 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4186 | `share-regions.mjs:77` | default | head — 未写主上游时回落默认 server/protocol/port | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4187 | `share-regions.mjs:78` | branch | extras — 备用上游取数组，过滤非对象/空 server 后逐条 upstreamOf | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4188 | `share-regions.mjs:81` | field | side/directProtocol/directPort/directExtras — 写回 {side, sideProtocol, sidePort, sideExtras} 四个字段 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4189 | `share-regions.mjs:86` | function | legacyName — 内部函数：多语种 name 按 zh-CN→zh-TW→en→任意非空取第一个 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4190 | `share-regions.mjs:87` | branch | LEGACY_NAME_LOCALES.map(...).find — 按固定语种顺序取非空字符串 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4191 | `share-regions.mjs:88` | default | Object.values(name).find — 固定语种都没有时取任意非空值 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4192 | `share-regions.mjs:89` | default | legacyName:'' — 都取不到返回空串 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4193 | `share-regions.mjs:93` | export | normalizeShareGroup — 导出函数：把一组整理成当前形状（老写法换算） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4194 | `share-regions.mjs:94` | branch | !isPlainObject(g) — 非对象原样返回，由校验拦截 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4195 | `share-regions.mjs:96` | field | id — 组 id 原样保留 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4196 | `share-regions.mjs:97` | branch | name — 字符串 trim；对象走 legacyName；其余空串 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4197 | `share-regions.mjs:98` | field | description — 字符串 trim，否则空串 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4198 | `share-regions.mjs:99` | field | regions — 国家代码数组原样保留 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4199 | `share-regions.mjs:100` | branch | regionMatch === 'outside' — 仅 outside 时写入 regionMatch 字段 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4200 | `share-regions.mjs:101` | branch | default === true — 仅 true 时写入 default 字段 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4201 | `share-regions.mjs:102` | field | rules — 规则数组原样保留 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4202 | `share-regions.mjs:103` | field | catchAll — 规则都未命中时的动作原样保留 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4203 | `share-regions.mjs:104` | field | dns — 经 normalizeShareGroupDns 补齐，inCn 由 shareGroupInCn 判定 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4204 | `share-regions.mjs:108` | constant | DEFAULT_SHARE_REGIONS — 启动时 fs.readFileSync 读取默认 JSON 并逐组 normalizeShareGroup，Object.freeze | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4205 | `share-regions.mjs:111` | export | effectiveShareRegions — 导出函数：profile.shareRegions 非空则用之，否则默认三组，均 normalize | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4206 | `share-regions.mjs:115` | export | shareRegionsVersion — 导出函数：sha256(JSON) 取前 16 位作为客户端重拉指纹 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4207 | `share-regions.mjs:118` | function | shareGroupDnsError — 内部函数：一组 DNS 校验，返回英文错误或 null | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4208 | `share-regions.mjs:120` | branch | for (const side of SIDES) — 两侧分别校验 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4209 | `share-regions.mjs:122` | branch | extras.length > MAX_DNS_EXTRAS — 备用上游超限报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4210 | `share-regions.mjs:125` | branch | isWanUpstream(e.server) — 系统 DNS 记号跳过 IP/协议/端口校验 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4211 | `share-regions.mjs:126` | branch | !isValidDnsUpstream — 必须是 IP 或系统 DNS 记号 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4212 | `share-regions.mjs:127` | branch | !isDnsProtocol — 协议必须是 udp 或 tcp | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4213 | `share-regions.mjs:128` | branch | !isValidDnsPort — 端口必须 1-65535 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4214 | `share-regions.mjs:131` | branch | new Set(keys).size !== keys.length — 同一侧上游重复报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4215 | `share-regions.mjs:133` | branch | shareGroupInCn(g) && proxy 侧含 wan — 中国大陆组的代理侧不得使用系统 DNS（境外域名被污染） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4216 | `share-regions.mjs:136` | default | shareGroupDnsError:null — 无问题返回 null | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4217 | `share-regions.mjs:141` | export | validateShareRegions — 导出函数：校验 shareRegions，返回英文错误或 null | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4218 | `share-regions.mjs:142` | branch | !Array.isArray(input) — 非数组报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4219 | `share-regions.mjs:143` | branch | input.length > MAX_GROUPS — 超过 12 组报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4220 | `share-regions.mjs:144` | branch | !input.length — 空数组合法（回到默认三组） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4221 | `share-regions.mjs:145` | branch | some(g => !isPlainObject(g)) — 条目必须是对象 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4222 | `share-regions.mjs:146` | branch | 'default' in g && typeof !== boolean — default 必须是布尔 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4223 | `share-regions.mjs:147` | branch | regionMatch 值校验 — 只能是 inside 或 outside | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4224 | `share-regions.mjs:153` | branch | id 格式 — 必须匹配 /^[a-z0-9_-]{1,32}$/ | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4225 | `share-regions.mjs:154` | branch | ids.has(g.id) — id 重复报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4226 | `share-regions.mjs:156` | branch | !g.name — 组名必填 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4227 | `share-regions.mjs:157` | branch | g.name.length > 30 — 组名超长报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4228 | `share-regions.mjs:158` | branch | description 超长 — 说明超过 120 字报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4229 | `share-regions.mjs:159` | branch | regions 校验 — 必须是 ISO 3166-1 alpha-2 两位大写代码数组 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4230 | `share-regions.mjs:162` | branch | regionMatch === 'outside' — outside 组必须至少列一个地区 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4231 | `share-regions.mjs:164` | branch | else — inside 组：同一地区不得归两组 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4232 | `share-regions.mjs:167` | branch | claimed.has(r) — 地区归属冲突报错（同地区在两个 inside 组） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4233 | `share-regions.mjs:171` | branch | g.default === true — 统计默认组数量 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4234 | `share-regions.mjs:172` | branch | catchAll 不在 SHARE_REGION_ACTIONS — catchAll 必须是 direct 或 proxy | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4235 | `share-regions.mjs:174` | branch | dnsError — DNS 校验失败即返回其错误 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4236 | `share-regions.mjs:175` | branch | rules 非数组或超过 200 — 规则数量校验 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4237 | `share-regions.mjs:177` | branch | rules 条目非对象 — 每条规则必须是对象 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4238 | `share-regions.mjs:178` | branch | SHARE_REGION_RULE_TYPES.includes(r.type) — 规则类型必须白名单内 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4239 | `share-regions.mjs:179` | branch | SHARE_REGION_ACTIONS.includes(r.action) — 规则动作必须 direct 或 proxy | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4240 | `share-regions.mjs:181` | branch | ok（按类型选正则） — geosite/geoip 用 GEO_NAME；ipcidr 用 normalizeCidr 非空；ruleUrl 用 RULE_URL 且 <=2048；其余用 DOMAIN | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4241 | `share-regions.mjs:185` | branch | !ok — 规则值不合法报错 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4242 | `share-regions.mjs:188` | branch | defaults !== 1 — 必须恰好一个默认组（无地区命中时使用） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4243 | `share-regions.mjs:189` | default | validateShareRegions:null — 校验通过返回 null | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4244 | `share-regions.mjs:193` | export | collectShareRegionRuleUrls — 导出函数：收集地区组引用的规则集链接（去重） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4245 | `share-regions.mjs:195` | branch | for (const g of groups) — groups 非数组按空处理 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4246 | `share-regions.mjs:196` | branch | for (const r of g.rules) — 遍历每条规则 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4247 | `share-regions.mjs:197` | branch | r.type === 'ruleUrl' — 取 trim 后的 URL，其余类型为空串 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4248 | `share-regions.mjs:198` | branch | !seen.has(url) — 按 URL 去重，tag 由 listTagForUrl 生成 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4249 | `share-regions.mjs:201` | default | {url,tag,optional:true} — 返回列表，optional:true（拉不到不让路由器部署失败） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4250 | `share-regions.mjs:206` | export | shareRegionsForClient — 导出函数：发给 App 的组配置，默认 rulesVersion=1、setsFor=()=>[] | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4251 | `share-regions.mjs:209` | branch | rulesVersion >= 2 // LEGACY 类型 — 新 App 保留全部类型；老 App 只留五种老类型 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4252 | `share-regions.mjs:210` | branch | r.type === 'ruleUrl' — 给规则集链接补 sets（路由器编好的 .srs 清单） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4253 | `share-regions.mjs:214` | function | cidrKey — 内部函数：IPv4 网段归一化键（掩码对齐），其它按 normalizeCidr | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4254 | `share-regions.mjs:217` | branch | !m — 非 IPv4 直接返回 normalizeCidr 结果 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4255 | `share-regions.mjs:219` | default | mask — bits 为 0 时掩码为 0，否则 (0xffffffff << (32-bits)) >>> 0 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4256 | `share-regions.mjs:220` | constant | net — IP 与掩码按位与得到网络地址 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4257 | `share-regions.mjs:221` | default | cidrKey 输出 — 格式化为 a.b.c.d/bits | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4258 | `share-regions.mjs:228` | export | withHomeLanRules — 导出函数：给每组最前面自动加「局域网网段 -> 回路由器」规则，不写档案 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4259 | `share-regions.mjs:229` | constant | lan — subnets 经 cidrKey 去重并过滤空值 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4260 | `share-regions.mjs:230` | branch | !lan.length — 没有局域网网段时原样返回 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4261 | `share-regions.mjs:232` | field | rules — 组规则数组，非数组按空处理 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4262 | `share-regions.mjs:233` | constant | written — 该组已写过的 ipcidr 网段集合（cidrKey） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4263 | `share-regions.mjs:234` | branch | auto — 仅加入未写过的网段，动作为 proxy（回路由器） | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
+| 4264 | `share-regions.mjs:235` | default | auto.length ? — 有自动规则则前置合并，否则返回原组 | backend/internal/clientapp/share_regions*.go；clientapp 测试 | 默认地区/自定义/校验/组规则期望相同 | 一致（Go 部署侧） | clientapp 测试 | 行为测试 |  |
 | 4265 | `share-regions.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 4266 | `share-regions.test.mjs:2` | import | fs — node:fs，用于比对默认 JSON 与判断 clients/ 是否存在 |  |  | 未核对 |  |  |  |
 | 4267 | `share-regions.test.mjs:3` | import | test — node:test |  |  | 未核对 |  |  |  |

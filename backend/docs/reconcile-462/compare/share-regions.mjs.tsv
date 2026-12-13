@@ -1,0 +1,117 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+share-regions.mjs	1	field	shareRegions	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	2	file-write	defaults/share-share-regions-default.json	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	14	import	createHash	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	15	import	fs	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	16	import	normalizeCidr	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	17	import	listTagForUrl	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	18	import	dns-upstream.mjs 导出	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	22	export	SHARE_REGIONS_DEFAULT_FILE	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	25	export	SHARE_REGION_RULE_TYPES	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	27	export	SHARE_REGION_LEGACY_RULE_TYPES	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	29	export	SHARE_REGION_ACTIONS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	30	export	SHARE_GROUP_NAME_MAX	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	31	export	SHARE_GROUP_DESCRIPTION_MAX	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	32	constant	LEGACY_NAME_LOCALES	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	33	constant	MAX_GROUPS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	34	constant	MAX_RULES	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	35	constant	GEO_NAME	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	36	constant	DOMAIN	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	38	constant	RULE_URL	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	39	constant	RULE_URL_MAX	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	40	constant	SIDES	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	42	function	isPlainObject	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	52	export	shareGroupInCn	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	53	constant	listed	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	54	branch	regionMatch === 'outside'	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	56	export	shareGroupDnsDefaults	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	59	function	upstreamOf	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	60	branch	isWanUpstream(server)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	61	branch	else	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	62	constant	FALLBACK_PROTOCOL	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	65	function	normalizeShareGroupDns	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	67	branch	!isPlainObject(dns)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	68	branch	!SIDES.some(side => side in dns)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	70	field	directResolver	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	71	branch	resolver ?	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	74	branch	for (const side of SIDES)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	75	branch	typeof dns[side] === 'string' && trim	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	77	default	head	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	78	branch	extras	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	81	field	side/directProtocol/directPort/directExtras	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	86	function	legacyName	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	87	branch	LEGACY_NAME_LOCALES.map(...).find	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	88	default	Object.values(name).find	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	89	default	legacyName:''	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	93	export	normalizeShareGroup	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	94	branch	!isPlainObject(g)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	96	field	id	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	97	branch	name	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	98	field	description	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	99	field	regions	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	100	branch	regionMatch === 'outside'	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	101	branch	default === true	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	102	field	rules	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	103	field	catchAll	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	104	field	dns	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	108	constant	DEFAULT_SHARE_REGIONS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	111	export	effectiveShareRegions	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	115	export	shareRegionsVersion	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	118	function	shareGroupDnsError	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	120	branch	for (const side of SIDES)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	122	branch	extras.length > MAX_DNS_EXTRAS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	125	branch	isWanUpstream(e.server)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	126	branch	!isValidDnsUpstream	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	127	branch	!isDnsProtocol	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	128	branch	!isValidDnsPort	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	131	branch	new Set(keys).size !== keys.length	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	133	branch	shareGroupInCn(g) && proxy 侧含 wan	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	136	default	shareGroupDnsError:null	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	141	export	validateShareRegions	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	142	branch	!Array.isArray(input)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	143	branch	input.length > MAX_GROUPS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	144	branch	!input.length	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	145	branch	some(g => !isPlainObject(g))	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	146	branch	'default' in g && typeof !== boolean	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	147	branch	regionMatch 值校验	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	153	branch	id 格式	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	154	branch	ids.has(g.id)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	156	branch	!g.name	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	157	branch	g.name.length > 30	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	158	branch	description 超长	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	159	branch	regions 校验	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	162	branch	regionMatch === 'outside'	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	164	branch	else	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	167	branch	claimed.has(r)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	171	branch	g.default === true	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	172	branch	catchAll 不在 SHARE_REGION_ACTIONS	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	174	branch	dnsError	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	175	branch	rules 非数组或超过 200	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	177	branch	rules 条目非对象	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	178	branch	SHARE_REGION_RULE_TYPES.includes(r.type)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	179	branch	SHARE_REGION_ACTIONS.includes(r.action)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	181	branch	ok（按类型选正则）	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	185	branch	!ok	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	188	branch	defaults !== 1	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	189	default	validateShareRegions:null	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	193	export	collectShareRegionRuleUrls	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	195	branch	for (const g of groups)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	196	branch	for (const r of g.rules)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	197	branch	r.type === 'ruleUrl'	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	198	branch	!seen.has(url)	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	201	default	{url,tag,optional:true}	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	206	export	shareRegionsForClient	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	209	branch	rulesVersion >= 2 || LEGACY 类型	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	210	branch	r.type === 'ruleUrl'	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	214	function	cidrKey	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	217	branch	!m	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	219	default	mask	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	220	constant	net	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	221	default	cidrKey 输出	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	228	export	withHomeLanRules	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	229	constant	lan	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	230	branch	!lan.length	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	232	field	rules	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	233	constant	written	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	234	branch	auto	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	
+share-regions.mjs	235	default	auto.length ?	一致（Go 部署侧）	backend/internal/clientapp/share_regions*.go；clientapp 测试	默认地区/自定义/校验/组规则期望相同	clientapp 测试	行为测试	

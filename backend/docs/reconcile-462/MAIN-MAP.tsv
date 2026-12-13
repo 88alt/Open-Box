@@ -4147,122 +4147,122 @@ servers.test.mjs	3	buildServerInbounds, configNeedsTlsKeypair, serverFirewallPro
 servers.test.mjs	5	tls		未定位
 servers.test.mjs	7	四种协议各自的入站；停用不出；TUIC/HY2 自签 TLS，VLESS 按开关		未定位
 servers.test.mjs	31	mixed：SOCKS5+HTTP 同端口，填用户名才认证，只走 TCP，不在 WAN 放行		未定位
-share-regions.mjs	1	shareRegions		未定位
-share-regions.mjs	2	defaults/share-share-regions-default.json	backend/internal/api/activation/activation.go:41	已定位
-share-regions.mjs	14	createHash		未定位
-share-regions.mjs	15	fs	backend/internal/kernelswitch/switch.go:289	已定位
-share-regions.mjs	16	normalizeCidr		未定位
-share-regions.mjs	17	listTagForUrl		未定位
-share-regions.mjs	18	dns-upstream.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位
-share-regions.mjs	22	SHARE_REGIONS_DEFAULT_FILE		未定位
-share-regions.mjs	25	SHARE_REGION_RULE_TYPES		未定位
-share-regions.mjs	27	SHARE_REGION_LEGACY_RULE_TYPES		未定位
-share-regions.mjs	29	SHARE_REGION_ACTIONS		未定位
-share-regions.mjs	30	SHARE_GROUP_NAME_MAX		未定位
-share-regions.mjs	31	SHARE_GROUP_DESCRIPTION_MAX		未定位
-share-regions.mjs	32	LEGACY_NAME_LOCALES		未定位
-share-regions.mjs	33	MAX_GROUPS		未定位
-share-regions.mjs	34	MAX_RULES		未定位
-share-regions.mjs	35	GEO_NAME		未定位
-share-regions.mjs	36	DOMAIN		未定位
-share-regions.mjs	38	RULE_URL		未定位
-share-regions.mjs	39	RULE_URL_MAX		未定位
-share-regions.mjs	40	SIDES		未定位
-share-regions.mjs	42	isPlainObject		未定位
-share-regions.mjs	52	shareGroupInCn		未定位
-share-regions.mjs	53	listed		未定位
-share-regions.mjs	54	regionMatch === 'outside'		未定位
-share-regions.mjs	56	shareGroupDnsDefaults		未定位
-share-regions.mjs	59	upstreamOf	backend/internal/clientapp/regions_check.go:397	已定位
-share-regions.mjs	60	isWanUpstream(server)		未定位
-share-regions.mjs	61	else		未定位
-share-regions.mjs	62	FALLBACK_PROTOCOL		未定位
-share-regions.mjs	65	normalizeShareGroupDns		未定位
-share-regions.mjs	67	!isPlainObject(dns)		未定位
-share-regions.mjs	68	!SIDES.some(side => side in dns)		未定位
-share-regions.mjs	70	directResolver		未定位
-share-regions.mjs	71	resolver ?		未定位
-share-regions.mjs	74	for (const side of SIDES)		未定位
-share-regions.mjs	75	typeof dns[side] === 'string' && trim		未定位
-share-regions.mjs	77	head	backend/internal/dnsplan/plan.go:143	已定位
-share-regions.mjs	78	extras	backend/internal/clientapp/regions_check.go:388	已定位
-share-regions.mjs	81	side/directProtocol/directPort/directExtras		未定位
-share-regions.mjs	86	legacyName		未定位
-share-regions.mjs	87	LEGACY_NAME_LOCALES.map(...).find		未定位
-share-regions.mjs	88	Object.values(name).find		未定位
-share-regions.mjs	89	legacyName:''		未定位
-share-regions.mjs	93	normalizeShareGroup		未定位
-share-regions.mjs	94	!isPlainObject(g)		未定位
-share-regions.mjs	96	id	backend/internal/contentfilter/document.go:113	已定位
-share-regions.mjs	97	name	backend/internal/clientapp/app_public.go:176	已定位
-share-regions.mjs	98	description		未定位
-share-regions.mjs	99	regions		未定位
-share-regions.mjs	100	regionMatch === 'outside'		未定位
-share-regions.mjs	101	default === true		未定位
-share-regions.mjs	102	rules	backend/internal/clientapp/app_public.go:226	已定位
-share-regions.mjs	103	catchAll		未定位
-share-regions.mjs	104	dns	backend/internal/egresscountry/egresscountry.go:101	已定位
-share-regions.mjs	108	DEFAULT_SHARE_REGIONS		未定位
-share-regions.mjs	111	effectiveShareRegions		未定位
-share-regions.mjs	115	shareRegionsVersion		未定位
-share-regions.mjs	118	shareGroupDnsError		未定位
-share-regions.mjs	120	for (const side of SIDES)		未定位
-share-regions.mjs	122	extras.length > MAX_DNS_EXTRAS	backend/internal/clientapp/regions_check.go:388	已定位
-share-regions.mjs	125	isWanUpstream(e.server)		未定位
-share-regions.mjs	126	!isValidDnsUpstream		未定位
-share-regions.mjs	127	!isDnsProtocol		未定位
-share-regions.mjs	128	!isValidDnsPort		未定位
-share-regions.mjs	131	new Set(keys).size !== keys.length		未定位
-share-regions.mjs	133	shareGroupInCn(g) && proxy 侧含 wan		未定位
-share-regions.mjs	136	shareGroupDnsError:null		未定位
-share-regions.mjs	141	validateShareRegions		未定位
-share-regions.mjs	142	!Array.isArray(input)		未定位
-share-regions.mjs	143	input.length > MAX_GROUPS	backend/internal/api/subshares/subshares.go:55	已定位
-share-regions.mjs	144	!input.length		未定位
-share-regions.mjs	145	some(g => !isPlainObject(g))		未定位
-share-regions.mjs	146	'default' in g && typeof !== boolean		未定位
-share-regions.mjs	147	regionMatch 值校验		未定位
-share-regions.mjs	153	id 格式	backend/internal/contentfilter/document.go:113	已定位
-share-regions.mjs	154	ids.has(g.id)	backend/cmd/openbox-backend/main.go:783	已定位
-share-regions.mjs	156	!g.name		未定位
-share-regions.mjs	157	g.name.length > 30	backend/internal/mihomo/routeshape.go:271	已定位
-share-regions.mjs	158	description 超长		未定位
-share-regions.mjs	159	regions 校验		未定位
-share-regions.mjs	162	regionMatch === 'outside'		未定位
-share-regions.mjs	164	else		未定位
-share-regions.mjs	167	claimed.has(r)		未定位
-share-regions.mjs	171	g.default === true	backend/internal/mihomo/routeshape.go:271	已定位
-share-regions.mjs	172	catchAll 不在 SHARE_REGION_ACTIONS		未定位
-share-regions.mjs	174	dnsError		未定位
-share-regions.mjs	175	rules 非数组或超过 200	backend/internal/clientapp/app_public.go:226	已定位
-share-regions.mjs	177	rules 条目非对象	backend/internal/clientapp/app_public.go:226	已定位
-share-regions.mjs	178	SHARE_REGION_RULE_TYPES.includes(r.type)		未定位
-share-regions.mjs	179	SHARE_REGION_ACTIONS.includes(r.action)		未定位
-share-regions.mjs	181	ok（按类型选正则）	backend/internal/clientapp/clientconfig.go:203	已定位
-share-regions.mjs	185	!ok		未定位
-share-regions.mjs	188	defaults !== 1	backend/internal/api/activation/activation.go:41	已定位
-share-regions.mjs	189	validateShareRegions:null		未定位
-share-regions.mjs	193	collectShareRegionRuleUrls		未定位
-share-regions.mjs	195	for (const g of groups)		未定位
-share-regions.mjs	196	for (const r of g.rules)		未定位
-share-regions.mjs	197	r.type === 'ruleUrl'	backend/internal/clientapp/clientapp.go:210	已定位
-share-regions.mjs	198	!seen.has(url)		未定位
-share-regions.mjs	201	{url,tag,optional:true}		未定位
-share-regions.mjs	206	shareRegionsForClient		未定位
-share-regions.mjs	209	rulesVersion >= 2 || LEGACY 类型		未定位
-share-regions.mjs	210	r.type === 'ruleUrl'	backend/internal/clientapp/clientapp.go:210	已定位
-share-regions.mjs	214	cidrKey		未定位
-share-regions.mjs	217	!m		未定位
-share-regions.mjs	219	mask	backend/internal/system/terminalcap.go:60	已定位
-share-regions.mjs	220	net		未定位
-share-regions.mjs	221	cidrKey 输出		未定位
-share-regions.mjs	228	withHomeLanRules	backend/internal/clientapp/app_public.go:196	已定位
-share-regions.mjs	229	lan	backend/internal/clientapp/app_public.go:205	已定位
-share-regions.mjs	230	!lan.length		未定位
-share-regions.mjs	232	rules	backend/internal/clientapp/app_public.go:226	已定位
-share-regions.mjs	233	written	backend/internal/singbox/rulefiles.go:266	已定位
-share-regions.mjs	234	auto	backend/internal/clientapp/app_public.go:221	已定位
-share-regions.mjs	235	auto.length ?	backend/internal/clientapp/app_public.go:221	已定位
+share-regions.mjs	1	shareRegions	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	2	defaults/share-share-regions-default.json	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	14	createHash	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	15	fs	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	16	normalizeCidr	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	17	listTagForUrl	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	18	dns-upstream.mjs 导出	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	22	SHARE_REGIONS_DEFAULT_FILE	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	25	SHARE_REGION_RULE_TYPES	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	27	SHARE_REGION_LEGACY_RULE_TYPES	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	29	SHARE_REGION_ACTIONS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	30	SHARE_GROUP_NAME_MAX	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	31	SHARE_GROUP_DESCRIPTION_MAX	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	32	LEGACY_NAME_LOCALES	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	33	MAX_GROUPS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	34	MAX_RULES	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	35	GEO_NAME	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	36	DOMAIN	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	38	RULE_URL	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	39	RULE_URL_MAX	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	40	SIDES	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	42	isPlainObject	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	52	shareGroupInCn	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	53	listed	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	54	regionMatch === 'outside'	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	56	shareGroupDnsDefaults	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	59	upstreamOf	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	60	isWanUpstream(server)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	61	else	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	62	FALLBACK_PROTOCOL	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	65	normalizeShareGroupDns	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	67	!isPlainObject(dns)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	68	!SIDES.some(side => side in dns)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	70	directResolver	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	71	resolver ?	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	74	for (const side of SIDES)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	75	typeof dns[side] === 'string' && trim	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	77	head	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	78	extras	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	81	side/directProtocol/directPort/directExtras	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	86	legacyName	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	87	LEGACY_NAME_LOCALES.map(...).find	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	88	Object.values(name).find	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	89	legacyName:''	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	93	normalizeShareGroup	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	94	!isPlainObject(g)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	96	id	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	97	name	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	98	description	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	99	regions	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	100	regionMatch === 'outside'	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	101	default === true	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	102	rules	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	103	catchAll	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	104	dns	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	108	DEFAULT_SHARE_REGIONS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	111	effectiveShareRegions	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	115	shareRegionsVersion	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	118	shareGroupDnsError	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	120	for (const side of SIDES)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	122	extras.length > MAX_DNS_EXTRAS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	125	isWanUpstream(e.server)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	126	!isValidDnsUpstream	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	127	!isDnsProtocol	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	128	!isValidDnsPort	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	131	new Set(keys).size !== keys.length	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	133	shareGroupInCn(g) && proxy 侧含 wan	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	136	shareGroupDnsError:null	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	141	validateShareRegions	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	142	!Array.isArray(input)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	143	input.length > MAX_GROUPS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	144	!input.length	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	145	some(g => !isPlainObject(g))	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	146	'default' in g && typeof !== boolean	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	147	regionMatch 值校验	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	153	id 格式	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	154	ids.has(g.id)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	156	!g.name	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	157	g.name.length > 30	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	158	description 超长	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	159	regions 校验	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	162	regionMatch === 'outside'	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	164	else	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	167	claimed.has(r)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	171	g.default === true	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	172	catchAll 不在 SHARE_REGION_ACTIONS	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	174	dnsError	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	175	rules 非数组或超过 200	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	177	rules 条目非对象	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	178	SHARE_REGION_RULE_TYPES.includes(r.type)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	179	SHARE_REGION_ACTIONS.includes(r.action)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	181	ok（按类型选正则）	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	185	!ok	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	188	defaults !== 1	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	189	validateShareRegions:null	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	193	collectShareRegionRuleUrls	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	195	for (const g of groups)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	196	for (const r of g.rules)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	197	r.type === 'ruleUrl'	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	198	!seen.has(url)	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	201	{url,tag,optional:true}	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	206	shareRegionsForClient	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	209	rulesVersion >= 2 || LEGACY 类型	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	210	r.type === 'ruleUrl'	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	214	cidrKey	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	217	!m	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	219	mask	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	220	net	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	221	cidrKey 输出	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	228	withHomeLanRules	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	229	lan	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	230	!lan.length	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	232	rules	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	233	written	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	234	auto	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
+share-regions.mjs	235	auto.length ?	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
 share-regions.test.mjs	1	assert		未定位
 share-regions.test.mjs	2	fs	backend/internal/kernelswitch/switch.go:289	已定位
 share-regions.test.mjs	3	test		未定位
