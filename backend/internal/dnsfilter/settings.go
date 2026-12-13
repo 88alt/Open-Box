@@ -15,8 +15,8 @@ import (
 
 // 上限:设置存在档案里,整份档案的请求体上限是 1 MiB,这里把各项压在远低于它的范围内。
 const (
-	MaxLists        = 20
-	MaxAllowDomains = 2000
+	MaxLists        = 8
+	MaxAllowDomains = 500
 	maxIDLen        = 64
 	maxNameLen      = 80 // 前端输入框 maxlength=80(按字符数)
 	maxURLLen       = 2048

@@ -30,13 +30,13 @@ dns-filter.mjs	55	branch	autoUpdate 类型	一致	backend/internal/dnsfilter/set
 dns-filter.mjs	57	branch	autoUpdate.enabled	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	58	branch	autoUpdate.days	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	59	branch	autoUpdate.hour	一致	backend/internal/dnsfilter/settings.go:78-105	形状/类型/id/url	dnsfilter/core 对照 + 测试	行为测试	
-dns-filter.mjs	61	branch	lists	差异（main 未限制名单/放行上限）	backend/internal/dnsfilter/validate.go	462 限 8 份名单、500 条放行；main 未见上限	代码对照	代码对照	
+dns-filter.mjs	61	branch	lists	一致（本轮补齐）	backend/internal/dnsfilter/settings.go:18-19	名单最多 8 份、放行最多 500 条	测试通过	行为测试	
 dns-filter.mjs	63	branch	lists 循环	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	64	branch	id 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	66	branch	name 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	67	branch	enabled 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	69	branch	url 校验	一致	backend/internal/dnsfilter/settings.go:90-120	id/name/url 校验	dnsfilter/core 对照 + 测试	行为测试	
-dns-filter.mjs	73	branch	allowDomains	差异（main 未限制名单/放行上限）	backend/internal/dnsfilter/validate.go	462 限 8 份名单、500 条放行；main 未见上限	代码对照	代码对照	
+dns-filter.mjs	73	branch	allowDomains	一致（本轮补齐）	backend/internal/dnsfilter/settings.go:18-19	名单最多 8 份、放行最多 500 条	测试通过	行为测试	
 dns-filter.mjs	74	branch	allowDomains 逐条	一致	backend/internal/dnsfilter/settings.go:103-115	白名单逐条校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	75	default	validateDnsFilter 通过	一致	backend/internal/dnsfilter/settings.go:103-115	白名单逐条校验	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	78	function	and	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
