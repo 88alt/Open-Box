@@ -39,7 +39,7 @@
 - [x] 462-029 `countries.test.mjs`：28/28 行，21 条登记，21/21 已对账；服务端 52 国目录已补，rename 测试覆盖。证据：`compare/countries.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-030 `dictionaries.mjs`：22/22 行，12 条登记，12/12 已对账。证据：`compare/dictionaries.mjs.tsv` + rename 测试；提交 7b01f09e。
 - [x] 462-031 `direct-hosts.mjs`：63/63 行，35 条登记，35/35 已对账。证据：`compare/direct-hosts.mjs.tsv` + Go 测试；提交 7b01f09e。
-- [x] 462-032 `dns-filter.test.mjs`：82/82 行，10 条登记，10/10 已对账；25000 分块与正文哈希两条差异已登记。证据：`compare/dns-filter.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-032 `dns-filter.test.mjs`：82/82 行，10 条登记，10/10 已对账；25000 分块与正文哈希已补齐。证据：`compare/dns-filter.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-033 `dns-names.mjs`：19/19 行，11 条登记，11/11 已对账。证据：`compare/dns-names.mjs.tsv` + dnsnames 测试；提交 7b01f09e。
 - [x] 462-034 `dns-rewrite.test.mjs`：158/158 行，16 条登记，16/16 已对账。证据：`compare/dns-rewrite.test.mjs.tsv` + dnsrewrite 测试；提交 7b01f09e。
 - [x] 462-035 `dns-upstream.test.mjs`：42/42 行，6 条登记，6/6 已对账。证据：`compare/dns-upstream.test.mjs.tsv` + dnsupstream 测试；提交 7b01f09e。

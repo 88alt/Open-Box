@@ -45,6 +45,7 @@ type Block struct {
 // Artifact 是一次应用编出来的全部内容。
 type Artifact struct {
 	Key            string
+	ContentKey     string
 	Groups         []Group
 	Blocks         []Block
 	Allow          []string
@@ -78,7 +79,7 @@ func SettingsKey(s Settings) string {
 // Compile 把各份名单的解析结果和设置里的放行域名编成产物。parsed 的键是名单 id,没有数据的名单直接略过。
 // 按设置里名单的顺序处理,结果与 map 遍历顺序无关。
 func Compile(s Settings, parsed map[string]*Parsed) *Artifact {
-	a := &Artifact{Key: SettingsKey(s), Groups: []Group{}, Blocks: []Block{}, Allow: []string{}, AllowImportant: []string{}, UserAllow: []string{}}
+	a := &Artifact{Key: SettingsKey(s), ContentKey: contentKey(s, parsed), Groups: []Group{}, Blocks: []Block{}, Allow: []string{}, AllowImportant: []string{}, UserAllow: []string{}}
 	seen := map[string]bool{}
 	add := func(g Group) bool {
 		if g.N == 0 || seen[g.Tag] {
@@ -281,6 +282,34 @@ func uniqSorted(in []string) []string {
 	return out[:j]
 }
 
+// contentKey 是名单正文的指纹(设置相同时,名单内容变了 key 也会变)。
+// 对应旧 Node dns-filter.mjs 的 contentKey:sha256 前 16 位十六进制。
+func contentKey(s Settings, parsed map[string]*Parsed) string {
+	h := sha256.New()
+	h.Write([]byte(SettingsKey(s)))
+	for _, l := range s.Lists {
+		if !l.Enabled {
+			continue
+		}
+		p := parsed[l.ID]
+		if p == nil {
+			continue
+		}
+		for _, e := range p.Entries {
+			h.Write([]byte{0})
+			h.Write([]byte(e.Type))
+			h.Write([]byte{0})
+			h.Write([]byte(e.Value))
+			h.Write([]byte{0})
+			h.Write([]byte(e.Action))
+			if e.Important {
+				h.Write([]byte{1})
+			}
+		}
+	}
+	return hex.EncodeToString(h.Sum(nil)[:8])
+}
+
 // ForCore 拼成 core 的 dnsFilter 入参。dir 是规则集目录:每个规则集是 <dir>/<tag>.srs。
 // 所有数组都不为 nil。
 func (a *Artifact) ForCore(dir string) map[string]any {
@@ -300,7 +329,7 @@ func (a *Artifact) ForCore(dir string) map[string]any {
 		return out
 	}
 	return map[string]any{
-		"key": a.Key, "sets": sets, "blocks": blocks,
+		"key": a.Key, "contentKey": a.ContentKey, "sets": sets, "blocks": blocks,
 		"allow": strs(a.Allow), "allowImportant": strs(a.AllowImportant), "userAllow": strs(a.UserAllow),
 	}
 }
