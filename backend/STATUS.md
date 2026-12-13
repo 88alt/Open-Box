@@ -22,7 +22,7 @@
 - `profile/defaults` 收紧为 462/511 的 `{fallbackDefault,dns.split,routing.fallbackDefault}`，并补回两条默认 DNS 重写；`defaults/routing` 改回随包种子整份。
 - `rulesets/*`、`policies/entries` 的 400/404/503 错误体改为 `{"message":...}`（与 511 实测一致；`dns-filter/preview` 仍是 `{"error":...}`，未动）。
 
-`/api/openbox/diagnostics` 已重写为 511 的 `versions/system/kernel/settings/subscriptions/measurements/lastDeploy/logs` 结构，settings/subscriptions/measurements/versions 由 main 注入；旧 `Collect` 保留给内部测试。
+`/api/openbox/diagnostics` 已重写为 511 的 `versions/system/kernel/settings/subscriptions/measurements/lastDeploy/logs` 结构，settings/subscriptions/measurements/versions 由 main 注入；旧 `Collect` 保留给内部测试。2026-12-13 在 `.6` 用 `/tmp` 副本 + 3037 端口隔离起新后端实测通过（未替换 `/opt/open-box`）。
 
 ## 怎么用
 

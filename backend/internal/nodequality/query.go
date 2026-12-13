@@ -67,15 +67,19 @@ type Node struct {
 	LowerBound    bool   `json:"lowerBound"`
 	DownloadStale bool   `json:"downloadStale"`
 	// DownloadFailed 对上游 v0.1.490 的 downloadFailed:最近一次带宽测速失败(与「从未测过」分开)。
-	DownloadFailed bool    `json:"downloadFailed"`
-	ActiveMs       int64   `json:"activeMs"`
-	Up             int64   `json:"up"`
-	Down           int64   `json:"down"`
-	Tag            string  `json:"tag"`
-	Protocol       string  `json:"protocol"`
-	Region         string  `json:"region"`
-	Inactive       bool    `json:"inactive"`
-	Charts         *Charts `json:"charts,omitempty"`
+	DownloadFailed bool `json:"downloadFailed"`
+	// 511 的节点质量卡片用这三项判断数据是否新鲜 / 最近一次探测是否成功。
+	FreshMs     int64   `json:"freshMs"`
+	LastProbeOK bool    `json:"lastProbeOK"`
+	SampleAgeMs int64   `json:"sampleAgeMs"`
+	ActiveMs    int64   `json:"activeMs"`
+	Up          int64   `json:"up"`
+	Down        int64   `json:"down"`
+	Tag         string  `json:"tag"`
+	Protocol    string  `json:"protocol"`
+	Region      string  `json:"region"`
+	Inactive    bool    `json:"inactive"`
+	Charts      *Charts `json:"charts,omitempty"`
 }
 
 // SubscriptionQuality 对应 OpenboxQualitySubscription(字段与上游一致)。
@@ -483,12 +487,17 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 				s.pushNodeScoreHistoryLocked(ni.Tag, nodeCond, NodeScorePoint{At: nowMs, Failed: true})
 			}
 			rows = append(rows, nodeRow{ev: ev, up: sm.Up, down: sm.Down})
+			age := int64(0)
+			if sm.LastAt > 0 && nowMs >= sm.LastAt {
+				age = nowMs - sm.LastAt
+			}
 			n := Node{
 				Availability: ev.Availability, Latency: ev.Latency, Jitter: ev.Jitter, Download: ev.Download,
 				State: ev.State, Score: ev.Score, ScoreAt: scoreAt, ScoreStale: scoreStale,
 				Provisional: ev.Provisional, Checks: ev.Checks,
 				FirstAt: sm.FirstAt, LastAt: sm.LastAt, DownloadAt: ev.DownloadAt,
 				LowerBound: ev.LowerBound, DownloadStale: ev.DownloadStale, DownloadFailed: ev.DownloadFailed,
+				FreshMs: fresh, LastProbeOK: sm.LastOK, SampleAgeMs: age,
 				ActiveMs: sm.ActiveMs, Up: sm.Up, Down: sm.Down,
 				Tag: ni.Tag, Protocol: ni.Protocol, Region: ni.Region, Inactive: !sub.Enabled,
 			}

@@ -1906,6 +1906,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Kernel: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
 		},
+		Version: func() string { return configGeneratedAt(cfg.ConfigDir) },
 	})
 
 	// 组件更新:status / check / notes 读发布信息;run 走「探测 → 下载并解压到暂存 → 校验 → 冒烟」,
@@ -2381,6 +2382,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		DNSHolders: svcCtl.DetectDNSHolders,
 		Versions: func(ctx context.Context) map[string]any {
 			st := updateSvc.Status(ctx)
+			mihomo := st.MihomoVersion
+			for _, f := range strings.Fields(mihomo) {
+				if len(f) > 1 && f[0] == 'v' && f[1] >= '0' && f[1] <= '9' {
+					mihomo = f
+					break
+				}
+			}
 			commit := ""
 			if bi, ok := debug.ReadBuildInfo(); ok {
 				for _, s := range bi.Settings {
@@ -2390,7 +2398,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				}
 			}
 			return map[string]any{
-				"openBox": st.Version, "singBox": st.SingboxVersion, "mihomo": st.MihomoVersion,
+				"openBox": st.Version, "singBox": st.SingboxVersion, "mihomo": mihomo,
 				"node": nil, "builtAt": st.BuiltAt, "sourceCommit": func() any {
 					if commit == "" {
 						return nil
@@ -2499,9 +2507,13 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				out["bandwidth"] = map[string]any{"pendingBySubscription": map[string]int{}}
 			}
 			plan, _ := failover.LoadPlan(failoverPlanPath)
-			out["failover"] = failover.BuildStatusWith(context.Background(), plan, func(ctx context.Context) ([]singbox.KernelProxy, error) {
+			fst := failover.BuildStatusWith(context.Background(), plan, func(ctx context.Context) ([]singbox.KernelProxy, error) {
 				return kctl.Proxies(ctx)
 			}, failoverMgr)
+			if v := configGeneratedAt(cfg.ConfigDir); v != "" {
+				fst.Version = &v
+			}
+			out["failover"] = fst
 			recs, _ := subsSvc.List(context.Background())
 			details := ""
 			if len(recs) > 0 {
@@ -2990,4 +3002,27 @@ func (b firstLayerBuilder) BuildPatch(ctx context.Context, patch map[string]any)
 		}
 	}
 	return built, nil
+}
+
+// configGeneratedAt 读 config.meta.json 的 generatedAt,供故障转移状态和诊断包使用。
+func configGeneratedAt(dir string) string {
+	if dir == "" {
+		return ""
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "config.meta.json"))
+	if err != nil {
+		return ""
+	}
+	var m map[string]any
+	if json.Unmarshal(b, &m) != nil {
+		return ""
+	}
+	if s, _ := m["generatedAt"].(string); s != "" {
+		return s
+	}
+	// 旧部署没有 generatedAt 时用元数据文件的修改时间兜底,保证 511 的 version 不为 null。
+	if fi, err := os.Stat(filepath.Join(dir, "config.meta.json")); err == nil {
+		return fi.ModTime().UTC().Format(time.RFC3339Nano)
+	}
+	return ""
 }
