@@ -1,0 +1,12 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+mrs.test.mjs	1	import	node:assert/strict	一致（Go 测试覆盖）	backend/internal/mihomo/mrs.go；rulelist/binary.go	解码/魔数/错误路径	测试通过	行为测试	
+mrs.test.mjs	2	import	node:test	一致（Go 测试覆盖）	backend/internal/mihomo/mrs.go；rulelist/binary.go	解码/魔数/错误路径	测试通过	行为测试	
+mrs.test.mjs	3	import	readFileSync	一致（Go 测试覆盖）	backend/internal/mihomo/mrs.go；rulelist/binary.go	解码/魔数/错误路径	测试通过	行为测试	
+mrs.test.mjs	4	import	zstdDecompressSync	一致（Go 测试覆盖）	backend/internal/mihomo/mrs.go；rulelist/binary.go	解码/魔数/错误路径	测试通过	行为测试	
+mrs.test.mjs	5	import	decodeMrs, looksLikeMrs, looksLikeZstd	一致（Go 测试覆盖）	backend/internal/mihomo/mrs.go；rulelist/binary.go	解码/魔数/错误路径	测试通过	行为测试	
+mrs.test.mjs	9	function	fixture	一致	backend/internal/mihomo/mrs.go	真实样本解码路径	测试通过	行为测试	
+mrs.test.mjs	12	test	domain 类型:+.x 归后缀,只写精确名的归 domain	一致（调用内核转换）	backend/internal/mihomo/mrs.go:17；rulelist/binary.go:65	.mrs 由 mihomo 转成文本名单，domain 语义同	代码对照	行为测试	
+mrs.test.mjs	24	test	ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对	一致（调用内核转换）	backend/internal/mihomo/mrs.go；rulelist/binary.go	ipcidr 还原由内核命令完成	代码对照	行为测试	
+mrs.test.mjs	36	test	认得出 zstd 和 MRS 的魔数	一致	backend/internal/rulelist/binary.go:43-60 DetectBinary	zstd 魔数 28 B5 2F FD 认出 MRS	测试通过	行为测试	
+mrs.test.mjs	44	test	不是 .mrs、或者是 classical 的,报错说清楚	差异（错误文案来自内核命令）	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	462 自己判 classical 并给固定文案；main 透传 mihomo 转换错误	代码对照	行为测试	
+mrs.test.mjs	50	test	文件被截断时报错,不吐出半份名单	差异（截断错误来自内核命令）	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	462 明确报「不完整」；main 由内核转换报错	代码对照	行为测试	

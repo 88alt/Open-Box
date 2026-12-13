@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -3674,17 +3674,17 @@
 | 3670 | `mrs.mjs:280` | branch | behavior === MRS_BEHAVIOR.ipcidr — IP 表分支 |  |  | 未核对 |  |  |  |
 | 3671 | `mrs.mjs:283` | branch | else throw — classical 类型无可用名单，报错 |  |  | 未核对 |  |  |  |
 | 3672 | `mrs.mjs:285` | branch | return { behavior, count, parsed: out } — 返回解码结果 |  |  | 未核对 |  |  |  |
-| 3673 | `mrs.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
-| 3674 | `mrs.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
-| 3675 | `mrs.test.mjs:3` | import | readFileSync — node:fs，读取 fixtures 下的 .mrs |  |  | 未核对 |  |  |  |
-| 3676 | `mrs.test.mjs:4` | import | zstdDecompressSync — node:zlib，测试里先解压得到 MRS 字节 |  |  | 未核对 |  |  |  |
-| 3677 | `mrs.test.mjs:5` | import | decodeMrs, looksLikeMrs, looksLikeZstd — 从 ./mrs.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 3678 | `mrs.test.mjs:9` | function | fixture — 读取 ./fixtures/<name>.mrs（meta-rules-dat 真实样本，336 字节）并 zstd 解压 |  |  | 未核对 |  |  |  |
-| 3679 | `mrs.test.mjs:12` | test | domain 类型:+.x 归后缀,只写精确名的归 domain — geosite-tesla：behavior=0、count=11，domain 为空，含 tesla.com 等后缀 |  |  | 未核对 |  |  |  |
-| 3680 | `mrs.test.mjs:24` | test | ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对 — geoip-telegram：behavior=1、count=12，含 149.154.160.0/20、91.108.4.0/22、2a0a:f280::/32 |  |  | 未核对 |  |  |  |
-| 3681 | `mrs.test.mjs:36` | test | 认得出 zstd 和 MRS 的魔数 — 压缩态只认 zstd，解压后才是 MRS；普通文本两者皆 false |  |  | 未核对 |  |  |  |
-| 3682 | `mrs.test.mjs:44` | test | 不是 .mrs、或者是 classical 的,报错说清楚 — 普通文本抛「不是 .mrs」；behavior=2 抛 classical 错误 |  |  | 未核对 |  |  |  |
-| 3683 | `mrs.test.mjs:50` | test | 文件被截断时报错,不吐出半份名单 — 截掉末尾 20 字节后 decodeMrs 抛「不完整」 |  |  | 未核对 |  |  |  |
+| 3673 | `mrs.test.mjs:1` | import | node:assert/strict — 测试断言 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3674 | `mrs.test.mjs:2` | import | node:test — 测试运行器 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3675 | `mrs.test.mjs:3` | import | readFileSync — node:fs，读取 fixtures 下的 .mrs | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3676 | `mrs.test.mjs:4` | import | zstdDecompressSync — node:zlib，测试里先解压得到 MRS 字节 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3677 | `mrs.test.mjs:5` | import | decodeMrs, looksLikeMrs, looksLikeZstd — 从 ./mrs.mjs 导入被测函数 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3678 | `mrs.test.mjs:9` | function | fixture — 读取 ./fixtures/<name>.mrs（meta-rules-dat 真实样本，336 字节）并 zstd 解压 | backend/internal/mihomo/mrs.go | 真实样本解码路径 | 一致 | 测试通过 | 行为测试 |  |
+| 3679 | `mrs.test.mjs:12` | test | domain 类型:+.x 归后缀,只写精确名的归 domain — geosite-tesla：behavior=0、count=11，domain 为空，含 tesla.com 等后缀 | backend/internal/mihomo/mrs.go:17；rulelist/binary.go:65 | .mrs 由 mihomo 转成文本名单，domain 语义同 | 一致（调用内核转换） | 代码对照 | 行为测试 |  |
+| 3680 | `mrs.test.mjs:24` | test | ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对 — geoip-telegram：behavior=1、count=12，含 149.154.160.0/20、91.108.4.0/22、2a0a:f280::/32 | backend/internal/mihomo/mrs.go；rulelist/binary.go | ipcidr 还原由内核命令完成 | 一致（调用内核转换） | 代码对照 | 行为测试 |  |
+| 3681 | `mrs.test.mjs:36` | test | 认得出 zstd 和 MRS 的魔数 — 压缩态只认 zstd，解压后才是 MRS；普通文本两者皆 false | backend/internal/rulelist/binary.go:43-60 DetectBinary | zstd 魔数 28 B5 2F FD 认出 MRS | 一致 | 测试通过 | 行为测试 |  |
+| 3682 | `mrs.test.mjs:44` | test | 不是 .mrs、或者是 classical 的,报错说清楚 — 普通文本抛「不是 .mrs」；behavior=2 抛 classical 错误 | backend/internal/mihomo/mrs.go；rulelist/binary.go:164 | 462 自己判 classical 并给固定文案；main 透传 mihomo 转换错误 | 差异（错误文案来自内核命令） | 代码对照 | 行为测试 |  |
+| 3683 | `mrs.test.mjs:50` | test | 文件被截断时报错,不吐出半份名单 — 截掉末尾 20 字节后 decodeMrs 抛「不完整」 | backend/internal/mihomo/mrs.go；rulelist/binary.go:164 | 462 明确报「不完整」；main 由内核转换报错 | 差异（截断错误来自内核命令） | 代码对照 | 行为测试 |  |
 | 3684 | `name-guard.mjs:6` | import | chainNodes — 从 ./chain-proxy.mjs 导入，取链式代理出站 |  |  | 未核对 |  |  |  |
 | 3685 | `name-guard.mjs:7` | import | normalizeRouting — 从 ./routing-model.mjs 导入，归一站点集与兜底 |  |  | 未核对 |  |  |  |
 | 3686 | `name-guard.mjs:8` | import | normalizeGroups — 从 ./user-groups.mjs 导入，归一节点组/内置出口 |  |  | 未核对 |  |  |  |

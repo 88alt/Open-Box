@@ -3671,17 +3671,17 @@ mrs.mjs	277	else if (!suffixes.has(key)) out.domain.push(key)		未定位
 mrs.mjs	280	behavior === MRS_BEHAVIOR.ipcidr	backend/internal/kernelgen/kernelgen.go:240	已定位
 mrs.mjs	283	else throw		未定位
 mrs.mjs	285	return { behavior, count, parsed: out }		未定位
-mrs.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-mrs.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-mrs.test.mjs	3	readFileSync		未定位
-mrs.test.mjs	4	zstdDecompressSync		未定位
-mrs.test.mjs	5	decodeMrs, looksLikeMrs, looksLikeZstd		未定位
-mrs.test.mjs	9	fixture		未定位
-mrs.test.mjs	12	domain 类型:+.x 归后缀,只写精确名的归 domain	backend/internal/dnsdecide/decide.go:252	已定位
-mrs.test.mjs	24	ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对		未定位
-mrs.test.mjs	36	认得出 zstd 和 MRS 的魔数		未定位
-mrs.test.mjs	44	不是 .mrs、或者是 classical 的,报错说清楚		未定位
-mrs.test.mjs	50	文件被截断时报错,不吐出半份名单		未定位
+mrs.test.mjs	1	node:assert/strict	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
+mrs.test.mjs	2	node:test	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
+mrs.test.mjs	3	readFileSync	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
+mrs.test.mjs	4	zstdDecompressSync	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
+mrs.test.mjs	5	decodeMrs, looksLikeMrs, looksLikeZstd	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
+mrs.test.mjs	9	fixture	backend/internal/mihomo/mrs.go	一致
+mrs.test.mjs	12	domain 类型:+.x 归后缀,只写精确名的归 domain	backend/internal/mihomo/mrs.go:17；rulelist/binary.go:65	一致（调用内核转换）
+mrs.test.mjs	24	ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（调用内核转换）
+mrs.test.mjs	36	认得出 zstd 和 MRS 的魔数	backend/internal/rulelist/binary.go:43-60 DetectBinary	一致
+mrs.test.mjs	44	不是 .mrs、或者是 classical 的,报错说清楚	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	差异（错误文案来自内核命令）
+mrs.test.mjs	50	文件被截断时报错,不吐出半份名单	backend/internal/mihomo/mrs.go；rulelist/binary.go:164	差异（截断错误来自内核命令）
 name-guard.mjs	6	chainNodes	backend/internal/kernelgen/kernelgen.go:682	已定位
 name-guard.mjs	7	normalizeRouting		未定位
 name-guard.mjs	8	normalizeGroups		未定位
