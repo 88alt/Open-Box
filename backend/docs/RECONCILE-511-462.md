@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1975,113 +1975,113 @@
 | 1971 | `clash.mjs:204` | default | code — unsupported-plugin if err.code matches, else unsupported-transport on message prefix, else invalid | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
 | 1972 | `clash.mjs:209` | field | skipped.push — {name,type,reason,detail: err.detail//err.message} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
 | 1973 | `clash.mjs:212` | default | return — {nodes, skipped} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
-| 1974 | `clash.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 1975 | `clash.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 1976 | `clash.test.mjs:3` | import | parseClashProxies — from ./clash.mjs |  |  | 未核对 |  |  |  |
-| 1977 | `clash.test.mjs:5` | constant | yamlDoc — fixture with US-SS ss, JP-VMess vmess ws, HK-Trojan, WG wireguard, SG-VLESS ws+flow, DE-Hy2 obfs, FR-Tuic alpn, Legacy snell |  |  | 未核对 |  |  |  |
-| 1978 | `clash.test.mjs:77` | test | parseClashProxies 映射七协议子集,跳过未知 — main mapping coverage |  |  | 未核对 |  |  |  |
-| 1979 | `clash.test.mjs:78` | field | nodes, skipped — parseClashProxies(yamlDoc) |  |  | 未核对 |  |  |  |
-| 1980 | `clash.test.mjs:79` | field | byName — Object.fromEntries by originalTag |  |  | 未核对 |  |  |  |
-| 1981 | `clash.test.mjs:81` | test | assert US-SS type — shadowsocks |  |  | 未核对 |  |  |  |
-| 1982 | `clash.test.mjs:82` | test | assert US-SS method — aes-256-gcm |  |  | 未核对 |  |  |  |
-| 1983 | `clash.test.mjs:83` | test | assert US-SS password — sspw |  |  | 未核对 |  |  |  |
-| 1984 | `clash.test.mjs:85` | test | assert JP-VMess type — vmess |  |  | 未核对 |  |  |  |
-| 1985 | `clash.test.mjs:86` | test | assert vmess uuid — 1111... uuid |  |  | 未核对 |  |  |  |
-| 1986 | `clash.test.mjs:87` | test | assert vmess alter_id — 0 |  |  | 未核对 |  |  |  |
-| 1987 | `clash.test.mjs:88` | test | assert vmess transport type — ws |  |  | 未核对 |  |  |  |
-| 1988 | `clash.test.mjs:89` | test | assert vmess ws path — /vm |  |  | 未核对 |  |  |  |
-| 1989 | `clash.test.mjs:90` | test | assert vmess ws Host — cdn.jp.com |  |  | 未核对 |  |  |  |
-| 1990 | `clash.test.mjs:91` | test | assert vmess tls enabled — true |  |  | 未核对 |  |  |  |
-| 1991 | `clash.test.mjs:92` | test | assert vmess server_name — jp.example.com |  |  | 未核对 |  |  |  |
-| 1992 | `clash.test.mjs:94` | test | assert trojan type — trojan |  |  | 未核对 |  |  |  |
-| 1993 | `clash.test.mjs:95` | test | assert trojan password — tjpw |  |  | 未核对 |  |  |  |
-| 1994 | `clash.test.mjs:97` | test | assert wireguard type — wireguard |  |  | 未核对 |  |  |  |
-| 1995 | `clash.test.mjs:98` | test | assert wg private_key — privkey== |  |  | 未核对 |  |  |  |
-| 1996 | `clash.test.mjs:99` | test | assert wg peer_public_key — pubkey== |  |  | 未核对 |  |  |  |
-| 1997 | `clash.test.mjs:100` | test | assert wg local_address — ['10.0.0.2'] |  |  | 未核对 |  |  |  |
-| 1998 | `clash.test.mjs:102` | test | assert vless type — vless |  |  | 未核对 |  |  |  |
-| 1999 | `clash.test.mjs:103` | test | assert vless uuid — 2222... uuid |  |  | 未核对 |  |  |  |
-| 2000 | `clash.test.mjs:104` | test | assert vless flow — xtls-rprx-vision |  |  | 未核对 |  |  |  |
-| 2001 | `clash.test.mjs:105` | test | assert vless transport type — ws |  |  | 未核对 |  |  |  |
-| 2002 | `clash.test.mjs:106` | test | assert vless ws path — /vl |  |  | 未核对 |  |  |  |
-| 2003 | `clash.test.mjs:107` | test | assert vless ws Host — cdn.sg.com |  |  | 未核对 |  |  |  |
-| 2004 | `clash.test.mjs:108` | test | assert vless tls enabled — true |  |  | 未核对 |  |  |  |
-| 2005 | `clash.test.mjs:109` | test | assert vless server_name — sg.example.com |  |  | 未核对 |  |  |  |
-| 2006 | `clash.test.mjs:111` | test | assert hysteria2 type — hysteria2 |  |  | 未核对 |  |  |  |
-| 2007 | `clash.test.mjs:112` | test | assert hy2 password — hy2pw |  |  | 未核对 |  |  |  |
-| 2008 | `clash.test.mjs:113` | test | assert hy2 server_name — de.example.com |  |  | 未核对 |  |  |  |
-| 2009 | `clash.test.mjs:114` | test | assert hy2 obfs type — salamander |  |  | 未核对 |  |  |  |
-| 2010 | `clash.test.mjs:115` | test | assert hy2 obfs password — obfspw |  |  | 未核对 |  |  |  |
-| 2011 | `clash.test.mjs:117` | test | assert tuic type — tuic |  |  | 未核对 |  |  |  |
-| 2012 | `clash.test.mjs:118` | test | assert tuic uuid — 3333... uuid |  |  | 未核对 |  |  |  |
-| 2013 | `clash.test.mjs:119` | test | assert tuic password — tuicpw |  |  | 未核对 |  |  |  |
-| 2014 | `clash.test.mjs:120` | test | assert tuic congestion_control — bbr |  |  | 未核对 |  |  |  |
-| 2015 | `clash.test.mjs:121` | test | assert tuic server_name — fr.example.com |  |  | 未核对 |  |  |  |
-| 2016 | `clash.test.mjs:122` | test | assert tuic alpn — ['h3'] |  |  | 未核对 |  |  |  |
-| 2017 | `clash.test.mjs:124` | test | assert unsupported skipped — [{name:Legacy,type:snell,reason:unsupported-type}] |  |  | 未核对 |  |  |  |
-| 2018 | `clash.test.mjs:129` | test | clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint — tls.insecure and utls preserved |  |  | 未核对 |  |  |  |
-| 2019 | `clash.test.mjs:130` | constant | yaml — 3 inline proxies: H hy2 skip-cert, T tuic alpn+fingerprint, P hy2 plain |  |  | 未核对 |  |  |  |
-| 2020 | `clash.test.mjs:136` | field | nodes — parseClashProxies(yaml) |  |  | 未核对 |  |  |  |
-| 2021 | `clash.test.mjs:137` | field | byName — keyed by n.tag |  |  | 未核对 |  |  |  |
-| 2022 | `clash.test.mjs:138` | test | assert H insecure — tls.insecure true |  |  | 未核对 |  |  |  |
-| 2023 | `clash.test.mjs:139` | test | assert H server_name — kami.im |  |  | 未核对 |  |  |  |
-| 2024 | `clash.test.mjs:140` | test | assert H obfs password — o |  |  | 未核对 |  |  |  |
-| 2025 | `clash.test.mjs:141` | test | assert T insecure — tls.insecure true |  |  | 未核对 |  |  |  |
-| 2026 | `clash.test.mjs:142` | test | assert T alpn — ['h3','h2'] |  |  | 未核对 |  |  |  |
-| 2027 | `clash.test.mjs:143` | test | assert T utls — {enabled:true,fingerprint:chrome} |  |  | 未核对 |  |  |  |
-| 2028 | `clash.test.mjs:144` | test | assert T congestion_control — bbr |  |  | 未核对 |  |  |  |
-| 2029 | `clash.test.mjs:146` | test | assert P insecure undefined — no skip-cert-verify stays strict |  |  | 未核对 |  |  |  |
-| 2030 | `clash.test.mjs:147` | test | assert P tls enabled — true |  |  | 未核对 |  |  |  |
-| 2031 | `clash.test.mjs:150` | test | Clash unsafe client-fingerprint 归一为 chrome — fingerprint field |  |  | 未核对 |  |  |  |
-| 2032 | `clash.test.mjs:151` | field | nodes — parse trojan with client-fingerprint unsafe |  |  | 未核对 |  |  |  |
-| 2033 | `clash.test.mjs:152` | test | assert fingerprint chrome — unsafe normalized |  |  | 未核对 |  |  |  |
-| 2034 | `clash.test.mjs:155` | test | 非 Clash 文本返回空 — yaml without proxies |  |  | 未核对 |  |  |  |
-| 2035 | `clash.test.mjs:156` | test | assert nodes empty — parseClashProxies('just: a string').nodes deepEqual [] |  |  | 未核对 |  |  |  |
-| 2036 | `clash.test.mjs:159` | test | clash vless reality + h2 归一 + ss obfs 插件按 SIP003 — reality opts, h2 transport, plugin mapping |  |  | 未核对 |  |  |  |
-| 2037 | `clash.test.mjs:160` | constant | doc — fixture R-VLESS reality+h2, SS-Plugin obfs, SS-ShadowTLS, R-NullSid |  |  | 未核对 |  |  |  |
-| 2038 | `clash.test.mjs:200` | field | nodes, skipped — parseClashProxies(doc) |  |  | 未核对 |  |  |  |
-| 2039 | `clash.test.mjs:201` | field | r — nodes.find originalTag R-VLESS |  |  | 未核对 |  |  |  |
-| 2040 | `clash.test.mjs:202` | test | assert reality public_key — Wlpa... |  |  | 未核对 |  |  |  |
-| 2041 | `clash.test.mjs:203` | test | assert reality short_id — 01ab |  |  | 未核对 |  |  |  |
-| 2042 | `clash.test.mjs:204` | test | assert utls fingerprint — chrome |  |  | 未核对 |  |  |  |
-| 2043 | `clash.test.mjs:205` | test | assert h2 transport type — http (h2 normalized) |  |  | 未核对 |  |  |  |
-| 2044 | `clash.test.mjs:206` | test | assert h2 path — /h2 |  |  | 未核对 |  |  |  |
-| 2045 | `clash.test.mjs:207` | test | assert h2 Host — cdn.com |  |  | 未核对 |  |  |  |
-| 2046 | `clash.test.mjs:208` | field | ssp — nodes.find SS-Plugin |  |  | 未核对 |  |  |  |
-| 2047 | `clash.test.mjs:209` | test | assert obfs plugin — obfs-local |  |  | 未核对 |  |  |  |
-| 2048 | `clash.test.mjs:210` | test | assert plugin_opts — obfs=http;obfs-host=www.bing.com |  |  | 未核对 |  |  |  |
-| 2049 | `clash.test.mjs:212` | test | assert shadow-tls skipped — reason unsupported-plugin detail shadow-tls |  |  | 未核对 |  |  |  |
-| 2050 | `clash.test.mjs:214` | field | r2 — nodes.find R-NullSid |  |  | 未核对 |  |  |  |
-| 2051 | `clash.test.mjs:215` | test | assert null short_id — undefined not string null |  |  | 未核对 |  |  |  |
-| 2052 | `clash.test.mjs:216` | test | assert flow normalized — xtls-rprx-vision-udp443 → xtls-rprx-vision |  |  | 未核对 |  |  |  |
-| 2053 | `clash.test.mjs:219` | test | 数字密码转字符串;kcp/xhttp 记为 skipped — STRING_FIELDS coercion and unsupported transport |  |  | 未核对 |  |  |  |
-| 2054 | `clash.test.mjs:220` | constant | yaml — NUM trojan password 12345678, SSNUM ss password 000123, KCP vmess, XH vless |  |  | 未核对 |  |  |  |
-| 2055 | `clash.test.mjs:227` | field | nodes, skipped — parseClashProxies(yaml) |  |  | 未核对 |  |  |  |
-| 2056 | `clash.test.mjs:228` | field | byName — keyed by tag |  |  | 未核对 |  |  |  |
-| 2057 | `clash.test.mjs:229` | test | assert NUM password — '12345678' |  |  | 未核对 |  |  |  |
-| 2058 | `clash.test.mjs:230` | test | assert NUM password typeof — string |  |  | 未核对 |  |  |  |
-| 2059 | `clash.test.mjs:231` | test | assert SSNUM password — '123' (leading zeros dropped by YAML number) |  |  | 未核对 |  |  |  |
-| 2060 | `clash.test.mjs:232` | test | assert skipped names — ['KCP','XH'] sorted |  |  | 未核对 |  |  |  |
-| 2061 | `clash.test.mjs:233` | test | assert skipped reason — every reason unsupported-transport with detail |  |  | 未核对 |  |  |  |
-| 2062 | `clash.test.mjs:236` | test | Clash socks5 收进来;带 tls 的 skipped — socks outbound has no TLS |  |  | 未核对 |  |  |  |
-| 2063 | `clash.test.mjs:237` | constant | yaml — SK with user/pass number, SKANON anonymous, SKTLS tls true |  |  | 未核对 |  |  |  |
-| 2064 | `clash.test.mjs:243` | field | nodes, skipped — parseClashProxies(yaml) |  |  | 未核对 |  |  |  |
-| 2065 | `clash.test.mjs:244` | field | byName — keyed by tag |  |  | 未核对 |  |  |  |
-| 2066 | `clash.test.mjs:245` | test | assert SK type — socks |  |  | 未核对 |  |  |  |
-| 2067 | `clash.test.mjs:246` | test | assert SK username — alice |  |  | 未核对 |  |  |  |
-| 2068 | `clash.test.mjs:247` | test | assert SK password — '123456' string |  |  | 未核对 |  |  |  |
-| 2069 | `clash.test.mjs:248` | test | assert SK password typeof — string |  |  | 未核对 |  |  |  |
-| 2070 | `clash.test.mjs:249` | test | assert anonymous username — undefined |  |  | 未核对 |  |  |  |
-| 2071 | `clash.test.mjs:250` | test | assert SKTLS skipped — names ['SKTLS'] |  |  | 未核对 |  |  |  |
-| 2072 | `clash.test.mjs:253` | test | ws/h2 没写 servername 时 SNI 按 Host 头兜底 — CF optimized IP nodes |  |  | 未核对 |  |  |  |
-| 2073 | `clash.test.mjs:254` | constant | yaml — cf-vless, cf-vless-sni, cf-vmess-h2, cf-trojan, plain-vless |  |  | 未核对 |  |  |  |
-| 2074 | `clash.test.mjs:261` | field | nodes — parseClashProxies(yaml) |  |  | 未核对 |  |  |  |
-| 2075 | `clash.test.mjs:262` | field | by — keyed by originalTag |  |  | 未核对 |  |  |  |
-| 2076 | `clash.test.mjs:263` | test | assert cf-vless server_name — cdn.example.com from Host |  |  | 未核对 |  |  |  |
-| 2077 | `clash.test.mjs:264` | test | assert cf-vless-sni server_name — explicit sni.example.com wins |  |  | 未核对 |  |  |  |
-| 2078 | `clash.test.mjs:265` | test | assert cf-vmess-h2 server_name — h2.example.com |  |  | 未核对 |  |  |  |
-| 2079 | `clash.test.mjs:266` | test | assert cf-trojan server_name — tj.example.com from Host |  |  | 未核对 |  |  |  |
-| 2080 | `clash.test.mjs:267` | test | assert plain-vless server_name — undefined when no Host |  |  | 未核对 |  |  |  |
+| 1974 | `clash.test.mjs:1` | import | assert — node:assert/strict | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1975 | `clash.test.mjs:2` | import | test — node:test | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1976 | `clash.test.mjs:3` | import | parseClashProxies — from ./clash.mjs | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1977 | `clash.test.mjs:5` | constant | yamlDoc — fixture with US-SS ss, JP-VMess vmess ws, HK-Trojan, WG wireguard, SG-VLESS ws+flow, DE-Hy2 obfs, FR-Tuic alpn, Legacy snell | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1978 | `clash.test.mjs:77` | test | parseClashProxies 映射七协议子集,跳过未知 — main mapping coverage | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1979 | `clash.test.mjs:78` | field | nodes, skipped — parseClashProxies(yamlDoc) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1980 | `clash.test.mjs:79` | field | byName — Object.fromEntries by originalTag | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1981 | `clash.test.mjs:81` | test | assert US-SS type — shadowsocks | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1982 | `clash.test.mjs:82` | test | assert US-SS method — aes-256-gcm | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1983 | `clash.test.mjs:83` | test | assert US-SS password — sspw | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1984 | `clash.test.mjs:85` | test | assert JP-VMess type — vmess | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1985 | `clash.test.mjs:86` | test | assert vmess uuid — 1111... uuid | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1986 | `clash.test.mjs:87` | test | assert vmess alter_id — 0 | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1987 | `clash.test.mjs:88` | test | assert vmess transport type — ws | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1988 | `clash.test.mjs:89` | test | assert vmess ws path — /vm | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1989 | `clash.test.mjs:90` | test | assert vmess ws Host — cdn.jp.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1990 | `clash.test.mjs:91` | test | assert vmess tls enabled — true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1991 | `clash.test.mjs:92` | test | assert vmess server_name — jp.example.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1992 | `clash.test.mjs:94` | test | assert trojan type — trojan | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1993 | `clash.test.mjs:95` | test | assert trojan password — tjpw | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1994 | `clash.test.mjs:97` | test | assert wireguard type — wireguard | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1995 | `clash.test.mjs:98` | test | assert wg private_key — privkey== | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1996 | `clash.test.mjs:99` | test | assert wg peer_public_key — pubkey== | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1997 | `clash.test.mjs:100` | test | assert wg local_address — ['10.0.0.2'] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1998 | `clash.test.mjs:102` | test | assert vless type — vless | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 1999 | `clash.test.mjs:103` | test | assert vless uuid — 2222... uuid | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2000 | `clash.test.mjs:104` | test | assert vless flow — xtls-rprx-vision | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2001 | `clash.test.mjs:105` | test | assert vless transport type — ws | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2002 | `clash.test.mjs:106` | test | assert vless ws path — /vl | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2003 | `clash.test.mjs:107` | test | assert vless ws Host — cdn.sg.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2004 | `clash.test.mjs:108` | test | assert vless tls enabled — true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2005 | `clash.test.mjs:109` | test | assert vless server_name — sg.example.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2006 | `clash.test.mjs:111` | test | assert hysteria2 type — hysteria2 | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2007 | `clash.test.mjs:112` | test | assert hy2 password — hy2pw | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2008 | `clash.test.mjs:113` | test | assert hy2 server_name — de.example.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2009 | `clash.test.mjs:114` | test | assert hy2 obfs type — salamander | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2010 | `clash.test.mjs:115` | test | assert hy2 obfs password — obfspw | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2011 | `clash.test.mjs:117` | test | assert tuic type — tuic | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2012 | `clash.test.mjs:118` | test | assert tuic uuid — 3333... uuid | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2013 | `clash.test.mjs:119` | test | assert tuic password — tuicpw | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2014 | `clash.test.mjs:120` | test | assert tuic congestion_control — bbr | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2015 | `clash.test.mjs:121` | test | assert tuic server_name — fr.example.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2016 | `clash.test.mjs:122` | test | assert tuic alpn — ['h3'] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2017 | `clash.test.mjs:124` | test | assert unsupported skipped — [{name:Legacy,type:snell,reason:unsupported-type}] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2018 | `clash.test.mjs:129` | test | clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint — tls.insecure and utls preserved | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2019 | `clash.test.mjs:130` | constant | yaml — 3 inline proxies: H hy2 skip-cert, T tuic alpn+fingerprint, P hy2 plain | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2020 | `clash.test.mjs:136` | field | nodes — parseClashProxies(yaml) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2021 | `clash.test.mjs:137` | field | byName — keyed by n.tag | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2022 | `clash.test.mjs:138` | test | assert H insecure — tls.insecure true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2023 | `clash.test.mjs:139` | test | assert H server_name — kami.im | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2024 | `clash.test.mjs:140` | test | assert H obfs password — o | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2025 | `clash.test.mjs:141` | test | assert T insecure — tls.insecure true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2026 | `clash.test.mjs:142` | test | assert T alpn — ['h3','h2'] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2027 | `clash.test.mjs:143` | test | assert T utls — {enabled:true,fingerprint:chrome} | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2028 | `clash.test.mjs:144` | test | assert T congestion_control — bbr | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2029 | `clash.test.mjs:146` | test | assert P insecure undefined — no skip-cert-verify stays strict | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2030 | `clash.test.mjs:147` | test | assert P tls enabled — true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2031 | `clash.test.mjs:150` | test | Clash unsafe client-fingerprint 归一为 chrome — fingerprint field | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2032 | `clash.test.mjs:151` | field | nodes — parse trojan with client-fingerprint unsafe | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2033 | `clash.test.mjs:152` | test | assert fingerprint chrome — unsafe normalized | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2034 | `clash.test.mjs:155` | test | 非 Clash 文本返回空 — yaml without proxies | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2035 | `clash.test.mjs:156` | test | assert nodes empty — parseClashProxies('just: a string').nodes deepEqual [] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2036 | `clash.test.mjs:159` | test | clash vless reality + h2 归一 + ss obfs 插件按 SIP003 — reality opts, h2 transport, plugin mapping | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2037 | `clash.test.mjs:160` | constant | doc — fixture R-VLESS reality+h2, SS-Plugin obfs, SS-ShadowTLS, R-NullSid | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2038 | `clash.test.mjs:200` | field | nodes, skipped — parseClashProxies(doc) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2039 | `clash.test.mjs:201` | field | r — nodes.find originalTag R-VLESS | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2040 | `clash.test.mjs:202` | test | assert reality public_key — Wlpa... | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2041 | `clash.test.mjs:203` | test | assert reality short_id — 01ab | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2042 | `clash.test.mjs:204` | test | assert utls fingerprint — chrome | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2043 | `clash.test.mjs:205` | test | assert h2 transport type — http (h2 normalized) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2044 | `clash.test.mjs:206` | test | assert h2 path — /h2 | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2045 | `clash.test.mjs:207` | test | assert h2 Host — cdn.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2046 | `clash.test.mjs:208` | field | ssp — nodes.find SS-Plugin | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2047 | `clash.test.mjs:209` | test | assert obfs plugin — obfs-local | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2048 | `clash.test.mjs:210` | test | assert plugin_opts — obfs=http;obfs-host=www.bing.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2049 | `clash.test.mjs:212` | test | assert shadow-tls skipped — reason unsupported-plugin detail shadow-tls | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2050 | `clash.test.mjs:214` | field | r2 — nodes.find R-NullSid | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2051 | `clash.test.mjs:215` | test | assert null short_id — undefined not string null | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2052 | `clash.test.mjs:216` | test | assert flow normalized — xtls-rprx-vision-udp443 → xtls-rprx-vision | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2053 | `clash.test.mjs:219` | test | 数字密码转字符串;kcp/xhttp 记为 skipped — STRING_FIELDS coercion and unsupported transport | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2054 | `clash.test.mjs:220` | constant | yaml — NUM trojan password 12345678, SSNUM ss password 000123, KCP vmess, XH vless | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2055 | `clash.test.mjs:227` | field | nodes, skipped — parseClashProxies(yaml) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2056 | `clash.test.mjs:228` | field | byName — keyed by tag | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2057 | `clash.test.mjs:229` | test | assert NUM password — '12345678' | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2058 | `clash.test.mjs:230` | test | assert NUM password typeof — string | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2059 | `clash.test.mjs:231` | test | assert SSNUM password — '123' (leading zeros dropped by YAML number) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2060 | `clash.test.mjs:232` | test | assert skipped names — ['KCP','XH'] sorted | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2061 | `clash.test.mjs:233` | test | assert skipped reason — every reason unsupported-transport with detail | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2062 | `clash.test.mjs:236` | test | Clash socks5 收进来;带 tls 的 skipped — socks outbound has no TLS | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2063 | `clash.test.mjs:237` | constant | yaml — SK with user/pass number, SKANON anonymous, SKTLS tls true | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2064 | `clash.test.mjs:243` | field | nodes, skipped — parseClashProxies(yaml) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2065 | `clash.test.mjs:244` | field | byName — keyed by tag | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2066 | `clash.test.mjs:245` | test | assert SK type — socks | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2067 | `clash.test.mjs:246` | test | assert SK username — alice | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2068 | `clash.test.mjs:247` | test | assert SK password — '123456' string | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2069 | `clash.test.mjs:248` | test | assert SK password typeof — string | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2070 | `clash.test.mjs:249` | test | assert anonymous username — undefined | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2071 | `clash.test.mjs:250` | test | assert SKTLS skipped — names ['SKTLS'] | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2072 | `clash.test.mjs:253` | test | ws/h2 没写 servername 时 SNI 按 Host 头兜底 — CF optimized IP nodes | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2073 | `clash.test.mjs:254` | constant | yaml — cf-vless, cf-vless-sni, cf-vmess-h2, cf-trojan, plain-vless | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2074 | `clash.test.mjs:261` | field | nodes — parseClashProxies(yaml) | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2075 | `clash.test.mjs:262` | field | by — keyed by originalTag | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2076 | `clash.test.mjs:263` | test | assert cf-vless server_name — cdn.example.com from Host | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2077 | `clash.test.mjs:264` | test | assert cf-vless-sni server_name — explicit sni.example.com wins | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2078 | `clash.test.mjs:265` | test | assert cf-vmess-h2 server_name — h2.example.com | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2079 | `clash.test.mjs:266` | test | assert cf-trojan server_name — tj.example.com from Host | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
+| 2080 | `clash.test.mjs:267` | test | assert plain-vless server_name — undefined when no Host | backend/internal/sub/clash.go；clash_test | 协议映射/TLS/transport/跳过原因期望相同 | 一致 | sub clash 测试 | 行为测试 |  |
 | 2081 | `client-build.mjs:4` | import | CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes — from ./chain-proxy.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
 | 2082 | `client-build.mjs:5` | import | CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate — from ./client-config.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
 | 2083 | `client-build.mjs:6` | import | buildConfigDetailed — from ./config.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |

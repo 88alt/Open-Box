@@ -1,0 +1,108 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+clash.test.mjs	1	import	assert	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	2	import	test	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	3	import	parseClashProxies	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	5	constant	yamlDoc	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	77	test	parseClashProxies 映射七协议子集,跳过未知	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	78	field	nodes, skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	79	field	byName	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	81	test	assert US-SS type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	82	test	assert US-SS method	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	83	test	assert US-SS password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	85	test	assert JP-VMess type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	86	test	assert vmess uuid	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	87	test	assert vmess alter_id	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	88	test	assert vmess transport type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	89	test	assert vmess ws path	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	90	test	assert vmess ws Host	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	91	test	assert vmess tls enabled	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	92	test	assert vmess server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	94	test	assert trojan type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	95	test	assert trojan password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	97	test	assert wireguard type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	98	test	assert wg private_key	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	99	test	assert wg peer_public_key	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	100	test	assert wg local_address	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	102	test	assert vless type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	103	test	assert vless uuid	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	104	test	assert vless flow	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	105	test	assert vless transport type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	106	test	assert vless ws path	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	107	test	assert vless ws Host	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	108	test	assert vless tls enabled	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	109	test	assert vless server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	111	test	assert hysteria2 type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	112	test	assert hy2 password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	113	test	assert hy2 server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	114	test	assert hy2 obfs type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	115	test	assert hy2 obfs password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	117	test	assert tuic type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	118	test	assert tuic uuid	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	119	test	assert tuic password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	120	test	assert tuic congestion_control	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	121	test	assert tuic server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	122	test	assert tuic alpn	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	124	test	assert unsupported skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	129	test	clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	130	constant	yaml	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	136	field	nodes	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	137	field	byName	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	138	test	assert H insecure	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	139	test	assert H server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	140	test	assert H obfs password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	141	test	assert T insecure	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	142	test	assert T alpn	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	143	test	assert T utls	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	144	test	assert T congestion_control	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	146	test	assert P insecure undefined	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	147	test	assert P tls enabled	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	150	test	Clash unsafe client-fingerprint 归一为 chrome	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	151	field	nodes	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	152	test	assert fingerprint chrome	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	155	test	非 Clash 文本返回空	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	156	test	assert nodes empty	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	159	test	clash vless reality + h2 归一 + ss obfs 插件按 SIP003	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	160	constant	doc	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	200	field	nodes, skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	201	field	r	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	202	test	assert reality public_key	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	203	test	assert reality short_id	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	204	test	assert utls fingerprint	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	205	test	assert h2 transport type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	206	test	assert h2 path	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	207	test	assert h2 Host	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	208	field	ssp	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	209	test	assert obfs plugin	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	210	test	assert plugin_opts	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	212	test	assert shadow-tls skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	214	field	r2	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	215	test	assert null short_id	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	216	test	assert flow normalized	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	219	test	数字密码转字符串;kcp/xhttp 记为 skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	220	constant	yaml	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	227	field	nodes, skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	228	field	byName	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	229	test	assert NUM password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	230	test	assert NUM password typeof	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	231	test	assert SSNUM password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	232	test	assert skipped names	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	233	test	assert skipped reason	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	236	test	Clash socks5 收进来;带 tls 的 skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	237	constant	yaml	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	243	field	nodes, skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	244	field	byName	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	245	test	assert SK type	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	246	test	assert SK username	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	247	test	assert SK password	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	248	test	assert SK password typeof	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	249	test	assert anonymous username	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	250	test	assert SKTLS skipped	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	253	test	ws/h2 没写 servername 时 SNI 按 Host 头兜底	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	254	constant	yaml	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	261	field	nodes	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	262	field	by	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	263	test	assert cf-vless server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	264	test	assert cf-vless-sni server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	265	test	assert cf-vmess-h2 server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	266	test	assert cf-trojan server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	
+clash.test.mjs	267	test	assert plain-vless server_name	一致	backend/internal/sub/clash.go；clash_test	协议映射/TLS/transport/跳过原因期望相同	sub clash 测试	行为测试	

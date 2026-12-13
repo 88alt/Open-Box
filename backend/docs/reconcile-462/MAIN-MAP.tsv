@@ -1972,113 +1972,113 @@ clash.mjs	201	catch (err)	backend/internal/sub/clash.go:53-120	一致
 clash.mjs	204	code	backend/internal/sub/clash.go:53-120	一致
 clash.mjs	209	skipped.push	backend/internal/sub/clash.go:53-120	一致
 clash.mjs	212	return	backend/internal/sub/clash.go:53-120	一致
-clash.test.mjs	1	assert		未定位
-clash.test.mjs	2	test		未定位
-clash.test.mjs	3	parseClashProxies		未定位
-clash.test.mjs	5	yamlDoc		未定位
-clash.test.mjs	77	parseClashProxies 映射七协议子集,跳过未知		未定位
-clash.test.mjs	78	nodes, skipped	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	79	byName		未定位
-clash.test.mjs	81	assert US-SS type		未定位
-clash.test.mjs	82	assert US-SS method		未定位
-clash.test.mjs	83	assert US-SS password		未定位
-clash.test.mjs	85	assert JP-VMess type		未定位
-clash.test.mjs	86	assert vmess uuid		未定位
-clash.test.mjs	87	assert vmess alter_id		未定位
-clash.test.mjs	88	assert vmess transport type		未定位
-clash.test.mjs	89	assert vmess ws path		未定位
-clash.test.mjs	90	assert vmess ws Host		未定位
-clash.test.mjs	91	assert vmess tls enabled		未定位
-clash.test.mjs	92	assert vmess server_name		未定位
-clash.test.mjs	94	assert trojan type		未定位
-clash.test.mjs	95	assert trojan password		未定位
-clash.test.mjs	97	assert wireguard type		未定位
-clash.test.mjs	98	assert wg private_key		未定位
-clash.test.mjs	99	assert wg peer_public_key		未定位
-clash.test.mjs	100	assert wg local_address		未定位
-clash.test.mjs	102	assert vless type		未定位
-clash.test.mjs	103	assert vless uuid		未定位
-clash.test.mjs	104	assert vless flow		未定位
-clash.test.mjs	105	assert vless transport type		未定位
-clash.test.mjs	106	assert vless ws path		未定位
-clash.test.mjs	107	assert vless ws Host		未定位
-clash.test.mjs	108	assert vless tls enabled		未定位
-clash.test.mjs	109	assert vless server_name		未定位
-clash.test.mjs	111	assert hysteria2 type		未定位
-clash.test.mjs	112	assert hy2 password		未定位
-clash.test.mjs	113	assert hy2 server_name		未定位
-clash.test.mjs	114	assert hy2 obfs type		未定位
-clash.test.mjs	115	assert hy2 obfs password		未定位
-clash.test.mjs	117	assert tuic type		未定位
-clash.test.mjs	118	assert tuic uuid		未定位
-clash.test.mjs	119	assert tuic password		未定位
-clash.test.mjs	120	assert tuic congestion_control		未定位
-clash.test.mjs	121	assert tuic server_name		未定位
-clash.test.mjs	122	assert tuic alpn		未定位
-clash.test.mjs	124	assert unsupported skipped		未定位
-clash.test.mjs	129	clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint		未定位
-clash.test.mjs	130	yaml		未定位
-clash.test.mjs	136	nodes	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	137	byName		未定位
-clash.test.mjs	138	assert H insecure		未定位
-clash.test.mjs	139	assert H server_name		未定位
-clash.test.mjs	140	assert H obfs password		未定位
-clash.test.mjs	141	assert T insecure		未定位
-clash.test.mjs	142	assert T alpn		未定位
-clash.test.mjs	143	assert T utls		未定位
-clash.test.mjs	144	assert T congestion_control		未定位
-clash.test.mjs	146	assert P insecure undefined		未定位
-clash.test.mjs	147	assert P tls enabled		未定位
-clash.test.mjs	150	Clash unsafe client-fingerprint 归一为 chrome		未定位
-clash.test.mjs	151	nodes	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	152	assert fingerprint chrome		未定位
-clash.test.mjs	155	非 Clash 文本返回空		未定位
-clash.test.mjs	156	assert nodes empty		未定位
-clash.test.mjs	159	clash vless reality + h2 归一 + ss obfs 插件按 SIP003		未定位
-clash.test.mjs	160	doc		未定位
-clash.test.mjs	200	nodes, skipped	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	201	r	backend/internal/clientapp/clientapp.go:210	已定位
-clash.test.mjs	202	assert reality public_key		未定位
-clash.test.mjs	203	assert reality short_id		未定位
-clash.test.mjs	204	assert utls fingerprint		未定位
-clash.test.mjs	205	assert h2 transport type		未定位
-clash.test.mjs	206	assert h2 path		未定位
-clash.test.mjs	207	assert h2 Host		未定位
-clash.test.mjs	208	ssp		未定位
-clash.test.mjs	209	assert obfs plugin		未定位
-clash.test.mjs	210	assert plugin_opts		未定位
-clash.test.mjs	212	assert shadow-tls skipped		未定位
-clash.test.mjs	214	r2		未定位
-clash.test.mjs	215	assert null short_id		未定位
-clash.test.mjs	216	assert flow normalized		未定位
-clash.test.mjs	219	数字密码转字符串;kcp/xhttp 记为 skipped		未定位
-clash.test.mjs	220	yaml		未定位
-clash.test.mjs	227	nodes, skipped	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	228	byName		未定位
-clash.test.mjs	229	assert NUM password		未定位
-clash.test.mjs	230	assert NUM password typeof		未定位
-clash.test.mjs	231	assert SSNUM password		未定位
-clash.test.mjs	232	assert skipped names		未定位
-clash.test.mjs	233	assert skipped reason		未定位
-clash.test.mjs	236	Clash socks5 收进来;带 tls 的 skipped		未定位
-clash.test.mjs	237	yaml		未定位
-clash.test.mjs	243	nodes, skipped	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	244	byName		未定位
-clash.test.mjs	245	assert SK type		未定位
-clash.test.mjs	246	assert SK username		未定位
-clash.test.mjs	247	assert SK password		未定位
-clash.test.mjs	248	assert SK password typeof		未定位
-clash.test.mjs	249	assert anonymous username		未定位
-clash.test.mjs	250	assert SKTLS skipped		未定位
-clash.test.mjs	253	ws/h2 没写 servername 时 SNI 按 Host 头兜底		未定位
-clash.test.mjs	254	yaml		未定位
-clash.test.mjs	261	nodes	backend/internal/backup/backup.go:179	已定位
-clash.test.mjs	262	by		未定位
-clash.test.mjs	263	assert cf-vless server_name		未定位
-clash.test.mjs	264	assert cf-vless-sni server_name		未定位
-clash.test.mjs	265	assert cf-vmess-h2 server_name		未定位
-clash.test.mjs	266	assert cf-trojan server_name		未定位
-clash.test.mjs	267	assert plain-vless server_name		未定位
+clash.test.mjs	1	assert	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	2	test	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	3	parseClashProxies	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	5	yamlDoc	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	77	parseClashProxies 映射七协议子集,跳过未知	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	78	nodes, skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	79	byName	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	81	assert US-SS type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	82	assert US-SS method	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	83	assert US-SS password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	85	assert JP-VMess type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	86	assert vmess uuid	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	87	assert vmess alter_id	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	88	assert vmess transport type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	89	assert vmess ws path	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	90	assert vmess ws Host	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	91	assert vmess tls enabled	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	92	assert vmess server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	94	assert trojan type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	95	assert trojan password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	97	assert wireguard type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	98	assert wg private_key	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	99	assert wg peer_public_key	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	100	assert wg local_address	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	102	assert vless type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	103	assert vless uuid	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	104	assert vless flow	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	105	assert vless transport type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	106	assert vless ws path	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	107	assert vless ws Host	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	108	assert vless tls enabled	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	109	assert vless server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	111	assert hysteria2 type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	112	assert hy2 password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	113	assert hy2 server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	114	assert hy2 obfs type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	115	assert hy2 obfs password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	117	assert tuic type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	118	assert tuic uuid	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	119	assert tuic password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	120	assert tuic congestion_control	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	121	assert tuic server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	122	assert tuic alpn	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	124	assert unsupported skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	129	clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	130	yaml	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	136	nodes	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	137	byName	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	138	assert H insecure	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	139	assert H server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	140	assert H obfs password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	141	assert T insecure	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	142	assert T alpn	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	143	assert T utls	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	144	assert T congestion_control	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	146	assert P insecure undefined	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	147	assert P tls enabled	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	150	Clash unsafe client-fingerprint 归一为 chrome	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	151	nodes	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	152	assert fingerprint chrome	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	155	非 Clash 文本返回空	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	156	assert nodes empty	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	159	clash vless reality + h2 归一 + ss obfs 插件按 SIP003	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	160	doc	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	200	nodes, skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	201	r	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	202	assert reality public_key	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	203	assert reality short_id	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	204	assert utls fingerprint	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	205	assert h2 transport type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	206	assert h2 path	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	207	assert h2 Host	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	208	ssp	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	209	assert obfs plugin	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	210	assert plugin_opts	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	212	assert shadow-tls skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	214	r2	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	215	assert null short_id	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	216	assert flow normalized	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	219	数字密码转字符串;kcp/xhttp 记为 skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	220	yaml	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	227	nodes, skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	228	byName	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	229	assert NUM password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	230	assert NUM password typeof	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	231	assert SSNUM password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	232	assert skipped names	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	233	assert skipped reason	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	236	Clash socks5 收进来;带 tls 的 skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	237	yaml	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	243	nodes, skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	244	byName	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	245	assert SK type	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	246	assert SK username	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	247	assert SK password	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	248	assert SK password typeof	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	249	assert anonymous username	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	250	assert SKTLS skipped	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	253	ws/h2 没写 servername 时 SNI 按 Host 头兜底	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	254	yaml	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	261	nodes	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	262	by	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	263	assert cf-vless server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	264	assert cf-vless-sni server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	265	assert cf-vmess-h2 server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	266	assert cf-trojan server_name	backend/internal/sub/clash.go；clash_test	一致
+clash.test.mjs	267	assert plain-vless server_name	backend/internal/sub/clash.go；clash_test	一致
 client-build.mjs	4	CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes	Go 包导入	一致（Go 移植）
 client-build.mjs	5	CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate	Go 包导入	一致（Go 移植）
 client-build.mjs	6	buildConfigDetailed	Go 包导入	一致（Go 移植）
