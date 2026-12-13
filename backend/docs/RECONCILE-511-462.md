@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-list-test 7、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-list-test 7、rule-owner 69、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2319,100 +2319,100 @@
 | 2315 | `client-routes.mjs:212` | default | return — {...rule, rules: rest} still logical | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
 | 2316 | `client-routes.mjs:216` | constant | SHARE_GUARD_TEXT — regex matching ' && !(inbound=share-…)' in kernel rule text | backend/internal/routetest/nodomain.go:21-29 | 内核原文去 share 守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
 | 2317 | `client-routes.mjs:217` | export | stripShareGuardText — (text) → text without share guard clause | backend/internal/routetest/nodomain.go:21-29 | 内核原文去 share 守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
-| 2318 | `client-routes.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 2319 | `client-routes.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 2320 | `client-routes.test.mjs:3` | import | admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard — from ./client-routes.mjs |  |  | 未核对 |  |  |  |
-| 2321 | `client-routes.test.mjs:4` | import | flattenFlipRule — from ./flip.mjs |  |  | 未核对 |  |  |  |
-| 2322 | `client-routes.test.mjs:6` | test | normalizeCidr:裸 IPv4/IPv6 补前缀,网段原样,非法返回空 — canonicalization |  |  | 未核对 |  |  |  |
-| 2323 | `client-routes.test.mjs:7` | test | assert bare v4 — 10.0.0.209 → /32 |  |  | 未核对 |  |  |  |
-| 2324 | `client-routes.test.mjs:8` | test | assert trimmed cidr — ' 10.0.0.0/24 ' → 10.0.0.0/24 |  |  | 未核对 |  |  |  |
-| 2325 | `client-routes.test.mjs:9` | test | assert bare v6 — fd00::1 → /128 |  |  | 未核对 |  |  |  |
-| 2326 | `client-routes.test.mjs:10` | test | assert v6 cidr — fd00::/64 unchanged |  |  | 未核对 |  |  |  |
-| 2327 | `client-routes.test.mjs:11` | branch | for bad values — '' 10.0.0.256 /33 abc double slash fd00::/129 all '' |  |  | 未核对 |  |  |  |
-| 2328 | `client-routes.test.mjs:12` | test | assert isIpOrCidr — 192.168.1.5 true, 192.168.1 false |  |  | 未核对 |  |  |  |
-| 2329 | `client-routes.test.mjs:15` | test | normalizeClientRoutes:停用的、来源全非法的、没出口的都丢掉 — filtering |  |  | 未核对 |  |  |  |
-| 2330 | `client-routes.test.mjs:16` | constant | list — a valid ip, b disabled, c all-bad sources, d empty outbound |  |  | 未核对 |  |  |  |
-| 2331 | `client-routes.test.mjs:22` | test | assert normalized list — only a with /32 + /24 sources |  |  | 未核对 |  |  |  |
-| 2332 | `client-routes.test.mjs:23` | test | assert null input — [] |  |  | 未核对 |  |  |  |
-| 2333 | `client-routes.test.mjs:26` | test | IPv6 校验交给 node:net（审核 B6） — too few groups, >ffff, >8 groups, zone id, v4-mapped accepted |  |  | 未核对 |  |  |  |
-| 2334 | `client-routes.test.mjs:27` | branch | for bad list — 1:2:3, 12345::1, 9-group, fe80::1%eth0, :::1, /129, 256.1.1.1 |  |  | 未核对 |  |  |  |
-| 2335 | `client-routes.test.mjs:28` | test | assert normalizeCidr bad — empty string |  |  | 未核对 |  |  |  |
-| 2336 | `client-routes.test.mjs:29` | test | assert isIpOrCidr bad — false |  |  | 未核对 |  |  |  |
-| 2337 | `client-routes.test.mjs:31` | test | assert v6 bare — 2001:db8::10/128 |  |  | 未核对 |  |  |  |
-| 2338 | `client-routes.test.mjs:32` | test | assert v6 cidr — 2001:db8:1234::/48 |  |  | 未核对 |  |  |  |
-| 2339 | `client-routes.test.mjs:33` | test | assert v4-mapped — ::ffff:192.168.1.1/128 |  |  | 未核对 |  |  |  |
-| 2340 | `client-routes.test.mjs:36` | test | 不进内核（bypass）:MAC 归一、去重、丢掉非法;出站写成内置直连 tag — legacy bypass by MAC |  |  | 未核对 |  |  |  |
-| 2341 | `client-routes.test.mjs:37` | import | normalizeClientRoutes, normalizeMac, isMac — dynamic import ./client-routes.mjs |  |  | 未核对 |  |  |  |
-| 2342 | `client-routes.test.mjs:38` | test | assert mac normalize — AA-BB-.. → aa:bb:.. |  |  | 未核对 |  |  |  |
-| 2343 | `client-routes.test.mjs:39` | test | assert short mac — '' |  |  | 未核对 |  |  |  |
-| 2344 | `client-routes.test.mjs:40` | test | assert isMac — true |  |  | 未核对 |  |  |  |
-| 2345 | `client-routes.test.mjs:41` | field | out — normalizeClientRoutes([sw bypass+mixed mac, tv ip, x bad mac], {directTag:直连}) |  |  | 未核对 |  |  |  |
-| 2346 | `client-routes.test.mjs:42` | field | route sw — bypass true macs incl duplicates and bad |  |  | 未核对 |  |  |  |
-| 2347 | `client-routes.test.mjs:43` | field | route tv — sources 10.0.0.8 outbound 香港-自动 |  |  | 未核对 |  |  |  |
-| 2348 | `client-routes.test.mjs:44` | field | route x — bypass with only invalid mac |  |  | 未核对 |  |  |  |
-| 2349 | `client-routes.test.mjs:45` | field | options.directTag — 直连 |  |  | 未核对 |  |  |  |
-| 2350 | `client-routes.test.mjs:47` | test | assert bypass result — sw match mac outbound 直连 sources [], tv ip /32 |  |  | 未核对 |  |  |  |
-| 2351 | `client-routes.test.mjs:53` | test | 终端按 IP / 按 MAC 二选一;来源条件分 source_ip_cidr / source_mac_address — clientMatch and source match |  |  | 未核对 |  |  |  |
-| 2352 | `client-routes.test.mjs:54` | import | clientMatch, clientSourceMatch, bypassSources, admitSources — dynamic import |  |  | 未核对 |  |  |  |
-| 2353 | `client-routes.test.mjs:55` | test | assert legacy bypass → mac — macs present |  |  | 未核对 |  |  |  |
-| 2354 | `client-routes.test.mjs:56` | test | assert legacy admit → mac — macs present |  |  | 未核对 |  |  |  |
-| 2355 | `client-routes.test.mjs:57` | test | assert bypass ip only — ip |  |  | 未核对 |  |  |  |
-| 2356 | `client-routes.test.mjs:58` | test | assert explicit match ip wins — ip even with macs |  |  | 未核对 |  |  |  |
-| 2357 | `client-routes.test.mjs:59` | field | tvMac, pcIp — normalizeClientRoutes match mac / match ip |  |  | 未核对 |  |  |  |
-| 2358 | `client-routes.test.mjs:63` | test | assert clientSourceMatch mac — {source_mac_address:[aa:bb:cc:00:00:01]} |  |  | 未核对 |  |  |  |
-| 2359 | `client-routes.test.mjs:64` | test | assert clientSourceMatch ip — {source_ip_cidr:[10.0.0.20/32]} |  |  | 未核对 |  |  |  |
-| 2360 | `client-routes.test.mjs:65` | test | assert bypass outbound direct — 直连 |  |  | 未核对 |  |  |  |
-| 2361 | `client-routes.test.mjs:66` | constant | list — b1/b2 bypass, a1/a2 admit, a3 disabled admit |  |  | 未核对 |  |  |  |
-| 2362 | `client-routes.test.mjs:73` | test | assert bypassSources — ips two, macs one |  |  | 未核对 |  |  |  |
-| 2363 | `client-routes.test.mjs:74` | test | assert admitSources — ips one, macs one (disabled excluded) |  |  | 未核对 |  |  |  |
-| 2364 | `client-routes.test.mjs:77` | test | 哪些终端的解析由内核按终端答 — bypass both modes; direct only dnsmasq+first-packet bypass |  |  | 未核对 |  |  |  |
-| 2365 | `client-routes.test.mjs:78` | field | list — normalize direct 192.168.3.18, bypass mac, proxy 192.168.3.40 |  |  | 未核对 |  |  |  |
-| 2366 | `client-routes.test.mjs:83` | field | direct, bypass, proxy — destructure list |  |  | 未核对 |  |  |  |
-| 2367 | `client-routes.test.mjs:84` | test | assert isDirectClientRoute direct — true |  |  | 未核对 |  |  |  |
-| 2368 | `client-routes.test.mjs:85` | test | assert isDirectClientRoute bypass — false (entry marked, not first-packet) |  |  | 未核对 |  |  |  |
-| 2369 | `client-routes.test.mjs:86` | test | assert isDirectClientRoute proxy — false |  |  | 未核对 |  |  |  |
-| 2370 | `client-routes.test.mjs:87` | constant | on — {dnsMode:dnsmasq, autoRedirect:true, directBypass:true, splitDns:true, directTag:直连, blockTag:拒绝} |  |  | 未核对 |  |  |  |
-| 2371 | `client-routes.test.mjs:89` | test | assert dnsmasq all true — [true,true,true] |  |  | 未核对 |  |  |  |
-| 2372 | `client-routes.test.mjs:90` | test | assert hijack — [false,true,false] |  |  | 未核对 |  |  |  |
-| 2373 | `client-routes.test.mjs:91` | test | assert directBypass false — [false,true,true] |  |  | 未核对 |  |  |  |
-| 2374 | `client-routes.test.mjs:92` | test | assert reject terminal — false (answered by domain rules) |  |  | 未核对 |  |  |  |
-| 2375 | `client-routes.test.mjs:93` | test | assert autoRedirect false — all false |  |  | 未核对 |  |  |  |
-| 2376 | `client-routes.test.mjs:94` | test | assert splitDns false — all false |  |  | 未核对 |  |  |  |
-| 2377 | `client-routes.test.mjs:95` | test | assert dnsMode off — all false |  |  | 未核对 |  |  |  |
-| 2378 | `client-routes.test.mjs:97` | test | assert terminalDnsLocalOnly — [false,true,false] |  |  | 未核对 |  |  |  |
-| 2379 | `client-routes.test.mjs:98` | test | assert terminalDnsSources dnsmasq — ips direct+proxy, localMacs bypass mac |  |  | 未核对 |  |  |  |
-| 2380 | `client-routes.test.mjs:99` | test | assert terminalDnsSources hijack — only localMacs |  |  | 未核对 |  |  |  |
-| 2381 | `client-routes.test.mjs:102` | test | 只让这些终端进内核:名单里有按 IP 的才转名单外终端查询 — admitDnsDirect branches |  |  | 未核对 |  |  |  |
-| 2382 | `client-routes.test.mjs:103` | constant | ipList — [{sources:192.168.2.10, admit, match ip}] |  |  | 未核对 |  |  |  |
-| 2383 | `client-routes.test.mjs:104` | constant | macList — [{macs:aa:bb.., admit, match mac}] |  |  | 未核对 |  |  |  |
-| 2384 | `client-routes.test.mjs:105` | constant | on — {dnsMode:dnsmasq, autoRedirect:true, splitDns:true} |  |  | 未核对 |  |  |  |
-| 2385 | `client-routes.test.mjs:106` | test | assert ipList dnsmasq true — true |  |  | 未核对 |  |  |  |
-| 2386 | `client-routes.test.mjs:107` | test | assert ipList hijack true — true |  |  | 未核对 |  |  |  |
-| 2387 | `client-routes.test.mjs:108` | test | assert macList false — no IP admits → tun native include |  |  | 未核对 |  |  |  |
-| 2388 | `client-routes.test.mjs:109` | test | assert autoRedirect false — false |  |  | 未核对 |  |  |  |
-| 2389 | `client-routes.test.mjs:110` | test | assert splitDns false — false |  |  | 未核对 |  |  |  |
-| 2390 | `client-routes.test.mjs:111` | test | assert dnsMode off — false |  |  | 未核对 |  |  |  |
-| 2391 | `client-routes.test.mjs:112` | test | assert empty list — false |  |  | 未核对 |  |  |  |
-| 2392 | `client-routes.test.mjs:115` | test | guardTerminalRules:带来源条件的规则挂入站不是共享网络 — plain→logical split, logical append, others untouched |  |  | 未核对 |  |  |  |
-| 2393 | `client-routes.test.mjs:116` | constant | rules — plain ip rule, mac+dns rule, logical ip_version reject, plain domain rule, logical rule_set rule |  |  | 未核对 |  |  |  |
-| 2394 | `client-routes.test.mjs:123` | test | assert no share tags identity — guardTerminalRules(rules,[]) === rules |  |  | 未核对 |  |  |  |
-| 2395 | `client-routes.test.mjs:124` | field | out — guardTerminalRules(rules, ['share-home','share-lan']) |  |  | 未核对 |  |  |  |
-| 2396 | `client-routes.test.mjs:125` | constant | guard — {inbound:[share-home,share-lan], invert:true} |  |  | 未核对 |  |  |  |
-| 2397 | `client-routes.test.mjs:126` | test | assert plain ip wrapped — logical and with cond + guard, outbound in tail |  |  | 未核对 |  |  |  |
-| 2398 | `client-routes.test.mjs:127` | test | assert split conditions — mac+domain_suffix in one cond, server in tail |  |  | 未核对 |  |  |  |
-| 2399 | `client-routes.test.mjs:128` | test | assert logical appended — guard as last sub-rule |  |  | 未核对 |  |  |  |
-| 2400 | `client-routes.test.mjs:129` | test | assert action preserved — reject |  |  | 未核对 |  |  |  |
-| 2401 | `client-routes.test.mjs:130` | test | assert domain rule untouched — out[3] === rules[3] |  |  | 未核对 |  |  |  |
-| 2402 | `client-routes.test.mjs:131` | test | assert logical non-source untouched — out[4] === rules[4] |  |  | 未核对 |  |  |  |
-| 2403 | `client-routes.test.mjs:132` | test | assert isNotShareInbound — guard recognized |  |  | 未核对 |  |  |  |
-| 2404 | `client-routes.test.mjs:133` | test | assert other inbound invert — dns-in invert false |  |  | 未核对 |  |  |  |
-| 2405 | `client-routes.test.mjs:135` | branch | out.forEach — withoutShareGuard(r) deepEqual original for every rule |  |  | 未核对 |  |  |  |
-| 2406 | `client-routes.test.mjs:136` | test | assert flattenFlipRule — flattenFlipRule(out[0],{}) equals rules[0] |  |  | 未核对 |  |  |  |
-| 2407 | `client-routes.test.mjs:139` | test | stripShareGuardText:去掉规则原文里的共享网络条件 — single and multi inbound forms |  |  | 未核对 |  |  |  |
-| 2408 | `client-routes.test.mjs:141` | test | assert single inbound strip — !(inbound=share-lan) removed, route(直连) kept |  |  | 未核对 |  |  |  |
-| 2409 | `client-routes.test.mjs:142` | test | assert multi inbound strip — !(inbound=[share-home share-lan]) removed |  |  | 未核对 |  |  |  |
-| 2410 | `client-routes.test.mjs:143` | test | assert other inbound untouched — dns-in clause kept |  |  | 未核对 |  |  |  |
-| 2411 | `client-routes.test.mjs:144` | test | assert empty text — '' → '' |  |  | 未核对 |  |  |  |
+| 2318 | `client-routes.test.mjs:1` | import | assert — node:assert/strict | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2319 | `client-routes.test.mjs:2` | import | test — node:test | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2320 | `client-routes.test.mjs:3` | import | admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard — from ./client-routes.mjs | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2321 | `client-routes.test.mjs:4` | import | flattenFlipRule — from ./flip.mjs | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2322 | `client-routes.test.mjs:6` | test | normalizeCidr:裸 IPv4/IPv6 补前缀,网段原样,非法返回空 — canonicalization | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2323 | `client-routes.test.mjs:7` | test | assert bare v4 — 10.0.0.209 → /32 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2324 | `client-routes.test.mjs:8` | test | assert trimmed cidr — ' 10.0.0.0/24 ' → 10.0.0.0/24 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2325 | `client-routes.test.mjs:9` | test | assert bare v6 — fd00::1 → /128 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2326 | `client-routes.test.mjs:10` | test | assert v6 cidr — fd00::/64 unchanged | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2327 | `client-routes.test.mjs:11` | branch | for bad values — '' 10.0.0.256 /33 abc double slash fd00::/129 all '' | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2328 | `client-routes.test.mjs:12` | test | assert isIpOrCidr — 192.168.1.5 true, 192.168.1 false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2329 | `client-routes.test.mjs:15` | test | normalizeClientRoutes:停用的、来源全非法的、没出口的都丢掉 — filtering | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2330 | `client-routes.test.mjs:16` | constant | list — a valid ip, b disabled, c all-bad sources, d empty outbound | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2331 | `client-routes.test.mjs:22` | test | assert normalized list — only a with /32 + /24 sources | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2332 | `client-routes.test.mjs:23` | test | assert null input — [] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2333 | `client-routes.test.mjs:26` | test | IPv6 校验交给 node:net（审核 B6） — too few groups, >ffff, >8 groups, zone id, v4-mapped accepted | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2334 | `client-routes.test.mjs:27` | branch | for bad list — 1:2:3, 12345::1, 9-group, fe80::1%eth0, :::1, /129, 256.1.1.1 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2335 | `client-routes.test.mjs:28` | test | assert normalizeCidr bad — empty string | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2336 | `client-routes.test.mjs:29` | test | assert isIpOrCidr bad — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2337 | `client-routes.test.mjs:31` | test | assert v6 bare — 2001:db8::10/128 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2338 | `client-routes.test.mjs:32` | test | assert v6 cidr — 2001:db8:1234::/48 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2339 | `client-routes.test.mjs:33` | test | assert v4-mapped — ::ffff:192.168.1.1/128 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2340 | `client-routes.test.mjs:36` | test | 不进内核（bypass）:MAC 归一、去重、丢掉非法;出站写成内置直连 tag — legacy bypass by MAC | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2341 | `client-routes.test.mjs:37` | import | normalizeClientRoutes, normalizeMac, isMac — dynamic import ./client-routes.mjs | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2342 | `client-routes.test.mjs:38` | test | assert mac normalize — AA-BB-.. → aa:bb:.. | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2343 | `client-routes.test.mjs:39` | test | assert short mac — '' | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2344 | `client-routes.test.mjs:40` | test | assert isMac — true | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2345 | `client-routes.test.mjs:41` | field | out — normalizeClientRoutes([sw bypass+mixed mac, tv ip, x bad mac], {directTag:直连}) | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2346 | `client-routes.test.mjs:42` | field | route sw — bypass true macs incl duplicates and bad | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2347 | `client-routes.test.mjs:43` | field | route tv — sources 10.0.0.8 outbound 香港-自动 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2348 | `client-routes.test.mjs:44` | field | route x — bypass with only invalid mac | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2349 | `client-routes.test.mjs:45` | field | options.directTag — 直连 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2350 | `client-routes.test.mjs:47` | test | assert bypass result — sw match mac outbound 直连 sources [], tv ip /32 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2351 | `client-routes.test.mjs:53` | test | 终端按 IP / 按 MAC 二选一;来源条件分 source_ip_cidr / source_mac_address — clientMatch and source match | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2352 | `client-routes.test.mjs:54` | import | clientMatch, clientSourceMatch, bypassSources, admitSources — dynamic import | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2353 | `client-routes.test.mjs:55` | test | assert legacy bypass → mac — macs present | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2354 | `client-routes.test.mjs:56` | test | assert legacy admit → mac — macs present | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2355 | `client-routes.test.mjs:57` | test | assert bypass ip only — ip | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2356 | `client-routes.test.mjs:58` | test | assert explicit match ip wins — ip even with macs | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2357 | `client-routes.test.mjs:59` | field | tvMac, pcIp — normalizeClientRoutes match mac / match ip | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2358 | `client-routes.test.mjs:63` | test | assert clientSourceMatch mac — {source_mac_address:[aa:bb:cc:00:00:01]} | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2359 | `client-routes.test.mjs:64` | test | assert clientSourceMatch ip — {source_ip_cidr:[10.0.0.20/32]} | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2360 | `client-routes.test.mjs:65` | test | assert bypass outbound direct — 直连 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2361 | `client-routes.test.mjs:66` | constant | list — b1/b2 bypass, a1/a2 admit, a3 disabled admit | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2362 | `client-routes.test.mjs:73` | test | assert bypassSources — ips two, macs one | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2363 | `client-routes.test.mjs:74` | test | assert admitSources — ips one, macs one (disabled excluded) | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2364 | `client-routes.test.mjs:77` | test | 哪些终端的解析由内核按终端答 — bypass both modes; direct only dnsmasq+first-packet bypass | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2365 | `client-routes.test.mjs:78` | field | list — normalize direct 192.168.3.18, bypass mac, proxy 192.168.3.40 | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2366 | `client-routes.test.mjs:83` | field | direct, bypass, proxy — destructure list | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2367 | `client-routes.test.mjs:84` | test | assert isDirectClientRoute direct — true | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2368 | `client-routes.test.mjs:85` | test | assert isDirectClientRoute bypass — false (entry marked, not first-packet) | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2369 | `client-routes.test.mjs:86` | test | assert isDirectClientRoute proxy — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2370 | `client-routes.test.mjs:87` | constant | on — {dnsMode:dnsmasq, autoRedirect:true, directBypass:true, splitDns:true, directTag:直连, blockTag:拒绝} | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2371 | `client-routes.test.mjs:89` | test | assert dnsmasq all true — [true,true,true] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2372 | `client-routes.test.mjs:90` | test | assert hijack — [false,true,false] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2373 | `client-routes.test.mjs:91` | test | assert directBypass false — [false,true,true] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2374 | `client-routes.test.mjs:92` | test | assert reject terminal — false (answered by domain rules) | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2375 | `client-routes.test.mjs:93` | test | assert autoRedirect false — all false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2376 | `client-routes.test.mjs:94` | test | assert splitDns false — all false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2377 | `client-routes.test.mjs:95` | test | assert dnsMode off — all false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2378 | `client-routes.test.mjs:97` | test | assert terminalDnsLocalOnly — [false,true,false] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2379 | `client-routes.test.mjs:98` | test | assert terminalDnsSources dnsmasq — ips direct+proxy, localMacs bypass mac | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2380 | `client-routes.test.mjs:99` | test | assert terminalDnsSources hijack — only localMacs | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2381 | `client-routes.test.mjs:102` | test | 只让这些终端进内核:名单里有按 IP 的才转名单外终端查询 — admitDnsDirect branches | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2382 | `client-routes.test.mjs:103` | constant | ipList — [{sources:192.168.2.10, admit, match ip}] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2383 | `client-routes.test.mjs:104` | constant | macList — [{macs:aa:bb.., admit, match mac}] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2384 | `client-routes.test.mjs:105` | constant | on — {dnsMode:dnsmasq, autoRedirect:true, splitDns:true} | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2385 | `client-routes.test.mjs:106` | test | assert ipList dnsmasq true — true | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2386 | `client-routes.test.mjs:107` | test | assert ipList hijack true — true | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2387 | `client-routes.test.mjs:108` | test | assert macList false — no IP admits → tun native include | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2388 | `client-routes.test.mjs:109` | test | assert autoRedirect false — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2389 | `client-routes.test.mjs:110` | test | assert splitDns false — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2390 | `client-routes.test.mjs:111` | test | assert dnsMode off — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2391 | `client-routes.test.mjs:112` | test | assert empty list — false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2392 | `client-routes.test.mjs:115` | test | guardTerminalRules:带来源条件的规则挂入站不是共享网络 — plain→logical split, logical append, others untouched | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2393 | `client-routes.test.mjs:116` | constant | rules — plain ip rule, mac+dns rule, logical ip_version reject, plain domain rule, logical rule_set rule | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2394 | `client-routes.test.mjs:123` | test | assert no share tags identity — guardTerminalRules(rules,[]) === rules | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2395 | `client-routes.test.mjs:124` | field | out — guardTerminalRules(rules, ['share-home','share-lan']) | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2396 | `client-routes.test.mjs:125` | constant | guard — {inbound:[share-home,share-lan], invert:true} | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2397 | `client-routes.test.mjs:126` | test | assert plain ip wrapped — logical and with cond + guard, outbound in tail | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2398 | `client-routes.test.mjs:127` | test | assert split conditions — mac+domain_suffix in one cond, server in tail | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2399 | `client-routes.test.mjs:128` | test | assert logical appended — guard as last sub-rule | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2400 | `client-routes.test.mjs:129` | test | assert action preserved — reject | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2401 | `client-routes.test.mjs:130` | test | assert domain rule untouched — out[3] === rules[3] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2402 | `client-routes.test.mjs:131` | test | assert logical non-source untouched — out[4] === rules[4] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2403 | `client-routes.test.mjs:132` | test | assert isNotShareInbound — guard recognized | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2404 | `client-routes.test.mjs:133` | test | assert other inbound invert — dns-in invert false | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2405 | `client-routes.test.mjs:135` | branch | out.forEach — withoutShareGuard(r) deepEqual original for every rule | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2406 | `client-routes.test.mjs:136` | test | assert flattenFlipRule — flattenFlipRule(out[0],{}) equals rules[0] | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2407 | `client-routes.test.mjs:139` | test | stripShareGuardText:去掉规则原文里的共享网络条件 — single and multi inbound forms | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2408 | `client-routes.test.mjs:141` | test | assert single inbound strip — !(inbound=share-lan) removed, route(直连) kept | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2409 | `client-routes.test.mjs:142` | test | assert multi inbound strip — !(inbound=[share-home share-lan]) removed | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2410 | `client-routes.test.mjs:143` | test | assert other inbound untouched — dns-in clause kept | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
+| 2411 | `client-routes.test.mjs:144` | test | assert empty text — '' → '' | core/internal/clientroutes/*_test.go | 归一化/守卫/DNS 来源期望相同 | 一致 | clientroutes 测试 | 行为测试 |  |
 | 2412 | `codec.mjs:1` | constant | BASE64_CHARS — regex ^[A-Za-z0-9+/_-]*={0,2}$ (std and url-safe alphabet) | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
 | 2413 | `codec.mjs:3` | export | isProbablyBase64 — (text) → boolean heuristic for base64 payload | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
 | 2414 | `codec.mjs:4` | branch | if typeof !== 'string' — return false | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |

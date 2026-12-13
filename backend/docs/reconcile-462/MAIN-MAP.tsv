@@ -2316,100 +2316,100 @@ client-routes.mjs	211	if rest.length===1 && non-logical	backend/internal/routete
 client-routes.mjs	212	return	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
 client-routes.mjs	216	SHARE_GUARD_TEXT	backend/internal/routetest/nodomain.go:21-29	一致（Go 路由展示侧）
 client-routes.mjs	217	stripShareGuardText	backend/internal/routetest/nodomain.go:21-29	一致（Go 路由展示侧）
-client-routes.test.mjs	1	assert		未定位
-client-routes.test.mjs	2	test		未定位
-client-routes.test.mjs	3	admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard		未定位
-client-routes.test.mjs	4	flattenFlipRule	backend/internal/routedecide/decide.go:272	已定位
-client-routes.test.mjs	6	normalizeCidr:裸 IPv4/IPv6 补前缀,网段原样,非法返回空		未定位
-client-routes.test.mjs	7	assert bare v4		未定位
-client-routes.test.mjs	8	assert trimmed cidr		未定位
-client-routes.test.mjs	9	assert bare v6		未定位
-client-routes.test.mjs	10	assert v6 cidr		未定位
-client-routes.test.mjs	11	for bad values		未定位
-client-routes.test.mjs	12	assert isIpOrCidr		未定位
-client-routes.test.mjs	15	normalizeClientRoutes:停用的、来源全非法的、没出口的都丢掉		未定位
-client-routes.test.mjs	16	list	backend/internal/clientapp/devices.go:189	已定位
-client-routes.test.mjs	22	assert normalized list		未定位
-client-routes.test.mjs	23	assert null input		未定位
-client-routes.test.mjs	26	IPv6 校验交给 node:net（审核 B6）		未定位
-client-routes.test.mjs	27	for bad list		未定位
-client-routes.test.mjs	28	assert normalizeCidr bad		未定位
-client-routes.test.mjs	29	assert isIpOrCidr bad		未定位
-client-routes.test.mjs	31	assert v6 bare		未定位
-client-routes.test.mjs	32	assert v6 cidr		未定位
-client-routes.test.mjs	33	assert v4-mapped		未定位
-client-routes.test.mjs	36	不进内核（bypass）:MAC 归一、去重、丢掉非法;出站写成内置直连 tag		未定位
-client-routes.test.mjs	37	normalizeClientRoutes, normalizeMac, isMac		未定位
-client-routes.test.mjs	38	assert mac normalize		未定位
-client-routes.test.mjs	39	assert short mac		未定位
-client-routes.test.mjs	40	assert isMac		未定位
-client-routes.test.mjs	41	out	backend/cmd/openbox-backend/main.go:597	已定位
-client-routes.test.mjs	42	route sw	backend/internal/clientbuild/clientbuild.go:182	已定位
-client-routes.test.mjs	43	route tv	backend/internal/clientbuild/clientbuild.go:182	已定位
-client-routes.test.mjs	44	route x	backend/internal/clientbuild/clientbuild.go:182	已定位
-client-routes.test.mjs	45	options.directTag	backend/internal/dnsplan/regex.go:246	已定位
-client-routes.test.mjs	47	assert bypass result		未定位
-client-routes.test.mjs	53	终端按 IP / 按 MAC 二选一;来源条件分 source_ip_cidr / source_mac_address		未定位
-client-routes.test.mjs	54	clientMatch, clientSourceMatch, bypassSources, admitSources		未定位
-client-routes.test.mjs	55	assert legacy bypass → mac		未定位
-client-routes.test.mjs	56	assert legacy admit → mac		未定位
-client-routes.test.mjs	57	assert bypass ip only		未定位
-client-routes.test.mjs	58	assert explicit match ip wins		未定位
-client-routes.test.mjs	59	tvMac, pcIp		未定位
-client-routes.test.mjs	63	assert clientSourceMatch mac		未定位
-client-routes.test.mjs	64	assert clientSourceMatch ip		未定位
-client-routes.test.mjs	65	assert bypass outbound direct		未定位
-client-routes.test.mjs	66	list	backend/internal/clientapp/devices.go:189	已定位
-client-routes.test.mjs	73	assert bypassSources		未定位
-client-routes.test.mjs	74	assert admitSources		未定位
-client-routes.test.mjs	77	哪些终端的解析由内核按终端答		未定位
-client-routes.test.mjs	78	list	backend/internal/clientapp/devices.go:189	已定位
-client-routes.test.mjs	83	direct, bypass, proxy	backend/cmd/openbox-backend/main.go:2214	已定位
-client-routes.test.mjs	84	assert isDirectClientRoute direct		未定位
-client-routes.test.mjs	85	assert isDirectClientRoute bypass		未定位
-client-routes.test.mjs	86	assert isDirectClientRoute proxy		未定位
-client-routes.test.mjs	87	on	backend/internal/contentfilter/service.go:188	已定位
-client-routes.test.mjs	89	assert dnsmasq all true		未定位
-client-routes.test.mjs	90	assert hijack		未定位
-client-routes.test.mjs	91	assert directBypass false		未定位
-client-routes.test.mjs	92	assert reject terminal		未定位
-client-routes.test.mjs	93	assert autoRedirect false		未定位
-client-routes.test.mjs	94	assert splitDns false		未定位
-client-routes.test.mjs	95	assert dnsMode off		未定位
-client-routes.test.mjs	97	assert terminalDnsLocalOnly		未定位
-client-routes.test.mjs	98	assert terminalDnsSources dnsmasq		未定位
-client-routes.test.mjs	99	assert terminalDnsSources hijack		未定位
-client-routes.test.mjs	102	只让这些终端进内核:名单里有按 IP 的才转名单外终端查询		未定位
-client-routes.test.mjs	103	ipList		未定位
-client-routes.test.mjs	104	macList		未定位
-client-routes.test.mjs	105	on	backend/internal/contentfilter/service.go:188	已定位
-client-routes.test.mjs	106	assert ipList dnsmasq true		未定位
-client-routes.test.mjs	107	assert ipList hijack true		未定位
-client-routes.test.mjs	108	assert macList false		未定位
-client-routes.test.mjs	109	assert autoRedirect false		未定位
-client-routes.test.mjs	110	assert splitDns false		未定位
-client-routes.test.mjs	111	assert dnsMode off		未定位
-client-routes.test.mjs	112	assert empty list		未定位
-client-routes.test.mjs	115	guardTerminalRules:带来源条件的规则挂入站不是共享网络		未定位
-client-routes.test.mjs	116	rules	backend/internal/clientapp/app_public.go:226	已定位
-client-routes.test.mjs	123	assert no share tags identity		未定位
-client-routes.test.mjs	124	out	backend/cmd/openbox-backend/main.go:597	已定位
-client-routes.test.mjs	125	guard	backend/internal/system/dnstakeover.go:935	已定位
-client-routes.test.mjs	126	assert plain ip wrapped		未定位
-client-routes.test.mjs	127	assert split conditions		未定位
-client-routes.test.mjs	128	assert logical appended		未定位
-client-routes.test.mjs	129	assert action preserved		未定位
-client-routes.test.mjs	130	assert domain rule untouched		未定位
-client-routes.test.mjs	131	assert logical non-source untouched		未定位
-client-routes.test.mjs	132	assert isNotShareInbound		未定位
-client-routes.test.mjs	133	assert other inbound invert		未定位
-client-routes.test.mjs	135	out.forEach	backend/cmd/openbox-backend/main.go:597	已定位
-client-routes.test.mjs	136	assert flattenFlipRule		未定位
-client-routes.test.mjs	139	stripShareGuardText:去掉规则原文里的共享网络条件		未定位
-client-routes.test.mjs	141	assert single inbound strip		未定位
-client-routes.test.mjs	142	assert multi inbound strip		未定位
-client-routes.test.mjs	143	assert other inbound untouched		未定位
-client-routes.test.mjs	144	assert empty text		未定位
+client-routes.test.mjs	1	assert	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	2	test	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	3	admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	4	flattenFlipRule	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	6	normalizeCidr:裸 IPv4/IPv6 补前缀,网段原样,非法返回空	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	7	assert bare v4	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	8	assert trimmed cidr	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	9	assert bare v6	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	10	assert v6 cidr	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	11	for bad values	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	12	assert isIpOrCidr	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	15	normalizeClientRoutes:停用的、来源全非法的、没出口的都丢掉	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	16	list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	22	assert normalized list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	23	assert null input	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	26	IPv6 校验交给 node:net（审核 B6）	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	27	for bad list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	28	assert normalizeCidr bad	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	29	assert isIpOrCidr bad	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	31	assert v6 bare	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	32	assert v6 cidr	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	33	assert v4-mapped	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	36	不进内核（bypass）:MAC 归一、去重、丢掉非法;出站写成内置直连 tag	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	37	normalizeClientRoutes, normalizeMac, isMac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	38	assert mac normalize	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	39	assert short mac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	40	assert isMac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	41	out	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	42	route sw	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	43	route tv	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	44	route x	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	45	options.directTag	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	47	assert bypass result	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	53	终端按 IP / 按 MAC 二选一;来源条件分 source_ip_cidr / source_mac_address	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	54	clientMatch, clientSourceMatch, bypassSources, admitSources	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	55	assert legacy bypass → mac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	56	assert legacy admit → mac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	57	assert bypass ip only	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	58	assert explicit match ip wins	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	59	tvMac, pcIp	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	63	assert clientSourceMatch mac	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	64	assert clientSourceMatch ip	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	65	assert bypass outbound direct	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	66	list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	73	assert bypassSources	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	74	assert admitSources	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	77	哪些终端的解析由内核按终端答	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	78	list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	83	direct, bypass, proxy	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	84	assert isDirectClientRoute direct	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	85	assert isDirectClientRoute bypass	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	86	assert isDirectClientRoute proxy	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	87	on	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	89	assert dnsmasq all true	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	90	assert hijack	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	91	assert directBypass false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	92	assert reject terminal	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	93	assert autoRedirect false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	94	assert splitDns false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	95	assert dnsMode off	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	97	assert terminalDnsLocalOnly	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	98	assert terminalDnsSources dnsmasq	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	99	assert terminalDnsSources hijack	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	102	只让这些终端进内核:名单里有按 IP 的才转名单外终端查询	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	103	ipList	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	104	macList	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	105	on	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	106	assert ipList dnsmasq true	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	107	assert ipList hijack true	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	108	assert macList false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	109	assert autoRedirect false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	110	assert splitDns false	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	111	assert dnsMode off	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	112	assert empty list	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	115	guardTerminalRules:带来源条件的规则挂入站不是共享网络	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	116	rules	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	123	assert no share tags identity	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	124	out	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	125	guard	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	126	assert plain ip wrapped	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	127	assert split conditions	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	128	assert logical appended	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	129	assert action preserved	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	130	assert domain rule untouched	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	131	assert logical non-source untouched	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	132	assert isNotShareInbound	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	133	assert other inbound invert	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	135	out.forEach	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	136	assert flattenFlipRule	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	139	stripShareGuardText:去掉规则原文里的共享网络条件	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	141	assert single inbound strip	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	142	assert multi inbound strip	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	143	assert other inbound untouched	core/internal/clientroutes/*_test.go	一致
+client-routes.test.mjs	144	assert empty text	core/internal/clientroutes/*_test.go	一致
 codec.mjs	1	BASE64_CHARS	backend/internal/sub/parse.go:63-90	一致
 codec.mjs	3	isProbablyBase64	backend/internal/sub/parse.go:63-90	一致
 codec.mjs	4	if typeof !== 'string'	backend/internal/sub/parse.go:63-90	一致

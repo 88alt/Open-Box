@@ -1,0 +1,95 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+client-routes.test.mjs	1	import	assert	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	2	import	test	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	3	import	admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	4	import	flattenFlipRule	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	6	test	normalizeCidr:裸 IPv4/IPv6 补前缀,网段原样,非法返回空	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	7	test	assert bare v4	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	8	test	assert trimmed cidr	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	9	test	assert bare v6	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	10	test	assert v6 cidr	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	11	branch	for bad values	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	12	test	assert isIpOrCidr	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	15	test	normalizeClientRoutes:停用的、来源全非法的、没出口的都丢掉	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	16	constant	list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	22	test	assert normalized list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	23	test	assert null input	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	26	test	IPv6 校验交给 node:net（审核 B6）	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	27	branch	for bad list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	28	test	assert normalizeCidr bad	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	29	test	assert isIpOrCidr bad	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	31	test	assert v6 bare	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	32	test	assert v6 cidr	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	33	test	assert v4-mapped	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	36	test	不进内核（bypass）:MAC 归一、去重、丢掉非法;出站写成内置直连 tag	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	37	import	normalizeClientRoutes, normalizeMac, isMac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	38	test	assert mac normalize	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	39	test	assert short mac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	40	test	assert isMac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	41	field	out	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	42	field	route sw	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	43	field	route tv	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	44	field	route x	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	45	field	options.directTag	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	47	test	assert bypass result	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	53	test	终端按 IP / 按 MAC 二选一;来源条件分 source_ip_cidr / source_mac_address	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	54	import	clientMatch, clientSourceMatch, bypassSources, admitSources	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	55	test	assert legacy bypass → mac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	56	test	assert legacy admit → mac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	57	test	assert bypass ip only	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	58	test	assert explicit match ip wins	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	59	field	tvMac, pcIp	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	63	test	assert clientSourceMatch mac	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	64	test	assert clientSourceMatch ip	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	65	test	assert bypass outbound direct	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	66	constant	list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	73	test	assert bypassSources	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	74	test	assert admitSources	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	77	test	哪些终端的解析由内核按终端答	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	78	field	list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	83	field	direct, bypass, proxy	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	84	test	assert isDirectClientRoute direct	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	85	test	assert isDirectClientRoute bypass	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	86	test	assert isDirectClientRoute proxy	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	87	constant	on	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	89	test	assert dnsmasq all true	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	90	test	assert hijack	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	91	test	assert directBypass false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	92	test	assert reject terminal	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	93	test	assert autoRedirect false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	94	test	assert splitDns false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	95	test	assert dnsMode off	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	97	test	assert terminalDnsLocalOnly	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	98	test	assert terminalDnsSources dnsmasq	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	99	test	assert terminalDnsSources hijack	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	102	test	只让这些终端进内核:名单里有按 IP 的才转名单外终端查询	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	103	constant	ipList	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	104	constant	macList	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	105	constant	on	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	106	test	assert ipList dnsmasq true	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	107	test	assert ipList hijack true	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	108	test	assert macList false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	109	test	assert autoRedirect false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	110	test	assert splitDns false	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	111	test	assert dnsMode off	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	112	test	assert empty list	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	115	test	guardTerminalRules:带来源条件的规则挂入站不是共享网络	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	116	constant	rules	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	123	test	assert no share tags identity	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	124	field	out	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	125	constant	guard	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	126	test	assert plain ip wrapped	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	127	test	assert split conditions	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	128	test	assert logical appended	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	129	test	assert action preserved	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	130	test	assert domain rule untouched	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	131	test	assert logical non-source untouched	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	132	test	assert isNotShareInbound	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	133	test	assert other inbound invert	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	135	branch	out.forEach	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	136	test	assert flattenFlipRule	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	139	test	stripShareGuardText:去掉规则原文里的共享网络条件	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	141	test	assert single inbound strip	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	142	test	assert multi inbound strip	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	143	test	assert other inbound untouched	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
+client-routes.test.mjs	144	test	assert empty text	一致	core/internal/clientroutes/*_test.go	归一化/守卫/DNS 来源期望相同	clientroutes 测试	行为测试	
