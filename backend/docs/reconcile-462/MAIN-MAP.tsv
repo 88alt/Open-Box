@@ -3183,90 +3183,90 @@ emit-endpoint.test.mjs	4	createNode		未定位
 emit-endpoint.test.mjs	6	wireguard endpoint emit		未定位
 emit-endpoint.test.mjs	14	pre_shared_key 透传		未定位
 emit-endpoint.test.mjs	19	非 wireguard 抛错		未定位
-emit-outbound.mjs	1	node-fields.mjs 归一化函数	backend/internal/traffic/query.go:357	已定位
-emit-outbound.mjs	8	TRANSPORT_TYPES		未定位
-emit-outbound.mjs	10	hostList		未定位
-emit-outbound.mjs	11	null/undefined		未定位
-emit-outbound.mjs	12	拆分与 trim		未定位
-emit-outbound.mjs	13	空列表		未定位
-emit-outbound.mjs	15	headersWithoutHost		未定位
-emit-outbound.mjs	16	非对象		未定位
-emit-outbound.mjs	17	过滤 host		未定位
-emit-outbound.mjs	18	剩余为空		未定位
-emit-outbound.mjs	20	hostFromHeaders		未定位
-emit-outbound.mjs	22	buildTransport		未定位
-emit-outbound.mjs	23	无传输/tcp		未定位
-emit-outbound.mjs	24	switch(t.type)		未定位
-emit-outbound.mjs	25	ws 分支		未定位
-emit-outbound.mjs	29	early data 正则		未定位
-emit-outbound.mjs	30	匹配到 ed		未定位
-emit-outbound.mjs	33	early_data_header_name		未定位
-emit-outbound.mjs	35	path	backend/internal/contentfilter/rules_qx.go:220	已定位
-emit-outbound.mjs	36	headers		未定位
-emit-outbound.mjs	37	max_early_data 直传		未定位
-emit-outbound.mjs	38	early_data_header_name 直传		未定位
-emit-outbound.mjs	41	http 分支		未定位
-emit-outbound.mjs	43	host	backend/internal/dnsrewrite/server.go:319	已定位
-emit-outbound.mjs	45	path	backend/internal/contentfilter/rules_qx.go:220	已定位
-emit-outbound.mjs	46	method	backend/internal/nsprobe/nsprobe.go:257	已定位
-emit-outbound.mjs	47	headers		未定位
-emit-outbound.mjs	51	grpc 分支		未定位
-emit-outbound.mjs	54	service_name		未定位
-emit-outbound.mjs	55	去前导斜杠		未定位
-emit-outbound.mjs	58	httpupgrade 分支		未定位
-emit-outbound.mjs	60	单 host		未定位
-emit-outbound.mjs	61	host 规范化	backend/internal/dnsrewrite/server.go:319	已定位
-emit-outbound.mjs	62	path	backend/internal/contentfilter/rules_qx.go:220	已定位
-emit-outbound.mjs	63	headers		未定位
-emit-outbound.mjs	67	quic 分支		未定位
-emit-outbound.mjs	69	未知传输类型		未定位
-emit-outbound.mjs	90	buildTls		未定位
-emit-outbound.mjs	91	未启用 TLS		未定位
-emit-outbound.mjs	93	server_name		未定位
-emit-outbound.mjs	94	alpn		未定位
-emit-outbound.mjs	95	REALITY 分支		未定位
-emit-outbound.mjs	97	public_key		未定位
-emit-outbound.mjs	99	normalizeRealityShortId		未定位
-emit-outbound.mjs	100	short_id		未定位
-emit-outbound.mjs	102	reality utls 强制		未定位
-emit-outbound.mjs	103	fingerprint 兜底		未定位
-emit-outbound.mjs	107	非 QUIC 的 utls		未定位
-emit-outbound.mjs	110	insecure		未定位
-emit-outbound.mjs	114	base	backend/internal/kernelgen/kernelgen.go:332	已定位
-emit-outbound.mjs	115	withTransport		未定位
-emit-outbound.mjs	116	HTTP1_TRANSPORTS		未定位
-emit-outbound.mjs	118	withTls		未定位
-emit-outbound.mjs	123	QUIC		未定位
-emit-outbound.mjs	125	EMITTERS		未定位
-emit-outbound.mjs	126	EMITTERS.shadowsocks		未定位
-emit-outbound.mjs	128	plugin		未定位
-emit-outbound.mjs	130	plugin_opts		未定位
-emit-outbound.mjs	134	EMITTERS.vmess		未定位
-emit-outbound.mjs	135	EMITTERS.vless		未定位
-emit-outbound.mjs	138	normalizeVlessFlow		未定位
-emit-outbound.mjs	139	flow		未定位
-emit-outbound.mjs	142	EMITTERS.trojan		未定位
-emit-outbound.mjs	143	EMITTERS.anytls		未定位
-emit-outbound.mjs	144	EMITTERS.hysteria2		未定位
-emit-outbound.mjs	145	withTls(...QUIC)		未定位
-emit-outbound.mjs	146	obfs		未定位
-emit-outbound.mjs	148	normalizeHopPorts		未定位
-emit-outbound.mjs	149	server_ports		未定位
-emit-outbound.mjs	151	hop_interval		未定位
-emit-outbound.mjs	157	disable_chrome_parrot		未定位
-emit-outbound.mjs	162	EMITTERS.socks		未定位
-emit-outbound.mjs	164	version	backend/internal/kernelswitch/preflight.go:300	已定位
-emit-outbound.mjs	165	username		未定位
-emit-outbound.mjs	166	password		未定位
-emit-outbound.mjs	170	EMITTERS.http		未定位
-emit-outbound.mjs	176	EMITTERS.tuic		未定位
-emit-outbound.mjs	178	congestion_control		未定位
-emit-outbound.mjs	183	emitOutbound		未定位
-emit-outbound.mjs	184	wireguard		未定位
-emit-outbound.mjs	185	emitter 查找		未定位
-emit-outbound.mjs	186	无生成器		未定位
-emit-outbound.mjs	190	detour		未定位
-emit-outbound.mjs	191	out	backend/cmd/openbox-backend/main.go:597	已定位
+emit-outbound.mjs	1	node-fields.mjs 归一化函数	Go 包导入	一致（Go 移植）
+emit-outbound.mjs	8	TRANSPORT_TYPES	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	10	hostList	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	11	null/undefined	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	12	拆分与 trim	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	13	空列表	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	15	headersWithoutHost	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	16	非对象	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	17	过滤 host	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	18	剩余为空	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	20	hostFromHeaders	core/internal/emit/outbound.go:12-92	一致
+emit-outbound.mjs	22	buildTransport	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	23	无传输/tcp	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	24	switch(t.type)	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	25	ws 分支	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	29	early data 正则	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	30	匹配到 ed	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	33	early_data_header_name	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	35	path	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	36	headers	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	37	max_early_data 直传	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	38	early_data_header_name 直传	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	41	http 分支	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	43	host	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	45	path	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	46	method	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	47	headers	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	51	grpc 分支	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	54	service_name	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	55	去前导斜杠	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	58	httpupgrade 分支	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	60	单 host	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	61	host 规范化	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	62	path	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	63	headers	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	67	quic 分支	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	69	未知传输类型	core/internal/emit/outbound.go:93-177	一致
+emit-outbound.mjs	90	buildTls	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	91	未启用 TLS	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	93	server_name	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	94	alpn	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	95	REALITY 分支	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	97	public_key	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	99	normalizeRealityShortId	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	100	short_id	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	102	reality utls 强制	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	103	fingerprint 兜底	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	107	非 QUIC 的 utls	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	110	insecure	core/internal/emit/outbound.go:179-220	一致
+emit-outbound.mjs	114	base	core/internal/emit/outbound.go:222-254	一致
+emit-outbound.mjs	115	withTransport	core/internal/emit/outbound.go:222-254	一致
+emit-outbound.mjs	116	HTTP1_TRANSPORTS	core/internal/emit/outbound.go:222-254	一致
+emit-outbound.mjs	118	withTls	core/internal/emit/outbound.go:222-254	一致
+emit-outbound.mjs	123	QUIC	core/internal/emit/outbound.go:222-254	一致
+emit-outbound.mjs	125	EMITTERS	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	126	EMITTERS.shadowsocks	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	128	plugin	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	130	plugin_opts	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	134	EMITTERS.vmess	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	135	EMITTERS.vless	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	138	normalizeVlessFlow	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	139	flow	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	142	EMITTERS.trojan	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	143	EMITTERS.anytls	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	144	EMITTERS.hysteria2	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	145	withTls(...QUIC)	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	146	obfs	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	148	normalizeHopPorts	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	149	server_ports	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	151	hop_interval	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	157	disable_chrome_parrot	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	162	EMITTERS.socks	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	164	version	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	165	username	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	166	password	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	170	EMITTERS.http	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	176	EMITTERS.tuic	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	178	congestion_control	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	183	emitOutbound	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	184	wireguard	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	185	emitter 查找	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	186	无生成器	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	190	detour	core/internal/emit/outbound.go:256-360	一致
+emit-outbound.mjs	191	out	core/internal/emit/outbound.go:256-360	一致
 emit-outbound.test.mjs	1	assert		未定位
 emit-outbound.test.mjs	2	test		未定位
 emit-outbound.test.mjs	3	emitOutbound		未定位

@@ -1,0 +1,85 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+emit-outbound.mjs	1	import	node-fields.mjs 归一化函数	一致（Go 移植）	Go 包导入	Go 编译期导入	emit/outbound 对照	读代码	
+emit-outbound.mjs	8	export	TRANSPORT_TYPES	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	10	function	hostList	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	11	branch	null/undefined	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	12	branch	拆分与 trim	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	13	default	空列表	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	15	function	headersWithoutHost	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	16	branch	非对象	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	17	branch	过滤 host	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	18	default	剩余为空	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	20	function	hostFromHeaders	一致	core/internal/emit/outbound.go:12-92	传输类型/headers/host	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	22	export	buildTransport	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	23	branch	无传输/tcp	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	24	branch	switch(t.type)	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	25	branch	ws 分支	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	29	branch	early data 正则	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	30	branch	匹配到 ed	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	33	default	early_data_header_name	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	35	branch	path	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	36	branch	headers	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	37	branch	max_early_data 直传	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	38	branch	early_data_header_name 直传	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	41	branch	http 分支	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	43	branch	host	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	45	branch	path	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	46	branch	method	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	47	branch	headers	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	51	branch	grpc 分支	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	54	default	service_name	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	55	branch	去前导斜杠	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	58	branch	httpupgrade 分支	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	60	branch	单 host	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	61	branch	host 规范化	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	62	branch	path	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	63	branch	headers	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	67	branch	quic 分支	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	69	default	未知传输类型	一致	core/internal/emit/outbound.go:93-177	BuildTransport	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	90	export	buildTls	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	91	branch	未启用 TLS	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	93	branch	server_name	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	94	branch	alpn	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	95	branch	REALITY 分支	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	97	branch	public_key	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	99	function	normalizeRealityShortId	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	100	branch	short_id	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	102	default	reality utls 强制	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	103	default	fingerprint 兜底	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	107	branch	非 QUIC 的 utls	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	110	default	insecure	一致	core/internal/emit/outbound.go:179-220	BuildTls/REALITY/utls	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	114	function	base	一致	core/internal/emit/outbound.go:222-254	base/transport/tls 约束	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	115	function	withTransport	一致	core/internal/emit/outbound.go:222-254	base/transport/tls 约束	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	116	constant	HTTP1_TRANSPORTS	一致	core/internal/emit/outbound.go:222-254	base/transport/tls 约束	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	118	function	withTls	一致	core/internal/emit/outbound.go:222-254	base/transport/tls 约束	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	123	constant	QUIC	一致	core/internal/emit/outbound.go:222-254	base/transport/tls 约束	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	125	constant	EMITTERS	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	126	function	EMITTERS.shadowsocks	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	128	branch	plugin	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	130	branch	plugin_opts	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	134	function	EMITTERS.vmess	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	135	function	EMITTERS.vless	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	138	function	normalizeVlessFlow	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	139	branch	flow	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	142	function	EMITTERS.trojan	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	143	function	EMITTERS.anytls	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	144	function	EMITTERS.hysteria2	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	145	function	withTls(...QUIC)	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	146	branch	obfs	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	148	function	normalizeHopPorts	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	149	branch	server_ports	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	151	branch	hop_interval	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	157	branch	disable_chrome_parrot	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	162	function	EMITTERS.socks	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	164	default	version	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	165	branch	username	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	166	branch	password	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	170	function	EMITTERS.http	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	176	function	EMITTERS.tuic	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	178	branch	congestion_control	一致	core/internal/emit/outbound.go:256-360	各协议 emitter	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	183	export	emitOutbound	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	184	branch	wireguard	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	185	function	emitter 查找	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	186	branch	无生成器	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	190	branch	detour	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	
+emit-outbound.mjs	191	field	out	一致	core/internal/emit/outbound.go:256-360	统一入口/detour/wireguard 报错	emit/outbound 对照 + 测试	行为测试	

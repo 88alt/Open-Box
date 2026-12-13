@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3186,90 +3186,90 @@
 | 3182 | `emit-endpoint.test.mjs:6` | test | wireguard endpoint emit — 字段完整时应输出 type/tag/system/address/private_key/peers |  |  | 未核对 |  |  |  |
 | 3183 | `emit-endpoint.test.mjs:14` | test | pre_shared_key 透传 — peers[0].pre_shared_key 为 psk |  |  | 未核对 |  |  |  |
 | 3184 | `emit-endpoint.test.mjs:19` | test | 非 wireguard 抛错 — trojan 节点调用 emitEndpoint 抛 /wireguard/ |  |  | 未核对 |  |  |  |
-| 3185 | `emit-outbound.mjs:1` | import | node-fields.mjs 归一化函数 — normalizeHopInterval、normalizeHopPorts、normalizeRealityShortId、normalizeUtlsFingerprint、normalizeVlessFlow |  |  | 未核对 |  |  |  |
-| 3186 | `emit-outbound.mjs:8` | export | TRANSPORT_TYPES — 合法传输类型集合 ws/http/grpc/httpupgrade/quic |  |  | 未核对 |  |  |  |
-| 3187 | `emit-outbound.mjs:10` | function | hostList — 把 host 字符串或数组整理成去空白非空列表 |  |  | 未核对 |  |  |  |
-| 3188 | `emit-outbound.mjs:11` | branch | null/undefined — 返回 undefined |  |  | 未核对 |  |  |  |
-| 3189 | `emit-outbound.mjs:12` | branch | 拆分与 trim — 数组直接用，字符串按逗号拆，逐项 trim 并过滤空值 |  |  | 未核对 |  |  |  |
-| 3190 | `emit-outbound.mjs:13` | default | 空列表 — 没有有效项时返回 undefined |  |  | 未核对 |  |  |  |
-| 3191 | `emit-outbound.mjs:15` | function | headersWithoutHost — 去掉 Host（大小写不敏感）后的 headers |  |  | 未核对 |  |  |  |
-| 3192 | `emit-outbound.mjs:16` | branch | 非对象 — 返回 undefined |  |  | 未核对 |  |  |  |
-| 3193 | `emit-outbound.mjs:17` | branch | 过滤 host — Object.entries 过滤 key 小写为 host |  |  | 未核对 |  |  |  |
-| 3194 | `emit-outbound.mjs:18` | default | 剩余为空 — 返回 undefined |  |  | 未核对 |  |  |  |
-| 3195 | `emit-outbound.mjs:20` | function | hostFromHeaders — 从 headers 取 Host 或 host |  |  | 未核对 |  |  |  |
-| 3196 | `emit-outbound.mjs:22` | export | buildTransport — 按传输类型只输出 sing-box 1.13 合法字段 |  |  | 未核对 |  |  |  |
-| 3197 | `emit-outbound.mjs:23` | branch | 无传输/tcp — 返回 undefined |  |  | 未核对 |  |  |  |
-| 3198 | `emit-outbound.mjs:24` | branch | switch(t.type) — 按类型分派 ws/http/grpc/httpupgrade/quic |  |  | 未核对 |  |  |  |
-| 3199 | `emit-outbound.mjs:25` | branch | ws 分支 — 构造 { type: ws } |  |  | 未核对 |  |  |  |
-| 3200 | `emit-outbound.mjs:29` | branch | early data 正则 — path 里 ?ed=N 的形式 |  |  | 未核对 |  |  |  |
-| 3201 | `emit-outbound.mjs:30` | branch | 匹配到 ed — 剥离 query 并写 max_early_data 与 header 名 |  |  | 未核对 |  |  |  |
-| 3202 | `emit-outbound.mjs:33` | default | early_data_header_name — 固定 Sec-WebSocket-Protocol |  |  | 未核对 |  |  |  |
-| 3203 | `emit-outbound.mjs:35` | branch | path — 非空才写 |  |  | 未核对 |  |  |  |
-| 3204 | `emit-outbound.mjs:36` | branch | headers — 有键才写 |  |  | 未核对 |  |  |  |
-| 3205 | `emit-outbound.mjs:37` | branch | max_early_data 直传 — t.max_early_data 存在时写入 |  |  | 未核对 |  |  |  |
-| 3206 | `emit-outbound.mjs:38` | branch | early_data_header_name 直传 — 存在时写入 |  |  | 未核对 |  |  |  |
-| 3207 | `emit-outbound.mjs:41` | branch | http 分支 — 构造 { type: http } |  |  | 未核对 |  |  |  |
-| 3208 | `emit-outbound.mjs:43` | branch | host — t.host 或 headers.Host 经 hostList |  |  | 未核对 |  |  |  |
-| 3209 | `emit-outbound.mjs:45` | branch | path — 非空才写 |  |  | 未核对 |  |  |  |
-| 3210 | `emit-outbound.mjs:46` | branch | method — 非空才写 |  |  | 未核对 |  |  |  |
-| 3211 | `emit-outbound.mjs:47` | branch | headers — 去掉 Host 后非空才写 |  |  | 未核对 |  |  |  |
-| 3212 | `emit-outbound.mjs:51` | branch | grpc 分支 — 构造 { type: grpc } |  |  | 未核对 |  |  |  |
-| 3213 | `emit-outbound.mjs:54` | default | service_name — t.service_name 或 t.path（v2rayN 写法） |  |  | 未核对 |  |  |  |
-| 3214 | `emit-outbound.mjs:55` | branch | 去前导斜杠 — replace(/^\/+/, '') |  |  | 未核对 |  |  |  |
-| 3215 | `emit-outbound.mjs:58` | branch | httpupgrade 分支 — 构造 { type: httpupgrade } |  |  | 未核对 |  |  |  |
-| 3216 | `emit-outbound.mjs:60` | branch | 单 host — t.host 或 headers.Host |  |  | 未核对 |  |  |  |
-| 3217 | `emit-outbound.mjs:61` | branch | host 规范化 — 数组取第一项再转字符串 |  |  | 未核对 |  |  |  |
-| 3218 | `emit-outbound.mjs:62` | branch | path — 非空才写 |  |  | 未核对 |  |  |  |
-| 3219 | `emit-outbound.mjs:63` | branch | headers — 去掉 Host 后非空才写 |  |  | 未核对 |  |  |  |
-| 3220 | `emit-outbound.mjs:67` | branch | quic 分支 — 仅返回 { type: quic } |  |  | 未核对 |  |  |  |
-| 3221 | `emit-outbound.mjs:69` | default | 未知传输类型 — 返回 undefined（按 tcp 处理，兜底老记录） |  |  | 未核对 |  |  |  |
-| 3222 | `emit-outbound.mjs:90` | export | buildTls — 生成 tls 块，含 REALITY 与 uTLS 约束 |  |  | 未核对 |  |  |  |
-| 3223 | `emit-outbound.mjs:91` | branch | 未启用 TLS — 返回 undefined |  |  | 未核对 |  |  |  |
-| 3224 | `emit-outbound.mjs:93` | branch | server_name — 存在才写 |  |  | 未核对 |  |  |  |
-| 3225 | `emit-outbound.mjs:94` | branch | alpn — http1 传输强制只留 http/1.1 |  |  | 未核对 |  |  |  |
-| 3226 | `emit-outbound.mjs:95` | branch | REALITY 分支 — tls.reality.enabled 时进入 |  |  | 未核对 |  |  |  |
-| 3227 | `emit-outbound.mjs:97` | branch | public_key — 存在才写 |  |  | 未核对 |  |  |  |
-| 3228 | `emit-outbound.mjs:99` | function | normalizeRealityShortId — 归一 short_id，过滤 null 这类老值 |  |  | 未核对 |  |  |  |
-| 3229 | `emit-outbound.mjs:100` | branch | short_id — 非 undefined 才写 |  |  | 未核对 |  |  |  |
-| 3230 | `emit-outbound.mjs:102` | default | reality utls 强制 — reality 硬约束必须带 utls |  |  | 未核对 |  |  |  |
-| 3231 | `emit-outbound.mjs:103` | default | fingerprint 兜底 — normalize 结果为空时用 chrome |  |  | 未核对 |  |  |  |
-| 3232 | `emit-outbound.mjs:107` | branch | 非 QUIC 的 utls — 未 QUIC 且 utls.enabled 时写 utls |  |  | 未核对 |  |  |  |
-| 3233 | `emit-outbound.mjs:110` | default | insecure — 恒为 true（REALITY 分支除外） |  |  | 未核对 |  |  |  |
-| 3234 | `emit-outbound.mjs:114` | function | base — 公共字段 tag/server/server_port |  |  | 未核对 |  |  |  |
-| 3235 | `emit-outbound.mjs:115` | function | withTransport — buildTransport 有结果才挂 transport |  |  | 未核对 |  |  |  |
-| 3236 | `emit-outbound.mjs:116` | constant | HTTP1_TRANSPORTS — ws 与 httpupgrade 需要 http/1.1 |  |  | 未核对 |  |  |  |
-| 3237 | `emit-outbound.mjs:118` | function | withTls — 按已生成的传输类型决定是否 http1 限 alpn |  |  | 未核对 |  |  |  |
-| 3238 | `emit-outbound.mjs:123` | constant | QUIC — { quic: true } 选项 |  |  | 未核对 |  |  |  |
-| 3239 | `emit-outbound.mjs:125` | constant | EMITTERS — 按节点类型分派的出站生成器表 |  |  | 未核对 |  |  |  |
-| 3240 | `emit-outbound.mjs:126` | function | EMITTERS.shadowsocks — method/password |  |  | 未核对 |  |  |  |
-| 3241 | `emit-outbound.mjs:128` | branch | plugin — 存在才写 plugin |  |  | 未核对 |  |  |  |
-| 3242 | `emit-outbound.mjs:130` | branch | plugin_opts — 存在才写 |  |  | 未核对 |  |  |  |
-| 3243 | `emit-outbound.mjs:134` | function | EMITTERS.vmess — uuid、alter_id 默认 0、security 默认 auto |  |  | 未核对 |  |  |  |
-| 3244 | `emit-outbound.mjs:135` | function | EMITTERS.vless — uuid，flow 归一后写入 |  |  | 未核对 |  |  |  |
-| 3245 | `emit-outbound.mjs:138` | function | normalizeVlessFlow — 老 flow（如 -udp443）归一 |  |  | 未核对 |  |  |  |
-| 3246 | `emit-outbound.mjs:139` | branch | flow — 非空才写 |  |  | 未核对 |  |  |  |
-| 3247 | `emit-outbound.mjs:142` | function | EMITTERS.trojan — password + transport + tls |  |  | 未核对 |  |  |  |
-| 3248 | `emit-outbound.mjs:143` | function | EMITTERS.anytls — password + tls，无 transport |  |  | 未核对 |  |  |  |
-| 3249 | `emit-outbound.mjs:144` | function | EMITTERS.hysteria2 — password + tls(QUIC)，处理 obfs 与端口跳跃 |  |  | 未核对 |  |  |  |
-| 3250 | `emit-outbound.mjs:145` | function | withTls(...QUIC) — QUIC 出站不写 utls |  |  | 未核对 |  |  |  |
-| 3251 | `emit-outbound.mjs:146` | branch | obfs — 存在才写 |  |  | 未核对 |  |  |  |
-| 3252 | `emit-outbound.mjs:148` | function | normalizeHopPorts — 归一 server_ports |  |  | 未核对 |  |  |  |
-| 3253 | `emit-outbound.mjs:149` | branch | server_ports — 非空才写 |  |  | 未核对 |  |  |  |
-| 3254 | `emit-outbound.mjs:151` | branch | hop_interval — 归一后非空才写 |  |  | 未核对 |  |  |  |
-| 3255 | `emit-outbound.mjs:157` | branch | disable_chrome_parrot — 两种字段名任一为 true 才写 |  |  | 未核对 |  |  |  |
-| 3256 | `emit-outbound.mjs:162` | function | EMITTERS.socks — 只写版本与账号密码 |  |  | 未核对 |  |  |  |
-| 3257 | `emit-outbound.mjs:164` | default | version — 缺省 5，非 5 才写 |  |  | 未核对 |  |  |  |
-| 3258 | `emit-outbound.mjs:165` | branch | username — 存在才写 |  |  | 未核对 |  |  |  |
-| 3259 | `emit-outbound.mjs:166` | branch | password — 存在才写 |  |  | 未核对 |  |  |  |
-| 3260 | `emit-outbound.mjs:170` | function | EMITTERS.http — 住宅代理 http，账号密码 + withTls |  |  | 未核对 |  |  |  |
-| 3261 | `emit-outbound.mjs:176` | function | EMITTERS.tuic — uuid/password + congestion_control + tls(QUIC) |  |  | 未核对 |  |  |  |
-| 3262 | `emit-outbound.mjs:178` | branch | congestion_control — 存在才写 |  |  | 未核对 |  |  |  |
-| 3263 | `emit-outbound.mjs:183` | export | emitOutbound — 统一入口：选生成器、写 detour |  |  | 未核对 |  |  |  |
-| 3264 | `emit-outbound.mjs:184` | branch | wireguard — 抛错要求用 emitEndpoint |  |  | 未核对 |  |  |  |
-| 3265 | `emit-outbound.mjs:185` | function | emitter 查找 — EMITTERS[node.type] |  |  | 未核对 |  |  |  |
-| 3266 | `emit-outbound.mjs:186` | branch | 无生成器 — 抛错 no outbound emitter |  |  | 未核对 |  |  |  |
-| 3267 | `emit-outbound.mjs:190` | branch | detour — node.detour 为非空字符串时写入 out.detour |  |  | 未核对 |  |  |  |
-| 3268 | `emit-outbound.mjs:191` | field | out — 返回生成的出站对象 |  |  | 未核对 |  |  |  |
+| 3185 | `emit-outbound.mjs:1` | import | node-fields.mjs 归一化函数 — normalizeHopInterval、normalizeHopPorts、normalizeRealityShortId、normalizeUtlsFingerprint、normalizeVlessFlow | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | emit/outbound 对照 | 读代码 |  |
+| 3186 | `emit-outbound.mjs:8` | export | TRANSPORT_TYPES — 合法传输类型集合 ws/http/grpc/httpupgrade/quic | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3187 | `emit-outbound.mjs:10` | function | hostList — 把 host 字符串或数组整理成去空白非空列表 | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3188 | `emit-outbound.mjs:11` | branch | null/undefined — 返回 undefined | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3189 | `emit-outbound.mjs:12` | branch | 拆分与 trim — 数组直接用，字符串按逗号拆，逐项 trim 并过滤空值 | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3190 | `emit-outbound.mjs:13` | default | 空列表 — 没有有效项时返回 undefined | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3191 | `emit-outbound.mjs:15` | function | headersWithoutHost — 去掉 Host（大小写不敏感）后的 headers | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3192 | `emit-outbound.mjs:16` | branch | 非对象 — 返回 undefined | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3193 | `emit-outbound.mjs:17` | branch | 过滤 host — Object.entries 过滤 key 小写为 host | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3194 | `emit-outbound.mjs:18` | default | 剩余为空 — 返回 undefined | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3195 | `emit-outbound.mjs:20` | function | hostFromHeaders — 从 headers 取 Host 或 host | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3196 | `emit-outbound.mjs:22` | export | buildTransport — 按传输类型只输出 sing-box 1.13 合法字段 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3197 | `emit-outbound.mjs:23` | branch | 无传输/tcp — 返回 undefined | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3198 | `emit-outbound.mjs:24` | branch | switch(t.type) — 按类型分派 ws/http/grpc/httpupgrade/quic | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3199 | `emit-outbound.mjs:25` | branch | ws 分支 — 构造 { type: ws } | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3200 | `emit-outbound.mjs:29` | branch | early data 正则 — path 里 ?ed=N 的形式 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3201 | `emit-outbound.mjs:30` | branch | 匹配到 ed — 剥离 query 并写 max_early_data 与 header 名 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3202 | `emit-outbound.mjs:33` | default | early_data_header_name — 固定 Sec-WebSocket-Protocol | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3203 | `emit-outbound.mjs:35` | branch | path — 非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3204 | `emit-outbound.mjs:36` | branch | headers — 有键才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3205 | `emit-outbound.mjs:37` | branch | max_early_data 直传 — t.max_early_data 存在时写入 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3206 | `emit-outbound.mjs:38` | branch | early_data_header_name 直传 — 存在时写入 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3207 | `emit-outbound.mjs:41` | branch | http 分支 — 构造 { type: http } | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3208 | `emit-outbound.mjs:43` | branch | host — t.host 或 headers.Host 经 hostList | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3209 | `emit-outbound.mjs:45` | branch | path — 非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3210 | `emit-outbound.mjs:46` | branch | method — 非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3211 | `emit-outbound.mjs:47` | branch | headers — 去掉 Host 后非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3212 | `emit-outbound.mjs:51` | branch | grpc 分支 — 构造 { type: grpc } | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3213 | `emit-outbound.mjs:54` | default | service_name — t.service_name 或 t.path（v2rayN 写法） | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3214 | `emit-outbound.mjs:55` | branch | 去前导斜杠 — replace(/^\/+/, '') | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3215 | `emit-outbound.mjs:58` | branch | httpupgrade 分支 — 构造 { type: httpupgrade } | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3216 | `emit-outbound.mjs:60` | branch | 单 host — t.host 或 headers.Host | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3217 | `emit-outbound.mjs:61` | branch | host 规范化 — 数组取第一项再转字符串 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3218 | `emit-outbound.mjs:62` | branch | path — 非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3219 | `emit-outbound.mjs:63` | branch | headers — 去掉 Host 后非空才写 | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3220 | `emit-outbound.mjs:67` | branch | quic 分支 — 仅返回 { type: quic } | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3221 | `emit-outbound.mjs:69` | default | 未知传输类型 — 返回 undefined（按 tcp 处理，兜底老记录） | core/internal/emit/outbound.go:93-177 | BuildTransport | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3222 | `emit-outbound.mjs:90` | export | buildTls — 生成 tls 块，含 REALITY 与 uTLS 约束 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3223 | `emit-outbound.mjs:91` | branch | 未启用 TLS — 返回 undefined | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3224 | `emit-outbound.mjs:93` | branch | server_name — 存在才写 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3225 | `emit-outbound.mjs:94` | branch | alpn — http1 传输强制只留 http/1.1 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3226 | `emit-outbound.mjs:95` | branch | REALITY 分支 — tls.reality.enabled 时进入 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3227 | `emit-outbound.mjs:97` | branch | public_key — 存在才写 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3228 | `emit-outbound.mjs:99` | function | normalizeRealityShortId — 归一 short_id，过滤 null 这类老值 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3229 | `emit-outbound.mjs:100` | branch | short_id — 非 undefined 才写 | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3230 | `emit-outbound.mjs:102` | default | reality utls 强制 — reality 硬约束必须带 utls | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3231 | `emit-outbound.mjs:103` | default | fingerprint 兜底 — normalize 结果为空时用 chrome | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3232 | `emit-outbound.mjs:107` | branch | 非 QUIC 的 utls — 未 QUIC 且 utls.enabled 时写 utls | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3233 | `emit-outbound.mjs:110` | default | insecure — 恒为 true（REALITY 分支除外） | core/internal/emit/outbound.go:179-220 | BuildTls/REALITY/utls | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3234 | `emit-outbound.mjs:114` | function | base — 公共字段 tag/server/server_port | core/internal/emit/outbound.go:222-254 | base/transport/tls 约束 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3235 | `emit-outbound.mjs:115` | function | withTransport — buildTransport 有结果才挂 transport | core/internal/emit/outbound.go:222-254 | base/transport/tls 约束 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3236 | `emit-outbound.mjs:116` | constant | HTTP1_TRANSPORTS — ws 与 httpupgrade 需要 http/1.1 | core/internal/emit/outbound.go:222-254 | base/transport/tls 约束 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3237 | `emit-outbound.mjs:118` | function | withTls — 按已生成的传输类型决定是否 http1 限 alpn | core/internal/emit/outbound.go:222-254 | base/transport/tls 约束 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3238 | `emit-outbound.mjs:123` | constant | QUIC — { quic: true } 选项 | core/internal/emit/outbound.go:222-254 | base/transport/tls 约束 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3239 | `emit-outbound.mjs:125` | constant | EMITTERS — 按节点类型分派的出站生成器表 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3240 | `emit-outbound.mjs:126` | function | EMITTERS.shadowsocks — method/password | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3241 | `emit-outbound.mjs:128` | branch | plugin — 存在才写 plugin | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3242 | `emit-outbound.mjs:130` | branch | plugin_opts — 存在才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3243 | `emit-outbound.mjs:134` | function | EMITTERS.vmess — uuid、alter_id 默认 0、security 默认 auto | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3244 | `emit-outbound.mjs:135` | function | EMITTERS.vless — uuid，flow 归一后写入 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3245 | `emit-outbound.mjs:138` | function | normalizeVlessFlow — 老 flow（如 -udp443）归一 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3246 | `emit-outbound.mjs:139` | branch | flow — 非空才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3247 | `emit-outbound.mjs:142` | function | EMITTERS.trojan — password + transport + tls | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3248 | `emit-outbound.mjs:143` | function | EMITTERS.anytls — password + tls，无 transport | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3249 | `emit-outbound.mjs:144` | function | EMITTERS.hysteria2 — password + tls(QUIC)，处理 obfs 与端口跳跃 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3250 | `emit-outbound.mjs:145` | function | withTls(...QUIC) — QUIC 出站不写 utls | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3251 | `emit-outbound.mjs:146` | branch | obfs — 存在才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3252 | `emit-outbound.mjs:148` | function | normalizeHopPorts — 归一 server_ports | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3253 | `emit-outbound.mjs:149` | branch | server_ports — 非空才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3254 | `emit-outbound.mjs:151` | branch | hop_interval — 归一后非空才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3255 | `emit-outbound.mjs:157` | branch | disable_chrome_parrot — 两种字段名任一为 true 才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3256 | `emit-outbound.mjs:162` | function | EMITTERS.socks — 只写版本与账号密码 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3257 | `emit-outbound.mjs:164` | default | version — 缺省 5，非 5 才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3258 | `emit-outbound.mjs:165` | branch | username — 存在才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3259 | `emit-outbound.mjs:166` | branch | password — 存在才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3260 | `emit-outbound.mjs:170` | function | EMITTERS.http — 住宅代理 http，账号密码 + withTls | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3261 | `emit-outbound.mjs:176` | function | EMITTERS.tuic — uuid/password + congestion_control + tls(QUIC) | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3262 | `emit-outbound.mjs:178` | branch | congestion_control — 存在才写 | core/internal/emit/outbound.go:256-360 | 各协议 emitter | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3263 | `emit-outbound.mjs:183` | export | emitOutbound — 统一入口：选生成器、写 detour | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3264 | `emit-outbound.mjs:184` | branch | wireguard — 抛错要求用 emitEndpoint | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3265 | `emit-outbound.mjs:185` | function | emitter 查找 — EMITTERS[node.type] | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3266 | `emit-outbound.mjs:186` | branch | 无生成器 — 抛错 no outbound emitter | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3267 | `emit-outbound.mjs:190` | branch | detour — node.detour 为非空字符串时写入 out.detour | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
+| 3268 | `emit-outbound.mjs:191` | field | out — 返回生成的出站对象 | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
 | 3269 | `emit-outbound.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 3270 | `emit-outbound.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 3271 | `emit-outbound.test.mjs:3` | import | emitOutbound — 从 ./emit-outbound.mjs 导入 |  |  | 未核对 |  |  |  |
