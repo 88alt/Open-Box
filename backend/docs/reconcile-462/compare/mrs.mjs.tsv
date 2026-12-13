@@ -1,0 +1,61 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+mrs.mjs	29	constant	MRS_MAGIC	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	30	constant	MRS_BEHAVIOR	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	32	export	looksLikeZstd	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	35	export	looksLikeMrs	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	39	function	class Reader	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	40	function	Reader.constructor	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	44	function	Reader.bytes	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	45	branch	if (n < 0 || this.pos + n > this.buf.length) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	50	function	Reader.u8	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	54	function	Reader.i64	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	59	branch	if (!Number.isSafeInteger(v) || v < 0) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	68	function	bitAt	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	70	branch	if (idx >= bytes.length) return 0	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	74	constant	POPCNT	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	75	branch	for (let i = 1; i < 256; i++)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	79	function	buildRank	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	91	function	rankInWord	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	101	function	rank1	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	107	function	select1	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	116	branch	if (word < 0) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	133	branch	throw new Error('.mrs 位图损坏')	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	137	function	domainSetKeys	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	141	branch	if (bitAt(leaves, nodeId)) onKey(key)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	143	branch	if (bitAt(bitmapBytes, bmIdx)) return	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	145	branch	traverse(nextNodeId, select1(...) + 1)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	147	branch	key.pop()	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	154	function	readDomainSet	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	155	branch	if (r.u8() !== 1) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	163	constant	decoder	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	167	branch	for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i]	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	168	branch	out.push(decoder.decode(buf))	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	173	function	ipFromBytes	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	182	function	ipToString	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	188	branch	for (let i = 0; i < 8; i++)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	198	branch	if (bestLen < 2) return hex.join(':')	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	202	function	ipToBigInt	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	209	function	bigIntToIp	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	217	function	rangeToCidrs	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	223	branch	while (start <= end)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	228	branch	if (start % block !== 0n || start + block - 1n > end) break	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	233	branch	if (out.length > 100000) break	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	238	function	readIpCidrSet	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	239	branch	if (r.u8() !== 1) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	242	branch	for (let i = 0; i < count; i++)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	252	export	decodeMrs	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	254	branch	if (!looksLikeMrs(buf)) throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	256	branch	r.bytes(4)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	257	field	behavior	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	258	field	count	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	259	field	extra	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	260	branch	if (extra > 0) r.bytes(extra)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	262	default	out	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	263	branch	behavior === MRS_BEHAVIOR.domain	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	269	branch	if (key.startsWith('+.')) suffixes.add(key.slice(2))	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	272	branch	out.domain_suffix.push(key.slice(2))	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	275	branch	key.includes('*')	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	277	branch	else if (!suffixes.has(key)) out.domain.push(key)	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	280	branch	behavior === MRS_BEHAVIOR.ipcidr	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	283	branch	else throw	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	
+mrs.mjs	285	branch	return { behavior, count, parsed: out }	一致（等价：调用 mihomo 转换）	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	.mrs 由内核命令转成文本名单，domain/ipcidr 语义一致	测试通过	行为测试	

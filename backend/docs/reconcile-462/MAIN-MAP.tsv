@@ -3611,66 +3611,66 @@ icon-index.test.mjs	5	ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCod
 icon-index.test.mjs	7	随包的图标索引和前端图标源文件一致	backend/internal/clientapp/icons.go；icons 测试	一致
 icon-index.test.mjs	12	四类图标都在,键的写法和前端一致	backend/internal/clientapp/icons.go；icons 测试	一致
 icon-index.test.mjs	22	按代码取:写法不分大小写,只回用到的,不认识的没有	backend/internal/clientapp/icons.go；icons 测试	一致
-mrs.mjs	29	MRS_MAGIC		未定位
-mrs.mjs	30	MRS_BEHAVIOR		未定位
-mrs.mjs	32	looksLikeZstd		未定位
-mrs.mjs	35	looksLikeMrs		未定位
-mrs.mjs	39	class Reader	backend/internal/mihomo/dnsconfig.go:480	已定位
-mrs.mjs	40	Reader.constructor	backend/internal/conntrack/conntrack.go:158	已定位
-mrs.mjs	44	Reader.bytes	backend/internal/conntrack/conntrack.go:158	已定位
-mrs.mjs	45	if (n < 0 || this.pos + n > this.buf.length) throw		未定位
-mrs.mjs	50	Reader.u8	backend/internal/conntrack/conntrack.go:158	已定位
-mrs.mjs	54	Reader.i64	backend/internal/conntrack/conntrack.go:158	已定位
-mrs.mjs	59	if (!Number.isSafeInteger(v) || v < 0) throw		未定位
-mrs.mjs	68	bitAt		未定位
-mrs.mjs	70	if (idx >= bytes.length) return 0		未定位
-mrs.mjs	74	POPCNT		未定位
-mrs.mjs	75	for (let i = 1; i < 256; i++)		未定位
-mrs.mjs	79	buildRank		未定位
-mrs.mjs	91	rankInWord		未定位
-mrs.mjs	101	rank1		未定位
-mrs.mjs	107	select1		未定位
-mrs.mjs	116	if (word < 0) throw		未定位
-mrs.mjs	133	throw new Error('.mrs 位图损坏')		未定位
-mrs.mjs	137	domainSetKeys		未定位
-mrs.mjs	141	if (bitAt(leaves, nodeId)) onKey(key)		未定位
-mrs.mjs	143	if (bitAt(bitmapBytes, bmIdx)) return		未定位
-mrs.mjs	145	traverse(nextNodeId, select1(...) + 1)		未定位
-mrs.mjs	147	key.pop()	backend/internal/clientbuild/build.go:212	已定位
-mrs.mjs	154	readDomainSet		未定位
-mrs.mjs	155	if (r.u8() !== 1) throw		未定位
-mrs.mjs	163	decoder		未定位
-mrs.mjs	167	for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i]		未定位
-mrs.mjs	168	out.push(decoder.decode(buf))	backend/cmd/openbox-backend/main.go:597	已定位
-mrs.mjs	173	ipFromBytes		未定位
-mrs.mjs	182	ipToString		未定位
-mrs.mjs	188	for (let i = 0; i < 8; i++)		未定位
-mrs.mjs	198	if (bestLen < 2) return hex.join(':')		未定位
-mrs.mjs	202	ipToBigInt		未定位
-mrs.mjs	209	bigIntToIp		未定位
-mrs.mjs	217	rangeToCidrs		未定位
-mrs.mjs	223	while (start <= end)		未定位
-mrs.mjs	228	if (start % block !== 0n || start + block - 1n > end) break		未定位
-mrs.mjs	233	if (out.length > 100000) break		未定位
-mrs.mjs	238	readIpCidrSet		未定位
-mrs.mjs	239	if (r.u8() !== 1) throw		未定位
-mrs.mjs	242	for (let i = 0; i < count; i++)		未定位
-mrs.mjs	252	decodeMrs		未定位
-mrs.mjs	254	if (!looksLikeMrs(buf)) throw		未定位
-mrs.mjs	256	r.bytes(4)	backend/internal/clientapp/clientapp.go:210	已定位
-mrs.mjs	257	behavior	backend/internal/kernelgen/kernelgen.go:240	已定位
-mrs.mjs	258	count		未定位
-mrs.mjs	259	extra	backend/internal/contentfilter/analyze.go:146	已定位
-mrs.mjs	260	if (extra > 0) r.bytes(extra)		未定位
-mrs.mjs	262	out	backend/cmd/openbox-backend/main.go:597	已定位
-mrs.mjs	263	behavior === MRS_BEHAVIOR.domain	backend/internal/kernelgen/kernelgen.go:240	已定位
-mrs.mjs	269	if (key.startsWith('+.')) suffixes.add(key.slice(2))		未定位
-mrs.mjs	272	out.domain_suffix.push(key.slice(2))	backend/cmd/openbox-backend/main.go:597	已定位
-mrs.mjs	275	key.includes('*')	backend/internal/clientbuild/build.go:212	已定位
-mrs.mjs	277	else if (!suffixes.has(key)) out.domain.push(key)		未定位
-mrs.mjs	280	behavior === MRS_BEHAVIOR.ipcidr	backend/internal/kernelgen/kernelgen.go:240	已定位
-mrs.mjs	283	else throw		未定位
-mrs.mjs	285	return { behavior, count, parsed: out }		未定位
+mrs.mjs	29	MRS_MAGIC	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	30	MRS_BEHAVIOR	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	32	looksLikeZstd	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	35	looksLikeMrs	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	39	class Reader	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	40	Reader.constructor	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	44	Reader.bytes	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	45	if (n < 0 || this.pos + n > this.buf.length) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	50	Reader.u8	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	54	Reader.i64	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	59	if (!Number.isSafeInteger(v) || v < 0) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	68	bitAt	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	70	if (idx >= bytes.length) return 0	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	74	POPCNT	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	75	for (let i = 1; i < 256; i++)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	79	buildRank	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	91	rankInWord	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	101	rank1	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	107	select1	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	116	if (word < 0) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	133	throw new Error('.mrs 位图损坏')	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	137	domainSetKeys	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	141	if (bitAt(leaves, nodeId)) onKey(key)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	143	if (bitAt(bitmapBytes, bmIdx)) return	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	145	traverse(nextNodeId, select1(...) + 1)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	147	key.pop()	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	154	readDomainSet	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	155	if (r.u8() !== 1) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	163	decoder	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	167	for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i]	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	168	out.push(decoder.decode(buf))	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	173	ipFromBytes	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	182	ipToString	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	188	for (let i = 0; i < 8; i++)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	198	if (bestLen < 2) return hex.join(':')	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	202	ipToBigInt	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	209	bigIntToIp	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	217	rangeToCidrs	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	223	while (start <= end)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	228	if (start % block !== 0n || start + block - 1n > end) break	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	233	if (out.length > 100000) break	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	238	readIpCidrSet	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	239	if (r.u8() !== 1) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	242	for (let i = 0; i < count; i++)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	252	decodeMrs	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	254	if (!looksLikeMrs(buf)) throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	256	r.bytes(4)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	257	behavior	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	258	count	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	259	extra	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	260	if (extra > 0) r.bytes(extra)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	262	out	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	263	behavior === MRS_BEHAVIOR.domain	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	269	if (key.startsWith('+.')) suffixes.add(key.slice(2))	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	272	out.domain_suffix.push(key.slice(2))	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	275	key.includes('*')	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	277	else if (!suffixes.has(key)) out.domain.push(key)	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	280	behavior === MRS_BEHAVIOR.ipcidr	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	283	else throw	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
+mrs.mjs	285	return { behavior, count, parsed: out }	backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go	一致（等价：调用 mihomo 转换）
 mrs.test.mjs	1	node:assert/strict	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
 mrs.test.mjs	2	node:test	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）
 mrs.test.mjs	3	readFileSync	backend/internal/mihomo/mrs.go；rulelist/binary.go	一致（Go 测试覆盖）

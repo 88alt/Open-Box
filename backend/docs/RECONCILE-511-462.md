@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -3614,66 +3614,66 @@
 | 3610 | `icon-index.test.mjs:7` | test | 随包的图标索引和前端图标源文件一致 — 现场生成索引与 resources/icons.json.gz 字节比较，过期即失败 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
 | 3611 | `icon-index.test.mjs:12` | test | 四类图标都在,键的写法和前端一致 — 断言 HK、globe:earth-meridians、misc:pin、brand:google 均为 <svg 开头，brand:huggingface 用品牌色填充 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
 | 3612 | `icon-index.test.mjs:22` | test | 按代码取:写法不分大小写,只回用到的,不认识的没有 — normalizeIconCode 大小写归一；iconsFor 去重并过滤未知代码；索引不存在时返回 {} | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
-| 3613 | `mrs.mjs:29` | constant | MRS_MAGIC — [0x4d,0x52,0x53,0x01] 即 "MRS\x01" |  |  | 未核对 |  |  |  |
-| 3614 | `mrs.mjs:30` | constant | MRS_BEHAVIOR — { domain: 0, ipcidr: 1, classical: 2 }，classical 没有二进制体 |  |  | 未核对 |  |  |  |
-| 3615 | `mrs.mjs:32` | export | looksLikeZstd — 导出函数 looksLikeZstd(buf)：判断 zstd 魔数 28 b5 2f fd |  |  | 未核对 |  |  |  |
-| 3616 | `mrs.mjs:35` | export | looksLikeMrs — 导出函数 looksLikeMrs(buf)：判断是否以 MRS\x01 开头 |  |  | 未核对 |  |  |  |
-| 3617 | `mrs.mjs:39` | function | class Reader — 顺序读取器，所有多字节数按大端解析 |  |  | 未核对 |  |  |  |
-| 3618 | `mrs.mjs:40` | function | Reader.constructor — 保存 buf 并把 pos 置 0 |  |  | 未核对 |  |  |  |
-| 3619 | `mrs.mjs:44` | function | Reader.bytes — 取 n 字节并推进 pos |  |  | 未核对 |  |  |  |
-| 3620 | `mrs.mjs:45` | branch | if (n < 0 // this.pos + n > this.buf.length) throw — 越界抛「.mrs 文件不完整」 |  |  | 未核对 |  |  |  |
-| 3621 | `mrs.mjs:50` | function | Reader.u8 — 读 1 字节 |  |  | 未核对 |  |  |  |
-| 3622 | `mrs.mjs:54` | function | Reader.i64 — 读 int64BE，超 2^53 视为文件损坏 |  |  | 未核对 |  |  |  |
-| 3623 | `mrs.mjs:59` | branch | if (!Number.isSafeInteger(v) // v < 0) throw — 长度不合法抛错 |  |  | 未核对 |  |  |  |
-| 3624 | `mrs.mjs:68` | function | bitAt — 按位取位：uint64 大端存放、word 内从最低位数起，越界当 0 |  |  | 未核对 |  |  |  |
-| 3625 | `mrs.mjs:70` | branch | if (idx >= bytes.length) return 0 — leaves 表只长到最后一个叶子，越界即 0 |  |  | 未核对 |  |  |  |
-| 3626 | `mrs.mjs:74` | constant | POPCNT — 256 项字节 popcount 表，避免逐位统计 |  |  | 未核对 |  |  |  |
-| 3627 | `mrs.mjs:75` | branch | for (let i = 1; i < 256; i++) — 递推填充 POPCNT |  |  | 未核对 |  |  |  |
-| 3628 | `mrs.mjs:79` | function | buildRank — 每个 word 之前 1 的个数的前缀表（rank 预计算，避免平方级） |  |  | 未核对 |  |  |  |
-| 3629 | `mrs.mjs:91` | function | rankInWord — 一个 word 内 [0,bits) 的 1 的个数 |  |  | 未核对 |  |  |  |
-| 3630 | `mrs.mjs:101` | function | rank1 — 位图 [0,i) 内 1 的个数 = 前缀表 + 字内 rank |  |  | 未核对 |  |  |  |
-| 3631 | `mrs.mjs:107` | function | select1 — 第 i 个 1（从 0 数）所在的位，二分查前缀表后再字内扫描 |  |  | 未核对 |  |  |  |
-| 3632 | `mrs.mjs:116` | branch | if (word < 0) throw — 位图损坏 |  |  | 未核对 |  |  |  |
-| 3633 | `mrs.mjs:133` | branch | throw new Error('.mrs 位图损坏') — 扫描未命中同样视为损坏 |  |  | 未核对 |  |  |  |
-| 3634 | `mrs.mjs:137` | function | domainSetKeys — succinct trie 遍历，回调输出所有 key（倒序存储） |  |  | 未核对 |  |  |  |
-| 3635 | `mrs.mjs:141` | branch | if (bitAt(leaves, nodeId)) onKey(key) — 叶子节点产出一条域名 |  |  | 未核对 |  |  |  |
-| 3636 | `mrs.mjs:143` | branch | if (bitAt(bitmapBytes, bmIdx)) return — bitmap 位为 1 表示无子节点，回溯 |  |  | 未核对 |  |  |  |
-| 3637 | `mrs.mjs:145` | branch | traverse(nextNodeId, select1(...) + 1) — 递归进入子节点，key 压入 labels[bmIdx - nodeId] |  |  | 未核对 |  |  |  |
-| 3638 | `mrs.mjs:147` | branch | key.pop() — 回溯时弹出当前标签 |  |  | 未核对 |  |  |  |
-| 3639 | `mrs.mjs:154` | function | readDomainSet — 读 domain 体：版本 + leaves 位图 + labelBitmap + labels |  |  | 未核对 |  |  |  |
-| 3640 | `mrs.mjs:155` | branch | if (r.u8() !== 1) throw — 域名表版本不是 1 报错 |  |  | 未核对 |  |  |  |
-| 3641 | `mrs.mjs:163` | constant | decoder — TextDecoder 解码 labels 字节 |  |  | 未核对 |  |  |  |
-| 3642 | `mrs.mjs:167` | branch | for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i] — 倒序还原域名 |  |  | 未核对 |  |  |  |
-| 3643 | `mrs.mjs:168` | branch | out.push(decoder.decode(buf)) — 收集解出的域名 |  |  | 未核对 |  |  |  |
-| 3644 | `mrs.mjs:173` | function | ipFromBytes — 16 字节转 IP；::ffff: 形式判为 IPv4 |  |  | 未核对 |  |  |  |
-| 3645 | `mrs.mjs:182` | function | ipToString — IP 转字符串；IPv6 压缩最长连续 0 段 |  |  | 未核对 |  |  |  |
-| 3646 | `mrs.mjs:188` | branch | for (let i = 0; i < 8; i++) — 寻找最长连续 0 段 |  |  | 未核对 |  |  |  |
-| 3647 | `mrs.mjs:198` | branch | if (bestLen < 2) return hex.join(':') — 不足两段不压缩 |  |  | 未核对 |  |  |  |
-| 3648 | `mrs.mjs:202` | function | ipToBigInt — IP → BigInt（v4 按 8 位、v6 按 16 位累加） |  |  | 未核对 |  |  |  |
-| 3649 | `mrs.mjs:209` | function | bigIntToIp — BigInt → { v4, parts } |  |  | 未核对 |  |  |  |
-| 3650 | `mrs.mjs:217` | function | rangeToCidrs — 起止地址区间拆成最少的 CIDR 前缀 |  |  | 未核对 |  |  |  |
-| 3651 | `mrs.mjs:223` | branch | while (start <= end) — 逐块对齐切分 |  |  | 未核对 |  |  |  |
-| 3652 | `mrs.mjs:228` | branch | if (start % block !== 0n // start + block - 1n > end) break — 找最大对齐块 |  |  | 未核对 |  |  |  |
-| 3653 | `mrs.mjs:233` | branch | if (out.length > 100000) break — 病态输入护栏 |  |  | 未核对 |  |  |  |
-| 3654 | `mrs.mjs:238` | function | readIpCidrSet — 读 ipcidr 体：版本 + 区间条数，每段 16+16 字节 |  |  | 未核对 |  |  |  |
-| 3655 | `mrs.mjs:239` | branch | if (r.u8() !== 1) throw — IP 表版本不是 1 报错 |  |  | 未核对 |  |  |  |
-| 3656 | `mrs.mjs:242` | branch | for (let i = 0; i < count; i++) — 逐区间展开成 CIDR |  |  | 未核对 |  |  |  |
-| 3657 | `mrs.mjs:252` | export | decodeMrs — 导出函数 decodeMrs(payload)：解码已 zstd 解压的 .mrs，返回 { behavior, count, parsed } |  |  | 未核对 |  |  |  |
-| 3658 | `mrs.mjs:254` | branch | if (!looksLikeMrs(buf)) throw — 魔数不对报错 |  |  | 未核对 |  |  |  |
-| 3659 | `mrs.mjs:256` | branch | r.bytes(4) — 跳过魔数 |  |  | 未核对 |  |  |  |
-| 3660 | `mrs.mjs:257` | field | behavior — 1 字节 behavior（domain/ipcidr/classical） |  |  | 未核对 |  |  |  |
-| 3661 | `mrs.mjs:258` | field | count — int64 条数，仅用于核对 |  |  | 未核对 |  |  |  |
-| 3662 | `mrs.mjs:259` | field | extra — 预留段长度 |  |  | 未核对 |  |  |  |
-| 3663 | `mrs.mjs:260` | branch | if (extra > 0) r.bytes(extra) — 跳过预留段 |  |  | 未核对 |  |  |  |
-| 3664 | `mrs.mjs:262` | default | out — 五个字段默认空数组：domain / domain_suffix / domain_keyword / domain_regex / ip_cidr |  |  | 未核对 |  |  |  |
-| 3665 | `mrs.mjs:263` | branch | behavior === MRS_BEHAVIOR.domain — 域名表分支 |  |  | 未核对 |  |  |  |
-| 3666 | `mrs.mjs:269` | branch | if (key.startsWith('+.')) suffixes.add(key.slice(2)) — 先收集后缀集合用于去重 |  |  | 未核对 |  |  |  |
-| 3667 | `mrs.mjs:272` | branch | out.domain_suffix.push(key.slice(2)) — +.example.com 归 domain_suffix |  |  | 未核对 |  |  |  |
-| 3668 | `mrs.mjs:275` | branch | key.includes('*') — 含 * 的 key 转成单层通配正则放入 domain_regex |  |  | 未核对 |  |  |  |
-| 3669 | `mrs.mjs:277` | branch | else if (!suffixes.has(key)) out.domain.push(key) — 精确项与后缀重复时丢弃 |  |  | 未核对 |  |  |  |
-| 3670 | `mrs.mjs:280` | branch | behavior === MRS_BEHAVIOR.ipcidr — IP 表分支 |  |  | 未核对 |  |  |  |
-| 3671 | `mrs.mjs:283` | branch | else throw — classical 类型无可用名单，报错 |  |  | 未核对 |  |  |  |
-| 3672 | `mrs.mjs:285` | branch | return { behavior, count, parsed: out } — 返回解码结果 |  |  | 未核对 |  |  |  |
+| 3613 | `mrs.mjs:29` | constant | MRS_MAGIC — [0x4d,0x52,0x53,0x01] 即 "MRS\x01" | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3614 | `mrs.mjs:30` | constant | MRS_BEHAVIOR — { domain: 0, ipcidr: 1, classical: 2 }，classical 没有二进制体 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3615 | `mrs.mjs:32` | export | looksLikeZstd — 导出函数 looksLikeZstd(buf)：判断 zstd 魔数 28 b5 2f fd | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3616 | `mrs.mjs:35` | export | looksLikeMrs — 导出函数 looksLikeMrs(buf)：判断是否以 MRS\x01 开头 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3617 | `mrs.mjs:39` | function | class Reader — 顺序读取器，所有多字节数按大端解析 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3618 | `mrs.mjs:40` | function | Reader.constructor — 保存 buf 并把 pos 置 0 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3619 | `mrs.mjs:44` | function | Reader.bytes — 取 n 字节并推进 pos | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3620 | `mrs.mjs:45` | branch | if (n < 0 // this.pos + n > this.buf.length) throw — 越界抛「.mrs 文件不完整」 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3621 | `mrs.mjs:50` | function | Reader.u8 — 读 1 字节 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3622 | `mrs.mjs:54` | function | Reader.i64 — 读 int64BE，超 2^53 视为文件损坏 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3623 | `mrs.mjs:59` | branch | if (!Number.isSafeInteger(v) // v < 0) throw — 长度不合法抛错 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3624 | `mrs.mjs:68` | function | bitAt — 按位取位：uint64 大端存放、word 内从最低位数起，越界当 0 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3625 | `mrs.mjs:70` | branch | if (idx >= bytes.length) return 0 — leaves 表只长到最后一个叶子，越界即 0 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3626 | `mrs.mjs:74` | constant | POPCNT — 256 项字节 popcount 表，避免逐位统计 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3627 | `mrs.mjs:75` | branch | for (let i = 1; i < 256; i++) — 递推填充 POPCNT | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3628 | `mrs.mjs:79` | function | buildRank — 每个 word 之前 1 的个数的前缀表（rank 预计算，避免平方级） | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3629 | `mrs.mjs:91` | function | rankInWord — 一个 word 内 [0,bits) 的 1 的个数 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3630 | `mrs.mjs:101` | function | rank1 — 位图 [0,i) 内 1 的个数 = 前缀表 + 字内 rank | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3631 | `mrs.mjs:107` | function | select1 — 第 i 个 1（从 0 数）所在的位，二分查前缀表后再字内扫描 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3632 | `mrs.mjs:116` | branch | if (word < 0) throw — 位图损坏 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3633 | `mrs.mjs:133` | branch | throw new Error('.mrs 位图损坏') — 扫描未命中同样视为损坏 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3634 | `mrs.mjs:137` | function | domainSetKeys — succinct trie 遍历，回调输出所有 key（倒序存储） | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3635 | `mrs.mjs:141` | branch | if (bitAt(leaves, nodeId)) onKey(key) — 叶子节点产出一条域名 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3636 | `mrs.mjs:143` | branch | if (bitAt(bitmapBytes, bmIdx)) return — bitmap 位为 1 表示无子节点，回溯 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3637 | `mrs.mjs:145` | branch | traverse(nextNodeId, select1(...) + 1) — 递归进入子节点，key 压入 labels[bmIdx - nodeId] | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3638 | `mrs.mjs:147` | branch | key.pop() — 回溯时弹出当前标签 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3639 | `mrs.mjs:154` | function | readDomainSet — 读 domain 体：版本 + leaves 位图 + labelBitmap + labels | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3640 | `mrs.mjs:155` | branch | if (r.u8() !== 1) throw — 域名表版本不是 1 报错 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3641 | `mrs.mjs:163` | constant | decoder — TextDecoder 解码 labels 字节 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3642 | `mrs.mjs:167` | branch | for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i] — 倒序还原域名 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3643 | `mrs.mjs:168` | branch | out.push(decoder.decode(buf)) — 收集解出的域名 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3644 | `mrs.mjs:173` | function | ipFromBytes — 16 字节转 IP；::ffff: 形式判为 IPv4 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3645 | `mrs.mjs:182` | function | ipToString — IP 转字符串；IPv6 压缩最长连续 0 段 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3646 | `mrs.mjs:188` | branch | for (let i = 0; i < 8; i++) — 寻找最长连续 0 段 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3647 | `mrs.mjs:198` | branch | if (bestLen < 2) return hex.join(':') — 不足两段不压缩 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3648 | `mrs.mjs:202` | function | ipToBigInt — IP → BigInt（v4 按 8 位、v6 按 16 位累加） | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3649 | `mrs.mjs:209` | function | bigIntToIp — BigInt → { v4, parts } | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3650 | `mrs.mjs:217` | function | rangeToCidrs — 起止地址区间拆成最少的 CIDR 前缀 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3651 | `mrs.mjs:223` | branch | while (start <= end) — 逐块对齐切分 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3652 | `mrs.mjs:228` | branch | if (start % block !== 0n // start + block - 1n > end) break — 找最大对齐块 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3653 | `mrs.mjs:233` | branch | if (out.length > 100000) break — 病态输入护栏 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3654 | `mrs.mjs:238` | function | readIpCidrSet — 读 ipcidr 体：版本 + 区间条数，每段 16+16 字节 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3655 | `mrs.mjs:239` | branch | if (r.u8() !== 1) throw — IP 表版本不是 1 报错 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3656 | `mrs.mjs:242` | branch | for (let i = 0; i < count; i++) — 逐区间展开成 CIDR | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3657 | `mrs.mjs:252` | export | decodeMrs — 导出函数 decodeMrs(payload)：解码已 zstd 解压的 .mrs，返回 { behavior, count, parsed } | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3658 | `mrs.mjs:254` | branch | if (!looksLikeMrs(buf)) throw — 魔数不对报错 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3659 | `mrs.mjs:256` | branch | r.bytes(4) — 跳过魔数 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3660 | `mrs.mjs:257` | field | behavior — 1 字节 behavior（domain/ipcidr/classical） | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3661 | `mrs.mjs:258` | field | count — int64 条数，仅用于核对 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3662 | `mrs.mjs:259` | field | extra — 预留段长度 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3663 | `mrs.mjs:260` | branch | if (extra > 0) r.bytes(extra) — 跳过预留段 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3664 | `mrs.mjs:262` | default | out — 五个字段默认空数组：domain / domain_suffix / domain_keyword / domain_regex / ip_cidr | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3665 | `mrs.mjs:263` | branch | behavior === MRS_BEHAVIOR.domain — 域名表分支 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3666 | `mrs.mjs:269` | branch | if (key.startsWith('+.')) suffixes.add(key.slice(2)) — 先收集后缀集合用于去重 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3667 | `mrs.mjs:272` | branch | out.domain_suffix.push(key.slice(2)) — +.example.com 归 domain_suffix | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3668 | `mrs.mjs:275` | branch | key.includes('*') — 含 * 的 key 转成单层通配正则放入 domain_regex | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3669 | `mrs.mjs:277` | branch | else if (!suffixes.has(key)) out.domain.push(key) — 精确项与后缀重复时丢弃 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3670 | `mrs.mjs:280` | branch | behavior === MRS_BEHAVIOR.ipcidr — IP 表分支 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3671 | `mrs.mjs:283` | branch | else throw — classical 类型无可用名单，报错 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
+| 3672 | `mrs.mjs:285` | branch | return { behavior, count, parsed: out } — 返回解码结果 | backend/internal/mihomo/mrs.go；backend/internal/rulelist/binary.go | .mrs 由内核命令转成文本名单，domain/ipcidr 语义一致 | 一致（等价：调用 mihomo 转换） | 测试通过 | 行为测试 |  |
 | 3673 | `mrs.test.mjs:1` | import | node:assert/strict — 测试断言 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 3674 | `mrs.test.mjs:2` | import | node:test — 测试运行器 | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 3675 | `mrs.test.mjs:3` | import | readFileSync — node:fs，读取 fixtures 下的 .mrs | backend/internal/mihomo/mrs.go；rulelist/binary.go | 解码/魔数/错误路径 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
