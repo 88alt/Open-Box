@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3179,13 +3179,13 @@
 | 3175 | `emit-endpoint.mjs:19` | field | endpoint 输出 — type wireguard、tag、system false | core/internal/config/build.go endpoint 字段装配 | wireguard endpoint 字段与 462 相同 | 一致 | build_head/build_tail wireguard 向量 | 行为测试 |  |
 | 3176 | `emit-endpoint.mjs:23` | field | address — local_address 数组逐项 withPrefix | core/internal/config/build.go endpoint 字段装配 | wireguard endpoint 字段与 462 相同 | 一致 | build_head/build_tail wireguard 向量 | 行为测试 |  |
 | 3177 | `emit-endpoint.mjs:24` | field | private_key — f.private_key 原样写入 | core/internal/config/build.go endpoint 字段装配 | wireguard endpoint 字段与 462 相同 | 一致 | build_head/build_tail wireguard 向量 | 行为测试 |  |
-| 3178 | `emit-endpoint.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3179 | `emit-endpoint.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3180 | `emit-endpoint.test.mjs:3` | import | emitEndpoint — 从 ./emit-endpoint.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3181 | `emit-endpoint.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3182 | `emit-endpoint.test.mjs:6` | test | wireguard endpoint emit — 字段完整时应输出 type/tag/system/address/private_key/peers |  |  | 未核对 |  |  |  |
-| 3183 | `emit-endpoint.test.mjs:14` | test | pre_shared_key 透传 — peers[0].pre_shared_key 为 psk |  |  | 未核对 |  |  |  |
-| 3184 | `emit-endpoint.test.mjs:19` | test | 非 wireguard 抛错 — trojan 节点调用 emitEndpoint 抛 /wireguard/ |  |  | 未核对 |  |  |  |
+| 3178 | `emit-endpoint.test.mjs:1` | import | assert — node:assert/strict | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3179 | `emit-endpoint.test.mjs:2` | import | test — node:test | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3180 | `emit-endpoint.test.mjs:3` | import | emitEndpoint — 从 ./emit-endpoint.mjs 导入 | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3181 | `emit-endpoint.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3182 | `emit-endpoint.test.mjs:6` | test | wireguard endpoint emit — 字段完整时应输出 type/tag/system/address/private_key/peers | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3183 | `emit-endpoint.test.mjs:14` | test | pre_shared_key 透传 — peers[0].pre_shared_key 为 psk | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
+| 3184 | `emit-endpoint.test.mjs:19` | test | 非 wireguard 抛错 — trojan 节点调用 emitEndpoint 抛 /wireguard/ | core/internal/config/build.go；build_head/build_tail wireguard 向量 | endpoint 字段/裸 IP 补前缀期望相同 | 一致 | emit wireguard 向量 | 行为测试 |  |
 | 3185 | `emit-outbound.mjs:1` | import | node-fields.mjs 归一化函数 — normalizeHopInterval、normalizeHopPorts、normalizeRealityShortId、normalizeUtlsFingerprint、normalizeVlessFlow | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | emit/outbound 对照 | 读代码 |  |
 | 3186 | `emit-outbound.mjs:8` | export | TRANSPORT_TYPES — 合法传输类型集合 ws/http/grpc/httpupgrade/quic | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
 | 3187 | `emit-outbound.mjs:10` | function | hostList — 把 host 字符串或数组整理成去空白非空列表 | core/internal/emit/outbound.go:12-92 | 传输类型/headers/host | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |

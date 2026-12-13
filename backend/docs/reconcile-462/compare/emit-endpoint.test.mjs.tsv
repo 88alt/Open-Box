@@ -1,0 +1,8 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+emit-endpoint.test.mjs	1	import	assert	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	2	import	test	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	3	import	emitEndpoint	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	4	import	createNode	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	6	test	wireguard endpoint emit	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	14	test	pre_shared_key 透传	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	
+emit-endpoint.test.mjs	19	test	非 wireguard 抛错	一致	core/internal/config/build.go；build_head/build_tail wireguard 向量	endpoint 字段/裸 IP 补前缀期望相同	emit wireguard 向量	行为测试	

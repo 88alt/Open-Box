@@ -3176,13 +3176,13 @@ emit-endpoint.mjs	18	pre_shared_key	core/internal/config/build.go endpoint 字�
 emit-endpoint.mjs	19	endpoint 输出	core/internal/config/build.go endpoint 字段装配	一致
 emit-endpoint.mjs	23	address	core/internal/config/build.go endpoint 字段装配	一致
 emit-endpoint.mjs	24	private_key	core/internal/config/build.go endpoint 字段装配	一致
-emit-endpoint.test.mjs	1	assert		未定位
-emit-endpoint.test.mjs	2	test		未定位
-emit-endpoint.test.mjs	3	emitEndpoint		未定位
-emit-endpoint.test.mjs	4	createNode		未定位
-emit-endpoint.test.mjs	6	wireguard endpoint emit		未定位
-emit-endpoint.test.mjs	14	pre_shared_key 透传		未定位
-emit-endpoint.test.mjs	19	非 wireguard 抛错		未定位
+emit-endpoint.test.mjs	1	assert	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	2	test	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	3	emitEndpoint	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	4	createNode	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	6	wireguard endpoint emit	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	14	pre_shared_key 透传	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
+emit-endpoint.test.mjs	19	非 wireguard 抛错	core/internal/config/build.go；build_head/build_tail wireguard 向量	一致
 emit-outbound.mjs	1	node-fields.mjs 归一化函数	Go 包导入	一致（Go 移植）
 emit-outbound.mjs	8	TRANSPORT_TYPES	core/internal/emit/outbound.go:12-92	一致
 emit-outbound.mjs	10	hostList	core/internal/emit/outbound.go:12-92	一致
