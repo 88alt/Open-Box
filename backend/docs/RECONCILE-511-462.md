@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -117,81 +117,81 @@
 | 113 | `chain-proxy.mjs:161` | branch | bad 为空 — 本轮没有坏条目,结束循环 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
 | 114 | `chain-proxy.mjs:162` | command | candidates.filter — 去掉本轮坏条目继续 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
 | 115 | `chain-proxy.mjs:164` | default | resolveChainNodes 返回 — { nodes: candidates, skipped } | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
-| 116 | `chain-proxy.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
-| 117 | `chain-proxy.test.mjs:2` | import | test — 从 node:test 导入 test |  |  | 未核对 |  |  |  |
-| 118 | `chain-proxy.test.mjs:3` | import | chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies — 从 ./chain-proxy.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 119 | `chain-proxy.test.mjs:4` | import | emitOutbound — 从 ./emit-outbound.mjs 导入出站生成(校验生成的出站形状) |  |  | 未核对 |  |  |  |
-| 120 | `chain-proxy.test.mjs:5` | import | buildConfig — 从 ./config.mjs 导入配置生成(端到端校验) |  |  | 未核对 |  |  |  |
-| 121 | `chain-proxy.test.mjs:6` | import | defaultGroups — 从 ./user-groups.mjs 导入默认节点组 |  |  | 未核对 |  |  |  |
-| 122 | `chain-proxy.test.mjs:8` | constant | SOCKS — 测试样本:socks5:// 分享链接(带 #住宅 标签) |  |  | 未核对 |  |  |  |
-| 123 | `chain-proxy.test.mjs:9` | constant | SS — 测试样本:ss:// 分享链接 |  |  | 未核对 |  |  |  |
-| 124 | `chain-proxy.test.mjs:10` | function | node — 构造测试节点(shadowsocks,服务器是 <tag>.example.com:443) |  |  | 未核对 |  |  |  |
-| 125 | `chain-proxy.test.mjs:11` | function | entry — 构造 chainProxies 条目(默认 id c1、上游 HK-01、link SOCKS) |  |  | 未核对 |  |  |  |
-| 126 | `chain-proxy.test.mjs:13` | test | parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话 — 断言 socks 节点字段与三类 error |  |  | 未核对 |  |  |  |
-| 127 | `chain-proxy.test.mjs:14` | command | parseChainNode(SOCKS) — 解析 socks5 链接 |  |  | 未核对 |  |  |  |
-| 128 | `chain-proxy.test.mjs:15` | branch | assert node.type === 'socks' — socks5 解析成 socks |  |  | 未核对 |  |  |  |
-| 129 | `chain-proxy.test.mjs:18` | branch | 空内容报错 — /不能为空/ |  |  | 未核对 |  |  |  |
-| 130 | `chain-proxy.test.mjs:19` | branch | 无效内容报错 — /没有解析出可用的节点/ |  |  | 未核对 |  |  |  |
-| 131 | `chain-proxy.test.mjs:20` | branch | 多节点报错 — /只能填一个节点/ |  |  | 未核对 |  |  |  |
-| 132 | `chain-proxy.test.mjs:23` | test | validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦 — 逐项断言各类校验文案 |  |  | 未核对 |  |  |  |
-| 133 | `chain-proxy.test.mjs:24` | branch | 合法条目 — validateChainProxies([entry()]) === '' |  |  | 未核对 |  |  |  |
-| 134 | `chain-proxy.test.mjs:25` | branch | 非数组 — /must be an array/ |  |  | 未核对 |  |  |  |
-| 135 | `chain-proxy.test.mjs:26` | branch | id 非法 — /id must match/ |  |  | 未核对 |  |  |  |
-| 136 | `chain-proxy.test.mjs:27` | branch | 名称为空 — /名称不能为空/ |  |  | 未核对 |  |  |  |
-| 137 | `chain-proxy.test.mjs:28` | branch | 名称重复 — /名称重复/ |  |  | 未核对 |  |  |  |
-| 138 | `chain-proxy.test.mjs:29` | branch | 缺上游 — /还没有选上游/ |  |  | 未核对 |  |  |  |
-| 139 | `chain-proxy.test.mjs:30` | branch | 上游是自己 — /不能是它自己/ |  |  | 未核对 |  |  |  |
-| 140 | `chain-proxy.test.mjs:31` | branch | link 无效 — /没有解析出可用的节点/ |  |  | 未核对 |  |  |  |
-| 141 | `chain-proxy.test.mjs:34` | test | normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node) — 断言整理后的对象(忽略伪造 node) |  |  | 未核对 |  |  |  |
-| 142 | `chain-proxy.test.mjs:35` | command | normalizeChainProxies — 传入带空白与伪造 node 的条目 |  |  | 未核对 |  |  |  |
-| 143 | `chain-proxy.test.mjs:36` | branch | assert.deepEqual — 结果为 socks://res.example.net:1080 摘要 |  |  | 未核对 |  |  |  |
-| 144 | `chain-proxy.test.mjs:39` | test | chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记 — 断言只有 1 条、tag/chain/detour 正确 |  |  | 未核对 |  |  |  |
-| 145 | `chain-proxy.test.mjs:40` | command | chainNodes — 传入启用 / 停用 / 坏链接三条 |  |  | 未核对 |  |  |  |
-| 146 | `chain-proxy.test.mjs:41` | branch | assert length === 1 — 停用与坏链接被过滤 |  |  | 未核对 |  |  |  |
-| 147 | `chain-proxy.test.mjs:43` | branch | assert chain === true — 链式节点标记 |  |  | 未核对 |  |  |  |
-| 148 | `chain-proxy.test.mjs:44` | branch | assert detour === 'HK-01' — 上游即 detour |  |  | 未核对 |  |  |  |
-| 149 | `chain-proxy.test.mjs:47` | test | resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来 — 断言留下与剔除的条目及原因 |  |  | 未核对 |  |  |  |
-| 150 | `chain-proxy.test.mjs:48` | constant | nodes — HK-01 / US-01 两个节点 |  |  | 未核对 |  |  |  |
-| 151 | `chain-proxy.test.mjs:49` | constant | groups — 默认组 + 静态组「住宅组」(成员是环里的节点) |  |  | 未核对 |  |  |  |
-| 152 | `chain-proxy.test.mjs:50` | command | resolveChainNodes — 传入 6 条链式代理 |  |  | 未核对 |  |  |  |
-| 153 | `chain-proxy.test.mjs:61` | branch | assert 留下的 tag — 只剩「二跳」「住宅-美国」(链式可再套一层) |  |  | 未核对 |  |  |  |
-| 154 | `chain-proxy.test.mjs:63` | branch | assert reasons — 没上游/走直连 → upstream,US-01 → duplicate,环里的 → cycle |  |  | 未核对 |  |  |  |
-| 155 | `chain-proxy.test.mjs:68` | test | resolveChainNodes:再多条链式代理同时没了上游也一条不留 — 回归 2026-09-22 内核 FATAL:6 条上游全失效时全部剔除 |  |  | 未核对 |  |  |  |
-| 156 | `chain-proxy.test.mjs:69` | constant | chainProxies — 6 条上游都指向「香港-自动」的链式代理 |  |  | 未核对 |  |  |  |
-| 157 | `chain-proxy.test.mjs:70` | command | resolveChainNodes — 默认组里没有「香港-自动」 |  |  | 未核对 |  |  |  |
-| 158 | `chain-proxy.test.mjs:71` | branch | assert nodes 为空 — 一条都不留 |  |  | 未核对 |  |  |  |
-| 159 | `chain-proxy.test.mjs:72` | branch | assert skipped.length === 6 — 6 条都被记录 |  |  | 未核对 |  |  |  |
-| 160 | `chain-proxy.test.mjs:73` | branch | assert 原因全为 upstream — 原因一致 |  |  | 未核对 |  |  |  |
-| 161 | `chain-proxy.test.mjs:75` | command | buildConfig — 端到端生成配置 |  |  | 未核对 |  |  |  |
-| 162 | `chain-proxy.test.mjs:76` | branch | assert 配置里没有链式节点 — outbounds 里没有 /^住宅-/ 的 tag |  |  | 未核对 |  |  |  |
-| 163 | `chain-proxy.test.mjs:79` | test | buildConfig:链式节点带 detour 进出站;静态成员能引用它,「全部节点」这类动态组不会自动收它;它的地址不进节点站点直连 — 配置级断言 |  |  | 未核对 |  |  |  |
-| 164 | `chain-proxy.test.mjs:80` | constant | nodes — 只有 HK-01 |  |  | 未核对 |  |  |  |
-| 165 | `chain-proxy.test.mjs:81` | constant | groups — 默认组 + 静态组「住宅组」(成员为链式节点) |  |  | 未核对 |  |  |  |
-| 166 | `chain-proxy.test.mjs:82` | constant | profile — 带 chainProxies、空 policies、dns.split 的档案 |  |  | 未核对 |  |  |  |
-| 167 | `chain-proxy.test.mjs:83` | command | buildConfig — 生成配置 |  |  | 未核对 |  |  |  |
-| 168 | `chain-proxy.test.mjs:84` | branch | chain 出站 — 找到 tag 为「住宅-美国」的出站 |  |  | 未核对 |  |  |  |
-| 169 | `chain-proxy.test.mjs:86` | branch | assert detour === 'HK-01' — 链式节点带 detour |  |  | 未核对 |  |  |  |
-| 170 | `chain-proxy.test.mjs:88` | branch | assert 静态组成员 — 「住宅组」outbounds 为 ['住宅-美国'] |  |  | 未核对 |  |  |  |
-| 171 | `chain-proxy.test.mjs:89` | branch | 动态组断言循环 — 其它含 outbounds 的组不得自动收链式节点 |  |  | 未核对 |  |  |  |
-| 172 | `chain-proxy.test.mjs:92` | branch | assert 路由规则不含链式节点地址 — res.example.net 不进直连规则 |  |  | 未核对 |  |  |  |
-| 173 | `chain-proxy.test.mjs:93` | branch | assert 普通节点无 detour — HK-01 的 detour 为 undefined |  |  | 未核对 |  |  |  |
-| 174 | `chain-proxy.test.mjs:96` | test | parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS — 断言改写结果与生成的 http 出站 |  |  | 未核对 |  |  |  |
-| 175 | `chain-proxy.test.mjs:97` | branch | Thordata 纯文本 — host:port:user:pass → http://user:pass@host:port |  |  | 未核对 |  |  |  |
-| 176 | `chain-proxy.test.mjs:98` | branch | 密码含冒号 — user:p:a:ss@host:port → 密码 url 编码为 p%3Aa%3Ass |  |  | 未核对 |  |  |  |
-| 177 | `chain-proxy.test.mjs:99` | branch | host:port — 无凭据 → http://host:port |  |  | 未核对 |  |  |  |
-| 178 | `chain-proxy.test.mjs:100` | branch | 带 :// 不改写 — socks5:// 返回空串 |  |  | 未核对 |  |  |  |
-| 179 | `chain-proxy.test.mjs:101` | branch | 端口非法 — host:99999x:u:p 返回空串 |  |  | 未核对 |  |  |  |
-| 180 | `chain-proxy.test.mjs:102` | branch | 普通文本 — 'just some text' 返回空串 |  |  | 未核对 |  |  |  |
-| 181 | `chain-proxy.test.mjs:103` | branch | HTTP 代理循环 — 两种写法都解析成 http 节点 |  |  | 未核对 |  |  |  |
-| 182 | `chain-proxy.test.mjs:108` | branch | assert node.type === 'http' — 统一按 HTTP 代理出站 |  |  | 未核对 |  |  |  |
-| 183 | `chain-proxy.test.mjs:111` | branch | assert emitOutbound — 出站带 username / password,无 TLS |  |  | 未核对 |  |  |  |
-| 184 | `chain-proxy.test.mjs:113` | branch | https 账号 — 解析 https:// 形式 |  |  | 未核对 |  |  |  |
-| 185 | `chain-proxy.test.mjs:116` | branch | assert tls.enabled — https 出站带 TLS |  |  | 未核对 |  |  |  |
-| 186 | `chain-proxy.test.mjs:117` | branch | assert tls.server_name — server_name 为主机名 |  |  | 未核对 |  |  |  |
-| 187 | `chain-proxy.test.mjs:118` | branch | assert server — user:p:a:ss@1.2.3.4:1080 的服务器为 1.2.3.4 |  |  | 未核对 |  |  |  |
-| 188 | `chain-proxy.test.mjs:119` | branch | assert password — 密码保留为 p:a:ss |  |  | 未核对 |  |  |  |
-| 189 | `chain-proxy.test.mjs:120` | branch | assert 无主机报错 — http://nohost 报格式不对 / 解析失败 |  |  | 未核对 |  |  |  |
-| 190 | `chain-proxy.test.mjs:122` | branch | assert socks5 仍是 socks — socks5:// 链接类型为 socks |  |  | 未核对 |  |  |  |
+| 116 | `chain-proxy.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 117 | `chain-proxy.test.mjs:2` | import | test — 从 node:test 导入 test | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 118 | `chain-proxy.test.mjs:3` | import | chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies — 从 ./chain-proxy.mjs 导入被测函数 | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 119 | `chain-proxy.test.mjs:4` | import | emitOutbound — 从 ./emit-outbound.mjs 导入出站生成(校验生成的出站形状) | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 120 | `chain-proxy.test.mjs:5` | import | buildConfig — 从 ./config.mjs 导入配置生成(端到端校验) | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 121 | `chain-proxy.test.mjs:6` | import | defaultGroups — 从 ./user-groups.mjs 导入默认节点组 | core/internal/config/chain_vectors_test.go；backend/internal/sub | Go testing 覆盖 | 一致（Go 测试路径） | 代码对照 | 代码对照 |  |
+| 122 | `chain-proxy.test.mjs:8` | constant | SOCKS — 测试样本:socks5:// 分享链接(带 #住宅 标签) | core/internal/config；backend/internal/sub | socks5 仍按 socks | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 123 | `chain-proxy.test.mjs:9` | constant | SS — 测试样本:ss:// 分享链接 | core/internal/config；backend/internal/sub | socks5 仍按 socks | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 124 | `chain-proxy.test.mjs:10` | function | node — 构造测试节点(shadowsocks,服务器是 <tag>.example.com:443) | core/internal/config；backend/internal/sub | socks5 仍按 socks | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 125 | `chain-proxy.test.mjs:11` | function | entry — 构造 chainProxies 条目(默认 id c1、上游 HK-01、link SOCKS) | core/internal/config；backend/internal/sub | socks5 仍按 socks | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 126 | `chain-proxy.test.mjs:13` | test | parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话 — 断言 socks 节点字段与三类 error | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 127 | `chain-proxy.test.mjs:14` | command | parseChainNode(SOCKS) — 解析 socks5 链接 | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 128 | `chain-proxy.test.mjs:15` | branch | assert node.type === 'socks' — socks5 解析成 socks | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 129 | `chain-proxy.test.mjs:18` | branch | 空内容报错 — /不能为空/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 130 | `chain-proxy.test.mjs:19` | branch | 无效内容报错 — /没有解析出可用的节点/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 131 | `chain-proxy.test.mjs:20` | branch | 多节点报错 — /只能填一个节点/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 132 | `chain-proxy.test.mjs:23` | test | validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦 — 逐项断言各类校验文案 | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 133 | `chain-proxy.test.mjs:24` | branch | 合法条目 — validateChainProxies([entry()]) === '' | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 134 | `chain-proxy.test.mjs:25` | branch | 非数组 — /must be an array/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 135 | `chain-proxy.test.mjs:26` | branch | id 非法 — /id must match/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 136 | `chain-proxy.test.mjs:27` | branch | 名称为空 — /名称不能为空/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 137 | `chain-proxy.test.mjs:28` | branch | 名称重复 — /名称重复/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 138 | `chain-proxy.test.mjs:29` | branch | 缺上游 — /还没有选上游/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 139 | `chain-proxy.test.mjs:30` | branch | 上游是自己 — /不能是它自己/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 140 | `chain-proxy.test.mjs:31` | branch | link 无效 — /没有解析出可用的节点/ | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 141 | `chain-proxy.test.mjs:34` | test | normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node) — 断言整理后的对象(忽略伪造 node) | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 142 | `chain-proxy.test.mjs:35` | command | normalizeChainProxies — 传入带空白与伪造 node 的条目 | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 143 | `chain-proxy.test.mjs:36` | branch | assert.deepEqual — 结果为 socks://res.example.net:1080 摘要 | core/internal/config/chain.go:9 | 462 在 engine 解析链接并校验；main 只核对已解析候选 | 差异（链接解析留在 Node/前端） | 代码对照 | 代码对照 |  |
+| 144 | `chain-proxy.test.mjs:39` | test | chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记 — 断言只有 1 条、tag/chain/detour 正确 | core/internal/config/chain.go | 462 engine 生成带 chain/detour 的候选；main 直接收候选 | 差异（main 无 chainNodes 构造） | 代码对照 | 代码对照 |  |
+| 145 | `chain-proxy.test.mjs:40` | command | chainNodes — 传入启用 / 停用 / 坏链接三条 | core/internal/config/chain.go | 462 engine 生成带 chain/detour 的候选；main 直接收候选 | 差异（main 无 chainNodes 构造） | 代码对照 | 代码对照 |  |
+| 146 | `chain-proxy.test.mjs:41` | branch | assert length === 1 — 停用与坏链接被过滤 | core/internal/config/chain.go | 462 engine 生成带 chain/detour 的候选；main 直接收候选 | 差异（main 无 chainNodes 构造） | 代码对照 | 代码对照 |  |
+| 147 | `chain-proxy.test.mjs:43` | branch | assert chain === true — 链式节点标记 | core/internal/config/chain.go | 462 engine 生成带 chain/detour 的候选；main 直接收候选 | 差异（main 无 chainNodes 构造） | 代码对照 | 代码对照 |  |
+| 148 | `chain-proxy.test.mjs:44` | branch | assert detour === 'HK-01' — 上游即 detour | core/internal/config/chain.go | 462 engine 生成带 chain/detour 的候选；main 直接收候选 | 差异（main 无 chainNodes 构造） | 代码对照 | 代码对照 |  |
+| 149 | `chain-proxy.test.mjs:47` | test | resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来 — 断言留下与剔除的条目及原因 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 150 | `chain-proxy.test.mjs:48` | constant | nodes — HK-01 / US-01 两个节点 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 151 | `chain-proxy.test.mjs:49` | constant | groups — 默认组 + 静态组「住宅组」(成员是环里的节点) | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 152 | `chain-proxy.test.mjs:50` | command | resolveChainNodes — 传入 6 条链式代理 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 153 | `chain-proxy.test.mjs:61` | branch | assert 留下的 tag — 只剩「二跳」「住宅-美国」(链式可再套一层) | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 154 | `chain-proxy.test.mjs:63` | branch | assert reasons — 没上游/走直连 → upstream,US-01 → duplicate,环里的 → cycle | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 155 | `chain-proxy.test.mjs:68` | test | resolveChainNodes:再多条链式代理同时没了上游也一条不留 — 回归 2026-09-22 内核 FATAL:6 条上游全失效时全部剔除 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 156 | `chain-proxy.test.mjs:69` | constant | chainProxies — 6 条上游都指向「香港-自动」的链式代理 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 157 | `chain-proxy.test.mjs:70` | command | resolveChainNodes — 默认组里没有「香港-自动」 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 158 | `chain-proxy.test.mjs:71` | branch | assert nodes 为空 — 一条都不留 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 159 | `chain-proxy.test.mjs:72` | branch | assert skipped.length === 6 — 6 条都被记录 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 160 | `chain-proxy.test.mjs:73` | branch | assert 原因全为 upstream — 原因一致 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 161 | `chain-proxy.test.mjs:75` | command | buildConfig — 端到端生成配置 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 162 | `chain-proxy.test.mjs:76` | branch | assert 配置里没有链式节点 — outbounds 里没有 /^住宅-/ 的 tag | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 163 | `chain-proxy.test.mjs:79` | test | buildConfig:链式节点带 detour 进出站;静态成员能引用它,「全部节点」这类动态组不会自动收它;它的地址不进节点站点直连 — 配置级断言 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 164 | `chain-proxy.test.mjs:80` | constant | nodes — 只有 HK-01 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 165 | `chain-proxy.test.mjs:81` | constant | groups — 默认组 + 静态组「住宅组」(成员为链式节点) | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 166 | `chain-proxy.test.mjs:82` | constant | profile — 带 chainProxies、空 policies、dns.split 的档案 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 167 | `chain-proxy.test.mjs:83` | command | buildConfig — 生成配置 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 168 | `chain-proxy.test.mjs:84` | branch | chain 出站 — 找到 tag 为「住宅-美国」的出站 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 169 | `chain-proxy.test.mjs:86` | branch | assert detour === 'HK-01' — 链式节点带 detour | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 170 | `chain-proxy.test.mjs:88` | branch | assert 静态组成员 — 「住宅组」outbounds 为 ['住宅-美国'] | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 171 | `chain-proxy.test.mjs:89` | branch | 动态组断言循环 — 其它含 outbounds 的组不得自动收链式节点 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 172 | `chain-proxy.test.mjs:92` | branch | assert 路由规则不含链式节点地址 — res.example.net 不进直连规则 | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 173 | `chain-proxy.test.mjs:93` | branch | assert 普通节点无 detour — HK-01 的 detour 为 undefined | core/internal/config/chain.go；chain_vectors_test.go | 上游失效/直连/重名/成环剔除，配置里带 detour | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
+| 174 | `chain-proxy.test.mjs:96` | test | parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS — 断言改写结果与生成的 http 出站 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 175 | `chain-proxy.test.mjs:97` | branch | Thordata 纯文本 — host:port:user:pass → http://user:pass@host:port | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 176 | `chain-proxy.test.mjs:98` | branch | 密码含冒号 — user:p:a:ss@host:port → 密码 url 编码为 p%3Aa%3Ass | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 177 | `chain-proxy.test.mjs:99` | branch | host:port — 无凭据 → http://host:port | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 178 | `chain-proxy.test.mjs:100` | branch | 带 :// 不改写 — socks5:// 返回空串 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 179 | `chain-proxy.test.mjs:101` | branch | 端口非法 — host:99999x:u:p 返回空串 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 180 | `chain-proxy.test.mjs:102` | branch | 普通文本 — 'just some text' 返回空串 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 181 | `chain-proxy.test.mjs:103` | branch | HTTP 代理循环 — 两种写法都解析成 http 节点 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 182 | `chain-proxy.test.mjs:108` | branch | assert node.type === 'http' — 统一按 HTTP 代理出站 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 183 | `chain-proxy.test.mjs:111` | branch | assert emitOutbound — 出站带 username / password,无 TLS | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 184 | `chain-proxy.test.mjs:113` | branch | https 账号 — 解析 https:// 形式 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 185 | `chain-proxy.test.mjs:116` | branch | assert tls.enabled — https 出站带 TLS | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 186 | `chain-proxy.test.mjs:117` | branch | assert tls.server_name — server_name 为主机名 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 187 | `chain-proxy.test.mjs:118` | branch | assert server — user:p:a:ss@1.2.3.4:1080 的服务器为 1.2.3.4 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 188 | `chain-proxy.test.mjs:119` | branch | assert password — 密码保留为 p:a:ss | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 189 | `chain-proxy.test.mjs:120` | branch | assert 无主机报错 — http://nohost 报格式不对 / 解析失败 | core/internal/config/chain.go | 462 把 host:port:user:pass 改写成 http://；main 未实现 | 差异（main 不解析纯文本住宅代理） | 代码对照 | 代码对照 |  |
+| 190 | `chain-proxy.test.mjs:122` | branch | assert socks5 仍是 socks — socks5:// 链接类型为 socks | core/internal/config；backend/internal/sub | socks5 仍按 socks | 一致（Go 测试覆盖） | 测试通过 | 代码对照 |  |
 | 191 | `config.mjs:1` | import | emitOutbound — 从 ./emit-outbound.mjs 导入 emitOutbound(节点 → 出站对象) |  | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 192 | `config.mjs:2` | import | TUN_INTERFACE_NAME,tunStack,tunMtu — 从 ./tun-options.mjs 导入 tun 接口名、协议栈、MTU |  | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 193 | `config.mjs:3` | import | resolveChainNodes — 从 ./chain-proxy.mjs 导入链式节点核对函数 |  | 与 462 思路一致；511 产物/代码未见相反行为 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |

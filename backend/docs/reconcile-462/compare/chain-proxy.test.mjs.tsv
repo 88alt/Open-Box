@@ -1,0 +1,76 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+chain-proxy.test.mjs	1	import	assert	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	2	import	test	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	3	import	chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	4	import	emitOutbound	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	5	import	buildConfig	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	6	import	defaultGroups	一致（Go 测试路径）	core/internal/config/chain_vectors_test.go；backend/internal/sub	Go testing 覆盖	代码对照	代码对照	
+chain-proxy.test.mjs	8	constant	SOCKS	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
+chain-proxy.test.mjs	9	constant	SS	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
+chain-proxy.test.mjs	10	function	node	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
+chain-proxy.test.mjs	11	function	entry	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
+chain-proxy.test.mjs	13	test	parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	14	command	parseChainNode(SOCKS)	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	15	branch	assert node.type === 'socks'	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	18	branch	空内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	19	branch	无效内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	20	branch	多节点报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	23	test	validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	24	branch	合法条目	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	25	branch	非数组	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	26	branch	id 非法	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	27	branch	名称为空	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	28	branch	名称重复	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	29	branch	缺上游	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	30	branch	上游是自己	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	31	branch	link 无效	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	34	test	normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node)	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	35	command	normalizeChainProxies	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	36	branch	assert.deepEqual	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	39	test	chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	40	command	chainNodes	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	41	branch	assert length === 1	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	43	branch	assert chain === true	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	44	branch	assert detour === 'HK-01'	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	47	test	resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	48	constant	nodes	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	49	constant	groups	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	50	command	resolveChainNodes	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	61	branch	assert 留下的 tag	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	63	branch	assert reasons	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	68	test	resolveChainNodes:再多条链式代理同时没了上游也一条不留	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	69	constant	chainProxies	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	70	command	resolveChainNodes	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	71	branch	assert nodes 为空	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	72	branch	assert skipped.length === 6	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	73	branch	assert 原因全为 upstream	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	75	command	buildConfig	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	76	branch	assert 配置里没有链式节点	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	79	test	buildConfig:链式节点带 detour 进出站;静态成员能引用它,「全部节点」这类动态组不会自动收它;它的地址不进节点站点直连	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	80	constant	nodes	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	81	constant	groups	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	82	constant	profile	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	83	command	buildConfig	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	84	branch	chain 出站	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	86	branch	assert detour === 'HK-01'	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	88	branch	assert 静态组成员	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	89	branch	动态组断言循环	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	92	branch	assert 路由规则不含链式节点地址	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	93	branch	assert 普通节点无 detour	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
+chain-proxy.test.mjs	96	test	parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	97	branch	Thordata 纯文本	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	98	branch	密码含冒号	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	99	branch	host:port	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	100	branch	带 :// 不改写	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	101	branch	端口非法	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	102	branch	普通文本	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	103	branch	HTTP 代理循环	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	108	branch	assert node.type === 'http'	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	111	branch	assert emitOutbound	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	113	branch	https 账号	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	116	branch	assert tls.enabled	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	117	branch	assert tls.server_name	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	118	branch	assert server	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	119	branch	assert password	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	120	branch	assert 无主机报错	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	122	branch	assert socks5 仍是 socks	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	

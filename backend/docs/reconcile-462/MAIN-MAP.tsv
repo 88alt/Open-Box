@@ -114,81 +114,81 @@ chain-proxy.mjs	158	成环	core/internal/config/chain.go:13-122	一致
 chain-proxy.mjs	161	bad 为空	core/internal/config/chain.go:13-122	一致
 chain-proxy.mjs	162	candidates.filter	core/internal/config/chain.go:13-122	一致
 chain-proxy.mjs	164	resolveChainNodes 返回	core/internal/config/chain.go:13-122	一致
-chain-proxy.test.mjs	1	assert		未定位
-chain-proxy.test.mjs	2	test		未定位
-chain-proxy.test.mjs	3	chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies	backend/internal/kernelgen/kernelgen.go:682	已定位
-chain-proxy.test.mjs	4	emitOutbound		未定位
-chain-proxy.test.mjs	5	buildConfig	backend/internal/probe/probe.go:224	已定位
-chain-proxy.test.mjs	6	defaultGroups	backend/internal/api/profile/profile.go:99	已定位
-chain-proxy.test.mjs	8	SOCKS		未定位
-chain-proxy.test.mjs	9	SS		未定位
-chain-proxy.test.mjs	10	node	backend/internal/traffic/query.go:357	已定位
-chain-proxy.test.mjs	11	entry	backend/internal/hotswap/hotswap.go:80	已定位
-chain-proxy.test.mjs	13	parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话		未定位
-chain-proxy.test.mjs	14	parseChainNode(SOCKS)		未定位
-chain-proxy.test.mjs	15	assert node.type === 'socks'		未定位
-chain-proxy.test.mjs	18	空内容报错		未定位
-chain-proxy.test.mjs	19	无效内容报错		未定位
-chain-proxy.test.mjs	20	多节点报错		未定位
-chain-proxy.test.mjs	23	validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦		未定位
-chain-proxy.test.mjs	24	合法条目		未定位
-chain-proxy.test.mjs	25	非数组		未定位
-chain-proxy.test.mjs	26	id 非法	backend/internal/contentfilter/document.go:113	已定位
-chain-proxy.test.mjs	27	名称为空		未定位
-chain-proxy.test.mjs	28	名称重复		未定位
-chain-proxy.test.mjs	29	缺上游		未定位
-chain-proxy.test.mjs	30	上游是自己		未定位
-chain-proxy.test.mjs	31	link 无效		未定位
-chain-proxy.test.mjs	34	normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node)		未定位
-chain-proxy.test.mjs	35	normalizeChainProxies		未定位
-chain-proxy.test.mjs	36	assert.deepEqual		未定位
-chain-proxy.test.mjs	39	chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记	backend/internal/kernelgen/kernelgen.go:682	已定位
-chain-proxy.test.mjs	40	chainNodes	backend/internal/kernelgen/kernelgen.go:682	已定位
-chain-proxy.test.mjs	41	assert length === 1		未定位
-chain-proxy.test.mjs	43	assert chain === true		未定位
-chain-proxy.test.mjs	44	assert detour === 'HK-01'		未定位
-chain-proxy.test.mjs	47	resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来		未定位
-chain-proxy.test.mjs	48	nodes	backend/internal/backup/backup.go:179	已定位
-chain-proxy.test.mjs	49	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-chain-proxy.test.mjs	50	resolveChainNodes		未定位
-chain-proxy.test.mjs	61	assert 留下的 tag		未定位
-chain-proxy.test.mjs	63	assert reasons		未定位
-chain-proxy.test.mjs	68	resolveChainNodes:再多条链式代理同时没了上游也一条不留		未定位
-chain-proxy.test.mjs	69	chainProxies		未定位
-chain-proxy.test.mjs	70	resolveChainNodes		未定位
-chain-proxy.test.mjs	71	assert nodes 为空		未定位
-chain-proxy.test.mjs	72	assert skipped.length === 6		未定位
-chain-proxy.test.mjs	73	assert 原因全为 upstream		未定位
-chain-proxy.test.mjs	75	buildConfig	backend/internal/probe/probe.go:224	已定位
-chain-proxy.test.mjs	76	assert 配置里没有链式节点		未定位
-chain-proxy.test.mjs	79	buildConfig:链式节点带 detour 进出站;静态成员能引用它,「全部节点」这类动态组不会自动收它;它的地址不进节点站点直连	backend/internal/probe/probe.go:224	已定位
-chain-proxy.test.mjs	80	nodes	backend/internal/backup/backup.go:179	已定位
-chain-proxy.test.mjs	81	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-chain-proxy.test.mjs	82	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-chain-proxy.test.mjs	83	buildConfig	backend/internal/probe/probe.go:224	已定位
-chain-proxy.test.mjs	84	chain 出站	backend/internal/dnstest/dnstest.go:265	已定位
-chain-proxy.test.mjs	86	assert detour === 'HK-01'		未定位
-chain-proxy.test.mjs	88	assert 静态组成员		未定位
-chain-proxy.test.mjs	89	动态组断言循环		未定位
-chain-proxy.test.mjs	92	assert 路由规则不含链式节点地址		未定位
-chain-proxy.test.mjs	93	assert 普通节点无 detour		未定位
-chain-proxy.test.mjs	96	parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS		未定位
-chain-proxy.test.mjs	97	Thordata 纯文本		未定位
-chain-proxy.test.mjs	98	密码含冒号		未定位
-chain-proxy.test.mjs	99	host:port	backend/internal/dnsrewrite/server.go:319	已定位
-chain-proxy.test.mjs	100	带 :// 不改写		未定位
-chain-proxy.test.mjs	101	端口非法		未定位
-chain-proxy.test.mjs	102	普通文本		未定位
-chain-proxy.test.mjs	103	HTTP 代理循环		未定位
-chain-proxy.test.mjs	108	assert node.type === 'http'		未定位
-chain-proxy.test.mjs	111	assert emitOutbound		未定位
-chain-proxy.test.mjs	113	https 账号		未定位
-chain-proxy.test.mjs	116	assert tls.enabled		未定位
-chain-proxy.test.mjs	117	assert tls.server_name		未定位
-chain-proxy.test.mjs	118	assert server		未定位
-chain-proxy.test.mjs	119	assert password		未定位
-chain-proxy.test.mjs	120	assert 无主机报错		未定位
-chain-proxy.test.mjs	122	assert socks5 仍是 socks		未定位
+chain-proxy.test.mjs	1	assert	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	2	test	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	3	chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	4	emitOutbound	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	5	buildConfig	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	6	defaultGroups	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
+chain-proxy.test.mjs	8	SOCKS	core/internal/config；backend/internal/sub	一致（Go 测试覆盖）
+chain-proxy.test.mjs	9	SS	core/internal/config；backend/internal/sub	一致（Go 测试覆盖）
+chain-proxy.test.mjs	10	node	core/internal/config；backend/internal/sub	一致（Go 测试覆盖）
+chain-proxy.test.mjs	11	entry	core/internal/config；backend/internal/sub	一致（Go 测试覆盖）
+chain-proxy.test.mjs	13	parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	14	parseChainNode(SOCKS)	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	15	assert node.type === 'socks'	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	18	空内容报错	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	19	无效内容报错	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	20	多节点报错	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	23	validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	24	合法条目	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	25	非数组	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	26	id 非法	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	27	名称为空	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	28	名称重复	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	29	缺上游	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	30	上游是自己	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	31	link 无效	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	34	normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node)	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	35	normalizeChainProxies	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	36	assert.deepEqual	core/internal/config/chain.go:9	差异（链接解析留在 Node/前端）
+chain-proxy.test.mjs	39	chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记	core/internal/config/chain.go	差异（main 无 chainNodes 构造）
+chain-proxy.test.mjs	40	chainNodes	core/internal/config/chain.go	差异（main 无 chainNodes 构造）
+chain-proxy.test.mjs	41	assert length === 1	core/internal/config/chain.go	差异（main 无 chainNodes 构造）
+chain-proxy.test.mjs	43	assert chain === true	core/internal/config/chain.go	差异（main 无 chainNodes 构造）
+chain-proxy.test.mjs	44	assert detour === 'HK-01'	core/internal/config/chain.go	差异（main 无 chainNodes 构造）
+chain-proxy.test.mjs	47	resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	48	nodes	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	49	groups	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	50	resolveChainNodes	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	61	assert 留下的 tag	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	63	assert reasons	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	68	resolveChainNodes:再多条链式代理同时没了上游也一条不留	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	69	chainProxies	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	70	resolveChainNodes	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	71	assert nodes 为空	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	72	assert skipped.length === 6	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	73	assert 原因全为 upstream	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	75	buildConfig	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	76	assert 配置里没有链式节点	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	79	buildConfig:链式节点带 detour 进出站;静态成员能引用它,「全部节点」这类动态组不会自动收它;它的地址不进节点站点直连	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	80	nodes	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	81	groups	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	82	profile	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	83	buildConfig	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	84	chain 出站	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	86	assert detour === 'HK-01'	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	88	assert 静态组成员	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	89	动态组断言循环	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	92	assert 路由规则不含链式节点地址	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	93	assert 普通节点无 detour	core/internal/config/chain.go；chain_vectors_test.go	一致（Go 测试覆盖）
+chain-proxy.test.mjs	96	parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	97	Thordata 纯文本	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	98	密码含冒号	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	99	host:port	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	100	带 :// 不改写	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	101	端口非法	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	102	普通文本	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	103	HTTP 代理循环	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	108	assert node.type === 'http'	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	111	assert emitOutbound	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	113	https 账号	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	116	assert tls.enabled	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	117	assert tls.server_name	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	118	assert server	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	119	assert password	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	120	assert 无主机报错	core/internal/config/chain.go	差异（main 不解析纯文本住宅代理）
+chain-proxy.test.mjs	122	assert socks5 仍是 socks	core/internal/config；backend/internal/sub	一致（Go 测试覆盖）
 config.mjs	1	emitOutbound		未定位
 config.mjs	2	TUN_INTERFACE_NAME,tunStack,tunMtu		未定位
 config.mjs	3	resolveChainNodes		未定位
