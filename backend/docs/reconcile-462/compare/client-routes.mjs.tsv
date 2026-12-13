@@ -1,0 +1,106 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+client-routes.mjs	6	import	net	一致（Go 移植）	Go 包导入	Go 编译期导入	clientroutes 对照	读代码	
+client-routes.mjs	11	function	isIpv4	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	12	function	isIpv6	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	13	export	isIpLiteral	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	16	export	normalizeCidr	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	17	constant	s	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	18	branch	if (!s)	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	19	field	addr/prefix/rest	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	20	branch	if (rest.length)	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	21	branch	if (isIpv4(addr))	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	22	branch	if prefix undefined	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	23	constant	n	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	24	default	return v4 cidr	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	26	branch	if (isIpv6(addr))	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	27	branch	if prefix undefined	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	28	constant	n	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	29	default	return v6 cidr	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	31	default	return ''	一致	core/internal/clientroutes/clientroutes.go:20-63	IPv4/IPv6/CIDR 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	34	export	isIpOrCidr	一致	core/internal/clientroutes		clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	36	export	normalizeMac	一致	core/internal/clientroutes/clientroutes.go:65-76	MAC 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	37	constant	s	一致	core/internal/clientroutes/clientroutes.go:65-76	MAC 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	38	default	return	一致	core/internal/clientroutes/clientroutes.go:65-76	MAC 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	40	export	isMac	一致	core/internal/clientroutes/clientroutes.go:65-76	MAC 归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	44	export	clientMatch	一致	core/internal/clientroutes/clientroutes.go:93-104	match/老档案推断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	45	branch	if match ip or mac	一致	core/internal/clientroutes/clientroutes.go:93-104	match/老档案推断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	46	default	legacy inference	一致	core/internal/clientroutes/clientroutes.go:93-104	match/老档案推断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	48	function	cleanSources	一致	core/internal/clientroutes/clientroutes.go:106-138	来源/MAC 去重	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	49	function	cleanMacs	一致	core/internal/clientroutes/clientroutes.go:106-138	来源/MAC 去重	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	56	export	normalizeClientRoutes	一致	core/internal/clientroutes/clientroutes.go:106-138	来源/MAC 去重	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	57	branch	if (!Array.isArray(list))	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	58	constant	out	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	59	branch	for (const r of list)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	60	branch	if !r / not object / enabled false	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	62	branch	if (r.admit === true)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	63	constant	match	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	64	constant	bypass	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	65	default	outbound	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	68	branch	if (!outbound)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	69	constant	base	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	70	branch	if (match === 'mac')	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	72	branch	if (macs.length)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	73	branch	else (ip)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	75	branch	if (sources.length)	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	78	default	return out	一致	core/internal/clientroutes/clientroutes.go:140-210	终端路由归一	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	82	export	clientSourceMatch	一致	core/internal/clientroutes/clientroutes.go:232-244	source 条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	83	branch	if (!cr)	一致	core/internal/clientroutes/clientroutes.go:232-244	source 条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	84	default	mac match	一致	core/internal/clientroutes/clientroutes.go:232-244	source 条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	85	default	ip match	一致	core/internal/clientroutes/clientroutes.go:232-244	source 条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	89	function	collectSources	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	90	constant	ips	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	91	constant	macs	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	92	branch	for list	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	93	branch	if !r / not object / disabled / flag not true	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	94	branch	if clientMatch mac	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	95	branch	else	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	97	default	return	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	103	export	bypassSources	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	107	export	isDirectClientRoute	一致	core/internal/clientroutes/sources.go:28-51	bypass/admit 来源	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	110	export	isProxyClientRoute	一致	core/internal/clientroutes/clientroutes.go:246-272	直连/代理判断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	125	export	terminalDnsRedirected	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	126	branch	if !cr || !autoRedirect || !splitDns	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	127	branch	if dnsMode not dnsmasq/hijack	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	128	branch	if (cr.bypass === true)	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	129	branch	if dnsMode !== 'dnsmasq'	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	130	branch	if isProxyClientRoute	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	131	default	return	一致	core/internal/clientroutes/clientroutes.go:275-300	终端 DNS 是否进内核	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	138	export	terminalDnsLocalOnly	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	142	export	terminalDnsSources	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	143	constant	out	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	144	branch	for list	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	145	branch	if !terminalDnsRedirected	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	146	constant	local	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	147	branch	if match mac	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	148	branch	else	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	150	default	return	一致（Go 部署侧）	backend/internal/mihomo/entrylists.go:70-100	terminalDns local/ips/macs	clientroutes/entrylists 对照 + 测试	产物 diff 实证	
+client-routes.mjs	157	export	admitDnsDirect	一致	core/internal/clientroutes/sources.go:54-68	admit DNS 直连判断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	158	default	return	一致	core/internal/clientroutes/sources.go:54-68	admit DNS 直连判断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	165	export	admitSources	一致	core/internal/clientroutes/sources.go:54-68	admit DNS 直连判断	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	174	export	notShareInbound	一致	core/internal/clientroutes/sources.go:71-97	共享网络守卫条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	175	export	isNotShareInbound	一致	core/internal/clientroutes/sources.go:71-97	共享网络守卫条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	176	default	isNotShareInbound checks	一致	core/internal/clientroutes/sources.go:71-97	共享网络守卫条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	177	function	hasSourceCondition	一致	core/internal/clientroutes/sources.go:71-97	共享网络守卫条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	181	constant	SHARE_GUARD_CONDITION_KEYS	一致	core/internal/clientroutes/sources.go:71-97	共享网络守卫条件	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	185	export	guardTerminalRules	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	186	constant	tags	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	187	branch	if !Array rules or no tags	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	188	branch	rules.map	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	189	branch	if !rule or not object	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	190	branch	if rule.type === 'logical'	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	191	branch	if mode!=='and' or no rules or no source condition	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	192	default	return	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	194	branch	if !hasSourceCondition(rule)	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	195	constant	cond	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	196	constant	tail	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	197	branch	for Object.entries(rule)	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	198	default	return	一致	core/internal/clientroutes/sources.go:100-170	终端规则加共享网络守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	204	export	withoutShareGuard	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	205	branch	if not logical and with guard	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	206	constant	rest	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	207	constant	tail	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	208	branch	void _t/_m/_r	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	211	branch	if rest.length===1 && non-logical	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	212	default	return	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24-32	展示前拆守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	216	constant	SHARE_GUARD_TEXT	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:21-29	内核原文去 share 守卫	clientroutes/entrylists 对照 + 测试	行为测试	
+client-routes.mjs	217	export	stripShareGuardText	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:21-29	内核原文去 share 守卫	clientroutes/entrylists 对照 + 测试	行为测试	

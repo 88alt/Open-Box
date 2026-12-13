@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2214,111 +2214,111 @@
 | 2210 | `client-config.mjs:86` | field | entry.path — `${CLIENT_RULESET_DIR}/${entry.tag}.srs` |  |  | 未核对 |  |  |  |
 | 2211 | `client-config.mjs:87` | field | ruleSets.push — entry.tag |  |  | 未核对 |  |  |  |
 | 2212 | `client-config.mjs:90` | default | return — { config: out, flags, ruleSets } |  |  | 未核对 |  |  |  |
-| 2213 | `client-routes.mjs:6` | import | net — import net from node:net |  |  | 未核对 |  |  |  |
-| 2214 | `client-routes.mjs:11` | function | isIpv4 — net.isIPv4(s) |  |  | 未核对 |  |  |  |
-| 2215 | `client-routes.mjs:12` | function | isIpv6 — net.isIPv6(s) && !s.includes('%') (zone ids rejected) |  |  | 未核对 |  |  |  |
-| 2216 | `client-routes.mjs:13` | export | isIpLiteral — isIpv4 // isIpv6 |  |  | 未核对 |  |  |  |
-| 2217 | `client-routes.mjs:16` | export | normalizeCidr — raw → canonical CIDR string or empty string |  |  | 未核对 |  |  |  |
-| 2218 | `client-routes.mjs:17` | constant | s — String(raw//'').trim() |  |  | 未核对 |  |  |  |
-| 2219 | `client-routes.mjs:18` | branch | if (!s) — return '' |  |  | 未核对 |  |  |  |
-| 2220 | `client-routes.mjs:19` | field | addr/prefix/rest — s.split('/') |  |  | 未核对 |  |  |  |
-| 2221 | `client-routes.mjs:20` | branch | if (rest.length) — return '' multiple slashes |  |  | 未核对 |  |  |  |
-| 2222 | `client-routes.mjs:21` | branch | if (isIpv4(addr)) — IPv4 branch |  |  | 未核对 |  |  |  |
-| 2223 | `client-routes.mjs:22` | branch | if prefix undefined — return addr/32 |  |  | 未核对 |  |  |  |
-| 2224 | `client-routes.mjs:23` | constant | n — Number(prefix) |  |  | 未核对 |  |  |  |
-| 2225 | `client-routes.mjs:24` | default | return v4 cidr — digits only and 0..32 else '' |  |  | 未核对 |  |  |  |
-| 2226 | `client-routes.mjs:26` | branch | if (isIpv6(addr)) — IPv6 branch |  |  | 未核对 |  |  |  |
-| 2227 | `client-routes.mjs:27` | branch | if prefix undefined — return addr/128 |  |  | 未核对 |  |  |  |
-| 2228 | `client-routes.mjs:28` | constant | n — Number(prefix) |  |  | 未核对 |  |  |  |
-| 2229 | `client-routes.mjs:29` | default | return v6 cidr — digits only and 0..128 else '' |  |  | 未核对 |  |  |  |
-| 2230 | `client-routes.mjs:31` | default | return '' — not an IP |  |  | 未核对 |  |  |  |
-| 2231 | `client-routes.mjs:34` | export | isIpOrCidr — normalizeCidr(raw) !== '' |  |  | 未核对 |  |  |  |
-| 2232 | `client-routes.mjs:36` | export | normalizeMac — trim/lowercase/dash→colon then validate 6 hex groups |  |  | 未核对 |  |  |  |
-| 2233 | `client-routes.mjs:37` | constant | s — String(raw//'').trim().toLowerCase().replace(/-/g,':') |  |  | 未核对 |  |  |  |
-| 2234 | `client-routes.mjs:38` | default | return — regex ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ? s : '' |  |  | 未核对 |  |  |  |
-| 2235 | `client-routes.mjs:40` | export | isMac — normalizeMac(raw) !== '' |  |  | 未核对 |  |  |  |
-| 2236 | `client-routes.mjs:44` | export | clientMatch — match field 'ip'/'mac', legacy inference from bypass/admit+macs |  |  | 未核对 |  |  |  |
-| 2237 | `client-routes.mjs:45` | branch | if match ip or mac — return r.match |  |  | 未核对 |  |  |  |
-| 2238 | `client-routes.mjs:46` | default | legacy inference — bypass/admit with macs → 'mac', else 'ip' |  |  | 未核对 |  |  |  |
-| 2239 | `client-routes.mjs:48` | function | cleanSources — dedupe normalized CIDRs of r.sources |  |  | 未核对 |  |  |  |
-| 2240 | `client-routes.mjs:49` | function | cleanMacs — dedupe normalized MACs of r.macs |  |  | 未核对 |  |  |  |
-| 2241 | `client-routes.mjs:56` | export | normalizeClientRoutes — (list,{directTag}) → enabled valid routes with sources/macs |  |  | 未核对 |  |  |  |
-| 2242 | `client-routes.mjs:57` | branch | if (!Array.isArray(list)) — return [] |  |  | 未核对 |  |  |  |
-| 2243 | `client-routes.mjs:58` | constant | out — [] |  |  | 未核对 |  |  |  |
-| 2244 | `client-routes.mjs:59` | branch | for (const r of list) — per route |  |  | 未核对 |  |  |  |
-| 2245 | `client-routes.mjs:60` | branch | if !r / not object / enabled false — continue |  |  | 未核对 |  |  |  |
-| 2246 | `client-routes.mjs:62` | branch | if (r.admit === true) — continue: admit is entry whitelist not routing |  |  | 未核对 |  |  |  |
-| 2247 | `client-routes.mjs:63` | constant | match — clientMatch(r) |  |  | 未核对 |  |  |  |
-| 2248 | `client-routes.mjs:64` | constant | bypass — r.bypass === true |  |  | 未核对 |  |  |  |
-| 2249 | `client-routes.mjs:65` | default | outbound — bypass → directTag // trimmed r.outbound // 'direct'; else trimmed r.outbound |  |  | 未核对 |  |  |  |
-| 2250 | `client-routes.mjs:68` | branch | if (!outbound) — continue no outbound |  |  | 未核对 |  |  |  |
-| 2251 | `client-routes.mjs:69` | constant | base — {id,name,match,outbound, bypass:true when bypass} |  |  | 未核对 |  |  |  |
-| 2252 | `client-routes.mjs:70` | branch | if (match === 'mac') — mac route push {sources:[], macs} |  |  | 未核对 |  |  |  |
-| 2253 | `client-routes.mjs:72` | branch | if (macs.length) — push mac entry |  |  | 未核对 |  |  |  |
-| 2254 | `client-routes.mjs:73` | branch | else (ip) — ip route with sources |  |  | 未核对 |  |  |  |
-| 2255 | `client-routes.mjs:75` | branch | if (sources.length) — push ip entry |  |  | 未核对 |  |  |  |
-| 2256 | `client-routes.mjs:78` | default | return out — normalized routes |  |  | 未核对 |  |  |  |
-| 2257 | `client-routes.mjs:82` | export | clientSourceMatch — route → sing-box source condition or null |  |  | 未核对 |  |  |  |
-| 2258 | `client-routes.mjs:83` | branch | if (!cr) — return null |  |  | 未核对 |  |  |  |
-| 2259 | `client-routes.mjs:84` | default | mac match — {source_mac_address: cr.macs} or null |  |  | 未核对 |  |  |  |
-| 2260 | `client-routes.mjs:85` | default | ip match — {source_ip_cidr: cr.sources} or null |  |  | 未核对 |  |  |  |
-| 2261 | `client-routes.mjs:89` | function | collectSources — (list,flag) → {ips, macs} deduped for bypass/admit |  |  | 未核对 |  |  |  |
-| 2262 | `client-routes.mjs:90` | constant | ips — [] |  |  | 未核对 |  |  |  |
-| 2263 | `client-routes.mjs:91` | constant | macs — [] |  |  | 未核对 |  |  |  |
-| 2264 | `client-routes.mjs:92` | branch | for list — iterate rules |  |  | 未核对 |  |  |  |
-| 2265 | `client-routes.mjs:93` | branch | if !r / not object / disabled / flag not true — continue |  |  | 未核对 |  |  |  |
-| 2266 | `client-routes.mjs:94` | branch | if clientMatch mac — macs.push(cleanMacs) |  |  | 未核对 |  |  |  |
-| 2267 | `client-routes.mjs:95` | branch | else — ips.push(cleanSources) |  |  | 未核对 |  |  |  |
-| 2268 | `client-routes.mjs:97` | default | return — deduped {ips, macs} |  |  | 未核对 |  |  |  |
-| 2269 | `client-routes.mjs:103` | export | bypassSources — collectSources(list,'bypass') not-into-kernel terminals |  |  | 未核对 |  |  |  |
-| 2270 | `client-routes.mjs:107` | export | isDirectClientRoute — not bypass and outbound === directTag |  |  | 未核对 |  |  |  |
-| 2271 | `client-routes.mjs:110` | export | isProxyClientRoute — not bypass, outbound set and not direct/block |  |  | 未核对 |  |  |  |
-| 2272 | `client-routes.mjs:125` | export | terminalDnsRedirected — (cr,{dnsMode,autoRedirect,directBypass,splitDns,directTag,blockTag}) → per-terminal DNS sent to kernel? |  |  | 未核对 |  |  |  |
-| 2273 | `client-routes.mjs:126` | branch | if !cr // !autoRedirect // !splitDns — return false |  |  | 未核对 |  |  |  |
-| 2274 | `client-routes.mjs:127` | branch | if dnsMode not dnsmasq/hijack — return false |  |  | 未核对 |  |  |  |
-| 2275 | `client-routes.mjs:128` | branch | if (cr.bypass === true) — return true |  |  | 未核对 |  |  |  |
-| 2276 | `client-routes.mjs:129` | branch | if dnsMode !== 'dnsmasq' — return false (hijack non-bypass not redirected) |  |  | 未核对 |  |  |  |
-| 2277 | `client-routes.mjs:130` | branch | if isProxyClientRoute — return true |  |  | 未核对 |  |  |  |
-| 2278 | `client-routes.mjs:131` | default | return — directBypass !== false && isDirectClientRoute |  |  | 未核对 |  |  |  |
-| 2279 | `client-routes.mjs:138` | export | terminalDnsLocalOnly — cr.bypass === true (only queries to router itself) |  |  | 未核对 |  |  |  |
-| 2280 | `client-routes.mjs:142` | export | terminalDnsSources — (list,options) → {ips,macs,localIps,localMacs} deduped |  |  | 未核对 |  |  |  |
-| 2281 | `client-routes.mjs:143` | constant | out — {ips:[],macs:[],localIps:[],localMacs:[]} |  |  | 未核对 |  |  |  |
-| 2282 | `client-routes.mjs:144` | branch | for list — iterate normalized routes |  |  | 未核对 |  |  |  |
-| 2283 | `client-routes.mjs:145` | branch | if !terminalDnsRedirected — continue |  |  | 未核对 |  |  |  |
-| 2284 | `client-routes.mjs:146` | constant | local — terminalDnsLocalOnly(cr) |  |  | 未核对 |  |  |  |
-| 2285 | `client-routes.mjs:147` | branch | if match mac — push localMacs or macs |  |  | 未核对 |  |  |  |
-| 2286 | `client-routes.mjs:148` | branch | else — push localIps or ips |  |  | 未核对 |  |  |  |
-| 2287 | `client-routes.mjs:150` | default | return — Object.fromEntries dedupe of the four lists |  |  | 未核对 |  |  |  |
-| 2288 | `client-routes.mjs:157` | export | admitDnsDirect — (list,{dnsMode,autoRedirect,splitDns}) → admit list needs direct DNS inbound |  |  | 未核对 |  |  |  |
-| 2289 | `client-routes.mjs:158` | default | return — autoRedirect && splitDns && mode dnsmasq/hijack && admitSources(list).ips.length>0 |  |  | 未核对 |  |  |  |
-| 2290 | `client-routes.mjs:165` | export | admitSources — collectSources(list,'admit') whitelist terminals |  |  | 未核对 |  |  |  |
-| 2291 | `client-routes.mjs:174` | export | notShareInbound — (tags) → {inbound:[...tags], invert:true} |  |  | 未核对 |  |  |  |
-| 2292 | `client-routes.mjs:175` | export | isNotShareInbound — (sub) → true when inverted share-* only inbound condition |  |  | 未核对 |  |  |  |
-| 2293 | `client-routes.mjs:176` | default | isNotShareInbound checks — invert true, inbound non-empty all share-*, exactly 2 keys |  |  | 未核对 |  |  |  |
-| 2294 | `client-routes.mjs:177` | function | hasSourceCondition — rule has own source_ip_cidr or source_mac_address |  |  | 未核对 |  |  |  |
-| 2295 | `client-routes.mjs:181` | constant | SHARE_GUARD_CONDITION_KEYS — Set of condition keys split out when wrapping a plain rule into logical AND |  |  | 未核对 |  |  |  |
-| 2296 | `client-routes.mjs:185` | export | guardTerminalRules — (rules,shareTags) → rules with 'inbound not share' AND condition appended |  |  | 未核对 |  |  |  |
-| 2297 | `client-routes.mjs:186` | constant | tags — filtered non-empty string share tags |  |  | 未核对 |  |  |  |
-| 2298 | `client-routes.mjs:187` | branch | if !Array rules or no tags — return rules unchanged |  |  | 未核对 |  |  |  |
-| 2299 | `client-routes.mjs:188` | branch | rules.map — per rule transform |  |  | 未核对 |  |  |  |
-| 2300 | `client-routes.mjs:189` | branch | if !rule or not object — return rule |  |  | 未核对 |  |  |  |
-| 2301 | `client-routes.mjs:190` | branch | if rule.type === 'logical' — append guard to existing logical AND |  |  | 未核对 |  |  |  |
-| 2302 | `client-routes.mjs:191` | branch | if mode!=='and' or no rules or no source condition — return rule untouched |  |  | 未核对 |  |  |  |
-| 2303 | `client-routes.mjs:192` | default | return — {...rule, rules:[...rule.rules, notShareInbound(tags)]} |  |  | 未核对 |  |  |  |
-| 2304 | `client-routes.mjs:194` | branch | if !hasSourceCondition(rule) — return rule untouched |  |  | 未核对 |  |  |  |
-| 2305 | `client-routes.mjs:195` | constant | cond — condition-only object |  |  | 未核对 |  |  |  |
-| 2306 | `client-routes.mjs:196` | constant | tail — action keys object |  |  | 未核对 |  |  |  |
-| 2307 | `client-routes.mjs:197` | branch | for Object.entries(rule) — split keys by SHARE_GUARD_CONDITION_KEYS |  |  | 未核对 |  |  |  |
-| 2308 | `client-routes.mjs:198` | default | return — {type:'logical', mode:'and', rules:[cond, notShareInbound], ...tail} |  |  | 未核对 |  |  |  |
-| 2309 | `client-routes.mjs:204` | export | withoutShareGuard — rule → remove share-inbound guard for display/attribution |  |  | 未核对 |  |  |  |
-| 2310 | `client-routes.mjs:205` | branch | if not logical and with guard — return rule |  |  | 未核对 |  |  |  |
-| 2311 | `client-routes.mjs:206` | constant | rest — rules without guard subs |  |  | 未核对 |  |  |  |
-| 2312 | `client-routes.mjs:207` | constant | tail — rule minus type/mode/rules |  |  | 未核对 |  |  |  |
-| 2313 | `client-routes.mjs:208` | branch | void _t/_m/_r — intentional unused destructured fields (lines 208-210) |  |  | 未核对 |  |  |  |
-| 2314 | `client-routes.mjs:211` | branch | if rest.length===1 && non-logical — merge back into plain rule {...rest[0], ...tail} |  |  | 未核对 |  |  |  |
-| 2315 | `client-routes.mjs:212` | default | return — {...rule, rules: rest} still logical |  |  | 未核对 |  |  |  |
-| 2316 | `client-routes.mjs:216` | constant | SHARE_GUARD_TEXT — regex matching ' && !(inbound=share-…)' in kernel rule text |  |  | 未核对 |  |  |  |
-| 2317 | `client-routes.mjs:217` | export | stripShareGuardText — (text) → text without share guard clause |  |  | 未核对 |  |  |  |
+| 2213 | `client-routes.mjs:6` | import | net — import net from node:net | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientroutes 对照 | 读代码 |  |
+| 2214 | `client-routes.mjs:11` | function | isIpv4 — net.isIPv4(s) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2215 | `client-routes.mjs:12` | function | isIpv6 — net.isIPv6(s) && !s.includes('%') (zone ids rejected) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2216 | `client-routes.mjs:13` | export | isIpLiteral — isIpv4 // isIpv6 | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2217 | `client-routes.mjs:16` | export | normalizeCidr — raw → canonical CIDR string or empty string | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2218 | `client-routes.mjs:17` | constant | s — String(raw//'').trim() | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2219 | `client-routes.mjs:18` | branch | if (!s) — return '' | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2220 | `client-routes.mjs:19` | field | addr/prefix/rest — s.split('/') | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2221 | `client-routes.mjs:20` | branch | if (rest.length) — return '' multiple slashes | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2222 | `client-routes.mjs:21` | branch | if (isIpv4(addr)) — IPv4 branch | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2223 | `client-routes.mjs:22` | branch | if prefix undefined — return addr/32 | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2224 | `client-routes.mjs:23` | constant | n — Number(prefix) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2225 | `client-routes.mjs:24` | default | return v4 cidr — digits only and 0..32 else '' | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2226 | `client-routes.mjs:26` | branch | if (isIpv6(addr)) — IPv6 branch | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2227 | `client-routes.mjs:27` | branch | if prefix undefined — return addr/128 | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2228 | `client-routes.mjs:28` | constant | n — Number(prefix) | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2229 | `client-routes.mjs:29` | default | return v6 cidr — digits only and 0..128 else '' | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2230 | `client-routes.mjs:31` | default | return '' — not an IP | core/internal/clientroutes/clientroutes.go:20-63 | IPv4/IPv6/CIDR 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2231 | `client-routes.mjs:34` | export | isIpOrCidr — normalizeCidr(raw) !== '' | core/internal/clientroutes |  | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2232 | `client-routes.mjs:36` | export | normalizeMac — trim/lowercase/dash→colon then validate 6 hex groups | core/internal/clientroutes/clientroutes.go:65-76 | MAC 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2233 | `client-routes.mjs:37` | constant | s — String(raw//'').trim().toLowerCase().replace(/-/g,':') | core/internal/clientroutes/clientroutes.go:65-76 | MAC 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2234 | `client-routes.mjs:38` | default | return — regex ^([0-9a-f]{2}:){5}[0-9a-f]{2}$ ? s : '' | core/internal/clientroutes/clientroutes.go:65-76 | MAC 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2235 | `client-routes.mjs:40` | export | isMac — normalizeMac(raw) !== '' | core/internal/clientroutes/clientroutes.go:65-76 | MAC 归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2236 | `client-routes.mjs:44` | export | clientMatch — match field 'ip'/'mac', legacy inference from bypass/admit+macs | core/internal/clientroutes/clientroutes.go:93-104 | match/老档案推断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2237 | `client-routes.mjs:45` | branch | if match ip or mac — return r.match | core/internal/clientroutes/clientroutes.go:93-104 | match/老档案推断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2238 | `client-routes.mjs:46` | default | legacy inference — bypass/admit with macs → 'mac', else 'ip' | core/internal/clientroutes/clientroutes.go:93-104 | match/老档案推断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2239 | `client-routes.mjs:48` | function | cleanSources — dedupe normalized CIDRs of r.sources | core/internal/clientroutes/clientroutes.go:106-138 | 来源/MAC 去重 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2240 | `client-routes.mjs:49` | function | cleanMacs — dedupe normalized MACs of r.macs | core/internal/clientroutes/clientroutes.go:106-138 | 来源/MAC 去重 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2241 | `client-routes.mjs:56` | export | normalizeClientRoutes — (list,{directTag}) → enabled valid routes with sources/macs | core/internal/clientroutes/clientroutes.go:106-138 | 来源/MAC 去重 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2242 | `client-routes.mjs:57` | branch | if (!Array.isArray(list)) — return [] | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2243 | `client-routes.mjs:58` | constant | out — [] | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2244 | `client-routes.mjs:59` | branch | for (const r of list) — per route | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2245 | `client-routes.mjs:60` | branch | if !r / not object / enabled false — continue | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2246 | `client-routes.mjs:62` | branch | if (r.admit === true) — continue: admit is entry whitelist not routing | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2247 | `client-routes.mjs:63` | constant | match — clientMatch(r) | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2248 | `client-routes.mjs:64` | constant | bypass — r.bypass === true | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2249 | `client-routes.mjs:65` | default | outbound — bypass → directTag // trimmed r.outbound // 'direct'; else trimmed r.outbound | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2250 | `client-routes.mjs:68` | branch | if (!outbound) — continue no outbound | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2251 | `client-routes.mjs:69` | constant | base — {id,name,match,outbound, bypass:true when bypass} | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2252 | `client-routes.mjs:70` | branch | if (match === 'mac') — mac route push {sources:[], macs} | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2253 | `client-routes.mjs:72` | branch | if (macs.length) — push mac entry | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2254 | `client-routes.mjs:73` | branch | else (ip) — ip route with sources | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2255 | `client-routes.mjs:75` | branch | if (sources.length) — push ip entry | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2256 | `client-routes.mjs:78` | default | return out — normalized routes | core/internal/clientroutes/clientroutes.go:140-210 | 终端路由归一 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2257 | `client-routes.mjs:82` | export | clientSourceMatch — route → sing-box source condition or null | core/internal/clientroutes/clientroutes.go:232-244 | source 条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2258 | `client-routes.mjs:83` | branch | if (!cr) — return null | core/internal/clientroutes/clientroutes.go:232-244 | source 条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2259 | `client-routes.mjs:84` | default | mac match — {source_mac_address: cr.macs} or null | core/internal/clientroutes/clientroutes.go:232-244 | source 条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2260 | `client-routes.mjs:85` | default | ip match — {source_ip_cidr: cr.sources} or null | core/internal/clientroutes/clientroutes.go:232-244 | source 条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2261 | `client-routes.mjs:89` | function | collectSources — (list,flag) → {ips, macs} deduped for bypass/admit | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2262 | `client-routes.mjs:90` | constant | ips — [] | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2263 | `client-routes.mjs:91` | constant | macs — [] | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2264 | `client-routes.mjs:92` | branch | for list — iterate rules | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2265 | `client-routes.mjs:93` | branch | if !r / not object / disabled / flag not true — continue | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2266 | `client-routes.mjs:94` | branch | if clientMatch mac — macs.push(cleanMacs) | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2267 | `client-routes.mjs:95` | branch | else — ips.push(cleanSources) | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2268 | `client-routes.mjs:97` | default | return — deduped {ips, macs} | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2269 | `client-routes.mjs:103` | export | bypassSources — collectSources(list,'bypass') not-into-kernel terminals | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2270 | `client-routes.mjs:107` | export | isDirectClientRoute — not bypass and outbound === directTag | core/internal/clientroutes/sources.go:28-51 | bypass/admit 来源 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2271 | `client-routes.mjs:110` | export | isProxyClientRoute — not bypass, outbound set and not direct/block | core/internal/clientroutes/clientroutes.go:246-272 | 直连/代理判断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2272 | `client-routes.mjs:125` | export | terminalDnsRedirected — (cr,{dnsMode,autoRedirect,directBypass,splitDns,directTag,blockTag}) → per-terminal DNS sent to kernel? | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2273 | `client-routes.mjs:126` | branch | if !cr // !autoRedirect // !splitDns — return false | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2274 | `client-routes.mjs:127` | branch | if dnsMode not dnsmasq/hijack — return false | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2275 | `client-routes.mjs:128` | branch | if (cr.bypass === true) — return true | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2276 | `client-routes.mjs:129` | branch | if dnsMode !== 'dnsmasq' — return false (hijack non-bypass not redirected) | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2277 | `client-routes.mjs:130` | branch | if isProxyClientRoute — return true | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2278 | `client-routes.mjs:131` | default | return — directBypass !== false && isDirectClientRoute | core/internal/clientroutes/clientroutes.go:275-300 | 终端 DNS 是否进内核 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2279 | `client-routes.mjs:138` | export | terminalDnsLocalOnly — cr.bypass === true (only queries to router itself) | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2280 | `client-routes.mjs:142` | export | terminalDnsSources — (list,options) → {ips,macs,localIps,localMacs} deduped | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2281 | `client-routes.mjs:143` | constant | out — {ips:[],macs:[],localIps:[],localMacs:[]} | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2282 | `client-routes.mjs:144` | branch | for list — iterate normalized routes | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2283 | `client-routes.mjs:145` | branch | if !terminalDnsRedirected — continue | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2284 | `client-routes.mjs:146` | constant | local — terminalDnsLocalOnly(cr) | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2285 | `client-routes.mjs:147` | branch | if match mac — push localMacs or macs | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2286 | `client-routes.mjs:148` | branch | else — push localIps or ips | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2287 | `client-routes.mjs:150` | default | return — Object.fromEntries dedupe of the four lists | backend/internal/mihomo/entrylists.go:70-100 | terminalDns local/ips/macs | 一致（Go 部署侧） | clientroutes/entrylists 对照 + 测试 | 产物 diff 实证 |  |
+| 2288 | `client-routes.mjs:157` | export | admitDnsDirect — (list,{dnsMode,autoRedirect,splitDns}) → admit list needs direct DNS inbound | core/internal/clientroutes/sources.go:54-68 | admit DNS 直连判断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2289 | `client-routes.mjs:158` | default | return — autoRedirect && splitDns && mode dnsmasq/hijack && admitSources(list).ips.length>0 | core/internal/clientroutes/sources.go:54-68 | admit DNS 直连判断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2290 | `client-routes.mjs:165` | export | admitSources — collectSources(list,'admit') whitelist terminals | core/internal/clientroutes/sources.go:54-68 | admit DNS 直连判断 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2291 | `client-routes.mjs:174` | export | notShareInbound — (tags) → {inbound:[...tags], invert:true} | core/internal/clientroutes/sources.go:71-97 | 共享网络守卫条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2292 | `client-routes.mjs:175` | export | isNotShareInbound — (sub) → true when inverted share-* only inbound condition | core/internal/clientroutes/sources.go:71-97 | 共享网络守卫条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2293 | `client-routes.mjs:176` | default | isNotShareInbound checks — invert true, inbound non-empty all share-*, exactly 2 keys | core/internal/clientroutes/sources.go:71-97 | 共享网络守卫条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2294 | `client-routes.mjs:177` | function | hasSourceCondition — rule has own source_ip_cidr or source_mac_address | core/internal/clientroutes/sources.go:71-97 | 共享网络守卫条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2295 | `client-routes.mjs:181` | constant | SHARE_GUARD_CONDITION_KEYS — Set of condition keys split out when wrapping a plain rule into logical AND | core/internal/clientroutes/sources.go:71-97 | 共享网络守卫条件 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2296 | `client-routes.mjs:185` | export | guardTerminalRules — (rules,shareTags) → rules with 'inbound not share' AND condition appended | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2297 | `client-routes.mjs:186` | constant | tags — filtered non-empty string share tags | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2298 | `client-routes.mjs:187` | branch | if !Array rules or no tags — return rules unchanged | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2299 | `client-routes.mjs:188` | branch | rules.map — per rule transform | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2300 | `client-routes.mjs:189` | branch | if !rule or not object — return rule | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2301 | `client-routes.mjs:190` | branch | if rule.type === 'logical' — append guard to existing logical AND | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2302 | `client-routes.mjs:191` | branch | if mode!=='and' or no rules or no source condition — return rule untouched | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2303 | `client-routes.mjs:192` | default | return — {...rule, rules:[...rule.rules, notShareInbound(tags)]} | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2304 | `client-routes.mjs:194` | branch | if !hasSourceCondition(rule) — return rule untouched | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2305 | `client-routes.mjs:195` | constant | cond — condition-only object | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2306 | `client-routes.mjs:196` | constant | tail — action keys object | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2307 | `client-routes.mjs:197` | branch | for Object.entries(rule) — split keys by SHARE_GUARD_CONDITION_KEYS | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2308 | `client-routes.mjs:198` | default | return — {type:'logical', mode:'and', rules:[cond, notShareInbound], ...tail} | core/internal/clientroutes/sources.go:100-170 | 终端规则加共享网络守卫 | 一致 | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2309 | `client-routes.mjs:204` | export | withoutShareGuard — rule → remove share-inbound guard for display/attribution | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2310 | `client-routes.mjs:205` | branch | if not logical and with guard — return rule | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2311 | `client-routes.mjs:206` | constant | rest — rules without guard subs | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2312 | `client-routes.mjs:207` | constant | tail — rule minus type/mode/rules | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2313 | `client-routes.mjs:208` | branch | void _t/_m/_r — intentional unused destructured fields (lines 208-210) | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2314 | `client-routes.mjs:211` | branch | if rest.length===1 && non-logical — merge back into plain rule {...rest[0], ...tail} | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2315 | `client-routes.mjs:212` | default | return — {...rule, rules: rest} still logical | backend/internal/routetest/nodomain.go:24-32 | 展示前拆守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2316 | `client-routes.mjs:216` | constant | SHARE_GUARD_TEXT — regex matching ' && !(inbound=share-…)' in kernel rule text | backend/internal/routetest/nodomain.go:21-29 | 内核原文去 share 守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
+| 2317 | `client-routes.mjs:217` | export | stripShareGuardText — (text) → text without share guard clause | backend/internal/routetest/nodomain.go:21-29 | 内核原文去 share 守卫 | 一致（Go 路由展示侧） | clientroutes/entrylists 对照 + 测试 | 行为测试 |  |
 | 2318 | `client-routes.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 2319 | `client-routes.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 2320 | `client-routes.test.mjs:3` | import | admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard — from ./client-routes.mjs |  |  | 未核对 |  |  |  |

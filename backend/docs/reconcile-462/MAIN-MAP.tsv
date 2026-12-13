@@ -2211,111 +2211,111 @@ client-config.mjs	85	else if entry.type === 'local'		未定位
 client-config.mjs	86	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
 client-config.mjs	87	ruleSets.push	backend/internal/clientapp/clientfile.go:238	已定位
 client-config.mjs	90	return		未定位
-client-routes.mjs	6	net		未定位
-client-routes.mjs	11	isIpv4		未定位
-client-routes.mjs	12	isIpv6		未定位
-client-routes.mjs	13	isIpLiteral		未定位
-client-routes.mjs	16	normalizeCidr		未定位
-client-routes.mjs	17	s	backend/internal/contentfilter/analyze.go:57	已定位
-client-routes.mjs	18	if (!s)		未定位
-client-routes.mjs	19	addr/prefix/rest	backend/internal/dnsrewrite/server.go:51	已定位
-client-routes.mjs	20	if (rest.length)		未定位
-client-routes.mjs	21	if (isIpv4(addr))		未定位
-client-routes.mjs	22	if prefix undefined		未定位
-client-routes.mjs	23	n	backend/cmd/openbox-backend/main.go:2473	已定位
-client-routes.mjs	24	return v4 cidr		未定位
-client-routes.mjs	26	if (isIpv6(addr))		未定位
-client-routes.mjs	27	if prefix undefined		未定位
-client-routes.mjs	28	n	backend/cmd/openbox-backend/main.go:2473	已定位
-client-routes.mjs	29	return v6 cidr		未定位
-client-routes.mjs	31	return ''		未定位
-client-routes.mjs	34	isIpOrCidr		未定位
-client-routes.mjs	36	normalizeMac		未定位
-client-routes.mjs	37	s	backend/internal/contentfilter/analyze.go:57	已定位
-client-routes.mjs	38	return		未定位
-client-routes.mjs	40	isMac		未定位
-client-routes.mjs	44	clientMatch		未定位
-client-routes.mjs	45	if match ip or mac		未定位
-client-routes.mjs	46	legacy inference		未定位
-client-routes.mjs	48	cleanSources		未定位
-client-routes.mjs	49	cleanMacs		未定位
-client-routes.mjs	56	normalizeClientRoutes		未定位
-client-routes.mjs	57	if (!Array.isArray(list))		未定位
-client-routes.mjs	58	out	backend/cmd/openbox-backend/main.go:597	已定位
-client-routes.mjs	59	for (const r of list)		未定位
-client-routes.mjs	60	if !r / not object / enabled false		未定位
-client-routes.mjs	62	if (r.admit === true)		未定位
-client-routes.mjs	63	match	backend/internal/conntrack/conntrack.go:133	已定位
-client-routes.mjs	64	bypass		未定位
-client-routes.mjs	65	outbound	backend/internal/mihomo/clientroutes.go:83	已定位
-client-routes.mjs	68	if (!outbound)		未定位
-client-routes.mjs	69	base	backend/internal/kernelgen/kernelgen.go:332	已定位
-client-routes.mjs	70	if (match === 'mac')		未定位
-client-routes.mjs	72	if (macs.length)		未定位
-client-routes.mjs	73	else (ip)		未定位
-client-routes.mjs	75	if (sources.length)		未定位
-client-routes.mjs	78	return out		未定位
-client-routes.mjs	82	clientSourceMatch		未定位
-client-routes.mjs	83	if (!cr)		未定位
-client-routes.mjs	84	mac match	backend/internal/singbox/kernelconns.go:135	已定位
-client-routes.mjs	85	ip match	backend/internal/contentfilter/sourcefetch.go:78	已定位
-client-routes.mjs	89	collectSources		未定位
-client-routes.mjs	90	ips	backend/internal/mihomo/entrylists.go:124	已定位
-client-routes.mjs	91	macs	backend/internal/mihomo/entrylists.go:122	已定位
-client-routes.mjs	92	for list		未定位
-client-routes.mjs	93	if !r / not object / disabled / flag not true		未定位
-client-routes.mjs	94	if clientMatch mac		未定位
-client-routes.mjs	95	else		未定位
-client-routes.mjs	97	return		未定位
-client-routes.mjs	103	bypassSources		未定位
-client-routes.mjs	107	isDirectClientRoute		未定位
-client-routes.mjs	110	isProxyClientRoute		未定位
-client-routes.mjs	125	terminalDnsRedirected		未定位
-client-routes.mjs	126	if !cr || !autoRedirect || !splitDns		未定位
-client-routes.mjs	127	if dnsMode not dnsmasq/hijack		未定位
-client-routes.mjs	128	if (cr.bypass === true)		未定位
-client-routes.mjs	129	if dnsMode !== 'dnsmasq'		未定位
-client-routes.mjs	130	if isProxyClientRoute		未定位
-client-routes.mjs	131	return		未定位
-client-routes.mjs	138	terminalDnsLocalOnly		未定位
-client-routes.mjs	142	terminalDnsSources		未定位
-client-routes.mjs	143	out	backend/cmd/openbox-backend/main.go:597	已定位
-client-routes.mjs	144	for list		未定位
-client-routes.mjs	145	if !terminalDnsRedirected		未定位
-client-routes.mjs	146	local	backend/internal/mihomo/dnsconfig.go:433	已定位
-client-routes.mjs	147	if match mac		未定位
-client-routes.mjs	148	else		未定位
-client-routes.mjs	150	return		未定位
-client-routes.mjs	157	admitDnsDirect		未定位
-client-routes.mjs	158	return		未定位
-client-routes.mjs	165	admitSources		未定位
-client-routes.mjs	174	notShareInbound		未定位
-client-routes.mjs	175	isNotShareInbound		未定位
-client-routes.mjs	176	isNotShareInbound checks		未定位
-client-routes.mjs	177	hasSourceCondition		未定位
-client-routes.mjs	181	SHARE_GUARD_CONDITION_KEYS		未定位
-client-routes.mjs	185	guardTerminalRules		未定位
-client-routes.mjs	186	tags	backend/internal/clientapp/clientfile.go:256	已定位
-client-routes.mjs	187	if !Array rules or no tags		未定位
-client-routes.mjs	188	rules.map	backend/internal/clientapp/app_public.go:226	已定位
-client-routes.mjs	189	if !rule or not object		未定位
-client-routes.mjs	190	if rule.type === 'logical'		未定位
-client-routes.mjs	191	if mode!=='and' or no rules or no source condition		未定位
-client-routes.mjs	192	return		未定位
-client-routes.mjs	194	if !hasSourceCondition(rule)		未定位
-client-routes.mjs	195	cond	backend/internal/mihomo/routeshape.go:241	已定位
-client-routes.mjs	196	tail	backend/internal/mihomo/dnsconfig.go:653	已定位
-client-routes.mjs	197	for Object.entries(rule)		未定位
-client-routes.mjs	198	return		未定位
-client-routes.mjs	204	withoutShareGuard		未定位
-client-routes.mjs	205	if not logical and with guard		未定位
-client-routes.mjs	206	rest	backend/cmd/openbox-backend/main.go:483	已定位
-client-routes.mjs	207	tail	backend/internal/mihomo/dnsconfig.go:653	已定位
-client-routes.mjs	208	void _t/_m/_r		未定位
-client-routes.mjs	211	if rest.length===1 && non-logical		未定位
-client-routes.mjs	212	return		未定位
-client-routes.mjs	216	SHARE_GUARD_TEXT		未定位
-client-routes.mjs	217	stripShareGuardText		未定位
+client-routes.mjs	6	net	Go 包导入	一致（Go 移植）
+client-routes.mjs	11	isIpv4	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	12	isIpv6	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	13	isIpLiteral	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	16	normalizeCidr	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	17	s	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	18	if (!s)	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	19	addr/prefix/rest	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	20	if (rest.length)	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	21	if (isIpv4(addr))	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	22	if prefix undefined	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	23	n	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	24	return v4 cidr	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	26	if (isIpv6(addr))	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	27	if prefix undefined	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	28	n	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	29	return v6 cidr	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	31	return ''	core/internal/clientroutes/clientroutes.go:20-63	一致
+client-routes.mjs	34	isIpOrCidr	core/internal/clientroutes	一致
+client-routes.mjs	36	normalizeMac	core/internal/clientroutes/clientroutes.go:65-76	一致
+client-routes.mjs	37	s	core/internal/clientroutes/clientroutes.go:65-76	一致
+client-routes.mjs	38	return	core/internal/clientroutes/clientroutes.go:65-76	一致
+client-routes.mjs	40	isMac	core/internal/clientroutes/clientroutes.go:65-76	一致
+client-routes.mjs	44	clientMatch	core/internal/clientroutes/clientroutes.go:93-104	一致
+client-routes.mjs	45	if match ip or mac	core/internal/clientroutes/clientroutes.go:93-104	一致
+client-routes.mjs	46	legacy inference	core/internal/clientroutes/clientroutes.go:93-104	一致
+client-routes.mjs	48	cleanSources	core/internal/clientroutes/clientroutes.go:106-138	一致
+client-routes.mjs	49	cleanMacs	core/internal/clientroutes/clientroutes.go:106-138	一致
+client-routes.mjs	56	normalizeClientRoutes	core/internal/clientroutes/clientroutes.go:106-138	一致
+client-routes.mjs	57	if (!Array.isArray(list))	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	58	out	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	59	for (const r of list)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	60	if !r / not object / enabled false	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	62	if (r.admit === true)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	63	match	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	64	bypass	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	65	outbound	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	68	if (!outbound)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	69	base	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	70	if (match === 'mac')	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	72	if (macs.length)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	73	else (ip)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	75	if (sources.length)	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	78	return out	core/internal/clientroutes/clientroutes.go:140-210	一致
+client-routes.mjs	82	clientSourceMatch	core/internal/clientroutes/clientroutes.go:232-244	一致
+client-routes.mjs	83	if (!cr)	core/internal/clientroutes/clientroutes.go:232-244	一致
+client-routes.mjs	84	mac match	core/internal/clientroutes/clientroutes.go:232-244	一致
+client-routes.mjs	85	ip match	core/internal/clientroutes/clientroutes.go:232-244	一致
+client-routes.mjs	89	collectSources	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	90	ips	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	91	macs	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	92	for list	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	93	if !r / not object / disabled / flag not true	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	94	if clientMatch mac	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	95	else	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	97	return	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	103	bypassSources	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	107	isDirectClientRoute	core/internal/clientroutes/sources.go:28-51	一致
+client-routes.mjs	110	isProxyClientRoute	core/internal/clientroutes/clientroutes.go:246-272	一致
+client-routes.mjs	125	terminalDnsRedirected	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	126	if !cr || !autoRedirect || !splitDns	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	127	if dnsMode not dnsmasq/hijack	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	128	if (cr.bypass === true)	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	129	if dnsMode !== 'dnsmasq'	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	130	if isProxyClientRoute	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	131	return	core/internal/clientroutes/clientroutes.go:275-300	一致
+client-routes.mjs	138	terminalDnsLocalOnly	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	142	terminalDnsSources	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	143	out	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	144	for list	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	145	if !terminalDnsRedirected	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	146	local	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	147	if match mac	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	148	else	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	150	return	backend/internal/mihomo/entrylists.go:70-100	一致（Go 部署侧）
+client-routes.mjs	157	admitDnsDirect	core/internal/clientroutes/sources.go:54-68	一致
+client-routes.mjs	158	return	core/internal/clientroutes/sources.go:54-68	一致
+client-routes.mjs	165	admitSources	core/internal/clientroutes/sources.go:54-68	一致
+client-routes.mjs	174	notShareInbound	core/internal/clientroutes/sources.go:71-97	一致
+client-routes.mjs	175	isNotShareInbound	core/internal/clientroutes/sources.go:71-97	一致
+client-routes.mjs	176	isNotShareInbound checks	core/internal/clientroutes/sources.go:71-97	一致
+client-routes.mjs	177	hasSourceCondition	core/internal/clientroutes/sources.go:71-97	一致
+client-routes.mjs	181	SHARE_GUARD_CONDITION_KEYS	core/internal/clientroutes/sources.go:71-97	一致
+client-routes.mjs	185	guardTerminalRules	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	186	tags	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	187	if !Array rules or no tags	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	188	rules.map	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	189	if !rule or not object	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	190	if rule.type === 'logical'	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	191	if mode!=='and' or no rules or no source condition	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	192	return	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	194	if !hasSourceCondition(rule)	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	195	cond	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	196	tail	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	197	for Object.entries(rule)	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	198	return	core/internal/clientroutes/sources.go:100-170	一致
+client-routes.mjs	204	withoutShareGuard	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	205	if not logical and with guard	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	206	rest	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	207	tail	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	208	void _t/_m/_r	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	211	if rest.length===1 && non-logical	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	212	return	backend/internal/routetest/nodomain.go:24-32	一致（Go 路由展示侧）
+client-routes.mjs	216	SHARE_GUARD_TEXT	backend/internal/routetest/nodomain.go:21-29	一致（Go 路由展示侧）
+client-routes.mjs	217	stripShareGuardText	backend/internal/routetest/nodomain.go:21-29	一致（Go 路由展示侧）
 client-routes.test.mjs	1	assert		未定位
 client-routes.test.mjs	2	test		未定位
 client-routes.test.mjs	3	admitDnsDirect, guardTerminalRules, isDirectClientRoute, isIpOrCidr, isNotShareInbound, normalizeCidr, normalizeClientRoutes, stripShareGuardText, terminalDnsLocalOnly, terminalDnsRedirected, terminalDnsSources, withoutShareGuard		未定位
