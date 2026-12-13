@@ -2410,55 +2410,55 @@ client-routes.test.mjs	141	assert single inbound strip		未定位
 client-routes.test.mjs	142	assert multi inbound strip		未定位
 client-routes.test.mjs	143	assert other inbound untouched		未定位
 client-routes.test.mjs	144	assert empty text		未定位
-codec.mjs	1	BASE64_CHARS		未定位
-codec.mjs	3	isProbablyBase64		未定位
-codec.mjs	4	if typeof !== 'string'		未定位
-codec.mjs	5	compact		未定位
-codec.mjs	6	return		未定位
-codec.mjs	9	decodeBase64	backend/internal/sub/parse.go:64	已定位
-codec.mjs	10	if typeof !== 'string'		未定位
-codec.mjs	11	s	backend/internal/contentfilter/analyze.go:57	已定位
-codec.mjs	12	pad		未定位
-codec.mjs	13	if (pad === 2)		未定位
-codec.mjs	14	else if (pad === 3)		未定位
-codec.mjs	15	else if (pad === 1)		未定位
-codec.mjs	16	return		未定位
-codec.mjs	19	parseUri		未定位
-codec.mjs	20	if typeof !== 'string'		未定位
-codec.mjs	21	schemeMatch		未定位
-codec.mjs	22	if (!schemeMatch)		未定位
-codec.mjs	23	scheme	backend/internal/mihomo/dnsshape.go:350	已定位
-codec.mjs	24	rest	backend/cmd/openbox-backend/main.go:483	已定位
-codec.mjs	26	fragment	backend/internal/sub/encode.go:131	已定位
-codec.mjs	27	hashIdx		未定位
-codec.mjs	28	if (hashIdx >= 0)		未定位
-codec.mjs	29	fragment	backend/internal/sub/encode.go:131	已定位
-codec.mjs	30	rest	backend/cmd/openbox-backend/main.go:483	已定位
-codec.mjs	33	query	backend/internal/nodeexit/exit.go:206	已定位
-codec.mjs	34	qIdx		未定位
-codec.mjs	35	if (qIdx >= 0)		未定位
-codec.mjs	36	query	backend/internal/nodeexit/exit.go:206	已定位
-codec.mjs	37	rest	backend/cmd/openbox-backend/main.go:483	已定位
-codec.mjs	41	authority		未定位
-codec.mjs	42	slashIdx		未定位
-codec.mjs	43	if (slashIdx >= 0)		未定位
-codec.mjs	45	userinfo	backend/internal/sub/encode.go:295	已定位
-codec.mjs	46	atIdx		未定位
-codec.mjs	47	if (atIdx >= 0)		未定位
-codec.mjs	48	userinfo	backend/internal/sub/encode.go:295	已定位
-codec.mjs	52	host	backend/internal/dnsrewrite/server.go:319	已定位
-codec.mjs	53	port	backend/internal/clientapp/regions_check.go:424	已定位
-codec.mjs	54	if authority startsWith '['		未定位
-codec.mjs	55	close	backend/internal/routetest/routetest.go:485	已定位
-codec.mjs	56	host	backend/internal/dnsrewrite/server.go:319	已定位
-codec.mjs	57	after		未定位
-codec.mjs	58	if after startsWith ':'		未定位
-codec.mjs	59	else (non bracket)		未定位
-codec.mjs	60	colon		未定位
-codec.mjs	61	if (colon >= 0)		未定位
-codec.mjs	64	else		未定位
-codec.mjs	68	if port !== null && !Number.isInteger(port)		未定位
-codec.mjs	70	return		未定位
+codec.mjs	1	BASE64_CHARS	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	3	isProbablyBase64	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	4	if typeof !== 'string'	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	5	compact	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	6	return	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	9	decodeBase64	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	10	if typeof !== 'string'	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	11	s	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	12	pad	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	13	if (pad === 2)	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	14	else if (pad === 3)	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	15	else if (pad === 1)	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	16	return	backend/internal/sub/parse.go:63-90	一致
+codec.mjs	19	parseUri	backend/internal/sub/links.go:74-175	一致
+codec.mjs	20	if typeof !== 'string'	backend/internal/sub/links.go:74-175	一致
+codec.mjs	21	schemeMatch	backend/internal/sub/links.go:74-175	一致
+codec.mjs	22	if (!schemeMatch)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	23	scheme	backend/internal/sub/links.go:74-175	一致
+codec.mjs	24	rest	backend/internal/sub/links.go:74-175	一致
+codec.mjs	26	fragment	backend/internal/sub/links.go:74-175	一致
+codec.mjs	27	hashIdx	backend/internal/sub/links.go:74-175	一致
+codec.mjs	28	if (hashIdx >= 0)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	29	fragment	backend/internal/sub/links.go:74-175	一致
+codec.mjs	30	rest	backend/internal/sub/links.go:74-175	一致
+codec.mjs	33	query	backend/internal/sub/links.go:74-175	一致
+codec.mjs	34	qIdx	backend/internal/sub/links.go:74-175	一致
+codec.mjs	35	if (qIdx >= 0)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	36	query	backend/internal/sub/links.go:74-175	一致
+codec.mjs	37	rest	backend/internal/sub/links.go:74-175	一致
+codec.mjs	41	authority	backend/internal/sub/links.go:74-175	一致
+codec.mjs	42	slashIdx	backend/internal/sub/links.go:74-175	一致
+codec.mjs	43	if (slashIdx >= 0)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	45	userinfo	backend/internal/sub/links.go:74-175	一致
+codec.mjs	46	atIdx	backend/internal/sub/links.go:74-175	一致
+codec.mjs	47	if (atIdx >= 0)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	48	userinfo	backend/internal/sub/links.go:74-175	一致
+codec.mjs	52	host	backend/internal/sub/links.go:74-175	一致
+codec.mjs	53	port	backend/internal/sub/links.go:74-175	一致
+codec.mjs	54	if authority startsWith '['	backend/internal/sub/links.go:74-175	一致
+codec.mjs	55	close	backend/internal/sub/links.go:74-175	一致
+codec.mjs	56	host	backend/internal/sub/links.go:74-175	一致
+codec.mjs	57	after	backend/internal/sub/links.go:74-175	一致
+codec.mjs	58	if after startsWith ':'	backend/internal/sub/links.go:74-175	一致
+codec.mjs	59	else (non bracket)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	60	colon	backend/internal/sub/links.go:74-175	一致
+codec.mjs	61	if (colon >= 0)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	64	else	backend/internal/sub/links.go:74-175	一致
+codec.mjs	68	if port !== null && !Number.isInteger(port)	backend/internal/sub/links.go:74-175	一致
+codec.mjs	70	return	backend/internal/sub/links.go:74-175	一致
 codec.test.mjs	1	assert		未定位
 codec.test.mjs	2	test		未定位
 codec.test.mjs	3	decodeBase64, isProbablyBase64, parseUri	backend/internal/sub/parse.go:64	已定位

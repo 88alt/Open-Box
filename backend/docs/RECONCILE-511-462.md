@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2413,55 +2413,55 @@
 | 2409 | `client-routes.test.mjs:142` | test | assert multi inbound strip — !(inbound=[share-home share-lan]) removed |  |  | 未核对 |  |  |  |
 | 2410 | `client-routes.test.mjs:143` | test | assert other inbound untouched — dns-in clause kept |  |  | 未核对 |  |  |  |
 | 2411 | `client-routes.test.mjs:144` | test | assert empty text — '' → '' |  |  | 未核对 |  |  |  |
-| 2412 | `codec.mjs:1` | constant | BASE64_CHARS — regex ^[A-Za-z0-9+/_-]*={0,2}$ (std and url-safe alphabet) |  |  | 未核对 |  |  |  |
-| 2413 | `codec.mjs:3` | export | isProbablyBase64 — (text) → boolean heuristic for base64 payload |  |  | 未核对 |  |  |  |
-| 2414 | `codec.mjs:4` | branch | if typeof !== 'string' — return false |  |  | 未核对 |  |  |  |
-| 2415 | `codec.mjs:5` | constant | compact — text.replace(/\s+/g,'') |  |  | 未核对 |  |  |  |
-| 2416 | `codec.mjs:6` | default | return — compact.length > 0 && BASE64_CHARS.test(compact) |  |  | 未核对 |  |  |  |
-| 2417 | `codec.mjs:9` | export | decodeBase64 — (text) → utf8 string, accepts url-safe and unpadded |  |  | 未核对 |  |  |  |
-| 2418 | `codec.mjs:10` | branch | if typeof !== 'string' — throw decodeBase64 expects a string |  |  | 未核对 |  |  |  |
-| 2419 | `codec.mjs:11` | field | s — strip whitespace, '-'→'+', '_'→'/' |  |  | 未核对 |  |  |  |
-| 2420 | `codec.mjs:12` | constant | pad — s.length % 4 |  |  | 未核对 |  |  |  |
-| 2421 | `codec.mjs:13` | branch | if (pad === 2) — append '==' |  |  | 未核对 |  |  |  |
-| 2422 | `codec.mjs:14` | branch | else if (pad === 3) — append '=' |  |  | 未核对 |  |  |  |
-| 2423 | `codec.mjs:15` | branch | else if (pad === 1) — throw invalid base64 length |  |  | 未核对 |  |  |  |
-| 2424 | `codec.mjs:16` | default | return — Buffer.from(s,'base64').toString('utf8') |  |  | 未核对 |  |  |  |
-| 2425 | `codec.mjs:19` | export | parseUri — (uri) → {scheme,userinfo,host,port,query,fragment} |  |  | 未核对 |  |  |  |
-| 2426 | `codec.mjs:20` | branch | if typeof !== 'string' — throw parseUri expects a string |  |  | 未核对 |  |  |  |
-| 2427 | `codec.mjs:21` | constant | schemeMatch — regex ^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/ |  |  | 未核对 |  |  |  |
-| 2428 | `codec.mjs:22` | branch | if (!schemeMatch) — throw not a uri |  |  | 未核对 |  |  |  |
-| 2429 | `codec.mjs:23` | constant | scheme — lowercased scheme |  |  | 未核对 |  |  |  |
-| 2430 | `codec.mjs:24` | constant | rest — uri after scheme:// |  |  | 未核对 |  |  |  |
-| 2431 | `codec.mjs:26` | constant | fragment — '' |  |  | 未核对 |  |  |  |
-| 2432 | `codec.mjs:27` | constant | hashIdx — rest.indexOf('#') |  |  | 未核对 |  |  |  |
-| 2433 | `codec.mjs:28` | branch | if (hashIdx >= 0) — split fragment, decodeURIComponent |  |  | 未核对 |  |  |  |
-| 2434 | `codec.mjs:29` | field | fragment — decodeURIComponent(rest.slice(hashIdx+1)) |  |  | 未核对 |  |  |  |
-| 2435 | `codec.mjs:30` | field | rest — truncated before '#' |  |  | 未核对 |  |  |  |
-| 2436 | `codec.mjs:33` | default | query — new URLSearchParams() |  |  | 未核对 |  |  |  |
-| 2437 | `codec.mjs:34` | constant | qIdx — rest.indexOf('?') |  |  | 未核对 |  |  |  |
-| 2438 | `codec.mjs:35` | branch | if (qIdx >= 0) — parse query string, truncate rest |  |  | 未核对 |  |  |  |
-| 2439 | `codec.mjs:36` | field | query — new URLSearchParams(rest.slice(qIdx+1)) |  |  | 未核对 |  |  |  |
-| 2440 | `codec.mjs:37` | field | rest — truncated before '?' |  |  | 未核对 |  |  |  |
-| 2441 | `codec.mjs:41` | constant | authority — rest without path |  |  | 未核对 |  |  |  |
-| 2442 | `codec.mjs:42` | constant | slashIdx — rest.indexOf('/') |  |  | 未核对 |  |  |  |
-| 2443 | `codec.mjs:43` | branch | if (slashIdx >= 0) — authority = rest before first slash |  |  | 未核对 |  |  |  |
-| 2444 | `codec.mjs:45` | constant | userinfo — '' |  |  | 未核对 |  |  |  |
-| 2445 | `codec.mjs:46` | constant | atIdx — authority.lastIndexOf('@') |  |  | 未核对 |  |  |  |
-| 2446 | `codec.mjs:47` | branch | if (atIdx >= 0) — split userinfo / remainder |  |  | 未核对 |  |  |  |
-| 2447 | `codec.mjs:48` | field | userinfo — authority before last @ (raw, not decoded) |  |  | 未核对 |  |  |  |
-| 2448 | `codec.mjs:52` | constant | host — '' |  |  | 未核对 |  |  |  |
-| 2449 | `codec.mjs:53` | default | port — null |  |  | 未核对 |  |  |  |
-| 2450 | `codec.mjs:54` | branch | if authority startsWith '[' — bracketed IPv6 host |  |  | 未核对 |  |  |  |
-| 2451 | `codec.mjs:55` | constant | close — authority.indexOf(']') |  |  | 未核对 |  |  |  |
-| 2452 | `codec.mjs:56` | field | host — authority.slice(1, close) |  |  | 未核对 |  |  |  |
-| 2453 | `codec.mjs:57` | constant | after — text after ']' |  |  | 未核对 |  |  |  |
-| 2454 | `codec.mjs:58` | branch | if after startsWith ':' — port = parseInt(after.slice(1)) |  |  | 未核对 |  |  |  |
-| 2455 | `codec.mjs:59` | branch | else (non bracket) — split on last colon |  |  | 未核对 |  |  |  |
-| 2456 | `codec.mjs:60` | constant | colon — authority.lastIndexOf(':') |  |  | 未核对 |  |  |  |
-| 2457 | `codec.mjs:61` | branch | if (colon >= 0) — host and numeric port |  |  | 未核对 |  |  |  |
-| 2458 | `codec.mjs:64` | branch | else — host = authority, port stays null |  |  | 未核对 |  |  |  |
-| 2459 | `codec.mjs:68` | branch | if port !== null && !Number.isInteger(port) — invalid port → null |  |  | 未核对 |  |  |  |
-| 2460 | `codec.mjs:70` | default | return — { schema fields } |  |  | 未核对 |  |  |  |
+| 2412 | `codec.mjs:1` | constant | BASE64_CHARS — regex ^[A-Za-z0-9+/_-]*={0,2}$ (std and url-safe alphabet) | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2413 | `codec.mjs:3` | export | isProbablyBase64 — (text) → boolean heuristic for base64 payload | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2414 | `codec.mjs:4` | branch | if typeof !== 'string' — return false | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2415 | `codec.mjs:5` | constant | compact — text.replace(/\s+/g,'') | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2416 | `codec.mjs:6` | default | return — compact.length > 0 && BASE64_CHARS.test(compact) | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2417 | `codec.mjs:9` | export | decodeBase64 — (text) → utf8 string, accepts url-safe and unpadded | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2418 | `codec.mjs:10` | branch | if typeof !== 'string' — throw decodeBase64 expects a string | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2419 | `codec.mjs:11` | field | s — strip whitespace, '-'→'+', '_'→'/' | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2420 | `codec.mjs:12` | constant | pad — s.length % 4 | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2421 | `codec.mjs:13` | branch | if (pad === 2) — append '==' | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2422 | `codec.mjs:14` | branch | else if (pad === 3) — append '=' | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2423 | `codec.mjs:15` | branch | else if (pad === 1) — throw invalid base64 length | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2424 | `codec.mjs:16` | default | return — Buffer.from(s,'base64').toString('utf8') | backend/internal/sub/parse.go:63-90 | 与 462 相同的 base64 / URI 拆分 | 一致 | decodeBase64/空白与 URL-safe 处理 | 行为测试 |  |
+| 2425 | `codec.mjs:19` | export | parseUri — (uri) → {scheme,userinfo,host,port,query,fragment} | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2426 | `codec.mjs:20` | branch | if typeof !== 'string' — throw parseUri expects a string | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2427 | `codec.mjs:21` | constant | schemeMatch — regex ^([a-zA-Z][a-zA-Z0-9+.-]*):\/\/ | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2428 | `codec.mjs:22` | branch | if (!schemeMatch) — throw not a uri | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2429 | `codec.mjs:23` | constant | scheme — lowercased scheme | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2430 | `codec.mjs:24` | constant | rest — uri after scheme:// | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2431 | `codec.mjs:26` | constant | fragment — '' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2432 | `codec.mjs:27` | constant | hashIdx — rest.indexOf('#') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2433 | `codec.mjs:28` | branch | if (hashIdx >= 0) — split fragment, decodeURIComponent | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2434 | `codec.mjs:29` | field | fragment — decodeURIComponent(rest.slice(hashIdx+1)) | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2435 | `codec.mjs:30` | field | rest — truncated before '#' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2436 | `codec.mjs:33` | default | query — new URLSearchParams() | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2437 | `codec.mjs:34` | constant | qIdx — rest.indexOf('?') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2438 | `codec.mjs:35` | branch | if (qIdx >= 0) — parse query string, truncate rest | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2439 | `codec.mjs:36` | field | query — new URLSearchParams(rest.slice(qIdx+1)) | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2440 | `codec.mjs:37` | field | rest — truncated before '?' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2441 | `codec.mjs:41` | constant | authority — rest without path | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2442 | `codec.mjs:42` | constant | slashIdx — rest.indexOf('/') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2443 | `codec.mjs:43` | branch | if (slashIdx >= 0) — authority = rest before first slash | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2444 | `codec.mjs:45` | constant | userinfo — '' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2445 | `codec.mjs:46` | constant | atIdx — authority.lastIndexOf('@') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2446 | `codec.mjs:47` | branch | if (atIdx >= 0) — split userinfo / remainder | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2447 | `codec.mjs:48` | field | userinfo — authority before last @ (raw, not decoded) | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2448 | `codec.mjs:52` | constant | host — '' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2449 | `codec.mjs:53` | default | port — null | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2450 | `codec.mjs:54` | branch | if authority startsWith '[' — bracketed IPv6 host | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2451 | `codec.mjs:55` | constant | close — authority.indexOf(']') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2452 | `codec.mjs:56` | field | host — authority.slice(1, close) | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2453 | `codec.mjs:57` | constant | after — text after ']' | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2454 | `codec.mjs:58` | branch | if after startsWith ':' — port = parseInt(after.slice(1)) | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2455 | `codec.mjs:59` | branch | else (non bracket) — split on last colon | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2456 | `codec.mjs:60` | constant | colon — authority.lastIndexOf(':') | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2457 | `codec.mjs:61` | branch | if (colon >= 0) — host and numeric port | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2458 | `codec.mjs:64` | branch | else — host = authority, port stays null | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2459 | `codec.mjs:68` | branch | if port !== null && !Number.isInteger(port) — invalid port → null | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
+| 2460 | `codec.mjs:70` | default | return — { schema fields } | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
 | 2461 | `codec.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 2462 | `codec.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 2463 | `codec.test.mjs:3` | import | decodeBase64, isProbablyBase64, parseUri — from ./codec.mjs |  |  | 未核对 |  |  |  |

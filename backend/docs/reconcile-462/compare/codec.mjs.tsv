@@ -1,0 +1,50 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+codec.mjs	1	constant	BASE64_CHARS	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	3	export	isProbablyBase64	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	4	branch	if typeof !== 'string'	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	5	constant	compact	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	6	default	return	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	9	export	decodeBase64	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	10	branch	if typeof !== 'string'	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	11	field	s	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	12	constant	pad	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	13	branch	if (pad === 2)	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	14	branch	else if (pad === 3)	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	15	branch	else if (pad === 1)	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	16	default	return	一致	backend/internal/sub/parse.go:63-90	与 462 相同的 base64 / URI 拆分	decodeBase64/空白与 URL-safe 处理	行为测试	
+codec.mjs	19	export	parseUri	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	20	branch	if typeof !== 'string'	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	21	constant	schemeMatch	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	22	branch	if (!schemeMatch)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	23	constant	scheme	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	24	constant	rest	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	26	constant	fragment	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	27	constant	hashIdx	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	28	branch	if (hashIdx >= 0)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	29	field	fragment	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	30	field	rest	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	33	default	query	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	34	constant	qIdx	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	35	branch	if (qIdx >= 0)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	36	field	query	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	37	field	rest	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	41	constant	authority	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	42	constant	slashIdx	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	43	branch	if (slashIdx >= 0)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	45	constant	userinfo	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	46	constant	atIdx	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	47	branch	if (atIdx >= 0)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	48	field	userinfo	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	52	constant	host	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	53	default	port	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	54	branch	if authority startsWith '['	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	55	constant	close	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	56	field	host	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	57	constant	after	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	58	branch	if after startsWith ':'	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	59	branch	else (non bracket)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	60	constant	colon	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	61	branch	if (colon >= 0)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	64	branch	else	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	68	branch	if port !== null && !Number.isInteger(port)	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
+codec.mjs	70	default	return	一致	backend/internal/sub/links.go:74-175	与 462 相同的 base64 / URI 拆分	URI scheme/userinfo/host/port/query/fragment	行为测试	
