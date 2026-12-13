@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -822,303 +822,303 @@
 | 818 | `node-dns.mjs:84` | export | withNodeResolver — 导出函数:给服务器是域名的节点出站挂 domain_resolver | core/internal/config/nodedns.go:453 | domain_resolver 指向 dns-sub-<hash>，对象形态 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 819 | `node-dns.mjs:85` | default | withNodeResolver 不挂 — 无 tag / 无出站 / 服务器为空 / 服务器是 IP 时原样返回 | core/internal/config/nodedns.go:453 | domain_resolver 指向 dns-sub-<hash>，对象形态 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 820 | `node-dns.mjs:86` | default | withNodeResolver 返回 — 返回 { ...outbound, domain_resolver: tag } | core/internal/config/nodedns.go:453 | domain_resolver 指向 dns-sub-<hash>，对象形态 | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
-| 821 | `routing-model.mjs:1` | import | createHash — 从 node:crypto 导入 createHash(分流指纹) |  |  | 未核对 |  |  |  |
-| 822 | `routing-model.mjs:2` | import | dnsmasqSafeDomain — 从 ./dns-names.mjs 导入 dnsmasq 可用域名规范化 |  |  | 未核对 |  |  |  |
-| 823 | `routing-model.mjs:3` | import | RULE_LIST_IP_SUFFIX,isRuleListTag,listTagForUrl,ruleListIpTag — 从 ./rule-list.mjs 导入规则集链接命名函数 |  |  | 未核对 |  |  |  |
-| 824 | `routing-model.mjs:4` | import | stripShareGuardText — 从 ./client-routes.mjs 导入共享网络前提文本剥离 |  |  | 未核对 |  |  |  |
-| 825 | `routing-model.mjs:29` | export | CN_RULESETS — 导出冻结常量 ['geosite-cn','geoip-cn'] |  |  | 未核对 |  |  |  |
-| 826 | `routing-model.mjs:38` | export | REGION_RULE_TYPES — 导出地区规则类型 geosite/geoip/domain/domainSuffix/ipcidr |  |  | 未核对 |  |  |  |
-| 827 | `routing-model.mjs:39` | export | REGION_RULE_ACTIONS — 导出地区规则动作 direct/proxy |  |  | 未核对 |  |  |  |
-| 828 | `routing-model.mjs:45` | function | cnRules — 生成 cn 的两条地区规则(geosite/geoip + 动作) |  |  | 未核对 |  |  |  |
-| 829 | `routing-model.mjs:49` | constant | BUILTIN_REGIONS — 三个内置地区 cn / hkmo / other(规则 + catchAll) |  |  | 未核对 |  |  |  |
-| 830 | `routing-model.mjs:60` | export | ntpDirectRule — 导出函数:NTP 直连规则 { network:'udp', port:[123], outbound } |  |  | 未核对 |  |  |  |
-| 831 | `routing-model.mjs:61` | export | isNtpDirectRule — 导出函数:按同一形状识别 NTP 直连规则(规则页归属用) |  |  | 未核对 |  |  |  |
-| 832 | `routing-model.mjs:62` | branch | isNtpDirectRule — udp + port 只有 123 + 无 port_range + 只有已知键 |  |  | 未核对 |  |  |  |
-| 833 | `routing-model.mjs:66` | constant | REGION_MODE_TO_ID — 老字段 regionMode → 内置地区 id 映射 |  |  | 未核对 |  |  |  |
-| 834 | `routing-model.mjs:70` | export | REJECT_TAG — 导出 'block':内置拒绝出站 tag |  |  | 未核对 |  |  |  |
-| 835 | `routing-model.mjs:74` | export | FALLBACK_TAG — 导出 '其他':兜底站点集名(即内核出站 tag) |  |  | 未核对 |  |  |  |
-| 836 | `routing-model.mjs:75` | export | FALLBACK_ICON — 导出 'globe:earth-meridians':兜底图标 |  |  | 未核对 |  |  |  |
-| 837 | `routing-model.mjs:83` | export | CUSTOM_POLICY_NAME — 导出 '前置自定义分流':固定置顶的条目名 |  |  | 未核对 |  |  |  |
-| 838 | `routing-model.mjs:86` | export | CUSTOM_POLICY_ICON — 导出 'misc:pin':前置自定义分流默认图标 |  |  | 未核对 |  |  |  |
-| 839 | `routing-model.mjs:93` | export | CUSTOM_RULE_TYPES — 导出一行可用的条件类型:domainSuffix/domain/domainKeyword/ipCidr/geosite/geoip/ruleUrl/ruleset/port |  |  | 未核对 |  |  |  |
-| 840 | `routing-model.mjs:99` | export | parsePortSpec — 导出函数:端口写法 → { port, port_range },任一项写错整行返回 null |  |  | 未核对 |  |  |  |
-| 841 | `routing-model.mjs:102` | branch | parsePortSpec 分词 — 按逗号 / 空白切分并去空 |  |  | 未核对 |  |  |  |
-| 842 | `routing-model.mjs:103` | default | parsePortSpec 空值 — 没有 token 时返回 null |  |  | 未核对 |  |  |  |
-| 843 | `routing-model.mjs:104` | function | inRange — 1..65535 整数校验 |  |  | 未核对 |  |  |  |
-| 844 | `routing-model.mjs:105` | branch | parsePortSpec 循环 — 逐个 token 解析 |  |  | 未核对 |  |  |  |
-| 845 | `routing-model.mjs:107` | default | parsePortSpec 格式错 — 不匹配 /^(\d{1,5})(-(\d{1,5}))?$/ 返回 null |  |  | 未核对 |  |  |  |
-| 846 | `routing-model.mjs:110` | default | parsePortSpec 越界 — 任一端越界或 a>b 返回 null |  |  | 未核对 |  |  |  |
-| 847 | `routing-model.mjs:111` | branch | a === b — 单端口进 port |  |  | 未核对 |  |  |  |
-| 848 | `routing-model.mjs:112` | branch | a < b — 范围写成 'a:b' 进 port_range |  |  | 未核对 |  |  |  |
-| 849 | `routing-model.mjs:114` | default | parsePortSpec 返回 — 只带有值的字段;都空则返回 {} |  |  | 未核对 |  |  |  |
-| 850 | `routing-model.mjs:120` | function | isNonEmptyString — 非空字符串判断(去空白后长度 > 0) |  |  | 未核对 |  |  |  |
-| 851 | `routing-model.mjs:121` | function | strList — 数组 → 去空、trim 的字符串列表;非数组返回 [] |  |  | 未核对 |  |  |  |
-| 852 | `routing-model.mjs:123` | constant | TARGETS — ['direct','proxy'] |  |  | 未核对 |  |  |  |
-| 853 | `routing-model.mjs:129` | constant | availableGeoTags — 随包规则库清单(默认 null = 不筛) |  |  | 未核对 |  |  |  |
-| 854 | `routing-model.mjs:130` | export | setAvailableGeoTags — 导出函数:登记随包 geosite/geoip 清单 |  |  | 未核对 |  |  |  |
-| 855 | `routing-model.mjs:131` | export | geoRulesetAvailable — 导出函数:未登记 / 非 geo 前缀 / 清单里有 → true |  |  | 未核对 |  |  |  |
-| 856 | `routing-model.mjs:134` | export | regionRuleTag — 导出函数:geosite/geoip 规则 → 'geosite-x' / 'geoip-x',其余空串 |  |  | 未核对 |  |  |  |
-| 857 | `routing-model.mjs:137` | function | normalizeRegionRule — 归一化一条地区规则 |  |  | 未核对 |  |  |  |
-| 858 | `routing-model.mjs:138` | branch | normalizeRegionRule 非对象 — 返回 null |  |  | 未核对 |  |  |  |
-| 859 | `routing-model.mjs:139` | branch | normalizeRegionRule 未知类型 — 返回 null |  |  | 未核对 |  |  |  |
-| 860 | `routing-model.mjs:140` | branch | normalizeRegionRule 空值 — 返回 null |  |  | 未核对 |  |  |  |
-| 861 | `routing-model.mjs:144` | default | normalizeRegionRule.action — 动作缺省 'direct' |  |  | 未核对 |  |  |  |
-| 862 | `routing-model.mjs:150` | function | migrateRegionRules — 老地区形状(rulesets + target)→ 规则表 |  |  | 未核对 |  |  |  |
-| 863 | `routing-model.mjs:151` | default | migrateRegionRules.target — target 缺省 'direct' |  |  | 未核对 |  |  |  |
-| 864 | `routing-model.mjs:153` | branch | tag 前缀 — geoip- 前缀 → geoip,其余 geosite |  |  | 未核对 |  |  |  |
-| 865 | `routing-model.mjs:154` | branch | value 截取 — 去掉类型前缀,否则整段当值 |  |  | 未核对 |  |  |  |
-| 866 | `routing-model.mjs:159` | export | normalizeRegion — 导出函数:归一化地区(id / name / rules / catchAll) |  |  | 未核对 |  |  |  |
-| 867 | `routing-model.mjs:160` | default | normalizeRegion.id — 缺省 'region-<index>' |  |  | 未核对 |  |  |  |
-| 868 | `routing-model.mjs:161` | default | normalizeRegion.name — 缺省 '地区-<index+1>' |  |  | 未核对 |  |  |  |
-| 869 | `routing-model.mjs:162` | branch | normalizeRegion.rules — 有 rules 则逐条归一化,否则走 migrateRegionRules |  |  | 未核对 |  |  |  |
-| 870 | `routing-model.mjs:165` | default | normalizeRegion.catchAll — catchAll → 老 fallback → 默认 'proxy' |  |  | 未核对 |  |  |  |
-| 871 | `routing-model.mjs:172` | export | normalizePolicy — 导出函数:归一化站点集(id/name/icon/default/enabled/规则集/域名/IP/备注) |  |  | 未核对 |  |  |  |
-| 872 | `routing-model.mjs:176` | function | ruleUrls — 只收 http(s) 开头的规则集链接 |  |  | 未核对 |  |  |  |
-| 873 | `routing-model.mjs:177` | function | allRulesets — rulesets + 链接折算出的 tag,去重 |  |  | 未核对 |  |  |  |
-| 874 | `routing-model.mjs:178` | function | missingRulesets — 随包清单里没有的规则集 |  |  | 未核对 |  |  |  |
-| 875 | `routing-model.mjs:180` | default | normalizePolicy.id — 缺省 'policy-<index>' |  |  | 未核对 |  |  |  |
-| 876 | `routing-model.mjs:181` | default | normalizePolicy.name — 缺省 '策略-<index+1>' |  |  | 未核对 |  |  |  |
-| 877 | `routing-model.mjs:183` | default | normalizePolicy.icon — 缺省空串(纯界面字段,不进内核) |  |  | 未核对 |  |  |  |
-| 878 | `routing-model.mjs:185` | default | normalizePolicy.default — 缺省空串,由 config.mjs 用成员表第一项兜底 |  |  | 未核对 |  |  |  |
-| 879 | `routing-model.mjs:187` | default | normalizePolicy.enabled — enabled !== false,默认启用 |  |  | 未核对 |  |  |  |
-| 880 | `routing-model.mjs:189` | branch | normalizePolicy.rulesets — 有缺失时过滤掉不可用规则集,否则原样 |  |  | 未核对 |  |  |  |
-| 881 | `routing-model.mjs:196` | branch | missingRulesets 字段 — 有缺失才带 missingRulesets |  |  | 未核对 |  |  |  |
-| 882 | `routing-model.mjs:201` | export | NOTE_MAX — 导出常量 60:备注最大长度 |  |  | 未核对 |  |  |  |
-| 883 | `routing-model.mjs:202` | export | normalizeNotes — 导出函数:备注表 { '类型:值': '一句话' } 归一化 |  |  | 未核对 |  |  |  |
-| 884 | `routing-model.mjs:204` | branch | normalizeNotes 非对象 — 返回空对象 |  |  | 未核对 |  |  |  |
-| 885 | `routing-model.mjs:206` | branch | normalizeNotes 非法项 — 键或值为空的跳过 |  |  | 未核对 |  |  |  |
-| 886 | `routing-model.mjs:214` | export | CN_DIRECT_POLICY_SEED — 导出全新安装的种子站点集「中国大陆·直连」 |  |  | 未核对 |  |  |  |
-| 887 | `routing-model.mjs:225` | export | routingFingerprint — 导出函数:归一化后 sha256 取前 16 位作为分流指纹(排除 default/fallbackDefault/notes/note) |  |  | 未核对 |  |  |  |
-| 888 | `routing-model.mjs:229` | export | DEFAULT_BUILTIN — 导出默认内置 { direct:'direct', block:'block', directEnabled:true, blockEnabled:true } |  |  | 未核对 |  |  |  |
-| 889 | `routing-model.mjs:234` | function | normalizeCustomRule — 归一化前置自定义分流的一行 |  |  | 未核对 |  |  |  |
-| 890 | `routing-model.mjs:235` | branch | normalizeCustomRule 非对象 — 返回 null |  |  | 未核对 |  |  |  |
-| 891 | `routing-model.mjs:236` | branch | normalizeCustomRule 类型 — 不认识的类型返回 null |  |  | 未核对 |  |  |  |
-| 892 | `routing-model.mjs:237` | branch | normalizeCustomRule 值 / 出口 — 值或出口为空返回 null(空条件会匹配全部) |  |  | 未核对 |  |  |  |
-| 893 | `routing-model.mjs:240` | branch | ruleUrl 校验 — 不是 http(s) 网址返回 null |  |  | 未核对 |  |  |  |
-| 894 | `routing-model.mjs:242` | branch | port 校验 — parsePortSpec 失败返回 null |  |  | 未核对 |  |  |  |
-| 895 | `routing-model.mjs:243` | default | normalizeCustomRule.note — 备注截到 NOTE_MAX,空则不写 |  |  | 未核对 |  |  |  |
-| 896 | `routing-model.mjs:247` | export | normalizeCustomPolicy — 导出函数:归一化前置自定义分流(name/icon/iconScale/enabled/rules/missingRulesets) |  |  | 未核对 |  |  |  |
-| 897 | `routing-model.mjs:249` | branch | normalizeCustomPolicy.rules — 非数组按空数组,逐行归一化后过滤 null |  |  | 未核对 |  |  |  |
-| 898 | `routing-model.mjs:251` | function | missingRulesets — 列出行引用的、随包清单里没有的规则集 |  |  | 未核对 |  |  |  |
-| 899 | `routing-model.mjs:253` | default | custom.name — 缺省 CUSTOM_POLICY_NAME |  |  | 未核对 |  |  |  |
-| 900 | `routing-model.mjs:254` | default | custom.icon — 缺省 CUSTOM_POLICY_ICON |  |  | 未核对 |  |  |  |
-| 901 | `routing-model.mjs:255` | default | custom.iconScale — 缺省 0 |  |  | 未核对 |  |  |  |
-| 902 | `routing-model.mjs:256` | default | custom.enabled — enabled !== false,默认启用 |  |  | 未核对 |  |  |  |
-| 903 | `routing-model.mjs:258` | branch | custom.rules 过滤 — 有缺失时过滤掉引用不可用规则集的行 |  |  | 未核对 |  |  |  |
-| 904 | `routing-model.mjs:263` | export | customPolicyActive — 导出函数:前置自定义分流存在、启用且规则非空 |  |  | 未核对 |  |  |  |
-| 905 | `routing-model.mjs:267` | export | customRuleTag — 导出一行引用的规则集 tag(域名 / IP 纯条件返回空串) |  |  | 未核对 |  |  |  |
-| 906 | `routing-model.mjs:268` | branch | customRuleTag geosite/geoip — 返回 '<type>-<value>' |  |  | 未核对 |  |  |  |
-| 907 | `routing-model.mjs:269` | branch | customRuleTag ruleset — 原样返回 value |  |  | 未核对 |  |  |  |
-| 908 | `routing-model.mjs:270` | branch | customRuleTag ruleUrl — listTagForUrl(value) |  |  | 未核对 |  |  |  |
-| 909 | `routing-model.mjs:271` | default | customRuleTag — 其余返回空串 |  |  | 未核对 |  |  |  |
-| 910 | `routing-model.mjs:275` | export | customOutboundTag — 导出函数:占位出口 direct/block 换算成内置出站实际 tag |  |  | 未核对 |  |  |  |
-| 911 | `routing-model.mjs:280` | export | collectRuleListUrls — 导出函数:整份档案用到的规则集链接(部署时下载编译),停用站点集不算 |  |  | 未核对 |  |  |  |
-| 912 | `routing-model.mjs:281` | constant | seen — url → tag 的 Map |  |  | 未核对 |  |  |  |
-| 913 | `routing-model.mjs:284` | branch | customPolicyActive — 前置自定义分流的链接也要收 |  |  | 未核对 |  |  |  |
-| 914 | `routing-model.mjs:285` | branch | custom.rules 循环 — 只收 ruleUrl 且未出现过的 |  |  | 未核对 |  |  |  |
-| 915 | `routing-model.mjs:289` | branch | activePolicies 循环 — 站点集的 ruleUrls 逐个收 |  |  | 未核对 |  |  |  |
-| 916 | `routing-model.mjs:292` | default | collectRuleListUrls 返回 — 返回 [{url, tag}] |  |  | 未核对 |  |  |  |
-| 917 | `routing-model.mjs:300` | export | routeRulesetTags — 导出函数:站点集引用的规则集 → 路由规则该引用的 .srs(域名份 + IP 份) |  |  | 未核对 |  |  |  |
-| 918 | `routing-model.mjs:301` | branch | 非规则集链接 — 原样返回 tag |  |  | 未核对 |  |  |  |
-| 919 | `routing-model.mjs:303` | branch | 无形状信息 — 按老样子只引用一份 |  |  | 未核对 |  |  |  |
-| 920 | `routing-model.mjs:304` | default | routeRulesetTags 返回 — shape.domain → tag;shape.ip → ruleListIpTag(tag) |  |  | 未核对 |  |  |  |
-| 921 | `routing-model.mjs:313` | export | dnsRulesetTags — 导出函数:DNS 规则只收纯域名规则集(geoip-* 与 IP 份排除) |  |  | 未核对 |  |  |  |
-| 922 | `routing-model.mjs:314` | branch | dnsRulesetTags geoip — geoip-* 一律排除 |  |  | 未核对 |  |  |  |
-| 923 | `routing-model.mjs:315` | branch | dnsRulesetTags 非链接 — 普通规则集保留 |  |  | 未核对 |  |  |  |
-| 924 | `routing-model.mjs:317` | default | dnsRulesetTags 链接 — 无形状或 shape.domain 才保留 |  |  | 未核对 |  |  |  |
-| 925 | `routing-model.mjs:322` | export | policyHasCondition — 导出函数:站点集至少有一个匹配条件 |  |  | 未核对 |  |  |  |
-| 926 | `routing-model.mjs:330` | function | migrateLegacy — 老档案(categories / directRulesets / fallback)→ 站点集 + 地区 id |  |  | 未核对 |  |  |  |
-| 927 | `routing-model.mjs:331` | default | migrateLegacy.categories — 非数组按空数组 |  |  | 未核对 |  |  |  |
-| 928 | `routing-model.mjs:333` | default | migrateLegacy.fallback — 缺省空串 |  |  | 未核对 |  |  |  |
-| 929 | `routing-model.mjs:337` | branch | hasCn — 始终直连里含 geosite-cn / geoip-cn |  |  | 未核对 |  |  |  |
-| 930 | `routing-model.mjs:338` | branch | regionId — 有 cn → 'cn';兜底 direct → 'hkmo';否则 'cn' |  |  | 未核对 |  |  |  |
-| 931 | `routing-model.mjs:341` | branch | categories 循环 — 每个老分类翻成一个站点集 |  |  | 未核对 |  |  |  |
-| 932 | `routing-model.mjs:342` | branch | cat.ruleset 为空 — 跳过 |  |  | 未核对 |  |  |  |
-| 933 | `routing-model.mjs:348` | default | legacy 站点集 default — cat.target 为空时缺省空串 |  |  | 未核对 |  |  |  |
-| 934 | `routing-model.mjs:356` | function | extraDirect — 始终直连里除 cn 之外的规则集 |  |  | 未核对 |  |  |  |
-| 935 | `routing-model.mjs:357` | branch | extraDirect.length — 非空时补一条默认直连的「始终直连」站点集 |  |  | 未核对 |  |  |  |
-| 936 | `routing-model.mjs:365` | default | migrateLegacy 返回 — 返回 { regionId, policies } |  |  | 未核对 |  |  |  |
-| 937 | `routing-model.mjs:370` | function | migrateRegion — 退役的地区层 → 按动作拆成站点集 + 兜底默认值 |  |  | 未核对 |  |  |  |
-| 938 | `routing-model.mjs:373` | constant | hasRegionData — 档案里有 regions / regionId / regionMode 才算有地区数据 |  |  | 未核对 |  |  |  |
-| 939 | `routing-model.mjs:377` | default | migrateRegion 无数据 — 没有地区数据时返回 { policies: [], fallbackDefault: '' } |  |  | 未核对 |  |  |  |
-| 940 | `routing-model.mjs:379` | branch | regions 来源 — 有 regions 用档案里的,否则用 BUILTIN_REGIONS |  |  | 未核对 |  |  |  |
-| 941 | `routing-model.mjs:382` | branch | wanted — regionId 优先,其次 regionMode 映射,否则空串 |  |  | 未核对 |  |  |  |
-| 942 | `routing-model.mjs:387` | default | region 选择 — 按 id 找,找不到退回 regions[0] |  |  | 未核对 |  |  |  |
-| 943 | `routing-model.mjs:388` | branch | region 为空 — 返回空策略 |  |  | 未核对 |  |  |  |
-| 944 | `routing-model.mjs:391` | branch | 动作循环 — direct / proxy 各生成一个站点集 |  |  | 未核对 |  |  |  |
-| 945 | `routing-model.mjs:392` | branch | rules 按动作过滤 — 该动作下没有规则则跳过 |  |  | 未核对 |  |  |  |
-| 946 | `routing-model.mjs:396` | constant | region 站点集 id — 'region-<id>-<action>' |  |  | 未核对 |  |  |  |
-| 947 | `routing-model.mjs:397` | default | region 站点集 name — '<地区名>·直连' / '·代理' |  |  | 未核对 |  |  |  |
-| 948 | `routing-model.mjs:399` | default | region 站点集 default — default = 该动作 |  |  | 未核对 |  |  |  |
-| 949 | `routing-model.mjs:407` | default | migrateRegion 返回 — fallbackDefault:catchAll==='proxy' ? 'proxy' : 'direct' |  |  | 未核对 |  |  |  |
-| 950 | `routing-model.mjs:413` | export | LEGACY_ROUTING_KEYS — 导出要迁移删除的老字段:regions/regionId/regionMode/outboundOptions/adBlock/adRuleset/categories/directRulesets/fallback/proxyTag |  |  | 未核对 |  |  |  |
-| 951 | `routing-model.mjs:422` | export | migrateStoredRouting — 导出函数:老档案 → 存储形状,返回 { routing, changed } |  |  | 未核对 |  |  |  |
-| 952 | `routing-model.mjs:423` | default | migrateStoredRouting.raw — 非对象按空对象 |  |  | 未核对 |  |  |  |
-| 953 | `routing-model.mjs:424` | branch | 无老字段 — 直接返回 changed:false(不复制) |  |  | 未核对 |  |  |  |
-| 954 | `routing-model.mjs:428` | constant | hasLegacy — categories 非空,或 directRulesets 含 cn 之外的规则集 |  |  | 未核对 |  |  |  |
-| 955 | `routing-model.mjs:431` | branch | migrated — 无 policies,或 policies 为空且有老字段时才迁移老分类 |  |  | 未核对 |  |  |  |
-| 956 | `routing-model.mjs:435` | branch | migratedRegion — 没有 fallbackDefault 时才迁移地区层 |  |  | 未核对 |  |  |  |
-| 957 | `routing-model.mjs:437` | constant | next — 复制档案后删除全部老字段 |  |  | 未核对 |  |  |  |
-| 958 | `routing-model.mjs:439` | constant | policies — 迁移出的站点集 + 原有站点集 + 地区拆出的站点集 |  |  | 未核对 |  |  |  |
-| 959 | `routing-model.mjs:445` | branch | policies 写回 — 原本有 policies 或迁移出新站点集才写 policies(避免 patch 合并清空) |  |  | 未核对 |  |  |  |
-| 960 | `routing-model.mjs:446` | branch | fallbackDefault 写回 — 迁移出有效的兜底默认才写 |  |  | 未核对 |  |  |  |
-| 961 | `routing-model.mjs:447` | default | migrateStoredRouting 返回 — 返回 { routing: next, changed: true } |  |  | 未核对 |  |  |  |
-| 962 | `routing-model.mjs:450` | export | normalizeRouting — 导出主函数:归一化分流模型,返回 { custom, policies, activePolicies, fallback, missingRulesets? } |  |  | 未核对 |  |  |  |
-| 963 | `routing-model.mjs:451` | function | raw — 先经 migrateStoredRouting 迁移 |  |  | 未核对 |  |  |  |
-| 964 | `routing-model.mjs:454` | default | fallbackName — 缺省 FALLBACK_TAG('其他') |  |  | 未核对 |  |  |  |
-| 965 | `routing-model.mjs:455` | default | fallbackIcon — 缺省 FALLBACK_ICON |  |  | 未核对 |  |  |  |
-| 966 | `routing-model.mjs:457` | function | normalized — 逐条 normalizePolicy |  |  | 未核对 |  |  |  |
-| 967 | `routing-model.mjs:459` | branch | policyHasCondition 过滤 — 去掉没有任何条件的站点集 |  |  | 未核对 |  |  |  |
-| 968 | `routing-model.mjs:460` | branch | 与兜底同名过滤 — 名字等于 FALLBACK_TAG / 当前兜底名的站点集去掉 |  |  | 未核对 |  |  |  |
-| 969 | `routing-model.mjs:462` | branch | activePolicies — 停用的站点集不进内核配置 |  |  | 未核对 |  |  |  |
-| 970 | `routing-model.mjs:464` | constant | fallback — 兜底对象 { name, icon, default } |  |  | 未核对 |  |  |  |
-| 971 | `routing-model.mjs:468` | default | fallback.default — 缺省空串,由 effectiveOutbound 取成员表第一项 |  |  | 未核对 |  |  |  |
-| 972 | `routing-model.mjs:471` | function | custom — normalizeCustomPolicy(raw.custom) |  |  | 未核对 |  |  |  |
-| 973 | `routing-model.mjs:474` | constant | missingRulesets — 按「谁引用的」列出缺失规则集(启用中的前置分流 + 启用中的站点集) |  |  | 未核对 |  |  |  |
-| 974 | `routing-model.mjs:475` | branch | custom.missingRulesets — 前置自定义分流启用时才计入 |  |  | 未核对 |  |  |  |
-| 975 | `routing-model.mjs:476` | branch | policies.missingRulesets — 每个启用站点集的缺失规则集都列出 |  |  | 未核对 |  |  |  |
-| 976 | `routing-model.mjs:492` | export | policyOutboundOptions — 导出函数:站点集 selector 成员表,过滤停用的内置项,空则回落直连 |  |  | 未核对 |  |  |  |
-| 977 | `routing-model.mjs:493` | branch | groupTags.filter — 内置直连 / 拒绝按 directEnabled / blockEnabled 过滤 |  |  | 未核对 |  |  |  |
-| 978 | `routing-model.mjs:498` | default | policyOutboundOptions 返回 — 空成员表回落 [builtin.direct](空成员会让内核 FATAL) |  |  | 未核对 |  |  |  |
-| 979 | `routing-model.mjs:504` | export | PROXY_SENTINEL — 导出 'proxy':迁移占位,表示第一个节点组 |  |  | 未核对 |  |  |  |
-| 980 | `routing-model.mjs:509` | export | effectiveOutbound — 导出函数:站点集实际会走哪个出口(空 / 悬空 default 落到成员表第一项) |  |  | 未核对 |  |  |  |
-| 981 | `routing-model.mjs:510` | constant | want — 占位 direct / block 换算成内置 tag |  |  | 未核对 |  |  |  |
-| 982 | `routing-model.mjs:511` | branch | members.includes(want) — 在成员表里就直接返回 |  |  | 未核对 |  |  |  |
-| 983 | `routing-model.mjs:512` | branch | policyDefault === PROXY_SENTINEL — 取第一个非直连 / 非拒绝成员 |  |  | 未核对 |  |  |  |
-| 984 | `routing-model.mjs:514` | branch | group 找到 — 返回该节点组 |  |  | 未核对 |  |  |  |
-| 985 | `routing-model.mjs:516` | default | effectiveOutbound — 兜底返回 members[0] |  |  | 未核对 |  |  |  |
-| 986 | `routing-model.mjs:538` | export | resolveSelectionLeaf — 导出函数:顺着 selections(tag → now)下钻到叶子(上限 16 层防环) |  |  | 未核对 |  |  |  |
-| 987 | `routing-model.mjs:539` | default | map — selections 非对象按空对象 |  |  | 未核对 |  |  |  |
-| 988 | `routing-model.mjs:542` | branch | 下钻循环 — 当前 tag 在选择表里且未见过才继续 |  |  | 未核对 |  |  |  |
-| 989 | `routing-model.mjs:551` | export | policyChosenOutbound — 导出函数:站点集此刻实际出口(有选择按选择,否则按档案默认) |  |  | 未核对 |  |  |  |
-| 990 | `routing-model.mjs:552` | branch | selections 有该名字 — 走 resolveSelectionLeaf,否则 effectiveOutbound |  |  | 未核对 |  |  |  |
-| 991 | `routing-model.mjs:555` | export | policyGoesDirect — 导出函数:站点集此刻是否直连 |  |  | 未核对 |  |  |  |
-| 992 | `routing-model.mjs:567` | constant | CUSTOM_TYPE_LABEL — dnsmasq 展不开的类型文案:domainKeyword / ruleset |  |  | 未核对 |  |  |  |
-| 993 | `routing-model.mjs:570` | export | dnsmasqForwardPlan — 导出函数:dnsmasq 接管模式的转发表计划 none / domains / all |  |  | 未核对 |  |  |  |
-| 994 | `routing-model.mjs:572` | default | rewriteDomains — extra.rewriteDomains 非数组按空数组,只留非空字符串 |  |  | 未核对 |  |  |  |
-| 995 | `routing-model.mjs:573` | function | all — 构造 mode:'all' 的计划(带原因) |  |  | 未核对 |  |  |  |
-| 996 | `routing-model.mjs:574` | branch | 兜底走代理 — 代理面无法枚举 → 全量转发 |  |  | 未核对 |  |  |  |
-| 997 | `routing-model.mjs:575` | constant | domains — 要转发的域名集合 |  |  | 未核对 |  |  |  |
-| 998 | `routing-model.mjs:576` | constant | expand — 部署时要解码的规则集列表 |  |  | 未核对 |  |  |  |
-| 999 | `routing-model.mjs:577` | function | addDomain — 按 dnsmasq 形态规范化并加入域名集合,写不进则返回原因 |  |  | 未核对 |  |  |  |
-| 1000 | `routing-model.mjs:579` | branch | addDomain 失败 — 返回「…写不进 dnsmasq」原因 |  |  | 未核对 |  |  |  |
-| 1001 | `routing-model.mjs:585` | branch | customPolicyActive — 前置自定义分流:走代理 / 拒绝的域名行进名单 |  |  | 未核对 |  |  |  |
-| 1002 | `routing-model.mjs:586` | branch | custom.rules 循环 — 逐行处理 |  |  | 未核对 |  |  |  |
-| 1003 | `routing-model.mjs:588` | branch | target === builtin.direct — 直连行跳过 |  |  | 未核对 |  |  |  |
-| 1004 | `routing-model.mjs:590` | branch | domain / domainSuffix — 写入域名名单,失败则整份 all |  |  | 未核对 |  |  |  |
-| 1005 | `routing-model.mjs:593` | branch | geosite / ruleUrl — 记入 expand 由部署时解码 |  |  | 未核对 |  |  |  |
-| 1006 | `routing-model.mjs:595` | branch | 关键词 / 规则集 — dnsmasq 展不开 → all |  |  | 未核对 |  |  |  |
-| 1007 | `routing-model.mjs:600` | branch | activePolicies 循环 — 走代理的站点集逐个处理 |  |  | 未核对 |  |  |  |
-| 1008 | `routing-model.mjs:601` | branch | policyGoesDirect — 走直连的站点集跳过 |  |  | 未核对 |  |  |  |
-| 1009 | `routing-model.mjs:602` | branch | domainKeyword — 有关键词 → all |  |  | 未核对 |  |  |  |
-| 1010 | `routing-model.mjs:603` | branch | domain / domainSuffix 循环 — 逐个加入名单,失败 → all |  |  | 未核对 |  |  |  |
-| 1011 | `routing-model.mjs:608` | branch | rulesets 展开 — 非 geoip 规则集记入 expand |  |  | 未核对 |  |  |  |
-| 1012 | `routing-model.mjs:610` | branch | rewriteDomains 添加 — 重写源域名无条件加入名单 |  |  | 未核对 |  |  |  |
-| 1013 | `routing-model.mjs:611` | default | dnsmasqForwardPlan mode none — 没有走代理域名 → { mode:'none' } |  |  | 未核对 |  |  |  |
-| 1014 | `routing-model.mjs:612` | default | dnsmasqForwardPlan 返回 — { mode:'domains', domains:[...], expand, reason:'' } |  |  | 未核对 |  |  |  |
-| 1015 | `routing-model.mjs:615` | export | dnsmasqForwardDomains — 导出老接口:只返回域名名单(none / all 都是空数组) |  |  | 未核对 |  |  |  |
-| 1016 | `routing-model.mjs:631` | export | policyClasses — 导出函数:每个站点集(含兜底)此刻出口类别 direct / block / proxy |  |  | 未核对 |  |  |  |
-| 1017 | `routing-model.mjs:633` | function | klass — 按 policyChosenOutbound 归类 |  |  | 未核对 |  |  |  |
-| 1018 | `routing-model.mjs:638` | branch | activePolicies 循环 — 逐个站点集归类 |  |  | 未核对 |  |  |  |
-| 1019 | `routing-model.mjs:639` | default | fallback 归类 — 兜底也记一类 |  |  | 未核对 |  |  |  |
-| 1020 | `routing-model.mjs:656` | export | ENTRY_MODE_BLACKLIST — 导出 'blacklist':默认进内核模式 |  |  | 未核对 |  |  |  |
-| 1021 | `routing-model.mjs:657` | export | ENTRY_MODE_WHITELIST — 导出 'whitelist':默认放行模式 |  |  | 未核对 |  |  |  |
-| 1022 | `routing-model.mjs:659` | export | PURE_TUN_ENTRY_REASON — 导出原因文案:纯 tun 时入口名单不能在线换,只用黑名单 |  |  | 未核对 |  |  |  |
-| 1023 | `routing-model.mjs:661` | export | DIRECT_BYPASS_OFF_REASON — 导出原因文案:关闭「直连不进内核」时入口不放行 |  |  | 未核对 |  |  |  |
-| 1024 | `routing-model.mjs:666` | function | directAnswerAllowed — 直连应答放行是否允许(白名单 / 黑名单共用前提) |  |  | 未核对 |  |  |  |
-| 1025 | `routing-model.mjs:667` | branch | directAnswerAllowed 前提 — 未启用 / 无 FakeIP / DNS 禁用 → false |  |  | 未核对 |  |  |  |
-| 1026 | `routing-model.mjs:668` | branch | 有终端指定走代理 — false |  |  | 未核对 |  |  |  |
-| 1027 | `routing-model.mjs:669` | branch | customPolicyActive — 前置自定义分流里按端口走代理 / 拒绝的行 → false |  |  | 未核对 |  |  |  |
-| 1028 | `routing-model.mjs:671` | branch | rule.type === 'port' — 非直连出口的端口行使直连应答放行不可用 |  |  | 未核对 |  |  |  |
-| 1029 | `routing-model.mjs:674` | default | directAnswerAllowed — 其余 true |  |  | 未核对 |  |  |  |
-| 1030 | `routing-model.mjs:677` | export | entryModePlan — 导出函数:入口模式计划(blacklist / whitelist),参数 members/builtin/selections/clientRoutes/fakeIp/dnsMode/enabled |  |  | 未核对 |  |  |  |
-| 1031 | `routing-model.mjs:679` | constant | domainSafe — FakeIP 开着且查询经内核 |  |  | 未核对 |  |  |  |
-| 1032 | `routing-model.mjs:680` | constant | needSets — 必须进内核的 IP 规则集 |  |  | 未核对 |  |  |  |
-| 1033 | `routing-model.mjs:681` | constant | needCidrs — 必须进内核的手写网段 |  |  | 未核对 |  |  |  |
-| 1034 | `routing-model.mjs:684` | function | black — 构造黑名单计划(带原因与 directAnswer) |  |  | 未核对 |  |  |  |
-| 1035 | `routing-model.mjs:685` | branch | !enabled — 关闭「直连不进内核」→ 黑名单 + DIRECT_BYPASS_OFF_REASON |  |  | 未核对 |  |  |  |
-| 1036 | `routing-model.mjs:686` | branch | !fakeIp — 没开 FakeIP → 黑名单(原因:入口分不出真实 IP) |  |  | 未核对 |  |  |  |
-| 1037 | `routing-model.mjs:687` | branch | dnsMode === 'off' — DNS 禁用 → 黑名单(终端拿不到占位地址) |  |  | 未核对 |  |  |  |
-| 1038 | `routing-model.mjs:688` | branch | 兜底走代理 — 黑名单(没命中目标都要进内核) |  |  | 未核对 |  |  |  |
-| 1039 | `routing-model.mjs:689` | branch | 有终端指定走代理 — 黑名单 |  |  | 未核对 |  |  |  |
-| 1040 | `routing-model.mjs:690` | branch | customPolicyActive — 前置自定义分流逐行核对 |  |  | 未核对 |  |  |  |
-| 1041 | `routing-model.mjs:693` | branch | target === builtin.direct — 直连行跳过 |  |  | 未核对 |  |  |  |
-| 1042 | `routing-model.mjs:694` | branch | rule.type === 'port' — 端口行 → 黑名单 |  |  | 未核对 |  |  |  |
-| 1043 | `routing-model.mjs:695` | branch | ruleUrl / ruleset — 规则集链接 → 黑名单(有没有 IP 段说不清) |  |  | 未核对 |  |  |  |
-| 1044 | `routing-model.mjs:696` | branch | rule.type === 'ipCidr' — 网段加入 needCidrs |  |  | 未核对 |  |  |  |
-| 1045 | `routing-model.mjs:697` | branch | rule.type === 'geoip' — geoip 集合加入 needSets |  |  | 未核对 |  |  |  |
-| 1046 | `routing-model.mjs:701` | branch | activePolicies 循环 — 走代理 / 拒绝的站点集,geoip 与网段进必须进内核名单 |  |  | 未核对 |  |  |  |
-| 1047 | `routing-model.mjs:702` | branch | policyGoesDirect — 直连站点集跳过 |  |  | 未核对 |  |  |  |
-| 1048 | `routing-model.mjs:706` | default | entryModePlan whitelist — 返回白名单计划:needSets / needCidrs / directAnswer:true |  |  | 未核对 |  |  |  |
-| 1049 | `routing-model.mjs:720` | export | nativeBypassPlan — 导出函数:入口原生旁路计划(黑名单前提下的候选集合 / 待核对集合 / 原因) |  |  | 未核对 |  |  |  |
-| 1050 | `routing-model.mjs:722` | constant | domainSafe — FakeIP 且查询经内核时域名条件不挡 |  |  | 未核对 |  |  |  |
-| 1051 | `routing-model.mjs:723` | default | nativeBypassPlan 关闭 — !enabled → { enabled:false, reason: DIRECT_BYPASS_OFF_REASON } |  |  | 未核对 |  |  |  |
-| 1052 | `routing-model.mjs:724` | constant | notes — 原因附加说明 |  |  | 未核对 |  |  |  |
-| 1053 | `routing-model.mjs:725` | branch | fakeIp && dnsMode==='off' — 说明 FakeIP 不作旁路前提 |  |  | 未核对 |  |  |  |
-| 1054 | `routing-model.mjs:726` | branch | domainSafe — 说明 FakeIP 试验前提与例外 |  |  | 未核对 |  |  |  |
-| 1055 | `routing-model.mjs:727` | function | off — 构造不旁路的结论(原因 + notes) |  |  | 未核对 |  |  |  |
-| 1056 | `routing-model.mjs:728` | constant | earlier — 排在候选直连集合前面、带 IP 条件的非直连规则 |  |  | 未核对 |  |  |  |
-| 1057 | `routing-model.mjs:729` | branch | customPolicyActive — 前置自定义分流逐行核对 |  |  | 未核对 |  |  |  |
-| 1058 | `routing-model.mjs:733` | branch | custom.rules 循环 — 每行按类型处理 |  |  | 未核对 |  |  |  |
-| 1059 | `routing-model.mjs:735` | branch | target === builtin.direct — 直连行跳过 |  |  | 未核对 |  |  |  |
-| 1060 | `routing-model.mjs:736` | branch | rule.type === 'port' — 端口分流 → 不旁路 |  |  | 未核对 |  |  |  |
-| 1061 | `routing-model.mjs:737` | branch | ipCidr — 收集网段 |  |  | 未核对 |  |  |  |
-| 1062 | `routing-model.mjs:738` | branch | geoip — 收集 geoip-* 集合 |  |  | 未核对 |  |  |  |
-| 1063 | `routing-model.mjs:740` | branch | ruleUrl && domainSafe — 记入 lists,部署时解码扣掉重叠段 |  |  | 未核对 |  |  |  |
-| 1064 | `routing-model.mjs:741` | branch | ruleUrl / ruleset(非 domainSafe) — 不旁路 |  |  | 未核对 |  |  |  |
-| 1065 | `routing-model.mjs:743` | branch | 域名行且 !domainSafe — 不旁路(解析出的 IP 入口分不出) |  |  | 未核对 |  |  |  |
-| 1066 | `routing-model.mjs:745` | branch | earlier.push(custom) — 有 IP 条件时记一条核对对象 |  |  | 未核对 |  |  |  |
-| 1067 | `routing-model.mjs:747` | branch | 有终端指定走代理 — 不旁路 |  |  | 未核对 |  |  |  |
-| 1068 | `routing-model.mjs:751` | branch | !domainSafe — 没有 FakeIP 时按真实 IP 核对域名规则 |  |  | 未核对 |  |  |  |
-| 1069 | `routing-model.mjs:753` | branch | byDomain — 有按域名走代理的站点集 → 不旁路 |  |  | 未核对 |  |  |  |
-| 1070 | `routing-model.mjs:755` | branch | 兜底走代理 — 不旁路 |  |  | 未核对 |  |  |  |
-| 1071 | `routing-model.mjs:757` | constant | sets — 可直接旁路的集合 |  |  | 未核对 |  |  |  |
-| 1072 | `routing-model.mjs:758` | constant | pending — 要部署时核对重叠的集合 |  |  | 未核对 |  |  |  |
-| 1073 | `routing-model.mjs:759` | branch | activePolicies 循环 — 逐站点集决定候选 / 待核对 |  |  | 未核对 |  |  |  |
-| 1074 | `routing-model.mjs:760` | constant | geoip — 该站点集引用的 geoip-* 集合 |  |  | 未核对 |  |  |  |
-| 1075 | `routing-model.mjs:761` | branch | 非直连站点集 — 其 geoip / ipCidr / 规则集链接记入 earlier |  |  | 未核对 |  |  |  |
-| 1076 | `routing-model.mjs:765` | branch | lists — 规则集链接(IP 份部署时解码) |  |  | 未核对 |  |  |  |
-| 1077 | `routing-model.mjs:769` | branch | !geoip.length — 没有 geoip 集合的直连站点集跳过 |  |  | 未核对 |  |  |  |
-| 1078 | `routing-model.mjs:770` | branch | earlier.length — 有前置 IP 规则 → 记 pending 待核对 |  |  | 未核对 |  |  |  |
-| 1079 | `routing-model.mjs:771` | branch | 无 earlier — 直接进候选集合 |  |  | 未核对 |  |  |  |
-| 1080 | `routing-model.mjs:773` | default | nativeBypassPlan 无集合 — 没有可用 IP 集合 → 不旁路 |  |  | 未核对 |  |  |  |
-| 1081 | `routing-model.mjs:774` | constant | reasons — 原因列表(notes + 各 pending 说明) |  |  | 未核对 |  |  |  |
-| 1082 | `routing-model.mjs:776` | default | nativeBypassPlan 返回 — { enabled: sets.length>0, sets, pending, fakeIp, reason } |  |  | 未核对 |  |  |  |
-| 1083 | `routing-model.mjs:781` | export | bypassPlanKey — 导出函数:旁路计划的稳定指纹(集合 / 待核对对象 / FakeIP 前提) |  |  | 未核对 |  |  |  |
-| 1084 | `routing-model.mjs:782` | default | bypassPlanKey 非对象 — 返回空串 |  |  | 未核对 |  |  |  |
-| 1085 | `routing-model.mjs:783` | function | sorted — 数组 → 字符串化后排序 |  |  | 未核对 |  |  |  |
-| 1086 | `routing-model.mjs:784` | default | bypassPlanKey 返回 — JSON.stringify({sets, pending, fakeIp}) |  |  | 未核对 |  |  |  |
-| 1087 | `routing-model.mjs:800` | constant | RULE_DEST_KEYS — 规则集可拆的目标字段:domain / domain_suffix / domain_keyword / domain_regex / ip_cidr |  |  | 未核对 |  |  |  |
-| 1088 | `routing-model.mjs:801` | export | splitRuleSetConditions — 导出函数:规则集 + 域名 / IP 条件拆成紧邻两条(1.14 规则集语义) |  |  | 未核对 |  |  |  |
-| 1089 | `routing-model.mjs:802` | default | splitRuleSetConditions 无规则集 — 原样返回 [rule] |  |  | 未核对 |  |  |  |
-| 1090 | `routing-model.mjs:803` | constant | destKeys — 该规则实际带的目标字段 |  |  | 未核对 |  |  |  |
-| 1091 | `routing-model.mjs:804` | default | splitRuleSetConditions 无条件 — 只有规则集时原样返回 [rule] |  |  | 未核对 |  |  |  |
-| 1092 | `routing-model.mjs:805` | constant | rest — 去掉 rule_set 与目标字段后的其余条件(来源 / 端口 / 动作) |  |  | 未核对 |  |  |  |
-| 1093 | `routing-model.mjs:808` | constant | withSet — 只有规则集 + 其余条件的一条 |  |  | 未核对 |  |  |  |
-| 1094 | `routing-model.mjs:809` | constant | withDest — 只有域名 / IP + 其余条件的一条 |  |  | 未核对 |  |  |  |
-| 1095 | `routing-model.mjs:811` | default | splitRuleSetConditions 返回 — [withSet, withDest] |  |  | 未核对 |  |  |  |
-| 1096 | `routing-model.mjs:825` | export | DOMAIN_PRESENT_REGEX — 导出 '^[^:]*[a-z][^:]*$':连接有域名(至少一个字母、无冒号) |  |  | 未核对 |  |  |  |
-| 1097 | `routing-model.mjs:827` | export | noDomainGuard — 导出函数:「连接没有域名」前提 { domain_regex, invert:true } |  |  | 未核对 |  |  |  |
-| 1098 | `routing-model.mjs:828` | export | isNoDomainGuard — 导出函数:识别该前提子规则(单条正则 + invert + 仅两个键) |  |  | 未核对 |  |  |  |
-| 1099 | `routing-model.mjs:832` | export | splitNoDomainGuard — 导出函数:从 logical 规则里去掉 noDomain 前提并返回 { rule, noDomain } |  |  | 未核对 |  |  |  |
-| 1100 | `routing-model.mjs:833` | default | splitNoDomainGuard 非目标 — 不是 and logical 或不含该前提 → 原样返回 noDomain:false |  |  | 未核对 |  |  |  |
-| 1101 | `routing-model.mjs:834` | constant | rest — 去掉 noDomain 前提后的子规则 |  |  | 未核对 |  |  |  |
-| 1102 | `routing-model.mjs:839` | branch | 只剩一条普通规则 — 并回普通规则(保留动作 / 出口) |  |  | 未核对 |  |  |  |
-| 1103 | `routing-model.mjs:840` | default | splitNoDomainGuard 其余 — 保留 logical 结构,只去掉前提 |  |  | 未核对 |  |  |  |
-| 1104 | `routing-model.mjs:845` | constant | NO_DOMAIN_RULE_TEXT — 内核原文里的前提串 ' && !(domain_regex=...)' |  |  | 未核对 |  |  |  |
-| 1105 | `routing-model.mjs:846` | export | stripNoDomainGuardText — 导出函数:界面展示前把 noDomain 前提从规则原文里去掉 |  |  | 未核对 |  |  |  |
-| 1106 | `routing-model.mjs:848` | function | s — 先去掉共享网络前提(stripShareGuardText) |  |  | 未核对 |  |  |  |
-| 1107 | `routing-model.mjs:849` | branch | stripNoDomainGuardText — 含前提串则去掉并标 noDomain:true |  |  | 未核对 |  |  |  |
-| 1108 | `routing-model.mjs:854` | export | isIpRuleSetTag — 导出函数:geoip-* 或规则集链接的 -ip 份视为按 IP 判 |  |  | 未核对 |  |  |  |
-| 1109 | `routing-model.mjs:858` | export | policyRouteMatches — 导出函数:站点集条件拆成「看域名」「看 IP」两份路由规则条件 |  |  | 未核对 |  |  |  |
-| 1110 | `routing-model.mjs:859` | function | tags — routeRulesetTags(policy, ruleLists) |  |  | 未核对 |  |  |  |
-| 1111 | `routing-model.mjs:861` | branch | domain.rule_set — 域名份规则集非空才写 |  |  | 未核对 |  |  |  |
-| 1112 | `routing-model.mjs:863` | branch | domain.domain — 域名列表非空才写 |  |  | 未核对 |  |  |  |
-| 1113 | `routing-model.mjs:864` | branch | domain.domain_suffix — 域名后缀非空才写 |  |  | 未核对 |  |  |  |
-| 1114 | `routing-model.mjs:865` | branch | domain.domain_keyword — 域名关键词非空才写 |  |  | 未核对 |  |  |  |
-| 1115 | `routing-model.mjs:868` | branch | ip.rule_set — IP 份规则集非空才写 |  |  | 未核对 |  |  |  |
-| 1116 | `routing-model.mjs:869` | branch | ip.ip_cidr — 网段非空才写 |  |  | 未核对 |  |  |  |
-| 1117 | `routing-model.mjs:870` | default | policyRouteMatches 返回 — { domain: 条件或 null, ip: 条件或 null } |  |  | 未核对 |  |  |  |
+| 821 | `routing-model.mjs:1` | import | createHash — 从 node:crypto 导入 createHash(分流指纹) | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | 462 全文 + Go 对应实现 | 读代码 |  |
+| 822 | `routing-model.mjs:2` | import | dnsmasqSafeDomain — 从 ./dns-names.mjs 导入 dnsmasq 可用域名规范化 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | 462 全文 + Go 对应实现 | 读代码 |  |
+| 823 | `routing-model.mjs:3` | import | RULE_LIST_IP_SUFFIX,isRuleListTag,listTagForUrl,ruleListIpTag — 从 ./rule-list.mjs 导入规则集链接命名函数 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | 462 全文 + Go 对应实现 | 读代码 |  |
+| 824 | `routing-model.mjs:4` | import | stripShareGuardText — 从 ./client-routes.mjs 导入共享网络前提文本剥离 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | 462 全文 + Go 对应实现 | 读代码 |  |
+| 825 | `routing-model.mjs:29` | export | CN_RULESETS — 导出冻结常量 ['geosite-cn','geoip-cn'] | core/internal/routing/model.go:21-39 | 常量同值/同序 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 826 | `routing-model.mjs:38` | export | REGION_RULE_TYPES — 导出地区规则类型 geosite/geoip/domain/domainSuffix/ipcidr | core/internal/routing/model.go:21-39 | 常量同值/同序 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 827 | `routing-model.mjs:39` | export | REGION_RULE_ACTIONS — 导出地区规则动作 direct/proxy | core/internal/routing/model.go:21-39 | 常量同值/同序 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 828 | `routing-model.mjs:45` | function | cnRules — 生成 cn 的两条地区规则(geosite/geoip + 动作) | core/internal/routing/model.go:21-39 | 常量同值/同序 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 829 | `routing-model.mjs:49` | constant | BUILTIN_REGIONS — 三个内置地区 cn / hkmo / other(规则 + catchAll) | core/internal/routing/model.go:21-39 | 常量同值/同序 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 830 | `routing-model.mjs:60` | export | ntpDirectRule — 导出函数:NTP 直连规则 { network:'udp', port:[123], outbound } | core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421 | NTP 规则形状与归属 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 831 | `routing-model.mjs:61` | export | isNtpDirectRule — 导出函数:按同一形状识别 NTP 直连规则(规则页归属用) | core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421 | NTP 规则形状与归属 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 832 | `routing-model.mjs:62` | branch | isNtpDirectRule — udp + port 只有 123 + 无 port_range + 只有已知键 | core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421 | NTP 规则形状与归属 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 833 | `routing-model.mjs:66` | constant | REGION_MODE_TO_ID — 老字段 regionMode → 内置地区 id 映射 | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 834 | `routing-model.mjs:70` | export | REJECT_TAG — 导出 'block':内置拒绝出站 tag | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 835 | `routing-model.mjs:74` | export | FALLBACK_TAG — 导出 '其他':兜底站点集名(即内核出站 tag) | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 836 | `routing-model.mjs:75` | export | FALLBACK_ICON — 导出 'globe:earth-meridians':兜底图标 | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 837 | `routing-model.mjs:83` | export | CUSTOM_POLICY_NAME — 导出 '前置自定义分流':固定置顶的条目名 | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 838 | `routing-model.mjs:86` | export | CUSTOM_POLICY_ICON — 导出 'misc:pin':前置自定义分流默认图标 | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 839 | `routing-model.mjs:93` | export | CUSTOM_RULE_TYPES — 导出一行可用的条件类型:domainSuffix/domain/domainKeyword/ipCidr/geosite/geoip/ruleUrl/ruleset/port | core/internal/routing/model.go:34；outbound.go:15；route.go:15 | 常量同值 | 一致 | 462 全文 + Go 对应实现 | 读代码 |  |
+| 840 | `routing-model.mjs:99` | export | parsePortSpec — 导出函数:端口写法 → { port, port_range },任一项写错整行返回 null | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 841 | `routing-model.mjs:102` | branch | parsePortSpec 分词 — 按逗号 / 空白切分并去空 | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 842 | `routing-model.mjs:103` | default | parsePortSpec 空值 — 没有 token 时返回 null | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 843 | `routing-model.mjs:104` | function | inRange — 1..65535 整数校验 | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 844 | `routing-model.mjs:105` | branch | parsePortSpec 循环 — 逐个 token 解析 | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 845 | `routing-model.mjs:107` | default | parsePortSpec 格式错 — 不匹配 /^(\d{1,5})(-(\d{1,5}))?$/ 返回 null | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 846 | `routing-model.mjs:110` | default | parsePortSpec 越界 — 任一端越界或 a>b 返回 null | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 847 | `routing-model.mjs:111` | branch | a === b — 单端口进 port | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 848 | `routing-model.mjs:112` | branch | a < b — 范围写成 'a:b' 进 port_range | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 849 | `routing-model.mjs:114` | default | parsePortSpec 返回 — 只带有值的字段;都空则返回 {} | core/internal/routing/model.go:58-87 | 端口解析向量测试 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 850 | `routing-model.mjs:120` | function | isNonEmptyString — 非空字符串判断(去空白后长度 > 0) | core/internal/routing/jsval.go:43-64 | JS 字符串/列表语义 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 851 | `routing-model.mjs:121` | function | strList — 数组 → 去空、trim 的字符串列表;非数组返回 [] | core/internal/routing/jsval.go:43-64 | JS 字符串/列表语义 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 852 | `routing-model.mjs:123` | constant | TARGETS — ['direct','proxy'] | core/internal/routing/jsval.go:43-64 | JS 字符串/列表语义 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 853 | `routing-model.mjs:129` | constant | availableGeoTags — 随包规则库清单(默认 null = 不筛) | core/internal/routing/geo.go:17-34 | 规则库可用性 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 854 | `routing-model.mjs:130` | export | setAvailableGeoTags — 导出函数:登记随包 geosite/geoip 清单 | core/internal/routing/geo.go:17-34 | 规则库可用性 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 855 | `routing-model.mjs:131` | export | geoRulesetAvailable — 导出函数:未登记 / 非 geo 前缀 / 清单里有 → true | core/internal/routing/geo.go:17-34 | 规则库可用性 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 856 | `routing-model.mjs:134` | export | regionRuleTag — 导出函数:geosite/geoip 规则 → 'geosite-x' / 'geoip-x',其余空串 | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 857 | `routing-model.mjs:137` | function | normalizeRegionRule — 归一化一条地区规则 | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 858 | `routing-model.mjs:138` | branch | normalizeRegionRule 非对象 — 返回 null | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 859 | `routing-model.mjs:139` | branch | normalizeRegionRule 未知类型 — 返回 null | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 860 | `routing-model.mjs:140` | branch | normalizeRegionRule 空值 — 返回 null | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 861 | `routing-model.mjs:144` | default | normalizeRegionRule.action — 动作缺省 'direct' | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 862 | `routing-model.mjs:150` | function | migrateRegionRules — 老地区形状(rulesets + target)→ 规则表 | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 863 | `routing-model.mjs:151` | default | migrateRegionRules.target — target 缺省 'direct' | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 864 | `routing-model.mjs:153` | branch | tag 前缀 — geoip- 前缀 → geoip,其余 geosite | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 865 | `routing-model.mjs:154` | branch | value 截取 — 去掉类型前缀,否则整段当值 | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 866 | `routing-model.mjs:159` | export | normalizeRegion — 导出函数:归一化地区(id / name / rules / catchAll) | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 867 | `routing-model.mjs:160` | default | normalizeRegion.id — 缺省 'region-<index>' | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 868 | `routing-model.mjs:161` | default | normalizeRegion.name — 缺省 '地区-<index+1>' | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 869 | `routing-model.mjs:162` | branch | normalizeRegion.rules — 有 rules 则逐条归一化,否则走 migrateRegionRules | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 870 | `routing-model.mjs:165` | default | normalizeRegion.catchAll — catchAll → 老 fallback → 默认 'proxy' | core/internal/routing/model.go:297-388 | 地区规则迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 871 | `routing-model.mjs:172` | export | normalizePolicy — 导出函数:归一化站点集(id/name/icon/default/enabled/规则集/域名/IP/备注) | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 872 | `routing-model.mjs:176` | function | ruleUrls — 只收 http(s) 开头的规则集链接 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 873 | `routing-model.mjs:177` | function | allRulesets — rulesets + 链接折算出的 tag,去重 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 874 | `routing-model.mjs:178` | function | missingRulesets — 随包清单里没有的规则集 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 875 | `routing-model.mjs:180` | default | normalizePolicy.id — 缺省 'policy-<index>' | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 876 | `routing-model.mjs:181` | default | normalizePolicy.name — 缺省 '策略-<index+1>' | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 877 | `routing-model.mjs:183` | default | normalizePolicy.icon — 缺省空串(纯界面字段,不进内核) | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 878 | `routing-model.mjs:185` | default | normalizePolicy.default — 缺省空串,由 config.mjs 用成员表第一项兜底 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 879 | `routing-model.mjs:187` | default | normalizePolicy.enabled — enabled !== false,默认启用 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 880 | `routing-model.mjs:189` | branch | normalizePolicy.rulesets — 有缺失时过滤掉不可用规则集,否则原样 | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 881 | `routing-model.mjs:196` | branch | missingRulesets 字段 — 有缺失才带 missingRulesets | core/internal/routing/model.go:142-205 | 站点集 ports 纳入归一化 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 882 | `routing-model.mjs:201` | export | NOTE_MAX — 导出常量 60:备注最大长度 | core/internal/routing/geo.go:51-80 | 备注截断/归一化 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 883 | `routing-model.mjs:202` | export | normalizeNotes — 导出函数:备注表 { '类型:值': '一句话' } 归一化 | core/internal/routing/geo.go:51-80 | 备注截断/归一化 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 884 | `routing-model.mjs:204` | branch | normalizeNotes 非对象 — 返回空对象 | core/internal/routing/geo.go:51-80 | 备注截断/归一化 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 885 | `routing-model.mjs:206` | branch | normalizeNotes 非法项 — 键或值为空的跳过 | core/internal/routing/geo.go:51-80 | 备注截断/归一化 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 886 | `routing-model.mjs:214` | export | CN_DIRECT_POLICY_SEED — 导出全新安装的种子站点集「中国大陆·直连」 | backend/internal/profile/defaults.go:95-161 | 随包默认档案提供种子 | 一致（等效重构） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 887 | `routing-model.mjs:225` | export | routingFingerprint — 导出函数:归一化后 sha256 取前 16 位作为分流指纹(排除 default/fallbackDefault/notes/note) | core/internal/routing/fingerprint.go:187 | 指纹字段与排除项 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 888 | `routing-model.mjs:229` | export | DEFAULT_BUILTIN — 导出默认内置 { direct:'direct', block:'block', directEnabled:true, blockEnabled:true } | core/internal/routing/outbound.go:15 | 默认内置出站 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 889 | `routing-model.mjs:234` | function | normalizeCustomRule — 归一化前置自定义分流的一行 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 890 | `routing-model.mjs:235` | branch | normalizeCustomRule 非对象 — 返回 null | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 891 | `routing-model.mjs:236` | branch | normalizeCustomRule 类型 — 不认识的类型返回 null | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 892 | `routing-model.mjs:237` | branch | normalizeCustomRule 值 / 出口 — 值或出口为空返回 null(空条件会匹配全部) | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 893 | `routing-model.mjs:240` | branch | ruleUrl 校验 — 不是 http(s) 网址返回 null | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 894 | `routing-model.mjs:242` | branch | port 校验 — parsePortSpec 失败返回 null | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 895 | `routing-model.mjs:243` | default | normalizeCustomRule.note — 备注截到 NOTE_MAX,空则不写 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 896 | `routing-model.mjs:247` | export | normalizeCustomPolicy — 导出函数:归一化前置自定义分流(name/icon/iconScale/enabled/rules/missingRulesets) | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 897 | `routing-model.mjs:249` | branch | normalizeCustomPolicy.rules — 非数组按空数组,逐行归一化后过滤 null | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 898 | `routing-model.mjs:251` | function | missingRulesets — 列出行引用的、随包清单里没有的规则集 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 899 | `routing-model.mjs:253` | default | custom.name — 缺省 CUSTOM_POLICY_NAME | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 900 | `routing-model.mjs:254` | default | custom.icon — 缺省 CUSTOM_POLICY_ICON | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 901 | `routing-model.mjs:255` | default | custom.iconScale — 缺省 0 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 902 | `routing-model.mjs:256` | default | custom.enabled — enabled !== false,默认启用 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 903 | `routing-model.mjs:258` | branch | custom.rules 过滤 — 有缺失时过滤掉引用不可用规则集的行 | core/internal/routing/model.go:208-294 | 自定义行含 ipCidr 校验 | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 904 | `routing-model.mjs:263` | export | customPolicyActive — 导出函数:前置自定义分流存在、启用且规则非空 | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 905 | `routing-model.mjs:267` | export | customRuleTag — 导出一行引用的规则集 tag(域名 / IP 纯条件返回空串) | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 906 | `routing-model.mjs:268` | branch | customRuleTag geosite/geoip — 返回 '<type>-<value>' | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 907 | `routing-model.mjs:269` | branch | customRuleTag ruleset — 原样返回 value | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 908 | `routing-model.mjs:270` | branch | customRuleTag ruleUrl — listTagForUrl(value) | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 909 | `routing-model.mjs:271` | default | customRuleTag — 其余返回空串 | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 910 | `routing-model.mjs:275` | export | customOutboundTag — 导出函数:占位出口 direct/block 换算成内置出站实际 tag | core/internal/routing/outbound.go:112-135 | 启停/占位出口/规则 tag | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 911 | `routing-model.mjs:280` | export | collectRuleListUrls — 导出函数:整份档案用到的规则集链接(部署时下载编译),停用站点集不算 | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 912 | `routing-model.mjs:281` | constant | seen — url → tag 的 Map | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 913 | `routing-model.mjs:284` | branch | customPolicyActive — 前置自定义分流的链接也要收 | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 914 | `routing-model.mjs:285` | branch | custom.rules 循环 — 只收 ruleUrl 且未出现过的 | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 915 | `routing-model.mjs:289` | branch | activePolicies 循环 — 站点集的 ruleUrls 逐个收 | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 916 | `routing-model.mjs:292` | default | collectRuleListUrls 返回 — 返回 [{url, tag}] | backend/internal/singbox/rulelists.go:62 | 规则集链接收集 | 一致（Go 部署侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 917 | `routing-model.mjs:300` | export | routeRulesetTags — 导出函数:站点集引用的规则集 → 路由规则该引用的 .srs(域名份 + IP 份) | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 918 | `routing-model.mjs:301` | branch | 非规则集链接 — 原样返回 tag | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 919 | `routing-model.mjs:303` | branch | 无形状信息 — 按老样子只引用一份 | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 920 | `routing-model.mjs:304` | default | routeRulesetTags 返回 — shape.domain → tag;shape.ip → ruleListIpTag(tag) | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 921 | `routing-model.mjs:313` | export | dnsRulesetTags — 导出函数:DNS 规则只收纯域名规则集(geoip-* 与 IP 份排除) | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 922 | `routing-model.mjs:314` | branch | dnsRulesetTags geoip — geoip-* 一律排除 | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 923 | `routing-model.mjs:315` | branch | dnsRulesetTags 非链接 — 普通规则集保留 | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 924 | `routing-model.mjs:317` | default | dnsRulesetTags 链接 — 无形状或 shape.domain 才保留 | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 925 | `routing-model.mjs:322` | export | policyHasCondition — 导出函数:站点集至少有一个匹配条件 | core/internal/routing/rulesets.go:39-115 | 规则集 tag 折算/缺失 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 926 | `routing-model.mjs:330` | function | migrateLegacy — 老档案(categories / directRulesets / fallback)→ 站点集 + 地区 id | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 927 | `routing-model.mjs:331` | default | migrateLegacy.categories — 非数组按空数组 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 928 | `routing-model.mjs:333` | default | migrateLegacy.fallback — 缺省空串 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 929 | `routing-model.mjs:337` | branch | hasCn — 始终直连里含 geosite-cn / geoip-cn | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 930 | `routing-model.mjs:338` | branch | regionId — 有 cn → 'cn';兜底 direct → 'hkmo';否则 'cn' | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 931 | `routing-model.mjs:341` | branch | categories 循环 — 每个老分类翻成一个站点集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 932 | `routing-model.mjs:342` | branch | cat.ruleset 为空 — 跳过 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 933 | `routing-model.mjs:348` | default | legacy 站点集 default — cat.target 为空时缺省空串 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 934 | `routing-model.mjs:356` | function | extraDirect — 始终直连里除 cn 之外的规则集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 935 | `routing-model.mjs:357` | branch | extraDirect.length — 非空时补一条默认直连的「始终直连」站点集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 936 | `routing-model.mjs:365` | default | migrateLegacy 返回 — 返回 { regionId, policies } | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 937 | `routing-model.mjs:370` | function | migrateRegion — 退役的地区层 → 按动作拆成站点集 + 兜底默认值 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 938 | `routing-model.mjs:373` | constant | hasRegionData — 档案里有 regions / regionId / regionMode 才算有地区数据 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 939 | `routing-model.mjs:377` | default | migrateRegion 无数据 — 没有地区数据时返回 { policies: [], fallbackDefault: '' } | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 940 | `routing-model.mjs:379` | branch | regions 来源 — 有 regions 用档案里的,否则用 BUILTIN_REGIONS | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 941 | `routing-model.mjs:382` | branch | wanted — regionId 优先,其次 regionMode 映射,否则空串 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 942 | `routing-model.mjs:387` | default | region 选择 — 按 id 找,找不到退回 regions[0] | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 943 | `routing-model.mjs:388` | branch | region 为空 — 返回空策略 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 944 | `routing-model.mjs:391` | branch | 动作循环 — direct / proxy 各生成一个站点集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 945 | `routing-model.mjs:392` | branch | rules 按动作过滤 — 该动作下没有规则则跳过 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 946 | `routing-model.mjs:396` | constant | region 站点集 id — 'region-<id>-<action>' | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 947 | `routing-model.mjs:397` | default | region 站点集 name — '<地区名>·直连' / '·代理' | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 948 | `routing-model.mjs:399` | default | region 站点集 default — default = 该动作 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 949 | `routing-model.mjs:407` | default | migrateRegion 返回 — fallbackDefault:catchAll==='proxy' ? 'proxy' : 'direct' | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 950 | `routing-model.mjs:413` | export | LEGACY_ROUTING_KEYS — 导出要迁移删除的老字段:regions/regionId/regionMode/outboundOptions/adBlock/adRuleset/categories/directRulesets/fallback/proxyTag | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 951 | `routing-model.mjs:422` | export | migrateStoredRouting — 导出函数:老档案 → 存储形状,返回 { routing, changed } | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 952 | `routing-model.mjs:423` | default | migrateStoredRouting.raw — 非对象按空对象 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 953 | `routing-model.mjs:424` | branch | 无老字段 — 直接返回 changed:false(不复制) | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 954 | `routing-model.mjs:428` | constant | hasLegacy — categories 非空,或 directRulesets 含 cn 之外的规则集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 955 | `routing-model.mjs:431` | branch | migrated — 无 policies,或 policies 为空且有老字段时才迁移老分类 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 956 | `routing-model.mjs:435` | branch | migratedRegion — 没有 fallbackDefault 时才迁移地区层 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 957 | `routing-model.mjs:437` | constant | next — 复制档案后删除全部老字段 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 958 | `routing-model.mjs:439` | constant | policies — 迁移出的站点集 + 原有站点集 + 地区拆出的站点集 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 959 | `routing-model.mjs:445` | branch | policies 写回 — 原本有 policies 或迁移出新站点集才写 policies(避免 patch 合并清空) | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 960 | `routing-model.mjs:446` | branch | fallbackDefault 写回 — 迁移出有效的兜底默认才写 | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 961 | `routing-model.mjs:447` | default | migrateStoredRouting 返回 — 返回 { routing: next, changed: true } | core/internal/routing/migrate.go:17-80；model.go:390-514 | 老档案迁移 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 962 | `routing-model.mjs:450` | export | normalizeRouting — 导出主函数:归一化分流模型,返回 { custom, policies, activePolicies, fallback, missingRulesets? } | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 963 | `routing-model.mjs:451` | function | raw — 先经 migrateStoredRouting 迁移 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 964 | `routing-model.mjs:454` | default | fallbackName — 缺省 FALLBACK_TAG('其他') | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 965 | `routing-model.mjs:455` | default | fallbackIcon — 缺省 FALLBACK_ICON | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 966 | `routing-model.mjs:457` | function | normalized — 逐条 normalizePolicy | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 967 | `routing-model.mjs:459` | branch | policyHasCondition 过滤 — 去掉没有任何条件的站点集 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 968 | `routing-model.mjs:460` | branch | 与兜底同名过滤 — 名字等于 FALLBACK_TAG / 当前兜底名的站点集去掉 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 969 | `routing-model.mjs:462` | branch | activePolicies — 停用的站点集不进内核配置 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 970 | `routing-model.mjs:464` | constant | fallback — 兜底对象 { name, icon, default } | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 971 | `routing-model.mjs:468` | default | fallback.default — 缺省空串,由 effectiveOutbound 取成员表第一项 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 972 | `routing-model.mjs:471` | function | custom — normalizeCustomPolicy(raw.custom) | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 973 | `routing-model.mjs:474` | constant | missingRulesets — 按「谁引用的」列出缺失规则集(启用中的前置分流 + 启用中的站点集) | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 974 | `routing-model.mjs:475` | branch | custom.missingRulesets — 前置自定义分流启用时才计入 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 975 | `routing-model.mjs:476` | branch | policies.missingRulesets — 每个启用站点集的缺失规则集都列出 | core/internal/routing/model.go:515-570 | 归一化主函数 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 976 | `routing-model.mjs:492` | export | policyOutboundOptions — 导出函数:站点集 selector 成员表,过滤停用的内置项,空则回落直连 | core/internal/routing/rulesets.go:96-115 | 成员表过滤/空回落 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 977 | `routing-model.mjs:493` | branch | groupTags.filter — 内置直连 / 拒绝按 directEnabled / blockEnabled 过滤 | core/internal/routing/rulesets.go:96-115 | 成员表过滤/空回落 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 978 | `routing-model.mjs:498` | default | policyOutboundOptions 返回 — 空成员表回落 [builtin.direct](空成员会让内核 FATAL) | core/internal/routing/rulesets.go:96-115 | 成员表过滤/空回落 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 979 | `routing-model.mjs:504` | export | PROXY_SENTINEL — 导出 'proxy':迁移占位,表示第一个节点组 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 980 | `routing-model.mjs:509` | export | effectiveOutbound — 导出函数:站点集实际会走哪个出口(空 / 悬空 default 落到成员表第一项) | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 981 | `routing-model.mjs:510` | constant | want — 占位 direct / block 换算成内置 tag | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 982 | `routing-model.mjs:511` | branch | members.includes(want) — 在成员表里就直接返回 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 983 | `routing-model.mjs:512` | branch | policyDefault === PROXY_SENTINEL — 取第一个非直连 / 非拒绝成员 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 984 | `routing-model.mjs:514` | branch | group 找到 — 返回该节点组 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 985 | `routing-model.mjs:516` | default | effectiveOutbound — 兜底返回 members[0] | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 986 | `routing-model.mjs:538` | export | resolveSelectionLeaf — 导出函数:顺着 selections(tag → now)下钻到叶子(上限 16 层防环) | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 987 | `routing-model.mjs:539` | default | map — selections 非对象按空对象 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 988 | `routing-model.mjs:542` | branch | 下钻循环 — 当前 tag 在选择表里且未见过才继续 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 989 | `routing-model.mjs:551` | export | policyChosenOutbound — 导出函数:站点集此刻实际出口(有选择按选择,否则按档案默认) | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 990 | `routing-model.mjs:552` | branch | selections 有该名字 — 走 resolveSelectionLeaf,否则 effectiveOutbound | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 991 | `routing-model.mjs:555` | export | policyGoesDirect — 导出函数:站点集此刻是否直连 | core/internal/routing/outbound.go:51-110 | 实际出口/选择下钻 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 992 | `routing-model.mjs:567` | constant | CUSTOM_TYPE_LABEL — dnsmasq 展不开的类型文案:domainKeyword / ruleset | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 993 | `routing-model.mjs:570` | export | dnsmasqForwardPlan — 导出函数:dnsmasq 接管模式的转发表计划 none / domains / all | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 994 | `routing-model.mjs:572` | default | rewriteDomains — extra.rewriteDomains 非数组按空数组,只留非空字符串 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 995 | `routing-model.mjs:573` | function | all — 构造 mode:'all' 的计划(带原因) | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 996 | `routing-model.mjs:574` | branch | 兜底走代理 — 代理面无法枚举 → 全量转发 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 997 | `routing-model.mjs:575` | constant | domains — 要转发的域名集合 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 998 | `routing-model.mjs:576` | constant | expand — 部署时要解码的规则集列表 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 999 | `routing-model.mjs:577` | function | addDomain — 按 dnsmasq 形态规范化并加入域名集合,写不进则返回原因 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1000 | `routing-model.mjs:579` | branch | addDomain 失败 — 返回「…写不进 dnsmasq」原因 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1001 | `routing-model.mjs:585` | branch | customPolicyActive — 前置自定义分流:走代理 / 拒绝的域名行进名单 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1002 | `routing-model.mjs:586` | branch | custom.rules 循环 — 逐行处理 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1003 | `routing-model.mjs:588` | branch | target === builtin.direct — 直连行跳过 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1004 | `routing-model.mjs:590` | branch | domain / domainSuffix — 写入域名名单,失败则整份 all | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1005 | `routing-model.mjs:593` | branch | geosite / ruleUrl — 记入 expand 由部署时解码 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1006 | `routing-model.mjs:595` | branch | 关键词 / 规则集 — dnsmasq 展不开 → all | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1007 | `routing-model.mjs:600` | branch | activePolicies 循环 — 走代理的站点集逐个处理 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1008 | `routing-model.mjs:601` | branch | policyGoesDirect — 走直连的站点集跳过 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1009 | `routing-model.mjs:602` | branch | domainKeyword — 有关键词 → all | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1010 | `routing-model.mjs:603` | branch | domain / domainSuffix 循环 — 逐个加入名单,失败 → all | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1011 | `routing-model.mjs:608` | branch | rulesets 展开 — 非 geoip 规则集记入 expand | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1012 | `routing-model.mjs:610` | branch | rewriteDomains 添加 — 重写源域名无条件加入名单 | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1013 | `routing-model.mjs:611` | default | dnsmasqForwardPlan mode none — 没有走代理域名 → { mode:'none' } | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1014 | `routing-model.mjs:612` | default | dnsmasqForwardPlan 返回 — { mode:'domains', domains:[...], expand, reason:'' } | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1015 | `routing-model.mjs:615` | export | dnsmasqForwardDomains — 导出老接口:只返回域名名单(none / all 都是空数组) | core/internal/routing/plans.go:55-138 | dnsmasq 转发表含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1016 | `routing-model.mjs:631` | export | policyClasses — 导出函数:每个站点集(含兜底)此刻出口类别 direct / block / proxy | core/internal/routing/plans.go:24-49 | 出口类别 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1017 | `routing-model.mjs:633` | function | klass — 按 policyChosenOutbound 归类 | core/internal/routing/plans.go:24-49 | 出口类别 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1018 | `routing-model.mjs:638` | branch | activePolicies 循环 — 逐个站点集归类 | core/internal/routing/plans.go:24-49 | 出口类别 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1019 | `routing-model.mjs:639` | default | fallback 归类 — 兜底也记一类 | core/internal/routing/plans.go:24-49 | 出口类别 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1020 | `routing-model.mjs:656` | export | ENTRY_MODE_BLACKLIST — 导出 'blacklist':默认进内核模式 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1021 | `routing-model.mjs:657` | export | ENTRY_MODE_WHITELIST — 导出 'whitelist':默认放行模式 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1022 | `routing-model.mjs:659` | export | PURE_TUN_ENTRY_REASON — 导出原因文案:纯 tun 时入口名单不能在线换,只用黑名单 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1023 | `routing-model.mjs:661` | export | DIRECT_BYPASS_OFF_REASON — 导出原因文案:关闭「直连不进内核」时入口不放行 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1024 | `routing-model.mjs:666` | function | directAnswerAllowed — 直连应答放行是否允许(白名单 / 黑名单共用前提) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1025 | `routing-model.mjs:667` | branch | directAnswerAllowed 前提 — 未启用 / 无 FakeIP / DNS 禁用 → false | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1026 | `routing-model.mjs:668` | branch | 有终端指定走代理 — false | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1027 | `routing-model.mjs:669` | branch | customPolicyActive — 前置自定义分流里按端口走代理 / 拒绝的行 → false | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1028 | `routing-model.mjs:671` | branch | rule.type === 'port' — 非直连出口的端口行使直连应答放行不可用 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1029 | `routing-model.mjs:674` | default | directAnswerAllowed — 其余 true | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1030 | `routing-model.mjs:677` | export | entryModePlan — 导出函数:入口模式计划(blacklist / whitelist),参数 members/builtin/selections/clientRoutes/fakeIp/dnsMode/enabled | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1031 | `routing-model.mjs:679` | constant | domainSafe — FakeIP 开着且查询经内核 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1032 | `routing-model.mjs:680` | constant | needSets — 必须进内核的 IP 规则集 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1033 | `routing-model.mjs:681` | constant | needCidrs — 必须进内核的手写网段 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1034 | `routing-model.mjs:684` | function | black — 构造黑名单计划(带原因与 directAnswer) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1035 | `routing-model.mjs:685` | branch | !enabled — 关闭「直连不进内核」→ 黑名单 + DIRECT_BYPASS_OFF_REASON | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1036 | `routing-model.mjs:686` | branch | !fakeIp — 没开 FakeIP → 黑名单(原因:入口分不出真实 IP) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1037 | `routing-model.mjs:687` | branch | dnsMode === 'off' — DNS 禁用 → 黑名单(终端拿不到占位地址) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1038 | `routing-model.mjs:688` | branch | 兜底走代理 — 黑名单(没命中目标都要进内核) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1039 | `routing-model.mjs:689` | branch | 有终端指定走代理 — 黑名单 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1040 | `routing-model.mjs:690` | branch | customPolicyActive — 前置自定义分流逐行核对 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1041 | `routing-model.mjs:693` | branch | target === builtin.direct — 直连行跳过 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1042 | `routing-model.mjs:694` | branch | rule.type === 'port' — 端口行 → 黑名单 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1043 | `routing-model.mjs:695` | branch | ruleUrl / ruleset — 规则集链接 → 黑名单(有没有 IP 段说不清) | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1044 | `routing-model.mjs:696` | branch | rule.type === 'ipCidr' — 网段加入 needCidrs | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1045 | `routing-model.mjs:697` | branch | rule.type === 'geoip' — geoip 集合加入 needSets | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1046 | `routing-model.mjs:701` | branch | activePolicies 循环 — 走代理 / 拒绝的站点集,geoip 与网段进必须进内核名单 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1047 | `routing-model.mjs:702` | branch | policyGoesDirect — 直连站点集跳过 | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1048 | `routing-model.mjs:706` | default | entryModePlan whitelist — 返回白名单计划:needSets / needCidrs / directAnswer:true | core/internal/routing/entry.go:25-104 | 入口模式含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1049 | `routing-model.mjs:720` | export | nativeBypassPlan — 导出函数:入口原生旁路计划(黑名单前提下的候选集合 / 待核对集合 / 原因) | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1050 | `routing-model.mjs:722` | constant | domainSafe — FakeIP 且查询经内核时域名条件不挡 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1051 | `routing-model.mjs:723` | default | nativeBypassPlan 关闭 — !enabled → { enabled:false, reason: DIRECT_BYPASS_OFF_REASON } | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1052 | `routing-model.mjs:724` | constant | notes — 原因附加说明 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1053 | `routing-model.mjs:725` | branch | fakeIp && dnsMode==='off' — 说明 FakeIP 不作旁路前提 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1054 | `routing-model.mjs:726` | branch | domainSafe — 说明 FakeIP 试验前提与例外 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1055 | `routing-model.mjs:727` | function | off — 构造不旁路的结论(原因 + notes) | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1056 | `routing-model.mjs:728` | constant | earlier — 排在候选直连集合前面、带 IP 条件的非直连规则 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1057 | `routing-model.mjs:729` | branch | customPolicyActive — 前置自定义分流逐行核对 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1058 | `routing-model.mjs:733` | branch | custom.rules 循环 — 每行按类型处理 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1059 | `routing-model.mjs:735` | branch | target === builtin.direct — 直连行跳过 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1060 | `routing-model.mjs:736` | branch | rule.type === 'port' — 端口分流 → 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1061 | `routing-model.mjs:737` | branch | ipCidr — 收集网段 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1062 | `routing-model.mjs:738` | branch | geoip — 收集 geoip-* 集合 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1063 | `routing-model.mjs:740` | branch | ruleUrl && domainSafe — 记入 lists,部署时解码扣掉重叠段 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1064 | `routing-model.mjs:741` | branch | ruleUrl / ruleset(非 domainSafe) — 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1065 | `routing-model.mjs:743` | branch | 域名行且 !domainSafe — 不旁路(解析出的 IP 入口分不出) | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1066 | `routing-model.mjs:745` | branch | earlier.push(custom) — 有 IP 条件时记一条核对对象 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1067 | `routing-model.mjs:747` | branch | 有终端指定走代理 — 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1068 | `routing-model.mjs:751` | branch | !domainSafe — 没有 FakeIP 时按真实 IP 核对域名规则 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1069 | `routing-model.mjs:753` | branch | byDomain — 有按域名走代理的站点集 → 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1070 | `routing-model.mjs:755` | branch | 兜底走代理 — 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1071 | `routing-model.mjs:757` | constant | sets — 可直接旁路的集合 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1072 | `routing-model.mjs:758` | constant | pending — 要部署时核对重叠的集合 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1073 | `routing-model.mjs:759` | branch | activePolicies 循环 — 逐站点集决定候选 / 待核对 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1074 | `routing-model.mjs:760` | constant | geoip — 该站点集引用的 geoip-* 集合 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1075 | `routing-model.mjs:761` | branch | 非直连站点集 — 其 geoip / ipCidr / 规则集链接记入 earlier | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1076 | `routing-model.mjs:765` | branch | lists — 规则集链接(IP 份部署时解码) | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1077 | `routing-model.mjs:769` | branch | !geoip.length — 没有 geoip 集合的直连站点集跳过 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1078 | `routing-model.mjs:770` | branch | earlier.length — 有前置 IP 规则 → 记 pending 待核对 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1079 | `routing-model.mjs:771` | branch | 无 earlier — 直接进候选集合 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1080 | `routing-model.mjs:773` | default | nativeBypassPlan 无集合 — 没有可用 IP 集合 → 不旁路 | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1081 | `routing-model.mjs:774` | constant | reasons — 原因列表(notes + 各 pending 说明) | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1082 | `routing-model.mjs:776` | default | nativeBypassPlan 返回 — { enabled: sets.length>0, sets, pending, fakeIp, reason } | core/internal/routing/bypass.go:107 | 原生旁路含 ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1083 | `routing-model.mjs:781` | export | bypassPlanKey — 导出函数:旁路计划的稳定指纹(集合 / 待核对对象 / FakeIP 前提) | backend/internal/mihomo/routeplan.go:103 | 旁路计划指纹 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1084 | `routing-model.mjs:782` | default | bypassPlanKey 非对象 — 返回空串 | backend/internal/mihomo/routeplan.go:103 | 旁路计划指纹 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1085 | `routing-model.mjs:783` | function | sorted — 数组 → 字符串化后排序 | backend/internal/mihomo/routeplan.go:103 | 旁路计划指纹 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1086 | `routing-model.mjs:784` | default | bypassPlanKey 返回 — JSON.stringify({sets, pending, fakeIp}) | backend/internal/mihomo/routeplan.go:103 | 旁路计划指纹 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1087 | `routing-model.mjs:800` | constant | RULE_DEST_KEYS — 规则集可拆的目标字段:domain / domain_suffix / domain_keyword / domain_regex / ip_cidr | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1088 | `routing-model.mjs:801` | export | splitRuleSetConditions — 导出函数:规则集 + 域名 / IP 条件拆成紧邻两条(1.14 规则集语义) | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1089 | `routing-model.mjs:802` | default | splitRuleSetConditions 无规则集 — 原样返回 [rule] | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1090 | `routing-model.mjs:803` | constant | destKeys — 该规则实际带的目标字段 | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1091 | `routing-model.mjs:804` | default | splitRuleSetConditions 无条件 — 只有规则集时原样返回 [rule] | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1092 | `routing-model.mjs:805` | constant | rest — 去掉 rule_set 与目标字段后的其余条件(来源 / 端口 / 动作) | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1093 | `routing-model.mjs:808` | constant | withSet — 只有规则集 + 其余条件的一条 | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1094 | `routing-model.mjs:809` | constant | withDest — 只有域名 / IP + 其余条件的一条 | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1095 | `routing-model.mjs:811` | default | splitRuleSetConditions 返回 — [withSet, withDest] | core/internal/routing/rulesets.go:121-156 | 规则集+目标字段拆分 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1096 | `routing-model.mjs:825` | export | DOMAIN_PRESENT_REGEX — 导出 '^[^:]*[a-z][^:]*$':连接有域名(至少一个字母、无冒号) | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1097 | `routing-model.mjs:827` | export | noDomainGuard — 导出函数:「连接没有域名」前提 { domain_regex, invert:true } | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1098 | `routing-model.mjs:828` | export | isNoDomainGuard — 导出函数:识别该前提子规则(单条正则 + invert + 仅两个键) | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1099 | `routing-model.mjs:832` | export | splitNoDomainGuard — 导出函数:从 logical 规则里去掉 noDomain 前提并返回 { rule, noDomain } | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1100 | `routing-model.mjs:833` | default | splitNoDomainGuard 非目标 — 不是 and logical 或不含该前提 → 原样返回 noDomain:false | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1101 | `routing-model.mjs:834` | constant | rest — 去掉 noDomain 前提后的子规则 | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1102 | `routing-model.mjs:839` | branch | 只剩一条普通规则 — 并回普通规则(保留动作 / 出口) | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1103 | `routing-model.mjs:840` | default | splitNoDomainGuard 其余 — 保留 logical 结构,只去掉前提 | backend/internal/routetest/nodomain.go:14-40 | noDomain 前提识别/拆分 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1104 | `routing-model.mjs:845` | constant | NO_DOMAIN_RULE_TEXT — 内核原文里的前提串 ' && !(domain_regex=...)' | backend/internal/routetest/nodomain.go:24 | 展示前摘除前提 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1105 | `routing-model.mjs:846` | export | stripNoDomainGuardText — 导出函数:界面展示前把 noDomain 前提从规则原文里去掉 | backend/internal/routetest/nodomain.go:24 | 展示前摘除前提 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1106 | `routing-model.mjs:848` | function | s — 先去掉共享网络前提(stripShareGuardText) | backend/internal/routetest/nodomain.go:24 | 展示前摘除前提 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1107 | `routing-model.mjs:849` | branch | stripNoDomainGuardText — 含前提串则去掉并标 noDomain:true | backend/internal/routetest/nodomain.go:24 | 展示前摘除前提 | 一致（Go 路由展示侧） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1108 | `routing-model.mjs:854` | export | isIpRuleSetTag — 导出函数:geoip-* 或规则集链接的 -ip 份视为按 IP 判 | core/internal/routing/rulesets.go:166 | geoip/-ip 判定 | 一致 | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1109 | `routing-model.mjs:858` | export | policyRouteMatches — 导出函数:站点集条件拆成「看域名」「看 IP」两份路由规则条件 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1110 | `routing-model.mjs:859` | function | tags — routeRulesetTags(policy, ruleLists) | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1111 | `routing-model.mjs:861` | branch | domain.rule_set — 域名份规则集非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1112 | `routing-model.mjs:863` | branch | domain.domain — 域名列表非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1113 | `routing-model.mjs:864` | branch | domain.domain_suffix — 域名后缀非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1114 | `routing-model.mjs:865` | branch | domain.domain_keyword — 域名关键词非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1115 | `routing-model.mjs:868` | branch | ip.rule_set — IP 份规则集非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1116 | `routing-model.mjs:869` | branch | ip.ip_cidr — 网段非空才写 | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
+| 1117 | `routing-model.mjs:870` | default | policyRouteMatches 返回 — { domain: 条件或 null, ip: 条件或 null } | core/internal/routing/rulesets.go:175-231 | 域名/IP 两份 + ports | 一致（511增量） | 462 全文 + Go 对应实现 + 向量/行为测试 | 行为测试 |  |
 | 1118 | `routing.mjs:1` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入兜底开关 tag、logical 拼装、开关映射 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |
 | 1119 | `routing.mjs:2` | import | customOutboundTag,customPolicyActive,customRuleTag,isIpRuleSetTag,noDomainGuard,normalizeRouting,ntpDirectRule,parsePortSpec,policyRouteMatches,routeRulesetTags,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |
 | 1120 | `routing.mjs:3` | import | clientSourceMatch,isDirectClientRoute — 从 ./client-routes.mjs 导入终端来源匹配 / 直连终端判断 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |

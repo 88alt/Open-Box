@@ -819,303 +819,303 @@ node-dns.mjs	80	planNodeDns 返回		未定位
 node-dns.mjs	84	withNodeResolver		未定位
 node-dns.mjs	85	withNodeResolver 不挂		未定位
 node-dns.mjs	86	withNodeResolver 返回		未定位
-routing-model.mjs	1	createHash		未定位
-routing-model.mjs	2	dnsmasqSafeDomain	backend/internal/system/dnstakeover.go:730	已定位
-routing-model.mjs	3	RULE_LIST_IP_SUFFIX,isRuleListTag,listTagForUrl,ruleListIpTag		未定位
-routing-model.mjs	4	stripShareGuardText		未定位
-routing-model.mjs	29	CN_RULESETS		未定位
-routing-model.mjs	38	REGION_RULE_TYPES		未定位
-routing-model.mjs	39	REGION_RULE_ACTIONS		未定位
-routing-model.mjs	45	cnRules		未定位
-routing-model.mjs	49	BUILTIN_REGIONS		未定位
-routing-model.mjs	60	ntpDirectRule		未定位
-routing-model.mjs	61	isNtpDirectRule		未定位
-routing-model.mjs	62	isNtpDirectRule		未定位
-routing-model.mjs	66	REGION_MODE_TO_ID		未定位
-routing-model.mjs	70	REJECT_TAG		未定位
-routing-model.mjs	74	FALLBACK_TAG		未定位
-routing-model.mjs	75	FALLBACK_ICON		未定位
-routing-model.mjs	83	CUSTOM_POLICY_NAME		未定位
-routing-model.mjs	86	CUSTOM_POLICY_ICON		未定位
-routing-model.mjs	93	CUSTOM_RULE_TYPES		未定位
-routing-model.mjs	99	parsePortSpec		未定位
-routing-model.mjs	102	parsePortSpec 分词		未定位
-routing-model.mjs	103	parsePortSpec 空值		未定位
-routing-model.mjs	104	inRange		未定位
-routing-model.mjs	105	parsePortSpec 循环		未定位
-routing-model.mjs	107	parsePortSpec 格式错		未定位
-routing-model.mjs	110	parsePortSpec 越界		未定位
-routing-model.mjs	111	a === b	backend/internal/auth/limiter.go:56	已定位
-routing-model.mjs	112	a < b	backend/internal/auth/limiter.go:56	已定位
-routing-model.mjs	114	parsePortSpec 返回		未定位
-routing-model.mjs	120	isNonEmptyString		未定位
-routing-model.mjs	121	strList	backend/internal/clientbuild/clientbuild.go:274	已定位
-routing-model.mjs	123	TARGETS		未定位
-routing-model.mjs	129	availableGeoTags		未定位
-routing-model.mjs	130	setAvailableGeoTags		未定位
-routing-model.mjs	131	geoRulesetAvailable		未定位
-routing-model.mjs	134	regionRuleTag		未定位
-routing-model.mjs	137	normalizeRegionRule		未定位
-routing-model.mjs	138	normalizeRegionRule 非对象		未定位
-routing-model.mjs	139	normalizeRegionRule 未知类型		未定位
-routing-model.mjs	140	normalizeRegionRule 空值		未定位
-routing-model.mjs	144	normalizeRegionRule.action		未定位
-routing-model.mjs	150	migrateRegionRules		未定位
-routing-model.mjs	151	migrateRegionRules.target		未定位
-routing-model.mjs	153	tag 前缀	backend/internal/clientapp/app_public.go:63	已定位
-routing-model.mjs	154	value 截取	backend/internal/contentfilter/rules.go:355	已定位
-routing-model.mjs	159	normalizeRegion		未定位
-routing-model.mjs	160	normalizeRegion.id		未定位
-routing-model.mjs	161	normalizeRegion.name		未定位
-routing-model.mjs	162	normalizeRegion.rules		未定位
-routing-model.mjs	165	normalizeRegion.catchAll		未定位
-routing-model.mjs	172	normalizePolicy		未定位
-routing-model.mjs	176	ruleUrls		未定位
-routing-model.mjs	177	allRulesets		未定位
-routing-model.mjs	178	missingRulesets		未定位
-routing-model.mjs	180	normalizePolicy.id		未定位
-routing-model.mjs	181	normalizePolicy.name		未定位
-routing-model.mjs	183	normalizePolicy.icon		未定位
-routing-model.mjs	185	normalizePolicy.default		未定位
-routing-model.mjs	187	normalizePolicy.enabled		未定位
-routing-model.mjs	189	normalizePolicy.rulesets		未定位
-routing-model.mjs	196	missingRulesets 字段		未定位
-routing-model.mjs	201	NOTE_MAX		未定位
-routing-model.mjs	202	normalizeNotes		未定位
-routing-model.mjs	204	normalizeNotes 非对象		未定位
-routing-model.mjs	206	normalizeNotes 非法项		未定位
-routing-model.mjs	214	CN_DIRECT_POLICY_SEED		未定位
-routing-model.mjs	225	routingFingerprint		未定位
-routing-model.mjs	229	DEFAULT_BUILTIN		未定位
-routing-model.mjs	234	normalizeCustomRule		未定位
-routing-model.mjs	235	normalizeCustomRule 非对象		未定位
-routing-model.mjs	236	normalizeCustomRule 类型		未定位
-routing-model.mjs	237	normalizeCustomRule 值 / 出口		未定位
-routing-model.mjs	240	ruleUrl 校验		未定位
-routing-model.mjs	242	port 校验	backend/internal/clientapp/regions_check.go:424	已定位
-routing-model.mjs	243	normalizeCustomRule.note		未定位
-routing-model.mjs	247	normalizeCustomPolicy		未定位
-routing-model.mjs	249	normalizeCustomPolicy.rules		未定位
-routing-model.mjs	251	missingRulesets		未定位
-routing-model.mjs	253	custom.name	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	254	custom.icon	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	255	custom.iconScale	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	256	custom.enabled	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	258	custom.rules 过滤	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	263	customPolicyActive		未定位
-routing-model.mjs	267	customRuleTag		未定位
-routing-model.mjs	268	customRuleTag geosite/geoip		未定位
-routing-model.mjs	269	customRuleTag ruleset		未定位
-routing-model.mjs	270	customRuleTag ruleUrl		未定位
-routing-model.mjs	271	customRuleTag		未定位
-routing-model.mjs	275	customOutboundTag	backend/internal/penetration/entrymode.go:187	已定位
-routing-model.mjs	280	collectRuleListUrls		未定位
-routing-model.mjs	281	seen	backend/internal/system/container.go:150	已定位
-routing-model.mjs	284	customPolicyActive		未定位
-routing-model.mjs	285	custom.rules 循环	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	289	activePolicies 循环		未定位
-routing-model.mjs	292	collectRuleListUrls 返回		未定位
-routing-model.mjs	300	routeRulesetTags		未定位
-routing-model.mjs	301	非规则集链接		未定位
-routing-model.mjs	303	无形状信息		未定位
-routing-model.mjs	304	routeRulesetTags 返回		未定位
-routing-model.mjs	313	dnsRulesetTags		未定位
-routing-model.mjs	314	dnsRulesetTags geoip		未定位
-routing-model.mjs	315	dnsRulesetTags 非链接		未定位
-routing-model.mjs	317	dnsRulesetTags 链接		未定位
-routing-model.mjs	322	policyHasCondition		未定位
-routing-model.mjs	330	migrateLegacy		未定位
-routing-model.mjs	331	migrateLegacy.categories		未定位
-routing-model.mjs	333	migrateLegacy.fallback		未定位
-routing-model.mjs	337	hasCn		未定位
-routing-model.mjs	338	regionId		未定位
-routing-model.mjs	341	categories 循环		未定位
-routing-model.mjs	342	cat.ruleset 为空		未定位
-routing-model.mjs	348	legacy 站点集 default		未定位
-routing-model.mjs	356	extraDirect		未定位
-routing-model.mjs	357	extraDirect.length		未定位
-routing-model.mjs	365	migrateLegacy 返回		未定位
-routing-model.mjs	370	migrateRegion		未定位
-routing-model.mjs	373	hasRegionData		未定位
-routing-model.mjs	377	migrateRegion 无数据		未定位
-routing-model.mjs	379	regions 来源		未定位
-routing-model.mjs	382	wanted		未定位
-routing-model.mjs	387	region 选择	backend/internal/clientapp/app_public.go:181	已定位
-routing-model.mjs	388	region 为空	backend/internal/clientapp/app_public.go:181	已定位
-routing-model.mjs	391	动作循环		未定位
-routing-model.mjs	392	rules 按动作过滤	backend/internal/clientapp/app_public.go:226	已定位
-routing-model.mjs	396	region 站点集 id	backend/internal/clientapp/app_public.go:181	已定位
-routing-model.mjs	397	region 站点集 name	backend/internal/clientapp/app_public.go:181	已定位
-routing-model.mjs	399	region 站点集 default	backend/internal/clientapp/app_public.go:181	已定位
-routing-model.mjs	407	migrateRegion 返回		未定位
-routing-model.mjs	413	LEGACY_ROUTING_KEYS		未定位
-routing-model.mjs	422	migrateStoredRouting		未定位
-routing-model.mjs	423	migrateStoredRouting.raw		未定位
-routing-model.mjs	424	无老字段		未定位
-routing-model.mjs	428	hasLegacy		未定位
-routing-model.mjs	431	migrated		未定位
-routing-model.mjs	435	migratedRegion		未定位
-routing-model.mjs	437	next	backend/internal/dnsplan/regex.go:265	已定位
-routing-model.mjs	439	policies	backend/internal/clientbuild/build.go:220	已定位
-routing-model.mjs	445	policies 写回	backend/internal/clientbuild/build.go:220	已定位
-routing-model.mjs	446	fallbackDefault 写回		未定位
-routing-model.mjs	447	migrateStoredRouting 返回		未定位
-routing-model.mjs	450	normalizeRouting		未定位
-routing-model.mjs	451	raw	backend/internal/contentfilter/parse.go:285	已定位
-routing-model.mjs	454	fallbackName		未定位
-routing-model.mjs	455	fallbackIcon		未定位
-routing-model.mjs	457	normalized		未定位
-routing-model.mjs	459	policyHasCondition 过滤		未定位
-routing-model.mjs	460	与兜底同名过滤		未定位
-routing-model.mjs	462	activePolicies		未定位
-routing-model.mjs	464	fallback	backend/internal/mihomo/dnsconfig.go:461	已定位
-routing-model.mjs	468	fallback.default	backend/internal/mihomo/dnsconfig.go:461	已定位
-routing-model.mjs	471	custom	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	474	missingRulesets		未定位
-routing-model.mjs	475	custom.missingRulesets	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	476	policies.missingRulesets	backend/internal/clientbuild/build.go:220	已定位
-routing-model.mjs	492	policyOutboundOptions		未定位
-routing-model.mjs	493	groupTags.filter		未定位
-routing-model.mjs	498	policyOutboundOptions 返回		未定位
-routing-model.mjs	504	PROXY_SENTINEL		未定位
-routing-model.mjs	509	effectiveOutbound	backend/internal/penetration/entrymode.go:157	已定位
-routing-model.mjs	510	want	backend/internal/contentfilter/rules_qx.go:140	已定位
-routing-model.mjs	511	members.includes(want)	backend/internal/mihomo/directip.go:175	已定位
-routing-model.mjs	512	policyDefault === PROXY_SENTINEL		未定位
-routing-model.mjs	514	group 找到	backend/internal/mihomo/routeshape.go:264	已定位
-routing-model.mjs	516	effectiveOutbound	backend/internal/penetration/entrymode.go:157	已定位
-routing-model.mjs	538	resolveSelectionLeaf		未定位
-routing-model.mjs	539	map		未定位
-routing-model.mjs	542	下钻循环		未定位
-routing-model.mjs	551	policyChosenOutbound		未定位
-routing-model.mjs	552	selections 有该名字	backend/cmd/openbox-backend/main.go:1457	已定位
-routing-model.mjs	555	policyGoesDirect		未定位
-routing-model.mjs	567	CUSTOM_TYPE_LABEL		未定位
-routing-model.mjs	570	dnsmasqForwardPlan		未定位
-routing-model.mjs	572	rewriteDomains	backend/internal/dnsplan/plan.go:42	已定位
-routing-model.mjs	573	all	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-routing-model.mjs	574	兜底走代理		未定位
-routing-model.mjs	575	domains	backend/internal/singbox/rulefiles.go:528	已定位
-routing-model.mjs	576	expand		未定位
-routing-model.mjs	577	addDomain		未定位
-routing-model.mjs	579	addDomain 失败		未定位
-routing-model.mjs	585	customPolicyActive		未定位
-routing-model.mjs	586	custom.rules 循环	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	588	target === builtin.direct	backend/cmd/openbox-backend/main.go:482	已定位
-routing-model.mjs	590	domain / domainSuffix	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	593	geosite / ruleUrl		未定位
-routing-model.mjs	595	关键词 / 规则集		未定位
-routing-model.mjs	600	activePolicies 循环		未定位
-routing-model.mjs	601	policyGoesDirect		未定位
-routing-model.mjs	602	domainKeyword		未定位
-routing-model.mjs	603	domain / domainSuffix 循环	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	608	rulesets 展开		未定位
-routing-model.mjs	610	rewriteDomains 添加	backend/internal/dnsplan/plan.go:42	已定位
-routing-model.mjs	611	dnsmasqForwardPlan mode none		未定位
-routing-model.mjs	612	dnsmasqForwardPlan 返回		未定位
-routing-model.mjs	615	dnsmasqForwardDomains		未定位
-routing-model.mjs	631	policyClasses		未定位
-routing-model.mjs	633	klass		未定位
-routing-model.mjs	638	activePolicies 循环		未定位
-routing-model.mjs	639	fallback 归类	backend/internal/mihomo/dnsconfig.go:461	已定位
-routing-model.mjs	656	ENTRY_MODE_BLACKLIST		未定位
-routing-model.mjs	657	ENTRY_MODE_WHITELIST		未定位
-routing-model.mjs	659	PURE_TUN_ENTRY_REASON		未定位
-routing-model.mjs	661	DIRECT_BYPASS_OFF_REASON		未定位
-routing-model.mjs	666	directAnswerAllowed	backend/internal/penetration/entrymode.go:199	已定位
-routing-model.mjs	667	directAnswerAllowed 前提	backend/internal/penetration/entrymode.go:199	已定位
-routing-model.mjs	668	有终端指定走代理		未定位
-routing-model.mjs	669	customPolicyActive		未定位
-routing-model.mjs	671	rule.type === 'port'	backend/internal/geodata/geodata.go:243	已定位
-routing-model.mjs	674	directAnswerAllowed	backend/internal/penetration/entrymode.go:199	已定位
-routing-model.mjs	677	entryModePlan		未定位
-routing-model.mjs	679	domainSafe		未定位
-routing-model.mjs	680	needSets	backend/internal/penetration/entrymode.go:85	已定位
-routing-model.mjs	681	needCidrs	backend/internal/penetration/entrymode.go:99	已定位
-routing-model.mjs	684	black		未定位
-routing-model.mjs	685	!enabled		未定位
-routing-model.mjs	686	!fakeIp		未定位
-routing-model.mjs	687	dnsMode === 'off'	backend/internal/mihomo/buildconfig.go:202	已定位
-routing-model.mjs	688	兜底走代理		未定位
-routing-model.mjs	689	有终端指定走代理		未定位
-routing-model.mjs	690	customPolicyActive		未定位
-routing-model.mjs	693	target === builtin.direct	backend/cmd/openbox-backend/main.go:482	已定位
-routing-model.mjs	694	rule.type === 'port'	backend/internal/geodata/geodata.go:243	已定位
-routing-model.mjs	695	ruleUrl / ruleset		未定位
-routing-model.mjs	696	rule.type === 'ipCidr'	backend/internal/geodata/geodata.go:243	已定位
-routing-model.mjs	697	rule.type === 'geoip'	backend/internal/geodata/geodata.go:243	已定位
-routing-model.mjs	701	activePolicies 循环		未定位
-routing-model.mjs	702	policyGoesDirect		未定位
-routing-model.mjs	706	entryModePlan whitelist		未定位
-routing-model.mjs	720	nativeBypassPlan		未定位
-routing-model.mjs	722	domainSafe		未定位
-routing-model.mjs	723	nativeBypassPlan 关闭		未定位
-routing-model.mjs	724	notes	backend/internal/api/update/update.go:49	已定位
-routing-model.mjs	725	fakeIp && dnsMode==='off'		未定位
-routing-model.mjs	726	domainSafe		未定位
-routing-model.mjs	727	off	backend/internal/dnsqlog/tail.go:139	已定位
-routing-model.mjs	728	earlier		未定位
-routing-model.mjs	729	customPolicyActive		未定位
-routing-model.mjs	733	custom.rules 循环	backend/internal/clientbuild/build.go:273	已定位
-routing-model.mjs	735	target === builtin.direct	backend/cmd/openbox-backend/main.go:482	已定位
-routing-model.mjs	736	rule.type === 'port'	backend/internal/geodata/geodata.go:243	已定位
-routing-model.mjs	737	ipCidr		未定位
-routing-model.mjs	738	geoip		未定位
-routing-model.mjs	740	ruleUrl && domainSafe		未定位
-routing-model.mjs	741	ruleUrl / ruleset(非 domainSafe)		未定位
-routing-model.mjs	743	域名行且 !domainSafe		未定位
-routing-model.mjs	745	earlier.push(custom)		未定位
-routing-model.mjs	747	有终端指定走代理		未定位
-routing-model.mjs	751	!domainSafe		未定位
-routing-model.mjs	753	byDomain		未定位
-routing-model.mjs	755	兜底走代理		未定位
-routing-model.mjs	757	sets	backend/internal/contentfilter/service.go:183	已定位
-routing-model.mjs	758	pending	backend/cmd/openbox-backend/main.go:2499	已定位
-routing-model.mjs	759	activePolicies 循环		未定位
-routing-model.mjs	760	geoip		未定位
-routing-model.mjs	761	非直连站点集		未定位
-routing-model.mjs	765	lists	backend/internal/dnsfilter/settings.go:170	已定位
-routing-model.mjs	769	!geoip.length		未定位
-routing-model.mjs	770	earlier.length		未定位
-routing-model.mjs	771	无 earlier		未定位
-routing-model.mjs	773	nativeBypassPlan 无集合		未定位
-routing-model.mjs	774	reasons	backend/internal/entrybypass/resolve.go:210	已定位
-routing-model.mjs	776	nativeBypassPlan 返回		未定位
-routing-model.mjs	781	bypassPlanKey	backend/internal/kernelgen/singboxfirstlayer.go:214	已定位
-routing-model.mjs	782	bypassPlanKey 非对象	backend/internal/kernelgen/singboxfirstlayer.go:214	已定位
-routing-model.mjs	783	sorted		未定位
-routing-model.mjs	784	bypassPlanKey 返回	backend/internal/kernelgen/singboxfirstlayer.go:214	已定位
-routing-model.mjs	800	RULE_DEST_KEYS		未定位
-routing-model.mjs	801	splitRuleSetConditions		未定位
-routing-model.mjs	802	splitRuleSetConditions 无规则集		未定位
-routing-model.mjs	803	destKeys		未定位
-routing-model.mjs	804	splitRuleSetConditions 无条件		未定位
-routing-model.mjs	805	rest	backend/cmd/openbox-backend/main.go:483	已定位
-routing-model.mjs	808	withSet		未定位
-routing-model.mjs	809	withDest		未定位
-routing-model.mjs	811	splitRuleSetConditions 返回		未定位
-routing-model.mjs	825	DOMAIN_PRESENT_REGEX		未定位
-routing-model.mjs	827	noDomainGuard		未定位
-routing-model.mjs	828	isNoDomainGuard	backend/internal/routetest/mihomo_rule.go:124	已定位
-routing-model.mjs	832	splitNoDomainGuard		未定位
-routing-model.mjs	833	splitNoDomainGuard 非目标		未定位
-routing-model.mjs	834	rest	backend/cmd/openbox-backend/main.go:483	已定位
-routing-model.mjs	839	只剩一条普通规则		未定位
-routing-model.mjs	840	splitNoDomainGuard 其余		未定位
-routing-model.mjs	845	NO_DOMAIN_RULE_TEXT		未定位
-routing-model.mjs	846	stripNoDomainGuardText		未定位
-routing-model.mjs	848	s	backend/internal/contentfilter/analyze.go:57	已定位
-routing-model.mjs	849	stripNoDomainGuardText		未定位
-routing-model.mjs	854	isIpRuleSetTag		未定位
-routing-model.mjs	858	policyRouteMatches		未定位
-routing-model.mjs	859	tags	backend/internal/clientapp/clientfile.go:256	已定位
-routing-model.mjs	861	domain.rule_set	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	863	domain.domain	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	864	domain.domain_suffix	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	865	domain.domain_keyword	backend/internal/dnsdecide/decide.go:252	已定位
-routing-model.mjs	868	ip.rule_set	backend/internal/contentfilter/sourcefetch.go:78	已定位
-routing-model.mjs	869	ip.ip_cidr	backend/internal/contentfilter/sourcefetch.go:78	已定位
-routing-model.mjs	870	policyRouteMatches 返回		未定位
+routing-model.mjs	1	createHash	Go 包导入	一致（Go 移植）
+routing-model.mjs	2	dnsmasqSafeDomain	Go 包导入	一致（Go 移植）
+routing-model.mjs	3	RULE_LIST_IP_SUFFIX,isRuleListTag,listTagForUrl,ruleListIpTag	Go 包导入	一致（Go 移植）
+routing-model.mjs	4	stripShareGuardText	Go 包导入	一致（Go 移植）
+routing-model.mjs	29	CN_RULESETS	core/internal/routing/model.go:21-39	一致
+routing-model.mjs	38	REGION_RULE_TYPES	core/internal/routing/model.go:21-39	一致
+routing-model.mjs	39	REGION_RULE_ACTIONS	core/internal/routing/model.go:21-39	一致
+routing-model.mjs	45	cnRules	core/internal/routing/model.go:21-39	一致
+routing-model.mjs	49	BUILTIN_REGIONS	core/internal/routing/model.go:21-39	一致
+routing-model.mjs	60	ntpDirectRule	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	一致
+routing-model.mjs	61	isNtpDirectRule	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	一致
+routing-model.mjs	62	isNtpDirectRule	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	一致
+routing-model.mjs	66	REGION_MODE_TO_ID	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	70	REJECT_TAG	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	74	FALLBACK_TAG	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	75	FALLBACK_ICON	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	83	CUSTOM_POLICY_NAME	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	86	CUSTOM_POLICY_ICON	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	93	CUSTOM_RULE_TYPES	core/internal/routing/model.go:34；outbound.go:15；route.go:15	一致
+routing-model.mjs	99	parsePortSpec	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	102	parsePortSpec 分词	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	103	parsePortSpec 空值	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	104	inRange	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	105	parsePortSpec 循环	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	107	parsePortSpec 格式错	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	110	parsePortSpec 越界	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	111	a === b	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	112	a < b	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	114	parsePortSpec 返回	core/internal/routing/model.go:58-87	一致
+routing-model.mjs	120	isNonEmptyString	core/internal/routing/jsval.go:43-64	一致
+routing-model.mjs	121	strList	core/internal/routing/jsval.go:43-64	一致
+routing-model.mjs	123	TARGETS	core/internal/routing/jsval.go:43-64	一致
+routing-model.mjs	129	availableGeoTags	core/internal/routing/geo.go:17-34	一致
+routing-model.mjs	130	setAvailableGeoTags	core/internal/routing/geo.go:17-34	一致
+routing-model.mjs	131	geoRulesetAvailable	core/internal/routing/geo.go:17-34	一致
+routing-model.mjs	134	regionRuleTag	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	137	normalizeRegionRule	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	138	normalizeRegionRule 非对象	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	139	normalizeRegionRule 未知类型	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	140	normalizeRegionRule 空值	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	144	normalizeRegionRule.action	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	150	migrateRegionRules	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	151	migrateRegionRules.target	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	153	tag 前缀	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	154	value 截取	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	159	normalizeRegion	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	160	normalizeRegion.id	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	161	normalizeRegion.name	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	162	normalizeRegion.rules	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	165	normalizeRegion.catchAll	core/internal/routing/model.go:297-388	一致
+routing-model.mjs	172	normalizePolicy	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	176	ruleUrls	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	177	allRulesets	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	178	missingRulesets	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	180	normalizePolicy.id	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	181	normalizePolicy.name	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	183	normalizePolicy.icon	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	185	normalizePolicy.default	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	187	normalizePolicy.enabled	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	189	normalizePolicy.rulesets	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	196	missingRulesets 字段	core/internal/routing/model.go:142-205	一致（511增量）
+routing-model.mjs	201	NOTE_MAX	core/internal/routing/geo.go:51-80	一致
+routing-model.mjs	202	normalizeNotes	core/internal/routing/geo.go:51-80	一致
+routing-model.mjs	204	normalizeNotes 非对象	core/internal/routing/geo.go:51-80	一致
+routing-model.mjs	206	normalizeNotes 非法项	core/internal/routing/geo.go:51-80	一致
+routing-model.mjs	214	CN_DIRECT_POLICY_SEED	backend/internal/profile/defaults.go:95-161	一致（等效重构）
+routing-model.mjs	225	routingFingerprint	core/internal/routing/fingerprint.go:187	一致
+routing-model.mjs	229	DEFAULT_BUILTIN	core/internal/routing/outbound.go:15	一致
+routing-model.mjs	234	normalizeCustomRule	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	235	normalizeCustomRule 非对象	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	236	normalizeCustomRule 类型	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	237	normalizeCustomRule 值 / 出口	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	240	ruleUrl 校验	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	242	port 校验	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	243	normalizeCustomRule.note	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	247	normalizeCustomPolicy	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	249	normalizeCustomPolicy.rules	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	251	missingRulesets	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	253	custom.name	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	254	custom.icon	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	255	custom.iconScale	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	256	custom.enabled	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	258	custom.rules 过滤	core/internal/routing/model.go:208-294	一致（511增量）
+routing-model.mjs	263	customPolicyActive	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	267	customRuleTag	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	268	customRuleTag geosite/geoip	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	269	customRuleTag ruleset	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	270	customRuleTag ruleUrl	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	271	customRuleTag	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	275	customOutboundTag	core/internal/routing/outbound.go:112-135	一致
+routing-model.mjs	280	collectRuleListUrls	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	281	seen	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	284	customPolicyActive	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	285	custom.rules 循环	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	289	activePolicies 循环	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	292	collectRuleListUrls 返回	backend/internal/singbox/rulelists.go:62	一致（Go 部署侧）
+routing-model.mjs	300	routeRulesetTags	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	301	非规则集链接	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	303	无形状信息	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	304	routeRulesetTags 返回	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	313	dnsRulesetTags	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	314	dnsRulesetTags geoip	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	315	dnsRulesetTags 非链接	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	317	dnsRulesetTags 链接	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	322	policyHasCondition	core/internal/routing/rulesets.go:39-115	一致
+routing-model.mjs	330	migrateLegacy	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	331	migrateLegacy.categories	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	333	migrateLegacy.fallback	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	337	hasCn	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	338	regionId	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	341	categories 循环	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	342	cat.ruleset 为空	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	348	legacy 站点集 default	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	356	extraDirect	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	357	extraDirect.length	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	365	migrateLegacy 返回	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	370	migrateRegion	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	373	hasRegionData	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	377	migrateRegion 无数据	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	379	regions 来源	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	382	wanted	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	387	region 选择	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	388	region 为空	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	391	动作循环	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	392	rules 按动作过滤	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	396	region 站点集 id	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	397	region 站点集 name	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	399	region 站点集 default	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	407	migrateRegion 返回	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	413	LEGACY_ROUTING_KEYS	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	422	migrateStoredRouting	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	423	migrateStoredRouting.raw	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	424	无老字段	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	428	hasLegacy	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	431	migrated	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	435	migratedRegion	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	437	next	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	439	policies	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	445	policies 写回	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	446	fallbackDefault 写回	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	447	migrateStoredRouting 返回	core/internal/routing/migrate.go:17-80；model.go:390-514	一致
+routing-model.mjs	450	normalizeRouting	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	451	raw	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	454	fallbackName	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	455	fallbackIcon	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	457	normalized	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	459	policyHasCondition 过滤	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	460	与兜底同名过滤	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	462	activePolicies	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	464	fallback	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	468	fallback.default	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	471	custom	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	474	missingRulesets	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	475	custom.missingRulesets	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	476	policies.missingRulesets	core/internal/routing/model.go:515-570	一致
+routing-model.mjs	492	policyOutboundOptions	core/internal/routing/rulesets.go:96-115	一致
+routing-model.mjs	493	groupTags.filter	core/internal/routing/rulesets.go:96-115	一致
+routing-model.mjs	498	policyOutboundOptions 返回	core/internal/routing/rulesets.go:96-115	一致
+routing-model.mjs	504	PROXY_SENTINEL	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	509	effectiveOutbound	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	510	want	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	511	members.includes(want)	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	512	policyDefault === PROXY_SENTINEL	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	514	group 找到	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	516	effectiveOutbound	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	538	resolveSelectionLeaf	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	539	map	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	542	下钻循环	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	551	policyChosenOutbound	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	552	selections 有该名字	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	555	policyGoesDirect	core/internal/routing/outbound.go:51-110	一致
+routing-model.mjs	567	CUSTOM_TYPE_LABEL	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	570	dnsmasqForwardPlan	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	572	rewriteDomains	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	573	all	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	574	兜底走代理	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	575	domains	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	576	expand	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	577	addDomain	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	579	addDomain 失败	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	585	customPolicyActive	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	586	custom.rules 循环	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	588	target === builtin.direct	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	590	domain / domainSuffix	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	593	geosite / ruleUrl	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	595	关键词 / 规则集	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	600	activePolicies 循环	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	601	policyGoesDirect	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	602	domainKeyword	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	603	domain / domainSuffix 循环	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	608	rulesets 展开	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	610	rewriteDomains 添加	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	611	dnsmasqForwardPlan mode none	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	612	dnsmasqForwardPlan 返回	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	615	dnsmasqForwardDomains	core/internal/routing/plans.go:55-138	一致（511增量）
+routing-model.mjs	631	policyClasses	core/internal/routing/plans.go:24-49	一致
+routing-model.mjs	633	klass	core/internal/routing/plans.go:24-49	一致
+routing-model.mjs	638	activePolicies 循环	core/internal/routing/plans.go:24-49	一致
+routing-model.mjs	639	fallback 归类	core/internal/routing/plans.go:24-49	一致
+routing-model.mjs	656	ENTRY_MODE_BLACKLIST	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	657	ENTRY_MODE_WHITELIST	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	659	PURE_TUN_ENTRY_REASON	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	661	DIRECT_BYPASS_OFF_REASON	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	666	directAnswerAllowed	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	667	directAnswerAllowed 前提	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	668	有终端指定走代理	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	669	customPolicyActive	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	671	rule.type === 'port'	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	674	directAnswerAllowed	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	677	entryModePlan	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	679	domainSafe	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	680	needSets	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	681	needCidrs	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	684	black	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	685	!enabled	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	686	!fakeIp	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	687	dnsMode === 'off'	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	688	兜底走代理	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	689	有终端指定走代理	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	690	customPolicyActive	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	693	target === builtin.direct	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	694	rule.type === 'port'	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	695	ruleUrl / ruleset	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	696	rule.type === 'ipCidr'	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	697	rule.type === 'geoip'	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	701	activePolicies 循环	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	702	policyGoesDirect	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	706	entryModePlan whitelist	core/internal/routing/entry.go:25-104	一致（511增量）
+routing-model.mjs	720	nativeBypassPlan	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	722	domainSafe	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	723	nativeBypassPlan 关闭	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	724	notes	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	725	fakeIp && dnsMode==='off'	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	726	domainSafe	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	727	off	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	728	earlier	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	729	customPolicyActive	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	733	custom.rules 循环	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	735	target === builtin.direct	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	736	rule.type === 'port'	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	737	ipCidr	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	738	geoip	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	740	ruleUrl && domainSafe	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	741	ruleUrl / ruleset(非 domainSafe)	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	743	域名行且 !domainSafe	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	745	earlier.push(custom)	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	747	有终端指定走代理	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	751	!domainSafe	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	753	byDomain	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	755	兜底走代理	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	757	sets	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	758	pending	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	759	activePolicies 循环	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	760	geoip	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	761	非直连站点集	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	765	lists	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	769	!geoip.length	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	770	earlier.length	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	771	无 earlier	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	773	nativeBypassPlan 无集合	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	774	reasons	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	776	nativeBypassPlan 返回	core/internal/routing/bypass.go:107	一致（511增量）
+routing-model.mjs	781	bypassPlanKey	backend/internal/mihomo/routeplan.go:103	一致
+routing-model.mjs	782	bypassPlanKey 非对象	backend/internal/mihomo/routeplan.go:103	一致
+routing-model.mjs	783	sorted	backend/internal/mihomo/routeplan.go:103	一致
+routing-model.mjs	784	bypassPlanKey 返回	backend/internal/mihomo/routeplan.go:103	一致
+routing-model.mjs	800	RULE_DEST_KEYS	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	801	splitRuleSetConditions	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	802	splitRuleSetConditions 无规则集	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	803	destKeys	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	804	splitRuleSetConditions 无条件	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	805	rest	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	808	withSet	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	809	withDest	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	811	splitRuleSetConditions 返回	core/internal/routing/rulesets.go:121-156	一致
+routing-model.mjs	825	DOMAIN_PRESENT_REGEX	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	827	noDomainGuard	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	828	isNoDomainGuard	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	832	splitNoDomainGuard	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	833	splitNoDomainGuard 非目标	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	834	rest	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	839	只剩一条普通规则	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	840	splitNoDomainGuard 其余	backend/internal/routetest/nodomain.go:14-40	一致（Go 路由展示侧）
+routing-model.mjs	845	NO_DOMAIN_RULE_TEXT	backend/internal/routetest/nodomain.go:24	一致（Go 路由展示侧）
+routing-model.mjs	846	stripNoDomainGuardText	backend/internal/routetest/nodomain.go:24	一致（Go 路由展示侧）
+routing-model.mjs	848	s	backend/internal/routetest/nodomain.go:24	一致（Go 路由展示侧）
+routing-model.mjs	849	stripNoDomainGuardText	backend/internal/routetest/nodomain.go:24	一致（Go 路由展示侧）
+routing-model.mjs	854	isIpRuleSetTag	core/internal/routing/rulesets.go:166	一致
+routing-model.mjs	858	policyRouteMatches	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	859	tags	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	861	domain.rule_set	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	863	domain.domain	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	864	domain.domain_suffix	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	865	domain.domain_keyword	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	868	ip.rule_set	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	869	ip.ip_cidr	core/internal/routing/rulesets.go:175-231	一致（511增量）
+routing-model.mjs	870	policyRouteMatches 返回	core/internal/routing/rulesets.go:175-231	一致（511增量）
 routing.mjs	1	FLIP_FALLBACK_TAG,andRule,flipFlagMap	Go 编译期导入	一致（Go 移植）
 routing.mjs	2	customOutboundTag,customPolicyActive,customRuleTag,isIpRuleSetTag,noDomainGuard,normalizeRouting,ntpDirectRule,parsePortSpec,policyRouteMatches,routeRulesetTags,splitRuleSetConditions	Go 编译期导入	一致（Go 移植）
 routing.mjs	3	clientSourceMatch,isDirectClientRoute	Go 编译期导入	一致（Go 移植）

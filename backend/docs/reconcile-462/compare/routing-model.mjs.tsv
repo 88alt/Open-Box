@@ -1,0 +1,298 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+routing-model.mjs	1	import	createHash	一致（Go 移植）	Go 包导入	Go 编译期导入	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	2	import	dnsmasqSafeDomain	一致（Go 移植）	Go 包导入	Go 编译期导入	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	3	import	RULE_LIST_IP_SUFFIX,isRuleListTag,listTagForUrl,ruleListIpTag	一致（Go 移植）	Go 包导入	Go 编译期导入	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	4	import	stripShareGuardText	一致（Go 移植）	Go 包导入	Go 编译期导入	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	29	export	CN_RULESETS	一致	core/internal/routing/model.go:21-39	常量同值/同序	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	38	export	REGION_RULE_TYPES	一致	core/internal/routing/model.go:21-39	常量同值/同序	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	39	export	REGION_RULE_ACTIONS	一致	core/internal/routing/model.go:21-39	常量同值/同序	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	45	function	cnRules	一致	core/internal/routing/model.go:21-39	常量同值/同序	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	49	constant	BUILTIN_REGIONS	一致	core/internal/routing/model.go:21-39	常量同值/同序	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	60	export	ntpDirectRule	一致	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	NTP 规则形状与归属	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	61	export	isNtpDirectRule	一致	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	NTP 规则形状与归属	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	62	branch	isNtpDirectRule	一致	core/internal/routing/route.go:423；backend/internal/penetration/penetration.go:421	NTP 规则形状与归属	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	66	constant	REGION_MODE_TO_ID	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	70	export	REJECT_TAG	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	74	export	FALLBACK_TAG	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	75	export	FALLBACK_ICON	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	83	export	CUSTOM_POLICY_NAME	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	86	export	CUSTOM_POLICY_ICON	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	93	export	CUSTOM_RULE_TYPES	一致	core/internal/routing/model.go:34；outbound.go:15；route.go:15	常量同值	462 全文 + Go 对应实现	读代码	
+routing-model.mjs	99	export	parsePortSpec	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	102	branch	parsePortSpec 分词	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	103	default	parsePortSpec 空值	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	104	function	inRange	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	105	branch	parsePortSpec 循环	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	107	default	parsePortSpec 格式错	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	110	default	parsePortSpec 越界	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	111	branch	a === b	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	112	branch	a < b	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	114	default	parsePortSpec 返回	一致	core/internal/routing/model.go:58-87	端口解析向量测试	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	120	function	isNonEmptyString	一致	core/internal/routing/jsval.go:43-64	JS 字符串/列表语义	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	121	function	strList	一致	core/internal/routing/jsval.go:43-64	JS 字符串/列表语义	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	123	constant	TARGETS	一致	core/internal/routing/jsval.go:43-64	JS 字符串/列表语义	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	129	constant	availableGeoTags	一致	core/internal/routing/geo.go:17-34	规则库可用性	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	130	export	setAvailableGeoTags	一致	core/internal/routing/geo.go:17-34	规则库可用性	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	131	export	geoRulesetAvailable	一致	core/internal/routing/geo.go:17-34	规则库可用性	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	134	export	regionRuleTag	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	137	function	normalizeRegionRule	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	138	branch	normalizeRegionRule 非对象	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	139	branch	normalizeRegionRule 未知类型	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	140	branch	normalizeRegionRule 空值	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	144	default	normalizeRegionRule.action	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	150	function	migrateRegionRules	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	151	default	migrateRegionRules.target	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	153	branch	tag 前缀	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	154	branch	value 截取	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	159	export	normalizeRegion	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	160	default	normalizeRegion.id	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	161	default	normalizeRegion.name	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	162	branch	normalizeRegion.rules	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	165	default	normalizeRegion.catchAll	一致	core/internal/routing/model.go:297-388	地区规则迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	172	export	normalizePolicy	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	176	function	ruleUrls	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	177	function	allRulesets	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	178	function	missingRulesets	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	180	default	normalizePolicy.id	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	181	default	normalizePolicy.name	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	183	default	normalizePolicy.icon	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	185	default	normalizePolicy.default	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	187	default	normalizePolicy.enabled	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	189	branch	normalizePolicy.rulesets	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	196	branch	missingRulesets 字段	一致（511增量）	core/internal/routing/model.go:142-205	站点集 ports 纳入归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	201	export	NOTE_MAX	一致	core/internal/routing/geo.go:51-80	备注截断/归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	202	export	normalizeNotes	一致	core/internal/routing/geo.go:51-80	备注截断/归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	204	branch	normalizeNotes 非对象	一致	core/internal/routing/geo.go:51-80	备注截断/归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	206	branch	normalizeNotes 非法项	一致	core/internal/routing/geo.go:51-80	备注截断/归一化	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	214	export	CN_DIRECT_POLICY_SEED	一致（等效重构）	backend/internal/profile/defaults.go:95-161	随包默认档案提供种子	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	225	export	routingFingerprint	一致	core/internal/routing/fingerprint.go:187	指纹字段与排除项	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	229	export	DEFAULT_BUILTIN	一致	core/internal/routing/outbound.go:15	默认内置出站	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	234	function	normalizeCustomRule	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	235	branch	normalizeCustomRule 非对象	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	236	branch	normalizeCustomRule 类型	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	237	branch	normalizeCustomRule 值 / 出口	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	240	branch	ruleUrl 校验	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	242	branch	port 校验	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	243	default	normalizeCustomRule.note	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	247	export	normalizeCustomPolicy	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	249	branch	normalizeCustomPolicy.rules	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	251	function	missingRulesets	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	253	default	custom.name	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	254	default	custom.icon	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	255	default	custom.iconScale	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	256	default	custom.enabled	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	258	branch	custom.rules 过滤	一致（511增量）	core/internal/routing/model.go:208-294	自定义行含 ipCidr 校验	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	263	export	customPolicyActive	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	267	export	customRuleTag	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	268	branch	customRuleTag geosite/geoip	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	269	branch	customRuleTag ruleset	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	270	branch	customRuleTag ruleUrl	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	271	default	customRuleTag	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	275	export	customOutboundTag	一致	core/internal/routing/outbound.go:112-135	启停/占位出口/规则 tag	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	280	export	collectRuleListUrls	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	281	constant	seen	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	284	branch	customPolicyActive	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	285	branch	custom.rules 循环	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	289	branch	activePolicies 循环	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	292	default	collectRuleListUrls 返回	一致（Go 部署侧）	backend/internal/singbox/rulelists.go:62	规则集链接收集	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	300	export	routeRulesetTags	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	301	branch	非规则集链接	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	303	branch	无形状信息	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	304	default	routeRulesetTags 返回	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	313	export	dnsRulesetTags	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	314	branch	dnsRulesetTags geoip	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	315	branch	dnsRulesetTags 非链接	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	317	default	dnsRulesetTags 链接	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	322	export	policyHasCondition	一致	core/internal/routing/rulesets.go:39-115	规则集 tag 折算/缺失	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	330	function	migrateLegacy	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	331	default	migrateLegacy.categories	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	333	default	migrateLegacy.fallback	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	337	branch	hasCn	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	338	branch	regionId	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	341	branch	categories 循环	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	342	branch	cat.ruleset 为空	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	348	default	legacy 站点集 default	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	356	function	extraDirect	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	357	branch	extraDirect.length	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	365	default	migrateLegacy 返回	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	370	function	migrateRegion	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	373	constant	hasRegionData	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	377	default	migrateRegion 无数据	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	379	branch	regions 来源	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	382	branch	wanted	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	387	default	region 选择	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	388	branch	region 为空	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	391	branch	动作循环	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	392	branch	rules 按动作过滤	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	396	constant	region 站点集 id	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	397	default	region 站点集 name	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	399	default	region 站点集 default	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	407	default	migrateRegion 返回	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	413	export	LEGACY_ROUTING_KEYS	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	422	export	migrateStoredRouting	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	423	default	migrateStoredRouting.raw	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	424	branch	无老字段	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	428	constant	hasLegacy	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	431	branch	migrated	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	435	branch	migratedRegion	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	437	constant	next	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	439	constant	policies	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	445	branch	policies 写回	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	446	branch	fallbackDefault 写回	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	447	default	migrateStoredRouting 返回	一致	core/internal/routing/migrate.go:17-80；model.go:390-514	老档案迁移	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	450	export	normalizeRouting	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	451	function	raw	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	454	default	fallbackName	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	455	default	fallbackIcon	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	457	function	normalized	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	459	branch	policyHasCondition 过滤	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	460	branch	与兜底同名过滤	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	462	branch	activePolicies	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	464	constant	fallback	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	468	default	fallback.default	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	471	function	custom	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	474	constant	missingRulesets	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	475	branch	custom.missingRulesets	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	476	branch	policies.missingRulesets	一致	core/internal/routing/model.go:515-570	归一化主函数	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	492	export	policyOutboundOptions	一致	core/internal/routing/rulesets.go:96-115	成员表过滤/空回落	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	493	branch	groupTags.filter	一致	core/internal/routing/rulesets.go:96-115	成员表过滤/空回落	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	498	default	policyOutboundOptions 返回	一致	core/internal/routing/rulesets.go:96-115	成员表过滤/空回落	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	504	export	PROXY_SENTINEL	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	509	export	effectiveOutbound	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	510	constant	want	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	511	branch	members.includes(want)	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	512	branch	policyDefault === PROXY_SENTINEL	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	514	branch	group 找到	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	516	default	effectiveOutbound	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	538	export	resolveSelectionLeaf	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	539	default	map	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	542	branch	下钻循环	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	551	export	policyChosenOutbound	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	552	branch	selections 有该名字	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	555	export	policyGoesDirect	一致	core/internal/routing/outbound.go:51-110	实际出口/选择下钻	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	567	constant	CUSTOM_TYPE_LABEL	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	570	export	dnsmasqForwardPlan	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	572	default	rewriteDomains	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	573	function	all	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	574	branch	兜底走代理	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	575	constant	domains	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	576	constant	expand	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	577	function	addDomain	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	579	branch	addDomain 失败	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	585	branch	customPolicyActive	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	586	branch	custom.rules 循环	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	588	branch	target === builtin.direct	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	590	branch	domain / domainSuffix	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	593	branch	geosite / ruleUrl	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	595	branch	关键词 / 规则集	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	600	branch	activePolicies 循环	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	601	branch	policyGoesDirect	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	602	branch	domainKeyword	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	603	branch	domain / domainSuffix 循环	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	608	branch	rulesets 展开	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	610	branch	rewriteDomains 添加	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	611	default	dnsmasqForwardPlan mode none	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	612	default	dnsmasqForwardPlan 返回	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	615	export	dnsmasqForwardDomains	一致（511增量）	core/internal/routing/plans.go:55-138	dnsmasq 转发表含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	631	export	policyClasses	一致	core/internal/routing/plans.go:24-49	出口类别	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	633	function	klass	一致	core/internal/routing/plans.go:24-49	出口类别	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	638	branch	activePolicies 循环	一致	core/internal/routing/plans.go:24-49	出口类别	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	639	default	fallback 归类	一致	core/internal/routing/plans.go:24-49	出口类别	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	656	export	ENTRY_MODE_BLACKLIST	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	657	export	ENTRY_MODE_WHITELIST	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	659	export	PURE_TUN_ENTRY_REASON	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	661	export	DIRECT_BYPASS_OFF_REASON	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	666	function	directAnswerAllowed	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	667	branch	directAnswerAllowed 前提	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	668	branch	有终端指定走代理	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	669	branch	customPolicyActive	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	671	branch	rule.type === 'port'	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	674	default	directAnswerAllowed	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	677	export	entryModePlan	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	679	constant	domainSafe	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	680	constant	needSets	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	681	constant	needCidrs	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	684	function	black	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	685	branch	!enabled	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	686	branch	!fakeIp	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	687	branch	dnsMode === 'off'	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	688	branch	兜底走代理	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	689	branch	有终端指定走代理	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	690	branch	customPolicyActive	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	693	branch	target === builtin.direct	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	694	branch	rule.type === 'port'	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	695	branch	ruleUrl / ruleset	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	696	branch	rule.type === 'ipCidr'	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	697	branch	rule.type === 'geoip'	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	701	branch	activePolicies 循环	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	702	branch	policyGoesDirect	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	706	default	entryModePlan whitelist	一致（511增量）	core/internal/routing/entry.go:25-104	入口模式含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	720	export	nativeBypassPlan	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	722	constant	domainSafe	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	723	default	nativeBypassPlan 关闭	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	724	constant	notes	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	725	branch	fakeIp && dnsMode==='off'	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	726	branch	domainSafe	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	727	function	off	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	728	constant	earlier	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	729	branch	customPolicyActive	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	733	branch	custom.rules 循环	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	735	branch	target === builtin.direct	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	736	branch	rule.type === 'port'	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	737	branch	ipCidr	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	738	branch	geoip	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	740	branch	ruleUrl && domainSafe	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	741	branch	ruleUrl / ruleset(非 domainSafe)	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	743	branch	域名行且 !domainSafe	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	745	branch	earlier.push(custom)	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	747	branch	有终端指定走代理	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	751	branch	!domainSafe	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	753	branch	byDomain	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	755	branch	兜底走代理	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	757	constant	sets	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	758	constant	pending	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	759	branch	activePolicies 循环	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	760	constant	geoip	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	761	branch	非直连站点集	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	765	branch	lists	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	769	branch	!geoip.length	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	770	branch	earlier.length	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	771	branch	无 earlier	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	773	default	nativeBypassPlan 无集合	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	774	constant	reasons	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	776	default	nativeBypassPlan 返回	一致（511增量）	core/internal/routing/bypass.go:107	原生旁路含 ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	781	export	bypassPlanKey	一致	backend/internal/mihomo/routeplan.go:103	旁路计划指纹	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	782	default	bypassPlanKey 非对象	一致	backend/internal/mihomo/routeplan.go:103	旁路计划指纹	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	783	function	sorted	一致	backend/internal/mihomo/routeplan.go:103	旁路计划指纹	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	784	default	bypassPlanKey 返回	一致	backend/internal/mihomo/routeplan.go:103	旁路计划指纹	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	800	constant	RULE_DEST_KEYS	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	801	export	splitRuleSetConditions	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	802	default	splitRuleSetConditions 无规则集	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	803	constant	destKeys	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	804	default	splitRuleSetConditions 无条件	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	805	constant	rest	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	808	constant	withSet	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	809	constant	withDest	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	811	default	splitRuleSetConditions 返回	一致	core/internal/routing/rulesets.go:121-156	规则集+目标字段拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	825	export	DOMAIN_PRESENT_REGEX	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	827	export	noDomainGuard	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	828	export	isNoDomainGuard	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	832	export	splitNoDomainGuard	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	833	default	splitNoDomainGuard 非目标	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	834	constant	rest	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	839	branch	只剩一条普通规则	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	840	default	splitNoDomainGuard 其余	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:14-40	noDomain 前提识别/拆分	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	845	constant	NO_DOMAIN_RULE_TEXT	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24	展示前摘除前提	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	846	export	stripNoDomainGuardText	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24	展示前摘除前提	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	848	function	s	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24	展示前摘除前提	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	849	branch	stripNoDomainGuardText	一致（Go 路由展示侧）	backend/internal/routetest/nodomain.go:24	展示前摘除前提	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	854	export	isIpRuleSetTag	一致	core/internal/routing/rulesets.go:166	geoip/-ip 判定	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	858	export	policyRouteMatches	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	859	function	tags	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	861	branch	domain.rule_set	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	863	branch	domain.domain	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	864	branch	domain.domain_suffix	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	865	branch	domain.domain_keyword	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	868	branch	ip.rule_set	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	869	branch	ip.ip_cidr	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
+routing-model.mjs	870	default	policyRouteMatches 返回	一致（511增量）	core/internal/routing/rulesets.go:175-231	域名/IP 两份 + ports	462 全文 + Go 对应实现 + 向量/行为测试	行为测试	
