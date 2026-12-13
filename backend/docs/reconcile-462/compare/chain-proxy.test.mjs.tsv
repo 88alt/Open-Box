@@ -9,12 +9,12 @@ chain-proxy.test.mjs	8	constant	SOCKS	一致（Go 测试覆盖）	core/internal/
 chain-proxy.test.mjs	9	constant	SS	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
 chain-proxy.test.mjs	10	function	node	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
 chain-proxy.test.mjs	11	function	entry	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	
-chain-proxy.test.mjs	13	test	parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	14	command	parseChainNode(SOCKS)	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	15	branch	assert node.type === 'socks'	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	18	branch	空内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	19	branch	无效内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	20	branch	多节点报错	一致（本轮补齐）	backend/internal/kernelgen/kernelgen.go chainNodes	链式代理只接受正好一个节点，多节点直接跳过	代码对照	代码对照	
+chain-proxy.test.mjs	13	test	parseChainNode:一条链接出一个节点;空的 / 解析不出 / 多个节点都报人话	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
+chain-proxy.test.mjs	14	command	parseChainNode(SOCKS)	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
+chain-proxy.test.mjs	15	branch	assert node.type === 'socks'	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
+chain-proxy.test.mjs	18	branch	空内容报错	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
+chain-proxy.test.mjs	19	branch	无效内容报错	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
+chain-proxy.test.mjs	20	branch	多节点报错	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
 chain-proxy.test.mjs	23	test	validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	24	branch	合法条目	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	25	branch	非数组	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
