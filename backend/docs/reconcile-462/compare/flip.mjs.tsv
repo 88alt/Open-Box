@@ -1,6 +1,6 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
 flip.mjs	1	import	createHash	一致（Go 移植）	Go 包导入	sha256 → 12 位	flip 对照	读代码	
-flip.mjs	2	import	withoutShareGuard	未核对	backend/internal/routetest/nodomain.go:24	withoutShareGuard 仅在 Node flatten 路径使用	flip 对照	读代码	
+flip.mjs	2	import	withoutShareGuard	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
 flip.mjs	17	export	FLIP_TAG_PREFIX	一致	core/internal/routing/flip.go:21-115	tag/内容/占位	flip 对照 + 测试	行为测试	
 flip.mjs	18	export	FLIP_FALLBACK_TAG	一致	core/internal/routing/flip.go:21-115	tag/内容/占位	flip 对照 + 测试	行为测试	
 flip.mjs	19	export	FLIP_BYPASS_PREFIX	一致	core/internal/routing/flip.go:21-115	tag/内容/占位	flip 对照 + 测试	行为测试	
@@ -26,20 +26,20 @@ flip.mjs	59	constant	FLIP_BYPASS_PLACEHOLDER	一致	core/internal/routing/flip.g
 flip.mjs	60	export	flipPlaceholderSource	一致	core/internal/routing/flip.go:21-115	tag/内容/占位	flip 对照 + 测试	行为测试	
 flip.mjs	63	constant	FLIP_PLACEHOLDER_SRS_BASE64	一致	core/internal/routing/flip.go		flip 对照 + 测试	行为测试	
 flip.mjs	66	export	andRule	一致	core/internal/routing/flip.go:119-132	andRule	flip 对照 + 测试	行为测试	
-flip.mjs	72	export	flipFlagOfRule	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	73	branch	非 logical/and	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	76	branch	单个开关子规则	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	80	export	flattenFlipRule	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	82	function	withoutShareGuard	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	84	branch	isOn	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	85	branch	flag	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	86	branch	无开关	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	89	branch	兜底单条 { rule_set: [tag] }	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	90	branch	开关 OFF	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	97	branch	带开关规则 OFF	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	98	field	tail	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	102	branch	合并子规则	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
-flip.mjs	106	function	flattenFlipRule 返回	未核对	core README：flattenFlipRule 未移植	Node 规则页读规则专用	flip 对照	读代码	
+flip.mjs	72	export	flipFlagOfRule	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	73	branch	非 logical/and	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	76	branch	单个开关子规则	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	80	export	flattenFlipRule	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	82	function	withoutShareGuard	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	84	branch	isOn	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	85	branch	flag	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	86	branch	无开关	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	89	branch	兜底单条 { rule_set: [tag] }	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	90	branch	开关 OFF	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	97	branch	带开关规则 OFF	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	98	field	tail	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	102	branch	合并子规则	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
+flip.mjs	106	function	flattenFlipRule 返回	一致（Go routedecide 实现）	backend/internal/routedecide/decide.go:241-342	flipFlagOfRule / flattenFlipRule / withoutShareGuard 已移植	测试通过	行为测试	
 flip.mjs	110	export	flipFlagStates	一致	core/internal/routing/flip.go:134-160	状态/旁路候选	flip 对照 + 测试	行为测试	
 flip.mjs	112	branch	非直连即 ON	一致	core/internal/routing/flip.go:134-160	状态/旁路候选	flip 对照 + 测试	行为测试	
 flip.mjs	117	export	flipBypassCandidates	一致	core/internal/routing/flip.go:134-160	状态/旁路候选	flip 对照 + 测试	行为测试	

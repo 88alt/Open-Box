@@ -3446,7 +3446,7 @@ failover-core.mjs	356	unconfirmed	backend/internal/failover/manager.go:1059-1166
 failover-core.mjs	357	reject	backend/internal/failover/manager.go:1059-1166	一致
 failover-core.mjs	358	正常间隔	backend/internal/failover/manager.go:1059-1166	一致
 flip.mjs	1	createHash	Go 包导入	一致（Go 移植）
-flip.mjs	2	withoutShareGuard	backend/internal/routetest/nodomain.go:24	未核对
+flip.mjs	2	withoutShareGuard	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
 flip.mjs	17	FLIP_TAG_PREFIX	core/internal/routing/flip.go:21-115	一致
 flip.mjs	18	FLIP_FALLBACK_TAG	core/internal/routing/flip.go:21-115	一致
 flip.mjs	19	FLIP_BYPASS_PREFIX	core/internal/routing/flip.go:21-115	一致
@@ -3472,20 +3472,20 @@ flip.mjs	59	FLIP_BYPASS_PLACEHOLDER	core/internal/routing/flip.go:21-115	一致
 flip.mjs	60	flipPlaceholderSource	core/internal/routing/flip.go:21-115	一致
 flip.mjs	63	FLIP_PLACEHOLDER_SRS_BASE64	core/internal/routing/flip.go	一致
 flip.mjs	66	andRule	core/internal/routing/flip.go:119-132	一致
-flip.mjs	72	flipFlagOfRule	core README：flattenFlipRule 未移植	未核对
-flip.mjs	73	非 logical/and	core README：flattenFlipRule 未移植	未核对
-flip.mjs	76	单个开关子规则	core README：flattenFlipRule 未移植	未核对
-flip.mjs	80	flattenFlipRule	core README：flattenFlipRule 未移植	未核对
-flip.mjs	82	withoutShareGuard	core README：flattenFlipRule 未移植	未核对
-flip.mjs	84	isOn	core README：flattenFlipRule 未移植	未核对
-flip.mjs	85	flag	core README：flattenFlipRule 未移植	未核对
-flip.mjs	86	无开关	core README：flattenFlipRule 未移植	未核对
-flip.mjs	89	兜底单条 { rule_set: [tag] }	core README：flattenFlipRule 未移植	未核对
-flip.mjs	90	开关 OFF	core README：flattenFlipRule 未移植	未核对
-flip.mjs	97	带开关规则 OFF	core README：flattenFlipRule 未移植	未核对
-flip.mjs	98	tail	core README：flattenFlipRule 未移植	未核对
-flip.mjs	102	合并子规则	core README：flattenFlipRule 未移植	未核对
-flip.mjs	106	flattenFlipRule 返回	core README：flattenFlipRule 未移植	未核对
+flip.mjs	72	flipFlagOfRule	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	73	非 logical/and	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	76	单个开关子规则	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	80	flattenFlipRule	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	82	withoutShareGuard	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	84	isOn	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	85	flag	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	86	无开关	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	89	兜底单条 { rule_set: [tag] }	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	90	开关 OFF	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	97	带开关规则 OFF	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	98	tail	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	102	合并子规则	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.mjs	106	flattenFlipRule 返回	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
 flip.mjs	110	flipFlagStates	core/internal/routing/flip.go:134-160	一致
 flip.mjs	112	非直连即 ON	core/internal/routing/flip.go:134-160	一致
 flip.mjs	117	flipBypassCandidates	core/internal/routing/flip.go:134-160	一致
@@ -3495,8 +3495,8 @@ flip.test.mjs	1	assert	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	2	test	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	3	buildConfig	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	4	createNode	core/internal/routing/flip_test.go；config golden	一致
-flip.test.mjs	5	routing-model.mjs	Node flatten 路径未移植	未核对
-flip.test.mjs	6	flip.mjs 导出	Node flatten 路径未移植	未核对
+flip.test.mjs	5	routing-model.mjs	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
+flip.test.mjs	6	flip.mjs 导出	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
 flip.test.mjs	8	nodes	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	9	groups	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	10	routing	core/internal/routing/flip_test.go；config golden	一致
@@ -3513,7 +3513,7 @@ flip.test.mjs	85	生成配置与此刻选择无关	core/internal/routing/flip_te
 flip.test.mjs	93	热切换 DNS 规则成对	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	126	热切换路由规则	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	161	入口旁路动态集	core/internal/routing/flip_test.go；config golden	一致
-flip.test.mjs	175	flattenFlipRule 行为	Node flatten 路径未移植	未核对
+flip.test.mjs	175	flattenFlipRule 行为	backend/internal/routedecide/decide.go:241-342	一致（Go routedecide 实现）
 flip.test.mjs	190	档案不含切换重启键	core/internal/routing/flip_test.go；config golden	一致
 groups.mjs	1	FALLBACK_TAG	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
 groups.mjs	6	UNKNOWN_REGION_GROUP	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）

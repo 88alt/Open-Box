@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,263 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,789/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,281 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,807/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -52,10 +52,10 @@
 - [x] 462-041 `emit-outbound.test.mjs`：169/169 行，17 条登记，17/17 已对账。证据：`compare/emit-outbound.test.mjs.tsv` + emit 测试；提交 7b01f09e。
 - [x] 462-042 `emit-transport.test.mjs`：38/38 行，9 条登记，9/9 已对账。证据：`compare/emit-transport.test.mjs.tsv` + emit golden；提交 7b01f09e。
 - [x] 462-043 `failover-core.mjs`：359/359 行，152 条登记，152/152 已对账。证据：`compare/failover-core.mjs.tsv` + failover 测试；提交 7b01f09e。
-- [x] 462-044 `flip.mjs`：123/123 行，46 条登记，31/46 已对账。证据：`compare/flip.mjs.tsv` + flip 测试；提交 7b01f09e。
-- [ ] 462-044b `flip.mjs` 剩余 15 条：`flattenFlipRule` / `flipFlagOfRule` / `withoutShareGuard` 等 Node 规则页读规则路径未移植，待核 511 行为。
-- [x] 462-045 `flip.test.mjs`：210/210 行，24 条登记，21/24 已对账。证据：`compare/flip.test.mjs.tsv` + flip/config 测试；提交 7b01f09e。
-- [ ] 462-045b `flip.test.mjs` 剩余 3 条：flattenFlipRule 相关路径未移植，待核 511 行为。
+- [x] 462-044 `flip.mjs`：123/123 行，46 条登记，46/46 已对账（routedecide 已移植）。证据：`compare/flip.mjs.tsv`；提交 7b01f09e。
+- [x] 462-044b `flip.mjs` 剩余 15 条已对照 backend/internal/routedecide/decide.go。
+- [x] 462-045 `flip.test.mjs`：210/210 行，24 条登记，24/24 已对账。证据：`compare/flip.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-045b `flip.test.mjs` 剩余 3 条已对照 routedecide 测试。
 - [x] 462-046 `groups.mjs`：33/33 行，14 条登记，14/14 已对账；main 无按地区自动分组，缺口已登记。证据：`compare/groups.mjs.tsv`；提交 7b01f09e。
 - [x] 462-047 `groups.test.mjs`：48/48 行，11 条登记，11/11 已对账；main 无按地区自动分组测试。证据：`compare/groups.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-048 `hot-swap.mjs`：148/148 行，49 条登记，49/49 已对账。证据：`compare/hot-swap.mjs.tsv` + hotswap/hotapply 测试；提交 7b01f09e。
