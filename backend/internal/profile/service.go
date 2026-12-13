@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/bandwidth"
 	"github.com/timeflysoon/Open-Box/backend/internal/clientapp"
@@ -12,6 +13,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/scoreweights"
 	"github.com/timeflysoon/Open-Box/backend/internal/shareservers"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
+	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 )
 
 const storeName = "profile"
@@ -401,9 +403,35 @@ func keepChainSummaries(cur map[string]any, list []any) []any {
 				c["node"] = prev["node"]
 			}
 		}
+		if c["node"] == nil {
+			if sm := chainNodeSummary(c["link"]); sm != nil {
+				c["node"] = sm
+			} else {
+				delete(c, "node")
+			}
+		}
 		out = append(out, c)
 	}
 	return out
+}
+
+// chainNodeSummary 按 link 重算链式代理的只读摘要 {type,server,port}。
+// 解析不出(或不是一个节点)时返回 nil,与原 Node 的 normalizeChainProxies 一致。
+func chainNodeSummary(raw any) any {
+	link, _ := raw.(string)
+	link = strings.TrimSpace(link)
+	if link == "" {
+		return nil
+	}
+	if converted := sub.ResidentialToShareLink(link); converted != "" {
+		link = converted
+	}
+	res, err := sub.Parse([]byte(link))
+	if err != nil || len(res.Nodes) != 1 {
+		return nil
+	}
+	n := res.Nodes[0]
+	return map[string]any{"type": n.Type, "server": n.Server, "port": float64(n.ServerPort)}
 }
 
 // DefaultGroups 返回默认节点组(含内置直连 / 拒绝),由核心补全字段。
