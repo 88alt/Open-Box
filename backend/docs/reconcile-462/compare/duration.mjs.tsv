@@ -1,0 +1,9 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+duration.mjs	2	export	parseDuration	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	3	branch	数字输入	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	4	default	text	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	5	branch	空串	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	6	branch	纯数字字符串	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	9	branch	matchAll	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	12	branch	单位换算	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	
+duration.mjs	14	default	兜底返回	一致	core/internal/groups/match.go:84-120	ms/单位组合与 462 相同	match_vectors_test TestParseDurationVectors	行为测试	

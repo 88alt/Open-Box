@@ -3156,14 +3156,14 @@ dns.test.mjs	630	代理 DNS 备用上游并发竞速		未定位
 dns.test.mjs	663	buildDnsWithResolvers 的 ruleOwners		未定位
 dns.test.mjs	684	applyProxyUpstreamRoutes 写 detour		未定位
 dns.test.mjs	703	isProxyResolverTag 识别规则		未定位
-duration.mjs	2	parseDuration		未定位
-duration.mjs	3	数字输入		未定位
-duration.mjs	4	text	backend/internal/contentfilter/analyze.go:163	已定位
-duration.mjs	5	空串		未定位
-duration.mjs	6	纯数字字符串		未定位
-duration.mjs	9	matchAll		未定位
-duration.mjs	12	单位换算		未定位
-duration.mjs	14	兜底返回		未定位
+duration.mjs	2	parseDuration	core/internal/groups/match.go:84-120	一致
+duration.mjs	3	数字输入	core/internal/groups/match.go:84-120	一致
+duration.mjs	4	text	core/internal/groups/match.go:84-120	一致
+duration.mjs	5	空串	core/internal/groups/match.go:84-120	一致
+duration.mjs	6	纯数字字符串	core/internal/groups/match.go:84-120	一致
+duration.mjs	9	matchAll	core/internal/groups/match.go:84-120	一致
+duration.mjs	12	单位换算	core/internal/groups/match.go:84-120	一致
+duration.mjs	14	兜底返回	core/internal/groups/match.go:84-120	一致
 emit-endpoint.mjs	3	withPrefix		未定位
 emit-endpoint.mjs	5	空或已带前缀		未定位
 emit-endpoint.mjs	6	按地址族补前缀		未定位

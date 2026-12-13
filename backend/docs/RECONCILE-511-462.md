@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3159,14 +3159,14 @@
 | 3155 | `dns.test.mjs:663` | test | buildDnsWithResolvers 的 ruleOwners — custom/policy 分段覆盖全部规则、无缝隙、可定位直连解析器 |  |  | 未核对 |  |  |  |
 | 3156 | `dns.test.mjs:684` | test | applyProxyUpstreamRoutes 写 detour — 站点集/兜底写 selectors、直连不写 detour、拒绝写内置拒绝、判断失败保持兜底 |  |  | 未核对 |  |  |  |
 | 3157 | `dns.test.mjs:703` | test | isProxyResolverTag 识别规则 — dns-proxy/dns-policy-N/dns-custom-N/dns-client-N 为真，direct/fakeip/local/rewrite 为假 |  |  | 未核对 |  |  |  |
-| 3158 | `duration.mjs:2` | export | parseDuration — 解析 sing-box 时长写法，返回毫秒，解析不出返回 0 |  |  | 未核对 |  |  |  |
-| 3159 | `duration.mjs:3` | branch | 数字输入 — 有限数字按秒乘 1000 返回 |  |  | 未核对 |  |  |  |
-| 3160 | `duration.mjs:4` | default | text — String(raw//'').trim() |  |  | 未核对 |  |  |  |
-| 3161 | `duration.mjs:5` | branch | 空串 — 返回 0 |  |  | 未核对 |  |  |  |
-| 3162 | `duration.mjs:6` | branch | 纯数字字符串 — 按秒乘 1000 |  |  | 未核对 |  |  |  |
-| 3163 | `duration.mjs:9` | branch | matchAll — 匹配 (数字)(ms/h/m/s) 组合 |  |  | 未核对 |  |  |  |
-| 3164 | `duration.mjs:12` | branch | 单位换算 — h*3600000、m*60000、s*1000、其余（ms）原值 |  |  | 未核对 |  |  |  |
-| 3165 | `duration.mjs:14` | default | 兜底返回 — 没有匹配到任何单位时返回 0 |  |  | 未核对 |  |  |  |
+| 3158 | `duration.mjs:2` | export | parseDuration — 解析 sing-box 时长写法，返回毫秒，解析不出返回 0 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3159 | `duration.mjs:3` | branch | 数字输入 — 有限数字按秒乘 1000 返回 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3160 | `duration.mjs:4` | default | text — String(raw//'').trim() | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3161 | `duration.mjs:5` | branch | 空串 — 返回 0 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3162 | `duration.mjs:6` | branch | 纯数字字符串 — 按秒乘 1000 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3163 | `duration.mjs:9` | branch | matchAll — 匹配 (数字)(ms/h/m/s) 组合 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3164 | `duration.mjs:12` | branch | 单位换算 — h*3600000、m*60000、s*1000、其余（ms）原值 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
+| 3165 | `duration.mjs:14` | default | 兜底返回 — 没有匹配到任何单位时返回 0 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
 | 3166 | `emit-endpoint.mjs:3` | function | withPrefix — 给裸 IP 补 /32 或 /128 前缀 |  |  | 未核对 |  |  |  |
 | 3167 | `emit-endpoint.mjs:5` | branch | 空或已带前缀 — 空串或含 / 原样返回 |  |  | 未核对 |  |  |  |
 | 3168 | `emit-endpoint.mjs:6` | branch | 按地址族补前缀 — 含冒号补 /128，否则 /32 |  |  | 未核对 |  |  |  |
