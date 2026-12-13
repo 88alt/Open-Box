@@ -1,39 +1,39 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
-| 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
-| 2 | `anytls.test.mjs:2` | import | test — 从 node:test 导入 test |  |  | 未核对 |  |  |  |
-| 3 | `anytls.test.mjs:3` | import | parseShareLink — 从 ./sharelink.mjs 导入分享链接解析 |  |  | 未核对 |  |  |  |
-| 4 | `anytls.test.mjs:4` | import | parseClashProxies — 从 ./clash.mjs 导入 Clash YAML 节点解析 |  |  | 未核对 |  |  |  |
-| 5 | `anytls.test.mjs:5` | import | parseSingboxOutbounds — 从 ./singbox-in.mjs 导入 sing-box JSON 出站解析 |  |  | 未核对 |  |  |  |
-| 6 | `anytls.test.mjs:6` | import | parseSubscription — 从 ./subscription.mjs 导入订阅解析 |  |  | 未核对 |  |  |  |
-| 7 | `anytls.test.mjs:7` | import | emitOutbound — 从 ./emit-outbound.mjs 导入出站生成 |  |  | 未核对 |  |  |  |
-| 8 | `anytls.test.mjs:12` | constant | SHARELINK — 测试样本:anytls:// 分享链接(insecure=1、sni=buylite.music.apple.com、端口 23130) |  |  | 未核对 |  |  |  |
-| 9 | `anytls.test.mjs:15` | constant | CLASH_YAML — 测试样本:Clash YAML,type anytls + skip-cert-verify + client-fingerprint |  |  | 未核对 |  |  |  |
-| 10 | `anytls.test.mjs:28` | constant | SINGBOX_JSON — 测试样本:sing-box JSON,anytls 出站带 tls.utls |  |  | 未核对 |  |  |  |
-| 11 | `anytls.test.mjs:47` | test | 分享链接:anytls:// 能解析出节点,且带上 sni 与 insecure — parseShareLink(SHARELINK) 断言 type/server/port/password/tls.enabled/server_name/insecure |  |  | 未核对 |  |  |  |
-| 12 | `anytls.test.mjs:48` | command | parseShareLink(SHARELINK) — 调用被测解析函数 |  |  | 未核对 |  |  |  |
-| 13 | `anytls.test.mjs:49` | branch | assert.ok(node) — anytls 链接不得返回 null |  |  | 未核对 |  |  |  |
-| 14 | `anytls.test.mjs:56` | branch | assert tls.enabled — anytls 强制 TLS,tls.enabled 必须为 true |  |  | 未核对 |  |  |  |
-| 15 | `anytls.test.mjs:57` | branch | assert tls.server_name — 必须采集 sni |  |  | 未核对 |  |  |  |
-| 16 | `anytls.test.mjs:58` | branch | assert tls.insecure — 必须采集 insecure |  |  | 未核对 |  |  |  |
-| 17 | `anytls.test.mjs:61` | test | Clash:type: anytls 能解析,skip-cert-verify / client-fingerprint 都带过去 — parseClashProxies(CLASH_YAML) 断言 skipped 0、1 个节点、tls / utls 字段 |  |  | 未核对 |  |  |  |
-| 18 | `anytls.test.mjs:62` | command | parseClashProxies(CLASH_YAML) — 调用 Clash 解析 |  |  | 未核对 |  |  |  |
-| 19 | `anytls.test.mjs:63` | branch | assert skipped.length === 0 — anytls 不应被跳过 |  |  | 未核对 |  |  |  |
-| 20 | `anytls.test.mjs:68` | branch | assert utls — utls { enabled:true, fingerprint:'chrome' } |  |  | 未核对 |  |  |  |
-| 21 | `anytls.test.mjs:71` | test | sing-box JSON:anytls outbound 不再被当成不支持的类型跳过 — parseSingboxOutbounds(SINGBOX_JSON) 断言 skipped 0、1 个 anytls 节点 |  |  | 未核对 |  |  |  |
-| 22 | `anytls.test.mjs:72` | command | parseSingboxOutbounds(SINGBOX_JSON) — 调用 sing-box JSON 解析 |  |  | 未核对 |  |  |  |
-| 23 | `anytls.test.mjs:73` | branch | assert skipped.length === 0 — anytls 类型应被支持 |  |  | 未核对 |  |  |  |
-| 24 | `anytls.test.mjs:78` | test | 整段 base64 的 anytls 分享链接订阅能被识别（不再是 unknown） — parseSubscription(base64(SHARELINK)) 断言 format sharelink 与节点类型 |  |  | 未核对 |  |  |  |
-| 25 | `anytls.test.mjs:79` | command | parseSubscription(buffer→base64) — 把 SHARELINK 转 base64 后交给订阅解析 |  |  | 未核对 |  |  |  |
-| 26 | `anytls.test.mjs:80` | branch | assert format === 'sharelink' — 订阅格式识别为分享链接 |  |  | 未核对 |  |  |  |
-| 27 | `anytls.test.mjs:85` | test | 生成的 anytls 出站形状与 sing-box 1.13.14 一致 — emitOutbound(parseShareLink(...)) 断言 type/tag/server/port/password/tls |  |  | 未核对 |  |  |  |
-| 28 | `anytls.test.mjs:86` | command | parseShareLink(SHARELINK) — 先解析出节点 |  |  | 未核对 |  |  |  |
-| 29 | `anytls.test.mjs:87` | command | emitOutbound({...node, tag:'anytls-out'}) — 生成出站对象 |  |  | 未核对 |  |  |  |
-| 30 | `anytls.test.mjs:88` | branch | assert out.type === 'anytls' — 出站类型保持 anytls |  |  | 未核对 |  |  |  |
-| 31 | `anytls.test.mjs:93` | branch | assert out.tls.enabled — 出站必须带 tls 且启用 |  |  | 未核对 |  |  |  |
-| 32 | `anytls.test.mjs:94` | branch | assert out.tls.server_name — 出站 tls.server_name 保持 sni |  |  | 未核对 |  |  |  |
+| 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 2 | `anytls.test.mjs:2` | import | test — 从 node:test 导入 test | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 3 | `anytls.test.mjs:3` | import | parseShareLink — 从 ./sharelink.mjs 导入分享链接解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4 | `anytls.test.mjs:4` | import | parseClashProxies — 从 ./clash.mjs 导入 Clash YAML 节点解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5 | `anytls.test.mjs:5` | import | parseSingboxOutbounds — 从 ./singbox-in.mjs 导入 sing-box JSON 出站解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 6 | `anytls.test.mjs:6` | import | parseSubscription — 从 ./subscription.mjs 导入订阅解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 7 | `anytls.test.mjs:7` | import | emitOutbound — 从 ./emit-outbound.mjs 导入出站生成 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 8 | `anytls.test.mjs:12` | constant | SHARELINK — 测试样本:anytls:// 分享链接(insecure=1、sni=buylite.music.apple.com、端口 23130) | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 9 | `anytls.test.mjs:15` | constant | CLASH_YAML — 测试样本:Clash YAML,type anytls + skip-cert-verify + client-fingerprint | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 10 | `anytls.test.mjs:28` | constant | SINGBOX_JSON — 测试样本:sing-box JSON,anytls 出站带 tls.utls | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 11 | `anytls.test.mjs:47` | test | 分享链接:anytls:// 能解析出节点,且带上 sni 与 insecure — parseShareLink(SHARELINK) 断言 type/server/port/password/tls.enabled/server_name/insecure | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 12 | `anytls.test.mjs:48` | command | parseShareLink(SHARELINK) — 调用被测解析函数 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 13 | `anytls.test.mjs:49` | branch | assert.ok(node) — anytls 链接不得返回 null | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 14 | `anytls.test.mjs:56` | branch | assert tls.enabled — anytls 强制 TLS,tls.enabled 必须为 true | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 15 | `anytls.test.mjs:57` | branch | assert tls.server_name — 必须采集 sni | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 16 | `anytls.test.mjs:58` | branch | assert tls.insecure — 必须采集 insecure | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 17 | `anytls.test.mjs:61` | test | Clash:type: anytls 能解析,skip-cert-verify / client-fingerprint 都带过去 — parseClashProxies(CLASH_YAML) 断言 skipped 0、1 个节点、tls / utls 字段 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 18 | `anytls.test.mjs:62` | command | parseClashProxies(CLASH_YAML) — 调用 Clash 解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 19 | `anytls.test.mjs:63` | branch | assert skipped.length === 0 — anytls 不应被跳过 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 20 | `anytls.test.mjs:68` | branch | assert utls — utls { enabled:true, fingerprint:'chrome' } | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 21 | `anytls.test.mjs:71` | test | sing-box JSON:anytls outbound 不再被当成不支持的类型跳过 — parseSingboxOutbounds(SINGBOX_JSON) 断言 skipped 0、1 个 anytls 节点 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 22 | `anytls.test.mjs:72` | command | parseSingboxOutbounds(SINGBOX_JSON) — 调用 sing-box JSON 解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 23 | `anytls.test.mjs:73` | branch | assert skipped.length === 0 — anytls 类型应被支持 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 24 | `anytls.test.mjs:78` | test | 整段 base64 的 anytls 分享链接订阅能被识别（不再是 unknown） — parseSubscription(base64(SHARELINK)) 断言 format sharelink 与节点类型 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 25 | `anytls.test.mjs:79` | command | parseSubscription(buffer→base64) — 把 SHARELINK 转 base64 后交给订阅解析 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 26 | `anytls.test.mjs:80` | branch | assert format === 'sharelink' — 订阅格式识别为分享链接 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 27 | `anytls.test.mjs:85` | test | 生成的 anytls 出站形状与 sing-box 1.13.14 一致 — emitOutbound(parseShareLink(...)) 断言 type/tag/server/port/password/tls | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 28 | `anytls.test.mjs:86` | command | parseShareLink(SHARELINK) — 先解析出节点 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 29 | `anytls.test.mjs:87` | command | emitOutbound({...node, tag:'anytls-out'}) — 生成出站对象 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 30 | `anytls.test.mjs:88` | branch | assert out.type === 'anytls' — 出站类型保持 anytls | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 31 | `anytls.test.mjs:93` | branch | assert out.tls.enabled — 出站必须带 tls 且启用 | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 32 | `anytls.test.mjs:94` | branch | assert out.tls.server_name — 出站 tls.server_name 保持 sni | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 33 | `chain-proxy.mjs:12` | import | parseSubscription — 从 ./subscription.mjs 导入订阅 / 节点内容解析 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
 | 34 | `chain-proxy.mjs:13` | import | parseHttpProxyLink — 从 ./sharelink.mjs 导入 HTTP 代理链接解析 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
 | 35 | `chain-proxy.mjs:14` | import | emitUserGroups,builtinTags — 从 ./user-groups.mjs 导入节点组生成与内置 tag 提取(用于环检测) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |

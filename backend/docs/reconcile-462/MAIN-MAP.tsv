@@ -1,36 +1,36 @@
 file	line	symbol	main_location	status
-anytls.test.mjs	1	assert		未定位
-anytls.test.mjs	2	test		未定位
-anytls.test.mjs	3	parseShareLink		未定位
-anytls.test.mjs	4	parseClashProxies		未定位
-anytls.test.mjs	5	parseSingboxOutbounds		未定位
-anytls.test.mjs	6	parseSubscription		未定位
-anytls.test.mjs	7	emitOutbound		未定位
-anytls.test.mjs	12	SHARELINK		未定位
-anytls.test.mjs	15	CLASH_YAML		未定位
-anytls.test.mjs	28	SINGBOX_JSON		未定位
-anytls.test.mjs	47	分享链接:anytls:// 能解析出节点,且带上 sni 与 insecure		未定位
-anytls.test.mjs	48	parseShareLink(SHARELINK)		未定位
-anytls.test.mjs	49	assert.ok(node)		未定位
-anytls.test.mjs	56	assert tls.enabled		未定位
-anytls.test.mjs	57	assert tls.server_name		未定位
-anytls.test.mjs	58	assert tls.insecure		未定位
-anytls.test.mjs	61	Clash:type: anytls 能解析,skip-cert-verify / client-fingerprint 都带过去		未定位
-anytls.test.mjs	62	parseClashProxies(CLASH_YAML)		未定位
-anytls.test.mjs	63	assert skipped.length === 0		未定位
-anytls.test.mjs	68	assert utls		未定位
-anytls.test.mjs	71	sing-box JSON:anytls outbound 不再被当成不支持的类型跳过		未定位
-anytls.test.mjs	72	parseSingboxOutbounds(SINGBOX_JSON)		未定位
-anytls.test.mjs	73	assert skipped.length === 0		未定位
-anytls.test.mjs	78	整段 base64 的 anytls 分享链接订阅能被识别（不再是 unknown）		未定位
-anytls.test.mjs	79	parseSubscription(buffer→base64)		未定位
-anytls.test.mjs	80	assert format === 'sharelink'		未定位
-anytls.test.mjs	85	生成的 anytls 出站形状与 sing-box 1.13.14 一致		未定位
-anytls.test.mjs	86	parseShareLink(SHARELINK)		未定位
-anytls.test.mjs	87	emitOutbound({...node, tag:'anytls-out'})		未定位
-anytls.test.mjs	88	assert out.type === 'anytls'		未定位
-anytls.test.mjs	93	assert out.tls.enabled		未定位
-anytls.test.mjs	94	assert out.tls.server_name		未定位
+anytls.test.mjs	1	assert	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	2	test	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	3	parseShareLink	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	4	parseClashProxies	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	5	parseSingboxOutbounds	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	6	parseSubscription	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	7	emitOutbound	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	12	SHARELINK	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	15	CLASH_YAML	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	28	SINGBOX_JSON	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	47	分享链接:anytls:// 能解析出节点,且带上 sni 与 insecure	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	48	parseShareLink(SHARELINK)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	49	assert.ok(node)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	56	assert tls.enabled	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	57	assert tls.server_name	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	58	assert tls.insecure	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	61	Clash:type: anytls 能解析,skip-cert-verify / client-fingerprint 都带过去	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	62	parseClashProxies(CLASH_YAML)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	63	assert skipped.length === 0	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	68	assert utls	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	71	sing-box JSON:anytls outbound 不再被当成不支持的类型跳过	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	72	parseSingboxOutbounds(SINGBOX_JSON)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	73	assert skipped.length === 0	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	78	整段 base64 的 anytls 分享链接订阅能被识别（不再是 unknown）	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	79	parseSubscription(buffer→base64)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	80	assert format === 'sharelink'	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	85	生成的 anytls 出站形状与 sing-box 1.13.14 一致	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	86	parseShareLink(SHARELINK)	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	87	emitOutbound({...node, tag:'anytls-out'})	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	88	assert out.type === 'anytls'	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	93	assert out.tls.enabled	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
+anytls.test.mjs	94	assert out.tls.server_name	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
 chain-proxy.mjs	12	parseSubscription	Node 侧未移植	未核对
 chain-proxy.mjs	13	parseHttpProxyLink	Node 侧未移植	未核对
 chain-proxy.mjs	14	emitUserGroups,builtinTags	Node 侧未移植	未核对
