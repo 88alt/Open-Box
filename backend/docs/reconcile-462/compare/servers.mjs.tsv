@@ -1,0 +1,32 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+servers.mjs	1	field	profile.servers	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	5	constant	入站 tag 规则	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	11	import	panelPort	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	13	export	SERVER_PROTOCOLS	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	14	export	SS_METHODS	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	15	export	TLS_SERVER_NAME	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	18	export	RESERVED_PORTS	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	20	export	serverTag	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	22	export	serverNeedsTls	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	25	export	serverFirewallProto	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	26	branch	shadowsocks	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	27	branch	vless || mixed	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	28	default	其他协议	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	32	export	serverWanExposed	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	34	export	enabledServers	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	36	export	buildServerInbounds	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	37	function	tls	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	39	field	base	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	40	branch	switch (s.protocol)	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	41	branch	case 'shadowsocks'	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	43	branch	case 'vless'	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	45	branch	s.tls === true	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	48	branch	case 'tuic'	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	52	default	congestion_control	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	55	branch	case 'hysteria2'	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	57	branch	s.obfs	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	60	branch	case 'mixed'	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	63	branch	s.username	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	66	default	default	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	69	default	filter(Boolean)	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	
+servers.mjs	72	export	configNeedsTlsKeypair	一致	backend/internal/shareservers；shareservers 测试	服务器形状/端口/凭据校验期望相同	shareservers 测试	行为测试	

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、share-regions 116、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、share-regions 116、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4113,37 +4113,37 @@
 | 4109 | `server-info.test.mjs:5` | test | 默认名称就是「Open-Box」不带版本号 — DEFAULT_SERVER_NAME === 'Open-Box'（用户 2026-10-06） |  |  | 未核对 |  |  |  |
 | 4110 | `server-info.test.mjs:9` | test | 发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引 — serverInfo undefined 时全默认且 regionAuto true；name trim 为 家里、region CN 且 regionSvg 来自索引、regionAuto true；icon brand:x 取索引 SVG 覆盖保存值、自选 HK 时 regionAuto false；索引取不到时回落保存的 iconSvg |  |  | 未核对 |  |  |  |
 | 4111 | `server-info.test.mjs:24` | test | 存之前去首尾空白，图标 SVG 原样，未给字段不带 — name ' a ' -> 'a'；iconSvg 原样保留空格；缺失 icon 字段不出现 |  |  | 未核对 |  |  |  |
-| 4112 | `servers.mjs:1` | field | profile.servers — 注释：共享网络入站存于档案 profile.servers，转为 sing-box 入站 |  |  | 未核对 |  |  |  |
-| 4113 | `servers.mjs:5` | constant | 入站 tag 规则 — tag 固定 share-<id>，与 tun-in/panel-in/dns-in 不撞 |  |  | 未核对 |  |  |  |
-| 4114 | `servers.mjs:11` | import | panelPort — 从 ../system/panel-port.mjs 导入面板实际监听端口 |  |  | 未核对 |  |  |  |
-| 4115 | `servers.mjs:13` | export | SERVER_PROTOCOLS — 导出常量协议白名单 ['shadowsocks','vless','tuic','hysteria2','mixed'] |  |  | 未核对 |  |  |  |
-| 4116 | `servers.mjs:14` | export | SS_METHODS — 导出常量 SS 加密方法 ['aes-256-gcm','aes-128-gcm','chacha20-ietf-poly1305','2022-blake3-aes-256-gcm'] |  |  | 未核对 |  |  |  |
-| 4117 | `servers.mjs:15` | export | TLS_SERVER_NAME — 导出常量自签证书服务器名 'open-box.local' |  |  | 未核对 |  |  |  |
-| 4118 | `servers.mjs:18` | export | RESERVED_PORTS — 导出常量保留端口集合 {panelPort(),9095,7853,7891,53,22,80,443} |  |  | 未核对 |  |  |  |
-| 4119 | `servers.mjs:20` | export | serverTag — 导出箭头函数：入站 tag = share-<id> |  |  | 未核对 |  |  |  |
-| 4120 | `servers.mjs:22` | export | serverNeedsTls — 导出箭头函数：tuic/hysteria2 或 vless 且 tls===true 需要 TLS |  |  | 未核对 |  |  |  |
-| 4121 | `servers.mjs:25` | export | serverFirewallProto — 导出函数：防火墙放行协议 |  |  | 未核对 |  |  |  |
-| 4122 | `servers.mjs:26` | branch | shadowsocks — 返回 'tcp udp'（同时有 TCP/UDP） |  |  | 未核对 |  |  |  |
-| 4123 | `servers.mjs:27` | branch | vless // mixed — 返回 'tcp'（仅 TCP） |  |  | 未核对 |  |  |  |
-| 4124 | `servers.mjs:28` | default | 其他协议 — 返回 'udp'（TUIC/HY2 是 QUIC） |  |  | 未核对 |  |  |  |
-| 4125 | `servers.mjs:32` | export | serverWanExposed — 导出箭头函数：除 mixed 外都在 WAN 放行（mixed 仅局域网） |  |  | 未核对 |  |  |  |
-| 4126 | `servers.mjs:34` | export | enabledServers — 导出箭头函数：过滤非数组、空项与 enabled===false |  |  | 未核对 |  |  |  |
-| 4127 | `servers.mjs:36` | export | buildServerInbounds — 导出函数：把启用的服务器档案转成 sing-box 入站数组，入参 {certPath,keyPath} |  |  | 未核对 |  |  |  |
-| 4128 | `servers.mjs:37` | function | tls — 内部箭头函数：构造 {enabled:true,server_name,certificate_path,key_path} |  |  | 未核对 |  |  |  |
-| 4129 | `servers.mjs:39` | field | base — 公共字段 {tag: serverTag(s), listen:'::', listen_port: s.port} |  |  | 未核对 |  |  |  |
-| 4130 | `servers.mjs:40` | branch | switch (s.protocol) — 按协议分发入站模板 |  |  | 未核对 |  |  |  |
-| 4131 | `servers.mjs:41` | branch | case 'shadowsocks' — type shadowsocks + method/password |  |  | 未核对 |  |  |  |
-| 4132 | `servers.mjs:43` | branch | case 'vless' — type vless + users[{uuid}]，tls===true 时附加 tls |  |  | 未核对 |  |  |  |
-| 4133 | `servers.mjs:45` | branch | s.tls === true — VLESS 仅在显式开启时加 TLS 块 |  |  | 未核对 |  |  |  |
-| 4134 | `servers.mjs:48` | branch | case 'tuic' — type tuic + users[{uuid,password}] + congestion_control bbr + tls alpn h3 |  |  | 未核对 |  |  |  |
-| 4135 | `servers.mjs:52` | default | congestion_control — TUIC 固定拥塞控制 bbr |  |  | 未核对 |  |  |  |
-| 4136 | `servers.mjs:55` | branch | case 'hysteria2' — type hysteria2 + users[{password}] + tls alpn h3 |  |  | 未核对 |  |  |  |
-| 4137 | `servers.mjs:57` | branch | s.obfs — 填了 obfs 时附加 salamander 混淆 |  |  | 未核对 |  |  |  |
-| 4138 | `servers.mjs:60` | branch | case 'mixed' — type mixed（SOCKS5+HTTP 同端口） |  |  | 未核对 |  |  |  |
-| 4139 | `servers.mjs:63` | branch | s.username — 填用户名才加 users[{username,password}]，否则不认证 |  |  | 未核对 |  |  |  |
-| 4140 | `servers.mjs:66` | default | default — 未知协议返回 null，随后被 filter(Boolean) 丢弃 |  |  | 未核对 |  |  |  |
-| 4141 | `servers.mjs:69` | default | filter(Boolean) — 剔除未知协议产生的 null |  |  | 未核对 |  |  |  |
-| 4142 | `servers.mjs:72` | export | configNeedsTlsKeypair — 导出箭头函数：inbounds 中存在带 tls.certificate_path 的入站即需要自签证书 |  |  | 未核对 |  |  |  |
+| 4112 | `servers.mjs:1` | field | profile.servers — 注释：共享网络入站存于档案 profile.servers，转为 sing-box 入站 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4113 | `servers.mjs:5` | constant | 入站 tag 规则 — tag 固定 share-<id>，与 tun-in/panel-in/dns-in 不撞 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4114 | `servers.mjs:11` | import | panelPort — 从 ../system/panel-port.mjs 导入面板实际监听端口 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4115 | `servers.mjs:13` | export | SERVER_PROTOCOLS — 导出常量协议白名单 ['shadowsocks','vless','tuic','hysteria2','mixed'] | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4116 | `servers.mjs:14` | export | SS_METHODS — 导出常量 SS 加密方法 ['aes-256-gcm','aes-128-gcm','chacha20-ietf-poly1305','2022-blake3-aes-256-gcm'] | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4117 | `servers.mjs:15` | export | TLS_SERVER_NAME — 导出常量自签证书服务器名 'open-box.local' | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4118 | `servers.mjs:18` | export | RESERVED_PORTS — 导出常量保留端口集合 {panelPort(),9095,7853,7891,53,22,80,443} | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4119 | `servers.mjs:20` | export | serverTag — 导出箭头函数：入站 tag = share-<id> | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4120 | `servers.mjs:22` | export | serverNeedsTls — 导出箭头函数：tuic/hysteria2 或 vless 且 tls===true 需要 TLS | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4121 | `servers.mjs:25` | export | serverFirewallProto — 导出函数：防火墙放行协议 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4122 | `servers.mjs:26` | branch | shadowsocks — 返回 'tcp udp'（同时有 TCP/UDP） | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4123 | `servers.mjs:27` | branch | vless // mixed — 返回 'tcp'（仅 TCP） | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4124 | `servers.mjs:28` | default | 其他协议 — 返回 'udp'（TUIC/HY2 是 QUIC） | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4125 | `servers.mjs:32` | export | serverWanExposed — 导出箭头函数：除 mixed 外都在 WAN 放行（mixed 仅局域网） | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4126 | `servers.mjs:34` | export | enabledServers — 导出箭头函数：过滤非数组、空项与 enabled===false | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4127 | `servers.mjs:36` | export | buildServerInbounds — 导出函数：把启用的服务器档案转成 sing-box 入站数组，入参 {certPath,keyPath} | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4128 | `servers.mjs:37` | function | tls — 内部箭头函数：构造 {enabled:true,server_name,certificate_path,key_path} | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4129 | `servers.mjs:39` | field | base — 公共字段 {tag: serverTag(s), listen:'::', listen_port: s.port} | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4130 | `servers.mjs:40` | branch | switch (s.protocol) — 按协议分发入站模板 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4131 | `servers.mjs:41` | branch | case 'shadowsocks' — type shadowsocks + method/password | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4132 | `servers.mjs:43` | branch | case 'vless' — type vless + users[{uuid}]，tls===true 时附加 tls | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4133 | `servers.mjs:45` | branch | s.tls === true — VLESS 仅在显式开启时加 TLS 块 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4134 | `servers.mjs:48` | branch | case 'tuic' — type tuic + users[{uuid,password}] + congestion_control bbr + tls alpn h3 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4135 | `servers.mjs:52` | default | congestion_control — TUIC 固定拥塞控制 bbr | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4136 | `servers.mjs:55` | branch | case 'hysteria2' — type hysteria2 + users[{password}] + tls alpn h3 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4137 | `servers.mjs:57` | branch | s.obfs — 填了 obfs 时附加 salamander 混淆 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4138 | `servers.mjs:60` | branch | case 'mixed' — type mixed（SOCKS5+HTTP 同端口） | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4139 | `servers.mjs:63` | branch | s.username — 填用户名才加 users[{username,password}]，否则不认证 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4140 | `servers.mjs:66` | default | default — 未知协议返回 null，随后被 filter(Boolean) 丢弃 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4141 | `servers.mjs:69` | default | filter(Boolean) — 剔除未知协议产生的 null | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
+| 4142 | `servers.mjs:72` | export | configNeedsTlsKeypair — 导出箭头函数：inbounds 中存在带 tls.certificate_path 的入站即需要自签证书 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
 | 4143 | `servers.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 4144 | `servers.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 4145 | `servers.test.mjs:3` | import | buildServerInbounds, configNeedsTlsKeypair, serverFirewallProto, serverWanExposed — 从 ./servers.mjs 导入被测导出 |  |  | 未核对 |  |  |  |

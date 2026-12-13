@@ -4110,37 +4110,37 @@ server-info.test.mjs	3	DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView	
 server-info.test.mjs	5	默认名称就是「Open-Box」不带版本号		未定位
 server-info.test.mjs	9	发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引		未定位
 server-info.test.mjs	24	存之前去首尾空白，图标 SVG 原样，未给字段不带		未定位
-servers.mjs	1	profile.servers	backend/internal/diagnostics/diagnostics.go:218	已定位
-servers.mjs	5	入站 tag 规则		未定位
-servers.mjs	11	panelPort		未定位
-servers.mjs	13	SERVER_PROTOCOLS		未定位
-servers.mjs	14	SS_METHODS		未定位
-servers.mjs	15	TLS_SERVER_NAME		未定位
-servers.mjs	18	RESERVED_PORTS		未定位
-servers.mjs	20	serverTag		未定位
-servers.mjs	22	serverNeedsTls		未定位
-servers.mjs	25	serverFirewallProto	backend/internal/system/firewall.go:431	已定位
-servers.mjs	26	shadowsocks		未定位
-servers.mjs	27	vless || mixed		未定位
-servers.mjs	28	其他协议		未定位
-servers.mjs	32	serverWanExposed		未定位
-servers.mjs	34	enabledServers	backend/internal/mihomo/buildconfig.go:837	已定位
-servers.mjs	36	buildServerInbounds		未定位
-servers.mjs	37	tls		未定位
-servers.mjs	39	base	backend/internal/kernelgen/kernelgen.go:332	已定位
-servers.mjs	40	switch (s.protocol)		未定位
-servers.mjs	41	case 'shadowsocks'		未定位
-servers.mjs	43	case 'vless'		未定位
-servers.mjs	45	s.tls === true	backend/internal/contentfilter/analyze.go:57	已定位
-servers.mjs	48	case 'tuic'		未定位
-servers.mjs	52	congestion_control		未定位
-servers.mjs	55	case 'hysteria2'		未定位
-servers.mjs	57	s.obfs	backend/internal/contentfilter/analyze.go:57	已定位
-servers.mjs	60	case 'mixed'		未定位
-servers.mjs	63	s.username	backend/internal/contentfilter/analyze.go:57	已定位
-servers.mjs	66	default		未定位
-servers.mjs	69	filter(Boolean)		未定位
-servers.mjs	72	configNeedsTlsKeypair		未定位
+servers.mjs	1	profile.servers	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	5	入站 tag 规则	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	11	panelPort	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	13	SERVER_PROTOCOLS	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	14	SS_METHODS	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	15	TLS_SERVER_NAME	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	18	RESERVED_PORTS	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	20	serverTag	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	22	serverNeedsTls	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	25	serverFirewallProto	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	26	shadowsocks	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	27	vless || mixed	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	28	其他协议	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	32	serverWanExposed	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	34	enabledServers	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	36	buildServerInbounds	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	37	tls	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	39	base	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	40	switch (s.protocol)	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	41	case 'shadowsocks'	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	43	case 'vless'	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	45	s.tls === true	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	48	case 'tuic'	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	52	congestion_control	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	55	case 'hysteria2'	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	57	s.obfs	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	60	case 'mixed'	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	63	s.username	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	66	default	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	69	filter(Boolean)	backend/internal/shareservers；shareservers 测试	一致
+servers.mjs	72	configNeedsTlsKeypair	backend/internal/shareservers；shareservers 测试	一致
 servers.test.mjs	1	assert		未定位
 servers.test.mjs	2	test		未定位
 servers.test.mjs	3	buildServerInbounds, configNeedsTlsKeypair, serverFirewallProto, serverWanExposed		未定位
