@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,960 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,486/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,010 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,536/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -90,7 +90,7 @@
 - [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；UA 重试、超时/上限/跳转、文案与状态机差异已登记。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
 - [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记，24/24 已对账；14 条与 462 调度口径不同（main 严格校验+精确到点+内存退避），已登记待修。证据：`compare/subscription-schedule.mjs.tsv`；提交 7b01f09e。
 - [x] 462-079 `subscription-share-names.mjs`：154/154 行，108 条登记，108/108 已对账；main 分享未套订阅改名的缺口已登记。证据：`compare/subscription-share-names.mjs.tsv`；提交 7b01f09e。
-- [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记，50/50 已对账；main 无分享改名测试。证据：`compare/subscription-share-names.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记，22/22 已对账；1 条 total=0 差异已登记。证据：`compare/subscription-userinfo.mjs.tsv`；提交 7b01f09e。
 - [x] 462-082 `subscription-userinfo.test.mjs`：20/20 行，16 条登记，16/16 已对账。证据：`compare/subscription-userinfo.test.mjs.tsv` + ParseUserinfo 测试；提交 7b01f09e。
 - [x] 462-083 `subscription.mjs`：67/67 行，43 条登记，43/43 已对账。证据：`compare/subscription.mjs.tsv` + sub 解析测试；提交 7b01f09e。

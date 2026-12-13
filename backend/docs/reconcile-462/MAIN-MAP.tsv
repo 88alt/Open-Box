@@ -4697,56 +4697,56 @@ subscription-share-names.mjs	149	proxy['grpc-opts']	backend/internal/api/subshar
 subscription-share-names.mjs	150	proxy['http-opts']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
 subscription-share-names.mjs	152	fields.obfs?.type	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
 subscription-share-names.mjs	153	return proxy	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
-subscription-share-names.test.mjs	1	assert		未定位
-subscription-share-names.test.mjs	2	test		未定位
-subscription-share-names.test.mjs	3	YAML		未定位
-subscription-share-names.test.mjs	4	applySubscriptionShareNames		未定位
-subscription-share-names.test.mjs	5	parseSubscription		未定位
-subscription-share-names.test.mjs	6	resolveNodes		未定位
-subscription-share-names.test.mjs	8	link		未定位
-subscription-share-names.test.mjs	9	names	backend/cmd/openbox-backend/componentupdate.go:78	已定位
-subscription-share-names.test.mjs	11	shares use the same automatic names...		未定位
-subscription-share-names.test.mjs	12	content	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.test.mjs	13	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-subscription-share-names.test.mjs	17	resolveNodes		未定位
-subscription-share-names.test.mjs	18	expected		未定位
-subscription-share-names.test.mjs	20	assert.deepEqual(names(output), expected)		未定位
-subscription-share-names.test.mjs	21	assert 具体名称		未定位
-subscription-share-names.test.mjs	22	assert 连接部分不变		未定位
-subscription-share-names.test.mjs	25	unconfigured or disabled renaming preserves originals...		未定位
-subscription-share-names.test.mjs	26	content	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.test.mjs	27	for (const renameOptions of [undefined, null, { enabled: false }])		未定位
-subscription-share-names.test.mjs	28	assert.equal(..., content)		未定位
-subscription-share-names.test.mjs	30	output		未定位
-subscription-share-names.test.mjs	33	assert names(output)		未定位
-subscription-share-names.test.mjs	36	existing nodes use their final panel names...		未定位
-subscription-share-names.test.mjs	37	content	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.test.mjs	39	saved	backend/internal/kernelswitch/switch.go:304	已定位
-subscription-share-names.test.mjs	44	assert names(...)		未定位
-subscription-share-names.test.mjs	48	other shared entries follow rename rules...		未定位
-subscription-share-names.test.mjs	49	content	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.test.mjs	50	applySubscriptionShareNames		未定位
-subscription-share-names.test.mjs	53	assert names(output)		未定位
-subscription-share-names.test.mjs	56	VMess updates the base64 JSON ps...		未定位
-subscription-share-names.test.mjs	57	config	backend/internal/diagnostics/diagnostics.go:190	已定位
-subscription-share-names.test.mjs	58	content	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.test.mjs	59	output		未定位
-subscription-share-names.test.mjs	60	assert 解码结果		未定位
-subscription-share-names.test.mjs	63	Clash names and group, dialer and rule references...		未定位
-subscription-share-names.test.mjs	64	proxy		未定位
-subscription-share-names.test.mjs	65	doc		未定位
-subscription-share-names.test.mjs	67	output		未定位
-subscription-share-names.test.mjs	68	assert output.proxies		未定位
-subscription-share-names.test.mjs	69	assert proxy-groups[0].proxies		未定位
-subscription-share-names.test.mjs	70	assert output.rules		未定位
-subscription-share-names.test.mjs	73	sing-box node tags, selector defaults, detours...		未定位
-subscription-share-names.test.mjs	74	proxy		未定位
-subscription-share-names.test.mjs	75	doc		未定位
-subscription-share-names.test.mjs	77	output		未定位
-subscription-share-names.test.mjs	78	assert outbounds[0]		未定位
-subscription-share-names.test.mjs	79	assert outbounds[1]		未定位
-subscription-share-names.test.mjs	80	assert detour		未定位
-subscription-share-names.test.mjs	81	assert route.rules[0].outbound		未定位
+subscription-share-names.test.mjs	1	assert	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	2	test	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	3	YAML	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	4	applySubscriptionShareNames	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	5	parseSubscription	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	6	resolveNodes	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	8	link	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	9	names	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	11	shares use the same automatic names...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	12	content	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	13	sub	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	17	resolveNodes	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	18	expected	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	20	assert.deepEqual(names(output), expected)	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	21	assert 具体名称	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	22	assert 连接部分不变	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	25	unconfigured or disabled renaming preserves originals...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	26	content	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	27	for (const renameOptions of [undefined, null, { enabled: false }])	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	28	assert.equal(..., content)	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	30	output	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	33	assert names(output)	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	36	existing nodes use their final panel names...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	37	content	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	39	saved	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	44	assert names(...)	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	48	other shared entries follow rename rules...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	49	content	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	50	applySubscriptionShareNames	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	53	assert names(output)	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	56	VMess updates the base64 JSON ps...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	57	config	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	58	content	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	59	output	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	60	assert 解码结果	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	63	Clash names and group, dialer and rule references...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	64	proxy	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	65	doc	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	67	output	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	68	assert output.proxies	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	69	assert proxy-groups[0].proxies	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	70	assert output.rules	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	73	sing-box node tags, selector defaults, detours...	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	74	proxy	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	75	doc	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	77	output	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	78	assert outbounds[0]	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	79	assert outbounds[1]	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	80	assert detour	backend/internal/api/subshares	缺失（main 无分享改名测试）
+subscription-share-names.test.mjs	81	assert route.rules[0].outbound	backend/internal/api/subshares	缺失（main 无分享改名测试）
 subscription-userinfo.mjs	5	FIELDS	backend/internal/sub/fetch.go:49-55 Usage	一致
 subscription-userinfo.mjs	7	parseSubscriptionUserinfo	fetch.go:151 ParseUserinfo	一致
 subscription-userinfo.mjs	8	text	fetch.go:152 参数为 string	一致
