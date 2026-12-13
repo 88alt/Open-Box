@@ -368,13 +368,13 @@ dns-filter.mjs	55	autoUpdate 类型	backend/internal/dnsfilter/settings.go:78-10
 dns-filter.mjs	57	autoUpdate.enabled	backend/internal/dnsfilter/settings.go:78-105	一致
 dns-filter.mjs	58	autoUpdate.days	backend/internal/dnsfilter/settings.go:78-105	一致
 dns-filter.mjs	59	autoUpdate.hour	backend/internal/dnsfilter/settings.go:78-105	一致
-dns-filter.mjs	61	lists	backend/internal/dnsfilter/settings.go:89	未核对
+dns-filter.mjs	61	lists	backend/internal/dnsfilter/validate.go	差异（main 未限制名单/放行上限）
 dns-filter.mjs	63	lists 循环	backend/internal/dnsfilter/settings.go:90-120	一致
 dns-filter.mjs	64	id 校验	backend/internal/dnsfilter/settings.go:90-120	一致
 dns-filter.mjs	66	name 校验	backend/internal/dnsfilter/settings.go:90-120	一致
 dns-filter.mjs	67	enabled 校验	backend/internal/dnsfilter/settings.go:90-120	一致
 dns-filter.mjs	69	url 校验	backend/internal/dnsfilter/settings.go:90-120	一致
-dns-filter.mjs	73	allowDomains	backend/internal/dnsfilter/settings.go:102	未核对
+dns-filter.mjs	73	allowDomains	backend/internal/dnsfilter/validate.go	差异（main 未限制名单/放行上限）
 dns-filter.mjs	74	allowDomains 逐条	backend/internal/dnsfilter/settings.go:103-115	一致
 dns-filter.mjs	75	validateDnsFilter 通过	backend/internal/dnsfilter/settings.go:103-115	一致
 dns-filter.mjs	78	and	backend/internal/dnsfilter/parse.go:86-275	一致
@@ -419,21 +419,21 @@ dns-filter.mjs	160	分组循环	backend/internal/dnsfilter/parse.go:86-275	一�
 dns-filter.mjs	161	match 去重	backend/internal/dnsfilter/parse.go:86-275	一致
 dns-filter.mjs	162	rules[kind].push	backend/internal/dnsfilter/parse.go:86-275	一致
 dns-filter.mjs	164	parseDnsFilter 返回	backend/internal/dnsfilter/parse.go:86-275	一致
-dns-filter.mjs	171	DNS_FILTER_SET_ENTRIES	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	172	DOMAIN_FIELDS	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	173	matchEntries	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	174	chunkRules	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	177	push	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	178	push 换份	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	182	rules 循环	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	183	logical	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	187	单条不超限	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	189	单条超限	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	191	room	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	192	take	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	195	push(and(...))	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	199	chunkRules 返回	backend/internal/dnsfilter/parse.go:43；无 chunkRules	未核对
-dns-filter.mjs	202	ruleHasRegex	core/internal/dnsfilter/dnsfilter.go:53-110	未核对
+dns-filter.mjs	171	DNS_FILTER_SET_ENTRIES	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	172	DOMAIN_FIELDS	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	173	matchEntries	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	174	chunkRules	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	177	push	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	178	push 换份	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	182	rules 循环	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	183	logical	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	187	单条不超限	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	189	单条超限	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	191	room	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	192	take	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	195	push(and(...))	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	199	chunkRules 返回	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
+dns-filter.mjs	202	ruleHasRegex	backend/internal/dnsfilter/artifact.go；match.go	缺失（main 无 25000 分块/正则导出）
 dns-filter.mjs	204	buildFilterConfig	core/internal/dnsfilter/dnsfilter.go:53-110	一致
 dns-filter.mjs	205	buildFilterConfig 未启用	core/internal/dnsfilter/dnsfilter.go:53-110	一致
 dns-filter.mjs	206	artifact key 校验	core/internal/dnsfilter/dnsfilter.go:53-110	一致
