@@ -1,0 +1,47 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+cidr.test.mjs	3	import	assert	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	4	import	test	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	5	import	* as reference	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	6	import	cidrContains, cidrsOverlap, parseCidr, subtractCidrs	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	8	function	rng(seed)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	9	field	seed	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	10	default	return	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	12	function	int(rand,n)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	14	function	randomV4(rand)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	15	field	ip	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	16	default	return	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	18	function	randomV6(rand)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	19	constant	groups	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	20	constant	text	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	21	constant	r	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	22	branch	if (r < 0.3)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	24	constant	start	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	25	constant	len	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	26	field	text	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	27	branch	else if (r < 0.4)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	28	field	text	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	30	default	return	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	32	constant	junk	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	33	function	sample(rand)	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	35	test	解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	36	constant	rand	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	37	branch	for junk + 5000 samples	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	38	test	assert parseCidr parity	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	39	test	assert canonical form parity	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	43	test	重叠、包含:和 BigInt 写法一样	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	44	constant	rand	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	45	branch	for i < 5000	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	46	constant	v6	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	47	constant	a	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	48	constant	b	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	49	test	assert cidrsOverlap parity	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	50	test	assert cidrContains parity	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	54	test	减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	55	constant	rand	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	57	test	assert concrete subtract	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	61	branch	for i < 400	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	62	constant	v6	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	63	function	pick	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	65	constant	bases	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	66	constant	holes	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	
+cidr.test.mjs	67	test	assert subtract parity	一致	core/internal/ipx/ipx_test.go	CIDR 解析/重叠/包含/差集期望相同	ipx 测试	行为测试	

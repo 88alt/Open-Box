@@ -1817,52 +1817,52 @@ cidr.mjs	125	walk lower half	core/internal/ipx/ipx.go:270-330	一致
 cidr.mjs	126	walk upper half	core/internal/ipx/ipx.go:270-330	一致
 cidr.mjs	128	for (const b of bases)	core/internal/ipx/ipx.go:270-330	一致
 cidr.mjs	129	return	core/internal/ipx/ipx.go:270-330	一致
-cidr.test.mjs	3	assert		未定位
-cidr.test.mjs	4	test		未定位
-cidr.test.mjs	5	* as reference		未定位
-cidr.test.mjs	6	cidrContains, cidrsOverlap, parseCidr, subtractCidrs		未定位
-cidr.test.mjs	8	rng(seed)		未定位
-cidr.test.mjs	9	seed		未定位
-cidr.test.mjs	10	return		未定位
-cidr.test.mjs	12	int(rand,n)		未定位
-cidr.test.mjs	14	randomV4(rand)		未定位
-cidr.test.mjs	15	ip	backend/internal/contentfilter/sourcefetch.go:78	已定位
-cidr.test.mjs	16	return		未定位
-cidr.test.mjs	18	randomV6(rand)		未定位
-cidr.test.mjs	19	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-cidr.test.mjs	20	text	backend/internal/contentfilter/analyze.go:163	已定位
-cidr.test.mjs	21	r	backend/internal/clientapp/clientapp.go:210	已定位
-cidr.test.mjs	22	if (r < 0.3)		未定位
-cidr.test.mjs	24	start	backend/internal/contentfilter/rules_qx.go:111	已定位
-cidr.test.mjs	25	len		未定位
-cidr.test.mjs	26	text	backend/internal/contentfilter/analyze.go:163	已定位
-cidr.test.mjs	27	else if (r < 0.4)		未定位
-cidr.test.mjs	28	text	backend/internal/contentfilter/analyze.go:163	已定位
-cidr.test.mjs	30	return		未定位
-cidr.test.mjs	32	junk		未定位
-cidr.test.mjs	33	sample(rand)		未定位
-cidr.test.mjs	35	解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样		未定位
-cidr.test.mjs	36	rand		未定位
-cidr.test.mjs	37	for junk + 5000 samples		未定位
-cidr.test.mjs	38	assert parseCidr parity		未定位
-cidr.test.mjs	39	assert canonical form parity		未定位
-cidr.test.mjs	43	重叠、包含:和 BigInt 写法一样		未定位
-cidr.test.mjs	44	rand		未定位
-cidr.test.mjs	45	for i < 5000		未定位
-cidr.test.mjs	46	v6	backend/internal/mihomo/entrynft.go:526	已定位
-cidr.test.mjs	47	a	backend/internal/auth/limiter.go:56	已定位
-cidr.test.mjs	48	b	backend/internal/dnsfilter/parse.go:277	已定位
-cidr.test.mjs	49	assert cidrsOverlap parity		未定位
-cidr.test.mjs	50	assert cidrContains parity		未定位
-cidr.test.mjs	54	减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样		未定位
-cidr.test.mjs	55	rand		未定位
-cidr.test.mjs	57	assert concrete subtract		未定位
-cidr.test.mjs	61	for i < 400		未定位
-cidr.test.mjs	62	v6	backend/internal/mihomo/entrynft.go:526	已定位
-cidr.test.mjs	63	pick	backend/internal/backup/backup.go:198	已定位
-cidr.test.mjs	65	bases		未定位
-cidr.test.mjs	66	holes	backend/internal/mihomo/directip.go:246	已定位
-cidr.test.mjs	67	assert subtract parity		未定位
+cidr.test.mjs	3	assert	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	4	test	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	5	* as reference	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	6	cidrContains, cidrsOverlap, parseCidr, subtractCidrs	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	8	rng(seed)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	9	seed	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	10	return	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	12	int(rand,n)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	14	randomV4(rand)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	15	ip	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	16	return	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	18	randomV6(rand)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	19	groups	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	20	text	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	21	r	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	22	if (r < 0.3)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	24	start	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	25	len	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	26	text	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	27	else if (r < 0.4)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	28	text	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	30	return	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	32	junk	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	33	sample(rand)	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	35	解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	36	rand	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	37	for junk + 5000 samples	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	38	assert parseCidr parity	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	39	assert canonical form parity	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	43	重叠、包含:和 BigInt 写法一样	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	44	rand	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	45	for i < 5000	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	46	v6	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	47	a	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	48	b	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	49	assert cidrsOverlap parity	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	50	assert cidrContains parity	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	54	减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	55	rand	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	57	assert concrete subtract	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	61	for i < 400	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	62	v6	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	63	pick	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	65	bases	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	66	holes	core/internal/ipx/ipx_test.go	一致
+cidr.test.mjs	67	assert subtract parity	core/internal/ipx/ipx_test.go	一致
 clash.mjs	1	YAML	Go 包导入	一致（Go 移植）
 clash.mjs	2	clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow	Go 包导入	一致（Go 移植）
 clash.mjs	3	createNode	Go 包导入	一致（Go 移植）

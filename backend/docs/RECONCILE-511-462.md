@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1820,52 +1820,52 @@
 | 1816 | `cidr.mjs:126` | branch | walk upper half — setBit(net, prefix), prefix+1 | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
 | 1817 | `cidr.mjs:128` | branch | for (const b of bases) — walk each parsed base | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
 | 1818 | `cidr.mjs:129` | default | return — out.map(formatCidr) | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
-| 1819 | `cidr.test.mjs:3` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 1820 | `cidr.test.mjs:4` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 1821 | `cidr.test.mjs:5` | import | * as reference — ../system/local-subnets.mjs BigInt reference implementation |  |  | 未核对 |  |  |  |
-| 1822 | `cidr.test.mjs:6` | import | cidrContains, cidrsOverlap, parseCidr, subtractCidrs — from ./cidr.mjs |  |  | 未核对 |  |  |  |
-| 1823 | `cidr.test.mjs:8` | function | rng(seed) — deterministic LCG random generator (fixed seed reproducible) |  |  | 未核对 |  |  |  |
-| 1824 | `cidr.test.mjs:9` | field | seed — seed = (seed*1103515245 + 12345) & 0x7fffffff |  |  | 未核对 |  |  |  |
-| 1825 | `cidr.test.mjs:10` | default | return — seed / 0x7fffffff |  |  | 未核对 |  |  |  |
-| 1826 | `cidr.test.mjs:12` | function | int(rand,n) — Math.floor(rand()*n) |  |  | 未核对 |  |  |  |
-| 1827 | `cidr.test.mjs:14` | function | randomV4(rand) — random IPv4, often special first octet |  |  | 未核对 |  |  |  |
-| 1828 | `cidr.test.mjs:15` | field | ip — octets; 30% from [0,10,127,172,192,255] else random |  |  | 未核对 |  |  |  |
-| 1829 | `cidr.test.mjs:16` | default | return — 85% with /0-32 prefix, else bare ip |  |  | 未核对 |  |  |  |
-| 1830 | `cidr.test.mjs:18` | function | randomV6(rand) — random IPv6 incl compressed and ::ffff: forms |  |  | 未核对 |  |  |  |
-| 1831 | `cidr.test.mjs:19` | constant | groups — 8 groups, 40% zero else random hex |  |  | 未核对 |  |  |  |
-| 1832 | `cidr.test.mjs:20` | constant | text — groups.join(':') |  |  | 未核对 |  |  |  |
-| 1833 | `cidr.test.mjs:21` | constant | r — rand() |  |  | 未核对 |  |  |  |
-| 1834 | `cidr.test.mjs:22` | branch | if (r < 0.3) — compress a zero run (not necessarily longest) |  |  | 未核对 |  |  |  |
-| 1835 | `cidr.test.mjs:24` | constant | start — int(rand,7) |  |  | 未核对 |  |  |  |
-| 1836 | `cidr.test.mjs:25` | constant | len — 1 + int(rand, 8-start) |  |  | 未核对 |  |  |  |
-| 1837 | `cidr.test.mjs:26` | field | text — groups before start + '::' + groups after run |  |  | 未核对 |  |  |  |
-| 1838 | `cidr.test.mjs:27` | branch | else if (r < 0.4) — embedded IPv4 form ::ffff:a.b.c.d |  |  | 未核对 |  |  |  |
-| 1839 | `cidr.test.mjs:28` | field | text — ::ffff:<four random octets> |  |  | 未核对 |  |  |  |
-| 1840 | `cidr.test.mjs:30` | default | return — 85% with /0-128 prefix, else bare text |  |  | 未核对 |  |  |  |
-| 1841 | `cidr.test.mjs:32` | constant | junk — 15 invalid/edge strings incl 300.1.1.1/8, 1::2::3, ':::', 1.2.3.4/x, fe80::1%en0, 0.0.0.0/0, ::/0 |  |  | 未核对 |  |  |  |
-| 1842 | `cidr.test.mjs:33` | function | sample(rand) — 50% v4 / 45% v6 / 5% junk |  |  | 未核对 |  |  |  |
-| 1843 | `cidr.test.mjs:35` | test | 解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样 — compare parseCidr truthiness and subtractCidrs([s],[]) |  |  | 未核对 |  |  |  |
-| 1844 | `cidr.test.mjs:36` | constant | rand — rng(7) |  |  | 未核对 |  |  |  |
-| 1845 | `cidr.test.mjs:37` | branch | for junk + 5000 samples — full sweep |  |  | 未核对 |  |  |  |
-| 1846 | `cidr.test.mjs:38` | test | assert parseCidr parity — Boolean(parseCidr(s)) equals reference.parseCidr(s) |  |  | 未核对 |  |  |  |
-| 1847 | `cidr.test.mjs:39` | test | assert canonical form parity — subtractCidrs([s],[]) equals reference output |  |  | 未核对 |  |  |  |
-| 1848 | `cidr.test.mjs:43` | test | 重叠、包含:和 BigInt 写法一样 — 5000 random pairs overlap/contains parity |  |  | 未核对 |  |  |  |
-| 1849 | `cidr.test.mjs:44` | constant | rand — rng(8) |  |  | 未核对 |  |  |  |
-| 1850 | `cidr.test.mjs:45` | branch | for i < 5000 — random pair loop |  |  | 未核对 |  |  |  |
-| 1851 | `cidr.test.mjs:46` | constant | v6 — rand() < 0.5 |  |  | 未核对 |  |  |  |
-| 1852 | `cidr.test.mjs:47` | constant | a — randomV6 or randomV4 |  |  | 未核对 |  |  |  |
-| 1853 | `cidr.test.mjs:48` | constant | b — 10% v4, else same family |  |  | 未核对 |  |  |  |
-| 1854 | `cidr.test.mjs:49` | test | assert cidrsOverlap parity — equals reference.cidrsOverlap |  |  | 未核对 |  |  |  |
-| 1855 | `cidr.test.mjs:50` | test | assert cidrContains parity — equals reference.cidrContains |  |  | 未核对 |  |  |  |
-| 1856 | `cidr.test.mjs:54` | test | 减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样 — subtractCidrs parity |  |  | 未核对 |  |  |  |
-| 1857 | `cidr.test.mjs:55` | constant | rand — rng(9) |  |  | 未核对 |  |  |  |
-| 1858 | `cidr.test.mjs:57` | test | assert concrete subtract — private ranges 10/8,172.16/12,192.168/16,fc00::/7 minus 192.168.3/24,10.0.0/24,fd00:3::/64 |  |  | 未核对 |  |  |  |
-| 1859 | `cidr.test.mjs:61` | branch | for i < 400 — randomized subtract loop |  |  | 未核对 |  |  |  |
-| 1860 | `cidr.test.mjs:62` | constant | v6 — rand() < 0.4 |  |  | 未核对 |  |  |  |
-| 1861 | `cidr.test.mjs:63` | function | pick — v6 or v4 sample |  |  | 未核对 |  |  |  |
-| 1862 | `cidr.test.mjs:65` | constant | bases — 1-3 bases with short prefixes (v6 8+, v4 4+) |  |  | 未核对 |  |  |  |
-| 1863 | `cidr.test.mjs:66` | constant | holes — 0-4 holes with longer prefixes (v6 40+, v4 16+) |  |  | 未核对 |  |  |  |
-| 1864 | `cidr.test.mjs:67` | test | assert subtract parity — subtractCidrs(bases,holes) equals reference |  |  | 未核对 |  |  |  |
+| 1819 | `cidr.test.mjs:3` | import | assert — node:assert/strict | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1820 | `cidr.test.mjs:4` | import | test — node:test | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1821 | `cidr.test.mjs:5` | import | * as reference — ../system/local-subnets.mjs BigInt reference implementation | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1822 | `cidr.test.mjs:6` | import | cidrContains, cidrsOverlap, parseCidr, subtractCidrs — from ./cidr.mjs | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1823 | `cidr.test.mjs:8` | function | rng(seed) — deterministic LCG random generator (fixed seed reproducible) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1824 | `cidr.test.mjs:9` | field | seed — seed = (seed*1103515245 + 12345) & 0x7fffffff | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1825 | `cidr.test.mjs:10` | default | return — seed / 0x7fffffff | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1826 | `cidr.test.mjs:12` | function | int(rand,n) — Math.floor(rand()*n) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1827 | `cidr.test.mjs:14` | function | randomV4(rand) — random IPv4, often special first octet | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1828 | `cidr.test.mjs:15` | field | ip — octets; 30% from [0,10,127,172,192,255] else random | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1829 | `cidr.test.mjs:16` | default | return — 85% with /0-32 prefix, else bare ip | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1830 | `cidr.test.mjs:18` | function | randomV6(rand) — random IPv6 incl compressed and ::ffff: forms | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1831 | `cidr.test.mjs:19` | constant | groups — 8 groups, 40% zero else random hex | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1832 | `cidr.test.mjs:20` | constant | text — groups.join(':') | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1833 | `cidr.test.mjs:21` | constant | r — rand() | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1834 | `cidr.test.mjs:22` | branch | if (r < 0.3) — compress a zero run (not necessarily longest) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1835 | `cidr.test.mjs:24` | constant | start — int(rand,7) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1836 | `cidr.test.mjs:25` | constant | len — 1 + int(rand, 8-start) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1837 | `cidr.test.mjs:26` | field | text — groups before start + '::' + groups after run | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1838 | `cidr.test.mjs:27` | branch | else if (r < 0.4) — embedded IPv4 form ::ffff:a.b.c.d | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1839 | `cidr.test.mjs:28` | field | text — ::ffff:<four random octets> | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1840 | `cidr.test.mjs:30` | default | return — 85% with /0-128 prefix, else bare text | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1841 | `cidr.test.mjs:32` | constant | junk — 15 invalid/edge strings incl 300.1.1.1/8, 1::2::3, ':::', 1.2.3.4/x, fe80::1%en0, 0.0.0.0/0, ::/0 | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1842 | `cidr.test.mjs:33` | function | sample(rand) — 50% v4 / 45% v6 / 5% junk | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1843 | `cidr.test.mjs:35` | test | 解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样 — compare parseCidr truthiness and subtractCidrs([s],[]) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1844 | `cidr.test.mjs:36` | constant | rand — rng(7) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1845 | `cidr.test.mjs:37` | branch | for junk + 5000 samples — full sweep | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1846 | `cidr.test.mjs:38` | test | assert parseCidr parity — Boolean(parseCidr(s)) equals reference.parseCidr(s) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1847 | `cidr.test.mjs:39` | test | assert canonical form parity — subtractCidrs([s],[]) equals reference output | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1848 | `cidr.test.mjs:43` | test | 重叠、包含:和 BigInt 写法一样 — 5000 random pairs overlap/contains parity | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1849 | `cidr.test.mjs:44` | constant | rand — rng(8) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1850 | `cidr.test.mjs:45` | branch | for i < 5000 — random pair loop | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1851 | `cidr.test.mjs:46` | constant | v6 — rand() < 0.5 | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1852 | `cidr.test.mjs:47` | constant | a — randomV6 or randomV4 | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1853 | `cidr.test.mjs:48` | constant | b — 10% v4, else same family | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1854 | `cidr.test.mjs:49` | test | assert cidrsOverlap parity — equals reference.cidrsOverlap | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1855 | `cidr.test.mjs:50` | test | assert cidrContains parity — equals reference.cidrContains | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1856 | `cidr.test.mjs:54` | test | 减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样 — subtractCidrs parity | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1857 | `cidr.test.mjs:55` | constant | rand — rng(9) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1858 | `cidr.test.mjs:57` | test | assert concrete subtract — private ranges 10/8,172.16/12,192.168/16,fc00::/7 minus 192.168.3/24,10.0.0/24,fd00:3::/64 | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1859 | `cidr.test.mjs:61` | branch | for i < 400 — randomized subtract loop | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1860 | `cidr.test.mjs:62` | constant | v6 — rand() < 0.4 | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1861 | `cidr.test.mjs:63` | function | pick — v6 or v4 sample | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1862 | `cidr.test.mjs:65` | constant | bases — 1-3 bases with short prefixes (v6 8+, v4 4+) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1863 | `cidr.test.mjs:66` | constant | holes — 0-4 holes with longer prefixes (v6 40+, v4 16+) | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
+| 1864 | `cidr.test.mjs:67` | test | assert subtract parity — subtractCidrs(bases,holes) equals reference | core/internal/ipx/ipx_test.go | CIDR 解析/重叠/包含/差集期望相同 | 一致 | ipx 测试 | 行为测试 |  |
 | 1865 | `clash.mjs:1` | import | YAML — import YAML from 'yaml' | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
 | 1866 | `clash.mjs:2` | import | clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow — from ./node-fields.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
 | 1867 | `clash.mjs:3` | import | createNode — from ./node-model.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
