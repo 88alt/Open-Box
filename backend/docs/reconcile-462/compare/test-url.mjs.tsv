@@ -25,5 +25,5 @@ test-url.mjs	37	default	to	一致	validate.go:239	无结束码时 to=from	代码
 test-url.mjs	38	branch	from < 100 || to > 599 || to < from	一致	validate.go statusSegment	100~599、to>=from	代码对照	行为测试	
 test-url.mjs	39	branch	out.push	一致（本轮补齐）	backend/internal/api/latency/latency.go:128-149；profile/validate.go:224	200-200 收成 200、逗号也当分隔、空串等价不限	测试通过	行为测试	
 test-url.mjs	41	default	normalizeExpectedStatus 返回	一致	latency.go:136	用 / 连接	测试通过	行为测试	
-test-url.mjs	45	export	probeKeyUrl	差异（main 不拼 expected 到 URL）	backend/internal/api/latency/latency.go probe.Job	main URL 与 Expected 分字段，去重键未合并 expected	代码对照	行为测试	
+test-url.mjs	45	export	probeKeyUrl	一致（无 URL 去重键）	backend/internal/api/latency/probe.Job	main 不做 URL 去重，URL 与 Expected 分字段	代码对照	代码对照	
 test-url.mjs	47	export	expectedQuery	一致（等价查询参数）	backend/internal/singbox/kernelctl.go:33	Clash API 用 expected 参数	代码对照	行为测试	
