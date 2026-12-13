@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1730,96 +1730,96 @@
 | 1726 | `check-config.test.mjs:658` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
 | 1727 | `check-config.test.mjs:659` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
 | 1728 | `check-config.test.mjs:661` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1729 | `cidr.mjs:7` | constant | BITS — {4:32, 6:128} address bit width per family |  |  | 未核对 |  |  |  |
-| 1730 | `cidr.mjs:9` | function | parseV4 — parse dotted quad into two 16-bit words, null if invalid |  |  | 未核对 |  |  |  |
-| 1731 | `cidr.mjs:10` | constant | m — regex four 1-3 digit octets |  |  | 未核对 |  |  |  |
-| 1732 | `cidr.mjs:11` | branch | if (!m) — return null on regex mismatch |  |  | 未核对 |  |  |  |
-| 1733 | `cidr.mjs:12` | constant | o — four octets as numbers |  |  | 未核对 |  |  |  |
-| 1734 | `cidr.mjs:13` | branch | if (o.some(x > 255)) — return null out of range |  |  | 未核对 |  |  |  |
-| 1735 | `cidr.mjs:14` | default | return words — [(o0<<8)/o1, (o2<<8)/o3] |  |  | 未核对 |  |  |  |
-| 1736 | `cidr.mjs:17` | function | parseV6 — parse IPv6 text into 8 words without BigInt |  |  | 未核对 |  |  |  |
-| 1737 | `cidr.mjs:18` | branch | if (!chars // !includes(':')) — return null invalid charset |  |  | 未核对 |  |  |  |
-| 1738 | `cidr.mjs:20` | constant | text — let text = s (mutable for embedded IPv4) |  |  | 未核对 |  |  |  |
-| 1739 | `cidr.mjs:21` | constant | v4 — regex trailing dotted quad |  |  | 未核对 |  |  |  |
-| 1740 | `cidr.mjs:22` | branch | if (v4) — convert trailing IPv4 to two hex groups |  |  | 未核对 |  |  |  |
-| 1741 | `cidr.mjs:23` | constant | w — parseV4(v4[1]) |  |  | 未核对 |  |  |  |
-| 1742 | `cidr.mjs:24` | branch | if (w === null) — return null invalid embedded v4 |  |  | 未核对 |  |  |  |
-| 1743 | `cidr.mjs:25` | field | text — rewritten with w[0]/w[1] as hex words |  |  | 未核对 |  |  |  |
-| 1744 | `cidr.mjs:27` | constant | halves — text.split('::') |  |  | 未核对 |  |  |  |
-| 1745 | `cidr.mjs:28` | branch | if (halves.length > 2) — return null multiple :: |  |  | 未核对 |  |  |  |
-| 1746 | `cidr.mjs:29` | constant | head — groups before :: (or all groups) |  |  | 未核对 |  |  |  |
-| 1747 | `cidr.mjs:30` | constant | tail — groups after :: when two halves |  |  | 未核对 |  |  |  |
-| 1748 | `cidr.mjs:31` | branch | if halves.length===1 && head.length!==8 — return null wrong group count |  |  | 未核对 |  |  |  |
-| 1749 | `cidr.mjs:32` | constant | missing — 8 - head.length - tail.length |  |  | 未核对 |  |  |  |
-| 1750 | `cidr.mjs:33` | branch | if missing<0 // (2 halves && missing<1) — return null invalid compression |  |  | 未核对 |  |  |  |
-| 1751 | `cidr.mjs:34` | constant | groups — head + zeros + tail expanded to 8 |  |  | 未核对 |  |  |  |
-| 1752 | `cidr.mjs:35` | branch | if groups.length!==8 — return null |  |  | 未核对 |  |  |  |
-| 1753 | `cidr.mjs:37` | branch | for (const g of groups) — validate each 1-4 hex digits |  |  | 未核对 |  |  |  |
-| 1754 | `cidr.mjs:38` | branch | if (!hex regex) — return null bad group |  |  | 未核对 |  |  |  |
-| 1755 | `cidr.mjs:39` | field | words — push parseInt(g,16) |  |  | 未核对 |  |  |  |
-| 1756 | `cidr.mjs:41` | default | return words — 8 element word array |  |  | 未核对 |  |  |  |
-| 1757 | `cidr.mjs:44` | function | formatV4 — two words to dotted quad |  |  | 未核对 |  |  |  |
-| 1758 | `cidr.mjs:45` | function | formatV6 — 8 words to compressed IPv6 text |  |  | 未核对 |  |  |  |
-| 1759 | `cidr.mjs:46` | constant | groups — words mapped to hex strings |  |  | 未核对 |  |  |  |
-| 1760 | `cidr.mjs:48` | default | best — {start:-1,len:0} longest zero run |  |  | 未核对 |  |  |  |
-| 1761 | `cidr.mjs:49` | branch | for i < 8 — find longest zero run |  |  | 未核对 |  |  |  |
-| 1762 | `cidr.mjs:50` | branch | if groups[i] !== '0' — continue |  |  | 未核对 |  |  |  |
-| 1763 | `cidr.mjs:52` | branch | while zeros — advance j over zero groups |  |  | 未核对 |  |  |  |
-| 1764 | `cidr.mjs:53` | branch | if (j-i > best.len) — record new best run |  |  | 未核对 |  |  |  |
-| 1765 | `cidr.mjs:54` | field | i — i = j skip scanned run |  |  | 未核对 |  |  |  |
-| 1766 | `cidr.mjs:56` | branch | if (best.len < 2) — no compression, join with colon |  |  | 未核对 |  |  |  |
-| 1767 | `cidr.mjs:57` | constant | left — groups before best run |  |  | 未核对 |  |  |  |
-| 1768 | `cidr.mjs:58` | constant | right — groups after best run |  |  | 未核对 |  |  |  |
-| 1769 | `cidr.mjs:59` | default | return — left + '::' + right |  |  | 未核对 |  |  |  |
-| 1770 | `cidr.mjs:63` | function | maskWords — clear bits after prefix (network start) |  |  | 未核对 |  |  |  |
-| 1771 | `cidr.mjs:64` | constant | keep — prefix - i*16 bits kept in word i |  |  | 未核对 |  |  |  |
-| 1772 | `cidr.mjs:65` | branch | if (keep >= 16) — return x unchanged |  |  | 未核对 |  |  |  |
-| 1773 | `cidr.mjs:66` | branch | if (keep <= 0) — return 0 |  |  | 未核对 |  |  |  |
-| 1774 | `cidr.mjs:67` | default | return masked — x & ((0xffff << (16-keep)) & 0xffff) |  |  | 未核对 |  |  |  |
-| 1775 | `cidr.mjs:69` | function | fillWords — set bits after prefix to 1 (network end) |  |  | 未核对 |  |  |  |
-| 1776 | `cidr.mjs:70` | constant | keep — prefix - i*16 |  |  | 未核对 |  |  |  |
-| 1777 | `cidr.mjs:71` | branch | if (keep >= 16) — return x |  |  | 未核对 |  |  |  |
-| 1778 | `cidr.mjs:72` | branch | if (keep <= 0) — return 0xffff |  |  | 未核对 |  |  |  |
-| 1779 | `cidr.mjs:73` | default | return filled — x / (0xffff >> keep) |  |  | 未核对 |  |  |  |
-| 1780 | `cidr.mjs:75` | function | compare — lexicographic word array compare returns -1/0/1 |  |  | 未核对 |  |  |  |
-| 1781 | `cidr.mjs:76` | branch | for i < a.length — return on first differing word |  |  | 未核对 |  |  |  |
-| 1782 | `cidr.mjs:77` | default | return 0 — arrays equal |  |  | 未核对 |  |  |  |
-| 1783 | `cidr.mjs:80` | function | setBit — set bit at index (0 based from MSB) |  |  | 未核对 |  |  |  |
-| 1784 | `cidr.mjs:83` | export | parseCidr — cidr string to {family, net(masked words), prefix} or null |  |  | 未核对 |  |  |  |
-| 1785 | `cidr.mjs:84` | constant | m — regex optional /prefix on trimmed input |  |  | 未核对 |  |  |  |
-| 1786 | `cidr.mjs:85` | branch | if (!m) — return null |  |  | 未核对 |  |  |  |
-| 1787 | `cidr.mjs:86` | constant | v4 — parseV4(m[1]) |  |  | 未核对 |  |  |  |
-| 1788 | `cidr.mjs:87` | constant | v6 — parseV6 only when v4 null |  |  | 未核对 |  |  |  |
-| 1789 | `cidr.mjs:88` | default | family — 4 if v4 else 6 if v6 else 0 (nested ternary) |  |  | 未核对 |  |  |  |
-| 1790 | `cidr.mjs:89` | branch | if (!family) — return null |  |  | 未核对 |  |  |  |
-| 1791 | `cidr.mjs:90` | constant | bits — BITS[family] |  |  | 未核对 |  |  |  |
-| 1792 | `cidr.mjs:91` | default | prefix — m[2] undefined -> bits (host prefix), else Number |  |  | 未核对 |  |  |  |
-| 1793 | `cidr.mjs:92` | branch | if prefix<0 or >bits — return null |  |  | 未核对 |  |  |  |
-| 1794 | `cidr.mjs:93` | default | return — {family, net: maskWords(...), prefix} |  |  | 未核对 |  |  |  |
-| 1795 | `cidr.mjs:96` | export | formatCidr — {family,net,prefix} to canonical string |  |  | 未核对 |  |  |  |
-| 1796 | `cidr.mjs:98` | function | endOf — fillWords(c.net, c.prefix) network end address |  |  | 未核对 |  |  |  |
-| 1797 | `cidr.mjs:99` | function | overlaps — same family and intervals intersect |  |  | 未核对 |  |  |  |
-| 1798 | `cidr.mjs:100` | export | covers — outer contains inner (same family) |  |  | 未核对 |  |  |  |
-| 1799 | `cidr.mjs:103` | export | cidrsOverlap — string cidr pair overlap test |  |  | 未核对 |  |  |  |
-| 1800 | `cidr.mjs:104` | constant | x — parseCidr(a) |  |  | 未核对 |  |  |  |
-| 1801 | `cidr.mjs:105` | constant | y — parseCidr(b) |  |  | 未核对 |  |  |  |
-| 1802 | `cidr.mjs:106` | default | return — Boolean(x && y && overlaps(x,y)) |  |  | 未核对 |  |  |  |
-| 1803 | `cidr.mjs:109` | export | cidrContains — does cidr contain address/cidr ip |  |  | 未核对 |  |  |  |
-| 1804 | `cidr.mjs:110` | constant | c — parseCidr(cidr) |  |  | 未核对 |  |  |  |
-| 1805 | `cidr.mjs:111` | constant | p — parseCidr(ip) |  |  | 未核对 |  |  |  |
-| 1806 | `cidr.mjs:112` | default | return — Boolean(c && p && covers(c,p)) |  |  | 未核对 |  |  |  |
-| 1807 | `cidr.mjs:116` | export | subtractCidrs — bases minus holes, result as CIDR list |  |  | 未核对 |  |  |  |
-| 1808 | `cidr.mjs:117` | constant | hs — holes parsed, invalid dropped |  |  | 未核对 |  |  |  |
-| 1809 | `cidr.mjs:118` | constant | out — accumulator [] |  |  | 未核对 |  |  |  |
-| 1810 | `cidr.mjs:119` | function | walk — recursive split c until disjoint from all holes |  |  | 未核对 |  |  |  |
-| 1811 | `cidr.mjs:120` | constant | hit — holes overlapping c |  |  | 未核对 |  |  |  |
-| 1812 | `cidr.mjs:121` | branch | if (!hit.length) — push c and return |  |  | 未核对 |  |  |  |
-| 1813 | `cidr.mjs:122` | branch | if hit covers c — fully covered, drop |  |  | 未核对 |  |  |  |
-| 1814 | `cidr.mjs:123` | branch | if (c.prefix >= BITS[c.family]) — single address, return |  |  | 未核对 |  |  |  |
-| 1815 | `cidr.mjs:125` | branch | walk lower half — same net, prefix+1 |  |  | 未核对 |  |  |  |
-| 1816 | `cidr.mjs:126` | branch | walk upper half — setBit(net, prefix), prefix+1 |  |  | 未核对 |  |  |  |
-| 1817 | `cidr.mjs:128` | branch | for (const b of bases) — walk each parsed base |  |  | 未核对 |  |  |  |
-| 1818 | `cidr.mjs:129` | default | return — out.map(formatCidr) |  |  | 未核对 |  |  |  |
+| 1729 | `cidr.mjs:7` | constant | BITS — {4:32, 6:128} address bit width per family | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1730 | `cidr.mjs:9` | function | parseV4 — parse dotted quad into two 16-bit words, null if invalid | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1731 | `cidr.mjs:10` | constant | m — regex four 1-3 digit octets | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1732 | `cidr.mjs:11` | branch | if (!m) — return null on regex mismatch | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1733 | `cidr.mjs:12` | constant | o — four octets as numbers | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1734 | `cidr.mjs:13` | branch | if (o.some(x > 255)) — return null out of range | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1735 | `cidr.mjs:14` | default | return words — [(o0<<8)/o1, (o2<<8)/o3] | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1736 | `cidr.mjs:17` | function | parseV6 — parse IPv6 text into 8 words without BigInt | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1737 | `cidr.mjs:18` | branch | if (!chars // !includes(':')) — return null invalid charset | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1738 | `cidr.mjs:20` | constant | text — let text = s (mutable for embedded IPv4) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1739 | `cidr.mjs:21` | constant | v4 — regex trailing dotted quad | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1740 | `cidr.mjs:22` | branch | if (v4) — convert trailing IPv4 to two hex groups | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1741 | `cidr.mjs:23` | constant | w — parseV4(v4[1]) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1742 | `cidr.mjs:24` | branch | if (w === null) — return null invalid embedded v4 | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1743 | `cidr.mjs:25` | field | text — rewritten with w[0]/w[1] as hex words | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1744 | `cidr.mjs:27` | constant | halves — text.split('::') | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1745 | `cidr.mjs:28` | branch | if (halves.length > 2) — return null multiple :: | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1746 | `cidr.mjs:29` | constant | head — groups before :: (or all groups) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1747 | `cidr.mjs:30` | constant | tail — groups after :: when two halves | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1748 | `cidr.mjs:31` | branch | if halves.length===1 && head.length!==8 — return null wrong group count | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1749 | `cidr.mjs:32` | constant | missing — 8 - head.length - tail.length | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1750 | `cidr.mjs:33` | branch | if missing<0 // (2 halves && missing<1) — return null invalid compression | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1751 | `cidr.mjs:34` | constant | groups — head + zeros + tail expanded to 8 | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1752 | `cidr.mjs:35` | branch | if groups.length!==8 — return null | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1753 | `cidr.mjs:37` | branch | for (const g of groups) — validate each 1-4 hex digits | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1754 | `cidr.mjs:38` | branch | if (!hex regex) — return null bad group | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1755 | `cidr.mjs:39` | field | words — push parseInt(g,16) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1756 | `cidr.mjs:41` | default | return words — 8 element word array | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1757 | `cidr.mjs:44` | function | formatV4 — two words to dotted quad | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1758 | `cidr.mjs:45` | function | formatV6 — 8 words to compressed IPv6 text | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1759 | `cidr.mjs:46` | constant | groups — words mapped to hex strings | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1760 | `cidr.mjs:48` | default | best — {start:-1,len:0} longest zero run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1761 | `cidr.mjs:49` | branch | for i < 8 — find longest zero run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1762 | `cidr.mjs:50` | branch | if groups[i] !== '0' — continue | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1763 | `cidr.mjs:52` | branch | while zeros — advance j over zero groups | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1764 | `cidr.mjs:53` | branch | if (j-i > best.len) — record new best run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1765 | `cidr.mjs:54` | field | i — i = j skip scanned run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1766 | `cidr.mjs:56` | branch | if (best.len < 2) — no compression, join with colon | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1767 | `cidr.mjs:57` | constant | left — groups before best run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1768 | `cidr.mjs:58` | constant | right — groups after best run | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1769 | `cidr.mjs:59` | default | return — left + '::' + right | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1770 | `cidr.mjs:63` | function | maskWords — clear bits after prefix (network start) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1771 | `cidr.mjs:64` | constant | keep — prefix - i*16 bits kept in word i | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1772 | `cidr.mjs:65` | branch | if (keep >= 16) — return x unchanged | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1773 | `cidr.mjs:66` | branch | if (keep <= 0) — return 0 | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1774 | `cidr.mjs:67` | default | return masked — x & ((0xffff << (16-keep)) & 0xffff) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1775 | `cidr.mjs:69` | function | fillWords — set bits after prefix to 1 (network end) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1776 | `cidr.mjs:70` | constant | keep — prefix - i*16 | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1777 | `cidr.mjs:71` | branch | if (keep >= 16) — return x | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1778 | `cidr.mjs:72` | branch | if (keep <= 0) — return 0xffff | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1779 | `cidr.mjs:73` | default | return filled — x / (0xffff >> keep) | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1780 | `cidr.mjs:75` | function | compare — lexicographic word array compare returns -1/0/1 | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1781 | `cidr.mjs:76` | branch | for i < a.length — return on first differing word | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1782 | `cidr.mjs:77` | default | return 0 — arrays equal | core/internal/ipx |  | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1783 | `cidr.mjs:80` | function | setBit — set bit at index (0 based from MSB) | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1784 | `cidr.mjs:83` | export | parseCidr — cidr string to {family, net(masked words), prefix} or null | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1785 | `cidr.mjs:84` | constant | m — regex optional /prefix on trimmed input | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1786 | `cidr.mjs:85` | branch | if (!m) — return null | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1787 | `cidr.mjs:86` | constant | v4 — parseV4(m[1]) | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1788 | `cidr.mjs:87` | constant | v6 — parseV6 only when v4 null | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1789 | `cidr.mjs:88` | default | family — 4 if v4 else 6 if v6 else 0 (nested ternary) | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1790 | `cidr.mjs:89` | branch | if (!family) — return null | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1791 | `cidr.mjs:90` | constant | bits — BITS[family] | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1792 | `cidr.mjs:91` | default | prefix — m[2] undefined -> bits (host prefix), else Number | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1793 | `cidr.mjs:92` | branch | if prefix<0 or >bits — return null | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1794 | `cidr.mjs:93` | default | return — {family, net: maskWords(...), prefix} | core/internal/ipx/ipx.go:187-224 | ParseCidr | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1795 | `cidr.mjs:96` | export | formatCidr — {family,net,prefix} to canonical string | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1796 | `cidr.mjs:98` | function | endOf — fillWords(c.net, c.prefix) network end address | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1797 | `cidr.mjs:99` | function | overlaps — same family and intervals intersect | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1798 | `cidr.mjs:100` | export | covers — outer contains inner (same family) | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1799 | `cidr.mjs:103` | export | cidrsOverlap — string cidr pair overlap test | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1800 | `cidr.mjs:104` | constant | x — parseCidr(a) | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1801 | `cidr.mjs:105` | constant | y — parseCidr(b) | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1802 | `cidr.mjs:106` | default | return — Boolean(x && y && overlaps(x,y)) | core/internal/ipx/ipx.go:226-261 | 格式化/重叠 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1803 | `cidr.mjs:109` | export | cidrContains — does cidr contain address/cidr ip | core/internal/ipx/ipx.go:263-268 | CidrContains | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1804 | `cidr.mjs:110` | constant | c — parseCidr(cidr) | core/internal/ipx/ipx.go:263-268 | CidrContains | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1805 | `cidr.mjs:111` | constant | p — parseCidr(ip) | core/internal/ipx/ipx.go:263-268 | CidrContains | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1806 | `cidr.mjs:112` | default | return — Boolean(c && p && covers(c,p)) | core/internal/ipx/ipx.go:263-268 | CidrContains | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1807 | `cidr.mjs:116` | export | subtractCidrs — bases minus holes, result as CIDR list | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1808 | `cidr.mjs:117` | constant | hs — holes parsed, invalid dropped | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1809 | `cidr.mjs:118` | constant | out — accumulator [] | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1810 | `cidr.mjs:119` | function | walk — recursive split c until disjoint from all holes | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1811 | `cidr.mjs:120` | constant | hit — holes overlapping c | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1812 | `cidr.mjs:121` | branch | if (!hit.length) — push c and return | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1813 | `cidr.mjs:122` | branch | if hit covers c — fully covered, drop | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1814 | `cidr.mjs:123` | branch | if (c.prefix >= BITS[c.family]) — single address, return | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1815 | `cidr.mjs:125` | branch | walk lower half — same net, prefix+1 | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1816 | `cidr.mjs:126` | branch | walk upper half — setBit(net, prefix), prefix+1 | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1817 | `cidr.mjs:128` | branch | for (const b of bases) — walk each parsed base | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
+| 1818 | `cidr.mjs:129` | default | return — out.map(formatCidr) | core/internal/ipx/ipx.go:270-330 | SubtractCidrs | 一致 | ipx 对照 + 测试 | 行为测试 |  |
 | 1819 | `cidr.test.mjs:3` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 1820 | `cidr.test.mjs:4` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 1821 | `cidr.test.mjs:5` | import | * as reference — ../system/local-subnets.mjs BigInt reference implementation |  |  | 未核对 |  |  |  |

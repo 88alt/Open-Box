@@ -1,0 +1,91 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+cidr.mjs	7	constant	BITS	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	9	function	parseV4	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	10	constant	m	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	11	branch	if (!m)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	12	constant	o	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	13	branch	if (o.some(x > 255))	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	14	default	return words	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	17	function	parseV6	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	18	branch	if (!chars || !includes(':'))	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	20	constant	text	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	21	constant	v4	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	22	branch	if (v4)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	23	constant	w	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	24	branch	if (w === null)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	25	field	text	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	27	constant	halves	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	28	branch	if (halves.length > 2)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	29	constant	head	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	30	constant	tail	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	31	branch	if halves.length===1 && head.length!==8	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	32	constant	missing	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	33	branch	if missing<0 || (2 halves && missing<1)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	34	constant	groups	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	35	branch	if groups.length!==8	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	37	branch	for (const g of groups)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	38	branch	if (!hex regex)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	39	field	words	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	41	default	return words	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	44	function	formatV4	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	45	function	formatV6	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	46	constant	groups	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	48	default	best	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	49	branch	for i < 8	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	50	branch	if groups[i] !== '0'	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	52	branch	while zeros	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	53	branch	if (j-i > best.len)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	54	field	i	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	56	branch	if (best.len < 2)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	57	constant	left	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	58	constant	right	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	59	default	return	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	63	function	maskWords	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	64	constant	keep	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	65	branch	if (keep >= 16)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	66	branch	if (keep <= 0)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	67	default	return masked	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	69	function	fillWords	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	70	constant	keep	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	71	branch	if (keep >= 16)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	72	branch	if (keep <= 0)	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	73	default	return filled	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	75	function	compare	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	76	branch	for i < a.length	一致	core/internal/ipx/ipx.go:71-186	IPv4/IPv6 解析与格式化	ipx 对照 + 测试	行为测试	
+cidr.mjs	77	default	return 0	一致	core/internal/ipx		ipx 对照 + 测试	行为测试	
+cidr.mjs	80	function	setBit	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	83	export	parseCidr	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	84	constant	m	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	85	branch	if (!m)	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	86	constant	v4	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	87	constant	v6	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	88	default	family	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	89	branch	if (!family)	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	90	constant	bits	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	91	default	prefix	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	92	branch	if prefix<0 or >bits	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	93	default	return	一致	core/internal/ipx/ipx.go:187-224	ParseCidr	ipx 对照 + 测试	行为测试	
+cidr.mjs	96	export	formatCidr	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	98	function	endOf	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	99	function	overlaps	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	100	export	covers	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	103	export	cidrsOverlap	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	104	constant	x	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	105	constant	y	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	106	default	return	一致	core/internal/ipx/ipx.go:226-261	格式化/重叠	ipx 对照 + 测试	行为测试	
+cidr.mjs	109	export	cidrContains	一致	core/internal/ipx/ipx.go:263-268	CidrContains	ipx 对照 + 测试	行为测试	
+cidr.mjs	110	constant	c	一致	core/internal/ipx/ipx.go:263-268	CidrContains	ipx 对照 + 测试	行为测试	
+cidr.mjs	111	constant	p	一致	core/internal/ipx/ipx.go:263-268	CidrContains	ipx 对照 + 测试	行为测试	
+cidr.mjs	112	default	return	一致	core/internal/ipx/ipx.go:263-268	CidrContains	ipx 对照 + 测试	行为测试	
+cidr.mjs	116	export	subtractCidrs	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	117	constant	hs	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	118	constant	out	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	119	function	walk	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	120	constant	hit	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	121	branch	if (!hit.length)	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	122	branch	if hit covers c	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	123	branch	if (c.prefix >= BITS[c.family])	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	125	branch	walk lower half	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	126	branch	walk upper half	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	128	branch	for (const b of bases)	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	
+cidr.mjs	129	default	return	一致	core/internal/ipx/ipx.go:270-330	SubtractCidrs	ipx 对照 + 测试	行为测试	

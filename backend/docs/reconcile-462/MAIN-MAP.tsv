@@ -1727,96 +1727,96 @@ check-config.test.mjs	657	prepareFlip		未定位
 check-config.test.mjs	658	cfgPath		未定位
 check-config.test.mjs	659	sing-box check		未定位
 check-config.test.mjs	661	dir	backend/internal/clientapp/app_public.go:67	已定位
-cidr.mjs	7	BITS		未定位
-cidr.mjs	9	parseV4	backend/internal/entrybypass/ranges.go:52	已定位
-cidr.mjs	10	m	backend/internal/mihomo/buildconfig.go:447	已定位
-cidr.mjs	11	if (!m)		未定位
-cidr.mjs	12	o	backend/internal/entrybypass/ranges.go:88	已定位
-cidr.mjs	13	if (o.some(x > 255))		未定位
-cidr.mjs	14	return words		未定位
-cidr.mjs	17	parseV6	backend/internal/entrybypass/ranges.go:68	已定位
-cidr.mjs	18	if (!chars || !includes(':'))		未定位
-cidr.mjs	20	text	backend/internal/contentfilter/analyze.go:163	已定位
-cidr.mjs	21	v4	backend/internal/mihomo/entrynft.go:283	已定位
-cidr.mjs	22	if (v4)		未定位
-cidr.mjs	23	w	backend/internal/nodequality/query.go:281	已定位
-cidr.mjs	24	if (w === null)		未定位
-cidr.mjs	25	text	backend/internal/contentfilter/analyze.go:163	已定位
-cidr.mjs	27	halves		未定位
-cidr.mjs	28	if (halves.length > 2)		未定位
-cidr.mjs	29	head	backend/internal/dnsplan/plan.go:143	已定位
-cidr.mjs	30	tail	backend/internal/mihomo/dnsconfig.go:653	已定位
-cidr.mjs	31	if halves.length===1 && head.length!==8		未定位
-cidr.mjs	32	missing	backend/internal/kernelgen/kernelgen.go:179	已定位
-cidr.mjs	33	if missing<0 || (2 halves && missing<1)		未定位
-cidr.mjs	34	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-cidr.mjs	35	if groups.length!==8		未定位
-cidr.mjs	37	for (const g of groups)		未定位
-cidr.mjs	38	if (!hex regex)		未定位
-cidr.mjs	39	words	backend/internal/contentfilter/rules.go:166	已定位
-cidr.mjs	41	return words		未定位
-cidr.mjs	44	formatV4		未定位
-cidr.mjs	45	formatV6		未定位
-cidr.mjs	46	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-cidr.mjs	48	best	backend/internal/dnsrewrite/rules.go:78	已定位
-cidr.mjs	49	for i < 8		未定位
-cidr.mjs	50	if groups[i] !== '0'		未定位
-cidr.mjs	52	while zeros		未定位
-cidr.mjs	53	if (j-i > best.len)		未定位
-cidr.mjs	54	i	backend/internal/dnsplan/regex.go:158	已定位
-cidr.mjs	56	if (best.len < 2)		未定位
-cidr.mjs	57	left		未定位
-cidr.mjs	58	right		未定位
-cidr.mjs	59	return		未定位
-cidr.mjs	63	maskWords		未定位
-cidr.mjs	64	keep	backend/internal/clientapp/devices.go:291	已定位
-cidr.mjs	65	if (keep >= 16)		未定位
-cidr.mjs	66	if (keep <= 0)		未定位
-cidr.mjs	67	return masked		未定位
-cidr.mjs	69	fillWords		未定位
-cidr.mjs	70	keep	backend/internal/clientapp/devices.go:291	已定位
-cidr.mjs	71	if (keep >= 16)		未定位
-cidr.mjs	72	if (keep <= 0)		未定位
-cidr.mjs	73	return filled		未定位
-cidr.mjs	75	compare		未定位
-cidr.mjs	76	for i < a.length		未定位
-cidr.mjs	77	return 0		未定位
-cidr.mjs	80	setBit		未定位
-cidr.mjs	83	parseCidr		未定位
-cidr.mjs	84	m	backend/internal/mihomo/buildconfig.go:447	已定位
-cidr.mjs	85	if (!m)		未定位
-cidr.mjs	86	v4	backend/internal/mihomo/entrynft.go:283	已定位
-cidr.mjs	87	v6	backend/internal/mihomo/entrynft.go:526	已定位
-cidr.mjs	88	family	backend/internal/entrybypass/ranges.go:139	已定位
-cidr.mjs	89	if (!family)		未定位
-cidr.mjs	90	bits	backend/internal/kernelgen/directhosts.go:29	已定位
-cidr.mjs	91	prefix	backend/internal/release/pack.go:111	已定位
-cidr.mjs	92	if prefix<0 or >bits		未定位
-cidr.mjs	93	return		未定位
-cidr.mjs	96	formatCidr		未定位
-cidr.mjs	98	endOf		未定位
-cidr.mjs	99	overlaps		未定位
-cidr.mjs	100	covers		未定位
-cidr.mjs	103	cidrsOverlap		未定位
-cidr.mjs	104	x		未定位
-cidr.mjs	105	y		未定位
-cidr.mjs	106	return		未定位
-cidr.mjs	109	cidrContains		未定位
-cidr.mjs	110	c	backend/internal/clientapp/clientfile.go:386	已定位
-cidr.mjs	111	p	backend/internal/egresscountry/egresscountry.go:459	已定位
-cidr.mjs	112	return		未定位
-cidr.mjs	116	subtractCidrs		未定位
-cidr.mjs	117	hs	backend/internal/contentfilter/document.go:125	已定位
-cidr.mjs	118	out	backend/cmd/openbox-backend/main.go:597	已定位
-cidr.mjs	119	walk	backend/internal/clientapp/clientfile.go:436	已定位
-cidr.mjs	120	hit	backend/internal/dnsqlog/log.go:265	已定位
-cidr.mjs	121	if (!hit.length)		未定位
-cidr.mjs	122	if hit covers c		未定位
-cidr.mjs	123	if (c.prefix >= BITS[c.family])		未定位
-cidr.mjs	125	walk lower half	backend/internal/clientapp/clientfile.go:436	已定位
-cidr.mjs	126	walk upper half	backend/internal/clientapp/clientfile.go:436	已定位
-cidr.mjs	128	for (const b of bases)		未定位
-cidr.mjs	129	return		未定位
+cidr.mjs	7	BITS	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	9	parseV4	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	10	m	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	11	if (!m)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	12	o	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	13	if (o.some(x > 255))	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	14	return words	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	17	parseV6	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	18	if (!chars || !includes(':'))	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	20	text	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	21	v4	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	22	if (v4)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	23	w	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	24	if (w === null)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	25	text	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	27	halves	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	28	if (halves.length > 2)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	29	head	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	30	tail	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	31	if halves.length===1 && head.length!==8	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	32	missing	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	33	if missing<0 || (2 halves && missing<1)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	34	groups	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	35	if groups.length!==8	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	37	for (const g of groups)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	38	if (!hex regex)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	39	words	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	41	return words	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	44	formatV4	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	45	formatV6	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	46	groups	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	48	best	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	49	for i < 8	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	50	if groups[i] !== '0'	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	52	while zeros	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	53	if (j-i > best.len)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	54	i	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	56	if (best.len < 2)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	57	left	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	58	right	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	59	return	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	63	maskWords	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	64	keep	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	65	if (keep >= 16)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	66	if (keep <= 0)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	67	return masked	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	69	fillWords	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	70	keep	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	71	if (keep >= 16)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	72	if (keep <= 0)	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	73	return filled	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	75	compare	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	76	for i < a.length	core/internal/ipx/ipx.go:71-186	一致
+cidr.mjs	77	return 0	core/internal/ipx	一致
+cidr.mjs	80	setBit	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	83	parseCidr	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	84	m	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	85	if (!m)	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	86	v4	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	87	v6	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	88	family	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	89	if (!family)	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	90	bits	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	91	prefix	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	92	if prefix<0 or >bits	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	93	return	core/internal/ipx/ipx.go:187-224	一致
+cidr.mjs	96	formatCidr	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	98	endOf	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	99	overlaps	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	100	covers	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	103	cidrsOverlap	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	104	x	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	105	y	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	106	return	core/internal/ipx/ipx.go:226-261	一致
+cidr.mjs	109	cidrContains	core/internal/ipx/ipx.go:263-268	一致
+cidr.mjs	110	c	core/internal/ipx/ipx.go:263-268	一致
+cidr.mjs	111	p	core/internal/ipx/ipx.go:263-268	一致
+cidr.mjs	112	return	core/internal/ipx/ipx.go:263-268	一致
+cidr.mjs	116	subtractCidrs	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	117	hs	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	118	out	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	119	walk	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	120	hit	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	121	if (!hit.length)	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	122	if hit covers c	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	123	if (c.prefix >= BITS[c.family])	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	125	walk lower half	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	126	walk upper half	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	128	for (const b of bases)	core/internal/ipx/ipx.go:270-330	一致
+cidr.mjs	129	return	core/internal/ipx/ipx.go:270-330	一致
 cidr.test.mjs	3	assert		未定位
 cidr.test.mjs	4	test		未定位
 cidr.test.mjs	5	* as reference		未定位
