@@ -1,0 +1,13 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+emit-endpoint.mjs	3	function	withPrefix	一致	core/internal/config/build.go 的 endpoint 生成（wireguard）	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	5	branch	空或已带前缀	一致	core/internal/config/build.go 的 endpoint 生成（wireguard）	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	6	branch	按地址族补前缀	一致	core/internal/config/build.go 的 endpoint 生成（wireguard）	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	9	export	emitEndpoint	一致	core/internal/config/build.go endpoint 循环	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	10	branch	类型校验	一致	core/internal/config/build.go 类型分支	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	11	field	f	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	12	field	peer	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	16	default	allowed_ips	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	18	branch	pre_shared_key	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	19	field	endpoint 输出	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	23	field	address	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	
+emit-endpoint.mjs	24	field	private_key	一致	core/internal/config/build.go endpoint 字段装配	wireguard endpoint 字段与 462 相同	build_head/build_tail wireguard 向量	行为测试	

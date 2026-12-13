@@ -3164,18 +3164,18 @@ duration.mjs	6	纯数字字符串	core/internal/groups/match.go:84-120	一致
 duration.mjs	9	matchAll	core/internal/groups/match.go:84-120	一致
 duration.mjs	12	单位换算	core/internal/groups/match.go:84-120	一致
 duration.mjs	14	兜底返回	core/internal/groups/match.go:84-120	一致
-emit-endpoint.mjs	3	withPrefix		未定位
-emit-endpoint.mjs	5	空或已带前缀		未定位
-emit-endpoint.mjs	6	按地址族补前缀		未定位
-emit-endpoint.mjs	9	emitEndpoint		未定位
-emit-endpoint.mjs	10	类型校验		未定位
-emit-endpoint.mjs	11	f	backend/internal/nodeexit/exit.go:141	已定位
-emit-endpoint.mjs	12	peer	backend/internal/system/vterm.go:128	已定位
-emit-endpoint.mjs	16	allowed_ips		未定位
-emit-endpoint.mjs	18	pre_shared_key		未定位
-emit-endpoint.mjs	19	endpoint 输出	backend/internal/sub/links.go:158	已定位
-emit-endpoint.mjs	23	address		未定位
-emit-endpoint.mjs	24	private_key		未定位
+emit-endpoint.mjs	3	withPrefix	core/internal/config/build.go 的 endpoint 生成（wireguard）	一致
+emit-endpoint.mjs	5	空或已带前缀	core/internal/config/build.go 的 endpoint 生成（wireguard）	一致
+emit-endpoint.mjs	6	按地址族补前缀	core/internal/config/build.go 的 endpoint 生成（wireguard）	一致
+emit-endpoint.mjs	9	emitEndpoint	core/internal/config/build.go endpoint 循环	一致
+emit-endpoint.mjs	10	类型校验	core/internal/config/build.go 类型分支	一致
+emit-endpoint.mjs	11	f	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	12	peer	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	16	allowed_ips	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	18	pre_shared_key	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	19	endpoint 输出	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	23	address	core/internal/config/build.go endpoint 字段装配	一致
+emit-endpoint.mjs	24	private_key	core/internal/config/build.go endpoint 字段装配	一致
 emit-endpoint.test.mjs	1	assert		未定位
 emit-endpoint.test.mjs	2	test		未定位
 emit-endpoint.test.mjs	3	emitEndpoint		未定位
