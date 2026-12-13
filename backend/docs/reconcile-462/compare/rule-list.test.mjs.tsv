@@ -1,0 +1,8 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rule-list.test.mjs	1	import	assert	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	2	import	test	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	3	import	rule-list.mjs 导出	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	5	test	listTagForUrl：同一网址恒同名，可作文件名与 tag	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	14	test	parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	38	test	parseRuleList：重复只留一条，空名单可识别	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	
+rule-list.test.mjs	44	test	ruleListToSource：一条 headless rule，字段之间是「或」	一致	backend/internal/rulelist/rulelist_test.go	裸域名/通配/Clash/伪协议期望相同	rulelist 测试	行为测试	

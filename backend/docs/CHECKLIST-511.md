@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 5,845 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 2,371/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 5,852 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 2,378/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -73,7 +73,7 @@
 - [x] 462-062 `rename.test.mjs`：360/360 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-063 `routing-model.test.mjs`：647/647 行，44 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-064 `routing.test.mjs`：583/583 行，47 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
-- [x] 462-065 `rule-list.test.mjs`：49/49 行，7 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-065 `rule-list.test.mjs`：49/49 行，7 条登记，7/7 已对账。证据：`compare/rule-list.test.mjs.tsv` + rulelist 测试；提交 7b01f09e。
 - [x] 462-066 `rule-owner.test.mjs`：92/92 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-067 `server-info.mjs`：49/49 行，27 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-068 `server-info.test.mjs`：26/26 行，6 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。

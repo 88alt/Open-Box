@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-list-test 7、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4062,13 +4062,13 @@
 | 4058 | `routing.test.mjs:544` | test | 首包预判未开或无直连终端时不写 bypass — 仅在有直连终端/节点地址且 preMatchBypass 时生成，否则第一条是 sniff；无自定义分流时只挂 port 53 取反 |  |  | 未核对 |  |  |  |
 | 4059 | `routing.test.mjs:553` | test | 订阅与节点直连地址首包预判，排在直连终端前 — 节点 cidr bypass 在终端 bypass 之前；仅节点地址时也写；只有域名或未开预判时不写 |  |  | 未核对 |  |  |  |
 | 4060 | `routing.test.mjs:577` | test | dnsmasq 模式：名单外终端直连 DNS 入站同样劫持 — inbound 合并 [dns-in,dns-in-direct]；未配置时只有 [dns-in] |  |  | 未核对 |  |  |  |
-| 4061 | `rule-list.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 4062 | `rule-list.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 4063 | `rule-list.test.mjs:3` | import | rule-list.mjs 导出 — 导入 listTagForUrl / parseRuleList / ruleListToSource / ruleListIsEmpty / isRuleListTag |  |  | 未核对 |  |  |  |
-| 4064 | `rule-list.test.mjs:5` | test | listTagForUrl：同一网址恒同名，可作文件名与 tag — 格式 ^list-[0-9a-f]{8}$；同 URL 相同、不同 URL 不同；isRuleListTag 通过；空串返回 '' |  |  | 未核对 |  |  |  |
-| 4065 | `rule-list.test.mjs:14` | test | parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过 — payload 列表项与 DOMAIN/DOMAIN-SUFFIX/DOMAIN-KEYWORD/IP-CIDR/IP-CIDR6 解析；PROCESS-NAME/RULE-SET/MATCH/中文说明跳过；+.wildcard、.leading-dot、bare-domain 归 domain_suffix；裸 IP 补 /32 |  |  | 未核对 |  |  |  |
-| 4066 | `rule-list.test.mjs:38` | test | parseRuleList：重复只留一条，空名单可识别 — a.com 与 A.com 视为两条（大小写不同）；仅注释的名单 ruleListIsEmpty 为 true |  |  | 未核对 |  |  |  |
-| 4067 | `rule-list.test.mjs:44` | test | ruleListToSource：一条 headless rule，字段之间是「或」 — version 3；rules 为 [{domain_suffix,ip_cidr}]；空名单 rules 为空 |  |  | 未核对 |  |  |  |
+| 4061 | `rule-list.test.mjs:1` | import | assert — node:assert/strict | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4062 | `rule-list.test.mjs:2` | import | test — node:test | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4063 | `rule-list.test.mjs:3` | import | rule-list.mjs 导出 — 导入 listTagForUrl / parseRuleList / ruleListToSource / ruleListIsEmpty / isRuleListTag | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4064 | `rule-list.test.mjs:5` | test | listTagForUrl：同一网址恒同名，可作文件名与 tag — 格式 ^list-[0-9a-f]{8}$；同 URL 相同、不同 URL 不同；isRuleListTag 通过；空串返回 '' | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4065 | `rule-list.test.mjs:14` | test | parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过 — payload 列表项与 DOMAIN/DOMAIN-SUFFIX/DOMAIN-KEYWORD/IP-CIDR/IP-CIDR6 解析；PROCESS-NAME/RULE-SET/MATCH/中文说明跳过；+.wildcard、.leading-dot、bare-domain 归 domain_suffix；裸 IP 补 /32 | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4066 | `rule-list.test.mjs:38` | test | parseRuleList：重复只留一条，空名单可识别 — a.com 与 A.com 视为两条（大小写不同）；仅注释的名单 ruleListIsEmpty 为 true | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
+| 4067 | `rule-list.test.mjs:44` | test | ruleListToSource：一条 headless rule，字段之间是「或」 — version 3；rules 为 [{domain_suffix,ip_cidr}]；空名单 rules 为空 | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
 | 4068 | `rule-owner.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 4069 | `rule-owner.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 4070 | `rule-owner.test.mjs:3` | import | connectionOwner, findKernelRule, parseKernelRuleText, ruleOwner — 从 ./rule-owner.mjs 导入四个被测函数 |  |  | 未核对 |  |  |  |

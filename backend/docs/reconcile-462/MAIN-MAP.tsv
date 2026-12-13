@@ -4059,13 +4059,13 @@ routing.test.mjs	502	终端分流「直连」首包预判 bypass 规则排在 sn
 routing.test.mjs	544	首包预判未开或无直连终端时不写 bypass		未定位
 routing.test.mjs	553	订阅与节点直连地址首包预判，排在直连终端前		未定位
 routing.test.mjs	577	dnsmasq 模式：名单外终端直连 DNS 入站同样劫持		未定位
-rule-list.test.mjs	1	assert		未定位
-rule-list.test.mjs	2	test		未定位
-rule-list.test.mjs	3	rule-list.mjs 导出	backend/internal/geodata/geodata.go:243	已定位
-rule-list.test.mjs	5	listTagForUrl：同一网址恒同名，可作文件名与 tag		未定位
-rule-list.test.mjs	14	parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过		未定位
-rule-list.test.mjs	38	parseRuleList：重复只留一条，空名单可识别		未定位
-rule-list.test.mjs	44	ruleListToSource：一条 headless rule，字段之间是「或」		未定位
+rule-list.test.mjs	1	assert	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	2	test	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	3	rule-list.mjs 导出	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	5	listTagForUrl：同一网址恒同名，可作文件名与 tag	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	14	parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	38	parseRuleList：重复只留一条，空名单可识别	backend/internal/rulelist/rulelist_test.go	一致
+rule-list.test.mjs	44	ruleListToSource：一条 headless rule，字段之间是「或」	backend/internal/rulelist/rulelist_test.go	一致
 rule-owner.test.mjs	1	assert		未定位
 rule-owner.test.mjs	2	test		未定位
 rule-owner.test.mjs	3	connectionOwner, findKernelRule, parseKernelRuleText, ruleOwner		未定位
