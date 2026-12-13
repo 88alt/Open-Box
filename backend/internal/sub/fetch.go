@@ -207,6 +207,9 @@ func ParseUserinfo(h string) *Usage {
 		case "download":
 			u.Download = &v
 		case "total":
+			if v == 0 {
+				continue
+			}
 			u.Total = &v
 		case "expire":
 			if v == 0 {

@@ -260,8 +260,13 @@ func TestParseUserinfo(t *testing.T) {
 		t.Fatalf("%+v", u)
 	}
 	u = ParseUserinfo("total=9; expire=0")
-	if u == nil || u.Expire != nil {
+	if u == nil || u.Expire != nil || u.Total == nil || *u.Total != 9 {
 		t.Fatalf("expire=0 应为 nil: %+v", u)
+	}
+	if u = ParseUserinfo("upload=0; total=0; expire=0"); u == nil {
+		t.Fatal("upload=0 仍算有效字段")
+	} else if u.Total != nil || u.Expire != nil {
+		t.Fatalf("total=0 / expire=0 应视为没给: %+v", u)
 	}
 	for _, s := range []string{"", "garbage", "upload=abc", "upload=-1"} {
 		if ParseUserinfo(s) != nil {

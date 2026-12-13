@@ -7,7 +7,7 @@ subscription-userinfo.test.mjs	6	assert	四项齐全	一致	TestParseUserinfo	up
 subscription-userinfo.test.mjs	7	assert	缺项 + 大小写	一致	fetch.go ToLower；TestParseUserinfo	键大小写不敏感	测试通过	行为测试	
 subscription-userinfo.test.mjs	8	assert	乱值与科学计数	一致	TestParseUserinfo	abc/-5 跳过；1e3 取整	测试通过	行为测试	
 subscription-userinfo.test.mjs	9	assert	无已知字段 → null	一致	TestParseUserinfo	garbage 返回 nil	测试通过	行为测试	
-subscription-userinfo.test.mjs	10	assert	全 0：total/expire 视为没给	差异（main 保留 total=0）	fetch.go:177-180	total=0 main 为 0，expire=0 仍 nil	代码对照	代码对照	
+subscription-userinfo.test.mjs	10	assert	全 0：total/expire 视为没给	一致（本轮补齐）	backend/internal/sub/fetch.go ParseUserinfo	total=0 / expire=0 都视为没给	测试通过	行为测试	
 subscription-userinfo.test.mjs	11	assert	空字符串 → null	一致	TestParseUserinfo	"" 返回 nil	测试通过	行为测试	
 subscription-userinfo.test.mjs	12	assert	undefined → null	一致（Go 零值）	ParseUserinfo("")	空串返回 nil	测试通过	行为测试	
 subscription-userinfo.test.mjs	15	test	userinfoFromHeaders 两分支	一致（等价 Header.Get）	fetch.go:100	Go 只走 http.Header	TestFetch	行为测试	

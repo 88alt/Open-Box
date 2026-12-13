@@ -3,7 +3,7 @@ subscription-userinfo.mjs	5	const	FIELDS upload/download/total/expire	一致	bac
 subscription-userinfo.mjs	7	export	parseSubscriptionUserinfo	一致	fetch.go:151 ParseUserinfo	只解析四项，缺项 nil	测试通过	行为测试	
 subscription-userinfo.mjs	8	guard	非字符串 header 当空	一致	fetch.go:152 参数为 string	Go 侧只接字符串，空串走下一判断	测试通过	行为测试	
 subscription-userinfo.mjs	9	guard	空/纯空白 → null	一致	fetch.go:152-154	TrimSpace 为空返回 nil	测试通过	行为测试	
-subscription-userinfo.mjs	10	init	四项初始 null	一致	fetch.go:155 &Usage{}	指针字段缺省 nil	测试通过	行为测试	
+subscription-userinfo.mjs	10	init	四项初始 null	一致（本轮补齐）	backend/internal/sub/fetch.go ParseUserinfo	total=0 / expire=0 都视为没给	测试通过	行为测试	
 subscription-userinfo.mjs	11	seen	是否解析到合法字段	一致	fetch.go:156 found	同	测试通过	行为测试	
 subscription-userinfo.mjs	12	loop	按 ; 分段	一致	fetch.go:157	Split(h,";")	测试通过	行为测试	
 subscription-userinfo.mjs	13	split	indexOf =	一致	fetch.go:158-161	SplitN 两段，无 = 跳过	测试通过	行为测试	
@@ -12,7 +12,7 @@ subscription-userinfo.mjs	15	key	键 trim 转小写	一致	fetch.go:171	ToLower(
 subscription-userinfo.mjs	16	guard	只认四个字段	一致	fetch.go:171-183 switch	default continue	测试通过	行为测试	
 subscription-userinfo.mjs	17	value	Number(值 trim)	一致	fetch.go:162	ParseFloat(TrimSpace)，兼容小数/科学计数	测试通过	行为测试	
 subscription-userinfo.mjs	18	guard	非有限数或负数跳过	一致	fetch.go:163	err 或 n<0 跳过	测试通过	行为测试	
-subscription-userinfo.mjs	20	guard	total=0 / expire=0 视为没给	差异（main 只跳过 expire=0）	fetch.go:177-180	total=0 在 462 被丢弃，main 保留为 0	代码对照	代码对照	
+subscription-userinfo.mjs	20	guard	total=0 / expire=0 视为没给	一致（本轮补齐）	backend/internal/sub/fetch.go ParseUserinfo	total=0 / expire=0 都视为没给	测试通过	行为测试	
 subscription-userinfo.mjs	21	field	取整写入（Math.floor）	一致	fetch.go:165	int64 截断，正数与 floor 同	测试通过	行为测试	
 subscription-userinfo.mjs	22	seen	标记合法字段	一致	fetch.go:182	found=true	测试通过	行为测试	
 subscription-userinfo.mjs	24	return	seen 真返回 out，否则 null	一致	fetch.go:184-189	同	测试通过	行为测试	
