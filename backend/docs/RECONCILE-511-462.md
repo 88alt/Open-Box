@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3085,80 +3085,80 @@
 | 3081 | `dns-upstream.test.mjs:5` | test | isValidDnsUpstream 只认 IPv4/IPv6 — 合法裸地址通过；域名、协议、端口、路径、空白、未指定地址、非字符串均失败 | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
 | 3082 | `dns-upstream.test.mjs:14` | test | 协议与 server 条目形状 — DNS_PROTOCOLS 仅 udp/tcp，未知协议兜底，端口非 53 才写 server_port | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
 | 3083 | `dns-upstream.test.mjs:31` | test | normalizeDnsUpstream 老档案归一 — DoH/DoT 折成主机 IP、域名折空、方括号 v6 去括号、空白去空白 | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
-| 3084 | `dns.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3085 | `dns.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3086 | `dns.test.mjs:3` | import | dns.mjs 导出 — buildDns as rawBuildDns、buildDnsWithResolvers、directResolverServers、dnsPolicyClasses、ipv6ProxyMode、FAKEIP_V4、HTTPS_RR_RULE、applyProxyUpstreamRoutes、isProxyResolverTag |  |  | 未核对 |  |  |  |
-| 3087 | `dns.test.mjs:4` | import | flip.mjs 导出 — FLIP_FALLBACK_TAG、flattenFlipRule、flipFlagMap、flipFlagOfRule |  |  | 未核对 |  |  |  |
-| 3088 | `dns.test.mjs:5` | import | routing-model.mjs — DEFAULT_BUILTIN、normalizeRouting |  |  | 未核对 |  |  |  |
-| 3089 | `dns.test.mjs:6` | import | client-routes.mjs — normalizeClientRoutes |  |  | 未核对 |  |  |  |
-| 3090 | `dns.test.mjs:10` | function | isHttpsRule — 识别 HTTPS/SVCB 回空的 predefined 规则 |  |  | 未核对 |  |  |  |
-| 3091 | `dns.test.mjs:17` | function | effectiveView — 按当前类别展开开关，得到内核此刻生效的 DNS 视图 |  |  | 未核对 |  |  |  |
-| 3092 | `dns.test.mjs:19` | branch | rules 非数组 — 直接返回 dns 原对象 |  |  | 未核对 |  |  |  |
-| 3093 | `dns.test.mjs:20` | function | conf — normalizeRouting(profile.routing) |  |  | 未核对 |  |  |  |
-| 3094 | `dns.test.mjs:22` | branch | 遍历 flipFlagMap — 为每个开关计算 state[tag] |  |  | 未核对 |  |  |  |
-| 3095 | `dns.test.mjs:23` | branch | 兜底/策略判定 — 兜底看 resolvers.fallback 是否 dns-proxy；策略看不是 dns-direct |  |  | 未核对 |  |  |  |
-| 3096 | `dns.test.mjs:25` | function | matchOf — 去掉 server 字段后序列化用于比较条件 |  |  | 未核对 |  |  |  |
-| 3097 | `dns.test.mjs:28` | branch | 遍历 dns.rules — 逐条展开或保留 |  |  | 未核对 |  |  |  |
-| 3098 | `dns.test.mjs:29` | branch | flipFlagOfRule 命中 — 进入开关规则处理 |  |  | 未核对 |  |  |  |
-| 3099 | `dns.test.mjs:31` | branch | 展平结果为 null — continue 跳过 |  |  | 未核对 |  |  |  |
-| 3100 | `dns.test.mjs:33` | branch | shadowed — 有 server 且无 query_type 时记录将被覆盖的匹配条件 |  |  | 未核对 |  |  |  |
-| 3101 | `dns.test.mjs:36` | branch | 兜底开关规则集 — 单条 rule_set 等于 FLIP_FALLBACK_TAG 时跳过 |  |  | 未核对 |  |  |  |
-| 3102 | `dns.test.mjs:37` | branch | 去掉被覆盖的直连支 — 匹配 shadowed 且 server 为 dns-direct 时丢弃 |  |  | 未核对 |  |  |  |
-| 3103 | `dns.test.mjs:40` | function | effectiveView 返回 — 返回 dns 副本与 final（dns-proxy / dns-direct） |  |  | 未核对 |  |  |  |
-| 3104 | `dns.test.mjs:42` | function | buildDns — 测试用包装：先 effectiveView，再滤掉 HTTPS 规则 |  |  | 未核对 |  |  |  |
-| 3105 | `dns.test.mjs:44` | branch | 过滤 HTTPS 规则 — rules 为数组时 filter(!isHttpsRule) |  |  | 未核对 |  |  |  |
-| 3106 | `dns.test.mjs:47` | import | local-subnets.mjs — cidrContains、cidrsOverlap |  |  | 未核对 |  |  |  |
-| 3107 | `dns.test.mjs:55` | constant | base — 测试基准档案：ipv6 true、dns split/dnsmasq、routing fallbackDefault proxy |  |  | 未核对 |  |  |  |
-| 3108 | `dns.test.mjs:62` | function | withRouting — 合并 routing 与覆盖字段 |  |  | 未核对 |  |  |  |
-| 3109 | `dns.test.mjs:129` | constant | GROUPS — groupTags direct/所有-自动/block |  |  | 未核对 |  |  |  |
-| 3110 | `dns.test.mjs:49` | test | FakeIP 使用保留段且不与默认池重叠 — FAKEIP_V4 在 198.18.0.0/15 内，与 198.18.0.0/16、198.15.0.0/16 不重叠 |  |  | 未核对 |  |  |  |
-| 3111 | `dns.test.mjs:64` | test | hijack 模式直连侧用上游 DNS — dns-direct 用 223.5.5.5 或系统首台；dns-local 只服务本地主机名 |  |  | 未核对 |  |  |  |
-| 3112 | `dns.test.mjs:74` | test | off 模式无 local — dns-direct 用系统上游，无 local 服务器与 dns-local 规则 |  |  | 未核对 |  |  |  |
-| 3113 | `dns.test.mjs:81` | test | hijack 读不到系统上游按地区退回 — 国内 223.5.5.5、国外 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 3114 | `dns.test.mjs:87` | test | dnsmasq 模式不用 local — 填了 IP 用 IP，direct=wan 用系统上游 |  |  | 未核对 |  |  |  |
-| 3115 | `dns.test.mjs:94` | test | dnsmasq 读不到系统上游用随包默认 — servers[0].server 为 223.5.5.5 |  |  | 未核对 |  |  |  |
-| 3116 | `dns.test.mjs:99` | test | 上游 DNS 在两侧做主/备 — directExtras 中 wan 展开为系统首台，与主上游重复的去重 |  |  | 未核对 |  |  |  |
-| 3117 | `dns.test.mjs:108` | test | 代理侧用上游 DNS — 系统上游首台、不写 detour、UDP 53；读不到退 1.1.1.1；备用带 detour 其他 |  |  | 未核对 |  |  |  |
-| 3118 | `dns.test.mjs:116` | test | directResolverServers 生成 — 主+备用、非 53 写 ip:port、wan 展开全部系统上游、读不到按地区退回 |  |  | 未核对 |  |  |  |
-| 3119 | `dns.test.mjs:131` | test | 兜底走代理时日期用代理侧解析 — dns-proxy 为 1.1.1.1 tcp detour 其他，final dns-proxy |  |  | 未核对 |  |  |  |
-| 3120 | `dns.test.mjs:139` | test | 兜底直连时 final 回本地 — final 为 dns-direct |  |  | 未核对 |  |  |  |
-| 3121 | `dns.test.mjs:144` | test | 走代理站点集共用一组解析器 — servers 仅 dns-direct/dns-proxy；规则集与手写域名拆成相邻两条 |  |  | 未核对 |  |  |  |
-| 3122 | `dns.test.mjs:157` | test | 走直连站点集此刻本地解析但保留代理支 — 生效视图用 dns-direct，原始结构第一条是 obflip 开关支 |  |  | 未核对 |  |  |  |
-| 3123 | `dns.test.mjs:169` | test | default 空时按成员表第一项 — 规则为 dns-direct geosite-x |  |  | 未核对 |  |  |  |
-| 3124 | `dns.test.mjs:174` | test | 内核当前选择优先于档案默认 — selections 决定谷歌走代理、中国直连，final 代理 |  |  | 未核对 |  |  |  |
-| 3125 | `dns.test.mjs:189` | test | geoip 规则集不进 DNS 规则 — 只保留 geosite-netflix 一条 |  |  | 未核对 |  |  |  |
-| 3126 | `dns.test.mjs:199` | test | 只有 geoip 的站点集不生成规则 — rules 空、servers 2 台 |  |  | 未核对 |  |  |  |
-| 3127 | `dns.test.mjs:208` | test | 规则集链接只引用域名那份 — domain+ip 引用 tag，ip-only 无规则，无形状表按老样子引用 |  |  | 未核对 |  |  |  |
-| 3128 | `dns.test.mjs:220` | test | 只有 IP 条件的站点集不进 DNS — rules 空、servers 2 台 |  |  | 未核对 |  |  |  |
-| 3129 | `dns.test.mjs:226` | test | 分流 DNS 关闭只剩直连通道 — servers 1 台、final dns-direct、无 rules |  |  | 未核对 |  |  |  |
-| 3130 | `dns.test.mjs:233` | test | reverse_mapping 恒开 — 分流与非分流都为 true |  |  | 未核对 |  |  |  |
-| 3131 | `dns.test.mjs:238` | test | ipv6 关时 strategy=ipv4_only — buildDns ipv6 false |  |  | 未核对 |  |  |  |
-| 3132 | `dns.test.mjs:243` | test | 无节点组时兜底代理落回直连 — final dns-direct |  |  | 未核对 |  |  |  |
-| 3133 | `dns.test.mjs:248` | test | dnsPolicyClasses 类别表 — 默认类别与 selections 覆盖后的映射，纯 IP 站点集不出现 |  |  | 未核对 |  |  |  |
-| 3134 | `dns.test.mjs:267` | test | 前置自定义分流走代理交代理侧解析器 — 三条域名规则都指向 dns-proxy，不新开解析器 |  |  | 未核对 |  |  |  |
-| 3135 | `dns.test.mjs:289` | test | 前置自定义分流直连行走直连侧 — 无 dns-custom 服务器，规则 server 为 dns-direct |  |  | 未核对 |  |  |  |
-| 3136 | `dns.test.mjs:298` | test | 前置自定义仅 IP/geoip/port 行不进 DNS — 无 dns-custom、无 ip_cidr/port/port_range 规则 |  |  | 未核对 |  |  |  |
-| 3137 | `dns.test.mjs:316` | test | DNS 规则顺序与连接侧一致 — custom < directHosts < source_ip_cidr < 站点集，且无按规则集 reject |  |  | 未核对 |  |  |  |
-| 3138 | `dns.test.mjs:333` | test | 前置自定义拒绝行解析也拒 — 规则 { domain, action: reject } |  |  | 未核对 |  |  |  |
-| 3139 | `dns.test.mjs:338` | test | 终端分流（劫持）按出口解析 — 直连终端用 dns-terminal-direct，代理/节点用 dns-proxy，block 用 reject，未知出口丢弃 |  |  | 未核对 |  |  |  |
-| 3140 | `dns.test.mjs:372` | test | 终端分流（dnsmasq）不生成来源规则 — 无 source_ip_cidr，independent_cache undefined |  |  | 未核对 |  |  |  |
-| 3141 | `dns.test.mjs:378` | test | dnsmasq 终端规则顺序与本地主机名回交 — bypass < custom < direct/proxy 终端 < 站点集；dns-local 规则按来源成对出现 |  |  | 未核对 |  |  |  |
-| 3142 | `dns.test.mjs:427` | test | 劫持模式 bypass 终端排在前置分流前 — bypassAt < customAt < directAt，bypass 用 dns-terminal-direct |  |  | 未核对 |  |  |  |
-| 3143 | `dns.test.mjs:439` | test | 名单外终端专用入站 — inbound dns-in-direct 指向 dns-terminal-direct，本地主机名交回 dns-local |  |  | 未核对 |  |  |  |
-| 3144 | `dns.test.mjs:457` | test | FakeIP 原型（dns.fakeIpForProxy） — fakeip 服务器段、A/AAAA 占位规则在真解析器前、拒绝行不变、兜底占位、关 IPv6 不给 v6 段 |  |  | 未核对 |  |  |  |
-| 3145 | `dns.test.mjs:493` | test | FakeIP 指定终端走代理先占位 — source_ip_cidr 规则 query_type A/AAAA，下一条 dns-proxy |  |  | 未核对 |  |  |  |
-| 3146 | `dns.test.mjs:504` | test | IPv6 代理降为 IPv4 — 走代理前插 AAAA 回空 predefined，final 代理，FakeIP 不给 v6 段 |  |  | 未核对 |  |  |  |
-| 3147 | `dns.test.mjs:542` | test | ipv6ProxyMode 取值 — off/node/ipv4/bypass 四态；bypass 双栈不回空 AAAA |  |  | 未核对 |  |  |  |
-| 3148 | `dns.test.mjs:553` | test | IPv6 bypass + FakeIP — 占位只管 A，AAAA 交真实解析器；node 模式 A/AAAA 都占位；ipv4 模式 AAAA 回空 |  |  | 未核对 |  |  |  |
-| 3149 | `dns.test.mjs:570` | test | 直连侧协议 — 按 directProtocol 出 udp/tcp；未填或未知按 udp；上游 DNS 用 UDP |  |  | 未核对 |  |  |  |
-| 3150 | `dns.test.mjs:580` | test | 代理侧协议 — 所有代理侧规则共用 dns-proxy，按 proxyProtocol 出，默认 tcp |  |  | 未核对 |  |  |  |
-| 3151 | `dns.test.mjs:598` | test | 域名/DoH 上游地址不进配置 — 直连退 223.5.5.5，代理退 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 3152 | `dns.test.mjs:604` | test | 上游端口只在改动时写 — directPort 5353 写出，wan 固定 53，默认无 server_port |  |  | 未核对 |  |  |  |
-| 3153 | `dns.test.mjs:616` | test | HTTPS/SVCB 回空规则位置 — 排在 dns-local 之后、站点集之前；全直连不加；仅 IP 站点集时只剩该条与兜底支 |  |  | 未核对 |  |  |  |
-| 3154 | `dns.test.mjs:630` | test | 代理 DNS 备用上游并发竞速 — evaluate/respond 成对且 tag 唯一、只认 NOERROR、备用与主解析器同 detour、同地址备用忽略 |  |  | 未核对 |  |  |  |
-| 3155 | `dns.test.mjs:663` | test | buildDnsWithResolvers 的 ruleOwners — custom/policy 分段覆盖全部规则、无缝隙、可定位直连解析器 |  |  | 未核对 |  |  |  |
-| 3156 | `dns.test.mjs:684` | test | applyProxyUpstreamRoutes 写 detour — 站点集/兜底写 selectors、直连不写 detour、拒绝写内置拒绝、判断失败保持兜底 |  |  | 未核对 |  |  |  |
-| 3157 | `dns.test.mjs:703` | test | isProxyResolverTag 识别规则 — dns-proxy/dns-policy-N/dns-custom-N/dns-client-N 为真，direct/fakeip/local/rewrite 为假 |  |  | 未核对 |  |  |  |
+| 3084 | `dns.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3085 | `dns.test.mjs:2` | import | test — node:test | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3086 | `dns.test.mjs:3` | import | dns.mjs 导出 — buildDns as rawBuildDns、buildDnsWithResolvers、directResolverServers、dnsPolicyClasses、ipv6ProxyMode、FAKEIP_V4、HTTPS_RR_RULE、applyProxyUpstreamRoutes、isProxyResolverTag | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3087 | `dns.test.mjs:4` | import | flip.mjs 导出 — FLIP_FALLBACK_TAG、flattenFlipRule、flipFlagMap、flipFlagOfRule | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3088 | `dns.test.mjs:5` | import | routing-model.mjs — DEFAULT_BUILTIN、normalizeRouting | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3089 | `dns.test.mjs:6` | import | client-routes.mjs — normalizeClientRoutes | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3090 | `dns.test.mjs:10` | function | isHttpsRule — 识别 HTTPS/SVCB 回空的 predefined 规则 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3091 | `dns.test.mjs:17` | function | effectiveView — 按当前类别展开开关，得到内核此刻生效的 DNS 视图 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3092 | `dns.test.mjs:19` | branch | rules 非数组 — 直接返回 dns 原对象 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3093 | `dns.test.mjs:20` | function | conf — normalizeRouting(profile.routing) | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3094 | `dns.test.mjs:22` | branch | 遍历 flipFlagMap — 为每个开关计算 state[tag] | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3095 | `dns.test.mjs:23` | branch | 兜底/策略判定 — 兜底看 resolvers.fallback 是否 dns-proxy；策略看不是 dns-direct | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3096 | `dns.test.mjs:25` | function | matchOf — 去掉 server 字段后序列化用于比较条件 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3097 | `dns.test.mjs:28` | branch | 遍历 dns.rules — 逐条展开或保留 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3098 | `dns.test.mjs:29` | branch | flipFlagOfRule 命中 — 进入开关规则处理 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3099 | `dns.test.mjs:31` | branch | 展平结果为 null — continue 跳过 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3100 | `dns.test.mjs:33` | branch | shadowed — 有 server 且无 query_type 时记录将被覆盖的匹配条件 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3101 | `dns.test.mjs:36` | branch | 兜底开关规则集 — 单条 rule_set 等于 FLIP_FALLBACK_TAG 时跳过 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3102 | `dns.test.mjs:37` | branch | 去掉被覆盖的直连支 — 匹配 shadowed 且 server 为 dns-direct 时丢弃 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3103 | `dns.test.mjs:40` | function | effectiveView 返回 — 返回 dns 副本与 final（dns-proxy / dns-direct） | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3104 | `dns.test.mjs:42` | function | buildDns — 测试用包装：先 effectiveView，再滤掉 HTTPS 规则 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3105 | `dns.test.mjs:44` | branch | 过滤 HTTPS 规则 — rules 为数组时 filter(!isHttpsRule) | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3106 | `dns.test.mjs:47` | import | local-subnets.mjs — cidrContains、cidrsOverlap | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3107 | `dns.test.mjs:55` | constant | base — 测试基准档案：ipv6 true、dns split/dnsmasq、routing fallbackDefault proxy | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3108 | `dns.test.mjs:62` | function | withRouting — 合并 routing 与覆盖字段 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3109 | `dns.test.mjs:129` | constant | GROUPS — groupTags direct/所有-自动/block | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3110 | `dns.test.mjs:49` | test | FakeIP 使用保留段且不与默认池重叠 — FAKEIP_V4 在 198.18.0.0/15 内，与 198.18.0.0/16、198.15.0.0/16 不重叠 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3111 | `dns.test.mjs:64` | test | hijack 模式直连侧用上游 DNS — dns-direct 用 223.5.5.5 或系统首台；dns-local 只服务本地主机名 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3112 | `dns.test.mjs:74` | test | off 模式无 local — dns-direct 用系统上游，无 local 服务器与 dns-local 规则 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3113 | `dns.test.mjs:81` | test | hijack 读不到系统上游按地区退回 — 国内 223.5.5.5、国外 1.1.1.1 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3114 | `dns.test.mjs:87` | test | dnsmasq 模式不用 local — 填了 IP 用 IP，direct=wan 用系统上游 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3115 | `dns.test.mjs:94` | test | dnsmasq 读不到系统上游用随包默认 — servers[0].server 为 223.5.5.5 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3116 | `dns.test.mjs:99` | test | 上游 DNS 在两侧做主/备 — directExtras 中 wan 展开为系统首台，与主上游重复的去重 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3117 | `dns.test.mjs:108` | test | 代理侧用上游 DNS — 系统上游首台、不写 detour、UDP 53；读不到退 1.1.1.1；备用带 detour 其他 | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3118 | `dns.test.mjs:116` | test | directResolverServers 生成 — 主+备用、非 53 写 ip:port、wan 展开全部系统上游、读不到按地区退回 | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3119 | `dns.test.mjs:131` | test | 兜底走代理时日期用代理侧解析 — dns-proxy 为 1.1.1.1 tcp detour 其他，final dns-proxy | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3120 | `dns.test.mjs:139` | test | 兜底直连时 final 回本地 — final 为 dns-direct | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3121 | `dns.test.mjs:144` | test | 走代理站点集共用一组解析器 — servers 仅 dns-direct/dns-proxy；规则集与手写域名拆成相邻两条 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3122 | `dns.test.mjs:157` | test | 走直连站点集此刻本地解析但保留代理支 — 生效视图用 dns-direct，原始结构第一条是 obflip 开关支 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3123 | `dns.test.mjs:169` | test | default 空时按成员表第一项 — 规则为 dns-direct geosite-x | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3124 | `dns.test.mjs:174` | test | 内核当前选择优先于档案默认 — selections 决定谷歌走代理、中国直连，final 代理 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3125 | `dns.test.mjs:189` | test | geoip 规则集不进 DNS 规则 — 只保留 geosite-netflix 一条 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3126 | `dns.test.mjs:199` | test | 只有 geoip 的站点集不生成规则 — rules 空、servers 2 台 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3127 | `dns.test.mjs:208` | test | 规则集链接只引用域名那份 — domain+ip 引用 tag，ip-only 无规则，无形状表按老样子引用 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3128 | `dns.test.mjs:220` | test | 只有 IP 条件的站点集不进 DNS — rules 空、servers 2 台 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3129 | `dns.test.mjs:226` | test | 分流 DNS 关闭只剩直连通道 — servers 1 台、final dns-direct、无 rules | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3130 | `dns.test.mjs:233` | test | reverse_mapping 恒开 — 分流与非分流都为 true | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3131 | `dns.test.mjs:238` | test | ipv6 关时 strategy=ipv4_only — buildDns ipv6 false | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3132 | `dns.test.mjs:243` | test | 无节点组时兜底代理落回直连 — final dns-direct | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3133 | `dns.test.mjs:248` | test | dnsPolicyClasses 类别表 — 默认类别与 selections 覆盖后的映射，纯 IP 站点集不出现 | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3134 | `dns.test.mjs:267` | test | 前置自定义分流走代理交代理侧解析器 — 三条域名规则都指向 dns-proxy，不新开解析器 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3135 | `dns.test.mjs:289` | test | 前置自定义分流直连行走直连侧 — 无 dns-custom 服务器，规则 server 为 dns-direct | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3136 | `dns.test.mjs:298` | test | 前置自定义仅 IP/geoip/port 行不进 DNS — 无 dns-custom、无 ip_cidr/port/port_range 规则 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3137 | `dns.test.mjs:316` | test | DNS 规则顺序与连接侧一致 — custom < directHosts < source_ip_cidr < 站点集，且无按规则集 reject | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3138 | `dns.test.mjs:333` | test | 前置自定义拒绝行解析也拒 — 规则 { domain, action: reject } | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3139 | `dns.test.mjs:338` | test | 终端分流（劫持）按出口解析 — 直连终端用 dns-terminal-direct，代理/节点用 dns-proxy，block 用 reject，未知出口丢弃 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3140 | `dns.test.mjs:372` | test | 终端分流（dnsmasq）不生成来源规则 — 无 source_ip_cidr，independent_cache undefined | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3141 | `dns.test.mjs:378` | test | dnsmasq 终端规则顺序与本地主机名回交 — bypass < custom < direct/proxy 终端 < 站点集；dns-local 规则按来源成对出现 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3142 | `dns.test.mjs:427` | test | 劫持模式 bypass 终端排在前置分流前 — bypassAt < customAt < directAt，bypass 用 dns-terminal-direct | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3143 | `dns.test.mjs:439` | test | 名单外终端专用入站 — inbound dns-in-direct 指向 dns-terminal-direct，本地主机名交回 dns-local | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3144 | `dns.test.mjs:457` | test | FakeIP 原型（dns.fakeIpForProxy） — fakeip 服务器段、A/AAAA 占位规则在真解析器前、拒绝行不变、兜底占位、关 IPv6 不给 v6 段 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3145 | `dns.test.mjs:493` | test | FakeIP 指定终端走代理先占位 — source_ip_cidr 规则 query_type A/AAAA，下一条 dns-proxy | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3146 | `dns.test.mjs:504` | test | IPv6 代理降为 IPv4 — 走代理前插 AAAA 回空 predefined，final 代理，FakeIP 不给 v6 段 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3147 | `dns.test.mjs:542` | test | ipv6ProxyMode 取值 — off/node/ipv4/bypass 四态；bypass 双栈不回空 AAAA | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3148 | `dns.test.mjs:553` | test | IPv6 bypass + FakeIP — 占位只管 A，AAAA 交真实解析器；node 模式 A/AAAA 都占位；ipv4 模式 AAAA 回空 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3149 | `dns.test.mjs:570` | test | 直连侧协议 — 按 directProtocol 出 udp/tcp；未填或未知按 udp；上游 DNS 用 UDP | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3150 | `dns.test.mjs:580` | test | 代理侧协议 — 所有代理侧规则共用 dns-proxy，按 proxyProtocol 出，默认 tcp | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3151 | `dns.test.mjs:598` | test | 域名/DoH 上游地址不进配置 — 直连退 223.5.5.5，代理退 1.1.1.1 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3152 | `dns.test.mjs:604` | test | 上游端口只在改动时写 — directPort 5353 写出，wan 固定 53，默认无 server_port | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3153 | `dns.test.mjs:616` | test | HTTPS/SVCB 回空规则位置 — 排在 dns-local 之后、站点集之前；全直连不加；仅 IP 站点集时只剩该条与兜底支 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3154 | `dns.test.mjs:630` | test | 代理 DNS 备用上游并发竞速 — evaluate/respond 成对且 tag 唯一、只认 NOERROR、备用与主解析器同 detour、同地址备用忽略 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3155 | `dns.test.mjs:663` | test | buildDnsWithResolvers 的 ruleOwners — custom/policy 分段覆盖全部规则、无缝隙、可定位直连解析器 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
+| 3156 | `dns.test.mjs:684` | test | applyProxyUpstreamRoutes 写 detour — 站点集/兜底写 selectors、直连不写 detour、拒绝写内置拒绝、判断失败保持兜底 | 对应 dns.mjs 未核对路径 | detour/policyClasses 待核 511 | 未核对 | 读代码 | 读代码 |  |
+| 3157 | `dns.test.mjs:703` | test | isProxyResolverTag 识别规则 — dns-proxy/dns-policy-N/dns-custom-N/dns-client-N 为真，direct/fakeip/local/rewrite 为假 | core/internal/routing/dns*_test.go；dns golden | DNS 规则/上游/竞速期望相同 | 一致 | dns 测试 | 行为测试 |  |
 | 3158 | `duration.mjs:2` | export | parseDuration — 解析 sing-box 时长写法，返回毫秒，解析不出返回 0 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
 | 3159 | `duration.mjs:3` | branch | 数字输入 — 有限数字按秒乘 1000 返回 | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |
 | 3160 | `duration.mjs:4` | default | text — String(raw//'').trim() | core/internal/groups/match.go:84-120 | ms/单位组合与 462 相同 | 一致 | match_vectors_test TestParseDurationVectors | 行为测试 |  |

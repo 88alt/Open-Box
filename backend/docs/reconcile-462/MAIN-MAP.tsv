@@ -3082,80 +3082,80 @@ dns-upstream.test.mjs	3	dns-upstream.mjs 导出	core/internal/routing/dnsupstrea
 dns-upstream.test.mjs	5	isValidDnsUpstream 只认 IPv4/IPv6	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns-upstream.test.mjs	14	协议与 server 条目形状	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns-upstream.test.mjs	31	normalizeDnsUpstream 老档案归一	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
-dns.test.mjs	1	assert		未定位
-dns.test.mjs	2	test		未定位
-dns.test.mjs	3	dns.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns.test.mjs	4	flip.mjs 导出		未定位
-dns.test.mjs	5	routing-model.mjs		未定位
-dns.test.mjs	6	client-routes.mjs	backend/internal/contentfilter/sourcefetch.go:199	已定位
-dns.test.mjs	10	isHttpsRule		未定位
-dns.test.mjs	17	effectiveView		未定位
-dns.test.mjs	19	rules 非数组	backend/internal/clientapp/app_public.go:226	已定位
-dns.test.mjs	20	conf		未定位
-dns.test.mjs	22	遍历 flipFlagMap		未定位
-dns.test.mjs	23	兜底/策略判定		未定位
-dns.test.mjs	25	matchOf		未定位
-dns.test.mjs	28	遍历 dns.rules		未定位
-dns.test.mjs	29	flipFlagOfRule 命中	backend/internal/routedecide/decide.go:243	已定位
-dns.test.mjs	31	展平结果为 null		未定位
-dns.test.mjs	33	shadowed		未定位
-dns.test.mjs	36	兜底开关规则集		未定位
-dns.test.mjs	37	去掉被覆盖的直连支		未定位
-dns.test.mjs	40	effectiveView 返回		未定位
-dns.test.mjs	42	buildDns		未定位
-dns.test.mjs	44	过滤 HTTPS 规则		未定位
-dns.test.mjs	47	local-subnets.mjs	backend/internal/mihomo/dnsconfig.go:433	已定位
-dns.test.mjs	55	base	backend/internal/kernelgen/kernelgen.go:332	已定位
-dns.test.mjs	62	withRouting		未定位
-dns.test.mjs	129	GROUPS		未定位
-dns.test.mjs	49	FakeIP 使用保留段且不与默认池重叠		未定位
-dns.test.mjs	64	hijack 模式直连侧用上游 DNS	backend/internal/mihomo/buildconfig.go:520	已定位
-dns.test.mjs	74	off 模式无 local	backend/internal/dnsqlog/tail.go:139	已定位
-dns.test.mjs	81	hijack 读不到系统上游按地区退回	backend/internal/mihomo/buildconfig.go:520	已定位
-dns.test.mjs	87	dnsmasq 模式不用 local		未定位
-dns.test.mjs	94	dnsmasq 读不到系统上游用随包默认		未定位
-dns.test.mjs	99	上游 DNS 在两侧做主/备		未定位
-dns.test.mjs	108	代理侧用上游 DNS		未定位
-dns.test.mjs	116	directResolverServers 生成		未定位
-dns.test.mjs	131	兜底走代理时日期用代理侧解析		未定位
-dns.test.mjs	139	兜底直连时 final 回本地		未定位
-dns.test.mjs	144	走代理站点集共用一组解析器		未定位
-dns.test.mjs	157	走直连站点集此刻本地解析但保留代理支		未定位
-dns.test.mjs	169	default 空时按成员表第一项		未定位
-dns.test.mjs	174	内核当前选择优先于档案默认		未定位
-dns.test.mjs	189	geoip 规则集不进 DNS 规则		未定位
-dns.test.mjs	199	只有 geoip 的站点集不生成规则		未定位
-dns.test.mjs	208	规则集链接只引用域名那份		未定位
-dns.test.mjs	220	只有 IP 条件的站点集不进 DNS		未定位
-dns.test.mjs	226	分流 DNS 关闭只剩直连通道		未定位
-dns.test.mjs	233	reverse_mapping 恒开		未定位
-dns.test.mjs	238	ipv6 关时 strategy=ipv4_only		未定位
-dns.test.mjs	243	无节点组时兜底代理落回直连		未定位
-dns.test.mjs	248	dnsPolicyClasses 类别表		未定位
-dns.test.mjs	267	前置自定义分流走代理交代理侧解析器		未定位
-dns.test.mjs	289	前置自定义分流直连行走直连侧		未定位
-dns.test.mjs	298	前置自定义仅 IP/geoip/port 行不进 DNS		未定位
-dns.test.mjs	316	DNS 规则顺序与连接侧一致		未定位
-dns.test.mjs	333	前置自定义拒绝行解析也拒		未定位
-dns.test.mjs	338	终端分流（劫持）按出口解析		未定位
-dns.test.mjs	372	终端分流（dnsmasq）不生成来源规则		未定位
-dns.test.mjs	378	dnsmasq 终端规则顺序与本地主机名回交		未定位
-dns.test.mjs	427	劫持模式 bypass 终端排在前置分流前		未定位
-dns.test.mjs	439	名单外终端专用入站		未定位
-dns.test.mjs	457	FakeIP 原型（dns.fakeIpForProxy）		未定位
-dns.test.mjs	493	FakeIP 指定终端走代理先占位		未定位
-dns.test.mjs	504	IPv6 代理降为 IPv4		未定位
-dns.test.mjs	542	ipv6ProxyMode 取值		未定位
-dns.test.mjs	553	IPv6 bypass + FakeIP		未定位
-dns.test.mjs	570	直连侧协议		未定位
-dns.test.mjs	580	代理侧协议		未定位
-dns.test.mjs	598	域名/DoH 上游地址不进配置		未定位
-dns.test.mjs	604	上游端口只在改动时写		未定位
-dns.test.mjs	616	HTTPS/SVCB 回空规则位置		未定位
-dns.test.mjs	630	代理 DNS 备用上游并发竞速		未定位
-dns.test.mjs	663	buildDnsWithResolvers 的 ruleOwners		未定位
-dns.test.mjs	684	applyProxyUpstreamRoutes 写 detour		未定位
-dns.test.mjs	703	isProxyResolverTag 识别规则		未定位
+dns.test.mjs	1	assert	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	2	test	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	3	dns.mjs 导出	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	4	flip.mjs 导出	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	5	routing-model.mjs	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	6	client-routes.mjs	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	10	isHttpsRule	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	17	effectiveView	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	19	rules 非数组	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	20	conf	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	22	遍历 flipFlagMap	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	23	兜底/策略判定	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	25	matchOf	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	28	遍历 dns.rules	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	29	flipFlagOfRule 命中	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	31	展平结果为 null	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	33	shadowed	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	36	兜底开关规则集	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	37	去掉被覆盖的直连支	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	40	effectiveView 返回	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	42	buildDns	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	44	过滤 HTTPS 规则	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	47	local-subnets.mjs	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	55	base	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	62	withRouting	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	129	GROUPS	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	49	FakeIP 使用保留段且不与默认池重叠	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	64	hijack 模式直连侧用上游 DNS	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	74	off 模式无 local	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	81	hijack 读不到系统上游按地区退回	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	87	dnsmasq 模式不用 local	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	94	dnsmasq 读不到系统上游用随包默认	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	99	上游 DNS 在两侧做主/备	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	108	代理侧用上游 DNS	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	116	directResolverServers 生成	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	131	兜底走代理时日期用代理侧解析	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	139	兜底直连时 final 回本地	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	144	走代理站点集共用一组解析器	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	157	走直连站点集此刻本地解析但保留代理支	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	169	default 空时按成员表第一项	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	174	内核当前选择优先于档案默认	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	189	geoip 规则集不进 DNS 规则	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	199	只有 geoip 的站点集不生成规则	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	208	规则集链接只引用域名那份	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	220	只有 IP 条件的站点集不进 DNS	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	226	分流 DNS 关闭只剩直连通道	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	233	reverse_mapping 恒开	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	238	ipv6 关时 strategy=ipv4_only	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	243	无节点组时兜底代理落回直连	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	248	dnsPolicyClasses 类别表	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	267	前置自定义分流走代理交代理侧解析器	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	289	前置自定义分流直连行走直连侧	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	298	前置自定义仅 IP/geoip/port 行不进 DNS	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	316	DNS 规则顺序与连接侧一致	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	333	前置自定义拒绝行解析也拒	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	338	终端分流（劫持）按出口解析	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	372	终端分流（dnsmasq）不生成来源规则	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	378	dnsmasq 终端规则顺序与本地主机名回交	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	427	劫持模式 bypass 终端排在前置分流前	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	439	名单外终端专用入站	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	457	FakeIP 原型（dns.fakeIpForProxy）	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	493	FakeIP 指定终端走代理先占位	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	504	IPv6 代理降为 IPv4	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	542	ipv6ProxyMode 取值	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	553	IPv6 bypass + FakeIP	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	570	直连侧协议	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	580	代理侧协议	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	598	域名/DoH 上游地址不进配置	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	604	上游端口只在改动时写	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	616	HTTPS/SVCB 回空规则位置	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	630	代理 DNS 备用上游并发竞速	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	663	buildDnsWithResolvers 的 ruleOwners	core/internal/routing/dns*_test.go；dns golden	一致
+dns.test.mjs	684	applyProxyUpstreamRoutes 写 detour	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	703	isProxyResolverTag 识别规则	core/internal/routing/dns*_test.go；dns golden	一致
 duration.mjs	2	parseDuration	core/internal/groups/match.go:84-120	一致
 duration.mjs	3	数字输入	core/internal/groups/match.go:84-120	一致
 duration.mjs	4	text	core/internal/groups/match.go:84-120	一致

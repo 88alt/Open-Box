@@ -1,0 +1,75 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns.test.mjs	1	import	assert	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	2	import	test	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	3	import	dns.mjs 导出	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	4	import	flip.mjs 导出	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	5	import	routing-model.mjs	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	6	import	client-routes.mjs	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	10	function	isHttpsRule	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	17	function	effectiveView	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	19	branch	rules 非数组	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	20	function	conf	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	22	branch	遍历 flipFlagMap	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	23	branch	兜底/策略判定	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	25	function	matchOf	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	28	branch	遍历 dns.rules	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	29	branch	flipFlagOfRule 命中	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	31	branch	展平结果为 null	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	33	branch	shadowed	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	36	branch	兜底开关规则集	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	37	branch	去掉被覆盖的直连支	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	40	function	effectiveView 返回	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	42	function	buildDns	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	44	branch	过滤 HTTPS 规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	47	import	local-subnets.mjs	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	55	constant	base	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	62	function	withRouting	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	129	constant	GROUPS	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	49	test	FakeIP 使用保留段且不与默认池重叠	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	64	test	hijack 模式直连侧用上游 DNS	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	74	test	off 模式无 local	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	81	test	hijack 读不到系统上游按地区退回	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	87	test	dnsmasq 模式不用 local	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	94	test	dnsmasq 读不到系统上游用随包默认	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	99	test	上游 DNS 在两侧做主/备	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	108	test	代理侧用上游 DNS	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	116	test	directResolverServers 生成	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	131	test	兜底走代理时日期用代理侧解析	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	139	test	兜底直连时 final 回本地	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	144	test	走代理站点集共用一组解析器	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	157	test	走直连站点集此刻本地解析但保留代理支	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	169	test	default 空时按成员表第一项	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	174	test	内核当前选择优先于档案默认	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	189	test	geoip 规则集不进 DNS 规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	199	test	只有 geoip 的站点集不生成规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	208	test	规则集链接只引用域名那份	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	220	test	只有 IP 条件的站点集不进 DNS	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	226	test	分流 DNS 关闭只剩直连通道	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	233	test	reverse_mapping 恒开	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	238	test	ipv6 关时 strategy=ipv4_only	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	243	test	无节点组时兜底代理落回直连	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	248	test	dnsPolicyClasses 类别表	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	267	test	前置自定义分流走代理交代理侧解析器	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	289	test	前置自定义分流直连行走直连侧	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	298	test	前置自定义仅 IP/geoip/port 行不进 DNS	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	316	test	DNS 规则顺序与连接侧一致	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	333	test	前置自定义拒绝行解析也拒	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	338	test	终端分流（劫持）按出口解析	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	372	test	终端分流（dnsmasq）不生成来源规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	378	test	dnsmasq 终端规则顺序与本地主机名回交	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	427	test	劫持模式 bypass 终端排在前置分流前	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	439	test	名单外终端专用入站	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	457	test	FakeIP 原型（dns.fakeIpForProxy）	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	493	test	FakeIP 指定终端走代理先占位	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	504	test	IPv6 代理降为 IPv4	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	542	test	ipv6ProxyMode 取值	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	553	test	IPv6 bypass + FakeIP	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	570	test	直连侧协议	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	580	test	代理侧协议	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	598	test	域名/DoH 上游地址不进配置	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	604	test	上游端口只在改动时写	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	616	test	HTTPS/SVCB 回空规则位置	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	630	test	代理 DNS 备用上游并发竞速	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	663	test	buildDnsWithResolvers 的 ruleOwners	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
+dns.test.mjs	684	test	applyProxyUpstreamRoutes 写 detour	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	703	test	isProxyResolverTag 识别规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
