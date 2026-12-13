@@ -432,29 +432,24 @@ func checkPublicBase(p string) error {
 // 与 462 的 clientView 里 Li([...]) 的取用范围一致。
 func viewIcons(view map[string]any) map[string]any {
 	codes := []string{}
-	add := func(v any) {
-		if s, _ := v.(string); s != "" {
-			codes = append(codes, s)
-		}
-	}
-	if list, ok := view["policies"].([]any); ok {
-		for _, it := range list {
-			if m, _ := it.(map[string]any); m != nil {
-				add(m["icon"])
+	var walk func(v any)
+	walk = func(v any) {
+		switch x := v.(type) {
+		case map[string]any:
+			if s, _ := x["icon"].(string); s != "" {
+				codes = append(codes, s)
+			}
+			for _, e := range x {
+				walk(e)
+			}
+		case []any:
+			for _, e := range x {
+				walk(e)
 			}
 		}
 	}
-	if list, ok := view["groups"].([]any); ok {
-		for _, it := range list {
-			if m, _ := it.(map[string]any); m != nil {
-				add(m["icon"])
-			}
-		}
-	}
-	if m, ok := view["builtins"].(map[string]any); ok {
-		for _, v := range m {
-			add(v)
-		}
-	}
+	walk(view["policies"])
+	walk(view["groups"])
+	walk(view["builtins"])
 	return iconsFor(codes)
 }

@@ -160,8 +160,8 @@ func (b *Builder) Build(ctx context.Context) (*Built, error) {
 		"groups":        viewGroups(groups, outboundTags, gb.Failover),
 		"builtins":      builtins(groups, outboundTags),
 		"subscriptions": viewSubscriptions(records, nodes, prof, outboundTags),
-		// 图标原文:本仓后端没有图标素材库(前端的 brands / 国家旗 / misc 都在 panel 里),
-		// 这里如实给空表 —— App 拿不到就按自己的兜底画,不影响内核配置。
+		// 图标原文由 clientapp 在打包时按 policies / groups / builtins 里用到的代码填充;
+		// 这里先占位,避免 clientbuild 依赖图标素材。
 		"icons": map[string]any{},
 	}
 
