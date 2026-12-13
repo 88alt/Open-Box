@@ -231,7 +231,11 @@ func checkExpectedStatus(m map[string]any, key string) error {
 	if s == "" || s == "*" {
 		return nil
 	}
-	for _, seg := range strings.Split(s, "/") {
+	segs := strings.FieldsFunc(s, func(r rune) bool { return r == '/' || r == ',' })
+	if len(segs) == 0 {
+		return fmt.Errorf("%s 的写法不对(例如 200-399 或 204,多段用 / 连接)", key)
+	}
+	for _, seg := range segs {
 		seg = strings.TrimSpace(seg)
 		if !statusSegment.MatchString(seg) {
 			return fmt.Errorf("%s 的写法不对(例如 200-399 或 204,多段用 / 连接)", key)

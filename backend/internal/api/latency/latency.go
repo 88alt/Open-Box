@@ -132,7 +132,18 @@ func normalizeExpectedStatus(raw string) string {
 	if s == "" || s == "*" {
 		return ""
 	}
-	return strings.ReplaceAll(s, ",", "/")
+	parts := strings.FieldsFunc(s, func(r rune) bool { return r == '/' || r == ',' })
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p == "" {
+			continue
+		}
+		if lo, hi, ok := strings.Cut(p, "-"); ok && lo == hi {
+			p = lo
+		}
+		out = append(out, p)
+	}
+	return strings.Join(out, "/")
 }
 
 // fail 把服务层错误转成响应。

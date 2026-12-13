@@ -101,6 +101,8 @@ func TestNormalizeExpectedStatus(t *testing.T) {
 		" 204 ":          "204",
 		"200-399/204":    "200-399/204",
 		"200 - 399, 204": "200-399/204",
+		"200-200":        "200",
+		"200-299,,302":   "200-299/302",
 	} {
 		if got := normalizeExpectedStatus(in); got != want {
 			t.Errorf("normalizeExpectedStatus(%q)=%q want %q", in, got, want)
