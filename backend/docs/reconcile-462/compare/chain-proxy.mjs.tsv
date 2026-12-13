@@ -32,21 +32,21 @@ chain-proxy.mjs	64	branch	过滤 wireguard	一致（Go 用 sub.Parse，文案不
 chain-proxy.mjs	65	branch	无可用节点	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
 chain-proxy.mjs	69	branch	nodes.length > 1	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
 chain-proxy.mjs	70	default	parseChainNode 成功	一致（Go 用 sub.Parse，文案不同）	backend/internal/kernelgen/kernelgen.go chainNodes；backend/internal/sub Parse	空/坏链接跳过，多节点已改成只收一个	代码对照	代码对照	
-chain-proxy.mjs	74	export	validateChainProxies	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	75	branch	非数组	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	76	branch	超过 64 条	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	79	branch	entries 循环	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	80	branch	非对象	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	81	branch	id 非法	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	82	branch	id 重复	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	84	branch	enabled 类型	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	85	branch	name 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	87	branch	name 重复	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	89	branch	upstream 必填	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	90	branch	上游指向自己	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	91	branch	link 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	74	export	validateChainProxies	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	75	branch	非数组	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	76	branch	超过 64 条	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	79	branch	entries 循环	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	80	branch	非对象	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	81	branch	id 非法	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	82	branch	id 重复	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	84	branch	enabled 类型	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	85	branch	name 校验	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	87	branch	name 重复	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	89	branch	upstream 必填	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	90	branch	上游指向自己	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
+chain-proxy.mjs	91	branch	link 校验	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
 chain-proxy.mjs	93	branch	节点内容解析失败	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	95	default	validateChainProxies 通过	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	95	default	validateChainProxies 通过	一致（本轮补齐）	backend/internal/profile/chain_validate.go	数组/64 条/id/名称/上游/自指/链接长度/enabled 类型	测试通过	行为测试	
 chain-proxy.mjs	99	export	normalizeChainProxies	一致（本轮补齐）	backend/internal/profile/service.go chainNodeSummary	保存时按 link 重算 {type,server,port}，解析不出就删摘要	测试通过	行为测试	
 chain-proxy.mjs	100	branch	parsed	一致（本轮补齐）	backend/internal/profile/service.go chainNodeSummary	保存时按 link 重算 {type,server,port}，解析不出就删摘要	测试通过	行为测试	
 chain-proxy.mjs	101	constant	out	一致（本轮补齐）	backend/internal/profile/service.go chainNodeSummary	保存时按 link 重算 {type,server,port}，解析不出就删摘要	测试通过	行为测试	

@@ -426,9 +426,9 @@ func TestChainSummaries(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := svc.Patch(ctx, j(t, `{"chainProxies":[
-		{"id":"c1","link":"ss://a","name":"A改名","node":{"type":"伪造","server":"x","port":1}},
-		{"id":"c2","link":"ss://changed","name":"B","node":{"type":"伪造","server":"x","port":1}},
-		{"id":"c3","link":"ss://new","name":"C","node":{"type":"伪造","server":"x","port":1}}]}`))
+		{"id":"c1","link":"ss://a","name":"A改名","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
+		{"id":"c2","link":"ss://changed","name":"B","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
+		{"id":"c3","link":"ss://new","name":"C","upstream":"u","node":{"type":"伪造","server":"x","port":1}}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}

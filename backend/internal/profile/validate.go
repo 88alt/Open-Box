@@ -82,6 +82,9 @@ func Check(p map[string]any) error {
 	if err := checkTraffic(p); err != nil {
 		return err
 	}
+	if err := checkChainProxies(p); err != nil {
+		return err
+	}
 	return checkUpdates(p)
 }
 
