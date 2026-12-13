@@ -112,7 +112,7 @@ jobs:
         run: |
           set -o pipefail
           # -v 是为了能看到每个用例:通过时默认不打印 SKIP,下面对「依赖内核却跳过」的检查就白做
-          go test -race -count=1 -v ./... > /tmp/gotest.log 2>&1 || {
+          go test -race -count=1 -p 1 -v ./... > /tmp/gotest.log 2>&1 || {
             code=$?
             echo "::error::go test 失败,下面是 --- FAIL 行与上下文"
             grep -nE '^(--- FAIL|--- SKIP.*FAIL|FAIL|panic:)' /tmp/gotest.log | head -50
