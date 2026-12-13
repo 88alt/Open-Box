@@ -149,6 +149,17 @@
 - 导出脚本：`scripts/export-upstream-511.py`，可重复运行。
 - 当前全集 8,832 条（462 5,358 + 511 3,474），已入表 8,832，未核对 8,832。先前抽样结论需按 2a 重新映射到通读条目后才计入“已核对”。
 
+
+## 2d 哈希对照（2026-12-13）
+
+- 511 vs main 同路径：2,080 条；**657 条哈希相同**，146 条不同，1,277 条单边存在（1,216 main-only + 61 511-only）。证据：`backend/docs/HASH-511.tsv`、`scripts/compare-hashes.py 511`。
+- 462 engine vs `.7` 只读副本：90/90 文件哈希相同（含 2 个 fixtures），差异 0。证据：`backend/docs/HASH-462.tsv`、`scripts/compare-hashes.py 462 <tree>`。
+- 哈希相同只对文件本身成立，不推断运行时 config/nft/ip rule/dnsmasq。
+- install.sh 下载检查：README 的 `liandu2024` raw 与 `gh-proxy.com` 镜像均 81,941 字节、`
+=0`、sha256 相同；与仓库 HEAD `timeflysoon`（81,945 字节、`
+=0`、sha256 `7a99ca...`）不同，diff 仅仓库名 4 字节差异，不是 CRLF。路由器 `/root/install.sh` 的 `
+` 来源仍未确认。
+
 ## 未核对统计
 
 - 全集 **8,832** 条：462 通读 5,358 条 + 511 静态 3,474 条。
