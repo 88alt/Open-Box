@@ -14,21 +14,21 @@ subscription-fetch.mjs	26	constant	MAX_SUBSCRIPTION_REDIRECTS	一致（本轮补
 subscription-fetch.mjs	30	function	normalizeUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
 subscription-fetch.mjs	32	branch	normalizeUrls 归一化	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
 subscription-fetch.mjs	36	function	subscriptionUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
-subscription-fetch.mjs	43	function	describeEmptyResult	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	44	branch	format === 'unknown'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	48	default	skipped	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	49	branch	list.length	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	52	constant	groups	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	53	branch	for (const s of list)	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	57	branch	parts	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	58	branch	返回「节点都用不了」文案	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	60	default	describeEmptyResult 兜底	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	64	function	skippedLabel	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	65	default	name	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	66	branch	reason === 'unsupported-transport'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	70	branch	reason === 'unsupported-plugin'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	71	branch	reason === 'invalid'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
-subscription-fetch.mjs	72	default	skippedLabel 兜底	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	43	function	describeEmptyResult	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	44	branch	format === 'unknown'	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	48	default	skipped	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	49	branch	list.length	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	52	constant	groups	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	53	branch	for (const s of list)	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	57	branch	parts	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	58	branch	返回「节点都用不了」文案	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	60	default	describeEmptyResult 兜底	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	64	function	skippedLabel	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	65	default	name	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	66	branch	reason === 'unsupported-transport'	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	70	branch	reason === 'unsupported-plugin'	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	71	branch	reason === 'invalid'	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
+subscription-fetch.mjs	72	default	skippedLabel 兜底	一致（等价：describeEmpty）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组，标签口径一致	测试通过	行为测试	
 subscription-fetch.mjs	77	constant	LINK_INVALID_STATUSES	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
 subscription-fetch.mjs	78	export	describeRejection	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
 subscription-fetch.mjs	80	branch	statuses[0] === 429	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
@@ -37,21 +37,21 @@ subscription-fetch.mjs	82	constant	codeText	一致（本轮补齐）	backend/int
 subscription-fetch.mjs	83	branch	codes.every(LINK_INVALID_STATUSES.has)	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
 subscription-fetch.mjs	86	branch	codes.every(c >= 500)	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
 subscription-fetch.mjs	87	default	describeRejection 兜底	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
-subscription-fetch.mjs	96	export	newAttemptState	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	103	export	evaluateAttempt	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	104	constant	next	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	105	branch	if (error)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	110	branch	!(status >= 200 && status < 300)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	114	branch	status === 429 ? 'stop' : 'next'	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	116	branch	parseSubscription(body || '')	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	117	branch	parsed.nodes.length	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	118	branch	if (!next.firstParsed)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	119	default	evaluateAttempt 无节点	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	123	export	attemptsTried	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	126	export	attemptFailure	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	127	branch	if (state.firstParsed)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	128	branch	if (state.transportError)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
-subscription-fetch.mjs	129	default	describeRejection	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	96	export	newAttemptState	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	103	export	evaluateAttempt	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	104	constant	next	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	105	branch	if (error)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	110	branch	!(status >= 200 && status < 300)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	114	branch	status === 429 ? 'stop' : 'next'	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	116	branch	parseSubscription(body || '')	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	117	branch	parsed.nodes.length	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	118	branch	if (!next.firstParsed)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	119	default	evaluateAttempt 无节点	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	123	export	attemptsTried	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	126	export	attemptFailure	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	127	branch	if (state.firstParsed)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	128	branch	if (state.transportError)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	129	default	describeRejection	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
 subscription-fetch.mjs	138	export	finishSubscription	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
 subscription-fetch.mjs	139	constant	base / opts	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
 subscription-fetch.mjs	140	branch	parts.length === 1	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
