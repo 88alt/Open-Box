@@ -1,0 +1,334 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+check-config.test.mjs	1	import	assert	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	2	import	test	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	3	import	execFileSync	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	4	import	fs	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	5	import	os	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	6	import	path	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	7	import	fileURLToPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	8	import	buildConfig, buildConfigDetailed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	9	import	parseSubscription	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	10	import	renameNodes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	11	import	groupNodesByRegion	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	12	import	buildRoute	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	13	import	builtinTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	14	import	FLIP_PLACEHOLDER_SRS_BASE64, flipFlagContent, isFlipBypassTag, isFlipNeedTag, isFlipTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	15	import	isNodeDirectTag, nodeDirectSources	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	16	import	withoutShareGuard	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	18	constant	enginedir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	19	constant	sbBin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	20	constant	hasBin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	24	constant	inCI	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	25	constant	missingBin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	26	default	skipIfNoBin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	27	function	requireBin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	29	function	compileSrs	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	30	constant	src	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	31	constant	out	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	32	file-write	src	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	33	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	41	function	writeNodeDirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	42	constant	sources	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	43	file-write	entry.path dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	44	file-write	entry.path	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	46	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	47	default	on	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	48	branch	for config.route.rule_set	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	49	branch	if isNodeDirectTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	53	branch	if !isFlipTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	54	field	entry.path	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	55	file-write	flip dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	56	branch	isFlipBypassTag || isFlipNeedTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	57	branch	else flip flag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	61	test	生成的配置通过 sing-box check（全协议 + wireguard + DNS 分流 + 上游 TCP）	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	63	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	66	constant	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	76	field	parseSubscription(sub).nodes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	77	constant	renamed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	78	field	groupNodesByRegion(renamed).groups	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	80	default	profile.ipv6	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	82	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	83	field	profile.routing	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	84	field	profile.rulesetDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	85	field	profile.clashApiSecret	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	87	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	88	test	assert dns-direct	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	89	test	assert dns-proxy type	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	91	field	buildRoute(...).rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	92	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	93	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	94	function	prepareFlip(config,dir)	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	95	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	97	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	99	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	103	test	热切换模式生成的配置通过 sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	105	import	flip.mjs dynamic import	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	106	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	107	constant	flipDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	108	file-write	flipDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	112	field	userGroups	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	114	field	profile.ipv6/ipv6Proxy/rejectQuic	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	115	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	118	field	profile.tun.autoRedirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	119	field	clientRoutes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	120	field	profile.routing.custom	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	121	field	routing.policies[0]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	122	field	routing.policies[1]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	123	field	routing.policies[2]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	125	field	profile.clashApiSecret	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	127	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	128	test	assert dns logical	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	129	test	assert route logical	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	131	constant	guarded	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	132	test	assert guarded outbound	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	133	test	assert guarded 香港-自动	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	134	test	assert guarded reject	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	136	file-write	ph.json	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	137	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	138	default	on	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	139	branch	for config.route.rule_set	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	140	branch	if isFlipBypassTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	141	branch	else if isFlipTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	142	branch	else if isNodeDirectTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	143	branch	else	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	145	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	146	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	147	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	148	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	150	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	154	test	热切换旁路的占位 .srs 与内核现编一致	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	156	import	FLIP_PLACEHOLDER_SRS_BASE64, FLIP_BYPASS_PLACEHOLDER, flipPlaceholderSource	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	157	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	159	file-write	ph.json	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	160	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	161	test	assert placeholder base64	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	163	file-write	embedded.srs	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	164	command	sing-box rule-set decompile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	165	test	assert decompiled	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	167	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	171	test	坏节点（缺 method）导致 check 失败	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	175	field	config	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	180	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	181	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	182	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	183	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	185	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	189	test	sing-box JSON 订阅 → wireguard endpoint 通过 check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	196	field	subJson	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	212	field	parseSubscription(subJson)	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	213	test	assert format	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	216	field	profile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	223	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	225	test	assert endpoints	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	226	test	assert endpoint type	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	228	field	rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	229	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	230	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	231	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	232	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	234	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	236	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	240	test	dns.mode=dnsmasq 配置通过 check（仅 dns-in 劫持）	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	244	constant	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	253	field	profile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	260	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	263	constant	hijack	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	264	test	assert hijack exists	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	265	test	assert hijack inbound	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	267	test	assert no protocol:dns global rule	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	269	field	dnsIn	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	270	test	assert dnsIn exists	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	271	test	assert dnsIn listen	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	272	test	assert dnsIn port	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	274	field	rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	275	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	276	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	277	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	278	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	280	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	282	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	286	test	节点服务器/终端分流 直连/不进内核 配置通过 check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	290	constant	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	291	field	renamed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	292	field	groups	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	293	constant	proxy	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	295	default	profile.ipv6	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	296	field	profile.tun.autoRedirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	297	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	299	field	routing.proxyTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	300	field	routing.policies	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	301	field	routing.custom.rules	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	307	field	routing.fallbackDefault	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	311	field	clientRoutes[0]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	312	field	clientRoutes[1]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	313	field	clientRoutes[2]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	315	field	clientRoutes[3]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	317	field	profile.rulesetDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	318	field	profile.clashApiSecret	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	322	export	buildConfigDetailed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	323	test	assert directHosts.cidrs	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	324	field	route.rules destructure	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	325	test	assert nodesRule action	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	326	test	assert nodesRule rule_set	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	327	test	assert ipRule action	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	328	test	assert ipRule outbound	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	329	test	assert ipRule source	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	330	test	assert macRule source_mac_address	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	331	test	assert sniff	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	332	test	assert dns-terminal-direct	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	333	test	assert dns-in-direct inbound	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	334	test	assert dns rule inbound dns-in-direct	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	335	test	assert dns-local server	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	336	field	rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	337	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	338	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	339	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	342	branch	if process.platform !== linux && tun	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	344	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	345	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	347	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	354	branch	for mode of ['dnsmasq','hijack']	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	355	test	共享网络入站不吃终端分流规则	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	359	constant	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	360	field	renamed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	361	field	groups	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	363	constant	builtin	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	365	default	base.ipv6	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	366	field	base.tun.autoRedirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	367	field	base.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	370	field	base.routing.policies	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	371	field	base.routing.custom.rules	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	372	field	base.routing.fallbackDefault	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	375	field	clientRoutes a	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	376	field	clientRoutes b	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	377	field	clientRoutes c	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	378	field	clientRoutes e	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	379	field	clientRoutes f	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	384	field	servers	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	389	function	build(profile)	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	390	constant	plain	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	391	constant	config	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	392	constant	shareTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	393	test	assert share inbound tags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	394	function	hasSource	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	395	branch	for key of ['route','dns']	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	398	test	assert rule count	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	400	branch	after.forEach	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	402	branch	sourced check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	403	branch	if !sourced	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	408	test	assert guarded rule type	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	410	test	assert share guard child	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	411	test	assert withoutShareGuard(rule)	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	413	test	assert guarded >= 3	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	415	field	rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	416	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	417	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	418	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	420	branch	if platform !== linux && tun	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	421	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	422	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	424	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	429	test	一个节点都没命中的用户组也能过 check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	433	field	nodes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	436	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	437	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	438	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	444	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	447	field	routing.proxyTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	448	field	routing.regionId	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	449	field	routing.policies[0]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	455	field	userGroups[0]	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	459	test	assert empty group kept	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	461	test	assert empty group fallback	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	462	field	sel	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	463	test	assert selector default	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	464	test	assert policy rule	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	467	constant	file	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	468	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	469	file-write	file	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	470	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	472	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	479	branch	for fallbackDefault of ['direct','proxy']	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	480	test	兜底=…整份配置过 sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	482	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	484	field	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	493	field	renamed	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	495	test	assert unknown country group	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	499	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	501	field	routing.proxyTag/fallbackDefault/adBlock	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	506	field	policy 谷歌	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	513	field	policy 广告拦截	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	517	field	policy 中国 rulesets	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	525	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	533	branch	for config.route.rule_set	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	536	test	assert route.final	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	537	field	fb	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	538	test	assert fallback default	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	542	test	assert selector members	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	543	test	assert block outbound exists	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	546	test	assert dns-direct from systemDns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	548	constant	file	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	549	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	550	file-write	file	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	551	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	553	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	560	branch	for mode of ['hijack','off']	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	561	test	生成的配置通过 check（dns.mode=…）	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	563	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	565	constant	sub	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	572	field	profile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	580	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	582	test	assert dns-direct uses configured IP	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	583	branch	if mode === 'hijack'	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	584	test	assert protocol dns hijack	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	585	test	assert dns-local	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	586	test	assert dns rule first server	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	587	test	assert auto_redirect true	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	588	branch	else (off)	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	589	test	assert only inbound hijack	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	590	test	assert no dns-local	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	591	test	assert auto_redirect undefined	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	593	test	assert dns-in listen	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	596	field	config.inbounds[0].auto_redirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	597	field	rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	598	branch	for rulesetTags	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	599	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	600	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	601	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	602	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	604	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	609	test	代理 DNS 备用上游并发竞速通过 check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	611	import	flip.mjs dynamic import	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	612	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	613	constant	flipDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	614	file-write	flipDir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	616	field	nodes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	618	field	userGroups	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	620	field	profile.ipv6/rejectQuic	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	621	field	profile.dns	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	625	field	profile.dns.proxyExtras	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	627	field	profile.tun.autoRedirect	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	628	field	clientRoutes	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	629	field	routing	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	633	field	profile.clashApiSecret	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	635	export	buildConfig	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	637	constant	evaluates	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	638	constant	responds	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	639	test	assert evaluates >= 6	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	640	test	assert responds >= 6	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	642	constant	proxyServers	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	643	test	assert backup upstream servers	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	645	test	assert fallback plain rule	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	647	file-write	ph.json	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	648	command	sing-box rule-set compile	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	649	default	on	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	650	branch	for config.route.rule_set	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	651	branch	if isFlipBypassTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	652	branch	else if isFlipTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	653	branch	else if isNodeDirectTag	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	654	branch	else	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	656	constant	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	657	function	prepareFlip	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	658	file-write	cfgPath	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	659	command	sing-box check	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	
+check-config.test.mjs	661	file-write	dir	一致（Go 配置黄金向量覆盖）	core/internal/config/*_test.go；build_golden_test.go	配置生成/分流/DNS/入站/出站的黄金向量与端到端用例	测试通过	行为测试	

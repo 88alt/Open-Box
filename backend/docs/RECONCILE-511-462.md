@@ -1397,339 +1397,339 @@
 | 1393 | `tun-options.mjs:24` | default | tunStack — 档案 tun.stack 非法或缺省时返回 'mixed' | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 1394 | `tun-options.mjs:25` | default | tunMtu — 档案 tun.mtu 非法或缺省时返回 0(内核默认 9000) | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 1395 | `tun-options.mjs:26` | default | tunTcpMss — 档案 tun.tcpMss 非法或缺省时返回 0(不钳制) | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
-| 1396 | `check-config.test.mjs:1` | import | assert — import assert from node:assert/strict |  |  | 未核对 |  |  |  |
-| 1397 | `check-config.test.mjs:2` | import | test — import test from node:test |  |  | 未核对 |  |  |  |
-| 1398 | `check-config.test.mjs:3` | import | execFileSync — import from node:child_process |  |  | 未核对 |  |  |  |
-| 1399 | `check-config.test.mjs:4` | import | fs — import fs from node:fs |  |  | 未核对 |  |  |  |
-| 1400 | `check-config.test.mjs:5` | import | os — import os from node:os |  |  | 未核对 |  |  |  |
-| 1401 | `check-config.test.mjs:6` | import | path — import path from node:path |  |  | 未核对 |  |  |  |
-| 1402 | `check-config.test.mjs:7` | import | fileURLToPath — import from node:url |  |  | 未核对 |  |  |  |
-| 1403 | `check-config.test.mjs:8` | import | buildConfig, buildConfigDetailed — from ./config.mjs |  |  | 未核对 |  |  |  |
-| 1404 | `check-config.test.mjs:9` | import | parseSubscription — from ./subscription.mjs |  |  | 未核对 |  |  |  |
-| 1405 | `check-config.test.mjs:10` | import | renameNodes — from ./rename.mjs |  |  | 未核对 |  |  |  |
-| 1406 | `check-config.test.mjs:11` | import | groupNodesByRegion — from ./groups.mjs |  |  | 未核对 |  |  |  |
-| 1407 | `check-config.test.mjs:12` | import | buildRoute — from ./routing.mjs |  |  | 未核对 |  |  |  |
-| 1408 | `check-config.test.mjs:13` | import | builtinTags — from ./user-groups.mjs |  |  | 未核对 |  |  |  |
-| 1409 | `check-config.test.mjs:14` | import | FLIP_PLACEHOLDER_SRS_BASE64, flipFlagContent, isFlipBypassTag, isFlipNeedTag, isFlipTag — from ./flip.mjs |  |  | 未核对 |  |  |  |
-| 1410 | `check-config.test.mjs:15` | import | isNodeDirectTag, nodeDirectSources — from ./direct-hosts.mjs |  |  | 未核对 |  |  |  |
-| 1411 | `check-config.test.mjs:16` | import | withoutShareGuard — from ./client-routes.mjs |  |  | 未核对 |  |  |  |
-| 1412 | `check-config.test.mjs:18` | constant | enginedir — path.dirname(fileURLToPath(import.meta.url)) |  |  | 未核对 |  |  |  |
-| 1413 | `check-config.test.mjs:19` | constant | sbBin — path.resolve(enginedir, '../../.tools/sing-box') |  |  | 未核对 |  |  |  |
-| 1414 | `check-config.test.mjs:20` | constant | hasBin — fs.existsSync(sbBin) |  |  | 未核对 |  |  |  |
-| 1415 | `check-config.test.mjs:24` | constant | inCI — process.env.CI === 'true' // GITHUB_ACTIONS === 'true' |  |  | 未核对 |  |  |  |
-| 1416 | `check-config.test.mjs:25` | constant | missingBin — missing sing-box binary message |  |  | 未核对 |  |  |  |
-| 1417 | `check-config.test.mjs:26` | default | skipIfNoBin — hasBin // inCI ? false : missingBin |  |  | 未核对 |  |  |  |
-| 1418 | `check-config.test.mjs:27` | function | requireBin — assert.fail if !hasBin; CI cannot skip |  |  | 未核对 |  |  |  |
-| 1419 | `check-config.test.mjs:29` | function | compileSrs — compile placeholder .json to .srs via sing-box rule-set compile |  |  | 未核对 |  |  |  |
-| 1420 | `check-config.test.mjs:30` | constant | src — path.join(dir, tag + .json) |  |  | 未核对 |  |  |  |
-| 1421 | `check-config.test.mjs:31` | constant | out — path.join(dir, tag + .srs) |  |  | 未核对 |  |  |  |
-| 1422 | `check-config.test.mjs:32` | file-write | src — write placeholder rules JSON version 1 domain tag.example.com |  |  | 未核对 |  |  |  |
-| 1423 | `check-config.test.mjs:33` | command | sing-box rule-set compile — execFileSync(sbBin, ['rule-set','compile','--output',out,src]) |  |  | 未核对 |  |  |  |
-| 1424 | `check-config.test.mjs:41` | function | writeNodeDirect — write node-direct rule set source JSON for entry |  |  | 未核对 |  |  |  |
-| 1425 | `check-config.test.mjs:42` | constant | sources — nodeDirectSources({domains:['node.example.com'],cidrs:[]}) |  |  | 未核对 |  |  |  |
-| 1426 | `check-config.test.mjs:43` | file-write | entry.path dir — fs.mkdirSync(path.dirname(entry.path),{recursive:true}) |  |  | 未核对 |  |  |  |
-| 1427 | `check-config.test.mjs:44` | file-write | entry.path — fs.writeFileSync(entry.path, JSON.stringify(sources[entry.tag])) |  |  | 未核对 |  |  |  |
-| 1428 | `check-config.test.mjs:46` | function | prepareFlip — rewrite flip rule_set paths into temp flip/ dir and materialize files |  |  | 未核对 |  |  |  |
-| 1429 | `check-config.test.mjs:47` | default | on — let on = true (first flip flag content ON) |  |  | 未核对 |  |  |  |
-| 1430 | `check-config.test.mjs:48` | branch | for config.route.rule_set — iterate rule_set entries, tolerate missing route |  |  | 未核对 |  |  |  |
-| 1431 | `check-config.test.mjs:49` | branch | if isNodeDirectTag — writeNodeDirect then continue |  |  | 未核对 |  |  |  |
-| 1432 | `check-config.test.mjs:53` | branch | if !isFlipTag — continue, leave non-flip entry untouched |  |  | 未核对 |  |  |  |
-| 1433 | `check-config.test.mjs:54` | field | entry.path — reassigned to path.join(dir,'flip',path.basename(entry.path)) |  |  | 未核对 |  |  |  |
-| 1434 | `check-config.test.mjs:55` | file-write | flip dir — mkdirSync recursive for new path dirname |  |  | 未核对 |  |  |  |
-| 1435 | `check-config.test.mjs:56` | branch | isFlipBypassTag // isFlipNeedTag — write embedded FLIP_PLACEHOLDER_SRS_BASE64 bytes |  |  | 未核对 |  |  |  |
-| 1436 | `check-config.test.mjs:57` | branch | else flip flag — write flipFlagContent(on) and toggle on |  |  | 未核对 |  |  |  |
-| 1437 | `check-config.test.mjs:61` | test | 生成的配置通过 sing-box check（全协议 + wireguard + DNS 分流 + 上游 TCP） — skip: skipIfNoBin |  |  | 未核对 |  |  |  |
-| 1438 | `check-config.test.mjs:63` | file-write | dir — fs.mkdtempSync(os.tmpdir()/openbox-check-) |  |  | 未核对 |  |  |  |
-| 1439 | `check-config.test.mjs:66` | constant | sub — multi-protocol share links: ss, trojan, hysteria2, anytls, vmess grpc, vless h2, vless ws+ed |  |  | 未核对 |  |  |  |
-| 1440 | `check-config.test.mjs:76` | field | parseSubscription(sub).nodes — destructure nodes |  |  | 未核对 |  |  |  |
-| 1441 | `check-config.test.mjs:77` | constant | renamed — renameNodes(nodes) |  |  | 未核对 |  |  |  |
-| 1442 | `check-config.test.mjs:78` | field | groupNodesByRegion(renamed).groups — region groups |  |  | 未核对 |  |  |  |
-| 1443 | `check-config.test.mjs:80` | default | profile.ipv6 — true |  |  | 未核对 |  |  |  |
-| 1444 | `check-config.test.mjs:82` | field | profile.dns — split true, direct 223.5.5.5 tcp, proxy 1.1.1.1 tcp |  |  | 未核对 |  |  |  |
-| 1445 | `check-config.test.mjs:83` | field | profile.routing — proxyTag PROXY, categories geosite-geolocation-!cn, directRulesets geosite-cn+geoip-cn, adBlock true, fallback PROXY |  |  | 未核对 |  |  |  |
-| 1446 | `check-config.test.mjs:84` | field | profile.rulesetDir — dir |  |  | 未核对 |  |  |  |
-| 1447 | `check-config.test.mjs:85` | field | profile.clashApiSecret — testsecret |  |  | 未核对 |  |  |  |
-| 1448 | `check-config.test.mjs:87` | export | buildConfig — entry point under test: config from nodes/regionGroups/profile |  |  | 未核对 |  |  |  |
-| 1449 | `check-config.test.mjs:88` | test | assert dns-direct — server object equals {type:tcp,tag:dns-direct,server:223.5.5.5} |  |  | 未核对 |  |  |  |
-| 1450 | `check-config.test.mjs:89` | test | assert dns-proxy type — equals tcp |  |  | 未核对 |  |  |  |
-| 1451 | `check-config.test.mjs:91` | field | buildRoute(...).rulesetTags — referenced rule_set tags |  |  | 未核对 |  |  |  |
-| 1452 | `check-config.test.mjs:92` | branch | for rulesetTags — compileSrs per tag |  |  | 未核对 |  |  |  |
-| 1453 | `check-config.test.mjs:93` | constant | cfgPath — path.join(dir,'config.json') |  |  | 未核对 |  |  |  |
-| 1454 | `check-config.test.mjs:94` | function | prepareFlip(config,dir) — materialize flip files |  |  | 未核对 |  |  |  |
-| 1455 | `check-config.test.mjs:95` | file-write | cfgPath — write generated config JSON |  |  | 未核对 |  |  |  |
-| 1456 | `check-config.test.mjs:97` | command | sing-box check — execFileSync(sbBin,['check','-c',cfgPath]) non-zero throws |  |  | 未核对 |  |  |  |
-| 1457 | `check-config.test.mjs:99` | file-write | dir — fs.rmSync(dir,{recursive:true,force:true}) teardown |  |  | 未核对 |  |  |  |
-| 1458 | `check-config.test.mjs:103` | test | 热切换模式生成的配置通过 sing-box check — paired logical rules, flip rule sets, bypass dynamic set |  |  | 未核对 |  |  |  |
-| 1459 | `check-config.test.mjs:105` | import | flip.mjs dynamic import — flipFlagContent, flipPlaceholderSource, isFlipBypassTag, isFlipTag |  |  | 未核对 |  |  |  |
-| 1460 | `check-config.test.mjs:106` | file-write | dir — mkdtemp openbox-check-flip- |  |  | 未核对 |  |  |  |
-| 1461 | `check-config.test.mjs:107` | constant | flipDir — path.join(dir,'flip') |  |  | 未核对 |  |  |  |
-| 1462 | `check-config.test.mjs:108` | file-write | flipDir — fs.mkdirSync(flipDir) |  |  | 未核对 |  |  |  |
-| 1463 | `check-config.test.mjs:112` | field | userGroups — [{id:g,name:香港-自动,type:urltest,mode:dynamic,keywords:[]}] |  |  | 未核对 |  |  |  |
-| 1464 | `check-config.test.mjs:114` | field | profile.ipv6/ipv6Proxy/rejectQuic — true / ipv4 / true |  |  | 未核对 |  |  |  |
-| 1465 | `check-config.test.mjs:115` | field | profile.dns — split true, mode hijack, direct 223.5.5.5, proxy 1.1.1.1 tcp |  |  | 未核对 |  |  |  |
-| 1466 | `check-config.test.mjs:118` | field | profile.tun.autoRedirect — false (macOS binary lacks auto_redirect) |  |  | 未核对 |  |  |  |
-| 1467 | `check-config.test.mjs:119` | field | clientRoutes — [{id:c1,enabled:true,sources:[192.168.1.10],outbound:国内}] |  |  | 未核对 |  |  |  |
-| 1468 | `check-config.test.mjs:120` | field | profile.routing.custom — fallbackDefault direct, ipCidr 10.8.0.0/16 → 香港-自动, geoip telegram → block |  |  | 未核对 |  |  |  |
-| 1469 | `check-config.test.mjs:121` | field | routing.policies[0] — Google: default 香港-自动, rulesets geosite-google+geoip-google, domainSuffix gstatic.com |  |  | 未核对 |  |  |  |
-| 1470 | `check-config.test.mjs:122` | field | routing.policies[1] — 国内: default direct, rulesets geoip-cn+geosite-cn |  |  | 未核对 |  |  |  |
-| 1471 | `check-config.test.mjs:123` | field | routing.policies[2] — 纯IP: default direct, ipCidr 203.0.113.0/24 |  |  | 未核对 |  |  |  |
-| 1472 | `check-config.test.mjs:125` | field | profile.clashApiSecret — testsecret |  |  | 未核对 |  |  |  |
-| 1473 | `check-config.test.mjs:127` | export | buildConfig — with userGroups, flipDir, localSubnets 192.168.1.0/24 |  |  | 未核对 |  |  |  |
-| 1474 | `check-config.test.mjs:128` | test | assert dns logical — dns rules contain type logical (paired rules) |  |  | 未核对 |  |  |  |
-| 1475 | `check-config.test.mjs:129` | test | assert route logical — route rules contain type logical |  |  | 未核对 |  |  |  |
-| 1476 | `check-config.test.mjs:131` | constant | guarded — logical rules with inverted domain_regex precondition |  |  | 未核对 |  |  |  |
-| 1477 | `check-config.test.mjs:132` | test | assert guarded outbound — includes Google and 纯IP |  |  | 未核对 |  |  |  |
-| 1478 | `check-config.test.mjs:133` | test | assert guarded 香港-自动 — custom ipCidr row also guarded |  |  | 未核对 |  |  |  |
-| 1479 | `check-config.test.mjs:134` | test | assert guarded reject — action reject rule also guarded |  |  | 未核对 |  |  |  |
-| 1480 | `check-config.test.mjs:136` | file-write | ph.json — flipPlaceholderSource() |  |  | 未核对 |  |  |  |
-| 1481 | `check-config.test.mjs:137` | command | sing-box rule-set compile — compile ph.json → ph.srs |  |  | 未核对 |  |  |  |
-| 1482 | `check-config.test.mjs:138` | default | on — let on = true |  |  | 未核对 |  |  |  |
-| 1483 | `check-config.test.mjs:139` | branch | for config.route.rule_set — materialize each rule set file |  |  | 未核对 |  |  |  |
-| 1484 | `check-config.test.mjs:140` | branch | if isFlipBypassTag — copy placeholder ph.srs |  |  | 未核对 |  |  |  |
-| 1485 | `check-config.test.mjs:141` | branch | else if isFlipTag — write flipFlagContent(on), toggle |  |  | 未核对 |  |  |  |
-| 1486 | `check-config.test.mjs:142` | branch | else if isNodeDirectTag — writeNodeDirect(entry) |  |  | 未核对 |  |  |  |
-| 1487 | `check-config.test.mjs:143` | branch | else — compileSrs(dir, entry.tag) |  |  | 未核对 |  |  |  |
-| 1488 | `check-config.test.mjs:145` | constant | cfgPath — config.json in temp dir |  |  | 未核对 |  |  |  |
-| 1489 | `check-config.test.mjs:146` | function | prepareFlip — rewrite flip paths |  |  | 未核对 |  |  |  |
-| 1490 | `check-config.test.mjs:147` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1491 | `check-config.test.mjs:148` | command | sing-box check — execFileSync check -c cfgPath |  |  | 未核对 |  |  |  |
-| 1492 | `check-config.test.mjs:150` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1493 | `check-config.test.mjs:154` | test | 热切换旁路的占位 .srs 与内核现编一致 — base64 byte equality and decompile round trip |  |  | 未核对 |  |  |  |
-| 1494 | `check-config.test.mjs:156` | import | FLIP_PLACEHOLDER_SRS_BASE64, FLIP_BYPASS_PLACEHOLDER, flipPlaceholderSource — dynamic import ./flip.mjs |  |  | 未核对 |  |  |  |
-| 1495 | `check-config.test.mjs:157` | file-write | dir — mkdtemp openbox-check-ph- |  |  | 未核对 |  |  |  |
-| 1496 | `check-config.test.mjs:159` | file-write | ph.json — write flipPlaceholderSource() |  |  | 未核对 |  |  |  |
-| 1497 | `check-config.test.mjs:160` | command | sing-box rule-set compile — ph.json → ph.srs |  |  | 未核对 |  |  |  |
-| 1498 | `check-config.test.mjs:161` | test | assert placeholder base64 — compiled .srs base64 equals FLIP_PLACEHOLDER_SRS_BASE64 |  |  | 未核对 |  |  |  |
-| 1499 | `check-config.test.mjs:163` | file-write | embedded.srs — write embedded placeholder bytes |  |  | 未核对 |  |  |  |
-| 1500 | `check-config.test.mjs:164` | command | sing-box rule-set decompile — embedded.srs → back.json |  |  | 未核对 |  |  |  |
-| 1501 | `check-config.test.mjs:165` | test | assert decompiled — rules equals [{ip_cidr: FLIP_BYPASS_PLACEHOLDER}] |  |  | 未核对 |  |  |  |
-| 1502 | `check-config.test.mjs:167` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1503 | `check-config.test.mjs:171` | test | 坏节点（缺 method）导致 check 失败 — expects sing-box check to throw |  |  | 未核对 |  |  |  |
-| 1504 | `check-config.test.mjs:175` | field | config — log warn, tun inbound 172.19.0.1/30, shadowsocks outbound without method |  |  | 未核对 |  |  |  |
-| 1505 | `check-config.test.mjs:180` | constant | cfgPath — bad.json |  |  | 未核对 |  |  |  |
-| 1506 | `check-config.test.mjs:181` | function | prepareFlip — no-op for config without rule_set |  |  | 未核对 |  |  |  |
-| 1507 | `check-config.test.mjs:182` | file-write | cfgPath — write bad config |  |  | 未核对 |  |  |  |
-| 1508 | `check-config.test.mjs:183` | command | sing-box check — assert.throws on non-zero exit |  |  | 未核对 |  |  |  |
-| 1509 | `check-config.test.mjs:185` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1510 | `check-config.test.mjs:189` | test | sing-box JSON 订阅 → wireguard endpoint 通过 check — endpoints preserved |  |  | 未核对 |  |  |  |
-| 1511 | `check-config.test.mjs:196` | field | subJson — outbounds shadowsocks US-SS + endpoints wireguard US-WG with real base64 keys |  |  | 未核对 |  |  |  |
-| 1512 | `check-config.test.mjs:212` | field | parseSubscription(subJson) — nodes + format |  |  | 未核对 |  |  |  |
-| 1513 | `check-config.test.mjs:213` | test | assert format — equals singbox |  |  | 未核对 |  |  |  |
-| 1514 | `check-config.test.mjs:216` | field | profile — ipv6 true, dns split, routing categories, adBlock false |  |  | 未核对 |  |  |  |
-| 1515 | `check-config.test.mjs:223` | export | buildConfig — called |  |  | 未核对 |  |  |  |
-| 1516 | `check-config.test.mjs:225` | test | assert endpoints — length === 1 |  |  | 未核对 |  |  |  |
-| 1517 | `check-config.test.mjs:226` | test | assert endpoint type — wireguard |  |  | 未核对 |  |  |  |
-| 1518 | `check-config.test.mjs:228` | field | rulesetTags — from buildRoute |  |  | 未核对 |  |  |  |
-| 1519 | `check-config.test.mjs:229` | branch | for rulesetTags — compileSrs per tag |  |  | 未核对 |  |  |  |
-| 1520 | `check-config.test.mjs:230` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1521 | `check-config.test.mjs:231` | function | prepareFlip — materialize flip files |  |  | 未核对 |  |  |  |
-| 1522 | `check-config.test.mjs:232` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1523 | `check-config.test.mjs:234` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1524 | `check-config.test.mjs:236` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1525 | `check-config.test.mjs:240` | test | dns.mode=dnsmasq 配置通过 check（仅 dns-in 劫持） — anti hijack loop regression |  |  | 未核对 |  |  |  |
-| 1526 | `check-config.test.mjs:244` | constant | sub — 4 links ss/trojan/hysteria2/anytls |  |  | 未核对 |  |  |  |
-| 1527 | `check-config.test.mjs:253` | field | profile — dns mode dnsmasq, adBlock true, adRuleset geosite-category-ads-all |  |  | 未核对 |  |  |  |
-| 1528 | `check-config.test.mjs:260` | export | buildConfig — called |  |  | 未核对 |  |  |  |
-| 1529 | `check-config.test.mjs:263` | constant | hijack — route rule with action hijack-dns |  |  | 未核对 |  |  |  |
-| 1530 | `check-config.test.mjs:264` | test | assert hijack exists — hijack-dns rule required |  |  | 未核对 |  |  |  |
-| 1531 | `check-config.test.mjs:265` | test | assert hijack inbound — includes dns-in |  |  | 未核对 |  |  |  |
-| 1532 | `check-config.test.mjs:267` | test | assert no protocol:dns global rule — prevents tun→dns-in loop |  |  | 未核对 |  |  |  |
-| 1533 | `check-config.test.mjs:269` | field | dnsIn — inbound type direct tag dns-in |  |  | 未核对 |  |  |  |
-| 1534 | `check-config.test.mjs:270` | test | assert dnsIn exists — direct inbound present |  |  | 未核对 |  |  |  |
-| 1535 | `check-config.test.mjs:271` | test | assert dnsIn listen — 0.0.0.0 or :: |  |  | 未核对 |  |  |  |
-| 1536 | `check-config.test.mjs:272` | test | assert dnsIn port — 7853 |  |  | 未核对 |  |  |  |
-| 1537 | `check-config.test.mjs:274` | field | rulesetTags — from buildRoute |  |  | 未核对 |  |  |  |
-| 1538 | `check-config.test.mjs:275` | branch | for rulesetTags — compileSrs |  |  | 未核对 |  |  |  |
-| 1539 | `check-config.test.mjs:276` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1540 | `check-config.test.mjs:277` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1541 | `check-config.test.mjs:278` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1542 | `check-config.test.mjs:280` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1543 | `check-config.test.mjs:282` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1544 | `check-config.test.mjs:286` | test | 节点服务器/终端分流 直连/不进内核 配置通过 check — bypass first-packet, per-terminal direct resolver, dnsmasq hostnames |  |  | 未核对 |  |  |  |
-| 1545 | `check-config.test.mjs:290` | constant | sub — single ss link US-01 |  |  | 未核对 |  |  |  |
-| 1546 | `check-config.test.mjs:291` | field | renamed — renameNodes(parseSubscription(sub).nodes) |  |  | 未核对 |  |  |  |
-| 1547 | `check-config.test.mjs:292` | field | groups — groupNodesByRegion(renamed).groups |  |  | 未核对 |  |  |  |
-| 1548 | `check-config.test.mjs:293` | constant | proxy — groups[0].name |  |  | 未核对 |  |  |  |
-| 1549 | `check-config.test.mjs:295` | default | profile.ipv6 — false |  |  | 未核对 |  |  |  |
-| 1550 | `check-config.test.mjs:296` | field | profile.tun.autoRedirect — true |  |  | 未核对 |  |  |  |
-| 1551 | `check-config.test.mjs:297` | field | profile.dns — mode dnsmasq, fakeIpForProxy true |  |  | 未核对 |  |  |  |
-| 1552 | `check-config.test.mjs:299` | field | routing.proxyTag — PROXY |  |  | 未核对 |  |  |  |
-| 1553 | `check-config.test.mjs:300` | field | routing.policies — [{id:g,name:谷歌,default:proxy,rulesets:[geosite-google,geoip-google]}] |  |  | 未核对 |  |  |  |
-| 1554 | `check-config.test.mjs:301` | field | routing.custom.rules — ipCidr 10.77.0.0/16, geoip telegram, port 51820, domainSuffix x.test all → proxy |  |  | 未核对 |  |  |  |
-| 1555 | `check-config.test.mjs:307` | field | routing.fallbackDefault — direct |  |  | 未核对 |  |  |  |
-| 1556 | `check-config.test.mjs:311` | field | clientRoutes[0] — id a, sources 192.168.3.18, outbound builtinTags([]).direct |  |  | 未核对 |  |  |  |
-| 1557 | `check-config.test.mjs:312` | field | clientRoutes[1] — id b, match mac, macs 00:15:5d:03:0a:12, outbound direct |  |  | 未核对 |  |  |  |
-| 1558 | `check-config.test.mjs:313` | field | clientRoutes[2] — id c, match mac, macs aa:bb:cc:00:11:22, bypass true |  |  | 未核对 |  |  |  |
-| 1559 | `check-config.test.mjs:315` | field | clientRoutes[3] — id d, match ip, sources 10.99.0.8, admit true |  |  | 未核对 |  |  |  |
-| 1560 | `check-config.test.mjs:317` | field | profile.rulesetDir — dir |  |  | 未核对 |  |  |  |
-| 1561 | `check-config.test.mjs:318` | field | profile.clashApiSecret — testsecret |  |  | 未核对 |  |  |  |
-| 1562 | `check-config.test.mjs:322` | export | buildConfigDetailed — with directHostCidrs 203.0.113.7/32; returns config + directHosts |  |  | 未核对 |  |  |  |
-| 1563 | `check-config.test.mjs:323` | test | assert directHosts.cidrs — includes 203.0.113.7/32 |  |  | 未核对 |  |  |  |
-| 1564 | `check-config.test.mjs:324` | field | route.rules destructure — [nodesRule, ipRule, macRule, sniff] |  |  | 未核对 |  |  |  |
-| 1565 | `check-config.test.mjs:325` | test | assert nodesRule action — bypass |  |  | 未核对 |  |  |  |
-| 1566 | `check-config.test.mjs:326` | test | assert nodesRule rule_set — obnode-direct-ip |  |  | 未核对 |  |  |  |
-| 1567 | `check-config.test.mjs:327` | test | assert ipRule action — bypass |  |  | 未核对 |  |  |  |
-| 1568 | `check-config.test.mjs:328` | test | assert ipRule outbound — undefined (first-packet only) |  |  | 未核对 |  |  |  |
-| 1569 | `check-config.test.mjs:329` | test | assert ipRule source — source_ip_cidr 192.168.3.18/32 |  |  | 未核对 |  |  |  |
-| 1570 | `check-config.test.mjs:330` | test | assert macRule source_mac_address — 00:15:5d:03:0a:12 |  |  | 未核对 |  |  |  |
-| 1571 | `check-config.test.mjs:331` | test | assert sniff — {action:sniff} |  |  | 未核对 |  |  |  |
-| 1572 | `check-config.test.mjs:332` | test | assert dns-terminal-direct — dns server tag present |  |  | 未核对 |  |  |  |
-| 1573 | `check-config.test.mjs:333` | test | assert dns-in-direct inbound — listen_port 7855 |  |  | 未核对 |  |  |  |
-| 1574 | `check-config.test.mjs:334` | test | assert dns rule inbound dns-in-direct — server dns-terminal-direct |  |  | 未核对 |  |  |  |
-| 1575 | `check-config.test.mjs:335` | test | assert dns-local server — present |  |  | 未核对 |  |  |  |
-| 1576 | `check-config.test.mjs:336` | field | rulesetTags — from buildRoute |  |  | 未核对 |  |  |  |
-| 1577 | `check-config.test.mjs:337` | branch | for rulesetTags — compileSrs |  |  | 未核对 |  |  |  |
-| 1578 | `check-config.test.mjs:338` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1579 | `check-config.test.mjs:339` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1580 | `check-config.test.mjs:342` | branch | if process.platform !== linux && tun — delete tun.auto_redirect for macOS check |  |  | 未核对 |  |  |  |
-| 1581 | `check-config.test.mjs:344` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1582 | `check-config.test.mjs:345` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1583 | `check-config.test.mjs:347` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1584 | `check-config.test.mjs:354` | branch | for mode of ['dnsmasq','hijack'] — two test variants |  |  | 未核对 |  |  |  |
-| 1585 | `check-config.test.mjs:355` | test | 共享网络入站不吃终端分流规则 — share-* inbounds excluded from sourced rules, rule count unchanged |  |  | 未核对 |  |  |  |
-| 1586 | `check-config.test.mjs:359` | constant | sub — single ss link |  |  | 未核对 |  |  |  |
-| 1587 | `check-config.test.mjs:360` | field | renamed — renameNodes(parseSubscription(sub).nodes) |  |  | 未核对 |  |  |  |
-| 1588 | `check-config.test.mjs:361` | field | groups — groupNodesByRegion(renamed) |  |  | 未核对 |  |  |  |
-| 1589 | `check-config.test.mjs:363` | constant | builtin — builtinTags([]) |  |  | 未核对 |  |  |  |
-| 1590 | `check-config.test.mjs:365` | default | base.ipv6 — false |  |  | 未核对 |  |  |  |
-| 1591 | `check-config.test.mjs:366` | field | base.tun.autoRedirect — true |  |  | 未核对 |  |  |  |
-| 1592 | `check-config.test.mjs:367` | field | base.dns — split, mode param, fakeIpForProxy true |  |  | 未核对 |  |  |  |
-| 1593 | `check-config.test.mjs:370` | field | base.routing.policies — 谷歌 policy → proxy |  |  | 未核对 |  |  |  |
-| 1594 | `check-config.test.mjs:371` | field | base.routing.custom.rules — ipCidr 10.77.0.0/16 → proxy |  |  | 未核对 |  |  |  |
-| 1595 | `check-config.test.mjs:372` | field | base.routing.fallbackDefault — direct |  |  | 未核对 |  |  |  |
-| 1596 | `check-config.test.mjs:375` | field | clientRoutes a — sources 192.168.3.18 → builtin.direct |  |  | 未核对 |  |  |  |
-| 1597 | `check-config.test.mjs:376` | field | clientRoutes b — match mac 00:15:5d:03:0a:12 → builtin.direct |  |  | 未核对 |  |  |  |
-| 1598 | `check-config.test.mjs:377` | field | clientRoutes c — match mac aa:bb:cc:00:11:22 bypass true |  |  | 未核对 |  |  |  |
-| 1599 | `check-config.test.mjs:378` | field | clientRoutes e — sources 192.168.3.20 → proxy |  |  | 未核对 |  |  |  |
-| 1600 | `check-config.test.mjs:379` | field | clientRoutes f — sources 192.168.3.21 → builtin.block |  |  | 未核对 |  |  |  |
-| 1601 | `check-config.test.mjs:384` | field | servers — home shadowsocks 8388 enabled, lan mixed 7899 enabled, off disabled |  |  | 未核对 |  |  |  |
-| 1602 | `check-config.test.mjs:389` | function | build(profile) — buildConfigDetailed(...).config with directHostCidrs |  |  | 未核对 |  |  |  |
-| 1603 | `check-config.test.mjs:390` | constant | plain — build(base) baseline without servers |  |  | 未核对 |  |  |  |
-| 1604 | `check-config.test.mjs:391` | constant | config — build({...base, servers}) |  |  | 未核对 |  |  |  |
-| 1605 | `check-config.test.mjs:392` | constant | shareTags — ['share-home','share-lan'] |  |  | 未核对 |  |  |  |
-| 1606 | `check-config.test.mjs:393` | test | assert share inbound tags — disabled server has no inbound |  |  | 未核对 |  |  |  |
-| 1607 | `check-config.test.mjs:394` | function | hasSource — rule has source_ip_cidr or source_mac_address |  |  | 未核对 |  |  |  |
-| 1608 | `check-config.test.mjs:395` | branch | for key of ['route','dns'] — compare plain vs share-guarded rules |  |  | 未核对 |  |  |  |
-| 1609 | `check-config.test.mjs:398` | test | assert rule count — after.length === before.length per key |  |  | 未核对 |  |  |  |
-| 1610 | `check-config.test.mjs:400` | branch | after.forEach — per-rule comparison by index |  |  | 未核对 |  |  |  |
-| 1611 | `check-config.test.mjs:402` | branch | sourced check — old has source or logical with sourced child |  |  | 未核对 |  |  |  |
-| 1612 | `check-config.test.mjs:403` | branch | if !sourced — assert rule deepEqual old (untouched) |  |  | 未核对 |  |  |  |
-| 1613 | `check-config.test.mjs:408` | test | assert guarded rule type — logical, mode and |  |  | 未核对 |  |  |  |
-| 1614 | `check-config.test.mjs:410` | test | assert share guard child — last child {inbound:shareTags,invert:true} |  |  | 未核对 |  |  |  |
-| 1615 | `check-config.test.mjs:411` | test | assert withoutShareGuard(rule) — equals original rule |  |  | 未核对 |  |  |  |
-| 1616 | `check-config.test.mjs:413` | test | assert guarded >= 3 — all terminal rules guarded |  |  | 未核对 |  |  |  |
-| 1617 | `check-config.test.mjs:415` | field | rulesetTags — buildRoute(base.routing, dir) |  |  | 未核对 |  |  |  |
-| 1618 | `check-config.test.mjs:416` | branch | for rulesetTags — compileSrs |  |  | 未核对 |  |  |  |
-| 1619 | `check-config.test.mjs:417` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1620 | `check-config.test.mjs:418` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1621 | `check-config.test.mjs:420` | branch | if platform !== linux && tun — delete auto_redirect |  |  | 未核对 |  |  |  |
-| 1622 | `check-config.test.mjs:421` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1623 | `check-config.test.mjs:422` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1624 | `check-config.test.mjs:424` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1625 | `check-config.test.mjs:429` | test | 一个节点都没命中的用户组也能过 check — empty group falls back to 直连 placeholder |  |  | 未核对 |  |  |  |
-| 1626 | `check-config.test.mjs:433` | field | nodes — single trojan HK-01 |  |  | 未核对 |  |  |  |
-| 1627 | `check-config.test.mjs:436` | command | sing-box rule-set compile — compileSrs geosite-cn placeholder |  |  | 未核对 |  |  |  |
-| 1628 | `check-config.test.mjs:437` | command | sing-box rule-set compile — compileSrs geoip-cn placeholder |  |  | 未核对 |  |  |  |
-| 1629 | `check-config.test.mjs:438` | export | buildConfig — called with empty user group |  |  | 未核对 |  |  |  |
-| 1630 | `check-config.test.mjs:444` | field | profile.dns — split, direct 223.5.5.5, proxy 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 1631 | `check-config.test.mjs:447` | field | routing.proxyTag — PROXY |  |  | 未核对 |  |  |  |
-| 1632 | `check-config.test.mjs:448` | field | routing.regionId — hkmo |  |  | 未核对 |  |  |  |
-| 1633 | `check-config.test.mjs:449` | field | routing.policies[0] — 爱尔兰站点 rulesets geosite-cn default 爱尔兰-自动 |  |  | 未核对 |  |  |  |
-| 1634 | `check-config.test.mjs:455` | field | userGroups[0] — id ie, name 爱尔兰-自动, urltest dynamic, keywords ie/爱尔兰, icon IE |  |  | 未核对 |  |  |  |
-| 1635 | `check-config.test.mjs:459` | test | assert empty group kept — outbound 爱尔兰-自动 exists |  |  | 未核对 |  |  |  |
-| 1636 | `check-config.test.mjs:461` | test | assert empty group fallback — outbounds equals [直连] |  |  | 未核对 |  |  |  |
-| 1637 | `check-config.test.mjs:462` | field | sel — outbound 爱尔兰站点 |  |  | 未核对 |  |  |  |
-| 1638 | `check-config.test.mjs:463` | test | assert selector default — 爱尔兰-自动 |  |  | 未核对 |  |  |  |
-| 1639 | `check-config.test.mjs:464` | test | assert policy rule — route rule outbound 爱尔兰站点 exists |  |  | 未核对 |  |  |  |
-| 1640 | `check-config.test.mjs:467` | constant | file — config.json |  |  | 未核对 |  |  |  |
-| 1641 | `check-config.test.mjs:468` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1642 | `check-config.test.mjs:469` | file-write | file — write pretty config JSON |  |  | 未核对 |  |  |  |
-| 1643 | `check-config.test.mjs:470` | command | sing-box check — execFileSync check stdio pipe |  |  | 未核对 |  |  |  |
-| 1644 | `check-config.test.mjs:472` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1645 | `check-config.test.mjs:479` | branch | for fallbackDefault of ['direct','proxy'] — two whole-config variants |  |  | 未核对 |  |  |  |
-| 1646 | `check-config.test.mjs:480` | test | 兜底=…整份配置过 sing-box check — order, selectors, block outbound, dns local/detour |  |  | 未核对 |  |  |  |
-| 1647 | `check-config.test.mjs:482` | file-write | dir — mkdtemp openbox-check-<fallback>- |  |  | 未核对 |  |  |  |
-| 1648 | `check-config.test.mjs:484` | field | sub — trojan HK-01, ss US-01, unknown country Node-X |  |  | 未核对 |  |  |  |
-| 1649 | `check-config.test.mjs:493` | field | renamed — renameNodes(nodes) |  |  | 未核对 |  |  |  |
-| 1650 | `check-config.test.mjs:495` | test | assert unknown country group — groups contain 其他地区 |  |  | 未核对 |  |  |  |
-| 1651 | `check-config.test.mjs:499` | field | profile.dns — mode dnsmasq, direct wan, proxy 1.1.1.1 |  |  | 未核对 |  |  |  |
-| 1652 | `check-config.test.mjs:501` | field | routing.proxyTag/fallbackDefault/adBlock — PROXY / param / true |  |  | 未核对 |  |  |  |
-| 1653 | `check-config.test.mjs:506` | field | policy 谷歌 — default direct, rulesets geosite-google, domain/domainSuffix/domainKeyword/ipCidr |  |  | 未核对 |  |  |  |
-| 1654 | `check-config.test.mjs:513` | field | policy 广告拦截 — default block, domainSuffix ads.example.com |  |  | 未核对 |  |  |  |
-| 1655 | `check-config.test.mjs:517` | field | policy 中国 rulesets — geosite-cn, geosite-36kr@ads, geosite-geolocation-!cn |  |  | 未核对 |  |  |  |
-| 1656 | `check-config.test.mjs:525` | export | buildConfig — with userGroups 所有-自动 and systemDns 192.168.1.1 |  |  | 未核对 |  |  |  |
-| 1657 | `check-config.test.mjs:533` | branch | for config.route.rule_set — compileSrs per entry.tag |  |  | 未核对 |  |  |  |
-| 1658 | `check-config.test.mjs:536` | test | assert route.final — equals 其他 (fallback selector) |  |  | 未核对 |  |  |  |
-| 1659 | `check-config.test.mjs:537` | field | fb — outbound 其他 |  |  | 未核对 |  |  |  |
-| 1660 | `check-config.test.mjs:538` | test | assert fallback default — 直连 when direct else 所有-自动 |  |  | 未核对 |  |  |  |
-| 1661 | `check-config.test.mjs:542` | test | assert selector members — 谷歌 outbounds [直连, 所有-自动, 拒绝] |  |  | 未核对 |  |  |  |
-| 1662 | `check-config.test.mjs:543` | test | assert block outbound exists — type block present |  |  | 未核对 |  |  |  |
-| 1663 | `check-config.test.mjs:546` | test | assert dns-direct from systemDns — {type:udp,tag:dns-direct,server:192.168.1.1} without detour |  |  | 未核对 |  |  |  |
-| 1664 | `check-config.test.mjs:548` | constant | file — config.json |  |  | 未核对 |  |  |  |
-| 1665 | `check-config.test.mjs:549` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1666 | `check-config.test.mjs:550` | file-write | file — write pretty config |  |  | 未核对 |  |  |  |
-| 1667 | `check-config.test.mjs:551` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1668 | `check-config.test.mjs:553` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1669 | `check-config.test.mjs:560` | branch | for mode of ['hijack','off'] — two DNS hijack modes |  |  | 未核对 |  |  |  |
-| 1670 | `check-config.test.mjs:561` | test | 生成的配置通过 check（dns.mode=…） — hijack uses dns-local, off has no hijack |  |  | 未核对 |  |  |  |
-| 1671 | `check-config.test.mjs:563` | file-write | dir — mkdtemp openbox-check-<mode>- |  |  | 未核对 |  |  |  |
-| 1672 | `check-config.test.mjs:565` | constant | sub — ss US-01 + trojan JP-01 |  |  | 未核对 |  |  |  |
-| 1673 | `check-config.test.mjs:572` | field | profile — ipv6 false, tun autoRedirect true, dns mode param, adBlock |  |  | 未核对 |  |  |  |
-| 1674 | `check-config.test.mjs:580` | export | buildConfig — with systemDns 211.139.29.150 + 2409:806c:2000::1 |  |  | 未核对 |  |  |  |
-| 1675 | `check-config.test.mjs:582` | test | assert dns-direct uses configured IP — 223.5.5.5 ignores systemDns |  |  | 未核对 |  |  |  |
-| 1676 | `check-config.test.mjs:583` | branch | if mode === 'hijack' — global protocol dns hijack assertions |  |  | 未核对 |  |  |  |
-| 1677 | `check-config.test.mjs:584` | test | assert protocol dns hijack — route rule protocol dns action hijack-dns |  |  | 未核对 |  |  |  |
-| 1678 | `check-config.test.mjs:585` | test | assert dns-local — server tag dns-local type local |  |  | 未核对 |  |  |  |
-| 1679 | `check-config.test.mjs:586` | test | assert dns rule first server — dns-local |  |  | 未核对 |  |  |  |
-| 1680 | `check-config.test.mjs:587` | test | assert auto_redirect true — inbounds[0] |  |  | 未核对 |  |  |  |
-| 1681 | `check-config.test.mjs:588` | branch | else (off) — no hijack, no dns-local, no auto_redirect |  |  | 未核对 |  |  |  |
-| 1682 | `check-config.test.mjs:589` | test | assert only inbound hijack — equals [{inbound:[dns-in],action:hijack-dns}] |  |  | 未核对 |  |  |  |
-| 1683 | `check-config.test.mjs:590` | test | assert no dns-local — dns servers exclude dns-local |  |  | 未核对 |  |  |  |
-| 1684 | `check-config.test.mjs:591` | test | assert auto_redirect undefined — inbounds[0] |  |  | 未核对 |  |  |  |
-| 1685 | `check-config.test.mjs:593` | test | assert dns-in listen — 0.0.0.0 or :: |  |  | 未核对 |  |  |  |
-| 1686 | `check-config.test.mjs:596` | field | config.inbounds[0].auto_redirect — deleted before sing-box check |  |  | 未核对 |  |  |  |
-| 1687 | `check-config.test.mjs:597` | field | rulesetTags — buildRoute(profile.routing, dir) |  |  | 未核对 |  |  |  |
-| 1688 | `check-config.test.mjs:598` | branch | for rulesetTags — compileSrs |  |  | 未核对 |  |  |  |
-| 1689 | `check-config.test.mjs:599` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1690 | `check-config.test.mjs:600` | function | prepareFlip — materialize |  |  | 未核对 |  |  |  |
-| 1691 | `check-config.test.mjs:601` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1692 | `check-config.test.mjs:602` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1693 | `check-config.test.mjs:604` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
-| 1694 | `check-config.test.mjs:609` | test | 代理 DNS 备用上游并发竞速通过 check — evaluate + respond race |  |  | 未核对 |  |  |  |
-| 1695 | `check-config.test.mjs:611` | import | flip.mjs dynamic import — flipFlagContent, flipPlaceholderSource, isFlipBypassTag, isFlipTag |  |  | 未核对 |  |  |  |
-| 1696 | `check-config.test.mjs:612` | file-write | dir — mkdtemp openbox-check-race- |  |  | 未核对 |  |  |  |
-| 1697 | `check-config.test.mjs:613` | constant | flipDir — path.join(dir,'flip') |  |  | 未核对 |  |  |  |
-| 1698 | `check-config.test.mjs:614` | file-write | flipDir — mkdirSync |  |  | 未核对 |  |  |  |
-| 1699 | `check-config.test.mjs:616` | field | nodes — single ss HK-01 |  |  | 未核对 |  |  |  |
-| 1700 | `check-config.test.mjs:618` | field | userGroups — 香港-自动 urltest dynamic |  |  | 未核对 |  |  |  |
-| 1701 | `check-config.test.mjs:620` | field | profile.ipv6/rejectQuic — true / true |  |  | 未核对 |  |  |  |
-| 1702 | `check-config.test.mjs:621` | field | profile.dns — mode hijack, direct 223.5.5.5, proxy 1.1.1.1 tcp |  |  | 未核对 |  |  |  |
-| 1703 | `check-config.test.mjs:625` | field | profile.dns.proxyExtras — 8.8.8.8 tcp + 9.9.9.9 udp:53 backup upstreams |  |  | 未核对 |  |  |  |
-| 1704 | `check-config.test.mjs:627` | field | profile.tun.autoRedirect — false |  |  | 未核对 |  |  |  |
-| 1705 | `check-config.test.mjs:628` | field | clientRoutes — c1 sources 192.168.1.10 → 香港-自动 |  |  | 未核对 |  |  |  |
-| 1706 | `check-config.test.mjs:629` | field | routing — fallbackDefault 香港-自动, custom domainSuffix example.com, policies Google/国内 |  |  | 未核对 |  |  |  |
-| 1707 | `check-config.test.mjs:633` | field | profile.clashApiSecret — testsecret |  |  | 未核对 |  |  |  |
-| 1708 | `check-config.test.mjs:635` | export | buildConfig — with flipDir and localSubnets |  |  | 未核对 |  |  |  |
-| 1709 | `check-config.test.mjs:637` | constant | evaluates — dns rules with action evaluate (incl logical) |  |  | 未核对 |  |  |  |
-| 1710 | `check-config.test.mjs:638` | constant | responds — dns rules action respond with race true |  |  | 未核对 |  |  |  |
-| 1711 | `check-config.test.mjs:639` | test | assert evaluates >= 6 — race evaluate rules count |  |  | 未核对 |  |  |  |
-| 1712 | `check-config.test.mjs:640` | test | assert responds >= 6 — race respond rules count |  |  | 未核对 |  |  |  |
-| 1713 | `check-config.test.mjs:642` | constant | proxyServers — dns servers with tag prefix dns-proxy |  |  | 未核对 |  |  |  |
-| 1714 | `check-config.test.mjs:643` | test | assert backup upstream servers — 8.8.8.8 and 9.9.9.9 each get own resolver |  |  | 未核对 |  |  |  |
-| 1715 | `check-config.test.mjs:645` | test | assert fallback plain rule — rule_set rule with server dns-proxy remains |  |  | 未核对 |  |  |  |
-| 1716 | `check-config.test.mjs:647` | file-write | ph.json — flipPlaceholderSource() |  |  | 未核对 |  |  |  |
-| 1717 | `check-config.test.mjs:648` | command | sing-box rule-set compile — ph.json → ph.srs |  |  | 未核对 |  |  |  |
-| 1718 | `check-config.test.mjs:649` | default | on — let on = true |  |  | 未核对 |  |  |  |
-| 1719 | `check-config.test.mjs:650` | branch | for config.route.rule_set — materialize each rule set |  |  | 未核对 |  |  |  |
-| 1720 | `check-config.test.mjs:651` | branch | if isFlipBypassTag — copy ph.srs |  |  | 未核对 |  |  |  |
-| 1721 | `check-config.test.mjs:652` | branch | else if isFlipTag — write flipFlagContent(on), toggle |  |  | 未核对 |  |  |  |
-| 1722 | `check-config.test.mjs:653` | branch | else if isNodeDirectTag — writeNodeDirect(entry) |  |  | 未核对 |  |  |  |
-| 1723 | `check-config.test.mjs:654` | branch | else — compileSrs(dir, entry.tag) |  |  | 未核对 |  |  |  |
-| 1724 | `check-config.test.mjs:656` | constant | cfgPath — config.json |  |  | 未核对 |  |  |  |
-| 1725 | `check-config.test.mjs:657` | function | prepareFlip — rewrite flip paths |  |  | 未核对 |  |  |  |
-| 1726 | `check-config.test.mjs:658` | file-write | cfgPath — write config |  |  | 未核对 |  |  |  |
-| 1727 | `check-config.test.mjs:659` | command | sing-box check — execFileSync check |  |  | 未核对 |  |  |  |
-| 1728 | `check-config.test.mjs:661` | file-write | dir — rmSync teardown |  |  | 未核对 |  |  |  |
+| 1396 | `check-config.test.mjs:1` | import | assert — import assert from node:assert/strict | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1397 | `check-config.test.mjs:2` | import | test — import test from node:test | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1398 | `check-config.test.mjs:3` | import | execFileSync — import from node:child_process | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1399 | `check-config.test.mjs:4` | import | fs — import fs from node:fs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1400 | `check-config.test.mjs:5` | import | os — import os from node:os | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1401 | `check-config.test.mjs:6` | import | path — import path from node:path | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1402 | `check-config.test.mjs:7` | import | fileURLToPath — import from node:url | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1403 | `check-config.test.mjs:8` | import | buildConfig, buildConfigDetailed — from ./config.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1404 | `check-config.test.mjs:9` | import | parseSubscription — from ./subscription.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1405 | `check-config.test.mjs:10` | import | renameNodes — from ./rename.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1406 | `check-config.test.mjs:11` | import | groupNodesByRegion — from ./groups.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1407 | `check-config.test.mjs:12` | import | buildRoute — from ./routing.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1408 | `check-config.test.mjs:13` | import | builtinTags — from ./user-groups.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1409 | `check-config.test.mjs:14` | import | FLIP_PLACEHOLDER_SRS_BASE64, flipFlagContent, isFlipBypassTag, isFlipNeedTag, isFlipTag — from ./flip.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1410 | `check-config.test.mjs:15` | import | isNodeDirectTag, nodeDirectSources — from ./direct-hosts.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1411 | `check-config.test.mjs:16` | import | withoutShareGuard — from ./client-routes.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1412 | `check-config.test.mjs:18` | constant | enginedir — path.dirname(fileURLToPath(import.meta.url)) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1413 | `check-config.test.mjs:19` | constant | sbBin — path.resolve(enginedir, '../../.tools/sing-box') | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1414 | `check-config.test.mjs:20` | constant | hasBin — fs.existsSync(sbBin) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1415 | `check-config.test.mjs:24` | constant | inCI — process.env.CI === 'true' // GITHUB_ACTIONS === 'true' | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1416 | `check-config.test.mjs:25` | constant | missingBin — missing sing-box binary message | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1417 | `check-config.test.mjs:26` | default | skipIfNoBin — hasBin // inCI ? false : missingBin | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1418 | `check-config.test.mjs:27` | function | requireBin — assert.fail if !hasBin; CI cannot skip | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1419 | `check-config.test.mjs:29` | function | compileSrs — compile placeholder .json to .srs via sing-box rule-set compile | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1420 | `check-config.test.mjs:30` | constant | src — path.join(dir, tag + .json) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1421 | `check-config.test.mjs:31` | constant | out — path.join(dir, tag + .srs) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1422 | `check-config.test.mjs:32` | file-write | src — write placeholder rules JSON version 1 domain tag.example.com | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1423 | `check-config.test.mjs:33` | command | sing-box rule-set compile — execFileSync(sbBin, ['rule-set','compile','--output',out,src]) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1424 | `check-config.test.mjs:41` | function | writeNodeDirect — write node-direct rule set source JSON for entry | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1425 | `check-config.test.mjs:42` | constant | sources — nodeDirectSources({domains:['node.example.com'],cidrs:[]}) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1426 | `check-config.test.mjs:43` | file-write | entry.path dir — fs.mkdirSync(path.dirname(entry.path),{recursive:true}) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1427 | `check-config.test.mjs:44` | file-write | entry.path — fs.writeFileSync(entry.path, JSON.stringify(sources[entry.tag])) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1428 | `check-config.test.mjs:46` | function | prepareFlip — rewrite flip rule_set paths into temp flip/ dir and materialize files | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1429 | `check-config.test.mjs:47` | default | on — let on = true (first flip flag content ON) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1430 | `check-config.test.mjs:48` | branch | for config.route.rule_set — iterate rule_set entries, tolerate missing route | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1431 | `check-config.test.mjs:49` | branch | if isNodeDirectTag — writeNodeDirect then continue | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1432 | `check-config.test.mjs:53` | branch | if !isFlipTag — continue, leave non-flip entry untouched | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1433 | `check-config.test.mjs:54` | field | entry.path — reassigned to path.join(dir,'flip',path.basename(entry.path)) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1434 | `check-config.test.mjs:55` | file-write | flip dir — mkdirSync recursive for new path dirname | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1435 | `check-config.test.mjs:56` | branch | isFlipBypassTag // isFlipNeedTag — write embedded FLIP_PLACEHOLDER_SRS_BASE64 bytes | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1436 | `check-config.test.mjs:57` | branch | else flip flag — write flipFlagContent(on) and toggle on | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1437 | `check-config.test.mjs:61` | test | 生成的配置通过 sing-box check（全协议 + wireguard + DNS 分流 + 上游 TCP） — skip: skipIfNoBin | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1438 | `check-config.test.mjs:63` | file-write | dir — fs.mkdtempSync(os.tmpdir()/openbox-check-) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1439 | `check-config.test.mjs:66` | constant | sub — multi-protocol share links: ss, trojan, hysteria2, anytls, vmess grpc, vless h2, vless ws+ed | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1440 | `check-config.test.mjs:76` | field | parseSubscription(sub).nodes — destructure nodes | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1441 | `check-config.test.mjs:77` | constant | renamed — renameNodes(nodes) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1442 | `check-config.test.mjs:78` | field | groupNodesByRegion(renamed).groups — region groups | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1443 | `check-config.test.mjs:80` | default | profile.ipv6 — true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1444 | `check-config.test.mjs:82` | field | profile.dns — split true, direct 223.5.5.5 tcp, proxy 1.1.1.1 tcp | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1445 | `check-config.test.mjs:83` | field | profile.routing — proxyTag PROXY, categories geosite-geolocation-!cn, directRulesets geosite-cn+geoip-cn, adBlock true, fallback PROXY | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1446 | `check-config.test.mjs:84` | field | profile.rulesetDir — dir | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1447 | `check-config.test.mjs:85` | field | profile.clashApiSecret — testsecret | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1448 | `check-config.test.mjs:87` | export | buildConfig — entry point under test: config from nodes/regionGroups/profile | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1449 | `check-config.test.mjs:88` | test | assert dns-direct — server object equals {type:tcp,tag:dns-direct,server:223.5.5.5} | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1450 | `check-config.test.mjs:89` | test | assert dns-proxy type — equals tcp | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1451 | `check-config.test.mjs:91` | field | buildRoute(...).rulesetTags — referenced rule_set tags | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1452 | `check-config.test.mjs:92` | branch | for rulesetTags — compileSrs per tag | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1453 | `check-config.test.mjs:93` | constant | cfgPath — path.join(dir,'config.json') | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1454 | `check-config.test.mjs:94` | function | prepareFlip(config,dir) — materialize flip files | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1455 | `check-config.test.mjs:95` | file-write | cfgPath — write generated config JSON | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1456 | `check-config.test.mjs:97` | command | sing-box check — execFileSync(sbBin,['check','-c',cfgPath]) non-zero throws | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1457 | `check-config.test.mjs:99` | file-write | dir — fs.rmSync(dir,{recursive:true,force:true}) teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1458 | `check-config.test.mjs:103` | test | 热切换模式生成的配置通过 sing-box check — paired logical rules, flip rule sets, bypass dynamic set | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1459 | `check-config.test.mjs:105` | import | flip.mjs dynamic import — flipFlagContent, flipPlaceholderSource, isFlipBypassTag, isFlipTag | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1460 | `check-config.test.mjs:106` | file-write | dir — mkdtemp openbox-check-flip- | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1461 | `check-config.test.mjs:107` | constant | flipDir — path.join(dir,'flip') | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1462 | `check-config.test.mjs:108` | file-write | flipDir — fs.mkdirSync(flipDir) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1463 | `check-config.test.mjs:112` | field | userGroups — [{id:g,name:香港-自动,type:urltest,mode:dynamic,keywords:[]}] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1464 | `check-config.test.mjs:114` | field | profile.ipv6/ipv6Proxy/rejectQuic — true / ipv4 / true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1465 | `check-config.test.mjs:115` | field | profile.dns — split true, mode hijack, direct 223.5.5.5, proxy 1.1.1.1 tcp | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1466 | `check-config.test.mjs:118` | field | profile.tun.autoRedirect — false (macOS binary lacks auto_redirect) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1467 | `check-config.test.mjs:119` | field | clientRoutes — [{id:c1,enabled:true,sources:[192.168.1.10],outbound:国内}] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1468 | `check-config.test.mjs:120` | field | profile.routing.custom — fallbackDefault direct, ipCidr 10.8.0.0/16 → 香港-自动, geoip telegram → block | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1469 | `check-config.test.mjs:121` | field | routing.policies[0] — Google: default 香港-自动, rulesets geosite-google+geoip-google, domainSuffix gstatic.com | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1470 | `check-config.test.mjs:122` | field | routing.policies[1] — 国内: default direct, rulesets geoip-cn+geosite-cn | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1471 | `check-config.test.mjs:123` | field | routing.policies[2] — 纯IP: default direct, ipCidr 203.0.113.0/24 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1472 | `check-config.test.mjs:125` | field | profile.clashApiSecret — testsecret | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1473 | `check-config.test.mjs:127` | export | buildConfig — with userGroups, flipDir, localSubnets 192.168.1.0/24 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1474 | `check-config.test.mjs:128` | test | assert dns logical — dns rules contain type logical (paired rules) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1475 | `check-config.test.mjs:129` | test | assert route logical — route rules contain type logical | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1476 | `check-config.test.mjs:131` | constant | guarded — logical rules with inverted domain_regex precondition | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1477 | `check-config.test.mjs:132` | test | assert guarded outbound — includes Google and 纯IP | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1478 | `check-config.test.mjs:133` | test | assert guarded 香港-自动 — custom ipCidr row also guarded | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1479 | `check-config.test.mjs:134` | test | assert guarded reject — action reject rule also guarded | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1480 | `check-config.test.mjs:136` | file-write | ph.json — flipPlaceholderSource() | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1481 | `check-config.test.mjs:137` | command | sing-box rule-set compile — compile ph.json → ph.srs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1482 | `check-config.test.mjs:138` | default | on — let on = true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1483 | `check-config.test.mjs:139` | branch | for config.route.rule_set — materialize each rule set file | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1484 | `check-config.test.mjs:140` | branch | if isFlipBypassTag — copy placeholder ph.srs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1485 | `check-config.test.mjs:141` | branch | else if isFlipTag — write flipFlagContent(on), toggle | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1486 | `check-config.test.mjs:142` | branch | else if isNodeDirectTag — writeNodeDirect(entry) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1487 | `check-config.test.mjs:143` | branch | else — compileSrs(dir, entry.tag) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1488 | `check-config.test.mjs:145` | constant | cfgPath — config.json in temp dir | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1489 | `check-config.test.mjs:146` | function | prepareFlip — rewrite flip paths | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1490 | `check-config.test.mjs:147` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1491 | `check-config.test.mjs:148` | command | sing-box check — execFileSync check -c cfgPath | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1492 | `check-config.test.mjs:150` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1493 | `check-config.test.mjs:154` | test | 热切换旁路的占位 .srs 与内核现编一致 — base64 byte equality and decompile round trip | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1494 | `check-config.test.mjs:156` | import | FLIP_PLACEHOLDER_SRS_BASE64, FLIP_BYPASS_PLACEHOLDER, flipPlaceholderSource — dynamic import ./flip.mjs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1495 | `check-config.test.mjs:157` | file-write | dir — mkdtemp openbox-check-ph- | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1496 | `check-config.test.mjs:159` | file-write | ph.json — write flipPlaceholderSource() | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1497 | `check-config.test.mjs:160` | command | sing-box rule-set compile — ph.json → ph.srs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1498 | `check-config.test.mjs:161` | test | assert placeholder base64 — compiled .srs base64 equals FLIP_PLACEHOLDER_SRS_BASE64 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1499 | `check-config.test.mjs:163` | file-write | embedded.srs — write embedded placeholder bytes | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1500 | `check-config.test.mjs:164` | command | sing-box rule-set decompile — embedded.srs → back.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1501 | `check-config.test.mjs:165` | test | assert decompiled — rules equals [{ip_cidr: FLIP_BYPASS_PLACEHOLDER}] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1502 | `check-config.test.mjs:167` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1503 | `check-config.test.mjs:171` | test | 坏节点（缺 method）导致 check 失败 — expects sing-box check to throw | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1504 | `check-config.test.mjs:175` | field | config — log warn, tun inbound 172.19.0.1/30, shadowsocks outbound without method | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1505 | `check-config.test.mjs:180` | constant | cfgPath — bad.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1506 | `check-config.test.mjs:181` | function | prepareFlip — no-op for config without rule_set | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1507 | `check-config.test.mjs:182` | file-write | cfgPath — write bad config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1508 | `check-config.test.mjs:183` | command | sing-box check — assert.throws on non-zero exit | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1509 | `check-config.test.mjs:185` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1510 | `check-config.test.mjs:189` | test | sing-box JSON 订阅 → wireguard endpoint 通过 check — endpoints preserved | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1511 | `check-config.test.mjs:196` | field | subJson — outbounds shadowsocks US-SS + endpoints wireguard US-WG with real base64 keys | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1512 | `check-config.test.mjs:212` | field | parseSubscription(subJson) — nodes + format | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1513 | `check-config.test.mjs:213` | test | assert format — equals singbox | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1514 | `check-config.test.mjs:216` | field | profile — ipv6 true, dns split, routing categories, adBlock false | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1515 | `check-config.test.mjs:223` | export | buildConfig — called | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1516 | `check-config.test.mjs:225` | test | assert endpoints — length === 1 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1517 | `check-config.test.mjs:226` | test | assert endpoint type — wireguard | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1518 | `check-config.test.mjs:228` | field | rulesetTags — from buildRoute | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1519 | `check-config.test.mjs:229` | branch | for rulesetTags — compileSrs per tag | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1520 | `check-config.test.mjs:230` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1521 | `check-config.test.mjs:231` | function | prepareFlip — materialize flip files | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1522 | `check-config.test.mjs:232` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1523 | `check-config.test.mjs:234` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1524 | `check-config.test.mjs:236` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1525 | `check-config.test.mjs:240` | test | dns.mode=dnsmasq 配置通过 check（仅 dns-in 劫持） — anti hijack loop regression | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1526 | `check-config.test.mjs:244` | constant | sub — 4 links ss/trojan/hysteria2/anytls | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1527 | `check-config.test.mjs:253` | field | profile — dns mode dnsmasq, adBlock true, adRuleset geosite-category-ads-all | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1528 | `check-config.test.mjs:260` | export | buildConfig — called | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1529 | `check-config.test.mjs:263` | constant | hijack — route rule with action hijack-dns | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1530 | `check-config.test.mjs:264` | test | assert hijack exists — hijack-dns rule required | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1531 | `check-config.test.mjs:265` | test | assert hijack inbound — includes dns-in | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1532 | `check-config.test.mjs:267` | test | assert no protocol:dns global rule — prevents tun→dns-in loop | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1533 | `check-config.test.mjs:269` | field | dnsIn — inbound type direct tag dns-in | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1534 | `check-config.test.mjs:270` | test | assert dnsIn exists — direct inbound present | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1535 | `check-config.test.mjs:271` | test | assert dnsIn listen — 0.0.0.0 or :: | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1536 | `check-config.test.mjs:272` | test | assert dnsIn port — 7853 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1537 | `check-config.test.mjs:274` | field | rulesetTags — from buildRoute | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1538 | `check-config.test.mjs:275` | branch | for rulesetTags — compileSrs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1539 | `check-config.test.mjs:276` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1540 | `check-config.test.mjs:277` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1541 | `check-config.test.mjs:278` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1542 | `check-config.test.mjs:280` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1543 | `check-config.test.mjs:282` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1544 | `check-config.test.mjs:286` | test | 节点服务器/终端分流 直连/不进内核 配置通过 check — bypass first-packet, per-terminal direct resolver, dnsmasq hostnames | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1545 | `check-config.test.mjs:290` | constant | sub — single ss link US-01 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1546 | `check-config.test.mjs:291` | field | renamed — renameNodes(parseSubscription(sub).nodes) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1547 | `check-config.test.mjs:292` | field | groups — groupNodesByRegion(renamed).groups | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1548 | `check-config.test.mjs:293` | constant | proxy — groups[0].name | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1549 | `check-config.test.mjs:295` | default | profile.ipv6 — false | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1550 | `check-config.test.mjs:296` | field | profile.tun.autoRedirect — true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1551 | `check-config.test.mjs:297` | field | profile.dns — mode dnsmasq, fakeIpForProxy true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1552 | `check-config.test.mjs:299` | field | routing.proxyTag — PROXY | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1553 | `check-config.test.mjs:300` | field | routing.policies — [{id:g,name:谷歌,default:proxy,rulesets:[geosite-google,geoip-google]}] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1554 | `check-config.test.mjs:301` | field | routing.custom.rules — ipCidr 10.77.0.0/16, geoip telegram, port 51820, domainSuffix x.test all → proxy | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1555 | `check-config.test.mjs:307` | field | routing.fallbackDefault — direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1556 | `check-config.test.mjs:311` | field | clientRoutes[0] — id a, sources 192.168.3.18, outbound builtinTags([]).direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1557 | `check-config.test.mjs:312` | field | clientRoutes[1] — id b, match mac, macs 00:15:5d:03:0a:12, outbound direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1558 | `check-config.test.mjs:313` | field | clientRoutes[2] — id c, match mac, macs aa:bb:cc:00:11:22, bypass true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1559 | `check-config.test.mjs:315` | field | clientRoutes[3] — id d, match ip, sources 10.99.0.8, admit true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1560 | `check-config.test.mjs:317` | field | profile.rulesetDir — dir | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1561 | `check-config.test.mjs:318` | field | profile.clashApiSecret — testsecret | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1562 | `check-config.test.mjs:322` | export | buildConfigDetailed — with directHostCidrs 203.0.113.7/32; returns config + directHosts | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1563 | `check-config.test.mjs:323` | test | assert directHosts.cidrs — includes 203.0.113.7/32 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1564 | `check-config.test.mjs:324` | field | route.rules destructure — [nodesRule, ipRule, macRule, sniff] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1565 | `check-config.test.mjs:325` | test | assert nodesRule action — bypass | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1566 | `check-config.test.mjs:326` | test | assert nodesRule rule_set — obnode-direct-ip | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1567 | `check-config.test.mjs:327` | test | assert ipRule action — bypass | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1568 | `check-config.test.mjs:328` | test | assert ipRule outbound — undefined (first-packet only) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1569 | `check-config.test.mjs:329` | test | assert ipRule source — source_ip_cidr 192.168.3.18/32 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1570 | `check-config.test.mjs:330` | test | assert macRule source_mac_address — 00:15:5d:03:0a:12 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1571 | `check-config.test.mjs:331` | test | assert sniff — {action:sniff} | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1572 | `check-config.test.mjs:332` | test | assert dns-terminal-direct — dns server tag present | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1573 | `check-config.test.mjs:333` | test | assert dns-in-direct inbound — listen_port 7855 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1574 | `check-config.test.mjs:334` | test | assert dns rule inbound dns-in-direct — server dns-terminal-direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1575 | `check-config.test.mjs:335` | test | assert dns-local server — present | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1576 | `check-config.test.mjs:336` | field | rulesetTags — from buildRoute | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1577 | `check-config.test.mjs:337` | branch | for rulesetTags — compileSrs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1578 | `check-config.test.mjs:338` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1579 | `check-config.test.mjs:339` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1580 | `check-config.test.mjs:342` | branch | if process.platform !== linux && tun — delete tun.auto_redirect for macOS check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1581 | `check-config.test.mjs:344` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1582 | `check-config.test.mjs:345` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1583 | `check-config.test.mjs:347` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1584 | `check-config.test.mjs:354` | branch | for mode of ['dnsmasq','hijack'] — two test variants | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1585 | `check-config.test.mjs:355` | test | 共享网络入站不吃终端分流规则 — share-* inbounds excluded from sourced rules, rule count unchanged | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1586 | `check-config.test.mjs:359` | constant | sub — single ss link | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1587 | `check-config.test.mjs:360` | field | renamed — renameNodes(parseSubscription(sub).nodes) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1588 | `check-config.test.mjs:361` | field | groups — groupNodesByRegion(renamed) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1589 | `check-config.test.mjs:363` | constant | builtin — builtinTags([]) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1590 | `check-config.test.mjs:365` | default | base.ipv6 — false | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1591 | `check-config.test.mjs:366` | field | base.tun.autoRedirect — true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1592 | `check-config.test.mjs:367` | field | base.dns — split, mode param, fakeIpForProxy true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1593 | `check-config.test.mjs:370` | field | base.routing.policies — 谷歌 policy → proxy | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1594 | `check-config.test.mjs:371` | field | base.routing.custom.rules — ipCidr 10.77.0.0/16 → proxy | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1595 | `check-config.test.mjs:372` | field | base.routing.fallbackDefault — direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1596 | `check-config.test.mjs:375` | field | clientRoutes a — sources 192.168.3.18 → builtin.direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1597 | `check-config.test.mjs:376` | field | clientRoutes b — match mac 00:15:5d:03:0a:12 → builtin.direct | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1598 | `check-config.test.mjs:377` | field | clientRoutes c — match mac aa:bb:cc:00:11:22 bypass true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1599 | `check-config.test.mjs:378` | field | clientRoutes e — sources 192.168.3.20 → proxy | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1600 | `check-config.test.mjs:379` | field | clientRoutes f — sources 192.168.3.21 → builtin.block | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1601 | `check-config.test.mjs:384` | field | servers — home shadowsocks 8388 enabled, lan mixed 7899 enabled, off disabled | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1602 | `check-config.test.mjs:389` | function | build(profile) — buildConfigDetailed(...).config with directHostCidrs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1603 | `check-config.test.mjs:390` | constant | plain — build(base) baseline without servers | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1604 | `check-config.test.mjs:391` | constant | config — build({...base, servers}) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1605 | `check-config.test.mjs:392` | constant | shareTags — ['share-home','share-lan'] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1606 | `check-config.test.mjs:393` | test | assert share inbound tags — disabled server has no inbound | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1607 | `check-config.test.mjs:394` | function | hasSource — rule has source_ip_cidr or source_mac_address | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1608 | `check-config.test.mjs:395` | branch | for key of ['route','dns'] — compare plain vs share-guarded rules | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1609 | `check-config.test.mjs:398` | test | assert rule count — after.length === before.length per key | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1610 | `check-config.test.mjs:400` | branch | after.forEach — per-rule comparison by index | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1611 | `check-config.test.mjs:402` | branch | sourced check — old has source or logical with sourced child | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1612 | `check-config.test.mjs:403` | branch | if !sourced — assert rule deepEqual old (untouched) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1613 | `check-config.test.mjs:408` | test | assert guarded rule type — logical, mode and | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1614 | `check-config.test.mjs:410` | test | assert share guard child — last child {inbound:shareTags,invert:true} | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1615 | `check-config.test.mjs:411` | test | assert withoutShareGuard(rule) — equals original rule | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1616 | `check-config.test.mjs:413` | test | assert guarded >= 3 — all terminal rules guarded | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1617 | `check-config.test.mjs:415` | field | rulesetTags — buildRoute(base.routing, dir) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1618 | `check-config.test.mjs:416` | branch | for rulesetTags — compileSrs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1619 | `check-config.test.mjs:417` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1620 | `check-config.test.mjs:418` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1621 | `check-config.test.mjs:420` | branch | if platform !== linux && tun — delete auto_redirect | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1622 | `check-config.test.mjs:421` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1623 | `check-config.test.mjs:422` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1624 | `check-config.test.mjs:424` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1625 | `check-config.test.mjs:429` | test | 一个节点都没命中的用户组也能过 check — empty group falls back to 直连 placeholder | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1626 | `check-config.test.mjs:433` | field | nodes — single trojan HK-01 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1627 | `check-config.test.mjs:436` | command | sing-box rule-set compile — compileSrs geosite-cn placeholder | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1628 | `check-config.test.mjs:437` | command | sing-box rule-set compile — compileSrs geoip-cn placeholder | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1629 | `check-config.test.mjs:438` | export | buildConfig — called with empty user group | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1630 | `check-config.test.mjs:444` | field | profile.dns — split, direct 223.5.5.5, proxy 1.1.1.1 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1631 | `check-config.test.mjs:447` | field | routing.proxyTag — PROXY | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1632 | `check-config.test.mjs:448` | field | routing.regionId — hkmo | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1633 | `check-config.test.mjs:449` | field | routing.policies[0] — 爱尔兰站点 rulesets geosite-cn default 爱尔兰-自动 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1634 | `check-config.test.mjs:455` | field | userGroups[0] — id ie, name 爱尔兰-自动, urltest dynamic, keywords ie/爱尔兰, icon IE | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1635 | `check-config.test.mjs:459` | test | assert empty group kept — outbound 爱尔兰-自动 exists | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1636 | `check-config.test.mjs:461` | test | assert empty group fallback — outbounds equals [直连] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1637 | `check-config.test.mjs:462` | field | sel — outbound 爱尔兰站点 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1638 | `check-config.test.mjs:463` | test | assert selector default — 爱尔兰-自动 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1639 | `check-config.test.mjs:464` | test | assert policy rule — route rule outbound 爱尔兰站点 exists | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1640 | `check-config.test.mjs:467` | constant | file — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1641 | `check-config.test.mjs:468` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1642 | `check-config.test.mjs:469` | file-write | file — write pretty config JSON | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1643 | `check-config.test.mjs:470` | command | sing-box check — execFileSync check stdio pipe | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1644 | `check-config.test.mjs:472` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1645 | `check-config.test.mjs:479` | branch | for fallbackDefault of ['direct','proxy'] — two whole-config variants | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1646 | `check-config.test.mjs:480` | test | 兜底=…整份配置过 sing-box check — order, selectors, block outbound, dns local/detour | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1647 | `check-config.test.mjs:482` | file-write | dir — mkdtemp openbox-check-<fallback>- | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1648 | `check-config.test.mjs:484` | field | sub — trojan HK-01, ss US-01, unknown country Node-X | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1649 | `check-config.test.mjs:493` | field | renamed — renameNodes(nodes) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1650 | `check-config.test.mjs:495` | test | assert unknown country group — groups contain 其他地区 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1651 | `check-config.test.mjs:499` | field | profile.dns — mode dnsmasq, direct wan, proxy 1.1.1.1 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1652 | `check-config.test.mjs:501` | field | routing.proxyTag/fallbackDefault/adBlock — PROXY / param / true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1653 | `check-config.test.mjs:506` | field | policy 谷歌 — default direct, rulesets geosite-google, domain/domainSuffix/domainKeyword/ipCidr | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1654 | `check-config.test.mjs:513` | field | policy 广告拦截 — default block, domainSuffix ads.example.com | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1655 | `check-config.test.mjs:517` | field | policy 中国 rulesets — geosite-cn, geosite-36kr@ads, geosite-geolocation-!cn | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1656 | `check-config.test.mjs:525` | export | buildConfig — with userGroups 所有-自动 and systemDns 192.168.1.1 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1657 | `check-config.test.mjs:533` | branch | for config.route.rule_set — compileSrs per entry.tag | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1658 | `check-config.test.mjs:536` | test | assert route.final — equals 其他 (fallback selector) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1659 | `check-config.test.mjs:537` | field | fb — outbound 其他 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1660 | `check-config.test.mjs:538` | test | assert fallback default — 直连 when direct else 所有-自动 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1661 | `check-config.test.mjs:542` | test | assert selector members — 谷歌 outbounds [直连, 所有-自动, 拒绝] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1662 | `check-config.test.mjs:543` | test | assert block outbound exists — type block present | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1663 | `check-config.test.mjs:546` | test | assert dns-direct from systemDns — {type:udp,tag:dns-direct,server:192.168.1.1} without detour | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1664 | `check-config.test.mjs:548` | constant | file — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1665 | `check-config.test.mjs:549` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1666 | `check-config.test.mjs:550` | file-write | file — write pretty config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1667 | `check-config.test.mjs:551` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1668 | `check-config.test.mjs:553` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1669 | `check-config.test.mjs:560` | branch | for mode of ['hijack','off'] — two DNS hijack modes | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1670 | `check-config.test.mjs:561` | test | 生成的配置通过 check（dns.mode=…） — hijack uses dns-local, off has no hijack | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1671 | `check-config.test.mjs:563` | file-write | dir — mkdtemp openbox-check-<mode>- | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1672 | `check-config.test.mjs:565` | constant | sub — ss US-01 + trojan JP-01 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1673 | `check-config.test.mjs:572` | field | profile — ipv6 false, tun autoRedirect true, dns mode param, adBlock | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1674 | `check-config.test.mjs:580` | export | buildConfig — with systemDns 211.139.29.150 + 2409:806c:2000::1 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1675 | `check-config.test.mjs:582` | test | assert dns-direct uses configured IP — 223.5.5.5 ignores systemDns | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1676 | `check-config.test.mjs:583` | branch | if mode === 'hijack' — global protocol dns hijack assertions | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1677 | `check-config.test.mjs:584` | test | assert protocol dns hijack — route rule protocol dns action hijack-dns | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1678 | `check-config.test.mjs:585` | test | assert dns-local — server tag dns-local type local | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1679 | `check-config.test.mjs:586` | test | assert dns rule first server — dns-local | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1680 | `check-config.test.mjs:587` | test | assert auto_redirect true — inbounds[0] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1681 | `check-config.test.mjs:588` | branch | else (off) — no hijack, no dns-local, no auto_redirect | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1682 | `check-config.test.mjs:589` | test | assert only inbound hijack — equals [{inbound:[dns-in],action:hijack-dns}] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1683 | `check-config.test.mjs:590` | test | assert no dns-local — dns servers exclude dns-local | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1684 | `check-config.test.mjs:591` | test | assert auto_redirect undefined — inbounds[0] | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1685 | `check-config.test.mjs:593` | test | assert dns-in listen — 0.0.0.0 or :: | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1686 | `check-config.test.mjs:596` | field | config.inbounds[0].auto_redirect — deleted before sing-box check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1687 | `check-config.test.mjs:597` | field | rulesetTags — buildRoute(profile.routing, dir) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1688 | `check-config.test.mjs:598` | branch | for rulesetTags — compileSrs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1689 | `check-config.test.mjs:599` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1690 | `check-config.test.mjs:600` | function | prepareFlip — materialize | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1691 | `check-config.test.mjs:601` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1692 | `check-config.test.mjs:602` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1693 | `check-config.test.mjs:604` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1694 | `check-config.test.mjs:609` | test | 代理 DNS 备用上游并发竞速通过 check — evaluate + respond race | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1695 | `check-config.test.mjs:611` | import | flip.mjs dynamic import — flipFlagContent, flipPlaceholderSource, isFlipBypassTag, isFlipTag | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1696 | `check-config.test.mjs:612` | file-write | dir — mkdtemp openbox-check-race- | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1697 | `check-config.test.mjs:613` | constant | flipDir — path.join(dir,'flip') | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1698 | `check-config.test.mjs:614` | file-write | flipDir — mkdirSync | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1699 | `check-config.test.mjs:616` | field | nodes — single ss HK-01 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1700 | `check-config.test.mjs:618` | field | userGroups — 香港-自动 urltest dynamic | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1701 | `check-config.test.mjs:620` | field | profile.ipv6/rejectQuic — true / true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1702 | `check-config.test.mjs:621` | field | profile.dns — mode hijack, direct 223.5.5.5, proxy 1.1.1.1 tcp | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1703 | `check-config.test.mjs:625` | field | profile.dns.proxyExtras — 8.8.8.8 tcp + 9.9.9.9 udp:53 backup upstreams | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1704 | `check-config.test.mjs:627` | field | profile.tun.autoRedirect — false | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1705 | `check-config.test.mjs:628` | field | clientRoutes — c1 sources 192.168.1.10 → 香港-自动 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1706 | `check-config.test.mjs:629` | field | routing — fallbackDefault 香港-自动, custom domainSuffix example.com, policies Google/国内 | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1707 | `check-config.test.mjs:633` | field | profile.clashApiSecret — testsecret | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1708 | `check-config.test.mjs:635` | export | buildConfig — with flipDir and localSubnets | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1709 | `check-config.test.mjs:637` | constant | evaluates — dns rules with action evaluate (incl logical) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1710 | `check-config.test.mjs:638` | constant | responds — dns rules action respond with race true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1711 | `check-config.test.mjs:639` | test | assert evaluates >= 6 — race evaluate rules count | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1712 | `check-config.test.mjs:640` | test | assert responds >= 6 — race respond rules count | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1713 | `check-config.test.mjs:642` | constant | proxyServers — dns servers with tag prefix dns-proxy | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1714 | `check-config.test.mjs:643` | test | assert backup upstream servers — 8.8.8.8 and 9.9.9.9 each get own resolver | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1715 | `check-config.test.mjs:645` | test | assert fallback plain rule — rule_set rule with server dns-proxy remains | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1716 | `check-config.test.mjs:647` | file-write | ph.json — flipPlaceholderSource() | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1717 | `check-config.test.mjs:648` | command | sing-box rule-set compile — ph.json → ph.srs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1718 | `check-config.test.mjs:649` | default | on — let on = true | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1719 | `check-config.test.mjs:650` | branch | for config.route.rule_set — materialize each rule set | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1720 | `check-config.test.mjs:651` | branch | if isFlipBypassTag — copy ph.srs | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1721 | `check-config.test.mjs:652` | branch | else if isFlipTag — write flipFlagContent(on), toggle | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1722 | `check-config.test.mjs:653` | branch | else if isNodeDirectTag — writeNodeDirect(entry) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1723 | `check-config.test.mjs:654` | branch | else — compileSrs(dir, entry.tag) | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1724 | `check-config.test.mjs:656` | constant | cfgPath — config.json | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1725 | `check-config.test.mjs:657` | function | prepareFlip — rewrite flip paths | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1726 | `check-config.test.mjs:658` | file-write | cfgPath — write config | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1727 | `check-config.test.mjs:659` | command | sing-box check — execFileSync check | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
+| 1728 | `check-config.test.mjs:661` | file-write | dir — rmSync teardown | core/internal/config/*_test.go；build_golden_test.go | 配置生成/分流/DNS/入站/出站的黄金向量与端到端用例 | 一致（Go 配置黄金向量覆盖） | 测试通过 | 行为测试 |  |
 | 1729 | `cidr.mjs:7` | constant | BITS — {4:32, 6:128} address bit width per family | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
 | 1730 | `cidr.mjs:9` | function | parseV4 — parse dotted quad into two 16-bit words, null if invalid | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |
 | 1731 | `cidr.mjs:10` | constant | m — regex four 1-3 digit octets | core/internal/ipx/ipx.go:71-186 | IPv4/IPv6 解析与格式化 | 一致 | ipx 对照 + 测试 | 行为测试 |  |

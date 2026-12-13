@@ -1394,339 +1394,339 @@ tun-options.mjs	22	isTunMss		未定位
 tun-options.mjs	24	tunStack		未定位
 tun-options.mjs	25	tunMtu		未定位
 tun-options.mjs	26	tunTcpMss		未定位
-check-config.test.mjs	1	assert		未定位
-check-config.test.mjs	2	test		未定位
-check-config.test.mjs	3	execFileSync		未定位
-check-config.test.mjs	4	fs	backend/internal/kernelswitch/switch.go:289	已定位
-check-config.test.mjs	5	os		未定位
-check-config.test.mjs	6	path	backend/internal/contentfilter/rules_qx.go:220	已定位
-check-config.test.mjs	7	fileURLToPath		未定位
-check-config.test.mjs	8	buildConfig, buildConfigDetailed	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	9	parseSubscription		未定位
-check-config.test.mjs	10	renameNodes		未定位
-check-config.test.mjs	11	groupNodesByRegion		未定位
-check-config.test.mjs	12	buildRoute		未定位
-check-config.test.mjs	13	builtinTags		未定位
-check-config.test.mjs	14	FLIP_PLACEHOLDER_SRS_BASE64, flipFlagContent, isFlipBypassTag, isFlipNeedTag, isFlipTag		未定位
-check-config.test.mjs	15	isNodeDirectTag, nodeDirectSources		未定位
-check-config.test.mjs	16	withoutShareGuard		未定位
-check-config.test.mjs	18	enginedir		未定位
-check-config.test.mjs	19	sbBin		未定位
-check-config.test.mjs	20	hasBin		未定位
-check-config.test.mjs	24	inCI		未定位
-check-config.test.mjs	25	missingBin		未定位
-check-config.test.mjs	26	skipIfNoBin		未定位
-check-config.test.mjs	27	requireBin		未定位
-check-config.test.mjs	29	compileSrs		未定位
-check-config.test.mjs	30	src	backend/internal/contentfilter/structured.go:49	已定位
-check-config.test.mjs	31	out	backend/cmd/openbox-backend/main.go:597	已定位
-check-config.test.mjs	32	src	backend/internal/contentfilter/structured.go:49	已定位
-check-config.test.mjs	33	sing-box rule-set compile		未定位
-check-config.test.mjs	41	writeNodeDirect		未定位
-check-config.test.mjs	42	sources		未定位
-check-config.test.mjs	43	entry.path dir	backend/internal/hotswap/hotswap.go:80	已定位
-check-config.test.mjs	44	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-check-config.test.mjs	46	prepareFlip		未定位
-check-config.test.mjs	47	on	backend/internal/contentfilter/service.go:188	已定位
-check-config.test.mjs	48	for config.route.rule_set		未定位
-check-config.test.mjs	49	if isNodeDirectTag		未定位
-check-config.test.mjs	53	if !isFlipTag		未定位
-check-config.test.mjs	54	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-check-config.test.mjs	55	flip dir		未定位
-check-config.test.mjs	56	isFlipBypassTag || isFlipNeedTag	backend/internal/routedecide/decide.go:234	已定位
-check-config.test.mjs	57	else flip flag		未定位
-check-config.test.mjs	61	生成的配置通过 sing-box check（全协议 + wireguard + DNS 分流 + 上游 TCP）		未定位
-check-config.test.mjs	63	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	66	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	76	parseSubscription(sub).nodes		未定位
-check-config.test.mjs	77	renamed	backend/internal/nodegroups/service.go:465	已定位
-check-config.test.mjs	78	groupNodesByRegion(renamed).groups		未定位
-check-config.test.mjs	80	profile.ipv6	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	82	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	83	profile.routing	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	84	profile.rulesetDir	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	85	profile.clashApiSecret	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	87	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	88	assert dns-direct		未定位
-check-config.test.mjs	89	assert dns-proxy type		未定位
-check-config.test.mjs	91	buildRoute(...).rulesetTags		未定位
-check-config.test.mjs	92	for rulesetTags		未定位
-check-config.test.mjs	93	cfgPath		未定位
-check-config.test.mjs	94	prepareFlip(config,dir)		未定位
-check-config.test.mjs	95	cfgPath		未定位
-check-config.test.mjs	97	sing-box check		未定位
-check-config.test.mjs	99	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	103	热切换模式生成的配置通过 sing-box check		未定位
-check-config.test.mjs	105	flip.mjs dynamic import		未定位
-check-config.test.mjs	106	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	107	flipDir		未定位
-check-config.test.mjs	108	flipDir		未定位
-check-config.test.mjs	112	userGroups		未定位
-check-config.test.mjs	114	profile.ipv6/ipv6Proxy/rejectQuic	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	115	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	118	profile.tun.autoRedirect	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	119	clientRoutes		未定位
-check-config.test.mjs	120	profile.routing.custom	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	121	routing.policies[0]		未定位
-check-config.test.mjs	122	routing.policies[1]		未定位
-check-config.test.mjs	123	routing.policies[2]		未定位
-check-config.test.mjs	125	profile.clashApiSecret	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	127	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	128	assert dns logical		未定位
-check-config.test.mjs	129	assert route logical		未定位
-check-config.test.mjs	131	guarded		未定位
-check-config.test.mjs	132	assert guarded outbound		未定位
-check-config.test.mjs	133	assert guarded 香港-自动		未定位
-check-config.test.mjs	134	assert guarded reject		未定位
-check-config.test.mjs	136	ph.json	backend/internal/contentfilter/analyze.go:161	已定位
-check-config.test.mjs	137	sing-box rule-set compile		未定位
-check-config.test.mjs	138	on	backend/internal/contentfilter/service.go:188	已定位
-check-config.test.mjs	139	for config.route.rule_set		未定位
-check-config.test.mjs	140	if isFlipBypassTag		未定位
-check-config.test.mjs	141	else if isFlipTag		未定位
-check-config.test.mjs	142	else if isNodeDirectTag		未定位
-check-config.test.mjs	143	else		未定位
-check-config.test.mjs	145	cfgPath		未定位
-check-config.test.mjs	146	prepareFlip		未定位
-check-config.test.mjs	147	cfgPath		未定位
-check-config.test.mjs	148	sing-box check		未定位
-check-config.test.mjs	150	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	154	热切换旁路的占位 .srs 与内核现编一致		未定位
-check-config.test.mjs	156	FLIP_PLACEHOLDER_SRS_BASE64, FLIP_BYPASS_PLACEHOLDER, flipPlaceholderSource		未定位
-check-config.test.mjs	157	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	159	ph.json	backend/internal/contentfilter/analyze.go:161	已定位
-check-config.test.mjs	160	sing-box rule-set compile		未定位
-check-config.test.mjs	161	assert placeholder base64		未定位
-check-config.test.mjs	163	embedded.srs		未定位
-check-config.test.mjs	164	sing-box rule-set decompile		未定位
-check-config.test.mjs	165	assert decompiled		未定位
-check-config.test.mjs	167	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	171	坏节点（缺 method）导致 check 失败		未定位
-check-config.test.mjs	175	config	backend/internal/diagnostics/diagnostics.go:190	已定位
-check-config.test.mjs	180	cfgPath		未定位
-check-config.test.mjs	181	prepareFlip		未定位
-check-config.test.mjs	182	cfgPath		未定位
-check-config.test.mjs	183	sing-box check		未定位
-check-config.test.mjs	185	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	189	sing-box JSON 订阅 → wireguard endpoint 通过 check		未定位
-check-config.test.mjs	196	subJson		未定位
-check-config.test.mjs	212	parseSubscription(subJson)		未定位
-check-config.test.mjs	213	assert format		未定位
-check-config.test.mjs	216	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	223	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	225	assert endpoints		未定位
-check-config.test.mjs	226	assert endpoint type		未定位
-check-config.test.mjs	228	rulesetTags		未定位
-check-config.test.mjs	229	for rulesetTags		未定位
-check-config.test.mjs	230	cfgPath		未定位
-check-config.test.mjs	231	prepareFlip		未定位
-check-config.test.mjs	232	cfgPath		未定位
-check-config.test.mjs	234	sing-box check		未定位
-check-config.test.mjs	236	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	240	dns.mode=dnsmasq 配置通过 check（仅 dns-in 劫持）	backend/internal/egresscountry/egresscountry.go:101	已定位
-check-config.test.mjs	244	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	253	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	260	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	263	hijack	backend/internal/mihomo/buildconfig.go:520	已定位
-check-config.test.mjs	264	assert hijack exists		未定位
-check-config.test.mjs	265	assert hijack inbound		未定位
-check-config.test.mjs	267	assert no protocol:dns global rule		未定位
-check-config.test.mjs	269	dnsIn		未定位
-check-config.test.mjs	270	assert dnsIn exists		未定位
-check-config.test.mjs	271	assert dnsIn listen		未定位
-check-config.test.mjs	272	assert dnsIn port		未定位
-check-config.test.mjs	274	rulesetTags		未定位
-check-config.test.mjs	275	for rulesetTags		未定位
-check-config.test.mjs	276	cfgPath		未定位
-check-config.test.mjs	277	prepareFlip		未定位
-check-config.test.mjs	278	cfgPath		未定位
-check-config.test.mjs	280	sing-box check		未定位
-check-config.test.mjs	282	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	286	节点服务器/终端分流 直连/不进内核 配置通过 check		未定位
-check-config.test.mjs	290	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	291	renamed	backend/internal/nodegroups/service.go:465	已定位
-check-config.test.mjs	292	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-check-config.test.mjs	293	proxy		未定位
-check-config.test.mjs	295	profile.ipv6	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	296	profile.tun.autoRedirect	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	297	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	299	routing.proxyTag		未定位
-check-config.test.mjs	300	routing.policies		未定位
-check-config.test.mjs	301	routing.custom.rules		未定位
-check-config.test.mjs	307	routing.fallbackDefault		未定位
-check-config.test.mjs	311	clientRoutes[0]		未定位
-check-config.test.mjs	312	clientRoutes[1]		未定位
-check-config.test.mjs	313	clientRoutes[2]		未定位
-check-config.test.mjs	315	clientRoutes[3]		未定位
-check-config.test.mjs	317	profile.rulesetDir	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	318	profile.clashApiSecret	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	322	buildConfigDetailed		未定位
-check-config.test.mjs	323	assert directHosts.cidrs		未定位
-check-config.test.mjs	324	route.rules destructure	backend/internal/clientbuild/clientbuild.go:182	已定位
-check-config.test.mjs	325	assert nodesRule action		未定位
-check-config.test.mjs	326	assert nodesRule rule_set		未定位
-check-config.test.mjs	327	assert ipRule action		未定位
-check-config.test.mjs	328	assert ipRule outbound		未定位
-check-config.test.mjs	329	assert ipRule source		未定位
-check-config.test.mjs	330	assert macRule source_mac_address		未定位
-check-config.test.mjs	331	assert sniff		未定位
-check-config.test.mjs	332	assert dns-terminal-direct		未定位
-check-config.test.mjs	333	assert dns-in-direct inbound		未定位
-check-config.test.mjs	334	assert dns rule inbound dns-in-direct		未定位
-check-config.test.mjs	335	assert dns-local server		未定位
-check-config.test.mjs	336	rulesetTags		未定位
-check-config.test.mjs	337	for rulesetTags		未定位
-check-config.test.mjs	338	cfgPath		未定位
-check-config.test.mjs	339	prepareFlip		未定位
-check-config.test.mjs	342	if process.platform !== linux && tun		未定位
-check-config.test.mjs	344	cfgPath		未定位
-check-config.test.mjs	345	sing-box check		未定位
-check-config.test.mjs	347	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	354	for mode of ['dnsmasq','hijack']		未定位
-check-config.test.mjs	355	共享网络入站不吃终端分流规则		未定位
-check-config.test.mjs	359	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	360	renamed	backend/internal/nodegroups/service.go:465	已定位
-check-config.test.mjs	361	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-check-config.test.mjs	363	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-check-config.test.mjs	365	base.ipv6	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	366	base.tun.autoRedirect	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	367	base.dns	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	370	base.routing.policies	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	371	base.routing.custom.rules	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	372	base.routing.fallbackDefault	backend/internal/kernelgen/kernelgen.go:332	已定位
-check-config.test.mjs	375	clientRoutes a		未定位
-check-config.test.mjs	376	clientRoutes b		未定位
-check-config.test.mjs	377	clientRoutes c		未定位
-check-config.test.mjs	378	clientRoutes e		未定位
-check-config.test.mjs	379	clientRoutes f		未定位
-check-config.test.mjs	384	servers	backend/internal/mihomo/dnsshape.go:51	已定位
-check-config.test.mjs	389	build(profile)	backend/internal/singbox/rulelists.go:303	已定位
-check-config.test.mjs	390	plain	backend/internal/sub/miniyaml.go:530	已定位
-check-config.test.mjs	391	config	backend/internal/diagnostics/diagnostics.go:190	已定位
-check-config.test.mjs	392	shareTags		未定位
-check-config.test.mjs	393	assert share inbound tags		未定位
-check-config.test.mjs	394	hasSource		未定位
-check-config.test.mjs	395	for key of ['route','dns']		未定位
-check-config.test.mjs	398	assert rule count		未定位
-check-config.test.mjs	400	after.forEach		未定位
-check-config.test.mjs	402	sourced check		未定位
-check-config.test.mjs	403	if !sourced		未定位
-check-config.test.mjs	408	assert guarded rule type		未定位
-check-config.test.mjs	410	assert share guard child		未定位
-check-config.test.mjs	411	assert withoutShareGuard(rule)		未定位
-check-config.test.mjs	413	assert guarded >= 3		未定位
-check-config.test.mjs	415	rulesetTags		未定位
-check-config.test.mjs	416	for rulesetTags		未定位
-check-config.test.mjs	417	cfgPath		未定位
-check-config.test.mjs	418	prepareFlip		未定位
-check-config.test.mjs	420	if platform !== linux && tun		未定位
-check-config.test.mjs	421	cfgPath		未定位
-check-config.test.mjs	422	sing-box check		未定位
-check-config.test.mjs	424	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	429	一个节点都没命中的用户组也能过 check		未定位
-check-config.test.mjs	433	nodes	backend/internal/backup/backup.go:179	已定位
-check-config.test.mjs	436	sing-box rule-set compile		未定位
-check-config.test.mjs	437	sing-box rule-set compile		未定位
-check-config.test.mjs	438	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	444	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	447	routing.proxyTag		未定位
-check-config.test.mjs	448	routing.regionId		未定位
-check-config.test.mjs	449	routing.policies[0]		未定位
-check-config.test.mjs	455	userGroups[0]		未定位
-check-config.test.mjs	459	assert empty group kept		未定位
-check-config.test.mjs	461	assert empty group fallback		未定位
-check-config.test.mjs	462	sel		未定位
-check-config.test.mjs	463	assert selector default		未定位
-check-config.test.mjs	464	assert policy rule		未定位
-check-config.test.mjs	467	file	backend/internal/conntrack/conntrack.go:168	已定位
-check-config.test.mjs	468	prepareFlip		未定位
-check-config.test.mjs	469	file	backend/internal/conntrack/conntrack.go:168	已定位
-check-config.test.mjs	470	sing-box check		未定位
-check-config.test.mjs	472	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	479	for fallbackDefault of ['direct','proxy']		未定位
-check-config.test.mjs	480	兜底=…整份配置过 sing-box check		未定位
-check-config.test.mjs	482	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	484	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	493	renamed	backend/internal/nodegroups/service.go:465	已定位
-check-config.test.mjs	495	assert unknown country group		未定位
-check-config.test.mjs	499	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	501	routing.proxyTag/fallbackDefault/adBlock		未定位
-check-config.test.mjs	506	policy 谷歌		未定位
-check-config.test.mjs	513	policy 广告拦截		未定位
-check-config.test.mjs	517	policy 中国 rulesets		未定位
-check-config.test.mjs	525	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	533	for config.route.rule_set		未定位
-check-config.test.mjs	536	assert route.final		未定位
-check-config.test.mjs	537	fb	backend/internal/dnstest/dnstest.go:164	已定位
-check-config.test.mjs	538	assert fallback default		未定位
-check-config.test.mjs	542	assert selector members		未定位
-check-config.test.mjs	543	assert block outbound exists		未定位
-check-config.test.mjs	546	assert dns-direct from systemDns		未定位
-check-config.test.mjs	548	file	backend/internal/conntrack/conntrack.go:168	已定位
-check-config.test.mjs	549	prepareFlip		未定位
-check-config.test.mjs	550	file	backend/internal/conntrack/conntrack.go:168	已定位
-check-config.test.mjs	551	sing-box check		未定位
-check-config.test.mjs	553	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	560	for mode of ['hijack','off']		未定位
-check-config.test.mjs	561	生成的配置通过 check（dns.mode=…）		未定位
-check-config.test.mjs	563	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	565	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-check-config.test.mjs	572	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	580	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	582	assert dns-direct uses configured IP		未定位
-check-config.test.mjs	583	if mode === 'hijack'		未定位
-check-config.test.mjs	584	assert protocol dns hijack		未定位
-check-config.test.mjs	585	assert dns-local		未定位
-check-config.test.mjs	586	assert dns rule first server		未定位
-check-config.test.mjs	587	assert auto_redirect true		未定位
-check-config.test.mjs	588	else (off)		未定位
-check-config.test.mjs	589	assert only inbound hijack		未定位
-check-config.test.mjs	590	assert no dns-local		未定位
-check-config.test.mjs	591	assert auto_redirect undefined		未定位
-check-config.test.mjs	593	assert dns-in listen		未定位
-check-config.test.mjs	596	config.inbounds[0].auto_redirect	backend/internal/diagnostics/diagnostics.go:190	已定位
-check-config.test.mjs	597	rulesetTags		未定位
-check-config.test.mjs	598	for rulesetTags		未定位
-check-config.test.mjs	599	cfgPath		未定位
-check-config.test.mjs	600	prepareFlip		未定位
-check-config.test.mjs	601	cfgPath		未定位
-check-config.test.mjs	602	sing-box check		未定位
-check-config.test.mjs	604	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	609	代理 DNS 备用上游并发竞速通过 check		未定位
-check-config.test.mjs	611	flip.mjs dynamic import		未定位
-check-config.test.mjs	612	dir	backend/internal/clientapp/app_public.go:67	已定位
-check-config.test.mjs	613	flipDir		未定位
-check-config.test.mjs	614	flipDir		未定位
-check-config.test.mjs	616	nodes	backend/internal/backup/backup.go:179	已定位
-check-config.test.mjs	618	userGroups		未定位
-check-config.test.mjs	620	profile.ipv6/rejectQuic	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	621	profile.dns	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	625	profile.dns.proxyExtras	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	627	profile.tun.autoRedirect	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	628	clientRoutes		未定位
-check-config.test.mjs	629	routing		未定位
-check-config.test.mjs	633	profile.clashApiSecret	backend/internal/diagnostics/diagnostics.go:218	已定位
-check-config.test.mjs	635	buildConfig	backend/internal/probe/probe.go:224	已定位
-check-config.test.mjs	637	evaluates		未定位
-check-config.test.mjs	638	responds		未定位
-check-config.test.mjs	639	assert evaluates >= 6		未定位
-check-config.test.mjs	640	assert responds >= 6		未定位
-check-config.test.mjs	642	proxyServers		未定位
-check-config.test.mjs	643	assert backup upstream servers		未定位
-check-config.test.mjs	645	assert fallback plain rule		未定位
-check-config.test.mjs	647	ph.json	backend/internal/contentfilter/analyze.go:161	已定位
-check-config.test.mjs	648	sing-box rule-set compile		未定位
-check-config.test.mjs	649	on	backend/internal/contentfilter/service.go:188	已定位
-check-config.test.mjs	650	for config.route.rule_set		未定位
-check-config.test.mjs	651	if isFlipBypassTag		未定位
-check-config.test.mjs	652	else if isFlipTag		未定位
-check-config.test.mjs	653	else if isNodeDirectTag		未定位
-check-config.test.mjs	654	else		未定位
-check-config.test.mjs	656	cfgPath		未定位
-check-config.test.mjs	657	prepareFlip		未定位
-check-config.test.mjs	658	cfgPath		未定位
-check-config.test.mjs	659	sing-box check		未定位
-check-config.test.mjs	661	dir	backend/internal/clientapp/app_public.go:67	已定位
+check-config.test.mjs	1	assert	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	2	test	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	3	execFileSync	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	4	fs	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	5	os	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	6	path	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	7	fileURLToPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	8	buildConfig, buildConfigDetailed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	9	parseSubscription	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	10	renameNodes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	11	groupNodesByRegion	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	12	buildRoute	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	13	builtinTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	14	FLIP_PLACEHOLDER_SRS_BASE64, flipFlagContent, isFlipBypassTag, isFlipNeedTag, isFlipTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	15	isNodeDirectTag, nodeDirectSources	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	16	withoutShareGuard	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	18	enginedir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	19	sbBin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	20	hasBin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	24	inCI	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	25	missingBin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	26	skipIfNoBin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	27	requireBin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	29	compileSrs	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	30	src	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	31	out	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	32	src	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	33	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	41	writeNodeDirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	42	sources	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	43	entry.path dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	44	entry.path	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	46	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	47	on	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	48	for config.route.rule_set	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	49	if isNodeDirectTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	53	if !isFlipTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	54	entry.path	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	55	flip dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	56	isFlipBypassTag || isFlipNeedTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	57	else flip flag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	61	生成的配置通过 sing-box check（全协议 + wireguard + DNS 分流 + 上游 TCP）	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	63	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	66	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	76	parseSubscription(sub).nodes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	77	renamed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	78	groupNodesByRegion(renamed).groups	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	80	profile.ipv6	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	82	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	83	profile.routing	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	84	profile.rulesetDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	85	profile.clashApiSecret	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	87	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	88	assert dns-direct	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	89	assert dns-proxy type	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	91	buildRoute(...).rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	92	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	93	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	94	prepareFlip(config,dir)	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	95	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	97	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	99	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	103	热切换模式生成的配置通过 sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	105	flip.mjs dynamic import	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	106	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	107	flipDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	108	flipDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	112	userGroups	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	114	profile.ipv6/ipv6Proxy/rejectQuic	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	115	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	118	profile.tun.autoRedirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	119	clientRoutes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	120	profile.routing.custom	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	121	routing.policies[0]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	122	routing.policies[1]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	123	routing.policies[2]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	125	profile.clashApiSecret	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	127	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	128	assert dns logical	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	129	assert route logical	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	131	guarded	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	132	assert guarded outbound	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	133	assert guarded 香港-自动	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	134	assert guarded reject	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	136	ph.json	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	137	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	138	on	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	139	for config.route.rule_set	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	140	if isFlipBypassTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	141	else if isFlipTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	142	else if isNodeDirectTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	143	else	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	145	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	146	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	147	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	148	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	150	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	154	热切换旁路的占位 .srs 与内核现编一致	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	156	FLIP_PLACEHOLDER_SRS_BASE64, FLIP_BYPASS_PLACEHOLDER, flipPlaceholderSource	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	157	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	159	ph.json	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	160	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	161	assert placeholder base64	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	163	embedded.srs	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	164	sing-box rule-set decompile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	165	assert decompiled	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	167	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	171	坏节点（缺 method）导致 check 失败	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	175	config	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	180	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	181	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	182	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	183	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	185	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	189	sing-box JSON 订阅 → wireguard endpoint 通过 check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	196	subJson	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	212	parseSubscription(subJson)	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	213	assert format	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	216	profile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	223	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	225	assert endpoints	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	226	assert endpoint type	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	228	rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	229	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	230	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	231	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	232	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	234	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	236	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	240	dns.mode=dnsmasq 配置通过 check（仅 dns-in 劫持）	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	244	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	253	profile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	260	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	263	hijack	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	264	assert hijack exists	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	265	assert hijack inbound	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	267	assert no protocol:dns global rule	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	269	dnsIn	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	270	assert dnsIn exists	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	271	assert dnsIn listen	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	272	assert dnsIn port	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	274	rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	275	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	276	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	277	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	278	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	280	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	282	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	286	节点服务器/终端分流 直连/不进内核 配置通过 check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	290	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	291	renamed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	292	groups	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	293	proxy	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	295	profile.ipv6	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	296	profile.tun.autoRedirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	297	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	299	routing.proxyTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	300	routing.policies	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	301	routing.custom.rules	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	307	routing.fallbackDefault	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	311	clientRoutes[0]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	312	clientRoutes[1]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	313	clientRoutes[2]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	315	clientRoutes[3]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	317	profile.rulesetDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	318	profile.clashApiSecret	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	322	buildConfigDetailed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	323	assert directHosts.cidrs	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	324	route.rules destructure	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	325	assert nodesRule action	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	326	assert nodesRule rule_set	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	327	assert ipRule action	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	328	assert ipRule outbound	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	329	assert ipRule source	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	330	assert macRule source_mac_address	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	331	assert sniff	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	332	assert dns-terminal-direct	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	333	assert dns-in-direct inbound	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	334	assert dns rule inbound dns-in-direct	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	335	assert dns-local server	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	336	rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	337	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	338	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	339	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	342	if process.platform !== linux && tun	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	344	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	345	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	347	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	354	for mode of ['dnsmasq','hijack']	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	355	共享网络入站不吃终端分流规则	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	359	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	360	renamed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	361	groups	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	363	builtin	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	365	base.ipv6	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	366	base.tun.autoRedirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	367	base.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	370	base.routing.policies	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	371	base.routing.custom.rules	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	372	base.routing.fallbackDefault	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	375	clientRoutes a	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	376	clientRoutes b	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	377	clientRoutes c	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	378	clientRoutes e	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	379	clientRoutes f	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	384	servers	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	389	build(profile)	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	390	plain	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	391	config	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	392	shareTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	393	assert share inbound tags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	394	hasSource	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	395	for key of ['route','dns']	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	398	assert rule count	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	400	after.forEach	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	402	sourced check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	403	if !sourced	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	408	assert guarded rule type	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	410	assert share guard child	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	411	assert withoutShareGuard(rule)	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	413	assert guarded >= 3	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	415	rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	416	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	417	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	418	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	420	if platform !== linux && tun	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	421	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	422	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	424	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	429	一个节点都没命中的用户组也能过 check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	433	nodes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	436	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	437	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	438	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	444	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	447	routing.proxyTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	448	routing.regionId	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	449	routing.policies[0]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	455	userGroups[0]	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	459	assert empty group kept	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	461	assert empty group fallback	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	462	sel	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	463	assert selector default	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	464	assert policy rule	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	467	file	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	468	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	469	file	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	470	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	472	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	479	for fallbackDefault of ['direct','proxy']	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	480	兜底=…整份配置过 sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	482	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	484	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	493	renamed	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	495	assert unknown country group	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	499	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	501	routing.proxyTag/fallbackDefault/adBlock	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	506	policy 谷歌	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	513	policy 广告拦截	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	517	policy 中国 rulesets	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	525	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	533	for config.route.rule_set	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	536	assert route.final	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	537	fb	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	538	assert fallback default	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	542	assert selector members	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	543	assert block outbound exists	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	546	assert dns-direct from systemDns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	548	file	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	549	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	550	file	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	551	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	553	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	560	for mode of ['hijack','off']	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	561	生成的配置通过 check（dns.mode=…）	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	563	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	565	sub	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	572	profile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	580	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	582	assert dns-direct uses configured IP	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	583	if mode === 'hijack'	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	584	assert protocol dns hijack	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	585	assert dns-local	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	586	assert dns rule first server	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	587	assert auto_redirect true	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	588	else (off)	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	589	assert only inbound hijack	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	590	assert no dns-local	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	591	assert auto_redirect undefined	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	593	assert dns-in listen	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	596	config.inbounds[0].auto_redirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	597	rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	598	for rulesetTags	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	599	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	600	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	601	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	602	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	604	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	609	代理 DNS 备用上游并发竞速通过 check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	611	flip.mjs dynamic import	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	612	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	613	flipDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	614	flipDir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	616	nodes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	618	userGroups	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	620	profile.ipv6/rejectQuic	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	621	profile.dns	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	625	profile.dns.proxyExtras	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	627	profile.tun.autoRedirect	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	628	clientRoutes	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	629	routing	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	633	profile.clashApiSecret	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	635	buildConfig	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	637	evaluates	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	638	responds	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	639	assert evaluates >= 6	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	640	assert responds >= 6	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	642	proxyServers	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	643	assert backup upstream servers	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	645	assert fallback plain rule	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	647	ph.json	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	648	sing-box rule-set compile	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	649	on	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	650	for config.route.rule_set	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	651	if isFlipBypassTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	652	else if isFlipTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	653	else if isNodeDirectTag	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	654	else	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	656	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	657	prepareFlip	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	658	cfgPath	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	659	sing-box check	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
+check-config.test.mjs	661	dir	core/internal/config/*_test.go；build_golden_test.go	一致（Go 配置黄金向量覆盖）
 cidr.mjs	7	BITS	core/internal/ipx/ipx.go:71-186	一致
 cidr.mjs	9	parseV4	core/internal/ipx/ipx.go:71-186	一致
 cidr.mjs	10	m	core/internal/ipx/ipx.go:71-186	一致
