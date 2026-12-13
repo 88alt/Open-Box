@@ -272,9 +272,15 @@ func run(args []string) int {
 	// 面板每次启动顺手注销一次,免得日志被刷满、白烧 CPU。只动 procd 注册,不删任何文件,见 internal/system/procd.go。
 	go reapProcdLeftovers(ctx, cfg, log)
 	// 内核被强杀时可能留下悬空的策略路由(goto 的目标优先级已经不存在)。OpenWrt 的 init 脚本在
-	// 启动前 / 停止后各清一次;systemd、容器这些没有那段脚本的部署靠这里补上。内核正在用的规则不会被
-	// 认成悬空,所以内核在跑也安全。失败只记一条日志,不影响服务启动。
-	go sweepStaleIPRules(ctx, log)
+	// 启动前 / 停止后各清一次;systemd、容器这些没有那段脚本的部署靠这里补上。
+	// 注意:内核正在跑时不能扫。随包 sing-box 自己就会装一条 `fwmark 0x2000000 goto 9010`(9010 有时
+	// 还没建出来,ip 会显示 [unresolved]),按 [unresolved] 判会把它当成残留删掉 —— 真机 2026-12-13
+	// 复现:只重启面板,内核所有出站握手开始 5 秒超时。只在确认内核没在跑时才清理。
+	go sweepStaleIPRules(ctx, log, func() bool {
+		svc := &system.Services{Kind: system.DetectInitHere(), Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+		st, err := svc.Status(ctx, cfg.CoreService)
+		return err == nil && st.Running
+	})
 	if err := srv.Serve(ctx, ln); err != nil {
 		log.Error("服务异常退出", "err", err)
 		stop()
@@ -319,8 +325,13 @@ func reapProcdLeftovers(ctx context.Context, cfg system.Config, log *slog.Logger
 
 // sweepStaleIPRules 启动时清一次悬空的策略路由(内核被强杀留下的 `goto N [unresolved]`)。
 // 只在 Linux 上跑;读不到规则表(没有 ip 命令、权限不够)只记一条 debug 级日志 —— 这不是启动的前提。
-func sweepStaleIPRules(ctx context.Context, log *slog.Logger) {
+func sweepStaleIPRules(ctx context.Context, log *slog.Logger, coreRunning func() bool) {
 	if runtime.GOOS != "linux" {
+		return
+	}
+	// 内核在跑:它自己装的规则不能按 [unresolved] 判成残留(见调用处的真机复现)。
+	if coreRunning != nil && coreRunning() {
+		log.Debug("内核在运行,跳过悬空策略路由清理")
 		return
 	}
 	sctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 8*time.Second)
