@@ -30,13 +30,13 @@ subscription-fetch.mjs	70	branch	reason === 'unsupported-plugin'	缺失（main �
 subscription-fetch.mjs	71	branch	reason === 'invalid'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
 subscription-fetch.mjs	72	default	skippedLabel 兜底	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
 subscription-fetch.mjs	77	constant	LINK_INVALID_STATUSES	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	78	export	describeRejection	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	80	branch	statuses[0] === 429	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	81	branch	codes	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	82	constant	codeText	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	83	branch	codes.every(LINK_INVALID_STATUSES.has)	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	86	branch	codes.every(c >= 500)	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
-subscription-fetch.mjs	87	default	describeRejection 兜底	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	78	export	describeRejection	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	80	branch	statuses[0] === 429	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	81	branch	codes	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	82	constant	codeText	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	83	branch	codes.every(LINK_INVALID_STATUSES.has)	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	86	branch	codes.every(c >= 500)	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
+subscription-fetch.mjs	87	default	describeRejection 兜底	一致（本轮补齐）	backend/internal/sub/fetch.go describeHTTPStatus	429/401/403/404/410/5xx 分别说明	测试通过	行为测试	
 subscription-fetch.mjs	96	export	newAttemptState	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
 subscription-fetch.mjs	103	export	evaluateAttempt	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
 subscription-fetch.mjs	104	constant	next	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	

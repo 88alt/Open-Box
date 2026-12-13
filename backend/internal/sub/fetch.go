@@ -109,7 +109,7 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return nil, fetchErr("订阅服务器返回 HTTP %d", resp.StatusCode)
+		return nil, fetchErr("%s", describeHTTPStatus(resp.StatusCode))
 	}
 	body, err := io.ReadAll(io.LimitReader(resp.Body, MaxBodyBytes+1))
 	if err != nil {
@@ -119,6 +119,20 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 		return nil, fetchErr("订阅内容超过 %d MiB", MaxBodyBytes>>20)
 	}
 	return &Fetched{Body: body, Usage: ParseUserinfo(resp.Header.Get("Subscription-Userinfo"))}, nil
+}
+
+// describeHTTPStatus 按上游 engine/subscription-fetch.mjs 的口径说明状态码。
+func describeHTTPStatus(code int) string {
+	switch {
+	case code == 429:
+		return "订阅服务器限流了(HTTP 429)，稍后再试"
+	case code == 401 || code == 403 || code == 404 || code == 410:
+		return fmt.Sprintf("订阅链接被机场拒绝(HTTP %d)，请换新的订阅链接", code)
+	case code >= 500:
+		return fmt.Sprintf("订阅服务器出错(HTTP %d)，稍后再试", code)
+	default:
+		return fmt.Sprintf("订阅服务器拒绝了请求(HTTP %d)，请联系机场", code)
+	}
 }
 
 // describeConnErr 把连接错误归成一句中文原因,让人分得清是域名解析、证书、被拒绝还是不通。
