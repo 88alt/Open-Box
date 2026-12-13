@@ -1,0 +1,17 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns-rewrite.test.mjs	1	import	assert	一致（Go 测试路径）	backend/internal/dnsrewrite/*_test.go	Go testing 断言	测试通过	代码对照	行为测试	
+dns-rewrite.test.mjs	2	import	test	一致（Go 测试路径）	backend/internal/dnsrewrite/*_test.go	Go Test*	测试通过	代码对照	行为测试	
+dns-rewrite.test.mjs	3	import	dns-rewrite.mjs 导出	一致（Go 路径拆分）	dnsrewrite/validate.go、rules.go、server.go	导出对应 Go 函数	代码对照	代码对照	行为测试	
+dns-rewrite.test.mjs	7	import	buildDns	一致（Go 装配路径）	core/internal/routing/dns.go；backend/internal/dnsrewrite	重写规则进 dns 配置	代码对照	代码对照	行为测试	
+dns-rewrite.test.mjs	8	import	dnsmasqForwardPlan	一致（Go 路径）	core/internal/routing/dns.go	转发名单	代码对照	代码对照	行为测试	
+dns-rewrite.test.mjs	9	import	createStore	一致（Go 测试桩）	dnsrewrite/validate_test.go	直接传 map，不需要 store	代码对照	代码对照	行为测试	
+dns-rewrite.test.mjs	11	helper	rulesOf	一致	dnsrewrite/validate.go ValidateConfig	rules 数组直接取	测试通过	代码对照	行为测试	
+dns-rewrite.test.mjs	13	test	normalizeDomain	一致	dnsrewrite/validate.go normalizeDomain	小写、去尾点、保留 *.、中间 * 拒绝	测试通过	测试通过	行为测试	
+dns-rewrite.test.mjs	22	test	validateDnsRewrite	一致	dnsrewrite/validate_test.go TestValidateConfig	源/目标/地址/重复/二选一	测试通过	测试通过	行为测试	
+dns-rewrite.test.mjs	43	test	matchRewrite 优先级	一致	dnsrewrite/rules.go Match	精确优先、泛域子域、最长后缀、停用不参与	测试通过	测试通过	行为测试	
+dns-rewrite.test.mjs	60	test	生成重写规则/转发名单/服务器	一致	dnsrewrite/rules.go、server.go	domain/domain_suffix、127.0.0.1:7854	测试通过	测试通过	行为测试	
+dns-rewrite.test.mjs	75	test	buildDns 中重写规则排最前	一致	core/internal/routing/dns.go	重写规则置顶	代码对照	测试通过	行为测试	
+dns-rewrite.test.mjs	97	test	dnsmasqForwardPlan 含重写域名	一致	core/internal/routing/dns.go	直连 none、有重写域名并代理名单	代码对照	测试通过	行为测试	
+dns-rewrite.test.mjs	112	helper	memStore	一致（Go 测试桩）	dnsrewrite/validate_test.go	直接 map	代码对照	代码对照	行为测试	
+dns-rewrite.test.mjs	117	test	ensureDnsRewriteDefaults 补默认两条	一致	backend/internal/profile/defaults.go；service.go	未初始化补默认并记 initialized，再调用 false	测试通过	测试通过	行为测试	
+dns-rewrite.test.mjs	146	test	restoreDefaultRules 只重置/补回默认项	一致	backend/internal/dnsrewrite/rules.go RestoreDefaults	自定义保留、默认重置、同源让位	测试通过	测试通过	行为测试	

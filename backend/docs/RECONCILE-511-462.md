@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3063,22 +3063,22 @@
 | 3059 | `dns-names.mjs:16` | branch | split('.') — 按点拆分标签 | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
 | 3060 | `dns-names.mjs:17` | branch | 标签校验 — 任一标签不匹配 DNS_LABEL 则返回 null | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
 | 3061 | `dns-names.mjs:18` | function | dnsmasqSafeDomain 返回 — 返回规整后的域名 | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
-| 3062 | `dns-rewrite.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3063 | `dns-rewrite.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3064 | `dns-rewrite.test.mjs:3` | import | dns-rewrite.mjs 导出 — DNS_REWRITE_DEFAULTS、DNS_REWRITE_TAG、ensureDnsRewriteDefaults、matchRewrite、normalizeDnsRewrite、normalizeDomain、restoreDefaultRules、rewriteDnsRules、rewriteDnsServer、rewriteForwardDomains、validateDnsRewrite |  |  | 未核对 |  |  |  |
-| 3065 | `dns-rewrite.test.mjs:7` | import | buildDns — 从 ./dns.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3066 | `dns-rewrite.test.mjs:8` | import | dnsmasqForwardPlan — 从 ./routing-model.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3067 | `dns-rewrite.test.mjs:9` | import | createStore — 从 ../store/openbox-store.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3068 | `dns-rewrite.test.mjs:11` | function | rulesOf — 把规则列表包进 rewrite.initialized 后归一化取 rules |  |  | 未核对 |  |  |  |
-| 3069 | `dns-rewrite.test.mjs:13` | test | normalizeDomain 归一化规则 — 小写、去末尾点、allowWildcard 保留 *.、非法字符与中间 * 返回空 |  |  | 未核对 |  |  |  |
-| 3070 | `dns-rewrite.test.mjs:22` | test | validateDnsRewrite 源/目标/地址/重复/二选一 — 合法定义返回空串，各类非法定义返回对应中文错误 |  |  | 未核对 |  |  |  |
-| 3071 | `dns-rewrite.test.mjs:43` | test | matchRewrite 匹配优先级 — 精确优先、泛域名只匹配子域并按标签边界、最长后缀胜出、停用不参与 |  |  | 未核对 |  |  |  |
-| 3072 | `dns-rewrite.test.mjs:60` | test | 生成重写规则/转发名单/服务器 — 精确进 domain、泛域名进 domain_suffix（带前导点）、停用不输出、rewriteDnsServer 固定 127.0.0.1:7854 |  |  | 未核对 |  |  |  |
-| 3073 | `dns-rewrite.test.mjs:75` | test | buildDns 中重写规则排最前 — dnsmasq/hijack/不分流模式均置顶，无规则或 disabled 时不加服务器与规则 |  |  | 未核对 |  |  |  |
-| 3074 | `dns-rewrite.test.mjs:97` | test | dnsmasqForwardPlan 含重写域名 — 全直连时 none，有重写域名变 domains，并与走代理名单合并 |  |  | 未核对 |  |  |  |
-| 3075 | `dns-rewrite.test.mjs:112` | function | memStore — 用 Map 构造 store 桩 |  |  | 未核对 |  |  |  |
-| 3076 | `dns-rewrite.test.mjs:117` | test | ensureDnsRewriteDefaults 补默认两条 — 未初始化补默认并记 initialized；再调用返回 false；清空/改过不回填；已有同源用户规则时只补缺的 |  |  | 未核对 |  |  |  |
-| 3077 | `dns-rewrite.test.mjs:146` | test | restoreDefaultRules 只重置/补回默认项 — 自定义规则保留，被改过的默认项重置，同源自定义规则让默认项让位 |  |  | 未核对 |  |  |  |
+| 3062 | `dns-rewrite.test.mjs:1` | import | assert — node:assert/strict | backend/internal/dnsrewrite/*_test.go | Go testing 断言 | 一致（Go 测试路径） | 测试通过 | 代码对照 | 行为测试 |
+| 3063 | `dns-rewrite.test.mjs:2` | import | test — node:test | backend/internal/dnsrewrite/*_test.go | Go Test* | 一致（Go 测试路径） | 测试通过 | 代码对照 | 行为测试 |
+| 3064 | `dns-rewrite.test.mjs:3` | import | dns-rewrite.mjs 导出 — DNS_REWRITE_DEFAULTS、DNS_REWRITE_TAG、ensureDnsRewriteDefaults、matchRewrite、normalizeDnsRewrite、normalizeDomain、restoreDefaultRules、rewriteDnsRules、rewriteDnsServer、rewriteForwardDomains、validateDnsRewrite | dnsrewrite/validate.go、rules.go、server.go | 导出对应 Go 函数 | 一致（Go 路径拆分） | 代码对照 | 代码对照 | 行为测试 |
+| 3065 | `dns-rewrite.test.mjs:7` | import | buildDns — 从 ./dns.mjs 导入 | core/internal/routing/dns.go；backend/internal/dnsrewrite | 重写规则进 dns 配置 | 一致（Go 装配路径） | 代码对照 | 代码对照 | 行为测试 |
+| 3066 | `dns-rewrite.test.mjs:8` | import | dnsmasqForwardPlan — 从 ./routing-model.mjs 导入 | core/internal/routing/dns.go | 转发名单 | 一致（Go 路径） | 代码对照 | 代码对照 | 行为测试 |
+| 3067 | `dns-rewrite.test.mjs:9` | import | createStore — 从 ../store/openbox-store.mjs 导入 | dnsrewrite/validate_test.go | 直接传 map，不需要 store | 一致（Go 测试桩） | 代码对照 | 代码对照 | 行为测试 |
+| 3068 | `dns-rewrite.test.mjs:11` | function | rulesOf — 把规则列表包进 rewrite.initialized 后归一化取 rules | dnsrewrite/validate.go ValidateConfig | rules 数组直接取 | 一致 | 测试通过 | 代码对照 | 行为测试 |
+| 3069 | `dns-rewrite.test.mjs:13` | test | normalizeDomain 归一化规则 — 小写、去末尾点、allowWildcard 保留 *.、非法字符与中间 * 返回空 | dnsrewrite/validate.go normalizeDomain | 小写、去尾点、保留 *.、中间 * 拒绝 | 一致 | 测试通过 | 测试通过 | 行为测试 |
+| 3070 | `dns-rewrite.test.mjs:22` | test | validateDnsRewrite 源/目标/地址/重复/二选一 — 合法定义返回空串，各类非法定义返回对应中文错误 | dnsrewrite/validate_test.go TestValidateConfig | 源/目标/地址/重复/二选一 | 一致 | 测试通过 | 测试通过 | 行为测试 |
+| 3071 | `dns-rewrite.test.mjs:43` | test | matchRewrite 匹配优先级 — 精确优先、泛域名只匹配子域并按标签边界、最长后缀胜出、停用不参与 | dnsrewrite/rules.go Match | 精确优先、泛域子域、最长后缀、停用不参与 | 一致 | 测试通过 | 测试通过 | 行为测试 |
+| 3072 | `dns-rewrite.test.mjs:60` | test | 生成重写规则/转发名单/服务器 — 精确进 domain、泛域名进 domain_suffix（带前导点）、停用不输出、rewriteDnsServer 固定 127.0.0.1:7854 | dnsrewrite/rules.go、server.go | domain/domain_suffix、127.0.0.1:7854 | 一致 | 测试通过 | 测试通过 | 行为测试 |
+| 3073 | `dns-rewrite.test.mjs:75` | test | buildDns 中重写规则排最前 — dnsmasq/hijack/不分流模式均置顶，无规则或 disabled 时不加服务器与规则 | core/internal/routing/dns.go | 重写规则置顶 | 一致 | 代码对照 | 测试通过 | 行为测试 |
+| 3074 | `dns-rewrite.test.mjs:97` | test | dnsmasqForwardPlan 含重写域名 — 全直连时 none，有重写域名变 domains，并与走代理名单合并 | core/internal/routing/dns.go | 直连 none、有重写域名并代理名单 | 一致 | 代码对照 | 测试通过 | 行为测试 |
+| 3075 | `dns-rewrite.test.mjs:112` | function | memStore — 用 Map 构造 store 桩 | dnsrewrite/validate_test.go | 直接 map | 一致（Go 测试桩） | 代码对照 | 代码对照 | 行为测试 |
+| 3076 | `dns-rewrite.test.mjs:117` | test | ensureDnsRewriteDefaults 补默认两条 — 未初始化补默认并记 initialized；再调用返回 false；清空/改过不回填；已有同源用户规则时只补缺的 | backend/internal/profile/defaults.go；service.go | 未初始化补默认并记 initialized，再调用 false | 一致 | 测试通过 | 测试通过 | 行为测试 |
+| 3077 | `dns-rewrite.test.mjs:146` | test | restoreDefaultRules 只重置/补回默认项 — 自定义规则保留，被改过的默认项重置，同源自定义规则让默认项让位 | backend/internal/dnsrewrite/rules.go RestoreDefaults | 自定义保留、默认重置、同源让位 | 一致 | 测试通过 | 测试通过 | 行为测试 |
 | 3078 | `dns-upstream.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
 | 3079 | `dns-upstream.test.mjs:2` | import | test — node:test | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
 | 3080 | `dns-upstream.test.mjs:3` | import | dns-upstream.mjs 导出 — DNS_PROTOCOLS、dnsPortOr、dnsProtocolOr、dnsServerEntry、isValidDnsPort、isValidDnsUpstream、normalizeDnsUpstream | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
@@ -3814,9 +3814,9 @@
 | 3810 | `node-model.test.mjs:33` | test | createNode 非法端口抛错 — server_port 'abc' 抛 /port/ | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3811 | `node-model.test.mjs:37` | test | NODE_TYPES 覆盖十协议,isNodeType 判定 — 十种协议齐全；http/anytls/socks 为 true；ssh 为 false | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3812 | `node-model.test.mjs:51` | test | REALITY 公钥校验（GitHub #518） — 合法 base64url 保留；标准 base64 转 base64url；坏/缺公钥抛 code='invalid-field'；TLS 关闭不校验；空串归一为 null | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
-| 3813 | `node-pool.mjs:7` | export | dedupeNodeTags — 导出函数 dedupeNodeTags(nodes)：按输入顺序保证 tag 全局唯一，重复追加 -2/-3 | backend/internal/subs/rename.go:371-382 unique | 462 重复加 -2/-3；main 加「 2」「 3」 | 差异（后缀分隔符不同） | 代码对照 | 代码对照 |  |
+| 3813 | `node-pool.mjs:7` | export | dedupeNodeTags — 导出函数 dedupeNodeTags(nodes)：按输入顺序保证 tag 全局唯一，重复追加 -2/-3 | backend/internal/subs/rename.go:371-382 unique | 462 重复加 -2/-3；main 本轮已改成同写法 | 一致（已改为 -2） | 代码对照 | 代码对照 |  |
 | 3814 | `node-pool.mjs:11` | branch | if (!used.has(tag)) — 首次出现原样返回（同引用，不拷贝） | rename.go:372-374 | 未占用直接原 tag | 一致 | 代码对照 | 代码对照 |  |
-| 3815 | `node-pool.mjs:15` | default | let seq = 2 — 重复 tag 从 -2 起编号 | rename.go:375-378 | 462 tag-2；main tag 2 | 差异（main 从「 2」起） | 代码对照 | 代码对照 |  |
+| 3815 | `node-pool.mjs:15` | default | let seq = 2 — 重复 tag 从 -2 起编号 | rename.go:375-378 | 462 tag-2；main 本轮已改成同写法 | 一致（已改为 -2） | 代码对照 | 代码对照 |  |
 | 3816 | `node-pool.mjs:17` | branch | while (used.has(candidate)) — 候选后缀也被占用则继续递增，避免二次撞车 | rename.go:375-379 | 循环直到空闲 | 一致 | 代码对照 | 代码对照 |  |
 | 3817 | `node-pool.mjs:22` | branch | return { ...node, tag: candidate } — 重名节点返回改了 tag 的浅拷贝 | rename.go:380；apply 调用处 | 只改 Tag 字段 | 一致 | 代码对照 | 代码对照 |  |
 | 3818 | `node-pool.mjs:29` | export | activeNodesOf — 导出函数 activeNodesOf(nodes, subscriptions)：过滤停用订阅的节点（GitHub #40），节点池本身不动 | backend/internal/subs/subs.go:456-470 PoolNodes | 只取启用订阅节点 | 一致（map 分组等价） | 代码对照 | 代码对照 |  |
@@ -3830,7 +3830,7 @@
 | 3826 | `node-pool.mjs:50` | export | rebuildNodePool — 导出函数 rebuildNodePool(existingNodes, subscriptionsInOrder, subscriptionId, newNodesForSub)：把某订阅的新节点并入全局池再整体去重 | backend/internal/subs/subs.go 保存/刷新路径 | 按订阅替换后整体摊平 | 一致（map 等价） | 代码对照 | 代码对照 |  |
 | 3827 | `node-pool.mjs:53` | branch | if (node.subscriptionId === subscriptionId) continue — 目标订阅的旧节点剔除 | subs.go:1113 附近保存 | 替换 groups[rec.ID] | 一致 | 代码对照 | 代码对照 |  |
 | 3828 | `node-pool.mjs:59` | branch | if (sub.id === subscriptionId) — 目标订阅位置换成新节点，其余订阅保持原位 | subs.go:1113；flattenNodes | 记录顺序不变 | 一致 | 代码对照 | 代码对照 |  |
-| 3829 | `node-pool.mjs:65` | branch | return dedupeNodeTags(merged) — 合并后整体去重 | rename.go:371 unique | 去重逻辑同，后缀写法不同 | 差异（分隔符） | 代码对照 | 代码对照 |  |
+| 3829 | `node-pool.mjs:65` | branch | return dedupeNodeTags(merged) — 合并后整体去重 | rename.go:371 unique | 去重逻辑与后缀写法一致 | 一致（后缀已统一） | 代码对照 | 代码对照 |  |
 | 3830 | `node-pool.mjs:70` | export | replaceSubscriptionNodes — 导出函数 replaceSubscriptionNodes(nodes, subscriptionsInOrder, replacements)：按给定顺序逐条替换（App 本机刷新），结果等同路由器逐条刷新 | subs.go 刷新/保存路径 | 逐订阅替换结果等同 | 一致（map 逐条替换） | 代码对照 | 代码对照 |  |
 | 3831 | `rename.mjs:1` | export | DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS — re-export 自 ./dictionaries.mjs，对外暴露三个默认词典 |  |  | 未核对 |  |  |  |
 | 3832 | `rename.mjs:2` | import | DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES — 从 ./dictionaries.mjs 导入并重命名三个默认词典 |  |  | 未核对 |  |  |  |

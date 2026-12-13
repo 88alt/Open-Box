@@ -3060,22 +3060,22 @@ dns-names.mjs	13	转换失败	core/internal/routing/dnsnames.go:17-70	一致
 dns-names.mjs	16	split('.')	core/internal/routing/dnsnames.go:17-70	一致
 dns-names.mjs	17	标签校验	core/internal/routing/dnsnames.go:17-70	一致
 dns-names.mjs	18	dnsmasqSafeDomain 返回	core/internal/routing/dnsnames.go:17-70	一致
-dns-rewrite.test.mjs	1	assert		未定位
-dns-rewrite.test.mjs	2	test		未定位
-dns-rewrite.test.mjs	3	dns-rewrite.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns-rewrite.test.mjs	7	buildDns		未定位
-dns-rewrite.test.mjs	8	dnsmasqForwardPlan		未定位
-dns-rewrite.test.mjs	9	createStore		未定位
-dns-rewrite.test.mjs	11	rulesOf	backend/internal/clientbuild/clientbuild.go:254	已定位
-dns-rewrite.test.mjs	13	normalizeDomain 归一化规则	backend/internal/kerneldns/mihomo.go:79	已定位
-dns-rewrite.test.mjs	22	validateDnsRewrite 源/目标/地址/重复/二选一		未定位
-dns-rewrite.test.mjs	43	matchRewrite 匹配优先级	backend/internal/routetest/rewrite.go:14	已定位
-dns-rewrite.test.mjs	60	生成重写规则/转发名单/服务器		未定位
-dns-rewrite.test.mjs	75	buildDns 中重写规则排最前		未定位
-dns-rewrite.test.mjs	97	dnsmasqForwardPlan 含重写域名		未定位
-dns-rewrite.test.mjs	112	memStore		未定位
-dns-rewrite.test.mjs	117	ensureDnsRewriteDefaults 补默认两条		未定位
-dns-rewrite.test.mjs	146	restoreDefaultRules 只重置/补回默认项		未定位
+dns-rewrite.test.mjs	1	assert	backend/internal/dnsrewrite/*_test.go	一致（Go 测试路径）
+dns-rewrite.test.mjs	2	test	backend/internal/dnsrewrite/*_test.go	一致（Go 测试路径）
+dns-rewrite.test.mjs	3	dns-rewrite.mjs 导出	dnsrewrite/validate.go、rules.go、server.go	一致（Go 路径拆分）
+dns-rewrite.test.mjs	7	buildDns	core/internal/routing/dns.go；backend/internal/dnsrewrite	一致（Go 装配路径）
+dns-rewrite.test.mjs	8	dnsmasqForwardPlan	core/internal/routing/dns.go	一致（Go 路径）
+dns-rewrite.test.mjs	9	createStore	dnsrewrite/validate_test.go	一致（Go 测试桩）
+dns-rewrite.test.mjs	11	rulesOf	dnsrewrite/validate.go ValidateConfig	一致
+dns-rewrite.test.mjs	13	normalizeDomain 归一化规则	dnsrewrite/validate.go normalizeDomain	一致
+dns-rewrite.test.mjs	22	validateDnsRewrite 源/目标/地址/重复/二选一	dnsrewrite/validate_test.go TestValidateConfig	一致
+dns-rewrite.test.mjs	43	matchRewrite 匹配优先级	dnsrewrite/rules.go Match	一致
+dns-rewrite.test.mjs	60	生成重写规则/转发名单/服务器	dnsrewrite/rules.go、server.go	一致
+dns-rewrite.test.mjs	75	buildDns 中重写规则排最前	core/internal/routing/dns.go	一致
+dns-rewrite.test.mjs	97	dnsmasqForwardPlan 含重写域名	core/internal/routing/dns.go	一致
+dns-rewrite.test.mjs	112	memStore	dnsrewrite/validate_test.go	一致（Go 测试桩）
+dns-rewrite.test.mjs	117	ensureDnsRewriteDefaults 补默认两条	backend/internal/profile/defaults.go；service.go	一致
+dns-rewrite.test.mjs	146	restoreDefaultRules 只重置/补回默认项	backend/internal/dnsrewrite/rules.go RestoreDefaults	一致
 dns-upstream.test.mjs	1	assert	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns-upstream.test.mjs	2	test	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns-upstream.test.mjs	3	dns-upstream.mjs 导出	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
