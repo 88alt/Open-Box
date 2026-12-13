@@ -4589,114 +4589,114 @@ subscription-schedule.mjs	39	due 计算（按天）	schedule.go:75-82	差异（m
 subscription-schedule.mjs	43	subscriptionSettled	schedule.go:150-195	差异（main 无落盘 state）
 subscription-schedule.mjs	44	lastDay	schedule.go:150-195	差异
 subscription-schedule.mjs	45	ok || plan.mode === 'hours'	schedule.go:163-186	差异（main 用退避重试）
-subscription-share-names.mjs	1	YAML		未定位
-subscription-share-names.mjs	2	decodeBase64	backend/internal/sub/parse.go:64	已定位
-subscription-share-names.mjs	3	parseShareLink		未定位
-subscription-share-names.mjs	4	parseClashProxies		未定位
-subscription-share-names.mjs	5	parseSingboxOutbounds		未定位
-subscription-share-names.mjs	6	detectSubscriptionFormat		未定位
-subscription-share-names.mjs	7	excludeNodes, renameNodes, subscriptionRenameOptions		未定位
-subscription-share-names.mjs	9	nodeKey		未定位
-subscription-share-names.mjs	12	renameLink		未定位
-subscription-share-names.mjs	13	line.startsWith('vmess://')	backend/internal/conntrack/conntrack.go:54	已定位
-subscription-share-names.mjs	14	JSON.parse(decodeBase64(...))	backend/internal/httpx/httpx.go:16	已定位
-subscription-share-names.mjs	15	config.ps	backend/internal/diagnostics/diagnostics.go:190	已定位
-subscription-share-names.mjs	16	返回 vmess:// + base64		未定位
-subscription-share-names.mjs	18	通用分享链接改名		未定位
-subscription-share-names.mjs	21	renameSingboxReferences		未定位
-subscription-share-names.mjs	22	!value || typeof value !== 'object'		未定位
-subscription-share-names.mjs	23	for (const [key, item] of Object.entries(value))		未定位
-subscription-share-names.mjs	24	['outbound','detour','default'].includes(key) && typeof item === 'string'		未定位
-subscription-share-names.mjs	26	key === 'outbounds' && Array.isArray(item)	backend/internal/clientbuild/build.go:212	已定位
-subscription-share-names.mjs	29	递归其它字段		未定位
-subscription-share-names.mjs	35	renameClashReferences		未定位
-subscription-share-names.mjs	36	for (const group of doc['proxy-groups'] || [])		未定位
-subscription-share-names.mjs	37	Array.isArray(group.proxies)		未定位
-subscription-share-names.mjs	39	for (const proxy of doc.proxies)		未定位
-subscription-share-names.mjs	40	names.has(proxy['dialer-proxy'])	backend/cmd/openbox-backend/componentupdate.go:78	已定位
-subscription-share-names.mjs	42	renameRule		未定位
-subscription-share-names.mjs	43	typeof rule !== 'string'		未定位
-subscription-share-names.mjs	45	index		未定位
-subscription-share-names.mjs	46	index > 0 && names.has(fields[index])		未定位
-subscription-share-names.mjs	49	Array.isArray(doc.rules)		未定位
-subscription-share-names.mjs	50	for (const [name, rules] of Object.entries(doc['sub-rules'] || {}))		未定位
-subscription-share-names.mjs	51	Array.isArray(rules)		未定位
-subscription-share-names.mjs	55	applySubscriptionShareNames		未定位
-subscription-share-names.mjs	56	entries	backend/internal/dnsdecide/inline.go:42	已定位
-subscription-share-names.mjs	57	render		未定位
-subscription-share-names.mjs	58	references	backend/internal/api/icons/icons.go:182	已定位
-subscription-share-names.mjs	59	add	backend/internal/dnsfilter/match.go:31	已定位
-subscription-share-names.mjs	62	detectSubscriptionFormat(content)		未定位
-subscription-share-names.mjs	63	format === 'sharelink'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription-share-names.mjs	64	content.split(/\r?\n/)	backend/internal/sub/parse.go:14	已定位
-subscription-share-names.mjs	65	lines.forEach	backend/internal/diagnostics/diagnostics.go:257	已定位
-subscription-share-names.mjs	67	add(parseShareLink(line), setName)	backend/internal/dnsfilter/match.go:31	已定位
-subscription-share-names.mjs	69	render（sharelink）		未定位
-subscription-share-names.mjs	70	format === 'clash'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription-share-names.mjs	71	YAML.parse(content)		未定位
-subscription-share-names.mjs	72	for (const proxy of doc.proxies || [])		未定位
-subscription-share-names.mjs	73	parseClashProxies(YAML.stringify({proxies:[proxy]})).nodes[0]		未定位
-subscription-share-names.mjs	74	proxy.name		未定位
-subscription-share-names.mjs	76	render（clash）		未定位
-subscription-share-names.mjs	77	format === 'singbox'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription-share-names.mjs	78	JSON.parse(content)	backend/internal/httpx/httpx.go:16	已定位
-subscription-share-names.mjs	79	for (const key of ['outbounds','endpoints'])		未定位
-subscription-share-names.mjs	80	for (const outbound of doc[key] || [])		未定位
-subscription-share-names.mjs	81	parseSingboxOutbounds(JSON.stringify({[key]:[outbound]}))		未定位
-subscription-share-names.mjs	82	outbound.tag	backend/internal/mihomo/clientroutes.go:83	已定位
-subscription-share-names.mjs	85	render（singbox）		未定位
-subscription-share-names.mjs	86	其它格式		未定位
-subscription-share-names.mjs	90	renameOptions		未定位
-subscription-share-names.mjs	91	excludeNodes		未定位
-subscription-share-names.mjs	92	keptIndices		未定位
-subscription-share-names.mjs	93	remaining		未定位
-subscription-share-names.mjs	94	generated		未定位
-subscription-share-names.mjs	95	saved	backend/internal/kernelswitch/switch.go:304	已定位
-subscription-share-names.mjs	96	for (const node of storedNodes)		未定位
-subscription-share-names.mjs	97	node.subscriptionId !== subscription.id	backend/internal/traffic/query.go:357	已定位
-subscription-share-names.mjs	99	if (!saved.has(key))		未定位
-subscription-share-names.mjs	100	saved.get(key).push(node.tag)	backend/internal/kernelswitch/switch.go:304	已定位
-subscription-share-names.mjs	102	changed	backend/internal/clientapp/clientconfig.go:166	已定位
-subscription-share-names.mjs	103	for (const { node, setName } of entries)		未定位
-subscription-share-names.mjs	105	name 解析	backend/internal/clientapp/app_public.go:176	已定位
-subscription-share-names.mjs	106	if (name === node.originalTag) continue		未定位
-subscription-share-names.mjs	107	setName(name)		未定位
-subscription-share-names.mjs	108	if (!references.has(node.originalTag))		未定位
-subscription-share-names.mjs	109	changed = true	backend/internal/clientapp/clientconfig.go:166	已定位
-subscription-share-names.mjs	111	返回值		未定位
-subscription-share-names.mjs	116	toClashProxy		未定位
-subscription-share-names.mjs	117	fields	backend/internal/sub/clash.go:195	已定位
-subscription-share-names.mjs	118	type 映射		未定位
-subscription-share-names.mjs	119	proxy 基础字段		未定位
-subscription-share-names.mjs	120	copy		未定位
-subscription-share-names.mjs	121	for (const key of copy)		未定位
-subscription-share-names.mjs	122	node.type === 'shadowsocks' && fields.method	backend/internal/traffic/query.go:357	已定位
-subscription-share-names.mjs	123	node.type === 'vmess'	backend/internal/traffic/query.go:357	已定位
-subscription-share-names.mjs	124	proxy.cipher		未定位
-subscription-share-names.mjs	125	proxy.alterId		未定位
-subscription-share-names.mjs	127	node.type === 'wireguard'	backend/internal/traffic/query.go:357	已定位
-subscription-share-names.mjs	128	proxy['private-key']		未定位
-subscription-share-names.mjs	129	proxy['public-key']		未定位
-subscription-share-names.mjs	130	address		未定位
-subscription-share-names.mjs	131	proxy.ip		未定位
-subscription-share-names.mjs	133	if (fields.plugin)		未定位
-subscription-share-names.mjs	134	proxy.plugin		未定位
-subscription-share-names.mjs	135	plugin_opts 解析		未定位
-subscription-share-names.mjs	136	Object.keys(opts).length		未定位
-subscription-share-names.mjs	138	if (fields.tls)		未定位
-subscription-share-names.mjs	139	proxy.tls		未定位
-subscription-share-names.mjs	140	proxy.servername		未定位
-subscription-share-names.mjs	141	proxy['skip-cert-verify']		未定位
-subscription-share-names.mjs	142	proxy['client-fingerprint']		未定位
-subscription-share-names.mjs	143	proxy['reality-opts']		未定位
-subscription-share-names.mjs	145	transport		未定位
-subscription-share-names.mjs	146	if (transport)		未定位
-subscription-share-names.mjs	147	proxy.network		未定位
-subscription-share-names.mjs	148	proxy['ws-opts']		未定位
-subscription-share-names.mjs	149	proxy['grpc-opts']		未定位
-subscription-share-names.mjs	150	proxy['http-opts']		未定位
-subscription-share-names.mjs	152	fields.obfs?.type	backend/internal/sub/clash.go:195	已定位
-subscription-share-names.mjs	153	return proxy		未定位
+subscription-share-names.mjs	1	YAML	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	2	decodeBase64	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	3	parseShareLink	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	4	parseClashProxies	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	5	parseSingboxOutbounds	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	6	detectSubscriptionFormat	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	7	excludeNodes, renameNodes, subscriptionRenameOptions	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	9	nodeKey	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	12	renameLink	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	13	line.startsWith('vmess://')	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	14	JSON.parse(decodeBase64(...))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	15	config.ps	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	16	返回 vmess:// + base64	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	18	通用分享链接改名	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	21	renameSingboxReferences	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	22	!value || typeof value !== 'object'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	23	for (const [key, item] of Object.entries(value))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	24	['outbound','detour','default'].includes(key) && typeof item === 'string'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	26	key === 'outbounds' && Array.isArray(item)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	29	递归其它字段	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	35	renameClashReferences	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	36	for (const group of doc['proxy-groups'] || [])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	37	Array.isArray(group.proxies)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	39	for (const proxy of doc.proxies)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	40	names.has(proxy['dialer-proxy'])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	42	renameRule	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	43	typeof rule !== 'string'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	45	index	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	46	index > 0 && names.has(fields[index])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	49	Array.isArray(doc.rules)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	50	for (const [name, rules] of Object.entries(doc['sub-rules'] || {}))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	51	Array.isArray(rules)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	55	applySubscriptionShareNames	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	56	entries	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	57	render	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	58	references	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	59	add	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	62	detectSubscriptionFormat(content)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	63	format === 'sharelink'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	64	content.split(/\r?\n/)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	65	lines.forEach	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	67	add(parseShareLink(line), setName)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	69	render（sharelink）	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	70	format === 'clash'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	71	YAML.parse(content)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	72	for (const proxy of doc.proxies || [])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	73	parseClashProxies(YAML.stringify({proxies:[proxy]})).nodes[0]	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	74	proxy.name	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	76	render（clash）	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	77	format === 'singbox'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	78	JSON.parse(content)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	79	for (const key of ['outbounds','endpoints'])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	80	for (const outbound of doc[key] || [])	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	81	parseSingboxOutbounds(JSON.stringify({[key]:[outbound]}))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	82	outbound.tag	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	85	render（singbox）	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	86	其它格式	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	90	renameOptions	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	91	excludeNodes	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	92	keptIndices	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	93	remaining	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	94	generated	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	95	saved	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	96	for (const node of storedNodes)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	97	node.subscriptionId !== subscription.id	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	99	if (!saved.has(key))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	100	saved.get(key).push(node.tag)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	102	changed	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	103	for (const { node, setName } of entries)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	105	name 解析	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	106	if (name === node.originalTag) continue	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	107	setName(name)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	108	if (!references.has(node.originalTag))	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	109	changed = true	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	111	返回值	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	116	toClashProxy	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	117	fields	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	118	type 映射	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	119	proxy 基础字段	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	120	copy	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	121	for (const key of copy)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	122	node.type === 'shadowsocks' && fields.method	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	123	node.type === 'vmess'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	124	proxy.cipher	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	125	proxy.alterId	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	127	node.type === 'wireguard'	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	128	proxy['private-key']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	129	proxy['public-key']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	130	address	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	131	proxy.ip	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	133	if (fields.plugin)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	134	proxy.plugin	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	135	plugin_opts 解析	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	136	Object.keys(opts).length	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	138	if (fields.tls)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	139	proxy.tls	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	140	proxy.servername	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	141	proxy['skip-cert-verify']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	142	proxy['client-fingerprint']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	143	proxy['reality-opts']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	145	transport	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	146	if (transport)	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	147	proxy.network	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	148	proxy['ws-opts']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	149	proxy['grpc-opts']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	150	proxy['http-opts']	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	152	fields.obfs?.type	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
+subscription-share-names.mjs	153	return proxy	backend/internal/api/subshares；backend/internal/subs/rename.go	缺失（main 分享未套订阅改名）
 subscription-share-names.test.mjs	1	assert		未定位
 subscription-share-names.test.mjs	2	test		未定位
 subscription-share-names.test.mjs	3	YAML		未定位
