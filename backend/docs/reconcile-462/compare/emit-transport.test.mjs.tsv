@@ -1,0 +1,10 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+emit-transport.test.mjs	1	import	assert	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	2	import	test	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	3	import	buildTransport	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	4	import	emitEndpoint	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	6	test	grpc 只输出 service_name	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	11	test	http 的 host 列表与 headers 归并	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	18	test	ws 保留 path/headers 并拆 early data	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	25	test	httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	
+emit-transport.test.mjs	32	test	emitEndpoint 裸 IP 补前缀	一致	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	transport/endpoint 期望相同	emit golden 向量	行为测试	

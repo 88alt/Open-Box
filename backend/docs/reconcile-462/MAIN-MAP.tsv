@@ -3284,15 +3284,15 @@ emit-outbound.test.mjs	82	socks emit 只出版本/账号/密码		未定位
 emit-outbound.test.mjs	97	老节点 short_id null 与 flow -udp443 归一		未定位
 emit-outbound.test.mjs	107	旧 unsafe 指纹归一为 chrome		未定位
 emit-outbound.test.mjs	113	hysteria2 端口跳跃三种来源		未定位
-emit-transport.test.mjs	1	assert		未定位
-emit-transport.test.mjs	2	test		未定位
-emit-transport.test.mjs	3	buildTransport		未定位
-emit-transport.test.mjs	4	emitEndpoint		未定位
-emit-transport.test.mjs	6	grpc 只输出 service_name		未定位
-emit-transport.test.mjs	11	http 的 host 列表与 headers 归并		未定位
-emit-transport.test.mjs	18	ws 保留 path/headers 并拆 early data		未定位
-emit-transport.test.mjs	25	httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出		未定位
-emit-transport.test.mjs	32	emitEndpoint 裸 IP 补前缀		未定位
+emit-transport.test.mjs	1	assert	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	2	test	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	3	buildTransport	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	4	emitEndpoint	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	6	grpc 只输出 service_name	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	11	http 的 host 列表与 headers 归并	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	18	ws 保留 path/headers 并拆 early data	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	25	httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
+emit-transport.test.mjs	32	emitEndpoint 裸 IP 补前缀	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
 failover-core.mjs	10	test-url.mjs	backend/internal/failover/manager.go:13-20	一致
 failover-core.mjs	13	RECHECK_DELAY_MS	backend/internal/failover/manager.go:13-20	一致
 failover-core.mjs	18	REJECT_RETRY_MS	backend/internal/failover/manager.go:251-290,432	一致

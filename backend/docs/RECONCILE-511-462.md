@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3287,15 +3287,15 @@
 | 3283 | `emit-outbound.test.mjs:97` | test | 老节点 short_id null 与 flow -udp443 归一 — short_id 不写、flow 变 vision、direct flow 丢弃 |  |  | 未核对 |  |  |  |
 | 3284 | `emit-outbound.test.mjs:107` | test | 旧 unsafe 指纹归一为 chrome — tls.utls.fingerprint 为 chrome |  |  | 未核对 |  |  |  |
 | 3285 | `emit-outbound.test.mjs:113` | test | hysteria2 端口跳跃三种来源 — Clash ports、链接 mport、端口位范围 → server_ports/hop_interval；写坏的不带 |  |  | 未核对 |  |  |  |
-| 3286 | `emit-transport.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3287 | `emit-transport.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3288 | `emit-transport.test.mjs:3` | import | buildTransport — 从 ./emit-outbound.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3289 | `emit-transport.test.mjs:4` | import | emitEndpoint — 从 ./emit-endpoint.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3290 | `emit-transport.test.mjs:6` | test | grpc 只输出 service_name — path 里的 serviceName 去前导 /，headers 忽略 |  |  | 未核对 |  |  |  |
-| 3291 | `emit-transport.test.mjs:11` | test | http 的 host 列表与 headers 归并 — headers.Host 逗号拆成数组，其它 header 保留 |  |  | 未核对 |  |  |  |
-| 3292 | `emit-transport.test.mjs:18` | test | ws 保留 path/headers 并拆 early data — ?ed=2048 拆成 max_early_data 与 header 名 |  |  | 未核对 |  |  |  |
-| 3293 | `emit-transport.test.mjs:25` | test | httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出 — undefined 断言 |  |  | 未核对 |  |  |  |
-| 3294 | `emit-transport.test.mjs:32` | test | emitEndpoint 裸 IP 补前缀 — 10.0.0.2→/32、fd00::2→/128、已带前缀不动 |  |  | 未核对 |  |  |  |
+| 3286 | `emit-transport.test.mjs:1` | import | assert — node:assert/strict | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3287 | `emit-transport.test.mjs:2` | import | test — node:test | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3288 | `emit-transport.test.mjs:3` | import | buildTransport — 从 ./emit-outbound.mjs 导入 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3289 | `emit-transport.test.mjs:4` | import | emitEndpoint — 从 ./emit-endpoint.mjs 导入 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3290 | `emit-transport.test.mjs:6` | test | grpc 只输出 service_name — path 里的 serviceName 去前导 /，headers 忽略 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3291 | `emit-transport.test.mjs:11` | test | http 的 host 列表与 headers 归并 — headers.Host 逗号拆成数组，其它 header 保留 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3292 | `emit-transport.test.mjs:18` | test | ws 保留 path/headers 并拆 early data — ?ed=2048 拆成 max_early_data 与 header 名 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3293 | `emit-transport.test.mjs:25` | test | httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出 — undefined 断言 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
+| 3294 | `emit-transport.test.mjs:32` | test | emitEndpoint 裸 IP 补前缀 — 10.0.0.2→/32、fd00::2→/128、已带前缀不动 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
 | 3295 | `failover-core.mjs:10` | import | test-url.mjs — kernelTestUrl、normalizeExpectedStatus | backend/internal/failover/manager.go:13-20 | 常量/导入 | 一致 | failover 对照 + 现有测试 | 读代码 |  |
 | 3296 | `failover-core.mjs:13` | constant | RECHECK_DELAY_MS — 10000ms，当前页签不通后复查间隔 | backend/internal/failover/manager.go:13-20 | 常量/导入 | 一致 | failover 对照 + 现有测试 | 读代码 |  |
 | 3297 | `failover-core.mjs:18` | constant | REJECT_RETRY_MS — 60000ms，兜底拒绝状态下的复查间隔 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
