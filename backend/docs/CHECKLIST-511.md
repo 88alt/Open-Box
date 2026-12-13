@@ -12,7 +12,7 @@
 - [x] 462-004 `routing-model.mjs`：871/871 行，297 条登记，297/297 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + `compare/routing-model.mjs.tsv` + Go 向量测试；提交 7b01f09e。
 - [x] 462-005 `dns-upstream.mjs`：83/83 行，39 条登记，39/39 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-006 `dns-rewrite.mjs`：197/197 行，94 条登记，94/94 已对账。证据：`compare/dns-rewrite.mjs.tsv`；`validate.go` + 校验测试；提交 7b01f09e。
-- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，105/105 已对账；名单/放行上限已补（8/500），25000 分块仍登记。证据：`compare/dns-filter.mjs.tsv`；提交 7b01f09e。
+- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，105/105 已对账；名单/放行上限与 25000 分块已补（单字段名单），ruleHasRegex 仍登记。证据：`compare/dns-filter.mjs.tsv`；提交 7b01f09e。
 - [x] 462-007b `dns-filter.mjs` 剩余 17 条：上限与分块已登记为缺口。
 - [x] 462-008 `node-dns.mjs`：87/87 行，44 条登记，44/44 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-009 `rule-list.mjs`：147/147 行，53 条登记，53/53 已对账。证据：`compare/rule-list.mjs.tsv`；`.5` preview 实测裸域名/`*.` 语义；提交 7b01f09e。

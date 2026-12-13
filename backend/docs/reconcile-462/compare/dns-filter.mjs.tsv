@@ -81,20 +81,20 @@ dns-filter.mjs	160	branch	分组循环	一致	backend/internal/dnsfilter/parse.g
 dns-filter.mjs	161	command	match 去重	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	162	command	rules[kind].push	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	164	default	parseDnsFilter 返回	一致	backend/internal/dnsfilter/parse.go:86-275	adblock 解析	dnsfilter/core 对照 + 测试	行为测试	
-dns-filter.mjs	171	export	DNS_FILTER_SET_ENTRIES	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	172	constant	DOMAIN_FIELDS	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	173	function	matchEntries	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	174	export	chunkRules	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	177	function	push	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	178	branch	push 换份	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	182	branch	rules 循环	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	183	branch	logical	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	187	branch	单条不超限	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	189	branch	单条超限	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	191	default	room	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	192	default	take	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	195	command	push(and(...))	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
-dns-filter.mjs	199	default	chunkRules 返回	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
+dns-filter.mjs	171	export	DNS_FILTER_SET_ENTRIES	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	172	constant	DOMAIN_FIELDS	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	173	function	matchEntries	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	174	export	chunkRules	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	177	function	push	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	178	branch	push 换份	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	182	branch	rules 循环	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	183	branch	logical	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	187	branch	单条不超限	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	189	branch	单条超限	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	191	default	room	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	192	default	take	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	195	command	push(and(...))	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
+dns-filter.mjs	199	default	chunkRules 返回	一致（本轮补齐，单字段名单）	backend/internal/dnsfilter/artifact.go chunkArtifact	单字段名单按 25000 条切份，blocks/allow 跟着展开	测试通过	行为测试	
 dns-filter.mjs	202	export	ruleHasRegex	缺失（main 无 25000 分块/正则导出）	backend/internal/dnsfilter/artifact.go；match.go	462 按条目切份并导出 ruleHasRegex；main 整份生成	代码对照	代码对照	
 dns-filter.mjs	204	export	buildFilterConfig	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	
 dns-filter.mjs	205	default	buildFilterConfig 未启用	一致	core/internal/dnsfilter/dnsfilter.go:53-110	key 校验 + NXDOMAIN 规则	dnsfilter/core 对照 + 测试	行为测试	

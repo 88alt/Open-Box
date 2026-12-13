@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -145,7 +146,83 @@ func Compile(s Settings, parsed map[string]*Parsed) *Artifact {
 	if g := makeGroup("user", kindUser, user); add(g) {
 		a.UserAllow = append(a.UserAllow, g.Tag)
 	}
+	chunkArtifact(a)
 	return a
+}
+
+// ChunkEntries 是单份规则集的条目上限(与上游 DNS_FILTER_SET_ENTRIES 一致),
+// 控制内核编译时的峰值内存。只切单字段名单;多字段规则原样保留。
+const ChunkEntries = 25000
+
+func chunkArtifact(a *Artifact) {
+	renamed := map[string][]string{}
+	groups := make([]Group, 0, len(a.Groups))
+	for _, g := range a.Groups {
+		field, vals := singleDomainField(g.Rule)
+		if field == "" || len(vals) <= ChunkEntries {
+			groups = append(groups, g)
+			renamed[g.Tag] = []string{g.Tag}
+			continue
+		}
+		tags := []string{}
+		for i := 0; i < len(vals); i += ChunkEntries {
+			end := i + ChunkEntries
+			if end > len(vals) {
+				end = len(vals)
+			}
+			tag := g.Tag
+			if i > 0 {
+				tag = fmt.Sprintf("%s-%d", g.Tag, i/ChunkEntries+1)
+			}
+			part := make([]string, end-i)
+			copy(part, vals[i:end])
+			groups = append(groups, Group{Tag: tag, Rule: map[string]any{field: part}, N: len(part)})
+			tags = append(tags, tag)
+		}
+		renamed[g.Tag] = tags
+	}
+	a.Groups = groups
+	if len(renamed) == 0 {
+		return
+	}
+	expand := func(tag string) []string {
+		if v, ok := renamed[tag]; ok {
+			return v
+		}
+		return []string{tag}
+	}
+	if len(a.Blocks) > 0 {
+		blocks := make([]Block, 0, len(a.Blocks))
+		for _, b := range a.Blocks {
+			for _, tag := range expand(b.Tag) {
+				blocks = append(blocks, Block{Tag: tag, Important: b.Important})
+			}
+		}
+		a.Blocks = blocks
+	}
+	a.Allow = expandList(a.Allow, expand)
+	a.AllowImportant = expandList(a.AllowImportant, expand)
+	a.UserAllow = expandList(a.UserAllow, expand)
+}
+
+func singleDomainField(rule map[string]any) (string, []string) {
+	for _, f := range []string{TypeDomain, TypeDomainSuffix, TypeDomainRegex} {
+		if len(rule) != 1 {
+			return "", nil
+		}
+		if v, ok := rule[f].([]string); ok {
+			return f, v
+		}
+	}
+	return "", nil
+}
+
+func expandList(in []string, expand func(string) []string) []string {
+	out := make([]string, 0, len(in))
+	for _, tag := range in {
+		out = append(out, expand(tag)...)
+	}
+	return out
 }
 
 // makeGroup 把一组条目排序去重后拼成一条规则;tag 由 id、种类和内容决定,内容不变 tag 就不变(文件不用重编)。
