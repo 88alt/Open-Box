@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3814,24 +3814,24 @@
 | 3810 | `node-model.test.mjs:33` | test | createNode 非法端口抛错 — server_port 'abc' 抛 /port/ | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3811 | `node-model.test.mjs:37` | test | NODE_TYPES 覆盖十协议,isNodeType 判定 — 十种协议齐全；http/anytls/socks 为 true；ssh 为 false | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3812 | `node-model.test.mjs:51` | test | REALITY 公钥校验（GitHub #518） — 合法 base64url 保留；标准 base64 转 base64url；坏/缺公钥抛 code='invalid-field'；TLS 关闭不校验；空串归一为 null | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
-| 3813 | `node-pool.mjs:7` | export | dedupeNodeTags — 导出函数 dedupeNodeTags(nodes)：按输入顺序保证 tag 全局唯一，重复追加 -2/-3 |  |  | 未核对 |  |  |  |
-| 3814 | `node-pool.mjs:11` | branch | if (!used.has(tag)) — 首次出现原样返回（同引用，不拷贝） |  |  | 未核对 |  |  |  |
-| 3815 | `node-pool.mjs:15` | default | let seq = 2 — 重复 tag 从 -2 起编号 |  |  | 未核对 |  |  |  |
-| 3816 | `node-pool.mjs:17` | branch | while (used.has(candidate)) — 候选后缀也被占用则继续递增，避免二次撞车 |  |  | 未核对 |  |  |  |
-| 3817 | `node-pool.mjs:22` | branch | return { ...node, tag: candidate } — 重名节点返回改了 tag 的浅拷贝 |  |  | 未核对 |  |  |  |
-| 3818 | `node-pool.mjs:29` | export | activeNodesOf — 导出函数 activeNodesOf(nodes, subscriptions)：过滤停用订阅的节点（GitHub #40），节点池本身不动 |  |  | 未核对 |  |  |  |
-| 3819 | `node-pool.mjs:30` | field | disabled — enabled === false 的订阅 id 集合 |  |  | 未核对 |  |  |  |
-| 3820 | `node-pool.mjs:31` | default | if (!disabled.size) return nodes // [] — 无停用订阅直接返回原数组 |  |  | 未核对 |  |  |  |
-| 3821 | `node-pool.mjs:32` | branch | filter((n) => !n // !disabled.has(n.subscriptionId)) — 无 subscriptionId 的节点保留 |  |  | 未核对 |  |  |  |
-| 3822 | `node-pool.mjs:38` | export | orderNodesBySubscriptions — 导出函数：按订阅记录顺序重排节点，同订阅内顺序不变，未知订阅排最后 |  |  | 未核对 |  |  |  |
-| 3823 | `node-pool.mjs:42` | branch | for (const node of nodes) — 按 subscriptionId 分组 |  |  | 未核对 |  |  |  |
-| 3824 | `node-pool.mjs:43` | branch | if (!known.has(node.subscriptionId)) { orphans.push(node); continue } — 不属于任何已知订阅的节点归入 orphans |  |  | 未核对 |  |  |  |
-| 3825 | `node-pool.mjs:47` | branch | return [...subscriptionsInOrder.flatMap(...), ...orphans] — 拼接重排结果 |  |  | 未核对 |  |  |  |
-| 3826 | `node-pool.mjs:50` | export | rebuildNodePool — 导出函数 rebuildNodePool(existingNodes, subscriptionsInOrder, subscriptionId, newNodesForSub)：把某订阅的新节点并入全局池再整体去重 |  |  | 未核对 |  |  |  |
-| 3827 | `node-pool.mjs:53` | branch | if (node.subscriptionId === subscriptionId) continue — 目标订阅的旧节点剔除 |  |  | 未核对 |  |  |  |
-| 3828 | `node-pool.mjs:59` | branch | if (sub.id === subscriptionId) — 目标订阅位置换成新节点，其余订阅保持原位 |  |  | 未核对 |  |  |  |
-| 3829 | `node-pool.mjs:65` | branch | return dedupeNodeTags(merged) — 合并后整体去重 |  |  | 未核对 |  |  |  |
-| 3830 | `node-pool.mjs:70` | export | replaceSubscriptionNodes — 导出函数 replaceSubscriptionNodes(nodes, subscriptionsInOrder, replacements)：按给定顺序逐条替换（App 本机刷新），结果等同路由器逐条刷新 |  |  | 未核对 |  |  |  |
+| 3813 | `node-pool.mjs:7` | export | dedupeNodeTags — 导出函数 dedupeNodeTags(nodes)：按输入顺序保证 tag 全局唯一，重复追加 -2/-3 | backend/internal/subs/rename.go:371-382 unique | 462 重复加 -2/-3；main 加「 2」「 3」 | 差异（后缀分隔符不同） | 代码对照 | 代码对照 |  |
+| 3814 | `node-pool.mjs:11` | branch | if (!used.has(tag)) — 首次出现原样返回（同引用，不拷贝） | rename.go:372-374 | 未占用直接原 tag | 一致 | 代码对照 | 代码对照 |  |
+| 3815 | `node-pool.mjs:15` | default | let seq = 2 — 重复 tag 从 -2 起编号 | rename.go:375-378 | 462 tag-2；main tag 2 | 差异（main 从「 2」起） | 代码对照 | 代码对照 |  |
+| 3816 | `node-pool.mjs:17` | branch | while (used.has(candidate)) — 候选后缀也被占用则继续递增，避免二次撞车 | rename.go:375-379 | 循环直到空闲 | 一致 | 代码对照 | 代码对照 |  |
+| 3817 | `node-pool.mjs:22` | branch | return { ...node, tag: candidate } — 重名节点返回改了 tag 的浅拷贝 | rename.go:380；apply 调用处 | 只改 Tag 字段 | 一致 | 代码对照 | 代码对照 |  |
+| 3818 | `node-pool.mjs:29` | export | activeNodesOf — 导出函数 activeNodesOf(nodes, subscriptions)：过滤停用订阅的节点（GitHub #40），节点池本身不动 | backend/internal/subs/subs.go:456-470 PoolNodes | 只取启用订阅节点 | 一致（map 分组等价） | 代码对照 | 代码对照 |  |
+| 3819 | `node-pool.mjs:30` | field | disabled — enabled === false 的订阅 id 集合 | subs.go:466-468 | 按 Record.Enabled 过滤 | 一致 | 代码对照 | 代码对照 |  |
+| 3820 | `node-pool.mjs:31` | default | if (!disabled.size) return nodes // [] — 无停用订阅直接返回原数组 | subs.go:463-469 | map 分组天然只遍历启用项 | 一致（等价） | 代码对照 | 代码对照 |  |
+| 3821 | `node-pool.mjs:32` | branch | filter((n) => !n // !disabled.has(n.subscriptionId)) — 无 subscriptionId 的节点保留 | flattenNodes/subs.go:108-130 | 订阅删除后节点仍写出 | 一致 | 代码对照 | 代码对照 |  |
+| 3822 | `node-pool.mjs:38` | export | orderNodesBySubscriptions — 导出函数：按订阅记录顺序重排节点，同订阅内顺序不变，未知订阅排最后 | subs.go:108-135 flattenNodes | 462 保持原顺序；main 孤立订阅按 id 排序 | 差异（孤立节点排序） | 代码对照 | 代码对照 |  |
+| 3823 | `node-pool.mjs:42` | branch | for (const node of nodes) — 按 subscriptionId 分组 | flattenNodes 按 recs 遍历 | 同 | 一致 | 代码对照 | 代码对照 |  |
+| 3824 | `node-pool.mjs:43` | branch | if (!known.has(node.subscriptionId)) { orphans.push(node); continue } — 不属于任何已知订阅的节点归入 orphans | subs.go:125-134 | 462 原顺序；main sort.Strings(ids) | 差异（main 排序） | 代码对照 | 代码对照 |  |
+| 3825 | `node-pool.mjs:47` | branch | return [...subscriptionsInOrder.flatMap(...), ...orphans] — 拼接重排结果 | subs.go:120-135 | 主体顺序一致，孤立段顺序不同 | 差异（同上排序） | 代码对照 | 代码对照 |  |
+| 3826 | `node-pool.mjs:50` | export | rebuildNodePool — 导出函数 rebuildNodePool(existingNodes, subscriptionsInOrder, subscriptionId, newNodesForSub)：把某订阅的新节点并入全局池再整体去重 | backend/internal/subs/subs.go 保存/刷新路径 | 按订阅替换后整体摊平 | 一致（map 等价） | 代码对照 | 代码对照 |  |
+| 3827 | `node-pool.mjs:53` | branch | if (node.subscriptionId === subscriptionId) continue — 目标订阅的旧节点剔除 | subs.go:1113 附近保存 | 替换 groups[rec.ID] | 一致 | 代码对照 | 代码对照 |  |
+| 3828 | `node-pool.mjs:59` | branch | if (sub.id === subscriptionId) — 目标订阅位置换成新节点，其余订阅保持原位 | subs.go:1113；flattenNodes | 记录顺序不变 | 一致 | 代码对照 | 代码对照 |  |
+| 3829 | `node-pool.mjs:65` | branch | return dedupeNodeTags(merged) — 合并后整体去重 | rename.go:371 unique | 去重逻辑同，后缀写法不同 | 差异（分隔符） | 代码对照 | 代码对照 |  |
+| 3830 | `node-pool.mjs:70` | export | replaceSubscriptionNodes — 导出函数 replaceSubscriptionNodes(nodes, subscriptionsInOrder, replacements)：按给定顺序逐条替换（App 本机刷新），结果等同路由器逐条刷新 | subs.go 刷新/保存路径 | 逐订阅替换结果等同 | 一致（map 逐条替换） | 代码对照 | 代码对照 |  |
 | 3831 | `rename.mjs:1` | export | DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS — re-export 自 ./dictionaries.mjs，对外暴露三个默认词典 |  |  | 未核对 |  |  |  |
 | 3832 | `rename.mjs:2` | import | DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES — 从 ./dictionaries.mjs 导入并重命名三个默认词典 |  |  | 未核对 |  |  |  |
 | 3833 | `rename.mjs:7` | import | FALLBACK_REGION_DICT — 从 ./countries.mjs 导入内置全部国家目录，作为订阅词典未命中时的兜底 |  |  | 未核对 |  |  |  |

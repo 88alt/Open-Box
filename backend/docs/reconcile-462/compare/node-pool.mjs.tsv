@@ -1,0 +1,19 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-pool.mjs	7	export	dedupeNodeTags	差异（后缀分隔符不同）	backend/internal/subs/rename.go:371-382 unique	462 重复加 -2/-3；main 加「 2」「 3」	代码对照	代码对照	
+node-pool.mjs	11	branch	首次出现原样返回	一致	rename.go:372-374	未占用直接原 tag	代码对照	代码对照	
+node-pool.mjs	15	field	重复从 -2 起	差异（main 从「 2」起）	rename.go:375-378	462 tag-2；main tag 2	代码对照	代码对照	
+node-pool.mjs	17	loop	候选被占继续递增	一致	rename.go:375-379	循环直到空闲	代码对照	代码对照	
+node-pool.mjs	22	return	重名返回改 tag 的浅拷贝	一致	rename.go:380；apply 调用处	只改 Tag 字段	代码对照	代码对照	
+node-pool.mjs	29	export	activeNodesOf	一致（map 分组等价）	backend/internal/subs/subs.go:456-470 PoolNodes	只取启用订阅节点	代码对照	代码对照	
+node-pool.mjs	30	field	停用订阅 id 集合	一致	subs.go:466-468	按 Record.Enabled 过滤	代码对照	代码对照	
+node-pool.mjs	31	guard	无停用直接返回原数组	一致（等价）	subs.go:463-469	map 分组天然只遍历启用项	代码对照	代码对照	
+node-pool.mjs	32	filter	无 subscriptionId 的节点保留	一致	flattenNodes/subs.go:108-130	订阅删除后节点仍写出	代码对照	代码对照	
+node-pool.mjs	38	export	orderNodesBySubscriptions	差异（孤立节点排序）	subs.go:108-135 flattenNodes	462 保持原顺序；main 孤立订阅按 id 排序	代码对照	代码对照	
+node-pool.mjs	42	loop	按 subscriptionId 分组	一致	flattenNodes 按 recs 遍历	同	代码对照	代码对照	
+node-pool.mjs	43	branch	未知订阅归 orphans	差异（main 排序）	subs.go:125-134	462 原顺序；main sort.Strings(ids)	代码对照	代码对照	
+node-pool.mjs	47	return	订阅顺序 + orphans	差异（同上排序）	subs.go:120-135	主体顺序一致，孤立段顺序不同	代码对照	代码对照	
+node-pool.mjs	50	export	rebuildNodePool	一致（map 等价）	backend/internal/subs/subs.go 保存/刷新路径	按订阅替换后整体摊平	代码对照	代码对照	
+node-pool.mjs	53	branch	剔除目标订阅旧节点	一致	subs.go:1113 附近保存	替换 groups[rec.ID]	代码对照	代码对照	
+node-pool.mjs	59	branch	目标订阅位置换新节点	一致	subs.go:1113；flattenNodes	记录顺序不变	代码对照	代码对照	
+node-pool.mjs	65	return	合并后整体去重	差异（分隔符）	rename.go:371 unique	去重逻辑同，后缀写法不同	代码对照	代码对照	
+node-pool.mjs	70	export	replaceSubscriptionNodes	一致（map 逐条替换）	subs.go 刷新/保存路径	逐订阅替换结果等同	代码对照	代码对照	

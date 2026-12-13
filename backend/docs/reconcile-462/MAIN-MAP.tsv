@@ -3811,24 +3811,24 @@ node-model.test.mjs	29	createNode 缺 server 抛错	backend/internal/sub/node.go
 node-model.test.mjs	33	createNode 非法端口抛错	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-model.test.mjs	37	NODE_TYPES 覆盖十协议,isNodeType 判定	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-model.test.mjs	51	REALITY 公钥校验（GitHub #518）	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
-node-pool.mjs	7	dedupeNodeTags		未定位
-node-pool.mjs	11	if (!used.has(tag))		未定位
-node-pool.mjs	15	let seq = 2		未定位
-node-pool.mjs	17	while (used.has(candidate))		未定位
-node-pool.mjs	22	return { ...node, tag: candidate }		未定位
-node-pool.mjs	29	activeNodesOf		未定位
-node-pool.mjs	30	disabled		未定位
-node-pool.mjs	31	if (!disabled.size) return nodes || []		未定位
-node-pool.mjs	32	filter((n) => !n || !disabled.has(n.subscriptionId))		未定位
-node-pool.mjs	38	orderNodesBySubscriptions		未定位
-node-pool.mjs	42	for (const node of nodes)		未定位
-node-pool.mjs	43	if (!known.has(node.subscriptionId)) { orphans.push(node); continue }		未定位
-node-pool.mjs	47	return [...subscriptionsInOrder.flatMap(...), ...orphans]		未定位
-node-pool.mjs	50	rebuildNodePool		未定位
-node-pool.mjs	53	if (node.subscriptionId === subscriptionId) continue		未定位
-node-pool.mjs	59	if (sub.id === subscriptionId)		未定位
-node-pool.mjs	65	return dedupeNodeTags(merged)		未定位
-node-pool.mjs	70	replaceSubscriptionNodes		未定位
+node-pool.mjs	7	dedupeNodeTags	backend/internal/subs/rename.go:371-382 unique	差异（后缀分隔符不同）
+node-pool.mjs	11	if (!used.has(tag))	rename.go:372-374	一致
+node-pool.mjs	15	let seq = 2	rename.go:375-378	差异（main 从「 2」起）
+node-pool.mjs	17	while (used.has(candidate))	rename.go:375-379	一致
+node-pool.mjs	22	return { ...node, tag: candidate }	rename.go:380；apply 调用处	一致
+node-pool.mjs	29	activeNodesOf	backend/internal/subs/subs.go:456-470 PoolNodes	一致（map 分组等价）
+node-pool.mjs	30	disabled	subs.go:466-468	一致
+node-pool.mjs	31	if (!disabled.size) return nodes || []	subs.go:463-469	一致（等价）
+node-pool.mjs	32	filter((n) => !n || !disabled.has(n.subscriptionId))	flattenNodes/subs.go:108-130	一致
+node-pool.mjs	38	orderNodesBySubscriptions	subs.go:108-135 flattenNodes	差异（孤立节点排序）
+node-pool.mjs	42	for (const node of nodes)	flattenNodes 按 recs 遍历	一致
+node-pool.mjs	43	if (!known.has(node.subscriptionId)) { orphans.push(node); continue }	subs.go:125-134	差异（main 排序）
+node-pool.mjs	47	return [...subscriptionsInOrder.flatMap(...), ...orphans]	subs.go:120-135	差异（同上排序）
+node-pool.mjs	50	rebuildNodePool	backend/internal/subs/subs.go 保存/刷新路径	一致（map 等价）
+node-pool.mjs	53	if (node.subscriptionId === subscriptionId) continue	subs.go:1113 附近保存	一致
+node-pool.mjs	59	if (sub.id === subscriptionId)	subs.go:1113；flattenNodes	一致
+node-pool.mjs	65	return dedupeNodeTags(merged)	rename.go:371 unique	差异（分隔符）
+node-pool.mjs	70	replaceSubscriptionNodes	subs.go 刷新/保存路径	一致（map 逐条替换）
 rename.mjs	1	DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS		未定位
 rename.mjs	2	DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES		未定位
 rename.mjs	7	FALLBACK_REGION_DICT		未定位
