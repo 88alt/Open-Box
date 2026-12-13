@@ -10,16 +10,22 @@ on:
     branches: [main]
     paths:
       - 'backend/**'
-      - 'scripts/uninstall.sh'
-      - 'scripts/check-eol.sh'
-      - 'openwrt/initd/openbox'
+      - 'scripts/**'
+      - 'openwrt/**'
+      - 'debian/**'
+      - 'docker/**'
+      - 'backend/packaging/**'
+      - '.gitattributes'
       - '.github/workflows/backend.yml'
   pull_request:
     paths:
       - 'backend/**'
-      - 'scripts/uninstall.sh'
-      - 'scripts/check-eol.sh'
-      - 'openwrt/initd/openbox'
+      - 'scripts/**'
+      - 'openwrt/**'
+      - 'debian/**'
+      - 'docker/**'
+      - 'backend/packaging/**'
+      - '.gitattributes'
       - '.github/workflows/backend.yml'
   workflow_dispatch:
 

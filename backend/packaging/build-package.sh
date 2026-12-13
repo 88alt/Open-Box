@@ -202,6 +202,10 @@ fi
 # 用相对路径(cd 到暂存目录里再删):本机沙箱的删除保护会拦带盘符的路径。
 ( cd "$STAGE" && find . -name '.DS_Store' -delete 2>/dev/null || true )
 
+# 发布包行尾门禁:脚本 / openwrt / debian 里出现 CR 就直接失败。
+# Windows 上编辑过的脚本在路由器上会报 "set: illegal option -",不能带进包。
+info "检查暂存目录脚本行尾(LF)"
+sh "$REPO/scripts/check-package-lf.sh" "$STAGE" || die "暂存目录行尾检查失败,拒绝打包"
 # 权限表:openwrt/ debian/ 是同步来的,权限以 git 记的为准(100755 → 0755,其余 0644);
 # 我们自己的文件按「该执行的 0755、其余 0644」。不读磁盘权限:Windows 上 chmod 是空操作。
 MODES="$OUT/.staging-$ARCH/modes.txt"

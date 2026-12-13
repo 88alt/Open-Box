@@ -22,3 +22,14 @@ scripts/*.sh text eol=lf
 
 # 补丁集里带着 go.mod replace 指向的本地分叉,里面有 Windows 的 wintun.dll:/n# 按文本处理会在索引里被转成 LF,字节一变,编出来的模块就和上游不同了。
 *.dll binary
+
+# 脚本 / 配置显式按 LF 管理(不依赖 * text=auto 的平台默认值)
+*.py text eol=lf
+openwrt/** text eol=lf
+debian/** text eol=lf
+scripts/** text eol=lf
+docker/** text eol=lf
+backend/packaging/** text eol=lf
+# 第三方压缩包不能被当文本转换
+docker/third-party/** binary -eol
+*.xz binary -eol
