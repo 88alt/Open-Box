@@ -4455,43 +4455,43 @@ sharelink.test.mjs	245	test#27	backend/internal/sub/sub_test.go；links.go	一�
 sharelink.test.mjs	252	test#28	backend/internal/sub/sub_test.go；links.go	一致
 sharelink.test.mjs	265	test#29	backend/internal/sub/sub_test.go；links.go	一致
 sharelink.test.mjs	276	test#30	backend/internal/sub/sub_test.go；links.go	一致
-singbox-in.mjs	1	node-model import	backend/internal/traffic/query.go:357	已定位
-singbox-in.mjs	4	NON_NODE_TYPES		未定位
-singbox-in.mjs	6	parseSingboxOutbounds		未定位
-singbox-in.mjs	11	JSON.parse	backend/internal/httpx/httpx.go:16	已定位
-singbox-in.mjs	15	outbounds array	backend/internal/mihomo/dnsshape.go:404	已定位
-singbox-in.mjs	16	outbound loop	backend/internal/mihomo/clientroutes.go:83	已定位
-singbox-in.mjs	17	invalid object	backend/internal/backup/import.go:86	已定位
-singbox-in.mjs	18	non-node type		未定位
-singbox-in.mjs	19	unknown type	backend/internal/traffic/collector.go:14	已定位
-singbox-in.mjs	23	destructure outbound		未定位
-singbox-in.mjs	25	createNode		未定位
-singbox-in.mjs	28	invalid node	backend/internal/backup/import.go:86	已定位
-singbox-in.mjs	31	endpoints array	backend/internal/probe/dnsquery.go:73	已定位
-singbox-in.mjs	32	endpoint loop	backend/internal/sub/links.go:158	已定位
-singbox-in.mjs	33	wireguard endpoint		未定位
-singbox-in.mjs	34	peer	backend/internal/system/vterm.go:128	已定位
-singbox-in.mjs	37	wireguard node		未定位
-singbox-in.mjs	47	invalid endpoint	backend/internal/backup/import.go:86	已定位
-singbox-in.mjs	50	return		未定位
-singbox-in.test.mjs	1	assert		未定位
-singbox-in.test.mjs	2	test		未定位
-singbox-in.test.mjs	3	parseSingboxOutbounds		未定位
-singbox-in.test.mjs	5	doc		未定位
-singbox-in.test.mjs	16	parseSingboxOutbounds 只取代理节点		未定位
-singbox-in.test.mjs	17	parseSingboxOutbounds(doc)		未定位
-singbox-in.test.mjs	18	nodes.originalTag	backend/internal/backup/backup.go:179	已定位
-singbox-in.test.mjs	19	nodes.fields.method	backend/internal/backup/backup.go:179	已定位
-singbox-in.test.mjs	20	skipped	backend/internal/contentfilter/defaults.go:43	已定位
-singbox-in.test.mjs	23	从 endpoints 采 wireguard		未定位
-singbox-in.test.mjs	24	doc		未定位
-singbox-in.test.mjs	28	parseSingboxOutbounds(doc)		未定位
-singbox-in.test.mjs	30	wg.type		未定位
-singbox-in.test.mjs	31	wg.server		未定位
-singbox-in.test.mjs	32	wg.server_port		未定位
-singbox-in.test.mjs	33	wg.fields.private_key		未定位
-singbox-in.test.mjs	34	wg.fields.peer_public_key		未定位
-singbox-in.test.mjs	35	wg.fields.local_address		未定位
+singbox-in.mjs	1	node-model import	backend/internal/sub/singbox.go、links.go newNode	一致（Go 等价）
+singbox-in.mjs	4	NON_NODE_TYPES	backend/internal/sub/singbox.go:19-21	差异（main 多忽略 loadbalance）
+singbox-in.mjs	6	parseSingboxOutbounds	backend/internal/sub/singbox.go:24 parseSingBox	一致（Go 等价）
+singbox-in.mjs	11	JSON.parse	backend/internal/sub/singbox.go:29-31	差异（main 返回错误）
+singbox-in.mjs	15	outbounds array	backend/internal/sub/singbox.go:36-40	差异（main 认不出）
+singbox-in.mjs	16	outbound loop	backend/internal/sub/singbox.go:55-59	一致
+singbox-in.mjs	17	invalid object	backend/internal/sub/singbox.go:56-58	一致
+singbox-in.mjs	18	non-node type	backend/internal/sub/singbox.go:19-21	一致（main 多 loadbalance）
+singbox-in.mjs	19	unknown type	backend/internal/sub/singbox.go:62-65	一致
+singbox-in.mjs	23	destructure outbound	backend/internal/sub/singbox.go:66-95	一致
+singbox-in.mjs	25	createNode	backend/internal/sub/singbox.go:96-98	一致
+singbox-in.mjs	28	invalid node	backend/internal/sub/singbox.go:70-73	一致
+singbox-in.mjs	31	endpoints array	backend/internal/sub/singbox.go:110-113	一致
+singbox-in.mjs	32	endpoint loop	backend/internal/sub/singbox.go:114-117	一致
+singbox-in.mjs	33	wireguard endpoint	backend/internal/sub/singbox.go:116-118	一致
+singbox-in.mjs	34	peer	backend/internal/sub/singbox.go:119-125	一致
+singbox-in.mjs	37	wireguard node	backend/internal/sub/singbox.go:126-139	一致（本轮补齐）
+singbox-in.mjs	47	invalid endpoint	backend/internal/sub/singbox.go:127-130	一致
+singbox-in.mjs	50	return	backend/internal/sub/singbox.go:104-108	一致
+singbox-in.test.mjs	1	assert	backend/internal/sub/sub_test.go、singbox_endpoints_test.go	一致（Go 测试路径）
+singbox-in.test.mjs	2	test	backend/internal/sub/*_test.go	一致（Go 测试路径）
+singbox-in.test.mjs	3	parseSingboxOutbounds	backend/internal/sub/singbox.go:24 parseSingBox	一致
+singbox-in.test.mjs	5	doc	backend/internal/sub/sub_test.go TestSingBox	一致
+singbox-in.test.mjs	16	parseSingboxOutbounds 只取代理节点	backend/internal/sub/sub_test.go TestSingBox	一致
+singbox-in.test.mjs	17	parseSingboxOutbounds(doc)	backend/internal/sub/singbox.go Result	一致
+singbox-in.test.mjs	18	nodes.originalTag	backend/internal/sub/sub_test.go tag 断言	一致
+singbox-in.test.mjs	19	nodes.fields.method	backend/internal/sub/singbox.go fields 透传	一致
+singbox-in.test.mjs	20	skipped	backend/internal/sub/singbox.go:63	一致（main 多 reason）
+singbox-in.test.mjs	23	从 endpoints 采 wireguard	backend/internal/sub/singbox_endpoints_test.go	一致（本轮补齐）
+singbox-in.test.mjs	24	doc	backend/internal/sub/singbox_endpoints_test.go TestSingBoxEndpointsWithOutbounds	一致（本轮补齐）
+singbox-in.test.mjs	28	parseSingboxOutbounds(doc)	backend/internal/sub Parse	一致
+singbox-in.test.mjs	30	wg.type	backend/internal/sub/singbox.go newNode wireguard	一致
+singbox-in.test.mjs	31	wg.server	backend/internal/sub/singbox.go:120-126	一致
+singbox-in.test.mjs	32	wg.server_port	backend/internal/sub/singbox.go:121-126	一致
+singbox-in.test.mjs	33	wg.fields.private_key	backend/internal/sub/singbox.go:133	一致
+singbox-in.test.mjs	34	wg.fields.peer_public_key	backend/internal/sub/singbox.go:134	一致
+singbox-in.test.mjs	35	wg.fields.local_address	backend/internal/sub/singbox.go:135	一致
 subscription-fetch.mjs	4	parseSubscription		未定位
 subscription-fetch.mjs	5	excludeNodes, previewRename, renameNodes, subscriptionRenameOptions		未定位
 subscription-fetch.mjs	15	SUBSCRIPTION_USER_AGENTS		未定位

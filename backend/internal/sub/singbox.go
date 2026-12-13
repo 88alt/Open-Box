@@ -27,9 +27,10 @@ func parseSingBox(data []byte) (*Result, error) {
 	var hints []string
 	switch v := top.(type) {
 	case map[string]any:
+		// 只有 endpoints(比如纯 wireguard)的配置也要认;两样都没有才算认不出。
 		if arr, ok := v["outbounds"].([]any); ok {
 			outs = arr
-		} else {
+		} else if _, hasEP := v["endpoints"].([]any); !hasEP {
 			return nil, ErrUnrecognized
 		}
 		hints = singboxDNSHints(v)
@@ -79,5 +80,55 @@ func parseSingBox(data []byte) (*Result, error) {
 			break
 		}
 	}
+	if v, ok := top.(map[string]any); ok && len(res.Nodes) < MaxNodes {
+		parseSingBoxEndpoints(v, res)
+	}
 	return res, nil
+}
+
+// parseSingBoxEndpoints 采 sing-box 的 wireguard endpoint(对应旧 Node 的 singbox-in.mjs):
+// server/port 取第一个 peer,tag 原样,address 作为 local_address。
+func parseSingBoxEndpoints(doc map[string]any, res *Result) {
+	arr, ok := doc["endpoints"].([]any)
+	if !ok {
+		return
+	}
+	for _, e := range arr {
+		m, ok := e.(map[string]any)
+		if !ok || m["type"] != "wireguard" {
+			continue
+		}
+		tag, _ := m["tag"].(string)
+		peer := map[string]any{}
+		if peers, ok := m["peers"].([]any); ok && len(peers) > 0 {
+			if pm, ok := peers[0].(map[string]any); ok {
+				peer = pm
+			}
+		}
+		server, _ := peer["address"].(string)
+		pf, _ := peer["port"].(float64)
+		port := int(pf)
+		if strings.TrimSpace(server) == "" || port < 1 || port > 65535 {
+			res.Skipped = append(res.Skipped, Skipped{Name: tag, Type: "wireguard", Reason: ReasonInvalid, Detail: "缺少服务器地址或端口"})
+			continue
+		}
+		local := []any{}
+		if a, ok := m["address"].([]any); ok {
+			local = a
+		}
+		fields := map[string]any{
+			"private_key":     m["private_key"],
+			"peer_public_key": peer["public_key"],
+			"local_address":   local,
+		}
+		if psk, ok := peer["pre_shared_key"]; ok && psk != nil && psk != "" {
+			fields["pre_shared_key"] = psk
+		}
+		n := newNode("wireguard", tag, server, port, fields)
+		n.OriginalTag = n.Tag
+		res.Nodes = append(res.Nodes, *n)
+		if len(res.Nodes) >= MaxNodes {
+			return
+		}
+	}
 }

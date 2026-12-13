@@ -1,0 +1,19 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+singbox-in.test.mjs	1	import	assert	一致（Go 测试路径）	backend/internal/sub/sub_test.go、singbox_endpoints_test.go	Go testing 断言同等	测试通过	行为测试	
+singbox-in.test.mjs	2	import	test	一致（Go 测试路径）	backend/internal/sub/*_test.go	Go Test*	测试通过	行为测试	
+singbox-in.test.mjs	3	import	parseSingboxOutbounds	一致	backend/internal/sub/singbox.go:24 parseSingBox	同一入口	测试通过	行为测试	
+singbox-in.test.mjs	5	doc	outbounds 含 SS/VL/selector/direct/ssh	一致	backend/internal/sub/sub_test.go TestSingBox	同样覆盖 selector/direct/未知类型	测试通过	行为测试	
+singbox-in.test.mjs	16	test	只取代理节点、未知类型 skipped	一致	backend/internal/sub/sub_test.go TestSingBox	SS/VL 收，ssh skipped	测试通过	行为测试	
+singbox-in.test.mjs	17	call	解构 {nodes, skipped}	一致	backend/internal/sub/singbox.go Result	同形返回	测试通过	行为测试	
+singbox-in.test.mjs	18	assert	nodes.originalTag 集合	一致	backend/internal/sub/sub_test.go tag 断言	OriginalTag=Tag	测试通过	行为测试	
+singbox-in.test.mjs	19	assert	SS method 透传	一致	backend/internal/sub/singbox.go fields 透传	fields.method 保留	测试通过	行为测试	
+singbox-in.test.mjs	20	assert	skipped 内容	一致（main 多 reason）	backend/internal/sub/singbox.go:63	Skipped{Name,Type,Reason}	测试通过	行为测试	
+singbox-in.test.mjs	23	test	endpoints wireguard 采集	一致（本轮补齐）	backend/internal/sub/singbox_endpoints_test.go	wireguard endpoint 进 nodes	测试通过	行为测试	
+singbox-in.test.mjs	24	doc	endpoints WG + outbounds SS	一致（本轮补齐）	backend/internal/sub/singbox_endpoints_test.go TestSingBoxEndpointsWithOutbounds	两类都采、outbounds 在前	测试通过	行为测试	
+singbox-in.test.mjs	28	call	parse 后取 nodes	一致	backend/internal/sub Parse	同入口	测试通过	行为测试	
+singbox-in.test.mjs	30	assert	wg.type	一致	backend/internal/sub/singbox.go newNode wireguard	Type=wireguard	测试通过	行为测试	
+singbox-in.test.mjs	31	assert	wg.server 取 peers[0].address	一致	backend/internal/sub/singbox.go:120-126	同	测试通过	行为测试	
+singbox-in.test.mjs	32	assert	wg.server_port 取 peers[0].port	一致	backend/internal/sub/singbox.go:121-126	同	测试通过	行为测试	
+singbox-in.test.mjs	33	assert	private_key 透传	一致	backend/internal/sub/singbox.go:133	同	测试通过	行为测试	
+singbox-in.test.mjs	34	assert	peer_public_key 取 peers[0].public_key	一致	backend/internal/sub/singbox.go:134	同	测试通过	行为测试	
+singbox-in.test.mjs	35	assert	local_address 数组	一致	backend/internal/sub/singbox.go:135	address 原样、缺省 []	测试通过	行为测试

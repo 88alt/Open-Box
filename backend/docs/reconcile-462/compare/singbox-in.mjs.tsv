@@ -1,0 +1,20 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+singbox-in.mjs	1	import	node-model 导入	一致（Go 等价）	backend/internal/sub/singbox.go、links.go newNode	NODE_TYPES/createNode 对应 singBoxNodeTypes/newNode	sub 测试	行为测试	
+singbox-in.mjs	4	const	NON_NODE_TYPES	差异（main 多忽略 loadbalance）	backend/internal/sub/singbox.go:19-21	462 不忽略 loadbalance，会进 skipped；main 静默忽略	代码对照	代码对照	
+singbox-in.mjs	6	export	parseSingboxOutbounds	一致（Go 等价）	backend/internal/sub/singbox.go:24 parseSingBox	返回 nodes/skipped 同形	sub 测试	行为测试	
+singbox-in.mjs	11	json	JSON.parse 失败返回空	差异（main 返回错误）	backend/internal/sub/singbox.go:29-31	462 坏 JSON 返回空集；main 返回「不是合法的 JSON」	代码对照	代码对照	
+singbox-in.mjs	15	array	outbounds 缺失 → []	差异（main 认不出）	backend/internal/sub/singbox.go:36-40	462 缺 outbounds 当空；main 两者都缺才 ErrUnrecognized	singbox 测试	代码对照	
+singbox-in.mjs	16	loop	遍历 outbounds	一致	backend/internal/sub/singbox.go:55-59	顺序遍历、先到先收	sub 测试	行为测试	
+singbox-in.mjs	17	guard	非对象跳过	一致	backend/internal/sub/singbox.go:56-58	非 map 直接 continue	sub 测试	行为测试	
+singbox-in.mjs	18	guard	selector/urltest/direct/block/dns 跳过	一致（main 多 loadbalance）	backend/internal/sub/singbox.go:19-21	内置出站静默忽略	sub 测试	行为测试	
+singbox-in.mjs	19	skipped	未知类型进 skipped	一致	backend/internal/sub/singbox.go:62-65	记 name/type，原因 unsupported-type	sub 测试	行为测试	
+singbox-in.mjs	23	destructure	取 type/tag/server/server_port + fields	一致	backend/internal/sub/singbox.go:66-95	其余键整体进 fields	sub 测试	行为测试	
+singbox-in.mjs	25	createNode	createNode(source singbox)	一致	backend/internal/sub/singbox.go:96-98	newNode + OriginalTag=Tag	sub 测试	行为测试	
+singbox-in.mjs	28	skipped	非法节点进 skipped	一致	backend/internal/sub/singbox.go:70-73	缺地址/端口越界记 invalid	sub 测试	行为测试	
+singbox-in.mjs	31	array	endpoints 缺失 → []	一致	backend/internal/sub/singbox.go:110-113	endpoints 非数组直接返回	端点测试	行为测试	
+singbox-in.mjs	32	loop	遍历 endpoints	一致	backend/internal/sub/singbox.go:114-117	逐个处理	端点测试	行为测试	
+singbox-in.mjs	33	guard	只采 wireguard endpoint	一致	backend/internal/sub/singbox.go:116-118	type 不是 wireguard 跳过	端点测试	行为测试	
+singbox-in.mjs	34	peer	取第一个 peer	一致	backend/internal/sub/singbox.go:119-125	peers[0]，没有则空	端点测试	行为测试	
+singbox-in.mjs	37	fields	wireguard 节点字段	一致（本轮补齐）	backend/internal/sub/singbox.go:126-139	server/port 取 peer；private_key/peer_public_key/local_address/pre_shared_key 同名	端点测试	行为测试	
+singbox-in.mjs	47	skipped	非法 endpoint 进 skipped	一致	backend/internal/sub/singbox.go:127-130	缺地址/端口记 invalid	端点测试	行为测试	
+singbox-in.mjs	50	return	返回 {nodes, skipped}	一致	backend/internal/sub/singbox.go:104-108	Result 同形	端点测试	行为测试
