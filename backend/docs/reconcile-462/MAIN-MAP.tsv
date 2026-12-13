@@ -31,89 +31,89 @@ anytls.test.mjs	87	emitOutbound({...node, tag:'anytls-out'})		未定位
 anytls.test.mjs	88	assert out.type === 'anytls'		未定位
 anytls.test.mjs	93	assert out.tls.enabled		未定位
 anytls.test.mjs	94	assert out.tls.server_name		未定位
-chain-proxy.mjs	12	parseSubscription		未定位
-chain-proxy.mjs	13	parseHttpProxyLink		未定位
-chain-proxy.mjs	14	emitUserGroups,builtinTags		未定位
-chain-proxy.mjs	16	CHAIN_SUBSCRIPTION_ID		未定位
-chain-proxy.mjs	17	CHAIN_SOURCE_LABEL		未定位
-chain-proxy.mjs	18	ID_RE		未定位
-chain-proxy.mjs	19	isPlainObject		未定位
-chain-proxy.mjs	25	HOST_RE		未定位
-chain-proxy.mjs	26	PORT_RE		未定位
-chain-proxy.mjs	27	residentialToShareLink		未定位
-chain-proxy.mjs	28	residentialToShareLink 排除		未定位
-chain-proxy.mjs	30	at = lastIndexOf('@')	backend/internal/contentfilter/rules.go:193	已定位
-chain-proxy.mjs	31	at > 0	backend/internal/contentfilter/rules.go:193	已定位
-chain-proxy.mjs	34	colon 校验		未定位
-chain-proxy.mjs	37	格式校验		未定位
-chain-proxy.mjs	38	返回 http 链接		未定位
-chain-proxy.mjs	40	parts	backend/cmd/openbox-backend/main.go:463	已定位
-chain-proxy.mjs	41	两段 host:port		未定位
-chain-proxy.mjs	42	四段以上		未定位
-chain-proxy.mjs	45	residentialToShareLink		未定位
-chain-proxy.mjs	48	parseChainNode		未定位
-chain-proxy.mjs	49	text	backend/internal/contentfilter/analyze.go:163	已定位
-chain-proxy.mjs	50	空内容		未定位
-chain-proxy.mjs	52	httpText		未定位
-chain-proxy.mjs	53	http(s) 分支		未定位
-chain-proxy.mjs	55	parseHttpProxyLink 异常		未定位
-chain-proxy.mjs	56	http 解析结果		未定位
-chain-proxy.mjs	58	parsed	backend/internal/mihomo/dnsconfig.go:482	已定位
-chain-proxy.mjs	61	parseSubscription 异常		未定位
-chain-proxy.mjs	64	过滤 wireguard		未定位
-chain-proxy.mjs	65	无可用节点		未定位
-chain-proxy.mjs	69	nodes.length > 1	backend/internal/backup/backup.go:179	已定位
-chain-proxy.mjs	70	parseChainNode 成功		未定位
-chain-proxy.mjs	74	validateChainProxies		未定位
-chain-proxy.mjs	75	非数组		未定位
-chain-proxy.mjs	76	超过 64 条		未定位
-chain-proxy.mjs	79	entries 循环	backend/internal/dnsdecide/inline.go:42	已定位
-chain-proxy.mjs	80	非对象		未定位
-chain-proxy.mjs	81	id 非法	backend/internal/contentfilter/document.go:113	已定位
-chain-proxy.mjs	82	id 重复	backend/internal/contentfilter/document.go:113	已定位
-chain-proxy.mjs	84	enabled 类型	backend/internal/nodegroups/service.go:244	已定位
-chain-proxy.mjs	85	name 校验	backend/internal/clientapp/app_public.go:176	已定位
-chain-proxy.mjs	87	name 重复	backend/internal/clientapp/app_public.go:176	已定位
-chain-proxy.mjs	89	upstream 必填	backend/internal/system/dnstakeover.go:180	已定位
-chain-proxy.mjs	90	上游指向自己		未定位
-chain-proxy.mjs	91	link 校验		未定位
-chain-proxy.mjs	93	节点内容解析失败		未定位
-chain-proxy.mjs	95	validateChainProxies 通过		未定位
-chain-proxy.mjs	99	normalizeChainProxies		未定位
-chain-proxy.mjs	100	parsed	backend/internal/mihomo/dnsconfig.go:482	已定位
-chain-proxy.mjs	101	out	backend/cmd/openbox-backend/main.go:597	已定位
-chain-proxy.mjs	102	parsed.node	backend/internal/mihomo/dnsconfig.go:482	已定位
-chain-proxy.mjs	107	chainNodes	backend/internal/kernelgen/kernelgen.go:682	已定位
-chain-proxy.mjs	108	out	backend/cmd/openbox-backend/main.go:597	已定位
-chain-proxy.mjs	109	chainProxies 循环		未定位
-chain-proxy.mjs	110	停用 / 非对象		未定位
-chain-proxy.mjs	113	name / upstream 为空	backend/internal/clientapp/app_public.go:176	已定位
-chain-proxy.mjs	114	parseChainNode		未定位
-chain-proxy.mjs	116	out.push	backend/cmd/openbox-backend/main.go:597	已定位
-chain-proxy.mjs	127	resolveChainNodes		未定位
-chain-proxy.mjs	128	candidates	backend/internal/clientbuild/build.go:300	已定位
-chain-proxy.mjs	129	skipped	backend/internal/contentfilter/defaults.go:43	已定位
-chain-proxy.mjs	130	drop	backend/internal/contentfilter/store_row.go:62	已定位
-chain-proxy.mjs	131	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-chain-proxy.mjs	132	baseTags		未定位
-chain-proxy.mjs	133	重名过滤		未定位
-chain-proxy.mjs	137	maxRounds		未定位
-chain-proxy.mjs	138	轮次循环		未定位
-chain-proxy.mjs	139	all	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-chain-proxy.mjs	140	emitUserGroups		未定位
-chain-proxy.mjs	141	edges		未定位
-chain-proxy.mjs	142	节点组边		未定位
-chain-proxy.mjs	143	链式节点边		未定位
-chain-proxy.mjs	144	nodeTags	backend/internal/nodegroups/service.go:421	已定位
-chain-proxy.mjs	145	groupTags		未定位
-chain-proxy.mjs	146	reaches		未定位
-chain-proxy.mjs	155	bad	backend/internal/backup/import.go:65	已定位
-chain-proxy.mjs	156	okUpstream		未定位
-chain-proxy.mjs	157	上游不合法		未定位
-chain-proxy.mjs	158	成环		未定位
-chain-proxy.mjs	161	bad 为空	backend/internal/backup/import.go:65	已定位
-chain-proxy.mjs	162	candidates.filter	backend/internal/clientbuild/build.go:300	已定位
-chain-proxy.mjs	164	resolveChainNodes 返回		未定位
+chain-proxy.mjs	12	parseSubscription	Node 侧未移植	未核对
+chain-proxy.mjs	13	parseHttpProxyLink	Node 侧未移植	未核对
+chain-proxy.mjs	14	emitUserGroups,builtinTags	Node 侧未移植	未核对
+chain-proxy.mjs	16	CHAIN_SUBSCRIPTION_ID	core/internal/config/build.go:157；clientbuild ChainSubscriptionID	一致
+chain-proxy.mjs	17	CHAIN_SOURCE_LABEL	Node 侧未移植	未核对
+chain-proxy.mjs	18	ID_RE	Node 侧未移植	未核对
+chain-proxy.mjs	19	isPlainObject	Node 侧未移植	未核对
+chain-proxy.mjs	25	HOST_RE	Node 侧未移植	未核对
+chain-proxy.mjs	26	PORT_RE	Node 侧未移植	未核对
+chain-proxy.mjs	27	residentialToShareLink	Node 侧未移植	未核对
+chain-proxy.mjs	28	residentialToShareLink 排除	Node 侧未移植	未核对
+chain-proxy.mjs	30	at = lastIndexOf('@')	Node 侧未移植	未核对
+chain-proxy.mjs	31	at > 0	Node 侧未移植	未核对
+chain-proxy.mjs	34	colon 校验	Node 侧未移植	未核对
+chain-proxy.mjs	37	格式校验	Node 侧未移植	未核对
+chain-proxy.mjs	38	返回 http 链接	Node 侧未移植	未核对
+chain-proxy.mjs	40	parts	Node 侧未移植	未核对
+chain-proxy.mjs	41	两段 host:port	Node 侧未移植	未核对
+chain-proxy.mjs	42	四段以上	Node 侧未移植	未核对
+chain-proxy.mjs	45	residentialToShareLink	Node 侧未移植	未核对
+chain-proxy.mjs	48	parseChainNode	Node 侧未移植	未核对
+chain-proxy.mjs	49	text	Node 侧未移植	未核对
+chain-proxy.mjs	50	空内容	Node 侧未移植	未核对
+chain-proxy.mjs	52	httpText	Node 侧未移植	未核对
+chain-proxy.mjs	53	http(s) 分支	Node 侧未移植	未核对
+chain-proxy.mjs	55	parseHttpProxyLink 异常	Node 侧未移植	未核对
+chain-proxy.mjs	56	http 解析结果	Node 侧未移植	未核对
+chain-proxy.mjs	58	parsed	Node 侧未移植	未核对
+chain-proxy.mjs	61	parseSubscription 异常	Node 侧未移植	未核对
+chain-proxy.mjs	64	过滤 wireguard	Node 侧未移植	未核对
+chain-proxy.mjs	65	无可用节点	Node 侧未移植	未核对
+chain-proxy.mjs	69	nodes.length > 1	Node 侧未移植	未核对
+chain-proxy.mjs	70	parseChainNode 成功	Node 侧未移植	未核对
+chain-proxy.mjs	74	validateChainProxies	Node 侧未移植	未核对
+chain-proxy.mjs	75	非数组	Node 侧未移植	未核对
+chain-proxy.mjs	76	超过 64 条	Node 侧未移植	未核对
+chain-proxy.mjs	79	entries 循环	Node 侧未移植	未核对
+chain-proxy.mjs	80	非对象	Node 侧未移植	未核对
+chain-proxy.mjs	81	id 非法	Node 侧未移植	未核对
+chain-proxy.mjs	82	id 重复	Node 侧未移植	未核对
+chain-proxy.mjs	84	enabled 类型	Node 侧未移植	未核对
+chain-proxy.mjs	85	name 校验	Node 侧未移植	未核对
+chain-proxy.mjs	87	name 重复	Node 侧未移植	未核对
+chain-proxy.mjs	89	upstream 必填	Node 侧未移植	未核对
+chain-proxy.mjs	90	上游指向自己	Node 侧未移植	未核对
+chain-proxy.mjs	91	link 校验	Node 侧未移植	未核对
+chain-proxy.mjs	93	节点内容解析失败	Node 侧未移植	未核对
+chain-proxy.mjs	95	validateChainProxies 通过	Node 侧未移植	未核对
+chain-proxy.mjs	99	normalizeChainProxies	Node 侧未移植	未核对
+chain-proxy.mjs	100	parsed	Node 侧未移植	未核对
+chain-proxy.mjs	101	out	Node 侧未移植	未核对
+chain-proxy.mjs	102	parsed.node	Node 侧未移植	未核对
+chain-proxy.mjs	107	chainNodes	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	108	out	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	109	chainProxies 循环	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	110	停用 / 非对象	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	113	name / upstream 为空	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	114	parseChainNode	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	116	out.push	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
+chain-proxy.mjs	127	resolveChainNodes	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	128	candidates	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	129	skipped	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	130	drop	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	131	builtin	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	132	baseTags	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	133	重名过滤	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	137	maxRounds	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	138	轮次循环	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	139	all	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	140	emitUserGroups	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	141	edges	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	142	节点组边	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	143	链式节点边	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	144	nodeTags	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	145	groupTags	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	146	reaches	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	155	bad	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	156	okUpstream	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	157	上游不合法	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	158	成环	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	161	bad 为空	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	162	candidates.filter	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	164	resolveChainNodes 返回	core/internal/config/chain.go:13-122	一致
 chain-proxy.test.mjs	1	assert		未定位
 chain-proxy.test.mjs	2	test		未定位
 chain-proxy.test.mjs	3	chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies	backend/internal/kernelgen/kernelgen.go:682	已定位

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -34,89 +34,89 @@
 | 30 | `anytls.test.mjs:88` | branch | assert out.type === 'anytls' — 出站类型保持 anytls |  |  | 未核对 |  |  |  |
 | 31 | `anytls.test.mjs:93` | branch | assert out.tls.enabled — 出站必须带 tls 且启用 |  |  | 未核对 |  |  |  |
 | 32 | `anytls.test.mjs:94` | branch | assert out.tls.server_name — 出站 tls.server_name 保持 sni |  |  | 未核对 |  |  |  |
-| 33 | `chain-proxy.mjs:12` | import | parseSubscription — 从 ./subscription.mjs 导入订阅 / 节点内容解析 |  |  | 未核对 |  |  |  |
-| 34 | `chain-proxy.mjs:13` | import | parseHttpProxyLink — 从 ./sharelink.mjs 导入 HTTP 代理链接解析 |  |  | 未核对 |  |  |  |
-| 35 | `chain-proxy.mjs:14` | import | emitUserGroups,builtinTags — 从 ./user-groups.mjs 导入节点组生成与内置 tag 提取(用于环检测) |  |  | 未核对 |  |  |  |
-| 36 | `chain-proxy.mjs:16` | export | CHAIN_SUBSCRIPTION_ID — 导出 'chain-proxy':链式节点归属的订阅 id |  |  | 未核对 |  |  |  |
-| 37 | `chain-proxy.mjs:17` | export | CHAIN_SOURCE_LABEL — 导出 '链式代理':来源标签 |  |  | 未核对 |  |  |  |
-| 38 | `chain-proxy.mjs:18` | constant | ID_RE — id 校验正则 /^[A-Za-z0-9_-]{1,40}$/ |  |  | 未核对 |  |  |  |
-| 39 | `chain-proxy.mjs:19` | function | isPlainObject — 非 null、非数组的对象判断 |  |  | 未核对 |  |  |  |
-| 40 | `chain-proxy.mjs:25` | constant | HOST_RE — 主机名正则(域名或 [IPv6]) |  |  | 未核对 |  |  |  |
-| 41 | `chain-proxy.mjs:26` | constant | PORT_RE — 端口正则 1-5 位数字 |  |  | 未核对 |  |  |  |
-| 42 | `chain-proxy.mjs:27` | export | residentialToShareLink — 导出函数:住宅代理纯文本账号 → http:// 形式链接,不是这种写法返回空串 |  |  | 未核对 |  |  |  |
-| 43 | `chain-proxy.mjs:28` | default | residentialToShareLink 排除 — 含空白或 '://' 的一律不改写 |  |  | 未核对 |  |  |  |
-| 44 | `chain-proxy.mjs:30` | branch | at = lastIndexOf('@') — 有 '@' 走 user:pass@host:port 形态 |  |  | 未核对 |  |  |  |
-| 45 | `chain-proxy.mjs:31` | branch | at > 0 — 拆凭据与 host:port |  |  | 未核对 |  |  |  |
-| 46 | `chain-proxy.mjs:34` | default | colon 校验 — host:port 里找不到冒号返回空串 |  |  | 未核对 |  |  |  |
-| 47 | `chain-proxy.mjs:37` | default | 格式校验 — host / port / 凭据分隔符不合法返回空串 |  |  | 未核对 |  |  |  |
-| 48 | `chain-proxy.mjs:38` | default | 返回 http 链接 — 用户名与密码各 encodeURIComponent,密码里的冒号保留 |  |  | 未核对 |  |  |  |
-| 49 | `chain-proxy.mjs:40` | constant | parts — 按冒号切分 host:port:user:pass 形态 |  |  | 未核对 |  |  |  |
-| 50 | `chain-proxy.mjs:41` | branch | 两段 host:port — 无凭据 → http://host:port |  |  | 未核对 |  |  |  |
-| 51 | `chain-proxy.mjs:42` | branch | 四段以上 — host:port:user:pass(密码可含冒号) |  |  | 未核对 |  |  |  |
-| 52 | `chain-proxy.mjs:45` | default | residentialToShareLink — 都不匹配返回空串 |  |  | 未核对 |  |  |  |
-| 53 | `chain-proxy.mjs:48` | export | parseChainNode — 导出函数:一条链式节点内容 → { node } 或 { error }(只允许一个节点) |  |  | 未核对 |  |  |  |
-| 54 | `chain-proxy.mjs:49` | constant | text — 输入去空白 |  |  | 未核对 |  |  |  |
-| 55 | `chain-proxy.mjs:50` | default | 空内容 — 返回 error '节点内容不能为空' |  |  | 未核对 |  |  |  |
-| 56 | `chain-proxy.mjs:52` | default | httpText — 优先用住宅代理改写结果,否则原文本 |  |  | 未核对 |  |  |  |
-| 57 | `chain-proxy.mjs:53` | branch | http(s) 分支 — 是 http(s) 链接且无空白时按 HTTP 代理解析 |  |  | 未核对 |  |  |  |
-| 58 | `chain-proxy.mjs:55` | branch | parseHttpProxyLink 异常 — catch 后返回解析失败原因 |  |  | 未核对 |  |  |  |
-| 59 | `chain-proxy.mjs:56` | default | http 解析结果 — 有节点返回 { node },否则返回格式错误文案 |  |  | 未核对 |  |  |  |
-| 60 | `chain-proxy.mjs:58` | constant | parsed — parseSubscription(text) 的结果 |  |  | 未核对 |  |  |  |
-| 61 | `chain-proxy.mjs:61` | branch | parseSubscription 异常 — catch 返回解析失败原因 |  |  | 未核对 |  |  |  |
-| 62 | `chain-proxy.mjs:64` | branch | 过滤 wireguard — wireguard 是 endpoint 不是出站,剔除 |  |  | 未核对 |  |  |  |
-| 63 | `chain-proxy.mjs:65` | branch | 无可用节点 — 返回错误并附跳过原因与支持的格式说明 |  |  | 未核对 |  |  |  |
-| 64 | `chain-proxy.mjs:69` | branch | nodes.length > 1 — 多于一个节点报错(一条链式代理只能一个节点) |  |  | 未核对 |  |  |  |
-| 65 | `chain-proxy.mjs:70` | default | parseChainNode 成功 — 返回 { node: nodes[0] } |  |  | 未核对 |  |  |  |
-| 66 | `chain-proxy.mjs:74` | export | validateChainProxies — 导出函数:chainProxies 形状校验,合法返回空串 |  |  | 未核对 |  |  |  |
-| 67 | `chain-proxy.mjs:75` | branch | 非数组 — 返回 'chainProxies must be an array' |  |  | 未核对 |  |  |  |
-| 68 | `chain-proxy.mjs:76` | branch | 超过 64 条 — 返回条数上限错误 |  |  | 未核对 |  |  |  |
-| 69 | `chain-proxy.mjs:79` | branch | entries 循环 — 逐条校验 |  |  | 未核对 |  |  |  |
-| 70 | `chain-proxy.mjs:80` | branch | 非对象 — 返回 entries must be objects |  |  | 未核对 |  |  |  |
-| 71 | `chain-proxy.mjs:81` | branch | id 非法 — 不符合 ID_RE 报错 |  |  | 未核对 |  |  |  |
-| 72 | `chain-proxy.mjs:82` | branch | id 重复 — 报重复 id |  |  | 未核对 |  |  |  |
-| 73 | `chain-proxy.mjs:84` | branch | enabled 类型 — 存在时必须布尔 |  |  | 未核对 |  |  |  |
-| 74 | `chain-proxy.mjs:85` | branch | name 校验 — 非空字符串且 ≤64 字 |  |  | 未核对 |  |  |  |
-| 75 | `chain-proxy.mjs:87` | branch | name 重复 — 报名称重复 |  |  | 未核对 |  |  |  |
-| 76 | `chain-proxy.mjs:89` | branch | upstream 必填 — 必须是非空字符串 |  |  | 未核对 |  |  |  |
-| 77 | `chain-proxy.mjs:90` | branch | 上游指向自己 — 报错 |  |  | 未核对 |  |  |  |
-| 78 | `chain-proxy.mjs:91` | branch | link 校验 — 必须是字符串且 ≤16384 |  |  | 未核对 |  |  |  |
-| 79 | `chain-proxy.mjs:93` | branch | 节点内容解析失败 — parseChainNode 有 error 时把原因拼进文案 |  |  | 未核对 |  |  |  |
-| 80 | `chain-proxy.mjs:95` | default | validateChainProxies 通过 — 返回空串 |  |  | 未核对 |  |  |  |
-| 81 | `chain-proxy.mjs:99` | export | normalizeChainProxies — 导出函数:存库前整理(去空白、补 enabled、按 link 重算摘要) |  |  | 未核对 |  |  |  |
-| 82 | `chain-proxy.mjs:100` | branch | parsed — 按 link 重新解析,不信客户端传来的 node |  |  | 未核对 |  |  |  |
-| 83 | `chain-proxy.mjs:101` | constant | out — id / enabled(缺省 true)/ name / link / upstream 去空白 |  |  | 未核对 |  |  |  |
-| 84 | `chain-proxy.mjs:102` | branch | parsed.node — 解析成功才写 node 摘要 { type, server, port } |  |  | 未核对 |  |  |  |
-| 85 | `chain-proxy.mjs:107` | export | chainNodes — 导出函数:启用着、解析得出的链式节点(未核对上游与环),tag 用用户起的名字 |  |  | 未核对 |  |  |  |
-| 86 | `chain-proxy.mjs:108` | constant | out — 结果列表 |  |  | 未核对 |  |  |  |
-| 87 | `chain-proxy.mjs:109` | branch | chainProxies 循环 — 非数组按空数组 |  |  | 未核对 |  |  |  |
-| 88 | `chain-proxy.mjs:110` | branch | 停用 / 非对象 — 跳过 |  |  | 未核对 |  |  |  |
-| 89 | `chain-proxy.mjs:113` | branch | name / upstream 为空 — 跳过 |  |  | 未核对 |  |  |  |
-| 90 | `chain-proxy.mjs:114` | branch | parseChainNode — 解析失败跳过 |  |  | 未核对 |  |  |  |
-| 91 | `chain-proxy.mjs:116` | command | out.push — 带 tag / originalTag / chain / chainId / detour / subscriptionId 的节点 |  |  | 未核对 |  |  |  |
-| 92 | `chain-proxy.mjs:127` | export | resolveChainNodes — 导出函数:进内核前核对(detour 悬空 → 去掉,成环 → 去掉),循环到稳定为止 |  |  | 未核对 |  |  |  |
-| 93 | `chain-proxy.mjs:128` | constant | candidates — 初始候选 = chainNodes({ chainProxies }) |  |  | 未核对 |  |  |  |
-| 94 | `chain-proxy.mjs:129` | constant | skipped — 被剔除的条目及原因 |  |  | 未核对 |  |  |  |
-| 95 | `chain-proxy.mjs:130` | function | drop — 记录 { id, name, reason, upstream } |  |  | 未核对 |  |  |  |
-| 96 | `chain-proxy.mjs:131` | function | builtin — builtinTags(userGroups):内置直连 / 拒绝 tag |  |  | 未核对 |  |  |  |
-| 97 | `chain-proxy.mjs:132` | constant | baseTags — 已被占用的 tag:节点、节点组、内置直连拒绝、reservedTags |  |  | 未核对 |  |  |  |
-| 98 | `chain-proxy.mjs:133` | branch | 重名过滤 — 与 baseTags 重名的链式节点剔除(reason 'duplicate') |  |  | 未核对 |  |  |  |
-| 99 | `chain-proxy.mjs:137` | constant | maxRounds — 循环上界在开始前定死(candidates.length + 1),避免名单变短导致漏剔 |  |  | 未核对 |  |  |  |
-| 100 | `chain-proxy.mjs:138` | branch | 轮次循环 — 每轮至少剔掉一个坏条目 |  |  | 未核对 |  |  |  |
-| 101 | `chain-proxy.mjs:139` | constant | all — 普通节点 + 当前候选链式节点 |  |  | 未核对 |  |  |  |
-| 102 | `chain-proxy.mjs:140` | function | emitUserGroups — 用全部节点生成节点组,拿组内引用关系图 |  |  | 未核对 |  |  |  |
-| 103 | `chain-proxy.mjs:141` | constant | edges — tag → 引用列表 的边表 |  |  | 未核对 |  |  |  |
-| 104 | `chain-proxy.mjs:142` | branch | 节点组边 — 组出站的 outbounds 记为边 |  |  | 未核对 |  |  |  |
-| 105 | `chain-proxy.mjs:143` | branch | 链式节点边 — 链式节点 detour 记为边 |  |  | 未核对 |  |  |  |
-| 106 | `chain-proxy.mjs:144` | branch | nodeTags — 可选作上游的节点 tag(排除 wireguard) |  |  | 未核对 |  |  |  |
-| 107 | `chain-proxy.mjs:145` | branch | groupTags — 可选作上游的节点组 tag |  |  | 未核对 |  |  |  |
-| 108 | `chain-proxy.mjs:146` | function | reaches — 深度优先判断 from 是否能走到 target(带 seen 防环) |  |  | 未核对 |  |  |  |
-| 109 | `chain-proxy.mjs:155` | function | bad — 本轮找出的第一个坏条目 |  |  | 未核对 |  |  |  |
-| 110 | `chain-proxy.mjs:156` | branch | okUpstream — 上游不能是自己 / 内置直连 / 内置拒绝,且必须是存在的节点或节点组 |  |  | 未核对 |  |  |  |
-| 111 | `chain-proxy.mjs:157` | branch | 上游不合法 — 剔除并记 reason 'upstream' |  |  | 未核对 |  |  |  |
-| 112 | `chain-proxy.mjs:158` | branch | 成环 — 剔除并记 reason 'cycle' |  |  | 未核对 |  |  |  |
-| 113 | `chain-proxy.mjs:161` | branch | bad 为空 — 本轮没有坏条目,结束循环 |  |  | 未核对 |  |  |  |
-| 114 | `chain-proxy.mjs:162` | command | candidates.filter — 去掉本轮坏条目继续 |  |  | 未核对 |  |  |  |
-| 115 | `chain-proxy.mjs:164` | default | resolveChainNodes 返回 — { nodes: candidates, skipped } |  |  | 未核对 |  |  |  |
+| 33 | `chain-proxy.mjs:12` | import | parseSubscription — 从 ./subscription.mjs 导入订阅 / 节点内容解析 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 34 | `chain-proxy.mjs:13` | import | parseHttpProxyLink — 从 ./sharelink.mjs 导入 HTTP 代理链接解析 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 35 | `chain-proxy.mjs:14` | import | emitUserGroups,builtinTags — 从 ./user-groups.mjs 导入节点组生成与内置 tag 提取(用于环检测) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 36 | `chain-proxy.mjs:16` | export | CHAIN_SUBSCRIPTION_ID — 导出 'chain-proxy':链式节点归属的订阅 id | core/internal/config/build.go:157；clientbuild ChainSubscriptionID | chain-proxy 伪订阅 id | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 37 | `chain-proxy.mjs:17` | export | CHAIN_SOURCE_LABEL — 导出 '链式代理':来源标签 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 38 | `chain-proxy.mjs:18` | constant | ID_RE — id 校验正则 /^[A-Za-z0-9_-]{1,40}$/ | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 39 | `chain-proxy.mjs:19` | function | isPlainObject — 非 null、非数组的对象判断 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 40 | `chain-proxy.mjs:25` | constant | HOST_RE — 主机名正则(域名或 [IPv6]) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 41 | `chain-proxy.mjs:26` | constant | PORT_RE — 端口正则 1-5 位数字 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 42 | `chain-proxy.mjs:27` | export | residentialToShareLink — 导出函数:住宅代理纯文本账号 → http:// 形式链接,不是这种写法返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 43 | `chain-proxy.mjs:28` | default | residentialToShareLink 排除 — 含空白或 '://' 的一律不改写 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 44 | `chain-proxy.mjs:30` | branch | at = lastIndexOf('@') — 有 '@' 走 user:pass@host:port 形态 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 45 | `chain-proxy.mjs:31` | branch | at > 0 — 拆凭据与 host:port | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 46 | `chain-proxy.mjs:34` | default | colon 校验 — host:port 里找不到冒号返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 47 | `chain-proxy.mjs:37` | default | 格式校验 — host / port / 凭据分隔符不合法返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 48 | `chain-proxy.mjs:38` | default | 返回 http 链接 — 用户名与密码各 encodeURIComponent,密码里的冒号保留 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 49 | `chain-proxy.mjs:40` | constant | parts — 按冒号切分 host:port:user:pass 形态 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 50 | `chain-proxy.mjs:41` | branch | 两段 host:port — 无凭据 → http://host:port | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 51 | `chain-proxy.mjs:42` | branch | 四段以上 — host:port:user:pass(密码可含冒号) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 52 | `chain-proxy.mjs:45` | default | residentialToShareLink — 都不匹配返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 53 | `chain-proxy.mjs:48` | export | parseChainNode — 导出函数:一条链式节点内容 → { node } 或 { error }(只允许一个节点) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 54 | `chain-proxy.mjs:49` | constant | text — 输入去空白 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 55 | `chain-proxy.mjs:50` | default | 空内容 — 返回 error '节点内容不能为空' | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 56 | `chain-proxy.mjs:52` | default | httpText — 优先用住宅代理改写结果,否则原文本 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 57 | `chain-proxy.mjs:53` | branch | http(s) 分支 — 是 http(s) 链接且无空白时按 HTTP 代理解析 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 58 | `chain-proxy.mjs:55` | branch | parseHttpProxyLink 异常 — catch 后返回解析失败原因 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 59 | `chain-proxy.mjs:56` | default | http 解析结果 — 有节点返回 { node },否则返回格式错误文案 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 60 | `chain-proxy.mjs:58` | constant | parsed — parseSubscription(text) 的结果 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 61 | `chain-proxy.mjs:61` | branch | parseSubscription 异常 — catch 返回解析失败原因 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 62 | `chain-proxy.mjs:64` | branch | 过滤 wireguard — wireguard 是 endpoint 不是出站,剔除 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 63 | `chain-proxy.mjs:65` | branch | 无可用节点 — 返回错误并附跳过原因与支持的格式说明 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 64 | `chain-proxy.mjs:69` | branch | nodes.length > 1 — 多于一个节点报错(一条链式代理只能一个节点) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 65 | `chain-proxy.mjs:70` | default | parseChainNode 成功 — 返回 { node: nodes[0] } | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 66 | `chain-proxy.mjs:74` | export | validateChainProxies — 导出函数:chainProxies 形状校验,合法返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 67 | `chain-proxy.mjs:75` | branch | 非数组 — 返回 'chainProxies must be an array' | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 68 | `chain-proxy.mjs:76` | branch | 超过 64 条 — 返回条数上限错误 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 69 | `chain-proxy.mjs:79` | branch | entries 循环 — 逐条校验 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 70 | `chain-proxy.mjs:80` | branch | 非对象 — 返回 entries must be objects | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 71 | `chain-proxy.mjs:81` | branch | id 非法 — 不符合 ID_RE 报错 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 72 | `chain-proxy.mjs:82` | branch | id 重复 — 报重复 id | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 73 | `chain-proxy.mjs:84` | branch | enabled 类型 — 存在时必须布尔 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 74 | `chain-proxy.mjs:85` | branch | name 校验 — 非空字符串且 ≤64 字 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 75 | `chain-proxy.mjs:87` | branch | name 重复 — 报名称重复 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 76 | `chain-proxy.mjs:89` | branch | upstream 必填 — 必须是非空字符串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 77 | `chain-proxy.mjs:90` | branch | 上游指向自己 — 报错 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 78 | `chain-proxy.mjs:91` | branch | link 校验 — 必须是字符串且 ≤16384 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 79 | `chain-proxy.mjs:93` | branch | 节点内容解析失败 — parseChainNode 有 error 时把原因拼进文案 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 80 | `chain-proxy.mjs:95` | default | validateChainProxies 通过 — 返回空串 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 81 | `chain-proxy.mjs:99` | export | normalizeChainProxies — 导出函数:存库前整理(去空白、补 enabled、按 link 重算摘要) | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 82 | `chain-proxy.mjs:100` | branch | parsed — 按 link 重新解析,不信客户端传来的 node | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 83 | `chain-proxy.mjs:101` | constant | out — id / enabled(缺省 true)/ name / link / upstream 去空白 | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 84 | `chain-proxy.mjs:102` | branch | parsed.node — 解析成功才写 node 摘要 { type, server, port } | Node 侧未移植 | parse/validate/normalize 仍由 Node 承担 | 未核对 | chain 对照 | 读代码 |  |
+| 85 | `chain-proxy.mjs:107` | export | chainNodes — 导出函数:启用着、解析得出的链式节点(未核对上游与环),tag 用用户起的名字 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 86 | `chain-proxy.mjs:108` | constant | out — 结果列表 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 87 | `chain-proxy.mjs:109` | branch | chainProxies 循环 — 非数组按空数组 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 88 | `chain-proxy.mjs:110` | branch | 停用 / 非对象 — 跳过 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 89 | `chain-proxy.mjs:113` | branch | name / upstream 为空 — 跳过 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 90 | `chain-proxy.mjs:114` | branch | parseChainNode — 解析失败跳过 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 91 | `chain-proxy.mjs:116` | command | out.push — 带 tag / originalTag / chain / chainId / detour / subscriptionId 的节点 | backend/internal/singbox/gen.go:227；kernelgen.go:682 | chainNodes | 一致（Go 部署侧） | chain 对照 + 测试 | 行为测试 |  |
+| 92 | `chain-proxy.mjs:127` | export | resolveChainNodes — 导出函数:进内核前核对(detour 悬空 → 去掉,成环 → 去掉),循环到稳定为止 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 93 | `chain-proxy.mjs:128` | constant | candidates — 初始候选 = chainNodes({ chainProxies }) | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 94 | `chain-proxy.mjs:129` | constant | skipped — 被剔除的条目及原因 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 95 | `chain-proxy.mjs:130` | function | drop — 记录 { id, name, reason, upstream } | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 96 | `chain-proxy.mjs:131` | function | builtin — builtinTags(userGroups):内置直连 / 拒绝 tag | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 97 | `chain-proxy.mjs:132` | constant | baseTags — 已被占用的 tag:节点、节点组、内置直连拒绝、reservedTags | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 98 | `chain-proxy.mjs:133` | branch | 重名过滤 — 与 baseTags 重名的链式节点剔除(reason 'duplicate') | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 99 | `chain-proxy.mjs:137` | constant | maxRounds — 循环上界在开始前定死(candidates.length + 1),避免名单变短导致漏剔 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 100 | `chain-proxy.mjs:138` | branch | 轮次循环 — 每轮至少剔掉一个坏条目 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 101 | `chain-proxy.mjs:139` | constant | all — 普通节点 + 当前候选链式节点 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 102 | `chain-proxy.mjs:140` | function | emitUserGroups — 用全部节点生成节点组,拿组内引用关系图 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 103 | `chain-proxy.mjs:141` | constant | edges — tag → 引用列表 的边表 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 104 | `chain-proxy.mjs:142` | branch | 节点组边 — 组出站的 outbounds 记为边 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 105 | `chain-proxy.mjs:143` | branch | 链式节点边 — 链式节点 detour 记为边 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 106 | `chain-proxy.mjs:144` | branch | nodeTags — 可选作上游的节点 tag(排除 wireguard) | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 107 | `chain-proxy.mjs:145` | branch | groupTags — 可选作上游的节点组 tag | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 108 | `chain-proxy.mjs:146` | function | reaches — 深度优先判断 from 是否能走到 target(带 seen 防环) | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 109 | `chain-proxy.mjs:155` | function | bad — 本轮找出的第一个坏条目 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 110 | `chain-proxy.mjs:156` | branch | okUpstream — 上游不能是自己 / 内置直连 / 内置拒绝,且必须是存在的节点或节点组 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 111 | `chain-proxy.mjs:157` | branch | 上游不合法 — 剔除并记 reason 'upstream' | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 112 | `chain-proxy.mjs:158` | branch | 成环 — 剔除并记 reason 'cycle' | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 113 | `chain-proxy.mjs:161` | branch | bad 为空 — 本轮没有坏条目,结束循环 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 114 | `chain-proxy.mjs:162` | command | candidates.filter — 去掉本轮坏条目继续 | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
+| 115 | `chain-proxy.mjs:164` | default | resolveChainNodes 返回 — { nodes: candidates, skipped } | core/internal/config/chain.go:13-122 | resolveChainNodes/环检测 | 一致 | chain 对照 + 测试 | 行为测试 |  |
 | 116 | `chain-proxy.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
 | 117 | `chain-proxy.test.mjs:2` | import | test — 从 node:test 导入 test |  |  | 未核对 |  |  |  |
 | 118 | `chain-proxy.test.mjs:3` | import | chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies — 从 ./chain-proxy.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
