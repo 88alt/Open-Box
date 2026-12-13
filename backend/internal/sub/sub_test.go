@@ -217,7 +217,7 @@ func TestSingBox(t *testing.T) {
 	if err != nil || len(res.Nodes) != 1 {
 		t.Fatalf("%+v err=%v", res, err)
 	}
-	if _, err := Parse([]byte(`{"foo":1}`)); err != ErrUnrecognized {
+	if _, err := Parse([]byte(`{"foo":1}`)); err != ErrNoNodes {
 		t.Fatalf("err=%v", err)
 	}
 }

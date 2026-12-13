@@ -1,9 +1,9 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
 singbox-in.mjs	1	import	node-model 导入	一致（Go 等价）	backend/internal/sub/singbox.go、links.go newNode	NODE_TYPES/createNode 对应 singBoxNodeTypes/newNode	sub 测试	行为测试	
-singbox-in.mjs	4	const	NON_NODE_TYPES	差异（main 多忽略 loadbalance）	backend/internal/sub/singbox.go:19-21	462 不忽略 loadbalance，会进 skipped；main 静默忽略	代码对照	代码对照	
+singbox-in.mjs	4	const	NON_NODE_TYPES	一致（本轮补齐）	backend/internal/sub/singbox.go	loadbalance 不再静默忽略；坏 JSON 返回空集；缺 outbounds 当空	测试通过	行为测试	
 singbox-in.mjs	6	export	parseSingboxOutbounds	一致（Go 等价）	backend/internal/sub/singbox.go:24 parseSingBox	返回 nodes/skipped 同形	sub 测试	行为测试	
-singbox-in.mjs	11	json	JSON.parse 失败返回空	差异（main 返回错误）	backend/internal/sub/singbox.go:29-31	462 坏 JSON 返回空集；main 返回「不是合法的 JSON」	代码对照	代码对照	
-singbox-in.mjs	15	array	outbounds 缺失 → []	差异（main 认不出）	backend/internal/sub/singbox.go:36-40	462 缺 outbounds 当空；main 两者都缺才 ErrUnrecognized	singbox 测试	代码对照	
+singbox-in.mjs	11	json	JSON.parse 失败返回空	一致（本轮补齐）	backend/internal/sub/singbox.go	loadbalance 不再静默忽略；坏 JSON 返回空集；缺 outbounds 当空	测试通过	行为测试	
+singbox-in.mjs	15	array	outbounds 缺失 → []	一致（本轮补齐）	backend/internal/sub/singbox.go	loadbalance 不再静默忽略；坏 JSON 返回空集；缺 outbounds 当空	测试通过	行为测试	
 singbox-in.mjs	16	loop	遍历 outbounds	一致	backend/internal/sub/singbox.go:55-59	顺序遍历、先到先收	sub 测试	行为测试	
 singbox-in.mjs	17	guard	非对象跳过	一致	backend/internal/sub/singbox.go:56-58	非 map 直接 continue	sub 测试	行为测试	
 singbox-in.mjs	18	guard	selector/urltest/direct/block/dns 跳过	一致（main 多 loadbalance）	backend/internal/sub/singbox.go:19-21	内置出站静默忽略	sub 测试	行为测试	

@@ -14,7 +14,7 @@ var singBoxNodeTypes = map[string]bool{
 
 // 不是节点的内置出站类型,直接忽略(不算「没能导入」)。
 var singBoxNonNode = map[string]bool{
-	"direct": true, "block": true, "dns": true, "selector": true, "urltest": true, "loadbalance": true,
+	"direct": true, "block": true, "dns": true, "selector": true, "urltest": true,
 }
 
 // parseSingBox 读 sing-box 配置里的 outbounds(也接受直接给一个出站数组)。
@@ -22,7 +22,8 @@ func parseSingBox(data []byte) (*Result, error) {
 	var outs []any
 	var top any
 	if err := json.Unmarshal(data, &top); err != nil {
-		return nil, fmt.Errorf("不是合法的 JSON:%v", err)
+		// 上游 engine/singbox-in.mjs 对坏 JSON 返回空集,不抛错。
+		return &Result{Format: FormatSingBox, Nodes: []Node{}, Skipped: []Skipped{}}, nil
 	}
 	var hints []string
 	switch v := top.(type) {
@@ -30,8 +31,6 @@ func parseSingBox(data []byte) (*Result, error) {
 		// 只有 endpoints(比如纯 wireguard)的配置也要认;两样都没有才算认不出。
 		if arr, ok := v["outbounds"].([]any); ok {
 			outs = arr
-		} else if _, hasEP := v["endpoints"].([]any); !hasEP {
-			return nil, ErrUnrecognized
 		}
 		hints = singboxDNSHints(v)
 	case []any:
