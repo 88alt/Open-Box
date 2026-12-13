@@ -110,6 +110,18 @@ func dueNow(rec Record, now time.Time, loc *time.Location) bool {
 	return now.Sub(last) >= time.Duration((float64(days)-0.5)*24*float64(time.Hour))
 }
 
+func isHourlyPlan(m map[string]any) bool {
+	mode, _ := m["mode"].(string)
+	return mode == "hours"
+}
+
+func locOrLocal(loc *time.Location) *time.Location {
+	if loc == nil {
+		return time.Local
+	}
+	return loc
+}
+
 func intField(m map[string]any, k string) (int, bool) {
 	switch v := m[k].(type) {
 	case float64:
@@ -143,11 +155,12 @@ type Scheduler struct {
 
 	mu    sync.Mutex
 	retry map[string]retryState // 只在内存里:重启后重新开始计
+	days  map[string]string     // 按天计划:订阅 id -> 今天已经试过的日期
 }
 
 // NewScheduler 用默认参数创建调度器。
 func NewScheduler(svc Refresher) *Scheduler {
-	return &Scheduler{Svc: svc, Now: time.Now, Tick: DefaultTick, StartDelay: DefaultStartDelay, Timeout: DefaultTimeout, retry: map[string]retryState{}}
+	return &Scheduler{Svc: svc, Now: time.Now, Tick: DefaultTick, StartDelay: DefaultStartDelay, Timeout: DefaultTimeout, retry: map[string]retryState{}, days: map[string]string{}}
 }
 
 var urlRe = regexp.MustCompile(`https?://[^\s"'<>]+`)
@@ -168,6 +181,10 @@ func (s *Scheduler) RunOnce(ctx context.Context) int {
 	if s.retry == nil {
 		s.retry = map[string]retryState{}
 	}
+	if s.days == nil {
+		s.days = map[string]string{}
+	}
+	today := now.In(locOrLocal(s.Loc)).Format("2006-01-02")
 	live := map[string]bool{}
 	for _, r := range recs {
 		live[r.ID] = true
@@ -187,6 +204,10 @@ func (s *Scheduler) RunOnce(ctx context.Context) int {
 		if !dueNow(rec, now, s.Loc) {
 			continue
 		}
+		hourly := isHourlyPlan(rec.AutoUpdate)
+		if !hourly && s.days[rec.ID] == today {
+			continue
+		}
 		s.mu.Lock()
 		rs := s.retry[rec.ID]
 		s.mu.Unlock()
@@ -198,6 +219,9 @@ func (s *Scheduler) RunOnce(ctx context.Context) int {
 		res, err := s.Svc.Refresh(tctx, rec.ID, nil)
 		cancel()
 		s.mu.Lock()
+		if !hourly {
+			s.days[rec.ID] = today
+		}
 		if err != nil {
 			rs.fails++
 			d := retryDelays[min(rs.fails, len(retryDelays))-1]
@@ -208,6 +232,9 @@ func (s *Scheduler) RunOnce(ctx context.Context) int {
 			continue
 		}
 		delete(s.retry, rec.ID)
+		if !hourly {
+			s.days[rec.ID] = today
+		}
 		s.mu.Unlock()
 		slog.Info("订阅已按计划更新", "id", rec.ID, "name", rec.Name, "nodes", res.NodeCount, "changed", res.Changed)
 	}

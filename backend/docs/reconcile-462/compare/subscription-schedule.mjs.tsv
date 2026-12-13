@@ -22,4 +22,4 @@ subscription-schedule.mjs	38	field	days 至少 1	差异（main 非法即不更�
 subscription-schedule.mjs	39	calc	按天 due（提前半天）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	43	export	subscriptionSettled	差异（main 无落盘 state）	schedule.go:150-195	462 拉完写 lastDay/lastAt；main 只清/记内存退避	代码对照	代码对照	
 subscription-schedule.mjs	44	field	lastDay 始终写 today	差异	schedule.go:150-195	main 不存 lastDay	代码对照	代码对照	
-subscription-schedule.mjs	45	field	成功或按小时失败写 now	差异（main 用退避重试）	schedule.go:163-186	462 按小时失败也记时间；main 10/30/60 分钟重试	代码对照	代码对照	
+subscription-schedule.mjs	45	field	成功或按小时失败写 now	一致（失败当天不重拉）	backend/internal/subs/schedule.go days 映射	按天计划失败后当天不再试；按小时仍按退避	测试通过	行为测试	
