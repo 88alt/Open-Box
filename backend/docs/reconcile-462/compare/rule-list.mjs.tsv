@@ -1,0 +1,54 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rule-list.mjs	11	export	RULE_LIST_PREFIX	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	13	export	listTagForUrl	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	14	branch	s	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	15	branch	空 URL	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	16	constant	h	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	17	branch	哈希循环	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	21	default	listTagForUrl 返回	一致	core/internal/routing/model.go:44-56	FNV-1a list- tag	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	24	export	isRuleListTag	一致	core/internal/routing/outbound.go:136	list- 前缀	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	31	export	RULE_LIST_IP_SUFFIX	一致	core/internal/routing/rulesets.go:9-12	-ip 后缀	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	32	export	ruleListIpTag	一致	core/internal/routing/rulesets.go:9-12	-ip 后缀	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	34	constant	DOMAIN_KINDS	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	35	export	splitRuleList	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	42	export	ruleListShape	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	43	default	counts	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	45	branch	shape.domain	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	46	branch	shape.ip	一致（Go 部署侧）	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	域名/IP 形状	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	50	function	isIpLike	一致	backend/internal/rulelist/rulelist.go:246	IP/CIDR 归一	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	52	function	toCidr	一致	backend/internal/rulelist/rulelist.go:246	IP/CIDR 归一	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	56	constant	CLASH_TYPES	一致	backend/internal/rulelist/rulelist.go:246	IP/CIDR 归一	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	76	export	parseRuleList	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	77	constant	out	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	78	constant	seen	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	79	function	push	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	81	branch	push 空值	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	83	branch	push 去重	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	87	branch	按行循环	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	90	branch	注释行	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	91	branch	payload:	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	92	branch	'- ' 前缀	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	93	command	去引号	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	96	constant	parts	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	97	branch	CLASH_TYPES 命中	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	99	branch	ip_cidr 行	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	104	branch	不认识的 Clash 类型	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	106	branch	裸 IP	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	107	branch	'+.' 前缀	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	108	branch	'.' 前缀	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	109	branch	裸域名	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	112	default	parseRuleList 返回	一致（511实测裸域名/通配）	backend/internal/rulelist/rulelist.go:123-213	裸域名=domain_suffix；*.x 原样保留	rulelist/clientbuild/core 对照 + 测试	产物 diff 实证	
+rule-list.mjs	115	export	ruleListIsEmpty	一致	backend/internal/rulelist/rulelist.go:123-135	空名单/二进制识别	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	119	export	looksLikeSrs	一致	backend/internal/rulelist/rulelist.go:123-135	空名单/二进制识别	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	123	export	parseRuleSource	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	124	constant	out	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	125	constant	seen	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	126	branch	rules 循环	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	127	branch	规则非对象	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	128	branch	字段循环	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	130	branch	单值 / 多值	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	132	branch	空值 / 重复	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	138	default	parseRuleSource 返回	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	143	export	ruleListToSource	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	145	branch	字段循环	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	
+rule-list.mjs	146	default	ruleListToSource 返回	一致（Go 部署侧）	backend/internal/clientbuild/build.go:249；core/internal/geodata	源格式双向转换	rulelist/clientbuild/core 对照 + 测试	行为测试	

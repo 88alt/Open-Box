@@ -26,7 +26,7 @@ func TestParse(t *testing.T) {
 		{"yaml payload", "payload:\n  - '+.google.com'\n  - \"DOMAIN,x.org\"\n  - 1.1.1.1\n  - .cdn.net # 注释\n", []Entry{
 			{"domain_suffix", "google.com"}, {"domain", "x.org"}, {"ip_cidr", "1.1.1.1/32"}, {"domain_suffix", "cdn.net"},
 		}, 0},
-		{"裸域名与通配", "*.a.com\nplain.com\nPlain.com\n; x\n// y\n\n", []Entry{{"domain_suffix", "a.com"}, {"domain", "plain.com"}}, 0},
+		{"裸域名与通配", "*.a.com\nplain.com\nPlain.com\n; x\n// y\n\n", []Entry{{"domain_suffix", "*.a.com"}, {"domain_suffix", "plain.com"}}, 0},
 		{"BOM 与 CRLF", "\ufeffDOMAIN,a.com\r\nDOMAIN,b.com\r\n", []Entry{{"domain", "a.com"}, {"domain", "b.com"}}, 0},
 		{"重复只留首个", "DOMAIN,a.com\nDOMAIN,a.com\nDOMAIN-SUFFIX,a.com\n", []Entry{{"domain", "a.com"}, {"domain_suffix", "a.com"}}, 0},
 		{"非法写法跳过", "DOMAIN,bad host\nDOMAIN,\nIP-CIDR,300.1.1.1/8\nhttp://x.com/a\n", nil, 0},

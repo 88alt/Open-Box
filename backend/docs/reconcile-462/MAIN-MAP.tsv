@@ -1256,59 +1256,59 @@ routing.mjs	354	route.auto_detect_interface	core/internal/routing/route.go:496-5
 routing.mjs	355	route.default_domain_resolver	core/internal/routing/route.go:496-503	一致
 routing.mjs	358	route.final	core/internal/routing/route.go:496-503	一致
 routing.mjs	360	buildRoute 返回	core/internal/routing/route.go:517	一致
-rule-list.mjs	11	RULE_LIST_PREFIX		未定位
-rule-list.mjs	13	listTagForUrl		未定位
-rule-list.mjs	14	s	backend/internal/contentfilter/analyze.go:57	已定位
-rule-list.mjs	15	空 URL		未定位
-rule-list.mjs	16	h	backend/cmd/openbox-backend/main.go:589	已定位
-rule-list.mjs	17	哈希循环		未定位
-rule-list.mjs	21	listTagForUrl 返回		未定位
-rule-list.mjs	24	isRuleListTag		未定位
-rule-list.mjs	31	RULE_LIST_IP_SUFFIX		未定位
-rule-list.mjs	32	ruleListIpTag		未定位
-rule-list.mjs	34	DOMAIN_KINDS		未定位
-rule-list.mjs	35	splitRuleList		未定位
-rule-list.mjs	42	ruleListShape		未定位
-rule-list.mjs	43	counts	backend/internal/failover/manager.go:1220	已定位
-rule-list.mjs	45	shape.domain		未定位
-rule-list.mjs	46	shape.ip		未定位
-rule-list.mjs	50	isIpLike		未定位
-rule-list.mjs	52	toCidr		未定位
-rule-list.mjs	56	CLASH_TYPES		未定位
-rule-list.mjs	76	parseRuleList		未定位
-rule-list.mjs	77	out	backend/cmd/openbox-backend/main.go:597	已定位
-rule-list.mjs	78	seen	backend/internal/system/container.go:150	已定位
-rule-list.mjs	79	push		未定位
-rule-list.mjs	81	push 空值		未定位
-rule-list.mjs	83	push 去重		未定位
-rule-list.mjs	87	按行循环		未定位
-rule-list.mjs	90	注释行		未定位
-rule-list.mjs	91	payload:	backend/internal/routetest/mihomo_rule.go:22	已定位
-rule-list.mjs	92	'- ' 前缀		未定位
-rule-list.mjs	93	去引号		未定位
-rule-list.mjs	96	parts	backend/cmd/openbox-backend/main.go:463	已定位
-rule-list.mjs	97	CLASH_TYPES 命中		未定位
-rule-list.mjs	99	ip_cidr 行		未定位
-rule-list.mjs	104	不认识的 Clash 类型		未定位
-rule-list.mjs	106	裸 IP		未定位
-rule-list.mjs	107	'+.' 前缀		未定位
-rule-list.mjs	108	'.' 前缀		未定位
-rule-list.mjs	109	裸域名		未定位
-rule-list.mjs	112	parseRuleList 返回		未定位
-rule-list.mjs	115	ruleListIsEmpty		未定位
-rule-list.mjs	119	looksLikeSrs		未定位
-rule-list.mjs	123	parseRuleSource		未定位
-rule-list.mjs	124	out	backend/cmd/openbox-backend/main.go:597	已定位
-rule-list.mjs	125	seen	backend/internal/system/container.go:150	已定位
-rule-list.mjs	126	rules 循环	backend/internal/clientapp/app_public.go:226	已定位
-rule-list.mjs	127	规则非对象		未定位
-rule-list.mjs	128	字段循环		未定位
-rule-list.mjs	130	单值 / 多值		未定位
-rule-list.mjs	132	空值 / 重复		未定位
-rule-list.mjs	138	parseRuleSource 返回		未定位
-rule-list.mjs	143	ruleListToSource		未定位
-rule-list.mjs	145	字段循环		未定位
-rule-list.mjs	146	ruleListToSource 返回		未定位
+rule-list.mjs	11	RULE_LIST_PREFIX	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	13	listTagForUrl	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	14	s	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	15	空 URL	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	16	h	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	17	哈希循环	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	21	listTagForUrl 返回	core/internal/routing/model.go:44-56	一致
+rule-list.mjs	24	isRuleListTag	core/internal/routing/outbound.go:136	一致
+rule-list.mjs	31	RULE_LIST_IP_SUFFIX	core/internal/routing/rulesets.go:9-12	一致
+rule-list.mjs	32	ruleListIpTag	core/internal/routing/rulesets.go:9-12	一致
+rule-list.mjs	34	DOMAIN_KINDS	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	35	splitRuleList	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	42	ruleListShape	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	43	counts	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	45	shape.domain	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	46	shape.ip	backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go	一致（Go 部署侧）
+rule-list.mjs	50	isIpLike	backend/internal/rulelist/rulelist.go:246	一致
+rule-list.mjs	52	toCidr	backend/internal/rulelist/rulelist.go:246	一致
+rule-list.mjs	56	CLASH_TYPES	backend/internal/rulelist/rulelist.go:246	一致
+rule-list.mjs	76	parseRuleList	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	77	out	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	78	seen	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	79	push	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	81	push 空值	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	83	push 去重	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	87	按行循环	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	90	注释行	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	91	payload:	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	92	'- ' 前缀	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	93	去引号	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	96	parts	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	97	CLASH_TYPES 命中	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	99	ip_cidr 行	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	104	不认识的 Clash 类型	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	106	裸 IP	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	107	'+.' 前缀	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	108	'.' 前缀	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	109	裸域名	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	112	parseRuleList 返回	backend/internal/rulelist/rulelist.go:123-213	一致（511实测裸域名/通配）
+rule-list.mjs	115	ruleListIsEmpty	backend/internal/rulelist/rulelist.go:123-135	一致
+rule-list.mjs	119	looksLikeSrs	backend/internal/rulelist/rulelist.go:123-135	一致
+rule-list.mjs	123	parseRuleSource	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	124	out	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	125	seen	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	126	rules 循环	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	127	规则非对象	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	128	字段循环	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	130	单值 / 多值	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	132	空值 / 重复	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	138	parseRuleSource 返回	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	143	ruleListToSource	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	145	字段循环	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
+rule-list.mjs	146	ruleListToSource 返回	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
 rule-owner.mjs	1	customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec	backend/internal/penetration/entrymode.go:187	已定位
 rule-owner.mjs	2	isNodeDirectTag		未定位
 rule-owner.mjs	3	stripShareGuardText,withoutShareGuard		未定位

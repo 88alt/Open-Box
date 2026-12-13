@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1259,59 +1259,59 @@
 | 1255 | `routing.mjs:355` | default | route.default_domain_resolver — 固定 'dns-direct' | core/internal/routing/route.go:496-503 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
 | 1256 | `routing.mjs:358` | default | route.final — final 指向兜底站点集名(conf.fallback.name) | core/internal/routing/route.go:496-503 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
 | 1257 | `routing.mjs:360` | default | buildRoute 返回 — 返回 { route, rulesetTags } | core/internal/routing/route.go:517 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
-| 1258 | `rule-list.mjs:11` | export | RULE_LIST_PREFIX — 导出 'list-':规则集链接 tag 前缀 |  |  | 未核对 |  |  |  |
-| 1259 | `rule-list.mjs:13` | export | listTagForUrl — 导出函数:URL → FNV-1a 8 位十六进制 tag(同一 URL 恒定) |  |  | 未核对 |  |  |  |
-| 1260 | `rule-list.mjs:14` | branch | s — URL 去空白 |  |  | 未核对 |  |  |  |
-| 1261 | `rule-list.mjs:15` | branch | 空 URL — 返回空串 |  |  | 未核对 |  |  |  |
-| 1262 | `rule-list.mjs:16` | constant | h — FNV-1a 初始值 0x811c9dc5 |  |  | 未核对 |  |  |  |
-| 1263 | `rule-list.mjs:17` | branch | 哈希循环 — 逐字符异或并乘 0x01000193 |  |  | 未核对 |  |  |  |
-| 1264 | `rule-list.mjs:21` | default | listTagForUrl 返回 — 'list-' + 8 位十六进制 |  |  | 未核对 |  |  |  |
-| 1265 | `rule-list.mjs:24` | export | isRuleListTag — 导出函数:tag 是否 'list-' 开头 |  |  | 未核对 |  |  |  |
-| 1266 | `rule-list.mjs:31` | export | RULE_LIST_IP_SUFFIX — 导出 '-ip':规则集链接 IP 份文件后缀 |  |  | 未核对 |  |  |  |
-| 1267 | `rule-list.mjs:32` | export | ruleListIpTag — 导出函数:规则集 tag → IP 份 tag |  |  | 未核对 |  |  |  |
-| 1268 | `rule-list.mjs:34` | constant | DOMAIN_KINDS — 四个域名类字段 |  |  | 未核对 |  |  |  |
-| 1269 | `rule-list.mjs:35` | export | splitRuleList — 导出函数:解析结果拆成 domains 与 ips 两份 |  |  | 未核对 |  |  |  |
-| 1270 | `rule-list.mjs:42` | export | ruleListShape — 导出函数:由各类条数得出 { domain, ip } 形状 |  |  | 未核对 |  |  |  |
-| 1271 | `rule-list.mjs:43` | default | counts — 非对象按空对象 |  |  | 未核对 |  |  |  |
-| 1272 | `rule-list.mjs:45` | branch | shape.domain — 任一域名类条数 > 0 |  |  | 未核对 |  |  |  |
-| 1273 | `rule-list.mjs:46` | branch | shape.ip — ip_cidr 条数 > 0 |  |  | 未核对 |  |  |  |
-| 1274 | `rule-list.mjs:50` | function | isIpLike — IPv4 / IPv6(可带掩码)判断 |  |  | 未核对 |  |  |  |
-| 1275 | `rule-list.mjs:52` | function | toCidr — 裸 IP 补单机掩码(/32 或 /128) |  |  | 未核对 |  |  |  |
-| 1276 | `rule-list.mjs:56` | constant | CLASH_TYPES — Clash 规则类型 → sing-box 字段映射(DOMAIN/HOST/IP-CIDR 等) |  |  | 未核对 |  |  |  |
-| 1277 | `rule-list.mjs:76` | export | parseRuleList — 导出函数:名单文本(Clash 行或裸名单)→ 五类条件 |  |  | 未核对 |  |  |  |
-| 1278 | `rule-list.mjs:77` | constant | out — 输出容器:domain / domain_suffix / domain_keyword / domain_regex / ip_cidr |  |  | 未核对 |  |  |  |
-| 1279 | `rule-list.mjs:78` | constant | seen — 去重集合 |  |  | 未核对 |  |  |  |
-| 1280 | `rule-list.mjs:79` | function | push — 去空白、按 'kind 值' 去重后写入 |  |  | 未核对 |  |  |  |
-| 1281 | `rule-list.mjs:81` | branch | push 空值 — 空值忽略 |  |  | 未核对 |  |  |  |
-| 1282 | `rule-list.mjs:83` | branch | push 去重 — 已出现过的键跳过 |  |  | 未核对 |  |  |  |
-| 1283 | `rule-list.mjs:87` | branch | 按行循环 — 按 \r?\n 切行 |  |  | 未核对 |  |  |  |
-| 1284 | `rule-list.mjs:90` | branch | 注释行 — 空行 / # / ; / // 开头跳过 |  |  | 未核对 |  |  |  |
-| 1285 | `rule-list.mjs:91` | branch | payload: — yaml 列表头跳过 |  |  | 未核对 |  |  |  |
-| 1286 | `rule-list.mjs:92` | branch | '- ' 前缀 — 去掉 yaml 列表符号 |  |  | 未核对 |  |  |  |
-| 1287 | `rule-list.mjs:93` | command | 去引号 — 去掉首尾单 / 双引号 |  |  | 未核对 |  |  |  |
-| 1288 | `rule-list.mjs:96` | constant | parts — 按逗号切分并去空白 |  |  | 未核对 |  |  |  |
-| 1289 | `rule-list.mjs:97` | branch | CLASH_TYPES 命中 — 类型映射 + 至少两段时按 Clash 行处理 |  |  | 未核对 |  |  |  |
-| 1290 | `rule-list.mjs:99` | branch | ip_cidr 行 — 补掩码后写入,否则原值 |  |  | 未核对 |  |  |  |
-| 1291 | `rule-list.mjs:104` | branch | 不认识的 Clash 类型 — 首段像大写类型名(≥2 段)整行跳过 |  |  | 未核对 |  |  |  |
-| 1292 | `rule-list.mjs:106` | branch | 裸 IP — isIpLike → ip_cidr |  |  | 未核对 |  |  |  |
-| 1293 | `rule-list.mjs:107` | branch | '+.' 前缀 — 域名后缀 |  |  | 未核对 |  |  |  |
-| 1294 | `rule-list.mjs:108` | branch | '.' 前缀 — 域名后缀 |  |  | 未核对 |  |  |  |
-| 1295 | `rule-list.mjs:109` | branch | 裸域名 — 按域名后缀写入 |  |  | 未核对 |  |  |  |
-| 1296 | `rule-list.mjs:112` | default | parseRuleList 返回 — 其余噪音行丢弃,返回五类条件对象 |  |  | 未核对 |  |  |  |
-| 1297 | `rule-list.mjs:115` | export | ruleListIsEmpty — 导出函数:五类条件是否全空 |  |  | 未核对 |  |  |  |
-| 1298 | `rule-list.mjs:119` | export | looksLikeSrs — 导出函数:前四字节是否为 'SRS' 魔数 |  |  | 未核对 |  |  |  |
-| 1299 | `rule-list.mjs:123` | export | parseRuleSource — 导出函数:内核 decompile 回来的源格式 → 五类条件 |  |  | 未核对 |  |  |  |
-| 1300 | `rule-list.mjs:124` | constant | out — 输出容器 |  |  | 未核对 |  |  |  |
-| 1301 | `rule-list.mjs:125` | constant | seen — 去重集合 |  |  | 未核对 |  |  |  |
-| 1302 | `rule-list.mjs:126` | branch | rules 循环 — 非数组按空数组 |  |  | 未核对 |  |  |  |
-| 1303 | `rule-list.mjs:127` | branch | 规则非对象 — 跳过 |  |  | 未核对 |  |  |  |
-| 1304 | `rule-list.mjs:128` | branch | 字段循环 — 只取五个目标字段 |  |  | 未核对 |  |  |  |
-| 1305 | `rule-list.mjs:130` | branch | 单值 / 多值 — 统一 concat 成数组 |  |  | 未核对 |  |  |  |
-| 1306 | `rule-list.mjs:132` | branch | 空值 / 重复 — 跳过 |  |  | 未核对 |  |  |  |
-| 1307 | `rule-list.mjs:138` | default | parseRuleSource 返回 — 返回五类条件对象 |  |  | 未核对 |  |  |  |
-| 1308 | `rule-list.mjs:143` | export | ruleListToSource — 导出函数:五类条件 → sing-box 规则集源格式 { version:3, rules } |  |  | 未核对 |  |  |  |
-| 1309 | `rule-list.mjs:145` | branch | 字段循环 — 非空字段才写进 rule |  |  | 未核对 |  |  |  |
-| 1310 | `rule-list.mjs:146` | default | ruleListToSource 返回 — 有字段才生成一条 headless rule |  |  | 未核对 |  |  |  |
+| 1258 | `rule-list.mjs:11` | export | RULE_LIST_PREFIX — 导出 'list-':规则集链接 tag 前缀 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1259 | `rule-list.mjs:13` | export | listTagForUrl — 导出函数:URL → FNV-1a 8 位十六进制 tag(同一 URL 恒定) | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1260 | `rule-list.mjs:14` | branch | s — URL 去空白 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1261 | `rule-list.mjs:15` | branch | 空 URL — 返回空串 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1262 | `rule-list.mjs:16` | constant | h — FNV-1a 初始值 0x811c9dc5 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1263 | `rule-list.mjs:17` | branch | 哈希循环 — 逐字符异或并乘 0x01000193 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1264 | `rule-list.mjs:21` | default | listTagForUrl 返回 — 'list-' + 8 位十六进制 | core/internal/routing/model.go:44-56 | FNV-1a list- tag | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1265 | `rule-list.mjs:24` | export | isRuleListTag — 导出函数:tag 是否 'list-' 开头 | core/internal/routing/outbound.go:136 | list- 前缀 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1266 | `rule-list.mjs:31` | export | RULE_LIST_IP_SUFFIX — 导出 '-ip':规则集链接 IP 份文件后缀 | core/internal/routing/rulesets.go:9-12 | -ip 后缀 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1267 | `rule-list.mjs:32` | export | ruleListIpTag — 导出函数:规则集 tag → IP 份 tag | core/internal/routing/rulesets.go:9-12 | -ip 后缀 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1268 | `rule-list.mjs:34` | constant | DOMAIN_KINDS — 四个域名类字段 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1269 | `rule-list.mjs:35` | export | splitRuleList — 导出函数:解析结果拆成 domains 与 ips 两份 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1270 | `rule-list.mjs:42` | export | ruleListShape — 导出函数:由各类条数得出 { domain, ip } 形状 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1271 | `rule-list.mjs:43` | default | counts — 非对象按空对象 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1272 | `rule-list.mjs:45` | branch | shape.domain — 任一域名类条数 > 0 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1273 | `rule-list.mjs:46` | branch | shape.ip — ip_cidr 条数 > 0 | backend/internal/clientbuild/build.go:178-190；core/internal/routing/rulesets.go | 域名/IP 形状 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1274 | `rule-list.mjs:50` | function | isIpLike — IPv4 / IPv6(可带掩码)判断 | backend/internal/rulelist/rulelist.go:246 | IP/CIDR 归一 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1275 | `rule-list.mjs:52` | function | toCidr — 裸 IP 补单机掩码(/32 或 /128) | backend/internal/rulelist/rulelist.go:246 | IP/CIDR 归一 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1276 | `rule-list.mjs:56` | constant | CLASH_TYPES — Clash 规则类型 → sing-box 字段映射(DOMAIN/HOST/IP-CIDR 等) | backend/internal/rulelist/rulelist.go:246 | IP/CIDR 归一 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1277 | `rule-list.mjs:76` | export | parseRuleList — 导出函数:名单文本(Clash 行或裸名单)→ 五类条件 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1278 | `rule-list.mjs:77` | constant | out — 输出容器:domain / domain_suffix / domain_keyword / domain_regex / ip_cidr | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1279 | `rule-list.mjs:78` | constant | seen — 去重集合 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1280 | `rule-list.mjs:79` | function | push — 去空白、按 'kind 值' 去重后写入 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1281 | `rule-list.mjs:81` | branch | push 空值 — 空值忽略 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1282 | `rule-list.mjs:83` | branch | push 去重 — 已出现过的键跳过 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1283 | `rule-list.mjs:87` | branch | 按行循环 — 按 \r?\n 切行 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1284 | `rule-list.mjs:90` | branch | 注释行 — 空行 / # / ; / // 开头跳过 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1285 | `rule-list.mjs:91` | branch | payload: — yaml 列表头跳过 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1286 | `rule-list.mjs:92` | branch | '- ' 前缀 — 去掉 yaml 列表符号 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1287 | `rule-list.mjs:93` | command | 去引号 — 去掉首尾单 / 双引号 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1288 | `rule-list.mjs:96` | constant | parts — 按逗号切分并去空白 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1289 | `rule-list.mjs:97` | branch | CLASH_TYPES 命中 — 类型映射 + 至少两段时按 Clash 行处理 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1290 | `rule-list.mjs:99` | branch | ip_cidr 行 — 补掩码后写入,否则原值 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1291 | `rule-list.mjs:104` | branch | 不认识的 Clash 类型 — 首段像大写类型名(≥2 段)整行跳过 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1292 | `rule-list.mjs:106` | branch | 裸 IP — isIpLike → ip_cidr | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1293 | `rule-list.mjs:107` | branch | '+.' 前缀 — 域名后缀 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1294 | `rule-list.mjs:108` | branch | '.' 前缀 — 域名后缀 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1295 | `rule-list.mjs:109` | branch | 裸域名 — 按域名后缀写入 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1296 | `rule-list.mjs:112` | default | parseRuleList 返回 — 其余噪音行丢弃,返回五类条件对象 | backend/internal/rulelist/rulelist.go:123-213 | 裸域名=domain_suffix；*.x 原样保留 | 一致（511实测裸域名/通配） | rulelist/clientbuild/core 对照 + 测试 | 产物 diff 实证 |  |
+| 1297 | `rule-list.mjs:115` | export | ruleListIsEmpty — 导出函数:五类条件是否全空 | backend/internal/rulelist/rulelist.go:123-135 | 空名单/二进制识别 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1298 | `rule-list.mjs:119` | export | looksLikeSrs — 导出函数:前四字节是否为 'SRS' 魔数 | backend/internal/rulelist/rulelist.go:123-135 | 空名单/二进制识别 | 一致 | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1299 | `rule-list.mjs:123` | export | parseRuleSource — 导出函数:内核 decompile 回来的源格式 → 五类条件 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1300 | `rule-list.mjs:124` | constant | out — 输出容器 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1301 | `rule-list.mjs:125` | constant | seen — 去重集合 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1302 | `rule-list.mjs:126` | branch | rules 循环 — 非数组按空数组 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1303 | `rule-list.mjs:127` | branch | 规则非对象 — 跳过 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1304 | `rule-list.mjs:128` | branch | 字段循环 — 只取五个目标字段 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1305 | `rule-list.mjs:130` | branch | 单值 / 多值 — 统一 concat 成数组 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1306 | `rule-list.mjs:132` | branch | 空值 / 重复 — 跳过 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1307 | `rule-list.mjs:138` | default | parseRuleSource 返回 — 返回五类条件对象 | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1308 | `rule-list.mjs:143` | export | ruleListToSource — 导出函数:五类条件 → sing-box 规则集源格式 { version:3, rules } | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1309 | `rule-list.mjs:145` | branch | 字段循环 — 非空字段才写进 rule | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
+| 1310 | `rule-list.mjs:146` | default | ruleListToSource 返回 — 有字段才生成一条 headless rule | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
 | 1311 | `rule-owner.mjs:1` | import | customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec — 从 ./routing-model.mjs 导入分流模型函数 |  |  | 未核对 |  |  |  |
 | 1312 | `rule-owner.mjs:2` | import | isNodeDirectTag — 从 ./direct-hosts.mjs 导入节点站点直连规则集 tag 判断 |  |  | 未核对 |  |  |  |
 | 1313 | `rule-owner.mjs:3` | import | stripShareGuardText,withoutShareGuard — 从 ./client-routes.mjs 导入共享网络前提的剥离 / 去除 |  |  | 未核对 |  |  |  |
