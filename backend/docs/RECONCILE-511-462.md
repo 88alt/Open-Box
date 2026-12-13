@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3052,17 +3052,17 @@
 | 3048 | `dns-filter.test.mjs:40` | test | 校验 ID/URL scheme/重复列表/域名边界 — 四类非法输入与 autoUpdate enabled/days 非法值都应返回错误 |  |  | 未核对 |  |  |  |
 | 3049 | `dns-filter.test.mjs:48` | test | 大规则集按条目分块；保留附加条件；正则透传逻辑规则 — 断言 DNS_FILTER_SET_ENTRIES=25000、chunkRules 各分块条目数与内容、ruleHasRegex |  |  | 未核对 |  |  |  |
 | 3050 | `dns-filter.test.mjs:74` | test | contentKey 按正文哈希；filterKey 对字符串不展开成索引键 — sha256 前 16 位、2MB 正文 500ms 内、字符串与对象键不同 |  |  | 未核对 |  |  |  |
-| 3051 | `dns-names.mjs:1` | import | domainToASCII — node:url，用于非 ASCII 域名转 punycode |  |  | 未核对 |  |  |  |
-| 3052 | `dns-names.mjs:7` | constant | DNS_LABEL — 标签正则：不以 - 开头结尾，1-63 位字母数字与 - |  |  | 未核对 |  |  |  |
-| 3053 | `dns-names.mjs:8` | export | dnsmasqSafeDomain — 把用户输入归一成可写进 dnsmasq server=/域名/ 的域名，不可写返回 null |  |  | 未核对 |  |  |  |
-| 3054 | `dns-names.mjs:9` | branch | 归一化 — trim、小写、去掉前导 *.、前导点、末尾点 |  |  | 未核对 |  |  |  |
-| 3055 | `dns-names.mjs:10` | branch | 空或超长 — 空串或长度 >253 返回 null |  |  | 未核对 |  |  |  |
-| 3056 | `dns-names.mjs:11` | branch | 非 ASCII 分支 — 含 \x21-\x7e 以外字符时走 IDNA |  |  | 未核对 |  |  |  |
-| 3057 | `dns-names.mjs:12` | function | domainToASCII — IDNA 转 punycode |  |  | 未核对 |  |  |  |
-| 3058 | `dns-names.mjs:13` | branch | 转换失败 — domainToASCII 返回空则 null |  |  | 未核对 |  |  |  |
-| 3059 | `dns-names.mjs:16` | branch | split('.') — 按点拆分标签 |  |  | 未核对 |  |  |  |
-| 3060 | `dns-names.mjs:17` | branch | 标签校验 — 任一标签不匹配 DNS_LABEL 则返回 null |  |  | 未核对 |  |  |  |
-| 3061 | `dns-names.mjs:18` | function | dnsmasqSafeDomain 返回 — 返回规整后的域名 |  |  | 未核对 |  |  |  |
+| 3051 | `dns-names.mjs:1` | import | domainToASCII — node:url，用于非 ASCII 域名转 punycode | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3052 | `dns-names.mjs:7` | constant | DNS_LABEL — 标签正则：不以 - 开头结尾，1-63 位字母数字与 - | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3053 | `dns-names.mjs:8` | export | dnsmasqSafeDomain — 把用户输入归一成可写进 dnsmasq server=/域名/ 的域名，不可写返回 null | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3054 | `dns-names.mjs:9` | branch | 归一化 — trim、小写、去掉前导 *.、前导点、末尾点 | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3055 | `dns-names.mjs:10` | branch | 空或超长 — 空串或长度 >253 返回 null | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3056 | `dns-names.mjs:11` | branch | 非 ASCII 分支 — 含 \x21-\x7e 以外字符时走 IDNA | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3057 | `dns-names.mjs:12` | function | domainToASCII — IDNA 转 punycode | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3058 | `dns-names.mjs:13` | branch | 转换失败 — domainToASCII 返回空则 null | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3059 | `dns-names.mjs:16` | branch | split('.') — 按点拆分标签 | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3060 | `dns-names.mjs:17` | branch | 标签校验 — 任一标签不匹配 DNS_LABEL 则返回 null | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
+| 3061 | `dns-names.mjs:18` | function | dnsmasqSafeDomain 返回 — 返回规整后的域名 | core/internal/routing/dnsnames.go:17-70 | dnsmasq 域名归一/IDNA 同 462 | 一致 | dnsnames_test | 行为测试 |  |
 | 3062 | `dns-rewrite.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 3063 | `dns-rewrite.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 3064 | `dns-rewrite.test.mjs:3` | import | dns-rewrite.mjs 导出 — DNS_REWRITE_DEFAULTS、DNS_REWRITE_TAG、ensureDnsRewriteDefaults、matchRewrite、normalizeDnsRewrite、normalizeDomain、restoreDefaultRules、rewriteDnsRules、rewriteDnsServer、rewriteForwardDomains、validateDnsRewrite |  |  | 未核对 |  |  |  |

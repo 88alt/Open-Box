@@ -1,0 +1,12 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns-names.mjs	1	import	domainToASCII	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	7	constant	DNS_LABEL	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	8	export	dnsmasqSafeDomain	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	9	branch	归一化	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	10	branch	空或超长	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	11	branch	非 ASCII 分支	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	12	function	domainToASCII	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	13	branch	转换失败	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	16	branch	split('.')	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	17	branch	标签校验	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
+dns-names.mjs	18	function	dnsmasqSafeDomain 返回	一致	core/internal/routing/dnsnames.go:17-70	dnsmasq 域名归一/IDNA 同 462	dnsnames_test	行为测试	
