@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,463 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 3,989/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,555 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,081/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -12,7 +12,7 @@
 - [x] 462-004 `routing-model.mjs`：871/871 行，297 条登记，297/297 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + `compare/routing-model.mjs.tsv` + Go 向量测试；提交 7b01f09e。
 - [x] 462-005 `dns-upstream.mjs`：83/83 行，39 条登记，39/39 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-006 `dns-rewrite.mjs`：197/197 行，94 条登记，94/94 已对账。证据：`compare/dns-rewrite.mjs.tsv`；`validate.go` + 校验测试；提交 7b01f09e。
-- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，88/105 已对账。证据：`compare/dns-filter.mjs.tsv` + Go 测试；提交 7b01f09e。
+- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，88/105 已对账；另 17 条仍见 007b。证据：`compare/dns-filter.mjs.tsv` + Go 测试；提交 7b01f09e。
 - [ ] 462-007b `dns-filter.mjs` 剩余 17 条：名单/白名单上限（61、73）与切份（171-199、202）未核对；511 上限与切份行为未取到。
 - [x] 462-008 `node-dns.mjs`：87/87 行，44 条登记，44/44 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-009 `rule-list.mjs`：147/147 行，53 条登记，53/53 已对账。证据：`compare/rule-list.mjs.tsv`；`.5` preview 实测裸域名/`*.` 语义；提交 7b01f09e。
@@ -93,7 +93,7 @@
 - [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记，22/22 已对账；1 条 total=0 差异已登记。证据：`compare/subscription-userinfo.mjs.tsv`；提交 7b01f09e。
 - [x] 462-082 `subscription-userinfo.test.mjs`：20/20 行，16 条登记，16/16 已对账。证据：`compare/subscription-userinfo.test.mjs.tsv` + ParseUserinfo 测试；提交 7b01f09e。
-- [x] 462-083 `subscription.mjs`：67/67 行，43 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-083 `subscription.mjs`：67/67 行，43 条登记，43/43 已对账。证据：`compare/subscription.mjs.tsv` + sub 解析测试；提交 7b01f09e。
 - [x] 462-084 `subscription.test.mjs`：104/104 行，55 条登记，55/55 已对账；REALITY 公钥校验与空结果文案两组差异已登记。证据：`compare/subscription.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-085 `test-url.mjs`：48/48 行，28 条登记，28/28 已对账；5 条状态码规范化差异已登记。证据：`compare/test-url.mjs.tsv`；提交 7b01f09e。
 - [x] 462-086 `test-url.test.mjs`：61/61 行，42 条登记，42/42 已对账。证据：`compare/test-url.test.mjs.tsv` + profile/latency 测试；提交 7b01f09e。

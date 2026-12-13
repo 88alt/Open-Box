@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -4788,49 +4788,49 @@
 | 4784 | `subscription-userinfo.test.mjs:17` | test | 普通对象 + 大小写键 — {'Subscription-Userinfo':'download=9'} → download 9，其余 null | fetch.go:100 | Go http.Header 查询不区分大小写 | 一致（HTTP 头大小写不敏感） | 代码对照 | 代码对照 |  |
 | 4785 | `subscription-userinfo.test.mjs:18` | test | headers.get 返回 null — userinfoFromHeaders(...) → null | fetch.go:100 | 空值 → nil | 一致 | 测试通过 | 行为测试 |  |
 | 4786 | `subscription-userinfo.test.mjs:19` | test | headers 为 null — userinfoFromHeaders(null) → null | fetch.go:100 | 空头 → nil | 一致 | 测试通过 | 行为测试 |  |
-| 4787 | `subscription.mjs:1` | import | decodeBase64, isProbablyBase64 — import from './codec.mjs' |  |  | 未核对 |  |  |  |
-| 4788 | `subscription.mjs:2` | import | parseShareLinkDetailed — import { parseShareLinkDetailed } from './sharelink.mjs' |  |  | 未核对 |  |  |  |
-| 4789 | `subscription.mjs:3` | import | parseClashProxies — import { parseClashProxies } from './clash.mjs' |  |  | 未核对 |  |  |  |
-| 4790 | `subscription.mjs:4` | import | parseSingboxOutbounds — import { parseSingboxOutbounds } from './singbox-in.mjs' |  |  | 未核对 |  |  |  |
-| 4791 | `subscription.mjs:6` | constant | SHARELINK_PREFIX — 正则 /^(ss/ssr/vmess/vless/trojan/hysteria2/hy2/tuic/anytls/socks5h/socks5/socks4a/socks4/socks):\/\// 识别分享链接协议前缀 |  |  | 未核对 |  |  |  |
-| 4792 | `subscription.mjs:8` | export | detectSubscriptionFormat — export const (text)：返回 'singbox' / 'clash' / 'sharelink' / 'unknown' |  |  | 未核对 |  |  |  |
-| 4793 | `subscription.mjs:9` | default | trimmed — String(text // '') 后 trim |  |  | 未核对 |  |  |  |
-| 4794 | `subscription.mjs:10` | branch | if (!trimmed) — 空内容 → 'unknown' |  |  | 未核对 |  |  |  |
-| 4795 | `subscription.mjs:11` | branch | trimmed.startsWith('{') // trimmed.startsWith('[') — 疑似 JSON，尝试解析判断 sing-box |  |  | 未核对 |  |  |  |
-| 4796 | `subscription.mjs:13` | branch | JSON.parse(trimmed) — 解析 JSON 文档 |  |  | 未核对 |  |  |  |
-| 4797 | `subscription.mjs:14` | branch | doc && Array.isArray(doc.outbounds) — 含 outbounds 数组 → 'singbox' |  |  | 未核对 |  |  |  |
-| 4798 | `subscription.mjs:15` | branch | catch { /* not json */ } — 非 JSON 时忽略，继续后续判断 |  |  | 未核对 |  |  |  |
-| 4799 | `subscription.mjs:17` | branch | proxies 正则 — 行首/换行后出现 proxies: → 'clash' |  |  | 未核对 |  |  |  |
-| 4800 | `subscription.mjs:19` | branch | firstLine — 取第一条非空且非 # 或 // 注释的行（与 parseSharelinkLines 的跳过规则一致），无则 '' |  |  | 未核对 |  |  |  |
-| 4801 | `subscription.mjs:22` | branch | SHARELINK_PREFIX.test(firstLine) — 命中分享链接前缀 → 'sharelink' |  |  | 未核对 |  |  |  |
-| 4802 | `subscription.mjs:23` | default | detectSubscriptionFormat 兜底 — 返回 'unknown' |  |  | 未核对 |  |  |  |
-| 4803 | `subscription.mjs:27` | function | shareLinkName — const (line)：跳过链接在提示里的名字，优先 #节点名，否则链接开头 |  |  | 未核对 |  |  |  |
-| 4804 | `subscription.mjs:28` | constant | hash — line.lastIndexOf('#') |  |  | 未核对 |  |  |  |
-| 4805 | `subscription.mjs:29` | branch | hash > 0 && hash < line.length - 1 — 有非空锚点名称时尝试解码 |  |  | 未核对 |  |  |  |
-| 4806 | `subscription.mjs:31` | branch | decodeURIComponent(line.slice(hash + 1)).trim() — 解码并 trim 名称 |  |  | 未核对 |  |  |  |
-| 4807 | `subscription.mjs:32` | branch | if (name) — 非空名称截断到 80 字符返回 |  |  | 未核对 |  |  |  |
-| 4808 | `subscription.mjs:33` | branch | catch { /* 转义写坏了 */ } — 解码失败回退链接开头 |  |  | 未核对 |  |  |  |
-| 4809 | `subscription.mjs:35` | default | shareLinkName 兜底 — line.slice(0, 40) |  |  | 未核对 |  |  |  |
-| 4810 | `subscription.mjs:38` | function | parseSharelinkLines — const (text)：逐行解析分享链接，返回 { nodes, skipped } |  |  | 未核对 |  |  |  |
-| 4811 | `subscription.mjs:39` | constant | nodes — 解析成功的节点数组 |  |  | 未核对 |  |  |  |
-| 4812 | `subscription.mjs:40` | constant | skipped — 跳过记录数组 |  |  | 未核对 |  |  |  |
-| 4813 | `subscription.mjs:41` | branch | for (const rawLine of text.split(/\r?\n/)) — 按行遍历 |  |  | 未核对 |  |  |  |
-| 4814 | `subscription.mjs:43` | branch | if (!line // line.startsWith('#') // line.startsWith('//')) continue — 空行与注释行跳过 |  |  | 未核对 |  |  |  |
-| 4815 | `subscription.mjs:45` | branch | parseShareLinkDetailed(line) — 逐条详细解析 |  |  | 未核对 |  |  |  |
-| 4816 | `subscription.mjs:46` | branch | if (result.node) — 成功则 push 节点 |  |  | 未核对 |  |  |  |
-| 4817 | `subscription.mjs:47` | branch | else skipped.push — 失败则记 { name: shareLinkName(line), ...result.skip }（协议 + 原因） |  |  | 未核对 |  |  |  |
-| 4818 | `subscription.mjs:49` | default | parseSharelinkLines 返回 — { nodes, skipped } |  |  | 未核对 |  |  |  |
-| 4819 | `subscription.mjs:52` | export | parseSubscription — export const (text)：统一解析入口，返回 { nodes, skipped, format } |  |  | 未核对 |  |  |  |
-| 4820 | `subscription.mjs:53` | constant | content — String(text // '') |  |  | 未核对 |  |  |  |
-| 4821 | `subscription.mjs:56` | branch | isProbablyBase64(trimmed) && !SHARELINK_PREFIX.test(trimmed) && !trimmed.startsWith('{') — 疑似 base64 信封：先解包一层 |  |  | 未核对 |  |  |  |
-| 4822 | `subscription.mjs:58` | branch | decodeBase64(trimmed) — base64 解码 |  |  | 未核对 |  |  |  |
-| 4823 | `subscription.mjs:59` | branch | decoded && detectSubscriptionFormat(decoded) !== 'unknown' — 解码结果格式可识别才替换 content |  |  | 未核对 |  |  |  |
-| 4824 | `subscription.mjs:60` | branch | catch { /* keep original */ } — 解码失败保留原文 |  |  | 未核对 |  |  |  |
-| 4825 | `subscription.mjs:62` | branch | detectSubscriptionFormat(content) — 按内容识别格式 |  |  | 未核对 |  |  |  |
-| 4826 | `subscription.mjs:63` | branch | format === 'clash' — 返回 {...parseClashProxies(content), format} |  |  | 未核对 |  |  |  |
-| 4827 | `subscription.mjs:64` | branch | format === 'singbox' — 返回 {...parseSingboxOutbounds(content), format} |  |  | 未核对 |  |  |  |
-| 4828 | `subscription.mjs:65` | branch | format === 'sharelink' — 返回 {...parseSharelinkLines(content), format} |  |  | 未核对 |  |  |  |
-| 4829 | `subscription.mjs:66` | default | parseSubscription 兜底 — { nodes: [], skipped: [], format: 'unknown' } |  |  | 未核对 |  |  |  |
+| 4787 | `subscription.mjs:1` | import | decodeBase64, isProbablyBase64 — import from './codec.mjs' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4788 | `subscription.mjs:2` | import | parseShareLinkDetailed — import { parseShareLinkDetailed } from './sharelink.mjs' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4789 | `subscription.mjs:3` | import | parseClashProxies — import { parseClashProxies } from './clash.mjs' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4790 | `subscription.mjs:4` | import | parseSingboxOutbounds — import { parseSingboxOutbounds } from './singbox-in.mjs' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4791 | `subscription.mjs:6` | constant | SHARELINK_PREFIX — 正则 /^(ss/ssr/vmess/vless/trojan/hysteria2/hy2/tuic/anytls/socks5h/socks5/socks4a/socks4/socks):\/\// 识别分享链接协议前缀 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4792 | `subscription.mjs:8` | export | detectSubscriptionFormat — export const (text)：返回 'singbox' / 'clash' / 'sharelink' / 'unknown' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4793 | `subscription.mjs:9` | default | trimmed — String(text // '') 后 trim | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4794 | `subscription.mjs:10` | branch | if (!trimmed) — 空内容 → 'unknown' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4795 | `subscription.mjs:11` | branch | trimmed.startsWith('{') // trimmed.startsWith('[') — 疑似 JSON，尝试解析判断 sing-box | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4796 | `subscription.mjs:13` | branch | JSON.parse(trimmed) — 解析 JSON 文档 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4797 | `subscription.mjs:14` | branch | doc && Array.isArray(doc.outbounds) — 含 outbounds 数组 → 'singbox' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4798 | `subscription.mjs:15` | branch | catch { /* not json */ } — 非 JSON 时忽略，继续后续判断 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4799 | `subscription.mjs:17` | branch | proxies 正则 — 行首/换行后出现 proxies: → 'clash' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4800 | `subscription.mjs:19` | branch | firstLine — 取第一条非空且非 # 或 // 注释的行（与 parseSharelinkLines 的跳过规则一致），无则 '' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4801 | `subscription.mjs:22` | branch | SHARELINK_PREFIX.test(firstLine) — 命中分享链接前缀 → 'sharelink' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4802 | `subscription.mjs:23` | default | detectSubscriptionFormat 兜底 — 返回 'unknown' | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4803 | `subscription.mjs:27` | function | shareLinkName — const (line)：跳过链接在提示里的名字，优先 #节点名，否则链接开头 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4804 | `subscription.mjs:28` | constant | hash — line.lastIndexOf('#') | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4805 | `subscription.mjs:29` | branch | hash > 0 && hash < line.length - 1 — 有非空锚点名称时尝试解码 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4806 | `subscription.mjs:31` | branch | decodeURIComponent(line.slice(hash + 1)).trim() — 解码并 trim 名称 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4807 | `subscription.mjs:32` | branch | if (name) — 非空名称截断到 80 字符返回 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4808 | `subscription.mjs:33` | branch | catch { /* 转义写坏了 */ } — 解码失败回退链接开头 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4809 | `subscription.mjs:35` | default | shareLinkName 兜底 — line.slice(0, 40) | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4810 | `subscription.mjs:38` | function | parseSharelinkLines — const (text)：逐行解析分享链接，返回 { nodes, skipped } | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4811 | `subscription.mjs:39` | constant | nodes — 解析成功的节点数组 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4812 | `subscription.mjs:40` | constant | skipped — 跳过记录数组 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4813 | `subscription.mjs:41` | branch | for (const rawLine of text.split(/\r?\n/)) — 按行遍历 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4814 | `subscription.mjs:43` | branch | if (!line // line.startsWith('#') // line.startsWith('//')) continue — 空行与注释行跳过 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4815 | `subscription.mjs:45` | branch | parseShareLinkDetailed(line) — 逐条详细解析 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4816 | `subscription.mjs:46` | branch | if (result.node) — 成功则 push 节点 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4817 | `subscription.mjs:47` | branch | else skipped.push — 失败则记 { name: shareLinkName(line), ...result.skip }（协议 + 原因） | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4818 | `subscription.mjs:49` | default | parseSharelinkLines 返回 — { nodes, skipped } | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4819 | `subscription.mjs:52` | export | parseSubscription — export const (text)：统一解析入口，返回 { nodes, skipped, format } | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4820 | `subscription.mjs:53` | constant | content — String(text // '') | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4821 | `subscription.mjs:56` | branch | isProbablyBase64(trimmed) && !SHARELINK_PREFIX.test(trimmed) && !trimmed.startsWith('{') — 疑似 base64 信封：先解包一层 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4822 | `subscription.mjs:58` | branch | decodeBase64(trimmed) — base64 解码 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4823 | `subscription.mjs:59` | branch | decoded && detectSubscriptionFormat(decoded) !== 'unknown' — 解码结果格式可识别才替换 content | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4824 | `subscription.mjs:60` | branch | catch { /* keep original */ } — 解码失败保留原文 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4825 | `subscription.mjs:62` | branch | detectSubscriptionFormat(content) — 按内容识别格式 | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4826 | `subscription.mjs:63` | branch | format === 'clash' — 返回 {...parseClashProxies(content), format} | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4827 | `subscription.mjs:64` | branch | format === 'singbox' — 返回 {...parseSingboxOutbounds(content), format} | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4828 | `subscription.mjs:65` | branch | format === 'sharelink' — 返回 {...parseSharelinkLines(content), format} | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
+| 4829 | `subscription.mjs:66` | default | parseSubscription 兜底 — { nodes: [], skipped: [], format: 'unknown' } | backend/internal/sub/parse.go | 格式识别、base64 信封、Clash/sing-box/分享链接分流 | 一致（Go 解析入口） | 测试通过 | 行为测试 |  |
 | 4830 | `subscription.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 4831 | `subscription.test.mjs:2` | import | test — import test from 'node:test' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 4832 | `subscription.test.mjs:3` | import | detectSubscriptionFormat, parseSubscription — import from './subscription.mjs' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |

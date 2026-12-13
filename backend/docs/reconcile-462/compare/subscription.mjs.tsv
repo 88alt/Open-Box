@@ -1,0 +1,44 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+subscription.mjs	1	import	decodeBase64, isProbablyBase64	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	2	import	parseShareLinkDetailed	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	3	import	parseClashProxies	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	4	import	parseSingboxOutbounds	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	6	constant	SHARELINK_PREFIX	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	8	export	detectSubscriptionFormat	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	9	default	trimmed	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	10	branch	if (!trimmed)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	11	branch	trimmed.startsWith('{') || trimmed.startsWith('[')	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	13	branch	JSON.parse(trimmed)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	14	branch	doc && Array.isArray(doc.outbounds)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	15	branch	catch { /* not json */ }	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	17	branch	proxies 正则	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	19	branch	firstLine	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	22	branch	SHARELINK_PREFIX.test(firstLine)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	23	default	detectSubscriptionFormat 兜底	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	27	function	shareLinkName	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	28	constant	hash	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	29	branch	hash > 0 && hash < line.length - 1	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	31	branch	decodeURIComponent(line.slice(hash + 1)).trim()	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	32	branch	if (name)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	33	branch	catch { /* 转义写坏了 */ }	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	35	default	shareLinkName 兜底	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	38	function	parseSharelinkLines	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	39	constant	nodes	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	40	constant	skipped	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	41	branch	for (const rawLine of text.split(/\r?\n/))	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	43	branch	if (!line || line.startsWith('#') || line.startsWith('//')) continue	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	45	branch	parseShareLinkDetailed(line)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	46	branch	if (result.node)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	47	branch	else skipped.push	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	49	default	parseSharelinkLines 返回	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	52	export	parseSubscription	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	53	constant	content	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	56	branch	isProbablyBase64(trimmed) && !SHARELINK_PREFIX.test(trimmed) && !trimmed.startsWith('{')	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	58	branch	decodeBase64(trimmed)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	59	branch	decoded && detectSubscriptionFormat(decoded) !== 'unknown'	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	60	branch	catch { /* keep original */ }	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	62	branch	detectSubscriptionFormat(content)	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	63	branch	format === 'clash'	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	64	branch	format === 'singbox'	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	65	branch	format === 'sharelink'	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	
+subscription.mjs	66	default	parseSubscription 兜底	一致（Go 解析入口）	backend/internal/sub/parse.go	格式识别、base64 信封、Clash/sing-box/分享链接分流	测试通过	行为测试	

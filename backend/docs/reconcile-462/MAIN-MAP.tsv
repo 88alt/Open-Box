@@ -4785,49 +4785,49 @@ subscription-userinfo.test.mjs	16	headers.get 分支	fetch.go:100	一致
 subscription-userinfo.test.mjs	17	普通对象 + 大小写键	fetch.go:100	一致（HTTP 头大小写不敏感）
 subscription-userinfo.test.mjs	18	headers.get 返回 null	fetch.go:100	一致
 subscription-userinfo.test.mjs	19	headers 为 null	fetch.go:100	一致
-subscription.mjs	1	decodeBase64, isProbablyBase64	backend/internal/sub/parse.go:64	已定位
-subscription.mjs	2	parseShareLinkDetailed		未定位
-subscription.mjs	3	parseClashProxies		未定位
-subscription.mjs	4	parseSingboxOutbounds		未定位
-subscription.mjs	6	SHARELINK_PREFIX		未定位
-subscription.mjs	8	detectSubscriptionFormat		未定位
-subscription.mjs	9	trimmed		未定位
-subscription.mjs	10	if (!trimmed)		未定位
-subscription.mjs	11	trimmed.startsWith('{') || trimmed.startsWith('[')		未定位
-subscription.mjs	13	JSON.parse(trimmed)	backend/internal/httpx/httpx.go:16	已定位
-subscription.mjs	14	doc && Array.isArray(doc.outbounds)		未定位
-subscription.mjs	15	catch { /* not json */ }		未定位
-subscription.mjs	17	proxies 正则	backend/internal/failover/assess.go:52	已定位
-subscription.mjs	19	firstLine	backend/internal/egresscountry/egresscountry.go:436	已定位
-subscription.mjs	22	SHARELINK_PREFIX.test(firstLine)		未定位
-subscription.mjs	23	detectSubscriptionFormat 兜底		未定位
-subscription.mjs	27	shareLinkName		未定位
-subscription.mjs	28	hash	backend/cmd/openbox-backend/main.go:1833	已定位
-subscription.mjs	29	hash > 0 && hash < line.length - 1	backend/cmd/openbox-backend/main.go:1833	已定位
-subscription.mjs	31	decodeURIComponent(line.slice(hash + 1)).trim()		未定位
-subscription.mjs	32	if (name)		未定位
-subscription.mjs	33	catch { /* 转义写坏了 */ }		未定位
-subscription.mjs	35	shareLinkName 兜底		未定位
-subscription.mjs	38	parseSharelinkLines		未定位
-subscription.mjs	39	nodes	backend/internal/backup/backup.go:179	已定位
-subscription.mjs	40	skipped	backend/internal/contentfilter/defaults.go:43	已定位
-subscription.mjs	41	for (const rawLine of text.split(/\r?\n/))		未定位
-subscription.mjs	43	if (!line || line.startsWith('#') || line.startsWith('//')) continue		未定位
-subscription.mjs	45	parseShareLinkDetailed(line)		未定位
-subscription.mjs	46	if (result.node)		未定位
-subscription.mjs	47	else skipped.push		未定位
-subscription.mjs	49	parseSharelinkLines 返回		未定位
-subscription.mjs	52	parseSubscription		未定位
-subscription.mjs	53	content	backend/internal/sub/parse.go:14	已定位
-subscription.mjs	56	isProbablyBase64(trimmed) && !SHARELINK_PREFIX.test(trimmed) && !trimmed.startsWith('{')		未定位
-subscription.mjs	58	decodeBase64(trimmed)	backend/internal/sub/parse.go:64	已定位
-subscription.mjs	59	decoded && detectSubscriptionFormat(decoded) !== 'unknown'		未定位
-subscription.mjs	60	catch { /* keep original */ }		未定位
-subscription.mjs	62	detectSubscriptionFormat(content)		未定位
-subscription.mjs	63	format === 'clash'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription.mjs	64	format === 'singbox'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription.mjs	65	format === 'sharelink'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription.mjs	66	parseSubscription 兜底		未定位
+subscription.mjs	1	decodeBase64, isProbablyBase64	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	2	parseShareLinkDetailed	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	3	parseClashProxies	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	4	parseSingboxOutbounds	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	6	SHARELINK_PREFIX	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	8	detectSubscriptionFormat	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	9	trimmed	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	10	if (!trimmed)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	11	trimmed.startsWith('{') || trimmed.startsWith('[')	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	13	JSON.parse(trimmed)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	14	doc && Array.isArray(doc.outbounds)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	15	catch { /* not json */ }	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	17	proxies 正则	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	19	firstLine	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	22	SHARELINK_PREFIX.test(firstLine)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	23	detectSubscriptionFormat 兜底	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	27	shareLinkName	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	28	hash	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	29	hash > 0 && hash < line.length - 1	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	31	decodeURIComponent(line.slice(hash + 1)).trim()	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	32	if (name)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	33	catch { /* 转义写坏了 */ }	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	35	shareLinkName 兜底	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	38	parseSharelinkLines	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	39	nodes	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	40	skipped	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	41	for (const rawLine of text.split(/\r?\n/))	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	43	if (!line || line.startsWith('#') || line.startsWith('//')) continue	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	45	parseShareLinkDetailed(line)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	46	if (result.node)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	47	else skipped.push	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	49	parseSharelinkLines 返回	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	52	parseSubscription	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	53	content	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	56	isProbablyBase64(trimmed) && !SHARELINK_PREFIX.test(trimmed) && !trimmed.startsWith('{')	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	58	decodeBase64(trimmed)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	59	decoded && detectSubscriptionFormat(decoded) !== 'unknown'	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	60	catch { /* keep original */ }	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	62	detectSubscriptionFormat(content)	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	63	format === 'clash'	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	64	format === 'singbox'	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	65	format === 'sharelink'	backend/internal/sub/parse.go	一致（Go 解析入口）
+subscription.mjs	66	parseSubscription 兜底	backend/internal/sub/parse.go	一致（Go 解析入口）
 subscription.test.mjs	1	assert	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
 subscription.test.mjs	2	test	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
 subscription.test.mjs	3	detectSubscriptionFormat, parseSubscription	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
