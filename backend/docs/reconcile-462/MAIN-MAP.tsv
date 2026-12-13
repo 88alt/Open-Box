@@ -4066,17 +4066,17 @@ rule-list.test.mjs	5	listTagForUrl：同一网址恒同名，可作文件名与 
 rule-list.test.mjs	14	parseRuleList：Clash 行与裸名单混吃，未知类型整行跳过	backend/internal/rulelist/rulelist_test.go	一致
 rule-list.test.mjs	38	parseRuleList：重复只留一条，空名单可识别	backend/internal/rulelist/rulelist_test.go	一致
 rule-list.test.mjs	44	ruleListToSource：一条 headless rule，字段之间是「或」	backend/internal/rulelist/rulelist_test.go	一致
-rule-owner.test.mjs	1	assert		未定位
-rule-owner.test.mjs	2	test		未定位
-rule-owner.test.mjs	3	connectionOwner, findKernelRule, parseKernelRuleText, ruleOwner		未定位
-rule-owner.test.mjs	5	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-rule-owner.test.mjs	6	routing		未定位
-rule-owner.test.mjs	14	rules	backend/internal/clientapp/app_public.go:226	已定位
-rule-owner.test.mjs	26	parseKernelRuleText：单值/列表/截断/动作与出口		未定位
-rule-owner.test.mjs	44	findKernelRule：按内容对回配置条目，出口须一致		未定位
-rule-owner.test.mjs	56	ruleOwner：站点集/前置自定义/内置规则分类		未定位
-rule-owner.test.mjs	73	connectionOwner：链路根是站点集则直接归它，否则按规则原文比对		未定位
-rule-owner.test.mjs	82	终端分流规则带「入站不是共享网络」时去掉该条件再比对		未定位
+rule-owner.test.mjs	1	assert	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	2	test	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	3	connectionOwner, findKernelRule, parseKernelRuleText, ruleOwner	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	5	builtin	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	6	routing	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	14	rules	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	26	parseKernelRuleText：单值/列表/截断/动作与出口	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	44	findKernelRule：按内容对回配置条目，出口须一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	56	ruleOwner：站点集/前置自定义/内置规则分类	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	73	connectionOwner：链路根是站点集则直接归它，否则按规则原文比对	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
+rule-owner.test.mjs	82	终端分流规则带「入站不是共享网络」时去掉该条件再比对	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
 server-info.mjs	1	serverInfo 档案结构		未定位
 server-info.mjs	3	name	backend/internal/clientapp/app_public.go:176	已定位
 server-info.mjs	4	icon		未定位

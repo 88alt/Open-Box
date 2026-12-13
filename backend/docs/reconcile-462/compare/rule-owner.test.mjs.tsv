@@ -1,0 +1,12 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rule-owner.test.mjs	1	import	assert	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	2	import	test	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	3	import	connectionOwner, findKernelRule, parseKernelRuleText, ruleOwner	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	5	constant	builtin	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	6	constant	routing	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	14	constant	rules	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	26	test	parseKernelRuleText：单值/列表/截断/动作与出口	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	44	test	findKernelRule：按内容对回配置条目，出口须一致	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	56	test	ruleOwner：站点集/前置自定义/内置规则分类	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	73	test	connectionOwner：链路根是站点集则直接归它，否则按规则原文比对	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
+rule-owner.test.mjs	82	test	终端分流规则带「入站不是共享网络」时去掉该条件再比对	一致	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	归属/自定义/内置分类期望相同	owner 测试	行为测试	
