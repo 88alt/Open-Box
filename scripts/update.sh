@@ -1403,19 +1403,6 @@ resolve_router_release_tag() {
 
 # 探测单个"渠道"是否真的可用(--probe 保留向后兼容):direct 测直连,其它当镜像前缀。
 probe_mirror_prefix() {
-  # --probe 在主流程读通道设置之前就退出了,CHANNEL / MIRROR_PREFIX / ASSET / SHA_URL
-  # 这里不初始化会在 set -u 下直接崩(本函数开头要先备份前两个)。资产名按上游格式:
-  # 不带版本号的稳定名,校验是同名 .sha256。探测只按被测渠道临时改写,退出前还原。
-  CHANNEL="auto"
-  MIRROR_PREFIX=""
-  if [ -z "${ASSET:-}" ]; then
-    case "$(uname -m)" in
-      x86_64|amd64) ASSET="open-box-linux-x64.tar.gz" ;;
-      aarch64|arm64) ASSET="open-box-linux-arm64.tar.gz" ;;
-      *) ASSET="open-box-linux-$(uname -m).tar.gz" ;;
-    esac
-  fi
-  : "${SHA_URL:=https://github.com/$REPO/releases/latest/download/$ASSET.sha256}"
   candidate="$1"
   probe_file="$TMP_DL/.mirror-probe"
   rm -f "$probe_file"

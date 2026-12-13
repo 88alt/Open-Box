@@ -1,0 +1,3475 @@
+category	item	status	evidence
+i18n	DNSQuery	一致	panel/dist 三语键
+i18n	IPInfoAPI	一致	panel/dist 三语键
+i18n	IPInfoAPITip	一致	panel/dist 三语键
+i18n	MostUsed	一致	panel/dist 三语键
+i18n	OccasionalUsed	一致	panel/dist 三语键
+i18n	RarelyUsed	一致	panel/dist 三语键
+i18n	accessPassword	一致	panel/dist 三语键
+i18n	actions	一致	panel/dist 三语键
+i18n	activationActivate	一致	panel/dist 三语键
+i18n	activationActivated	一致	panel/dist 三语键
+i18n	activationCode	一致	panel/dist 三语键
+i18n	activationDeactivate	一致	panel/dist 三语键
+i18n	activationDeactivateConfirm	一致	panel/dist 三语键
+i18n	activationDone	一致	panel/dist 三语键
+i18n	activationFailed	一致	panel/dist 三语键
+i18n	activationHint	一致	panel/dist 三语键
+i18n	activationInvalid	一致	panel/dist 三语键
+i18n	activationLeft	一致	panel/dist 三语键
+i18n	activationOff	一致	panel/dist 三语键
+i18n	activationRight	一致	panel/dist 三语键
+i18n	activationSaved	一致	panel/dist 三语键
+i18n	activationTitle	一致	panel/dist 三语键
+i18n	aggregateBy	一致	panel/dist 三语键
+i18n	aggregateByDestination	一致	panel/dist 三语键
+i18n	aggregateByNode	一致	panel/dist 三语键
+i18n	aggregateByOutbound	一致	panel/dist 三语键
+i18n	aggregateByProcess	一致	panel/dist 三语键
+i18n	aggregateBySourceIP	一致	panel/dist 三语键
+i18n	aiRelayLabel	一致	panel/dist 三语键
+i18n	aiRelayOnDemand	一致	panel/dist 三语键
+i18n	aiRelaySubscription	一致	panel/dist 三语键
+i18n	all	一致	panel/dist 三语键
+i18n	allowLan	一致	panel/dist 三语键
+i18n	auto	一致	panel/dist 三语键
+i18n	autoCleanupInterval	一致	panel/dist 三语键
+i18n	autoCleanupIntervalMonth	一致	panel/dist 三语键
+i18n	autoCleanupIntervalNever	一致	panel/dist 三语键
+i18n	autoCleanupIntervalQuarter	一致	panel/dist 三语键
+i18n	autoCleanupIntervalWeek	一致	panel/dist 三语键
+i18n	autoConnectionCheckWhenStart	一致	panel/dist 三语键
+i18n	autoDisconnectIdleUDP	一致	panel/dist 三语键
+i18n	autoDisconnectIdleUDPTime	一致	panel/dist 三语键
+i18n	autoDisconnectIdleUDPTip	一致	panel/dist 三语键
+i18n	autoIPCheckWhenStart	一致	panel/dist 三语键
+i18n	autoImportFromUrl	一致	panel/dist 三语键
+i18n	autoImportFromUrlTip	一致	panel/dist 三语键
+i18n	autoSwitchTheme	一致	panel/dist 三语键
+i18n	autoUpgrade	一致	panel/dist 三语键
+i18n	automaticDisconnection	一致	panel/dist 三语键
+i18n	backend	一致	panel/dist 三语键
+i18n	backendSettings	一致	panel/dist 三语键
+i18n	backupBadFile	一致	panel/dist 三语键
+i18n	backupDescription	一致	panel/dist 三语键
+i18n	backupDropHint	一致	panel/dist 三语键
+i18n	backupExport	一致	panel/dist 三语键
+i18n	backupExportFailed	一致	panel/dist 三语键
+i18n	backupExportHint	一致	panel/dist 三语键
+i18n	backupExported	一致	panel/dist 三语键
+i18n	backupImport	一致	panel/dist 三语键
+i18n	backupImportConfirm	一致	panel/dist 三语键
+i18n	backupImportConfirmTitle	一致	panel/dist 三语键
+i18n	backupImportFailed	一致	panel/dist 三语键
+i18n	backupImportHint	一致	panel/dist 三语键
+i18n	backupImportedDone	一致	panel/dist 三语键
+i18n	backupImportedRefreshFailed	一致	panel/dist 三语键
+i18n	backupImportedRefreshed	一致	panel/dist 三语键
+i18n	backupIncludeChainProxies	一致	panel/dist 三语键
+i18n	backupIncludeClientRoutes	一致	panel/dist 三语键
+i18n	backupIncludeServers	一致	panel/dist 三语键
+i18n	backupIncludeSubscriptions	一致	panel/dist 三语键
+i18n	backupModeAppend	一致	panel/dist 三语键
+i18n	backupModeAppendHint	一致	panel/dist 三语键
+i18n	backupModeOthersHint	一致	panel/dist 三语键
+i18n	backupModeReplace	一致	panel/dist 三语键
+i18n	backupModeReplaceHint	一致	panel/dist 三语键
+i18n	backupPartsBase	一致	panel/dist 三语键
+i18n	backupPartsChainProxies	一致	panel/dist 三语键
+i18n	backupPartsClientRoutes	一致	panel/dist 三语键
+i18n	backupPartsPanel	一致	panel/dist 三语键
+i18n	backupPartsPanelWithBackground	一致	panel/dist 三语键
+i18n	backupPartsServers	一致	panel/dist 三语键
+i18n	backupPartsSubscriptions	一致	panel/dist 三语键
+i18n	backupRefreshingSubscriptions	一致	panel/dist 三语键
+i18n	backupSubscriptionsModeLabel	一致	panel/dist 三语键
+i18n	backupTitle	一致	panel/dist 三语键
+i18n	bandwidthAdequateDesc	一致	panel/dist 三语键
+i18n	bandwidthAdequateShort	一致	panel/dist 三语键
+i18n	bandwidthClientDisabled	一致	panel/dist 三语键
+i18n	bandwidthCustomUrl	一致	panel/dist 三语键
+i18n	bandwidthCustomUrlInvalid	一致	panel/dist 三语键
+i18n	bandwidthCustomUrlPlaceholder	一致	panel/dist 三语键
+i18n	bandwidthDaily	一致	panel/dist 三语键
+i18n	bandwidthDays	一致	panel/dist 三语键
+i18n	bandwidthDownloadCap	一致	panel/dist 三语键
+i18n	bandwidthEnable	一致	panel/dist 三语键
+i18n	bandwidthEndpoint	一致	panel/dist 三语键
+i18n	bandwidthEndpointApple	一致	panel/dist 三语键
+i18n	bandwidthEndpointCachefly	一致	panel/dist 三语键
+i18n	bandwidthEndpointCloudflare	一致	panel/dist 三语键
+i18n	bandwidthEndpointCustom	一致	panel/dist 三语键
+i18n	bandwidthEndpointHint	一致	panel/dist 三语键
+i18n	bandwidthEndpointSaved	一致	panel/dist 三语键
+i18n	bandwidthExample	一致	panel/dist 三语键
+i18n	bandwidthExample_failover	一致	panel/dist 三语键
+i18n	bandwidthExample_loadbalance	一致	panel/dist 三语键
+i18n	bandwidthExample_urltest	一致	panel/dist 三语键
+i18n	bandwidthGoodShort	一致	panel/dist 三语键
+i18n	bandwidthHealthFirst	一致	panel/dist 三语键
+i18n	bandwidthHelpCurrent	一致	panel/dist 三语键
+i18n	bandwidthHelpCurrentBusiness	[例外C]	[例外C]
+i18n	bandwidthHelpCurrentEndpoint	一致	panel/dist 三语键
+i18n	bandwidthHelpCurrentTest	一致	panel/dist 三语键
+i18n	bandwidthHelpCurrentTestDaily	一致	panel/dist 三语键
+i18n	bandwidthHelpEditLocation	一致	panel/dist 三语键
+i18n	bandwidthHelpLoading	一致	panel/dist 三语键
+i18n	bandwidthHelpSwitchOff	一致	panel/dist 三语键
+i18n	bandwidthHelpSwitchOn	一致	panel/dist 三语键
+i18n	bandwidthHelpTitle	一致	panel/dist 三语键
+i18n	bandwidthHelpUnavailable	一致	panel/dist 三语键
+i18n	bandwidthHours	一致	panel/dist 三语键
+i18n	bandwidthManualComplete	一致	panel/dist 三语键
+i18n	bandwidthManualCompleteRecovering	一致	panel/dist 三语键
+i18n	bandwidthManualFailed	一致	panel/dist 三语键
+i18n	bandwidthManualQueued	一致	panel/dist 三语键
+i18n	bandwidthOff	一致	panel/dist 三语键
+i18n	bandwidthOff_failover	一致	panel/dist 三语键
+i18n	bandwidthOff_loadbalance	一致	panel/dist 三语键
+i18n	bandwidthOff_urltest	一致	panel/dist 三语键
+i18n	bandwidthOn	一致	panel/dist 三语键
+i18n	bandwidthOn_failover	一致	panel/dist 三语键
+i18n	bandwidthOn_loadbalance	一致	panel/dist 三语键
+i18n	bandwidthOn_urltest	一致	panel/dist 三语键
+i18n	bandwidthPeriod	一致	panel/dist 三语键
+i18n	bandwidthPeriodInvalid	一致	panel/dist 三语键
+i18n	bandwidthPeriodUnit	一致	panel/dist 三语键
+i18n	bandwidthPoorDesc	一致	panel/dist 三语键
+i18n	bandwidthPoorShort	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpCap	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpEndpoint	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpExample	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpExampleHeading	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpInterval	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpIntro	一致	panel/dist 三语键
+i18n	bandwidthSettingsHelpLabel	一致	panel/dist 三语键
+i18n	bandwidthSettingsTitle	一致	panel/dist 三语键
+i18n	bandwidthSharedHelp	一致	panel/dist 三语键
+i18n	bandwidthStartHour	一致	panel/dist 三语键
+i18n	bandwidthThresholds	一致	panel/dist 三语键
+i18n	bar	一致	panel/dist 三语键
+i18n	blockQuicDescription	一致	panel/dist 三语键
+i18n	blockQuicTitle	一致	panel/dist 三语键
+i18n	blurIntensity	一致	panel/dist 三语键
+i18n	businessOverviewBreakdown	[例外C]	[例外C]
+i18n	businessOverviewColClient	[例外C]	[例外C]
+i18n	businessOverviewColFrom	[例外C]	[例外C]
+i18n	businessOverviewColPolicy	[例外C]	[例外C]
+i18n	businessOverviewColReason	[例外C]	[例外C]
+i18n	businessOverviewColSwitch	[例外C]	[例外C]
+i18n	businessOverviewColTarget	[例外C]	[例外C]
+i18n	businessOverviewColTime	[例外C]	[例外C]
+i18n	businessOverviewColTo	[例外C]	[例外C]
+i18n	businessOverviewCollapse	[例外C]	[例外C]
+i18n	businessOverviewEnabled	[例外C]	[例外C]
+i18n	businessOverviewExpand	[例外C]	[例外C]
+i18n	businessOverviewGroupCollapse	[例外C]	[例外C]
+i18n	businessOverviewGroupExpand	[例外C]	[例外C]
+i18n	businessOverviewHelpCount	[例外C]	[例外C]
+i18n	businessOverviewHelpExample	[例外C]	[例外C]
+i18n	businessOverviewHelpWindow	[例外C]	[例外C]
+i18n	businessOverviewHits	[例外C]	[例外C]
+i18n	businessOverviewLane	[例外C]	[例外C]
+i18n	businessOverviewLatest	[例外C]	[例外C]
+i18n	businessOverviewLoading	[例外C]	[例外C]
+i18n	businessOverviewNoEvents	[例外C]	[例外C]
+i18n	businessOverviewNoStats	[例外C]	[例外C]
+i18n	businessOverviewOff	[例外C]	[例外C]
+i18n	businessOverviewReason_performance	[例外C]	[例外C]
+i18n	businessOverviewReason_reliability	[例外C]	[例外C]
+i18n	businessOverviewSettings	[例外C]	[例外C]
+i18n	businessOverviewSwitch	[例外C]	[例外C]
+i18n	businessOverviewWindow	[例外C]	[例外C]
+i18n	businessOverview_manual_lane	[例外C]	[例外C]
+i18n	businessOverview_no_backup	[例外C]	[例外C]
+i18n	businessOverview_pending	[例外C]	[例外C]
+i18n	businessOverview_running	[例外C]	[例外C]
+i18n	businessOverview_unavailable	[例外C]	[例外C]
+i18n	businessOverview_waiting	[例外C]	[例外C]
+i18n	businessPerformanceTtl	[例外C]	[例外C]
+i18n	businessPreference	[例外C]	[例外C]
+i18n	businessPreferenceMinutes	[例外C]	[例外C]
+i18n	businessReliabilityHalfLife	[例外C]	[例外C]
+i18n	businessSettingsHelpIntro	[例外C]	[例外C]
+i18n	businessSettingsHelpPerformance	[例外C]	[例外C]
+i18n	businessSettingsHelpPerformanceExample	[例外C]	[例外C]
+i18n	businessSettingsHelpReliability	[例外C]	[例外C]
+i18n	businessSettingsHelpReliabilityExample	[例外C]	[例外C]
+i18n	businessSettingsHelpScope	[例外C]	[例外C]
+i18n	businessSettingsHelp_failover	[例外C]	[例外C]
+i18n	businessSettingsHelp_loadbalance	[例外C]	[例外C]
+i18n	businessSettingsHelp_urltest	[例外C]	[例外C]
+i18n	bypassPortsDescription	一致	panel/dist 三语键
+i18n	bypassPortsHint	一致	panel/dist 三语键
+i18n	bypassPortsInvalid	一致	panel/dist 三语键
+i18n	bypassPortsModeBlacklist	一致	panel/dist 三语键
+i18n	bypassPortsModeWhitelist	一致	panel/dist 三语键
+i18n	bypassPortsPlaceholder	一致	panel/dist 三语键
+i18n	bypassPortsTitle	一致	panel/dist 三语键
+i18n	bypassPortsWhitelistHint	一致	panel/dist 三语键
+i18n	cancel	一致	panel/dist 三语键
+i18n	card	一致	panel/dist 三语键
+i18n	category	一致	panel/dist 三语键
+i18n	cfAdd	一致	panel/dist 三语键
+i18n	cfContent	一致	panel/dist 三语键
+i18n	cfCounts	一致	panel/dist 三语键
+i18n	cfDelete	一致	panel/dist 三语键
+i18n	cfDeleteConfirm	一致	panel/dist 三语键
+i18n	cfDescription	一致	panel/dist 三语键
+i18n	cfEdit	一致	panel/dist 三语键
+i18n	cfEmpty	一致	panel/dist 三语键
+i18n	cfFailed	一致	panel/dist 三语键
+i18n	cfFile	一致	panel/dist 三语键
+i18n	cfFileTooLarge	一致	panel/dist 三语键
+i18n	cfFormat	一致	panel/dist 三语键
+i18n	cfLoaded	一致	panel/dist 三语键
+i18n	cfName	一致	panel/dist 三语键
+i18n	cfParse	一致	panel/dist 三语键
+i18n	cfPaste	一致	panel/dist 三语键
+i18n	cfRestore	一致	panel/dist 三语键
+i18n	cfRestoreConfirm	一致	panel/dist 三语键
+i18n	cfRestored	一致	panel/dist 三语键
+i18n	cfSave	一致	panel/dist 三语键
+i18n	cfSaved	一致	panel/dist 三语键
+i18n	cfSkipped	一致	panel/dist 三语键
+i18n	cfSnapshotHint	一致	panel/dist 三语键
+i18n	cfSyncHint	一致	panel/dist 三语键
+i18n	cfTitle	一致	panel/dist 三语键
+i18n	cfToggle	一致	panel/dist 三语键
+i18n	cfUpdate	一致	panel/dist 三语键
+i18n	cfUrl	一致	panel/dist 三语键
+i18n	chainNodesSection	一致	panel/dist 三语键
+i18n	chainProxyAdd	一致	panel/dist 三语键
+i18n	chainProxyAddTitle	一致	panel/dist 三语键
+i18n	chainProxyDeleteConfirm	一致	panel/dist 三语键
+i18n	chainProxyDnsHint	一致	panel/dist 三语键
+i18n	chainProxyEditTitle	一致	panel/dist 三语键
+i18n	chainProxyEmptyHint	[例外B]	[例外B]
+i18n	chainProxyEmptyHintSuffix	一致	panel/dist 三语键
+i18n	chainProxyErrHost	一致	panel/dist 三语键
+i18n	chainProxyErrLink	一致	panel/dist 三语键
+i18n	chainProxyErrName	一致	panel/dist 三语键
+i18n	chainProxyErrPort	一致	panel/dist 三语键
+i18n	chainProxyErrSelf	一致	panel/dist 三语键
+i18n	chainProxyErrUpstream	一致	panel/dist 三语键
+i18n	chainProxyExitIp	一致	panel/dist 三语键
+i18n	chainProxyHint	一致	panel/dist 三语键
+i18n	chainProxyHostLabel	一致	panel/dist 三语键
+i18n	chainProxyIpDetail	一致	panel/dist 三语键
+i18n	chainProxyIpDetailTip	一致	panel/dist 三语键
+i18n	chainProxyIpFailed	一致	panel/dist 三语键
+i18n	chainProxyIpUnknown	一致	panel/dist 三语键
+i18n	chainProxyLatencyNotInKernel	一致	panel/dist 三语键
+i18n	chainProxyLinkHint	一致	panel/dist 三语键
+i18n	chainProxyLinkLabel	一致	panel/dist 三语键
+i18n	chainProxyLinkPlaceholder	一致	panel/dist 三语键
+i18n	chainProxyModeFields	一致	panel/dist 三语键
+i18n	chainProxyModeLink	一致	panel/dist 三语键
+i18n	chainProxyNameLabel	一致	panel/dist 三语键
+i18n	chainProxyNamePlaceholder	一致	panel/dist 三语键
+i18n	chainProxyPassLabel	一致	panel/dist 三语键
+i18n	chainProxyPortLabel	一致	panel/dist 三语键
+i18n	chainProxySaved	一致	panel/dist 三语键
+i18n	chainProxyTab	一致	panel/dist 三语键
+i18n	chainProxyTest	一致	panel/dist 三语键
+i18n	chainProxyTestFailed	一致	panel/dist 三语键
+i18n	chainProxyTestHint	一致	panel/dist 三语键
+i18n	chainProxyTestVia	一致	panel/dist 三语键
+i18n	chainProxyUpstreamLabel	一致	panel/dist 三语键
+i18n	chainProxyUpstreamMissing	一致	panel/dist 三语键
+i18n	chainProxyUserLabel	一致	panel/dist 三语键
+i18n	chainProxyVia	一致	panel/dist 三语键
+i18n	chainTargetTip	一致	panel/dist 三语键
+i18n	chainUpstreamLayer	一致	panel/dist 三语键
+i18n	chainUpstreamLayerTip	一致	panel/dist 三语键
+i18n	chains	一致	panel/dist 三语键
+i18n	changePassword	一致	panel/dist 三语键
+i18n	changePasswordDescription	一致	panel/dist 三语键
+i18n	changePasswordFailed	一致	panel/dist 三语键
+i18n	chartPause	一致	panel/dist 三语键
+i18n	chartResume	一致	panel/dist 三语键
+i18n	chartsCard	一致	panel/dist 三语键
+i18n	checkUpgrade	一致	panel/dist 三语键
+i18n	chinaIP	一致	panel/dist 三语键
+i18n	clearConnectionHistory	一致	panel/dist 三语键
+i18n	clearConnectionHistoryConfirm	一致	panel/dist 三语键
+i18n	clearConnectionHistorySuccess	一致	panel/dist 三语键
+i18n	clearInput	一致	panel/dist 三语键
+i18n	clientAppsTab	一致	panel/dist 三语键
+i18n	clientConfigDescription	一致	panel/dist 三语键
+i18n	clientConfigExportFailed	一致	panel/dist 三语键
+i18n	clientConfigExportFile	一致	panel/dist 三语键
+i18n	clientConfigExported	一致	panel/dist 三语键
+i18n	clientConfigLastSync	一致	panel/dist 三语键
+i18n	clientConfigLoadFailed	一致	panel/dist 三语键
+i18n	clientConfigNeverSynced	一致	panel/dist 三语键
+i18n	clientConfigNoLan	一致	panel/dist 三语键
+i18n	clientConfigPowerFailed	一致	panel/dist 三语键
+i18n	clientConfigPowerOff	一致	panel/dist 三语键
+i18n	clientConfigPowerOn	一致	panel/dist 三语键
+i18n	clientConfigScanHint	一致	panel/dist 三语键
+i18n	clientConfigSyncDisabled	一致	panel/dist 三语键
+i18n	clientConfigSyncEnabled	一致	panel/dist 三语键
+i18n	clientConfigSyncOffHint	一致	panel/dist 三语键
+i18n	clientConfigTitle	一致	panel/dist 三语键
+i18n	clientDownloadButton	[例外D]	[例外D]
+i18n	clientDownloadComingSoon	[例外D]	[例外D]
+i18n	clientDownloadFastWith	[例外D]	[例外D]
+i18n	clientDownloadFromGithub	[例外D]	[例外D]
+i18n	clientDownloadLatest	[例外D]	[例外D]
+i18n	clientDownloadOpenReleases	[例外D]	[例外D]
+i18n	clientDownloadQrHint	[例外D]	[例外D]
+i18n	clientDownloadQrTitle	[例外D]	[例外D]
+i18n	clientDownloadReqAndroid	[例外D]	[例外D]
+i18n	clientDownloadReqLinux	[例外D]	[例外D]
+i18n	clientDownloadReqMacos	[例外D]	[例外D]
+i18n	clientDownloadReqPending	[例外D]	[例外D]
+i18n	clientDownloadReqWindows	[例外D]	[例外D]
+i18n	clientDownloadTitle	[例外D]	[例外D]
+i18n	clientRouteAdd	一致	panel/dist 三语键
+i18n	clientRouteAddTitle	一致	panel/dist 三语键
+i18n	clientRouteAdmitActive	一致	panel/dist 三语键
+i18n	clientRouteAdmitBadge	一致	panel/dist 三语键
+i18n	clientRouteAdmitHint	一致	panel/dist 三语键
+i18n	clientRouteAdmitLabel	一致	panel/dist 三语键
+i18n	clientRouteBypassBadge	一致	panel/dist 三语键
+i18n	clientRouteBypassHint	一致	panel/dist 三语键
+i18n	clientRouteBypassLabel	一致	panel/dist 三语键
+i18n	clientRouteDeleteConfirm	一致	panel/dist 三语键
+i18n	clientRouteDnsHint	一致	panel/dist 三语键
+i18n	clientRouteDnsLabel	一致	panel/dist 三语键
+i18n	clientRouteEditTitle	一致	panel/dist 三语键
+i18n	clientRouteEmpty	一致	panel/dist 三语键
+i18n	clientRouteErrMacs	一致	panel/dist 三语键
+i18n	clientRouteErrName	一致	panel/dist 三语键
+i18n	clientRouteErrNoMacs	一致	panel/dist 三语键
+i18n	clientRouteErrNoSources	一致	panel/dist 三语键
+i18n	clientRouteErrOutbound	一致	panel/dist 三语键
+i18n	clientRouteErrSources	一致	panel/dist 三语键
+i18n	clientRouteHint	一致	panel/dist 三语键
+i18n	clientRouteKnownLabel	一致	panel/dist 三语键
+i18n	clientRouteKnownPlaceholder	一致	panel/dist 三语键
+i18n	clientRouteMacsPlaceholder	一致	panel/dist 三语键
+i18n	clientRouteMatchIp	一致	panel/dist 三语键
+i18n	clientRouteMatchIpHint	一致	panel/dist 三语键
+i18n	clientRouteMatchMac	一致	panel/dist 三语键
+i18n	clientRouteMatchMacHint	一致	panel/dist 三语键
+i18n	clientRouteModeLabel	一致	panel/dist 三语键
+i18n	clientRouteModeRoute	一致	panel/dist 三语键
+i18n	clientRouteModeRouteHint	一致	panel/dist 三语键
+i18n	clientRouteNameLabel	一致	panel/dist 三语键
+i18n	clientRouteNamePlaceholder	一致	panel/dist 三语键
+i18n	clientRouteOutboundBuiltin	一致	panel/dist 三语键
+i18n	clientRouteOutboundGroups	一致	panel/dist 三语键
+i18n	clientRouteOutboundLabel	一致	panel/dist 三语键
+i18n	clientRouteOutboundMissing	一致	panel/dist 三语键
+i18n	clientRouteOutboundNodes	一致	panel/dist 三语键
+i18n	clientRouteSaved	一致	panel/dist 三语键
+i18n	clientRouteSourcesLabel	一致	panel/dist 三语键
+i18n	clientRouteSourcesPlaceholder	一致	panel/dist 三语键
+i18n	clientRoutingTab	一致	panel/dist 三语键
+i18n	clientSystemDns	一致	panel/dist 三语键
+i18n	clientSystemDnsHint	一致	panel/dist 三语键
+i18n	close	一致	panel/dist 三语键
+i18n	collapsePenetration	一致	panel/dist 三语键
+i18n	comingSoon	一致	panel/dist 三语键
+i18n	confirm	一致	panel/dist 三语键
+i18n	confirmIn	一致	panel/dist 三语键
+i18n	confirmNewPassword	一致	panel/dist 三语键
+i18n	connectTime	一致	panel/dist 三语键
+i18n	connectionCardAddRow	一致	panel/dist 三语键
+i18n	connectionCardCustomize	一致	panel/dist 三语键
+i18n	connectionCardLineDeleteConfirm	一致	panel/dist 三语键
+i18n	connectionCount	一致	panel/dist 三语键
+i18n	connectionDetails	一致	panel/dist 三语键
+i18n	connectionDevice	一致	panel/dist 三语键
+i18n	connectionDeviceAlias	一致	panel/dist 三语键
+i18n	connectionDeviceHostname	一致	panel/dist 三语键
+i18n	connectionDeviceIP	一致	panel/dist 三语键
+i18n	connectionDeviceMAC	一致	panel/dist 三语键
+i18n	connectionDeviceRename	一致	panel/dist 三语键
+i18n	connectionDeviceRenameByIP	一致	panel/dist 三语键
+i18n	connectionDeviceRenameByMAC	一致	panel/dist 三语键
+i18n	connectionDeviceRenameSaved	一致	panel/dist 三语键
+i18n	connectionDeviceRenameTitle	一致	panel/dist 三语键
+i18n	connectionEditTargetRouting	一致	panel/dist 三语键
+i18n	connectionFormatted	一致	panel/dist 三语键
+i18n	connectionGroupCount	一致	panel/dist 三语键
+i18n	connectionHistory	一致	panel/dist 三语键
+i18n	connectionJSON	一致	panel/dist 三语键
+i18n	connectionRoutingTab	一致	panel/dist 三语键
+i18n	connectionRoutingUnmatched	一致	panel/dist 三语键
+i18n	connectionSettings	一致	panel/dist 三语键
+i18n	connectionSort	一致	panel/dist 三语键
+i18n	connectionSortAscending	一致	panel/dist 三语键
+i18n	connectionSortDescending	一致	panel/dist 三语键
+i18n	connectionStarted	一致	panel/dist 三语键
+i18n	connectionStyle	一致	panel/dist 三语键
+i18n	connectionStyleMobile	一致	panel/dist 三语键
+i18n	connectionStylePC	一致	panel/dist 三语键
+i18n	connectionSubgroup	一致	panel/dist 三语键
+i18n	connectionSubgroupDevice	一致	panel/dist 三语键
+i18n	connectionSubgroupNone	一致	panel/dist 三语键
+i18n	connectionSubgroupRouting	一致	panel/dist 三语键
+i18n	connectionSubgroupTarget	一致	panel/dist 三语键
+i18n	connectionTableCustomize	一致	panel/dist 三语键
+i18n	connectionTarget	一致	panel/dist 三语键
+i18n	connectionTargetRoutingAdd	一致	panel/dist 三语键
+i18n	connectionTargetRoutingCidr	一致	panel/dist 三语键
+i18n	connectionTargetRoutingDeferred	一致	panel/dist 三语键
+i18n	connectionTargetRoutingDomain	一致	panel/dist 三语键
+i18n	connectionTargetRoutingHint	一致	panel/dist 三语键
+i18n	connectionTargetRoutingIncomplete	一致	panel/dist 三语键
+i18n	connectionTargetRoutingInvalid	一致	panel/dist 三语键
+i18n	connectionTargetRoutingIp	一致	panel/dist 三语键
+i18n	connectionTargetRoutingLoading	一致	panel/dist 三语键
+i18n	connectionTargetRoutingMatchOrder	一致	panel/dist 三语键
+i18n	connectionTargetRoutingMatches	一致	panel/dist 三语键
+i18n	connectionTargetRoutingNoMatches	一致	panel/dist 三语键
+i18n	connectionTargetRoutingNoSelection	一致	panel/dist 三语键
+i18n	connectionTargetRoutingOriginal	一致	panel/dist 三语键
+i18n	connectionTargetRoutingPolicy	一致	panel/dist 三语键
+i18n	connectionTargetRoutingReadOnly	一致	panel/dist 三语键
+i18n	connectionTargetRoutingRemove	一致	panel/dist 三语键
+i18n	connectionTargetRoutingSaved	一致	panel/dist 三语键
+i18n	connectionTargetRoutingSuffix	一致	panel/dist 三语键
+i18n	connectionTargetRoutingUnsupported	一致	panel/dist 三语键
+i18n	connectionTopology	一致	panel/dist 三语键
+i18n	connections	一致	panel/dist 三语键
+i18n	connectionsByDevice	一致	panel/dist 三语键
+i18n	connectionsByTarget	一致	panel/dist 三语键
+i18n	content	一致	panel/dist 三语键
+i18n	copyFailed	一致	panel/dist 三语键
+i18n	copyLink	一致	panel/dist 三语键
+i18n	copySuccess	一致	panel/dist 三语键
+i18n	cpuLoadHighShort	一致	panel/dist 三语键
+i18n	cpuLoadLowDesc	一致	panel/dist 三语键
+i18n	cpuLoadLowShort	一致	panel/dist 三语键
+i18n	cpuLoadMediumDesc	一致	panel/dist 三语键
+i18n	cpuLoadMediumShort	一致	panel/dist 三语键
+i18n	cpuLoadThresholds	一致	panel/dist 三语键
+i18n	currentPassword	一致	panel/dist 三语键
+i18n	currentPasswordIncorrect	一致	panel/dist 三语键
+i18n	custom	一致	panel/dist 三语键
+i18n	customBackgroundURL	一致	panel/dist 三语键
+i18n	customDnsAdd	[例外G]	[例外G]
+i18n	customGlobalNode	一致	panel/dist 三语键
+i18n	customIcon	一致	panel/dist 三语键
+i18n	customIconDeleteConfirm	一致	panel/dist 三语键
+i18n	customTheme	一致	panel/dist 三语键
+i18n	dailyTraffic	一致	panel/dist 三语键
+i18n	darkTheme	一致	panel/dist 三语键
+i18n	defaultTheme	一致	panel/dist 三语键
+i18n	defaultsort	一致	panel/dist 三语键
+i18n	delete	一致	panel/dist 三语键
+i18n	deployConflict	一致	panel/dist 三语键
+i18n	deployDetailLabel	一致	panel/dist 三语键
+i18n	deployFallback	一致	panel/dist 三语键
+i18n	deploySuccess	一致	panel/dist 三语键
+i18n	deployValidateFailed	一致	panel/dist 三语键
+i18n	desensitizedExport	一致	panel/dist 三语键
+i18n	desensitizedExportDescription	一致	panel/dist 三语键
+i18n	desensitizedExportTip	一致	panel/dist 三语键
+i18n	destination	一致	panel/dist 三语键
+i18n	destinationType	一致	panel/dist 三语键
+i18n	detectionThresholds	一致	panel/dist 三语键
+i18n	dfActions	一致	panel/dist 三语键
+i18n	dfAdd	一致	panel/dist 三语键
+i18n	dfAllResults	一致	panel/dist 三语键
+i18n	dfAllow	一致	panel/dist 三语键
+i18n	dfAllowHint	一致	panel/dist 三语键
+i18n	dfAllowed	一致	panel/dist 三语键
+i18n	dfApplied	一致	panel/dist 三语键
+i18n	dfAuto	一致	panel/dist 三语键
+i18n	dfAutoAt	一致	panel/dist 三语键
+i18n	dfAutoDays	一致	panel/dist 三语键
+i18n	dfAutoEvery	一致	panel/dist 三语键
+i18n	dfAutoHint	一致	panel/dist 三语键
+i18n	dfAverage	一致	panel/dist 三语键
+i18n	dfBlocked	一致	panel/dist 三语键
+i18n	dfCached	一致	panel/dist 三语键
+i18n	dfCollectDisabled	一致	panel/dist 三语键
+i18n	dfConfirmDelete	一致	panel/dist 三语键
+i18n	dfCount	一致	panel/dist 三语键
+i18n	dfDelete	一致	panel/dist 三语键
+i18n	dfDescription	一致	panel/dist 三语键
+i18n	dfDisabled	一致	panel/dist 三语键
+i18n	dfDisconnected	一致	panel/dist 三语键
+i18n	dfDnsmasqAnswered	一致	panel/dist 三语键
+i18n	dfDomain	一致	panel/dist 三语键
+i18n	dfDuration	一致	panel/dist 三语键
+i18n	dfEdit	一致	panel/dist 三语键
+i18n	dfEditList	一致	panel/dist 三语键
+i18n	dfEmptyLists	一致	panel/dist 三语键
+i18n	dfEnabled	一致	panel/dist 三语键
+i18n	dfError	一致	panel/dist 三语键
+i18n	dfLoading	一致	panel/dist 三语键
+i18n	dfLocal	一致	panel/dist 三语键
+i18n	dfManage	一致	panel/dist 三语键
+i18n	dfMatchedList	一致	panel/dist 三语键
+i18n	dfName	一致	panel/dist 三语键
+i18n	dfNext	一致	panel/dist 三语键
+i18n	dfNoBlocks	一致	panel/dist 三语键
+i18n	dfNoRecords	一致	panel/dist 三语键
+i18n	dfNotDownloaded	一致	panel/dist 三语键
+i18n	dfOverview	一致	panel/dist 三语键
+i18n	dfPolicy	一致	panel/dist 三语键
+i18n	dfPreview	一致	panel/dist 三语键
+i18n	dfPreviewAllow	一致	panel/dist 三语键
+i18n	dfPreviewBlock	一致	panel/dist 三语键
+i18n	dfPreviewDownloaded	一致	panel/dist 三语键
+i18n	dfPreviewFilterAllow	一致	panel/dist 三语键
+i18n	dfPreviewFilterBlock	一致	panel/dist 三语键
+i18n	dfPreviewTitle	一致	panel/dist 三语键
+i18n	dfPreviewUrl	一致	panel/dist 三语键
+i18n	dfPrevious	一致	panel/dist 三语键
+i18n	dfQueries	一致	panel/dist 三语键
+i18n	dfQuery	一致	panel/dist 三语键
+i18n	dfQueryLogFailed	一致	panel/dist 三语键
+i18n	dfQueryLogUser	一致	panel/dist 三语键
+i18n	dfRecordHint	一致	panel/dist 三语键
+i18n	dfRecords	一致	panel/dist 三语键
+i18n	dfResult	一致	panel/dist 三语键
+i18n	dfRouterSelf	一致	panel/dist 三语键
+i18n	dfRouterSource	一致	panel/dist 三语键
+i18n	dfSaveAllow	一致	panel/dist 三语键
+i18n	dfSaved	一致	panel/dist 三语键
+i18n	dfScope	一致	panel/dist 三语键
+i18n	dfSearch	一致	panel/dist 三语键
+i18n	dfSkipped	一致	panel/dist 三语键
+i18n	dfSource	一致	panel/dist 三语键
+i18n	dfSwitch	一致	panel/dist 三语键
+i18n	dfTime	一致	panel/dist 三语键
+i18n	dfTimingHint	一致	panel/dist 三语键
+i18n	dfTitle	一致	panel/dist 三语键
+i18n	dfTop	一致	panel/dist 三语键
+i18n	dfTotal	一致	panel/dist 三语键
+i18n	dfType	一致	panel/dist 三语键
+i18n	dfUnknown	一致	panel/dist 三语键
+i18n	dfUpdate	一致	panel/dist 三语键
+i18n	dfUpdateList	一致	panel/dist 三语键
+i18n	dfUpdated	一致	panel/dist 三语键
+i18n	dfUpdating	一致	panel/dist 三语键
+i18n	dfUrl	一致	panel/dist 三语键
+i18n	diagnosticsDescription	一致	panel/dist 三语键
+i18n	diagnosticsExport	一致	panel/dist 三语键
+i18n	diagnosticsExportFailed	一致	panel/dist 三语键
+i18n	diagnosticsExported	一致	panel/dist 三语键
+i18n	diagnosticsHint	一致	panel/dist 三语键
+i18n	diagnosticsTitle	一致	panel/dist 三语键
+i18n	direct	一致	panel/dist 三语键
+i18n	directBypassDescription	一致	panel/dist 三语键
+i18n	directBypassNeedsFakeIp	一致	panel/dist 三语键
+i18n	directBypassTitle	一致	panel/dist 三语键
+i18n	directTestUrl	一致	panel/dist 三语键
+i18n	directTestUrlHint	一致	panel/dist 三语键
+i18n	disablePullToRefresh	一致	panel/dist 三语键
+i18n	disablePullToRefreshTip	一致	panel/dist 三语键
+i18n	displayAllFeatures	一致	panel/dist 三语键
+i18n	displayAllFeaturesTip	一致	panel/dist 三语键
+i18n	displayGlobalByMode	一致	panel/dist 三语键
+i18n	dl	一致	panel/dist 三语键
+i18n	dlSpeed	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamAdd	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamAddTitle	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadDomains	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadExactDomain	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadgeEnabled	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadgeNoRules	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadgePendingRestart	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamBadgeStopped	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDeleteConfirm	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDeleteTitle	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDescription	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDomainHint	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDomainPlaceholder	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDomains	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDomainsHint	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamDomainsPlaceholder	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamEditTitle	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamEmpty	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamMatchType	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamMoreDomains	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamNoWan	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamNote	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamNotePlaceholder	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamSaved	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamSavedRestart	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamServer	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamServerHint	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamSuffixHint	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamSuffixPlaceholder	一致	panel/dist 三语键
+i18n	dnsDomainUpstreamTitle	一致	panel/dist 三语键
+i18n	dnsFakeIpNote	一致	panel/dist 三语键
+i18n	dnsFakeIpRangeInvalid	一致	panel/dist 三语键
+i18n	dnsFakeIpRangeLabel	一致	panel/dist 三语键
+i18n	dnsFakeIpRangeNote	一致	panel/dist 三语键
+i18n	dnsFakeIpRangeReset	一致	panel/dist 三语键
+i18n	dnsFakeIpRangeSave	一致	panel/dist 三语键
+i18n	dnsFakeIpTitle	一致	panel/dist 三语键
+i18n	dnsListen53Note	一致	panel/dist 三语键
+i18n	dnsListen53Title	一致	panel/dist 三语键
+i18n	dnsModeDnsmasq	一致	panel/dist 三语键
+i18n	dnsModeDnsmasqNote	一致	panel/dist 三语键
+i18n	dnsModeHijack	一致	panel/dist 三语键
+i18n	dnsModeHijackNote	一致	panel/dist 三语键
+i18n	dnsModeOff	一致	panel/dist 三语键
+i18n	dnsModeOffNote	一致	panel/dist 三语键
+i18n	dnsModePort	一致	panel/dist 三语键
+i18n	dnsModeSaved	一致	panel/dist 三语键
+i18n	dnsModeTitle	一致	panel/dist 三语键
+i18n	dnsModeUpstreamHint	一致	panel/dist 三语键
+i18n	dnsRegionCn	一致	panel/dist 三语键
+i18n	dnsRegionCnNote	一致	panel/dist 三语键
+i18n	dnsRegionDefaultsCn	一致	panel/dist 三语键
+i18n	dnsRegionDefaultsIntl	一致	panel/dist 三语键
+i18n	dnsRegionDetected	一致	panel/dist 三语键
+i18n	dnsRegionDetecting	一致	panel/dist 三语键
+i18n	dnsRegionIntl	一致	panel/dist 三语键
+i18n	dnsRegionIntlNote	一致	panel/dist 三语键
+i18n	dnsRegionLabel	一致	panel/dist 三语键
+i18n	dnsRegionScopeCn	一致	panel/dist 三语键
+i18n	dnsRegionScopeIntl	一致	panel/dist 三语键
+i18n	dnsRegionSwitchConfirm	一致	panel/dist 三语键
+i18n	dnsRegionSwitched	一致	panel/dist 三语键
+i18n	dnsRewriteAdd	一致	panel/dist 三语键
+i18n	dnsRewriteAddTitle	一致	panel/dist 三语键
+i18n	dnsRewriteAlreadyDefault	一致	panel/dist 三语键
+i18n	dnsRewriteBadAddress	一致	panel/dist 三语键
+i18n	dnsRewriteBadDomain	一致	panel/dist 三语键
+i18n	dnsRewriteBadSource	一致	panel/dist 三语键
+i18n	dnsRewriteDeleteConfirm	一致	panel/dist 三语键
+i18n	dnsRewriteDeleteTitle	一致	panel/dist 三语键
+i18n	dnsRewriteDescription	一致	panel/dist 三语键
+i18n	dnsRewriteDomainHint	一致	panel/dist 三语键
+i18n	dnsRewriteDuplicate	一致	panel/dist 三语键
+i18n	dnsRewriteEditTitle	一致	panel/dist 三语键
+i18n	dnsRewriteEmpty	一致	panel/dist 三语键
+i18n	dnsRewriteIpHint	一致	panel/dist 三语键
+i18n	dnsRewriteKindDomain	一致	panel/dist 三语键
+i18n	dnsRewriteKindIp	一致	panel/dist 三语键
+i18n	dnsRewriteNote	一致	panel/dist 三语键
+i18n	dnsRewriteRestore	一致	panel/dist 三语键
+i18n	dnsRewriteRestoreConfirm	一致	panel/dist 三语键
+i18n	dnsRewriteSavedLive	一致	panel/dist 三语键
+i18n	dnsRewriteSavedRestart	一致	panel/dist 三语键
+i18n	dnsRewriteSource	一致	panel/dist 三语键
+i18n	dnsRewriteSourceHint	一致	panel/dist 三语键
+i18n	dnsRewriteTarget	一致	panel/dist 三语键
+i18n	dnsRewriteTitle	一致	panel/dist 三语键
+i18n	dnsSettingsTab	一致	panel/dist 三语键
+i18n	dnsUpstreamAdd	一致	panel/dist 三语键
+i18n	dnsUpstreamAddExtra	一致	panel/dist 三语键
+i18n	dnsUpstreamAddTitle	一致	panel/dist 三语键
+i18n	dnsUpstreamAlreadyDefault	一致	panel/dist 三语键
+i18n	dnsUpstreamAlreadyDefaultNoRegion	一致	panel/dist 三语键
+i18n	dnsUpstreamBackupTag	一致	panel/dist 三语键
+i18n	dnsUpstreamDeleteConfirm	一致	panel/dist 三语键
+i18n	dnsUpstreamDeleteToWanConfirm	一致	panel/dist 三语键
+i18n	dnsUpstreamDescription	一致	panel/dist 三语键
+i18n	dnsUpstreamDirect	一致	panel/dist 三语键
+i18n	dnsUpstreamDirectNote	一致	panel/dist 三语键
+i18n	dnsUpstreamDohHost	一致	panel/dist 三语键
+i18n	dnsUpstreamDotHost	一致	panel/dist 三语键
+i18n	dnsUpstreamEditTitle	一致	panel/dist 三语键
+i18n	dnsUpstreamEncryptedBootstrap	一致	panel/dist 三语键
+i18n	dnsUpstreamExtraDuplicate	一致	panel/dist 三语键
+i18n	dnsUpstreamExtrasNote	一致	panel/dist 三语键
+i18n	dnsUpstreamInvalid	一致	panel/dist 三语键
+i18n	dnsUpstreamInvalidDohHost	一致	panel/dist 三语键
+i18n	dnsUpstreamInvalidDotHost	一致	panel/dist 三语键
+i18n	dnsUpstreamInvalidPort	一致	panel/dist 三语键
+i18n	dnsUpstreamLastOne	一致	panel/dist 三语键
+i18n	dnsUpstreamManage	一致	panel/dist 三语键
+i18n	dnsUpstreamPort	一致	panel/dist 三语键
+i18n	dnsUpstreamProtocol	一致	panel/dist 三语键
+i18n	dnsUpstreamProxy	一致	panel/dist 三语键
+i18n	dnsUpstreamProxyExtras	一致	panel/dist 三语键
+i18n	dnsUpstreamProxyNote	一致	panel/dist 三语键
+i18n	dnsUpstreamRemoved	一致	panel/dist 三语键
+i18n	dnsUpstreamRestore	一致	panel/dist 三语键
+i18n	dnsUpstreamRestoreConfirm	一致	panel/dist 三语键
+i18n	dnsUpstreamRestored	一致	panel/dist 三语键
+i18n	dnsUpstreamRestoredNoRegion	一致	panel/dist 三语键
+i18n	dnsUpstreamSaveBlocked	一致	panel/dist 三语键
+i18n	dnsUpstreamSaved	一致	panel/dist 三语键
+i18n	dnsUpstreamSide	一致	panel/dist 三语键
+i18n	dnsUpstreamSourceIp	一致	panel/dist 三语键
+i18n	dnsUpstreamSourceWan	一致	panel/dist 三语键
+i18n	dnsUpstreamTest	一致	panel/dist 三语键
+i18n	dnsUpstreamTestFail	一致	panel/dist 三语键
+i18n	dnsUpstreamTestFailed	一致	panel/dist 三语键
+i18n	dnsUpstreamTestOk	一致	panel/dist 三语键
+i18n	dnsUpstreamTestVia	一致	panel/dist 三语键
+i18n	dnsUpstreamTitle	一致	panel/dist 三语键
+i18n	dnsUpstreamTooMany	一致	panel/dist 三语键
+i18n	dnsUpstreamWan	一致	panel/dist 三语键
+i18n	dnsUpstreamWanDirectTag	一致	panel/dist 三语键
+i18n	dnsUpstreamWanLast	一致	panel/dist 三语键
+i18n	dnsUpstreamWanNotInCn	一致	panel/dist 三语键
+i18n	dnsUpstreamWanProxyNote	一致	panel/dist 三语键
+i18n	dnsUpstreamWanUnknown	一致	panel/dist 三语键
+i18n	dockerAccessHint	一致	panel/dist 三语键
+i18n	dockerDisabled	一致	panel/dist 三语键
+i18n	dockerEnabled	一致	panel/dist 三语键
+i18n	dockerForwarding	一致	panel/dist 三语键
+i18n	dockerHealthTitle	一致	panel/dist 三语键
+i18n	dockerIpv4Hint	一致	panel/dist 三语键
+i18n	dockerMode	一致	panel/dist 三语键
+i18n	dockerNetAdmin	一致	panel/dist 三语键
+i18n	dockerNftables	一致	panel/dist 三语键
+i18n	dockerReady	一致	panel/dist 三语键
+i18n	dockerRedirects	一致	panel/dist 三语键
+i18n	dockerRouting	一致	panel/dist 三语键
+i18n	dockerRoutingConflict	一致	panel/dist 三语键
+i18n	dockerTitle	一致	panel/dist 三语键
+i18n	dockerTun	一致	panel/dist 三语键
+i18n	dockerUnavailable	一致	panel/dist 三语键
+i18n	dockerUpgradeHint	一致	panel/dist 三语键
+i18n	domain	一致	panel/dist 三语键
+i18n	domainPenetration	一致	panel/dist 三语键
+i18n	domainPenetrationEmpty	一致	panel/dist 三语键
+i18n	domainPenetrationFallbackHint	一致	panel/dist 三语键
+i18n	domainPenetrationLoading	一致	panel/dist 三语键
+i18n	domainPenetrationMissingRulesets	一致	panel/dist 三语键
+i18n	domainPenetrationSearchPlaceholder	一致	panel/dist 三语键
+i18n	domainRuleInsertAppend	一致	panel/dist 三语键
+i18n	domainRuleInsertBeforeTypes	一致	panel/dist 三语键
+i18n	domainRuleInsertBeforeTypesValue	一致	panel/dist 三语键
+i18n	domainRuleInsertMode	一致	panel/dist 三语键
+i18n	dots	一致	panel/dist 三语键
+i18n	download	一致	panel/dist 三语键
+i18n	downloadSpeed	一致	panel/dist 三语键
+i18n	edit	一致	panel/dist 三语键
+i18n	emoji	一致	panel/dist 三语键
+i18n	expectedStatusInvalid	一致	panel/dist 三语键
+i18n	expire	一致	panel/dist 三语键
+i18n	exportSettings	一致	panel/dist 三语键
+i18n	factoryReset	一致	panel/dist 三语键
+i18n	factoryResetConfirm	一致	panel/dist 三语键
+i18n	factoryResetDone	一致	panel/dist 三语键
+i18n	factoryResetFailed	一致	panel/dist 三语键
+i18n	factoryResetKeepHint	一致	panel/dist 三语键
+i18n	failoverAddLane	一致	panel/dist 三语键
+i18n	failoverAutoLaneRequiredHint	一致	panel/dist 三语键
+i18n	failoverBackupN	一致	panel/dist 三语键
+i18n	failoverBlockedMembers	一致	panel/dist 三语键
+i18n	failoverBlockedMembersRequired	一致	panel/dist 三语键
+i18n	failoverChecking	一致	panel/dist 三语键
+i18n	failoverCurrent	一致	panel/dist 三语键
+i18n	failoverDeleteLane	一致	panel/dist 三语键
+i18n	failoverDeleteLaneConfirm	一致	panel/dist 三语键
+i18n	failoverDropBlocked	一致	panel/dist 三语键
+i18n	failoverFailItem	一致	panel/dist 三语键
+i18n	failoverFailReason	一致	panel/dist 三语键
+i18n	failoverFailStatusCode	一致	panel/dist 三语键
+i18n	failoverHold	一致	panel/dist 三语键
+i18n	failoverHoldHint	一致	panel/dist 三语键
+i18n	failoverInvalid	一致	panel/dist 三语键
+i18n	failoverLaneEmpty	一致	panel/dist 三语键
+i18n	failoverLaneFallback	一致	panel/dist 三语键
+i18n	failoverLaneIconInherit	一致	panel/dist 三语键
+i18n	failoverLaneModeAuto	一致	panel/dist 三语键
+i18n	failoverLaneModeHint	一致	panel/dist 三语键
+i18n	failoverLaneModeManual	一致	panel/dist 三语键
+i18n	failoverLaneNamePlaceholder	一致	panel/dist 三语键
+i18n	failoverLaneOrderHint	一致	panel/dist 三语键
+i18n	failoverLanesRequired	一致	panel/dist 三语键
+i18n	failoverLanesRequiredOne	一致	panel/dist 三语键
+i18n	failoverLastSwitch	一致	panel/dist 三语键
+i18n	failoverManualSelectTip	一致	panel/dist 三语键
+i18n	failoverMaxLanes	一致	panel/dist 三语键
+i18n	failoverModeAuto	一致	panel/dist 三语键
+i18n	failoverModeEmpty	一致	panel/dist 三语键
+i18n	failoverModeManual	一致	panel/dist 三语键
+i18n	failoverModeSingle	一致	panel/dist 三语键
+i18n	failoverParameters	一致	panel/dist 三语键
+i18n	failoverPrimary	一致	panel/dist 三语键
+i18n	failoverReasonAllFailed	一致	panel/dist 三语键
+i18n	failoverReasonInitial	一致	panel/dist 三语键
+i18n	failoverReasonLaneFailed	一致	panel/dist 三语键
+i18n	failoverReasonPriority	一致	panel/dist 三语键
+i18n	failoverReasonRecovered	一致	panel/dist 三语键
+i18n	failoverReasonRestore	一致	panel/dist 三语键
+i18n	failoverReject	一致	panel/dist 三语键
+i18n	failoverRejected	一致	panel/dist 三语键
+i18n	failoverRejectedHint	一致	panel/dist 三语键
+i18n	failoverRestore	一致	panel/dist 三语键
+i18n	failoverRestoreHint	一致	panel/dist 三语键
+i18n	failoverSummary	一致	panel/dist 三语键
+i18n	failoverTimeout	一致	panel/dist 三语键
+i18n	failoverTolerance	一致	panel/dist 三语键
+i18n	failoverToleranceHint	一致	panel/dist 三语键
+i18n	failoverToleranceUnused	一致	panel/dist 三语键
+i18n	failoverTypeChangeConfirm	一致	panel/dist 三语键
+i18n	failoverTypeChangeTitle	一致	panel/dist 三语键
+i18n	flushDNSCache	一致	panel/dist 三语键
+i18n	flushDNSCacheSuccess	一致	panel/dist 三语键
+i18n	fonts	一致	panel/dist 三语键
+i18n	fullExpansion	一致	panel/dist 三语键
+i18n	general	一致	panel/dist 三语键
+i18n	generalSettings	一致	panel/dist 三语键
+i18n	geoCategoryAttrAds	一致	panel/dist 三语键
+i18n	geoCategoryAttrCn	一致	panel/dist 三语键
+i18n	geoCategoryAttrNotCn	一致	panel/dist 三语键
+i18n	geoCategoryAttrTelemetry	一致	panel/dist 三语键
+i18n	geoCategoryMore	一致	panel/dist 三语键
+i18n	geoCategoryNoMatch	一致	panel/dist 三语键
+i18n	geoCategorySearch	一致	panel/dist 三语键
+i18n	geoEntriesCount	一致	panel/dist 三语键
+i18n	geoEntriesCountFiltered	一致	panel/dist 三语键
+i18n	geoEntriesEmpty	一致	panel/dist 三语键
+i18n	geoEntriesLink	一致	panel/dist 三语键
+i18n	geoEntriesLoadFailed	一致	panel/dist 三语键
+i18n	geoEntriesLoadMore	一致	panel/dist 三语键
+i18n	geoEntriesSearch	一致	panel/dist 三语键
+i18n	geoGithubLabel	一致	panel/dist 三语键
+i18n	geoIpCount	一致	panel/dist 三语键
+i18n	geoScopeAll	一致	panel/dist 三语键
+i18n	geoScopeOther	一致	panel/dist 三语键
+i18n	geoScopeRegion	一致	panel/dist 三语键
+i18n	geoSiteCount	一致	panel/dist 三语键
+i18n	geoUpdateDays	一致	panel/dist 三语键
+i18n	geoUpdateEvery	一致	panel/dist 三语键
+i18n	geoUpdateHours	一致	panel/dist 三语键
+i18n	getting	一致	panel/dist 三语键
+i18n	global	一致	panel/dist 三语键
+i18n	globalIP	一致	panel/dist 三语键
+i18n	globalRadius	一致	panel/dist 三语键
+i18n	globeIcon_americas	一致	panel/dist 三语键
+i18n	globeIcon_asia	一致	panel/dist 三语键
+i18n	globeIcon_earth-americas	一致	panel/dist 三语键
+i18n	globeIcon_earth-asia	一致	panel/dist 三语键
+i18n	globeIcon_earth-europe	一致	panel/dist 三语键
+i18n	globeIcon_earth-meridians	一致	panel/dist 三语键
+i18n	globeIcon_europe	一致	panel/dist 三语键
+i18n	globeIcon_generic	一致	panel/dist 三语键
+i18n	groupAdd	一致	panel/dist 三语键
+i18n	groupAddTitle	一致	panel/dist 三语键
+i18n	groupAllNodesSummary	一致	panel/dist 三语键
+i18n	groupAutoAdd	一致	panel/dist 三语键
+i18n	groupAutoAddCountry	一致	panel/dist 三语键
+i18n	groupAutoAllExist	一致	panel/dist 三语键
+i18n	groupAutoCountriesLabel	一致	panel/dist 三语键
+i18n	groupAutoCreate	一致	panel/dist 三语键
+i18n	groupAutoEmpty	一致	panel/dist 三语键
+i18n	groupAutoHint	一致	panel/dist 三语键
+i18n	groupAutoNoCountries	一致	panel/dist 三语键
+i18n	groupAutoNodeCount	一致	panel/dist 三语键
+i18n	groupAutoSkipped	一致	panel/dist 三语键
+i18n	groupAutoSuffixFailover	一致	panel/dist 三语键
+i18n	groupAutoSuffixLoadBalance	一致	panel/dist 三语键
+i18n	groupAutoSuffixSelector	一致	panel/dist 三语键
+i18n	groupAutoSuffixUrltest	一致	panel/dist 三语键
+i18n	groupAutoTitle	一致	panel/dist 三语键
+i18n	groupAutoTypesLabel	一致	panel/dist 三语键
+i18n	groupAvailable	一致	panel/dist 三语键
+i18n	groupBuiltinBadge	一致	panel/dist 三语键
+i18n	groupBuiltinBlockSummary	一致	panel/dist 三语键
+i18n	groupBuiltinDirectSummary	一致	panel/dist 三语键
+i18n	groupBuiltinEditHint	一致	panel/dist 三语键
+i18n	groupBuiltinNoDelete	一致	panel/dist 三语键
+i18n	groupChainSource	一致	panel/dist 三语键
+i18n	groupCustomTestUrl	一致	panel/dist 三语键
+i18n	groupDanglingMembers	一致	panel/dist 三语键
+i18n	groupDeleteConfirm	一致	panel/dist 三语键
+i18n	groupDeleteTitle	一致	panel/dist 三语键
+i18n	groupDisable	一致	panel/dist 三语键
+i18n	groupDisabledBadge	一致	panel/dist 三语键
+i18n	groupDroppedCycle	一致	panel/dist 三语键
+i18n	groupDroppedEmpty	一致	panel/dist 三语键
+i18n	groupDynamicMatched	一致	panel/dist 三语键
+i18n	groupDynamicNoMatch	一致	panel/dist 三语键
+i18n	groupDynamicSummary	一致	panel/dist 三语键
+i18n	groupEdit	一致	panel/dist 三语键
+i18n	groupEditTitle	一致	panel/dist 三语键
+i18n	groupEnable	一致	panel/dist 三语键
+i18n	groupExcludeKeywords	一致	panel/dist 三语键
+i18n	groupExcludeKeywordsAllHint	一致	panel/dist 三语键
+i18n	groupExcludeKeywordsEdit	一致	panel/dist 三语键
+i18n	groupExcludeKeywordsHint	一致	panel/dist 三语键
+i18n	groupExcludeKeywordsMode	一致	panel/dist 三语键
+i18n	groupExcludeKeywordsSummary	一致	panel/dist 三语键
+i18n	groupExpectedStatus	一致	panel/dist 三语键
+i18n	groupExpectedStatusHint	一致	panel/dist 三语键
+i18n	groupExpectedStatusPlaceholder	一致	panel/dist 三语键
+i18n	groupFilterAllGroups	一致	panel/dist 三语键
+i18n	groupFilterAllNodes	一致	panel/dist 三语键
+i18n	groupFilterAllSubscriptions	一致	panel/dist 三语键
+i18n	groupIconLabel	一致	panel/dist 三语键
+i18n	groupIconNone	一致	panel/dist 三语键
+i18n	groupInterval	一致	panel/dist 三语键
+i18n	groupInvert	一致	panel/dist 三语键
+i18n	groupKeywordsAllHint	一致	panel/dist 三语键
+i18n	groupKeywordsHint	一致	panel/dist 三语键
+i18n	groupKeywordsLabel	一致	panel/dist 三语键
+i18n	groupKeywordsMode	一致	panel/dist 三语键
+i18n	groupKeywordsPlaceholder	一致	panel/dist 三语键
+i18n	groupMemberFilter	一致	panel/dist 三语键
+i18n	groupMembersLabel	一致	panel/dist 三语键
+i18n	groupMembersRequired	一致	panel/dist 三语键
+i18n	groupMembersSummary	一致	panel/dist 三语键
+i18n	groupModeDynamic	一致	panel/dist 三语键
+i18n	groupModeStatic	一致	panel/dist 三语键
+i18n	groupMoveLeft	一致	panel/dist 三语键
+i18n	groupMoveRight	一致	panel/dist 三语键
+i18n	groupName	一致	panel/dist 三语键
+i18n	groupNameDuplicate	一致	panel/dist 三语键
+i18n	groupNameLabel	一致	panel/dist 三语键
+i18n	groupNameRequired	一致	panel/dist 三语键
+i18n	groupNoCandidates	一致	panel/dist 三语键
+i18n	groupNoSelected	一致	panel/dist 三语键
+i18n	groupNodeCountHint	一致	panel/dist 三语键
+i18n	groupProxiesByProvider	一致	panel/dist 三语键
+i18n	groupRestore	一致	panel/dist 三语键
+i18n	groupRestoreConfirm	一致	panel/dist 三语键
+i18n	groupRestored	一致	panel/dist 三语键
+i18n	groupSelectAll	一致	panel/dist 三语键
+i18n	groupSelectNone	一致	panel/dist 三语键
+i18n	groupSelected	一致	panel/dist 三语键
+i18n	groupSubscriptionMissing	一致	panel/dist 三语键
+i18n	groupTestUrl	一致	panel/dist 三语键
+i18n	groupTestUrlDeleteConfirm	一致	panel/dist 三语键
+i18n	groupTestUrlPlaceholder	一致	panel/dist 三语键
+i18n	groupTestUrls	一致	panel/dist 三语键
+i18n	groupTestUrlsTip	一致	panel/dist 三语键
+i18n	groupTolerance	一致	panel/dist 三语键
+i18n	groupToleranceDisabledByScoring	一致	panel/dist 三语键
+i18n	groupTypeLabel	一致	panel/dist 三语键
+i18n	groupType_failover	一致	panel/dist 三语键
+i18n	groupType_failover_short	一致	panel/dist 三语键
+i18n	groupType_loadbalance	一致	panel/dist 三语键
+i18n	groupType_loadbalance_short	一致	panel/dist 三语键
+i18n	groupType_selector	一致	panel/dist 三语键
+i18n	groupType_selector_short	一致	panel/dist 三语键
+i18n	groupType_urltest	一致	panel/dist 三语键
+i18n	groupType_urltest_short	一致	panel/dist 三语键
+i18n	groupUnitMinute	一致	panel/dist 三语键
+i18n	groupUnitMs	一致	panel/dist 三语键
+i18n	groupUnitSecond	一致	panel/dist 三语键
+i18n	groupUrltestHint	一致	panel/dist 三语键
+i18n	groupsHint	一致	panel/dist 三语键
+i18n	groupsTab	一致	panel/dist 三语键
+i18n	hardwareLoad	一致	panel/dist 三语键
+i18n	hideConnection	一致	panel/dist 三语键
+i18n	hideDnsConnections	一致	panel/dist 三语键
+i18n	hideDnsConnectionsHint	一致	panel/dist 三语键
+i18n	hidePassword	一致	panel/dist 三语键
+i18n	hideUnavailableProxies	一致	panel/dist 三语键
+i18n	host	一致	panel/dist 三语键
+i18n	httpPort	一致	panel/dist 三语键
+i18n	httpStatus_2xx	一致	panel/dist 三语键
+i18n	httpStatus_3xx	一致	panel/dist 三语键
+i18n	httpStatus_401	一致	panel/dist 三语键
+i18n	httpStatus_403	一致	panel/dist 三语键
+i18n	httpStatus_404	一致	panel/dist 三语键
+i18n	httpStatus_429	一致	panel/dist 三语键
+i18n	httpStatus_4xx	一致	panel/dist 三语键
+i18n	httpStatus_5xx	一致	panel/dist 三语键
+i18n	icon	一致	panel/dist 三语键
+i18n	iconCategoryAll	一致	panel/dist 三语键
+i18n	iconCategoryBrands	一致	panel/dist 三语键
+i18n	iconCategoryIconify	一致	panel/dist 三语键
+i18n	iconCategoryIgoutu	一致	panel/dist 三语键
+i18n	iconCategoryMisc	一致	panel/dist 三语键
+i18n	iconCategoryRegions	一致	panel/dist 三语键
+i18n	iconIconifyAllOnlineHeader	一致	panel/dist 三语键
+i18n	iconIconifyEmptyHint	一致	panel/dist 三语键
+i18n	iconIconifyNoMatch	一致	panel/dist 三语键
+i18n	iconIconifySearchFailed	一致	panel/dist 三语键
+i18n	iconIconifySearchPlaceholder	一致	panel/dist 三语键
+i18n	iconIconifySearching	一致	panel/dist 三语键
+i18n	iconIgoutuAllOnlineHeader	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteBlockedGeneric	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteBlockedInUse	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteBlockedInUseMore	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteBlockedSelected	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteFailed	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteSuccess	一致	panel/dist 三语键
+i18n	iconIgoutuDeleteTip	一致	panel/dist 三语键
+i18n	iconIgoutuDownloadFailed	一致	panel/dist 三语键
+i18n	iconIgoutuDownloadSuccess	一致	panel/dist 三语键
+i18n	iconIgoutuDownloaded	一致	panel/dist 三语键
+i18n	iconIgoutuEmptyHint	一致	panel/dist 三语键
+i18n	iconIgoutuNoMatch	一致	panel/dist 三语键
+i18n	iconIgoutuOnlineResults	一致	panel/dist 三语键
+i18n	iconIgoutuSearchFailed	一致	panel/dist 三语键
+i18n	iconIgoutuSearchPlaceholder	一致	panel/dist 三语键
+i18n	iconIgoutuSearching	一致	panel/dist 三语键
+i18n	iconIgoutuTotalCount	一致	panel/dist 三语键
+i18n	iconScaleDown	一致	panel/dist 三语键
+i18n	iconScaleHint	一致	panel/dist 三语键
+i18n	iconScaleLabel	一致	panel/dist 三语键
+i18n	iconScaleUp	一致	panel/dist 三语键
+i18n	importFailed	一致	panel/dist 三语键
+i18n	importFromBackend	一致	panel/dist 三语键
+i18n	importFromBackendTip	一致	panel/dist 三语键
+i18n	importFromFile	一致	panel/dist 三语键
+i18n	importFromUrl	一致	panel/dist 三语键
+i18n	importSettings	一致	panel/dist 三语键
+i18n	importing	一致	panel/dist 三语键
+i18n	inboundUser	一致	panel/dist 三语键
+i18n	independentLatencyTest	一致	panel/dist 三语键
+i18n	independentLatencyTestTip	一致	panel/dist 三语键
+i18n	ip	一致	panel/dist 三语键
+i18n	ipScreenshotTip	一致	panel/dist 三语键
+i18n	ipTypeBusiness	一致	panel/dist 三语键
+i18n	ipTypeHosting	一致	panel/dist 三语键
+i18n	ipTypeMobile	一致	panel/dist 三语键
+i18n	ipTypeResidential	一致	panel/dist 三语键
+i18n	ipv6Description	一致	panel/dist 三语键
+i18n	ipv6ProxyBypass	一致	panel/dist 三语键
+i18n	ipv6ProxyBypassNote	一致	panel/dist 三语键
+i18n	ipv6ProxyIpv4	一致	panel/dist 三语键
+i18n	ipv6ProxyIpv4Note	一致	panel/dist 三语键
+i18n	ipv6ProxyNode	一致	panel/dist 三语键
+i18n	ipv6ProxyNodeNote	一致	panel/dist 三语键
+i18n	ipv6ProxyTitle	一致	panel/dist 三语键
+i18n	ipv6Test	一致	panel/dist 三语键
+i18n	ipv6Title	一致	panel/dist 三语键
+i18n	kernel	一致	panel/dist 三语键
+i18n	kernelActionDisable	一致	panel/dist 三语键
+i18n	kernelActionEnable	一致	panel/dist 三语键
+i18n	kernelActionFailed	一致	panel/dist 三语键
+i18n	kernelActionNoDetail	一致	panel/dist 三语键
+i18n	kernelActionRequestFailed	一致	panel/dist 三语键
+i18n	kernelActionRestart	一致	panel/dist 三语键
+i18n	kernelActionRestartPending	一致	panel/dist 三语键
+i18n	kernelActionRestartPendingHeader	一致	panel/dist 三语键
+i18n	kernelActionStart	一致	panel/dist 三语键
+i18n	kernelActionStop	一致	panel/dist 三语键
+i18n	kernelActionSucceeded	一致	panel/dist 三语键
+i18n	kernelActionSucceededIn	一致	panel/dist 三语键
+i18n	kernelActionWarning	一致	panel/dist 三语键
+i18n	kernelApplyHint	一致	panel/dist 三语键
+i18n	kernelAutostartLabel	一致	panel/dist 三语键
+i18n	kernelAutostartOff	一致	panel/dist 三语键
+i18n	kernelAutostartOn	一致	panel/dist 三语键
+i18n	kernelConflictItem	一致	panel/dist 三语键
+i18n	kernelConflictTitle	一致	panel/dist 三语键
+i18n	kernelConflictToast	一致	panel/dist 三语键
+i18n	kernelConflictToastAutoStopped	一致	panel/dist 三语键
+i18n	kernelConflictToastRunning	一致	panel/dist 三语键
+i18n	kernelCoreLabel	一致	panel/dist 三语键
+i18n	kernelDeployStateAt	一致	panel/dist 三语键
+i18n	kernelDeployStateGoToRouting	一致	panel/dist 三语键
+i18n	kernelDeployStateIdle	一致	panel/dist 三语键
+i18n	kernelDeployStateTitle	一致	panel/dist 三语键
+i18n	kernelGithubLabel	一致	panel/dist 三语键
+i18n	kernelLoadFailed	一致	panel/dist 三语键
+i18n	kernelPanelLabel	一致	panel/dist 三语键
+i18n	kernelServiceTitle	一致	panel/dist 三语键
+i18n	kernelSettings	一致	panel/dist 三语键
+i18n	kernelStatusRunning	一致	panel/dist 三语键
+i18n	kernelStatusStopped	一致	panel/dist 三语键
+i18n	kernelUptimeLabel	一致	panel/dist 三语键
+i18n	kernelVersionLabel	一致	panel/dist 三语键
+i18n	kernelVersionUnknown	一致	panel/dist 三语键
+i18n	label	一致	panel/dist 三语键
+i18n	language	一致	panel/dist 三语键
+i18n	languageLoadFailed	一致	panel/dist 三语键
+i18n	large	一致	panel/dist 三语键
+i18n	latency	一致	panel/dist 三语键
+i18n	latencyLowShort	一致	panel/dist 三语键
+i18n	latencyModerateShort	一致	panel/dist 三语键
+i18n	latencyQueuedTip	一致	panel/dist 三语键
+i18n	latencyReasonClosed	一致	panel/dist 三语键
+i18n	latencyReasonDns	一致	panel/dist 三语键
+i18n	latencyReasonEchDns	一致	panel/dist 三语键
+i18n	latencyReasonError	一致	panel/dist 三语键
+i18n	latencyReasonForbidden	一致	panel/dist 三语键
+i18n	latencyReasonInvalid	一致	panel/dist 三语键
+i18n	latencyReasonMihomoOnly	一致	panel/dist 三语键
+i18n	latencyReasonNotFound	一致	panel/dist 三语键
+i18n	latencyReasonPenalized	一致	panel/dist 三语键
+i18n	latencyReasonRateLimited	一致	panel/dist 三语键
+i18n	latencyReasonRefused	一致	panel/dist 三语键
+i18n	latencyReasonResource	一致	panel/dist 三语键
+i18n	latencyReasonStatus	一致	panel/dist 三语键
+i18n	latencyReasonTimeout	一致	panel/dist 三语键
+i18n	latencyReasonTls	一致	panel/dist 三语键
+i18n	latencyReasonUnreachable	一致	panel/dist 三语键
+i18n	latencyReasonUnstable	一致	panel/dist 三语键
+i18n	latencyReasonUnsupported	一致	panel/dist 三语键
+i18n	latencySevereShort	一致	panel/dist 三语键
+i18n	latencyThresholds	一致	panel/dist 三语键
+i18n	latencyTimeout	一致	panel/dist 三语键
+i18n	latencyTimeoutShort	一致	panel/dist 三语键
+i18n	latencyasc	一致	panel/dist 三语键
+i18n	latencydesc	一致	panel/dist 三语键
+i18n	listSeparator	一致	panel/dist 三语键
+i18n	loadBalance	一致	panel/dist 三语键
+i18n	loadBalanceActiveNodes	一致	panel/dist 三语键
+i18n	loadBalanceHint	一致	panel/dist 三语键
+i18n	loadBalanceNodesOnly	一致	panel/dist 三语键
+i18n	loadBalanceRecentConnection	一致	panel/dist 三语键
+i18n	logAllLevels	一致	panel/dist 三语键
+i18n	logClear	一致	panel/dist 三语键
+i18n	logCopy	一致	panel/dist 三语键
+i18n	logCount	一致	panel/dist 三语键
+i18n	logDetails	一致	panel/dist 三语键
+i18n	logDownload	一致	panel/dist 三语键
+i18n	logGrouping	一致	panel/dist 三语键
+i18n	logLevel	一致	panel/dist 三语键
+i18n	logLocalRouter	一致	panel/dist 三语键
+i18n	logMessage	一致	panel/dist 三语键
+i18n	logMessageConnection	一致	panel/dist 三语键
+i18n	logMessageFrom	一致	panel/dist 三语键
+i18n	logMessageInbound	一致	panel/dist 三语键
+i18n	logMessageMatched	一致	panel/dist 三语键
+i18n	logMessageOutbound	一致	panel/dist 三语键
+i18n	logMessagePacketConnection	一致	panel/dist 三语键
+i18n	logMessageRedirectConnection	一致	panel/dist 三语键
+i18n	logMessageRedirectPacketConnection	一致	panel/dist 三语键
+i18n	logMessageTo	一致	panel/dist 三语键
+i18n	logMessageUnmatched	一致	panel/dist 三语键
+i18n	logMessageVia	一致	panel/dist 三语键
+i18n	logNodeProbe	一致	panel/dist 三语键
+i18n	logOriginal	一致	panel/dist 三语键
+i18n	logOutboundOrModule	一致	panel/dist 三语键
+i18n	logPause	一致	panel/dist 三语键
+i18n	logReceiveLevel	一致	panel/dist 三语键
+i18n	logResume	一致	panel/dist 三语键
+i18n	logSettings	一致	panel/dist 三语键
+i18n	logSeverityDebug	一致	panel/dist 三语键
+i18n	logSeverityError	一致	panel/dist 三语键
+i18n	logSeverityFatal	一致	panel/dist 三语键
+i18n	logSeverityInfo	一致	panel/dist 三语键
+i18n	logSeverityPanic	一致	panel/dist 三语键
+i18n	logSeveritySilent	一致	panel/dist 三语键
+i18n	logSeverityTrace	一致	panel/dist 三语键
+i18n	logSeverityWarning	一致	panel/dist 三语键
+i18n	logTime	一致	panel/dist 三语键
+i18n	logType	一致	panel/dist 三语键
+i18n	logUngrouped	一致	panel/dist 三语键
+i18n	logUnknownDevice	一致	panel/dist 三语键
+i18n	logUnknownTarget	一致	panel/dist 三语键
+i18n	login	一致	panel/dist 三语键
+i18n	logs	一致	panel/dist 三语键
+i18n	lowLatencyDesc	一致	panel/dist 三语键
+i18n	manageHiddenGroup	一致	panel/dist 三语键
+i18n	manual	一致	panel/dist 三语键
+i18n	marketName	一致	panel/dist 三语键
+i18n	marketPromo	一致	panel/dist 三语键
+i18n	mediumLatencyDesc	一致	panel/dist 三语键
+i18n	memoryUsage	一致	panel/dist 三语键
+i18n	mihomoTlsSniffPortsDescription	一致	panel/dist 三语键
+i18n	mihomoTlsSniffPortsTitle	一致	panel/dist 三语键
+i18n	minProxyCardWidth	一致	panel/dist 三语键
+i18n	mixedPort	一致	panel/dist 三语键
+i18n	mmdbSizeTip	一致	panel/dist 三语键
+i18n	mode	一致	panel/dist 三语键
+i18n	moreDetails	一致	panel/dist 三语键
+i18n	mostDownloadHost	一致	panel/dist 三语键
+i18n	mostDownloadProxy	一致	panel/dist 三语键
+i18n	mostDownloadSourceIP	一致	panel/dist 三语键
+i18n	mostUploadHost	一致	panel/dist 三语键
+i18n	mostUploadProxy	一致	panel/dist 三语键
+i18n	mostUploadSourceIP	一致	panel/dist 三语键
+i18n	nameasc	一致	panel/dist 三语键
+i18n	namedesc	一致	panel/dist 三语键
+i18n	nativeNo	一致	panel/dist 三语键
+i18n	nativeRegistered	一致	panel/dist 三语键
+i18n	nativeYes	一致	panel/dist 三语键
+i18n	networkCard	一致	panel/dist 三语键
+i18n	networkInfo	一致	panel/dist 三语键
+i18n	newPassword	一致	panel/dist 三语键
+i18n	noContent	一致	panel/dist 三语键
+i18n	noData	一致	panel/dist 三语键
+i18n	noExpire	一致	panel/dist 三语键
+i18n	nodeDirectDescription	一致	panel/dist 三语键
+i18n	nodeDirectTitle	一致	panel/dist 三语键
+i18n	nodeGroup	一致	panel/dist 三语键
+i18n	nodeInfo	一致	panel/dist 三语键
+i18n	nodeInfoAsn	一致	panel/dist 三语键
+i18n	nodeInfoChecking	一致	panel/dist 三语键
+i18n	nodeInfoCollapseText	一致	panel/dist 三语键
+i18n	nodeInfoDevices	一致	panel/dist 三语键
+i18n	nodeInfoEntryIp	一致	panel/dist 三语键
+i18n	nodeInfoEntryIpv6	一致	panel/dist 三语键
+i18n	nodeInfoExitIp	一致	panel/dist 三语键
+i18n	nodeInfoExitIpv6	一致	panel/dist 三语键
+i18n	nodeInfoExpandText	一致	panel/dist 三语键
+i18n	nodeInfoHasIpv6	一致	panel/dist 三语键
+i18n	nodeInfoIpType	一致	panel/dist 三语键
+i18n	nodeInfoIpTypeSource	一致	panel/dist 三语键
+i18n	nodeInfoIpv4Unverified	一致	panel/dist 三语键
+i18n	nodeInfoIpv6Unverified	一致	panel/dist 三语键
+i18n	nodeInfoLocation	一致	panel/dist 三语键
+i18n	nodeInfoNative	一致	panel/dist 三语键
+i18n	nodeInfoNoIpv6	一致	panel/dist 三语键
+i18n	nodeInfoNone	一致	panel/dist 三语键
+i18n	nodeInfoPartial	一致	panel/dist 三语键
+i18n	nodeInfoProtocol	一致	panel/dist 三语键
+i18n	nodeInfoQuerying	一致	panel/dist 三语键
+i18n	nodeInfoRefreshComplete	一致	panel/dist 三语键
+i18n	nodeInfoRefreshFailed	一致	panel/dist 三语键
+i18n	nodeInfoRelay	一致	panel/dist 三语键
+i18n	nodeInfoReportLink	一致	panel/dist 三语键
+i18n	nodeInfoRisk	一致	panel/dist 三语键
+i18n	nodeInfoServer	一致	panel/dist 三语键
+i18n	nodeInfoSharing	一致	panel/dist 三语键
+i18n	nodeInfoSharingExcellent	一致	panel/dist 三语键
+i18n	nodeInfoSharingHigh	一致	panel/dist 三语键
+i18n	nodeInfoSharingRisk	一致	panel/dist 三语键
+i18n	nodeInfoSharingTypical	一致	panel/dist 三语键
+i18n	nodeInfoSharingValue	一致	panel/dist 三语键
+i18n	nodeInfoSourceRegistry	一致	panel/dist 三语键
+i18n	nodeInfoTrust	一致	panel/dist 三语键
+i18n	nodeInfoUnknown	一致	panel/dist 三语键
+i18n	nodeInfoUpstream	一致	panel/dist 三语键
+i18n	nodePing0Challenge	一致	panel/dist 三语键
+i18n	nodePing0VerifyLink	一致	panel/dist 三语键
+i18n	nodeRiskAbuse	一致	panel/dist 三语键
+i18n	nodeRiskAssessment	一致	panel/dist 三语键
+i18n	nodeRiskBlacklist	一致	panel/dist 三语键
+i18n	nodeRiskClean	一致	panel/dist 三语键
+i18n	nodeRiskCrawler	一致	panel/dist 三语键
+i18n	nodeRiskDeep	一致	panel/dist 三语键
+i18n	nodeRiskDetected	一致	panel/dist 三语键
+i18n	nodeRiskExtreme	一致	panel/dist 三语键
+i18n	nodeRiskHigh	一致	panel/dist 三语键
+i18n	nodeRiskIntelligence	一致	panel/dist 三语键
+i18n	nodeRiskLow	一致	panel/dist 三语键
+i18n	nodeRiskModerate	一致	panel/dist 三语键
+i18n	nodeRiskNoThreats	一致	panel/dist 三语键
+i18n	nodeRiskNotDetected	一致	panel/dist 三语键
+i18n	nodeRiskPing0	一致	panel/dist 三语键
+i18n	nodeRiskPing0Elevated	一致	panel/dist 三语键
+i18n	nodeRiskPing0Neutral	一致	panel/dist 三语键
+i18n	nodeRiskPing0Slight	一致	panel/dist 三语键
+i18n	nodeRiskProxy	一致	panel/dist 三语键
+i18n	nodeRiskRpki	一致	panel/dist 三语键
+i18n	nodeRiskThreats	一致	panel/dist 三语键
+i18n	nodeRiskTor	一致	panel/dist 三语键
+i18n	nodeRiskUnknown	一致	panel/dist 三语键
+i18n	nodeRiskUnverified	一致	panel/dist 三语键
+i18n	nodeRiskVeryClean	一致	panel/dist 三语键
+i18n	nodeRiskVeryHigh	一致	panel/dist 三语键
+i18n	nodeRiskVeryLow	一致	panel/dist 三语键
+i18n	nodeRiskVpn	一致	panel/dist 三语键
+i18n	nodeScoreExcellentShort	一致	panel/dist 三语键
+i18n	nodeScoreFairDesc	一致	panel/dist 三语键
+i18n	nodeScoreFairShort	一致	panel/dist 三语键
+i18n	nodeScorePoorDesc	一致	panel/dist 三语键
+i18n	nodeScorePoorShort	一致	panel/dist 三语键
+i18n	nodeScoreRefresh	一致	panel/dist 三语键
+i18n	nodeScoreRefreshDone	一致	panel/dist 三语键
+i18n	nodeScoreRefreshFailed	一致	panel/dist 三语键
+i18n	nodeScoreRefreshQueued	一致	panel/dist 三语键
+i18n	nodeScoreRefreshStarted	一致	panel/dist 三语键
+i18n	nodeScoreRefreshUnavailable	一致	panel/dist 三语键
+i18n	nodeScoreThresholds	一致	panel/dist 三语键
+i18n	nodeScoreTipLabel	一致	panel/dist 三语键
+i18n	nodeScoreWeightDownload	一致	panel/dist 三语键
+i18n	nodeScoreWeightFirstDivider	一致	panel/dist 三语键
+i18n	nodeScoreWeightJitter	一致	panel/dist 三语键
+i18n	nodeScoreWeightLatency	一致	panel/dist 三语键
+i18n	nodeScoreWeightMetric	一致	panel/dist 三语键
+i18n	nodeScoreWeightSecondDivider	一致	panel/dist 三语键
+i18n	nodeScoreWeightValues	一致	panel/dist 三语键
+i18n	nodeScoreWeights	一致	panel/dist 三语键
+i18n	nodeScoreWeightsAdjustedExample	一致	panel/dist 三语键
+i18n	nodeScoreWeightsDefaultExample	一致	panel/dist 三语键
+i18n	nodeScoreWeightsHelpDrag	一致	panel/dist 三语键
+i18n	nodeScoreWeightsHelpExample	一致	panel/dist 三语键
+i18n	nodeScoreWeightsHelpIntro	一致	panel/dist 三语键
+i18n	nodeTipBandwidth	一致	panel/dist 三语键
+i18n	nodeTipLatency	一致	panel/dist 三语键
+i18n	nodeTipScore	一致	panel/dist 三语键
+i18n	nodeTipScoreUnit	一致	panel/dist 三语键
+i18n	nodeTipTabBandwidth	一致	panel/dist 三语键
+i18n	nodeTipTabInfo	一致	panel/dist 三语键
+i18n	nodeTipTabLatency	一致	panel/dist 三语键
+i18n	nodeTipTabRisk	一致	panel/dist 三语键
+i18n	nodeTipTabScore	一致	panel/dist 三语键
+i18n	nodeTipTabUnlock	一致	panel/dist 三语键
+i18n	nodeTipUnlock	一致	panel/dist 三语键
+i18n	nodeTrafficBot	一致	panel/dist 三语键
+i18n	nodeTrafficEstimate	一致	panel/dist 三语键
+i18n	nodeTrafficHuman	一致	panel/dist 三语键
+i18n	nodeTrafficRatio	一致	panel/dist 三语键
+i18n	nodeType	一致	panel/dist 三语键
+i18n	nodeUnlockAI	一致	panel/dist 三语键
+i18n	nodeUnlockAllFailed	一致	panel/dist 三语键
+i18n	nodeUnlockAvailable	一致	panel/dist 三语键
+i18n	nodeUnlockBanned	一致	panel/dist 三语键
+i18n	nodeUnlockFailed	一致	panel/dist 三语键
+i18n	nodeUnlockFull	一致	panel/dist 三语键
+i18n	nodeUnlockLoadFailed	一致	panel/dist 三语键
+i18n	nodeUnlockOriginals	一致	panel/dist 三语键
+i18n	nodeUnlockRateLimit	一致	panel/dist 三语键
+i18n	nodeUnlockRefreshComplete	一致	panel/dist 三语键
+i18n	nodeUnlockRefreshFailed	一致	panel/dist 三语键
+i18n	nodeUnlockRestricted	一致	panel/dist 三语键
+i18n	nodeUnlockStreaming	一致	panel/dist 三语键
+i18n	nodeUnlockTimeout	一致	panel/dist 三语键
+i18n	nodeUnlockUnavailable	一致	panel/dist 三语键
+i18n	nodeUnlockVpnBanned	一致	panel/dist 三语键
+i18n	normal	一致	panel/dist 三语键
+i18n	numberDecrease	一致	panel/dist 三语键
+i18n	numberIncrease	一致	panel/dist 三语键
+i18n	obUpdateAttemptsLabel	一致	panel/dist 三语键
+i18n	obUpdateAuto	一致	panel/dist 三语键
+i18n	obUpdateAutoAt	一致	panel/dist 三语键
+i18n	obUpdateAutoHint	一致	panel/dist 三语键
+i18n	obUpdateAvailable	一致	panel/dist 三语键
+i18n	obUpdateAvailableToast	一致	panel/dist 三语键
+i18n	obUpdateCancelled	一致	panel/dist 三语键
+i18n	obUpdateCheck	一致	panel/dist 三语键
+i18n	obUpdateCheckFailed	一致	panel/dist 三语键
+i18n	obUpdateConfirm	一致	panel/dist 三语键
+i18n	obUpdateConfirmTitle	一致	panel/dist 三语键
+i18n	obUpdateCurrent	一致	panel/dist 三语键
+i18n	obUpdateDialogHide	一致	panel/dist 三语键
+i18n	obUpdateDialogHint	一致	panel/dist 三语键
+i18n	obUpdateDialogTitle	一致	panel/dist 三语键
+i18n	obUpdateDone	一致	panel/dist 三语键
+i18n	obUpdateFailed	一致	panel/dist 三语键
+i18n	obUpdateLatest	一致	panel/dist 三语键
+i18n	obUpdateNotes	一致	panel/dist 三语键
+i18n	obUpdateNotesAll	一致	panel/dist 三语键
+i18n	obUpdateNotesFailed	一致	panel/dist 三语键
+i18n	obUpdateNotesLoading	一致	panel/dist 三语键
+i18n	obUpdateNow	一致	panel/dist 三语键
+i18n	obUpdatePlanSaved	一致	panel/dist 三语键
+i18n	obUpdateSourceLabel	一致	panel/dist 三语键
+i18n	obUpdateStage_cancelled	一致	panel/dist 三语键
+i18n	obUpdateStage_committing	一致	panel/dist 三语键
+i18n	obUpdateStage_done	一致	panel/dist 三语键
+i18n	obUpdateStage_downloading	一致	panel/dist 三语键
+i18n	obUpdateStage_extracting	一致	panel/dist 三语键
+i18n	obUpdateStage_failed	一致	panel/dist 三语键
+i18n	obUpdateStage_probing	一致	panel/dist 三语键
+i18n	obUpdateStage_restarting_core	一致	panel/dist 三语键
+i18n	obUpdateStage_starting	一致	panel/dist 三语键
+i18n	obUpdateStage_verifying	一致	panel/dist 三语键
+i18n	obUpdateStartFailed	一致	panel/dist 三语键
+i18n	obUpdateStarted	一致	panel/dist 三语键
+i18n	obUpdateTransferLabel	一致	panel/dist 三语键
+i18n	obUpdateUpToDate	一致	panel/dist 三语键
+i18n	obUpdateUpToDateToast	一致	panel/dist 三语键
+i18n	obUpdateViewProgress	一致	panel/dist 三语键
+i18n	other	一致	panel/dist 三语键
+i18n	outbound	一致	panel/dist 三语键
+i18n	outboundNameInvalid	一致	panel/dist 三语键
+i18n	outboundPickerNoMatch	一致	panel/dist 三语键
+i18n	outboundPickerNoSubscription	一致	panel/dist 三语键
+i18n	outboundPickerPlaceholder	一致	panel/dist 三语键
+i18n	outboundPickerSearch	一致	panel/dist 三语键
+i18n	outboundPickerTestAll	一致	panel/dist 三语键
+i18n	outboundPickerTestGroupNow	一致	panel/dist 三语键
+i18n	outboundPickerTestOne	一致	panel/dist 三语键
+i18n	overview	一致	panel/dist 三语键
+i18n	overviewCard	一致	panel/dist 三语键
+i18n	overviewCardSettings	一致	panel/dist 三语键
+i18n	overviewCardTitle	一致	panel/dist 三语键
+i18n	overviewSettings	一致	panel/dist 三语键
+i18n	pagination	一致	panel/dist 三语键
+i18n	paginationCustomSize	一致	panel/dist 三语键
+i18n	paginationNext	一致	panel/dist 三语键
+i18n	paginationPageSize	一致	panel/dist 三语键
+i18n	paginationPrevious	一致	panel/dist 三语键
+i18n	paginationRowsPerPage	一致	panel/dist 三语键
+i18n	paginationSizeInvalid	一致	panel/dist 三语键
+i18n	paginationTotal	一致	panel/dist 三语键
+i18n	pairCodeApplyFailed	一致	panel/dist 三语键
+i18n	pairCodeDisplay	一致	panel/dist 三语键
+i18n	pairCodeLabel	一致	panel/dist 三语键
+i18n	pairCodeLoadFailed	一致	panel/dist 三语键
+i18n	pairCodeRotate	一致	panel/dist 三语键
+i18n	pairCodeRotateFailed	一致	panel/dist 三语键
+i18n	pairCodeRotateLocalConfirm	一致	panel/dist 三语键
+i18n	pairCodeRotateShareConfirm	一致	panel/dist 三语键
+i18n	pairCodeRotateTitle	一致	panel/dist 三语键
+i18n	pairCodeRotated	一致	panel/dist 三语键
+i18n	pairCodeRotatedApplied	一致	panel/dist 三语键
+i18n	pairCodeTip	一致	panel/dist 三语键
+i18n	password	一致	panel/dist 三语键
+i18n	passwordAlreadySetError	一致	panel/dist 三语键
+i18n	passwordChanged	一致	panel/dist 三语键
+i18n	passwordLoginDescription	一致	panel/dist 三语键
+i18n	passwordLoginTitle	一致	panel/dist 三语键
+i18n	passwordMinLengthHint	一致	panel/dist 三语键
+i18n	passwordsDoNotMatch	一致	panel/dist 三语键
+i18n	penetrationBlockedTitle	一致	panel/dist 三语键
+i18n	penetrationChainError	一致	panel/dist 三语键
+i18n	penetrationChainHop	一致	panel/dist 三语键
+i18n	penetrationDescription	一致	panel/dist 三语键
+i18n	penetrationEmptyHint	一致	panel/dist 三语键
+i18n	penetrationExitNode	一致	panel/dist 三语键
+i18n	penetrationInputInvalid	一致	panel/dist 三语键
+i18n	penetrationInputPlaceholder	一致	panel/dist 三语键
+i18n	penetrationInputRequired	一致	panel/dist 三语键
+i18n	penetrationMatchError	一致	panel/dist 三语键
+i18n	penetrationNoRuleMatched	一致	panel/dist 三语键
+i18n	penetrationPolicyTarget	一致	panel/dist 三语键
+i18n	penetrationQuery	一致	panel/dist 三语键
+i18n	penetrationQueryFailed	一致	panel/dist 三语键
+i18n	penetrationRuleMatched	一致	panel/dist 三语键
+i18n	penetrationRulePrivateIp	一致	panel/dist 三语键
+i18n	penetrationRuleUnknown	一致	panel/dist 三语键
+i18n	penetrationTitle	一致	panel/dist 三语键
+i18n	policyDisplayOrder	一致	panel/dist 三语键
+i18n	policyDisplayOrderHint	一致	panel/dist 三语键
+i18n	policyDisplayOrderReset	一致	panel/dist 三语键
+i18n	policyDisplayOrderSaveFailed	一致	panel/dist 三语键
+i18n	policyGroup	一致	panel/dist 三语键
+i18n	policyMatchOrder	一致	panel/dist 三语键
+i18n	policyMatchOrderHint	一致	panel/dist 三语键
+i18n	policyOutboundSwitching	一致	panel/dist 三语键
+i18n	port	一致	panel/dist 三语键
+i18n	ports	一致	panel/dist 三语键
+i18n	probeOverloaded	一致	panel/dist 三语键
+i18n	process	一致	panel/dist 三语键
+i18n	providerTrafficOverview	一致	panel/dist 三语键
+i18n	proxies	一致	panel/dist 三语键
+i18n	proxiesGoToKernel	一致	panel/dist 三语键
+i18n	proxiesKernelNoData	一致	panel/dist 三语键
+i18n	proxiesKernelStopped	一致	panel/dist 三语键
+i18n	proxiesSubscriptionAllHidden	一致	panel/dist 三语键
+i18n	proxiesSubscriptionLatencyTest	一致	panel/dist 三语键
+i18n	proxiesSubscriptionNoMatch	一致	panel/dist 三语键
+i18n	proxiesSubscriptionNoNodes	一致	panel/dist 三语键
+i18n	proxyCardSize	一致	panel/dist 三语键
+i18n	proxyCategory	一致	panel/dist 三语键
+i18n	proxyCategoryTooltip	一致	panel/dist 三语键
+i18n	proxyChainDirection	一致	panel/dist 三语键
+i18n	proxyChainEntry	一致	panel/dist 三语键
+i18n	proxyChainExit	一致	panel/dist 三语键
+i18n	proxyGroupColumns1	一致	panel/dist 三语键
+i18n	proxyGroupColumns2	一致	panel/dist 三语键
+i18n	proxyGroupColumns3	一致	panel/dist 三语键
+i18n	proxyGroupColumnsMobile	一致	panel/dist 三语键
+i18n	proxyGroupColumnsPC	一致	panel/dist 三语键
+i18n	proxyGroupIconMargin	一致	panel/dist 三语键
+i18n	proxyGroupIconSize	一致	panel/dist 三语键
+i18n	proxyGroupLayout	一致	panel/dist 三语键
+i18n	proxyNodeSortBy	一致	panel/dist 三语键
+i18n	proxyPreviewType	一致	panel/dist 三语键
+i18n	proxyProvider	一致	panel/dist 三语键
+i18n	proxySettings	一致	panel/dist 三语键
+i18n	proxySortType	一致	panel/dist 三语键
+i18n	proxyStyle	一致	panel/dist 三语键
+i18n	qualityAssessed	一致	panel/dist 三语键
+i18n	qualityAvailability	一致	panel/dist 三语键
+i18n	qualityBandwidth	一致	panel/dist 三语键
+i18n	qualityBandwidthFailed	一致	panel/dist 三语键
+i18n	qualityBandwidthFailedTip	一致	panel/dist 三语键
+i18n	qualityBandwidthFailedUnweightedTip	一致	panel/dist 三语键
+i18n	qualityBandwidthHelp	一致	panel/dist 三语键
+i18n	qualityBandwidthSamples	一致	panel/dist 三语键
+i18n	qualityBandwidthTest	一致	panel/dist 三语键
+i18n	qualityBandwidthUnmeasured	一致	panel/dist 三语键
+i18n	qualityBandwidthUnmeasuredTip	一致	panel/dist 三语键
+i18n	qualityColTime	一致	panel/dist 三语键
+i18n	qualityCollapse	一致	panel/dist 三语键
+i18n	qualityCoverage	一致	panel/dist 三语键
+i18n	qualityDetailScope	一致	panel/dist 三语键
+i18n	qualityEmpty	一致	panel/dist 三语键
+i18n	qualityExampleHelp	一致	panel/dist 三语键
+i18n	qualityExpand	一致	panel/dist 三语键
+i18n	qualityFailedCount	一致	panel/dist 三语键
+i18n	qualityGrade_attention	一致	panel/dist 三语键
+i18n	qualityGrade_excellent	一致	panel/dist 三语键
+i18n	qualityGrade_fair	一致	panel/dist 三语键
+i18n	qualityGrade_good	一致	panel/dist 三语键
+i18n	qualityGrade_pending	一致	panel/dist 三语键
+i18n	qualityGrade_poor	一致	panel/dist 三语键
+i18n	qualityHealth	一致	panel/dist 三语键
+i18n	qualityHealthHelp	一致	panel/dist 三语键
+i18n	qualityHelp	一致	panel/dist 三语键
+i18n	qualityInactive	一致	panel/dist 三语键
+i18n	qualityLatencyJitter	一致	panel/dist 三语键
+i18n	qualityLoadFailed	一致	panel/dist 三语键
+i18n	qualityMeasuredScore	一致	panel/dist 三语键
+i18n	qualityMeasurementHelp	一致	panel/dist 三语键
+i18n	qualityMode_login	一致	panel/dist 三语键
+i18n	qualityMode_node	一致	panel/dist 三语键
+i18n	qualityMode_subscription	一致	panel/dist 三语键
+i18n	qualityModelHelp	一致	panel/dist 三语键
+i18n	qualityNever	一致	panel/dist 三语键
+i18n	qualityNoResults	一致	panel/dist 三语键
+i18n	qualityNodeDownload	一致	panel/dist 三语键
+i18n	qualityNodeLatency	一致	panel/dist 三语键
+i18n	qualityNotMeasured	一致	panel/dist 三语键
+i18n	qualityOverall	一致	panel/dist 三语键
+i18n	qualityPoints	一致	panel/dist 三语键
+i18n	qualityPreviousScore	一致	panel/dist 三语键
+i18n	qualityProvisional	一致	panel/dist 三语键
+i18n	qualityProvisionalTip	一致	panel/dist 三语键
+i18n	qualitySamples	一致	panel/dist 三语键
+i18n	qualityScope	一致	panel/dist 三语键
+i18n	qualitySearch	一致	panel/dist 三语键
+i18n	qualityShowAllNodes	一致	panel/dist 三语键
+i18n	qualityShowFirstNodes	一致	panel/dist 三语键
+i18n	qualityState_down	一致	panel/dist 三语键
+i18n	qualityState_healthy	一致	panel/dist 三语键
+i18n	qualityState_stale	一致	panel/dist 三语键
+i18n	qualityState_unknown	一致	panel/dist 三语键
+i18n	qualityStatus	一致	panel/dist 三语键
+i18n	qualitySubscription	一致	panel/dist 三语键
+i18n	qualitySummary	一致	panel/dist 三语键
+i18n	qualityTime	一致	panel/dist 三语键
+i18n	qualityTitle	一致	panel/dist 三语键
+i18n	qualityUploadPending	一致	panel/dist 三语键
+i18n	qualityUsable	一致	panel/dist 三语键
+i18n	qualityUsage	一致	panel/dist 三语键
+i18n	quickFilterRegexInvalid	一致	panel/dist 三语键
+i18n	redirPort	一致	panel/dist 三语键
+i18n	refresh	一致	panel/dist 三语键
+i18n	refreshRules	一致	panel/dist 三语键
+i18n	refreshSubscription	一致	panel/dist 三语键
+i18n	refreshing	一致	panel/dist 三语键
+i18n	remainingTraffic	一致	panel/dist 三语键
+i18n	remoteAddress	一致	panel/dist 三语键
+i18n	removeItemConfirm	一致	panel/dist 三语键
+i18n	reset	一致	panel/dist 三语键
+i18n	restartDetailBypassPorts	一致	panel/dist 三语键
+i18n	restartDetailChainProxies	一致	panel/dist 三语键
+i18n	restartDetailClientRoutes	一致	panel/dist 三语键
+i18n	restartDetailDirectBypass	一致	panel/dist 三语键
+i18n	restartDetailDnsDomainUpstreams	一致	panel/dist 三语键
+i18n	restartDetailDnsFakeIp	一致	panel/dist 三语键
+i18n	restartDetailDnsFilter	一致	panel/dist 三语键
+i18n	restartDetailDnsListen53	一致	panel/dist 三语键
+i18n	restartDetailDnsMode	一致	panel/dist 三语键
+i18n	restartDetailDnsNodeResolver	一致	panel/dist 三语键
+i18n	restartDetailDnsRewrite	一致	panel/dist 三语键
+i18n	restartDetailDnsUpstreams	一致	panel/dist 三语键
+i18n	restartDetailIpv6Settings	一致	panel/dist 三语键
+i18n	restartDetailLegacyDeploy	一致	panel/dist 三语键
+i18n	restartDetailMihomoSniffPorts	一致	panel/dist 三语键
+i18n	restartDetailNodesAndGroups	一致	panel/dist 三语键
+i18n	restartDetailRejectQuic	一致	panel/dist 三语键
+i18n	restartDetailRoutingPolicies	一致	panel/dist 三语键
+i18n	restartDetailRoutingRuleLists	一致	panel/dist 三语键
+i18n	restartDetailSharedServers	一致	panel/dist 三语键
+i18n	restartDetailTunSettings	一致	panel/dist 三语键
+i18n	restartPendingReasonDns	一致	panel/dist 三语键
+i18n	restartPendingReasonInbounds	一致	panel/dist 三语键
+i18n	restartPendingReasonNodes	一致	panel/dist 三语键
+i18n	restartPendingReasonRoute	一致	panel/dist 三语键
+i18n	restartPendingReasonSeparator	一致	panel/dist 三语键
+i18n	restartPendingReasonSystem	一致	panel/dist 三语键
+i18n	restartPendingToast	一致	panel/dist 三语键
+i18n	restartPendingToastPlain	一致	panel/dist 三语键
+i18n	reverse	一致	panel/dist 三语键
+i18n	riskHigh	一致	panel/dist 三语键
+i18n	riskLow	一致	panel/dist 三语键
+i18n	riskMid	一致	panel/dist 三语键
+i18n	routeAssumeDestIp	一致	panel/dist 三语键
+i18n	routeAssumeDnsServer	一致	panel/dist 三语键
+i18n	routeAssumeIpVersion	一致	panel/dist 三语键
+i18n	routeAssumeOutbound	一致	panel/dist 三语键
+i18n	routeAssumePort	一致	panel/dist 三语键
+i18n	routeAssumeReject	一致	panel/dist 三语键
+i18n	routeAssumeSource	一致	panel/dist 三语键
+i18n	routeAssumeSourceMac	一致	panel/dist 三语键
+i18n	routeCmpActualSub	一致	panel/dist 三语键
+i18n	routeCmpPillAssumed	一致	panel/dist 三语键
+i18n	routeCmpPillFailed	一致	panel/dist 三语键
+i18n	routeCmpPillPredicted	一致	panel/dist 三语键
+i18n	routeCmpPillUnknown	一致	panel/dist 三语键
+i18n	routeCmpRuleSub	一致	panel/dist 三语键
+i18n	routeCmpTerminalSub	一致	panel/dist 三语键
+i18n	routeCmpWaiting	一致	panel/dist 三语键
+i18n	routeDnsAssumed	一致	panel/dist 三语键
+i18n	routeDnsAssumedMac	一致	panel/dist 三语键
+i18n	routeDnsAssumedSame	一致	panel/dist 三语键
+i18n	routeDnsAssumedSameMac	一致	panel/dist 三语键
+i18n	routeDnsMeasured	一致	panel/dist 三语键
+i18n	routeDnsNone	一致	panel/dist 三语键
+i18n	routeDnsNoneSub	一致	panel/dist 三语键
+i18n	routeDnsPolicyVia	一致	panel/dist 三语键
+i18n	routeDnsPredicted	一致	panel/dist 三语键
+i18n	routeDnsResolveFailed	一致	panel/dist 三语键
+i18n	routeDnsResolveFailedShort	一致	panel/dist 三语键
+i18n	routeDnsResolvedAddresses	一致	panel/dist 三语键
+i18n	routeDnsResolvedFakeIp	一致	panel/dist 三语键
+i18n	routeDnsResolvedFakeIpShort	一致	panel/dist 三语键
+i18n	routeDnsResolvedShort	一致	panel/dist 三语键
+i18n	routeDnsResolver	一致	panel/dist 三语键
+i18n	routeDnsRewrite	一致	panel/dist 三语键
+i18n	routeDnsRewriteHit	一致	panel/dist 三语键
+i18n	routeDnsSkippedBadge	一致	panel/dist 三语键
+i18n	routeDnsTerminalNote	一致	panel/dist 三语键
+i18n	routeDnsUnknown	一致	panel/dist 三语键
+i18n	routeDnsV4Empty	一致	panel/dist 三语键
+i18n	routeDnsV4Failed	一致	panel/dist 三语键
+i18n	routeDnsV4Ok	一致	panel/dist 三语键
+i18n	routeDnsV6Empty	一致	panel/dist 三语键
+i18n	routeDnsV6Failed	一致	panel/dist 三语键
+i18n	routeDnsV6NotQueried	一致	panel/dist 三语键
+i18n	routeDnsV6Ok	一致	panel/dist 三语键
+i18n	routeEntryBypassHit	一致	panel/dist 三语键
+i18n	routeEntryBypassUndetermined	一致	panel/dist 三语键
+i18n	routeEntryBypassUndeterminedDetail	一致	panel/dist 三语键
+i18n	routeEntryConfigPredicted	一致	panel/dist 三语键
+i18n	routeEntryDirectAnswer	一致	panel/dist 三语键
+i18n	routeEntryDirectAnswerDetail	一致	panel/dist 三语键
+i18n	routeEntryDirectIp	一致	panel/dist 三语键
+i18n	routeEntryDirectIpDetail	一致	panel/dist 三语键
+i18n	routeEntryEntered	一致	panel/dist 三语键
+i18n	routeEntryKernel	一致	panel/dist 三语键
+i18n	routeEntryNeedCidrs	一致	panel/dist 三语键
+i18n	routeEntryNeedFakeIp	一致	panel/dist 三语键
+i18n	routeEntryNoBypass	一致	panel/dist 三语键
+i18n	routeEntryNoMeta	一致	panel/dist 三语键
+i18n	routeEntryPanelInbound	一致	panel/dist 三语键
+i18n	routeEntryPanelKernel	一致	panel/dist 三语键
+i18n	routeEntryPanelNotSeen	一致	panel/dist 三语键
+i18n	routeEntryUnknown	一致	panel/dist 三语键
+i18n	routeEntryWhitelist	一致	panel/dist 三语键
+i18n	routeEntryWhitelistDetail	一致	panel/dist 三语键
+i18n	routeEntryWhitelistNeed	一致	panel/dist 三语键
+i18n	routeEntryWhyBlacklist	一致	panel/dist 三语键
+i18n	routeExitBlocked	一致	panel/dist 三语键
+i18n	routeExitChainUnknown	一致	panel/dist 三语键
+i18n	routeExitDirect	一致	panel/dist 三语键
+i18n	routeExitPending	一致	panel/dist 三语键
+i18n	routeExitPendingSub	一致	panel/dist 三语键
+i18n	routeExitProxy	一致	panel/dist 三语键
+i18n	routeExitStatusFailed	一致	panel/dist 三语键
+i18n	routeExitStatusPending	一致	panel/dist 三语键
+i18n	routeExitStatusReachable	一致	panel/dist 三语键
+i18n	routeExitStatusSuccess	一致	panel/dist 三语键
+i18n	routeExitStatusTesting	一致	panel/dist 三语键
+i18n	routeExitTarget	一致	panel/dist 三语键
+i18n	routeKindDomain	一致	panel/dist 三语键
+i18n	routeKindIpv4	一致	panel/dist 三语键
+i18n	routeKindIpv6	一致	panel/dist 三语键
+i18n	routeListJoin	一致	panel/dist 三语键
+i18n	routeModeKernel	一致	panel/dist 三语键
+i18n	routeModeKernelHint	一致	panel/dist 三语键
+i18n	routeModeTerminal	一致	panel/dist 三语键
+i18n	routeNeedDestIp	一致	panel/dist 三语键
+i18n	routeNeedIpVersion	一致	panel/dist 三语键
+i18n	routeNeedJoin	一致	panel/dist 三语键
+i18n	routeNeedPort	一致	panel/dist 三语键
+i18n	routeNeedSourceIp	一致	panel/dist 三语键
+i18n	routeNeedSourceMac	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinClients	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinKernel	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinNodes	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinNtp	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinOther	一致	panel/dist 三语键
+i18n	routeOwnerBuiltinPrivate	一致	panel/dist 三语键
+i18n	routePreMatchDetail	一致	panel/dist 三语键
+i18n	routePreMatchIpUnknown	一致	panel/dist 三语键
+i18n	routePreMatchKernel	一致	panel/dist 三语键
+i18n	routePreMatchNodes	一致	panel/dist 三语键
+i18n	routePreMatchTerminal	一致	panel/dist 三语键
+i18n	routePreMatchUnknown	一致	panel/dist 三语键
+i18n	routePreMatchWhyDns	一致	panel/dist 三语键
+i18n	routePreMatchWhyFakeIp	一致	panel/dist 三语键
+i18n	routePreMatchWhyIp	一致	panel/dist 三语键
+i18n	routePreMatchWhyPort	一致	panel/dist 三语键
+i18n	routePreMatchWhySet	一致	panel/dist 三语键
+i18n	routeProbeMethod	一致	panel/dist 三语键
+i18n	routeRuleAssumed	一致	panel/dist 三语键
+i18n	routeRuleAssumedDestIp	一致	panel/dist 三语键
+i18n	routeRuleAssumedSame	一致	panel/dist 三语键
+i18n	routeRuleDiffBody	一致	panel/dist 三语键
+i18n	routeRuleFallbackBadge	一致	panel/dist 三语键
+i18n	routeRuleHitByIp	一致	panel/dist 三语键
+i18n	routeRuleMatchedBadge	一致	panel/dist 三语键
+i18n	routeRuleNoDomainNote	一致	panel/dist 三语键
+i18n	routeRuleNoIndex	一致	panel/dist 三语键
+i18n	routeRuleNoMatchFallback	一致	panel/dist 三语键
+i18n	routeRuleOwnerLabel	一致	panel/dist 三语键
+i18n	routeRuleRecord	一致	panel/dist 三语键
+i18n	routeStageDetails	一致	panel/dist 三语键
+i18n	routeStageDns	一致	panel/dist 三语键
+i18n	routeStageEntry	一致	panel/dist 三语键
+i18n	routeStageExit	一致	panel/dist 三语键
+i18n	routeStageExitActual	一致	panel/dist 三语键
+i18n	routeStageRule	一致	panel/dist 三语键
+i18n	routeStageStart	一致	panel/dist 三语键
+i18n	routeStartPanel	一致	panel/dist 三语键
+i18n	routeStartPanelDetail	一致	panel/dist 三语键
+i18n	routeStartPort	一致	panel/dist 三语键
+i18n	routeStartPortUnspecified	一致	panel/dist 三语键
+i18n	routeStartSourceUnspecified	一致	panel/dist 三语键
+i18n	routeStartVirtual	一致	panel/dist 三语键
+i18n	routeStartVirtualDetail	一致	panel/dist 三语键
+i18n	routeStartVirtualLease	一致	panel/dist 三语键
+i18n	routeStartVirtualOverride	一致	panel/dist 三语键
+i18n	routeStartVirtualPending	一致	panel/dist 三语键
+i18n	routeStartVirtualSub	一致	panel/dist 三语键
+i18n	routeTermBypassed	一致	panel/dist 三语键
+i18n	routeTermDnsAnsweredBy	一致	panel/dist 三语键
+i18n	routeTermDnsFailed	一致	panel/dist 三语键
+i18n	routeTermDnsForwardAll	一致	panel/dist 三语键
+i18n	routeTermDnsForwardKernel	一致	panel/dist 三语键
+i18n	routeTermDnsForwardUpstream	一致	panel/dist 三语键
+i18n	routeTermDnsHijacked	一致	panel/dist 三语键
+i18n	routeTermDnsLan	一致	panel/dist 三语键
+i18n	routeTermDnsNoFlow	一致	panel/dist 三语键
+i18n	routeTermEntryBypass	一致	panel/dist 三语键
+i18n	routeTermEntryBypassSub	一致	panel/dist 三语键
+i18n	routeTermEntryRedirectSub	一致	panel/dist 三语键
+i18n	routeTermEntrySeenSub	一致	panel/dist 三语键
+i18n	routeTermEntryTunSub	一致	panel/dist 三语键
+i18n	routeTermEntryUnknown	一致	panel/dist 三语键
+i18n	routeTermEvAutoRedirect	一致	panel/dist 三语键
+i18n	routeTermEvKernelNone	一致	panel/dist 三语键
+i18n	routeTermEvKernelSeen	一致	panel/dist 三语键
+i18n	routeTermEvMasq	一致	panel/dist 三语键
+i18n	routeTermEvNoMasq	一致	panel/dist 三语键
+i18n	routeTermEvNoSet	一致	panel/dist 三语键
+i18n	routeTermEvRoute	一致	panel/dist 三语键
+i18n	routeTermEvSetHit	一致	panel/dist 三语键
+i18n	routeTermEvSetMiss	一致	panel/dist 三语键
+i18n	routeTermEvTunOnly	一致	panel/dist 三语键
+i18n	routeTermExitForward	一致	panel/dist 三语键
+i18n	routeTermExitForwardAddress	一致	panel/dist 三语键
+i18n	routeTermExitForwardVia	一致	panel/dist 三语键
+i18n	routeTermExitGateway	一致	panel/dist 三语键
+i18n	routeTermExitLocalPort	一致	panel/dist 三语键
+i18n	routeTermKdnsCached	一致	panel/dist 三语键
+i18n	routeTermKdnsExchanged	一致	panel/dist 三语键
+i18n	routeTermKdnsFailed	一致	panel/dist 三语键
+i18n	routeTermKdnsFakeIpNote	一致	panel/dist 三语键
+i18n	routeTermKdnsFakeIpServer	一致	panel/dist 三语键
+i18n	routeTermKdnsFinal	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowAction	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowDirect	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowFakeIpLocal	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowFakeIpLocalNoNode	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowProxy	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowProxyGroup	一致	panel/dist 三语键
+i18n	routeTermKdnsFlowRewrite	一致	panel/dist 三语键
+i18n	routeTermKdnsLabelAction	一致	panel/dist 三语键
+i18n	routeTermKdnsLabelFakeIp	一致	panel/dist 三语键
+i18n	routeTermKdnsMihomoConfiguredRule	一致	panel/dist 三语键
+i18n	routeTermKdnsMihomoLegacyConfigured	一致	panel/dist 三语键
+i18n	routeTermKdnsMihomoLegacyFakeIp	一致	panel/dist 三语键
+i18n	routeTermKdnsMihomoUnsupportedLog	一致	panel/dist 三语键
+i18n	routeTermKdnsNoLog	一致	panel/dist 三语键
+i18n	routeTermKdnsNotEntered	一致	panel/dist 三语键
+i18n	routeTermKdnsNotSeen	一致	panel/dist 三语键
+i18n	routeTermKdnsOptimistic	一致	panel/dist 三语键
+i18n	routeTermKdnsPending	一致	panel/dist 三语键
+i18n	routeTermKdnsRule	一致	panel/dist 三语键
+i18n	routeTermKdnsRuleMatched	一致	panel/dist 三语键
+i18n	routeTermKdnsV6Ok	一致	panel/dist 三语键
+i18n	routeTermKdnsV6Rejected	一致	panel/dist 三语键
+i18n	routeTermMissing_bridge	一致	panel/dist 三语键
+i18n	routeTermMissing_conntrack	一致	panel/dist 三语键
+i18n	routeTermMissing_dhcp	一致	panel/dist 三语键
+i18n	routeTermMissing_lan	一致	panel/dist 三语键
+i18n	routeTermMissing_netns	一致	panel/dist 三语键
+i18n	routeTermMissing_root	一致	panel/dist 三语键
+i18n	routeTermMissing_veth	一致	panel/dist 三语键
+i18n	routeTermNoFallbackNote	一致	panel/dist 三语键
+i18n	routeTermNotCapable	一致	panel/dist 三语键
+i18n	routeTermNotCapableSub	一致	panel/dist 三语键
+i18n	routeTermPillIncapable	一致	panel/dist 三语键
+i18n	routeTermPillSetupFailed	一致	panel/dist 三语键
+i18n	routeTermReasonDnatElsewhere	一致	panel/dist 三语键
+i18n	routeTermReasonEvidenceFailed	一致	panel/dist 三语键
+i18n	routeTermReasonNoConnection	一致	panel/dist 三语键
+i18n	routeTermReasonNoConntrack	一致	panel/dist 三语键
+i18n	routeTermReasonNoRoute	一致	panel/dist 三语键
+i18n	routeTermReasonNotConnected	一致	panel/dist 三语键
+i18n	routeTermReasonRouteTun	一致	panel/dist 三语键
+i18n	routeTermRuleNotSeen	一致	panel/dist 三语键
+i18n	routeTermRuleSkipped	一致	panel/dist 三语键
+i18n	routeTermRuleSkippedText	一致	panel/dist 三语键
+i18n	routeTermSetupFailed	一致	panel/dist 三语键
+i18n	routeTermSetupFailedHint	一致	panel/dist 三语键
+i18n	routeTermUseKernel	一致	panel/dist 三语键
+i18n	routeTestAnsweredBy	一致	panel/dist 三语键
+i18n	routeTestChallengeCloudflare	一致	panel/dist 三语键
+i18n	routeTestChallengeShort	一致	panel/dist 三语键
+i18n	routeTestDestination	一致	panel/dist 三语键
+i18n	routeTestDnsCached	一致	panel/dist 三语键
+i18n	routeTestDnsDirect	一致	panel/dist 三语键
+i18n	routeTestDnsNodeSub	一致	panel/dist 三语键
+i18n	routeTestDnsProxy	一致	panel/dist 三语键
+i18n	routeTestDnsSkipped	一致	panel/dist 三语键
+i18n	routeTestDnsStaleDirect	一致	panel/dist 三语键
+i18n	routeTestDnsStaleProxy	一致	panel/dist 三语键
+i18n	routeTestDomainTargetNote	一致	panel/dist 三语键
+i18n	routeTestElapsed	一致	panel/dist 三语键
+i18n	routeTestErrClosed	一致	panel/dist 三语键
+i18n	routeTestErrConnect	一致	panel/dist 三语键
+i18n	routeTestErrInbound	一致	panel/dist 三语键
+i18n	routeTestErrRefused	一致	panel/dist 三语键
+i18n	routeTestErrTimeout	一致	panel/dist 三语键
+i18n	routeTestExit	一致	panel/dist 三语键
+i18n	routeTestExitByIp	一致	panel/dist 三语键
+i18n	routeTestExitByIpCached	一致	panel/dist 三语键
+i18n	routeTestExitByIpDirectDns	一致	panel/dist 三语键
+i18n	routeTestFakeIpAnswered	一致	panel/dist 三语键
+i18n	routeTestFakeIpIntercepted	一致	panel/dist 三语键
+i18n	routeTestFakeIpLocal	一致	panel/dist 三语键
+i18n	routeTestFakeIpUpstream	一致	panel/dist 三语键
+i18n	routeTestNoAaaa	一致	panel/dist 三语键
+i18n	routeTestNoAnswer	一致	panel/dist 三语键
+i18n	routeTestNodeResolve	一致	panel/dist 三语键
+i18n	routeTestNotSeen	一致	panel/dist 三语键
+i18n	routeTestNotSeenFailed	一致	panel/dist 三语键
+i18n	routeTestRequestFailed	一致	panel/dist 三语键
+i18n	routeTestRerun	一致	panel/dist 三语键
+i18n	routeTestResolve	一致	panel/dist 三语键
+i18n	routeTestRule	一致	panel/dist 三语键
+i18n	routeTestRuleNode	一致	panel/dist 三语键
+i18n	routeTestRuleUnknown	一致	panel/dist 三语键
+i18n	routeTestSourceNotProbed	一致	panel/dist 三语键
+i18n	routeTestTitle	一致	panel/dist 三语键
+i18n	routerKernelCheckAgain	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.blocked	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.failed	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.notApplicable	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.passed	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.pending	一致	panel/dist 三语键
+i18n	routerKernelCheckStatus.waiting	一致	panel/dist 三语键
+i18n	routerKernelChecks.compatibility	一致	panel/dist 三语键
+i18n	routerKernelChecks.config	一致	panel/dist 三语键
+i18n	routerKernelChecks.conflicts	一致	panel/dist 三语键
+i18n	routerKernelChecks.dnsGuard	一致	panel/dist 三语键
+i18n	routerKernelChecks.firewall	一致	panel/dist 三语键
+i18n	routerKernelChecks.rulesets	一致	panel/dist 三语键
+i18n	routerKernelChecks.system	一致	panel/dist 三语键
+i18n	routerKernelChecks.target	一致	panel/dist 三语键
+i18n	routerKernelConfirm	一致	panel/dist 三语键
+i18n	routerKernelFailed	一致	panel/dist 三语键
+i18n	routerKernelLabel	一致	panel/dist 三语键
+i18n	routerKernelPreflightError	一致	panel/dist 三语键
+i18n	routerKernelPreflightLabel	一致	panel/dist 三语键
+i18n	routerKernelSwitch	一致	panel/dist 三语键
+i18n	routerKernelSwitched	一致	panel/dist 三语键
+i18n	routerKernelSwitching	一致	panel/dist 三语键
+i18n	routerKernelUnavailable	一致	panel/dist 三语键
+i18n	routerPlatformReqLinux	一致	panel/dist 三语键
+i18n	routerPlatformReqOpenwrt	一致	panel/dist 三语键
+i18n	routerPlatformThisVersion	一致	panel/dist 三语键
+i18n	routing	一致	panel/dist 三语键
+i18n	routingAdBlockDescription	一致	panel/dist 三语键
+i18n	routingAdBlockTitle	一致	panel/dist 三语键
+i18n	routingAdRulesetLabel	一致	panel/dist 三语键
+i18n	routingCustomAddTab	一致	panel/dist 三语键
+i18n	routingCustomBadge	一致	panel/dist 三语键
+i18n	routingCustomDeleteTabConfirm	一致	panel/dist 三语键
+i18n	routingCustomDeleteTabLabel	一致	panel/dist 三语键
+i18n	routingCustomDeleteTabTitle	一致	panel/dist 三语键
+i18n	routingCustomEditTitle	一致	panel/dist 三语键
+i18n	routingCustomExitGroupHint	一致	panel/dist 三语键
+i18n	routingCustomExitLabel	一致	panel/dist 三语键
+i18n	routingCustomInactiveBadge	一致	panel/dist 三语键
+i18n	routingCustomNoDelete	一致	panel/dist 三语键
+i18n	routingCustomNoRule	一致	panel/dist 三语键
+i18n	routingCustomNoTab	一致	panel/dist 三语键
+i18n	routingCustomOutboundRequired	一致	panel/dist 三语键
+i18n	routingCustomOutboundTabs	一致	panel/dist 三语键
+i18n	routingCustomPortInvalid	一致	panel/dist 三语键
+i18n	routingCustomRulesHint	一致	panel/dist 三语键
+i18n	routingCustomUnassigned	一致	panel/dist 三语键
+i18n	routingDeployValidateFailedGeneric	一致	panel/dist 三语键
+i18n	routingFallbackBadge	一致	panel/dist 三语键
+i18n	routingFallbackEditHint	一致	panel/dist 三语键
+i18n	routingFallbackEditTitle	一致	panel/dist 三语键
+i18n	routingFallbackHint	一致	panel/dist 三语键
+i18n	routingFallbackNoDelete	一致	panel/dist 三语键
+i18n	routingFallbackNoDisable	一致	panel/dist 三语键
+i18n	routingLoadFailed	一致	panel/dist 三语键
+i18n	routingPinnedNoDrag	一致	panel/dist 三语键
+i18n	routingPoliciesEmpty	一致	panel/dist 三语键
+i18n	routingPolicyAdd	一致	panel/dist 三语键
+i18n	routingPolicyAddTitle	一致	panel/dist 三语键
+i18n	routingPolicyConditionRequired	一致	panel/dist 三语键
+i18n	routingPolicyDeleteConfirm	一致	panel/dist 三语键
+i18n	routingPolicyDeleteTitle	一致	panel/dist 三语键
+i18n	routingPolicyDomain	一致	panel/dist 三语键
+i18n	routingPolicyDomainKeyword	一致	panel/dist 三语键
+i18n	routingPolicyDomainKeywordPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyDomainPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyDomainSuffix	一致	panel/dist 三语键
+i18n	routingPolicyDomainSuffixPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyEditTitle	一致	panel/dist 三语键
+i18n	routingPolicyGeoip	一致	panel/dist 三语键
+i18n	routingPolicyGeosite	一致	panel/dist 三语键
+i18n	routingPolicyGroupsLoadFailed	一致	panel/dist 三语键
+i18n	routingPolicyIpCidr	一致	panel/dist 三语键
+i18n	routingPolicyIpCidrPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyNameDuplicate	一致	panel/dist 三语键
+i18n	routingPolicyNameLabel	一致	panel/dist 三语键
+i18n	routingPolicyNamePlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyNameRequired	一致	panel/dist 三语键
+i18n	routingPolicyNoCondition	一致	panel/dist 三语键
+i18n	routingPolicyNoRuleYet	一致	panel/dist 三语键
+i18n	routingPolicyPort	一致	panel/dist 三语键
+i18n	routingPolicyRuleAdd	一致	panel/dist 三语键
+i18n	routingPolicyRuleDomainKeywordPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleDomainPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleDomainSuffixPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleFormat	一致	panel/dist 三语键
+i18n	routingPolicyRuleGeoPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleImport	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportApply	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportCount	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportHint	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportPreview	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportTitle	一致	panel/dist 三语键
+i18n	routingPolicyRuleImportTooMany	一致	panel/dist 三语键
+i18n	routingPolicyRuleIpCidrPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleNotePlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRulePortPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRuleUrl	一致	panel/dist 三语键
+i18n	routingPolicyRuleUrlPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicyRulesLabel	一致	panel/dist 三语键
+i18n	routingPolicyRulesets	一致	panel/dist 三语键
+i18n	routingPolicyRulesetsPlaceholder	一致	panel/dist 三语键
+i18n	routingPolicySaved	一致	panel/dist 三语键
+i18n	routingResetDefaults	一致	panel/dist 三语键
+i18n	routingResetDefaultsConfirm	一致	panel/dist 三语键
+i18n	routingResetDefaultsDone	一致	panel/dist 三语键
+i18n	routingResetDefaultsFailed	一致	panel/dist 三语键
+i18n	routingRulesetInvalidChars	一致	panel/dist 三语键
+i18n	routingSaveFailed	一致	panel/dist 三语键
+i18n	routingSettings	一致	panel/dist 三语键
+i18n	rule	一致	panel/dist 三语键
+i18n	ruleCacheUpdated	一致	panel/dist 三语键
+i18n	ruleFormatQuery	一致	panel/dist 三语键
+i18n	ruleHitChart	一致	panel/dist 三语键
+i18n	ruleHitCount	一致	panel/dist 三语键
+i18n	ruleHitCountCard	一致	panel/dist 三语键
+i18n	ruleLastHit	一致	panel/dist 三语键
+i18n	ruleLastMiss	一致	panel/dist 三语键
+i18n	ruleLookupFallbackMatched	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayer	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerBypassOff	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerBypassOn	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerDnsHijack	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerDnsOff	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerDns_all	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerDns_domains	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerDns_none	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerIpv6_ipv4	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerIpv6_node	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerIpv6_off	一致	panel/dist 三语键
+i18n	ruleLookupFirstLayerViaRoute	一致	panel/dist 三语键
+i18n	ruleLookupMatched	一致	panel/dist 三语键
+i18n	ruleLookupMissingRuleSet	一致	panel/dist 三语键
+i18n	ruleLookupMoreEntries	一致	panel/dist 三语键
+i18n	ruleLookupOutbound	一致	panel/dist 三语键
+i18n	ruleLookupRoutingStale	一致	panel/dist 三语键
+i18n	ruleLookupSiteSet	一致	panel/dist 三语键
+i18n	ruleLookupTitle	一致	panel/dist 三语键
+i18n	ruleMatch	一致	panel/dist 三语键
+i18n	ruleMissChart	一致	panel/dist 三语键
+i18n	ruleMissCount	一致	panel/dist 三语键
+i18n	ruleQuickOpen	一致	panel/dist 三语键
+i18n	ruleSearchPlaceholder	一致	panel/dist 三语键
+i18n	ruleSet	一致	panel/dist 三语键
+i18n	ruleSource	一致	panel/dist 三语键
+i18n	ruleSourceCustom	一致	panel/dist 三语键
+i18n	ruleSourceSyncSshRequired	一致	panel/dist 三语键
+i18n	ruleTypeDomain	一致	panel/dist 三语键
+i18n	ruleTypeDomainKeyword	一致	panel/dist 三语键
+i18n	ruleTypeDomainRegex	一致	panel/dist 三语键
+i18n	ruleTypeDomainSuffix	一致	panel/dist 三语键
+i18n	ruleTypeIpCidr	一致	panel/dist 三语键
+i18n	ruleTypeOther	一致	panel/dist 三语键
+i18n	ruleUrlFetchFailed	一致	panel/dist 三语键
+i18n	ruleUrlFetchFailedShort	一致	panel/dist 三语键
+i18n	ruleUrlRefreshFailed	一致	panel/dist 三语键
+i18n	ruleUrlRefreshTip	一致	panel/dist 三语键
+i18n	ruleUrlRefreshed	一致	panel/dist 三语键
+i18n	rules	一致	panel/dist 三语键
+i18n	save	一致	panel/dist 三语键
+i18n	saveFailed	一致	panel/dist 三语键
+i18n	scoreasc	一致	panel/dist 三语键
+i18n	scoredesc	一致	panel/dist 三语键
+i18n	scrollAnimationEffect	一致	panel/dist 三语键
+i18n	search	一致	panel/dist 三语键
+i18n	searchMultiple	一致	panel/dist 三语键
+i18n	selectBackend	一致	panel/dist 三语键
+i18n	serverAdd	一致	panel/dist 三语键
+i18n	serverAddTitle	一致	panel/dist 三语键
+i18n	serverAddressLabel	一致	panel/dist 三语键
+i18n	serverAddressPlaceholder	一致	panel/dist 三语键
+i18n	serverAuthOptional	一致	panel/dist 三语键
+i18n	serverDeleteConfirm	一致	panel/dist 三语键
+i18n	serverEditTitle	一致	panel/dist 三语键
+i18n	serverEmpty	一致	panel/dist 三语键
+i18n	serverErrCredential	一致	panel/dist 三语键
+i18n	serverErrMixedAuth	一致	panel/dist 三语键
+i18n	serverErrName	一致	panel/dist 三语键
+i18n	serverErrPort	一致	panel/dist 三语键
+i18n	serverErrPortUsed	一致	panel/dist 三语键
+i18n	serverGenerate	一致	panel/dist 三语键
+i18n	serverInfoDescription	一致	panel/dist 三语键
+i18n	serverInfoIconNone	一致	panel/dist 三语键
+i18n	serverInfoName	一致	panel/dist 三语键
+i18n	serverInfoRegion	一致	panel/dist 三语键
+i18n	serverInfoRegionAuto	一致	panel/dist 三语键
+i18n	serverInfoRegionAutoDetected	一致	panel/dist 三语键
+i18n	serverInfoRegionAutoDetecting	一致	panel/dist 三语键
+i18n	serverInfoSaved	一致	panel/dist 三语键
+i18n	serverInfoTitle	一致	panel/dist 三语键
+i18n	serverMethodLabel	一致	panel/dist 三语键
+i18n	serverMixedHint	一致	panel/dist 三语键
+i18n	serverNameLabel	一致	panel/dist 三语键
+i18n	serverNamePlaceholder	一致	panel/dist 三语键
+i18n	serverNoAddress	一致	panel/dist 三语键
+i18n	serverObfsLabel	一致	panel/dist 三语键
+i18n	serverObfsPlaceholder	一致	panel/dist 三语键
+i18n	serverOutboundHint	一致	panel/dist 三语键
+i18n	serverOutboundLabel	一致	panel/dist 三语键
+i18n	serverOutboundUnspecified	一致	panel/dist 三语键
+i18n	serverPasswordLabel	一致	panel/dist 三语键
+i18n	serverPlainHint	一致	panel/dist 三语键
+i18n	serverPortCheckFailed	一致	panel/dist 三语键
+i18n	serverPortLabel	一致	panel/dist 三语键
+i18n	serverPortListening	一致	panel/dist 三语键
+i18n	serverPortReserved	一致	panel/dist 三语键
+i18n	serverProtocolLabel	一致	panel/dist 三语键
+i18n	serverSaved	一致	panel/dist 三语键
+i18n	serverShareLinkLabel	一致	panel/dist 三语键
+i18n	serverShareLinkNeedAddress	一致	panel/dist 三语键
+i18n	serverTlsHint	一致	panel/dist 三语键
+i18n	serverTlsLabel	一致	panel/dist 三语键
+i18n	serverUsernameLabel	一致	panel/dist 三语键
+i18n	settings	一致	panel/dist 三语键
+i18n	setup	一致	panel/dist 三语键
+i18n	setupPasswordButton	一致	panel/dist 三语键
+i18n	setupPasswordDescription	一致	panel/dist 三语键
+i18n	setupPasswordFailed	一致	panel/dist 三语键
+i18n	setupPasswordTitle	一致	panel/dist 三语键
+i18n	shareAppCodesDescription	一致	panel/dist 三语键
+i18n	shareAppCodesEmpty	一致	panel/dist 三语键
+i18n	shareAppCodesTitle	一致	panel/dist 三语键
+i18n	shareCodeAppHint	一致	panel/dist 三语键
+i18n	shareCodeButton	一致	panel/dist 三语键
+i18n	shareCodeDisabled	一致	panel/dist 三语键
+i18n	shareCodeInfoFailed	一致	panel/dist 三语键
+i18n	shareCodeLinkHint	一致	panel/dist 三语键
+i18n	shareCodeLocalAddress	一致	panel/dist 三语键
+i18n	shareCodeNoLan	一致	panel/dist 三语键
+i18n	shareCodeTitle	一致	panel/dist 三语键
+i18n	shareNetworkTab	一致	panel/dist 三语键
+i18n	shareRegionsActionDirect	一致	panel/dist 三语键
+i18n	shareRegionsActionProxy	一致	panel/dist 三语键
+i18n	shareRegionsAdd	一致	panel/dist 三语键
+i18n	shareRegionsAddRegion	一致	panel/dist 三语键
+i18n	shareRegionsAddTitle	一致	panel/dist 三语键
+i18n	shareRegionsAlreadyDefault	一致	panel/dist 三语键
+i18n	shareRegionsCatchAllLabel	一致	panel/dist 三语键
+i18n	shareRegionsCatchAllSummary	一致	panel/dist 三语键
+i18n	shareRegionsDefaultBadge	一致	panel/dist 三语键
+i18n	shareRegionsDefaultHint	一致	panel/dist 三语键
+i18n	shareRegionsDefaultLabel	一致	panel/dist 三语键
+i18n	shareRegionsDeleteConfirm	一致	panel/dist 三语键
+i18n	shareRegionsDeleteDefault	一致	panel/dist 三语键
+i18n	shareRegionsDescription	一致	panel/dist 三语键
+i18n	shareRegionsDescriptionLabel	一致	panel/dist 三语键
+i18n	shareRegionsDescriptionPlaceholder	一致	panel/dist 三语键
+i18n	shareRegionsDnsDirectNote	一致	panel/dist 三语键
+i18n	shareRegionsDnsLastOne	一致	panel/dist 三语键
+i18n	shareRegionsDnsNote	一致	panel/dist 三语键
+i18n	shareRegionsDnsProxyNote	一致	panel/dist 三语键
+i18n	shareRegionsDnsRestoreConfirm	一致	panel/dist 三语键
+i18n	shareRegionsDnsSystem	一致	panel/dist 三语键
+i18n	shareRegionsDnsSystemLast	一致	panel/dist 三语键
+i18n	shareRegionsDnsSystemNotInCn	一致	panel/dist 三语键
+i18n	shareRegionsDnsSystemProxyNote	一致	panel/dist 三语键
+i18n	shareRegionsDnsSystemText	一致	panel/dist 三语键
+i18n	shareRegionsDnsTitle	一致	panel/dist 三语键
+i18n	shareRegionsEditTitle	一致	panel/dist 三语键
+i18n	shareRegionsErrName	一致	panel/dist 三语键
+i18n	shareRegionsErrOutsideEmpty	一致	panel/dist 三语键
+i18n	shareRegionsErrRegionTaken	一致	panel/dist 三语键
+i18n	shareRegionsErrRule	一致	panel/dist 三语键
+i18n	shareRegionsLanRuleTip	一致	panel/dist 三语键
+i18n	shareRegionsMatchInside	一致	panel/dist 三语键
+i18n	shareRegionsMatchOutside	一致	panel/dist 三语键
+i18n	shareRegionsMax	一致	panel/dist 三语键
+i18n	shareRegionsNameLabel	一致	panel/dist 三语键
+i18n	shareRegionsNamePlaceholder	一致	panel/dist 三语键
+i18n	shareRegionsNoRegion	一致	panel/dist 三语键
+i18n	shareRegionsNoRules	一致	panel/dist 三语键
+i18n	shareRegionsOtherRegions	一致	panel/dist 三语键
+i18n	shareRegionsOutsideSummary	一致	panel/dist 三语键
+i18n	shareRegionsRegionsHint	一致	panel/dist 三语键
+i18n	shareRegionsRegionsHintOutside	一致	panel/dist 三语键
+i18n	shareRegionsRegionsLabel	一致	panel/dist 三语键
+i18n	shareRegionsRestore	一致	panel/dist 三语键
+i18n	shareRegionsRestoreConfirm	一致	panel/dist 三语键
+i18n	shareRegionsRuleCount	一致	panel/dist 三语键
+i18n	shareRegionsRuleImportHint	一致	panel/dist 三语键
+i18n	shareRegionsRulesHint	一致	panel/dist 三语键
+i18n	shareRegionsSaved	一致	panel/dist 三语键
+i18n	shareRegionsTitle	一致	panel/dist 三语键
+i18n	showConnection	一致	panel/dist 三语键
+i18n	showPanelBackground	一致	panel/dist 三语键
+i18n	showPassword	一致	panel/dist 三语键
+i18n	sidebarCollapse	一致	panel/dist 三语键
+i18n	sidebarDisplay	一致	panel/dist 三语键
+i18n	sidebarDisplayOff	一致	panel/dist 三语键
+i18n	sidebarExpand	一致	panel/dist 三语键
+i18n	siteLatencyAutoTest	一致	panel/dist 三语键
+i18n	siteLatencyAutoTestHint	一致	panel/dist 三语键
+i18n	siteLatencyHint	一致	panel/dist 三语键
+i18n	siteLatencyOpen	一致	panel/dist 三语键
+i18n	siteLatencyTestAll	一致	panel/dist 三语键
+i18n	siteLatencyUnreachable	一致	panel/dist 三语键
+i18n	siteLatencyVia	一致	panel/dist 三语键
+i18n	small	一致	panel/dist 三语键
+i18n	smartBlockConnection	一致	panel/dist 三语键
+i18n	sniffHost	一致	panel/dist 三语键
+i18n	socksPort	一致	panel/dist 三语键
+i18n	sortBy	一致	panel/dist 三语键
+i18n	sourceIP	一致	panel/dist 三语键
+i18n	sourceIPAddress	一致	panel/dist 三语键
+i18n	sourceIPLabelName	一致	panel/dist 三语键
+i18n	sourceIPLabels	一致	panel/dist 三语键
+i18n	sourcePort	一致	panel/dist 三语键
+i18n	speed	一致	panel/dist 三语键
+i18n	speedtestTimeout	一致	panel/dist 三语键
+i18n	speedtestUrl	一致	panel/dist 三语键
+i18n	statActiveTerminals	一致	panel/dist 三语键
+i18n	statActiveTerminalsHint	一致	panel/dist 三语键
+i18n	statConnections	一致	panel/dist 三语键
+i18n	statDownload	一致	panel/dist 三语键
+i18n	statUpload	一致	panel/dist 三语键
+i18n	stepwisePenetration	一致	panel/dist 三语键
+i18n	strategyPenetration	一致	panel/dist 三语键
+i18n	submit	一致	panel/dist 三语键
+i18n	subscriptionAccountExpiry	一致	panel/dist 三语键
+i18n	subscriptionAccountNoExpiry	一致	panel/dist 三语键
+i18n	subscriptionAccountNoReset	一致	panel/dist 三语键
+i18n	subscriptionAccountPlan	一致	panel/dist 三语键
+i18n	subscriptionAccountRemaining	一致	panel/dist 三语键
+i18n	subscriptionAccountReset	一致	panel/dist 三语键
+i18n	subscriptionAccountResetDays	一致	panel/dist 三语键
+i18n	subscriptionAccountTotal	一致	panel/dist 三语键
+i18n	subscriptionAccountUnknown	一致	panel/dist 三语键
+i18n	subscriptionAccountUsed	一致	panel/dist 三语键
+i18n	subscriptionAdd	一致	panel/dist 三语键
+i18n	subscriptionAddTitle	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdate	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdateDaily	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdateEvery	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdateHint	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdateHourly	一致	panel/dist 三语键
+i18n	subscriptionAutoUpdateLoginHint	一致	panel/dist 三语键
+i18n	subscriptionBandwidthBudget	一致	panel/dist 三语键
+i18n	subscriptionBandwidthCheck	一致	panel/dist 三语键
+i18n	subscriptionBandwidthDedupe	一致	panel/dist 三语键
+i18n	subscriptionBandwidthHelp	一致	panel/dist 三语键
+i18n	subscriptionBandwidthHelpTitle	一致	panel/dist 三语键
+i18n	subscriptionContentHint	一致	panel/dist 三语键
+i18n	subscriptionContentLabel	一致	panel/dist 三语键
+i18n	subscriptionContentPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionDefaultName	一致	panel/dist 三语键
+i18n	subscriptionDeleteConfirm	一致	panel/dist 三语键
+i18n	subscriptionDeleteFailed	一致	panel/dist 三语键
+i18n	subscriptionDeleteTitle	一致	panel/dist 三语键
+i18n	subscriptionDirectApplied	一致	panel/dist 三语键
+i18n	subscriptionDirectApplyFailed	一致	panel/dist 三语键
+i18n	subscriptionDirectNodes	一致	panel/dist 三语键
+i18n	subscriptionDirectSaved	一致	panel/dist 三语键
+i18n	subscriptionDirectUrl	一致	panel/dist 三语键
+i18n	subscriptionDirectWebsite	一致	panel/dist 三语键
+i18n	subscriptionDisabledBadge	一致	panel/dist 三语键
+i18n	subscriptionDroppedMore	一致	panel/dist 三语键
+i18n	subscriptionDroppedNodes	一致	panel/dist 三语键
+i18n	subscriptionEditTitle	一致	panel/dist 三语键
+i18n	subscriptionEmptyHint	[例外B]	[例外B]
+i18n	subscriptionEmptyHintSuffix	一致	panel/dist 三语键
+i18n	subscriptionEnabledToggle	一致	panel/dist 三语键
+i18n	subscriptionExpireAt	一致	panel/dist 三语键
+i18n	subscriptionExpired	一致	panel/dist 三语键
+i18n	subscriptionLatencyNodeFailed	一致	panel/dist 三语键
+i18n	subscriptionLatencyTestAll	一致	panel/dist 三语键
+i18n	subscriptionLatencyTestOne	一致	panel/dist 三语键
+i18n	subscriptionListFailed	一致	panel/dist 三语键
+i18n	subscriptionLoginAutoUpdateNeedPassword	一致	panel/dist 三语键
+i18n	subscriptionLoginFailed	一致	panel/dist 三语键
+i18n	subscriptionLoginFetch	一致	panel/dist 三语键
+i18n	subscriptionLoginFetched	一致	panel/dist 三语键
+i18n	subscriptionLoginHint	一致	panel/dist 三语键
+i18n	subscriptionLoginPassword	一致	panel/dist 三语键
+i18n	subscriptionLoginPasswordSaved	一致	panel/dist 三语键
+i18n	subscriptionLoginPasswordStored	一致	panel/dist 三语键
+i18n	subscriptionLoginUaPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionLoginUrl	一致	panel/dist 三语键
+i18n	subscriptionLoginUsername	一致	panel/dist 三语键
+i18n	subscriptionNameLabel	一致	panel/dist 三语键
+i18n	subscriptionNamePlaceholder	一致	panel/dist 三语键
+i18n	subscriptionNodeCount	一致	panel/dist 三语键
+i18n	subscriptionNodeDisable	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsInvalidBootstrap	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsInvalidIp	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsIpPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsLabel	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsNeedBootstrap	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsPlainHint	一致	panel/dist 三语键
+i18n	subscriptionNodeDnsToggle	一致	panel/dist 三语键
+i18n	subscriptionNodeEnable	一致	panel/dist 三语键
+i18n	subscriptionNodeShare	一致	panel/dist 三语键
+i18n	subscriptionNodeShareFailed	一致	panel/dist 三语键
+i18n	subscriptionNodeShareQrTooLong	一致	panel/dist 三语键
+i18n	subscriptionNodesUnchanged	一致	panel/dist 三语键
+i18n	subscriptionOrderSaved	一致	panel/dist 三语键
+i18n	subscriptionPreviewEmptyHint	一致	panel/dist 三语键
+i18n	subscriptionPreviewFailed	一致	panel/dist 三语键
+i18n	subscriptionPreviewLoading	一致	panel/dist 三语键
+i18n	subscriptionPreviewNoNodes	一致	panel/dist 三语键
+i18n	subscriptionPreviewNotImported	一致	panel/dist 三语键
+i18n	subscriptionPreviewRetry	一致	panel/dist 三语键
+i18n	subscriptionPreviewTabDisabled	一致	panel/dist 三语键
+i18n	subscriptionPreviewTabExcluded	一致	panel/dist 三语键
+i18n	subscriptionPreviewTabKept	一致	panel/dist 三语键
+i18n	subscriptionProgressApplying	一致	panel/dist 三语键
+i18n	subscriptionProgressBridge	一致	panel/dist 三语键
+i18n	subscriptionProgressBridgeHost	一致	panel/dist 三语键
+i18n	subscriptionProgressFetchingCurl	一致	panel/dist 三语键
+i18n	subscriptionProgressFetchingCurlHost	一致	panel/dist 三语键
+i18n	subscriptionProgressFetchingProxy	一致	panel/dist 三语键
+i18n	subscriptionProgressFetchingProxyHost	一致	panel/dist 三语键
+i18n	subscriptionProgressLogin	一致	panel/dist 三语键
+i18n	subscriptionProgressLoginHost	一致	panel/dist 三语键
+i18n	subscriptionProgressParsing	一致	panel/dist 三语键
+i18n	subscriptionProgressPreviewFetching	一致	panel/dist 三语键
+i18n	subscriptionProgressPreviewFetchingFailed	一致	panel/dist 三语键
+i18n	subscriptionProgressPreviewSingle	一致	panel/dist 三语键
+i18n	subscriptionProgressPreviewSingleHost	一致	panel/dist 三语键
+i18n	subscriptionProgressSaveFetching	一致	panel/dist 三语键
+i18n	subscriptionProgressSaveFetchingFailed	一致	panel/dist 三语键
+i18n	subscriptionProgressSaveSingle	一致	panel/dist 三语键
+i18n	subscriptionProgressSaveSingleHost	一致	panel/dist 三语键
+i18n	subscriptionProgressSaving	一致	panel/dist 三语键
+i18n	subscriptionProgressSavingDirect	一致	panel/dist 三语键
+i18n	subscriptionProgressVetting	一致	panel/dist 三语键
+i18n	subscriptionProgressVettingCount	一致	panel/dist 三语键
+i18n	subscriptionRefreshDegraded	一致	panel/dist 三语键
+i18n	subscriptionRefreshFailed	一致	panel/dist 三语键
+i18n	subscriptionRefreshedDone	一致	panel/dist 三语键
+i18n	subscriptionRefreshedRestartRequired	一致	panel/dist 三语键
+i18n	subscriptionRenameAddRow	一致	panel/dist 三语键
+i18n	subscriptionRenameCountryNoMatch	一致	panel/dist 三语键
+i18n	subscriptionRenameCountrySearch	一致	panel/dist 三语键
+i18n	subscriptionRenameEditorTitle	一致	panel/dist 三语键
+i18n	subscriptionRenameExcludeHint	一致	panel/dist 三语键
+i18n	subscriptionRenameExcludeLabel	一致	panel/dist 三语键
+i18n	subscriptionRenameFeatureDictHint	一致	panel/dist 三语键
+i18n	subscriptionRenameFeatureDictLabel	一致	panel/dist 三语键
+i18n	subscriptionRenameFeatureLabelPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionRenameKeywordsPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionRenameNewColumn	一致	panel/dist 三语键
+i18n	subscriptionRenameNoRows	一致	panel/dist 三语键
+i18n	subscriptionRenameOriginalColumn	一致	panel/dist 三语键
+i18n	subscriptionRenamePrefixLabel	一致	panel/dist 三语键
+i18n	subscriptionRenameRegionDictHint	一致	panel/dist 三语键
+i18n	subscriptionRenameRegionDictLabel	一致	panel/dist 三语键
+i18n	subscriptionRenameRegionNamePlaceholder	一致	panel/dist 三语键
+i18n	subscriptionRenameRemoveRow	一致	panel/dist 三语键
+i18n	subscriptionRenameRestoreDefaults	一致	panel/dist 三语键
+i18n	subscriptionRenameSampleFeature	一致	panel/dist 三语键
+i18n	subscriptionRenameSampleOriginal	一致	panel/dist 三语键
+i18n	subscriptionRenameSampleRegion	一致	panel/dist 三语键
+i18n	subscriptionRenameSeqPadHint	一致	panel/dist 三语键
+i18n	subscriptionRenameSeqPadLabel	一致	panel/dist 三语键
+i18n	subscriptionRenameTemplateExample	一致	panel/dist 三语键
+i18n	subscriptionRenameTokenFeature	一致	panel/dist 三语键
+i18n	subscriptionRenameTokenRegion	一致	panel/dist 三语键
+i18n	subscriptionRenameTokenSeq	一致	panel/dist 三语键
+i18n	subscriptionRenameTokensHint	一致	panel/dist 三语键
+i18n	subscriptionRenameUnknownLabel	一致	panel/dist 三语键
+i18n	subscriptionResetNames	一致	panel/dist 三语键
+i18n	subscriptionSave	一致	panel/dist 三语键
+i18n	subscriptionSaveFailed	一致	panel/dist 三语键
+i18n	subscriptionSavedDone	一致	panel/dist 三语键
+i18n	subscriptionSavedRestartRequired	一致	panel/dist 三语键
+i18n	subscriptionShareActionFailed	一致	panel/dist 三语键
+i18n	subscriptionShareAdd	一致	panel/dist 三语键
+i18n	subscriptionShareDeleteConfirm	一致	panel/dist 三语键
+i18n	subscriptionShareDialogEdit	一致	panel/dist 三语键
+i18n	subscriptionShareDialogNew	一致	panel/dist 三语键
+i18n	subscriptionShareEmpty	一致	panel/dist 三语键
+i18n	subscriptionShareHost	一致	panel/dist 三语键
+i18n	subscriptionShareHostPlaceholder	一致	panel/dist 三语键
+i18n	subscriptionShareLink	一致	panel/dist 三语键
+i18n	subscriptionShareLoadFailed	一致	panel/dist 三语键
+i18n	subscriptionShareName	一致	panel/dist 三语键
+i18n	subscriptionShareNamePlaceholder	一致	panel/dist 三语键
+i18n	subscriptionShareNeedSubscription	一致	panel/dist 三语键
+i18n	subscriptionShareNodeCount	一致	panel/dist 三语键
+i18n	subscriptionSharePick	一致	panel/dist 三语键
+i18n	subscriptionShareQr	一致	panel/dist 三语键
+i18n	subscriptionShareRegenerate	一致	panel/dist 三语键
+i18n	subscriptionShareRegenerateConfirm	一致	panel/dist 三语键
+i18n	subscriptionShareSaveFailed	一致	panel/dist 三语键
+i18n	subscriptionShareSaved	一致	panel/dist 三语键
+i18n	subscriptionShareSubtitle	一致	panel/dist 三语键
+i18n	subscriptionShareTitle	一致	panel/dist 三语键
+i18n	subscriptionShareToggle	一致	panel/dist 三语键
+i18n	subscriptionShareTokenReplaced	一致	panel/dist 三语键
+i18n	subscriptionSkippedInvalid	一致	panel/dist 三语键
+i18n	subscriptionSkippedPlugin	一致	panel/dist 三语键
+i18n	subscriptionSkippedPreviewMore	一致	panel/dist 三语键
+i18n	subscriptionSkippedReason	一致	panel/dist 三语键
+i18n	subscriptionSkippedSummary	一致	panel/dist 三语键
+i18n	subscriptionSkippedTransport	一致	panel/dist 三语键
+i18n	subscriptionSourceLocked	一致	panel/dist 三语键
+i18n	subscriptionTabLogin	一致	panel/dist 三语键
+i18n	subscriptionTabName	一致	panel/dist 三语键
+i18n	subscriptionTabNodes	一致	panel/dist 三语键
+i18n	subscriptionTabRules	一致	panel/dist 三语键
+i18n	subscriptionTabSource	一致	panel/dist 三语键
+i18n	subscriptionUnloadedNodesBadge	一致	panel/dist 三语键
+i18n	subscriptionUnloadedNodesTip	一致	panel/dist 三语键
+i18n	subscriptionUrlAdd	一致	panel/dist 三语键
+i18n	subscriptionUrlDisable	一致	panel/dist 三语键
+i18n	subscriptionUrlEnable	一致	panel/dist 三语键
+i18n	subscriptionUrlHint	一致	panel/dist 三语键
+i18n	subscriptionUrlLabel	一致	panel/dist 三语键
+i18n	subscriptionUsage	一致	panel/dist 三语键
+i18n	subscriptionUsageNoTotal	一致	panel/dist 三语键
+i18n	subscriptions	一致	panel/dist 三语键
+i18n	subscriptionsManageTab	一致	panel/dist 三语键
+i18n	swipeInPages	一致	panel/dist 三语键
+i18n	sync	一致	panel/dist 三语键
+i18n	systemAlertBandwidthCooldownDetail	一致	panel/dist 三语键
+i18n	systemAlertBandwidthCooldownSuggestion	一致	panel/dist 三语键
+i18n	systemAlertBandwidthCooldownTitle	一致	panel/dist 三语键
+i18n	systemAlertBandwidthErrorSuggestion	一致	panel/dist 三语键
+i18n	systemAlertBandwidthErrorTitle	一致	panel/dist 三语键
+i18n	systemAlertConflictSuggestion	一致	panel/dist 三语键
+i18n	systemAlertConflictTitle	一致	panel/dist 三语键
+i18n	systemAlertContainerCapsDetail	一致	panel/dist 三语键
+i18n	systemAlertContainerCapsSuggestion	一致	panel/dist 三语键
+i18n	systemAlertContainerCapsTitle	一致	panel/dist 三语键
+i18n	systemAlertContainerRoutingSuggestion	一致	panel/dist 三语键
+i18n	systemAlertContainerRoutingTitle	一致	panel/dist 三语键
+i18n	systemAlertCoreStoppedDetail	一致	panel/dist 三语键
+i18n	systemAlertCoreStoppedSuggestion	一致	panel/dist 三语键
+i18n	systemAlertCoreStoppedTitle	一致	panel/dist 三语键
+i18n	systemAlertFailoverErrorSuggestion	一致	panel/dist 三语键
+i18n	systemAlertFailoverErrorTitle	一致	panel/dist 三语键
+i18n	systemAlertFailoverRejectedSuggestion	一致	panel/dist 三语键
+i18n	systemAlertFailoverRejectedTitle	一致	panel/dist 三语键
+i18n	systemAlertKernelUnavailableDetail	一致	panel/dist 三语键
+i18n	systemAlertKernelUnavailableSuggestion	一致	panel/dist 三语键
+i18n	systemAlertKernelUnavailableTitle	一致	panel/dist 三语键
+i18n	systemAlertLevelError	一致	panel/dist 三语键
+i18n	systemAlertLevelWarning	一致	panel/dist 三语键
+i18n	systemAlertMoreGroups	一致	panel/dist 三语键
+i18n	systemAlertPanelStoppedDetail	一致	panel/dist 三语键
+i18n	systemAlertPanelStoppedSuggestion	一致	panel/dist 三语键
+i18n	systemAlertPanelStoppedTitle	一致	panel/dist 三语键
+i18n	systemAlertPendingRestartDetail	一致	panel/dist 三语键
+i18n	systemAlertPendingRestartSuggestion	一致	panel/dist 三语键
+i18n	systemAlertPendingRestartTitle	一致	panel/dist 三语键
+i18n	systemAlertProbeGroupItem	一致	panel/dist 三语键
+i18n	systemAlertProbeGroupItemNoCount	一致	panel/dist 三语键
+i18n	systemAlertProbeOverloadDetail	一致	panel/dist 三语键
+i18n	systemAlertProbeOverloadSuggestion	一致	panel/dist 三语键
+i18n	systemAlertProbeOverloadTitle	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionErrorSuggestion	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionErrorTitle	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionExhausted	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionExpired	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionStaleDetail	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionStaleItem	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionStaleTitle	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionUsageDetail	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionUsageItem	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionUsageSuggestion	一致	panel/dist 三语键
+i18n	systemAlertSubscriptionUsageTitle	一致	panel/dist 三语键
+i18n	systemAlertSuggestionPrefix	一致	panel/dist 三语键
+i18n	systemAlertTargetLabel	一致	panel/dist 三语键
+i18n	systemAlertUpdateFailedSuggestion	一致	panel/dist 三语键
+i18n	systemAlertUpdateFailedTitle	一致	panel/dist 三语键
+i18n	systemAlertsCount	一致	panel/dist 三语键
+i18n	systemAlertsEmpty	一致	panel/dist 三语键
+i18n	systemAlertsTitle	一致	panel/dist 三语键
+i18n	systemCpuCoreLoad	一致	panel/dist 三语键
+i18n	systemCpuTotal	一致	panel/dist 三语键
+i18n	systemMemoryOpenbox	一致	panel/dist 三语键
+i18n	systemMemoryRemaining	一致	panel/dist 三语键
+i18n	systemMemoryUsedFull	一致	panel/dist 三语键
+i18n	table	一致	panel/dist 三语键
+i18n	tableSize	一致	panel/dist 三语键
+i18n	tableWidthMode	一致	panel/dist 三语键
+i18n	tagCollapse	一致	panel/dist 三语键
+i18n	tagExpand	一致	panel/dist 三语键
+i18n	tagRemove	一致	panel/dist 三语键
+i18n	testExpectedStatusHint	一致	panel/dist 三语键
+i18n	testExpectedStatusLabel	一致	panel/dist 三语键
+i18n	testFailed	一致	panel/dist 三语键
+i18n	testFinishedReasonsTip	一致	panel/dist 三语键
+i18n	testFinishedResultTip	一致	panel/dist 三语键
+i18n	testFinishedTip	一致	panel/dist 三语键
+i18n	testRequestFailedTip	一致	panel/dist 三语键
+i18n	testSiteNamePlaceholder	一致	panel/dist 三语键
+i18n	testSiteUrlInvalid	一致	panel/dist 三语键
+i18n	testSiteUrlPlaceholder	一致	panel/dist 三语键
+i18n	testSitesReset	一致	panel/dist 三语键
+i18n	testSitesResetConfirm	一致	panel/dist 三语键
+i18n	testSitesSettings	一致	panel/dist 三语键
+i18n	testSitesTip	一致	panel/dist 三语键
+i18n	testUrlDescription	一致	panel/dist 三语键
+i18n	testUrlHint	一致	panel/dist 三语键
+i18n	testUrlLabel	一致	panel/dist 三语键
+i18n	testUrlTitle	一致	panel/dist 三语键
+i18n	theme	一致	panel/dist 三语键
+i18n	themeMode_dark	一致	panel/dist 三语键
+i18n	themeMode_light	一致	panel/dist 三语键
+i18n	themeMode_system	一致	panel/dist 三语键
+i18n	timezoneDescription	一致	panel/dist 三语键
+i18n	timezoneLoadFailed	一致	panel/dist 三语键
+i18n	timezoneLoading	一致	panel/dist 三语键
+i18n	timezoneNoMatch	一致	panel/dist 三语键
+i18n	timezoneNow	一致	panel/dist 三语键
+i18n	timezoneSaveFailed	一致	panel/dist 三语键
+i18n	timezoneSaved	一致	panel/dist 三语键
+i18n	timezoneSearch	一致	panel/dist 三语键
+i18n	timezoneTitle	一致	panel/dist 三语键
+i18n	tipForFixed	一致	panel/dist 三语键
+i18n	topologyCharts	一致	panel/dist 三语键
+i18n	total	一致	panel/dist 三语键
+i18n	totalConnections	一致	panel/dist 三语键
+i18n	totalConnectionsTip	一致	panel/dist 三语键
+i18n	totalTraffic	一致	panel/dist 三语键
+i18n	tproxyPort	一致	panel/dist 三语键
+i18n	trafficBackToDay	一致	panel/dist 三语键
+i18n	trafficByClient	一致	panel/dist 三语键
+i18n	trafficByHost	一致	panel/dist 三语键
+i18n	trafficByNode	一致	panel/dist 三语键
+i18n	trafficCollapseRest	一致	panel/dist 三语键
+i18n	trafficConns	一致	panel/dist 三语键
+i18n	trafficCountDirect	一致	panel/dist 三语键
+i18n	trafficCountDirectHint	一致	panel/dist 三语键
+i18n	trafficDailyAvg	一致	panel/dist 三语键
+i18n	trafficDirectionHint	一致	panel/dist 三语键
+i18n	trafficDrillEmpty	一致	panel/dist 三语键
+i18n	trafficDrillMore	一致	panel/dist 三语键
+i18n	trafficDrillUnrecorded	一致	panel/dist 三语键
+i18n	trafficDrillUnrecordedHint	一致	panel/dist 三语键
+i18n	trafficEmptyDay	一致	panel/dist 三语键
+i18n	trafficExpandRest	一致	panel/dist 三语键
+i18n	trafficHourNoDetail	一致	panel/dist 三语键
+i18n	trafficHourSelected	一致	panel/dist 三语键
+i18n	trafficIn	一致	panel/dist 三语键
+i18n	trafficLoadError	一致	panel/dist 三语键
+i18n	trafficMonthLabel	一致	panel/dist 三语键
+i18n	trafficMonthSummary	一致	panel/dist 三语键
+i18n	trafficMoreRows	一致	panel/dist 三语键
+i18n	trafficName	一致	panel/dist 三语键
+i18n	trafficOther	一致	panel/dist 三语键
+i18n	trafficOtherHint	一致	panel/dist 三语键
+i18n	trafficOtherMerged	一致	panel/dist 三语键
+i18n	trafficOthersCount	一致	panel/dist 三语键
+i18n	trafficOut	一致	panel/dist 三语键
+i18n	trafficPeakHour	一致	panel/dist 三语键
+i18n	trafficPickDay	一致	panel/dist 三语键
+i18n	trafficRetentionDescription	一致	panel/dist 三语键
+i18n	trafficRetentionForecast	一致	panel/dist 三语键
+i18n	trafficRetentionNoData	一致	panel/dist 三语键
+i18n	trafficRetentionRange	一致	panel/dist 三语键
+i18n	trafficRetentionTitle	一致	panel/dist 三语键
+i18n	trafficRetentionUnit	一致	panel/dist 三语键
+i18n	trafficRetentionUsage	一致	panel/dist 三语键
+i18n	trafficSelfLan	一致	panel/dist 三语键
+i18n	trafficSelfOther	一致	panel/dist 三语键
+i18n	trafficSelfWan	一致	panel/dist 三语键
+i18n	trafficShare	一致	panel/dist 三语键
+i18n	trafficTotal	一致	panel/dist 三语键
+i18n	trafficUnknownClient	一致	panel/dist 三语键
+i18n	trafficUnknownClientHint	一致	panel/dist 三语键
+i18n	transparent	一致	panel/dist 三语键
+i18n	truncateProxyName	一致	panel/dist 三语键
+i18n	tunAdvancedButton	一致	panel/dist 三语键
+i18n	tunMode	一致	panel/dist 三语键
+i18n	tunMssLabel	一致	panel/dist 三语键
+i18n	tunMssNote	一致	panel/dist 三语键
+i18n	tunMtuLabel	一致	panel/dist 三语键
+i18n	tunMtuNote	一致	panel/dist 三语键
+i18n	tunOptionsDescription	一致	panel/dist 三语键
+i18n	tunOptionsTitle	一致	panel/dist 三语键
+i18n	tunStackLabel	一致	panel/dist 三语键
+i18n	tunStackNote	一致	panel/dist 三语键
+i18n	tutorialButton	一致	panel/dist 三语键
+i18n	tutorialCheckFailed	一致	panel/dist 三语键
+i18n	tutorialChecking	一致	panel/dist 三语键
+i18n	tutorialHint	一致	panel/dist 三语键
+i18n	type	一致	panel/dist 三语键
+i18n	ul	一致	panel/dist 三语键
+i18n	ulSpeed	一致	panel/dist 三语键
+i18n	unavailableProxy	一致	panel/dist 三语键
+i18n	unitDay	一致	panel/dist 三语键
+i18n	unitHour	一致	panel/dist 三语键
+i18n	unitMinute	一致	panel/dist 三语键
+i18n	unitSecond	一致	panel/dist 三语键
+i18n	unknown	一致	panel/dist 三语键
+i18n	updateCache	一致	panel/dist 三语键
+i18n	updateFinishedTip	一致	panel/dist 三语键
+i18n	updated	一致	panel/dist 三语键
+i18n	upgradeCore	一致	panel/dist 三语键
+i18n	upgradeSuccess	一致	panel/dist 三语键
+i18n	upgradeToAlpha	一致	panel/dist 三语键
+i18n	upgradeToRelease	一致	panel/dist 三语键
+i18n	upload	一致	panel/dist 三语键
+i18n	uploadSpeed	一致	panel/dist 三语键
+i18n	urlTestManualSelectTip	一致	panel/dist 三语键
+i18n	urlTestStaleTip	一致	panel/dist 三语键
+i18n	useLargeProxyGroupIcon	一致	panel/dist 三语键
+i18n	useServerProxy	一致	panel/dist 三语键
+i18n	useServerProxyTip	一致	panel/dist 三语键
+i18n	useSmartGroupSort	一致	panel/dist 三语键
+i18n	usedTraffic	一致	panel/dist 三语键
+i18n	version	一致	panel/dist 三语键
+i18n	wrongAccessPassword	一致	panel/dist 三语键
+i18n	zashboardSettings	一致	panel/dist 三语键
+route	/	一致	panel/src/router/index.ts
+route	/:catchAll(.*)	一致	panel/src/router/index.ts
+route	/login	一致	panel/src/router/index.ts
+route	/setup	一致	panel/src/router/index.ts
+route	connections	一致	panel/src/router/index.ts
+route	kernel	一致	panel/src/router/index.ts
+route	logs	一致	panel/src/router/index.ts
+route	overview	一致	panel/src/router/index.ts
+route	proxies	一致	panel/src/router/index.ts
+route	routing	一致	panel/src/router/index.ts
+route	rules	一致	panel/src/router/index.ts
+route	settings	一致	panel/src/router/index.ts
+route	subscriptions	一致	panel/src/router/index.ts
+component	App	一致	panel/src/**/*.vue
+component	BasicCharts	一致	panel/src/**/*.vue
+component	BusinessPreferenceOverview	[例外C]	例外/待核
+component	ChainProxyPage	一致	panel/src/**/*.vue
+component	ClientAppsPage	一致	panel/src/**/*.vue
+component	ClientRoutingPage	一致	panel/src/**/*.vue
+component	ConnectionDeviceRenameDialog	一致	panel/src/**/*.vue
+component	ConnectionWorkspacePage	一致	panel/src/**/*.vue
+component	CountryFlag	一致	panel/src/**/*.vue
+component	CustomDnsList	[例外G]	例外/待核
+component	DailyTrafficCard	一致	panel/src/**/*.vue
+component	DialogWrapper	一致	panel/src/**/*.vue
+component	DnsPage	一致	panel/src/**/*.vue
+component	DnsProtocolSelect	一致	panel/src/**/*.vue
+component	EmptyState	一致	panel/src/**/*.vue
+component	ExpandTransition	一致	panel/src/**/*.vue
+component	HelpTrigger	一致	panel/src/**/*.vue
+component	HomePage	一致	panel/src/**/*.vue
+component	HourlyTrafficChart	一致	panel/src/**/*.vue
+component	IconScaleInput	一致	panel/src/**/*.vue
+component	KernelPage	一致	panel/src/**/*.vue
+component	LatencyPill	一致	panel/src/**/*.vue
+component	LatencyTag	一致	panel/src/**/*.vue
+component	LoginPage	一致	panel/src/**/*.vue
+component	MarketLink	[例外C]	例外/待核
+component	NodeQualityCard	一致	panel/src/**/*.vue
+component	OutboundPicker	一致	panel/src/**/*.vue
+component	OverviewPage	一致	panel/src/**/*.vue
+component	PasswordInput	一致	panel/src/**/*.vue
+component	PlatformTile	一致	panel/src/**/*.vue
+component	ProxiesPage	一致	panel/src/**/*.vue
+component	ProxyEmbeddedGroup	一致	panel/src/**/*.vue
+component	ProxyGroup	一致	panel/src/**/*.vue
+component	ProxyIcon	一致	panel/src/**/*.vue
+component	ProxyPreview	一致	panel/src/**/*.vue
+component	RoutingPage	一致	panel/src/**/*.vue
+component	SettingsPage	一致	panel/src/**/*.vue
+component	SetupPasswordPage	一致	panel/src/**/*.vue
+component	ShareCodeDialog	一致	panel/src/**/*.vue
+component	ShareNetworkPage	一致	panel/src/**/*.vue
+component	StatisticsStats	一致	panel/src/**/*.vue
+component	StatusBadge	一致	panel/src/**/*.vue
+component	SubscriptionCard	一致	panel/src/**/*.vue
+component	SubscriptionsPage	一致	panel/src/**/*.vue
+component	TagInput	一致	panel/src/**/*.vue
+component	TextInput	一致	panel/src/**/*.vue
+api	/api/auth/change-password	一致	panel/src 或 backend
+api	/api/auth/login	一致	panel/src 或 backend
+api	/api/auth/setup	一致	panel/src 或 backend
+api	/api/auth/status	一致	panel/src 或 backend
+api	/api/controller	一致	panel/src 或 backend
+api	/api/openbox/activation	一致	panel/src 或 backend
+api	/api/openbox/bandwidth	一致	panel/src 或 backend
+api	/api/openbox/business-preference/status	[例外C]	例外/待核
+api	/api/openbox/chain-proxies/latency	一致	panel/src 或 backend
+api	/api/openbox/client-app/egress-country	一致	panel/src 或 backend
+api	/api/openbox/client-app/info	一致	panel/src 或 backend
+api	/api/openbox/client-app/share-codes	一致	panel/src 或 backend
+api	/api/openbox/client-config	一致	panel/src 或 backend
+api	/api/openbox/client-config/enabled	一致	panel/src 或 backend
+api	/api/openbox/client-config/file	一致	panel/src 或 backend
+api	/api/openbox/client-config/rotate	一致	panel/src 或 backend
+api	/api/openbox/clients	一致	panel/src 或 backend
+api	/api/openbox/content-filter	一致	panel/src 或 backend
+api	/api/openbox/content-filter/preview	一致	panel/src 或 backend
+api	/api/openbox/content-filter/restore-defaults	一致	panel/src 或 backend
+api	/api/openbox/defaults/groups	一致	panel/src 或 backend
+api	/api/openbox/defaults/routing	一致	panel/src 或 backend
+api	/api/openbox/deploy/state	一致	panel/src 或 backend
+api	/api/openbox/diagnostics	一致	panel/src 或 backend
+api	/api/openbox/dns-filter	一致	panel/src 或 backend
+api	/api/openbox/dns-filter/apply	一致	panel/src 或 backend
+api	/api/openbox/dns-filter/summary	一致	panel/src 或 backend
+api	/api/openbox/dns/flush-cache	一致	panel/src 或 backend
+api	/api/openbox/dns/region-detect	一致	panel/src 或 backend
+api	/api/openbox/dns/upstream-test	一致	panel/src 或 backend
+api	/api/openbox/dns/wan	一致	panel/src 或 backend
+api	/api/openbox/factory-reset	一致	panel/src 或 backend
+api	/api/openbox/failover/status	一致	panel/src 或 backend
+api	/api/openbox/groups	一致	panel/src 或 backend
+api	/api/openbox/icons/custom	一致	panel/src 或 backend
+api	/api/openbox/icons/iconify/download	一致	panel/src 或 backend
+api	/api/openbox/icons/igoutu/download	一致	panel/src 或 backend
+api	/api/openbox/kernel/switch	一致	panel/src 或 backend
+api	/api/openbox/kernel/version	一致	panel/src 或 backend
+api	/api/openbox/latency-history	一致	panel/src 或 backend
+api	/api/openbox/latency-history/sync	一致	panel/src 或 backend
+api	/api/openbox/latency-history/version	一致	panel/src 或 backend
+api	/api/openbox/node-quality/scores	一致	panel/src 或 backend
+api	/api/openbox/node-quality?	一致	panel/src 或 backend
+api	/api/openbox/nodes/latency	一致	panel/src 或 backend
+api	/api/openbox/nodes/latency/queue	一致	panel/src 或 backend
+api	/api/openbox/penetration	一致	panel/src 或 backend
+api	/api/openbox/profile	一致	panel/src 或 backend
+api	/api/openbox/profile/defaults?region=cn	一致	panel/src 或 backend
+api	/api/openbox/profile/target-routing	一致	panel/src 或 backend
+api	/api/openbox/route-test	一致	panel/src 或 backend
+api	/api/openbox/rulesets/refresh	一致	panel/src 或 backend
+api	/api/openbox/service/status	一致	panel/src 或 backend
+api	/api/openbox/site-latency	一致	panel/src 或 backend
+api	/api/openbox/site-latency/history	一致	panel/src 或 backend
+api	/api/openbox/subscription-shares	一致	panel/src 或 backend
+api	/api/openbox/subscriptions	一致	panel/src 或 backend
+api	/api/openbox/subscriptions/login	一致	panel/src 或 backend
+api	/api/openbox/subscriptions/node-share	一致	panel/src 或 backend
+api	/api/openbox/subscriptions/order	一致	panel/src 或 backend
+api	/api/openbox/subscriptions/preview	一致	panel/src 或 backend
+api	/api/openbox/system/resources	一致	panel/src 或 backend
+api	/api/openbox/system/timezone	一致	panel/src 或 backend
+api	/api/openbox/terminal-test	一致	panel/src 或 backend
+api	/api/openbox/terminal-test/capability	一致	panel/src 或 backend
+api	/api/openbox/traffic/usage	一致	panel/src 或 backend
+api	/api/openbox/tutorial-videos	一致	panel/src 或 backend
+api	/api/openbox/tutorial-videos/refresh	[例外A]	例外/待核
+api	/api/openbox/update/cancel	一致	panel/src 或 backend
+api	/api/openbox/update/check	一致	panel/src 或 backend
+api	/api/openbox/update/run	一致	panel/src 或 backend
+api	/api/openbox/update/status	一致	panel/src 或 backend
+api	/api/storage	一致	panel/src 或 backend
+script	debian/bin/openbox-ctl	一致	refs/heads/v0.1.511:debian/bin/openbox-ctl
+script	debian/bin/openbox-panel-ctl	一致	refs/heads/v0.1.511:debian/bin/openbox-panel-ctl
+script	debian/bin/openbox-panel-run	一致	refs/heads/v0.1.511:debian/bin/openbox-panel-run
+script	debian/shim/logread	一致	refs/heads/v0.1.511:debian/shim/logread
+script	debian/systemd/openbox-panel.service	一致	refs/heads/v0.1.511:debian/systemd/openbox-panel.service
+script	debian/systemd/openbox.service	一致	refs/heads/v0.1.511:debian/systemd/openbox.service
+script	docker/.env.example	一致	refs/heads/v0.1.511:docker/.env.example
+script	docker/Dockerfile	一致	refs/heads/v0.1.511:docker/Dockerfile
+script	docker/README.md	一致	refs/heads/v0.1.511:docker/README.md
+script	docker/bin/entrypoint	一致	refs/heads/v0.1.511:docker/bin/entrypoint
+script	docker/bin/logread	一致	refs/heads/v0.1.511:docker/bin/logread
+script	docker/bin/openbox-ctl	一致	refs/heads/v0.1.511:docker/bin/openbox-ctl
+script	docker/bin/openbox-log-rotate	一致	refs/heads/v0.1.511:docker/bin/openbox-log-rotate
+script	docker/bin/openbox-panel-ctl	一致	refs/heads/v0.1.511:docker/bin/openbox-panel-ctl
+script	docker/bin/panel-env	一致	refs/heads/v0.1.511:docker/bin/panel-env
+script	docker/bin/panel-port	一致	refs/heads/v0.1.511:docker/bin/panel-port
+script	docker/compose.yaml	一致	refs/heads/v0.1.511:docker/compose.yaml
+script	docker/core-logrotate.conf	一致	refs/heads/v0.1.511:docker/core-logrotate.conf
+script	docker/install.sh	一致	refs/heads/v0.1.511:docker/install.sh
+script	docker/third-party/logrotate/COPYING	一致	refs/heads/v0.1.511:docker/third-party/logrotate/COPYING
+script	docker/third-party/logrotate/SOURCE.txt	一致	refs/heads/v0.1.511:docker/third-party/logrotate/SOURCE.txt
+script	docker/third-party/logrotate/logrotate-3.22.0.tar.xz	一致	refs/heads/v0.1.511:docker/third-party/logrotate/logrotate-3.22.0.tar.xz
+script	openwrt/.gitkeep	一致	refs/heads/v0.1.511:openwrt/.gitkeep
+script	openwrt/bin/compat/libobmadvise-aarch64.so	一致	refs/heads/v0.1.511:openwrt/bin/compat/libobmadvise-aarch64.so
+script	openwrt/bin/compat/libobmadvise-x86_64.so	一致	refs/heads/v0.1.511:openwrt/bin/compat/libobmadvise-x86_64.so
+script	openwrt/bin/compat/node	一致	refs/heads/v0.1.511:openwrt/bin/compat/node
+script	openwrt/bin/luci-compat.sh	一致	refs/heads/v0.1.511:openwrt/bin/luci-compat.sh
+script	openwrt/bin/open-box	一致	refs/heads/v0.1.511:openwrt/bin/open-box
+script	openwrt/bin/openbox-kernel	一致	refs/heads/v0.1.511:openwrt/bin/openbox-kernel
+script	openwrt/initd/openbox	一致	refs/heads/v0.1.511:openwrt/initd/openbox
+script	openwrt/initd/openbox-panel	一致	refs/heads/v0.1.511:openwrt/initd/openbox-panel
+script	openwrt/luci/htdocs/luci-static/resources/view/openbox/main.js	一致	refs/heads/v0.1.511:openwrt/luci/htdocs/luci-static/resources/view/openbox/main.js
+script	openwrt/luci/root/usr/lib/lua/luci/controller/openbox_compat.lua	一致	refs/heads/v0.1.511:openwrt/luci/root/usr/lib/lua/luci/controller/openbox_compat.lua
+script	openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json	一致	refs/heads/v0.1.511:openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json
+script	openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json	一致	refs/heads/v0.1.511:openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json
+script	scripts/build-docker.sh	一致	refs/heads/v0.1.511:scripts/build-docker.sh
+script	scripts/build-release.sh	一致	refs/heads/v0.1.511:scripts/build-release.sh
+script	scripts/bundle-geodata.py	一致	refs/heads/v0.1.511:scripts/bundle-geodata.py
+script	scripts/check-geodata.py	一致	refs/heads/v0.1.511:scripts/check-geodata.py
+script	scripts/deploy-dev.sh	一致	refs/heads/v0.1.511:scripts/deploy-dev.sh
+script	scripts/deploy-devboard.mjs	一致	refs/heads/v0.1.511:scripts/deploy-devboard.mjs
+script	scripts/dev-panel.sh	一致	refs/heads/v0.1.511:scripts/dev-panel.sh
+script	scripts/dt-needed.py	一致	refs/heads/v0.1.511:scripts/dt-needed.py
+script	scripts/fetch-upstream-kernel.sh	一致	refs/heads/v0.1.511:scripts/fetch-upstream-kernel.sh
+script	scripts/install.sh	一致	refs/heads/v0.1.511:scripts/install.sh
+script	scripts/native-arm64/core-build.json	一致	refs/heads/v0.1.511:scripts/native-arm64/core-build.json
+script	scripts/native-arm64/openbox-core	红线不依赖	refs/heads/v0.1.511:scripts/native-arm64/openbox-core
+script	scripts/release-components.py	一致	refs/heads/v0.1.511:scripts/release-components.py
+script	scripts/repack-upstream.py	一致	refs/heads/v0.1.511:scripts/repack-upstream.py
+script	scripts/singbox-tcp-dns-hotfix/README.md	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/README.md
+script	scripts/singbox-tcp-dns-hotfix/build.sh	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/build.sh
+script	scripts/singbox-tcp-dns-hotfix/http-latency.patch	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/http-latency.patch
+script	scripts/singbox-tcp-dns-hotfix/http_latency_test.go	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/http_latency_test.go
+script	scripts/singbox-tcp-dns-hotfix/manifest.py	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/manifest.py
+script	scripts/singbox-tcp-dns-hotfix/tcp-dns-short-connections.patch	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/tcp-dns-short-connections.patch
+script	scripts/singbox-tcp-dns-hotfix/tcp_short_connection_test.go	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/tcp_short_connection_test.go
+script	scripts/singbox-tcp-dns-hotfix/toolchain.sh	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/toolchain.sh
+script	scripts/singbox-tcp-dns-hotfix/versions.sh	一致	refs/heads/v0.1.511:scripts/singbox-tcp-dns-hotfix/versions.sh
+script	scripts/uninstall.sh	例外F	refs/heads/v0.1.511:scripts/uninstall.sh
+script	scripts/update.sh	一致	refs/heads/v0.1.511:scripts/update.sh
+step	debian/bin/openbox-ctl:33	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:43	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:52	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:57	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:58	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:71	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:72	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:73	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:78	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:79	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:82	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:119	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:123	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:124	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:133	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:136	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:142	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:145	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:146	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:147	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:152	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:174	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:182	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:185	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:186	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:189	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:190	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:196	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:210	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:212	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:230	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:233	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:234	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:242	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:243	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:250	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:254	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:258	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:278	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:297	一致	随文件逐字节一致
+step	debian/bin/openbox-ctl:305	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-ctl:12	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-ctl:20	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-run:9	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-run:12	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-run:16	一致	随文件逐字节一致
+step	debian/bin/openbox-panel-run:17	一致	随文件逐字节一致
+step	docker/Dockerfile:2	一致	随文件逐字节一致
+step	docker/Dockerfile:5	一致	随文件逐字节一致
+step	docker/README.md:23	一致	随文件逐字节一致
+step	docker/README.md:29	一致	随文件逐字节一致
+step	docker/README.md:70	一致	随文件逐字节一致
+step	docker/bin/entrypoint:9	一致	随文件逐字节一致
+step	docker/bin/entrypoint:10	一致	随文件逐字节一致
+step	docker/bin/entrypoint:11	一致	随文件逐字节一致
+step	docker/bin/entrypoint:28	一致	随文件逐字节一致
+step	docker/bin/entrypoint:32	一致	随文件逐字节一致
+step	docker/bin/entrypoint:33	一致	随文件逐字节一致
+step	docker/bin/entrypoint:39	一致	随文件逐字节一致
+step	docker/bin/entrypoint:47	一致	随文件逐字节一致
+step	docker/bin/entrypoint:51	一致	随文件逐字节一致
+step	docker/bin/entrypoint:56	一致	随文件逐字节一致
+step	docker/bin/entrypoint:58	一致	随文件逐字节一致
+step	docker/bin/entrypoint:65	一致	随文件逐字节一致
+step	docker/bin/entrypoint:68	一致	随文件逐字节一致
+step	docker/bin/entrypoint:75	一致	随文件逐字节一致
+step	docker/bin/entrypoint:77	一致	随文件逐字节一致
+step	docker/bin/entrypoint:79	一致	随文件逐字节一致
+step	docker/bin/logread:4	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:10	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:11	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:19	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:21	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:25	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:32	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:50	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:58	一致	随文件逐字节一致
+step	docker/bin/openbox-ctl:64	一致	随文件逐字节一致
+step	docker/bin/openbox-log-rotate:7	一致	随文件逐字节一致
+step	docker/bin/openbox-log-rotate:8	一致	随文件逐字节一致
+step	docker/bin/openbox-log-rotate:19	一致	随文件逐字节一致
+step	docker/bin/panel-env:66	一致	随文件逐字节一致
+step	docker/bin/panel-env:70	一致	随文件逐字节一致
+step	docker/bin/panel-env:78	一致	随文件逐字节一致
+step	docker/install.sh:4	一致	随文件逐字节一致
+step	docker/install.sh:5	一致	随文件逐字节一致
+step	docker/install.sh:8	一致	随文件逐字节一致
+step	docker/install.sh:9	一致	随文件逐字节一致
+step	docker/install.sh:10	一致	随文件逐字节一致
+step	docker/install.sh:69	一致	随文件逐字节一致
+step	docker/install.sh:72	一致	随文件逐字节一致
+step	docker/install.sh:98	一致	随文件逐字节一致
+step	docker/install.sh:108	一致	随文件逐字节一致
+step	docker/install.sh:113	一致	随文件逐字节一致
+step	docker/install.sh:118	一致	随文件逐字节一致
+step	docker/install.sh:126	一致	随文件逐字节一致
+step	docker/install.sh:136	一致	随文件逐字节一致
+step	docker/install.sh:157	一致	随文件逐字节一致
+step	docker/install.sh:164	一致	随文件逐字节一致
+step	docker/install.sh:169	一致	随文件逐字节一致
+step	docker/install.sh:173	一致	随文件逐字节一致
+step	docker/install.sh:180	一致	随文件逐字节一致
+step	docker/install.sh:187	一致	随文件逐字节一致
+step	docker/install.sh:195	一致	随文件逐字节一致
+step	docker/install.sh:223	一致	随文件逐字节一致
+step	docker/install.sh:226	一致	随文件逐字节一致
+step	docker/install.sh:230	一致	随文件逐字节一致
+step	docker/install.sh:232	一致	随文件逐字节一致
+step	docker/install.sh:237	一致	随文件逐字节一致
+step	docker/install.sh:241	一致	随文件逐字节一致
+step	docker/install.sh:245	一致	随文件逐字节一致
+step	docker/install.sh:247	一致	随文件逐字节一致
+step	docker/install.sh:256	一致	随文件逐字节一致
+step	docker/install.sh:303	一致	随文件逐字节一致
+step	docker/install.sh:328	一致	随文件逐字节一致
+step	docker/install.sh:329	一致	随文件逐字节一致
+step	docker/third-party/logrotate/COPYING:24	一致	随文件逐字节一致
+step	openwrt/bin/luci-compat.sh:4	一致	随文件逐字节一致
+step	openwrt/bin/luci-compat.sh:15	一致	随文件逐字节一致
+step	openwrt/bin/luci-compat.sh:20	一致	随文件逐字节一致
+step	openwrt/bin/luci-compat.sh:25	一致	随文件逐字节一致
+step	openwrt/bin/luci-compat.sh:30	一致	随文件逐字节一致
+step	openwrt/bin/open-box:42	一致	随文件逐字节一致
+step	openwrt/bin/open-box:71	一致	随文件逐字节一致
+step	openwrt/bin/open-box:78	一致	随文件逐字节一致
+step	openwrt/bin/open-box:85	一致	随文件逐字节一致
+step	openwrt/bin/open-box:96	一致	随文件逐字节一致
+step	openwrt/bin/open-box:103	一致	随文件逐字节一致
+step	openwrt/bin/open-box:107	一致	随文件逐字节一致
+step	openwrt/bin/open-box:120	一致	随文件逐字节一致
+step	openwrt/bin/open-box:128	一致	随文件逐字节一致
+step	openwrt/bin/open-box:132	一致	随文件逐字节一致
+step	openwrt/bin/open-box:139	一致	随文件逐字节一致
+step	openwrt/bin/open-box:153	一致	随文件逐字节一致
+step	openwrt/bin/open-box:167	一致	随文件逐字节一致
+step	openwrt/bin/open-box:182	一致	随文件逐字节一致
+step	openwrt/bin/open-box:196	一致	随文件逐字节一致
+step	openwrt/bin/open-box:207	一致	随文件逐字节一致
+step	openwrt/bin/open-box:262	一致	随文件逐字节一致
+step	openwrt/bin/open-box:266	一致	随文件逐字节一致
+step	openwrt/bin/open-box:272	一致	随文件逐字节一致
+step	openwrt/bin/open-box:282	一致	随文件逐字节一致
+step	openwrt/bin/open-box:291	一致	随文件逐字节一致
+step	openwrt/bin/open-box:305	一致	随文件逐字节一致
+step	openwrt/bin/open-box:327	一致	随文件逐字节一致
+step	openwrt/bin/open-box:329	一致	随文件逐字节一致
+step	openwrt/bin/open-box:330	一致	随文件逐字节一致
+step	openwrt/bin/open-box:334	一致	随文件逐字节一致
+step	openwrt/bin/open-box:336	一致	随文件逐字节一致
+step	openwrt/bin/open-box:360	一致	随文件逐字节一致
+step	openwrt/bin/open-box:383	一致	随文件逐字节一致
+step	openwrt/bin/open-box:391	一致	随文件逐字节一致
+step	openwrt/bin/open-box:395	一致	随文件逐字节一致
+step	openwrt/bin/open-box:425	一致	随文件逐字节一致
+step	openwrt/bin/open-box:426	一致	随文件逐字节一致
+step	openwrt/bin/open-box:443	一致	随文件逐字节一致
+step	openwrt/bin/open-box:467	一致	随文件逐字节一致
+step	openwrt/bin/open-box:473	一致	随文件逐字节一致
+step	openwrt/bin/open-box:482	一致	随文件逐字节一致
+step	openwrt/bin/open-box:503	一致	随文件逐字节一致
+step	openwrt/bin/open-box:511	一致	随文件逐字节一致
+step	openwrt/bin/open-box:526	一致	随文件逐字节一致
+step	openwrt/bin/openbox-kernel:3	一致	随文件逐字节一致
+step	openwrt/bin/openbox-kernel:20	一致	随文件逐字节一致
+step	openwrt/bin/openbox-kernel:26	一致	随文件逐字节一致
+step	openwrt/bin/openbox-kernel:32	一致	随文件逐字节一致
+step	openwrt/bin/openbox-kernel:85	一致	随文件逐字节一致
+step	openwrt/initd/openbox:54	一致	随文件逐字节一致
+step	openwrt/initd/openbox:61	一致	随文件逐字节一致
+step	openwrt/initd/openbox:67	一致	随文件逐字节一致
+step	openwrt/initd/openbox:81	一致	随文件逐字节一致
+step	openwrt/initd/openbox:91	一致	随文件逐字节一致
+step	openwrt/initd/openbox:92	一致	随文件逐字节一致
+step	openwrt/initd/openbox:101	一致	随文件逐字节一致
+step	openwrt/initd/openbox:136	一致	随文件逐字节一致
+step	openwrt/initd/openbox:146	一致	随文件逐字节一致
+step	openwrt/initd/openbox:153	一致	随文件逐字节一致
+step	openwrt/initd/openbox:165	一致	随文件逐字节一致
+step	openwrt/initd/openbox:166	一致	随文件逐字节一致
+step	openwrt/initd/openbox:181	一致	随文件逐字节一致
+step	openwrt/initd/openbox:210	一致	随文件逐字节一致
+step	openwrt/initd/openbox:211	一致	随文件逐字节一致
+step	openwrt/initd/openbox:215	一致	随文件逐字节一致
+step	openwrt/initd/openbox:227	一致	随文件逐字节一致
+step	openwrt/initd/openbox:228	一致	随文件逐字节一致
+step	openwrt/initd/openbox:236	一致	随文件逐字节一致
+step	openwrt/initd/openbox:238	一致	随文件逐字节一致
+step	openwrt/initd/openbox:240	一致	随文件逐字节一致
+step	openwrt/initd/openbox:258	一致	随文件逐字节一致
+step	openwrt/initd/openbox:259	一致	随文件逐字节一致
+step	openwrt/initd/openbox:261	一致	随文件逐字节一致
+step	openwrt/initd/openbox:263	一致	随文件逐字节一致
+step	openwrt/initd/openbox:265	一致	随文件逐字节一致
+step	openwrt/initd/openbox:266	一致	随文件逐字节一致
+step	openwrt/initd/openbox:268	一致	随文件逐字节一致
+step	openwrt/initd/openbox:274	一致	随文件逐字节一致
+step	openwrt/initd/openbox:312	一致	随文件逐字节一致
+step	openwrt/initd/openbox:326	一致	随文件逐字节一致
+step	openwrt/initd/openbox:328	一致	随文件逐字节一致
+step	openwrt/initd/openbox:349	一致	随文件逐字节一致
+step	openwrt/initd/openbox:358	一致	随文件逐字节一致
+step	openwrt/initd/openbox:363	一致	随文件逐字节一致
+step	openwrt/initd/openbox:364	一致	随文件逐字节一致
+step	openwrt/initd/openbox:377	一致	随文件逐字节一致
+step	openwrt/initd/openbox:378	一致	随文件逐字节一致
+step	openwrt/initd/openbox:379	一致	随文件逐字节一致
+step	openwrt/initd/openbox:384	一致	随文件逐字节一致
+step	openwrt/initd/openbox:385	一致	随文件逐字节一致
+step	openwrt/initd/openbox:388	一致	随文件逐字节一致
+step	openwrt/initd/openbox:425	一致	随文件逐字节一致
+step	openwrt/initd/openbox:429	一致	随文件逐字节一致
+step	openwrt/initd/openbox:430	一致	随文件逐字节一致
+step	openwrt/initd/openbox:439	一致	随文件逐字节一致
+step	openwrt/initd/openbox:442	一致	随文件逐字节一致
+step	openwrt/initd/openbox:448	一致	随文件逐字节一致
+step	openwrt/initd/openbox:451	一致	随文件逐字节一致
+step	openwrt/initd/openbox:452	一致	随文件逐字节一致
+step	openwrt/initd/openbox:453	一致	随文件逐字节一致
+step	openwrt/initd/openbox:458	一致	随文件逐字节一致
+step	openwrt/initd/openbox:492	一致	随文件逐字节一致
+step	openwrt/initd/openbox:506	一致	随文件逐字节一致
+step	openwrt/initd/openbox:509	一致	随文件逐字节一致
+step	openwrt/initd/openbox:510	一致	随文件逐字节一致
+step	openwrt/initd/openbox:513	一致	随文件逐字节一致
+step	openwrt/initd/openbox:514	一致	随文件逐字节一致
+step	openwrt/initd/openbox:524	一致	随文件逐字节一致
+step	openwrt/initd/openbox:531	一致	随文件逐字节一致
+step	openwrt/initd/openbox:544	一致	随文件逐字节一致
+step	openwrt/initd/openbox:551	一致	随文件逐字节一致
+step	openwrt/initd/openbox:557	一致	随文件逐字节一致
+step	openwrt/initd/openbox:627	一致	随文件逐字节一致
+step	openwrt/initd/openbox:630	一致	随文件逐字节一致
+step	openwrt/initd/openbox:638	一致	随文件逐字节一致
+step	openwrt/initd/openbox:652	一致	随文件逐字节一致
+step	openwrt/initd/openbox:653	一致	随文件逐字节一致
+step	openwrt/initd/openbox:678	一致	随文件逐字节一致
+step	openwrt/initd/openbox:680	一致	随文件逐字节一致
+step	openwrt/initd/openbox:682	一致	随文件逐字节一致
+step	openwrt/initd/openbox:683	一致	随文件逐字节一致
+step	openwrt/initd/openbox:686	一致	随文件逐字节一致
+step	openwrt/initd/openbox:693	一致	随文件逐字节一致
+step	openwrt/initd/openbox:695	一致	随文件逐字节一致
+step	openwrt/initd/openbox:696	一致	随文件逐字节一致
+step	openwrt/initd/openbox:697	一致	随文件逐字节一致
+step	openwrt/initd/openbox:698	一致	随文件逐字节一致
+step	openwrt/initd/openbox:700	一致	随文件逐字节一致
+step	openwrt/initd/openbox:716	一致	随文件逐字节一致
+step	openwrt/initd/openbox:725	一致	随文件逐字节一致
+step	openwrt/initd/openbox:743	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:14	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:16	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:20	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:24	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:25	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:33	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:34	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:36	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:43	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:80	一致	随文件逐字节一致
+step	openwrt/initd/openbox-panel:82	一致	随文件逐字节一致
+step	scripts/build-docker.sh:18	一致	随文件逐字节一致
+step	scripts/build-docker.sh:19	一致	随文件逐字节一致
+step	scripts/build-docker.sh:41	一致	随文件逐字节一致
+step	scripts/build-docker.sh:42	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:24	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:25	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:40	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:42	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:62	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:63	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:67	一致	随文件逐字节一致
+step	scripts/deploy-dev.sh:84	一致	随文件逐字节一致
+step	scripts/dev-panel.sh:21	一致	随文件逐字节一致
+step	scripts/dev-panel.sh:24	一致	随文件逐字节一致
+step	scripts/dev-panel.sh:30	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:29	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:30	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:38	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:45	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:95	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:97	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:107	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:114	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:115	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:130	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:131	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:132	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:133	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:134	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:135	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:145	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:152	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:153	一致	随文件逐字节一致
+step	scripts/fetch-upstream-kernel.sh:154	一致	随文件逐字节一致
+step	scripts/install.sh:55	一致	随文件逐字节一致
+step	scripts/install.sh:56	一致	随文件逐字节一致
+step	scripts/install.sh:69	一致	随文件逐字节一致
+step	scripts/install.sh:75	一致	随文件逐字节一致
+step	scripts/install.sh:76	一致	随文件逐字节一致
+step	scripts/install.sh:77	一致	随文件逐字节一致
+step	scripts/install.sh:79	一致	随文件逐字节一致
+step	scripts/install.sh:80	一致	随文件逐字节一致
+step	scripts/install.sh:81	一致	随文件逐字节一致
+step	scripts/install.sh:86	一致	随文件逐字节一致
+step	scripts/install.sh:94	一致	随文件逐字节一致
+step	scripts/install.sh:99	一致	随文件逐字节一致
+step	scripts/install.sh:103	一致	随文件逐字节一致
+step	scripts/install.sh:123	一致	随文件逐字节一致
+step	scripts/install.sh:128	一致	随文件逐字节一致
+step	scripts/install.sh:130	一致	随文件逐字节一致
+step	scripts/install.sh:141	一致	随文件逐字节一致
+step	scripts/install.sh:150	一致	随文件逐字节一致
+step	scripts/install.sh:156	一致	随文件逐字节一致
+step	scripts/install.sh:169	一致	随文件逐字节一致
+step	scripts/install.sh:172	一致	随文件逐字节一致
+step	scripts/install.sh:174	一致	随文件逐字节一致
+step	scripts/install.sh:175	一致	随文件逐字节一致
+step	scripts/install.sh:177	一致	随文件逐字节一致
+step	scripts/install.sh:178	一致	随文件逐字节一致
+step	scripts/install.sh:179	一致	随文件逐字节一致
+step	scripts/install.sh:182	一致	随文件逐字节一致
+step	scripts/install.sh:189	一致	随文件逐字节一致
+step	scripts/install.sh:192	一致	随文件逐字节一致
+step	scripts/install.sh:193	一致	随文件逐字节一致
+step	scripts/install.sh:200	一致	随文件逐字节一致
+step	scripts/install.sh:215	一致	随文件逐字节一致
+step	scripts/install.sh:220	一致	随文件逐字节一致
+step	scripts/install.sh:226	一致	随文件逐字节一致
+step	scripts/install.sh:227	一致	随文件逐字节一致
+step	scripts/install.sh:231	一致	随文件逐字节一致
+step	scripts/install.sh:238	一致	随文件逐字节一致
+step	scripts/install.sh:258	一致	随文件逐字节一致
+step	scripts/install.sh:287	一致	随文件逐字节一致
+step	scripts/install.sh:343	一致	随文件逐字节一致
+step	scripts/install.sh:351	一致	随文件逐字节一致
+step	scripts/install.sh:367	一致	随文件逐字节一致
+step	scripts/install.sh:378	一致	随文件逐字节一致
+step	scripts/install.sh:387	一致	随文件逐字节一致
+step	scripts/install.sh:397	一致	随文件逐字节一致
+step	scripts/install.sh:408	一致	随文件逐字节一致
+step	scripts/install.sh:433	一致	随文件逐字节一致
+step	scripts/install.sh:435	一致	随文件逐字节一致
+step	scripts/install.sh:442	一致	随文件逐字节一致
+step	scripts/install.sh:457	一致	随文件逐字节一致
+step	scripts/install.sh:464	一致	随文件逐字节一致
+step	scripts/install.sh:476	一致	随文件逐字节一致
+step	scripts/install.sh:520	一致	随文件逐字节一致
+step	scripts/install.sh:544	一致	随文件逐字节一致
+step	scripts/install.sh:558	一致	随文件逐字节一致
+step	scripts/install.sh:567	一致	随文件逐字节一致
+step	scripts/install.sh:582	一致	随文件逐字节一致
+step	scripts/install.sh:584	一致	随文件逐字节一致
+step	scripts/install.sh:585	一致	随文件逐字节一致
+step	scripts/install.sh:590	一致	随文件逐字节一致
+step	scripts/install.sh:671	一致	随文件逐字节一致
+step	scripts/install.sh:684	一致	随文件逐字节一致
+step	scripts/install.sh:691	一致	随文件逐字节一致
+step	scripts/install.sh:703	一致	随文件逐字节一致
+step	scripts/install.sh:715	一致	随文件逐字节一致
+step	scripts/install.sh:725	一致	随文件逐字节一致
+step	scripts/install.sh:734	一致	随文件逐字节一致
+step	scripts/install.sh:764	一致	随文件逐字节一致
+step	scripts/install.sh:769	一致	随文件逐字节一致
+step	scripts/install.sh:770	一致	随文件逐字节一致
+step	scripts/install.sh:774	一致	随文件逐字节一致
+step	scripts/install.sh:792	一致	随文件逐字节一致
+step	scripts/install.sh:798	一致	随文件逐字节一致
+step	scripts/install.sh:799	一致	随文件逐字节一致
+step	scripts/install.sh:804	一致	随文件逐字节一致
+step	scripts/install.sh:824	一致	随文件逐字节一致
+step	scripts/install.sh:843	一致	随文件逐字节一致
+step	scripts/install.sh:885	一致	随文件逐字节一致
+step	scripts/install.sh:907	一致	随文件逐字节一致
+step	scripts/install.sh:925	一致	随文件逐字节一致
+step	scripts/install.sh:932	一致	随文件逐字节一致
+step	scripts/install.sh:935	一致	随文件逐字节一致
+step	scripts/install.sh:955	一致	随文件逐字节一致
+step	scripts/install.sh:961	一致	随文件逐字节一致
+step	scripts/install.sh:973	一致	随文件逐字节一致
+step	scripts/install.sh:978	一致	随文件逐字节一致
+step	scripts/install.sh:979	一致	随文件逐字节一致
+step	scripts/install.sh:982	一致	随文件逐字节一致
+step	scripts/install.sh:997	一致	随文件逐字节一致
+step	scripts/install.sh:1003	一致	随文件逐字节一致
+step	scripts/install.sh:1004	一致	随文件逐字节一致
+step	scripts/install.sh:1008	一致	随文件逐字节一致
+step	scripts/install.sh:1044	一致	随文件逐字节一致
+step	scripts/install.sh:1052	一致	随文件逐字节一致
+step	scripts/install.sh:1099	一致	随文件逐字节一致
+step	scripts/install.sh:1158	一致	随文件逐字节一致
+step	scripts/install.sh:1185	一致	随文件逐字节一致
+step	scripts/install.sh:1198	一致	随文件逐字节一致
+step	scripts/install.sh:1205	一致	随文件逐字节一致
+step	scripts/install.sh:1224	一致	随文件逐字节一致
+step	scripts/install.sh:1236	一致	随文件逐字节一致
+step	scripts/install.sh:1242	一致	随文件逐字节一致
+step	scripts/install.sh:1243	一致	随文件逐字节一致
+step	scripts/install.sh:1247	一致	随文件逐字节一致
+step	scripts/install.sh:1267	一致	随文件逐字节一致
+step	scripts/install.sh:1278	一致	随文件逐字节一致
+step	scripts/install.sh:1283	一致	随文件逐字节一致
+step	scripts/install.sh:1287	一致	随文件逐字节一致
+step	scripts/install.sh:1292	一致	随文件逐字节一致
+step	scripts/install.sh:1296	一致	随文件逐字节一致
+step	scripts/install.sh:1300	一致	随文件逐字节一致
+step	scripts/install.sh:1307	一致	随文件逐字节一致
+step	scripts/install.sh:1321	一致	随文件逐字节一致
+step	scripts/install.sh:1325	一致	随文件逐字节一致
+step	scripts/install.sh:1332	一致	随文件逐字节一致
+step	scripts/install.sh:1340	一致	随文件逐字节一致
+step	scripts/install.sh:1343	一致	随文件逐字节一致
+step	scripts/install.sh:1364	一致	随文件逐字节一致
+step	scripts/install.sh:1370	一致	随文件逐字节一致
+step	scripts/install.sh:1382	一致	随文件逐字节一致
+step	scripts/install.sh:1387	一致	随文件逐字节一致
+step	scripts/install.sh:1389	一致	随文件逐字节一致
+step	scripts/install.sh:1390	一致	随文件逐字节一致
+step	scripts/install.sh:1417	一致	随文件逐字节一致
+step	scripts/install.sh:1429	一致	随文件逐字节一致
+step	scripts/install.sh:1437	一致	随文件逐字节一致
+step	scripts/install.sh:1446	一致	随文件逐字节一致
+step	scripts/install.sh:1467	一致	随文件逐字节一致
+step	scripts/install.sh:1494	一致	随文件逐字节一致
+step	scripts/install.sh:1547	一致	随文件逐字节一致
+step	scripts/install.sh:1563	一致	随文件逐字节一致
+step	scripts/install.sh:1573	一致	随文件逐字节一致
+step	scripts/install.sh:1585	一致	随文件逐字节一致
+step	scripts/install.sh:1586	一致	随文件逐字节一致
+step	scripts/install.sh:1589	一致	随文件逐字节一致
+step	scripts/install.sh:1590	一致	随文件逐字节一致
+step	scripts/install.sh:1596	一致	随文件逐字节一致
+step	scripts/install.sh:1600	一致	随文件逐字节一致
+step	scripts/install.sh:1604	一致	随文件逐字节一致
+step	scripts/install.sh:1605	一致	随文件逐字节一致
+step	scripts/install.sh:1606	一致	随文件逐字节一致
+step	scripts/install.sh:1607	一致	随文件逐字节一致
+step	scripts/install.sh:1608	一致	随文件逐字节一致
+step	scripts/install.sh:1627	一致	随文件逐字节一致
+step	scripts/install.sh:1632	一致	随文件逐字节一致
+step	scripts/install.sh:1638	一致	随文件逐字节一致
+step	scripts/install.sh:1647	一致	随文件逐字节一致
+step	scripts/install.sh:1648	一致	随文件逐字节一致
+step	scripts/install.sh:1671	一致	随文件逐字节一致
+step	scripts/install.sh:1711	一致	随文件逐字节一致
+step	scripts/install.sh:1714	一致	随文件逐字节一致
+step	scripts/install.sh:1715	一致	随文件逐字节一致
+step	scripts/install.sh:1721	一致	随文件逐字节一致
+step	scripts/install.sh:1722	一致	随文件逐字节一致
+step	scripts/install.sh:1723	一致	随文件逐字节一致
+step	scripts/install.sh:1724	一致	随文件逐字节一致
+step	scripts/install.sh:1725	一致	随文件逐字节一致
+step	scripts/install.sh:1727	一致	随文件逐字节一致
+step	scripts/install.sh:1728	一致	随文件逐字节一致
+step	scripts/install.sh:1729	一致	随文件逐字节一致
+step	scripts/install.sh:1735	一致	随文件逐字节一致
+step	scripts/install.sh:1736	一致	随文件逐字节一致
+step	scripts/install.sh:1741	一致	随文件逐字节一致
+step	scripts/install.sh:1746	一致	随文件逐字节一致
+step	scripts/install.sh:1748	一致	随文件逐字节一致
+step	scripts/install.sh:1750	一致	随文件逐字节一致
+step	scripts/install.sh:1751	一致	随文件逐字节一致
+step	scripts/install.sh:1753	一致	随文件逐字节一致
+step	scripts/install.sh:1759	一致	随文件逐字节一致
+step	scripts/install.sh:1769	一致	随文件逐字节一致
+step	scripts/install.sh:1770	一致	随文件逐字节一致
+step	scripts/install.sh:1777	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:11	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:35	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:37	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:47	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:51	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:52	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:75	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:89	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:90	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:96	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:97	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:98	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/build.sh:99	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/http-latency.patch:18	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/http-latency.patch:38	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:4	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:34	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:36	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:37	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:50	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:51	一致	随文件逐字节一致
+step	scripts/singbox-tcp-dns-hotfix/toolchain.sh:54	一致	随文件逐字节一致
+step	scripts/uninstall.sh:37	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:38	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:42	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:65	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:71	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:72	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:73	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:75	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:76	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:77	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:82	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:90	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:95	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:99	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:119	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:124	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:126	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:136	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:142	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:151	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:152	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:159	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:170	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:175	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:187	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:188	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:219	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:227	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:323	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:324	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:330	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:331	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:332	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:333	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:334	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:335	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:337	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:342	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:352	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:355	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:356	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:361	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:365	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:366	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:367	例外F	文件有差异/缺失
+step	scripts/uninstall.sh:372	例外F	文件有差异/缺失
+step	scripts/update.sh:99	一致	随文件逐字节一致
+step	scripts/update.sh:100	一致	随文件逐字节一致
+step	scripts/update.sh:113	一致	随文件逐字节一致
+step	scripts/update.sh:119	一致	随文件逐字节一致
+step	scripts/update.sh:120	一致	随文件逐字节一致
+step	scripts/update.sh:121	一致	随文件逐字节一致
+step	scripts/update.sh:123	一致	随文件逐字节一致
+step	scripts/update.sh:124	一致	随文件逐字节一致
+step	scripts/update.sh:125	一致	随文件逐字节一致
+step	scripts/update.sh:130	一致	随文件逐字节一致
+step	scripts/update.sh:138	一致	随文件逐字节一致
+step	scripts/update.sh:143	一致	随文件逐字节一致
+step	scripts/update.sh:147	一致	随文件逐字节一致
+step	scripts/update.sh:166	一致	随文件逐字节一致
+step	scripts/update.sh:178	一致	随文件逐字节一致
+step	scripts/update.sh:179	一致	随文件逐字节一致
+step	scripts/update.sh:182	一致	随文件逐字节一致
+step	scripts/update.sh:183	一致	随文件逐字节一致
+step	scripts/update.sh:189	一致	随文件逐字节一致
+step	scripts/update.sh:193	一致	随文件逐字节一致
+step	scripts/update.sh:197	一致	随文件逐字节一致
+step	scripts/update.sh:198	一致	随文件逐字节一致
+step	scripts/update.sh:199	一致	随文件逐字节一致
+step	scripts/update.sh:200	一致	随文件逐字节一致
+step	scripts/update.sh:201	一致	随文件逐字节一致
+step	scripts/update.sh:220	一致	随文件逐字节一致
+step	scripts/update.sh:225	一致	随文件逐字节一致
+step	scripts/update.sh:231	一致	随文件逐字节一致
+step	scripts/update.sh:240	一致	随文件逐字节一致
+step	scripts/update.sh:241	一致	随文件逐字节一致
+step	scripts/update.sh:264	一致	随文件逐字节一致
+step	scripts/update.sh:290	一致	随文件逐字节一致
+step	scripts/update.sh:295	一致	随文件逐字节一致
+step	scripts/update.sh:297	一致	随文件逐字节一致
+step	scripts/update.sh:308	一致	随文件逐字节一致
+step	scripts/update.sh:317	一致	随文件逐字节一致
+step	scripts/update.sh:323	一致	随文件逐字节一致
+step	scripts/update.sh:332	一致	随文件逐字节一致
+step	scripts/update.sh:341	一致	随文件逐字节一致
+step	scripts/update.sh:349	一致	随文件逐字节一致
+step	scripts/update.sh:362	一致	随文件逐字节一致
+step	scripts/update.sh:397	一致	随文件逐字节一致
+step	scripts/update.sh:402	一致	随文件逐字节一致
+step	scripts/update.sh:412	一致	随文件逐字节一致
+step	scripts/update.sh:420	一致	随文件逐字节一致
+step	scripts/update.sh:425	一致	随文件逐字节一致
+step	scripts/update.sh:431	一致	随文件逐字节一致
+step	scripts/update.sh:432	一致	随文件逐字节一致
+step	scripts/update.sh:436	一致	随文件逐字节一致
+step	scripts/update.sh:443	一致	随文件逐字节一致
+step	scripts/update.sh:457	一致	随文件逐字节一致
+step	scripts/update.sh:482	一致	随文件逐字节一致
+step	scripts/update.sh:492	一致	随文件逐字节一致
+step	scripts/update.sh:499	一致	随文件逐字节一致
+step	scripts/update.sh:511	一致	随文件逐字节一致
+step	scripts/update.sh:523	一致	随文件逐字节一致
+step	scripts/update.sh:533	一致	随文件逐字节一致
+step	scripts/update.sh:542	一致	随文件逐字节一致
+step	scripts/update.sh:572	一致	随文件逐字节一致
+step	scripts/update.sh:577	一致	随文件逐字节一致
+step	scripts/update.sh:578	一致	随文件逐字节一致
+step	scripts/update.sh:582	一致	随文件逐字节一致
+step	scripts/update.sh:600	一致	随文件逐字节一致
+step	scripts/update.sh:606	一致	随文件逐字节一致
+step	scripts/update.sh:607	一致	随文件逐字节一致
+step	scripts/update.sh:611	一致	随文件逐字节一致
+step	scripts/update.sh:629	一致	随文件逐字节一致
+step	scripts/update.sh:648	一致	随文件逐字节一致
+step	scripts/update.sh:690	一致	随文件逐字节一致
+step	scripts/update.sh:712	一致	随文件逐字节一致
+step	scripts/update.sh:730	一致	随文件逐字节一致
+step	scripts/update.sh:737	一致	随文件逐字节一致
+step	scripts/update.sh:740	一致	随文件逐字节一致
+step	scripts/update.sh:756	一致	随文件逐字节一致
+step	scripts/update.sh:763	一致	随文件逐字节一致
+step	scripts/update.sh:774	一致	随文件逐字节一致
+step	scripts/update.sh:811	一致	随文件逐字节一致
+step	scripts/update.sh:816	一致	随文件逐字节一致
+step	scripts/update.sh:829	一致	随文件逐字节一致
+step	scripts/update.sh:851	一致	随文件逐字节一致
+step	scripts/update.sh:857	一致	随文件逐字节一致
+step	scripts/update.sh:858	一致	随文件逐字节一致
+step	scripts/update.sh:862	一致	随文件逐字节一致
+step	scripts/update.sh:880	一致	随文件逐字节一致
+step	scripts/update.sh:887	一致	随文件逐字节一致
+step	scripts/update.sh:906	一致	随文件逐字节一致
+step	scripts/update.sh:920	一致	随文件逐字节一致
+step	scripts/update.sh:931	一致	随文件逐字节一致
+step	scripts/update.sh:936	一致	随文件逐字节一致
+step	scripts/update.sh:940	一致	随文件逐字节一致
+step	scripts/update.sh:945	一致	随文件逐字节一致
+step	scripts/update.sh:949	一致	随文件逐字节一致
+step	scripts/update.sh:953	一致	随文件逐字节一致
+step	scripts/update.sh:960	一致	随文件逐字节一致
+step	scripts/update.sh:974	一致	随文件逐字节一致
+step	scripts/update.sh:978	一致	随文件逐字节一致
+step	scripts/update.sh:985	一致	随文件逐字节一致
+step	scripts/update.sh:993	一致	随文件逐字节一致
+step	scripts/update.sh:998	一致	随文件逐字节一致
+step	scripts/update.sh:1003	一致	随文件逐字节一致
+step	scripts/update.sh:1008	一致	随文件逐字节一致
+step	scripts/update.sh:1026	一致	随文件逐字节一致
+step	scripts/update.sh:1056	一致	随文件逐字节一致
+step	scripts/update.sh:1091	一致	随文件逐字节一致
+step	scripts/update.sh:1101	一致	随文件逐字节一致
+step	scripts/update.sh:1115	一致	随文件逐字节一致
+step	scripts/update.sh:1117	一致	随文件逐字节一致
+step	scripts/update.sh:1118	一致	随文件逐字节一致
+step	scripts/update.sh:1132	一致	随文件逐字节一致
+step	scripts/update.sh:1158	一致	随文件逐字节一致
+step	scripts/update.sh:1172	一致	随文件逐字节一致
+step	scripts/update.sh:1182	一致	随文件逐字节一致
+step	scripts/update.sh:1187	一致	随文件逐字节一致
+step	scripts/update.sh:1201	一致	随文件逐字节一致
+step	scripts/update.sh:1207	一致	随文件逐字节一致
+step	scripts/update.sh:1219	一致	随文件逐字节一致
+step	scripts/update.sh:1224	一致	随文件逐字节一致
+step	scripts/update.sh:1225	一致	随文件逐字节一致
+step	scripts/update.sh:1228	一致	随文件逐字节一致
+step	scripts/update.sh:1243	一致	随文件逐字节一致
+step	scripts/update.sh:1249	一致	随文件逐字节一致
+step	scripts/update.sh:1250	一致	随文件逐字节一致
+step	scripts/update.sh:1254	一致	随文件逐字节一致
+step	scripts/update.sh:1290	一致	随文件逐字节一致
+step	scripts/update.sh:1298	一致	随文件逐字节一致
+step	scripts/update.sh:1345	一致	随文件逐字节一致
+step	scripts/update.sh:1405	一致	随文件逐字节一致
+step	scripts/update.sh:1408	一致	随文件逐字节一致
+step	scripts/update.sh:1429	一致	随文件逐字节一致
+step	scripts/update.sh:1435	一致	随文件逐字节一致
+step	scripts/update.sh:1485	一致	随文件逐字节一致
+step	scripts/update.sh:1486	一致	随文件逐字节一致
+step	scripts/update.sh:1798	一致	随文件逐字节一致
+step	scripts/update.sh:1814	一致	随文件逐字节一致
+step	scripts/update.sh:1857	一致	随文件逐字节一致
+step	scripts/update.sh:1865	一致	随文件逐字节一致
+step	scripts/update.sh:1881	一致	随文件逐字节一致
+step	scripts/update.sh:1885	一致	随文件逐字节一致
+step	scripts/update.sh:1887	一致	随文件逐字节一致
+step	scripts/update.sh:1892	一致	随文件逐字节一致
+step	scripts/update.sh:1908	一致	随文件逐字节一致
+step	scripts/update.sh:1931	一致	随文件逐字节一致
+step	scripts/update.sh:1940	一致	随文件逐字节一致
+step	scripts/update.sh:1954	一致	随文件逐字节一致
+step	scripts/update.sh:1974	一致	随文件逐字节一致
+step	scripts/update.sh:1995	一致	随文件逐字节一致
+step	scripts/update.sh:2018	一致	随文件逐字节一致
+step	scripts/update.sh:2066	一致	随文件逐字节一致
+step	scripts/update.sh:2072	一致	随文件逐字节一致
+step	scripts/update.sh:2085	一致	随文件逐字节一致
+step	scripts/update.sh:2117	一致	随文件逐字节一致
+step	scripts/update.sh:2118	一致	随文件逐字节一致
+step	scripts/update.sh:2120	一致	随文件逐字节一致
+step	scripts/update.sh:2131	一致	随文件逐字节一致
+step	scripts/update.sh:2138	一致	随文件逐字节一致
+step	scripts/update.sh:2150	一致	随文件逐字节一致
+step	scripts/update.sh:2185	一致	随文件逐字节一致
+step	scripts/update.sh:2199	一致	随文件逐字节一致
+step	scripts/update.sh:2208	一致	随文件逐字节一致
+step	scripts/update.sh:2223	一致	随文件逐字节一致
+step	scripts/update.sh:2225	一致	随文件逐字节一致
+step	scripts/update.sh:2226	一致	随文件逐字节一致
+step	scripts/update.sh:2231	一致	随文件逐字节一致
+step	scripts/update.sh:2318	一致	随文件逐字节一致
+step	scripts/update.sh:2333	一致	随文件逐字节一致
+step	scripts/update.sh:2394	一致	随文件逐字节一致
+step	scripts/update.sh:2412	一致	随文件逐字节一致
+step	scripts/update.sh:2420	一致	随文件逐字节一致
+step	scripts/update.sh:2501	一致	随文件逐字节一致
+step	scripts/update.sh:2542	一致	随文件逐字节一致
+step	scripts/update.sh:2556	一致	随文件逐字节一致
+step	scripts/update.sh:2563	一致	随文件逐字节一致
+step	scripts/update.sh:2568	一致	随文件逐字节一致
+step	scripts/update.sh:2569	一致	随文件逐字节一致
+step	scripts/update.sh:2581	一致	随文件逐字节一致
+step	scripts/update.sh:2589	一致	随文件逐字节一致
+step	scripts/update.sh:2598	一致	随文件逐字节一致
+step	scripts/update.sh:2629	一致	随文件逐字节一致
+step	scripts/update.sh:2637	一致	随文件逐字节一致
+step	scripts/update.sh:2640	一致	随文件逐字节一致
+step	scripts/update.sh:2721	一致	随文件逐字节一致
+step	scripts/update.sh:2785	一致	随文件逐字节一致
+step	scripts/update.sh:2823	一致	随文件逐字节一致
+step	scripts/update.sh:2831	一致	随文件逐字节一致
+step	scripts/update.sh:2837	一致	随文件逐字节一致
+step	scripts/update.sh:2842	一致	随文件逐字节一致
+step	scripts/update.sh:2846	一致	随文件逐字节一致
+step	scripts/update.sh:2860	一致	随文件逐字节一致
+step	scripts/update.sh:2866	一致	随文件逐字节一致
+step	scripts/update.sh:2875	一致	随文件逐字节一致
+step	scripts/update.sh:2932	一致	随文件逐字节一致
+step	scripts/update.sh:2947	一致	随文件逐字节一致
+step	scripts/update.sh:2953	一致	随文件逐字节一致
+step	scripts/update.sh:2957	一致	随文件逐字节一致
+step	scripts/update.sh:2960	一致	随文件逐字节一致
+step	scripts/update.sh:2968	一致	随文件逐字节一致
+step	scripts/update.sh:2975	一致	随文件逐字节一致
+step	scripts/update.sh:2981	一致	随文件逐字节一致
+step	scripts/update.sh:2986	一致	随文件逐字节一致
+step	scripts/update.sh:2989	一致	随文件逐字节一致
+step	scripts/update.sh:2993	一致	随文件逐字节一致
+step	scripts/update.sh:2994	一致	随文件逐字节一致
+step	scripts/update.sh:2995	一致	随文件逐字节一致
+step	scripts/update.sh:2996	一致	随文件逐字节一致
+step	scripts/update.sh:2997	一致	随文件逐字节一致
+step	scripts/update.sh:2999	一致	随文件逐字节一致
+step	scripts/update.sh:3000	一致	随文件逐字节一致
+step	scripts/update.sh:3001	一致	随文件逐字节一致
+step	scripts/update.sh:3007	一致	随文件逐字节一致
+step	scripts/update.sh:3009	一致	随文件逐字节一致
+step	scripts/update.sh:3011	一致	随文件逐字节一致
+step	scripts/update.sh:3014	一致	随文件逐字节一致
+step	scripts/update.sh:3016	一致	随文件逐字节一致
+step	scripts/update.sh:3017	一致	随文件逐字节一致
+step	scripts/update.sh:3019	一致	随文件逐字节一致
+step	scripts/update.sh:3025	一致	随文件逐字节一致
+step	scripts/update.sh:3035	一致	随文件逐字节一致
+step	scripts/update.sh:3036	一致	随文件逐字节一致
+step	scripts/update.sh:3043	一致	随文件逐字节一致
+step	scripts/update.sh:3044	一致	随文件逐字节一致
+step	scripts/update.sh:3051	一致	随文件逐字节一致
