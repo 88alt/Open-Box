@@ -17,4 +17,4 @@ singbox-in.mjs	33	guard	只采 wireguard endpoint	一致	backend/internal/sub/si
 singbox-in.mjs	34	peer	取第一个 peer	一致	backend/internal/sub/singbox.go:119-125	peers[0]，没有则空	端点测试	行为测试	
 singbox-in.mjs	37	fields	wireguard 节点字段	一致（本轮补齐）	backend/internal/sub/singbox.go:126-139	server/port 取 peer；private_key/peer_public_key/local_address/pre_shared_key 同名	端点测试	行为测试	
 singbox-in.mjs	47	skipped	非法 endpoint 进 skipped	一致	backend/internal/sub/singbox.go:127-130	缺地址/端口记 invalid	端点测试	行为测试	
-singbox-in.mjs	50	return	返回 {nodes, skipped}	一致	backend/internal/sub/singbox.go:104-108	Result 同形	端点测试	行为测试
+singbox-in.mjs	50	return	返回 {nodes, skipped}	一致	backend/internal/sub/singbox.go:104-108	Result 同形	端点测试	行为测试	

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4458,43 +4458,43 @@
 | 4454 | `sharelink.test.mjs:252` | test | test#28 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4455 | `sharelink.test.mjs:265` | test | test#29 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4456 | `sharelink.test.mjs:276` | test | test#30 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
-| 4457 | `singbox-in.mjs:1` | import | node-model import — imports createNode, NODE_TYPES |  |  | 未核对 |  |  |  |
-| 4458 | `singbox-in.mjs:4` | constant | NON_NODE_TYPES — ignored non-node types |  |  | 未核对 |  |  |  |
-| 4459 | `singbox-in.mjs:6` | export | parseSingboxOutbounds — parse sing-box JSON to nodes/skipped |  |  | 未核对 |  |  |  |
-| 4460 | `singbox-in.mjs:11` | branch | JSON.parse — parse failure returns empty |  |  | 未核对 |  |  |  |
-| 4461 | `singbox-in.mjs:15` | branch | outbounds array — missing outbounds -> [] |  |  | 未核对 |  |  |  |
-| 4462 | `singbox-in.mjs:16` | branch | outbound loop — iterate outbounds |  |  | 未核对 |  |  |  |
-| 4463 | `singbox-in.mjs:17` | branch | invalid object — skip non-object |  |  | 未核对 |  |  |  |
-| 4464 | `singbox-in.mjs:18` | branch | non-node type — skip selector/urltest/direct/block/dns |  |  | 未核对 |  |  |  |
-| 4465 | `singbox-in.mjs:19` | branch | unknown type — push skipped unknown type |  |  | 未核对 |  |  |  |
-| 4466 | `singbox-in.mjs:23` | field | destructure outbound — type/tag/server/server_port + fields |  |  | 未核对 |  |  |  |
-| 4467 | `singbox-in.mjs:25` | branch | createNode — create node with source singbox |  |  | 未核对 |  |  |  |
-| 4468 | `singbox-in.mjs:28` | branch | invalid node — skipped invalid with detail |  |  | 未核对 |  |  |  |
-| 4469 | `singbox-in.mjs:31` | branch | endpoints array — missing endpoints -> [] |  |  | 未核对 |  |  |  |
-| 4470 | `singbox-in.mjs:32` | branch | endpoint loop — iterate endpoints |  |  | 未核对 |  |  |  |
-| 4471 | `singbox-in.mjs:33` | branch | wireguard endpoint — only wireguard endpoints |  |  | 未核对 |  |  |  |
-| 4472 | `singbox-in.mjs:34` | field | peer — first peer |  |  | 未核对 |  |  |  |
-| 4473 | `singbox-in.mjs:37` | field | wireguard node — tag/address/port/private_key/public_key/local_address/psk |  |  | 未核对 |  |  |  |
-| 4474 | `singbox-in.mjs:47` | branch | invalid endpoint — skipped invalid |  |  | 未核对 |  |  |  |
-| 4475 | `singbox-in.mjs:50` | branch | return — {nodes, skipped} |  |  | 未核对 |  |  |  |
-| 4476 | `singbox-in.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
-| 4477 | `singbox-in.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
-| 4478 | `singbox-in.test.mjs:3` | import | parseSingboxOutbounds — import { parseSingboxOutbounds } from './singbox-in.mjs' |  |  | 未核对 |  |  |  |
-| 4479 | `singbox-in.test.mjs:5` | constant | doc — JSON fixture：outbounds 含 shadowsocks(SS-US)、vless(VL)、selector(PROXY)、direct(direct)、ssh(SSH) |  |  | 未核对 |  |  |  |
-| 4480 | `singbox-in.test.mjs:16` | test | parseSingboxOutbounds 只取代理节点 — test 用例：只取代理节点，忽略 selector/direct，未知代理计入 skipped |  |  | 未核对 |  |  |  |
-| 4481 | `singbox-in.test.mjs:17` | test | parseSingboxOutbounds(doc) — 解构返回 { nodes, skipped } 作为后续断言输入 |  |  | 未核对 |  |  |  |
-| 4482 | `singbox-in.test.mjs:18` | test | nodes.originalTag — 断言节点集合排序后为 ['SS-US','VL']（过滤分支：排除 selector/direct/ssh） |  |  | 未核对 |  |  |  |
-| 4483 | `singbox-in.test.mjs:19` | test | nodes.fields.method — 断言 SS-US 的 fields.method 透传为 'aes-256-gcm' |  |  | 未核对 |  |  |  |
-| 4484 | `singbox-in.test.mjs:20` | test | skipped — 断言 skipped 深等于 [{name:'SSH',type:'ssh'}] |  |  | 未核对 |  |  |  |
-| 4485 | `singbox-in.test.mjs:23` | test | 从 endpoints 采 wireguard — test 用例：endpoints 中的 wireguard 也被采集成节点 |  |  | 未核对 |  |  |  |
-| 4486 | `singbox-in.test.mjs:24` | constant | doc — JSON fixture：endpoints 含 wireguard(WG)，outbounds 含 shadowsocks(SS) |  |  | 未核对 |  |  |  |
-| 4487 | `singbox-in.test.mjs:28` | test | parseSingboxOutbounds(doc) — 调用解析并取 nodes |  |  | 未核对 |  |  |  |
-| 4488 | `singbox-in.test.mjs:30` | test | wg.type — 断言 wireguard 类型为 'wireguard' |  |  | 未核对 |  |  |  |
-| 4489 | `singbox-in.test.mjs:31` | test | wg.server — 断言 server 取 peers[0].address = 'wg.com' |  |  | 未核对 |  |  |  |
-| 4490 | `singbox-in.test.mjs:32` | test | wg.server_port — 断言 server_port 取 peers[0].port = 51820 |  |  | 未核对 |  |  |  |
-| 4491 | `singbox-in.test.mjs:33` | test | wg.fields.private_key — 断言 fields.private_key 透传 'PRIV=' |  |  | 未核对 |  |  |  |
-| 4492 | `singbox-in.test.mjs:34` | test | wg.fields.peer_public_key — 断言 fields.peer_public_key 取 peers[0].public_key |  |  | 未核对 |  |  |  |
-| 4493 | `singbox-in.test.mjs:35` | test | wg.fields.local_address — 断言 fields.local_address 深等于 ['10.0.0.2/32'] |  |  | 未核对 |  |  |  |
+| 4457 | `singbox-in.mjs:1` | import | node-model import — imports createNode, NODE_TYPES | backend/internal/sub/singbox.go、links.go newNode | NODE_TYPES/createNode 对应 singBoxNodeTypes/newNode | 一致（Go 等价） | sub 测试 | 行为测试 |  |
+| 4458 | `singbox-in.mjs:4` | constant | NON_NODE_TYPES — ignored non-node types | backend/internal/sub/singbox.go:19-21 | 462 不忽略 loadbalance，会进 skipped；main 静默忽略 | 差异（main 多忽略 loadbalance） | 代码对照 | 代码对照 |  |
+| 4459 | `singbox-in.mjs:6` | export | parseSingboxOutbounds — parse sing-box JSON to nodes/skipped | backend/internal/sub/singbox.go:24 parseSingBox | 返回 nodes/skipped 同形 | 一致（Go 等价） | sub 测试 | 行为测试 |  |
+| 4460 | `singbox-in.mjs:11` | branch | JSON.parse — parse failure returns empty | backend/internal/sub/singbox.go:29-31 | 462 坏 JSON 返回空集；main 返回「不是合法的 JSON」 | 差异（main 返回错误） | 代码对照 | 代码对照 |  |
+| 4461 | `singbox-in.mjs:15` | branch | outbounds array — missing outbounds -> [] | backend/internal/sub/singbox.go:36-40 | 462 缺 outbounds 当空；main 两者都缺才 ErrUnrecognized | 差异（main 认不出） | singbox 测试 | 代码对照 |  |
+| 4462 | `singbox-in.mjs:16` | branch | outbound loop — iterate outbounds | backend/internal/sub/singbox.go:55-59 | 顺序遍历、先到先收 | 一致 | sub 测试 | 行为测试 |  |
+| 4463 | `singbox-in.mjs:17` | branch | invalid object — skip non-object | backend/internal/sub/singbox.go:56-58 | 非 map 直接 continue | 一致 | sub 测试 | 行为测试 |  |
+| 4464 | `singbox-in.mjs:18` | branch | non-node type — skip selector/urltest/direct/block/dns | backend/internal/sub/singbox.go:19-21 | 内置出站静默忽略 | 一致（main 多 loadbalance） | sub 测试 | 行为测试 |  |
+| 4465 | `singbox-in.mjs:19` | branch | unknown type — push skipped unknown type | backend/internal/sub/singbox.go:62-65 | 记 name/type，原因 unsupported-type | 一致 | sub 测试 | 行为测试 |  |
+| 4466 | `singbox-in.mjs:23` | field | destructure outbound — type/tag/server/server_port + fields | backend/internal/sub/singbox.go:66-95 | 其余键整体进 fields | 一致 | sub 测试 | 行为测试 |  |
+| 4467 | `singbox-in.mjs:25` | branch | createNode — create node with source singbox | backend/internal/sub/singbox.go:96-98 | newNode + OriginalTag=Tag | 一致 | sub 测试 | 行为测试 |  |
+| 4468 | `singbox-in.mjs:28` | branch | invalid node — skipped invalid with detail | backend/internal/sub/singbox.go:70-73 | 缺地址/端口越界记 invalid | 一致 | sub 测试 | 行为测试 |  |
+| 4469 | `singbox-in.mjs:31` | branch | endpoints array — missing endpoints -> [] | backend/internal/sub/singbox.go:110-113 | endpoints 非数组直接返回 | 一致 | 端点测试 | 行为测试 |  |
+| 4470 | `singbox-in.mjs:32` | branch | endpoint loop — iterate endpoints | backend/internal/sub/singbox.go:114-117 | 逐个处理 | 一致 | 端点测试 | 行为测试 |  |
+| 4471 | `singbox-in.mjs:33` | branch | wireguard endpoint — only wireguard endpoints | backend/internal/sub/singbox.go:116-118 | type 不是 wireguard 跳过 | 一致 | 端点测试 | 行为测试 |  |
+| 4472 | `singbox-in.mjs:34` | field | peer — first peer | backend/internal/sub/singbox.go:119-125 | peers[0]，没有则空 | 一致 | 端点测试 | 行为测试 |  |
+| 4473 | `singbox-in.mjs:37` | field | wireguard node — tag/address/port/private_key/public_key/local_address/psk | backend/internal/sub/singbox.go:126-139 | server/port 取 peer；private_key/peer_public_key/local_address/pre_shared_key 同名 | 一致（本轮补齐） | 端点测试 | 行为测试 |  |
+| 4474 | `singbox-in.mjs:47` | branch | invalid endpoint — skipped invalid | backend/internal/sub/singbox.go:127-130 | 缺地址/端口记 invalid | 一致 | 端点测试 | 行为测试 |  |
+| 4475 | `singbox-in.mjs:50` | branch | return — {nodes, skipped} | backend/internal/sub/singbox.go:104-108 | Result 同形 | 一致 | 端点测试 | 行为测试 |  |
+| 4476 | `singbox-in.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | backend/internal/sub/sub_test.go、singbox_endpoints_test.go | Go testing 断言同等 | 一致（Go 测试路径） | 测试通过 | 行为测试 |  |
+| 4477 | `singbox-in.test.mjs:2` | import | test — import test from 'node:test' | backend/internal/sub/*_test.go | Go Test* | 一致（Go 测试路径） | 测试通过 | 行为测试 |  |
+| 4478 | `singbox-in.test.mjs:3` | import | parseSingboxOutbounds — import { parseSingboxOutbounds } from './singbox-in.mjs' | backend/internal/sub/singbox.go:24 parseSingBox | 同一入口 | 一致 | 测试通过 | 行为测试 |  |
+| 4479 | `singbox-in.test.mjs:5` | constant | doc — JSON fixture：outbounds 含 shadowsocks(SS-US)、vless(VL)、selector(PROXY)、direct(direct)、ssh(SSH) | backend/internal/sub/sub_test.go TestSingBox | 同样覆盖 selector/direct/未知类型 | 一致 | 测试通过 | 行为测试 |  |
+| 4480 | `singbox-in.test.mjs:16` | test | parseSingboxOutbounds 只取代理节点 — test 用例：只取代理节点，忽略 selector/direct，未知代理计入 skipped | backend/internal/sub/sub_test.go TestSingBox | SS/VL 收，ssh skipped | 一致 | 测试通过 | 行为测试 |  |
+| 4481 | `singbox-in.test.mjs:17` | test | parseSingboxOutbounds(doc) — 解构返回 { nodes, skipped } 作为后续断言输入 | backend/internal/sub/singbox.go Result | 同形返回 | 一致 | 测试通过 | 行为测试 |  |
+| 4482 | `singbox-in.test.mjs:18` | test | nodes.originalTag — 断言节点集合排序后为 ['SS-US','VL']（过滤分支：排除 selector/direct/ssh） | backend/internal/sub/sub_test.go tag 断言 | OriginalTag=Tag | 一致 | 测试通过 | 行为测试 |  |
+| 4483 | `singbox-in.test.mjs:19` | test | nodes.fields.method — 断言 SS-US 的 fields.method 透传为 'aes-256-gcm' | backend/internal/sub/singbox.go fields 透传 | fields.method 保留 | 一致 | 测试通过 | 行为测试 |  |
+| 4484 | `singbox-in.test.mjs:20` | test | skipped — 断言 skipped 深等于 [{name:'SSH',type:'ssh'}] | backend/internal/sub/singbox.go:63 | Skipped{Name,Type,Reason} | 一致（main 多 reason） | 测试通过 | 行为测试 |  |
+| 4485 | `singbox-in.test.mjs:23` | test | 从 endpoints 采 wireguard — test 用例：endpoints 中的 wireguard 也被采集成节点 | backend/internal/sub/singbox_endpoints_test.go | wireguard endpoint 进 nodes | 一致（本轮补齐） | 测试通过 | 行为测试 |  |
+| 4486 | `singbox-in.test.mjs:24` | constant | doc — JSON fixture：endpoints 含 wireguard(WG)，outbounds 含 shadowsocks(SS) | backend/internal/sub/singbox_endpoints_test.go TestSingBoxEndpointsWithOutbounds | 两类都采、outbounds 在前 | 一致（本轮补齐） | 测试通过 | 行为测试 |  |
+| 4487 | `singbox-in.test.mjs:28` | test | parseSingboxOutbounds(doc) — 调用解析并取 nodes | backend/internal/sub Parse | 同入口 | 一致 | 测试通过 | 行为测试 |  |
+| 4488 | `singbox-in.test.mjs:30` | test | wg.type — 断言 wireguard 类型为 'wireguard' | backend/internal/sub/singbox.go newNode wireguard | Type=wireguard | 一致 | 测试通过 | 行为测试 |  |
+| 4489 | `singbox-in.test.mjs:31` | test | wg.server — 断言 server 取 peers[0].address = 'wg.com' | backend/internal/sub/singbox.go:120-126 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4490 | `singbox-in.test.mjs:32` | test | wg.server_port — 断言 server_port 取 peers[0].port = 51820 | backend/internal/sub/singbox.go:121-126 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4491 | `singbox-in.test.mjs:33` | test | wg.fields.private_key — 断言 fields.private_key 透传 'PRIV=' | backend/internal/sub/singbox.go:133 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4492 | `singbox-in.test.mjs:34` | test | wg.fields.peer_public_key — 断言 fields.peer_public_key 取 peers[0].public_key | backend/internal/sub/singbox.go:134 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4493 | `singbox-in.test.mjs:35` | test | wg.fields.local_address — 断言 fields.local_address 深等于 ['10.0.0.2/32'] | backend/internal/sub/singbox.go:135 | address 原样、缺省 [] | 一致 | 测试通过 | 行为测试 |  |
 | 4494 | `subscription-fetch.mjs:4` | import | parseSubscription — import { parseSubscription } from './subscription.mjs' |  |  | 未核对 |  |  |  |
 | 4495 | `subscription-fetch.mjs:5` | import | excludeNodes, previewRename, renameNodes, subscriptionRenameOptions — import { excludeNodes, previewRename, renameNodes, subscriptionRenameOptions } from './rename.mjs' |  |  | 未核对 |  |  |  |
 | 4496 | `subscription-fetch.mjs:15` | export | SUBSCRIPTION_USER_AGENTS — export const，Object.freeze 的 UA 尝试顺序数组（Clash 类在前、sing-box 次之、Open-Box 最后） |  |  | 未核对 |  |  |  |

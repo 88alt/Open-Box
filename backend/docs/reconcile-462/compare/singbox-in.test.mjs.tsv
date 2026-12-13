@@ -16,4 +16,4 @@ singbox-in.test.mjs	31	assert	wg.server 取 peers[0].address	一致	backend/inte
 singbox-in.test.mjs	32	assert	wg.server_port 取 peers[0].port	一致	backend/internal/sub/singbox.go:121-126	同	测试通过	行为测试	
 singbox-in.test.mjs	33	assert	private_key 透传	一致	backend/internal/sub/singbox.go:133	同	测试通过	行为测试	
 singbox-in.test.mjs	34	assert	peer_public_key 取 peers[0].public_key	一致	backend/internal/sub/singbox.go:134	同	测试通过	行为测试	
-singbox-in.test.mjs	35	assert	local_address 数组	一致	backend/internal/sub/singbox.go:135	address 原样、缺省 []	测试通过	行为测试
+singbox-in.test.mjs	35	assert	local_address 数组	一致	backend/internal/sub/singbox.go:135	address 原样、缺省 []	测试通过	行为测试	
