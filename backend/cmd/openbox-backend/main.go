@@ -16,6 +16,7 @@ import (
 	"path"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"sync"
@@ -2378,6 +2379,150 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return m, nil
 		},
 		DNSHolders: svcCtl.DetectDNSHolders,
+		Versions: func(ctx context.Context) map[string]any {
+			st := updateSvc.Status(ctx)
+			commit := ""
+			if bi, ok := debug.ReadBuildInfo(); ok {
+				for _, s := range bi.Settings {
+					if s.Key == "vcs.revision" {
+						commit = s.Value
+					}
+				}
+			}
+			return map[string]any{
+				"openBox": st.Version, "singBox": st.SingboxVersion, "mihomo": st.MihomoVersion,
+				"node": nil, "builtAt": st.BuiltAt, "sourceCommit": func() any {
+					if commit == "" {
+						return nil
+					}
+					return commit
+				}(),
+			}
+		},
+		Settings: func(ctx context.Context) map[string]any {
+			p, err := profileSvc.Get(ctx)
+			if err != nil {
+				return nil
+			}
+			groups := []any{}
+			if gp, err := groupsSvc.Get(ctx); err == nil && gp != nil {
+				groups = gp.Groups
+			}
+			chains := []any{}
+			if list, ok := p["chainProxies"].([]any); ok {
+				for _, v := range list {
+					m, _ := v.(map[string]any)
+					node, _ := m["node"].(map[string]any)
+					chains = append(chains, map[string]any{
+						"name": m["name"], "upstream": m["upstream"], "enabled": m["enabled"] != false,
+						"protocol": node["type"],
+					})
+				}
+			}
+			routes := []any{}
+			if list, ok := p["clientRoutes"].([]any); ok {
+				for _, v := range list {
+					m, _ := v.(map[string]any)
+					dns, _ := m["dns"].(map[string]any)
+					u, _ := dns["url"].(string)
+					c := map[string]any{}
+					for k, x := range m {
+						if k != "dns" {
+							c[k] = x
+						}
+					}
+					if u != "" {
+						c["dnsConfigured"] = true
+					}
+					routes = append(routes, c)
+				}
+			}
+			return map[string]any{
+				"dns": p["dns"], "ipv6": p["ipv6"], "tun": p["tun"],
+				"directForNodes": p["directForNodes"], "rejectQuic": p["rejectQuic"], "directBypass": p["directBypass"],
+				"bypassPorts": p["bypassPorts"], "bypassPortsWhitelist": p["bypassPortsWhitelist"], "bypassPortsMode": p["bypassPortsMode"],
+				"routing": p["routing"], "clientRoutes": routes, "testUrl": p["testUrl"],
+				"testExpectedStatus": p["testExpectedStatus"], "nodeScoreWeights": p["nodeScoreWeights"],
+				"bandwidth": p["bandwidth"], "businessPreference": p["businessPreference"],
+				"groups": groups, "chainProxies": chains,
+			}
+		},
+		Subscriptions: func() []any {
+			recs, err := subsSvc.List(context.Background())
+			if err != nil {
+				return []any{}
+			}
+			out := make([]any, 0, len(recs))
+			for _, r := range recs {
+				links := []any{}
+				if len(r.URLEntries) > 0 {
+					for _, u := range r.URLEntries {
+						links = append(links, map[string]any{"enabled": u.Enabled})
+					}
+				} else {
+					n := len(r.URLs)
+					if n == 0 && r.URL != "" {
+						n = 1
+					}
+					for i := 0; i < n; i++ {
+						links = append(links, map[string]any{"enabled": true})
+					}
+				}
+				mode := "node"
+				if r.Account != nil {
+					mode = "login"
+				} else if len(links) > 0 {
+					mode = "subscription"
+				}
+				u, _ := r.NodeDNS["url"].(string)
+				out = append(out, map[string]any{
+					"id": r.ID, "name": r.Name, "enabled": r.Enabled, "mode": mode,
+					"links": links, "autoUpdate": r.AutoUpdate, "bandwidthCheck": r.BandwidthCheck,
+					"nodeDnsConfigured": u != "",
+				})
+			}
+			return out
+		},
+		Measurements: func() map[string]any {
+			out := map[string]any{}
+			if bs, err := bandwidthSvc.Status(context.Background()); err == nil {
+				pending := bs.PendingBySubscription
+				if pending == nil {
+					pending = map[string]int{}
+				}
+				out["bandwidth"] = map[string]any{
+					"settings": bs.Settings, "nodes": bs.Nodes, "dailyBytes": bs.DailyBytes,
+					"running": bs.Running, "lastError": bs.LastError, "updatedAt": bs.UpdatedAt,
+					"pendingBySubscription": pending,
+				}
+			} else {
+				out["bandwidth"] = map[string]any{"pendingBySubscription": map[string]int{}}
+			}
+			plan, _ := failover.LoadPlan(failoverPlanPath)
+			out["failover"] = failover.BuildStatusWith(context.Background(), plan, func(ctx context.Context) ([]singbox.KernelProxy, error) {
+				return kctl.Proxies(ctx)
+			}, failoverMgr)
+			recs, _ := subsSvc.List(context.Background())
+			details := ""
+			if len(recs) > 0 {
+				details = recs[0].ID
+			}
+			if nq, err := nqSvc.Query(context.Background(), nodequality.Query{
+				Page: 1, PageSize: 1, Details: details, AllNodes: true,
+			}); err == nil {
+				out["nodeQuality"] = nq
+			} else {
+				out["nodeQuality"] = map[string]any{}
+			}
+			return out
+		},
+		LastDeploy: func() any {
+			st, err := deploySvc.State()
+			if err != nil {
+				return map[string]any{"error": err.Error()}
+			}
+			return st
+		},
 	}})
 
 	// 系统时区:OpenWrt 走 uci + system reload,systemd 走 timedatectl;时区名单和 POSIX 时区串是内置的 IANA 数据

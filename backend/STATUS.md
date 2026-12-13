@@ -8,7 +8,7 @@
 
 - 2026-12-12：对齐范围固定为 v0.1.511，不再追上游新版本。原因：上游自 v0.1.463 起为闭源二进制，逐项对账无终点。
 - 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
-- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 1 条（R-18 只剩 `/api/openbox/diagnostics` 返回体）；登记不修 0 条；R-20 的 `.5` 16 格 **16/16 一致**（含 ipv4 detour 修复）。
+- 阶段二对账表：`backend/docs/RECONCILE-511.md`；当前未核对 0 条、部分核对 0 条；登记不修 0 条；R-20 的 `.5` 16 格 **16/16 一致**（含 ipv4 detour 修复）。
 
 ### R-18 返回体补齐（2026-12-13）
 
@@ -22,7 +22,7 @@
 - `profile/defaults` 收紧为 462/511 的 `{fallbackDefault,dns.split,routing.fallbackDefault}`，并补回两条默认 DNS 重写；`defaults/routing` 改回随包种子整份。
 - `rulesets/*`、`policies/entries` 的 400/404/503 错误体改为 `{"message":...}`（与 511 实测一致；`dns-filter/preview` 仍是 `{"error":...}`，未动）。
 
-`/api/openbox/diagnostics` 的返回体仍为 main 自有结构，与 511 的 `kernel/settings/subscriptions/system/versions/measurements/lastDeploy` 不同，继续做，未登记为“不修”。
+`/api/openbox/diagnostics` 已重写为 511 的 `versions/system/kernel/settings/subscriptions/measurements/lastDeploy/logs` 结构，settings/subscriptions/measurements/versions 由 main 注入；旧 `Collect` 保留给内部测试。
 
 ## 怎么用
 

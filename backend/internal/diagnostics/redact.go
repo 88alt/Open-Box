@@ -72,32 +72,33 @@ func ScrubString(s string) string {
 }
 
 // Redact 返回 v 脱敏后的副本(v 是 JSON 解码出来的 map / 数组 / 标量);不改动传入的值。
-func Redact(v any) any { return redact(v, "") }
+func Redact(v any) any { return redact(v, "", false) }
 
 // transportKeys 是只在 transport 里才算敏感的键。
 var transportKeys = map[string]bool{"host": true, "path": true, "headers": true, "servicename": true}
 
-func redact(v any, parent string) any {
+func redact(v any, parent string, inDNS bool) any {
 	switch x := v.(type) {
 	case map[string]any:
 		_, isNode := x["server_port"]
 		out := make(map[string]any, len(x))
 		for k, val := range x {
 			n := strings.ToLower(strings.NewReplacer("_", "", "-", "", " ", "").Replace(k))
+			childDNS := inDNS || n == "dns"
 			switch {
 			case sensitiveKey(k),
-				n == "server" && isNode,
+				n == "server" && isNode && !inDNS,
 				parent == "transport" && transportKeys[n]:
 				out[k] = redactValue(val)
 			default:
-				out[k] = redact(val, k)
+				out[k] = redact(val, k, childDNS)
 			}
 		}
 		return out
 	case []any:
 		out := make([]any, len(x))
 		for i, val := range x {
-			out[i] = redact(val, parent)
+			out[i] = redact(val, parent, inDNS)
 		}
 		return out
 	case string:

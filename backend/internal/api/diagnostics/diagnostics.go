@@ -10,7 +10,7 @@ import (
 
 // Collector 是本分组要用的功能(*diagnostics.Service 满足)。
 type Collector interface {
-	Collect(ctx context.Context) map[string]any
+	CollectUpstream(ctx context.Context) map[string]any
 }
 
 // Deps 是本分组的依赖。
@@ -21,7 +21,7 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/diagnostics", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: func(w http.ResponseWriter, r *http.Request) {
 			httpx.NoStore(w)
-			httpx.JSON(w, http.StatusOK, d.Service.Collect(r.Context()))
+			httpx.JSON(w, http.StatusOK, d.Service.CollectUpstream(r.Context()))
 		},
 	}))
 }

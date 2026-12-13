@@ -1,6 +1,8 @@
 // Package diagnostics 实现 GET /api/openbox/diagnostics:把版本、固件、服务状态、脱敏后的运行配置和档案、
-// 最近日志打成一份 JSON,反馈问题时一键附上。内容格式前端没有规定(浏览器只是把它存成文件),是自己设计的,
-// 没有参照上游。
+// 最近日志打成一份 JSON,反馈问题时一键附上。
+//
+// 对外接口用 CollectUpstream(与上游 v0.1.511 的 diagnostics 顶层结构一致);Collect 是 main 早期的
+// 自有形状,保留给内部测试和旧调用,不再作为接口输出。
 //
 // 每一块独立收集:某一块读不到只在那一块里写明原因,不影响其余;整个过程只读,不改系统任何状态。
 // 凭据和订阅链接的脱敏见 redact.go;诊断包由用户自己下载、检查后再发出去。
@@ -47,7 +49,13 @@ type Service struct {
 	ConfigMeta func() (map[string]any, error)
 	// DNSHolders 列出占着 53 端口的其它进程(上游 detectDnsHolders):只记录,不拦截。nil = 这一节不出现。
 	DNSHolders func(ctx context.Context) []system.DNSHolder
-	Now        func() time.Time
+	// 下面五个由 main 注入 511 诊断包的对应段;nil 时用诊断包自己的兜底值。
+	Versions      func(ctx context.Context) map[string]any
+	Settings      func(ctx context.Context) map[string]any
+	Subscriptions func() []any
+	Measurements  func() map[string]any
+	LastDeploy    func() any
+	Now           func() time.Time
 }
 
 func (s *Service) now() time.Time {

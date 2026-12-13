@@ -82,3 +82,14 @@ func TestScrubString(t *testing.T) {
 		t.Errorf("没有结尾的 PEM 也要抹到末尾: %q", got)
 	}
 }
+
+func TestRedactKeepsDnsServer(t *testing.T) {
+	in := map[string]any{"dns": map[string]any{"servers": []any{
+		map[string]any{"server": "1.1.1.1", "server_port": 53.0, "password": "pw"},
+	}}}
+	out := Redact(in).(map[string]any)
+	srv := out["dns"].(map[string]any)["servers"].([]any)[0].(map[string]any)
+	if srv["server"] != "1.1.1.1" || srv["password"] != Redacted {
+		t.Fatalf("%v", srv)
+	}
+}
