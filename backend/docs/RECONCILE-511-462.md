@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3592,20 +3592,20 @@
 | 3588 | `hot-swap.mjs:136` | default | filesAfter — next.ruleFiles 缺省为 {} |  |  | 未核对 |  |  |  |
 | 3589 | `hot-swap.mjs:138` | branch | writeFiles — 内容变化的规则集文件 tag（内核回成功后再写） |  |  | 未核对 |  |  |  |
 | 3590 | `hot-swap.mjs:139` | branch | return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles } — 成功返回 tag 列表，供 PUT /openbox/outbounds 按序取定义 |  |  | 未核对 |  |  |  |
-| 3591 | `icon-index.mjs:5` | import | fs — node:fs，用于读取 resources/icons.json.gz |  |  | 未核对 |  |  |  |
-| 3592 | `icon-index.mjs:6` | import | zlib — node:zlib，gunzip 解压索引 |  |  | 未核对 |  |  |  |
-| 3593 | `icon-index.mjs:7` | import | fileURLToPath — node:url，把 import.meta.url 转成路径 |  |  | 未核对 |  |  |  |
-| 3594 | `icon-index.mjs:9` | constant | ICON_INDEX_FILE — 随包图标索引路径 ../resources/icons.json.gz |  |  | 未核对 |  |  |  |
-| 3595 | `icon-index.mjs:12` | export | normalizeIconCode — 导出函数 normalizeIconCode(code)：国家码大写，globe:/misc:/brand: 前缀与 id 小写 |  |  | 未核对 |  |  |  |
-| 3596 | `icon-index.mjs:14` | branch | if (!value) return '' — 空值返回空串 |  |  | 未核对 |  |  |  |
-| 3597 | `icon-index.mjs:15` | branch | /^(globe/misc/brand):(.+)$/i — 带前缀的代码拆分后统一小写 |  |  | 未核对 |  |  |  |
-| 3598 | `icon-index.mjs:16` | branch | prefixed ? ... : value.toUpperCase() — 无前缀按国家代码大写 |  |  | 未核对 |  |  |  |
-| 3599 | `icon-index.mjs:20` | export | loadIconIndex — 导出函数 loadIconIndex(file = ICON_INDEX_FILE)：读 gz 并 JSON.parse，读不到返回 {} |  |  | 未核对 |  |  |  |
-| 3600 | `icon-index.mjs:21` | branch | try { ... } catch { return {} } — 文件缺失/损坏时静默降级为空索引，不让同步失败 |  |  | 未核对 |  |  |  |
-| 3601 | `icon-index.mjs:23` | branch | index && typeof index === 'object' ? index : {} — 非对象结果也降级为空索引 |  |  | 未核对 |  |  |  |
-| 3602 | `icon-index.mjs:30` | export | iconsFor — 导出函数 iconsFor(codes, index = loadIconIndex())：按代码取 SVG 原文，未命中的代码不出现 |  |  | 未核对 |  |  |  |
-| 3603 | `icon-index.mjs:32` | branch | for (const code of codes) — 逐代码规范化后查表 |  |  | 未核对 |  |  |  |
-| 3604 | `icon-index.mjs:34` | branch | if (key && typeof index[key] === 'string') — 仅收录字符串值，重复代码自然去重 |  |  | 未核对 |  |  |  |
+| 3591 | `icon-index.mjs:5` | import | fs — node:fs，用于读取 resources/icons.json.gz | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3592 | `icon-index.mjs:6` | import | zlib — node:zlib，gunzip 解压索引 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3593 | `icon-index.mjs:7` | import | fileURLToPath — node:url，把 import.meta.url 转成路径 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3594 | `icon-index.mjs:9` | constant | ICON_INDEX_FILE — 随包图标索引路径 ../resources/icons.json.gz | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3595 | `icon-index.mjs:12` | export | normalizeIconCode — 导出函数 normalizeIconCode(code)：国家码大写，globe:/misc:/brand: 前缀与 id 小写 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3596 | `icon-index.mjs:14` | branch | if (!value) return '' — 空值返回空串 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3597 | `icon-index.mjs:15` | branch | /^(globe/misc/brand):(.+)$/i — 带前缀的代码拆分后统一小写 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3598 | `icon-index.mjs:16` | branch | prefixed ? ... : value.toUpperCase() — 无前缀按国家代码大写 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3599 | `icon-index.mjs:20` | export | loadIconIndex — 导出函数 loadIconIndex(file = ICON_INDEX_FILE)：读 gz 并 JSON.parse，读不到返回 {} | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3600 | `icon-index.mjs:21` | branch | try { ... } catch { return {} } — 文件缺失/损坏时静默降级为空索引，不让同步失败 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3601 | `icon-index.mjs:23` | branch | index && typeof index === 'object' ? index : {} — 非对象结果也降级为空索引 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3602 | `icon-index.mjs:30` | export | iconsFor — 导出函数 iconsFor(codes, index = loadIconIndex())：按代码取 SVG 原文，未命中的代码不出现 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3603 | `icon-index.mjs:32` | branch | for (const code of codes) — 逐代码规范化后查表 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
+| 3604 | `icon-index.mjs:34` | branch | if (key && typeof index[key] === 'string') — 仅收录字符串值，重复代码自然去重 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
 | 3605 | `icon-index.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
 | 3606 | `icon-index.test.mjs:2` | import | node:fs — 读取随包索引文件做字节比对 |  |  | 未核对 |  |  |  |
 | 3607 | `icon-index.test.mjs:3` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |

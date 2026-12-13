@@ -1,0 +1,15 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+icon-index.mjs	5	import	fs	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	6	import	zlib	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	7	import	fileURLToPath	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	9	constant	ICON_INDEX_FILE	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	12	export	normalizeIconCode	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	14	branch	if (!value) return ''	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	15	branch	/^(globe|misc|brand):(.+)$/i	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	16	branch	prefixed ? ... : value.toUpperCase()	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	20	export	loadIconIndex	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	21	branch	try { ... } catch { return {} }	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	23	branch	index && typeof index === 'object' ? index : {}	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	30	export	iconsFor	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	32	branch	for (const code of codes)	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	
+icon-index.mjs	34	branch	if (key && typeof index[key] === 'string')	一致	backend/internal/clientapp/icons.go:14-70	图标代码归一/gz 索引/查找同 462	icons_test	行为测试	

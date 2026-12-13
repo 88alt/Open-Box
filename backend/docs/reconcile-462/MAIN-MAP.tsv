@@ -3589,20 +3589,20 @@ hot-swap.mjs	135	filesBefore		未定位
 hot-swap.mjs	136	filesAfter		未定位
 hot-swap.mjs	138	writeFiles		未定位
 hot-swap.mjs	139	return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles }		未定位
-icon-index.mjs	5	fs	backend/internal/kernelswitch/switch.go:289	已定位
-icon-index.mjs	6	zlib		未定位
-icon-index.mjs	7	fileURLToPath		未定位
-icon-index.mjs	9	ICON_INDEX_FILE		未定位
-icon-index.mjs	12	normalizeIconCode	backend/internal/clientapp/icons.go:34	已定位
-icon-index.mjs	14	if (!value) return ''		未定位
-icon-index.mjs	15	/^(globe|misc|brand):(.+)$/i		未定位
-icon-index.mjs	16	prefixed ? ... : value.toUpperCase()		未定位
-icon-index.mjs	20	loadIconIndex		未定位
-icon-index.mjs	21	try { ... } catch { return {} }		未定位
-icon-index.mjs	23	index && typeof index === 'object' ? index : {}		未定位
-icon-index.mjs	30	iconsFor	backend/internal/clientapp/icons.go:53	已定位
-icon-index.mjs	32	for (const code of codes)		未定位
-icon-index.mjs	34	if (key && typeof index[key] === 'string')		未定位
+icon-index.mjs	5	fs	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	6	zlib	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	7	fileURLToPath	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	9	ICON_INDEX_FILE	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	12	normalizeIconCode	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	14	if (!value) return ''	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	15	/^(globe|misc|brand):(.+)$/i	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	16	prefixed ? ... : value.toUpperCase()	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	20	loadIconIndex	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	21	try { ... } catch { return {} }	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	23	index && typeof index === 'object' ? index : {}	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	30	iconsFor	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	32	for (const code of codes)	backend/internal/clientapp/icons.go:14-70	一致
+icon-index.mjs	34	if (key && typeof index[key] === 'string')	backend/internal/clientapp/icons.go:14-70	一致
 icon-index.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
 icon-index.test.mjs	2	node:fs	backend/internal/traffic/query.go:357	已定位
 icon-index.test.mjs	3	node:test	backend/internal/traffic/query.go:357	已定位
