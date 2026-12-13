@@ -3732,41 +3732,41 @@ node-dns.test.mjs	3	nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeD
 node-dns.test.mjs	5	validateNodeDns:只收 https DoH	core/internal/config/nodedns.go；nodedns 向量测试	一致
 node-dns.test.mjs	20	nodeDnsServers:域名 DoH 一台 + bootstrap 一台	core/internal/config/nodedns.go；nodedns 向量测试	一致
 node-dns.test.mjs	33	planNodeDns / withNodeResolver	core/internal/config/nodedns.go；nodedns 向量测试	一致
-node-fields.mjs	4	VLESS_FLOW_VISION		未定位
-node-fields.mjs	10	normalizeHopPorts		未定位
-node-fields.mjs	11	Array.isArray(value) ? value : String(value).split(...)		未定位
-node-fields.mjs	15	if (!m) return []		未定位
-node-fields.mjs	18	if (a < 1 || b > 65535 || a > b) return []		未定位
-node-fields.mjs	21	if (out.length === 1 && a === b) return []		未定位
-node-fields.mjs	25	normalizeHopInterval		未定位
-node-fields.mjs	26	value 为空时返回 ''	backend/internal/contentfilter/rules.go:355	已定位
-node-fields.mjs	28	/^\d+$/ → Number(text) >= 5 ? `${n}s` : ''		未定位
-node-fields.mjs	29	/^\d+(ms|s|m|h)$/ ? text : ''		未定位
-node-fields.mjs	34	normalizeVlessFlow		未定位
-node-fields.mjs	36	if (!v || v === 'none') return undefined		未定位
-node-fields.mjs	37	if (v.startsWith(VLESS_FLOW_VISION)) return VLESS_FLOW_VISION		未定位
-node-fields.mjs	38	return undefined		未定位
-node-fields.mjs	47	normalizeUtlsFingerprint		未定位
-node-fields.mjs	48	if (fingerprint === undefined || null) return fingerprint		未定位
-node-fields.mjs	49	=== 'unsafe' ? 'chrome' : fingerprint		未定位
-node-fields.mjs	54	normalizeRealityShortId		未定位
-node-fields.mjs	55	if (v === undefined || v === null) return undefined		未定位
-node-fields.mjs	57	if (!s || s === 'null' || s === 'undefined') return undefined		未定位
-node-fields.mjs	58	/^[0-9a-fA-F]{1,16}$/ ? s : undefined		未定位
-node-fields.mjs	63	PLUGIN_ALIASES		未定位
-node-fields.mjs	65	UnsupportedPluginError		未定位
-node-fields.mjs	66	UnsupportedPluginError.constructor		未定位
-node-fields.mjs	68	this.code		未定位
-node-fields.mjs	69	this.detail		未定位
-node-fields.mjs	74	clashSsPlugin		未定位
-node-fields.mjs	76	if (!name) throw new UnsupportedPluginError		未定位
-node-fields.mjs	78	if (name === 'obfs-local')		未定位
-node-fields.mjs	83	v2ray-plugin 分支		未定位
-node-fields.mjs	87	if (o.mux === false || o.mux === 0) parts.push('mux=0')		未定位
-node-fields.mjs	92	sip003Plugin		未定位
-node-fields.mjs	94	if (!raw) return undefined		未定位
-node-fields.mjs	97	if (!name) throw new UnsupportedPluginError		未定位
-node-fields.mjs	98	return { plugin: name, plugin_opts: rest.join(';') }		未定位
+node-fields.mjs	4	VLESS_FLOW_VISION	core/internal/emit/fields.go	一致
+node-fields.mjs	10	normalizeHopPorts	core/internal/emit/fields.go	一致
+node-fields.mjs	11	Array.isArray(value) ? value : String(value).split(...)	core/internal/emit/fields.go	一致
+node-fields.mjs	15	if (!m) return []	core/internal/emit/fields.go	一致
+node-fields.mjs	18	if (a < 1 || b > 65535 || a > b) return []	core/internal/emit/fields.go	一致
+node-fields.mjs	21	if (out.length === 1 && a === b) return []	core/internal/emit/fields.go	一致
+node-fields.mjs	25	normalizeHopInterval	core/internal/emit/fields.go	一致
+node-fields.mjs	26	value 为空时返回 ''	core/internal/emit/fields.go	一致
+node-fields.mjs	28	/^\d+$/ → Number(text) >= 5 ? `${n}s` : ''	core/internal/emit/fields.go	一致
+node-fields.mjs	29	/^\d+(ms|s|m|h)$/ ? text : ''	core/internal/emit/fields.go	一致
+node-fields.mjs	34	normalizeVlessFlow	core/internal/emit/fields.go	一致
+node-fields.mjs	36	if (!v || v === 'none') return undefined	core/internal/emit/fields.go	一致
+node-fields.mjs	37	if (v.startsWith(VLESS_FLOW_VISION)) return VLESS_FLOW_VISION	core/internal/emit/fields.go	一致
+node-fields.mjs	38	return undefined	core/internal/emit/fields.go	一致
+node-fields.mjs	47	normalizeUtlsFingerprint	core/internal/emit/fields.go	一致
+node-fields.mjs	48	if (fingerprint === undefined || null) return fingerprint	core/internal/emit/fields.go	一致
+node-fields.mjs	49	=== 'unsafe' ? 'chrome' : fingerprint	core/internal/emit/fields.go	一致
+node-fields.mjs	54	normalizeRealityShortId	core/internal/emit/fields.go	一致
+node-fields.mjs	55	if (v === undefined || v === null) return undefined	core/internal/emit/fields.go	一致
+node-fields.mjs	57	if (!s || s === 'null' || s === 'undefined') return undefined	core/internal/emit/fields.go	一致
+node-fields.mjs	58	/^[0-9a-fA-F]{1,16}$/ ? s : undefined	core/internal/emit/fields.go	一致
+node-fields.mjs	63	PLUGIN_ALIASES	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	65	UnsupportedPluginError	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	66	UnsupportedPluginError.constructor	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	68	this.code	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	69	this.detail	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	74	clashSsPlugin	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	76	if (!name) throw new UnsupportedPluginError	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	78	if (name === 'obfs-local')	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	83	v2ray-plugin 分支	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	87	if (o.mux === false || o.mux === 0) parts.push('mux=0')	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	92	sip003Plugin	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	94	if (!raw) return undefined	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	97	if (!name) throw new UnsupportedPluginError	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
+node-fields.mjs	98	return { plugin: name, plugin_opts: rest.join(';') }	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
 node-fields.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
 node-fields.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
 node-fields.test.mjs	3	UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin		未定位

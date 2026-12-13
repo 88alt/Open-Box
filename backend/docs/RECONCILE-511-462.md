@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3735,41 +3735,41 @@
 | 3731 | `node-dns.test.mjs:5` | test | validateNodeDns:只收 https DoH — 空/null/空 url 返回 null；域名 DoH 缺 bootstrap 报错；http/tls/带用户信息一律拒；bootstrap 必须是 IP；非对象报 must be an object | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
 | 3732 | `node-dns.test.mjs:20` | test | nodeDnsServers:域名 DoH 一台 + bootstrap 一台 — tag 形如 dns-sub-<id>，域名 DoH 带 server_port/path/domain_resolver；IP 形态不带 bootstrap；端口路径默认时不写；id 里空格斜杠转下划线 | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
 | 3733 | `node-dns.test.mjs:33` | test | planNodeDns / withNodeResolver — 停用订阅不进 bySubscription/servers；服务器是域名才加 domain_resolver，IP 或无解析器 tag 时不加；normalizeNodeDns 去空白并丢空 bootstrap | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
-| 3734 | `node-fields.mjs:4` | constant | VLESS_FLOW_VISION — 'xtls-rprx-vision'，sing-box 唯一支持的 vless flow |  |  | 未核对 |  |  |  |
-| 3735 | `node-fields.mjs:10` | export | normalizeHopPorts — 导出函数 normalizeHopPorts(value)：hysteria2 端口跳跃归一成 server_ports 的 a:b 形式 |  |  | 未核对 |  |  |  |
-| 3736 | `node-fields.mjs:11` | branch | Array.isArray(value) ? value : String(value).split(...) — 数组或按逗号/分号/空白切分的字符串 |  |  | 未核对 |  |  |  |
-| 3737 | `node-fields.mjs:15` | branch | if (!m) return [] — 有看不懂的段就整个丢弃（回空数组，按单端口连） |  |  | 未核对 |  |  |  |
-| 3738 | `node-fields.mjs:18` | branch | if (a < 1 // b > 65535 // a > b) return [] — 端口越界或倒序同样整段丢弃 |  |  | 未核对 |  |  |  |
-| 3739 | `node-fields.mjs:21` | branch | if (out.length === 1 && a === b) return [] — 只有一个端口不算跳跃 |  |  | 未核对 |  |  |  |
-| 3740 | `node-fields.mjs:25` | export | normalizeHopInterval — 导出函数 normalizeHopInterval(value)：跳跃间隔转带单位时长，内核默认 30 秒 |  |  | 未核对 |  |  |  |
-| 3741 | `node-fields.mjs:26` | default | value 为空时返回 '' — undefined/null/'' 不写，用内核默认 |  |  | 未核对 |  |  |  |
-| 3742 | `node-fields.mjs:28` | branch | /^\d+$/ → Number(text) >= 5 ? `${n}s` : '' — 纯数字按秒，官方下限 5 秒 |  |  | 未核对 |  |  |  |
-| 3743 | `node-fields.mjs:29` | branch | /^\d+(ms/s/m/h)$/ ? text : '' — 已带单位的原样保留，其它写法丢弃 |  |  | 未核对 |  |  |  |
-| 3744 | `node-fields.mjs:34` | export | normalizeVlessFlow — 导出函数 normalizeVlessFlow(flow)：只认 xtls-rprx-vision，-udp443 变体归一，废弃 flow 丢弃 |  |  | 未核对 |  |  |  |
-| 3745 | `node-fields.mjs:36` | branch | if (!v // v === 'none') return undefined — 空或 none 不写 |  |  | 未核对 |  |  |  |
-| 3746 | `node-fields.mjs:37` | branch | if (v.startsWith(VLESS_FLOW_VISION)) return VLESS_FLOW_VISION — 含 -udp443 后缀的变体归一为 vision |  |  | 未核对 |  |  |  |
-| 3747 | `node-fields.mjs:38` | branch | return undefined — xtls-rprx-direct / origin 等废弃 flow 丢弃 |  |  | 未核对 |  |  |  |
-| 3748 | `node-fields.mjs:47` | export | normalizeUtlsFingerprint — 导出函数 normalizeUtlsFingerprint(fingerprint)：sing-box 1.14 不接受 unsafe，仅把 unsafe 归一为 chrome |  |  | 未核对 |  |  |  |
-| 3749 | `node-fields.mjs:48` | branch | if (fingerprint === undefined // null) return fingerprint — 未设置原样返回 |  |  | 未核对 |  |  |  |
-| 3750 | `node-fields.mjs:49` | branch | === 'unsafe' ? 'chrome' : fingerprint — 大小写/空白无关地判 unsafe，其它值不动 |  |  | 未核对 |  |  |  |
-| 3751 | `node-fields.mjs:54` | export | normalizeRealityShortId — 导出函数 normalizeRealityShortId(v)：十六进制最长 16 位，空/null/字符串 null/非法一律不写 |  |  | 未核对 |  |  |  |
-| 3752 | `node-fields.mjs:55` | branch | if (v === undefined // v === null) return undefined — 未设置不写 |  |  | 未核对 |  |  |  |
-| 3753 | `node-fields.mjs:57` | branch | if (!s // s === 'null' // s === 'undefined') return undefined — Clash 订阅里 short-id: null 被 String 化的情形（GitHub #19） |  |  | 未核对 |  |  |  |
-| 3754 | `node-fields.mjs:58` | branch | /^[0-9a-fA-F]{1,16}$/ ? s : undefined — 非十六进制或超 16 位丢弃 |  |  | 未核对 |  |  |  |
-| 3755 | `node-fields.mjs:63` | constant | PLUGIN_ALIASES — SS 插件别名表：obfs/simple-obfs→obfs-local，v2ray-plugin 原样 |  |  | 未核对 |  |  |  |
-| 3756 | `node-fields.mjs:65` | export | UnsupportedPluginError — 导出错误类，code='unsupported-plugin'，detail 为插件名 |  |  | 未核对 |  |  |  |
-| 3757 | `node-fields.mjs:66` | function | UnsupportedPluginError.constructor — message 为 ss plugin unsupported: <plugin> |  |  | 未核对 |  |  |  |
-| 3758 | `node-fields.mjs:68` | field | this.code — 'unsupported-plugin' |  |  | 未核对 |  |  |  |
-| 3759 | `node-fields.mjs:69` | field | this.detail — 原始插件名 |  |  | 未核对 |  |  |  |
-| 3760 | `node-fields.mjs:74` | export | clashSsPlugin — 导出函数 clashSsPlugin(plugin, opts)：Clash 写法转 sing-box 的 plugin/plugin_opts |  |  | 未核对 |  |  |  |
-| 3761 | `node-fields.mjs:76` | branch | if (!name) throw new UnsupportedPluginError — 内核没有的插件（shadow-tls/restls）抛出 |  |  | 未核对 |  |  |  |
-| 3762 | `node-fields.mjs:78` | branch | if (name === 'obfs-local') — obfs 分支：obfs=<mode 或 http>，可选 obfs-host |  |  | 未核对 |  |  |  |
-| 3763 | `node-fields.mjs:83` | branch | v2ray-plugin 分支 — mode 缺省 websocket，可选 host/path/tls/mux=0 |  |  | 未核对 |  |  |  |
-| 3764 | `node-fields.mjs:87` | default | if (o.mux === false // o.mux === 0) parts.push('mux=0') — mux 关闭才写 |  |  | 未核对 |  |  |  |
-| 3765 | `node-fields.mjs:92` | export | sip003Plugin — 导出函数 sip003Plugin(text)：ss:// 的 plugin= 参数（第一段插件名，其余为 plugin_opts） |  |  | 未核对 |  |  |  |
-| 3766 | `node-fields.mjs:94` | branch | if (!raw) return undefined — 空串不生成插件 |  |  | 未核对 |  |  |  |
-| 3767 | `node-fields.mjs:97` | branch | if (!name) throw new UnsupportedPluginError — 未知插件名抛出 |  |  | 未核对 |  |  |  |
-| 3768 | `node-fields.mjs:98` | branch | return { plugin: name, plugin_opts: rest.join(';') } — 其余段去空白、去空项后拼回 plugin_opts |  |  | 未核对 |  |  |  |
+| 3734 | `node-fields.mjs:4` | constant | VLESS_FLOW_VISION — 'xtls-rprx-vision'，sing-box 唯一支持的 vless flow | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3735 | `node-fields.mjs:10` | export | normalizeHopPorts — 导出函数 normalizeHopPorts(value)：hysteria2 端口跳跃归一成 server_ports 的 a:b 形式 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3736 | `node-fields.mjs:11` | branch | Array.isArray(value) ? value : String(value).split(...) — 数组或按逗号/分号/空白切分的字符串 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3737 | `node-fields.mjs:15` | branch | if (!m) return [] — 有看不懂的段就整个丢弃（回空数组，按单端口连） | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3738 | `node-fields.mjs:18` | branch | if (a < 1 // b > 65535 // a > b) return [] — 端口越界或倒序同样整段丢弃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3739 | `node-fields.mjs:21` | branch | if (out.length === 1 && a === b) return [] — 只有一个端口不算跳跃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3740 | `node-fields.mjs:25` | export | normalizeHopInterval — 导出函数 normalizeHopInterval(value)：跳跃间隔转带单位时长，内核默认 30 秒 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3741 | `node-fields.mjs:26` | default | value 为空时返回 '' — undefined/null/'' 不写，用内核默认 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3742 | `node-fields.mjs:28` | branch | /^\d+$/ → Number(text) >= 5 ? `${n}s` : '' — 纯数字按秒，官方下限 5 秒 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3743 | `node-fields.mjs:29` | branch | /^\d+(ms/s/m/h)$/ ? text : '' — 已带单位的原样保留，其它写法丢弃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3744 | `node-fields.mjs:34` | export | normalizeVlessFlow — 导出函数 normalizeVlessFlow(flow)：只认 xtls-rprx-vision，-udp443 变体归一，废弃 flow 丢弃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3745 | `node-fields.mjs:36` | branch | if (!v // v === 'none') return undefined — 空或 none 不写 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3746 | `node-fields.mjs:37` | branch | if (v.startsWith(VLESS_FLOW_VISION)) return VLESS_FLOW_VISION — 含 -udp443 后缀的变体归一为 vision | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3747 | `node-fields.mjs:38` | branch | return undefined — xtls-rprx-direct / origin 等废弃 flow 丢弃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3748 | `node-fields.mjs:47` | export | normalizeUtlsFingerprint — 导出函数 normalizeUtlsFingerprint(fingerprint)：sing-box 1.14 不接受 unsafe，仅把 unsafe 归一为 chrome | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3749 | `node-fields.mjs:48` | branch | if (fingerprint === undefined // null) return fingerprint — 未设置原样返回 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3750 | `node-fields.mjs:49` | branch | === 'unsafe' ? 'chrome' : fingerprint — 大小写/空白无关地判 unsafe，其它值不动 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3751 | `node-fields.mjs:54` | export | normalizeRealityShortId — 导出函数 normalizeRealityShortId(v)：十六进制最长 16 位，空/null/字符串 null/非法一律不写 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3752 | `node-fields.mjs:55` | branch | if (v === undefined // v === null) return undefined — 未设置不写 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3753 | `node-fields.mjs:57` | branch | if (!s // s === 'null' // s === 'undefined') return undefined — Clash 订阅里 short-id: null 被 String 化的情形（GitHub #19） | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3754 | `node-fields.mjs:58` | branch | /^[0-9a-fA-F]{1,16}$/ ? s : undefined — 非十六进制或超 16 位丢弃 | core/internal/emit/fields.go | 归一规则与 462 相同 | 一致 | fields/emit 测试 | 行为测试 |  |
+| 3755 | `node-fields.mjs:63` | constant | PLUGIN_ALIASES — SS 插件别名表：obfs/simple-obfs→obfs-local，v2ray-plugin 原样 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3756 | `node-fields.mjs:65` | export | UnsupportedPluginError — 导出错误类，code='unsupported-plugin'，detail 为插件名 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3757 | `node-fields.mjs:66` | function | UnsupportedPluginError.constructor — message 为 ss plugin unsupported: <plugin> | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3758 | `node-fields.mjs:68` | field | this.code — 'unsupported-plugin' | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3759 | `node-fields.mjs:69` | field | this.detail — 原始插件名 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3760 | `node-fields.mjs:74` | export | clashSsPlugin — 导出函数 clashSsPlugin(plugin, opts)：Clash 写法转 sing-box 的 plugin/plugin_opts | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3761 | `node-fields.mjs:76` | branch | if (!name) throw new UnsupportedPluginError — 内核没有的插件（shadow-tls/restls）抛出 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3762 | `node-fields.mjs:78` | branch | if (name === 'obfs-local') — obfs 分支：obfs=<mode 或 http>，可选 obfs-host | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3763 | `node-fields.mjs:83` | branch | v2ray-plugin 分支 — mode 缺省 websocket，可选 host/path/tls/mux=0 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3764 | `node-fields.mjs:87` | default | if (o.mux === false // o.mux === 0) parts.push('mux=0') — mux 关闭才写 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3765 | `node-fields.mjs:92` | export | sip003Plugin — 导出函数 sip003Plugin(text)：ss:// 的 plugin= 参数（第一段插件名，其余为 plugin_opts） | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3766 | `node-fields.mjs:94` | branch | if (!raw) return undefined — 空串不生成插件 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3767 | `node-fields.mjs:97` | branch | if (!name) throw new UnsupportedPluginError — 未知插件名抛出 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
+| 3768 | `node-fields.mjs:98` | branch | return { plugin: name, plugin_opts: rest.join(';') } — 其余段去空白、去空项后拼回 plugin_opts | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
 | 3769 | `node-fields.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
 | 3770 | `node-fields.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
 | 3771 | `node-fields.test.mjs:3` | import | UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin — 从 ./node-fields.mjs 导入被测函数 |  |  | 未核对 |  |  |  |

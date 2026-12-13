@@ -1,0 +1,36 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-fields.mjs	4	constant	VLESS_FLOW_VISION	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	10	export	normalizeHopPorts	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	11	branch	Array.isArray(value) ? value : String(value).split(...)	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	15	branch	if (!m) return []	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	18	branch	if (a < 1 || b > 65535 || a > b) return []	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	21	branch	if (out.length === 1 && a === b) return []	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	25	export	normalizeHopInterval	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	26	default	value 为空时返回 ''	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	28	branch	/^\d+$/ → Number(text) >= 5 ? `${n}s` : ''	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	29	branch	/^\d+(ms|s|m|h)$/ ? text : ''	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	34	export	normalizeVlessFlow	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	36	branch	if (!v || v === 'none') return undefined	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	37	branch	if (v.startsWith(VLESS_FLOW_VISION)) return VLESS_FLOW_VISION	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	38	branch	return undefined	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	47	export	normalizeUtlsFingerprint	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	48	branch	if (fingerprint === undefined || null) return fingerprint	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	49	branch	=== 'unsafe' ? 'chrome' : fingerprint	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	54	export	normalizeRealityShortId	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	55	branch	if (v === undefined || v === null) return undefined	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	57	branch	if (!s || s === 'null' || s === 'undefined') return undefined	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	58	branch	/^[0-9a-fA-F]{1,16}$/ ? s : undefined	一致	core/internal/emit/fields.go	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	63	constant	PLUGIN_ALIASES	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	65	export	UnsupportedPluginError	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	66	function	UnsupportedPluginError.constructor	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	68	field	this.code	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	69	field	this.detail	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	74	export	clashSsPlugin	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	76	branch	if (!name) throw new UnsupportedPluginError	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	78	branch	if (name === 'obfs-local')	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	83	branch	v2ray-plugin 分支	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	87	default	if (o.mux === false || o.mux === 0) parts.push('mux=0')	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	92	export	sip003Plugin	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	94	branch	if (!raw) return undefined	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	97	branch	if (!name) throw new UnsupportedPluginError	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
+node-fields.mjs	98	branch	return { plugin: name, plugin_opts: rest.join(';') }	一致（Go 部署侧）	backend/internal/sub/clash.go 的 plugin 映射	归一规则与 462 相同	fields/emit 测试	行为测试	
