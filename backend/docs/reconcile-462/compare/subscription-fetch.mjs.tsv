@@ -48,10 +48,10 @@ subscription-fetch.mjs	117	branch	parsed.nodes.length	一致（等价：按 UA �
 subscription-fetch.mjs	118	branch	if (!next.firstParsed)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
 subscription-fetch.mjs	119	default	evaluateAttempt 无节点	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
 subscription-fetch.mjs	123	export	attemptsTried	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
-subscription-fetch.mjs	126	export	attemptFailure	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
-subscription-fetch.mjs	127	branch	if (state.firstParsed)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
-subscription-fetch.mjs	128	branch	if (state.transportError)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
-subscription-fetch.mjs	129	default	describeRejection	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	126	export	attemptFailure	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
+subscription-fetch.mjs	127	branch	if (state.firstParsed)	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
+subscription-fetch.mjs	128	branch	if (state.transportError)	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
+subscription-fetch.mjs	129	default	describeRejection	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
 subscription-fetch.mjs	138	export	finishSubscription	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
 subscription-fetch.mjs	139	constant	base / opts	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
 subscription-fetch.mjs	140	branch	parts.length === 1	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	

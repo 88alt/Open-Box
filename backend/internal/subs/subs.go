@@ -348,7 +348,7 @@ func (s *Service) fetchAndParse(ctx context.Context, rawURL, ua string) (*sub.Fe
 	if strings.TrimSpace(ua) == "" {
 		uas = sub.SubscriptionUserAgents
 	}
-	var lastErr error
+	var lastErr, parseErr error
 	for i, a := range uas {
 		f, err := s.fetch(ctx, rawURL, a)
 		if err != nil {
@@ -363,6 +363,12 @@ func (s *Service) fetchAndParse(ctx context.Context, rawURL, ua string) (*sub.Fe
 			return f, res, nil
 		}
 		lastErr = err
+		if parseErr == nil {
+			parseErr = err
+		}
+	}
+	if parseErr != nil {
+		return nil, nil, parseErr
 	}
 	if lastErr == nil {
 		lastErr = sub.ErrNoNodes
