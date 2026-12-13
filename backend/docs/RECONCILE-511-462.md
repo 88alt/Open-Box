@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3007,41 +3007,41 @@
 | 3003 | `dictionaries.mjs:11` | constant | CN — {code:'CN',name:'中国',keywords:[cn,china,中国,中國,回国,回國,back to china]}; placed last so region words win |  |  | 未核对 |  |  |  |
 | 3004 | `dictionaries.mjs:17` | export | DEFAULT_FEATURE_KEYWORDS — flat keyword list ['iepl','iplc','ipv6','专线','家宽','2x']; matched keyword (uppercased) is written into node name |  |  | 未核对 |  |  |  |
 | 3005 | `dictionaries.mjs:22` | export | DEFAULT_EXCLUDE_KEYWORDS — ['官网','工单','客服'] conservative defaults for filtering ad/announcement entries |  |  | 未核对 |  |  |  |
-| 3006 | `direct-hosts.mjs:4` | import | cidrsOverlap — 从 ./cidr.mjs 导入 CIDR 重叠判断 |  |  | 未核对 |  |  |  |
-| 3007 | `direct-hosts.mjs:10` | export | SHARED_CDN_CIDRS — 导出 Object.freeze 的 Cloudflare 地址段数组 |  |  | 未核对 |  |  |  |
-| 3008 | `direct-hosts.mjs:11` | constant | SHARED_CDN_CIDRS 内容 — 15 个 IPv4 段（173.245.48.0/20 … 131.0.72.0/22） |  |  | 未核对 |  |  |  |
-| 3009 | `direct-hosts.mjs:14` | constant | SHARED_CDN_CIDRS IPv6 — 7 个 IPv6 段（2400:cb00::/32 … 2c0f:f248::/32） |  |  | 未核对 |  |  |  |
-| 3010 | `direct-hosts.mjs:16` | export | isSharedCdnCidr — 判断 cidr 是否与任一共享 CDN 段重叠 |  |  | 未核对 |  |  |  |
-| 3011 | `direct-hosts.mjs:17` | function | isIpv4 — 正则判断 IPv4 字面量 |  |  | 未核对 |  |  |  |
-| 3012 | `direct-hosts.mjs:18` | function | isIpv6 — 含冒号且字符集为 IPv6 允许字符 |  |  | 未核对 |  |  |  |
-| 3013 | `direct-hosts.mjs:20` | export | collectDirectHosts — 从节点与订阅收集直连域名与 CIDR |  |  | 未核对 |  |  |  |
-| 3014 | `direct-hosts.mjs:21` | field | domains — Set 收集域名 |  |  | 未核对 |  |  |  |
-| 3015 | `direct-hosts.mjs:22` | field | cidrs — Set 收集 IP 段 |  |  | 未核对 |  |  |  |
-| 3016 | `direct-hosts.mjs:23` | function | add — 内部添加函数：规整 host 后分流到 cidrs/domains |  |  | 未核对 |  |  |  |
-| 3017 | `direct-hosts.mjs:24` | branch | host 归一化 — trim + 小写 + 去掉首尾方括号 |  |  | 未核对 |  |  |  |
-| 3018 | `direct-hosts.mjs:25` | branch | 空值/localhost — 空串或 localhost 直接跳过 |  |  | 未核对 |  |  |  |
-| 3019 | `direct-hosts.mjs:26` | branch | IPv4 分支 — 加入 cidrs 并补 /32 |  |  | 未核对 |  |  |  |
-| 3020 | `direct-hosts.mjs:27` | branch | IPv6 分支 — 加入 cidrs 并补 /128 |  |  | 未核对 |  |  |  |
-| 3021 | `direct-hosts.mjs:28` | branch | 域名分支 — 仅接受 [a-z0-9.-]+ 且含点的域名 |  |  | 未核对 |  |  |  |
-| 3022 | `direct-hosts.mjs:30` | branch | 遍历 nodes — 对每个节点的 server 调用 add |  |  | 未核对 |  |  |  |
-| 3023 | `direct-hosts.mjs:31` | branch | 遍历 subscriptions — 对每条订阅的地址调用 add |  |  | 未核对 |  |  |  |
-| 3024 | `direct-hosts.mjs:33` | default | urls — 有 urls 数组则用，否则回退为 [url]（老记录只有 url） |  |  | 未核对 |  |  |  |
-| 3025 | `direct-hosts.mjs:34` | branch | 遍历 urls — 逐条解析订阅地址 |  |  | 未核对 |  |  |  |
-| 3026 | `direct-hosts.mjs:36` | branch | 空 url — 非字符串或空串跳过 |  |  | 未核对 |  |  |  |
-| 3027 | `direct-hosts.mjs:37` | branch | URL 解析 — try 中取 new URL(url).hostname，非法 URL 静默跳过 |  |  | 未核对 |  |  |  |
-| 3028 | `direct-hosts.mjs:40` | function | collectDirectHosts 返回 — 返回 { domains: [...], cidrs: [...] } |  |  | 未核对 |  |  |  |
-| 3029 | `direct-hosts.mjs:46` | export | NODE_DIRECT_DOMAIN_TAG — 常量 obnode-direct |  |  | 未核对 |  |  |  |
-| 3030 | `direct-hosts.mjs:47` | export | NODE_DIRECT_IP_TAG — 常量 obnode-direct-ip |  |  | 未核对 |  |  |  |
-| 3031 | `direct-hosts.mjs:48` | export | isNodeDirectTag — 判断 tag 是否为两个节点直连规则集之一 |  |  | 未核对 |  |  |  |
-| 3032 | `direct-hosts.mjs:50` | default | NODE_DIRECT_PLACEHOLDER — 冻结占位：domain obnode-direct.invalid、cidr 192.0.2.255/32 |  |  | 未核对 |  |  |  |
-| 3033 | `direct-hosts.mjs:51` | export | nodeDirectFile — 规则集文件路径 ${rulesetDir}/${tag}.json |  |  | 未核对 |  |  |  |
-| 3034 | `direct-hosts.mjs:53` | export | nodeDirectRuleSets — 生成两条 local/source 规则集条目 |  |  | 未核对 |  |  |  |
-| 3035 | `direct-hosts.mjs:54` | field | rule_set 条目字段 — type local、tag、format source、path=nodeDirectFile(...) |  |  | 未核对 |  |  |  |
-| 3036 | `direct-hosts.mjs:56` | export | nodeDirectSources — 生成两份 source 规则集内容 |  |  | 未核对 |  |  |  |
-| 3037 | `direct-hosts.mjs:57` | default | domains 兜底 — 非数组时按空数组处理 |  |  | 未核对 |  |  |  |
-| 3038 | `direct-hosts.mjs:58` | default | cidrs 兜底 — 非数组时按空数组处理 |  |  | 未核对 |  |  |  |
-| 3039 | `direct-hosts.mjs:60` | field | NODE_DIRECT_DOMAIN_TAG source — version 3，无域名时 rules 为空数组 |  |  | 未核对 |  |  |  |
-| 3040 | `direct-hosts.mjs:61` | field | NODE_DIRECT_IP_TAG source — version 3，无地址时 rules 为空数组 |  |  | 未核对 |  |  |  |
+| 3006 | `direct-hosts.mjs:4` | import | cidrsOverlap — 从 ./cidr.mjs 导入 CIDR 重叠判断 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | directhosts 对照 | 读代码 |  |
+| 3007 | `direct-hosts.mjs:10` | export | SHARED_CDN_CIDRS — 导出 Object.freeze 的 Cloudflare 地址段数组 | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3008 | `direct-hosts.mjs:11` | constant | SHARED_CDN_CIDRS 内容 — 15 个 IPv4 段（173.245.48.0/20 … 131.0.72.0/22） | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3009 | `direct-hosts.mjs:14` | constant | SHARED_CDN_CIDRS IPv6 — 7 个 IPv6 段（2400:cb00::/32 … 2c0f:f248::/32） | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3010 | `direct-hosts.mjs:16` | export | isSharedCdnCidr — 判断 cidr 是否与任一共享 CDN 段重叠 | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3011 | `direct-hosts.mjs:17` | function | isIpv4 — 正则判断 IPv4 字面量 | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3012 | `direct-hosts.mjs:18` | function | isIpv6 — 含冒号且字符集为 IPv6 允许字符 | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3013 | `direct-hosts.mjs:20` | export | collectDirectHosts — 从节点与订阅收集直连域名与 CIDR | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3014 | `direct-hosts.mjs:21` | field | domains — Set 收集域名 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3015 | `direct-hosts.mjs:22` | field | cidrs — Set 收集 IP 段 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3016 | `direct-hosts.mjs:23` | function | add — 内部添加函数：规整 host 后分流到 cidrs/domains | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3017 | `direct-hosts.mjs:24` | branch | host 归一化 — trim + 小写 + 去掉首尾方括号 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3018 | `direct-hosts.mjs:25` | branch | 空值/localhost — 空串或 localhost 直接跳过 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3019 | `direct-hosts.mjs:26` | branch | IPv4 分支 — 加入 cidrs 并补 /32 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3020 | `direct-hosts.mjs:27` | branch | IPv6 分支 — 加入 cidrs 并补 /128 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3021 | `direct-hosts.mjs:28` | branch | 域名分支 — 仅接受 [a-z0-9.-]+ 且含点的域名 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3022 | `direct-hosts.mjs:30` | branch | 遍历 nodes — 对每个节点的 server 调用 add | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3023 | `direct-hosts.mjs:31` | branch | 遍历 subscriptions — 对每条订阅的地址调用 add | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3024 | `direct-hosts.mjs:33` | default | urls — 有 urls 数组则用，否则回退为 [url]（老记录只有 url） | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3025 | `direct-hosts.mjs:34` | branch | 遍历 urls — 逐条解析订阅地址 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3026 | `direct-hosts.mjs:36` | branch | 空 url — 非字符串或空串跳过 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3027 | `direct-hosts.mjs:37` | branch | URL 解析 — try 中取 new URL(url).hostname，非法 URL 静默跳过 | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3028 | `direct-hosts.mjs:40` | function | collectDirectHosts 返回 — 返回 { domains: [...], cidrs: [...] } | core/internal/directhosts/directhosts.go:40-140 | 节点/订阅直连收集；511 加 direct* 开关 | 一致（511增量） | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3029 | `direct-hosts.mjs:46` | export | NODE_DIRECT_DOMAIN_TAG — 常量 obnode-direct | core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48 | 两个 tag 与 isNodeDirectTag | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3030 | `direct-hosts.mjs:47` | export | NODE_DIRECT_IP_TAG — 常量 obnode-direct-ip | core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48 | 两个 tag 与 isNodeDirectTag | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3031 | `direct-hosts.mjs:48` | export | isNodeDirectTag — 判断 tag 是否为两个节点直连规则集之一 | core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48 | 两个 tag 与 isNodeDirectTag | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3032 | `direct-hosts.mjs:50` | default | NODE_DIRECT_PLACEHOLDER — 冻结占位：domain obnode-direct.invalid、cidr 192.0.2.255/32 | core/internal/directhosts/nodedirect.go:34-44 | 占位/文件/规则集条目 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3033 | `direct-hosts.mjs:51` | export | nodeDirectFile — 规则集文件路径 ${rulesetDir}/${tag}.json | core/internal/directhosts/nodedirect.go:34-44 | 占位/文件/规则集条目 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3034 | `direct-hosts.mjs:53` | export | nodeDirectRuleSets — 生成两条 local/source 规则集条目 | core/internal/directhosts/nodedirect.go:34-44 | 占位/文件/规则集条目 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3035 | `direct-hosts.mjs:54` | field | rule_set 条目字段 — type local、tag、format source、path=nodeDirectFile(...) | core/internal/directhosts/nodedirect.go:34-44 | 占位/文件/规则集条目 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3036 | `direct-hosts.mjs:56` | export | nodeDirectSources — 生成两份 source 规则集内容 | backend/internal/clientbuild/clientbuild.go:246-269 | 两份 source 规则集 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3037 | `direct-hosts.mjs:57` | default | domains 兜底 — 非数组时按空数组处理 | backend/internal/clientbuild/clientbuild.go:246-269 | 两份 source 规则集 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3038 | `direct-hosts.mjs:58` | default | cidrs 兜底 — 非数组时按空数组处理 | backend/internal/clientbuild/clientbuild.go:246-269 | 两份 source 规则集 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3039 | `direct-hosts.mjs:60` | field | NODE_DIRECT_DOMAIN_TAG source — version 3，无域名时 rules 为空数组 | backend/internal/clientbuild/clientbuild.go:246-269 | 两份 source 规则集 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
+| 3040 | `direct-hosts.mjs:61` | field | NODE_DIRECT_IP_TAG source — version 3，无地址时 rules 为空数组 | backend/internal/clientbuild/clientbuild.go:246-269 | 两份 source 规则集 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
 | 3041 | `dns-filter.test.mjs:1` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 3042 | `dns-filter.test.mjs:2` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 3043 | `dns-filter.test.mjs:3` | import | createHash — node:crypto，用于核对 contentKey |  |  | 未核对 |  |  |  |

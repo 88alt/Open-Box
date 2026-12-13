@@ -1,0 +1,36 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+direct-hosts.mjs	4	import	cidrsOverlap	一致（Go 移植）	Go 包导入	Go 编译期导入	directhosts 对照	读代码	
+direct-hosts.mjs	10	export	SHARED_CDN_CIDRS	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	11	constant	SHARED_CDN_CIDRS 内容	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	14	constant	SHARED_CDN_CIDRS IPv6	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	16	export	isSharedCdnCidr	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	17	function	isIpv4	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	18	function	isIpv6	一致	core/internal/directhosts/nodedirect.go:9-23	Cloudflare 22 段	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	20	export	collectDirectHosts	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	21	field	domains	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	22	field	cidrs	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	23	function	add	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	24	branch	host 归一化	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	25	branch	空值/localhost	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	26	branch	IPv4 分支	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	27	branch	IPv6 分支	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	28	branch	域名分支	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	30	branch	遍历 nodes	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	31	branch	遍历 subscriptions	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	33	default	urls	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	34	branch	遍历 urls	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	36	branch	空 url	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	37	branch	URL 解析	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	40	function	collectDirectHosts 返回	一致（511增量）	core/internal/directhosts/directhosts.go:40-140	节点/订阅直连收集；511 加 direct* 开关	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	46	export	NODE_DIRECT_DOMAIN_TAG	一致	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	两个 tag 与 isNodeDirectTag	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	47	export	NODE_DIRECT_IP_TAG	一致	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	两个 tag 与 isNodeDirectTag	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	48	export	isNodeDirectTag	一致	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	两个 tag 与 isNodeDirectTag	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	50	default	NODE_DIRECT_PLACEHOLDER	一致	core/internal/directhosts/nodedirect.go:34-44	占位/文件/规则集条目	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	51	export	nodeDirectFile	一致	core/internal/directhosts/nodedirect.go:34-44	占位/文件/规则集条目	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	53	export	nodeDirectRuleSets	一致	core/internal/directhosts/nodedirect.go:34-44	占位/文件/规则集条目	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	54	field	rule_set 条目字段	一致	core/internal/directhosts/nodedirect.go:34-44	占位/文件/规则集条目	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	56	export	nodeDirectSources	一致	backend/internal/clientbuild/clientbuild.go:246-269	两份 source 规则集	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	57	default	domains 兜底	一致	backend/internal/clientbuild/clientbuild.go:246-269	两份 source 规则集	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	58	default	cidrs 兜底	一致	backend/internal/clientbuild/clientbuild.go:246-269	两份 source 规则集	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	60	field	NODE_DIRECT_DOMAIN_TAG source	一致	backend/internal/clientbuild/clientbuild.go:246-269	两份 source 规则集	directhosts/clientbuild 对照 + 测试	行为测试	
+direct-hosts.mjs	61	field	NODE_DIRECT_IP_TAG source	一致	backend/internal/clientbuild/clientbuild.go:246-269	两份 source 规则集	directhosts/clientbuild 对照 + 测试	行为测试	

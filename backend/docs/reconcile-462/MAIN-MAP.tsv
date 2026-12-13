@@ -3004,41 +3004,41 @@ dictionaries.mjs	9	DE		未定位
 dictionaries.mjs	11	CN		未定位
 dictionaries.mjs	17	DEFAULT_FEATURE_KEYWORDS		未定位
 dictionaries.mjs	22	DEFAULT_EXCLUDE_KEYWORDS		未定位
-direct-hosts.mjs	4	cidrsOverlap		未定位
-direct-hosts.mjs	10	SHARED_CDN_CIDRS		未定位
-direct-hosts.mjs	11	SHARED_CDN_CIDRS 内容		未定位
-direct-hosts.mjs	14	SHARED_CDN_CIDRS IPv6		未定位
-direct-hosts.mjs	16	isSharedCdnCidr		未定位
-direct-hosts.mjs	17	isIpv4		未定位
-direct-hosts.mjs	18	isIpv6		未定位
-direct-hosts.mjs	20	collectDirectHosts		未定位
-direct-hosts.mjs	21	domains	backend/internal/singbox/rulefiles.go:528	已定位
-direct-hosts.mjs	22	cidrs	backend/internal/kernelgen/directhosts.go:35	已定位
-direct-hosts.mjs	23	add	backend/internal/dnsfilter/match.go:31	已定位
-direct-hosts.mjs	24	host 归一化	backend/internal/dnsrewrite/server.go:319	已定位
-direct-hosts.mjs	25	空值/localhost		未定位
-direct-hosts.mjs	26	IPv4 分支		未定位
-direct-hosts.mjs	27	IPv6 分支		未定位
-direct-hosts.mjs	28	域名分支		未定位
-direct-hosts.mjs	30	遍历 nodes		未定位
-direct-hosts.mjs	31	遍历 subscriptions		未定位
-direct-hosts.mjs	33	urls	backend/internal/egresscountry/egresscountry.go:94	已定位
-direct-hosts.mjs	34	遍历 urls		未定位
-direct-hosts.mjs	36	空 url		未定位
-direct-hosts.mjs	37	URL 解析		未定位
-direct-hosts.mjs	40	collectDirectHosts 返回		未定位
-direct-hosts.mjs	46	NODE_DIRECT_DOMAIN_TAG		未定位
-direct-hosts.mjs	47	NODE_DIRECT_IP_TAG		未定位
-direct-hosts.mjs	48	isNodeDirectTag		未定位
-direct-hosts.mjs	50	NODE_DIRECT_PLACEHOLDER		未定位
-direct-hosts.mjs	51	nodeDirectFile		未定位
-direct-hosts.mjs	53	nodeDirectRuleSets		未定位
-direct-hosts.mjs	54	rule_set 条目字段		未定位
-direct-hosts.mjs	56	nodeDirectSources		未定位
-direct-hosts.mjs	57	domains 兜底	backend/internal/singbox/rulefiles.go:528	已定位
-direct-hosts.mjs	58	cidrs 兜底	backend/internal/kernelgen/directhosts.go:35	已定位
-direct-hosts.mjs	60	NODE_DIRECT_DOMAIN_TAG source		未定位
-direct-hosts.mjs	61	NODE_DIRECT_IP_TAG source		未定位
+direct-hosts.mjs	4	cidrsOverlap	Go 包导入	一致（Go 移植）
+direct-hosts.mjs	10	SHARED_CDN_CIDRS	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	11	SHARED_CDN_CIDRS 内容	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	14	SHARED_CDN_CIDRS IPv6	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	16	isSharedCdnCidr	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	17	isIpv4	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	18	isIpv6	core/internal/directhosts/nodedirect.go:9-23	一致
+direct-hosts.mjs	20	collectDirectHosts	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	21	domains	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	22	cidrs	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	23	add	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	24	host 归一化	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	25	空值/localhost	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	26	IPv4 分支	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	27	IPv6 分支	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	28	域名分支	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	30	遍历 nodes	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	31	遍历 subscriptions	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	33	urls	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	34	遍历 urls	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	36	空 url	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	37	URL 解析	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	40	collectDirectHosts 返回	core/internal/directhosts/directhosts.go:40-140	一致（511增量）
+direct-hosts.mjs	46	NODE_DIRECT_DOMAIN_TAG	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	一致
+direct-hosts.mjs	47	NODE_DIRECT_IP_TAG	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	一致
+direct-hosts.mjs	48	isNodeDirectTag	core/internal/directhosts/nodedirect.go:27-31；backend/internal/clientbuild/clientbuild.go:48	一致
+direct-hosts.mjs	50	NODE_DIRECT_PLACEHOLDER	core/internal/directhosts/nodedirect.go:34-44	一致
+direct-hosts.mjs	51	nodeDirectFile	core/internal/directhosts/nodedirect.go:34-44	一致
+direct-hosts.mjs	53	nodeDirectRuleSets	core/internal/directhosts/nodedirect.go:34-44	一致
+direct-hosts.mjs	54	rule_set 条目字段	core/internal/directhosts/nodedirect.go:34-44	一致
+direct-hosts.mjs	56	nodeDirectSources	backend/internal/clientbuild/clientbuild.go:246-269	一致
+direct-hosts.mjs	57	domains 兜底	backend/internal/clientbuild/clientbuild.go:246-269	一致
+direct-hosts.mjs	58	cidrs 兜底	backend/internal/clientbuild/clientbuild.go:246-269	一致
+direct-hosts.mjs	60	NODE_DIRECT_DOMAIN_TAG source	backend/internal/clientbuild/clientbuild.go:246-269	一致
+direct-hosts.mjs	61	NODE_DIRECT_IP_TAG source	backend/internal/clientbuild/clientbuild.go:246-269	一致
 dns-filter.test.mjs	1	test		未定位
 dns-filter.test.mjs	2	assert		未定位
 dns-filter.test.mjs	3	createHash		未定位
