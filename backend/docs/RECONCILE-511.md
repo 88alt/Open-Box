@@ -141,7 +141,7 @@
 
 旧统计「未核对 0 / 16/16 一致」作废；以下是新全集，所有条目先按“待对照”计，不沿用抽样结论。
 
-- 462 文件清单：`backend/docs/reconcile-462/MANIFEST.md`，88/88 文件、14,811/14,811 行已读完，登记 5,358 条。
+- 462 文件清单：`backend/docs/reconcile-462/MANIFEST.md`，90/90 文件（88 `.mjs` + 2 fixtures）、14,811/14,811 行已读完，登记 5,358 条。
 - 462 逐行台账：`backend/docs/reconcile-462/LINE-LEDGER.tsv`，14,811 行，逐行 sha256。
 - 462 逐条登记：`backend/docs/RECONCILE-511-462.md`，5,358 行，当前全部“待对照”。
 - 511 静态全集：`backend/docs/RECONCILE-511-STATIC.md`，3,474 条（i18n 叶子键 2,527；路由 13；组件 46；API 路径 73；脚本文件 60；脚本步骤 755）。
@@ -152,7 +152,10 @@
 
 ## 2d 哈希对照（2026-12-13）
 
-- 511 vs main 同路径：2,080 条；**657 条哈希相同**，146 条不同，1,277 条单边存在（1,216 main-only + 61 511-only）。证据：`backend/docs/HASH-511.tsv`、`scripts/compare-hashes.py 511`。
+- 511 vs main 同路径：2,080 条；**657 条哈希相同**，146 条不同，1,277 条单边存在（1,216 main-only + 61 511-only）。
+- 146 条不同的 diff 分类：145 条实质差异、1 条二进制；暂无“仅空白/仅行尾/仓库地址替换”。
+- 单边：61 条 511-only 标缺失（含 `.DS_Store`、上游 issue 模板等），1,216 条 main-only 标多余；逐条见 `backend/docs/HASH-511-DIFF.tsv`。
+- 证据：`backend/docs/HASH-511.tsv`、`scripts/compare-hashes.py 511`、`scripts/classify-hash-diffs.py`。
 - 462 engine vs `.7` 只读副本：90/90 文件哈希相同（含 2 个 fixtures），差异 0。证据：`backend/docs/HASH-462.tsv`、`scripts/compare-hashes.py 462 <tree>`。
 - 哈希相同只对文件本身成立，不推断运行时 config/nft/ip rule/dnsmasq。
 - install.sh 下载检查：README 的 `liandu2024` raw 与 `gh-proxy.com` 镜像均 81,941 字节、`

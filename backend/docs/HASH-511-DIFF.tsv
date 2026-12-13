@@ -1,0 +1,1424 @@
+path	status	category	first_diff	ref_line	main_line
+"panel/.github/ISSUE_TEMPLATE/2-\347\274\272\351\231\267\346\212\245\345\221\212.yml"	511_only	缺失			
+"panel/.github/ISSUE_TEMPLATE/4-\345\212\237\350\203\275\350\257\267\346\261\202.yml"	511_only	缺失			
+.DS_Store	511_only	缺失			
+.claude/launch.json	511_only	缺失			
+.claude/settings.local.json	511_only	缺失			
+.gitattributes	different	实质差异	1	* text=auto	# 不用 text=auto:它在 Windows 上会把检出的文件转成 CRLF,
+.github/workflows/backend.yml	main_only	多余			
+.github/workflows/release-backend.yml	main_only	多余			
+.github/workflows/release.yml	511_only	缺失			
+.upstream-synced	different	实质差异	1	v0.1.511	v0.1.500
+.workbuddy/memory/2026-12-07.md	main_only	多余			
+.workbuddy/memory/2026-12-08.md	main_only	多余			
+.workbuddy/memory/2026-12-10.md	main_only	多余			
+.workbuddy/memory/2026-12-11.md	main_only	多余			
+backend/.gitignore	main_only	多余			
+backend/HANDOFF.md	main_only	多余			
+backend/README.md	main_only	多余			
+backend/STATUS.md	main_only	多余			
+backend/cmd/openbox-backend/componentupdate.go	main_only	多余			
+backend/cmd/openbox-backend/componentupdate_test.go	main_only	多余			
+backend/cmd/openbox-backend/corewatch_adapter.go	main_only	多余			
+backend/cmd/openbox-backend/factoryreset_test.go	main_only	多余			
+backend/cmd/openbox-backend/helpers_lan.go	main_only	多余			
+backend/cmd/openbox-backend/main.go	main_only	多余			
+backend/cmd/openbox-backend/main_test.go	main_only	多余			
+backend/cmd/openbox-backend/serve_args_test.go	main_only	多余			
+backend/docs/ALIGNMENT.md	main_only	多余			
+backend/docs/CHECKLIST-511.md	main_only	多余			
+backend/docs/COMPARE-511.tsv	main_only	多余			
+backend/docs/DESIGN.md	main_only	多余			
+backend/docs/ENDPOINTS.md	main_only	多余			
+backend/docs/RECONCILE-511-462.md	main_only	多余			
+backend/docs/RECONCILE-511-STATIC.md	main_only	多余			
+backend/docs/RECONCILE-511.md	main_only	多余			
+backend/docs/UPSTREAM-DIFF.md	main_only	多余			
+backend/docs/reconcile-462/LINE-LEDGER.tsv	main_only	多余			
+backend/docs/reconcile-462/MAIN-MAP.tsv	main_only	多余			
+backend/docs/reconcile-462/MANIFEST.md	main_only	多余			
+backend/docs/reconcile-462/batch1/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch1/anytls.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/chain-proxy.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/chain-proxy.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/config.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/dns-filter.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/dns-rewrite.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/dns-upstream.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/dns.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/node-dns.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/routing-model.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/routing.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/rule-list.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/rule-owner.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/ruleset-tags.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch1/tun-options.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch2/check-config.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/cidr.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/cidr.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/clash.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/clash.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/client-build.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/client-config.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/client-routes.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/client-routes.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/codec.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/codec.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/config.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/countries.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/countries.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch2/dictionaries.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch3/direct-hosts.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/dns-filter.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/dns-names.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/dns-rewrite.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/dns-upstream.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/dns.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/duration.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/emit-endpoint.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/emit-endpoint.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/emit-outbound.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/emit-outbound.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/emit-transport.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/failover-core.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/flip.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch3/flip.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch4/groups.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/groups.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/hot-swap.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/icon-index.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/icon-index.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/mrs.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/mrs.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/name-guard.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/name-guard.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-dns.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-fields.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-fields.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-model.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-model.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch4/node-pool.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch5/rename.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/rename.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/routing-model.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/routing.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/rule-list.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/rule-owner.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/server-info.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/server-info.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/servers.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/servers.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/share-regions.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/share-regions.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/sharelink.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/sharelink.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch5/singbox-in.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/COVERAGE.json	main_only	多余			
+backend/docs/reconcile-462/batch6/singbox-in.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-fetch.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-schedule.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-share-names.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-share-names.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-userinfo.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription-userinfo.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/subscription.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/test-url.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/test-url.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/user-groups.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/batch6/user-groups.test.mjs.jsonl	main_only	多余			
+backend/docs/reconcile-462/compare/config.mjs.tsv	main_only	多余			
+backend/docs/reconcile-462/compare/node-dns.mjs.tsv	main_only	多余			
+backend/docs/reconcile-511/DIST-API.tsv	main_only	多余			
+backend/docs/reconcile-511/DIST-COMPONENTS.tsv	main_only	多余			
+backend/docs/reconcile-511/DIST-ROUTES.tsv	main_only	多余			
+backend/docs/reconcile-511/I18N-KEYS.tsv	main_only	多余			
+backend/docs/reconcile-511/I18N-VERIFY.txt	main_only	多余			
+backend/docs/reconcile-511/SCRIPT-STEPS.tsv	main_only	多余			
+backend/docs/reconcile-511/SCRIPTS.tsv	main_only	多余			
+backend/docs/reconcile-511/SUMMARY.md	main_only	多余			
+backend/go.mod	main_only	多余			
+backend/go.sum	main_only	多余			
+backend/internal/api/activation/activation.go	main_only	多余			
+backend/internal/api/activation/activation_test.go	main_only	多余			
+backend/internal/api/auth/auth.go	main_only	多余			
+backend/internal/api/auth/auth_test.go	main_only	多余			
+backend/internal/api/backup/backup.go	main_only	多余			
+backend/internal/api/backup/backup_test.go	main_only	多余			
+backend/internal/api/bandwidth/bandwidth.go	main_only	多余			
+backend/internal/api/clientapp/clientapp.go	main_only	多余			
+backend/internal/api/clientapp/clientapp_test.go	main_only	多余			
+backend/internal/api/clientapp/public_e2e_test.go	main_only	多余			
+backend/internal/api/clientapp/rotate_e2e_test.go	main_only	多余			
+backend/internal/api/clientapp/share_test.go	main_only	多余			
+backend/internal/api/clientapp/subresources_test.go	main_only	多余			
+backend/internal/api/clients/clients.go	main_only	多余			
+backend/internal/api/clients/clients_merge_test.go	main_only	多余			
+backend/internal/api/clients/clients_test.go	main_only	多余			
+backend/internal/api/configpreview/configpreview.go	main_only	多余			
+backend/internal/api/configpreview/configpreview_test.go	main_only	多余			
+backend/internal/api/contentfilter/contentfilter.go	main_only	多余			
+backend/internal/api/contentfilter/contentfilter_test.go	main_only	多余			
+backend/internal/api/controller/controller.go	main_only	多余			
+backend/internal/api/controller/controller_test.go	main_only	多余			
+backend/internal/api/deploy/deploy.go	main_only	多余			
+backend/internal/api/deploy/deploy_test.go	main_only	多余			
+backend/internal/api/diagnostics/diagnostics.go	main_only	多余			
+backend/internal/api/diagnostics/diagnostics_test.go	main_only	多余			
+backend/internal/api/dns/dns.go	main_only	多余			
+backend/internal/api/dns/dns_test.go	main_only	多余			
+backend/internal/api/dnsfilter/apply_test.go	main_only	多余			
+backend/internal/api/dnsfilter/dnsfilter.go	main_only	多余			
+backend/internal/api/dnsfilter/dnsfilter_test.go	main_only	多余			
+backend/internal/api/dnsfilter/preview_test.go	main_only	多余			
+backend/internal/api/dnsfilter/real_profile_test.go	main_only	多余			
+backend/internal/api/dnsfilter/records_test.go	main_only	多余			
+backend/internal/api/factoryreset/factoryreset.go	main_only	多余			
+backend/internal/api/factoryreset/factoryreset_test.go	main_only	多余			
+backend/internal/api/failover/failover.go	main_only	多余			
+backend/internal/api/failover/failover_manager_test.go	main_only	多余			
+backend/internal/api/failover/failover_test.go	main_only	多余			
+backend/internal/api/groups/groups.go	main_only	多余			
+backend/internal/api/groups/groups_test.go	main_only	多余			
+backend/internal/api/icons/icons.go	main_only	多余			
+backend/internal/api/icons/icons_test.go	main_only	多余			
+backend/internal/api/kernel/kernel.go	main_only	多余			
+backend/internal/api/kernel/kernel_test.go	main_only	多余			
+backend/internal/api/latency/latency.go	main_only	多余			
+backend/internal/api/latency/latency_test.go	main_only	多余			
+backend/internal/api/latency/netcoffee_fixture_test.go	main_only	多余			
+backend/internal/api/latency/queue.go	main_only	多余			
+backend/internal/api/latency/queue_test.go	main_only	多余			
+backend/internal/api/latency/record_test.go	main_only	多余			
+backend/internal/api/latency/testdata/netcoffee-lookup.json	main_only	多余			
+backend/internal/api/latency/testdata/trace-ip.net.coffee.txt	main_only	多余			
+backend/internal/api/latencyhistory/latencyhistory.go	main_only	多余			
+backend/internal/api/latencyhistory/latencyhistory_test.go	main_only	多余			
+backend/internal/api/nodeinfo/nodeinfo.go	main_only	多余			
+backend/internal/api/nodeinfo/nodeinfo_test.go	main_only	多余			
+backend/internal/api/nodequality/nodequality.go	main_only	多余			
+backend/internal/api/nodequality/nodequality_test.go	main_only	多余			
+backend/internal/api/penetration/penetration.go	main_only	多余			
+backend/internal/api/penetration/penetration_test.go	main_only	多余			
+backend/internal/api/policies/policies.go	main_only	多余			
+backend/internal/api/policies/policies_test.go	main_only	多余			
+backend/internal/api/profile/profile.go	main_only	多余			
+backend/internal/api/profile/profile_test.go	main_only	多余			
+backend/internal/api/rollback/rollback.go	main_only	多余			
+backend/internal/api/rollback/rollback_test.go	main_only	多余			
+backend/internal/api/routetest/routetest.go	main_only	多余			
+backend/internal/api/routetest/routetest_test.go	main_only	多余			
+backend/internal/api/rulesets/entries_test.go	main_only	多余			
+backend/internal/api/rulesets/rulesets.go	main_only	多余			
+backend/internal/api/rulesets/rulesets_test.go	main_only	多余			
+backend/internal/api/servers/servers.go	main_only	多余			
+backend/internal/api/servers/servers_test.go	main_only	多余			
+backend/internal/api/service/service.go	main_only	多余			
+backend/internal/api/service/service_deploy_test.go	main_only	多余			
+backend/internal/api/service/service_dns_test.go	main_only	多余			
+backend/internal/api/service/service_test.go	main_only	多余			
+backend/internal/api/sitelatency/sitelatency.go	main_only	多余			
+backend/internal/api/sitelatency/sitelatency_test.go	main_only	多余			
+backend/internal/api/storage/panel.go	main_only	多余			
+backend/internal/api/storage/panel_test.go	main_only	多余			
+backend/internal/api/storage/settings_rows.go	main_only	多余			
+backend/internal/api/storage/storage.go	main_only	多余			
+backend/internal/api/storage/storage_test.go	main_only	多余			
+backend/internal/api/subpublic/subpublic.go	main_only	多余			
+backend/internal/api/subscriptions/nodeshare.go	main_only	多余			
+backend/internal/api/subscriptions/stream.go	main_only	多余			
+backend/internal/api/subscriptions/stream_test.go	main_only	多余			
+backend/internal/api/subscriptions/subscriptions.go	main_only	多余			
+backend/internal/api/subscriptions/subscriptions_test.go	main_only	多余			
+backend/internal/api/subscriptions/updates_test.go	main_only	多余			
+backend/internal/api/subshares/subshares.go	main_only	多余			
+backend/internal/api/subshares/subshares_test.go	main_only	多余			
+backend/internal/api/sysres/sysres.go	main_only	多余			
+backend/internal/api/sysres/sysres_test.go	main_only	多余			
+backend/internal/api/targetrouting/targetrouting.go	main_only	多余			
+backend/internal/api/targetrouting/targetrouting_test.go	main_only	多余			
+backend/internal/api/terminaltest/entry.go	main_only	多余			
+backend/internal/api/terminaltest/entry_test.go	main_only	多余			
+backend/internal/api/terminaltest/firstlayer.go	main_only	多余			
+backend/internal/api/terminaltest/firstlayer_test.go	main_only	多余			
+backend/internal/api/terminaltest/kerneldns_test.go	main_only	多余			
+backend/internal/api/terminaltest/nft.go	main_only	多余			
+backend/internal/api/terminaltest/terminaltest.go	main_only	多余			
+backend/internal/api/terminaltest/terminaltest_test.go	main_only	多余			
+backend/internal/api/timezone/timezone.go	main_only	多余			
+backend/internal/api/timezone/timezone_test.go	main_only	多余			
+backend/internal/api/traffic/self_test.go	main_only	多余			
+backend/internal/api/traffic/traffic.go	main_only	多余			
+backend/internal/api/traffic/traffic_test.go	main_only	多余			
+backend/internal/api/update/update.go	main_only	多余			
+backend/internal/api/update/update_test.go	main_only	多余			
+backend/internal/auth/auth.go	main_only	多余			
+backend/internal/auth/auth_test.go	main_only	多余			
+backend/internal/auth/limiter.go	main_only	多余			
+backend/internal/auth/panelpassword.go	main_only	多余			
+backend/internal/auth/panelpassword_test.go	main_only	多余			
+backend/internal/auth/reset_test.go	main_only	多余			
+backend/internal/backup/backup.go	main_only	多余			
+backend/internal/backup/backup_test.go	main_only	多余			
+backend/internal/backup/import.go	main_only	多余			
+backend/internal/backup/import_test.go	main_only	多余			
+backend/internal/backup/roundtrip_test.go	main_only	多余			
+backend/internal/bandwidth/basis.go	main_only	多余			
+backend/internal/bandwidth/basis_test.go	main_only	多余			
+backend/internal/bandwidth/cooldown.go	main_only	多余			
+backend/internal/bandwidth/cooldown_test.go	main_only	多余			
+backend/internal/bandwidth/endpoint_test.go	main_only	多余			
+backend/internal/bandwidth/measure.go	main_only	多余			
+backend/internal/bandwidth/persist.go	main_only	多余			
+backend/internal/bandwidth/priority_test.go	main_only	多余			
+backend/internal/bandwidth/service.go	main_only	多余			
+backend/internal/bandwidth/service_test.go	main_only	多余			
+backend/internal/bandwidth/settings.go	main_only	多余			
+backend/internal/bandwidth/worker.go	main_only	多余			
+backend/internal/cleanup/cleanup.go	main_only	多余			
+backend/internal/cleanup/cleanup_test.go	main_only	多余			
+backend/internal/clientapp/app_public.go	main_only	多余			
+backend/internal/clientapp/app_public_test.go	main_only	多余			
+backend/internal/clientapp/clientapp.go	main_only	多余			
+backend/internal/clientapp/clientapp_test.go	main_only	多余			
+backend/internal/clientapp/clientconfig.go	main_only	多余			
+backend/internal/clientapp/clientconfig_test.go	main_only	多余			
+backend/internal/clientapp/clientfile.go	main_only	多余			
+backend/internal/clientapp/clientfile_test.go	main_only	多余			
+backend/internal/clientapp/contentfilter_sync_test.go	main_only	多余			
+backend/internal/clientapp/devices.go	main_only	多余			
+backend/internal/clientapp/devices_test.go	main_only	多余			
+backend/internal/clientapp/egress.go	main_only	多余			
+backend/internal/clientapp/egress_test.go	main_only	多余			
+backend/internal/clientapp/icons.go	main_only	多余			
+backend/internal/clientapp/icons_test.go	main_only	多余			
+backend/internal/clientapp/regions.go	main_only	多余			
+backend/internal/clientapp/regions_check.go	main_only	多余			
+backend/internal/clientapp/regions_check_test.go	main_only	多余			
+backend/internal/clientapp/regions_dns.go	main_only	多余			
+backend/internal/clientapp/resources/icons.json.gz	main_only	多余			
+backend/internal/clientapp/seal.go	main_only	多余			
+backend/internal/clientapp/share-regions-default.json	main_only	多余			
+backend/internal/clientapp/sharecodes.go	main_only	多余			
+backend/internal/clientapp/sharecodes_test.go	main_only	多余			
+backend/internal/clientapp/sharepair.go	main_only	多余			
+backend/internal/clientapp/sharepair_test.go	main_only	多余			
+backend/internal/clientapp/sharerotate.go	main_only	多余			
+backend/internal/clientapp/sharerotate_test.go	main_only	多余			
+backend/internal/clientapp/subresources.go	main_only	多余			
+backend/internal/clientapp/subresources_test.go	main_only	多余			
+backend/internal/clientapp/sync.go	main_only	多余			
+backend/internal/clientapp/sync_test.go	main_only	多余			
+backend/internal/clientapp/test_sites_default.json	main_only	多余			
+backend/internal/clientapp/testsites.go	main_only	多余			
+backend/internal/clientapp/testsites_test.go	main_only	多余			
+backend/internal/clientapp/token_cf_test.go	main_only	多余			
+backend/internal/clientbuild/build.go	main_only	多余			
+backend/internal/clientbuild/clientbuild.go	main_only	多余			
+backend/internal/clientbuild/clientbuild_test.go	main_only	多余			
+backend/internal/conntrack/conntrack.go	main_only	多余			
+backend/internal/conntrack/conntrack_test.go	main_only	多余			
+backend/internal/conntrack/dns.go	main_only	多余			
+backend/internal/contentfilter/analyze.go	main_only	多余			
+backend/internal/contentfilter/analyze_test.go	main_only	多余			
+backend/internal/contentfilter/defaults.go	main_only	多余			
+backend/internal/contentfilter/defaults.json	main_only	多余			
+backend/internal/contentfilter/document.go	main_only	多余			
+backend/internal/contentfilter/document_test.go	main_only	多余			
+backend/internal/contentfilter/hostnames.go	main_only	多余			
+backend/internal/contentfilter/official509_test.go	main_only	多余			
+backend/internal/contentfilter/officialformat_test.go	main_only	多余			
+backend/internal/contentfilter/parse.go	main_only	多余			
+backend/internal/contentfilter/parse_test.go	main_only	多余			
+backend/internal/contentfilter/rules.go	main_only	多余			
+backend/internal/contentfilter/rules_loon.go	main_only	多余			
+backend/internal/contentfilter/rules_loon_test.go	main_only	多余			
+backend/internal/contentfilter/rules_qx.go	main_only	多余			
+backend/internal/contentfilter/rules_qx_test.go	main_only	多余			
+backend/internal/contentfilter/rules_stash.go	main_only	多余			
+backend/internal/contentfilter/rules_stash_test.go	main_only	多余			
+backend/internal/contentfilter/rules_test.go	main_only	多余			
+backend/internal/contentfilter/service.go	main_only	多余			
+backend/internal/contentfilter/service_test.go	main_only	多余			
+backend/internal/contentfilter/snapshot.go	main_only	多余			
+backend/internal/contentfilter/snapshot_test.go	main_only	多余			
+backend/internal/contentfilter/sourcefetch.go	main_only	多余			
+backend/internal/contentfilter/sourcefetch_test.go	main_only	多余			
+backend/internal/contentfilter/store_row.go	main_only	多余			
+backend/internal/contentfilter/structured.go	main_only	多余			
+backend/internal/contentfilter/testdata/content-filter-509.json	main_only	多余			
+backend/internal/controllerproxy/controllerproxy.go	main_only	多余			
+backend/internal/controllerproxy/controllerproxy_test.go	main_only	多余			
+backend/internal/controllerproxy/realkernel_test.go	main_only	多余			
+backend/internal/core/client.go	main_only	多余			
+backend/internal/core/client_test.go	main_only	多余			
+backend/internal/core/exec_test.go	main_only	多余			
+backend/internal/corewatch/corewatch.go	main_only	多余			
+backend/internal/corewatch/corewatch_test.go	main_only	多余			
+backend/internal/deploycancel/cancel.go	main_only	多余			
+backend/internal/deployflow/deployflow.go	main_only	多余			
+backend/internal/deployflow/deployflow_test.go	main_only	多余			
+backend/internal/deploykernel/deploykernel.go	main_only	多余			
+backend/internal/deploykernel/deploykernel_test.go	main_only	多余			
+backend/internal/deploystate/deploystate.go	main_only	多余			
+backend/internal/deploystate/deploystate_test.go	main_only	多余			
+backend/internal/diagnostics/diagnostics.go	main_only	多余			
+backend/internal/diagnostics/diagnostics_test.go	main_only	多余			
+backend/internal/diagnostics/redact.go	main_only	多余			
+backend/internal/diagnostics/redact_test.go	main_only	多余			
+backend/internal/diagnostics/upstream.go	main_only	多余			
+backend/internal/diagnostics/upstream_test.go	main_only	多余			
+backend/internal/dnscache/dnscache.go	main_only	多余			
+backend/internal/dnscache/dnscache_test.go	main_only	多余			
+backend/internal/dnsdecide/decide.go	main_only	多余			
+backend/internal/dnsdecide/decide_test.go	main_only	多余			
+backend/internal/dnsdecide/inline.go	main_only	多余			
+backend/internal/dnsdecide/inline_test.go	main_only	多余			
+backend/internal/dnsdecide/sets.go	main_only	多余			
+backend/internal/dnsdecide/sets_ip_test.go	main_only	多余			
+backend/internal/dnsdecide/sets_test.go	main_only	多余			
+backend/internal/dnsfilter/artifact.go	main_only	多余			
+backend/internal/dnsfilter/artifact_test.go	main_only	多余			
+backend/internal/dnsfilter/match.go	main_only	多余			
+backend/internal/dnsfilter/match_test.go	main_only	多余			
+backend/internal/dnsfilter/parse.go	main_only	多余			
+backend/internal/dnsfilter/parse_test.go	main_only	多余			
+backend/internal/dnsfilter/preview.go	main_only	多余			
+backend/internal/dnsfilter/preview_test.go	main_only	多余			
+backend/internal/dnsfilter/service.go	main_only	多余			
+backend/internal/dnsfilter/service_test.go	main_only	多余			
+backend/internal/dnsfilter/settings.go	main_only	多余			
+backend/internal/dnsfilter/settings_test.go	main_only	多余			
+backend/internal/dnsforward/dnsforward.go	main_only	多余			
+backend/internal/dnsforward/dnsforward_test.go	main_only	多余			
+backend/internal/dnsplan/dnsplan_test.go	main_only	多余			
+backend/internal/dnsplan/plan.go	main_only	多余			
+backend/internal/dnsplan/regex.go	main_only	多余			
+backend/internal/dnsqlog/log.go	main_only	多余			
+backend/internal/dnsqlog/log_test.go	main_only	多余			
+backend/internal/dnsqlog/parse.go	main_only	多余			
+backend/internal/dnsqlog/parse_test.go	main_only	多余			
+backend/internal/dnsqlog/reset_test.go	main_only	多余			
+backend/internal/dnsqlog/tail.go	main_only	多余			
+backend/internal/dnsqlog/tail_test.go	main_only	多余			
+backend/internal/dnsqlog/trim_test.go	main_only	多余			
+backend/internal/dnsrewrite/rules.go	main_only	多余			
+backend/internal/dnsrewrite/rules_test.go	main_only	多余			
+backend/internal/dnsrewrite/server.go	main_only	多余			
+backend/internal/dnsrewrite/server_test.go	main_only	多余			
+backend/internal/dnssync/dnssync.go	main_only	多余			
+backend/internal/dnssync/dnssync_test.go	main_only	多余			
+backend/internal/dnstest/dnstest.go	main_only	多余			
+backend/internal/dnstest/dnstest_test.go	main_only	多余			
+backend/internal/egresscountry/egresscountry.go	main_only	多余			
+backend/internal/egresscountry/egresscountry_test.go	main_only	多余			
+backend/internal/egresscountry/mark_linux.go	main_only	多余			
+backend/internal/egresscountry/mark_other.go	main_only	多余			
+backend/internal/entrybypass/ranges.go	main_only	多余			
+backend/internal/entrybypass/resolve.go	main_only	多余			
+backend/internal/entrybypass/resolve_test.go	main_only	多余			
+backend/internal/entrybypass/shape.go	main_only	多余			
+backend/internal/factoryreset/factoryreset.go	main_only	多余			
+backend/internal/factoryreset/factoryreset_test.go	main_only	多余			
+backend/internal/failover/assess.go	main_only	多余			
+backend/internal/failover/failover_test.go	main_only	多余			
+backend/internal/failover/kernel.go	main_only	多余			
+backend/internal/failover/kernel_test.go	main_only	多余			
+backend/internal/failover/key.go	main_only	多余			
+backend/internal/failover/manager.go	main_only	多余			
+backend/internal/failover/manager_test.go	main_only	多余			
+backend/internal/failover/plan.go	main_only	多余			
+backend/internal/failover/realplan_test.go	main_only	多余			
+backend/internal/failover/status.go	main_only	多余			
+backend/internal/failover/status_runtime_test.go	main_only	多余			
+backend/internal/fakeipfilter/fakeipfilter.go	main_only	多余			
+backend/internal/fakeipfilter/fakeipfilter_test.go	main_only	多余			
+backend/internal/geodata/geodata.go	main_only	多余			
+backend/internal/geodata/geodata_test.go	main_only	多余			
+backend/internal/hotapply/hotapply.go	main_only	多余			
+backend/internal/hotapply/hotapply_test.go	main_only	多余			
+backend/internal/hotapply/mihomo.go	main_only	多余			
+backend/internal/hotapply/pending.go	main_only	多余			
+backend/internal/hotapply/singbox.go	main_only	多余			
+backend/internal/hotswap/hotswap.go	main_only	多余			
+backend/internal/hotswap/hotswap_test.go	main_only	多余			
+backend/internal/httpx/httpx.go	main_only	多余			
+backend/internal/httpx/httpx_test.go	main_only	多余			
+backend/internal/kernelctl/kernelctl.go	main_only	多余			
+backend/internal/kernelctl/kernelctl_test.go	main_only	多余			
+backend/internal/kerneldns/kerneldns.go	main_only	多余			
+backend/internal/kerneldns/kerneldns_test.go	main_only	多余			
+backend/internal/kerneldns/mihomo.go	main_only	多余			
+backend/internal/kerneldns/mihomo_test.go	main_only	多余			
+backend/internal/kerneldns/real_test.go	main_only	多余			
+backend/internal/kernelgen/deployed_test.go	main_only	多余			
+backend/internal/kernelgen/directhosts.go	main_only	多余			
+backend/internal/kernelgen/directhosts_test.go	main_only	多余			
+backend/internal/kernelgen/kernelgen.go	main_only	多余			
+backend/internal/kernelgen/kernelgen_test.go	main_only	多余			
+backend/internal/kernelgen/mihomobuilder.go	main_only	多余			
+backend/internal/kernelgen/singboxfirstlayer.go	main_only	多余			
+backend/internal/kernelgen/singboxfirstlayer_test.go	main_only	多余			
+backend/internal/kernelswitch/preflight.go	main_only	多余			
+backend/internal/kernelswitch/preflight_test.go	main_only	多余			
+backend/internal/kernelswitch/switch.go	main_only	多余			
+backend/internal/kernelswitch/switch_test.go	main_only	多余			
+backend/internal/kernelwatch/kernelwatch.go	main_only	多余			
+backend/internal/kernelwatch/kernelwatch_test.go	main_only	多余			
+backend/internal/latencyhistory/collect.go	main_only	多余			
+backend/internal/latencyhistory/collect_test.go	main_only	多余			
+backend/internal/latencyhistory/latencyhistory.go	main_only	多余			
+backend/internal/latencyhistory/latencyhistory_test.go	main_only	多余			
+backend/internal/mihomo/buildconfig.go	main_only	多余			
+backend/internal/mihomo/buildconfig_test.go	main_only	多余			
+backend/internal/mihomo/cidr.go	main_only	多余			
+backend/internal/mihomo/cidr_test.go	main_only	多余			
+backend/internal/mihomo/clientroutes.go	main_only	多余			
+backend/internal/mihomo/compile.go	main_only	多余			
+backend/internal/mihomo/compile_test.go	main_only	多余			
+backend/internal/mihomo/controller.go	main_only	多余			
+backend/internal/mihomo/controller_test.go	main_only	多余			
+backend/internal/mihomo/deploy.go	main_only	多余			
+backend/internal/mihomo/deploy_test.go	main_only	多余			
+backend/internal/mihomo/deploycancel_test.go	main_only	多余			
+backend/internal/mihomo/deployed.go	main_only	多余			
+backend/internal/mihomo/deployed_test.go	main_only	多余			
+backend/internal/mihomo/deployer.go	main_only	多余			
+backend/internal/mihomo/deployer_test.go	main_only	多余			
+backend/internal/mihomo/deploywatch.go	main_only	多余			
+backend/internal/mihomo/directip.go	main_only	多余			
+backend/internal/mihomo/directip_test.go	main_only	多余			
+backend/internal/mihomo/dnsconfig.go	main_only	多余			
+backend/internal/mihomo/dnsconfig_test.go	main_only	多余			
+backend/internal/mihomo/dnsshape.go	main_only	多余			
+backend/internal/mihomo/dnsurl.go	main_only	多余			
+backend/internal/mihomo/domainupstreams.go	main_only	多余			
+backend/internal/mihomo/domainupstreams_test.go	main_only	多余			
+backend/internal/mihomo/entrybypass.go	main_only	多余			
+backend/internal/mihomo/entrybypass_test.go	main_only	多余			
+backend/internal/mihomo/entrydirect.go	main_only	多余			
+backend/internal/mihomo/entrydirect_test.go	main_only	多余			
+backend/internal/mihomo/entrylists.go	main_only	多余			
+backend/internal/mihomo/entrynft.go	main_only	多余			
+backend/internal/mihomo/entrynft_test.go	main_only	多余			
+backend/internal/mihomo/entrynftprofile.go	main_only	多余			
+backend/internal/mihomo/entrynftprofile_test.go	main_only	多余			
+backend/internal/mihomo/fakeipfilter.go	main_only	多余			
+backend/internal/mihomo/fakeipfilter_test.go	main_only	多余			
+backend/internal/mihomo/flipsets_test.go	main_only	多余			
+backend/internal/mihomo/inputs.go	main_only	多余			
+backend/internal/mihomo/mihomo_test.go	main_only	多余			
+backend/internal/mihomo/mrs.go	main_only	多余			
+backend/internal/mihomo/ordered.go	main_only	多余			
+backend/internal/mihomo/ports.go	main_only	多余			
+backend/internal/mihomo/provider.go	main_only	多余			
+backend/internal/mihomo/provider_test.go	main_only	多余			
+backend/internal/mihomo/proxyhosts_test.go	main_only	多余			
+backend/internal/mihomo/routeplan.go	main_only	多余			
+backend/internal/mihomo/routeplan_test.go	main_only	多余			
+backend/internal/mihomo/routeshape.go	main_only	多余			
+backend/internal/mihomo/routeshape_test.go	main_only	多余			
+backend/internal/mihomo/rulesets.go	main_only	多余			
+backend/internal/mihomo/rulesets_test.go	main_only	多余			
+backend/internal/mihomo/selections.go	main_only	多余			
+backend/internal/mihomo/selections_rename_test.go	main_only	多余			
+backend/internal/mihomo/selections_test.go	main_only	多余			
+backend/internal/mihomo/shape.go	main_only	多余			
+backend/internal/mihomo/shape_test.go	main_only	多余			
+backend/internal/mihomo/stablejson.go	main_only	多余			
+backend/internal/mihomo/testdata/directip_upstream.json	main_only	多余			
+backend/internal/mihomo/testdata/entrybypass_upstream.json	main_only	多余			
+backend/internal/mihomo/testdata/entrynft_upstream.json	main_only	多余			
+backend/internal/mihomo/testdata/routeplan_upstream.json	main_only	多余			
+backend/internal/mihomo/validate.go	main_only	多余			
+backend/internal/mihomo/validate_test.go	main_only	多余			
+backend/internal/mihomo/yaml.go	main_only	多余			
+backend/internal/mihomo/yamlparse.go	main_only	多余			
+backend/internal/mihomo/yamlparse_test.go	main_only	多余			
+backend/internal/nodeexit/exit.go	main_only	多余			
+backend/internal/nodeexit/exit_test.go	main_only	多余			
+backend/internal/nodeexit/netcoffee.go	main_only	多余			
+backend/internal/nodeexit/via.go	main_only	多余			
+backend/internal/nodegroups/adapter.go	main_only	多余			
+backend/internal/nodegroups/loadbalance_test.go	main_only	多余			
+backend/internal/nodegroups/onrenamed_test.go	main_only	多余			
+backend/internal/nodegroups/restore_test.go	main_only	多余			
+backend/internal/nodegroups/service.go	main_only	多余			
+backend/internal/nodeinfo/entry.go	main_only	多余			
+backend/internal/nodeinfo/entry_test.go	main_only	多余			
+backend/internal/nodeinfo/nodeinfo.go	main_only	多余			
+backend/internal/nodeinfo/nodeinfo_test.go	main_only	多余			
+backend/internal/nodeport/nodeport.go	main_only	多余			
+backend/internal/nodeport/nodeport_test.go	main_only	多余			
+backend/internal/nodequality/hours.go	main_only	多余			
+backend/internal/nodequality/nodequality.go	main_only	多余			
+backend/internal/nodequality/nodequality_test.go	main_only	多余			
+backend/internal/nodequality/query.go	main_only	多余			
+backend/internal/nodequality/query_cache.go	main_only	多余			
+backend/internal/nodequality/query_cache_test.go	main_only	多余			
+backend/internal/nodequality/score.go	main_only	多余			
+backend/internal/nodequality/scorehistory_test.go	main_only	多余			
+backend/internal/nodesharing/sharing.go	main_only	多余			
+backend/internal/nodesharing/sharing_test.go	main_only	多余			
+backend/internal/nodeunlock/unlock.go	main_only	多余			
+backend/internal/nodeunlock/unlock_test.go	main_only	多余			
+backend/internal/nodeunlock/via.go	main_only	多余			
+backend/internal/nsprobe/exec.go	main_only	多余			
+backend/internal/nsprobe/nsprobe.go	main_only	多余			
+backend/internal/nsprobe/nsprobe_test.go	main_only	多余			
+backend/internal/panelseed/defaults/background-image.txt	main_only	多余			
+backend/internal/panelseed/defaults/storage-defaults.json	main_only	多余			
+backend/internal/panelseed/seed.go	main_only	多余			
+backend/internal/panelseed/seed_test.go	main_only	多余			
+backend/internal/penetration/entrymode.go	main_only	多余			
+backend/internal/penetration/entrymode_test.go	main_only	多余			
+backend/internal/penetration/firstlayer.go	main_only	多余			
+backend/internal/penetration/firstlayer_test.go	main_only	多余			
+backend/internal/penetration/mihomo_route_test.go	main_only	多余			
+backend/internal/penetration/owner_custom_test.go	main_only	多余			
+backend/internal/penetration/penetration.go	main_only	多余			
+backend/internal/penetration/penetration_destip_test.go	main_only	多余			
+backend/internal/penetration/penetration_test.go	main_only	多余			
+backend/internal/penetration/prematch.go	main_only	多余			
+backend/internal/penetration/prematch_test.go	main_only	多余			
+backend/internal/penetration/real_kernel_test.go	main_only	多余			
+backend/internal/policyentries/geo_test.go	main_only	多余			
+backend/internal/policyentries/policy_ports_test.go	main_only	多余			
+backend/internal/policyentries/policyentries.go	main_only	多余			
+backend/internal/policyentries/policyentries_test.go	main_only	多余			
+backend/internal/portcheck/portcheck.go	main_only	多余			
+backend/internal/portcheck/portcheck_test.go	main_only	多余			
+backend/internal/probe/dnsquery.go	main_only	多余			
+backend/internal/probe/dnsquery_test.go	main_only	多余			
+backend/internal/probe/probe.go	main_only	多余			
+backend/internal/probe/probe_test.go	main_only	多余			
+backend/internal/probe/reason_test.go	main_only	多余			
+backend/internal/profile/clientapp_test.go	main_only	多余			
+backend/internal/profile/defaults.go	main_only	多余			
+backend/internal/profile/defaults/profile-defaults.json	main_only	多余			
+backend/internal/profile/dnsaddr.go	main_only	多余			
+backend/internal/profile/entrydns_test.go	main_only	多余			
+backend/internal/profile/merge.go	main_only	多余			
+backend/internal/profile/policies_test.go	main_only	多余			
+backend/internal/profile/profile_test.go	main_only	多余			
+backend/internal/profile/replace.go	main_only	多余			
+backend/internal/profile/replace_test.go	main_only	多余			
+backend/internal/profile/service.go	main_only	多余			
+backend/internal/profile/validate.go	main_only	多余			
+backend/internal/regiondetect/detect.go	main_only	多余			
+backend/internal/regiondetect/detect_test.go	main_only	多余			
+backend/internal/regiondetect/lookup.go	main_only	多余			
+backend/internal/regiondetect/lookup_test.go	main_only	多余			
+backend/internal/release/manifest.go	main_only	多余			
+backend/internal/release/manifest_test.go	main_only	多余			
+backend/internal/release/meta.go	main_only	多余			
+backend/internal/release/meta_test.go	main_only	多余			
+backend/internal/release/pack.go	main_only	多余			
+backend/internal/release/pack_test.go	main_only	多余			
+backend/internal/routedecide/decide.go	main_only	多余			
+backend/internal/routedecide/decide_destip_test.go	main_only	多余			
+backend/internal/routedecide/decide_test.go	main_only	多余			
+backend/internal/routeget/routeget.go	main_only	多余			
+backend/internal/routeget/routeget_test.go	main_only	多余			
+backend/internal/routetest/connect_test.go	main_only	多余			
+backend/internal/routetest/connview.go	main_only	多余			
+backend/internal/routetest/connview_test.go	main_only	多余			
+backend/internal/routetest/deployed.go	main_only	多余			
+backend/internal/routetest/deployed_mihomo_test.go	main_only	多余			
+backend/internal/routetest/deployed_test.go	main_only	多余			
+backend/internal/routetest/dns.go	main_only	多余			
+backend/internal/routetest/dns_test.go	main_only	多余			
+backend/internal/routetest/exit6.go	main_only	多余			
+backend/internal/routetest/exit6_test.go	main_only	多余			
+backend/internal/routetest/geo.go	main_only	多余			
+backend/internal/routetest/mihomo_rule.go	main_only	多余			
+backend/internal/routetest/nodomain.go	main_only	多余			
+backend/internal/routetest/nodomain_test.go	main_only	多余			
+backend/internal/routetest/owner.go	main_only	多余			
+backend/internal/routetest/real_test.go	main_only	多余			
+backend/internal/routetest/resolve.go	main_only	多余			
+backend/internal/routetest/resolve_aaaa_test.go	main_only	多余			
+backend/internal/routetest/resolve_test.go	main_only	多余			
+backend/internal/routetest/rewrite.go	main_only	多余			
+backend/internal/routetest/rewrite_test.go	main_only	多余			
+backend/internal/routetest/routehistory.go	main_only	多余			
+backend/internal/routetest/routehistory_test.go	main_only	多余			
+backend/internal/routetest/routetest.go	main_only	多余			
+backend/internal/routetest/routetest_test.go	main_only	多余			
+backend/internal/routetest/tcp.go	main_only	多余			
+backend/internal/routetest/tcp_test.go	main_only	多余			
+backend/internal/routetest/watch.go	main_only	多余			
+backend/internal/rulelist/binary.go	main_only	多余			
+backend/internal/rulelist/binary_test.go	main_only	多余			
+backend/internal/rulelist/rulelist.go	main_only	多余			
+backend/internal/rulelist/rulelist_test.go	main_only	多余			
+backend/internal/rulelist/service.go	main_only	多余			
+backend/internal/scoreweights/scoreweights.go	main_only	多余			
+backend/internal/scoreweights/scoreweights_test.go	main_only	多余			
+backend/internal/server/server.go	main_only	多余			
+backend/internal/server/server_test.go	main_only	多余			
+backend/internal/server/static.go	main_only	多余			
+backend/internal/server/static_gzip_test.go	main_only	多余			
+backend/internal/server/static_test.go	main_only	多余			
+backend/internal/shareservers/rekey.go	main_only	多余			
+backend/internal/shareservers/rekey_test.go	main_only	多余			
+backend/internal/shareservers/shareservers.go	main_only	多余			
+backend/internal/shareservers/shareservers_test.go	main_only	多余			
+backend/internal/singbox/adopt_test.go	main_only	多余			
+backend/internal/singbox/check.go	main_only	多余			
+backend/internal/singbox/check_test.go	main_only	多余			
+backend/internal/singbox/deploy.go	main_only	多余			
+backend/internal/singbox/deploy_dns_test.go	main_only	多余			
+backend/internal/singbox/deploy_entry_test.go	main_only	多余			
+backend/internal/singbox/deploy_parity_test.go	main_only	多余			
+backend/internal/singbox/deploy_test.go	main_only	多余			
+backend/internal/singbox/deploycancel_test.go	main_only	多余			
+backend/internal/singbox/deploywatch.go	main_only	多余			
+backend/internal/singbox/detour.go	main_only	多余			
+backend/internal/singbox/detour_test.go	main_only	多余			
+backend/internal/singbox/entrynft.go	main_only	多余			
+backend/internal/singbox/exclusive_test.go	main_only	多余			
+backend/internal/singbox/filterfiles.go	main_only	多余			
+backend/internal/singbox/filterfiles_test.go	main_only	多余			
+backend/internal/singbox/flipbypass_test.go	main_only	多余			
+backend/internal/singbox/flipsync.go	main_only	多余			
+backend/internal/singbox/flipsync_test.go	main_only	多余			
+backend/internal/singbox/flushdns.go	main_only	多余			
+backend/internal/singbox/flushdns_test.go	main_only	多余			
+backend/internal/singbox/gen.go	main_only	多余			
+backend/internal/singbox/gen_test.go	main_only	多余			
+backend/internal/singbox/genfilter_test.go	main_only	多余			
+backend/internal/singbox/kernelconns.go	main_only	多余			
+backend/internal/singbox/kernelconns_test.go	main_only	多余			
+backend/internal/singbox/kernelctl.go	main_only	多余			
+backend/internal/singbox/kernelctl_test.go	main_only	多余			
+backend/internal/singbox/kernelfatal.go	main_only	多余			
+backend/internal/singbox/kernelfatal_test.go	main_only	多余			
+backend/internal/singbox/kernellogs.go	main_only	多余			
+backend/internal/singbox/kernellogs_test.go	main_only	多余			
+backend/internal/singbox/kernelproxies.go	main_only	多余			
+backend/internal/singbox/kernelproxies_test.go	main_only	多余			
+backend/internal/singbox/kernelrecent.go	main_only	多余			
+backend/internal/singbox/kernelrecent_test.go	main_only	多余			
+backend/internal/singbox/kernelselections.go	main_only	多余			
+backend/internal/singbox/needall.go	main_only	多余			
+backend/internal/singbox/needall_test.go	main_only	多余			
+backend/internal/singbox/nodedns.go	main_only	多余			
+backend/internal/singbox/nodedns_test.go	main_only	多余			
+backend/internal/singbox/patch_test.go	main_only	多余			
+backend/internal/singbox/pending.go	main_only	多余			
+backend/internal/singbox/pending_recordnodes_test.go	main_only	多余			
+backend/internal/singbox/pending_test.go	main_only	多余			
+backend/internal/singbox/rulefiles.go	main_only	多余			
+backend/internal/singbox/rulefiles_flip_decide_test.go	main_only	多余			
+backend/internal/singbox/rulefiles_flip_test.go	main_only	多余			
+backend/internal/singbox/rulefiles_test.go	main_only	多余			
+backend/internal/singbox/rulelists.go	main_only	多余			
+backend/internal/singbox/rulelists_test.go	main_only	多余			
+backend/internal/singbox/rulerefresh.go	main_only	多余			
+backend/internal/singbox/rulerefresh_test.go	main_only	多余			
+backend/internal/singbox/validate.go	main_only	多余			
+backend/internal/singbox/validate_test.go	main_only	多余			
+backend/internal/singbox/version.go	main_only	多余			
+backend/internal/singbox/version_test.go	main_only	多余			
+backend/internal/sitelatency/real_test.go	main_only	多余			
+backend/internal/sitelatency/sitelatency.go	main_only	多余			
+backend/internal/sitelatency/sitelatency_test.go	main_only	多余			
+backend/internal/store/background_test.go	main_only	多余			
+backend/internal/store/clear_test.go	main_only	多余			
+backend/internal/store/migrate.go	main_only	多余			
+backend/internal/store/migrate_test.go	main_only	多余			
+backend/internal/store/onchange_test.go	main_only	多余			
+backend/internal/store/roundtrip_profile_test.go	main_only	多余			
+backend/internal/store/settingrows_test.go	main_only	多余			
+backend/internal/store/sqlite.go	main_only	多余			
+backend/internal/store/sqlite_test.go	main_only	多余			
+backend/internal/store/store.go	main_only	多余			
+backend/internal/store/store_test.go	main_only	多余			
+backend/internal/sub/clash.go	main_only	多余			
+backend/internal/sub/clash_test.go	main_only	多余			
+backend/internal/sub/dns.go	main_only	多余			
+backend/internal/sub/dns_test.go	main_only	多余			
+backend/internal/sub/encode.go	main_only	多余			
+backend/internal/sub/encode_test.go	main_only	多余			
+backend/internal/sub/fetch.go	main_only	多余			
+backend/internal/sub/links.go	main_only	多余			
+backend/internal/sub/miniyaml.go	main_only	多余			
+backend/internal/sub/miniyaml_test.go	main_only	多余			
+backend/internal/sub/node.go	main_only	多余			
+backend/internal/sub/parse.go	main_only	多余			
+backend/internal/sub/singbox.go	main_only	多余			
+backend/internal/sub/sub_test.go	main_only	多余			
+backend/internal/subs/dump.go	main_only	多余			
+backend/internal/subs/dump_test.go	main_only	多余			
+backend/internal/subs/login.go	main_only	多余			
+backend/internal/subs/login_test.go	main_only	多余			
+backend/internal/subs/nodedns.go	main_only	多余			
+backend/internal/subs/nodedns_test.go	main_only	多余			
+backend/internal/subs/officialformat_test.go	main_only	多余			
+backend/internal/subs/progress.go	main_only	多余			
+backend/internal/subs/rename.go	main_only	多余			
+backend/internal/subs/rename_test.go	main_only	多余			
+backend/internal/subs/restore.go	main_only	多余			
+backend/internal/subs/restore_test.go	main_only	多余			
+backend/internal/subs/revision.go	main_only	多余			
+backend/internal/subs/revision_test.go	main_only	多余			
+backend/internal/subs/schedule.go	main_only	多余			
+backend/internal/subs/schedule_cycle_test.go	main_only	多余			
+backend/internal/subs/schedule_test.go	main_only	多余			
+backend/internal/subs/subs.go	main_only	多余			
+backend/internal/subshare/public.go	main_only	多余			
+backend/internal/subshare/public_test.go	main_only	多余			
+backend/internal/subshare/subshare.go	main_only	多余			
+backend/internal/subshare/subshare_test.go	main_only	多余			
+backend/internal/sysres/sysres.go	main_only	多余			
+backend/internal/sysres/sysres_test.go	main_only	多余			
+backend/internal/system/conflicts.go	main_only	多余			
+backend/internal/system/conflicts_test.go	main_only	多余			
+backend/internal/system/container.go	main_only	多余			
+backend/internal/system/container_test.go	main_only	多余			
+backend/internal/system/dnscache.go	main_only	多余			
+backend/internal/system/dnscache_test.go	main_only	多余			
+backend/internal/system/dnsmeta.go	main_only	多余			
+backend/internal/system/dnsmeta_test.go	main_only	多余			
+backend/internal/system/dnsprobe.go	main_only	多余			
+backend/internal/system/dnstakeover.go	main_only	多余			
+backend/internal/system/dnstakeover_parity_test.go	main_only	多余			
+backend/internal/system/dnstakeover_test.go	main_only	多余			
+backend/internal/system/firewall.go	main_only	多余			
+backend/internal/system/firewall_test.go	main_only	多余			
+backend/internal/system/ifacekind.go	main_only	多余			
+backend/internal/system/ifacekind_test.go	main_only	多余			
+backend/internal/system/info.go	main_only	多余			
+backend/internal/system/info_test.go	main_only	多余			
+backend/internal/system/initdstate.go	main_only	多余			
+backend/internal/system/initdstate_test.go	main_only	多余			
+backend/internal/system/initdtakeover_test.go	main_only	多余			
+backend/internal/system/iprules.go	main_only	多余			
+backend/internal/system/iprules_test.go	main_only	多余			
+backend/internal/system/kernel.go	main_only	多余			
+backend/internal/system/kernel_test.go	main_only	多余			
+backend/internal/system/kernellog.go	main_only	多余			
+backend/internal/system/lan.go	main_only	多余			
+backend/internal/system/lan_test.go	main_only	多余			
+backend/internal/system/leases.go	main_only	多余			
+backend/internal/system/leases_test.go	main_only	多余			
+backend/internal/system/listeners.go	main_only	多余			
+backend/internal/system/listeners_test.go	main_only	多余			
+backend/internal/system/paths.go	main_only	多余			
+backend/internal/system/paths_test.go	main_only	多余			
+backend/internal/system/procd.go	main_only	多余			
+backend/internal/system/procd_test.go	main_only	多余			
+backend/internal/system/selfaddr.go	main_only	多余			
+backend/internal/system/selfaddr_test.go	main_only	多余			
+backend/internal/system/service.go	main_only	多余			
+backend/internal/system/service_cache.go	main_only	多余			
+backend/internal/system/service_cache_test.go	main_only	多余			
+backend/internal/system/service_test.go	main_only	多余			
+backend/internal/system/terminalcap.go	main_only	多余			
+backend/internal/system/terminalcap_test.go	main_only	多余			
+backend/internal/system/tun.go	main_only	多余			
+backend/internal/system/vterm.go	main_only	多余			
+backend/internal/system/vterm_dhcp.go	main_only	多余			
+backend/internal/system/vterm_dhcp_test.go	main_only	多余			
+backend/internal/system/vterm_test.go	main_only	多余			
+backend/internal/system/wandns.go	main_only	多余			
+backend/internal/system/wandns_test.go	main_only	多余			
+backend/internal/targetrouting/targetrouting.go	main_only	多余			
+backend/internal/targetrouting/targetrouting_test.go	main_only	多余			
+backend/internal/timezone/gen/main.go	main_only	多余			
+backend/internal/timezone/timezone.go	main_only	多余			
+backend/internal/timezone/timezone_test.go	main_only	多余			
+backend/internal/timezone/zones.json	main_only	多余			
+backend/internal/traffic/collector.go	main_only	多余			
+backend/internal/traffic/maintain_test.go	main_only	多余			
+backend/internal/traffic/query.go	main_only	多余			
+backend/internal/traffic/realkernel_test.go	main_only	多余			
+backend/internal/traffic/reset_test.go	main_only	多余			
+backend/internal/traffic/sources_test.go	main_only	多余			
+backend/internal/traffic/store.go	main_only	多余			
+backend/internal/traffic/traffic_test.go	main_only	多余			
+backend/internal/update/check.go	main_only	多余			
+backend/internal/update/commit.go	main_only	多余			
+backend/internal/update/commit_test.go	main_only	多余			
+backend/internal/update/dbsnapshot_test.go	main_only	多余			
+backend/internal/update/detach_unix.go	main_only	多余			
+backend/internal/update/detach_windows.go	main_only	多余			
+backend/internal/update/extract.go	main_only	多余			
+backend/internal/update/fetch.go	main_only	多余			
+backend/internal/update/freespace_linux.go	main_only	多余			
+backend/internal/update/freespace_other.go	main_only	多余			
+backend/internal/update/job.go	main_only	多余			
+backend/internal/update/real_package_test.go	main_only	多余			
+backend/internal/update/real_service_test.go	main_only	多余			
+backend/internal/update/recover.go	main_only	多余			
+backend/internal/update/recover_test.go	main_only	多余			
+backend/internal/update/schedule.go	main_only	多余			
+backend/internal/update/schedule_test.go	main_only	多余			
+backend/internal/update/service.go	main_only	多余			
+backend/internal/update/smoke.go	main_only	多余			
+backend/internal/update/update_test.go	main_only	多余			
+backend/internal/update/upgrade_test.go	main_only	多余			
+backend/internal/update/version.go	main_only	多余			
+backend/internal/update/watchdog.go	main_only	多余			
+backend/packaging/.gitattributes	main_only	多余			
+backend/packaging/build-core.sh	main_only	多余			
+backend/packaging/build-geodata.sh	main_only	多余			
+backend/packaging/build-kernels.sh	main_only	多余			
+backend/packaging/build-package.sh	main_only	多余			
+backend/packaging/check-size.py	main_only	多余			
+backend/packaging/check-size.sh	main_only	多余			
+backend/packaging/check-upstream.py	main_only	多余			
+backend/packaging/check-upstream.sh	main_only	多余			
+backend/packaging/kernel-fingerprint.sh	main_only	多余			
+backend/packaging/pack/main.go	main_only	多余			
+backend/packaging/resolve-kernel-release.sh	main_only	多余			
+backend/packaging/service/test-runner.sh	main_only	多余			
+backend/packaging/size-baseline.json	main_only	多余			
+backend/packaging/test-login-smoke.sh	main_only	多余			
+backend/packaging/upstream-state.json	main_only	多余			
+backend/packaging/versions.env	main_only	多余			
+backend/packaging/write-build-info.py	main_only	多余			
+backend/scripts/dns-verify/dns-backup-rollback.sh	main_only	多余			
+backend/scripts/factoryreset-dryrun/main.go	main_only	多余			
+core/.gitattributes	main_only	多余			
+core/HANDOFF.md	main_only	多余			
+core/README.md	main_only	多余			
+core/UPSTREAM_VERSION	main_only	多余			
+core/cmd/openbox-core/main.go	main_only	多余			
+core/cmd/openbox-core/main_test.go	main_only	多余			
+core/go.mod	main_only	多余			
+core/internal/authz/authz.go	main_only	多余			
+core/internal/authz/authz_test.go	main_only	多余			
+core/internal/clientroutes/bindings.go	main_only	多余			
+core/internal/clientroutes/bindings_test.go	main_only	多余			
+core/internal/clientroutes/clientroutes.go	main_only	多余			
+core/internal/clientroutes/clientroutes_test.go	main_only	多余			
+core/internal/clientroutes/normalize_test.go	main_only	多余			
+core/internal/clientroutes/sources.go	main_only	多余			
+core/internal/clientroutes/sources_test.go	main_only	多余			
+core/internal/config/build.go	main_only	多余			
+core/internal/config/build_customrules_vectors_test.go	main_only	多余			
+core/internal/config/build_fakeiprange_vectors_test.go	main_only	多余			
+core/internal/config/build_flip_vectors_test.go	main_only	多余			
+core/internal/config/build_golden_test.go	main_only	多余			
+core/internal/config/build_head_vectors_test.go	main_only	多余			
+core/internal/config/build_ipcidr_vectors_test.go	main_only	多余			
+core/internal/config/build_mid_vectors_test.go	main_only	多余			
+core/internal/config/build_nativebypass_vectors_test.go	main_only	多余			
+core/internal/config/build_scoreweights_vectors_test.go	main_only	多余			
+core/internal/config/build_tail_vectors_test.go	main_only	多余			
+core/internal/config/build_tun_vectors_test.go	main_only	多余			
+core/internal/config/chain.go	main_only	多余			
+core/internal/config/chain_vectors_test.go	main_only	多余			
+core/internal/config/clientdns.go	main_only	多余			
+core/internal/config/clientdns_test.go	main_only	多余			
+core/internal/config/config.go	main_only	多余			
+core/internal/config/consts.go	main_only	多余			
+core/internal/config/consts_vectors_test.go	main_only	多余			
+core/internal/config/fakeipfilter_singbox_test.go	main_only	多余			
+core/internal/config/nodedns.go	main_only	多余			
+core/internal/config/nodedns_dot_test.go	main_only	多余			
+core/internal/config/nodedns_test.go	main_only	多余			
+core/internal/config/nodedns_vectors_test.go	main_only	多余			
+core/internal/config/nodeport.go	main_only	多余			
+core/internal/config/nodeport_e2e_test.go	main_only	多余			
+core/internal/config/nodeport_test.go	main_only	多余			
+core/internal/config/parts_golden_test.go	main_only	多余			
+core/internal/config/platform_test.go	main_only	多余			
+core/internal/config/regen_golden_test.go	main_only	多余			
+core/internal/config/tunoptions.go	main_only	多余			
+core/internal/config/tunoptions_vectors_test.go	main_only	多余			
+core/internal/directhosts/directhosts.go	main_only	多余			
+core/internal/directhosts/directhosts_test.go	main_only	多余			
+core/internal/directhosts/nodedirect.go	main_only	多余			
+core/internal/dnsfilter/dnsfilter.go	main_only	多余			
+core/internal/dnsfilter/dnsfilter_test.go	main_only	多余			
+core/internal/dnsfilter/golden_test.go	main_only	多余			
+core/internal/dnsrewrite/dnsrewrite.go	main_only	多余			
+core/internal/dnsrewrite/dnsrewrite_test.go	main_only	多余			
+core/internal/emit/endpoint.go	main_only	多余			
+core/internal/emit/fields.go	main_only	多余			
+core/internal/emit/golden_test.go	main_only	多余			
+core/internal/emit/outbound.go	main_only	多余			
+core/internal/groups/bandwidth_test.go	main_only	多余			
+core/internal/groups/emit.go	main_only	多余			
+core/internal/groups/emit_vectors_test.go	main_only	多余			
+core/internal/groups/exclude_keywords_test.go	main_only	多余			
+core/internal/groups/expected.go	main_only	多余			
+core/internal/groups/golden_test.go	main_only	多余			
+core/internal/groups/group.go	main_only	多余			
+core/internal/groups/groups.go	main_only	多余			
+core/internal/groups/loadbalance_test.go	main_only	多余			
+core/internal/groups/match.go	main_only	多余			
+core/internal/groups/match_vectors_test.go	main_only	多余			
+core/internal/groups/normalize_vectors_test.go	main_only	多余			
+core/internal/groups/scope_test.go	main_only	多余			
+core/internal/groups/score_weights.go	main_only	多余			
+core/internal/groups/score_weights_test.go	main_only	多余			
+core/internal/groups/util.go	main_only	多余			
+core/internal/idna/decode.go	main_only	多余			
+core/internal/idna/idna.go	main_only	多余			
+core/internal/idna/uts46.go	main_only	多余			
+core/internal/idna/uts46_test.go	main_only	多余			
+core/internal/ipx/ipx.go	main_only	多余			
+core/internal/ipx/ipx_test.go	main_only	多余			
+core/internal/jsx/jsx.go	main_only	多余			
+core/internal/jsx/jsx_test.go	main_only	多余			
+core/internal/leafgolden/golden_test.go	main_only	多余			
+core/internal/mihomo/compat.go	main_only	多余			
+core/internal/mihomo/compat_test.go	main_only	多余			
+core/internal/mihomo/groups.go	main_only	多余			
+core/internal/mihomo/groups_test.go	main_only	多余			
+core/internal/mihomo/proxies.go	main_only	多余			
+core/internal/mihomo/proxies_test.go	main_only	多余			
+core/internal/mihomo/register.go	main_only	多余			
+core/internal/protocol/protocol.go	main_only	多余			
+core/internal/protocol/protocol_test.go	main_only	多余			
+core/internal/routing/builddns_clientdns_test.go	main_only	多余			
+core/internal/routing/builddns_custom_test.go	main_only	多余			
+core/internal/routing/builddns_directhosts_test.go	main_only	多余			
+core/internal/routing/builddns_doh_test.go	main_only	多余			
+core/internal/routing/builddns_dot_test.go	main_only	多余			
+core/internal/routing/builddns_nosplit_test.go	main_only	多余			
+core/internal/routing/builddns_policies_test.go	main_only	多余			
+core/internal/routing/builddns_skeleton_test.go	main_only	多余			
+core/internal/routing/builddns_terminal_test.go	main_only	多余			
+core/internal/routing/bypass.go	main_only	多余			
+core/internal/routing/bypass_plan_test.go	main_only	多余			
+core/internal/routing/customrules.go	main_only	多余			
+core/internal/routing/customrules_test.go	main_only	多余			
+core/internal/routing/dns.go	main_only	多余			
+core/internal/routing/dns_helpers_test.go	main_only	多余			
+core/internal/routing/dns_test.go	main_only	多余			
+core/internal/routing/dnsnames.go	main_only	多余			
+core/internal/routing/dnsnames_test.go	main_only	多余			
+core/internal/routing/dnsupstream.go	main_only	多余			
+core/internal/routing/dnsupstream_doh.go	main_only	多余			
+core/internal/routing/dnsupstream_doh_test.go	main_only	多余			
+core/internal/routing/dnsupstream_export.go	main_only	多余			
+core/internal/routing/dnsupstream_export_test.go	main_only	多余			
+core/internal/routing/dnsupstream_test.go	main_only	多余			
+core/internal/routing/domainupstream.go	main_only	多余			
+core/internal/routing/domainupstream_test.go	main_only	多余			
+core/internal/routing/entry.go	main_only	多余			
+core/internal/routing/entry_plan_test.go	main_only	多余			
+core/internal/routing/entry_test.go	main_only	多余			
+core/internal/routing/export.go	main_only	多余			
+core/internal/routing/fakeiprange_test.go	main_only	多余			
+core/internal/routing/fingerprint.go	main_only	多余			
+core/internal/routing/fingerprint_test.go	main_only	多余			
+core/internal/routing/flip.go	main_only	多余			
+core/internal/routing/flip_test.go	main_only	多余			
+core/internal/routing/geo.go	main_only	多余			
+core/internal/routing/geo_test.go	main_only	多余			
+core/internal/routing/ghfast_test.go	main_only	多余			
+core/internal/routing/golden_test.go	main_only	多余			
+core/internal/routing/jsval.go	main_only	多余			
+core/internal/routing/jsval_test.go	main_only	多余			
+core/internal/routing/migrate.go	main_only	多余			
+core/internal/routing/migrate_test.go	main_only	多余			
+core/internal/routing/migrate_vectors_test.go	main_only	多余			
+core/internal/routing/mihomo_rules.go	main_only	多余			
+core/internal/routing/mihomo_rules_order_test.go	main_only	多余			
+core/internal/routing/mihomo_rules_test.go	main_only	多余			
+core/internal/routing/model.go	main_only	多余			
+core/internal/routing/model_vectors_test.go	main_only	多余			
+core/internal/routing/outbound.go	main_only	多余			
+core/internal/routing/outbound_test.go	main_only	多余			
+core/internal/routing/plans.go	main_only	多余			
+core/internal/routing/plans_classes_test.go	main_only	多余			
+core/internal/routing/plans_forward_test.go	main_only	多余			
+core/internal/routing/plans_test.go	main_only	多余			
+core/internal/routing/policy_ports_test.go	main_only	多余			
+core/internal/routing/route.go	main_only	多余			
+core/internal/routing/route_build_test.go	main_only	多余			
+core/internal/routing/route_prematch_test.go	main_only	多余			
+core/internal/routing/route_test.go	main_only	多余			
+core/internal/routing/routing.go	main_only	多余			
+core/internal/routing/rulesets.go	main_only	多余			
+core/internal/routing/rulesets_test.go	main_only	多余			
+core/internal/routing/urlhost.go	main_only	多余			
+core/internal/routing/urlhost_test.go	main_only	多余			
+core/internal/servers/servers.go	main_only	多余			
+core/internal/servers/servers_test.go	main_only	多余			
+core/internal/urlx/parse.go	main_only	多余			
+core/internal/urlx/parse_test.go	main_only	多余			
+core/internal/urlx/urlx.go	main_only	多余			
+core/internal/urlx/urlx_test.go	main_only	多余			
+core/scripts/build.sh	main_only	多余			
+core/singbox/README.md	main_only	多余			
+core/testdata/.gitkeep	main_only	多余			
+core/testdata/config_golden.json	main_only	多余			
+core/testdata/config_tun_exclude_oracle.json	main_only	多余			
+core/testdata/configparts_golden.json	main_only	多余			
+core/testdata/dns_golden.json	main_only	多余			
+core/testdata/dnsfilter_golden.json	main_only	多余			
+core/testdata/emit_golden.json	main_only	多余			
+core/testdata/gen-config-golden.mjs	main_only	多余			
+core/testdata/gen-configparts-golden.mjs	main_only	多余			
+core/testdata/gen-dns-golden.mjs	main_only	多余			
+core/testdata/gen-dnsfilter-golden.mjs	main_only	多余			
+core/testdata/gen-emit-golden.mjs	main_only	多余			
+core/testdata/gen-golden.mjs	main_only	多余			
+core/testdata/gen-groups-golden.mjs	main_only	多余			
+core/testdata/gen-leaf-golden.mjs	main_only	多余			
+core/testdata/gen-plans-golden.mjs	main_only	多余			
+core/testdata/gen-route-golden.mjs	main_only	多余			
+core/testdata/gen-urlx-golden.mjs	main_only	多余			
+core/testdata/gen-urlx-parts-golden.mjs	main_only	多余			
+core/testdata/gen_tun_exclude_oracle.py	main_only	多余			
+core/testdata/groups_golden.json	main_only	多余			
+core/testdata/leaf_golden.json	main_only	多余			
+core/testdata/plans_golden.json	main_only	多余			
+core/testdata/route_golden.json	main_only	多余			
+core/testdata/routing_golden.json	main_only	多余			
+core/testdata/tools/diff-upstream.py	main_only	多余			
+core/testdata/tools/extract-from-bundle.mjs	main_only	多余			
+core/testdata/tools/sbcheck.py	main_only	多余			
+core/testdata/tools/upgrade-golden.py	main_only	多余			
+core/testdata/urlx_golden.json	main_only	多余			
+core/testdata/urlx_parts_golden.json	main_only	多余			
+docs/.DS_Store	511_only	缺失			
+docs/superpowers/.DS_Store	511_only	缺失			
+panel/.github/ISSUE_TEMPLATE/1-bug-report.yml	511_only	缺失			
+panel/.github/ISSUE_TEMPLATE/3-feature-request.yml	511_only	缺失			
+panel/.github/ISSUE_TEMPLATE/config.yml	511_only	缺失			
+panel/.github/release-notes/v1.90.md	511_only	缺失			
+panel/.github/release-notes/v1.91.md	511_only	缺失			
+panel/.github/release-notes/v1.92.md	511_only	缺失			
+panel/.github/release-notes/v2.00.md	511_only	缺失			
+panel/.github/release-notes/v2.01.md	511_only	缺失			
+panel/.github/release-notes/v2.02.md	511_only	缺失			
+panel/.github/release-notes/v2.03.md	511_only	缺失			
+panel/.github/release-notes/v2.04.md	511_only	缺失			
+panel/.tools/mihomo-bin/mihomo	511_only	缺失			
+panel/.tools/mihomo-bin/mihomo-windows-amd64-compatible.exe	511_only	缺失			
+panel/.tools/mihomo.zip	511_only	缺失			
+panel/AGENTS.md	511_only	缺失			
+panel/README.md	different	实质差异	29	推荐从仓库根目录启动(会构建面板并启动本地服务,监听 `http://127.0.0.1:2026`):	推荐从仓库根目录启动(会构建面板并启动本地服务,监听 `http://127.0.0.1:3036`):
+panel/docs/UI-ALIGN.md	main_only	多余			
+panel/docs/ui-align/.gitignore	main_only	多余			
+panel/docs/ui-align/audit-exceptions.mjs	main_only	多余			
+panel/docs/ui-align/cmp-tab.mjs	main_only	多余			
+panel/docs/ui-align/compare.mjs	main_only	多余			
+panel/docs/ui-align/dlg-sig.mjs	main_only	多余			
+panel/docs/ui-align/matrix.mjs	main_only	多余			
+panel/docs/ui-align/serve-base.cjs	main_only	多余			
+panel/docs/ui-align/serve-base.mjs	main_only	多余			
+panel/package.json	different	实质差异	15	    "check:config": "node --test server/engine/check-config.test.mjs",	    "dev": "vite",
+panel/pnpm-lock.yaml	different	实质差异	6	  injectWorkspacePackages: true	
+panel/pnpm-workspace.yaml	511_only	缺失			
+panel/scripts/cmp-upstream-i18n.py	main_only	多余			
+panel/scripts/cmp-upstream-refs.py	main_only	多余			
+panel/scripts/fake-ip-filter-cases.mjs	main_only	多余			
+panel/scripts/find-dead.mjs	main_only	多余			
+panel/scripts/i18n-pending.txt	main_only	多余			
+panel/scripts/verify-i18n.py	main_only	多余			
+panel/server/defaults/background-image.txt	511_only	缺失			
+panel/server/defaults/content-filter.json	511_only	缺失			
+panel/server/defaults/overview-links.json	511_only	缺失			
+panel/server/defaults/profile-defaults.json	511_only	缺失			
+panel/server/defaults/share-regions-default.json	511_only	缺失			
+panel/server/defaults/storage-defaults.json	511_only	缺失			
+panel/server/defaults/test-sites.json	511_only	缺失			
+panel/server/defaults/tutorial-videos.json	511_only	缺失			
+panel/server/resources/icons.json.gz	511_only	缺失			
+panel/server/resources/licenses/go-x-net.LICENSE	511_only	缺失			
+panel/server/resources/licenses/go-x-text.LICENSE	511_only	缺失			
+panel/server/resources/licenses/go-yaml-v3.LICENSE	511_only	缺失			
+panel/server/resources/licenses/go.LICENSE	511_only	缺失			
+panel/server/resources/licenses/mihomo.LICENSE	511_only	缺失			
+panel/server/resources/licenses/node.LICENSE	511_only	缺失			
+panel/server/resources/licenses/open-box.COPYRIGHT.md	511_only	缺失			
+panel/server/resources/licenses/open-box.LICENSE	511_only	缺失			
+panel/server/resources/licenses/panel.LICENSE	511_only	缺失			
+panel/server/resources/licenses/sing-box.LICENSE	511_only	缺失			
+panel/server/resources/tz-countries.json	511_only	缺失			
+panel/server/resources/tz-posix.json	511_only	缺失			
+panel/src/App.vue	different	实质差异	4	import OpenboxUpdateDialog from './components/kernel/OpenboxUpdateDialog.vue'	import ConfirmDialog from './components/common/ConfirmDialog.vue'
+panel/src/api/clientApp.ts	main_only	多余			
+panel/src/api/geoip.ts	different	实质差异	1	import { IP_INFO_API } from '@/constant'	import { i18n } from '@/i18n'
+panel/src/api/icons.ts	main_only	多余			
+panel/src/api/index.ts	different	实质差异	78	export const zashboardVersion = ref(__APP_VERSION__)	
+panel/src/api/openbox.ts	different	实质差异	35	}	  // 目标端口条件(对齐上游 v0.1.500):51820 或 1000-2000,多个用逗号隔开。
+panel/src/assets/load-fonts.ts	different	实质差异	28	    import('@fontsource/fira-sans/index.css')	    // 默认构建不加载任何自带字体,与上游 v0.1.488 的发布包一致:上游把面板字体固定成 SystemUI、
+panel/src/assets/main.css	different	实质差异	46	    @apply p-4;	    padding: var(--app-card-space, 12px);
+panel/src/assets/mihomo.png	main_only	多余			
+panel/src/assets/sing-box.png	main_only	多余			
+panel/src/components/auth/PasswordSetupForm.vue	different	实质差异	15	      <label class="input input-sm flex w-full items-center gap-2">	      <PasswordInput
+panel/src/components/clientapp/ContentFilterCard.vue	main_only	多余			
+panel/src/components/clientapp/LocalRoutingCard.vue	main_only	多余			
+panel/src/components/clientapp/PairCodeRotateConfirm.vue	main_only	多余			
+panel/src/components/clientapp/RouterIdentityCard.vue	main_only	多余			
+panel/src/components/clientapp/RuleImportDialog.vue	main_only	多余			
+panel/src/components/clientapp/ShareNodeCodesCard.vue	main_only	多余			
+panel/src/components/clientapp/ShareRegionDnsList.vue	main_only	多余			
+panel/src/components/clientapp/ShareRegionEditDialog.vue	main_only	多余			
+panel/src/components/clientapp/ShareRegionsList.vue	main_only	多余			
+panel/src/components/clients/ClientRouteEditDialog.vue	different	实质差异	2	  <!-- 新建 / 编辑一条终端分流规则:名称、终端(每行一个 IP 或网段,也可从已知终端里选)、出口 -->	  <!-- 新建 / 编辑一条终端分流规则:名称、终端(IP 或网段 / MAC 标签输入,也可从已知终端里选)、出口 -->
+panel/src/components/common/AppPagination.vue	different	实质差异	3	    class="flex flex-wrap items-center justify-between gap-3 text-xs"	    class="app-inline-gap flex flex-wrap items-center justify-between gap-y-3 text-xs"
+panel/src/components/common/CollapseCard.vue	different	实质差异	2	  <div :class="`collapse ${isExpanded ? 'collapse-open' : 'collapse-close'}`">	  <div
+panel/src/components/common/ConfirmDialog.vue	main_only	多余			
+panel/src/components/common/CountryFlag.vue	different	实质差异	39	      v-else-if="src"	      v-else-if="customSrc"
+panel/src/components/common/CountrySelect.vue	different	实质差异	5	  <div class="w-full">	  <div :class="iconOnly ? 'w-auto shrink-0' : 'w-full'">
+panel/src/components/common/CustomDnsFields.vue	main_only	多余			
+panel/src/components/common/DialogWrapper.vue	different	实质差异	8	        role="dialog"	        :class="modalClass"
+panel/src/components/common/DnsProtocolSelect.vue	main_only	多余			
+panel/src/components/common/EmptyAction.vue	main_only	多余			
+panel/src/components/common/ExpandTransition.vue	main_only	多余			
+panel/src/components/common/GithubIcon.vue	main_only	多余			
+panel/src/components/common/HelpTrigger.vue	main_only	多余			
+panel/src/components/common/ImportSettings.vue	511_only	缺失			
+panel/src/components/common/LatencyPill.vue	main_only	多余			
+panel/src/components/common/MarketLink.vue	511_only	缺失			
+panel/src/components/common/NumberStepper.vue	main_only	多余			
+panel/src/components/common/OutboundPicker.vue	different	实质差异	35	            class="tabs-box tabs tabs-xs shrink-0"	            v-segmented
+panel/src/components/common/PasswordInput.vue	main_only	多余			
+panel/src/components/common/ProxyChains.vue	511_only	缺失			
+panel/src/components/common/TagInput.vue	main_only	多余			
+panel/src/components/common/TextInput.vue	different	实质差异	3	    <XMarkIcon	    <button
+panel/src/components/common/VirtualScroller.vue	different	实质差异	15	        class="app-card-padding absolute top-0 left-0 w-full"	        class="app-card-inset absolute top-0 left-0 w-full"
+panel/src/components/connections/ConnectionCard.tsx	different	实质差异	2	import { useBounceOnVisible } from '@/composables/bouncein'	import ConnectionTargetRoutingButton from '@/components/connections/ConnectionTargetRoutingButton.vue'
+panel/src/components/connections/ConnectionCardList.vue	different	实质差异	2	  <div class="flex min-h-0 flex-1 flex-col overflow-hidden">	  <div class="@container flex min-h-0 flex-1 flex-col overflow-hidden">
+panel/src/components/connections/ConnectionDetails.vue	different	实质差异	9	        <VueJsonPretty	        <div
+panel/src/components/connections/ConnectionDeviceRenameButton.vue	main_only	多余			
+panel/src/components/connections/ConnectionDeviceRenameDialog.vue	main_only	多余			
+panel/src/components/connections/ConnectionSubgroupTabs.vue	main_only	多余			
+panel/src/components/connections/ConnectionTable.vue	different	实质差异	2	  <div class="app-card-padding flex min-h-0 flex-1">	  <div class="app-card-inset flex min-h-0 flex-1">
+panel/src/components/connections/ConnectionTargetRoutingButton.vue	main_only	多余			
+panel/src/components/connections/ConnectionTargetRoutingDialog.vue	main_only	多余			
+panel/src/components/connections/ConnectionsContent.vue	main_only	多余			
+panel/src/components/connections/targetRoutingKey.ts	main_only	多余			
+panel/src/components/dns/DnsDomainUpstreamCard.vue	main_only	多余			
+panel/src/components/dns/DnsFakeIpFilterCard.vue	main_only	多余			
+panel/src/components/dns/DnsFakeIpFilterConvertDialog.vue	main_only	多余			
+panel/src/components/dns/DnsFilterCard.vue	different	实质差异	4	      <div class="flex flex-wrap items-center justify-between gap-2">	      <div class="flex flex-col gap-1">
+panel/src/components/dns/DnsFilterRecords.vue	different	实质差异	4	      <div class="flex flex-wrap items-center justify-between gap-3">	      <div class="flex flex-col gap-1">
+panel/src/components/dns/DnsUpstreamCard.vue	main_only	多余			
+panel/src/components/kernel/BackupCard.vue	different	实质差异	186	// 导出时可勾可不勾的三块,默认都带	// 导出时可勾可不勾的四块,默认都带
+panel/src/components/kernel/BandwidthSettingsCard.vue	main_only	多余			
+panel/src/components/kernel/BandwidthSettingsHelpDialog.vue	main_only	多余			
+panel/src/components/kernel/BlockQuicCard.vue	main_only	多余			
+panel/src/components/kernel/BypassPortsCard.vue	main_only	多余			
+panel/src/components/kernel/ContainerCard.vue	main_only	多余			
+panel/src/components/kernel/DiagnosticsCard.vue	different	实质差异	8	        <p class="text-base-content/60 text-xs">{{ $t('diagnosticsDescription') }}</p>	        <!-- 说明里的「GitHub issue」做成指向仓库 issue 页的链接。上游 v0.1.488 的样子是
+panel/src/components/kernel/DirectBypassCard.vue	main_only	多余			
+panel/src/components/kernel/DnsModeCard.vue	different	实质差异	2	  <!-- DNS 劫持方式。改动写进档案,重启内核后生效(接管 / 还原 dnsmasq 都在部署流水线里做)。 -->	  <!-- DNS 劫持方式 + FakeIP。改动写进档案,保存后直接生效(接管 / 还原 dnsmasq 由后台自动处理)。 -->
+panel/src/components/kernel/DnsRewriteCard.vue	different	实质差异	5	      <div class="flex flex-wrap items-center justify-between gap-2">	      <div class="flex flex-col gap-1">
+panel/src/components/kernel/FactoryResetButton.vue	main_only	多余			
+panel/src/components/kernel/KernelIcon.vue	main_only	多余			
+panel/src/components/kernel/KernelRestartButton.vue	main_only	多余			
+panel/src/components/kernel/KernelSelect.vue	main_only	多余			
+panel/src/components/kernel/KernelServiceCard.vue	different	实质差异	2	  <!-- 外观和下面的测速地址 / IPv6 卡片同一套:同样的描边、同样的 p-4 内边距 -->	  <!-- 顶部总卡片:标识 / 平台 / 版本 / 状态 / 启停 / 更新 都在这一张里 -->
+panel/src/components/kernel/MihomoTlsSniffPortsCard.vue	main_only	多余			
+panel/src/components/kernel/NodeDirectCard.vue	511_only	缺失			
+panel/src/components/kernel/NodeScoreWeightSlider.vue	main_only	多余			
+panel/src/components/kernel/OpenboxUpdateCard.vue	different	实质差异	2	  <div class="card bg-base-100 border-base-300/60 border">	  <!-- embedded:嵌在顶部总卡片里时不带外框、标题和「当前版本」(版本号在标题行) -->
+panel/src/components/kernel/OpenboxUpdateConfirmDialog.vue	main_only	多余			
+panel/src/components/kernel/OpenboxUpdateDialog.vue	different	实质差异	8	  >	    content-class="flex flex-col overflow-hidden!"
+panel/src/components/kernel/RouterKernelSwitch.vue	main_only	多余			
+panel/src/components/kernel/SystemAlertsDialog.vue	main_only	多余			
+panel/src/components/kernel/TimezoneCard.vue	main_only	多余			
+panel/src/components/kernel/TrafficRetentionCard.vue	different	实质差异	4	      <div>	      <div class="flex flex-col gap-1">
+panel/src/components/kernel/TunOptionsCard.vue	main_only	多余			
+panel/src/components/logs/LogDetailDialog.vue	main_only	多余			
+panel/src/components/logs/LogGroupHeading.vue	main_only	多余			
+panel/src/components/logs/LogLabel.vue	main_only	多余			
+panel/src/components/logs/LogLevelBadge.vue	main_only	多余			
+panel/src/components/logs/LogOutboundChain.vue	main_only	多余			
+panel/src/components/logs/LogSettingsDialog.vue	main_only	多余			
+panel/src/components/logs/LogSubgroupTabs.vue	main_only	多余			
+panel/src/components/logs/LogTable.vue	main_only	多余			
+panel/src/components/logs/LogTabs.vue	main_only	多余			
+panel/src/components/logs/LogsCard.vue	different	实质差异	2	  <div class="card hover:bg-base-200 app-card-inset block break-all text-sm">	  <div
+panel/src/components/logs/LogsContent.vue	main_only	多余			
+panel/src/components/overview/BasicCharts.vue	different	实质差异	11	    <!-- 暂停键:概览和规则页的图有,侧边栏那张小图不放(pausable=false) -->	    <!-- 暂停键:规则页的图有,概览的四张卡和侧边栏那张小图不放(pausable=false,暂停键在卡片标题行,
+panel/src/components/overview/ConnectionStatus.vue	511_only	缺失			
+panel/src/components/overview/DailyTrafficCard.vue	different	实质差异	5	    <div class="flex flex-wrap items-center gap-2 px-4 pt-4">	    <div class="flex flex-wrap items-center gap-2 app-card-header">
+panel/src/components/overview/DnsFilterOverview.vue	different	实质差异	6	    <div class="mb-3 flex flex-wrap items-start justify-between gap-2">	    <div class="mb-[var(--app-card-space)] flex flex-wrap items-start justify-between gap-2">
+panel/src/components/overview/HardwareLoadCard.vue	main_only	多余			
+panel/src/components/overview/HourlyTrafficChart.vue	different	实质差异	9	  <div class="flex flex-col gap-2">	  <div class="border-base-300/60 bg-base-100 flex flex-col gap-2 app-card-inset rounded-xl border">
+panel/src/components/overview/IPCheck.vue	511_only	缺失			
+panel/src/components/overview/NodeQualityCard.vue	main_only	多余			
+panel/src/components/overview/PanelOverviewCard.vue	main_only	多余			
+panel/src/components/overview/QualityHistoryChart.vue	main_only	多余			
+panel/src/components/overview/RuleHitCountChart.vue	511_only	缺失			
+panel/src/components/overview/SiteLatencyTiles.vue	main_only	多余			
+panel/src/components/overview/StatisticsStats.vue	different	实质差异	8	      <div :class="className.label">{{ $t(stat) }}</div>	      <div
+panel/src/components/overview/TrafficDetailRow.vue	different	实质差异	2	  <!-- 每日流量明细的一行:点击展开,下面接一行放这条记录的构成(TrafficDrillPanel) -->	  <!-- 一条流量记录的一行:点击展开,展开后第二格出现「终端设备 / 节点 / 访问目标」页签,下面接一行放这条记录的构成。
+panel/src/components/overview/TrafficDrillPanel.vue	different	实质差异	2	  <!-- 一条流量记录的构成:页签切换按哪一维拆(终端设备 / 节点 / 访问目标),占比相对这条记录本身 -->	  <!-- 一条流量记录的构成(上游 v0.1.500):哪一维由上面那行的页签决定,这里只画一张带边框的表,占比相对这条记录本身 -->
+panel/src/components/proxies/FailoverLaneCards.vue	different	实质差异	21	          @click.stop="$emit('select', lane.id)"	          :clickable="true"
+panel/src/components/proxies/FailoverLaneDetail.vue	different	实质差异	4	       页签里选中的节点(多节点页签由内部自动择优子组定,单节点页签就是那个节点);失效引用另列 -->	       页签里选中的节点(多节点页签由内部自动择优子组定,单节点页签就是那个节点) -->
+panel/src/components/proxies/FailoverStatusBar.vue	main_only	多余			
+panel/src/components/proxies/LatencyTag.vue	different	实质差异	3	    :class="	    :role="bandwidthEnabled ? 'group' : undefined"
+panel/src/components/proxies/NodeInfoPanel.vue	main_only	多余			
+panel/src/components/proxies/NodeInfoText.vue	main_only	多余			
+panel/src/components/proxies/NodeLatencyTip.vue	main_only	多余			
+panel/src/components/proxies/NodePortDrawer.vue	main_only	多余			
+panel/src/components/proxies/NodeRiskPanel.vue	main_only	多余			
+panel/src/components/proxies/NodeUnlockPanel.vue	main_only	多余			
+panel/src/components/proxies/PolicyDisplayOrder.vue	different	实质差异	4	  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">	  <div class="app-card-gap grid grid-cols-1 sm:grid-cols-2">
+panel/src/components/proxies/ProxyEmbeddedGroup.vue	different	实质差异	11	        v-if="useLargeProxyGroupIcon"	        v-if="largeProxyGroupIcon"
+panel/src/components/proxies/ProxyGroup.vue	different	实质差异	9	        v-if="useLargeProxyGroupIcon"	        v-if="useLargeIcon"
+panel/src/components/proxies/ProxyGroupNow.vue	different	实质差异	2	  <template v-if="proxyGroup.now">	  <template v-if="currentNode">
+panel/src/components/proxies/ProxyName.vue	different	实质差异	10	    {{ displayName }}	    <!-- 名字用 span 包住(对齐上游 v0.1.490 的 ProxyName):上游是<span class="min-w-0 truncate">,裸文本在长名字时不会截断,DOM 比对里这一层也一直被算成容器差异 -->
+panel/src/components/proxies/ProxyNodeCard.vue	different	实质差异	6	        'proxy-node-card bg-base-200 border-base-content/[0.08] flex flex-col items-start rounded-md border transition-c	        'proxy-node-card bg-base-200 border-(--app-card-border) flex flex-col items-start rounded-md border transition-[
+panel/src/components/proxies/ProxyNodeGrid.vue	different	实质差异	2	  <div	  <!-- 选中的节点卡片有滑动高亮(v-segmented):成员数 >= 80 时关掉,几百张卡片的位置测量太贵(同上游) -->
+panel/src/components/proxies/ProxyNodeList.vue	main_only	多余			
+panel/src/components/proxies/ProxyPreview.vue	different	实质差异	5	    :class="[showDots ? (relaxedDotsSpacing ? 'gap-1 pt-3.5' : 'gap-1 pt-1') : 'gap-2 pt-2 pb-1']"	    :class="[showDots ? 'gap-1' : 'app-card-gap', !flushTop && 'pt-[var(--app-card-space)]']"
+panel/src/components/proxies/ProxyProvider.vue	different	实质差异	169	        class="bg-base-content/10 mt-4 h-4 rounded-full"	        class="bg-base-content/10 mt-[var(--app-card-space)] h-4 rounded-full"
+panel/src/components/proxies/RouteChainHops.vue	main_only	多余			
+panel/src/components/proxies/ScoreRefreshIcon.vue	main_only	多余			
+panel/src/components/routing/GeoEntriesDialog.vue	different	实质差异	6	  >	    content-class="flex flex-col overflow-hidden!"
+panel/src/components/routing/GeoRuleValue.vue	different	实质差异	2	  <div class="flex min-w-0 flex-1 items-center gap-1.5">	  <div class="app-inline-gap flex flex-1 items-center min-w-0">
+panel/src/components/routing/Ipv6Card.vue	different	实质差异	2	  <div class="card bg-base-100 border-base-300/60 border">	  <!-- 容器(Docker 旁路由)里不显示 IPv6 开关 -->
+panel/src/components/routing/RoutingPoliciesCard.vue	different	实质差异	4	  <div class="flex flex-col gap-2">	  <div class="app-card-gap flex flex-col">
+panel/src/components/routing/RuleUrlValue.vue	different	实质差异	28	    <GeoEntriesDialog	    <!-- 立即更新:重新拉取这份名单并编译,不用等 24 小时一次的自动更新 -->
+panel/src/components/routing/TestUrlCard.vue	different	实质差异	6	        <p class="text-base-content/60 text-xs">{{ $t('testUrlDescription') }}</p>	        <p class="text-base-content/60 text-xs leading-relaxed">{{ $t('testUrlDescription') }}</p>
+panel/src/components/rules/RouteComparison.vue	different	实质差异	11	  <div class="route-grid grid grid-cols-1 gap-x-3 text-sm md:grid-cols-2">	  <div
+panel/src/components/rules/RouteStage.vue	different	实质差异	13	    :style="{ '--m-order': mobileOrder }"	    :data-stage="index"
+panel/src/components/rules/RuleCard.vue	different	实质差异	7	      class="app-card-inset flex flex-col gap-3 overflow-hidden text-sm"	      class="app-card-inset flex flex-col gap-1 overflow-hidden text-sm"
+panel/src/components/rules/RuleFallbackCard.vue	511_only	缺失			
+panel/src/components/rules/RuleLookupCard.vue	511_only	缺失			
+panel/src/components/rules/RulesContent.vue	main_only	多余			
+panel/src/components/settings/ChangePasswordDialog.vue	different	实质差异	16	        <input	        <PasswordInput
+panel/src/components/settings/ConnectionCardSettings.vue	different	实质差异	2	  <div class="flex flex-col gap-3">	  <div class="relative flex flex-col rounded-sm">
+panel/src/components/settings/GeneralSettings.vue	different	实质差异	27	        <QuestionMarkCircleIcon	        <HelpTrigger
+panel/src/components/settings/GroupTestUrlsSettings.vue	511_only	缺失			
+panel/src/components/settings/IconSettings.vue	511_only	缺失			
+panel/src/components/settings/LanguageSelect.vue	different	实质差异	8	      v-model="language"	      :value="locale"
+panel/src/components/settings/ProxiesSettings.vue	different	实质差异	2	  <div class="settings-section flex flex-col gap-2 p-4 text-sm">	  <div class="settings-section flex flex-col app-card-gap app-card-inset text-sm">
+panel/src/components/settings/SettingsMenu.vue	different	实质差异	11	    <div class="flex w-full items-center gap-2">	    <div class="app-inline-gap flex w-full items-center">
+panel/src/components/settings/SiteLatencySettings.vue	main_only	多余			
+panel/src/components/settings/SourceIPInput.vue	different	实质差异	8	      placeholder="IP/CIDR | eui64 | /Regex"	      placeholder="IP/CIDR | MAC | eui64 | /Regex"
+panel/src/components/settings/SourceIPLabels.vue	different	实质差异	47	                  class="btn btn-circle btn-ghost btn-sm"	                  class="btn btn-circle btn-ghost btn-sm hover:text-error"
+panel/src/components/settings/TableSettings.vue	different	实质差异	2	  <div class="flex flex-col gap-4">	  <div>
+panel/src/components/settings/ThresholdRangeBar.vue	main_only	多余			
+panel/src/components/settings/ZashboardSettings.vue	different	实质差异	5	    class="settings-section relative flex flex-col gap-2 p-4 text-sm"	    class="settings-section relative flex flex-col app-card-gap app-card-inset text-sm"
+panel/src/components/share/ServerEditDialog.vue	different	实质差异	10	    <div class="flex flex-col gap-4 text-sm">	    <div class="app-card-gap flex flex-col text-sm">
+panel/src/components/sidebar/CommonCtrl.vue	different	实质差异	2	  <!-- 只有一张卡片:连接 / 内存 / 上下行那几个数。运行时长和启动 / 停止 / 重启不进卡片,	  <!-- 卡片:硬件负载、网络状态(连接 / 活跃终端 / 上下行那几个数)。运行时长和启动 / 停止 / 重启不进卡片,
+panel/src/components/sidebar/ConnectionCtrl.tsx	different	实质差异	2	import { normalizeRuleTarget } from '@/store/rules'	import { useCtrlsBar } from '@/composables/useCtrlsBar'
+panel/src/components/sidebar/ConnectionTabs.vue	different	实质差异	2	  <div class="connection-tabs tabs-box tabs tabs-xs flex-nowrap">	  <!-- 连接页的分组方式:不分组 / 按终端 / 按目标(和上游 v0.1.488 一致,页签上不带数字) -->
+panel/src/components/sidebar/KernelActionButtons.vue	different	实质差异	7	  <!-- 三个键之间横排竖排都是 8px(gap-2),和侧边栏其他地方的间距一致 -->	  <!-- 三个键横排间距 8px(app-inline-gap),与上游 v0.1.500 一致;折叠竖排时上游没有额外间距 -->
+panel/src/components/sidebar/LogsCtrl.tsx	different	实质差异	2	import { normalizeRuleTarget } from '@/store/rules'	import { LOG_LEVEL } from '@/constant'
+panel/src/components/sidebar/OverviewCarousel.vue	511_only	缺失			
+panel/src/components/sidebar/OverviewCtrl.vue	different	实质差异	3	    <!-- 概览页顶栏。原来放的是内核版本号(sing-box x.y.z),那个信息在「设置 → 后端设置」	    <!-- 概览页顶栏:左边是面板版本号(加粗),右边是内核版本号(淡色、靠右)。
+panel/src/components/sidebar/ProxiesCtrl.tsx	different	实质差异	1	import { nodeGroups, policyGroups, renderGroups } from '@/composables/proxies'	import type { OpenboxNodePorts } from '@/api/openbox'
+panel/src/components/sidebar/RulesCtrl.tsx	different	实质差异	1	import { useCtrlsBar } from '@/composables/useCtrlsBar'	import { activeSites, siteHost, siteLabel } from '@/composables/siteLatency'
+panel/src/components/sidebar/SideBar.vue	different	实质差异	3	    class="sidebar bg-base-200 text-base-content scrollbar-hidden h-full overflow-x-hidden p-2 transition-all"	    class="sidebar bg-base-200 text-base-content scrollbar-hidden app-card-inset h-full overflow-x-hidden transition-[wi
+panel/src/components/sidebar/SourceIPFilter.vue	different	实质差异	18	import { getIPLabelFromMap } from '@/helper/sourceip'	import { getDeviceLabel } from '@/helper/sourceip'
+panel/src/components/sidebar/SystemResourcesCard.vue	main_only	多余			
+panel/src/components/subscription/AddSubscriptionDialog.vue	different	实质差异	6	  >	    content-class="flex flex-col overflow-hidden!"
+panel/src/components/subscription/BulkPick.vue	different	实质差异	2	  <!-- 全选 / 反选 / 清空选择 + 右端的订阅下拉框。三个按钮作用于「当前下拉框与过滤框	  <!-- 全选 / 反选 / 清空选择 + 右端的订阅多选筛选。三个按钮作用于「当前筛选与过滤框
+panel/src/components/subscription/ChainProxyManager.vue	main_only	多余			
+panel/src/components/subscription/NodeGroupsPanel.vue	different	实质差异	2	  <div class="flex flex-col gap-3">	  <div class="flex flex-col app-card-gap">
+panel/src/components/subscription/RenameRulesEditor.vue	different	实质差异	2	  <div class="flex flex-col gap-4">	  <!-- 两行网格:上面是固定的控制区(前缀、总开关、命名模板、地区关键词标题),下面是地区列表等
+panel/src/components/subscription/SubscriptionCard.vue	different	实质差异	8	  >	    :class="subscription.enabled === false && 'card-inactive'"
+panel/src/components/subscription/SubscriptionFilter.vue	main_only	多余			
+panel/src/components/subscription/SubscriptionNodeShareDialog.vue	main_only	多余			
+panel/src/components/subscription/SubscriptionPreviewPanel.vue	different	实质差异	2	  <div class="flex h-full min-h-0 flex-col gap-3">	  <div class="app-card-gap grid h-full min-h-0 flex-1 grid-rows-[minmax(0,max-content)_minmax(4rem,1fr)]">
+panel/src/components/subscription/SubscriptionShareCard.vue	different	实质差异	10	            订阅分享	            {{ $t('subscriptionShareTitle') }}
+panel/src/components/subscription/rename-defaults.ts	different	实质差异	35	export const DEFAULT_FEATURE_KEYWORDS: string[] = ['iepl', 'iplc', 'ipv6', '专线', '家宽', '2x']	// 词表照抄上游 v0.1.488(SubscriptionsPage 里的默认特征词),顺序也一致:
+panel/src/composables/confirm.ts	main_only	多余			
+panel/src/composables/kernelService.ts	different	实质差异	9	import { showNotification } from '@/helper/notification'	import { dismissNotification, showNotification } from '@/helper/notification'
+panel/src/composables/logGroups.ts	main_only	多余			
+panel/src/composables/logRows.ts	main_only	多余			
+panel/src/composables/nodeExit.ts	main_only	多余			
+panel/src/composables/renderProxies.ts	different	实质差异	4	import { hideUnavailableProxies, proxySortType, useSmartGroupSort } from '@/store/settings'	import { nodeScore } from '@/store/nodeScore'
+panel/src/composables/serialListSaver.ts	main_only	多余			
+panel/src/composables/siteLatency.ts	main_only	多余			
+panel/src/composables/statistics.ts	different	实质差异	1	import { prettyBytesHelper } from '@/helper/utils'	import { systemResources } from '@/composables/systemResources'
+panel/src/composables/swipe.ts	different	实质差异	1	import { CONNECTION_TAB_TYPE, PROXY_TAB_TYPE, ROUTE_NAME } from '@/constant'	import { renderRoutes } from '@/helper'
+panel/src/composables/systemAlerts.ts	main_only	多余			
+panel/src/composables/systemResources.ts	main_only	多余			
+panel/src/composables/useCtrlsBar.ts	different	实质差异	7	  const { width: ctrlsBarWidth, bottom: ctrlsBarBottom } = useElementBounding(element)	  const { width: ctrlsBarWidth } = useElementBounding(element)
+panel/src/config/settingsItems.ts	different	实质差异	84	      { key: `${SETTINGS_MENU_KEY.general}.swipeInTabs`, label: 'swipeInTabs' },	      {
+panel/src/constant/brands.ts	different	实质差异	3	// 两个来源,都是 CC0 1.0,都只把用到的那些抄进来(装整包为了几十个图标不划算):	// 两个来源,都是 CC0 1.0;整张表与上游 v0.1.509 的 icons.json 逐条一致(711 条,
+panel/src/constant/index.ts	different	实质差异	75	}	  // 上游 v0.1.494:按节点评分排序(高分为好)
+panel/src/constant/market.ts	511_only	缺失			
+panel/src/constant/shareRegionDns.ts	main_only	多余			
+panel/src/directives/easeHeight.ts	main_only	多余			
+panel/src/directives/segmented.ts	main_only	多余			
+panel/src/directives/tip.ts	different	实质差异	3		import type { Props } from 'tippy.js'
+panel/src/helper/bandwidthUrl.ts	main_only	多余			
+panel/src/helper/cardScrollAnchor.ts	main_only	多余			
+panel/src/helper/clientAppCode.ts	main_only	多余			
+panel/src/helper/customDns.ts	main_only	多余			
+panel/src/helper/dnsProtocol.ts	main_only	多余			
+panel/src/helper/dohAddress.ts	main_only	多余			
+panel/src/helper/fakeIpFilter.ts	main_only	多余			
+panel/src/helper/geoCatalog.ts	different	实质差异	18	  cn: 'geoCategoryAttrCn',	  telemetry: 'geoCategoryAttrTelemetry',
+panel/src/helper/geoEntryCount.ts	different	实质差异	49	<长度不同>	<长度不同>
+panel/src/helper/iconSvg.ts	main_only	多余			
+panel/src/helper/iconUrl.ts	different	实质差异	5	import { findBrand } from '@/constant/brands'	import { customIconURL, isCustomIcon } from '@/api/icons'
+panel/src/helper/index.ts	different	实质差异	1	import { NOT_CONNECTED, PROXY_CHAIN_DIRECTION, PROXY_TYPE, ROUTE_NAME } from '@/constant'	import { NOT_CONNECTED, PROXY_TYPE, ROUTE_NAME } from '@/constant'
+panel/src/helper/indexeddb.ts	different	实质差异	2	import { customBackgroundURL } from '@/store/settings'	import { customBackgroundEnabled, customBackgroundURL } from '@/store/settings'
+panel/src/helper/kernelVersionText.ts	main_only	多余			
+panel/src/helper/latencyKeepalive.ts	main_only	多余			
+panel/src/helper/latencyReason.ts	main_only	多余			
+panel/src/helper/logMessage.ts	main_only	多余			
+panel/src/helper/logSeverity.ts	main_only	多余			
+panel/src/helper/nodeTip.ts	main_only	多余			
+panel/src/helper/notification.ts	different	实质差异	87	  alert.remove()	  // 先挂 toast-leaving 让它淡出再移除,直接 remove 是硬消失(与上游一致)。
+panel/src/helper/outboundName.ts	main_only	多余			
+panel/src/helper/persistentStorage.ts	different	实质差异	10		// 只有成功从后端读过一次完整快照,才允许自动回传。
+panel/src/helper/ruleFormat.ts	main_only	多余			
+panel/src/helper/ruleType.ts	different	实质差异	9	}	  // 目标端口(v0.1.500 站点集也有端口条目)。复用 routingPolicyPort,不另造一个键:
+panel/src/helper/shareLink.ts	different	实质差异	12	const hostPart = (address: string) => (address.includes(':') && !address.startsWith('[') ? `[${address}]` : address)	// 只在局域网 / 本机里能用的地址:私网和链路本地 IP、回环、localhost、.local / .lan 域名、不带点的主机名。
+panel/src/helper/sourceip.ts	different	实质差异	1	import { sourceIPLabelList } from '@/store/settings'	// 终端命名:对齐上游 v0.1.423,自己重写。
+panel/src/helper/subscriptionProgress.ts	main_only	多余			
+panel/src/helper/tagInput.ts	main_only	多余			
+panel/src/helper/trafficName.ts	different	实质差异	3	import type { OpenboxTrafficRow } from '@/api/openbox'	import type { OpenboxTrafficDim, OpenboxTrafficRow } from '@/api/openbox'
+panel/src/i18n/dns-filter.ts	511_only	缺失			
+panel/src/i18n/en.ts	different	实质差异	1	import { dnsFilterEn } from './dns-filter'	// 文案对齐上游 v0.1.413(中 / 繁 / 英),并入原先拆在 dns-filter / dns-page / client-app-page 等文件里的补充文案。
+panel/src/i18n/index.ts	different	实质差异	4	import en from './en'	
+panel/src/i18n/zh-tw.ts	different	实质差异	1	import type { LANG_MESSAGE } from './en'	// 文案对齐上游 v0.1.413(中 / 繁 / 英),并入原先拆在 dns-filter / dns-page / client-app-page 等文件里的补充文案。
+panel/src/i18n/zh.ts	different	实质差异	1	import type { LANG_MESSAGE } from './en'	// 文案对齐上游 v0.1.413(中 / 繁 / 英),并入原先拆在 dns-filter / dns-page / client-app-page 等文件里的补充文案。
+panel/src/main.ts	different	实质差异	7	import tip from './directives/tip'	import { vSegmented, vTabContent } from './directives/segmented'
+panel/src/router/index.ts	different	实质差异	1	import { ROUTE_NAME, SETTINGS_TAB } from '@/constant'	import { CONNECTION_WORKSPACE_TAB, ROUTE_NAME, SETTINGS_TAB } from '@/constant'
+panel/src/store/bandwidth.ts	main_only	多余			
+panel/src/store/connectionGroups.ts	main_only	多余			
+panel/src/store/connections.ts	different	实质差异	2	import { CONNECTION_TAB_TYPE, SORT_DIRECTION, SORT_TYPE } from '@/constant'	import {
+panel/src/store/customIcons.ts	main_only	多余			
+panel/src/store/latencyHistory.ts	different	实质差异	3	import { ref } from 'vue'	import { last } from 'lodash'
+panel/src/store/logs.ts	different	实质差异	2	import { LOG_LEVEL } from '@/constant'	import { CONNECTION_GROUP_MODE, LOG_LEVEL } from '@/constant'
+panel/src/store/nodeScore.ts	main_only	多余			
+panel/src/store/openboxFailover.ts	different	实质差异	2	import { fetchFailoverStatus } from '@/api/openbox'	import { fetchFailoverStatus, recheckFailover } from '@/api/openbox'
+panel/src/store/openboxSiteSets.ts	different	实质差异	3	import { directTestUrl, speedtestUrl } from '@/store/settings'	import { directTestUrl, speedtestExpectedStatus, speedtestUrl } from '@/store/settings'
+panel/src/store/openboxSubscriptions.ts	different	实质差异	1	import type { OpenboxSubscription } from '@/api/openbox'	import type { OpenboxSkippedNode, OpenboxSubscription, OpenboxSubscriptionSaveResult } from '@/api/openbox'
+panel/src/store/proxies.ts	different	实质差异	12	import { failoverDisplayName, failoverMembersOf, isFailoverGroup, isFailoverInternalTag } from '@/store/openboxFailover'	import {
+panel/src/store/settings.ts	different	实质差异	3	  DETAILED_CARD_STYLE,	  DEFAULT_CONNECTION_CARD_MOBILE,
+panel/src/types/index.d.ts	different	实质差异	36	  udp: boolean	  // 负载均衡组:内核按成员给出的当前活跃连接数(对齐上游 v0.1.388)
+panel/src/types/qrcode.d.ts	different	实质差异	1	// 只声明用到的那一个函数。不装 @types/qrcode:它会把 @types/node 拉进前端的类型范围,	// 只声明用到的那几个函数。不装 @types/qrcode:它会把 @types/node 拉进前端的类型范围,
+panel/src/views/ChainProxiesPage.vue	main_only	多余			
+panel/src/views/ClientAppPage.vue	main_only	多余			
+panel/src/views/ClientRoutingPage.vue	different	实质差异	24	      <div class="flex flex-col gap-2 px-2 md:py-2">	      <div class="flex flex-col app-page-content app-card-gap">
+panel/src/views/ConnectionsPage.vue	different	实质差异	2	  <div	  <!-- 「连接」页:顶栏左边是 路由 / 连接 / 日志 三个页签(原来的「规则」「日志」两个侧边栏入口并进来了),
+panel/src/views/DnsPage.vue	different	实质差异	6	    <div class="flex flex-col gap-2 p-2">	    <Teleport
+panel/src/views/HomePage.vue	different	实质差异	19	          <div	          <nav
+panel/src/views/KernelPage.vue	different	实质差异	7	      <div class="flex flex-col gap-2 px-2 md:py-2">	      <div class="flex flex-col app-page-content app-card-gap">
+panel/src/views/LoginPage.vue	different	实质差异	6	    <div class="card bg-base-100 w-full max-w-md gap-4 px-6 py-6 shadow-xl">	    <div class="card bg-base-100 w-full max-w-md app-card-gap app-card-inset shadow-xl">
+panel/src/views/LogsPage.vue	511_only	缺失			
+panel/src/views/OverviewPage.vue	different	实质差异	8	      <!-- 概览两张卡片:实时图表 + 每日流量。网络信息、连接拓扑、连接统计已去掉。 -->	      <!-- 概览几张卡片:硬件负载、网络状态(站点延迟 + 汇总 + 四张实时图)、流量洞察和节点质量。网络信息、连接拓扑、连接统计已去掉。 -->
+panel/src/views/ProxiesPage.vue	different	实质差异	6	      class="max-md:scrollbar-hidden min-h-0 flex-1 overflow-x-hidden"	      v-tab-content="proxiesTabShow"
+panel/src/views/RoutingPage.vue	different	实质差异	5	        class="flex flex-col gap-2 px-2 md:py-2"	        class="flex flex-col app-page-content app-card-gap"
+panel/src/views/RulesPage.vue	511_only	缺失			
+panel/src/views/SettingsPage.vue	different	实质差异	9	    <!-- 「面板设置」仍是一列堆叠的卡片,分组与顺序由 settingsMenuOrder 决定、可在	    <!-- 「常用设置」仍是一列堆叠的卡片,分组与顺序由 settingsMenuOrder 决定、可在
+panel/src/views/SetupPasswordPage.vue	different	实质差异	3	    <div class="card bg-base-100 w-full max-w-md gap-4 px-6 py-6 shadow-xl">	    <div class="card bg-base-100 w-full max-w-md app-card-gap app-card-inset shadow-xl">
+panel/src/views/ShareNetworkPage.vue	different	实质差异	11	        class="btn btn-circle btn-sm"	        class="btn btn-primary btn-circle btn-sm"
+panel/src/views/SubscriptionsPage.vue	different	实质差异	7	      <div class="flex flex-col gap-2 px-2 md:py-2">	      <div class="flex flex-col app-page-content app-card-gap">
+panel/tailwind.config.ts	different	实质差异	9	        ['low-latency']: 'oklch(0.648 0.15 160)',	        ['low-latency']: 'var(--app-latency-low)',
+panel/vite.config.ts	different	实质差异	10	  process.env.ZASHBOARD_DEV_PROXY_PORT || process.env.PORT || '2026',	  process.env.ZASHBOARD_DEV_PROXY_PORT || process.env.PORT || '3036',
+scripts/check-eol.sh	main_only	多余			
+scripts/check-package-lf.sh	main_only	多余			
+scripts/compare-upstream-511.py	main_only	多余			
+scripts/export-upstream-511.py	main_only	多余			
+scripts/native-arm64/openbox-core	different	二进制			
+scripts/precheck.sh	main_only	多余			
+scripts/preflight.sh	main_only	多余			
+scripts/uninstall.sh	different	实质差异	312	if [ -x "$CORE_SVC" ]; then	# 有意例外(见 backend/docs/ALIGNMENT.md 的例外 F):上游没有虚拟终端网络,

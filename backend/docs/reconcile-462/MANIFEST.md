@@ -93,3 +93,9 @@
 | 88 | `user-groups.test.mjs` | 470 | 其余 | 470 | 198 | 已读 |
 
 合计：88 个文件，14811 行，5358 条登记。
+
+## 附：fixtures
+
+- `fixtures/geoip-telegram.mrs`：二进制 fixture，与 `.7` sha256 相同。
+- `fixtures/geosite-tesla.mrs`：二进制 fixture，与 `.7` sha256 相同。
+- 因此 engine 实际 90 个文件 = 清单 88 个 `.mjs` + 2 个 fixtures；fixtures 不产生逐行登记条目，但已纳入 CHECKLIST-511。

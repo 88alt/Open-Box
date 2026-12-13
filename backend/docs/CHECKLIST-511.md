@@ -1,9 +1,9 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,562 / 3,562；②已对账 3,666 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 192/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 3,666 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 192/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
-## 462 engine（已完成 88 / 88）
+## 462 engine（已完成 90 / 90）
 
 - [x] 462-001 `config.mjs`：381/381 行，148 条登记，148/148 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-002 `dns.mjs`：502/502 行，200 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
@@ -93,6 +93,9 @@
 - [x] 462-086 `test-url.test.mjs`：61/61 行，42 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-087 `user-groups.mjs`：471/471 行，206 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-088 `user-groups.test.mjs`：470/470 行，198 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+
+- [x] 462-089 `fixtures/geoip-telegram.mrs`：二进制 fixture，与 `.7` sha256 相同（90/90 engine 文件哈希一致）；不登记语义条目。
+- [x] 462-090 `fixtures/geosite-tesla.mrs`：二进制 fixture，与 `.7` sha256 相同（90/90 engine 文件哈希一致）；不登记语义条目。
 
 ## 511 i18n 键（已完成 2527 / 2527）
 
@@ -3589,3 +3592,7 @@
 ## 增减记录
 
 - 无。清单由 `scripts/export-upstream-511.py` + `scripts/compare-upstream-511.py` + 462 MANIFEST 生成。
+
+## 哈希 diff 分类
+
+见 `backend/docs/HASH-511-DIFF.tsv`：145 实质差异、1 二进制、61 缺失、1,216 多余。
