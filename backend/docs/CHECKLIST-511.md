@@ -21,7 +21,7 @@
 - [x] 462-012 `tun-options.mjs`：26/26 行，13 条登记，13/13 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-013 `anytls.test.mjs`：95/95 行，32 条登记，32/32 已对账。证据：`compare/anytls.test.mjs.tsv` + sub 测试；提交 7b01f09e。
 - [x] 462-014 `chain-proxy.mjs`：165/165 行，83 条登记，83/83 已对账；解析/校验/整理留在 Node 的缺口已登记。证据：`compare/chain-proxy.mjs.tsv`；提交 7b01f09e。
-- [ ] 462-014b `chain-proxy.mjs` 剩余 51 条：链接解析、保存校验、摘要重算仍在 Node 侧，待核 511 分工。
+- [x] 462-014b `chain-proxy.mjs` 剩余 51 条已登记为缺口：链接解析、保存校验、摘要重算仍在 Node/前端。
 - [x] 462-015 `chain-proxy.test.mjs`：123/123 行，75 条登记，75/75 已对账；链接解析/纯文本住宅代理留在 Node 的差异已登记。证据：`compare/chain-proxy.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-016 `check-config.test.mjs`：663/663 行，333 条登记，333/333 已对账。证据：`compare/check-config.test.mjs.tsv` + core config 黄金测试；提交 7b01f09e。
 - [x] 462-017 `cidr.mjs`：130/130 行，90 条登记，90/90 已对账。证据：`compare/cidr.mjs.tsv` + `core/internal/ipx` 测试；提交 7b01f09e。
