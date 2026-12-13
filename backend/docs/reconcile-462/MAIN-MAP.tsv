@@ -3076,12 +3076,12 @@ dns-rewrite.test.mjs	97	dnsmasqForwardPlan 含重写域名		未定位
 dns-rewrite.test.mjs	112	memStore		未定位
 dns-rewrite.test.mjs	117	ensureDnsRewriteDefaults 补默认两条		未定位
 dns-rewrite.test.mjs	146	restoreDefaultRules 只重置/补回默认项		未定位
-dns-upstream.test.mjs	1	assert		未定位
-dns-upstream.test.mjs	2	test		未定位
-dns-upstream.test.mjs	3	dns-upstream.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns-upstream.test.mjs	5	isValidDnsUpstream 只认 IPv4/IPv6		未定位
-dns-upstream.test.mjs	14	协议与 server 条目形状		未定位
-dns-upstream.test.mjs	31	normalizeDnsUpstream 老档案归一		未定位
+dns-upstream.test.mjs	1	assert	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
+dns-upstream.test.mjs	2	test	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
+dns-upstream.test.mjs	3	dns-upstream.mjs 导出	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
+dns-upstream.test.mjs	5	isValidDnsUpstream 只认 IPv4/IPv6	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
+dns-upstream.test.mjs	14	协议与 server 条目形状	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
+dns-upstream.test.mjs	31	normalizeDnsUpstream 老档案归一	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns.test.mjs	1	assert		未定位
 dns.test.mjs	2	test		未定位
 dns.test.mjs	3	dns.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3079,12 +3079,12 @@
 | 3075 | `dns-rewrite.test.mjs:112` | function | memStore — 用 Map 构造 store 桩 |  |  | 未核对 |  |  |  |
 | 3076 | `dns-rewrite.test.mjs:117` | test | ensureDnsRewriteDefaults 补默认两条 — 未初始化补默认并记 initialized；再调用返回 false；清空/改过不回填；已有同源用户规则时只补缺的 |  |  | 未核对 |  |  |  |
 | 3077 | `dns-rewrite.test.mjs:146` | test | restoreDefaultRules 只重置/补回默认项 — 自定义规则保留，被改过的默认项重置，同源自定义规则让默认项让位 |  |  | 未核对 |  |  |  |
-| 3078 | `dns-upstream.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3079 | `dns-upstream.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3080 | `dns-upstream.test.mjs:3` | import | dns-upstream.mjs 导出 — DNS_PROTOCOLS、dnsPortOr、dnsProtocolOr、dnsServerEntry、isValidDnsPort、isValidDnsUpstream、normalizeDnsUpstream |  |  | 未核对 |  |  |  |
-| 3081 | `dns-upstream.test.mjs:5` | test | isValidDnsUpstream 只认 IPv4/IPv6 — 合法裸地址通过；域名、协议、端口、路径、空白、未指定地址、非字符串均失败 |  |  | 未核对 |  |  |  |
-| 3082 | `dns-upstream.test.mjs:14` | test | 协议与 server 条目形状 — DNS_PROTOCOLS 仅 udp/tcp，未知协议兜底，端口非 53 才写 server_port |  |  | 未核对 |  |  |  |
-| 3083 | `dns-upstream.test.mjs:31` | test | normalizeDnsUpstream 老档案归一 — DoH/DoT 折成主机 IP、域名折空、方括号 v6 去括号、空白去空白 |  |  | 未核对 |  |  |  |
+| 3078 | `dns-upstream.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
+| 3079 | `dns-upstream.test.mjs:2` | import | test — node:test | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
+| 3080 | `dns-upstream.test.mjs:3` | import | dns-upstream.mjs 导出 — DNS_PROTOCOLS、dnsPortOr、dnsProtocolOr、dnsServerEntry、isValidDnsPort、isValidDnsUpstream、normalizeDnsUpstream | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
+| 3081 | `dns-upstream.test.mjs:5` | test | isValidDnsUpstream 只认 IPv4/IPv6 — 合法裸地址通过；域名、协议、端口、路径、空白、未指定地址、非字符串均失败 | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
+| 3082 | `dns-upstream.test.mjs:14` | test | 协议与 server 条目形状 — DNS_PROTOCOLS 仅 udp/tcp，未知协议兜底，端口非 53 才写 server_port | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
+| 3083 | `dns-upstream.test.mjs:31` | test | normalizeDnsUpstream 老档案归一 — DoH/DoT 折成主机 IP、域名折空、方括号 v6 去括号、空白去空白 | core/internal/routing/dnsupstream*；dnsupstream 测试 | 地址/协议/端口/归一期望相同 | 一致 | dnsupstream 测试 | 行为测试 |  |
 | 3084 | `dns.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 3085 | `dns.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 3086 | `dns.test.mjs:3` | import | dns.mjs 导出 — buildDns as rawBuildDns、buildDnsWithResolvers、directResolverServers、dnsPolicyClasses、ipv6ProxyMode、FAKEIP_V4、HTTPS_RR_RULE、applyProxyUpstreamRoutes、isProxyResolverTag |  |  | 未核对 |  |  |  |
