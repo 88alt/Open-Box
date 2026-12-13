@@ -3767,14 +3767,14 @@ node-fields.mjs	92	sip003Plugin	backend/internal/sub/clash.go 的 plugin 映射	
 node-fields.mjs	94	if (!raw) return undefined	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
 node-fields.mjs	97	if (!name) throw new UnsupportedPluginError	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
 node-fields.mjs	98	return { plugin: name, plugin_opts: rest.join(';') }	backend/internal/sub/clash.go 的 plugin 映射	一致（Go 部署侧）
-node-fields.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-node-fields.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-node-fields.test.mjs	3	UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin		未定位
-node-fields.test.mjs	5	sing-box 1.14 不接受 Clash 的 unsafe 指纹,仅归一为 chrome		未定位
-node-fields.test.mjs	13	normalizeVlessFlow 只认 xtls-rprx-vision		未定位
-node-fields.test.mjs	24	normalizeRealityShortId:十六进制最长 16 位		未定位
-node-fields.test.mjs	36	clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法		未定位
-node-fields.test.mjs	46	sip003Plugin:ss:// 的 plugin= 参数		未定位
+node-fields.test.mjs	1	node:assert/strict	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	2	node:test	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	3	UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	5	sing-box 1.14 不接受 Clash 的 unsafe 指纹,仅归一为 chrome	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	13	normalizeVlessFlow 只认 xtls-rprx-vision	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	24	normalizeRealityShortId:十六进制最长 16 位	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	36	clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法	core/internal/emit/fields.go；fields/emit 测试	一致
+node-fields.test.mjs	46	sip003Plugin:ss:// 的 plugin= 参数	core/internal/emit/fields.go；fields/emit 测试	一致
 node-model.mjs	1	NODE_TYPES		未定位
 node-model.mjs	5	isNodeType		未定位
 node-model.mjs	11	nodeName		未定位

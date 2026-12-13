@@ -1,0 +1,9 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-fields.test.mjs	1	import	node:assert/strict	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	2	import	node:test	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	3	import	UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	5	test	sing-box 1.14 不接受 Clash 的 unsafe 指纹,仅归一为 chrome	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	13	test	normalizeVlessFlow 只认 xtls-rprx-vision	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	24	test	normalizeRealityShortId:十六进制最长 16 位	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	36	test	clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	
+node-fields.test.mjs	46	test	sip003Plugin:ss:// 的 plugin= 参数	一致	core/internal/emit/fields.go；fields/emit 测试	指纹/flow/short_id/插件期望相同	fields 测试	行为测试	

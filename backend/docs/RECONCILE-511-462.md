@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3770,14 +3770,14 @@
 | 3766 | `node-fields.mjs:94` | branch | if (!raw) return undefined — 空串不生成插件 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
 | 3767 | `node-fields.mjs:97` | branch | if (!name) throw new UnsupportedPluginError — 未知插件名抛出 | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
 | 3768 | `node-fields.mjs:98` | branch | return { plugin: name, plugin_opts: rest.join(';') } — 其余段去空白、去空项后拼回 plugin_opts | backend/internal/sub/clash.go 的 plugin 映射 | 归一规则与 462 相同 | 一致（Go 部署侧） | fields/emit 测试 | 行为测试 |  |
-| 3769 | `node-fields.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
-| 3770 | `node-fields.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
-| 3771 | `node-fields.test.mjs:3` | import | UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin — 从 ./node-fields.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 3772 | `node-fields.test.mjs:5` | test | sing-box 1.14 不接受 Clash 的 unsafe 指纹,仅归一为 chrome — unsafe/大小写空白变体归一为 chrome，其它指纹与 undefined 原样 |  |  | 未核对 |  |  |  |
-| 3773 | `node-fields.test.mjs:13` | test | normalizeVlessFlow 只认 xtls-rprx-vision — -udp443 变体归一；direct/none/空/null 全部 undefined（GitHub #23） |  |  | 未核对 |  |  |  |
-| 3774 | `node-fields.test.mjs:24` | test | normalizeRealityShortId:十六进制最长 16 位 — 合法十六进制保留；null/undefined/'null'/空/非十六进制/17 位均 undefined（GitHub #19） |  |  | 未核对 |  |  |  |
-| 3775 | `node-fields.test.mjs:36` | test | clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法 — obfs 默认 http、simple-obfs 别名；v2ray-plugin 拼 mode/host/path/tls/mux=0；shadow-tls/restls 抛 UnsupportedPluginError（GitHub #21） |  |  | 未核对 |  |  |  |
-| 3776 | `node-fields.test.mjs:46` | test | sip003Plugin:ss:// 的 plugin= 参数 — 第一段插件名、其余原样为 plugin_opts；空/null undefined；shadow-tls 抛错 |  |  | 未核对 |  |  |  |
+| 3769 | `node-fields.test.mjs:1` | import | node:assert/strict — 测试断言 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3770 | `node-fields.test.mjs:2` | import | node:test — 测试运行器 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3771 | `node-fields.test.mjs:3` | import | UnsupportedPluginError, clashSsPlugin, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin — 从 ./node-fields.mjs 导入被测函数 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3772 | `node-fields.test.mjs:5` | test | sing-box 1.14 不接受 Clash 的 unsafe 指纹,仅归一为 chrome — unsafe/大小写空白变体归一为 chrome，其它指纹与 undefined 原样 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3773 | `node-fields.test.mjs:13` | test | normalizeVlessFlow 只认 xtls-rprx-vision — -udp443 变体归一；direct/none/空/null 全部 undefined（GitHub #23） | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3774 | `node-fields.test.mjs:24` | test | normalizeRealityShortId:十六进制最长 16 位 — 合法十六进制保留；null/undefined/'null'/空/非十六进制/17 位均 undefined（GitHub #19） | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3775 | `node-fields.test.mjs:36` | test | clashSsPlugin:obfs / v2ray-plugin 按 SIP003 写法 — obfs 默认 http、simple-obfs 别名；v2ray-plugin 拼 mode/host/path/tls/mux=0；shadow-tls/restls 抛 UnsupportedPluginError（GitHub #21） | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
+| 3776 | `node-fields.test.mjs:46` | test | sip003Plugin:ss:// 的 plugin= 参数 — 第一段插件名、其余原样为 plugin_opts；空/null undefined；shadow-tls 抛错 | core/internal/emit/fields.go；fields/emit 测试 | 指纹/flow/short_id/插件期望相同 | 一致 | fields 测试 | 行为测试 |  |
 | 3777 | `node-model.mjs:1` | constant | NODE_TYPES — Object.freeze 的十种协议：shadowsocks/vmess/vless/trojan/hysteria2/tuic/wireguard/anytls/socks/http |  |  | 未核对 |  |  |  |
 | 3778 | `node-model.mjs:5` | export | isNodeType — 导出函数 isNodeType(value)：判断是否在 NODE_TYPES 内 |  |  | 未核对 |  |  |  |
 | 3779 | `node-model.mjs:11` | function | nodeName — 节点名兜底逻辑，名称按机场原文保留，不校验字符集 |  |  | 未核对 |  |  |  |
