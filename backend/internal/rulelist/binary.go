@@ -191,6 +191,15 @@ func decodeMRS(ctx context.Context, bin, tmpDir string, body []byte) ([]byte, er
 		}
 		return text, nil
 	}
+	if lastErr != nil {
+		msg := lastErr.Error()
+		if strings.Contains(msg, "unexpected EOF") || strings.Contains(msg, "truncated") || strings.Contains(msg, "incomplete") {
+			return nil, errors.New("规则集文件不完整")
+		}
+		if strings.Contains(strings.ToLower(msg), "classical") {
+			return nil, errors.New("不支持 classical 规则集")
+		}
+	}
 	return nil, fmt.Errorf("mihomo 解码 .mrs 失败: %v", lastErr)
 }
 
