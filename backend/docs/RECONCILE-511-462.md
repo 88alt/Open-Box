@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2995,18 +2995,18 @@
 | 2991 | `countries.test.mjs:25` | test | assert matchRegion Malaysia — '🇲🇾 Malaysia 01' → MY |  |  | 未核对 |  |  |  |
 | 2992 | `countries.test.mjs:26` | test | assert matchRegion IPLC in HK — → HK (ambiguous 'in' removed) |  |  | 未核对 |  |  |  |
 | 2993 | `countries.test.mjs:27` | test | assert matchRegion New York — null (not NZ) |  |  | 未核对 |  |  |  |
-| 2994 | `dictionaries.mjs:1` | export | DEFAULT_REGION_DICT — default region dictionary array, 9 entries lines 2-12 (US/HK/JP/SG/TW/KR/GB/DE + CN last) |  |  | 未核对 |  |  |  |
-| 2995 | `dictionaries.mjs:2` | constant | US — {code:'US',name:'美国',keywords:[us,united states,america,美国,美國,洛杉矶,...]} |  |  | 未核对 |  |  |  |
-| 2996 | `dictionaries.mjs:3` | constant | HK — {code:'HK',name:'香港',keywords:[hk,hong kong,hongkong,香港,深港]} |  |  | 未核对 |  |  |  |
-| 2997 | `dictionaries.mjs:4` | constant | JP — {code:'JP',name:'日本',keywords:[jp,japan,日本,东京,東京,大阪]} |  |  | 未核对 |  |  |  |
-| 2998 | `dictionaries.mjs:5` | constant | SG — {code:'SG',name:'新加坡',keywords:[sg,singapore,新加坡,狮城,獅城]} |  |  | 未核对 |  |  |  |
-| 2999 | `dictionaries.mjs:6` | constant | TW — {code:'TW',name:'台湾',keywords:[tw,taiwan,台湾,台灣,臺灣,台北]} |  |  | 未核对 |  |  |  |
-| 3000 | `dictionaries.mjs:7` | constant | KR — {code:'KR',name:'韩国',keywords:[kr,korea,韩国,韓國,首尔,首爾]} |  |  | 未核对 |  |  |  |
-| 3001 | `dictionaries.mjs:8` | constant | GB — {code:'GB',name:'英国',keywords:[uk,gb,united kingdom,britain,英国,英國,伦敦,倫敦]} |  |  | 未核对 |  |  |  |
-| 3002 | `dictionaries.mjs:9` | constant | DE — {code:'DE',name:'德国',keywords:[de,germany,德国,德國,法兰克福,法蘭克福]} |  |  | 未核对 |  |  |  |
-| 3003 | `dictionaries.mjs:11` | constant | CN — {code:'CN',name:'中国',keywords:[cn,china,中国,中國,回国,回國,back to china]}; placed last so region words win |  |  | 未核对 |  |  |  |
-| 3004 | `dictionaries.mjs:17` | export | DEFAULT_FEATURE_KEYWORDS — flat keyword list ['iepl','iplc','ipv6','专线','家宽','2x']; matched keyword (uppercased) is written into node name |  |  | 未核对 |  |  |  |
-| 3005 | `dictionaries.mjs:22` | export | DEFAULT_EXCLUDE_KEYWORDS — ['官网','工单','客服'] conservative defaults for filtering ad/announcement entries |  |  | 未核对 |  |  |  |
+| 2994 | `dictionaries.mjs:1` | export | DEFAULT_REGION_DICT — default region dictionary array, 9 entries lines 2-12 (US/HK/JP/SG/TW/KR/GB/DE + CN last) | backend/internal/subs/rename.go:37-48 defaultRegionDict | 9 个地区、顺序 US/HK/JP/SG/TW/KR/GB/DE/CN | 一致 | rename 测试 | 行为测试 |  |
+| 2995 | `dictionaries.mjs:2` | constant | US — {code:'US',name:'美国',keywords:[us,united states,america,美国,美國,洛杉矶,...]} | rename.go:39 | us/united states/america/美国/美國/洛杉矶/洛杉磯/硅谷/圣何塞/西雅图/纽约 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 2996 | `dictionaries.mjs:3` | constant | HK — {code:'HK',name:'香港',keywords:[hk,hong kong,hongkong,香港,深港]} | rename.go:40 | hk/hong kong/hongkong/香港/深港 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 2997 | `dictionaries.mjs:4` | constant | JP — {code:'JP',name:'日本',keywords:[jp,japan,日本,东京,東京,大阪]} | rename.go:41 | jp/japan/日本/东京/東京/大阪 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 2998 | `dictionaries.mjs:5` | constant | SG — {code:'SG',name:'新加坡',keywords:[sg,singapore,新加坡,狮城,獅城]} | rename.go:42 | sg/singapore/新加坡/狮城/獅城 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 2999 | `dictionaries.mjs:6` | constant | TW — {code:'TW',name:'台湾',keywords:[tw,taiwan,台湾,台灣,臺灣,台北]} | rename.go:43 | tw/taiwan/台湾/台灣/臺灣/台北 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 3000 | `dictionaries.mjs:7` | constant | KR — {code:'KR',name:'韩国',keywords:[kr,korea,韩国,韓國,首尔,首爾]} | rename.go:44 | kr/korea/韩国/韓國/首尔/首爾 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 3001 | `dictionaries.mjs:8` | constant | GB — {code:'GB',name:'英国',keywords:[uk,gb,united kingdom,britain,英国,英國,伦敦,倫敦]} | rename.go:45 | uk/gb/united kingdom/britain/英国/英國/伦敦/倫敦 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 3002 | `dictionaries.mjs:9` | constant | DE — {code:'DE',name:'德国',keywords:[de,germany,德国,德國,法兰克福,法蘭克福]} | rename.go:46 | de/germany/德国/德國/法兰克福/法蘭克福 | 一致 | 代码逐词对照 | 代码对照 |  |
+| 3003 | `dictionaries.mjs:11` | constant | CN — {code:'CN',name:'中国',keywords:[cn,china,中国,中國,回国,回國,back to china]}; placed last so region words win | rename.go:47-48 | cn/china/中国/中國/回国/回國/back to china，排最后 | 一致（511 同序） | 代码逐词对照 | 代码对照 |  |
+| 3004 | `dictionaries.mjs:17` | export | DEFAULT_FEATURE_KEYWORDS — flat keyword list ['iepl','iplc','ipv6','专线','家宽','2x']; matched keyword (uppercased) is written into node name | rename.go:50-51 | 462 为 6 词；main 按 511 的 15 词表（含 tud/vm/ALi/AnGe/zo/org/yy/RN/0.5） | 一致（511 已扩展） | 代码对照 | 代码对照 |  |
+| 3005 | `dictionaries.mjs:22` | export | DEFAULT_EXCLUDE_KEYWORDS — ['官网','工单','客服'] conservative defaults for filtering ad/announcement entries | rename.go:52-53 | 462 为 3 词；main 按 511 的 13 词表 | 一致（511 已扩展） | 代码对照 | 代码对照 |  |
 | 3006 | `direct-hosts.mjs:4` | import | cidrsOverlap — 从 ./cidr.mjs 导入 CIDR 重叠判断 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | directhosts 对照 | 读代码 |  |
 | 3007 | `direct-hosts.mjs:10` | export | SHARED_CDN_CIDRS — 导出 Object.freeze 的 Cloudflare 地址段数组 | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |
 | 3008 | `direct-hosts.mjs:11` | constant | SHARED_CDN_CIDRS 内容 — 15 个 IPv4 段（173.245.48.0/20 … 131.0.72.0/22） | core/internal/directhosts/nodedirect.go:9-23 | Cloudflare 22 段 | 一致 | directhosts/clientbuild 对照 + 测试 | 行为测试 |  |

@@ -1,0 +1,13 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dictionaries.mjs	1	const	DEFAULT_REGION_DICT 9 条，CN 最后	一致	backend/internal/subs/rename.go:37-48 defaultRegionDict	9 个地区、顺序 US/HK/JP/SG/TW/KR/GB/DE/CN	rename 测试	行为测试	
+dictionaries.mjs	2	entry	US 关键词	一致	rename.go:39	us/united states/america/美国/美國/洛杉矶/洛杉磯/硅谷/圣何塞/西雅图/纽约	代码逐词对照	代码对照	
+dictionaries.mjs	3	entry	HK 关键词	一致	rename.go:40	hk/hong kong/hongkong/香港/深港	代码逐词对照	代码对照	
+dictionaries.mjs	4	entry	JP 关键词	一致	rename.go:41	jp/japan/日本/东京/東京/大阪	代码逐词对照	代码对照	
+dictionaries.mjs	5	entry	SG 关键词	一致	rename.go:42	sg/singapore/新加坡/狮城/獅城	代码逐词对照	代码对照	
+dictionaries.mjs	6	entry	TW 关键词	一致	rename.go:43	tw/taiwan/台湾/台灣/臺灣/台北	代码逐词对照	代码对照	
+dictionaries.mjs	7	entry	KR 关键词	一致	rename.go:44	kr/korea/韩国/韓國/首尔/首爾	代码逐词对照	代码对照	
+dictionaries.mjs	8	entry	GB 关键词	一致	rename.go:45	uk/gb/united kingdom/britain/英国/英國/伦敦/倫敦	代码逐词对照	代码对照	
+dictionaries.mjs	9	entry	DE 关键词	一致	rename.go:46	de/germany/德国/德國/法兰克福/法蘭克福	代码逐词对照	代码对照	
+dictionaries.mjs	11	entry	CN 最后	一致（511 同序）	rename.go:47-48	cn/china/中国/中國/回国/回國/back to china，排最后	代码逐词对照	代码对照	
+dictionaries.mjs	17	const	DEFAULT_FEATURE_KEYWORDS	一致（511 已扩展）	rename.go:50-51	462 为 6 词；main 按 511 的 15 词表（含 tud/vm/ALi/AnGe/zo/org/yy/RN/0.5）	代码对照	代码对照	
+dictionaries.mjs	22	const	DEFAULT_EXCLUDE_KEYWORDS	一致（511 已扩展）	rename.go:52-53	462 为 3 词；main 按 511 的 13 词表	代码对照	代码对照	

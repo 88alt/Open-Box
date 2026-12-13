@@ -2992,18 +2992,18 @@ countries.test.mjs	23	assert HK		未定位
 countries.test.mjs	25	assert matchRegion Malaysia		未定位
 countries.test.mjs	26	assert matchRegion IPLC in HK		未定位
 countries.test.mjs	27	assert matchRegion New York		未定位
-dictionaries.mjs	1	DEFAULT_REGION_DICT		未定位
-dictionaries.mjs	2	US		未定位
-dictionaries.mjs	3	HK		未定位
-dictionaries.mjs	4	JP		未定位
-dictionaries.mjs	5	SG		未定位
-dictionaries.mjs	6	TW		未定位
-dictionaries.mjs	7	KR		未定位
-dictionaries.mjs	8	GB		未定位
-dictionaries.mjs	9	DE		未定位
-dictionaries.mjs	11	CN		未定位
-dictionaries.mjs	17	DEFAULT_FEATURE_KEYWORDS		未定位
-dictionaries.mjs	22	DEFAULT_EXCLUDE_KEYWORDS		未定位
+dictionaries.mjs	1	DEFAULT_REGION_DICT	backend/internal/subs/rename.go:37-48 defaultRegionDict	一致
+dictionaries.mjs	2	US	rename.go:39	一致
+dictionaries.mjs	3	HK	rename.go:40	一致
+dictionaries.mjs	4	JP	rename.go:41	一致
+dictionaries.mjs	5	SG	rename.go:42	一致
+dictionaries.mjs	6	TW	rename.go:43	一致
+dictionaries.mjs	7	KR	rename.go:44	一致
+dictionaries.mjs	8	GB	rename.go:45	一致
+dictionaries.mjs	9	DE	rename.go:46	一致
+dictionaries.mjs	11	CN	rename.go:47-48	一致（511 同序）
+dictionaries.mjs	17	DEFAULT_FEATURE_KEYWORDS	rename.go:50-51	一致（511 已扩展）
+dictionaries.mjs	22	DEFAULT_EXCLUDE_KEYWORDS	rename.go:52-53	一致（511 已扩展）
 direct-hosts.mjs	4	cidrsOverlap	Go 包导入	一致（Go 移植）
 direct-hosts.mjs	10	SHARED_CDN_CIDRS	core/internal/directhosts/nodedirect.go:9-23	一致
 direct-hosts.mjs	11	SHARED_CDN_CIDRS 内容	core/internal/directhosts/nodedirect.go:9-23	一致
