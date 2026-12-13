@@ -3540,55 +3540,55 @@ groups.test.mjs	21	buildProxyGroupModel 汇总所有区域组名		未定位
 groups.test.mjs	27	空输入		未定位
 groups.test.mjs	31	带订阅名前缀的节点仍按地区分组		未定位
 groups.test.mjs	42	认不出国别的节点分到「其他地区」组		未定位
-hot-swap.mjs	4	GROUP_TYPES		未定位
-hot-swap.mjs	5	isGroup	backend/internal/hotswap/hotswap.go:85	已定位
-hot-swap.mjs	8	canonical	backend/internal/mihomo/compile.go:81	已定位
-hot-swap.mjs	9	Array.isArray(value)		未定位
-hot-swap.mjs	10	value && typeof value === 'object'	backend/internal/contentfilter/rules.go:355	已定位
-hot-swap.mjs	13	JSON.stringify(value === undefined ? null : value)	backend/internal/httpx/httpx.go:16	已定位
-hot-swap.mjs	18	outboundKey	backend/internal/hotswap/hotswap.go:100	已定位
-hot-swap.mjs	19	o.type === 'selector'	backend/internal/entrybypass/ranges.go:88	已定位
-hot-swap.mjs	23	entriesOf	backend/internal/hotswap/hotswap.go:117	已定位
-hot-swap.mjs	25	for (const o of config.outbounds || [])		未定位
-hot-swap.mjs	26	for (const e of config.endpoints || [])		未定位
-hot-swap.mjs	29	dependenciesOf	backend/internal/hotswap/hotswap.go:158	已定位
-hot-swap.mjs	34	planOutboundUpdate		未定位
-hot-swap.mjs	37	kindChanged	backend/internal/hotswap/hotswap.go:188	已定位
-hot-swap.mjs	38	if (kindChanged.length) return { error }		未定位
-hot-swap.mjs	39	changed	backend/internal/clientapp/clientconfig.go:166	已定位
-hot-swap.mjs	40	removed	backend/internal/entrybypass/ranges.go:229	已定位
-hot-swap.mjs	42	touched	backend/internal/contentfilter/store_row.go:232	已定位
-hot-swap.mjs	43	for (let grew = true; grew;)		未定位
-hot-swap.mjs	46	if (touched.has(tag) || !isGroup(a.value)) continue		未定位
-hot-swap.mjs	47	a.value.outbounds.some((m) => touched.has(m))	backend/internal/auth/limiter.go:56	已定位
-hot-swap.mjs	57	visit	backend/internal/hotswap/hotswap.go:238	已定位
-hot-swap.mjs	58	state === 'done'	backend/internal/auth/auth.go:62	已定位
-hot-swap.mjs	59	state === 'visiting'	backend/internal/auth/auth.go:62	已定位
-hot-swap.mjs	61	for (const dep of dependenciesOf(...))		未定位
-hot-swap.mjs	67	order.push(tag)	backend/internal/clientbuild/build.go:251	已定位
-hot-swap.mjs	70	for (const tag of changed)		未定位
-hot-swap.mjs	72	if (cycle) return { error }		未定位
-hot-swap.mjs	75	for (const tag of order)		未定位
-hot-swap.mjs	78	if (dep) return { error }		未定位
-hot-swap.mjs	84	visitRemove	backend/internal/hotswap/hotswap.go:284	已定位
-hot-swap.mjs	88	removedSet.has(other) && dependenciesOf(...).includes(tag)		未定位
-hot-swap.mjs	92	for (const tag of removed) visitRemove(tag)		未定位
-hot-swap.mjs	93	return { endpoints, outbounds, remove, created, replaced }		未定位
-hot-swap.mjs	103	withOutbounds		未定位
-hot-swap.mjs	105	for (const key of Object.keys(deployed))		未定位
-hot-swap.mjs	109	out.outbounds = fresh.outbounds || []	backend/cmd/openbox-backend/main.go:597	已定位
-hot-swap.mjs	110	Array.isArray(fresh.endpoints) && fresh.endpoints.length		未定位
-hot-swap.mjs	115	configRestartKeys		未定位
-hot-swap.mjs	117	filter(key !== 'outbounds' && key !== 'endpoints' && canonical 不同)		未定位
-hot-swap.mjs	128	swapPlan		未定位
-hot-swap.mjs	129	before		未定位
-hot-swap.mjs	130	after		未定位
-hot-swap.mjs	132	if (keys.length) return { ok: false, reason }		未定位
-hot-swap.mjs	134	if (plan.error) return { ok: false, reason }		未定位
-hot-swap.mjs	135	filesBefore		未定位
-hot-swap.mjs	136	filesAfter		未定位
-hot-swap.mjs	138	writeFiles		未定位
-hot-swap.mjs	139	return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles }		未定位
+hot-swap.mjs	4	GROUP_TYPES	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	5	isGroup	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	8	canonical	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	9	Array.isArray(value)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	10	value && typeof value === 'object'	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	13	JSON.stringify(value === undefined ? null : value)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	18	outboundKey	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	19	o.type === 'selector'	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	23	entriesOf	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	25	for (const o of config.outbounds || [])	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	26	for (const e of config.endpoints || [])	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	29	dependenciesOf	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	34	planOutboundUpdate	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	37	kindChanged	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	38	if (kindChanged.length) return { error }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	39	changed	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	40	removed	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	42	touched	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	43	for (let grew = true; grew;)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	46	if (touched.has(tag) || !isGroup(a.value)) continue	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	47	a.value.outbounds.some((m) => touched.has(m))	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	57	visit	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	58	state === 'done'	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	59	state === 'visiting'	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	61	for (const dep of dependenciesOf(...))	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	67	order.push(tag)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	70	for (const tag of changed)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	72	if (cycle) return { error }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	75	for (const tag of order)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	78	if (dep) return { error }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	84	visitRemove	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	88	removedSet.has(other) && dependenciesOf(...).includes(tag)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	92	for (const tag of removed) visitRemove(tag)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	93	return { endpoints, outbounds, remove, created, replaced }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	103	withOutbounds	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	105	for (const key of Object.keys(deployed))	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	109	out.outbounds = fresh.outbounds || []	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	110	Array.isArray(fresh.endpoints) && fresh.endpoints.length	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	115	configRestartKeys	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	117	filter(key !== 'outbounds' && key !== 'endpoints' && canonical 不同)	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	128	swapPlan	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	129	before	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	130	after	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	132	if (keys.length) return { ok: false, reason }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	134	if (plan.error) return { ok: false, reason }	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	135	filesBefore	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	136	filesAfter	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	138	writeFiles	backend/internal/hotswap/hotswap.go	一致
+hot-swap.mjs	139	return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles }	backend/internal/hotswap/hotswap.go	一致
 icon-index.mjs	5	fs	backend/internal/clientapp/icons.go:14-70	一致
 icon-index.mjs	6	zlib	backend/internal/clientapp/icons.go:14-70	一致
 icon-index.mjs	7	fileURLToPath	backend/internal/clientapp/icons.go:14-70	一致

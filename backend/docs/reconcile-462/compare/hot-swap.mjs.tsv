@@ -1,0 +1,50 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+hot-swap.mjs	4	constant	GROUP_TYPES	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	5	function	isGroup	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	8	export	canonical	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	9	branch	Array.isArray(value)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	10	branch	value && typeof value === 'object'	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	13	branch	JSON.stringify(value === undefined ? null : value)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	18	function	outboundKey	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	19	branch	o.type === 'selector'	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	23	function	entriesOf	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	25	branch	for (const o of config.outbounds || [])	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	26	branch	for (const e of config.endpoints || [])	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	29	function	dependenciesOf	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	34	export	planOutboundUpdate	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	37	branch	kindChanged	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	38	branch	if (kindChanged.length) return { error }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	39	branch	changed	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	40	branch	removed	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	42	constant	touched	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	43	branch	for (let grew = true; grew;)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	46	branch	if (touched.has(tag) || !isGroup(a.value)) continue	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	47	branch	a.value.outbounds.some((m) => touched.has(m))	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	57	function	visit	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	58	branch	state === 'done'	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	59	branch	state === 'visiting'	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	61	branch	for (const dep of dependenciesOf(...))	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	67	branch	order.push(tag)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	70	branch	for (const tag of changed)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	72	branch	if (cycle) return { error }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	75	branch	for (const tag of order)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	78	branch	if (dep) return { error }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	84	function	visitRemove	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	88	branch	removedSet.has(other) && dependenciesOf(...).includes(tag)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	92	branch	for (const tag of removed) visitRemove(tag)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	93	branch	return { endpoints, outbounds, remove, created, replaced }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	103	export	withOutbounds	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	105	branch	for (const key of Object.keys(deployed))	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	109	default	out.outbounds = fresh.outbounds || []	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	110	branch	Array.isArray(fresh.endpoints) && fresh.endpoints.length	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	115	export	configRestartKeys	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	117	branch	filter(key !== 'outbounds' && key !== 'endpoints' && canonical 不同)	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	128	export	swapPlan	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	129	default	before	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	130	default	after	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	132	branch	if (keys.length) return { ok: false, reason }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	134	branch	if (plan.error) return { ok: false, reason }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	135	default	filesBefore	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	136	default	filesAfter	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	138	branch	writeFiles	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	
+hot-swap.mjs	139	branch	return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles }	一致	backend/internal/hotswap/hotswap.go	canonical/plan/swap 同 462	hotswap 测试	行为测试	

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3543,55 +3543,55 @@
 | 3539 | `groups.test.mjs:27` | test | 空输入 — 空数组输入返回 groups: [] |  |  | 未核对 |  |  |  |
 | 3540 | `groups.test.mjs:31` | test | 带订阅名前缀的节点仍按地区分组 — 「破晓 / 香港-01」「备用 / 香港-01」归为同一组香港，共 2 个节点 |  |  | 未核对 |  |  |  |
 | 3541 | `groups.test.mjs:42` | test | 认不出国别的节点分到「其他地区」组 — tag 为「其他-01」「破晓 / 其他-02」归组「其他地区」，避免与兜底站点集出站 tag 冲突 |  |  | 未核对 |  |  |  |
-| 3542 | `hot-swap.mjs:4` | constant | GROUP_TYPES — Set(['selector','urltest'])，判定出站是否为组 |  |  | 未核对 |  |  |  |
-| 3543 | `hot-swap.mjs:5` | function | isGroup — 对象 type 属于 GROUP_TYPES 且 outbounds 为数组 |  |  | 未核对 |  |  |  |
-| 3544 | `hot-swap.mjs:8` | export | canonical — 导出函数 canonical(value)，键排序后的 JSON 字符串，用于跨版本配置比较 |  |  | 未核对 |  |  |  |
-| 3545 | `hot-swap.mjs:9` | branch | Array.isArray(value) — 数组递归序列化 |  |  | 未核对 |  |  |  |
-| 3546 | `hot-swap.mjs:10` | branch | value && typeof value === 'object' — 对象按键排序并过滤 undefined 值后序列化 |  |  | 未核对 |  |  |  |
-| 3547 | `hot-swap.mjs:13` | branch | JSON.stringify(value === undefined ? null : value) — 标量分支，undefined 记作 null |  |  | 未核对 |  |  |  |
-| 3548 | `hot-swap.mjs:18` | function | outboundKey — selector 出站比较键：剔除 default 字段后再 canonical |  |  | 未核对 |  |  |  |
-| 3549 | `hot-swap.mjs:19` | branch | o.type === 'selector' — selector 忽略 default 差异，避免误重建组 |  |  | 未核对 |  |  |  |
-| 3550 | `hot-swap.mjs:23` | function | entriesOf — 把 config.outbounds 与 config.endpoints 合成 tag → { kind, value } 的 Map |  |  | 未核对 |  |  |  |
-| 3551 | `hot-swap.mjs:25` | branch | for (const o of config.outbounds // []) — 登记 kind=outbound |  |  | 未核对 |  |  |  |
-| 3552 | `hot-swap.mjs:26` | branch | for (const e of config.endpoints // []) — 登记 kind=endpoint |  |  | 未核对 |  |  |  |
-| 3553 | `hot-swap.mjs:29` | function | dependenciesOf — 组的成员 outbounds 加 detour 组成依赖列表 |  |  | 未核对 |  |  |  |
-| 3554 | `hot-swap.mjs:34` | export | planOutboundUpdate — 导出函数 planOutboundUpdate(deployed, fresh)，算出在线替换出站/endpoint 的计划或 { error } |  |  | 未核对 |  |  |  |
-| 3555 | `hot-swap.mjs:37` | branch | kindChanged — 同名 tag 在 endpoint 与普通出站之间变类型则无法在线换 |  |  | 未核对 |  |  |  |
-| 3556 | `hot-swap.mjs:38` | branch | if (kindChanged.length) return { error } — 返回「出站类型在 endpoint 和普通出站之间变了」错误 |  |  | 未核对 |  |  |  |
-| 3557 | `hot-swap.mjs:39` | branch | changed — 新增或 outboundKey 不同的 tag 集合 |  |  | 未核对 |  |  |  |
-| 3558 | `hot-swap.mjs:40` | branch | removed — 旧配置有、新配置没有的 tag |  |  | 未核对 |  |  |  |
-| 3559 | `hot-swap.mjs:42` | constant | touched — changed 与 removed 的并集，作为级联重建起点 |  |  | 未核对 |  |  |  |
-| 3560 | `hot-swap.mjs:43` | branch | for (let grew = true; grew;) — 级联扩散：成员被换/删的组一起重建 |  |  | 未核对 |  |  |  |
-| 3561 | `hot-swap.mjs:46` | branch | if (touched.has(tag) // !isGroup(a.value)) continue — 已处理或非组则跳过 |  |  | 未核对 |  |  |  |
-| 3562 | `hot-swap.mjs:47` | branch | a.value.outbounds.some((m) => touched.has(m)) — 组内成员被触及则加入 changed 并置 grew |  |  | 未核对 |  |  |  |
-| 3563 | `hot-swap.mjs:57` | function | visit — DFS 拓扑排序，按依赖先建，同时检测环 |  |  | 未核对 |  |  |  |
-| 3564 | `hot-swap.mjs:58` | branch | state === 'done' — 已排序节点直接返回 null |  |  | 未核对 |  |  |  |
-| 3565 | `hot-swap.mjs:59` | branch | state === 'visiting' — 回到访问中的节点即依赖成环，返回环路径 |  |  | 未核对 |  |  |  |
-| 3566 | `hot-swap.mjs:61` | branch | for (const dep of dependenciesOf(...)) — 只对本次也要建的依赖递归 |  |  | 未核对 |  |  |  |
-| 3567 | `hot-swap.mjs:67` | branch | order.push(tag) — 后序写入创建顺序 |  |  | 未核对 |  |  |  |
-| 3568 | `hot-swap.mjs:70` | branch | for (const tag of changed) — 逐 tag 建序 |  |  | 未核对 |  |  |  |
-| 3569 | `hot-swap.mjs:72` | branch | if (cycle) return { error } — 返回「出站依赖成环」错误 |  |  | 未核对 |  |  |  |
-| 3570 | `hot-swap.mjs:75` | branch | for (const tag of order) — 校验 endpoint 是否依赖本次也要建的出站 |  |  | 未核对 |  |  |  |
-| 3571 | `hot-swap.mjs:78` | branch | if (dep) return { error } — 返回「endpoint 依赖这次也要替换的出站」错误 |  |  | 未核对 |  |  |  |
-| 3572 | `hot-swap.mjs:84` | function | visitRemove — 删除顺序：被依赖的组成员先删 |  |  | 未核对 |  |  |  |
-| 3573 | `hot-swap.mjs:88` | branch | removedSet.has(other) && dependenciesOf(...).includes(tag) — 递归先处理引用该 tag 的待删组 |  |  | 未核对 |  |  |  |
-| 3574 | `hot-swap.mjs:92` | branch | for (const tag of removed) visitRemove(tag) — 生成 removeOrder |  |  | 未核对 |  |  |  |
-| 3575 | `hot-swap.mjs:93` | branch | return { endpoints, outbounds, remove, created, replaced } — 成功时返回完整定义与 tag 列表（endpoints/outbounds 按依赖序） |  |  | 未核对 |  |  |  |
-| 3576 | `hot-swap.mjs:103` | export | withOutbounds — 导出函数 withOutbounds(deployed, fresh)：替换出站/endpoint，其余顶层键原样保留 |  |  | 未核对 |  |  |  |
-| 3577 | `hot-swap.mjs:105` | branch | for (const key of Object.keys(deployed)) — 按旧配置键序拷贝 |  |  | 未核对 |  |  |  |
-| 3578 | `hot-swap.mjs:109` | default | out.outbounds = fresh.outbounds // [] — 旧配置无 outbounds 时补空数组 |  |  | 未核对 |  |  |  |
-| 3579 | `hot-swap.mjs:110` | branch | Array.isArray(fresh.endpoints) && fresh.endpoints.length — 有 endpoint 才写入 |  |  | 未核对 |  |  |  |
-| 3580 | `hot-swap.mjs:115` | export | configRestartKeys — 导出函数 configRestartKeys(deployed, fresh)：返回出站/endpoint 以外发生变化的顶层键 |  |  | 未核对 |  |  |  |
-| 3581 | `hot-swap.mjs:117` | branch | filter(key !== 'outbounds' && key !== 'endpoints' && canonical 不同) — 排除可热换的两段，其余差异即需重启 |  |  | 未核对 |  |  |  |
-| 3582 | `hot-swap.mjs:128` | export | swapPlan — 导出函数 swapPlan({ running, next } = {})：App 本机刷新订阅的热切换计划，返回 { ok: true, ... } 或 { ok: false, reason } |  |  | 未核对 |  |  |  |
-| 3583 | `hot-swap.mjs:129` | default | before — running.config 缺省为 {} |  |  | 未核对 |  |  |  |
-| 3584 | `hot-swap.mjs:130` | default | after — next.config 缺省为 {} |  |  | 未核对 |  |  |  |
-| 3585 | `hot-swap.mjs:132` | branch | if (keys.length) return { ok: false, reason } — 出站以外配置变了只能重启内核 |  |  | 未核对 |  |  |  |
-| 3586 | `hot-swap.mjs:134` | branch | if (plan.error) return { ok: false, reason } — 转发 planOutboundUpdate 的错误 |  |  | 未核对 |  |  |  |
-| 3587 | `hot-swap.mjs:135` | default | filesBefore — running.ruleFiles 缺省为 {} |  |  | 未核对 |  |  |  |
-| 3588 | `hot-swap.mjs:136` | default | filesAfter — next.ruleFiles 缺省为 {} |  |  | 未核对 |  |  |  |
-| 3589 | `hot-swap.mjs:138` | branch | writeFiles — 内容变化的规则集文件 tag（内核回成功后再写） |  |  | 未核对 |  |  |  |
-| 3590 | `hot-swap.mjs:139` | branch | return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles } — 成功返回 tag 列表，供 PUT /openbox/outbounds 按序取定义 |  |  | 未核对 |  |  |  |
+| 3542 | `hot-swap.mjs:4` | constant | GROUP_TYPES — Set(['selector','urltest'])，判定出站是否为组 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3543 | `hot-swap.mjs:5` | function | isGroup — 对象 type 属于 GROUP_TYPES 且 outbounds 为数组 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3544 | `hot-swap.mjs:8` | export | canonical — 导出函数 canonical(value)，键排序后的 JSON 字符串，用于跨版本配置比较 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3545 | `hot-swap.mjs:9` | branch | Array.isArray(value) — 数组递归序列化 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3546 | `hot-swap.mjs:10` | branch | value && typeof value === 'object' — 对象按键排序并过滤 undefined 值后序列化 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3547 | `hot-swap.mjs:13` | branch | JSON.stringify(value === undefined ? null : value) — 标量分支，undefined 记作 null | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3548 | `hot-swap.mjs:18` | function | outboundKey — selector 出站比较键：剔除 default 字段后再 canonical | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3549 | `hot-swap.mjs:19` | branch | o.type === 'selector' — selector 忽略 default 差异，避免误重建组 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3550 | `hot-swap.mjs:23` | function | entriesOf — 把 config.outbounds 与 config.endpoints 合成 tag → { kind, value } 的 Map | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3551 | `hot-swap.mjs:25` | branch | for (const o of config.outbounds // []) — 登记 kind=outbound | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3552 | `hot-swap.mjs:26` | branch | for (const e of config.endpoints // []) — 登记 kind=endpoint | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3553 | `hot-swap.mjs:29` | function | dependenciesOf — 组的成员 outbounds 加 detour 组成依赖列表 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3554 | `hot-swap.mjs:34` | export | planOutboundUpdate — 导出函数 planOutboundUpdate(deployed, fresh)，算出在线替换出站/endpoint 的计划或 { error } | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3555 | `hot-swap.mjs:37` | branch | kindChanged — 同名 tag 在 endpoint 与普通出站之间变类型则无法在线换 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3556 | `hot-swap.mjs:38` | branch | if (kindChanged.length) return { error } — 返回「出站类型在 endpoint 和普通出站之间变了」错误 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3557 | `hot-swap.mjs:39` | branch | changed — 新增或 outboundKey 不同的 tag 集合 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3558 | `hot-swap.mjs:40` | branch | removed — 旧配置有、新配置没有的 tag | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3559 | `hot-swap.mjs:42` | constant | touched — changed 与 removed 的并集，作为级联重建起点 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3560 | `hot-swap.mjs:43` | branch | for (let grew = true; grew;) — 级联扩散：成员被换/删的组一起重建 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3561 | `hot-swap.mjs:46` | branch | if (touched.has(tag) // !isGroup(a.value)) continue — 已处理或非组则跳过 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3562 | `hot-swap.mjs:47` | branch | a.value.outbounds.some((m) => touched.has(m)) — 组内成员被触及则加入 changed 并置 grew | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3563 | `hot-swap.mjs:57` | function | visit — DFS 拓扑排序，按依赖先建，同时检测环 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3564 | `hot-swap.mjs:58` | branch | state === 'done' — 已排序节点直接返回 null | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3565 | `hot-swap.mjs:59` | branch | state === 'visiting' — 回到访问中的节点即依赖成环，返回环路径 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3566 | `hot-swap.mjs:61` | branch | for (const dep of dependenciesOf(...)) — 只对本次也要建的依赖递归 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3567 | `hot-swap.mjs:67` | branch | order.push(tag) — 后序写入创建顺序 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3568 | `hot-swap.mjs:70` | branch | for (const tag of changed) — 逐 tag 建序 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3569 | `hot-swap.mjs:72` | branch | if (cycle) return { error } — 返回「出站依赖成环」错误 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3570 | `hot-swap.mjs:75` | branch | for (const tag of order) — 校验 endpoint 是否依赖本次也要建的出站 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3571 | `hot-swap.mjs:78` | branch | if (dep) return { error } — 返回「endpoint 依赖这次也要替换的出站」错误 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3572 | `hot-swap.mjs:84` | function | visitRemove — 删除顺序：被依赖的组成员先删 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3573 | `hot-swap.mjs:88` | branch | removedSet.has(other) && dependenciesOf(...).includes(tag) — 递归先处理引用该 tag 的待删组 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3574 | `hot-swap.mjs:92` | branch | for (const tag of removed) visitRemove(tag) — 生成 removeOrder | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3575 | `hot-swap.mjs:93` | branch | return { endpoints, outbounds, remove, created, replaced } — 成功时返回完整定义与 tag 列表（endpoints/outbounds 按依赖序） | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3576 | `hot-swap.mjs:103` | export | withOutbounds — 导出函数 withOutbounds(deployed, fresh)：替换出站/endpoint，其余顶层键原样保留 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3577 | `hot-swap.mjs:105` | branch | for (const key of Object.keys(deployed)) — 按旧配置键序拷贝 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3578 | `hot-swap.mjs:109` | default | out.outbounds = fresh.outbounds // [] — 旧配置无 outbounds 时补空数组 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3579 | `hot-swap.mjs:110` | branch | Array.isArray(fresh.endpoints) && fresh.endpoints.length — 有 endpoint 才写入 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3580 | `hot-swap.mjs:115` | export | configRestartKeys — 导出函数 configRestartKeys(deployed, fresh)：返回出站/endpoint 以外发生变化的顶层键 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3581 | `hot-swap.mjs:117` | branch | filter(key !== 'outbounds' && key !== 'endpoints' && canonical 不同) — 排除可热换的两段，其余差异即需重启 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3582 | `hot-swap.mjs:128` | export | swapPlan — 导出函数 swapPlan({ running, next } = {})：App 本机刷新订阅的热切换计划，返回 { ok: true, ... } 或 { ok: false, reason } | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3583 | `hot-swap.mjs:129` | default | before — running.config 缺省为 {} | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3584 | `hot-swap.mjs:130` | default | after — next.config 缺省为 {} | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3585 | `hot-swap.mjs:132` | branch | if (keys.length) return { ok: false, reason } — 出站以外配置变了只能重启内核 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3586 | `hot-swap.mjs:134` | branch | if (plan.error) return { ok: false, reason } — 转发 planOutboundUpdate 的错误 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3587 | `hot-swap.mjs:135` | default | filesBefore — running.ruleFiles 缺省为 {} | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3588 | `hot-swap.mjs:136` | default | filesAfter — next.ruleFiles 缺省为 {} | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3589 | `hot-swap.mjs:138` | branch | writeFiles — 内容变化的规则集文件 tag（内核回成功后再写） | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
+| 3590 | `hot-swap.mjs:139` | branch | return { ok: true, endpoints, outbounds, remove, created, replaced, writeFiles } — 成功返回 tag 列表，供 PUT /openbox/outbounds 按序取定义 | backend/internal/hotswap/hotswap.go | canonical/plan/swap 同 462 | 一致 | hotswap 测试 | 行为测试 |  |
 | 3591 | `icon-index.mjs:5` | import | fs — node:fs，用于读取 resources/icons.json.gz | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
 | 3592 | `icon-index.mjs:6` | import | zlib — node:zlib，gunzip 解压索引 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
 | 3593 | `icon-index.mjs:7` | import | fileURLToPath — node:url，把 import.meta.url 转成路径 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
