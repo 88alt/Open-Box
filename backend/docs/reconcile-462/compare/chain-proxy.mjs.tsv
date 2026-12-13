@@ -1,84 +1,84 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
-chain-proxy.mjs	12	import	parseSubscription	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	13	import	parseHttpProxyLink	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	14	import	emitUserGroups,builtinTags	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	16	export	CHAIN_SUBSCRIPTION_ID	一致	core/internal/config/build.go:157；clientbuild ChainSubscriptionID	chain-proxy 伪订阅 id	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	17	export	CHAIN_SOURCE_LABEL	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	18	constant	ID_RE	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	19	function	isPlainObject	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	25	constant	HOST_RE	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	26	constant	PORT_RE	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	27	export	residentialToShareLink	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	28	default	residentialToShareLink 排除	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	30	branch	at = lastIndexOf('@')	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	31	branch	at > 0	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	34	default	colon 校验	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	37	default	格式校验	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	38	default	返回 http 链接	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	40	constant	parts	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	41	branch	两段 host:port	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	42	branch	四段以上	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	45	default	residentialToShareLink	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	48	export	parseChainNode	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	49	constant	text	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	50	default	空内容	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	52	default	httpText	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	53	branch	http(s) 分支	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	55	branch	parseHttpProxyLink 异常	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	56	default	http 解析结果	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	58	constant	parsed	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	61	branch	parseSubscription 异常	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	64	branch	过滤 wireguard	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	65	branch	无可用节点	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	69	branch	nodes.length > 1	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	70	default	parseChainNode 成功	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	74	export	validateChainProxies	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	75	branch	非数组	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	76	branch	超过 64 条	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	79	branch	entries 循环	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	80	branch	非对象	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	81	branch	id 非法	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	82	branch	id 重复	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	84	branch	enabled 类型	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	85	branch	name 校验	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	87	branch	name 重复	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	89	branch	upstream 必填	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	90	branch	上游指向自己	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	91	branch	link 校验	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	93	branch	节点内容解析失败	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	95	default	validateChainProxies 通过	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	99	export	normalizeChainProxies	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	100	branch	parsed	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	101	constant	out	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	102	branch	parsed.node	未核对	Node 侧未移植	parse/validate/normalize 仍由 Node 承担	chain 对照	读代码	
-chain-proxy.mjs	107	export	chainNodes	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	108	constant	out	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	109	branch	chainProxies 循环	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	110	branch	停用 / 非对象	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	113	branch	name / upstream 为空	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	114	branch	parseChainNode	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	116	command	out.push	一致（Go 部署侧）	backend/internal/singbox/gen.go:227；kernelgen.go:682	chainNodes	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	127	export	resolveChainNodes	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	128	constant	candidates	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	129	constant	skipped	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	130	function	drop	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	131	function	builtin	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	132	constant	baseTags	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	133	branch	重名过滤	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	137	constant	maxRounds	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	138	branch	轮次循环	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	139	constant	all	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	140	function	emitUserGroups	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	141	constant	edges	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	142	branch	节点组边	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	143	branch	链式节点边	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	144	branch	nodeTags	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	145	branch	groupTags	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	146	function	reaches	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	155	function	bad	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	156	branch	okUpstream	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	157	branch	上游不合法	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	158	branch	成环	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	161	branch	bad 为空	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	162	command	candidates.filter	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
-chain-proxy.mjs	164	default	resolveChainNodes 返回	一致	core/internal/config/chain.go:13-122	resolveChainNodes/环检测	chain 对照 + 测试	行为测试	
+chain-proxy.mjs	12	import	parseSubscription	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	13	import	parseHttpProxyLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	14	import	emitUserGroups,builtinTags	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	16	export	CHAIN_SUBSCRIPTION_ID	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	17	export	CHAIN_SOURCE_LABEL	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	18	constant	ID_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	19	function	isPlainObject	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	25	constant	HOST_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	26	constant	PORT_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	27	export	residentialToShareLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	28	default	residentialToShareLink 排除	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	30	branch	at = lastIndexOf('@')	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	31	branch	at > 0	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	34	default	colon 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	37	default	格式校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	38	default	返回 http 链接	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	40	constant	parts	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	41	branch	两段 host:port	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	42	branch	四段以上	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	45	default	residentialToShareLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	48	export	parseChainNode	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	49	constant	text	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	50	default	空内容	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	52	default	httpText	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	53	branch	http(s) 分支	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	55	branch	parseHttpProxyLink 异常	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	56	default	http 解析结果	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	58	constant	parsed	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	61	branch	parseSubscription 异常	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	64	branch	过滤 wireguard	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	65	branch	无可用节点	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	69	branch	nodes.length > 1	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	70	default	parseChainNode 成功	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	74	export	validateChainProxies	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	75	branch	非数组	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	76	branch	超过 64 条	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	79	branch	entries 循环	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	80	branch	非对象	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	81	branch	id 非法	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	82	branch	id 重复	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	84	branch	enabled 类型	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	85	branch	name 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	87	branch	name 重复	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	89	branch	upstream 必填	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	90	branch	上游指向自己	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	91	branch	link 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	93	branch	节点内容解析失败	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	95	default	validateChainProxies 通过	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	99	export	normalizeChainProxies	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	100	branch	parsed	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	101	constant	out	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	102	branch	parsed.node	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	107	export	chainNodes	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	108	constant	out	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	109	branch	chainProxies 循环	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	110	branch	停用 / 非对象	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	113	branch	name / upstream 为空	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	114	branch	parseChainNode	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	116	command	out.push	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	127	export	resolveChainNodes	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	128	constant	candidates	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	129	constant	skipped	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	130	function	drop	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	131	function	builtin	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	132	constant	baseTags	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	133	branch	重名过滤	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	137	constant	maxRounds	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	138	branch	轮次循环	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	139	constant	all	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	140	function	emitUserGroups	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	141	constant	edges	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	142	branch	节点组边	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	143	branch	链式节点边	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	144	branch	nodeTags	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	145	branch	groupTags	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	146	function	reaches	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	155	function	bad	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	156	branch	okUpstream	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	157	branch	上游不合法	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	158	branch	成环	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	161	branch	bad 为空	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	162	command	candidates.filter	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	
+chain-proxy.mjs	164	default	resolveChainNodes 返回	一致（Go 核对实现）	core/internal/config/chain.go	detour 悬空/直连/重名/成环剔除，循环到稳定	测试通过	行为测试	

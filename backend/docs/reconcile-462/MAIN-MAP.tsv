@@ -31,89 +31,89 @@ anytls.test.mjs	87	emitOutbound({...node, tag:'anytls-out'})	backend/internal/su
 anytls.test.mjs	88	assert out.type === 'anytls'	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
 anytls.test.mjs	93	assert out.tls.enabled	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
 anytls.test.mjs	94	assert out.tls.server_name	backend/internal/sub/sub_test.go；clash_test.go；encode_test.go	一致（Go 测试覆盖）
-chain-proxy.mjs	12	parseSubscription	Node 侧未移植	未核对
-chain-proxy.mjs	13	parseHttpProxyLink	Node 侧未移植	未核对
-chain-proxy.mjs	14	emitUserGroups,builtinTags	Node 侧未移植	未核对
-chain-proxy.mjs	16	CHAIN_SUBSCRIPTION_ID	core/internal/config/build.go:157；clientbuild ChainSubscriptionID	一致
-chain-proxy.mjs	17	CHAIN_SOURCE_LABEL	Node 侧未移植	未核对
-chain-proxy.mjs	18	ID_RE	Node 侧未移植	未核对
-chain-proxy.mjs	19	isPlainObject	Node 侧未移植	未核对
-chain-proxy.mjs	25	HOST_RE	Node 侧未移植	未核对
-chain-proxy.mjs	26	PORT_RE	Node 侧未移植	未核对
-chain-proxy.mjs	27	residentialToShareLink	Node 侧未移植	未核对
-chain-proxy.mjs	28	residentialToShareLink 排除	Node 侧未移植	未核对
-chain-proxy.mjs	30	at = lastIndexOf('@')	Node 侧未移植	未核对
-chain-proxy.mjs	31	at > 0	Node 侧未移植	未核对
-chain-proxy.mjs	34	colon 校验	Node 侧未移植	未核对
-chain-proxy.mjs	37	格式校验	Node 侧未移植	未核对
-chain-proxy.mjs	38	返回 http 链接	Node 侧未移植	未核对
-chain-proxy.mjs	40	parts	Node 侧未移植	未核对
-chain-proxy.mjs	41	两段 host:port	Node 侧未移植	未核对
-chain-proxy.mjs	42	四段以上	Node 侧未移植	未核对
-chain-proxy.mjs	45	residentialToShareLink	Node 侧未移植	未核对
-chain-proxy.mjs	48	parseChainNode	Node 侧未移植	未核对
-chain-proxy.mjs	49	text	Node 侧未移植	未核对
-chain-proxy.mjs	50	空内容	Node 侧未移植	未核对
-chain-proxy.mjs	52	httpText	Node 侧未移植	未核对
-chain-proxy.mjs	53	http(s) 分支	Node 侧未移植	未核对
-chain-proxy.mjs	55	parseHttpProxyLink 异常	Node 侧未移植	未核对
-chain-proxy.mjs	56	http 解析结果	Node 侧未移植	未核对
-chain-proxy.mjs	58	parsed	Node 侧未移植	未核对
-chain-proxy.mjs	61	parseSubscription 异常	Node 侧未移植	未核对
-chain-proxy.mjs	64	过滤 wireguard	Node 侧未移植	未核对
-chain-proxy.mjs	65	无可用节点	Node 侧未移植	未核对
-chain-proxy.mjs	69	nodes.length > 1	Node 侧未移植	未核对
-chain-proxy.mjs	70	parseChainNode 成功	Node 侧未移植	未核对
-chain-proxy.mjs	74	validateChainProxies	Node 侧未移植	未核对
-chain-proxy.mjs	75	非数组	Node 侧未移植	未核对
-chain-proxy.mjs	76	超过 64 条	Node 侧未移植	未核对
-chain-proxy.mjs	79	entries 循环	Node 侧未移植	未核对
-chain-proxy.mjs	80	非对象	Node 侧未移植	未核对
-chain-proxy.mjs	81	id 非法	Node 侧未移植	未核对
-chain-proxy.mjs	82	id 重复	Node 侧未移植	未核对
-chain-proxy.mjs	84	enabled 类型	Node 侧未移植	未核对
-chain-proxy.mjs	85	name 校验	Node 侧未移植	未核对
-chain-proxy.mjs	87	name 重复	Node 侧未移植	未核对
-chain-proxy.mjs	89	upstream 必填	Node 侧未移植	未核对
-chain-proxy.mjs	90	上游指向自己	Node 侧未移植	未核对
-chain-proxy.mjs	91	link 校验	Node 侧未移植	未核对
-chain-proxy.mjs	93	节点内容解析失败	Node 侧未移植	未核对
-chain-proxy.mjs	95	validateChainProxies 通过	Node 侧未移植	未核对
-chain-proxy.mjs	99	normalizeChainProxies	Node 侧未移植	未核对
-chain-proxy.mjs	100	parsed	Node 侧未移植	未核对
-chain-proxy.mjs	101	out	Node 侧未移植	未核对
-chain-proxy.mjs	102	parsed.node	Node 侧未移植	未核对
-chain-proxy.mjs	107	chainNodes	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	108	out	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	109	chainProxies 循环	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	110	停用 / 非对象	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	113	name / upstream 为空	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	114	parseChainNode	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	116	out.push	backend/internal/singbox/gen.go:227；kernelgen.go:682	一致（Go 部署侧）
-chain-proxy.mjs	127	resolveChainNodes	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	128	candidates	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	129	skipped	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	130	drop	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	131	builtin	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	132	baseTags	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	133	重名过滤	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	137	maxRounds	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	138	轮次循环	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	139	all	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	140	emitUserGroups	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	141	edges	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	142	节点组边	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	143	链式节点边	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	144	nodeTags	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	145	groupTags	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	146	reaches	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	155	bad	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	156	okUpstream	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	157	上游不合法	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	158	成环	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	161	bad 为空	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	162	candidates.filter	core/internal/config/chain.go:13-122	一致
-chain-proxy.mjs	164	resolveChainNodes 返回	core/internal/config/chain.go:13-122	一致
+chain-proxy.mjs	12	parseSubscription	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	13	parseHttpProxyLink	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	14	emitUserGroups,builtinTags	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	16	CHAIN_SUBSCRIPTION_ID	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	17	CHAIN_SOURCE_LABEL	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	18	ID_RE	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	19	isPlainObject	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	25	HOST_RE	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	26	PORT_RE	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	27	residentialToShareLink	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	28	residentialToShareLink 排除	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	30	at = lastIndexOf('@')	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	31	at > 0	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	34	colon 校验	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	37	格式校验	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	38	返回 http 链接	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	40	parts	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	41	两段 host:port	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	42	四段以上	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	45	residentialToShareLink	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	48	parseChainNode	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	49	text	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	50	空内容	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	52	httpText	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	53	http(s) 分支	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	55	parseHttpProxyLink 异常	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	56	http 解析结果	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	58	parsed	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	61	parseSubscription 异常	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	64	过滤 wireguard	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	65	无可用节点	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	69	nodes.length > 1	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	70	parseChainNode 成功	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	74	validateChainProxies	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	75	非数组	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	76	超过 64 条	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	79	entries 循环	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	80	非对象	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	81	id 非法	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	82	id 重复	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	84	enabled 类型	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	85	name 校验	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	87	name 重复	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	89	upstream 必填	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	90	上游指向自己	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	91	link 校验	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	93	节点内容解析失败	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	95	validateChainProxies 通过	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	99	normalizeChainProxies	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	100	parsed	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	101	out	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	102	parsed.node	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	107	chainNodes	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	108	out	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	109	chainProxies 循环	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	110	停用 / 非对象	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	113	name / upstream 为空	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	114	parseChainNode	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	116	out.push	core/internal/config/chain.go:9	差异（解析/校验/整理留在 Node/前端）
+chain-proxy.mjs	127	resolveChainNodes	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	128	candidates	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	129	skipped	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	130	drop	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	131	builtin	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	132	baseTags	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	133	重名过滤	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	137	maxRounds	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	138	轮次循环	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	139	all	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	140	emitUserGroups	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	141	edges	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	142	节点组边	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	143	链式节点边	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	144	nodeTags	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	145	groupTags	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	146	reaches	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	155	bad	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	156	okUpstream	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	157	上游不合法	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	158	成环	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	161	bad 为空	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	162	candidates.filter	core/internal/config/chain.go	一致（Go 核对实现）
+chain-proxy.mjs	164	resolveChainNodes 返回	core/internal/config/chain.go	一致（Go 核对实现）
 chain-proxy.test.mjs	1	assert	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
 chain-proxy.test.mjs	2	test	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
 chain-proxy.test.mjs	3	chainNodes,normalizeChainProxies,parseChainNode,residentialToShareLink,resolveChainNodes,validateChainProxies	core/internal/config/chain_vectors_test.go；backend/internal/sub	一致（Go 测试路径）
