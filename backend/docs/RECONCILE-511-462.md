@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、groups 14、groups-test 11、hot-swap 49、node-model 26、node-pool 18、rename 89、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、subscription-share-names 108、subscription-share-names-test 50、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、groups 14、groups-test 11、hot-swap 49、node-model 26、node-pool 18、rename 89、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、subscription-share-names 108、subscription-share-names-test 50、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、user-groups 206、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -4956,212 +4956,212 @@
 | 4952 | `test-url.test.mjs:58` | test | probeKeyUrl 限定 — → 'http://a.test/ expected=200-399' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 4953 | `test-url.test.mjs:59` | test | expectedQuery 空 — expectedQuery('') === '' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 4954 | `test-url.test.mjs:60` | test | expectedQuery 编码 — → '&expected=200-399%2F204' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
-| 4955 | `user-groups.mjs:19` | import | keywordMatches, normalizeForMatch — import from './rename.mjs' |  |  | 未核对 |  |  |  |
-| 4956 | `user-groups.mjs:20` | import | parseDuration — import { parseDuration } from './duration.mjs' |  |  | 未核对 |  |  |  |
-| 4957 | `user-groups.mjs:24` | export | GROUP_TYPES — export const Object.freeze(['urltest','selector','failover']) |  |  | 未核对 |  |  |  |
-| 4958 | `user-groups.mjs:28` | export | FAILOVER_INTERNAL_PREFIX — 内部出站 tag 前缀 '__fo:' |  |  | 未核对 |  |  |  |
-| 4959 | `user-groups.mjs:29` | export | FAILOVER_REJECT_TAG — '__fo:reject'（内置拒绝停用时的兜底出站 tag） |  |  | 未核对 |  |  |  |
-| 4960 | `user-groups.mjs:30` | function | isInternalTag — export const (tag)：字符串且以 FAILOVER_INTERNAL_PREFIX 开头 |  |  | 未核对 |  |  |  |
-| 4961 | `user-groups.mjs:32` | export | laneSubTag — export const (groupId, laneId)：'__fo:' + groupId + ':' + laneId，页签子组 tag 由稳定 id 派生 |  |  | 未核对 |  |  |  |
-| 4962 | `user-groups.mjs:34` | constant | FAILOVER_MAX_LANES — 主备页签上限 3（主用 + 备用 1 + 备用 2） |  |  | 未核对 |  |  |  |
-| 4963 | `user-groups.mjs:35` | export | FAILOVER_DEFAULTS — export const Object.freeze 的故障转移默认参数 |  |  | 未核对 |  |  |  |
-| 4964 | `user-groups.mjs:36` | default | FAILOVER_DEFAULTS.interval — '300s' |  |  | 未核对 |  |  |  |
-| 4965 | `user-groups.mjs:37` | default | FAILOVER_DEFAULTS.tolerance — 100（毫秒） |  |  | 未核对 |  |  |  |
-| 4966 | `user-groups.mjs:38` | default | FAILOVER_DEFAULTS.timeoutMs — 5000 |  |  | 未核对 |  |  |  |
-| 4967 | `user-groups.mjs:39` | default | FAILOVER_DEFAULTS.failureThreshold — 2 |  |  | 未核对 |  |  |  |
-| 4968 | `user-groups.mjs:40` | default | FAILOVER_DEFAULTS.restorePrimary — true（主用恢复后切回） |  |  | 未核对 |  |  |  |
-| 4969 | `user-groups.mjs:41` | default | FAILOVER_DEFAULTS.recoveryHoldMs — 60_000 |  |  | 未核对 |  |  |  |
-| 4970 | `user-groups.mjs:44` | export | FAILOVER_LIMITS — export const Object.freeze 的检测参数合法范围（API 写入校验 + 归一化回落） |  |  | 未核对 |  |  |  |
-| 4971 | `user-groups.mjs:45` | constant | FAILOVER_LIMITS.intervalMs — [5_000, 24 * 3600_000] |  |  | 未核对 |  |  |  |
-| 4972 | `user-groups.mjs:46` | constant | FAILOVER_LIMITS.tolerance — [0, 60_000] |  |  | 未核对 |  |  |  |
-| 4973 | `user-groups.mjs:47` | constant | FAILOVER_LIMITS.timeoutMs — [1_000, 60_000] |  |  | 未核对 |  |  |  |
-| 4974 | `user-groups.mjs:48` | constant | FAILOVER_LIMITS.failureThreshold — [1, 20] |  |  | 未核对 |  |  |  |
-| 4975 | `user-groups.mjs:49` | constant | FAILOVER_LIMITS.recoveryHoldMs — [0, 24 * 3600_000] |  |  | 未核对 |  |  |  |
-| 4976 | `user-groups.mjs:57` | export | GROUP_MODES — export const Object.freeze(['static','dynamic']) |  |  | 未核对 |  |  |  |
-| 4977 | `user-groups.mjs:64` | export | BUILTIN_IDS — Object.freeze({ direct: 'builtin-direct', block: 'builtin-block' }) |  |  | 未核对 |  |  |  |
-| 4978 | `user-groups.mjs:65` | export | BUILTIN_KINDS — Object.freeze(['direct', 'block']) |  |  | 未核对 |  |  |  |
-| 4979 | `user-groups.mjs:67` | export | builtinDefaults — export const ()=> 两个内置出站默认定义（直连 / 拒绝） |  |  | 未核对 |  |  |  |
-| 4980 | `user-groups.mjs:68` | default | builtin direct — { id:'builtin-direct', kind:'direct', name:'直连', type:'selector', mode:'static', icon:'misc:dart', keywords:[], members:[], enabled:true } |  |  | 未核对 |  |  |  |
-| 4981 | `user-groups.mjs:69` | default | builtin block — { id:'builtin-block', kind:'block', name:'拒绝', type:'selector', mode:'static', icon:'misc:cross', keywords:[], members:[], enabled:true } |  |  | 未核对 |  |  |  |
-| 4982 | `user-groups.mjs:73` | export | DEFAULT_TEST_URL — 再导出 './test-url.mjs' 的 DEFAULT_TEST_URL（给老引用方） |  |  | 未核对 |  |  |  |
-| 4983 | `user-groups.mjs:74` | import | DEFAULT_TEST_URL, normalizeExpectedStatus — import from './test-url.mjs'（模块内使用） |  |  | 未核对 |  |  |  |
-| 4984 | `user-groups.mjs:77` | constant | DEFAULT_INTERVAL — '300s'（自动择优组默认 300 秒测一次） |  |  | 未核对 |  |  |  |
-| 4985 | `user-groups.mjs:78` | constant | DEFAULT_TOLERANCE — 100（默认容差 ms） |  |  | 未核对 |  |  |  |
-| 4986 | `user-groups.mjs:86` | constant | DEFAULT_IDLE_TIMEOUT — '12h'（组空闲多久停止健康检查） |  |  | 未核对 |  |  |  |
-| 4987 | `user-groups.mjs:90` | export | idleTimeoutFor — export const (idleTimeout, interval)：保证 interval ≤ idle_timeout，否则用 interval |  |  | 未核对 |  |  |  |
-| 4988 | `user-groups.mjs:91` | default | idle — idleTimeout 缺省回退 DEFAULT_IDLE_TIMEOUT |  |  | 未核对 |  |  |  |
-| 4989 | `user-groups.mjs:92` | constant | idleMs — parseDuration(idle) |  |  | 未核对 |  |  |  |
-| 4990 | `user-groups.mjs:93` | constant | intervalMs — parseDuration(interval) |  |  | 未核对 |  |  |  |
-| 4991 | `user-groups.mjs:94` | branch | intervalMs > 0 && idleMs > 0 && intervalMs > idleMs — 间隔大于空闲超时时返回 interval，否则 idle |  |  | 未核对 |  |  |  |
-| 4992 | `user-groups.mjs:99` | export | defaultGroups — export const ()=> 开箱即用的组：直连 + 所有-自动 + 所有-手动 + 拒绝 |  |  | 未核对 |  |  |  |
-| 4993 | `user-groups.mjs:100` | default | builtinDefaults()[0] — 内置直连放最前 |  |  | 未核对 |  |  |  |
-| 4994 | `user-groups.mjs:102` | default | all-auto — id 'all-auto'、name '所有-自动'、type 'urltest' |  |  | 未核对 |  |  |  |
-| 4995 | `user-groups.mjs:104` | field | all-auto.type — 'urltest' |  |  | 未核对 |  |  |  |
-| 4996 | `user-groups.mjs:107` | field | all-auto.icon — 'globe:earth-asia'（跨地区组默认地球图标） |  |  | 未核对 |  |  |  |
-| 4997 | `user-groups.mjs:108` | field | all-auto.mode — 'dynamic' |  |  | 未核对 |  |  |  |
-| 4998 | `user-groups.mjs:111` | field | all-auto.interval — DEFAULT_INTERVAL（'300s'） |  |  | 未核对 |  |  |  |
-| 4999 | `user-groups.mjs:112` | field | all-auto.tolerance — DEFAULT_TOLERANCE（100） |  |  | 未核对 |  |  |  |
-| 5000 | `user-groups.mjs:113` | field | all-auto.idleTimeout — DEFAULT_IDLE_TIMEOUT（'12h'） |  |  | 未核对 |  |  |  |
-| 5001 | `user-groups.mjs:116` | default | all-manual — id 'all-manual'、name '所有-手动'、type 'selector'、mode 'dynamic'、icon 'globe:earth-meridians' |  |  | 未核对 |  |  |  |
-| 5002 | `user-groups.mjs:124` | default | builtinDefaults()[1] — 内置拒绝放最后 |  |  | 未核对 |  |  |  |
-| 5003 | `user-groups.mjs:127` | function | isNonEmptyString — const (v)：typeof string 且 trim 后非空 |  |  | 未核对 |  |  |  |
-| 5004 | `user-groups.mjs:132` | function | normalizeIcon — const (raw)：图标值归一化（国家码大写、globe/brand/misc 小写） |  |  | 未核对 |  |  |  |
-| 5005 | `user-groups.mjs:133` | branch | if (!isNonEmptyString(raw)) — 非法/空 → '' |  |  | 未核对 |  |  |  |
-| 5006 | `user-groups.mjs:134` | constant | v — raw.trim() |  |  | 未核对 |  |  |  |
-| 5007 | `user-groups.mjs:138` | branch | /^(globe/brand/misc):/i.test(v) — 非国家图标统一小写（GLOBE:ASIA → globe:asia） |  |  | 未核对 |  |  |  |
-| 5008 | `user-groups.mjs:139` | default | 国家码 — 两位字母 → 大写（hk → HK），其它原样返回 |  |  | 未核对 |  |  |  |
-| 5009 | `user-groups.mjs:145` | constant | ICON_SCALE_LIMIT — 图标缩放限幅 ±20（前端 IconScaleInput.vue 同值） |  |  | 未核对 |  |  |  |
-| 5010 | `user-groups.mjs:146` | export | normalizeIconScale — export const (v)：Number 后取整并 clamp 到 ±ICON_SCALE_LIMIT |  |  | 未核对 |  |  |  |
-| 5011 | `user-groups.mjs:148` | branch | if (!Number.isFinite(n)) — 非有限数 → 0 |  |  | 未核对 |  |  |  |
-| 5012 | `user-groups.mjs:149` | default | clamp — Math.max(-20, Math.min(20, Math.round(n))) |  |  | 未核对 |  |  |  |
-| 5013 | `user-groups.mjs:152` | function | inRange — const (v, [lo, hi], fallback)：有限且落在区间内取 Math.floor，否则 fallback |  |  | 未核对 |  |  |  |
-| 5014 | `user-groups.mjs:154` | branch | Number.isFinite(n) && n >= lo && n <= hi — 合法 → Math.floor(n)，否则 fallback |  |  | 未核对 |  |  |  |
-| 5015 | `user-groups.mjs:161` | export | normalizeLanes — export const (raw)：主备页签归一化（最多 3 个、id 稳定、members 去重） |  |  | 未核对 |  |  |  |
-| 5016 | `user-groups.mjs:162` | constant | seen — 已用 lane id 集合 |  |  | 未核对 |  |  |  |
-| 5017 | `user-groups.mjs:163` | branch | (Array.isArray(raw) ? raw : []).slice(0, FAILOVER_MAX_LANES) — 非数组按 []，只取前 3 个页签 |  |  | 未核对 |  |  |  |
-| 5018 | `user-groups.mjs:164` | default | id — 非空字符串 id 则 trim，否则 `lane-${i + 1}` |  |  | 未核对 |  |  |  |
-| 5019 | `user-groups.mjs:165` | branch | while (seen.has(id)) id = `${id}~` — 重复 id 追加 ~ 直到唯一 |  |  | 未核对 |  |  |  |
-| 5020 | `user-groups.mjs:167` | constant | members — 页签成员数组（先建空数组） |  |  | 未核对 |  |  |  |
-| 5021 | `user-groups.mjs:168` | branch | for (const m of lane.members // []) — 非数组成员回退 [] |  |  | 未核对 |  |  |  |
-| 5022 | `user-groups.mjs:169` | branch | if (isNonEmptyString(m) && !members.includes(m.trim())) — 去空、页签内去重后 push |  |  | 未核对 |  |  |  |
-| 5023 | `user-groups.mjs:171` | default | lane 返回形状 — { id, name, icon, members, ...(manual === true ? { manual: true } : {}) }，name/icon 缺省 '' |  |  | 未核对 |  |  |  |
-| 5024 | `user-groups.mjs:177` | export | normalizeGroup — export const (raw, index = 0)：把外部组定义收敛成内部形状，非法字段回落默认 |  |  | 未核对 |  |  |  |
-| 5025 | `user-groups.mjs:178` | default | type — GROUP_TYPES 包含则用原值，否则 'selector' |  |  | 未核对 |  |  |  |
-| 5026 | `user-groups.mjs:181` | default | mode — failover → 'static'；否则 GROUP_MODES 包含用原值；allNodes === true → 'dynamic'；否则 'static' |  |  | 未核对 |  |  |  |
-| 5027 | `user-groups.mjs:183` | default | id — 非空 id trim，否则 `group-${index}` |  |  | 未核对 |  |  |  |
-| 5028 | `user-groups.mjs:184` | default | name — 非空 name trim，否则 `分组-${index + 1}` |  |  | 未核对 |  |  |  |
-| 5029 | `user-groups.mjs:188` | default | enabled — raw?.enabled !== false（默认启用） |  |  | 未核对 |  |  |  |
-| 5030 | `user-groups.mjs:192` | field | icon — normalizeIcon(raw?.icon) |  |  | 未核对 |  |  |  |
-| 5031 | `user-groups.mjs:193` | field | iconScale — normalizeIconScale(raw?.iconScale) |  |  | 未核对 |  |  |  |
-| 5032 | `user-groups.mjs:194` | default | keywords — 数组则 filter(isNonEmptyString).map(trim)，否则 [] |  |  | 未核对 |  |  |  |
-| 5033 | `user-groups.mjs:195` | default | members — 数组则 filter(isNonEmptyString).map(trim)，否则 [] |  |  | 未核对 |  |  |  |
-| 5034 | `user-groups.mjs:197` | branch | type === 'urltest' — urltest 组补充测速相关字段 |  |  | 未核对 |  |  |  |
-| 5035 | `user-groups.mjs:199` | default | group.testUrl — 非空 trim，缺省 ''（用档案全局地址） |  |  | 未核对 |  |  |  |
-| 5036 | `user-groups.mjs:201` | default | group.expectedStatus — normalizeExpectedStatus(raw) ?? ''（写法不对当没写） |  |  | 未核对 |  |  |  |
-| 5037 | `user-groups.mjs:202` | default | group.interval — 非空 trim，缺省 DEFAULT_INTERVAL |  |  | 未核对 |  |  |  |
-| 5038 | `user-groups.mjs:204` | default | group.tolerance — 有限且 >= 0 取 Math.floor，否则 DEFAULT_TOLERANCE |  |  | 未核对 |  |  |  |
-| 5039 | `user-groups.mjs:205` | default | group.idleTimeout — 非空 trim，缺省 DEFAULT_IDLE_TIMEOUT |  |  | 未核对 |  |  |  |
-| 5040 | `user-groups.mjs:207` | branch | type === 'failover' — 故障转移组字段归一化（只用 lanes） |  |  | 未核对 |  |  |  |
-| 5041 | `user-groups.mjs:209` | field | group.keywords — 固定清空为 [] |  |  | 未核对 |  |  |  |
-| 5042 | `user-groups.mjs:210` | field | group.members — 固定清空为 [] |  |  | 未核对 |  |  |  |
-| 5043 | `user-groups.mjs:211` | field | group.lanes — normalizeLanes(raw?.lanes) |  |  | 未核对 |  |  |  |
-| 5044 | `user-groups.mjs:212` | default | group.testUrl — 非空 trim，缺省 '' |  |  | 未核对 |  |  |  |
-| 5045 | `user-groups.mjs:213` | default | group.expectedStatus — normalizeExpectedStatus(raw) ?? '' |  |  | 未核对 |  |  |  |
-| 5046 | `user-groups.mjs:214` | default | interval — 非空 trim，缺省 '' |  |  | 未核对 |  |  |  |
-| 5047 | `user-groups.mjs:216` | branch | intervalMs 在 FAILOVER_LIMITS.intervalMs 内 — 合法用 interval，否则 FAILOVER_DEFAULTS.interval |  |  | 未核对 |  |  |  |
-| 5048 | `user-groups.mjs:217` | field | group.tolerance — inRange(raw.tolerance, [0,60000], 默认 100) |  |  | 未核对 |  |  |  |
-| 5049 | `user-groups.mjs:218` | default | fo — raw.failover 为对象则用，否则 {} |  |  | 未核对 |  |  |  |
-| 5050 | `user-groups.mjs:219` | field | group.failover — 归一化的故障转移参数对象 |  |  | 未核对 |  |  |  |
-| 5051 | `user-groups.mjs:220` | field | failover.timeoutMs — inRange → [1000,60000]，默认 5000 |  |  | 未核对 |  |  |  |
-| 5052 | `user-groups.mjs:221` | field | failover.failureThreshold — inRange → [1,20]，默认 2 |  |  | 未核对 |  |  |  |
-| 5053 | `user-groups.mjs:222` | default | failover.restorePrimary — fo.restorePrimary !== false（默认 true） |  |  | 未核对 |  |  |  |
-| 5054 | `user-groups.mjs:223` | field | failover.recoveryHoldMs — inRange → [0,86400000]，默认 60000 |  |  | 未核对 |  |  |  |
-| 5055 | `user-groups.mjs:226` | default | normalizeGroup 返回 — 归一化后的 group 对象 |  |  | 未核对 |  |  |  |
-| 5056 | `user-groups.mjs:236` | function | withKind — const (g)：只按固定 id 判定内置 kind，并强制 selector/static、清空 keywords/members |  |  | 未核对 |  |  |  |
-| 5057 | `user-groups.mjs:237` | branch | BUILTIN_IDS 中按 id 找 kind — Object.entries(BUILTIN_IDS).find(([, id]) => id === g.id)?. [0] |  |  | 未核对 |  |  |  |
-| 5058 | `user-groups.mjs:238` | branch | if (!kind) return g — 非内置组原样返回 |  |  | 未核对 |  |  |  |
-| 5059 | `user-groups.mjs:239` | constant | fresh — builtinDefaults().find(b => b.kind === kind) |  |  | 未核对 |  |  |  |
-| 5060 | `user-groups.mjs:240` | default | icon — g.icon // fresh.icon（空图标才补默认） |  |  | 未核对 |  |  |  |
-| 5061 | `user-groups.mjs:241` | default | withKind 返回 — { ...g, kind, icon, type:'selector', mode:'static', keywords:[], members:[] } |  |  | 未核对 |  |  |  |
-| 5062 | `user-groups.mjs:246` | export | normalizeGroups — export const (list)：归一化列表并补齐两个内置出站（直连最前、拒绝最后） |  |  | 未核对 |  |  |  |
-| 5063 | `user-groups.mjs:247` | branch | (Array.isArray(list) ? list : []).map(...) — 逐项 normalizeGroup 后再 withKind |  |  | 未核对 |  |  |  |
-| 5064 | `user-groups.mjs:248` | constant | [direct, block] — builtinDefaults() 解构 |  |  | 未核对 |  |  |  |
-| 5065 | `user-groups.mjs:249` | function | has — const (b) => normalized.some(g => g.id === b.id) |  |  | 未核对 |  |  |  |
-| 5066 | `user-groups.mjs:250` | branch | 返回拼接列表 — 缺直连则前置、缺拒绝则后置 |  |  | 未核对 |  |  |  |
-| 5067 | `user-groups.mjs:254` | export | builtinTags — export const (groups)：返回内置出站当前名称与启用状态 |  |  | 未核对 |  |  |  |
-| 5068 | `user-groups.mjs:255` | constant | normalized — normalizeGroups(groups) |  |  | 未核对 |  |  |  |
-| 5069 | `user-groups.mjs:256` | branch | direct = normalized.find(kind==='direct') — 取内置直连 |  |  | 未核对 |  |  |  |
-| 5070 | `user-groups.mjs:257` | branch | block = normalized.find(kind==='block') — 取内置拒绝 |  |  | 未核对 |  |  |  |
-| 5071 | `user-groups.mjs:258` | default | builtinTags 返回 — { direct: name, block: name, directEnabled, blockEnabled } |  |  | 未核对 |  |  |  |
-| 5072 | `user-groups.mjs:276` | function | resolveMembers — const (group, nodeTags, groupNameSet, matchText = new Map(), dynamicTags = nodeTags)：解析组成员 |  |  | 未核对 |  |  |  |
-| 5073 | `user-groups.mjs:277` | constant | nodeTagSet — Set(nodeTags) |  |  | 未核对 |  |  |  |
-| 5074 | `user-groups.mjs:278` | branch | group.mode === 'dynamic' — 动态组按关键词现挑节点 |  |  | 未核对 |  |  |  |
-| 5075 | `user-groups.mjs:279` | branch | if (!group.keywords.length) — 无关键词 → 全部动态节点 [...dynamicTags] |  |  | 未核对 |  |  |  |
-| 5076 | `user-groups.mjs:280` | branch | dynamicTags.filter(...) — 按关键词过滤：matchText 或 normalizeForMatch(tag) 后 keywordMatches |  |  | 未核对 |  |  |  |
-| 5077 | `user-groups.mjs:285` | constant | seen — 静态成员去重 Set |  |  | 未核对 |  |  |  |
-| 5078 | `user-groups.mjs:287` | branch | for (const m of group.members) — 遍历显式成员 |  |  | 未核对 |  |  |  |
-| 5079 | `user-groups.mjs:288` | branch | if (seen.has(m)) continue — 重复成员跳过（sing-box 不去重） |  |  | 未核对 |  |  |  |
-| 5080 | `user-groups.mjs:289` | branch | if (m === group.name) continue — 自引用跳过 |  |  | 未核对 |  |  |  |
-| 5081 | `user-groups.mjs:290` | branch | if (!nodeTagSet.has(m) && !groupNameSet.has(m)) continue — 悬空引用跳过（check 不拦） |  |  | 未核对 |  |  |  |
-| 5082 | `user-groups.mjs:294` | default | resolveMembers 返回 — 过滤后的成员名数组 out |  |  | 未核对 |  |  |  |
-| 5083 | `user-groups.mjs:300` | function | dropCycles — const (groups)：按依赖顺序接纳组，丢弃成环的组 |  |  | 未核对 |  |  |  |
-| 5084 | `user-groups.mjs:303` | constant | allGroupNames — Set(groups.map(g => g.name)) |  |  | 未核对 |  |  |  |
-| 5085 | `user-groups.mjs:304` | constant | accepted — 已接纳组数组 |  |  | 未核对 |  |  |  |
-| 5086 | `user-groups.mjs:305` | constant | acceptedNames — 已接纳组名 Set |  |  | 未核对 |  |  |  |
-| 5087 | `user-groups.mjs:306` | constant | pending — 待接纳组副本 |  |  | 未核对 |  |  |  |
-| 5088 | `user-groups.mjs:308` | branch | while (progressed && pending.length) — 只要本轮有进展就继续 |  |  | 未核对 |  |  |  |
-| 5089 | `user-groups.mjs:310` | branch | for (let i = 0; i < pending.length; i++) — 逐组尝试接纳 |  |  | 未核对 |  |  |  |
-| 5090 | `user-groups.mjs:314` | branch | g.mode === 'dynamic' // g.type === 'failover' — 动态组与故障转移无组依赖（[]），否则取引用其它组的成员 |  |  | 未核对 |  |  |  |
-| 5091 | `user-groups.mjs:317` | branch | groupDeps.some(d => !acceptedNames.has(d)) — 依赖未接纳则本轮跳过 |  |  | 未核对 |  |  |  |
-| 5092 | `user-groups.mjs:318` | branch | accepted.push(g) — 接纳组并从 pending 删除（splice + i--），progressed = true |  |  | 未核对 |  |  |  |
-| 5093 | `user-groups.mjs:326` | default | dropCycles 返回 — accepted；仍在 pending 的即环，整组丢弃 |  |  | 未核对 |  |  |  |
-| 5094 | `user-groups.mjs:331` | export | emitUserGroups — export const (groups, nodes, options = {})：生成 sing-box 出站，返回 outbounds/dropped/placeholders/builtin/internalTags/publicTags/failover |  |  | 未核对 |  |  |  |
-| 5095 | `user-groups.mjs:332` | default | testUrl — options.testUrl // DEFAULT_TEST_URL |  |  | 未核对 |  |  |  |
-| 5096 | `user-groups.mjs:335` | default | expectedDefault — normalizeExpectedStatus(options.expectedStatus) ?? '' |  |  | 未核对 |  |  |  |
-| 5097 | `user-groups.mjs:336` | function | expectedOf — const (g) => g.expectedStatus // expectedDefault |  |  | 未核对 |  |  |  |
-| 5098 | `user-groups.mjs:337` | branch | withExpected(outbound, g) — 有期望状态码时附加 expected_status 字段，否则原样 |  |  | 未核对 |  |  |  |
-| 5099 | `user-groups.mjs:338` | constant | normalized — normalizeGroups(groups) |  |  | 未核对 |  |  |  |
-| 5100 | `user-groups.mjs:341` | constant | nodeTags — (nodes // []).map(n => n.tag)，保持节点原顺序 |  |  | 未核对 |  |  |  |
-| 5101 | `user-groups.mjs:342` | constant | dynamicNodeTags — 排除链式代理节点（n.chain）后的 tag 列表 |  |  | 未核对 |  |  |  |
-| 5102 | `user-groups.mjs:343` | constant | matchText — Map: tag → normalizeForMatch(`${regionName} ${tag}`) |  |  | 未核对 |  |  |  |
-| 5103 | `user-groups.mjs:345` | constant | builtin — builtinTags(normalized) |  |  | 未核对 |  |  |  |
-| 5104 | `user-groups.mjs:348` | branch | active = normalized.filter(g => g.enabled // g.kind === 'direct') — 停用组不进配置，直连例外 |  |  | 未核对 |  |  |  |
-| 5105 | `user-groups.mjs:349` | branch | withoutCycles = dropCycles(active.filter(g => !g.kind)) — 只对用户组去环 |  |  | 未核对 |  |  |  |
-| 5106 | `user-groups.mjs:350` | constant | droppedByCycle — 用户组中未通过去环的组 |  |  | 未核对 |  |  |  |
-| 5107 | `user-groups.mjs:352` | constant | groupNameSet — Set(withoutCycles.map(g => g.name)) |  |  | 未核对 |  |  |  |
-| 5108 | `user-groups.mjs:356` | branch | memberNameSet — groupNameSet + 启用的内置直连 / 拒绝名（停用的不认） |  |  | 未核对 |  |  |  |
-| 5109 | `user-groups.mjs:361` | constant | outbounds — 输出出站数组 |  |  | 未核对 |  |  |  |
-| 5110 | `user-groups.mjs:362` | constant | dropped — droppedByCycle.map(g => ({ name: g.name, reason: 'cycle' })) |  |  | 未核对 |  |  |  |
-| 5111 | `user-groups.mjs:365` | constant | placeholderTag — builtin.direct（空组成员挂直连占位） |  |  | 未核对 |  |  |  |
-| 5112 | `user-groups.mjs:366` | constant | placeholders — 被挂占位的组名数组 |  |  | 未核对 |  |  |  |
-| 5113 | `user-groups.mjs:369` | constant | internal — Set：内部出站 tag（页签子组 / 兜底拒绝） |  |  | 未核对 |  |  |  |
-| 5114 | `user-groups.mjs:370` | constant | failover — 故障转移运行映射数组 |  |  | 未核对 |  |  |  |
-| 5115 | `user-groups.mjs:371` | constant | nodeTagSet — Set(nodeTags) |  |  | 未核对 |  |  |  |
-| 5116 | `user-groups.mjs:372` | constant | usedTags — Set([...nodeTags, ...normalized.map(g => g.name)]) |  |  | 未核对 |  |  |  |
-| 5117 | `user-groups.mjs:374` | branch | rejectTag — 内置拒绝启用则用其名，否则 FAILOVER_REJECT_TAG |  |  | 未核对 |  |  |  |
-| 5118 | `user-groups.mjs:375` | function | emitFailover — const (g)：生成故障转移的内部页签子组与父 selector，并记录运行映射 |  |  | 未核对 |  |  |  |
-| 5119 | `user-groups.mjs:376` | constant | lanes — 页签运行描述数组 |  |  | 未核对 |  |  |  |
-| 5120 | `user-groups.mjs:377` | constant | refs — 父 selector 的成员引用数组 |  |  | 未核对 |  |  |  |
-| 5121 | `user-groups.mjs:378` | branch | g.lanes.forEach((lane, index) => ...) — 逐个页签处理 |  |  | 未核对 |  |  |  |
-| 5122 | `user-groups.mjs:380` | constant | valid — lane.members.filter(m => nodeTagSet.has(m))，只认真实节点 |  |  | 未核对 |  |  |  |
-| 5123 | `user-groups.mjs:381` | branch | if (!valid.length) — mode 'empty'：不生成出站，仅记录页签（ref/subTag 为 null） |  |  | 未核对 |  |  |  |
-| 5124 | `user-groups.mjs:385` | branch | if (valid.length === 1) — mode 'single'：ref 指向该节点，subTag 为 null |  |  | 未核对 |  |  |  |
-| 5125 | `user-groups.mjs:390` | branch | subTag 生成 — laneSubTag(g.id, lane.id)，与已用 tag 冲突时追加 ~ |  |  | 未核对 |  |  |  |
-| 5126 | `user-groups.mjs:393` | branch | internal.add(subTag) — 内部子组 tag 记入 internal |  |  | 未核对 |  |  |  |
-| 5127 | `user-groups.mjs:396` | branch | if (lane.manual === true) — 手动页签：内部 selector，default 第一个节点 |  |  | 未核对 |  |  |  |
-| 5128 | `user-groups.mjs:398` | branch | lanes.push(mode 'selector') — 记录页签 ref = subTag |  |  | 未核对 |  |  |  |
-| 5129 | `user-groups.mjs:403` | branch | outbounds.push(withExpected(urltest ...)) — 内部 urltest 子组，共用父组检测参数 |  |  | 未核对 |  |  |  |
-| 5130 | `user-groups.mjs:405` | default | urltest 字段 — url: g.testUrl // testUrl，interval: g.interval // FAILOVER_DEFAULTS.interval，tolerance: g.tolerance ?? 100 |  |  | 未核对 |  |  |  |
-| 5131 | `user-groups.mjs:406` | default | idle_timeout — idleTimeoutFor(DEFAULT_IDLE_TIMEOUT, g.interval // FAILOVER_DEFAULTS.interval) |  |  | 未核对 |  |  |  |
-| 5132 | `user-groups.mjs:408` | branch | lanes.push(mode 'urltest') — 记录页签 ref = subTag |  |  | 未核对 |  |  |  |
-| 5133 | `user-groups.mjs:412` | constant | memberTags — [...new Set(refs)]，父 selector 成员去重 |  |  | 未核对 |  |  |  |
-| 5134 | `user-groups.mjs:413` | branch | rejectTag === FAILOVER_REJECT_TAG && 尚未写过 — 补一个内部 block 出站 __fo:reject |  |  | 未核对 |  |  |  |
-| 5135 | `user-groups.mjs:415` | branch | internal.add(FAILOVER_REJECT_TAG) — 兜底拒绝记入内部 tag |  |  | 未核对 |  |  |  |
-| 5136 | `user-groups.mjs:418` | branch | outbounds.push(父 selector) — type selector, tag = g.name |  |  | 未核对 |  |  |  |
-| 5137 | `user-groups.mjs:420` | field | outbounds: [...memberTags, rejectTag] — 父组候选 = 页签引用 + 兜底拒绝 |  |  | 未核对 |  |  |  |
-| 5138 | `user-groups.mjs:421` | default | default — memberTags[0] // rejectTag |  |  | 未核对 |  |  |  |
-| 5139 | `user-groups.mjs:423` | field | interrupt_exist_connections — true：主备切换时让旧连接重建 |  |  | 未核对 |  |  |  |
-| 5140 | `user-groups.mjs:425` | constant | intervalMs — parseDuration(g.interval // FAILOVER_DEFAULTS.interval) |  |  | 未核对 |  |  |  |
-| 5141 | `user-groups.mjs:426` | branch | failover.push(...) — 运行映射：{ id, tag, lanes, rejectTag, settings } |  |  | 未核对 |  |  |  |
-| 5142 | `user-groups.mjs:429` | field | settings.interval/intervalMs/tolerance — interval 默认 300s、intervalMs 计算值、tolerance 默认 100 |  |  | 未核对 |  |  |  |
-| 5143 | `user-groups.mjs:430` | field | settings.testUrl/expectedStatus/failover — testUrl 默认全局；有期望状态码才带 expectedStatus；failover 参数缺省 FAILOVER_DEFAULTS |  |  | 未核对 |  |  |  |
-| 5144 | `user-groups.mjs:436` | branch | for (const g of active) — 按列表顺序输出出站 |  |  | 未核对 |  |  |  |
-| 5145 | `user-groups.mjs:437` | branch | if (g.kind === 'direct') — 输出 { type:'direct', tag:g.name } 后 continue |  |  | 未核对 |  |  |  |
-| 5146 | `user-groups.mjs:438` | branch | if (g.kind === 'block') — 输出 { type:'block', tag:g.name } 后 continue |  |  | 未核对 |  |  |  |
-| 5147 | `user-groups.mjs:439` | branch | if (!withoutCycles.includes(g)) continue — 成环组跳过 |  |  | 未核对 |  |  |  |
-| 5148 | `user-groups.mjs:440` | branch | if (g.type === 'failover') — 走 emitFailover 后 continue |  |  | 未核对 |  |  |  |
-| 5149 | `user-groups.mjs:441` | function | resolveMembers(...) — 静态/动态解析成员（matchText、dynamicNodeTags） |  |  | 未核对 |  |  |  |
-| 5150 | `user-groups.mjs:442` | branch | if (!members.length) — 空组成员挂直连占位 |  |  | 未核对 |  |  |  |
-| 5151 | `user-groups.mjs:449` | default | members = [placeholderTag] — 空组用内置直连占位，避免内核 missing tags FATAL |  |  | 未核对 |  |  |  |
-| 5152 | `user-groups.mjs:450` | branch | placeholders.push(g.name) — 记录占位组名 |  |  | 未核对 |  |  |  |
-| 5153 | `user-groups.mjs:452` | branch | if (g.type === 'urltest') — 输出 urltest 出站 |  |  | 未核对 |  |  |  |
-| 5154 | `user-groups.mjs:457` | default | url — g.testUrl // testUrl |  |  | 未核对 |  |  |  |
-| 5155 | `user-groups.mjs:458` | default | interval — g.interval // DEFAULT_INTERVAL |  |  | 未核对 |  |  |  |
-| 5156 | `user-groups.mjs:459` | default | tolerance — g.tolerance ?? DEFAULT_TOLERANCE |  |  | 未核对 |  |  |  |
-| 5157 | `user-groups.mjs:460` | default | idle_timeout — idleTimeoutFor(g.idleTimeout, g.interval // DEFAULT_INTERVAL) |  |  | 未核对 |  |  |  |
-| 5158 | `user-groups.mjs:462` | default | selector 出站 — else 输出 { type:'selector', tag:g.name, outbounds:members } |  |  | 未核对 |  |  |  |
-| 5159 | `user-groups.mjs:469` | constant | publicTags — outbounds 中非 internal 的 tag 列表（内置 + 用户父组） |  |  | 未核对 |  |  |  |
-| 5160 | `user-groups.mjs:470` | default | emitUserGroups 返回 — { outbounds, dropped, placeholders, builtin, internalTags, publicTags, failover } |  |  | 未核对 |  |  |  |
+| 4955 | `user-groups.mjs:19` | import | keywordMatches, normalizeForMatch — import from './rename.mjs' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4956 | `user-groups.mjs:20` | import | parseDuration — import { parseDuration } from './duration.mjs' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4957 | `user-groups.mjs:24` | export | GROUP_TYPES — export const Object.freeze(['urltest','selector','failover']) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4958 | `user-groups.mjs:28` | export | FAILOVER_INTERNAL_PREFIX — 内部出站 tag 前缀 '__fo:' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4959 | `user-groups.mjs:29` | export | FAILOVER_REJECT_TAG — '__fo:reject'（内置拒绝停用时的兜底出站 tag） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4960 | `user-groups.mjs:30` | function | isInternalTag — export const (tag)：字符串且以 FAILOVER_INTERNAL_PREFIX 开头 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4961 | `user-groups.mjs:32` | export | laneSubTag — export const (groupId, laneId)：'__fo:' + groupId + ':' + laneId，页签子组 tag 由稳定 id 派生 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4962 | `user-groups.mjs:34` | constant | FAILOVER_MAX_LANES — 主备页签上限 3（主用 + 备用 1 + 备用 2） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4963 | `user-groups.mjs:35` | export | FAILOVER_DEFAULTS — export const Object.freeze 的故障转移默认参数 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4964 | `user-groups.mjs:36` | default | FAILOVER_DEFAULTS.interval — '300s' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4965 | `user-groups.mjs:37` | default | FAILOVER_DEFAULTS.tolerance — 100（毫秒） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4966 | `user-groups.mjs:38` | default | FAILOVER_DEFAULTS.timeoutMs — 5000 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4967 | `user-groups.mjs:39` | default | FAILOVER_DEFAULTS.failureThreshold — 2 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4968 | `user-groups.mjs:40` | default | FAILOVER_DEFAULTS.restorePrimary — true（主用恢复后切回） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4969 | `user-groups.mjs:41` | default | FAILOVER_DEFAULTS.recoveryHoldMs — 60_000 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4970 | `user-groups.mjs:44` | export | FAILOVER_LIMITS — export const Object.freeze 的检测参数合法范围（API 写入校验 + 归一化回落） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4971 | `user-groups.mjs:45` | constant | FAILOVER_LIMITS.intervalMs — [5_000, 24 * 3600_000] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4972 | `user-groups.mjs:46` | constant | FAILOVER_LIMITS.tolerance — [0, 60_000] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4973 | `user-groups.mjs:47` | constant | FAILOVER_LIMITS.timeoutMs — [1_000, 60_000] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4974 | `user-groups.mjs:48` | constant | FAILOVER_LIMITS.failureThreshold — [1, 20] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4975 | `user-groups.mjs:49` | constant | FAILOVER_LIMITS.recoveryHoldMs — [0, 24 * 3600_000] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4976 | `user-groups.mjs:57` | export | GROUP_MODES — export const Object.freeze(['static','dynamic']) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4977 | `user-groups.mjs:64` | export | BUILTIN_IDS — Object.freeze({ direct: 'builtin-direct', block: 'builtin-block' }) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4978 | `user-groups.mjs:65` | export | BUILTIN_KINDS — Object.freeze(['direct', 'block']) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4979 | `user-groups.mjs:67` | export | builtinDefaults — export const ()=> 两个内置出站默认定义（直连 / 拒绝） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4980 | `user-groups.mjs:68` | default | builtin direct — { id:'builtin-direct', kind:'direct', name:'直连', type:'selector', mode:'static', icon:'misc:dart', keywords:[], members:[], enabled:true } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4981 | `user-groups.mjs:69` | default | builtin block — { id:'builtin-block', kind:'block', name:'拒绝', type:'selector', mode:'static', icon:'misc:cross', keywords:[], members:[], enabled:true } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4982 | `user-groups.mjs:73` | export | DEFAULT_TEST_URL — 再导出 './test-url.mjs' 的 DEFAULT_TEST_URL（给老引用方） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4983 | `user-groups.mjs:74` | import | DEFAULT_TEST_URL, normalizeExpectedStatus — import from './test-url.mjs'（模块内使用） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4984 | `user-groups.mjs:77` | constant | DEFAULT_INTERVAL — '300s'（自动择优组默认 300 秒测一次） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4985 | `user-groups.mjs:78` | constant | DEFAULT_TOLERANCE — 100（默认容差 ms） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4986 | `user-groups.mjs:86` | constant | DEFAULT_IDLE_TIMEOUT — '12h'（组空闲多久停止健康检查） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4987 | `user-groups.mjs:90` | export | idleTimeoutFor — export const (idleTimeout, interval)：保证 interval ≤ idle_timeout，否则用 interval | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4988 | `user-groups.mjs:91` | default | idle — idleTimeout 缺省回退 DEFAULT_IDLE_TIMEOUT | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4989 | `user-groups.mjs:92` | constant | idleMs — parseDuration(idle) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4990 | `user-groups.mjs:93` | constant | intervalMs — parseDuration(interval) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4991 | `user-groups.mjs:94` | branch | intervalMs > 0 && idleMs > 0 && intervalMs > idleMs — 间隔大于空闲超时时返回 interval，否则 idle | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4992 | `user-groups.mjs:99` | export | defaultGroups — export const ()=> 开箱即用的组：直连 + 所有-自动 + 所有-手动 + 拒绝 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4993 | `user-groups.mjs:100` | default | builtinDefaults()[0] — 内置直连放最前 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4994 | `user-groups.mjs:102` | default | all-auto — id 'all-auto'、name '所有-自动'、type 'urltest' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4995 | `user-groups.mjs:104` | field | all-auto.type — 'urltest' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4996 | `user-groups.mjs:107` | field | all-auto.icon — 'globe:earth-asia'（跨地区组默认地球图标） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4997 | `user-groups.mjs:108` | field | all-auto.mode — 'dynamic' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4998 | `user-groups.mjs:111` | field | all-auto.interval — DEFAULT_INTERVAL（'300s'） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 4999 | `user-groups.mjs:112` | field | all-auto.tolerance — DEFAULT_TOLERANCE（100） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5000 | `user-groups.mjs:113` | field | all-auto.idleTimeout — DEFAULT_IDLE_TIMEOUT（'12h'） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5001 | `user-groups.mjs:116` | default | all-manual — id 'all-manual'、name '所有-手动'、type 'selector'、mode 'dynamic'、icon 'globe:earth-meridians' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5002 | `user-groups.mjs:124` | default | builtinDefaults()[1] — 内置拒绝放最后 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5003 | `user-groups.mjs:127` | function | isNonEmptyString — const (v)：typeof string 且 trim 后非空 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5004 | `user-groups.mjs:132` | function | normalizeIcon — const (raw)：图标值归一化（国家码大写、globe/brand/misc 小写） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5005 | `user-groups.mjs:133` | branch | if (!isNonEmptyString(raw)) — 非法/空 → '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5006 | `user-groups.mjs:134` | constant | v — raw.trim() | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5007 | `user-groups.mjs:138` | branch | /^(globe/brand/misc):/i.test(v) — 非国家图标统一小写（GLOBE:ASIA → globe:asia） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5008 | `user-groups.mjs:139` | default | 国家码 — 两位字母 → 大写（hk → HK），其它原样返回 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5009 | `user-groups.mjs:145` | constant | ICON_SCALE_LIMIT — 图标缩放限幅 ±20（前端 IconScaleInput.vue 同值） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5010 | `user-groups.mjs:146` | export | normalizeIconScale — export const (v)：Number 后取整并 clamp 到 ±ICON_SCALE_LIMIT | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5011 | `user-groups.mjs:148` | branch | if (!Number.isFinite(n)) — 非有限数 → 0 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5012 | `user-groups.mjs:149` | default | clamp — Math.max(-20, Math.min(20, Math.round(n))) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5013 | `user-groups.mjs:152` | function | inRange — const (v, [lo, hi], fallback)：有限且落在区间内取 Math.floor，否则 fallback | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5014 | `user-groups.mjs:154` | branch | Number.isFinite(n) && n >= lo && n <= hi — 合法 → Math.floor(n)，否则 fallback | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5015 | `user-groups.mjs:161` | export | normalizeLanes — export const (raw)：主备页签归一化（最多 3 个、id 稳定、members 去重） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5016 | `user-groups.mjs:162` | constant | seen — 已用 lane id 集合 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5017 | `user-groups.mjs:163` | branch | (Array.isArray(raw) ? raw : []).slice(0, FAILOVER_MAX_LANES) — 非数组按 []，只取前 3 个页签 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5018 | `user-groups.mjs:164` | default | id — 非空字符串 id 则 trim，否则 `lane-${i + 1}` | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5019 | `user-groups.mjs:165` | branch | while (seen.has(id)) id = `${id}~` — 重复 id 追加 ~ 直到唯一 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5020 | `user-groups.mjs:167` | constant | members — 页签成员数组（先建空数组） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5021 | `user-groups.mjs:168` | branch | for (const m of lane.members // []) — 非数组成员回退 [] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5022 | `user-groups.mjs:169` | branch | if (isNonEmptyString(m) && !members.includes(m.trim())) — 去空、页签内去重后 push | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5023 | `user-groups.mjs:171` | default | lane 返回形状 — { id, name, icon, members, ...(manual === true ? { manual: true } : {}) }，name/icon 缺省 '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5024 | `user-groups.mjs:177` | export | normalizeGroup — export const (raw, index = 0)：把外部组定义收敛成内部形状，非法字段回落默认 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5025 | `user-groups.mjs:178` | default | type — GROUP_TYPES 包含则用原值，否则 'selector' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5026 | `user-groups.mjs:181` | default | mode — failover → 'static'；否则 GROUP_MODES 包含用原值；allNodes === true → 'dynamic'；否则 'static' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5027 | `user-groups.mjs:183` | default | id — 非空 id trim，否则 `group-${index}` | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5028 | `user-groups.mjs:184` | default | name — 非空 name trim，否则 `分组-${index + 1}` | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5029 | `user-groups.mjs:188` | default | enabled — raw?.enabled !== false（默认启用） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5030 | `user-groups.mjs:192` | field | icon — normalizeIcon(raw?.icon) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5031 | `user-groups.mjs:193` | field | iconScale — normalizeIconScale(raw?.iconScale) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5032 | `user-groups.mjs:194` | default | keywords — 数组则 filter(isNonEmptyString).map(trim)，否则 [] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5033 | `user-groups.mjs:195` | default | members — 数组则 filter(isNonEmptyString).map(trim)，否则 [] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5034 | `user-groups.mjs:197` | branch | type === 'urltest' — urltest 组补充测速相关字段 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5035 | `user-groups.mjs:199` | default | group.testUrl — 非空 trim，缺省 ''（用档案全局地址） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5036 | `user-groups.mjs:201` | default | group.expectedStatus — normalizeExpectedStatus(raw) ?? ''（写法不对当没写） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5037 | `user-groups.mjs:202` | default | group.interval — 非空 trim，缺省 DEFAULT_INTERVAL | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5038 | `user-groups.mjs:204` | default | group.tolerance — 有限且 >= 0 取 Math.floor，否则 DEFAULT_TOLERANCE | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5039 | `user-groups.mjs:205` | default | group.idleTimeout — 非空 trim，缺省 DEFAULT_IDLE_TIMEOUT | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5040 | `user-groups.mjs:207` | branch | type === 'failover' — 故障转移组字段归一化（只用 lanes） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5041 | `user-groups.mjs:209` | field | group.keywords — 固定清空为 [] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5042 | `user-groups.mjs:210` | field | group.members — 固定清空为 [] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5043 | `user-groups.mjs:211` | field | group.lanes — normalizeLanes(raw?.lanes) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5044 | `user-groups.mjs:212` | default | group.testUrl — 非空 trim，缺省 '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5045 | `user-groups.mjs:213` | default | group.expectedStatus — normalizeExpectedStatus(raw) ?? '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5046 | `user-groups.mjs:214` | default | interval — 非空 trim，缺省 '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5047 | `user-groups.mjs:216` | branch | intervalMs 在 FAILOVER_LIMITS.intervalMs 内 — 合法用 interval，否则 FAILOVER_DEFAULTS.interval | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5048 | `user-groups.mjs:217` | field | group.tolerance — inRange(raw.tolerance, [0,60000], 默认 100) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5049 | `user-groups.mjs:218` | default | fo — raw.failover 为对象则用，否则 {} | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5050 | `user-groups.mjs:219` | field | group.failover — 归一化的故障转移参数对象 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5051 | `user-groups.mjs:220` | field | failover.timeoutMs — inRange → [1000,60000]，默认 5000 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5052 | `user-groups.mjs:221` | field | failover.failureThreshold — inRange → [1,20]，默认 2 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5053 | `user-groups.mjs:222` | default | failover.restorePrimary — fo.restorePrimary !== false（默认 true） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5054 | `user-groups.mjs:223` | field | failover.recoveryHoldMs — inRange → [0,86400000]，默认 60000 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5055 | `user-groups.mjs:226` | default | normalizeGroup 返回 — 归一化后的 group 对象 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5056 | `user-groups.mjs:236` | function | withKind — const (g)：只按固定 id 判定内置 kind，并强制 selector/static、清空 keywords/members | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5057 | `user-groups.mjs:237` | branch | BUILTIN_IDS 中按 id 找 kind — Object.entries(BUILTIN_IDS).find(([, id]) => id === g.id)?. [0] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5058 | `user-groups.mjs:238` | branch | if (!kind) return g — 非内置组原样返回 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5059 | `user-groups.mjs:239` | constant | fresh — builtinDefaults().find(b => b.kind === kind) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5060 | `user-groups.mjs:240` | default | icon — g.icon // fresh.icon（空图标才补默认） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5061 | `user-groups.mjs:241` | default | withKind 返回 — { ...g, kind, icon, type:'selector', mode:'static', keywords:[], members:[] } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5062 | `user-groups.mjs:246` | export | normalizeGroups — export const (list)：归一化列表并补齐两个内置出站（直连最前、拒绝最后） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5063 | `user-groups.mjs:247` | branch | (Array.isArray(list) ? list : []).map(...) — 逐项 normalizeGroup 后再 withKind | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5064 | `user-groups.mjs:248` | constant | [direct, block] — builtinDefaults() 解构 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5065 | `user-groups.mjs:249` | function | has — const (b) => normalized.some(g => g.id === b.id) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5066 | `user-groups.mjs:250` | branch | 返回拼接列表 — 缺直连则前置、缺拒绝则后置 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5067 | `user-groups.mjs:254` | export | builtinTags — export const (groups)：返回内置出站当前名称与启用状态 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5068 | `user-groups.mjs:255` | constant | normalized — normalizeGroups(groups) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5069 | `user-groups.mjs:256` | branch | direct = normalized.find(kind==='direct') — 取内置直连 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5070 | `user-groups.mjs:257` | branch | block = normalized.find(kind==='block') — 取内置拒绝 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5071 | `user-groups.mjs:258` | default | builtinTags 返回 — { direct: name, block: name, directEnabled, blockEnabled } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5072 | `user-groups.mjs:276` | function | resolveMembers — const (group, nodeTags, groupNameSet, matchText = new Map(), dynamicTags = nodeTags)：解析组成员 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5073 | `user-groups.mjs:277` | constant | nodeTagSet — Set(nodeTags) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5074 | `user-groups.mjs:278` | branch | group.mode === 'dynamic' — 动态组按关键词现挑节点 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5075 | `user-groups.mjs:279` | branch | if (!group.keywords.length) — 无关键词 → 全部动态节点 [...dynamicTags] | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5076 | `user-groups.mjs:280` | branch | dynamicTags.filter(...) — 按关键词过滤：matchText 或 normalizeForMatch(tag) 后 keywordMatches | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5077 | `user-groups.mjs:285` | constant | seen — 静态成员去重 Set | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5078 | `user-groups.mjs:287` | branch | for (const m of group.members) — 遍历显式成员 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5079 | `user-groups.mjs:288` | branch | if (seen.has(m)) continue — 重复成员跳过（sing-box 不去重） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5080 | `user-groups.mjs:289` | branch | if (m === group.name) continue — 自引用跳过 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5081 | `user-groups.mjs:290` | branch | if (!nodeTagSet.has(m) && !groupNameSet.has(m)) continue — 悬空引用跳过（check 不拦） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5082 | `user-groups.mjs:294` | default | resolveMembers 返回 — 过滤后的成员名数组 out | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5083 | `user-groups.mjs:300` | function | dropCycles — const (groups)：按依赖顺序接纳组，丢弃成环的组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5084 | `user-groups.mjs:303` | constant | allGroupNames — Set(groups.map(g => g.name)) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5085 | `user-groups.mjs:304` | constant | accepted — 已接纳组数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5086 | `user-groups.mjs:305` | constant | acceptedNames — 已接纳组名 Set | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5087 | `user-groups.mjs:306` | constant | pending — 待接纳组副本 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5088 | `user-groups.mjs:308` | branch | while (progressed && pending.length) — 只要本轮有进展就继续 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5089 | `user-groups.mjs:310` | branch | for (let i = 0; i < pending.length; i++) — 逐组尝试接纳 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5090 | `user-groups.mjs:314` | branch | g.mode === 'dynamic' // g.type === 'failover' — 动态组与故障转移无组依赖（[]），否则取引用其它组的成员 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5091 | `user-groups.mjs:317` | branch | groupDeps.some(d => !acceptedNames.has(d)) — 依赖未接纳则本轮跳过 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5092 | `user-groups.mjs:318` | branch | accepted.push(g) — 接纳组并从 pending 删除（splice + i--），progressed = true | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5093 | `user-groups.mjs:326` | default | dropCycles 返回 — accepted；仍在 pending 的即环，整组丢弃 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5094 | `user-groups.mjs:331` | export | emitUserGroups — export const (groups, nodes, options = {})：生成 sing-box 出站，返回 outbounds/dropped/placeholders/builtin/internalTags/publicTags/failover | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5095 | `user-groups.mjs:332` | default | testUrl — options.testUrl // DEFAULT_TEST_URL | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5096 | `user-groups.mjs:335` | default | expectedDefault — normalizeExpectedStatus(options.expectedStatus) ?? '' | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5097 | `user-groups.mjs:336` | function | expectedOf — const (g) => g.expectedStatus // expectedDefault | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5098 | `user-groups.mjs:337` | branch | withExpected(outbound, g) — 有期望状态码时附加 expected_status 字段，否则原样 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5099 | `user-groups.mjs:338` | constant | normalized — normalizeGroups(groups) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5100 | `user-groups.mjs:341` | constant | nodeTags — (nodes // []).map(n => n.tag)，保持节点原顺序 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5101 | `user-groups.mjs:342` | constant | dynamicNodeTags — 排除链式代理节点（n.chain）后的 tag 列表 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5102 | `user-groups.mjs:343` | constant | matchText — Map: tag → normalizeForMatch(`${regionName} ${tag}`) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5103 | `user-groups.mjs:345` | constant | builtin — builtinTags(normalized) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5104 | `user-groups.mjs:348` | branch | active = normalized.filter(g => g.enabled // g.kind === 'direct') — 停用组不进配置，直连例外 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5105 | `user-groups.mjs:349` | branch | withoutCycles = dropCycles(active.filter(g => !g.kind)) — 只对用户组去环 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5106 | `user-groups.mjs:350` | constant | droppedByCycle — 用户组中未通过去环的组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5107 | `user-groups.mjs:352` | constant | groupNameSet — Set(withoutCycles.map(g => g.name)) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5108 | `user-groups.mjs:356` | branch | memberNameSet — groupNameSet + 启用的内置直连 / 拒绝名（停用的不认） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5109 | `user-groups.mjs:361` | constant | outbounds — 输出出站数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5110 | `user-groups.mjs:362` | constant | dropped — droppedByCycle.map(g => ({ name: g.name, reason: 'cycle' })) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5111 | `user-groups.mjs:365` | constant | placeholderTag — builtin.direct（空组成员挂直连占位） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5112 | `user-groups.mjs:366` | constant | placeholders — 被挂占位的组名数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5113 | `user-groups.mjs:369` | constant | internal — Set：内部出站 tag（页签子组 / 兜底拒绝） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5114 | `user-groups.mjs:370` | constant | failover — 故障转移运行映射数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5115 | `user-groups.mjs:371` | constant | nodeTagSet — Set(nodeTags) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5116 | `user-groups.mjs:372` | constant | usedTags — Set([...nodeTags, ...normalized.map(g => g.name)]) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5117 | `user-groups.mjs:374` | branch | rejectTag — 内置拒绝启用则用其名，否则 FAILOVER_REJECT_TAG | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5118 | `user-groups.mjs:375` | function | emitFailover — const (g)：生成故障转移的内部页签子组与父 selector，并记录运行映射 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5119 | `user-groups.mjs:376` | constant | lanes — 页签运行描述数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5120 | `user-groups.mjs:377` | constant | refs — 父 selector 的成员引用数组 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5121 | `user-groups.mjs:378` | branch | g.lanes.forEach((lane, index) => ...) — 逐个页签处理 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5122 | `user-groups.mjs:380` | constant | valid — lane.members.filter(m => nodeTagSet.has(m))，只认真实节点 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5123 | `user-groups.mjs:381` | branch | if (!valid.length) — mode 'empty'：不生成出站，仅记录页签（ref/subTag 为 null） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5124 | `user-groups.mjs:385` | branch | if (valid.length === 1) — mode 'single'：ref 指向该节点，subTag 为 null | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5125 | `user-groups.mjs:390` | branch | subTag 生成 — laneSubTag(g.id, lane.id)，与已用 tag 冲突时追加 ~ | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5126 | `user-groups.mjs:393` | branch | internal.add(subTag) — 内部子组 tag 记入 internal | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5127 | `user-groups.mjs:396` | branch | if (lane.manual === true) — 手动页签：内部 selector，default 第一个节点 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5128 | `user-groups.mjs:398` | branch | lanes.push(mode 'selector') — 记录页签 ref = subTag | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5129 | `user-groups.mjs:403` | branch | outbounds.push(withExpected(urltest ...)) — 内部 urltest 子组，共用父组检测参数 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5130 | `user-groups.mjs:405` | default | urltest 字段 — url: g.testUrl // testUrl，interval: g.interval // FAILOVER_DEFAULTS.interval，tolerance: g.tolerance ?? 100 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5131 | `user-groups.mjs:406` | default | idle_timeout — idleTimeoutFor(DEFAULT_IDLE_TIMEOUT, g.interval // FAILOVER_DEFAULTS.interval) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5132 | `user-groups.mjs:408` | branch | lanes.push(mode 'urltest') — 记录页签 ref = subTag | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5133 | `user-groups.mjs:412` | constant | memberTags — [...new Set(refs)]，父 selector 成员去重 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5134 | `user-groups.mjs:413` | branch | rejectTag === FAILOVER_REJECT_TAG && 尚未写过 — 补一个内部 block 出站 __fo:reject | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5135 | `user-groups.mjs:415` | branch | internal.add(FAILOVER_REJECT_TAG) — 兜底拒绝记入内部 tag | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5136 | `user-groups.mjs:418` | branch | outbounds.push(父 selector) — type selector, tag = g.name | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5137 | `user-groups.mjs:420` | field | outbounds: [...memberTags, rejectTag] — 父组候选 = 页签引用 + 兜底拒绝 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5138 | `user-groups.mjs:421` | default | default — memberTags[0] // rejectTag | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5139 | `user-groups.mjs:423` | field | interrupt_exist_connections — true：主备切换时让旧连接重建 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5140 | `user-groups.mjs:425` | constant | intervalMs — parseDuration(g.interval // FAILOVER_DEFAULTS.interval) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5141 | `user-groups.mjs:426` | branch | failover.push(...) — 运行映射：{ id, tag, lanes, rejectTag, settings } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5142 | `user-groups.mjs:429` | field | settings.interval/intervalMs/tolerance — interval 默认 300s、intervalMs 计算值、tolerance 默认 100 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5143 | `user-groups.mjs:430` | field | settings.testUrl/expectedStatus/failover — testUrl 默认全局；有期望状态码才带 expectedStatus；failover 参数缺省 FAILOVER_DEFAULTS | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5144 | `user-groups.mjs:436` | branch | for (const g of active) — 按列表顺序输出出站 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5145 | `user-groups.mjs:437` | branch | if (g.kind === 'direct') — 输出 { type:'direct', tag:g.name } 后 continue | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5146 | `user-groups.mjs:438` | branch | if (g.kind === 'block') — 输出 { type:'block', tag:g.name } 后 continue | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5147 | `user-groups.mjs:439` | branch | if (!withoutCycles.includes(g)) continue — 成环组跳过 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5148 | `user-groups.mjs:440` | branch | if (g.type === 'failover') — 走 emitFailover 后 continue | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5149 | `user-groups.mjs:441` | function | resolveMembers(...) — 静态/动态解析成员（matchText、dynamicNodeTags） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5150 | `user-groups.mjs:442` | branch | if (!members.length) — 空组成员挂直连占位 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5151 | `user-groups.mjs:449` | default | members = [placeholderTag] — 空组用内置直连占位，避免内核 missing tags FATAL | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5152 | `user-groups.mjs:450` | branch | placeholders.push(g.name) — 记录占位组名 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5153 | `user-groups.mjs:452` | branch | if (g.type === 'urltest') — 输出 urltest 出站 | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5154 | `user-groups.mjs:457` | default | url — g.testUrl // testUrl | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5155 | `user-groups.mjs:458` | default | interval — g.interval // DEFAULT_INTERVAL | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5156 | `user-groups.mjs:459` | default | tolerance — g.tolerance ?? DEFAULT_TOLERANCE | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5157 | `user-groups.mjs:460` | default | idle_timeout — idleTimeoutFor(g.idleTimeout, g.interval // DEFAULT_INTERVAL) | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5158 | `user-groups.mjs:462` | default | selector 出站 — else 输出 { type:'selector', tag:g.name, outbounds:members } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5159 | `user-groups.mjs:469` | constant | publicTags — outbounds 中非 internal 的 tag 列表（内置 + 用户父组） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
+| 5160 | `user-groups.mjs:470` | default | emitUserGroups 返回 — { outbounds, dropped, placeholders, builtin, internalTags, publicTags, failover } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
 | 5161 | `user-groups.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
 | 5162 | `user-groups.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
 | 5163 | `user-groups.test.mjs:3` | import | BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag — import from './user-groups.mjs' |  |  | 未核对 |  |  |  |

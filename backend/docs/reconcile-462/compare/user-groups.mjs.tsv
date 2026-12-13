@@ -1,0 +1,207 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+user-groups.mjs	19	import	keywordMatches, normalizeForMatch	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	20	import	parseDuration	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	24	export	GROUP_TYPES	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	28	export	FAILOVER_INTERNAL_PREFIX	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	29	export	FAILOVER_REJECT_TAG	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	30	function	isInternalTag	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	32	export	laneSubTag	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	34	constant	FAILOVER_MAX_LANES	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	35	export	FAILOVER_DEFAULTS	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	36	default	FAILOVER_DEFAULTS.interval	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	37	default	FAILOVER_DEFAULTS.tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	38	default	FAILOVER_DEFAULTS.timeoutMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	39	default	FAILOVER_DEFAULTS.failureThreshold	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	40	default	FAILOVER_DEFAULTS.restorePrimary	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	41	default	FAILOVER_DEFAULTS.recoveryHoldMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	44	export	FAILOVER_LIMITS	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	45	constant	FAILOVER_LIMITS.intervalMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	46	constant	FAILOVER_LIMITS.tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	47	constant	FAILOVER_LIMITS.timeoutMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	48	constant	FAILOVER_LIMITS.failureThreshold	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	49	constant	FAILOVER_LIMITS.recoveryHoldMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	57	export	GROUP_MODES	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	64	export	BUILTIN_IDS	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	65	export	BUILTIN_KINDS	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	67	export	builtinDefaults	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	68	default	builtin direct	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	69	default	builtin block	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	73	export	DEFAULT_TEST_URL	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	74	import	DEFAULT_TEST_URL, normalizeExpectedStatus	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	77	constant	DEFAULT_INTERVAL	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	78	constant	DEFAULT_TOLERANCE	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	86	constant	DEFAULT_IDLE_TIMEOUT	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	90	export	idleTimeoutFor	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	91	default	idle	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	92	constant	idleMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	93	constant	intervalMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	94	branch	intervalMs > 0 && idleMs > 0 && intervalMs > idleMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	99	export	defaultGroups	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	100	default	builtinDefaults()[0]	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	102	default	all-auto	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	104	field	all-auto.type	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	107	field	all-auto.icon	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	108	field	all-auto.mode	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	111	field	all-auto.interval	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	112	field	all-auto.tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	113	field	all-auto.idleTimeout	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	116	default	all-manual	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	124	default	builtinDefaults()[1]	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	127	function	isNonEmptyString	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	132	function	normalizeIcon	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	133	branch	if (!isNonEmptyString(raw))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	134	constant	v	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	138	branch	/^(globe|brand|misc):/i.test(v)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	139	default	国家码	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	145	constant	ICON_SCALE_LIMIT	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	146	export	normalizeIconScale	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	148	branch	if (!Number.isFinite(n))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	149	default	clamp	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	152	function	inRange	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	154	branch	Number.isFinite(n) && n >= lo && n <= hi	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	161	export	normalizeLanes	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	162	constant	seen	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	163	branch	(Array.isArray(raw) ? raw : []).slice(0, FAILOVER_MAX_LANES)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	164	default	id	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	165	branch	while (seen.has(id)) id = `${id}~`	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	167	constant	members	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	168	branch	for (const m of lane.members || [])	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	169	branch	if (isNonEmptyString(m) && !members.includes(m.trim()))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	171	default	lane 返回形状	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	177	export	normalizeGroup	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	178	default	type	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	181	default	mode	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	183	default	id	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	184	default	name	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	188	default	enabled	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	192	field	icon	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	193	field	iconScale	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	194	default	keywords	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	195	default	members	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	197	branch	type === 'urltest'	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	199	default	group.testUrl	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	201	default	group.expectedStatus	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	202	default	group.interval	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	204	default	group.tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	205	default	group.idleTimeout	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	207	branch	type === 'failover'	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	209	field	group.keywords	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	210	field	group.members	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	211	field	group.lanes	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	212	default	group.testUrl	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	213	default	group.expectedStatus	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	214	default	interval	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	216	branch	intervalMs 在 FAILOVER_LIMITS.intervalMs 内	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	217	field	group.tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	218	default	fo	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	219	field	group.failover	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	220	field	failover.timeoutMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	221	field	failover.failureThreshold	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	222	default	failover.restorePrimary	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	223	field	failover.recoveryHoldMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	226	default	normalizeGroup 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	236	function	withKind	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	237	branch	BUILTIN_IDS 中按 id 找 kind	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	238	branch	if (!kind) return g	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	239	constant	fresh	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	240	default	icon	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	241	default	withKind 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	246	export	normalizeGroups	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	247	branch	(Array.isArray(list) ? list : []).map(...)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	248	constant	[direct, block]	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	249	function	has	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	250	branch	返回拼接列表	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	254	export	builtinTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	255	constant	normalized	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	256	branch	direct = normalized.find(kind==='direct')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	257	branch	block = normalized.find(kind==='block')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	258	default	builtinTags 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	276	function	resolveMembers	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	277	constant	nodeTagSet	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	278	branch	group.mode === 'dynamic'	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	279	branch	if (!group.keywords.length)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	280	branch	dynamicTags.filter(...)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	285	constant	seen	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	287	branch	for (const m of group.members)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	288	branch	if (seen.has(m)) continue	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	289	branch	if (m === group.name) continue	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	290	branch	if (!nodeTagSet.has(m) && !groupNameSet.has(m)) continue	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	294	default	resolveMembers 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	300	function	dropCycles	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	303	constant	allGroupNames	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	304	constant	accepted	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	305	constant	acceptedNames	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	306	constant	pending	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	308	branch	while (progressed && pending.length)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	310	branch	for (let i = 0; i < pending.length; i++)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	314	branch	g.mode === 'dynamic' || g.type === 'failover'	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	317	branch	groupDeps.some(d => !acceptedNames.has(d))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	318	branch	accepted.push(g)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	326	default	dropCycles 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	331	export	emitUserGroups	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	332	default	testUrl	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	335	default	expectedDefault	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	336	function	expectedOf	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	337	branch	withExpected(outbound, g)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	338	constant	normalized	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	341	constant	nodeTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	342	constant	dynamicNodeTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	343	constant	matchText	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	345	constant	builtin	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	348	branch	active = normalized.filter(g => g.enabled || g.kind === 'direct')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	349	branch	withoutCycles = dropCycles(active.filter(g => !g.kind))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	350	constant	droppedByCycle	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	352	constant	groupNameSet	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	356	branch	memberNameSet	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	361	constant	outbounds	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	362	constant	dropped	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	365	constant	placeholderTag	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	366	constant	placeholders	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	369	constant	internal	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	370	constant	failover	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	371	constant	nodeTagSet	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	372	constant	usedTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	374	branch	rejectTag	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	375	function	emitFailover	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	376	constant	lanes	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	377	constant	refs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	378	branch	g.lanes.forEach((lane, index) => ...)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	380	constant	valid	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	381	branch	if (!valid.length)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	385	branch	if (valid.length === 1)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	390	branch	subTag 生成	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	393	branch	internal.add(subTag)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	396	branch	if (lane.manual === true)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	398	branch	lanes.push(mode 'selector')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	403	branch	outbounds.push(withExpected(urltest ...))	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	405	default	urltest 字段	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	406	default	idle_timeout	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	408	branch	lanes.push(mode 'urltest')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	412	constant	memberTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	413	branch	rejectTag === FAILOVER_REJECT_TAG && 尚未写过	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	415	branch	internal.add(FAILOVER_REJECT_TAG)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	418	branch	outbounds.push(父 selector)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	420	field	outbounds: [...memberTags, rejectTag]	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	421	default	default	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	423	field	interrupt_exist_connections	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	425	constant	intervalMs	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	426	branch	failover.push(...)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	429	field	settings.interval/intervalMs/tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	430	field	settings.testUrl/expectedStatus/failover	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	436	branch	for (const g of active)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	437	branch	if (g.kind === 'direct')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	438	branch	if (g.kind === 'block')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	439	branch	if (!withoutCycles.includes(g)) continue	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	440	branch	if (g.type === 'failover')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	441	function	resolveMembers(...)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	442	branch	if (!members.length)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	449	default	members = [placeholderTag]	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	450	branch	placeholders.push(g.name)	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	452	branch	if (g.type === 'urltest')	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	457	default	url	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	458	default	interval	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	459	default	tolerance	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	460	default	idle_timeout	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	462	default	selector 出站	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	469	constant	publicTags	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	
+user-groups.mjs	470	default	emitUserGroups 返回	一致（Go 用户组实现）	core/internal/groups/emit.go；normalize_vectors_test.go	组类型/成员/动态匹配/带宽/顺序/归一一致	测试通过	行为测试	

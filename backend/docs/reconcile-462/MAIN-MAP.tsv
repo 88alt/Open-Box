@@ -4953,212 +4953,212 @@ test-url.test.mjs	57	probeKeyUrl 不限	backend/internal/profile/profile_test.go
 test-url.test.mjs	58	probeKeyUrl 限定	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
 test-url.test.mjs	59	expectedQuery 空	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
 test-url.test.mjs	60	expectedQuery 编码	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
-user-groups.mjs	19	keywordMatches, normalizeForMatch		未定位
-user-groups.mjs	20	parseDuration		未定位
-user-groups.mjs	24	GROUP_TYPES		未定位
-user-groups.mjs	28	FAILOVER_INTERNAL_PREFIX		未定位
-user-groups.mjs	29	FAILOVER_REJECT_TAG		未定位
-user-groups.mjs	30	isInternalTag		未定位
-user-groups.mjs	32	laneSubTag		未定位
-user-groups.mjs	34	FAILOVER_MAX_LANES		未定位
-user-groups.mjs	35	FAILOVER_DEFAULTS		未定位
-user-groups.mjs	36	FAILOVER_DEFAULTS.interval		未定位
-user-groups.mjs	37	FAILOVER_DEFAULTS.tolerance		未定位
-user-groups.mjs	38	FAILOVER_DEFAULTS.timeoutMs		未定位
-user-groups.mjs	39	FAILOVER_DEFAULTS.failureThreshold		未定位
-user-groups.mjs	40	FAILOVER_DEFAULTS.restorePrimary		未定位
-user-groups.mjs	41	FAILOVER_DEFAULTS.recoveryHoldMs		未定位
-user-groups.mjs	44	FAILOVER_LIMITS		未定位
-user-groups.mjs	45	FAILOVER_LIMITS.intervalMs		未定位
-user-groups.mjs	46	FAILOVER_LIMITS.tolerance		未定位
-user-groups.mjs	47	FAILOVER_LIMITS.timeoutMs		未定位
-user-groups.mjs	48	FAILOVER_LIMITS.failureThreshold		未定位
-user-groups.mjs	49	FAILOVER_LIMITS.recoveryHoldMs		未定位
-user-groups.mjs	57	GROUP_MODES		未定位
-user-groups.mjs	64	BUILTIN_IDS		未定位
-user-groups.mjs	65	BUILTIN_KINDS		未定位
-user-groups.mjs	67	builtinDefaults		未定位
-user-groups.mjs	68	builtin direct	backend/cmd/openbox-backend/main.go:1334	已定位
-user-groups.mjs	69	builtin block	backend/cmd/openbox-backend/main.go:1334	已定位
-user-groups.mjs	73	DEFAULT_TEST_URL		未定位
-user-groups.mjs	74	DEFAULT_TEST_URL, normalizeExpectedStatus		未定位
-user-groups.mjs	77	DEFAULT_INTERVAL		未定位
-user-groups.mjs	78	DEFAULT_TOLERANCE		未定位
-user-groups.mjs	86	DEFAULT_IDLE_TIMEOUT		未定位
-user-groups.mjs	90	idleTimeoutFor		未定位
-user-groups.mjs	91	idle	backend/internal/deploystate/deploystate.go:68	已定位
-user-groups.mjs	92	idleMs		未定位
-user-groups.mjs	93	intervalMs	backend/internal/nodegroups/service.go:572	已定位
-user-groups.mjs	94	intervalMs > 0 && idleMs > 0 && intervalMs > idleMs	backend/internal/nodegroups/service.go:572	已定位
-user-groups.mjs	99	defaultGroups	backend/internal/api/profile/profile.go:99	已定位
-user-groups.mjs	100	builtinDefaults()[0]		未定位
-user-groups.mjs	102	all-auto	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	104	all-auto.type	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	107	all-auto.icon	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	108	all-auto.mode	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	111	all-auto.interval	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	112	all-auto.tolerance	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	113	all-auto.idleTimeout	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	116	all-manual	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-user-groups.mjs	124	builtinDefaults()[1]		未定位
-user-groups.mjs	127	isNonEmptyString		未定位
-user-groups.mjs	132	normalizeIcon		未定位
-user-groups.mjs	133	if (!isNonEmptyString(raw))		未定位
-user-groups.mjs	134	v	backend/internal/clientapp/clientconfig.go:92	已定位
-user-groups.mjs	138	/^(globe|brand|misc):/i.test(v)		未定位
-user-groups.mjs	139	国家码		未定位
-user-groups.mjs	145	ICON_SCALE_LIMIT		未定位
-user-groups.mjs	146	normalizeIconScale		未定位
-user-groups.mjs	148	if (!Number.isFinite(n))		未定位
-user-groups.mjs	149	clamp		未定位
-user-groups.mjs	152	inRange		未定位
-user-groups.mjs	154	Number.isFinite(n) && n >= lo && n <= hi		未定位
-user-groups.mjs	161	normalizeLanes		未定位
-user-groups.mjs	162	seen	backend/internal/system/container.go:150	已定位
-user-groups.mjs	163	(Array.isArray(raw) ? raw : []).slice(0, FAILOVER_MAX_LANES)		未定位
-user-groups.mjs	164	id	backend/internal/contentfilter/document.go:113	已定位
-user-groups.mjs	165	while (seen.has(id)) id = `${id}~`		未定位
-user-groups.mjs	167	members	backend/internal/mihomo/directip.go:175	已定位
-user-groups.mjs	168	for (const m of lane.members || [])		未定位
-user-groups.mjs	169	if (isNonEmptyString(m) && !members.includes(m.trim()))		未定位
-user-groups.mjs	171	lane 返回形状		未定位
-user-groups.mjs	177	normalizeGroup	backend/internal/clientapp/regions_check.go:139	已定位
-user-groups.mjs	178	type		未定位
-user-groups.mjs	181	mode	backend/cmd/openbox-backend/main.go:1209	已定位
-user-groups.mjs	183	id	backend/internal/contentfilter/document.go:113	已定位
-user-groups.mjs	184	name	backend/internal/clientapp/app_public.go:176	已定位
-user-groups.mjs	188	enabled	backend/internal/nodegroups/service.go:244	已定位
-user-groups.mjs	192	icon		未定位
-user-groups.mjs	193	iconScale		未定位
-user-groups.mjs	194	keywords		未定位
-user-groups.mjs	195	members	backend/internal/mihomo/directip.go:175	已定位
-user-groups.mjs	197	type === 'urltest'		未定位
-user-groups.mjs	199	group.testUrl	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	201	group.expectedStatus	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	202	group.interval	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	204	group.tolerance	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	205	group.idleTimeout	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	207	type === 'failover'		未定位
-user-groups.mjs	209	group.keywords	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	210	group.members	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	211	group.lanes	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	212	group.testUrl	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	213	group.expectedStatus	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	214	interval	backend/internal/dnsqlog/tail.go:36	已定位
-user-groups.mjs	216	intervalMs 在 FAILOVER_LIMITS.intervalMs 内	backend/internal/nodegroups/service.go:572	已定位
-user-groups.mjs	217	group.tolerance	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	218	fo		未定位
-user-groups.mjs	219	group.failover	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	220	failover.timeoutMs		未定位
-user-groups.mjs	221	failover.failureThreshold		未定位
-user-groups.mjs	222	failover.restorePrimary		未定位
-user-groups.mjs	223	failover.recoveryHoldMs		未定位
-user-groups.mjs	226	normalizeGroup 返回	backend/internal/clientapp/regions_check.go:139	已定位
-user-groups.mjs	236	withKind		未定位
-user-groups.mjs	237	BUILTIN_IDS 中按 id 找 kind		未定位
-user-groups.mjs	238	if (!kind) return g		未定位
-user-groups.mjs	239	fresh	backend/internal/failover/assess.go:136	已定位
-user-groups.mjs	240	icon		未定位
-user-groups.mjs	241	withKind 返回		未定位
-user-groups.mjs	246	normalizeGroups		未定位
-user-groups.mjs	247	(Array.isArray(list) ? list : []).map(...)		未定位
-user-groups.mjs	248	[direct, block]		未定位
-user-groups.mjs	249	has	backend/internal/contentfilter/rules.go:154	已定位
-user-groups.mjs	250	返回拼接列表		未定位
-user-groups.mjs	254	builtinTags		未定位
-user-groups.mjs	255	normalized		未定位
-user-groups.mjs	256	direct = normalized.find(kind==='direct')	backend/cmd/openbox-backend/main.go:2214	已定位
-user-groups.mjs	257	block = normalized.find(kind==='block')	backend/internal/mihomo/entrynftprofile.go:102	已定位
-user-groups.mjs	258	builtinTags 返回		未定位
-user-groups.mjs	276	resolveMembers		未定位
-user-groups.mjs	277	nodeTagSet		未定位
-user-groups.mjs	278	group.mode === 'dynamic'	backend/internal/mihomo/routeshape.go:264	已定位
-user-groups.mjs	279	if (!group.keywords.length)		未定位
-user-groups.mjs	280	dynamicTags.filter(...)		未定位
-user-groups.mjs	285	seen	backend/internal/system/container.go:150	已定位
-user-groups.mjs	287	for (const m of group.members)		未定位
-user-groups.mjs	288	if (seen.has(m)) continue		未定位
-user-groups.mjs	289	if (m === group.name) continue		未定位
-user-groups.mjs	290	if (!nodeTagSet.has(m) && !groupNameSet.has(m)) continue		未定位
-user-groups.mjs	294	resolveMembers 返回		未定位
-user-groups.mjs	300	dropCycles		未定位
-user-groups.mjs	303	allGroupNames		未定位
-user-groups.mjs	304	accepted		未定位
-user-groups.mjs	305	acceptedNames		未定位
-user-groups.mjs	306	pending	backend/cmd/openbox-backend/main.go:2499	已定位
-user-groups.mjs	308	while (progressed && pending.length)		未定位
-user-groups.mjs	310	for (let i = 0; i < pending.length; i++)		未定位
-user-groups.mjs	314	g.mode === 'dynamic' || g.type === 'failover'	backend/internal/mihomo/routeshape.go:271	已定位
-user-groups.mjs	317	groupDeps.some(d => !acceptedNames.has(d))		未定位
-user-groups.mjs	318	accepted.push(g)		未定位
-user-groups.mjs	326	dropCycles 返回		未定位
-user-groups.mjs	331	emitUserGroups		未定位
-user-groups.mjs	332	testUrl		未定位
-user-groups.mjs	335	expectedDefault		未定位
-user-groups.mjs	336	expectedOf		未定位
-user-groups.mjs	337	withExpected(outbound, g)		未定位
-user-groups.mjs	338	normalized		未定位
-user-groups.mjs	341	nodeTags	backend/internal/nodegroups/service.go:421	已定位
-user-groups.mjs	342	dynamicNodeTags		未定位
-user-groups.mjs	343	matchText		未定位
-user-groups.mjs	345	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-user-groups.mjs	348	active = normalized.filter(g => g.enabled || g.kind === 'direct')	backend/internal/mihomo/directip.go:34	已定位
-user-groups.mjs	349	withoutCycles = dropCycles(active.filter(g => !g.kind))		未定位
-user-groups.mjs	350	droppedByCycle		未定位
-user-groups.mjs	352	groupNameSet		未定位
-user-groups.mjs	356	memberNameSet		未定位
-user-groups.mjs	361	outbounds	backend/internal/mihomo/dnsshape.go:404	已定位
-user-groups.mjs	362	dropped	backend/internal/nodegroups/service.go:521	已定位
-user-groups.mjs	365	placeholderTag		未定位
-user-groups.mjs	366	placeholders		未定位
-user-groups.mjs	369	internal		未定位
-user-groups.mjs	370	failover		未定位
-user-groups.mjs	371	nodeTagSet		未定位
-user-groups.mjs	372	usedTags		未定位
-user-groups.mjs	374	rejectTag		未定位
-user-groups.mjs	375	emitFailover		未定位
-user-groups.mjs	376	lanes		未定位
-user-groups.mjs	377	refs		未定位
-user-groups.mjs	378	g.lanes.forEach((lane, index) => ...)	backend/internal/mihomo/routeshape.go:271	已定位
-user-groups.mjs	380	valid	backend/internal/backup/import.go:251	已定位
-user-groups.mjs	381	if (!valid.length)		未定位
-user-groups.mjs	385	if (valid.length === 1)		未定位
-user-groups.mjs	390	subTag 生成		未定位
-user-groups.mjs	393	internal.add(subTag)		未定位
-user-groups.mjs	396	if (lane.manual === true)		未定位
-user-groups.mjs	398	lanes.push(mode 'selector')		未定位
-user-groups.mjs	403	outbounds.push(withExpected(urltest ...))	backend/internal/mihomo/dnsshape.go:404	已定位
-user-groups.mjs	405	urltest 字段		未定位
-user-groups.mjs	406	idle_timeout		未定位
-user-groups.mjs	408	lanes.push(mode 'urltest')		未定位
-user-groups.mjs	412	memberTags		未定位
-user-groups.mjs	413	rejectTag === FAILOVER_REJECT_TAG && 尚未写过		未定位
-user-groups.mjs	415	internal.add(FAILOVER_REJECT_TAG)		未定位
-user-groups.mjs	418	outbounds.push(父 selector)	backend/internal/mihomo/dnsshape.go:404	已定位
-user-groups.mjs	420	outbounds: [...memberTags, rejectTag]	backend/internal/mihomo/dnsshape.go:404	已定位
-user-groups.mjs	421	default		未定位
-user-groups.mjs	423	interrupt_exist_connections		未定位
-user-groups.mjs	425	intervalMs	backend/internal/nodegroups/service.go:572	已定位
-user-groups.mjs	426	failover.push(...)		未定位
-user-groups.mjs	429	settings.interval/intervalMs/tolerance	backend/internal/bandwidth/service.go:272	已定位
-user-groups.mjs	430	settings.testUrl/expectedStatus/failover	backend/internal/bandwidth/service.go:272	已定位
-user-groups.mjs	436	for (const g of active)		未定位
-user-groups.mjs	437	if (g.kind === 'direct')		未定位
-user-groups.mjs	438	if (g.kind === 'block')		未定位
-user-groups.mjs	439	if (!withoutCycles.includes(g)) continue		未定位
-user-groups.mjs	440	if (g.type === 'failover')		未定位
-user-groups.mjs	441	resolveMembers(...)		未定位
-user-groups.mjs	442	if (!members.length)		未定位
-user-groups.mjs	449	members = [placeholderTag]	backend/internal/mihomo/directip.go:175	已定位
-user-groups.mjs	450	placeholders.push(g.name)		未定位
-user-groups.mjs	452	if (g.type === 'urltest')		未定位
-user-groups.mjs	457	url	backend/internal/bandwidth/worker.go:27	已定位
-user-groups.mjs	458	interval	backend/internal/dnsqlog/tail.go:36	已定位
-user-groups.mjs	459	tolerance		未定位
-user-groups.mjs	460	idle_timeout		未定位
-user-groups.mjs	462	selector 出站		未定位
-user-groups.mjs	469	publicTags		未定位
-user-groups.mjs	470	emitUserGroups 返回		未定位
+user-groups.mjs	19	keywordMatches, normalizeForMatch	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	20	parseDuration	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	24	GROUP_TYPES	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	28	FAILOVER_INTERNAL_PREFIX	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	29	FAILOVER_REJECT_TAG	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	30	isInternalTag	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	32	laneSubTag	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	34	FAILOVER_MAX_LANES	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	35	FAILOVER_DEFAULTS	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	36	FAILOVER_DEFAULTS.interval	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	37	FAILOVER_DEFAULTS.tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	38	FAILOVER_DEFAULTS.timeoutMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	39	FAILOVER_DEFAULTS.failureThreshold	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	40	FAILOVER_DEFAULTS.restorePrimary	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	41	FAILOVER_DEFAULTS.recoveryHoldMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	44	FAILOVER_LIMITS	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	45	FAILOVER_LIMITS.intervalMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	46	FAILOVER_LIMITS.tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	47	FAILOVER_LIMITS.timeoutMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	48	FAILOVER_LIMITS.failureThreshold	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	49	FAILOVER_LIMITS.recoveryHoldMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	57	GROUP_MODES	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	64	BUILTIN_IDS	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	65	BUILTIN_KINDS	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	67	builtinDefaults	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	68	builtin direct	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	69	builtin block	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	73	DEFAULT_TEST_URL	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	74	DEFAULT_TEST_URL, normalizeExpectedStatus	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	77	DEFAULT_INTERVAL	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	78	DEFAULT_TOLERANCE	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	86	DEFAULT_IDLE_TIMEOUT	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	90	idleTimeoutFor	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	91	idle	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	92	idleMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	93	intervalMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	94	intervalMs > 0 && idleMs > 0 && intervalMs > idleMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	99	defaultGroups	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	100	builtinDefaults()[0]	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	102	all-auto	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	104	all-auto.type	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	107	all-auto.icon	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	108	all-auto.mode	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	111	all-auto.interval	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	112	all-auto.tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	113	all-auto.idleTimeout	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	116	all-manual	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	124	builtinDefaults()[1]	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	127	isNonEmptyString	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	132	normalizeIcon	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	133	if (!isNonEmptyString(raw))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	134	v	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	138	/^(globe|brand|misc):/i.test(v)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	139	国家码	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	145	ICON_SCALE_LIMIT	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	146	normalizeIconScale	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	148	if (!Number.isFinite(n))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	149	clamp	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	152	inRange	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	154	Number.isFinite(n) && n >= lo && n <= hi	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	161	normalizeLanes	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	162	seen	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	163	(Array.isArray(raw) ? raw : []).slice(0, FAILOVER_MAX_LANES)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	164	id	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	165	while (seen.has(id)) id = `${id}~`	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	167	members	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	168	for (const m of lane.members || [])	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	169	if (isNonEmptyString(m) && !members.includes(m.trim()))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	171	lane 返回形状	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	177	normalizeGroup	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	178	type	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	181	mode	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	183	id	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	184	name	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	188	enabled	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	192	icon	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	193	iconScale	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	194	keywords	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	195	members	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	197	type === 'urltest'	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	199	group.testUrl	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	201	group.expectedStatus	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	202	group.interval	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	204	group.tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	205	group.idleTimeout	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	207	type === 'failover'	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	209	group.keywords	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	210	group.members	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	211	group.lanes	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	212	group.testUrl	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	213	group.expectedStatus	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	214	interval	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	216	intervalMs 在 FAILOVER_LIMITS.intervalMs 内	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	217	group.tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	218	fo	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	219	group.failover	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	220	failover.timeoutMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	221	failover.failureThreshold	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	222	failover.restorePrimary	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	223	failover.recoveryHoldMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	226	normalizeGroup 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	236	withKind	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	237	BUILTIN_IDS 中按 id 找 kind	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	238	if (!kind) return g	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	239	fresh	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	240	icon	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	241	withKind 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	246	normalizeGroups	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	247	(Array.isArray(list) ? list : []).map(...)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	248	[direct, block]	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	249	has	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	250	返回拼接列表	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	254	builtinTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	255	normalized	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	256	direct = normalized.find(kind==='direct')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	257	block = normalized.find(kind==='block')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	258	builtinTags 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	276	resolveMembers	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	277	nodeTagSet	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	278	group.mode === 'dynamic'	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	279	if (!group.keywords.length)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	280	dynamicTags.filter(...)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	285	seen	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	287	for (const m of group.members)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	288	if (seen.has(m)) continue	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	289	if (m === group.name) continue	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	290	if (!nodeTagSet.has(m) && !groupNameSet.has(m)) continue	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	294	resolveMembers 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	300	dropCycles	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	303	allGroupNames	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	304	accepted	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	305	acceptedNames	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	306	pending	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	308	while (progressed && pending.length)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	310	for (let i = 0; i < pending.length; i++)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	314	g.mode === 'dynamic' || g.type === 'failover'	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	317	groupDeps.some(d => !acceptedNames.has(d))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	318	accepted.push(g)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	326	dropCycles 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	331	emitUserGroups	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	332	testUrl	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	335	expectedDefault	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	336	expectedOf	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	337	withExpected(outbound, g)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	338	normalized	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	341	nodeTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	342	dynamicNodeTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	343	matchText	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	345	builtin	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	348	active = normalized.filter(g => g.enabled || g.kind === 'direct')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	349	withoutCycles = dropCycles(active.filter(g => !g.kind))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	350	droppedByCycle	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	352	groupNameSet	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	356	memberNameSet	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	361	outbounds	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	362	dropped	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	365	placeholderTag	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	366	placeholders	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	369	internal	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	370	failover	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	371	nodeTagSet	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	372	usedTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	374	rejectTag	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	375	emitFailover	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	376	lanes	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	377	refs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	378	g.lanes.forEach((lane, index) => ...)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	380	valid	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	381	if (!valid.length)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	385	if (valid.length === 1)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	390	subTag 生成	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	393	internal.add(subTag)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	396	if (lane.manual === true)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	398	lanes.push(mode 'selector')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	403	outbounds.push(withExpected(urltest ...))	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	405	urltest 字段	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	406	idle_timeout	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	408	lanes.push(mode 'urltest')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	412	memberTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	413	rejectTag === FAILOVER_REJECT_TAG && 尚未写过	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	415	internal.add(FAILOVER_REJECT_TAG)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	418	outbounds.push(父 selector)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	420	outbounds: [...memberTags, rejectTag]	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	421	default	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	423	interrupt_exist_connections	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	425	intervalMs	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	426	failover.push(...)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	429	settings.interval/intervalMs/tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	430	settings.testUrl/expectedStatus/failover	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	436	for (const g of active)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	437	if (g.kind === 'direct')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	438	if (g.kind === 'block')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	439	if (!withoutCycles.includes(g)) continue	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	440	if (g.type === 'failover')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	441	resolveMembers(...)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	442	if (!members.length)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	449	members = [placeholderTag]	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	450	placeholders.push(g.name)	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	452	if (g.type === 'urltest')	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	457	url	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	458	interval	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	459	tolerance	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	460	idle_timeout	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	462	selector 出站	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	469	publicTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
+user-groups.mjs	470	emitUserGroups 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
 user-groups.test.mjs	1	assert		未定位
 user-groups.test.mjs	2	test		未定位
 user-groups.test.mjs	3	BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag		未定位
