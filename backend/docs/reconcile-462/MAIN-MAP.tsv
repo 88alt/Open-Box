@@ -3039,16 +3039,16 @@ direct-hosts.mjs	57	domains 兜底	backend/internal/clientbuild/clientbuild.go:2
 direct-hosts.mjs	58	cidrs 兜底	backend/internal/clientbuild/clientbuild.go:246-269	一致
 direct-hosts.mjs	60	NODE_DIRECT_DOMAIN_TAG source	backend/internal/clientbuild/clientbuild.go:246-269	一致
 direct-hosts.mjs	61	NODE_DIRECT_IP_TAG source	backend/internal/clientbuild/clientbuild.go:246-269	一致
-dns-filter.test.mjs	1	test		未定位
-dns-filter.test.mjs	2	assert		未定位
-dns-filter.test.mjs	3	createHash		未定位
-dns-filter.test.mjs	4	dns-filter.mjs 导出	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns-filter.test.mjs	6	默认关闭/空列表/转发仅在启用时变化		未定位
-dns-filter.test.mjs	19	DNS 语法保留 allow/important/dnstype/denyallow/通配/精确主机		未定位
-dns-filter.test.mjs	29	异常全局化与用户放行高于 important		未定位
-dns-filter.test.mjs	40	校验 ID/URL scheme/重复列表/域名边界		未定位
-dns-filter.test.mjs	48	大规则集按条目分块；保留附加条件；正则透传逻辑规则		未定位
-dns-filter.test.mjs	74	contentKey 按正文哈希；filterKey 对字符串不展开成索引键		未定位
+dns-filter.test.mjs	1	test	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	2	assert	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	3	createHash	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	4	dns-filter.mjs 导出	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	6	默认关闭/空列表/转发仅在启用时变化	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	19	DNS 语法保留 allow/important/dnstype/denyallow/通配/精确主机	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	29	异常全局化与用户放行高于 important	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	40	校验 ID/URL scheme/重复列表/域名边界	backend/internal/dnsfilter/*_test.go	一致（Go 测试覆盖）
+dns-filter.test.mjs	48	大规则集按条目分块；保留附加条件；正则透传逻辑规则	backend/internal/dnsfilter/artifact.go Compile	差异（main 无 25000 分块）
+dns-filter.test.mjs	74	contentKey 按正文哈希；filterKey 对字符串不展开成索引键	backend/internal/dnsfilter/artifact.go:56-73 SettingsKey	差异（main 无正文字体哈希）
 dns-names.mjs	1	domainToASCII	core/internal/routing/dnsnames.go:17-70	一致
 dns-names.mjs	7	DNS_LABEL	core/internal/routing/dnsnames.go:17-70	一致
 dns-names.mjs	8	dnsmasqSafeDomain	core/internal/routing/dnsnames.go:17-70	一致

@@ -1,0 +1,11 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns-filter.test.mjs	1	import	test	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	2	import	assert	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	3	import	createHash	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	4	import	dns-filter.mjs 导出	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	6	test	默认关闭/空列表/转发仅在启用时变化	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	19	test	DNS 语法保留 allow/important/dnstype/denyallow/通配/精确主机	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	29	test	异常全局化与用户放行高于 important	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	40	test	校验 ID/URL scheme/重复列表/域名边界	一致（Go 测试覆盖）	backend/internal/dnsfilter/*_test.go	默认值、语法、校验、放行优先	测试通过	行为测试	
+dns-filter.test.mjs	48	test	大规则集按条目分块；保留附加条件；正则透传逻辑规则	差异（main 无 25000 分块）	backend/internal/dnsfilter/artifact.go Compile	462 每 25000 条切一份；main 按名单整份生成，未分块	代码对照	行为测试	
+dns-filter.test.mjs	74	test	contentKey 按正文哈希；filterKey 对字符串不展开成索引键	差异（main 无正文字体哈希）	backend/internal/dnsfilter/artifact.go:56-73 SettingsKey	462 contentKey 按正文 sha256 前 16 位；main 只按启用名单 id/url + 放行域名做设置指纹	代码对照	行为测试	
