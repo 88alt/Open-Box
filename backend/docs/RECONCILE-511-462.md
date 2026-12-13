@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription 43? no、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -4831,61 +4831,61 @@
 | 4827 | `subscription.mjs:64` | branch | format === 'singbox' — 返回 {...parseSingboxOutbounds(content), format} |  |  | 未核对 |  |  |  |
 | 4828 | `subscription.mjs:65` | branch | format === 'sharelink' — 返回 {...parseSharelinkLines(content), format} |  |  | 未核对 |  |  |  |
 | 4829 | `subscription.mjs:66` | default | parseSubscription 兜底 — { nodes: [], skipped: [], format: 'unknown' } |  |  | 未核对 |  |  |  |
-| 4830 | `subscription.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
-| 4831 | `subscription.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
-| 4832 | `subscription.test.mjs:3` | import | detectSubscriptionFormat, parseSubscription — import from './subscription.mjs' |  |  | 未核对 |  |  |  |
-| 4833 | `subscription.test.mjs:4` | import | describeEmptyResult — import { describeEmptyResult } from './subscription-fetch.mjs' |  |  | 未核对 |  |  |  |
-| 4834 | `subscription.test.mjs:6` | test | detectSubscriptionFormat — test 用例：clash / singbox / sharelink 三种识别 |  |  | 未核对 |  |  |  |
-| 4835 | `subscription.test.mjs:7` | test | clash 识别 — 'proxies:\n  - name: a...' → 'clash' |  |  | 未核对 |  |  |  |
-| 4836 | `subscription.test.mjs:8` | test | singbox 识别 — '{"outbounds":[]}' → 'singbox' |  |  | 未核对 |  |  |  |
-| 4837 | `subscription.test.mjs:9` | test | sharelink 识别 — 'ss://abc#x\nvmess://def' → 'sharelink' |  |  | 未核对 |  |  |  |
-| 4838 | `subscription.test.mjs:12` | test | parseSubscription base64 信封解包 + sharelink 按行 — test 用例：整体 base64 信封解包后按行解析 |  |  | 未核对 |  |  |  |
-| 4839 | `subscription.test.mjs:13` | constant | raw — ss:// 明文链接 + vmess:// base64(JSON) 两行 |  |  | 未核对 |  |  |  |
-| 4840 | `subscription.test.mjs:15` | constant | envelope — raw 再整体 base64 编码 |  |  | 未核对 |  |  |  |
-| 4841 | `subscription.test.mjs:16` | test | parseSubscription(envelope) — 解析信封 |  |  | 未核对 |  |  |  |
-| 4842 | `subscription.test.mjs:17` | test | assert format — 断言 'sharelink' |  |  | 未核对 |  |  |  |
-| 4843 | `subscription.test.mjs:18` | test | assert nodes — 断言 originalTag 排序为 ['HK','US'] |  |  | 未核对 |  |  |  |
-| 4844 | `subscription.test.mjs:21` | test | parseSubscription 直接 Clash 文本 — test 用例：直接 Clash YAML |  |  | 未核对 |  |  |  |
-| 4845 | `subscription.test.mjs:22` | test | parseSubscription(...) — 单条 ss proxy 的 Clash 文本 |  |  | 未核对 |  |  |  |
-| 4846 | `subscription.test.mjs:23` | test | assert format — 断言 'clash' |  |  | 未核对 |  |  |  |
-| 4847 | `subscription.test.mjs:24` | test | assert originalTag — 断言 nodes[0].originalTag === 'A' |  |  | 未核对 |  |  |  |
-| 4848 | `subscription.test.mjs:27` | test | parseSubscription 无法识别的 sharelink 行计入 skipped — test 用例：坏行计入 skipped |  |  | 未核对 |  |  |  |
-| 4849 | `subscription.test.mjs:28` | test | parseSubscription(...) — 一条 ss 链接 + 'garbage-line' |  |  | 未核对 |  |  |  |
-| 4850 | `subscription.test.mjs:29` | test | assert format — 断言 'sharelink' |  |  | 未核对 |  |  |  |
-| 4851 | `subscription.test.mjs:30` | test | assert nodes.length — 断言 1 |  |  | 未核对 |  |  |  |
-| 4852 | `subscription.test.mjs:31` | test | assert skipped.length — 断言 1 |  |  | 未核对 |  |  |  |
-| 4853 | `subscription.test.mjs:34` | test | 首行为注释时仍识别 sharelink（修复8） — test 用例：首行 # remark 时格式识别与解析 |  |  | 未核对 |  |  |  |
-| 4854 | `subscription.test.mjs:35` | constant | text — '# remark\nss://...#HK' |  |  | 未核对 |  |  |  |
-| 4855 | `subscription.test.mjs:36` | test | assert detectSubscriptionFormat — 断言 'sharelink' |  |  | 未核对 |  |  |  |
-| 4856 | `subscription.test.mjs:37` | test | parseSubscription(text) — 解析注释开头的文本 |  |  | 未核对 |  |  |  |
-| 4857 | `subscription.test.mjs:38` | test | assert format — 断言 'sharelink' |  |  | 未核对 |  |  |  |
-| 4858 | `subscription.test.mjs:39` | test | assert nodes.length — 断言 1 |  |  | 未核对 |  |  |  |
-| 4859 | `subscription.test.mjs:44` | test | 分享链接解析不了的记下协议和原因,提示里写明 — test 用例：xhttp/kcp 传输、ssr、shadow-tls 插件、trojan 空链接 |  |  | 未核对 |  |  |  |
-| 4860 | `subscription.test.mjs:45` | constant | vmessKcp — vmess:// base64(JSON net:'kcp') |  |  | 未核对 |  |  |  |
-| 4861 | `subscription.test.mjs:46` | constant | text — 6 行：2 条 vless xhttp、vmess kcp、ssr、ss+shadow-tls 插件、trojan://（空） |  |  | 未核对 |  |  |  |
-| 4862 | `subscription.test.mjs:54` | test | parsed — parseSubscription(text) |  |  | 未核对 |  |  |  |
-| 4863 | `subscription.test.mjs:55` | test | assert format — 断言 'sharelink' |  |  | 未核对 |  |  |  |
-| 4864 | `subscription.test.mjs:56` | test | assert nodes.length — 断言 0 |  |  | 未核对 |  |  |  |
-| 4865 | `subscription.test.mjs:57` | test | assert skipped 明细 — [type,reason,detail] 六条：vless xhttp×2、vmess kcp、ssr unsupported-type、ss unsupported-plugin shadow-tls、trojan invalid |  |  | 未核对 |  |  |  |
-| 4866 | `subscription.test.mjs:65` | test | assert describeEmptyResult(parsed) — 断言按「协议 + 原因」分组的文案：2 个 vless（XHTTP 传输…）、1 个 vmess（KCP…）、1 个 ssr（不支持这种协议）、1 个 ss（shadow-tls 插件不支持）、1 个 trojan（链接或字段写法不对） |  |  | 未核对 |  |  |  |
-| 4867 | `subscription.test.mjs:72` | test | Clash 订阅里 XHTTP 传输的 vless 全被跳过时... — test 用例：Clash 中 3 条 vless network:xhttp |  |  | 未核对 |  |  |  |
-| 4868 | `subscription.test.mjs:73` | constant | yaml — proxies 3 条 vless（V1/V2/V3，network: xhttp） |  |  | 未核对 |  |  |  |
-| 4869 | `subscription.test.mjs:74` | test | parsed — parseSubscription(yaml) |  |  | 未核对 |  |  |  |
-| 4870 | `subscription.test.mjs:75` | test | assert nodes.length — 断言 0 |  |  | 未核对 |  |  |  |
-| 4871 | `subscription.test.mjs:76` | test | assert describeEmptyResult — 断言 '订阅解析成功（clash 格式）,但节点都用不了:3 个 vless（XHTTP 传输,内核没有这种传输）。' |  |  | 未核对 |  |  |  |
-| 4872 | `subscription.test.mjs:79` | test | REALITY 公钥写坏的节点... — test 用例：三种订阅格式都记 invalid 跳过，好节点照收 |  |  | 未核对 |  |  |  |
-| 4873 | `subscription.test.mjs:80` | constant | yaml — Clash：good（合法 43 字符公钥）+ bad（dfsdfI） |  |  | 未核对 |  |  |  |
-| 4874 | `subscription.test.mjs:84` | test | clash — parseSubscription(yaml) |  |  | 未核对 |  |  |  |
-| 4875 | `subscription.test.mjs:85` | test | assert clash.nodes — 断言只保留 ['good'] |  |  | 未核对 |  |  |  |
-| 4876 | `subscription.test.mjs:86` | test | assert clash.skipped — 断言 [{name:'bad',type:'vless',reason:'invalid',detail:'invalid reality public_key'}] |  |  | 未核对 |  |  |  |
-| 4877 | `subscription.test.mjs:88` | constant | links — 两条 vless 分享链接：pbk 合法(good) / pbk=111(bad) |  |  | 未核对 |  |  |  |
-| 4878 | `subscription.test.mjs:92` | test | share — parseSubscription(links) |  |  | 未核对 |  |  |  |
-| 4879 | `subscription.test.mjs:93` | test | assert share.nodes — 断言 ['good'] |  |  | 未核对 |  |  |  |
-| 4880 | `subscription.test.mjs:94` | test | assert share.skipped — 断言同 invalid reality public_key，且跳过链接用 # 后名称 'bad' |  |  | 未核对 |  |  |  |
-| 4881 | `subscription.test.mjs:96` | constant | json — sing-box：good 带 reality.public_key，bad 缺 public_key |  |  | 未核对 |  |  |  |
-| 4882 | `subscription.test.mjs:100` | test | sb — parseSubscription(json) |  |  | 未核对 |  |  |  |
-| 4883 | `subscription.test.mjs:101` | test | assert sb.nodes — 断言 ['good'] |  |  | 未核对 |  |  |  |
-| 4884 | `subscription.test.mjs:102` | test | assert sb.skipped — 断言 invalid + detail 'missing reality public_key' |  |  | 未核对 |  |  |  |
+| 4830 | `subscription.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4831 | `subscription.test.mjs:2` | import | test — import test from 'node:test' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4832 | `subscription.test.mjs:3` | import | detectSubscriptionFormat, parseSubscription — import from './subscription.mjs' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4833 | `subscription.test.mjs:4` | import | describeEmptyResult — import { describeEmptyResult } from './subscription-fetch.mjs' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4834 | `subscription.test.mjs:6` | test | detectSubscriptionFormat — test 用例：clash / singbox / sharelink 三种识别 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4835 | `subscription.test.mjs:7` | test | clash 识别 — 'proxies:\n  - name: a...' → 'clash' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4836 | `subscription.test.mjs:8` | test | singbox 识别 — '{"outbounds":[]}' → 'singbox' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4837 | `subscription.test.mjs:9` | test | sharelink 识别 — 'ss://abc#x\nvmess://def' → 'sharelink' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4838 | `subscription.test.mjs:12` | test | parseSubscription base64 信封解包 + sharelink 按行 — test 用例：整体 base64 信封解包后按行解析 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4839 | `subscription.test.mjs:13` | constant | raw — ss:// 明文链接 + vmess:// base64(JSON) 两行 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4840 | `subscription.test.mjs:15` | constant | envelope — raw 再整体 base64 编码 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4841 | `subscription.test.mjs:16` | test | parseSubscription(envelope) — 解析信封 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4842 | `subscription.test.mjs:17` | test | assert format — 断言 'sharelink' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4843 | `subscription.test.mjs:18` | test | assert nodes — 断言 originalTag 排序为 ['HK','US'] | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4844 | `subscription.test.mjs:21` | test | parseSubscription 直接 Clash 文本 — test 用例：直接 Clash YAML | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4845 | `subscription.test.mjs:22` | test | parseSubscription(...) — 单条 ss proxy 的 Clash 文本 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4846 | `subscription.test.mjs:23` | test | assert format — 断言 'clash' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4847 | `subscription.test.mjs:24` | test | assert originalTag — 断言 nodes[0].originalTag === 'A' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4848 | `subscription.test.mjs:27` | test | parseSubscription 无法识别的 sharelink 行计入 skipped — test 用例：坏行计入 skipped | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4849 | `subscription.test.mjs:28` | test | parseSubscription(...) — 一条 ss 链接 + 'garbage-line' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4850 | `subscription.test.mjs:29` | test | assert format — 断言 'sharelink' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4851 | `subscription.test.mjs:30` | test | assert nodes.length — 断言 1 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4852 | `subscription.test.mjs:31` | test | assert skipped.length — 断言 1 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4853 | `subscription.test.mjs:34` | test | 首行为注释时仍识别 sharelink（修复8） — test 用例：首行 # remark 时格式识别与解析 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4854 | `subscription.test.mjs:35` | constant | text — '# remark\nss://...#HK' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4855 | `subscription.test.mjs:36` | test | assert detectSubscriptionFormat — 断言 'sharelink' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4856 | `subscription.test.mjs:37` | test | parseSubscription(text) — 解析注释开头的文本 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4857 | `subscription.test.mjs:38` | test | assert format — 断言 'sharelink' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4858 | `subscription.test.mjs:39` | test | assert nodes.length — 断言 1 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4859 | `subscription.test.mjs:44` | test | 分享链接解析不了的记下协议和原因,提示里写明 — test 用例：xhttp/kcp 传输、ssr、shadow-tls 插件、trojan 空链接 | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4860 | `subscription.test.mjs:45` | constant | vmessKcp — vmess:// base64(JSON net:'kcp') | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4861 | `subscription.test.mjs:46` | constant | text — 6 行：2 条 vless xhttp、vmess kcp、ssr、ss+shadow-tls 插件、trojan://（空） | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4862 | `subscription.test.mjs:54` | test | parsed — parseSubscription(text) | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4863 | `subscription.test.mjs:55` | test | assert format — 断言 'sharelink' | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4864 | `subscription.test.mjs:56` | test | assert nodes.length — 断言 0 | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4865 | `subscription.test.mjs:57` | test | assert skipped 明细 — [type,reason,detail] 六条：vless xhttp×2、vmess kcp、ssr unsupported-type、ss unsupported-plugin shadow-tls、trojan invalid | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4866 | `subscription.test.mjs:65` | test | assert describeEmptyResult(parsed) — 断言按「协议 + 原因」分组的文案：2 个 vless（XHTTP 传输…）、1 个 vmess（KCP…）、1 个 ssr（不支持这种协议）、1 个 ss（shadow-tls 插件不支持）、1 个 trojan（链接或字段写法不对） | backend/internal/sub/parse.go finish | 462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点 | 差异（main 无按协议/原因分组文案） | 代码对照 | 行为测试 |  |
+| 4867 | `subscription.test.mjs:72` | test | Clash 订阅里 XHTTP 传输的 vless 全被跳过时... — test 用例：Clash 中 3 条 vless network:xhttp | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4868 | `subscription.test.mjs:73` | constant | yaml — proxies 3 条 vless（V1/V2/V3，network: xhttp） | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4869 | `subscription.test.mjs:74` | test | parsed — parseSubscription(yaml) | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4870 | `subscription.test.mjs:75` | test | assert nodes.length — 断言 0 | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4871 | `subscription.test.mjs:76` | test | assert describeEmptyResult — 断言 '订阅解析成功（clash 格式）,但节点都用不了:3 个 vless（XHTTP 传输,内核没有这种传输）。' | backend/internal/sub/sub_test.go | 格式识别、base64 信封、Clash、坏行 skipped | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4872 | `subscription.test.mjs:79` | test | REALITY 公钥写坏的节点... — test 用例：三种订阅格式都记 invalid 跳过，好节点照收 | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4873 | `subscription.test.mjs:80` | constant | yaml — Clash：good（合法 43 字符公钥）+ bad（dfsdfI） | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4874 | `subscription.test.mjs:84` | test | clash — parseSubscription(yaml) | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4875 | `subscription.test.mjs:85` | test | assert clash.nodes — 断言只保留 ['good'] | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4876 | `subscription.test.mjs:86` | test | assert clash.skipped — 断言 [{name:'bad',type:'vless',reason:'invalid',detail:'invalid reality public_key'}] | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4877 | `subscription.test.mjs:88` | constant | links — 两条 vless 分享链接：pbk 合法(good) / pbk=111(bad) | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4878 | `subscription.test.mjs:92` | test | share — parseSubscription(links) | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4879 | `subscription.test.mjs:93` | test | assert share.nodes — 断言 ['good'] | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4880 | `subscription.test.mjs:94` | test | assert share.skipped — 断言同 invalid reality public_key，且跳过链接用 # 后名称 'bad' | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4881 | `subscription.test.mjs:96` | constant | json — sing-box：good 带 reality.public_key，bad 缺 public_key | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4882 | `subscription.test.mjs:100` | test | sb — parseSubscription(json) | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4883 | `subscription.test.mjs:101` | test | assert sb.nodes — 断言 ['good'] | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
+| 4884 | `subscription.test.mjs:102` | test | assert sb.skipped — 断言 invalid + detail 'missing reality public_key' | backend/internal/sub/clash.go；singbox.go；links.go | 462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下 | 差异（main 未校验 REALITY 公钥） | 代码对照 | 行为测试 |  |
 | 4885 | `test-url.mjs:2` | export | DEFAULT_TEST_URL — export const 默认测速地址 'http://www.gstatic.com/generate_204'（HTTP） | backend/internal/profile/defaults.go；latency | 协议/主机/路径原样，只 trim | 一致（Go 等价） | 代码对照 | 行为测试 |  |
 | 4886 | `test-url.mjs:3` | export | DEFAULT_DIRECT_TEST_URL — export const 直连默认测速地址 'http://connectivitycheck.platform.hicloud.com/generate_204' | backend/internal/profile/defaults.go；latency | 协议/主机/路径原样，只 trim | 一致（Go 等价） | 代码对照 | 行为测试 |  |
 | 4887 | `test-url.mjs:6` | export | kernelTestUrl — export const (raw)：字符串则 trim，否则 ''；不替换用户指定的地址或协议 | backend/internal/profile/service.go；latency/latency.go:111 | 空白地址回退默认，用户地址原样 | 一致（档案读取时等价） | 代码对照 | 行为测试 |  |

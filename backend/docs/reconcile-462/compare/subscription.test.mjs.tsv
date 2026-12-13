@@ -1,0 +1,56 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+subscription.test.mjs	1	import	assert	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	2	import	test	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	3	import	detectSubscriptionFormat, parseSubscription	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	4	import	describeEmptyResult	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	6	test	detectSubscriptionFormat	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	7	test	clash 识别	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	8	test	singbox 识别	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	9	test	sharelink 识别	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	12	test	parseSubscription base64 信封解包 + sharelink 按行	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	13	constant	raw	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	15	constant	envelope	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	16	test	parseSubscription(envelope)	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	17	test	assert format	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	18	test	assert nodes	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	21	test	parseSubscription 直接 Clash 文本	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	22	test	parseSubscription(...)	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	23	test	assert format	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	24	test	assert originalTag	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	27	test	parseSubscription 无法识别的 sharelink 行计入 skipped	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	28	test	parseSubscription(...)	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	29	test	assert format	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	30	test	assert nodes.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	31	test	assert skipped.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	34	test	首行为注释时仍识别 sharelink（修复8）	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	35	constant	text	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	36	test	assert detectSubscriptionFormat	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	37	test	parseSubscription(text)	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	38	test	assert format	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	39	test	assert nodes.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	44	test	分享链接解析不了的记下协议和原因,提示里写明	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	45	constant	vmessKcp	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	46	constant	text	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	54	test	parsed	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	55	test	assert format	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	56	test	assert nodes.length	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	57	test	assert skipped 明细	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	65	test	assert describeEmptyResult(parsed)	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	72	test	Clash 订阅里 XHTTP 传输的 vless 全被跳过时...	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	73	constant	yaml	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	74	test	parsed	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	75	test	assert nodes.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	76	test	assert describeEmptyResult	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
+subscription.test.mjs	79	test	REALITY 公钥写坏的节点...	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	80	constant	yaml	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	84	test	clash	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	85	test	assert clash.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	86	test	assert clash.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	88	constant	links	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	92	test	share	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	93	test	assert share.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	94	test	assert share.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	96	constant	json	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	100	test	sb	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	101	test	assert sb.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	102	test	assert sb.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	

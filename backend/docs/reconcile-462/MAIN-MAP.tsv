@@ -4828,61 +4828,61 @@ subscription.mjs	63	format === 'clash'	backend/internal/kernelgen/kernelgen.go:3
 subscription.mjs	64	format === 'singbox'	backend/internal/kernelgen/kernelgen.go:319	已定位
 subscription.mjs	65	format === 'sharelink'	backend/internal/kernelgen/kernelgen.go:319	已定位
 subscription.mjs	66	parseSubscription 兜底		未定位
-subscription.test.mjs	1	assert		未定位
-subscription.test.mjs	2	test		未定位
-subscription.test.mjs	3	detectSubscriptionFormat, parseSubscription		未定位
-subscription.test.mjs	4	describeEmptyResult		未定位
-subscription.test.mjs	6	detectSubscriptionFormat		未定位
-subscription.test.mjs	7	clash 识别		未定位
-subscription.test.mjs	8	singbox 识别		未定位
-subscription.test.mjs	9	sharelink 识别		未定位
-subscription.test.mjs	12	parseSubscription base64 信封解包 + sharelink 按行		未定位
-subscription.test.mjs	13	raw	backend/internal/contentfilter/parse.go:285	已定位
-subscription.test.mjs	15	envelope		未定位
-subscription.test.mjs	16	parseSubscription(envelope)		未定位
-subscription.test.mjs	17	assert format		未定位
-subscription.test.mjs	18	assert nodes		未定位
-subscription.test.mjs	21	parseSubscription 直接 Clash 文本		未定位
-subscription.test.mjs	22	parseSubscription(...)		未定位
-subscription.test.mjs	23	assert format		未定位
-subscription.test.mjs	24	assert originalTag		未定位
-subscription.test.mjs	27	parseSubscription 无法识别的 sharelink 行计入 skipped		未定位
-subscription.test.mjs	28	parseSubscription(...)		未定位
-subscription.test.mjs	29	assert format		未定位
-subscription.test.mjs	30	assert nodes.length		未定位
-subscription.test.mjs	31	assert skipped.length		未定位
-subscription.test.mjs	34	首行为注释时仍识别 sharelink（修复8）		未定位
-subscription.test.mjs	35	text	backend/internal/contentfilter/analyze.go:163	已定位
-subscription.test.mjs	36	assert detectSubscriptionFormat		未定位
-subscription.test.mjs	37	parseSubscription(text)		未定位
-subscription.test.mjs	38	assert format		未定位
-subscription.test.mjs	39	assert nodes.length		未定位
-subscription.test.mjs	44	分享链接解析不了的记下协议和原因,提示里写明		未定位
-subscription.test.mjs	45	vmessKcp		未定位
-subscription.test.mjs	46	text	backend/internal/contentfilter/analyze.go:163	已定位
-subscription.test.mjs	54	parsed	backend/internal/mihomo/dnsconfig.go:482	已定位
-subscription.test.mjs	55	assert format		未定位
-subscription.test.mjs	56	assert nodes.length		未定位
-subscription.test.mjs	57	assert skipped 明细		未定位
-subscription.test.mjs	65	assert describeEmptyResult(parsed)		未定位
-subscription.test.mjs	72	Clash 订阅里 XHTTP 传输的 vless 全被跳过时...		未定位
-subscription.test.mjs	73	yaml		未定位
-subscription.test.mjs	74	parsed	backend/internal/mihomo/dnsconfig.go:482	已定位
-subscription.test.mjs	75	assert nodes.length		未定位
-subscription.test.mjs	76	assert describeEmptyResult		未定位
-subscription.test.mjs	79	REALITY 公钥写坏的节点...		未定位
-subscription.test.mjs	80	yaml		未定位
-subscription.test.mjs	84	clash		未定位
-subscription.test.mjs	85	assert clash.nodes		未定位
-subscription.test.mjs	86	assert clash.skipped		未定位
-subscription.test.mjs	88	links	backend/cmd/openbox-backend/main.go:2468	已定位
-subscription.test.mjs	92	share		未定位
-subscription.test.mjs	93	assert share.nodes		未定位
-subscription.test.mjs	94	assert share.skipped		未定位
-subscription.test.mjs	96	json		未定位
-subscription.test.mjs	100	sb		未定位
-subscription.test.mjs	101	assert sb.nodes		未定位
-subscription.test.mjs	102	assert sb.skipped		未定位
+subscription.test.mjs	1	assert	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	2	test	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	3	detectSubscriptionFormat, parseSubscription	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	4	describeEmptyResult	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	6	detectSubscriptionFormat	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	7	clash 识别	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	8	singbox 识别	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	9	sharelink 识别	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	12	parseSubscription base64 信封解包 + sharelink 按行	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	13	raw	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	15	envelope	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	16	parseSubscription(envelope)	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	17	assert format	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	18	assert nodes	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	21	parseSubscription 直接 Clash 文本	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	22	parseSubscription(...)	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	23	assert format	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	24	assert originalTag	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	27	parseSubscription 无法识别的 sharelink 行计入 skipped	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	28	parseSubscription(...)	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	29	assert format	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	30	assert nodes.length	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	31	assert skipped.length	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	34	首行为注释时仍识别 sharelink（修复8）	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	35	text	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	36	assert detectSubscriptionFormat	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	37	parseSubscription(text)	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	38	assert format	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	39	assert nodes.length	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	44	分享链接解析不了的记下协议和原因,提示里写明	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	45	vmessKcp	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	46	text	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	54	parsed	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	55	assert format	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	56	assert nodes.length	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	57	assert skipped 明细	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	65	assert describeEmptyResult(parsed)	backend/internal/sub/parse.go finish	差异（main 无按协议/原因分组文案）
+subscription.test.mjs	72	Clash 订阅里 XHTTP 传输的 vless 全被跳过时...	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	73	yaml	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	74	parsed	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	75	assert nodes.length	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	76	assert describeEmptyResult	backend/internal/sub/sub_test.go	一致（Go 测试覆盖）
+subscription.test.mjs	79	REALITY 公钥写坏的节点...	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	80	yaml	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	84	clash	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	85	assert clash.nodes	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	86	assert clash.skipped	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	88	links	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	92	share	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	93	assert share.nodes	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	94	assert share.skipped	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	96	json	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	100	sb	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	101	assert sb.nodes	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
+subscription.test.mjs	102	assert sb.skipped	backend/internal/sub/clash.go；singbox.go；links.go	差异（main 未校验 REALITY 公钥）
 test-url.mjs	2	DEFAULT_TEST_URL	backend/internal/profile/defaults.go；latency	一致（Go 等价）
 test-url.mjs	3	DEFAULT_DIRECT_TEST_URL	backend/internal/profile/defaults.go；latency	一致（Go 等价）
 test-url.mjs	6	kernelTestUrl	backend/internal/profile/service.go；latency/latency.go:111	一致（档案读取时等价）
