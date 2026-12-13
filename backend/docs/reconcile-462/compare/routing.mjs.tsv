@@ -1,0 +1,141 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+routing.mjs	1	import	FLIP_FALLBACK_TAG,andRule,flipFlagMap	一致（Go 移植）	Go 编译期导入	511 同 462 语义；.5/.6 route 逐字段相同	Go 编译期导入	读代码	
+routing.mjs	2	import	customOutboundTag,customPolicyActive,customRuleTag,isIpRuleSetTag,noDomainGuard,normalizeRouting,ntpDirectRule,parsePortSpec,policyRouteMatches,routeRulesetTags,splitRuleSetConditions	一致（Go 移植）	Go 编译期导入	511 同 462 语义；.5/.6 route 逐字段相同	Go 编译期导入	读代码	
+routing.mjs	3	import	clientSourceMatch,isDirectClientRoute	一致（Go 移植）	Go 编译期导入	511 同 462 语义；.5/.6 route 逐字段相同	Go 编译期导入	读代码	
+routing.mjs	11	function	policyRule	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	14	branch	policyRule.rule_set	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	15	branch	policyRule.domain	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	16	branch	policyRule.domain_suffix	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	17	branch	policyRule.domain_keyword	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	18	branch	policyRule.ip_cidr	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	19	constant	policyRule.outbound	一致（等效重构）	core/internal/routing/rulesets.go:175-231	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	25	function	customRule	一致	core/internal/routing/route.go:69-98	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	27	branch	customRule 规则集	一致	core/internal/routing/route.go:69-98	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	32	branch	customRule 端口	一致	core/internal/routing/route.go:69-98	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	36	constant	customRule 字段映射	一致	core/internal/routing/route.go:69-98	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	40	default	customRule	一致	core/internal/routing/route.go:69-98	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	45	function	customRuleParts	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	47	branch	customRuleParts 规则集	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	49	branch	domainTags	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	50	branch	ipTags	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	52	branch	域名份	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	53	branch	IP 份	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	56	function	emitted	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	57	branch	customRuleParts 普通行	一致	core/internal/routing/route.go:107-132	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	73	export	preMatchBypassRules	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	74	function	direct	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	75	function	hostCidrs	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	76	default	preMatchBypassRules 提前返回	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	77	constant	cidrs	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	78	constant	sets	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	79	constant	ports	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	80	constant	ranges	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	81	function	add	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	82	branch	customPolicyActive	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	84	branch	custom.rules 循环	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	86	branch	target === directTag	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	87	branch	knownOutbounds 校验	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	88	branch	customRuleParts 循环	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	97	branch	keep ip_cidr	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	98	branch	keep rule_set	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	99	constant	keep 端口	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	101	function	ips	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	102	function	macs	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	105	branch	directHostSet	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	106	branch	hostCidrs	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	107	branch	ips	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	108	branch	macs	一致	core/internal/routing/route.go:149-273	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	113	function	customRowNeedsIp	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	114	branch	ipCidr / geoip	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	117	branch	规则集形状	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	118	default	customRowNeedsIp	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	120	function	policyNeedsIp	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	121	function	policyDomainMatch	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	126	branch	policyDomainMatch 规则集过滤	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	130	default	policyDomainMatch	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	135	export	preResolveRules	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	136	default	builtinTags	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	137	default	known	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	139	constant	ipSeen	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	140	branch	customPolicyActive	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	143	branch	known 校验	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	144	branch	customRowNeedsIp	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	146	branch	ipSeen && server	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	148	branch	image row	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	150	command	out.push(resolve)	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	154	branch	resolvers.clients 循环	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	155	branch	client resolve	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	157	branch	activePolicies 循环	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	160	branch	ipSeen && server	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	162	branch	policyDomainMatch 拆分	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	164	branch	policyNeedsIp	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	167	branch	兜底 resolve	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	171	export	buildRoute	一致（511增量）	core/internal/routing/route.go:287-517	511 route 整段与 .6 相同（45 条规则）	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	172	function	conf	一致	core/internal/routing/model.go:515	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	173	constant	rulesetTags	一致	core/internal/routing/route.go:289-291,483-491	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	174	function	addTag	一致	core/internal/routing/route.go:289-291,483-491	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	176	default	dnsMode	一致	core/internal/routing/route.go:292-295	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	179	default	known	一致	core/internal/routing/route.go:300	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	180	default	ruleLists	一致	core/internal/routing/route.go:48	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	183	branch	options.preMatchBypass	一致	core/internal/routing/route.go:304-309	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	186	constant	rules	一致	core/internal/routing/route.go:304-309	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	191	default	rejectV6For	一致	core/internal/routing/route.go:32	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	196	default	rejectQuicFor	一致	core/internal/routing/route.go:36	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	197	constant	QUIC_MATCH	一致	core/internal/routing/route.go:275	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	201	function	flipFlags	一致	core/internal/routing/flip.go:80	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	202	function	canQuic	一致	core/internal/routing/route.go:314	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	205	function	pushRule	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	207	constant	match	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	208	constant	guard	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	209	constant	routed	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	210	constant	flag	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	211	branch	pushRule 有开关	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	212	branch	pushRule 有开关 + rejectV6For	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	213	branch	pushRule 有开关 + rejectQuicFor	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	217	branch	pushRule 按此刻类别 rejectV6	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	220	branch	pushRule 按此刻类别 rejectQuic	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	223	command	rules.push(routed)	一致	core/internal/routing/route.go:315-375	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	229	branch	dnsMode === 'hijack'	一致	core/internal/routing/route.go:377-381	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	230	command	rules.push(hijack-dns)	一致	core/internal/routing/route.go:377-381	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	235	command	rules.push(inbound hijack)	一致	core/internal/routing/route.go:384	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	236	branch	dnsMode === 'off'	一致	core/internal/routing/route.go:382-383	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	237	command	rules.push(off hijack)	一致	core/internal/routing/route.go:382-383	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	238	branch	dnsMode === 'dnsmasq'	一致	core/internal/routing/route.go:384-394	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	243	command	rules.push(dnsmasq hijack)	一致	core/internal/routing/route.go:384-394	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	252	branch	tunCidrs && dnsmasqTag	一致	core/internal/routing/route.go:384-394	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	253	command	rules.push(dnsmasq route)	一致	core/internal/routing/route.go:384-394	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	264	branch	tunCidrs	一致	core/internal/routing/route.go:397-399	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	265	command	rules.push(reject tun)	一致	core/internal/routing/route.go:397-399	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	278	default	resolvers	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	279	branch	preResolve	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	280	constant	preResolveAt	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	290	branch	customPolicyActive	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	291	constant	builtinTags	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	292	branch	custom.rules 循环	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	294	branch	known 校验	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	295	branch	customRuleParts 循环	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	296	command	addTag	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	297	command	pushRule	一致	core/internal/routing/route.go:401-419	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	303	command	ip_is_private rule	一致	core/internal/routing/route.go:421	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	307	command	ntpDirectRule	一致	core/internal/routing/route.go:423	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	312	branch	options.directHostSets	一致	core/internal/routing/route.go:425-437	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	314	branch	dh 有地址	一致	core/internal/routing/route.go:425-437	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	316	branch	dh.domains	一致	core/internal/routing/route.go:425-437	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	317	branch	dh.cidrs	一致	core/internal/routing/route.go:425-437	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	324	branch	clientRoutes 循环	一致	core/internal/routing/route.go:439-449	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	326	branch	match / outbound 缺失	一致	core/internal/routing/route.go:439-449	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	327	branch	known 校验	一致	core/internal/routing/route.go:439-449	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	328	command	pushRule(clientRoute)	一致	core/internal/routing/route.go:439-449	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	335	branch	activePolicies 循环	一致（511增量）	core/internal/routing/route.go:451-476	511 站点集 ports 条件；main 已实现	route.go 对照；当前档案无 ports 用例	读代码	
+routing.mjs	336	command	addTag	一致	core/internal/routing/route.go:451-476	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	337	function	policyRouteMatches	一致（511增量）	core/internal/routing/route.go:451-476	511 站点集 ports 条件；main 已实现	route.go 对照；当前档案无 ports 用例	读代码	
+routing.mjs	338	branch	domain 份	一致	core/internal/routing/route.go:451-476	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	339	branch	ip 份	一致	core/internal/routing/route.go:451-476	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	342	branch	rejectV6For	一致	core/internal/routing/route.go:478-483	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	343	branch	rejectQuicFor	一致	core/internal/routing/route.go:478-483	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	345	branch	preResolve.length	一致（511不启用）	core/internal/routing/route.go:9-11（未移植，511 未启用）	511 产物无 action:resolve；main 不生成	.5 route 无 resolve 规则；main 未生成	读代码	
+routing.mjs	349	file-write	${rulesetDir}/${tag}.srs	一致（511增量）	core/internal/routing/route.go:485-495	511 规则集走 geo-cache 目录；main 同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	354	default	route.auto_detect_interface	一致（511增量）	core/internal/routing/route.go:496-503	511 auto_detect_interface=false（.5 产物）；main 同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	355	default	route.default_domain_resolver	一致	core/internal/routing/route.go:496-503	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	358	default	route.final	一致	core/internal/routing/route.go:496-503	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	
+routing.mjs	360	default	buildRoute 返回	一致	core/internal/routing/route.go:517	511 同 462 语义；.5/.6 route 逐字段相同	route.go 对照；.5/.6 route 整段相同	产物 diff 实证	

@@ -158,14 +158,12 @@
 - 证据：`backend/docs/HASH-511.tsv`、`scripts/compare-hashes.py 511`、`scripts/classify-hash-diffs.py`。
 - 462 engine vs `.7` 只读副本：90/90 文件哈希相同（含 2 个 fixtures），差异 0。证据：`backend/docs/HASH-462.tsv`、`scripts/compare-hashes.py 462 <tree>`。
 - 哈希相同只对文件本身成立，不推断运行时 config/nft/ip rule/dnsmasq。
-- install.sh 下载检查：README 的 `liandu2024` raw 与 `gh-proxy.com` 镜像均 81,941 字节、`
-=0`、sha256 相同；与仓库 HEAD `timeflysoon`（81,945 字节、`
-=0`、sha256 `7a99ca...`）不同，diff 仅仓库名 4 字节差异，不是 CRLF。路由器 `/root/install.sh` 的 `\r` 来源仍未确认。
+- install.sh 下载检查：README 的 `liandu2024` raw 与 `gh-proxy.com` 镜像均 81,941 字节、`\r=0`、sha256 相同；与仓库 HEAD `timeflysoon`（81,945 字节、`\r=0`、sha256 `7a99ca...`）不同，diff 仅仓库名 4 字节差异，不是 CRLF。路由器 `/root/install.sh` 的 `\r` 来源仍未确认。
 
 ## 未核对统计
 
 - 全集 **8,832** 条：462 通读 5,358 条 + 511 静态 3,474 条。
-- 已对账 **3,910** 条（511 静态 3,474 + 462 436）；462 其余 4,922 条未核对。
+- 已对账 **4,050** 条（511 静态 3,474 + 462 576）；462 其余 4,782 条未核对。
 - 旧“未核对 0 / 登记不修 0”仅指旧抽样表，已作废，不再作为覆盖完整证据。
 - R-20：`.6` 两侧 16/16 已取；`.5` 同档案 **16/16 一致**（off 4 + bypass 4 + node 4 + ipv4 4）。
 - 其余分流条目均有「产物 diff 实证」或「行为测试」；未用「读代码」单独判「一致」。

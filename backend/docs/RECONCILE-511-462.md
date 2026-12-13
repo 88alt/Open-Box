@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39、dns 189/200（11 条未核对）。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1119,146 +1119,146 @@
 | 1115 | `routing-model.mjs:868` | branch | ip.rule_set — IP 份规则集非空才写 |  |  | 未核对 |  |  |  |
 | 1116 | `routing-model.mjs:869` | branch | ip.ip_cidr — 网段非空才写 |  |  | 未核对 |  |  |  |
 | 1117 | `routing-model.mjs:870` | default | policyRouteMatches 返回 — { domain: 条件或 null, ip: 条件或 null } |  |  | 未核对 |  |  |  |
-| 1118 | `routing.mjs:1` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入兜底开关 tag、logical 拼装、开关映射 |  |  | 未核对 |  |  |  |
-| 1119 | `routing.mjs:2` | import | customOutboundTag,customPolicyActive,customRuleTag,isIpRuleSetTag,noDomainGuard,normalizeRouting,ntpDirectRule,parsePortSpec,policyRouteMatches,routeRulesetTags,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 |  |  | 未核对 |  |  |  |
-| 1120 | `routing.mjs:3` | import | clientSourceMatch,isDirectClientRoute — 从 ./client-routes.mjs 导入终端来源匹配 / 直连终端判断 |  |  | 未核对 |  |  |  |
-| 1121 | `routing.mjs:11` | function | policyRule — 一条站点集 → 一条路由规则条件(规则集 + 域名三类 + IP + outbound) |  |  | 未核对 |  |  |  |
-| 1122 | `routing.mjs:14` | branch | policyRule.rule_set — 有规则集才写 rule_set |  |  | 未核对 |  |  |  |
-| 1123 | `routing.mjs:15` | branch | policyRule.domain — 有 domain 才写 |  |  | 未核对 |  |  |  |
-| 1124 | `routing.mjs:16` | branch | policyRule.domain_suffix — 有 domainSuffix 才写 |  |  | 未核对 |  |  |  |
-| 1125 | `routing.mjs:17` | branch | policyRule.domain_keyword — 有 domainKeyword 才写 |  |  | 未核对 |  |  |  |
-| 1126 | `routing.mjs:18` | branch | policyRule.ip_cidr — 有 ipCidr 才写 |  |  | 未核对 |  |  |  |
-| 1127 | `routing.mjs:19` | constant | policyRule.outbound — 出口固定为站点集名(同名 selector) |  |  | 未核对 |  |  |  |
-| 1128 | `routing.mjs:25` | function | customRule — 前置自定义分流一行 → 一条路由规则 |  |  | 未核对 |  |  |  |
-| 1129 | `routing.mjs:27` | branch | customRule 规则集 — 有规则集 tag 时按 routeRulesetTags 折算,无则 null |  |  | 未核对 |  |  |  |
-| 1130 | `routing.mjs:32` | branch | customRule 端口 — port 类型解析成 port / port_range(TCP / UDP 都算) |  |  | 未核对 |  |  |  |
-| 1131 | `routing.mjs:36` | constant | customRule 字段映射 — domain / domainSuffix / domainKeyword / ipCidr → sing-box 字段名 |  |  | 未核对 |  |  |  |
-| 1132 | `routing.mjs:40` | default | customRule — 不认识的类型返回 null |  |  | 未核对 |  |  |  |
-| 1133 | `routing.mjs:45` | function | customRuleParts — 前置自定义分流一行 → 配置里的一到两条规则(IP 只管 IP、域名只管域名) |  |  | 未核对 |  |  |  |
-| 1134 | `routing.mjs:47` | branch | customRuleParts 规则集 — 规则集链接拆成域名份与 IP 份两条 |  |  | 未核对 |  |  |  |
-| 1135 | `routing.mjs:49` | branch | domainTags — 过滤出非 IP 规则集 |  |  | 未核对 |  |  |  |
-| 1136 | `routing.mjs:50` | branch | ipTags — 过滤出 IP 规则集 |  |  | 未核对 |  |  |  |
-| 1137 | `routing.mjs:52` | branch | 域名份 — domainTags 非空时生成 {rule_set, outbound}, noDomain:false |  |  | 未核对 |  |  |  |
-| 1138 | `routing.mjs:53` | branch | IP 份 — ipTags 非空时生成 noDomain:true 的规则 |  |  | 未核对 |  |  |  |
-| 1139 | `routing.mjs:56` | function | emitted — 普通行交给 customRule |  |  | 未核对 |  |  |  |
-| 1140 | `routing.mjs:57` | branch | customRuleParts 普通行 — 有 ip_cidr 字段则带 noDomain 前提 |  |  | 未核对 |  |  |  |
-| 1141 | `routing.mjs:73` | export | preMatchBypassRules — 导出函数:首包预判放行规则(bypass 动作),用于订阅 / 节点站点直连地址与直连终端 |  |  | 未核对 |  |  |  |
-| 1142 | `routing.mjs:74` | function | direct — 筛出出口为直连的终端分流规则 |  |  | 未核对 |  |  |  |
-| 1143 | `routing.mjs:75` | function | hostCidrs — 没有规则集时取 directHosts.cidrs |  |  | 未核对 |  |  |  |
-| 1144 | `routing.mjs:76` | default | preMatchBypassRules 提前返回 — 无直连终端 / 直连地址 / 规则集时返回空数组 |  |  | 未核对 |  |  |  |
-| 1145 | `routing.mjs:77` | constant | cidrs — 取反用的 CIDR 列表,初始为 tun 网段 |  |  | 未核对 |  |  |  |
-| 1146 | `routing.mjs:78` | constant | sets — 取反用的规则集列表 |  |  | 未核对 |  |  |  |
-| 1147 | `routing.mjs:79` | constant | ports — 取反用的端口列表,初始 [53] |  |  | 未核对 |  |  |  |
-| 1148 | `routing.mjs:80` | constant | ranges — 取反用的端口范围列表 |  |  | 未核对 |  |  |  |
-| 1149 | `routing.mjs:81` | function | add — 去重追加 |  |  | 未核对 |  |  |  |
-| 1150 | `routing.mjs:82` | branch | customPolicyActive — 前置自定义分流里走代理 / 拒绝的条件要原样取反挂上 |  |  | 未核对 |  |  |  |
-| 1151 | `routing.mjs:84` | branch | custom.rules 循环 — 遍历每一行 |  |  | 未核对 |  |  |  |
-| 1152 | `routing.mjs:86` | branch | target === directTag — 直连行跳过 |  |  | 未核对 |  |  |  |
-| 1153 | `routing.mjs:87` | branch | knownOutbounds 校验 — 出口不在配置里跳过 |  |  | 未核对 |  |  |  |
-| 1154 | `routing.mjs:88` | branch | customRuleParts 循环 — 拆出的每条规则收集 ip_cidr / rule_set / port / port_range |  |  | 未核对 |  |  |  |
-| 1155 | `routing.mjs:97` | branch | keep ip_cidr — 有 CIDR 才生成 { ip_cidr, invert:true } |  |  | 未核对 |  |  |  |
-| 1156 | `routing.mjs:98` | branch | keep rule_set — 有规则集才生成 { rule_set, invert:true } |  |  | 未核对 |  |  |  |
-| 1157 | `routing.mjs:99` | constant | keep 端口 — 端口条件取反(含可选 port_range) |  |  | 未核对 |  |  |  |
-| 1158 | `routing.mjs:101` | function | ips — 直连终端按 IP 的来源列表(去重) |  |  | 未核对 |  |  |  |
-| 1159 | `routing.mjs:102` | function | macs — 直连终端按 MAC 的来源列表(去重) |  |  | 未核对 |  |  |  |
-| 1160 | `routing.mjs:105` | branch | directHostSet — 有 IP 规则集时生成订阅 / 节点站点直连的 bypass 规则 |  |  | 未核对 |  |  |  |
-| 1161 | `routing.mjs:106` | branch | hostCidrs — 有直连 CIDR 时生成 ip_cidr 的 bypass 规则 |  |  | 未核对 |  |  |  |
-| 1162 | `routing.mjs:107` | branch | ips — 按来源 IP 生成 bypass 规则 |  |  | 未核对 |  |  |  |
-| 1163 | `routing.mjs:108` | branch | macs — 按来源 MAC 生成 bypass 规则 |  |  | 未核对 |  |  |  |
-| 1164 | `routing.mjs:113` | function | customRowNeedsIp — 自定义行是否含按目标 IP 判的条件 |  |  | 未核对 |  |  |  |
-| 1165 | `routing.mjs:114` | branch | ipCidr / geoip — 直接返回 true |  |  | 未核对 |  |  |  |
-| 1166 | `routing.mjs:117` | branch | 规则集形状 — 无形状信息时视为有 IP |  |  | 未核对 |  |  |  |
-| 1167 | `routing.mjs:118` | default | customRowNeedsIp — shape 为空或 shape.ip 为真 |  |  | 未核对 |  |  |  |
-| 1168 | `routing.mjs:120` | function | policyNeedsIp — 站点集是否含 IP 条件(ipCidr / geoip-* / *-ip 规则集) |  |  | 未核对 |  |  |  |
-| 1169 | `routing.mjs:121` | function | policyDomainMatch — 站点集只保留域名类条件(去掉 outbound 与 IP 条件)用于预解析 |  |  | 未核对 |  |  |  |
-| 1170 | `routing.mjs:126` | branch | policyDomainMatch 规则集过滤 — 去掉 geoip-* 与 *-ip 规则集;为空则删字段 |  |  | 未核对 |  |  |  |
-| 1171 | `routing.mjs:130` | default | policyDomainMatch — 无条件时返回 null |  |  | 未核对 |  |  |  |
-| 1172 | `routing.mjs:135` | export | preResolveRules — 导出函数:需要真实目标 IP 的范围 → resolve 规则表(本轮不进正式配置) |  |  | 未核对 |  |  |  |
-| 1173 | `routing.mjs:136` | default | builtinTags — 内置 tag 缺省 direct / block |  |  | 未核对 |  |  |  |
-| 1174 | `routing.mjs:137` | default | known — knownOutbounds 非 Set 时为 null |  |  | 未核对 |  |  |  |
-| 1175 | `routing.mjs:139` | constant | ipSeen — 是否已经遇到按 IP 判的规则 |  |  | 未核对 |  |  |  |
-| 1176 | `routing.mjs:140` | branch | customPolicyActive — 前置自定义分流各行按顺序处理 |  |  | 未核对 |  |  |  |
-| 1177 | `routing.mjs:143` | branch | known 校验 — 出口不在配置里跳过 |  |  | 未核对 |  |  |  |
-| 1178 | `routing.mjs:144` | branch | customRowNeedsIp — IP 行:置 ipSeen=true 并跳过 |  |  | 未核对 |  |  |  |
-| 1179 | `routing.mjs:146` | branch | ipSeen && server — 前面已有 IP 规则且该行有解析器才插 resolve |  |  | 未核对 |  |  |  |
-| 1180 | `routing.mjs:148` | branch | image row — customRule 无结果时跳过 |  |  | 未核对 |  |  |  |
-| 1181 | `routing.mjs:150` | command | out.push(resolve) — 生成 { ...row, action:'resolve', server } |  |  | 未核对 |  |  |  |
-| 1182 | `routing.mjs:154` | branch | resolvers.clients 循环 — 终端分流本身不需 IP,但记录其后的前后关系 |  |  | 未核对 |  |  |  |
-| 1183 | `routing.mjs:155` | branch | client resolve — ipSeen 且来源 / 解析器齐备时插 source_ip_cidr 的 resolve |  |  | 未核对 |  |  |  |
-| 1184 | `routing.mjs:157` | branch | activePolicies 循环 — 站点集逐个处理 |  |  | 未核对 |  |  |  |
-| 1185 | `routing.mjs:160` | branch | ipSeen && server — 有解析器时按域名条件插 resolve |  |  | 未核对 |  |  |  |
-| 1186 | `routing.mjs:162` | branch | policyDomainMatch 拆分 — 按 splitRuleSetConditions 逐段插 resolve |  |  | 未核对 |  |  |  |
-| 1187 | `routing.mjs:164` | branch | policyNeedsIp — 该站点集含 IP 条件则此后 ipSeen=true |  |  | 未核对 |  |  |  |
-| 1188 | `routing.mjs:167` | branch | 兜底 resolve — ipSeen 时给兜底插无条件 resolve |  |  | 未核对 |  |  |  |
-| 1189 | `routing.mjs:171` | export | buildRoute — 导出主函数:生成 route(auto_detect_interface / default_domain_resolver / rule_set / rules / final) |  |  | 未核对 |  |  |  |
-| 1190 | `routing.mjs:172` | function | conf — normalizeRouting(routing) |  |  | 未核对 |  |  |  |
-| 1191 | `routing.mjs:173` | constant | rulesetTags — 本份配置引用到的规则集 tag 集合 |  |  | 未核对 |  |  |  |
-| 1192 | `routing.mjs:174` | function | addTag — 空 tag 忽略,其余加入集合 |  |  | 未核对 |  |  |  |
-| 1193 | `routing.mjs:176` | default | dnsMode — options.dnsMode 缺省 'hijack' |  |  | 未核对 |  |  |  |
-| 1194 | `routing.mjs:179` | default | known — knownOutbounds 非 Set 时为 null(不校验出口) |  |  | 未核对 |  |  |  |
-| 1195 | `routing.mjs:180` | default | ruleLists — 缺省空对象(按老样子引用规则集) |  |  | 未核对 |  |  |  |
-| 1196 | `routing.mjs:183` | branch | options.preMatchBypass — 开关打开才生成首包预判规则 |  |  | 未核对 |  |  |  |
-| 1197 | `routing.mjs:186` | constant | rules — 规则表起始:预判放行规则 + sniff |  |  | 未核对 |  |  |  |
-| 1198 | `routing.mjs:191` | default | rejectV6For — 非函数时为 null(不插 v6 拒绝) |  |  | 未核对 |  |  |  |
-| 1199 | `routing.mjs:196` | default | rejectQuicFor — 非函数时为 null(不插 QUIC 拒绝) |  |  | 未核对 |  |  |  |
-| 1200 | `routing.mjs:197` | constant | QUIC_MATCH — QUIC 匹配条件 { network:'udp', port:443 } |  |  | 未核对 |  |  |  |
-| 1201 | `routing.mjs:201` | function | flipFlags — flipFlagMap(conf):出口 tag → 开关规则集 |  |  | 未核对 |  |  |  |
-| 1202 | `routing.mjs:202` | function | canQuic — 规则自身无端口 / 协议条件时才允许叠加 QUIC 拒绝 |  |  | 未核对 |  |  |  |
-| 1203 | `routing.mjs:205` | function | pushRule — 写入一条规则:处理 noDomain 前提、热切换开关、v6 / QUIC 拒绝 |  |  | 未核对 |  |  |  |
-| 1204 | `routing.mjs:207` | constant | match — 复制规则并删掉 outbound 得到匹配条件 |  |  | 未核对 |  |  |  |
-| 1205 | `routing.mjs:208` | constant | guard — noDomain 时附 noDomainGuard 子规则 |  |  | 未核对 |  |  |  |
-| 1206 | `routing.mjs:209` | constant | routed — noDomain 时本条为 logical AND,否则原规则 |  |  | 未核对 |  |  |  |
-| 1207 | `routing.mjs:210` | constant | flag — 该出口对应的热切换开关 tag |  |  | 未核对 |  |  |  |
-| 1208 | `routing.mjs:211` | branch | pushRule 有开关 — 出口是站点集:拒绝与正常规则都挂开关 |  |  | 未核对 |  |  |  |
-| 1209 | `routing.mjs:212` | branch | pushRule 有开关 + rejectV6For — 同条件 + 开关 + ip_version 6 的 reject |  |  | 未核对 |  |  |  |
-| 1210 | `routing.mjs:213` | branch | pushRule 有开关 + rejectQuicFor — 同条件 + 开关 + QUIC 的 reject |  |  | 未核对 |  |  |  |
-| 1211 | `routing.mjs:217` | branch | pushRule 按此刻类别 rejectV6 — 出口此刻是代理线路时插 ip_version 6 的 reject |  |  | 未核对 |  |  |  |
-| 1212 | `routing.mjs:220` | branch | pushRule 按此刻类别 rejectQuic — 出口此刻是代理线路且可加条件时插 UDP 443 reject |  |  | 未核对 |  |  |  |
-| 1213 | `routing.mjs:223` | command | rules.push(routed) — 正常规则总是最后写 |  |  | 未核对 |  |  |  |
-| 1214 | `routing.mjs:229` | branch | dnsMode === 'hijack' — 全局 {protocol:'dns'} 劫持 + dns-in 入站劫持 |  |  | 未核对 |  |  |  |
-| 1215 | `routing.mjs:230` | command | rules.push(hijack-dns) — protocol:'dns' 一律劫持到内核 DNS |  |  | 未核对 |  |  |  |
-| 1216 | `routing.mjs:235` | command | rules.push(inbound hijack) — dns-in / dns-in-direct 收到的连接一律当 DNS(GitHub #550,防自环) |  |  | 未核对 |  |  |  |
-| 1217 | `routing.mjs:236` | branch | dnsMode === 'off' — 禁用模式只劫持 dns-in 入站 |  |  | 未核对 |  |  |  |
-| 1218 | `routing.mjs:237` | command | rules.push(off hijack) — { inbound:['dns-in'], action:'hijack-dns' } |  |  | 未核对 |  |  |  |
-| 1219 | `routing.mjs:238` | branch | dnsMode === 'dnsmasq' — dnsmasq 模式只劫持入站查询 + 交回本机 dnsmasq |  |  | 未核对 |  |  |  |
-| 1220 | `routing.mjs:243` | command | rules.push(dnsmasq hijack) — dns-in / dns-in-direct 入站劫持,避免全局劫持自环 |  |  | 未核对 |  |  |  |
-| 1221 | `routing.mjs:252` | branch | tunCidrs && dnsmasqTag — 把被 auto_redirect 改写的查询 override 回 127.0.0.1:53 |  |  | 未核对 |  |  |  |
-| 1222 | `routing.mjs:253` | command | rules.push(dnsmasq route) — { ip_cidr: tunCidrs, port:[53], outbound: dnsmasqTag, override_address:'127.0.0.1' } |  |  | 未核对 |  |  |  |
-| 1223 | `routing.mjs:264` | branch | tunCidrs — 目标是 tun 网段时直接 reject(防 sing-box 自喂自) |  |  | 未核对 |  |  |  |
-| 1224 | `routing.mjs:265` | command | rules.push(reject tun) — { ip_cidr: tunCidrs, action:'reject' } |  |  | 未核对 |  |  |  |
-| 1225 | `routing.mjs:278` | default | resolvers — options.resolvers 非对象时为 null(正式生成不启用预解析) |  |  | 未核对 |  |  |  |
-| 1226 | `routing.mjs:279` | branch | preResolve — 有解析器映射时才算预解析规则 |  |  | 未核对 |  |  |  |
-| 1227 | `routing.mjs:280` | constant | preResolveAt — 预解析规则插入位置(所有分流规则之前) |  |  | 未核对 |  |  |  |
-| 1228 | `routing.mjs:290` | branch | customPolicyActive — 前置自定义分流逐行生成路由规则 |  |  | 未核对 |  |  |  |
-| 1229 | `routing.mjs:291` | constant | builtinTags — 内置 tag 映射 direct / block |  |  | 未核对 |  |  |  |
-| 1230 | `routing.mjs:292` | branch | custom.rules 循环 — 按行顺序写入(内核首条命中) |  |  | 未核对 |  |  |  |
-| 1231 | `routing.mjs:294` | branch | known 校验 — 出口不在配置里整行跳过 |  |  | 未核对 |  |  |  |
-| 1232 | `routing.mjs:295` | branch | customRuleParts 循环 — 域名 / IP 两条分别写 |  |  | 未核对 |  |  |  |
-| 1233 | `routing.mjs:296` | command | addTag — 登记引用的规则集 |  |  | 未核对 |  |  |  |
-| 1234 | `routing.mjs:297` | command | pushRule — 写入该行规则(带 noDomain 标记) |  |  | 未核对 |  |  |  |
-| 1235 | `routing.mjs:303` | command | ip_is_private rule — 内置私网直连规则(排在自定义分流之后) |  |  | 未核对 |  |  |  |
-| 1236 | `routing.mjs:307` | command | ntpDirectRule — 内置 NTP(UDP 123)直连规则 |  |  | 未核对 |  |  |  |
-| 1237 | `routing.mjs:312` | branch | options.directHostSets — 引用域名 + IP 两份本地规则集做节点站点直连 |  |  | 未核对 |  |  |  |
-| 1238 | `routing.mjs:314` | branch | dh 有地址 — 测试路径把 directHosts 的域名 / CIDR 直接写进一条规则 |  |  | 未核对 |  |  |  |
-| 1239 | `routing.mjs:316` | branch | dh.domains — 有域名才写 domain |  |  | 未核对 |  |  |  |
-| 1240 | `routing.mjs:317` | branch | dh.cidrs — 有 CIDR 才写 ip_cidr |  |  | 未核对 |  |  |  |
-| 1241 | `routing.mjs:324` | branch | clientRoutes 循环 — 终端分流规则排在站点集之前 |  |  | 未核对 |  |  |  |
-| 1242 | `routing.mjs:326` | branch | match / outbound 缺失 — 跳过该条 |  |  | 未核对 |  |  |  |
-| 1243 | `routing.mjs:327` | branch | known 校验 — 出口不在配置里跳过 |  |  | 未核对 |  |  |  |
-| 1244 | `routing.mjs:328` | command | pushRule(clientRoute) — 写入按来源匹配的规则 |  |  | 未核对 |  |  |  |
-| 1245 | `routing.mjs:335` | branch | activePolicies 循环 — 站点集按用户顺序逐条写 |  |  | 未核对 |  |  |  |
-| 1246 | `routing.mjs:336` | command | addTag — 登记站点集引用的规则集 |  |  | 未核对 |  |  |  |
-| 1247 | `routing.mjs:337` | function | policyRouteMatches — 拆出「看域名」「看 IP」两份条件 |  |  | 未核对 |  |  |  |
-| 1248 | `routing.mjs:338` | branch | domain 份 — 按 splitRuleSetConditions 逐段写域名规则 |  |  | 未核对 |  |  |  |
-| 1249 | `routing.mjs:339` | branch | ip 份 — 逐段写带 noDomain 前提的 IP 规则 |  |  | 未核对 |  |  |  |
-| 1250 | `routing.mjs:342` | branch | rejectV6For — 兜底走代理时 v6 目标挂在兜底开关上明确拒绝 |  |  | 未核对 |  |  |  |
-| 1251 | `routing.mjs:343` | branch | rejectQuicFor — 兜底走代理时 QUIC 同样拒绝 |  |  | 未核对 |  |  |  |
-| 1252 | `routing.mjs:345` | branch | preResolve.length — 把预解析规则插到所有分流规则之前 |  |  | 未核对 |  |  |  |
-| 1253 | `routing.mjs:349` | file-write | ${rulesetDir}/${tag}.srs — 每条引用的规则集声明为本地二进制文件(type:local, format:binary) |  |  | 未核对 |  |  |  |
-| 1254 | `routing.mjs:354` | default | route.auto_detect_interface — 固定 true |  |  | 未核对 |  |  |  |
-| 1255 | `routing.mjs:355` | default | route.default_domain_resolver — 固定 'dns-direct' |  |  | 未核对 |  |  |  |
-| 1256 | `routing.mjs:358` | default | route.final — final 指向兜底站点集名(conf.fallback.name) |  |  | 未核对 |  |  |  |
-| 1257 | `routing.mjs:360` | default | buildRoute 返回 — 返回 { route, rulesetTags } |  |  | 未核对 |  |  |  |
+| 1118 | `routing.mjs:1` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入兜底开关 tag、logical 拼装、开关映射 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |
+| 1119 | `routing.mjs:2` | import | customOutboundTag,customPolicyActive,customRuleTag,isIpRuleSetTag,noDomainGuard,normalizeRouting,ntpDirectRule,parsePortSpec,policyRouteMatches,routeRulesetTags,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |
+| 1120 | `routing.mjs:3` | import | clientSourceMatch,isDirectClientRoute — 从 ./client-routes.mjs 导入终端来源匹配 / 直连终端判断 | Go 编译期导入 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（Go 移植） | Go 编译期导入 | 读代码 |  |
+| 1121 | `routing.mjs:11` | function | policyRule — 一条站点集 → 一条路由规则条件(规则集 + 域名三类 + IP + outbound) | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1122 | `routing.mjs:14` | branch | policyRule.rule_set — 有规则集才写 rule_set | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1123 | `routing.mjs:15` | branch | policyRule.domain — 有 domain 才写 | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1124 | `routing.mjs:16` | branch | policyRule.domain_suffix — 有 domainSuffix 才写 | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1125 | `routing.mjs:17` | branch | policyRule.domain_keyword — 有 domainKeyword 才写 | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1126 | `routing.mjs:18` | branch | policyRule.ip_cidr — 有 ipCidr 才写 | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1127 | `routing.mjs:19` | constant | policyRule.outbound — 出口固定为站点集名(同名 selector) | core/internal/routing/rulesets.go:175-231 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致（等效重构） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1128 | `routing.mjs:25` | function | customRule — 前置自定义分流一行 → 一条路由规则 | core/internal/routing/route.go:69-98 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1129 | `routing.mjs:27` | branch | customRule 规则集 — 有规则集 tag 时按 routeRulesetTags 折算,无则 null | core/internal/routing/route.go:69-98 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1130 | `routing.mjs:32` | branch | customRule 端口 — port 类型解析成 port / port_range(TCP / UDP 都算) | core/internal/routing/route.go:69-98 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1131 | `routing.mjs:36` | constant | customRule 字段映射 — domain / domainSuffix / domainKeyword / ipCidr → sing-box 字段名 | core/internal/routing/route.go:69-98 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1132 | `routing.mjs:40` | default | customRule — 不认识的类型返回 null | core/internal/routing/route.go:69-98 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1133 | `routing.mjs:45` | function | customRuleParts — 前置自定义分流一行 → 配置里的一到两条规则(IP 只管 IP、域名只管域名) | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1134 | `routing.mjs:47` | branch | customRuleParts 规则集 — 规则集链接拆成域名份与 IP 份两条 | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1135 | `routing.mjs:49` | branch | domainTags — 过滤出非 IP 规则集 | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1136 | `routing.mjs:50` | branch | ipTags — 过滤出 IP 规则集 | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1137 | `routing.mjs:52` | branch | 域名份 — domainTags 非空时生成 {rule_set, outbound}, noDomain:false | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1138 | `routing.mjs:53` | branch | IP 份 — ipTags 非空时生成 noDomain:true 的规则 | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1139 | `routing.mjs:56` | function | emitted — 普通行交给 customRule | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1140 | `routing.mjs:57` | branch | customRuleParts 普通行 — 有 ip_cidr 字段则带 noDomain 前提 | core/internal/routing/route.go:107-132 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1141 | `routing.mjs:73` | export | preMatchBypassRules — 导出函数:首包预判放行规则(bypass 动作),用于订阅 / 节点站点直连地址与直连终端 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1142 | `routing.mjs:74` | function | direct — 筛出出口为直连的终端分流规则 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1143 | `routing.mjs:75` | function | hostCidrs — 没有规则集时取 directHosts.cidrs | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1144 | `routing.mjs:76` | default | preMatchBypassRules 提前返回 — 无直连终端 / 直连地址 / 规则集时返回空数组 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1145 | `routing.mjs:77` | constant | cidrs — 取反用的 CIDR 列表,初始为 tun 网段 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1146 | `routing.mjs:78` | constant | sets — 取反用的规则集列表 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1147 | `routing.mjs:79` | constant | ports — 取反用的端口列表,初始 [53] | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1148 | `routing.mjs:80` | constant | ranges — 取反用的端口范围列表 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1149 | `routing.mjs:81` | function | add — 去重追加 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1150 | `routing.mjs:82` | branch | customPolicyActive — 前置自定义分流里走代理 / 拒绝的条件要原样取反挂上 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1151 | `routing.mjs:84` | branch | custom.rules 循环 — 遍历每一行 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1152 | `routing.mjs:86` | branch | target === directTag — 直连行跳过 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1153 | `routing.mjs:87` | branch | knownOutbounds 校验 — 出口不在配置里跳过 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1154 | `routing.mjs:88` | branch | customRuleParts 循环 — 拆出的每条规则收集 ip_cidr / rule_set / port / port_range | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1155 | `routing.mjs:97` | branch | keep ip_cidr — 有 CIDR 才生成 { ip_cidr, invert:true } | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1156 | `routing.mjs:98` | branch | keep rule_set — 有规则集才生成 { rule_set, invert:true } | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1157 | `routing.mjs:99` | constant | keep 端口 — 端口条件取反(含可选 port_range) | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1158 | `routing.mjs:101` | function | ips — 直连终端按 IP 的来源列表(去重) | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1159 | `routing.mjs:102` | function | macs — 直连终端按 MAC 的来源列表(去重) | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1160 | `routing.mjs:105` | branch | directHostSet — 有 IP 规则集时生成订阅 / 节点站点直连的 bypass 规则 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1161 | `routing.mjs:106` | branch | hostCidrs — 有直连 CIDR 时生成 ip_cidr 的 bypass 规则 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1162 | `routing.mjs:107` | branch | ips — 按来源 IP 生成 bypass 规则 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1163 | `routing.mjs:108` | branch | macs — 按来源 MAC 生成 bypass 规则 | core/internal/routing/route.go:149-273 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1164 | `routing.mjs:113` | function | customRowNeedsIp — 自定义行是否含按目标 IP 判的条件 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1165 | `routing.mjs:114` | branch | ipCidr / geoip — 直接返回 true | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1166 | `routing.mjs:117` | branch | 规则集形状 — 无形状信息时视为有 IP | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1167 | `routing.mjs:118` | default | customRowNeedsIp — shape 为空或 shape.ip 为真 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1168 | `routing.mjs:120` | function | policyNeedsIp — 站点集是否含 IP 条件(ipCidr / geoip-* / *-ip 规则集) | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1169 | `routing.mjs:121` | function | policyDomainMatch — 站点集只保留域名类条件(去掉 outbound 与 IP 条件)用于预解析 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1170 | `routing.mjs:126` | branch | policyDomainMatch 规则集过滤 — 去掉 geoip-* 与 *-ip 规则集;为空则删字段 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1171 | `routing.mjs:130` | default | policyDomainMatch — 无条件时返回 null | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1172 | `routing.mjs:135` | export | preResolveRules — 导出函数:需要真实目标 IP 的范围 → resolve 规则表(本轮不进正式配置) | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1173 | `routing.mjs:136` | default | builtinTags — 内置 tag 缺省 direct / block | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1174 | `routing.mjs:137` | default | known — knownOutbounds 非 Set 时为 null | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1175 | `routing.mjs:139` | constant | ipSeen — 是否已经遇到按 IP 判的规则 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1176 | `routing.mjs:140` | branch | customPolicyActive — 前置自定义分流各行按顺序处理 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1177 | `routing.mjs:143` | branch | known 校验 — 出口不在配置里跳过 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1178 | `routing.mjs:144` | branch | customRowNeedsIp — IP 行:置 ipSeen=true 并跳过 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1179 | `routing.mjs:146` | branch | ipSeen && server — 前面已有 IP 规则且该行有解析器才插 resolve | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1180 | `routing.mjs:148` | branch | image row — customRule 无结果时跳过 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1181 | `routing.mjs:150` | command | out.push(resolve) — 生成 { ...row, action:'resolve', server } | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1182 | `routing.mjs:154` | branch | resolvers.clients 循环 — 终端分流本身不需 IP,但记录其后的前后关系 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1183 | `routing.mjs:155` | branch | client resolve — ipSeen 且来源 / 解析器齐备时插 source_ip_cidr 的 resolve | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1184 | `routing.mjs:157` | branch | activePolicies 循环 — 站点集逐个处理 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1185 | `routing.mjs:160` | branch | ipSeen && server — 有解析器时按域名条件插 resolve | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1186 | `routing.mjs:162` | branch | policyDomainMatch 拆分 — 按 splitRuleSetConditions 逐段插 resolve | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1187 | `routing.mjs:164` | branch | policyNeedsIp — 该站点集含 IP 条件则此后 ipSeen=true | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1188 | `routing.mjs:167` | branch | 兜底 resolve — ipSeen 时给兜底插无条件 resolve | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1189 | `routing.mjs:171` | export | buildRoute — 导出主函数:生成 route(auto_detect_interface / default_domain_resolver / rule_set / rules / final) | core/internal/routing/route.go:287-517 | 511 route 整段与 .6 相同（45 条规则） | 一致（511增量） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1190 | `routing.mjs:172` | function | conf — normalizeRouting(routing) | core/internal/routing/model.go:515 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1191 | `routing.mjs:173` | constant | rulesetTags — 本份配置引用到的规则集 tag 集合 | core/internal/routing/route.go:289-291,483-491 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1192 | `routing.mjs:174` | function | addTag — 空 tag 忽略,其余加入集合 | core/internal/routing/route.go:289-291,483-491 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1193 | `routing.mjs:176` | default | dnsMode — options.dnsMode 缺省 'hijack' | core/internal/routing/route.go:292-295 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1194 | `routing.mjs:179` | default | known — knownOutbounds 非 Set 时为 null(不校验出口) | core/internal/routing/route.go:300 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1195 | `routing.mjs:180` | default | ruleLists — 缺省空对象(按老样子引用规则集) | core/internal/routing/route.go:48 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1196 | `routing.mjs:183` | branch | options.preMatchBypass — 开关打开才生成首包预判规则 | core/internal/routing/route.go:304-309 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1197 | `routing.mjs:186` | constant | rules — 规则表起始:预判放行规则 + sniff | core/internal/routing/route.go:304-309 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1198 | `routing.mjs:191` | default | rejectV6For — 非函数时为 null(不插 v6 拒绝) | core/internal/routing/route.go:32 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1199 | `routing.mjs:196` | default | rejectQuicFor — 非函数时为 null(不插 QUIC 拒绝) | core/internal/routing/route.go:36 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1200 | `routing.mjs:197` | constant | QUIC_MATCH — QUIC 匹配条件 { network:'udp', port:443 } | core/internal/routing/route.go:275 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1201 | `routing.mjs:201` | function | flipFlags — flipFlagMap(conf):出口 tag → 开关规则集 | core/internal/routing/flip.go:80 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1202 | `routing.mjs:202` | function | canQuic — 规则自身无端口 / 协议条件时才允许叠加 QUIC 拒绝 | core/internal/routing/route.go:314 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1203 | `routing.mjs:205` | function | pushRule — 写入一条规则:处理 noDomain 前提、热切换开关、v6 / QUIC 拒绝 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1204 | `routing.mjs:207` | constant | match — 复制规则并删掉 outbound 得到匹配条件 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1205 | `routing.mjs:208` | constant | guard — noDomain 时附 noDomainGuard 子规则 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1206 | `routing.mjs:209` | constant | routed — noDomain 时本条为 logical AND,否则原规则 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1207 | `routing.mjs:210` | constant | flag — 该出口对应的热切换开关 tag | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1208 | `routing.mjs:211` | branch | pushRule 有开关 — 出口是站点集:拒绝与正常规则都挂开关 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1209 | `routing.mjs:212` | branch | pushRule 有开关 + rejectV6For — 同条件 + 开关 + ip_version 6 的 reject | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1210 | `routing.mjs:213` | branch | pushRule 有开关 + rejectQuicFor — 同条件 + 开关 + QUIC 的 reject | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1211 | `routing.mjs:217` | branch | pushRule 按此刻类别 rejectV6 — 出口此刻是代理线路时插 ip_version 6 的 reject | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1212 | `routing.mjs:220` | branch | pushRule 按此刻类别 rejectQuic — 出口此刻是代理线路且可加条件时插 UDP 443 reject | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1213 | `routing.mjs:223` | command | rules.push(routed) — 正常规则总是最后写 | core/internal/routing/route.go:315-375 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1214 | `routing.mjs:229` | branch | dnsMode === 'hijack' — 全局 {protocol:'dns'} 劫持 + dns-in 入站劫持 | core/internal/routing/route.go:377-381 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1215 | `routing.mjs:230` | command | rules.push(hijack-dns) — protocol:'dns' 一律劫持到内核 DNS | core/internal/routing/route.go:377-381 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1216 | `routing.mjs:235` | command | rules.push(inbound hijack) — dns-in / dns-in-direct 收到的连接一律当 DNS(GitHub #550,防自环) | core/internal/routing/route.go:384 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1217 | `routing.mjs:236` | branch | dnsMode === 'off' — 禁用模式只劫持 dns-in 入站 | core/internal/routing/route.go:382-383 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1218 | `routing.mjs:237` | command | rules.push(off hijack) — { inbound:['dns-in'], action:'hijack-dns' } | core/internal/routing/route.go:382-383 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1219 | `routing.mjs:238` | branch | dnsMode === 'dnsmasq' — dnsmasq 模式只劫持入站查询 + 交回本机 dnsmasq | core/internal/routing/route.go:384-394 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1220 | `routing.mjs:243` | command | rules.push(dnsmasq hijack) — dns-in / dns-in-direct 入站劫持,避免全局劫持自环 | core/internal/routing/route.go:384-394 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1221 | `routing.mjs:252` | branch | tunCidrs && dnsmasqTag — 把被 auto_redirect 改写的查询 override 回 127.0.0.1:53 | core/internal/routing/route.go:384-394 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1222 | `routing.mjs:253` | command | rules.push(dnsmasq route) — { ip_cidr: tunCidrs, port:[53], outbound: dnsmasqTag, override_address:'127.0.0.1' } | core/internal/routing/route.go:384-394 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1223 | `routing.mjs:264` | branch | tunCidrs — 目标是 tun 网段时直接 reject(防 sing-box 自喂自) | core/internal/routing/route.go:397-399 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1224 | `routing.mjs:265` | command | rules.push(reject tun) — { ip_cidr: tunCidrs, action:'reject' } | core/internal/routing/route.go:397-399 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1225 | `routing.mjs:278` | default | resolvers — options.resolvers 非对象时为 null(正式生成不启用预解析) | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1226 | `routing.mjs:279` | branch | preResolve — 有解析器映射时才算预解析规则 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1227 | `routing.mjs:280` | constant | preResolveAt — 预解析规则插入位置(所有分流规则之前) | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1228 | `routing.mjs:290` | branch | customPolicyActive — 前置自定义分流逐行生成路由规则 | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1229 | `routing.mjs:291` | constant | builtinTags — 内置 tag 映射 direct / block | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1230 | `routing.mjs:292` | branch | custom.rules 循环 — 按行顺序写入(内核首条命中) | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1231 | `routing.mjs:294` | branch | known 校验 — 出口不在配置里整行跳过 | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1232 | `routing.mjs:295` | branch | customRuleParts 循环 — 域名 / IP 两条分别写 | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1233 | `routing.mjs:296` | command | addTag — 登记引用的规则集 | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1234 | `routing.mjs:297` | command | pushRule — 写入该行规则(带 noDomain 标记) | core/internal/routing/route.go:401-419 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1235 | `routing.mjs:303` | command | ip_is_private rule — 内置私网直连规则(排在自定义分流之后) | core/internal/routing/route.go:421 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1236 | `routing.mjs:307` | command | ntpDirectRule — 内置 NTP(UDP 123)直连规则 | core/internal/routing/route.go:423 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1237 | `routing.mjs:312` | branch | options.directHostSets — 引用域名 + IP 两份本地规则集做节点站点直连 | core/internal/routing/route.go:425-437 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1238 | `routing.mjs:314` | branch | dh 有地址 — 测试路径把 directHosts 的域名 / CIDR 直接写进一条规则 | core/internal/routing/route.go:425-437 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1239 | `routing.mjs:316` | branch | dh.domains — 有域名才写 domain | core/internal/routing/route.go:425-437 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1240 | `routing.mjs:317` | branch | dh.cidrs — 有 CIDR 才写 ip_cidr | core/internal/routing/route.go:425-437 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1241 | `routing.mjs:324` | branch | clientRoutes 循环 — 终端分流规则排在站点集之前 | core/internal/routing/route.go:439-449 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1242 | `routing.mjs:326` | branch | match / outbound 缺失 — 跳过该条 | core/internal/routing/route.go:439-449 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1243 | `routing.mjs:327` | branch | known 校验 — 出口不在配置里跳过 | core/internal/routing/route.go:439-449 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1244 | `routing.mjs:328` | command | pushRule(clientRoute) — 写入按来源匹配的规则 | core/internal/routing/route.go:439-449 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1245 | `routing.mjs:335` | branch | activePolicies 循环 — 站点集按用户顺序逐条写 | core/internal/routing/route.go:451-476 | 511 站点集 ports 条件；main 已实现 | 一致（511增量） | route.go 对照；当前档案无 ports 用例 | 读代码 |  |
+| 1246 | `routing.mjs:336` | command | addTag — 登记站点集引用的规则集 | core/internal/routing/route.go:451-476 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1247 | `routing.mjs:337` | function | policyRouteMatches — 拆出「看域名」「看 IP」两份条件 | core/internal/routing/route.go:451-476 | 511 站点集 ports 条件；main 已实现 | 一致（511增量） | route.go 对照；当前档案无 ports 用例 | 读代码 |  |
+| 1248 | `routing.mjs:338` | branch | domain 份 — 按 splitRuleSetConditions 逐段写域名规则 | core/internal/routing/route.go:451-476 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1249 | `routing.mjs:339` | branch | ip 份 — 逐段写带 noDomain 前提的 IP 规则 | core/internal/routing/route.go:451-476 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1250 | `routing.mjs:342` | branch | rejectV6For — 兜底走代理时 v6 目标挂在兜底开关上明确拒绝 | core/internal/routing/route.go:478-483 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1251 | `routing.mjs:343` | branch | rejectQuicFor — 兜底走代理时 QUIC 同样拒绝 | core/internal/routing/route.go:478-483 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1252 | `routing.mjs:345` | branch | preResolve.length — 把预解析规则插到所有分流规则之前 | core/internal/routing/route.go:9-11（未移植，511 未启用） | 511 产物无 action:resolve；main 不生成 | 一致（511不启用） | .5 route 无 resolve 规则；main 未生成 | 读代码 |  |
+| 1253 | `routing.mjs:349` | file-write | ${rulesetDir}/${tag}.srs — 每条引用的规则集声明为本地二进制文件(type:local, format:binary) | core/internal/routing/route.go:485-495 | 511 规则集走 geo-cache 目录；main 同 | 一致（511增量） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1254 | `routing.mjs:354` | default | route.auto_detect_interface — 固定 true | core/internal/routing/route.go:496-503 | 511 auto_detect_interface=false（.5 产物）；main 同 | 一致（511增量） | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1255 | `routing.mjs:355` | default | route.default_domain_resolver — 固定 'dns-direct' | core/internal/routing/route.go:496-503 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1256 | `routing.mjs:358` | default | route.final — final 指向兜底站点集名(conf.fallback.name) | core/internal/routing/route.go:496-503 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
+| 1257 | `routing.mjs:360` | default | buildRoute 返回 — 返回 { route, rulesetTags } | core/internal/routing/route.go:517 | 511 同 462 语义；.5/.6 route 逐字段相同 | 一致 | route.go 对照；.5/.6 route 整段相同 | 产物 diff 实证 |  |
 | 1258 | `rule-list.mjs:11` | export | RULE_LIST_PREFIX — 导出 'list-':规则集链接 tag 前缀 |  |  | 未核对 |  |  |  |
 | 1259 | `rule-list.mjs:13` | export | listTagForUrl — 导出函数:URL → FNV-1a 8 位十六进制 tag(同一 URL 恒定) |  |  | 未核对 |  |  |  |
 | 1260 | `rule-list.mjs:14` | branch | s — URL 去空白 |  |  | 未核对 |  |  |  |
