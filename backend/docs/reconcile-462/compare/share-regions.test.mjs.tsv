@@ -1,0 +1,17 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+share-regions.test.mjs	1	import	assert	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	2	import	fs	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	3	import	test	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	4	import	share-regions.mjs 导出	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	8	import	listTagForUrl	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	12	constant	CLIENTS_DEFAULT	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	13	test	panel default share regions are an exact copy of the clients default	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	19	test	default groups pass validation; empty list means back to defaults	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	29	test	validation rejects malformed groups	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	58	test	一组：名字字符串 + 说明；DNS 与路由器 DNS 上游同形状	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	70	test	老写法照收：多语种名字与 directResolver 换算	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	82	test	「在这些地区之外」：至少一个地区，可列别组地区	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	105	test	域名关键词、规则集链接：能存，格式不对拦下	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	120	test	默认值照正式路由器：中国大陆组前五条走代理	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	127	test	发给 App：老 App 删新类型，rules=2 全给并带 sets，链接去重收集	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	
+share-regions.test.mjs	146	test	withHomeLanRules：每组最前带局域网网段 -> 回路由器	一致	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	默认/校验/老写法/outside/App 输出期望相同	clientapp 测试	行为测试	

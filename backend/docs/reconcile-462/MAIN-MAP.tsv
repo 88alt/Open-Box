@@ -4263,22 +4263,22 @@ share-regions.mjs	232	rules	backend/internal/clientapp/share_regions*.go；clien
 share-regions.mjs	233	written	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
 share-regions.mjs	234	auto	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
 share-regions.mjs	235	auto.length ?	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
-share-regions.test.mjs	1	assert		未定位
-share-regions.test.mjs	2	fs	backend/internal/kernelswitch/switch.go:289	已定位
-share-regions.test.mjs	3	test		未定位
-share-regions.test.mjs	4	share-regions.mjs 导出		未定位
-share-regions.test.mjs	8	listTagForUrl		未定位
-share-regions.test.mjs	12	CLIENTS_DEFAULT		未定位
-share-regions.test.mjs	13	panel default share regions are an exact copy of the clients default		未定位
-share-regions.test.mjs	19	default groups pass validation; empty list means back to defaults		未定位
-share-regions.test.mjs	29	validation rejects malformed groups		未定位
-share-regions.test.mjs	58	一组：名字字符串 + 说明；DNS 与路由器 DNS 上游同形状		未定位
-share-regions.test.mjs	70	老写法照收：多语种名字与 directResolver 换算		未定位
-share-regions.test.mjs	82	「在这些地区之外」：至少一个地区，可列别组地区		未定位
-share-regions.test.mjs	105	域名关键词、规则集链接：能存，格式不对拦下		未定位
-share-regions.test.mjs	120	默认值照正式路由器：中国大陆组前五条走代理		未定位
-share-regions.test.mjs	127	发给 App：老 App 删新类型，rules=2 全给并带 sets，链接去重收集		未定位
-share-regions.test.mjs	146	withHomeLanRules：每组最前带局域网网段 -> 回路由器	backend/internal/clientapp/app_public.go:196	已定位
+share-regions.test.mjs	1	assert	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	2	fs	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	3	test	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	4	share-regions.mjs 导出	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	8	listTagForUrl	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	12	CLIENTS_DEFAULT	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	13	panel default share regions are an exact copy of the clients default	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	19	default groups pass validation; empty list means back to defaults	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	29	validation rejects malformed groups	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	58	一组：名字字符串 + 说明；DNS 与路由器 DNS 上游同形状	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	70	老写法照收：多语种名字与 directResolver 换算	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	82	「在这些地区之外」：至少一个地区，可列别组地区	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	105	域名关键词、规则集链接：能存，格式不对拦下	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	120	默认值照正式路由器：中国大陆组前五条走代理	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	127	发给 App：老 App 删新类型，rules=2 全给并带 sets，链接去重收集	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
+share-regions.test.mjs	146	withHomeLanRules：每组最前带局域网网段 -> 回路由器	backend/internal/clientapp/share_regions*_test.go；clientapp 测试	一致
 sharelink.mjs	1	createNode	backend/internal/sub/links.go；encode.go；sub 测试	一致
 sharelink.mjs	2	node-fields 归一化工具	backend/internal/sub/links.go；encode.go；sub 测试	一致
 sharelink.mjs	3	decodeBase64, parseUri	backend/internal/sub/links.go；encode.go；sub 测试	一致
