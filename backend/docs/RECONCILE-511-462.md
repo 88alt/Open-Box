@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、server-info 27、server-info-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4080,39 +4080,39 @@
 | 4076 | `rule-owner.test.mjs:56` | test | ruleOwner：站点集/前置自定义/内置规则分类 — 站点集->policy 国外；自定义行->custom 前置自定义；私网->builtin private；UDP 123 直连->ntp，其它出口->other；节点直连（含 obnode-direct 规则集）->nodes；终端分流->clients；hijack 规则->kernel；null 入参返回 null | backend/internal/penetration/owner_custom_test.go；routetest owner 测试 | 归属/自定义/内置分类期望相同 | 一致 | owner 测试 | 行为测试 |  |
 | 4077 | `rule-owner.test.mjs:73` | test | connectionOwner：链路根是站点集则直接归它，否则按规则原文比对 — chains[0] 为 国外 -> policy；baidu.com 规则带 index 3；ip_is_private 带 index 4；NTP 规则 index=rules.length；对不上或空 rule 返回 null | backend/internal/penetration/owner_custom_test.go；routetest owner 测试 | 归属/自定义/内置分类期望相同 | 一致 | owner 测试 | 行为测试 |  |
 | 4078 | `rule-owner.test.mjs:82` | test | 终端分流规则带「入站不是共享网络」时去掉该条件再比对 — findKernelRule 匹配 logical 终端规则 index 1；connectionOwner 归 builtin clients 且带 index | backend/internal/penetration/owner_custom_test.go；routetest owner 测试 | 归属/自定义/内置分类期望相同 | 一致 | owner 测试 | 行为测试 |  |
-| 4079 | `server-info.mjs:1` | field | serverInfo 档案结构 — 注释：档案字段 serverInfo:{ name, icon, iconSvg, region }，App 节点卡片/本地分流卡片整张显示 |  |  | 未核对 |  |  |  |
-| 4080 | `server-info.mjs:3` | default | name — 空 = 'Open-Box'（默认名称不带版本号） |  |  | 未核对 |  |  |  |
-| 4081 | `server-info.mjs:4` | default | icon — 图标代码（国家代码 / globe:* / brand:* / misc:*），空 = App 画 Open-Box 标志 |  |  | 未核对 |  |  |  |
-| 4082 | `server-info.mjs:5` | field | iconSvg — 保存时存下的图标 SVG 原文，随包图标索引没有时才用 |  |  | 未核对 |  |  |  |
-| 4083 | `server-info.mjs:6` | default | region — 两位大写国家代码，空 = 按出口 IP 自动判定（detectEgressCountry） |  |  | 未核对 |  |  |  |
-| 4084 | `server-info.mjs:7` | constant | KEYS — 允许的字段白名单 ['name','icon','iconSvg','region'] |  |  | 未核对 |  |  |  |
-| 4085 | `server-info.mjs:8` | export | SERVER_INFO_NAME_MAX — 导出常量：名称最大长度 40 |  |  | 未核对 |  |  |  |
-| 4086 | `server-info.mjs:10` | constant | MAX_ICON_SVG — 图标 SVG 原文上限 64*1024 字节 |  |  | 未核对 |  |  |  |
-| 4087 | `server-info.mjs:12` | function | isString — 内部箭头函数 typeof v === 'string' |  |  | 未核对 |  |  |  |
-| 4088 | `server-info.mjs:13` | function | text — 内部箭头函数：字符串 trim，否则空串 |  |  | 未核对 |  |  |  |
-| 4089 | `server-info.mjs:15` | export | validateServerInfo — 导出函数：校验 serverInfo，返回错误文案或 null |  |  | 未核对 |  |  |  |
-| 4090 | `server-info.mjs:16` | branch | !value // typeof value !== 'object' // Array.isArray(value) — 非对象/数组返回 'serverInfo must be an object' |  |  | 未核对 |  |  |  |
-| 4091 | `server-info.mjs:17` | branch | !KEYS.includes(key) — 未知字段返回 'serverInfo.<key> is not allowed' |  |  | 未核对 |  |  |  |
-| 4092 | `server-info.mjs:18` | branch | 'name' in value — name 必须是字符串且 trim 后长度 <= 40 |  |  | 未核对 |  |  |  |
-| 4093 | `server-info.mjs:21` | branch | 'icon' in value — icon 必须匹配 /^[A-Za-z0-9:._-]{0,80}$/ |  |  | 未核对 |  |  |  |
-| 4094 | `server-info.mjs:22` | branch | 'iconSvg' in value — iconSvg 长度 <= 64KB 且为空或以 '<svg' 开头 |  |  | 未核对 |  |  |  |
-| 4095 | `server-info.mjs:25` | branch | 'region' in value — region 必须匹配 /^([A-Z]{2})?$/（大写两位或空） |  |  | 未核对 |  |  |  |
-| 4096 | `server-info.mjs:26` | default | validateServerInfo:null — 校验通过返回 null |  |  | 未核对 |  |  |  |
-| 4097 | `server-info.mjs:30` | export | normalizeServerInfo — 导出函数：按 KEYS 取给定字段，iconSvg 原样、其余 trim，未给字段不带 |  |  | 未核对 |  |  |  |
-| 4098 | `server-info.mjs:33` | export | DEFAULT_SERVER_NAME — 导出常量默认名称 'Open-Box'（不带版本号，避免配置包指纹随升级变化） |  |  | 未核对 |  |  |  |
-| 4099 | `server-info.mjs:37` | export | serverInfoView — 导出函数：生成发给 App 的视图（name/icon/iconSvg/region/regionSvg/regionAuto） |  |  | 未核对 |  |  |  |
-| 4100 | `server-info.mjs:38` | default | s — serverInfo 非对象时按 {} 处理 |  |  | 未核对 |  |  |  |
-| 4101 | `server-info.mjs:40` | default | region — 自选地区优先，否则用自动判定的 detectedRegion 并转大写 |  |  | 未核对 |  |  |  |
-| 4102 | `server-info.mjs:42` | default | name — 名称为空时回落到 DEFAULT_SERVER_NAME |  |  | 未核对 |  |  |  |
-| 4103 | `server-info.mjs:44` | branch | iconSvg — 有 icon 时先 iconSvgFor(icon)，取不到再用保存的 s.iconSvg；无 icon 为空串 |  |  | 未核对 |  |  |  |
-| 4104 | `server-info.mjs:46` | field | regionSvg — 按地区代码从图标索引取国旗 SVG（App 不自带国旗） |  |  | 未核对 |  |  |  |
-| 4105 | `server-info.mjs:47` | field | regionAuto — !text(s.region)：未自选地区即标记为自动判定 |  |  | 未核对 |  |  |  |
-| 4106 | `server-info.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 4107 | `server-info.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 4108 | `server-info.test.mjs:3` | import | DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView — 从 ./server-info.mjs 导入被测导出 |  |  | 未核对 |  |  |  |
-| 4109 | `server-info.test.mjs:5` | test | 默认名称就是「Open-Box」不带版本号 — DEFAULT_SERVER_NAME === 'Open-Box'（用户 2026-10-06） |  |  | 未核对 |  |  |  |
-| 4110 | `server-info.test.mjs:9` | test | 发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引 — serverInfo undefined 时全默认且 regionAuto true；name trim 为 家里、region CN 且 regionSvg 来自索引、regionAuto true；icon brand:x 取索引 SVG 覆盖保存值、自选 HK 时 regionAuto false；索引取不到时回落保存的 iconSvg |  |  | 未核对 |  |  |  |
-| 4111 | `server-info.test.mjs:24` | test | 存之前去首尾空白，图标 SVG 原样，未给字段不带 — name ' a ' -> 'a'；iconSvg 原样保留空格；缺失 icon 字段不出现 |  |  | 未核对 |  |  |  |
+| 4079 | `server-info.mjs:1` | field | serverInfo 档案结构 — 注释：档案字段 serverInfo:{ name, icon, iconSvg, region }，App 节点卡片/本地分流卡片整张显示 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4080 | `server-info.mjs:3` | default | name — 空 = 'Open-Box'（默认名称不带版本号） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4081 | `server-info.mjs:4` | default | icon — 图标代码（国家代码 / globe:* / brand:* / misc:*），空 = App 画 Open-Box 标志 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4082 | `server-info.mjs:5` | field | iconSvg — 保存时存下的图标 SVG 原文，随包图标索引没有时才用 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4083 | `server-info.mjs:6` | default | region — 两位大写国家代码，空 = 按出口 IP 自动判定（detectEgressCountry） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4084 | `server-info.mjs:7` | constant | KEYS — 允许的字段白名单 ['name','icon','iconSvg','region'] | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4085 | `server-info.mjs:8` | export | SERVER_INFO_NAME_MAX — 导出常量：名称最大长度 40 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4086 | `server-info.mjs:10` | constant | MAX_ICON_SVG — 图标 SVG 原文上限 64*1024 字节 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4087 | `server-info.mjs:12` | function | isString — 内部箭头函数 typeof v === 'string' | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4088 | `server-info.mjs:13` | function | text — 内部箭头函数：字符串 trim，否则空串 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4089 | `server-info.mjs:15` | export | validateServerInfo — 导出函数：校验 serverInfo，返回错误文案或 null | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4090 | `server-info.mjs:16` | branch | !value // typeof value !== 'object' // Array.isArray(value) — 非对象/数组返回 'serverInfo must be an object' | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4091 | `server-info.mjs:17` | branch | !KEYS.includes(key) — 未知字段返回 'serverInfo.<key> is not allowed' | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4092 | `server-info.mjs:18` | branch | 'name' in value — name 必须是字符串且 trim 后长度 <= 40 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4093 | `server-info.mjs:21` | branch | 'icon' in value — icon 必须匹配 /^[A-Za-z0-9:._-]{0,80}$/ | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4094 | `server-info.mjs:22` | branch | 'iconSvg' in value — iconSvg 长度 <= 64KB 且为空或以 '<svg' 开头 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4095 | `server-info.mjs:25` | branch | 'region' in value — region 必须匹配 /^([A-Z]{2})?$/（大写两位或空） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4096 | `server-info.mjs:26` | default | validateServerInfo:null — 校验通过返回 null | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4097 | `server-info.mjs:30` | export | normalizeServerInfo — 导出函数：按 KEYS 取给定字段，iconSvg 原样、其余 trim，未给字段不带 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4098 | `server-info.mjs:33` | export | DEFAULT_SERVER_NAME — 导出常量默认名称 'Open-Box'（不带版本号，避免配置包指纹随升级变化） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4099 | `server-info.mjs:37` | export | serverInfoView — 导出函数：生成发给 App 的视图（name/icon/iconSvg/region/regionSvg/regionAuto） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4100 | `server-info.mjs:38` | default | s — serverInfo 非对象时按 {} 处理 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4101 | `server-info.mjs:40` | default | region — 自选地区优先，否则用自动判定的 detectedRegion 并转大写 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4102 | `server-info.mjs:42` | default | name — 名称为空时回落到 DEFAULT_SERVER_NAME | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4103 | `server-info.mjs:44` | branch | iconSvg — 有 icon 时先 iconSvgFor(icon)，取不到再用保存的 s.iconSvg；无 icon 为空串 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4104 | `server-info.mjs:46` | field | regionSvg — 按地区代码从图标索引取国旗 SVG（App 不自带国旗） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4105 | `server-info.mjs:47` | field | regionAuto — !text(s.region)：未自选地区即标记为自动判定 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4106 | `server-info.test.mjs:1` | import | assert — node:assert/strict | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4107 | `server-info.test.mjs:2` | import | test — node:test | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4108 | `server-info.test.mjs:3` | import | DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView — 从 ./server-info.mjs 导入被测导出 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4109 | `server-info.test.mjs:5` | test | 默认名称就是「Open-Box」不带版本号 — DEFAULT_SERVER_NAME === 'Open-Box'（用户 2026-10-06） | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4110 | `server-info.test.mjs:9` | test | 发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引 — serverInfo undefined 时全默认且 regionAuto true；name trim 为 家里、region CN 且 regionSvg 来自索引、regionAuto true；icon brand:x 取索引 SVG 覆盖保存值、自选 HK 时 regionAuto false；索引取不到时回落保存的 iconSvg | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
+| 4111 | `server-info.test.mjs:24` | test | 存之前去首尾空白，图标 SVG 原样，未给字段不带 — name ' a ' -> 'a'；iconSvg 原样保留空格；缺失 icon 字段不出现 | backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go | 名称/图标/SVG/地区视图与校验期望相同 | 一致 | clientapp 测试 | 行为测试 |  |
 | 4112 | `servers.mjs:1` | field | profile.servers — 注释：共享网络入站存于档案 profile.servers，转为 sing-box 入站 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
 | 4113 | `servers.mjs:5` | constant | 入站 tag 规则 — tag 固定 share-<id>，与 tun-in/panel-in/dns-in 不撞 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |
 | 4114 | `servers.mjs:11` | import | panelPort — 从 ../system/panel-port.mjs 导入面板实际监听端口 | backend/internal/shareservers；shareservers 测试 | 服务器形状/端口/凭据校验期望相同 | 一致 | shareservers 测试 | 行为测试 |  |

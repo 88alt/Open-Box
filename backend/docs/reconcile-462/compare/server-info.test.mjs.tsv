@@ -1,0 +1,7 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+server-info.test.mjs	1	import	assert	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.test.mjs	2	import	test	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.test.mjs	3	import	DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.test.mjs	5	test	默认名称就是「Open-Box」不带版本号	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.test.mjs	9	test	发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.test.mjs	24	test	存之前去首尾空白，图标 SVG 原样，未给字段不带	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	

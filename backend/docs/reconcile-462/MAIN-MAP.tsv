@@ -4077,39 +4077,39 @@ rule-owner.test.mjs	44	findKernelRule：按内容对回配置条目，出口须�
 rule-owner.test.mjs	56	ruleOwner：站点集/前置自定义/内置规则分类	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
 rule-owner.test.mjs	73	connectionOwner：链路根是站点集则直接归它，否则按规则原文比对	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
 rule-owner.test.mjs	82	终端分流规则带「入站不是共享网络」时去掉该条件再比对	backend/internal/penetration/owner_custom_test.go；routetest owner 测试	一致
-server-info.mjs	1	serverInfo 档案结构		未定位
-server-info.mjs	3	name	backend/internal/clientapp/app_public.go:176	已定位
-server-info.mjs	4	icon		未定位
-server-info.mjs	5	iconSvg		未定位
-server-info.mjs	6	region	backend/internal/clientapp/app_public.go:181	已定位
-server-info.mjs	7	KEYS		未定位
-server-info.mjs	8	SERVER_INFO_NAME_MAX		未定位
-server-info.mjs	10	MAX_ICON_SVG		未定位
-server-info.mjs	12	isString		未定位
-server-info.mjs	13	text	backend/internal/contentfilter/analyze.go:163	已定位
-server-info.mjs	15	validateServerInfo		未定位
-server-info.mjs	16	!value || typeof value !== 'object' || Array.isArray(value)		未定位
-server-info.mjs	17	!KEYS.includes(key)		未定位
-server-info.mjs	18	'name' in value		未定位
-server-info.mjs	21	'icon' in value		未定位
-server-info.mjs	22	'iconSvg' in value		未定位
-server-info.mjs	25	'region' in value		未定位
-server-info.mjs	26	validateServerInfo:null		未定位
-server-info.mjs	30	normalizeServerInfo		未定位
-server-info.mjs	33	DEFAULT_SERVER_NAME		未定位
-server-info.mjs	37	serverInfoView		未定位
-server-info.mjs	38	s	backend/internal/contentfilter/analyze.go:57	已定位
-server-info.mjs	40	region	backend/internal/clientapp/app_public.go:181	已定位
-server-info.mjs	42	name	backend/internal/clientapp/app_public.go:176	已定位
-server-info.mjs	44	iconSvg		未定位
-server-info.mjs	46	regionSvg		未定位
-server-info.mjs	47	regionAuto		未定位
-server-info.test.mjs	1	assert		未定位
-server-info.test.mjs	2	test		未定位
-server-info.test.mjs	3	DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView		未定位
-server-info.test.mjs	5	默认名称就是「Open-Box」不带版本号		未定位
-server-info.test.mjs	9	发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引		未定位
-server-info.test.mjs	24	存之前去首尾空白，图标 SVG 原样，未给字段不带		未定位
+server-info.mjs	1	serverInfo 档案结构	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	3	name	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	4	icon	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	5	iconSvg	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	6	region	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	7	KEYS	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	8	SERVER_INFO_NAME_MAX	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	10	MAX_ICON_SVG	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	12	isString	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	13	text	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	15	validateServerInfo	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	16	!value || typeof value !== 'object' || Array.isArray(value)	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	17	!KEYS.includes(key)	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	18	'name' in value	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	21	'icon' in value	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	22	'iconSvg' in value	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	25	'region' in value	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	26	validateServerInfo:null	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	30	normalizeServerInfo	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	33	DEFAULT_SERVER_NAME	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	37	serverInfoView	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	38	s	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	40	region	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	42	name	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	44	iconSvg	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	46	regionSvg	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.mjs	47	regionAuto	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	1	assert	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	2	test	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	3	DEFAULT_SERVER_NAME, normalizeServerInfo, serverInfoView	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	5	默认名称就是「Open-Box」不带版本号	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	9	发给 App 的路由器标识：空名称换默认、地区自动判定、图标 SVG 先查索引	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
+server-info.test.mjs	24	存之前去首尾空白，图标 SVG 原样，未给字段不带	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	一致
 servers.mjs	1	profile.servers	backend/internal/shareservers；shareservers 测试	一致
 servers.mjs	5	入站 tag 规则	backend/internal/shareservers；shareservers 测试	一致
 servers.mjs	11	panelPort	backend/internal/shareservers；shareservers 测试	一致

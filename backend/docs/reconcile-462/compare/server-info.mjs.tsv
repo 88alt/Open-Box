@@ -1,0 +1,28 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+server-info.mjs	1	field	serverInfo 档案结构	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	3	default	name	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	4	default	icon	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	5	field	iconSvg	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	6	default	region	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	7	constant	KEYS	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	8	export	SERVER_INFO_NAME_MAX	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	10	constant	MAX_ICON_SVG	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	12	function	isString	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	13	function	text	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	15	export	validateServerInfo	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	16	branch	!value || typeof value !== 'object' || Array.isArray(value)	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	17	branch	!KEYS.includes(key)	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	18	branch	'name' in value	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	21	branch	'icon' in value	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	22	branch	'iconSvg' in value	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	25	branch	'region' in value	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	26	default	validateServerInfo:null	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	30	export	normalizeServerInfo	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	33	export	DEFAULT_SERVER_NAME	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	37	export	serverInfoView	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	38	default	s	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	40	default	region	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	42	default	name	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	44	branch	iconSvg	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	46	field	regionSvg	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
+server-info.mjs	47	field	regionAuto	一致	backend/internal/profile/clientapp_test.go；clientapp.go；app_public.go	名称/图标/SVG/地区视图与校验期望相同	clientapp 测试	行为测试	
