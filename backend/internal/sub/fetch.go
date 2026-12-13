@@ -19,11 +19,11 @@ import (
 
 const (
 	// MaxBodyBytes 是订阅内容的大小上限(路由器内存小;正常订阅远小于这个值)。
-	MaxBodyBytes = 16 << 20
+	MaxBodyBytes = 5 << 20
 	// DefaultUserAgent:多数机场按 UA 决定返回格式,v2rayN 会拿到分享链接 / base64。
 	DefaultUserAgent = "v2rayN/7.0"
 	// DefaultFetchTimeout 是单次拉取的总超时。
-	DefaultFetchTimeout = 30 * time.Second
+	DefaultFetchTimeout = 15 * time.Second
 )
 
 // FetchError 表示「订阅服务器那一头」的问题(连不上、超时、HTTP 非 2xx、内容过大),
@@ -43,7 +43,17 @@ func fetchErr(format string, a ...any) error { return &FetchError{Msg: fmt.Sprin
 func NewClient() *http.Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
-	return &http.Client{Timeout: DefaultFetchTimeout, Transport: tr}
+	return &http.Client{
+		Timeout:   DefaultFetchTimeout,
+		Transport: tr,
+		// 与上游 engine/subscription-fetch.mjs 一致:最多 3 次跳转。
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 3 {
+				return errors.New("重定向次数过多")
+			}
+			return nil
+		},
+	}
 }
 
 // Usage 是响应头 subscription-userinfo 里的用量;缺的字段为 nil(前端当 null)。

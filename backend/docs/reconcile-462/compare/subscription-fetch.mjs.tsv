@@ -8,9 +8,9 @@ subscription-fetch.mjs	18	constant	SUBSCRIPTION_USER_AGENTS[2]	差异（main 订
 subscription-fetch.mjs	19	constant	SUBSCRIPTION_USER_AGENTS[3]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
 subscription-fetch.mjs	20	constant	SUBSCRIPTION_USER_AGENTS[4]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
 subscription-fetch.mjs	21	constant	SUBSCRIPTION_USER_AGENTS[5]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	24	constant	SUBSCRIPTION_FETCH_TIMEOUT_MS	差异（30s vs 15s）	fetch.go:26 DefaultFetchTimeout	462 15000ms；main 30s	代码对照	代码对照	
-subscription-fetch.mjs	25	constant	MAX_SUBSCRIPTION_RESPONSE_BYTES	差异（16MiB vs 5MiB）	fetch.go:22 MaxBodyBytes	462 5MiB；main 16MiB	代码对照	代码对照	
-subscription-fetch.mjs	26	constant	MAX_SUBSCRIPTION_REDIRECTS	差异（Go 默认 10 次跳转）	fetch.go:46 http.Client	462 最多 3 次；main 用默认 10 次	代码对照	代码对照	
+subscription-fetch.mjs	24	constant	SUBSCRIPTION_FETCH_TIMEOUT_MS	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	
+subscription-fetch.mjs	25	constant	MAX_SUBSCRIPTION_RESPONSE_BYTES	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	
+subscription-fetch.mjs	26	constant	MAX_SUBSCRIPTION_REDIRECTS	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	
 subscription-fetch.mjs	30	function	normalizeUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
 subscription-fetch.mjs	32	branch	normalizeUrls 归一化	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
 subscription-fetch.mjs	36	function	subscriptionUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
