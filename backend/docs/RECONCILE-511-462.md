@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4568,30 +4568,30 @@
 | 4564 | `subscription-fetch.mjs:174` | default | renameOptions — resolved.renameOptions 缺省回退 {} |  |  | 未核对 |  |  |  |
 | 4565 | `subscription-fetch.mjs:175` | field | updatedAt — 写入 now |  |  | 未核对 |  |  |  |
 | 4566 | `subscription-fetch.mjs:176` | branch | ...(resolved.usage ? ... : {}) — 有 usage 时附加 { ...usage, at: now }，否则不带该字段 |  |  | 未核对 |  |  |  |
-| 4567 | `subscription-schedule.mjs:8` | export | normalizeAutoUpdate — export const (raw)：把定期更新计划归一化，关掉/不合法返回 null |  |  | 未核对 |  |  |  |
-| 4568 | `subscription-schedule.mjs:9` | branch | !raw // typeof raw !== 'object' // raw.enabled !== true — 非对象或 enabled 非 true → 返回 null |  |  | 未核对 |  |  |  |
-| 4569 | `subscription-schedule.mjs:10` | branch | raw.mode === 'hours' — 按小时模式分支：hours 取 1~23 整数 |  |  | 未核对 |  |  |  |
-| 4570 | `subscription-schedule.mjs:11` | default | hours — Math.round(Number(raw.hours)) // 6，clamp 到 1~23（缺省 6 小时） |  |  | 未核对 |  |  |  |
-| 4571 | `subscription-schedule.mjs:12` | branch | 返回 { enabled: true, mode: 'hours', hours } — 按小时计划输出 |  |  | 未核对 |  |  |  |
-| 4572 | `subscription-schedule.mjs:14` | default | days — Math.round(Number(raw.days)) // 1，clamp 到 1~30（缺省 1 天） |  |  | 未核对 |  |  |  |
-| 4573 | `subscription-schedule.mjs:15` | default | hour — Math.round(Number(raw.hour)) // 0，clamp 到 0~23（缺省 0 点） |  |  | 未核对 |  |  |  |
-| 4574 | `subscription-schedule.mjs:16` | branch | 返回 { enabled: true, days, hour } — 按天计划输出 |  |  | 未核对 |  |  |  |
-| 4575 | `subscription-schedule.mjs:20` | constant | DAY_MS — 24 * 3600 * 1000 |  |  | 未核对 |  |  |  |
-| 4576 | `subscription-schedule.mjs:21` | constant | HOUR_MS — 3600 * 1000 |  |  | 未核对 |  |  |  |
-| 4577 | `subscription-schedule.mjs:23` | function | toMs — const 箭头函数：undefined/null/'' → null；number 原样；其它 Date.parse(String(value))（坏值 NaN） |  |  | 未核对 |  |  |  |
-| 4578 | `subscription-schedule.mjs:28` | export | subscriptionDue — export const ({ plan, enabled, updatedAt, lastAt, lastDay, now, hour, today }) → { due, lastDay } |  |  | 未核对 |  |  |  |
-| 4579 | `subscription-schedule.mjs:30` | branch | enabled === false // !plan // plan.enabled !== true — 停用或无有效计划 → { due: false, lastDay } |  |  | 未核对 |  |  |  |
-| 4580 | `subscription-schedule.mjs:31` | constant | last — 上次拉取时间经 toMs(lastAt) 归一 |  |  | 未核对 |  |  |  |
-| 4581 | `subscription-schedule.mjs:32` | branch | plan.mode === 'hours' — 按小时计划：只看离上次够不够 |  |  | 未核对 |  |  |  |
-| 4582 | `subscription-schedule.mjs:33` | default | hours — Number(plan.hours) // 6，至少 1 小时 |  |  | 未核对 |  |  |  |
-| 4583 | `subscription-schedule.mjs:34` | branch | since — 有 lastAt 用 lastAt，否则回退 updatedAt（Number），都没有则 null |  |  | 未核对 |  |  |  |
-| 4584 | `subscription-schedule.mjs:35` | branch | due 计算 — now - since < hours*HOUR_MS - 60*1000 时不到点（留 1 分钟余量），否则 due |  |  | 未核对 |  |  |  |
-| 4585 | `subscription-schedule.mjs:37` | branch | plan.hour !== hour // lastDay === today — 小时不对或今天已看 → { due: false, lastDay } |  |  | 未核对 |  |  |  |
-| 4586 | `subscription-schedule.mjs:38` | default | days — Number(plan.days) // 1，至少 1 天 |  |  | 未核对 |  |  |  |
-| 4587 | `subscription-schedule.mjs:39` | branch | due 计算（按天） — last 为 null 或 now - last >= (days - 0.5) * DAY_MS；到点即把 lastDay 记成 today |  |  | 未核对 |  |  |  |
-| 4588 | `subscription-schedule.mjs:43` | export | subscriptionSettled — export const ({ plan, ok, lastAt, now, today })：拉完后记录 lastDay/lastAt |  |  | 未核对 |  |  |  |
-| 4589 | `subscription-schedule.mjs:44` | field | lastDay — 始终写 today |  |  | 未核对 |  |  |  |
-| 4590 | `subscription-schedule.mjs:45` | branch | ok // plan.mode === 'hours' — 成功或按小时模式（失败也记）写 now，否则保留 lastAt；按天失败不动 |  |  | 未核对 |  |  |  |
+| 4567 | `subscription-schedule.mjs:8` | export | normalizeAutoUpdate — export const (raw)：把定期更新计划归一化，关掉/不合法返回 null | backend/internal/subs/subs.go:682 validateAutoUpdate | 462 把计划裁剪成合法值；main 直接拒绝越界 | 实质差异（main 无归一化入口） | 代码对照 | 代码对照 |  |
+| 4568 | `subscription-schedule.mjs:9` | branch | !raw // typeof raw !== 'object' // raw.enabled !== true — 非对象或 enabled 非 true → 返回 null | subs.go:683-685 | nil 直接通过，未开由 NextDue 判 | 一致（null 允许） | schedule 测试 | 行为测试 |  |
+| 4569 | `subscription-schedule.mjs:10` | branch | raw.mode === 'hours' — 按小时模式分支：hours 取 1~23 整数 | subs.go:700-702；schedule.go:53-61 | 462 归一化成 {mode,hours}；main 保留原对象 | 实质差异（main 只校验不裁剪） | 代码对照 | 代码对照 |  |
+| 4570 | `subscription-schedule.mjs:11` | default | hours — Math.round(Number(raw.hours)) // 6，clamp 到 1~23（缺省 6 小时） | subs.go:700-702 | 462 缺省/越界也接受并裁剪；main 400 | 实质差异（main 必填 1~720） | 代码对照 | 代码对照 |  |
+| 4571 | `subscription-schedule.mjs:12` | branch | 返回 { enabled: true, mode: 'hours', hours } — 按小时计划输出 | subs.go:700-702 | main 原样存 autoUpdate | 实质差异 | 代码对照 | 代码对照 |  |
+| 4572 | `subscription-schedule.mjs:14` | default | days — Math.round(Number(raw.days)) // 1，clamp 到 1~30（缺省 1 天） | subs.go:703-705 | 462 裁剪；main 400 | 实质差异（main 必填 1~365） | 代码对照 | 代码对照 |  |
+| 4573 | `subscription-schedule.mjs:15` | default | hour — Math.round(Number(raw.hour)) // 0，clamp 到 0~23（缺省 0 点） | subs.go:706 | 462 裁剪；main 400 | 实质差异（main 必填） | 代码对照 | 代码对照 |  |
+| 4574 | `subscription-schedule.mjs:16` | branch | 返回 { enabled: true, days, hour } — 按天计划输出 | subs.go:703-706 | main 原样存 | 实质差异 | 代码对照 | 代码对照 |  |
+| 4575 | `subscription-schedule.mjs:20` | constant | DAY_MS — 24 * 3600 * 1000 | schedule.go:67-83 | 462 用 lastDay 防一天多拉；main 按目标日期算 | 差异（main 无 lastDay 状态） | 代码对照 | 代码对照 |  |
+| 4576 | `subscription-schedule.mjs:21` | constant | HOUR_MS — 3600 * 1000 | schedule.go:55-60 | 462 提前 1 分钟算到期；main 精确到点 | 差异（main 无 1 分钟余量） | 代码对照 | 代码对照 |  |
+| 4577 | `subscription-schedule.mjs:23` | function | toMs — const 箭头函数：undefined/null/'' → null；number 原样；其它 Date.parse(String(value))（坏值 NaN） | schedule.go:47-50 | 462 兼容 ISO/数字/null；main 只读 UpdatedAt | 差异（main 只认 UpdatedAt 毫秒） | 代码对照 | 代码对照 |  |
+| 4578 | `subscription-schedule.mjs:28` | export | subscriptionDue — export const ({ plan, enabled, updatedAt, lastAt, lastDay, now, hour, today }) → { due, lastDay } | schedule.go:43-83 | 签名/返回值不同，语义见下列 | 差异（重写为 NextDue） | schedule 测试 | 行为测试 |  |
+| 4579 | `subscription-schedule.mjs:30` | branch | enabled === false // !plan // plan.enabled !== true — 停用或无有效计划 → { due: false, lastDay } | schedule.go:44-51 | 未启用/无计划不更新 | 一致 | schedule 测试 | 行为测试 |  |
+| 4580 | `subscription-schedule.mjs:31` | constant | last — 上次拉取时间经 toMs(lastAt) 归一 | schedule.go:47-50 | 462 读 state.lastAt，回退 UpdatedAt；main 只用 UpdatedAt | 差异（main 不持久化 lastAt） | 代码对照 | 代码对照 |  |
+| 4581 | `subscription-schedule.mjs:32` | branch | plan.mode === 'hours' — 按小时计划：只看离上次够不够 | schedule.go:53 | 按小时模式 | 一致 | schedule 测试 | 行为测试 |  |
+| 4582 | `subscription-schedule.mjs:33` | default | hours — Number(plan.hours) // 6，至少 1 小时 | schedule.go:54-57 | 462 缺省 6；main 非法返回 ok=false | 差异（main 非法即不更新） | 代码对照 | 代码对照 |  |
+| 4583 | `subscription-schedule.mjs:34` | branch | since — 有 lastAt 用 lastAt，否则回退 updatedAt（Number），都没有则 null | schedule.go:47-50 | 462 优先 lastAt；main 只有 UpdatedAt | 差异（main 无 lastAt） | 代码对照 | 代码对照 |  |
+| 4584 | `subscription-schedule.mjs:35` | branch | due 计算 — now - since < hours*HOUR_MS - 60*1000 时不到点（留 1 分钟余量），否则 due | schedule.go:58-60 | 462 提前 1 分钟；main now>=due | 差异（main 精确到点） | 代码对照 | 代码对照 |  |
+| 4585 | `subscription-schedule.mjs:37` | branch | plan.hour !== hour // lastDay === today — 小时不对或今天已看 → { due: false, lastDay } | schedule.go:62-83 | 462 用 lastDay；main 算目标日期 | 差异（main 不记 lastDay） | 代码对照 | 代码对照 |  |
+| 4586 | `subscription-schedule.mjs:38` | default | days — Number(plan.days) // 1，至少 1 天 | schedule.go:64-67 | 462 缺省 1；main 非法 ok=false | 差异（main 非法即不更新） | 代码对照 | 代码对照 |  |
+| 4587 | `subscription-schedule.mjs:39` | branch | due 计算（按天） — last 为 null 或 now - last >= (days - 0.5) * DAY_MS；到点即把 lastDay 记成 today | schedule.go:75-82 | 462 now-last>=（days-0.5）天；main now>=目标时刻 | 差异（main 精确到点） | 代码对照 | 代码对照 |  |
+| 4588 | `subscription-schedule.mjs:43` | export | subscriptionSettled — export const ({ plan, ok, lastAt, now, today })：拉完后记录 lastDay/lastAt | schedule.go:150-195 | 462 拉完写 lastDay/lastAt；main 只清/记内存退避 | 差异（main 无落盘 state） | 代码对照 | 代码对照 |  |
+| 4589 | `subscription-schedule.mjs:44` | field | lastDay — 始终写 today | schedule.go:150-195 | main 不存 lastDay | 差异 | 代码对照 | 代码对照 |  |
+| 4590 | `subscription-schedule.mjs:45` | branch | ok // plan.mode === 'hours' — 成功或按小时模式（失败也记）写 now，否则保留 lastAt；按天失败不动 | schedule.go:163-186 | 462 按小时失败也记时间；main 10/30/60 分钟重试 | 差异（main 用退避重试） | 代码对照 | 代码对照 |  |
 | 4591 | `subscription-share-names.mjs:1` | import | YAML — import YAML from 'yaml' |  |  | 未核对 |  |  |  |
 | 4592 | `subscription-share-names.mjs:2` | import | decodeBase64 — import { decodeBase64 } from './codec.mjs' |  |  | 未核对 |  |  |  |
 | 4593 | `subscription-share-names.mjs:3` | import | parseShareLink — import { parseShareLink } from './sharelink.mjs' |  |  | 未核对 |  |  |  |

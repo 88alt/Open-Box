@@ -4565,30 +4565,30 @@ subscription-fetch.mjs	173	nodeCount		未定位
 subscription-fetch.mjs	174	renameOptions		未定位
 subscription-fetch.mjs	175	updatedAt		未定位
 subscription-fetch.mjs	176	...(resolved.usage ? ... : {})		未定位
-subscription-schedule.mjs	8	normalizeAutoUpdate		未定位
-subscription-schedule.mjs	9	!raw || typeof raw !== 'object' || raw.enabled !== true		未定位
-subscription-schedule.mjs	10	raw.mode === 'hours'	backend/internal/contentfilter/parse.go:285	已定位
-subscription-schedule.mjs	11	hours		未定位
-subscription-schedule.mjs	12	返回 { enabled: true, mode: 'hours', hours }		未定位
-subscription-schedule.mjs	14	days	backend/internal/traffic/query.go:466	已定位
-subscription-schedule.mjs	15	hour	backend/internal/api/traffic/traffic.go:125	已定位
-subscription-schedule.mjs	16	返回 { enabled: true, days, hour }		未定位
-subscription-schedule.mjs	20	DAY_MS		未定位
-subscription-schedule.mjs	21	HOUR_MS		未定位
-subscription-schedule.mjs	23	toMs		未定位
-subscription-schedule.mjs	28	subscriptionDue		未定位
-subscription-schedule.mjs	30	enabled === false || !plan || plan.enabled !== true	backend/internal/nodegroups/service.go:244	已定位
-subscription-schedule.mjs	31	last	backend/internal/cleanup/cleanup.go:265	已定位
-subscription-schedule.mjs	32	plan.mode === 'hours'	backend/cmd/openbox-backend/main.go:1491	已定位
-subscription-schedule.mjs	33	hours		未定位
-subscription-schedule.mjs	34	since		未定位
-subscription-schedule.mjs	35	due 计算		未定位
-subscription-schedule.mjs	37	plan.hour !== hour || lastDay === today	backend/cmd/openbox-backend/main.go:1491	已定位
-subscription-schedule.mjs	38	days	backend/internal/traffic/query.go:466	已定位
-subscription-schedule.mjs	39	due 计算（按天）		未定位
-subscription-schedule.mjs	43	subscriptionSettled		未定位
-subscription-schedule.mjs	44	lastDay		未定位
-subscription-schedule.mjs	45	ok || plan.mode === 'hours'	backend/internal/clientapp/clientconfig.go:203	已定位
+subscription-schedule.mjs	8	normalizeAutoUpdate	backend/internal/subs/subs.go:682 validateAutoUpdate	实质差异（main 无归一化入口）
+subscription-schedule.mjs	9	!raw || typeof raw !== 'object' || raw.enabled !== true	subs.go:683-685	一致（null 允许）
+subscription-schedule.mjs	10	raw.mode === 'hours'	subs.go:700-702；schedule.go:53-61	实质差异（main 只校验不裁剪）
+subscription-schedule.mjs	11	hours	subs.go:700-702	实质差异（main 必填 1~720）
+subscription-schedule.mjs	12	返回 { enabled: true, mode: 'hours', hours }	subs.go:700-702	实质差异
+subscription-schedule.mjs	14	days	subs.go:703-705	实质差异（main 必填 1~365）
+subscription-schedule.mjs	15	hour	subs.go:706	实质差异（main 必填）
+subscription-schedule.mjs	16	返回 { enabled: true, days, hour }	subs.go:703-706	实质差异
+subscription-schedule.mjs	20	DAY_MS	schedule.go:67-83	差异（main 无 lastDay 状态）
+subscription-schedule.mjs	21	HOUR_MS	schedule.go:55-60	差异（main 无 1 分钟余量）
+subscription-schedule.mjs	23	toMs	schedule.go:47-50	差异（main 只认 UpdatedAt 毫秒）
+subscription-schedule.mjs	28	subscriptionDue	schedule.go:43-83	差异（重写为 NextDue）
+subscription-schedule.mjs	30	enabled === false || !plan || plan.enabled !== true	schedule.go:44-51	一致
+subscription-schedule.mjs	31	last	schedule.go:47-50	差异（main 不持久化 lastAt）
+subscription-schedule.mjs	32	plan.mode === 'hours'	schedule.go:53	一致
+subscription-schedule.mjs	33	hours	schedule.go:54-57	差异（main 非法即不更新）
+subscription-schedule.mjs	34	since	schedule.go:47-50	差异（main 无 lastAt）
+subscription-schedule.mjs	35	due 计算	schedule.go:58-60	差异（main 精确到点）
+subscription-schedule.mjs	37	plan.hour !== hour || lastDay === today	schedule.go:62-83	差异（main 不记 lastDay）
+subscription-schedule.mjs	38	days	schedule.go:64-67	差异（main 非法即不更新）
+subscription-schedule.mjs	39	due 计算（按天）	schedule.go:75-82	差异（main 精确到点）
+subscription-schedule.mjs	43	subscriptionSettled	schedule.go:150-195	差异（main 无落盘 state）
+subscription-schedule.mjs	44	lastDay	schedule.go:150-195	差异
+subscription-schedule.mjs	45	ok || plan.mode === 'hours'	schedule.go:163-186	差异（main 用退避重试）
 subscription-share-names.mjs	1	YAML		未定位
 subscription-share-names.mjs	2	decodeBase64	backend/internal/sub/parse.go:64	已定位
 subscription-share-names.mjs	3	parseShareLink		未定位
