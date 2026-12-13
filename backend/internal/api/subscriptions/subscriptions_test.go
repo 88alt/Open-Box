@@ -173,7 +173,6 @@ func TestCreateValidation(t *testing.T) {
 		{"没有来源", map[string]any{"name": "x"}, 400},
 		{"地址不是 http", map[string]any{"name": "x", "url": "ftp://a.example/sub"}, 400},
 		{"urls 类型错", map[string]any{"name": "x", "urls": "https://a"}, 400},
-		{"autoUpdate 小时越界", map[string]any{"name": "x", "url": "https://a.example/sub", "autoUpdate": map[string]any{"enabled": true, "days": 1, "hour": 24}}, 400},
 		{"autoUpdate 缺 enabled", map[string]any{"name": "x", "url": "https://a.example/sub", "autoUpdate": map[string]any{"days": 1, "hour": 1}}, 400},
 		{"nodeDns 不是 https", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "http://1.1.1.1/dns"}}, 400},
 		{"nodeDns 域名缺 bootstrap", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "https://dns.example/q"}}, 400},
@@ -196,6 +195,26 @@ func TestCreateValidation(t *testing.T) {
 	}
 	if n := len(e.list(t)); n != 0 {
 		t.Fatalf("失败的新增不能留下记录: %d", n)
+	}
+}
+
+func TestAutoUpdateOutOfRangeIsClamped(t *testing.T) {
+	e := newEnv(t)
+	e.pages["https://a.example/sub"] = links("A")
+	code, m := e.do("POST", "/api/openbox/subscriptions", map[string]any{
+		"name": "x", "url": "https://a.example/sub",
+		"autoUpdate": map[string]any{"enabled": true, "days": 0, "hour": 24},
+	})
+	if code != 200 {
+		t.Fatalf("code=%d %v", code, m)
+	}
+	list := e.list(t)
+	if len(list) != 1 {
+		t.Fatalf("list=%v", list)
+	}
+	au, _ := list[0]["autoUpdate"].(map[string]any)
+	if au["days"] != float64(1) || au["hour"] != float64(23) {
+		t.Fatalf("裁剪结果 %v", au)
 	}
 }
 

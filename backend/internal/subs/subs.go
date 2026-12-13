@@ -771,30 +771,45 @@ func validateAutoUpdate(m map[string]any) error {
 	if m == nil {
 		return nil
 	}
+	normalizeAutoUpdate(m)
 	if _, ok := m["enabled"].(bool); !ok {
 		return bad("autoUpdate.enabled 必须是布尔值")
 	}
-	intIn := func(k string, lo, hi float64, required bool) error {
-		v, has := m[k]
-		if !has || v == nil {
-			if required {
-				return bad("autoUpdate.%s 不能为空", k)
-			}
-			return nil
-		}
-		f, ok := v.(float64)
-		if !ok || f != float64(int64(f)) || f < lo || f > hi {
-			return bad("autoUpdate.%s 必须是 %d 到 %d 的整数", k, int(lo), int(hi))
-		}
+	if mode, _ := m["mode"].(string); mode == "hours" {
 		return nil
 	}
+	return nil
+}
+
+// normalizeAutoUpdate 把越界/缺失的计划值裁剪成 462 的合法范围:
+// hours 缺省 6、1~23;days 缺省 1、1~30;hour 缺省 0、0~23。
+func normalizeAutoUpdate(m map[string]any) {
+	if on, ok := m["enabled"].(bool); ok && !on {
+		return
+	}
+	clamp := func(v any, lo, hi, def int) int {
+		f, ok := v.(float64)
+		if !ok {
+			return def
+		}
+		n := int(f + 0.5)
+		if n < lo {
+			return lo
+		}
+		if n > hi {
+			return hi
+		}
+		return n
+	}
 	if mode, _ := m["mode"].(string); mode == "hours" {
-		return intIn("hours", 1, 720, true)
+		m["hours"] = float64(clamp(m["hours"], 1, 23, 6))
+		delete(m, "days")
+		delete(m, "hour")
+		return
 	}
-	if err := intIn("days", 1, 365, true); err != nil {
-		return err
-	}
-	return intIn("hour", 0, 23, true)
+	m["days"] = float64(clamp(m["days"], 1, 30, 1))
+	m["hour"] = float64(clamp(m["hour"], 0, 23, 0))
+	delete(m, "mode")
 }
 
 // ValidateNodeDNS 校验一份订阅的节点 DNS({url, bootstrap}),给别的包(装配 Mihomo 配置)复用同一套规则。
