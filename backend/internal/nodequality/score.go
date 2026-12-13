@@ -146,26 +146,41 @@ func evaluate(sm summary, dl *download, nowMs, periodMs, freshMs int64, w scorew
 	}
 
 	if ev.State == "healthy" && ev.Latency != nil {
-		// v0.1.490 起口径固定:分母恒为总权重(三项之和 = 100),**缺测项按 0 分计入**,
-		// 不再像旧版那样跳过缺测项、把其余维度的权重归一化放大。
-		// 为什么这样改:旧口径下「只测到延时、没测带宽」的节点会因为分母变小而虚高,
-		// 反超真正实测过的节点,选路时把流量引到没验证过的节点上(上游 490 的 release notes
-		// 与面板文案都是这个说法,见 i18n 的 nodeScoreWeightsHelpIntro / bandwidthHealthFirst)。
-		// 只有一项权重为 0% 时该项才真正「不参与」——权重是 0 就不影响分母,与旧版一致。
+		// 口径按上游 v0.1.511 的说明(节点评分帮助 nodeScoreWeightsHelpIntro):
+		//   - 固定按总权重 100% 计算,不放大其余维度;
+		//   - 缺延时或缺抖动时,该项按 0 分计入;
+		//   - 下载带宽没测时,按「已测延时 / 抖动的综合表现 × 0.85」估算,而不是直接记 0
+		//     (没有任何已测项时仍按 0);
+		//   - 近期测速失败按 0 分严格计入,并在可用率低于 85% 时按 可用率/85 衰减。
 		total := w.Latency + w.Download + w.Jitter
 		var sv float64
-		add := func(v *float64, wt float64, k []knot) {
-			if wt <= 0 {
-				return // 权重 0%:该项被排除,不计入分母也不计分
-			}
-			if v != nil {
-				sv += wt * interp(*v, k)
-			}
-			// v 为 nil(缺测 / 测速失败):这一项按 0 分计入,分母仍然包含它
+		var latScore, jitScore float64
+		hasLat, hasJit := false, false
+		if w.Latency > 0 && ev.Latency != nil {
+			latScore, hasLat = interp(*ev.Latency, latencyKnots), true
+			sv += w.Latency * latScore
 		}
-		add(ev.Latency, w.Latency, latencyKnots)
-		add(ev.Download, w.Download, downloadKnots)
-		add(ev.Jitter, w.Jitter, jitterKnots)
+		if w.Jitter > 0 && ev.Jitter != nil {
+			jitScore, hasJit = interp(*ev.Jitter, jitterKnots), true
+			sv += w.Jitter * jitScore
+		}
+		if w.Download > 0 {
+			if ev.Download != nil {
+				sv += w.Download * interp(*ev.Download, downloadKnots)
+			} else {
+				// 「已测延时与抖动的综合表现」:按两者各自的权重加权;只有一项时就用那一项。
+				base := 0.0
+				switch {
+				case hasLat && hasJit:
+					base = (w.Latency*latScore + w.Jitter*jitScore) / (w.Latency + w.Jitter)
+				case hasLat:
+					base = latScore
+				case hasJit:
+					base = jitScore
+				}
+				sv += w.Download * 0.85 * base
+			}
+		}
 		// 上游 v0.1.511:窗口内的带宽测速失败次数按 2 倍几何阶梯**扣减下载单项分**
 		// (默认 30% 权重下依次扣 6 / 18 / 30 分,第 3 次起封顶),按带宽权重等比折算,
 		// **不倒扣延时与抖动**——所以这里是从 sv 里减掉「下载那一项已有的分」,
@@ -185,6 +200,11 @@ func evaluate(sm summary, dl *download, nowMs, periodMs, freshMs int64, w scorew
 		}
 		if total > 0 {
 			sc := int(math.Floor(sv/total + 0.5))
+			// 上游还有一条可用率惩罚:窗口内至少 3 次检测、失败至少 2 次、可用率低于 85% 时,
+			// 分数按 可用率/85 等比下调。
+			if ev.Checks >= 3 && sm.Failure >= 2 && ev.Availability != nil && *ev.Availability < 85 {
+				sc = int(math.Floor(float64(sc)*(*ev.Availability/85) + 0.5))
+			}
 			if sc < 0 {
 				sc = 0
 			}
