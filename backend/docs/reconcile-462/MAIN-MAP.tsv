@@ -3491,30 +3491,30 @@ flip.mjs	112	非直连即 ON	core/internal/routing/flip.go:134-160	一致
 flip.mjs	117	flipBypassCandidates	core/internal/routing/flip.go:134-160	一致
 flip.mjs	120	geoip 过滤	core/internal/routing/flip.go:134-160	一致
 flip.mjs	122	flipBypassCandidates 返回	core/internal/routing/flip.go:134-160	一致
-flip.test.mjs	1	assert		未定位
-flip.test.mjs	2	test		未定位
-flip.test.mjs	3	buildConfig	backend/internal/probe/probe.go:224	已定位
-flip.test.mjs	4	createNode		未定位
-flip.test.mjs	5	routing-model.mjs		未定位
-flip.test.mjs	6	flip.mjs 导出		未定位
-flip.test.mjs	8	nodes	backend/internal/backup/backup.go:179	已定位
-flip.test.mjs	9	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-flip.test.mjs	10	routing		未定位
-flip.test.mjs	18	profileOf		未定位
-flip.test.mjs	25	build	backend/internal/singbox/rulelists.go:303	已定位
-flip.test.mjs	26	conf		未定位
-flip.test.mjs	27	G		未定位
-flip.test.mjs	28	CN		未定位
-flip.test.mjs	29	IP	backend/internal/egresscountry/egresscountry.go:143	已定位
-flip.test.mjs	31	开关 tag 生成与映射		未定位
-flip.test.mjs	45	热切换是唯一结构		未定位
-flip.test.mjs	56	热切换 + FakeIP 规则顺序		未定位
-flip.test.mjs	85	生成配置与此刻选择无关		未定位
-flip.test.mjs	93	热切换 DNS 规则成对		未定位
-flip.test.mjs	126	热切换路由规则		未定位
-flip.test.mjs	161	入口旁路动态集		未定位
-flip.test.mjs	175	flattenFlipRule 行为	backend/internal/routedecide/decide.go:272	已定位
-flip.test.mjs	190	档案不含切换重启键		未定位
+flip.test.mjs	1	assert	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	2	test	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	3	buildConfig	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	4	createNode	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	5	routing-model.mjs	Node flatten 路径未移植	未核对
+flip.test.mjs	6	flip.mjs 导出	Node flatten 路径未移植	未核对
+flip.test.mjs	8	nodes	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	9	groups	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	10	routing	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	18	profileOf	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	25	build	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	26	conf	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	27	G	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	28	CN	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	29	IP	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	31	开关 tag 生成与映射	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	45	热切换是唯一结构	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	56	热切换 + FakeIP 规则顺序	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	85	生成配置与此刻选择无关	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	93	热切换 DNS 规则成对	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	126	热切换路由规则	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	161	入口旁路动态集	core/internal/routing/flip_test.go；config golden	一致
+flip.test.mjs	175	flattenFlipRule 行为	Node flatten 路径未移植	未核对
+flip.test.mjs	190	档案不含切换重启键	core/internal/routing/flip_test.go；config golden	一致
 groups.mjs	1	FALLBACK_TAG		未定位
 groups.mjs	6	UNKNOWN_REGION_GROUP		未定位
 groups.mjs	8	groupNodesByRegion		未定位

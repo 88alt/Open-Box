@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3494,30 +3494,30 @@
 | 3490 | `flip.mjs:117` | export | flipBypassCandidates — 所有站点集引用的 geoip-* 集合，去重保序 | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
 | 3491 | `flip.mjs:120` | branch | geoip 过滤 — /^geoip-/ 的 ruleset 加入 Set | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
 | 3492 | `flip.mjs:122` | function | flipBypassCandidates 返回 — 返回候选数组 | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
-| 3493 | `flip.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3494 | `flip.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3495 | `flip.test.mjs:3` | import | buildConfig — 从 ./config.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3496 | `flip.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3497 | `flip.test.mjs:5` | import | routing-model.mjs — noDomainGuard、normalizeRouting、splitNoDomainGuard |  |  | 未核对 |  |  |  |
-| 3498 | `flip.test.mjs:6` | import | flip.mjs 导出 — FLIP_FALLBACK_TAG、andRule、flattenFlipRule、flipBypassCandidates、flipFlagMap、flipFlagStates、flipFlagTag、isFlipTag |  |  | 未核对 |  |  |  |
-| 3499 | `flip.test.mjs:8` | constant | nodes — 单个 shadowsocks 测试节点 |  |  | 未核对 |  |  |  |
-| 3500 | `flip.test.mjs:9` | constant | groups — 香港-自动 urltest 组 |  |  | 未核对 |  |  |  |
-| 3501 | `flip.test.mjs:10` | constant | routing — 三个站点集：Google/国内/纯IP，fallbackDefault direct |  |  | 未核对 |  |  |  |
-| 3502 | `flip.test.mjs:18` | function | profileOf — 构造测试档案 |  |  | 未核对 |  |  |  |
-| 3503 | `flip.test.mjs:25` | function | build — 调用 buildConfig，rulesetDir 固定 /opt/open-box/data/rulesets |  |  | 未核对 |  |  |  |
-| 3504 | `flip.test.mjs:26` | constant | conf — normalizeRouting(routing) |  |  | 未核对 |  |  |  |
-| 3505 | `flip.test.mjs:27` | constant | G — Google 的开关 tag |  |  | 未核对 |  |  |  |
-| 3506 | `flip.test.mjs:28` | constant | CN — 国内的开关 tag |  |  | 未核对 |  |  |  |
-| 3507 | `flip.test.mjs:29` | constant | IP — 纯IP 的开关 tag |  |  | 未核对 |  |  |  |
-| 3508 | `flip.test.mjs:31` | test | 开关 tag 生成与映射 — 按 id 取值、改名调序不变、兜底固定、flipFlagStates 与 bypass 候选 |  |  | 未核对 |  |  |  |
-| 3509 | `flip.test.mjs:45` | test | 热切换是唯一结构 — 裸档案/带老开关键/FakeIP 档案都生成成对规则与兜底开关规则集，final 指直连 |  |  | 未核对 |  |  |  |
-| 3510 | `flip.test.mjs:56` | test | 热切换 + FakeIP 规则顺序 — 占位规则与 AAAA 回空挂开关、排在真实解析器前，dns/route/inbounds 与选择无关 |  |  | 未核对 |  |  |  |
-| 3511 | `flip.test.mjs:85` | test | 生成配置与此刻选择无关 — 不同 selections 下 dns/route/inbounds 逐字节相同 |  |  | 未核对 |  |  |  |
-| 3512 | `flip.test.mjs:93` | test | 热切换 DNS 规则成对 — 每个域名站点集两支都写、代理侧只有一组解析器、兜底成对、final 直连 |  |  | 未核对 |  |  |  |
-| 3513 | `flip.test.mjs:126` | test | 热切换路由规则 — 站点集出口前插挂开关的拒绝、兜底两条挂兜底开关、终端分流按出口处理、开关规则集路径 |  |  | 未核对 |  |  |  |
-| 3514 | `flip.test.mjs:161` | test | 入口旁路动态集 — 有 nft 重定向时每个 geoip 一份 binary 动态集；纯 tun 无 obflip-byp- |  |  | 未核对 |  |  |  |
-| 3515 | `flip.test.mjs:175` | test | flattenFlipRule 行为 — OFF 跳过、ON 展平、兜底单条按开关、不含开关规则原样 |  |  | 未核对 |  |  |  |
-| 3516 | `flip.test.mjs:190` | test | 档案不含切换重启键 — DEFAULT_PROFILE 无 restartOnFlip；老键读取即删并回写；配置仍生成热切换结构 |  |  | 未核对 |  |  |  |
+| 3493 | `flip.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3494 | `flip.test.mjs:2` | import | test — node:test | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3495 | `flip.test.mjs:3` | import | buildConfig — 从 ./config.mjs 导入 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3496 | `flip.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3497 | `flip.test.mjs:5` | import | routing-model.mjs — noDomainGuard、normalizeRouting、splitNoDomainGuard | Node flatten 路径未移植 | 规则页展平行为待核 | 未核对 | 读代码 | 读代码 |  |
+| 3498 | `flip.test.mjs:6` | import | flip.mjs 导出 — FLIP_FALLBACK_TAG、andRule、flattenFlipRule、flipBypassCandidates、flipFlagMap、flipFlagStates、flipFlagTag、isFlipTag | Node flatten 路径未移植 | 规则页展平行为待核 | 未核对 | 读代码 | 读代码 |  |
+| 3499 | `flip.test.mjs:8` | constant | nodes — 单个 shadowsocks 测试节点 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3500 | `flip.test.mjs:9` | constant | groups — 香港-自动 urltest 组 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3501 | `flip.test.mjs:10` | constant | routing — 三个站点集：Google/国内/纯IP，fallbackDefault direct | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3502 | `flip.test.mjs:18` | function | profileOf — 构造测试档案 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3503 | `flip.test.mjs:25` | function | build — 调用 buildConfig，rulesetDir 固定 /opt/open-box/data/rulesets | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3504 | `flip.test.mjs:26` | constant | conf — normalizeRouting(routing) | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3505 | `flip.test.mjs:27` | constant | G — Google 的开关 tag | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3506 | `flip.test.mjs:28` | constant | CN — 国内的开关 tag | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3507 | `flip.test.mjs:29` | constant | IP — 纯IP 的开关 tag | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3508 | `flip.test.mjs:31` | test | 开关 tag 生成与映射 — 按 id 取值、改名调序不变、兜底固定、flipFlagStates 与 bypass 候选 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3509 | `flip.test.mjs:45` | test | 热切换是唯一结构 — 裸档案/带老开关键/FakeIP 档案都生成成对规则与兜底开关规则集，final 指直连 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3510 | `flip.test.mjs:56` | test | 热切换 + FakeIP 规则顺序 — 占位规则与 AAAA 回空挂开关、排在真实解析器前，dns/route/inbounds 与选择无关 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3511 | `flip.test.mjs:85` | test | 生成配置与此刻选择无关 — 不同 selections 下 dns/route/inbounds 逐字节相同 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3512 | `flip.test.mjs:93` | test | 热切换 DNS 规则成对 — 每个域名站点集两支都写、代理侧只有一组解析器、兜底成对、final 直连 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3513 | `flip.test.mjs:126` | test | 热切换路由规则 — 站点集出口前插挂开关的拒绝、兜底两条挂兜底开关、终端分流按出口处理、开关规则集路径 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3514 | `flip.test.mjs:161` | test | 入口旁路动态集 — 有 nft 重定向时每个 geoip 一份 binary 动态集；纯 tun 无 obflip-byp- | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
+| 3515 | `flip.test.mjs:175` | test | flattenFlipRule 行为 — OFF 跳过、ON 展平、兜底单条按开关、不含开关规则原样 | Node flatten 路径未移植 | 规则页展平行为待核 | 未核对 | 读代码 | 读代码 |  |
+| 3516 | `flip.test.mjs:190` | test | 档案不含切换重启键 — DEFAULT_PROFILE 无 restartOnFlip；老键读取即删并回写；配置仍生成热切换结构 | core/internal/routing/flip_test.go；config golden | tag/结构/顺序期望相同 | 一致 | flip/config 测试 | 行为测试 |  |
 | 3517 | `groups.mjs:1` | import | FALLBACK_TAG — 从 ./routing-model.mjs 导入兜底站点集 tag 常量 |  |  | 未核对 |  |  |  |
 | 3518 | `groups.mjs:6` | constant | UNKNOWN_REGION_GROUP — 模块级常量，值为「其他地区」，避开兜底站点集出站 tag「其他」 |  |  | 未核对 |  |  |  |
 | 3519 | `groups.mjs:8` | export | groupNodesByRegion — 导出函数 groupNodesByRegion(nodes, options = {})，按地区首段聚合节点成组，返回 { groups } |  |  | 未核对 |  |  |  |
