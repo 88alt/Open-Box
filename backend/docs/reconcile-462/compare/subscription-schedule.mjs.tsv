@@ -11,11 +11,11 @@ subscription-schedule.mjs	20	const	DAY_MS	差异（main 无 lastDay 状态）	sc
 subscription-schedule.mjs	21	const	HOUR_MS	差异（main 无 1 分钟余量）	schedule.go:55-60	462 提前 1 分钟算到期；main 精确到点	代码对照	代码对照	
 subscription-schedule.mjs	23	helper	toMs	差异（main 只认 UpdatedAt 毫秒）	schedule.go:47-50	462 兼容 ISO/数字/null；main 只读 UpdatedAt	代码对照	代码对照	
 subscription-schedule.mjs	28	export	subscriptionDue	差异（重写为 NextDue）	schedule.go:43-83	签名/返回值不同，语义见下列	schedule 测试	行为测试	
-subscription-schedule.mjs	30	guard	停用或无计划 → due=false	一致	schedule.go:44-51	未启用/无计划不更新	schedule 测试	行为测试	
-subscription-schedule.mjs	31	field	lastAt 归一	差异（main 不持久化 lastAt）	schedule.go:47-50	462 读 state.lastAt，回退 UpdatedAt；main 只用 UpdatedAt	代码对照	代码对照	
+subscription-schedule.mjs	30	guard	停用或无计划 → due=false	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
+subscription-schedule.mjs	31	field	lastAt 归一	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
 subscription-schedule.mjs	32	branch	mode=hours	一致	schedule.go:53	按小时模式	schedule 测试	行为测试	
 subscription-schedule.mjs	33	field	hours 至少 1	差异（main 非法即不更新）	schedule.go:54-57	462 缺省 6；main 非法返回 ok=false	代码对照	代码对照	
-subscription-schedule.mjs	34	field	since 回退 updatedAt	差异（main 无 lastAt）	schedule.go:47-50	462 优先 lastAt；main 只有 UpdatedAt	代码对照	代码对照	
+subscription-schedule.mjs	34	field	since 回退 updatedAt	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
 subscription-schedule.mjs	35	calc	按小时 due（留 1 分钟）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	37	guard	小时不对或今天已看 → false	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	38	field	days 至少 1	差异（main 非法即不更新）	schedule.go:64-67	462 缺省 1；main 非法 ok=false	代码对照	代码对照	
