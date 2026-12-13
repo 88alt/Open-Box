@@ -1,0 +1,40 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns-upstream.mjs	10	constant	IPV4_RE	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	11	constant	IPV6_RE	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	13	export	DNS_PROTOCOLS	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	14	export	DEFAULT_DNS_PORT	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	15	export	DEFAULT_DIRECT_UPSTREAM	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	16	export	DEFAULT_PROXY_UPSTREAM	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	19	export	MAX_DNS_EXTRAS	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	26	export	WAN_UPSTREAM	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	27	export	isWanUpstream	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	32	export	DNS_REGIONS	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	33	export	dnsRegionOf	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	36	export	wanFallbackUpstream	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	39	export	regionDnsDefaults	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	40	branch	regionDnsDefaults intl	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	41	default	regionDnsDefaults cn	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	43	export	regionDnsError	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	44	branch	无 dns 或 intl	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	45	default	proxyExtras	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	46	branch	代理侧用 wan	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	47	default	regionDnsError	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	50	export	isDnsProtocol	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	51	export	isValidDnsPort	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	52	export	dnsPortOr	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	53	export	dnsProtocolOr	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	55	export	isValidDnsUpstream	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	56	branch	isValidDnsUpstream 类型	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	58	branch	isValidDnsUpstream 空	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	59	branch	IPv4	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	60	branch	无冒号	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	61	branch	IPv6 校验	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	66	export	normalizeDnsUpstream	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	67	branch	normalizeDnsUpstream 类型	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	69	branch	带协议头	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	70	branch	URL 解析失败	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	72	command	host.replace	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	73	default	normalizeDnsUpstream 返回	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	77	export	dnsServerEntry	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	81	branch	server_port	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	
+dns-upstream.mjs	82	branch	detour	一致	core/internal/routing/dnsupstream.go	裸 IP / wan / 地区默认 / 端口协议归一一致	462 全文 + main 对应实现	读代码	

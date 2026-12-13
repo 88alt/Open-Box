@@ -10,7 +10,7 @@
 - 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
 - 脚本行尾：仓库无跟踪 CRLF，已补显式 LF 规则与打包/CI 门禁；路由器 `/root/install.sh` 的 `
 ` 来源未确认。README 的 liandu raw/mirror 均 0 CR、与 HEAD 仅差仓库名 4 字节。
-- 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 3,666/8,832（511 静态 3,474/3,474，462 语义 192/5,358）；旧“0 未核对”统计作废。
+- 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 3,721/8,832（511 静态 3,474/3,474，462 语义 247/5,358）；旧“0 未核对”统计作废。
 
 ### R-18 返回体补齐（2026-12-13）
 

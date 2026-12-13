@@ -1,0 +1,4 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+ruleset-tags.mjs	3	constant	SAFE_TAG	一致	core/internal/routing/rulesets.go	规则集名合法性与 geosite/geoip 前缀一致	462 全文 + main 对应实现	读代码	
+ruleset-tags.mjs	4	export	isSafeRulesetTag	一致	core/internal/routing/rulesets.go	规则集名合法性与 geosite/geoip 前缀一致	462 全文 + main 对应实现	读代码	
+ruleset-tags.mjs	5	export	rulesetKind	一致	core/internal/routing/rulesets.go	规则集名合法性与 geosite/geoip 前缀一致	462 全文 + main 对应实现	读代码	

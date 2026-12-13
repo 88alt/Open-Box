@@ -1,0 +1,14 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+tun-options.mjs	11	export	TUN_INTERFACE_NAME	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	12	export	TUN_STACKS	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	13	export	TUN_MTU_MIN	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	14	export	TUN_MTU_MAX	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	15	export	TUN_MSS_MIN	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	16	export	TUN_MSS_MAX	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	18	function	tun	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	20	export	isTunStack	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	21	export	isTunMtu	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	22	export	isTunMss	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	24	default	tunStack	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	25	default	tunMtu	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	
+tun-options.mjs	26	default	tunTcpMss	一致	core/internal/config/tunoptions.go	TUN 名称/栈/MTU/MSS 边界与默认值一致	462 全文 + main 对应实现	读代码	

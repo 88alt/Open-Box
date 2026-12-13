@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-`config.mjs` 148 条、`node-dns.mjs` 44 条已完成 main/511 对照；其余条目状态仍为未核对。
+已完成对账：`config.mjs` 148、`node-dns.mjs` 44、`ruleset-tags.mjs` 3、`tun-options.mjs` 13、`dns-upstream.mjs` 39；其余未核对。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -539,45 +539,45 @@
 | 535 | `dns-rewrite.mjs:191` | branch | 已出现 — 跳过 |  |  | 未核对 |  |  |  |
 | 536 | `dns-rewrite.mjs:193` | branch | 用户已建同源规则 — 默认项让位,避免重复源 |  |  | 未核对 |  |  |  |
 | 537 | `dns-rewrite.mjs:196` | default | restoreDefaultRules 返回 — 返回新规则列表 |  |  | 未核对 |  |  |  |
-| 538 | `dns-upstream.mjs:10` | constant | IPV4_RE — IPv4 严格正则(0-255 每段) |  |  | 未核对 |  |  |  |
-| 539 | `dns-upstream.mjs:11` | constant | IPV6_RE — IPv6 粗略正则 /^[0-9a-f:]+$/i |  |  | 未核对 |  |  |  |
-| 540 | `dns-upstream.mjs:13` | export | DNS_PROTOCOLS — 导出 ['udp','tcp']:只支持两种协议(DoT/DoH/DoQ 不做) |  |  | 未核对 |  |  |  |
-| 541 | `dns-upstream.mjs:14` | export | DEFAULT_DNS_PORT — 导出常量 53 |  |  | 未核对 |  |  |  |
-| 542 | `dns-upstream.mjs:15` | export | DEFAULT_DIRECT_UPSTREAM — 导出 '223.5.5.5':国内默认直连上游 |  |  | 未核对 |  |  |  |
-| 543 | `dns-upstream.mjs:16` | export | DEFAULT_PROXY_UPSTREAM — 导出 '1.1.1.1':默认代理侧上游 |  |  | 未核对 |  |  |  |
-| 544 | `dns-upstream.mjs:19` | export | MAX_DNS_EXTRAS — 导出常量 3:每侧备用上游上限(每个多一轮 evaluate + respond) |  |  | 未核对 |  |  |  |
-| 545 | `dns-upstream.mjs:26` | export | WAN_UPSTREAM — 导出 'wan':「上游 DNS」记号(不显示给用户) |  |  | 未核对 |  |  |  |
-| 546 | `dns-upstream.mjs:27` | export | isWanUpstream — 导出函数:值 === 'wan' |  |  | 未核对 |  |  |  |
-| 547 | `dns-upstream.mjs:32` | export | DNS_REGIONS — 导出 ['cn','intl']:路由器所在地区 |  |  | 未核对 |  |  |  |
-| 548 | `dns-upstream.mjs:33` | export | dnsRegionOf — 导出函数:dns.region === 'intl' 返回 intl,否则默认 'cn' |  |  | 未核对 |  |  |  |
-| 549 | `dns-upstream.mjs:36` | export | wanFallbackUpstream — 导出函数:读不到系统上游时 intl→1.1.1.1,cn→223.5.5.5 |  |  | 未核对 |  |  |  |
-| 550 | `dns-upstream.mjs:39` | export | regionDnsDefaults — 导出函数:按地区给整套 DNS 默认(direct/proxy 上游、协议、端口、备用) |  |  | 未核对 |  |  |  |
-| 551 | `dns-upstream.mjs:40` | branch | regionDnsDefaults intl — intl:两侧都用 wan,udp,53,无备用 |  |  | 未核对 |  |  |  |
-| 552 | `dns-upstream.mjs:41` | default | regionDnsDefaults cn — cn:直连 wan/udp,代理 1.1.1.1/tcp |  |  | 未核对 |  |  |  |
-| 553 | `dns-upstream.mjs:43` | export | regionDnsError — 导出函数:中国大陆时代理侧用上游 DNS 返回错误说明,否则 null |  |  | 未核对 |  |  |  |
-| 554 | `dns-upstream.mjs:44` | branch | 无 dns 或 intl — 返回 null |  |  | 未核对 |  |  |  |
-| 555 | `dns-upstream.mjs:45` | default | proxyExtras — 非数组按空数组 |  |  | 未核对 |  |  |  |
-| 556 | `dns-upstream.mjs:46` | branch | 代理侧用 wan — proxy 或任一备用 server 是 wan → 返回污染错误文案 |  |  | 未核对 |  |  |  |
-| 557 | `dns-upstream.mjs:47` | default | regionDnsError — 通过时返回 null |  |  | 未核对 |  |  |  |
-| 558 | `dns-upstream.mjs:50` | export | isDnsProtocol — 导出函数:是否 udp / tcp |  |  | 未核对 |  |  |  |
-| 559 | `dns-upstream.mjs:51` | export | isValidDnsPort — 导出函数:1..65535 整数 |  |  | 未核对 |  |  |  |
-| 560 | `dns-upstream.mjs:52` | export | dnsPortOr — 导出函数:端口合法才用,否则缺省 53 |  |  | 未核对 |  |  |  |
-| 561 | `dns-upstream.mjs:53` | export | dnsProtocolOr — 导出函数:协议合法才用,否则用传入 fallback |  |  | 未核对 |  |  |  |
-| 562 | `dns-upstream.mjs:55` | export | isValidDnsUpstream — 导出函数:只认裸 IPv4 / IPv6(排除 0.0.0.0 / ::) |  |  | 未核对 |  |  |  |
-| 563 | `dns-upstream.mjs:56` | branch | isValidDnsUpstream 类型 — 非字符串返回 false |  |  | 未核对 |  |  |  |
-| 564 | `dns-upstream.mjs:58` | branch | isValidDnsUpstream 空 — 空串返回 false |  |  | 未核对 |  |  |  |
-| 565 | `dns-upstream.mjs:59` | branch | IPv4 — 匹配 IPv4 且不是 0.0.0.0 |  |  | 未核对 |  |  |  |
-| 566 | `dns-upstream.mjs:60` | branch | 无冒号 — 不是 IPv4 又没有冒号 → false |  |  | 未核对 |  |  |  |
-| 567 | `dns-upstream.mjs:61` | branch | IPv6 校验 — 字符集 + 非 :: + '::' 最多一处 + 段数 ≤ 8 |  |  | 未核对 |  |  |  |
-| 568 | `dns-upstream.mjs:66` | export | normalizeDnsUpstream — 导出函数:DoH 链接 / [IPv6] / 裸地址 → 裸 IP;折不出返回空串 |  |  | 未核对 |  |  |  |
-| 569 | `dns-upstream.mjs:67` | branch | normalizeDnsUpstream 类型 — 非字符串返回空串 |  |  | 未核对 |  |  |  |
-| 570 | `dns-upstream.mjs:69` | branch | 带协议头 — 匹配 scheme:// 时用 URL().hostname |  |  | 未核对 |  |  |  |
-| 571 | `dns-upstream.mjs:70` | branch | URL 解析失败 — catch 返回空串 |  |  | 未核对 |  |  |  |
-| 572 | `dns-upstream.mjs:72` | command | host.replace — 去掉方括号 |  |  | 未核对 |  |  |  |
-| 573 | `dns-upstream.mjs:73` | default | normalizeDnsUpstream 返回 — 合法返回裸地址,否则空串 |  |  | 未核对 |  |  |  |
-| 574 | `dns-upstream.mjs:77` | export | dnsServerEntry — 导出函数:{protocol,server,port} → sing-box DNS server 对象 |  |  | 未核对 |  |  |  |
-| 575 | `dns-upstream.mjs:81` | branch | server_port — 端口合法且不是 53 才写 server_port |  |  | 未核对 |  |  |  |
-| 576 | `dns-upstream.mjs:82` | branch | detour — 有 detour 才写 |  |  | 未核对 |  |  |  |
+| 538 | `dns-upstream.mjs:10` | constant | IPV4_RE — IPv4 严格正则(0-255 每段) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 539 | `dns-upstream.mjs:11` | constant | IPV6_RE — IPv6 粗略正则 /^[0-9a-f:]+$/i | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 540 | `dns-upstream.mjs:13` | export | DNS_PROTOCOLS — 导出 ['udp','tcp']:只支持两种协议(DoT/DoH/DoQ 不做) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 541 | `dns-upstream.mjs:14` | export | DEFAULT_DNS_PORT — 导出常量 53 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 542 | `dns-upstream.mjs:15` | export | DEFAULT_DIRECT_UPSTREAM — 导出 '223.5.5.5':国内默认直连上游 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 543 | `dns-upstream.mjs:16` | export | DEFAULT_PROXY_UPSTREAM — 导出 '1.1.1.1':默认代理侧上游 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 544 | `dns-upstream.mjs:19` | export | MAX_DNS_EXTRAS — 导出常量 3:每侧备用上游上限(每个多一轮 evaluate + respond) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 545 | `dns-upstream.mjs:26` | export | WAN_UPSTREAM — 导出 'wan':「上游 DNS」记号(不显示给用户) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 546 | `dns-upstream.mjs:27` | export | isWanUpstream — 导出函数:值 === 'wan' | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 547 | `dns-upstream.mjs:32` | export | DNS_REGIONS — 导出 ['cn','intl']:路由器所在地区 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 548 | `dns-upstream.mjs:33` | export | dnsRegionOf — 导出函数:dns.region === 'intl' 返回 intl,否则默认 'cn' | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 549 | `dns-upstream.mjs:36` | export | wanFallbackUpstream — 导出函数:读不到系统上游时 intl→1.1.1.1,cn→223.5.5.5 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 550 | `dns-upstream.mjs:39` | export | regionDnsDefaults — 导出函数:按地区给整套 DNS 默认(direct/proxy 上游、协议、端口、备用) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 551 | `dns-upstream.mjs:40` | branch | regionDnsDefaults intl — intl:两侧都用 wan,udp,53,无备用 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 552 | `dns-upstream.mjs:41` | default | regionDnsDefaults cn — cn:直连 wan/udp,代理 1.1.1.1/tcp | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 553 | `dns-upstream.mjs:43` | export | regionDnsError — 导出函数:中国大陆时代理侧用上游 DNS 返回错误说明,否则 null | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 554 | `dns-upstream.mjs:44` | branch | 无 dns 或 intl — 返回 null | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 555 | `dns-upstream.mjs:45` | default | proxyExtras — 非数组按空数组 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 556 | `dns-upstream.mjs:46` | branch | 代理侧用 wan — proxy 或任一备用 server 是 wan → 返回污染错误文案 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 557 | `dns-upstream.mjs:47` | default | regionDnsError — 通过时返回 null | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 558 | `dns-upstream.mjs:50` | export | isDnsProtocol — 导出函数:是否 udp / tcp | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 559 | `dns-upstream.mjs:51` | export | isValidDnsPort — 导出函数:1..65535 整数 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 560 | `dns-upstream.mjs:52` | export | dnsPortOr — 导出函数:端口合法才用,否则缺省 53 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 561 | `dns-upstream.mjs:53` | export | dnsProtocolOr — 导出函数:协议合法才用,否则用传入 fallback | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 562 | `dns-upstream.mjs:55` | export | isValidDnsUpstream — 导出函数:只认裸 IPv4 / IPv6(排除 0.0.0.0 / ::) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 563 | `dns-upstream.mjs:56` | branch | isValidDnsUpstream 类型 — 非字符串返回 false | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 564 | `dns-upstream.mjs:58` | branch | isValidDnsUpstream 空 — 空串返回 false | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 565 | `dns-upstream.mjs:59` | branch | IPv4 — 匹配 IPv4 且不是 0.0.0.0 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 566 | `dns-upstream.mjs:60` | branch | 无冒号 — 不是 IPv4 又没有冒号 → false | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 567 | `dns-upstream.mjs:61` | branch | IPv6 校验 — 字符集 + 非 :: + '::' 最多一处 + 段数 ≤ 8 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 568 | `dns-upstream.mjs:66` | export | normalizeDnsUpstream — 导出函数:DoH 链接 / [IPv6] / 裸地址 → 裸 IP;折不出返回空串 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 569 | `dns-upstream.mjs:67` | branch | normalizeDnsUpstream 类型 — 非字符串返回空串 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 570 | `dns-upstream.mjs:69` | branch | 带协议头 — 匹配 scheme:// 时用 URL().hostname | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 571 | `dns-upstream.mjs:70` | branch | URL 解析失败 — catch 返回空串 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 572 | `dns-upstream.mjs:72` | command | host.replace — 去掉方括号 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 573 | `dns-upstream.mjs:73` | default | normalizeDnsUpstream 返回 — 合法返回裸地址,否则空串 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 574 | `dns-upstream.mjs:77` | export | dnsServerEntry — 导出函数:{protocol,server,port} → sing-box DNS server 对象 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 575 | `dns-upstream.mjs:81` | branch | server_port — 端口合法且不是 53 才写 server_port | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 576 | `dns-upstream.mjs:82` | branch | detour — 有 detour 才写 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 577 | `dns.mjs:1` | import | DEFAULT_BUILTIN,customOutboundTag,customPolicyActive,customRuleTag,dnsRulesetTags,normalizeRouting,policyOutboundOptions,policyGoesDirect,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 |  |  | 未核对 |  |  |  |
 | 578 | `dns.mjs:2` | import | normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer — 从 ./dns-rewrite.mjs 导入 DNS 重写函数 |  |  | 未核对 |  |  |  |
 | 579 | `dns.mjs:3` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入热切换开关与 logical 规则拼装 |  |  | 未核对 |  |  |  |
@@ -1381,22 +1381,22 @@
 | 1377 | `rule-owner.mjs:145` | default | 未找到规则 — 返回 null(界面退回显示出口) |  |  | 未核对 |  |  |  |
 | 1378 | `rule-owner.mjs:146` | function | owner — ruleOwner(found.rule, routing, builtin) |  |  | 未核对 |  |  |  |
 | 1379 | `rule-owner.mjs:147` | default | connectionOwner 返回 — 归属 + found.index,无归属返回 null |  |  | 未核对 |  |  |  |
-| 1380 | `ruleset-tags.mjs:3` | constant | SAFE_TAG — 规则集 tag 安全字符正则 /^[A-Za-z0-9._!@-]+$/ |  |  | 未核对 |  |  |  |
-| 1381 | `ruleset-tags.mjs:4` | export | isSafeRulesetTag — 导出函数:tag 是字符串、符合安全字符、且不含 '..' |  |  | 未核对 |  |  |  |
-| 1382 | `ruleset-tags.mjs:5` | export | rulesetKind — 导出函数:安全 tag 且以 geoip- / geosite- 开头时返回该前缀,否则 null |  |  | 未核对 |  |  |  |
-| 1383 | `tun-options.mjs:11` | export | TUN_INTERFACE_NAME — 导出 'openbox-tun':固定 tun 接口名(不用 tun0 以免被占用) |  |  | 未核对 |  |  |  |
-| 1384 | `tun-options.mjs:12` | export | TUN_STACKS — 导出 ['mixed','gvisor','system']:可选协议栈 |  |  | 未核对 |  |  |  |
-| 1385 | `tun-options.mjs:13` | export | TUN_MTU_MIN — 导出 1280:MTU 下限 |  |  | 未核对 |  |  |  |
-| 1386 | `tun-options.mjs:14` | export | TUN_MTU_MAX — 导出 65535:MTU 上限 |  |  | 未核对 |  |  |  |
-| 1387 | `tun-options.mjs:15` | export | TUN_MSS_MIN — 导出 536:TCP MSS 下限 |  |  | 未核对 |  |  |  |
-| 1388 | `tun-options.mjs:16` | export | TUN_MSS_MAX — 导出 65495:TCP MSS 上限 |  |  | 未核对 |  |  |  |
-| 1389 | `tun-options.mjs:18` | function | tun — 取档案 tun 对象,非对象时按空对象 |  |  | 未核对 |  |  |  |
-| 1390 | `tun-options.mjs:20` | export | isTunStack — 导出函数:协议栈是否在 TUN_STACKS 里 |  |  | 未核对 |  |  |  |
-| 1391 | `tun-options.mjs:21` | export | isTunMtu — 导出函数:0 表示不写,否则须为 1280..65535 整数 |  |  | 未核对 |  |  |  |
-| 1392 | `tun-options.mjs:22` | export | isTunMss — 导出函数:0 表示不钳制,否则须为 536..65495 整数 |  |  | 未核对 |  |  |  |
-| 1393 | `tun-options.mjs:24` | default | tunStack — 档案 tun.stack 非法或缺省时返回 'mixed' |  |  | 未核对 |  |  |  |
-| 1394 | `tun-options.mjs:25` | default | tunMtu — 档案 tun.mtu 非法或缺省时返回 0(内核默认 9000) |  |  | 未核对 |  |  |  |
-| 1395 | `tun-options.mjs:26` | default | tunTcpMss — 档案 tun.tcpMss 非法或缺省时返回 0(不钳制) |  |  | 未核对 |  |  |  |
+| 1380 | `ruleset-tags.mjs:3` | constant | SAFE_TAG — 规则集 tag 安全字符正则 /^[A-Za-z0-9._!@-]+$/ | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1381 | `ruleset-tags.mjs:4` | export | isSafeRulesetTag — 导出函数:tag 是字符串、符合安全字符、且不含 '..' | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1382 | `ruleset-tags.mjs:5` | export | rulesetKind — 导出函数:安全 tag 且以 geoip- / geosite- 开头时返回该前缀,否则 null | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1383 | `tun-options.mjs:11` | export | TUN_INTERFACE_NAME — 导出 'openbox-tun':固定 tun 接口名(不用 tun0 以免被占用) | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1384 | `tun-options.mjs:12` | export | TUN_STACKS — 导出 ['mixed','gvisor','system']:可选协议栈 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1385 | `tun-options.mjs:13` | export | TUN_MTU_MIN — 导出 1280:MTU 下限 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1386 | `tun-options.mjs:14` | export | TUN_MTU_MAX — 导出 65535:MTU 上限 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1387 | `tun-options.mjs:15` | export | TUN_MSS_MIN — 导出 536:TCP MSS 下限 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1388 | `tun-options.mjs:16` | export | TUN_MSS_MAX — 导出 65495:TCP MSS 上限 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1389 | `tun-options.mjs:18` | function | tun — 取档案 tun 对象,非对象时按空对象 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1390 | `tun-options.mjs:20` | export | isTunStack — 导出函数:协议栈是否在 TUN_STACKS 里 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1391 | `tun-options.mjs:21` | export | isTunMtu — 导出函数:0 表示不写,否则须为 1280..65535 整数 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1392 | `tun-options.mjs:22` | export | isTunMss — 导出函数:0 表示不钳制,否则须为 536..65495 整数 | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1393 | `tun-options.mjs:24` | default | tunStack — 档案 tun.stack 非法或缺省时返回 'mixed' | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1394 | `tun-options.mjs:25` | default | tunMtu — 档案 tun.mtu 非法或缺省时返回 0(内核默认 9000) | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
+| 1395 | `tun-options.mjs:26` | default | tunTcpMss — 档案 tun.tcpMss 非法或缺省时返回 0(不钳制) | core/internal/config/tunoptions.go | TUN 名称/栈/MTU/MSS 边界与默认值一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 1396 | `check-config.test.mjs:1` | import | assert — import assert from node:assert/strict |  |  | 未核对 |  |  |  |
 | 1397 | `check-config.test.mjs:2` | import | test — import test from node:test |  |  | 未核对 |  |  |  |
 | 1398 | `check-config.test.mjs:3` | import | execFileSync — import from node:child_process |  |  | 未核对 |  |  |  |
