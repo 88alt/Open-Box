@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3296,158 +3296,158 @@
 | 3292 | `emit-transport.test.mjs:18` | test | ws 保留 path/headers 并拆 early data — ?ed=2048 拆成 max_early_data 与 header 名 |  |  | 未核对 |  |  |  |
 | 3293 | `emit-transport.test.mjs:25` | test | httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出 — undefined 断言 |  |  | 未核对 |  |  |  |
 | 3294 | `emit-transport.test.mjs:32` | test | emitEndpoint 裸 IP 补前缀 — 10.0.0.2→/32、fd00::2→/128、已带前缀不动 |  |  | 未核对 |  |  |  |
-| 3295 | `failover-core.mjs:10` | import | test-url.mjs — kernelTestUrl、normalizeExpectedStatus |  |  | 未核对 |  |  |  |
-| 3296 | `failover-core.mjs:13` | constant | RECHECK_DELAY_MS — 10000ms，当前页签不通后复查间隔 |  |  | 未核对 |  |  |  |
-| 3297 | `failover-core.mjs:18` | constant | REJECT_RETRY_MS — 60000ms，兜底拒绝状态下的复查间隔 |  |  | 未核对 |  |  |  |
-| 3298 | `failover-core.mjs:20` | export | laneRole — index 0 为 primary，其余 backup-N |  |  | 未核对 |  |  |  |
-| 3299 | `failover-core.mjs:21` | function | sameOrder — 两个数组长度与逐项相同 |  |  | 未核对 |  |  |  |
-| 3300 | `failover-core.mjs:23` | export | freshLane — 由页签定义生成初始运行状态 |  |  | 未核对 |  |  |  |
-| 3301 | `failover-core.mjs:24` | field | lane 基本字段 — id/name/index/mode/ref/subTag |  |  | 未核对 |  |  |  |
-| 3302 | `failover-core.mjs:26` | default | health 初值 — mode empty 为 down，其余 unknown；failStreak 0、upSince/kernelNow/confirmed 为 null |  |  | 未核对 |  |  |  |
-| 3303 | `failover-core.mjs:31` | export | initFailoverState — 由定义 + 上一份状态 + 落盘关联初始化组状态 |  |  | 未核对 |  |  |  |
-| 3304 | `failover-core.mjs:33` | branch | lanes 初始化 — def.lanes 非数组按空数组，逐项 freshLane |  |  | 未核对 |  |  |  |
-| 3305 | `failover-core.mjs:35` | branch | hintLane（prev） — 上一份 currentLaneId 仍存在则沿用 |  |  | 未核对 |  |  |  |
-| 3306 | `failover-core.mjs:36` | default | hintLane（saved） — 否则用落盘 laneId，再否则 null |  |  | 未核对 |  |  |  |
-| 3307 | `failover-core.mjs:41` | field | order — 当前页签 id 顺序 |  |  | 未核对 |  |  |  |
-| 3308 | `failover-core.mjs:42` | default | prevOrder — prev.laneOrder 或 saved.laneOrder，老记录为 null |  |  | 未核对 |  |  |  |
-| 3309 | `failover-core.mjs:43` | default | carried — 继承 prev/saved 的 reorder 待办 |  |  | 未核对 |  |  |  |
-| 3310 | `failover-core.mjs:44` | branch | reorder 规整 — 对象则取 since/reason/evaluated，否则 null |  |  | 未核对 |  |  |  |
-| 3311 | `failover-core.mjs:45` | branch | 顺序变化 — prevOrder 与 order 不同（或将相同视为变）时重建待办 |  |  | 未核对 |  |  |  |
-| 3312 | `failover-core.mjs:46` | field | reorder 重建 — { since: now, reason: priority-changed, evaluated: false } |  |  | 未核对 |  |  |  |
-| 3313 | `failover-core.mjs:47` | command | 日志 — 记录页签顺序变化的 [failover] 日志 |  |  | 未核对 |  |  |  |
-| 3314 | `failover-core.mjs:48` | branch | 无顺序信息 — 有 saved 且无 reorder 时记为 order-unknown 待办 |  |  | 未核对 |  |  |  |
-| 3315 | `failover-core.mjs:49` | field | reorder order-unknown — reason 为 order-unknown、evaluated false |  |  | 未核对 |  |  |  |
-| 3316 | `failover-core.mjs:51` | field | state 主体 — id/tag/rejectTag/settings 等运行状态 |  |  | 未核对 |  |  |  |
-| 3317 | `failover-core.mjs:52` | default | rejectTag/settings — 缺省为空串与空对象 |  |  | 未核对 |  |  |  |
-| 3318 | `failover-core.mjs:53` | field | lanes/laneOrder/reorder — 写入 state |  |  | 未核对 |  |  |  |
-| 3319 | `failover-core.mjs:55` | default | currentLaneId/currentSince — hintLane 与 prev/saved 时刻，仅作提示 |  |  | 未核对 |  |  |  |
-| 3320 | `failover-core.mjs:56` | default | lastSwitch — prev 或 saved 的 lastSwitch |  |  | 未核对 |  |  |  |
-| 3321 | `failover-core.mjs:57` | default | status/paused 等 — status pending、paused 空串、lastRoundAt/nextRoundAt/lastRoundId 0、lastRoundResult 空 |  |  | 未核对 |  |  |  |
-| 3322 | `failover-core.mjs:58` | default | primaryUpSince/nodes 等 — primaryUpSince null、nodes {}、inFlight false、lastError 空 |  |  | 未核对 |  |  |  |
-| 3323 | `failover-core.mjs:60` | function | initFailoverState 返回 — 返回 { state, logs } |  |  | 未核对 |  |  |  |
-| 3324 | `failover-core.mjs:64` | export | persistedOf — 需要落盘的字段：laneId/at/lastSwitch/laneOrder/reorder |  |  | 未核对 |  |  |  |
-| 3325 | `failover-core.mjs:66` | export | laneById — 按 id 找页签，找不到 null |  |  | 未核对 |  |  |  |
-| 3326 | `failover-core.mjs:68` | export | laneForNow — 内核当前选择对应哪个页签 |  |  | 未核对 |  |  |  |
-| 3327 | `failover-core.mjs:69` | branch | 无 now 或为拒绝 — 返回 null |  |  | 未核对 |  |  |  |
-| 3328 | `failover-core.mjs:71` | branch | 记录的当前页签引用匹配 — hinted.ref === kernelNow 时返回 hinted |  |  | 未核对 |  |  |  |
-| 3329 | `failover-core.mjs:72` | branch | 按顺序找 ref — state.lanes.find(ref === kernelNow) |  |  | 未核对 |  |  |  |
-| 3330 | `failover-core.mjs:75` | function | nowOf — 取 proxies[tag].now 字符串，否则空串 |  |  | 未核对 |  |  |  |
-| 3331 | `failover-core.mjs:79` | export | recheckTargets — 复查轮要测的节点 |  |  | 未核对 |  |  |  |
-| 3332 | `failover-core.mjs:81` | branch | 无当前页签或空页签 — 返回空数组 |  |  | 未核对 |  |  |  |
-| 3333 | `failover-core.mjs:82` | branch | selector 页签 — 只看用户选中且有效的那个节点 |  |  | 未核对 |  |  |  |
-| 3334 | `failover-core.mjs:84` | branch | picked 有效性 — 有效返回 [picked]，否则空 |  |  | 未核对 |  |  |  |
-| 3335 | `failover-core.mjs:86` | branch | 其他页签 — 返回全部有效节点 |  |  | 未核对 |  |  |  |
-| 3336 | `failover-core.mjs:91` | export | rejectTargets — 兜底拒绝时每个页签强制测一个候选 |  |  | 未核对 |  |  |  |
-| 3337 | `failover-core.mjs:93` | branch | 遍历 lanes — 逐页签收集候选 |  |  | 未核对 |  |  |  |
-| 3338 | `failover-core.mjs:94` | branch | 空页签或无有效节点 — 跳过 |  |  | 未核对 |  |  |  |
-| 3339 | `failover-core.mjs:95` | function | picked — 有 subTag 时读子组当前选中 |  |  | 未核对 |  |  |  |
-| 3340 | `failover-core.mjs:96` | branch | 候选选择 — picked 有效用 picked，否则第一个有效节点 |  |  | 未核对 |  |  |  |
-| 3341 | `failover-core.mjs:112` | export | roundPlan — 一轮之前的探测计划 |  |  | 未核对 |  |  |  |
-| 3342 | `failover-core.mjs:115` | branch | 父组缺失 — 返回 { skip: parent-missing } |  |  | 未核对 |  |  |  |
-| 3343 | `failover-core.mjs:117` | branch | 引用不匹配 — 页签 ref 不在父组 all 或缺 proxies 条目时 skip kernel-mismatch |  |  | 未核对 |  |  |  |
-| 3344 | `failover-core.mjs:118` | branch | 拒绝出站缺失 — rejectTag 不在父组时 kernel-mismatch |  |  | 未核对 |  |  |  |
-| 3345 | `failover-core.mjs:119` | function | url — kernelTestUrl(s.testUrl // '') |  |  | 未核对 |  |  |  |
-| 3346 | `failover-core.mjs:120` | default | intervalMs — Number(s.intervalMs) 或默认 300000 |  |  | 未核对 |  |  |  |
-| 3347 | `failover-core.mjs:121` | branch | recheckRound — state.recheckPending 为真 |  |  | 未核对 |  |  |  |
-| 3348 | `failover-core.mjs:122` | branch | inReject — nowOf(proxies, tag) 等于 rejectTag |  |  | 未核对 |  |  |  |
-| 3349 | `failover-core.mjs:123` | default | manualAt — state.manualRecheckAt 或 0 |  |  | 未核对 |  |  |  |
-| 3350 | `failover-core.mjs:124` | field | forced — 复查轮节点 + 拒绝轮候选节点集合 |  |  | 未核对 |  |  |  |
-| 3351 | `failover-core.mjs:126` | branch | candidatesOnly — 拒绝态、非手动、距上次整组盘点不足间隔时只测候选 |  |  | 未核对 |  |  |  |
-| 3352 | `failover-core.mjs:127` | field | state.planFull — 本轮是否整组盘点 |  |  | 未核对 |  |  |  |
-| 3353 | `failover-core.mjs:128` | branch | tags — 候选轮用 forced，否则全部有效节点去重 |  |  | 未核对 |  |  |  |
-| 3354 | `failover-core.mjs:130` | branch | 手动重测项 — 非 forced 的节点 force true、since manualAt、priority interactive |  |  | 未核对 |  |  |  |
-| 3355 | `failover-core.mjs:131` | branch | force — 是否在 forced 集合内 |  |  | 未核对 |  |  |  |
-| 3356 | `failover-core.mjs:133` | branch | since — forced 时取该节点失败时刻或 lastRoundAt，否则 0 |  |  | 未核对 |  |  |  |
-| 3357 | `failover-core.mjs:136` | branch | 复查轮的 critical 优先级 — 非强制且 recheckRound 时 priority critical |  |  | 未核对 |  |  |  |
-| 3358 | `failover-core.mjs:137` | field | probe 项 — { tag, force, since } |  |  | 未核对 |  |  |  |
-| 3359 | `failover-core.mjs:140` | default | expected — normalizeExpectedStatus 结果或空串（不限） |  |  | 未核对 |  |  |  |
-| 3360 | `failover-core.mjs:141` | field | roundPlan 返回 — url、expected（非空才带）、timeoutMs 默认 5000、intervalMs、recheckRound、probes |  |  | 未核对 |  |  |  |
-| 3361 | `failover-core.mjs:145` | export | recordProbes — 把本轮结果写入 state.nodes，附 round id |  |  | 未核对 |  |  |  |
-| 3362 | `failover-core.mjs:149` | function | okNodesOf — 页签有效节点中本轮通过的 |  |  | 未核对 |  |  |  |
-| 3363 | `failover-core.mjs:153` | export | laneObservation — 该页签这轮要读内核什么 |  |  | 未核对 |  |  |  |
-| 3364 | `failover-core.mjs:154` | branch | 不读 — 无测速地址、空页签或单节点返回 null |  |  | 未核对 |  |  |  |
-| 3365 | `failover-core.mjs:155` | branch | selector — 返回 { subTag, reselect: false } |  |  | 未核对 |  |  |  |
-| 3366 | `failover-core.mjs:156` | branch | 多节点有通过 — 返回 reselect true，否则 null |  |  | 未核对 |  |  |  |
-| 3367 | `failover-core.mjs:159` | export | needsLatestHistory — 内核选中节点不在通过列表时需要读最新历史 |  |  | 未核对 |  |  |  |
-| 3368 | `failover-core.mjs:163` | export | assessLane — 判定页签健康并写回 lane |  |  | 未核对 |  |  |  |
-| 3369 | `failover-core.mjs:166` | branch | 空页签 — health down，返回 null |  |  | 未核对 |  |  |  |
-| 3370 | `failover-core.mjs:167` | branch | 无测速地址 — health unknown |  |  | 未核对 |  |  |  |
-| 3371 | `failover-core.mjs:168` | field | rs — 有效节点对应的结果数组 |  |  | 未核对 |  |  |  |
-| 3372 | `failover-core.mjs:170` | branch | allFailed — 有结果且全部 ok === false |  |  | 未核对 |  |  |  |
-| 3373 | `failover-core.mjs:171` | branch | single 页签 — 有通过 up、全失败 down、否则 unknown |  |  | 未核对 |  |  |  |
-| 3374 | `failover-core.mjs:176` | branch | selector 页签 — 只看用户选中节点结果 |  |  | 未核对 |  |  |  |
-| 3375 | `failover-core.mjs:180` | field | lane.confirmed — kernelNow 存在即为 true |  |  | 未核对 |  |  |  |
-| 3376 | `failover-core.mjs:181` | branch | selector health — 结果 ok true/false 分别 up/down，否则 unknown |  |  | 未核对 |  |  |  |
-| 3377 | `failover-core.mjs:184` | branch | 多节点无通过 — 全失败 down，否则 unknown |  |  | 未核对 |  |  |  |
-| 3378 | `failover-core.mjs:186` | field | lane.kernelNow — observed.now 或 null |  |  | 未核对 |  |  |  |
-| 3379 | `failover-core.mjs:190` | branch | kernelFresh 计算 — 内核选中不在通过列表时判断历史是否新鲜 |  |  | 未核对 |  |  |  |
-| 3380 | `failover-core.mjs:193` | function | Date.parse — 解析历史时间 |  |  | 未核对 |  |  |  |
-| 3381 | `failover-core.mjs:196` | branch | 新鲜判定 — 历史时间不早于本轮开始前 1 秒，或晚于本轮失败时刻 |  |  | 未核对 |  |  |  |
-| 3382 | `failover-core.mjs:198` | field | lane.confirmed — kernelNow 在通过列表或 kernelFresh |  |  | 未核对 |  |  |  |
-| 3383 | `failover-core.mjs:199` | branch | lane.health — confirmed 为 up，否则 unknown |  |  | 未核对 |  |  |  |
-| 3384 | `failover-core.mjs:200` | command | 日志 — 未确认时输出 [failover] 页签说明 |  |  | 未核对 |  |  |  |
-| 3385 | `failover-core.mjs:203` | function | unknownAbove — 是否有比给定页签更靠前的未知页签 |  |  | 未核对 |  |  |  |
-| 3386 | `failover-core.mjs:204` | function | settleReorder — 落定重排待办：清空并记日志 |  |  | 未核对 |  |  |  |
-| 3387 | `failover-core.mjs:206` | command | 日志 — 输出按页签顺序重选已落定 |  |  | 未核对 |  |  |  |
-| 3388 | `failover-core.mjs:210` | function | settleIfDone — 当前已是新顺序第一个通过页签时落定或标记已判断 |  |  | 未核对 |  |  |  |
-| 3389 | `failover-core.mjs:211` | branch | 无待办 — 直接返回 |  |  | 未核对 |  |  |  |
-| 3390 | `failover-core.mjs:213` | branch | 当前页签非 up — 返回 |  |  | 未核对 |  |  |  |
-| 3391 | `failover-core.mjs:214` | branch | preferred — 第一个 up 页签 |  |  | 未核对 |  |  |  |
-| 3392 | `failover-core.mjs:215` | branch | 不是当前或上面有未知 — 返回 |  |  | 未核对 |  |  |  |
-| 3393 | `failover-core.mjs:216` | branch | nothingAbove — 上方只有空页签或没有更靠前页签 |  |  | 未核对 |  |  |  |
-| 3394 | `failover-core.mjs:217` | branch | 落定或标记 — priority-changed 才真落定，order-unknown 记 evaluated |  |  | 未核对 |  |  |  |
-| 3395 | `failover-core.mjs:223` | export | decideRound — 根据健康与顺序决定是否切换 |  |  | 未核对 |  |  |  |
-| 3396 | `failover-core.mjs:226` | default | restorePrimary — settings.restorePrimary 非 false 即开 |  |  | 未核对 |  |  |  |
-| 3397 | `failover-core.mjs:227` | default | holdMs — recoveryHoldMs 或 0 |  |  | 未核对 |  |  |  |
-| 3398 | `failover-core.mjs:228` | field | current — laneForNow(state, parentNow) |  |  | 未核对 |  |  |  |
-| 3399 | `failover-core.mjs:229` | branch | 同步当前页签 — current.id 与记录不同则更新 currentLaneId |  |  | 未核对 |  |  |  |
-| 3400 | `failover-core.mjs:233` | branch | 无当前页签 — currentLaneId 置 null |  |  | 未核对 |  |  |  |
-| 3401 | `failover-core.mjs:237` | branch | upSince — up 时延续，否则清空（未知与失败都打断） |  |  | 未核对 |  |  |  |
-| 3402 | `failover-core.mjs:239` | branch | failStreak — down 累加、up 归零、unknown 不变 |  |  | 未核对 |  |  |  |
-| 3403 | `failover-core.mjs:243` | branch | primaryUpSince — 主用 up 时延续，否则清空 |  |  | 未核对 |  |  |  |
-| 3404 | `failover-core.mjs:246` | function | firstUp — 除指定 id 外第一个 up 页签 |  |  | 未核对 |  |  |  |
-| 3405 | `failover-core.mjs:247` | branch | anyUnknown — 是否存在 unknown 页签 |  |  | 未核对 |  |  |  |
-| 3406 | `failover-core.mjs:259` | branch | 有待办且当前页签存在 — 按新顺序选目标 |  |  | 未核对 |  |  |  |
-| 3407 | `failover-core.mjs:262` | branch | preferred 即当前 — 调用 settleIfDone |  |  | 未核对 |  |  |  |
-| 3408 | `failover-core.mjs:264` | branch | 首次 priority-changed — 直接目标 preferred，reason priority-changed，reorderMove true |  |  | 未核对 |  |  |  |
-| 3409 | `failover-core.mjs:266` | branch | preferred 是主用 — 关着恢复后切回则落定，否则标记 evaluated |  |  | 未核对 |  |  |  |
-| 3410 | `failover-core.mjs:269` | branch | 备用恢复 — 未判断或已连续通过满 holdMs 则切，否则标记 evaluated |  |  | 未核对 |  |  |  |
-| 3411 | `failover-core.mjs:272` | field | state.reorder.evaluated — 标记已判断 |  |  | 未核对 |  |  |  |
-| 3412 | `failover-core.mjs:279` | branch | 当前页签 up — 恢复后切回：主用 up 且满 holdMs 时切回 |  |  | 未核对 |  |  |  |
-| 3413 | `failover-core.mjs:283` | branch | 当前页签 down 且复查轮 — 换到第一个通过页签 |  |  | 未核对 |  |  |  |
-| 3414 | `failover-core.mjs:286` | branch | 全部失败 — 无候选且无 unknown 时切兜底拒绝，reason all-failed |  |  | 未核对 |  |  |  |
-| 3415 | `failover-core.mjs:288` | branch | 无当前页签 — 选第一个 up 页签 |  |  | 未核对 |  |  |  |
-| 3416 | `failover-core.mjs:290` | branch | 初始恢复 — reason 为 recovered（父组在拒绝）或 initial；全失败切拒绝 |  |  | 未核对 |  |  |  |
-| 3417 | `failover-core.mjs:292` | field | decision — currentId/target/reason/reorderMove/recheckRound |  |  | 未核对 |  |  |  |
-| 3418 | `failover-core.mjs:297` | function | decideRound 返回 — 返回 { decision, logs } |  |  | 未核对 |  |  |  |
-| 3419 | `failover-core.mjs:301` | export | needsSwitch — 目标 ref 存在且与父组当前不同才需要切 |  |  | 未核对 |  |  |  |
-| 3420 | `failover-core.mjs:305` | export | finishRound — 收尾：应用切换结果、更新状态、返回摘要 |  |  | 未核对 |  |  |  |
-| 3421 | `failover-core.mjs:310` | branch | 切换成功 — outcome.now 为字符串时更新关联 |  |  | 未核对 |  |  |  |
-| 3422 | `failover-core.mjs:311` | field | from — { laneId, ref: parentNow } |  |  | 未核对 |  |  |  |
-| 3423 | `failover-core.mjs:313` | field | currentSince — 更新为 at |  |  | 未核对 |  |  |  |
-| 3424 | `failover-core.mjs:314` | field | lastSwitch — { at, from, to, reason } |  |  | 未核对 |  |  |  |
-| 3425 | `failover-core.mjs:317` | branch | reorderMove 且待办存在 — 标记 evaluated |  |  | 未核对 |  |  |  |
-| 3426 | `failover-core.mjs:318` | command | 日志 — 记录 from → to 切换 |  |  | 未核对 |  |  |  |
-| 3427 | `failover-core.mjs:319` | branch | 切换失败 — outcome.error 时保留状态、记录 lastError |  |  | 未核对 |  |  |  |
-| 3428 | `failover-core.mjs:322` | command | 日志 — 记录切换失败原因 |  |  | 未核对 |  |  |  |
-| 3429 | `failover-core.mjs:323` | branch | 同一出站只改关联 — target.ref 即 parentNow 时只挪 currentLaneId |  |  | 未核对 |  |  |  |
-| 3430 | `failover-core.mjs:328` | command | 日志 — 记录关联改到页签、出站不变 |  |  | 未核对 |  |  |  |
-| 3431 | `failover-core.mjs:332` | branch | moved — 是否已切换或目标出站与当前相同 |  |  | 未核对 |  |  |  |
-| 3432 | `failover-core.mjs:333` | field | recheckPending — 当前页签 down 或复查轮仍 unknown 时置真 |  |  | 未核对 |  |  |  |
-| 3433 | `failover-core.mjs:334` | function | settleIfDone — 收尾时再判定重排是否落定 |  |  | 未核对 |  |  |  |
-| 3434 | `failover-core.mjs:338` | branch | status 映射 — kernelSel 为 rejectTag 或无当前页签→reject；up→ok/backup；down→failing；否则 unknown |  |  | 未核对 |  |  |  |
-| 3435 | `failover-core.mjs:341` | field | lastRoundAt — 本轮开始时刻 |  |  | 未核对 |  |  |  |
-| 3436 | `failover-core.mjs:343` | branch | lastFullRoundAt — planFull 非 false 时更新为 startedAt |  |  | 未核对 |  |  |  |
-| 3437 | `failover-core.mjs:344` | field | lastRoundResult — switched 原因或 kept |  |  | 未核对 |  |  |  |
-| 3438 | `failover-core.mjs:346` | branch | unconfirmed — 存在 confirmed === false 的页签 |  |  | 未核对 |  |  |  |
-| 3439 | `failover-core.mjs:347` | function | finishRound 返回 — result（switched/unconfirmed/recheck/status/lanes）与 logs |  |  | 未核对 |  |  |  |
-| 3440 | `failover-core.mjs:351` | export | roundIntervalOf — 间隔下限 5000，默认 300000 |  |  | 未核对 |  |  |  |
-| 3441 | `failover-core.mjs:352` | export | nextRoundDelay — 根据本轮摘要计算下一轮延迟 |  |  | 未核对 |  |  |  |
-| 3442 | `failover-core.mjs:354` | branch | skip — min(10000, intervalMs) |  |  | 未核对 |  |  |  |
-| 3443 | `failover-core.mjs:355` | branch | recheck — min(RECHECK_DELAY_MS, intervalMs) |  |  | 未核对 |  |  |  |
-| 3444 | `failover-core.mjs:356` | branch | unconfirmed — min(10000, intervalMs) |  |  | 未核对 |  |  |  |
-| 3445 | `failover-core.mjs:357` | branch | reject — min(REJECT_RETRY_MS, intervalMs) |  |  | 未核对 |  |  |  |
-| 3446 | `failover-core.mjs:358` | default | 正常间隔 — 返回 intervalMs |  |  | 未核对 |  |  |  |
+| 3295 | `failover-core.mjs:10` | import | test-url.mjs — kernelTestUrl、normalizeExpectedStatus | backend/internal/failover/manager.go:13-20 | 常量/导入 | 一致 | failover 对照 + 现有测试 | 读代码 |  |
+| 3296 | `failover-core.mjs:13` | constant | RECHECK_DELAY_MS — 10000ms，当前页签不通后复查间隔 | backend/internal/failover/manager.go:13-20 | 常量/导入 | 一致 | failover 对照 + 现有测试 | 读代码 |  |
+| 3297 | `failover-core.mjs:18` | constant | REJECT_RETRY_MS — 60000ms，兜底拒绝状态下的复查间隔 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3298 | `failover-core.mjs:20` | export | laneRole — index 0 为 primary，其余 backup-N | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3299 | `failover-core.mjs:21` | function | sameOrder — 两个数组长度与逐项相同 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3300 | `failover-core.mjs:23` | export | freshLane — 由页签定义生成初始运行状态 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3301 | `failover-core.mjs:24` | field | lane 基本字段 — id/name/index/mode/ref/subTag | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3302 | `failover-core.mjs:26` | default | health 初值 — mode empty 为 down，其余 unknown；failStreak 0、upSince/kernelNow/confirmed 为 null | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3303 | `failover-core.mjs:31` | export | initFailoverState — 由定义 + 上一份状态 + 落盘关联初始化组状态 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3304 | `failover-core.mjs:33` | branch | lanes 初始化 — def.lanes 非数组按空数组，逐项 freshLane | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3305 | `failover-core.mjs:35` | branch | hintLane（prev） — 上一份 currentLaneId 仍存在则沿用 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3306 | `failover-core.mjs:36` | default | hintLane（saved） — 否则用落盘 laneId，再否则 null | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3307 | `failover-core.mjs:41` | field | order — 当前页签 id 顺序 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3308 | `failover-core.mjs:42` | default | prevOrder — prev.laneOrder 或 saved.laneOrder，老记录为 null | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3309 | `failover-core.mjs:43` | default | carried — 继承 prev/saved 的 reorder 待办 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3310 | `failover-core.mjs:44` | branch | reorder 规整 — 对象则取 since/reason/evaluated，否则 null | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3311 | `failover-core.mjs:45` | branch | 顺序变化 — prevOrder 与 order 不同（或将相同视为变）时重建待办 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3312 | `failover-core.mjs:46` | field | reorder 重建 — { since: now, reason: priority-changed, evaluated: false } | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3313 | `failover-core.mjs:47` | command | 日志 — 记录页签顺序变化的 [failover] 日志 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3314 | `failover-core.mjs:48` | branch | 无顺序信息 — 有 saved 且无 reorder 时记为 order-unknown 待办 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3315 | `failover-core.mjs:49` | field | reorder order-unknown — reason 为 order-unknown、evaluated false | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3316 | `failover-core.mjs:51` | field | state 主体 — id/tag/rejectTag/settings 等运行状态 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3317 | `failover-core.mjs:52` | default | rejectTag/settings — 缺省为空串与空对象 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3318 | `failover-core.mjs:53` | field | lanes/laneOrder/reorder — 写入 state | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3319 | `failover-core.mjs:55` | default | currentLaneId/currentSince — hintLane 与 prev/saved 时刻，仅作提示 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3320 | `failover-core.mjs:56` | default | lastSwitch — prev 或 saved 的 lastSwitch | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3321 | `failover-core.mjs:57` | default | status/paused 等 — status pending、paused 空串、lastRoundAt/nextRoundAt/lastRoundId 0、lastRoundResult 空 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3322 | `failover-core.mjs:58` | default | primaryUpSince/nodes 等 — primaryUpSince null、nodes {}、inFlight false、lastError 空 | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3323 | `failover-core.mjs:60` | function | initFailoverState 返回 — 返回 { state, logs } | backend/internal/failover/manager.go:251-290,432 | lane/state 初始化 | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3324 | `failover-core.mjs:64` | export | persistedOf — 需要落盘的字段：laneId/at/lastSwitch/laneOrder/reorder | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3325 | `failover-core.mjs:66` | export | laneById — 按 id 找页签，找不到 null | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3326 | `failover-core.mjs:68` | export | laneForNow — 内核当前选择对应哪个页签 | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3327 | `failover-core.mjs:69` | branch | 无 now 或为拒绝 — 返回 null | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3328 | `failover-core.mjs:71` | branch | 记录的当前页签引用匹配 — hinted.ref === kernelNow 时返回 hinted | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3329 | `failover-core.mjs:72` | branch | 按顺序找 ref — state.lanes.find(ref === kernelNow) | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3330 | `failover-core.mjs:75` | function | nowOf — 取 proxies[tag].now 字符串，否则空串 | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3331 | `failover-core.mjs:79` | export | recheckTargets — 复查轮要测的节点 | backend/internal/failover/manager.go:984-1003 | laneById/laneForNow/nowOf | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3332 | `failover-core.mjs:81` | branch | 无当前页签或空页签 — 返回空数组 | backend/internal/failover |  | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3333 | `failover-core.mjs:82` | branch | selector 页签 — 只看用户选中且有效的那个节点 | backend/internal/failover |  | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3334 | `failover-core.mjs:84` | branch | picked 有效性 — 有效返回 [picked]，否则空 | backend/internal/failover |  | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3335 | `failover-core.mjs:86` | branch | 其他页签 — 返回全部有效节点 | backend/internal/failover |  | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3336 | `failover-core.mjs:91` | export | rejectTargets — 兜底拒绝时每个页签强制测一个候选 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3337 | `failover-core.mjs:93` | branch | 遍历 lanes — 逐页签收集候选 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3338 | `failover-core.mjs:94` | branch | 空页签或无有效节点 — 跳过 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3339 | `failover-core.mjs:95` | function | picked — 有 subTag 时读子组当前选中 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3340 | `failover-core.mjs:96` | branch | 候选选择 — picked 有效用 picked，否则第一个有效节点 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3341 | `failover-core.mjs:112` | export | roundPlan — 一轮之前的探测计划 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3342 | `failover-core.mjs:115` | branch | 父组缺失 — 返回 { skip: parent-missing } | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3343 | `failover-core.mjs:117` | branch | 引用不匹配 — 页签 ref 不在父组 all 或缺 proxies 条目时 skip kernel-mismatch | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3344 | `failover-core.mjs:118` | branch | 拒绝出站缺失 — rejectTag 不在父组时 kernel-mismatch | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3345 | `failover-core.mjs:119` | function | url — kernelTestUrl(s.testUrl // '') | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3346 | `failover-core.mjs:120` | default | intervalMs — Number(s.intervalMs) 或默认 300000 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3347 | `failover-core.mjs:121` | branch | recheckRound — state.recheckPending 为真 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3348 | `failover-core.mjs:122` | branch | inReject — nowOf(proxies, tag) 等于 rejectTag | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3349 | `failover-core.mjs:123` | default | manualAt — state.manualRecheckAt 或 0 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3350 | `failover-core.mjs:124` | field | forced — 复查轮节点 + 拒绝轮候选节点集合 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3351 | `failover-core.mjs:126` | branch | candidatesOnly — 拒绝态、非手动、距上次整组盘点不足间隔时只测候选 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3352 | `failover-core.mjs:127` | field | state.planFull — 本轮是否整组盘点 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3353 | `failover-core.mjs:128` | branch | tags — 候选轮用 forced，否则全部有效节点去重 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3354 | `failover-core.mjs:130` | branch | 手动重测项 — 非 forced 的节点 force true、since manualAt、priority interactive | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3355 | `failover-core.mjs:131` | branch | force — 是否在 forced 集合内 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3356 | `failover-core.mjs:133` | branch | since — forced 时取该节点失败时刻或 lastRoundAt，否则 0 | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3357 | `failover-core.mjs:136` | branch | 复查轮的 critical 优先级 — 非强制且 recheckRound 时 priority critical | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3358 | `failover-core.mjs:137` | field | probe 项 — { tag, force, since } | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3359 | `failover-core.mjs:140` | default | expected — normalizeExpectedStatus 结果或空串（不限） | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3360 | `failover-core.mjs:141` | field | roundPlan 返回 — url、expected（非空才带）、timeoutMs 默认 5000、intervalMs、recheckRound、probes | backend/internal/failover/manager.go:642-794 | recheck/reject/roundPlan | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3361 | `failover-core.mjs:145` | export | recordProbes — 把本轮结果写入 state.nodes，附 round id | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3362 | `failover-core.mjs:149` | function | okNodesOf — 页签有效节点中本轮通过的 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3363 | `failover-core.mjs:153` | export | laneObservation — 该页签这轮要读内核什么 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3364 | `failover-core.mjs:154` | branch | 不读 — 无测速地址、空页签或单节点返回 null | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3365 | `failover-core.mjs:155` | branch | selector — 返回 { subTag, reselect: false } | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3366 | `failover-core.mjs:156` | branch | 多节点有通过 — 返回 reselect true，否则 null | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3367 | `failover-core.mjs:159` | export | needsLatestHistory — 内核选中节点不在通过列表时需要读最新历史 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3368 | `failover-core.mjs:163` | export | assessLane — 判定页签健康并写回 lane | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3369 | `failover-core.mjs:166` | branch | 空页签 — health down，返回 null | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3370 | `failover-core.mjs:167` | branch | 无测速地址 — health unknown | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3371 | `failover-core.mjs:168` | field | rs — 有效节点对应的结果数组 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3372 | `failover-core.mjs:170` | branch | allFailed — 有结果且全部 ok === false | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3373 | `failover-core.mjs:171` | branch | single 页签 — 有通过 up、全失败 down、否则 unknown | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3374 | `failover-core.mjs:176` | branch | selector 页签 — 只看用户选中节点结果 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3375 | `failover-core.mjs:180` | field | lane.confirmed — kernelNow 存在即为 true | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3376 | `failover-core.mjs:181` | branch | selector health — 结果 ok true/false 分别 up/down，否则 unknown | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3377 | `failover-core.mjs:184` | branch | 多节点无通过 — 全失败 down，否则 unknown | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3378 | `failover-core.mjs:186` | field | lane.kernelNow — observed.now 或 null | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3379 | `failover-core.mjs:190` | branch | kernelFresh 计算 — 内核选中不在通过列表时判断历史是否新鲜 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3380 | `failover-core.mjs:193` | function | Date.parse — 解析历史时间 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3381 | `failover-core.mjs:196` | branch | 新鲜判定 — 历史时间不早于本轮开始前 1 秒，或晚于本轮失败时刻 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3382 | `failover-core.mjs:198` | field | lane.confirmed — kernelNow 在通过列表或 kernelFresh | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3383 | `failover-core.mjs:199` | branch | lane.health — confirmed 为 up，否则 unknown | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3384 | `failover-core.mjs:200` | command | 日志 — 未确认时输出 [failover] 页签说明 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3385 | `failover-core.mjs:203` | function | unknownAbove — 是否有比给定页签更靠前的未知页签 | backend/internal/failover/assess.go:8；manager.go:795-1057 | recordProbes/laneObservation/assessLane | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3386 | `failover-core.mjs:204` | function | settleReorder — 落定重排待办：清空并记日志 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3387 | `failover-core.mjs:206` | command | 日志 — 输出按页签顺序重选已落定 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3388 | `failover-core.mjs:210` | function | settleIfDone — 当前已是新顺序第一个通过页签时落定或标记已判断 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3389 | `failover-core.mjs:211` | branch | 无待办 — 直接返回 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3390 | `failover-core.mjs:213` | branch | 当前页签非 up — 返回 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3391 | `failover-core.mjs:214` | branch | preferred — 第一个 up 页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3392 | `failover-core.mjs:215` | branch | 不是当前或上面有未知 — 返回 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3393 | `failover-core.mjs:216` | branch | nothingAbove — 上方只有空页签或没有更靠前页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3394 | `failover-core.mjs:217` | branch | 落定或标记 — priority-changed 才真落定，order-unknown 记 evaluated | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3395 | `failover-core.mjs:223` | export | decideRound — 根据健康与顺序决定是否切换 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3396 | `failover-core.mjs:226` | default | restorePrimary — settings.restorePrimary 非 false 即开 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3397 | `failover-core.mjs:227` | default | holdMs — recoveryHoldMs 或 0 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3398 | `failover-core.mjs:228` | field | current — laneForNow(state, parentNow) | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3399 | `failover-core.mjs:229` | branch | 同步当前页签 — current.id 与记录不同则更新 currentLaneId | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3400 | `failover-core.mjs:233` | branch | 无当前页签 — currentLaneId 置 null | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3401 | `failover-core.mjs:237` | branch | upSince — up 时延续，否则清空（未知与失败都打断） | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3402 | `failover-core.mjs:239` | branch | failStreak — down 累加、up 归零、unknown 不变 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3403 | `failover-core.mjs:243` | branch | primaryUpSince — 主用 up 时延续，否则清空 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3404 | `failover-core.mjs:246` | function | firstUp — 除指定 id 外第一个 up 页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3405 | `failover-core.mjs:247` | branch | anyUnknown — 是否存在 unknown 页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3406 | `failover-core.mjs:259` | branch | 有待办且当前页签存在 — 按新顺序选目标 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3407 | `failover-core.mjs:262` | branch | preferred 即当前 — 调用 settleIfDone | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3408 | `failover-core.mjs:264` | branch | 首次 priority-changed — 直接目标 preferred，reason priority-changed，reorderMove true | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3409 | `failover-core.mjs:266` | branch | preferred 是主用 — 关着恢复后切回则落定，否则标记 evaluated | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3410 | `failover-core.mjs:269` | branch | 备用恢复 — 未判断或已连续通过满 holdMs 则切，否则标记 evaluated | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3411 | `failover-core.mjs:272` | field | state.reorder.evaluated — 标记已判断 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3412 | `failover-core.mjs:279` | branch | 当前页签 up — 恢复后切回：主用 up 且满 holdMs 时切回 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3413 | `failover-core.mjs:283` | branch | 当前页签 down 且复查轮 — 换到第一个通过页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3414 | `failover-core.mjs:286` | branch | 全部失败 — 无候选且无 unknown 时切兜底拒绝，reason all-failed | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3415 | `failover-core.mjs:288` | branch | 无当前页签 — 选第一个 up 页签 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3416 | `failover-core.mjs:290` | branch | 初始恢复 — reason 为 recovered（父组在拒绝）或 initial；全失败切拒绝 | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3417 | `failover-core.mjs:292` | field | decision — currentId/target/reason/reorderMove/recheckRound | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3418 | `failover-core.mjs:297` | function | decideRound 返回 — 返回 { decision, logs } | backend/internal/failover/manager.go:820-968,1005-1057 | decideRound/settleReorder | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3419 | `failover-core.mjs:301` | export | needsSwitch — 目标 ref 存在且与父组当前不同才需要切 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3420 | `failover-core.mjs:305` | export | finishRound — 收尾：应用切换结果、更新状态、返回摘要 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3421 | `failover-core.mjs:310` | branch | 切换成功 — outcome.now 为字符串时更新关联 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3422 | `failover-core.mjs:311` | field | from — { laneId, ref: parentNow } | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3423 | `failover-core.mjs:313` | field | currentSince — 更新为 at | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3424 | `failover-core.mjs:314` | field | lastSwitch — { at, from, to, reason } | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3425 | `failover-core.mjs:317` | branch | reorderMove 且待办存在 — 标记 evaluated | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3426 | `failover-core.mjs:318` | command | 日志 — 记录 from → to 切换 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3427 | `failover-core.mjs:319` | branch | 切换失败 — outcome.error 时保留状态、记录 lastError | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3428 | `failover-core.mjs:322` | command | 日志 — 记录切换失败原因 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3429 | `failover-core.mjs:323` | branch | 同一出站只改关联 — target.ref 即 parentNow 时只挪 currentLaneId | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3430 | `failover-core.mjs:328` | command | 日志 — 记录关联改到页签、出站不变 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3431 | `failover-core.mjs:332` | branch | moved — 是否已切换或目标出站与当前相同 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3432 | `failover-core.mjs:333` | field | recheckPending — 当前页签 down 或复查轮仍 unknown 时置真 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3433 | `failover-core.mjs:334` | function | settleIfDone — 收尾时再判定重排是否落定 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3434 | `failover-core.mjs:338` | branch | status 映射 — kernelSel 为 rejectTag 或无当前页签→reject；up→ok/backup；down→failing；否则 unknown | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3435 | `failover-core.mjs:341` | field | lastRoundAt — 本轮开始时刻 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3436 | `failover-core.mjs:343` | branch | lastFullRoundAt — planFull 非 false 时更新为 startedAt | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3437 | `failover-core.mjs:344` | field | lastRoundResult — switched 原因或 kept | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3438 | `failover-core.mjs:346` | branch | unconfirmed — 存在 confirmed === false 的页签 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3439 | `failover-core.mjs:347` | function | finishRound 返回 — result（switched/unconfirmed/recheck/status/lanes）与 logs | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3440 | `failover-core.mjs:351` | export | roundIntervalOf — 间隔下限 5000，默认 300000 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3441 | `failover-core.mjs:352` | export | nextRoundDelay — 根据本轮摘要计算下一轮延迟 | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3442 | `failover-core.mjs:354` | branch | skip — min(10000, intervalMs) | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3443 | `failover-core.mjs:355` | branch | recheck — min(RECHECK_DELAY_MS, intervalMs) | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3444 | `failover-core.mjs:356` | branch | unconfirmed — min(10000, intervalMs) | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3445 | `failover-core.mjs:357` | branch | reject — min(REJECT_RETRY_MS, intervalMs) | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
+| 3446 | `failover-core.mjs:358` | default | 正常间隔 — 返回 intervalMs | backend/internal/failover/manager.go:1059-1166 | finishRound/nextDelay | 一致 | failover 对照 + 现有测试 | 行为测试 |  |
 | 3447 | `flip.mjs:1` | import | createHash — node:crypto，用于开关 tag | Go 包导入 | sha256 → 12 位 | 一致（Go 移植） | flip 对照 | 读代码 |  |
 | 3448 | `flip.mjs:2` | import | withoutShareGuard — 从 ./client-routes.mjs 导入 | backend/internal/routetest/nodomain.go:24 | withoutShareGuard 仅在 Node flatten 路径使用 | 未核对 | flip 对照 | 读代码 |  |
 | 3449 | `flip.mjs:17` | export | FLIP_TAG_PREFIX — 常量 obflip- | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |

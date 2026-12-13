@@ -3293,158 +3293,158 @@ emit-transport.test.mjs	11	http 的 host 列表与 headers 归并		未定位
 emit-transport.test.mjs	18	ws 保留 path/headers 并拆 early data		未定位
 emit-transport.test.mjs	25	httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出		未定位
 emit-transport.test.mjs	32	emitEndpoint 裸 IP 补前缀		未定位
-failover-core.mjs	10	test-url.mjs		未定位
-failover-core.mjs	13	RECHECK_DELAY_MS		未定位
-failover-core.mjs	18	REJECT_RETRY_MS		未定位
-failover-core.mjs	20	laneRole		未定位
-failover-core.mjs	21	sameOrder	backend/internal/failover/manager.go:272	已定位
-failover-core.mjs	23	freshLane		未定位
-failover-core.mjs	24	lane 基本字段		未定位
-failover-core.mjs	26	health 初值	backend/internal/singbox/deploy.go:595	已定位
-failover-core.mjs	31	initFailoverState		未定位
-failover-core.mjs	33	lanes 初始化		未定位
-failover-core.mjs	35	hintLane（prev）		未定位
-failover-core.mjs	36	hintLane（saved）		未定位
-failover-core.mjs	41	order	backend/internal/clientbuild/build.go:251	已定位
-failover-core.mjs	42	prevOrder		未定位
-failover-core.mjs	43	carried		未定位
-failover-core.mjs	44	reorder 规整		未定位
-failover-core.mjs	45	顺序变化		未定位
-failover-core.mjs	46	reorder 重建		未定位
-failover-core.mjs	47	日志		未定位
-failover-core.mjs	48	无顺序信息		未定位
-failover-core.mjs	49	reorder order-unknown		未定位
-failover-core.mjs	51	state 主体	backend/internal/auth/auth.go:62	已定位
-failover-core.mjs	52	rejectTag/settings		未定位
-failover-core.mjs	53	lanes/laneOrder/reorder		未定位
-failover-core.mjs	55	currentLaneId/currentSince		未定位
-failover-core.mjs	56	lastSwitch		未定位
-failover-core.mjs	57	status/paused 等	backend/internal/contentfilter/rules.go:306	已定位
-failover-core.mjs	58	primaryUpSince/nodes 等		未定位
-failover-core.mjs	60	initFailoverState 返回		未定位
-failover-core.mjs	64	persistedOf		未定位
-failover-core.mjs	66	laneById		未定位
-failover-core.mjs	68	laneForNow	backend/internal/failover/manager.go:984	已定位
-failover-core.mjs	69	无 now 或为拒绝		未定位
-failover-core.mjs	71	记录的当前页签引用匹配		未定位
-failover-core.mjs	72	按顺序找 ref		未定位
-failover-core.mjs	75	nowOf		未定位
-failover-core.mjs	79	recheckTargets	backend/internal/failover/manager.go:739	已定位
-failover-core.mjs	81	无当前页签或空页签		未定位
-failover-core.mjs	82	selector 页签		未定位
-failover-core.mjs	84	picked 有效性	backend/internal/clientbuild/build.go:244	已定位
-failover-core.mjs	86	其他页签		未定位
-failover-core.mjs	91	rejectTargets	backend/internal/failover/manager.go:759	已定位
-failover-core.mjs	93	遍历 lanes		未定位
-failover-core.mjs	94	空页签或无有效节点		未定位
-failover-core.mjs	95	picked	backend/internal/clientbuild/build.go:244	已定位
-failover-core.mjs	96	候选选择		未定位
-failover-core.mjs	112	roundPlan	backend/internal/failover/manager.go:451	已定位
-failover-core.mjs	115	父组缺失		未定位
-failover-core.mjs	117	引用不匹配		未定位
-failover-core.mjs	118	拒绝出站缺失		未定位
-failover-core.mjs	119	url	backend/internal/bandwidth/worker.go:27	已定位
-failover-core.mjs	120	intervalMs	backend/internal/nodegroups/service.go:572	已定位
-failover-core.mjs	121	recheckRound		未定位
-failover-core.mjs	122	inReject		未定位
-failover-core.mjs	123	manualAt		未定位
-failover-core.mjs	124	forced		未定位
-failover-core.mjs	126	candidatesOnly		未定位
-failover-core.mjs	127	state.planFull	backend/internal/auth/auth.go:62	已定位
-failover-core.mjs	128	tags	backend/internal/clientapp/clientfile.go:256	已定位
-failover-core.mjs	130	手动重测项		未定位
-failover-core.mjs	131	force		未定位
-failover-core.mjs	133	since		未定位
-failover-core.mjs	136	复查轮的 critical 优先级		未定位
-failover-core.mjs	137	probe 项	backend/internal/sitelatency/sitelatency.go:190	已定位
-failover-core.mjs	140	expected		未定位
-failover-core.mjs	141	roundPlan 返回	backend/internal/failover/manager.go:451	已定位
-failover-core.mjs	145	recordProbes		未定位
-failover-core.mjs	149	okNodesOf		未定位
-failover-core.mjs	153	laneObservation		未定位
-failover-core.mjs	154	不读		未定位
-failover-core.mjs	155	selector		未定位
-failover-core.mjs	156	多节点有通过		未定位
-failover-core.mjs	159	needsLatestHistory		未定位
-failover-core.mjs	163	assessLane		未定位
-failover-core.mjs	166	空页签		未定位
-failover-core.mjs	167	无测速地址		未定位
-failover-core.mjs	168	rs	backend/internal/mihomo/routeshape.go:155	已定位
-failover-core.mjs	170	allFailed		未定位
-failover-core.mjs	171	single 页签		未定位
-failover-core.mjs	176	selector 页签		未定位
-failover-core.mjs	180	lane.confirmed		未定位
-failover-core.mjs	181	selector health		未定位
-failover-core.mjs	184	多节点无通过		未定位
-failover-core.mjs	186	lane.kernelNow		未定位
-failover-core.mjs	190	kernelFresh 计算		未定位
-failover-core.mjs	193	Date.parse		未定位
-failover-core.mjs	196	新鲜判定		未定位
-failover-core.mjs	198	lane.confirmed		未定位
-failover-core.mjs	199	lane.health		未定位
-failover-core.mjs	200	日志		未定位
-failover-core.mjs	203	unknownAbove	backend/internal/failover/manager.go:1005	已定位
-failover-core.mjs	204	settleReorder	backend/internal/failover/manager.go:1015	已定位
-failover-core.mjs	206	日志		未定位
-failover-core.mjs	210	settleIfDone	backend/internal/failover/manager.go:1023	已定位
-failover-core.mjs	211	无待办		未定位
-failover-core.mjs	213	当前页签非 up		未定位
-failover-core.mjs	214	preferred	backend/internal/failover/manager.go:898	已定位
-failover-core.mjs	215	不是当前或上面有未知		未定位
-failover-core.mjs	216	nothingAbove	backend/internal/failover/manager.go:1047	已定位
-failover-core.mjs	217	落定或标记		未定位
-failover-core.mjs	223	decideRound		未定位
-failover-core.mjs	226	restorePrimary		未定位
-failover-core.mjs	227	holdMs		未定位
-failover-core.mjs	228	current		未定位
-failover-core.mjs	229	同步当前页签		未定位
-failover-core.mjs	233	无当前页签		未定位
-failover-core.mjs	237	upSince		未定位
-failover-core.mjs	239	failStreak		未定位
-failover-core.mjs	243	primaryUpSince		未定位
-failover-core.mjs	246	firstUp		未定位
-failover-core.mjs	247	anyUnknown	backend/internal/failover/manager.go:875	已定位
-failover-core.mjs	259	有待办且当前页签存在		未定位
-failover-core.mjs	262	preferred 即当前	backend/internal/failover/manager.go:898	已定位
-failover-core.mjs	264	首次 priority-changed		未定位
-failover-core.mjs	266	preferred 是主用	backend/internal/failover/manager.go:898	已定位
-failover-core.mjs	269	备用恢复		未定位
-failover-core.mjs	272	state.reorder.evaluated	backend/internal/auth/auth.go:62	已定位
-failover-core.mjs	279	当前页签 up		未定位
-failover-core.mjs	283	当前页签 down 且复查轮		未定位
-failover-core.mjs	286	全部失败		未定位
-failover-core.mjs	288	无当前页签		未定位
-failover-core.mjs	290	初始恢复		未定位
-failover-core.mjs	292	decision	backend/internal/failover/manager.go:809	已定位
-failover-core.mjs	297	decideRound 返回		未定位
-failover-core.mjs	301	needsSwitch		未定位
-failover-core.mjs	305	finishRound	backend/internal/failover/manager.go:1059	已定位
-failover-core.mjs	310	切换成功		未定位
-failover-core.mjs	311	from	backend/internal/dnsqlog/log.go:278	已定位
-failover-core.mjs	313	currentSince		未定位
-failover-core.mjs	314	lastSwitch		未定位
-failover-core.mjs	317	reorderMove 且待办存在		未定位
-failover-core.mjs	318	日志		未定位
-failover-core.mjs	319	切换失败		未定位
-failover-core.mjs	322	日志		未定位
-failover-core.mjs	323	同一出站只改关联		未定位
-failover-core.mjs	328	日志		未定位
-failover-core.mjs	332	moved		未定位
-failover-core.mjs	333	recheckPending		未定位
-failover-core.mjs	334	settleIfDone	backend/internal/failover/manager.go:1023	已定位
-failover-core.mjs	338	status 映射	backend/internal/contentfilter/rules.go:306	已定位
-failover-core.mjs	341	lastRoundAt		未定位
-failover-core.mjs	343	lastFullRoundAt		未定位
-failover-core.mjs	344	lastRoundResult		未定位
-failover-core.mjs	346	unconfirmed	backend/internal/failover/manager.go:1142	已定位
-failover-core.mjs	347	finishRound 返回	backend/internal/failover/manager.go:1059	已定位
-failover-core.mjs	351	roundIntervalOf		未定位
-failover-core.mjs	352	nextRoundDelay		未定位
-failover-core.mjs	354	skip	backend/internal/sub/miniyaml.go:476	已定位
-failover-core.mjs	355	recheck	backend/internal/api/failover/failover.go:84	已定位
-failover-core.mjs	356	unconfirmed	backend/internal/failover/manager.go:1142	已定位
-failover-core.mjs	357	reject	backend/internal/mihomo/dnsshape.go:131	已定位
-failover-core.mjs	358	正常间隔		未定位
+failover-core.mjs	10	test-url.mjs	backend/internal/failover/manager.go:13-20	一致
+failover-core.mjs	13	RECHECK_DELAY_MS	backend/internal/failover/manager.go:13-20	一致
+failover-core.mjs	18	REJECT_RETRY_MS	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	20	laneRole	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	21	sameOrder	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	23	freshLane	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	24	lane 基本字段	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	26	health 初值	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	31	initFailoverState	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	33	lanes 初始化	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	35	hintLane（prev）	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	36	hintLane（saved）	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	41	order	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	42	prevOrder	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	43	carried	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	44	reorder 规整	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	45	顺序变化	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	46	reorder 重建	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	47	日志	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	48	无顺序信息	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	49	reorder order-unknown	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	51	state 主体	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	52	rejectTag/settings	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	53	lanes/laneOrder/reorder	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	55	currentLaneId/currentSince	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	56	lastSwitch	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	57	status/paused 等	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	58	primaryUpSince/nodes 等	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	60	initFailoverState 返回	backend/internal/failover/manager.go:251-290,432	一致
+failover-core.mjs	64	persistedOf	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	66	laneById	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	68	laneForNow	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	69	无 now 或为拒绝	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	71	记录的当前页签引用匹配	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	72	按顺序找 ref	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	75	nowOf	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	79	recheckTargets	backend/internal/failover/manager.go:984-1003	一致
+failover-core.mjs	81	无当前页签或空页签	backend/internal/failover	一致
+failover-core.mjs	82	selector 页签	backend/internal/failover	一致
+failover-core.mjs	84	picked 有效性	backend/internal/failover	一致
+failover-core.mjs	86	其他页签	backend/internal/failover	一致
+failover-core.mjs	91	rejectTargets	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	93	遍历 lanes	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	94	空页签或无有效节点	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	95	picked	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	96	候选选择	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	112	roundPlan	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	115	父组缺失	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	117	引用不匹配	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	118	拒绝出站缺失	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	119	url	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	120	intervalMs	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	121	recheckRound	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	122	inReject	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	123	manualAt	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	124	forced	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	126	candidatesOnly	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	127	state.planFull	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	128	tags	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	130	手动重测项	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	131	force	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	133	since	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	136	复查轮的 critical 优先级	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	137	probe 项	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	140	expected	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	141	roundPlan 返回	backend/internal/failover/manager.go:642-794	一致
+failover-core.mjs	145	recordProbes	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	149	okNodesOf	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	153	laneObservation	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	154	不读	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	155	selector	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	156	多节点有通过	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	159	needsLatestHistory	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	163	assessLane	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	166	空页签	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	167	无测速地址	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	168	rs	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	170	allFailed	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	171	single 页签	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	176	selector 页签	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	180	lane.confirmed	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	181	selector health	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	184	多节点无通过	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	186	lane.kernelNow	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	190	kernelFresh 计算	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	193	Date.parse	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	196	新鲜判定	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	198	lane.confirmed	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	199	lane.health	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	200	日志	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	203	unknownAbove	backend/internal/failover/assess.go:8；manager.go:795-1057	一致
+failover-core.mjs	204	settleReorder	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	206	日志	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	210	settleIfDone	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	211	无待办	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	213	当前页签非 up	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	214	preferred	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	215	不是当前或上面有未知	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	216	nothingAbove	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	217	落定或标记	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	223	decideRound	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	226	restorePrimary	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	227	holdMs	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	228	current	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	229	同步当前页签	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	233	无当前页签	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	237	upSince	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	239	failStreak	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	243	primaryUpSince	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	246	firstUp	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	247	anyUnknown	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	259	有待办且当前页签存在	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	262	preferred 即当前	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	264	首次 priority-changed	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	266	preferred 是主用	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	269	备用恢复	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	272	state.reorder.evaluated	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	279	当前页签 up	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	283	当前页签 down 且复查轮	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	286	全部失败	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	288	无当前页签	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	290	初始恢复	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	292	decision	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	297	decideRound 返回	backend/internal/failover/manager.go:820-968,1005-1057	一致
+failover-core.mjs	301	needsSwitch	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	305	finishRound	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	310	切换成功	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	311	from	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	313	currentSince	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	314	lastSwitch	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	317	reorderMove 且待办存在	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	318	日志	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	319	切换失败	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	322	日志	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	323	同一出站只改关联	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	328	日志	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	332	moved	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	333	recheckPending	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	334	settleIfDone	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	338	status 映射	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	341	lastRoundAt	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	343	lastFullRoundAt	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	344	lastRoundResult	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	346	unconfirmed	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	347	finishRound 返回	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	351	roundIntervalOf	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	352	nextRoundDelay	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	354	skip	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	355	recheck	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	356	unconfirmed	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	357	reject	backend/internal/failover/manager.go:1059-1166	一致
+failover-core.mjs	358	正常间隔	backend/internal/failover/manager.go:1059-1166	一致
 flip.mjs	1	createHash	Go 包导入	一致（Go 移植）
 flip.mjs	2	withoutShareGuard	backend/internal/routetest/nodomain.go:24	未核对
 flip.mjs	17	FLIP_TAG_PREFIX	core/internal/routing/flip.go:21-115	一致

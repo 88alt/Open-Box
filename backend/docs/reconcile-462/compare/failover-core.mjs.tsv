@@ -1,0 +1,153 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+failover-core.mjs	10	import	test-url.mjs	一致	backend/internal/failover/manager.go:13-20	常量/导入	failover 对照 + 现有测试	读代码	
+failover-core.mjs	13	constant	RECHECK_DELAY_MS	一致	backend/internal/failover/manager.go:13-20	常量/导入	failover 对照 + 现有测试	读代码	
+failover-core.mjs	18	constant	REJECT_RETRY_MS	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	20	export	laneRole	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	21	function	sameOrder	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	23	export	freshLane	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	24	field	lane 基本字段	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	26	default	health 初值	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	31	export	initFailoverState	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	33	branch	lanes 初始化	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	35	branch	hintLane（prev）	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	36	default	hintLane（saved）	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	41	field	order	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	42	default	prevOrder	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	43	default	carried	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	44	branch	reorder 规整	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	45	branch	顺序变化	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	46	field	reorder 重建	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	47	command	日志	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	48	branch	无顺序信息	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	49	field	reorder order-unknown	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	51	field	state 主体	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	52	default	rejectTag/settings	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	53	field	lanes/laneOrder/reorder	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	55	default	currentLaneId/currentSince	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	56	default	lastSwitch	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	57	default	status/paused 等	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	58	default	primaryUpSince/nodes 等	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	60	function	initFailoverState 返回	一致	backend/internal/failover/manager.go:251-290,432	lane/state 初始化	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	64	export	persistedOf	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	66	export	laneById	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	68	export	laneForNow	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	69	branch	无 now 或为拒绝	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	71	branch	记录的当前页签引用匹配	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	72	branch	按顺序找 ref	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	75	function	nowOf	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	79	export	recheckTargets	一致	backend/internal/failover/manager.go:984-1003	laneById/laneForNow/nowOf	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	81	branch	无当前页签或空页签	一致	backend/internal/failover		failover 对照 + 现有测试	行为测试	
+failover-core.mjs	82	branch	selector 页签	一致	backend/internal/failover		failover 对照 + 现有测试	行为测试	
+failover-core.mjs	84	branch	picked 有效性	一致	backend/internal/failover		failover 对照 + 现有测试	行为测试	
+failover-core.mjs	86	branch	其他页签	一致	backend/internal/failover		failover 对照 + 现有测试	行为测试	
+failover-core.mjs	91	export	rejectTargets	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	93	branch	遍历 lanes	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	94	branch	空页签或无有效节点	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	95	function	picked	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	96	branch	候选选择	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	112	export	roundPlan	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	115	branch	父组缺失	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	117	branch	引用不匹配	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	118	branch	拒绝出站缺失	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	119	function	url	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	120	default	intervalMs	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	121	branch	recheckRound	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	122	branch	inReject	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	123	default	manualAt	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	124	field	forced	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	126	branch	candidatesOnly	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	127	field	state.planFull	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	128	branch	tags	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	130	branch	手动重测项	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	131	branch	force	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	133	branch	since	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	136	branch	复查轮的 critical 优先级	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	137	field	probe 项	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	140	default	expected	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	141	field	roundPlan 返回	一致	backend/internal/failover/manager.go:642-794	recheck/reject/roundPlan	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	145	export	recordProbes	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	149	function	okNodesOf	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	153	export	laneObservation	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	154	branch	不读	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	155	branch	selector	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	156	branch	多节点有通过	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	159	export	needsLatestHistory	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	163	export	assessLane	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	166	branch	空页签	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	167	branch	无测速地址	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	168	field	rs	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	170	branch	allFailed	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	171	branch	single 页签	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	176	branch	selector 页签	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	180	field	lane.confirmed	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	181	branch	selector health	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	184	branch	多节点无通过	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	186	field	lane.kernelNow	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	190	branch	kernelFresh 计算	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	193	function	Date.parse	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	196	branch	新鲜判定	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	198	field	lane.confirmed	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	199	branch	lane.health	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	200	command	日志	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	203	function	unknownAbove	一致	backend/internal/failover/assess.go:8；manager.go:795-1057	recordProbes/laneObservation/assessLane	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	204	function	settleReorder	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	206	command	日志	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	210	function	settleIfDone	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	211	branch	无待办	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	213	branch	当前页签非 up	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	214	branch	preferred	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	215	branch	不是当前或上面有未知	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	216	branch	nothingAbove	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	217	branch	落定或标记	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	223	export	decideRound	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	226	default	restorePrimary	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	227	default	holdMs	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	228	field	current	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	229	branch	同步当前页签	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	233	branch	无当前页签	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	237	branch	upSince	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	239	branch	failStreak	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	243	branch	primaryUpSince	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	246	function	firstUp	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	247	branch	anyUnknown	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	259	branch	有待办且当前页签存在	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	262	branch	preferred 即当前	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	264	branch	首次 priority-changed	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	266	branch	preferred 是主用	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	269	branch	备用恢复	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	272	field	state.reorder.evaluated	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	279	branch	当前页签 up	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	283	branch	当前页签 down 且复查轮	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	286	branch	全部失败	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	288	branch	无当前页签	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	290	branch	初始恢复	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	292	field	decision	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	297	function	decideRound 返回	一致	backend/internal/failover/manager.go:820-968,1005-1057	decideRound/settleReorder	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	301	export	needsSwitch	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	305	export	finishRound	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	310	branch	切换成功	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	311	field	from	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	313	field	currentSince	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	314	field	lastSwitch	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	317	branch	reorderMove 且待办存在	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	318	command	日志	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	319	branch	切换失败	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	322	command	日志	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	323	branch	同一出站只改关联	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	328	command	日志	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	332	branch	moved	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	333	field	recheckPending	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	334	function	settleIfDone	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	338	branch	status 映射	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	341	field	lastRoundAt	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	343	branch	lastFullRoundAt	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	344	field	lastRoundResult	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	346	branch	unconfirmed	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	347	function	finishRound 返回	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	351	export	roundIntervalOf	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	352	export	nextRoundDelay	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	354	branch	skip	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	355	branch	recheck	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	356	branch	unconfirmed	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	357	branch	reject	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
+failover-core.mjs	358	default	正常间隔	一致	backend/internal/failover/manager.go:1059-1166	finishRound/nextDelay	failover 对照 + 现有测试	行为测试	
