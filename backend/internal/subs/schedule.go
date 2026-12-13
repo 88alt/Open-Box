@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"regexp"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -116,6 +118,11 @@ func intField(m map[string]any, k string) (int, bool) {
 		return v, true
 	case int64:
 		return int(v), true
+	case string:
+		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+		if err == nil && f == float64(int(f)) {
+			return int(f), true
+		}
 	}
 	return 0, false
 }
