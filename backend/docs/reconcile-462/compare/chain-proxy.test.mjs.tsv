@@ -57,20 +57,20 @@ chain-proxy.test.mjs	88	branch	assert 静态组成员	一致（Go 测试覆盖�
 chain-proxy.test.mjs	89	branch	动态组断言循环	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
 chain-proxy.test.mjs	92	branch	assert 路由规则不含链式节点地址	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
 chain-proxy.test.mjs	93	branch	assert 普通节点无 detour	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
-chain-proxy.test.mjs	96	test	parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	97	branch	Thordata 纯文本	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	98	branch	密码含冒号	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	99	branch	host:port	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	100	branch	带 :// 不改写	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	101	branch	端口非法	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	102	branch	普通文本	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	103	branch	HTTP 代理循环	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	108	branch	assert node.type === 'http'	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	111	branch	assert emitOutbound	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	113	branch	https 账号	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	116	branch	assert tls.enabled	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	117	branch	assert tls.server_name	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	118	branch	assert server	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	119	branch	assert password	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
-chain-proxy.test.mjs	120	branch	assert 无主机报错	差异（main 不解析纯文本住宅代理）	core/internal/config/chain.go	462 把 host:port:user:pass 改写成 http://；main 未实现	代码对照	代码对照	
+chain-proxy.test.mjs	96	test	parseChainNode:住宅代理的纯文本账号 / http:// / https:// 都按 HTTP 代理接;出站带账号密码,https 带 TLS	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	97	branch	Thordata 纯文本	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	98	branch	密码含冒号	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	99	branch	host:port	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	100	branch	带 :// 不改写	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	101	branch	端口非法	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	102	branch	普通文本	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	103	branch	HTTP 代理循环	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	108	branch	assert node.type === 'http'	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	111	branch	assert emitOutbound	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	113	branch	https 账号	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	116	branch	assert tls.enabled	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	117	branch	assert tls.server_name	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	118	branch	assert server	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	119	branch	assert password	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.test.mjs	120	branch	assert 无主机报错	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
 chain-proxy.test.mjs	122	branch	assert socks5 仍是 socks	一致（Go 测试覆盖）	core/internal/config；backend/internal/sub	socks5 仍按 socks	测试通过	代码对照	

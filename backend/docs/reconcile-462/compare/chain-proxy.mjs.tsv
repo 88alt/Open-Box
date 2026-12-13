@@ -6,19 +6,19 @@ chain-proxy.mjs	16	export	CHAIN_SUBSCRIPTION_ID	差异（解析/校验/整理留
 chain-proxy.mjs	17	export	CHAIN_SOURCE_LABEL	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	18	constant	ID_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	19	function	isPlainObject	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	25	constant	HOST_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	26	constant	PORT_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	27	export	residentialToShareLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	28	default	residentialToShareLink 排除	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	30	branch	at = lastIndexOf('@')	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	31	branch	at > 0	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	34	default	colon 校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	37	default	格式校验	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	38	default	返回 http 链接	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	40	constant	parts	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	41	branch	两段 host:port	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	42	branch	四段以上	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	45	default	residentialToShareLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	25	constant	HOST_RE	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	26	constant	PORT_RE	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	27	export	residentialToShareLink	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	28	default	residentialToShareLink 排除	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	30	branch	at = lastIndexOf('@')	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	31	branch	at > 0	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	34	default	colon 校验	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	37	default	格式校验	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	38	default	返回 http 链接	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	40	constant	parts	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	41	branch	两段 host:port	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	42	branch	四段以上	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
+chain-proxy.mjs	45	default	residentialToShareLink	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
 chain-proxy.mjs	48	export	parseChainNode	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	49	constant	text	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	50	default	空内容	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	

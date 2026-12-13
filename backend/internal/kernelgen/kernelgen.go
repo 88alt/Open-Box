@@ -697,6 +697,9 @@ func chainNodes(profile map[string]any) []any {
 		if name == "" || strings.TrimSpace(link) == "" || up == "" {
 			continue
 		}
+		if converted := sub.ResidentialToShareLink(link); converted != "" {
+			link = converted
+		}
 		res, err := sub.Parse([]byte(link))
 		if err != nil || len(res.Nodes) == 0 {
 			continue
