@@ -442,100 +442,100 @@ dns-filter.mjs	209	blocks 分组循环	backend/internal/dnsfilter/artifact.go:20
 dns-filter.mjs	210	excluded	backend/internal/penetration/prematch.go:175	已定位
 dns-filter.mjs	211	rules.push(NXDOMAIN)	backend/internal/clientapp/app_public.go:226	已定位
 dns-filter.mjs	213	buildFilterConfig 返回		未定位
-dns-rewrite.mjs	19	net		未定位
-dns-rewrite.mjs	20	dnsmasqSafeDomain	backend/internal/system/dnstakeover.go:730	已定位
-dns-rewrite.mjs	22	DNS_REWRITE_TAG		未定位
-dns-rewrite.mjs	23	DNS_REWRITE_PORT		未定位
-dns-rewrite.mjs	24	DNS_REWRITE_MAX_RULES		未定位
-dns-rewrite.mjs	25	DNS_REWRITE_MAX_ADDRESSES		未定位
-dns-rewrite.mjs	27	DNS_REWRITE_FIXED_TTL		未定位
-dns-rewrite.mjs	28	DNS_REWRITE_INIT_VERSION		未定位
-dns-rewrite.mjs	30	DNS_REWRITE_DEFAULTS		未定位
-dns-rewrite.mjs	35	DNS_LABEL		未定位
-dns-rewrite.mjs	38	normalizeDomain	backend/internal/kerneldns/mihomo.go:79	已定位
-dns-rewrite.mjs	39	d	backend/internal/bandwidth/settings.go:237	已定位
-dns-rewrite.mjs	41	allowWildcard		未定位
-dns-rewrite.mjs	42	长度 / 星号校验		未定位
-dns-rewrite.mjs	43	labels	backend/internal/dnsrewrite/server.go:198	已定位
-dns-rewrite.mjs	45	normalizeDomain 返回	backend/internal/kerneldns/mihomo.go:79	已定位
-dns-rewrite.mjs	47	isWildcardSource		未定位
-dns-rewrite.mjs	48	wildcardBase		未定位
-dns-rewrite.mjs	50	normalizeAddress		未定位
-dns-rewrite.mjs	53	normalizeAddress		未定位
-dns-rewrite.mjs	56	normalizeRule		未定位
-dns-rewrite.mjs	59	addresses 收集		未定位
-dns-rewrite.mjs	60	address 合法		未定位
-dns-rewrite.mjs	65	normalizeRule.id		未定位
-dns-rewrite.mjs	66	normalizeRule.enabled		未定位
-dns-rewrite.mjs	70	normalizeRule 域名 / IP 二选一		未定位
-dns-rewrite.mjs	71	normalizeRule.note		未定位
-dns-rewrite.mjs	76	normalizeDnsRewrite		未定位
-dns-rewrite.mjs	77	rw		未定位
-dns-rewrite.mjs	78	rules 过滤	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	79	normalizeDnsRewrite 返回		未定位
-dns-rewrite.mjs	83	validateDnsRewrite		未定位
-dns-rewrite.mjs	84	validateDnsRewrite null		未定位
-dns-rewrite.mjs	85	validateDnsRewrite 类型		未定位
-dns-rewrite.mjs	86	enabled 类型	backend/internal/nodegroups/service.go:244	已定位
-dns-rewrite.mjs	87	rules 存在	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	88	rules 类型	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	89	rules 条数	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	91	逐条循环		未定位
-dns-rewrite.mjs	93	单条类型		未定位
-dns-rewrite.mjs	94	source	backend/internal/clientbuild/build.go:298	已定位
-dns-rewrite.mjs	95	source 非法	backend/internal/clientbuild/build.go:298	已定位
-dns-rewrite.mjs	96	源重复		未定位
-dns-rewrite.mjs	98	hasDomain		未定位
-dns-rewrite.mjs	100	addresses 类型		未定位
-dns-rewrite.mjs	101	二选一		未定位
-dns-rewrite.mjs	102	都为空		未定位
-dns-rewrite.mjs	103	域名型校验		未定位
-dns-rewrite.mjs	105	目标域名非法		未定位
-dns-rewrite.mjs	106	目标等于源		未定位
-dns-rewrite.mjs	108	地址数量		未定位
-dns-rewrite.mjs	109	地址合法性		未定位
-dns-rewrite.mjs	111	enabled 类型	backend/internal/nodegroups/service.go:244	已定位
-dns-rewrite.mjs	112	note 类型	backend/internal/entrybypass/resolve.go:329	已定位
-dns-rewrite.mjs	113	id 类型	backend/internal/contentfilter/document.go:113	已定位
-dns-rewrite.mjs	116	validateDnsRewrite 通过		未定位
-dns-rewrite.mjs	120	matchRewrite	backend/internal/routetest/rewrite.go:14	已定位
-dns-rewrite.mjs	121	name	backend/internal/clientapp/app_public.go:176	已定位
-dns-rewrite.mjs	122	name 非法	backend/internal/clientapp/app_public.go:176	已定位
-dns-rewrite.mjs	124	rules 循环	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	125	规则停用		未定位
-dns-rewrite.mjs	126	精确规则		未定位
-dns-rewrite.mjs	131	泛域名匹配		未定位
-dns-rewrite.mjs	132	最长后缀		未定位
-dns-rewrite.mjs	135	matchRewrite 返回	backend/internal/routetest/rewrite.go:14	已定位
-dns-rewrite.mjs	138	enabledRewriteRules		未定位
-dns-rewrite.mjs	142	rewriteForwardDomains		未定位
-dns-rewrite.mjs	144	规则循环		未定位
-dns-rewrite.mjs	145	safe		未定位
-dns-rewrite.mjs	146	safe 有效		未定位
-dns-rewrite.mjs	148	rewriteForwardDomains 返回		未定位
-dns-rewrite.mjs	152	rewriteDnsRules		未定位
-dns-rewrite.mjs	155	规则循环		未定位
-dns-rewrite.mjs	160	exact 非空	backend/internal/mihomo/routeshape.go:557	已定位
-dns-rewrite.mjs	161	suffix 非空	backend/internal/dnsdecide/decide.go:671	已定位
-dns-rewrite.mjs	164	rewriteDnsServer		未定位
-dns-rewrite.mjs	166	enabledRewriteSources		未定位
-dns-rewrite.mjs	170	ensureDnsRewriteDefaults		未定位
-dns-rewrite.mjs	171	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-dns-rewrite.mjs	172	current		未定位
-dns-rewrite.mjs	173	已初始化		未定位
-dns-rewrite.mjs	174	existing		未定位
-dns-rewrite.mjs	175	sources		未定位
-dns-rewrite.mjs	176	rules	backend/internal/clientapp/app_public.go:226	已定位
-dns-rewrite.mjs	177	store.setProfile		未定位
-dns-rewrite.mjs	178	ensureDnsRewriteDefaults 返回		未定位
-dns-rewrite.mjs	182	restoreDefaultRules		未定位
-dns-rewrite.mjs	183	list	backend/internal/clientapp/devices.go:189	已定位
-dns-rewrite.mjs	186	规则循环		未定位
-dns-rewrite.mjs	188	命中默认 id		未定位
-dns-rewrite.mjs	190	默认项补齐循环		未定位
-dns-rewrite.mjs	191	已出现		未定位
-dns-rewrite.mjs	193	用户已建同源规则		未定位
-dns-rewrite.mjs	196	restoreDefaultRules 返回		未定位
+dns-rewrite.mjs	19	net	Go 包导入	一致（Go 移植）
+dns-rewrite.mjs	20	dnsmasqSafeDomain	Go 包导入	一致（Go 移植）
+dns-rewrite.mjs	22	DNS_REWRITE_TAG	core/internal/dnsrewrite/dnsrewrite.go:15-18	一致
+dns-rewrite.mjs	23	DNS_REWRITE_PORT	core/internal/dnsrewrite/dnsrewrite.go:15-18	一致
+dns-rewrite.mjs	24	DNS_REWRITE_MAX_RULES	backend/internal/dnsrewrite/validate.go:10-13	一致
+dns-rewrite.mjs	25	DNS_REWRITE_MAX_ADDRESSES	backend/internal/dnsrewrite/validate.go:10-13	一致
+dns-rewrite.mjs	27	DNS_REWRITE_FIXED_TTL	backend/internal/dnsrewrite/server.go:58-70	一致
+dns-rewrite.mjs	28	DNS_REWRITE_INIT_VERSION	无对应；511 只在初始化时写 1	一致（511不启用）
+dns-rewrite.mjs	30	DNS_REWRITE_DEFAULTS	backend/internal/profile/defaults.go:169-185	一致（511增量）
+dns-rewrite.mjs	35	DNS_LABEL	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	38	normalizeDomain	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	39	d	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	41	allowWildcard	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	42	长度 / 星号校验	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	43	labels	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	45	normalizeDomain 返回	core/internal/dnsrewrite/dnsrewrite.go:33-70	一致
+dns-rewrite.mjs	47	isWildcardSource	core/internal/dnsrewrite/dnsrewrite.go:72；backend/cmd/openbox-backend/main.go:1476	一致
+dns-rewrite.mjs	48	wildcardBase	core/internal/dnsrewrite/dnsrewrite.go:72；backend/cmd/openbox-backend/main.go:1476	一致
+dns-rewrite.mjs	50	normalizeAddress	backend/internal/dnsrewrite/validate.go:61-73	一致
+dns-rewrite.mjs	53	normalizeAddress	backend/internal/dnsrewrite/validate.go:61-73	一致
+dns-rewrite.mjs	56	normalizeRule	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	59	addresses 收集	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	60	address 合法	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	65	normalizeRule.id	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	66	normalizeRule.enabled	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	70	normalizeRule 域名 / IP 二选一	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	71	normalizeRule.note	core/internal/dnsrewrite/dnsrewrite.go:113-145	一致（511增量）
+dns-rewrite.mjs	76	normalizeDnsRewrite	core/internal/dnsrewrite/dnsrewrite.go:147-167	一致
+dns-rewrite.mjs	77	rw	core/internal/dnsrewrite/dnsrewrite.go:147-167	一致
+dns-rewrite.mjs	78	rules 过滤	core/internal/dnsrewrite/dnsrewrite.go:147-167	一致
+dns-rewrite.mjs	79	normalizeDnsRewrite 返回	core/internal/dnsrewrite/dnsrewrite.go:147-167	一致
+dns-rewrite.mjs	83	validateDnsRewrite	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	84	validateDnsRewrite null	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	85	validateDnsRewrite 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	86	enabled 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	87	rules 存在	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	88	rules 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	89	rules 条数	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	91	逐条循环	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	93	单条类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	94	source	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	95	source 非法	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	96	源重复	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	98	hasDomain	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	100	addresses 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	101	二选一	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	102	都为空	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	103	域名型校验	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	105	目标域名非法	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	106	目标等于源	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	108	地址数量	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	109	地址合法性	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	111	enabled 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	112	note 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	113	id 类型	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	116	validateDnsRewrite 通过	backend/internal/dnsrewrite/validate.go:78-167	一致
+dns-rewrite.mjs	120	matchRewrite	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	121	name	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	122	name 非法	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	124	rules 循环	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	125	规则停用	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	126	精确规则	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	131	泛域名匹配	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	132	最长后缀	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	135	matchRewrite 返回	backend/internal/dnsrewrite/rules.go:68-82	一致
+dns-rewrite.mjs	138	enabledRewriteRules	core/internal/dnsrewrite/dnsrewrite.go:169-177	一致
+dns-rewrite.mjs	142	rewriteForwardDomains	backend/cmd/openbox-backend/main.go:1470-1487	一致（Go 部署侧）
+dns-rewrite.mjs	144	规则循环	backend/cmd/openbox-backend/main.go:1470-1487	一致（Go 部署侧）
+dns-rewrite.mjs	145	safe	backend/cmd/openbox-backend/main.go:1470-1487	一致（Go 部署侧）
+dns-rewrite.mjs	146	safe 有效	backend/cmd/openbox-backend/main.go:1470-1487	一致（Go 部署侧）
+dns-rewrite.mjs	148	rewriteForwardDomains 返回	backend/cmd/openbox-backend/main.go:1470-1487	一致（Go 部署侧）
+dns-rewrite.mjs	152	rewriteDnsRules	core/internal/dnsrewrite/dnsrewrite.go:179-200	一致（511增量）
+dns-rewrite.mjs	155	规则循环	core/internal/dnsrewrite/dnsrewrite.go:179-200	一致（511增量）
+dns-rewrite.mjs	160	exact 非空	core/internal/dnsrewrite/dnsrewrite.go:179-200	一致（511增量）
+dns-rewrite.mjs	161	suffix 非空	core/internal/dnsrewrite/dnsrewrite.go:179-200	一致（511增量）
+dns-rewrite.mjs	164	rewriteDnsServer	core/internal/dnsrewrite/dnsrewrite.go:202-205	一致
+dns-rewrite.mjs	166	enabledRewriteSources	backend/cmd/openbox-backend/main.go:1474-1487	一致（Go 部署侧）
+dns-rewrite.mjs	170	ensureDnsRewriteDefaults	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	171	profile	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	172	current	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	173	已初始化	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	174	existing	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	175	sources	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	176	rules	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	177	store.setProfile	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	178	ensureDnsRewriteDefaults 返回	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	182	restoreDefaultRules	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	183	list	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	186	规则循环	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	188	命中默认 id	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	190	默认项补齐循环	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	191	已出现	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	193	用户已建同源规则	无对应；462/511 未调用	一致（511不启用）
+dns-rewrite.mjs	196	restoreDefaultRules 返回	无对应；462/511 未调用	一致（511不启用）
 dns-upstream.mjs	10	IPV4_RE		未定位
 dns-upstream.mjs	11	IPV6_RE		未定位
 dns-upstream.mjs	13	DNS_PROTOCOLS		未定位

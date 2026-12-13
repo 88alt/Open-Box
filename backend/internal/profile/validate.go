@@ -11,6 +11,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsrewrite"
 	"github.com/timeflysoon/Open-Box/backend/internal/fakeipfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodeport"
 )
@@ -299,6 +300,9 @@ func checkDNS(p map[string]any) error {
 	if err := checkFakeIPFilter(dns); err != nil {
 		return err
 	}
+	if err := checkDNSRewrite(dns); err != nil {
+		return err
+	}
 	for _, side := range []string{"direct", "proxy"} {
 		if err := wantEnum(dns, side+"Protocol", "dns."+side+"Protocol", dnsProtocols); err != nil {
 			return err
@@ -317,6 +321,15 @@ func checkDNS(p map[string]any) error {
 		}
 	}
 	return nil
+}
+
+// checkDNSRewrite:面板 DNS 页「DNS 重写」的保存校验(462/511 的 validateDnsRewrite)。
+func checkDNSRewrite(dns map[string]any) error {
+	v, ok := dns["rewrite"]
+	if !ok || v == nil {
+		return nil
+	}
+	return dnsrewrite.ValidateConfig(v)
 }
 
 // checkFakeIPFilter:面板 DNS 页「不进 FakeIP 的域名」(档案 dns.fakeIpFilter = {enabled, mode, entries}),

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、dns-rewrite 94、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -445,100 +445,100 @@
 | 441 | `dns-filter.mjs:210` | constant | excluded — 放行集合:userAllow + allowImportant(+ 非重要轮再加 allow) |  |  | 未核对 |  |  |  |
 | 442 | `dns-filter.mjs:211` | command | rules.push(NXDOMAIN) — 命中 block 集合且不在放行集合 → predefined NXDOMAIN |  |  | 未核对 |  |  |  |
 | 443 | `dns-filter.mjs:213` | default | buildFilterConfig 返回 — 返回 { rules, sets } |  |  | 未核对 |  |  |  |
-| 444 | `dns-rewrite.mjs:19` | import | net — 从 node:net 导入 net(IP 校验) |  |  | 未核对 |  |  |  |
-| 445 | `dns-rewrite.mjs:20` | import | dnsmasqSafeDomain — 从 ./dns-names.mjs 导入 dnsmasq 域名规范化 |  |  | 未核对 |  |  |  |
-| 446 | `dns-rewrite.mjs:22` | export | DNS_REWRITE_TAG — 导出 'dns-rewrite':重写解析器 tag |  |  | 未核对 |  |  |  |
-| 447 | `dns-rewrite.mjs:23` | export | DNS_REWRITE_PORT — 导出 7854:面板进程重写服务端口 |  |  | 未核对 |  |  |  |
-| 448 | `dns-rewrite.mjs:24` | export | DNS_REWRITE_MAX_RULES — 导出 200:最多重写规则条数 |  |  | 未核对 |  |  |  |
-| 449 | `dns-rewrite.mjs:25` | export | DNS_REWRITE_MAX_ADDRESSES — 导出 16:单条最多固定地址数 |  |  | 未核对 |  |  |  |
-| 450 | `dns-rewrite.mjs:27` | export | DNS_REWRITE_FIXED_TTL — 导出 60:固定地址 / 合成 CNAME 的 TTL 秒数 |  |  | 未核对 |  |  |  |
-| 451 | `dns-rewrite.mjs:28` | export | DNS_REWRITE_INIT_VERSION — 导出 1:初始化版本号 |  |  | 未核对 |  |  |  |
-| 452 | `dns-rewrite.mjs:30` | export | DNS_REWRITE_DEFAULTS — 导出冻结的两条默认规则(services.googleapis.cn / developers.google.cn → .com) |  |  | 未核对 |  |  |  |
-| 453 | `dns-rewrite.mjs:35` | constant | DNS_LABEL — DNS 标签正则(1-63,首尾非连字符) |  |  | 未核对 |  |  |  |
-| 454 | `dns-rewrite.mjs:38` | export | normalizeDomain — 导出函数:域名小写 / 去空白 / 去末尾点,可选支持 *. 泛域名;非法返回空串 |  |  | 未核对 |  |  |  |
-| 455 | `dns-rewrite.mjs:39` | command | d — 原始值 trim + 小写 + 去掉末尾点 |  |  | 未核对 |  |  |  |
-| 456 | `dns-rewrite.mjs:41` | branch | allowWildcard — 允许时识别 '*.',剥掉前缀并置 wildcard |  |  | 未核对 |  |  |  |
-| 457 | `dns-rewrite.mjs:42` | branch | 长度 / 星号校验 — 空、>253 字符、含 '*' 返回空串 |  |  | 未核对 |  |  |  |
-| 458 | `dns-rewrite.mjs:43` | branch | labels — 按点切分后逐标签校验 |  |  | 未核对 |  |  |  |
-| 459 | `dns-rewrite.mjs:45` | default | normalizeDomain 返回 — 泛域名补回 '*.' 前缀 |  |  | 未核对 |  |  |  |
-| 460 | `dns-rewrite.mjs:47` | export | isWildcardSource — 导出函数:源域名是否 '*. ' 开头 |  |  | 未核对 |  |  |  |
-| 461 | `dns-rewrite.mjs:48` | function | wildcardBase — 去掉 '*.' 前缀得到根域 |  |  | 未核对 |  |  |  |
-| 462 | `dns-rewrite.mjs:50` | function | normalizeAddress — 固定地址归一化:小写 + net.isIP 校验 |  |  | 未核对 |  |  |  |
-| 463 | `dns-rewrite.mjs:53` | default | normalizeAddress — 非 IPv4 / IPv6 返回空串 |  |  | 未核对 |  |  |  |
-| 464 | `dns-rewrite.mjs:56` | export | normalizeRule — 导出函数:一条重写规则归一化(id/enabled/source/domain/addresses/note) |  |  | 未核对 |  |  |  |
-| 465 | `dns-rewrite.mjs:59` | branch | addresses 收集 — 非数组按空数组,逐项归一化并去重 |  |  | 未核对 |  |  |  |
-| 466 | `dns-rewrite.mjs:60` | branch | address 合法 — 合法且未出现过才加入 |  |  | 未核对 |  |  |  |
-| 467 | `dns-rewrite.mjs:65` | default | normalizeRule.id — 缺省 'rw-<index+1>' |  |  | 未核对 |  |  |  |
-| 468 | `dns-rewrite.mjs:66` | default | normalizeRule.enabled — enabled !== false,默认启用 |  |  | 未核对 |  |  |  |
-| 469 | `dns-rewrite.mjs:70` | branch | normalizeRule 域名 / IP 二选一 — 有目标域名时 addresses 置空,否则保留地址 |  |  | 未核对 |  |  |  |
-| 470 | `dns-rewrite.mjs:71` | default | normalizeRule.note — 备注截到 200 字 |  |  | 未核对 |  |  |  |
-| 471 | `dns-rewrite.mjs:76` | export | normalizeDnsRewrite — 导出函数:档案 dns 段的重写配置 → { enabled, initialized, rules } |  |  | 未核对 |  |  |  |
-| 472 | `dns-rewrite.mjs:77` | default | rw — dns.rewrite 非对象时按 null(等于还没初始化) |  |  | 未核对 |  |  |  |
-| 473 | `dns-rewrite.mjs:78` | branch | rules 过滤 — 逐条归一化,只留「有源 + 有目标域名或地址」的 |  |  | 未核对 |  |  |  |
-| 474 | `dns-rewrite.mjs:79` | default | normalizeDnsRewrite 返回 — enabled 默认 true,initialized 由 rw.initialized 决定 |  |  | 未核对 |  |  |  |
-| 475 | `dns-rewrite.mjs:83` | export | validateDnsRewrite — 导出函数:写入前校验重写配置,合法返回空串,不合法返回具体文案 |  |  | 未核对 |  |  |  |
-| 476 | `dns-rewrite.mjs:84` | default | validateDnsRewrite null — null / undefined 视为不修改,返回空串 |  |  | 未核对 |  |  |  |
-| 477 | `dns-rewrite.mjs:85` | branch | validateDnsRewrite 类型 — 非对象 / 数组 → 'must be an object' |  |  | 未核对 |  |  |  |
-| 478 | `dns-rewrite.mjs:86` | branch | enabled 类型 — 必须是布尔 |  |  | 未核对 |  |  |  |
-| 479 | `dns-rewrite.mjs:87` | branch | rules 存在 — 存在则逐条校验 |  |  | 未核对 |  |  |  |
-| 480 | `dns-rewrite.mjs:88` | branch | rules 类型 — 必须是数组 |  |  | 未核对 |  |  |  |
-| 481 | `dns-rewrite.mjs:89` | branch | rules 条数 — 超过 DNS_REWRITE_MAX_RULES(200)报错 |  |  | 未核对 |  |  |  |
-| 482 | `dns-rewrite.mjs:91` | branch | 逐条循环 — 按下标校验每条规则 |  |  | 未核对 |  |  |  |
-| 483 | `dns-rewrite.mjs:93` | branch | 单条类型 — 非对象报「第 N 条不是对象」 |  |  | 未核对 |  |  |  |
-| 484 | `dns-rewrite.mjs:94` | function | source — 源域名归一化(允许泛域名) |  |  | 未核对 |  |  |  |
-| 485 | `dns-rewrite.mjs:95` | branch | source 非法 — 报非法源域名 |  |  | 未核对 |  |  |  |
-| 486 | `dns-rewrite.mjs:96` | branch | 源重复 — seen 已有 → 报重复 |  |  | 未核对 |  |  |  |
-| 487 | `dns-rewrite.mjs:98` | branch | hasDomain — domain 非空 |  |  | 未核对 |  |  |  |
-| 488 | `dns-rewrite.mjs:100` | branch | addresses 类型 — 不是数组报错 |  |  | 未核对 |  |  |  |
-| 489 | `dns-rewrite.mjs:101` | branch | 二选一 — 域名与地址同时填报错 |  |  | 未核对 |  |  |  |
-| 490 | `dns-rewrite.mjs:102` | branch | 都为空 — 报「要填目标域名或至少一个地址」 |  |  | 未核对 |  |  |  |
-| 491 | `dns-rewrite.mjs:103` | branch | 域名型校验 — 目标域名归一化 + 不能等于源 |  |  | 未核对 |  |  |  |
-| 492 | `dns-rewrite.mjs:105` | branch | 目标域名非法 — 报错 |  |  | 未核对 |  |  |  |
-| 493 | `dns-rewrite.mjs:106` | branch | 目标等于源 — 报错 |  |  | 未核对 |  |  |  |
-| 494 | `dns-rewrite.mjs:108` | branch | 地址数量 — 超过 16 个报错 |  |  | 未核对 |  |  |  |
-| 495 | `dns-rewrite.mjs:109` | branch | 地址合法性 — 逐个 net.isIP 校验 |  |  | 未核对 |  |  |  |
-| 496 | `dns-rewrite.mjs:111` | branch | enabled 类型 — 必须是布尔 |  |  | 未核对 |  |  |  |
-| 497 | `dns-rewrite.mjs:112` | branch | note 类型 — 必须是字符串 |  |  | 未核对 |  |  |  |
-| 498 | `dns-rewrite.mjs:113` | branch | id 类型 — 必须是字符串 |  |  | 未核对 |  |  |  |
-| 499 | `dns-rewrite.mjs:116` | default | validateDnsRewrite 通过 — 返回空串 |  |  | 未核对 |  |  |  |
-| 500 | `dns-rewrite.mjs:120` | export | matchRewrite — 导出函数:找命中的规则(精确优先,其次后缀最长的泛域名) |  |  | 未核对 |  |  |  |
-| 501 | `dns-rewrite.mjs:121` | function | name — 查询名归一化 |  |  | 未核对 |  |  |  |
-| 502 | `dns-rewrite.mjs:122` | branch | name 非法 — 返回 null |  |  | 未核对 |  |  |  |
-| 503 | `dns-rewrite.mjs:124` | branch | rules 循环 — 遍历规则 |  |  | 未核对 |  |  |  |
-| 504 | `dns-rewrite.mjs:125` | branch | 规则停用 — 跳过 |  |  | 未核对 |  |  |  |
-| 505 | `dns-rewrite.mjs:126` | branch | 精确规则 — 源 === 查询名立即返回 |  |  | 未核对 |  |  |  |
-| 506 | `dns-rewrite.mjs:131` | branch | 泛域名匹配 — 必须比根域多一级以上且以 '.根域' 结尾 |  |  | 未核对 |  |  |  |
-| 507 | `dns-rewrite.mjs:132` | branch | 最长后缀 — 根域更长才替换 best |  |  | 未核对 |  |  |  |
-| 508 | `dns-rewrite.mjs:135` | default | matchRewrite 返回 — 没命中返回 null |  |  | 未核对 |  |  |  |
-| 509 | `dns-rewrite.mjs:138` | export | enabledRewriteRules — 导出函数:启用的、有效的重写规则 |  |  | 未核对 |  |  |  |
-| 510 | `dns-rewrite.mjs:142` | export | rewriteForwardDomains — 导出函数:dnsmasq 转发名单里的源域名(泛域名写根域) |  |  | 未核对 |  |  |  |
-| 511 | `dns-rewrite.mjs:144` | branch | 规则循环 — 逐条取源域名 |  |  | 未核对 |  |  |  |
-| 512 | `dns-rewrite.mjs:145` | function | safe — dnsmasqSafeDomain(泛域名取根域) |  |  | 未核对 |  |  |  |
-| 513 | `dns-rewrite.mjs:146` | branch | safe 有效 — 写不进 dnsmasq 的域名丢弃 |  |  | 未核对 |  |  |  |
-| 514 | `dns-rewrite.mjs:148` | default | rewriteForwardDomains 返回 — 返回去重后的域名数组 |  |  | 未核对 |  |  |  |
-| 515 | `dns-rewrite.mjs:152` | export | rewriteDnsRules — 导出函数:生成内核 dns.rules 里的重写匹配规则 |  |  | 未核对 |  |  |  |
-| 516 | `dns-rewrite.mjs:155` | branch | 规则循环 — 精确进 exact,泛域名进 suffix(带前导点) |  |  | 未核对 |  |  |  |
-| 517 | `dns-rewrite.mjs:160` | branch | exact 非空 — 生成 { domain, server: DNS_REWRITE_TAG } |  |  | 未核对 |  |  |  |
-| 518 | `dns-rewrite.mjs:161` | branch | suffix 非空 — 生成 { domain_suffix, server: DNS_REWRITE_TAG } |  |  | 未核对 |  |  |  |
-| 519 | `dns-rewrite.mjs:164` | export | rewriteDnsServer — 导出函数:重写解析器服务器 { type:'udp', tag, server:'127.0.0.1', server_port:7854 } |  |  | 未核对 |  |  |  |
-| 520 | `dns-rewrite.mjs:166` | export | enabledRewriteSources — 导出函数:启用的重写源域名列表 |  |  | 未核对 |  |  |  |
-| 521 | `dns-rewrite.mjs:170` | export | ensureDnsRewriteDefaults — 导出函数:首次引入功能时补两条默认规则并记 initialized,返回是否写过 |  |  | 未核对 |  |  |  |
-| 522 | `dns-rewrite.mjs:171` | default | profile — store.getProfile() 为空时按空对象 |  |  | 未核对 |  |  |  |
-| 523 | `dns-rewrite.mjs:172` | function | current — 现有重写配置归一化 |  |  | 未核对 |  |  |  |
-| 524 | `dns-rewrite.mjs:173` | branch | 已初始化 — initialized 为真 → 返回 false,不动用户数据 |  |  | 未核对 |  |  |  |
-| 525 | `dns-rewrite.mjs:174` | branch | existing — 已有规则逐条归一化,非数组则空 |  |  | 未核对 |  |  |  |
-| 526 | `dns-rewrite.mjs:175` | constant | sources — 已有源域名集合(同源的默认项不覆盖) |  |  | 未核对 |  |  |  |
-| 527 | `dns-rewrite.mjs:176` | constant | rules — 已有规则 + 未出现过的默认规则 |  |  | 未核对 |  |  |  |
-| 528 | `dns-rewrite.mjs:177` | file-write | store.setProfile — 写回档案 dns.rewrite:initialized=1 + rules(经 store 持久化) |  |  | 未核对 |  |  |  |
-| 529 | `dns-rewrite.mjs:178` | default | ensureDnsRewriteDefaults 返回 — 写过返回 true |  |  | 未核对 |  |  |  |
-| 530 | `dns-rewrite.mjs:182` | export | restoreDefaultRules — 导出函数:「恢复默认」只重置两条默认项,其余规则原样保留 |  |  | 未核对 |  |  |  |
-| 531 | `dns-rewrite.mjs:183` | default | list — 非数组按空数组后逐条归一化 |  |  | 未核对 |  |  |  |
-| 532 | `dns-rewrite.mjs:186` | branch | 规则循环 — 按稳定 id 找默认项 |  |  | 未核对 |  |  |  |
-| 533 | `dns-rewrite.mjs:188` | branch | 命中默认 id — 重置为默认值并记录已出现 |  |  | 未核对 |  |  |  |
-| 534 | `dns-rewrite.mjs:190` | branch | 默认项补齐循环 — 补齐尚未出现的默认项 |  |  | 未核对 |  |  |  |
-| 535 | `dns-rewrite.mjs:191` | branch | 已出现 — 跳过 |  |  | 未核对 |  |  |  |
-| 536 | `dns-rewrite.mjs:193` | branch | 用户已建同源规则 — 默认项让位,避免重复源 |  |  | 未核对 |  |  |  |
-| 537 | `dns-rewrite.mjs:196` | default | restoreDefaultRules 返回 — 返回新规则列表 |  |  | 未核对 |  |  |  |
+| 444 | `dns-rewrite.mjs:19` | import | net — 从 node:net 导入 net(IP 校验) | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | core/backend 对照 | 读代码 |  |
+| 445 | `dns-rewrite.mjs:20` | import | dnsmasqSafeDomain — 从 ./dns-names.mjs 导入 dnsmasq 域名规范化 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | core/backend 对照 | 读代码 |  |
+| 446 | `dns-rewrite.mjs:22` | export | DNS_REWRITE_TAG — 导出 'dns-rewrite':重写解析器 tag | core/internal/dnsrewrite/dnsrewrite.go:15-18 | 同 tag / 端口 | 一致 | core/backend 对照 | 读代码 |  |
+| 447 | `dns-rewrite.mjs:23` | export | DNS_REWRITE_PORT — 导出 7854:面板进程重写服务端口 | core/internal/dnsrewrite/dnsrewrite.go:15-18 | 同 tag / 端口 | 一致 | core/backend 对照 | 读代码 |  |
+| 448 | `dns-rewrite.mjs:24` | export | DNS_REWRITE_MAX_RULES — 导出 200:最多重写规则条数 | backend/internal/dnsrewrite/validate.go:10-13 | 200 条 / 16 地址 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 449 | `dns-rewrite.mjs:25` | export | DNS_REWRITE_MAX_ADDRESSES — 导出 16:单条最多固定地址数 | backend/internal/dnsrewrite/validate.go:10-13 | 200 条 / 16 地址 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 450 | `dns-rewrite.mjs:27` | export | DNS_REWRITE_FIXED_TTL — 导出 60:固定地址 / 合成 CNAME 的 TTL 秒数 | backend/internal/dnsrewrite/server.go:58-70 | TTL 60 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 451 | `dns-rewrite.mjs:28` | export | DNS_REWRITE_INIT_VERSION — 导出 1:初始化版本号 | 无对应；511 只在初始化时写 1 | ensure 默认未调用 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 452 | `dns-rewrite.mjs:30` | export | DNS_REWRITE_DEFAULTS — 导出冻结的两条默认规则(services.googleapis.cn / developers.google.cn → .com) | backend/internal/profile/defaults.go:169-185 | 511 两条泛域名默认项 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 产物 diff 实证 |  |
+| 453 | `dns-rewrite.mjs:35` | constant | DNS_LABEL — DNS 标签正则(1-63,首尾非连字符) | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 454 | `dns-rewrite.mjs:38` | export | normalizeDomain — 导出函数:域名小写 / 去空白 / 去末尾点,可选支持 *. 泛域名;非法返回空串 | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 455 | `dns-rewrite.mjs:39` | command | d — 原始值 trim + 小写 + 去掉末尾点 | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 456 | `dns-rewrite.mjs:41` | branch | allowWildcard — 允许时识别 '*.',剥掉前缀并置 wildcard | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 457 | `dns-rewrite.mjs:42` | branch | 长度 / 星号校验 — 空、>253 字符、含 '*' 返回空串 | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 458 | `dns-rewrite.mjs:43` | branch | labels — 按点切分后逐标签校验 | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 459 | `dns-rewrite.mjs:45` | default | normalizeDomain 返回 — 泛域名补回 '*.' 前缀 | core/internal/dnsrewrite/dnsrewrite.go:33-70 | 域名标签/泛域名 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 460 | `dns-rewrite.mjs:47` | export | isWildcardSource — 导出函数:源域名是否 '*. ' 开头 | core/internal/dnsrewrite/dnsrewrite.go:72；backend/cmd/openbox-backend/main.go:1476 | *. 前缀/根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 461 | `dns-rewrite.mjs:48` | function | wildcardBase — 去掉 '*.' 前缀得到根域 | core/internal/dnsrewrite/dnsrewrite.go:72；backend/cmd/openbox-backend/main.go:1476 | *. 前缀/根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 462 | `dns-rewrite.mjs:50` | function | normalizeAddress — 固定地址归一化:小写 + net.isIP 校验 | backend/internal/dnsrewrite/validate.go:61-73 | IPv4/IPv6 校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 463 | `dns-rewrite.mjs:53` | default | normalizeAddress — 非 IPv4 / IPv6 返回空串 | backend/internal/dnsrewrite/validate.go:61-73 | IPv4/IPv6 校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 464 | `dns-rewrite.mjs:56` | export | normalizeRule — 导出函数:一条重写规则归一化(id/enabled/source/domain/addresses/note) | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 465 | `dns-rewrite.mjs:59` | branch | addresses 收集 — 非数组按空数组,逐项归一化并去重 | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 466 | `dns-rewrite.mjs:60` | branch | address 合法 — 合法且未出现过才加入 | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 467 | `dns-rewrite.mjs:65` | default | normalizeRule.id — 缺省 'rw-<index+1>' | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 468 | `dns-rewrite.mjs:66` | default | normalizeRule.enabled — enabled !== false,默认启用 | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 469 | `dns-rewrite.mjs:70` | branch | normalizeRule 域名 / IP 二选一 — 有目标域名时 addresses 置空,否则保留地址 | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 470 | `dns-rewrite.mjs:71` | default | normalizeRule.note — 备注截到 200 字 | core/internal/dnsrewrite/dnsrewrite.go:113-145 | 目标泛域名 + note 200 | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 471 | `dns-rewrite.mjs:76` | export | normalizeDnsRewrite — 导出函数:档案 dns 段的重写配置 → { enabled, initialized, rules } | core/internal/dnsrewrite/dnsrewrite.go:147-167 | enabled/initialized/rules | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 472 | `dns-rewrite.mjs:77` | default | rw — dns.rewrite 非对象时按 null(等于还没初始化) | core/internal/dnsrewrite/dnsrewrite.go:147-167 | enabled/initialized/rules | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 473 | `dns-rewrite.mjs:78` | branch | rules 过滤 — 逐条归一化,只留「有源 + 有目标域名或地址」的 | core/internal/dnsrewrite/dnsrewrite.go:147-167 | enabled/initialized/rules | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 474 | `dns-rewrite.mjs:79` | default | normalizeDnsRewrite 返回 — enabled 默认 true,initialized 由 rw.initialized 决定 | core/internal/dnsrewrite/dnsrewrite.go:147-167 | enabled/initialized/rules | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 475 | `dns-rewrite.mjs:83` | export | validateDnsRewrite — 导出函数:写入前校验重写配置,合法返回空串,不合法返回具体文案 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 476 | `dns-rewrite.mjs:84` | default | validateDnsRewrite null — null / undefined 视为不修改,返回空串 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 477 | `dns-rewrite.mjs:85` | branch | validateDnsRewrite 类型 — 非对象 / 数组 → 'must be an object' | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 478 | `dns-rewrite.mjs:86` | branch | enabled 类型 — 必须是布尔 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 479 | `dns-rewrite.mjs:87` | branch | rules 存在 — 存在则逐条校验 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 480 | `dns-rewrite.mjs:88` | branch | rules 类型 — 必须是数组 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 481 | `dns-rewrite.mjs:89` | branch | rules 条数 — 超过 DNS_REWRITE_MAX_RULES(200)报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 482 | `dns-rewrite.mjs:91` | branch | 逐条循环 — 按下标校验每条规则 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 483 | `dns-rewrite.mjs:93` | branch | 单条类型 — 非对象报「第 N 条不是对象」 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 484 | `dns-rewrite.mjs:94` | function | source — 源域名归一化(允许泛域名) | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 485 | `dns-rewrite.mjs:95` | branch | source 非法 — 报非法源域名 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 486 | `dns-rewrite.mjs:96` | branch | 源重复 — seen 已有 → 报重复 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 487 | `dns-rewrite.mjs:98` | branch | hasDomain — domain 非空 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 488 | `dns-rewrite.mjs:100` | branch | addresses 类型 — 不是数组报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 489 | `dns-rewrite.mjs:101` | branch | 二选一 — 域名与地址同时填报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 490 | `dns-rewrite.mjs:102` | branch | 都为空 — 报「要填目标域名或至少一个地址」 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 491 | `dns-rewrite.mjs:103` | branch | 域名型校验 — 目标域名归一化 + 不能等于源 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 492 | `dns-rewrite.mjs:105` | branch | 目标域名非法 — 报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 493 | `dns-rewrite.mjs:106` | branch | 目标等于源 — 报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 494 | `dns-rewrite.mjs:108` | branch | 地址数量 — 超过 16 个报错 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 495 | `dns-rewrite.mjs:109` | branch | 地址合法性 — 逐个 net.isIP 校验 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 496 | `dns-rewrite.mjs:111` | branch | enabled 类型 — 必须是布尔 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 497 | `dns-rewrite.mjs:112` | branch | note 类型 — 必须是字符串 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 498 | `dns-rewrite.mjs:113` | branch | id 类型 — 必须是字符串 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 499 | `dns-rewrite.mjs:116` | default | validateDnsRewrite 通过 — 返回空串 | backend/internal/dnsrewrite/validate.go:78-167 | 保存前逐条校验 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 500 | `dns-rewrite.mjs:120` | export | matchRewrite — 导出函数:找命中的规则(精确优先,其次后缀最长的泛域名) | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 501 | `dns-rewrite.mjs:121` | function | name — 查询名归一化 | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 502 | `dns-rewrite.mjs:122` | branch | name 非法 — 返回 null | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 503 | `dns-rewrite.mjs:124` | branch | rules 循环 — 遍历规则 | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 504 | `dns-rewrite.mjs:125` | branch | 规则停用 — 跳过 | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 505 | `dns-rewrite.mjs:126` | branch | 精确规则 — 源 === 查询名立即返回 | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 506 | `dns-rewrite.mjs:131` | branch | 泛域名匹配 — 必须比根域多一级以上且以 '.根域' 结尾 | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 507 | `dns-rewrite.mjs:132` | branch | 最长后缀 — 根域更长才替换 best | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 508 | `dns-rewrite.mjs:135` | default | matchRewrite 返回 — 没命中返回 null | backend/internal/dnsrewrite/rules.go:68-82 | 精确优先/最长泛域名/不含根域 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 509 | `dns-rewrite.mjs:138` | export | enabledRewriteRules — 导出函数:启用的、有效的重写规则 | core/internal/dnsrewrite/dnsrewrite.go:169-177 | 启用规则过滤 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 510 | `dns-rewrite.mjs:142` | export | rewriteForwardDomains — 导出函数:dnsmasq 转发名单里的源域名(泛域名写根域) | backend/cmd/openbox-backend/main.go:1470-1487 | dnsmasq 转发源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 511 | `dns-rewrite.mjs:144` | branch | 规则循环 — 逐条取源域名 | backend/cmd/openbox-backend/main.go:1470-1487 | dnsmasq 转发源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 512 | `dns-rewrite.mjs:145` | function | safe — dnsmasqSafeDomain(泛域名取根域) | backend/cmd/openbox-backend/main.go:1470-1487 | dnsmasq 转发源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 513 | `dns-rewrite.mjs:146` | branch | safe 有效 — 写不进 dnsmasq 的域名丢弃 | backend/cmd/openbox-backend/main.go:1470-1487 | dnsmasq 转发源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 514 | `dns-rewrite.mjs:148` | default | rewriteForwardDomains 返回 — 返回去重后的域名数组 | backend/cmd/openbox-backend/main.go:1470-1487 | dnsmasq 转发源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 515 | `dns-rewrite.mjs:152` | export | rewriteDnsRules — 导出函数:生成内核 dns.rules 里的重写匹配规则 | core/internal/dnsrewrite/dnsrewrite.go:179-200 | 511 加 query_type A/AAAA/CNAME | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 516 | `dns-rewrite.mjs:155` | branch | 规则循环 — 精确进 exact,泛域名进 suffix(带前导点) | core/internal/dnsrewrite/dnsrewrite.go:179-200 | 511 加 query_type A/AAAA/CNAME | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 517 | `dns-rewrite.mjs:160` | branch | exact 非空 — 生成 { domain, server: DNS_REWRITE_TAG } | core/internal/dnsrewrite/dnsrewrite.go:179-200 | 511 加 query_type A/AAAA/CNAME | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 518 | `dns-rewrite.mjs:161` | branch | suffix 非空 — 生成 { domain_suffix, server: DNS_REWRITE_TAG } | core/internal/dnsrewrite/dnsrewrite.go:179-200 | 511 加 query_type A/AAAA/CNAME | 一致（511增量） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 519 | `dns-rewrite.mjs:164` | export | rewriteDnsServer — 导出函数:重写解析器服务器 { type:'udp', tag, server:'127.0.0.1', server_port:7854 } | core/internal/dnsrewrite/dnsrewrite.go:202-205 | 127.0.0.1:7854 | 一致 | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 520 | `dns-rewrite.mjs:166` | export | enabledRewriteSources — 导出函数:启用的重写源域名列表 | backend/cmd/openbox-backend/main.go:1474-1487 | 重写源域名内联 | 一致（Go 部署侧） | core/backend 对照 + 向量/行为测试 | 行为测试 |  |
+| 521 | `dns-rewrite.mjs:170` | export | ensureDnsRewriteDefaults — 导出函数:首次引入功能时补两条默认规则并记 initialized,返回是否写过 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 522 | `dns-rewrite.mjs:171` | default | profile — store.getProfile() 为空时按空对象 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 523 | `dns-rewrite.mjs:172` | function | current — 现有重写配置归一化 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 524 | `dns-rewrite.mjs:173` | branch | 已初始化 — initialized 为真 → 返回 false,不动用户数据 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 525 | `dns-rewrite.mjs:174` | branch | existing — 已有规则逐条归一化,非数组则空 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 526 | `dns-rewrite.mjs:175` | constant | sources — 已有源域名集合(同源的默认项不覆盖) | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 527 | `dns-rewrite.mjs:176` | constant | rules — 已有规则 + 未出现过的默认规则 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 528 | `dns-rewrite.mjs:177` | file-write | store.setProfile — 写回档案 dns.rewrite:initialized=1 + rules(经 store 持久化) | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 529 | `dns-rewrite.mjs:178` | default | ensureDnsRewriteDefaults 返回 — 写过返回 true | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 530 | `dns-rewrite.mjs:182` | export | restoreDefaultRules — 导出函数:「恢复默认」只重置两条默认项,其余规则原样保留 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 531 | `dns-rewrite.mjs:183` | default | list — 非数组按空数组后逐条归一化 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 532 | `dns-rewrite.mjs:186` | branch | 规则循环 — 按稳定 id 找默认项 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 533 | `dns-rewrite.mjs:188` | branch | 命中默认 id — 重置为默认值并记录已出现 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 534 | `dns-rewrite.mjs:190` | branch | 默认项补齐循环 — 补齐尚未出现的默认项 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 535 | `dns-rewrite.mjs:191` | branch | 已出现 — 跳过 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 536 | `dns-rewrite.mjs:193` | branch | 用户已建同源规则 — 默认项让位,避免重复源 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
+| 537 | `dns-rewrite.mjs:196` | default | restoreDefaultRules 返回 — 返回新规则列表 | 无对应；462/511 未调用 | ensure/restore 为死代码 | 一致（511不启用） | core/backend 对照 | 读代码 |  |
 | 538 | `dns-upstream.mjs:10` | constant | IPV4_RE — IPv4 严格正则(0-255 每段) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 539 | `dns-upstream.mjs:11` | constant | IPV6_RE — IPv6 粗略正则 /^[0-9a-f:]+$/i | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 540 | `dns-upstream.mjs:13` | export | DNS_PROTOCOLS — 导出 ['udp','tcp']:只支持两种协议(DoT/DoH/DoQ 不做) | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
