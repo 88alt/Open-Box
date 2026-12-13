@@ -3726,12 +3726,12 @@ name-guard.test.mjs	10	谁在用这个名字		未定位
 name-guard.test.mjs	23	撞名:节点和节点之间不算,别的组合都算		未定位
 name-guard.test.mjs	34	刷新订阅能不能存		未定位
 name-guard.test.mjs	46	新建 / 改订阅的说法;保存前按这次存的那一类查		未定位
-node-dns.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-node-dns.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-node-dns.test.mjs	3	nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver		未定位
-node-dns.test.mjs	5	validateNodeDns:只收 https DoH		未定位
-node-dns.test.mjs	20	nodeDnsServers:域名 DoH 一台 + bootstrap 一台		未定位
-node-dns.test.mjs	33	planNodeDns / withNodeResolver		未定位
+node-dns.test.mjs	1	node:assert/strict	core/internal/config/nodedns.go；nodedns 向量测试	一致
+node-dns.test.mjs	2	node:test	core/internal/config/nodedns.go；nodedns 向量测试	一致
+node-dns.test.mjs	3	nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver	core/internal/config/nodedns.go；nodedns 向量测试	一致
+node-dns.test.mjs	5	validateNodeDns:只收 https DoH	core/internal/config/nodedns.go；nodedns 向量测试	一致
+node-dns.test.mjs	20	nodeDnsServers:域名 DoH 一台 + bootstrap 一台	core/internal/config/nodedns.go；nodedns 向量测试	一致
+node-dns.test.mjs	33	planNodeDns / withNodeResolver	core/internal/config/nodedns.go；nodedns 向量测试	一致
 node-fields.mjs	4	VLESS_FLOW_VISION		未定位
 node-fields.mjs	10	normalizeHopPorts		未定位
 node-fields.mjs	11	Array.isArray(value) ? value : String(value).split(...)		未定位

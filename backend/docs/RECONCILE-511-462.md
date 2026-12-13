@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3729,12 +3729,12 @@
 | 3725 | `name-guard.test.mjs:23` | test | 撞名:节点和节点之间不算,别的组合都算 — 同 tag HK 两个节点不报，AI/链-美国 报冲突；describeNameConflict 两种文案 |  |  | 未核对 |  |  |  |
 | 3726 | `name-guard.test.mjs:34` | test | 刷新订阅能不能存 — 撞节点组给出完整提示；撞兜底「其他」报和站点集同名；别的订阅历史冲突不拦本次刷新 |  |  | 未核对 |  |  |  |
 | 3727 | `name-guard.test.mjs:46` | test | 新建 / 改订阅的说法;保存前按这次存的那一类查 — save 文案、saveNameError 按 kinds 过滤，历史冲突不拦本次保存 |  |  | 未核对 |  |  |  |
-| 3728 | `node-dns.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
-| 3729 | `node-dns.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
-| 3730 | `node-dns.test.mjs:3` | import | nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver — 从 ./node-dns.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 3731 | `node-dns.test.mjs:5` | test | validateNodeDns:只收 https DoH — 空/null/空 url 返回 null；域名 DoH 缺 bootstrap 报错；http/tls/带用户信息一律拒；bootstrap 必须是 IP；非对象报 must be an object |  |  | 未核对 |  |  |  |
-| 3732 | `node-dns.test.mjs:20` | test | nodeDnsServers:域名 DoH 一台 + bootstrap 一台 — tag 形如 dns-sub-<id>，域名 DoH 带 server_port/path/domain_resolver；IP 形态不带 bootstrap；端口路径默认时不写；id 里空格斜杠转下划线 |  |  | 未核对 |  |  |  |
-| 3733 | `node-dns.test.mjs:33` | test | planNodeDns / withNodeResolver — 停用订阅不进 bySubscription/servers；服务器是域名才加 domain_resolver，IP 或无解析器 tag 时不加；normalizeNodeDns 去空白并丢空 bootstrap |  |  | 未核对 |  |  |  |
+| 3728 | `node-dns.test.mjs:1` | import | node:assert/strict — 测试断言 | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
+| 3729 | `node-dns.test.mjs:2` | import | node:test — 测试运行器 | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
+| 3730 | `node-dns.test.mjs:3` | import | nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver — 从 ./node-dns.mjs 导入被测函数 | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
+| 3731 | `node-dns.test.mjs:5` | test | validateNodeDns:只收 https DoH — 空/null/空 url 返回 null；域名 DoH 缺 bootstrap 报错；http/tls/带用户信息一律拒；bootstrap 必须是 IP；非对象报 must be an object | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
+| 3732 | `node-dns.test.mjs:20` | test | nodeDnsServers:域名 DoH 一台 + bootstrap 一台 — tag 形如 dns-sub-<id>，域名 DoH 带 server_port/path/domain_resolver；IP 形态不带 bootstrap；端口路径默认时不写；id 里空格斜杠转下划线 | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
+| 3733 | `node-dns.test.mjs:33` | test | planNodeDns / withNodeResolver — 停用订阅不进 bySubscription/servers；服务器是域名才加 domain_resolver，IP 或无解析器 tag 时不加；normalizeNodeDns 去空白并丢空 bootstrap | core/internal/config/nodedns.go；nodedns 向量测试 | DoH/bootstrap/tag/解析器期望相同 | 一致 | nodedns 测试 | 行为测试 |  |
 | 3734 | `node-fields.mjs:4` | constant | VLESS_FLOW_VISION — 'xtls-rprx-vision'，sing-box 唯一支持的 vless flow |  |  | 未核对 |  |  |  |
 | 3735 | `node-fields.mjs:10` | export | normalizeHopPorts — 导出函数 normalizeHopPorts(value)：hysteria2 端口跳跃归一成 server_ports 的 a:b 形式 |  |  | 未核对 |  |  |  |
 | 3736 | `node-fields.mjs:11` | branch | Array.isArray(value) ? value : String(value).split(...) — 数组或按逗号/分号/空白切分的字符串 |  |  | 未核对 |  |  |  |

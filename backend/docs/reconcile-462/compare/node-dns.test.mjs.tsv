@@ -1,0 +1,7 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-dns.test.mjs	1	import	node:assert/strict	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
+node-dns.test.mjs	2	import	node:test	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
+node-dns.test.mjs	3	import	nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
+node-dns.test.mjs	5	test	validateNodeDns:只收 https DoH	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
+node-dns.test.mjs	20	test	nodeDnsServers:域名 DoH 一台 + bootstrap 一台	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
+node-dns.test.mjs	33	test	planNodeDns / withNodeResolver	一致	core/internal/config/nodedns.go；nodedns 向量测试	DoH/bootstrap/tag/解析器期望相同	nodedns 测试	行为测试	
