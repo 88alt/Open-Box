@@ -1,0 +1,7 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+servers.test.mjs	1	import	assert	一致（Go 测试路径）	core/internal/servers/servers_test.go	node:assert 对应 Go testing + reflect.DeepEqual	行为测试	行为测试	
+servers.test.mjs	2	import	test	一致（Go 测试路径）	core/internal/servers/servers_test.go	node:test 对应 Go Test*	行为测试	行为测试	
+servers.test.mjs	3	import	buildServerInbounds/configNeedsTlsKeypair/serverFirewallProto/serverWanExposed	一致（Go 路径拆分）	core/internal/servers/servers.go:42；backend/internal/system/firewall.go:431、360-383	入站生成、防火墙协议与 WAN 放行分属 servers/firewall	test 通过	行为测试	
+servers.test.mjs	5	const	tls 测试证书路径	一致	core/internal/servers/servers_test.go opts	certPath/keyPath 同名	测试断言	行为测试	
+servers.test.mjs	7	test	四协议入站、停用过滤、TLS 开关、TUIC/HY2 字段	一致	core/internal/servers/servers_test.go TestShadowsocks..TestFilteringAndOrder	tag=share-id、listen=::、VLESS 仅布尔 true 开 TLS、TUIC alpn h3+bbr、HY2 salamander 相同	测试断言	行为测试	
+servers.test.mjs	31	test	mixed 同端口、填用户名才认证、只 TCP、不放行 WAN	一致	core/internal/servers/servers.go mixed 分支；firewall.go 跳过 mixed	mixed 无 users 即不认证；firewall 不为 mixed 建 WAN 规则	测试断言	行为测试	

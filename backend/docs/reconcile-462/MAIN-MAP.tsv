@@ -4141,12 +4141,12 @@ servers.mjs	63	s.username	backend/internal/shareservers；shareservers 测试	�
 servers.mjs	66	default	backend/internal/shareservers；shareservers 测试	一致
 servers.mjs	69	filter(Boolean)	backend/internal/shareservers；shareservers 测试	一致
 servers.mjs	72	configNeedsTlsKeypair	backend/internal/shareservers；shareservers 测试	一致
-servers.test.mjs	1	assert		未定位
-servers.test.mjs	2	test		未定位
-servers.test.mjs	3	buildServerInbounds, configNeedsTlsKeypair, serverFirewallProto, serverWanExposed		未定位
-servers.test.mjs	5	tls		未定位
-servers.test.mjs	7	四种协议各自的入站；停用不出；TUIC/HY2 自签 TLS，VLESS 按开关		未定位
-servers.test.mjs	31	mixed：SOCKS5+HTTP 同端口，填用户名才认证，只走 TCP，不在 WAN 放行		未定位
+servers.test.mjs	1	assert	core/internal/servers/servers_test.go	一致（Go 测试路径）
+servers.test.mjs	2	test	core/internal/servers/servers_test.go	一致（Go 测试路径）
+servers.test.mjs	3	buildServerInbounds, configNeedsTlsKeypair, serverFirewallProto, serverWanExposed	core/internal/servers/servers.go:42；backend/internal/system/firewall.go:431、360-383	一致（Go 路径拆分）
+servers.test.mjs	5	tls	core/internal/servers/servers_test.go opts	一致
+servers.test.mjs	7	四种协议各自的入站；停用不出；TUIC/HY2 自签 TLS，VLESS 按开关	core/internal/servers/servers_test.go TestShadowsocks..TestFilteringAndOrder	一致
+servers.test.mjs	31	mixed：SOCKS5+HTTP 同端口，填用户名才认证，只走 TCP，不在 WAN 放行	core/internal/servers/servers.go mixed 分支；firewall.go 跳过 mixed	一致
 share-regions.mjs	1	shareRegions	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
 share-regions.mjs	2	defaults/share-share-regions-default.json	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
 share-regions.mjs	14	createHash	backend/internal/clientapp/share_regions*.go；clientapp 测试	一致（Go 部署侧）
