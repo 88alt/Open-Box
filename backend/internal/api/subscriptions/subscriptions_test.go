@@ -230,7 +230,7 @@ func TestMultiURLMerge(t *testing.T) {
 	for _, n := range pool {
 		tags = append(tags, n.Tag)
 	}
-	if strings.Join(tags, ",") != "A,B,B 2,C" {
+	if strings.Join(tags, ",") != "A,B,B-2,C" {
 		t.Fatalf("重名要加序号: %v", tags)
 	}
 	s := e.list(t)[0]
@@ -252,7 +252,7 @@ func TestCrossSubscriptionDuplicateTags(t *testing.T) {
 	e.create(t, "A", "https://a", nil)
 	e.create(t, "B", "https://b", nil)
 	pool, _ := e.svc.PoolNodes(context.Background())
-	if len(pool) != 2 || pool[0].Tag != "HK" || pool[1].Tag != "HK 2" || pool[1].OriginalTag != "HK" {
+	if len(pool) != 2 || pool[0].Tag != "HK" || pool[1].Tag != "HK-2" || pool[1].OriginalTag != "HK" {
 		t.Fatalf("跨订阅重名必须改名,内核出站不能重名: %+v", pool)
 	}
 	// 重新拉取 A 不能因为 B 的存在把自己改名
@@ -261,7 +261,7 @@ func TestCrossSubscriptionDuplicateTags(t *testing.T) {
 		t.Fatal(code)
 	}
 	pool, _ = e.svc.PoolNodes(context.Background())
-	if pool[0].Tag != "HK" || pool[1].Tag != "HK 2" {
+	if pool[0].Tag != "HK" || pool[1].Tag != "HK-2" {
 		t.Fatalf("%+v", pool)
 	}
 }
@@ -649,8 +649,8 @@ func TestNodeShare(t *testing.T) {
 		t.Fatalf("%d %v", code, m)
 	}
 
-	// newTag 空:用服务端算出来的名字(关了改名规则时是原名,重名的第二个会被去重成「Dup 2」)
-	if m["name"] != "Dup 2" {
+	// newTag 空:用服务端算出来的名字(关了改名规则时是原名,重名的第二个会被去重成「Dup-2」)
+	if m["name"] != "Dup-2" {
 		t.Fatalf("name = %v", m["name"])
 	}
 	code, m = e.do("POST", path, base(map[string]any{"originalTag": "Other", "renameOptions": map[string]any{"enabled": false, "usePrefix": true}}))

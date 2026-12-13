@@ -373,7 +373,7 @@ func unique(tag string, used, taken map[string]bool) string {
 		return tag
 	}
 	for i := 2; ; i++ {
-		c := tag + " " + strconv.Itoa(i)
+		c := tag + "-" + strconv.Itoa(i)
 		if !used[c] && !taken[c] {
 			return c
 		}

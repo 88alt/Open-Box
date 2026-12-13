@@ -113,7 +113,7 @@ func TestRenameExclude(t *testing.T) {
 
 func TestRenameUniqueAcrossSubscriptions(t *testing.T) {
 	a := apply(mk("HK-1", "HK-2"), parseRenameOpts(nil), "", map[string]bool{"香港-01": true})
-	if !reflect.DeepEqual(tags(a), []string{"香港-01 2", "香港-02"}) {
+	if !reflect.DeepEqual(tags(a), []string{"香港-01-2", "香港-02"}) {
 		t.Fatalf("%q", tags(a))
 	}
 }

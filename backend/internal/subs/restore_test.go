@@ -143,13 +143,13 @@ func TestRestoreAppendRenamesIDsAndTags(t *testing.T) {
 	for _, n := range nodes[newA.ID] {
 		tags = append(tags, n.Tag)
 	}
-	if !reflect.DeepEqual(tags, []string{"n1 3", "n1 2", "only-new"}) {
+	if !reflect.DeepEqual(tags, []string{"n1-2", "n1 2", "only-new"}) {
 		t.Fatalf("重名的改名(并避开文件里已有的名字): %v", tags)
 	}
 	if nodes[newA.ID][0].OriginalTag != "n1" {
 		t.Fatalf("改名不改 originalTag: %+v", nodes[newA.ID][0])
 	}
-	if got := nodes["c"][0].Tag; got != "n3 2" {
+	if got := nodes["c"][0].Tag; got != "n3-2" {
 		t.Fatalf("与停用订阅的节点重名也要改: %s", got)
 	}
 	// 全局唯一
@@ -186,7 +186,7 @@ func TestCheckRestoreWritesNothingAndMatchesRestore(t *testing.T) {
 	if !reflect.DeepEqual(chk, got) {
 		t.Fatalf("预检和真正写入的结果应一致\n%+v\n%+v", chk, got)
 	}
-	if !chk.EnabledTags["n1"] || !chk.EnabledTags["n1 2"] || !chk.EnabledTags["k"] || chk.EnabledTags["n3"] {
+	if !chk.EnabledTags["n1"] || !chk.EnabledTags["n1-2"] || !chk.EnabledTags["k"] || chk.EnabledTags["n3"] {
 		t.Fatalf("EnabledTags(现有启用的 + 新加启用的,不含停用订阅的): %v", chk.EnabledTags)
 	}
 }

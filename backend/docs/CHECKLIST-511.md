@@ -70,7 +70,7 @@
 - [x] 462-057 `node-fields.test.mjs`：54/54 行，8 条登记，8/8 已对账。证据：`compare/node-fields.test.mjs.tsv` + fields 测试；提交 7b01f09e。
 - [x] 462-058 `node-model.mjs`：62/62 行，26 条登记，26/26 已对账。证据：`compare/node-model.mjs.tsv` + sub 测试；提交 7b01f09e。
 - [x] 462-059 `node-model.test.mjs`：64/64 行，10 条登记，10/10 已对账。证据：`compare/node-model.test.mjs.tsv` + sub 测试；提交 7b01f09e。
-- [x] 462-060 `node-pool.mjs`：71/71 行，18 条登记，18/18 已对账；去重后缀与孤立节点排序差异已登记。证据：`compare/node-pool.mjs.tsv`；提交 7b01f09e。
+- [x] 462-060 `node-pool.mjs`：71/71 行，18 条登记，18/18 已对账；重复节点后缀已改为 -2，孤立节点排序差异保留。证据：`compare/node-pool.mjs.tsv`；提交 7b01f09e。
 - [x] 462-061 `rename.mjs`：234/234 行，89 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-062 `rename.test.mjs`：360/360 行，50 条登记，50/50 已对账。证据：`compare/rename.test.mjs.tsv` + rename 测试；提交 7b01f09e。
 - [x] 462-063 `routing-model.test.mjs`：647/647 行，44 条登记，44/44 已对账。证据：`compare/routing-model.test.mjs.tsv` + routing 向量测试；提交 7b01f09e。
