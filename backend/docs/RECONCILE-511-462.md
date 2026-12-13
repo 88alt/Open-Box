@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename 89、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -3832,95 +3832,95 @@
 | 3828 | `node-pool.mjs:59` | branch | if (sub.id === subscriptionId) — 目标订阅位置换成新节点，其余订阅保持原位 | subs.go:1113；flattenNodes | 记录顺序不变 | 一致 | 代码对照 | 代码对照 |  |
 | 3829 | `node-pool.mjs:65` | branch | return dedupeNodeTags(merged) — 合并后整体去重 | rename.go:371 unique | 去重逻辑与后缀写法一致 | 一致（后缀已统一） | 代码对照 | 代码对照 |  |
 | 3830 | `node-pool.mjs:70` | export | replaceSubscriptionNodes — 导出函数 replaceSubscriptionNodes(nodes, subscriptionsInOrder, replacements)：按给定顺序逐条替换（App 本机刷新），结果等同路由器逐条刷新 | subs.go 刷新/保存路径 | 逐订阅替换结果等同 | 一致（map 逐条替换） | 代码对照 | 代码对照 |  |
-| 3831 | `rename.mjs:1` | export | DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS — re-export 自 ./dictionaries.mjs，对外暴露三个默认词典 |  |  | 未核对 |  |  |  |
-| 3832 | `rename.mjs:2` | import | DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES — 从 ./dictionaries.mjs 导入并重命名三个默认词典 |  |  | 未核对 |  |  |  |
-| 3833 | `rename.mjs:7` | import | FALLBACK_REGION_DICT — 从 ./countries.mjs 导入内置全部国家目录，作为订阅词典未命中时的兜底 |  |  | 未核对 |  |  |  |
-| 3834 | `rename.mjs:12` | constant | SHORT_ASCII_CODE — 正则 /^[a-z]{2,3}$/i，判定纯 ASCII 2~3 位短码需 token 边界匹配 |  |  | 未核对 |  |  |  |
-| 3835 | `rename.mjs:21` | constant | REGIONAL_INDICATOR_PAIR — 正则 /[\u{1F1E6}-\u{1F1FF}]{2}/gu，成对国旗 emoji 的区域指示符 |  |  | 未核对 |  |  |  |
-| 3836 | `rename.mjs:22` | export | normalizeForMatch — 导出箭头函数：国旗转 ASCII 字母并补空格保 token 边界，再 toLowerCase |  |  | 未核对 |  |  |  |
-| 3837 | `rename.mjs:23` | default | normalizeForMatch:text — 入参空值兜底 String(text // '')，null/undefined 归一为空串 |  |  | 未核对 |  |  |  |
-| 3838 | `rename.mjs:24` | function | REPLACE_CALLBACK(flag) — replace 回调：区域指示符逐个减 0x1f1e6 加 97 还原为 a-z，两侧补空格 |  |  | 未核对 |  |  |  |
-| 3839 | `rename.mjs:31` | export | keywordMatches — 导出函数：单个关键词对已归一化文本做匹配，与动态组共用同一套语义 |  |  | 未核对 |  |  |  |
-| 3840 | `rename.mjs:33` | branch | !needle — 关键词为空/全空白时直接返回 false |  |  | 未核对 |  |  |  |
-| 3841 | `rename.mjs:34` | branch | SHORT_ASCII_CODE.test(needle) — 短码走 token 边界正则，否则走 includes |  |  | 未核对 |  |  |  |
-| 3842 | `rename.mjs:37` | branch | tail — needle==='cn' 时追加 (?!2(?![0-9])) 例外，使 cn2 线路不算中国；其余为空串 |  |  | 未核对 |  |  |  |
-| 3843 | `rename.mjs:38` | constant | boundary — 动态构造 new RegExp('(^/[^a-z])'+needle+tail+'([^a-z]/$)','i') |  |  | 未核对 |  |  |  |
-| 3844 | `rename.mjs:39` | branch | boundary.test(lower) — 短码命中立即返回 true |  |  | 未核对 |  |  |  |
-| 3845 | `rename.mjs:41` | default | lower.includes(needle) — 非短码（CJK/城市名/emoji）走 includes 子串匹配 |  |  | 未核对 |  |  |  |
-| 3846 | `rename.mjs:44` | export | matchRegion — 导出函数：按词典顺序遍历 region.keywords，返回首个命中的 {code,name} |  |  | 未核对 |  |  |  |
-| 3847 | `rename.mjs:46` | branch | for (const region of dict) — 外层按词典顺序遍历，顺序即优先级 |  |  | 未核对 |  |  |  |
-| 3848 | `rename.mjs:47` | branch | for (const kw of region.keywords) — 内层按关键词顺序遍历 |  |  | 未核对 |  |  |  |
-| 3849 | `rename.mjs:48` | branch | keywordMatches(lower, kw) — 命中即返回 {code: region.code, name: region.name} |  |  | 未核对 |  |  |  |
-| 3850 | `rename.mjs:51` | default | matchRegion:null — 全部未命中的默认返回 null |  |  | 未核对 |  |  |  |
-| 3851 | `rename.mjs:56` | export | toFeatureKeywords — 导出函数：兼容旧档案两层 featureDict，扁平化为关键词字符串数组 |  |  | 未核对 |  |  |  |
-| 3852 | `rename.mjs:57` | branch | !Array.isArray(input) — 非数组输入默认返回 [] |  |  | 未核对 |  |  |  |
-| 3853 | `rename.mjs:60` | branch | typeof item === 'string' — 字符串项：trim 非空才 push |  |  | 未核对 |  |  |  |
-| 3854 | `rename.mjs:62` | branch | item && Array.isArray(item.keywords) — 旧结构 {label, keywords}：把 keywords 逐项 trim 后 push |  |  | 未核对 |  |  |  |
-| 3855 | `rename.mjs:66` | default | toFeatureKeywords:out — 返回扁平关键词数组 |  |  | 未核对 |  |  |  |
-| 3856 | `rename.mjs:72` | export | extractFeatures — 导出函数：返回节点名命中的特征关键词（大写、去重、按关键词表顺序） |  |  | 未核对 |  |  |  |
-| 3857 | `rename.mjs:77` | branch | !needle // !lower.includes(needle) — 空关键词或未命中则 continue |  |  | 未核对 |  |  |  |
-| 3858 | `rename.mjs:78` | branch | shown — 命中的关键词统一转大写作为展示值 |  |  | 未核对 |  |  |  |
-| 3859 | `rename.mjs:79` | branch | !hits.includes(shown) — 去重：同名特征只登记一次，避免 IPLC-IPLC |  |  | 未核对 |  |  |  |
-| 3860 | `rename.mjs:81` | default | extractFeatures:hits — 无命中时返回空数组 |  |  | 未核对 |  |  |  |
-| 3861 | `rename.mjs:84` | function | applyTemplate — 内部函数：模板替换 {feature}/{region}/{seq}，替换值用函数形式避免 $& 特殊字符 |  |  | 未核对 |  |  |  |
-| 3862 | `rename.mjs:89` | branch | if (feature) — 有特征时直接替换 {feature} |  |  | 未核对 |  |  |  |
-| 3863 | `rename.mjs:90` | branch | out.replace('{feature}', () => feature) — 函数形式替换，防止 feature 中的 $& / $1 被当作替换模式 |  |  | 未核对 |  |  |  |
-| 3864 | `rename.mjs:91` | branch | else — 无特征时连同紧邻的一个分隔符一起移除 {feature} |  |  | 未核对 |  |  |  |
-| 3865 | `rename.mjs:94` | branch | if (a && b) return a — 两侧都有分隔符时合并为一个（保留 a），否则整段删除 |  |  | 未核对 |  |  |  |
-| 3866 | `rename.mjs:98` | default | {region}/{seq} — 再依次替换 {region} 与 {seq}，同样使用函数形式 |  |  | 未核对 |  |  |  |
-| 3867 | `rename.mjs:104` | export | isExcludedName — 导出函数：原名命中任一过滤关键词即整条丢弃 |  |  | 未核对 |  |  |  |
-| 3868 | `rename.mjs:105` | default | keywords — 非数组关键词表默认按 [] 处理 |  |  | 未核对 |  |  |  |
-| 3869 | `rename.mjs:106` | branch | !list.length — 空关键词表直接返回 false |  |  | 未核对 |  |  |  |
-| 3870 | `rename.mjs:108` | branch | list.some(kw => ... keywordMatches) — 任一词非空且命中则返回 true，复用 keywordMatches 的 token 边界 |  |  | 未核对 |  |  |  |
-| 3871 | `rename.mjs:120` | export | excludeNodes — 导出函数：改名/预览前统一过滤，返回 kept/excluded/disabled 三类 |  |  | 未核对 |  |  |  |
-| 3872 | `rename.mjs:121` | default | keywords — options.excludeKeywords 缺省取 EXCLUDES |  |  | 未核对 |  |  |  |
-| 3873 | `rename.mjs:122` | default | disabledSet — options.disabled 非数组时按 [] 构造 Set |  |  | 未核对 |  |  |  |
-| 3874 | `rename.mjs:126` | branch | for (const node of nodes) — 逐节点分类 |  |  | 未核对 |  |  |  |
-| 3875 | `rename.mjs:127` | branch | disabledSet.has(node.originalTag) — 命中手动禁用名单 -> disabled |  |  | 未核对 |  |  |  |
-| 3876 | `rename.mjs:128` | branch | else if isExcludedName — 命中规则过滤关键词 -> excluded |  |  | 未核对 |  |  |  |
-| 3877 | `rename.mjs:129` | branch | else — 其余进入 kept |  |  | 未核对 |  |  |  |
-| 3878 | `rename.mjs:131` | default | {kept, excluded, disabled} — 返回三分类结果 |  |  | 未核对 |  |  |  |
-| 3879 | `rename.mjs:135` | export | subscriptionRenameOptions — 导出函数：前缀始终由当前订阅名派生，忽略旧档案 prefix 文本 |  |  | 未核对 |  |  |  |
-| 3880 | `rename.mjs:136` | default | raw — options 非对象时置为 undefined |  |  | 未核对 |  |  |  |
-| 3881 | `rename.mjs:137` | field | prefix — 剔除档案中保存的 prefix 字段（Object.entries 过滤 key !== 'prefix'） |  |  | 未核对 |  |  |  |
-| 3882 | `rename.mjs:138` | branch | base.usePrefix && name.trim() — 启用前缀且订阅名非空才写入 prefix: name.trim() |  |  | 未核对 |  |  |  |
-| 3883 | `rename.mjs:141` | default | {base, effective} — 返回原始 base 与生效 effective 两份选项 |  |  | 未核对 |  |  |  |
-| 3884 | `rename.mjs:144` | export | renameNodes — 导出主函数：按地区/特征/序号生成 tag，写回 regionCode/regionName 并排序 |  |  | 未核对 |  |  |  |
-| 3885 | `rename.mjs:147` | default | enabled — options.enabled !== false，默认启用改名 |  |  | 未核对 |  |  |  |
-| 3886 | `rename.mjs:148` | default | regionDict — 缺省取内置 REGIONS 词典 |  |  | 未核对 |  |  |  |
-| 3887 | `rename.mjs:151` | default | featureDict — 优先 featureKeywords，其次旧 featureDict，最后 FEATURES |  |  | 未核对 |  |  |  |
-| 3888 | `rename.mjs:152` | default | template — 缺省模板 '{region}-{feature}-{seq}' |  |  | 未核对 |  |  |  |
-| 3889 | `rename.mjs:153` | default | unknownLabel — 未识别地区缺省标签 '其他' |  |  | 未核对 |  |  |  |
-| 3890 | `rename.mjs:154` | default | seqPad — 序号补零宽度缺省 2（seqPad ?? 2） |  |  | 未核对 |  |  |  |
-| 3891 | `rename.mjs:157` | field | overrides — options.overrides 作为 originalTag -> 手工名映射，非对象时置 {} |  |  | 未核对 |  |  |  |
-| 3892 | `rename.mjs:162` | field | prefix — options.prefix 仅接受字符串并 trim，其余为空串 |  |  | 未核对 |  |  |  |
-| 3893 | `rename.mjs:163` | constant | counters — Map 记录 regionName/keyFeature 分组序号 |  |  | 未核对 |  |  |  |
-| 3894 | `rename.mjs:165` | branch | nodes.map — 逐节点计算新 tag 与 regionRank |  |  | 未核对 |  |  |  |
-| 3895 | `rename.mjs:169` | branch | own — 先用订阅自己的地区词典匹配（用户可改、可排序） |  |  | 未核对 |  |  |  |
-| 3896 | `rename.mjs:170` | default | region — 未命中则回退 FALLBACK_REGION_DICT 全部国家目录 |  |  | 未核对 |  |  |  |
-| 3897 | `rename.mjs:171` | field | features — extractFeatures(originalTag, featureDict) 取命中特征 |  |  | 未核对 |  |  |  |
-| 3898 | `rename.mjs:176` | default | regionName — 未命中地区使用 unknownLabel，不再把原名塞进 feature 位 |  |  | 未核对 |  |  |  |
-| 3899 | `rename.mjs:177` | constant | featureStr — 特征以 '-' 拼接，无特征为空串 |  |  | 未核对 |  |  |  |
-| 3900 | `rename.mjs:179` | constant | keyFeature — 序号分组只看首个命中特征（features[0] // ''） |  |  | 未核对 |  |  |  |
-| 3901 | `rename.mjs:180` | field | override — overrides[originalTag] 为字符串才 trim 采用，否则空串 |  |  | 未核对 |  |  |  |
-| 3902 | `rename.mjs:182` | branch | if (override) — 有手工改名则直接使用 override，不消耗序号 |  |  | 未核对 |  |  |  |
-| 3903 | `rename.mjs:184` | branch | else if (!enabled) — 改名关闭时保留 node.originalTag |  |  | 未核对 |  |  |  |
-| 3904 | `rename.mjs:186` | branch | else — 按 regionName/keyFeature 分组递增序号并套模板 |  |  | 未核对 |  |  |  |
-| 3905 | `rename.mjs:187` | field | key — 序号分组键 regionName/keyFeature |  |  | 未核对 |  |  |  |
-| 3906 | `rename.mjs:190` | default | String(next).padStart(seqPad,'0') — 序号按 seqPad 补零后传入模板 |  |  | 未核对 |  |  |  |
-| 3907 | `rename.mjs:194` | branch | prefix && !tag.startsWith(prefix + ' / ') — 加订阅名前缀，已带同前缀则跳过避免重复 |  |  | 未核对 |  |  |  |
-| 3908 | `rename.mjs:198` | field | regionCode — 命中地区代码大写写入节点 regionCode（ISO 3166-1 alpha-2） |  |  | 未核对 |  |  |  |
-| 3909 | `rename.mjs:200` | field | regionName — 识别出的地区名写回节点，供节点组按关键词选成员 |  |  | 未核对 |  |  |  |
-| 3910 | `rename.mjs:203` | branch | regionRank — own 命中取词典下标；兜底目录命中取 dict.length + 目录下标；未识别 -1 |  |  | 未核对 |  |  |  |
-| 3911 | `rename.mjs:206` | field | {tag, regionCode, regionName} — 返回 {...node, tag, regionCode, regionName} 与临时 regionRank |  |  | 未核对 |  |  |  |
-| 3912 | `rename.mjs:210` | branch | if (!enabled) — 不改名时按订阅原始顺序返回，不排序 |  |  | 未核对 |  |  |  |
-| 3913 | `rename.mjs:218` | constant | index — 排序前记录原始下标，用于稳定排序保持组内次序 |  |  | 未核对 |  |  |  |
-| 3914 | `rename.mjs:220` | branch | ra/rb — regionRank<0 视为 POSITIVE_INFINITY，未识别地区垫底 |  |  | 未核对 |  |  |  |
-| 3915 | `rename.mjs:222` | default | ra - rb // a.index - b.index — 先按地区顺序、再按原下标返回，保证序号连续 |  |  | 未核对 |  |  |  |
-| 3916 | `rename.mjs:229` | export | previewRename — 导出函数：用 originalTag 配对生成预览行，不按下标索引避免错位 |  |  | 未核对 |  |  |  |
-| 3917 | `rename.mjs:231` | field | originalTag — 预览行输出原节点名 |  |  | 未核对 |  |  |  |
-| 3918 | `rename.mjs:232` | field | newTag — 预览行输出新节点名 n.tag |  |  | 未核对 |  |  |  |
-| 3919 | `rename.mjs:233` | default | regionCode — 预览行输出 regionCode，缺省为空串 |  |  | 未核对 |  |  |  |
+| 3831 | `rename.mjs:1` | export | DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS — re-export 自 ./dictionaries.mjs，对外暴露三个默认词典 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3832 | `rename.mjs:2` | import | DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES — 从 ./dictionaries.mjs 导入并重命名三个默认词典 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3833 | `rename.mjs:7` | import | FALLBACK_REGION_DICT — 从 ./countries.mjs 导入内置全部国家目录，作为订阅词典未命中时的兜底 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3834 | `rename.mjs:12` | constant | SHORT_ASCII_CODE — 正则 /^[a-z]{2,3}$/i，判定纯 ASCII 2~3 位短码需 token 边界匹配 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3835 | `rename.mjs:21` | constant | REGIONAL_INDICATOR_PAIR — 正则 /[\u{1F1E6}-\u{1F1FF}]{2}/gu，成对国旗 emoji 的区域指示符 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3836 | `rename.mjs:22` | export | normalizeForMatch — 导出箭头函数：国旗转 ASCII 字母并补空格保 token 边界，再 toLowerCase | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3837 | `rename.mjs:23` | default | normalizeForMatch:text — 入参空值兜底 String(text // '')，null/undefined 归一为空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3838 | `rename.mjs:24` | function | REPLACE_CALLBACK(flag) — replace 回调：区域指示符逐个减 0x1f1e6 加 97 还原为 a-z，两侧补空格 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3839 | `rename.mjs:31` | export | keywordMatches — 导出函数：单个关键词对已归一化文本做匹配，与动态组共用同一套语义 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3840 | `rename.mjs:33` | branch | !needle — 关键词为空/全空白时直接返回 false | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3841 | `rename.mjs:34` | branch | SHORT_ASCII_CODE.test(needle) — 短码走 token 边界正则，否则走 includes | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3842 | `rename.mjs:37` | branch | tail — needle==='cn' 时追加 (?!2(?![0-9])) 例外，使 cn2 线路不算中国；其余为空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3843 | `rename.mjs:38` | constant | boundary — 动态构造 new RegExp('(^/[^a-z])'+needle+tail+'([^a-z]/$)','i') | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3844 | `rename.mjs:39` | branch | boundary.test(lower) — 短码命中立即返回 true | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3845 | `rename.mjs:41` | default | lower.includes(needle) — 非短码（CJK/城市名/emoji）走 includes 子串匹配 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3846 | `rename.mjs:44` | export | matchRegion — 导出函数：按词典顺序遍历 region.keywords，返回首个命中的 {code,name} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3847 | `rename.mjs:46` | branch | for (const region of dict) — 外层按词典顺序遍历，顺序即优先级 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3848 | `rename.mjs:47` | branch | for (const kw of region.keywords) — 内层按关键词顺序遍历 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3849 | `rename.mjs:48` | branch | keywordMatches(lower, kw) — 命中即返回 {code: region.code, name: region.name} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3850 | `rename.mjs:51` | default | matchRegion:null — 全部未命中的默认返回 null | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3851 | `rename.mjs:56` | export | toFeatureKeywords — 导出函数：兼容旧档案两层 featureDict，扁平化为关键词字符串数组 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3852 | `rename.mjs:57` | branch | !Array.isArray(input) — 非数组输入默认返回 [] | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3853 | `rename.mjs:60` | branch | typeof item === 'string' — 字符串项：trim 非空才 push | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3854 | `rename.mjs:62` | branch | item && Array.isArray(item.keywords) — 旧结构 {label, keywords}：把 keywords 逐项 trim 后 push | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3855 | `rename.mjs:66` | default | toFeatureKeywords:out — 返回扁平关键词数组 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3856 | `rename.mjs:72` | export | extractFeatures — 导出函数：返回节点名命中的特征关键词（大写、去重、按关键词表顺序） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3857 | `rename.mjs:77` | branch | !needle // !lower.includes(needle) — 空关键词或未命中则 continue | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3858 | `rename.mjs:78` | branch | shown — 命中的关键词统一转大写作为展示值 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3859 | `rename.mjs:79` | branch | !hits.includes(shown) — 去重：同名特征只登记一次，避免 IPLC-IPLC | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3860 | `rename.mjs:81` | default | extractFeatures:hits — 无命中时返回空数组 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3861 | `rename.mjs:84` | function | applyTemplate — 内部函数：模板替换 {feature}/{region}/{seq}，替换值用函数形式避免 $& 特殊字符 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3862 | `rename.mjs:89` | branch | if (feature) — 有特征时直接替换 {feature} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3863 | `rename.mjs:90` | branch | out.replace('{feature}', () => feature) — 函数形式替换，防止 feature 中的 $& / $1 被当作替换模式 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3864 | `rename.mjs:91` | branch | else — 无特征时连同紧邻的一个分隔符一起移除 {feature} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3865 | `rename.mjs:94` | branch | if (a && b) return a — 两侧都有分隔符时合并为一个（保留 a），否则整段删除 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3866 | `rename.mjs:98` | default | {region}/{seq} — 再依次替换 {region} 与 {seq}，同样使用函数形式 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3867 | `rename.mjs:104` | export | isExcludedName — 导出函数：原名命中任一过滤关键词即整条丢弃 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3868 | `rename.mjs:105` | default | keywords — 非数组关键词表默认按 [] 处理 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3869 | `rename.mjs:106` | branch | !list.length — 空关键词表直接返回 false | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3870 | `rename.mjs:108` | branch | list.some(kw => ... keywordMatches) — 任一词非空且命中则返回 true，复用 keywordMatches 的 token 边界 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3871 | `rename.mjs:120` | export | excludeNodes — 导出函数：改名/预览前统一过滤，返回 kept/excluded/disabled 三类 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3872 | `rename.mjs:121` | default | keywords — options.excludeKeywords 缺省取 EXCLUDES | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3873 | `rename.mjs:122` | default | disabledSet — options.disabled 非数组时按 [] 构造 Set | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3874 | `rename.mjs:126` | branch | for (const node of nodes) — 逐节点分类 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3875 | `rename.mjs:127` | branch | disabledSet.has(node.originalTag) — 命中手动禁用名单 -> disabled | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3876 | `rename.mjs:128` | branch | else if isExcludedName — 命中规则过滤关键词 -> excluded | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3877 | `rename.mjs:129` | branch | else — 其余进入 kept | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3878 | `rename.mjs:131` | default | {kept, excluded, disabled} — 返回三分类结果 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3879 | `rename.mjs:135` | export | subscriptionRenameOptions — 导出函数：前缀始终由当前订阅名派生，忽略旧档案 prefix 文本 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3880 | `rename.mjs:136` | default | raw — options 非对象时置为 undefined | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3881 | `rename.mjs:137` | field | prefix — 剔除档案中保存的 prefix 字段（Object.entries 过滤 key !== 'prefix'） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3882 | `rename.mjs:138` | branch | base.usePrefix && name.trim() — 启用前缀且订阅名非空才写入 prefix: name.trim() | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3883 | `rename.mjs:141` | default | {base, effective} — 返回原始 base 与生效 effective 两份选项 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3884 | `rename.mjs:144` | export | renameNodes — 导出主函数：按地区/特征/序号生成 tag，写回 regionCode/regionName 并排序 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3885 | `rename.mjs:147` | default | enabled — options.enabled !== false，默认启用改名 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3886 | `rename.mjs:148` | default | regionDict — 缺省取内置 REGIONS 词典 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3887 | `rename.mjs:151` | default | featureDict — 优先 featureKeywords，其次旧 featureDict，最后 FEATURES | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3888 | `rename.mjs:152` | default | template — 缺省模板 '{region}-{feature}-{seq}' | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3889 | `rename.mjs:153` | default | unknownLabel — 未识别地区缺省标签 '其他' | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3890 | `rename.mjs:154` | default | seqPad — 序号补零宽度缺省 2（seqPad ?? 2） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3891 | `rename.mjs:157` | field | overrides — options.overrides 作为 originalTag -> 手工名映射，非对象时置 {} | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3892 | `rename.mjs:162` | field | prefix — options.prefix 仅接受字符串并 trim，其余为空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3893 | `rename.mjs:163` | constant | counters — Map 记录 regionName/keyFeature 分组序号 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3894 | `rename.mjs:165` | branch | nodes.map — 逐节点计算新 tag 与 regionRank | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3895 | `rename.mjs:169` | branch | own — 先用订阅自己的地区词典匹配（用户可改、可排序） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3896 | `rename.mjs:170` | default | region — 未命中则回退 FALLBACK_REGION_DICT 全部国家目录 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3897 | `rename.mjs:171` | field | features — extractFeatures(originalTag, featureDict) 取命中特征 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3898 | `rename.mjs:176` | default | regionName — 未命中地区使用 unknownLabel，不再把原名塞进 feature 位 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3899 | `rename.mjs:177` | constant | featureStr — 特征以 '-' 拼接，无特征为空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3900 | `rename.mjs:179` | constant | keyFeature — 序号分组只看首个命中特征（features[0] // ''） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3901 | `rename.mjs:180` | field | override — overrides[originalTag] 为字符串才 trim 采用，否则空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3902 | `rename.mjs:182` | branch | if (override) — 有手工改名则直接使用 override，不消耗序号 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3903 | `rename.mjs:184` | branch | else if (!enabled) — 改名关闭时保留 node.originalTag | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3904 | `rename.mjs:186` | branch | else — 按 regionName/keyFeature 分组递增序号并套模板 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3905 | `rename.mjs:187` | field | key — 序号分组键 regionName/keyFeature | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3906 | `rename.mjs:190` | default | String(next).padStart(seqPad,'0') — 序号按 seqPad 补零后传入模板 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3907 | `rename.mjs:194` | branch | prefix && !tag.startsWith(prefix + ' / ') — 加订阅名前缀，已带同前缀则跳过避免重复 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3908 | `rename.mjs:198` | field | regionCode — 命中地区代码大写写入节点 regionCode（ISO 3166-1 alpha-2） | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3909 | `rename.mjs:200` | field | regionName — 识别出的地区名写回节点，供节点组按关键词选成员 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3910 | `rename.mjs:203` | branch | regionRank — own 命中取词典下标；兜底目录命中取 dict.length + 目录下标；未识别 -1 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3911 | `rename.mjs:206` | field | {tag, regionCode, regionName} — 返回 {...node, tag, regionCode, regionName} 与临时 regionRank | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3912 | `rename.mjs:210` | branch | if (!enabled) — 不改名时按订阅原始顺序返回，不排序 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3913 | `rename.mjs:218` | constant | index — 排序前记录原始下标，用于稳定排序保持组内次序 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3914 | `rename.mjs:220` | branch | ra/rb — regionRank<0 视为 POSITIVE_INFINITY，未识别地区垫底 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3915 | `rename.mjs:222` | default | ra - rb // a.index - b.index — 先按地区顺序、再按原下标返回，保证序号连续 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3916 | `rename.mjs:229` | export | previewRename — 导出函数：用 originalTag 配对生成预览行，不按下标索引避免错位 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3917 | `rename.mjs:231` | field | originalTag — 预览行输出原节点名 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3918 | `rename.mjs:232` | field | newTag — 预览行输出新节点名 n.tag | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
+| 3919 | `rename.mjs:233` | default | regionCode — 预览行输出 regionCode，缺省为空串 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征词/前缀/序号/覆盖/排除规则一致 | 一致（Go rename 等价） | 测试通过 | 行为测试 |  |
 | 3920 | `rename.test.mjs:1` | import | assert — node:assert/strict 断言库 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
 | 3921 | `rename.test.mjs:2` | import | test — node:test 测试运行器 | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |
 | 3922 | `rename.test.mjs:3` | import | rename.mjs 导出 — 导入 DEFAULT_REGION_DICT / DEFAULT_FEATURE_KEYWORDS / matchRegion / extractFeatures / renameNodes / previewRename / excludeNodes / isExcludedName | backend/internal/subs/rename.go；rename_test.go | 模板/地区/特征/去重期望相同 | 一致 | rename 测试 | 行为测试 |  |

@@ -3829,95 +3829,95 @@ node-pool.mjs	53	if (node.subscriptionId === subscriptionId) continue	subs.go:11
 node-pool.mjs	59	if (sub.id === subscriptionId)	subs.go:1113；flattenNodes	一致
 node-pool.mjs	65	return dedupeNodeTags(merged)	rename.go:371 unique	差异（分隔符）
 node-pool.mjs	70	replaceSubscriptionNodes	subs.go 刷新/保存路径	一致（map 逐条替换）
-rename.mjs	1	DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS		未定位
-rename.mjs	2	DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES		未定位
-rename.mjs	7	FALLBACK_REGION_DICT		未定位
-rename.mjs	12	SHORT_ASCII_CODE		未定位
-rename.mjs	21	REGIONAL_INDICATOR_PAIR		未定位
-rename.mjs	22	normalizeForMatch		未定位
-rename.mjs	23	normalizeForMatch:text		未定位
-rename.mjs	24	REPLACE_CALLBACK(flag)		未定位
-rename.mjs	31	keywordMatches		未定位
-rename.mjs	33	!needle		未定位
-rename.mjs	34	SHORT_ASCII_CODE.test(needle)		未定位
-rename.mjs	37	tail	backend/internal/mihomo/dnsconfig.go:653	已定位
-rename.mjs	38	boundary		未定位
-rename.mjs	39	boundary.test(lower)		未定位
-rename.mjs	41	lower.includes(needle)		未定位
-rename.mjs	44	matchRegion	backend/internal/subs/rename.go:303	已定位
-rename.mjs	46	for (const region of dict)		未定位
-rename.mjs	47	for (const kw of region.keywords)		未定位
-rename.mjs	48	keywordMatches(lower, kw)		未定位
-rename.mjs	51	matchRegion:null	backend/internal/subs/rename.go:303	已定位
-rename.mjs	56	toFeatureKeywords		未定位
-rename.mjs	57	!Array.isArray(input)		未定位
-rename.mjs	60	typeof item === 'string'		未定位
-rename.mjs	62	item && Array.isArray(item.keywords)	backend/internal/contentfilter/rules.go:99	已定位
-rename.mjs	66	toFeatureKeywords:out		未定位
-rename.mjs	72	extractFeatures		未定位
-rename.mjs	77	!needle || !lower.includes(needle)		未定位
-rename.mjs	78	shown		未定位
-rename.mjs	79	!hits.includes(shown)		未定位
-rename.mjs	81	extractFeatures:hits		未定位
-rename.mjs	84	applyTemplate		未定位
-rename.mjs	89	if (feature)		未定位
-rename.mjs	90	out.replace('{feature}', () => feature)	backend/cmd/openbox-backend/main.go:597	已定位
-rename.mjs	91	else		未定位
-rename.mjs	94	if (a && b) return a		未定位
-rename.mjs	98	{region}/{seq}		未定位
-rename.mjs	104	isExcludedName		未定位
-rename.mjs	105	keywords		未定位
-rename.mjs	106	!list.length		未定位
-rename.mjs	108	list.some(kw => ... keywordMatches)	backend/internal/clientapp/devices.go:189	已定位
-rename.mjs	120	excludeNodes		未定位
-rename.mjs	121	keywords		未定位
-rename.mjs	122	disabledSet		未定位
-rename.mjs	126	for (const node of nodes)		未定位
-rename.mjs	127	disabledSet.has(node.originalTag)		未定位
-rename.mjs	128	else if isExcludedName		未定位
-rename.mjs	129	else		未定位
-rename.mjs	131	{kept, excluded, disabled}		未定位
-rename.mjs	135	subscriptionRenameOptions		未定位
-rename.mjs	136	raw	backend/internal/contentfilter/parse.go:285	已定位
-rename.mjs	137	prefix	backend/internal/release/pack.go:111	已定位
-rename.mjs	138	base.usePrefix && name.trim()	backend/internal/kernelgen/kernelgen.go:332	已定位
-rename.mjs	141	{base, effective}		未定位
-rename.mjs	144	renameNodes		未定位
-rename.mjs	147	enabled	backend/internal/nodegroups/service.go:244	已定位
-rename.mjs	148	regionDict		未定位
-rename.mjs	151	featureDict		未定位
-rename.mjs	152	template		未定位
-rename.mjs	153	unknownLabel		未定位
-rename.mjs	154	seqPad		未定位
-rename.mjs	157	overrides		未定位
-rename.mjs	162	prefix	backend/internal/release/pack.go:111	已定位
-rename.mjs	163	counters		未定位
-rename.mjs	165	nodes.map	backend/internal/backup/backup.go:179	已定位
-rename.mjs	169	own	backend/internal/portcheck/portcheck.go:80	已定位
-rename.mjs	170	region	backend/internal/clientapp/app_public.go:181	已定位
-rename.mjs	171	features		未定位
-rename.mjs	176	regionName		未定位
-rename.mjs	177	featureStr		未定位
-rename.mjs	179	keyFeature		未定位
-rename.mjs	180	override	backend/internal/api/terminaltest/terminaltest.go:239	已定位
-rename.mjs	182	if (override)		未定位
-rename.mjs	184	else if (!enabled)		未定位
-rename.mjs	186	else		未定位
-rename.mjs	187	key	backend/internal/clientbuild/build.go:212	已定位
-rename.mjs	190	String(next).padStart(seqPad,'0')	backend/internal/core/client.go:281	已定位
-rename.mjs	194	prefix && !tag.startsWith(prefix + ' | ')	backend/internal/release/pack.go:111	已定位
-rename.mjs	198	regionCode		未定位
-rename.mjs	200	regionName		未定位
-rename.mjs	203	regionRank		未定位
-rename.mjs	206	{tag, regionCode, regionName}		未定位
-rename.mjs	210	if (!enabled)		未定位
-rename.mjs	218	index		未定位
-rename.mjs	220	ra/rb		未定位
-rename.mjs	222	ra - rb || a.index - b.index		未定位
-rename.mjs	229	previewRename		未定位
-rename.mjs	231	originalTag		未定位
-rename.mjs	232	newTag		未定位
-rename.mjs	233	regionCode		未定位
+rename.mjs	1	DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	2	DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	7	FALLBACK_REGION_DICT	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	12	SHORT_ASCII_CODE	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	21	REGIONAL_INDICATOR_PAIR	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	22	normalizeForMatch	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	23	normalizeForMatch:text	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	24	REPLACE_CALLBACK(flag)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	31	keywordMatches	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	33	!needle	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	34	SHORT_ASCII_CODE.test(needle)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	37	tail	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	38	boundary	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	39	boundary.test(lower)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	41	lower.includes(needle)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	44	matchRegion	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	46	for (const region of dict)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	47	for (const kw of region.keywords)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	48	keywordMatches(lower, kw)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	51	matchRegion:null	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	56	toFeatureKeywords	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	57	!Array.isArray(input)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	60	typeof item === 'string'	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	62	item && Array.isArray(item.keywords)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	66	toFeatureKeywords:out	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	72	extractFeatures	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	77	!needle || !lower.includes(needle)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	78	shown	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	79	!hits.includes(shown)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	81	extractFeatures:hits	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	84	applyTemplate	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	89	if (feature)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	90	out.replace('{feature}', () => feature)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	91	else	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	94	if (a && b) return a	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	98	{region}/{seq}	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	104	isExcludedName	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	105	keywords	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	106	!list.length	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	108	list.some(kw => ... keywordMatches)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	120	excludeNodes	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	121	keywords	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	122	disabledSet	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	126	for (const node of nodes)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	127	disabledSet.has(node.originalTag)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	128	else if isExcludedName	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	129	else	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	131	{kept, excluded, disabled}	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	135	subscriptionRenameOptions	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	136	raw	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	137	prefix	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	138	base.usePrefix && name.trim()	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	141	{base, effective}	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	144	renameNodes	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	147	enabled	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	148	regionDict	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	151	featureDict	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	152	template	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	153	unknownLabel	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	154	seqPad	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	157	overrides	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	162	prefix	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	163	counters	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	165	nodes.map	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	169	own	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	170	region	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	171	features	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	176	regionName	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	177	featureStr	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	179	keyFeature	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	180	override	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	182	if (override)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	184	else if (!enabled)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	186	else	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	187	key	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	190	String(next).padStart(seqPad,'0')	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	194	prefix && !tag.startsWith(prefix + ' | ')	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	198	regionCode	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	200	regionName	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	203	regionRank	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	206	{tag, regionCode, regionName}	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	210	if (!enabled)	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	218	index	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	220	ra/rb	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	222	ra - rb || a.index - b.index	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	229	previewRename	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	231	originalTag	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	232	newTag	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
+rename.mjs	233	regionCode	backend/internal/subs/rename.go；rename_test.go	一致（Go rename 等价）
 rename.test.mjs	1	assert	backend/internal/subs/rename.go；rename_test.go	一致
 rename.test.mjs	2	test	backend/internal/subs/rename.go；rename_test.go	一致
 rename.test.mjs	3	rename.mjs 导出	backend/internal/subs/rename.go；rename_test.go	一致

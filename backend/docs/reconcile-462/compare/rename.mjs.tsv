@@ -1,0 +1,90 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rename.mjs	1	export	DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	2	import	DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	7	import	FALLBACK_REGION_DICT	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	12	constant	SHORT_ASCII_CODE	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	21	constant	REGIONAL_INDICATOR_PAIR	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	22	export	normalizeForMatch	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	23	default	normalizeForMatch:text	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	24	function	REPLACE_CALLBACK(flag)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	31	export	keywordMatches	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	33	branch	!needle	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	34	branch	SHORT_ASCII_CODE.test(needle)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	37	branch	tail	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	38	constant	boundary	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	39	branch	boundary.test(lower)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	41	default	lower.includes(needle)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	44	export	matchRegion	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	46	branch	for (const region of dict)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	47	branch	for (const kw of region.keywords)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	48	branch	keywordMatches(lower, kw)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	51	default	matchRegion:null	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	56	export	toFeatureKeywords	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	57	branch	!Array.isArray(input)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	60	branch	typeof item === 'string'	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	62	branch	item && Array.isArray(item.keywords)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	66	default	toFeatureKeywords:out	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	72	export	extractFeatures	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	77	branch	!needle || !lower.includes(needle)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	78	branch	shown	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	79	branch	!hits.includes(shown)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	81	default	extractFeatures:hits	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	84	function	applyTemplate	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	89	branch	if (feature)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	90	branch	out.replace('{feature}', () => feature)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	91	branch	else	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	94	branch	if (a && b) return a	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	98	default	{region}/{seq}	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	104	export	isExcludedName	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	105	default	keywords	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	106	branch	!list.length	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	108	branch	list.some(kw => ... keywordMatches)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	120	export	excludeNodes	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	121	default	keywords	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	122	default	disabledSet	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	126	branch	for (const node of nodes)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	127	branch	disabledSet.has(node.originalTag)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	128	branch	else if isExcludedName	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	129	branch	else	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	131	default	{kept, excluded, disabled}	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	135	export	subscriptionRenameOptions	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	136	default	raw	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	137	field	prefix	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	138	branch	base.usePrefix && name.trim()	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	141	default	{base, effective}	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	144	export	renameNodes	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	147	default	enabled	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	148	default	regionDict	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	151	default	featureDict	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	152	default	template	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	153	default	unknownLabel	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	154	default	seqPad	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	157	field	overrides	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	162	field	prefix	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	163	constant	counters	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	165	branch	nodes.map	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	169	branch	own	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	170	default	region	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	171	field	features	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	176	default	regionName	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	177	constant	featureStr	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	179	constant	keyFeature	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	180	field	override	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	182	branch	if (override)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	184	branch	else if (!enabled)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	186	branch	else	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	187	field	key	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	190	default	String(next).padStart(seqPad,'0')	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	194	branch	prefix && !tag.startsWith(prefix + ' | ')	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	198	field	regionCode	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	200	field	regionName	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	203	branch	regionRank	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	206	field	{tag, regionCode, regionName}	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	210	branch	if (!enabled)	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	218	constant	index	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	220	branch	ra/rb	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	222	default	ra - rb || a.index - b.index	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	229	export	previewRename	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	231	field	originalTag	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	232	field	newTag	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
+rename.mjs	233	default	regionCode	一致（Go rename 等价）	backend/internal/subs/rename.go；rename_test.go	模板/地区/特征词/前缀/序号/覆盖/排除规则一致	测试通过	行为测试	
