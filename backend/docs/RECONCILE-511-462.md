@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2082,90 +2082,90 @@
 | 2078 | `clash.test.mjs:265` | test | assert cf-vmess-h2 server_name — h2.example.com |  |  | 未核对 |  |  |  |
 | 2079 | `clash.test.mjs:266` | test | assert cf-trojan server_name — tj.example.com from Host |  |  | 未核对 |  |  |  |
 | 2080 | `clash.test.mjs:267` | test | assert plain-vless server_name — undefined when no Host |  |  | 未核对 |  |  |  |
-| 2081 | `client-build.mjs:4` | import | CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes — from ./chain-proxy.mjs |  |  | 未核对 |  |  |  |
-| 2082 | `client-build.mjs:5` | import | CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate — from ./client-config.mjs |  |  | 未核对 |  |  |  |
-| 2083 | `client-build.mjs:6` | import | buildConfigDetailed — from ./config.mjs |  |  | 未核对 |  |  |  |
-| 2084 | `client-build.mjs:7` | import | nodeDirectSources — from ./direct-hosts.mjs |  |  | 未核对 |  |  |  |
-| 2085 | `client-build.mjs:8` | import | FAKEIP_V6, applyProxyUpstreamRoutes, dnsFakeIpEnabled — from ./dns.mjs |  |  | 未核对 |  |  |  |
-| 2086 | `client-build.mjs:9` | import | flipFlagMap, flipFlagStates — from ./flip.mjs |  |  | 未核对 |  |  |  |
-| 2087 | `client-build.mjs:10` | import | activeNodesOf — from ./node-pool.mjs |  |  | 未核对 |  |  |  |
-| 2088 | `client-build.mjs:11` | import | entryModePlan, nativeBypassPlan, normalizeRouting, policyClasses, policyOutboundOptions — from ./routing-model.mjs |  |  | 未核对 |  |  |  |
-| 2089 | `client-build.mjs:12` | import | rulesetKind — from ./ruleset-tags.mjs |  |  | 未核对 |  |  |  |
-| 2090 | `client-build.mjs:13` | import | normalizeAutoUpdate — from ./subscription-schedule.mjs |  |  | 未核对 |  |  |  |
-| 2091 | `client-build.mjs:14` | import | builtinTags, emitUserGroups — from ./user-groups.mjs |  |  | 未核对 |  |  |  |
-| 2092 | `client-build.mjs:18` | export | ENGINE_VERSION — constant 2 (bundle.source shape / algorithm version used by App) |  |  | 未核对 |  |  |  |
-| 2093 | `client-build.mjs:23` | export | buildConfigFromParts — (profile, nodes, groups, subscriptions, clashSecret, geoDir, rulesetDir, cacheFilePath, selections, tlsCert, systemDns, localSubnets, directHostCidrs, ruleLists, nativeBypass, dnsFilter, inlineDirectHosts) → {config, failover, dnsRuleOwners, directHosts} |  |  | 未核对 |  |  |  |
-| 2094 | `client-build.mjs:24` | field | params — profile, nodes, groups, subscriptions, clashSecret, geoDir, rulesetDir, cacheFilePath, selections, tlsCert |  |  | 未核对 |  |  |  |
-| 2095 | `client-build.mjs:25` | default | param defaults — subscriptions=[], systemDns=[], localSubnets=[], directHostCidrs=[], ruleLists={}, dnsFilter=null, inlineDirectHosts=false |  |  | 未核对 |  |  |  |
-| 2096 | `client-build.mjs:27` | field | destructure buildConfigDetailed — { config, dnsRuleOwners, directHosts, failover } |  |  | 未核对 |  |  |  |
-| 2097 | `client-build.mjs:32` | branch | tlsCert ? — conditional spread of tlsCert |  |  | 未核对 |  |  |  |
-| 2098 | `client-build.mjs:36` | field | profile — {...profile, clashApiSecret: clashSecret} |  |  | 未核对 |  |  |  |
-| 2099 | `client-build.mjs:49` | branch | for (config.route?.rule_set // []) — rewrite local rule set paths under geoDir |  |  | 未核对 |  |  |  |
-| 2100 | `client-build.mjs:50` | field | entry.path — `${geoDir}/${entry.tag}.srs` only when rulesetKind(entry.tag) |  |  | 未核对 |  |  |  |
-| 2101 | `client-build.mjs:52` | default | return — { config, failover, dnsRuleOwners, directHosts } |  |  | 未核对 |  |  |  |
-| 2102 | `client-build.mjs:57` | export | viewGroups — ({groups,outboundTags,failover}) → group view list with lanes |  |  | 未核对 |  |  |  |
-| 2103 | `client-build.mjs:58` | field | lanesOf — Map failover tag → lanes |  |  | 未核对 |  |  |  |
-| 2104 | `client-build.mjs:59` | function | laneView — pick id,name,icon,mode,ref,members,valid |  |  | 未核对 |  |  |  |
-| 2105 | `client-build.mjs:61` | branch | filter groups — skip builtin kind, disabled, or tag not in outboundTags |  |  | 未核对 |  |  |  |
-| 2106 | `client-build.mjs:62` | branch | map groups — to {tag,name,icon,type,...} |  |  | 未核对 |  |  |  |
-| 2107 | `client-build.mjs:64` | branch | if g.type === 'failover' — include lanes from lanesOf |  |  | 未核对 |  |  |  |
-| 2108 | `client-build.mjs:70` | export | viewSubscriptions — ({subscriptions,nodes,profile,outboundTags}) → subscription view list |  |  | 未核对 |  |  |  |
-| 2109 | `client-build.mjs:71` | function | count — finite positive number else 0 |  |  | 未核对 |  |  |  |
-| 2110 | `client-build.mjs:72` | constant | all — nodes + chainNodes(profile) |  |  | 未核对 |  |  |  |
-| 2111 | `client-build.mjs:73` | function | tagsOf — tags of nodes of subscription present in outboundTags |  |  | 未核对 |  |  |  |
-| 2112 | `client-build.mjs:74` | branch | map subscriptions — (subscriptions//[]).map |  |  | 未核对 |  |  |  |
-| 2113 | `client-build.mjs:75` | constant | autoUpdate — normalizeAutoUpdate(s.autoUpdate) |  |  | 未核对 |  |  |  |
-| 2114 | `client-build.mjs:79` | default | enabled — s.enabled !== false |  |  | 未核对 |  |  |  |
-| 2115 | `client-build.mjs:84` | default | expire — count(usage.expire)*1000 (s to ms) |  |  | 未核对 |  |  |  |
-| 2116 | `client-build.mjs:86` | branch | autoUpdate ? — conditional autoUpdate field |  |  | 未核对 |  |  |  |
-| 2117 | `client-build.mjs:89` | constant | chained — tagsOf(CHAIN_SUBSCRIPTION_ID) |  |  | 未核对 |  |  |  |
-| 2118 | `client-build.mjs:90` | branch | if (chained.length) — append chain subscription pseudo entry |  |  | 未核对 |  |  |  |
-| 2119 | `client-build.mjs:93` | default | return out — subscription view array |  |  | 未核对 |  |  |  |
-| 2120 | `client-build.mjs:103` | export | buildClientConfig — ({source,nodes}) → {config, flags, ruleSets, ruleFiles, failover, directTag, view} |  |  | 未核对 |  |  |  |
-| 2121 | `client-build.mjs:104` | default | profile — source.profile // {} |  |  | 未核对 |  |  |  |
-| 2122 | `client-build.mjs:105` | default | groups — source.groups // [] |  |  | 未核对 |  |  |  |
-| 2123 | `client-build.mjs:106` | default | subscriptions — source.subscriptions // [] |  |  | 未核对 |  |  |  |
-| 2124 | `client-build.mjs:107` | default | selections — source.selections // {} |  |  | 未核对 |  |  |  |
-| 2125 | `client-build.mjs:108` | field | active — activeNodesOf(nodes//[], subscriptions) |  |  | 未核对 |  |  |  |
-| 2126 | `client-build.mjs:109` | field | buildConfigFromParts — destructure config, failover, directHosts |  |  | 未核对 |  |  |  |
-| 2127 | `client-build.mjs:115` | default | clashSecret — '' (clash API stripped in client template) |  |  | 未核对 |  |  |  |
-| 2128 | `client-build.mjs:117` | field | ruleLists — source.ruleLists // {} |  |  | 未核对 |  |  |  |
-| 2129 | `client-build.mjs:118` | constant | geoDir — CLIENT_RULESET_DIR |  |  | 未核对 |  |  |  |
-| 2130 | `client-build.mjs:119` | constant | rulesetDir — CLIENT_RULESET_DIR |  |  | 未核对 |  |  |  |
-| 2131 | `client-build.mjs:120` | constant | cacheFilePath — CLIENT_CACHE_FILE |  |  | 未核对 |  |  |  |
-| 2132 | `client-build.mjs:121` | default | nativeBypass — { enabled: false, sets: [] } |  |  | 未核对 |  |  |  |
-| 2133 | `client-build.mjs:124` | default | inlineDirectHosts — false (reference rule set files) |  |  | 未核对 |  |  |  |
-| 2134 | `client-build.mjs:126` | constant | builtin — builtinTags(groups) |  |  | 未核对 |  |  |  |
-| 2135 | `client-build.mjs:129` | function | applyProxyUpstreamRoutes — apply source.upstreamRoutes with builtin |  |  | 未核对 |  |  |  |
-| 2136 | `client-build.mjs:130` | field | publicTags — emitUserGroups(groups, active, {}).publicTags |  |  | 未核对 |  |  |  |
-| 2137 | `client-build.mjs:131` | constant | members — policyOutboundOptions(publicTags, builtin) |  |  | 未核对 |  |  |  |
-| 2138 | `client-build.mjs:132` | constant | conf — normalizeRouting(profile.routing) |  |  | 未核对 |  |  |  |
-| 2139 | `client-build.mjs:134` | constant | flagState — flipFlagStates(conf, policyClasses(...)) |  |  | 未核对 |  |  |  |
-| 2140 | `client-build.mjs:135` | constant | flagSelectors — Object.fromEntries([...flipFlagMap(conf)].map([name,tag]→[tag,name])) |  |  | 未核对 |  |  |  |
-| 2141 | `client-build.mjs:136` | constant | template — toClientTemplate(config, {selections, flagState, flagSelectors}) |  |  | 未核对 |  |  |  |
-| 2142 | `client-build.mjs:137` | constant | outboundTags — Set of template.config.outbounds tags |  |  | 未核对 |  |  |  |
-| 2143 | `client-build.mjs:139` | default | return config — template.config |  |  | 未核对 |  |  |  |
-| 2144 | `client-build.mjs:140` | default | return flags — template.flags |  |  | 未核对 |  |  |  |
-| 2145 | `client-build.mjs:141` | default | return ruleSets — template.ruleSets |  |  | 未核对 |  |  |  |
-| 2146 | `client-build.mjs:142` | default | return ruleFiles — directHosts ? nodeDirectSources(directHosts) : {} |  |  | 未核对 |  |  |  |
-| 2147 | `client-build.mjs:144` | default | return directTag — builtin.direct |  |  | 未核对 |  |  |  |
-| 2148 | `client-build.mjs:146` | field | view.subscriptions — viewSubscriptions({subscriptions,nodes:nodes//[],profile,outboundTags}) |  |  | 未核对 |  |  |  |
-| 2149 | `client-build.mjs:147` | field | view.groups — viewGroups({groups,outboundTags,failover}) |  |  | 未核对 |  |  |  |
-| 2150 | `client-build.mjs:166` | export | clientEntryPlan — ({source,selections,nodes}) → {entry, bypass, fakeIpRanges} for App local direct bypass |  |  | 未核对 |  |  |  |
-| 2151 | `client-build.mjs:167` | default | profile — source.profile // {} |  |  | 未核对 |  |  |  |
-| 2152 | `client-build.mjs:168` | default | groups — source.groups // [] |  |  | 未核对 |  |  |  |
-| 2153 | `client-build.mjs:169` | field | active — activeNodesOf(nodes // source.nodes // [], source.subscriptions // []) |  |  | 未核对 |  |  |  |
-| 2154 | `client-build.mjs:170` | constant | builtin — builtinTags(groups) |  |  | 未核对 |  |  |  |
-| 2155 | `client-build.mjs:171` | field | publicTags — emitUserGroups(groups, active, {}) |  |  | 未核对 |  |  |  |
-| 2156 | `client-build.mjs:172` | constant | fakeIp — dnsFakeIpEnabled(profile) |  |  | 未核对 |  |  |  |
-| 2157 | `client-build.mjs:173` | field | options — members, builtin, selections, clientRoutes [], fakeIp, dnsMode hijack, enabled true |  |  | 未核对 |  |  |  |
-| 2158 | `client-build.mjs:176` | default | options.selections — selections // {} |  |  | 未核对 |  |  |  |
-| 2159 | `client-build.mjs:177` | default | options.clientRoutes — [] (App has no terminal routing) |  |  | 未核对 |  |  |  |
-| 2160 | `client-build.mjs:179` | default | options.dnsMode — 'hijack' |  |  | 未核对 |  |  |  |
-| 2161 | `client-build.mjs:180` | default | options.enabled — true |  |  | 未核对 |  |  |  |
-| 2162 | `client-build.mjs:183` | default | entry — entryModePlan(profile.routing, options) |  |  | 未核对 |  |  |  |
-| 2163 | `client-build.mjs:184` | default | bypass — nativeBypassPlan(profile.routing, options) |  |  | 未核对 |  |  |  |
-| 2164 | `client-build.mjs:185` | default | fakeIpRanges — fakeIp ? [CLIENT_FAKEIP_V4, FAKEIP_V6] : [] |  |  | 未核对 |  |  |  |
+| 2081 | `client-build.mjs:4` | import | CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes — from ./chain-proxy.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2082 | `client-build.mjs:5` | import | CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate — from ./client-config.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2083 | `client-build.mjs:6` | import | buildConfigDetailed — from ./config.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2084 | `client-build.mjs:7` | import | nodeDirectSources — from ./direct-hosts.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2085 | `client-build.mjs:8` | import | FAKEIP_V6, applyProxyUpstreamRoutes, dnsFakeIpEnabled — from ./dns.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2086 | `client-build.mjs:9` | import | flipFlagMap, flipFlagStates — from ./flip.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2087 | `client-build.mjs:10` | import | activeNodesOf — from ./node-pool.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2088 | `client-build.mjs:11` | import | entryModePlan, nativeBypassPlan, normalizeRouting, policyClasses, policyOutboundOptions — from ./routing-model.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2089 | `client-build.mjs:12` | import | rulesetKind — from ./ruleset-tags.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2090 | `client-build.mjs:13` | import | normalizeAutoUpdate — from ./subscription-schedule.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2091 | `client-build.mjs:14` | import | builtinTags, emitUserGroups — from ./user-groups.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clientbuild 对照 | 读代码 |  |
+| 2092 | `client-build.mjs:18` | export | ENGINE_VERSION — constant 2 (bundle.source shape / algorithm version used by App) | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2093 | `client-build.mjs:23` | export | buildConfigFromParts — (profile, nodes, groups, subscriptions, clashSecret, geoDir, rulesetDir, cacheFilePath, selections, tlsCert, systemDns, localSubnets, directHostCidrs, ruleLists, nativeBypass, dnsFilter, inlineDirectHosts) → {config, failover, dnsRuleOwners, directHosts} | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2094 | `client-build.mjs:24` | field | params — profile, nodes, groups, subscriptions, clashSecret, geoDir, rulesetDir, cacheFilePath, selections, tlsCert | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2095 | `client-build.mjs:25` | default | param defaults — subscriptions=[], systemDns=[], localSubnets=[], directHostCidrs=[], ruleLists={}, dnsFilter=null, inlineDirectHosts=false | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2096 | `client-build.mjs:27` | field | destructure buildConfigDetailed — { config, dnsRuleOwners, directHosts, failover } | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2097 | `client-build.mjs:32` | branch | tlsCert ? — conditional spread of tlsCert | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2098 | `client-build.mjs:36` | field | profile — {...profile, clashApiSecret: clashSecret} | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2099 | `client-build.mjs:49` | branch | for (config.route?.rule_set // []) — rewrite local rule set paths under geoDir | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2100 | `client-build.mjs:50` | field | entry.path — `${geoDir}/${entry.tag}.srs` only when rulesetKind(entry.tag) | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2101 | `client-build.mjs:52` | default | return — { config, failover, dnsRuleOwners, directHosts } | backend/internal/clientbuild/build.go:79-208 | buildConfigFromParts/路径改写 | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2102 | `client-build.mjs:57` | export | viewGroups — ({groups,outboundTags,failover}) → group view list with lanes | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2103 | `client-build.mjs:58` | field | lanesOf — Map failover tag → lanes | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2104 | `client-build.mjs:59` | function | laneView — pick id,name,icon,mode,ref,members,valid | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2105 | `client-build.mjs:61` | branch | filter groups — skip builtin kind, disabled, or tag not in outboundTags | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2106 | `client-build.mjs:62` | branch | map groups — to {tag,name,icon,type,...} | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2107 | `client-build.mjs:64` | branch | if g.type === 'failover' — include lanes from lanesOf | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2108 | `client-build.mjs:70` | export | viewSubscriptions — ({subscriptions,nodes,profile,outboundTags}) → subscription view list | backend/internal/clientbuild/build.go:329-401 | viewGroups | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2109 | `client-build.mjs:71` | function | count — finite positive number else 0 | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2110 | `client-build.mjs:72` | constant | all — nodes + chainNodes(profile) | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2111 | `client-build.mjs:73` | function | tagsOf — tags of nodes of subscription present in outboundTags | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2112 | `client-build.mjs:74` | branch | map subscriptions — (subscriptions//[]).map | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2113 | `client-build.mjs:75` | constant | autoUpdate — normalizeAutoUpdate(s.autoUpdate) | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2114 | `client-build.mjs:79` | default | enabled — s.enabled !== false | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2115 | `client-build.mjs:84` | default | expire — count(usage.expire)*1000 (s to ms) | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2116 | `client-build.mjs:86` | branch | autoUpdate ? — conditional autoUpdate field | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2117 | `client-build.mjs:89` | constant | chained — tagsOf(CHAIN_SUBSCRIPTION_ID) | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2118 | `client-build.mjs:90` | branch | if (chained.length) — append chain subscription pseudo entry | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2119 | `client-build.mjs:93` | default | return out — subscription view array | backend/internal/clientbuild/build.go:402-481 | viewSubscriptions | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2120 | `client-build.mjs:103` | export | buildClientConfig — ({source,nodes}) → {config, flags, ruleSets, ruleFiles, failover, directTag, view} | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2121 | `client-build.mjs:104` | default | profile — source.profile // {} | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2122 | `client-build.mjs:105` | default | groups — source.groups // [] | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2123 | `client-build.mjs:106` | default | subscriptions — source.subscriptions // [] | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2124 | `client-build.mjs:107` | default | selections — source.selections // {} | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2125 | `client-build.mjs:108` | field | active — activeNodesOf(nodes//[], subscriptions) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2126 | `client-build.mjs:109` | field | buildConfigFromParts — destructure config, failover, directHosts | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2127 | `client-build.mjs:115` | default | clashSecret — '' (clash API stripped in client template) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2128 | `client-build.mjs:117` | field | ruleLists — source.ruleLists // {} | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2129 | `client-build.mjs:118` | constant | geoDir — CLIENT_RULESET_DIR | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2130 | `client-build.mjs:119` | constant | rulesetDir — CLIENT_RULESET_DIR | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2131 | `client-build.mjs:120` | constant | cacheFilePath — CLIENT_CACHE_FILE | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2132 | `client-build.mjs:121` | default | nativeBypass — { enabled: false, sets: [] } | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2133 | `client-build.mjs:124` | default | inlineDirectHosts — false (reference rule set files) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2134 | `client-build.mjs:126` | constant | builtin — builtinTags(groups) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2135 | `client-build.mjs:129` | function | applyProxyUpstreamRoutes — apply source.upstreamRoutes with builtin | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2136 | `client-build.mjs:130` | field | publicTags — emitUserGroups(groups, active, {}).publicTags | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2137 | `client-build.mjs:131` | constant | members — policyOutboundOptions(publicTags, builtin) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2138 | `client-build.mjs:132` | constant | conf — normalizeRouting(profile.routing) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2139 | `client-build.mjs:134` | constant | flagState — flipFlagStates(conf, policyClasses(...)) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2140 | `client-build.mjs:135` | constant | flagSelectors — Object.fromEntries([...flipFlagMap(conf)].map([name,tag]→[tag,name])) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2141 | `client-build.mjs:136` | constant | template — toClientTemplate(config, {selections, flagState, flagSelectors}) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2142 | `client-build.mjs:137` | constant | outboundTags — Set of template.config.outbounds tags | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2143 | `client-build.mjs:139` | default | return config — template.config | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2144 | `client-build.mjs:140` | default | return flags — template.flags | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2145 | `client-build.mjs:141` | default | return ruleSets — template.ruleSets | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2146 | `client-build.mjs:142` | default | return ruleFiles — directHosts ? nodeDirectSources(directHosts) : {} | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2147 | `client-build.mjs:144` | default | return directTag — builtin.direct | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2148 | `client-build.mjs:146` | field | view.subscriptions — viewSubscriptions({subscriptions,nodes:nodes//[],profile,outboundTags}) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2149 | `client-build.mjs:147` | field | view.groups — viewGroups({groups,outboundTags,failover}) | backend/internal/clientbuild/build.go:79-208 | buildClientConfig/view | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2150 | `client-build.mjs:166` | export | clientEntryPlan — ({source,selections,nodes}) → {entry, bypass, fakeIpRanges} for App local direct bypass | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2151 | `client-build.mjs:167` | default | profile — source.profile // {} | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2152 | `client-build.mjs:168` | default | groups — source.groups // [] | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2153 | `client-build.mjs:169` | field | active — activeNodesOf(nodes // source.nodes // [], source.subscriptions // []) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2154 | `client-build.mjs:170` | constant | builtin — builtinTags(groups) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2155 | `client-build.mjs:171` | field | publicTags — emitUserGroups(groups, active, {}) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2156 | `client-build.mjs:172` | constant | fakeIp — dnsFakeIpEnabled(profile) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2157 | `client-build.mjs:173` | field | options — members, builtin, selections, clientRoutes [], fakeIp, dnsMode hijack, enabled true | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2158 | `client-build.mjs:176` | default | options.selections — selections // {} | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2159 | `client-build.mjs:177` | default | options.clientRoutes — [] (App has no terminal routing) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2160 | `client-build.mjs:179` | default | options.dnsMode — 'hijack' | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2161 | `client-build.mjs:180` | default | options.enabled — true | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2162 | `client-build.mjs:183` | default | entry — entryModePlan(profile.routing, options) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2163 | `client-build.mjs:184` | default | bypass — nativeBypassPlan(profile.routing, options) | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
+| 2164 | `client-build.mjs:185` | default | fakeIpRanges — fakeIp ? [CLIENT_FAKEIP_V4, FAKEIP_V6] : [] | backend/internal/clientbuild/clientbuild.go:119-225 | clientEntryPlan/Template | 一致 | clientbuild 对照 + 测试 | 行为测试 |  |
 | 2165 | `client-config.mjs:7` | import | isFlipBypassTag, isFlipNeedTag, isFlipTag — from ./flip.mjs |  |  | 未核对 |  |  |  |
 | 2166 | `client-config.mjs:8` | import | isNodeDirectTag — from ./direct-hosts.mjs |  |  | 未核对 |  |  |  |
 | 2167 | `client-config.mjs:11` | export | CLIENT_FAKEIP_V4 — constant '198.18.0.0/16' (no overlap with router 198.19/16) |  |  | 未核对 |  |  |  |

@@ -2079,90 +2079,90 @@ clash.test.mjs	264	assert cf-vless-sni server_name		未定位
 clash.test.mjs	265	assert cf-vmess-h2 server_name		未定位
 clash.test.mjs	266	assert cf-trojan server_name		未定位
 clash.test.mjs	267	assert plain-vless server_name		未定位
-client-build.mjs	4	CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes		未定位
-client-build.mjs	5	CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate		未定位
-client-build.mjs	6	buildConfigDetailed		未定位
-client-build.mjs	7	nodeDirectSources		未定位
-client-build.mjs	8	FAKEIP_V6, applyProxyUpstreamRoutes, dnsFakeIpEnabled		未定位
-client-build.mjs	9	flipFlagMap, flipFlagStates		未定位
-client-build.mjs	10	activeNodesOf		未定位
-client-build.mjs	11	entryModePlan, nativeBypassPlan, normalizeRouting, policyClasses, policyOutboundOptions		未定位
-client-build.mjs	12	rulesetKind		未定位
-client-build.mjs	13	normalizeAutoUpdate		未定位
-client-build.mjs	14	builtinTags, emitUserGroups		未定位
-client-build.mjs	18	ENGINE_VERSION		未定位
-client-build.mjs	23	buildConfigFromParts		未定位
-client-build.mjs	24	params	backend/internal/mihomo/dnsurl.go:49	已定位
-client-build.mjs	25	param defaults		未定位
-client-build.mjs	27	destructure buildConfigDetailed		未定位
-client-build.mjs	32	tlsCert ?		未定位
-client-build.mjs	36	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-client-build.mjs	49	for (config.route?.rule_set || [])		未定位
-client-build.mjs	50	entry.path	backend/internal/hotswap/hotswap.go:80	已定位
-client-build.mjs	52	return		未定位
-client-build.mjs	57	viewGroups	backend/internal/clientbuild/build.go:329	已定位
-client-build.mjs	58	lanesOf		未定位
-client-build.mjs	59	laneView	backend/internal/clientbuild/build.go:365	已定位
-client-build.mjs	61	filter groups		未定位
-client-build.mjs	62	map groups		未定位
-client-build.mjs	64	if g.type === 'failover'		未定位
-client-build.mjs	70	viewSubscriptions	backend/internal/clientbuild/build.go:402	已定位
-client-build.mjs	71	count		未定位
-client-build.mjs	72	all	backend/internal/kernelgen/singboxfirstlayer.go:106	已定位
-client-build.mjs	73	tagsOf		未定位
-client-build.mjs	74	map subscriptions		未定位
-client-build.mjs	75	autoUpdate		未定位
-client-build.mjs	79	enabled	backend/internal/nodegroups/service.go:244	已定位
-client-build.mjs	84	expire	backend/internal/dnsqlog/log.go:212	已定位
-client-build.mjs	86	autoUpdate ?		未定位
-client-build.mjs	89	chained	backend/internal/clientbuild/build.go:451	已定位
-client-build.mjs	90	if (chained.length)		未定位
-client-build.mjs	93	return out		未定位
-client-build.mjs	103	buildClientConfig		未定位
-client-build.mjs	104	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-client-build.mjs	105	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-client-build.mjs	106	subscriptions	backend/internal/diagnostics/upstream.go:86	已定位
-client-build.mjs	107	selections	backend/cmd/openbox-backend/main.go:1457	已定位
-client-build.mjs	108	active	backend/internal/mihomo/directip.go:34	已定位
-client-build.mjs	109	buildConfigFromParts		未定位
-client-build.mjs	115	clashSecret	backend/internal/singbox/gen.go:189	已定位
-client-build.mjs	117	ruleLists		未定位
-client-build.mjs	118	geoDir		未定位
-client-build.mjs	119	rulesetDir		未定位
-client-build.mjs	120	cacheFilePath		未定位
-client-build.mjs	121	nativeBypass	backend/internal/kernelgen/singboxfirstlayer.go:76	已定位
-client-build.mjs	124	inlineDirectHosts		未定位
-client-build.mjs	126	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-client-build.mjs	129	applyProxyUpstreamRoutes		未定位
-client-build.mjs	130	publicTags		未定位
-client-build.mjs	131	members	backend/internal/mihomo/directip.go:175	已定位
-client-build.mjs	132	conf		未定位
-client-build.mjs	134	flagState		未定位
-client-build.mjs	135	flagSelectors		未定位
-client-build.mjs	136	template		未定位
-client-build.mjs	137	outboundTags		未定位
-client-build.mjs	139	return config		未定位
-client-build.mjs	140	return flags		未定位
-client-build.mjs	141	return ruleSets		未定位
-client-build.mjs	142	return ruleFiles		未定位
-client-build.mjs	144	return directTag		未定位
-client-build.mjs	146	view.subscriptions		未定位
-client-build.mjs	147	view.groups		未定位
-client-build.mjs	166	clientEntryPlan		未定位
-client-build.mjs	167	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-client-build.mjs	168	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-client-build.mjs	169	active	backend/internal/mihomo/directip.go:34	已定位
-client-build.mjs	170	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-client-build.mjs	171	publicTags		未定位
-client-build.mjs	172	fakeIp		未定位
-client-build.mjs	173	options	backend/internal/dnsplan/regex.go:246	已定位
-client-build.mjs	176	options.selections	backend/internal/dnsplan/regex.go:246	已定位
-client-build.mjs	177	options.clientRoutes	backend/internal/dnsplan/regex.go:246	已定位
-client-build.mjs	179	options.dnsMode	backend/internal/dnsplan/regex.go:246	已定位
-client-build.mjs	180	options.enabled	backend/internal/dnsplan/regex.go:246	已定位
-client-build.mjs	183	entry	backend/internal/hotswap/hotswap.go:80	已定位
-client-build.mjs	184	bypass		未定位
-client-build.mjs	185	fakeIpRanges		未定位
+client-build.mjs	4	CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes	Go 包导入	一致（Go 移植）
+client-build.mjs	5	CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate	Go 包导入	一致（Go 移植）
+client-build.mjs	6	buildConfigDetailed	Go 包导入	一致（Go 移植）
+client-build.mjs	7	nodeDirectSources	Go 包导入	一致（Go 移植）
+client-build.mjs	8	FAKEIP_V6, applyProxyUpstreamRoutes, dnsFakeIpEnabled	Go 包导入	一致（Go 移植）
+client-build.mjs	9	flipFlagMap, flipFlagStates	Go 包导入	一致（Go 移植）
+client-build.mjs	10	activeNodesOf	Go 包导入	一致（Go 移植）
+client-build.mjs	11	entryModePlan, nativeBypassPlan, normalizeRouting, policyClasses, policyOutboundOptions	Go 包导入	一致（Go 移植）
+client-build.mjs	12	rulesetKind	Go 包导入	一致（Go 移植）
+client-build.mjs	13	normalizeAutoUpdate	Go 包导入	一致（Go 移植）
+client-build.mjs	14	builtinTags, emitUserGroups	Go 包导入	一致（Go 移植）
+client-build.mjs	18	ENGINE_VERSION	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	23	buildConfigFromParts	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	24	params	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	25	param defaults	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	27	destructure buildConfigDetailed	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	32	tlsCert ?	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	36	profile	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	49	for (config.route?.rule_set || [])	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	50	entry.path	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	52	return	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	57	viewGroups	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	58	lanesOf	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	59	laneView	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	61	filter groups	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	62	map groups	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	64	if g.type === 'failover'	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	70	viewSubscriptions	backend/internal/clientbuild/build.go:329-401	一致
+client-build.mjs	71	count	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	72	all	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	73	tagsOf	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	74	map subscriptions	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	75	autoUpdate	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	79	enabled	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	84	expire	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	86	autoUpdate ?	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	89	chained	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	90	if (chained.length)	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	93	return out	backend/internal/clientbuild/build.go:402-481	一致
+client-build.mjs	103	buildClientConfig	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	104	profile	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	105	groups	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	106	subscriptions	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	107	selections	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	108	active	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	109	buildConfigFromParts	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	115	clashSecret	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	117	ruleLists	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	118	geoDir	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	119	rulesetDir	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	120	cacheFilePath	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	121	nativeBypass	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	124	inlineDirectHosts	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	126	builtin	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	129	applyProxyUpstreamRoutes	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	130	publicTags	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	131	members	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	132	conf	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	134	flagState	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	135	flagSelectors	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	136	template	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	137	outboundTags	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	139	return config	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	140	return flags	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	141	return ruleSets	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	142	return ruleFiles	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	144	return directTag	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	146	view.subscriptions	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	147	view.groups	backend/internal/clientbuild/build.go:79-208	一致
+client-build.mjs	166	clientEntryPlan	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	167	profile	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	168	groups	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	169	active	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	170	builtin	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	171	publicTags	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	172	fakeIp	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	173	options	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	176	options.selections	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	177	options.clientRoutes	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	179	options.dnsMode	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	180	options.enabled	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	183	entry	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	184	bypass	backend/internal/clientbuild/clientbuild.go:119-225	一致
+client-build.mjs	185	fakeIpRanges	backend/internal/clientbuild/clientbuild.go:119-225	一致
 client-config.mjs	7	isFlipBypassTag, isFlipNeedTag, isFlipTag	backend/internal/routedecide/decide.go:234	已定位
 client-config.mjs	8	isNodeDirectTag		未定位
 client-config.mjs	11	CLIENT_FAKEIP_V4		未定位

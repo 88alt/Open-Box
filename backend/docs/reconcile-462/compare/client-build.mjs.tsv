@@ -1,0 +1,85 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+client-build.mjs	4	import	CHAIN_SOURCE_LABEL, CHAIN_SUBSCRIPTION_ID, chainNodes	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	5	import	CLIENT_CACHE_FILE, CLIENT_FAKEIP_V4, CLIENT_RULESET_DIR, toClientTemplate	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	6	import	buildConfigDetailed	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	7	import	nodeDirectSources	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	8	import	FAKEIP_V6, applyProxyUpstreamRoutes, dnsFakeIpEnabled	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	9	import	flipFlagMap, flipFlagStates	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	10	import	activeNodesOf	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	11	import	entryModePlan, nativeBypassPlan, normalizeRouting, policyClasses, policyOutboundOptions	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	12	import	rulesetKind	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	13	import	normalizeAutoUpdate	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	14	import	builtinTags, emitUserGroups	一致（Go 移植）	Go 包导入	Go 编译期导入	clientbuild 对照	读代码	
+client-build.mjs	18	export	ENGINE_VERSION	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	23	export	buildConfigFromParts	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	24	field	params	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	25	default	param defaults	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	27	field	destructure buildConfigDetailed	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	32	branch	tlsCert ?	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	36	field	profile	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	49	branch	for (config.route?.rule_set || [])	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	50	field	entry.path	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	52	default	return	一致	backend/internal/clientbuild/build.go:79-208	buildConfigFromParts/路径改写	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	57	export	viewGroups	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	58	field	lanesOf	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	59	function	laneView	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	61	branch	filter groups	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	62	branch	map groups	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	64	branch	if g.type === 'failover'	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	70	export	viewSubscriptions	一致	backend/internal/clientbuild/build.go:329-401	viewGroups	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	71	function	count	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	72	constant	all	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	73	function	tagsOf	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	74	branch	map subscriptions	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	75	constant	autoUpdate	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	79	default	enabled	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	84	default	expire	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	86	branch	autoUpdate ?	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	89	constant	chained	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	90	branch	if (chained.length)	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	93	default	return out	一致	backend/internal/clientbuild/build.go:402-481	viewSubscriptions	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	103	export	buildClientConfig	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	104	default	profile	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	105	default	groups	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	106	default	subscriptions	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	107	default	selections	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	108	field	active	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	109	field	buildConfigFromParts	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	115	default	clashSecret	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	117	field	ruleLists	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	118	constant	geoDir	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	119	constant	rulesetDir	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	120	constant	cacheFilePath	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	121	default	nativeBypass	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	124	default	inlineDirectHosts	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	126	constant	builtin	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	129	function	applyProxyUpstreamRoutes	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	130	field	publicTags	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	131	constant	members	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	132	constant	conf	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	134	constant	flagState	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	135	constant	flagSelectors	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	136	constant	template	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	137	constant	outboundTags	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	139	default	return config	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	140	default	return flags	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	141	default	return ruleSets	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	142	default	return ruleFiles	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	144	default	return directTag	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	146	field	view.subscriptions	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	147	field	view.groups	一致	backend/internal/clientbuild/build.go:79-208	buildClientConfig/view	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	166	export	clientEntryPlan	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	167	default	profile	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	168	default	groups	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	169	field	active	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	170	constant	builtin	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	171	field	publicTags	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	172	constant	fakeIp	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	173	field	options	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	176	default	options.selections	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	177	default	options.clientRoutes	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	179	default	options.dnsMode	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	180	default	options.enabled	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	183	default	entry	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	184	default	bypass	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
+client-build.mjs	185	default	fakeIpRanges	一致	backend/internal/clientbuild/clientbuild.go:119-225	clientEntryPlan/Template	clientbuild 对照 + 测试	行为测试	
