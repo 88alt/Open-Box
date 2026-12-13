@@ -8,10 +8,10 @@ node-pool.mjs	29	export	activeNodesOf	一致（map 分组等价）	backend/inter
 node-pool.mjs	30	field	停用订阅 id 集合	一致	subs.go:466-468	按 Record.Enabled 过滤	代码对照	代码对照	
 node-pool.mjs	31	guard	无停用直接返回原数组	一致（等价）	subs.go:463-469	map 分组天然只遍历启用项	代码对照	代码对照	
 node-pool.mjs	32	filter	无 subscriptionId 的节点保留	一致	flattenNodes/subs.go:108-130	订阅删除后节点仍写出	代码对照	代码对照	
-node-pool.mjs	38	export	orderNodesBySubscriptions	差异（孤立节点排序）	subs.go:108-135 flattenNodes	462 保持原顺序；main 孤立订阅按 id 排序	代码对照	代码对照	
+node-pool.mjs	38	export	orderNodesBySubscriptions	一致（本轮补齐）	backend/internal/subs/subs.go flattenNodes/nodeOrder	孤立订阅按原出现顺序写出，未知的再按 id	测试通过	行为测试	
 node-pool.mjs	42	loop	按 subscriptionId 分组	一致	flattenNodes 按 recs 遍历	同	代码对照	代码对照	
-node-pool.mjs	43	branch	未知订阅归 orphans	差异（main 排序）	subs.go:125-134	462 原顺序；main sort.Strings(ids)	代码对照	代码对照	
-node-pool.mjs	47	return	订阅顺序 + orphans	差异（同上排序）	subs.go:120-135	主体顺序一致，孤立段顺序不同	代码对照	代码对照	
+node-pool.mjs	43	branch	未知订阅归 orphans	一致（本轮补齐）	backend/internal/subs/subs.go flattenNodes/nodeOrder	孤立订阅按原出现顺序写出，未知的再按 id	测试通过	行为测试	
+node-pool.mjs	47	return	订阅顺序 + orphans	一致（本轮补齐）	backend/internal/subs/subs.go flattenNodes/nodeOrder	孤立订阅按原出现顺序写出，未知的再按 id	测试通过	行为测试	
 node-pool.mjs	50	export	rebuildNodePool	一致（map 等价）	backend/internal/subs/subs.go 保存/刷新路径	按订阅替换后整体摊平	代码对照	代码对照	
 node-pool.mjs	53	branch	剔除目标订阅旧节点	一致	subs.go:1113 附近保存	替换 groups[rec.ID]	代码对照	代码对照	
 node-pool.mjs	59	branch	目标订阅位置换新节点	一致	subs.go:1113；flattenNodes	记录顺序不变	代码对照	代码对照	

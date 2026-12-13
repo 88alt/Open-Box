@@ -105,7 +105,7 @@ type nodesFile struct {
 
 // flattenNodes 把「按订阅分组」的节点池摊平成官方格式:
 // 每个节点带上自己的 subscriptionId,顺序按 recs 里的订阅顺序。
-func flattenNodes(recs []Record, nodes map[string][]sub.Node) []sub.Node {
+func flattenNodes(recs []Record, nodes map[string][]sub.Node, order []string) []sub.Node {
 	out := make([]sub.Node, 0, len(nodes))
 	seen := map[string]bool{}
 	for _, r := range recs {
@@ -117,12 +117,22 @@ func flattenNodes(recs []Record, nodes map[string][]sub.Node) []sub.Node {
 	}
 	// 订阅已被删掉但节点还留着的,也写出来,不丢数据
 	ids := make([]string, 0, len(nodes))
-	for id := range nodes {
+	for _, id := range order {
 		if !seen[id] {
-			ids = append(ids, id)
+			if _, ok := nodes[id]; ok {
+				ids = append(ids, id)
+				seen[id] = true
+			}
 		}
 	}
-	sort.Strings(ids)
+	rest := make([]string, 0, len(nodes))
+	for id := range nodes {
+		if !seen[id] {
+			rest = append(rest, id)
+		}
+	}
+	sort.Strings(rest)
+	ids = append(ids, rest...)
 	for _, id := range ids {
 		for _, n := range nodes[id] {
 			n.SubscriptionID = id
@@ -137,10 +147,11 @@ type Fetcher func(ctx context.Context, rawURL, userAgent string) (*sub.Fetched, 
 
 // Service 并发安全:写操作串行(含拉取),读不加服务层锁(store 自己有文件锁)。
 type Service struct {
-	st    *store.Store
-	fetch Fetcher
-	now   func() time.Time
-	mu    sync.Mutex
+	st        *store.Store
+	fetch     Fetcher
+	now       func() time.Time
+	mu        sync.Mutex
+	nodeOrder []string // 节点池里订阅 id 的原出现顺序(删掉的订阅也要保序)
 
 	login *loginState  // 登录来源的会话与账号缓存(见 login.go)
 	log   *slog.Logger // 登录来源里「不影响主流程」的问题记在这里
@@ -377,6 +388,15 @@ func attachRates(res *sub.Result, rates map[string]*int64) {
 	}
 }
 
+func containsString(a []string, v string) bool {
+	for _, e := range a {
+		if e == v {
+			return true
+		}
+	}
+	return false
+}
+
 func appendUnique(a []string, v string) []string {
 	for _, e := range a {
 		if e == v {
@@ -464,6 +484,9 @@ func (s *Service) loadNodes() (map[string][]sub.Node, error) {
 		}
 		for _, n := range flat {
 			id := n.SubscriptionID
+			if id != "" && !containsString(s.nodeOrder, id) {
+				s.nodeOrder = append(s.nodeOrder, id)
+			}
 			// 内存里按订阅分组存放,归属由 map 的 key 表达;
 			// 清掉字段再比较,才不会被「读进来有、刚解析出的没有」误判成有变化。
 			n.SubscriptionID = ""
@@ -1010,7 +1033,7 @@ func (s *Service) persist(recs []Record, nodes map[string][]sub.Node) error {
 	for _, r := range recs {
 		live[r.ID] = nodes[r.ID]
 	}
-	if err := s.st.Save(fileNodes, flattenNodes(recs, live)); err != nil {
+	if err := s.st.Save(fileNodes, flattenNodes(recs, live, s.nodeOrder)); err != nil {
 		return fmt.Errorf("保存节点失败: %w", err)
 	}
 	if err := s.st.Save(fileSubs, recs); err != nil {
@@ -1250,7 +1273,7 @@ func (s *Service) Delete(ctx context.Context, id string) (changed bool, err erro
 		return false, fmt.Errorf("保存订阅失败: %w", err)
 	}
 	delete(nodes, id)
-	if err := s.st.Save(fileNodes, flattenNodes(recs, nodes)); err != nil {
+	if err := s.st.Save(fileNodes, flattenNodes(recs, nodes, s.nodeOrder)); err != nil {
 		return false, fmt.Errorf("保存节点失败: %w", err)
 	}
 	return changed, nil
