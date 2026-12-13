@@ -4883,76 +4883,76 @@ subscription.test.mjs	96	json		未定位
 subscription.test.mjs	100	sb		未定位
 subscription.test.mjs	101	assert sb.nodes		未定位
 subscription.test.mjs	102	assert sb.skipped		未定位
-test-url.mjs	2	DEFAULT_TEST_URL		未定位
-test-url.mjs	3	DEFAULT_DIRECT_TEST_URL		未定位
-test-url.mjs	6	kernelTestUrl		未定位
-test-url.mjs	9	ensureTestUrlDefaults		未定位
-test-url.mjs	10	profile	backend/internal/diagnostics/diagnostics.go:218	已定位
-test-url.mjs	11	patch	backend/internal/api/contentfilter/contentfilter.go:123	已定位
-test-url.mjs	12	profile.testUrl === 'https://www.gstatic.com/generate_204'	backend/internal/diagnostics/diagnostics.go:218	已定位
-test-url.mjs	13	directTestUrl 属于旧内置值列表		未定位
-test-url.mjs	16	if (!Object.keys(patch).length)		未定位
-test-url.mjs	17	store.setProfile(patch)		未定位
-test-url.mjs	18	ensureTestUrlDefaults 返回		未定位
-test-url.mjs	25	normalizeExpectedStatus		未定位
-test-url.mjs	26	raw 未给	backend/internal/contentfilter/parse.go:285	已定位
-test-url.mjs	27	typeof raw !== 'string'		未定位
-test-url.mjs	28	text	backend/internal/contentfilter/analyze.go:163	已定位
-test-url.mjs	29	!text || text === '*'		未定位
-test-url.mjs	30	parts	backend/cmd/openbox-backend/main.go:463	已定位
-test-url.mjs	31	if (!parts.length)		未定位
-test-url.mjs	33	for (const part of parts)		未定位
-test-url.mjs	34	/^(\d{3})(?:\s*-\s*(\d{3}))?$/		未定位
-test-url.mjs	35	if (!m)		未定位
-test-url.mjs	36	from	backend/internal/dnsqlog/log.go:278	已定位
-test-url.mjs	37	to	backend/internal/dnsforward/dnsforward.go:105	已定位
-test-url.mjs	38	from < 100 || to > 599 || to < from	backend/internal/dnsqlog/log.go:278	已定位
-test-url.mjs	39	out.push	backend/cmd/openbox-backend/main.go:597	已定位
-test-url.mjs	41	normalizeExpectedStatus 返回		未定位
-test-url.mjs	45	probeKeyUrl		未定位
-test-url.mjs	47	expectedQuery		未定位
-test-url.test.mjs	1	assert		未定位
-test-url.test.mjs	2	test		未定位
-test-url.test.mjs	3	DEFAULT_DIRECT_TEST_URL, DEFAULT_TEST_URL, ensureTestUrlDefaults, expectedQuery, kernelTestUrl, normalizeExpectedStatus, probeKeyUrl		未定位
-test-url.test.mjs	4	createStore		未定位
-test-url.test.mjs	6	memStore		未定位
-test-url.test.mjs	8	createStore 适配器		未定位
-test-url.test.mjs	11	kernelTestUrl 保留用户指定的协议、主机、端口、路径和参数		未定位
-test-url.test.mjs	12	for (const url of [...])		未定位
-test-url.test.mjs	15	assert kernelTestUrl(` ${url} `)		未定位
-test-url.test.mjs	16	空字符串		未定位
-test-url.test.mjs	17	undefined		未定位
-test-url.test.mjs	18	非 URL 文本		未定位
-test-url.test.mjs	19	默认地址前缀		未定位
-test-url.test.mjs	22	新档案默认 HTTP；旧版内置 HTTPS 默认迁移为 HTTP，重复启动不再写入		未定位
-test-url.test.mjs	23	fresh	backend/internal/failover/assess.go:136	已定位
-test-url.test.mjs	24	assert ensureTestUrlDefaults(fresh) === false		未定位
-test-url.test.mjs	25	fresh testUrl	backend/internal/failover/assess.go:136	已定位
-test-url.test.mjs	26	fresh directTestUrl	backend/internal/failover/assess.go:136	已定位
-test-url.test.mjs	27	old	backend/internal/clientapp/sharerotate.go:88	已定位
-test-url.test.mjs	28	old.setProfile(旧默认值)	backend/internal/clientapp/sharerotate.go:88	已定位
-test-url.test.mjs	29	assert ensureTestUrlDefaults(old) === true		未定位
-test-url.test.mjs	30	old testUrl	backend/internal/clientapp/sharerotate.go:88	已定位
-test-url.test.mjs	31	old directTestUrl	backend/internal/clientapp/sharerotate.go:88	已定位
-test-url.test.mjs	32	重复调用		未定位
-test-url.test.mjs	35	保留自定义 HTTP 和 HTTPS 地址；兼容早期直连默认值		未定位
-test-url.test.mjs	36	custom	backend/internal/clientbuild/build.go:273	已定位
-test-url.test.mjs	37	custom.setProfile	backend/internal/clientbuild/build.go:273	已定位
-test-url.test.mjs	38	assert false		未定位
-test-url.test.mjs	39	assert custom testUrl		未定位
-test-url.test.mjs	40	assert custom directTestUrl		未定位
-test-url.test.mjs	41	custom.setProfile(早期直连默认值)	backend/internal/clientbuild/build.go:273	已定位
-test-url.test.mjs	42	assert true		未定位
-test-url.test.mjs	43	assert directTestUrl		未定位
-test-url.test.mjs	47	可接受状态码:规范写法和内核一致,写法不对回 null		未定位
-test-url.test.mjs	48	for (const [raw, want] of [...])		未定位
-test-url.test.mjs	52	assert normalizeExpectedStatus(raw)		未定位
-test-url.test.mjs	53	for (const raw of ['abc','99','600','300-200','/',',','200-','-200','!200','0200','2OO',204,{}])		未定位
-test-url.test.mjs	54	assert null		未定位
-test-url.test.mjs	57	probeKeyUrl 不限		未定位
-test-url.test.mjs	58	probeKeyUrl 限定		未定位
-test-url.test.mjs	59	expectedQuery 空		未定位
-test-url.test.mjs	60	expectedQuery 编码		未定位
+test-url.mjs	2	DEFAULT_TEST_URL	backend/internal/profile/defaults.go；latency	一致（Go 等价）
+test-url.mjs	3	DEFAULT_DIRECT_TEST_URL	backend/internal/profile/defaults.go；latency	一致（Go 等价）
+test-url.mjs	6	kernelTestUrl	backend/internal/profile/service.go；latency/latency.go:111	一致（档案读取时等价）
+test-url.mjs	9	ensureTestUrlDefaults	backend/internal/profile/service.go:150-179 fixLegacyTestURL	一致
+test-url.mjs	10	profile	service.go:186-204	一致
+test-url.mjs	11	patch	service.go:190-204	一致
+test-url.mjs	12	profile.testUrl === 'https://www.gstatic.com/generate_204'	service.go:161-164	一致
+test-url.mjs	13	directTestUrl 属于旧内置值列表	service.go:165-176	一致
+test-url.mjs	16	if (!Object.keys(patch).length)	service.go:173-179	一致
+test-url.mjs	17	store.setProfile(patch)	service.go:196-198；Patch	一致
+test-url.mjs	18	ensureTestUrlDefaults 返回	service.go:174-178	一致
+test-url.mjs	25	normalizeExpectedStatus	backend/internal/api/latency/latency.go:128-137	实质差异（main 不做规范化）
+test-url.mjs	26	raw 未给	latency.go:130-133	一致
+test-url.mjs	27	typeof raw !== 'string'	backend/internal/profile/validate.go:224-243	一致（校验拒绝）
+test-url.mjs	28	text	latency.go:130	一致
+test-url.mjs	29	!text || text === '*'	latency.go:131-133	一致
+test-url.mjs	30	parts	validate.go:234-241	差异（main 校验不认逗号）
+test-url.mjs	31	if (!parts.length)	latency.go:130-133	差异（main 返回空串）
+test-url.mjs	33	for (const part of parts)	validate.go:234-240	一致
+test-url.mjs	34	/^(\d{3})(?:\s*-\s*(\d{3}))?$/	validate.go statusSegment	一致
+test-url.mjs	35	if (!m)	validate.go:236-238	一致（校验报错）
+test-url.mjs	36	from	validate.go:239	一致
+test-url.mjs	37	to	validate.go:239	一致
+test-url.mjs	38	from < 100 || to > 599 || to < from	validate.go statusSegment	一致
+test-url.mjs	39	out.push	latency.go:135-137	差异（main 保留原写法）
+test-url.mjs	41	normalizeExpectedStatus 返回	latency.go:136	一致
+test-url.mjs	45	probeKeyUrl	backend/internal/api/latency/latency.go probe.Job	差异（main 不拼 expected 到 URL）
+test-url.mjs	47	expectedQuery	backend/internal/singbox/kernelctl.go:33	一致（等价查询参数）
+test-url.test.mjs	1	assert	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	2	test	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	3	DEFAULT_DIRECT_TEST_URL, DEFAULT_TEST_URL, ensureTestUrlDefaults, expectedQuery, kernelTestUrl, normalizeExpectedStatus, probeKeyUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	4	createStore	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	6	memStore	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	8	createStore 适配器	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	11	kernelTestUrl 保留用户指定的协议、主机、端口、路径和参数	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	12	for (const url of [...])	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	15	assert kernelTestUrl(` ${url} `)	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	16	空字符串	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	17	undefined	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	18	非 URL 文本	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	19	默认地址前缀	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	22	新档案默认 HTTP；旧版内置 HTTPS 默认迁移为 HTTP，重复启动不再写入	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	23	fresh	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	24	assert ensureTestUrlDefaults(fresh) === false	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	25	fresh testUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	26	fresh directTestUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	27	old	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	28	old.setProfile(旧默认值)	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	29	assert ensureTestUrlDefaults(old) === true	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	30	old testUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	31	old directTestUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	32	重复调用	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	35	保留自定义 HTTP 和 HTTPS 地址；兼容早期直连默认值	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	36	custom	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	37	custom.setProfile	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	38	assert false	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	39	assert custom testUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	40	assert custom directTestUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	41	custom.setProfile(早期直连默认值)	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	42	assert true	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	43	assert directTestUrl	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	47	可接受状态码:规范写法和内核一致,写法不对回 null	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	48	for (const [raw, want] of [...])	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	52	assert normalizeExpectedStatus(raw)	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	53	for (const raw of ['abc','99','600','300-200','/',',','200-','-200','!200','0200','2OO',204,{}])	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	54	assert null	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	57	probeKeyUrl 不限	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	58	probeKeyUrl 限定	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	59	expectedQuery 空	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
+test-url.test.mjs	60	expectedQuery 编码	backend/internal/profile/profile_test.go；api/latency/kernel_test.go	一致（Go 测试覆盖）
 user-groups.mjs	19	keywordMatches, normalizeForMatch		未定位
 user-groups.mjs	20	parseDuration		未定位
 user-groups.mjs	24	GROUP_TYPES		未定位

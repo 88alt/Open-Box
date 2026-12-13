@@ -1,0 +1,29 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+test-url.mjs	2	export	DEFAULT_TEST_URL	一致（Go 等价）	backend/internal/profile/defaults.go；latency	协议/主机/路径原样，只 trim	代码对照	行为测试	
+test-url.mjs	3	export	DEFAULT_DIRECT_TEST_URL	一致（Go 等价）	backend/internal/profile/defaults.go；latency	协议/主机/路径原样，只 trim	代码对照	行为测试	
+test-url.mjs	6	export	kernelTestUrl	一致（档案读取时等价）	backend/internal/profile/service.go；latency/latency.go:111	空白地址回退默认，用户地址原样	代码对照	行为测试	
+test-url.mjs	9	export	ensureTestUrlDefaults	一致	backend/internal/profile/service.go:150-179 fixLegacyTestURL	只迁移旧内置默认值，自定义不动，返回是否改动	测试通过	行为测试	
+test-url.mjs	10	default	profile	一致	service.go:186-204	effective(stored)，缺省空 map	代码对照	行为测试	
+test-url.mjs	11	constant	patch	一致	service.go:190-204	Patch 合并	代码对照	行为测试	
+test-url.mjs	12	branch	profile.testUrl === 'https://www.gstatic.com/generate_204'	一致	service.go:161-164	legacyTestURL → DefaultTestURL	测试通过	行为测试	
+test-url.mjs	13	branch	directTestUrl 属于旧内置值列表	一致	service.go:165-176	两条直连旧默认都迁到 hicloud	测试通过	行为测试	
+test-url.mjs	16	branch	if (!Object.keys(patch).length)	一致	service.go:173-179	无改动返回 false，不写	测试通过	行为测试	
+test-url.mjs	17	file-write	store.setProfile(patch)	一致	service.go:196-198；Patch	写回档案	代码对照	行为测试	
+test-url.mjs	18	default	ensureTestUrlDefaults 返回	一致	service.go:174-178	改动返回 true	测试通过	行为测试	
+test-url.mjs	25	export	normalizeExpectedStatus	实质差异（main 不做规范化）	backend/internal/api/latency/latency.go:128-137	462 把 200-200 收成 200、逗号收成 /；main 只去空格和逗号，范围原样	代码对照	行为测试	
+test-url.mjs	26	default	raw 未给	一致	latency.go:130-133	空 → ""	测试通过	行为测试	
+test-url.mjs	27	branch	typeof raw !== 'string'	一致（校验拒绝）	backend/internal/profile/validate.go:224-243	非字符串在校验层报错	代码对照	行为测试	
+test-url.mjs	28	constant	text	一致	latency.go:130	TrimSpace	测试通过	行为测试	
+test-url.mjs	29	branch	!text || text === '*'	一致	latency.go:131-133	空或 * → ""	测试通过	行为测试	
+test-url.mjs	30	branch	parts	差异（main 校验不认逗号）	validate.go:234-241	462 允许 / 和 ,；main 校验只按 / 拆	代码对照	行为测试	
+test-url.mjs	31	branch	if (!parts.length)	差异（main 返回空串）	latency.go:130-133	462 拆不出段返回 null；main 空串就是不限	代码对照	行为测试	
+test-url.mjs	33	branch	for (const part of parts)	一致	validate.go:234-240	逐段	代码对照	行为测试	
+test-url.mjs	34	branch	/^(\d{3})(?:\s*-\s*(\d{3}))?$/	一致	validate.go statusSegment	3 位码或 from-to	代码对照	行为测试	
+test-url.mjs	35	branch	if (!m)	一致（校验报错）	validate.go:236-238	格式不符拒绝	代码对照	行为测试	
+test-url.mjs	36	constant	from	一致	validate.go:239	from	代码对照	行为测试	
+test-url.mjs	37	default	to	一致	validate.go:239	无结束码时 to=from	代码对照	行为测试	
+test-url.mjs	38	branch	from < 100 || to > 599 || to < from	一致	validate.go statusSegment	100~599、to>=from	代码对照	行为测试	
+test-url.mjs	39	branch	out.push	差异（main 保留原写法）	latency.go:135-137	462 单码写 String(from)、范围写 from-to；main 原样	代码对照	行为测试	
+test-url.mjs	41	default	normalizeExpectedStatus 返回	一致	latency.go:136	用 / 连接	测试通过	行为测试	
+test-url.mjs	45	export	probeKeyUrl	差异（main 不拼 expected 到 URL）	backend/internal/api/latency/latency.go probe.Job	main URL 与 Expected 分字段，去重键未合并 expected	代码对照	行为测试	
+test-url.mjs	47	export	expectedQuery	一致（等价查询参数）	backend/internal/singbox/kernelctl.go:33	Clash API 用 expected 参数	代码对照	行为测试	

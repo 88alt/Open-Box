@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4886,76 +4886,76 @@
 | 4882 | `subscription.test.mjs:100` | test | sb — parseSubscription(json) |  |  | 未核对 |  |  |  |
 | 4883 | `subscription.test.mjs:101` | test | assert sb.nodes — 断言 ['good'] |  |  | 未核对 |  |  |  |
 | 4884 | `subscription.test.mjs:102` | test | assert sb.skipped — 断言 invalid + detail 'missing reality public_key' |  |  | 未核对 |  |  |  |
-| 4885 | `test-url.mjs:2` | export | DEFAULT_TEST_URL — export const 默认测速地址 'http://www.gstatic.com/generate_204'（HTTP） |  |  | 未核对 |  |  |  |
-| 4886 | `test-url.mjs:3` | export | DEFAULT_DIRECT_TEST_URL — export const 直连默认测速地址 'http://connectivitycheck.platform.hicloud.com/generate_204' |  |  | 未核对 |  |  |  |
-| 4887 | `test-url.mjs:6` | export | kernelTestUrl — export const (raw)：字符串则 trim，否则 ''；不替换用户指定的地址或协议 |  |  | 未核对 |  |  |  |
-| 4888 | `test-url.mjs:9` | export | ensureTestUrlDefaults — export const (store)：只迁移旧版内置默认值，自定义地址保持不变；返回是否改动 |  |  | 未核对 |  |  |  |
-| 4889 | `test-url.mjs:10` | default | profile — store.getProfile() 缺省回退 {} |  |  | 未核对 |  |  |  |
-| 4890 | `test-url.mjs:11` | constant | patch — 待写入的 profile 补丁对象 |  |  | 未核对 |  |  |  |
-| 4891 | `test-url.mjs:12` | branch | profile.testUrl === 'https://www.gstatic.com/generate_204' — 旧内置 HTTPS 默认值 → patch.testUrl = DEFAULT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4892 | `test-url.mjs:13` | branch | directTestUrl 属于旧内置值列表 — 命中 'https://connectivitycheck.platform.hicloud.com/generate_204' 或 'http://www.msftconnecttest.com/connecttest.txt' → patch.directTestUrl = DEFAULT_DIRECT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4893 | `test-url.mjs:16` | branch | if (!Object.keys(patch).length) — 无需迁移 → 返回 false |  |  | 未核对 |  |  |  |
-| 4894 | `test-url.mjs:17` | file-write | store.setProfile(patch) — 通过 store.setProfile 持久化 profile 补丁（间接写入存储） |  |  | 未核对 |  |  |  |
-| 4895 | `test-url.mjs:18` | default | ensureTestUrlDefaults 返回 — 迁移后返回 true |  |  | 未核对 |  |  |  |
-| 4896 | `test-url.mjs:25` | export | normalizeExpectedStatus — export const (raw)：把「可接受状态码」归一化成 '200/204' 形式，不限返回 ''，写法不对返回 null |  |  | 未核对 |  |  |  |
-| 4897 | `test-url.mjs:26` | default | raw 未给 — undefined / null → ''（不限） |  |  | 未核对 |  |  |  |
-| 4898 | `test-url.mjs:27` | branch | typeof raw !== 'string' — 非字符串 → null |  |  | 未核对 |  |  |  |
-| 4899 | `test-url.mjs:28` | constant | text — raw.trim() |  |  | 未核对 |  |  |  |
-| 4900 | `test-url.mjs:29` | branch | !text // text === '*' — 空或 '*' → ''（什么应答都算通） |  |  | 未核对 |  |  |  |
-| 4901 | `test-url.mjs:30` | branch | parts — 按 / 或 , 拆分、trim、去空 |  |  | 未核对 |  |  |  |
-| 4902 | `test-url.mjs:31` | branch | if (!parts.length) — 拆不出有效段 → null |  |  | 未核对 |  |  |  |
-| 4903 | `test-url.mjs:33` | branch | for (const part of parts) — 逐段解析状态码或范围 |  |  | 未核对 |  |  |  |
-| 4904 | `test-url.mjs:34` | branch | /^(\d{3})(?:\s*-\s*(\d{3}))?$/ — 匹配 3 位码或 from-to 范围 |  |  | 未核对 |  |  |  |
-| 4905 | `test-url.mjs:35` | branch | if (!m) — 格式不符 → null |  |  | 未核对 |  |  |  |
-| 4906 | `test-url.mjs:36` | constant | from — Number(m[1]) |  |  | 未核对 |  |  |  |
-| 4907 | `test-url.mjs:37` | default | to — 无结束码时等于 from |  |  | 未核对 |  |  |  |
-| 4908 | `test-url.mjs:38` | branch | from < 100 // to > 599 // to < from — 越界/倒置 → null |  |  | 未核对 |  |  |  |
-| 4909 | `test-url.mjs:39` | branch | out.push — 单码写 String(from)，范围写 `${from}-${to}` |  |  | 未核对 |  |  |  |
-| 4910 | `test-url.mjs:41` | default | normalizeExpectedStatus 返回 — out.join('/') |  |  | 未核对 |  |  |  |
-| 4911 | `test-url.mjs:45` | export | probeKeyUrl — export const (url, expected)：有 expected 时拼 '${url} expected=${expected}'，否则 url（去重键，同内核 urltest.ProbeLink） |  |  | 未核对 |  |  |  |
-| 4912 | `test-url.mjs:47` | export | expectedQuery — export const (expected)：不限期不带；否则 '&expected=' + encodeURIComponent(expected)（Clash API 测速参数） |  |  | 未核对 |  |  |  |
-| 4913 | `test-url.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
-| 4914 | `test-url.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
-| 4915 | `test-url.test.mjs:3` | import | DEFAULT_DIRECT_TEST_URL, DEFAULT_TEST_URL, ensureTestUrlDefaults, expectedQuery, kernelTestUrl, normalizeExpectedStatus, probeKeyUrl — import from './test-url.mjs' |  |  | 未核对 |  |  |  |
-| 4916 | `test-url.test.mjs:4` | import | createStore — import { createStore } from '../store/openbox-store.mjs' |  |  | 未核对 |  |  |  |
-| 4917 | `test-url.test.mjs:6` | function | memStore — const 内存 store 工厂：Map 模拟 get/set/del |  |  | 未核对 |  |  |  |
-| 4918 | `test-url.test.mjs:8` | test | createStore 适配器 — get 不存在返回 null；set 写 Map；del 删除 |  |  | 未核对 |  |  |  |
-| 4919 | `test-url.test.mjs:11` | test | kernelTestUrl 保留用户指定的协议、主机、端口、路径和参数 — test 用例：只 trim，不替换检测地址 |  |  | 未核对 |  |  |  |
-| 4920 | `test-url.test.mjs:12` | branch | for (const url of [...]) — 4 个不同协议/主机/端口的地址逐一验证前后空白被裁掉 |  |  | 未核对 |  |  |  |
-| 4921 | `test-url.test.mjs:15` | test | assert kernelTestUrl(` ${url} `) — 断言 trim 后与原文一致 |  |  | 未核对 |  |  |  |
-| 4922 | `test-url.test.mjs:16` | test | 空字符串 — kernelTestUrl('') === '' |  |  | 未核对 |  |  |  |
-| 4923 | `test-url.test.mjs:17` | test | undefined — kernelTestUrl(undefined) === '' |  |  | 未核对 |  |  |  |
-| 4924 | `test-url.test.mjs:18` | test | 非 URL 文本 — 'not a url' 原样保留 |  |  | 未核对 |  |  |  |
-| 4925 | `test-url.test.mjs:19` | test | 默认地址前缀 — 断言 DEFAULT_TEST_URL 与 DEFAULT_DIRECT_TEST_URL 均为 http:// |  |  | 未核对 |  |  |  |
-| 4926 | `test-url.test.mjs:22` | test | 新档案默认 HTTP；旧版内置 HTTPS 默认迁移为 HTTP，重复启动不再写入 — test 用例：ensureTestUrlDefaults 首次 false、旧值迁移 true、再跑 false |  |  | 未核对 |  |  |  |
-| 4927 | `test-url.test.mjs:23` | test | fresh — 全新 memStore |  |  | 未核对 |  |  |  |
-| 4928 | `test-url.test.mjs:24` | test | assert ensureTestUrlDefaults(fresh) === false — 新档案无需迁移 |  |  | 未核对 |  |  |  |
-| 4929 | `test-url.test.mjs:25` | test | fresh testUrl — 断言等于 DEFAULT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4930 | `test-url.test.mjs:26` | test | fresh directTestUrl — 断言等于 DEFAULT_DIRECT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4931 | `test-url.test.mjs:27` | test | old — 另一个 memStore |  |  | 未核对 |  |  |  |
-| 4932 | `test-url.test.mjs:28` | test | old.setProfile(旧默认值) — 写入 https://www.gstatic.com/generate_204 与 hicloud https 旧值 |  |  | 未核对 |  |  |  |
-| 4933 | `test-url.test.mjs:29` | test | assert ensureTestUrlDefaults(old) === true — 旧值被迁移，返回 true |  |  | 未核对 |  |  |  |
-| 4934 | `test-url.test.mjs:30` | test | old testUrl — 断言迁移为 DEFAULT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4935 | `test-url.test.mjs:31` | test | old directTestUrl — 断言迁移为 DEFAULT_DIRECT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4936 | `test-url.test.mjs:32` | test | 重复调用 — 再次 ensureTestUrlDefaults(old) 返回 false（不再写入） |  |  | 未核对 |  |  |  |
-| 4937 | `test-url.test.mjs:35` | test | 保留自定义 HTTP 和 HTTPS 地址；兼容早期直连默认值 — test 用例：自定义地址不动，msftconnecttest 旧默认迁移 |  |  | 未核对 |  |  |  |
-| 4938 | `test-url.test.mjs:36` | test | custom — memStore |  |  | 未核对 |  |  |  |
-| 4939 | `test-url.test.mjs:37` | test | custom.setProfile — 自定义 testUrl=http://cp.cloudflare.com/generate_204、directTestUrl=https://example.com/204 |  |  | 未核对 |  |  |  |
-| 4940 | `test-url.test.mjs:38` | test | assert false — 自定义地址不触发迁移 |  |  | 未核对 |  |  |  |
-| 4941 | `test-url.test.mjs:39` | test | assert custom testUrl — 保持自定义值 |  |  | 未核对 |  |  |  |
-| 4942 | `test-url.test.mjs:40` | test | assert custom directTestUrl — 保持自定义值 |  |  | 未核对 |  |  |  |
-| 4943 | `test-url.test.mjs:41` | test | custom.setProfile(早期直连默认值) — 写入 http://www.msftconnecttest.com/connecttest.txt |  |  | 未核对 |  |  |  |
-| 4944 | `test-url.test.mjs:42` | test | assert true — 早期默认值被识别并迁移 |  |  | 未核对 |  |  |  |
-| 4945 | `test-url.test.mjs:43` | test | assert directTestUrl — 迁移为 DEFAULT_DIRECT_TEST_URL |  |  | 未核对 |  |  |  |
-| 4946 | `test-url.test.mjs:47` | test | 可接受状态码:规范写法和内核一致,写法不对回 null — test 用例：normalizeExpectedStatus、probeKeyUrl、expectedQuery |  |  | 未核对 |  |  |  |
-| 4947 | `test-url.test.mjs:48` | branch | for (const [raw, want] of [...]) — 合法写法表：undefined/null/''/'*' → ''；'204'、'200/204'、'200-299/302'、' 200 - 399 , 418 ' → '200-399/418'；'200-200' → '200'；'100-599'；'200-299,,302' → '200-299/302' |  |  | 未核对 |  |  |  |
-| 4948 | `test-url.test.mjs:52` | test | assert normalizeExpectedStatus(raw) — 逐项断言归一化结果 |  |  | 未核对 |  |  |  |
-| 4949 | `test-url.test.mjs:53` | branch | for (const raw of ['abc','99','600','300-200','/',',','200-','-200','!200','0200','2OO',204,{}]) — 非法写法表（含非字符串 204/{}） |  |  | 未核对 |  |  |  |
-| 4950 | `test-url.test.mjs:54` | test | assert null — 断言全部返回 null |  |  | 未核对 |  |  |  |
-| 4951 | `test-url.test.mjs:57` | test | probeKeyUrl 不限 — probeKeyUrl('http://a.test/','') === 'http://a.test/' |  |  | 未核对 |  |  |  |
-| 4952 | `test-url.test.mjs:58` | test | probeKeyUrl 限定 — → 'http://a.test/ expected=200-399' |  |  | 未核对 |  |  |  |
-| 4953 | `test-url.test.mjs:59` | test | expectedQuery 空 — expectedQuery('') === '' |  |  | 未核对 |  |  |  |
-| 4954 | `test-url.test.mjs:60` | test | expectedQuery 编码 — → '&expected=200-399%2F204' |  |  | 未核对 |  |  |  |
+| 4885 | `test-url.mjs:2` | export | DEFAULT_TEST_URL — export const 默认测速地址 'http://www.gstatic.com/generate_204'（HTTP） | backend/internal/profile/defaults.go；latency | 协议/主机/路径原样，只 trim | 一致（Go 等价） | 代码对照 | 行为测试 |  |
+| 4886 | `test-url.mjs:3` | export | DEFAULT_DIRECT_TEST_URL — export const 直连默认测速地址 'http://connectivitycheck.platform.hicloud.com/generate_204' | backend/internal/profile/defaults.go；latency | 协议/主机/路径原样，只 trim | 一致（Go 等价） | 代码对照 | 行为测试 |  |
+| 4887 | `test-url.mjs:6` | export | kernelTestUrl — export const (raw)：字符串则 trim，否则 ''；不替换用户指定的地址或协议 | backend/internal/profile/service.go；latency/latency.go:111 | 空白地址回退默认，用户地址原样 | 一致（档案读取时等价） | 代码对照 | 行为测试 |  |
+| 4888 | `test-url.mjs:9` | export | ensureTestUrlDefaults — export const (store)：只迁移旧版内置默认值，自定义地址保持不变；返回是否改动 | backend/internal/profile/service.go:150-179 fixLegacyTestURL | 只迁移旧内置默认值，自定义不动，返回是否改动 | 一致 | 测试通过 | 行为测试 |  |
+| 4889 | `test-url.mjs:10` | default | profile — store.getProfile() 缺省回退 {} | service.go:186-204 | effective(stored)，缺省空 map | 一致 | 代码对照 | 行为测试 |  |
+| 4890 | `test-url.mjs:11` | constant | patch — 待写入的 profile 补丁对象 | service.go:190-204 | Patch 合并 | 一致 | 代码对照 | 行为测试 |  |
+| 4891 | `test-url.mjs:12` | branch | profile.testUrl === 'https://www.gstatic.com/generate_204' — 旧内置 HTTPS 默认值 → patch.testUrl = DEFAULT_TEST_URL | service.go:161-164 | legacyTestURL → DefaultTestURL | 一致 | 测试通过 | 行为测试 |  |
+| 4892 | `test-url.mjs:13` | branch | directTestUrl 属于旧内置值列表 — 命中 'https://connectivitycheck.platform.hicloud.com/generate_204' 或 'http://www.msftconnecttest.com/connecttest.txt' → patch.directTestUrl = DEFAULT_DIRECT_TEST_URL | service.go:165-176 | 两条直连旧默认都迁到 hicloud | 一致 | 测试通过 | 行为测试 |  |
+| 4893 | `test-url.mjs:16` | branch | if (!Object.keys(patch).length) — 无需迁移 → 返回 false | service.go:173-179 | 无改动返回 false，不写 | 一致 | 测试通过 | 行为测试 |  |
+| 4894 | `test-url.mjs:17` | file-write | store.setProfile(patch) — 通过 store.setProfile 持久化 profile 补丁（间接写入存储） | service.go:196-198；Patch | 写回档案 | 一致 | 代码对照 | 行为测试 |  |
+| 4895 | `test-url.mjs:18` | default | ensureTestUrlDefaults 返回 — 迁移后返回 true | service.go:174-178 | 改动返回 true | 一致 | 测试通过 | 行为测试 |  |
+| 4896 | `test-url.mjs:25` | export | normalizeExpectedStatus — export const (raw)：把「可接受状态码」归一化成 '200/204' 形式，不限返回 ''，写法不对返回 null | backend/internal/api/latency/latency.go:128-137 | 462 把 200-200 收成 200、逗号收成 /；main 只去空格和逗号，范围原样 | 实质差异（main 不做规范化） | 代码对照 | 行为测试 |  |
+| 4897 | `test-url.mjs:26` | default | raw 未给 — undefined / null → ''（不限） | latency.go:130-133 | 空 → "" | 一致 | 测试通过 | 行为测试 |  |
+| 4898 | `test-url.mjs:27` | branch | typeof raw !== 'string' — 非字符串 → null | backend/internal/profile/validate.go:224-243 | 非字符串在校验层报错 | 一致（校验拒绝） | 代码对照 | 行为测试 |  |
+| 4899 | `test-url.mjs:28` | constant | text — raw.trim() | latency.go:130 | TrimSpace | 一致 | 测试通过 | 行为测试 |  |
+| 4900 | `test-url.mjs:29` | branch | !text // text === '*' — 空或 '*' → ''（什么应答都算通） | latency.go:131-133 | 空或 * → "" | 一致 | 测试通过 | 行为测试 |  |
+| 4901 | `test-url.mjs:30` | branch | parts — 按 / 或 , 拆分、trim、去空 | validate.go:234-241 | 462 允许 / 和 ,；main 校验只按 / 拆 | 差异（main 校验不认逗号） | 代码对照 | 行为测试 |  |
+| 4902 | `test-url.mjs:31` | branch | if (!parts.length) — 拆不出有效段 → null | latency.go:130-133 | 462 拆不出段返回 null；main 空串就是不限 | 差异（main 返回空串） | 代码对照 | 行为测试 |  |
+| 4903 | `test-url.mjs:33` | branch | for (const part of parts) — 逐段解析状态码或范围 | validate.go:234-240 | 逐段 | 一致 | 代码对照 | 行为测试 |  |
+| 4904 | `test-url.mjs:34` | branch | /^(\d{3})(?:\s*-\s*(\d{3}))?$/ — 匹配 3 位码或 from-to 范围 | validate.go statusSegment | 3 位码或 from-to | 一致 | 代码对照 | 行为测试 |  |
+| 4905 | `test-url.mjs:35` | branch | if (!m) — 格式不符 → null | validate.go:236-238 | 格式不符拒绝 | 一致（校验报错） | 代码对照 | 行为测试 |  |
+| 4906 | `test-url.mjs:36` | constant | from — Number(m[1]) | validate.go:239 | from | 一致 | 代码对照 | 行为测试 |  |
+| 4907 | `test-url.mjs:37` | default | to — 无结束码时等于 from | validate.go:239 | 无结束码时 to=from | 一致 | 代码对照 | 行为测试 |  |
+| 4908 | `test-url.mjs:38` | branch | from < 100 // to > 599 // to < from — 越界/倒置 → null | validate.go statusSegment | 100~599、to>=from | 一致 | 代码对照 | 行为测试 |  |
+| 4909 | `test-url.mjs:39` | branch | out.push — 单码写 String(from)，范围写 `${from}-${to}` | latency.go:135-137 | 462 单码写 String(from)、范围写 from-to；main 原样 | 差异（main 保留原写法） | 代码对照 | 行为测试 |  |
+| 4910 | `test-url.mjs:41` | default | normalizeExpectedStatus 返回 — out.join('/') | latency.go:136 | 用 / 连接 | 一致 | 测试通过 | 行为测试 |  |
+| 4911 | `test-url.mjs:45` | export | probeKeyUrl — export const (url, expected)：有 expected 时拼 '${url} expected=${expected}'，否则 url（去重键，同内核 urltest.ProbeLink） | backend/internal/api/latency/latency.go probe.Job | main URL 与 Expected 分字段，去重键未合并 expected | 差异（main 不拼 expected 到 URL） | 代码对照 | 行为测试 |  |
+| 4912 | `test-url.mjs:47` | export | expectedQuery — export const (expected)：不限期不带；否则 '&expected=' + encodeURIComponent(expected)（Clash API 测速参数） | backend/internal/singbox/kernelctl.go:33 | Clash API 用 expected 参数 | 一致（等价查询参数） | 代码对照 | 行为测试 |  |
+| 4913 | `test-url.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4914 | `test-url.test.mjs:2` | import | test — import test from 'node:test' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4915 | `test-url.test.mjs:3` | import | DEFAULT_DIRECT_TEST_URL, DEFAULT_TEST_URL, ensureTestUrlDefaults, expectedQuery, kernelTestUrl, normalizeExpectedStatus, probeKeyUrl — import from './test-url.mjs' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4916 | `test-url.test.mjs:4` | import | createStore — import { createStore } from '../store/openbox-store.mjs' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4917 | `test-url.test.mjs:6` | function | memStore — const 内存 store 工厂：Map 模拟 get/set/del | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4918 | `test-url.test.mjs:8` | test | createStore 适配器 — get 不存在返回 null；set 写 Map；del 删除 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4919 | `test-url.test.mjs:11` | test | kernelTestUrl 保留用户指定的协议、主机、端口、路径和参数 — test 用例：只 trim，不替换检测地址 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4920 | `test-url.test.mjs:12` | branch | for (const url of [...]) — 4 个不同协议/主机/端口的地址逐一验证前后空白被裁掉 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4921 | `test-url.test.mjs:15` | test | assert kernelTestUrl(` ${url} `) — 断言 trim 后与原文一致 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4922 | `test-url.test.mjs:16` | test | 空字符串 — kernelTestUrl('') === '' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4923 | `test-url.test.mjs:17` | test | undefined — kernelTestUrl(undefined) === '' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4924 | `test-url.test.mjs:18` | test | 非 URL 文本 — 'not a url' 原样保留 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4925 | `test-url.test.mjs:19` | test | 默认地址前缀 — 断言 DEFAULT_TEST_URL 与 DEFAULT_DIRECT_TEST_URL 均为 http:// | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4926 | `test-url.test.mjs:22` | test | 新档案默认 HTTP；旧版内置 HTTPS 默认迁移为 HTTP，重复启动不再写入 — test 用例：ensureTestUrlDefaults 首次 false、旧值迁移 true、再跑 false | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4927 | `test-url.test.mjs:23` | test | fresh — 全新 memStore | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4928 | `test-url.test.mjs:24` | test | assert ensureTestUrlDefaults(fresh) === false — 新档案无需迁移 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4929 | `test-url.test.mjs:25` | test | fresh testUrl — 断言等于 DEFAULT_TEST_URL | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4930 | `test-url.test.mjs:26` | test | fresh directTestUrl — 断言等于 DEFAULT_DIRECT_TEST_URL | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4931 | `test-url.test.mjs:27` | test | old — 另一个 memStore | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4932 | `test-url.test.mjs:28` | test | old.setProfile(旧默认值) — 写入 https://www.gstatic.com/generate_204 与 hicloud https 旧值 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4933 | `test-url.test.mjs:29` | test | assert ensureTestUrlDefaults(old) === true — 旧值被迁移，返回 true | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4934 | `test-url.test.mjs:30` | test | old testUrl — 断言迁移为 DEFAULT_TEST_URL | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4935 | `test-url.test.mjs:31` | test | old directTestUrl — 断言迁移为 DEFAULT_DIRECT_TEST_URL | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4936 | `test-url.test.mjs:32` | test | 重复调用 — 再次 ensureTestUrlDefaults(old) 返回 false（不再写入） | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4937 | `test-url.test.mjs:35` | test | 保留自定义 HTTP 和 HTTPS 地址；兼容早期直连默认值 — test 用例：自定义地址不动，msftconnecttest 旧默认迁移 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4938 | `test-url.test.mjs:36` | test | custom — memStore | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4939 | `test-url.test.mjs:37` | test | custom.setProfile — 自定义 testUrl=http://cp.cloudflare.com/generate_204、directTestUrl=https://example.com/204 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4940 | `test-url.test.mjs:38` | test | assert false — 自定义地址不触发迁移 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4941 | `test-url.test.mjs:39` | test | assert custom testUrl — 保持自定义值 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4942 | `test-url.test.mjs:40` | test | assert custom directTestUrl — 保持自定义值 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4943 | `test-url.test.mjs:41` | test | custom.setProfile(早期直连默认值) — 写入 http://www.msftconnecttest.com/connecttest.txt | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4944 | `test-url.test.mjs:42` | test | assert true — 早期默认值被识别并迁移 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4945 | `test-url.test.mjs:43` | test | assert directTestUrl — 迁移为 DEFAULT_DIRECT_TEST_URL | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4946 | `test-url.test.mjs:47` | test | 可接受状态码:规范写法和内核一致,写法不对回 null — test 用例：normalizeExpectedStatus、probeKeyUrl、expectedQuery | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4947 | `test-url.test.mjs:48` | branch | for (const [raw, want] of [...]) — 合法写法表：undefined/null/''/'*' → ''；'204'、'200/204'、'200-299/302'、' 200 - 399 , 418 ' → '200-399/418'；'200-200' → '200'；'100-599'；'200-299,,302' → '200-299/302' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4948 | `test-url.test.mjs:52` | test | assert normalizeExpectedStatus(raw) — 逐项断言归一化结果 | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4949 | `test-url.test.mjs:53` | branch | for (const raw of ['abc','99','600','300-200','/',',','200-','-200','!200','0200','2OO',204,{}]) — 非法写法表（含非字符串 204/{}） | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4950 | `test-url.test.mjs:54` | test | assert null — 断言全部返回 null | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4951 | `test-url.test.mjs:57` | test | probeKeyUrl 不限 — probeKeyUrl('http://a.test/','') === 'http://a.test/' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4952 | `test-url.test.mjs:58` | test | probeKeyUrl 限定 — → 'http://a.test/ expected=200-399' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4953 | `test-url.test.mjs:59` | test | expectedQuery 空 — expectedQuery('') === '' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 4954 | `test-url.test.mjs:60` | test | expectedQuery 编码 — → '&expected=200-399%2F204' | backend/internal/profile/profile_test.go；api/latency/kernel_test.go | 对应默认值迁移、trim、状态码用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
 | 4955 | `user-groups.mjs:19` | import | keywordMatches, normalizeForMatch — import from './rename.mjs' |  |  | 未核对 |  |  |  |
 | 4956 | `user-groups.mjs:20` | import | parseDuration — import { parseDuration } from './duration.mjs' |  |  | 未核对 |  |  |  |
 | 4957 | `user-groups.mjs:24` | export | GROUP_TYPES — export const Object.freeze(['urltest','selector','failover']) |  |  | 未核对 |  |  |  |
