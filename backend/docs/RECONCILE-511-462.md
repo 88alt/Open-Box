@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 200、dns-test 74、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 83、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 46、flip-test 24、groups 14、groups-test 11、hot-swap 49、node-model 26、node-pool 18、rename 89、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、subscription-share-names 108、subscription-share-names-test 50、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、user-groups 206、dns-filter 105、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 200、dns-test 74、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 83、chain-proxy-test 75、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 46、flip-test 24、groups 14、groups-test 11、hot-swap 49、node-model 26、node-pool 18、rename 89、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、subscription-share-names 108、subscription-share-names-test 50、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、user-groups 206、user-groups-test 198、dns-filter 105、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -5162,201 +5162,201 @@
 | 5158 | `user-groups.mjs:462` | default | selector 出站 — else 输出 { type:'selector', tag:g.name, outbounds:members } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
 | 5159 | `user-groups.mjs:469` | constant | publicTags — outbounds 中非 internal 的 tag 列表（内置 + 用户父组） | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
 | 5160 | `user-groups.mjs:470` | default | emitUserGroups 返回 — { outbounds, dropped, placeholders, builtin, internalTags, publicTags, failover } | core/internal/groups/emit.go；normalize_vectors_test.go | 组类型/成员/动态匹配/带宽/顺序/归一一致 | 一致（Go 用户组实现） | 测试通过 | 行为测试 |  |
-| 5161 | `user-groups.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
-| 5162 | `user-groups.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
-| 5163 | `user-groups.test.mjs:3` | import | BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag — import from './user-groups.mjs' |  |  | 未核对 |  |  |  |
-| 5164 | `user-groups.test.mjs:5` | constant | nodes — ['香港-01','香港-02','美国-01'] 映射成 { tag } 节点 |  |  | 未核对 |  |  |  |
-| 5165 | `user-groups.test.mjs:8` | function | userOnly — const：过滤掉 type 为 direct / block 的内置出站 |  |  | 未核对 |  |  |  |
-| 5166 | `user-groups.test.mjs:9` | function | emitUser — const (groups, ns)：调用 emitUserGroups 并只保留用户组出站 |  |  | 未核对 |  |  |  |
-| 5167 | `user-groups.test.mjs:10` | test | emitUserGroups(groups, ns) — 实际生成配置后再过滤 |  |  | 未核对 |  |  |  |
-| 5168 | `user-groups.test.mjs:14` | test | 组类型:内核只有 urltest / selector,failover 是应用层类型 — test 用例：GROUP_TYPES |  |  | 未核对 |  |  |  |
-| 5169 | `user-groups.test.mjs:15` | test | assert GROUP_TYPES — 断言 ['urltest','selector','failover'] |  |  | 未核对 |  |  |  |
-| 5170 | `user-groups.test.mjs:18` | function | failoverGroup — const (over = {})：故障转移组 fixture 工厂 |  |  | 未核对 |  |  |  |
-| 5171 | `user-groups.test.mjs:19` | constant | fixture.id/name/type — id 'fo1'、name '主备'、type 'failover' |  |  | 未核对 |  |  |  |
-| 5172 | `user-groups.test.mjs:20` | constant | fixture.lanes — A（主用，1 个节点）、B（2 个节点）两个页签 |  |  | 未核对 |  |  |  |
-| 5173 | `user-groups.test.mjs:24` | default | ...over — 允许用例覆盖任意字段 |  |  | 未核对 |  |  |  |
-| 5174 | `user-groups.test.mjs:27` | test | 故障转移:归一化后固定静态、members/keywords 清空、lanes 去重补 id、参数越界回默认 — test 用例：normalizeGroup 对 failover 的归一化 |  |  | 未核对 |  |  |  |
-| 5175 | `user-groups.test.mjs:28` | test | normalizeGroup({...}) — 输入 mode dynamic、members/keywords、interval '1s'、tolerance -5 |  |  | 未核对 |  |  |  |
-| 5176 | `user-groups.test.mjs:29` | test | over 参数 — mode:'dynamic'、members:['x']、keywords:['y']、interval:'1s'、tolerance:-5 |  |  | 未核对 |  |  |  |
-| 5177 | `user-groups.test.mjs:30` | test | failover 参数 — timeoutMs 999999、failureThreshold 0、restorePrimary false、recoveryHoldMs 'abc' |  |  | 未核对 |  |  |  |
-| 5178 | `user-groups.test.mjs:31` | test | lanes 输入 — A 含重复/空串/数字 3；第 2 个页签无 id；第 3 个 id 重复 'A'、name 带空格 |  |  | 未核对 |  |  |  |
-| 5179 | `user-groups.test.mjs:37` | test | assert type/mode — type 'failover'、mode 'static' |  |  | 未核对 |  |  |  |
-| 5180 | `user-groups.test.mjs:39` | test | assert members/keywords 清空 — 均为 [] |  |  | 未核对 |  |  |  |
-| 5181 | `user-groups.test.mjs:41` | test | assert lanes — ['香港-01'] / id 补 lane-2 / 重复 id 'A' → 'A~'、name trim 为 '备' |  |  | 未核对 |  |  |  |
-| 5182 | `user-groups.test.mjs:46` | test | assert interval/tolerance — 越界 interval '1s' → '300s'；tolerance -5 → 100 |  |  | 未核对 |  |  |  |
-| 5183 | `user-groups.test.mjs:48` | test | assert failover — { timeoutMs:5000, failureThreshold:2, restorePrimary:false, recoveryHoldMs:60000 } |  |  | 未核对 |  |  |  |
-| 5184 | `user-groups.test.mjs:50` | test | many — 5 个页签的组 → 只保留前 3 个 |  |  | 未核对 |  |  |  |
-| 5185 | `user-groups.test.mjs:51` | test | assert lanes ids — 断言 ['L1','L2','L3'] |  |  | 未核对 |  |  |  |
-| 5186 | `user-groups.test.mjs:54` | test | 故障转移:单节点页签直接引用节点,多节点页签生成内部 urltest 子组... — test 用例：父 selector、默认主用、末位兜底拒绝 |  |  | 未核对 |  |  |  |
-| 5187 | `user-groups.test.mjs:55` | test | emitUser([...defaultGroups(), failoverGroup()], nodes) — 解构 outbounds/failover/internalTags/publicTags |  |  | 未核对 |  |  |  |
-| 5188 | `user-groups.test.mjs:56` | test | parent — 按 tag '主备' 找父组出站 |  |  | 未核对 |  |  |  |
-| 5189 | `user-groups.test.mjs:57` | test | sub — 按 type urltest + isInternalTag 找内部子组 |  |  | 未核对 |  |  |  |
-| 5190 | `user-groups.test.mjs:58` | test | assert sub 存在 — 多节点页签应生成内部 urltest 子组 |  |  | 未核对 |  |  |  |
-| 5191 | `user-groups.test.mjs:59` | test | assert sub.tag — '__fo:fo1:B' |  |  | 未核对 |  |  |  |
-| 5192 | `user-groups.test.mjs:60` | test | assert sub.outbounds — ['香港-02','美国-01'] |  |  | 未核对 |  |  |  |
-| 5193 | `user-groups.test.mjs:61` | test | assert sub.interval/tolerance — '300s' / 100 |  |  | 未核对 |  |  |  |
-| 5194 | `user-groups.test.mjs:63` | test | assert sub.idle_timeout — '12h' |  |  | 未核对 |  |  |  |
-| 5195 | `user-groups.test.mjs:64` | test | assert parent — { type:'selector', tag:'主备', outbounds:['香港-01','__fo:fo1:B','拒绝'], default:'香港-01', interrupt_exist_connections:true } |  |  | 未核对 |  |  |  |
-| 5196 | `user-groups.test.mjs:68` | test | assert 子组在父组之前 — outbounds.indexOf(sub) < indexOf(parent) |  |  | 未核对 |  |  |  |
-| 5197 | `user-groups.test.mjs:69` | test | assert internalTags — ['__fo:fo1:B'] |  |  | 未核对 |  |  |  |
-| 5198 | `user-groups.test.mjs:70` | test | assert internalTags 不在 publicTags — publicTags 不含 '__fo:fo1:B' |  |  | 未核对 |  |  |  |
-| 5199 | `user-groups.test.mjs:71` | test | assert publicTags 含父组 — publicTags 含 '主备' |  |  | 未核对 |  |  |  |
-| 5200 | `user-groups.test.mjs:72` | test | assert failover 映射 — 长度 1、tag '主备'、rejectTag '拒绝' |  |  | 未核对 |  |  |  |
-| 5201 | `user-groups.test.mjs:75` | test | assert lanes 映射 — [['A','single','香港-01'],['B','urltest','__fo:fo1:B']] |  |  | 未核对 |  |  |  |
-| 5202 | `user-groups.test.mjs:76` | test | assert settings.intervalMs — 300000 |  |  | 未核对 |  |  |  |
-| 5203 | `user-groups.test.mjs:77` | test | assert settings.failureThreshold — 2（默认值透传） |  |  | 未核对 |  |  |  |
-| 5204 | `user-groups.test.mjs:80` | test | 故障转移·手动选择的页签(#188) — test 用例：多节点页签生成内部 selector，mode=selector |  |  | 未核对 |  |  |  |
-| 5205 | `user-groups.test.mjs:81` | test | g — failoverGroup() 后把 B 页签改为 manual:true |  |  | 未核对 |  |  |  |
-| 5206 | `user-groups.test.mjs:83` | test | emitUser([...defaultGroups(), g], nodes) — 解构 outbounds/failover |  |  | 未核对 |  |  |  |
-| 5207 | `user-groups.test.mjs:85` | test | assert sub — { type:'selector', tag:'__fo:fo1:B', outbounds:['香港-02','美国-01'], default:'香港-02' } |  |  | 未核对 |  |  |  |
-| 5208 | `user-groups.test.mjs:86` | test | assert lanes mode — [['A','single','香港-01'],['B','selector','__fo:fo1:B']] |  |  | 未核对 |  |  |  |
-| 5209 | `user-groups.test.mjs:89` | test | 故障转移:失效节点不算有效成员;页签全空的组只剩兜底拒绝... — test 用例：失效节点、全空组、内置拒绝停用时用内部 block |  |  | 未核对 |  |  |  |
-| 5210 | `user-groups.test.mjs:91` | test | 停用内置拒绝 — defaultGroups() 中 id === BUILTIN_IDS.block 的改为 enabled:false |  |  | 未核对 |  |  |  |
-| 5211 | `user-groups.test.mjs:92` | test | failoverGroup 失效成员 — A: ['已删节点','香港-01']；B: ['也删了'] |  |  | 未核对 |  |  |  |
-| 5212 | `user-groups.test.mjs:96` | test | fo2 全空 — id 'fo2'、name '全空'、唯一成员 '无' |  |  | 未核对 |  |  |  |
-| 5213 | `user-groups.test.mjs:98` | test | emitUserGroups(groups, nodes) — 解构 outbounds/failover/placeholders/internalTags（未过滤内置出站） |  |  | 未核对 |  |  |  |
-| 5214 | `user-groups.test.mjs:100` | test | assert parent.outbounds/default — ['香港-01', FAILOVER_REJECT_TAG]，default '香港-01' |  |  | 未核对 |  |  |  |
-| 5215 | `user-groups.test.mjs:102` | test | assert lanes valid — [['single',['香港-01']],['empty',[]]] |  |  | 未核对 |  |  |  |
-| 5216 | `user-groups.test.mjs:104` | test | assert 全空组 outbounds/default — [FAILOVER_REJECT_TAG] 且 default 同为兜底拒绝 |  |  | 未核对 |  |  |  |
-| 5217 | `user-groups.test.mjs:106` | test | assert 兜底拒绝出站唯一 — tag === FAILOVER_REJECT_TAG 的出站只有 1 个 |  |  | 未核对 |  |  |  |
-| 5218 | `user-groups.test.mjs:107` | test | assert 兜底拒绝类型 — type 'block' |  |  | 未核对 |  |  |  |
-| 5219 | `user-groups.test.mjs:108` | test | assert internalTags 含兜底 — internalTags.includes(FAILOVER_REJECT_TAG) |  |  | 未核对 |  |  |  |
-| 5220 | `user-groups.test.mjs:109` | test | assert 故障转移不用占位 — placeholders 不含 '全空' |  |  | 未核对 |  |  |  |
-| 5221 | `user-groups.test.mjs:110` | test | assert 停用拒绝不进配置 — outbounds 不含 tag '拒绝' |  |  | 未核对 |  |  |  |
-| 5222 | `user-groups.test.mjs:113` | test | 故障转移:两个单节点页签引用同一节点父组去重;页签只引用节点 — test 用例：单节点重复 + 页签写组名视为无效 |  |  | 未核对 |  |  |  |
-| 5223 | `user-groups.test.mjs:114` | test | emitUser(...) — A/B 都引用 香港-01，C 引用组名 '所有-自动' |  |  | 未核对 |  |  |  |
-| 5224 | `user-groups.test.mjs:120` | test | assert parent.outbounds — ['香港-01','拒绝']（去重，C 无效被丢） |  |  | 未核对 |  |  |  |
-| 5225 | `user-groups.test.mjs:121` | test | assert lanes mode — ['single','single','empty'] |  |  | 未核对 |  |  |  |
-| 5226 | `user-groups.test.mjs:124` | test | 故障转移:别的组可以把故障转移父组当成员,但拿不到内部子组 — test 用例：静态组成员 ['主备','__fo:fo1:B'] |  |  | 未核对 |  |  |  |
-| 5227 | `user-groups.test.mjs:125` | test | groups — defaultGroups + failoverGroup + 手动组 |  |  | 未核对 |  |  |  |
-| 5228 | `user-groups.test.mjs:127` | test | assert 手动组成员 — 只剩 ['主备'] |  |  | 未核对 |  |  |  |
-| 5229 | `user-groups.test.mjs:130` | test | 默认两个组:所有-自动（urltest）与 所有-手动（selector）,成员都是全部节点 — test 用例：defaultGroups 生成 |  |  | 未核对 |  |  |  |
-| 5230 | `user-groups.test.mjs:131` | test | emitUser(defaultGroups(), nodes) — 解构 outbounds/dropped |  |  | 未核对 |  |  |  |
-| 5231 | `user-groups.test.mjs:132` | test | assert dropped — 长度 0 |  |  | 未核对 |  |  |  |
-| 5232 | `user-groups.test.mjs:133` | test | assert 组顺序与类型 — [['所有-自动','urltest'],['所有-手动','selector']] |  |  | 未核对 |  |  |  |
-| 5233 | `user-groups.test.mjs:137` | test | assert 自动组成员 — ['香港-01','香港-02','美国-01']（保持节点顺序） |  |  | 未核对 |  |  |  |
-| 5234 | `user-groups.test.mjs:138` | test | assert interval/tolerance — '300s' / 100 |  |  | 未核对 |  |  |  |
-| 5235 | `user-groups.test.mjs:141` | test | assert selector 无测速字段 — interval、tolerance 均为 undefined |  |  | 未核对 |  |  |  |
-| 5236 | `user-groups.test.mjs:145` | test | allNodes 是动态的:节点变了,组的成员跟着变 — test 用例：节点列表变化即成员变化 |  |  | 未核对 |  |  |  |
-| 5237 | `user-groups.test.mjs:146` | test | before — 3 个节点时的自动组成员 |  |  | 未核对 |  |  |  |
-| 5238 | `user-groups.test.mjs:147` | test | after — 只有 '新节点' 时的自动组成员 |  |  | 未核对 |  |  |  |
-| 5239 | `user-groups.test.mjs:148` | test | assert before.length — 3 |  |  | 未核对 |  |  |  |
-| 5240 | `user-groups.test.mjs:149` | test | assert after — ['新节点'] |  |  | 未核对 |  |  |  |
-| 5241 | `user-groups.test.mjs:153` | test | 成员为空的组挂 direct 占位:照样写进配置,但不能是空 outbounds — test 用例：空 selector 组 |  |  | 未核对 |  |  |  |
-| 5242 | `user-groups.test.mjs:154` | test | emitUser([{id:'g',name:'空组',type:'selector',members:[]}], nodes) — 解构 outbounds/dropped/placeholders |  |  | 未核对 |  |  |  |
-| 5243 | `user-groups.test.mjs:157` | test | assert outbounds — [{ type:'selector', tag:'空组', outbounds:['直连'] }] |  |  | 未核对 |  |  |  |
-| 5244 | `user-groups.test.mjs:158` | test | assert dropped/placeholders — dropped []，placeholders ['空组'] |  |  | 未核对 |  |  |  |
-| 5245 | `user-groups.test.mjs:162` | test | 悬空成员被剔除,但不连累整个组 — test 用例：成员含不存在的节点 |  |  | 未核对 |  |  |  |
-| 5246 | `user-groups.test.mjs:166` | test | assert outbounds[0].outbounds — ['香港-01'] |  |  | 未核对 |  |  |  |
-| 5247 | `user-groups.test.mjs:169` | test | 静态组能选内置的直连 / 拒绝(#539) — test 用例：按改名后的名字认，停用的不认，旧名当悬空 |  |  | 未核对 |  |  |  |
-| 5248 | `user-groups.test.mjs:170` | function | groups(directEnabled, blockEnabled) — const：构造 DIRECT/拒绝 内置 + 节点选择 selector + 自动 urltest |  |  | 未核对 |  |  |  |
-| 5249 | `user-groups.test.mjs:176` | function | pick — const (outbounds, tag) => 对应出站的 outbounds |  |  | 未核对 |  |  |  |
-| 5250 | `user-groups.test.mjs:177` | test | emitUserGroups(groups(true,true), nodes) — 两者启用 |  |  | 未核对 |  |  |  |
-| 5251 | `user-groups.test.mjs:178` | test | assert 节点选择/自动成员 — ['DIRECT','香港-01','拒绝'] / ['DIRECT','美国-01'] |  |  | 未核对 |  |  |  |
-| 5252 | `user-groups.test.mjs:180` | test | emitUserGroups(groups(false,false), nodes) — 两者停用 |  |  | 未核对 |  |  |  |
-| 5253 | `user-groups.test.mjs:181` | test | assert 停用后成员 — ['香港-01'] / ['美国-01'] |  |  | 未核对 |  |  |  |
-| 5254 | `user-groups.test.mjs:184` | test | 旧名字（'直连'） — 改名后旧名按悬空引用剔除 |  |  | 未核对 |  |  |  |
-| 5255 | `user-groups.test.mjs:185` | test | assert G 成员 — ['香港-01'] |  |  | 未核对 |  |  |  |
-| 5256 | `user-groups.test.mjs:188` | test | 自引用成员被剔除 — test 用例：members ['G','美国-01'] |  |  | 未核对 |  |  |  |
-| 5257 | `user-groups.test.mjs:192` | test | assert 成员 — ['美国-01'] |  |  | 未核对 |  |  |  |
-| 5258 | `user-groups.test.mjs:195` | test | 两个组互相引用 → 整对丢弃 — test 用例：A→B、B→A 成环 |  |  | 未核对 |  |  |  |
-| 5259 | `user-groups.test.mjs:196` | test | emitUser([...], nodes) — 两个 selector 互相引用 |  |  | 未核对 |  |  |  |
-| 5260 | `user-groups.test.mjs:200` | test | assert outbounds 为空 — length 0 |  |  | 未核对 |  |  |  |
-| 5261 | `user-groups.test.mjs:201` | test | assert dropped — 两个 reason 'cycle' |  |  | 未核对 |  |  |  |
-| 5262 | `user-groups.test.mjs:204` | test | 组可以引用别的组（非环）,按依赖顺序都能生成 — test 用例：上层→下层→节点 |  |  | 未核对 |  |  |  |
-| 5263 | `user-groups.test.mjs:209` | test | assert 非环 — dropped 0，出站 tag 排序后 ['上层','下层'] |  |  | 未核对 |  |  |  |
-| 5264 | `user-groups.test.mjs:213` | test | 重复成员去重（sing-box 自己不去重） — test 用例：members 两次 '香港-01' |  |  | 未核对 |  |  |  |
-| 5265 | `user-groups.test.mjs:217` | test | assert 去重 — ['香港-01'] |  |  | 未核对 |  |  |  |
-| 5266 | `user-groups.test.mjs:220` | test | normalizeGroup:非法类型回落 selector,非法容差回落默认值 — test 用例：type 'fallback'、tolerance -5 / 'abc' |  |  | 未核对 |  |  |  |
-| 5267 | `user-groups.test.mjs:221` | test | g — normalizeGroup({ name:'X', type:'fallback', tolerance:-5 }) |  |  | 未核对 |  |  |  |
-| 5268 | `user-groups.test.mjs:222` | test | assert 非法类型 — type 'selector'，且无 tolerance 字段 |  |  | 未核对 |  |  |  |
-| 5269 | `user-groups.test.mjs:224` | test | u — normalizeGroup({ name:'Y', type:'urltest', tolerance:'abc' }) |  |  | 未核对 |  |  |  |
-| 5270 | `user-groups.test.mjs:225` | test | assert 默认值 — tolerance 100、interval '300s' |  |  | 未核对 |  |  |  |
-| 5271 | `user-groups.test.mjs:231` | function | nodesOf — const (...tags) => tags.map(tag => ({ tag })) |  |  | 未核对 |  |  |  |
-| 5272 | `user-groups.test.mjs:233` | test | 动态组按关键词从当前节点里挑成员 — test 用例：keywords ['香港'] |  |  | 未核对 |  |  |  |
-| 5273 | `user-groups.test.mjs:238` | test | assert 成员 — ['破晓 / 香港-01','备用 / 香港-02'] |  |  | 未核对 |  |  |  |
-| 5274 | `user-groups.test.mjs:241` | test | 动态组不带关键词 = 全部节点 — test 用例：keywords [] |  |  | 未核对 |  |  |  |
-| 5275 | `user-groups.test.mjs:246` | test | assert 成员 — ['A','B'] |  |  | 未核对 |  |  |  |
-| 5276 | `user-groups.test.mjs:249` | test | 动态组只认节点,不会把同名命中的别的组吸进来 — test 用例：两个动态组互相不引用 |  |  | 未核对 |  |  |  |
-| 5277 | `user-groups.test.mjs:251` | test | groups — 香港-自动（urltest）+ 香港-手动（selector），均 keywords ['香港'] |  |  | 未核对 |  |  |  |
-| 5278 | `user-groups.test.mjs:257` | test | assert outbounds 成员 — [['香港-01'],['香港-01']] |  |  | 未核对 |  |  |  |
-| 5279 | `user-groups.test.mjs:260` | test | 关键词匹配与地区词典同一套规则:国旗 emoji 能被 hk 命中 — test 用例：keywords ['hk'] 命中 '🇭🇰香港 01' |  |  | 未核对 |  |  |  |
-| 5280 | `user-groups.test.mjs:265` | test | assert 成员 — ['🇭🇰香港 01'] |  |  | 未核对 |  |  |  |
-| 5281 | `user-groups.test.mjs:268` | test | 动态组一个都没命中也照样写进配置,挂 direct 占位 — test 用例：keywords ['火星'] 无命中 |  |  | 未核对 |  |  |  |
-| 5282 | `user-groups.test.mjs:271` | test | emitUser(...) — 组名 '火星'，节点仅 香港-01 |  |  | 未核对 |  |  |  |
-| 5283 | `user-groups.test.mjs:275` | test | assert outbounds — [{ type:'selector', tag:'火星', outbounds:['直连'] }]；dropped []、placeholders ['火星'] |  |  | 未核对 |  |  |  |
-| 5284 | `user-groups.test.mjs:280` | test | 老记录的 allNodes:true 迁移成"不带关键词的动态组" — test 用例：allNodes true |  |  | 未核对 |  |  |  |
-| 5285 | `user-groups.test.mjs:281` | test | normalizeGroup — { id:'x', name:'所有', type:'selector', allNodes:true } |  |  | 未核对 |  |  |  |
-| 5286 | `user-groups.test.mjs:282` | test | assert mode/keywords — 'dynamic' 且 keywords [] |  |  | 未核对 |  |  |  |
-| 5287 | `user-groups.test.mjs:284` | test | assert 成员 — ['A','B'] |  |  | 未核对 |  |  |  |
-| 5288 | `user-groups.test.mjs:288` | test | 没写 mode 的老记录默认是静态组 — test 用例：members ['A'] |  |  | 未核对 |  |  |  |
-| 5289 | `user-groups.test.mjs:290` | test | assert mode — 'static' |  |  | 未核对 |  |  |  |
-| 5290 | `user-groups.test.mjs:292` | test | assert 成员 — ['A'] |  |  | 未核对 |  |  |  |
-| 5291 | `user-groups.test.mjs:295` | test | 图标存国家代码并统一成大写;不写就是空 — test 用例：'hk' → 'HK'，缺省 '' |  |  | 未核对 |  |  |  |
-| 5292 | `user-groups.test.mjs:300` | test | 地球图标统一成小写,不能跟着国家代码转大写 — test 用例：globe/brand 前缀值统一小写 |  |  | 未核对 |  |  |  |
-| 5293 | `user-groups.test.mjs:302` | test | assert globe:asia — 小写原样保留 |  |  | 未核对 |  |  |  |
-| 5294 | `user-groups.test.mjs:303` | test | assert GLOBE:EARTH-ASIA — → 'globe:earth-asia' |  |  | 未核对 |  |  |  |
-| 5295 | `user-groups.test.mjs:305` | test | assert brand — brand:netflix 保留，BRAND:Netflix → brand:netflix |  |  | 未核对 |  |  |  |
-| 5296 | `user-groups.test.mjs:309` | test | 图标不进 sing-box 出站:那边没有这个字段 — test 用例：带 icon 的组生成出站 |  |  | 未核对 |  |  |  |
-| 5297 | `user-groups.test.mjs:314` | test | assert 无 icon — 断言 'icon' in outbound 为 false |  |  | 未核对 |  |  |  |
-| 5298 | `user-groups.test.mjs:317` | test | 默认列表:直连、拒绝两个内置出站在前,两个默认组自带地球图标 — test 用例：defaultGroups 名称与图标 |  |  | 未核对 |  |  |  |
-| 5299 | `user-groups.test.mjs:318` | test | assert 默认列表 — [['直连','misc:dart'],['所有-自动','globe:earth-asia'],['所有-手动','globe:earth-meridians'],['拒绝','misc:cross']] |  |  | 未核对 |  |  |  |
-| 5300 | `user-groups.test.mjs:326` | test | 内置出站永远在列表里（直连最前、拒绝最后） — test 用例：normalizeGroups 补齐与保序 |  |  | 未核对 |  |  |  |
-| 5301 | `user-groups.test.mjs:327` | test | fresh — 只给一个普通组 G |  |  | 未核对 |  |  |  |
-| 5302 | `user-groups.test.mjs:328` | test | assert fresh 顺序 — ['direct','G','block'] |  |  | 未核对 |  |  |  |
-| 5303 | `user-groups.test.mjs:329` | test | reordered — G + block + direct 显式顺序 |  |  | 未核对 |  |  |  |
-| 5304 | `user-groups.test.mjs:334` | test | assert 保留用户顺序 — ['G','block','direct'] |  |  | 未核对 |  |  |  |
-| 5305 | `user-groups.test.mjs:337` | test | kind 只认固定 id:普通组冒充 direct 不生效 — test 用例：id 'x' 带 kind 'direct' |  |  | 未核对 |  |  |  |
-| 5306 | `user-groups.test.mjs:339` | test | assert kind — undefined |  |  | 未核对 |  |  |  |
-| 5307 | `user-groups.test.mjs:342` | test | 内置出站按名字出 tag:改名之后内核里的出站就叫那个名 — test 用例：直连改名 '国内直出'、拒绝改名 '拦截' |  |  | 未核对 |  |  |  |
-| 5308 | `user-groups.test.mjs:343` | test | emitUserGroups([...], nodes) — 解构 outbounds/builtin |  |  | 未核对 |  |  |  |
-| 5309 | `user-groups.test.mjs:348` | test | assert 前两个出站 — [{type:'direct',tag:'国内直出'},{type:'block',tag:'拦截'}] |  |  | 未核对 |  |  |  |
-| 5310 | `user-groups.test.mjs:349` | test | assert builtin.direct — '国内直出' |  |  | 未核对 |  |  |  |
-| 5311 | `user-groups.test.mjs:351` | test | assert 空组占位 — 空组 outbounds 为 ['国内直出']（跟随直连现名） |  |  | 未核对 |  |  |  |
-| 5312 | `user-groups.test.mjs:354` | test | 停用的组不进配置;停用的拒绝也不进;停用的直连仍然要在 — test 用例：builtin 与普通组分别停用 |  |  | 未核对 |  |  |  |
-| 5313 | `user-groups.test.mjs:355` | test | emitUserGroups([...], nodes) — 直连/拒绝/A 停用，B 启用 |  |  | 未核对 |  |  |  |
-| 5314 | `user-groups.test.mjs:361` | test | assert 输出 tags — ['直连','B'] |  |  | 未核对 |  |  |  |
-| 5315 | `user-groups.test.mjs:362` | test | assert builtin 启用位 — directEnabled false、blockEnabled false |  |  | 未核对 |  |  |  |
-| 5316 | `user-groups.test.mjs:364` | test | assert builtinTags([]) — { direct:'直连', block:'拒绝', directEnabled:true, blockEnabled:true } |  |  | 未核对 |  |  |  |
-| 5317 | `user-groups.test.mjs:367` | test | 内置出站的图标:用户存了什么就用什么,只有空的才补默认 — test 用例：misc:direct / misc:reject / brand:google / '' |  |  | 未核对 |  |  |  |
-| 5318 | `user-groups.test.mjs:369` | test | assert misc:direct 保留 — direct.icon === 'misc:direct' |  |  | 未核对 |  |  |  |
-| 5319 | `user-groups.test.mjs:371` | test | assert misc:reject 保留 — block 组 icon === 'misc:reject' |  |  | 未核对 |  |  |  |
-| 5320 | `user-groups.test.mjs:373` | test | assert brand:google 保留 — custom.icon === 'brand:google' |  |  | 未核对 |  |  |  |
-| 5321 | `user-groups.test.mjs:375` | test | assert 空图标补默认 — empty.icon === 'misc:dart' |  |  | 未核对 |  |  |  |
-| 5322 | `user-groups.test.mjs:378` | test | url-test 组的测速地址:组里填了用组的,没填用档案全局,都没有才默认 — test 用例：组 testUrl 与 options.testUrl 优先级 |  |  | 未核对 |  |  |  |
-| 5323 | `user-groups.test.mjs:379` | test | groups — A 带 testUrl 'http://a.test/204'，B 不带 |  |  | 未核对 |  |  |  |
-| 5324 | `user-groups.test.mjs:383` | test | withGlobal — emitUserGroups(..., { testUrl:'http://global.test/204' }) |  |  | 未核对 |  |  |  |
-| 5325 | `user-groups.test.mjs:384` | test | assert url 优先级 — ['http://a.test/204','http://global.test/204'] |  |  | 未核对 |  |  |  |
-| 5326 | `user-groups.test.mjs:385` | test | noGlobal — 不传 options.testUrl |  |  | 未核对 |  |  |  |
-| 5327 | `user-groups.test.mjs:386` | test | assert 默认地址 — 'http://www.gstatic.com/generate_204' |  |  | 未核对 |  |  |  |
-| 5328 | `user-groups.test.mjs:391` | test | 可接受状态码:组的优先、没写用全局;都没写不出现 expected_status — test 用例：urltest / selector / 故障转移的 expected_status 与运行映射 |  |  | 未核对 |  |  |  |
-| 5329 | `user-groups.test.mjs:392` | test | groups — A expectedStatus ' 204 , 200-299 '、B 无、C selector 带 '204'、fo1 '200-399'、fo2 无 |  |  | 未核对 |  |  |  |
-| 5330 | `user-groups.test.mjs:399` | test | plain — emitUserGroups(groups, nodes, {}) |  |  | 未核对 |  |  |  |
-| 5331 | `user-groups.test.mjs:400` | function | byTag — const (r, tag) => r.outbounds.find(...) |  |  | 未核对 |  |  |  |
-| 5332 | `user-groups.test.mjs:401` | test | assert A.expected_status — '204/200-299'（归一化） |  |  | 未核对 |  |  |  |
-| 5333 | `user-groups.test.mjs:402` | test | assert B 无 expected_status — 组和全局都没写 |  |  | 未核对 |  |  |  |
-| 5334 | `user-groups.test.mjs:403` | test | assert C 无 expected_status — selector 不测速 |  |  | 未核对 |  |  |  |
-| 5335 | `user-groups.test.mjs:404` | test | assert 内部子组 expected_status — '__fo:fo1:B' → '200-399'；'__fo:fo2:B' 无 |  |  | 未核对 |  |  |  |
-| 5336 | `user-groups.test.mjs:406` | test | assert failover.settings.expectedStatus — fo1 '200-399'；fo2 无该字段 |  |  | 未核对 |  |  |  |
-| 5337 | `user-groups.test.mjs:409` | test | global — emitUserGroups(..., { expectedStatus:'200-399' }) |  |  | 未核对 |  |  |  |
-| 5338 | `user-groups.test.mjs:410` | test | assert 组优先 — A 仍 '204/200-299'；B 得 '200-399'；内部子组与 settings 也带 |  |  | 未核对 |  |  |  |
-| 5339 | `user-groups.test.mjs:415` | test | assert 全局 '*' — 等同没写，B 无 expected_status |  |  | 未核对 |  |  |  |
-| 5340 | `user-groups.test.mjs:417` | test | assert 非法写法 — normalizeGroup expectedStatus 'abc' → ''；'*' → '' |  |  | 未核对 |  |  |  |
-| 5341 | `user-groups.test.mjs:421` | test | 自动择优组带 idle_timeout — test 用例：默认 12h，组自定义 idleTimeout 优先 |  |  | 未核对 |  |  |  |
-| 5342 | `user-groups.test.mjs:422` | test | emitUserGroups — urltest 静态组，成员 A/B |  |  | 未核对 |  |  |  |
-| 5343 | `user-groups.test.mjs:427` | test | assert 默认值 — type urltest、interval '300s'、tolerance 100、idle_timeout '12h' |  |  | 未核对 |  |  |  |
-| 5344 | `user-groups.test.mjs:432` | test | custom — 组 idleTimeout '2h' |  |  | 未核对 |  |  |  |
-| 5345 | `user-groups.test.mjs:436` | test | assert custom idle_timeout — '2h' |  |  | 未核对 |  |  |  |
-| 5346 | `user-groups.test.mjs:439` | test | 图标缩放:整数、限在 ±20,缺省 0 — test 用例：normalizeIconScale 与 normalizeGroup.iconScale |  |  | 未核对 |  |  |  |
-| 5347 | `user-groups.test.mjs:440` | test | await import('./user-groups.mjs') — 动态导入 normalizeGroup / normalizeIconScale |  |  | 未核对 |  |  |  |
-| 5348 | `user-groups.test.mjs:441` | test | assert iconScale 用例 — undefined→0、'2'→2、-1.6→-2、99→20、-99→-20、20→20、组内 -3→-3、缺省 0 |  |  | 未核对 |  |  |  |
-| 5349 | `user-groups.test.mjs:451` | test | interval 比 idle_timeout 长时 idle_timeout 抬到和 interval 一样 — test 用例：idleTimeoutFor 与出站字段 |  |  | 未核对 |  |  |  |
-| 5350 | `user-groups.test.mjs:452` | test | await import — 动态导入 emitUserGroups / idleTimeoutFor |  |  | 未核对 |  |  |  |
-| 5351 | `user-groups.test.mjs:453` | test | assert idleTimeoutFor 用例 — ('12h','5m')→'12h'、('12h','1440m')→'1440m'、('12h','12h')→'12h'、('2h','3h')→'3h'、(undefined,'30m')→'12h' |  |  | 未核对 |  |  |  |
-| 5352 | `user-groups.test.mjs:458` | test | nodes — [{ tag:'A' }] |  |  | 未核对 |  |  |  |
-| 5353 | `user-groups.test.mjs:459` | test | emitUserGroups — urltest 组 interval '1440m' |  |  | 未核对 |  |  |  |
-| 5354 | `user-groups.test.mjs:461` | test | assert interval/idle_timeout — 均为 '1440m' |  |  | 未核对 |  |  |  |
-| 5355 | `user-groups.test.mjs:465` | test | 动态组按关键词选成员时把识别出的地区名也算上 — test 用例：regionName '美国' 命中 US-01 |  |  | 未核对 |  |  |  |
-| 5356 | `user-groups.test.mjs:466` | constant | ns — [{tag:'US-01',regionName:'美国'},{tag:'HK-01',regionName:'香港'},{tag:'Tokyo Node',regionName:''}] |  |  | 未核对 |  |  |  |
-| 5357 | `user-groups.test.mjs:467` | test | groups — '美国-自动' urltest dynamic keywords ['美国'] |  |  | 未核对 |  |  |  |
-| 5358 | `user-groups.test.mjs:469` | test | assert 成员 — ['US-01'] |  |  | 未核对 |  |  |  |
+| 5161 | `user-groups.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5162 | `user-groups.test.mjs:2` | import | test — import test from 'node:test' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5163 | `user-groups.test.mjs:3` | import | BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag — import from './user-groups.mjs' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5164 | `user-groups.test.mjs:5` | constant | nodes — ['香港-01','香港-02','美国-01'] 映射成 { tag } 节点 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5165 | `user-groups.test.mjs:8` | function | userOnly — const：过滤掉 type 为 direct / block 的内置出站 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5166 | `user-groups.test.mjs:9` | function | emitUser — const (groups, ns)：调用 emitUserGroups 并只保留用户组出站 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5167 | `user-groups.test.mjs:10` | test | emitUserGroups(groups, ns) — 实际生成配置后再过滤 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5168 | `user-groups.test.mjs:14` | test | 组类型:内核只有 urltest / selector,failover 是应用层类型 — test 用例：GROUP_TYPES | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5169 | `user-groups.test.mjs:15` | test | assert GROUP_TYPES — 断言 ['urltest','selector','failover'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5170 | `user-groups.test.mjs:18` | function | failoverGroup — const (over = {})：故障转移组 fixture 工厂 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5171 | `user-groups.test.mjs:19` | constant | fixture.id/name/type — id 'fo1'、name '主备'、type 'failover' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5172 | `user-groups.test.mjs:20` | constant | fixture.lanes — A（主用，1 个节点）、B（2 个节点）两个页签 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5173 | `user-groups.test.mjs:24` | default | ...over — 允许用例覆盖任意字段 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5174 | `user-groups.test.mjs:27` | test | 故障转移:归一化后固定静态、members/keywords 清空、lanes 去重补 id、参数越界回默认 — test 用例：normalizeGroup 对 failover 的归一化 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5175 | `user-groups.test.mjs:28` | test | normalizeGroup({...}) — 输入 mode dynamic、members/keywords、interval '1s'、tolerance -5 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5176 | `user-groups.test.mjs:29` | test | over 参数 — mode:'dynamic'、members:['x']、keywords:['y']、interval:'1s'、tolerance:-5 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5177 | `user-groups.test.mjs:30` | test | failover 参数 — timeoutMs 999999、failureThreshold 0、restorePrimary false、recoveryHoldMs 'abc' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5178 | `user-groups.test.mjs:31` | test | lanes 输入 — A 含重复/空串/数字 3；第 2 个页签无 id；第 3 个 id 重复 'A'、name 带空格 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5179 | `user-groups.test.mjs:37` | test | assert type/mode — type 'failover'、mode 'static' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5180 | `user-groups.test.mjs:39` | test | assert members/keywords 清空 — 均为 [] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5181 | `user-groups.test.mjs:41` | test | assert lanes — ['香港-01'] / id 补 lane-2 / 重复 id 'A' → 'A~'、name trim 为 '备' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5182 | `user-groups.test.mjs:46` | test | assert interval/tolerance — 越界 interval '1s' → '300s'；tolerance -5 → 100 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5183 | `user-groups.test.mjs:48` | test | assert failover — { timeoutMs:5000, failureThreshold:2, restorePrimary:false, recoveryHoldMs:60000 } | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5184 | `user-groups.test.mjs:50` | test | many — 5 个页签的组 → 只保留前 3 个 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5185 | `user-groups.test.mjs:51` | test | assert lanes ids — 断言 ['L1','L2','L3'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5186 | `user-groups.test.mjs:54` | test | 故障转移:单节点页签直接引用节点,多节点页签生成内部 urltest 子组... — test 用例：父 selector、默认主用、末位兜底拒绝 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5187 | `user-groups.test.mjs:55` | test | emitUser([...defaultGroups(), failoverGroup()], nodes) — 解构 outbounds/failover/internalTags/publicTags | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5188 | `user-groups.test.mjs:56` | test | parent — 按 tag '主备' 找父组出站 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5189 | `user-groups.test.mjs:57` | test | sub — 按 type urltest + isInternalTag 找内部子组 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5190 | `user-groups.test.mjs:58` | test | assert sub 存在 — 多节点页签应生成内部 urltest 子组 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5191 | `user-groups.test.mjs:59` | test | assert sub.tag — '__fo:fo1:B' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5192 | `user-groups.test.mjs:60` | test | assert sub.outbounds — ['香港-02','美国-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5193 | `user-groups.test.mjs:61` | test | assert sub.interval/tolerance — '300s' / 100 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5194 | `user-groups.test.mjs:63` | test | assert sub.idle_timeout — '12h' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5195 | `user-groups.test.mjs:64` | test | assert parent — { type:'selector', tag:'主备', outbounds:['香港-01','__fo:fo1:B','拒绝'], default:'香港-01', interrupt_exist_connections:true } | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5196 | `user-groups.test.mjs:68` | test | assert 子组在父组之前 — outbounds.indexOf(sub) < indexOf(parent) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5197 | `user-groups.test.mjs:69` | test | assert internalTags — ['__fo:fo1:B'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5198 | `user-groups.test.mjs:70` | test | assert internalTags 不在 publicTags — publicTags 不含 '__fo:fo1:B' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5199 | `user-groups.test.mjs:71` | test | assert publicTags 含父组 — publicTags 含 '主备' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5200 | `user-groups.test.mjs:72` | test | assert failover 映射 — 长度 1、tag '主备'、rejectTag '拒绝' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5201 | `user-groups.test.mjs:75` | test | assert lanes 映射 — [['A','single','香港-01'],['B','urltest','__fo:fo1:B']] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5202 | `user-groups.test.mjs:76` | test | assert settings.intervalMs — 300000 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5203 | `user-groups.test.mjs:77` | test | assert settings.failureThreshold — 2（默认值透传） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5204 | `user-groups.test.mjs:80` | test | 故障转移·手动选择的页签(#188) — test 用例：多节点页签生成内部 selector，mode=selector | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5205 | `user-groups.test.mjs:81` | test | g — failoverGroup() 后把 B 页签改为 manual:true | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5206 | `user-groups.test.mjs:83` | test | emitUser([...defaultGroups(), g], nodes) — 解构 outbounds/failover | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5207 | `user-groups.test.mjs:85` | test | assert sub — { type:'selector', tag:'__fo:fo1:B', outbounds:['香港-02','美国-01'], default:'香港-02' } | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5208 | `user-groups.test.mjs:86` | test | assert lanes mode — [['A','single','香港-01'],['B','selector','__fo:fo1:B']] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5209 | `user-groups.test.mjs:89` | test | 故障转移:失效节点不算有效成员;页签全空的组只剩兜底拒绝... — test 用例：失效节点、全空组、内置拒绝停用时用内部 block | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5210 | `user-groups.test.mjs:91` | test | 停用内置拒绝 — defaultGroups() 中 id === BUILTIN_IDS.block 的改为 enabled:false | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5211 | `user-groups.test.mjs:92` | test | failoverGroup 失效成员 — A: ['已删节点','香港-01']；B: ['也删了'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5212 | `user-groups.test.mjs:96` | test | fo2 全空 — id 'fo2'、name '全空'、唯一成员 '无' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5213 | `user-groups.test.mjs:98` | test | emitUserGroups(groups, nodes) — 解构 outbounds/failover/placeholders/internalTags（未过滤内置出站） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5214 | `user-groups.test.mjs:100` | test | assert parent.outbounds/default — ['香港-01', FAILOVER_REJECT_TAG]，default '香港-01' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5215 | `user-groups.test.mjs:102` | test | assert lanes valid — [['single',['香港-01']],['empty',[]]] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5216 | `user-groups.test.mjs:104` | test | assert 全空组 outbounds/default — [FAILOVER_REJECT_TAG] 且 default 同为兜底拒绝 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5217 | `user-groups.test.mjs:106` | test | assert 兜底拒绝出站唯一 — tag === FAILOVER_REJECT_TAG 的出站只有 1 个 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5218 | `user-groups.test.mjs:107` | test | assert 兜底拒绝类型 — type 'block' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5219 | `user-groups.test.mjs:108` | test | assert internalTags 含兜底 — internalTags.includes(FAILOVER_REJECT_TAG) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5220 | `user-groups.test.mjs:109` | test | assert 故障转移不用占位 — placeholders 不含 '全空' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5221 | `user-groups.test.mjs:110` | test | assert 停用拒绝不进配置 — outbounds 不含 tag '拒绝' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5222 | `user-groups.test.mjs:113` | test | 故障转移:两个单节点页签引用同一节点父组去重;页签只引用节点 — test 用例：单节点重复 + 页签写组名视为无效 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5223 | `user-groups.test.mjs:114` | test | emitUser(...) — A/B 都引用 香港-01，C 引用组名 '所有-自动' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5224 | `user-groups.test.mjs:120` | test | assert parent.outbounds — ['香港-01','拒绝']（去重，C 无效被丢） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5225 | `user-groups.test.mjs:121` | test | assert lanes mode — ['single','single','empty'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5226 | `user-groups.test.mjs:124` | test | 故障转移:别的组可以把故障转移父组当成员,但拿不到内部子组 — test 用例：静态组成员 ['主备','__fo:fo1:B'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5227 | `user-groups.test.mjs:125` | test | groups — defaultGroups + failoverGroup + 手动组 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5228 | `user-groups.test.mjs:127` | test | assert 手动组成员 — 只剩 ['主备'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5229 | `user-groups.test.mjs:130` | test | 默认两个组:所有-自动（urltest）与 所有-手动（selector）,成员都是全部节点 — test 用例：defaultGroups 生成 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5230 | `user-groups.test.mjs:131` | test | emitUser(defaultGroups(), nodes) — 解构 outbounds/dropped | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5231 | `user-groups.test.mjs:132` | test | assert dropped — 长度 0 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5232 | `user-groups.test.mjs:133` | test | assert 组顺序与类型 — [['所有-自动','urltest'],['所有-手动','selector']] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5233 | `user-groups.test.mjs:137` | test | assert 自动组成员 — ['香港-01','香港-02','美国-01']（保持节点顺序） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5234 | `user-groups.test.mjs:138` | test | assert interval/tolerance — '300s' / 100 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5235 | `user-groups.test.mjs:141` | test | assert selector 无测速字段 — interval、tolerance 均为 undefined | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5236 | `user-groups.test.mjs:145` | test | allNodes 是动态的:节点变了,组的成员跟着变 — test 用例：节点列表变化即成员变化 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5237 | `user-groups.test.mjs:146` | test | before — 3 个节点时的自动组成员 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5238 | `user-groups.test.mjs:147` | test | after — 只有 '新节点' 时的自动组成员 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5239 | `user-groups.test.mjs:148` | test | assert before.length — 3 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5240 | `user-groups.test.mjs:149` | test | assert after — ['新节点'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5241 | `user-groups.test.mjs:153` | test | 成员为空的组挂 direct 占位:照样写进配置,但不能是空 outbounds — test 用例：空 selector 组 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5242 | `user-groups.test.mjs:154` | test | emitUser([{id:'g',name:'空组',type:'selector',members:[]}], nodes) — 解构 outbounds/dropped/placeholders | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5243 | `user-groups.test.mjs:157` | test | assert outbounds — [{ type:'selector', tag:'空组', outbounds:['直连'] }] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5244 | `user-groups.test.mjs:158` | test | assert dropped/placeholders — dropped []，placeholders ['空组'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5245 | `user-groups.test.mjs:162` | test | 悬空成员被剔除,但不连累整个组 — test 用例：成员含不存在的节点 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5246 | `user-groups.test.mjs:166` | test | assert outbounds[0].outbounds — ['香港-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5247 | `user-groups.test.mjs:169` | test | 静态组能选内置的直连 / 拒绝(#539) — test 用例：按改名后的名字认，停用的不认，旧名当悬空 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5248 | `user-groups.test.mjs:170` | function | groups(directEnabled, blockEnabled) — const：构造 DIRECT/拒绝 内置 + 节点选择 selector + 自动 urltest | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5249 | `user-groups.test.mjs:176` | function | pick — const (outbounds, tag) => 对应出站的 outbounds | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5250 | `user-groups.test.mjs:177` | test | emitUserGroups(groups(true,true), nodes) — 两者启用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5251 | `user-groups.test.mjs:178` | test | assert 节点选择/自动成员 — ['DIRECT','香港-01','拒绝'] / ['DIRECT','美国-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5252 | `user-groups.test.mjs:180` | test | emitUserGroups(groups(false,false), nodes) — 两者停用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5253 | `user-groups.test.mjs:181` | test | assert 停用后成员 — ['香港-01'] / ['美国-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5254 | `user-groups.test.mjs:184` | test | 旧名字（'直连'） — 改名后旧名按悬空引用剔除 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5255 | `user-groups.test.mjs:185` | test | assert G 成员 — ['香港-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5256 | `user-groups.test.mjs:188` | test | 自引用成员被剔除 — test 用例：members ['G','美国-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5257 | `user-groups.test.mjs:192` | test | assert 成员 — ['美国-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5258 | `user-groups.test.mjs:195` | test | 两个组互相引用 → 整对丢弃 — test 用例：A→B、B→A 成环 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5259 | `user-groups.test.mjs:196` | test | emitUser([...], nodes) — 两个 selector 互相引用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5260 | `user-groups.test.mjs:200` | test | assert outbounds 为空 — length 0 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5261 | `user-groups.test.mjs:201` | test | assert dropped — 两个 reason 'cycle' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5262 | `user-groups.test.mjs:204` | test | 组可以引用别的组（非环）,按依赖顺序都能生成 — test 用例：上层→下层→节点 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5263 | `user-groups.test.mjs:209` | test | assert 非环 — dropped 0，出站 tag 排序后 ['上层','下层'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5264 | `user-groups.test.mjs:213` | test | 重复成员去重（sing-box 自己不去重） — test 用例：members 两次 '香港-01' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5265 | `user-groups.test.mjs:217` | test | assert 去重 — ['香港-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5266 | `user-groups.test.mjs:220` | test | normalizeGroup:非法类型回落 selector,非法容差回落默认值 — test 用例：type 'fallback'、tolerance -5 / 'abc' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5267 | `user-groups.test.mjs:221` | test | g — normalizeGroup({ name:'X', type:'fallback', tolerance:-5 }) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5268 | `user-groups.test.mjs:222` | test | assert 非法类型 — type 'selector'，且无 tolerance 字段 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5269 | `user-groups.test.mjs:224` | test | u — normalizeGroup({ name:'Y', type:'urltest', tolerance:'abc' }) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5270 | `user-groups.test.mjs:225` | test | assert 默认值 — tolerance 100、interval '300s' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5271 | `user-groups.test.mjs:231` | function | nodesOf — const (...tags) => tags.map(tag => ({ tag })) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5272 | `user-groups.test.mjs:233` | test | 动态组按关键词从当前节点里挑成员 — test 用例：keywords ['香港'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5273 | `user-groups.test.mjs:238` | test | assert 成员 — ['破晓 / 香港-01','备用 / 香港-02'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5274 | `user-groups.test.mjs:241` | test | 动态组不带关键词 = 全部节点 — test 用例：keywords [] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5275 | `user-groups.test.mjs:246` | test | assert 成员 — ['A','B'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5276 | `user-groups.test.mjs:249` | test | 动态组只认节点,不会把同名命中的别的组吸进来 — test 用例：两个动态组互相不引用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5277 | `user-groups.test.mjs:251` | test | groups — 香港-自动（urltest）+ 香港-手动（selector），均 keywords ['香港'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5278 | `user-groups.test.mjs:257` | test | assert outbounds 成员 — [['香港-01'],['香港-01']] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5279 | `user-groups.test.mjs:260` | test | 关键词匹配与地区词典同一套规则:国旗 emoji 能被 hk 命中 — test 用例：keywords ['hk'] 命中 '🇭🇰香港 01' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5280 | `user-groups.test.mjs:265` | test | assert 成员 — ['🇭🇰香港 01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5281 | `user-groups.test.mjs:268` | test | 动态组一个都没命中也照样写进配置,挂 direct 占位 — test 用例：keywords ['火星'] 无命中 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5282 | `user-groups.test.mjs:271` | test | emitUser(...) — 组名 '火星'，节点仅 香港-01 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5283 | `user-groups.test.mjs:275` | test | assert outbounds — [{ type:'selector', tag:'火星', outbounds:['直连'] }]；dropped []、placeholders ['火星'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5284 | `user-groups.test.mjs:280` | test | 老记录的 allNodes:true 迁移成"不带关键词的动态组" — test 用例：allNodes true | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5285 | `user-groups.test.mjs:281` | test | normalizeGroup — { id:'x', name:'所有', type:'selector', allNodes:true } | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5286 | `user-groups.test.mjs:282` | test | assert mode/keywords — 'dynamic' 且 keywords [] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5287 | `user-groups.test.mjs:284` | test | assert 成员 — ['A','B'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5288 | `user-groups.test.mjs:288` | test | 没写 mode 的老记录默认是静态组 — test 用例：members ['A'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5289 | `user-groups.test.mjs:290` | test | assert mode — 'static' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5290 | `user-groups.test.mjs:292` | test | assert 成员 — ['A'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5291 | `user-groups.test.mjs:295` | test | 图标存国家代码并统一成大写;不写就是空 — test 用例：'hk' → 'HK'，缺省 '' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5292 | `user-groups.test.mjs:300` | test | 地球图标统一成小写,不能跟着国家代码转大写 — test 用例：globe/brand 前缀值统一小写 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5293 | `user-groups.test.mjs:302` | test | assert globe:asia — 小写原样保留 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5294 | `user-groups.test.mjs:303` | test | assert GLOBE:EARTH-ASIA — → 'globe:earth-asia' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5295 | `user-groups.test.mjs:305` | test | assert brand — brand:netflix 保留，BRAND:Netflix → brand:netflix | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5296 | `user-groups.test.mjs:309` | test | 图标不进 sing-box 出站:那边没有这个字段 — test 用例：带 icon 的组生成出站 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5297 | `user-groups.test.mjs:314` | test | assert 无 icon — 断言 'icon' in outbound 为 false | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5298 | `user-groups.test.mjs:317` | test | 默认列表:直连、拒绝两个内置出站在前,两个默认组自带地球图标 — test 用例：defaultGroups 名称与图标 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5299 | `user-groups.test.mjs:318` | test | assert 默认列表 — [['直连','misc:dart'],['所有-自动','globe:earth-asia'],['所有-手动','globe:earth-meridians'],['拒绝','misc:cross']] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5300 | `user-groups.test.mjs:326` | test | 内置出站永远在列表里（直连最前、拒绝最后） — test 用例：normalizeGroups 补齐与保序 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5301 | `user-groups.test.mjs:327` | test | fresh — 只给一个普通组 G | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5302 | `user-groups.test.mjs:328` | test | assert fresh 顺序 — ['direct','G','block'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5303 | `user-groups.test.mjs:329` | test | reordered — G + block + direct 显式顺序 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5304 | `user-groups.test.mjs:334` | test | assert 保留用户顺序 — ['G','block','direct'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5305 | `user-groups.test.mjs:337` | test | kind 只认固定 id:普通组冒充 direct 不生效 — test 用例：id 'x' 带 kind 'direct' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5306 | `user-groups.test.mjs:339` | test | assert kind — undefined | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5307 | `user-groups.test.mjs:342` | test | 内置出站按名字出 tag:改名之后内核里的出站就叫那个名 — test 用例：直连改名 '国内直出'、拒绝改名 '拦截' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5308 | `user-groups.test.mjs:343` | test | emitUserGroups([...], nodes) — 解构 outbounds/builtin | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5309 | `user-groups.test.mjs:348` | test | assert 前两个出站 — [{type:'direct',tag:'国内直出'},{type:'block',tag:'拦截'}] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5310 | `user-groups.test.mjs:349` | test | assert builtin.direct — '国内直出' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5311 | `user-groups.test.mjs:351` | test | assert 空组占位 — 空组 outbounds 为 ['国内直出']（跟随直连现名） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5312 | `user-groups.test.mjs:354` | test | 停用的组不进配置;停用的拒绝也不进;停用的直连仍然要在 — test 用例：builtin 与普通组分别停用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5313 | `user-groups.test.mjs:355` | test | emitUserGroups([...], nodes) — 直连/拒绝/A 停用，B 启用 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5314 | `user-groups.test.mjs:361` | test | assert 输出 tags — ['直连','B'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5315 | `user-groups.test.mjs:362` | test | assert builtin 启用位 — directEnabled false、blockEnabled false | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5316 | `user-groups.test.mjs:364` | test | assert builtinTags([]) — { direct:'直连', block:'拒绝', directEnabled:true, blockEnabled:true } | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5317 | `user-groups.test.mjs:367` | test | 内置出站的图标:用户存了什么就用什么,只有空的才补默认 — test 用例：misc:direct / misc:reject / brand:google / '' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5318 | `user-groups.test.mjs:369` | test | assert misc:direct 保留 — direct.icon === 'misc:direct' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5319 | `user-groups.test.mjs:371` | test | assert misc:reject 保留 — block 组 icon === 'misc:reject' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5320 | `user-groups.test.mjs:373` | test | assert brand:google 保留 — custom.icon === 'brand:google' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5321 | `user-groups.test.mjs:375` | test | assert 空图标补默认 — empty.icon === 'misc:dart' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5322 | `user-groups.test.mjs:378` | test | url-test 组的测速地址:组里填了用组的,没填用档案全局,都没有才默认 — test 用例：组 testUrl 与 options.testUrl 优先级 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5323 | `user-groups.test.mjs:379` | test | groups — A 带 testUrl 'http://a.test/204'，B 不带 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5324 | `user-groups.test.mjs:383` | test | withGlobal — emitUserGroups(..., { testUrl:'http://global.test/204' }) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5325 | `user-groups.test.mjs:384` | test | assert url 优先级 — ['http://a.test/204','http://global.test/204'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5326 | `user-groups.test.mjs:385` | test | noGlobal — 不传 options.testUrl | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5327 | `user-groups.test.mjs:386` | test | assert 默认地址 — 'http://www.gstatic.com/generate_204' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5328 | `user-groups.test.mjs:391` | test | 可接受状态码:组的优先、没写用全局;都没写不出现 expected_status — test 用例：urltest / selector / 故障转移的 expected_status 与运行映射 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5329 | `user-groups.test.mjs:392` | test | groups — A expectedStatus ' 204 , 200-299 '、B 无、C selector 带 '204'、fo1 '200-399'、fo2 无 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5330 | `user-groups.test.mjs:399` | test | plain — emitUserGroups(groups, nodes, {}) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5331 | `user-groups.test.mjs:400` | function | byTag — const (r, tag) => r.outbounds.find(...) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5332 | `user-groups.test.mjs:401` | test | assert A.expected_status — '204/200-299'（归一化） | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5333 | `user-groups.test.mjs:402` | test | assert B 无 expected_status — 组和全局都没写 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5334 | `user-groups.test.mjs:403` | test | assert C 无 expected_status — selector 不测速 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5335 | `user-groups.test.mjs:404` | test | assert 内部子组 expected_status — '__fo:fo1:B' → '200-399'；'__fo:fo2:B' 无 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5336 | `user-groups.test.mjs:406` | test | assert failover.settings.expectedStatus — fo1 '200-399'；fo2 无该字段 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5337 | `user-groups.test.mjs:409` | test | global — emitUserGroups(..., { expectedStatus:'200-399' }) | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5338 | `user-groups.test.mjs:410` | test | assert 组优先 — A 仍 '204/200-299'；B 得 '200-399'；内部子组与 settings 也带 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5339 | `user-groups.test.mjs:415` | test | assert 全局 '*' — 等同没写，B 无 expected_status | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5340 | `user-groups.test.mjs:417` | test | assert 非法写法 — normalizeGroup expectedStatus 'abc' → ''；'*' → '' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5341 | `user-groups.test.mjs:421` | test | 自动择优组带 idle_timeout — test 用例：默认 12h，组自定义 idleTimeout 优先 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5342 | `user-groups.test.mjs:422` | test | emitUserGroups — urltest 静态组，成员 A/B | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5343 | `user-groups.test.mjs:427` | test | assert 默认值 — type urltest、interval '300s'、tolerance 100、idle_timeout '12h' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5344 | `user-groups.test.mjs:432` | test | custom — 组 idleTimeout '2h' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5345 | `user-groups.test.mjs:436` | test | assert custom idle_timeout — '2h' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5346 | `user-groups.test.mjs:439` | test | 图标缩放:整数、限在 ±20,缺省 0 — test 用例：normalizeIconScale 与 normalizeGroup.iconScale | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5347 | `user-groups.test.mjs:440` | test | await import('./user-groups.mjs') — 动态导入 normalizeGroup / normalizeIconScale | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5348 | `user-groups.test.mjs:441` | test | assert iconScale 用例 — undefined→0、'2'→2、-1.6→-2、99→20、-99→-20、20→20、组内 -3→-3、缺省 0 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5349 | `user-groups.test.mjs:451` | test | interval 比 idle_timeout 长时 idle_timeout 抬到和 interval 一样 — test 用例：idleTimeoutFor 与出站字段 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5350 | `user-groups.test.mjs:452` | test | await import — 动态导入 emitUserGroups / idleTimeoutFor | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5351 | `user-groups.test.mjs:453` | test | assert idleTimeoutFor 用例 — ('12h','5m')→'12h'、('12h','1440m')→'1440m'、('12h','12h')→'12h'、('2h','3h')→'3h'、(undefined,'30m')→'12h' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5352 | `user-groups.test.mjs:458` | test | nodes — [{ tag:'A' }] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5353 | `user-groups.test.mjs:459` | test | emitUserGroups — urltest 组 interval '1440m' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5354 | `user-groups.test.mjs:461` | test | assert interval/idle_timeout — 均为 '1440m' | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5355 | `user-groups.test.mjs:465` | test | 动态组按关键词选成员时把识别出的地区名也算上 — test 用例：regionName '美国' 命中 US-01 | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5356 | `user-groups.test.mjs:466` | constant | ns — [{tag:'US-01',regionName:'美国'},{tag:'HK-01',regionName:'香港'},{tag:'Tokyo Node',regionName:''}] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5357 | `user-groups.test.mjs:467` | test | groups — '美国-自动' urltest dynamic keywords ['美国'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
+| 5358 | `user-groups.test.mjs:469` | test | assert 成员 — ['US-01'] | core/internal/groups/*_test.go | 组归一/成员/动态匹配/带宽/顺序用例 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |

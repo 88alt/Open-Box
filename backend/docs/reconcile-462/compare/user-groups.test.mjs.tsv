@@ -1,0 +1,199 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+user-groups.test.mjs	1	import	assert	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	2	import	test	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	3	import	BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	5	constant	nodes	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	8	function	userOnly	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	9	function	emitUser	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	10	test	emitUserGroups(groups, ns)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	14	test	组类型:内核只有 urltest / selector,failover 是应用层类型	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	15	test	assert GROUP_TYPES	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	18	function	failoverGroup	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	19	constant	fixture.id/name/type	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	20	constant	fixture.lanes	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	24	default	...over	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	27	test	故障转移:归一化后固定静态、members/keywords 清空、lanes 去重补 id、参数越界回默认	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	28	test	normalizeGroup({...})	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	29	test	over 参数	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	30	test	failover 参数	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	31	test	lanes 输入	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	37	test	assert type/mode	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	39	test	assert members/keywords 清空	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	41	test	assert lanes	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	46	test	assert interval/tolerance	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	48	test	assert failover	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	50	test	many	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	51	test	assert lanes ids	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	54	test	故障转移:单节点页签直接引用节点,多节点页签生成内部 urltest 子组...	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	55	test	emitUser([...defaultGroups(), failoverGroup()], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	56	test	parent	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	57	test	sub	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	58	test	assert sub 存在	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	59	test	assert sub.tag	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	60	test	assert sub.outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	61	test	assert sub.interval/tolerance	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	63	test	assert sub.idle_timeout	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	64	test	assert parent	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	68	test	assert 子组在父组之前	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	69	test	assert internalTags	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	70	test	assert internalTags 不在 publicTags	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	71	test	assert publicTags 含父组	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	72	test	assert failover 映射	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	75	test	assert lanes 映射	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	76	test	assert settings.intervalMs	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	77	test	assert settings.failureThreshold	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	80	test	故障转移·手动选择的页签(#188)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	81	test	g	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	83	test	emitUser([...defaultGroups(), g], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	85	test	assert sub	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	86	test	assert lanes mode	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	89	test	故障转移:失效节点不算有效成员;页签全空的组只剩兜底拒绝...	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	91	test	停用内置拒绝	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	92	test	failoverGroup 失效成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	96	test	fo2 全空	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	98	test	emitUserGroups(groups, nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	100	test	assert parent.outbounds/default	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	102	test	assert lanes valid	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	104	test	assert 全空组 outbounds/default	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	106	test	assert 兜底拒绝出站唯一	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	107	test	assert 兜底拒绝类型	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	108	test	assert internalTags 含兜底	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	109	test	assert 故障转移不用占位	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	110	test	assert 停用拒绝不进配置	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	113	test	故障转移:两个单节点页签引用同一节点父组去重;页签只引用节点	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	114	test	emitUser(...)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	120	test	assert parent.outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	121	test	assert lanes mode	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	124	test	故障转移:别的组可以把故障转移父组当成员,但拿不到内部子组	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	125	test	groups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	127	test	assert 手动组成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	130	test	默认两个组:所有-自动（urltest）与 所有-手动（selector）,成员都是全部节点	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	131	test	emitUser(defaultGroups(), nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	132	test	assert dropped	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	133	test	assert 组顺序与类型	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	137	test	assert 自动组成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	138	test	assert interval/tolerance	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	141	test	assert selector 无测速字段	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	145	test	allNodes 是动态的:节点变了,组的成员跟着变	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	146	test	before	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	147	test	after	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	148	test	assert before.length	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	149	test	assert after	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	153	test	成员为空的组挂 direct 占位:照样写进配置,但不能是空 outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	154	test	emitUser([{id:'g',name:'空组',type:'selector',members:[]}], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	157	test	assert outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	158	test	assert dropped/placeholders	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	162	test	悬空成员被剔除,但不连累整个组	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	166	test	assert outbounds[0].outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	169	test	静态组能选内置的直连 / 拒绝(#539)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	170	function	groups(directEnabled, blockEnabled)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	176	function	pick	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	177	test	emitUserGroups(groups(true,true), nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	178	test	assert 节点选择/自动成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	180	test	emitUserGroups(groups(false,false), nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	181	test	assert 停用后成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	184	test	旧名字（'直连'）	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	185	test	assert G 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	188	test	自引用成员被剔除	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	192	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	195	test	两个组互相引用 → 整对丢弃	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	196	test	emitUser([...], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	200	test	assert outbounds 为空	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	201	test	assert dropped	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	204	test	组可以引用别的组（非环）,按依赖顺序都能生成	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	209	test	assert 非环	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	213	test	重复成员去重（sing-box 自己不去重）	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	217	test	assert 去重	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	220	test	normalizeGroup:非法类型回落 selector,非法容差回落默认值	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	221	test	g	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	222	test	assert 非法类型	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	224	test	u	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	225	test	assert 默认值	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	231	function	nodesOf	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	233	test	动态组按关键词从当前节点里挑成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	238	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	241	test	动态组不带关键词 = 全部节点	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	246	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	249	test	动态组只认节点,不会把同名命中的别的组吸进来	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	251	test	groups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	257	test	assert outbounds 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	260	test	关键词匹配与地区词典同一套规则:国旗 emoji 能被 hk 命中	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	265	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	268	test	动态组一个都没命中也照样写进配置,挂 direct 占位	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	271	test	emitUser(...)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	275	test	assert outbounds	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	280	test	老记录的 allNodes:true 迁移成"不带关键词的动态组"	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	281	test	normalizeGroup	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	282	test	assert mode/keywords	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	284	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	288	test	没写 mode 的老记录默认是静态组	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	290	test	assert mode	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	292	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	295	test	图标存国家代码并统一成大写;不写就是空	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	300	test	地球图标统一成小写,不能跟着国家代码转大写	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	302	test	assert globe:asia	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	303	test	assert GLOBE:EARTH-ASIA	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	305	test	assert brand	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	309	test	图标不进 sing-box 出站:那边没有这个字段	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	314	test	assert 无 icon	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	317	test	默认列表:直连、拒绝两个内置出站在前,两个默认组自带地球图标	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	318	test	assert 默认列表	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	326	test	内置出站永远在列表里（直连最前、拒绝最后）	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	327	test	fresh	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	328	test	assert fresh 顺序	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	329	test	reordered	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	334	test	assert 保留用户顺序	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	337	test	kind 只认固定 id:普通组冒充 direct 不生效	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	339	test	assert kind	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	342	test	内置出站按名字出 tag:改名之后内核里的出站就叫那个名	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	343	test	emitUserGroups([...], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	348	test	assert 前两个出站	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	349	test	assert builtin.direct	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	351	test	assert 空组占位	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	354	test	停用的组不进配置;停用的拒绝也不进;停用的直连仍然要在	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	355	test	emitUserGroups([...], nodes)	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	361	test	assert 输出 tags	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	362	test	assert builtin 启用位	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	364	test	assert builtinTags([])	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	367	test	内置出站的图标:用户存了什么就用什么,只有空的才补默认	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	369	test	assert misc:direct 保留	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	371	test	assert misc:reject 保留	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	373	test	assert brand:google 保留	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	375	test	assert 空图标补默认	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	378	test	url-test 组的测速地址:组里填了用组的,没填用档案全局,都没有才默认	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	379	test	groups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	383	test	withGlobal	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	384	test	assert url 优先级	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	385	test	noGlobal	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	386	test	assert 默认地址	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	391	test	可接受状态码:组的优先、没写用全局;都没写不出现 expected_status	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	392	test	groups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	399	test	plain	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	400	function	byTag	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	401	test	assert A.expected_status	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	402	test	assert B 无 expected_status	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	403	test	assert C 无 expected_status	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	404	test	assert 内部子组 expected_status	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	406	test	assert failover.settings.expectedStatus	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	409	test	global	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	410	test	assert 组优先	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	415	test	assert 全局 '*'	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	417	test	assert 非法写法	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	421	test	自动择优组带 idle_timeout	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	422	test	emitUserGroups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	427	test	assert 默认值	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	432	test	custom	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	436	test	assert custom idle_timeout	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	439	test	图标缩放:整数、限在 ±20,缺省 0	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	440	test	await import('./user-groups.mjs')	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	441	test	assert iconScale 用例	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	451	test	interval 比 idle_timeout 长时 idle_timeout 抬到和 interval 一样	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	452	test	await import	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	453	test	assert idleTimeoutFor 用例	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	458	test	nodes	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	459	test	emitUserGroups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	461	test	assert interval/idle_timeout	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	465	test	动态组按关键词选成员时把识别出的地区名也算上	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	466	constant	ns	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	467	test	groups	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	
+user-groups.test.mjs	469	test	assert 成员	一致（Go 测试覆盖）	core/internal/groups/*_test.go	组归一/成员/动态匹配/带宽/顺序用例	测试通过	行为测试	

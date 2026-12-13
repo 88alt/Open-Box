@@ -5159,201 +5159,201 @@ user-groups.mjs	460	idle_timeout	core/internal/groups/emit.go；normalize_vector
 user-groups.mjs	462	selector 出站	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
 user-groups.mjs	469	publicTags	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
 user-groups.mjs	470	emitUserGroups 返回	core/internal/groups/emit.go；normalize_vectors_test.go	一致（Go 用户组实现）
-user-groups.test.mjs	1	assert		未定位
-user-groups.test.mjs	2	test		未定位
-user-groups.test.mjs	3	BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag		未定位
-user-groups.test.mjs	5	nodes	backend/internal/backup/backup.go:179	已定位
-user-groups.test.mjs	8	userOnly		未定位
-user-groups.test.mjs	9	emitUser		未定位
-user-groups.test.mjs	10	emitUserGroups(groups, ns)		未定位
-user-groups.test.mjs	14	组类型:内核只有 urltest / selector,failover 是应用层类型		未定位
-user-groups.test.mjs	15	assert GROUP_TYPES		未定位
-user-groups.test.mjs	18	failoverGroup		未定位
-user-groups.test.mjs	19	fixture.id/name/type		未定位
-user-groups.test.mjs	20	fixture.lanes		未定位
-user-groups.test.mjs	24	...over		未定位
-user-groups.test.mjs	27	故障转移:归一化后固定静态、members/keywords 清空、lanes 去重补 id、参数越界回默认		未定位
-user-groups.test.mjs	28	normalizeGroup({...})	backend/internal/clientapp/regions_check.go:139	已定位
-user-groups.test.mjs	29	over 参数		未定位
-user-groups.test.mjs	30	failover 参数		未定位
-user-groups.test.mjs	31	lanes 输入		未定位
-user-groups.test.mjs	37	assert type/mode		未定位
-user-groups.test.mjs	39	assert members/keywords 清空		未定位
-user-groups.test.mjs	41	assert lanes		未定位
-user-groups.test.mjs	46	assert interval/tolerance		未定位
-user-groups.test.mjs	48	assert failover		未定位
-user-groups.test.mjs	50	many		未定位
-user-groups.test.mjs	51	assert lanes ids		未定位
-user-groups.test.mjs	54	故障转移:单节点页签直接引用节点,多节点页签生成内部 urltest 子组...		未定位
-user-groups.test.mjs	55	emitUser([...defaultGroups(), failoverGroup()], nodes)		未定位
-user-groups.test.mjs	56	parent	backend/internal/diagnostics/redact.go:91	已定位
-user-groups.test.mjs	57	sub	backend/internal/mihomo/buildconfig.go:815	已定位
-user-groups.test.mjs	58	assert sub 存在		未定位
-user-groups.test.mjs	59	assert sub.tag		未定位
-user-groups.test.mjs	60	assert sub.outbounds		未定位
-user-groups.test.mjs	61	assert sub.interval/tolerance		未定位
-user-groups.test.mjs	63	assert sub.idle_timeout		未定位
-user-groups.test.mjs	64	assert parent		未定位
-user-groups.test.mjs	68	assert 子组在父组之前		未定位
-user-groups.test.mjs	69	assert internalTags		未定位
-user-groups.test.mjs	70	assert internalTags 不在 publicTags		未定位
-user-groups.test.mjs	71	assert publicTags 含父组		未定位
-user-groups.test.mjs	72	assert failover 映射		未定位
-user-groups.test.mjs	75	assert lanes 映射		未定位
-user-groups.test.mjs	76	assert settings.intervalMs		未定位
-user-groups.test.mjs	77	assert settings.failureThreshold		未定位
-user-groups.test.mjs	80	故障转移·手动选择的页签(#188)		未定位
-user-groups.test.mjs	81	g	backend/internal/mihomo/routeshape.go:271	已定位
-user-groups.test.mjs	83	emitUser([...defaultGroups(), g], nodes)		未定位
-user-groups.test.mjs	85	assert sub		未定位
-user-groups.test.mjs	86	assert lanes mode		未定位
-user-groups.test.mjs	89	故障转移:失效节点不算有效成员;页签全空的组只剩兜底拒绝...		未定位
-user-groups.test.mjs	91	停用内置拒绝		未定位
-user-groups.test.mjs	92	failoverGroup 失效成员		未定位
-user-groups.test.mjs	96	fo2 全空		未定位
-user-groups.test.mjs	98	emitUserGroups(groups, nodes)		未定位
-user-groups.test.mjs	100	assert parent.outbounds/default		未定位
-user-groups.test.mjs	102	assert lanes valid		未定位
-user-groups.test.mjs	104	assert 全空组 outbounds/default		未定位
-user-groups.test.mjs	106	assert 兜底拒绝出站唯一		未定位
-user-groups.test.mjs	107	assert 兜底拒绝类型		未定位
-user-groups.test.mjs	108	assert internalTags 含兜底		未定位
-user-groups.test.mjs	109	assert 故障转移不用占位		未定位
-user-groups.test.mjs	110	assert 停用拒绝不进配置		未定位
-user-groups.test.mjs	113	故障转移:两个单节点页签引用同一节点父组去重;页签只引用节点		未定位
-user-groups.test.mjs	114	emitUser(...)		未定位
-user-groups.test.mjs	120	assert parent.outbounds		未定位
-user-groups.test.mjs	121	assert lanes mode		未定位
-user-groups.test.mjs	124	故障转移:别的组可以把故障转移父组当成员,但拿不到内部子组		未定位
-user-groups.test.mjs	125	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	127	assert 手动组成员		未定位
-user-groups.test.mjs	130	默认两个组:所有-自动（urltest）与 所有-手动（selector）,成员都是全部节点		未定位
-user-groups.test.mjs	131	emitUser(defaultGroups(), nodes)		未定位
-user-groups.test.mjs	132	assert dropped		未定位
-user-groups.test.mjs	133	assert 组顺序与类型		未定位
-user-groups.test.mjs	137	assert 自动组成员		未定位
-user-groups.test.mjs	138	assert interval/tolerance		未定位
-user-groups.test.mjs	141	assert selector 无测速字段		未定位
-user-groups.test.mjs	145	allNodes 是动态的:节点变了,组的成员跟着变		未定位
-user-groups.test.mjs	146	before		未定位
-user-groups.test.mjs	147	after		未定位
-user-groups.test.mjs	148	assert before.length		未定位
-user-groups.test.mjs	149	assert after		未定位
-user-groups.test.mjs	153	成员为空的组挂 direct 占位:照样写进配置,但不能是空 outbounds		未定位
-user-groups.test.mjs	154	emitUser([{id:'g',name:'空组',type:'selector',members:[]}], nodes)		未定位
-user-groups.test.mjs	157	assert outbounds		未定位
-user-groups.test.mjs	158	assert dropped/placeholders		未定位
-user-groups.test.mjs	162	悬空成员被剔除,但不连累整个组		未定位
-user-groups.test.mjs	166	assert outbounds[0].outbounds		未定位
-user-groups.test.mjs	169	静态组能选内置的直连 / 拒绝(#539)		未定位
-user-groups.test.mjs	170	groups(directEnabled, blockEnabled)	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	176	pick	backend/internal/backup/backup.go:198	已定位
-user-groups.test.mjs	177	emitUserGroups(groups(true,true), nodes)		未定位
-user-groups.test.mjs	178	assert 节点选择/自动成员		未定位
-user-groups.test.mjs	180	emitUserGroups(groups(false,false), nodes)		未定位
-user-groups.test.mjs	181	assert 停用后成员		未定位
-user-groups.test.mjs	184	旧名字（'直连'）		未定位
-user-groups.test.mjs	185	assert G 成员		未定位
-user-groups.test.mjs	188	自引用成员被剔除		未定位
-user-groups.test.mjs	192	assert 成员		未定位
-user-groups.test.mjs	195	两个组互相引用 → 整对丢弃		未定位
-user-groups.test.mjs	196	emitUser([...], nodes)		未定位
-user-groups.test.mjs	200	assert outbounds 为空		未定位
-user-groups.test.mjs	201	assert dropped		未定位
-user-groups.test.mjs	204	组可以引用别的组（非环）,按依赖顺序都能生成		未定位
-user-groups.test.mjs	209	assert 非环		未定位
-user-groups.test.mjs	213	重复成员去重（sing-box 自己不去重）		未定位
-user-groups.test.mjs	217	assert 去重		未定位
-user-groups.test.mjs	220	normalizeGroup:非法类型回落 selector,非法容差回落默认值	backend/internal/clientapp/regions_check.go:139	已定位
-user-groups.test.mjs	221	g	backend/internal/mihomo/routeshape.go:271	已定位
-user-groups.test.mjs	222	assert 非法类型		未定位
-user-groups.test.mjs	224	u	backend/internal/bandwidth/measure.go:46	已定位
-user-groups.test.mjs	225	assert 默认值		未定位
-user-groups.test.mjs	231	nodesOf		未定位
-user-groups.test.mjs	233	动态组按关键词从当前节点里挑成员		未定位
-user-groups.test.mjs	238	assert 成员		未定位
-user-groups.test.mjs	241	动态组不带关键词 = 全部节点		未定位
-user-groups.test.mjs	246	assert 成员		未定位
-user-groups.test.mjs	249	动态组只认节点,不会把同名命中的别的组吸进来		未定位
-user-groups.test.mjs	251	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	257	assert outbounds 成员		未定位
-user-groups.test.mjs	260	关键词匹配与地区词典同一套规则:国旗 emoji 能被 hk 命中		未定位
-user-groups.test.mjs	265	assert 成员		未定位
-user-groups.test.mjs	268	动态组一个都没命中也照样写进配置,挂 direct 占位		未定位
-user-groups.test.mjs	271	emitUser(...)		未定位
-user-groups.test.mjs	275	assert outbounds		未定位
-user-groups.test.mjs	280	老记录的 allNodes:true 迁移成"不带关键词的动态组"		未定位
-user-groups.test.mjs	281	normalizeGroup	backend/internal/clientapp/regions_check.go:139	已定位
-user-groups.test.mjs	282	assert mode/keywords		未定位
-user-groups.test.mjs	284	assert 成员		未定位
-user-groups.test.mjs	288	没写 mode 的老记录默认是静态组		未定位
-user-groups.test.mjs	290	assert mode		未定位
-user-groups.test.mjs	292	assert 成员		未定位
-user-groups.test.mjs	295	图标存国家代码并统一成大写;不写就是空		未定位
-user-groups.test.mjs	300	地球图标统一成小写,不能跟着国家代码转大写		未定位
-user-groups.test.mjs	302	assert globe:asia		未定位
-user-groups.test.mjs	303	assert GLOBE:EARTH-ASIA		未定位
-user-groups.test.mjs	305	assert brand		未定位
-user-groups.test.mjs	309	图标不进 sing-box 出站:那边没有这个字段		未定位
-user-groups.test.mjs	314	assert 无 icon		未定位
-user-groups.test.mjs	317	默认列表:直连、拒绝两个内置出站在前,两个默认组自带地球图标		未定位
-user-groups.test.mjs	318	assert 默认列表		未定位
-user-groups.test.mjs	326	内置出站永远在列表里（直连最前、拒绝最后）		未定位
-user-groups.test.mjs	327	fresh	backend/internal/failover/assess.go:136	已定位
-user-groups.test.mjs	328	assert fresh 顺序		未定位
-user-groups.test.mjs	329	reordered	backend/internal/mihomo/compile.go:188	已定位
-user-groups.test.mjs	334	assert 保留用户顺序		未定位
-user-groups.test.mjs	337	kind 只认固定 id:普通组冒充 direct 不生效	backend/internal/contentfilter/parse.go:54	已定位
-user-groups.test.mjs	339	assert kind		未定位
-user-groups.test.mjs	342	内置出站按名字出 tag:改名之后内核里的出站就叫那个名		未定位
-user-groups.test.mjs	343	emitUserGroups([...], nodes)		未定位
-user-groups.test.mjs	348	assert 前两个出站		未定位
-user-groups.test.mjs	349	assert builtin.direct		未定位
-user-groups.test.mjs	351	assert 空组占位		未定位
-user-groups.test.mjs	354	停用的组不进配置;停用的拒绝也不进;停用的直连仍然要在		未定位
-user-groups.test.mjs	355	emitUserGroups([...], nodes)		未定位
-user-groups.test.mjs	361	assert 输出 tags		未定位
-user-groups.test.mjs	362	assert builtin 启用位		未定位
-user-groups.test.mjs	364	assert builtinTags([])		未定位
-user-groups.test.mjs	367	内置出站的图标:用户存了什么就用什么,只有空的才补默认		未定位
-user-groups.test.mjs	369	assert misc:direct 保留		未定位
-user-groups.test.mjs	371	assert misc:reject 保留		未定位
-user-groups.test.mjs	373	assert brand:google 保留		未定位
-user-groups.test.mjs	375	assert 空图标补默认		未定位
-user-groups.test.mjs	378	url-test 组的测速地址:组里填了用组的,没填用档案全局,都没有才默认	backend/internal/bandwidth/worker.go:27	已定位
-user-groups.test.mjs	379	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	383	withGlobal		未定位
-user-groups.test.mjs	384	assert url 优先级		未定位
-user-groups.test.mjs	385	noGlobal		未定位
-user-groups.test.mjs	386	assert 默认地址		未定位
-user-groups.test.mjs	391	可接受状态码:组的优先、没写用全局;都没写不出现 expected_status		未定位
-user-groups.test.mjs	392	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	399	plain	backend/internal/sub/miniyaml.go:530	已定位
-user-groups.test.mjs	400	byTag	backend/internal/update/check.go:253	已定位
-user-groups.test.mjs	401	assert A.expected_status		未定位
-user-groups.test.mjs	402	assert B 无 expected_status		未定位
-user-groups.test.mjs	403	assert C 无 expected_status		未定位
-user-groups.test.mjs	404	assert 内部子组 expected_status		未定位
-user-groups.test.mjs	406	assert failover.settings.expectedStatus		未定位
-user-groups.test.mjs	409	global		未定位
-user-groups.test.mjs	410	assert 组优先		未定位
-user-groups.test.mjs	415	assert 全局 '*'		未定位
-user-groups.test.mjs	417	assert 非法写法		未定位
-user-groups.test.mjs	421	自动择优组带 idle_timeout		未定位
-user-groups.test.mjs	422	emitUserGroups		未定位
-user-groups.test.mjs	427	assert 默认值		未定位
-user-groups.test.mjs	432	custom	backend/internal/clientbuild/build.go:273	已定位
-user-groups.test.mjs	436	assert custom idle_timeout		未定位
-user-groups.test.mjs	439	图标缩放:整数、限在 ±20,缺省 0		未定位
-user-groups.test.mjs	440	await import('./user-groups.mjs')		未定位
-user-groups.test.mjs	441	assert iconScale 用例		未定位
-user-groups.test.mjs	451	interval 比 idle_timeout 长时 idle_timeout 抬到和 interval 一样	backend/internal/dnsqlog/tail.go:36	已定位
-user-groups.test.mjs	452	await import		未定位
-user-groups.test.mjs	453	assert idleTimeoutFor 用例		未定位
-user-groups.test.mjs	458	nodes	backend/internal/backup/backup.go:179	已定位
-user-groups.test.mjs	459	emitUserGroups		未定位
-user-groups.test.mjs	461	assert interval/idle_timeout		未定位
-user-groups.test.mjs	465	动态组按关键词选成员时把识别出的地区名也算上		未定位
-user-groups.test.mjs	466	ns	backend/internal/subs/restore.go:214	已定位
-user-groups.test.mjs	467	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-user-groups.test.mjs	469	assert 成员		未定位
+user-groups.test.mjs	1	assert	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	2	test	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	3	BUILTIN_IDS, builtinTags, emitUserGroups, defaultGroups, normalizeGroup, normalizeGroups, GROUP_TYPES, FAILOVER_REJECT_TAG, isInternalTag	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	5	nodes	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	8	userOnly	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	9	emitUser	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	10	emitUserGroups(groups, ns)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	14	组类型:内核只有 urltest / selector,failover 是应用层类型	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	15	assert GROUP_TYPES	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	18	failoverGroup	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	19	fixture.id/name/type	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	20	fixture.lanes	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	24	...over	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	27	故障转移:归一化后固定静态、members/keywords 清空、lanes 去重补 id、参数越界回默认	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	28	normalizeGroup({...})	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	29	over 参数	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	30	failover 参数	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	31	lanes 输入	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	37	assert type/mode	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	39	assert members/keywords 清空	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	41	assert lanes	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	46	assert interval/tolerance	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	48	assert failover	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	50	many	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	51	assert lanes ids	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	54	故障转移:单节点页签直接引用节点,多节点页签生成内部 urltest 子组...	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	55	emitUser([...defaultGroups(), failoverGroup()], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	56	parent	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	57	sub	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	58	assert sub 存在	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	59	assert sub.tag	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	60	assert sub.outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	61	assert sub.interval/tolerance	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	63	assert sub.idle_timeout	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	64	assert parent	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	68	assert 子组在父组之前	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	69	assert internalTags	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	70	assert internalTags 不在 publicTags	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	71	assert publicTags 含父组	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	72	assert failover 映射	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	75	assert lanes 映射	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	76	assert settings.intervalMs	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	77	assert settings.failureThreshold	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	80	故障转移·手动选择的页签(#188)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	81	g	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	83	emitUser([...defaultGroups(), g], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	85	assert sub	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	86	assert lanes mode	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	89	故障转移:失效节点不算有效成员;页签全空的组只剩兜底拒绝...	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	91	停用内置拒绝	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	92	failoverGroup 失效成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	96	fo2 全空	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	98	emitUserGroups(groups, nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	100	assert parent.outbounds/default	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	102	assert lanes valid	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	104	assert 全空组 outbounds/default	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	106	assert 兜底拒绝出站唯一	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	107	assert 兜底拒绝类型	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	108	assert internalTags 含兜底	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	109	assert 故障转移不用占位	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	110	assert 停用拒绝不进配置	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	113	故障转移:两个单节点页签引用同一节点父组去重;页签只引用节点	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	114	emitUser(...)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	120	assert parent.outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	121	assert lanes mode	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	124	故障转移:别的组可以把故障转移父组当成员,但拿不到内部子组	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	125	groups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	127	assert 手动组成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	130	默认两个组:所有-自动（urltest）与 所有-手动（selector）,成员都是全部节点	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	131	emitUser(defaultGroups(), nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	132	assert dropped	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	133	assert 组顺序与类型	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	137	assert 自动组成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	138	assert interval/tolerance	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	141	assert selector 无测速字段	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	145	allNodes 是动态的:节点变了,组的成员跟着变	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	146	before	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	147	after	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	148	assert before.length	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	149	assert after	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	153	成员为空的组挂 direct 占位:照样写进配置,但不能是空 outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	154	emitUser([{id:'g',name:'空组',type:'selector',members:[]}], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	157	assert outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	158	assert dropped/placeholders	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	162	悬空成员被剔除,但不连累整个组	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	166	assert outbounds[0].outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	169	静态组能选内置的直连 / 拒绝(#539)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	170	groups(directEnabled, blockEnabled)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	176	pick	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	177	emitUserGroups(groups(true,true), nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	178	assert 节点选择/自动成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	180	emitUserGroups(groups(false,false), nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	181	assert 停用后成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	184	旧名字（'直连'）	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	185	assert G 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	188	自引用成员被剔除	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	192	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	195	两个组互相引用 → 整对丢弃	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	196	emitUser([...], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	200	assert outbounds 为空	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	201	assert dropped	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	204	组可以引用别的组（非环）,按依赖顺序都能生成	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	209	assert 非环	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	213	重复成员去重（sing-box 自己不去重）	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	217	assert 去重	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	220	normalizeGroup:非法类型回落 selector,非法容差回落默认值	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	221	g	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	222	assert 非法类型	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	224	u	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	225	assert 默认值	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	231	nodesOf	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	233	动态组按关键词从当前节点里挑成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	238	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	241	动态组不带关键词 = 全部节点	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	246	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	249	动态组只认节点,不会把同名命中的别的组吸进来	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	251	groups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	257	assert outbounds 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	260	关键词匹配与地区词典同一套规则:国旗 emoji 能被 hk 命中	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	265	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	268	动态组一个都没命中也照样写进配置,挂 direct 占位	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	271	emitUser(...)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	275	assert outbounds	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	280	老记录的 allNodes:true 迁移成"不带关键词的动态组"	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	281	normalizeGroup	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	282	assert mode/keywords	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	284	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	288	没写 mode 的老记录默认是静态组	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	290	assert mode	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	292	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	295	图标存国家代码并统一成大写;不写就是空	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	300	地球图标统一成小写,不能跟着国家代码转大写	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	302	assert globe:asia	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	303	assert GLOBE:EARTH-ASIA	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	305	assert brand	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	309	图标不进 sing-box 出站:那边没有这个字段	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	314	assert 无 icon	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	317	默认列表:直连、拒绝两个内置出站在前,两个默认组自带地球图标	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	318	assert 默认列表	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	326	内置出站永远在列表里（直连最前、拒绝最后）	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	327	fresh	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	328	assert fresh 顺序	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	329	reordered	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	334	assert 保留用户顺序	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	337	kind 只认固定 id:普通组冒充 direct 不生效	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	339	assert kind	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	342	内置出站按名字出 tag:改名之后内核里的出站就叫那个名	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	343	emitUserGroups([...], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	348	assert 前两个出站	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	349	assert builtin.direct	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	351	assert 空组占位	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	354	停用的组不进配置;停用的拒绝也不进;停用的直连仍然要在	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	355	emitUserGroups([...], nodes)	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	361	assert 输出 tags	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	362	assert builtin 启用位	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	364	assert builtinTags([])	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	367	内置出站的图标:用户存了什么就用什么,只有空的才补默认	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	369	assert misc:direct 保留	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	371	assert misc:reject 保留	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	373	assert brand:google 保留	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	375	assert 空图标补默认	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	378	url-test 组的测速地址:组里填了用组的,没填用档案全局,都没有才默认	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	379	groups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	383	withGlobal	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	384	assert url 优先级	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	385	noGlobal	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	386	assert 默认地址	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	391	可接受状态码:组的优先、没写用全局;都没写不出现 expected_status	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	392	groups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	399	plain	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	400	byTag	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	401	assert A.expected_status	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	402	assert B 无 expected_status	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	403	assert C 无 expected_status	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	404	assert 内部子组 expected_status	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	406	assert failover.settings.expectedStatus	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	409	global	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	410	assert 组优先	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	415	assert 全局 '*'	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	417	assert 非法写法	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	421	自动择优组带 idle_timeout	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	422	emitUserGroups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	427	assert 默认值	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	432	custom	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	436	assert custom idle_timeout	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	439	图标缩放:整数、限在 ±20,缺省 0	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	440	await import('./user-groups.mjs')	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	441	assert iconScale 用例	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	451	interval 比 idle_timeout 长时 idle_timeout 抬到和 interval 一样	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	452	await import	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	453	assert idleTimeoutFor 用例	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	458	nodes	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	459	emitUserGroups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	461	assert interval/idle_timeout	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	465	动态组按关键词选成员时把识别出的地区名也算上	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	466	ns	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	467	groups	core/internal/groups/*_test.go	一致（Go 测试覆盖）
+user-groups.test.mjs	469	assert 成员	core/internal/groups/*_test.go	一致（Go 测试覆盖）
