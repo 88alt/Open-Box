@@ -1309,75 +1309,75 @@ rule-list.mjs	138	parseRuleSource 返回	backend/internal/clientbuild/build.go:2
 rule-list.mjs	143	ruleListToSource	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
 rule-list.mjs	145	字段循环	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
 rule-list.mjs	146	ruleListToSource 返回	backend/internal/clientbuild/build.go:249；core/internal/geodata	一致（Go 部署侧）
-rule-owner.mjs	1	customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec	backend/internal/penetration/entrymode.go:187	已定位
-rule-owner.mjs	2	isNodeDirectTag		未定位
-rule-owner.mjs	3	stripShareGuardText,withoutShareGuard		未定位
-rule-owner.mjs	9	CUSTOM_CONDITION_KEY		未定位
-rule-owner.mjs	12	has	backend/internal/contentfilter/rules.go:154	已定位
-rule-owner.mjs	13	list	backend/internal/clientapp/devices.go:189	已定位
-rule-owner.mjs	16	isCustomRule		未定位
-rule-owner.mjs	17	isCustomRule 提前返回		未定位
-rule-owner.mjs	18	custom.rules.some	backend/internal/clientbuild/build.go:273	已定位
-rule-owner.mjs	19	出口比对		未定位
-rule-owner.mjs	22	规则集行		未定位
-rule-owner.mjs	24	端口行		未定位
-rule-owner.mjs	26	same	backend/internal/dnsdecide/decide.go:275	已定位
-rule-owner.mjs	29	普通字段行		未定位
-rule-owner.mjs	34	policyNames		未定位
-rule-owner.mjs	38	ruleOwner		未定位
-rule-owner.mjs	39	ruleOwner 非对象		未定位
-rule-owner.mjs	41	出口是站点集名		未定位
-rule-owner.mjs	42	前置自定义分流		未定位
-rule-owner.mjs	43	ip_is_private		未定位
-rule-owner.mjs	44	NTP 直连		未定位
-rule-owner.mjs	45	source_ip_cidr / source_mac_address		未定位
-rule-owner.mjs	47	内核自用规则		未定位
-rule-owner.mjs	48	直连域名 / IP 规则		未定位
-rule-owner.mjs	50	直连规则集		未定位
-rule-owner.mjs	51	ruleOwner		未定位
-rule-owner.mjs	58	parseKernelRuleText		未定位
-rule-owner.mjs	60	arrow		未定位
-rule-owner.mjs	61	cond	backend/internal/mihomo/routeshape.go:241	已定位
-rule-owner.mjs	63	items	backend/internal/entrybypass/resolve.go:147	已定位
-rule-owner.mjs	66	flush	backend/internal/api/dns/dns.go:95	已定位
-rule-owner.mjs	67	flush 空缓冲	backend/internal/api/dns/dns.go:95	已定位
-rule-owner.mjs	69	flush 无 '='	backend/internal/api/dns/dns.go:95	已定位
-rule-owner.mjs	74	方括号值		未定位
-rule-owner.mjs	78	单值		未定位
-rule-owner.mjs	84	按字符扫描		未定位
-rule-owner.mjs	85	'}['		未定位
-rule-owner.mjs	86	']'		未定位
-rule-owner.mjs	87	depth 0 空格		未定位
-rule-owner.mjs	91	route(...)	backend/internal/clientbuild/clientbuild.go:182	已定位
-rule-owner.mjs	92	parseKernelRuleText 返回		未定位
-rule-owner.mjs	96	ITEM_KEYS		未定位
-rule-owner.mjs	98	ruleItems		未定位
-rule-owner.mjs	100	ITEM_KEYS 循环		未定位
-rule-owner.mjs	101	字段不存在		未定位
-rule-owner.mjs	102	布尔型私网字段		未定位
-rule-owner.mjs	106	items.set	backend/internal/entrybypass/resolve.go:147	已定位
-rule-owner.mjs	111	itemsMatch		未定位
-rule-owner.mjs	112	size 不等	backend/internal/dnsfilter/preview.go:71	已定位
-rule-owner.mjs	113	逐 key 比对		未定位
-rule-owner.mjs	116	值包含		未定位
-rule-owner.mjs	118	数量比对		未定位
-rule-owner.mjs	125	findKernelRule		未定位
-rule-owner.mjs	126	parsed	backend/internal/mihomo/dnsconfig.go:482	已定位
-rule-owner.mjs	127	无解析项		未定位
-rule-owner.mjs	128	routeRules 循环		未定位
-rule-owner.mjs	129	rule	backend/internal/geodata/geodata.go:243	已定位
-rule-owner.mjs	131	出口不一致		未定位
-rule-owner.mjs	132	action 不一致	backend/cmd/openbox-backend/componentupdate.go:89	已定位
-rule-owner.mjs	133	itemsMatch 命中		未定位
-rule-owner.mjs	135	findKernelRule 未命中		未定位
-rule-owner.mjs	140	connectionOwner		未定位
-rule-owner.mjs	141	conf		未定位
-rule-owner.mjs	142	root	backend/cmd/openbox-backend/main.go:569	已定位
-rule-owner.mjs	143	根是站点集		未定位
-rule-owner.mjs	144	found	backend/internal/dnsfilter/service.go:208	已定位
-rule-owner.mjs	145	未找到规则		未定位
-rule-owner.mjs	146	owner		未定位
-rule-owner.mjs	147	connectionOwner 返回		未定位
+rule-owner.mjs	1	customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec	Go 包导入	一致（Go 移植）
+rule-owner.mjs	2	isNodeDirectTag	Go 包导入	一致（Go 移植）
+rule-owner.mjs	3	stripShareGuardText,withoutShareGuard	Go 包导入	一致（Go 移植）
+rule-owner.mjs	9	CUSTOM_CONDITION_KEY	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	12	has	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	13	list	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	16	isCustomRule	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	17	isCustomRule 提前返回	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	18	custom.rules.some	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	19	出口比对	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	一致（等效实现）
+rule-owner.mjs	22	规则集行	backend/internal/penetration/penetration.go:396	一致
+rule-owner.mjs	24	端口行	backend/internal/penetration/penetration.go:396	一致
+rule-owner.mjs	26	same	backend/internal/penetration/penetration.go:396	一致
+rule-owner.mjs	29	普通字段行	backend/internal/penetration/penetration.go:396	一致
+rule-owner.mjs	34	policyNames	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	38	ruleOwner	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	39	ruleOwner 非对象	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	41	出口是站点集名	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	42	前置自定义分流	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	43	ip_is_private	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	44	NTP 直连	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	45	source_ip_cidr / source_mac_address	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	47	内核自用规则	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	48	直连域名 / IP 规则	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	50	直连规则集	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	51	ruleOwner	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	一致
+rule-owner.mjs	58	parseKernelRuleText	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	60	arrow	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	61	cond	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	63	items	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	66	flush	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	67	flush 空缓冲	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	69	flush 无 '='	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	74	方括号值	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	78	单值	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	84	按字符扫描	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	85	'}['	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	86	']'	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	87	depth 0 空格	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	91	route(...)	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	92	parseKernelRuleText 返回	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	一致（Go 结构体路径）
+rule-owner.mjs	96	ITEM_KEYS	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	98	ruleItems	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	100	ITEM_KEYS 循环	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	101	字段不存在	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	102	布尔型私网字段	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	106	items.set	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	111	itemsMatch	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	112	size 不等	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	113	逐 key 比对	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	116	值包含	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	118	数量比对	backend/internal/routetest/connview.go:93；mihomo_rule.go	一致（Go 结构体路径）
+rule-owner.mjs	125	findKernelRule	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	126	parsed	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	127	无解析项	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	128	routeRules 循环	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	129	rule	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	131	出口不一致	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	132	action 不一致	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	133	itemsMatch 命中	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	135	findKernelRule 未命中	backend/internal/routetest/owner.go:30；connview.go:93	一致（Go 结构体路径）
+rule-owner.mjs	140	connectionOwner	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	141	conf	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	142	root	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	143	根是站点集	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	144	found	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	145	未找到规则	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	146	owner	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
+rule-owner.mjs	147	connectionOwner 返回	backend/internal/routetest/owner.go:30	一致（Go 结构体路径）
 ruleset-tags.mjs	3	SAFE_TAG		未定位
 ruleset-tags.mjs	4	isSafeRulesetTag		未定位
 ruleset-tags.mjs	5	rulesetKind		未定位

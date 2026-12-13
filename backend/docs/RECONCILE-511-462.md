@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1312,75 +1312,75 @@
 | 1308 | `rule-list.mjs:143` | export | ruleListToSource — 导出函数:五类条件 → sing-box 规则集源格式 { version:3, rules } | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
 | 1309 | `rule-list.mjs:145` | branch | 字段循环 — 非空字段才写进 rule | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
 | 1310 | `rule-list.mjs:146` | default | ruleListToSource 返回 — 有字段才生成一条 headless rule | backend/internal/clientbuild/build.go:249；core/internal/geodata | 源格式双向转换 | 一致（Go 部署侧） | rulelist/clientbuild/core 对照 + 测试 | 行为测试 |  |
-| 1311 | `rule-owner.mjs:1` | import | customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec — 从 ./routing-model.mjs 导入分流模型函数 |  |  | 未核对 |  |  |  |
-| 1312 | `rule-owner.mjs:2` | import | isNodeDirectTag — 从 ./direct-hosts.mjs 导入节点站点直连规则集 tag 判断 |  |  | 未核对 |  |  |  |
-| 1313 | `rule-owner.mjs:3` | import | stripShareGuardText,withoutShareGuard — 从 ./client-routes.mjs 导入共享网络前提的剥离 / 去除 |  |  | 未核对 |  |  |  |
-| 1314 | `rule-owner.mjs:9` | constant | CUSTOM_CONDITION_KEY — 自定义行类型 → 规则字段映射(domain/domain_suffix/domain_keyword/ip_cidr) |  |  | 未核对 |  |  |  |
-| 1315 | `rule-owner.mjs:12` | function | has — 规则是否有某字段(hasOwnProperty) |  |  | 未核对 |  |  |  |
-| 1316 | `rule-owner.mjs:13` | function | list — 值统一成数组(undefined/null → []) |  |  | 未核对 |  |  |  |
-| 1317 | `rule-owner.mjs:16` | export | isCustomRule — 导出函数:按内容判断该规则是否来自前置自定义分流的某一行 |  |  | 未核对 |  |  |  |
-| 1318 | `rule-owner.mjs:17` | default | isCustomRule 提前返回 — 无规则或前置分流未启用 → false |  |  | 未核对 |  |  |  |
-| 1319 | `rule-owner.mjs:18` | branch | custom.rules.some — 逐行比对出口与条件 |  |  | 未核对 |  |  |  |
-| 1320 | `rule-owner.mjs:19` | branch | 出口比对 — 规则出口与该行换算后的 tag 不一致 → false |  |  | 未核对 |  |  |  |
-| 1321 | `rule-owner.mjs:22` | branch | 规则集行 — rule_set 含 tag 或 '<tag>-ip' 即算这一行 |  |  | 未核对 |  |  |  |
-| 1322 | `rule-owner.mjs:24` | branch | 端口行 — 拆出 port / port_range 比对 |  |  | 未核对 |  |  |  |
-| 1323 | `rule-owner.mjs:26` | function | same — JSON 比较两个可能为空的数组 |  |  | 未核对 |  |  |  |
-| 1324 | `rule-owner.mjs:29` | branch | 普通字段行 — 按类型映射字段,要求只有一个且值相等 |  |  | 未核对 |  |  |  |
-| 1325 | `rule-owner.mjs:34` | function | policyNames — 启用站点集 + 兜底的名字集合 |  |  | 未核对 |  |  |  |
-| 1326 | `rule-owner.mjs:38` | export | ruleOwner — 导出函数:一条路由规则归谁(policy / custom / builtin 的 private/ntp/clients/kernel/nodes/other) |  |  | 未核对 |  |  |  |
-| 1327 | `rule-owner.mjs:39` | default | ruleOwner 非对象 — 返回 null |  |  | 未核对 |  |  |  |
-| 1328 | `rule-owner.mjs:41` | branch | 出口是站点集名 — 返回 { kind:'policy', name } |  |  | 未核对 |  |  |  |
-| 1329 | `rule-owner.mjs:42` | branch | 前置自定义分流 — 返回 { kind:'custom', name } |  |  | 未核对 |  |  |  |
-| 1330 | `rule-owner.mjs:43` | branch | ip_is_private — 内置 private(私网直连) |  |  | 未核对 |  |  |  |
-| 1331 | `rule-owner.mjs:44` | branch | NTP 直连 — 出口是内置直连且 isNtpDirectRule → builtin ntp |  |  | 未核对 |  |  |  |
-| 1332 | `rule-owner.mjs:45` | branch | source_ip_cidr / source_mac_address — 终端分流规则 → builtin clients |  |  | 未核对 |  |  |  |
-| 1333 | `rule-owner.mjs:47` | branch | 内核自用规则 — 有 action 或 override_address / override_port / inbound → builtin kernel |  |  | 未核对 |  |  |  |
-| 1334 | `rule-owner.mjs:48` | branch | 直连域名 / IP 规则 — 出口直连且带 domain / domain_suffix / ip_cidr → builtin nodes |  |  | 未核对 |  |  |  |
-| 1335 | `rule-owner.mjs:50` | branch | 直连规则集 — 出口直连且引用节点直连规则集 → builtin nodes |  |  | 未核对 |  |  |  |
-| 1336 | `rule-owner.mjs:51` | default | ruleOwner — 其余 → builtin other |  |  | 未核对 |  |  |  |
-| 1337 | `rule-owner.mjs:58` | export | parseKernelRuleText — 导出函数:解析内核 rule.String() + ' => ' + action 文本 |  |  | 未核对 |  |  |  |
-| 1338 | `rule-owner.mjs:60` | branch | arrow — 找 ' => ' 分隔符 |  |  | 未核对 |  |  |  |
-| 1339 | `rule-owner.mjs:61` | branch | cond — 分隔符前是条件串 |  |  | 未核对 |  |  |  |
-| 1340 | `rule-owner.mjs:63` | constant | items — key → { values, truncated } 的 Map |  |  | 未核对 |  |  |  |
-| 1341 | `rule-owner.mjs:66` | function | flush — 把当前缓冲解析成一个 key=value 项 |  |  | 未核对 |  |  |  |
-| 1342 | `rule-owner.mjs:67` | branch | flush 空缓冲 — 空缓冲直接返回 |  |  | 未核对 |  |  |  |
-| 1343 | `rule-owner.mjs:69` | branch | flush 无 '=' — 无等号项忽略 |  |  | 未核对 |  |  |  |
-| 1344 | `rule-owner.mjs:74` | branch | 方括号值 — [a b c] 拆成数组;以 ... 结尾记为 truncated |  |  | 未核对 |  |  |  |
-| 1345 | `rule-owner.mjs:78` | default | 单值 — 其余按单值数组 |  |  | 未核对 |  |  |  |
-| 1346 | `rule-owner.mjs:84` | branch | 按字符扫描 — 逐字符累加,方括号内空格不分词 |  |  | 未核对 |  |  |  |
-| 1347 | `rule-owner.mjs:85` | branch | '}[' — 进入方括号 depth++ |  |  | 未核对 |  |  |  |
-| 1348 | `rule-owner.mjs:86` | branch | ']' — depth-- |  |  | 未核对 |  |  |  |
-| 1349 | `rule-owner.mjs:87` | branch | depth 0 空格 — flush 并继续 |  |  | 未核对 |  |  |  |
-| 1350 | `rule-owner.mjs:91` | branch | route(...) — 从 action 里取出口名 |  |  | 未核对 |  |  |  |
-| 1351 | `rule-owner.mjs:92` | default | parseKernelRuleText 返回 — { items, outbound, action } |  |  | 未核对 |  |  |  |
-| 1352 | `rule-owner.mjs:96` | constant | ITEM_KEYS — 生成配置里认的规则字段列表 |  |  | 未核对 |  |  |  |
-| 1353 | `rule-owner.mjs:98` | export | ruleItems — 导出函数:配置里的规则 → key → { values, truncated } |  |  | 未核对 |  |  |  |
-| 1354 | `rule-owner.mjs:100` | branch | ITEM_KEYS 循环 — 只处理规则里存在的字段 |  |  | 未核对 |  |  |  |
-| 1355 | `rule-owner.mjs:101` | branch | 字段不存在 — 跳过 |  |  | 未核对 |  |  |  |
-| 1356 | `rule-owner.mjs:102` | branch | 布尔型私网字段 — 为真时记 values:['true'] |  |  | 未核对 |  |  |  |
-| 1357 | `rule-owner.mjs:106` | command | items.set — 值统一成字符串数组 |  |  | 未核对 |  |  |  |
-| 1358 | `rule-owner.mjs:111` | function | itemsMatch — 内核原文项与配置项是否一致(允许内核截断) |  |  | 未核对 |  |  |  |
-| 1359 | `rule-owner.mjs:112` | branch | size 不等 — 返回 false |  |  | 未核对 |  |  |  |
-| 1360 | `rule-owner.mjs:113` | branch | 逐 key 比对 — 配置里没有该 key → false |  |  | 未核对 |  |  |  |
-| 1361 | `rule-owner.mjs:116` | branch | 值包含 — 内核列出的每个值都要在配置里 |  |  | 未核对 |  |  |  |
-| 1362 | `rule-owner.mjs:118` | branch | 数量比对 — 未截断且数量不同(3 个以上截断除外)→ false |  |  | 未核对 |  |  |  |
-| 1363 | `rule-owner.mjs:125` | export | findKernelRule — 导出函数:规则原文对回配置里的规则(按内容,不按下标) |  |  | 未核对 |  |  |  |
-| 1364 | `rule-owner.mjs:126` | constant | parsed — 先剥离共享网络前提再解析 |  |  | 未核对 |  |  |  |
-| 1365 | `rule-owner.mjs:127` | default | 无解析项 — 返回 { index:-1, rule:null, parsed } |  |  | 未核对 |  |  |  |
-| 1366 | `rule-owner.mjs:128` | branch | routeRules 循环 — 逐条比对 |  |  | 未核对 |  |  |  |
-| 1367 | `rule-owner.mjs:129` | function | rule — 配置规则先去掉共享网络前提 |  |  | 未核对 |  |  |  |
-| 1368 | `rule-owner.mjs:131` | branch | 出口不一致 — 跳过 |  |  | 未核对 |  |  |  |
-| 1369 | `rule-owner.mjs:132` | branch | action 不一致 — 原文 reject 而规则不是 reject → 跳过 |  |  | 未核对 |  |  |  |
-| 1370 | `rule-owner.mjs:133` | branch | itemsMatch 命中 — 返回 { index, rule, parsed } |  |  | 未核对 |  |  |  |
-| 1371 | `rule-owner.mjs:135` | default | findKernelRule 未命中 — 返回 { index:-1, rule:null, parsed } |  |  | 未核对 |  |  |  |
-| 1372 | `rule-owner.mjs:140` | export | connectionOwner — 导出函数:连接记录 → 归属(链路根是站点集直接返回,否则按规则原文反查) |  |  | 未核对 |  |  |  |
-| 1373 | `rule-owner.mjs:141` | function | conf — normalizeRouting(routing) |  |  | 未核对 |  |  |  |
-| 1374 | `rule-owner.mjs:142` | branch | root — chains[0] 为链路根 |  |  | 未核对 |  |  |  |
-| 1375 | `rule-owner.mjs:143` | branch | 根是站点集 — 返回 { kind:'policy', name: root } |  |  | 未核对 |  |  |  |
-| 1376 | `rule-owner.mjs:144` | function | found — findKernelRule(routeRules, text) |  |  | 未核对 |  |  |  |
-| 1377 | `rule-owner.mjs:145` | default | 未找到规则 — 返回 null(界面退回显示出口) |  |  | 未核对 |  |  |  |
-| 1378 | `rule-owner.mjs:146` | function | owner — ruleOwner(found.rule, routing, builtin) |  |  | 未核对 |  |  |  |
-| 1379 | `rule-owner.mjs:147` | default | connectionOwner 返回 — 归属 + found.index,无归属返回 null |  |  | 未核对 |  |  |  |
+| 1311 | `rule-owner.mjs:1` | import | customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec — 从 ./routing-model.mjs 导入分流模型函数 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | owner/routetest 对照 | 读代码 |  |
+| 1312 | `rule-owner.mjs:2` | import | isNodeDirectTag — 从 ./direct-hosts.mjs 导入节点站点直连规则集 tag 判断 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | owner/routetest 对照 | 读代码 |  |
+| 1313 | `rule-owner.mjs:3` | import | stripShareGuardText,withoutShareGuard — 从 ./client-routes.mjs 导入共享网络前提的剥离 / 去除 | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | owner/routetest 对照 | 读代码 |  |
+| 1314 | `rule-owner.mjs:9` | constant | CUSTOM_CONDITION_KEY — 自定义行类型 → 规则字段映射(domain/domain_suffix/domain_keyword/ip_cidr) | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1315 | `rule-owner.mjs:12` | function | has — 规则是否有某字段(hasOwnProperty) | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1316 | `rule-owner.mjs:13` | function | list — 值统一成数组(undefined/null → []) | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1317 | `rule-owner.mjs:16` | export | isCustomRule — 导出函数:按内容判断该规则是否来自前置自定义分流的某一行 | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1318 | `rule-owner.mjs:17` | default | isCustomRule 提前返回 — 无规则或前置分流未启用 → false | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1319 | `rule-owner.mjs:18` | branch | custom.rules.some — 逐行比对出口与条件 | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1320 | `rule-owner.mjs:19` | branch | 出口比对 — 规则出口与该行换算后的 tag 不一致 → false | backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30 | 按位置/内容认自定义分流 | 一致（等效实现） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1321 | `rule-owner.mjs:22` | branch | 规则集行 — rule_set 含 tag 或 '<tag>-ip' 即算这一行 | backend/internal/penetration/penetration.go:396 |  | 一致 | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1322 | `rule-owner.mjs:24` | branch | 端口行 — 拆出 port / port_range 比对 | backend/internal/penetration/penetration.go:396 |  | 一致 | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1323 | `rule-owner.mjs:26` | function | same — JSON 比较两个可能为空的数组 | backend/internal/penetration/penetration.go:396 |  | 一致 | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1324 | `rule-owner.mjs:29` | branch | 普通字段行 — 按类型映射字段,要求只有一个且值相等 | backend/internal/penetration/penetration.go:396 |  | 一致 | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1325 | `rule-owner.mjs:34` | function | policyNames — 启用站点集 + 兜底的名字集合 | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1326 | `rule-owner.mjs:38` | export | ruleOwner — 导出函数:一条路由规则归谁(policy / custom / builtin 的 private/ntp/clients/kernel/nodes/other) | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1327 | `rule-owner.mjs:39` | default | ruleOwner 非对象 — 返回 null | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1328 | `rule-owner.mjs:41` | branch | 出口是站点集名 — 返回 { kind:'policy', name } | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1329 | `rule-owner.mjs:42` | branch | 前置自定义分流 — 返回 { kind:'custom', name } | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1330 | `rule-owner.mjs:43` | branch | ip_is_private — 内置 private(私网直连) | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1331 | `rule-owner.mjs:44` | branch | NTP 直连 — 出口是内置直连且 isNtpDirectRule → builtin ntp | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1332 | `rule-owner.mjs:45` | branch | source_ip_cidr / source_mac_address — 终端分流规则 → builtin clients | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1333 | `rule-owner.mjs:47` | branch | 内核自用规则 — 有 action 或 override_address / override_port / inbound → builtin kernel | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1334 | `rule-owner.mjs:48` | branch | 直连域名 / IP 规则 — 出口直连且带 domain / domain_suffix / ip_cidr → builtin nodes | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1335 | `rule-owner.mjs:50` | branch | 直连规则集 — 出口直连且引用节点直连规则集 → builtin nodes | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1336 | `rule-owner.mjs:51` | default | ruleOwner — 其余 → builtin other | backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30 | 八类归属 | 一致 | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1337 | `rule-owner.mjs:58` | export | parseKernelRuleText — 导出函数:解析内核 rule.String() + ' => ' + action 文本 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1338 | `rule-owner.mjs:60` | branch | arrow — 找 ' => ' 分隔符 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1339 | `rule-owner.mjs:61` | branch | cond — 分隔符前是条件串 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1340 | `rule-owner.mjs:63` | constant | items — key → { values, truncated } 的 Map | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1341 | `rule-owner.mjs:66` | function | flush — 把当前缓冲解析成一个 key=value 项 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1342 | `rule-owner.mjs:67` | branch | flush 空缓冲 — 空缓冲直接返回 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1343 | `rule-owner.mjs:69` | branch | flush 无 '=' — 无等号项忽略 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1344 | `rule-owner.mjs:74` | branch | 方括号值 — [a b c] 拆成数组;以 ... 结尾记为 truncated | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1345 | `rule-owner.mjs:78` | default | 单值 — 其余按单值数组 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1346 | `rule-owner.mjs:84` | branch | 按字符扫描 — 逐字符累加,方括号内空格不分词 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1347 | `rule-owner.mjs:85` | branch | '}[' — 进入方括号 depth++ | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1348 | `rule-owner.mjs:86` | branch | ']' — depth-- | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1349 | `rule-owner.mjs:87` | branch | depth 0 空格 — flush 并继续 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1350 | `rule-owner.mjs:91` | branch | route(...) — 从 action 里取出口名 | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1351 | `rule-owner.mjs:92` | default | parseKernelRuleText 返回 — { items, outbound, action } | backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24 | 内核规则原文解析 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1352 | `rule-owner.mjs:96` | constant | ITEM_KEYS — 生成配置里认的规则字段列表 | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1353 | `rule-owner.mjs:98` | export | ruleItems — 导出函数:配置里的规则 → key → { values, truncated } | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1354 | `rule-owner.mjs:100` | branch | ITEM_KEYS 循环 — 只处理规则里存在的字段 | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1355 | `rule-owner.mjs:101` | branch | 字段不存在 — 跳过 | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1356 | `rule-owner.mjs:102` | branch | 布尔型私网字段 — 为真时记 values:['true'] | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1357 | `rule-owner.mjs:106` | command | items.set — 值统一成字符串数组 | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1358 | `rule-owner.mjs:111` | function | itemsMatch — 内核原文项与配置项是否一致(允许内核截断) | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1359 | `rule-owner.mjs:112` | branch | size 不等 — 返回 false | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1360 | `rule-owner.mjs:113` | branch | 逐 key 比对 — 配置里没有该 key → false | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1361 | `rule-owner.mjs:116` | branch | 值包含 — 内核列出的每个值都要在配置里 | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1362 | `rule-owner.mjs:118` | branch | 数量比对 — 未截断且数量不同(3 个以上截断除外)→ false | backend/internal/routetest/connview.go:93；mihomo_rule.go | 规则项比对 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1363 | `rule-owner.mjs:125` | export | findKernelRule — 导出函数:规则原文对回配置里的规则(按内容,不按下标) | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1364 | `rule-owner.mjs:126` | constant | parsed — 先剥离共享网络前提再解析 | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1365 | `rule-owner.mjs:127` | default | 无解析项 — 返回 { index:-1, rule:null, parsed } | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1366 | `rule-owner.mjs:128` | branch | routeRules 循环 — 逐条比对 | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1367 | `rule-owner.mjs:129` | function | rule — 配置规则先去掉共享网络前提 | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1368 | `rule-owner.mjs:131` | branch | 出口不一致 — 跳过 | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1369 | `rule-owner.mjs:132` | branch | action 不一致 — 原文 reject 而规则不是 reject → 跳过 | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1370 | `rule-owner.mjs:133` | branch | itemsMatch 命中 — 返回 { index, rule, parsed } | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1371 | `rule-owner.mjs:135` | default | findKernelRule 未命中 — 返回 { index:-1, rule:null, parsed } | backend/internal/routetest/owner.go:30；connview.go:93 | 规则原文反查 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 行为测试 |  |
+| 1372 | `rule-owner.mjs:140` | export | connectionOwner — 导出函数:连接记录 → 归属(链路根是站点集直接返回,否则按规则原文反查) | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1373 | `rule-owner.mjs:141` | function | conf — normalizeRouting(routing) | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1374 | `rule-owner.mjs:142` | branch | root — chains[0] 为链路根 | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1375 | `rule-owner.mjs:143` | branch | 根是站点集 — 返回 { kind:'policy', name: root } | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1376 | `rule-owner.mjs:144` | function | found — findKernelRule(routeRules, text) | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1377 | `rule-owner.mjs:145` | default | 未找到规则 — 返回 null(界面退回显示出口) | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1378 | `rule-owner.mjs:146` | function | owner — ruleOwner(found.rule, routing, builtin) | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
+| 1379 | `rule-owner.mjs:147` | default | connectionOwner 返回 — 归属 + found.index,无归属返回 null | backend/internal/routetest/owner.go:30 | 连接链路归属 | 一致（Go 结构体路径） | owner/routetest 对照 + 测试 | 产物 diff 实证 |  |
 | 1380 | `ruleset-tags.mjs:3` | constant | SAFE_TAG — 规则集 tag 安全字符正则 /^[A-Za-z0-9._!@-]+$/ | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 1381 | `ruleset-tags.mjs:4` | export | isSafeRulesetTag — 导出函数:tag 是字符串、符合安全字符、且不含 '..' | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 1382 | `ruleset-tags.mjs:5` | export | rulesetKind — 导出函数:安全 tag 且以 geoip- / geosite- 开头时返回该前缀,否则 null | core/internal/routing/rulesets.go | 规则集名合法性与 geosite/geoip 前缀一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |

@@ -1,0 +1,70 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+rule-owner.mjs	1	import	customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec	一致（Go 移植）	Go 包导入	Go 编译期导入	owner/routetest 对照	读代码	
+rule-owner.mjs	2	import	isNodeDirectTag	一致（Go 移植）	Go 包导入	Go 编译期导入	owner/routetest 对照	读代码	
+rule-owner.mjs	3	import	stripShareGuardText,withoutShareGuard	一致（Go 移植）	Go 包导入	Go 编译期导入	owner/routetest 对照	读代码	
+rule-owner.mjs	9	constant	CUSTOM_CONDITION_KEY	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	12	function	has	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	13	function	list	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	16	export	isCustomRule	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	17	default	isCustomRule 提前返回	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	18	branch	custom.rules.some	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	19	branch	出口比对	一致（等效实现）	backend/internal/penetration/penetration.go:447；backend/internal/routetest/owner.go:30	按位置/内容认自定义分流	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	22	branch	规则集行	一致	backend/internal/penetration/penetration.go:396		owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	24	branch	端口行	一致	backend/internal/penetration/penetration.go:396		owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	26	function	same	一致	backend/internal/penetration/penetration.go:396		owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	29	branch	普通字段行	一致	backend/internal/penetration/penetration.go:396		owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	34	function	policyNames	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	38	export	ruleOwner	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	39	default	ruleOwner 非对象	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	41	branch	出口是站点集名	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	42	branch	前置自定义分流	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	43	branch	ip_is_private	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	44	branch	NTP 直连	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	45	branch	source_ip_cidr / source_mac_address	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	47	branch	内核自用规则	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	48	branch	直连域名 / IP 规则	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	50	branch	直连规则集	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	51	default	ruleOwner	一致	backend/internal/penetration/penetration.go:396；backend/internal/routetest/owner.go:30	八类归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	58	export	parseKernelRuleText	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	60	branch	arrow	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	61	branch	cond	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	63	constant	items	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	66	function	flush	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	67	branch	flush 空缓冲	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	69	branch	flush 无 '='	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	74	branch	方括号值	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	78	default	单值	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	84	branch	按字符扫描	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	85	branch	'}['	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	86	branch	']'	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	87	branch	depth 0 空格	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	91	branch	route(...)	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	92	default	parseKernelRuleText 返回	一致（Go 结构体路径）	backend/internal/routetest/mihomo_rule.go:20-108；nodomain.go:24	内核规则原文解析	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	96	constant	ITEM_KEYS	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	98	export	ruleItems	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	100	branch	ITEM_KEYS 循环	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	101	branch	字段不存在	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	102	branch	布尔型私网字段	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	106	command	items.set	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	111	function	itemsMatch	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	112	branch	size 不等	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	113	branch	逐 key 比对	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	116	branch	值包含	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	118	branch	数量比对	一致（Go 结构体路径）	backend/internal/routetest/connview.go:93；mihomo_rule.go	规则项比对	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	125	export	findKernelRule	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	126	constant	parsed	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	127	default	无解析项	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	128	branch	routeRules 循环	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	129	function	rule	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	131	branch	出口不一致	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	132	branch	action 不一致	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	133	branch	itemsMatch 命中	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	135	default	findKernelRule 未命中	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30；connview.go:93	规则原文反查	owner/routetest 对照 + 测试	行为测试	
+rule-owner.mjs	140	export	connectionOwner	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	141	function	conf	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	142	branch	root	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	143	branch	根是站点集	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	144	function	found	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	145	default	未找到规则	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	146	function	owner	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
+rule-owner.mjs	147	default	connectionOwner 返回	一致（Go 结构体路径）	backend/internal/routetest/owner.go:30	连接链路归属	owner/routetest 对照 + 测试	产物 diff 实证	
