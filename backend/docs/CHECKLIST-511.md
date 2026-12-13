@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,615 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,141/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,688 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,214/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -87,7 +87,7 @@
 - [x] 462-074 `sharelink.test.mjs`：281/281 行，30 条登记，30/30 已对账。证据：`compare/sharelink.test.mjs.tsv` + sub 分享链接测试；提交 7b01f09e。
 - [x] 462-075 `singbox-in.mjs`：51/51 行，19 条登记，19/19 已对账（补 endpoints wireguard 解析）。证据：`compare/singbox-in.mjs.tsv` + 端点测试；提交 7b01f09e。
 - [x] 462-076 `singbox-in.test.mjs`：36/36 行，18 条登记，18/18 已对账。证据：`compare/singbox-in.test.mjs.tsv` + 端点测试；提交 7b01f09e。
-- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；UA 重试、超时/上限/跳转、文案与状态机差异已登记。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
 - [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记，24/24 已对账；14 条与 462 调度口径不同（main 严格校验+精确到点+内存退避），已登记待修。证据：`compare/subscription-schedule.mjs.tsv`；提交 7b01f09e。
 - [x] 462-079 `subscription-share-names.mjs`：154/154 行，108 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。

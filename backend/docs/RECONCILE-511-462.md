@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription 43、subscription-fetch 73、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs 60、mrs-test 11、subscription-test 55、countries 10、countries-test 21、name-guard 33、name-guard-test 11、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -4495,79 +4495,79 @@
 | 4491 | `singbox-in.test.mjs:33` | test | wg.fields.private_key — 断言 fields.private_key 透传 'PRIV=' | backend/internal/sub/singbox.go:133 | 同 | 一致 | 测试通过 | 行为测试 |  |
 | 4492 | `singbox-in.test.mjs:34` | test | wg.fields.peer_public_key — 断言 fields.peer_public_key 取 peers[0].public_key | backend/internal/sub/singbox.go:134 | 同 | 一致 | 测试通过 | 行为测试 |  |
 | 4493 | `singbox-in.test.mjs:35` | test | wg.fields.local_address — 断言 fields.local_address 深等于 ['10.0.0.2/32'] | backend/internal/sub/singbox.go:135 | address 原样、缺省 [] | 一致 | 测试通过 | 行为测试 |  |
-| 4494 | `subscription-fetch.mjs:4` | import | parseSubscription — import { parseSubscription } from './subscription.mjs' |  |  | 未核对 |  |  |  |
-| 4495 | `subscription-fetch.mjs:5` | import | excludeNodes, previewRename, renameNodes, subscriptionRenameOptions — import { excludeNodes, previewRename, renameNodes, subscriptionRenameOptions } from './rename.mjs' |  |  | 未核对 |  |  |  |
-| 4496 | `subscription-fetch.mjs:15` | export | SUBSCRIPTION_USER_AGENTS — export const，Object.freeze 的 UA 尝试顺序数组（Clash 类在前、sing-box 次之、Open-Box 最后） |  |  | 未核对 |  |  |  |
-| 4497 | `subscription-fetch.mjs:16` | constant | SUBSCRIPTION_USER_AGENTS[0] — 'clash-verge/v2.0.0' |  |  | 未核对 |  |  |  |
-| 4498 | `subscription-fetch.mjs:17` | constant | SUBSCRIPTION_USER_AGENTS[1] — 'ClashMetaForAndroid/2.11.0' |  |  | 未核对 |  |  |  |
-| 4499 | `subscription-fetch.mjs:18` | constant | SUBSCRIPTION_USER_AGENTS[2] — 'mihomo/1.19.0' |  |  | 未核对 |  |  |  |
-| 4500 | `subscription-fetch.mjs:19` | constant | SUBSCRIPTION_USER_AGENTS[3] — 'clash-verge-rev/2.3.0' |  |  | 未核对 |  |  |  |
-| 4501 | `subscription-fetch.mjs:20` | constant | SUBSCRIPTION_USER_AGENTS[4] — 'sing-box/1.14.0' |  |  | 未核对 |  |  |  |
-| 4502 | `subscription-fetch.mjs:21` | constant | SUBSCRIPTION_USER_AGENTS[5] — 'Open-Box/1.0'（自有 UA，放在最后） |  |  | 未核对 |  |  |  |
-| 4503 | `subscription-fetch.mjs:24` | constant | SUBSCRIPTION_FETCH_TIMEOUT_MS — 默认超时 15000 ms |  |  | 未核对 |  |  |  |
-| 4504 | `subscription-fetch.mjs:25` | constant | MAX_SUBSCRIPTION_RESPONSE_BYTES — 响应体上限 5 * 1024 * 1024 字节 |  |  | 未核对 |  |  |  |
-| 4505 | `subscription-fetch.mjs:26` | constant | MAX_SUBSCRIPTION_REDIRECTS — 最大跳转数 3 |  |  | 未核对 |  |  |  |
-| 4506 | `subscription-fetch.mjs:30` | function | normalizeUrls — export const 箭头函数 (urls, url)：数组非空优先，否则字符串 url 包成单元素数组，空则 []（默认值分支 line 31） |  |  | 未核对 |  |  |  |
-| 4507 | `subscription-fetch.mjs:32` | branch | normalizeUrls 归一化 — Set 去重 + filter 只留 string + trim + filter(Boolean) 去空，保留原顺序 |  |  | 未核对 |  |  |  |
-| 4508 | `subscription-fetch.mjs:36` | function | subscriptionUrls — export const 箭头函数 (sub)：优先 sub.urls 非空数组，否则 sub.url 包数组，均无则 [] |  |  | 未核对 |  |  |  |
-| 4509 | `subscription-fetch.mjs:43` | function | describeEmptyResult — export const 箭头函数 ({ format, skipped })，零节点时生成原因文案 |  |  | 未核对 |  |  |  |
-| 4510 | `subscription-fetch.mjs:44` | branch | format === 'unknown' — 格式无法识别，返回提示确认填的是订阅链接而非机场网页地址 |  |  | 未核对 |  |  |  |
-| 4511 | `subscription-fetch.mjs:48` | default | skipped — skipped 缺省回退 [] |  |  | 未核对 |  |  |  |
-| 4512 | `subscription-fetch.mjs:49` | branch | list.length — 有跳过记录时按「协议 + 原因」分组统计 |  |  | 未核对 |  |  |  |
-| 4513 | `subscription-fetch.mjs:52` | constant | groups — Map 累加 label → count |  |  | 未核对 |  |  |  |
-| 4514 | `subscription-fetch.mjs:53` | branch | for (const s of list) — 遍历 skipped 记录，groups.set(label, 旧值//0 + 1) |  |  | 未核对 |  |  |  |
-| 4515 | `subscription-fetch.mjs:57` | branch | parts — 拼接为 `${count} 个 ${label}` 并用、连接 |  |  | 未核对 |  |  |  |
-| 4516 | `subscription-fetch.mjs:58` | branch | 返回「节点都用不了」文案 — `订阅解析成功（${format} 格式）,但节点都用不了:...` |  |  | 未核对 |  |  |  |
-| 4517 | `subscription-fetch.mjs:60` | default | describeEmptyResult 兜底 — `订阅解析成功（${format} 格式）,但里面一个节点都没有。` |  |  | 未核对 |  |  |  |
-| 4518 | `subscription-fetch.mjs:64` | function | skippedLabel — 模块内 const 箭头函数 ({ type, reason, detail })，把 skipped 记录翻成中文标签 |  |  | 未核对 |  |  |  |
-| 4519 | `subscription-fetch.mjs:65` | default | name — type 缺省回退 '认不出的行' |  |  | 未核对 |  |  |  |
-| 4520 | `subscription-fetch.mjs:66` | branch | reason === 'unsupported-transport' — 去掉前缀 unsupported transport: 并转大写，输出「XX 传输,内核没有这种传输」 |  |  | 未核对 |  |  |  |
-| 4521 | `subscription-fetch.mjs:70` | branch | reason === 'unsupported-plugin' — 输出「XX 插件不支持」 |  |  | 未核对 |  |  |  |
-| 4522 | `subscription-fetch.mjs:71` | branch | reason === 'invalid' — 输出「链接或字段写法不对」 |  |  | 未核对 |  |  |  |
-| 4523 | `subscription-fetch.mjs:72` | default | skippedLabel 兜底 — 输出「不支持这种协议」 |  |  | 未核对 |  |  |  |
-| 4524 | `subscription-fetch.mjs:77` | constant | LINK_INVALID_STATUSES — Set([401, 403, 404, 410])，视为订阅链接失效的状态码 |  |  | 未核对 |  |  |  |
-| 4525 | `subscription-fetch.mjs:78` | export | describeRejection — export const (statuses, tried)：全部尝试被状态码拒时的说明文案 |  |  | 未核对 |  |  |  |
-| 4526 | `subscription-fetch.mjs:80` | branch | statuses[0] === 429 — 首次请求即 429 → 返回「订阅服务器限流了(HTTP 429...)」 |  |  | 未核对 |  |  |  |
-| 4527 | `subscription-fetch.mjs:81` | branch | codes — 去重、剔除 429、升序排序得到状态码列表 |  |  | 未核对 |  |  |  |
-| 4528 | `subscription-fetch.mjs:82` | constant | codeText — `HTTP ${codes.join(' / ')}` |  |  | 未核对 |  |  |  |
-| 4529 | `subscription-fetch.mjs:83` | branch | codes.every(LINK_INVALID_STATUSES.has) — 全部为 401/403/404/410 → 「订阅链接被机场拒绝」，提示换新链接 |  |  | 未核对 |  |  |  |
-| 4530 | `subscription-fetch.mjs:86` | branch | codes.every(c >= 500) — 全部 5xx → 「订阅服务器出错)，稍后再试」 |  |  | 未核对 |  |  |  |
-| 4531 | `subscription-fetch.mjs:87` | default | describeRejection 兜底 — 其它状态码 → 「订阅服务器拒绝了请求(...)，请联系机场」 |  |  | 未核对 |  |  |  |
-| 4532 | `subscription-fetch.mjs:96` | export | newAttemptState — export const 返回初始过程状态 { statuses: [], rejected: [], firstParsed: null, transportError: '' } |  |  | 未核对 |  |  |  |
-| 4533 | `subscription-fetch.mjs:103` | export | evaluateAttempt — export const (state, { userAgent, status, body, usage = null, error = '' }) → { action, state, part? } |  |  | 未核对 |  |  |  |
-| 4534 | `subscription-fetch.mjs:104` | constant | next — 复制 state，statuses / rejected 浅拷贝成新数组 |  |  | 未核对 |  |  |  |
-| 4535 | `subscription-fetch.mjs:105` | branch | if (error) — 传输层错误 → 记录 transportError 与 rejected「UA → error」，action 'stop' |  |  | 未核对 |  |  |  |
-| 4536 | `subscription-fetch.mjs:110` | branch | !(status >= 200 && status < 300) — 非 2xx → rejected 记录「UA → HTTP status」，statuses 追加状态码 |  |  | 未核对 |  |  |  |
-| 4537 | `subscription-fetch.mjs:114` | branch | status === 429 ? 'stop' : 'next' — 429 直接停，其它状态码换下一个 UA |  |  | 未核对 |  |  |  |
-| 4538 | `subscription-fetch.mjs:116` | branch | parseSubscription(body // '') — 2xx 时解析响应体（缺省 ''） |  |  | 未核对 |  |  |  |
-| 4539 | `subscription-fetch.mjs:117` | branch | parsed.nodes.length — 解析出节点 → action 'accept'，part = {...parsed, usage} |  |  | 未核对 |  |  |  |
-| 4540 | `subscription-fetch.mjs:118` | branch | if (!next.firstParsed) — 解析成功但零节点时记录首个 firstParsed（报错时优先） |  |  | 未核对 |  |  |  |
-| 4541 | `subscription-fetch.mjs:119` | default | evaluateAttempt 无节点 — action 'next' 表示换下一个 UA |  |  | 未核对 |  |  |  |
-| 4542 | `subscription-fetch.mjs:123` | export | attemptsTried — export const (state)：按 rejected 明细去掉 curl 前缀、切 ' → ' 取 UA，Set 去重计数 |  |  | 未核对 |  |  |  |
-| 4543 | `subscription-fetch.mjs:126` | export | attemptFailure — export const (state)：一个地址试完后没拿到节点的报错优先级 |  |  | 未核对 |  |  |  |
-| 4544 | `subscription-fetch.mjs:127` | branch | if (state.firstParsed) — 优先 describeEmptyResult(firstParsed) |  |  | 未核对 |  |  |  |
-| 4545 | `subscription-fetch.mjs:128` | branch | if (state.transportError) — 次优先返回传输层错误原文 |  |  | 未核对 |  |  |  |
-| 4546 | `subscription-fetch.mjs:129` | default | describeRejection — 兜底按状态码描述（含 attemptsTried 计数） |  |  | 未核对 |  |  |  |
-| 4547 | `subscription-fetch.mjs:138` | export | finishSubscription — export const ({ parts, renameOptions, name })：多地址/单地址统一收尾（过滤 → 改名 → 预览） |  |  | 未核对 |  |  |  |
-| 4548 | `subscription-fetch.mjs:139` | constant | base / opts — subscriptionRenameOptions(renameOptions, name) 归一化，base 进持久化、effective 用于改名 |  |  | 未核对 |  |  |  |
-| 4549 | `subscription-fetch.mjs:140` | branch | parts.length === 1 — 单地址直接取 parts[0]，否则 mergeParts(parts) 合并 |  |  | 未核对 |  |  |  |
-| 4550 | `subscription-fetch.mjs:141` | branch | excludeNodes — 在改名之前按 opts（缺省 {}）过滤 kept/excluded/disabled |  |  | 未核对 |  |  |  |
-| 4551 | `subscription-fetch.mjs:143` | function | renameNodes — 对 kept 执行改名得到 renamed |  |  | 未核对 |  |  |  |
-| 4552 | `subscription-fetch.mjs:148` | function | previewRename — 对 kept 生成改名预览表 |  |  | 未核对 |  |  |  |
-| 4553 | `subscription-fetch.mjs:151` | default | usage — parsed.usage 缺省回退 null（粘贴内容无 subscription-userinfo） |  |  | 未核对 |  |  |  |
-| 4554 | `subscription-fetch.mjs:155` | function | mergeParts — 模块内 const 箭头函数 (parts)：按地址顺序拼接节点并去重（镜像地址同节点只留一份） |  |  | 未核对 |  |  |  |
-| 4555 | `subscription-fetch.mjs:156` | constant | seen — Set 存放 JSON.stringify(node) 去重键 |  |  | 未核对 |  |  |  |
-| 4556 | `subscription-fetch.mjs:158` | branch | for (const part of parts) — 外层遍历每个地址的 part |  |  | 未核对 |  |  |  |
-| 4557 | `subscription-fetch.mjs:159` | branch | for (const node of part.nodes) — 内层遍历节点 |  |  | 未核对 |  |  |  |
-| 4558 | `subscription-fetch.mjs:161` | branch | if (seen.has(key)) continue — 重复节点跳过 |  |  | 未核对 |  |  |  |
-| 4559 | `subscription-fetch.mjs:166` | constant | formats — 各 part format 去重后用 + 连接 |  |  | 未核对 |  |  |  |
-| 4560 | `subscription-fetch.mjs:167` | default | mergeParts 返回 — { nodes, skipped: flatMap, format: formats.join('+'), usage: 首个非空 usage 或 null } |  |  | 未核对 |  |  |  |
-| 4561 | `subscription-fetch.mjs:171` | export | refreshedFields — export const (resolved, now)：刷新成功后订阅记录要更新的字段（now 为毫秒） |  |  | 未核对 |  |  |  |
-| 4562 | `subscription-fetch.mjs:172` | field | format — 写入 resolved.format |  |  | 未核对 |  |  |  |
-| 4563 | `subscription-fetch.mjs:173` | field | nodeCount — 写入 resolved.renamed.length |  |  | 未核对 |  |  |  |
-| 4564 | `subscription-fetch.mjs:174` | default | renameOptions — resolved.renameOptions 缺省回退 {} |  |  | 未核对 |  |  |  |
-| 4565 | `subscription-fetch.mjs:175` | field | updatedAt — 写入 now |  |  | 未核对 |  |  |  |
-| 4566 | `subscription-fetch.mjs:176` | branch | ...(resolved.usage ? ... : {}) — 有 usage 时附加 { ...usage, at: now }，否则不带该字段 |  |  | 未核对 |  |  |  |
+| 4494 | `subscription-fetch.mjs:4` | import | parseSubscription — import { parseSubscription } from './subscription.mjs' | backend/internal/subs；backend/internal/sub | 解析/改名/过滤在各自包 | 一致（Go 路径拆分） | 代码对照 | 代码对照 |  |
+| 4495 | `subscription-fetch.mjs:5` | import | excludeNodes, previewRename, renameNodes, subscriptionRenameOptions — import { excludeNodes, previewRename, renameNodes, subscriptionRenameOptions } from './rename.mjs' | backend/internal/subs；backend/internal/sub | 解析/改名/过滤在各自包 | 一致（Go 路径拆分） | 代码对照 | 代码对照 |  |
+| 4496 | `subscription-fetch.mjs:15` | export | SUBSCRIPTION_USER_AGENTS — export const，Object.freeze 的 UA 尝试顺序数组（Clash 类在前、sing-box 次之、Open-Box 最后） | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4497 | `subscription-fetch.mjs:16` | constant | SUBSCRIPTION_USER_AGENTS[0] — 'clash-verge/v2.0.0' | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4498 | `subscription-fetch.mjs:17` | constant | SUBSCRIPTION_USER_AGENTS[1] — 'ClashMetaForAndroid/2.11.0' | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4499 | `subscription-fetch.mjs:18` | constant | SUBSCRIPTION_USER_AGENTS[2] — 'mihomo/1.19.0' | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4500 | `subscription-fetch.mjs:19` | constant | SUBSCRIPTION_USER_AGENTS[3] — 'clash-verge-rev/2.3.0' | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4501 | `subscription-fetch.mjs:20` | constant | SUBSCRIPTION_USER_AGENTS[4] — 'sing-box/1.14.0' | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4502 | `subscription-fetch.mjs:21` | constant | SUBSCRIPTION_USER_AGENTS[5] — 'Open-Box/1.0'（自有 UA，放在最后） | backend/internal/sub/fetch.go:25 | 462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试 | 差异（main 订阅拉取只用一个 UA） | 代码对照 | 代码对照 |  |
+| 4503 | `subscription-fetch.mjs:24` | constant | SUBSCRIPTION_FETCH_TIMEOUT_MS — 默认超时 15000 ms | fetch.go:26 DefaultFetchTimeout | 462 15000ms；main 30s | 差异（30s vs 15s） | 代码对照 | 代码对照 |  |
+| 4504 | `subscription-fetch.mjs:25` | constant | MAX_SUBSCRIPTION_RESPONSE_BYTES — 响应体上限 5 * 1024 * 1024 字节 | fetch.go:22 MaxBodyBytes | 462 5MiB；main 16MiB | 差异（16MiB vs 5MiB） | 代码对照 | 代码对照 |  |
+| 4505 | `subscription-fetch.mjs:26` | constant | MAX_SUBSCRIPTION_REDIRECTS — 最大跳转数 3 | fetch.go:46 http.Client | 462 最多 3 次；main 用默认 10 次 | 差异（Go 默认 10 次跳转） | 代码对照 | 代码对照 |  |
+| 4506 | `subscription-fetch.mjs:30` | function | normalizeUrls — export const 箭头函数 (urls, url)：数组非空优先，否则字符串 url 包成单元素数组，空则 []（默认值分支 line 31） | backend/internal/subs/subs.go:200-245 normalizeSource | url/urls 去重、trim、只留 http(s) | 一致 | 测试通过 | 代码对照 |  |
+| 4507 | `subscription-fetch.mjs:32` | branch | normalizeUrls 归一化 — Set 去重 + filter 只留 string + trim + filter(Boolean) 去空，保留原顺序 | backend/internal/subs/subs.go:200-245 normalizeSource | url/urls 去重、trim、只留 http(s) | 一致 | 测试通过 | 代码对照 |  |
+| 4508 | `subscription-fetch.mjs:36` | function | subscriptionUrls — export const 箭头函数 (sub)：优先 sub.urls 非空数组，否则 sub.url 包数组，均无则 [] | backend/internal/subs/subs.go:200-245 normalizeSource | url/urls 去重、trim、只留 http(s) | 一致 | 测试通过 | 代码对照 |  |
+| 4509 | `subscription-fetch.mjs:43` | function | describeEmptyResult — export const 箭头函数 ({ format, skipped })，零节点时生成原因文案 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4510 | `subscription-fetch.mjs:44` | branch | format === 'unknown' — 格式无法识别，返回提示确认填的是订阅链接而非机场网页地址 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4511 | `subscription-fetch.mjs:48` | default | skipped — skipped 缺省回退 [] | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4512 | `subscription-fetch.mjs:49` | branch | list.length — 有跳过记录时按「协议 + 原因」分组统计 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4513 | `subscription-fetch.mjs:52` | constant | groups — Map 累加 label → count | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4514 | `subscription-fetch.mjs:53` | branch | for (const s of list) — 遍历 skipped 记录，groups.set(label, 旧值//0 + 1) | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4515 | `subscription-fetch.mjs:57` | branch | parts — 拼接为 `${count} 个 ${label}` 并用、连接 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4516 | `subscription-fetch.mjs:58` | branch | 返回「节点都用不了」文案 — `订阅解析成功（${format} 格式）,但节点都用不了:...` | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4517 | `subscription-fetch.mjs:60` | default | describeEmptyResult 兜底 — `订阅解析成功（${format} 格式）,但里面一个节点都没有。` | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4518 | `subscription-fetch.mjs:64` | function | skippedLabel — 模块内 const 箭头函数 ({ type, reason, detail })，把 skipped 记录翻成中文标签 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4519 | `subscription-fetch.mjs:65` | default | name — type 缺省回退 '认不出的行' | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4520 | `subscription-fetch.mjs:66` | branch | reason === 'unsupported-transport' — 去掉前缀 unsupported transport: 并转大写，输出「XX 传输,内核没有这种传输」 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4521 | `subscription-fetch.mjs:70` | branch | reason === 'unsupported-plugin' — 输出「XX 插件不支持」 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4522 | `subscription-fetch.mjs:71` | branch | reason === 'invalid' — 输出「链接或字段写法不对」 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4523 | `subscription-fetch.mjs:72` | default | skippedLabel 兜底 — 输出「不支持这种协议」 | backend/internal/sub/parse.go finish | 462 按协议+原因分组；main 只回没有可用节点 | 缺失（main 无空结果/跳过原因文案） | 代码对照 | 代码对照 |  |
+| 4524 | `subscription-fetch.mjs:77` | constant | LINK_INVALID_STATUSES — Set([401, 403, 404, 410])，视为订阅链接失效的状态码 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4525 | `subscription-fetch.mjs:78` | export | describeRejection — export const (statuses, tried)：全部尝试被状态码拒时的说明文案 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4526 | `subscription-fetch.mjs:80` | branch | statuses[0] === 429 — 首次请求即 429 → 返回「订阅服务器限流了(HTTP 429...)」 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4527 | `subscription-fetch.mjs:81` | branch | codes — 去重、剔除 429、升序排序得到状态码列表 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4528 | `subscription-fetch.mjs:82` | constant | codeText — `HTTP ${codes.join(' / ')}` | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4529 | `subscription-fetch.mjs:83` | branch | codes.every(LINK_INVALID_STATUSES.has) — 全部为 401/403/404/410 → 「订阅链接被机场拒绝」，提示换新链接 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4530 | `subscription-fetch.mjs:86` | branch | codes.every(c >= 500) — 全部 5xx → 「订阅服务器出错)，稍后再试」 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4531 | `subscription-fetch.mjs:87` | default | describeRejection 兜底 — 其它状态码 → 「订阅服务器拒绝了请求(...)，请联系机场」 | backend/internal/sub/fetch.go FetchError | 462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态 | 缺失（main 无状态码分类说明） | 代码对照 | 代码对照 |  |
+| 4532 | `subscription-fetch.mjs:96` | export | newAttemptState — export const 返回初始过程状态 { statuses: [], rejected: [], firstParsed: null, transportError: '' } | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4533 | `subscription-fetch.mjs:103` | export | evaluateAttempt — export const (state, { userAgent, status, body, usage = null, error = '' }) → { action, state, part? } | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4534 | `subscription-fetch.mjs:104` | constant | next — 复制 state，statuses / rejected 浅拷贝成新数组 | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4535 | `subscription-fetch.mjs:105` | branch | if (error) — 传输层错误 → 记录 transportError 与 rejected「UA → error」，action 'stop' | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4536 | `subscription-fetch.mjs:110` | branch | !(status >= 200 && status < 300) — 非 2xx → rejected 记录「UA → HTTP status」，statuses 追加状态码 | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4537 | `subscription-fetch.mjs:114` | branch | status === 429 ? 'stop' : 'next' — 429 直接停，其它状态码换下一个 UA | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4538 | `subscription-fetch.mjs:116` | branch | parseSubscription(body // '') — 2xx 时解析响应体（缺省 ''） | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4539 | `subscription-fetch.mjs:117` | branch | parsed.nodes.length — 解析出节点 → action 'accept'，part = {...parsed, usage} | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4540 | `subscription-fetch.mjs:118` | branch | if (!next.firstParsed) — 解析成功但零节点时记录首个 firstParsed（报错时优先） | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4541 | `subscription-fetch.mjs:119` | default | evaluateAttempt 无节点 — action 'next' 表示换下一个 UA | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4542 | `subscription-fetch.mjs:123` | export | attemptsTried — export const (state)：按 rejected 明细去掉 curl 前缀、切 ' → ' 取 UA，Set 去重计数 | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4543 | `subscription-fetch.mjs:126` | export | attemptFailure — export const (state)：一个地址试完后没拿到节点的报错优先级 | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4544 | `subscription-fetch.mjs:127` | branch | if (state.firstParsed) — 优先 describeEmptyResult(firstParsed) | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4545 | `subscription-fetch.mjs:128` | branch | if (state.transportError) — 次优先返回传输层错误原文 | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4546 | `subscription-fetch.mjs:129` | default | describeRejection — 兜底按状态码描述（含 attemptsTried 计数） | backend/internal/subs/subs.go load | 462 逐个 UA 尝试并记录 rejected；main 单次拉取 | 缺失（main 无多 UA 尝试状态机） | 代码对照 | 代码对照 |  |
+| 4547 | `subscription-fetch.mjs:138` | export | finishSubscription — export const ({ parts, renameOptions, name })：多地址/单地址统一收尾（过滤 → 改名 → 预览） | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4548 | `subscription-fetch.mjs:139` | constant | base / opts — subscriptionRenameOptions(renameOptions, name) 归一化，base 进持久化、effective 用于改名 | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4549 | `subscription-fetch.mjs:140` | branch | parts.length === 1 — 单地址直接取 parts[0]，否则 mergeParts(parts) 合并 | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4550 | `subscription-fetch.mjs:141` | branch | excludeNodes — 在改名之前按 opts（缺省 {}）过滤 kept/excluded/disabled | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4551 | `subscription-fetch.mjs:143` | function | renameNodes — 对 kept 执行改名得到 renamed | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4552 | `subscription-fetch.mjs:148` | function | previewRename — 对 kept 生成改名预览表 | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4553 | `subscription-fetch.mjs:151` | default | usage — parsed.usage 缺省回退 null（粘贴内容无 subscription-userinfo） | backend/internal/subs/subs.go load/Create | 过滤→改名→预览→用量 | 一致（Go 路径等价） | 代码对照 | 代码对照 |  |
+| 4554 | `subscription-fetch.mjs:155` | function | mergeParts — 模块内 const 箭头函数 (parts)：按地址顺序拼接节点并去重（镜像地址同节点只留一份） | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4555 | `subscription-fetch.mjs:156` | constant | seen — Set 存放 JSON.stringify(node) 去重键 | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4556 | `subscription-fetch.mjs:158` | branch | for (const part of parts) — 外层遍历每个地址的 part | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4557 | `subscription-fetch.mjs:159` | branch | for (const node of part.nodes) — 内层遍历节点 | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4558 | `subscription-fetch.mjs:161` | branch | if (seen.has(key)) continue — 重复节点跳过 | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4559 | `subscription-fetch.mjs:166` | constant | formats — 各 part format 去重后用 + 连接 | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4560 | `subscription-fetch.mjs:167` | default | mergeParts 返回 — { nodes, skipped: flatMap, format: formats.join('+'), usage: 首个非空 usage 或 null } | backend/internal/subs/subs.go load merge | 多地址按顺序拼接、重复节点去重、format 用 + 连接 | 一致 | 代码对照 | 代码对照 |  |
+| 4561 | `subscription-fetch.mjs:171` | export | refreshedFields — export const (resolved, now)：刷新成功后订阅记录要更新的字段（now 为毫秒） | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
+| 4562 | `subscription-fetch.mjs:172` | field | format — 写入 resolved.format | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
+| 4563 | `subscription-fetch.mjs:173` | field | nodeCount — 写入 resolved.renamed.length | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
+| 4564 | `subscription-fetch.mjs:174` | default | renameOptions — resolved.renameOptions 缺省回退 {} | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
+| 4565 | `subscription-fetch.mjs:175` | field | updatedAt — 写入 now | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
+| 4566 | `subscription-fetch.mjs:176` | branch | ...(resolved.usage ? ... : {}) — 有 usage 时附加 { ...usage, at: now }，否则不带该字段 | backend/internal/subs/subs.go 刷新路径 | format/nodeCount/renameOptions/updatedAt/usage 写回 | 一致 | 代码对照 | 代码对照 |  |
 | 4567 | `subscription-schedule.mjs:8` | export | normalizeAutoUpdate — export const (raw)：把定期更新计划归一化，关掉/不合法返回 null | backend/internal/subs/subs.go:682 validateAutoUpdate | 462 把计划裁剪成合法值；main 直接拒绝越界 | 实质差异（main 无归一化入口） | 代码对照 | 代码对照 |  |
 | 4568 | `subscription-schedule.mjs:9` | branch | !raw // typeof raw !== 'object' // raw.enabled !== true — 非对象或 enabled 非 true → 返回 null | subs.go:683-685 | nil 直接通过，未开由 NextDue 判 | 一致（null 允许） | schedule 测试 | 行为测试 |  |
 | 4569 | `subscription-schedule.mjs:10` | branch | raw.mode === 'hours' — 按小时模式分支：hours 取 1~23 整数 | subs.go:700-702；schedule.go:53-61 | 462 归一化成 {mode,hours}；main 保留原对象 | 实质差异（main 只校验不裁剪） | 代码对照 | 代码对照 |  |

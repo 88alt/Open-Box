@@ -1,0 +1,74 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+subscription-fetch.mjs	4	import	parseSubscription	一致（Go 路径拆分）	backend/internal/subs；backend/internal/sub	解析/改名/过滤在各自包	代码对照	代码对照	
+subscription-fetch.mjs	5	import	excludeNodes, previewRename, renameNodes, subscriptionRenameOptions	一致（Go 路径拆分）	backend/internal/subs；backend/internal/sub	解析/改名/过滤在各自包	代码对照	代码对照	
+subscription-fetch.mjs	15	export	SUBSCRIPTION_USER_AGENTS	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	16	constant	SUBSCRIPTION_USER_AGENTS[0]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	17	constant	SUBSCRIPTION_USER_AGENTS[1]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	18	constant	SUBSCRIPTION_USER_AGENTS[2]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	19	constant	SUBSCRIPTION_USER_AGENTS[3]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	20	constant	SUBSCRIPTION_USER_AGENTS[4]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	21	constant	SUBSCRIPTION_USER_AGENTS[5]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	24	constant	SUBSCRIPTION_FETCH_TIMEOUT_MS	差异（30s vs 15s）	fetch.go:26 DefaultFetchTimeout	462 15000ms；main 30s	代码对照	代码对照	
+subscription-fetch.mjs	25	constant	MAX_SUBSCRIPTION_RESPONSE_BYTES	差异（16MiB vs 5MiB）	fetch.go:22 MaxBodyBytes	462 5MiB；main 16MiB	代码对照	代码对照	
+subscription-fetch.mjs	26	constant	MAX_SUBSCRIPTION_REDIRECTS	差异（Go 默认 10 次跳转）	fetch.go:46 http.Client	462 最多 3 次；main 用默认 10 次	代码对照	代码对照	
+subscription-fetch.mjs	30	function	normalizeUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
+subscription-fetch.mjs	32	branch	normalizeUrls 归一化	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
+subscription-fetch.mjs	36	function	subscriptionUrls	一致	backend/internal/subs/subs.go:200-245 normalizeSource	url/urls 去重、trim、只留 http(s)	测试通过	代码对照	
+subscription-fetch.mjs	43	function	describeEmptyResult	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	44	branch	format === 'unknown'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	48	default	skipped	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	49	branch	list.length	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	52	constant	groups	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	53	branch	for (const s of list)	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	57	branch	parts	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	58	branch	返回「节点都用不了」文案	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	60	default	describeEmptyResult 兜底	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	64	function	skippedLabel	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	65	default	name	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	66	branch	reason === 'unsupported-transport'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	70	branch	reason === 'unsupported-plugin'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	71	branch	reason === 'invalid'	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	72	default	skippedLabel 兜底	缺失（main 无空结果/跳过原因文案）	backend/internal/sub/parse.go finish	462 按协议+原因分组；main 只回没有可用节点	代码对照	代码对照	
+subscription-fetch.mjs	77	constant	LINK_INVALID_STATUSES	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	78	export	describeRejection	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	80	branch	statuses[0] === 429	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	81	branch	codes	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	82	constant	codeText	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	83	branch	codes.every(LINK_INVALID_STATUSES.has)	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	86	branch	codes.every(c >= 500)	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	87	default	describeRejection 兜底	缺失（main 无状态码分类说明）	backend/internal/sub/fetch.go FetchError	462 区分 429/401/403/404/410/5xx；main 统一回 HTTP 状态	代码对照	代码对照	
+subscription-fetch.mjs	96	export	newAttemptState	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	103	export	evaluateAttempt	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	104	constant	next	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	105	branch	if (error)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	110	branch	!(status >= 200 && status < 300)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	114	branch	status === 429 ? 'stop' : 'next'	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	116	branch	parseSubscription(body || '')	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	117	branch	parsed.nodes.length	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	118	branch	if (!next.firstParsed)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	119	default	evaluateAttempt 无节点	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	123	export	attemptsTried	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	126	export	attemptFailure	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	127	branch	if (state.firstParsed)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	128	branch	if (state.transportError)	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	129	default	describeRejection	缺失（main 无多 UA 尝试状态机）	backend/internal/subs/subs.go load	462 逐个 UA 尝试并记录 rejected；main 单次拉取	代码对照	代码对照	
+subscription-fetch.mjs	138	export	finishSubscription	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	139	constant	base / opts	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	140	branch	parts.length === 1	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	141	branch	excludeNodes	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	143	function	renameNodes	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	148	function	previewRename	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	151	default	usage	一致（Go 路径等价）	backend/internal/subs/subs.go load/Create	过滤→改名→预览→用量	代码对照	代码对照	
+subscription-fetch.mjs	155	function	mergeParts	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	156	constant	seen	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	158	branch	for (const part of parts)	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	159	branch	for (const node of part.nodes)	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	161	branch	if (seen.has(key)) continue	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	166	constant	formats	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	167	default	mergeParts 返回	一致	backend/internal/subs/subs.go load merge	多地址按顺序拼接、重复节点去重、format 用 + 连接	代码对照	代码对照	
+subscription-fetch.mjs	171	export	refreshedFields	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	
+subscription-fetch.mjs	172	field	format	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	
+subscription-fetch.mjs	173	field	nodeCount	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	
+subscription-fetch.mjs	174	default	renameOptions	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	
+subscription-fetch.mjs	175	field	updatedAt	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	
+subscription-fetch.mjs	176	branch	...(resolved.usage ? ... : {})	一致	backend/internal/subs/subs.go 刷新路径	format/nodeCount/renameOptions/updatedAt/usage 写回	代码对照	代码对照	

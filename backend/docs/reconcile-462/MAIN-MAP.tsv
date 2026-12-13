@@ -4492,79 +4492,79 @@ singbox-in.test.mjs	32	wg.server_port	backend/internal/sub/singbox.go:121-126	�
 singbox-in.test.mjs	33	wg.fields.private_key	backend/internal/sub/singbox.go:133	一致
 singbox-in.test.mjs	34	wg.fields.peer_public_key	backend/internal/sub/singbox.go:134	一致
 singbox-in.test.mjs	35	wg.fields.local_address	backend/internal/sub/singbox.go:135	一致
-subscription-fetch.mjs	4	parseSubscription		未定位
-subscription-fetch.mjs	5	excludeNodes, previewRename, renameNodes, subscriptionRenameOptions		未定位
-subscription-fetch.mjs	15	SUBSCRIPTION_USER_AGENTS		未定位
-subscription-fetch.mjs	16	SUBSCRIPTION_USER_AGENTS[0]		未定位
-subscription-fetch.mjs	17	SUBSCRIPTION_USER_AGENTS[1]		未定位
-subscription-fetch.mjs	18	SUBSCRIPTION_USER_AGENTS[2]		未定位
-subscription-fetch.mjs	19	SUBSCRIPTION_USER_AGENTS[3]		未定位
-subscription-fetch.mjs	20	SUBSCRIPTION_USER_AGENTS[4]		未定位
-subscription-fetch.mjs	21	SUBSCRIPTION_USER_AGENTS[5]		未定位
-subscription-fetch.mjs	24	SUBSCRIPTION_FETCH_TIMEOUT_MS		未定位
-subscription-fetch.mjs	25	MAX_SUBSCRIPTION_RESPONSE_BYTES		未定位
-subscription-fetch.mjs	26	MAX_SUBSCRIPTION_REDIRECTS		未定位
-subscription-fetch.mjs	30	normalizeUrls		未定位
-subscription-fetch.mjs	32	normalizeUrls 归一化		未定位
-subscription-fetch.mjs	36	subscriptionUrls		未定位
-subscription-fetch.mjs	43	describeEmptyResult		未定位
-subscription-fetch.mjs	44	format === 'unknown'	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription-fetch.mjs	48	skipped	backend/internal/contentfilter/defaults.go:43	已定位
-subscription-fetch.mjs	49	list.length	backend/internal/clientapp/devices.go:189	已定位
-subscription-fetch.mjs	52	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-subscription-fetch.mjs	53	for (const s of list)		未定位
-subscription-fetch.mjs	57	parts	backend/cmd/openbox-backend/main.go:463	已定位
-subscription-fetch.mjs	58	返回「节点都用不了」文案		未定位
-subscription-fetch.mjs	60	describeEmptyResult 兜底		未定位
-subscription-fetch.mjs	64	skippedLabel		未定位
-subscription-fetch.mjs	65	name	backend/internal/clientapp/app_public.go:176	已定位
-subscription-fetch.mjs	66	reason === 'unsupported-transport'	backend/internal/contentfilter/rules.go:180	已定位
-subscription-fetch.mjs	70	reason === 'unsupported-plugin'	backend/internal/contentfilter/rules.go:180	已定位
-subscription-fetch.mjs	71	reason === 'invalid'	backend/internal/contentfilter/rules.go:180	已定位
-subscription-fetch.mjs	72	skippedLabel 兜底		未定位
-subscription-fetch.mjs	77	LINK_INVALID_STATUSES		未定位
-subscription-fetch.mjs	78	describeRejection		未定位
-subscription-fetch.mjs	80	statuses[0] === 429		未定位
-subscription-fetch.mjs	81	codes	backend/internal/clientapp/clientfile.go:440	已定位
-subscription-fetch.mjs	82	codeText		未定位
-subscription-fetch.mjs	83	codes.every(LINK_INVALID_STATUSES.has)	backend/internal/clientapp/clientfile.go:440	已定位
-subscription-fetch.mjs	86	codes.every(c >= 500)	backend/internal/clientapp/clientfile.go:440	已定位
-subscription-fetch.mjs	87	describeRejection 兜底		未定位
-subscription-fetch.mjs	96	newAttemptState		未定位
-subscription-fetch.mjs	103	evaluateAttempt		未定位
-subscription-fetch.mjs	104	next	backend/internal/dnsplan/regex.go:265	已定位
-subscription-fetch.mjs	105	if (error)		未定位
-subscription-fetch.mjs	110	!(status >= 200 && status < 300)		未定位
-subscription-fetch.mjs	114	status === 429 ? 'stop' : 'next'	backend/internal/contentfilter/rules.go:306	已定位
-subscription-fetch.mjs	116	parseSubscription(body || '')		未定位
-subscription-fetch.mjs	117	parsed.nodes.length	backend/internal/mihomo/dnsconfig.go:482	已定位
-subscription-fetch.mjs	118	if (!next.firstParsed)		未定位
-subscription-fetch.mjs	119	evaluateAttempt 无节点		未定位
-subscription-fetch.mjs	123	attemptsTried		未定位
-subscription-fetch.mjs	126	attemptFailure		未定位
-subscription-fetch.mjs	127	if (state.firstParsed)		未定位
-subscription-fetch.mjs	128	if (state.transportError)		未定位
-subscription-fetch.mjs	129	describeRejection		未定位
-subscription-fetch.mjs	138	finishSubscription		未定位
-subscription-fetch.mjs	139	base / opts	backend/internal/kernelgen/kernelgen.go:332	已定位
-subscription-fetch.mjs	140	parts.length === 1	backend/cmd/openbox-backend/main.go:463	已定位
-subscription-fetch.mjs	141	excludeNodes		未定位
-subscription-fetch.mjs	143	renameNodes		未定位
-subscription-fetch.mjs	148	previewRename		未定位
-subscription-fetch.mjs	151	usage	backend/internal/subs/subs.go:278	已定位
-subscription-fetch.mjs	155	mergeParts		未定位
-subscription-fetch.mjs	156	seen	backend/internal/system/container.go:150	已定位
-subscription-fetch.mjs	158	for (const part of parts)		未定位
-subscription-fetch.mjs	159	for (const node of part.nodes)		未定位
-subscription-fetch.mjs	161	if (seen.has(key)) continue		未定位
-subscription-fetch.mjs	166	formats	backend/internal/subs/subs.go:280	已定位
-subscription-fetch.mjs	167	mergeParts 返回		未定位
-subscription-fetch.mjs	171	refreshedFields		未定位
-subscription-fetch.mjs	172	format	backend/internal/kernelgen/kernelgen.go:319	已定位
-subscription-fetch.mjs	173	nodeCount		未定位
-subscription-fetch.mjs	174	renameOptions		未定位
-subscription-fetch.mjs	175	updatedAt		未定位
-subscription-fetch.mjs	176	...(resolved.usage ? ... : {})		未定位
+subscription-fetch.mjs	4	parseSubscription	backend/internal/subs；backend/internal/sub	一致（Go 路径拆分）
+subscription-fetch.mjs	5	excludeNodes, previewRename, renameNodes, subscriptionRenameOptions	backend/internal/subs；backend/internal/sub	一致（Go 路径拆分）
+subscription-fetch.mjs	15	SUBSCRIPTION_USER_AGENTS	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	16	SUBSCRIPTION_USER_AGENTS[0]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	17	SUBSCRIPTION_USER_AGENTS[1]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	18	SUBSCRIPTION_USER_AGENTS[2]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	19	SUBSCRIPTION_USER_AGENTS[3]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	20	SUBSCRIPTION_USER_AGENTS[4]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	21	SUBSCRIPTION_USER_AGENTS[5]	backend/internal/sub/fetch.go:25	差异（main 订阅拉取只用一个 UA）
+subscription-fetch.mjs	24	SUBSCRIPTION_FETCH_TIMEOUT_MS	fetch.go:26 DefaultFetchTimeout	差异（30s vs 15s）
+subscription-fetch.mjs	25	MAX_SUBSCRIPTION_RESPONSE_BYTES	fetch.go:22 MaxBodyBytes	差异（16MiB vs 5MiB）
+subscription-fetch.mjs	26	MAX_SUBSCRIPTION_REDIRECTS	fetch.go:46 http.Client	差异（Go 默认 10 次跳转）
+subscription-fetch.mjs	30	normalizeUrls	backend/internal/subs/subs.go:200-245 normalizeSource	一致
+subscription-fetch.mjs	32	normalizeUrls 归一化	backend/internal/subs/subs.go:200-245 normalizeSource	一致
+subscription-fetch.mjs	36	subscriptionUrls	backend/internal/subs/subs.go:200-245 normalizeSource	一致
+subscription-fetch.mjs	43	describeEmptyResult	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	44	format === 'unknown'	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	48	skipped	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	49	list.length	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	52	groups	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	53	for (const s of list)	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	57	parts	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	58	返回「节点都用不了」文案	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	60	describeEmptyResult 兜底	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	64	skippedLabel	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	65	name	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	66	reason === 'unsupported-transport'	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	70	reason === 'unsupported-plugin'	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	71	reason === 'invalid'	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	72	skippedLabel 兜底	backend/internal/sub/parse.go finish	缺失（main 无空结果/跳过原因文案）
+subscription-fetch.mjs	77	LINK_INVALID_STATUSES	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	78	describeRejection	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	80	statuses[0] === 429	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	81	codes	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	82	codeText	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	83	codes.every(LINK_INVALID_STATUSES.has)	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	86	codes.every(c >= 500)	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	87	describeRejection 兜底	backend/internal/sub/fetch.go FetchError	缺失（main 无状态码分类说明）
+subscription-fetch.mjs	96	newAttemptState	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	103	evaluateAttempt	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	104	next	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	105	if (error)	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	110	!(status >= 200 && status < 300)	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	114	status === 429 ? 'stop' : 'next'	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	116	parseSubscription(body || '')	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	117	parsed.nodes.length	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	118	if (!next.firstParsed)	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	119	evaluateAttempt 无节点	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	123	attemptsTried	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	126	attemptFailure	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	127	if (state.firstParsed)	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	128	if (state.transportError)	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	129	describeRejection	backend/internal/subs/subs.go load	缺失（main 无多 UA 尝试状态机）
+subscription-fetch.mjs	138	finishSubscription	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	139	base / opts	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	140	parts.length === 1	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	141	excludeNodes	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	143	renameNodes	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	148	previewRename	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	151	usage	backend/internal/subs/subs.go load/Create	一致（Go 路径等价）
+subscription-fetch.mjs	155	mergeParts	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	156	seen	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	158	for (const part of parts)	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	159	for (const node of part.nodes)	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	161	if (seen.has(key)) continue	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	166	formats	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	167	mergeParts 返回	backend/internal/subs/subs.go load merge	一致
+subscription-fetch.mjs	171	refreshedFields	backend/internal/subs/subs.go 刷新路径	一致
+subscription-fetch.mjs	172	format	backend/internal/subs/subs.go 刷新路径	一致
+subscription-fetch.mjs	173	nodeCount	backend/internal/subs/subs.go 刷新路径	一致
+subscription-fetch.mjs	174	renameOptions	backend/internal/subs/subs.go 刷新路径	一致
+subscription-fetch.mjs	175	updatedAt	backend/internal/subs/subs.go 刷新路径	一致
+subscription-fetch.mjs	176	...(resolved.usage ? ... : {})	backend/internal/subs/subs.go 刷新路径	一致
 subscription-schedule.mjs	8	normalizeAutoUpdate	backend/internal/subs/subs.go:682 validateAutoUpdate	实质差异（main 无归一化入口）
 subscription-schedule.mjs	9	!raw || typeof raw !== 'object' || raw.enabled !== true	subs.go:683-685	一致（null 允许）
 subscription-schedule.mjs	10	raw.mode === 'hours'	subs.go:700-702；schedule.go:53-61	实质差异（main 只校验不裁剪）
