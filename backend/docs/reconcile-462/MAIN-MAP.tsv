@@ -3529,17 +3529,17 @@ groups.mjs	27	return { groups }	core/internal/groups；backend/internal/nodegrou
 groups.mjs	30	buildProxyGroupModel	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
 groups.mjs	30	buildProxyGroupModel	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
 groups.mjs	32	return { regionGroups, allGroupTags }	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
-groups.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-groups.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-groups.test.mjs	3	groupNodesByRegion, buildProxyGroupModel		未定位
-groups.test.mjs	4	createNode		未定位
-groups.test.mjs	6	mk		未定位
-groups.test.mjs	8	groupNodesByRegion 按区域首段聚合,默认 urltest		未定位
-groups.test.mjs	16	groupNodesByRegion 支持 select 组类型		未定位
-groups.test.mjs	21	buildProxyGroupModel 汇总所有区域组名		未定位
-groups.test.mjs	27	空输入		未定位
-groups.test.mjs	31	带订阅名前缀的节点仍按地区分组		未定位
-groups.test.mjs	42	认不出国别的节点分到「其他地区」组		未定位
+groups.test.mjs	1	node:assert/strict	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	2	node:test	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	3	groupNodesByRegion, buildProxyGroupModel	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	4	createNode	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	6	mk	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	8	groupNodesByRegion 按区域首段聚合,默认 urltest	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	16	groupNodesByRegion 支持 select 组类型	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	21	buildProxyGroupModel 汇总所有区域组名	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	27	空输入	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	31	带订阅名前缀的节点仍按地区分组	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
+groups.test.mjs	42	认不出国别的节点分到「其他地区」组	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组测试）
 hot-swap.mjs	4	GROUP_TYPES	backend/internal/hotswap/hotswap.go	一致
 hot-swap.mjs	5	isGroup	backend/internal/hotswap/hotswap.go	一致
 hot-swap.mjs	8	canonical	backend/internal/hotswap/hotswap.go	一致
