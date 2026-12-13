@@ -280,11 +280,54 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 	}
 	merged.Format = strings.Join(formats, "+")
 	if len(merged.Nodes) == 0 {
-		return nil, nil, sub.ErrNoNodes
+		return nil, nil, fmt.Errorf("%w:%s", sub.ErrNoNodes, describeEmpty(merged))
 	}
 	report(ctx, Progress{Stage: "parsing"})
 	attachRates(merged, r.rates)
 	return merged, usage, nil
+}
+
+// describeEmpty 把「一个节点都没有」的原因按协议 + 原因分组,对应上游
+// engine/subscription-fetch.mjs 的 describeEmptyResult。
+func describeEmpty(res *sub.Result) string {
+	format := res.Format
+	if format == "" {
+		format = "未知"
+	}
+	if len(res.Skipped) == 0 {
+		return fmt.Sprintf("订阅解析成功（%s 格式）,但里面一个节点都没有。", format)
+	}
+	counts := map[string]int{}
+	order := []string{}
+	for _, s := range res.Skipped {
+		label := s.Type + "（" + skipReasonLabel(s) + "）"
+		if counts[label] == 0 {
+			order = append(order, label)
+		}
+		counts[label]++
+	}
+	parts := make([]string, 0, len(order))
+	for _, label := range order {
+		parts = append(parts, fmt.Sprintf("%d 个 %s", counts[label], label))
+	}
+	return fmt.Sprintf("订阅解析成功（%s 格式）,但节点都用不了:%s", format, strings.Join(parts, "、"))
+}
+
+func skipReasonLabel(s sub.Skipped) string {
+	switch s.Reason {
+	case "unsupported-transport":
+		d := strings.TrimPrefix(s.Detail, "unsupported transport: ")
+		return strings.ToUpper(d) + " 传输,内核没有这种传输"
+	case "unsupported-plugin":
+		return s.Detail + " 插件不支持"
+	case "invalid":
+		if s.Detail != "" {
+			return s.Detail
+		}
+		return "链接或字段写法不对"
+	default:
+		return "不支持这种协议"
+	}
 }
 
 // fetchAndParse 拉一份订阅并解析。用户没指定 UA 时按上游的 UA 列表依次尝试:

@@ -28,14 +28,14 @@ subscription.test.mjs	36	test	assert detectSubscriptionFormat	一致（Go 测试
 subscription.test.mjs	37	test	parseSubscription(text)	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	38	test	assert format	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	39	test	assert nodes.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
-subscription.test.mjs	44	test	分享链接解析不了的记下协议和原因,提示里写明	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	45	constant	vmessKcp	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	46	constant	text	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	54	test	parsed	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	55	test	assert format	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	56	test	assert nodes.length	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	57	test	assert skipped 明细	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
-subscription.test.mjs	65	test	assert describeEmptyResult(parsed)	差异（main 无按协议/原因分组文案）	backend/internal/sub/parse.go finish	462 的 describeEmptyResult 输出「N 个协议（原因）」；main 只回没有可用节点	代码对照	行为测试	
+subscription.test.mjs	44	test	分享链接解析不了的记下协议和原因,提示里写明	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	45	constant	vmessKcp	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	46	constant	text	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	54	test	parsed	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	55	test	assert format	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	56	test	assert nodes.length	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	57	test	assert skipped 明细	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
+subscription.test.mjs	65	test	assert describeEmptyResult(parsed)	一致（本轮补齐）	backend/internal/subs/subs.go describeEmpty	按协议+原因分组输出「N 个 协议（原因）」	测试通过	行为测试	
 subscription.test.mjs	72	test	Clash 订阅里 XHTTP 传输的 vless 全被跳过时...	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	73	constant	yaml	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	74	test	parsed	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	

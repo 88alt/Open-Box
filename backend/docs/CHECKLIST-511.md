@@ -94,7 +94,7 @@
 - [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记，22/22 已对账；1 条 total=0 差异已登记。证据：`compare/subscription-userinfo.mjs.tsv`；提交 7b01f09e。
 - [x] 462-082 `subscription-userinfo.test.mjs`：20/20 行，16 条登记，16/16 已对账。证据：`compare/subscription-userinfo.test.mjs.tsv` + ParseUserinfo 测试；提交 7b01f09e。
 - [x] 462-083 `subscription.mjs`：67/67 行，43 条登记，43/43 已对账。证据：`compare/subscription.mjs.tsv` + sub 解析测试；提交 7b01f09e。
-- [x] 462-084 `subscription.test.mjs`：104/104 行，55 条登记，55/55 已对账；REALITY 公钥校验已补，空结果文案差异仍登记。证据：`compare/subscription.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-084 `subscription.test.mjs`：104/104 行，55 条登记，55/55 已对账；REALITY 公钥校验与空结果文案已补。证据：`compare/subscription.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-085 `test-url.mjs`：48/48 行，28 条登记，28/28 已对账；5 条状态码规范化差异已登记。证据：`compare/test-url.mjs.tsv`；提交 7b01f09e。
 - [x] 462-086 `test-url.test.mjs`：61/61 行，42 条登记，42/42 已对账。证据：`compare/test-url.test.mjs.tsv` + profile/latency 测试；提交 7b01f09e。
 - [x] 462-087 `user-groups.mjs`：471/471 行，206 条登记，206/206 已对账。证据：`compare/user-groups.mjs.tsv` + groups 测试；提交 7b01f09e。
