@@ -4012,53 +4012,53 @@ routing-model.test.mjs	591	后端设置「直连不进内核」关掉：入口�
 routing-model.test.mjs	606	规则备注(#238)：notes 按「类型:值」存、去空白截 60 字	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
 routing-model.test.mjs	620	域名/IP 条件分两份；规则集按类型分；拆「连接没有域名」前提	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
 routing-model.test.mjs	640	stripNoDomainGuardText：去掉 domain_regex 前提改成标记	core/internal/routing/model_vectors_test.go；migrate_vectors_test.go	一致
-routing.test.mjs	1	assert		未定位
-routing.test.mjs	2	test		未定位
-routing.test.mjs	3	buildRoute		未定位
-routing.test.mjs	4	FLIP_FALLBACK_TAG, andRule, flipFlagTag		未定位
-routing.test.mjs	5	noDomainGuard		未定位
-routing.test.mjs	7	RULESET_DIR		未定位
-routing.test.mjs	8	build	backend/internal/singbox/rulelists.go:303	已定位
-routing.test.mjs	10	policy		未定位
-routing.test.mjs	12	ipOnly	backend/internal/dnsdecide/sets.go:534	已定位
-routing.test.mjs	16	P		未定位
-routing.test.mjs	17	固定前缀规则（GitHub #550 / #156）		未定位
-routing.test.mjs	30	没有站点集时全部流量落到兜底「其他」		未定位
-routing.test.mjs	36	站点集按顺序生成规则，出站为同名 selector		未定位
-routing.test.mjs	46	规则集链接按形状表引用域名/IP 两份 .srs 并登记		未定位
-routing.test.mjs	60	站点集五类条件：域名在前、IP 在后且只管无域名连接		未定位
-routing.test.mjs	87	没有任何规则的站点集被丢掉		未定位
-routing.test.mjs	92	名叫「其他」的站点集被丢掉		未定位
-routing.test.mjs	98	dnsmasq 模式：tun 网段:53 交回本机 dnsmasq		未定位
-routing.test.mjs	111	dnsMode=off 只劫持 dns-in 自身查询	backend/internal/mihomo/buildconfig.go:202	已定位
-routing.test.mjs	118	dnsMode=hijack：dns-in 一律劫持（GitHub #550）	backend/internal/mihomo/buildconfig.go:202	已定位
-routing.test.mjs	128	dnsMode=dnsmasq 只劫持 dns-in 避免自环	backend/internal/mihomo/buildconfig.go:202	已定位
-routing.test.mjs	136	地区档案：选中地区按动作拆站点集接在用户站点集后		未定位
-routing.test.mjs	159	一条地区里直连+代理规则拆成两个站点集		未定位
-routing.test.mjs	179	有 fallbackDefault 的档案不再翻译地区		未定位
-routing.test.mjs	189	更老档案：categories 变成站点集		未定位
-routing.test.mjs	199	始终直连里非中国规则集变成默认直连站点集		未定位
-routing.test.mjs	204	订阅/节点站点直连紧跟私网与 NTP 规则		未定位
-routing.test.mjs	214	终端分流：来源网段走指定出口，出口不存在则丢弃		未定位
-routing.test.mjs	232	customRules		未定位
-routing.test.mjs	233	R		未定位
-routing.test.mjs	235	每行各走各的出口，按行先后进配置		未定位
-routing.test.mjs	247	前置自定义分流优先级最高（仅 tun 防回环在前）		未定位
-routing.test.mjs	271	NTP 直连排在前置自定义之后（GitHub #156）		未定位
-routing.test.mjs	278	前置自定义排在 ip_is_private 之前		未定位
-routing.test.mjs	290	四种条件映射内核字段；geosite/规则集链接进 rule_set 并登记		未定位
-routing.test.mjs	318	direct / block 占位换算内置出站当时名字	backend/cmd/openbox-backend/main.go:2214	已定位
-routing.test.mjs	327	出口不在配置里的行跳过		未定位
-routing.test.mjs	335	停用或没有行时整块不出规则		未定位
-routing.test.mjs	341	值或出口空着的行归一化时丢弃		未定位
-routing.test.mjs	351	IPv6 分层：代理 v6 降为 IPv4 拒绝		未定位
-routing.test.mjs	389	屏蔽 QUIC(#163)		未定位
-routing.test.mjs	427	IP 只管 IP、域名只管域名（2026-09-26 用户反馈）	backend/internal/egresscountry/egresscountry.go:143	已定位
-routing.test.mjs	454	预解析（第五轮任务 4）：仅当前面存在按目标 IP 判的规则时给后面的域名规则插 resolve		未定位
-routing.test.mjs	502	终端分流「直连」首包预判 bypass 规则排在 sniff 前		未定位
-routing.test.mjs	544	首包预判未开或无直连终端时不写 bypass		未定位
-routing.test.mjs	553	订阅与节点直连地址首包预判，排在直连终端前		未定位
-routing.test.mjs	577	dnsmasq 模式：名单外终端直连 DNS 入站同样劫持		未定位
+routing.test.mjs	1	assert	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	2	test	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	3	buildRoute	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	4	FLIP_FALLBACK_TAG, andRule, flipFlagTag	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	5	noDomainGuard	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	7	RULESET_DIR	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	8	build	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	10	policy	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	12	ipOnly	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	16	P	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	17	固定前缀规则（GitHub #550 / #156）	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	30	没有站点集时全部流量落到兜底「其他」	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	36	站点集按顺序生成规则，出站为同名 selector	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	46	规则集链接按形状表引用域名/IP 两份 .srs 并登记	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	60	站点集五类条件：域名在前、IP 在后且只管无域名连接	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	87	没有任何规则的站点集被丢掉	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	92	名叫「其他」的站点集被丢掉	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	98	dnsmasq 模式：tun 网段:53 交回本机 dnsmasq	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	111	dnsMode=off 只劫持 dns-in 自身查询	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	118	dnsMode=hijack：dns-in 一律劫持（GitHub #550）	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	128	dnsMode=dnsmasq 只劫持 dns-in 避免自环	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	136	地区档案：选中地区按动作拆站点集接在用户站点集后	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	159	一条地区里直连+代理规则拆成两个站点集	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	179	有 fallbackDefault 的档案不再翻译地区	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	189	更老档案：categories 变成站点集	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	199	始终直连里非中国规则集变成默认直连站点集	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	204	订阅/节点站点直连紧跟私网与 NTP 规则	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	214	终端分流：来源网段走指定出口，出口不存在则丢弃	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	232	customRules	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	233	R	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	235	每行各走各的出口，按行先后进配置	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	247	前置自定义分流优先级最高（仅 tun 防回环在前）	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	271	NTP 直连排在前置自定义之后（GitHub #156）	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	278	前置自定义排在 ip_is_private 之前	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	290	四种条件映射内核字段；geosite/规则集链接进 rule_set 并登记	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	318	direct / block 占位换算内置出站当时名字	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	327	出口不在配置里的行跳过	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	335	停用或没有行时整块不出规则	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	341	值或出口空着的行归一化时丢弃	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	351	IPv6 分层：代理 v6 降为 IPv4 拒绝	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	389	屏蔽 QUIC(#163)	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	427	IP 只管 IP、域名只管域名（2026-09-26 用户反馈）	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	454	预解析（第五轮任务 4）：仅当前面存在按目标 IP 判的规则时给后面的域名规则插 resolve	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	502	终端分流「直连」首包预判 bypass 规则排在 sniff 前	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	544	首包预判未开或无直连终端时不写 bypass	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	553	订阅与节点直连地址首包预判，排在直连终端前	core/internal/routing/route*_test.go；golden	一致
+routing.test.mjs	577	dnsmasq 模式：名单外终端直连 DNS 入站同样劫持	core/internal/routing/route*_test.go；golden	一致
 rule-list.test.mjs	1	assert	backend/internal/rulelist/rulelist_test.go	一致
 rule-list.test.mjs	2	test	backend/internal/rulelist/rulelist_test.go	一致
 rule-list.test.mjs	3	rule-list.mjs 导出	backend/internal/rulelist/rulelist_test.go	一致

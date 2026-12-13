@@ -1,0 +1,48 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+routing.test.mjs	1	import	assert	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	2	import	test	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	3	import	buildRoute	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	4	import	FLIP_FALLBACK_TAG, andRule, flipFlagTag	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	5	import	noDomainGuard	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	7	constant	RULESET_DIR	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	8	function	build	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	10	function	policy	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	12	function	ipOnly	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	16	constant	P	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	17	test	固定前缀规则（GitHub #550 / #156）	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	30	test	没有站点集时全部流量落到兜底「其他」	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	36	test	站点集按顺序生成规则，出站为同名 selector	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	46	test	规则集链接按形状表引用域名/IP 两份 .srs 并登记	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	60	test	站点集五类条件：域名在前、IP 在后且只管无域名连接	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	87	test	没有任何规则的站点集被丢掉	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	92	test	名叫「其他」的站点集被丢掉	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	98	test	dnsmasq 模式：tun 网段:53 交回本机 dnsmasq	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	111	test	dnsMode=off 只劫持 dns-in 自身查询	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	118	test	dnsMode=hijack：dns-in 一律劫持（GitHub #550）	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	128	test	dnsMode=dnsmasq 只劫持 dns-in 避免自环	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	136	test	地区档案：选中地区按动作拆站点集接在用户站点集后	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	159	test	一条地区里直连+代理规则拆成两个站点集	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	179	test	有 fallbackDefault 的档案不再翻译地区	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	189	test	更老档案：categories 变成站点集	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	199	test	始终直连里非中国规则集变成默认直连站点集	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	204	test	订阅/节点站点直连紧跟私网与 NTP 规则	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	214	test	终端分流：来源网段走指定出口，出口不存在则丢弃	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	232	constant	customRules	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	233	function	R	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	235	test	每行各走各的出口，按行先后进配置	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	247	test	前置自定义分流优先级最高（仅 tun 防回环在前）	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	271	test	NTP 直连排在前置自定义之后（GitHub #156）	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	278	test	前置自定义排在 ip_is_private 之前	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	290	test	四种条件映射内核字段；geosite/规则集链接进 rule_set 并登记	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	318	test	direct / block 占位换算内置出站当时名字	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	327	test	出口不在配置里的行跳过	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	335	test	停用或没有行时整块不出规则	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	341	test	值或出口空着的行归一化时丢弃	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	351	test	IPv6 分层：代理 v6 降为 IPv4 拒绝	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	389	test	屏蔽 QUIC(#163)	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	427	test	IP 只管 IP、域名只管域名（2026-09-26 用户反馈）	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	454	test	预解析（第五轮任务 4）：仅当前面存在按目标 IP 判的规则时给后面的域名规则插 resolve	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	502	test	终端分流「直连」首包预判 bypass 规则排在 sniff 前	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	544	test	首包预判未开或无直连终端时不写 bypass	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	553	test	订阅与节点直连地址首包预判，排在直连终端前	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	
+routing.test.mjs	577	test	dnsmasq 模式：名单外终端直连 DNS 入站同样劫持	一致	core/internal/routing/route*_test.go；golden	路由顺序/规则/拒绝期望相同	routing 测试	行为测试	

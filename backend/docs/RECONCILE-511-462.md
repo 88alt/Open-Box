@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4015,53 +4015,53 @@
 | 4011 | `routing-model.test.mjs:606` | test | 规则备注(#238)：notes 按「类型:值」存、去空白截 60 字 — normalizeNotes 过滤空值/非字符串；超长截 60；非对象返回 {}；normalizeRouting 保留 notes；备注不影响 routingFingerprint；custom 行 note trim，空为 undefined | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
 | 4012 | `routing-model.test.mjs:620` | test | 域名/IP 条件分两份；规则集按类型分；拆「连接没有域名」前提 — isIpRuleSetTag 识别 geoip-/list-ip；policyRouteMatches 返回 domain/ip 两段；splitNoDomainGuard 对 guarded/withFlag/plain 三种输入 | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
 | 4013 | `routing-model.test.mjs:640` | test | stripNoDomainGuardText：去掉 domain_regex 前提改成标记 — 两段实测原文去前提后输出无标记规则；无前提原样返回；undefined -> {rule:'',noDomain:false} | core/internal/routing/model_vectors_test.go；migrate_vectors_test.go | 归一化/迁移/规则拆分期望相同 | 一致 | routing 向量测试 | 行为测试 |  |
-| 4014 | `routing.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 4015 | `routing.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 4016 | `routing.test.mjs:3` | import | buildRoute — 从 ./routing.mjs 导入被替换测目标 |  |  | 未核对 |  |  |  |
-| 4017 | `routing.test.mjs:4` | import | FLIP_FALLBACK_TAG, andRule, flipFlagTag — 从 ./flip.mjs 导入翻转开关标签与规则组合工具 |  |  | 未核对 |  |  |  |
-| 4018 | `routing.test.mjs:5` | import | noDomainGuard — 从 ./routing-model.mjs 导入「连接没有域名」前提 |  |  | 未核对 |  |  |  |
-| 4019 | `routing.test.mjs:7` | constant | RULESET_DIR — 测试用规则集目录 '/data/rulesets' |  |  | 未核对 |  |  |  |
-| 4020 | `routing.test.mjs:8` | function | build — 测试辅助箭头函数：buildRoute(routing, RULESET_DIR, options) |  |  | 未核对 |  |  |  |
-| 4021 | `routing.test.mjs:10` | function | policy — 构造站点集 {id:'p1',name:'谷歌',rulesets:['geosite-google'],...over} |  |  | 未核对 |  |  |  |
-| 4022 | `routing.test.mjs:12` | function | ipOnly — 构造「只管没有域名的连接」的 IP 规则：andRule([match, noDomainGuard()], {outbound}) |  |  | 未核对 |  |  |  |
-| 4023 | `routing.test.mjs:16` | constant | P — 固定前缀规则条数 5（sniff + 两条 DNS 劫持 + 内网直连 + NTP 直连） |  |  | 未核对 |  |  |  |
-| 4024 | `routing.test.mjs:17` | test | 固定前缀规则（GitHub #550 / #156） — 前 5 条为 sniff、protocol dns 劫持、inbound dns-in 劫持、ip_is_private 直连、UDP 123 直连；auto_detect_interface=true，default_domain_resolver=dns-direct |  |  | 未核对 |  |  |  |
-| 4025 | `routing.test.mjs:30` | test | 没有站点集时全部流量落到兜底「其他」 — rules.slice(P) 为空，route.final 为 其他 |  |  | 未核对 |  |  |  |
-| 4026 | `routing.test.mjs:36` | test | 站点集按顺序生成规则，出站为同名 selector — geosite-google->谷歌、geosite-microsoft->微软，顺序保持 |  |  | 未核对 |  |  |  |
-| 4027 | `routing.test.mjs:46` | test | 规则集链接按形状表引用域名/IP 两份 .srs 并登记 — FNV-1a 计算 list- tag；domain+ip 时域名一份、IP 一份带 noDomainGuard；仅 ip 形状只出 ip 规则；无形状表按老样子引用一份 |  |  | 未核对 |  |  |  |
-| 4028 | `routing.test.mjs:60` | test | 站点集五类条件：域名在前、IP 在后且只管无域名连接 — 规则集/手写域名一条，IP 段与 geoip 各一条 ipOnly；domain_regex 校验字母域名与 IP 字面量；rulesetTags 含两个集合 |  |  | 未核对 |  |  |  |
-| 4029 | `routing.test.mjs:87` | test | 没有任何规则的站点集被丢掉 — 空条件规则在内核等于全部命中，故不输出规则 |  |  | 未核对 |  |  |  |
-| 4030 | `routing.test.mjs:92` | test | 名叫「其他」的站点集被丢掉 — 与兜底保留名重名时不生成规则，final 仍为 其他 |  |  | 未核对 |  |  |  |
-| 4031 | `routing.test.mjs:98` | test | dnsmasq 模式：tun 网段:53 交回本机 dnsmasq — hijack-dns(inbound dns-in)、ip_cidr tun 段+port 53 route 到 dnsmasq/override_address 127.0.0.1、随后 reject；hijack 模式无 override_address |  |  | 未核对 |  |  |  |
-| 4032 | `routing.test.mjs:111` | test | dnsMode=off 只劫持 dns-in 自身查询 — 仅 inbound dns-in 劫持，无 protocol dns 规则、无回交规则 |  |  | 未核对 |  |  |  |
-| 4033 | `routing.test.mjs:118` | test | dnsMode=hijack：dns-in 一律劫持（GitHub #550） — 两条 hijack-dns；inbound 规则排在内网直连前；dnsDirectInbound 时合并为 [dns-in,dns-in-direct] |  |  | 未核对 |  |  |  |
-| 4034 | `routing.test.mjs:128` | test | dnsMode=dnsmasq 只劫持 dns-in 避免自环 — rules[1] 为 inbound dns-in 劫持，且无 protocol dns |  |  | 未核对 |  |  |  |
-| 4035 | `routing.test.mjs:136` | test | 地区档案：选中地区按动作拆站点集接在用户站点集后 — geosite-cn 与 geoip-cn 各成规则，出站 中国大陆·直连，final 仍为 其他 |  |  | 未核对 |  |  |  |
-| 4036 | `routing.test.mjs:159` | test | 一条地区里直连+代理规则拆成两个站点集 — 日本·直连 与 日本·代理 两条规则 |  |  | 未核对 |  |  |  |
-| 4037 | `routing.test.mjs:179` | test | 有 fallbackDefault 的档案不再翻译地区 — 只输出用户站点集 geosite-google |  |  | 未核对 |  |  |  |
-| 4038 | `routing.test.mjs:189` | test | 更老档案：categories 变成站点集 — geosite-netflix 出站为同名站点集 |  |  | 未核对 |  |  |  |
-| 4039 | `routing.test.mjs:199` | test | 始终直连里非中国规则集变成默认直连站点集 — 存在 outbound 为 始终直连 的规则 |  |  | 未核对 |  |  |  |
-| 4040 | `routing.test.mjs:204` | test | 订阅/节点站点直连紧跟私网与 NTP 规则 — directHosts.domains 进 domain、cidrs 进 ip_cidr，出站 directTag 直连，其后才是站点集 |  |  | 未核对 |  |  |  |
-| 4041 | `routing.test.mjs:214` | test | 终端分流：来源网段走指定出口，出口不存在则丢弃 — source_ip_cidr 规则位于直连站点之后、站点集之前；不存在的组只留 1 条 |  |  | 未核对 |  |  |  |
-| 4042 | `routing.test.mjs:232` | constant | customRules — 构造 { custom: { rules } } 的辅助函数 |  |  | 未核对 |  |  |  |
-| 4043 | `routing.test.mjs:233` | function | R — 构造前置自定义行 {type:'domainSuffix',value:'openai.com',outbound:'VW / 香港-01',...over} |  |  | 未核对 |  |  |  |
-| 4044 | `routing.test.mjs:235` | test | 每行各走各的出口，按行先后进配置 — 两条 domain_suffix 规则分别指向 香港-01 / 美国-01 |  |  | 未核对 |  |  |  |
-| 4045 | `routing.test.mjs:247` | test | 前置自定义分流优先级最高（仅 tun 防回环在前） — 顺序断言 loop < 自定义 < ip_is_private < directHosts < clientRoutes < 站点集 |  |  | 未核对 |  |  |  |
-| 4046 | `routing.test.mjs:271` | test | NTP 直连排在前置自定义之后（GitHub #156） — port 123 自定义行可覆盖 NTP 直连规则 |  |  | 未核对 |  |  |  |
-| 4047 | `routing.test.mjs:278` | test | 前置自定义排在 ip_is_private 之前 — ipCidr 行生成 ipOnly(logical) 且早于私网直连；域名行同样在前 |  |  | 未核对 |  |  |  |
-| 4048 | `routing.test.mjs:290` | test | 四种条件映射内核字段；geosite/规则集链接进 rule_set 并登记 — domain/domainKeyword/ipCidr/geoip/ruleset/geosite/port 期望输出；port_range 1000:2000；ruleUrl 双份登记 |  |  | 未核对 |  |  |  |
-| 4049 | `routing.test.mjs:318` | test | direct / block 占位换算内置出站当时名字 — direct->直连、block->拒绝 |  |  | 未核对 |  |  |  |
-| 4050 | `routing.test.mjs:327` | test | 出口不在配置里的行跳过 — kernel outbound not found 会起不来，仅保留 ok.com 行 |  |  | 未核对 |  |  |  |
-| 4051 | `routing.test.mjs:335` | test | 停用或没有行时整块不出规则 — custom.enabled false 与 rules 为空均无 domain_suffix 规则 |  |  | 未核对 |  |  |  |
-| 4052 | `routing.test.mjs:341` | test | 值或出口空着的行归一化时丢弃 — 仅 value 与 outbound 都有的行保留 |  |  | 未核对 |  |  |  |
-| 4053 | `routing.test.mjs:351` | test | IPv6 分层：代理 v6 降为 IPv4 拒绝 — 前置自定义代理行前插 domain+ip_version6 reject；终端分流前插 source_ip_cidr+v6 reject；站点集每条规则前插带 flipFlagTag 开关的 v6 拒绝；兜底收尾一条 FLIP_FALLBACK_TAG；未开启时无 ip_version |  |  | 未核对 |  |  |  |
-| 4054 | `routing.test.mjs:389` | test | 屏蔽 QUIC(#163) — 代理规则前插 UDP 443 reject；站点集恒定插带开关的 QUIC 拒绝；端口规则不叠 443；兜底收尾；与 v6 拒绝叠加顺序 v6->QUIC->规则 |  |  | 未核对 |  |  |  |
-| 4055 | `routing.test.mjs:427` | test | IP 只管 IP、域名只管域名（2026-09-26 用户反馈） — custom ipCidr 行带 noDomainGuard 且 QUIC 拒绝同带前提；内置私网直连不带前提；站点集 geosite/geoip 拆分同理 |  |  | 未核对 |  |  |  |
-| 4056 | `routing.test.mjs:454` | test | 预解析（第五轮任务 4）：仅当前面存在按目标 IP 判的规则时给后面的域名规则插 resolve — resolve 规则顺序与各自 server（dns-custom-0/dns-client-0/dns-policy-0/dns-direct/dns-proxy）；resolve 排在分流规则前；仅 IP 规则后的域名站点集预解析；无 IP 规则或未给 resolvers 时不插 |  |  | 未核对 |  |  |  |
-| 4057 | `routing.test.mjs:502` | test | 终端分流「直连」首包预判 bypass 规则排在 sniff 前 — bypass 挂 ip_cidr/rule_set/port 取反条件；mac 终端用 source_mac_address；代理终端不进；bypass 终端不进内核；规则集在 rule_set 声明 |  |  | 未核对 |  |  |  |
-| 4058 | `routing.test.mjs:544` | test | 首包预判未开或无直连终端时不写 bypass — 仅在有直连终端/节点地址且 preMatchBypass 时生成，否则第一条是 sniff；无自定义分流时只挂 port 53 取反 |  |  | 未核对 |  |  |  |
-| 4059 | `routing.test.mjs:553` | test | 订阅与节点直连地址首包预判，排在直连终端前 — 节点 cidr bypass 在终端 bypass 之前；仅节点地址时也写；只有域名或未开预判时不写 |  |  | 未核对 |  |  |  |
-| 4060 | `routing.test.mjs:577` | test | dnsmasq 模式：名单外终端直连 DNS 入站同样劫持 — inbound 合并 [dns-in,dns-in-direct]；未配置时只有 [dns-in] |  |  | 未核对 |  |  |  |
+| 4014 | `routing.test.mjs:1` | import | assert — node:assert/strict | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4015 | `routing.test.mjs:2` | import | test — node:test | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4016 | `routing.test.mjs:3` | import | buildRoute — 从 ./routing.mjs 导入被替换测目标 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4017 | `routing.test.mjs:4` | import | FLIP_FALLBACK_TAG, andRule, flipFlagTag — 从 ./flip.mjs 导入翻转开关标签与规则组合工具 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4018 | `routing.test.mjs:5` | import | noDomainGuard — 从 ./routing-model.mjs 导入「连接没有域名」前提 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4019 | `routing.test.mjs:7` | constant | RULESET_DIR — 测试用规则集目录 '/data/rulesets' | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4020 | `routing.test.mjs:8` | function | build — 测试辅助箭头函数：buildRoute(routing, RULESET_DIR, options) | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4021 | `routing.test.mjs:10` | function | policy — 构造站点集 {id:'p1',name:'谷歌',rulesets:['geosite-google'],...over} | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4022 | `routing.test.mjs:12` | function | ipOnly — 构造「只管没有域名的连接」的 IP 规则：andRule([match, noDomainGuard()], {outbound}) | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4023 | `routing.test.mjs:16` | constant | P — 固定前缀规则条数 5（sniff + 两条 DNS 劫持 + 内网直连 + NTP 直连） | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4024 | `routing.test.mjs:17` | test | 固定前缀规则（GitHub #550 / #156） — 前 5 条为 sniff、protocol dns 劫持、inbound dns-in 劫持、ip_is_private 直连、UDP 123 直连；auto_detect_interface=true，default_domain_resolver=dns-direct | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4025 | `routing.test.mjs:30` | test | 没有站点集时全部流量落到兜底「其他」 — rules.slice(P) 为空，route.final 为 其他 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4026 | `routing.test.mjs:36` | test | 站点集按顺序生成规则，出站为同名 selector — geosite-google->谷歌、geosite-microsoft->微软，顺序保持 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4027 | `routing.test.mjs:46` | test | 规则集链接按形状表引用域名/IP 两份 .srs 并登记 — FNV-1a 计算 list- tag；domain+ip 时域名一份、IP 一份带 noDomainGuard；仅 ip 形状只出 ip 规则；无形状表按老样子引用一份 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4028 | `routing.test.mjs:60` | test | 站点集五类条件：域名在前、IP 在后且只管无域名连接 — 规则集/手写域名一条，IP 段与 geoip 各一条 ipOnly；domain_regex 校验字母域名与 IP 字面量；rulesetTags 含两个集合 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4029 | `routing.test.mjs:87` | test | 没有任何规则的站点集被丢掉 — 空条件规则在内核等于全部命中，故不输出规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4030 | `routing.test.mjs:92` | test | 名叫「其他」的站点集被丢掉 — 与兜底保留名重名时不生成规则，final 仍为 其他 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4031 | `routing.test.mjs:98` | test | dnsmasq 模式：tun 网段:53 交回本机 dnsmasq — hijack-dns(inbound dns-in)、ip_cidr tun 段+port 53 route 到 dnsmasq/override_address 127.0.0.1、随后 reject；hijack 模式无 override_address | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4032 | `routing.test.mjs:111` | test | dnsMode=off 只劫持 dns-in 自身查询 — 仅 inbound dns-in 劫持，无 protocol dns 规则、无回交规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4033 | `routing.test.mjs:118` | test | dnsMode=hijack：dns-in 一律劫持（GitHub #550） — 两条 hijack-dns；inbound 规则排在内网直连前；dnsDirectInbound 时合并为 [dns-in,dns-in-direct] | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4034 | `routing.test.mjs:128` | test | dnsMode=dnsmasq 只劫持 dns-in 避免自环 — rules[1] 为 inbound dns-in 劫持，且无 protocol dns | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4035 | `routing.test.mjs:136` | test | 地区档案：选中地区按动作拆站点集接在用户站点集后 — geosite-cn 与 geoip-cn 各成规则，出站 中国大陆·直连，final 仍为 其他 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4036 | `routing.test.mjs:159` | test | 一条地区里直连+代理规则拆成两个站点集 — 日本·直连 与 日本·代理 两条规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4037 | `routing.test.mjs:179` | test | 有 fallbackDefault 的档案不再翻译地区 — 只输出用户站点集 geosite-google | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4038 | `routing.test.mjs:189` | test | 更老档案：categories 变成站点集 — geosite-netflix 出站为同名站点集 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4039 | `routing.test.mjs:199` | test | 始终直连里非中国规则集变成默认直连站点集 — 存在 outbound 为 始终直连 的规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4040 | `routing.test.mjs:204` | test | 订阅/节点站点直连紧跟私网与 NTP 规则 — directHosts.domains 进 domain、cidrs 进 ip_cidr，出站 directTag 直连，其后才是站点集 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4041 | `routing.test.mjs:214` | test | 终端分流：来源网段走指定出口，出口不存在则丢弃 — source_ip_cidr 规则位于直连站点之后、站点集之前；不存在的组只留 1 条 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4042 | `routing.test.mjs:232` | constant | customRules — 构造 { custom: { rules } } 的辅助函数 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4043 | `routing.test.mjs:233` | function | R — 构造前置自定义行 {type:'domainSuffix',value:'openai.com',outbound:'VW / 香港-01',...over} | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4044 | `routing.test.mjs:235` | test | 每行各走各的出口，按行先后进配置 — 两条 domain_suffix 规则分别指向 香港-01 / 美国-01 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4045 | `routing.test.mjs:247` | test | 前置自定义分流优先级最高（仅 tun 防回环在前） — 顺序断言 loop < 自定义 < ip_is_private < directHosts < clientRoutes < 站点集 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4046 | `routing.test.mjs:271` | test | NTP 直连排在前置自定义之后（GitHub #156） — port 123 自定义行可覆盖 NTP 直连规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4047 | `routing.test.mjs:278` | test | 前置自定义排在 ip_is_private 之前 — ipCidr 行生成 ipOnly(logical) 且早于私网直连；域名行同样在前 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4048 | `routing.test.mjs:290` | test | 四种条件映射内核字段；geosite/规则集链接进 rule_set 并登记 — domain/domainKeyword/ipCidr/geoip/ruleset/geosite/port 期望输出；port_range 1000:2000；ruleUrl 双份登记 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4049 | `routing.test.mjs:318` | test | direct / block 占位换算内置出站当时名字 — direct->直连、block->拒绝 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4050 | `routing.test.mjs:327` | test | 出口不在配置里的行跳过 — kernel outbound not found 会起不来，仅保留 ok.com 行 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4051 | `routing.test.mjs:335` | test | 停用或没有行时整块不出规则 — custom.enabled false 与 rules 为空均无 domain_suffix 规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4052 | `routing.test.mjs:341` | test | 值或出口空着的行归一化时丢弃 — 仅 value 与 outbound 都有的行保留 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4053 | `routing.test.mjs:351` | test | IPv6 分层：代理 v6 降为 IPv4 拒绝 — 前置自定义代理行前插 domain+ip_version6 reject；终端分流前插 source_ip_cidr+v6 reject；站点集每条规则前插带 flipFlagTag 开关的 v6 拒绝；兜底收尾一条 FLIP_FALLBACK_TAG；未开启时无 ip_version | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4054 | `routing.test.mjs:389` | test | 屏蔽 QUIC(#163) — 代理规则前插 UDP 443 reject；站点集恒定插带开关的 QUIC 拒绝；端口规则不叠 443；兜底收尾；与 v6 拒绝叠加顺序 v6->QUIC->规则 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4055 | `routing.test.mjs:427` | test | IP 只管 IP、域名只管域名（2026-09-26 用户反馈） — custom ipCidr 行带 noDomainGuard 且 QUIC 拒绝同带前提；内置私网直连不带前提；站点集 geosite/geoip 拆分同理 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4056 | `routing.test.mjs:454` | test | 预解析（第五轮任务 4）：仅当前面存在按目标 IP 判的规则时给后面的域名规则插 resolve — resolve 规则顺序与各自 server（dns-custom-0/dns-client-0/dns-policy-0/dns-direct/dns-proxy）；resolve 排在分流规则前；仅 IP 规则后的域名站点集预解析；无 IP 规则或未给 resolvers 时不插 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4057 | `routing.test.mjs:502` | test | 终端分流「直连」首包预判 bypass 规则排在 sniff 前 — bypass 挂 ip_cidr/rule_set/port 取反条件；mac 终端用 source_mac_address；代理终端不进；bypass 终端不进内核；规则集在 rule_set 声明 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4058 | `routing.test.mjs:544` | test | 首包预判未开或无直连终端时不写 bypass — 仅在有直连终端/节点地址且 preMatchBypass 时生成，否则第一条是 sniff；无自定义分流时只挂 port 53 取反 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4059 | `routing.test.mjs:553` | test | 订阅与节点直连地址首包预判，排在直连终端前 — 节点 cidr bypass 在终端 bypass 之前；仅节点地址时也写；只有域名或未开预判时不写 | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
+| 4060 | `routing.test.mjs:577` | test | dnsmasq 模式：名单外终端直连 DNS 入站同样劫持 — inbound 合并 [dns-in,dns-in-direct]；未配置时只有 [dns-in] | core/internal/routing/route*_test.go；golden | 路由顺序/规则/拒绝期望相同 | 一致 | routing 测试 | 行为测试 |  |
 | 4061 | `rule-list.test.mjs:1` | import | assert — node:assert/strict | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
 | 4062 | `rule-list.test.mjs:2` | import | test — node:test | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
 | 4063 | `rule-list.test.mjs:3` | import | rule-list.mjs 导出 — 导入 listTagForUrl / parseRuleList / ruleListToSource / ruleListIsEmpty / isRuleListTag | backend/internal/rulelist/rulelist_test.go | 裸域名/通配/Clash/伪协议期望相同 | 一致 | rulelist 测试 | 行为测试 |  |
