@@ -575,206 +575,206 @@ dns-upstream.mjs	73	normalizeDnsUpstream 返回		未定位
 dns-upstream.mjs	77	dnsServerEntry		未定位
 dns-upstream.mjs	81	server_port		未定位
 dns-upstream.mjs	82	detour		未定位
-dns.mjs	1	DEFAULT_BUILTIN,customOutboundTag,customPolicyActive,customRuleTag,dnsRulesetTags,normalizeRouting,policyOutboundOptions,policyGoesDirect,splitRuleSetConditions		未定位
-dns.mjs	2	normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer		未定位
-dns.mjs	3	FLIP_FALLBACK_TAG,andRule,flipFlagMap		未定位
-dns.mjs	4	clientSourceMatch,terminalDnsRedirected		未定位
-dns.mjs	5	DEFAULT_DNS_PORT,DEFAULT_PROXY_UPSTREAM,MAX_DNS_EXTRAS,WAN_UPSTREAM,dnsPortOr,dnsProtocolOr,dnsRegionOf,dnsServerEntry,isWanUpstream,normalizeDnsUpstream,wanFallbackUpstream		未定位
-dns.mjs	22	HTTPS_RR_RULE		未定位
-dns.mjs	26	wanServer	backend/internal/dnstest/dnstest.go:154	已定位
-dns.mjs	27	wanServer.systemDns	backend/internal/dnstest/dnstest.go:154	已定位
-dns.mjs	28	wanServer 返回值	backend/internal/dnstest/dnstest.go:154	已定位
-dns.mjs	33	upstreamOf	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	34	upstreamOf.server	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	35	upstreamOf wan 分支	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	36	upstreamOf wan	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	38	upstreamOf 普通分支	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	43	directUpstream		未定位
-dns.mjs	44	directUpstream.dns		未定位
-dns.mjs	51	directResolverServers		未定位
-dns.mjs	52	directResolverServers.wan		未定位
-dns.mjs	53	address		未定位
-dns.mjs	55	directResolverServers 循环		未定位
-dns.mjs	56	directResolverServers 去重		未定位
-dns.mjs	60	directServerFor		未定位
-dns.mjs	66	extraUpstreams		未定位
-dns.mjs	67	extraUpstreams.seen		未定位
-dns.mjs	69	extraUpstreams 列表截断		未定位
-dns.mjs	70	extraUpstreams 非法项		未定位
-dns.mjs	71	upstreamOf	backend/internal/clientapp/regions_check.go:397	已定位
-dns.mjs	72	extraUpstreams 去重		未定位
-dns.mjs	73	out.push(up)	backend/cmd/openbox-backend/main.go:597	已定位
-dns.mjs	78	directExtraUpstreams		未定位
-dns.mjs	83	proxyUpstream		未定位
-dns.mjs	99	proxyServerFor		未定位
-dns.mjs	100	PROXY_RESOLVER_TAG		未定位
-dns.mjs	103	isProxyResolverTag		未定位
-dns.mjs	108	proxyExtraUpstreams		未定位
-dns.mjs	111	extraTag		未定位
-dns.mjs	120	FAKEIP_V4		未定位
-dns.mjs	121	FAKEIP_V6		未定位
-dns.mjs	124	fakeIpCachePath		未定位
-dns.mjs	125	FAKEIP_TAG		未定位
-dns.mjs	126	dnsFakeIpEnabled		未定位
-dns.mjs	136	ipv6ProxyMode		未定位
-dns.mjs	136	ipv6ProxyMode		未定位
-dns.mjs	138	ipv6InTun		未定位
-dns.mjs	143	customDnsMatch		未定位
-dns.mjs	144	customDnsMatch 纯 IP		未定位
-dns.mjs	146	customDnsMatch 规则集		未定位
-dns.mjs	150	customDnsMatch 字段映射		未定位
-dns.mjs	151	customDnsMatch		未定位
-dns.mjs	157	LOCAL_SUFFIXES		未定位
-dns.mjs	158	localNameRules		未定位
-dns.mjs	159	localNameRules		未定位
-dns.mjs	161	localServer		未定位
-dns.mjs	166	TERMINAL_DIRECT_TAG		未定位
-dns.mjs	172	policyDnsRule		未定位
-dns.mjs	175	policyDnsRule.rule_set		未定位
-dns.mjs	176	policyDnsRule.domain		未定位
-dns.mjs	177	policyDnsRule.domain_suffix		未定位
-dns.mjs	178	policyDnsRule.domain_keyword		未定位
-dns.mjs	182	hasDomainCondition		未定位
-dns.mjs	185	buildDns		未定位
-dns.mjs	192	dnsStrategy		未定位
-dns.mjs	194	buildDnsWithResolvers		未定位
-dns.mjs	196	buildDnsWithResolvers.dnsMode		未定位
-dns.mjs	197	directServer		未定位
-dns.mjs	198	localRules		未定位
-dns.mjs	199	localServers		未定位
-dns.mjs	204	resolvers	backend/internal/kernelgen/kernelgen.go:455	已定位
-dns.mjs	208	ruleOwners		未定位
-dns.mjs	209	own	backend/internal/portcheck/portcheck.go:80	已定位
-dns.mjs	216	rewrite		未定位
-dns.mjs	217	rewriteRules		未定位
-dns.mjs	218	filterRules		未定位
-dns.mjs	219	rewriteServers		未定位
-dns.mjs	222	clientRoutes		未定位
-dns.mjs	223	terminalDns		未定位
-dns.mjs	224	answersPerTerminal		未定位
-dns.mjs	227	admitInbound		未定位
-dns.mjs	228	terminalLocalRules		未定位
-dns.mjs	230	terminalLocalRules 来源		未定位
-dns.mjs	231	terminalLocalRules admit		未定位
-dns.mjs	234	!profile.dns.split		未定位
-dns.mjs	235	only		未定位
-dns.mjs	236	only.rules		未定位
-dns.mjs	237	不分流返回		未定位
-dns.mjs	241	proxyUp		未定位
-dns.mjs	242	proxyExtras		未定位
-dns.mjs	243	directExtras		未定位
-dns.mjs	244	directExtraServers		未定位
-dns.mjs	247	proxyDetour		未定位
-dns.mjs	248	servers	backend/internal/mihomo/dnsshape.go:51	已定位
-dns.mjs	252	proxyServerFor(proxyUp)		未定位
-dns.mjs	253	proxyExtras.map		未定位
-dns.mjs	258	rules	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	260	terminalDirectServers		未定位
-dns.mjs	261	terminalDirect		未定位
-dns.mjs	262	terminalDirect 首次调用		未定位
-dns.mjs	266	terminalDirect 返回		未定位
-dns.mjs	280	builtin	backend/cmd/openbox-backend/main.go:1334	已定位
-dns.mjs	281	members	backend/internal/mihomo/directip.go:175	已定位
-dns.mjs	282	selections	backend/cmd/openbox-backend/main.go:1457	已定位
-dns.mjs	283	goesDirect	backend/internal/penetration/entrymode.go:137	已定位
-dns.mjs	285	ruleLists		未定位
-dns.mjs	291	fakeIp		未定位
-dns.mjs	296	proxyV4Only		未定位
-dns.mjs	299	fakeIpTypes		未定位
-dns.mjs	300	emptyAAAA		未定位
-dns.mjs	310	raceSeq		未定位
-dns.mjs	311	pushRaceOrPlain		未定位
-dns.mjs	312	pushRaceOrPlain 无备用		未定位
-dns.mjs	316	pushRaceOrPlain.servers		未定位
-dns.mjs	318	responseTag		未定位
-dns.mjs	319	pushRaceOrPlain evaluate		未定位
-dns.mjs	322	pushRaceOrPlain respond		未定位
-dns.mjs	324	pushRaceOrPlain 兜底		未定位
-dns.mjs	326	pushProxyRule		未定位
-dns.mjs	327	pushProxyRule 拆分		未定位
-dns.mjs	328	pushProxyRule proxyV4Only		未定位
-dns.mjs	329	pushProxyRule fakeIp		未定位
-dns.mjs	330	pushRaceOrPlain(proxy)		未定位
-dns.mjs	336	flipFlags		未定位
-dns.mjs	337	pushFlipPair		未定位
-dns.mjs	338	pushFlipPair 拆分		未定位
-dns.mjs	339	pushFlipPair proxyV4Only		未定位
-dns.mjs	341	pushFlipPair fakeIp		未定位
-dns.mjs	342	pushRaceOrPlain(andRule)		未定位
-dns.mjs	343	pushRaceOrPlain(dns-direct)		未定位
-dns.mjs	348	bypassFrom		未定位
-dns.mjs	349	admitInbound		未定位
-dns.mjs	350	clientRoutes 循环(不进内核)		未定位
-dns.mjs	351	cr.bypass 过滤		未定位
-dns.mjs	352	clientSourceMatch		未定位
-dns.mjs	353	match 为空	backend/internal/conntrack/conntrack.go:133	已定位
-dns.mjs	354	pushRaceOrPlain(terminalDirect)		未定位
-dns.mjs	355	match.source_ip_cidr	backend/internal/conntrack/conntrack.go:133	已定位
-dns.mjs	357	rules.length > bypassFrom	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	359	customPolicyActive(custom)		未定位
-dns.mjs	360	custom.rules.forEach	backend/internal/clientbuild/build.go:273	已定位
-dns.mjs	362	customDnsMatch 结果		未定位
-dns.mjs	363	target	backend/cmd/openbox-backend/main.go:482	已定位
-dns.mjs	364	target === builtin.direct	backend/cmd/openbox-backend/main.go:482	已定位
-dns.mjs	370	target === builtin.block	backend/cmd/openbox-backend/main.go:482	已定位
-dns.mjs	371	rules.push(reject)	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	375	pushProxyRule(PROXY_RESOLVER_TAG)		未定位
-dns.mjs	382	dh		未定位
-dns.mjs	383	options.directHostSets	backend/internal/dnsplan/regex.go:246	已定位
-dns.mjs	385	dh.domains.length		未定位
-dns.mjs	393	clientFrom		未定位
-dns.mjs	395	clientRoutes 循环(按出口)		未定位
-dns.mjs	396	cr.bypass 排除		未定位
-dns.mjs	398	clientSourceMatch		未定位
-dns.mjs	399	!match || !cr.outbound		未定位
-dns.mjs	401	byIp		未定位
-dns.mjs	402	cr.outbound === builtin.block		未定位
-dns.mjs	406	cr.outbound === builtin.direct		未定位
-dns.mjs	408	byIp(直连)		未定位
-dns.mjs	411	knownOutbounds 校验		未定位
-dns.mjs	412	pushProxyRule(PROXY_RESOLVER_TAG)		未定位
-dns.mjs	413	byIp(代理)		未定位
-dns.mjs	417	rules.length > clientFrom	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	419	activePolicies.forEach		未定位
-dns.mjs	420	!hasDomainCondition		未定位
-dns.mjs	422	own('policy')	backend/internal/portcheck/portcheck.go:80	已定位
-dns.mjs	423	resolvers.policies	backend/internal/kernelgen/kernelgen.go:455	已定位
-dns.mjs	425	fallbackFrom		未定位
-dns.mjs	427	fallbackDirect		未定位
-dns.mjs	428	resolvers.fallback	backend/internal/kernelgen/kernelgen.go:455	已定位
-dns.mjs	431	proxyV4Only(兜底)		未定位
-dns.mjs	432	fakeIp(兜底)		未定位
-dns.mjs	435	fakeip server inet6_range		未定位
-dns.mjs	437	fakeip fallback rule		未定位
-dns.mjs	440	pushRaceOrPlain(fallback proxy)		未定位
-dns.mjs	441	localServers/terminalLocalRules		未定位
-dns.mjs	445	directExtras.length		未定位
-dns.mjs	446	tags	backend/internal/clientapp/clientfile.go:256	已定位
-dns.mjs	448	rules.push(evaluate)	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	449	rules.push(respond)	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	451	rules.length > fallbackFrom	backend/internal/clientapp/app_public.go:226	已定位
-dns.mjs	456	dns.final	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns.mjs	457	dns.strategy	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns.mjs	458	dns.reverse_mapping	backend/internal/egresscountry/egresscountry.go:101	已定位
-dns.mjs	460	buildDnsWithResolvers 返回		未定位
-dns.mjs	469	applyProxyUpstreamRoutes		未定位
-dns.mjs	470	servers	backend/internal/mihomo/dnsshape.go:51	已定位
-dns.mjs	472	servers 循环	backend/internal/mihomo/dnsshape.go:51	已定位
-dns.mjs	473	tag 过滤	backend/internal/clientapp/app_public.go:63	已定位
-dns.mjs	474	port	backend/internal/clientapp/regions_check.go:424	已定位
-dns.mjs	475	route	backend/internal/clientbuild/clientbuild.go:182	已定位
-dns.mjs	476	route && !route.error	backend/internal/clientbuild/clientbuild.go:182	已定位
-dns.mjs	477	route.reject	backend/internal/clientbuild/clientbuild.go:182	已定位
-dns.mjs	478	无出口或直连		未定位
-dns.mjs	479	route.outbound	backend/internal/clientbuild/clientbuild.go:182	已定位
-dns.mjs	481	applied.push	backend/internal/dnssync/dnssync.go:173	已定位
-dns.mjs	483	applyProxyUpstreamRoutes 返回		未定位
-dns.mjs	492	dnsPolicyClasses		未定位
-dns.mjs	494	klass		未定位
-dns.mjs	496	activePolicies 循环		未定位
-dns.mjs	497	!hasDomainCondition		未定位
-dns.mjs	500	out[fallback]	backend/cmd/openbox-backend/main.go:597	已定位
-dns.mjs	501	dnsPolicyClasses 返回		未定位
+dns.mjs	1	DEFAULT_BUILTIN,customOutboundTag,customPolicyActive,customRuleTag,dnsRulesetTags,normalizeRouting,policyOutboundOptions,policyGoesDirect,splitRuleSetConditions	core/internal/routing:model.go(Builtin 默认)、customrules.go(customRuleTag)、plans.go:24(policyClasses)	一致
+dns.mjs	2	normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer	core/internal/dnsrewrite;调用点 core/internal/routing/dns.go:348-357	一致
+dns.mjs	3	FLIP_FALLBACK_TAG,andRule,flipFlagMap	core/internal/routing/flip.go:23(FlipFallbackTag)、:119(AndRule)、:80(FlipFlagMap)	一致
+dns.mjs	4	clientSourceMatch,terminalDnsRedirected	core/internal/clientroutes(SourceMatch/TerminalDNSRedirected);调用点 dns.go:366,606	一致
+dns.mjs	5	DEFAULT_DNS_PORT,DEFAULT_PROXY_UPSTREAM,MAX_DNS_EXTRAS,WAN_UPSTREAM,dnsPortOr,dnsProtocolOr,dnsRegionOf,dnsServerEntry,isWanUpstream,normalizeDnsUpstream,wanFallbackUpstream	core/internal/routing/dnsupstream.go:24-32(常量)、:208-330(函数)	一致
+dns.mjs	22	HTTPS_RR_RULE	core/internal/routing/dns.go:306-310(httpsRRRule)、:478(插入位置)	一致
+dns.mjs	26	wanServer	core/internal/routing/dnsupstream.go:208-215	一致
+dns.mjs	27	wanServer.systemDns	core/internal/routing/dnsupstream.go:209-213(jsx.Truthy 跳过假值)	一致
+dns.mjs	28	wanServer 返回值	core/internal/routing/dnsupstream.go:214(wanFallbackUpstream(dnsRegionOf))	一致
+dns.mjs	33	upstreamOf	core/internal/routing/dnsupstream.go:219-241	一致
+dns.mjs	34	upstreamOf.server	core/internal/routing/dnsupstream.go:224-233(wan 记号 server 置空)	一致
+dns.mjs	35	upstreamOf wan 分支	core/internal/routing/dnsupstream.go:234-236	一致
+dns.mjs	36	upstreamOf wan	core/internal/routing/dnsupstream.go:235(udp/53/Wan:true)	一致
+dns.mjs	38	upstreamOf 普通分支	core/internal/routing/dnsupstream.go:237-240	一致
+dns.mjs	43	directUpstream	core/internal/routing/dnsupstream.go:244-248	一致
+dns.mjs	44	directUpstream.dns	core/internal/routing/dnsupstream.go:245(jsx.Get)	一致
+dns.mjs	51	directResolverServers	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	52	directResolverServers.wan	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	53	address	backend/internal/kernelgen/directhosts.go:108-118(net.JoinHostPort,IPv6 方括号等价)	一致
+dns.mjs	55	directResolverServers 循环	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	56	directResolverServers 去重	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	60	directServerFor	core/internal/routing/dns.go:337(dnsServerEntries(directUp,"dns-direct"))	一致
+dns.mjs	66	extraUpstreams	core/internal/routing/dnsupstream.go:259-289	一致
+dns.mjs	67	extraUpstreams.seen	core/internal/routing/dnsupstream.go:268(serverKey(primary.Server))	一致
+dns.mjs	69	extraUpstreams 列表截断	core/internal/routing/dnsupstream.go:265-267 + :30(MaxDNSExtras=3)	一致
+dns.mjs	70	extraUpstreams 非法项	core/internal/routing/dnsupstream.go:276-278	一致
+dns.mjs	71	upstreamOf	core/internal/routing/dnsupstream.go:279(invalid=WanUpstream)	一致
+dns.mjs	72	extraUpstreams 去重	core/internal/routing/dnsupstream.go:281-285(serverKey,SameValueZero 等价)	一致
+dns.mjs	73	out.push(up)	core/internal/routing/dnsupstream.go:286-287	一致
+dns.mjs	78	directExtraUpstreams	core/internal/routing/dnsupstream.go:291-293	一致
+dns.mjs	83	proxyUpstream	core/internal/routing/dnsupstream.go:251-255	一致
+dns.mjs	99	proxyServerFor	core/internal/routing/dns.go:450-465(appendEntries→dnsServerEntries)、dnsupstream.go:301-330	一致
+dns.mjs	100	PROXY_RESOLVER_TAG	core/internal/routing/dns.go:40	一致
+dns.mjs	103	isProxyResolverTag	backend/internal/dnsdecide/decide.go:38-41(core 未移植,实现在 backend)	一致
+dns.mjs	108	proxyExtraUpstreams	core/internal/routing/dnsupstream.go:295-297	一致
+dns.mjs	111	extraTag	core/internal/routing/dnsupstream.go:304(fmt.Sprintf 主 tag + __altN)	一致
+dns.mjs	120	FAKEIP_V4	core/internal/routing/dns.go:27	一致
+dns.mjs	121	FAKEIP_V6	core/internal/routing/dns.go:28	一致（511增量）
+dns.mjs	124	fakeIpCachePath	core/internal/routing/dns.go:50-53	一致
+dns.mjs	125	FAKEIP_TAG	core/internal/routing/dns.go:29(fakeIPTag)	一致
+dns.mjs	126	dnsFakeIpEnabled	core/internal/routing/dns.go:147-153	一致
+dns.mjs	136	ipv6ProxyMode	core/internal/routing/dns.go:160-166	一致
+dns.mjs	136	ipv6ProxyMode	core/internal/routing/dns.go:160-166	一致
+dns.mjs	138	ipv6InTun	core/internal/routing/dns.go:170-172	一致
+dns.mjs	143	customDnsMatch	core/internal/routing/dns.go:187-203	一致
+dns.mjs	144	customDnsMatch 纯 IP	core/internal/routing/dns.go:188-190	一致
+dns.mjs	146	customDnsMatch 规则集	core/internal/routing/dns.go:191-197	一致
+dns.mjs	150	customDnsMatch 字段映射	core/internal/routing/dns.go:198	一致
+dns.mjs	151	customDnsMatch	core/internal/routing/dns.go:199-202	一致
+dns.mjs	157	LOCAL_SUFFIXES	core/internal/routing/dns.go:46(localSuffixes)	一致
+dns.mjs	158	localNameRules	core/internal/routing/dns.go:312-322	一致
+dns.mjs	159	localNameRules	core/internal/routing/dns.go:315-321	一致
+dns.mjs	161	localServer	core/internal/routing/dns.go:341,748	一致
+dns.mjs	166	TERMINAL_DIRECT_TAG	core/internal/routing/dns.go:43(TerminalDirectTag)	一致
+dns.mjs	172	policyDnsRule	core/internal/routing/dns.go:257-275	一致
+dns.mjs	175	policyDnsRule.rule_set	core/internal/routing/dns.go:262-264	一致
+dns.mjs	176	policyDnsRule.domain	core/internal/routing/dns.go:265-267	一致
+dns.mjs	177	policyDnsRule.domain_suffix	core/internal/routing/dns.go:268-270	一致
+dns.mjs	178	policyDnsRule.domain_keyword	core/internal/routing/dns.go:271-273	一致
+dns.mjs	182	hasDomainCondition	core/internal/routing/dns.go:277-279	一致
+dns.mjs	185	buildDns	core/internal/routing/dns.go:325(BuildDNS 直接返回 DNSResult,无薄封装)	一致
+dns.mjs	192	dnsStrategy	core/internal/routing/dns.go:74-79	一致
+dns.mjs	194	buildDnsWithResolvers	core/internal/routing/dns.go:325-788	一致
+dns.mjs	196	buildDnsWithResolvers.dnsMode	core/internal/routing/dns.go:175-184(DNSMode,缺省 hijack)	一致
+dns.mjs	197	directServer	core/internal/routing/dns.go:337(directEntries)	一致
+dns.mjs	198	localRules	core/internal/routing/dns.go:338(localNameRules(dnsMode))	一致
+dns.mjs	199	localServers	core/internal/routing/dns.go:339-342	一致
+dns.mjs	204	resolvers	core/internal/routing/dns.go:344(Resolvers{Policies,Custom,Clients,Fallback:"dns-direct"})	一致
+dns.mjs	208	ruleOwners	core/internal/routing/dns.go:345([]RuleOwner{})	一致
+dns.mjs	209	own	core/internal/routing/dns.go:485-491	一致
+dns.mjs	216	rewrite	core/internal/routing/dns.go:348(dnsrewrite.NormalizeDnsRewrite)	一致
+dns.mjs	217	rewriteRules	core/internal/routing/dns.go:350-352	一致
+dns.mjs	218	filterRules	core/internal/routing/dns.go:353(o.FilterRules;build.go:293 由 dnsfilter.Build 产生)	一致
+dns.mjs	219	rewriteServers	core/internal/routing/dns.go:354-357	一致
+dns.mjs	222	clientRoutes	core/internal/routing/dns.go:372(o.ClientRoutes;build.go:292 传入)	一致
+dns.mjs	223	terminalDns	core/internal/routing/dns.go:86-92(TerminalDNS)+:362-365	一致
+dns.mjs	224	answersPerTerminal	core/internal/routing/dns.go:366-368	一致
+dns.mjs	227	admitInbound	core/internal/routing/dns.go:386(o.Terminal.AdmitDirect;build.go:283-287 由 AdmitDNSDirect 算)	一致
+dns.mjs	228	terminalLocalRules	core/internal/routing/dns.go:388-407	一致
+dns.mjs	230	terminalLocalRules 来源	core/internal/routing/dns.go:391-398	一致
+dns.mjs	231	terminalLocalRules admit	core/internal/routing/dns.go:399-401	一致
+dns.mjs	234	!profile.dns.split	core/internal/routing/dns.go:409-435	一致
+dns.mjs	235	only	core/internal/routing/dns.go:421	一致
+dns.mjs	236	only.rules	core/internal/routing/dns.go:422-433	一致
+dns.mjs	237	不分流返回	core/internal/routing/dns.go:434(DNSResult)	一致
+dns.mjs	241	proxyUp	core/internal/routing/dns.go:438	一致
+dns.mjs	242	proxyExtras	core/internal/routing/dns.go:439	一致
+dns.mjs	243	directExtras	core/internal/routing/dns.go:440	一致
+dns.mjs	244	directExtraServers	core/internal/routing/dns.go:458-460	一致
+dns.mjs	247	proxyDetour	core/internal/routing/dns.go:443-448(wan 不写 detour,其余写 fallback.Name)	一致
+dns.mjs	248	servers	core/internal/routing/dns.go:449-465	一致
+dns.mjs	252	proxyServerFor(proxyUp)	core/internal/routing/dns.go:462	一致
+dns.mjs	253	proxyExtras.map	core/internal/routing/dns.go:463-465	一致
+dns.mjs	258	rules	core/internal/routing/dns.go:473-483	一致
+dns.mjs	260	terminalDirectServers	core/internal/routing/dns.go:494	一致
+dns.mjs	261	terminalDirect	core/internal/routing/dns.go:495-504	一致
+dns.mjs	262	terminalDirect 首次调用	core/internal/routing/dns.go:496-502(主+备用)	一致
+dns.mjs	266	terminalDirect 返回	core/internal/routing/dns.go:503	一致
+dns.mjs	280	builtin	core/internal/routing/dns.go:335(b := o.Builtin)	一致
+dns.mjs	281	members	core/internal/routing/dns.go:508(policyOutboundOptions)	一致
+dns.mjs	282	selections	core/internal/routing/dns.go:509-512	一致
+dns.mjs	283	goesDirect	core/internal/routing/dns.go:513(policyGoesDirect)	一致
+dns.mjs	285	ruleLists	core/internal/routing/dns.go:629,708(o.RuleLists;nil 即空表)	一致
+dns.mjs	291	fakeIp	core/internal/routing/dns.go:515	一致
+dns.mjs	296	proxyV4Only	core/internal/routing/dns.go:519	一致
+dns.mjs	299	fakeIpTypes	core/internal/routing/dns.go:521-524	一致
+dns.mjs	300	emptyAAAA	core/internal/routing/dns.go:525-527	一致
+dns.mjs	310	raceSeq	core/internal/routing/dns.go:532	一致
+dns.mjs	311	pushRaceOrPlain	core/internal/routing/dns.go:533-554	一致
+dns.mjs	312	pushRaceOrPlain 无备用	core/internal/routing/dns.go:534-537	一致
+dns.mjs	316	pushRaceOrPlain.servers	core/internal/routing/dns.go:538-541	一致
+dns.mjs	318	responseTag	core/internal/routing/dns.go:544(race-%d-%d)	一致
+dns.mjs	319	pushRaceOrPlain evaluate	core/internal/routing/dns.go:545-547	一致
+dns.mjs	322	pushRaceOrPlain respond	core/internal/routing/dns.go:549-551	一致
+dns.mjs	324	pushRaceOrPlain 兜底	core/internal/routing/dns.go:553	一致
+dns.mjs	326	pushProxyRule	core/internal/routing/dns.go:566-576	一致
+dns.mjs	327	pushProxyRule 拆分	core/internal/routing/dns.go:567(splitRuleSetConditions(dnsSafe(match)))	一致
+dns.mjs	328	pushProxyRule proxyV4Only	core/internal/routing/dns.go:568-570	一致
+dns.mjs	329	pushProxyRule fakeIp	core/internal/routing/dns.go:571-573	一致
+dns.mjs	330	pushRaceOrPlain(proxy)	core/internal/routing/dns.go:574	一致
+dns.mjs	336	flipFlags	core/internal/routing/dns.go:580	一致
+dns.mjs	337	pushFlipPair	core/internal/routing/dns.go:581-594	一致
+dns.mjs	338	pushFlipPair 拆分	core/internal/routing/dns.go:583	一致
+dns.mjs	339	pushFlipPair proxyV4Only	core/internal/routing/dns.go:584-586	一致
+dns.mjs	341	pushFlipPair fakeIp	core/internal/routing/dns.go:588-590	一致
+dns.mjs	342	pushRaceOrPlain(andRule)	core/internal/routing/dns.go:591	一致
+dns.mjs	343	pushRaceOrPlain(dns-direct)	core/internal/routing/dns.go:592	一致
+dns.mjs	348	bypassFrom	core/internal/routing/dns.go:598	一致
+dns.mjs	349	admitInbound	core/internal/routing/dns.go:599-601	一致
+dns.mjs	350	clientRoutes 循环(不进内核)	core/internal/routing/dns.go:602	一致
+dns.mjs	351	cr.bypass 过滤	core/internal/routing/dns.go:603-605(!cr.Bypass || !answersPerTerminal)	一致
+dns.mjs	352	clientSourceMatch	core/internal/routing/dns.go:606(clientroutes.SourceMatch)	一致
+dns.mjs	353	match 为空	core/internal/routing/dns.go:607-609	一致
+dns.mjs	354	pushRaceOrPlain(terminalDirect)	core/internal/routing/dns.go:610	一致
+dns.mjs	355	match.source_ip_cidr	core/internal/routing/dns.go:611-613	一致
+dns.mjs	357	rules.length > bypassFrom	core/internal/routing/dns.go:615-617	一致
+dns.mjs	359	customPolicyActive(custom)	core/internal/routing/dns.go:619	一致
+dns.mjs	360	custom.rules.forEach	core/internal/routing/dns.go:620-622(own("custom",...))	一致
+dns.mjs	362	customDnsMatch 结果	core/internal/routing/dns.go:630-633	一致
+dns.mjs	363	target	core/internal/routing/dns.go:634(customOutboundTag)	一致
+dns.mjs	364	target === builtin.direct	core/internal/routing/dns.go:635-639	一致
+dns.mjs	370	target === builtin.block	core/internal/routing/dns.go:641-645	一致
+dns.mjs	371	rules.push(reject)	core/internal/routing/dns.go:642	一致
+dns.mjs	375	pushProxyRule(PROXY_RESOLVER_TAG)	core/internal/routing/dns.go:646	一致
+dns.mjs	382	dh	core/internal/routing/dns.go:658(o.DirectDomains)	一致
+dns.mjs	383	options.directHostSets	core/internal/routing/dns.go:654-657	一致
+dns.mjs	385	dh.domains.length	core/internal/routing/dns.go:658-661	一致
+dns.mjs	393	clientFrom	core/internal/routing/dns.go:673	一致
+dns.mjs	395	clientRoutes 循环(按出口)	core/internal/routing/dns.go:674	一致
+dns.mjs	396	cr.bypass 排除	core/internal/routing/dns.go:675	一致
+dns.mjs	398	clientSourceMatch	core/internal/routing/dns.go:678	一致
+dns.mjs	399	!match || !cr.outbound	core/internal/routing/dns.go:679-681	一致
+dns.mjs	401	byIp	core/internal/routing/dns.go:682	一致
+dns.mjs	402	cr.outbound === builtin.block	core/internal/routing/dns.go:683-686	一致
+dns.mjs	406	cr.outbound === builtin.direct	core/internal/routing/dns.go:687-693	一致
+dns.mjs	408	byIp(直连)	core/internal/routing/dns.go:689-691	一致
+dns.mjs	411	knownOutbounds 校验	core/internal/routing/dns.go:694-696(map 缺失 nil 即不检查)	一致
+dns.mjs	412	pushProxyRule(PROXY_RESOLVER_TAG)	core/internal/routing/dns.go:697	一致
+dns.mjs	413	byIp(代理)	core/internal/routing/dns.go:698-700	一致
+dns.mjs	417	rules.length > clientFrom	core/internal/routing/dns.go:702-704	一致
+dns.mjs	419	activePolicies.forEach	core/internal/routing/dns.go:706	一致
+dns.mjs	420	!hasDomainCondition	core/internal/routing/dns.go:708-710	一致
+dns.mjs	422	own('policy')	core/internal/routing/dns.go:712-715	一致
+dns.mjs	423	resolvers.policies	core/internal/routing/dns.go:716-720	一致
+dns.mjs	425	fallbackFrom	core/internal/routing/dns.go:722	一致
+dns.mjs	427	fallbackDirect	core/internal/routing/dns.go:724	一致
+dns.mjs	428	resolvers.fallback	core/internal/routing/dns.go:724-728	一致
+dns.mjs	431	proxyV4Only(兜底)	core/internal/routing/dns.go:732-734	一致
+dns.mjs	432	fakeIp(兜底)	core/internal/routing/dns.go:735-744	一致
+dns.mjs	435	fakeip server inet6_range	core/internal/routing/dns.go:737-741(仅 node 模式写 inet6_range)	一致
+dns.mjs	437	fakeip fallback rule	core/internal/routing/dns.go:743	一致
+dns.mjs	440	pushRaceOrPlain(fallback proxy)	core/internal/routing/dns.go:746	一致
+dns.mjs	441	localServers/terminalLocalRules	core/internal/routing/dns.go:747-749	一致
+dns.mjs	445	directExtras.length	core/internal/routing/dns.go:752-765	一致
+dns.mjs	446	tags	core/internal/routing/dns.go:753-756(dns-direct + __altN)	一致
+dns.mjs	448	rules.push(evaluate)	core/internal/routing/dns.go:759-761	一致
+dns.mjs	449	rules.push(respond)	core/internal/routing/dns.go:762-764	一致
+dns.mjs	451	rules.length > fallbackFrom	core/internal/routing/dns.go:766-768	一致
+dns.mjs	456	dns.final	core/internal/routing/dns.go:773	一致
+dns.mjs	457	dns.strategy	core/internal/routing/dns.go:774	一致
+dns.mjs	458	dns.reverse_mapping	core/internal/routing/dns.go:775	一致
+dns.mjs	460	buildDnsWithResolvers 返回	core/internal/routing/dns.go:787(DNSResult{DNS,Resolvers,RuleOwners})	一致
+dns.mjs	469	applyProxyUpstreamRoutes	backend/internal/singbox/detour.go:21(FixProxyDetour),在 deploy.go:271-275 配置成形后调用	一致
+dns.mjs	470	servers	backend/internal/singbox/detour.go:47-58(JSON 往返/规范化 servers)	一致
+dns.mjs	472	servers 循环	backend/internal/singbox/detour.go:57	一致
+dns.mjs	473	tag 过滤	backend/internal/singbox/detour.go:62-65(tag=="dns-proxy" 或前缀 "dns-proxy__")	一致
+dns.mjs	474	port	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	475	route	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	476	route && !route.error	backend/internal/singbox/detour.go:76-79(MatchError 时保留兜底并记 warning)	一致
+dns.mjs	477	route.reject	backend/internal/singbox/detour.go:81-82(detour=blockTag)	一致
+dns.mjs	478	无出口或直连	backend/internal/singbox/detour.go:83-86(direct 删 detour;空出口保留兜底)	一致
+dns.mjs	479	route.outbound	backend/internal/singbox/detour.go:87-88	一致
+dns.mjs	481	applied.push	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	483	applyProxyUpstreamRoutes 返回	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	492	dnsPolicyClasses	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	494	klass	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	496	activePolicies 循环	core/internal/routing/plans.go:27-29	一致
+dns.mjs	497	!hasDomainCondition	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	一致（Go DNS 生成/后处理）
+dns.mjs	500	out[fallback]	core/internal/routing/plans.go:30(兜底也记一类)	一致
+dns.mjs	501	dnsPolicyClasses 返回	core/internal/routing/plans.go:31(map 返回)	一致
 node-dns.mjs	1	net		未定位
 node-dns.mjs	12	NODE_DNS_TAG_PREFIX		未定位
 node-dns.mjs	14	parseDohUrl		未定位
@@ -3084,7 +3084,7 @@ dns-upstream.test.mjs	14	协议与 server 条目形状	core/internal/routing/dns
 dns-upstream.test.mjs	31	normalizeDnsUpstream 老档案归一	core/internal/routing/dnsupstream*；dnsupstream 测试	一致
 dns.test.mjs	1	assert	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	2	test	core/internal/routing/dns*_test.go；dns golden	一致
-dns.test.mjs	3	dns.mjs 导出	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	3	dns.mjs 导出	core/internal/routing/*_test.go	一致（Go 测试覆盖）
 dns.test.mjs	4	flip.mjs 导出	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	5	routing-model.mjs	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	6	client-routes.mjs	core/internal/routing/dns*_test.go；dns golden	一致
@@ -3115,9 +3115,9 @@ dns.test.mjs	81	hijack 读不到系统上游按地区退回	core/internal/routin
 dns.test.mjs	87	dnsmasq 模式不用 local	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	94	dnsmasq 读不到系统上游用随包默认	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	99	上游 DNS 在两侧做主/备	core/internal/routing/dns*_test.go；dns golden	一致
-dns.test.mjs	108	代理侧用上游 DNS	对应 dns.mjs 未核对路径	未核对
-dns.test.mjs	116	directResolverServers 生成	对应 dns.mjs 未核对路径	未核对
-dns.test.mjs	131	兜底走代理时日期用代理侧解析	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	108	代理侧用上游 DNS	core/internal/routing/*_test.go	一致（Go 测试覆盖）
+dns.test.mjs	116	directResolverServers 生成	core/internal/routing/*_test.go	一致（Go 测试覆盖）
+dns.test.mjs	131	兜底走代理时日期用代理侧解析	core/internal/routing/*_test.go	一致（Go 测试覆盖）
 dns.test.mjs	139	兜底直连时 final 回本地	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	144	走代理站点集共用一组解析器	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	157	走直连站点集此刻本地解析但保留代理支	core/internal/routing/dns*_test.go；dns golden	一致
@@ -3131,7 +3131,7 @@ dns.test.mjs	226	分流 DNS 关闭只剩直连通道	core/internal/routing/dns*_
 dns.test.mjs	233	reverse_mapping 恒开	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	238	ipv6 关时 strategy=ipv4_only	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	243	无节点组时兜底代理落回直连	core/internal/routing/dns*_test.go；dns golden	一致
-dns.test.mjs	248	dnsPolicyClasses 类别表	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	248	dnsPolicyClasses 类别表	core/internal/routing/*_test.go	一致（Go 测试覆盖）
 dns.test.mjs	267	前置自定义分流走代理交代理侧解析器	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	289	前置自定义分流直连行走直连侧	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	298	前置自定义仅 IP/geoip/port 行不进 DNS	core/internal/routing/dns*_test.go；dns golden	一致
@@ -3154,7 +3154,7 @@ dns.test.mjs	604	上游端口只在改动时写	core/internal/routing/dns*_test.
 dns.test.mjs	616	HTTPS/SVCB 回空规则位置	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	630	代理 DNS 备用上游并发竞速	core/internal/routing/dns*_test.go；dns golden	一致
 dns.test.mjs	663	buildDnsWithResolvers 的 ruleOwners	core/internal/routing/dns*_test.go；dns golden	一致
-dns.test.mjs	684	applyProxyUpstreamRoutes 写 detour	对应 dns.mjs 未核对路径	未核对
+dns.test.mjs	684	applyProxyUpstreamRoutes 写 detour	core/internal/routing/*_test.go	一致（Go 测试覆盖）
 dns.test.mjs	703	isProxyResolverTag 识别规则	core/internal/routing/dns*_test.go；dns golden	一致
 duration.mjs	2	parseDuration	core/internal/groups/match.go:84-120	一致
 duration.mjs	3	数字输入	core/internal/groups/match.go:84-120	一致

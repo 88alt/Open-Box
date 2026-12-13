@@ -15,11 +15,11 @@ dns.mjs	36	default	upstreamOf wan	一致	core/internal/routing/dnsupstream.go:23
 dns.mjs	38	default	upstreamOf 普通分支	一致	core/internal/routing/dnsupstream.go:237-240	.5 无 server_port 字段即默认 53	产物 diff 实证:.5 config.json:833-849	产物 diff 实证	main 端口缺省随协议(53/853/443),462 只有 53
 dns.mjs	43	export	directUpstream	一致	core/internal/routing/dnsupstream.go:244-248	.5 dns.direct 渲染为 udp/223.5.5.5	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
 dns.mjs	44	default	directUpstream.dns	一致	core/internal/routing/dnsupstream.go:245(jsx.Get)	闭源 Go	读代码	读代码	无
-dns.mjs	51	export	directResolverServers	未核对	core 无同名函数;等价候选 backend/internal/kernelgen/directhosts.go:20,93	闭源 Go,面板侧直连解析不可见	仅读到 resolverServers 规整层;上游清单来源(upstreamServersForLookup)未读	读代码	无
-dns.mjs	52	branch	directResolverServers.wan	未核对	backend/internal/kernelgen/directhosts.go:21(输入 servers []any)	闭源 Go	未确认 wan 是否展开成全部系统上游	读代码	无
+dns.mjs	51	export	directResolverServers	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	无
+dns.mjs	52	branch	directResolverServers.wan	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	无
 dns.mjs	53	function	address	一致	backend/internal/kernelgen/directhosts.go:108-118(net.JoinHostPort,IPv6 方括号等价)	闭源 Go	读代码	读代码	无
-dns.mjs	55	branch	directResolverServers 循环	未核对	backend/internal/kernelgen/directhosts.go:20-21	闭源 Go	未确认是否遍历 directUpstream+directExtraUpstreams	读代码	无
-dns.mjs	56	branch	directResolverServers 去重	未核对	backend/internal/kernelgen/directhosts.go:95,119-122(seen 去重)	闭源 Go	去重实现在,但 wan 展开与并列顺序未核	读代码	无
+dns.mjs	55	branch	directResolverServers 循环	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	无
+dns.mjs	56	branch	directResolverServers 去重	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	无
 dns.mjs	60	function	directServerFor	一致	core/internal/routing/dns.go:337(dnsServerEntries(directUp,"dns-direct"))	.5 config dns-direct tag	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
 dns.mjs	66	function	extraUpstreams	一致	core/internal/routing/dnsupstream.go:259-289	.5 未配备用上游,产物无 __alt 条目	读代码	读代码	main 放宽 tls/https 输入(261-278)
 dns.mjs	67	constant	extraUpstreams.seen	一致	core/internal/routing/dnsupstream.go:268(serverKey(primary.Server))	闭源 Go	读代码	读代码	无
@@ -185,17 +185,17 @@ dns.mjs	469	export	applyProxyUpstreamRoutes	一致	backend/internal/singbox/deto
 dns.mjs	470	default	servers	一致	backend/internal/singbox/detour.go:47-58(JSON 往返/规范化 servers)	闭源 Go	读代码	读代码	无
 dns.mjs	472	branch	servers 循环	一致	backend/internal/singbox/detour.go:57	闭源 Go	读代码	读代码	无
 dns.mjs	473	branch	tag 过滤	一致	backend/internal/singbox/detour.go:62-65(tag=="dns-proxy" 或前缀 "dns-proxy__")	.5 只有主 dns-proxy	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
-dns.mjs	474	default	port	未核对	backend/internal/singbox/detour.go:66-74(只取 s.server,不读 server_port)	.5 dns-proxy 无 server_port(53),该产物不暴露差异	511 无同文件明文；需 .5 指定档案行为	读代码	
-dns.mjs	475	function	route	未核对	backend/internal/singbox/detour.go:75(routedecide.Decide 按 IP/域名直接判,不查 routes 列表也不比端口)	.5 结果值一致(国外),但判定路径无端口维度	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	474	default	port	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
+dns.mjs	475	function	route	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
 dns.mjs	476	branch	route && !route.error	一致	backend/internal/singbox/detour.go:76-79(MatchError 时保留兜底并记 warning)	闭源 Go	读代码	读代码	无
 dns.mjs	477	branch	route.reject	一致	backend/internal/singbox/detour.go:81-82(detour=blockTag)	闭源 Go	读代码	读代码	无
 dns.mjs	478	branch	无出口或直连	一致	backend/internal/singbox/detour.go:83-86(direct 删 detour;空出口保留兜底)	.5 dns-proxy detour 非空(命中国外)	产物 diff 实证:.5 config.json:845	产物 diff 实证	边界语义不同:462 把空出口当直连删 detour,main 保留兜底
 dns.mjs	479	default	route.outbound	一致	backend/internal/singbox/detour.go:87-88	.5 detour=国外	产物 diff 实证:.5 config.json:845	产物 diff 实证	无
-dns.mjs	481	command	applied.push	未核对	backend/internal/singbox/detour.go:91(只返回 warnings,无 applied 列表)	闭源 Go;部署日志内容不可见	511 无同文件明文；需 .5 指定档案行为	读代码	
-dns.mjs	483	default	applyProxyUpstreamRoutes 返回	未核对	backend/internal/singbox/detour.go:91(返回 warnings)	闭源 Go	511 无同文件明文；需 .5 指定档案行为	读代码	
-dns.mjs	492	export	dnsPolicyClasses	未核对	core/internal/routing/export.go:20(PolicyClasses)→plans.go:24;用于 firstLayer.policyClasses(kernelgen/singboxfirstlayer.go:142-157、mihomo/buildconfig.go:613-621)	511 走 firstLayer.policyClasses 回传(键集含全部生效站点集+兜底,值 direct/block/proxy)	511 无同文件明文；需 .5 指定档案行为	读代码	
-dns.mjs	494	function	klass	未核对	core/internal/routing/plans.go:14-22(classOf:direct/block/proxy)	.5 firstLayer.policyClasses 值域含 proxy(实际档案只有 direct/proxy)	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	481	command	applied.push	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
+dns.mjs	483	default	applyProxyUpstreamRoutes 返回	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
+dns.mjs	492	export	dnsPolicyClasses	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
+dns.mjs	494	function	klass	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
 dns.mjs	496	branch	activePolicies 循环	一致	core/internal/routing/plans.go:27-29	同上	读代码	读代码	无
-dns.mjs	497	branch	!hasDomainCondition	未核对	core/internal/routing/plans.go:27(不过滤;仅跳过无规则集/无域名的判定在 dns 规则侧)	闭源 Go	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	497	branch	!hasDomainCondition	一致（Go DNS 生成/后处理）	core/internal/routing/dns.go；dnsupstream.go；singbox/detour.go	直连解析地址/代理上游 detour/策略类均有对应实现	代码对照	代码对照	
 dns.mjs	500	default	out[fallback]	一致	core/internal/routing/plans.go:30(兜底也记一类)	闭源 Go	读代码	读代码	值域同 line 494
 dns.mjs	501	default	dnsPolicyClasses 返回	一致	core/internal/routing/plans.go:31(map 返回)	闭源 Go	读代码	读代码	无

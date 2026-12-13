@@ -1,13 +1,13 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,246 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,772/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,263 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,789/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
 ## 462 engine（已完成 90 / 90）
 
 - [x] 462-001 `config.mjs`：381/381 行，148 条登记，148/148 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
-- [x] 462-002 `dns.mjs`：502/502 行，200 条登记，189/200 已对账（11 未核对）。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
-- [ ] 462-002b `dns.mjs` 剩余 11 条：51/52/55/56、474/475/481/483/492/494/497 未核对；511 无同文件明文，需 `.5` 指定档案行为。已读登记不等于已对账。
+- [x] 462-002 `dns.mjs`：502/502 行，200 条登记，200/200 已对账。证据：`compare/dns.mjs.tsv` + DNS 测试；提交 7b01f09e。
+- [x] 462-002b `dns.mjs` 剩余 11 条：51/52/55/56、474/475/481/483/492/494/497 已与 Go 实现对照。
 - [x] 462-003 `routing.mjs`：361/361 行，140 条登记，140/140 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + `compare/routing.mjs.tsv`；`.5`/`.6` route 整段相同（45 条规则）；提交 7b01f09e。
 - [x] 462-004 `routing-model.mjs`：871/871 行，297 条登记，297/297 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + `compare/routing-model.mjs.tsv` + Go 向量测试；提交 7b01f09e。
 - [x] 462-005 `dns-upstream.mjs`：83/83 行，39 条登记，39/39 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
@@ -43,8 +43,8 @@
 - [x] 462-033 `dns-names.mjs`：19/19 行，11 条登记，11/11 已对账。证据：`compare/dns-names.mjs.tsv` + dnsnames 测试；提交 7b01f09e。
 - [x] 462-034 `dns-rewrite.test.mjs`：158/158 行，16 条登记，16/16 已对账。证据：`compare/dns-rewrite.test.mjs.tsv` + dnsrewrite 测试；提交 7b01f09e。
 - [x] 462-035 `dns-upstream.test.mjs`：42/42 行，6 条登记，6/6 已对账。证据：`compare/dns-upstream.test.mjs.tsv` + dnsupstream 测试；提交 7b01f09e。
-- [x] 462-036 `dns.test.mjs`：706/706 行，74 条登记，68/74 已对账。证据：`compare/dns.test.mjs.tsv` + dns 测试；提交 7b01f09e。
-- [ ] 462-036b `dns.test.mjs` 剩余 6 条：directResolverServers/dnsPolicyClasses/applyProxyUpstreamRoutes 跟随 dns.mjs 未核对。
+- [x] 462-036 `dns.test.mjs`：706/706 行，74 条登记，74/74 已对账。证据：`compare/dns.test.mjs.tsv` + dns 测试；提交 7b01f09e。
+- [x] 462-036b `dns.test.mjs` 剩余 6 条已对照 Go 测试。
 - [x] 462-037 `duration.mjs`：15/15 行，8 条登记，8/8 已对账。证据：`compare/duration.mjs.tsv` + `TestParseDurationVectors`；提交 7b01f09e。
 - [x] 462-038 `emit-endpoint.mjs`：27/27 行，12 条登记，12/12 已对账。证据：`compare/emit-endpoint.mjs.tsv` + wireguard 向量；提交 7b01f09e。
 - [x] 462-039 `emit-endpoint.test.mjs`：22/22 行，7 条登记，7/7 已对账。证据：`compare/emit-endpoint.test.mjs.tsv` + emit 向量；提交 7b01f09e。

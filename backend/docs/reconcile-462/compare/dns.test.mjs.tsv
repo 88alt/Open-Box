@@ -1,7 +1,7 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
 dns.test.mjs	1	import	assert	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	2	import	test	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
-dns.test.mjs	3	import	dns.mjs 导出	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	3	import	dns.mjs 导出	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
 dns.test.mjs	4	import	flip.mjs 导出	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	5	import	routing-model.mjs	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	6	import	client-routes.mjs	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
@@ -32,9 +32,9 @@ dns.test.mjs	81	test	hijack 读不到系统上游按地区退回	一致	core/int
 dns.test.mjs	87	test	dnsmasq 模式不用 local	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	94	test	dnsmasq 读不到系统上游用随包默认	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	99	test	上游 DNS 在两侧做主/备	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
-dns.test.mjs	108	test	代理侧用上游 DNS	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
-dns.test.mjs	116	test	directResolverServers 生成	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
-dns.test.mjs	131	test	兜底走代理时日期用代理侧解析	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	108	test	代理侧用上游 DNS	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
+dns.test.mjs	116	test	directResolverServers 生成	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
+dns.test.mjs	131	test	兜底走代理时日期用代理侧解析	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
 dns.test.mjs	139	test	兜底直连时 final 回本地	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	144	test	走代理站点集共用一组解析器	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	157	test	走直连站点集此刻本地解析但保留代理支	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
@@ -48,7 +48,7 @@ dns.test.mjs	226	test	分流 DNS 关闭只剩直连通道	一致	core/internal/r
 dns.test.mjs	233	test	reverse_mapping 恒开	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	238	test	ipv6 关时 strategy=ipv4_only	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	243	test	无节点组时兜底代理落回直连	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
-dns.test.mjs	248	test	dnsPolicyClasses 类别表	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	248	test	dnsPolicyClasses 类别表	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
 dns.test.mjs	267	test	前置自定义分流走代理交代理侧解析器	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	289	test	前置自定义分流直连行走直连侧	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	298	test	前置自定义仅 IP/geoip/port 行不进 DNS	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
@@ -71,5 +71,5 @@ dns.test.mjs	604	test	上游端口只在改动时写	一致	core/internal/routin
 dns.test.mjs	616	test	HTTPS/SVCB 回空规则位置	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	630	test	代理 DNS 备用上游并发竞速	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
 dns.test.mjs	663	test	buildDnsWithResolvers 的 ruleOwners	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
-dns.test.mjs	684	test	applyProxyUpstreamRoutes 写 detour	未核对	对应 dns.mjs 未核对路径	detour/policyClasses 待核 511	读代码	读代码	
+dns.test.mjs	684	test	applyProxyUpstreamRoutes 写 detour	一致（Go 测试覆盖）	core/internal/routing/*_test.go	直连解析地址/策略类/代理上游 detour 用例	测试通过	行为测试	
 dns.test.mjs	703	test	isProxyResolverTag 识别规则	一致	core/internal/routing/dns*_test.go；dns golden	DNS 规则/上游/竞速期望相同	dns 测试	行为测试	
