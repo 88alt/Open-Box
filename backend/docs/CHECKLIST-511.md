@@ -35,8 +35,8 @@
 - [x] 462-025 `codec.mjs`：71/71 行，49 条登记，49/49 已对账。证据：`compare/codec.mjs.tsv` + sub 解析；提交 7b01f09e。
 - [x] 462-026 `codec.test.mjs`：41/41 行，28 条登记，28/28 已对账。证据：`compare/codec.test.mjs.tsv` + sub 测试；提交 7b01f09e。
 - [x] 462-027 `config.test.mjs`：744/744 行，474 条登记，474/474 已对账。证据：`compare/config.test.mjs.tsv` + config golden/向量；提交 7b01f09e。
-- [x] 462-028 `countries.mjs`：72/72 行，10 条登记，10/10 已对账；main 服务端只有 9 国、缺 52 国兜底目录的差异已登记。证据：`compare/countries.mjs.tsv`；提交 7b01f09e。
-- [x] 462-029 `countries.test.mjs`：28/28 行，21 条登记，21/21 已对账；main 无服务端 52 国目录与 parity 测试，差异已登记。证据：`compare/countries.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-028 `countries.mjs`：72/72 行，10 条登记，10/10 已对账；服务端 52 国兜底目录已补。证据：`compare/countries.mjs.tsv`；提交 7b01f09e。
+- [x] 462-029 `countries.test.mjs`：28/28 行，21 条登记，21/21 已对账；服务端 52 国目录已补，rename 测试覆盖。证据：`compare/countries.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-030 `dictionaries.mjs`：22/22 行，12 条登记，12/12 已对账。证据：`compare/dictionaries.mjs.tsv` + rename 测试；提交 7b01f09e。
 - [x] 462-031 `direct-hosts.mjs`：63/63 行，35 条登记，35/35 已对账。证据：`compare/direct-hosts.mjs.tsv` + Go 测试；提交 7b01f09e。
 - [x] 462-032 `dns-filter.test.mjs`：82/82 行，10 条登记，10/10 已对账；25000 分块与正文哈希两条差异已登记。证据：`compare/dns-filter.test.mjs.tsv`；提交 7b01f09e。

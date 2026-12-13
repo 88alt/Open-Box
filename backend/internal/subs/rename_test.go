@@ -31,7 +31,7 @@ func run(t *testing.T, opts map[string]any, subName string, names ...string) App
 func TestRenameDefaults(t *testing.T) {
 	a := run(t, nil, "",
 		"HK-01 IEPL", "🇭🇰 香港 02", "Hong Kong 3", "US-1", "美国 CN2 GIA", "Russia 1", "回国 1", "SG IPLC", "中国香港 01")
-	want := []string{"香港-IEPL-01", "香港-01", "香港-02", "美国-01", "美国-02", "其他-01", "中国-01", "新加坡-IPLC-01", "香港-03"}
+	want := []string{"香港-IEPL-01", "香港-01", "香港-02", "美国-01", "美国-02", "俄罗斯-01", "中国-01", "新加坡-IPLC-01", "香港-03"}
 	if !reflect.DeepEqual(tags(a), want) {
 		t.Fatalf("got  %q\nwant %q", tags(a), want)
 	}
@@ -39,7 +39,7 @@ func TestRenameDefaults(t *testing.T) {
 	for _, p := range a.Preview {
 		codes = append(codes, p.RegionCode)
 	}
-	if !reflect.DeepEqual(codes, []string{"HK", "HK", "HK", "US", "US", "", "CN", "SG", "HK"}) {
+	if !reflect.DeepEqual(codes, []string{"HK", "HK", "HK", "US", "US", "RU", "CN", "SG", "HK"}) {
 		t.Fatalf("%q", codes)
 	}
 	if a.Nodes[0].RegionCode != "HK" || a.Nodes[0].OriginalTag != "HK-01 IEPL" {

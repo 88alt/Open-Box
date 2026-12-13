@@ -36,18 +36,7 @@ type regionEntry struct {
 
 // 与前端 rename-defaults.ts 的默认值一致:前端在没存过规则时用它们预填编辑器,后端对缺失的项用同一份。
 var (
-	defaultRegionDict = []regionEntry{
-		{"US", "美国", []string{"us", "united states", "america", "美国", "美國", "洛杉矶", "洛杉磯", "硅谷", "圣何塞", "西雅图", "纽约"}},
-		{"HK", "香港", []string{"hk", "hong kong", "hongkong", "香港", "深港"}},
-		{"JP", "日本", []string{"jp", "japan", "日本", "东京", "東京", "大阪"}},
-		{"SG", "新加坡", []string{"sg", "singapore", "新加坡", "狮城", "獅城"}},
-		{"TW", "台湾", []string{"tw", "taiwan", "台湾", "台灣", "臺灣", "台北"}},
-		{"KR", "韩国", []string{"kr", "korea", "韩国", "韓國", "首尔", "首爾"}},
-		{"GB", "英国", []string{"uk", "gb", "united kingdom", "britain", "英国", "英國", "伦敦", "倫敦"}},
-		{"DE", "德国", []string{"de", "germany", "德国", "德國", "法兰克福", "法蘭克福"}},
-		// 回国 / 中转类排最后:带地区词的节点(「美国 CN2 GIA」)先命中前面的地区
-		{"CN", "中国", []string{"cn", "china", "中国", "中國", "回国", "回國", "back to china"}},
-	}
+	defaultRegionDict = fallbackRegionDict
 	// 与面板 rename-defaults.ts 同一份,词表和顺序都照上游 v0.1.488
 	defaultFeatureKeywords = []string{"iepl", "iplc", "ipv6", "专线", "家宽", "2x",
 		"tud", "vm", "ALi", "AnGe", "zo", "org", "yy", "RN", "0.5"}
