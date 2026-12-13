@@ -24,9 +24,12 @@ import (
 //   - HTTPS / SVCB 查询直接回 NOERROR 空应答;DNS 重写、订阅 / 节点站点直连的规则集、FakeIP、IPv6 分层照新基线。
 
 const (
-	FakeIPV4  = "198.19.0.0/16"
-	FakeIPV6  = "2001:2::/49"
-	fakeIPTag = "dns-fakeip"
+	FakeIPV4 = "198.19.0.0/16"
+	FakeIPV6 = "2001:2::/49"
+	// fakeIPCacheV6 是缓存文件名里的 v6 段:511 的 FakeIP 范围已换成 2001:2::/49,
+	// 但 cache_file 仍沿用 462/旧版本的 fc00::/18,不能跟着改,否则升级后找不到旧缓存。
+	fakeIPCacheV6 = "fc00::/18"
+	fakeIPTag     = "dns-fakeip"
 
 	// ForeignFakeIPV4 / ForeignFakeIPV6 是「另一个内核」的假 IP 池(mihomo 的 198.18.0.0/16 与 2001:2:0:8000::/49)。
 	// sing-box 模式下上游 v0.1.511 在 route.rules 里紧跟 tun 防回环那条 reject 之后把这两个段整个拒绝
@@ -48,7 +51,7 @@ var localSuffixes = []string{".lan", ".local", ".home", ".internal", ".home.arpa
 // FakeIPCachePath:按地址池隔离缓存文件(旧内核清理单栈 FakeIP 缓存时缺失的 IPv6 bucket 会使事务回滚;
 // 升级换池后也不会继续返回旧占位地址)。池子取档案里此刻生效的那份(见 FakeIPRange)。
 func FakeIPCachePath(base string, profile any) string {
-	pool := FakeIPRange(profile) + "-" + FakeIPV6
+	pool := FakeIPRange(profile) + "-" + fakeIPCacheV6
 	return base + ".fakeip-" + regexp.MustCompile(`[^a-zA-Z0-9]`).ReplaceAllString(pool, "_")
 }
 

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：`config.mjs` 148、`node-dns.mjs` 44、`ruleset-tags.mjs` 3、`tun-options.mjs` 13、`dns-upstream.mjs` 39；其余未核对。
+已完成对账：config 148、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39、dns 189/200（11 条未核对）。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -578,206 +578,206 @@
 | 574 | `dns-upstream.mjs:77` | export | dnsServerEntry — 导出函数:{protocol,server,port} → sing-box DNS server 对象 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 575 | `dns-upstream.mjs:81` | branch | server_port — 端口合法且不是 53 才写 server_port | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
 | 576 | `dns-upstream.mjs:82` | branch | detour — 有 detour 才写 | core/internal/routing/dnsupstream.go | 裸 IP / wan / 地区默认 / 端口协议归一一致 | 一致 | 462 全文 + main 对应实现 | 读代码 |  |
-| 577 | `dns.mjs:1` | import | DEFAULT_BUILTIN,customOutboundTag,customPolicyActive,customRuleTag,dnsRulesetTags,normalizeRouting,policyOutboundOptions,policyGoesDirect,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 |  |  | 未核对 |  |  |  |
-| 578 | `dns.mjs:2` | import | normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer — 从 ./dns-rewrite.mjs 导入 DNS 重写函数 |  |  | 未核对 |  |  |  |
-| 579 | `dns.mjs:3` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入热切换开关与 logical 规则拼装 |  |  | 未核对 |  |  |  |
-| 580 | `dns.mjs:4` | import | clientSourceMatch,terminalDnsRedirected — 从 ./client-routes.mjs 导入终端来源匹配 / 是否按终端答 |  |  | 未核对 |  |  |  |
-| 581 | `dns.mjs:5` | import | DEFAULT_DNS_PORT,DEFAULT_PROXY_UPSTREAM,MAX_DNS_EXTRAS,WAN_UPSTREAM,dnsPortOr,dnsProtocolOr,dnsRegionOf,dnsServerEntry,isWanUpstream,normalizeDnsUpstream,wanFallbackUpstream — 从 ./dns-upstream.mjs 导入上游 DNS 常量与归一化函数 |  |  | 未核对 |  |  |  |
-| 582 | `dns.mjs:22` | export | HTTPS_RR_RULE — 导出冻结常量:HTTPS / SVCB 查询直接回 NOERROR 空应答(避免浏览器等 Type 65 超时) |  |  | 未核对 |  |  |  |
-| 583 | `dns.mjs:26` | function | wanServer — 算出「上游 DNS」此刻是哪台:系统上游第一台,读不到按地区回退 |  |  | 未核对 |  |  |  |
-| 584 | `dns.mjs:27` | default | wanServer.systemDns — options.systemDns 非数组时按空数组处理 |  |  | 未核对 |  |  |  |
-| 585 | `dns.mjs:28` | default | wanServer 返回值 — systemDns[0] // wanFallbackUpstream(dnsRegionOf(profile)) |  |  | 未核对 |  |  |  |
-| 586 | `dns.mjs:33` | function | upstreamOf — 档案里的一条上游 → { protocol, server, port, wan } |  |  | 未核对 |  |  |  |
-| 587 | `dns.mjs:34` | branch | upstreamOf.server — wan 记号时 server 置空串,否则 normalizeDnsUpstream |  |  | 未核对 |  |  |  |
-| 588 | `dns.mjs:35` | branch | upstreamOf wan 分支 — server 为空且原值 / invalid 是 wan → 上游 DNS,固定 udp / 53 / wan=true |  |  | 未核对 |  |  |  |
-| 589 | `dns.mjs:36` | default | upstreamOf wan — 返回 { protocol:'udp', server: wanServer(...), port: DEFAULT_DNS_PORT, wan: true } |  |  | 未核对 |  |  |  |
-| 590 | `dns.mjs:38` | default | upstreamOf 普通分支 — 协议按 dnsProtocolOr(protocol, fallbackProtocol),地址为空时用 invalid 兜底,端口 dnsPortOr |  |  | 未核对 |  |  |  |
-| 591 | `dns.mjs:43` | export | directUpstream — 导出函数:直连侧解析器(档案 dns.direct / directProtocol / directPort,兜底 udp + WAN_UPSTREAM) |  |  | 未核对 |  |  |  |
-| 592 | `dns.mjs:44` | default | directUpstream.dns — profile 或 profile.dns 缺失时按空对象处理 |  |  | 未核对 |  |  |  |
-| 593 | `dns.mjs:51` | export | directResolverServers — 导出函数:面板进程直连解析用哪些地址(主 + 备用;wan 展开成全部系统上游;非 53 端口写 ip:port) |  |  | 未核对 |  |  |  |
-| 594 | `dns.mjs:52` | branch | directResolverServers.wan — systemDns 非数组时按空数组 |  |  | 未核对 |  |  |  |
-| 595 | `dns.mjs:53` | function | address — 端口 53 直接返回地址;IPv6 加方括号,其它拼 ip:port |  |  | 未核对 |  |  |  |
-| 596 | `dns.mjs:55` | branch | directResolverServers 循环 — 遍历主上游与 directExtraUpstreams |  |  | 未核对 |  |  |  |
-| 597 | `dns.mjs:56` | branch | directResolverServers 去重 — up.wan 且系统上游非空时展开全部,否则单条;已存在的不重复加 |  |  | 未核对 |  |  |  |
-| 598 | `dns.mjs:60` | function | directServerFor — 主直连解析器条目(tag 'dns-direct') |  |  | 未核对 |  |  |  |
-| 599 | `dns.mjs:66` | function | extraUpstreams — 备用上游归一化:上限 MAX_DNS_EXTRAS、去重、非法项跳过 |  |  | 未核对 |  |  |  |
-| 600 | `dns.mjs:67` | constant | extraUpstreams.seen — 初始集合含主上游地址,避免备用与主重复 |  |  | 未核对 |  |  |  |
-| 601 | `dns.mjs:69` | branch | extraUpstreams 列表截断 — 非数组按空数组,slice(0, MAX_DNS_EXTRAS) 限 3 个 |  |  | 未核对 |  |  |  |
-| 602 | `dns.mjs:70` | branch | extraUpstreams 非法项 — 空项或地址既非 wan 也折不出 IP 时 continue |  |  | 未核对 |  |  |  |
-| 603 | `dns.mjs:71` | function | upstreamOf — 备用项按 upstreamOf 归一化(invalid 用 WAN_UPSTREAM) |  |  | 未核对 |  |  |  |
-| 604 | `dns.mjs:72` | branch | extraUpstreams 去重 — 与已收集地址相同则 continue |  |  | 未核对 |  |  |  |
-| 605 | `dns.mjs:73` | command | out.push(up) — 记入已见集合并追加结果 |  |  | 未核对 |  |  |  |
-| 606 | `dns.mjs:78` | export | directExtraUpstreams — 导出函数:档案 dns.directExtras 归一化(协议 udp) |  |  | 未核对 |  |  |  |
-| 607 | `dns.mjs:83` | export | proxyUpstream — 导出函数:代理侧主上游(档案 dns.proxy / proxyProtocol,兜底 tcp + DEFAULT_PROXY_UPSTREAM) |  |  | 未核对 |  |  |  |
-| 608 | `dns.mjs:99` | function | proxyServerFor — 代理解析器条目:交给 dnsServerEntry(upstream, tag, detour) |  |  | 未核对 |  |  |  |
-| 609 | `dns.mjs:100` | export | PROXY_RESOLVER_TAG — 导出 'dns-proxy':代理侧解析器主 tag |  |  | 未核对 |  |  |  |
-| 610 | `dns.mjs:103` | export | isProxyResolverTag — 导出函数:按 tag 正则识别代理侧解析器(dns-proxy / dns-policy-N / dns-custom-N / dns-client-N,可带 __altN) |  |  | 未核对 |  |  |  |
-| 611 | `dns.mjs:108` | export | proxyExtraUpstreams — 导出函数:档案 dns.proxyExtras 归一化(协议 tcp) |  |  | 未核对 |  |  |  |
-| 612 | `dns.mjs:111` | function | extraTag — 备用上游 tag:主 tag 后挂 __alt1..N |  |  | 未核对 |  |  |  |
-| 613 | `dns.mjs:120` | export | FAKEIP_V4 — 导出 '198.19.0.0/16':FakeIP v4 占位段(避开 OpenClash 的 198.18/16) |  |  | 未核对 |  |  |  |
-| 614 | `dns.mjs:121` | export | FAKEIP_V6 — 导出 'fc00::/18':FakeIP v6 占位段 |  |  | 未核对 |  |  |  |
-| 615 | `dns.mjs:124` | export | fakeIpCachePath — 导出函数:按地址池隔离 FakeIP 缓存文件名(${base}.fakeip-...,非字母数字替换为 _) |  |  | 未核对 |  |  |  |
-| 616 | `dns.mjs:125` | export | FAKEIP_TAG — 导出 'dns-fakeip':FakeIP 解析器 tag |  |  | 未核对 |  |  |  |
-| 617 | `dns.mjs:126` | export | dnsFakeIpEnabled — 导出函数:仅当 dns.split !== false 且 dns.fakeIpForProxy === true 时启用 |  |  | 未核对 |  |  |  |
-| 618 | `dns.mjs:136` | export | ipv6ProxyMode — 导出函数:返回 off / ipv4 / bypass / node(默认 node) |  |  | 未核对 |  |  |  |
-| 619 | `dns.mjs:136` | branch | ipv6ProxyMode — ipv6 关 → 'off';ipv6Proxy==='ipv4' → 'ipv4';==='bypass' → 'bypass';其余 'node' |  |  | 未核对 |  |  |  |
-| 620 | `dns.mjs:138` | export | ipv6InTun — 导出函数:ipv6 开启且模式不是 bypass 时 v6 进 tun |  |  | 未核对 |  |  |  |
-| 621 | `dns.mjs:143` | function | customDnsMatch — 前置自定义分流一行 → DNS 匹配条件 |  |  | 未核对 |  |  |  |
-| 622 | `dns.mjs:144` | branch | customDnsMatch 纯 IP — ipCidr / geoip / port 返回 null(DNS 阶段无 IP / 端口) |  |  | 未核对 |  |  |  |
-| 623 | `dns.mjs:146` | branch | customDnsMatch 规则集 — 有规则集 tag 时用 dnsRulesetTags,无域名份则 null |  |  | 未核对 |  |  |  |
-| 624 | `dns.mjs:150` | constant | customDnsMatch 字段映射 — domain→domain,domainSuffix→domain_suffix,domainKeyword→domain_keyword |  |  | 未核对 |  |  |  |
-| 625 | `dns.mjs:151` | default | customDnsMatch — 不认识的类型返回 null |  |  | 未核对 |  |  |  |
-| 626 | `dns.mjs:157` | constant | LOCAL_SUFFIXES — .lan / .local / .home / .internal / .home.arpa:交给本机 dnsmasq 的本地域名后缀 |  |  | 未核对 |  |  |  |
-| 627 | `dns.mjs:158` | function | localNameRules — 本地主机名规则:劫持模式返回后缀 + 无点域名正则,其它模式空数组 |  |  | 未核对 |  |  |  |
-| 628 | `dns.mjs:159` | branch | localNameRules — dnsMode === 'hijack' 才生成 dns-local 规则 |  |  | 未核对 |  |  |  |
-| 629 | `dns.mjs:161` | constant | localServer — 本地解析器 {type:'local', tag:'dns-local'} |  |  | 未核对 |  |  |  |
-| 630 | `dns.mjs:166` | export | TERMINAL_DIRECT_TAG — 导出 'dns-terminal-direct':按终端答的直连解析器(不进 dns-direct 入口放行集合) |  |  | 未核对 |  |  |  |
-| 631 | `dns.mjs:172` | function | policyDnsRule — 站点集域名类条件 → 一条 DNS 规则(server 可选 + 规则集 + 域名三类) |  |  | 未核对 |  |  |  |
-| 632 | `dns.mjs:175` | branch | policyDnsRule.rule_set — 有域名规则集才写 rule_set |  |  | 未核对 |  |  |  |
-| 633 | `dns.mjs:176` | branch | policyDnsRule.domain — domain 非空才写 |  |  | 未核对 |  |  |  |
-| 634 | `dns.mjs:177` | branch | policyDnsRule.domain_suffix — domainSuffix 非空才写 |  |  | 未核对 |  |  |  |
-| 635 | `dns.mjs:178` | branch | policyDnsRule.domain_keyword — domainKeyword 非空才写 |  |  | 未核对 |  |  |  |
-| 636 | `dns.mjs:182` | function | hasDomainCondition — 站点集是否有任何域名类条件(规则集域名份 / domain / domainSuffix / domainKeyword) |  |  | 未核对 |  |  |  |
-| 637 | `dns.mjs:185` | export | buildDns — 导出函数:buildDnsWithResolvers(...).dns |  |  | 未核对 |  |  |  |
-| 638 | `dns.mjs:192` | export | dnsStrategy — 导出函数:ipv6 开启 'prefer_ipv4',否则 'ipv4_only' |  |  | 未核对 |  |  |  |
-| 639 | `dns.mjs:194` | export | buildDnsWithResolvers — 导出主函数:生成 dns 段 + 解析器归属表 resolvers + 规则区段 ruleOwners |  |  | 未核对 |  |  |  |
-| 640 | `dns.mjs:196` | default | buildDnsWithResolvers.dnsMode — dns.mode 缺省 'hijack' |  |  | 未核对 |  |  |  |
-| 641 | `dns.mjs:197` | function | directServer — 主直连解析器(dns-direct) |  |  | 未核对 |  |  |  |
-| 642 | `dns.mjs:198` | function | localRules — 本地主机名规则 |  |  | 未核对 |  |  |  |
-| 643 | `dns.mjs:199` | branch | localServers — 有本地规则才把 dns-local 服务器加进列表 |  |  | 未核对 |  |  |  |
-| 644 | `dns.mjs:204` | default | resolvers — 归属表默认值 { policies:{}, custom:[], clients:[], fallback:'dns-direct' } |  |  | 未核对 |  |  |  |
-| 645 | `dns.mjs:208` | constant | ruleOwners — 每条 DNS 规则归属区段 [from,to) 的列表 |  |  | 未核对 |  |  |  |
-| 646 | `dns.mjs:209` | function | own — 包住一段规则生成,事后记录 ruleOwners(kind/index/name) |  |  | 未核对 |  |  |  |
-| 647 | `dns.mjs:216` | function | rewrite — normalizeDnsRewrite(profile.dns) |  |  | 未核对 |  |  |  |
-| 648 | `dns.mjs:217` | branch | rewriteRules — 重写启用时才生成重写规则 |  |  | 未核对 |  |  |  |
-| 649 | `dns.mjs:218` | default | filterRules — options.filterRules 缺省空数组 |  |  | 未核对 |  |  |  |
-| 650 | `dns.mjs:219` | branch | rewriteServers — 有重写规则才加 dns-rewrite 服务器 |  |  | 未核对 |  |  |  |
-| 651 | `dns.mjs:222` | constant | clientRoutes — options.clientRoutes 非数组时按空数组 |  |  | 未核对 |  |  |  |
-| 652 | `dns.mjs:223` | constant | terminalDns — 终端分流参数:dnsMode/splitDns/内置直连 / 拒绝 tag,并合并 options.terminalDns |  |  | 未核对 |  |  |  |
-| 653 | `dns.mjs:224` | function | answersPerTerminal — 内核是否看得到该终端来源:劫持模式恒真,否则看 terminalDnsRedirected |  |  | 未核对 |  |  |  |
-| 654 | `dns.mjs:227` | default | admitInbound — terminalDns.admitDirect 为字符串时用它,否则空串 |  |  | 未核对 |  |  |  |
-| 655 | `dns.mjs:228` | branch | terminalLocalRules — dnsmasq 模式下给转进来的终端补本地主机名规则(按来源 + admit 入站) |  |  | 未核对 |  |  |  |
-| 656 | `dns.mjs:230` | branch | terminalLocalRules 来源 — clientRoutes 中需要按终端答的生成 clientSourceMatch,过滤空值 |  |  | 未核对 |  |  |  |
-| 657 | `dns.mjs:231` | branch | terminalLocalRules admit — admitInbound 存在时加 { inbound:[admitInbound] } 匹配 |  |  | 未核对 |  |  |  |
-| 658 | `dns.mjs:234` | branch | !profile.dns.split — 不分流:只返回单台直连解析器的极简配置 |  |  | 未核对 |  |  |  |
-| 659 | `dns.mjs:235` | constant | only — 不分流时的 dns:{servers, final:'dns-direct', strategy, reverse_mapping:true} |  |  | 未核对 |  |  |  |
-| 660 | `dns.mjs:236` | branch | only.rules — 有重写 / 本地 / 过滤规则时才写 rules |  |  | 未核对 |  |  |  |
-| 661 | `dns.mjs:237` | default | 不分流返回 — 返回 { dns: only, resolvers, ruleOwners: [] } |  |  | 未核对 |  |  |  |
-| 662 | `dns.mjs:241` | function | proxyUp — 代理侧主上游 |  |  | 未核对 |  |  |  |
-| 663 | `dns.mjs:242` | function | proxyExtras — 代理侧备用上游 |  |  | 未核对 |  |  |  |
-| 664 | `dns.mjs:243` | function | directExtras — 直连侧备用上游 |  |  | 未核对 |  |  |  |
-| 665 | `dns.mjs:244` | function | directExtraServers — 直连备用上游的服务器条目(dns-direct__altN) |  |  | 未核对 |  |  |  |
-| 666 | `dns.mjs:247` | function | proxyDetour — 代理侧 detour:上游 DNS(wan)不写,其余先写兜底 selector 名 |  |  | 未核对 |  |  |  |
-| 667 | `dns.mjs:248` | constant | servers — 服务器声明顺序:直连主 / 直连备用 / 重写 / 代理主 / 代理备用 |  |  | 未核对 |  |  |  |
-| 668 | `dns.mjs:252` | constant | proxyServerFor(proxyUp) — 代理主解析器 dns-proxy(带 detour) |  |  | 未核对 |  |  |  |
-| 669 | `dns.mjs:253` | branch | proxyExtras.map — 每个代理备用上游一台(dns-proxy__altN,同 detour) |  |  | 未核对 |  |  |  |
-| 670 | `dns.mjs:258` | constant | rules — 规则顺序:重写 → 本地主机名 → 终端本地规则 → HTTPS/SVCB 空应答 → 域名过滤 |  |  | 未核对 |  |  |  |
-| 671 | `dns.mjs:260` | constant | terminalDirectServers — 标志:按终端答的直连解析器是否已建 |  |  | 未核对 |  |  |  |
-| 672 | `dns.mjs:261` | function | terminalDirect — 惰性建 dns-terminal-direct 解析器组(主 + 备用) |  |  | 未核对 |  |  |  |
-| 673 | `dns.mjs:262` | branch | terminalDirect 首次调用 — 未建时 push {...directServer, tag: TERMINAL_DIRECT_TAG} 与备用 |  |  | 未核对 |  |  |  |
-| 674 | `dns.mjs:266` | default | terminalDirect 返回 — 返回 TERMINAL_DIRECT_TAG |  |  | 未核对 |  |  |  |
-| 675 | `dns.mjs:280` | default | builtin — options.builtin 缺省 DEFAULT_BUILTIN |  |  | 未核对 |  |  |  |
-| 676 | `dns.mjs:281` | function | members — policyOutboundOptions(options.groupTags, builtin):selector 成员表 |  |  | 未核对 |  |  |  |
-| 677 | `dns.mjs:282` | default | selections — options.selections 非对象时按空对象 |  |  | 未核对 |  |  |  |
-| 678 | `dns.mjs:283` | function | goesDirect — policyGoesDirect:站点集此刻是否走直连 |  |  | 未核对 |  |  |  |
-| 679 | `dns.mjs:285` | default | ruleLists — options.ruleLists 非对象时按空对象(按老样子引用规则集) |  |  | 未核对 |  |  |  |
-| 680 | `dns.mjs:291` | function | fakeIp — dnsFakeIpEnabled(profile) |  |  | 未核对 |  |  |  |
-| 681 | `dns.mjs:296` | branch | proxyV4Only — ipv6ProxyMode === 'ipv4' 时走代理的 AAAA 直接回空 |  |  | 未核对 |  |  |  |
-| 682 | `dns.mjs:299` | branch | fakeIpTypes — ipv6ProxyMode==='node' 时 ['A','AAAA'],否则 ['A'] |  |  | 未核对 |  |  |  |
-| 683 | `dns.mjs:300` | function | emptyAAAA — 生成 AAAA NOERROR 空应答规则(predefined 动作) |  |  | 未核对 |  |  |  |
-| 684 | `dns.mjs:310` | constant | raceSeq — 竞速响应 tag 序号(整份配置唯一) |  |  | 未核对 |  |  |  |
-| 685 | `dns.mjs:311` | function | pushRaceOrPlain — 主 / 备用上游并发竞速:无备用时退化成一条普通规则 |  |  | 未核对 |  |  |  |
-| 686 | `dns.mjs:312` | branch | pushRaceOrPlain 无备用 — extras 为空 → 直接 push 一条普通规则 |  |  | 未核对 |  |  |  |
-| 687 | `dns.mjs:316` | constant | pushRaceOrPlain.servers — 主 tag + 各备用 tag 列表 |  |  | 未核对 |  |  |  |
-| 688 | `dns.mjs:318` | function | responseTag — evaluate 响应 tag:race-<round>-<i> |  |  | 未核对 |  |  |  |
-| 689 | `dns.mjs:319` | branch | pushRaceOrPlain evaluate — 每台上游一条 action:'evaluate' 规则 |  |  | 未核对 |  |  |  |
-| 690 | `dns.mjs:322` | branch | pushRaceOrPlain respond — match_response + response_rcode NOERROR + race:true 的 respond 规则 |  |  | 未核对 |  |  |  |
-| 691 | `dns.mjs:324` | default | pushRaceOrPlain 兜底 — 都没给出 NOERROR 时落回主上游普通规则 |  |  | 未核对 |  |  |  |
-| 692 | `dns.mjs:326` | function | pushProxyRule — 代理侧规则:拆规则集后依次插 AAAA 空应答(可选)/ FakeIP / 真实解析 |  |  | 未核对 |  |  |  |
-| 693 | `dns.mjs:327` | branch | pushProxyRule 拆分 — splitRuleSetConditions 拆成多段,每段各插一套规则 |  |  | 未核对 |  |  |  |
-| 694 | `dns.mjs:328` | branch | pushProxyRule proxyV4Only — 插 AAAA 空应答规则 |  |  | 未核对 |  |  |  |
-| 695 | `dns.mjs:329` | branch | pushProxyRule fakeIp — 插 FakeIP 占位地址规则(query_type=fakeIpTypes) |  |  | 未核对 |  |  |  |
-| 696 | `dns.mjs:330` | command | pushRaceOrPlain(proxy) — 真实代理解析规则(带竞速) |  |  | 未核对 |  |  |  |
-| 697 | `dns.mjs:336` | function | flipFlags — flipFlagMap(conf):站点集 → 热切换开关规则集 tag |  |  | 未核对 |  |  |  |
-| 698 | `dns.mjs:337` | function | pushFlipPair — 站点集成对规则:包开关的代理支 + 紧跟直连支,翻面只换文件 |  |  | 未核对 |  |  |  |
-| 699 | `dns.mjs:338` | branch | pushFlipPair 拆分 — splitRuleSetConditions 每段成对写 |  |  | 未核对 |  |  |  |
-| 700 | `dns.mjs:339` | branch | pushFlipPair proxyV4Only — AAAA + 开关的 logical 空应答 |  |  | 未核对 |  |  |  |
-| 701 | `dns.mjs:341` | branch | pushFlipPair fakeIp — FakeIP 支同样挂开关 |  |  | 未核对 |  |  |  |
-| 702 | `dns.mjs:342` | command | pushRaceOrPlain(andRule) — 代理支:part AND 开关 → 代理解析器 |  |  | 未核对 |  |  |  |
-| 703 | `dns.mjs:343` | command | pushRaceOrPlain(dns-direct) — 直连支:同条件 → dns-direct(带直连备用竞速) |  |  | 未核对 |  |  |  |
-| 704 | `dns.mjs:348` | constant | bypassFrom — 记录「不进内核」终端规则的起点下标 |  |  | 未核对 |  |  |  |
-| 705 | `dns.mjs:349` | branch | admitInbound — 白名单入站的查询一律直连解析(排在前置自定义分流前) |  |  | 未核对 |  |  |  |
-| 706 | `dns.mjs:350` | branch | clientRoutes 循环(不进内核) — 遍历终端分流规则 |  |  | 未核对 |  |  |  |
-| 707 | `dns.mjs:351` | branch | cr.bypass 过滤 — bypass !== true 或该终端答案内核看不到时 continue |  |  | 未核对 |  |  |  |
-| 708 | `dns.mjs:352` | function | clientSourceMatch — 来源匹配条件(IP 或 MAC) |  |  | 未核对 |  |  |  |
-| 709 | `dns.mjs:353` | branch | match 为空 — 无来源条件则 continue |  |  | 未核对 |  |  |  |
-| 710 | `dns.mjs:354` | command | pushRaceOrPlain(terminalDirect) — 不进内核终端 → dns-terminal-direct |  |  | 未核对 |  |  |  |
-| 711 | `dns.mjs:355` | branch | match.source_ip_cidr — 按 IP 的来源记进 resolvers.clients |  |  | 未核对 |  |  |  |
-| 712 | `dns.mjs:357` | branch | rules.length > bypassFrom — 有新增规则时登记 ruleOwners(kind:'client') |  |  | 未核对 |  |  |  |
-| 713 | `dns.mjs:359` | branch | customPolicyActive(custom) — 前置自定义分流逐行生成 DNS 规则,按行记规则区段 |  |  | 未核对 |  |  |  |
-| 714 | `dns.mjs:360` | branch | custom.rules.forEach — 每行 own('custom', index) 包住 |  |  | 未核对 |  |  |  |
-| 715 | `dns.mjs:362` | branch | customDnsMatch 结果 — 无 DNS 条件 → resolvers.custom 记 null |  |  | 未核对 |  |  |  |
-| 716 | `dns.mjs:363` | function | target — customOutboundTag(rule, builtin) |  |  | 未核对 |  |  |  |
-| 717 | `dns.mjs:364` | branch | target === builtin.direct — 直连出口 → dns-direct,resolvers 记 'dns-direct' |  |  | 未核对 |  |  |  |
-| 718 | `dns.mjs:370` | branch | target === builtin.block — 拒绝出口 → action:'reject',resolvers 记 null |  |  | 未核对 |  |  |  |
-| 719 | `dns.mjs:371` | command | rules.push(reject) — 拒绝行生成 DNS reject 规则 |  |  | 未核对 |  |  |  |
-| 720 | `dns.mjs:375` | command | pushProxyRule(PROXY_RESOLVER_TAG) — 其余出口走代理侧解析 |  |  | 未核对 |  |  |  |
-| 721 | `dns.mjs:382` | constant | dh — options.directHosts:直接写进规则的直连地址 |  |  | 未核对 |  |  |  |
-| 722 | `dns.mjs:383` | branch | options.directHostSets — 部署路径引用域名规则集(directHosts 区段) |  |  | 未核对 |  |  |  |
-| 723 | `dns.mjs:385` | branch | dh.domains.length — 测试路径把域名直接写进规则 |  |  | 未核对 |  |  |  |
-| 724 | `dns.mjs:393` | constant | clientFrom — 记录终端分流(指定出口)规则起点 |  |  | 未核对 |  |  |  |
-| 725 | `dns.mjs:395` | branch | clientRoutes 循环(按出口) — 遍历终端分流规则 |  |  | 未核对 |  |  |  |
-| 726 | `dns.mjs:396` | branch | cr.bypass 排除 — 不进内核的已在前一节答过,跳过 |  |  | 未核对 |  |  |  |
-| 727 | `dns.mjs:398` | function | clientSourceMatch — 来源匹配条件 |  |  | 未核对 |  |  |  |
-| 728 | `dns.mjs:399` | branch | !match // !cr.outbound — 缺来源或缺出口跳过 |  |  | 未核对 |  |  |  |
-| 729 | `dns.mjs:401` | branch | byIp — 按 IP 来源才记 resolvers.clients |  |  | 未核对 |  |  |  |
-| 730 | `dns.mjs:402` | branch | cr.outbound === builtin.block — 出口拒绝 → DNS reject |  |  | 未核对 |  |  |  |
-| 731 | `dns.mjs:406` | branch | cr.outbound === builtin.direct — 出口直连 → dns-terminal-direct |  |  | 未核对 |  |  |  |
-| 732 | `dns.mjs:408` | branch | byIp(直连) — 按 IP 时记 resolvers.clients(TERMINAL_DIRECT_TAG) |  |  | 未核对 |  |  |  |
-| 733 | `dns.mjs:411` | branch | knownOutbounds 校验 — 出口不在配置里则跳过 |  |  | 未核对 |  |  |  |
-| 734 | `dns.mjs:412` | command | pushProxyRule(PROXY_RESOLVER_TAG) — 其余出口走代理侧解析 |  |  | 未核对 |  |  |  |
-| 735 | `dns.mjs:413` | branch | byIp(代理) — 按 IP 时记 resolvers.clients(PROXY_RESOLVER_TAG) |  |  | 未核对 |  |  |  |
-| 736 | `dns.mjs:417` | branch | rules.length > clientFrom — 登记终端分流规则区段(kind:'client') |  |  | 未核对 |  |  |  |
-| 737 | `dns.mjs:419` | branch | activePolicies.forEach — 每个站点集一组 DNS 规则 |  |  | 未核对 |  |  |  |
-| 738 | `dns.mjs:420` | branch | !hasDomainCondition — 只按 IP 的站点集不进 DNS 规则 |  |  | 未核对 |  |  |  |
-| 739 | `dns.mjs:422` | command | own('policy') — 成对规则(代理支挂开关 + 直连支) |  |  | 未核对 |  |  |  |
-| 740 | `dns.mjs:423` | branch | resolvers.policies — 按此刻选择记该站点集用 dns-direct 还是 dns-proxy |  |  | 未核对 |  |  |  |
-| 741 | `dns.mjs:425` | constant | fallbackFrom — 兜底规则起点 |  |  | 未核对 |  |  |  |
-| 742 | `dns.mjs:427` | function | fallbackDirect — 兜底此刻是否走直连 |  |  | 未核对 |  |  |  |
-| 743 | `dns.mjs:428` | default | resolvers.fallback — 走直连记 'dns-direct',否则记 PROXY_RESOLVER_TAG |  |  | 未核对 |  |  |  |
-| 744 | `dns.mjs:431` | branch | proxyV4Only(兜底) — 兜底开关 OPEN 时 AAAA 回空(final 写不了条件,单独写) |  |  | 未核对 |  |  |  |
-| 745 | `dns.mjs:432` | branch | fakeIp(兜底) — FakeIP 服务器与兜底 A/AAAA 占位规则 |  |  | 未核对 |  |  |  |
-| 746 | `dns.mjs:435` | branch | fakeip server inet6_range — ipv6ProxyMode==='node' 才写 inet6_range:FAKEIP_V6 |  |  | 未核对 |  |  |  |
-| 747 | `dns.mjs:437` | command | fakeip fallback rule — 兜底开关 + fakeIpTypes → FAKEIP_TAG |  |  | 未核对 |  |  |  |
-| 748 | `dns.mjs:440` | command | pushRaceOrPlain(fallback proxy) — 兜底代理支真实解析器(挂在兜底开关上) |  |  | 未核对 |  |  |  |
-| 749 | `dns.mjs:441` | branch | localServers/terminalLocalRules — 需要本地解析时补 dns-local 服务器 |  |  | 未核对 |  |  |  |
-| 750 | `dns.mjs:445` | branch | directExtras.length — 直连备用上游存在时在规则表末尾补无条件竞速段 |  |  | 未核对 |  |  |  |
-| 751 | `dns.mjs:446` | constant | tags — 竞速 tag:dns-direct + 各 dns-direct__altN |  |  | 未核对 |  |  |  |
-| 752 | `dns.mjs:448` | command | rules.push(evaluate) — 每条无条件下发 evaluate |  |  | 未核对 |  |  |  |
-| 753 | `dns.mjs:449` | command | rules.push(respond) — match_response + NOERROR + race:true |  |  | 未核对 |  |  |  |
-| 754 | `dns.mjs:451` | branch | rules.length > fallbackFrom — 登记兜底规则区段(kind:'fallback') |  |  | 未核对 |  |  |  |
-| 755 | `dns.mjs:456` | default | dns.final — final 固定 'dns-direct' |  |  | 未核对 |  |  |  |
-| 756 | `dns.mjs:457` | constant | dns.strategy — strategy 取 dnsStrategy(profile) |  |  | 未核对 |  |  |  |
-| 757 | `dns.mjs:458` | default | dns.reverse_mapping — reverse_mapping 固定 true |  |  | 未核对 |  |  |  |
-| 758 | `dns.mjs:460` | default | buildDnsWithResolvers 返回 — 返回 { dns, resolvers, ruleOwners } |  |  | 未核对 |  |  |  |
-| 759 | `dns.mjs:469` | export | applyProxyUpstreamRoutes — 导出函数:把目标分流对代理侧上游的判定写进 dns.servers 的 detour,返回每台解析器最终 detour |  |  | 未核对 |  |  |  |
-| 760 | `dns.mjs:470` | default | servers — config.dns.servers 非数组时按空数组 |  |  | 未核对 |  |  |  |
-| 761 | `dns.mjs:472` | branch | servers 循环 — 遍历 dns.servers |  |  | 未核对 |  |  |  |
-| 762 | `dns.mjs:473` | branch | tag 过滤 — 只处理 dns-proxy 与 dns-proxy__altN |  |  | 未核对 |  |  |  |
-| 763 | `dns.mjs:474` | default | port — server_port 缺省 DEFAULT_DNS_PORT |  |  | 未核对 |  |  |  |
-| 764 | `dns.mjs:475` | function | route — 按地址 + 端口在 routes 里找判定结果 |  |  | 未核对 |  |  |  |
-| 765 | `dns.mjs:476` | branch | route && !route.error — 有判定且无错误才应用 |  |  | 未核对 |  |  |  |
-| 766 | `dns.mjs:477` | branch | route.reject — 拒绝 → detour 到内置拒绝 |  |  | 未核对 |  |  |  |
-| 767 | `dns.mjs:478` | branch | 无出口或直连 — delete detour(默认出站就是直连) |  |  | 未核对 |  |  |  |
-| 768 | `dns.mjs:479` | default | route.outbound — 其余 detour 到判定出口 |  |  | 未核对 |  |  |  |
-| 769 | `dns.mjs:481` | command | applied.push — 记录 {tag, server, port, detour} |  |  | 未核对 |  |  |  |
-| 770 | `dns.mjs:483` | default | applyProxyUpstreamRoutes 返回 — 返回 applied 数组 |  |  | 未核对 |  |  |  |
-| 771 | `dns.mjs:492` | export | dnsPolicyClasses — 导出函数:每个有域名条件的站点集 / 兜底判成 'direct' 或 'proxy'(落 config.meta.json 用于翻面对比) |  |  | 未核对 |  |  |  |
-| 772 | `dns.mjs:494` | function | klass — policyGoesDirect → 'direct' / 'proxy' |  |  | 未核对 |  |  |  |
-| 773 | `dns.mjs:496` | branch | activePolicies 循环 — 遍历站点集 |  |  | 未核对 |  |  |  |
-| 774 | `dns.mjs:497` | branch | !hasDomainCondition — 无域名条件的不进表 |  |  | 未核对 |  |  |  |
-| 775 | `dns.mjs:500` | default | out[fallback] — 兜底也记一类 |  |  | 未核对 |  |  |  |
-| 776 | `dns.mjs:501` | default | dnsPolicyClasses 返回 — 返回 { 站点集名: 'direct'/'proxy' } |  |  | 未核对 |  |  |  |
+| 577 | `dns.mjs:1` | import | DEFAULT_BUILTIN,customOutboundTag,customPolicyActive,customRuleTag,dnsRulesetTags,normalizeRouting,policyOutboundOptions,policyGoesDirect,splitRuleSetConditions — 从 ./routing-model.mjs 导入分流模型函数 | core/internal/routing:model.go(Builtin 默认)、customrules.go(customRuleTag)、plans.go:24(policyClasses) | 闭源 Go;行为由 .5 config 的 geosite/obflip 规则结构间接体现 | 一致 | 读代码:Go 同包,无需 import | 读代码 | 无 |
+| 578 | `dns.mjs:2` | import | normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer — 从 ./dns-rewrite.mjs 导入 DNS 重写函数 | core/internal/dnsrewrite;调用点 core/internal/routing/dns.go:348-357 | .5 config 有 dns-rewrite 服务器 + *.googleapis.cn/*.google.cn 两条重写规则(R-08) | 一致 | 产物 diff 实证:.5 config.json:6-17,838-843 | 产物 diff 实证 | 无 |
+| 579 | `dns.mjs:3` | import | FLIP_FALLBACK_TAG,andRule,flipFlagMap — 从 ./flip.mjs 导入热切换开关与 logical 规则拼装 | core/internal/routing/flip.go:23(FlipFallbackTag)、:119(AndRule)、:80(FlipFlagMap) | .5 config 每个站点集成对规则并引用 obflip-<hash> 与 obflip-fallback | 一致 | 产物 diff 实证:.5 config.json:50,813 | 产物 diff 实证 | 无 |
+| 580 | `dns.mjs:4` | import | clientSourceMatch,terminalDnsRedirected — 从 ./client-routes.mjs 导入终端来源匹配 / 是否按终端答 | core/internal/clientroutes(SourceMatch/TerminalDNSRedirected);调用点 dns.go:366,606 | .5 未配终端分流,该产物不体现 | 一致 | 读代码 | 读代码 | 无 |
+| 581 | `dns.mjs:5` | import | DEFAULT_DNS_PORT,DEFAULT_PROXY_UPSTREAM,MAX_DNS_EXTRAS,WAN_UPSTREAM,dnsPortOr,dnsProtocolOr,dnsRegionOf,dnsServerEntry,isWanUpstream,normalizeDnsUpstream,wanFallbackUpstream — 从 ./dns-upstream.mjs 导入上游 DNS 常量与归一化函数 | core/internal/routing/dnsupstream.go:24-32(常量)、:208-330(函数) | .5 config 的 dns-direct=223.5.5.5 / dns-proxy=1.1.1.1 tcp 53 与常量口径一致 | 一致 | 产物 diff 实证:.5 config.json:833-849 | 产物 diff 实证 | 无 |
+| 582 | `dns.mjs:22` | export | HTTPS_RR_RULE — 导出冻结常量:HTTPS / SVCB 查询直接回 NOERROR 空应答(避免浏览器等 Type 65 超时) | core/internal/routing/dns.go:306-310(httpsRRRule)、:478(插入位置) | .5 config 第 2 条即 {action:predefined, query_type:[HTTPS,SVCB], rcode:NOERROR} | 一致 | 产物 diff 实证:.5 config.json:18-25 | 产物 diff 实证 | 无 |
+| 583 | `dns.mjs:26` | function | wanServer — 算出「上游 DNS」此刻是哪台:系统上游第一台,读不到按地区回退 | core/internal/routing/dnsupstream.go:208-215 | .5 config dns-direct=223.5.5.5(系统上游第一台) | 一致 | 产物 diff 实证:.5 config.json:834 | 产物 diff 实证 | 无 |
+| 584 | `dns.mjs:27` | default | wanServer.systemDns — options.systemDns 非数组时按空数组处理 | core/internal/routing/dnsupstream.go:209-213(jsx.Truthy 跳过假值) | 闭源 Go;无直接产物 | 一致 | 读代码 | 读代码 | 无 |
+| 585 | `dns.mjs:28` | default | wanServer 返回值 — systemDns[0] // wanFallbackUpstream(dnsRegionOf(profile)) | core/internal/routing/dnsupstream.go:214(wanFallbackUpstream(dnsRegionOf)) | 闭源 Go;无直接产物 | 一致 | 读代码 | 读代码 | 无 |
+| 586 | `dns.mjs:33` | function | upstreamOf — 档案里的一条上游 → { protocol, server, port, wan } | core/internal/routing/dnsupstream.go:219-241 | .5 config 上游条目形状(type/server/server_port/detour)与之一致 | 一致 | 产物 diff 实证:.5 config.json:833-849 | 产物 diff 实证 | main 扩展 tls/https(dnsupstream.go:221-223),462 只有 udp/tcp |
+| 587 | `dns.mjs:34` | branch | upstreamOf.server — wan 记号时 server 置空串,否则 normalizeDnsUpstream | core/internal/routing/dnsupstream.go:224-233(wan 记号 server 置空) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 588 | `dns.mjs:35` | branch | upstreamOf wan 分支 — server 为空且原值 / invalid 是 wan → 上游 DNS,固定 udp / 53 / wan=true | core/internal/routing/dnsupstream.go:234-236 | 闭源 Go;.5 系统上游第一台即 223.5.5.5 | 一致 | 读代码 | 读代码 | 无 |
+| 589 | `dns.mjs:36` | default | upstreamOf wan — 返回 { protocol:'udp', server: wanServer(...), port: DEFAULT_DNS_PORT, wan: true } | core/internal/routing/dnsupstream.go:235(udp/53/Wan:true) | .5 dns-direct 无 detour(wan 固定直连口径一致) | 一致 | 产物 diff 实证:.5 config.json:833-837 | 产物 diff 实证 | 无 |
+| 590 | `dns.mjs:38` | default | upstreamOf 普通分支 — 协议按 dnsProtocolOr(protocol, fallbackProtocol),地址为空时用 invalid 兜底,端口 dnsPortOr | core/internal/routing/dnsupstream.go:237-240 | .5 无 server_port 字段即默认 53 | 一致 | 产物 diff 实证:.5 config.json:833-849 | 产物 diff 实证 | main 端口缺省随协议(53/853/443),462 只有 53 |
+| 591 | `dns.mjs:43` | export | directUpstream — 导出函数:直连侧解析器(档案 dns.direct / directProtocol / directPort,兜底 udp + WAN_UPSTREAM) | core/internal/routing/dnsupstream.go:244-248 | .5 dns.direct 渲染为 udp/223.5.5.5 | 一致 | 产物 diff 实证:.5 config.json:833-837 | 产物 diff 实证 | 无 |
+| 592 | `dns.mjs:44` | default | directUpstream.dns — profile 或 profile.dns 缺失时按空对象处理 | core/internal/routing/dnsupstream.go:245(jsx.Get) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 593 | `dns.mjs:51` | export | directResolverServers — 导出函数:面板进程直连解析用哪些地址(主 + 备用;wan 展开成全部系统上游;非 53 端口写 ip:port) | core 无同名函数;等价候选 backend/internal/kernelgen/directhosts.go:20,93 | 闭源 Go,面板侧直连解析不可见 | 未核对 | 仅读到 resolverServers 规整层;上游清单来源(upstreamServersForLookup)未读 | 读代码 | 无 |
+| 594 | `dns.mjs:52` | branch | directResolverServers.wan — systemDns 非数组时按空数组 | backend/internal/kernelgen/directhosts.go:21(输入 servers []any) | 闭源 Go | 未核对 | 未确认 wan 是否展开成全部系统上游 | 读代码 | 无 |
+| 595 | `dns.mjs:53` | function | address — 端口 53 直接返回地址;IPv6 加方括号,其它拼 ip:port | backend/internal/kernelgen/directhosts.go:108-118(net.JoinHostPort,IPv6 方括号等价) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 596 | `dns.mjs:55` | branch | directResolverServers 循环 — 遍历主上游与 directExtraUpstreams | backend/internal/kernelgen/directhosts.go:20-21 | 闭源 Go | 未核对 | 未确认是否遍历 directUpstream+directExtraUpstreams | 读代码 | 无 |
+| 597 | `dns.mjs:56` | branch | directResolverServers 去重 — up.wan 且系统上游非空时展开全部,否则单条;已存在的不重复加 | backend/internal/kernelgen/directhosts.go:95,119-122(seen 去重) | 闭源 Go | 未核对 | 去重实现在,但 wan 展开与并列顺序未核 | 读代码 | 无 |
+| 598 | `dns.mjs:60` | function | directServerFor — 主直连解析器条目(tag 'dns-direct') | core/internal/routing/dns.go:337(dnsServerEntries(directUp,"dns-direct")) | .5 config dns-direct tag | 一致 | 产物 diff 实证:.5 config.json:833-837 | 产物 diff 实证 | 无 |
+| 599 | `dns.mjs:66` | function | extraUpstreams — 备用上游归一化:上限 MAX_DNS_EXTRAS、去重、非法项跳过 | core/internal/routing/dnsupstream.go:259-289 | .5 未配备用上游,产物无 __alt 条目 | 一致 | 读代码 | 读代码 | main 放宽 tls/https 输入(261-278) |
+| 600 | `dns.mjs:67` | constant | extraUpstreams.seen — 初始集合含主上游地址,避免备用与主重复 | core/internal/routing/dnsupstream.go:268(serverKey(primary.Server)) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 601 | `dns.mjs:69` | branch | extraUpstreams 列表截断 — 非数组按空数组,slice(0, MAX_DNS_EXTRAS) 限 3 个 | core/internal/routing/dnsupstream.go:265-267 + :30(MaxDNSExtras=3) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 602 | `dns.mjs:70` | branch | extraUpstreams 非法项 — 空项或地址既非 wan 也折不出 IP 时 continue | core/internal/routing/dnsupstream.go:276-278 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 603 | `dns.mjs:71` | function | upstreamOf — 备用项按 upstreamOf 归一化(invalid 用 WAN_UPSTREAM) | core/internal/routing/dnsupstream.go:279(invalid=WanUpstream) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 604 | `dns.mjs:72` | branch | extraUpstreams 去重 — 与已收集地址相同则 continue | core/internal/routing/dnsupstream.go:281-285(serverKey,SameValueZero 等价) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 605 | `dns.mjs:73` | command | out.push(up) — 记入已见集合并追加结果 | core/internal/routing/dnsupstream.go:286-287 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 606 | `dns.mjs:78` | export | directExtraUpstreams — 导出函数:档案 dns.directExtras 归一化(协议 udp) | core/internal/routing/dnsupstream.go:291-293 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 607 | `dns.mjs:83` | export | proxyUpstream — 导出函数:代理侧主上游(档案 dns.proxy / proxyProtocol,兜底 tcp + DEFAULT_PROXY_UPSTREAM) | core/internal/routing/dnsupstream.go:251-255 | .5 dns-proxy=1.1.1.1 tcp 53(dns.proxy 未改) | 一致 | 产物 diff 实证:.5 config.json:844-849 | 产物 diff 实证 | 无 |
+| 608 | `dns.mjs:99` | function | proxyServerFor — 代理解析器条目:交给 dnsServerEntry(upstream, tag, detour) | core/internal/routing/dns.go:450-465(appendEntries→dnsServerEntries)、dnsupstream.go:301-330 | .5 dns-proxy 条目带 detour | 一致 | 产物 diff 实证:.5 config.json:844-849 | 产物 diff 实证 | 无 |
+| 609 | `dns.mjs:100` | export | PROXY_RESOLVER_TAG — 导出 'dns-proxy':代理侧解析器主 tag | core/internal/routing/dns.go:40 | .5 config tag 逐字 dns-proxy | 一致 | 产物 diff 实证:.5 config.json:847 | 产物 diff 实证 | 无 |
+| 610 | `dns.mjs:103` | export | isProxyResolverTag — 导出函数:按 tag 正则识别代理侧解析器(dns-proxy / dns-policy-N / dns-custom-N / dns-client-N,可带 __altN) | backend/internal/dnsdecide/decide.go:38-41(core 未移植,实现在 backend) | 511 kernelDnsFromTap 的 viaProxy 同口径 | 一致 | 读代码:正则 ^dns-(proxy/policy-\\d+/custom-\\d+/client-\\d+)(__alt\\d+)?$ | 读代码 | core 注释(dnsupstream.go:21)称未移植,实际落在 backend |
+| 611 | `dns.mjs:108` | export | proxyExtraUpstreams — 导出函数:档案 dns.proxyExtras 归一化(协议 tcp) | core/internal/routing/dnsupstream.go:295-297 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 612 | `dns.mjs:111` | function | extraTag — 备用上游 tag:主 tag 后挂 __alt1..N | core/internal/routing/dnsupstream.go:304(fmt.Sprintf 主 tag + __altN) | .5 无备用上游,无 __alt 条目 | 一致 | 读代码 | 读代码 | 无 |
+| 613 | `dns.mjs:120` | export | FAKEIP_V4 — 导出 '198.19.0.0/16':FakeIP v4 占位段(避开 OpenClash 的 198.18/16) | core/internal/routing/dns.go:27 | .5 inet4_range=198.19.0.0/16 | 一致 | 产物 diff 实证:.5 config.json:851 | 产物 diff 实证 | 无 |
+| 614 | `dns.mjs:121` | export | FAKEIP_V6 — 导出 'fc00::/18':FakeIP v6 占位段 | core/internal/routing/dns.go:28 | 511 node 模式实测 inet6_range=2001:2::/49(取 main);462 为 fc00::/18 | 一致（511增量） | R-20 node 四格 + .5 inet6_range | 产物 diff 实证 | 462 fc00::/18 → 511 2001:2::/49 |
+| 615 | `dns.mjs:124` | export | fakeIpCachePath — 导出函数:按地址池隔离 FakeIP 缓存文件名(${base}.fakeip-...,非字母数字替换为 _) | core/internal/routing/dns.go:50-53 | .5 cache_file.path=/opt/open-box/data/cache.db.fakeip-198_19_0_0_16_fc00___18 | 一致 | .5 cache_file.path + core TestFakeIPCachePath | 产物 diff 实证 | 511 缓存文件名仍用 fc00::/18 段 |
+| 616 | `dns.mjs:125` | export | FAKEIP_TAG — 导出 'dns-fakeip':FakeIP 解析器 tag | core/internal/routing/dns.go:29(fakeIPTag) | .5 config tag 逐字 dns-fakeip | 一致 | 产物 diff 实证:.5 config.json:852 | 产物 diff 实证 | 无 |
+| 617 | `dns.mjs:126` | export | dnsFakeIpEnabled — 导出函数:仅当 dns.split !== false 且 dns.fakeIpForProxy === true 时启用 | core/internal/routing/dns.go:147-153 | .5 有 fakeip 服务器与 A 占位规则 → 档案开关为真 | 一致 | 产物 diff 实证:.5 config.json:851-854 | 产物 diff 实证 | 无 |
+| 618 | `dns.mjs:136` | export | ipv6ProxyMode — 导出函数:返回 off / ipv4 / bypass / node(默认 node) | core/internal/routing/dns.go:160-166 | R-20 四模式矩阵与 462 同 | 一致 | 产物 diff 实证:RECONCILE-511.md:76-92 | 产物 diff 实证 | 无 |
+| 619 | `dns.mjs:136` | branch | ipv6ProxyMode — ipv6 关 → 'off';ipv6Proxy==='ipv4' → 'ipv4';==='bypass' → 'bypass';其余 'node' | core/internal/routing/dns.go:160-166 | R-20 四模式矩阵与 462 同 | 一致 | 产物 diff 实证:RECONCILE-511.md:76-92 | 产物 diff 实证 | 无 |
+| 620 | `dns.mjs:138` | export | ipv6InTun — 导出函数:ipv6 开启且模式不是 bypass 时 v6 进 tun | core/internal/routing/dns.go:170-172 | R-20 16 组 TUN address 与 462 一致 | 一致 | 产物 diff 实证:RECONCILE-511.md:64-65 | 产物 diff 实证 | 无 |
+| 621 | `dns.mjs:143` | function | customDnsMatch — 前置自定义分流一行 → DNS 匹配条件 | core/internal/routing/dns.go:187-203 | .5 当前档案自定义分流未开,产物不体现 | 一致 | 读代码 | 读代码 | 无 |
+| 622 | `dns.mjs:144` | branch | customDnsMatch 纯 IP — ipCidr / geoip / port 返回 null(DNS 阶段无 IP / 端口) | core/internal/routing/dns.go:188-190 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 623 | `dns.mjs:146` | branch | customDnsMatch 规则集 — 有规则集 tag 时用 dnsRulesetTags,无域名份则 null | core/internal/routing/dns.go:191-197 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 624 | `dns.mjs:150` | constant | customDnsMatch 字段映射 — domain→domain,domainSuffix→domain_suffix,domainKeyword→domain_keyword | core/internal/routing/dns.go:198 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 625 | `dns.mjs:151` | default | customDnsMatch — 不认识的类型返回 null | core/internal/routing/dns.go:199-202 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 626 | `dns.mjs:157` | constant | LOCAL_SUFFIXES — .lan / .local / .home / .internal / .home.arpa:交给本机 dnsmasq 的本地域名后缀 | core/internal/routing/dns.go:46(localSuffixes) | .5 config 无 dns-local(非 hijack),该值不在产物中出现 | 一致 | 读代码 | 读代码 | 无 |
+| 627 | `dns.mjs:158` | function | localNameRules — 本地主机名规则:劫持模式返回后缀 + 无点域名正则,其它模式空数组 | core/internal/routing/dns.go:312-322 | .5 全段无 dns-local 规则,与"非 hijack 不生成"一致 | 一致 | 读代码 | 读代码 | 无 |
+| 628 | `dns.mjs:159` | branch | localNameRules — dnsMode === 'hijack' 才生成 dns-local 规则 | core/internal/routing/dns.go:315-321 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 629 | `dns.mjs:161` | constant | localServer — 本地解析器 {type:'local', tag:'dns-local'} | core/internal/routing/dns.go:341,748 | .5 servers 段无 type:local | 一致 | 产物 diff 实证:.5 config.json:832-860 | 产物 diff 实证 | 无 |
+| 630 | `dns.mjs:166` | export | TERMINAL_DIRECT_TAG — 导出 'dns-terminal-direct':按终端答的直连解析器(不进 dns-direct 入口放行集合) | core/internal/routing/dns.go:43(TerminalDirectTag) | .5 无终端分流,产物无该 tag | 一致 | 读代码 | 读代码 | 无 |
+| 631 | `dns.mjs:172` | function | policyDnsRule — 站点集域名类条件 → 一条 DNS 规则(server 可选 + 规则集 + 域名三类) | core/internal/routing/dns.go:257-275 | .5 每站点集规则为 {rule_set:[geosite-x], server:...}(无域名字段),与"只写非空项"一致 | 一致 | 产物 diff 实证:.5 config.json:26-31 | 产物 diff 实证 | 无 |
+| 632 | `dns.mjs:175` | branch | policyDnsRule.rule_set — 有域名规则集才写 rule_set | core/internal/routing/dns.go:262-264 | 同上 | 一致 | 产物 diff 实证:.5 config.json:27-30 | 产物 diff 实证 | 无 |
+| 633 | `dns.mjs:176` | branch | policyDnsRule.domain — domain 非空才写 | core/internal/routing/dns.go:265-267 | .5 站点集规则里无 domain 键(该站点集未手写域名) | 一致 | 产物 diff 实证:.5 config.json:26-31 | 产物 diff 实证 | 无 |
+| 634 | `dns.mjs:177` | branch | policyDnsRule.domain_suffix — domainSuffix 非空才写 | core/internal/routing/dns.go:268-270 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 635 | `dns.mjs:178` | branch | policyDnsRule.domain_keyword — domainKeyword 非空才写 | core/internal/routing/dns.go:271-273 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 636 | `dns.mjs:182` | function | hasDomainCondition — 站点集是否有任何域名类条件(规则集域名份 / domain / domainSuffix / domainKeyword) | core/internal/routing/dns.go:277-279 | 只按 IP 的站点集不进 DNS 规则;.5 四个站点集都有 geosite 规则集 | 一致 | 产物 diff 实证:.5 config.json:40-830 | 产物 diff 实证 | 无 |
+| 637 | `dns.mjs:185` | export | buildDns — 导出函数:buildDnsWithResolvers(...).dns | core/internal/routing/dns.go:325(BuildDNS 直接返回 DNSResult,无薄封装) | .5 dns 段形态同构(final/rules/servers/strategy) | 一致 | 产物 diff 实证:.5 config.json:2-862 | 产物 diff 实证 | 命名不同(Go 侧只留 BuildDNS) |
+| 638 | `dns.mjs:192` | export | dnsStrategy — 导出函数:ipv6 开启 'prefer_ipv4',否则 'ipv4_only' | core/internal/routing/dns.go:74-79 | .5 strategy=ipv4_only | 一致 | 产物 diff 实证:.5 config.json:861 | 产物 diff 实证 | 无 |
+| 639 | `dns.mjs:194` | export | buildDnsWithResolvers — 导出主函数:生成 dns 段 + 解析器归属表 resolvers + 规则区段 ruleOwners | core/internal/routing/dns.go:325-788 | .5 dns 段整体结构(servers/rules/final/strategy/reverse_mapping)一致 | 一致 | 产物 diff 实证:.5 config.json:2-862 | 产物 diff 实证 | main 增 511 增量(ghfast/domainUpstreams/terminalCustom/sanitize) |
+| 640 | `dns.mjs:196` | default | buildDnsWithResolvers.dnsMode — dns.mode 缺省 'hijack' | core/internal/routing/dns.go:175-184(DNSMode,缺省 hijack) | .5 无 dns-local 服务器与规则,与"非 hijack 模式"渲染一致 | 一致 | 读代码 | 读代码 | 无 |
+| 641 | `dns.mjs:197` | function | directServer — 主直连解析器(dns-direct) | core/internal/routing/dns.go:337(directEntries) | .5 dns-direct=223.5.5.5 | 一致 | 产物 diff 实证:.5 config.json:833-837 | 产物 diff 实证 | 无 |
+| 642 | `dns.mjs:198` | function | localRules — 本地主机名规则 | core/internal/routing/dns.go:338(localNameRules(dnsMode)) | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 643 | `dns.mjs:199` | branch | localServers — 有本地规则才把 dns-local 服务器加进列表 | core/internal/routing/dns.go:339-342 | .5 servers 段无 local | 一致 | 产物 diff 实证:.5 config.json:832-860 | 产物 diff 实证 | 无 |
+| 644 | `dns.mjs:204` | default | resolvers — 归属表默认值 { policies:{}, custom:[], clients:[], fallback:'dns-direct' } | core/internal/routing/dns.go:344(Resolvers{Policies,Custom,Clients,Fallback:"dns-direct"}) | .5 产物不含 resolvers(仅内核配置);resolve 动作在 route 侧 | 一致 | 读代码 | 读代码 | 无 |
+| 645 | `dns.mjs:208` | constant | ruleOwners — 每条 DNS 规则归属区段 [from,to) 的列表 | core/internal/routing/dns.go:345([]RuleOwner{}) | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 646 | `dns.mjs:209` | function | own — 包住一段规则生成,事后记录 ruleOwners(kind/index/name) | core/internal/routing/dns.go:485-491 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 647 | `dns.mjs:216` | function | rewrite — normalizeDnsRewrite(profile.dns) | core/internal/routing/dns.go:348(dnsrewrite.NormalizeDnsRewrite) | .5 第一条规则即重写规则(R-08) | 一致 | 产物 diff 实证:.5 config.json:6-17 | 产物 diff 实证 | 无 |
+| 648 | `dns.mjs:217` | branch | rewriteRules — 重写启用时才生成重写规则 | core/internal/routing/dns.go:350-352 | .5 有 A/AAAA/CNAME 三条 query_type 的重写规则 | 一致 | 产物 diff 实证:.5 config.json:6-17 | 产物 diff 实证 | 无 |
+| 649 | `dns.mjs:218` | default | filterRules — options.filterRules 缺省空数组 | core/internal/routing/dns.go:353(o.FilterRules;build.go:293 由 dnsfilter.Build 产生) | .5 档案未开域名过滤,产物不体现 | 一致 | 读代码 | 读代码 | 无 |
+| 650 | `dns.mjs:219` | branch | rewriteServers — 有重写规则才加 dns-rewrite 服务器 | core/internal/routing/dns.go:354-357 | .5 dns-rewrite=127.0.0.1:7854 udp | 一致 | 产物 diff 实证:.5 config.json:838-843 | 产物 diff 实证 | 无 |
+| 651 | `dns.mjs:222` | constant | clientRoutes — options.clientRoutes 非数组时按空数组 | core/internal/routing/dns.go:372(o.ClientRoutes;build.go:292 传入) | .5 未配终端分流 | 一致 | 读代码 | 读代码 | main 为 nil 切片,等价空数组 |
+| 652 | `dns.mjs:223` | constant | terminalDns — 终端分流参数:dnsMode/splitDns/内置直连 / 拒绝 tag,并合并 options.terminalDns | core/internal/routing/dns.go:86-92(TerminalDNS)+:362-365 | 闭源 Go | 一致 | 读代码 | 读代码 | main 用 DirectBypassOff 取反存零值 |
+| 653 | `dns.mjs:224` | function | answersPerTerminal — 内核是否看得到该终端来源:劫持模式恒真,否则看 terminalDnsRedirected | core/internal/routing/dns.go:366-368 | 同 462:hijack 恒真,否则 clientroutes.TerminalDNSRedirected | 一致 | 读代码 | 读代码 | 无 |
+| 654 | `dns.mjs:227` | default | admitInbound — terminalDns.admitDirect 为字符串时用它,否则空串 | core/internal/routing/dns.go:386(o.Terminal.AdmitDirect;build.go:283-287 由 AdmitDNSDirect 算) | R-13:接管时写 DNS 直连入站 | 一致 | 读代码 | 读代码 | 无 |
+| 655 | `dns.mjs:228` | branch | terminalLocalRules — dnsmasq 模式下给转进来的终端补本地主机名规则(按来源 + admit 入站) | core/internal/routing/dns.go:388-407 | .5 该产物无 dns-local 规则(无终端需按终端答) | 一致 | 读代码 | 读代码 | 无 |
+| 656 | `dns.mjs:230` | branch | terminalLocalRules 来源 — clientRoutes 中需要按终端答的生成 clientSourceMatch,过滤空值 | core/internal/routing/dns.go:391-398 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 657 | `dns.mjs:231` | branch | terminalLocalRules admit — admitInbound 存在时加 { inbound:[admitInbound] } 匹配 | core/internal/routing/dns.go:399-401 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 658 | `dns.mjs:234` | branch | !profile.dns.split — 不分流:只返回单台直连解析器的极简配置 | core/internal/routing/dns.go:409-435 | .5 为分流模式(有站点集规则) | 一致 | 产物 diff 实证:.5 config.json:40-830 | 产物 diff 实证 | 无 |
+| 659 | `dns.mjs:235` | constant | only — 不分流时的 dns:{servers, final:'dns-direct', strategy, reverse_mapping:true} | core/internal/routing/dns.go:421 | 不分流时的极简 dns 段同构 | 一致 | 读代码 | 读代码 | 无 |
+| 660 | `dns.mjs:236` | branch | only.rules — 有重写 / 本地 / 过滤规则时才写 rules | core/internal/routing/dns.go:422-433 | 读代码 | 一致 | 读代码 | main 条件增 duRules/terminalCustomRules(511 增量) |  |
+| 661 | `dns.mjs:237` | default | 不分流返回 — 返回 { dns: only, resolvers, ruleOwners: [] } | core/internal/routing/dns.go:434(DNSResult) | 读代码 | 一致 | 读代码 | 无 |  |
+| 662 | `dns.mjs:241` | function | proxyUp — 代理侧主上游 | core/internal/routing/dns.go:438 | .5 dns-proxy=1.1.1.1 tcp | 一致 | 产物 diff 实证:.5 config.json:844-849 | 产物 diff 实证 | 无 |
+| 663 | `dns.mjs:242` | function | proxyExtras — 代理侧备用上游 | core/internal/routing/dns.go:439 | .5 未配备用,无 __alt | 一致 | 读代码 | 读代码 | 无 |
+| 664 | `dns.mjs:243` | function | directExtras — 直连侧备用上游 | core/internal/routing/dns.go:440 | .5 未配备用,无 __alt | 一致 | 读代码 | 读代码 | 无 |
+| 665 | `dns.mjs:244` | function | directExtraServers — 直连备用上游的服务器条目(dns-direct__altN) | core/internal/routing/dns.go:458-460 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 666 | `dns.mjs:247` | function | proxyDetour — 代理侧 detour:上游 DNS(wan)不写,其余先写兜底 selector 名 | core/internal/routing/dns.go:443-448(wan 不写 detour,其余写 fallback.Name) | .5 dns-proxy detour=国外;部署后 FixProxyDetour 按目标分流改写(R-12) | 一致 | 产物 diff 实证:.5 config.json:845 + RECONCILE-511.md:25 | 产物 diff 实证 | 无 |
+| 667 | `dns.mjs:248` | constant | servers — 服务器声明顺序:直连主 / 直连备用 / 重写 / 代理主 / 代理备用 | core/internal/routing/dns.go:449-465 | .5 servers 顺序 dns-direct→dns-rewrite→dns-proxy→dns-fakeip→dns-sub(无 extras) | 一致 | 产物 diff 实证:.5 config.json:832-860 | 产物 diff 实证 | main 末尾再追加 nodeDns/clientDNS/local(build.go:305-312) |
+| 668 | `dns.mjs:252` | constant | proxyServerFor(proxyUp) — 代理主解析器 dns-proxy(带 detour) | core/internal/routing/dns.go:462 | .5 dns-proxy 条目 | 一致 | 产物 diff 实证:.5 config.json:844-849 | 产物 diff 实证 | 无 |
+| 669 | `dns.mjs:253` | branch | proxyExtras.map — 每个代理备用上游一台(dns-proxy__altN,同 detour) | core/internal/routing/dns.go:463-465 | .5 无 __alt 条目 | 一致 | 读代码 | 读代码 | 无 |
+| 670 | `dns.mjs:258` | constant | rules — 规则顺序:重写 → 本地主机名 → 终端本地规则 → HTTPS/SVCB 空应答 → 域名过滤 | core/internal/routing/dns.go:473-483 | .5 规则序:重写→HTTPS→obnode-direct→ghfast→站点集(本机无 local/terminalLocal) | 一致 | 产物 diff 实证:.5 config.json:5-830 | 产物 diff 实证 | main 在 localRules 后插 duRules、filterRules 后插 terminalCustomRules(511 增量) |
+| 671 | `dns.mjs:260` | constant | terminalDirectServers — 标志:按终端答的直连解析器是否已建 | core/internal/routing/dns.go:494 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 672 | `dns.mjs:261` | function | terminalDirect — 惰性建 dns-terminal-direct 解析器组(主 + 备用) | core/internal/routing/dns.go:495-504 | .5 无该 tag | 一致 | 读代码 | 读代码 | 无 |
+| 673 | `dns.mjs:262` | branch | terminalDirect 首次调用 — 未建时 push {...directServer, tag: TERMINAL_DIRECT_TAG} 与备用 | core/internal/routing/dns.go:496-502(主+备用) | 读代码 | 一致 | 读代码 | 无 |  |
+| 674 | `dns.mjs:266` | default | terminalDirect 返回 — 返回 TERMINAL_DIRECT_TAG | core/internal/routing/dns.go:503 | 读代码 | 一致 | 读代码 | 无 |  |
+| 675 | `dns.mjs:280` | default | builtin — options.builtin 缺省 DEFAULT_BUILTIN | core/internal/routing/dns.go:335(b := o.Builtin) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 676 | `dns.mjs:281` | function | members — policyOutboundOptions(options.groupTags, builtin):selector 成员表 | core/internal/routing/dns.go:508(policyOutboundOptions) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 677 | `dns.mjs:282` | default | selections — options.selections 非对象时按空对象 | core/internal/routing/dns.go:509-512 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 678 | `dns.mjs:283` | function | goesDirect — policyGoesDirect:站点集此刻是否走直连 | core/internal/routing/dns.go:513(policyGoesDirect) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 679 | `dns.mjs:285` | default | ruleLists — options.ruleLists 非对象时按空对象(按老样子引用规则集) | core/internal/routing/dns.go:629,708(o.RuleLists;nil 即空表) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 680 | `dns.mjs:291` | function | fakeIp — dnsFakeIpEnabled(profile) | core/internal/routing/dns.go:515 | .5 有 dns-fakeip 服务器与 A 占位规则 | 一致 | 产物 diff 实证:.5 config.json:851-854 | 产物 diff 实证 | 无 |
+| 681 | `dns.mjs:296` | branch | proxyV4Only — ipv6ProxyMode === 'ipv4' 时走代理的 AAAA 直接回空 | core/internal/routing/dns.go:519 | .5 无 AAAA 空应答规则(IPv6 off,R-20 off 组) | 一致 | 产物 diff 实证:RECONCILE-511.md:76-79 | 产物 diff 实证 | 无 |
+| 682 | `dns.mjs:299` | branch | fakeIpTypes — ipv6ProxyMode==='node' 时 ['A','AAAA'],否则 ['A'] | core/internal/routing/dns.go:521-524 | .5 fakeip 规则 query_type 只有 A(非 node 模式) | 一致 | 产物 diff 实证:.5 config.json:53-57 | 产物 diff 实证 | 无 |
+| 683 | `dns.mjs:300` | function | emptyAAAA — 生成 AAAA NOERROR 空应答规则(predefined 动作) | core/internal/routing/dns.go:525-527 | .5 未出现(仅 ipv4 模式生成) | 一致 | 读代码 | 读代码 | 无 |
+| 684 | `dns.mjs:310` | constant | raceSeq — 竞速响应 tag 序号(整份配置唯一) | core/internal/routing/dns.go:532 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 685 | `dns.mjs:311` | function | pushRaceOrPlain — 主 / 备用上游并发竞速:无备用时退化成一条普通规则 | core/internal/routing/dns.go:533-554 | .5 无备用上游,产物无 evaluate/respond 规则,与退化分支一致 | 一致 | 产物 diff 实证:.5 config.json:5-830 | 产物 diff 实证 | 无 |
+| 686 | `dns.mjs:312` | branch | pushRaceOrPlain 无备用 — extras 为空 → 直接 push 一条普通规则 | core/internal/routing/dns.go:534-537 | .5 每条规则都是单条普通规则 | 一致 | 产物 diff 实证:.5 config.json:62-84 | 产物 diff 实证 | 无 |
+| 687 | `dns.mjs:316` | constant | pushRaceOrPlain.servers — 主 tag + 各备用 tag 列表 | core/internal/routing/dns.go:538-541 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 688 | `dns.mjs:318` | function | responseTag — evaluate 响应 tag:race-<round>-<i> | core/internal/routing/dns.go:544(race-%d-%d) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 689 | `dns.mjs:319` | branch | pushRaceOrPlain evaluate — 每台上游一条 action:'evaluate' 规则 | core/internal/routing/dns.go:545-547 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 690 | `dns.mjs:322` | branch | pushRaceOrPlain respond — match_response + response_rcode NOERROR + race:true 的 respond 规则 | core/internal/routing/dns.go:549-551 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 691 | `dns.mjs:324` | default | pushRaceOrPlain 兜底 — 都没给出 NOERROR 时落回主上游普通规则 | core/internal/routing/dns.go:553 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 692 | `dns.mjs:326` | function | pushProxyRule — 代理侧规则:拆规则集后依次插 AAAA 空应答(可选)/ FakeIP / 真实解析 | core/internal/routing/dns.go:566-576 | .5 走代理站点集:fakeip 支 + 代理支 | 一致 | 产物 diff 实证:.5 config.json:62-78 | 产物 diff 实证 | main 增 dnsSafe(567),剔 IP 规则集(511/1.14 需求) |
+| 693 | `dns.mjs:327` | branch | pushProxyRule 拆分 — splitRuleSetConditions 拆成多段,每段各插一套规则 | core/internal/routing/dns.go:567(splitRuleSetConditions(dnsSafe(match))) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 694 | `dns.mjs:328` | branch | pushProxyRule proxyV4Only — 插 AAAA 空应答规则 | core/internal/routing/dns.go:568-570 | .5 未出现(IPv6 off) | 一致 | 读代码 | 读代码 | 无 |
+| 695 | `dns.mjs:329` | branch | pushProxyRule fakeIp — 插 FakeIP 占位地址规则(query_type=fakeIpTypes) | core/internal/routing/dns.go:571-573 | .5 fakeip 支 server=dns-fakeip | 一致 | 产物 diff 实证:.5 config.json:59,163,326 | 产物 diff 实证 | 无 |
+| 696 | `dns.mjs:330` | command | pushRaceOrPlain(proxy) — 真实代理解析规则(带竞速) | core/internal/routing/dns.go:574 | .5 代理支 server=dns-proxy | 一致 | 产物 diff 实证:.5 config.json:76,239,343 | 产物 diff 实证 | 无 |
+| 697 | `dns.mjs:336` | function | flipFlags — flipFlagMap(conf):站点集 → 热切换开关规则集 tag | core/internal/routing/dns.go:580 | .5 每个站点集引用 obflip-<hash12> | 一致 | 产物 diff 实证:.5 config.json:50,728,773 | 产物 diff 实证 | 无 |
+| 698 | `dns.mjs:337` | function | pushFlipPair — 站点集成对规则:包开关的代理支 + 紧跟直连支,翻面只换文件 | core/internal/routing/dns.go:581-594 | .5 每站点集三段:fakeip(挂开关)→代理(挂开关)→直连 | 一致 | 产物 diff 实证:.5 config.json:40-84 | 产物 diff 实证 | 无 |
+| 699 | `dns.mjs:338` | branch | pushFlipPair 拆分 — splitRuleSetConditions 每段成对写 | core/internal/routing/dns.go:583 | .5 每条为单个 rule_set(未拆多段) | 一致 | 产物 diff 实证:.5 config.json:40-84 | 产物 diff 实证 | 无 |
+| 700 | `dns.mjs:339` | branch | pushFlipPair proxyV4Only — AAAA + 开关的 logical 空应答 | core/internal/routing/dns.go:584-586 | .5 未出现(IPv6 off) | 一致 | 读代码 | 读代码 | 无 |
+| 701 | `dns.mjs:341` | branch | pushFlipPair fakeIp — FakeIP 支同样挂开关 | core/internal/routing/dns.go:588-590 | .5 andRule(站点集,开关,A) → dns-fakeip | 一致 | 产物 diff 实证:.5 config.json:40-60 | 产物 diff 实证 | 无 |
+| 702 | `dns.mjs:342` | command | pushRaceOrPlain(andRule) — 代理支:part AND 开关 → 代理解析器 | core/internal/routing/dns.go:591 | .5 andRule(站点集,开关) → dns-proxy | 一致 | 产物 diff 实证:.5 config.json:62-78 | 产物 diff 实证 | 无 |
+| 703 | `dns.mjs:343` | command | pushRaceOrPlain(dns-direct) — 直连支:同条件 → dns-direct(带直连备用竞速) | core/internal/routing/dns.go:592 | .5 站点集 → dns-direct 紧跟其后 | 一致 | 产物 diff 实证:.5 config.json:79-84 | 产物 diff 实证 | 无 |
+| 704 | `dns.mjs:348` | constant | bypassFrom — 记录「不进内核」终端规则的起点下标 | core/internal/routing/dns.go:598 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 705 | `dns.mjs:349` | branch | admitInbound — 白名单入站的查询一律直连解析(排在前置自定义分流前) | core/internal/routing/dns.go:599-601 | .5 无该入站规则(R-13 场景未在该产物出现) | 一致 | 读代码 | 读代码 | 无 |
+| 706 | `dns.mjs:350` | branch | clientRoutes 循环(不进内核) — 遍历终端分流规则 | core/internal/routing/dns.go:602 | .5 无终端分流规则 | 一致 | 读代码 | 读代码 | 无 |
+| 707 | `dns.mjs:351` | branch | cr.bypass 过滤 — bypass !== true 或该终端答案内核看不到时 continue | core/internal/routing/dns.go:603-605(!cr.Bypass // !answersPerTerminal) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 708 | `dns.mjs:352` | function | clientSourceMatch — 来源匹配条件(IP 或 MAC) | core/internal/routing/dns.go:606(clientroutes.SourceMatch) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 709 | `dns.mjs:353` | branch | match 为空 — 无来源条件则 continue | core/internal/routing/dns.go:607-609 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 710 | `dns.mjs:354` | command | pushRaceOrPlain(terminalDirect) — 不进内核终端 → dns-terminal-direct | core/internal/routing/dns.go:610 | .5 无 dns-terminal-direct | 一致 | 读代码 | 读代码 | 无 |
+| 711 | `dns.mjs:355` | branch | match.source_ip_cidr — 按 IP 的来源记进 resolvers.clients | core/internal/routing/dns.go:611-613 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 712 | `dns.mjs:357` | branch | rules.length > bypassFrom — 有新增规则时登记 ruleOwners(kind:'client') | core/internal/routing/dns.go:615-617 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 713 | `dns.mjs:359` | branch | customPolicyActive(custom) — 前置自定义分流逐行生成 DNS 规则,按行记规则区段 | core/internal/routing/dns.go:619 | .5 当前档案自定义分流未开,产物不体现 | 一致 | 读代码 | 读代码 | 无 |
+| 714 | `dns.mjs:360` | branch | custom.rules.forEach — 每行 own('custom', index) 包住 | core/internal/routing/dns.go:620-622(own("custom",...)) | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 715 | `dns.mjs:362` | branch | customDnsMatch 结果 — 无 DNS 条件 → resolvers.custom 记 null | core/internal/routing/dns.go:630-633 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 716 | `dns.mjs:363` | function | target — customOutboundTag(rule, builtin) | core/internal/routing/dns.go:634(customOutboundTag) | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 717 | `dns.mjs:364` | branch | target === builtin.direct — 直连出口 → dns-direct,resolvers 记 'dns-direct' | core/internal/routing/dns.go:635-639 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 718 | `dns.mjs:370` | branch | target === builtin.block — 拒绝出口 → action:'reject',resolvers 记 null | core/internal/routing/dns.go:641-645 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 719 | `dns.mjs:371` | command | rules.push(reject) — 拒绝行生成 DNS reject 规则 | core/internal/routing/dns.go:642 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 720 | `dns.mjs:375` | command | pushProxyRule(PROXY_RESOLVER_TAG) — 其余出口走代理侧解析 | core/internal/routing/dns.go:646 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 721 | `dns.mjs:382` | constant | dh — options.directHosts:直接写进规则的直连地址 | core/internal/routing/dns.go:658(o.DirectDomains) | .5 走规则集形态(directHostSets),不用该分支 | 一致 | 读代码 | 读代码 | 无 |
+| 722 | `dns.mjs:383` | branch | options.directHostSets — 部署路径引用域名规则集(directHosts 区段) | core/internal/routing/dns.go:654-657 | .5 首条域名规则 rule_set=obnode-direct → dns-direct | 一致 | 产物 diff 实证:.5 config.json:26-31 | 产物 diff 实证 | 无 |
+| 723 | `dns.mjs:385` | branch | dh.domains.length — 测试路径把域名直接写进规则 | core/internal/routing/dns.go:658-661 | 测试路径;.5 不体现 | 一致 | 读代码 | 读代码 | 无 |
+| 724 | `dns.mjs:393` | constant | clientFrom — 记录终端分流(指定出口)规则起点 | core/internal/routing/dns.go:673 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 725 | `dns.mjs:395` | branch | clientRoutes 循环(按出口) — 遍历终端分流规则 | core/internal/routing/dns.go:674 | .5 无终端分流 | 一致 | 读代码 | 读代码 | 无 |
+| 726 | `dns.mjs:396` | branch | cr.bypass 排除 — 不进内核的已在前一节答过,跳过 | core/internal/routing/dns.go:675 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 727 | `dns.mjs:398` | function | clientSourceMatch — 来源匹配条件 | core/internal/routing/dns.go:678 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 728 | `dns.mjs:399` | branch | !match // !cr.outbound — 缺来源或缺出口跳过 | core/internal/routing/dns.go:679-681 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 729 | `dns.mjs:401` | branch | byIp — 按 IP 来源才记 resolvers.clients | core/internal/routing/dns.go:682 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 730 | `dns.mjs:402` | branch | cr.outbound === builtin.block — 出口拒绝 → DNS reject | core/internal/routing/dns.go:683-686 | .5 无终端分流 | 一致 | 读代码 | 读代码 | 无 |
+| 731 | `dns.mjs:406` | branch | cr.outbound === builtin.direct — 出口直连 → dns-terminal-direct | core/internal/routing/dns.go:687-693 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 732 | `dns.mjs:408` | branch | byIp(直连) — 按 IP 时记 resolvers.clients(TERMINAL_DIRECT_TAG) | core/internal/routing/dns.go:689-691 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 733 | `dns.mjs:411` | branch | knownOutbounds 校验 — 出口不在配置里则跳过 | core/internal/routing/dns.go:694-696(map 缺失 nil 即不检查) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 734 | `dns.mjs:412` | command | pushProxyRule(PROXY_RESOLVER_TAG) — 其余出口走代理侧解析 | core/internal/routing/dns.go:697 | .5 无终端代理规则 | 一致 | 读代码 | 读代码 | 无 |
+| 735 | `dns.mjs:413` | branch | byIp(代理) — 按 IP 时记 resolvers.clients(PROXY_RESOLVER_TAG) | core/internal/routing/dns.go:698-700 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 736 | `dns.mjs:417` | branch | rules.length > clientFrom — 登记终端分流规则区段(kind:'client') | core/internal/routing/dns.go:702-704 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 737 | `dns.mjs:419` | branch | activePolicies.forEach — 每个站点集一组 DNS 规则 | core/internal/routing/dns.go:706 | .5 四个站点集各有规则段 | 一致 | 产物 diff 实证:.5 config.json:40-807 | 产物 diff 实证 | 无 |
+| 738 | `dns.mjs:420` | branch | !hasDomainCondition — 只按 IP 的站点集不进 DNS 规则 | core/internal/routing/dns.go:708-710 | 同上 | 一致 | 产物 diff 实证:.5 config.json:40-807 | 产物 diff 实证 | 无 |
+| 739 | `dns.mjs:422` | command | own('policy') — 成对规则(代理支挂开关 + 直连支) | core/internal/routing/dns.go:712-715 | .5 每个站点集三段成对规则 | 一致 | 产物 diff 实证:.5 config.json:40-84,155-180 | 产物 diff 实证 | 无 |
+| 740 | `dns.mjs:423` | branch | resolvers.policies — 按此刻选择记该站点集用 dns-direct 还是 dns-proxy | core/internal/routing/dns.go:716-720 | 闭源 Go(route 侧 resolve 动作依赖) | 一致 | 读代码 | 读代码 | 无 |
+| 741 | `dns.mjs:425` | constant | fallbackFrom — 兜底规则起点 | core/internal/routing/dns.go:722 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 742 | `dns.mjs:427` | function | fallbackDirect — 兜底此刻是否走直连 | core/internal/routing/dns.go:724 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 743 | `dns.mjs:428` | default | resolvers.fallback — 走直连记 'dns-direct',否则记 PROXY_RESOLVER_TAG | core/internal/routing/dns.go:724-728 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 744 | `dns.mjs:431` | branch | proxyV4Only(兜底) — 兜底开关 OPEN 时 AAAA 回空(final 写不了条件,单独写) | core/internal/routing/dns.go:732-734 | .5 无该条(IPv6 off) | 一致 | 读代码 | 读代码 | 无 |
+| 745 | `dns.mjs:432` | branch | fakeIp(兜底) — FakeIP 服务器与兜底 A/AAAA 占位规则 | core/internal/routing/dns.go:735-744 | .5 有 dns-fakeip 服务器 + 兜底 A 占位规则 | 一致 | 产物 diff 实证:.5 config.json:808-824,851-854 | 产物 diff 实证 | 无 |
+| 746 | `dns.mjs:435` | branch | fakeip server inet6_range — ipv6ProxyMode==='node' 才写 inet6_range:FAKEIP_V6 | core/internal/routing/dns.go:737-741(仅 node 模式写 inet6_range) | .5 无 inet6_range(非 node 模式),写入条件与 462 一致 | 一致 | 产物 diff 实证:.5 config.json:850-854 | 产物 diff 实证 | 写条件一致;常量取值差异见 line 121 |
+| 747 | `dns.mjs:437` | command | fakeip fallback rule — 兜底开关 + fakeIpTypes → FAKEIP_TAG | core/internal/routing/dns.go:743 | .5 andRule(obflip-fallback, A) → dns-fakeip | 一致 | 产物 diff 实证:.5 config.json:808-824 | 产物 diff 实证 | 无 |
+| 748 | `dns.mjs:440` | command | pushRaceOrPlain(fallback proxy) — 兜底代理支真实解析器(挂在兜底开关上) | core/internal/routing/dns.go:746 | .5 rule_set=obflip-fallback → dns-proxy | 一致 | 产物 diff 实证:.5 config.json:825-830 | 产物 diff 实证 | 无 |
+| 749 | `dns.mjs:441` | branch | localServers/terminalLocalRules — 需要本地解析时补 dns-local 服务器 | core/internal/routing/dns.go:747-749 | .5 无 local 服务器 | 一致 | 产物 diff 实证:.5 config.json:832-860 | 产物 diff 实证 | 无 |
+| 750 | `dns.mjs:445` | branch | directExtras.length — 直连备用上游存在时在规则表末尾补无条件竞速段 | core/internal/routing/dns.go:752-765 | .5 未配直连备用,产物无末尾竞速段 | 一致 | 读代码 | 读代码 | 无 |
+| 751 | `dns.mjs:446` | constant | tags — 竞速 tag:dns-direct + 各 dns-direct__altN | core/internal/routing/dns.go:753-756(dns-direct + __altN) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 752 | `dns.mjs:448` | command | rules.push(evaluate) — 每条无条件下发 evaluate | core/internal/routing/dns.go:759-761 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 753 | `dns.mjs:449` | command | rules.push(respond) — match_response + NOERROR + race:true | core/internal/routing/dns.go:762-764 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 754 | `dns.mjs:451` | branch | rules.length > fallbackFrom — 登记兜底规则区段(kind:'fallback') | core/internal/routing/dns.go:766-768 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 755 | `dns.mjs:456` | default | dns.final — final 固定 'dns-direct' | core/internal/routing/dns.go:773 | .5 final=dns-direct | 一致 | 产物 diff 实证:.5 config.json:3 | 产物 diff 实证 | 无 |
+| 756 | `dns.mjs:457` | constant | dns.strategy — strategy 取 dnsStrategy(profile) | core/internal/routing/dns.go:774 | .5 strategy=ipv4_only | 一致 | 产物 diff 实证:.5 config.json:861 | 产物 diff 实证 | 无 |
+| 757 | `dns.mjs:458` | default | dns.reverse_mapping — reverse_mapping 固定 true | core/internal/routing/dns.go:775 | .5 reverse_mapping=true | 一致 | 产物 diff 实证:.5 config.json:4 | 产物 diff 实证 | 无 |
+| 758 | `dns.mjs:460` | default | buildDnsWithResolvers 返回 — 返回 { dns, resolvers, ruleOwners } | core/internal/routing/dns.go:787(DNSResult{DNS,Resolvers,RuleOwners}) | 闭源 Go | 一致 | 读代码 | 读代码 | main 出口另过 sanitizeDNSRules(786,1.14 兼容) |
+| 759 | `dns.mjs:469` | export | applyProxyUpstreamRoutes — 导出函数:把目标分流对代理侧上游的判定写进 dns.servers 的 detour,返回每台解析器最终 detour | backend/internal/singbox/detour.go:21(FixProxyDetour),在 deploy.go:271-275 配置成形后调用 | .5 dns-proxy detour=国外(目标分流结果) | 一致 | 产物 diff 实证:.5 config.json:845 + RECONCILE-511.md:25 | 产物 diff 实证 | 无 |
+| 760 | `dns.mjs:470` | default | servers — config.dns.servers 非数组时按空数组 | backend/internal/singbox/detour.go:47-58(JSON 往返/规范化 servers) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 761 | `dns.mjs:472` | branch | servers 循环 — 遍历 dns.servers | backend/internal/singbox/detour.go:57 | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 762 | `dns.mjs:473` | branch | tag 过滤 — 只处理 dns-proxy 与 dns-proxy__altN | backend/internal/singbox/detour.go:62-65(tag=="dns-proxy" 或前缀 "dns-proxy__") | .5 只有主 dns-proxy | 一致 | 产物 diff 实证:.5 config.json:844-849 | 产物 diff 实证 | 无 |
+| 763 | `dns.mjs:474` | default | port — server_port 缺省 DEFAULT_DNS_PORT | backend/internal/singbox/detour.go:66-74(只取 s.server,不读 server_port) | .5 dns-proxy 无 server_port(53),该产物不暴露差异 | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 764 | `dns.mjs:475` | function | route — 按地址 + 端口在 routes 里找判定结果 | backend/internal/singbox/detour.go:75(routedecide.Decide 按 IP/域名直接判,不查 routes 列表也不比端口) | .5 结果值一致(国外),但判定路径无端口维度 | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 765 | `dns.mjs:476` | branch | route && !route.error — 有判定且无错误才应用 | backend/internal/singbox/detour.go:76-79(MatchError 时保留兜底并记 warning) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 766 | `dns.mjs:477` | branch | route.reject — 拒绝 → detour 到内置拒绝 | backend/internal/singbox/detour.go:81-82(detour=blockTag) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
+| 767 | `dns.mjs:478` | branch | 无出口或直连 — delete detour(默认出站就是直连) | backend/internal/singbox/detour.go:83-86(direct 删 detour;空出口保留兜底) | .5 dns-proxy detour 非空(命中国外) | 一致 | 产物 diff 实证:.5 config.json:845 | 产物 diff 实证 | 边界语义不同:462 把空出口当直连删 detour,main 保留兜底 |
+| 768 | `dns.mjs:479` | default | route.outbound — 其余 detour 到判定出口 | backend/internal/singbox/detour.go:87-88 | .5 detour=国外 | 一致 | 产物 diff 实证:.5 config.json:845 | 产物 diff 实证 | 无 |
+| 769 | `dns.mjs:481` | command | applied.push — 记录 {tag, server, port, detour} | backend/internal/singbox/detour.go:91(只返回 warnings,无 applied 列表) | 闭源 Go;部署日志内容不可见 | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 770 | `dns.mjs:483` | default | applyProxyUpstreamRoutes 返回 — 返回 applied 数组 | backend/internal/singbox/detour.go:91(返回 warnings) | 闭源 Go | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 771 | `dns.mjs:492` | export | dnsPolicyClasses — 导出函数:每个有域名条件的站点集 / 兜底判成 'direct' 或 'proxy'(落 config.meta.json 用于翻面对比) | core/internal/routing/export.go:20(PolicyClasses)→plans.go:24;用于 firstLayer.policyClasses(kernelgen/singboxfirstlayer.go:142-157、mihomo/buildconfig.go:613-621) | 511 走 firstLayer.policyClasses 回传(键集含全部生效站点集+兜底,值 direct/block/proxy) | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 772 | `dns.mjs:494` | function | klass — policyGoesDirect → 'direct' / 'proxy' | core/internal/routing/plans.go:14-22(classOf:direct/block/proxy) | .5 firstLayer.policyClasses 值域含 proxy(实际档案只有 direct/proxy) | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 773 | `dns.mjs:496` | branch | activePolicies 循环 — 遍历站点集 | core/internal/routing/plans.go:27-29 | 同上 | 一致 | 读代码 | 读代码 | 无 |
+| 774 | `dns.mjs:497` | branch | !hasDomainCondition — 无域名条件的不进表 | core/internal/routing/plans.go:27(不过滤;仅跳过无规则集/无域名的判定在 dns 规则侧) | 闭源 Go | 未核对 | 511 无同文件明文；需 .5 指定档案行为 | 读代码 |  |
+| 775 | `dns.mjs:500` | default | out[fallback] — 兜底也记一类 | core/internal/routing/plans.go:30(兜底也记一类) | 闭源 Go | 一致 | 读代码 | 读代码 | 值域同 line 494 |
+| 776 | `dns.mjs:501` | default | dnsPolicyClasses 返回 — 返回 { 站点集名: 'direct'/'proxy' } | core/internal/routing/plans.go:31(map 返回) | 闭源 Go | 一致 | 读代码 | 读代码 | 无 |
 | 777 | `node-dns.mjs:1` | import | net — 从 node:net 导入 net(IP / URL 处理) |  | 注释/空行；无独立行为 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 778 | `node-dns.mjs:12` | export | NODE_DNS_TAG_PREFIX — 导出 'dns-sub-':节点专用解析器 tag 前缀(诊断包按它抹掉私有路径) | core/internal/config/nodedns.go:19 | NODE_DNS_TAG_PREFIX=dns-sub- | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 779 | `node-dns.mjs:14` | function | parseDohUrl — 解析 DoH 地址 → { host, port, path },非法返回 null | core/internal/config/nodedns.go:27 | DoH URL 只收 https，host/port/path 解析一致 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
@@ -800,16 +800,16 @@
 | 796 | `node-dns.mjs:44` | branch | bootstrap — 字符串才保留 | core/internal/config/nodedns.go:203 | 无配置/非法配置归一为 null | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 797 | `node-dns.mjs:45` | default | normalizeNodeDns 返回 — 总有 url,有 bootstrap 才带 | core/internal/config/nodedns.go:203 | 无配置/非法配置归一为 null | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 798 | `node-dns.mjs:48` | function | safeId — 订阅 id 转 tag 安全字符并截到 40 位 | core/internal/config/nodedns.go:302 | 511 改为 nodeDns 五字段哈希，不再用订阅 id | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
-| 799 | `node-dns.mjs:51` | export | nodeDnsServers — 导出函数:一份 nodeDns → 内核 DNS 服务器(DoH 一台,域名地址时再加 bootstrap) | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 800 | `node-dns.mjs:52` | constant | conf — 归一化后的 nodeDns | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 801 | `node-dns.mjs:53` | branch | 未配置 — 返回 null | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 802 | `node-dns.mjs:54` | constant | host/port/path — 由 parseDohUrl 解出 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 803 | `node-dns.mjs:55` | constant | tag — 'dns-sub-<safeId(id)>',稳定 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
-| 804 | `node-dns.mjs:56` | branch | needsBootstrap — host 不是 IP 时需要 bootstrap 解析器 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 805 | `node-dns.mjs:61` | branch | server_port — 非 443 才写 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 806 | `node-dns.mjs:62` | branch | path — 不是默认 '/dns-query' 才写 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
-| 807 | `node-dns.mjs:63` | branch | domain_resolver — 需要 bootstrap 时 DoH 指向 '<tag>-bootstrap' | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
-| 808 | `node-dns.mjs:65` | default | nodeDnsServers.servers — 需要 bootstrap 时 [doh, udp bootstrap],否则 [doh] | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 799 | `node-dns.mjs:51` | export | nodeDnsServers — 导出函数:一份 nodeDns → 内核 DNS 服务器(DoH 一台,域名地址时再加 bootstrap) | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 800 | `node-dns.mjs:52` | constant | conf — 归一化后的 nodeDns | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 801 | `node-dns.mjs:53` | branch | 未配置 — 返回 null | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 802 | `node-dns.mjs:54` | constant | host/port/path — 由 parseDohUrl 解出 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 803 | `node-dns.mjs:55` | constant | tag — 'dns-sub-<safeId(id)>',稳定 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
+| 804 | `node-dns.mjs:56` | branch | needsBootstrap — host 不是 IP 时需要 bootstrap 解析器 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 805 | `node-dns.mjs:61` | branch | server_port — 非 443 才写 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 806 | `node-dns.mjs:62` | branch | path — 不是默认 '/dns-query' 才写 | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
+| 807 | `node-dns.mjs:63` | branch | domain_resolver — 需要 bootstrap 时 DoH 指向 '<tag>-bootstrap' | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致（511增量） | R-09 .5/.6 preview 同 tag + core 单测 | 行为测试 |  |
+| 808 | `node-dns.mjs:65` | default | nodeDnsServers.servers — 需要 bootstrap 时 [doh, udp bootstrap],否则 [doh] | core/internal/config/nodedns.go:325 | 511 tag=sha256(协议/主机/端口/路径/bootstrap)[:12]；domain_resolver 对象化 | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 809 | `node-dns.mjs:70` | export | planNodeDns — 导出函数:所有订阅的专用解析器 → { servers, bySubscription } | core/internal/config/nodedns.go:408 | 按启用订阅收集 DoH/server 与订阅 tag | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 810 | `node-dns.mjs:71` | constant | servers — 要加的 DNS 服务器列表 | core/internal/config/nodedns.go:408 | 按启用订阅收集 DoH/server 与订阅 tag | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |
 | 811 | `node-dns.mjs:72` | constant | bySubscription — 订阅 id → DoH tag 的 Map | core/internal/config/nodedns.go:408 | 按启用订阅收集 DoH/server 与订阅 tag | 一致 | 462 全文 + core/internal/config/nodedns.go | 读代码 |  |

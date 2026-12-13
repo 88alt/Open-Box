@@ -27,7 +27,7 @@ func TestDNSConstants(t *testing.T) {
 
 func TestFakeIPCachePath(t *testing.T) {
 	// 地址池 "198.19.0.0/16-2001:2::/49" 里每个非字母数字字符换成 _(. / - : 各一个 _,"::" 是两个)
-	const suffix = ".fakeip-198_19_0_0_16_2001_2___49"
+	const suffix = ".fakeip-198_19_0_0_16_fc00___18"
 	for in, want := range map[string]string{
 		"/etc/openbox/cache.db": "/etc/openbox/cache.db" + suffix,
 		"cache":                 "cache" + suffix,

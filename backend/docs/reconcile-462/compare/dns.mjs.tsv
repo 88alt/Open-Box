@@ -1,0 +1,201 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+dns.mjs	1	import	DEFAULT_BUILTIN,customOutboundTag,...	一致	core/internal/routing:model.go(Builtin 默认)、customrules.go(customRuleTag)、plans.go:24(policyClasses)	闭源 Go;行为由 .5 config 的 geosite/obflip 规则结构间接体现	读代码:Go 同包,无需 import	读代码	无
+dns.mjs	2	import	normalizeDnsRewrite,rewriteDnsRules,rewriteDnsServer	一致	core/internal/dnsrewrite;调用点 core/internal/routing/dns.go:348-357	.5 config 有 dns-rewrite 服务器 + *.googleapis.cn/*.google.cn 两条重写规则(R-08)	产物 diff 实证:.5 config.json:6-17,838-843	产物 diff 实证	无
+dns.mjs	3	import	FLIP_FALLBACK_TAG,andRule,flipFlagMap	一致	core/internal/routing/flip.go:23(FlipFallbackTag)、:119(AndRule)、:80(FlipFlagMap)	.5 config 每个站点集成对规则并引用 obflip-<hash> 与 obflip-fallback	产物 diff 实证:.5 config.json:50,813	产物 diff 实证	无
+dns.mjs	4	import	clientSourceMatch,terminalDnsRedirected	一致	core/internal/clientroutes(SourceMatch/TerminalDNSRedirected);调用点 dns.go:366,606	.5 未配终端分流,该产物不体现	读代码	读代码	无
+dns.mjs	5	import	DEFAULT_DNS_PORT,DEFAULT_PROXY_UPSTREAM,...	一致	core/internal/routing/dnsupstream.go:24-32(常量)、:208-330(函数)	.5 config 的 dns-direct=223.5.5.5 / dns-proxy=1.1.1.1 tcp 53 与常量口径一致	产物 diff 实证:.5 config.json:833-849	产物 diff 实证	无
+dns.mjs	22	export	HTTPS_RR_RULE	一致	core/internal/routing/dns.go:306-310(httpsRRRule)、:478(插入位置)	.5 config 第 2 条即 {action:predefined, query_type:[HTTPS,SVCB], rcode:NOERROR}	产物 diff 实证:.5 config.json:18-25	产物 diff 实证	无
+dns.mjs	26	function	wanServer	一致	core/internal/routing/dnsupstream.go:208-215	.5 config dns-direct=223.5.5.5(系统上游第一台)	产物 diff 实证:.5 config.json:834	产物 diff 实证	无
+dns.mjs	27	default	wanServer.systemDns	一致	core/internal/routing/dnsupstream.go:209-213(jsx.Truthy 跳过假值)	闭源 Go;无直接产物	读代码	读代码	无
+dns.mjs	28	default	wanServer 返回值	一致	core/internal/routing/dnsupstream.go:214(wanFallbackUpstream(dnsRegionOf))	闭源 Go;无直接产物	读代码	读代码	无
+dns.mjs	33	function	upstreamOf	一致	core/internal/routing/dnsupstream.go:219-241	.5 config 上游条目形状(type/server/server_port/detour)与之一致	产物 diff 实证:.5 config.json:833-849	产物 diff 实证	main 扩展 tls/https(dnsupstream.go:221-223),462 只有 udp/tcp
+dns.mjs	34	branch	upstreamOf.server	一致	core/internal/routing/dnsupstream.go:224-233(wan 记号 server 置空)	闭源 Go	读代码	读代码	无
+dns.mjs	35	branch	upstreamOf wan 分支	一致	core/internal/routing/dnsupstream.go:234-236	闭源 Go;.5 系统上游第一台即 223.5.5.5	读代码	读代码	无
+dns.mjs	36	default	upstreamOf wan	一致	core/internal/routing/dnsupstream.go:235(udp/53/Wan:true)	.5 dns-direct 无 detour(wan 固定直连口径一致)	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
+dns.mjs	38	default	upstreamOf 普通分支	一致	core/internal/routing/dnsupstream.go:237-240	.5 无 server_port 字段即默认 53	产物 diff 实证:.5 config.json:833-849	产物 diff 实证	main 端口缺省随协议(53/853/443),462 只有 53
+dns.mjs	43	export	directUpstream	一致	core/internal/routing/dnsupstream.go:244-248	.5 dns.direct 渲染为 udp/223.5.5.5	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
+dns.mjs	44	default	directUpstream.dns	一致	core/internal/routing/dnsupstream.go:245(jsx.Get)	闭源 Go	读代码	读代码	无
+dns.mjs	51	export	directResolverServers	未核对	core 无同名函数;等价候选 backend/internal/kernelgen/directhosts.go:20,93	闭源 Go,面板侧直连解析不可见	仅读到 resolverServers 规整层;上游清单来源(upstreamServersForLookup)未读	读代码	无
+dns.mjs	52	branch	directResolverServers.wan	未核对	backend/internal/kernelgen/directhosts.go:21(输入 servers []any)	闭源 Go	未确认 wan 是否展开成全部系统上游	读代码	无
+dns.mjs	53	function	address	一致	backend/internal/kernelgen/directhosts.go:108-118(net.JoinHostPort,IPv6 方括号等价)	闭源 Go	读代码	读代码	无
+dns.mjs	55	branch	directResolverServers 循环	未核对	backend/internal/kernelgen/directhosts.go:20-21	闭源 Go	未确认是否遍历 directUpstream+directExtraUpstreams	读代码	无
+dns.mjs	56	branch	directResolverServers 去重	未核对	backend/internal/kernelgen/directhosts.go:95,119-122(seen 去重)	闭源 Go	去重实现在,但 wan 展开与并列顺序未核	读代码	无
+dns.mjs	60	function	directServerFor	一致	core/internal/routing/dns.go:337(dnsServerEntries(directUp,"dns-direct"))	.5 config dns-direct tag	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
+dns.mjs	66	function	extraUpstreams	一致	core/internal/routing/dnsupstream.go:259-289	.5 未配备用上游,产物无 __alt 条目	读代码	读代码	main 放宽 tls/https 输入(261-278)
+dns.mjs	67	constant	extraUpstreams.seen	一致	core/internal/routing/dnsupstream.go:268(serverKey(primary.Server))	闭源 Go	读代码	读代码	无
+dns.mjs	69	branch	extraUpstreams 列表截断	一致	core/internal/routing/dnsupstream.go:265-267 + :30(MaxDNSExtras=3)	闭源 Go	读代码	读代码	无
+dns.mjs	70	branch	extraUpstreams 非法项	一致	core/internal/routing/dnsupstream.go:276-278	闭源 Go	读代码	读代码	无
+dns.mjs	71	function	upstreamOf	一致	core/internal/routing/dnsupstream.go:279(invalid=WanUpstream)	闭源 Go	读代码	读代码	无
+dns.mjs	72	branch	extraUpstreams 去重	一致	core/internal/routing/dnsupstream.go:281-285(serverKey,SameValueZero 等价)	闭源 Go	读代码	读代码	无
+dns.mjs	73	command	out.push(up)	一致	core/internal/routing/dnsupstream.go:286-287	闭源 Go	读代码	读代码	无
+dns.mjs	78	export	directExtraUpstreams	一致	core/internal/routing/dnsupstream.go:291-293	闭源 Go	读代码	读代码	无
+dns.mjs	83	export	proxyUpstream	一致	core/internal/routing/dnsupstream.go:251-255	.5 dns-proxy=1.1.1.1 tcp 53(dns.proxy 未改)	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
+dns.mjs	99	function	proxyServerFor	一致	core/internal/routing/dns.go:450-465(appendEntries→dnsServerEntries)、dnsupstream.go:301-330	.5 dns-proxy 条目带 detour	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
+dns.mjs	100	export	PROXY_RESOLVER_TAG	一致	core/internal/routing/dns.go:40	.5 config tag 逐字 dns-proxy	产物 diff 实证:.5 config.json:847	产物 diff 实证	无
+dns.mjs	103	export	isProxyResolverTag	一致	backend/internal/dnsdecide/decide.go:38-41(core 未移植,实现在 backend)	511 kernelDnsFromTap 的 viaProxy 同口径	读代码:正则 ^dns-(proxy|policy-\\d+|custom-\\d+|client-\\d+)(__alt\\d+)?$	读代码	core 注释(dnsupstream.go:21)称未移植,实际落在 backend
+dns.mjs	108	export	proxyExtraUpstreams	一致	core/internal/routing/dnsupstream.go:295-297	闭源 Go	读代码	读代码	无
+dns.mjs	111	function	extraTag	一致	core/internal/routing/dnsupstream.go:304(fmt.Sprintf 主 tag + __altN)	.5 无备用上游,无 __alt 条目	读代码	读代码	无
+dns.mjs	120	export	FAKEIP_V4	一致	core/internal/routing/dns.go:27	.5 inet4_range=198.19.0.0/16	产物 diff 实证:.5 config.json:851	产物 diff 实证	无
+dns.mjs	121	export	FAKEIP_V6	一致（511增量）	core/internal/routing/dns.go:28	511 node 模式实测 inet6_range=2001:2::/49(取 main);462 为 fc00::/18	R-20 node 四格 + .5 inet6_range	产物 diff 实证	462 fc00::/18 → 511 2001:2::/49
+dns.mjs	124	export	fakeIpCachePath	一致	core/internal/routing/dns.go:50-53	.5 cache_file.path=/opt/open-box/data/cache.db.fakeip-198_19_0_0_16_fc00___18	.5 cache_file.path + core TestFakeIPCachePath	产物 diff 实证	511 缓存文件名仍用 fc00::/18 段
+dns.mjs	125	export	FAKEIP_TAG	一致	core/internal/routing/dns.go:29(fakeIPTag)	.5 config tag 逐字 dns-fakeip	产物 diff 实证:.5 config.json:852	产物 diff 实证	无
+dns.mjs	126	export	dnsFakeIpEnabled	一致	core/internal/routing/dns.go:147-153	.5 有 fakeip 服务器与 A 占位规则 → 档案开关为真	产物 diff 实证:.5 config.json:851-854	产物 diff 实证	无
+dns.mjs	136	export	ipv6ProxyMode	一致	core/internal/routing/dns.go:156-167	.5 strategy=ipv4_only 且 fakeip 无 inet6_range → 非 node 模式	产物 diff 实证:.5 config.json:851-861	产物 diff 实证	无
+dns.mjs	136	branch	ipv6ProxyMode 分支	一致	core/internal/routing/dns.go:160-166	R-20 四模式矩阵与 462 同	产物 diff 实证:RECONCILE-511.md:76-92	产物 diff 实证	无
+dns.mjs	138	export	ipv6InTun	一致	core/internal/routing/dns.go:170-172	R-20 16 组 TUN address 与 462 一致	产物 diff 实证:RECONCILE-511.md:64-65	产物 diff 实证	无
+dns.mjs	143	function	customDnsMatch	一致	core/internal/routing/dns.go:187-203	.5 当前档案自定义分流未开,产物不体现	读代码	读代码	无
+dns.mjs	144	branch	customDnsMatch 纯 IP	一致	core/internal/routing/dns.go:188-190	闭源 Go	读代码	读代码	无
+dns.mjs	146	branch	customDnsMatch 规则集	一致	core/internal/routing/dns.go:191-197	闭源 Go	读代码	读代码	无
+dns.mjs	150	constant	customDnsMatch 字段映射	一致	core/internal/routing/dns.go:198	闭源 Go	读代码	读代码	无
+dns.mjs	151	default	customDnsMatch null	一致	core/internal/routing/dns.go:199-202	闭源 Go	读代码	读代码	无
+dns.mjs	157	constant	LOCAL_SUFFIXES	一致	core/internal/routing/dns.go:46(localSuffixes)	.5 config 无 dns-local(非 hijack),该值不在产物中出现	读代码	读代码	无
+dns.mjs	158	function	localNameRules	一致	core/internal/routing/dns.go:312-322	.5 全段无 dns-local 规则,与"非 hijack 不生成"一致	读代码	读代码	无
+dns.mjs	159	branch	localNameRules dns-local	一致	core/internal/routing/dns.go:315-321	同上	读代码	读代码	无
+dns.mjs	161	constant	localServer	一致	core/internal/routing/dns.go:341,748	.5 servers 段无 type:local	产物 diff 实证:.5 config.json:832-860	产物 diff 实证	无
+dns.mjs	166	export	TERMINAL_DIRECT_TAG	一致	core/internal/routing/dns.go:43(TerminalDirectTag)	.5 无终端分流,产物无该 tag	读代码	读代码	无
+dns.mjs	172	function	policyDnsRule	一致	core/internal/routing/dns.go:257-275	.5 每站点集规则为 {rule_set:[geosite-x], server:...}(无域名字段),与"只写非空项"一致	产物 diff 实证:.5 config.json:26-31	产物 diff 实证	无
+dns.mjs	175	branch	policyDnsRule.rule_set	一致	core/internal/routing/dns.go:262-264	同上	产物 diff 实证:.5 config.json:27-30	产物 diff 实证	无
+dns.mjs	176	branch	policyDnsRule.domain	一致	core/internal/routing/dns.go:265-267	.5 站点集规则里无 domain 键(该站点集未手写域名)	产物 diff 实证:.5 config.json:26-31	产物 diff 实证	无
+dns.mjs	177	branch	policyDnsRule.domain_suffix	一致	core/internal/routing/dns.go:268-270	同上	读代码	读代码	无
+dns.mjs	178	branch	policyDnsRule.domain_keyword	一致	core/internal/routing/dns.go:271-273	同上	读代码	读代码	无
+dns.mjs	182	function	hasDomainCondition	一致	core/internal/routing/dns.go:277-279	只按 IP 的站点集不进 DNS 规则;.5 四个站点集都有 geosite 规则集	产物 diff 实证:.5 config.json:40-830	产物 diff 实证	无
+dns.mjs	185	export	buildDns	一致	core/internal/routing/dns.go:325(BuildDNS 直接返回 DNSResult,无薄封装)	.5 dns 段形态同构(final/rules/servers/strategy)	产物 diff 实证:.5 config.json:2-862	产物 diff 实证	命名不同(Go 侧只留 BuildDNS)
+dns.mjs	192	export	dnsStrategy	一致	core/internal/routing/dns.go:74-79	.5 strategy=ipv4_only	产物 diff 实证:.5 config.json:861	产物 diff 实证	无
+dns.mjs	194	export	buildDnsWithResolvers	一致	core/internal/routing/dns.go:325-788	.5 dns 段整体结构(servers/rules/final/strategy/reverse_mapping)一致	产物 diff 实证:.5 config.json:2-862	产物 diff 实证	main 增 511 增量(ghfast/domainUpstreams/terminalCustom/sanitize)
+dns.mjs	196	default	dnsMode	一致	core/internal/routing/dns.go:175-184(DNSMode,缺省 hijack)	.5 无 dns-local 服务器与规则,与"非 hijack 模式"渲染一致	读代码	读代码	无
+dns.mjs	197	function	directServer	一致	core/internal/routing/dns.go:337(directEntries)	.5 dns-direct=223.5.5.5	产物 diff 实证:.5 config.json:833-837	产物 diff 实证	无
+dns.mjs	198	function	localRules	一致	core/internal/routing/dns.go:338(localNameRules(dnsMode))	同上	读代码	读代码	无
+dns.mjs	199	branch	localServers	一致	core/internal/routing/dns.go:339-342	.5 servers 段无 local	产物 diff 实证:.5 config.json:832-860	产物 diff 实证	无
+dns.mjs	204	default	resolvers	一致	core/internal/routing/dns.go:344(Resolvers{Policies,Custom,Clients,Fallback:"dns-direct"})	.5 产物不含 resolvers(仅内核配置);resolve 动作在 route 侧	读代码	读代码	无
+dns.mjs	208	constant	ruleOwners	一致	core/internal/routing/dns.go:345([]RuleOwner{})	同上	读代码	读代码	无
+dns.mjs	209	function	own	一致	core/internal/routing/dns.go:485-491	闭源 Go	读代码	读代码	无
+dns.mjs	216	function	rewrite	一致	core/internal/routing/dns.go:348(dnsrewrite.NormalizeDnsRewrite)	.5 第一条规则即重写规则(R-08)	产物 diff 实证:.5 config.json:6-17	产物 diff 实证	无
+dns.mjs	217	branch	rewriteRules	一致	core/internal/routing/dns.go:350-352	.5 有 A/AAAA/CNAME 三条 query_type 的重写规则	产物 diff 实证:.5 config.json:6-17	产物 diff 实证	无
+dns.mjs	218	default	filterRules	一致	core/internal/routing/dns.go:353(o.FilterRules;build.go:293 由 dnsfilter.Build 产生)	.5 档案未开域名过滤,产物不体现	读代码	读代码	无
+dns.mjs	219	branch	rewriteServers	一致	core/internal/routing/dns.go:354-357	.5 dns-rewrite=127.0.0.1:7854 udp	产物 diff 实证:.5 config.json:838-843	产物 diff 实证	无
+dns.mjs	222	constant	clientRoutes	一致	core/internal/routing/dns.go:372(o.ClientRoutes;build.go:292 传入)	.5 未配终端分流	读代码	读代码	main 为 nil 切片,等价空数组
+dns.mjs	223	constant	terminalDns	一致	core/internal/routing/dns.go:86-92(TerminalDNS)+:362-365	闭源 Go	读代码	读代码	main 用 DirectBypassOff 取反存零值
+dns.mjs	224	function	answersPerTerminal	一致	core/internal/routing/dns.go:366-368	同 462:hijack 恒真,否则 clientroutes.TerminalDNSRedirected	读代码	读代码	无
+dns.mjs	227	default	admitInbound	一致	core/internal/routing/dns.go:386(o.Terminal.AdmitDirect;build.go:283-287 由 AdmitDNSDirect 算)	R-13:接管时写 DNS 直连入站	读代码	读代码	无
+dns.mjs	228	branch	terminalLocalRules	一致	core/internal/routing/dns.go:388-407	.5 该产物无 dns-local 规则(无终端需按终端答)	读代码	读代码	无
+dns.mjs	230	branch	terminalLocalRules 来源	一致	core/internal/routing/dns.go:391-398	同上	读代码	读代码	无
+dns.mjs	231	branch	terminalLocalRules admit	一致	core/internal/routing/dns.go:399-401	同上	读代码	读代码	无
+dns.mjs	234	branch	!profile.dns.split	一致	core/internal/routing/dns.go:409-435	.5 为分流模式(有站点集规则)	产物 diff 实证:.5 config.json:40-830	产物 diff 实证	无
+dns.mjs	235	constant	only	一致	core/internal/routing/dns.go:421	不分流时的极简 dns 段同构	读代码	读代码	无
+dns.mjs	236	branch	only.rules	一致	core/internal/routing/dns.go:422-433	读代码	读代码	main 条件增 duRules/terminalCustomRules(511 增量)	
+dns.mjs	237	default	不分流返回	一致	core/internal/routing/dns.go:434(DNSResult)	读代码	读代码	无	
+dns.mjs	241	function	proxyUp	一致	core/internal/routing/dns.go:438	.5 dns-proxy=1.1.1.1 tcp	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
+dns.mjs	242	function	proxyExtras	一致	core/internal/routing/dns.go:439	.5 未配备用,无 __alt	读代码	读代码	无
+dns.mjs	243	function	directExtras	一致	core/internal/routing/dns.go:440	.5 未配备用,无 __alt	读代码	读代码	无
+dns.mjs	244	function	directExtraServers	一致	core/internal/routing/dns.go:458-460	同上	读代码	读代码	无
+dns.mjs	247	function	proxyDetour	一致	core/internal/routing/dns.go:443-448(wan 不写 detour,其余写 fallback.Name)	.5 dns-proxy detour=国外;部署后 FixProxyDetour 按目标分流改写(R-12)	产物 diff 实证:.5 config.json:845 + RECONCILE-511.md:25	产物 diff 实证	无
+dns.mjs	248	constant	servers	一致	core/internal/routing/dns.go:449-465	.5 servers 顺序 dns-direct→dns-rewrite→dns-proxy→dns-fakeip→dns-sub(无 extras)	产物 diff 实证:.5 config.json:832-860	产物 diff 实证	main 末尾再追加 nodeDns/clientDNS/local(build.go:305-312)
+dns.mjs	252	constant	proxyServerFor(proxyUp)	一致	core/internal/routing/dns.go:462	.5 dns-proxy 条目	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
+dns.mjs	253	branch	proxyExtras.map	一致	core/internal/routing/dns.go:463-465	.5 无 __alt 条目	读代码	读代码	无
+dns.mjs	258	constant	rules	一致	core/internal/routing/dns.go:473-483	.5 规则序:重写→HTTPS→obnode-direct→ghfast→站点集(本机无 local/terminalLocal)	产物 diff 实证:.5 config.json:5-830	产物 diff 实证	main 在 localRules 后插 duRules、filterRules 后插 terminalCustomRules(511 增量)
+dns.mjs	260	constant	terminalDirectServers	一致	core/internal/routing/dns.go:494	闭源 Go	读代码	读代码	无
+dns.mjs	261	function	terminalDirect	一致	core/internal/routing/dns.go:495-504	.5 无该 tag	读代码	读代码	无
+dns.mjs	262	branch	terminalDirect 首次调用	一致	core/internal/routing/dns.go:496-502(主+备用)	读代码	读代码	无	
+dns.mjs	266	default	terminalDirect 返回	一致	core/internal/routing/dns.go:503	读代码	读代码	无	
+dns.mjs	280	default	builtin	一致	core/internal/routing/dns.go:335(b := o.Builtin)	闭源 Go	读代码	读代码	无
+dns.mjs	281	function	members	一致	core/internal/routing/dns.go:508(policyOutboundOptions)	闭源 Go	读代码	读代码	无
+dns.mjs	282	default	selections	一致	core/internal/routing/dns.go:509-512	闭源 Go	读代码	读代码	无
+dns.mjs	283	function	goesDirect	一致	core/internal/routing/dns.go:513(policyGoesDirect)	闭源 Go	读代码	读代码	无
+dns.mjs	285	default	ruleLists	一致	core/internal/routing/dns.go:629,708(o.RuleLists;nil 即空表)	闭源 Go	读代码	读代码	无
+dns.mjs	291	function	fakeIp	一致	core/internal/routing/dns.go:515	.5 有 dns-fakeip 服务器与 A 占位规则	产物 diff 实证:.5 config.json:851-854	产物 diff 实证	无
+dns.mjs	296	branch	proxyV4Only	一致	core/internal/routing/dns.go:519	.5 无 AAAA 空应答规则(IPv6 off,R-20 off 组)	产物 diff 实证:RECONCILE-511.md:76-79	产物 diff 实证	无
+dns.mjs	299	branch	fakeIpTypes	一致	core/internal/routing/dns.go:521-524	.5 fakeip 规则 query_type 只有 A(非 node 模式)	产物 diff 实证:.5 config.json:53-57	产物 diff 实证	无
+dns.mjs	300	function	emptyAAAA	一致	core/internal/routing/dns.go:525-527	.5 未出现(仅 ipv4 模式生成)	读代码	读代码	无
+dns.mjs	310	constant	raceSeq	一致	core/internal/routing/dns.go:532	闭源 Go	读代码	读代码	无
+dns.mjs	311	function	pushRaceOrPlain	一致	core/internal/routing/dns.go:533-554	.5 无备用上游,产物无 evaluate/respond 规则,与退化分支一致	产物 diff 实证:.5 config.json:5-830	产物 diff 实证	无
+dns.mjs	312	branch	pushRaceOrPlain 无备用	一致	core/internal/routing/dns.go:534-537	.5 每条规则都是单条普通规则	产物 diff 实证:.5 config.json:62-84	产物 diff 实证	无
+dns.mjs	316	constant	pushRaceOrPlain.servers	一致	core/internal/routing/dns.go:538-541	闭源 Go	读代码	读代码	无
+dns.mjs	318	function	responseTag	一致	core/internal/routing/dns.go:544(race-%d-%d)	闭源 Go	读代码	读代码	无
+dns.mjs	319	branch	pushRaceOrPlain evaluate	一致	core/internal/routing/dns.go:545-547	闭源 Go	读代码	读代码	无
+dns.mjs	322	branch	pushRaceOrPlain respond	一致	core/internal/routing/dns.go:549-551	闭源 Go	读代码	读代码	无
+dns.mjs	324	default	pushRaceOrPlain 兜底	一致	core/internal/routing/dns.go:553	闭源 Go	读代码	读代码	无
+dns.mjs	326	function	pushProxyRule	一致	core/internal/routing/dns.go:566-576	.5 走代理站点集:fakeip 支 + 代理支	产物 diff 实证:.5 config.json:62-78	产物 diff 实证	main 增 dnsSafe(567),剔 IP 规则集(511/1.14 需求)
+dns.mjs	327	branch	pushProxyRule 拆分	一致	core/internal/routing/dns.go:567(splitRuleSetConditions(dnsSafe(match)))	闭源 Go	读代码	读代码	无
+dns.mjs	328	branch	pushProxyRule proxyV4Only	一致	core/internal/routing/dns.go:568-570	.5 未出现(IPv6 off)	读代码	读代码	无
+dns.mjs	329	branch	pushProxyRule fakeIp	一致	core/internal/routing/dns.go:571-573	.5 fakeip 支 server=dns-fakeip	产物 diff 实证:.5 config.json:59,163,326	产物 diff 实证	无
+dns.mjs	330	command	pushRaceOrPlain(proxy)	一致	core/internal/routing/dns.go:574	.5 代理支 server=dns-proxy	产物 diff 实证:.5 config.json:76,239,343	产物 diff 实证	无
+dns.mjs	336	function	flipFlags	一致	core/internal/routing/dns.go:580	.5 每个站点集引用 obflip-<hash12>	产物 diff 实证:.5 config.json:50,728,773	产物 diff 实证	无
+dns.mjs	337	function	pushFlipPair	一致	core/internal/routing/dns.go:581-594	.5 每站点集三段:fakeip(挂开关)→代理(挂开关)→直连	产物 diff 实证:.5 config.json:40-84	产物 diff 实证	无
+dns.mjs	338	branch	pushFlipPair 拆分	一致	core/internal/routing/dns.go:583	.5 每条为单个 rule_set(未拆多段)	产物 diff 实证:.5 config.json:40-84	产物 diff 实证	无
+dns.mjs	339	branch	pushFlipPair proxyV4Only	一致	core/internal/routing/dns.go:584-586	.5 未出现(IPv6 off)	读代码	读代码	无
+dns.mjs	341	branch	pushFlipPair fakeIp	一致	core/internal/routing/dns.go:588-590	.5 andRule(站点集,开关,A) → dns-fakeip	产物 diff 实证:.5 config.json:40-60	产物 diff 实证	无
+dns.mjs	342	command	pushRaceOrPlain(andRule)	一致	core/internal/routing/dns.go:591	.5 andRule(站点集,开关) → dns-proxy	产物 diff 实证:.5 config.json:62-78	产物 diff 实证	无
+dns.mjs	343	command	pushRaceOrPlain(dns-direct)	一致	core/internal/routing/dns.go:592	.5 站点集 → dns-direct 紧跟其后	产物 diff 实证:.5 config.json:79-84	产物 diff 实证	无
+dns.mjs	348	constant	bypassFrom	一致	core/internal/routing/dns.go:598	闭源 Go	读代码	读代码	无
+dns.mjs	349	branch	admitInbound	一致	core/internal/routing/dns.go:599-601	.5 无该入站规则(R-13 场景未在该产物出现)	读代码	读代码	无
+dns.mjs	350	branch	clientRoutes 循环(不进内核)	一致	core/internal/routing/dns.go:602	.5 无终端分流规则	读代码	读代码	无
+dns.mjs	351	branch	cr.bypass 过滤	一致	core/internal/routing/dns.go:603-605(!cr.Bypass || !answersPerTerminal)	闭源 Go	读代码	读代码	无
+dns.mjs	352	function	clientSourceMatch	一致	core/internal/routing/dns.go:606(clientroutes.SourceMatch)	闭源 Go	读代码	读代码	无
+dns.mjs	353	branch	match 为空	一致	core/internal/routing/dns.go:607-609	闭源 Go	读代码	读代码	无
+dns.mjs	354	command	pushRaceOrPlain(terminalDirect)	一致	core/internal/routing/dns.go:610	.5 无 dns-terminal-direct	读代码	读代码	无
+dns.mjs	355	branch	match.source_ip_cidr	一致	core/internal/routing/dns.go:611-613	闭源 Go	读代码	读代码	无
+dns.mjs	357	branch	rules.length > bypassFrom	一致	core/internal/routing/dns.go:615-617	闭源 Go	读代码	读代码	无
+dns.mjs	359	branch	customPolicyActive(custom)	一致	core/internal/routing/dns.go:619	.5 当前档案自定义分流未开,产物不体现	读代码	读代码	无
+dns.mjs	360	branch	custom.rules.forEach	一致	core/internal/routing/dns.go:620-622(own("custom",...))	同上	读代码	读代码	无
+dns.mjs	362	branch	customDnsMatch 结果	一致	core/internal/routing/dns.go:630-633	同上	读代码	读代码	无
+dns.mjs	363	function	target	一致	core/internal/routing/dns.go:634(customOutboundTag)	同上	读代码	读代码	无
+dns.mjs	364	branch	target === builtin.direct	一致	core/internal/routing/dns.go:635-639	同上	读代码	读代码	无
+dns.mjs	370	branch	target === builtin.block	一致	core/internal/routing/dns.go:641-645	同上	读代码	读代码	无
+dns.mjs	371	command	rules.push(reject)	一致	core/internal/routing/dns.go:642	同上	读代码	读代码	无
+dns.mjs	375	command	pushProxyRule(PROXY_RESOLVER_TAG)	一致	core/internal/routing/dns.go:646	同上	读代码	读代码	无
+dns.mjs	382	constant	dh	一致	core/internal/routing/dns.go:658(o.DirectDomains)	.5 走规则集形态(directHostSets),不用该分支	读代码	读代码	无
+dns.mjs	383	branch	options.directHostSets	一致	core/internal/routing/dns.go:654-657	.5 首条域名规则 rule_set=obnode-direct → dns-direct	产物 diff 实证:.5 config.json:26-31	产物 diff 实证	无
+dns.mjs	385	branch	dh.domains.length	一致	core/internal/routing/dns.go:658-661	测试路径;.5 不体现	读代码	读代码	无
+dns.mjs	393	constant	clientFrom	一致	core/internal/routing/dns.go:673	闭源 Go	读代码	读代码	无
+dns.mjs	395	branch	clientRoutes 循环(按出口)	一致	core/internal/routing/dns.go:674	.5 无终端分流	读代码	读代码	无
+dns.mjs	396	branch	cr.bypass 排除	一致	core/internal/routing/dns.go:675	同上	读代码	读代码	无
+dns.mjs	398	function	clientSourceMatch	一致	core/internal/routing/dns.go:678	闭源 Go	读代码	读代码	无
+dns.mjs	399	branch	!match || !cr.outbound	一致	core/internal/routing/dns.go:679-681	闭源 Go	读代码	读代码	无
+dns.mjs	401	branch	byIp	一致	core/internal/routing/dns.go:682	闭源 Go	读代码	读代码	无
+dns.mjs	402	branch	cr.outbound === builtin.block	一致	core/internal/routing/dns.go:683-686	.5 无终端分流	读代码	读代码	无
+dns.mjs	406	branch	cr.outbound === builtin.direct	一致	core/internal/routing/dns.go:687-693	同上	读代码	读代码	无
+dns.mjs	408	branch	byIp(直连)	一致	core/internal/routing/dns.go:689-691	同上	读代码	读代码	无
+dns.mjs	411	branch	knownOutbounds 校验	一致	core/internal/routing/dns.go:694-696(map 缺失 nil 即不检查)	闭源 Go	读代码	读代码	无
+dns.mjs	412	command	pushProxyRule(PROXY_RESOLVER_TAG)	一致	core/internal/routing/dns.go:697	.5 无终端代理规则	读代码	读代码	无
+dns.mjs	413	branch	byIp(代理)	一致	core/internal/routing/dns.go:698-700	同上	读代码	读代码	无
+dns.mjs	417	branch	rules.length > clientFrom	一致	core/internal/routing/dns.go:702-704	闭源 Go	读代码	读代码	无
+dns.mjs	419	branch	activePolicies.forEach	一致	core/internal/routing/dns.go:706	.5 四个站点集各有规则段	产物 diff 实证:.5 config.json:40-807	产物 diff 实证	无
+dns.mjs	420	branch	!hasDomainCondition	一致	core/internal/routing/dns.go:708-710	同上	产物 diff 实证:.5 config.json:40-807	产物 diff 实证	无
+dns.mjs	422	command	own('policy')	一致	core/internal/routing/dns.go:712-715	.5 每个站点集三段成对规则	产物 diff 实证:.5 config.json:40-84,155-180	产物 diff 实证	无
+dns.mjs	423	branch	resolvers.policies	一致	core/internal/routing/dns.go:716-720	闭源 Go(route 侧 resolve 动作依赖)	读代码	读代码	无
+dns.mjs	425	constant	fallbackFrom	一致	core/internal/routing/dns.go:722	闭源 Go	读代码	读代码	无
+dns.mjs	427	function	fallbackDirect	一致	core/internal/routing/dns.go:724	闭源 Go	读代码	读代码	无
+dns.mjs	428	default	resolvers.fallback	一致	core/internal/routing/dns.go:724-728	闭源 Go	读代码	读代码	无
+dns.mjs	431	branch	proxyV4Only(兜底)	一致	core/internal/routing/dns.go:732-734	.5 无该条(IPv6 off)	读代码	读代码	无
+dns.mjs	432	branch	fakeIp(兜底)	一致	core/internal/routing/dns.go:735-744	.5 有 dns-fakeip 服务器 + 兜底 A 占位规则	产物 diff 实证:.5 config.json:808-824,851-854	产物 diff 实证	无
+dns.mjs	435	branch	fakeip server inet6_range	一致	core/internal/routing/dns.go:737-741(仅 node 模式写 inet6_range)	.5 无 inet6_range(非 node 模式),写入条件与 462 一致	产物 diff 实证:.5 config.json:850-854	产物 diff 实证	写条件一致;常量取值差异见 line 121
+dns.mjs	437	command	fakeip fallback rule	一致	core/internal/routing/dns.go:743	.5 andRule(obflip-fallback, A) → dns-fakeip	产物 diff 实证:.5 config.json:808-824	产物 diff 实证	无
+dns.mjs	440	command	pushRaceOrPlain(fallback proxy)	一致	core/internal/routing/dns.go:746	.5 rule_set=obflip-fallback → dns-proxy	产物 diff 实证:.5 config.json:825-830	产物 diff 实证	无
+dns.mjs	441	branch	localServers/terminalLocalRules	一致	core/internal/routing/dns.go:747-749	.5 无 local 服务器	产物 diff 实证:.5 config.json:832-860	产物 diff 实证	无
+dns.mjs	445	branch	directExtras.length	一致	core/internal/routing/dns.go:752-765	.5 未配直连备用,产物无末尾竞速段	读代码	读代码	无
+dns.mjs	446	constant	tags	一致	core/internal/routing/dns.go:753-756(dns-direct + __altN)	闭源 Go	读代码	读代码	无
+dns.mjs	448	command	rules.push(evaluate)	一致	core/internal/routing/dns.go:759-761	闭源 Go	读代码	读代码	无
+dns.mjs	449	command	rules.push(respond)	一致	core/internal/routing/dns.go:762-764	闭源 Go	读代码	读代码	无
+dns.mjs	451	branch	rules.length > fallbackFrom	一致	core/internal/routing/dns.go:766-768	闭源 Go	读代码	读代码	无
+dns.mjs	456	default	dns.final	一致	core/internal/routing/dns.go:773	.5 final=dns-direct	产物 diff 实证:.5 config.json:3	产物 diff 实证	无
+dns.mjs	457	constant	dns.strategy	一致	core/internal/routing/dns.go:774	.5 strategy=ipv4_only	产物 diff 实证:.5 config.json:861	产物 diff 实证	无
+dns.mjs	458	default	dns.reverse_mapping	一致	core/internal/routing/dns.go:775	.5 reverse_mapping=true	产物 diff 实证:.5 config.json:4	产物 diff 实证	无
+dns.mjs	460	default	buildDnsWithResolvers 返回	一致	core/internal/routing/dns.go:787(DNSResult{DNS,Resolvers,RuleOwners})	闭源 Go	读代码	读代码	main 出口另过 sanitizeDNSRules(786,1.14 兼容)
+dns.mjs	469	export	applyProxyUpstreamRoutes	一致	backend/internal/singbox/detour.go:21(FixProxyDetour),在 deploy.go:271-275 配置成形后调用	.5 dns-proxy detour=国外(目标分流结果)	产物 diff 实证:.5 config.json:845 + RECONCILE-511.md:25	产物 diff 实证	无
+dns.mjs	470	default	servers	一致	backend/internal/singbox/detour.go:47-58(JSON 往返/规范化 servers)	闭源 Go	读代码	读代码	无
+dns.mjs	472	branch	servers 循环	一致	backend/internal/singbox/detour.go:57	闭源 Go	读代码	读代码	无
+dns.mjs	473	branch	tag 过滤	一致	backend/internal/singbox/detour.go:62-65(tag=="dns-proxy" 或前缀 "dns-proxy__")	.5 只有主 dns-proxy	产物 diff 实证:.5 config.json:844-849	产物 diff 实证	无
+dns.mjs	474	default	port	未核对	backend/internal/singbox/detour.go:66-74(只取 s.server,不读 server_port)	.5 dns-proxy 无 server_port(53),该产物不暴露差异	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	475	function	route	未核对	backend/internal/singbox/detour.go:75(routedecide.Decide 按 IP/域名直接判,不查 routes 列表也不比端口)	.5 结果值一致(国外),但判定路径无端口维度	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	476	branch	route && !route.error	一致	backend/internal/singbox/detour.go:76-79(MatchError 时保留兜底并记 warning)	闭源 Go	读代码	读代码	无
+dns.mjs	477	branch	route.reject	一致	backend/internal/singbox/detour.go:81-82(detour=blockTag)	闭源 Go	读代码	读代码	无
+dns.mjs	478	branch	无出口或直连	一致	backend/internal/singbox/detour.go:83-86(direct 删 detour;空出口保留兜底)	.5 dns-proxy detour 非空(命中国外)	产物 diff 实证:.5 config.json:845	产物 diff 实证	边界语义不同:462 把空出口当直连删 detour,main 保留兜底
+dns.mjs	479	default	route.outbound	一致	backend/internal/singbox/detour.go:87-88	.5 detour=国外	产物 diff 实证:.5 config.json:845	产物 diff 实证	无
+dns.mjs	481	command	applied.push	未核对	backend/internal/singbox/detour.go:91(只返回 warnings,无 applied 列表)	闭源 Go;部署日志内容不可见	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	483	default	applyProxyUpstreamRoutes 返回	未核对	backend/internal/singbox/detour.go:91(返回 warnings)	闭源 Go	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	492	export	dnsPolicyClasses	未核对	core/internal/routing/export.go:20(PolicyClasses)→plans.go:24;用于 firstLayer.policyClasses(kernelgen/singboxfirstlayer.go:142-157、mihomo/buildconfig.go:613-621)	511 走 firstLayer.policyClasses 回传(键集含全部生效站点集+兜底,值 direct/block/proxy)	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	494	function	klass	未核对	core/internal/routing/plans.go:14-22(classOf:direct/block/proxy)	.5 firstLayer.policyClasses 值域含 proxy(实际档案只有 direct/proxy)	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	496	branch	activePolicies 循环	一致	core/internal/routing/plans.go:27-29	同上	读代码	读代码	无
+dns.mjs	497	branch	!hasDomainCondition	未核对	core/internal/routing/plans.go:27(不过滤;仅跳过无规则集/无域名的判定在 dns 规则侧)	闭源 Go	511 无同文件明文；需 .5 指定档案行为	读代码	
+dns.mjs	500	default	out[fallback]	一致	core/internal/routing/plans.go:30(兜底也记一类)	闭源 Go	读代码	读代码	值域同 line 494
+dns.mjs	501	default	dnsPolicyClasses 返回	一致	core/internal/routing/plans.go:31(map 返回)	闭源 Go	读代码	读代码	无
