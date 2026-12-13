@@ -3801,16 +3801,16 @@ node-model.mjs	57	if (!reality) return fields		未定位
 node-model.mjs	58	if (!reality.public_key) throw invalidField('missing reality public_key')		未定位
 node-model.mjs	60	if (!key) throw invalidField('invalid reality public_key')		未定位
 node-model.mjs	61	key === reality.public_key ? fields : { ...归一 }	backend/internal/clientbuild/build.go:212	已定位
-node-model.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-node-model.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-node-model.test.mjs	3	createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey		未定位
-node-model.test.mjs	5	createNode 规范化端口为整数并回填 originalTag		未定位
-node-model.test.mjs	12	createNode 保留显式 originalTag 与 fields		未定位
-node-model.test.mjs	18	createNode 不校验节点名称		未定位
-node-model.test.mjs	29	createNode 缺 server 抛错		未定位
-node-model.test.mjs	33	createNode 非法端口抛错		未定位
-node-model.test.mjs	37	NODE_TYPES 覆盖十协议,isNodeType 判定		未定位
-node-model.test.mjs	51	REALITY 公钥校验（GitHub #518）		未定位
+node-model.test.mjs	1	node:assert/strict	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	2	node:test	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	3	createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	5	createNode 规范化端口为整数并回填 originalTag	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	12	createNode 保留显式 originalTag 与 fields	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	18	createNode 不校验节点名称	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	29	createNode 缺 server 抛错	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	33	createNode 非法端口抛错	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	37	NODE_TYPES 覆盖十协议,isNodeType 判定	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
+node-model.test.mjs	51	REALITY 公钥校验（GitHub #518）	backend/internal/sub/node.go；links.go/newNode；sub 测试	一致（Go 结构体路径）
 node-pool.mjs	7	dedupeNodeTags		未定位
 node-pool.mjs	11	if (!used.has(tag))		未定位
 node-pool.mjs	15	let seq = 2		未定位

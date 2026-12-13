@@ -1,0 +1,11 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-model.test.mjs	1	import	node:assert/strict	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	2	import	node:test	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	3	import	createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	5	test	createNode 规范化端口为整数并回填 originalTag	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	12	test	createNode 保留显式 originalTag 与 fields	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	18	test	createNode 不校验节点名称	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	29	test	createNode 缺 server 抛错	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	33	test	createNode 非法端口抛错	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	37	test	NODE_TYPES 覆盖十协议,isNodeType 判定	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	
+node-model.test.mjs	51	test	REALITY 公钥校验（GitHub #518）	一致（Go 结构体路径）	backend/internal/sub/node.go；links.go/newNode；sub 测试	节点形状/端口/REALITY 公钥期望相同	sub 测试	行为测试	

@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3804,16 +3804,16 @@
 | 3800 | `node-model.mjs:58` | branch | if (!reality.public_key) throw invalidField('missing reality public_key') — 缺公钥即 invalid-field |  |  | 未核对 |  |  |  |
 | 3801 | `node-model.mjs:60` | branch | if (!key) throw invalidField('invalid reality public_key') — 公钥格式坏即 invalid-field |  |  | 未核对 |  |  |  |
 | 3802 | `node-model.mjs:61` | branch | key === reality.public_key ? fields : { ...归一 } — 需要时返回把 public_key 换成 base64url 的浅拷贝 |  |  | 未核对 |  |  |  |
-| 3803 | `node-model.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
-| 3804 | `node-model.test.mjs:2` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
-| 3805 | `node-model.test.mjs:3` | import | createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey — 从 ./node-model.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 3806 | `node-model.test.mjs:5` | test | createNode 规范化端口为整数并回填 originalTag — '443' → 443；originalTag 缺省等于 tag；fields 缺省 {} |  |  | 未核对 |  |  |  |
-| 3807 | `node-model.test.mjs:12` | test | createNode 保留显式 originalTag 与 fields — 显式 originalTag 与 uuid 字段原样保留 |  |  | 未核对 |  |  |  |
-| 3808 | `node-model.test.mjs:18` | test | createNode 不校验节点名称 — 含特殊字符的名称原样保留；数字/布尔 tag 转字符串 |  |  | 未核对 |  |  |  |
-| 3809 | `node-model.test.mjs:29` | test | createNode 缺 server 抛错 — 抛 /server/ |  |  | 未核对 |  |  |  |
-| 3810 | `node-model.test.mjs:33` | test | createNode 非法端口抛错 — server_port 'abc' 抛 /port/ |  |  | 未核对 |  |  |  |
-| 3811 | `node-model.test.mjs:37` | test | NODE_TYPES 覆盖十协议,isNodeType 判定 — 十种协议齐全；http/anytls/socks 为 true；ssh 为 false |  |  | 未核对 |  |  |  |
-| 3812 | `node-model.test.mjs:51` | test | REALITY 公钥校验（GitHub #518） — 合法 base64url 保留；标准 base64 转 base64url；坏/缺公钥抛 code='invalid-field'；TLS 关闭不校验；空串归一为 null |  |  | 未核对 |  |  |  |
+| 3803 | `node-model.test.mjs:1` | import | node:assert/strict — 测试断言 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3804 | `node-model.test.mjs:2` | import | node:test — 测试运行器 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3805 | `node-model.test.mjs:3` | import | createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey — 从 ./node-model.mjs 导入被测函数 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3806 | `node-model.test.mjs:5` | test | createNode 规范化端口为整数并回填 originalTag — '443' → 443；originalTag 缺省等于 tag；fields 缺省 {} | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3807 | `node-model.test.mjs:12` | test | createNode 保留显式 originalTag 与 fields — 显式 originalTag 与 uuid 字段原样保留 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3808 | `node-model.test.mjs:18` | test | createNode 不校验节点名称 — 含特殊字符的名称原样保留；数字/布尔 tag 转字符串 | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3809 | `node-model.test.mjs:29` | test | createNode 缺 server 抛错 — 抛 /server/ | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3810 | `node-model.test.mjs:33` | test | createNode 非法端口抛错 — server_port 'abc' 抛 /port/ | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3811 | `node-model.test.mjs:37` | test | NODE_TYPES 覆盖十协议,isNodeType 判定 — 十种协议齐全；http/anytls/socks 为 true；ssh 为 false | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
+| 3812 | `node-model.test.mjs:51` | test | REALITY 公钥校验（GitHub #518） — 合法 base64url 保留；标准 base64 转 base64url；坏/缺公钥抛 code='invalid-field'；TLS 关闭不校验；空串归一为 null | backend/internal/sub/node.go；links.go/newNode；sub 测试 | 节点形状/端口/REALITY 公钥期望相同 | 一致（Go 结构体路径） | sub 测试 | 行为测试 |  |
 | 3813 | `node-pool.mjs:7` | export | dedupeNodeTags — 导出函数 dedupeNodeTags(nodes)：按输入顺序保证 tag 全局唯一，重复追加 -2/-3 |  |  | 未核对 |  |  |  |
 | 3814 | `node-pool.mjs:11` | branch | if (!used.has(tag)) — 首次出现原样返回（同引用，不拷贝） |  |  | 未核对 |  |  |  |
 | 3815 | `node-pool.mjs:15` | default | let seq = 2 — 重复 tag 从 -2 起编号 |  |  | 未核对 |  |  |  |
