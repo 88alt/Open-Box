@@ -1,0 +1,22 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+countries.test.mjs	1	import	assert	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	2	import	readFileSync	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	3	import	test	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	4	import	fileURLToPath	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	5	import	COUNTRY_CATALOG, FALLBACK_REGION_DICT	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	6	import	matchRegion	缺失（main 无服务端国家目录测试）	panel/src/constant/countries.ts	462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录	代码对照	代码对照	
+countries.test.mjs	10	test	服务端国家目录和前端 src/constant/countries.ts 逐条一致	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	11	file-read	countries.ts	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	12	constant	rows	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	13	function	map rows	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	14	test	assert row count	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	15	test	assert catalog parity	缺失（main 未做 parity 校验）	panel/src/constant/countries.ts	462 解析 TS 源逐条对比；main 无对应测试	代码对照	代码对照	
+countries.test.mjs	18	test	兜底词典去掉了会撞英文单词的短码和泛词	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	19	constant	by	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	20	test	assert IN	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	21	test	assert NZ	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	22	test	assert MY	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	23	test	assert HK	缺失（main 无歧义词过滤）	backend/internal/subs/rename.go	462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表	代码对照	代码对照	
+countries.test.mjs	25	test	assert matchRegion Malaysia	缺失（main 服务端无 matchRegion 52 国匹配）	backend/internal/subs/rename.go	462 用 52 国兜底词典匹配；main 只匹配 9 国	代码对照	代码对照	
+countries.test.mjs	26	test	assert matchRegion IPLC in HK	缺失（main 服务端无 matchRegion 52 国匹配）	backend/internal/subs/rename.go	462 用 52 国兜底词典匹配；main 只匹配 9 国	代码对照	代码对照	
+countries.test.mjs	27	test	assert matchRegion New York	缺失（main 服务端无 matchRegion 52 国匹配）	backend/internal/subs/rename.go	462 用 52 国兜底词典匹配；main 只匹配 9 国	代码对照	代码对照	

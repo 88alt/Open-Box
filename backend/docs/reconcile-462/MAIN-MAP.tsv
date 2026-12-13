@@ -2971,27 +2971,27 @@ countries.mjs	65	AMBIGUOUS	rename.go defaultRegionDict	缺失（main 无歧义�
 countries.mjs	69	FALLBACK_REGION_DICT	rename.go:37-48	差异（main 只有 9 国）
 countries.mjs	70	map catalog	rename.go defaultRegionDict	缺失
 countries.mjs	71	filter keywords.length > 0	rename.go defaultRegionDict	缺失
-countries.test.mjs	1	assert		未定位
-countries.test.mjs	2	readFileSync		未定位
-countries.test.mjs	3	test		未定位
-countries.test.mjs	4	fileURLToPath		未定位
-countries.test.mjs	5	COUNTRY_CATALOG, FALLBACK_REGION_DICT		未定位
-countries.test.mjs	6	matchRegion	backend/internal/subs/rename.go:303	已定位
-countries.test.mjs	10	服务端国家目录和前端 src/constant/countries.ts 逐条一致		未定位
-countries.test.mjs	11	countries.ts		未定位
-countries.test.mjs	12	rows	backend/internal/dnsfilter/preview.go:105	已定位
-countries.test.mjs	13	map rows		未定位
-countries.test.mjs	14	assert row count		未定位
-countries.test.mjs	15	assert catalog parity		未定位
-countries.test.mjs	18	兜底词典去掉了会撞英文单词的短码和泛词		未定位
-countries.test.mjs	19	by		未定位
-countries.test.mjs	20	assert IN		未定位
-countries.test.mjs	21	assert NZ		未定位
-countries.test.mjs	22	assert MY		未定位
-countries.test.mjs	23	assert HK		未定位
-countries.test.mjs	25	assert matchRegion Malaysia		未定位
-countries.test.mjs	26	assert matchRegion IPLC in HK		未定位
-countries.test.mjs	27	assert matchRegion New York		未定位
+countries.test.mjs	1	assert	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	2	readFileSync	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	3	test	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	4	fileURLToPath	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	5	COUNTRY_CATALOG, FALLBACK_REGION_DICT	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	6	matchRegion	panel/src/constant/countries.ts	缺失（main 无服务端国家目录测试）
+countries.test.mjs	10	服务端国家目录和前端 src/constant/countries.ts 逐条一致	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	11	countries.ts	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	12	rows	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	13	map rows	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	14	assert row count	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	15	assert catalog parity	panel/src/constant/countries.ts	缺失（main 未做 parity 校验）
+countries.test.mjs	18	兜底词典去掉了会撞英文单词的短码和泛词	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	19	by	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	20	assert IN	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	21	assert NZ	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	22	assert MY	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	23	assert HK	backend/internal/subs/rename.go	缺失（main 无歧义词过滤）
+countries.test.mjs	25	assert matchRegion Malaysia	backend/internal/subs/rename.go	缺失（main 服务端无 matchRegion 52 国匹配）
+countries.test.mjs	26	assert matchRegion IPLC in HK	backend/internal/subs/rename.go	缺失（main 服务端无 matchRegion 52 国匹配）
+countries.test.mjs	27	assert matchRegion New York	backend/internal/subs/rename.go	缺失（main 服务端无 matchRegion 52 国匹配）
 dictionaries.mjs	1	DEFAULT_REGION_DICT	backend/internal/subs/rename.go:37-48 defaultRegionDict	一致
 dictionaries.mjs	2	US	rename.go:39	一致
 dictionaries.mjs	3	HK	rename.go:40	一致

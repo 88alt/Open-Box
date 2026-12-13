@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、node-pool 18、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、test-url 28、test-url-test 42、dns-rewrite 94、dns-rewrite-test 16、anytls-test 32、mrs-test 11、subscription-test 55、countries 10、countries-test 21、dns-filter 88/105（17 未核对）、dns-filter-test 10、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert | backend/internal/sub/sub_test.go；clash_test.go；encode_test.go | anytls 分享链接/Clash/sing-box/出站形状 | 一致（Go 测试覆盖） | 测试通过 | 行为测试 |  |
@@ -2974,27 +2974,27 @@
 | 2970 | `countries.mjs:69` | export | FALLBACK_REGION_DICT — Object.freeze(mapped filtered catalog) used by rename.mjs region fallback | rename.go:37-48 | 462 用 52 国过滤后的兜底词典；main 只有 9 国 | 差异（main 只有 9 国） | 代码对照 | 代码对照 |  |
 | 2971 | `countries.mjs:70` | function | map catalog — per country {code,name,keywords filtered by AMBIGUOUS} | rename.go defaultRegionDict | 462 由目录生成；main 手写 9 条 | 缺失 | 代码对照 | 代码对照 |  |
 | 2972 | `countries.mjs:71` | branch | filter keywords.length > 0 — drop countries whose keywords are all ambiguous | rename.go defaultRegionDict | 462 过滤全歧义国家；main 无 | 缺失 | 代码对照 | 代码对照 |  |
-| 2973 | `countries.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 2974 | `countries.test.mjs:2` | import | readFileSync — node:fs |  |  | 未核对 |  |  |  |
-| 2975 | `countries.test.mjs:3` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 2976 | `countries.test.mjs:4` | import | fileURLToPath — node:url |  |  | 未核对 |  |  |  |
-| 2977 | `countries.test.mjs:5` | import | COUNTRY_CATALOG, FALLBACK_REGION_DICT — from ./countries.mjs |  |  | 未核对 |  |  |  |
-| 2978 | `countries.test.mjs:6` | import | matchRegion — from ./rename.mjs |  |  | 未核对 |  |  |  |
-| 2979 | `countries.test.mjs:10` | test | 服务端国家目录和前端 src/constant/countries.ts 逐条一致 — parity of code/zh name/keywords with frontend file |  |  | 未核对 |  |  |  |
-| 2980 | `countries.test.mjs:11` | file-read | countries.ts — readFileSync(../../src/constant/countries.ts) |  |  | 未核对 |  |  |  |
-| 2981 | `countries.test.mjs:12` | constant | rows — regex parse {code, zh, tw, en, keywords} rows from TS source |  |  | 未核对 |  |  |  |
-| 2982 | `countries.test.mjs:13` | function | map rows — code/name(zh)/keywords split, trim, strip quotes, filter Boolean |  |  | 未核对 |  |  |  |
-| 2983 | `countries.test.mjs:14` | test | assert row count — rows.length >= 50 else regex likely stale |  |  | 未核对 |  |  |  |
-| 2984 | `countries.test.mjs:15` | test | assert catalog parity — deepEqual COUNTRY_CATALOG mapped to {code,name,keywords} vs rows |  |  | 未核对 |  |  |  |
-| 2985 | `countries.test.mjs:18` | test | 兜底词典去掉了会撞英文单词的短码和泛词 — fallback dict keyword filtering |  |  | 未核对 |  |  |  |
-| 2986 | `countries.test.mjs:19` | constant | by — Object.fromEntries(code → keywords) |  |  | 未核对 |  |  |  |
-| 2987 | `countries.test.mjs:20` | test | assert IN — no 'in', keeps 'india' |  |  | 未核对 |  |  |  |
-| 2988 | `countries.test.mjs:21` | test | assert NZ — no 'new', keeps 'new zealand' |  |  | 未核对 |  |  |  |
-| 2989 | `countries.test.mjs:22` | test | assert MY — no 'my', keeps malaysia/马来西亚 |  |  | 未核对 |  |  |  |
-| 2990 | `countries.test.mjs:23` | test | assert HK — keeps 'hk' |  |  | 未核对 |  |  |  |
-| 2991 | `countries.test.mjs:25` | test | assert matchRegion Malaysia — '🇲🇾 Malaysia 01' → MY |  |  | 未核对 |  |  |  |
-| 2992 | `countries.test.mjs:26` | test | assert matchRegion IPLC in HK — → HK (ambiguous 'in' removed) |  |  | 未核对 |  |  |  |
-| 2993 | `countries.test.mjs:27` | test | assert matchRegion New York — null (not NZ) |  |  | 未核对 |  |  |  |
+| 2973 | `countries.test.mjs:1` | import | assert — node:assert/strict | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2974 | `countries.test.mjs:2` | import | readFileSync — node:fs | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2975 | `countries.test.mjs:3` | import | test — node:test | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2976 | `countries.test.mjs:4` | import | fileURLToPath — node:url | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2977 | `countries.test.mjs:5` | import | COUNTRY_CATALOG, FALLBACK_REGION_DICT — from ./countries.mjs | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2978 | `countries.test.mjs:6` | import | matchRegion — from ./rename.mjs | panel/src/constant/countries.ts | 462 测试服务端目录与前端 countries.ts 逐条一致；main 无服务端目录 | 缺失（main 无服务端国家目录测试） | 代码对照 | 代码对照 |  |
+| 2979 | `countries.test.mjs:10` | test | 服务端国家目录和前端 src/constant/countries.ts 逐条一致 — parity of code/zh name/keywords with frontend file | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2980 | `countries.test.mjs:11` | file-read | countries.ts — readFileSync(../../src/constant/countries.ts) | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2981 | `countries.test.mjs:12` | constant | rows — regex parse {code, zh, tw, en, keywords} rows from TS source | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2982 | `countries.test.mjs:13` | function | map rows — code/name(zh)/keywords split, trim, strip quotes, filter Boolean | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2983 | `countries.test.mjs:14` | test | assert row count — rows.length >= 50 else regex likely stale | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2984 | `countries.test.mjs:15` | test | assert catalog parity — deepEqual COUNTRY_CATALOG mapped to {code,name,keywords} vs rows | panel/src/constant/countries.ts | 462 解析 TS 源逐条对比；main 无对应测试 | 缺失（main 未做 parity 校验） | 代码对照 | 代码对照 |  |
+| 2985 | `countries.test.mjs:18` | test | 兜底词典去掉了会撞英文单词的短码和泛词 — fallback dict keyword filtering | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2986 | `countries.test.mjs:19` | constant | by — Object.fromEntries(code → keywords) | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2987 | `countries.test.mjs:20` | test | assert IN — no 'in', keeps 'india' | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2988 | `countries.test.mjs:21` | test | assert NZ — no 'new', keeps 'new zealand' | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2989 | `countries.test.mjs:22` | test | assert MY — no 'my', keeps malaysia/马来西亚 | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2990 | `countries.test.mjs:23` | test | assert HK — keeps 'hk' | backend/internal/subs/rename.go | 462 兜底词典剔除 in/new/my 等歧义词；main 只有 9 国固定词表 | 缺失（main 无歧义词过滤） | 代码对照 | 代码对照 |  |
+| 2991 | `countries.test.mjs:25` | test | assert matchRegion Malaysia — '🇲🇾 Malaysia 01' → MY | backend/internal/subs/rename.go | 462 用 52 国兜底词典匹配；main 只匹配 9 国 | 缺失（main 服务端无 matchRegion 52 国匹配） | 代码对照 | 代码对照 |  |
+| 2992 | `countries.test.mjs:26` | test | assert matchRegion IPLC in HK — → HK (ambiguous 'in' removed) | backend/internal/subs/rename.go | 462 用 52 国兜底词典匹配；main 只匹配 9 国 | 缺失（main 服务端无 matchRegion 52 国匹配） | 代码对照 | 代码对照 |  |
+| 2993 | `countries.test.mjs:27` | test | assert matchRegion New York — null (not NZ) | backend/internal/subs/rename.go | 462 用 52 国兜底词典匹配；main 只匹配 9 国 | 缺失（main 服务端无 matchRegion 52 国匹配） | 代码对照 | 代码对照 |  |
 | 2994 | `dictionaries.mjs:1` | export | DEFAULT_REGION_DICT — default region dictionary array, 9 entries lines 2-12 (US/HK/JP/SG/TW/KR/GB/DE + CN last) | backend/internal/subs/rename.go:37-48 defaultRegionDict | 9 个地区、顺序 US/HK/JP/SG/TW/KR/GB/DE/CN | 一致 | rename 测试 | 行为测试 |  |
 | 2995 | `dictionaries.mjs:2` | constant | US — {code:'US',name:'美国',keywords:[us,united states,america,美国,美國,洛杉矶,...]} | rename.go:39 | us/united states/america/美国/美國/洛杉矶/洛杉磯/硅谷/圣何塞/西雅图/纽约 | 一致 | 代码逐词对照 | 代码对照 |  |
 | 2996 | `dictionaries.mjs:3` | constant | HK — {code:'HK',name:'香港',keywords:[hk,hong kong,hongkong,香港,深港]} | rename.go:40 | hk/hong kong/hongkong/香港/深港 | 一致 | 代码逐词对照 | 代码对照 |  |
