@@ -55,8 +55,12 @@ func TestGetDefaultsWhenProfileHasNoFilter(t *testing.T) {
 		t.Fatal(err)
 	}
 	set := st["settings"].(map[string]any)
-	if set["enabled"] != false || len(set["lists"].([]any)) != 0 || len(set["allowDomains"].([]any)) != 0 {
+	lists := set["lists"].([]any)
+	if set["enabled"] != false || len(lists) != 1 || len(set["allowDomains"].([]any)) != 0 {
 		t.Fatalf("%v", set)
+	}
+	if l := lists[0].(map[string]any); l["id"] != "anti-ad" || l["enabled"] != true {
+		t.Fatalf("默认名单应是 anti-AD: %v", l)
 	}
 	if st["applied"] != nil || st["pending"] != false || st["connected"] != false || st["busy"] != false {
 		t.Fatalf("%v", st)
