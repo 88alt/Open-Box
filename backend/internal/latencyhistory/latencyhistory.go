@@ -35,6 +35,8 @@ type Sample struct {
 	Time  string `json:"time"`
 	Delay int    `json:"delay"`
 	Node  string `json:"node,omitempty"`
+	// Src 是这条样本的来源:空 = 内核测的,"probe" = 面板临时实例测的(与上游 v0.1.511 一致)。
+	Src string `json:"src,omitempty"`
 }
 
 // History 是名字 → 样本(从旧到新)。

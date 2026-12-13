@@ -58,6 +58,9 @@ type Result struct {
 	Error  string `json:"error,omitempty"`
 	Reason string `json:"reason,omitempty"` // invalid / not-found / timeout / refused / failed
 
+	// Reused 表示这条是内核缓存里别人刚测完的结果(不重复记历史);只有内核测速会置位。
+	Reused bool `json:"-"`
+
 	// 以下两项只在取回正文的任务(Job.Capture > 0)成功时才有,不进 JSON:由调用方自己决定怎么交给前端。
 	URL      string `json:"-"` // 实际答话的地址(回退时可能不是 Job.URL)
 	Body     string `json:"-"` // 响应正文,最多 Job.Capture 字节,已规整成合法 UTF-8

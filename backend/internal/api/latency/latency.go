@@ -11,6 +11,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -114,6 +115,26 @@ func (h *handlers) testURL(ctx context.Context) string {
 	return defaultTestURL
 }
 
+// testExpected 是档案里的「可接受状态码」(testExpectedStatus;空 = 不校验)。
+func (h *handlers) testExpected(ctx context.Context) string {
+	if p, err := h.Profiles.Get(ctx); err == nil {
+		if s, _ := p["testExpectedStatus"].(string); strings.TrimSpace(s) != "" {
+			return normalizeExpectedStatus(s)
+		}
+	}
+	return ""
+}
+
+// normalizeExpectedStatus 把档案里的写法收成内核认的一份(对齐上游 test-url.mjs 的 normalizeExpectedStatus):
+// 空 / `*` = 不校验;逗号也当分隔符;去掉空格。写法本身由档案校验保证,这里不做二次判错。
+func normalizeExpectedStatus(raw string) string {
+	s := strings.ReplaceAll(strings.TrimSpace(raw), " ", "")
+	if s == "" || s == "*" {
+		return ""
+	}
+	return strings.ReplaceAll(s, ",", "/")
+}
+
 // fail 把服务层错误转成响应。
 func fail(w http.ResponseWriter, err error, what string) {
 	var ce *core.CoreError
@@ -177,8 +198,9 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		u := h.testURL(ctx)
+		exp := h.testExpected(ctx) // 预览测的就是全局地址:可接受状态码与已保存节点同一套
 		for _, t := range req.Tags {
-			jobs = append(jobs, probe.Job{Tag: t, URL: u})
+			jobs = append(jobs, probe.Job{Tag: t, URL: u, Expected: exp})
 		}
 	} else {
 		if len(req.Jobs) == 0 {
@@ -190,44 +212,224 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		def := h.testURL(ctx)
+		// 可接受状态码只在「测的就是档案里的全局测速地址」时生效(与上游 expectedFor 一致):
+		// 组自己的测速地址不改判,否则一个只对 gstatic 有效的 204 / 403 规则会把别的站点也判错。
+		expected := ""
+		if u := strings.TrimSpace(h.testExpected(ctx)); u != "" {
+			expected = u
+		}
 		for _, j := range req.Jobs {
 			u := strings.TrimSpace(j.URL)
 			if u == "" {
 				u = def
 			}
-			jobs = append(jobs, probe.Job{Tag: j.Tag, URL: u, Expected: strings.TrimSpace(j.Expected)})
+			exp := ""
+			if u == def {
+				exp = expected
+			}
+			jobs = append(jobs, probe.Job{Tag: j.Tag, URL: u, Expected: exp})
 		}
-		if built, err = h.Gen.Build(ctx); err != nil {
-			fail(w, err, "生成配置失败")
+		// 已保存的节点不在这里生成配置:内核测得了就不需要它,只有回退到临时实例时才生成(runStored)。
+	}
+
+	opt := probe.Options{Timeout: clampTestTimeout(timeoutOf(req.TimeoutMs))}
+
+	// 预览的节点还没保存,不进历史;测速走临时实例(上游同样只在预览 / 内核测不了时才自己起实例)。
+	if req.isPreview() {
+		tags := make([]string, len(jobs))
+		for i, j := range jobs {
+			tags[i] = j.Tag
+		}
+		m := probe.Subset(built.Config, tags)
+		res, err := h.Runner.Run(ctx, m, jobs, opt)
+		if err != nil {
+			fail(w, err, "测速失败")
 			return
 		}
-	}
-
-	tags := make([]string, len(jobs))
-	for i, j := range jobs {
-		tags[i] = j.Tag
-	}
-	m := probe.Subset(built.Config, tags)
-	opt := probe.Options{Timeout: timeoutOf(req.TimeoutMs)}
-
-	stored := req.Jobs
-	if req.isPreview() {
-		stored = nil // 预览的节点还没保存,不进历史
-	}
-	if req.Progress && !req.isPreview() {
-		h.stream(w, r, m, jobs, opt, stored)
+		httpx.JSON(w, http.StatusOK, map[string]any{"results": res})
 		return
 	}
-	res, err := h.Runner.Run(ctx, m, jobs, opt)
+
+	if req.Progress {
+		h.streamStored(w, r, jobs, opt, req.Jobs)
+		return
+	}
+	res, err := h.runStored(ctx, jobs, opt, nil)
 	if err != nil {
 		fail(w, err, "测速失败")
 		return
 	}
 	out := map[string]any{"results": res}
-	if hist := h.record(ctx, stored, res); hist != nil {
+	if hist := h.record(ctx, req.Jobs, res); hist != nil {
 		out["history"] = hist
 	}
 	httpx.JSON(w, http.StatusOK, out)
+}
+
+// 手动测速与上游一致:先交给正在运行的内核测(GET /proxies/<名>/delay),内核测不了才回退到临时实例。
+// 内核那边 15 秒内同一节点 / 同一地址的结果会复用(interval=15000、force=false),所以连点几次数值稳定,
+// 也不会像临时实例那样为每个节点重付一次冷启动的 DNS / 拨号开销。
+const (
+	// 与上游 engine 的 KERNEL_REUSE_MS 一致:15 秒内刚测过的同一节点直接复用内核结果。
+	kernelTestInterval = 15 * time.Second
+	// 同时交给内核几个(上游 KERNEL_REQUESTS):内核自己按 interactive 档排队,不用我们在外面堆并发。
+	kernelTestRequests = 6
+	kernelTestPriority = "interactive"
+)
+
+// runStored 测一批已保存的节点(与上游 v0.1.511 同一套):
+//  1. 内核里有的节点交给内核测(GET /proxies/<名>/delay,force=false、15 秒去重、interactive 档);
+//  2. 内核没在跑 / 内核里没有这个节点时,才回退到临时 sing-box 实例。
+//
+// 不能一律用临时实例:那是另一个进程,每个节点都要重付一次冷启动的 DNS / 拨号,数值会比内核高出一大截,
+// 也没有内核那份「刚测过就直接用」的缓存,连点几次结果乱跳。
+func (h *handlers) runStored(ctx context.Context, jobs []probe.Job, opt probe.Options, onDone func(int)) ([]probe.Result, error) {
+	res := make([]probe.Result, len(jobs))
+	timeout := clampTestTimeout(opt.Timeout)
+	done := func(i int) {
+		if onDone != nil {
+			onDone(i)
+		}
+	}
+
+	pending := make([]int, 0, len(jobs))
+	var target controllerproxy.Target
+	kernelOK := false
+	if h.Kernel != nil {
+		if t, err := h.Kernel(); err == nil {
+			target, kernelOK = t, true
+		}
+	}
+	if !kernelOK {
+		for i := range jobs {
+			pending = append(pending, i)
+		}
+	} else {
+		var mu sync.Mutex
+		sem := make(chan struct{}, kernelTestRequests)
+		var wg sync.WaitGroup
+		for i := range jobs {
+			wg.Add(1)
+			sem <- struct{}{}
+			go func(i int) {
+				defer wg.Done()
+				defer func() { <-sem }()
+				out, err := singbox.KernelDelayAt(ctx, target.Addr, target.Secret, jobs[i].Tag, singbox.DelayOptions{
+					URL:      jobs[i].URL,
+					Timeout:  timeout,
+					Interval: kernelTestInterval,
+					Priority: kernelTestPriority,
+					Expected: jobs[i].Expected,
+				})
+				if err != nil {
+					mu.Lock()
+					pending = append(pending, i)
+					mu.Unlock()
+					return
+				}
+				var r probe.Result
+				switch {
+				case out.Passed():
+					ms := int(out.Delay / time.Millisecond)
+					if ms < 1 {
+						ms = 1
+					}
+					r = probe.Result{OK: true, Ms: ms, Reused: out.Reused}
+				case out.Status == http.StatusGatewayTimeout:
+					r = probe.Result{Error: "超时", Reason: "timeout", Reused: out.Reused}
+				case out.Status == http.StatusServiceUnavailable:
+					// 内核只说「测速失败」,具体原因分不出来(与上游一致);状态码不符也走这里。
+					r = probe.Result{Error: kernelFailureText(out.ErrorText), Reason: "error", Reused: out.Reused}
+				default:
+					// 404(内核里没有 / 刚被删)和其它状态码都交给临时实例,和上游「内核里没有就走测速实例」一致。
+					mu.Lock()
+					pending = append(pending, i)
+					mu.Unlock()
+					return
+				}
+				mu.Lock()
+				res[i] = r
+				mu.Unlock()
+				done(i)
+			}(i)
+		}
+		wg.Wait()
+	}
+
+	if len(pending) == 0 {
+		return res, nil
+	}
+	sort.Ints(pending)
+	built, err := h.Gen.Build(ctx)
+	if err != nil {
+		// 内核已经测到的结果仍然有效;一条都没有才算整体失败。
+		if kernelOK && len(pending) < len(jobs) {
+			for _, i := range pending {
+				res[i] = probe.Result{Error: "无法回退到临时实例", Reason: "invalid"}
+				done(i)
+			}
+			return res, nil
+		}
+		return nil, err
+	}
+	subJobs := make([]probe.Job, len(pending))
+	tags := make([]string, len(pending))
+	for k, i := range pending {
+		subJobs[k], tags[k] = jobs[i], jobs[i].Tag
+	}
+	m := probe.Subset(built.Config, tags)
+	subOpt := opt
+	subOpt.OnDone = func(k int) { done(pending[k]) }
+	sub, err := h.Runner.Run(ctx, m, subJobs, subOpt)
+	if err != nil {
+		if kernelOK && len(pending) < len(jobs) {
+			for _, i := range pending {
+				res[i] = probe.Result{Error: "临时实例起不来", Reason: "invalid"}
+				done(i)
+			}
+			return res, nil
+		}
+		return nil, err
+	}
+	for k, i := range pending {
+		res[i] = sub[k]
+	}
+	return res, nil
+}
+
+// clampTestTimeout 把一次测速的超时夹到面板允许的范围(与上游一致:默认 5 秒、1 – 30 秒)。
+func clampTestTimeout(d time.Duration) time.Duration {
+	if d <= 0 {
+		d = probe.DefaultTimeout
+	}
+	if d < time.Second {
+		d = time.Second
+	}
+	if d > 30*time.Second {
+		d = 30 * time.Second
+	}
+	return d
+}
+
+// kernelFailureText 把内核 503 的说明收成一句能直接显示的短句;内核那句英文原文对用户没有信息量。
+func kernelFailureText(msg string) string {
+	msg = strings.TrimSpace(msg)
+	if msg == "" || strings.Contains(strings.ToLower(msg), "error occurred in the delay test") {
+		return "连接失败"
+	}
+	if len([]rune(msg)) > 200 {
+		msg = string([]rune(msg)[:200])
+	}
+	return msg
+}
+
+// isFailedReason 报告这个原因算「真测过但没通」,要记一笔 delay=0;not-found / invalid 这种没测的不记。
+func isFailedReason(reason string) bool {
+	switch reason {
+	case "timeout", "refused", "failed", "error", "closed", "dns", "ech-dns", "tls", "unreachable", "resource", "status", "forbidden", "rate_limited":
+		return true
+	}
+	return false
 }
 
 // record 把已保存节点的测速结果记进延迟历史,返回整份最新的历史;不记(没接历史 / 全都 record=false / 写盘失败)返回 nil。
@@ -245,6 +447,10 @@ func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Res
 			continue
 		}
 		r := res[i]
+		// 内核拿的是别人刚测完的结果(定时测速 / 上一次手动测速):那一笔已经记过了,不再记第二笔。
+		if r.Reused {
+			continue
+		}
 		delay := 0
 		switch {
 		case r.OK:
@@ -252,11 +458,12 @@ func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Res
 			if delay < 1 {
 				delay = 1
 			}
-		case r.Reason == "timeout" || r.Reason == "refused" || r.Reason == "failed":
+		case isFailedReason(r.Reason):
 		default:
 			continue
 		}
-		entries = append(entries, latencyhistory.Item{Name: j.Tag, Sample: latencyhistory.Sample{Time: now, Delay: delay}})
+		// 手动测速记的样本一律带 src=probe(上游 v0.1.511 的口径:内核定时测的同步进来时不带 src)。
+		entries = append(entries, latencyhistory.Item{Name: j.Tag, Sample: latencyhistory.Sample{Time: now, Delay: delay, Src: "probe"}})
 	}
 	if len(entries) == 0 {
 		return nil
@@ -271,8 +478,8 @@ func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Res
 	return hist
 }
 
-// stream 回 NDJSON:每测完一个任务一行 {"done":[下标]},最后一行是 {"results":[...]}(出错则 {"error":"..."})。
-func (h *handlers) stream(w http.ResponseWriter, r *http.Request, m *probe.Material, jobs []probe.Job, opt probe.Options, stored []storedJob) {
+// streamStored 回 NDJSON:每测完一个任务一行 {"done":[下标]},最后一行是 {"results":[...]}(出错则 {"error":"..."})。
+func (h *handlers) streamStored(w http.ResponseWriter, r *http.Request, jobs []probe.Job, opt probe.Options, stored []storedJob) {
 	var mu sync.Mutex
 	wrote := false
 	fl, _ := w.(http.Flusher)
@@ -288,12 +495,12 @@ func (h *handlers) stream(w http.ResponseWriter, r *http.Request, m *probe.Mater
 			fl.Flush()
 		}
 	}
-	opt.OnDone = func(i int) {
+	onDone := func(i int) {
 		mu.Lock()
 		defer mu.Unlock()
 		line(map[string]any{"done": []int{i}})
 	}
-	res, err := h.Runner.Run(r.Context(), m, jobs, opt)
+	res, err := h.runStored(r.Context(), jobs, opt, onDone)
 	mu.Lock()
 	defer mu.Unlock()
 	if err != nil {

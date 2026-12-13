@@ -107,6 +107,16 @@ func KernelDelay(ctx context.Context, configFile, name, testURL string, timeout 
 // KernelDelayEx 是带全部可选参数的一次节点测速。只有「控制接口连不上 / 参数不合法」才返回 error;
 // 内核明确回了失败(503 / 504 / 404 等)时用 DelayOutcome 里的 Status 表达,和上游一样交给调用方判。
 func KernelDelayEx(ctx context.Context, configFile, name string, o DelayOptions) (DelayOutcome, error) {
+	addr, secret, err := ControllerFromFile(configFile)
+	if err != nil {
+		return DelayOutcome{}, err
+	}
+	return KernelDelayAt(ctx, addr, secret, name, o)
+}
+
+// KernelDelayAt 与 KernelDelayEx 相同,但控制接口的地址与 secret 由调用方给:当前内核可能是 mihomo,
+// 它的地址 / 密钥不在 config.json 里(controllerproxy.KernelResolver 已经按当前内核选好了一份)。
+func KernelDelayAt(ctx context.Context, addr, secret, name string, o DelayOptions) (DelayOutcome, error) {
 	if name == "" {
 		return DelayOutcome{}, errors.New("没有指定要测的出站")
 	}
@@ -133,13 +143,13 @@ func KernelDelayEx(ctx context.Context, configFile, name string, o DelayOptions)
 		q.Set("expected", o.Expected)
 	}
 	// 内核自己按 timeout 收尾;我们多等一会儿,免得把内核的超时回答截断成「连不上」。
-	// 时限与上游 probeNode 一致:排队不算节点自己的超时,不强制测要留 60 秒等内核那一批测完;
+	// 时限与上游 node-latency 一致:排队不占节点自己的超时,不强制测要留 120 秒等内核那一批测完;
 	// 强制测留 20 秒(内核拿到名额就开始计时,不用等别人)。
-	wait := o.Timeout + 60*time.Second
+	wait := o.Timeout + 120*time.Second
 	if o.Force {
 		wait = o.Timeout + 20*time.Second
 	}
-	status, body, err := controllerRequest(ctx, configFile, http.MethodGet, "/proxies/"+url.PathEscape(name)+"/delay", q, nil, wait)
+	status, body, err := controllerRequestAt(ctx, addr, secret, http.MethodGet, "/proxies/"+url.PathEscape(name)+"/delay", q, nil, wait)
 	if err != nil {
 		return DelayOutcome{}, err
 	}
@@ -215,6 +225,11 @@ func controllerRequest(ctx context.Context, configFile, method, rawPath string, 
 	if err != nil {
 		return 0, nil, err
 	}
+	return controllerRequestAt(ctx, addr, secret, method, rawPath, query, body, wait)
+}
+
+// controllerRequestAt 与 controllerRequest 相同,但直接用给定的控制接口地址与 secret。
+func controllerRequestAt(ctx context.Context, addr, secret, method, rawPath string, query url.Values, body []byte, wait time.Duration) (int, []byte, error) {
 	target := "http://" + addr + rawPath
 	if len(query) > 0 {
 		target += "?" + query.Encode()
