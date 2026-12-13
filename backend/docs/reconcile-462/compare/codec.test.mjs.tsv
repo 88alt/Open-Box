@@ -1,0 +1,29 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+codec.test.mjs	1	import	assert	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	2	import	test	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	3	import	decodeBase64, isProbablyBase64, parseUri	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	5	test	decodeBase64 标准 + URL-safe + 缺 padding	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	6	test	assert padded	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	7	test	assert unpadded	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	8	test	assert url-safe	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	11	test	decodeBase64 UTF-8 中文	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	13	test	assert chinese	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	16	test	isProbablyBase64	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	17	test	assert base64 true	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	18	test	assert yaml false	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	19	test	assert uri false	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	22	test	parseUri 基本	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	23	constant	u	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	24	test	assert scheme	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	25	test	assert userinfo	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	26	test	assert host	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	27	test	assert port	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	28	test	assert query type	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	29	test	assert fragment	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	32	test	parseUri IPv6 主机剥括号	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	33	constant	u	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	34	test	assert ipv6 host	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	35	test	assert ipv6 port	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	38	test	parseUri userinfo 带冒号（tuic uuid:password）	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	39	constant	u	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	
+codec.test.mjs	40	test	assert userinfo colon	一致	backend/internal/sub/parse.go；links.go；sub 测试	base64/URI 期望相同	sub 测试	行为测试	

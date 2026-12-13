@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -2462,34 +2462,34 @@
 | 2458 | `codec.mjs:64` | branch | else — host = authority, port stays null | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
 | 2459 | `codec.mjs:68` | branch | if port !== null && !Number.isInteger(port) — invalid port → null | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
 | 2460 | `codec.mjs:70` | default | return — { schema fields } | backend/internal/sub/links.go:74-175 | 与 462 相同的 base64 / URI 拆分 | 一致 | URI scheme/userinfo/host/port/query/fragment | 行为测试 |  |
-| 2461 | `codec.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 2462 | `codec.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 2463 | `codec.test.mjs:3` | import | decodeBase64, isProbablyBase64, parseUri — from ./codec.mjs |  |  | 未核对 |  |  |  |
-| 2464 | `codec.test.mjs:5` | test | decodeBase64 标准 + URL-safe + 缺 padding — three encodings |  |  | 未核对 |  |  |  |
-| 2465 | `codec.test.mjs:6` | test | assert padded — aGVsbG8= → hello |  |  | 未核对 |  |  |  |
-| 2466 | `codec.test.mjs:7` | test | assert unpadded — aGVsbG8 → hello |  |  | 未核对 |  |  |  |
-| 2467 | `codec.test.mjs:8` | test | assert url-safe — YT9iPWM_ZA → a?b=c?d |  |  | 未核对 |  |  |  |
-| 2468 | `codec.test.mjs:11` | test | decodeBase64 UTF-8 中文 — multibyte utf8 |  |  | 未核对 |  |  |  |
-| 2469 | `codec.test.mjs:13` | test | assert chinese — 576O5Zu9 → 美国 |  |  | 未核对 |  |  |  |
-| 2470 | `codec.test.mjs:16` | test | isProbablyBase64 — positive and negative cases |  |  | 未核对 |  |  |  |
-| 2471 | `codec.test.mjs:17` | test | assert base64 true — aGVsbG8gd29ybGQ= true |  |  | 未核对 |  |  |  |
-| 2472 | `codec.test.mjs:18` | test | assert yaml false — contains ':' space newline |  |  | 未核对 |  |  |  |
-| 2473 | `codec.test.mjs:19` | test | assert uri false — ss://abc false |  |  | 未核对 |  |  |  |
-| 2474 | `codec.test.mjs:22` | test | parseUri 基本 — vless uri with userinfo, query, chinese fragment |  |  | 未核对 |  |  |  |
-| 2475 | `codec.test.mjs:23` | constant | u — parseUri(vless://uuid@a.com:443?type=ws&sni=b.com#美国-01) |  |  | 未核对 |  |  |  |
-| 2476 | `codec.test.mjs:24` | test | assert scheme — vless |  |  | 未核对 |  |  |  |
-| 2477 | `codec.test.mjs:25` | test | assert userinfo — uuid |  |  | 未核对 |  |  |  |
-| 2478 | `codec.test.mjs:26` | test | assert host — a.com |  |  | 未核对 |  |  |  |
-| 2479 | `codec.test.mjs:27` | test | assert port — 443 |  |  | 未核对 |  |  |  |
-| 2480 | `codec.test.mjs:28` | test | assert query type — ws |  |  | 未核对 |  |  |  |
-| 2481 | `codec.test.mjs:29` | test | assert fragment — 美国-01 |  |  | 未核对 |  |  |  |
-| 2482 | `codec.test.mjs:32` | test | parseUri IPv6 主机剥括号 — bracketed host |  |  | 未核对 |  |  |  |
-| 2483 | `codec.test.mjs:33` | constant | u — parseUri(trojan://pw@[2001:db8::1]:8443#x) |  |  | 未核对 |  |  |  |
-| 2484 | `codec.test.mjs:34` | test | assert ipv6 host — 2001:db8::1 without brackets |  |  | 未核对 |  |  |  |
-| 2485 | `codec.test.mjs:35` | test | assert ipv6 port — 8443 |  |  | 未核对 |  |  |  |
-| 2486 | `codec.test.mjs:38` | test | parseUri userinfo 带冒号（tuic uuid:password） — colon preserved |  |  | 未核对 |  |  |  |
-| 2487 | `codec.test.mjs:39` | constant | u — parseUri(tuic://uuid-x:pass-y@h.com:443?alpn=h3#t) |  |  | 未核对 |  |  |  |
-| 2488 | `codec.test.mjs:40` | test | assert userinfo colon — uuid-x:pass-y |  |  | 未核对 |  |  |  |
+| 2461 | `codec.test.mjs:1` | import | assert — node:assert/strict | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2462 | `codec.test.mjs:2` | import | test — node:test | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2463 | `codec.test.mjs:3` | import | decodeBase64, isProbablyBase64, parseUri — from ./codec.mjs | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2464 | `codec.test.mjs:5` | test | decodeBase64 标准 + URL-safe + 缺 padding — three encodings | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2465 | `codec.test.mjs:6` | test | assert padded — aGVsbG8= → hello | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2466 | `codec.test.mjs:7` | test | assert unpadded — aGVsbG8 → hello | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2467 | `codec.test.mjs:8` | test | assert url-safe — YT9iPWM_ZA → a?b=c?d | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2468 | `codec.test.mjs:11` | test | decodeBase64 UTF-8 中文 — multibyte utf8 | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2469 | `codec.test.mjs:13` | test | assert chinese — 576O5Zu9 → 美国 | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2470 | `codec.test.mjs:16` | test | isProbablyBase64 — positive and negative cases | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2471 | `codec.test.mjs:17` | test | assert base64 true — aGVsbG8gd29ybGQ= true | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2472 | `codec.test.mjs:18` | test | assert yaml false — contains ':' space newline | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2473 | `codec.test.mjs:19` | test | assert uri false — ss://abc false | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2474 | `codec.test.mjs:22` | test | parseUri 基本 — vless uri with userinfo, query, chinese fragment | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2475 | `codec.test.mjs:23` | constant | u — parseUri(vless://uuid@a.com:443?type=ws&sni=b.com#美国-01) | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2476 | `codec.test.mjs:24` | test | assert scheme — vless | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2477 | `codec.test.mjs:25` | test | assert userinfo — uuid | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2478 | `codec.test.mjs:26` | test | assert host — a.com | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2479 | `codec.test.mjs:27` | test | assert port — 443 | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2480 | `codec.test.mjs:28` | test | assert query type — ws | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2481 | `codec.test.mjs:29` | test | assert fragment — 美国-01 | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2482 | `codec.test.mjs:32` | test | parseUri IPv6 主机剥括号 — bracketed host | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2483 | `codec.test.mjs:33` | constant | u — parseUri(trojan://pw@[2001:db8::1]:8443#x) | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2484 | `codec.test.mjs:34` | test | assert ipv6 host — 2001:db8::1 without brackets | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2485 | `codec.test.mjs:35` | test | assert ipv6 port — 8443 | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2486 | `codec.test.mjs:38` | test | parseUri userinfo 带冒号（tuic uuid:password） — colon preserved | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2487 | `codec.test.mjs:39` | constant | u — parseUri(tuic://uuid-x:pass-y@h.com:443?alpn=h3#t) | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
+| 2488 | `codec.test.mjs:40` | test | assert userinfo colon — uuid-x:pass-y | backend/internal/sub/parse.go；links.go；sub 测试 | base64/URI 期望相同 | 一致 | sub 测试 | 行为测试 |  |
 | 2489 | `config.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 2490 | `config.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 2491 | `config.test.mjs:3` | import | FLIP_FALLBACK_TAG, andRule, flipFlagTag — from ./flip.mjs |  |  | 未核对 |  |  |  |

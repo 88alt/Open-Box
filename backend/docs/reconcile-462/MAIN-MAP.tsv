@@ -2459,34 +2459,34 @@ codec.mjs	61	if (colon >= 0)	backend/internal/sub/links.go:74-175	一致
 codec.mjs	64	else	backend/internal/sub/links.go:74-175	一致
 codec.mjs	68	if port !== null && !Number.isInteger(port)	backend/internal/sub/links.go:74-175	一致
 codec.mjs	70	return	backend/internal/sub/links.go:74-175	一致
-codec.test.mjs	1	assert		未定位
-codec.test.mjs	2	test		未定位
-codec.test.mjs	3	decodeBase64, isProbablyBase64, parseUri	backend/internal/sub/parse.go:64	已定位
-codec.test.mjs	5	decodeBase64 标准 + URL-safe + 缺 padding	backend/internal/sub/parse.go:64	已定位
-codec.test.mjs	6	assert padded		未定位
-codec.test.mjs	7	assert unpadded		未定位
-codec.test.mjs	8	assert url-safe		未定位
-codec.test.mjs	11	decodeBase64 UTF-8 中文	backend/internal/sub/parse.go:64	已定位
-codec.test.mjs	13	assert chinese		未定位
-codec.test.mjs	16	isProbablyBase64		未定位
-codec.test.mjs	17	assert base64 true		未定位
-codec.test.mjs	18	assert yaml false		未定位
-codec.test.mjs	19	assert uri false		未定位
-codec.test.mjs	22	parseUri 基本		未定位
-codec.test.mjs	23	u	backend/internal/bandwidth/measure.go:46	已定位
-codec.test.mjs	24	assert scheme		未定位
-codec.test.mjs	25	assert userinfo		未定位
-codec.test.mjs	26	assert host		未定位
-codec.test.mjs	27	assert port		未定位
-codec.test.mjs	28	assert query type		未定位
-codec.test.mjs	29	assert fragment		未定位
-codec.test.mjs	32	parseUri IPv6 主机剥括号		未定位
-codec.test.mjs	33	u	backend/internal/bandwidth/measure.go:46	已定位
-codec.test.mjs	34	assert ipv6 host		未定位
-codec.test.mjs	35	assert ipv6 port		未定位
-codec.test.mjs	38	parseUri userinfo 带冒号（tuic uuid:password）		未定位
-codec.test.mjs	39	u	backend/internal/bandwidth/measure.go:46	已定位
-codec.test.mjs	40	assert userinfo colon		未定位
+codec.test.mjs	1	assert	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	2	test	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	3	decodeBase64, isProbablyBase64, parseUri	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	5	decodeBase64 标准 + URL-safe + 缺 padding	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	6	assert padded	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	7	assert unpadded	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	8	assert url-safe	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	11	decodeBase64 UTF-8 中文	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	13	assert chinese	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	16	isProbablyBase64	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	17	assert base64 true	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	18	assert yaml false	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	19	assert uri false	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	22	parseUri 基本	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	23	u	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	24	assert scheme	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	25	assert userinfo	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	26	assert host	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	27	assert port	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	28	assert query type	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	29	assert fragment	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	32	parseUri IPv6 主机剥括号	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	33	u	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	34	assert ipv6 host	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	35	assert ipv6 port	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	38	parseUri userinfo 带冒号（tuic uuid:password）	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	39	u	backend/internal/sub/parse.go；links.go；sub 测试	一致
+codec.test.mjs	40	assert userinfo colon	backend/internal/sub/parse.go；links.go；sub 测试	一致
 config.test.mjs	1	assert		未定位
 config.test.mjs	2	test		未定位
 config.test.mjs	3	FLIP_FALLBACK_TAG, andRule, flipFlagTag		未定位
