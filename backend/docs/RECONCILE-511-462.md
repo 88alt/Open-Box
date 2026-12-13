@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、codec 49、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3270,23 +3270,23 @@
 | 3266 | `emit-outbound.mjs:186` | branch | 无生成器 — 抛错 no outbound emitter | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
 | 3267 | `emit-outbound.mjs:190` | branch | detour — node.detour 为非空字符串时写入 out.detour | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
 | 3268 | `emit-outbound.mjs:191` | field | out — 返回生成的出站对象 | core/internal/emit/outbound.go:256-360 | 统一入口/detour/wireguard 报错 | 一致 | emit/outbound 对照 + 测试 | 行为测试 |  |
-| 3269 | `emit-outbound.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
-| 3270 | `emit-outbound.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
-| 3271 | `emit-outbound.test.mjs:3` | import | emitOutbound — 从 ./emit-outbound.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3272 | `emit-outbound.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3273 | `emit-outbound.test.mjs:5` | import | parseShareLink — 从 ./sharelink.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3274 | `emit-outbound.test.mjs:7` | test | shadowsocks emit — 基础字段与 plugin/plugin_opts 透传 |  |  | 未核对 |  |  |  |
-| 3275 | `emit-outbound.test.mjs:14` | test | vmess emit 带 ws + tls — type/uuid/alter_id/security，transport 与 tls.insecure |  |  | 未核对 |  |  |  |
-| 3276 | `emit-outbound.test.mjs:23` | test | ws/httpupgrade + TLS 的 alpn 限 http/1.1 — 3x-ui 链接 alpn=h2,http/1.1,h3 被改，grpc/TCP+tls/trojan 对应断言 |  |  | 未核对 |  |  |  |
-| 3277 | `emit-outbound.test.mjs:42` | test | QUIC 出站不写 utls — hysteria2/tuic 无 utls，非 QUIC 的 vless 仍写 |  |  | 未核对 |  |  |  |
-| 3278 | `emit-outbound.test.mjs:53` | test | 证书校验一律跳过 — trojan 无 insecure 也写 true；REALITY 不写 insecure |  |  | 未核对 |  |  |  |
-| 3279 | `emit-outbound.test.mjs:60` | test | vless reality 强制补 utls — flow 透传、reality public_key、utls.enabled 与 chrome 指纹 |  |  | 未核对 |  |  |  |
-| 3280 | `emit-outbound.test.mjs:69` | test | hysteria2 obfs / tuic emit — obfs 对象、congestion_control、alpn h3 |  |  | 未核对 |  |  |  |
-| 3281 | `emit-outbound.test.mjs:77` | test | wireguard 走 emitOutbound 抛错 — 抛 /endpoint/ |  |  | 未核对 |  |  |  |
-| 3282 | `emit-outbound.test.mjs:82` | test | socks emit 只出版本/账号/密码 — 无 tls/transport，匿名不写空字段，version 5 不写 |  |  | 未核对 |  |  |  |
-| 3283 | `emit-outbound.test.mjs:97` | test | 老节点 short_id null 与 flow -udp443 归一 — short_id 不写、flow 变 vision、direct flow 丢弃 |  |  | 未核对 |  |  |  |
-| 3284 | `emit-outbound.test.mjs:107` | test | 旧 unsafe 指纹归一为 chrome — tls.utls.fingerprint 为 chrome |  |  | 未核对 |  |  |  |
-| 3285 | `emit-outbound.test.mjs:113` | test | hysteria2 端口跳跃三种来源 — Clash ports、链接 mport、端口位范围 → server_ports/hop_interval；写坏的不带 |  |  | 未核对 |  |  |  |
+| 3269 | `emit-outbound.test.mjs:1` | import | assert — node:assert/strict | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3270 | `emit-outbound.test.mjs:2` | import | test — node:test | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3271 | `emit-outbound.test.mjs:3` | import | emitOutbound — 从 ./emit-outbound.mjs 导入 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3272 | `emit-outbound.test.mjs:4` | import | createNode — 从 ./node-model.mjs 导入 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3273 | `emit-outbound.test.mjs:5` | import | parseShareLink — 从 ./sharelink.mjs 导入 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3274 | `emit-outbound.test.mjs:7` | test | shadowsocks emit — 基础字段与 plugin/plugin_opts 透传 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3275 | `emit-outbound.test.mjs:14` | test | vmess emit 带 ws + tls — type/uuid/alter_id/security，transport 与 tls.insecure | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3276 | `emit-outbound.test.mjs:23` | test | ws/httpupgrade + TLS 的 alpn 限 http/1.1 — 3x-ui 链接 alpn=h2,http/1.1,h3 被改，grpc/TCP+tls/trojan 对应断言 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3277 | `emit-outbound.test.mjs:42` | test | QUIC 出站不写 utls — hysteria2/tuic 无 utls，非 QUIC 的 vless 仍写 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3278 | `emit-outbound.test.mjs:53` | test | 证书校验一律跳过 — trojan 无 insecure 也写 true；REALITY 不写 insecure | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3279 | `emit-outbound.test.mjs:60` | test | vless reality 强制补 utls — flow 透传、reality public_key、utls.enabled 与 chrome 指纹 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3280 | `emit-outbound.test.mjs:69` | test | hysteria2 obfs / tuic emit — obfs 对象、congestion_control、alpn h3 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3281 | `emit-outbound.test.mjs:77` | test | wireguard 走 emitOutbound 抛错 — 抛 /endpoint/ | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3282 | `emit-outbound.test.mjs:82` | test | socks emit 只出版本/账号/密码 — 无 tls/transport，匿名不写空字段，version 5 不写 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3283 | `emit-outbound.test.mjs:97` | test | 老节点 short_id null 与 flow -udp443 归一 — short_id 不写、flow 变 vision、direct flow 丢弃 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3284 | `emit-outbound.test.mjs:107` | test | 旧 unsafe 指纹归一为 chrome — tls.utls.fingerprint 为 chrome | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
+| 3285 | `emit-outbound.test.mjs:113` | test | hysteria2 端口跳跃三种来源 — Clash ports、链接 mport、端口位范围 → server_ports/hop_interval；写坏的不带 | core/internal/emit/outbound.go；emit golden/向量 | 各协议出站字段期望相同 | 一致 | emit 测试 | 行为测试 |  |
 | 3286 | `emit-transport.test.mjs:1` | import | assert — node:assert/strict | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
 | 3287 | `emit-transport.test.mjs:2` | import | test — node:test | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |
 | 3288 | `emit-transport.test.mjs:3` | import | buildTransport — 从 ./emit-outbound.mjs 导入 | core/internal/emit/outbound.go；core/internal/emit/golden_test.go | transport/endpoint 期望相同 | 一致 | emit golden 向量 | 行为测试 |  |

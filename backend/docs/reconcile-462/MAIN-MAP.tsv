@@ -3267,23 +3267,23 @@ emit-outbound.mjs	185	emitter 查找	core/internal/emit/outbound.go:256-360	一�
 emit-outbound.mjs	186	无生成器	core/internal/emit/outbound.go:256-360	一致
 emit-outbound.mjs	190	detour	core/internal/emit/outbound.go:256-360	一致
 emit-outbound.mjs	191	out	core/internal/emit/outbound.go:256-360	一致
-emit-outbound.test.mjs	1	assert		未定位
-emit-outbound.test.mjs	2	test		未定位
-emit-outbound.test.mjs	3	emitOutbound		未定位
-emit-outbound.test.mjs	4	createNode		未定位
-emit-outbound.test.mjs	5	parseShareLink		未定位
-emit-outbound.test.mjs	7	shadowsocks emit		未定位
-emit-outbound.test.mjs	14	vmess emit 带 ws + tls		未定位
-emit-outbound.test.mjs	23	ws/httpupgrade + TLS 的 alpn 限 http/1.1		未定位
-emit-outbound.test.mjs	42	QUIC 出站不写 utls		未定位
-emit-outbound.test.mjs	53	证书校验一律跳过		未定位
-emit-outbound.test.mjs	60	vless reality 强制补 utls		未定位
-emit-outbound.test.mjs	69	hysteria2 obfs / tuic emit		未定位
-emit-outbound.test.mjs	77	wireguard 走 emitOutbound 抛错		未定位
-emit-outbound.test.mjs	82	socks emit 只出版本/账号/密码		未定位
-emit-outbound.test.mjs	97	老节点 short_id null 与 flow -udp443 归一		未定位
-emit-outbound.test.mjs	107	旧 unsafe 指纹归一为 chrome		未定位
-emit-outbound.test.mjs	113	hysteria2 端口跳跃三种来源		未定位
+emit-outbound.test.mjs	1	assert	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	2	test	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	3	emitOutbound	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	4	createNode	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	5	parseShareLink	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	7	shadowsocks emit	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	14	vmess emit 带 ws + tls	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	23	ws/httpupgrade + TLS 的 alpn 限 http/1.1	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	42	QUIC 出站不写 utls	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	53	证书校验一律跳过	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	60	vless reality 强制补 utls	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	69	hysteria2 obfs / tuic emit	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	77	wireguard 走 emitOutbound 抛错	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	82	socks emit 只出版本/账号/密码	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	97	老节点 short_id null 与 flow -udp443 归一	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	107	旧 unsafe 指纹归一为 chrome	core/internal/emit/outbound.go；emit golden/向量	一致
+emit-outbound.test.mjs	113	hysteria2 端口跳跃三种来源	core/internal/emit/outbound.go；emit golden/向量	一致
 emit-transport.test.mjs	1	assert	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
 emit-transport.test.mjs	2	test	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
 emit-transport.test.mjs	3	buildTransport	core/internal/emit/outbound.go；core/internal/emit/golden_test.go	一致
