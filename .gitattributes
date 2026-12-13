@@ -33,3 +33,8 @@ backend/packaging/** text eol=lf
 # 第三方压缩包不能被当文本转换
 docker/third-party/** binary -eol
 *.xz binary -eol
+
+# 兼容库是 ELF 二进制。上面的 openwrt/** text eol=lf 会覆盖前面的 *.so binary(最后一条匹配生效),
+# 这里再钉一次,避免 Git 把 .so 当文本做换行转换(真机上会直接加载失败)。
+*.so binary -eol
+*.so.* binary -eol

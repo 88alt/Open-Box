@@ -8,16 +8,32 @@ set -eu
 STAGE=$1
 [ -d "$STAGE" ] || { echo "找不到暂存目录: $STAGE" >&2; exit 2; }
 
+# 二进制不是文本,不能按 CRLF 判。openwrt/bin/compat 下是编译好的 .so(ELF),里面天然会有 0x0d 0x0a
+# 字节;以前这里只按「在 openwrt/ 下」就整棵扫,发布包会在打包前被误判成 CRLF 直接失败。
+# 先按扩展名挡掉常见二进制,再用 file 的 MIME 编码兜底(没有 file 命令时只靠扩展名)。
+is_text() {
+  case "$1" in
+    *.so|*.so.*|*.a|*.o|*.dll|*.dylib|*.bin|*.png|*.jpg|*.jpeg|*.webp|*.gif|*.ico|*.svgz|*.gz|*.xz|*.zst|*.zip|*.tar|*.tgz|*.apk|*.deb|*.woff|*.woff2|*.ttf|*.otf) return 1 ;;
+  esac
+  if command -v file >/dev/null 2>&1; then
+    case "$(file -b --mime-encoding "$1" 2>/dev/null)" in
+      binary) return 1 ;;
+    esac
+  fi
+  return 0
+}
+
 crlf=$(
   {
     find "$STAGE" -type f \( -name '*.sh' -o -name '*.py' \) -print
     find "$STAGE/openwrt" "$STAGE/debian" -type f -print 2>/dev/null
   } | while IFS= read -r f; do
     [ -f "$f" ] || continue
+    is_text "$f" || continue
     if ! tr -d '\r' < "$f" | cmp -s - "$f"; then
       echo "${f#"$STAGE"/}"
     fi
-  done
+  done | sort -u
 )
 if [ -n "$crlf" ]; then
   echo "以下发布包文件含 CRLF(要求 LF):" >&2
