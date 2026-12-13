@@ -354,31 +354,11 @@ func yamlQuote(s string) string {
 }
 
 func encodeLink(n sub.Node) string {
-	switch n.Type {
-	case "shadowsocks", "ss":
-		method, _ := n.Fields["method"].(string)
-		pw, _ := n.Fields["password"].(string)
-		if method == "" || pw == "" {
-			return ""
-		}
-		userinfo := base64.URLEncoding.WithPadding(base64.NoPadding).EncodeToString([]byte(method + ":" + pw))
-		name := urlQueryEscape(n.Tag)
-		return fmt.Sprintf("ss://%s@%s:%d#%s", userinfo, n.Server, n.ServerPort, name)
-	case "trojan":
-		pw, _ := n.Fields["password"].(string)
-		if pw == "" {
-			return ""
-		}
-		return fmt.Sprintf("trojan://%s@%s:%d#%s", urlQueryEscape(pw), n.Server, n.ServerPort, urlQueryEscape(n.Tag))
-	case "vless":
-		uuid, _ := n.Fields["uuid"].(string)
-		if uuid == "" {
-			return ""
-		}
-		return fmt.Sprintf("vless://%s@%s:%d?encryption=none#%s", uuid, n.Server, n.ServerPort, urlQueryEscape(n.Tag))
-	default:
+	l, err := sub.EncodeLink(n)
+	if err != nil {
 		return ""
 	}
+	return l
 }
 
 func urlQueryEscape(s string) string {
