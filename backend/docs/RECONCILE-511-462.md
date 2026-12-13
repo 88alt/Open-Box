@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4282,152 +4282,152 @@
 | 4278 | `share-regions.test.mjs:120` | test | 默认值照正式路由器：中国大陆组前五条走代理 — 前 5 条为 browserleaks 三域名与 googleapis.cn/google.cn 的 domainSuffix proxy；第 6 条 geosite cn direct |  |  | 未核对 |  |  |  |
 | 4279 | `share-regions.test.mjs:127` | test | 发给 App：老 App 删新类型，rules=2 全给并带 sets，链接去重收集 — 默认 rulesVersion 只留 geosite；v2 保留四种类型且 ruleUrl 带 sets；非 ruleUrl 无 sets 字段；collectShareRegionRuleUrls 返回 [{url,tag,optional:true}]，默认组为空 |  |  | 未核对 |  |  |  |
 | 4280 | `share-regions.test.mjs:146` | test | withHomeLanRules：每组最前带局域网网段 -> 回路由器 — 两条网段去重后前置 proxy 规则；档案原规则不变且无 ipcidr；已写 192.168.5.9/24 的组只补 10.0.0.0/24；空数组/undefined 原样返回；结果通过 validateShareRegions |  |  | 未核对 |  |  |  |
-| 4281 | `sharelink.mjs:1` | import | createNode — 从 ./node-model.mjs 导入节点构造函数 |  |  | 未核对 |  |  |  |
-| 4282 | `sharelink.mjs:2` | import | node-fields 归一化工具 — 导入 normalizeHopInterval/normalizeHopPorts/normalizeRealityShortId/normalizeUtlsFingerprint/normalizeVlessFlow/sip003Plugin |  |  | 未核对 |  |  |  |
-| 4283 | `sharelink.mjs:3` | import | decodeBase64, parseUri — 从 ./codec.mjs 导入 base64 解码与 URI 解析 |  |  | 未核对 |  |  |  |
-| 4284 | `sharelink.mjs:5` | export | SHARELINK_SCHEMES — 导出常量：支持的协议前缀 ['ss','vmess','vless','trojan','hysteria2','tuic','anytls','socks','socks5'] |  |  | 未核对 |  |  |  |
-| 4285 | `sharelink.mjs:8` | function | safeDecode — 内部函数：decodeURIComponent 失败时回退原值 |  |  | 未核对 |  |  |  |
-| 4286 | `sharelink.mjs:9` | branch | try decodeURIComponent — 正常解码 |  |  | 未核对 |  |  |  |
-| 4287 | `sharelink.mjs:11` | branch | catch — 非法 % 序列时返回原串，不抛异常 |  |  | 未核对 |  |  |  |
-| 4288 | `sharelink.mjs:17` | function | isPrintable — 内部箭头函数：不含控制字符即视为可打印（校验 base64 解码结果是文本凭据） |  |  | 未核对 |  |  |  |
-| 4289 | `sharelink.mjs:20` | function | splitHostPort — 内部函数：拆 host:port，支持 [IPv6]:port |  |  | 未核对 |  |  |  |
-| 4290 | `sharelink.mjs:21` | branch | hostport.startsWith('[') — IPv6 分支：取 ']' 前的 host，其后 ':' 后的 port |  |  | 未核对 |  |  |  |
-| 4291 | `sharelink.mjs:28` | branch | lastIndexOf(':') — 非括号分支：按最后一个冒号拆分 |  |  | 未核对 |  |  |  |
-| 4292 | `sharelink.mjs:29` | default | colon < 0 — 无冒号时 port 为空串 |  |  | 未核对 |  |  |  |
-| 4293 | `sharelink.mjs:33` | function | parseSs — 内部函数：解析 ss://（SIP002 或整体 base64），返回节点或 null |  |  | 未核对 |  |  |  |
-| 4294 | `sharelink.mjs:37` | branch | hashIdx >= 0 — 截出 # 后的节点名并 decodeURIComponent |  |  | 未核对 |  |  |  |
-| 4295 | `sharelink.mjs:45` | branch | qIdx >= 0 — 解析 ?plugin= 参数 |  |  | 未核对 |  |  |  |
-| 4296 | `sharelink.mjs:48` | command | sip003Plugin — 调用 sip003Plugin 换算插件字段；内核不支持的插件会抛 unsupported-plugin |  |  | 未核对 |  |  |  |
-| 4297 | `sharelink.mjs:50` | branch | err.code === 'unsupported-plugin' — 不支持的插件向上抛（订阅记为跳过并说明） |  |  | 未核对 |  |  |  |
-| 4298 | `sharelink.mjs:51` | default | 其他解析错误 — 返回 null 视为认不出 |  |  | 未核对 |  |  |  |
-| 4299 | `sharelink.mjs:57` | branch | rest.includes('@') — SIP002 形态 userinfo@host:port |  |  | 未核对 |  |  |  |
-| 4300 | `sharelink.mjs:66` | branch | plain.includes(':') — userinfo 含冒号当明文（SS-2022 可能 percent-encoded） |  |  | 未核对 |  |  |  |
-| 4301 | `sharelink.mjs:68` | branch | else — 否则按 base64 解码 |  |  | 未核对 |  |  |  |
-| 4302 | `sharelink.mjs:70` | branch | !decoded.includes(':') // !isPrintable(decoded) — 解码结果不含冒号或非文本时返回 null |  |  | 未核对 |  |  |  |
-| 4303 | `sharelink.mjs:77` | branch | else — 旧格式 base64(method:password@host:port) |  |  | 未核对 |  |  |  |
-| 4304 | `sharelink.mjs:88` | export | createNode(ss) — 生成 type shadowsocks 节点，fields {method,password,...plugin}，source 'sharelink' |  |  | 未核对 |  |  |  |
-| 4305 | `sharelink.mjs:94` | function | parseVmess — 内部函数：解析 vmess://（base64 JSON） |  |  | 未核对 |  |  |  |
-| 4306 | `sharelink.mjs:95` | command | JSON.parse(decodeBase64(...)) — 解码 base64 并解析 JSON 配置 |  |  | 未核对 |  |  |  |
-| 4307 | `sharelink.mjs:96` | default | net — conf.net 缺省 'tcp' |  |  | 未核对 |  |  |  |
-| 4308 | `sharelink.mjs:97` | branch | net === 'h2' — h2 归一为 http |  |  | 未核对 |  |  |  |
-| 4309 | `sharelink.mjs:100` | default | alter_id — conf.aid 缺省 0 |  |  | 未核对 |  |  |  |
-| 4310 | `sharelink.mjs:101` | default | security — conf.scy 缺省 'auto' |  |  | 未核对 |  |  |  |
-| 4311 | `sharelink.mjs:104` | branch | !SUPPORTED_TRANSPORTS.has(net) — kcp/xhttp/splithttp 等抛 unsupported transport |  |  | 未核对 |  |  |  |
-| 4312 | `sharelink.mjs:105` | branch | net !== 'tcp' — 非 tcp 时构造 transport |  |  | 未核对 |  |  |  |
-| 4313 | `sharelink.mjs:107` | branch | net === 'grpc' — grpc 的 serviceName 来自 conf.path（去前导斜杠） |  |  | 未核对 |  |  |  |
-| 4314 | `sharelink.mjs:110` | branch | else — 其他传输：path 与 host 头 |  |  | 未核对 |  |  |  |
-| 4315 | `sharelink.mjs:116` | branch | conf.tls === 'tls' // 'reality' — 开启 TLS 块 |  |  | 未核对 |  |  |  |
-| 4316 | `sharelink.mjs:119` | default | sni — sni 缺省用 ws/h2 的 host，再退空串 |  |  | 未核对 |  |  |  |
-| 4317 | `sharelink.mjs:120` | branch | if (sni) — 有 sni 才写 server_name |  |  | 未核对 |  |  |  |
-| 4318 | `sharelink.mjs:122` | export | createNode(vmess) — 生成 type vmess 节点，tag conf.ps，server conf.add，port conf.port |  |  | 未核对 |  |  |  |
-| 4319 | `sharelink.mjs:128` | constant | SUPPORTED_TRANSPORTS — Set ['tcp','ws','http','grpc','httpupgrade','quic'] |  |  | 未核对 |  |  |  |
-| 4320 | `sharelink.mjs:130` | function | buildTransportFromQuery — 内部函数：按 query 构造 transport（tcp/缺省返回 undefined） |  |  | 未核对 |  |  |  |
-| 4321 | `sharelink.mjs:132` | default | !type // type === 'tcp' — 无 type 或 tcp 返回 undefined |  |  | 未核对 |  |  |  |
-| 4322 | `sharelink.mjs:133` | branch | type === 'h2' — h2 归一为 http |  |  | 未核对 |  |  |  |
-| 4323 | `sharelink.mjs:135` | branch | !SUPPORTED_TRANSPORTS.has(type) — 不支持的传输抛 unsupported transport |  |  | 未核对 |  |  |  |
-| 4324 | `sharelink.mjs:138` | branch | path — 有 path 才写 transport.path |  |  | 未核对 |  |  |  |
-| 4325 | `sharelink.mjs:140` | branch | host — 有 host 才写 headers.Host |  |  | 未核对 |  |  |  |
-| 4326 | `sharelink.mjs:142` | branch | serviceName — 有 serviceName 才写 transport.service_name |  |  | 未核对 |  |  |  |
-| 4327 | `sharelink.mjs:147` | function | sniFallback — 内部箭头函数：SNI 兜底顺序 ws/h2 的 Host 头 → 服务器地址 |  |  | 未核对 |  |  |  |
-| 4328 | `sharelink.mjs:149` | function | buildTlsFromQuery — 内部函数：按 query 构造 tls（含 alpn/insecure/utls/reality） |  |  | 未核对 |  |  |  |
-| 4329 | `sharelink.mjs:151` | default | security — 不是 tls/reality/xtls 时返回 undefined |  |  | 未核对 |  |  |  |
-| 4330 | `sharelink.mjs:153` | default | sni — query.sni 优先，否则 fallbackSni |  |  | 未核对 |  |  |  |
-| 4331 | `sharelink.mjs:156` | branch | alpn — 逗号分隔拆分并 trim/filter 后写入 tls.alpn |  |  | 未核对 |  |  |  |
-| 4332 | `sharelink.mjs:157` | branch | allowInsecure/insecure 为 1 或 true — 设置 tls.insecure = true |  |  | 未核对 |  |  |  |
-| 4333 | `sharelink.mjs:159` | branch | fp — 设置 tls.utls = {enabled:true, fingerprint: normalizeUtlsFingerprint(fp)} |  |  | 未核对 |  |  |  |
-| 4334 | `sharelink.mjs:160` | branch | security === 'reality' — 写入 tls.reality 块 |  |  | 未核对 |  |  |  |
-| 4335 | `sharelink.mjs:163` | branch | pbk — 有公钥才写 reality.public_key |  |  | 未核对 |  |  |  |
-| 4336 | `sharelink.mjs:165` | branch | sid !== undefined — normalizeRealityShortId 有结果才写 reality.short_id |  |  | 未核对 |  |  |  |
-| 4337 | `sharelink.mjs:166` | default | !tls.utls — reality 必须 utls，缺省补 chrome |  |  | 未核对 |  |  |  |
-| 4338 | `sharelink.mjs:171` | function | parseVless — 内部函数：解析 vless:// |  |  | 未核对 |  |  |  |
-| 4339 | `sharelink.mjs:173` | field | uuid — u.userinfo 经 safeDecode 作为 uuid |  |  | 未核对 |  |  |  |
-| 4340 | `sharelink.mjs:174` | branch | flow — normalizeVlessFlow 有值才写 fields.flow |  |  | 未核对 |  |  |  |
-| 4341 | `sharelink.mjs:176` | branch | transport — 有传输层才写 fields.transport |  |  | 未核对 |  |  |  |
-| 4342 | `sharelink.mjs:179` | default | tls fallback — sni 兜底 sniFallback(transport, u.host) |  |  | 未核对 |  |  |  |
-| 4343 | `sharelink.mjs:181` | export | createNode(vless) — 生成 type vless 节点，server u.host、port u.port |  |  | 未核对 |  |  |  |
-| 4344 | `sharelink.mjs:184` | function | parseTrojan — 内部函数：解析 trojan:// |  |  | 未核对 |  |  |  |
-| 4345 | `sharelink.mjs:186` | field | password — u.userinfo 经 safeDecode 作为 password |  |  | 未核对 |  |  |  |
-| 4346 | `sharelink.mjs:188` | branch | transport — 有传输层才写 fields.transport |  |  | 未核对 |  |  |  |
-| 4347 | `sharelink.mjs:190` | default | security — 缺省视为 tls，以保留 insecure/reality/utls 字段 |  |  | 未核对 |  |  |  |
-| 4348 | `sharelink.mjs:192` | default | tls — buildTlsFromQuery 无结果时回落 {enabled:true, server_name: fallback} |  |  | 未核对 |  |  |  |
-| 4349 | `sharelink.mjs:194` | export | createNode(trojan) — 生成 type trojan 节点 |  |  | 未核对 |  |  |  |
-| 4350 | `sharelink.mjs:201` | function | parseAnytls — 内部函数：解析 anytls://（与 trojan 同构，强制 TLS） |  |  | 未核对 |  |  |  |
-| 4351 | `sharelink.mjs:203` | field | password — u.userinfo 经 safeDecode 作为 password |  |  | 未核对 |  |  |  |
-| 4352 | `sharelink.mjs:204` | default | security — 缺省视为 tls，避免丢掉 insecure/sni/alpn/fp |  |  | 未核对 |  |  |  |
-| 4353 | `sharelink.mjs:205` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} |  |  | 未核对 |  |  |  |
-| 4354 | `sharelink.mjs:206` | export | createNode(anytls) — 生成 type anytls 节点 |  |  | 未核对 |  |  |  |
-| 4355 | `sharelink.mjs:214` | function | parseHysteria2 — 内部函数：解析 hysteria2://（含端口跳跃两种写法） |  |  | 未核对 |  |  |  |
-| 4356 | `sharelink.mjs:218` | constant | authorityPorts — 正则匹配 host:20000-40000 / host:443,20000-40000 形式的端口跳跃 |  |  | 未核对 |  |  |  |
-| 4357 | `sharelink.mjs:219` | branch | if (authorityPorts) — 摘出 hopSpec 并把端口替换为第一个端口，供 parseUri 解析 |  |  | 未核对 |  |  |  |
-| 4358 | `sharelink.mjs:225` | default | server_ports — normalizeHopPorts(mport // hopSpec) |  |  | 未核对 |  |  |  |
-| 4359 | `sharelink.mjs:226` | branch | server_ports.length — 有跳跃端口才写 server_ports 与 hop_interval |  |  | 未核对 |  |  |  |
-| 4360 | `sharelink.mjs:229` | branch | hop_interval — hop-interval/hopInterval/hop_interval 任一有值即写入 |  |  | 未核对 |  |  |  |
-| 4361 | `sharelink.mjs:231` | default | security — 缺省视为 tls |  |  | 未核对 |  |  |  |
-| 4362 | `sharelink.mjs:232` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} |  |  | 未核对 |  |  |  |
-| 4363 | `sharelink.mjs:234` | branch | obfs — 有 obfs 才写 {type, password?} |  |  | 未核对 |  |  |  |
-| 4364 | `sharelink.mjs:237` | branch | op（obfs-password） — 有混淆密码才写 fields.obfs.password |  |  | 未核对 |  |  |  |
-| 4365 | `sharelink.mjs:239` | export | createNode(hysteria2) — 生成 type hysteria2 节点 |  |  | 未核对 |  |  |  |
-| 4366 | `sharelink.mjs:242` | function | parseTuic — 内部函数：解析 tuic://（先 split ':' 再逐段 decode） |  |  | 未核对 |  |  |  |
-| 4367 | `sharelink.mjs:245` | field | ci — userinfo 首个冒号位置 |  |  | 未核对 |  |  |  |
-| 4368 | `sharelink.mjs:247` | field | uuid — 冒号前为 uuid，无冒号时整段为 uuid |  |  | 未核对 |  |  |  |
-| 4369 | `sharelink.mjs:248` | default | password — 冒号后为 password，无冒号时为空串 |  |  | 未核对 |  |  |  |
-| 4370 | `sharelink.mjs:250` | branch | congestion_control — 有查询参数才写 fields.congestion_control |  |  | 未核对 |  |  |  |
-| 4371 | `sharelink.mjs:252` | default | security — 缺省视为 tls |  |  | 未核对 |  |  |  |
-| 4372 | `sharelink.mjs:253` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} |  |  | 未核对 |  |  |  |
-| 4373 | `sharelink.mjs:254` | export | createNode(tuic) — 生成 type tuic 节点 |  |  | 未核对 |  |  |  |
-| 4374 | `sharelink.mjs:263` | function | parseSocks — 内部函数：解析 socks/socks4/socks4a/socks5/socks5h（含 base64 两种写法），只取版本与账号密码 |  |  | 未核对 |  |  |  |
-| 4375 | `sharelink.mjs:264` | field | rest — 取 :// 之后的正文 |  |  | 未核对 |  |  |  |
-| 4376 | `sharelink.mjs:267` | branch | hashIdx >= 0 — 截出 #fragment 作为节点名 |  |  | 未核对 |  |  |  |
-| 4377 | `sharelink.mjs:271` | branch | qIdx >= 0 — 丢弃查询串（sni/fp 等一律忽略） |  |  | 未核对 |  |  |  |
-| 4378 | `sharelink.mjs:276` | branch | rest.includes('@') — 带 userinfo 的写法 |  |  | 未核对 |  |  |  |
-| 4379 | `sharelink.mjs:281` | branch | plain.includes(':') — 明文含冒号直接用 |  |  | 未核对 |  |  |  |
-| 4380 | `sharelink.mjs:283` | branch | else — 尝试 base64(user:pass) |  |  | 未核对 |  |  |  |
-| 4381 | `sharelink.mjs:288` | branch | !rest.includes(':') — 无冒号（且无 @）才可能整体 base64（base64 字母表无冒号） |  |  | 未核对 |  |  |  |
-| 4382 | `sharelink.mjs:291` | branch | !isPrintable(decoded) — 解码非文本时返回 null |  |  | 未核对 |  |  |  |
-| 4383 | `sharelink.mjs:293` | branch | at >= 0 — base64 内含 @ 时拆 userinfo 与 hostport，否则 creeds 为空 |  |  | 未核对 |  |  |  |
-| 4384 | `sharelink.mjs:297` | constant | [server, port] — splitHostPort(hostport) |  |  | 未核对 |  |  |  |
-| 4385 | `sharelink.mjs:299` | branch | if (creds) — 有凭据才写 username/password |  |  | 未核对 |  |  |  |
-| 4386 | `sharelink.mjs:301` | field | username — 冒号前为用户名，无冒号时整段为用户名 |  |  | 未核对 |  |  |  |
-| 4387 | `sharelink.mjs:302` | branch | ci >= 0 — 冒号后为 password |  |  | 未核对 |  |  |  |
-| 4388 | `sharelink.mjs:305` | default | version — 内核默认 5，只有 4/4a 才写 fields.version |  |  | 未核对 |  |  |  |
-| 4389 | `sharelink.mjs:306` | export | createNode(socks) — 生成 type socks 节点 |  |  | 未核对 |  |  |  |
-| 4390 | `sharelink.mjs:312` | export | parseHttpProxyLink — 导出函数：解析 http(s):// 代理账号（仅链式代理用，不进分享链接分发） |  |  | 未核对 |  |  |  |
-| 4391 | `sharelink.mjs:313` | command | REGEX http(s) — /^(https?):\/\/(.*)$/i 匹配并 trim 输入 |  |  | 未核对 |  |  |  |
-| 4392 | `sharelink.mjs:314` | branch | !m — 不匹配返回 null |  |  | 未核对 |  |  |  |
-| 4393 | `sharelink.mjs:318` | branch | hashIdx >= 0 — 截出 #fragment 作为节点名 |  |  | 未核对 |  |  |  |
-| 4394 | `sharelink.mjs:322` | branch | rest.replace(/[/?].*$/,'') — 截断路径与查询串 |  |  | 未核对 |  |  |  |
-| 4395 | `sharelink.mjs:326` | branch | at >= 0 — 拆 creds 与 hostport |  |  | 未核对 |  |  |  |
-| 4396 | `sharelink.mjs:332` | branch | if (creds) — 有凭据才写 username/password |  |  | 未核对 |  |  |  |
-| 4397 | `sharelink.mjs:337` | branch | m[1] === 'https' — https 时写 fields.tls = {enabled:true, server_name: server} |  |  | 未核对 |  |  |  |
-| 4398 | `sharelink.mjs:338` | export | createNode(http) — 生成 type http 节点 |  |  | 未核对 |  |  |  |
-| 4399 | `sharelink.mjs:341` | function | parseShareLinkStrict — 内部函数：按前缀分发到各协议解析器 |  |  | 未核对 |  |  |  |
-| 4400 | `sharelink.mjs:342` | branch | ss:// — -> parseSs |  |  | 未核对 |  |  |  |
-| 4401 | `sharelink.mjs:343` | branch | vmess:// — -> parseVmess |  |  | 未核对 |  |  |  |
-| 4402 | `sharelink.mjs:344` | branch | vless:// — -> parseVless |  |  | 未核对 |  |  |  |
-| 4403 | `sharelink.mjs:345` | branch | trojan:// — -> parseTrojan |  |  | 未核对 |  |  |  |
-| 4404 | `sharelink.mjs:346` | branch | hysteria2:// — -> parseHysteria2 |  |  | 未核对 |  |  |  |
-| 4405 | `sharelink.mjs:347` | branch | hy2:// — 重写为 hysteria2:// 后交给 parseHysteria2 |  |  | 未核对 |  |  |  |
-| 4406 | `sharelink.mjs:348` | branch | tuic:// — -> parseTuic |  |  | 未核对 |  |  |  |
-| 4407 | `sharelink.mjs:349` | branch | anytls:// — -> parseAnytls |  |  | 未核对 |  |  |  |
-| 4408 | `sharelink.mjs:351` | branch | socks5:// — -> parseSocks(uri,'5') |  |  | 未核对 |  |  |  |
-| 4409 | `sharelink.mjs:352` | branch | socks5h:// — -> parseSocks(uri,'5')（socks5h 是 curl 写法，出站无区别） |  |  | 未核对 |  |  |  |
-| 4410 | `sharelink.mjs:353` | branch | socks4a:// — -> parseSocks(uri,'4a') |  |  | 未核对 |  |  |  |
-| 4411 | `sharelink.mjs:354` | branch | socks4:// — -> parseSocks(uri,'4') |  |  | 未核对 |  |  |  |
-| 4412 | `sharelink.mjs:355` | branch | socks:// — -> parseSocks(uri,'5') |  |  | 未核对 |  |  |  |
-| 4413 | `sharelink.mjs:356` | default | 未知前缀 — 返回 null |  |  | 未核对 |  |  |  |
-| 4414 | `sharelink.mjs:359` | export | parseShareLink — 导出函数：非字符串返回 null，异常一律吞掉返回 null |  |  | 未核对 |  |  |  |
-| 4415 | `sharelink.mjs:360` | branch | typeof uri !== 'string' — 非字符串返回 null |  |  | 未核对 |  |  |  |
-| 4416 | `sharelink.mjs:363` | branch | catch — 解析异常返回 null |  |  | 未核对 |  |  |  |
-| 4417 | `sharelink.mjs:369` | constant | SHARELINK_TYPES — 前缀 -> 节点类型映射（ss/vmess/vless/trojan/hysteria2/hy2/tuic/anytls/socks*） |  |  | 未核对 |  |  |  |
-| 4418 | `sharelink.mjs:377` | export | parseShareLinkDetailed — 导出函数：逐行解析订阅时用，返回 {node} 或 {skip:{type,reason,detail}} |  |  | 未核对 |  |  |  |
-| 4419 | `sharelink.mjs:378` | command | REGEX scheme — /^([a-z][a-z0-9+.-]*):\/\//i 提取 scheme |  |  | 未核对 |  |  |  |
-| 4420 | `sharelink.mjs:380` | default | type — SHARELINK_TYPES[scheme] 或原 scheme |  |  | 未核对 |  |  |  |
-| 4421 | `sharelink.mjs:381` | branch | !SHARELINK_TYPES[scheme] — 未知协议 -> skip unsupported-type（无 scheme 记 invalid） |  |  | 未核对 |  |  |  |
-| 4422 | `sharelink.mjs:384` | branch | node ? — 解析结果为 null 时 skip invalid |  |  | 未核对 |  |  |  |
-| 4423 | `sharelink.mjs:387` | branch | err.code === 'unsupported-plugin' — skip unsupported-plugin，detail 取 err.detail 或 message |  |  | 未核对 |  |  |  |
-| 4424 | `sharelink.mjs:388` | branch | /^unsupported transport:/ — skip unsupported-transport |  |  | 未核对 |  |  |  |
-| 4425 | `sharelink.mjs:390` | branch | err.code === 'invalid-field' — 内核会拒收的字段 -> skip invalid 并带 detail |  |  | 未核对 |  |  |  |
-| 4426 | `sharelink.mjs:391` | default | 其他异常 — skip invalid |  |  | 未核对 |  |  |  |
+| 4281 | `sharelink.mjs:1` | import | createNode — 从 ./node-model.mjs 导入节点构造函数 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4282 | `sharelink.mjs:2` | import | node-fields 归一化工具 — 导入 normalizeHopInterval/normalizeHopPorts/normalizeRealityShortId/normalizeUtlsFingerprint/normalizeVlessFlow/sip003Plugin | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4283 | `sharelink.mjs:3` | import | decodeBase64, parseUri — 从 ./codec.mjs 导入 base64 解码与 URI 解析 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4284 | `sharelink.mjs:5` | export | SHARELINK_SCHEMES — 导出常量：支持的协议前缀 ['ss','vmess','vless','trojan','hysteria2','tuic','anytls','socks','socks5'] | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4285 | `sharelink.mjs:8` | function | safeDecode — 内部函数：decodeURIComponent 失败时回退原值 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4286 | `sharelink.mjs:9` | branch | try decodeURIComponent — 正常解码 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4287 | `sharelink.mjs:11` | branch | catch — 非法 % 序列时返回原串，不抛异常 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4288 | `sharelink.mjs:17` | function | isPrintable — 内部箭头函数：不含控制字符即视为可打印（校验 base64 解码结果是文本凭据） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4289 | `sharelink.mjs:20` | function | splitHostPort — 内部函数：拆 host:port，支持 [IPv6]:port | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4290 | `sharelink.mjs:21` | branch | hostport.startsWith('[') — IPv6 分支：取 ']' 前的 host，其后 ':' 后的 port | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4291 | `sharelink.mjs:28` | branch | lastIndexOf(':') — 非括号分支：按最后一个冒号拆分 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4292 | `sharelink.mjs:29` | default | colon < 0 — 无冒号时 port 为空串 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4293 | `sharelink.mjs:33` | function | parseSs — 内部函数：解析 ss://（SIP002 或整体 base64），返回节点或 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4294 | `sharelink.mjs:37` | branch | hashIdx >= 0 — 截出 # 后的节点名并 decodeURIComponent | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4295 | `sharelink.mjs:45` | branch | qIdx >= 0 — 解析 ?plugin= 参数 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4296 | `sharelink.mjs:48` | command | sip003Plugin — 调用 sip003Plugin 换算插件字段；内核不支持的插件会抛 unsupported-plugin | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4297 | `sharelink.mjs:50` | branch | err.code === 'unsupported-plugin' — 不支持的插件向上抛（订阅记为跳过并说明） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4298 | `sharelink.mjs:51` | default | 其他解析错误 — 返回 null 视为认不出 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4299 | `sharelink.mjs:57` | branch | rest.includes('@') — SIP002 形态 userinfo@host:port | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4300 | `sharelink.mjs:66` | branch | plain.includes(':') — userinfo 含冒号当明文（SS-2022 可能 percent-encoded） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4301 | `sharelink.mjs:68` | branch | else — 否则按 base64 解码 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4302 | `sharelink.mjs:70` | branch | !decoded.includes(':') // !isPrintable(decoded) — 解码结果不含冒号或非文本时返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4303 | `sharelink.mjs:77` | branch | else — 旧格式 base64(method:password@host:port) | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4304 | `sharelink.mjs:88` | export | createNode(ss) — 生成 type shadowsocks 节点，fields {method,password,...plugin}，source 'sharelink' | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4305 | `sharelink.mjs:94` | function | parseVmess — 内部函数：解析 vmess://（base64 JSON） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4306 | `sharelink.mjs:95` | command | JSON.parse(decodeBase64(...)) — 解码 base64 并解析 JSON 配置 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4307 | `sharelink.mjs:96` | default | net — conf.net 缺省 'tcp' | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4308 | `sharelink.mjs:97` | branch | net === 'h2' — h2 归一为 http | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4309 | `sharelink.mjs:100` | default | alter_id — conf.aid 缺省 0 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4310 | `sharelink.mjs:101` | default | security — conf.scy 缺省 'auto' | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4311 | `sharelink.mjs:104` | branch | !SUPPORTED_TRANSPORTS.has(net) — kcp/xhttp/splithttp 等抛 unsupported transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4312 | `sharelink.mjs:105` | branch | net !== 'tcp' — 非 tcp 时构造 transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4313 | `sharelink.mjs:107` | branch | net === 'grpc' — grpc 的 serviceName 来自 conf.path（去前导斜杠） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4314 | `sharelink.mjs:110` | branch | else — 其他传输：path 与 host 头 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4315 | `sharelink.mjs:116` | branch | conf.tls === 'tls' // 'reality' — 开启 TLS 块 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4316 | `sharelink.mjs:119` | default | sni — sni 缺省用 ws/h2 的 host，再退空串 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4317 | `sharelink.mjs:120` | branch | if (sni) — 有 sni 才写 server_name | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4318 | `sharelink.mjs:122` | export | createNode(vmess) — 生成 type vmess 节点，tag conf.ps，server conf.add，port conf.port | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4319 | `sharelink.mjs:128` | constant | SUPPORTED_TRANSPORTS — Set ['tcp','ws','http','grpc','httpupgrade','quic'] | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4320 | `sharelink.mjs:130` | function | buildTransportFromQuery — 内部函数：按 query 构造 transport（tcp/缺省返回 undefined） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4321 | `sharelink.mjs:132` | default | !type // type === 'tcp' — 无 type 或 tcp 返回 undefined | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4322 | `sharelink.mjs:133` | branch | type === 'h2' — h2 归一为 http | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4323 | `sharelink.mjs:135` | branch | !SUPPORTED_TRANSPORTS.has(type) — 不支持的传输抛 unsupported transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4324 | `sharelink.mjs:138` | branch | path — 有 path 才写 transport.path | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4325 | `sharelink.mjs:140` | branch | host — 有 host 才写 headers.Host | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4326 | `sharelink.mjs:142` | branch | serviceName — 有 serviceName 才写 transport.service_name | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4327 | `sharelink.mjs:147` | function | sniFallback — 内部箭头函数：SNI 兜底顺序 ws/h2 的 Host 头 → 服务器地址 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4328 | `sharelink.mjs:149` | function | buildTlsFromQuery — 内部函数：按 query 构造 tls（含 alpn/insecure/utls/reality） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4329 | `sharelink.mjs:151` | default | security — 不是 tls/reality/xtls 时返回 undefined | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4330 | `sharelink.mjs:153` | default | sni — query.sni 优先，否则 fallbackSni | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4331 | `sharelink.mjs:156` | branch | alpn — 逗号分隔拆分并 trim/filter 后写入 tls.alpn | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4332 | `sharelink.mjs:157` | branch | allowInsecure/insecure 为 1 或 true — 设置 tls.insecure = true | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4333 | `sharelink.mjs:159` | branch | fp — 设置 tls.utls = {enabled:true, fingerprint: normalizeUtlsFingerprint(fp)} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4334 | `sharelink.mjs:160` | branch | security === 'reality' — 写入 tls.reality 块 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4335 | `sharelink.mjs:163` | branch | pbk — 有公钥才写 reality.public_key | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4336 | `sharelink.mjs:165` | branch | sid !== undefined — normalizeRealityShortId 有结果才写 reality.short_id | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4337 | `sharelink.mjs:166` | default | !tls.utls — reality 必须 utls，缺省补 chrome | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4338 | `sharelink.mjs:171` | function | parseVless — 内部函数：解析 vless:// | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4339 | `sharelink.mjs:173` | field | uuid — u.userinfo 经 safeDecode 作为 uuid | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4340 | `sharelink.mjs:174` | branch | flow — normalizeVlessFlow 有值才写 fields.flow | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4341 | `sharelink.mjs:176` | branch | transport — 有传输层才写 fields.transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4342 | `sharelink.mjs:179` | default | tls fallback — sni 兜底 sniFallback(transport, u.host) | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4343 | `sharelink.mjs:181` | export | createNode(vless) — 生成 type vless 节点，server u.host、port u.port | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4344 | `sharelink.mjs:184` | function | parseTrojan — 内部函数：解析 trojan:// | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4345 | `sharelink.mjs:186` | field | password — u.userinfo 经 safeDecode 作为 password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4346 | `sharelink.mjs:188` | branch | transport — 有传输层才写 fields.transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4347 | `sharelink.mjs:190` | default | security — 缺省视为 tls，以保留 insecure/reality/utls 字段 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4348 | `sharelink.mjs:192` | default | tls — buildTlsFromQuery 无结果时回落 {enabled:true, server_name: fallback} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4349 | `sharelink.mjs:194` | export | createNode(trojan) — 生成 type trojan 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4350 | `sharelink.mjs:201` | function | parseAnytls — 内部函数：解析 anytls://（与 trojan 同构，强制 TLS） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4351 | `sharelink.mjs:203` | field | password — u.userinfo 经 safeDecode 作为 password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4352 | `sharelink.mjs:204` | default | security — 缺省视为 tls，避免丢掉 insecure/sni/alpn/fp | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4353 | `sharelink.mjs:205` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4354 | `sharelink.mjs:206` | export | createNode(anytls) — 生成 type anytls 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4355 | `sharelink.mjs:214` | function | parseHysteria2 — 内部函数：解析 hysteria2://（含端口跳跃两种写法） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4356 | `sharelink.mjs:218` | constant | authorityPorts — 正则匹配 host:20000-40000 / host:443,20000-40000 形式的端口跳跃 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4357 | `sharelink.mjs:219` | branch | if (authorityPorts) — 摘出 hopSpec 并把端口替换为第一个端口，供 parseUri 解析 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4358 | `sharelink.mjs:225` | default | server_ports — normalizeHopPorts(mport // hopSpec) | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4359 | `sharelink.mjs:226` | branch | server_ports.length — 有跳跃端口才写 server_ports 与 hop_interval | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4360 | `sharelink.mjs:229` | branch | hop_interval — hop-interval/hopInterval/hop_interval 任一有值即写入 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4361 | `sharelink.mjs:231` | default | security — 缺省视为 tls | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4362 | `sharelink.mjs:232` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4363 | `sharelink.mjs:234` | branch | obfs — 有 obfs 才写 {type, password?} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4364 | `sharelink.mjs:237` | branch | op（obfs-password） — 有混淆密码才写 fields.obfs.password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4365 | `sharelink.mjs:239` | export | createNode(hysteria2) — 生成 type hysteria2 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4366 | `sharelink.mjs:242` | function | parseTuic — 内部函数：解析 tuic://（先 split ':' 再逐段 decode） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4367 | `sharelink.mjs:245` | field | ci — userinfo 首个冒号位置 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4368 | `sharelink.mjs:247` | field | uuid — 冒号前为 uuid，无冒号时整段为 uuid | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4369 | `sharelink.mjs:248` | default | password — 冒号后为 password，无冒号时为空串 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4370 | `sharelink.mjs:250` | branch | congestion_control — 有查询参数才写 fields.congestion_control | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4371 | `sharelink.mjs:252` | default | security — 缺省视为 tls | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4372 | `sharelink.mjs:253` | default | tls — 无结果时回落 {enabled:true, server_name: u.host} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4373 | `sharelink.mjs:254` | export | createNode(tuic) — 生成 type tuic 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4374 | `sharelink.mjs:263` | function | parseSocks — 内部函数：解析 socks/socks4/socks4a/socks5/socks5h（含 base64 两种写法），只取版本与账号密码 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4375 | `sharelink.mjs:264` | field | rest — 取 :// 之后的正文 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4376 | `sharelink.mjs:267` | branch | hashIdx >= 0 — 截出 #fragment 作为节点名 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4377 | `sharelink.mjs:271` | branch | qIdx >= 0 — 丢弃查询串（sni/fp 等一律忽略） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4378 | `sharelink.mjs:276` | branch | rest.includes('@') — 带 userinfo 的写法 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4379 | `sharelink.mjs:281` | branch | plain.includes(':') — 明文含冒号直接用 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4380 | `sharelink.mjs:283` | branch | else — 尝试 base64(user:pass) | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4381 | `sharelink.mjs:288` | branch | !rest.includes(':') — 无冒号（且无 @）才可能整体 base64（base64 字母表无冒号） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4382 | `sharelink.mjs:291` | branch | !isPrintable(decoded) — 解码非文本时返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4383 | `sharelink.mjs:293` | branch | at >= 0 — base64 内含 @ 时拆 userinfo 与 hostport，否则 creeds 为空 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4384 | `sharelink.mjs:297` | constant | [server, port] — splitHostPort(hostport) | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4385 | `sharelink.mjs:299` | branch | if (creds) — 有凭据才写 username/password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4386 | `sharelink.mjs:301` | field | username — 冒号前为用户名，无冒号时整段为用户名 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4387 | `sharelink.mjs:302` | branch | ci >= 0 — 冒号后为 password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4388 | `sharelink.mjs:305` | default | version — 内核默认 5，只有 4/4a 才写 fields.version | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4389 | `sharelink.mjs:306` | export | createNode(socks) — 生成 type socks 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4390 | `sharelink.mjs:312` | export | parseHttpProxyLink — 导出函数：解析 http(s):// 代理账号（仅链式代理用，不进分享链接分发） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4391 | `sharelink.mjs:313` | command | REGEX http(s) — /^(https?):\/\/(.*)$/i 匹配并 trim 输入 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4392 | `sharelink.mjs:314` | branch | !m — 不匹配返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4393 | `sharelink.mjs:318` | branch | hashIdx >= 0 — 截出 #fragment 作为节点名 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4394 | `sharelink.mjs:322` | branch | rest.replace(/[/?].*$/,'') — 截断路径与查询串 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4395 | `sharelink.mjs:326` | branch | at >= 0 — 拆 creds 与 hostport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4396 | `sharelink.mjs:332` | branch | if (creds) — 有凭据才写 username/password | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4397 | `sharelink.mjs:337` | branch | m[1] === 'https' — https 时写 fields.tls = {enabled:true, server_name: server} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4398 | `sharelink.mjs:338` | export | createNode(http) — 生成 type http 节点 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4399 | `sharelink.mjs:341` | function | parseShareLinkStrict — 内部函数：按前缀分发到各协议解析器 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4400 | `sharelink.mjs:342` | branch | ss:// — -> parseSs | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4401 | `sharelink.mjs:343` | branch | vmess:// — -> parseVmess | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4402 | `sharelink.mjs:344` | branch | vless:// — -> parseVless | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4403 | `sharelink.mjs:345` | branch | trojan:// — -> parseTrojan | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4404 | `sharelink.mjs:346` | branch | hysteria2:// — -> parseHysteria2 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4405 | `sharelink.mjs:347` | branch | hy2:// — 重写为 hysteria2:// 后交给 parseHysteria2 | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4406 | `sharelink.mjs:348` | branch | tuic:// — -> parseTuic | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4407 | `sharelink.mjs:349` | branch | anytls:// — -> parseAnytls | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4408 | `sharelink.mjs:351` | branch | socks5:// — -> parseSocks(uri,'5') | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4409 | `sharelink.mjs:352` | branch | socks5h:// — -> parseSocks(uri,'5')（socks5h 是 curl 写法，出站无区别） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4410 | `sharelink.mjs:353` | branch | socks4a:// — -> parseSocks(uri,'4a') | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4411 | `sharelink.mjs:354` | branch | socks4:// — -> parseSocks(uri,'4') | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4412 | `sharelink.mjs:355` | branch | socks:// — -> parseSocks(uri,'5') | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4413 | `sharelink.mjs:356` | default | 未知前缀 — 返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4414 | `sharelink.mjs:359` | export | parseShareLink — 导出函数：非字符串返回 null，异常一律吞掉返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4415 | `sharelink.mjs:360` | branch | typeof uri !== 'string' — 非字符串返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4416 | `sharelink.mjs:363` | branch | catch — 解析异常返回 null | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4417 | `sharelink.mjs:369` | constant | SHARELINK_TYPES — 前缀 -> 节点类型映射（ss/vmess/vless/trojan/hysteria2/hy2/tuic/anytls/socks*） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4418 | `sharelink.mjs:377` | export | parseShareLinkDetailed — 导出函数：逐行解析订阅时用，返回 {node} 或 {skip:{type,reason,detail}} | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4419 | `sharelink.mjs:378` | command | REGEX scheme — /^([a-z][a-z0-9+.-]*):\/\//i 提取 scheme | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4420 | `sharelink.mjs:380` | default | type — SHARELINK_TYPES[scheme] 或原 scheme | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4421 | `sharelink.mjs:381` | branch | !SHARELINK_TYPES[scheme] — 未知协议 -> skip unsupported-type（无 scheme 记 invalid） | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4422 | `sharelink.mjs:384` | branch | node ? — 解析结果为 null 时 skip invalid | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4423 | `sharelink.mjs:387` | branch | err.code === 'unsupported-plugin' — skip unsupported-plugin，detail 取 err.detail 或 message | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4424 | `sharelink.mjs:388` | branch | /^unsupported transport:/ — skip unsupported-transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4425 | `sharelink.mjs:390` | branch | err.code === 'invalid-field' — 内核会拒收的字段 -> skip invalid 并带 detail | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4426 | `sharelink.mjs:391` | default | 其他异常 — skip invalid | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4427 | `sharelink.test.mjs:5` | test | test#1 — share-link parsing case |  |  | 未核对 |  |  |  |
 | 4428 | `sharelink.test.mjs:17` | test | test#2 — share-link parsing case |  |  | 未核对 |  |  |  |
 | 4429 | `sharelink.test.mjs:27` | test | test#3 — share-link parsing case |  |  | 未核对 |  |  |  |

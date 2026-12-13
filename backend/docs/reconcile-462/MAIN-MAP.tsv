@@ -4279,152 +4279,152 @@ share-regions.test.mjs	105	域名关键词、规则集链接：能存，格式�
 share-regions.test.mjs	120	默认值照正式路由器：中国大陆组前五条走代理		未定位
 share-regions.test.mjs	127	发给 App：老 App 删新类型，rules=2 全给并带 sets，链接去重收集		未定位
 share-regions.test.mjs	146	withHomeLanRules：每组最前带局域网网段 -> 回路由器	backend/internal/clientapp/app_public.go:196	已定位
-sharelink.mjs	1	createNode		未定位
-sharelink.mjs	2	node-fields 归一化工具	backend/internal/traffic/query.go:357	已定位
-sharelink.mjs	3	decodeBase64, parseUri	backend/internal/sub/parse.go:64	已定位
-sharelink.mjs	5	SHARELINK_SCHEMES		未定位
-sharelink.mjs	8	safeDecode		未定位
-sharelink.mjs	9	try decodeURIComponent		未定位
-sharelink.mjs	11	catch		未定位
-sharelink.mjs	17	isPrintable		未定位
-sharelink.mjs	20	splitHostPort	backend/internal/system/dnstakeover.go:188	已定位
-sharelink.mjs	21	hostport.startsWith('[')		未定位
-sharelink.mjs	28	lastIndexOf(':')		未定位
-sharelink.mjs	29	colon < 0		未定位
-sharelink.mjs	33	parseSs		未定位
-sharelink.mjs	37	hashIdx >= 0		未定位
-sharelink.mjs	45	qIdx >= 0		未定位
-sharelink.mjs	48	sip003Plugin		未定位
-sharelink.mjs	50	err.code === 'unsupported-plugin'	backend/internal/clientapp/clientconfig.go:141	已定位
-sharelink.mjs	51	其他解析错误		未定位
-sharelink.mjs	57	rest.includes('@')	backend/cmd/openbox-backend/main.go:483	已定位
-sharelink.mjs	66	plain.includes(':')	backend/internal/sub/miniyaml.go:530	已定位
-sharelink.mjs	68	else		未定位
-sharelink.mjs	70	!decoded.includes(':') || !isPrintable(decoded)		未定位
-sharelink.mjs	77	else		未定位
-sharelink.mjs	88	createNode(ss)		未定位
-sharelink.mjs	94	parseVmess		未定位
-sharelink.mjs	95	JSON.parse(decodeBase64(...))	backend/internal/httpx/httpx.go:16	已定位
-sharelink.mjs	96	net		未定位
-sharelink.mjs	97	net === 'h2'		未定位
-sharelink.mjs	100	alter_id		未定位
-sharelink.mjs	101	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	104	!SUPPORTED_TRANSPORTS.has(net)		未定位
-sharelink.mjs	105	net !== 'tcp'		未定位
-sharelink.mjs	107	net === 'grpc'		未定位
-sharelink.mjs	110	else		未定位
-sharelink.mjs	116	conf.tls === 'tls' || 'reality'		未定位
-sharelink.mjs	119	sni	backend/internal/sub/links.go:637	已定位
-sharelink.mjs	120	if (sni)		未定位
-sharelink.mjs	122	createNode(vmess)		未定位
-sharelink.mjs	128	SUPPORTED_TRANSPORTS		未定位
-sharelink.mjs	130	buildTransportFromQuery		未定位
-sharelink.mjs	132	!type || type === 'tcp'		未定位
-sharelink.mjs	133	type === 'h2'		未定位
-sharelink.mjs	135	!SUPPORTED_TRANSPORTS.has(type)		未定位
-sharelink.mjs	138	path	backend/internal/contentfilter/rules_qx.go:220	已定位
-sharelink.mjs	140	host	backend/internal/dnsrewrite/server.go:319	已定位
-sharelink.mjs	142	serviceName	backend/internal/sub/links.go:259	已定位
-sharelink.mjs	147	sniFallback		未定位
-sharelink.mjs	149	buildTlsFromQuery		未定位
-sharelink.mjs	151	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	153	sni	backend/internal/sub/links.go:637	已定位
-sharelink.mjs	156	alpn		未定位
-sharelink.mjs	157	allowInsecure/insecure 为 1 或 true		未定位
-sharelink.mjs	159	fp		未定位
-sharelink.mjs	160	security === 'reality'	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	163	pbk		未定位
-sharelink.mjs	165	sid !== undefined		未定位
-sharelink.mjs	166	!tls.utls		未定位
-sharelink.mjs	171	parseVless		未定位
-sharelink.mjs	173	uuid	backend/internal/shareservers/shareservers.go:259	已定位
-sharelink.mjs	174	flow		未定位
-sharelink.mjs	176	transport		未定位
-sharelink.mjs	179	tls fallback		未定位
-sharelink.mjs	181	createNode(vless)		未定位
-sharelink.mjs	184	parseTrojan	backend/internal/sub/links.go:316	已定位
-sharelink.mjs	186	password		未定位
-sharelink.mjs	188	transport		未定位
-sharelink.mjs	190	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	192	tls		未定位
-sharelink.mjs	194	createNode(trojan)		未定位
-sharelink.mjs	201	parseAnytls		未定位
-sharelink.mjs	203	password		未定位
-sharelink.mjs	204	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	205	tls		未定位
-sharelink.mjs	206	createNode(anytls)		未定位
-sharelink.mjs	214	parseHysteria2	backend/internal/sub/links.go:369	已定位
-sharelink.mjs	218	authorityPorts		未定位
-sharelink.mjs	219	if (authorityPorts)		未定位
-sharelink.mjs	225	server_ports		未定位
-sharelink.mjs	226	server_ports.length		未定位
-sharelink.mjs	229	hop_interval		未定位
-sharelink.mjs	231	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	232	tls		未定位
-sharelink.mjs	234	obfs		未定位
-sharelink.mjs	237	op（obfs-password）		未定位
-sharelink.mjs	239	createNode(hysteria2)		未定位
-sharelink.mjs	242	parseTuic		未定位
-sharelink.mjs	245	ci		未定位
-sharelink.mjs	247	uuid	backend/internal/shareservers/shareservers.go:259	已定位
-sharelink.mjs	248	password		未定位
-sharelink.mjs	250	congestion_control		未定位
-sharelink.mjs	252	security	backend/internal/sub/links.go:210	已定位
-sharelink.mjs	253	tls		未定位
-sharelink.mjs	254	createNode(tuic)		未定位
-sharelink.mjs	263	parseSocks	backend/internal/sub/links.go:458	已定位
-sharelink.mjs	264	rest	backend/cmd/openbox-backend/main.go:483	已定位
-sharelink.mjs	267	hashIdx >= 0		未定位
-sharelink.mjs	271	qIdx >= 0		未定位
-sharelink.mjs	276	rest.includes('@')	backend/cmd/openbox-backend/main.go:483	已定位
-sharelink.mjs	281	plain.includes(':')	backend/internal/sub/miniyaml.go:530	已定位
-sharelink.mjs	283	else		未定位
-sharelink.mjs	288	!rest.includes(':')		未定位
-sharelink.mjs	291	!isPrintable(decoded)		未定位
-sharelink.mjs	293	at >= 0	backend/internal/contentfilter/rules.go:193	已定位
-sharelink.mjs	297	[server, port]		未定位
-sharelink.mjs	299	if (creds)		未定位
-sharelink.mjs	301	username		未定位
-sharelink.mjs	302	ci >= 0		未定位
-sharelink.mjs	305	version	backend/internal/kernelswitch/preflight.go:300	已定位
-sharelink.mjs	306	createNode(socks)		未定位
-sharelink.mjs	312	parseHttpProxyLink		未定位
-sharelink.mjs	313	REGEX http(s)		未定位
-sharelink.mjs	314	!m		未定位
-sharelink.mjs	318	hashIdx >= 0		未定位
-sharelink.mjs	322	rest.replace(/[/?].*$/,'')	backend/cmd/openbox-backend/main.go:483	已定位
-sharelink.mjs	326	at >= 0	backend/internal/contentfilter/rules.go:193	已定位
-sharelink.mjs	332	if (creds)		未定位
-sharelink.mjs	337	m[1] === 'https'	backend/internal/mihomo/buildconfig.go:447	已定位
-sharelink.mjs	338	createNode(http)		未定位
-sharelink.mjs	341	parseShareLinkStrict		未定位
-sharelink.mjs	342	ss://		未定位
-sharelink.mjs	343	vmess://		未定位
-sharelink.mjs	344	vless://		未定位
-sharelink.mjs	345	trojan://		未定位
-sharelink.mjs	346	hysteria2://		未定位
-sharelink.mjs	347	hy2://		未定位
-sharelink.mjs	348	tuic://		未定位
-sharelink.mjs	349	anytls://		未定位
-sharelink.mjs	351	socks5://		未定位
-sharelink.mjs	352	socks5h://		未定位
-sharelink.mjs	353	socks4a://		未定位
-sharelink.mjs	354	socks4://		未定位
-sharelink.mjs	355	socks://		未定位
-sharelink.mjs	356	未知前缀		未定位
-sharelink.mjs	359	parseShareLink		未定位
-sharelink.mjs	360	typeof uri !== 'string'		未定位
-sharelink.mjs	363	catch		未定位
-sharelink.mjs	369	SHARELINK_TYPES		未定位
-sharelink.mjs	377	parseShareLinkDetailed		未定位
-sharelink.mjs	378	REGEX scheme		未定位
-sharelink.mjs	380	type		未定位
-sharelink.mjs	381	!SHARELINK_TYPES[scheme]		未定位
-sharelink.mjs	384	node ?	backend/internal/traffic/query.go:357	已定位
-sharelink.mjs	387	err.code === 'unsupported-plugin'	backend/internal/clientapp/clientconfig.go:141	已定位
-sharelink.mjs	388	/^unsupported transport:/		未定位
-sharelink.mjs	390	err.code === 'invalid-field'	backend/internal/clientapp/clientconfig.go:141	已定位
-sharelink.mjs	391	其他异常		未定位
+sharelink.mjs	1	createNode	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	2	node-fields 归一化工具	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	3	decodeBase64, parseUri	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	5	SHARELINK_SCHEMES	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	8	safeDecode	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	9	try decodeURIComponent	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	11	catch	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	17	isPrintable	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	20	splitHostPort	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	21	hostport.startsWith('[')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	28	lastIndexOf(':')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	29	colon < 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	33	parseSs	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	37	hashIdx >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	45	qIdx >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	48	sip003Plugin	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	50	err.code === 'unsupported-plugin'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	51	其他解析错误	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	57	rest.includes('@')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	66	plain.includes(':')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	68	else	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	70	!decoded.includes(':') || !isPrintable(decoded)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	77	else	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	88	createNode(ss)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	94	parseVmess	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	95	JSON.parse(decodeBase64(...))	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	96	net	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	97	net === 'h2'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	100	alter_id	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	101	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	104	!SUPPORTED_TRANSPORTS.has(net)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	105	net !== 'tcp'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	107	net === 'grpc'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	110	else	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	116	conf.tls === 'tls' || 'reality'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	119	sni	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	120	if (sni)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	122	createNode(vmess)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	128	SUPPORTED_TRANSPORTS	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	130	buildTransportFromQuery	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	132	!type || type === 'tcp'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	133	type === 'h2'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	135	!SUPPORTED_TRANSPORTS.has(type)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	138	path	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	140	host	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	142	serviceName	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	147	sniFallback	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	149	buildTlsFromQuery	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	151	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	153	sni	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	156	alpn	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	157	allowInsecure/insecure 为 1 或 true	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	159	fp	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	160	security === 'reality'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	163	pbk	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	165	sid !== undefined	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	166	!tls.utls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	171	parseVless	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	173	uuid	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	174	flow	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	176	transport	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	179	tls fallback	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	181	createNode(vless)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	184	parseTrojan	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	186	password	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	188	transport	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	190	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	192	tls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	194	createNode(trojan)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	201	parseAnytls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	203	password	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	204	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	205	tls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	206	createNode(anytls)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	214	parseHysteria2	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	218	authorityPorts	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	219	if (authorityPorts)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	225	server_ports	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	226	server_ports.length	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	229	hop_interval	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	231	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	232	tls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	234	obfs	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	237	op（obfs-password）	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	239	createNode(hysteria2)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	242	parseTuic	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	245	ci	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	247	uuid	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	248	password	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	250	congestion_control	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	252	security	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	253	tls	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	254	createNode(tuic)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	263	parseSocks	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	264	rest	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	267	hashIdx >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	271	qIdx >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	276	rest.includes('@')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	281	plain.includes(':')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	283	else	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	288	!rest.includes(':')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	291	!isPrintable(decoded)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	293	at >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	297	[server, port]	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	299	if (creds)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	301	username	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	302	ci >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	305	version	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	306	createNode(socks)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	312	parseHttpProxyLink	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	313	REGEX http(s)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	314	!m	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	318	hashIdx >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	322	rest.replace(/[/?].*$/,'')	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	326	at >= 0	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	332	if (creds)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	337	m[1] === 'https'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	338	createNode(http)	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	341	parseShareLinkStrict	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	342	ss://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	343	vmess://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	344	vless://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	345	trojan://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	346	hysteria2://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	347	hy2://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	348	tuic://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	349	anytls://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	351	socks5://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	352	socks5h://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	353	socks4a://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	354	socks4://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	355	socks://	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	356	未知前缀	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	359	parseShareLink	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	360	typeof uri !== 'string'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	363	catch	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	369	SHARELINK_TYPES	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	377	parseShareLinkDetailed	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	378	REGEX scheme	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	380	type	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	381	!SHARELINK_TYPES[scheme]	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	384	node ?	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	387	err.code === 'unsupported-plugin'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	388	/^unsupported transport:/	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	390	err.code === 'invalid-field'	backend/internal/sub/links.go；encode.go；sub 测试	一致
+sharelink.mjs	391	其他异常	backend/internal/sub/links.go；encode.go；sub 测试	一致
 sharelink.test.mjs	5	test#1		未定位
 sharelink.test.mjs	17	test#2		未定位
 sharelink.test.mjs	27	test#3		未定位

@@ -1,0 +1,147 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+sharelink.mjs	1	import	createNode	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	2	import	node-fields 归一化工具	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	3	import	decodeBase64, parseUri	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	5	export	SHARELINK_SCHEMES	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	8	function	safeDecode	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	9	branch	try decodeURIComponent	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	11	branch	catch	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	17	function	isPrintable	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	20	function	splitHostPort	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	21	branch	hostport.startsWith('[')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	28	branch	lastIndexOf(':')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	29	default	colon < 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	33	function	parseSs	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	37	branch	hashIdx >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	45	branch	qIdx >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	48	command	sip003Plugin	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	50	branch	err.code === 'unsupported-plugin'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	51	default	其他解析错误	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	57	branch	rest.includes('@')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	66	branch	plain.includes(':')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	68	branch	else	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	70	branch	!decoded.includes(':') || !isPrintable(decoded)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	77	branch	else	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	88	export	createNode(ss)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	94	function	parseVmess	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	95	command	JSON.parse(decodeBase64(...))	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	96	default	net	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	97	branch	net === 'h2'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	100	default	alter_id	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	101	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	104	branch	!SUPPORTED_TRANSPORTS.has(net)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	105	branch	net !== 'tcp'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	107	branch	net === 'grpc'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	110	branch	else	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	116	branch	conf.tls === 'tls' || 'reality'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	119	default	sni	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	120	branch	if (sni)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	122	export	createNode(vmess)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	128	constant	SUPPORTED_TRANSPORTS	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	130	function	buildTransportFromQuery	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	132	default	!type || type === 'tcp'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	133	branch	type === 'h2'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	135	branch	!SUPPORTED_TRANSPORTS.has(type)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	138	branch	path	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	140	branch	host	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	142	branch	serviceName	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	147	function	sniFallback	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	149	function	buildTlsFromQuery	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	151	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	153	default	sni	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	156	branch	alpn	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	157	branch	allowInsecure/insecure 为 1 或 true	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	159	branch	fp	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	160	branch	security === 'reality'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	163	branch	pbk	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	165	branch	sid !== undefined	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	166	default	!tls.utls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	171	function	parseVless	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	173	field	uuid	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	174	branch	flow	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	176	branch	transport	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	179	default	tls fallback	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	181	export	createNode(vless)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	184	function	parseTrojan	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	186	field	password	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	188	branch	transport	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	190	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	192	default	tls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	194	export	createNode(trojan)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	201	function	parseAnytls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	203	field	password	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	204	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	205	default	tls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	206	export	createNode(anytls)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	214	function	parseHysteria2	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	218	constant	authorityPorts	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	219	branch	if (authorityPorts)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	225	default	server_ports	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	226	branch	server_ports.length	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	229	branch	hop_interval	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	231	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	232	default	tls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	234	branch	obfs	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	237	branch	op（obfs-password）	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	239	export	createNode(hysteria2)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	242	function	parseTuic	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	245	field	ci	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	247	field	uuid	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	248	default	password	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	250	branch	congestion_control	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	252	default	security	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	253	default	tls	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	254	export	createNode(tuic)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	263	function	parseSocks	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	264	field	rest	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	267	branch	hashIdx >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	271	branch	qIdx >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	276	branch	rest.includes('@')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	281	branch	plain.includes(':')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	283	branch	else	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	288	branch	!rest.includes(':')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	291	branch	!isPrintable(decoded)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	293	branch	at >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	297	constant	[server, port]	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	299	branch	if (creds)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	301	field	username	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	302	branch	ci >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	305	default	version	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	306	export	createNode(socks)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	312	export	parseHttpProxyLink	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	313	command	REGEX http(s)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	314	branch	!m	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	318	branch	hashIdx >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	322	branch	rest.replace(/[/?].*$/,'')	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	326	branch	at >= 0	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	332	branch	if (creds)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	337	branch	m[1] === 'https'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	338	export	createNode(http)	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	341	function	parseShareLinkStrict	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	342	branch	ss://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	343	branch	vmess://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	344	branch	vless://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	345	branch	trojan://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	346	branch	hysteria2://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	347	branch	hy2://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	348	branch	tuic://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	349	branch	anytls://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	351	branch	socks5://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	352	branch	socks5h://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	353	branch	socks4a://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	354	branch	socks4://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	355	branch	socks://	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	356	default	未知前缀	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	359	export	parseShareLink	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	360	branch	typeof uri !== 'string'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	363	branch	catch	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	369	constant	SHARELINK_TYPES	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	377	export	parseShareLinkDetailed	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	378	command	REGEX scheme	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	380	default	type	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	381	branch	!SHARELINK_TYPES[scheme]	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	384	branch	node ?	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	387	branch	err.code === 'unsupported-plugin'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	388	branch	/^unsupported transport:/	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	390	branch	err.code === 'invalid-field'	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
+sharelink.mjs	391	default	其他异常	一致	backend/internal/sub/links.go；encode.go；sub 测试	分享链接解析/字段/tls/transport 期望相同	sub 分享链接测试	行为测试	
