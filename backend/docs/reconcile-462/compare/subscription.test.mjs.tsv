@@ -41,16 +41,16 @@ subscription.test.mjs	73	constant	yaml	一致（Go 测试覆盖）	backend/inter
 subscription.test.mjs	74	test	parsed	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	75	test	assert nodes.length	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
 subscription.test.mjs	76	test	assert describeEmptyResult	一致（Go 测试覆盖）	backend/internal/sub/sub_test.go	格式识别、base64 信封、Clash、坏行 skipped	测试通过	行为测试	
-subscription.test.mjs	79	test	REALITY 公钥写坏的节点...	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	80	constant	yaml	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	84	test	clash	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	85	test	assert clash.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	86	test	assert clash.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	88	constant	links	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	92	test	share	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	93	test	assert share.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	94	test	assert share.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	96	constant	json	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	100	test	sb	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	101	test	assert sb.nodes	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
-subscription.test.mjs	102	test	assert sb.skipped	差异（main 未校验 REALITY 公钥）	backend/internal/sub/clash.go；singbox.go；links.go	462 建节点时校验 43 位 base64url，坏公钥记 invalid；main 原样收下	代码对照	行为测试	
+subscription.test.mjs	79	test	REALITY 公钥写坏的节点...	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	80	constant	yaml	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	84	test	clash	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	85	test	assert clash.nodes	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	86	test	assert clash.skipped	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	88	constant	links	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	92	test	share	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	93	test	assert share.nodes	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	94	test	assert share.skipped	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	96	constant	json	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	100	test	sb	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	101	test	assert sb.nodes	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	
+subscription.test.mjs	102	test	assert sb.skipped	一致（本轮补齐）	backend/internal/sub/reality.go；links.go/clash.go/singbox.go	43 位 base64url 校验、标准 base64 规整、坏公钥记 invalid	测试通过	行为测试	

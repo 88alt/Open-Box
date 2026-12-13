@@ -209,6 +209,9 @@ func clashNode(m map[string]any) (*Node, *Skipped) {
 		return nil, skip(ReasonInvalid, err.Error())
 	}
 	n := newNode(nodeType, name, server, port, fields)
+	if detail := checkReality(n); detail != "" {
+		return nil, skip(ReasonInvalid, detail)
+	}
 	n.OriginalTag = n.Tag
 	return n, nil
 }

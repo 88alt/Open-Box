@@ -45,6 +45,9 @@ func parseLink(line string) (*Node, *Skipped) {
 		}
 		return nil, &Skipped{Name: nameOf(line), Type: scheme, Reason: ReasonInvalid, Detail: err.Error()}
 	}
+	if detail := checkReality(n); detail != "" {
+		return nil, &Skipped{Name: nameOf(line), Type: scheme, Reason: ReasonInvalid, Detail: detail}
+	}
 	n.OriginalTag = n.Tag
 	return n, nil
 }

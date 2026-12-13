@@ -14,7 +14,7 @@ func TestEncodeLinkRoundTrip(t *testing.T) {
 		{"ss", "ss://" + b64("aes-256-gcm:pa:ss") + "@1.2.3.4:8388#ss"},
 		{"ss-plugin", "ss://" + b64("chacha20-ietf-poly1305:pw") + "@ss.example.com:443/?plugin=" + "obfs-local%3Bobfs%3Dhttp%3Bobfs-host%3Dbing.com#ssp"},
 		{"vmess", "vmess://" + b64(vmessJSON)},
-		{"vless-reality", "vless://11111111-2222-3333-4444-555555555555@vl.example.com:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=PUBKEY&sid=ab12&type=tcp#vl"},
+		{"vless-reality", "vless://11111111-2222-3333-4444-555555555555@vl.example.com:443?encryption=none&flow=xtls-rprx-vision&security=reality&sni=www.microsoft.com&fp=chrome&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=ab12&type=tcp#vl"},
 		{"vless-ws-tls", "vless://11111111-2222-3333-4444-555555555555@vl.example.com:443?security=tls&sni=vl.example.com&alpn=h2&type=ws&host=cdn.example.com&path=%2Fws%3Fed%3D2048#vlws"},
 		{"vless-grpc", "vless://11111111-2222-3333-4444-555555555555@vl.example.com:443?security=tls&type=grpc&serviceName=svc#vlg"},
 		{"trojan", "trojan://p%40ss@tr.example.com:443?sni=tr.example.com&alpn=h2,http/1.1#tr"},

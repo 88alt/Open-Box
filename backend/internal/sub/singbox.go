@@ -74,6 +74,10 @@ func parseSingBox(data []byte) (*Result, error) {
 			}
 		}
 		n := newNode(typ, tag, server, port, fields)
+		if detail := checkReality(n); detail != "" {
+			res.Skipped = append(res.Skipped, Skipped{Name: tag, Type: typ, Reason: ReasonInvalid, Detail: detail})
+			continue
+		}
 		n.OriginalTag = n.Tag
 		res.Nodes = append(res.Nodes, *n)
 		if len(res.Nodes) >= MaxNodes {

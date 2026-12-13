@@ -42,7 +42,7 @@ proxies:
     servername: www.microsoft.com
     client-fingerprint: chrome
     reality-opts:
-      public-key: PUBKEY
+      public-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       short-id: abcd
   - {name: vless-grpc, type: vless, server: g.example.com, port: 443, uuid: u1, tls: true, network: grpc, grpc-opts: {grpc-service-name: svc}}
   - {name: vless-xhttp, type: vless, server: x.example.com, port: 443, uuid: u2, tls: true, network: xhttp}
@@ -108,7 +108,7 @@ func TestClashParse(t *testing.T) {
 	vl := clashByName(t, res, "vless-reality")
 	tls = sub(vl.Fields, "tls")
 	re := sub(tls, "reality")
-	if vl.Fields["flow"] != "xtls-rprx-vision" || tls["server_name"] != "www.microsoft.com" || re["public_key"] != "PUBKEY" || re["short_id"] != "abcd" ||
+	if vl.Fields["flow"] != "xtls-rprx-vision" || tls["server_name"] != "www.microsoft.com" || re["public_key"] != "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || re["short_id"] != "abcd" ||
 		sub(tls, "utls")["fingerprint"] != "chrome" {
 		t.Fatalf("%+v", vl.Fields)
 	}

@@ -90,10 +90,10 @@ func TestVMess(t *testing.T) {
 }
 
 func TestVLESS(t *testing.T) {
-	n := mustOne(t, "vless://uuid-1@host.example.com:443?encryption=none&security=reality&sni=www.microsoft.com&fp=chrome&pbk=PUBKEY&sid=ab12&type=tcp&flow=xtls-rprx-vision#R")
+	n := mustOne(t, "vless://uuid-1@host.example.com:443?encryption=none&security=reality&sni=www.microsoft.com&fp=chrome&pbk=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA&sid=ab12&type=tcp&flow=xtls-rprx-vision#R")
 	tls := sub(n.Fields, "tls")
 	re := sub(tls, "reality")
-	if n.Fields["flow"] != "xtls-rprx-vision" || re["public_key"] != "PUBKEY" || re["short_id"] != "ab12" || tls["server_name"] != "www.microsoft.com" {
+	if n.Fields["flow"] != "xtls-rprx-vision" || re["public_key"] != "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" || re["short_id"] != "ab12" || tls["server_name"] != "www.microsoft.com" {
 		t.Fatalf("%+v", n.Fields)
 	}
 	if _, has := n.Fields["transport"]; has {
