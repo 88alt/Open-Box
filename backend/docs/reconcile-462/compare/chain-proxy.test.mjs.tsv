@@ -14,7 +14,7 @@ chain-proxy.test.mjs	14	command	parseChainNode(SOCKS)	差异（链接解析留�
 chain-proxy.test.mjs	15	branch	assert node.type === 'socks'	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	18	branch	空内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	19	branch	无效内容报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	20	branch	多节点报错	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	20	branch	多节点报错	一致（本轮补齐）	backend/internal/kernelgen/kernelgen.go chainNodes	链式代理只接受正好一个节点，多节点直接跳过	代码对照	代码对照	
 chain-proxy.test.mjs	23	test	validateChainProxies:id / 名称 / 上游 / 节点内容逐项查,名称重复和上游指向自己都拦	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	24	branch	合法条目	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	25	branch	非数组	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	

@@ -30,7 +30,7 @@ chain-proxy.mjs	58	constant	parsed	差异（解析/校验/整理留在 Node/前�
 chain-proxy.mjs	61	branch	parseSubscription 异常	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	64	branch	过滤 wireguard	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	65	branch	无可用节点	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	69	branch	nodes.length > 1	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	69	branch	nodes.length > 1	一致（本轮补齐）	backend/internal/kernelgen/kernelgen.go chainNodes	链式代理只接受正好一个节点，多节点直接跳过	代码对照	代码对照	
 chain-proxy.mjs	70	default	parseChainNode 成功	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	74	export	validateChainProxies	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
 chain-proxy.mjs	75	branch	非数组	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
