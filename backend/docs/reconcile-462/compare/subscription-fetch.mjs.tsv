@@ -1,13 +1,13 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
 subscription-fetch.mjs	4	import	parseSubscription	一致（Go 路径拆分）	backend/internal/subs；backend/internal/sub	解析/改名/过滤在各自包	代码对照	代码对照	
 subscription-fetch.mjs	5	import	excludeNodes, previewRename, renameNodes, subscriptionRenameOptions	一致（Go 路径拆分）	backend/internal/subs；backend/internal/sub	解析/改名/过滤在各自包	代码对照	代码对照	
-subscription-fetch.mjs	15	export	SUBSCRIPTION_USER_AGENTS	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	16	constant	SUBSCRIPTION_USER_AGENTS[0]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	17	constant	SUBSCRIPTION_USER_AGENTS[1]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	18	constant	SUBSCRIPTION_USER_AGENTS[2]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	19	constant	SUBSCRIPTION_USER_AGENTS[3]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	20	constant	SUBSCRIPTION_USER_AGENTS[4]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
-subscription-fetch.mjs	21	constant	SUBSCRIPTION_USER_AGENTS[5]	差异（main 订阅拉取只用一个 UA）	backend/internal/sub/fetch.go:25	462 按 6 个 UA 依次重试；main 只发用户 UA 或 v2rayN/7.0，不重试	代码对照	代码对照	
+subscription-fetch.mjs	15	export	SUBSCRIPTION_USER_AGENTS	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	16	constant	SUBSCRIPTION_USER_AGENTS[0]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	17	constant	SUBSCRIPTION_USER_AGENTS[1]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	18	constant	SUBSCRIPTION_USER_AGENTS[2]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	19	constant	SUBSCRIPTION_USER_AGENTS[3]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	20	constant	SUBSCRIPTION_USER_AGENTS[4]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
+subscription-fetch.mjs	21	constant	SUBSCRIPTION_USER_AGENTS[5]	一致（本轮补齐）	backend/internal/sub/fetch.go:28-37；subs.go fetchAndParse	同一 UA 顺序依次重试，HTTP 非 2xx/零节点换下一个	测试通过	行为测试	
 subscription-fetch.mjs	24	constant	SUBSCRIPTION_FETCH_TIMEOUT_MS	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	
 subscription-fetch.mjs	25	constant	MAX_SUBSCRIPTION_RESPONSE_BYTES	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	
 subscription-fetch.mjs	26	constant	MAX_SUBSCRIPTION_REDIRECTS	一致（本轮补齐）	backend/internal/sub/fetch.go:21-46	超时 15s、正文 5MiB、最多 3 次跳转	测试通过	行为测试	

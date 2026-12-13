@@ -87,7 +87,7 @@
 - [x] 462-074 `sharelink.test.mjs`：281/281 行，30 条登记，30/30 已对账。证据：`compare/sharelink.test.mjs.tsv` + sub 分享链接测试；提交 7b01f09e。
 - [x] 462-075 `singbox-in.mjs`：51/51 行，19 条登记，19/19 已对账（补 endpoints wireguard 解析）。证据：`compare/singbox-in.mjs.tsv` + 端点测试；提交 7b01f09e。
 - [x] 462-076 `singbox-in.test.mjs`：36/36 行，18 条登记，18/18 已对账。证据：`compare/singbox-in.test.mjs.tsv` + 端点测试；提交 7b01f09e。
-- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；超时/上限/跳转已补齐；UA 重试、文案与状态机差异仍登记。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
+- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；超时/上限/跳转与 UA 重试已补齐；文案与状态机细节仍登记。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
 - [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记，24/24 已对账；14 条与 462 调度口径不同（main 严格校验+精确到点+内存退避），已登记待修。证据：`compare/subscription-schedule.mjs.tsv`；提交 7b01f09e。
 - [x] 462-079 `subscription-share-names.mjs`：154/154 行，108 条登记，108/108 已对账；main 分享未套订阅改名的缺口已登记。证据：`compare/subscription-share-names.mjs.tsv`；提交 7b01f09e。
 - [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记，50/50 已对账；main 无分享改名测试。证据：`compare/subscription-share-names.test.mjs.tsv`；提交 7b01f09e。

@@ -26,6 +26,17 @@ const (
 	DefaultFetchTimeout = 15 * time.Second
 )
 
+// SubscriptionUserAgents 是自动拉订阅时依次尝试的 UA,顺序与上游
+// engine/subscription-fetch.mjs 一致:Clash 类在前、sing-box 次之、Open-Box 最后。
+var SubscriptionUserAgents = []string{
+	"clash-verge/v2.0.0",
+	"ClashMetaForAndroid/2.11.0",
+	"mihomo/1.19.0",
+	"clash-verge-rev/2.3.0",
+	"sing-box/1.14.0",
+	"Open-Box/1.0",
+}
+
 // FetchError 表示「订阅服务器那一头」的问题(连不上、超时、HTTP 非 2xx、内容过大),
 // 与调用方自己传错地址区分开,接口层据此返回 502 而不是 400。
 type FetchError struct{ Msg string }

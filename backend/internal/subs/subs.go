@@ -260,14 +260,7 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 	total := len(r.urls)
 	for i, u := range r.urls {
 		report(ctx, Progress{Stage: "fetching", Host: hostOf(u), Total: total, Completed: i})
-		f, err := s.fetch(ctx, u, r.ua)
-		if err != nil {
-			if len(r.urls) > 1 {
-				return nil, nil, fmt.Errorf("第 %d 条订阅地址:%w", i+1, err)
-			}
-			return nil, nil, err
-		}
-		res, err := sub.Parse(f.Body)
+		f, res, err := s.fetchAndParse(ctx, u, r.ua)
 		if err != nil {
 			if len(r.urls) > 1 {
 				return nil, nil, fmt.Errorf("第 %d 条订阅地址:%w", i+1, err)
@@ -292,6 +285,35 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 	report(ctx, Progress{Stage: "parsing"})
 	attachRates(merged, r.rates)
 	return merged, usage, nil
+}
+
+// fetchAndParse 拉一份订阅并解析。用户没指定 UA 时按上游的 UA 列表依次尝试:
+// HTTP 非 2xx 或解析出零个节点就换下一个,传输层错误直接停(不再拿同一地址反复超时)。
+func (s *Service) fetchAndParse(ctx context.Context, rawURL, ua string) (*sub.Fetched, *sub.Result, error) {
+	uas := []string{ua}
+	if strings.TrimSpace(ua) == "" {
+		uas = sub.SubscriptionUserAgents
+	}
+	var lastErr error
+	for i, a := range uas {
+		f, err := s.fetch(ctx, rawURL, a)
+		if err != nil {
+			lastErr = err
+			if !strings.Contains(err.Error(), "HTTP ") || i == len(uas)-1 {
+				break
+			}
+			continue
+		}
+		res, err := sub.Parse(f.Body)
+		if err == nil && len(res.Nodes) > 0 {
+			return f, res, nil
+		}
+		lastErr = err
+	}
+	if lastErr == nil {
+		lastErr = sub.ErrNoNodes
+	}
+	return nil, nil, lastErr
 }
 
 // attachRates 把站点的节点倍率按原名挂到节点上(上游 MS 里 `rates.get(originalTag || tag)`
