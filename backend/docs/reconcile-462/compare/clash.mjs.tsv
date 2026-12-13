@@ -1,0 +1,110 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+clash.mjs	1	import	YAML	一致（Go 移植）	Go 包导入	Go 编译期导入	clash 对照 + sub 测试	读代码	
+clash.mjs	2	import	clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow	一致（Go 移植）	Go 包导入	Go 编译期导入	clash 对照 + sub 测试	读代码	
+clash.mjs	3	import	createNode	一致（Go 移植）	Go 包导入	Go 编译期导入	clash 对照 + sub 测试	读代码	
+clash.mjs	6	function	hopFields	一致	backend/internal/sub/clash.go:1-120	端口跳跃字段	clash 对照 + sub 测试	行为测试	
+clash.mjs	7	constant	server_ports	一致	backend/internal/sub/clash.go:1-120	端口跳跃字段	clash 对照 + sub 测试	行为测试	
+clash.mjs	8	branch	if (!server_ports.length)	一致	backend/internal/sub/clash.go:1-120	端口跳跃字段	clash 对照 + sub 测试	行为测试	
+clash.mjs	9	constant	hop_interval	一致	backend/internal/sub/clash.go:1-120	端口跳跃字段	clash 对照 + sub 测试	行为测试	
+clash.mjs	10	default	return	一致	backend/internal/sub/clash.go:1-120	端口跳跃字段	clash 对照 + sub 测试	行为测试	
+clash.mjs	13	function	toArray	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	15	constant	SUPPORTED_TRANSPORTS	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	17	function	buildClashTransport	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	18	field	net	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	19	branch	if (!net || net === 'tcp')	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	20	branch	if (net === 'h2')	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	22	branch	if (!SUPPORTED_TRANSPORTS.has(net))	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	23	constant	transport	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	24	branch	if (net === 'ws')	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	25	constant	opts	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	26	branch	if (opts.path)	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	27	branch	if (opts.headers && opts.headers.Host)	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	28	branch	else if (net === 'grpc')	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	29	constant	opts	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	30	branch	if (opts['grpc-service-name'])	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	31	branch	else if (net === 'http')	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	32	constant	opts	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	33	field	transport.path	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	34	constant	host	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	35	branch	if (host)	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	37	default	return transport	一致	backend/internal/sub/clash.go:120-260	Clash transport	clash 对照 + sub 测试	行为测试	
+clash.mjs	42	function	hostHeader	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	43	function	buildClashTls	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	44	branch	if no tls/sni/servername/reality-opts	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	45	default	tls.enabled	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	46	default	sni	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	47	branch	if (sni)	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	48	branch	if (p.alpn)	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	49	branch	if (p['skip-cert-verify'] === true)	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	50	branch	if (p['client-fingerprint'])	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	51	branch	if (p['reality-opts'])	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	52	constant	ro	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	53	field	tls.reality	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	54	branch	if (ro['public-key'])	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	55	constant	sid	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	56	branch	if (sid !== undefined)	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	57	default	tls.utls fallback	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	59	branch	if (!tls.enabled)	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	60	default	return tls	一致	backend/internal/sub/clash.go:260-340	Clash TLS/REALITY	clash 对照 + sub 测试	行为测试	
+clash.mjs	63	constant	MAPPERS	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	64	function	MAPPERS.ss	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	65	field	fields	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	67	branch	if (p.plugin)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	68	default	return	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	70	function	MAPPERS.vmess	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	71	constant	transport	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	72	constant	tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	76	default	fields.security / alter_id	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	77	branch	conditional spread transport	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	78	branch	conditional spread tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	82	function	MAPPERS.vless	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	88	branch	conditional flow	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	94	function	MAPPERS.trojan	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	96	default	sni	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	102	default	fields.tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	106	function	MAPPERS.hysteria2	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	113	default	fields.tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	114	branch	if (p.obfs)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	116	field	hop fields	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	119	function	MAPPERS.tuic	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	123	branch	if congestion-controller	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	124	default	fields.tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	130	function	MAPPERS.anytls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	134	default	fields.tls	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	140	function	MAPPERS.http	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	143	branch	if (p.username)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	144	branch	if (p.password)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	145	branch	if (p.tls === true)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	148	function	MAPPERS.socks5	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	149	branch	if (p.tls === true)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	153	branch	if (p.username)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	154	branch	if (p.password)	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	158	function	MAPPERS.wireguard	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	162	default	local_address	一致	backend/internal/sub/clash.go:340-560	协议 mapper	clash 对照 + sub 测试	行为测试	
+clash.mjs	163	branch	if (p['preshared-key'])	一致	backend/internal/sub/clash.go		clash 对照 + sub 测试	行为测试	
+clash.mjs	170	constant	STRING_FIELDS	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	171	function	normalizeProxy	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	172	constant	out	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	173	branch	for STRING_FIELDS	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	174	branch	if number || boolean	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	176	default	return out	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	179	export	parseClashProxies	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	180	constant	nodes	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	181	constant	skipped	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	182	field	doc	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	183	branch	try YAML.parse	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	184	field	doc	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	186	branch	catch	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	188	default	proxies	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	189	branch	for (const p of proxies)	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	190	branch	if (!p || typeof p !== object)	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	191	field	mapper	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	192	branch	if (!mapper)	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	196	branch	try mapper	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	197	field	type/fields	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	199	default	port	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	200	field	nodes.push	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	201	branch	catch (err)	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	204	default	code	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	209	field	skipped.push	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	
+clash.mjs	212	default	return	一致	backend/internal/sub/clash.go:53-120	YAML/proxies/skipped	clash 对照 + sub 测试	行为测试	

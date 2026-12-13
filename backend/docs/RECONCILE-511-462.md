@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、failover-core 152、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -1866,115 +1866,115 @@
 | 1862 | `cidr.test.mjs:65` | constant | bases — 1-3 bases with short prefixes (v6 8+, v4 4+) |  |  | 未核对 |  |  |  |
 | 1863 | `cidr.test.mjs:66` | constant | holes — 0-4 holes with longer prefixes (v6 40+, v4 16+) |  |  | 未核对 |  |  |  |
 | 1864 | `cidr.test.mjs:67` | test | assert subtract parity — subtractCidrs(bases,holes) equals reference |  |  | 未核对 |  |  |  |
-| 1865 | `clash.mjs:1` | import | YAML — import YAML from 'yaml' |  |  | 未核对 |  |  |  |
-| 1866 | `clash.mjs:2` | import | clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow — from ./node-fields.mjs |  |  | 未核对 |  |  |  |
-| 1867 | `clash.mjs:3` | import | createNode — from ./node-model.mjs |  |  | 未核对 |  |  |  |
-| 1868 | `clash.mjs:6` | function | hopFields — hysteria2 port hopping fields, only when ranges valid |  |  | 未核对 |  |  |  |
-| 1869 | `clash.mjs:7` | constant | server_ports — normalizeHopPorts(ports) |  |  | 未核对 |  |  |  |
-| 1870 | `clash.mjs:8` | branch | if (!server_ports.length) — return {} no hop fields |  |  | 未核对 |  |  |  |
-| 1871 | `clash.mjs:9` | constant | hop_interval — normalizeHopInterval(interval) |  |  | 未核对 |  |  |  |
-| 1872 | `clash.mjs:10` | default | return — {server_ports, hop_interval only when truthy} |  |  | 未核对 |  |  |  |
-| 1873 | `clash.mjs:13` | function | toArray — scalar → [v], null → [], array passthrough |  |  | 未核对 |  |  |  |
-| 1874 | `clash.mjs:15` | constant | SUPPORTED_TRANSPORTS — Set ws/http/grpc/httpupgrade/quic |  |  | 未核对 |  |  |  |
-| 1875 | `clash.mjs:17` | function | buildClashTransport — clash proxy network opts → sing-box transport object |  |  | 未核对 |  |  |  |
-| 1876 | `clash.mjs:18` | field | net — let net = p.network |  |  | 未核对 |  |  |  |
-| 1877 | `clash.mjs:19` | branch | if (!net // net === 'tcp') — return undefined (no transport) |  |  | 未核对 |  |  |  |
-| 1878 | `clash.mjs:20` | branch | if (net === 'h2') — net = 'http' |  |  | 未核对 |  |  |  |
-| 1879 | `clash.mjs:22` | branch | if (!SUPPORTED_TRANSPORTS.has(net)) — throw unsupported transport (kcp/xhttp/splithttp) → skipped |  |  | 未核对 |  |  |  |
-| 1880 | `clash.mjs:23` | constant | transport — {type: net} |  |  | 未核对 |  |  |  |
-| 1881 | `clash.mjs:24` | branch | if (net === 'ws') — map ws-opts path and Host header |  |  | 未核对 |  |  |  |
-| 1882 | `clash.mjs:25` | constant | opts — p['ws-opts'] // {} |  |  | 未核对 |  |  |  |
-| 1883 | `clash.mjs:26` | branch | if (opts.path) — transport.path = opts.path |  |  | 未核对 |  |  |  |
-| 1884 | `clash.mjs:27` | branch | if (opts.headers && opts.headers.Host) — transport.headers = {Host} |  |  | 未核对 |  |  |  |
-| 1885 | `clash.mjs:28` | branch | else if (net === 'grpc') — map grpc-opts grpc-service-name |  |  | 未核对 |  |  |  |
-| 1886 | `clash.mjs:29` | constant | opts — p['grpc-opts'] // {} |  |  | 未核对 |  |  |  |
-| 1887 | `clash.mjs:30` | branch | if (opts['grpc-service-name']) — transport.service_name |  |  | 未核对 |  |  |  |
-| 1888 | `clash.mjs:31` | branch | else if (net === 'http') — map h2-opts/http-opts path and host |  |  | 未核对 |  |  |  |
-| 1889 | `clash.mjs:32` | constant | opts — h2-opts // http-opts // {} |  |  | 未核对 |  |  |  |
-| 1890 | `clash.mjs:33` | field | transport.path — first element when array |  |  | 未核对 |  |  |  |
-| 1891 | `clash.mjs:34` | constant | host — opts.host |  |  | 未核对 |  |  |  |
-| 1892 | `clash.mjs:35` | branch | if (host) — transport.headers Host first element |  |  | 未核对 |  |  |  |
-| 1893 | `clash.mjs:37` | default | return transport — built transport object |  |  | 未核对 |  |  |  |
-| 1894 | `clash.mjs:42` | function | hostHeader — Host header of transport or empty string |  |  | 未核对 |  |  |  |
-| 1895 | `clash.mjs:43` | function | buildClashTls — clash proxy tls fields → sing-box tls object |  |  | 未核对 |  |  |  |
-| 1896 | `clash.mjs:44` | branch | if no tls/sni/servername/reality-opts — return undefined |  |  | 未核对 |  |  |  |
-| 1897 | `clash.mjs:45` | default | tls.enabled — p.tls === true // !!p['reality-opts'] |  |  | 未核对 |  |  |  |
-| 1898 | `clash.mjs:46` | default | sni — p.servername // p.sni // hostHeader(transport) fallback (CF IP nodes) |  |  | 未核对 |  |  |  |
-| 1899 | `clash.mjs:47` | branch | if (sni) — tls.server_name |  |  | 未核对 |  |  |  |
-| 1900 | `clash.mjs:48` | branch | if (p.alpn) — tls.alpn = toArray(p.alpn) |  |  | 未核对 |  |  |  |
-| 1901 | `clash.mjs:49` | branch | if (p['skip-cert-verify'] === true) — tls.insecure = true |  |  | 未核对 |  |  |  |
-| 1902 | `clash.mjs:50` | branch | if (p['client-fingerprint']) — tls.utls enabled + normalizeUtlsFingerprint |  |  | 未核对 |  |  |  |
-| 1903 | `clash.mjs:51` | branch | if (p['reality-opts']) — reality block |  |  | 未核对 |  |  |  |
-| 1904 | `clash.mjs:52` | constant | ro — p['reality-opts'] |  |  | 未核对 |  |  |  |
-| 1905 | `clash.mjs:53` | field | tls.reality — {enabled:true} |  |  | 未核对 |  |  |  |
-| 1906 | `clash.mjs:54` | branch | if (ro['public-key']) — tls.reality.public_key |  |  | 未核对 |  |  |  |
-| 1907 | `clash.mjs:55` | constant | sid — normalizeRealityShortId(ro['short-id']) |  |  | 未核对 |  |  |  |
-| 1908 | `clash.mjs:56` | branch | if (sid !== undefined) — tls.reality.short_id |  |  | 未核对 |  |  |  |
-| 1909 | `clash.mjs:57` | default | tls.utls fallback — reality without fingerprint → chrome |  |  | 未核对 |  |  |  |
-| 1910 | `clash.mjs:59` | branch | if (!tls.enabled) — return undefined |  |  | 未核对 |  |  |  |
-| 1911 | `clash.mjs:60` | default | return tls — built tls object |  |  | 未核对 |  |  |  |
-| 1912 | `clash.mjs:63` | constant | MAPPERS — per clash proxy type mapper table |  |  | 未核对 |  |  |  |
-| 1913 | `clash.mjs:64` | function | MAPPERS.ss — shadowsocks → type shadowsocks, fields method/password |  |  | 未核对 |  |  |  |
-| 1914 | `clash.mjs:65` | field | fields — method = p.cipher, password |  |  | 未核对 |  |  |  |
-| 1915 | `clash.mjs:67` | branch | if (p.plugin) — Object.assign fields from clashSsPlugin(plugin, plugin-opts) |  |  | 未核对 |  |  |  |
-| 1916 | `clash.mjs:68` | default | return — {type:'shadowsocks', fields} |  |  | 未核对 |  |  |  |
-| 1917 | `clash.mjs:70` | function | MAPPERS.vmess — build transport + tls, uuid/alter_id/security |  |  | 未核对 |  |  |  |
-| 1918 | `clash.mjs:71` | constant | transport — buildClashTransport(p) |  |  | 未核对 |  |  |  |
-| 1919 | `clash.mjs:72` | constant | tls — buildClashTls(p, transport) |  |  | 未核对 |  |  |  |
-| 1920 | `clash.mjs:76` | default | fields.security / alter_id — security default 'auto', alter_id parseInt 0 |  |  | 未核对 |  |  |  |
-| 1921 | `clash.mjs:77` | branch | conditional spread transport — include only when transport defined |  |  | 未核对 |  |  |  |
-| 1922 | `clash.mjs:78` | branch | conditional spread tls — include only when tls defined |  |  | 未核对 |  |  |  |
-| 1923 | `clash.mjs:82` | function | MAPPERS.vless — uuid + normalizeVlessFlow + transport + tls |  |  | 未核对 |  |  |  |
-| 1924 | `clash.mjs:88` | branch | conditional flow — flow only when normalizeVlessFlow truthy |  |  | 未核对 |  |  |  |
-| 1925 | `clash.mjs:94` | function | MAPPERS.trojan — password + transport + tls fallback enabled |  |  | 未核对 |  |  |  |
-| 1926 | `clash.mjs:96` | default | sni — p.sni // hostHeader(transport) |  |  | 未核对 |  |  |  |
-| 1927 | `clash.mjs:102` | default | fields.tls — buildClashTls or {enabled:true, server_name} fallback |  |  | 未核对 |  |  |  |
-| 1928 | `clash.mjs:106` | function | MAPPERS.hysteria2 — password + forced tls + obfs + hopFields |  |  | 未核对 |  |  |  |
-| 1929 | `clash.mjs:113` | default | fields.tls — buildClashTls({...p, tls:true}) // {enabled:true} |  |  | 未核对 |  |  |  |
-| 1930 | `clash.mjs:114` | branch | if (p.obfs) — obfs {type, password when obfs-password} |  |  | 未核对 |  |  |  |
-| 1931 | `clash.mjs:116` | field | hop fields — hopFields(p.ports, p['hop-interval']) |  |  | 未核对 |  |  |  |
-| 1932 | `clash.mjs:119` | function | MAPPERS.tuic — uuid/password + congestion_control + forced tls |  |  | 未核对 |  |  |  |
-| 1933 | `clash.mjs:123` | branch | if congestion-controller — congestion_control field |  |  | 未核对 |  |  |  |
-| 1934 | `clash.mjs:124` | default | fields.tls — buildClashTls({...p,tls:true}) // {enabled:true} |  |  | 未核对 |  |  |  |
-| 1935 | `clash.mjs:130` | function | MAPPERS.anytls — password + forced tls fallback |  |  | 未核对 |  |  |  |
-| 1936 | `clash.mjs:134` | default | fields.tls — buildClashTls({...p,tls:true}) // {enabled:true} keeps skip-cert-verify/fingerprint |  |  | 未核对 |  |  |  |
-| 1937 | `clash.mjs:140` | function | MAPPERS.http — http proxy username/password plus tls when tls:true |  |  | 未核对 |  |  |  |
-| 1938 | `clash.mjs:143` | branch | if (p.username) — username as String |  |  | 未核对 |  |  |  |
-| 1939 | `clash.mjs:144` | branch | if (p.password) — password as String |  |  | 未核对 |  |  |  |
-| 1940 | `clash.mjs:145` | branch | if (p.tls === true) — tls {enabled:true, server_name: sni//server} |  |  | 未核对 |  |  |  |
-| 1941 | `clash.mjs:148` | function | MAPPERS.socks5 — socks5 → type socks |  |  | 未核对 |  |  |  |
-| 1942 | `clash.mjs:149` | branch | if (p.tls === true) — throw 'socks5 over tls unsupported' → skipped |  |  | 未核对 |  |  |  |
-| 1943 | `clash.mjs:153` | branch | if (p.username) — username as String |  |  | 未核对 |  |  |  |
-| 1944 | `clash.mjs:154` | branch | if (p.password) — password as String |  |  | 未核对 |  |  |  |
-| 1945 | `clash.mjs:158` | function | MAPPERS.wireguard — wireguard fields private/public key, local_address |  |  | 未核对 |  |  |  |
-| 1946 | `clash.mjs:162` | default | local_address — [p.ip, p.ipv6].filter(Boolean) |  |  | 未核对 |  |  |  |
-| 1947 | `clash.mjs:163` | branch | if (p['preshared-key']) — pre_shared_key field |  |  | 未核对 |  |  |  |
-| 1948 | `clash.mjs:170` | constant | STRING_FIELDS — list of fields kernel requires as string (username/password/uuid/cipher/sni/flow/...) |  |  | 未核对 |  |  |  |
-| 1949 | `clash.mjs:171` | function | normalizeProxy — copy proxy and coerce STRING_FIELDS numbers/booleans to string |  |  | 未核对 |  |  |  |
-| 1950 | `clash.mjs:172` | constant | out — {...p} |  |  | 未核对 |  |  |  |
-| 1951 | `clash.mjs:173` | branch | for STRING_FIELDS — iterate field names |  |  | 未核对 |  |  |  |
-| 1952 | `clash.mjs:174` | branch | if number // boolean — String(out[k]) |  |  | 未核对 |  |  |  |
-| 1953 | `clash.mjs:176` | default | return out — normalized proxy |  |  | 未核对 |  |  |  |
-| 1954 | `clash.mjs:179` | export | parseClashProxies — yamlText → { nodes, skipped } |  |  | 未核对 |  |  |  |
-| 1955 | `clash.mjs:180` | constant | nodes — [] |  |  | 未核对 |  |  |  |
-| 1956 | `clash.mjs:181` | constant | skipped — [] |  |  | 未核对 |  |  |  |
-| 1957 | `clash.mjs:182` | field | doc — let doc (YAML.parse result) |  |  | 未核对 |  |  |  |
-| 1958 | `clash.mjs:183` | branch | try YAML.parse — parse errors swallow |  |  | 未核对 |  |  |  |
-| 1959 | `clash.mjs:184` | field | doc — YAML.parse(yamlText) |  |  | 未核对 |  |  |  |
-| 1960 | `clash.mjs:186` | branch | catch — return empty {nodes, skipped} |  |  | 未核对 |  |  |  |
-| 1961 | `clash.mjs:188` | default | proxies — Array.isArray(doc.proxies) ? doc.proxies : [] |  |  | 未核对 |  |  |  |
-| 1962 | `clash.mjs:189` | branch | for (const p of proxies) — per proxy entry |  |  | 未核对 |  |  |  |
-| 1963 | `clash.mjs:190` | branch | if (!p // typeof p !== object) — continue skip malformed |  |  | 未核对 |  |  |  |
-| 1964 | `clash.mjs:191` | field | mapper — MAPPERS[p.type] |  |  | 未核对 |  |  |  |
-| 1965 | `clash.mjs:192` | branch | if (!mapper) — skipped reason unsupported-type and continue |  |  | 未核对 |  |  |  |
-| 1966 | `clash.mjs:196` | branch | try mapper — map normalized proxy |  |  | 未核对 |  |  |  |
-| 1967 | `clash.mjs:197` | field | type/fields — mapper(normalizeProxy(p)) |  |  | 未核对 |  |  |  |
-| 1968 | `clash.mjs:199` | default | port — p.port ?? first server_ports entry port when only ports given |  |  | 未核对 |  |  |  |
-| 1969 | `clash.mjs:200` | field | nodes.push — createNode({tag:p.name,type,server,server_port:port,fields,source:'clash'}) |  |  | 未核对 |  |  |  |
-| 1970 | `clash.mjs:201` | branch | catch (err) — record skipped entry with reason code |  |  | 未核对 |  |  |  |
-| 1971 | `clash.mjs:204` | default | code — unsupported-plugin if err.code matches, else unsupported-transport on message prefix, else invalid |  |  | 未核对 |  |  |  |
-| 1972 | `clash.mjs:209` | field | skipped.push — {name,type,reason,detail: err.detail//err.message} |  |  | 未核对 |  |  |  |
-| 1973 | `clash.mjs:212` | default | return — {nodes, skipped} |  |  | 未核对 |  |  |  |
+| 1865 | `clash.mjs:1` | import | YAML — import YAML from 'yaml' | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
+| 1866 | `clash.mjs:2` | import | clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow — from ./node-fields.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
+| 1867 | `clash.mjs:3` | import | createNode — from ./node-model.mjs | Go 包导入 | Go 编译期导入 | 一致（Go 移植） | clash 对照 + sub 测试 | 读代码 |  |
+| 1868 | `clash.mjs:6` | function | hopFields — hysteria2 port hopping fields, only when ranges valid | backend/internal/sub/clash.go:1-120 | 端口跳跃字段 | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1869 | `clash.mjs:7` | constant | server_ports — normalizeHopPorts(ports) | backend/internal/sub/clash.go:1-120 | 端口跳跃字段 | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1870 | `clash.mjs:8` | branch | if (!server_ports.length) — return {} no hop fields | backend/internal/sub/clash.go:1-120 | 端口跳跃字段 | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1871 | `clash.mjs:9` | constant | hop_interval — normalizeHopInterval(interval) | backend/internal/sub/clash.go:1-120 | 端口跳跃字段 | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1872 | `clash.mjs:10` | default | return — {server_ports, hop_interval only when truthy} | backend/internal/sub/clash.go:1-120 | 端口跳跃字段 | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1873 | `clash.mjs:13` | function | toArray — scalar → [v], null → [], array passthrough | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1874 | `clash.mjs:15` | constant | SUPPORTED_TRANSPORTS — Set ws/http/grpc/httpupgrade/quic | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1875 | `clash.mjs:17` | function | buildClashTransport — clash proxy network opts → sing-box transport object | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1876 | `clash.mjs:18` | field | net — let net = p.network | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1877 | `clash.mjs:19` | branch | if (!net // net === 'tcp') — return undefined (no transport) | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1878 | `clash.mjs:20` | branch | if (net === 'h2') — net = 'http' | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1879 | `clash.mjs:22` | branch | if (!SUPPORTED_TRANSPORTS.has(net)) — throw unsupported transport (kcp/xhttp/splithttp) → skipped | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1880 | `clash.mjs:23` | constant | transport — {type: net} | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1881 | `clash.mjs:24` | branch | if (net === 'ws') — map ws-opts path and Host header | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1882 | `clash.mjs:25` | constant | opts — p['ws-opts'] // {} | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1883 | `clash.mjs:26` | branch | if (opts.path) — transport.path = opts.path | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1884 | `clash.mjs:27` | branch | if (opts.headers && opts.headers.Host) — transport.headers = {Host} | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1885 | `clash.mjs:28` | branch | else if (net === 'grpc') — map grpc-opts grpc-service-name | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1886 | `clash.mjs:29` | constant | opts — p['grpc-opts'] // {} | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1887 | `clash.mjs:30` | branch | if (opts['grpc-service-name']) — transport.service_name | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1888 | `clash.mjs:31` | branch | else if (net === 'http') — map h2-opts/http-opts path and host | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1889 | `clash.mjs:32` | constant | opts — h2-opts // http-opts // {} | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1890 | `clash.mjs:33` | field | transport.path — first element when array | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1891 | `clash.mjs:34` | constant | host — opts.host | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1892 | `clash.mjs:35` | branch | if (host) — transport.headers Host first element | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1893 | `clash.mjs:37` | default | return transport — built transport object | backend/internal/sub/clash.go:120-260 | Clash transport | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1894 | `clash.mjs:42` | function | hostHeader — Host header of transport or empty string | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1895 | `clash.mjs:43` | function | buildClashTls — clash proxy tls fields → sing-box tls object | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1896 | `clash.mjs:44` | branch | if no tls/sni/servername/reality-opts — return undefined | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1897 | `clash.mjs:45` | default | tls.enabled — p.tls === true // !!p['reality-opts'] | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1898 | `clash.mjs:46` | default | sni — p.servername // p.sni // hostHeader(transport) fallback (CF IP nodes) | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1899 | `clash.mjs:47` | branch | if (sni) — tls.server_name | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1900 | `clash.mjs:48` | branch | if (p.alpn) — tls.alpn = toArray(p.alpn) | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1901 | `clash.mjs:49` | branch | if (p['skip-cert-verify'] === true) — tls.insecure = true | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1902 | `clash.mjs:50` | branch | if (p['client-fingerprint']) — tls.utls enabled + normalizeUtlsFingerprint | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1903 | `clash.mjs:51` | branch | if (p['reality-opts']) — reality block | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1904 | `clash.mjs:52` | constant | ro — p['reality-opts'] | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1905 | `clash.mjs:53` | field | tls.reality — {enabled:true} | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1906 | `clash.mjs:54` | branch | if (ro['public-key']) — tls.reality.public_key | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1907 | `clash.mjs:55` | constant | sid — normalizeRealityShortId(ro['short-id']) | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1908 | `clash.mjs:56` | branch | if (sid !== undefined) — tls.reality.short_id | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1909 | `clash.mjs:57` | default | tls.utls fallback — reality without fingerprint → chrome | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1910 | `clash.mjs:59` | branch | if (!tls.enabled) — return undefined | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1911 | `clash.mjs:60` | default | return tls — built tls object | backend/internal/sub/clash.go:260-340 | Clash TLS/REALITY | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1912 | `clash.mjs:63` | constant | MAPPERS — per clash proxy type mapper table | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1913 | `clash.mjs:64` | function | MAPPERS.ss — shadowsocks → type shadowsocks, fields method/password | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1914 | `clash.mjs:65` | field | fields — method = p.cipher, password | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1915 | `clash.mjs:67` | branch | if (p.plugin) — Object.assign fields from clashSsPlugin(plugin, plugin-opts) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1916 | `clash.mjs:68` | default | return — {type:'shadowsocks', fields} | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1917 | `clash.mjs:70` | function | MAPPERS.vmess — build transport + tls, uuid/alter_id/security | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1918 | `clash.mjs:71` | constant | transport — buildClashTransport(p) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1919 | `clash.mjs:72` | constant | tls — buildClashTls(p, transport) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1920 | `clash.mjs:76` | default | fields.security / alter_id — security default 'auto', alter_id parseInt 0 | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1921 | `clash.mjs:77` | branch | conditional spread transport — include only when transport defined | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1922 | `clash.mjs:78` | branch | conditional spread tls — include only when tls defined | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1923 | `clash.mjs:82` | function | MAPPERS.vless — uuid + normalizeVlessFlow + transport + tls | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1924 | `clash.mjs:88` | branch | conditional flow — flow only when normalizeVlessFlow truthy | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1925 | `clash.mjs:94` | function | MAPPERS.trojan — password + transport + tls fallback enabled | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1926 | `clash.mjs:96` | default | sni — p.sni // hostHeader(transport) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1927 | `clash.mjs:102` | default | fields.tls — buildClashTls or {enabled:true, server_name} fallback | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1928 | `clash.mjs:106` | function | MAPPERS.hysteria2 — password + forced tls + obfs + hopFields | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1929 | `clash.mjs:113` | default | fields.tls — buildClashTls({...p, tls:true}) // {enabled:true} | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1930 | `clash.mjs:114` | branch | if (p.obfs) — obfs {type, password when obfs-password} | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1931 | `clash.mjs:116` | field | hop fields — hopFields(p.ports, p['hop-interval']) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1932 | `clash.mjs:119` | function | MAPPERS.tuic — uuid/password + congestion_control + forced tls | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1933 | `clash.mjs:123` | branch | if congestion-controller — congestion_control field | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1934 | `clash.mjs:124` | default | fields.tls — buildClashTls({...p,tls:true}) // {enabled:true} | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1935 | `clash.mjs:130` | function | MAPPERS.anytls — password + forced tls fallback | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1936 | `clash.mjs:134` | default | fields.tls — buildClashTls({...p,tls:true}) // {enabled:true} keeps skip-cert-verify/fingerprint | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1937 | `clash.mjs:140` | function | MAPPERS.http — http proxy username/password plus tls when tls:true | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1938 | `clash.mjs:143` | branch | if (p.username) — username as String | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1939 | `clash.mjs:144` | branch | if (p.password) — password as String | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1940 | `clash.mjs:145` | branch | if (p.tls === true) — tls {enabled:true, server_name: sni//server} | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1941 | `clash.mjs:148` | function | MAPPERS.socks5 — socks5 → type socks | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1942 | `clash.mjs:149` | branch | if (p.tls === true) — throw 'socks5 over tls unsupported' → skipped | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1943 | `clash.mjs:153` | branch | if (p.username) — username as String | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1944 | `clash.mjs:154` | branch | if (p.password) — password as String | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1945 | `clash.mjs:158` | function | MAPPERS.wireguard — wireguard fields private/public key, local_address | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1946 | `clash.mjs:162` | default | local_address — [p.ip, p.ipv6].filter(Boolean) | backend/internal/sub/clash.go:340-560 | 协议 mapper | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1947 | `clash.mjs:163` | branch | if (p['preshared-key']) — pre_shared_key field | backend/internal/sub/clash.go |  | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1948 | `clash.mjs:170` | constant | STRING_FIELDS — list of fields kernel requires as string (username/password/uuid/cipher/sni/flow/...) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1949 | `clash.mjs:171` | function | normalizeProxy — copy proxy and coerce STRING_FIELDS numbers/booleans to string | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1950 | `clash.mjs:172` | constant | out — {...p} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1951 | `clash.mjs:173` | branch | for STRING_FIELDS — iterate field names | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1952 | `clash.mjs:174` | branch | if number // boolean — String(out[k]) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1953 | `clash.mjs:176` | default | return out — normalized proxy | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1954 | `clash.mjs:179` | export | parseClashProxies — yamlText → { nodes, skipped } | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1955 | `clash.mjs:180` | constant | nodes — [] | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1956 | `clash.mjs:181` | constant | skipped — [] | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1957 | `clash.mjs:182` | field | doc — let doc (YAML.parse result) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1958 | `clash.mjs:183` | branch | try YAML.parse — parse errors swallow | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1959 | `clash.mjs:184` | field | doc — YAML.parse(yamlText) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1960 | `clash.mjs:186` | branch | catch — return empty {nodes, skipped} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1961 | `clash.mjs:188` | default | proxies — Array.isArray(doc.proxies) ? doc.proxies : [] | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1962 | `clash.mjs:189` | branch | for (const p of proxies) — per proxy entry | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1963 | `clash.mjs:190` | branch | if (!p // typeof p !== object) — continue skip malformed | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1964 | `clash.mjs:191` | field | mapper — MAPPERS[p.type] | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1965 | `clash.mjs:192` | branch | if (!mapper) — skipped reason unsupported-type and continue | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1966 | `clash.mjs:196` | branch | try mapper — map normalized proxy | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1967 | `clash.mjs:197` | field | type/fields — mapper(normalizeProxy(p)) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1968 | `clash.mjs:199` | default | port — p.port ?? first server_ports entry port when only ports given | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1969 | `clash.mjs:200` | field | nodes.push — createNode({tag:p.name,type,server,server_port:port,fields,source:'clash'}) | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1970 | `clash.mjs:201` | branch | catch (err) — record skipped entry with reason code | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1971 | `clash.mjs:204` | default | code — unsupported-plugin if err.code matches, else unsupported-transport on message prefix, else invalid | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1972 | `clash.mjs:209` | field | skipped.push — {name,type,reason,detail: err.detail//err.message} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
+| 1973 | `clash.mjs:212` | default | return — {nodes, skipped} | backend/internal/sub/clash.go:53-120 | YAML/proxies/skipped | 一致 | clash 对照 + sub 测试 | 行为测试 |  |
 | 1974 | `clash.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 1975 | `clash.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 1976 | `clash.test.mjs:3` | import | parseClashProxies — from ./clash.mjs |  |  | 未核对 |  |  |  |

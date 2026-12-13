@@ -1863,115 +1863,115 @@ cidr.test.mjs	63	pick	backend/internal/backup/backup.go:198	已定位
 cidr.test.mjs	65	bases		未定位
 cidr.test.mjs	66	holes	backend/internal/mihomo/directip.go:246	已定位
 cidr.test.mjs	67	assert subtract parity		未定位
-clash.mjs	1	YAML		未定位
-clash.mjs	2	clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow		未定位
-clash.mjs	3	createNode		未定位
-clash.mjs	6	hopFields		未定位
-clash.mjs	7	server_ports		未定位
-clash.mjs	8	if (!server_ports.length)		未定位
-clash.mjs	9	hop_interval		未定位
-clash.mjs	10	return		未定位
-clash.mjs	13	toArray		未定位
-clash.mjs	15	SUPPORTED_TRANSPORTS		未定位
-clash.mjs	17	buildClashTransport		未定位
-clash.mjs	18	net		未定位
-clash.mjs	19	if (!net || net === 'tcp')		未定位
-clash.mjs	20	if (net === 'h2')		未定位
-clash.mjs	22	if (!SUPPORTED_TRANSPORTS.has(net))		未定位
-clash.mjs	23	transport		未定位
-clash.mjs	24	if (net === 'ws')		未定位
-clash.mjs	25	opts		未定位
-clash.mjs	26	if (opts.path)		未定位
-clash.mjs	27	if (opts.headers && opts.headers.Host)		未定位
-clash.mjs	28	else if (net === 'grpc')		未定位
-clash.mjs	29	opts		未定位
-clash.mjs	30	if (opts['grpc-service-name'])		未定位
-clash.mjs	31	else if (net === 'http')		未定位
-clash.mjs	32	opts		未定位
-clash.mjs	33	transport.path		未定位
-clash.mjs	34	host	backend/internal/dnsrewrite/server.go:319	已定位
-clash.mjs	35	if (host)		未定位
-clash.mjs	37	return transport		未定位
-clash.mjs	42	hostHeader		未定位
-clash.mjs	43	buildClashTls		未定位
-clash.mjs	44	if no tls/sni/servername/reality-opts		未定位
-clash.mjs	45	tls.enabled		未定位
-clash.mjs	46	sni	backend/internal/sub/links.go:637	已定位
-clash.mjs	47	if (sni)		未定位
-clash.mjs	48	if (p.alpn)		未定位
-clash.mjs	49	if (p['skip-cert-verify'] === true)		未定位
-clash.mjs	50	if (p['client-fingerprint'])		未定位
-clash.mjs	51	if (p['reality-opts'])		未定位
-clash.mjs	52	ro		未定位
-clash.mjs	53	tls.reality		未定位
-clash.mjs	54	if (ro['public-key'])		未定位
-clash.mjs	55	sid		未定位
-clash.mjs	56	if (sid !== undefined)		未定位
-clash.mjs	57	tls.utls fallback		未定位
-clash.mjs	59	if (!tls.enabled)		未定位
-clash.mjs	60	return tls		未定位
-clash.mjs	63	MAPPERS		未定位
-clash.mjs	64	MAPPERS.ss		未定位
-clash.mjs	65	fields	backend/internal/sub/clash.go:195	已定位
-clash.mjs	67	if (p.plugin)		未定位
-clash.mjs	68	return		未定位
-clash.mjs	70	MAPPERS.vmess		未定位
-clash.mjs	71	transport		未定位
-clash.mjs	72	tls		未定位
-clash.mjs	76	fields.security / alter_id	backend/internal/sub/clash.go:195	已定位
-clash.mjs	77	conditional spread transport		未定位
-clash.mjs	78	conditional spread tls		未定位
-clash.mjs	82	MAPPERS.vless		未定位
-clash.mjs	88	conditional flow		未定位
-clash.mjs	94	MAPPERS.trojan		未定位
-clash.mjs	96	sni	backend/internal/sub/links.go:637	已定位
-clash.mjs	102	fields.tls	backend/internal/sub/clash.go:195	已定位
-clash.mjs	106	MAPPERS.hysteria2		未定位
-clash.mjs	113	fields.tls	backend/internal/sub/clash.go:195	已定位
-clash.mjs	114	if (p.obfs)		未定位
-clash.mjs	116	hop fields	backend/internal/sub/links.go:387	已定位
-clash.mjs	119	MAPPERS.tuic		未定位
-clash.mjs	123	if congestion-controller		未定位
-clash.mjs	124	fields.tls	backend/internal/sub/clash.go:195	已定位
-clash.mjs	130	MAPPERS.anytls		未定位
-clash.mjs	134	fields.tls	backend/internal/sub/clash.go:195	已定位
-clash.mjs	140	MAPPERS.http		未定位
-clash.mjs	143	if (p.username)		未定位
-clash.mjs	144	if (p.password)		未定位
-clash.mjs	145	if (p.tls === true)		未定位
-clash.mjs	148	MAPPERS.socks5		未定位
-clash.mjs	149	if (p.tls === true)		未定位
-clash.mjs	153	if (p.username)		未定位
-clash.mjs	154	if (p.password)		未定位
-clash.mjs	158	MAPPERS.wireguard		未定位
-clash.mjs	162	local_address		未定位
-clash.mjs	163	if (p['preshared-key'])		未定位
-clash.mjs	170	STRING_FIELDS		未定位
-clash.mjs	171	normalizeProxy		未定位
-clash.mjs	172	out	backend/cmd/openbox-backend/main.go:597	已定位
-clash.mjs	173	for STRING_FIELDS		未定位
-clash.mjs	174	if number || boolean		未定位
-clash.mjs	176	return out		未定位
-clash.mjs	179	parseClashProxies		未定位
-clash.mjs	180	nodes	backend/internal/backup/backup.go:179	已定位
-clash.mjs	181	skipped	backend/internal/contentfilter/defaults.go:43	已定位
-clash.mjs	182	doc		未定位
-clash.mjs	183	try YAML.parse		未定位
-clash.mjs	184	doc		未定位
-clash.mjs	186	catch		未定位
-clash.mjs	188	proxies	backend/internal/failover/assess.go:52	已定位
-clash.mjs	189	for (const p of proxies)		未定位
-clash.mjs	190	if (!p || typeof p !== object)		未定位
-clash.mjs	191	mapper		未定位
-clash.mjs	192	if (!mapper)		未定位
-clash.mjs	196	try mapper		未定位
-clash.mjs	197	type/fields		未定位
-clash.mjs	199	port	backend/internal/clientapp/regions_check.go:424	已定位
-clash.mjs	200	nodes.push	backend/internal/backup/backup.go:179	已定位
-clash.mjs	201	catch (err)		未定位
-clash.mjs	204	code	backend/internal/clientapp/icons.go:35	已定位
-clash.mjs	209	skipped.push	backend/internal/contentfilter/defaults.go:43	已定位
-clash.mjs	212	return		未定位
+clash.mjs	1	YAML	Go 包导入	一致（Go 移植）
+clash.mjs	2	clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow	Go 包导入	一致（Go 移植）
+clash.mjs	3	createNode	Go 包导入	一致（Go 移植）
+clash.mjs	6	hopFields	backend/internal/sub/clash.go:1-120	一致
+clash.mjs	7	server_ports	backend/internal/sub/clash.go:1-120	一致
+clash.mjs	8	if (!server_ports.length)	backend/internal/sub/clash.go:1-120	一致
+clash.mjs	9	hop_interval	backend/internal/sub/clash.go:1-120	一致
+clash.mjs	10	return	backend/internal/sub/clash.go:1-120	一致
+clash.mjs	13	toArray	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	15	SUPPORTED_TRANSPORTS	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	17	buildClashTransport	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	18	net	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	19	if (!net || net === 'tcp')	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	20	if (net === 'h2')	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	22	if (!SUPPORTED_TRANSPORTS.has(net))	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	23	transport	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	24	if (net === 'ws')	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	25	opts	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	26	if (opts.path)	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	27	if (opts.headers && opts.headers.Host)	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	28	else if (net === 'grpc')	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	29	opts	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	30	if (opts['grpc-service-name'])	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	31	else if (net === 'http')	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	32	opts	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	33	transport.path	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	34	host	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	35	if (host)	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	37	return transport	backend/internal/sub/clash.go:120-260	一致
+clash.mjs	42	hostHeader	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	43	buildClashTls	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	44	if no tls/sni/servername/reality-opts	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	45	tls.enabled	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	46	sni	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	47	if (sni)	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	48	if (p.alpn)	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	49	if (p['skip-cert-verify'] === true)	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	50	if (p['client-fingerprint'])	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	51	if (p['reality-opts'])	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	52	ro	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	53	tls.reality	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	54	if (ro['public-key'])	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	55	sid	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	56	if (sid !== undefined)	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	57	tls.utls fallback	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	59	if (!tls.enabled)	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	60	return tls	backend/internal/sub/clash.go:260-340	一致
+clash.mjs	63	MAPPERS	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	64	MAPPERS.ss	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	65	fields	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	67	if (p.plugin)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	68	return	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	70	MAPPERS.vmess	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	71	transport	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	72	tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	76	fields.security / alter_id	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	77	conditional spread transport	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	78	conditional spread tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	82	MAPPERS.vless	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	88	conditional flow	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	94	MAPPERS.trojan	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	96	sni	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	102	fields.tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	106	MAPPERS.hysteria2	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	113	fields.tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	114	if (p.obfs)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	116	hop fields	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	119	MAPPERS.tuic	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	123	if congestion-controller	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	124	fields.tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	130	MAPPERS.anytls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	134	fields.tls	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	140	MAPPERS.http	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	143	if (p.username)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	144	if (p.password)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	145	if (p.tls === true)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	148	MAPPERS.socks5	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	149	if (p.tls === true)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	153	if (p.username)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	154	if (p.password)	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	158	MAPPERS.wireguard	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	162	local_address	backend/internal/sub/clash.go:340-560	一致
+clash.mjs	163	if (p['preshared-key'])	backend/internal/sub/clash.go	一致
+clash.mjs	170	STRING_FIELDS	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	171	normalizeProxy	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	172	out	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	173	for STRING_FIELDS	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	174	if number || boolean	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	176	return out	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	179	parseClashProxies	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	180	nodes	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	181	skipped	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	182	doc	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	183	try YAML.parse	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	184	doc	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	186	catch	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	188	proxies	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	189	for (const p of proxies)	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	190	if (!p || typeof p !== object)	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	191	mapper	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	192	if (!mapper)	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	196	try mapper	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	197	type/fields	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	199	port	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	200	nodes.push	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	201	catch (err)	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	204	code	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	209	skipped.push	backend/internal/sub/clash.go:53-120	一致
+clash.mjs	212	return	backend/internal/sub/clash.go:53-120	一致
 clash.test.mjs	1	assert		未定位
 clash.test.mjs	2	test		未定位
 clash.test.mjs	3	parseClashProxies		未定位
