@@ -2961,16 +2961,16 @@ config.test.mjs	739	g	core/internal/config/*_test.go；testdata config_golden.js
 config.test.mjs	740	assert gvisor	core/internal/config/*_test.go；testdata config_golden.json	一致
 config.test.mjs	741	assert mtu	core/internal/config/*_test.go；testdata config_golden.json	一致
 config.test.mjs	743	assert unknown stack fallback	core/internal/config/*_test.go；testdata config_golden.json	一致
-countries.mjs	6	COUNTRY_CATALOG		未定位
-countries.mjs	7	HK entry		未定位
-countries.mjs	12	US entry		未定位
-countries.mjs	22	MY/TH/ID entries		未定位
-countries.mjs	28	CN entry		未定位
-countries.mjs	58	NZ entry (last)		未定位
-countries.mjs	65	AMBIGUOUS		未定位
-countries.mjs	69	FALLBACK_REGION_DICT		未定位
-countries.mjs	70	map catalog		未定位
-countries.mjs	71	filter keywords.length > 0		未定位
+countries.mjs	6	COUNTRY_CATALOG	backend/internal/subs/rename.go:37-48	差异（main 服务端无 52 国目录）
+countries.mjs	7	HK entry	rename.go:40	一致（9 国内）
+countries.mjs	12	US entry	rename.go:39	一致（9 国内）
+countries.mjs	22	MY/TH/ID entries	backend/internal/subs/rename.go defaultRegionDict	缺失（main 服务端无 MY/TH/ID）
+countries.mjs	28	CN entry	rename.go:47-48	一致（9 国内）
+countries.mjs	58	NZ entry (last)	rename.go defaultRegionDict	缺失（main 服务端无 NZ）
+countries.mjs	65	AMBIGUOUS	rename.go defaultRegionDict	缺失（main 无歧义词过滤表）
+countries.mjs	69	FALLBACK_REGION_DICT	rename.go:37-48	差异（main 只有 9 国）
+countries.mjs	70	map catalog	rename.go defaultRegionDict	缺失
+countries.mjs	71	filter keywords.length > 0	rename.go defaultRegionDict	缺失
 countries.test.mjs	1	assert		未定位
 countries.test.mjs	2	readFileSync		未定位
 countries.test.mjs	3	test		未定位

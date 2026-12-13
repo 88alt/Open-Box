@@ -1,0 +1,11 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+countries.mjs	6	export	COUNTRY_CATALOG	差异（main 服务端无 52 国目录）	backend/internal/subs/rename.go:37-48	462 服务端有完整 52 国；main 服务端只有 9 国默认词典，完整目录仅前端 countries.ts	代码对照	代码对照	
+countries.mjs	7	constant	HK entry	一致（9 国内）	rename.go:40	HK 词表一致	代码对照	代码对照	
+countries.mjs	12	constant	US entry	一致（9 国内）	rename.go:39	US 词表一致	代码对照	代码对照	
+countries.mjs	22	constant	MY/TH/ID entries	缺失（main 服务端无 MY/TH/ID）	backend/internal/subs/rename.go defaultRegionDict	462 有马来西亚/泰国/印尼；main 服务端没有	代码对照	代码对照	
+countries.mjs	28	constant	CN entry	一致（9 国内）	rename.go:47-48	CN 排最后	代码对照	代码对照	
+countries.mjs	58	constant	NZ entry (last)	缺失（main 服务端无 NZ）	rename.go defaultRegionDict	462 有新西兰；main 服务端没有	代码对照	代码对照	
+countries.mjs	65	constant	AMBIGUOUS	缺失（main 无歧义词过滤表）	rename.go defaultRegionDict	462 有 AMBIGUOUS 集合；main 无对应实现	代码对照	代码对照	
+countries.mjs	69	export	FALLBACK_REGION_DICT	差异（main 只有 9 国）	rename.go:37-48	462 用 52 国过滤后的兜底词典；main 只有 9 国	代码对照	代码对照	
+countries.mjs	70	function	map catalog	缺失	rename.go defaultRegionDict	462 由目录生成；main 手写 9 条	代码对照	代码对照	
+countries.mjs	71	branch	filter keywords.length > 0	缺失	rename.go defaultRegionDict	462 过滤全歧义国家；main 无	代码对照	代码对照	
