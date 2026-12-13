@@ -1,109 +1,109 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
-subscription-share-names.mjs	1	import	YAML	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	2	import	decodeBase64	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	3	import	parseShareLink	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	4	import	parseClashProxies	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	5	import	parseSingboxOutbounds	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	6	import	detectSubscriptionFormat	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	7	import	excludeNodes, renameNodes, subscriptionRenameOptions	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	9	function	nodeKey	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	12	function	renameLink	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	13	branch	line.startsWith('vmess://')	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	14	branch	JSON.parse(decodeBase64(...))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	15	field	config.ps	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	16	branch	返回 vmess:// + base64	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	18	default	通用分享链接改名	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	21	function	renameSingboxReferences	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	22	branch	!value || typeof value !== 'object'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	23	branch	for (const [key, item] of Object.entries(value))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	24	branch	['outbound','detour','default'].includes(key) && typeof item === 'string'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	26	branch	key === 'outbounds' && Array.isArray(item)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	29	default	递归其它字段	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	35	function	renameClashReferences	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	36	branch	for (const group of doc['proxy-groups'] || [])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	37	branch	Array.isArray(group.proxies)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	39	branch	for (const proxy of doc.proxies)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	40	branch	names.has(proxy['dialer-proxy'])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	42	function	renameRule	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	43	branch	typeof rule !== 'string'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	45	branch	index	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	46	branch	index > 0 && names.has(fields[index])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	49	branch	Array.isArray(doc.rules)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	50	branch	for (const [name, rules] of Object.entries(doc['sub-rules'] || {}))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	51	branch	Array.isArray(rules)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	55	export	applySubscriptionShareNames	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	56	constant	entries	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	57	constant	render	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	58	constant	references	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	59	function	add	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	62	branch	detectSubscriptionFormat(content)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	63	branch	format === 'sharelink'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	64	branch	content.split(/\r?\n/)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	65	branch	lines.forEach	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	67	branch	add(parseShareLink(line), setName)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	69	default	render（sharelink）	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	70	branch	format === 'clash'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	71	branch	YAML.parse(content)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	72	branch	for (const proxy of doc.proxies || [])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	73	branch	parseClashProxies(YAML.stringify({proxies:[proxy]})).nodes[0]	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	74	field	proxy.name	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	76	default	render（clash）	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	77	branch	format === 'singbox'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	78	branch	JSON.parse(content)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	79	branch	for (const key of ['outbounds','endpoints'])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	80	branch	for (const outbound of doc[key] || [])	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	81	branch	parseSingboxOutbounds(JSON.stringify({[key]:[outbound]}))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	82	field	outbound.tag	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	85	default	render（singbox）	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	86	default	其它格式	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	90	default	renameOptions	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	91	branch	excludeNodes	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	92	constant	keptIndices	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	93	constant	remaining	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	94	branch	generated	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	95	constant	saved	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	96	branch	for (const node of storedNodes)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	97	branch	node.subscriptionId !== subscription.id	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	99	branch	if (!saved.has(key))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	100	branch	saved.get(key).push(node.tag)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	102	constant	changed	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	103	branch	for (const { node, setName } of entries)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	105	branch	name 解析	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	106	branch	if (name === node.originalTag) continue	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	107	function	setName(name)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	108	branch	if (!references.has(node.originalTag))	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	109	branch	changed = true	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	111	default	返回值	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	116	export	toClashProxy	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	117	default	fields	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	118	branch	type 映射	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	119	field	proxy 基础字段	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	120	constant	copy	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	121	branch	for (const key of copy)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	122	branch	node.type === 'shadowsocks' && fields.method	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	123	branch	node.type === 'vmess'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	124	default	proxy.cipher	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	125	default	proxy.alterId	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	127	branch	node.type === 'wireguard'	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	128	field	proxy['private-key']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	129	field	proxy['public-key']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	130	branch	address	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	131	field	proxy.ip	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	133	branch	if (fields.plugin)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	134	branch	proxy.plugin	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	135	branch	plugin_opts 解析	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	136	branch	Object.keys(opts).length	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	138	branch	if (fields.tls)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	139	default	proxy.tls	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	140	field	proxy.servername	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	141	field	proxy['skip-cert-verify']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	142	field	proxy['client-fingerprint']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	143	field	proxy['reality-opts']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	145	constant	transport	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	146	branch	if (transport)	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	147	branch	proxy.network	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	148	field	proxy['ws-opts']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	149	field	proxy['grpc-opts']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	150	field	proxy['http-opts']	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	152	branch	fields.obfs?.type	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
-subscription-share-names.mjs	153	default	return proxy	缺失（main 分享未套订阅改名）	backend/internal/api/subshares；backend/internal/subs/rename.go	462 分享前按订阅改名/前缀/覆盖/排除重写名称与引用；main 分享只按原链接输出	代码对照	代码对照	
+subscription-share-names.mjs	1	import	YAML	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	2	import	decodeBase64	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	3	import	parseShareLink	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	4	import	parseClashProxies	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	5	import	parseSingboxOutbounds	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	6	import	detectSubscriptionFormat	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	7	import	excludeNodes, renameNodes, subscriptionRenameOptions	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	9	function	nodeKey	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	12	function	renameLink	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	13	branch	line.startsWith('vmess://')	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	14	branch	JSON.parse(decodeBase64(...))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	15	field	config.ps	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	16	branch	返回 vmess:// + base64	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	18	default	通用分享链接改名	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	21	function	renameSingboxReferences	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	22	branch	!value || typeof value !== 'object'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	23	branch	for (const [key, item] of Object.entries(value))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	24	branch	['outbound','detour','default'].includes(key) && typeof item === 'string'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	26	branch	key === 'outbounds' && Array.isArray(item)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	29	default	递归其它字段	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	35	function	renameClashReferences	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	36	branch	for (const group of doc['proxy-groups'] || [])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	37	branch	Array.isArray(group.proxies)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	39	branch	for (const proxy of doc.proxies)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	40	branch	names.has(proxy['dialer-proxy'])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	42	function	renameRule	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	43	branch	typeof rule !== 'string'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	45	branch	index	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	46	branch	index > 0 && names.has(fields[index])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	49	branch	Array.isArray(doc.rules)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	50	branch	for (const [name, rules] of Object.entries(doc['sub-rules'] || {}))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	51	branch	Array.isArray(rules)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	55	export	applySubscriptionShareNames	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	56	constant	entries	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	57	constant	render	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	58	constant	references	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	59	function	add	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	62	branch	detectSubscriptionFormat(content)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	63	branch	format === 'sharelink'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	64	branch	content.split(/\r?\n/)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	65	branch	lines.forEach	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	67	branch	add(parseShareLink(line), setName)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	69	default	render（sharelink）	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	70	branch	format === 'clash'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	71	branch	YAML.parse(content)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	72	branch	for (const proxy of doc.proxies || [])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	73	branch	parseClashProxies(YAML.stringify({proxies:[proxy]})).nodes[0]	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	74	field	proxy.name	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	76	default	render（clash）	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	77	branch	format === 'singbox'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	78	branch	JSON.parse(content)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	79	branch	for (const key of ['outbounds','endpoints'])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	80	branch	for (const outbound of doc[key] || [])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	81	branch	parseSingboxOutbounds(JSON.stringify({[key]:[outbound]}))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	82	field	outbound.tag	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	85	default	render（singbox）	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	86	default	其它格式	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	90	default	renameOptions	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	91	branch	excludeNodes	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	92	constant	keptIndices	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	93	constant	remaining	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	94	branch	generated	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	95	constant	saved	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	96	branch	for (const node of storedNodes)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	97	branch	node.subscriptionId !== subscription.id	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	99	branch	if (!saved.has(key))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	100	branch	saved.get(key).push(node.tag)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	102	constant	changed	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	103	branch	for (const { node, setName } of entries)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	105	branch	name 解析	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	106	branch	if (name === node.originalTag) continue	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	107	function	setName(name)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	108	branch	if (!references.has(node.originalTag))	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	109	branch	changed = true	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	111	default	返回值	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	116	export	toClashProxy	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	117	default	fields	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	118	branch	type 映射	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	119	field	proxy 基础字段	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	120	constant	copy	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	121	branch	for (const key of copy)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	122	branch	node.type === 'shadowsocks' && fields.method	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	123	branch	node.type === 'vmess'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	124	default	proxy.cipher	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	125	default	proxy.alterId	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	127	branch	node.type === 'wireguard'	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	128	field	proxy['private-key']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	129	field	proxy['public-key']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	130	branch	address	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	131	field	proxy.ip	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	133	branch	if (fields.plugin)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	134	branch	proxy.plugin	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	135	branch	plugin_opts 解析	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	136	branch	Object.keys(opts).length	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	138	branch	if (fields.tls)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	139	default	proxy.tls	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	140	field	proxy.servername	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	141	field	proxy['skip-cert-verify']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	142	field	proxy['client-fingerprint']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	143	field	proxy['reality-opts']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	145	constant	transport	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	146	branch	if (transport)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	147	branch	proxy.network	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	148	field	proxy['ws-opts']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	149	field	proxy['grpc-opts']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	150	field	proxy['http-opts']	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	152	branch	fields.obfs?.type	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.mjs	153	default	return proxy	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	

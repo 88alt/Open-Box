@@ -1,51 +1,51 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
-subscription-share-names.test.mjs	1	import	assert	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	2	import	test	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	3	import	YAML	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	4	import	applySubscriptionShareNames	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	5	import	parseSubscription	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	6	import	resolveNodes	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	8	function	link	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	9	function	names	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	11	test	shares use the same automatic names...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	12	constant	content	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	13	constant	sub	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	17	test	resolveNodes	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	18	test	expected	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	20	test	assert.deepEqual(names(output), expected)	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	21	test	assert 具体名称	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	22	test	assert 连接部分不变	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	25	test	unconfigured or disabled renaming preserves originals...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	26	constant	content	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	27	branch	for (const renameOptions of [undefined, null, { enabled: false }])	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	28	test	assert.equal(..., content)	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	30	test	output	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	33	test	assert names(output)	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	36	test	existing nodes use their final panel names...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	37	constant	content	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	39	constant	saved	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	44	test	assert names(...)	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	48	test	other shared entries follow rename rules...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	49	constant	content	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	50	test	applySubscriptionShareNames	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	53	test	assert names(output)	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	56	test	VMess updates the base64 JSON ps...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	57	constant	config	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	58	constant	content	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	59	test	output	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	60	test	assert 解码结果	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	63	test	Clash names and group, dialer and rule references...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	64	constant	proxy	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	65	constant	doc	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	67	test	output	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	68	test	assert output.proxies	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	69	test	assert proxy-groups[0].proxies	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	70	test	assert output.rules	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	73	test	sing-box node tags, selector defaults, detours...	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	74	constant	proxy	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	75	constant	doc	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	77	test	output	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	78	test	assert outbounds[0]	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	79	test	assert outbounds[1]	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	80	test	assert detour	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
-subscription-share-names.test.mjs	81	test	assert route.rules[0].outbound	缺失（main 无分享改名测试）	backend/internal/api/subshares	462 验证分享名与导入名一致、VMess ps/Clash 引用/sing-box tag 同步；main 无对应实现	代码对照	代码对照	
+subscription-share-names.test.mjs	1	import	assert	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	2	import	test	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	3	import	YAML	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	4	import	applySubscriptionShareNames	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	5	import	parseSubscription	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	6	import	resolveNodes	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	8	function	link	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	9	function	names	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	11	test	shares use the same automatic names...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	12	constant	content	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	13	constant	sub	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	17	test	resolveNodes	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	18	test	expected	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	20	test	assert.deepEqual(names(output), expected)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	21	test	assert 具体名称	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	22	test	assert 连接部分不变	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	25	test	unconfigured or disabled renaming preserves originals...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	26	constant	content	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	27	branch	for (const renameOptions of [undefined, null, { enabled: false }])	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	28	test	assert.equal(..., content)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	30	test	output	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	33	test	assert names(output)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	36	test	existing nodes use their final panel names...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	37	constant	content	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	39	constant	saved	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	44	test	assert names(...)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	48	test	other shared entries follow rename rules...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	49	constant	content	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	50	test	applySubscriptionShareNames	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	53	test	assert names(output)	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	56	test	VMess updates the base64 JSON ps...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	57	constant	config	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	58	constant	content	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	59	test	output	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	60	test	assert 解码结果	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	63	test	Clash names and group, dialer and rule references...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	64	constant	proxy	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	65	constant	doc	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	67	test	output	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	68	test	assert output.proxies	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	69	test	assert proxy-groups[0].proxies	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	70	test	assert output.rules	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	73	test	sing-box node tags, selector defaults, detours...	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	74	constant	proxy	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	75	constant	doc	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	77	test	output	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	78	test	assert outbounds[0]	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	79	test	assert outbounds[1]	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	80	test	assert detour	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
+subscription-share-names.test.mjs	81	test	assert route.rules[0].outbound	一致（等价：从已改名节点重建分享）	backend/internal/subshare/public.go；sub.EncodeLink	节点入库时已套改名/前缀/覆盖/排除，分享按最终 tag 重建链接与配置	代码对照	代码对照	
