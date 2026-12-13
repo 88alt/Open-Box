@@ -4747,44 +4747,44 @@ subscription-share-names.test.mjs	78	assert outbounds[0]		未定位
 subscription-share-names.test.mjs	79	assert outbounds[1]		未定位
 subscription-share-names.test.mjs	80	assert detour		未定位
 subscription-share-names.test.mjs	81	assert route.rules[0].outbound		未定位
-subscription-userinfo.mjs	5	FIELDS		未定位
-subscription-userinfo.mjs	7	parseSubscriptionUserinfo		未定位
-subscription-userinfo.mjs	8	text	backend/internal/contentfilter/analyze.go:163	已定位
-subscription-userinfo.mjs	9	if (!text.trim())		未定位
-subscription-userinfo.mjs	10	out	backend/cmd/openbox-backend/main.go:597	已定位
-subscription-userinfo.mjs	11	seen	backend/internal/system/container.go:150	已定位
-subscription-userinfo.mjs	12	for (const part of text.split(';'))		未定位
-subscription-userinfo.mjs	13	const i = part.indexOf('=')		未定位
-subscription-userinfo.mjs	14	if (i <= 0) continue		未定位
-subscription-userinfo.mjs	15	key	backend/internal/clientbuild/build.go:212	已定位
-subscription-userinfo.mjs	16	if (!FIELDS.includes(key)) continue		未定位
-subscription-userinfo.mjs	17	value	backend/internal/contentfilter/rules.go:355	已定位
-subscription-userinfo.mjs	18	if (!Number.isFinite(value) || value < 0) continue		未定位
-subscription-userinfo.mjs	20	value === 0 && (key === 'total' || key === 'expire')	backend/internal/contentfilter/rules.go:355	已定位
-subscription-userinfo.mjs	21	out[key]	backend/cmd/openbox-backend/main.go:597	已定位
-subscription-userinfo.mjs	22	seen = true	backend/internal/system/container.go:150	已定位
-subscription-userinfo.mjs	24	返回值		未定位
-subscription-userinfo.mjs	28	userinfoFromHeaders		未定位
-subscription-userinfo.mjs	29	if (!headers)		未定位
-subscription-userinfo.mjs	30	typeof headers.get === 'function'		未定位
-subscription-userinfo.mjs	31	Object.keys(headers).find(...)		未定位
-subscription-userinfo.mjs	32	普通对象分支返回		未定位
-subscription-userinfo.test.mjs	1	assert		未定位
-subscription-userinfo.test.mjs	2	test		未定位
-subscription-userinfo.test.mjs	3	parseSubscriptionUserinfo, userinfoFromHeaders		未定位
-subscription-userinfo.test.mjs	5	subscription-userinfo:四项都在、缺项、乱值、空头		未定位
-subscription-userinfo.test.mjs	6	四项齐全		未定位
-subscription-userinfo.test.mjs	7	缺项 + 大小写		未定位
-subscription-userinfo.test.mjs	8	乱值		未定位
-subscription-userinfo.test.mjs	9	无已知字段		未定位
-subscription-userinfo.test.mjs	10	全 0		未定位
-subscription-userinfo.test.mjs	11	空字符串		未定位
-subscription-userinfo.test.mjs	12	undefined		未定位
-subscription-userinfo.test.mjs	15	从 Response 的 headers.get 或普通对象里取		未定位
-subscription-userinfo.test.mjs	16	headers.get 分支		未定位
-subscription-userinfo.test.mjs	17	普通对象 + 大小写键		未定位
-subscription-userinfo.test.mjs	18	headers.get 返回 null		未定位
-subscription-userinfo.test.mjs	19	headers 为 null		未定位
+subscription-userinfo.mjs	5	FIELDS	backend/internal/sub/fetch.go:49-55 Usage	一致
+subscription-userinfo.mjs	7	parseSubscriptionUserinfo	fetch.go:151 ParseUserinfo	一致
+subscription-userinfo.mjs	8	text	fetch.go:152 参数为 string	一致
+subscription-userinfo.mjs	9	if (!text.trim())	fetch.go:152-154	一致
+subscription-userinfo.mjs	10	out	fetch.go:155 &Usage{}	一致
+subscription-userinfo.mjs	11	seen	fetch.go:156 found	一致
+subscription-userinfo.mjs	12	for (const part of text.split(';'))	fetch.go:157	一致
+subscription-userinfo.mjs	13	const i = part.indexOf('=')	fetch.go:158-161	一致
+subscription-userinfo.mjs	14	if (i <= 0) continue	fetch.go:158-161	一致
+subscription-userinfo.mjs	15	key	fetch.go:171	一致
+subscription-userinfo.mjs	16	if (!FIELDS.includes(key)) continue	fetch.go:171-183 switch	一致
+subscription-userinfo.mjs	17	value	fetch.go:162	一致
+subscription-userinfo.mjs	18	if (!Number.isFinite(value) || value < 0) continue	fetch.go:163	一致
+subscription-userinfo.mjs	20	value === 0 && (key === 'total' || key === 'expire')	fetch.go:177-180	差异（main 只跳过 expire=0）
+subscription-userinfo.mjs	21	out[key]	fetch.go:165	一致
+subscription-userinfo.mjs	22	seen = true	fetch.go:182	一致
+subscription-userinfo.mjs	24	返回值	fetch.go:184-189	一致
+subscription-userinfo.mjs	28	userinfoFromHeaders	fetch.go:100	一致（等价 Header.Get）
+subscription-userinfo.mjs	29	if (!headers)	fetch.go:100	一致
+subscription-userinfo.mjs	30	typeof headers.get === 'function'	fetch.go:100	一致
+subscription-userinfo.mjs	31	Object.keys(headers).find(...)	fetch.go:100	一致（HTTP 头天然不区分大小写）
+subscription-userinfo.mjs	32	普通对象分支返回	fetch.go:100	一致
+subscription-userinfo.test.mjs	1	assert	backend/internal/sub/sub_test.go	一致（Go 测试路径）
+subscription-userinfo.test.mjs	2	test	sub_test.go	一致（Go 测试路径）
+subscription-userinfo.test.mjs	3	parseSubscriptionUserinfo, userinfoFromHeaders	fetch.go ParseUserinfo	一致
+subscription-userinfo.test.mjs	5	subscription-userinfo:四项都在、缺项、乱值、空头	sub_test.go TestParseUserinfo	一致
+subscription-userinfo.test.mjs	6	四项齐全	TestParseUserinfo	一致
+subscription-userinfo.test.mjs	7	缺项 + 大小写	fetch.go ToLower；TestParseUserinfo	一致
+subscription-userinfo.test.mjs	8	乱值	TestParseUserinfo	一致
+subscription-userinfo.test.mjs	9	无已知字段	TestParseUserinfo	一致
+subscription-userinfo.test.mjs	10	全 0	fetch.go:177-180	差异（main 保留 total=0）
+subscription-userinfo.test.mjs	11	空字符串	TestParseUserinfo	一致
+subscription-userinfo.test.mjs	12	undefined	ParseUserinfo("")	一致（Go 零值）
+subscription-userinfo.test.mjs	15	从 Response 的 headers.get 或普通对象里取	fetch.go:100	一致（等价 Header.Get）
+subscription-userinfo.test.mjs	16	headers.get 分支	fetch.go:100	一致
+subscription-userinfo.test.mjs	17	普通对象 + 大小写键	fetch.go:100	一致（HTTP 头大小写不敏感）
+subscription-userinfo.test.mjs	18	headers.get 返回 null	fetch.go:100	一致
+subscription-userinfo.test.mjs	19	headers 为 null	fetch.go:100	一致
 subscription.mjs	1	decodeBase64, isProbablyBase64	backend/internal/sub/parse.go:64	已定位
 subscription.mjs	2	parseShareLinkDetailed		未定位
 subscription.mjs	3	parseClashProxies		未定位

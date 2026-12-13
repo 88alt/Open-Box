@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、node-model 26、rename-test 50、server-info 27、server-info-test 6、servers 31、servers-test 6、sharelink 146、sharelink-test 30、share-regions 116、share-regions-test 16、singbox-in 19、singbox-in-test 18、subscription-schedule 24、dictionaries 12、subscription-userinfo 22、subscription-userinfo-test 16、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4750,44 +4750,44 @@
 | 4746 | `subscription-share-names.test.mjs:79` | test | assert outbounds[1] — selector 的 outbounds 与 default 改为 '香港-01' |  |  | 未核对 |  |  |  |
 | 4747 | `subscription-share-names.test.mjs:80` | test | assert detour — direct 的 detour 改为 '香港-01' |  |  | 未核对 |  |  |  |
 | 4748 | `subscription-share-names.test.mjs:81` | test | assert route.rules[0].outbound — route 规则 outbound 改为 '香港-01' |  |  | 未核对 |  |  |  |
-| 4749 | `subscription-userinfo.mjs:5` | constant | FIELDS — ['upload','download','total','expire'] 允许解析的四个字段 |  |  | 未核对 |  |  |  |
-| 4750 | `subscription-userinfo.mjs:7` | export | parseSubscriptionUserinfo — export const (header)：解析 subscription-userinfo 头，只解析不猜，缺的字段为 null |  |  | 未核对 |  |  |  |
-| 4751 | `subscription-userinfo.mjs:8` | default | text — 非字符串 header 当 '' 处理 |  |  | 未核对 |  |  |  |
-| 4752 | `subscription-userinfo.mjs:9` | branch | if (!text.trim()) — 空/纯空白 → 返回 null |  |  | 未核对 |  |  |  |
-| 4753 | `subscription-userinfo.mjs:10` | default | out — 初始 { upload: null, download: null, total: null, expire: null } |  |  | 未核对 |  |  |  |
-| 4754 | `subscription-userinfo.mjs:11` | constant | seen — 标记是否解析到至少一个合法字段，初始 false |  |  | 未核对 |  |  |  |
-| 4755 | `subscription-userinfo.mjs:12` | branch | for (const part of text.split(';')) — 按 ; 分段遍历 |  |  | 未核对 |  |  |  |
-| 4756 | `subscription-userinfo.mjs:13` | branch | const i = part.indexOf('=') — 定位键值分隔符 |  |  | 未核对 |  |  |  |
-| 4757 | `subscription-userinfo.mjs:14` | branch | if (i <= 0) continue — 无键或空键跳过 |  |  | 未核对 |  |  |  |
-| 4758 | `subscription-userinfo.mjs:15` | branch | key — 键 trim 后转小写 |  |  | 未核对 |  |  |  |
-| 4759 | `subscription-userinfo.mjs:16` | branch | if (!FIELDS.includes(key)) continue — 非四个已知字段跳过 |  |  | 未核对 |  |  |  |
-| 4760 | `subscription-userinfo.mjs:17` | branch | value — Number(值 trim) |  |  | 未核对 |  |  |  |
-| 4761 | `subscription-userinfo.mjs:18` | branch | if (!Number.isFinite(value) // value < 0) continue — 非有限数或负数跳过 |  |  | 未核对 |  |  |  |
-| 4762 | `subscription-userinfo.mjs:20` | branch | value === 0 && (key === 'total' // key === 'expire') — total=0 / expire=0 视为没给，跳过 |  |  | 未核对 |  |  |  |
-| 4763 | `subscription-userinfo.mjs:21` | field | out[key] — 取整后写入对应字段（Math.floor） |  |  | 未核对 |  |  |  |
-| 4764 | `subscription-userinfo.mjs:22` | branch | seen = true — 标记已有合法字段 |  |  | 未核对 |  |  |  |
-| 4765 | `subscription-userinfo.mjs:24` | default | 返回值 — seen 为真返回 out，否则 null |  |  | 未核对 |  |  |  |
-| 4766 | `subscription-userinfo.mjs:28` | export | userinfoFromHeaders — export const (headers)：从 fetch Response 的 headers.get 或普通对象取 subscription-userinfo |  |  | 未核对 |  |  |  |
-| 4767 | `subscription-userinfo.mjs:29` | branch | if (!headers) — 无 headers → null |  |  | 未核对 |  |  |  |
-| 4768 | `subscription-userinfo.mjs:30` | branch | typeof headers.get === 'function' — Headers 对象：headers.get('subscription-userinfo') 后解析 |  |  | 未核对 |  |  |  |
-| 4769 | `subscription-userinfo.mjs:31` | branch | Object.keys(headers).find(...) — 普通对象：不区分大小写查找键（缺省不中则 null） |  |  | 未核对 |  |  |  |
-| 4770 | `subscription-userinfo.mjs:32` | default | 普通对象分支返回 — 命中键则 parseSubscriptionUserinfo(headers[key])，否则 null |  |  | 未核对 |  |  |  |
-| 4771 | `subscription-userinfo.test.mjs:1` | import | assert — import assert from 'node:assert/strict' |  |  | 未核对 |  |  |  |
-| 4772 | `subscription-userinfo.test.mjs:2` | import | test — import test from 'node:test' |  |  | 未核对 |  |  |  |
-| 4773 | `subscription-userinfo.test.mjs:3` | import | parseSubscriptionUserinfo, userinfoFromHeaders — import from './subscription-userinfo.mjs' |  |  | 未核对 |  |  |  |
-| 4774 | `subscription-userinfo.test.mjs:5` | test | subscription-userinfo:四项都在、缺项、乱值、空头 — test 用例：完整头、缺项、非法值、空头 |  |  | 未核对 |  |  |  |
-| 4775 | `subscription-userinfo.test.mjs:6` | test | 四项齐全 — 断言 upload=123/download=456/total=107374182400/expire=1735660800 |  |  | 未核对 |  |  |  |
-| 4776 | `subscription-userinfo.test.mjs:7` | test | 缺项 + 大小写 — 'Upload=1;download=2' → total/expire 为 null |  |  | 未核对 |  |  |  |
-| 4777 | `subscription-userinfo.test.mjs:8` | test | 乱值 — upload=abc 与 total=-5 → null；expire=1.9e9 → 1900000000（取整） |  |  | 未核对 |  |  |  |
-| 4778 | `subscription-userinfo.test.mjs:9` | test | 无已知字段 — 'foo=1' → null |  |  | 未核对 |  |  |  |
-| 4779 | `subscription-userinfo.test.mjs:10` | test | 全 0 — upload/download 保留 0，total/expire=0 视为没给 → null（避免显示 1970-01-01） |  |  | 未核对 |  |  |  |
-| 4780 | `subscription-userinfo.test.mjs:11` | test | 空字符串 — '' → null |  |  | 未核对 |  |  |  |
-| 4781 | `subscription-userinfo.test.mjs:12` | test | undefined — parseSubscriptionUserinfo(undefined) → null |  |  | 未核对 |  |  |  |
-| 4782 | `subscription-userinfo.test.mjs:15` | test | 从 Response 的 headers.get 或普通对象里取 — test 用例：userinfoFromHeaders 两条分支 |  |  | 未核对 |  |  |  |
-| 4783 | `subscription-userinfo.test.mjs:16` | test | headers.get 分支 — 模拟 Headers.get → { upload:1, download:2, total:3, expire:null } |  |  | 未核对 |  |  |  |
-| 4784 | `subscription-userinfo.test.mjs:17` | test | 普通对象 + 大小写键 — {'Subscription-Userinfo':'download=9'} → download 9，其余 null |  |  | 未核对 |  |  |  |
-| 4785 | `subscription-userinfo.test.mjs:18` | test | headers.get 返回 null — userinfoFromHeaders(...) → null |  |  | 未核对 |  |  |  |
-| 4786 | `subscription-userinfo.test.mjs:19` | test | headers 为 null — userinfoFromHeaders(null) → null |  |  | 未核对 |  |  |  |
+| 4749 | `subscription-userinfo.mjs:5` | constant | FIELDS — ['upload','download','total','expire'] 允许解析的四个字段 | backend/internal/sub/fetch.go:49-55 Usage | 四个字段同名 | 一致 | ParseUserinfo 测试 | 行为测试 |  |
+| 4750 | `subscription-userinfo.mjs:7` | export | parseSubscriptionUserinfo — export const (header)：解析 subscription-userinfo 头，只解析不猜，缺的字段为 null | fetch.go:151 ParseUserinfo | 只解析四项，缺项 nil | 一致 | 测试通过 | 行为测试 |  |
+| 4751 | `subscription-userinfo.mjs:8` | default | text — 非字符串 header 当 '' 处理 | fetch.go:152 参数为 string | Go 侧只接字符串，空串走下一判断 | 一致 | 测试通过 | 行为测试 |  |
+| 4752 | `subscription-userinfo.mjs:9` | branch | if (!text.trim()) — 空/纯空白 → 返回 null | fetch.go:152-154 | TrimSpace 为空返回 nil | 一致 | 测试通过 | 行为测试 |  |
+| 4753 | `subscription-userinfo.mjs:10` | default | out — 初始 { upload: null, download: null, total: null, expire: null } | fetch.go:155 &Usage{} | 指针字段缺省 nil | 一致 | 测试通过 | 行为测试 |  |
+| 4754 | `subscription-userinfo.mjs:11` | constant | seen — 标记是否解析到至少一个合法字段，初始 false | fetch.go:156 found | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4755 | `subscription-userinfo.mjs:12` | branch | for (const part of text.split(';')) — 按 ; 分段遍历 | fetch.go:157 | Split(h,";") | 一致 | 测试通过 | 行为测试 |  |
+| 4756 | `subscription-userinfo.mjs:13` | branch | const i = part.indexOf('=') — 定位键值分隔符 | fetch.go:158-161 | SplitN 两段，无 = 跳过 | 一致 | 测试通过 | 行为测试 |  |
+| 4757 | `subscription-userinfo.mjs:14` | branch | if (i <= 0) continue — 无键或空键跳过 | fetch.go:158-161 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4758 | `subscription-userinfo.mjs:15` | branch | key — 键 trim 后转小写 | fetch.go:171 | ToLower(TrimSpace) | 一致 | 测试通过 | 行为测试 |  |
+| 4759 | `subscription-userinfo.mjs:16` | branch | if (!FIELDS.includes(key)) continue — 非四个已知字段跳过 | fetch.go:171-183 switch | default continue | 一致 | 测试通过 | 行为测试 |  |
+| 4760 | `subscription-userinfo.mjs:17` | branch | value — Number(值 trim) | fetch.go:162 | ParseFloat(TrimSpace)，兼容小数/科学计数 | 一致 | 测试通过 | 行为测试 |  |
+| 4761 | `subscription-userinfo.mjs:18` | branch | if (!Number.isFinite(value) // value < 0) continue — 非有限数或负数跳过 | fetch.go:163 | err 或 n<0 跳过 | 一致 | 测试通过 | 行为测试 |  |
+| 4762 | `subscription-userinfo.mjs:20` | branch | value === 0 && (key === 'total' // key === 'expire') — total=0 / expire=0 视为没给，跳过 | fetch.go:177-180 | total=0 在 462 被丢弃，main 保留为 0 | 差异（main 只跳过 expire=0） | 代码对照 | 代码对照 |  |
+| 4763 | `subscription-userinfo.mjs:21` | field | out[key] — 取整后写入对应字段（Math.floor） | fetch.go:165 | int64 截断，正数与 floor 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4764 | `subscription-userinfo.mjs:22` | branch | seen = true — 标记已有合法字段 | fetch.go:182 | found=true | 一致 | 测试通过 | 行为测试 |  |
+| 4765 | `subscription-userinfo.mjs:24` | default | 返回值 — seen 为真返回 out，否则 null | fetch.go:184-189 | 同 | 一致 | 测试通过 | 行为测试 |  |
+| 4766 | `subscription-userinfo.mjs:28` | export | userinfoFromHeaders — export const (headers)：从 fetch Response 的 headers.get 或普通对象取 subscription-userinfo | fetch.go:100 | fetch 后用 resp.Header.Get，大小写不敏感 | 一致（等价 Header.Get） | TestFetch | 行为测试 |  |
+| 4767 | `subscription-userinfo.mjs:29` | branch | if (!headers) — 无 headers → null | fetch.go:100 | Header.Get 空串 → ParseUserinfo nil | 一致 | 测试通过 | 行为测试 |  |
+| 4768 | `subscription-userinfo.mjs:30` | branch | typeof headers.get === 'function' — Headers 对象：headers.get('subscription-userinfo') 后解析 | fetch.go:100 | Go http.Header.Get | 一致 | TestFetch | 行为测试 |  |
+| 4769 | `subscription-userinfo.mjs:31` | branch | Object.keys(headers).find(...) — 普通对象：不区分大小写查找键（缺省不中则 null） | fetch.go:100 | Go 侧不接收普通对象；HTTP 头查询已大小写不敏感 | 一致（HTTP 头天然不区分大小写） | 代码对照 | 代码对照 |  |
+| 4770 | `subscription-userinfo.mjs:32` | default | 普通对象分支返回 — 命中键则 parseSubscriptionUserinfo(headers[key])，否则 null | fetch.go:100 | 同上，按 header 值解析 | 一致 | 代码对照 | 代码对照 |  |
+| 4771 | `subscription-userinfo.test.mjs:1` | import | assert — import assert from 'node:assert/strict' | backend/internal/sub/sub_test.go | Go testing 断言 | 一致（Go 测试路径） | 测试通过 | 行为测试 |  |
+| 4772 | `subscription-userinfo.test.mjs:2` | import | test — import test from 'node:test' | sub_test.go | Go Test* | 一致（Go 测试路径） | 测试通过 | 行为测试 |  |
+| 4773 | `subscription-userinfo.test.mjs:3` | import | parseSubscriptionUserinfo, userinfoFromHeaders — import from './subscription-userinfo.mjs' | fetch.go ParseUserinfo | 同一入口 | 一致 | 测试通过 | 行为测试 |  |
+| 4774 | `subscription-userinfo.test.mjs:5` | test | subscription-userinfo:四项都在、缺项、乱值、空头 — test 用例：完整头、缺项、非法值、空头 | sub_test.go TestParseUserinfo | 覆盖完整/缺项/乱值/空 | 一致 | 测试通过 | 行为测试 |  |
+| 4775 | `subscription-userinfo.test.mjs:6` | test | 四项齐全 — 断言 upload=123/download=456/total=107374182400/expire=1735660800 | TestParseUserinfo | upload/download/total/expire 数值 | 一致 | 测试通过 | 行为测试 |  |
+| 4776 | `subscription-userinfo.test.mjs:7` | test | 缺项 + 大小写 — 'Upload=1;download=2' → total/expire 为 null | fetch.go ToLower；TestParseUserinfo | 键大小写不敏感 | 一致 | 测试通过 | 行为测试 |  |
+| 4777 | `subscription-userinfo.test.mjs:8` | test | 乱值 — upload=abc 与 total=-5 → null；expire=1.9e9 → 1900000000（取整） | TestParseUserinfo | abc/-5 跳过；1e3 取整 | 一致 | 测试通过 | 行为测试 |  |
+| 4778 | `subscription-userinfo.test.mjs:9` | test | 无已知字段 — 'foo=1' → null | TestParseUserinfo | garbage 返回 nil | 一致 | 测试通过 | 行为测试 |  |
+| 4779 | `subscription-userinfo.test.mjs:10` | test | 全 0 — upload/download 保留 0，total/expire=0 视为没给 → null（避免显示 1970-01-01） | fetch.go:177-180 | total=0 main 为 0，expire=0 仍 nil | 差异（main 保留 total=0） | 代码对照 | 代码对照 |  |
+| 4780 | `subscription-userinfo.test.mjs:11` | test | 空字符串 — '' → null | TestParseUserinfo | "" 返回 nil | 一致 | 测试通过 | 行为测试 |  |
+| 4781 | `subscription-userinfo.test.mjs:12` | test | undefined — parseSubscriptionUserinfo(undefined) → null | ParseUserinfo("") | 空串返回 nil | 一致（Go 零值） | 测试通过 | 行为测试 |  |
+| 4782 | `subscription-userinfo.test.mjs:15` | test | 从 Response 的 headers.get 或普通对象里取 — test 用例：userinfoFromHeaders 两条分支 | fetch.go:100 | Go 只走 http.Header | 一致（等价 Header.Get） | TestFetch | 行为测试 |  |
+| 4783 | `subscription-userinfo.test.mjs:16` | test | headers.get 分支 — 模拟 Headers.get → { upload:1, download:2, total:3, expire:null } | fetch.go:100 | Header.Get | 一致 | TestFetch | 行为测试 |  |
+| 4784 | `subscription-userinfo.test.mjs:17` | test | 普通对象 + 大小写键 — {'Subscription-Userinfo':'download=9'} → download 9，其余 null | fetch.go:100 | Go http.Header 查询不区分大小写 | 一致（HTTP 头大小写不敏感） | 代码对照 | 代码对照 |  |
+| 4785 | `subscription-userinfo.test.mjs:18` | test | headers.get 返回 null — userinfoFromHeaders(...) → null | fetch.go:100 | 空值 → nil | 一致 | 测试通过 | 行为测试 |  |
+| 4786 | `subscription-userinfo.test.mjs:19` | test | headers 为 null — userinfoFromHeaders(null) → null | fetch.go:100 | 空头 → nil | 一致 | 测试通过 | 行为测试 |  |
 | 4787 | `subscription.mjs:1` | import | decodeBase64, isProbablyBase64 — import from './codec.mjs' |  |  | 未核对 |  |  |  |
 | 4788 | `subscription.mjs:2` | import | parseShareLinkDetailed — import { parseShareLinkDetailed } from './sharelink.mjs' |  |  | 未核对 |  |  |  |
 | 4789 | `subscription.mjs:3` | import | parseClashProxies — import { parseClashProxies } from './clash.mjs' |  |  | 未核对 |  |  |  |

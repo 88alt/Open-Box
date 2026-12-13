@@ -1,0 +1,17 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+subscription-userinfo.test.mjs	1	import	assert	一致（Go 测试路径）	backend/internal/sub/sub_test.go	Go testing 断言	测试通过	行为测试	
+subscription-userinfo.test.mjs	2	import	test	一致（Go 测试路径）	sub_test.go	Go Test*	测试通过	行为测试	
+subscription-userinfo.test.mjs	3	import	parseSubscriptionUserinfo,userinfoFromHeaders	一致	fetch.go ParseUserinfo	同一入口	测试通过	行为测试	
+subscription-userinfo.test.mjs	5	test	完整头、缺项、乱值、空头	一致	sub_test.go TestParseUserinfo	覆盖完整/缺项/乱值/空	测试通过	行为测试	
+subscription-userinfo.test.mjs	6	assert	四项齐全	一致	TestParseUserinfo	upload/download/total/expire 数值	测试通过	行为测试	
+subscription-userinfo.test.mjs	7	assert	缺项 + 大小写	一致	fetch.go ToLower；TestParseUserinfo	键大小写不敏感	测试通过	行为测试	
+subscription-userinfo.test.mjs	8	assert	乱值与科学计数	一致	TestParseUserinfo	abc/-5 跳过；1e3 取整	测试通过	行为测试	
+subscription-userinfo.test.mjs	9	assert	无已知字段 → null	一致	TestParseUserinfo	garbage 返回 nil	测试通过	行为测试	
+subscription-userinfo.test.mjs	10	assert	全 0：total/expire 视为没给	差异（main 保留 total=0）	fetch.go:177-180	total=0 main 为 0，expire=0 仍 nil	代码对照	代码对照	
+subscription-userinfo.test.mjs	11	assert	空字符串 → null	一致	TestParseUserinfo	"" 返回 nil	测试通过	行为测试	
+subscription-userinfo.test.mjs	12	assert	undefined → null	一致（Go 零值）	ParseUserinfo("")	空串返回 nil	测试通过	行为测试	
+subscription-userinfo.test.mjs	15	test	userinfoFromHeaders 两分支	一致（等价 Header.Get）	fetch.go:100	Go 只走 http.Header	TestFetch	行为测试	
+subscription-userinfo.test.mjs	16	assert	Headers.get 分支	一致	fetch.go:100	Header.Get	TestFetch	行为测试	
+subscription-userinfo.test.mjs	17	assert	普通对象大小写键	一致（HTTP 头大小写不敏感）	fetch.go:100	Go http.Header 查询不区分大小写	代码对照	代码对照	
+subscription-userinfo.test.mjs	18	assert	headers.get 返回 null	一致	fetch.go:100	空值 → nil	测试通过	行为测试	
+subscription-userinfo.test.mjs	19	assert	headers 为 null	一致	fetch.go:100	空头 → nil	测试通过	行为测试	
