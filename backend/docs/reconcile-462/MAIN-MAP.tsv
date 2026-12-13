@@ -3715,17 +3715,17 @@ name-guard.mjs	72	refreshNameError	backend/internal/api/groups；subs	缺失（m
 name-guard.mjs	76	saveNameError	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
 name-guard.mjs	77	findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind)))	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
 name-guard.mjs	78	conflict ? `...不能保存。请换一个名字` : null	backend/internal/api/groups；subs	缺失（main 无统一出站名占用检查）
-name-guard.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-name-guard.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
-name-guard.test.mjs	3	describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError		未定位
-name-guard.test.mjs	5	groups	backend/cmd/openbox-backend/main.go:1048	已定位
-name-guard.test.mjs	6	routing		未定位
-name-guard.test.mjs	7	subscriptions	backend/internal/diagnostics/upstream.go:86	已定位
-name-guard.test.mjs	8	chainProxies		未定位
-name-guard.test.mjs	10	谁在用这个名字		未定位
-name-guard.test.mjs	23	撞名:节点和节点之间不算,别的组合都算		未定位
-name-guard.test.mjs	34	刷新订阅能不能存		未定位
-name-guard.test.mjs	46	新建 / 改订阅的说法;保存前按这次存的那一类查		未定位
+name-guard.test.mjs	1	node:assert/strict	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	2	node:test	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	3	describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	5	groups	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	6	routing	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	7	subscriptions	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	8	chainProxies	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	10	谁在用这个名字	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	23	撞名:节点和节点之间不算,别的组合都算	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	34	刷新订阅能不能存	backend/internal/api/groups；subs	缺失（main 无对应测试）
+name-guard.test.mjs	46	新建 / 改订阅的说法;保存前按这次存的那一类查	backend/internal/api/groups；subs	缺失（main 无对应测试）
 node-dns.test.mjs	1	node:assert/strict	core/internal/config/nodedns.go；nodedns 向量测试	一致
 node-dns.test.mjs	2	node:test	core/internal/config/nodedns.go；nodedns 向量测试	一致
 node-dns.test.mjs	3	nodeDnsServers, normalizeNodeDns, planNodeDns, validateNodeDns, withNodeResolver	core/internal/config/nodedns.go；nodedns 向量测试	一致

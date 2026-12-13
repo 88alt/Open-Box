@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,452 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 3,978/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 7,463 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 3,989/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -64,7 +64,7 @@
 - [x] 462-051 `mrs.mjs`：286/286 行，60 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-052 `mrs.test.mjs`：53/53 行，11 条登记，11/11 已对账；解码改由 mihomo 命令完成，错误文案两条差异已登记。证据：`compare/mrs.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-053 `name-guard.mjs`：79/79 行，33 条登记，33/33 已对账；main 无统一出站名占用检查，差异已登记。证据：`compare/name-guard.mjs.tsv`；提交 7b01f09e。
-- [x] 462-054 `name-guard.test.mjs`：58/58 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-054 `name-guard.test.mjs`：58/58 行，11 条登记，11/11 已对账；main 无统一出站名检查测试。证据：`compare/name-guard.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-055 `node-dns.test.mjs`：44/44 行，6 条登记，6/6 已对账。证据：`compare/node-dns.test.mjs.tsv` + nodedns 测试；提交 7b01f09e。
 - [x] 462-056 `node-fields.mjs`：99/99 行，35 条登记，35/35 已对账。证据：`compare/node-fields.mjs.tsv` + fields 测试；提交 7b01f09e。
 - [x] 462-057 `node-fields.test.mjs`：54/54 行，8 条登记，8/8 已对账。证据：`compare/node-fields.test.mjs.tsv` + fields 测试；提交 7b01f09e。
