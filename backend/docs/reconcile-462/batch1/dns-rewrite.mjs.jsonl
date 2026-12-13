@@ -1,0 +1,94 @@
+{"file": "dns-rewrite.mjs", "line": 19, "kind": "import", "symbol": "net", "detail": "从 node:net 导入 net(IP 校验)", "excerpt": "import net from 'node:net'"}
+{"file": "dns-rewrite.mjs", "line": 20, "kind": "import", "symbol": "dnsmasqSafeDomain", "detail": "从 ./dns-names.mjs 导入 dnsmasq 域名规范化", "excerpt": "import { dnsmasqSafeDomain } from './dns-names.mjs'"}
+{"file": "dns-rewrite.mjs", "line": 22, "kind": "export", "symbol": "DNS_REWRITE_TAG", "detail": "导出 'dns-rewrite':重写解析器 tag", "excerpt": "export const DNS_REWRITE_TAG = 'dns-rewrite'"}
+{"file": "dns-rewrite.mjs", "line": 23, "kind": "export", "symbol": "DNS_REWRITE_PORT", "detail": "导出 7854:面板进程重写服务端口", "excerpt": "export const DNS_REWRITE_PORT = 7854"}
+{"file": "dns-rewrite.mjs", "line": 24, "kind": "export", "symbol": "DNS_REWRITE_MAX_RULES", "detail": "导出 200:最多重写规则条数", "excerpt": "export const DNS_REWRITE_MAX_RULES = 200"}
+{"file": "dns-rewrite.mjs", "line": 25, "kind": "export", "symbol": "DNS_REWRITE_MAX_ADDRESSES", "detail": "导出 16:单条最多固定地址数", "excerpt": "export const DNS_REWRITE_MAX_ADDRESSES = 16"}
+{"file": "dns-rewrite.mjs", "line": 27, "kind": "export", "symbol": "DNS_REWRITE_FIXED_TTL", "detail": "导出 60:固定地址 / 合成 CNAME 的 TTL 秒数", "excerpt": "export const DNS_REWRITE_FIXED_TTL = 60"}
+{"file": "dns-rewrite.mjs", "line": 28, "kind": "export", "symbol": "DNS_REWRITE_INIT_VERSION", "detail": "导出 1:初始化版本号", "excerpt": "export const DNS_REWRITE_INIT_VERSION = 1"}
+{"file": "dns-rewrite.mjs", "line": 30, "kind": "export", "symbol": "DNS_REWRITE_DEFAULTS", "detail": "导出冻结的两条默认规则(services.googleapis.cn / developers.google.cn → .com)", "excerpt": "export const DNS_REWRITE_DEFAULTS = Object.freeze(["}
+{"file": "dns-rewrite.mjs", "line": 35, "kind": "constant", "symbol": "DNS_LABEL", "detail": "DNS 标签正则(1-63,首尾非连字符)", "excerpt": "const DNS_LABEL = /^(?!-)[a-z0-9_-]{1,63}(?<!-)$/i"}
+{"file": "dns-rewrite.mjs", "line": 38, "kind": "export", "symbol": "normalizeDomain", "detail": "导出函数:域名小写 / 去空白 / 去末尾点,可选支持 *. 泛域名;非法返回空串", "excerpt": "export const normalizeDomain = (raw, { allowWildcard = false } = {}) => {"}
+{"file": "dns-rewrite.mjs", "line": 39, "kind": "command", "symbol": "d", "detail": "原始值 trim + 小写 + 去掉末尾点", "excerpt": "let d = String(raw ?? '').trim().toLowerCase().replace(/\\.+$/, '')"}
+{"file": "dns-rewrite.mjs", "line": 41, "kind": "branch", "symbol": "allowWildcard", "detail": "允许时识别 '*.',剥掉前缀并置 wildcard", "excerpt": "if (allowWildcard && d.startsWith('*.')) { wildcard = true; d = d.slice(2) }"}
+{"file": "dns-rewrite.mjs", "line": 42, "kind": "branch", "symbol": "长度 / 星号校验", "detail": "空、>253 字符、含 '*' 返回空串", "excerpt": "if (!d || d.length > 253 || d.includes('*')) return ''"}
+{"file": "dns-rewrite.mjs", "line": 43, "kind": "branch", "symbol": "labels", "detail": "按点切分后逐标签校验", "excerpt": "const labels = d.split('.')"}
+{"file": "dns-rewrite.mjs", "line": 45, "kind": "default", "symbol": "normalizeDomain 返回", "detail": "泛域名补回 '*.' 前缀", "excerpt": "return wildcard ? `*.${d}` : d"}
+{"file": "dns-rewrite.mjs", "line": 47, "kind": "export", "symbol": "isWildcardSource", "detail": "导出函数:源域名是否 '*. ' 开头", "excerpt": "export const isWildcardSource = (source) => typeof source === 'string' && source.startsWith('*.')"}
+{"file": "dns-rewrite.mjs", "line": 48, "kind": "function", "symbol": "wildcardBase", "detail": "去掉 '*.' 前缀得到根域", "excerpt": "const wildcardBase = (source) => source.slice(2)"}
+{"file": "dns-rewrite.mjs", "line": 50, "kind": "function", "symbol": "normalizeAddress", "detail": "固定地址归一化:小写 + net.isIP 校验", "excerpt": "const normalizeAddress = (raw) => {"}
+{"file": "dns-rewrite.mjs", "line": 53, "kind": "default", "symbol": "normalizeAddress", "detail": "非 IPv4 / IPv6 返回空串", "excerpt": "return kind === 4 || kind === 6 ? a : ''"}
+{"file": "dns-rewrite.mjs", "line": 56, "kind": "export", "symbol": "normalizeRule", "detail": "导出函数:一条重写规则归一化(id/enabled/source/domain/addresses/note)", "excerpt": "export const normalizeRule = (raw, index = 0) => {"}
+{"file": "dns-rewrite.mjs", "line": 59, "kind": "branch", "symbol": "addresses 收集", "detail": "非数组按空数组,逐项归一化并去重", "excerpt": "for (const a of Array.isArray(r.addresses) ? r.addresses : []) {"}
+{"file": "dns-rewrite.mjs", "line": 60, "kind": "branch", "symbol": "address 合法", "detail": "合法且未出现过才加入", "excerpt": "const v = normalizeAddress(a)"}
+{"file": "dns-rewrite.mjs", "line": 65, "kind": "default", "symbol": "normalizeRule.id", "detail": "缺省 'rw-<index+1>'", "excerpt": "id: typeof r.id === 'string' && r.id.trim() ? r.id.trim() : `rw-${index + 1}`,"}
+{"file": "dns-rewrite.mjs", "line": 66, "kind": "default", "symbol": "normalizeRule.enabled", "detail": "enabled !== false,默认启用", "excerpt": "enabled: r.enabled !== false,"}
+{"file": "dns-rewrite.mjs", "line": 70, "kind": "branch", "symbol": "normalizeRule 域名 / IP 二选一", "detail": "有目标域名时 addresses 置空,否则保留地址", "excerpt": "addresses: domain ? [] : addresses,"}
+{"file": "dns-rewrite.mjs", "line": 71, "kind": "default", "symbol": "normalizeRule.note", "detail": "备注截到 200 字", "excerpt": "note: typeof r.note === 'string' ? r.note.trim().slice(0, 200) : '',"}
+{"file": "dns-rewrite.mjs", "line": 76, "kind": "export", "symbol": "normalizeDnsRewrite", "detail": "导出函数:档案 dns 段的重写配置 → { enabled, initialized, rules }", "excerpt": "export const normalizeDnsRewrite = (dns) => {"}
+{"file": "dns-rewrite.mjs", "line": 77, "kind": "default", "symbol": "rw", "detail": "dns.rewrite 非对象时按 null(等于还没初始化)", "excerpt": "const rw = dns && typeof dns === 'object' && dns.rewrite && typeof dns.rewrite === 'object' ? dns.rewrite : null"}
+{"file": "dns-rewrite.mjs", "line": 78, "kind": "branch", "symbol": "rules 过滤", "detail": "逐条归一化,只留「有源 + 有目标域名或地址」的", "excerpt": "const rules = (Array.isArray(rw?.rules) ? rw.rules : []).map(normalizeRule).filter((r) => r.source && (r.domain || r.addresses.length))"}
+{"file": "dns-rewrite.mjs", "line": 79, "kind": "default", "symbol": "normalizeDnsRewrite 返回", "detail": "enabled 默认 true,initialized 由 rw.initialized 决定", "excerpt": "return { enabled: rw?.enabled !== false, initialized: Boolean(rw && rw.initialized), rules }"}
+{"file": "dns-rewrite.mjs", "line": 83, "kind": "export", "symbol": "validateDnsRewrite", "detail": "导出函数:写入前校验重写配置,合法返回空串,不合法返回具体文案", "excerpt": "export const validateDnsRewrite = (raw) => {"}
+{"file": "dns-rewrite.mjs", "line": 84, "kind": "default", "symbol": "validateDnsRewrite null", "detail": "null / undefined 视为不修改,返回空串", "excerpt": "if (raw === null || raw === undefined) return ''"}
+{"file": "dns-rewrite.mjs", "line": 85, "kind": "branch", "symbol": "validateDnsRewrite 类型", "detail": "非对象 / 数组 → 'must be an object'", "excerpt": "if (typeof raw !== 'object' || Array.isArray(raw)) return 'dns.rewrite must be an object'"}
+{"file": "dns-rewrite.mjs", "line": 86, "kind": "branch", "symbol": "enabled 类型", "detail": "必须是布尔", "excerpt": "if ('enabled' in raw && typeof raw.enabled !== 'boolean') return 'dns.rewrite.enabled must be a boolean'"}
+{"file": "dns-rewrite.mjs", "line": 87, "kind": "branch", "symbol": "rules 存在", "detail": "存在则逐条校验", "excerpt": "if ('rules' in raw) {"}
+{"file": "dns-rewrite.mjs", "line": 88, "kind": "branch", "symbol": "rules 类型", "detail": "必须是数组", "excerpt": "if (!Array.isArray(raw.rules)) return 'dns.rewrite.rules must be an array'"}
+{"file": "dns-rewrite.mjs", "line": 89, "kind": "branch", "symbol": "rules 条数", "detail": "超过 DNS_REWRITE_MAX_RULES(200)报错", "excerpt": "if (raw.rules.length > DNS_REWRITE_MAX_RULES) return `DNS 重写最多 ${DNS_REWRITE_MAX_RULES} 条`"}
+{"file": "dns-rewrite.mjs", "line": 91, "kind": "branch", "symbol": "逐条循环", "detail": "按下标校验每条规则", "excerpt": "for (let i = 0; i < raw.rules.length; i++) {"}
+{"file": "dns-rewrite.mjs", "line": 93, "kind": "branch", "symbol": "单条类型", "detail": "非对象报「第 N 条不是对象」", "excerpt": "if (!r || typeof r !== 'object' || Array.isArray(r)) return `DNS 重写第 ${i + 1} 条不是对象`"}
+{"file": "dns-rewrite.mjs", "line": 94, "kind": "function", "symbol": "source", "detail": "源域名归一化(允许泛域名)", "excerpt": "const source = normalizeDomain(r.source, { allowWildcard: true })"}
+{"file": "dns-rewrite.mjs", "line": 95, "kind": "branch", "symbol": "source 非法", "detail": "报非法源域名", "excerpt": "if (!source) return `DNS 重写第 ${i + 1} 条的源域名不合法:「${String(r.source ?? '')}」（精确域名或 *.example.com）`"}
+{"file": "dns-rewrite.mjs", "line": 96, "kind": "branch", "symbol": "源重复", "detail": "seen 已有 → 报重复", "excerpt": "if (seen.has(source)) return `DNS 重写的源域名重复:${source}`"}
+{"file": "dns-rewrite.mjs", "line": 98, "kind": "branch", "symbol": "hasDomain", "detail": "domain 非空", "excerpt": "const hasDomain = r.domain !== undefined && r.domain !== null && String(r.domain).trim() !== ''"}
+{"file": "dns-rewrite.mjs", "line": 100, "kind": "branch", "symbol": "addresses 类型", "detail": "不是数组报错", "excerpt": "if (r.addresses !== undefined && r.addresses !== null && !Array.isArray(r.addresses)) return `DNS 重写「${source}」的 addresses 必须是数组`"}
+{"file": "dns-rewrite.mjs", "line": 101, "kind": "branch", "symbol": "二选一", "detail": "域名与地址同时填报错", "excerpt": "if (hasDomain && addrs.length) return `DNS 重写「${source}」只能填目标域名或固定地址中的一种`"}
+{"file": "dns-rewrite.mjs", "line": 102, "kind": "branch", "symbol": "都为空", "detail": "报「要填目标域名或至少一个地址」", "excerpt": "if (!hasDomain && !addrs.length) return `DNS 重写「${source}」要填目标域名或至少一个地址`"}
+{"file": "dns-rewrite.mjs", "line": 103, "kind": "branch", "symbol": "域名型校验", "detail": "目标域名归一化 + 不能等于源", "excerpt": "if (hasDomain) {"}
+{"file": "dns-rewrite.mjs", "line": 105, "kind": "branch", "symbol": "目标域名非法", "detail": "报错", "excerpt": "if (!domain) return `DNS 重写「${source}」的目标域名不合法:「${String(r.domain)}」`"}
+{"file": "dns-rewrite.mjs", "line": 106, "kind": "branch", "symbol": "目标等于源", "detail": "报错", "excerpt": "if (domain === source) return `DNS 重写「${source}」的目标不能是它自己`"}
+{"file": "dns-rewrite.mjs", "line": 108, "kind": "branch", "symbol": "地址数量", "detail": "超过 16 个报错", "excerpt": "if (addrs.length > DNS_REWRITE_MAX_ADDRESSES) return `DNS 重写「${source}」最多 ${DNS_REWRITE_MAX_ADDRESSES} 个地址`"}
+{"file": "dns-rewrite.mjs", "line": 109, "kind": "branch", "symbol": "地址合法性", "detail": "逐个 net.isIP 校验", "excerpt": "for (const a of addrs) if (!normalizeAddress(a)) return `DNS 重写「${source}」的地址不合法:「${String(a)}」`"}
+{"file": "dns-rewrite.mjs", "line": 111, "kind": "branch", "symbol": "enabled 类型", "detail": "必须是布尔", "excerpt": "if (r.enabled !== undefined && r.enabled !== null && typeof r.enabled !== 'boolean') return `DNS 重写「${source}」的 enabled 必须是开 / 关`"}
+{"file": "dns-rewrite.mjs", "line": 112, "kind": "branch", "symbol": "note 类型", "detail": "必须是字符串", "excerpt": "if (r.note !== undefined && r.note !== null && typeof r.note !== 'string') return `DNS 重写「${source}」的备注必须是文本`"}
+{"file": "dns-rewrite.mjs", "line": 113, "kind": "branch", "symbol": "id 类型", "detail": "必须是字符串", "excerpt": "if (r.id !== undefined && r.id !== null && typeof r.id !== 'string') return `DNS 重写「${source}」的 id 不合法`"}
+{"file": "dns-rewrite.mjs", "line": 116, "kind": "default", "symbol": "validateDnsRewrite 通过", "detail": "返回空串", "excerpt": "return ''"}
+{"file": "dns-rewrite.mjs", "line": 120, "kind": "export", "symbol": "matchRewrite", "detail": "导出函数:找命中的规则(精确优先,其次后缀最长的泛域名)", "excerpt": "export const matchRewrite = (rules, qname) => {"}
+{"file": "dns-rewrite.mjs", "line": 121, "kind": "function", "symbol": "name", "detail": "查询名归一化", "excerpt": "const name = normalizeDomain(qname)"}
+{"file": "dns-rewrite.mjs", "line": 122, "kind": "branch", "symbol": "name 非法", "detail": "返回 null", "excerpt": "if (!name) return null"}
+{"file": "dns-rewrite.mjs", "line": 124, "kind": "branch", "symbol": "rules 循环", "detail": "遍历规则", "excerpt": "for (const r of rules) {"}
+{"file": "dns-rewrite.mjs", "line": 125, "kind": "branch", "symbol": "规则停用", "detail": "跳过", "excerpt": "if (!r.enabled) continue"}
+{"file": "dns-rewrite.mjs", "line": 126, "kind": "branch", "symbol": "精确规则", "detail": "源 === 查询名立即返回", "excerpt": "if (!isWildcardSource(r.source)) {"}
+{"file": "dns-rewrite.mjs", "line": 131, "kind": "branch", "symbol": "泛域名匹配", "detail": "必须比根域多一级以上且以 '.根域' 结尾", "excerpt": "if (name.length > base.length + 1 && name.endsWith(`.${base}`)) {"}
+{"file": "dns-rewrite.mjs", "line": 132, "kind": "branch", "symbol": "最长后缀", "detail": "根域更长才替换 best", "excerpt": "if (!best || base.length > wildcardBase(best.source).length) best = r"}
+{"file": "dns-rewrite.mjs", "line": 135, "kind": "default", "symbol": "matchRewrite 返回", "detail": "没命中返回 null", "excerpt": "return best"}
+{"file": "dns-rewrite.mjs", "line": 138, "kind": "export", "symbol": "enabledRewriteRules", "detail": "导出函数:启用的、有效的重写规则", "excerpt": "export const enabledRewriteRules = (rules) => rules.filter((r) => r.enabled && r.source && (r.domain || r.addresses.length))"}
+{"file": "dns-rewrite.mjs", "line": 142, "kind": "export", "symbol": "rewriteForwardDomains", "detail": "导出函数:dnsmasq 转发名单里的源域名(泛域名写根域)", "excerpt": "export const rewriteForwardDomains = (rules) => {"}
+{"file": "dns-rewrite.mjs", "line": 144, "kind": "branch", "symbol": "规则循环", "detail": "逐条取源域名", "excerpt": "for (const r of enabledRewriteRules(rules)) {"}
+{"file": "dns-rewrite.mjs", "line": 145, "kind": "function", "symbol": "safe", "detail": "dnsmasqSafeDomain(泛域名取根域)", "excerpt": "const safe = dnsmasqSafeDomain(isWildcardSource(r.source) ? wildcardBase(r.source) : r.source)"}
+{"file": "dns-rewrite.mjs", "line": 146, "kind": "branch", "symbol": "safe 有效", "detail": "写不进 dnsmasq 的域名丢弃", "excerpt": "if (safe) out.add(safe)"}
+{"file": "dns-rewrite.mjs", "line": 148, "kind": "default", "symbol": "rewriteForwardDomains 返回", "detail": "返回去重后的域名数组", "excerpt": "return [...out]"}
+{"file": "dns-rewrite.mjs", "line": 152, "kind": "export", "symbol": "rewriteDnsRules", "detail": "导出函数:生成内核 dns.rules 里的重写匹配规则", "excerpt": "export const rewriteDnsRules = (rules) => {"}
+{"file": "dns-rewrite.mjs", "line": 155, "kind": "branch", "symbol": "规则循环", "detail": "精确进 exact,泛域名进 suffix(带前导点)", "excerpt": "for (const r of enabledRewriteRules(rules)) {"}
+{"file": "dns-rewrite.mjs", "line": 160, "kind": "branch", "symbol": "exact 非空", "detail": "生成 { domain, server: DNS_REWRITE_TAG }", "excerpt": "if (exact.length) out.push({ domain: exact, server: DNS_REWRITE_TAG })"}
+{"file": "dns-rewrite.mjs", "line": 161, "kind": "branch", "symbol": "suffix 非空", "detail": "生成 { domain_suffix, server: DNS_REWRITE_TAG }", "excerpt": "if (suffix.length) out.push({ domain_suffix: suffix, server: DNS_REWRITE_TAG })"}
+{"file": "dns-rewrite.mjs", "line": 164, "kind": "export", "symbol": "rewriteDnsServer", "detail": "导出函数:重写解析器服务器 { type:'udp', tag, server:'127.0.0.1', server_port:7854 }", "excerpt": "export const rewriteDnsServer = () => ({ type: 'udp', tag: DNS_REWRITE_TAG, server: '127.0.0.1', server_port: DNS_REWRITE_PORT })"}
+{"file": "dns-rewrite.mjs", "line": 166, "kind": "export", "symbol": "enabledRewriteSources", "detail": "导出函数:启用的重写源域名列表", "excerpt": "export const enabledRewriteSources = (rules) => enabledRewriteRules(rules).map((r) => r.source)"}
+{"file": "dns-rewrite.mjs", "line": 170, "kind": "export", "symbol": "ensureDnsRewriteDefaults", "detail": "导出函数:首次引入功能时补两条默认规则并记 initialized,返回是否写过", "excerpt": "export const ensureDnsRewriteDefaults = (store) => {"}
+{"file": "dns-rewrite.mjs", "line": 171, "kind": "default", "symbol": "profile", "detail": "store.getProfile() 为空时按空对象", "excerpt": "const profile = store.getProfile() || {}"}
+{"file": "dns-rewrite.mjs", "line": 172, "kind": "function", "symbol": "current", "detail": "现有重写配置归一化", "excerpt": "const current = normalizeDnsRewrite(profile.dns)"}
+{"file": "dns-rewrite.mjs", "line": 173, "kind": "branch", "symbol": "已初始化", "detail": "initialized 为真 → 返回 false,不动用户数据", "excerpt": "if (current.initialized) return false"}
+{"file": "dns-rewrite.mjs", "line": 174, "kind": "branch", "symbol": "existing", "detail": "已有规则逐条归一化,非数组则空", "excerpt": "const existing = Array.isArray(profile.dns?.rewrite?.rules) ? profile.dns.rewrite.rules.map(normalizeRule) : []"}
+{"file": "dns-rewrite.mjs", "line": 175, "kind": "constant", "symbol": "sources", "detail": "已有源域名集合(同源的默认项不覆盖)", "excerpt": "const sources = new Set(existing.map((r) => r.source))"}
+{"file": "dns-rewrite.mjs", "line": 176, "kind": "constant", "symbol": "rules", "detail": "已有规则 + 未出现过的默认规则", "excerpt": "const rules = [...existing, ...DNS_REWRITE_DEFAULTS.filter((d) => !sources.has(d.source)).map((d) => ({ ...d, addresses: [] }))]"}
+{"file": "dns-rewrite.mjs", "line": 177, "kind": "file-write", "symbol": "store.setProfile", "detail": "写回档案 dns.rewrite:initialized=1 + rules(经 store 持久化)", "excerpt": "store.setProfile({ dns: { rewrite: { initialized: DNS_REWRITE_INIT_VERSION, rules } } })"}
+{"file": "dns-rewrite.mjs", "line": 178, "kind": "default", "symbol": "ensureDnsRewriteDefaults 返回", "detail": "写过返回 true", "excerpt": "return true"}
+{"file": "dns-rewrite.mjs", "line": 182, "kind": "export", "symbol": "restoreDefaultRules", "detail": "导出函数:「恢复默认」只重置两条默认项,其余规则原样保留", "excerpt": "export const restoreDefaultRules = (rules) => {"}
+{"file": "dns-rewrite.mjs", "line": 183, "kind": "default", "symbol": "list", "detail": "非数组按空数组后逐条归一化", "excerpt": "const list = (Array.isArray(rules) ? rules : []).map(normalizeRule)"}
+{"file": "dns-rewrite.mjs", "line": 186, "kind": "branch", "symbol": "规则循环", "detail": "按稳定 id 找默认项", "excerpt": "for (const r of list) {"}
+{"file": "dns-rewrite.mjs", "line": 188, "kind": "branch", "symbol": "命中默认 id", "detail": "重置为默认值并记录已出现", "excerpt": "if (d) { out.push({ ...d, addresses: [] }); seenDefault.add(d.id) } else out.push(r)"}
+{"file": "dns-rewrite.mjs", "line": 190, "kind": "branch", "symbol": "默认项补齐循环", "detail": "补齐尚未出现的默认项", "excerpt": "for (const d of DNS_REWRITE_DEFAULTS) {"}
+{"file": "dns-rewrite.mjs", "line": 191, "kind": "branch", "symbol": "已出现", "detail": "跳过", "excerpt": "if (seenDefault.has(d.id)) continue"}
+{"file": "dns-rewrite.mjs", "line": 193, "kind": "branch", "symbol": "用户已建同源规则", "detail": "默认项让位,避免重复源", "excerpt": "if (out.some((r) => r.source === d.source)) continue"}
+{"file": "dns-rewrite.mjs", "line": 196, "kind": "default", "symbol": "restoreDefaultRules 返回", "detail": "返回新规则列表", "excerpt": "return out"}

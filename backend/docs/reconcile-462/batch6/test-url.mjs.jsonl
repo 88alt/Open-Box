@@ -1,0 +1,28 @@
+{"file": "test-url.mjs", "line": 2, "kind": "export", "symbol": "DEFAULT_TEST_URL", "detail": "export const 默认测速地址 'http://www.gstatic.com/generate_204'（HTTP）", "excerpt": "export const DEFAULT_TEST_URL = 'http://www.gstatic.com/generate_204'"}
+{"file": "test-url.mjs", "line": 3, "kind": "export", "symbol": "DEFAULT_DIRECT_TEST_URL", "detail": "export const 直连默认测速地址 'http://connectivitycheck.platform.hicloud.com/generate_204'", "excerpt": "export const DEFAULT_DIRECT_TEST_URL = 'http://connectivitycheck.platform.hicloud.com/generate_204'"}
+{"file": "test-url.mjs", "line": 6, "kind": "export", "symbol": "kernelTestUrl", "detail": "export const (raw)：字符串则 trim，否则 ''；不替换用户指定的地址或协议", "excerpt": "export const kernelTestUrl = (raw) => typeof raw === 'string' ? raw.trim() : ''"}
+{"file": "test-url.mjs", "line": 9, "kind": "export", "symbol": "ensureTestUrlDefaults", "detail": "export const (store)：只迁移旧版内置默认值，自定义地址保持不变；返回是否改动", "excerpt": "export const ensureTestUrlDefaults = (store) => {"}
+{"file": "test-url.mjs", "line": 10, "kind": "default", "symbol": "profile", "detail": "store.getProfile() 缺省回退 {}", "excerpt": "const profile = store.getProfile() || {}"}
+{"file": "test-url.mjs", "line": 11, "kind": "constant", "symbol": "patch", "detail": "待写入的 profile 补丁对象", "excerpt": "const patch = {}"}
+{"file": "test-url.mjs", "line": 12, "kind": "branch", "symbol": "profile.testUrl === 'https://www.gstatic.com/generate_204'", "detail": "旧内置 HTTPS 默认值 → patch.testUrl = DEFAULT_TEST_URL", "excerpt": "if (profile.testUrl === 'https://www.gstatic.com/generate_204') patch.testUrl = DEFAULT_TEST_URL"}
+{"file": "test-url.mjs", "line": 13, "kind": "branch", "symbol": "directTestUrl 属于旧内置值列表", "detail": "命中 'https://connectivitycheck.platform.hicloud.com/generate_204' 或 'http://www.msftconnecttest.com/connecttest.txt' → patch.directTestUrl = DEFAULT_DIRECT_TEST_URL", "excerpt": "if (['https://connectivitycheck.platform.hicloud.com/generate_204', 'http://www.msftconnecttest.com/connecttest.txt'].includes(profile.directTestUrl)) {"}
+{"file": "test-url.mjs", "line": 16, "kind": "branch", "symbol": "if (!Object.keys(patch).length)", "detail": "无需迁移 → 返回 false", "excerpt": "if (!Object.keys(patch).length) return false"}
+{"file": "test-url.mjs", "line": 17, "kind": "file-write", "symbol": "store.setProfile(patch)", "detail": "通过 store.setProfile 持久化 profile 补丁（间接写入存储）", "excerpt": "store.setProfile(patch)"}
+{"file": "test-url.mjs", "line": 18, "kind": "default", "symbol": "ensureTestUrlDefaults 返回", "detail": "迁移后返回 true", "excerpt": "return true"}
+{"file": "test-url.mjs", "line": 25, "kind": "export", "symbol": "normalizeExpectedStatus", "detail": "export const (raw)：把「可接受状态码」归一化成 '200/204' 形式，不限返回 ''，写法不对返回 null", "excerpt": "export const normalizeExpectedStatus = (raw) => {"}
+{"file": "test-url.mjs", "line": 26, "kind": "default", "symbol": "raw 未给", "detail": "undefined / null → ''（不限）", "excerpt": "if (raw === undefined || raw === null) return ''"}
+{"file": "test-url.mjs", "line": 27, "kind": "branch", "symbol": "typeof raw !== 'string'", "detail": "非字符串 → null", "excerpt": "if (typeof raw !== 'string') return null"}
+{"file": "test-url.mjs", "line": 28, "kind": "constant", "symbol": "text", "detail": "raw.trim()", "excerpt": "const text = raw.trim()"}
+{"file": "test-url.mjs", "line": 29, "kind": "branch", "symbol": "!text || text === '*'", "detail": "空或 '*' → ''（什么应答都算通）", "excerpt": "if (!text || text === '*') return ''"}
+{"file": "test-url.mjs", "line": 30, "kind": "branch", "symbol": "parts", "detail": "按 / 或 , 拆分、trim、去空", "excerpt": "const parts = text.split(/[/,]/).map((part) => part.trim()).filter(Boolean)"}
+{"file": "test-url.mjs", "line": 31, "kind": "branch", "symbol": "if (!parts.length)", "detail": "拆不出有效段 → null", "excerpt": "if (!parts.length) return null"}
+{"file": "test-url.mjs", "line": 33, "kind": "branch", "symbol": "for (const part of parts)", "detail": "逐段解析状态码或范围", "excerpt": "for (const part of parts) {"}
+{"file": "test-url.mjs", "line": 34, "kind": "branch", "symbol": "/^(\\d{3})(?:\\s*-\\s*(\\d{3}))?$/", "detail": "匹配 3 位码或 from-to 范围", "excerpt": "const m = /^(\\d{3})(?:\\s*-\\s*(\\d{3}))?$/.exec(part)"}
+{"file": "test-url.mjs", "line": 35, "kind": "branch", "symbol": "if (!m)", "detail": "格式不符 → null", "excerpt": "if (!m) return null"}
+{"file": "test-url.mjs", "line": 36, "kind": "constant", "symbol": "from", "detail": "Number(m[1])", "excerpt": "const from = Number(m[1])"}
+{"file": "test-url.mjs", "line": 37, "kind": "default", "symbol": "to", "detail": "无结束码时等于 from", "excerpt": "const to = m[2] ? Number(m[2]) : from"}
+{"file": "test-url.mjs", "line": 38, "kind": "branch", "symbol": "from < 100 || to > 599 || to < from", "detail": "越界/倒置 → null", "excerpt": "if (from < 100 || to > 599 || to < from) return null"}
+{"file": "test-url.mjs", "line": 39, "kind": "branch", "symbol": "out.push", "detail": "单码写 String(from)，范围写 `${from}-${to}`", "excerpt": "out.push(from === to ? String(from) : `${from}-${to}`)"}
+{"file": "test-url.mjs", "line": 41, "kind": "default", "symbol": "normalizeExpectedStatus 返回", "detail": "out.join('/')", "excerpt": "return out.join('/')"}
+{"file": "test-url.mjs", "line": 45, "kind": "export", "symbol": "probeKeyUrl", "detail": "export const (url, expected)：有 expected 时拼 '${url} expected=${expected}'，否则 url（去重键，同内核 urltest.ProbeLink）", "excerpt": "export const probeKeyUrl = (url, expected) => (expected ? `${url} expected=${expected}` : url)"}
+{"file": "test-url.mjs", "line": 47, "kind": "export", "symbol": "expectedQuery", "detail": "export const (expected)：不限期不带；否则 '&expected=' + encodeURIComponent(expected)（Clash API 测速参数）", "excerpt": "// Clash API 测速接口的 expected 参数;不限时不带(老内核不认这个参数,照常测、不看状态码)"}

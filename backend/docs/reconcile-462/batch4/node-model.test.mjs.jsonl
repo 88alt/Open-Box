@@ -1,0 +1,10 @@
+{"file": "node-model.test.mjs", "line": 1, "kind": "import", "symbol": "node:assert/strict", "detail": "测试断言", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "node-model.test.mjs", "line": 2, "kind": "import", "symbol": "node:test", "detail": "测试运行器", "excerpt": "import test from 'node:test'"}
+{"file": "node-model.test.mjs", "line": 3, "kind": "import", "symbol": "createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey", "detail": "从 ./node-model.mjs 导入被测函数", "excerpt": "import { createNode, NODE_TYPES, isNodeType, normalizeRealityPublicKey } from './node-model.mjs'"}
+{"file": "node-model.test.mjs", "line": 5, "kind": "test", "symbol": "createNode 规范化端口为整数并回填 originalTag", "detail": "'443' → 443；originalTag 缺省等于 tag；fields 缺省 {}", "excerpt": "test('createNode 规范化端口为整数并回填 originalTag', () => {"}
+{"file": "node-model.test.mjs", "line": 12, "kind": "test", "symbol": "createNode 保留显式 originalTag 与 fields", "detail": "显式 originalTag 与 uuid 字段原样保留", "excerpt": "test('createNode 保留显式 originalTag 与 fields', () => {"}
+{"file": "node-model.test.mjs", "line": 18, "kind": "test", "symbol": "createNode 不校验节点名称", "detail": "含特殊字符的名称原样保留；数字/布尔 tag 转字符串", "excerpt": "test('createNode 不校验节点名称,原样保留特殊字符和标量名称', () => {"}
+{"file": "node-model.test.mjs", "line": 29, "kind": "test", "symbol": "createNode 缺 server 抛错", "detail": "抛 /server/", "excerpt": "test('createNode 缺 server 抛错', () => {"}
+{"file": "node-model.test.mjs", "line": 33, "kind": "test", "symbol": "createNode 非法端口抛错", "detail": "server_port 'abc' 抛 /port/", "excerpt": "test('createNode 非法端口抛错', () => {"}
+{"file": "node-model.test.mjs", "line": 37, "kind": "test", "symbol": "NODE_TYPES 覆盖十协议,isNodeType 判定", "detail": "十种协议齐全；http/anytls/socks 为 true；ssh 为 false", "excerpt": "test('NODE_TYPES 覆盖十协议,isNodeType 判定', () => {"}
+{"file": "node-model.test.mjs", "line": 51, "kind": "test", "symbol": "REALITY 公钥校验（GitHub #518）", "detail": "合法 base64url 保留；标准 base64 转 base64url；坏/缺公钥抛 code='invalid-field'；TLS 关闭不校验；空串归一为 null", "excerpt": "test('createNode:REALITY 公钥要是 32 字节的 base64url;标准 base64 写法换过来,写坏 / 没写的抛 invalid-field', () => {"}

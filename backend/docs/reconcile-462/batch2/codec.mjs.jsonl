@@ -1,0 +1,49 @@
+{"file": "codec.mjs", "line": 1, "kind": "constant", "symbol": "BASE64_CHARS", "detail": "regex ^[A-Za-z0-9+/_-]*={0,2}$ (std and url-safe alphabet)", "excerpt": "const BASE64_CHARS = /^[A-Za-z0-9+/_-]*={0,2}$/"}
+{"file": "codec.mjs", "line": 3, "kind": "export", "symbol": "isProbablyBase64", "detail": "(text) → boolean heuristic for base64 payload", "excerpt": "export const isProbablyBase64 = (text) => {"}
+{"file": "codec.mjs", "line": 4, "kind": "branch", "symbol": "if typeof !== 'string'", "detail": "return false", "excerpt": "if (typeof text !== 'string') return false"}
+{"file": "codec.mjs", "line": 5, "kind": "constant", "symbol": "compact", "detail": "text.replace(/\\s+/g,'')", "excerpt": "const compact = text.replace(/\\s+/g, '')"}
+{"file": "codec.mjs", "line": 6, "kind": "default", "symbol": "return", "detail": "compact.length > 0 && BASE64_CHARS.test(compact)", "excerpt": "return compact.length > 0 && BASE64_CHARS.test(compact)"}
+{"file": "codec.mjs", "line": 9, "kind": "export", "symbol": "decodeBase64", "detail": "(text) → utf8 string, accepts url-safe and unpadded", "excerpt": "export const decodeBase64 = (text) => {"}
+{"file": "codec.mjs", "line": 10, "kind": "branch", "symbol": "if typeof !== 'string'", "detail": "throw decodeBase64 expects a string", "excerpt": "if (typeof text !== 'string') throw new Error('decodeBase64 expects a string')"}
+{"file": "codec.mjs", "line": 11, "kind": "field", "symbol": "s", "detail": "strip whitespace, '-'→'+', '_'→'/'", "excerpt": "let s = text.replace(/\\s+/g, '').replace(/-/g, '+').replace(/_/g, '/')"}
+{"file": "codec.mjs", "line": 12, "kind": "constant", "symbol": "pad", "detail": "s.length % 4", "excerpt": "const pad = s.length % 4"}
+{"file": "codec.mjs", "line": 13, "kind": "branch", "symbol": "if (pad === 2)", "detail": "append '=='", "excerpt": "if (pad === 2) s += '=='"}
+{"file": "codec.mjs", "line": 14, "kind": "branch", "symbol": "else if (pad === 3)", "detail": "append '='", "excerpt": "else if (pad === 3) s += '='"}
+{"file": "codec.mjs", "line": 15, "kind": "branch", "symbol": "else if (pad === 1)", "detail": "throw invalid base64 length", "excerpt": "else if (pad === 1) throw new Error('invalid base64 length')"}
+{"file": "codec.mjs", "line": 16, "kind": "default", "symbol": "return", "detail": "Buffer.from(s,'base64').toString('utf8')", "excerpt": "return Buffer.from(s, 'base64').toString('utf8')"}
+{"file": "codec.mjs", "line": 19, "kind": "export", "symbol": "parseUri", "detail": "(uri) → {scheme,userinfo,host,port,query,fragment}", "excerpt": "export const parseUri = (uri) => {"}
+{"file": "codec.mjs", "line": 20, "kind": "branch", "symbol": "if typeof !== 'string'", "detail": "throw parseUri expects a string", "excerpt": "if (typeof uri !== 'string') throw new Error('parseUri expects a string')"}
+{"file": "codec.mjs", "line": 21, "kind": "constant", "symbol": "schemeMatch", "detail": "regex ^([a-zA-Z][a-zA-Z0-9+.-]*):\\/\\/", "excerpt": "const schemeMatch = uri.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):\\/\\//)"}
+{"file": "codec.mjs", "line": 22, "kind": "branch", "symbol": "if (!schemeMatch)", "detail": "throw not a uri", "excerpt": "if (!schemeMatch) throw new Error(`not a uri: ${uri}`)"}
+{"file": "codec.mjs", "line": 23, "kind": "constant", "symbol": "scheme", "detail": "lowercased scheme", "excerpt": "const scheme = schemeMatch[1].toLowerCase()"}
+{"file": "codec.mjs", "line": 24, "kind": "constant", "symbol": "rest", "detail": "uri after scheme://", "excerpt": "let rest = uri.slice(schemeMatch[0].length)"}
+{"file": "codec.mjs", "line": 26, "kind": "constant", "symbol": "fragment", "detail": "''", "excerpt": "let fragment = ''"}
+{"file": "codec.mjs", "line": 27, "kind": "constant", "symbol": "hashIdx", "detail": "rest.indexOf('#')", "excerpt": "const hashIdx = rest.indexOf('#')"}
+{"file": "codec.mjs", "line": 28, "kind": "branch", "symbol": "if (hashIdx >= 0)", "detail": "split fragment, decodeURIComponent", "excerpt": "if (hashIdx >= 0) {"}
+{"file": "codec.mjs", "line": 29, "kind": "field", "symbol": "fragment", "detail": "decodeURIComponent(rest.slice(hashIdx+1))", "excerpt": "fragment = decodeURIComponent(rest.slice(hashIdx + 1))"}
+{"file": "codec.mjs", "line": 30, "kind": "field", "symbol": "rest", "detail": "truncated before '#'", "excerpt": "rest = rest.slice(0, hashIdx)"}
+{"file": "codec.mjs", "line": 33, "kind": "default", "symbol": "query", "detail": "new URLSearchParams()", "excerpt": "let query = new URLSearchParams()"}
+{"file": "codec.mjs", "line": 34, "kind": "constant", "symbol": "qIdx", "detail": "rest.indexOf('?')", "excerpt": "const qIdx = rest.indexOf('?')"}
+{"file": "codec.mjs", "line": 35, "kind": "branch", "symbol": "if (qIdx >= 0)", "detail": "parse query string, truncate rest", "excerpt": "if (qIdx >= 0) {"}
+{"file": "codec.mjs", "line": 36, "kind": "field", "symbol": "query", "detail": "new URLSearchParams(rest.slice(qIdx+1))", "excerpt": "query = new URLSearchParams(rest.slice(qIdx + 1))"}
+{"file": "codec.mjs", "line": 37, "kind": "field", "symbol": "rest", "detail": "truncated before '?'", "excerpt": "rest = rest.slice(0, qIdx)"}
+{"file": "codec.mjs", "line": 41, "kind": "constant", "symbol": "authority", "detail": "rest without path", "excerpt": "let authority = rest"}
+{"file": "codec.mjs", "line": 42, "kind": "constant", "symbol": "slashIdx", "detail": "rest.indexOf('/')", "excerpt": "const slashIdx = rest.indexOf('/')"}
+{"file": "codec.mjs", "line": 43, "kind": "branch", "symbol": "if (slashIdx >= 0)", "detail": "authority = rest before first slash", "excerpt": "if (slashIdx >= 0) authority = rest.slice(0, slashIdx)"}
+{"file": "codec.mjs", "line": 45, "kind": "constant", "symbol": "userinfo", "detail": "''", "excerpt": "let userinfo = ''"}
+{"file": "codec.mjs", "line": 46, "kind": "constant", "symbol": "atIdx", "detail": "authority.lastIndexOf('@')", "excerpt": "const atIdx = authority.lastIndexOf('@')"}
+{"file": "codec.mjs", "line": 47, "kind": "branch", "symbol": "if (atIdx >= 0)", "detail": "split userinfo / remainder", "excerpt": "if (atIdx >= 0) {"}
+{"file": "codec.mjs", "line": 48, "kind": "field", "symbol": "userinfo", "detail": "authority before last @ (raw, not decoded)", "excerpt": "userinfo = authority.slice(0, atIdx)"}
+{"file": "codec.mjs", "line": 52, "kind": "constant", "symbol": "host", "detail": "''", "excerpt": "let host = ''"}
+{"file": "codec.mjs", "line": 53, "kind": "default", "symbol": "port", "detail": "null", "excerpt": "let port = null"}
+{"file": "codec.mjs", "line": 54, "kind": "branch", "symbol": "if authority startsWith '['", "detail": "bracketed IPv6 host", "excerpt": "if (authority.startsWith('[')) {"}
+{"file": "codec.mjs", "line": 55, "kind": "constant", "symbol": "close", "detail": "authority.indexOf(']')", "excerpt": "const close = authority.indexOf(']')"}
+{"file": "codec.mjs", "line": 56, "kind": "field", "symbol": "host", "detail": "authority.slice(1, close)", "excerpt": "host = authority.slice(1, close)"}
+{"file": "codec.mjs", "line": 57, "kind": "constant", "symbol": "after", "detail": "text after ']'", "excerpt": "const after = authority.slice(close + 1)"}
+{"file": "codec.mjs", "line": 58, "kind": "branch", "symbol": "if after startsWith ':'", "detail": "port = parseInt(after.slice(1))", "excerpt": "if (after.startsWith(':')) port = Number.parseInt(after.slice(1), 10)"}
+{"file": "codec.mjs", "line": 59, "kind": "branch", "symbol": "else (non bracket)", "detail": "split on last colon", "excerpt": "} else {"}
+{"file": "codec.mjs", "line": 60, "kind": "constant", "symbol": "colon", "detail": "authority.lastIndexOf(':')", "excerpt": "const colon = authority.lastIndexOf(':')"}
+{"file": "codec.mjs", "line": 61, "kind": "branch", "symbol": "if (colon >= 0)", "detail": "host and numeric port", "excerpt": "if (colon >= 0) {"}
+{"file": "codec.mjs", "line": 64, "kind": "branch", "symbol": "else", "detail": "host = authority, port stays null", "excerpt": "} else {"}
+{"file": "codec.mjs", "line": 68, "kind": "branch", "symbol": "if port !== null && !Number.isInteger(port)", "detail": "invalid port → null", "excerpt": "if (port !== null && !Number.isInteger(port)) port = null"}
+{"file": "codec.mjs", "line": 70, "kind": "default", "symbol": "return", "detail": "{ schema fields }", "excerpt": "return { scheme, userinfo, host, port, query, fragment }"}

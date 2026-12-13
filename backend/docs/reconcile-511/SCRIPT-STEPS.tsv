@@ -1,0 +1,756 @@
+file	line	kind	symbol_or_command
+debian/bin/openbox-ctl	33	function	openbox_entry_bypass
+debian/bin/openbox-ctl	43	function	openbox_replace_nft
+debian/bin/openbox-ctl	52	step	nft list table $NFT_TABLE >/dev/null 2>&1 && _ob_del="delete table $NFT_TABLE"
+debian/bin/openbox-ctl	57	step	if nft -f - < "$_ob_tmp" 2>"$_ob_err"; then
+debian/bin/openbox-ctl	58	step	rm -f "$_ob_tmp" "$_ob_err"
+debian/bin/openbox-ctl	71	step	if nft -f - < "$_ob_tmp" 2>/dev/null; then
+debian/bin/openbox-ctl	72	step	echo "$_ob_old_rmem" > /proc/sys/net/core/rmem_default 2>/dev/null
+debian/bin/openbox-ctl	73	step	rm -f "$_ob_tmp" "$_ob_err"
+debian/bin/openbox-ctl	78	step	cat "$_ob_err" >&2 2>/dev/null
+debian/bin/openbox-ctl	79	step	rm -f "$_ob_err"
+debian/bin/openbox-ctl	82	step	rm -f "$_ob_tmp"
+debian/bin/openbox-ctl	119	step	nft -f - < "$_ob_head" || _ob_rc=1
+debian/bin/openbox-ctl	123	step	printf '%s\n' "$_ob_line" > "$_ob_batch"
+debian/bin/openbox-ctl	124	step	nft -f - < "$_ob_batch" || { _ob_rc=1; break; }
+debian/bin/openbox-ctl	133	step	nft -f - < "$_ob_batch" || _ob_rc=1
+debian/bin/openbox-ctl	136	step	rm -f "$_ob_tmp" "$_ob_head" "$_ob_tail" "$_ob_elems" "$_ob_batch"
+debian/bin/openbox-ctl	142	function	openbox_clear_nft
+debian/bin/openbox-ctl	145	step	printf '%s\n' "$_ob_guard" | openbox_replace_nft >/dev/null 2>&1 || {
+debian/bin/openbox-ctl	146	step	nft delete table $NFT_TABLE >/dev/null 2>&1 && return 0
+debian/bin/openbox-ctl	147	step	echo "openbox: failed to clear interception in nft table $NFT_TABLE" >&2
+debian/bin/openbox-ctl	152	function	openbox_apply_nft
+debian/bin/openbox-ctl	174	function	openbox_load_modules
+debian/bin/openbox-ctl	182	function	openbox_clean_stale_nft
+debian/bin/openbox-ctl	185	step	echo "openbox: removing stale nftables table left by a previous kernel run" >&2
+debian/bin/openbox-ctl	186	step	nft delete table inet sing-box >/dev/null 2>&1
+debian/bin/openbox-ctl	189	step	echo "openbox: removing stale nftables table left by a previous mihomo run" >&2
+debian/bin/openbox-ctl	190	step	nft delete table inet mihomo >/dev/null 2>&1
+debian/bin/openbox-ctl	196	function	openbox_apply_mark_rule
+debian/bin/openbox-ctl	210	function	openbox_clear_mark_rule
+debian/bin/openbox-ctl	212	step	while ip rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done
+debian/bin/openbox-ctl	230	function	openbox_enable_forward
+debian/bin/openbox-ctl	233	step	mkdir -p "$DATA"
+debian/bin/openbox-ctl	234	step	printf 'ipv4=0\n' > "$FORWARD_STATE"
+debian/bin/openbox-ctl	242	step	mkdir -p "$DATA"
+debian/bin/openbox-ctl	243	step	printf 'ipv6=0\n' >> "$FORWARD_STATE"
+debian/bin/openbox-ctl	250	function	openbox_restore_forward
+debian/bin/openbox-ctl	254	step	rm -f "$FORWARD_STATE"
+debian/bin/openbox-ctl	258	function	pre_start
+debian/bin/openbox-ctl	278	function	post_stop
+debian/bin/openbox-ctl	297	step	if systemctl -q is-active "$UNIT"; then
+debian/bin/openbox-ctl	305	step	echo "Usage: $0 {start|stop|restart|reload|enable|disable|enabled|running|status}" >&2
+debian/bin/openbox-panel-ctl	12	step	if systemctl -q is-active "$UNIT"; then
+debian/bin/openbox-panel-ctl	20	step	echo "Usage: $0 {start|stop|restart|reload|enable|disable|enabled|running|status}" >&2
+debian/bin/openbox-panel-run	9	step	echo "openbox-panel: binary not found at $PANEL_BIN" >&2
+debian/bin/openbox-panel-run	12	step	mkdir -p "$DATA"
+debian/bin/openbox-panel-run	16	step	chmod +x "$OPENBOX_ROOT/openwrt/bin/open-box" 2>/dev/null
+debian/bin/openbox-panel-run	17	step	ln -sf "$OPENBOX_ROOT/openwrt/bin/open-box" /usr/local/bin/open-box 2>/dev/null
+docker/Dockerfile	2	step	RUN apk add --no-cache ca-certificates curl iproute2 nftables tini tzdata procps logrotate
+docker/Dockerfile	5	step	RUN chmod +x /opt/open-box/docker/bin/* /opt/open-box/debian/bin/* /opt/open-box/bin/openbox-panel \
+docker/README.md	23	step	curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/docker/install.sh | sudo sh -s -- --ip 192.168.1.2
+docker/README.md	29	step	curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/docker/install.sh | sudo sh -s -- --ip 192.168.1.2
+docker/README.md	70	step	sudo mkdir -p /opt/open-box-docker/etc /opt/open-box-docker/data
+docker/bin/entrypoint	9	step	mkdir -p "$ROOT/etc" "$ROOT/data"
+docker/bin/entrypoint	10	step	printf '%s\n' "$PORT" > "$ROOT/data/panel-port"
+docker/bin/entrypoint	11	step	rm -f /tmp/openbox-core.pid /tmp/openbox-supervisor.pid /tmp/openbox-panel.pid
+docker/bin/entrypoint	28	step	echo 'nftables NAT unavailable; forwarding masquerade is disabled (see container checks)' >&2
+docker/bin/entrypoint	32	step	chmod 600 /tmp/openbox-core.log
+docker/bin/entrypoint	33	step	rm -f /tmp/openbox-core.log.1 /tmp/openbox-core.log.2 /tmp/openbox-logrotate.status
+docker/bin/entrypoint	39	function	shutdown
+docker/bin/entrypoint	47	step	rm -f /tmp/openbox-panel.pid
+docker/bin/entrypoint	51	function	legacy_geodata_config
+docker/bin/entrypoint	56	function	redeploy_kernel
+docker/bin/entrypoint	58	step	echo "Kernel autostart rebuild failed: $redeploy_output" >&2
+docker/bin/entrypoint	65	step	echo 'Migrating legacy geodata paths in router config before kernel start' >&2
+docker/bin/entrypoint	68	step	echo 'Kernel autostart failed; attempting to rebuild configuration' >&2
+docker/bin/entrypoint	75	step	printf '%s\n' "$panel_pid" > /tmp/openbox-panel.pid
+docker/bin/entrypoint	77	step	rm -f /tmp/openbox-panel.pid
+docker/bin/entrypoint	79	step	echo 'Panel exited; restarting in 2 seconds' >&2
+docker/bin/logread	4	step	cat /tmp/openbox-core.log.2 /tmp/openbox-core.log.1 /tmp/openbox-core.log 2>/dev/null | tail -c 262144
+docker/bin/openbox-ctl	10	function	alive
+docker/bin/openbox-ctl	11	function	stop
+docker/bin/openbox-ctl	19	step	rm -f "$SUP" "$PID"
+docker/bin/openbox-ctl	21	function	start
+docker/bin/openbox-ctl	25	step	printf '%s\n' "$!" > "$SUP"
+docker/bin/openbox-ctl	32	step	echo 'Kernel failed to start; check container logs' >&2
+docker/bin/openbox-ctl	50	step	rm -f "$PID" "$SUP"
+docker/bin/openbox-ctl	58	step	printf '%s\n' "$child" > "$PID"
+docker/bin/openbox-ctl	64	step	rm -f "$PID"
+docker/bin/openbox-log-rotate	7	function	rotate
+docker/bin/openbox-log-rotate	8	function	need_rotate
+docker/bin/openbox-log-rotate	19	function	finish
+docker/bin/panel-env	66	step	echo 'OPENBOX_PANEL_HEAP_MB must be an integer from 64 to 4096' >&2
+docker/bin/panel-env	70	step	echo 'OPENBOX_PANEL_HEAP_MB plus 64 MiB of non-heap memory must fit the container memory limit' >&2
+docker/bin/panel-env	78	step	echo 'OPENBOX_PANEL_RSS_LIMIT_MB must be at least 120 and at least heap + 64' >&2
+docker/install.sh	4	function	die
+docker/install.sh	5	function	help
+docker/install.sh	8	step	sh install.sh [--ip 未占用的LAN地址]
+docker/install.sh	9	step	sh install.sh --offline --image open-box:0.1.330 --ip 192.168.1.2
+docker/install.sh	10	step	sh install.sh --offline --archive 镜像.tar.gz --ip 192.168.1.2
+docker/install.sh	69	step	mkdir -p "$DIR"
+docker/install.sh	72	function	saved
+docker/install.sh	98	step	printf '请输入未占用且在 DHCP 地址池之外的容器 IPv4 地址：' > /dev/tty 2>/dev/null || die '请用 --ip 指定容器地址。'
+docker/install.sh	108	function	cleanup
+docker/install.sh	113	step	docker rm -f "$NAME" >/dev/null 2>&1 || true
+docker/install.sh	118	step	printf '新容器未完成启动，已尝试恢复原容器；配置与数据卷保留。\n' >&2
+docker/install.sh	126	step	mkdir "$DIR/.install.lock" 2>/dev/null || die '此目录已有安装任务；确认没有任务运行后再清理 .install.lock。'
+docker/install.sh	136	function	download_sources
+docker/install.sh	157	function	prefix_url
+docker/install.sh	164	function	adopt_source
+docker/install.sh	169	function	check_curl_ca
+docker/install.sh	173	function	fetch_text
+docker/install.sh	180	function	head_release_tag
+docker/install.sh	187	function	docker_release_available
+docker/install.sh	195	function	resolve_docker_release_tag
+docker/install.sh	223	function	valid_sha_file
+docker/install.sh	226	function	fetch_sha_across_sources
+docker/install.sh	230	step	rm -f "$_fsa_out"
+docker/install.sh	232	step	curl -fsSL --connect-timeout 5 --max-time 10 "$_fsa_full" -o "$_fsa_out" 2>/dev/null || _fsa_rc=$?
+docker/install.sh	237	step	rm -f "$_fsa_out"
+docker/install.sh	241	function	fetch_archive_verified
+docker/install.sh	245	step	rm -f "$_fav_out"
+docker/install.sh	247	step	curl -fL --connect-timeout 10 --speed-limit 30720 --speed-time 20 "$_fav_full" -o "$_fav_out" 2>/dev/null || _fav_rc=$?
+docker/install.sh	256	step	rm -f "$_fav_out"
+docker/install.sh	303	step	mkdir -p "$DIR/etc" "$DIR/data"
+docker/install.sh	328	step	printf '%s\n' "NAME=$NAME" "NETWORK=$NETWORK" "DRIVER=$DRIVER" "INTERFACE=$INTERFACE" "SUBNET=$SUBNET" "GATEWAY=$GATEWAY" "LAN_IP=$LAN_IP" "PANEL_PORT=$PANEL_PORT" "IMAGE=$IMAGE" > "$CONFIG.tmp"
+docker/install.sh	329	step	mv "$CONFIG.tmp" "$CONFIG"
+docker/third-party/logrotate/COPYING	24	step	this service if you wish), that you receive source code or can get it
+openwrt/bin/luci-compat.sh	4	function	openbox_install_luci_compat
+openwrt/bin/luci-compat.sh	15	step	mkdir -p "${_ob_lc_dst%/*}" && cp "$_ob_lc_src" "$_ob_lc_dst" && chmod 644 "$_ob_lc_dst" || return 1
+openwrt/bin/luci-compat.sh	20	step	rm -f "$_ob_lc_menu" || return 1
+openwrt/bin/luci-compat.sh	25	step	rm -f "$_ob_lc_dst" || return 1
+openwrt/bin/luci-compat.sh	30	step	mkdir -p "${_ob_lc_menu%/*}" && cp "$_ob_lc_src" "$_ob_lc_menu" && chmod 644 "$_ob_lc_menu" || return 1
+openwrt/bin/open-box	42	function	openbox_port_problem
+openwrt/bin/open-box	71	function	openbox_current_port
+openwrt/bin/open-box	78	function	meta_field
+openwrt/bin/open-box	85	function	svc_script
+openwrt/bin/open-box	96	function	lan_ip
+openwrt/bin/open-box	103	step	printf '%s\n' "${_ip:-<本机地址>}"
+openwrt/bin/open-box	107	function	run_node
+openwrt/bin/open-box	120	function	read_password
+openwrt/bin/open-box	128	function	_ob_proxy_ready
+openwrt/bin/open-box	132	function	_ob_is_direct_url
+openwrt/bin/open-box	139	function	_ob_fetch_once
+openwrt/bin/open-box	153	function	fetch
+openwrt/bin/open-box	167	function	_ob_head_tag_once
+openwrt/bin/open-box	182	function	_ob_head_tag
+openwrt/bin/open-box	196	function	_ob_router_release_ok
+openwrt/bin/open-box	207	function	latest_version
+openwrt/bin/open-box	262	function	version_less_than
+openwrt/bin/open-box	266	function	cmd_password
+openwrt/bin/open-box	272	function	cmd_check
+openwrt/bin/open-box	282	function	cmd_update
+openwrt/bin/open-box	291	function	panel_running
+openwrt/bin/open-box	305	function	cmd_port
+openwrt/bin/open-box	327	step	mkdir -p "$(dirname "$OPENBOX_PORT_FILE")" 2>/dev/null
+openwrt/bin/open-box	329	step	printf '%s\n' "$_new" > "$_tmp" || { echo "写不了端口文件:$OPENBOX_PORT_FILE" >&2; return 1; }
+openwrt/bin/open-box	330	step	mv -f "$_tmp" "$OPENBOX_PORT_FILE" || { echo "写不了端口文件:$OPENBOX_PORT_FILE" >&2; return 1; }
+openwrt/bin/open-box	334	step	uci -q set firewall.openbox_panel.dest_port="$_new"
+openwrt/bin/open-box	336	step	uci -q commit firewall
+openwrt/bin/open-box	360	function	run_deploy
+openwrt/bin/open-box	383	function	valid_deploy_target
+openwrt/bin/open-box	391	function	json_field
+openwrt/bin/open-box	395	function	cmd_start
+openwrt/bin/open-box	425	function	cmd_start_detach
+openwrt/bin/open-box	426	step	echo running > "$DEPLOY_STATUS${1:+.$1}" || return 1
+openwrt/bin/open-box	443	function	cmd_restart
+openwrt/bin/open-box	467	function	cmd_uninstall
+openwrt/bin/open-box	473	function	menu_password
+openwrt/bin/open-box	482	function	menu_check
+openwrt/bin/open-box	503	function	menu_restart
+openwrt/bin/open-box	511	function	menu_uninstall
+openwrt/bin/open-box	526	function	menu
+openwrt/bin/openbox-kernel	3	function	openbox_kernel_paths
+openwrt/bin/openbox-kernel	20	step	echo 'openbox: invalid router kernel selection' >&2
+openwrt/bin/openbox-kernel	26	function	openbox_kernel_ready
+openwrt/bin/openbox-kernel	32	function	openbox_kernel_mem_env
+openwrt/bin/openbox-kernel	85	function	openbox_kernel_exec
+openwrt/initd/openbox	54	function	openbox_restore_firewall
+openwrt/initd/openbox	61	step	uci -q commit firewall || return 1
+openwrt/initd/openbox	67	function	openbox_dnsmasq_mode
+openwrt/initd/openbox	81	function	openbox_dnsmasq_confdir
+openwrt/initd/openbox	91	function	openbox_instance_pid
+openwrt/initd/openbox	92	step	ubus call service list '{"name":"openbox"}' 2>/dev/null | sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' | head -n 1
+openwrt/initd/openbox	101	function	openbox_watch_start
+openwrt/initd/openbox	136	function	openbox_dnsmasq_logging_conflict
+openwrt/initd/openbox	146	function	openbox_strip_query_log
+openwrt/initd/openbox	153	function	openbox_dnsmasq_restart
+openwrt/initd/openbox	165	step	echo "dnsmasq 加上查询日志后起不来,开机重放时已自动去掉 $(date)" > "$DNSMASQ_QUERY_LOG_FAILED"
+openwrt/initd/openbox	166	step	rm -f "$DNSMASQ_QUERY_LOG"
+openwrt/initd/openbox	181	function	openbox_apply_takeover
+openwrt/initd/openbox	210	step	mkdir -p "$_ob_confdir"
+openwrt/initd/openbox	211	step	cp "$DNSMASQ_FORWARD_SRC" "$_ob_installed"
+openwrt/initd/openbox	215	step	rm -f "$_ob_installed"
+openwrt/initd/openbox	227	step	mkdir -p "${DNSMASQ_QUERY_LOG%/*}"
+openwrt/initd/openbox	228	step	ln -sf /dev/null "$DNSMASQ_QUERY_LOG"
+openwrt/initd/openbox	236	step	uci -q set dhcp.@dnsmasq[0].noresolv=1
+openwrt/initd/openbox	238	step	uci -q delete dhcp.@dnsmasq[0].noresolv
+openwrt/initd/openbox	240	step	uci -q commit dhcp
+openwrt/initd/openbox	258	step	mkdir -p "$DATA"
+openwrt/initd/openbox	259	step	uci -q show dhcp.@dnsmasq[0] > "$DNSMASQ_BACKUP"
+openwrt/initd/openbox	261	step	uci -q delete dhcp.@dnsmasq[0].server
+openwrt/initd/openbox	263	step	uci -q add_list dhcp.@dnsmasq[0].server="$_ob_server"
+openwrt/initd/openbox	265	step	uci -q set dhcp.@dnsmasq[0].noresolv=1
+openwrt/initd/openbox	266	step	uci -q commit dhcp
+openwrt/initd/openbox	268	step	echo "openbox: dnsmasq upstream re-pointed to sing-box ($_ob_want )" >&2
+openwrt/initd/openbox	274	function	openbox_entry_bypass
+openwrt/initd/openbox	312	function	openbox_apply_mark_rule
+openwrt/initd/openbox	326	function	openbox_clear_mark_rule
+openwrt/initd/openbox	328	step	while ip rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done
+openwrt/initd/openbox	349	function	openbox_replace_nft
+openwrt/initd/openbox	358	step	nft list table $NFT_TABLE >/dev/null 2>&1 && _ob_del="delete table $NFT_TABLE"
+openwrt/initd/openbox	363	step	if nft -f - < "$_ob_tmp" 2>"$_ob_err"; then
+openwrt/initd/openbox	364	step	rm -f "$_ob_tmp" "$_ob_err"
+openwrt/initd/openbox	377	step	if nft -f - < "$_ob_tmp" 2>/dev/null; then
+openwrt/initd/openbox	378	step	echo "$_ob_old_rmem" > /proc/sys/net/core/rmem_default 2>/dev/null
+openwrt/initd/openbox	379	step	rm -f "$_ob_tmp" "$_ob_err"
+openwrt/initd/openbox	384	step	cat "$_ob_err" >&2 2>/dev/null
+openwrt/initd/openbox	385	step	rm -f "$_ob_err"
+openwrt/initd/openbox	388	step	rm -f "$_ob_tmp"
+openwrt/initd/openbox	425	step	nft -f - < "$_ob_head" || _ob_rc=1
+openwrt/initd/openbox	429	step	printf '%s\n' "$_ob_line" > "$_ob_batch"
+openwrt/initd/openbox	430	step	nft -f - < "$_ob_batch" || { _ob_rc=1; break; }
+openwrt/initd/openbox	439	step	nft -f - < "$_ob_batch" || _ob_rc=1
+openwrt/initd/openbox	442	step	rm -f "$_ob_tmp" "$_ob_head" "$_ob_tail" "$_ob_elems" "$_ob_batch"
+openwrt/initd/openbox	448	function	openbox_clear_nft
+openwrt/initd/openbox	451	step	printf '%s\n' "$_ob_guard" | openbox_replace_nft >/dev/null 2>&1 || {
+openwrt/initd/openbox	452	step	nft delete table $NFT_TABLE >/dev/null 2>&1 && return 0
+openwrt/initd/openbox	453	step	echo "openbox: failed to clear interception in nft table $NFT_TABLE" >&2
+openwrt/initd/openbox	458	function	openbox_apply_nft
+openwrt/initd/openbox	492	function	openbox_load_modules
+openwrt/initd/openbox	506	function	openbox_clean_stale_nft
+openwrt/initd/openbox	509	step	echo "openbox: removing stale nftables table left by a previous kernel run" >&2
+openwrt/initd/openbox	510	step	nft delete table inet sing-box >/dev/null 2>&1
+openwrt/initd/openbox	513	step	echo "openbox: removing stale nftables table left by a previous mihomo run" >&2
+openwrt/initd/openbox	514	step	nft delete table inet mihomo >/dev/null 2>&1
+openwrt/initd/openbox	524	function	openbox_conflict_running
+openwrt/initd/openbox	531	function	openbox_conflicts
+openwrt/initd/openbox	544	function	openbox_refuse_if_conflict
+openwrt/initd/openbox	551	step	echo "openbox: $_ob_msg" >&2
+openwrt/initd/openbox	557	function	start_service
+openwrt/initd/openbox	627	function	openbox_cleanup
+openwrt/initd/openbox	630	step	uci -q show firewall | sed -n 's/^\(firewall\.openbox_srv_[A-Za-z0-9_]*\)=rule$/\1/p' |
+openwrt/initd/openbox	638	step	rm -f "$_ob_installed"
+openwrt/initd/openbox	652	step	uci -q delete dhcp.@dnsmasq[0].server
+openwrt/initd/openbox	653	step	uci -q delete dhcp.@dnsmasq[0].noresolv
+openwrt/initd/openbox	678	step	if uci -q commit dhcp; then
+openwrt/initd/openbox	680	step	rm -f "$DNSMASQ_BACKUP"
+openwrt/initd/openbox	682	step	uci -q revert dhcp
+openwrt/initd/openbox	683	step	echo "openbox: uci commit dhcp failed; keeping $DNSMASQ_BACKUP for retry" >&2
+openwrt/initd/openbox	686	step	rm -f "$DNSMASQ_BACKUP"
+openwrt/initd/openbox	693	step	rm -f "$DNSMASQ_QUERY_LOG"
+openwrt/initd/openbox	695	step	uci -q delete firewall.openbox_tun_forward
+openwrt/initd/openbox	696	step	uci -q delete firewall.openbox_tun_docker_forward
+openwrt/initd/openbox	697	step	uci -q delete firewall.openbox_tun_input
+openwrt/initd/openbox	698	step	uci -q delete firewall.openbox_v6block
+openwrt/initd/openbox	700	step	uci -q commit firewall
+openwrt/initd/openbox	716	function	stop_service
+openwrt/initd/openbox	725	function	openbox_wait_kernel_gone
+openwrt/initd/openbox	743	function	restart
+openwrt/initd/openbox-panel	14	function	start_service
+openwrt/initd/openbox-panel	16	step	echo "openbox-panel: binary not found at $PANEL_BIN" >&2
+openwrt/initd/openbox-panel	20	step	mkdir -p "$DATA"
+openwrt/initd/openbox-panel	24	step	chmod +x "$OPENBOX_ROOT/openwrt/bin/open-box" 2>/dev/null
+openwrt/initd/openbox-panel	25	step	ln -sf "$OPENBOX_ROOT/openwrt/bin/open-box" /usr/bin/open-box 2>/dev/null
+openwrt/initd/openbox-panel	33	step	mkdir -p /www/luci-static/resources/view/openbox 2>/dev/null
+openwrt/initd/openbox-panel	34	step	cp "$_luci_view_src" "$_luci_view_dst" 2>/dev/null && chmod 644 "$_luci_view_dst" 2>/dev/null
+openwrt/initd/openbox-panel	36	step	rm -f /www/luci-static/resources/view/openbox/status.js 2>/dev/null
+openwrt/initd/openbox-panel	43	step	echo "openbox-panel: failed to install Lua LuCI compatibility entry" >&2
+openwrt/initd/openbox-panel	80	function	stop_service
+openwrt/initd/openbox-panel	82	step	ln -sf /dev/null "$DNSMASQ_QUERY_LOG.sink" && mv -f "$DNSMASQ_QUERY_LOG.sink" "$DNSMASQ_QUERY_LOG" || return 0
+scripts/build-docker.sh	18	step	mkdir "$STAGE/root"
+scripts/build-docker.sh	19	step	tar -xzf "$DIR/$ASSET" -C "$STAGE/root"
+scripts/build-docker.sh	41	step	cp -R "$ROOT/docker" "$STAGE/docker"
+scripts/build-docker.sh	42	step	cp "$ROOT/docker/Dockerfile" "$STAGE/Dockerfile"
+scripts/deploy-dev.sh	24	function	info
+scripts/deploy-dev.sh	25	function	die
+scripts/deploy-dev.sh	40	step	printf '%s\n' "$1" > "$_TMPCMD"
+scripts/deploy-dev.sh	42	step	set timeout 900
+scripts/deploy-dev.sh	62	function	remote
+scripts/deploy-dev.sh	63	step	printf '%s\n' "$1" > "$_TMPREMOTE"
+scripts/deploy-dev.sh	67	function	push
+scripts/deploy-dev.sh	84	step	mkdir -p "$ROOT/panel/server/resources/geodata"
+scripts/dev-panel.sh	21	step	echo $! >"$pid_file"
+scripts/dev-panel.sh	24	step	if curl -sf "http://127.0.0.1:$port/api/health" >/dev/null; then
+scripts/dev-panel.sh	30	step	echo "FAIL: panel 未通过健康检查,日志见 .dev-panel.log" >&2
+scripts/fetch-upstream-kernel.sh	29	function	die
+scripts/fetch-upstream-kernel.sh	30	function	log
+scripts/fetch-upstream-kernel.sh	38	step	mkdir -p "$2"
+scripts/fetch-upstream-kernel.sh	45	function	fetch
+scripts/fetch-upstream-kernel.sh	95	function	sha_of
+scripts/fetch-upstream-kernel.sh	97	function	fetch_verified
+scripts/fetch-upstream-kernel.sh	107	step	tar -tzf "$TMP/kernel.tar.gz" | while IFS= read -r entry; do
+scripts/fetch-upstream-kernel.sh	114	step	mkdir -p "$TMP/k"
+scripts/fetch-upstream-kernel.sh	115	step	tar -xzf "$TMP/kernel.tar.gz" -C "$TMP/k"
+scripts/fetch-upstream-kernel.sh	130	step	rm -rf "$BUNDLE"
+scripts/fetch-upstream-kernel.sh	131	step	mkdir -p "$BUNDLE"
+scripts/fetch-upstream-kernel.sh	132	step	cp "$TMP/k/bin/sing-box" "$BUNDLE/sing-box"
+scripts/fetch-upstream-kernel.sh	133	step	chmod +x "$BUNDLE/sing-box"
+scripts/fetch-upstream-kernel.sh	134	step	cp "$TMP/k/bin/sing-box.LICENSE" "$BUNDLE/LICENSE"
+scripts/fetch-upstream-kernel.sh	135	step	cp "$TMP/k/bin/sing-box.BUILD-INFO.json" "$BUNDLE/BUILD-INFO.json"
+scripts/fetch-upstream-kernel.sh	145	step	rm -f "$OUT/$SRC" "$OUT/$SRC.sha256"
+scripts/fetch-upstream-kernel.sh	152	step	mkdir -p "$TMP/app" "$OUT/compat"
+scripts/fetch-upstream-kernel.sh	153	step	if tar -xzf "$TMP/app.tar.gz" -C "$TMP/app" openwrt/bin/compat 2>/dev/null; then
+scripts/fetch-upstream-kernel.sh	154	step	cp "$TMP/app/openwrt/bin/compat/"libobmadvise-*.so "$OUT/compat/" 2>/dev/null \
+scripts/install.sh	55	function	info
+scripts/install.sh	56	function	warn
+scripts/install.sh	69	function	openbox_env_report
+scripts/install.sh	75	step	echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"
+scripts/install.sh	76	step	echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd)"
+scripts/install.sh	77	step	echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"
+scripts/install.sh	79	step	echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在 "mp" ("$3", "$4")" } } } END { print best }' /proc/mounts 2>/dev/null)"
+scripts/install.sh	80	step	echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"
+scripts/install.sh	81	step	echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"
+scripts/install.sh	86	step	rm -rf "$_er_probe" 2>/dev/null
+scripts/install.sh	94	step	echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"
+scripts/install.sh	99	step	for _er_t in tar gzip; do
+scripts/install.sh	103	step	for _er_t in mktemp ss netstat uci nft; do
+scripts/install.sh	123	function	openbox_pick_tmp_parent
+scripts/install.sh	128	step	mkdir -p "$_optp" 2>/dev/null || continue
+scripts/install.sh	130	step	rm -rf "$_optp_probe" 2>/dev/null
+scripts/install.sh	141	function	ensure_tmp_parent
+scripts/install.sh	150	function	drain_stdin
+scripts/install.sh	156	step	timeout 3 cat >/dev/null 2>&1
+scripts/install.sh	169	function	cleanup_partial_install
+scripts/install.sh	172	step	echo "[open-box] 安装没有完成,清理这次铺下的文件(保留 $INSTALL_ROOT/data)..." >&2
+scripts/install.sh	174	step	rm -f /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service
+scripts/install.sh	175	step	systemctl daemon-reload >/dev/null 2>&1 || true
+scripts/install.sh	177	step	rm -f /etc/init.d/openbox /etc/init.d/openbox-panel
+scripts/install.sh	178	step	rm -rf /www/luci-static/resources/view/openbox /tmp/luci-*cache* 2>/dev/null || true
+scripts/install.sh	179	step	rm -f /usr/share/luci/menu.d/luci-app-openbox.json /usr/share/rpcd/acl.d/luci-app-openbox.json /usr/lib/lua/luci/controller/openbox_compat.lua
+scripts/install.sh	182	step	rm -f "$CLI_LINK"
+scripts/install.sh	189	step	echo "[open-box] 已清理,排除问题后重新运行安装脚本即可。" >&2
+scripts/install.sh	192	function	die
+scripts/install.sh	193	step	echo "[open-box] 错误:$*" >&2
+scripts/install.sh	200	function	usage
+scripts/install.sh	215	function	safe_rm_rf
+scripts/install.sh	220	step	rm -rf -- "$target"
+scripts/install.sh	226	function	extract_tgz
+scripts/install.sh	227	step	tar -xzf "$1" -C "$2" && return 0
+scripts/install.sh	231	step	busybox tar -xzf "$1" -C "$2" && return 0
+scripts/install.sh	238	function	make_tmp_dir
+scripts/install.sh	258	function	openbox_port_problem
+scripts/install.sh	287	function	openbox_current_port
+scripts/install.sh	343	function	check_root
+scripts/install.sh	351	function	detect_platform
+scripts/install.sh	367	function	map_arch
+scripts/install.sh	378	function	free_space_kb
+scripts/install.sh	387	function	check_storage
+scripts/install.sh	397	function	check_memory
+scripts/install.sh	408	function	check_existing_install
+scripts/install.sh	433	step	curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/update.sh | sh
+scripts/install.sh	435	step	curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/update.sh | sh
+scripts/install.sh	442	function	check_conflicts
+scripts/install.sh	457	function	openbox_musl_version
+scripts/install.sh	464	function	openbox_musl_too_old
+scripts/install.sh	476	function	openbox_old_firmware_message
+scripts/install.sh	520	step	printf '请重新输入面板端口(直接回车用 %s): ' "$PANEL_PORT" > /dev/tty 2>/dev/null || break
+scripts/install.sh	544	function	dep_ok
+scripts/install.sh	558	function	dep_pkg
+scripts/install.sh	567	function	dep_effect
+scripts/install.sh	582	function	dep_feeds
+scripts/install.sh	584	step	opkg) echo "/etc/opkg/distfeeds.conf" ;;
+scripts/install.sh	585	step	apk) echo "/etc/apk/repositories.d/distfeeds.list" ;;
+scripts/install.sh	590	function	ensure_dependencies
+scripts/install.sh	671	function	detect_downloader
+scripts/install.sh	684	function	openbox_is_direct_url
+scripts/install.sh	691	function	openbox_file_size
+scripts/install.sh	703	function	openbox_kill_pid
+scripts/install.sh	715	function	openbox_sha256
+scripts/install.sh	725	function	openbox_looks_like_html
+scripts/install.sh	734	function	openbox_verify_download
+scripts/install.sh	764	function	_fetch_stdout_with_proxy
+scripts/install.sh	769	step	curl) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" curl -fsSL --noproxy "$_fsp_np" --connect-timeout 5 --max-time 15 "$_fsp_url" ;;
+scripts/install.sh	770	step	wget) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" wget -q -T 15 -O - "$_fsp_url" ;;
+scripts/install.sh	774	function	fetch_to_stdout
+scripts/install.sh	792	function	_fetch_file_with_proxy
+scripts/install.sh	798	step	curl) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" curl -fsSL --noproxy "$_ffp_np" --connect-timeout 10 --speed-limit 30720 --speed-time 20 -o "$_ffp_out" "$_ffp_url" ;;
+scripts/install.sh	799	step	wget) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" wget -q -T 20 -O "$_ffp_out" "$_ffp_url" ;;
+scripts/install.sh	804	function	fetch_to_file
+scripts/install.sh	824	function	build_url
+scripts/install.sh	843	function	openbox_download_sources
+scripts/install.sh	885	function	openbox_unmirror_url
+scripts/install.sh	907	function	openbox_init_adopted_source
+scripts/install.sh	925	function	openbox_adopt_source
+scripts/install.sh	932	function	openbox_source_label
+scripts/install.sh	935	function	openbox_short_source_label
+scripts/install.sh	955	function	_rr_is_direct
+scripts/install.sh	961	function	_rr_ver_lt
+scripts/install.sh	973	function	_rr_head_tag
+scripts/install.sh	978	step	curl) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" curl -sI --noproxy "$_rht_np" --connect-timeout 5 --max-time 10 "$_rht_url" 2>/dev/null ;;
+scripts/install.sh	979	step	wget) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" wget -q -O - -T 10 "$_rht_url" 2>/dev/null | sed -n 's|.*/releases/tag/\(v[0-9][0-9A-Za-z._-]*\).*|\1|p' | head -n 1 ;;
+scripts/install.sh	982	function	resolve_latest_tag_from
+scripts/install.sh	997	function	_rr_get_text
+scripts/install.sh	1003	step	curl) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" curl -fsSL --noproxy "$_rgt_np" --connect-timeout 5 --max-time "$_rgt_to" "$_rgt_url" ;;
+scripts/install.sh	1004	step	wget) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" wget -q -O - -T "$_rgt_to" "$_rgt_url" ;;
+scripts/install.sh	1008	function	router_release_text
+scripts/install.sh	1044	function	router_release_available
+scripts/install.sh	1052	function	_rr_resolve_single
+scripts/install.sh	1099	function	resolve_router_release_tag
+scripts/install.sh	1158	function	resolve_latest_tag_now
+scripts/install.sh	1185	function	set_asset_urls
+scripts/install.sh	1198	function	valid_sha_file
+scripts/install.sh	1205	function	valid_json_file
+scripts/install.sh	1224	function	valid_trusted_file
+scripts/install.sh	1236	function	_fetch_probe_with_proxy
+scripts/install.sh	1242	step	curl) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" curl -fsSL --noproxy "$_fp_np" --connect-timeout 5 --max-time 10 -o "$_fp_out" "$_fp_url" ;;
+scripts/install.sh	1243	step	wget) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" wget -q -T 10 -O "$_fp_out" "$_fp_url" ;;
+scripts/install.sh	1247	function	fetch_to_file_probe
+scripts/install.sh	1267	function	fetch_to_file_trusted
+scripts/install.sh	1278	step	rm -f "$_ftt_out"
+scripts/install.sh	1283	step	rm -f "$_ftt_out"
+scripts/install.sh	1287	step	rm -f "$_ftt_out"
+scripts/install.sh	1292	step	rm -f "$_ftt_out"
+scripts/install.sh	1296	step	rm -f "$_ftt_out"
+scripts/install.sh	1300	step	rm -f "$_ftt_out"
+scripts/install.sh	1307	step	rm -f "$_ftt_out"
+scripts/install.sh	1321	step	rm -f "$_ftt_out"
+scripts/install.sh	1325	step	rm -f "$_ftt_out"
+scripts/install.sh	1332	step	rm -f "$_ftt_out"
+scripts/install.sh	1340	function	probe_mirror_prefix
+scripts/install.sh	1343	step	rm -f "$probe_file"
+scripts/install.sh	1364	step	rm -f "$probe_file"
+scripts/install.sh	1370	step	rm -f "$probe_file"
+scripts/install.sh	1382	function	_download_watched_once
+scripts/install.sh	1387	step	rm -f "$_dw_out"
+scripts/install.sh	1389	step	curl) env http_proxy="$_dw_px" https_proxy="$_dw_px" HTTP_PROXY="$_dw_px" HTTPS_PROXY="$_dw_px" all_proxy="" ALL_PROXY="" no_proxy="$_dw_np" curl -fsSL --noproxy "$_dw_np" --connect-timeout 10 --speed-limit 30720 --speed-time 20 -o "$_dw_out" "$_dw_url" & ;;
+scripts/install.sh	1390	step	wget) env http_proxy="$_dw_px" https_proxy="$_dw_px" HTTP_PROXY="$_dw_px" HTTPS_PROXY="$_dw_px" all_proxy="" ALL_PROXY="" no_proxy="$_dw_np" wget -q -T 20 -O "$_dw_out" "$_dw_url" & ;;
+scripts/install.sh	1417	step	rm -f "$_dw_out"
+scripts/install.sh	1429	step	rm -f "$_dw_out"
+scripts/install.sh	1437	step	rm -f "$_dw_out"
+scripts/install.sh	1446	function	download_asset
+scripts/install.sh	1467	step	rm -f "$_da_out"
+scripts/install.sh	1494	step	rm -f "$_da_out"
+scripts/install.sh	1547	step	mkdir -p "$INSTALL_ROOT" || die "无法创建 $INSTALL_ROOT(权限不足?)。"
+scripts/install.sh	1563	step	chown -R 0:0 "$INSTALL_ROOT" || warn "重置 $INSTALL_ROOT 属主为 root 失败,可能不影响使用。"
+scripts/install.sh	1573	function	openbox_glibc_node
+scripts/install.sh	1585	step	rm -rf "$_gn_tmp"
+scripts/install.sh	1586	step	mkdir -p "$_gn_tmp" || { echo "无法创建 $_gn_tmp"; return 1; }
+scripts/install.sh	1589	step	echo "  从 $_gn_base 下载 $_gn_name.tar.xz ..." >&2
+scripts/install.sh	1590	step	rm -f "$_gn_tmp/SHASUMS256.txt" "$_gn_tmp/$_gn_name.tar.xz"
+scripts/install.sh	1596	step	echo "  校验不符,换一个源" >&2
+scripts/install.sh	1600	step	rm -rf "$_gn_tmp"
+scripts/install.sh	1604	step	mkdir -p "$_gn_root/node/bin"
+scripts/install.sh	1605	step	mv -f "$_gn_tmp/$_gn_name/bin/node" "$_gn_root/node/bin/node" || { rm -rf "$_gn_tmp"; echo "替换 node/bin/node 失败"; return 1; }
+scripts/install.sh	1606	step	chmod +x "$_gn_root/node/bin/node"
+scripts/install.sh	1607	step	rm -rf "$_gn_root/node/lib" "$_gn_tmp"
+scripts/install.sh	1608	step	printf 'glibc %s\n' "$_gn_ver" > "$_gn_root/node/.flavor"
+scripts/install.sh	1627	function	openbox_node_try
+scripts/install.sh	1632	function	openbox_node_smoke
+scripts/install.sh	1638	step	rm -f "$_ob_preload_file"
+scripts/install.sh	1647	step	if mkdir -p "$INSTALL_ROOT/data" && printf '%s\n' "$INSTALL_ROOT/openwrt/bin/compat/$_ob_lib" > "$_ob_preload_file"; then
+scripts/install.sh	1648	step	echo "[open-box] 这台设备的内核没有 madvise 系统调用,随包 Node 改用兼容库运行($INSTALL_ROOT/openwrt/bin/compat/$_ob_lib)。" >&2
+scripts/install.sh	1671	function	openbox_panel_smoke
+scripts/install.sh	1711	step	mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"
+scripts/install.sh	1714	step	mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"
+scripts/install.sh	1715	step	printf '%s\n' "$PANEL_PORT" > "$INSTALL_ROOT/data/panel-port" || die "无法写入面板端口文件。"
+scripts/install.sh	1721	step	chmod +x "$INSTALL_ROOT/debian/bin/"* "$INSTALL_ROOT/debian/shim/"* 2>/dev/null || true
+scripts/install.sh	1722	step	cp "$INSTALL_ROOT/debian/systemd/openbox.service" /etc/systemd/system/openbox.service || die "无法安装 /etc/systemd/system/openbox.service。"
+scripts/install.sh	1723	step	cp "$INSTALL_ROOT/debian/systemd/openbox-panel.service" /etc/systemd/system/openbox-panel.service || die "无法安装 /etc/systemd/system/openbox-panel.service。"
+scripts/install.sh	1724	step	chmod 644 /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service 2>/dev/null || true
+scripts/install.sh	1725	step	systemctl daemon-reload || warn "systemctl daemon-reload 失败,单元文件可能要等重启后才生效。"
+scripts/install.sh	1727	step	cp "$INSTALL_ROOT/openwrt/initd/openbox" /etc/init.d/openbox || die "无法安装 /etc/init.d/openbox。"
+scripts/install.sh	1728	step	cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" /etc/init.d/openbox-panel || die "无法安装 /etc/init.d/openbox-panel。"
+scripts/install.sh	1729	step	chmod +x /etc/init.d/openbox /etc/init.d/openbox-panel
+scripts/install.sh	1735	step	chmod +x "$INSTALL_ROOT/openwrt/bin/open-box" 2>/dev/null || true
+scripts/install.sh	1736	step	ln -sf "$INSTALL_ROOT/openwrt/bin/open-box" "$CLI_LINK" || warn "无法创建 $CLI_LINK(不影响面板;需要时可直接运行 $INSTALL_ROOT/openwrt/bin/open-box)。"
+scripts/install.sh	1741	step	mkdir -p /www/luci-static/resources/view/openbox || die "无法创建 LuCI 视图目录。"
+scripts/install.sh	1746	step	cp "$INSTALL_ROOT/openwrt/luci/htdocs/luci-static/resources/view/openbox/"*.js \
+scripts/install.sh	1748	step	chmod 644 /www/luci-static/resources/view/openbox/*.js 2>/dev/null || true
+scripts/install.sh	1750	step	mkdir -p /usr/share/luci/menu.d || die "无法创建 LuCI 菜单目录。"
+scripts/install.sh	1751	step	cp "$INSTALL_ROOT/openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json" \
+scripts/install.sh	1753	step	chmod 644 /usr/share/luci/menu.d/luci-app-openbox.json 2>/dev/null || true
+scripts/install.sh	1759	step	mkdir -p /usr/share/rpcd/acl.d || die "无法创建 rpcd ACL 目录。"
+scripts/install.sh	1769	step	cp "$_ACL_SRC" "$_ACL_DST" || die "无法安装 rpcd ACL 文件。"
+scripts/install.sh	1770	step	chmod 644 "$_ACL_DST" 2>/dev/null || true
+scripts/install.sh	1777	step	rm -rf /tmp/luci-*cache* 2>/dev/null || true
+scripts/singbox-tcp-dns-hotfix/build.sh	11	step	mkdir -p "$hotfix_output"
+scripts/singbox-tcp-dns-hotfix/build.sh	35	step	cp "$OPENBOX_SINGBOX_SOURCE_ARCHIVE" "$hotfix_work/source.tar.gz"
+scripts/singbox-tcp-dns-hotfix/build.sh	37	step	curl -fSL --connect-timeout 10 --max-time 120 \
+scripts/singbox-tcp-dns-hotfix/build.sh	47	step	tar -xzf "$hotfix_work/source.tar.gz" -C "$hotfix_work"
+scripts/singbox-tcp-dns-hotfix/build.sh	51	step	cp "$hotfix_dir/tcp_short_connection_test.go" dns/transport/openbox_tcp_test.go
+scripts/singbox-tcp-dns-hotfix/build.sh	52	step	cp "$hotfix_dir/http_latency_test.go" common/urltest/openbox_http_test.go
+scripts/singbox-tcp-dns-hotfix/build.sh	75	step	mkdir -p "$hotfix_bundle"
+scripts/singbox-tcp-dns-hotfix/build.sh	89	step	mv "$hotfix_binary.tmp" "$hotfix_binary"
+scripts/singbox-tcp-dns-hotfix/build.sh	90	step	cp LICENSE "$hotfix_bundle/LICENSE"
+scripts/singbox-tcp-dns-hotfix/build.sh	96	step	cp -R "$PWD" "$hotfix_source_bundle"
+scripts/singbox-tcp-dns-hotfix/build.sh	97	step	mkdir -p "$hotfix_source_bundle/open-box-patch"
+scripts/singbox-tcp-dns-hotfix/build.sh	98	step	cp "$hotfix_dir"/*.sh "$hotfix_dir"/*.py "$hotfix_dir"/*.go "$hotfix_dir"/*.patch "$hotfix_dir/README.md" "$hotfix_source_bundle/open-box-patch/"
+scripts/singbox-tcp-dns-hotfix/build.sh	99	step	cp "$hotfix_dir/../dt-needed.py" "$hotfix_source_bundle/open-box-patch/"
+scripts/singbox-tcp-dns-hotfix/http-latency.patch	18	step	timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 16)
+scripts/singbox-tcp-dns-hotfix/http-latency.patch	38	step	timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 32)
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	4	step	mkdir -p "$toolchain_cache"
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	34	function	toolchain_fetch
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	36	step	curl -fSL --retry 3 --connect-timeout 10 --max-time 300 "$1" -o "$2.part"
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	37	step	mv "$2.part" "$2"
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	50	step	mkdir -p "$toolchain_clang_dir"
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	51	step	tar -xJf "$toolchain_clang_tar" -C "$toolchain_clang_dir"
+scripts/singbox-tcp-dns-hotfix/toolchain.sh	54	step	tar -xJf "$toolchain_sysroot_tar" -C "$hotfix_work"
+scripts/uninstall.sh	37	function	info
+scripts/uninstall.sh	38	function	warn
+scripts/uninstall.sh	42	function	write_status
+scripts/uninstall.sh	65	function	openbox_env_report
+scripts/uninstall.sh	71	step	echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"
+scripts/uninstall.sh	72	step	echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd)"
+scripts/uninstall.sh	73	step	echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"
+scripts/uninstall.sh	75	step	echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在 "mp" ("$3", "$4")" } } } END { print best }' /proc/mounts 2>/dev/null)"
+scripts/uninstall.sh	76	step	echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"
+scripts/uninstall.sh	77	step	echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"
+scripts/uninstall.sh	82	step	rm -rf "$_er_probe" 2>/dev/null
+scripts/uninstall.sh	90	step	echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"
+scripts/uninstall.sh	95	step	for _er_t in tar gzip; do
+scripts/uninstall.sh	99	step	for _er_t in mktemp ss netstat uci nft; do
+scripts/uninstall.sh	119	function	openbox_pick_tmp_parent
+scripts/uninstall.sh	124	step	mkdir -p "$_optp" 2>/dev/null || continue
+scripts/uninstall.sh	126	step	rm -rf "$_optp_probe" 2>/dev/null
+scripts/uninstall.sh	136	function	drain_stdin
+scripts/uninstall.sh	142	step	timeout 3 cat >/dev/null 2>&1
+scripts/uninstall.sh	151	function	die
+scripts/uninstall.sh	152	step	echo "[open-box] 错误:$*" >&2
+scripts/uninstall.sh	159	function	usage
+scripts/uninstall.sh	170	function	safe_rm_rf
+scripts/uninstall.sh	175	step	rm -rf -- "$target"
+scripts/uninstall.sh	187	step	cp -f -- "$0" "$_self_copy" || die "无法复制卸载脚本到临时目录:$UNINSTALL_TMP_PARENT,请改用:wget -O- <脚本地址> | sh"
+scripts/uninstall.sh	188	step	chmod +x "$_self_copy" 2>/dev/null || true
+scripts/uninstall.sh	219	function	check_root
+scripts/uninstall.sh	227	function	detect_platform
+scripts/uninstall.sh	323	step	nft delete table inet openbox >/dev/null 2>&1 || true
+scripts/uninstall.sh	324	step	nft delete table inet openbox_dns_transition >/dev/null 2>&1 || true
+scripts/uninstall.sh	330	step	uci -q delete firewall.openbox_panel || true
+scripts/uninstall.sh	331	step	uci -q delete firewall.openbox_dns || true
+scripts/uninstall.sh	332	step	uci -q delete firewall.openbox_tun_forward || true
+scripts/uninstall.sh	333	step	uci -q delete firewall.openbox_tun_docker_forward || true
+scripts/uninstall.sh	334	step	uci -q delete firewall.openbox_tun_input || true
+scripts/uninstall.sh	335	step	uci -q delete firewall.openbox_v6block || true
+scripts/uninstall.sh	337	step	uci -q delete "firewall.$_ob_rule" || true
+scripts/uninstall.sh	342	step	uci -q commit firewall
+scripts/uninstall.sh	352	step	rm -f /etc/init.d/openbox /etc/init.d/openbox-panel
+scripts/uninstall.sh	355	step	rm -f /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service
+scripts/uninstall.sh	356	step	systemctl daemon-reload >/dev/null 2>&1 || true
+scripts/uninstall.sh	361	step	rm -f /www/luci-static/resources/view/openbox/main.js /www/luci-static/resources/view/openbox/status.js
+scripts/uninstall.sh	365	step	rm -f /usr/share/luci/menu.d/luci-app-openbox.json
+scripts/uninstall.sh	366	step	rm -f /usr/lib/lua/luci/controller/openbox_compat.lua
+scripts/uninstall.sh	367	step	rm -f /usr/share/rpcd/acl.d/luci-app-openbox.json
+scripts/uninstall.sh	372	step	rm -rf /tmp/luci-*cache* 2>/dev/null || true
+scripts/update.sh	99	function	info
+scripts/update.sh	100	function	warn
+scripts/update.sh	113	function	openbox_env_report
+scripts/update.sh	119	step	echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"
+scripts/update.sh	120	step	echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd)"
+scripts/update.sh	121	step	echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"
+scripts/update.sh	123	step	echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在 "mp" ("$3", "$4")" } } } END { print best }' /proc/mounts 2>/dev/null)"
+scripts/update.sh	124	step	echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"
+scripts/update.sh	125	step	echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"
+scripts/update.sh	130	step	rm -rf "$_er_probe" 2>/dev/null
+scripts/update.sh	138	step	echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"
+scripts/update.sh	143	step	for _er_t in tar gzip; do
+scripts/update.sh	147	step	for _er_t in mktemp ss netstat uci nft; do
+scripts/update.sh	166	function	openbox_glibc_node
+scripts/update.sh	178	step	rm -rf "$_gn_tmp"
+scripts/update.sh	179	step	mkdir -p "$_gn_tmp" || { echo "无法创建 $_gn_tmp"; return 1; }
+scripts/update.sh	182	step	echo "  从 $_gn_base 下载 $_gn_name.tar.xz ..." >&2
+scripts/update.sh	183	step	rm -f "$_gn_tmp/SHASUMS256.txt" "$_gn_tmp/$_gn_name.tar.xz"
+scripts/update.sh	189	step	echo "  校验不符,换一个源" >&2
+scripts/update.sh	193	step	rm -rf "$_gn_tmp"
+scripts/update.sh	197	step	mkdir -p "$_gn_root/node/bin"
+scripts/update.sh	198	step	mv -f "$_gn_tmp/$_gn_name/bin/node" "$_gn_root/node/bin/node" || { rm -rf "$_gn_tmp"; echo "替换 node/bin/node 失败"; return 1; }
+scripts/update.sh	199	step	chmod +x "$_gn_root/node/bin/node"
+scripts/update.sh	200	step	rm -rf "$_gn_root/node/lib" "$_gn_tmp"
+scripts/update.sh	201	step	printf 'glibc %s\n' "$_gn_ver" > "$_gn_root/node/.flavor"
+scripts/update.sh	220	function	openbox_node_try
+scripts/update.sh	225	function	openbox_node_smoke
+scripts/update.sh	231	step	rm -f "$_ob_preload_file"
+scripts/update.sh	240	step	if mkdir -p "$INSTALL_ROOT/data" && printf '%s\n' "$INSTALL_ROOT/openwrt/bin/compat/$_ob_lib" > "$_ob_preload_file"; then
+scripts/update.sh	241	step	echo "[open-box] 这台设备的内核没有 madvise 系统调用,随包 Node 改用兼容库运行($INSTALL_ROOT/openwrt/bin/compat/$_ob_lib)。" >&2
+scripts/update.sh	264	function	openbox_panel_smoke
+scripts/update.sh	290	function	openbox_pick_tmp_parent
+scripts/update.sh	295	step	mkdir -p "$_optp" 2>/dev/null || continue
+scripts/update.sh	297	step	rm -rf "$_optp_probe" 2>/dev/null
+scripts/update.sh	308	function	ensure_tmp_parent
+scripts/update.sh	317	function	drain_stdin
+scripts/update.sh	323	step	timeout 3 cat >/dev/null 2>&1
+scripts/update.sh	332	function	die
+scripts/update.sh	341	step	echo "[open-box] 错误:$_die_msg" >&2
+scripts/update.sh	349	function	append_attempt
+scripts/update.sh	362	function	write_status
+scripts/update.sh	397	function	status_field
+scripts/update.sh	402	function	cancel_requested
+scripts/update.sh	412	function	check_cancel_and_abort
+scripts/update.sh	420	function	safe_rm_rf
+scripts/update.sh	425	step	rm -rf -- "$target"
+scripts/update.sh	431	function	extract_tgz
+scripts/update.sh	432	step	tar -xzf "$1" -C "$2" && return 0
+scripts/update.sh	436	step	busybox tar -xzf "$1" -C "$2" && return 0
+scripts/update.sh	443	function	make_tmp_dir
+scripts/update.sh	457	function	now_ms
+scripts/update.sh	482	function	detect_downloader
+scripts/update.sh	492	function	openbox_is_direct_url
+scripts/update.sh	499	function	openbox_file_size
+scripts/update.sh	511	function	openbox_kill_pid
+scripts/update.sh	523	function	openbox_sha256
+scripts/update.sh	533	function	openbox_looks_like_html
+scripts/update.sh	542	function	openbox_verify_download
+scripts/update.sh	572	function	_fetch_stdout_with_proxy
+scripts/update.sh	577	step	curl) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" curl -fsSL --noproxy "$_fsp_np" --connect-timeout 5 --max-time 15 "$_fsp_url" ;;
+scripts/update.sh	578	step	wget) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" wget -q -T 15 -O - "$_fsp_url" ;;
+scripts/update.sh	582	function	fetch_to_stdout
+scripts/update.sh	600	function	_fetch_file_with_proxy
+scripts/update.sh	606	step	curl) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" curl -fsSL --noproxy "$_ffp_np" --connect-timeout 10 --speed-limit 30720 --speed-time 20 -o "$_ffp_out" "$_ffp_url" ;;
+scripts/update.sh	607	step	wget) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" wget -q -T 20 -O "$_ffp_out" "$_ffp_url" ;;
+scripts/update.sh	611	function	fetch_to_file
+scripts/update.sh	629	function	build_url
+scripts/update.sh	648	function	openbox_download_sources
+scripts/update.sh	690	function	openbox_unmirror_url
+scripts/update.sh	712	function	openbox_init_adopted_source
+scripts/update.sh	730	function	openbox_adopt_source
+scripts/update.sh	737	function	openbox_source_label
+scripts/update.sh	740	function	openbox_short_source_label
+scripts/update.sh	756	function	openbox_core_service
+scripts/update.sh	763	function	flush_system_dns_cache
+scripts/update.sh	774	function	prepare_core_for_fetch
+scripts/update.sh	811	function	openbox_fetch_proxy_ready
+scripts/update.sh	816	function	restore_core_if_suspended
+scripts/update.sh	829	function	stop_core_for_commit
+scripts/update.sh	851	function	_fetch_probe_with_proxy
+scripts/update.sh	857	step	curl) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" curl -fsSL --noproxy "$_fp_np" --connect-timeout 5 --max-time 10 -o "$_fp_out" "$_fp_url" ;;
+scripts/update.sh	858	step	wget) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" wget -q -T 10 -O "$_fp_out" "$_fp_url" ;;
+scripts/update.sh	862	function	fetch_to_file_probe
+scripts/update.sh	880	function	valid_sha_file
+scripts/update.sh	887	function	valid_json_file
+scripts/update.sh	906	function	valid_trusted_file
+scripts/update.sh	920	function	fetch_to_file_trusted
+scripts/update.sh	931	step	rm -f "$_ftt_out"
+scripts/update.sh	936	step	rm -f "$_ftt_out"
+scripts/update.sh	940	step	rm -f "$_ftt_out"
+scripts/update.sh	945	step	rm -f "$_ftt_out"
+scripts/update.sh	949	step	rm -f "$_ftt_out"
+scripts/update.sh	953	step	rm -f "$_ftt_out"
+scripts/update.sh	960	step	rm -f "$_ftt_out"
+scripts/update.sh	974	step	rm -f "$_ftt_out"
+scripts/update.sh	978	step	rm -f "$_ftt_out"
+scripts/update.sh	985	step	rm -f "$_ftt_out"
+scripts/update.sh	993	function	_probe_content_length_with_proxy
+scripts/update.sh	998	step	curl)
+scripts/update.sh	1003	step	wget)
+scripts/update.sh	1008	function	probe_content_length
+scripts/update.sh	1026	function	download_with_progress
+scripts/update.sh	1056	step	rm -f "$_dwf_out"
+scripts/update.sh	1091	step	rm -f "$_dwf_out"
+scripts/update.sh	1101	function	download_with_progress_once
+scripts/update.sh	1115	step	rm -f "$_dwp_out"
+scripts/update.sh	1117	step	curl) env http_proxy="$_dwp_px" https_proxy="$_dwp_px" HTTP_PROXY="$_dwp_px" HTTPS_PROXY="$_dwp_px" all_proxy="" ALL_PROXY="" no_proxy="$_dwp_np" curl -fsSL --noproxy "$_dwp_np" --connect-timeout 10 --speed-limit 30720 --speed-time 20 -o "$_dwp_out" "$_dwp_url" & ;;
+scripts/update.sh	1118	step	wget) env http_proxy="$_dwp_px" https_proxy="$_dwp_px" HTTP_PROXY="$_dwp_px" HTTPS_PROXY="$_dwp_px" all_proxy="" ALL_PROXY="" no_proxy="$_dwp_np" wget -q -T 20 -O "$_dwp_out" "$_dwp_url" & ;;
+scripts/update.sh	1132	step	rm -f "$_dwp_out"
+scripts/update.sh	1158	step	rm -f "$_dwp_out"
+scripts/update.sh	1172	step	rm -f "$_dwp_out"
+scripts/update.sh	1182	step	rm -f "$_dwp_out"
+scripts/update.sh	1187	step	rm -f "$_dwp_out"
+scripts/update.sh	1201	function	_rr_is_direct
+scripts/update.sh	1207	function	_rr_ver_lt
+scripts/update.sh	1219	function	_rr_head_tag
+scripts/update.sh	1224	step	curl) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" curl -sI --noproxy "$_rht_np" --connect-timeout 5 --max-time 10 "$_rht_url" 2>/dev/null ;;
+scripts/update.sh	1225	step	wget) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" wget -q -O - -T 10 "$_rht_url" 2>/dev/null | sed -n 's|.*/releases/tag/\(v[0-9][0-9A-Za-z._-]*\).*|\1|p' | head -n 1 ;;
+scripts/update.sh	1228	function	resolve_latest_tag_from
+scripts/update.sh	1243	function	_rr_get_text
+scripts/update.sh	1249	step	curl) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" curl -fsSL --noproxy "$_rgt_np" --connect-timeout 5 --max-time "$_rgt_to" "$_rgt_url" ;;
+scripts/update.sh	1250	step	wget) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" wget -q -O - -T "$_rgt_to" "$_rgt_url" ;;
+scripts/update.sh	1254	function	router_release_text
+scripts/update.sh	1290	function	router_release_available
+scripts/update.sh	1298	function	_rr_resolve_single
+scripts/update.sh	1345	function	resolve_router_release_tag
+scripts/update.sh	1405	function	probe_mirror_prefix
+scripts/update.sh	1408	step	rm -f "$probe_file"
+scripts/update.sh	1429	step	rm -f "$probe_file"
+scripts/update.sh	1435	step	rm -f "$probe_file"
+scripts/update.sh	1485	step	cp -f -- "$0" "$_self_copy" || die "无法把升级脚本复制到临时目录:$TMP_PARENT,请改用:wget -O- <脚本地址> | sh"
+scripts/update.sh	1486	step	chmod +x "$_self_copy" 2>/dev/null || true
+scripts/update.sh	1798	step	rm -f "$CANCEL_FLAG" 2>/dev/null || true
+scripts/update.sh	1814	step	echo $$ > /sys/fs/cgroup/cgroup.procs 2>/dev/null \
+scripts/update.sh	1857	function	check_root
+scripts/update.sh	1865	function	detect_platform
+scripts/update.sh	1881	function	check_installed
+scripts/update.sh	1885	step	curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/install.sh | sh
+scripts/update.sh	1887	step	curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/install.sh | sh
+scripts/update.sh	1892	function	map_arch
+scripts/update.sh	1908	function	cleanup_stale_stage_dirs
+scripts/update.sh	1931	function	free_space_kb_for
+scripts/update.sh	1940	function	check_storage
+scripts/update.sh	1954	function	check_tmp_space
+scripts/update.sh	1974	function	resolve_channel
+scripts/update.sh	1995	function	refresh_update_script
+scripts/update.sh	2018	step	rm -f -- "$_fresh"
+scripts/update.sh	2066	step	rm -f -- "$_fresh"
+scripts/update.sh	2072	step	rm -f "$CANCEL_FLAG" 2>/dev/null || true
+scripts/update.sh	2085	step	rm -f -- "$0"
+scripts/update.sh	2117	step	rm -rf "$UPDATE_LOCK" 2>/dev/null
+scripts/update.sh	2118	step	mkdir "$UPDATE_LOCK" 2>/dev/null || die "无法创建更新锁 ${UPDATE_LOCK}。"
+scripts/update.sh	2120	step	echo "$$" > "$UPDATE_LOCK/pid" 2>/dev/null || true
+scripts/update.sh	2131	function	openbox_musl_version
+scripts/update.sh	2138	function	openbox_musl_too_old
+scripts/update.sh	2150	function	openbox_old_firmware_message
+scripts/update.sh	2185	function	dep_ok
+scripts/update.sh	2199	function	dep_pkg
+scripts/update.sh	2208	function	dep_effect
+scripts/update.sh	2223	function	dep_feeds
+scripts/update.sh	2225	step	opkg) echo "/etc/opkg/distfeeds.conf" ;;
+scripts/update.sh	2226	step	apk) echo "/etc/apk/repositories.d/distfeeds.list" ;;
+scripts/update.sh	2231	function	ensure_dependencies
+scripts/update.sh	2318	function	version_less_than
+scripts/update.sh	2333	function	resolve_previous_tag
+scripts/update.sh	2394	function	set_asset_urls
+scripts/update.sh	2412	function	cleanup
+scripts/update.sh	2420	step	rm -f -- "$0"
+scripts/update.sh	2501	function	prepare_go_component_update
+scripts/update.sh	2542	step	mkdir -p "$STAGE_DIR/bin" || die "无法创建升级暂存目录。"
+scripts/update.sh	2556	step	ln "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" 2>/dev/null || cp -p "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" || die "无法复用 sing-box。"
+scripts/update.sh	2563	step	ln "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" 2>/dev/null || cp -p "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" || die "无法复用 mihomo。"
+scripts/update.sh	2568	step	mkdir -p "$STAGE_DIR/panel/server/resources"
+scripts/update.sh	2569	step	cp -pR "$INSTALL_ROOT/panel/server/resources/geodata" "$STAGE_DIR/panel/server/resources/geodata" \
+scripts/update.sh	2581	step	printf '%s  %s\n' "$_hash" "$_name" > "$TMP_DL/$_name.sha256"
+scripts/update.sh	2589	step	rm -f "$TMP_DL/$_name" "$TMP_DL/$_name.sha256"
+scripts/update.sh	2598	function	preserve_optional_mihomo_in_stage
+scripts/update.sh	2629	step	printf '%s  %s\n' "$_pm_sha" "$_pm_asset" > "$TMP_DL/$_pm_asset.sha256"
+scripts/update.sh	2637	step	rm -f "$TMP_DL/$_pm_asset" "$TMP_DL/$_pm_asset.sha256"
+scripts/update.sh	2640	step	rm -f "$TMP_DL/$_pm_asset" "$TMP_DL/$_pm_asset.sha256"
+scripts/update.sh	2721	step	mkdir -p "$STAGE_DIR" || die "无法在 $INSTALL_ROOT 下创建暂存目录(权限或空间不足?)。现有安装未改动。"
+scripts/update.sh	2785	step	rm -f "$CANCEL_FLAG" 2>/dev/null || true
+scripts/update.sh	2823	function	rollback_components
+scripts/update.sh	2831	step	mv "$INSTALL_ROOT/$_rb.old" "$INSTALL_ROOT/$_rb" || _rb_failed="$_rb_failed $_rb"
+scripts/update.sh	2837	step	cp "$STAGE_DIR/initd-backup/$_rb" "$INITD_DIR/$_rb$INITD_SUFFIX" || _rb_failed="$_rb_failed initd:$_rb"
+scripts/update.sh	2842	step	cp "$STAGE_DIR/initd-backup/meta.json" "$INSTALL_ROOT/meta.json" || _rb_failed="$_rb_failed meta.json"
+scripts/update.sh	2846	step	cp -p "$STAGE_DIR/initd-backup/$_rb" "$INSTALL_ROOT/$_rb" || _rb_failed="$_rb_failed $_rb"
+scripts/update.sh	2860	function	panel_healthy
+scripts/update.sh	2866	step	curl) _ph_body=$(curl -fsS --max-time 3 "http://127.0.0.1:$_ph_port/api/health" 2>/dev/null || true) ;;
+scripts/update.sh	2875	function	restart_core
+scripts/update.sh	2932	function	swap_failed
+scripts/update.sh	2947	step	mv "$INSTALL_ROOT/$comp" "$INSTALL_ROOT/$comp.old" || swap_failed "无法备份旧的 ${comp}。"
+scripts/update.sh	2953	step	mv "$STAGE_DIR/$comp" "$INSTALL_ROOT/$comp" || swap_failed "替换 $comp 失败(可能是磁盘空间不足)。"
+scripts/update.sh	2957	step	mkdir -p "$STAGE_DIR/initd-backup" || swap_failed "无法创建备份目录。"
+scripts/update.sh	2960	step	mv "$STAGE_DIR/meta.json" "$INSTALL_ROOT/meta.json" || swap_failed "替换 meta.json 失败。"
+scripts/update.sh	2968	step	mv "$STAGE_DIR/uninstall.sh" "$INSTALL_ROOT/uninstall.sh" && chmod +x "$INSTALL_ROOT/uninstall.sh" || \
+scripts/update.sh	2975	step	mv "$STAGE_DIR/update.sh" "$INSTALL_ROOT/update.sh" && chmod +x "$INSTALL_ROOT/update.sh" || \
+scripts/update.sh	2981	step	chown -R 0:0 "$INSTALL_ROOT" || warn "重置 $INSTALL_ROOT 属主为 root 失败,可能不影响使用。"
+scripts/update.sh	2986	step	mkdir -p "$STAGE_DIR/initd-backup" || swap_failed "无法创建 init 脚本备份目录。"
+scripts/update.sh	2989	step	cp "$INITD_DIR/$_initd$INITD_SUFFIX" "$STAGE_DIR/initd-backup/$_initd" || swap_failed "无法备份现有的 $INITD_DIR/$_initd${INITD_SUFFIX}。"
+scripts/update.sh	2993	step	chmod +x "$INSTALL_ROOT/debian/bin/"* "$INSTALL_ROOT/debian/shim/"* 2>/dev/null || true
+scripts/update.sh	2994	step	cp "$INSTALL_ROOT/debian/systemd/openbox.service" "$INITD_DIR/openbox.service" || swap_failed "无法安装 $INITD_DIR/openbox.service。"
+scripts/update.sh	2995	step	cp "$INSTALL_ROOT/debian/systemd/openbox-panel.service" "$INITD_DIR/openbox-panel.service" || swap_failed "无法安装 $INITD_DIR/openbox-panel.service。"
+scripts/update.sh	2996	step	chmod 644 "$INITD_DIR/openbox.service" "$INITD_DIR/openbox-panel.service" 2>/dev/null || true
+scripts/update.sh	2997	step	systemctl daemon-reload >/dev/null 2>&1 || warn "systemctl daemon-reload 失败,单元文件可能要等重启后才生效。"
+scripts/update.sh	2999	step	cp "$INSTALL_ROOT/openwrt/initd/openbox" "$INITD_DIR/openbox" || swap_failed "无法安装 $INITD_DIR/openbox。"
+scripts/update.sh	3000	step	cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" "$INITD_DIR/openbox-panel" || swap_failed "无法安装 $INITD_DIR/openbox-panel。"
+scripts/update.sh	3001	step	chmod +x "$INITD_DIR/openbox" "$INITD_DIR/openbox-panel"
+scripts/update.sh	3007	step	mkdir -p /www/luci-static/resources/view/openbox || warn "无法创建 LuCI 视图目录(不影响面板本身,LuCI 页面可能是旧的)。"
+scripts/update.sh	3009	step	cp "$INSTALL_ROOT/openwrt/luci/htdocs/luci-static/resources/view/openbox/"*.js \
+scripts/update.sh	3011	step	chmod 644 /www/luci-static/resources/view/openbox/*.js 2>/dev/null || true
+scripts/update.sh	3014	step	rm -f /www/luci-static/resources/view/openbox/status.js 2>/dev/null || true
+scripts/update.sh	3016	step	mkdir -p /usr/share/luci/menu.d || warn "无法创建 LuCI 菜单目录(不影响面板本身,LuCI 页面可能是旧的)。"
+scripts/update.sh	3017	step	cp "$INSTALL_ROOT/openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json" \
+scripts/update.sh	3019	step	chmod 644 /usr/share/luci/menu.d/luci-app-openbox.json 2>/dev/null || true
+scripts/update.sh	3025	step	mkdir -p /usr/share/rpcd/acl.d || warn "无法创建 rpcd ACL 目录(不影响面板本身,LuCI 页面可能是旧的)。"
+scripts/update.sh	3035	step	cp "$_ACL_SRC" "$_ACL_DST" || warn "无法安装 rpcd ACL 文件(不影响面板本身,LuCI 页面可能是旧的)。"
+scripts/update.sh	3036	step	chmod 644 "$_ACL_DST" 2>/dev/null || true
+scripts/update.sh	3043	step	chmod +x "$INSTALL_ROOT/openwrt/bin/open-box" 2>/dev/null || true
+scripts/update.sh	3044	step	ln -sf "$INSTALL_ROOT/openwrt/bin/open-box" "$CLI_LINK" 2>/dev/null || warn "无法创建 $CLI_LINK(不影响面板)。"
+scripts/update.sh	3051	step	rm -rf /tmp/luci-*cache* 2>/dev/null || true

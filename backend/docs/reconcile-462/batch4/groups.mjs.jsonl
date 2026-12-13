@@ -1,0 +1,14 @@
+{"file": "groups.mjs", "line": 1, "kind": "import", "symbol": "FALLBACK_TAG", "detail": "从 ./routing-model.mjs 导入兜底站点集 tag 常量", "excerpt": "import { FALLBACK_TAG } from './routing-model.mjs'"}
+{"file": "groups.mjs", "line": 6, "kind": "constant", "symbol": "UNKNOWN_REGION_GROUP", "detail": "模块级常量，值为「其他地区」，避开兜底站点集出站 tag「其他」", "excerpt": "const UNKNOWN_REGION_GROUP = '其他地区'"}
+{"file": "groups.mjs", "line": 8, "kind": "export", "symbol": "groupNodesByRegion", "detail": "导出函数 groupNodesByRegion(nodes, options = {})，按地区首段聚合节点成组，返回 { groups }", "excerpt": "export const groupNodesByRegion = (nodes, options = {}) => {"}
+{"file": "groups.mjs", "line": 8, "kind": "function", "symbol": "groupNodesByRegion", "detail": "函数体 8-28 行", "excerpt": "export const groupNodesByRegion = (nodes, options = {}) => {"}
+{"file": "groups.mjs", "line": 9, "kind": "default", "symbol": "groupType", "detail": "options.groupType 缺省为 'urltest'", "excerpt": "const groupType = options.groupType || 'urltest'"}
+{"file": "groups.mjs", "line": 12, "kind": "branch", "symbol": "for (const node of nodes)", "detail": "遍历入参节点", "excerpt": "for (const node of nodes) {"}
+{"file": "groups.mjs", "line": 15, "kind": "field", "symbol": "region", "detail": "按 ' | ' 取最后一段再按 '-' 取首段，剥离订阅名前缀", "excerpt": "const region = String(node.tag).split(' | ').pop().split('-')[0]"}
+{"file": "groups.mjs", "line": 16, "kind": "branch", "symbol": "if (!byRegion.has(region))", "detail": "首次出现的地区建数组并压入 order", "excerpt": "if (!byRegion.has(region)) {"}
+{"file": "groups.mjs", "line": 22, "kind": "branch", "symbol": "order.map", "detail": "按出现顺序生成组对象 { name, type, nodeTags }", "excerpt": "const groups = order.map((region) => ({"}
+{"file": "groups.mjs", "line": 23, "kind": "branch", "symbol": "region === FALLBACK_TAG ? UNKNOWN_REGION_GROUP : region", "detail": "兜底地区改名为「其他地区」，节点名不动", "excerpt": "name: region === FALLBACK_TAG ? UNKNOWN_REGION_GROUP : region,"}
+{"file": "groups.mjs", "line": 27, "kind": "branch", "symbol": "return { groups }", "detail": "返回组数组", "excerpt": "return { groups }"}
+{"file": "groups.mjs", "line": 30, "kind": "export", "symbol": "buildProxyGroupModel", "detail": "导出函数 buildProxyGroupModel(nodes, options = {})", "excerpt": "export const buildProxyGroupModel = (nodes, options = {}) => {"}
+{"file": "groups.mjs", "line": 30, "kind": "function", "symbol": "buildProxyGroupModel", "detail": "函数体 30-33 行", "excerpt": "export const buildProxyGroupModel = (nodes, options = {}) => {"}
+{"file": "groups.mjs", "line": 32, "kind": "branch", "symbol": "return { regionGroups, allGroupTags }", "detail": "返回区域组与全部组名（用于站点集出站引用）", "excerpt": "return { regionGroups: groups, allGroupTags: groups.map((g) => g.name) }"}

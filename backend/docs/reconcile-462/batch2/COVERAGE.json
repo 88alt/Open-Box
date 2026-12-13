@@ -1,0 +1,92 @@
+[
+ {
+  "file": "check-config.test.mjs",
+  "total_lines": 663,
+  "lines_read": 663,
+  "entries": 333
+ },
+ {
+  "file": "cidr.mjs",
+  "total_lines": 130,
+  "lines_read": 130,
+  "entries": 90
+ },
+ {
+  "file": "cidr.test.mjs",
+  "total_lines": 69,
+  "lines_read": 69,
+  "entries": 46
+ },
+ {
+  "file": "clash.mjs",
+  "total_lines": 213,
+  "lines_read": 213,
+  "entries": 109
+ },
+ {
+  "file": "clash.test.mjs",
+  "total_lines": 268,
+  "lines_read": 268,
+  "entries": 107
+ },
+ {
+  "file": "client-build.mjs",
+  "total_lines": 187,
+  "lines_read": 187,
+  "entries": 84
+ },
+ {
+  "file": "client-config.mjs",
+  "total_lines": 91,
+  "lines_read": 91,
+  "entries": 48
+ },
+ {
+  "file": "client-routes.mjs",
+  "total_lines": 217,
+  "lines_read": 217,
+  "entries": 105
+ },
+ {
+  "file": "client-routes.test.mjs",
+  "total_lines": 146,
+  "lines_read": 146,
+  "entries": 94
+ },
+ {
+  "file": "codec.mjs",
+  "total_lines": 71,
+  "lines_read": 71,
+  "entries": 49
+ },
+ {
+  "file": "codec.test.mjs",
+  "total_lines": 41,
+  "lines_read": 41,
+  "entries": 28
+ },
+ {
+  "file": "config.test.mjs",
+  "total_lines": 744,
+  "lines_read": 744,
+  "entries": 474
+ },
+ {
+  "file": "countries.mjs",
+  "total_lines": 72,
+  "lines_read": 72,
+  "entries": 10
+ },
+ {
+  "file": "countries.test.mjs",
+  "total_lines": 28,
+  "lines_read": 28,
+  "entries": 21
+ },
+ {
+  "file": "dictionaries.mjs",
+  "total_lines": 22,
+  "lines_read": 22,
+  "entries": 12
+ }
+]

@@ -1,0 +1,7 @@
+{"file": "emit-endpoint.test.mjs", "line": 1, "kind": "import", "symbol": "assert", "detail": "node:assert/strict", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "emit-endpoint.test.mjs", "line": 2, "kind": "import", "symbol": "test", "detail": "node:test", "excerpt": "import test from 'node:test'"}
+{"file": "emit-endpoint.test.mjs", "line": 3, "kind": "import", "symbol": "emitEndpoint", "detail": "从 ./emit-endpoint.mjs 导入", "excerpt": "import { emitEndpoint } from './emit-endpoint.mjs'"}
+{"file": "emit-endpoint.test.mjs", "line": 4, "kind": "import", "symbol": "createNode", "detail": "从 ./node-model.mjs 导入", "excerpt": "import { createNode } from './node-model.mjs'"}
+{"file": "emit-endpoint.test.mjs", "line": 6, "kind": "test", "symbol": "wireguard endpoint emit", "detail": "字段完整时应输出 type/tag/system/address/private_key/peers", "excerpt": "test('wireguard endpoint emit', () => {"}
+{"file": "emit-endpoint.test.mjs", "line": 14, "kind": "test", "symbol": "pre_shared_key 透传", "detail": "peers[0].pre_shared_key 为 psk", "excerpt": "test('pre_shared_key 透传', () => {"}
+{"file": "emit-endpoint.test.mjs", "line": 19, "kind": "test", "symbol": "非 wireguard 抛错", "detail": "trojan 节点调用 emitEndpoint 抛 /wireguard/", "excerpt": "test('非 wireguard 抛错', () => {"}

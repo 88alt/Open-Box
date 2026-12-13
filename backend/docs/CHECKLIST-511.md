@@ -1,0 +1,3590 @@
+# CHECKLIST-511
+本清单是系统性对账的全集。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`。
+
+## 462 engine（已完成 88 / 88）
+
+- [x] 462-001 `config.mjs`：381/381 行，148 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-002 `dns.mjs`：502/502 行，200 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-003 `routing.mjs`：361/361 行，140 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-004 `routing-model.mjs`：871/871 行，297 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-005 `dns-upstream.mjs`：83/83 行，39 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-006 `dns-rewrite.mjs`：197/197 行，94 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-008 `node-dns.mjs`：87/87 行，44 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-009 `rule-list.mjs`：147/147 行，53 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-010 `rule-owner.mjs`：148/148 行，69 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-011 `ruleset-tags.mjs`：5/5 行，3 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-012 `tun-options.mjs`：26/26 行，13 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-013 `anytls.test.mjs`：95/95 行，32 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-014 `chain-proxy.mjs`：165/165 行，83 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-015 `chain-proxy.test.mjs`：123/123 行，75 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-016 `check-config.test.mjs`：663/663 行，333 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-017 `cidr.mjs`：130/130 行，90 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-018 `cidr.test.mjs`：69/69 行，46 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-019 `clash.mjs`：213/213 行，109 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-020 `clash.test.mjs`：268/268 行，107 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-021 `client-build.mjs`：187/187 行，84 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-022 `client-config.mjs`：91/91 行，48 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-023 `client-routes.mjs`：217/217 行，105 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-024 `client-routes.test.mjs`：146/146 行，94 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-025 `codec.mjs`：71/71 行，49 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-026 `codec.test.mjs`：41/41 行，28 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-027 `config.test.mjs`：744/744 行，474 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-028 `countries.mjs`：72/72 行，10 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-029 `countries.test.mjs`：28/28 行，21 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-030 `dictionaries.mjs`：22/22 行，12 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-031 `direct-hosts.mjs`：63/63 行，35 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-032 `dns-filter.test.mjs`：82/82 行，10 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-033 `dns-names.mjs`：19/19 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-034 `dns-rewrite.test.mjs`：158/158 行，16 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-035 `dns-upstream.test.mjs`：42/42 行，6 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-036 `dns.test.mjs`：706/706 行，74 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-037 `duration.mjs`：15/15 行，8 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-038 `emit-endpoint.mjs`：27/27 行，12 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-039 `emit-endpoint.test.mjs`：22/22 行，7 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-040 `emit-outbound.mjs`：192/192 行，84 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-041 `emit-outbound.test.mjs`：169/169 行，17 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-042 `emit-transport.test.mjs`：38/38 行，9 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-043 `failover-core.mjs`：359/359 行，152 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-044 `flip.mjs`：123/123 行，46 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-045 `flip.test.mjs`：210/210 行，24 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-046 `groups.mjs`：33/33 行，14 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-047 `groups.test.mjs`：48/48 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-048 `hot-swap.mjs`：148/148 行，49 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-049 `icon-index.mjs`：37/37 行，14 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-050 `icon-index.test.mjs`：31/31 行，8 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-051 `mrs.mjs`：286/286 行，60 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-052 `mrs.test.mjs`：53/53 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-053 `name-guard.mjs`：79/79 行，33 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-054 `name-guard.test.mjs`：58/58 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-055 `node-dns.test.mjs`：44/44 行，6 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-056 `node-fields.mjs`：99/99 行，35 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-057 `node-fields.test.mjs`：54/54 行，8 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-058 `node-model.mjs`：62/62 行，26 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-059 `node-model.test.mjs`：64/64 行，10 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-060 `node-pool.mjs`：71/71 行，18 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-061 `rename.mjs`：234/234 行，89 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-062 `rename.test.mjs`：360/360 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-063 `routing-model.test.mjs`：647/647 行，44 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-064 `routing.test.mjs`：583/583 行，47 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-065 `rule-list.test.mjs`：49/49 行，7 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-066 `rule-owner.test.mjs`：92/92 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-067 `server-info.mjs`：49/49 行，27 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-068 `server-info.test.mjs`：26/26 行，6 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-069 `servers.mjs`：73/73 行，31 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-070 `servers.test.mjs`：42/42 行，6 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-071 `share-regions.mjs`：237/237 行，116 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-072 `share-regions.test.mjs`：166/166 行，16 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-073 `sharelink.mjs`：393/393 行，146 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-074 `sharelink.test.mjs`：281/281 行，30 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-075 `singbox-in.mjs`：51/51 行，19 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-076 `singbox-in.test.mjs`：36/36 行，18 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-079 `subscription-share-names.mjs`：154/154 行，108 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-082 `subscription-userinfo.test.mjs`：20/20 行，16 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-083 `subscription.mjs`：67/67 行，43 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-084 `subscription.test.mjs`：104/104 行，55 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-085 `test-url.mjs`：48/48 行，28 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-086 `test-url.test.mjs`：61/61 行，42 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-087 `user-groups.mjs`：471/471 行，206 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+- [x] 462-088 `user-groups.test.mjs`：470/470 行，198 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 PENDING。
+
+## 511 i18n 键（已完成 0 / 2527）
+
+- [ ] 511-i18n-0001 `DNSQuery`（en/zh/zh-tw）
+- [ ] 511-i18n-0002 `IPInfoAPI`（en/zh/zh-tw）
+- [ ] 511-i18n-0003 `IPInfoAPITip`（en/zh/zh-tw）
+- [ ] 511-i18n-0004 `MostUsed`（en/zh/zh-tw）
+- [ ] 511-i18n-0005 `OccasionalUsed`（en/zh/zh-tw）
+- [ ] 511-i18n-0006 `RarelyUsed`（en/zh/zh-tw）
+- [ ] 511-i18n-0007 `accessPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-0008 `actions`（en/zh/zh-tw）
+- [ ] 511-i18n-0009 `activationActivate`（en/zh/zh-tw）
+- [ ] 511-i18n-0010 `activationActivated`（en/zh/zh-tw）
+- [ ] 511-i18n-0011 `activationCode`（en/zh/zh-tw）
+- [ ] 511-i18n-0012 `activationDeactivate`（en/zh/zh-tw）
+- [ ] 511-i18n-0013 `activationDeactivateConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0014 `activationDone`（en/zh/zh-tw）
+- [ ] 511-i18n-0015 `activationFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0016 `activationHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0017 `activationInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0018 `activationLeft`（en/zh/zh-tw）
+- [ ] 511-i18n-0019 `activationOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0020 `activationRight`（en/zh/zh-tw）
+- [ ] 511-i18n-0021 `activationSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0022 `activationTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0023 `aggregateBy`（en/zh/zh-tw）
+- [ ] 511-i18n-0024 `aggregateByDestination`（en/zh/zh-tw）
+- [ ] 511-i18n-0025 `aggregateByNode`（en/zh/zh-tw）
+- [ ] 511-i18n-0026 `aggregateByOutbound`（en/zh/zh-tw）
+- [ ] 511-i18n-0027 `aggregateByProcess`（en/zh/zh-tw）
+- [ ] 511-i18n-0028 `aggregateBySourceIP`（en/zh/zh-tw）
+- [ ] 511-i18n-0029 `aiRelayLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0030 `aiRelayOnDemand`（en/zh/zh-tw）
+- [ ] 511-i18n-0031 `aiRelaySubscription`（en/zh/zh-tw）
+- [ ] 511-i18n-0032 `all`（en/zh/zh-tw）
+- [ ] 511-i18n-0033 `allowLan`（en/zh/zh-tw）
+- [ ] 511-i18n-0034 `auto`（en/zh/zh-tw）
+- [ ] 511-i18n-0035 `autoCleanupInterval`（en/zh/zh-tw）
+- [ ] 511-i18n-0036 `autoCleanupIntervalMonth`（en/zh/zh-tw）
+- [ ] 511-i18n-0037 `autoCleanupIntervalNever`（en/zh/zh-tw）
+- [ ] 511-i18n-0038 `autoCleanupIntervalQuarter`（en/zh/zh-tw）
+- [ ] 511-i18n-0039 `autoCleanupIntervalWeek`（en/zh/zh-tw）
+- [ ] 511-i18n-0040 `autoConnectionCheckWhenStart`（en/zh/zh-tw）
+- [ ] 511-i18n-0041 `autoDisconnectIdleUDP`（en/zh/zh-tw）
+- [ ] 511-i18n-0042 `autoDisconnectIdleUDPTime`（en/zh/zh-tw）
+- [ ] 511-i18n-0043 `autoDisconnectIdleUDPTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0044 `autoIPCheckWhenStart`（en/zh/zh-tw）
+- [ ] 511-i18n-0045 `autoImportFromUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0046 `autoImportFromUrlTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0047 `autoSwitchTheme`（en/zh/zh-tw）
+- [ ] 511-i18n-0048 `autoUpgrade`（en/zh/zh-tw）
+- [ ] 511-i18n-0049 `automaticDisconnection`（en/zh/zh-tw）
+- [ ] 511-i18n-0050 `backend`（en/zh/zh-tw）
+- [ ] 511-i18n-0051 `backendSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-0052 `backupBadFile`（en/zh/zh-tw）
+- [ ] 511-i18n-0053 `backupDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0054 `backupDropHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0055 `backupExport`（en/zh/zh-tw）
+- [ ] 511-i18n-0056 `backupExportFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0057 `backupExportHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0058 `backupExported`（en/zh/zh-tw）
+- [ ] 511-i18n-0059 `backupImport`（en/zh/zh-tw）
+- [ ] 511-i18n-0060 `backupImportConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0061 `backupImportConfirmTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0062 `backupImportFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0063 `backupImportHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0064 `backupImportedDone`（en/zh/zh-tw）
+- [ ] 511-i18n-0065 `backupImportedRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0066 `backupImportedRefreshed`（en/zh/zh-tw）
+- [ ] 511-i18n-0067 `backupIncludeChainProxies`（en/zh/zh-tw）
+- [ ] 511-i18n-0068 `backupIncludeClientRoutes`（en/zh/zh-tw）
+- [ ] 511-i18n-0069 `backupIncludeServers`（en/zh/zh-tw）
+- [ ] 511-i18n-0070 `backupIncludeSubscriptions`（en/zh/zh-tw）
+- [ ] 511-i18n-0071 `backupModeAppend`（en/zh/zh-tw）
+- [ ] 511-i18n-0072 `backupModeAppendHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0073 `backupModeOthersHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0074 `backupModeReplace`（en/zh/zh-tw）
+- [ ] 511-i18n-0075 `backupModeReplaceHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0076 `backupPartsBase`（en/zh/zh-tw）
+- [ ] 511-i18n-0077 `backupPartsChainProxies`（en/zh/zh-tw）
+- [ ] 511-i18n-0078 `backupPartsClientRoutes`（en/zh/zh-tw）
+- [ ] 511-i18n-0079 `backupPartsPanel`（en/zh/zh-tw）
+- [ ] 511-i18n-0080 `backupPartsPanelWithBackground`（en/zh/zh-tw）
+- [ ] 511-i18n-0081 `backupPartsServers`（en/zh/zh-tw）
+- [ ] 511-i18n-0082 `backupPartsSubscriptions`（en/zh/zh-tw）
+- [ ] 511-i18n-0083 `backupRefreshingSubscriptions`（en/zh/zh-tw）
+- [ ] 511-i18n-0084 `backupSubscriptionsModeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0085 `backupTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0086 `bandwidthAdequateDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-0087 `bandwidthAdequateShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0088 `bandwidthClientDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0089 `bandwidthCustomUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0090 `bandwidthCustomUrlInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0091 `bandwidthCustomUrlPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0092 `bandwidthDaily`（en/zh/zh-tw）
+- [ ] 511-i18n-0093 `bandwidthDays`（en/zh/zh-tw）
+- [ ] 511-i18n-0094 `bandwidthDownloadCap`（en/zh/zh-tw）
+- [ ] 511-i18n-0095 `bandwidthEnable`（en/zh/zh-tw）
+- [ ] 511-i18n-0096 `bandwidthEndpoint`（en/zh/zh-tw）
+- [ ] 511-i18n-0097 `bandwidthEndpointApple`（en/zh/zh-tw）
+- [ ] 511-i18n-0098 `bandwidthEndpointCachefly`（en/zh/zh-tw）
+- [ ] 511-i18n-0099 `bandwidthEndpointCloudflare`（en/zh/zh-tw）
+- [ ] 511-i18n-0100 `bandwidthEndpointCustom`（en/zh/zh-tw）
+- [ ] 511-i18n-0101 `bandwidthEndpointHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0102 `bandwidthEndpointSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0103 `bandwidthExample`（en/zh/zh-tw）
+- [ ] 511-i18n-0104 `bandwidthExample_failover`（en/zh/zh-tw）
+- [ ] 511-i18n-0105 `bandwidthExample_loadbalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0106 `bandwidthExample_urltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0107 `bandwidthGoodShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0108 `bandwidthHealthFirst`（en/zh/zh-tw）
+- [ ] 511-i18n-0109 `bandwidthHelpCurrent`（en/zh/zh-tw）
+- [ ] 511-i18n-0110 `bandwidthHelpCurrentBusiness`（en/zh/zh-tw）
+- [ ] 511-i18n-0111 `bandwidthHelpCurrentEndpoint`（en/zh/zh-tw）
+- [ ] 511-i18n-0112 `bandwidthHelpCurrentTest`（en/zh/zh-tw）
+- [ ] 511-i18n-0113 `bandwidthHelpCurrentTestDaily`（en/zh/zh-tw）
+- [ ] 511-i18n-0114 `bandwidthHelpEditLocation`（en/zh/zh-tw）
+- [ ] 511-i18n-0115 `bandwidthHelpLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-0116 `bandwidthHelpSwitchOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0117 `bandwidthHelpSwitchOn`（en/zh/zh-tw）
+- [ ] 511-i18n-0118 `bandwidthHelpTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0119 `bandwidthHelpUnavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-0120 `bandwidthHours`（en/zh/zh-tw）
+- [ ] 511-i18n-0121 `bandwidthManualComplete`（en/zh/zh-tw）
+- [ ] 511-i18n-0122 `bandwidthManualCompleteRecovering`（en/zh/zh-tw）
+- [ ] 511-i18n-0123 `bandwidthManualFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0124 `bandwidthManualQueued`（en/zh/zh-tw）
+- [ ] 511-i18n-0125 `bandwidthOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0126 `bandwidthOff_failover`（en/zh/zh-tw）
+- [ ] 511-i18n-0127 `bandwidthOff_loadbalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0128 `bandwidthOff_urltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0129 `bandwidthOn`（en/zh/zh-tw）
+- [ ] 511-i18n-0130 `bandwidthOn_failover`（en/zh/zh-tw）
+- [ ] 511-i18n-0131 `bandwidthOn_loadbalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0132 `bandwidthOn_urltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0133 `bandwidthPeriod`（en/zh/zh-tw）
+- [ ] 511-i18n-0134 `bandwidthPeriodInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0135 `bandwidthPeriodUnit`（en/zh/zh-tw）
+- [ ] 511-i18n-0136 `bandwidthPoorDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-0137 `bandwidthPoorShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0138 `bandwidthSettingsHelpCap`（en/zh/zh-tw）
+- [ ] 511-i18n-0139 `bandwidthSettingsHelpEndpoint`（en/zh/zh-tw）
+- [ ] 511-i18n-0140 `bandwidthSettingsHelpExample`（en/zh/zh-tw）
+- [ ] 511-i18n-0141 `bandwidthSettingsHelpExampleHeading`（en/zh/zh-tw）
+- [ ] 511-i18n-0142 `bandwidthSettingsHelpInterval`（en/zh/zh-tw）
+- [ ] 511-i18n-0143 `bandwidthSettingsHelpIntro`（en/zh/zh-tw）
+- [ ] 511-i18n-0144 `bandwidthSettingsHelpLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0145 `bandwidthSettingsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0146 `bandwidthSharedHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-0147 `bandwidthStartHour`（en/zh/zh-tw）
+- [ ] 511-i18n-0148 `bandwidthThresholds`（en/zh/zh-tw）
+- [ ] 511-i18n-0149 `bar`（en/zh/zh-tw）
+- [ ] 511-i18n-0150 `blockQuicDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0151 `blockQuicTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0152 `blurIntensity`（en/zh/zh-tw）
+- [ ] 511-i18n-0153 `businessOverviewBreakdown`（en/zh/zh-tw）
+- [ ] 511-i18n-0154 `businessOverviewColClient`（en/zh/zh-tw）
+- [ ] 511-i18n-0155 `businessOverviewColFrom`（en/zh/zh-tw）
+- [ ] 511-i18n-0156 `businessOverviewColPolicy`（en/zh/zh-tw）
+- [ ] 511-i18n-0157 `businessOverviewColReason`（en/zh/zh-tw）
+- [ ] 511-i18n-0158 `businessOverviewColSwitch`（en/zh/zh-tw）
+- [ ] 511-i18n-0159 `businessOverviewColTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-0160 `businessOverviewColTime`（en/zh/zh-tw）
+- [ ] 511-i18n-0161 `businessOverviewColTo`（en/zh/zh-tw）
+- [ ] 511-i18n-0162 `businessOverviewCollapse`（en/zh/zh-tw）
+- [ ] 511-i18n-0163 `businessOverviewEnabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0164 `businessOverviewExpand`（en/zh/zh-tw）
+- [ ] 511-i18n-0165 `businessOverviewGroupCollapse`（en/zh/zh-tw）
+- [ ] 511-i18n-0166 `businessOverviewGroupExpand`（en/zh/zh-tw）
+- [ ] 511-i18n-0167 `businessOverviewHelpCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0168 `businessOverviewHelpExample`（en/zh/zh-tw）
+- [ ] 511-i18n-0169 `businessOverviewHelpWindow`（en/zh/zh-tw）
+- [ ] 511-i18n-0170 `businessOverviewHits`（en/zh/zh-tw）
+- [ ] 511-i18n-0171 `businessOverviewLane`（en/zh/zh-tw）
+- [ ] 511-i18n-0172 `businessOverviewLatest`（en/zh/zh-tw）
+- [ ] 511-i18n-0173 `businessOverviewLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-0174 `businessOverviewNoEvents`（en/zh/zh-tw）
+- [ ] 511-i18n-0175 `businessOverviewNoStats`（en/zh/zh-tw）
+- [ ] 511-i18n-0176 `businessOverviewOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0177 `businessOverviewReason_performance`（en/zh/zh-tw）
+- [ ] 511-i18n-0178 `businessOverviewReason_reliability`（en/zh/zh-tw）
+- [ ] 511-i18n-0179 `businessOverviewSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-0180 `businessOverviewSwitch`（en/zh/zh-tw）
+- [ ] 511-i18n-0181 `businessOverviewWindow`（en/zh/zh-tw）
+- [ ] 511-i18n-0182 `businessOverview_manual_lane`（en/zh/zh-tw）
+- [ ] 511-i18n-0183 `businessOverview_no_backup`（en/zh/zh-tw）
+- [ ] 511-i18n-0184 `businessOverview_pending`（en/zh/zh-tw）
+- [ ] 511-i18n-0185 `businessOverview_running`（en/zh/zh-tw）
+- [ ] 511-i18n-0186 `businessOverview_unavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-0187 `businessOverview_waiting`（en/zh/zh-tw）
+- [ ] 511-i18n-0188 `businessPerformanceTtl`（en/zh/zh-tw）
+- [ ] 511-i18n-0189 `businessPreference`（en/zh/zh-tw）
+- [ ] 511-i18n-0190 `businessPreferenceMinutes`（en/zh/zh-tw）
+- [ ] 511-i18n-0191 `businessReliabilityHalfLife`（en/zh/zh-tw）
+- [ ] 511-i18n-0192 `businessSettingsHelpIntro`（en/zh/zh-tw）
+- [ ] 511-i18n-0193 `businessSettingsHelpPerformance`（en/zh/zh-tw）
+- [ ] 511-i18n-0194 `businessSettingsHelpPerformanceExample`（en/zh/zh-tw）
+- [ ] 511-i18n-0195 `businessSettingsHelpReliability`（en/zh/zh-tw）
+- [ ] 511-i18n-0196 `businessSettingsHelpReliabilityExample`（en/zh/zh-tw）
+- [ ] 511-i18n-0197 `businessSettingsHelpScope`（en/zh/zh-tw）
+- [ ] 511-i18n-0198 `businessSettingsHelp_failover`（en/zh/zh-tw）
+- [ ] 511-i18n-0199 `businessSettingsHelp_loadbalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0200 `businessSettingsHelp_urltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0201 `bypassPortsDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0202 `bypassPortsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0203 `bypassPortsInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0204 `bypassPortsModeBlacklist`（en/zh/zh-tw）
+- [ ] 511-i18n-0205 `bypassPortsModeWhitelist`（en/zh/zh-tw）
+- [ ] 511-i18n-0206 `bypassPortsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0207 `bypassPortsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0208 `bypassPortsWhitelistHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0209 `cancel`（en/zh/zh-tw）
+- [ ] 511-i18n-0210 `card`（en/zh/zh-tw）
+- [ ] 511-i18n-0211 `category`（en/zh/zh-tw）
+- [ ] 511-i18n-0212 `cfAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0213 `cfContent`（en/zh/zh-tw）
+- [ ] 511-i18n-0214 `cfCounts`（en/zh/zh-tw）
+- [ ] 511-i18n-0215 `cfDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-0216 `cfDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0217 `cfDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0218 `cfEdit`（en/zh/zh-tw）
+- [ ] 511-i18n-0219 `cfEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0220 `cfFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0221 `cfFile`（en/zh/zh-tw）
+- [ ] 511-i18n-0222 `cfFileTooLarge`（en/zh/zh-tw）
+- [ ] 511-i18n-0223 `cfFormat`（en/zh/zh-tw）
+- [ ] 511-i18n-0224 `cfLoaded`（en/zh/zh-tw）
+- [ ] 511-i18n-0225 `cfName`（en/zh/zh-tw）
+- [ ] 511-i18n-0226 `cfParse`（en/zh/zh-tw）
+- [ ] 511-i18n-0227 `cfPaste`（en/zh/zh-tw）
+- [ ] 511-i18n-0228 `cfRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0229 `cfRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0230 `cfRestored`（en/zh/zh-tw）
+- [ ] 511-i18n-0231 `cfSave`（en/zh/zh-tw）
+- [ ] 511-i18n-0232 `cfSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0233 `cfSkipped`（en/zh/zh-tw）
+- [ ] 511-i18n-0234 `cfSnapshotHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0235 `cfSyncHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0236 `cfTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0237 `cfToggle`（en/zh/zh-tw）
+- [ ] 511-i18n-0238 `cfUpdate`（en/zh/zh-tw）
+- [ ] 511-i18n-0239 `cfUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0240 `chainNodesSection`（en/zh/zh-tw）
+- [ ] 511-i18n-0241 `chainProxyAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0242 `chainProxyAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0243 `chainProxyDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0244 `chainProxyDnsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0245 `chainProxyEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0246 `chainProxyEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0247 `chainProxyEmptyHintSuffix`（en/zh/zh-tw）
+- [ ] 511-i18n-0248 `chainProxyErrHost`（en/zh/zh-tw）
+- [ ] 511-i18n-0249 `chainProxyErrLink`（en/zh/zh-tw）
+- [ ] 511-i18n-0250 `chainProxyErrName`（en/zh/zh-tw）
+- [ ] 511-i18n-0251 `chainProxyErrPort`（en/zh/zh-tw）
+- [ ] 511-i18n-0252 `chainProxyErrSelf`（en/zh/zh-tw）
+- [ ] 511-i18n-0253 `chainProxyErrUpstream`（en/zh/zh-tw）
+- [ ] 511-i18n-0254 `chainProxyExitIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0255 `chainProxyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0256 `chainProxyHostLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0257 `chainProxyIpDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-0258 `chainProxyIpDetailTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0259 `chainProxyIpFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0260 `chainProxyIpUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-0261 `chainProxyLatencyNotInKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-0262 `chainProxyLinkHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0263 `chainProxyLinkLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0264 `chainProxyLinkPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0265 `chainProxyModeFields`（en/zh/zh-tw）
+- [ ] 511-i18n-0266 `chainProxyModeLink`（en/zh/zh-tw）
+- [ ] 511-i18n-0267 `chainProxyNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0268 `chainProxyNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0269 `chainProxyPassLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0270 `chainProxyPortLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0271 `chainProxySaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0272 `chainProxyTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0273 `chainProxyTest`（en/zh/zh-tw）
+- [ ] 511-i18n-0274 `chainProxyTestFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0275 `chainProxyTestHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0276 `chainProxyTestVia`（en/zh/zh-tw）
+- [ ] 511-i18n-0277 `chainProxyUpstreamLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0278 `chainProxyUpstreamMissing`（en/zh/zh-tw）
+- [ ] 511-i18n-0279 `chainProxyUserLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0280 `chainProxyVia`（en/zh/zh-tw）
+- [ ] 511-i18n-0281 `chainTargetTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0282 `chainUpstreamLayer`（en/zh/zh-tw）
+- [ ] 511-i18n-0283 `chainUpstreamLayerTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0284 `chains`（en/zh/zh-tw）
+- [ ] 511-i18n-0285 `changePassword`（en/zh/zh-tw）
+- [ ] 511-i18n-0286 `changePasswordDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0287 `changePasswordFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0288 `chartPause`（en/zh/zh-tw）
+- [ ] 511-i18n-0289 `chartResume`（en/zh/zh-tw）
+- [ ] 511-i18n-0290 `chartsCard`（en/zh/zh-tw）
+- [ ] 511-i18n-0291 `checkUpgrade`（en/zh/zh-tw）
+- [ ] 511-i18n-0292 `chinaIP`（en/zh/zh-tw）
+- [ ] 511-i18n-0293 `clearConnectionHistory`（en/zh/zh-tw）
+- [ ] 511-i18n-0294 `clearConnectionHistoryConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0295 `clearConnectionHistorySuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0296 `clearInput`（en/zh/zh-tw）
+- [ ] 511-i18n-0297 `clientAppsTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0298 `clientConfigDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0299 `clientConfigExportFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0300 `clientConfigExportFile`（en/zh/zh-tw）
+- [ ] 511-i18n-0301 `clientConfigExported`（en/zh/zh-tw）
+- [ ] 511-i18n-0302 `clientConfigLastSync`（en/zh/zh-tw）
+- [ ] 511-i18n-0303 `clientConfigLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0304 `clientConfigNeverSynced`（en/zh/zh-tw）
+- [ ] 511-i18n-0305 `clientConfigNoLan`（en/zh/zh-tw）
+- [ ] 511-i18n-0306 `clientConfigPowerFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0307 `clientConfigPowerOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0308 `clientConfigPowerOn`（en/zh/zh-tw）
+- [ ] 511-i18n-0309 `clientConfigScanHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0310 `clientConfigSyncDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0311 `clientConfigSyncEnabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0312 `clientConfigSyncOffHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0313 `clientConfigTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0314 `clientDownloadButton`（en/zh/zh-tw）
+- [ ] 511-i18n-0315 `clientDownloadComingSoon`（en/zh/zh-tw）
+- [ ] 511-i18n-0316 `clientDownloadFastWith`（en/zh/zh-tw）
+- [ ] 511-i18n-0317 `clientDownloadFromGithub`（en/zh/zh-tw）
+- [ ] 511-i18n-0318 `clientDownloadLatest`（en/zh/zh-tw）
+- [ ] 511-i18n-0319 `clientDownloadOpenReleases`（en/zh/zh-tw）
+- [ ] 511-i18n-0320 `clientDownloadQrHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0321 `clientDownloadQrTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0322 `clientDownloadReqAndroid`（en/zh/zh-tw）
+- [ ] 511-i18n-0323 `clientDownloadReqLinux`（en/zh/zh-tw）
+- [ ] 511-i18n-0324 `clientDownloadReqMacos`（en/zh/zh-tw）
+- [ ] 511-i18n-0325 `clientDownloadReqPending`（en/zh/zh-tw）
+- [ ] 511-i18n-0326 `clientDownloadReqWindows`（en/zh/zh-tw）
+- [ ] 511-i18n-0327 `clientDownloadTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0328 `clientRouteAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0329 `clientRouteAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0330 `clientRouteAdmitActive`（en/zh/zh-tw）
+- [ ] 511-i18n-0331 `clientRouteAdmitBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-0332 `clientRouteAdmitHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0333 `clientRouteAdmitLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0334 `clientRouteBypassBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-0335 `clientRouteBypassHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0336 `clientRouteBypassLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0337 `clientRouteDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0338 `clientRouteDnsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0339 `clientRouteDnsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0340 `clientRouteEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0341 `clientRouteEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0342 `clientRouteErrMacs`（en/zh/zh-tw）
+- [ ] 511-i18n-0343 `clientRouteErrName`（en/zh/zh-tw）
+- [ ] 511-i18n-0344 `clientRouteErrNoMacs`（en/zh/zh-tw）
+- [ ] 511-i18n-0345 `clientRouteErrNoSources`（en/zh/zh-tw）
+- [ ] 511-i18n-0346 `clientRouteErrOutbound`（en/zh/zh-tw）
+- [ ] 511-i18n-0347 `clientRouteErrSources`（en/zh/zh-tw）
+- [ ] 511-i18n-0348 `clientRouteHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0349 `clientRouteKnownLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0350 `clientRouteKnownPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0351 `clientRouteMacsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0352 `clientRouteMatchIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0353 `clientRouteMatchIpHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0354 `clientRouteMatchMac`（en/zh/zh-tw）
+- [ ] 511-i18n-0355 `clientRouteMatchMacHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0356 `clientRouteModeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0357 `clientRouteModeRoute`（en/zh/zh-tw）
+- [ ] 511-i18n-0358 `clientRouteModeRouteHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0359 `clientRouteNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0360 `clientRouteNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0361 `clientRouteOutboundBuiltin`（en/zh/zh-tw）
+- [ ] 511-i18n-0362 `clientRouteOutboundGroups`（en/zh/zh-tw）
+- [ ] 511-i18n-0363 `clientRouteOutboundLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0364 `clientRouteOutboundMissing`（en/zh/zh-tw）
+- [ ] 511-i18n-0365 `clientRouteOutboundNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-0366 `clientRouteSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0367 `clientRouteSourcesLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0368 `clientRouteSourcesPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0369 `clientRoutingTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0370 `clientSystemDns`（en/zh/zh-tw）
+- [ ] 511-i18n-0371 `clientSystemDnsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0372 `close`（en/zh/zh-tw）
+- [ ] 511-i18n-0373 `collapsePenetration`（en/zh/zh-tw）
+- [ ] 511-i18n-0374 `comingSoon`（en/zh/zh-tw）
+- [ ] 511-i18n-0375 `confirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0376 `confirmIn`（en/zh/zh-tw）
+- [ ] 511-i18n-0377 `confirmNewPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-0378 `connectTime`（en/zh/zh-tw）
+- [ ] 511-i18n-0379 `connectionCardAddRow`（en/zh/zh-tw）
+- [ ] 511-i18n-0380 `connectionCardCustomize`（en/zh/zh-tw）
+- [ ] 511-i18n-0381 `connectionCardLineDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0382 `connectionCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0383 `connectionDetails`（en/zh/zh-tw）
+- [ ] 511-i18n-0384 `connectionDevice`（en/zh/zh-tw）
+- [ ] 511-i18n-0385 `connectionDeviceAlias`（en/zh/zh-tw）
+- [ ] 511-i18n-0386 `connectionDeviceHostname`（en/zh/zh-tw）
+- [ ] 511-i18n-0387 `connectionDeviceIP`（en/zh/zh-tw）
+- [ ] 511-i18n-0388 `connectionDeviceMAC`（en/zh/zh-tw）
+- [ ] 511-i18n-0389 `connectionDeviceRename`（en/zh/zh-tw）
+- [ ] 511-i18n-0390 `connectionDeviceRenameByIP`（en/zh/zh-tw）
+- [ ] 511-i18n-0391 `connectionDeviceRenameByMAC`（en/zh/zh-tw）
+- [ ] 511-i18n-0392 `connectionDeviceRenameSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0393 `connectionDeviceRenameTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0394 `connectionEditTargetRouting`（en/zh/zh-tw）
+- [ ] 511-i18n-0395 `connectionFormatted`（en/zh/zh-tw）
+- [ ] 511-i18n-0396 `connectionGroupCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0397 `connectionHistory`（en/zh/zh-tw）
+- [ ] 511-i18n-0398 `connectionJSON`（en/zh/zh-tw）
+- [ ] 511-i18n-0399 `connectionRoutingTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0400 `connectionRoutingUnmatched`（en/zh/zh-tw）
+- [ ] 511-i18n-0401 `connectionSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-0402 `connectionSort`（en/zh/zh-tw）
+- [ ] 511-i18n-0403 `connectionSortAscending`（en/zh/zh-tw）
+- [ ] 511-i18n-0404 `connectionSortDescending`（en/zh/zh-tw）
+- [ ] 511-i18n-0405 `connectionStarted`（en/zh/zh-tw）
+- [ ] 511-i18n-0406 `connectionStyle`（en/zh/zh-tw）
+- [ ] 511-i18n-0407 `connectionStyleMobile`（en/zh/zh-tw）
+- [ ] 511-i18n-0408 `connectionStylePC`（en/zh/zh-tw）
+- [ ] 511-i18n-0409 `connectionSubgroup`（en/zh/zh-tw）
+- [ ] 511-i18n-0410 `connectionSubgroupDevice`（en/zh/zh-tw）
+- [ ] 511-i18n-0411 `connectionSubgroupNone`（en/zh/zh-tw）
+- [ ] 511-i18n-0412 `connectionSubgroupRouting`（en/zh/zh-tw）
+- [ ] 511-i18n-0413 `connectionSubgroupTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-0414 `connectionTableCustomize`（en/zh/zh-tw）
+- [ ] 511-i18n-0415 `connectionTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-0416 `connectionTargetRoutingAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0417 `connectionTargetRoutingCidr`（en/zh/zh-tw）
+- [ ] 511-i18n-0418 `connectionTargetRoutingDeferred`（en/zh/zh-tw）
+- [ ] 511-i18n-0419 `connectionTargetRoutingDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-0420 `connectionTargetRoutingHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0421 `connectionTargetRoutingIncomplete`（en/zh/zh-tw）
+- [ ] 511-i18n-0422 `connectionTargetRoutingInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0423 `connectionTargetRoutingIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0424 `connectionTargetRoutingLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-0425 `connectionTargetRoutingMatchOrder`（en/zh/zh-tw）
+- [ ] 511-i18n-0426 `connectionTargetRoutingMatches`（en/zh/zh-tw）
+- [ ] 511-i18n-0427 `connectionTargetRoutingNoMatches`（en/zh/zh-tw）
+- [ ] 511-i18n-0428 `connectionTargetRoutingNoSelection`（en/zh/zh-tw）
+- [ ] 511-i18n-0429 `connectionTargetRoutingOriginal`（en/zh/zh-tw）
+- [ ] 511-i18n-0430 `connectionTargetRoutingPolicy`（en/zh/zh-tw）
+- [ ] 511-i18n-0431 `connectionTargetRoutingReadOnly`（en/zh/zh-tw）
+- [ ] 511-i18n-0432 `connectionTargetRoutingRemove`（en/zh/zh-tw）
+- [ ] 511-i18n-0433 `connectionTargetRoutingSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0434 `connectionTargetRoutingSuffix`（en/zh/zh-tw）
+- [ ] 511-i18n-0435 `connectionTargetRoutingUnsupported`（en/zh/zh-tw）
+- [ ] 511-i18n-0436 `connectionTopology`（en/zh/zh-tw）
+- [ ] 511-i18n-0437 `connections`（en/zh/zh-tw）
+- [ ] 511-i18n-0438 `connectionsByDevice`（en/zh/zh-tw）
+- [ ] 511-i18n-0439 `connectionsByTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-0440 `content`（en/zh/zh-tw）
+- [ ] 511-i18n-0441 `copyFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0442 `copyLink`（en/zh/zh-tw）
+- [ ] 511-i18n-0443 `copySuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0444 `cpuLoadHighShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0445 `cpuLoadLowDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-0446 `cpuLoadLowShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0447 `cpuLoadMediumDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-0448 `cpuLoadMediumShort`（en/zh/zh-tw）
+- [ ] 511-i18n-0449 `cpuLoadThresholds`（en/zh/zh-tw）
+- [ ] 511-i18n-0450 `currentPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-0451 `currentPasswordIncorrect`（en/zh/zh-tw）
+- [ ] 511-i18n-0452 `custom`（en/zh/zh-tw）
+- [ ] 511-i18n-0453 `customBackgroundURL`（en/zh/zh-tw）
+- [ ] 511-i18n-0454 `customDnsAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0455 `customGlobalNode`（en/zh/zh-tw）
+- [ ] 511-i18n-0456 `customIcon`（en/zh/zh-tw）
+- [ ] 511-i18n-0457 `customIconDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0458 `customTheme`（en/zh/zh-tw）
+- [ ] 511-i18n-0459 `dailyTraffic`（en/zh/zh-tw）
+- [ ] 511-i18n-0460 `darkTheme`（en/zh/zh-tw）
+- [ ] 511-i18n-0461 `defaultTheme`（en/zh/zh-tw）
+- [ ] 511-i18n-0462 `defaultsort`（en/zh/zh-tw）
+- [ ] 511-i18n-0463 `delete`（en/zh/zh-tw）
+- [ ] 511-i18n-0464 `deployConflict`（en/zh/zh-tw）
+- [ ] 511-i18n-0465 `deployDetailLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0466 `deployFallback`（en/zh/zh-tw）
+- [ ] 511-i18n-0467 `deploySuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0468 `deployValidateFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0469 `desensitizedExport`（en/zh/zh-tw）
+- [ ] 511-i18n-0470 `desensitizedExportDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0471 `desensitizedExportTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0472 `destination`（en/zh/zh-tw）
+- [ ] 511-i18n-0473 `destinationType`（en/zh/zh-tw）
+- [ ] 511-i18n-0474 `detectionThresholds`（en/zh/zh-tw）
+- [ ] 511-i18n-0475 `dfActions`（en/zh/zh-tw）
+- [ ] 511-i18n-0476 `dfAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0477 `dfAllResults`（en/zh/zh-tw）
+- [ ] 511-i18n-0478 `dfAllow`（en/zh/zh-tw）
+- [ ] 511-i18n-0479 `dfAllowHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0480 `dfAllowed`（en/zh/zh-tw）
+- [ ] 511-i18n-0481 `dfApplied`（en/zh/zh-tw）
+- [ ] 511-i18n-0482 `dfAuto`（en/zh/zh-tw）
+- [ ] 511-i18n-0483 `dfAutoAt`（en/zh/zh-tw）
+- [ ] 511-i18n-0484 `dfAutoDays`（en/zh/zh-tw）
+- [ ] 511-i18n-0485 `dfAutoEvery`（en/zh/zh-tw）
+- [ ] 511-i18n-0486 `dfAutoHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0487 `dfAverage`（en/zh/zh-tw）
+- [ ] 511-i18n-0488 `dfBlocked`（en/zh/zh-tw）
+- [ ] 511-i18n-0489 `dfCached`（en/zh/zh-tw）
+- [ ] 511-i18n-0490 `dfCollectDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0491 `dfConfirmDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-0492 `dfCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0493 `dfDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-0494 `dfDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0495 `dfDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0496 `dfDisconnected`（en/zh/zh-tw）
+- [ ] 511-i18n-0497 `dfDnsmasqAnswered`（en/zh/zh-tw）
+- [ ] 511-i18n-0498 `dfDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-0499 `dfDuration`（en/zh/zh-tw）
+- [ ] 511-i18n-0500 `dfEdit`（en/zh/zh-tw）
+- [ ] 511-i18n-0501 `dfEditList`（en/zh/zh-tw）
+- [ ] 511-i18n-0502 `dfEmptyLists`（en/zh/zh-tw）
+- [ ] 511-i18n-0503 `dfEnabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0504 `dfError`（en/zh/zh-tw）
+- [ ] 511-i18n-0505 `dfLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-0506 `dfLocal`（en/zh/zh-tw）
+- [ ] 511-i18n-0507 `dfManage`（en/zh/zh-tw）
+- [ ] 511-i18n-0508 `dfMatchedList`（en/zh/zh-tw）
+- [ ] 511-i18n-0509 `dfName`（en/zh/zh-tw）
+- [ ] 511-i18n-0510 `dfNext`（en/zh/zh-tw）
+- [ ] 511-i18n-0511 `dfNoBlocks`（en/zh/zh-tw）
+- [ ] 511-i18n-0512 `dfNoRecords`（en/zh/zh-tw）
+- [ ] 511-i18n-0513 `dfNotDownloaded`（en/zh/zh-tw）
+- [ ] 511-i18n-0514 `dfOverview`（en/zh/zh-tw）
+- [ ] 511-i18n-0515 `dfPolicy`（en/zh/zh-tw）
+- [ ] 511-i18n-0516 `dfPreview`（en/zh/zh-tw）
+- [ ] 511-i18n-0517 `dfPreviewAllow`（en/zh/zh-tw）
+- [ ] 511-i18n-0518 `dfPreviewBlock`（en/zh/zh-tw）
+- [ ] 511-i18n-0519 `dfPreviewDownloaded`（en/zh/zh-tw）
+- [ ] 511-i18n-0520 `dfPreviewFilterAllow`（en/zh/zh-tw）
+- [ ] 511-i18n-0521 `dfPreviewFilterBlock`（en/zh/zh-tw）
+- [ ] 511-i18n-0522 `dfPreviewTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0523 `dfPreviewUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0524 `dfPrevious`（en/zh/zh-tw）
+- [ ] 511-i18n-0525 `dfQueries`（en/zh/zh-tw）
+- [ ] 511-i18n-0526 `dfQuery`（en/zh/zh-tw）
+- [ ] 511-i18n-0527 `dfQueryLogFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0528 `dfQueryLogUser`（en/zh/zh-tw）
+- [ ] 511-i18n-0529 `dfRecordHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0530 `dfRecords`（en/zh/zh-tw）
+- [ ] 511-i18n-0531 `dfResult`（en/zh/zh-tw）
+- [ ] 511-i18n-0532 `dfRouterSelf`（en/zh/zh-tw）
+- [ ] 511-i18n-0533 `dfRouterSource`（en/zh/zh-tw）
+- [ ] 511-i18n-0534 `dfSaveAllow`（en/zh/zh-tw）
+- [ ] 511-i18n-0535 `dfSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0536 `dfScope`（en/zh/zh-tw）
+- [ ] 511-i18n-0537 `dfSearch`（en/zh/zh-tw）
+- [ ] 511-i18n-0538 `dfSkipped`（en/zh/zh-tw）
+- [ ] 511-i18n-0539 `dfSource`（en/zh/zh-tw）
+- [ ] 511-i18n-0540 `dfSwitch`（en/zh/zh-tw）
+- [ ] 511-i18n-0541 `dfTime`（en/zh/zh-tw）
+- [ ] 511-i18n-0542 `dfTimingHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0543 `dfTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0544 `dfTop`（en/zh/zh-tw）
+- [ ] 511-i18n-0545 `dfTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-0546 `dfType`（en/zh/zh-tw）
+- [ ] 511-i18n-0547 `dfUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-0548 `dfUpdate`（en/zh/zh-tw）
+- [ ] 511-i18n-0549 `dfUpdateList`（en/zh/zh-tw）
+- [ ] 511-i18n-0550 `dfUpdated`（en/zh/zh-tw）
+- [ ] 511-i18n-0551 `dfUpdating`（en/zh/zh-tw）
+- [ ] 511-i18n-0552 `dfUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0553 `diagnosticsDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0554 `diagnosticsExport`（en/zh/zh-tw）
+- [ ] 511-i18n-0555 `diagnosticsExportFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0556 `diagnosticsExported`（en/zh/zh-tw）
+- [ ] 511-i18n-0557 `diagnosticsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0558 `diagnosticsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0559 `direct`（en/zh/zh-tw）
+- [ ] 511-i18n-0560 `directBypassDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0561 `directBypassNeedsFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0562 `directBypassTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0563 `directTestUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0564 `directTestUrlHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0565 `disablePullToRefresh`（en/zh/zh-tw）
+- [ ] 511-i18n-0566 `disablePullToRefreshTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0567 `displayAllFeatures`（en/zh/zh-tw）
+- [ ] 511-i18n-0568 `displayAllFeaturesTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0569 `displayGlobalByMode`（en/zh/zh-tw）
+- [ ] 511-i18n-0570 `dl`（en/zh/zh-tw）
+- [ ] 511-i18n-0571 `dlSpeed`（en/zh/zh-tw）
+- [ ] 511-i18n-0572 `dnsDomainUpstreamAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0573 `dnsDomainUpstreamAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0574 `dnsDomainUpstreamBadDomains`（en/zh/zh-tw）
+- [ ] 511-i18n-0575 `dnsDomainUpstreamBadExactDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-0576 `dnsDomainUpstreamBadgeEnabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0577 `dnsDomainUpstreamBadgeNoRules`（en/zh/zh-tw）
+- [ ] 511-i18n-0578 `dnsDomainUpstreamBadgePendingRestart`（en/zh/zh-tw）
+- [ ] 511-i18n-0579 `dnsDomainUpstreamBadgeStopped`（en/zh/zh-tw）
+- [ ] 511-i18n-0580 `dnsDomainUpstreamDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0581 `dnsDomainUpstreamDeleteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0582 `dnsDomainUpstreamDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0583 `dnsDomainUpstreamDomainHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0584 `dnsDomainUpstreamDomainPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0585 `dnsDomainUpstreamDomains`（en/zh/zh-tw）
+- [ ] 511-i18n-0586 `dnsDomainUpstreamDomainsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0587 `dnsDomainUpstreamDomainsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0588 `dnsDomainUpstreamEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0589 `dnsDomainUpstreamEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0590 `dnsDomainUpstreamMatchType`（en/zh/zh-tw）
+- [ ] 511-i18n-0591 `dnsDomainUpstreamMoreDomains`（en/zh/zh-tw）
+- [ ] 511-i18n-0592 `dnsDomainUpstreamNoWan`（en/zh/zh-tw）
+- [ ] 511-i18n-0593 `dnsDomainUpstreamNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0594 `dnsDomainUpstreamNotePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0595 `dnsDomainUpstreamSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0596 `dnsDomainUpstreamSavedRestart`（en/zh/zh-tw）
+- [ ] 511-i18n-0597 `dnsDomainUpstreamServer`（en/zh/zh-tw）
+- [ ] 511-i18n-0598 `dnsDomainUpstreamServerHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0599 `dnsDomainUpstreamSuffixHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0600 `dnsDomainUpstreamSuffixPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0601 `dnsDomainUpstreamTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0602 `dnsFakeIpNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0603 `dnsFakeIpRangeInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0604 `dnsFakeIpRangeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0605 `dnsFakeIpRangeNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0606 `dnsFakeIpRangeReset`（en/zh/zh-tw）
+- [ ] 511-i18n-0607 `dnsFakeIpRangeSave`（en/zh/zh-tw）
+- [ ] 511-i18n-0608 `dnsFakeIpTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0609 `dnsListen53Note`（en/zh/zh-tw）
+- [ ] 511-i18n-0610 `dnsListen53Title`（en/zh/zh-tw）
+- [ ] 511-i18n-0611 `dnsModeDnsmasq`（en/zh/zh-tw）
+- [ ] 511-i18n-0612 `dnsModeDnsmasqNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0613 `dnsModeHijack`（en/zh/zh-tw）
+- [ ] 511-i18n-0614 `dnsModeHijackNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0615 `dnsModeOff`（en/zh/zh-tw）
+- [ ] 511-i18n-0616 `dnsModeOffNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0617 `dnsModePort`（en/zh/zh-tw）
+- [ ] 511-i18n-0618 `dnsModeSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0619 `dnsModeTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0620 `dnsModeUpstreamHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0621 `dnsRegionCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0622 `dnsRegionCnNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0623 `dnsRegionDefaultsCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0624 `dnsRegionDefaultsIntl`（en/zh/zh-tw）
+- [ ] 511-i18n-0625 `dnsRegionDetected`（en/zh/zh-tw）
+- [ ] 511-i18n-0626 `dnsRegionDetecting`（en/zh/zh-tw）
+- [ ] 511-i18n-0627 `dnsRegionIntl`（en/zh/zh-tw）
+- [ ] 511-i18n-0628 `dnsRegionIntlNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0629 `dnsRegionLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0630 `dnsRegionScopeCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0631 `dnsRegionScopeIntl`（en/zh/zh-tw）
+- [ ] 511-i18n-0632 `dnsRegionSwitchConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0633 `dnsRegionSwitched`（en/zh/zh-tw）
+- [ ] 511-i18n-0634 `dnsRewriteAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0635 `dnsRewriteAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0636 `dnsRewriteAlreadyDefault`（en/zh/zh-tw）
+- [ ] 511-i18n-0637 `dnsRewriteBadAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-0638 `dnsRewriteBadDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-0639 `dnsRewriteBadSource`（en/zh/zh-tw）
+- [ ] 511-i18n-0640 `dnsRewriteDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0641 `dnsRewriteDeleteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0642 `dnsRewriteDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0643 `dnsRewriteDomainHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0644 `dnsRewriteDuplicate`（en/zh/zh-tw）
+- [ ] 511-i18n-0645 `dnsRewriteEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0646 `dnsRewriteEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0647 `dnsRewriteIpHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0648 `dnsRewriteKindDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-0649 `dnsRewriteKindIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0650 `dnsRewriteNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0651 `dnsRewriteRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0652 `dnsRewriteRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0653 `dnsRewriteSavedLive`（en/zh/zh-tw）
+- [ ] 511-i18n-0654 `dnsRewriteSavedRestart`（en/zh/zh-tw）
+- [ ] 511-i18n-0655 `dnsRewriteSource`（en/zh/zh-tw）
+- [ ] 511-i18n-0656 `dnsRewriteSourceHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0657 `dnsRewriteTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-0658 `dnsRewriteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0659 `dnsSettingsTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0660 `dnsUpstreamAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0661 `dnsUpstreamAddExtra`（en/zh/zh-tw）
+- [ ] 511-i18n-0662 `dnsUpstreamAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0663 `dnsUpstreamAlreadyDefault`（en/zh/zh-tw）
+- [ ] 511-i18n-0664 `dnsUpstreamAlreadyDefaultNoRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-0665 `dnsUpstreamBackupTag`（en/zh/zh-tw）
+- [ ] 511-i18n-0666 `dnsUpstreamDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0667 `dnsUpstreamDeleteToWanConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0668 `dnsUpstreamDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-0669 `dnsUpstreamDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-0670 `dnsUpstreamDirectNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0671 `dnsUpstreamDohHost`（en/zh/zh-tw）
+- [ ] 511-i18n-0672 `dnsUpstreamDotHost`（en/zh/zh-tw）
+- [ ] 511-i18n-0673 `dnsUpstreamEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0674 `dnsUpstreamEncryptedBootstrap`（en/zh/zh-tw）
+- [ ] 511-i18n-0675 `dnsUpstreamExtraDuplicate`（en/zh/zh-tw）
+- [ ] 511-i18n-0676 `dnsUpstreamExtrasNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0677 `dnsUpstreamInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0678 `dnsUpstreamInvalidDohHost`（en/zh/zh-tw）
+- [ ] 511-i18n-0679 `dnsUpstreamInvalidDotHost`（en/zh/zh-tw）
+- [ ] 511-i18n-0680 `dnsUpstreamInvalidPort`（en/zh/zh-tw）
+- [ ] 511-i18n-0681 `dnsUpstreamLastOne`（en/zh/zh-tw）
+- [ ] 511-i18n-0682 `dnsUpstreamManage`（en/zh/zh-tw）
+- [ ] 511-i18n-0683 `dnsUpstreamPort`（en/zh/zh-tw）
+- [ ] 511-i18n-0684 `dnsUpstreamProtocol`（en/zh/zh-tw）
+- [ ] 511-i18n-0685 `dnsUpstreamProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-0686 `dnsUpstreamProxyExtras`（en/zh/zh-tw）
+- [ ] 511-i18n-0687 `dnsUpstreamProxyNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0688 `dnsUpstreamRemoved`（en/zh/zh-tw）
+- [ ] 511-i18n-0689 `dnsUpstreamRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0690 `dnsUpstreamRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0691 `dnsUpstreamRestored`（en/zh/zh-tw）
+- [ ] 511-i18n-0692 `dnsUpstreamRestoredNoRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-0693 `dnsUpstreamSaveBlocked`（en/zh/zh-tw）
+- [ ] 511-i18n-0694 `dnsUpstreamSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-0695 `dnsUpstreamSide`（en/zh/zh-tw）
+- [ ] 511-i18n-0696 `dnsUpstreamSourceIp`（en/zh/zh-tw）
+- [ ] 511-i18n-0697 `dnsUpstreamSourceWan`（en/zh/zh-tw）
+- [ ] 511-i18n-0698 `dnsUpstreamTest`（en/zh/zh-tw）
+- [ ] 511-i18n-0699 `dnsUpstreamTestFail`（en/zh/zh-tw）
+- [ ] 511-i18n-0700 `dnsUpstreamTestFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0701 `dnsUpstreamTestOk`（en/zh/zh-tw）
+- [ ] 511-i18n-0702 `dnsUpstreamTestVia`（en/zh/zh-tw）
+- [ ] 511-i18n-0703 `dnsUpstreamTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0704 `dnsUpstreamTooMany`（en/zh/zh-tw）
+- [ ] 511-i18n-0705 `dnsUpstreamWan`（en/zh/zh-tw）
+- [ ] 511-i18n-0706 `dnsUpstreamWanDirectTag`（en/zh/zh-tw）
+- [ ] 511-i18n-0707 `dnsUpstreamWanLast`（en/zh/zh-tw）
+- [ ] 511-i18n-0708 `dnsUpstreamWanNotInCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0709 `dnsUpstreamWanProxyNote`（en/zh/zh-tw）
+- [ ] 511-i18n-0710 `dnsUpstreamWanUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-0711 `dockerAccessHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0712 `dockerDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0713 `dockerEnabled`（en/zh/zh-tw）
+- [ ] 511-i18n-0714 `dockerForwarding`（en/zh/zh-tw）
+- [ ] 511-i18n-0715 `dockerHealthTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0716 `dockerIpv4Hint`（en/zh/zh-tw）
+- [ ] 511-i18n-0717 `dockerMode`（en/zh/zh-tw）
+- [ ] 511-i18n-0718 `dockerNetAdmin`（en/zh/zh-tw）
+- [ ] 511-i18n-0719 `dockerNftables`（en/zh/zh-tw）
+- [ ] 511-i18n-0720 `dockerReady`（en/zh/zh-tw）
+- [ ] 511-i18n-0721 `dockerRedirects`（en/zh/zh-tw）
+- [ ] 511-i18n-0722 `dockerRouting`（en/zh/zh-tw）
+- [ ] 511-i18n-0723 `dockerRoutingConflict`（en/zh/zh-tw）
+- [ ] 511-i18n-0724 `dockerTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0725 `dockerTun`（en/zh/zh-tw）
+- [ ] 511-i18n-0726 `dockerUnavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-0727 `dockerUpgradeHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0728 `domain`（en/zh/zh-tw）
+- [ ] 511-i18n-0729 `domainPenetration`（en/zh/zh-tw）
+- [ ] 511-i18n-0730 `domainPenetrationEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0731 `domainPenetrationFallbackHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0732 `domainPenetrationLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-0733 `domainPenetrationMissingRulesets`（en/zh/zh-tw）
+- [ ] 511-i18n-0734 `domainPenetrationSearchPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0735 `domainRuleInsertAppend`（en/zh/zh-tw）
+- [ ] 511-i18n-0736 `domainRuleInsertBeforeTypes`（en/zh/zh-tw）
+- [ ] 511-i18n-0737 `domainRuleInsertBeforeTypesValue`（en/zh/zh-tw）
+- [ ] 511-i18n-0738 `domainRuleInsertMode`（en/zh/zh-tw）
+- [ ] 511-i18n-0739 `dots`（en/zh/zh-tw）
+- [ ] 511-i18n-0740 `download`（en/zh/zh-tw）
+- [ ] 511-i18n-0741 `downloadSpeed`（en/zh/zh-tw）
+- [ ] 511-i18n-0742 `edit`（en/zh/zh-tw）
+- [ ] 511-i18n-0743 `emoji`（en/zh/zh-tw）
+- [ ] 511-i18n-0744 `expectedStatusInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0745 `expire`（en/zh/zh-tw）
+- [ ] 511-i18n-0746 `exportSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-0747 `factoryReset`（en/zh/zh-tw）
+- [ ] 511-i18n-0748 `factoryResetConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0749 `factoryResetDone`（en/zh/zh-tw）
+- [ ] 511-i18n-0750 `factoryResetFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0751 `factoryResetKeepHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0752 `failoverAddLane`（en/zh/zh-tw）
+- [ ] 511-i18n-0753 `failoverAutoLaneRequiredHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0754 `failoverBackupN`（en/zh/zh-tw）
+- [ ] 511-i18n-0755 `failoverBlockedMembers`（en/zh/zh-tw）
+- [ ] 511-i18n-0756 `failoverBlockedMembersRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-0757 `failoverChecking`（en/zh/zh-tw）
+- [ ] 511-i18n-0758 `failoverCurrent`（en/zh/zh-tw）
+- [ ] 511-i18n-0759 `failoverDeleteLane`（en/zh/zh-tw）
+- [ ] 511-i18n-0760 `failoverDeleteLaneConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0761 `failoverDropBlocked`（en/zh/zh-tw）
+- [ ] 511-i18n-0762 `failoverFailItem`（en/zh/zh-tw）
+- [ ] 511-i18n-0763 `failoverFailReason`（en/zh/zh-tw）
+- [ ] 511-i18n-0764 `failoverFailStatusCode`（en/zh/zh-tw）
+- [ ] 511-i18n-0765 `failoverHold`（en/zh/zh-tw）
+- [ ] 511-i18n-0766 `failoverHoldHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0767 `failoverInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-0768 `failoverLaneEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0769 `failoverLaneFallback`（en/zh/zh-tw）
+- [ ] 511-i18n-0770 `failoverLaneIconInherit`（en/zh/zh-tw）
+- [ ] 511-i18n-0771 `failoverLaneModeAuto`（en/zh/zh-tw）
+- [ ] 511-i18n-0772 `failoverLaneModeHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0773 `failoverLaneModeManual`（en/zh/zh-tw）
+- [ ] 511-i18n-0774 `failoverLaneNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0775 `failoverLaneOrderHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0776 `failoverLanesRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-0777 `failoverLanesRequiredOne`（en/zh/zh-tw）
+- [ ] 511-i18n-0778 `failoverLastSwitch`（en/zh/zh-tw）
+- [ ] 511-i18n-0779 `failoverManualSelectTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0780 `failoverMaxLanes`（en/zh/zh-tw）
+- [ ] 511-i18n-0781 `failoverModeAuto`（en/zh/zh-tw）
+- [ ] 511-i18n-0782 `failoverModeEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0783 `failoverModeManual`（en/zh/zh-tw）
+- [ ] 511-i18n-0784 `failoverModeSingle`（en/zh/zh-tw）
+- [ ] 511-i18n-0785 `failoverParameters`（en/zh/zh-tw）
+- [ ] 511-i18n-0786 `failoverPrimary`（en/zh/zh-tw）
+- [ ] 511-i18n-0787 `failoverReasonAllFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0788 `failoverReasonInitial`（en/zh/zh-tw）
+- [ ] 511-i18n-0789 `failoverReasonLaneFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0790 `failoverReasonPriority`（en/zh/zh-tw）
+- [ ] 511-i18n-0791 `failoverReasonRecovered`（en/zh/zh-tw）
+- [ ] 511-i18n-0792 `failoverReasonRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0793 `failoverReject`（en/zh/zh-tw）
+- [ ] 511-i18n-0794 `failoverRejected`（en/zh/zh-tw）
+- [ ] 511-i18n-0795 `failoverRejectedHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0796 `failoverRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0797 `failoverRestoreHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0798 `failoverSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0799 `failoverTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-0800 `failoverTolerance`（en/zh/zh-tw）
+- [ ] 511-i18n-0801 `failoverToleranceHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0802 `failoverToleranceUnused`（en/zh/zh-tw）
+- [ ] 511-i18n-0803 `failoverTypeChangeConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0804 `failoverTypeChangeTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0805 `flushDNSCache`（en/zh/zh-tw）
+- [ ] 511-i18n-0806 `flushDNSCacheSuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0807 `fonts`（en/zh/zh-tw）
+- [ ] 511-i18n-0808 `fullExpansion`（en/zh/zh-tw）
+- [ ] 511-i18n-0809 `general`（en/zh/zh-tw）
+- [ ] 511-i18n-0810 `generalSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-0811 `geoCategoryAttrAds`（en/zh/zh-tw）
+- [ ] 511-i18n-0812 `geoCategoryAttrCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0813 `geoCategoryAttrNotCn`（en/zh/zh-tw）
+- [ ] 511-i18n-0814 `geoCategoryAttrTelemetry`（en/zh/zh-tw）
+- [ ] 511-i18n-0815 `geoCategoryMore`（en/zh/zh-tw）
+- [ ] 511-i18n-0816 `geoCategoryNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-0817 `geoCategorySearch`（en/zh/zh-tw）
+- [ ] 511-i18n-0818 `geoEntriesCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0819 `geoEntriesCountFiltered`（en/zh/zh-tw）
+- [ ] 511-i18n-0820 `geoEntriesEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0821 `geoEntriesLink`（en/zh/zh-tw）
+- [ ] 511-i18n-0822 `geoEntriesLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0823 `geoEntriesLoadMore`（en/zh/zh-tw）
+- [ ] 511-i18n-0824 `geoEntriesSearch`（en/zh/zh-tw）
+- [ ] 511-i18n-0825 `geoGithubLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0826 `geoIpCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0827 `geoScopeAll`（en/zh/zh-tw）
+- [ ] 511-i18n-0828 `geoScopeOther`（en/zh/zh-tw）
+- [ ] 511-i18n-0829 `geoScopeRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-0830 `geoSiteCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0831 `geoUpdateDays`（en/zh/zh-tw）
+- [ ] 511-i18n-0832 `geoUpdateEvery`（en/zh/zh-tw）
+- [ ] 511-i18n-0833 `geoUpdateHours`（en/zh/zh-tw）
+- [ ] 511-i18n-0834 `getting`（en/zh/zh-tw）
+- [ ] 511-i18n-0835 `global`（en/zh/zh-tw）
+- [ ] 511-i18n-0836 `globalIP`（en/zh/zh-tw）
+- [ ] 511-i18n-0837 `globalRadius`（en/zh/zh-tw）
+- [ ] 511-i18n-0838 `globeIcon_americas`（en/zh/zh-tw）
+- [ ] 511-i18n-0839 `globeIcon_asia`（en/zh/zh-tw）
+- [ ] 511-i18n-0840 `globeIcon_earth-americas`（en/zh/zh-tw）
+- [ ] 511-i18n-0841 `globeIcon_earth-asia`（en/zh/zh-tw）
+- [ ] 511-i18n-0842 `globeIcon_earth-europe`（en/zh/zh-tw）
+- [ ] 511-i18n-0843 `globeIcon_earth-meridians`（en/zh/zh-tw）
+- [ ] 511-i18n-0844 `globeIcon_europe`（en/zh/zh-tw）
+- [ ] 511-i18n-0845 `globeIcon_generic`（en/zh/zh-tw）
+- [ ] 511-i18n-0846 `groupAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0847 `groupAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0848 `groupAllNodesSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0849 `groupAutoAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-0850 `groupAutoAddCountry`（en/zh/zh-tw）
+- [ ] 511-i18n-0851 `groupAutoAllExist`（en/zh/zh-tw）
+- [ ] 511-i18n-0852 `groupAutoCountriesLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0853 `groupAutoCreate`（en/zh/zh-tw）
+- [ ] 511-i18n-0854 `groupAutoEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0855 `groupAutoHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0856 `groupAutoNoCountries`（en/zh/zh-tw）
+- [ ] 511-i18n-0857 `groupAutoNodeCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0858 `groupAutoSkipped`（en/zh/zh-tw）
+- [ ] 511-i18n-0859 `groupAutoSuffixFailover`（en/zh/zh-tw）
+- [ ] 511-i18n-0860 `groupAutoSuffixLoadBalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0861 `groupAutoSuffixSelector`（en/zh/zh-tw）
+- [ ] 511-i18n-0862 `groupAutoSuffixUrltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0863 `groupAutoTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0864 `groupAutoTypesLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0865 `groupAvailable`（en/zh/zh-tw）
+- [ ] 511-i18n-0866 `groupBuiltinBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-0867 `groupBuiltinBlockSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0868 `groupBuiltinDirectSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0869 `groupBuiltinEditHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0870 `groupBuiltinNoDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-0871 `groupChainSource`（en/zh/zh-tw）
+- [ ] 511-i18n-0872 `groupCustomTestUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0873 `groupDanglingMembers`（en/zh/zh-tw）
+- [ ] 511-i18n-0874 `groupDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0875 `groupDeleteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0876 `groupDisable`（en/zh/zh-tw）
+- [ ] 511-i18n-0877 `groupDisabledBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-0878 `groupDroppedCycle`（en/zh/zh-tw）
+- [ ] 511-i18n-0879 `groupDroppedEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-0880 `groupDynamicMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-0881 `groupDynamicNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-0882 `groupDynamicSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0883 `groupEdit`（en/zh/zh-tw）
+- [ ] 511-i18n-0884 `groupEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-0885 `groupEnable`（en/zh/zh-tw）
+- [ ] 511-i18n-0886 `groupExcludeKeywords`（en/zh/zh-tw）
+- [ ] 511-i18n-0887 `groupExcludeKeywordsAllHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0888 `groupExcludeKeywordsEdit`（en/zh/zh-tw）
+- [ ] 511-i18n-0889 `groupExcludeKeywordsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0890 `groupExcludeKeywordsMode`（en/zh/zh-tw）
+- [ ] 511-i18n-0891 `groupExcludeKeywordsSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0892 `groupExpectedStatus`（en/zh/zh-tw）
+- [ ] 511-i18n-0893 `groupExpectedStatusHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0894 `groupExpectedStatusPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0895 `groupFilterAllGroups`（en/zh/zh-tw）
+- [ ] 511-i18n-0896 `groupFilterAllNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-0897 `groupFilterAllSubscriptions`（en/zh/zh-tw）
+- [ ] 511-i18n-0898 `groupIconLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0899 `groupIconNone`（en/zh/zh-tw）
+- [ ] 511-i18n-0900 `groupInterval`（en/zh/zh-tw）
+- [ ] 511-i18n-0901 `groupInvert`（en/zh/zh-tw）
+- [ ] 511-i18n-0902 `groupKeywordsAllHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0903 `groupKeywordsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0904 `groupKeywordsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0905 `groupKeywordsMode`（en/zh/zh-tw）
+- [ ] 511-i18n-0906 `groupKeywordsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0907 `groupMemberFilter`（en/zh/zh-tw）
+- [ ] 511-i18n-0908 `groupMembersLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0909 `groupMembersRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-0910 `groupMembersSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-0911 `groupModeDynamic`（en/zh/zh-tw）
+- [ ] 511-i18n-0912 `groupModeStatic`（en/zh/zh-tw）
+- [ ] 511-i18n-0913 `groupMoveLeft`（en/zh/zh-tw）
+- [ ] 511-i18n-0914 `groupMoveRight`（en/zh/zh-tw）
+- [ ] 511-i18n-0915 `groupName`（en/zh/zh-tw）
+- [ ] 511-i18n-0916 `groupNameDuplicate`（en/zh/zh-tw）
+- [ ] 511-i18n-0917 `groupNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0918 `groupNameRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-0919 `groupNoCandidates`（en/zh/zh-tw）
+- [ ] 511-i18n-0920 `groupNoSelected`（en/zh/zh-tw）
+- [ ] 511-i18n-0921 `groupNodeCountHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0922 `groupProxiesByProvider`（en/zh/zh-tw）
+- [ ] 511-i18n-0923 `groupRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-0924 `groupRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0925 `groupRestored`（en/zh/zh-tw）
+- [ ] 511-i18n-0926 `groupSelectAll`（en/zh/zh-tw）
+- [ ] 511-i18n-0927 `groupSelectNone`（en/zh/zh-tw）
+- [ ] 511-i18n-0928 `groupSelected`（en/zh/zh-tw）
+- [ ] 511-i18n-0929 `groupSubscriptionMissing`（en/zh/zh-tw）
+- [ ] 511-i18n-0930 `groupTestUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-0931 `groupTestUrlDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-0932 `groupTestUrlPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0933 `groupTestUrls`（en/zh/zh-tw）
+- [ ] 511-i18n-0934 `groupTestUrlsTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0935 `groupTolerance`（en/zh/zh-tw）
+- [ ] 511-i18n-0936 `groupToleranceDisabledByScoring`（en/zh/zh-tw）
+- [ ] 511-i18n-0937 `groupTypeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-0938 `groupType_failover`（en/zh/zh-tw）
+- [ ] 511-i18n-0939 `groupType_failover_short`（en/zh/zh-tw）
+- [ ] 511-i18n-0940 `groupType_loadbalance`（en/zh/zh-tw）
+- [ ] 511-i18n-0941 `groupType_loadbalance_short`（en/zh/zh-tw）
+- [ ] 511-i18n-0942 `groupType_selector`（en/zh/zh-tw）
+- [ ] 511-i18n-0943 `groupType_selector_short`（en/zh/zh-tw）
+- [ ] 511-i18n-0944 `groupType_urltest`（en/zh/zh-tw）
+- [ ] 511-i18n-0945 `groupType_urltest_short`（en/zh/zh-tw）
+- [ ] 511-i18n-0946 `groupUnitMinute`（en/zh/zh-tw）
+- [ ] 511-i18n-0947 `groupUnitMs`（en/zh/zh-tw）
+- [ ] 511-i18n-0948 `groupUnitSecond`（en/zh/zh-tw）
+- [ ] 511-i18n-0949 `groupUrltestHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0950 `groupsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0951 `groupsTab`（en/zh/zh-tw）
+- [ ] 511-i18n-0952 `hardwareLoad`（en/zh/zh-tw）
+- [ ] 511-i18n-0953 `hideConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-0954 `hideDnsConnections`（en/zh/zh-tw）
+- [ ] 511-i18n-0955 `hideDnsConnectionsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0956 `hidePassword`（en/zh/zh-tw）
+- [ ] 511-i18n-0957 `hideUnavailableProxies`（en/zh/zh-tw）
+- [ ] 511-i18n-0958 `host`（en/zh/zh-tw）
+- [ ] 511-i18n-0959 `httpPort`（en/zh/zh-tw）
+- [ ] 511-i18n-0960 `httpStatus_2xx`（en/zh/zh-tw）
+- [ ] 511-i18n-0961 `httpStatus_3xx`（en/zh/zh-tw）
+- [ ] 511-i18n-0962 `httpStatus_401`（en/zh/zh-tw）
+- [ ] 511-i18n-0963 `httpStatus_403`（en/zh/zh-tw）
+- [ ] 511-i18n-0964 `httpStatus_404`（en/zh/zh-tw）
+- [ ] 511-i18n-0965 `httpStatus_429`（en/zh/zh-tw）
+- [ ] 511-i18n-0966 `httpStatus_4xx`（en/zh/zh-tw）
+- [ ] 511-i18n-0967 `httpStatus_5xx`（en/zh/zh-tw）
+- [ ] 511-i18n-0968 `icon`（en/zh/zh-tw）
+- [ ] 511-i18n-0969 `iconCategoryAll`（en/zh/zh-tw）
+- [ ] 511-i18n-0970 `iconCategoryBrands`（en/zh/zh-tw）
+- [ ] 511-i18n-0971 `iconCategoryIconify`（en/zh/zh-tw）
+- [ ] 511-i18n-0972 `iconCategoryIgoutu`（en/zh/zh-tw）
+- [ ] 511-i18n-0973 `iconCategoryMisc`（en/zh/zh-tw）
+- [ ] 511-i18n-0974 `iconCategoryRegions`（en/zh/zh-tw）
+- [ ] 511-i18n-0975 `iconIconifyAllOnlineHeader`（en/zh/zh-tw）
+- [ ] 511-i18n-0976 `iconIconifyEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0977 `iconIconifyNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-0978 `iconIconifySearchFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0979 `iconIconifySearchPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0980 `iconIconifySearching`（en/zh/zh-tw）
+- [ ] 511-i18n-0981 `iconIgoutuAllOnlineHeader`（en/zh/zh-tw）
+- [ ] 511-i18n-0982 `iconIgoutuDeleteBlockedGeneric`（en/zh/zh-tw）
+- [ ] 511-i18n-0983 `iconIgoutuDeleteBlockedInUse`（en/zh/zh-tw）
+- [ ] 511-i18n-0984 `iconIgoutuDeleteBlockedInUseMore`（en/zh/zh-tw）
+- [ ] 511-i18n-0985 `iconIgoutuDeleteBlockedSelected`（en/zh/zh-tw）
+- [ ] 511-i18n-0986 `iconIgoutuDeleteFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0987 `iconIgoutuDeleteSuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0988 `iconIgoutuDeleteTip`（en/zh/zh-tw）
+- [ ] 511-i18n-0989 `iconIgoutuDownloadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0990 `iconIgoutuDownloadSuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-0991 `iconIgoutuDownloaded`（en/zh/zh-tw）
+- [ ] 511-i18n-0992 `iconIgoutuEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-0993 `iconIgoutuNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-0994 `iconIgoutuOnlineResults`（en/zh/zh-tw）
+- [ ] 511-i18n-0995 `iconIgoutuSearchFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-0996 `iconIgoutuSearchPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-0997 `iconIgoutuSearching`（en/zh/zh-tw）
+- [ ] 511-i18n-0998 `iconIgoutuTotalCount`（en/zh/zh-tw）
+- [ ] 511-i18n-0999 `iconScaleDown`（en/zh/zh-tw）
+- [ ] 511-i18n-1000 `iconScaleHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1001 `iconScaleLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1002 `iconScaleUp`（en/zh/zh-tw）
+- [ ] 511-i18n-1003 `importFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1004 `importFromBackend`（en/zh/zh-tw）
+- [ ] 511-i18n-1005 `importFromBackendTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1006 `importFromFile`（en/zh/zh-tw）
+- [ ] 511-i18n-1007 `importFromUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-1008 `importSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1009 `importing`（en/zh/zh-tw）
+- [ ] 511-i18n-1010 `inboundUser`（en/zh/zh-tw）
+- [ ] 511-i18n-1011 `independentLatencyTest`（en/zh/zh-tw）
+- [ ] 511-i18n-1012 `independentLatencyTestTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1013 `ip`（en/zh/zh-tw）
+- [ ] 511-i18n-1014 `ipScreenshotTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1015 `ipTypeBusiness`（en/zh/zh-tw）
+- [ ] 511-i18n-1016 `ipTypeHosting`（en/zh/zh-tw）
+- [ ] 511-i18n-1017 `ipTypeMobile`（en/zh/zh-tw）
+- [ ] 511-i18n-1018 `ipTypeResidential`（en/zh/zh-tw）
+- [ ] 511-i18n-1019 `ipv6Description`（en/zh/zh-tw）
+- [ ] 511-i18n-1020 `ipv6ProxyBypass`（en/zh/zh-tw）
+- [ ] 511-i18n-1021 `ipv6ProxyBypassNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1022 `ipv6ProxyIpv4`（en/zh/zh-tw）
+- [ ] 511-i18n-1023 `ipv6ProxyIpv4Note`（en/zh/zh-tw）
+- [ ] 511-i18n-1024 `ipv6ProxyNode`（en/zh/zh-tw）
+- [ ] 511-i18n-1025 `ipv6ProxyNodeNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1026 `ipv6ProxyTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1027 `ipv6Test`（en/zh/zh-tw）
+- [ ] 511-i18n-1028 `ipv6Title`（en/zh/zh-tw）
+- [ ] 511-i18n-1029 `kernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1030 `kernelActionDisable`（en/zh/zh-tw）
+- [ ] 511-i18n-1031 `kernelActionEnable`（en/zh/zh-tw）
+- [ ] 511-i18n-1032 `kernelActionFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1033 `kernelActionNoDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1034 `kernelActionRequestFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1035 `kernelActionRestart`（en/zh/zh-tw）
+- [ ] 511-i18n-1036 `kernelActionRestartPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1037 `kernelActionRestartPendingHeader`（en/zh/zh-tw）
+- [ ] 511-i18n-1038 `kernelActionStart`（en/zh/zh-tw）
+- [ ] 511-i18n-1039 `kernelActionStop`（en/zh/zh-tw）
+- [ ] 511-i18n-1040 `kernelActionSucceeded`（en/zh/zh-tw）
+- [ ] 511-i18n-1041 `kernelActionSucceededIn`（en/zh/zh-tw）
+- [ ] 511-i18n-1042 `kernelActionWarning`（en/zh/zh-tw）
+- [ ] 511-i18n-1043 `kernelApplyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1044 `kernelAutostartLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1045 `kernelAutostartOff`（en/zh/zh-tw）
+- [ ] 511-i18n-1046 `kernelAutostartOn`（en/zh/zh-tw）
+- [ ] 511-i18n-1047 `kernelConflictItem`（en/zh/zh-tw）
+- [ ] 511-i18n-1048 `kernelConflictTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1049 `kernelConflictToast`（en/zh/zh-tw）
+- [ ] 511-i18n-1050 `kernelConflictToastAutoStopped`（en/zh/zh-tw）
+- [ ] 511-i18n-1051 `kernelConflictToastRunning`（en/zh/zh-tw）
+- [ ] 511-i18n-1052 `kernelCoreLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1053 `kernelDeployStateAt`（en/zh/zh-tw）
+- [ ] 511-i18n-1054 `kernelDeployStateGoToRouting`（en/zh/zh-tw）
+- [ ] 511-i18n-1055 `kernelDeployStateIdle`（en/zh/zh-tw）
+- [ ] 511-i18n-1056 `kernelDeployStateTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1057 `kernelGithubLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1058 `kernelLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1059 `kernelPanelLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1060 `kernelServiceTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1061 `kernelSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1062 `kernelStatusRunning`（en/zh/zh-tw）
+- [ ] 511-i18n-1063 `kernelStatusStopped`（en/zh/zh-tw）
+- [ ] 511-i18n-1064 `kernelUptimeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1065 `kernelVersionLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1066 `kernelVersionUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1067 `label`（en/zh/zh-tw）
+- [ ] 511-i18n-1068 `language`（en/zh/zh-tw）
+- [ ] 511-i18n-1069 `languageLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1070 `large`（en/zh/zh-tw）
+- [ ] 511-i18n-1071 `latency`（en/zh/zh-tw）
+- [ ] 511-i18n-1072 `latencyLowShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1073 `latencyModerateShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1074 `latencyQueuedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1075 `latencyReasonClosed`（en/zh/zh-tw）
+- [ ] 511-i18n-1076 `latencyReasonDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1077 `latencyReasonEchDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1078 `latencyReasonError`（en/zh/zh-tw）
+- [ ] 511-i18n-1079 `latencyReasonForbidden`（en/zh/zh-tw）
+- [ ] 511-i18n-1080 `latencyReasonInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1081 `latencyReasonMihomoOnly`（en/zh/zh-tw）
+- [ ] 511-i18n-1082 `latencyReasonNotFound`（en/zh/zh-tw）
+- [ ] 511-i18n-1083 `latencyReasonPenalized`（en/zh/zh-tw）
+- [ ] 511-i18n-1084 `latencyReasonRateLimited`（en/zh/zh-tw）
+- [ ] 511-i18n-1085 `latencyReasonRefused`（en/zh/zh-tw）
+- [ ] 511-i18n-1086 `latencyReasonResource`（en/zh/zh-tw）
+- [ ] 511-i18n-1087 `latencyReasonStatus`（en/zh/zh-tw）
+- [ ] 511-i18n-1088 `latencyReasonTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-1089 `latencyReasonTls`（en/zh/zh-tw）
+- [ ] 511-i18n-1090 `latencyReasonUnreachable`（en/zh/zh-tw）
+- [ ] 511-i18n-1091 `latencyReasonUnstable`（en/zh/zh-tw）
+- [ ] 511-i18n-1092 `latencyReasonUnsupported`（en/zh/zh-tw）
+- [ ] 511-i18n-1093 `latencySevereShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1094 `latencyThresholds`（en/zh/zh-tw）
+- [ ] 511-i18n-1095 `latencyTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-1096 `latencyTimeoutShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1097 `latencyasc`（en/zh/zh-tw）
+- [ ] 511-i18n-1098 `latencydesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1099 `listSeparator`（en/zh/zh-tw）
+- [ ] 511-i18n-1100 `loadBalance`（en/zh/zh-tw）
+- [ ] 511-i18n-1101 `loadBalanceActiveNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1102 `loadBalanceHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1103 `loadBalanceNodesOnly`（en/zh/zh-tw）
+- [ ] 511-i18n-1104 `loadBalanceRecentConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1105 `logAllLevels`（en/zh/zh-tw）
+- [ ] 511-i18n-1106 `logClear`（en/zh/zh-tw）
+- [ ] 511-i18n-1107 `logCopy`（en/zh/zh-tw）
+- [ ] 511-i18n-1108 `logCount`（en/zh/zh-tw）
+- [ ] 511-i18n-1109 `logDetails`（en/zh/zh-tw）
+- [ ] 511-i18n-1110 `logDownload`（en/zh/zh-tw）
+- [ ] 511-i18n-1111 `logGrouping`（en/zh/zh-tw）
+- [ ] 511-i18n-1112 `logLevel`（en/zh/zh-tw）
+- [ ] 511-i18n-1113 `logLocalRouter`（en/zh/zh-tw）
+- [ ] 511-i18n-1114 `logMessage`（en/zh/zh-tw）
+- [ ] 511-i18n-1115 `logMessageConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1116 `logMessageFrom`（en/zh/zh-tw）
+- [ ] 511-i18n-1117 `logMessageInbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1118 `logMessageMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1119 `logMessageOutbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1120 `logMessagePacketConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1121 `logMessageRedirectConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1122 `logMessageRedirectPacketConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1123 `logMessageTo`（en/zh/zh-tw）
+- [ ] 511-i18n-1124 `logMessageUnmatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1125 `logMessageVia`（en/zh/zh-tw）
+- [ ] 511-i18n-1126 `logNodeProbe`（en/zh/zh-tw）
+- [ ] 511-i18n-1127 `logOriginal`（en/zh/zh-tw）
+- [ ] 511-i18n-1128 `logOutboundOrModule`（en/zh/zh-tw）
+- [ ] 511-i18n-1129 `logPause`（en/zh/zh-tw）
+- [ ] 511-i18n-1130 `logReceiveLevel`（en/zh/zh-tw）
+- [ ] 511-i18n-1131 `logResume`（en/zh/zh-tw）
+- [ ] 511-i18n-1132 `logSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1133 `logSeverityDebug`（en/zh/zh-tw）
+- [ ] 511-i18n-1134 `logSeverityError`（en/zh/zh-tw）
+- [ ] 511-i18n-1135 `logSeverityFatal`（en/zh/zh-tw）
+- [ ] 511-i18n-1136 `logSeverityInfo`（en/zh/zh-tw）
+- [ ] 511-i18n-1137 `logSeverityPanic`（en/zh/zh-tw）
+- [ ] 511-i18n-1138 `logSeveritySilent`（en/zh/zh-tw）
+- [ ] 511-i18n-1139 `logSeverityTrace`（en/zh/zh-tw）
+- [ ] 511-i18n-1140 `logSeverityWarning`（en/zh/zh-tw）
+- [ ] 511-i18n-1141 `logTime`（en/zh/zh-tw）
+- [ ] 511-i18n-1142 `logType`（en/zh/zh-tw）
+- [ ] 511-i18n-1143 `logUngrouped`（en/zh/zh-tw）
+- [ ] 511-i18n-1144 `logUnknownDevice`（en/zh/zh-tw）
+- [ ] 511-i18n-1145 `logUnknownTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-1146 `login`（en/zh/zh-tw）
+- [ ] 511-i18n-1147 `logs`（en/zh/zh-tw）
+- [ ] 511-i18n-1148 `lowLatencyDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1149 `manageHiddenGroup`（en/zh/zh-tw）
+- [ ] 511-i18n-1150 `manual`（en/zh/zh-tw）
+- [ ] 511-i18n-1151 `marketName`（en/zh/zh-tw）
+- [ ] 511-i18n-1152 `marketPromo`（en/zh/zh-tw）
+- [ ] 511-i18n-1153 `mediumLatencyDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1154 `memoryUsage`（en/zh/zh-tw）
+- [ ] 511-i18n-1155 `mihomoTlsSniffPortsDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-1156 `mihomoTlsSniffPortsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1157 `minProxyCardWidth`（en/zh/zh-tw）
+- [ ] 511-i18n-1158 `mixedPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1159 `mmdbSizeTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1160 `mode`（en/zh/zh-tw）
+- [ ] 511-i18n-1161 `moreDetails`（en/zh/zh-tw）
+- [ ] 511-i18n-1162 `mostDownloadHost`（en/zh/zh-tw）
+- [ ] 511-i18n-1163 `mostDownloadProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1164 `mostDownloadSourceIP`（en/zh/zh-tw）
+- [ ] 511-i18n-1165 `mostUploadHost`（en/zh/zh-tw）
+- [ ] 511-i18n-1166 `mostUploadProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1167 `mostUploadSourceIP`（en/zh/zh-tw）
+- [ ] 511-i18n-1168 `nameasc`（en/zh/zh-tw）
+- [ ] 511-i18n-1169 `namedesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1170 `nativeNo`（en/zh/zh-tw）
+- [ ] 511-i18n-1171 `nativeRegistered`（en/zh/zh-tw）
+- [ ] 511-i18n-1172 `nativeYes`（en/zh/zh-tw）
+- [ ] 511-i18n-1173 `networkCard`（en/zh/zh-tw）
+- [ ] 511-i18n-1174 `networkInfo`（en/zh/zh-tw）
+- [ ] 511-i18n-1175 `newPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-1176 `noContent`（en/zh/zh-tw）
+- [ ] 511-i18n-1177 `noData`（en/zh/zh-tw）
+- [ ] 511-i18n-1178 `noExpire`（en/zh/zh-tw）
+- [ ] 511-i18n-1179 `nodeDirectDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-1180 `nodeDirectTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1181 `nodeGroup`（en/zh/zh-tw）
+- [ ] 511-i18n-1182 `nodeInfo`（en/zh/zh-tw）
+- [ ] 511-i18n-1183 `nodeInfoAsn`（en/zh/zh-tw）
+- [ ] 511-i18n-1184 `nodeInfoChecking`（en/zh/zh-tw）
+- [ ] 511-i18n-1185 `nodeInfoCollapseText`（en/zh/zh-tw）
+- [ ] 511-i18n-1186 `nodeInfoDevices`（en/zh/zh-tw）
+- [ ] 511-i18n-1187 `nodeInfoEntryIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1188 `nodeInfoEntryIpv6`（en/zh/zh-tw）
+- [ ] 511-i18n-1189 `nodeInfoExitIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1190 `nodeInfoExitIpv6`（en/zh/zh-tw）
+- [ ] 511-i18n-1191 `nodeInfoExpandText`（en/zh/zh-tw）
+- [ ] 511-i18n-1192 `nodeInfoHasIpv6`（en/zh/zh-tw）
+- [ ] 511-i18n-1193 `nodeInfoIpType`（en/zh/zh-tw）
+- [ ] 511-i18n-1194 `nodeInfoIpTypeSource`（en/zh/zh-tw）
+- [ ] 511-i18n-1195 `nodeInfoIpv4Unverified`（en/zh/zh-tw）
+- [ ] 511-i18n-1196 `nodeInfoIpv6Unverified`（en/zh/zh-tw）
+- [ ] 511-i18n-1197 `nodeInfoLocation`（en/zh/zh-tw）
+- [ ] 511-i18n-1198 `nodeInfoNative`（en/zh/zh-tw）
+- [ ] 511-i18n-1199 `nodeInfoNoIpv6`（en/zh/zh-tw）
+- [ ] 511-i18n-1200 `nodeInfoNone`（en/zh/zh-tw）
+- [ ] 511-i18n-1201 `nodeInfoPartial`（en/zh/zh-tw）
+- [ ] 511-i18n-1202 `nodeInfoProtocol`（en/zh/zh-tw）
+- [ ] 511-i18n-1203 `nodeInfoQuerying`（en/zh/zh-tw）
+- [ ] 511-i18n-1204 `nodeInfoRefreshComplete`（en/zh/zh-tw）
+- [ ] 511-i18n-1205 `nodeInfoRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1206 `nodeInfoRelay`（en/zh/zh-tw）
+- [ ] 511-i18n-1207 `nodeInfoReportLink`（en/zh/zh-tw）
+- [ ] 511-i18n-1208 `nodeInfoRisk`（en/zh/zh-tw）
+- [ ] 511-i18n-1209 `nodeInfoServer`（en/zh/zh-tw）
+- [ ] 511-i18n-1210 `nodeInfoSharing`（en/zh/zh-tw）
+- [ ] 511-i18n-1211 `nodeInfoSharingExcellent`（en/zh/zh-tw）
+- [ ] 511-i18n-1212 `nodeInfoSharingHigh`（en/zh/zh-tw）
+- [ ] 511-i18n-1213 `nodeInfoSharingRisk`（en/zh/zh-tw）
+- [ ] 511-i18n-1214 `nodeInfoSharingTypical`（en/zh/zh-tw）
+- [ ] 511-i18n-1215 `nodeInfoSharingValue`（en/zh/zh-tw）
+- [ ] 511-i18n-1216 `nodeInfoSourceRegistry`（en/zh/zh-tw）
+- [ ] 511-i18n-1217 `nodeInfoTrust`（en/zh/zh-tw）
+- [ ] 511-i18n-1218 `nodeInfoUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1219 `nodeInfoUpstream`（en/zh/zh-tw）
+- [ ] 511-i18n-1220 `nodePing0Challenge`（en/zh/zh-tw）
+- [ ] 511-i18n-1221 `nodePing0VerifyLink`（en/zh/zh-tw）
+- [ ] 511-i18n-1222 `nodeRiskAbuse`（en/zh/zh-tw）
+- [ ] 511-i18n-1223 `nodeRiskAssessment`（en/zh/zh-tw）
+- [ ] 511-i18n-1224 `nodeRiskBlacklist`（en/zh/zh-tw）
+- [ ] 511-i18n-1225 `nodeRiskClean`（en/zh/zh-tw）
+- [ ] 511-i18n-1226 `nodeRiskCrawler`（en/zh/zh-tw）
+- [ ] 511-i18n-1227 `nodeRiskDeep`（en/zh/zh-tw）
+- [ ] 511-i18n-1228 `nodeRiskDetected`（en/zh/zh-tw）
+- [ ] 511-i18n-1229 `nodeRiskExtreme`（en/zh/zh-tw）
+- [ ] 511-i18n-1230 `nodeRiskHigh`（en/zh/zh-tw）
+- [ ] 511-i18n-1231 `nodeRiskIntelligence`（en/zh/zh-tw）
+- [ ] 511-i18n-1232 `nodeRiskLow`（en/zh/zh-tw）
+- [ ] 511-i18n-1233 `nodeRiskModerate`（en/zh/zh-tw）
+- [ ] 511-i18n-1234 `nodeRiskNoThreats`（en/zh/zh-tw）
+- [ ] 511-i18n-1235 `nodeRiskNotDetected`（en/zh/zh-tw）
+- [ ] 511-i18n-1236 `nodeRiskPing0`（en/zh/zh-tw）
+- [ ] 511-i18n-1237 `nodeRiskPing0Elevated`（en/zh/zh-tw）
+- [ ] 511-i18n-1238 `nodeRiskPing0Neutral`（en/zh/zh-tw）
+- [ ] 511-i18n-1239 `nodeRiskPing0Slight`（en/zh/zh-tw）
+- [ ] 511-i18n-1240 `nodeRiskProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1241 `nodeRiskRpki`（en/zh/zh-tw）
+- [ ] 511-i18n-1242 `nodeRiskThreats`（en/zh/zh-tw）
+- [ ] 511-i18n-1243 `nodeRiskTor`（en/zh/zh-tw）
+- [ ] 511-i18n-1244 `nodeRiskUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1245 `nodeRiskUnverified`（en/zh/zh-tw）
+- [ ] 511-i18n-1246 `nodeRiskVeryClean`（en/zh/zh-tw）
+- [ ] 511-i18n-1247 `nodeRiskVeryHigh`（en/zh/zh-tw）
+- [ ] 511-i18n-1248 `nodeRiskVeryLow`（en/zh/zh-tw）
+- [ ] 511-i18n-1249 `nodeRiskVpn`（en/zh/zh-tw）
+- [ ] 511-i18n-1250 `nodeScoreExcellentShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1251 `nodeScoreFairDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1252 `nodeScoreFairShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1253 `nodeScorePoorDesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1254 `nodeScorePoorShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1255 `nodeScoreRefresh`（en/zh/zh-tw）
+- [ ] 511-i18n-1256 `nodeScoreRefreshDone`（en/zh/zh-tw）
+- [ ] 511-i18n-1257 `nodeScoreRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1258 `nodeScoreRefreshQueued`（en/zh/zh-tw）
+- [ ] 511-i18n-1259 `nodeScoreRefreshStarted`（en/zh/zh-tw）
+- [ ] 511-i18n-1260 `nodeScoreRefreshUnavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-1261 `nodeScoreThresholds`（en/zh/zh-tw）
+- [ ] 511-i18n-1262 `nodeScoreTipLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1263 `nodeScoreWeightDownload`（en/zh/zh-tw）
+- [ ] 511-i18n-1264 `nodeScoreWeightFirstDivider`（en/zh/zh-tw）
+- [ ] 511-i18n-1265 `nodeScoreWeightJitter`（en/zh/zh-tw）
+- [ ] 511-i18n-1266 `nodeScoreWeightLatency`（en/zh/zh-tw）
+- [ ] 511-i18n-1267 `nodeScoreWeightMetric`（en/zh/zh-tw）
+- [ ] 511-i18n-1268 `nodeScoreWeightSecondDivider`（en/zh/zh-tw）
+- [ ] 511-i18n-1269 `nodeScoreWeightValues`（en/zh/zh-tw）
+- [ ] 511-i18n-1270 `nodeScoreWeights`（en/zh/zh-tw）
+- [ ] 511-i18n-1271 `nodeScoreWeightsAdjustedExample`（en/zh/zh-tw）
+- [ ] 511-i18n-1272 `nodeScoreWeightsDefaultExample`（en/zh/zh-tw）
+- [ ] 511-i18n-1273 `nodeScoreWeightsHelpDrag`（en/zh/zh-tw）
+- [ ] 511-i18n-1274 `nodeScoreWeightsHelpExample`（en/zh/zh-tw）
+- [ ] 511-i18n-1275 `nodeScoreWeightsHelpIntro`（en/zh/zh-tw）
+- [ ] 511-i18n-1276 `nodeTipBandwidth`（en/zh/zh-tw）
+- [ ] 511-i18n-1277 `nodeTipLatency`（en/zh/zh-tw）
+- [ ] 511-i18n-1278 `nodeTipScore`（en/zh/zh-tw）
+- [ ] 511-i18n-1279 `nodeTipScoreUnit`（en/zh/zh-tw）
+- [ ] 511-i18n-1280 `nodeTipTabBandwidth`（en/zh/zh-tw）
+- [ ] 511-i18n-1281 `nodeTipTabInfo`（en/zh/zh-tw）
+- [ ] 511-i18n-1282 `nodeTipTabLatency`（en/zh/zh-tw）
+- [ ] 511-i18n-1283 `nodeTipTabRisk`（en/zh/zh-tw）
+- [ ] 511-i18n-1284 `nodeTipTabScore`（en/zh/zh-tw）
+- [ ] 511-i18n-1285 `nodeTipTabUnlock`（en/zh/zh-tw）
+- [ ] 511-i18n-1286 `nodeTipUnlock`（en/zh/zh-tw）
+- [ ] 511-i18n-1287 `nodeTrafficBot`（en/zh/zh-tw）
+- [ ] 511-i18n-1288 `nodeTrafficEstimate`（en/zh/zh-tw）
+- [ ] 511-i18n-1289 `nodeTrafficHuman`（en/zh/zh-tw）
+- [ ] 511-i18n-1290 `nodeTrafficRatio`（en/zh/zh-tw）
+- [ ] 511-i18n-1291 `nodeType`（en/zh/zh-tw）
+- [ ] 511-i18n-1292 `nodeUnlockAI`（en/zh/zh-tw）
+- [ ] 511-i18n-1293 `nodeUnlockAllFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1294 `nodeUnlockAvailable`（en/zh/zh-tw）
+- [ ] 511-i18n-1295 `nodeUnlockBanned`（en/zh/zh-tw）
+- [ ] 511-i18n-1296 `nodeUnlockFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1297 `nodeUnlockFull`（en/zh/zh-tw）
+- [ ] 511-i18n-1298 `nodeUnlockLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1299 `nodeUnlockOriginals`（en/zh/zh-tw）
+- [ ] 511-i18n-1300 `nodeUnlockRateLimit`（en/zh/zh-tw）
+- [ ] 511-i18n-1301 `nodeUnlockRefreshComplete`（en/zh/zh-tw）
+- [ ] 511-i18n-1302 `nodeUnlockRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1303 `nodeUnlockRestricted`（en/zh/zh-tw）
+- [ ] 511-i18n-1304 `nodeUnlockStreaming`（en/zh/zh-tw）
+- [ ] 511-i18n-1305 `nodeUnlockTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-1306 `nodeUnlockUnavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-1307 `nodeUnlockVpnBanned`（en/zh/zh-tw）
+- [ ] 511-i18n-1308 `normal`（en/zh/zh-tw）
+- [ ] 511-i18n-1309 `numberDecrease`（en/zh/zh-tw）
+- [ ] 511-i18n-1310 `numberIncrease`（en/zh/zh-tw）
+- [ ] 511-i18n-1311 `obUpdateAttemptsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1312 `obUpdateAuto`（en/zh/zh-tw）
+- [ ] 511-i18n-1313 `obUpdateAutoAt`（en/zh/zh-tw）
+- [ ] 511-i18n-1314 `obUpdateAutoHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1315 `obUpdateAvailable`（en/zh/zh-tw）
+- [ ] 511-i18n-1316 `obUpdateAvailableToast`（en/zh/zh-tw）
+- [ ] 511-i18n-1317 `obUpdateCancelled`（en/zh/zh-tw）
+- [ ] 511-i18n-1318 `obUpdateCheck`（en/zh/zh-tw）
+- [ ] 511-i18n-1319 `obUpdateCheckFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1320 `obUpdateConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1321 `obUpdateConfirmTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1322 `obUpdateCurrent`（en/zh/zh-tw）
+- [ ] 511-i18n-1323 `obUpdateDialogHide`（en/zh/zh-tw）
+- [ ] 511-i18n-1324 `obUpdateDialogHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1325 `obUpdateDialogTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1326 `obUpdateDone`（en/zh/zh-tw）
+- [ ] 511-i18n-1327 `obUpdateFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1328 `obUpdateLatest`（en/zh/zh-tw）
+- [ ] 511-i18n-1329 `obUpdateNotes`（en/zh/zh-tw）
+- [ ] 511-i18n-1330 `obUpdateNotesAll`（en/zh/zh-tw）
+- [ ] 511-i18n-1331 `obUpdateNotesFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1332 `obUpdateNotesLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-1333 `obUpdateNow`（en/zh/zh-tw）
+- [ ] 511-i18n-1334 `obUpdatePlanSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-1335 `obUpdateSourceLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1336 `obUpdateStage_cancelled`（en/zh/zh-tw）
+- [ ] 511-i18n-1337 `obUpdateStage_committing`（en/zh/zh-tw）
+- [ ] 511-i18n-1338 `obUpdateStage_done`（en/zh/zh-tw）
+- [ ] 511-i18n-1339 `obUpdateStage_downloading`（en/zh/zh-tw）
+- [ ] 511-i18n-1340 `obUpdateStage_extracting`（en/zh/zh-tw）
+- [ ] 511-i18n-1341 `obUpdateStage_failed`（en/zh/zh-tw）
+- [ ] 511-i18n-1342 `obUpdateStage_probing`（en/zh/zh-tw）
+- [ ] 511-i18n-1343 `obUpdateStage_restarting_core`（en/zh/zh-tw）
+- [ ] 511-i18n-1344 `obUpdateStage_starting`（en/zh/zh-tw）
+- [ ] 511-i18n-1345 `obUpdateStage_verifying`（en/zh/zh-tw）
+- [ ] 511-i18n-1346 `obUpdateStartFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1347 `obUpdateStarted`（en/zh/zh-tw）
+- [ ] 511-i18n-1348 `obUpdateTransferLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1349 `obUpdateUpToDate`（en/zh/zh-tw）
+- [ ] 511-i18n-1350 `obUpdateUpToDateToast`（en/zh/zh-tw）
+- [ ] 511-i18n-1351 `obUpdateViewProgress`（en/zh/zh-tw）
+- [ ] 511-i18n-1352 `other`（en/zh/zh-tw）
+- [ ] 511-i18n-1353 `outbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1354 `outboundNameInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1355 `outboundPickerNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-1356 `outboundPickerNoSubscription`（en/zh/zh-tw）
+- [ ] 511-i18n-1357 `outboundPickerPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1358 `outboundPickerSearch`（en/zh/zh-tw）
+- [ ] 511-i18n-1359 `outboundPickerTestAll`（en/zh/zh-tw）
+- [ ] 511-i18n-1360 `outboundPickerTestGroupNow`（en/zh/zh-tw）
+- [ ] 511-i18n-1361 `outboundPickerTestOne`（en/zh/zh-tw）
+- [ ] 511-i18n-1362 `overview`（en/zh/zh-tw）
+- [ ] 511-i18n-1363 `overviewCard`（en/zh/zh-tw）
+- [ ] 511-i18n-1364 `overviewCardSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1365 `overviewCardTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1366 `overviewSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1367 `pagination`（en/zh/zh-tw）
+- [ ] 511-i18n-1368 `paginationCustomSize`（en/zh/zh-tw）
+- [ ] 511-i18n-1369 `paginationNext`（en/zh/zh-tw）
+- [ ] 511-i18n-1370 `paginationPageSize`（en/zh/zh-tw）
+- [ ] 511-i18n-1371 `paginationPrevious`（en/zh/zh-tw）
+- [ ] 511-i18n-1372 `paginationRowsPerPage`（en/zh/zh-tw）
+- [ ] 511-i18n-1373 `paginationSizeInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1374 `paginationTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-1375 `pairCodeApplyFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1376 `pairCodeDisplay`（en/zh/zh-tw）
+- [ ] 511-i18n-1377 `pairCodeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1378 `pairCodeLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1379 `pairCodeRotate`（en/zh/zh-tw）
+- [ ] 511-i18n-1380 `pairCodeRotateFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1381 `pairCodeRotateLocalConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1382 `pairCodeRotateShareConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1383 `pairCodeRotateTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1384 `pairCodeRotated`（en/zh/zh-tw）
+- [ ] 511-i18n-1385 `pairCodeRotatedApplied`（en/zh/zh-tw）
+- [ ] 511-i18n-1386 `pairCodeTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1387 `password`（en/zh/zh-tw）
+- [ ] 511-i18n-1388 `passwordAlreadySetError`（en/zh/zh-tw）
+- [ ] 511-i18n-1389 `passwordChanged`（en/zh/zh-tw）
+- [ ] 511-i18n-1390 `passwordLoginDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-1391 `passwordLoginTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1392 `passwordMinLengthHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1393 `passwordsDoNotMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-1394 `penetrationBlockedTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1395 `penetrationChainError`（en/zh/zh-tw）
+- [ ] 511-i18n-1396 `penetrationChainHop`（en/zh/zh-tw）
+- [ ] 511-i18n-1397 `penetrationDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-1398 `penetrationEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1399 `penetrationExitNode`（en/zh/zh-tw）
+- [ ] 511-i18n-1400 `penetrationInputInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1401 `penetrationInputPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1402 `penetrationInputRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-1403 `penetrationMatchError`（en/zh/zh-tw）
+- [ ] 511-i18n-1404 `penetrationNoRuleMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1405 `penetrationPolicyTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-1406 `penetrationQuery`（en/zh/zh-tw）
+- [ ] 511-i18n-1407 `penetrationQueryFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1408 `penetrationRuleMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1409 `penetrationRulePrivateIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1410 `penetrationRuleUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1411 `penetrationTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1412 `policyDisplayOrder`（en/zh/zh-tw）
+- [ ] 511-i18n-1413 `policyDisplayOrderHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1414 `policyDisplayOrderReset`（en/zh/zh-tw）
+- [ ] 511-i18n-1415 `policyDisplayOrderSaveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1416 `policyGroup`（en/zh/zh-tw）
+- [ ] 511-i18n-1417 `policyMatchOrder`（en/zh/zh-tw）
+- [ ] 511-i18n-1418 `policyMatchOrderHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1419 `policyOutboundSwitching`（en/zh/zh-tw）
+- [ ] 511-i18n-1420 `port`（en/zh/zh-tw）
+- [ ] 511-i18n-1421 `ports`（en/zh/zh-tw）
+- [ ] 511-i18n-1422 `probeOverloaded`（en/zh/zh-tw）
+- [ ] 511-i18n-1423 `process`（en/zh/zh-tw）
+- [ ] 511-i18n-1424 `providerTrafficOverview`（en/zh/zh-tw）
+- [ ] 511-i18n-1425 `proxies`（en/zh/zh-tw）
+- [ ] 511-i18n-1426 `proxiesGoToKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1427 `proxiesKernelNoData`（en/zh/zh-tw）
+- [ ] 511-i18n-1428 `proxiesKernelStopped`（en/zh/zh-tw）
+- [ ] 511-i18n-1429 `proxiesSubscriptionAllHidden`（en/zh/zh-tw）
+- [ ] 511-i18n-1430 `proxiesSubscriptionLatencyTest`（en/zh/zh-tw）
+- [ ] 511-i18n-1431 `proxiesSubscriptionNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-1432 `proxiesSubscriptionNoNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1433 `proxyCardSize`（en/zh/zh-tw）
+- [ ] 511-i18n-1434 `proxyCategory`（en/zh/zh-tw）
+- [ ] 511-i18n-1435 `proxyCategoryTooltip`（en/zh/zh-tw）
+- [ ] 511-i18n-1436 `proxyChainDirection`（en/zh/zh-tw）
+- [ ] 511-i18n-1437 `proxyChainEntry`（en/zh/zh-tw）
+- [ ] 511-i18n-1438 `proxyChainExit`（en/zh/zh-tw）
+- [ ] 511-i18n-1439 `proxyGroupColumns1`（en/zh/zh-tw）
+- [ ] 511-i18n-1440 `proxyGroupColumns2`（en/zh/zh-tw）
+- [ ] 511-i18n-1441 `proxyGroupColumns3`（en/zh/zh-tw）
+- [ ] 511-i18n-1442 `proxyGroupColumnsMobile`（en/zh/zh-tw）
+- [ ] 511-i18n-1443 `proxyGroupColumnsPC`（en/zh/zh-tw）
+- [ ] 511-i18n-1444 `proxyGroupIconMargin`（en/zh/zh-tw）
+- [ ] 511-i18n-1445 `proxyGroupIconSize`（en/zh/zh-tw）
+- [ ] 511-i18n-1446 `proxyGroupLayout`（en/zh/zh-tw）
+- [ ] 511-i18n-1447 `proxyNodeSortBy`（en/zh/zh-tw）
+- [ ] 511-i18n-1448 `proxyPreviewType`（en/zh/zh-tw）
+- [ ] 511-i18n-1449 `proxyProvider`（en/zh/zh-tw）
+- [ ] 511-i18n-1450 `proxySettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1451 `proxySortType`（en/zh/zh-tw）
+- [ ] 511-i18n-1452 `proxyStyle`（en/zh/zh-tw）
+- [ ] 511-i18n-1453 `qualityAssessed`（en/zh/zh-tw）
+- [ ] 511-i18n-1454 `qualityAvailability`（en/zh/zh-tw）
+- [ ] 511-i18n-1455 `qualityBandwidth`（en/zh/zh-tw）
+- [ ] 511-i18n-1456 `qualityBandwidthFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1457 `qualityBandwidthFailedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1458 `qualityBandwidthFailedUnweightedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1459 `qualityBandwidthHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1460 `qualityBandwidthSamples`（en/zh/zh-tw）
+- [ ] 511-i18n-1461 `qualityBandwidthTest`（en/zh/zh-tw）
+- [ ] 511-i18n-1462 `qualityBandwidthUnmeasured`（en/zh/zh-tw）
+- [ ] 511-i18n-1463 `qualityBandwidthUnmeasuredTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1464 `qualityColTime`（en/zh/zh-tw）
+- [ ] 511-i18n-1465 `qualityCollapse`（en/zh/zh-tw）
+- [ ] 511-i18n-1466 `qualityCoverage`（en/zh/zh-tw）
+- [ ] 511-i18n-1467 `qualityDetailScope`（en/zh/zh-tw）
+- [ ] 511-i18n-1468 `qualityEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-1469 `qualityExampleHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1470 `qualityExpand`（en/zh/zh-tw）
+- [ ] 511-i18n-1471 `qualityFailedCount`（en/zh/zh-tw）
+- [ ] 511-i18n-1472 `qualityGrade_attention`（en/zh/zh-tw）
+- [ ] 511-i18n-1473 `qualityGrade_excellent`（en/zh/zh-tw）
+- [ ] 511-i18n-1474 `qualityGrade_fair`（en/zh/zh-tw）
+- [ ] 511-i18n-1475 `qualityGrade_good`（en/zh/zh-tw）
+- [ ] 511-i18n-1476 `qualityGrade_pending`（en/zh/zh-tw）
+- [ ] 511-i18n-1477 `qualityGrade_poor`（en/zh/zh-tw）
+- [ ] 511-i18n-1478 `qualityHealth`（en/zh/zh-tw）
+- [ ] 511-i18n-1479 `qualityHealthHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1480 `qualityHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1481 `qualityInactive`（en/zh/zh-tw）
+- [ ] 511-i18n-1482 `qualityLatencyJitter`（en/zh/zh-tw）
+- [ ] 511-i18n-1483 `qualityLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1484 `qualityMeasuredScore`（en/zh/zh-tw）
+- [ ] 511-i18n-1485 `qualityMeasurementHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1486 `qualityMode_login`（en/zh/zh-tw）
+- [ ] 511-i18n-1487 `qualityMode_node`（en/zh/zh-tw）
+- [ ] 511-i18n-1488 `qualityMode_subscription`（en/zh/zh-tw）
+- [ ] 511-i18n-1489 `qualityModelHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-1490 `qualityNever`（en/zh/zh-tw）
+- [ ] 511-i18n-1491 `qualityNoResults`（en/zh/zh-tw）
+- [ ] 511-i18n-1492 `qualityNodeDownload`（en/zh/zh-tw）
+- [ ] 511-i18n-1493 `qualityNodeLatency`（en/zh/zh-tw）
+- [ ] 511-i18n-1494 `qualityNotMeasured`（en/zh/zh-tw）
+- [ ] 511-i18n-1495 `qualityOverall`（en/zh/zh-tw）
+- [ ] 511-i18n-1496 `qualityPoints`（en/zh/zh-tw）
+- [ ] 511-i18n-1497 `qualityPreviousScore`（en/zh/zh-tw）
+- [ ] 511-i18n-1498 `qualityProvisional`（en/zh/zh-tw）
+- [ ] 511-i18n-1499 `qualityProvisionalTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1500 `qualitySamples`（en/zh/zh-tw）
+- [ ] 511-i18n-1501 `qualityScope`（en/zh/zh-tw）
+- [ ] 511-i18n-1502 `qualitySearch`（en/zh/zh-tw）
+- [ ] 511-i18n-1503 `qualityShowAllNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1504 `qualityShowFirstNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1505 `qualityState_down`（en/zh/zh-tw）
+- [ ] 511-i18n-1506 `qualityState_healthy`（en/zh/zh-tw）
+- [ ] 511-i18n-1507 `qualityState_stale`（en/zh/zh-tw）
+- [ ] 511-i18n-1508 `qualityState_unknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1509 `qualityStatus`（en/zh/zh-tw）
+- [ ] 511-i18n-1510 `qualitySubscription`（en/zh/zh-tw）
+- [ ] 511-i18n-1511 `qualitySummary`（en/zh/zh-tw）
+- [ ] 511-i18n-1512 `qualityTime`（en/zh/zh-tw）
+- [ ] 511-i18n-1513 `qualityTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1514 `qualityUploadPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1515 `qualityUsable`（en/zh/zh-tw）
+- [ ] 511-i18n-1516 `qualityUsage`（en/zh/zh-tw）
+- [ ] 511-i18n-1517 `quickFilterRegexInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1518 `redirPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1519 `refresh`（en/zh/zh-tw）
+- [ ] 511-i18n-1520 `refreshRules`（en/zh/zh-tw）
+- [ ] 511-i18n-1521 `refreshSubscription`（en/zh/zh-tw）
+- [ ] 511-i18n-1522 `refreshing`（en/zh/zh-tw）
+- [ ] 511-i18n-1523 `remainingTraffic`（en/zh/zh-tw）
+- [ ] 511-i18n-1524 `remoteAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-1525 `removeItemConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1526 `reset`（en/zh/zh-tw）
+- [ ] 511-i18n-1527 `restartDetailBypassPorts`（en/zh/zh-tw）
+- [ ] 511-i18n-1528 `restartDetailChainProxies`（en/zh/zh-tw）
+- [ ] 511-i18n-1529 `restartDetailClientRoutes`（en/zh/zh-tw）
+- [ ] 511-i18n-1530 `restartDetailDirectBypass`（en/zh/zh-tw）
+- [ ] 511-i18n-1531 `restartDetailDnsDomainUpstreams`（en/zh/zh-tw）
+- [ ] 511-i18n-1532 `restartDetailDnsFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1533 `restartDetailDnsFilter`（en/zh/zh-tw）
+- [ ] 511-i18n-1534 `restartDetailDnsListen53`（en/zh/zh-tw）
+- [ ] 511-i18n-1535 `restartDetailDnsMode`（en/zh/zh-tw）
+- [ ] 511-i18n-1536 `restartDetailDnsNodeResolver`（en/zh/zh-tw）
+- [ ] 511-i18n-1537 `restartDetailDnsRewrite`（en/zh/zh-tw）
+- [ ] 511-i18n-1538 `restartDetailDnsUpstreams`（en/zh/zh-tw）
+- [ ] 511-i18n-1539 `restartDetailIpv6Settings`（en/zh/zh-tw）
+- [ ] 511-i18n-1540 `restartDetailLegacyDeploy`（en/zh/zh-tw）
+- [ ] 511-i18n-1541 `restartDetailMihomoSniffPorts`（en/zh/zh-tw）
+- [ ] 511-i18n-1542 `restartDetailNodesAndGroups`（en/zh/zh-tw）
+- [ ] 511-i18n-1543 `restartDetailRejectQuic`（en/zh/zh-tw）
+- [ ] 511-i18n-1544 `restartDetailRoutingPolicies`（en/zh/zh-tw）
+- [ ] 511-i18n-1545 `restartDetailRoutingRuleLists`（en/zh/zh-tw）
+- [ ] 511-i18n-1546 `restartDetailSharedServers`（en/zh/zh-tw）
+- [ ] 511-i18n-1547 `restartDetailTunSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1548 `restartPendingReasonDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1549 `restartPendingReasonInbounds`（en/zh/zh-tw）
+- [ ] 511-i18n-1550 `restartPendingReasonNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1551 `restartPendingReasonRoute`（en/zh/zh-tw）
+- [ ] 511-i18n-1552 `restartPendingReasonSeparator`（en/zh/zh-tw）
+- [ ] 511-i18n-1553 `restartPendingReasonSystem`（en/zh/zh-tw）
+- [ ] 511-i18n-1554 `restartPendingToast`（en/zh/zh-tw）
+- [ ] 511-i18n-1555 `restartPendingToastPlain`（en/zh/zh-tw）
+- [ ] 511-i18n-1556 `reverse`（en/zh/zh-tw）
+- [ ] 511-i18n-1557 `riskHigh`（en/zh/zh-tw）
+- [ ] 511-i18n-1558 `riskLow`（en/zh/zh-tw）
+- [ ] 511-i18n-1559 `riskMid`（en/zh/zh-tw）
+- [ ] 511-i18n-1560 `routeAssumeDestIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1561 `routeAssumeDnsServer`（en/zh/zh-tw）
+- [ ] 511-i18n-1562 `routeAssumeIpVersion`（en/zh/zh-tw）
+- [ ] 511-i18n-1563 `routeAssumeOutbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1564 `routeAssumePort`（en/zh/zh-tw）
+- [ ] 511-i18n-1565 `routeAssumeReject`（en/zh/zh-tw）
+- [ ] 511-i18n-1566 `routeAssumeSource`（en/zh/zh-tw）
+- [ ] 511-i18n-1567 `routeAssumeSourceMac`（en/zh/zh-tw）
+- [ ] 511-i18n-1568 `routeCmpActualSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1569 `routeCmpPillAssumed`（en/zh/zh-tw）
+- [ ] 511-i18n-1570 `routeCmpPillFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1571 `routeCmpPillPredicted`（en/zh/zh-tw）
+- [ ] 511-i18n-1572 `routeCmpPillUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1573 `routeCmpRuleSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1574 `routeCmpTerminalSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1575 `routeCmpWaiting`（en/zh/zh-tw）
+- [ ] 511-i18n-1576 `routeDnsAssumed`（en/zh/zh-tw）
+- [ ] 511-i18n-1577 `routeDnsAssumedMac`（en/zh/zh-tw）
+- [ ] 511-i18n-1578 `routeDnsAssumedSame`（en/zh/zh-tw）
+- [ ] 511-i18n-1579 `routeDnsAssumedSameMac`（en/zh/zh-tw）
+- [ ] 511-i18n-1580 `routeDnsMeasured`（en/zh/zh-tw）
+- [ ] 511-i18n-1581 `routeDnsNone`（en/zh/zh-tw）
+- [ ] 511-i18n-1582 `routeDnsNoneSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1583 `routeDnsPolicyVia`（en/zh/zh-tw）
+- [ ] 511-i18n-1584 `routeDnsPredicted`（en/zh/zh-tw）
+- [ ] 511-i18n-1585 `routeDnsResolveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1586 `routeDnsResolveFailedShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1587 `routeDnsResolvedAddresses`（en/zh/zh-tw）
+- [ ] 511-i18n-1588 `routeDnsResolvedFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1589 `routeDnsResolvedFakeIpShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1590 `routeDnsResolvedShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1591 `routeDnsResolver`（en/zh/zh-tw）
+- [ ] 511-i18n-1592 `routeDnsRewrite`（en/zh/zh-tw）
+- [ ] 511-i18n-1593 `routeDnsRewriteHit`（en/zh/zh-tw）
+- [ ] 511-i18n-1594 `routeDnsSkippedBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1595 `routeDnsTerminalNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1596 `routeDnsUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1597 `routeDnsV4Empty`（en/zh/zh-tw）
+- [ ] 511-i18n-1598 `routeDnsV4Failed`（en/zh/zh-tw）
+- [ ] 511-i18n-1599 `routeDnsV4Ok`（en/zh/zh-tw）
+- [ ] 511-i18n-1600 `routeDnsV6Empty`（en/zh/zh-tw）
+- [ ] 511-i18n-1601 `routeDnsV6Failed`（en/zh/zh-tw）
+- [ ] 511-i18n-1602 `routeDnsV6NotQueried`（en/zh/zh-tw）
+- [ ] 511-i18n-1603 `routeDnsV6Ok`（en/zh/zh-tw）
+- [ ] 511-i18n-1604 `routeEntryBypassHit`（en/zh/zh-tw）
+- [ ] 511-i18n-1605 `routeEntryBypassUndetermined`（en/zh/zh-tw）
+- [ ] 511-i18n-1606 `routeEntryBypassUndeterminedDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1607 `routeEntryConfigPredicted`（en/zh/zh-tw）
+- [ ] 511-i18n-1608 `routeEntryDirectAnswer`（en/zh/zh-tw）
+- [ ] 511-i18n-1609 `routeEntryDirectAnswerDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1610 `routeEntryDirectIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1611 `routeEntryDirectIpDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1612 `routeEntryEntered`（en/zh/zh-tw）
+- [ ] 511-i18n-1613 `routeEntryKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1614 `routeEntryNeedCidrs`（en/zh/zh-tw）
+- [ ] 511-i18n-1615 `routeEntryNeedFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1616 `routeEntryNoBypass`（en/zh/zh-tw）
+- [ ] 511-i18n-1617 `routeEntryNoMeta`（en/zh/zh-tw）
+- [ ] 511-i18n-1618 `routeEntryPanelInbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1619 `routeEntryPanelKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1620 `routeEntryPanelNotSeen`（en/zh/zh-tw）
+- [ ] 511-i18n-1621 `routeEntryUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1622 `routeEntryWhitelist`（en/zh/zh-tw）
+- [ ] 511-i18n-1623 `routeEntryWhitelistDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1624 `routeEntryWhitelistNeed`（en/zh/zh-tw）
+- [ ] 511-i18n-1625 `routeEntryWhyBlacklist`（en/zh/zh-tw）
+- [ ] 511-i18n-1626 `routeExitBlocked`（en/zh/zh-tw）
+- [ ] 511-i18n-1627 `routeExitChainUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1628 `routeExitDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-1629 `routeExitPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1630 `routeExitPendingSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1631 `routeExitProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1632 `routeExitStatusFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1633 `routeExitStatusPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1634 `routeExitStatusReachable`（en/zh/zh-tw）
+- [ ] 511-i18n-1635 `routeExitStatusSuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-1636 `routeExitStatusTesting`（en/zh/zh-tw）
+- [ ] 511-i18n-1637 `routeExitTarget`（en/zh/zh-tw）
+- [ ] 511-i18n-1638 `routeKindDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-1639 `routeKindIpv4`（en/zh/zh-tw）
+- [ ] 511-i18n-1640 `routeKindIpv6`（en/zh/zh-tw）
+- [ ] 511-i18n-1641 `routeListJoin`（en/zh/zh-tw）
+- [ ] 511-i18n-1642 `routeModeKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1643 `routeModeKernelHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1644 `routeModeTerminal`（en/zh/zh-tw）
+- [ ] 511-i18n-1645 `routeNeedDestIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1646 `routeNeedIpVersion`（en/zh/zh-tw）
+- [ ] 511-i18n-1647 `routeNeedJoin`（en/zh/zh-tw）
+- [ ] 511-i18n-1648 `routeNeedPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1649 `routeNeedSourceIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1650 `routeNeedSourceMac`（en/zh/zh-tw）
+- [ ] 511-i18n-1651 `routeOwnerBuiltinClients`（en/zh/zh-tw）
+- [ ] 511-i18n-1652 `routeOwnerBuiltinKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1653 `routeOwnerBuiltinNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1654 `routeOwnerBuiltinNtp`（en/zh/zh-tw）
+- [ ] 511-i18n-1655 `routeOwnerBuiltinOther`（en/zh/zh-tw）
+- [ ] 511-i18n-1656 `routeOwnerBuiltinPrivate`（en/zh/zh-tw）
+- [ ] 511-i18n-1657 `routePreMatchDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1658 `routePreMatchIpUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1659 `routePreMatchKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1660 `routePreMatchNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-1661 `routePreMatchTerminal`（en/zh/zh-tw）
+- [ ] 511-i18n-1662 `routePreMatchUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1663 `routePreMatchWhyDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1664 `routePreMatchWhyFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1665 `routePreMatchWhyIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1666 `routePreMatchWhyPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1667 `routePreMatchWhySet`（en/zh/zh-tw）
+- [ ] 511-i18n-1668 `routeProbeMethod`（en/zh/zh-tw）
+- [ ] 511-i18n-1669 `routeRuleAssumed`（en/zh/zh-tw）
+- [ ] 511-i18n-1670 `routeRuleAssumedDestIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1671 `routeRuleAssumedSame`（en/zh/zh-tw）
+- [ ] 511-i18n-1672 `routeRuleDiffBody`（en/zh/zh-tw）
+- [ ] 511-i18n-1673 `routeRuleFallbackBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1674 `routeRuleHitByIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1675 `routeRuleMatchedBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1676 `routeRuleNoDomainNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1677 `routeRuleNoIndex`（en/zh/zh-tw）
+- [ ] 511-i18n-1678 `routeRuleNoMatchFallback`（en/zh/zh-tw）
+- [ ] 511-i18n-1679 `routeRuleOwnerLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1680 `routeRuleRecord`（en/zh/zh-tw）
+- [ ] 511-i18n-1681 `routeStageDetails`（en/zh/zh-tw）
+- [ ] 511-i18n-1682 `routeStageDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1683 `routeStageEntry`（en/zh/zh-tw）
+- [ ] 511-i18n-1684 `routeStageExit`（en/zh/zh-tw）
+- [ ] 511-i18n-1685 `routeStageExitActual`（en/zh/zh-tw）
+- [ ] 511-i18n-1686 `routeStageRule`（en/zh/zh-tw）
+- [ ] 511-i18n-1687 `routeStageStart`（en/zh/zh-tw）
+- [ ] 511-i18n-1688 `routeStartPanel`（en/zh/zh-tw）
+- [ ] 511-i18n-1689 `routeStartPanelDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1690 `routeStartPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1691 `routeStartPortUnspecified`（en/zh/zh-tw）
+- [ ] 511-i18n-1692 `routeStartSourceUnspecified`（en/zh/zh-tw）
+- [ ] 511-i18n-1693 `routeStartVirtual`（en/zh/zh-tw）
+- [ ] 511-i18n-1694 `routeStartVirtualDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-1695 `routeStartVirtualLease`（en/zh/zh-tw）
+- [ ] 511-i18n-1696 `routeStartVirtualOverride`（en/zh/zh-tw）
+- [ ] 511-i18n-1697 `routeStartVirtualPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1698 `routeStartVirtualSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1699 `routeTermBypassed`（en/zh/zh-tw）
+- [ ] 511-i18n-1700 `routeTermDnsAnsweredBy`（en/zh/zh-tw）
+- [ ] 511-i18n-1701 `routeTermDnsFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1702 `routeTermDnsForwardAll`（en/zh/zh-tw）
+- [ ] 511-i18n-1703 `routeTermDnsForwardKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1704 `routeTermDnsForwardUpstream`（en/zh/zh-tw）
+- [ ] 511-i18n-1705 `routeTermDnsHijacked`（en/zh/zh-tw）
+- [ ] 511-i18n-1706 `routeTermDnsLan`（en/zh/zh-tw）
+- [ ] 511-i18n-1707 `routeTermDnsNoFlow`（en/zh/zh-tw）
+- [ ] 511-i18n-1708 `routeTermEntryBypass`（en/zh/zh-tw）
+- [ ] 511-i18n-1709 `routeTermEntryBypassSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1710 `routeTermEntryRedirectSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1711 `routeTermEntrySeenSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1712 `routeTermEntryTunSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1713 `routeTermEntryUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1714 `routeTermEvAutoRedirect`（en/zh/zh-tw）
+- [ ] 511-i18n-1715 `routeTermEvKernelNone`（en/zh/zh-tw）
+- [ ] 511-i18n-1716 `routeTermEvKernelSeen`（en/zh/zh-tw）
+- [ ] 511-i18n-1717 `routeTermEvMasq`（en/zh/zh-tw）
+- [ ] 511-i18n-1718 `routeTermEvNoMasq`（en/zh/zh-tw）
+- [ ] 511-i18n-1719 `routeTermEvNoSet`（en/zh/zh-tw）
+- [ ] 511-i18n-1720 `routeTermEvRoute`（en/zh/zh-tw）
+- [ ] 511-i18n-1721 `routeTermEvSetHit`（en/zh/zh-tw）
+- [ ] 511-i18n-1722 `routeTermEvSetMiss`（en/zh/zh-tw）
+- [ ] 511-i18n-1723 `routeTermEvTunOnly`（en/zh/zh-tw）
+- [ ] 511-i18n-1724 `routeTermExitForward`（en/zh/zh-tw）
+- [ ] 511-i18n-1725 `routeTermExitForwardAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-1726 `routeTermExitForwardVia`（en/zh/zh-tw）
+- [ ] 511-i18n-1727 `routeTermExitGateway`（en/zh/zh-tw）
+- [ ] 511-i18n-1728 `routeTermExitLocalPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1729 `routeTermKdnsCached`（en/zh/zh-tw）
+- [ ] 511-i18n-1730 `routeTermKdnsExchanged`（en/zh/zh-tw）
+- [ ] 511-i18n-1731 `routeTermKdnsFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1732 `routeTermKdnsFakeIpNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1733 `routeTermKdnsFakeIpServer`（en/zh/zh-tw）
+- [ ] 511-i18n-1734 `routeTermKdnsFinal`（en/zh/zh-tw）
+- [ ] 511-i18n-1735 `routeTermKdnsFlowAction`（en/zh/zh-tw）
+- [ ] 511-i18n-1736 `routeTermKdnsFlowDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-1737 `routeTermKdnsFlowFakeIpLocal`（en/zh/zh-tw）
+- [ ] 511-i18n-1738 `routeTermKdnsFlowFakeIpLocalNoNode`（en/zh/zh-tw）
+- [ ] 511-i18n-1739 `routeTermKdnsFlowProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1740 `routeTermKdnsFlowProxyGroup`（en/zh/zh-tw）
+- [ ] 511-i18n-1741 `routeTermKdnsFlowRewrite`（en/zh/zh-tw）
+- [ ] 511-i18n-1742 `routeTermKdnsLabelAction`（en/zh/zh-tw）
+- [ ] 511-i18n-1743 `routeTermKdnsLabelFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1744 `routeTermKdnsMihomoConfiguredRule`（en/zh/zh-tw）
+- [ ] 511-i18n-1745 `routeTermKdnsMihomoLegacyConfigured`（en/zh/zh-tw）
+- [ ] 511-i18n-1746 `routeTermKdnsMihomoLegacyFakeIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1747 `routeTermKdnsMihomoUnsupportedLog`（en/zh/zh-tw）
+- [ ] 511-i18n-1748 `routeTermKdnsNoLog`（en/zh/zh-tw）
+- [ ] 511-i18n-1749 `routeTermKdnsNotEntered`（en/zh/zh-tw）
+- [ ] 511-i18n-1750 `routeTermKdnsNotSeen`（en/zh/zh-tw）
+- [ ] 511-i18n-1751 `routeTermKdnsOptimistic`（en/zh/zh-tw）
+- [ ] 511-i18n-1752 `routeTermKdnsPending`（en/zh/zh-tw）
+- [ ] 511-i18n-1753 `routeTermKdnsRule`（en/zh/zh-tw）
+- [ ] 511-i18n-1754 `routeTermKdnsRuleMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1755 `routeTermKdnsV6Ok`（en/zh/zh-tw）
+- [ ] 511-i18n-1756 `routeTermKdnsV6Rejected`（en/zh/zh-tw）
+- [ ] 511-i18n-1757 `routeTermMissing_bridge`（en/zh/zh-tw）
+- [ ] 511-i18n-1758 `routeTermMissing_conntrack`（en/zh/zh-tw）
+- [ ] 511-i18n-1759 `routeTermMissing_dhcp`（en/zh/zh-tw）
+- [ ] 511-i18n-1760 `routeTermMissing_lan`（en/zh/zh-tw）
+- [ ] 511-i18n-1761 `routeTermMissing_netns`（en/zh/zh-tw）
+- [ ] 511-i18n-1762 `routeTermMissing_root`（en/zh/zh-tw）
+- [ ] 511-i18n-1763 `routeTermMissing_veth`（en/zh/zh-tw）
+- [ ] 511-i18n-1764 `routeTermNoFallbackNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1765 `routeTermNotCapable`（en/zh/zh-tw）
+- [ ] 511-i18n-1766 `routeTermNotCapableSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1767 `routeTermPillIncapable`（en/zh/zh-tw）
+- [ ] 511-i18n-1768 `routeTermPillSetupFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1769 `routeTermReasonDnatElsewhere`（en/zh/zh-tw）
+- [ ] 511-i18n-1770 `routeTermReasonEvidenceFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1771 `routeTermReasonNoConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-1772 `routeTermReasonNoConntrack`（en/zh/zh-tw）
+- [ ] 511-i18n-1773 `routeTermReasonNoRoute`（en/zh/zh-tw）
+- [ ] 511-i18n-1774 `routeTermReasonNotConnected`（en/zh/zh-tw）
+- [ ] 511-i18n-1775 `routeTermReasonRouteTun`（en/zh/zh-tw）
+- [ ] 511-i18n-1776 `routeTermRuleNotSeen`（en/zh/zh-tw）
+- [ ] 511-i18n-1777 `routeTermRuleSkipped`（en/zh/zh-tw）
+- [ ] 511-i18n-1778 `routeTermRuleSkippedText`（en/zh/zh-tw）
+- [ ] 511-i18n-1779 `routeTermSetupFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1780 `routeTermSetupFailedHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1781 `routeTermUseKernel`（en/zh/zh-tw）
+- [ ] 511-i18n-1782 `routeTestAnsweredBy`（en/zh/zh-tw）
+- [ ] 511-i18n-1783 `routeTestChallengeCloudflare`（en/zh/zh-tw）
+- [ ] 511-i18n-1784 `routeTestChallengeShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1785 `routeTestDestination`（en/zh/zh-tw）
+- [ ] 511-i18n-1786 `routeTestDnsCached`（en/zh/zh-tw）
+- [ ] 511-i18n-1787 `routeTestDnsDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-1788 `routeTestDnsNodeSub`（en/zh/zh-tw）
+- [ ] 511-i18n-1789 `routeTestDnsProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1790 `routeTestDnsSkipped`（en/zh/zh-tw）
+- [ ] 511-i18n-1791 `routeTestDnsStaleDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-1792 `routeTestDnsStaleProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-1793 `routeTestDomainTargetNote`（en/zh/zh-tw）
+- [ ] 511-i18n-1794 `routeTestElapsed`（en/zh/zh-tw）
+- [ ] 511-i18n-1795 `routeTestErrClosed`（en/zh/zh-tw）
+- [ ] 511-i18n-1796 `routeTestErrConnect`（en/zh/zh-tw）
+- [ ] 511-i18n-1797 `routeTestErrInbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1798 `routeTestErrRefused`（en/zh/zh-tw）
+- [ ] 511-i18n-1799 `routeTestErrTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-1800 `routeTestExit`（en/zh/zh-tw）
+- [ ] 511-i18n-1801 `routeTestExitByIp`（en/zh/zh-tw）
+- [ ] 511-i18n-1802 `routeTestExitByIpCached`（en/zh/zh-tw）
+- [ ] 511-i18n-1803 `routeTestExitByIpDirectDns`（en/zh/zh-tw）
+- [ ] 511-i18n-1804 `routeTestFakeIpAnswered`（en/zh/zh-tw）
+- [ ] 511-i18n-1805 `routeTestFakeIpIntercepted`（en/zh/zh-tw）
+- [ ] 511-i18n-1806 `routeTestFakeIpLocal`（en/zh/zh-tw）
+- [ ] 511-i18n-1807 `routeTestFakeIpUpstream`（en/zh/zh-tw）
+- [ ] 511-i18n-1808 `routeTestNoAaaa`（en/zh/zh-tw）
+- [ ] 511-i18n-1809 `routeTestNoAnswer`（en/zh/zh-tw）
+- [ ] 511-i18n-1810 `routeTestNodeResolve`（en/zh/zh-tw）
+- [ ] 511-i18n-1811 `routeTestNotSeen`（en/zh/zh-tw）
+- [ ] 511-i18n-1812 `routeTestNotSeenFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1813 `routeTestRequestFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1814 `routeTestRerun`（en/zh/zh-tw）
+- [ ] 511-i18n-1815 `routeTestResolve`（en/zh/zh-tw）
+- [ ] 511-i18n-1816 `routeTestRule`（en/zh/zh-tw）
+- [ ] 511-i18n-1817 `routeTestRuleNode`（en/zh/zh-tw）
+- [ ] 511-i18n-1818 `routeTestRuleUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-1819 `routeTestSourceNotProbed`（en/zh/zh-tw）
+- [ ] 511-i18n-1820 `routeTestTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1821 `routerKernelCheckAgain`（en/zh/zh-tw）
+- [ ] 511-i18n-1822 `routerKernelCheckStatus.blocked`（en/zh/zh-tw）
+- [ ] 511-i18n-1823 `routerKernelCheckStatus.failed`（en/zh/zh-tw）
+- [ ] 511-i18n-1824 `routerKernelCheckStatus.notApplicable`（en/zh/zh-tw）
+- [ ] 511-i18n-1825 `routerKernelCheckStatus.passed`（en/zh/zh-tw）
+- [ ] 511-i18n-1826 `routerKernelCheckStatus.pending`（en/zh/zh-tw）
+- [ ] 511-i18n-1827 `routerKernelCheckStatus.waiting`（en/zh/zh-tw）
+- [ ] 511-i18n-1828 `routerKernelChecks.compatibility`（en/zh/zh-tw）
+- [ ] 511-i18n-1829 `routerKernelChecks.config`（en/zh/zh-tw）
+- [ ] 511-i18n-1830 `routerKernelChecks.conflicts`（en/zh/zh-tw）
+- [ ] 511-i18n-1831 `routerKernelChecks.dnsGuard`（en/zh/zh-tw）
+- [ ] 511-i18n-1832 `routerKernelChecks.firewall`（en/zh/zh-tw）
+- [ ] 511-i18n-1833 `routerKernelChecks.rulesets`（en/zh/zh-tw）
+- [ ] 511-i18n-1834 `routerKernelChecks.system`（en/zh/zh-tw）
+- [ ] 511-i18n-1835 `routerKernelChecks.target`（en/zh/zh-tw）
+- [ ] 511-i18n-1836 `routerKernelConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1837 `routerKernelFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1838 `routerKernelLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1839 `routerKernelPreflightError`（en/zh/zh-tw）
+- [ ] 511-i18n-1840 `routerKernelPreflightLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1841 `routerKernelSwitch`（en/zh/zh-tw）
+- [ ] 511-i18n-1842 `routerKernelSwitched`（en/zh/zh-tw）
+- [ ] 511-i18n-1843 `routerKernelSwitching`（en/zh/zh-tw）
+- [ ] 511-i18n-1844 `routerKernelUnavailable`（en/zh/zh-tw）
+- [ ] 511-i18n-1845 `routerPlatformReqLinux`（en/zh/zh-tw）
+- [ ] 511-i18n-1846 `routerPlatformReqOpenwrt`（en/zh/zh-tw）
+- [ ] 511-i18n-1847 `routerPlatformThisVersion`（en/zh/zh-tw）
+- [ ] 511-i18n-1848 `routing`（en/zh/zh-tw）
+- [ ] 511-i18n-1849 `routingAdBlockDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-1850 `routingAdBlockTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1851 `routingAdRulesetLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1852 `routingCustomAddTab`（en/zh/zh-tw）
+- [ ] 511-i18n-1853 `routingCustomBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1854 `routingCustomDeleteTabConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1855 `routingCustomDeleteTabLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1856 `routingCustomDeleteTabTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1857 `routingCustomEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1858 `routingCustomExitGroupHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1859 `routingCustomExitLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1860 `routingCustomInactiveBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1861 `routingCustomNoDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-1862 `routingCustomNoRule`（en/zh/zh-tw）
+- [ ] 511-i18n-1863 `routingCustomNoTab`（en/zh/zh-tw）
+- [ ] 511-i18n-1864 `routingCustomOutboundRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-1865 `routingCustomOutboundTabs`（en/zh/zh-tw）
+- [ ] 511-i18n-1866 `routingCustomPortInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-1867 `routingCustomRulesHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1868 `routingCustomUnassigned`（en/zh/zh-tw）
+- [ ] 511-i18n-1869 `routingDeployValidateFailedGeneric`（en/zh/zh-tw）
+- [ ] 511-i18n-1870 `routingFallbackBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-1871 `routingFallbackEditHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1872 `routingFallbackEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1873 `routingFallbackHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1874 `routingFallbackNoDelete`（en/zh/zh-tw）
+- [ ] 511-i18n-1875 `routingFallbackNoDisable`（en/zh/zh-tw）
+- [ ] 511-i18n-1876 `routingLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1877 `routingPinnedNoDrag`（en/zh/zh-tw）
+- [ ] 511-i18n-1878 `routingPoliciesEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-1879 `routingPolicyAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-1880 `routingPolicyAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1881 `routingPolicyConditionRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-1882 `routingPolicyDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1883 `routingPolicyDeleteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1884 `routingPolicyDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-1885 `routingPolicyDomainKeyword`（en/zh/zh-tw）
+- [ ] 511-i18n-1886 `routingPolicyDomainKeywordPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1887 `routingPolicyDomainPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1888 `routingPolicyDomainSuffix`（en/zh/zh-tw）
+- [ ] 511-i18n-1889 `routingPolicyDomainSuffixPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1890 `routingPolicyEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1891 `routingPolicyGeoip`（en/zh/zh-tw）
+- [ ] 511-i18n-1892 `routingPolicyGeosite`（en/zh/zh-tw）
+- [ ] 511-i18n-1893 `routingPolicyGroupsLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1894 `routingPolicyIpCidr`（en/zh/zh-tw）
+- [ ] 511-i18n-1895 `routingPolicyIpCidrPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1896 `routingPolicyNameDuplicate`（en/zh/zh-tw）
+- [ ] 511-i18n-1897 `routingPolicyNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1898 `routingPolicyNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1899 `routingPolicyNameRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-1900 `routingPolicyNoCondition`（en/zh/zh-tw）
+- [ ] 511-i18n-1901 `routingPolicyNoRuleYet`（en/zh/zh-tw）
+- [ ] 511-i18n-1902 `routingPolicyPort`（en/zh/zh-tw）
+- [ ] 511-i18n-1903 `routingPolicyRuleAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-1904 `routingPolicyRuleDomainKeywordPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1905 `routingPolicyRuleDomainPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1906 `routingPolicyRuleDomainSuffixPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1907 `routingPolicyRuleFormat`（en/zh/zh-tw）
+- [ ] 511-i18n-1908 `routingPolicyRuleGeoPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1909 `routingPolicyRuleImport`（en/zh/zh-tw）
+- [ ] 511-i18n-1910 `routingPolicyRuleImportApply`（en/zh/zh-tw）
+- [ ] 511-i18n-1911 `routingPolicyRuleImportCount`（en/zh/zh-tw）
+- [ ] 511-i18n-1912 `routingPolicyRuleImportHint`（en/zh/zh-tw）
+- [ ] 511-i18n-1913 `routingPolicyRuleImportPreview`（en/zh/zh-tw）
+- [ ] 511-i18n-1914 `routingPolicyRuleImportTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1915 `routingPolicyRuleImportTooMany`（en/zh/zh-tw）
+- [ ] 511-i18n-1916 `routingPolicyRuleIpCidrPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1917 `routingPolicyRuleNotePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1918 `routingPolicyRulePortPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1919 `routingPolicyRuleUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-1920 `routingPolicyRuleUrlPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1921 `routingPolicyRulesLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1922 `routingPolicyRulesets`（en/zh/zh-tw）
+- [ ] 511-i18n-1923 `routingPolicyRulesetsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1924 `routingPolicySaved`（en/zh/zh-tw）
+- [ ] 511-i18n-1925 `routingResetDefaults`（en/zh/zh-tw）
+- [ ] 511-i18n-1926 `routingResetDefaultsConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1927 `routingResetDefaultsDone`（en/zh/zh-tw）
+- [ ] 511-i18n-1928 `routingResetDefaultsFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1929 `routingRulesetInvalidChars`（en/zh/zh-tw）
+- [ ] 511-i18n-1930 `routingSaveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1931 `routingSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-1932 `rule`（en/zh/zh-tw）
+- [ ] 511-i18n-1933 `ruleCacheUpdated`（en/zh/zh-tw）
+- [ ] 511-i18n-1934 `ruleFormatQuery`（en/zh/zh-tw）
+- [ ] 511-i18n-1935 `ruleHitChart`（en/zh/zh-tw）
+- [ ] 511-i18n-1936 `ruleHitCount`（en/zh/zh-tw）
+- [ ] 511-i18n-1937 `ruleHitCountCard`（en/zh/zh-tw）
+- [ ] 511-i18n-1938 `ruleLastHit`（en/zh/zh-tw）
+- [ ] 511-i18n-1939 `ruleLastMiss`（en/zh/zh-tw）
+- [ ] 511-i18n-1940 `ruleLookupFallbackMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1941 `ruleLookupFirstLayer`（en/zh/zh-tw）
+- [ ] 511-i18n-1942 `ruleLookupFirstLayerBypassOff`（en/zh/zh-tw）
+- [ ] 511-i18n-1943 `ruleLookupFirstLayerBypassOn`（en/zh/zh-tw）
+- [ ] 511-i18n-1944 `ruleLookupFirstLayerDnsHijack`（en/zh/zh-tw）
+- [ ] 511-i18n-1945 `ruleLookupFirstLayerDnsOff`（en/zh/zh-tw）
+- [ ] 511-i18n-1946 `ruleLookupFirstLayerDns_all`（en/zh/zh-tw）
+- [ ] 511-i18n-1947 `ruleLookupFirstLayerDns_domains`（en/zh/zh-tw）
+- [ ] 511-i18n-1948 `ruleLookupFirstLayerDns_none`（en/zh/zh-tw）
+- [ ] 511-i18n-1949 `ruleLookupFirstLayerIpv6_ipv4`（en/zh/zh-tw）
+- [ ] 511-i18n-1950 `ruleLookupFirstLayerIpv6_node`（en/zh/zh-tw）
+- [ ] 511-i18n-1951 `ruleLookupFirstLayerIpv6_off`（en/zh/zh-tw）
+- [ ] 511-i18n-1952 `ruleLookupFirstLayerViaRoute`（en/zh/zh-tw）
+- [ ] 511-i18n-1953 `ruleLookupMatched`（en/zh/zh-tw）
+- [ ] 511-i18n-1954 `ruleLookupMissingRuleSet`（en/zh/zh-tw）
+- [ ] 511-i18n-1955 `ruleLookupMoreEntries`（en/zh/zh-tw）
+- [ ] 511-i18n-1956 `ruleLookupOutbound`（en/zh/zh-tw）
+- [ ] 511-i18n-1957 `ruleLookupRoutingStale`（en/zh/zh-tw）
+- [ ] 511-i18n-1958 `ruleLookupSiteSet`（en/zh/zh-tw）
+- [ ] 511-i18n-1959 `ruleLookupTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1960 `ruleMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-1961 `ruleMissChart`（en/zh/zh-tw）
+- [ ] 511-i18n-1962 `ruleMissCount`（en/zh/zh-tw）
+- [ ] 511-i18n-1963 `ruleQuickOpen`（en/zh/zh-tw）
+- [ ] 511-i18n-1964 `ruleSearchPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1965 `ruleSet`（en/zh/zh-tw）
+- [ ] 511-i18n-1966 `ruleSource`（en/zh/zh-tw）
+- [ ] 511-i18n-1967 `ruleSourceCustom`（en/zh/zh-tw）
+- [ ] 511-i18n-1968 `ruleSourceSyncSshRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-1969 `ruleTypeDomain`（en/zh/zh-tw）
+- [ ] 511-i18n-1970 `ruleTypeDomainKeyword`（en/zh/zh-tw）
+- [ ] 511-i18n-1971 `ruleTypeDomainRegex`（en/zh/zh-tw）
+- [ ] 511-i18n-1972 `ruleTypeDomainSuffix`（en/zh/zh-tw）
+- [ ] 511-i18n-1973 `ruleTypeIpCidr`（en/zh/zh-tw）
+- [ ] 511-i18n-1974 `ruleTypeOther`（en/zh/zh-tw）
+- [ ] 511-i18n-1975 `ruleUrlFetchFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1976 `ruleUrlFetchFailedShort`（en/zh/zh-tw）
+- [ ] 511-i18n-1977 `ruleUrlRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1978 `ruleUrlRefreshTip`（en/zh/zh-tw）
+- [ ] 511-i18n-1979 `ruleUrlRefreshed`（en/zh/zh-tw）
+- [ ] 511-i18n-1980 `rules`（en/zh/zh-tw）
+- [ ] 511-i18n-1981 `save`（en/zh/zh-tw）
+- [ ] 511-i18n-1982 `saveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-1983 `scoreasc`（en/zh/zh-tw）
+- [ ] 511-i18n-1984 `scoredesc`（en/zh/zh-tw）
+- [ ] 511-i18n-1985 `scrollAnimationEffect`（en/zh/zh-tw）
+- [ ] 511-i18n-1986 `search`（en/zh/zh-tw）
+- [ ] 511-i18n-1987 `searchMultiple`（en/zh/zh-tw）
+- [ ] 511-i18n-1988 `selectBackend`（en/zh/zh-tw）
+- [ ] 511-i18n-1989 `serverAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-1990 `serverAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1991 `serverAddressLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-1992 `serverAddressPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-1993 `serverAuthOptional`（en/zh/zh-tw）
+- [ ] 511-i18n-1994 `serverDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-1995 `serverEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-1996 `serverEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-1997 `serverErrCredential`（en/zh/zh-tw）
+- [ ] 511-i18n-1998 `serverErrMixedAuth`（en/zh/zh-tw）
+- [ ] 511-i18n-1999 `serverErrName`（en/zh/zh-tw）
+- [ ] 511-i18n-2000 `serverErrPort`（en/zh/zh-tw）
+- [ ] 511-i18n-2001 `serverErrPortUsed`（en/zh/zh-tw）
+- [ ] 511-i18n-2002 `serverGenerate`（en/zh/zh-tw）
+- [ ] 511-i18n-2003 `serverInfoDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2004 `serverInfoIconNone`（en/zh/zh-tw）
+- [ ] 511-i18n-2005 `serverInfoName`（en/zh/zh-tw）
+- [ ] 511-i18n-2006 `serverInfoRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-2007 `serverInfoRegionAuto`（en/zh/zh-tw）
+- [ ] 511-i18n-2008 `serverInfoRegionAutoDetected`（en/zh/zh-tw）
+- [ ] 511-i18n-2009 `serverInfoRegionAutoDetecting`（en/zh/zh-tw）
+- [ ] 511-i18n-2010 `serverInfoSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2011 `serverInfoTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2012 `serverMethodLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2013 `serverMixedHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2014 `serverNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2015 `serverNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2016 `serverNoAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-2017 `serverObfsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2018 `serverObfsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2019 `serverOutboundHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2020 `serverOutboundLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2021 `serverOutboundUnspecified`（en/zh/zh-tw）
+- [ ] 511-i18n-2022 `serverPasswordLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2023 `serverPlainHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2024 `serverPortCheckFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2025 `serverPortLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2026 `serverPortListening`（en/zh/zh-tw）
+- [ ] 511-i18n-2027 `serverPortReserved`（en/zh/zh-tw）
+- [ ] 511-i18n-2028 `serverProtocolLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2029 `serverSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2030 `serverShareLinkLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2031 `serverShareLinkNeedAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-2032 `serverTlsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2033 `serverTlsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2034 `serverUsernameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2035 `settings`（en/zh/zh-tw）
+- [ ] 511-i18n-2036 `setup`（en/zh/zh-tw）
+- [ ] 511-i18n-2037 `setupPasswordButton`（en/zh/zh-tw）
+- [ ] 511-i18n-2038 `setupPasswordDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2039 `setupPasswordFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2040 `setupPasswordTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2041 `shareAppCodesDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2042 `shareAppCodesEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-2043 `shareAppCodesTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2044 `shareCodeAppHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2045 `shareCodeButton`（en/zh/zh-tw）
+- [ ] 511-i18n-2046 `shareCodeDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-2047 `shareCodeInfoFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2048 `shareCodeLinkHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2049 `shareCodeLocalAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-2050 `shareCodeNoLan`（en/zh/zh-tw）
+- [ ] 511-i18n-2051 `shareCodeTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2052 `shareNetworkTab`（en/zh/zh-tw）
+- [ ] 511-i18n-2053 `shareRegionsActionDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-2054 `shareRegionsActionProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-2055 `shareRegionsAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-2056 `shareRegionsAddRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-2057 `shareRegionsAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2058 `shareRegionsAlreadyDefault`（en/zh/zh-tw）
+- [ ] 511-i18n-2059 `shareRegionsCatchAllLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2060 `shareRegionsCatchAllSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-2061 `shareRegionsDefaultBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-2062 `shareRegionsDefaultHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2063 `shareRegionsDefaultLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2064 `shareRegionsDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2065 `shareRegionsDeleteDefault`（en/zh/zh-tw）
+- [ ] 511-i18n-2066 `shareRegionsDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2067 `shareRegionsDescriptionLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2068 `shareRegionsDescriptionPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2069 `shareRegionsDnsDirectNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2070 `shareRegionsDnsLastOne`（en/zh/zh-tw）
+- [ ] 511-i18n-2071 `shareRegionsDnsNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2072 `shareRegionsDnsProxyNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2073 `shareRegionsDnsRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2074 `shareRegionsDnsSystem`（en/zh/zh-tw）
+- [ ] 511-i18n-2075 `shareRegionsDnsSystemLast`（en/zh/zh-tw）
+- [ ] 511-i18n-2076 `shareRegionsDnsSystemNotInCn`（en/zh/zh-tw）
+- [ ] 511-i18n-2077 `shareRegionsDnsSystemProxyNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2078 `shareRegionsDnsSystemText`（en/zh/zh-tw）
+- [ ] 511-i18n-2079 `shareRegionsDnsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2080 `shareRegionsEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2081 `shareRegionsErrName`（en/zh/zh-tw）
+- [ ] 511-i18n-2082 `shareRegionsErrOutsideEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-2083 `shareRegionsErrRegionTaken`（en/zh/zh-tw）
+- [ ] 511-i18n-2084 `shareRegionsErrRule`（en/zh/zh-tw）
+- [ ] 511-i18n-2085 `shareRegionsLanRuleTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2086 `shareRegionsMatchInside`（en/zh/zh-tw）
+- [ ] 511-i18n-2087 `shareRegionsMatchOutside`（en/zh/zh-tw）
+- [ ] 511-i18n-2088 `shareRegionsMax`（en/zh/zh-tw）
+- [ ] 511-i18n-2089 `shareRegionsNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2090 `shareRegionsNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2091 `shareRegionsNoRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-2092 `shareRegionsNoRules`（en/zh/zh-tw）
+- [ ] 511-i18n-2093 `shareRegionsOtherRegions`（en/zh/zh-tw）
+- [ ] 511-i18n-2094 `shareRegionsOutsideSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-2095 `shareRegionsRegionsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2096 `shareRegionsRegionsHintOutside`（en/zh/zh-tw）
+- [ ] 511-i18n-2097 `shareRegionsRegionsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2098 `shareRegionsRestore`（en/zh/zh-tw）
+- [ ] 511-i18n-2099 `shareRegionsRestoreConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2100 `shareRegionsRuleCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2101 `shareRegionsRuleImportHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2102 `shareRegionsRulesHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2103 `shareRegionsSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2104 `shareRegionsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2105 `showConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-2106 `showPanelBackground`（en/zh/zh-tw）
+- [ ] 511-i18n-2107 `showPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-2108 `sidebarCollapse`（en/zh/zh-tw）
+- [ ] 511-i18n-2109 `sidebarDisplay`（en/zh/zh-tw）
+- [ ] 511-i18n-2110 `sidebarDisplayOff`（en/zh/zh-tw）
+- [ ] 511-i18n-2111 `sidebarExpand`（en/zh/zh-tw）
+- [ ] 511-i18n-2112 `siteLatencyAutoTest`（en/zh/zh-tw）
+- [ ] 511-i18n-2113 `siteLatencyAutoTestHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2114 `siteLatencyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2115 `siteLatencyOpen`（en/zh/zh-tw）
+- [ ] 511-i18n-2116 `siteLatencyTestAll`（en/zh/zh-tw）
+- [ ] 511-i18n-2117 `siteLatencyUnreachable`（en/zh/zh-tw）
+- [ ] 511-i18n-2118 `siteLatencyVia`（en/zh/zh-tw）
+- [ ] 511-i18n-2119 `small`（en/zh/zh-tw）
+- [ ] 511-i18n-2120 `smartBlockConnection`（en/zh/zh-tw）
+- [ ] 511-i18n-2121 `sniffHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2122 `socksPort`（en/zh/zh-tw）
+- [ ] 511-i18n-2123 `sortBy`（en/zh/zh-tw）
+- [ ] 511-i18n-2124 `sourceIP`（en/zh/zh-tw）
+- [ ] 511-i18n-2125 `sourceIPAddress`（en/zh/zh-tw）
+- [ ] 511-i18n-2126 `sourceIPLabelName`（en/zh/zh-tw）
+- [ ] 511-i18n-2127 `sourceIPLabels`（en/zh/zh-tw）
+- [ ] 511-i18n-2128 `sourcePort`（en/zh/zh-tw）
+- [ ] 511-i18n-2129 `speed`（en/zh/zh-tw）
+- [ ] 511-i18n-2130 `speedtestTimeout`（en/zh/zh-tw）
+- [ ] 511-i18n-2131 `speedtestUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-2132 `statActiveTerminals`（en/zh/zh-tw）
+- [ ] 511-i18n-2133 `statActiveTerminalsHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2134 `statConnections`（en/zh/zh-tw）
+- [ ] 511-i18n-2135 `statDownload`（en/zh/zh-tw）
+- [ ] 511-i18n-2136 `statUpload`（en/zh/zh-tw）
+- [ ] 511-i18n-2137 `stepwisePenetration`（en/zh/zh-tw）
+- [ ] 511-i18n-2138 `strategyPenetration`（en/zh/zh-tw）
+- [ ] 511-i18n-2139 `submit`（en/zh/zh-tw）
+- [ ] 511-i18n-2140 `subscriptionAccountExpiry`（en/zh/zh-tw）
+- [ ] 511-i18n-2141 `subscriptionAccountNoExpiry`（en/zh/zh-tw）
+- [ ] 511-i18n-2142 `subscriptionAccountNoReset`（en/zh/zh-tw）
+- [ ] 511-i18n-2143 `subscriptionAccountPlan`（en/zh/zh-tw）
+- [ ] 511-i18n-2144 `subscriptionAccountRemaining`（en/zh/zh-tw）
+- [ ] 511-i18n-2145 `subscriptionAccountReset`（en/zh/zh-tw）
+- [ ] 511-i18n-2146 `subscriptionAccountResetDays`（en/zh/zh-tw）
+- [ ] 511-i18n-2147 `subscriptionAccountTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-2148 `subscriptionAccountUnknown`（en/zh/zh-tw）
+- [ ] 511-i18n-2149 `subscriptionAccountUsed`（en/zh/zh-tw）
+- [ ] 511-i18n-2150 `subscriptionAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-2151 `subscriptionAddTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2152 `subscriptionAutoUpdate`（en/zh/zh-tw）
+- [ ] 511-i18n-2153 `subscriptionAutoUpdateDaily`（en/zh/zh-tw）
+- [ ] 511-i18n-2154 `subscriptionAutoUpdateEvery`（en/zh/zh-tw）
+- [ ] 511-i18n-2155 `subscriptionAutoUpdateHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2156 `subscriptionAutoUpdateHourly`（en/zh/zh-tw）
+- [ ] 511-i18n-2157 `subscriptionAutoUpdateLoginHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2158 `subscriptionBandwidthBudget`（en/zh/zh-tw）
+- [ ] 511-i18n-2159 `subscriptionBandwidthCheck`（en/zh/zh-tw）
+- [ ] 511-i18n-2160 `subscriptionBandwidthDedupe`（en/zh/zh-tw）
+- [ ] 511-i18n-2161 `subscriptionBandwidthHelp`（en/zh/zh-tw）
+- [ ] 511-i18n-2162 `subscriptionBandwidthHelpTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2163 `subscriptionContentHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2164 `subscriptionContentLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2165 `subscriptionContentPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2166 `subscriptionDefaultName`（en/zh/zh-tw）
+- [ ] 511-i18n-2167 `subscriptionDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2168 `subscriptionDeleteFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2169 `subscriptionDeleteTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2170 `subscriptionDirectApplied`（en/zh/zh-tw）
+- [ ] 511-i18n-2171 `subscriptionDirectApplyFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2172 `subscriptionDirectNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-2173 `subscriptionDirectSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2174 `subscriptionDirectUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-2175 `subscriptionDirectWebsite`（en/zh/zh-tw）
+- [ ] 511-i18n-2176 `subscriptionDisabledBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-2177 `subscriptionDroppedMore`（en/zh/zh-tw）
+- [ ] 511-i18n-2178 `subscriptionDroppedNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-2179 `subscriptionEditTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2180 `subscriptionEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2181 `subscriptionEmptyHintSuffix`（en/zh/zh-tw）
+- [ ] 511-i18n-2182 `subscriptionEnabledToggle`（en/zh/zh-tw）
+- [ ] 511-i18n-2183 `subscriptionExpireAt`（en/zh/zh-tw）
+- [ ] 511-i18n-2184 `subscriptionExpired`（en/zh/zh-tw）
+- [ ] 511-i18n-2185 `subscriptionLatencyNodeFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2186 `subscriptionLatencyTestAll`（en/zh/zh-tw）
+- [ ] 511-i18n-2187 `subscriptionLatencyTestOne`（en/zh/zh-tw）
+- [ ] 511-i18n-2188 `subscriptionListFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2189 `subscriptionLoginAutoUpdateNeedPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-2190 `subscriptionLoginFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2191 `subscriptionLoginFetch`（en/zh/zh-tw）
+- [ ] 511-i18n-2192 `subscriptionLoginFetched`（en/zh/zh-tw）
+- [ ] 511-i18n-2193 `subscriptionLoginHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2194 `subscriptionLoginPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-2195 `subscriptionLoginPasswordSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2196 `subscriptionLoginPasswordStored`（en/zh/zh-tw）
+- [ ] 511-i18n-2197 `subscriptionLoginUaPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2198 `subscriptionLoginUrl`（en/zh/zh-tw）
+- [ ] 511-i18n-2199 `subscriptionLoginUsername`（en/zh/zh-tw）
+- [ ] 511-i18n-2200 `subscriptionNameLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2201 `subscriptionNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2202 `subscriptionNodeCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2203 `subscriptionNodeDisable`（en/zh/zh-tw）
+- [ ] 511-i18n-2204 `subscriptionNodeDnsInvalidBootstrap`（en/zh/zh-tw）
+- [ ] 511-i18n-2205 `subscriptionNodeDnsInvalidIp`（en/zh/zh-tw）
+- [ ] 511-i18n-2206 `subscriptionNodeDnsIpPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2207 `subscriptionNodeDnsLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2208 `subscriptionNodeDnsNeedBootstrap`（en/zh/zh-tw）
+- [ ] 511-i18n-2209 `subscriptionNodeDnsPlainHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2210 `subscriptionNodeDnsToggle`（en/zh/zh-tw）
+- [ ] 511-i18n-2211 `subscriptionNodeEnable`（en/zh/zh-tw）
+- [ ] 511-i18n-2212 `subscriptionNodeShare`（en/zh/zh-tw）
+- [ ] 511-i18n-2213 `subscriptionNodeShareFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2214 `subscriptionNodeShareQrTooLong`（en/zh/zh-tw）
+- [ ] 511-i18n-2215 `subscriptionNodesUnchanged`（en/zh/zh-tw）
+- [ ] 511-i18n-2216 `subscriptionOrderSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2217 `subscriptionPreviewEmptyHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2218 `subscriptionPreviewFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2219 `subscriptionPreviewLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-2220 `subscriptionPreviewNoNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-2221 `subscriptionPreviewNotImported`（en/zh/zh-tw）
+- [ ] 511-i18n-2222 `subscriptionPreviewRetry`（en/zh/zh-tw）
+- [ ] 511-i18n-2223 `subscriptionPreviewTabDisabled`（en/zh/zh-tw）
+- [ ] 511-i18n-2224 `subscriptionPreviewTabExcluded`（en/zh/zh-tw）
+- [ ] 511-i18n-2225 `subscriptionPreviewTabKept`（en/zh/zh-tw）
+- [ ] 511-i18n-2226 `subscriptionProgressApplying`（en/zh/zh-tw）
+- [ ] 511-i18n-2227 `subscriptionProgressBridge`（en/zh/zh-tw）
+- [ ] 511-i18n-2228 `subscriptionProgressBridgeHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2229 `subscriptionProgressFetchingCurl`（en/zh/zh-tw）
+- [ ] 511-i18n-2230 `subscriptionProgressFetchingCurlHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2231 `subscriptionProgressFetchingProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-2232 `subscriptionProgressFetchingProxyHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2233 `subscriptionProgressLogin`（en/zh/zh-tw）
+- [ ] 511-i18n-2234 `subscriptionProgressLoginHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2235 `subscriptionProgressParsing`（en/zh/zh-tw）
+- [ ] 511-i18n-2236 `subscriptionProgressPreviewFetching`（en/zh/zh-tw）
+- [ ] 511-i18n-2237 `subscriptionProgressPreviewFetchingFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2238 `subscriptionProgressPreviewSingle`（en/zh/zh-tw）
+- [ ] 511-i18n-2239 `subscriptionProgressPreviewSingleHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2240 `subscriptionProgressSaveFetching`（en/zh/zh-tw）
+- [ ] 511-i18n-2241 `subscriptionProgressSaveFetchingFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2242 `subscriptionProgressSaveSingle`（en/zh/zh-tw）
+- [ ] 511-i18n-2243 `subscriptionProgressSaveSingleHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2244 `subscriptionProgressSaving`（en/zh/zh-tw）
+- [ ] 511-i18n-2245 `subscriptionProgressSavingDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-2246 `subscriptionProgressVetting`（en/zh/zh-tw）
+- [ ] 511-i18n-2247 `subscriptionProgressVettingCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2248 `subscriptionRefreshDegraded`（en/zh/zh-tw）
+- [ ] 511-i18n-2249 `subscriptionRefreshFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2250 `subscriptionRefreshedDone`（en/zh/zh-tw）
+- [ ] 511-i18n-2251 `subscriptionRefreshedRestartRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-2252 `subscriptionRenameAddRow`（en/zh/zh-tw）
+- [ ] 511-i18n-2253 `subscriptionRenameCountryNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-2254 `subscriptionRenameCountrySearch`（en/zh/zh-tw）
+- [ ] 511-i18n-2255 `subscriptionRenameEditorTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2256 `subscriptionRenameExcludeHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2257 `subscriptionRenameExcludeLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2258 `subscriptionRenameFeatureDictHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2259 `subscriptionRenameFeatureDictLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2260 `subscriptionRenameFeatureLabelPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2261 `subscriptionRenameKeywordsPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2262 `subscriptionRenameNewColumn`（en/zh/zh-tw）
+- [ ] 511-i18n-2263 `subscriptionRenameNoRows`（en/zh/zh-tw）
+- [ ] 511-i18n-2264 `subscriptionRenameOriginalColumn`（en/zh/zh-tw）
+- [ ] 511-i18n-2265 `subscriptionRenamePrefixLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2266 `subscriptionRenameRegionDictHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2267 `subscriptionRenameRegionDictLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2268 `subscriptionRenameRegionNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2269 `subscriptionRenameRemoveRow`（en/zh/zh-tw）
+- [ ] 511-i18n-2270 `subscriptionRenameRestoreDefaults`（en/zh/zh-tw）
+- [ ] 511-i18n-2271 `subscriptionRenameSampleFeature`（en/zh/zh-tw）
+- [ ] 511-i18n-2272 `subscriptionRenameSampleOriginal`（en/zh/zh-tw）
+- [ ] 511-i18n-2273 `subscriptionRenameSampleRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-2274 `subscriptionRenameSeqPadHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2275 `subscriptionRenameSeqPadLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2276 `subscriptionRenameTemplateExample`（en/zh/zh-tw）
+- [ ] 511-i18n-2277 `subscriptionRenameTokenFeature`（en/zh/zh-tw）
+- [ ] 511-i18n-2278 `subscriptionRenameTokenRegion`（en/zh/zh-tw）
+- [ ] 511-i18n-2279 `subscriptionRenameTokenSeq`（en/zh/zh-tw）
+- [ ] 511-i18n-2280 `subscriptionRenameTokensHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2281 `subscriptionRenameUnknownLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2282 `subscriptionResetNames`（en/zh/zh-tw）
+- [ ] 511-i18n-2283 `subscriptionSave`（en/zh/zh-tw）
+- [ ] 511-i18n-2284 `subscriptionSaveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2285 `subscriptionSavedDone`（en/zh/zh-tw）
+- [ ] 511-i18n-2286 `subscriptionSavedRestartRequired`（en/zh/zh-tw）
+- [ ] 511-i18n-2287 `subscriptionShareActionFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2288 `subscriptionShareAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-2289 `subscriptionShareDeleteConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2290 `subscriptionShareDialogEdit`（en/zh/zh-tw）
+- [ ] 511-i18n-2291 `subscriptionShareDialogNew`（en/zh/zh-tw）
+- [ ] 511-i18n-2292 `subscriptionShareEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-2293 `subscriptionShareHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2294 `subscriptionShareHostPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2295 `subscriptionShareLink`（en/zh/zh-tw）
+- [ ] 511-i18n-2296 `subscriptionShareLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2297 `subscriptionShareName`（en/zh/zh-tw）
+- [ ] 511-i18n-2298 `subscriptionShareNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2299 `subscriptionShareNeedSubscription`（en/zh/zh-tw）
+- [ ] 511-i18n-2300 `subscriptionShareNodeCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2301 `subscriptionSharePick`（en/zh/zh-tw）
+- [ ] 511-i18n-2302 `subscriptionShareQr`（en/zh/zh-tw）
+- [ ] 511-i18n-2303 `subscriptionShareRegenerate`（en/zh/zh-tw）
+- [ ] 511-i18n-2304 `subscriptionShareRegenerateConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2305 `subscriptionShareSaveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2306 `subscriptionShareSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2307 `subscriptionShareSubtitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2308 `subscriptionShareTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2309 `subscriptionShareToggle`（en/zh/zh-tw）
+- [ ] 511-i18n-2310 `subscriptionShareTokenReplaced`（en/zh/zh-tw）
+- [ ] 511-i18n-2311 `subscriptionSkippedInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-2312 `subscriptionSkippedPlugin`（en/zh/zh-tw）
+- [ ] 511-i18n-2313 `subscriptionSkippedPreviewMore`（en/zh/zh-tw）
+- [ ] 511-i18n-2314 `subscriptionSkippedReason`（en/zh/zh-tw）
+- [ ] 511-i18n-2315 `subscriptionSkippedSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-2316 `subscriptionSkippedTransport`（en/zh/zh-tw）
+- [ ] 511-i18n-2317 `subscriptionSourceLocked`（en/zh/zh-tw）
+- [ ] 511-i18n-2318 `subscriptionTabLogin`（en/zh/zh-tw）
+- [ ] 511-i18n-2319 `subscriptionTabName`（en/zh/zh-tw）
+- [ ] 511-i18n-2320 `subscriptionTabNodes`（en/zh/zh-tw）
+- [ ] 511-i18n-2321 `subscriptionTabRules`（en/zh/zh-tw）
+- [ ] 511-i18n-2322 `subscriptionTabSource`（en/zh/zh-tw）
+- [ ] 511-i18n-2323 `subscriptionUnloadedNodesBadge`（en/zh/zh-tw）
+- [ ] 511-i18n-2324 `subscriptionUnloadedNodesTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2325 `subscriptionUrlAdd`（en/zh/zh-tw）
+- [ ] 511-i18n-2326 `subscriptionUrlDisable`（en/zh/zh-tw）
+- [ ] 511-i18n-2327 `subscriptionUrlEnable`（en/zh/zh-tw）
+- [ ] 511-i18n-2328 `subscriptionUrlHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2329 `subscriptionUrlLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2330 `subscriptionUsage`（en/zh/zh-tw）
+- [ ] 511-i18n-2331 `subscriptionUsageNoTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-2332 `subscriptions`（en/zh/zh-tw）
+- [ ] 511-i18n-2333 `subscriptionsManageTab`（en/zh/zh-tw）
+- [ ] 511-i18n-2334 `swipeInPages`（en/zh/zh-tw）
+- [ ] 511-i18n-2335 `sync`（en/zh/zh-tw）
+- [ ] 511-i18n-2336 `systemAlertBandwidthCooldownDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2337 `systemAlertBandwidthCooldownSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2338 `systemAlertBandwidthCooldownTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2339 `systemAlertBandwidthErrorSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2340 `systemAlertBandwidthErrorTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2341 `systemAlertConflictSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2342 `systemAlertConflictTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2343 `systemAlertContainerCapsDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2344 `systemAlertContainerCapsSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2345 `systemAlertContainerCapsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2346 `systemAlertContainerRoutingSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2347 `systemAlertContainerRoutingTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2348 `systemAlertCoreStoppedDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2349 `systemAlertCoreStoppedSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2350 `systemAlertCoreStoppedTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2351 `systemAlertFailoverErrorSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2352 `systemAlertFailoverErrorTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2353 `systemAlertFailoverRejectedSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2354 `systemAlertFailoverRejectedTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2355 `systemAlertKernelUnavailableDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2356 `systemAlertKernelUnavailableSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2357 `systemAlertKernelUnavailableTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2358 `systemAlertLevelError`（en/zh/zh-tw）
+- [ ] 511-i18n-2359 `systemAlertLevelWarning`（en/zh/zh-tw）
+- [ ] 511-i18n-2360 `systemAlertMoreGroups`（en/zh/zh-tw）
+- [ ] 511-i18n-2361 `systemAlertPanelStoppedDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2362 `systemAlertPanelStoppedSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2363 `systemAlertPanelStoppedTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2364 `systemAlertPendingRestartDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2365 `systemAlertPendingRestartSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2366 `systemAlertPendingRestartTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2367 `systemAlertProbeGroupItem`（en/zh/zh-tw）
+- [ ] 511-i18n-2368 `systemAlertProbeGroupItemNoCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2369 `systemAlertProbeOverloadDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2370 `systemAlertProbeOverloadSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2371 `systemAlertProbeOverloadTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2372 `systemAlertSubscriptionErrorSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2373 `systemAlertSubscriptionErrorTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2374 `systemAlertSubscriptionExhausted`（en/zh/zh-tw）
+- [ ] 511-i18n-2375 `systemAlertSubscriptionExpired`（en/zh/zh-tw）
+- [ ] 511-i18n-2376 `systemAlertSubscriptionStaleDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2377 `systemAlertSubscriptionStaleItem`（en/zh/zh-tw）
+- [ ] 511-i18n-2378 `systemAlertSubscriptionStaleTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2379 `systemAlertSubscriptionUsageDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2380 `systemAlertSubscriptionUsageItem`（en/zh/zh-tw）
+- [ ] 511-i18n-2381 `systemAlertSubscriptionUsageSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2382 `systemAlertSubscriptionUsageTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2383 `systemAlertSuggestionPrefix`（en/zh/zh-tw）
+- [ ] 511-i18n-2384 `systemAlertTargetLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2385 `systemAlertUpdateFailedSuggestion`（en/zh/zh-tw）
+- [ ] 511-i18n-2386 `systemAlertUpdateFailedTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2387 `systemAlertsCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2388 `systemAlertsEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-2389 `systemAlertsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2390 `systemCpuCoreLoad`（en/zh/zh-tw）
+- [ ] 511-i18n-2391 `systemCpuTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-2392 `systemMemoryOpenbox`（en/zh/zh-tw）
+- [ ] 511-i18n-2393 `systemMemoryRemaining`（en/zh/zh-tw）
+- [ ] 511-i18n-2394 `systemMemoryUsedFull`（en/zh/zh-tw）
+- [ ] 511-i18n-2395 `table`（en/zh/zh-tw）
+- [ ] 511-i18n-2396 `tableSize`（en/zh/zh-tw）
+- [ ] 511-i18n-2397 `tableWidthMode`（en/zh/zh-tw）
+- [ ] 511-i18n-2398 `tagCollapse`（en/zh/zh-tw）
+- [ ] 511-i18n-2399 `tagExpand`（en/zh/zh-tw）
+- [ ] 511-i18n-2400 `tagRemove`（en/zh/zh-tw）
+- [ ] 511-i18n-2401 `testExpectedStatusHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2402 `testExpectedStatusLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2403 `testFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2404 `testFinishedReasonsTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2405 `testFinishedResultTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2406 `testFinishedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2407 `testRequestFailedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2408 `testSiteNamePlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2409 `testSiteUrlInvalid`（en/zh/zh-tw）
+- [ ] 511-i18n-2410 `testSiteUrlPlaceholder`（en/zh/zh-tw）
+- [ ] 511-i18n-2411 `testSitesReset`（en/zh/zh-tw）
+- [ ] 511-i18n-2412 `testSitesResetConfirm`（en/zh/zh-tw）
+- [ ] 511-i18n-2413 `testSitesSettings`（en/zh/zh-tw）
+- [ ] 511-i18n-2414 `testSitesTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2415 `testUrlDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2416 `testUrlHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2417 `testUrlLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2418 `testUrlTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2419 `theme`（en/zh/zh-tw）
+- [ ] 511-i18n-2420 `themeMode_dark`（en/zh/zh-tw）
+- [ ] 511-i18n-2421 `themeMode_light`（en/zh/zh-tw）
+- [ ] 511-i18n-2422 `themeMode_system`（en/zh/zh-tw）
+- [ ] 511-i18n-2423 `timezoneDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2424 `timezoneLoadFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2425 `timezoneLoading`（en/zh/zh-tw）
+- [ ] 511-i18n-2426 `timezoneNoMatch`（en/zh/zh-tw）
+- [ ] 511-i18n-2427 `timezoneNow`（en/zh/zh-tw）
+- [ ] 511-i18n-2428 `timezoneSaveFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2429 `timezoneSaved`（en/zh/zh-tw）
+- [ ] 511-i18n-2430 `timezoneSearch`（en/zh/zh-tw）
+- [ ] 511-i18n-2431 `timezoneTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2432 `tipForFixed`（en/zh/zh-tw）
+- [ ] 511-i18n-2433 `topologyCharts`（en/zh/zh-tw）
+- [ ] 511-i18n-2434 `total`（en/zh/zh-tw）
+- [ ] 511-i18n-2435 `totalConnections`（en/zh/zh-tw）
+- [ ] 511-i18n-2436 `totalConnectionsTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2437 `totalTraffic`（en/zh/zh-tw）
+- [ ] 511-i18n-2438 `tproxyPort`（en/zh/zh-tw）
+- [ ] 511-i18n-2439 `trafficBackToDay`（en/zh/zh-tw）
+- [ ] 511-i18n-2440 `trafficByClient`（en/zh/zh-tw）
+- [ ] 511-i18n-2441 `trafficByHost`（en/zh/zh-tw）
+- [ ] 511-i18n-2442 `trafficByNode`（en/zh/zh-tw）
+- [ ] 511-i18n-2443 `trafficCollapseRest`（en/zh/zh-tw）
+- [ ] 511-i18n-2444 `trafficConns`（en/zh/zh-tw）
+- [ ] 511-i18n-2445 `trafficCountDirect`（en/zh/zh-tw）
+- [ ] 511-i18n-2446 `trafficCountDirectHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2447 `trafficDailyAvg`（en/zh/zh-tw）
+- [ ] 511-i18n-2448 `trafficDirectionHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2449 `trafficDrillEmpty`（en/zh/zh-tw）
+- [ ] 511-i18n-2450 `trafficDrillMore`（en/zh/zh-tw）
+- [ ] 511-i18n-2451 `trafficDrillUnrecorded`（en/zh/zh-tw）
+- [ ] 511-i18n-2452 `trafficDrillUnrecordedHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2453 `trafficEmptyDay`（en/zh/zh-tw）
+- [ ] 511-i18n-2454 `trafficExpandRest`（en/zh/zh-tw）
+- [ ] 511-i18n-2455 `trafficHourNoDetail`（en/zh/zh-tw）
+- [ ] 511-i18n-2456 `trafficHourSelected`（en/zh/zh-tw）
+- [ ] 511-i18n-2457 `trafficIn`（en/zh/zh-tw）
+- [ ] 511-i18n-2458 `trafficLoadError`（en/zh/zh-tw）
+- [ ] 511-i18n-2459 `trafficMonthLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2460 `trafficMonthSummary`（en/zh/zh-tw）
+- [ ] 511-i18n-2461 `trafficMoreRows`（en/zh/zh-tw）
+- [ ] 511-i18n-2462 `trafficName`（en/zh/zh-tw）
+- [ ] 511-i18n-2463 `trafficOther`（en/zh/zh-tw）
+- [ ] 511-i18n-2464 `trafficOtherHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2465 `trafficOtherMerged`（en/zh/zh-tw）
+- [ ] 511-i18n-2466 `trafficOthersCount`（en/zh/zh-tw）
+- [ ] 511-i18n-2467 `trafficOut`（en/zh/zh-tw）
+- [ ] 511-i18n-2468 `trafficPeakHour`（en/zh/zh-tw）
+- [ ] 511-i18n-2469 `trafficPickDay`（en/zh/zh-tw）
+- [ ] 511-i18n-2470 `trafficRetentionDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2471 `trafficRetentionForecast`（en/zh/zh-tw）
+- [ ] 511-i18n-2472 `trafficRetentionNoData`（en/zh/zh-tw）
+- [ ] 511-i18n-2473 `trafficRetentionRange`（en/zh/zh-tw）
+- [ ] 511-i18n-2474 `trafficRetentionTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2475 `trafficRetentionUnit`（en/zh/zh-tw）
+- [ ] 511-i18n-2476 `trafficRetentionUsage`（en/zh/zh-tw）
+- [ ] 511-i18n-2477 `trafficSelfLan`（en/zh/zh-tw）
+- [ ] 511-i18n-2478 `trafficSelfOther`（en/zh/zh-tw）
+- [ ] 511-i18n-2479 `trafficSelfWan`（en/zh/zh-tw）
+- [ ] 511-i18n-2480 `trafficShare`（en/zh/zh-tw）
+- [ ] 511-i18n-2481 `trafficTotal`（en/zh/zh-tw）
+- [ ] 511-i18n-2482 `trafficUnknownClient`（en/zh/zh-tw）
+- [ ] 511-i18n-2483 `trafficUnknownClientHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2484 `transparent`（en/zh/zh-tw）
+- [ ] 511-i18n-2485 `truncateProxyName`（en/zh/zh-tw）
+- [ ] 511-i18n-2486 `tunAdvancedButton`（en/zh/zh-tw）
+- [ ] 511-i18n-2487 `tunMode`（en/zh/zh-tw）
+- [ ] 511-i18n-2488 `tunMssLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2489 `tunMssNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2490 `tunMtuLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2491 `tunMtuNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2492 `tunOptionsDescription`（en/zh/zh-tw）
+- [ ] 511-i18n-2493 `tunOptionsTitle`（en/zh/zh-tw）
+- [ ] 511-i18n-2494 `tunStackLabel`（en/zh/zh-tw）
+- [ ] 511-i18n-2495 `tunStackNote`（en/zh/zh-tw）
+- [ ] 511-i18n-2496 `tutorialButton`（en/zh/zh-tw）
+- [ ] 511-i18n-2497 `tutorialCheckFailed`（en/zh/zh-tw）
+- [ ] 511-i18n-2498 `tutorialChecking`（en/zh/zh-tw）
+- [ ] 511-i18n-2499 `tutorialHint`（en/zh/zh-tw）
+- [ ] 511-i18n-2500 `type`（en/zh/zh-tw）
+- [ ] 511-i18n-2501 `ul`（en/zh/zh-tw）
+- [ ] 511-i18n-2502 `ulSpeed`（en/zh/zh-tw）
+- [ ] 511-i18n-2503 `unavailableProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-2504 `unitDay`（en/zh/zh-tw）
+- [ ] 511-i18n-2505 `unitHour`（en/zh/zh-tw）
+- [ ] 511-i18n-2506 `unitMinute`（en/zh/zh-tw）
+- [ ] 511-i18n-2507 `unitSecond`（en/zh/zh-tw）
+- [ ] 511-i18n-2508 `unknown`（en/zh/zh-tw）
+- [ ] 511-i18n-2509 `updateCache`（en/zh/zh-tw）
+- [ ] 511-i18n-2510 `updateFinishedTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2511 `updated`（en/zh/zh-tw）
+- [ ] 511-i18n-2512 `upgradeCore`（en/zh/zh-tw）
+- [ ] 511-i18n-2513 `upgradeSuccess`（en/zh/zh-tw）
+- [ ] 511-i18n-2514 `upgradeToAlpha`（en/zh/zh-tw）
+- [ ] 511-i18n-2515 `upgradeToRelease`（en/zh/zh-tw）
+- [ ] 511-i18n-2516 `upload`（en/zh/zh-tw）
+- [ ] 511-i18n-2517 `uploadSpeed`（en/zh/zh-tw）
+- [ ] 511-i18n-2518 `urlTestManualSelectTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2519 `urlTestStaleTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2520 `useLargeProxyGroupIcon`（en/zh/zh-tw）
+- [ ] 511-i18n-2521 `useServerProxy`（en/zh/zh-tw）
+- [ ] 511-i18n-2522 `useServerProxyTip`（en/zh/zh-tw）
+- [ ] 511-i18n-2523 `useSmartGroupSort`（en/zh/zh-tw）
+- [ ] 511-i18n-2524 `usedTraffic`（en/zh/zh-tw）
+- [ ] 511-i18n-2525 `version`（en/zh/zh-tw）
+- [ ] 511-i18n-2526 `wrongAccessPassword`（en/zh/zh-tw）
+- [ ] 511-i18n-2527 `zashboardSettings`（en/zh/zh-tw）
+
+## 511 前端路由（已完成 0 / 13）
+
+- [ ] 511-route-0001 `/`
+- [ ] 511-route-0002 `/:catchAll(.*)`
+- [ ] 511-route-0003 `/login`
+- [ ] 511-route-0004 `/setup`
+- [ ] 511-route-0005 `connections`
+- [ ] 511-route-0006 `kernel`
+- [ ] 511-route-0007 `logs`
+- [ ] 511-route-0008 `overview`
+- [ ] 511-route-0009 `proxies`
+- [ ] 511-route-0010 `routing`
+- [ ] 511-route-0011 `rules`
+- [ ] 511-route-0012 `settings`
+- [ ] 511-route-0013 `subscriptions`
+
+## 511 组件（已完成 0 / 46）
+
+- [ ] 511-component-0001 `App`
+- [ ] 511-component-0002 `BasicCharts`
+- [ ] 511-component-0003 `BusinessPreferenceOverview`
+- [ ] 511-component-0004 `ChainProxyPage`
+- [ ] 511-component-0005 `ClientAppsPage`
+- [ ] 511-component-0006 `ClientRoutingPage`
+- [ ] 511-component-0007 `ConnectionDeviceRenameDialog`
+- [ ] 511-component-0008 `ConnectionWorkspacePage`
+- [ ] 511-component-0009 `CountryFlag`
+- [ ] 511-component-0010 `CustomDnsList`
+- [ ] 511-component-0011 `DailyTrafficCard`
+- [ ] 511-component-0012 `DialogWrapper`
+- [ ] 511-component-0013 `DnsPage`
+- [ ] 511-component-0014 `DnsProtocolSelect`
+- [ ] 511-component-0015 `EmptyState`
+- [ ] 511-component-0016 `ExpandTransition`
+- [ ] 511-component-0017 `HelpTrigger`
+- [ ] 511-component-0018 `HomePage`
+- [ ] 511-component-0019 `HourlyTrafficChart`
+- [ ] 511-component-0020 `IconScaleInput`
+- [ ] 511-component-0021 `KernelPage`
+- [ ] 511-component-0022 `LatencyPill`
+- [ ] 511-component-0023 `LatencyTag`
+- [ ] 511-component-0024 `LoginPage`
+- [ ] 511-component-0025 `MarketLink`
+- [ ] 511-component-0026 `NodeQualityCard`
+- [ ] 511-component-0027 `OutboundPicker`
+- [ ] 511-component-0028 `OverviewPage`
+- [ ] 511-component-0029 `PasswordInput`
+- [ ] 511-component-0030 `PlatformTile`
+- [ ] 511-component-0031 `ProxiesPage`
+- [ ] 511-component-0032 `ProxyEmbeddedGroup`
+- [ ] 511-component-0033 `ProxyGroup`
+- [ ] 511-component-0034 `ProxyIcon`
+- [ ] 511-component-0035 `ProxyPreview`
+- [ ] 511-component-0036 `RoutingPage`
+- [ ] 511-component-0037 `SettingsPage`
+- [ ] 511-component-0038 `SetupPasswordPage`
+- [ ] 511-component-0039 `ShareCodeDialog`
+- [ ] 511-component-0040 `ShareNetworkPage`
+- [ ] 511-component-0041 `StatisticsStats`
+- [ ] 511-component-0042 `StatusBadge`
+- [ ] 511-component-0043 `SubscriptionCard`
+- [ ] 511-component-0044 `SubscriptionsPage`
+- [ ] 511-component-0045 `TagInput`
+- [ ] 511-component-0046 `TextInput`
+
+## 511 API 路径（已完成 0 / 73）
+
+- [ ] 511-api-0001 `/api/auth/change-password`
+- [ ] 511-api-0002 `/api/auth/login`
+- [ ] 511-api-0003 `/api/auth/setup`
+- [ ] 511-api-0004 `/api/auth/status`
+- [ ] 511-api-0005 `/api/controller`
+- [ ] 511-api-0006 `/api/openbox/activation`
+- [ ] 511-api-0007 `/api/openbox/bandwidth`
+- [ ] 511-api-0008 `/api/openbox/business-preference/status`
+- [ ] 511-api-0009 `/api/openbox/chain-proxies/latency`
+- [ ] 511-api-0010 `/api/openbox/client-app/egress-country`
+- [ ] 511-api-0011 `/api/openbox/client-app/info`
+- [ ] 511-api-0012 `/api/openbox/client-app/share-codes`
+- [ ] 511-api-0013 `/api/openbox/client-config`
+- [ ] 511-api-0014 `/api/openbox/client-config/enabled`
+- [ ] 511-api-0015 `/api/openbox/client-config/file`
+- [ ] 511-api-0016 `/api/openbox/client-config/rotate`
+- [ ] 511-api-0017 `/api/openbox/clients`
+- [ ] 511-api-0018 `/api/openbox/content-filter`
+- [ ] 511-api-0019 `/api/openbox/content-filter/preview`
+- [ ] 511-api-0020 `/api/openbox/content-filter/restore-defaults`
+- [ ] 511-api-0021 `/api/openbox/defaults/groups`
+- [ ] 511-api-0022 `/api/openbox/defaults/routing`
+- [ ] 511-api-0023 `/api/openbox/deploy/state`
+- [ ] 511-api-0024 `/api/openbox/diagnostics`
+- [ ] 511-api-0025 `/api/openbox/dns-filter`
+- [ ] 511-api-0026 `/api/openbox/dns-filter/apply`
+- [ ] 511-api-0027 `/api/openbox/dns-filter/summary`
+- [ ] 511-api-0028 `/api/openbox/dns/flush-cache`
+- [ ] 511-api-0029 `/api/openbox/dns/region-detect`
+- [ ] 511-api-0030 `/api/openbox/dns/upstream-test`
+- [ ] 511-api-0031 `/api/openbox/dns/wan`
+- [ ] 511-api-0032 `/api/openbox/factory-reset`
+- [ ] 511-api-0033 `/api/openbox/failover/status`
+- [ ] 511-api-0034 `/api/openbox/groups`
+- [ ] 511-api-0035 `/api/openbox/icons/custom`
+- [ ] 511-api-0036 `/api/openbox/icons/iconify/download`
+- [ ] 511-api-0037 `/api/openbox/icons/igoutu/download`
+- [ ] 511-api-0038 `/api/openbox/kernel/switch`
+- [ ] 511-api-0039 `/api/openbox/kernel/version`
+- [ ] 511-api-0040 `/api/openbox/latency-history`
+- [ ] 511-api-0041 `/api/openbox/latency-history/sync`
+- [ ] 511-api-0042 `/api/openbox/latency-history/version`
+- [ ] 511-api-0043 `/api/openbox/node-quality/scores`
+- [ ] 511-api-0044 `/api/openbox/node-quality?`
+- [ ] 511-api-0045 `/api/openbox/nodes/latency`
+- [ ] 511-api-0046 `/api/openbox/nodes/latency/queue`
+- [ ] 511-api-0047 `/api/openbox/penetration`
+- [ ] 511-api-0048 `/api/openbox/profile`
+- [ ] 511-api-0049 `/api/openbox/profile/defaults?region=cn`
+- [ ] 511-api-0050 `/api/openbox/profile/target-routing`
+- [ ] 511-api-0051 `/api/openbox/route-test`
+- [ ] 511-api-0052 `/api/openbox/rulesets/refresh`
+- [ ] 511-api-0053 `/api/openbox/service/status`
+- [ ] 511-api-0054 `/api/openbox/site-latency`
+- [ ] 511-api-0055 `/api/openbox/site-latency/history`
+- [ ] 511-api-0056 `/api/openbox/subscription-shares`
+- [ ] 511-api-0057 `/api/openbox/subscriptions`
+- [ ] 511-api-0058 `/api/openbox/subscriptions/login`
+- [ ] 511-api-0059 `/api/openbox/subscriptions/node-share`
+- [ ] 511-api-0060 `/api/openbox/subscriptions/order`
+- [ ] 511-api-0061 `/api/openbox/subscriptions/preview`
+- [ ] 511-api-0062 `/api/openbox/system/resources`
+- [ ] 511-api-0063 `/api/openbox/system/timezone`
+- [ ] 511-api-0064 `/api/openbox/terminal-test`
+- [ ] 511-api-0065 `/api/openbox/terminal-test/capability`
+- [ ] 511-api-0066 `/api/openbox/traffic/usage`
+- [ ] 511-api-0067 `/api/openbox/tutorial-videos`
+- [ ] 511-api-0068 `/api/openbox/tutorial-videos/refresh`
+- [ ] 511-api-0069 `/api/openbox/update/cancel`
+- [ ] 511-api-0070 `/api/openbox/update/check`
+- [ ] 511-api-0071 `/api/openbox/update/run`
+- [ ] 511-api-0072 `/api/openbox/update/status`
+- [ ] 511-api-0073 `/api/storage`
+
+## 511 脚本文件（已完成 0 / 60）
+
+- [ ] 511-script-0001 `debian/bin/openbox-ctl`（308 行）
+- [ ] 511-script-0002 `debian/bin/openbox-panel-ctl`（23 行）
+- [ ] 511-script-0003 `debian/bin/openbox-panel-run`（29 行）
+- [ ] 511-script-0004 `debian/shim/logread`（22 行）
+- [ ] 511-script-0005 `debian/systemd/openbox-panel.service`（18 行）
+- [ ] 511-script-0006 `debian/systemd/openbox.service`（28 行）
+- [ ] 511-script-0007 `docker/.env.example`（15 行）
+- [ ] 511-script-0008 `docker/Dockerfile`（13 行）
+- [ ] 511-script-0009 `docker/README.md`（189 行）
+- [ ] 511-script-0010 `docker/bin/entrypoint`（82 行）
+- [ ] 511-script-0011 `docker/bin/logread`（4 行）
+- [ ] 511-script-0012 `docker/bin/openbox-ctl`（72 行）
+- [ ] 511-script-0013 `docker/bin/openbox-log-rotate`（34 行）
+- [ ] 511-script-0014 `docker/bin/openbox-panel-ctl`（7 行）
+- [ ] 511-script-0015 `docker/bin/panel-env`（82 行）
+- [ ] 511-script-0016 `docker/bin/panel-port`（13 行）
+- [ ] 511-script-0017 `docker/compose.yaml`（38 行）
+- [ ] 511-script-0018 `docker/core-logrotate.conf`（9 行）
+- [ ] 511-script-0019 `docker/install.sh`（332 行）
+- [ ] 511-script-0020 `docker/third-party/logrotate/COPYING`（339 行）
+- [ ] 511-script-0021 `docker/third-party/logrotate/SOURCE.txt`（6 行）
+- [ ] 511-script-0022 `docker/third-party/logrotate/logrotate-3.22.0.tar.xz`（4711 行）
+- [ ] 511-script-0023 `openwrt/.gitkeep`（0 行）
+- [ ] 511-script-0024 `openwrt/bin/compat/libobmadvise-aarch64.so`（14 行）
+- [ ] 511-script-0025 `openwrt/bin/compat/libobmadvise-x86_64.so`（12 行）
+- [ ] 511-script-0026 `openwrt/bin/compat/node`（13 行）
+- [ ] 511-script-0027 `openwrt/bin/luci-compat.sh`（35 行）
+- [ ] 511-script-0028 `openwrt/bin/open-box`（556 行）
+- [ ] 511-script-0029 `openwrt/bin/openbox-kernel`（104 行）
+- [ ] 511-script-0030 `openwrt/initd/openbox`（750 行）
+- [ ] 511-script-0031 `openwrt/initd/openbox-panel`（90 行）
+- [ ] 511-script-0032 `openwrt/luci/htdocs/luci-static/resources/view/openbox/main.js`（1899 行）
+- [ ] 511-script-0033 `openwrt/luci/root/usr/lib/lua/luci/controller/openbox_compat.lua`（18 行）
+- [ ] 511-script-0034 `openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json`（8 行）
+- [ ] 511-script-0035 `openwrt/luci/root/usr/share/rpcd/acl.d/luci-app-openbox.json`（23 行）
+- [ ] 511-script-0036 `scripts/build-docker.sh`（54 行）
+- [ ] 511-script-0037 `scripts/build-release.sh`（16 行）
+- [ ] 511-script-0038 `scripts/bundle-geodata.py`（130 行）
+- [ ] 511-script-0039 `scripts/check-geodata.py`（26 行）
+- [ ] 511-script-0040 `scripts/deploy-dev.sh`（134 行）
+- [ ] 511-script-0041 `scripts/deploy-devboard.mjs`（47 行）
+- [ ] 511-script-0042 `scripts/dev-panel.sh`（31 行）
+- [ ] 511-script-0043 `scripts/dt-needed.py`（164 行）
+- [ ] 511-script-0044 `scripts/fetch-upstream-kernel.sh`（171 行）
+- [ ] 511-script-0045 `scripts/install.sh`（1843 行）
+- [ ] 511-script-0046 `scripts/native-arm64/core-build.json`（11 行）
+- [ ] 511-script-0047 `scripts/native-arm64/openbox-core`（89372 行）
+- [ ] 511-script-0048 `scripts/release-components.py`（74 行）
+- [ ] 511-script-0049 `scripts/repack-upstream.py`（307 行）
+- [ ] 511-script-0050 `scripts/singbox-tcp-dns-hotfix/README.md`（59 行）
+- [ ] 511-script-0051 `scripts/singbox-tcp-dns-hotfix/build.sh`（106 行）
+- [ ] 511-script-0052 `scripts/singbox-tcp-dns-hotfix/http-latency.patch`（61 行）
+- [ ] 511-script-0053 `scripts/singbox-tcp-dns-hotfix/http_latency_test.go`（108 行）
+- [ ] 511-script-0054 `scripts/singbox-tcp-dns-hotfix/manifest.py`（80 行）
+- [ ] 511-script-0055 `scripts/singbox-tcp-dns-hotfix/tcp-dns-short-connections.patch`（27 行）
+- [ ] 511-script-0056 `scripts/singbox-tcp-dns-hotfix/tcp_short_connection_test.go`（140 行）
+- [ ] 511-script-0057 `scripts/singbox-tcp-dns-hotfix/toolchain.sh`（58 行）
+- [ ] 511-script-0058 `scripts/singbox-tcp-dns-hotfix/versions.sh`（5 行）
+- [ ] 511-script-0059 `scripts/uninstall.sh`（438 行）
+- [ ] 511-script-0060 `scripts/update.sh`（3098 行）
+
+## 511 脚本步骤（已完成 0 / 755）
+
+- [ ] 511-step-0001 `debian/bin/openbox-ctl:33` function `openbox_entry_bypass`
+- [ ] 511-step-0002 `debian/bin/openbox-ctl:43` function `openbox_replace_nft`
+- [ ] 511-step-0003 `debian/bin/openbox-ctl:52` step `nft list table $NFT_TABLE >/dev/null 2>&1 && _ob_del="delete table $NFT_TABLE"`
+- [ ] 511-step-0004 `debian/bin/openbox-ctl:57` step `if nft -f - < "$_ob_tmp" 2>"$_ob_err"; then`
+- [ ] 511-step-0005 `debian/bin/openbox-ctl:58` step `rm -f "$_ob_tmp" "$_ob_err"`
+- [ ] 511-step-0006 `debian/bin/openbox-ctl:71` step `if nft -f - < "$_ob_tmp" 2>/dev/null; then`
+- [ ] 511-step-0007 `debian/bin/openbox-ctl:72` step `echo "$_ob_old_rmem" > /proc/sys/net/core/rmem_default 2>/dev/null`
+- [ ] 511-step-0008 `debian/bin/openbox-ctl:73` step `rm -f "$_ob_tmp" "$_ob_err"`
+- [ ] 511-step-0009 `debian/bin/openbox-ctl:78` step `cat "$_ob_err" >&2 2>/dev/null`
+- [ ] 511-step-0010 `debian/bin/openbox-ctl:79` step `rm -f "$_ob_err"`
+- [ ] 511-step-0011 `debian/bin/openbox-ctl:82` step `rm -f "$_ob_tmp"`
+- [ ] 511-step-0012 `debian/bin/openbox-ctl:119` step `nft -f - < "$_ob_head" || _ob_rc=1`
+- [ ] 511-step-0013 `debian/bin/openbox-ctl:123` step `printf '%s\n' "$_ob_line" > "$_ob_batch"`
+- [ ] 511-step-0014 `debian/bin/openbox-ctl:124` step `nft -f - < "$_ob_batch" || { _ob_rc=1; break; }`
+- [ ] 511-step-0015 `debian/bin/openbox-ctl:133` step `nft -f - < "$_ob_batch" || _ob_rc=1`
+- [ ] 511-step-0016 `debian/bin/openbox-ctl:136` step `rm -f "$_ob_tmp" "$_ob_head" "$_ob_tail" "$_ob_elems" "$_ob_batch"`
+- [ ] 511-step-0017 `debian/bin/openbox-ctl:142` function `openbox_clear_nft`
+- [ ] 511-step-0018 `debian/bin/openbox-ctl:145` step `printf '%s\n' "$_ob_guard" | openbox_replace_nft >/dev/null 2>&1 || {`
+- [ ] 511-step-0019 `debian/bin/openbox-ctl:146` step `nft delete table $NFT_TABLE >/dev/null 2>&1 && return 0`
+- [ ] 511-step-0020 `debian/bin/openbox-ctl:147` step `echo "openbox: failed to clear interception in nft table $NFT_TABLE" >&2`
+- [ ] 511-step-0021 `debian/bin/openbox-ctl:152` function `openbox_apply_nft`
+- [ ] 511-step-0022 `debian/bin/openbox-ctl:174` function `openbox_load_modules`
+- [ ] 511-step-0023 `debian/bin/openbox-ctl:182` function `openbox_clean_stale_nft`
+- [ ] 511-step-0024 `debian/bin/openbox-ctl:185` step `echo "openbox: removing stale nftables table left by a previous kernel run" >&2`
+- [ ] 511-step-0025 `debian/bin/openbox-ctl:186` step `nft delete table inet sing-box >/dev/null 2>&1`
+- [ ] 511-step-0026 `debian/bin/openbox-ctl:189` step `echo "openbox: removing stale nftables table left by a previous mihomo run" >&2`
+- [ ] 511-step-0027 `debian/bin/openbox-ctl:190` step `nft delete table inet mihomo >/dev/null 2>&1`
+- [ ] 511-step-0028 `debian/bin/openbox-ctl:196` function `openbox_apply_mark_rule`
+- [ ] 511-step-0029 `debian/bin/openbox-ctl:210` function `openbox_clear_mark_rule`
+- [ ] 511-step-0030 `debian/bin/openbox-ctl:212` step `while ip rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done`
+- [ ] 511-step-0031 `debian/bin/openbox-ctl:230` function `openbox_enable_forward`
+- [ ] 511-step-0032 `debian/bin/openbox-ctl:233` step `mkdir -p "$DATA"`
+- [ ] 511-step-0033 `debian/bin/openbox-ctl:234` step `printf 'ipv4=0\n' > "$FORWARD_STATE"`
+- [ ] 511-step-0034 `debian/bin/openbox-ctl:242` step `mkdir -p "$DATA"`
+- [ ] 511-step-0035 `debian/bin/openbox-ctl:243` step `printf 'ipv6=0\n' >> "$FORWARD_STATE"`
+- [ ] 511-step-0036 `debian/bin/openbox-ctl:250` function `openbox_restore_forward`
+- [ ] 511-step-0037 `debian/bin/openbox-ctl:254` step `rm -f "$FORWARD_STATE"`
+- [ ] 511-step-0038 `debian/bin/openbox-ctl:258` function `pre_start`
+- [ ] 511-step-0039 `debian/bin/openbox-ctl:278` function `post_stop`
+- [ ] 511-step-0040 `debian/bin/openbox-ctl:297` step `if systemctl -q is-active "$UNIT"; then`
+- [ ] 511-step-0041 `debian/bin/openbox-ctl:305` step `echo "Usage: $0 {start|stop|restart|reload|enable|disable|enabled|running|status}" >&2`
+- [ ] 511-step-0042 `debian/bin/openbox-panel-ctl:12` step `if systemctl -q is-active "$UNIT"; then`
+- [ ] 511-step-0043 `debian/bin/openbox-panel-ctl:20` step `echo "Usage: $0 {start|stop|restart|reload|enable|disable|enabled|running|status}" >&2`
+- [ ] 511-step-0044 `debian/bin/openbox-panel-run:9` step `echo "openbox-panel: binary not found at $PANEL_BIN" >&2`
+- [ ] 511-step-0045 `debian/bin/openbox-panel-run:12` step `mkdir -p "$DATA"`
+- [ ] 511-step-0046 `debian/bin/openbox-panel-run:16` step `chmod +x "$OPENBOX_ROOT/openwrt/bin/open-box" 2>/dev/null`
+- [ ] 511-step-0047 `debian/bin/openbox-panel-run:17` step `ln -sf "$OPENBOX_ROOT/openwrt/bin/open-box" /usr/local/bin/open-box 2>/dev/null`
+- [ ] 511-step-0048 `docker/Dockerfile:2` step `RUN apk add --no-cache ca-certificates curl iproute2 nftables tini tzdata procps logrotate`
+- [ ] 511-step-0049 `docker/Dockerfile:5` step `RUN chmod +x /opt/open-box/docker/bin/* /opt/open-box/debian/bin/* /opt/open-box/bin/openbox-panel \`
+- [ ] 511-step-0050 `docker/README.md:23` step `curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/docker/install.sh | sudo sh -s -- --ip 192.168.1.2`
+- [ ] 511-step-0051 `docker/README.md:29` step `curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/docker/install.sh | sudo sh -s -- --ip 192.168.1.2`
+- [ ] 511-step-0052 `docker/README.md:70` step `sudo mkdir -p /opt/open-box-docker/etc /opt/open-box-docker/data`
+- [ ] 511-step-0053 `docker/bin/entrypoint:9` step `mkdir -p "$ROOT/etc" "$ROOT/data"`
+- [ ] 511-step-0054 `docker/bin/entrypoint:10` step `printf '%s\n' "$PORT" > "$ROOT/data/panel-port"`
+- [ ] 511-step-0055 `docker/bin/entrypoint:11` step `rm -f /tmp/openbox-core.pid /tmp/openbox-supervisor.pid /tmp/openbox-panel.pid`
+- [ ] 511-step-0056 `docker/bin/entrypoint:28` step `echo 'nftables NAT unavailable; forwarding masquerade is disabled (see container checks)' >&2`
+- [ ] 511-step-0057 `docker/bin/entrypoint:32` step `chmod 600 /tmp/openbox-core.log`
+- [ ] 511-step-0058 `docker/bin/entrypoint:33` step `rm -f /tmp/openbox-core.log.1 /tmp/openbox-core.log.2 /tmp/openbox-logrotate.status`
+- [ ] 511-step-0059 `docker/bin/entrypoint:39` function `shutdown`
+- [ ] 511-step-0060 `docker/bin/entrypoint:47` step `rm -f /tmp/openbox-panel.pid`
+- [ ] 511-step-0061 `docker/bin/entrypoint:51` function `legacy_geodata_config`
+- [ ] 511-step-0062 `docker/bin/entrypoint:56` function `redeploy_kernel`
+- [ ] 511-step-0063 `docker/bin/entrypoint:58` step `echo "Kernel autostart rebuild failed: $redeploy_output" >&2`
+- [ ] 511-step-0064 `docker/bin/entrypoint:65` step `echo 'Migrating legacy geodata paths in router config before kernel start' >&2`
+- [ ] 511-step-0065 `docker/bin/entrypoint:68` step `echo 'Kernel autostart failed; attempting to rebuild configuration' >&2`
+- [ ] 511-step-0066 `docker/bin/entrypoint:75` step `printf '%s\n' "$panel_pid" > /tmp/openbox-panel.pid`
+- [ ] 511-step-0067 `docker/bin/entrypoint:77` step `rm -f /tmp/openbox-panel.pid`
+- [ ] 511-step-0068 `docker/bin/entrypoint:79` step `echo 'Panel exited; restarting in 2 seconds' >&2`
+- [ ] 511-step-0069 `docker/bin/logread:4` step `cat /tmp/openbox-core.log.2 /tmp/openbox-core.log.1 /tmp/openbox-core.log 2>/dev/null | tail -c 262144`
+- [ ] 511-step-0070 `docker/bin/openbox-ctl:10` function `alive`
+- [ ] 511-step-0071 `docker/bin/openbox-ctl:11` function `stop`
+- [ ] 511-step-0072 `docker/bin/openbox-ctl:19` step `rm -f "$SUP" "$PID"`
+- [ ] 511-step-0073 `docker/bin/openbox-ctl:21` function `start`
+- [ ] 511-step-0074 `docker/bin/openbox-ctl:25` step `printf '%s\n' "$!" > "$SUP"`
+- [ ] 511-step-0075 `docker/bin/openbox-ctl:32` step `echo 'Kernel failed to start; check container logs' >&2`
+- [ ] 511-step-0076 `docker/bin/openbox-ctl:50` step `rm -f "$PID" "$SUP"`
+- [ ] 511-step-0077 `docker/bin/openbox-ctl:58` step `printf '%s\n' "$child" > "$PID"`
+- [ ] 511-step-0078 `docker/bin/openbox-ctl:64` step `rm -f "$PID"`
+- [ ] 511-step-0079 `docker/bin/openbox-log-rotate:7` function `rotate`
+- [ ] 511-step-0080 `docker/bin/openbox-log-rotate:8` function `need_rotate`
+- [ ] 511-step-0081 `docker/bin/openbox-log-rotate:19` function `finish`
+- [ ] 511-step-0082 `docker/bin/panel-env:66` step `echo 'OPENBOX_PANEL_HEAP_MB must be an integer from 64 to 4096' >&2`
+- [ ] 511-step-0083 `docker/bin/panel-env:70` step `echo 'OPENBOX_PANEL_HEAP_MB plus 64 MiB of non-heap memory must fit the container memory limit' >&2`
+- [ ] 511-step-0084 `docker/bin/panel-env:78` step `echo 'OPENBOX_PANEL_RSS_LIMIT_MB must be at least 120 and at least heap + 64' >&2`
+- [ ] 511-step-0085 `docker/install.sh:4` function `die`
+- [ ] 511-step-0086 `docker/install.sh:5` function `help`
+- [ ] 511-step-0087 `docker/install.sh:8` step `sh install.sh [--ip 未占用的LAN地址]`
+- [ ] 511-step-0088 `docker/install.sh:9` step `sh install.sh --offline --image open-box:0.1.330 --ip 192.168.1.2`
+- [ ] 511-step-0089 `docker/install.sh:10` step `sh install.sh --offline --archive 镜像.tar.gz --ip 192.168.1.2`
+- [ ] 511-step-0090 `docker/install.sh:69` step `mkdir -p "$DIR"`
+- [ ] 511-step-0091 `docker/install.sh:72` function `saved`
+- [ ] 511-step-0092 `docker/install.sh:98` step `printf '请输入未占用且在 DHCP 地址池之外的容器 IPv4 地址：' > /dev/tty 2>/dev/null || die '请用 --ip 指定容器地址。'`
+- [ ] 511-step-0093 `docker/install.sh:108` function `cleanup`
+- [ ] 511-step-0094 `docker/install.sh:113` step `docker rm -f "$NAME" >/dev/null 2>&1 || true`
+- [ ] 511-step-0095 `docker/install.sh:118` step `printf '新容器未完成启动，已尝试恢复原容器；配置与数据卷保留。\n' >&2`
+- [ ] 511-step-0096 `docker/install.sh:126` step `mkdir "$DIR/.install.lock" 2>/dev/null || die '此目录已有安装任务；确认没有任务运行后再清理 .install.lock。'`
+- [ ] 511-step-0097 `docker/install.sh:136` function `download_sources`
+- [ ] 511-step-0098 `docker/install.sh:157` function `prefix_url`
+- [ ] 511-step-0099 `docker/install.sh:164` function `adopt_source`
+- [ ] 511-step-0100 `docker/install.sh:169` function `check_curl_ca`
+- [ ] 511-step-0101 `docker/install.sh:173` function `fetch_text`
+- [ ] 511-step-0102 `docker/install.sh:180` function `head_release_tag`
+- [ ] 511-step-0103 `docker/install.sh:187` function `docker_release_available`
+- [ ] 511-step-0104 `docker/install.sh:195` function `resolve_docker_release_tag`
+- [ ] 511-step-0105 `docker/install.sh:223` function `valid_sha_file`
+- [ ] 511-step-0106 `docker/install.sh:226` function `fetch_sha_across_sources`
+- [ ] 511-step-0107 `docker/install.sh:230` step `rm -f "$_fsa_out"`
+- [ ] 511-step-0108 `docker/install.sh:232` step `curl -fsSL --connect-timeout 5 --max-time 10 "$_fsa_full" -o "$_fsa_out" 2>/dev/null || _fsa_rc=$?`
+- [ ] 511-step-0109 `docker/install.sh:237` step `rm -f "$_fsa_out"`
+- [ ] 511-step-0110 `docker/install.sh:241` function `fetch_archive_verified`
+- [ ] 511-step-0111 `docker/install.sh:245` step `rm -f "$_fav_out"`
+- [ ] 511-step-0112 `docker/install.sh:247` step `curl -fL --connect-timeout 10 --speed-limit 30720 --speed-time 20 "$_fav_full" -o "$_fav_out" 2>/dev/null || _fav_rc=$?`
+- [ ] 511-step-0113 `docker/install.sh:256` step `rm -f "$_fav_out"`
+- [ ] 511-step-0114 `docker/install.sh:303` step `mkdir -p "$DIR/etc" "$DIR/data"`
+- [ ] 511-step-0115 `docker/install.sh:328` step `printf '%s\n' "NAME=$NAME" "NETWORK=$NETWORK" "DRIVER=$DRIVER" "INTERFACE=$INTERFACE" "SUBNET=$SUBNET" "GATEWAY=$GATEWAY" "LAN_IP=$LAN_IP" "PANEL_PORT=$PANEL_PO`
+- [ ] 511-step-0116 `docker/install.sh:329` step `mv "$CONFIG.tmp" "$CONFIG"`
+- [ ] 511-step-0117 `docker/third-party/logrotate/COPYING:24` step `this service if you wish), that you receive source code or can get it`
+- [ ] 511-step-0118 `openwrt/bin/luci-compat.sh:4` function `openbox_install_luci_compat`
+- [ ] 511-step-0119 `openwrt/bin/luci-compat.sh:15` step `mkdir -p "${_ob_lc_dst%/*}" && cp "$_ob_lc_src" "$_ob_lc_dst" && chmod 644 "$_ob_lc_dst" || return 1`
+- [ ] 511-step-0120 `openwrt/bin/luci-compat.sh:20` step `rm -f "$_ob_lc_menu" || return 1`
+- [ ] 511-step-0121 `openwrt/bin/luci-compat.sh:25` step `rm -f "$_ob_lc_dst" || return 1`
+- [ ] 511-step-0122 `openwrt/bin/luci-compat.sh:30` step `mkdir -p "${_ob_lc_menu%/*}" && cp "$_ob_lc_src" "$_ob_lc_menu" && chmod 644 "$_ob_lc_menu" || return 1`
+- [ ] 511-step-0123 `openwrt/bin/open-box:42` function `openbox_port_problem`
+- [ ] 511-step-0124 `openwrt/bin/open-box:71` function `openbox_current_port`
+- [ ] 511-step-0125 `openwrt/bin/open-box:78` function `meta_field`
+- [ ] 511-step-0126 `openwrt/bin/open-box:85` function `svc_script`
+- [ ] 511-step-0127 `openwrt/bin/open-box:96` function `lan_ip`
+- [ ] 511-step-0128 `openwrt/bin/open-box:103` step `printf '%s\n' "${_ip:-<本机地址>}"`
+- [ ] 511-step-0129 `openwrt/bin/open-box:107` function `run_node`
+- [ ] 511-step-0130 `openwrt/bin/open-box:120` function `read_password`
+- [ ] 511-step-0131 `openwrt/bin/open-box:128` function `_ob_proxy_ready`
+- [ ] 511-step-0132 `openwrt/bin/open-box:132` function `_ob_is_direct_url`
+- [ ] 511-step-0133 `openwrt/bin/open-box:139` function `_ob_fetch_once`
+- [ ] 511-step-0134 `openwrt/bin/open-box:153` function `fetch`
+- [ ] 511-step-0135 `openwrt/bin/open-box:167` function `_ob_head_tag_once`
+- [ ] 511-step-0136 `openwrt/bin/open-box:182` function `_ob_head_tag`
+- [ ] 511-step-0137 `openwrt/bin/open-box:196` function `_ob_router_release_ok`
+- [ ] 511-step-0138 `openwrt/bin/open-box:207` function `latest_version`
+- [ ] 511-step-0139 `openwrt/bin/open-box:262` function `version_less_than`
+- [ ] 511-step-0140 `openwrt/bin/open-box:266` function `cmd_password`
+- [ ] 511-step-0141 `openwrt/bin/open-box:272` function `cmd_check`
+- [ ] 511-step-0142 `openwrt/bin/open-box:282` function `cmd_update`
+- [ ] 511-step-0143 `openwrt/bin/open-box:291` function `panel_running`
+- [ ] 511-step-0144 `openwrt/bin/open-box:305` function `cmd_port`
+- [ ] 511-step-0145 `openwrt/bin/open-box:327` step `mkdir -p "$(dirname "$OPENBOX_PORT_FILE")" 2>/dev/null`
+- [ ] 511-step-0146 `openwrt/bin/open-box:329` step `printf '%s\n' "$_new" > "$_tmp" || { echo "写不了端口文件:$OPENBOX_PORT_FILE" >&2; return 1; }`
+- [ ] 511-step-0147 `openwrt/bin/open-box:330` step `mv -f "$_tmp" "$OPENBOX_PORT_FILE" || { echo "写不了端口文件:$OPENBOX_PORT_FILE" >&2; return 1; }`
+- [ ] 511-step-0148 `openwrt/bin/open-box:334` step `uci -q set firewall.openbox_panel.dest_port="$_new"`
+- [ ] 511-step-0149 `openwrt/bin/open-box:336` step `uci -q commit firewall`
+- [ ] 511-step-0150 `openwrt/bin/open-box:360` function `run_deploy`
+- [ ] 511-step-0151 `openwrt/bin/open-box:383` function `valid_deploy_target`
+- [ ] 511-step-0152 `openwrt/bin/open-box:391` function `json_field`
+- [ ] 511-step-0153 `openwrt/bin/open-box:395` function `cmd_start`
+- [ ] 511-step-0154 `openwrt/bin/open-box:425` function `cmd_start_detach`
+- [ ] 511-step-0155 `openwrt/bin/open-box:426` step `echo running > "$DEPLOY_STATUS${1:+.$1}" || return 1`
+- [ ] 511-step-0156 `openwrt/bin/open-box:443` function `cmd_restart`
+- [ ] 511-step-0157 `openwrt/bin/open-box:467` function `cmd_uninstall`
+- [ ] 511-step-0158 `openwrt/bin/open-box:473` function `menu_password`
+- [ ] 511-step-0159 `openwrt/bin/open-box:482` function `menu_check`
+- [ ] 511-step-0160 `openwrt/bin/open-box:503` function `menu_restart`
+- [ ] 511-step-0161 `openwrt/bin/open-box:511` function `menu_uninstall`
+- [ ] 511-step-0162 `openwrt/bin/open-box:526` function `menu`
+- [ ] 511-step-0163 `openwrt/bin/openbox-kernel:3` function `openbox_kernel_paths`
+- [ ] 511-step-0164 `openwrt/bin/openbox-kernel:20` step `echo 'openbox: invalid router kernel selection' >&2`
+- [ ] 511-step-0165 `openwrt/bin/openbox-kernel:26` function `openbox_kernel_ready`
+- [ ] 511-step-0166 `openwrt/bin/openbox-kernel:32` function `openbox_kernel_mem_env`
+- [ ] 511-step-0167 `openwrt/bin/openbox-kernel:85` function `openbox_kernel_exec`
+- [ ] 511-step-0168 `openwrt/initd/openbox:54` function `openbox_restore_firewall`
+- [ ] 511-step-0169 `openwrt/initd/openbox:61` step `uci -q commit firewall || return 1`
+- [ ] 511-step-0170 `openwrt/initd/openbox:67` function `openbox_dnsmasq_mode`
+- [ ] 511-step-0171 `openwrt/initd/openbox:81` function `openbox_dnsmasq_confdir`
+- [ ] 511-step-0172 `openwrt/initd/openbox:91` function `openbox_instance_pid`
+- [ ] 511-step-0173 `openwrt/initd/openbox:92` step `ubus call service list '{"name":"openbox"}' 2>/dev/null | sed -n 's/.*"pid": *\([0-9][0-9]*\).*/\1/p' | head -n 1`
+- [ ] 511-step-0174 `openwrt/initd/openbox:101` function `openbox_watch_start`
+- [ ] 511-step-0175 `openwrt/initd/openbox:136` function `openbox_dnsmasq_logging_conflict`
+- [ ] 511-step-0176 `openwrt/initd/openbox:146` function `openbox_strip_query_log`
+- [ ] 511-step-0177 `openwrt/initd/openbox:153` function `openbox_dnsmasq_restart`
+- [ ] 511-step-0178 `openwrt/initd/openbox:165` step `echo "dnsmasq 加上查询日志后起不来,开机重放时已自动去掉 $(date)" > "$DNSMASQ_QUERY_LOG_FAILED"`
+- [ ] 511-step-0179 `openwrt/initd/openbox:166` step `rm -f "$DNSMASQ_QUERY_LOG"`
+- [ ] 511-step-0180 `openwrt/initd/openbox:181` function `openbox_apply_takeover`
+- [ ] 511-step-0181 `openwrt/initd/openbox:210` step `mkdir -p "$_ob_confdir"`
+- [ ] 511-step-0182 `openwrt/initd/openbox:211` step `cp "$DNSMASQ_FORWARD_SRC" "$_ob_installed"`
+- [ ] 511-step-0183 `openwrt/initd/openbox:215` step `rm -f "$_ob_installed"`
+- [ ] 511-step-0184 `openwrt/initd/openbox:227` step `mkdir -p "${DNSMASQ_QUERY_LOG%/*}"`
+- [ ] 511-step-0185 `openwrt/initd/openbox:228` step `ln -sf /dev/null "$DNSMASQ_QUERY_LOG"`
+- [ ] 511-step-0186 `openwrt/initd/openbox:236` step `uci -q set dhcp.@dnsmasq[0].noresolv=1`
+- [ ] 511-step-0187 `openwrt/initd/openbox:238` step `uci -q delete dhcp.@dnsmasq[0].noresolv`
+- [ ] 511-step-0188 `openwrt/initd/openbox:240` step `uci -q commit dhcp`
+- [ ] 511-step-0189 `openwrt/initd/openbox:258` step `mkdir -p "$DATA"`
+- [ ] 511-step-0190 `openwrt/initd/openbox:259` step `uci -q show dhcp.@dnsmasq[0] > "$DNSMASQ_BACKUP"`
+- [ ] 511-step-0191 `openwrt/initd/openbox:261` step `uci -q delete dhcp.@dnsmasq[0].server`
+- [ ] 511-step-0192 `openwrt/initd/openbox:263` step `uci -q add_list dhcp.@dnsmasq[0].server="$_ob_server"`
+- [ ] 511-step-0193 `openwrt/initd/openbox:265` step `uci -q set dhcp.@dnsmasq[0].noresolv=1`
+- [ ] 511-step-0194 `openwrt/initd/openbox:266` step `uci -q commit dhcp`
+- [ ] 511-step-0195 `openwrt/initd/openbox:268` step `echo "openbox: dnsmasq upstream re-pointed to sing-box ($_ob_want )" >&2`
+- [ ] 511-step-0196 `openwrt/initd/openbox:274` function `openbox_entry_bypass`
+- [ ] 511-step-0197 `openwrt/initd/openbox:312` function `openbox_apply_mark_rule`
+- [ ] 511-step-0198 `openwrt/initd/openbox:326` function `openbox_clear_mark_rule`
+- [ ] 511-step-0199 `openwrt/initd/openbox:328` step `while ip rule del pref $OPENBOX_MARK_RULE_PREF >/dev/null 2>&1; do :; done`
+- [ ] 511-step-0200 `openwrt/initd/openbox:349` function `openbox_replace_nft`
+- [ ] 511-step-0201 `openwrt/initd/openbox:358` step `nft list table $NFT_TABLE >/dev/null 2>&1 && _ob_del="delete table $NFT_TABLE"`
+- [ ] 511-step-0202 `openwrt/initd/openbox:363` step `if nft -f - < "$_ob_tmp" 2>"$_ob_err"; then`
+- [ ] 511-step-0203 `openwrt/initd/openbox:364` step `rm -f "$_ob_tmp" "$_ob_err"`
+- [ ] 511-step-0204 `openwrt/initd/openbox:377` step `if nft -f - < "$_ob_tmp" 2>/dev/null; then`
+- [ ] 511-step-0205 `openwrt/initd/openbox:378` step `echo "$_ob_old_rmem" > /proc/sys/net/core/rmem_default 2>/dev/null`
+- [ ] 511-step-0206 `openwrt/initd/openbox:379` step `rm -f "$_ob_tmp" "$_ob_err"`
+- [ ] 511-step-0207 `openwrt/initd/openbox:384` step `cat "$_ob_err" >&2 2>/dev/null`
+- [ ] 511-step-0208 `openwrt/initd/openbox:385` step `rm -f "$_ob_err"`
+- [ ] 511-step-0209 `openwrt/initd/openbox:388` step `rm -f "$_ob_tmp"`
+- [ ] 511-step-0210 `openwrt/initd/openbox:425` step `nft -f - < "$_ob_head" || _ob_rc=1`
+- [ ] 511-step-0211 `openwrt/initd/openbox:429` step `printf '%s\n' "$_ob_line" > "$_ob_batch"`
+- [ ] 511-step-0212 `openwrt/initd/openbox:430` step `nft -f - < "$_ob_batch" || { _ob_rc=1; break; }`
+- [ ] 511-step-0213 `openwrt/initd/openbox:439` step `nft -f - < "$_ob_batch" || _ob_rc=1`
+- [ ] 511-step-0214 `openwrt/initd/openbox:442` step `rm -f "$_ob_tmp" "$_ob_head" "$_ob_tail" "$_ob_elems" "$_ob_batch"`
+- [ ] 511-step-0215 `openwrt/initd/openbox:448` function `openbox_clear_nft`
+- [ ] 511-step-0216 `openwrt/initd/openbox:451` step `printf '%s\n' "$_ob_guard" | openbox_replace_nft >/dev/null 2>&1 || {`
+- [ ] 511-step-0217 `openwrt/initd/openbox:452` step `nft delete table $NFT_TABLE >/dev/null 2>&1 && return 0`
+- [ ] 511-step-0218 `openwrt/initd/openbox:453` step `echo "openbox: failed to clear interception in nft table $NFT_TABLE" >&2`
+- [ ] 511-step-0219 `openwrt/initd/openbox:458` function `openbox_apply_nft`
+- [ ] 511-step-0220 `openwrt/initd/openbox:492` function `openbox_load_modules`
+- [ ] 511-step-0221 `openwrt/initd/openbox:506` function `openbox_clean_stale_nft`
+- [ ] 511-step-0222 `openwrt/initd/openbox:509` step `echo "openbox: removing stale nftables table left by a previous kernel run" >&2`
+- [ ] 511-step-0223 `openwrt/initd/openbox:510` step `nft delete table inet sing-box >/dev/null 2>&1`
+- [ ] 511-step-0224 `openwrt/initd/openbox:513` step `echo "openbox: removing stale nftables table left by a previous mihomo run" >&2`
+- [ ] 511-step-0225 `openwrt/initd/openbox:514` step `nft delete table inet mihomo >/dev/null 2>&1`
+- [ ] 511-step-0226 `openwrt/initd/openbox:524` function `openbox_conflict_running`
+- [ ] 511-step-0227 `openwrt/initd/openbox:531` function `openbox_conflicts`
+- [ ] 511-step-0228 `openwrt/initd/openbox:544` function `openbox_refuse_if_conflict`
+- [ ] 511-step-0229 `openwrt/initd/openbox:551` step `echo "openbox: $_ob_msg" >&2`
+- [ ] 511-step-0230 `openwrt/initd/openbox:557` function `start_service`
+- [ ] 511-step-0231 `openwrt/initd/openbox:627` function `openbox_cleanup`
+- [ ] 511-step-0232 `openwrt/initd/openbox:630` step `uci -q show firewall | sed -n 's/^\(firewall\.openbox_srv_[A-Za-z0-9_]*\)=rule$/\1/p' |`
+- [ ] 511-step-0233 `openwrt/initd/openbox:638` step `rm -f "$_ob_installed"`
+- [ ] 511-step-0234 `openwrt/initd/openbox:652` step `uci -q delete dhcp.@dnsmasq[0].server`
+- [ ] 511-step-0235 `openwrt/initd/openbox:653` step `uci -q delete dhcp.@dnsmasq[0].noresolv`
+- [ ] 511-step-0236 `openwrt/initd/openbox:678` step `if uci -q commit dhcp; then`
+- [ ] 511-step-0237 `openwrt/initd/openbox:680` step `rm -f "$DNSMASQ_BACKUP"`
+- [ ] 511-step-0238 `openwrt/initd/openbox:682` step `uci -q revert dhcp`
+- [ ] 511-step-0239 `openwrt/initd/openbox:683` step `echo "openbox: uci commit dhcp failed; keeping $DNSMASQ_BACKUP for retry" >&2`
+- [ ] 511-step-0240 `openwrt/initd/openbox:686` step `rm -f "$DNSMASQ_BACKUP"`
+- [ ] 511-step-0241 `openwrt/initd/openbox:693` step `rm -f "$DNSMASQ_QUERY_LOG"`
+- [ ] 511-step-0242 `openwrt/initd/openbox:695` step `uci -q delete firewall.openbox_tun_forward`
+- [ ] 511-step-0243 `openwrt/initd/openbox:696` step `uci -q delete firewall.openbox_tun_docker_forward`
+- [ ] 511-step-0244 `openwrt/initd/openbox:697` step `uci -q delete firewall.openbox_tun_input`
+- [ ] 511-step-0245 `openwrt/initd/openbox:698` step `uci -q delete firewall.openbox_v6block`
+- [ ] 511-step-0246 `openwrt/initd/openbox:700` step `uci -q commit firewall`
+- [ ] 511-step-0247 `openwrt/initd/openbox:716` function `stop_service`
+- [ ] 511-step-0248 `openwrt/initd/openbox:725` function `openbox_wait_kernel_gone`
+- [ ] 511-step-0249 `openwrt/initd/openbox:743` function `restart`
+- [ ] 511-step-0250 `openwrt/initd/openbox-panel:14` function `start_service`
+- [ ] 511-step-0251 `openwrt/initd/openbox-panel:16` step `echo "openbox-panel: binary not found at $PANEL_BIN" >&2`
+- [ ] 511-step-0252 `openwrt/initd/openbox-panel:20` step `mkdir -p "$DATA"`
+- [ ] 511-step-0253 `openwrt/initd/openbox-panel:24` step `chmod +x "$OPENBOX_ROOT/openwrt/bin/open-box" 2>/dev/null`
+- [ ] 511-step-0254 `openwrt/initd/openbox-panel:25` step `ln -sf "$OPENBOX_ROOT/openwrt/bin/open-box" /usr/bin/open-box 2>/dev/null`
+- [ ] 511-step-0255 `openwrt/initd/openbox-panel:33` step `mkdir -p /www/luci-static/resources/view/openbox 2>/dev/null`
+- [ ] 511-step-0256 `openwrt/initd/openbox-panel:34` step `cp "$_luci_view_src" "$_luci_view_dst" 2>/dev/null && chmod 644 "$_luci_view_dst" 2>/dev/null`
+- [ ] 511-step-0257 `openwrt/initd/openbox-panel:36` step `rm -f /www/luci-static/resources/view/openbox/status.js 2>/dev/null`
+- [ ] 511-step-0258 `openwrt/initd/openbox-panel:43` step `echo "openbox-panel: failed to install Lua LuCI compatibility entry" >&2`
+- [ ] 511-step-0259 `openwrt/initd/openbox-panel:80` function `stop_service`
+- [ ] 511-step-0260 `openwrt/initd/openbox-panel:82` step `ln -sf /dev/null "$DNSMASQ_QUERY_LOG.sink" && mv -f "$DNSMASQ_QUERY_LOG.sink" "$DNSMASQ_QUERY_LOG" || return 0`
+- [ ] 511-step-0261 `scripts/build-docker.sh:18` step `mkdir "$STAGE/root"`
+- [ ] 511-step-0262 `scripts/build-docker.sh:19` step `tar -xzf "$DIR/$ASSET" -C "$STAGE/root"`
+- [ ] 511-step-0263 `scripts/build-docker.sh:41` step `cp -R "$ROOT/docker" "$STAGE/docker"`
+- [ ] 511-step-0264 `scripts/build-docker.sh:42` step `cp "$ROOT/docker/Dockerfile" "$STAGE/Dockerfile"`
+- [ ] 511-step-0265 `scripts/deploy-dev.sh:24` function `info`
+- [ ] 511-step-0266 `scripts/deploy-dev.sh:25` function `die`
+- [ ] 511-step-0267 `scripts/deploy-dev.sh:40` step `printf '%s\n' "$1" > "$_TMPCMD"`
+- [ ] 511-step-0268 `scripts/deploy-dev.sh:42` step `set timeout 900`
+- [ ] 511-step-0269 `scripts/deploy-dev.sh:62` function `remote`
+- [ ] 511-step-0270 `scripts/deploy-dev.sh:63` step `printf '%s\n' "$1" > "$_TMPREMOTE"`
+- [ ] 511-step-0271 `scripts/deploy-dev.sh:67` function `push`
+- [ ] 511-step-0272 `scripts/deploy-dev.sh:84` step `mkdir -p "$ROOT/panel/server/resources/geodata"`
+- [ ] 511-step-0273 `scripts/dev-panel.sh:21` step `echo $! >"$pid_file"`
+- [ ] 511-step-0274 `scripts/dev-panel.sh:24` step `if curl -sf "http://127.0.0.1:$port/api/health" >/dev/null; then`
+- [ ] 511-step-0275 `scripts/dev-panel.sh:30` step `echo "FAIL: panel 未通过健康检查,日志见 .dev-panel.log" >&2`
+- [ ] 511-step-0276 `scripts/fetch-upstream-kernel.sh:29` function `die`
+- [ ] 511-step-0277 `scripts/fetch-upstream-kernel.sh:30` function `log`
+- [ ] 511-step-0278 `scripts/fetch-upstream-kernel.sh:38` step `mkdir -p "$2"`
+- [ ] 511-step-0279 `scripts/fetch-upstream-kernel.sh:45` function `fetch`
+- [ ] 511-step-0280 `scripts/fetch-upstream-kernel.sh:95` function `sha_of`
+- [ ] 511-step-0281 `scripts/fetch-upstream-kernel.sh:97` function `fetch_verified`
+- [ ] 511-step-0282 `scripts/fetch-upstream-kernel.sh:107` step `tar -tzf "$TMP/kernel.tar.gz" | while IFS= read -r entry; do`
+- [ ] 511-step-0283 `scripts/fetch-upstream-kernel.sh:114` step `mkdir -p "$TMP/k"`
+- [ ] 511-step-0284 `scripts/fetch-upstream-kernel.sh:115` step `tar -xzf "$TMP/kernel.tar.gz" -C "$TMP/k"`
+- [ ] 511-step-0285 `scripts/fetch-upstream-kernel.sh:130` step `rm -rf "$BUNDLE"`
+- [ ] 511-step-0286 `scripts/fetch-upstream-kernel.sh:131` step `mkdir -p "$BUNDLE"`
+- [ ] 511-step-0287 `scripts/fetch-upstream-kernel.sh:132` step `cp "$TMP/k/bin/sing-box" "$BUNDLE/sing-box"`
+- [ ] 511-step-0288 `scripts/fetch-upstream-kernel.sh:133` step `chmod +x "$BUNDLE/sing-box"`
+- [ ] 511-step-0289 `scripts/fetch-upstream-kernel.sh:134` step `cp "$TMP/k/bin/sing-box.LICENSE" "$BUNDLE/LICENSE"`
+- [ ] 511-step-0290 `scripts/fetch-upstream-kernel.sh:135` step `cp "$TMP/k/bin/sing-box.BUILD-INFO.json" "$BUNDLE/BUILD-INFO.json"`
+- [ ] 511-step-0291 `scripts/fetch-upstream-kernel.sh:145` step `rm -f "$OUT/$SRC" "$OUT/$SRC.sha256"`
+- [ ] 511-step-0292 `scripts/fetch-upstream-kernel.sh:152` step `mkdir -p "$TMP/app" "$OUT/compat"`
+- [ ] 511-step-0293 `scripts/fetch-upstream-kernel.sh:153` step `if tar -xzf "$TMP/app.tar.gz" -C "$TMP/app" openwrt/bin/compat 2>/dev/null; then`
+- [ ] 511-step-0294 `scripts/fetch-upstream-kernel.sh:154` step `cp "$TMP/app/openwrt/bin/compat/"libobmadvise-*.so "$OUT/compat/" 2>/dev/null \`
+- [ ] 511-step-0295 `scripts/install.sh:55` function `info`
+- [ ] 511-step-0296 `scripts/install.sh:56` function `warn`
+- [ ] 511-step-0297 `scripts/install.sh:69` function `openbox_env_report`
+- [ ] 511-step-0298 `scripts/install.sh:75` step `echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"`
+- [ ] 511-step-0299 `scripts/install.sh:76` step `echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd`
+- [ ] 511-step-0300 `scripts/install.sh:77` step `echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"`
+- [ ] 511-step-0301 `scripts/install.sh:79` step `echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在`
+- [ ] 511-step-0302 `scripts/install.sh:80` step `echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"`
+- [ ] 511-step-0303 `scripts/install.sh:81` step `echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"`
+- [ ] 511-step-0304 `scripts/install.sh:86` step `rm -rf "$_er_probe" 2>/dev/null`
+- [ ] 511-step-0305 `scripts/install.sh:94` step `echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"`
+- [ ] 511-step-0306 `scripts/install.sh:99` step `for _er_t in tar gzip; do`
+- [ ] 511-step-0307 `scripts/install.sh:103` step `for _er_t in mktemp ss netstat uci nft; do`
+- [ ] 511-step-0308 `scripts/install.sh:123` function `openbox_pick_tmp_parent`
+- [ ] 511-step-0309 `scripts/install.sh:128` step `mkdir -p "$_optp" 2>/dev/null || continue`
+- [ ] 511-step-0310 `scripts/install.sh:130` step `rm -rf "$_optp_probe" 2>/dev/null`
+- [ ] 511-step-0311 `scripts/install.sh:141` function `ensure_tmp_parent`
+- [ ] 511-step-0312 `scripts/install.sh:150` function `drain_stdin`
+- [ ] 511-step-0313 `scripts/install.sh:156` step `timeout 3 cat >/dev/null 2>&1`
+- [ ] 511-step-0314 `scripts/install.sh:169` function `cleanup_partial_install`
+- [ ] 511-step-0315 `scripts/install.sh:172` step `echo "[open-box] 安装没有完成,清理这次铺下的文件(保留 $INSTALL_ROOT/data)..." >&2`
+- [ ] 511-step-0316 `scripts/install.sh:174` step `rm -f /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service`
+- [ ] 511-step-0317 `scripts/install.sh:175` step `systemctl daemon-reload >/dev/null 2>&1 || true`
+- [ ] 511-step-0318 `scripts/install.sh:177` step `rm -f /etc/init.d/openbox /etc/init.d/openbox-panel`
+- [ ] 511-step-0319 `scripts/install.sh:178` step `rm -rf /www/luci-static/resources/view/openbox /tmp/luci-*cache* 2>/dev/null || true`
+- [ ] 511-step-0320 `scripts/install.sh:179` step `rm -f /usr/share/luci/menu.d/luci-app-openbox.json /usr/share/rpcd/acl.d/luci-app-openbox.json /usr/lib/lua/luci/controller/openbox_compat.lua`
+- [ ] 511-step-0321 `scripts/install.sh:182` step `rm -f "$CLI_LINK"`
+- [ ] 511-step-0322 `scripts/install.sh:189` step `echo "[open-box] 已清理,排除问题后重新运行安装脚本即可。" >&2`
+- [ ] 511-step-0323 `scripts/install.sh:192` function `die`
+- [ ] 511-step-0324 `scripts/install.sh:193` step `echo "[open-box] 错误:$*" >&2`
+- [ ] 511-step-0325 `scripts/install.sh:200` function `usage`
+- [ ] 511-step-0326 `scripts/install.sh:215` function `safe_rm_rf`
+- [ ] 511-step-0327 `scripts/install.sh:220` step `rm -rf -- "$target"`
+- [ ] 511-step-0328 `scripts/install.sh:226` function `extract_tgz`
+- [ ] 511-step-0329 `scripts/install.sh:227` step `tar -xzf "$1" -C "$2" && return 0`
+- [ ] 511-step-0330 `scripts/install.sh:231` step `busybox tar -xzf "$1" -C "$2" && return 0`
+- [ ] 511-step-0331 `scripts/install.sh:238` function `make_tmp_dir`
+- [ ] 511-step-0332 `scripts/install.sh:258` function `openbox_port_problem`
+- [ ] 511-step-0333 `scripts/install.sh:287` function `openbox_current_port`
+- [ ] 511-step-0334 `scripts/install.sh:343` function `check_root`
+- [ ] 511-step-0335 `scripts/install.sh:351` function `detect_platform`
+- [ ] 511-step-0336 `scripts/install.sh:367` function `map_arch`
+- [ ] 511-step-0337 `scripts/install.sh:378` function `free_space_kb`
+- [ ] 511-step-0338 `scripts/install.sh:387` function `check_storage`
+- [ ] 511-step-0339 `scripts/install.sh:397` function `check_memory`
+- [ ] 511-step-0340 `scripts/install.sh:408` function `check_existing_install`
+- [ ] 511-step-0341 `scripts/install.sh:433` step `curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/update.sh | sh`
+- [ ] 511-step-0342 `scripts/install.sh:435` step `curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/update.sh | sh`
+- [ ] 511-step-0343 `scripts/install.sh:442` function `check_conflicts`
+- [ ] 511-step-0344 `scripts/install.sh:457` function `openbox_musl_version`
+- [ ] 511-step-0345 `scripts/install.sh:464` function `openbox_musl_too_old`
+- [ ] 511-step-0346 `scripts/install.sh:476` function `openbox_old_firmware_message`
+- [ ] 511-step-0347 `scripts/install.sh:520` step `printf '请重新输入面板端口(直接回车用 %s): ' "$PANEL_PORT" > /dev/tty 2>/dev/null || break`
+- [ ] 511-step-0348 `scripts/install.sh:544` function `dep_ok`
+- [ ] 511-step-0349 `scripts/install.sh:558` function `dep_pkg`
+- [ ] 511-step-0350 `scripts/install.sh:567` function `dep_effect`
+- [ ] 511-step-0351 `scripts/install.sh:582` function `dep_feeds`
+- [ ] 511-step-0352 `scripts/install.sh:584` step `opkg) echo "/etc/opkg/distfeeds.conf" ;;`
+- [ ] 511-step-0353 `scripts/install.sh:585` step `apk) echo "/etc/apk/repositories.d/distfeeds.list" ;;`
+- [ ] 511-step-0354 `scripts/install.sh:590` function `ensure_dependencies`
+- [ ] 511-step-0355 `scripts/install.sh:671` function `detect_downloader`
+- [ ] 511-step-0356 `scripts/install.sh:684` function `openbox_is_direct_url`
+- [ ] 511-step-0357 `scripts/install.sh:691` function `openbox_file_size`
+- [ ] 511-step-0358 `scripts/install.sh:703` function `openbox_kill_pid`
+- [ ] 511-step-0359 `scripts/install.sh:715` function `openbox_sha256`
+- [ ] 511-step-0360 `scripts/install.sh:725` function `openbox_looks_like_html`
+- [ ] 511-step-0361 `scripts/install.sh:734` function `openbox_verify_download`
+- [ ] 511-step-0362 `scripts/install.sh:764` function `_fetch_stdout_with_proxy`
+- [ ] 511-step-0363 `scripts/install.sh:769` step `curl) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" curl -fsSL --n`
+- [ ] 511-step-0364 `scripts/install.sh:770` step `wget) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" wget -q -T 15 `
+- [ ] 511-step-0365 `scripts/install.sh:774` function `fetch_to_stdout`
+- [ ] 511-step-0366 `scripts/install.sh:792` function `_fetch_file_with_proxy`
+- [ ] 511-step-0367 `scripts/install.sh:798` step `curl) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" curl -fsSL --n`
+- [ ] 511-step-0368 `scripts/install.sh:799` step `wget) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" wget -q -T 20 `
+- [ ] 511-step-0369 `scripts/install.sh:804` function `fetch_to_file`
+- [ ] 511-step-0370 `scripts/install.sh:824` function `build_url`
+- [ ] 511-step-0371 `scripts/install.sh:843` function `openbox_download_sources`
+- [ ] 511-step-0372 `scripts/install.sh:885` function `openbox_unmirror_url`
+- [ ] 511-step-0373 `scripts/install.sh:907` function `openbox_init_adopted_source`
+- [ ] 511-step-0374 `scripts/install.sh:925` function `openbox_adopt_source`
+- [ ] 511-step-0375 `scripts/install.sh:932` function `openbox_source_label`
+- [ ] 511-step-0376 `scripts/install.sh:935` function `openbox_short_source_label`
+- [ ] 511-step-0377 `scripts/install.sh:955` function `_rr_is_direct`
+- [ ] 511-step-0378 `scripts/install.sh:961` function `_rr_ver_lt`
+- [ ] 511-step-0379 `scripts/install.sh:973` function `_rr_head_tag`
+- [ ] 511-step-0380 `scripts/install.sh:978` step `curl) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" curl -sI --nop`
+- [ ] 511-step-0381 `scripts/install.sh:979` step `wget) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" wget -q -O - -`
+- [ ] 511-step-0382 `scripts/install.sh:982` function `resolve_latest_tag_from`
+- [ ] 511-step-0383 `scripts/install.sh:997` function `_rr_get_text`
+- [ ] 511-step-0384 `scripts/install.sh:1003` step `curl) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" curl -fsSL --n`
+- [ ] 511-step-0385 `scripts/install.sh:1004` step `wget) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" wget -q -O - -`
+- [ ] 511-step-0386 `scripts/install.sh:1008` function `router_release_text`
+- [ ] 511-step-0387 `scripts/install.sh:1044` function `router_release_available`
+- [ ] 511-step-0388 `scripts/install.sh:1052` function `_rr_resolve_single`
+- [ ] 511-step-0389 `scripts/install.sh:1099` function `resolve_router_release_tag`
+- [ ] 511-step-0390 `scripts/install.sh:1158` function `resolve_latest_tag_now`
+- [ ] 511-step-0391 `scripts/install.sh:1185` function `set_asset_urls`
+- [ ] 511-step-0392 `scripts/install.sh:1198` function `valid_sha_file`
+- [ ] 511-step-0393 `scripts/install.sh:1205` function `valid_json_file`
+- [ ] 511-step-0394 `scripts/install.sh:1224` function `valid_trusted_file`
+- [ ] 511-step-0395 `scripts/install.sh:1236` function `_fetch_probe_with_proxy`
+- [ ] 511-step-0396 `scripts/install.sh:1242` step `curl) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" curl -fsSL --noprox`
+- [ ] 511-step-0397 `scripts/install.sh:1243` step `wget) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" wget -q -T 10 -O "$`
+- [ ] 511-step-0398 `scripts/install.sh:1247` function `fetch_to_file_probe`
+- [ ] 511-step-0399 `scripts/install.sh:1267` function `fetch_to_file_trusted`
+- [ ] 511-step-0400 `scripts/install.sh:1278` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0401 `scripts/install.sh:1283` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0402 `scripts/install.sh:1287` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0403 `scripts/install.sh:1292` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0404 `scripts/install.sh:1296` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0405 `scripts/install.sh:1300` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0406 `scripts/install.sh:1307` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0407 `scripts/install.sh:1321` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0408 `scripts/install.sh:1325` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0409 `scripts/install.sh:1332` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0410 `scripts/install.sh:1340` function `probe_mirror_prefix`
+- [ ] 511-step-0411 `scripts/install.sh:1343` step `rm -f "$probe_file"`
+- [ ] 511-step-0412 `scripts/install.sh:1364` step `rm -f "$probe_file"`
+- [ ] 511-step-0413 `scripts/install.sh:1370` step `rm -f "$probe_file"`
+- [ ] 511-step-0414 `scripts/install.sh:1382` function `_download_watched_once`
+- [ ] 511-step-0415 `scripts/install.sh:1387` step `rm -f "$_dw_out"`
+- [ ] 511-step-0416 `scripts/install.sh:1389` step `curl) env http_proxy="$_dw_px" https_proxy="$_dw_px" HTTP_PROXY="$_dw_px" HTTPS_PROXY="$_dw_px" all_proxy="" ALL_PROXY="" no_proxy="$_dw_np" curl -fsSL --noprox`
+- [ ] 511-step-0417 `scripts/install.sh:1390` step `wget) env http_proxy="$_dw_px" https_proxy="$_dw_px" HTTP_PROXY="$_dw_px" HTTPS_PROXY="$_dw_px" all_proxy="" ALL_PROXY="" no_proxy="$_dw_np" wget -q -T 20 -O "$`
+- [ ] 511-step-0418 `scripts/install.sh:1417` step `rm -f "$_dw_out"`
+- [ ] 511-step-0419 `scripts/install.sh:1429` step `rm -f "$_dw_out"`
+- [ ] 511-step-0420 `scripts/install.sh:1437` step `rm -f "$_dw_out"`
+- [ ] 511-step-0421 `scripts/install.sh:1446` function `download_asset`
+- [ ] 511-step-0422 `scripts/install.sh:1467` step `rm -f "$_da_out"`
+- [ ] 511-step-0423 `scripts/install.sh:1494` step `rm -f "$_da_out"`
+- [ ] 511-step-0424 `scripts/install.sh:1547` step `mkdir -p "$INSTALL_ROOT" || die "无法创建 $INSTALL_ROOT(权限不足?)。"`
+- [ ] 511-step-0425 `scripts/install.sh:1563` step `chown -R 0:0 "$INSTALL_ROOT" || warn "重置 $INSTALL_ROOT 属主为 root 失败,可能不影响使用。"`
+- [ ] 511-step-0426 `scripts/install.sh:1573` function `openbox_glibc_node`
+- [ ] 511-step-0427 `scripts/install.sh:1585` step `rm -rf "$_gn_tmp"`
+- [ ] 511-step-0428 `scripts/install.sh:1586` step `mkdir -p "$_gn_tmp" || { echo "无法创建 $_gn_tmp"; return 1; }`
+- [ ] 511-step-0429 `scripts/install.sh:1589` step `echo "  从 $_gn_base 下载 $_gn_name.tar.xz ..." >&2`
+- [ ] 511-step-0430 `scripts/install.sh:1590` step `rm -f "$_gn_tmp/SHASUMS256.txt" "$_gn_tmp/$_gn_name.tar.xz"`
+- [ ] 511-step-0431 `scripts/install.sh:1596` step `echo "  校验不符,换一个源" >&2`
+- [ ] 511-step-0432 `scripts/install.sh:1600` step `rm -rf "$_gn_tmp"`
+- [ ] 511-step-0433 `scripts/install.sh:1604` step `mkdir -p "$_gn_root/node/bin"`
+- [ ] 511-step-0434 `scripts/install.sh:1605` step `mv -f "$_gn_tmp/$_gn_name/bin/node" "$_gn_root/node/bin/node" || { rm -rf "$_gn_tmp"; echo "替换 node/bin/node 失败"; return 1; }`
+- [ ] 511-step-0435 `scripts/install.sh:1606` step `chmod +x "$_gn_root/node/bin/node"`
+- [ ] 511-step-0436 `scripts/install.sh:1607` step `rm -rf "$_gn_root/node/lib" "$_gn_tmp"`
+- [ ] 511-step-0437 `scripts/install.sh:1608` step `printf 'glibc %s\n' "$_gn_ver" > "$_gn_root/node/.flavor"`
+- [ ] 511-step-0438 `scripts/install.sh:1627` function `openbox_node_try`
+- [ ] 511-step-0439 `scripts/install.sh:1632` function `openbox_node_smoke`
+- [ ] 511-step-0440 `scripts/install.sh:1638` step `rm -f "$_ob_preload_file"`
+- [ ] 511-step-0441 `scripts/install.sh:1647` step `if mkdir -p "$INSTALL_ROOT/data" && printf '%s\n' "$INSTALL_ROOT/openwrt/bin/compat/$_ob_lib" > "$_ob_preload_file"; then`
+- [ ] 511-step-0442 `scripts/install.sh:1648` step `echo "[open-box] 这台设备的内核没有 madvise 系统调用,随包 Node 改用兼容库运行($INSTALL_ROOT/openwrt/bin/compat/$_ob_lib)。" >&2`
+- [ ] 511-step-0443 `scripts/install.sh:1671` function `openbox_panel_smoke`
+- [ ] 511-step-0444 `scripts/install.sh:1711` step `mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"`
+- [ ] 511-step-0445 `scripts/install.sh:1714` step `mkdir -p "$INSTALL_ROOT/data" || die "无法创建 $INSTALL_ROOT/data。"`
+- [ ] 511-step-0446 `scripts/install.sh:1715` step `printf '%s\n' "$PANEL_PORT" > "$INSTALL_ROOT/data/panel-port" || die "无法写入面板端口文件。"`
+- [ ] 511-step-0447 `scripts/install.sh:1721` step `chmod +x "$INSTALL_ROOT/debian/bin/"* "$INSTALL_ROOT/debian/shim/"* 2>/dev/null || true`
+- [ ] 511-step-0448 `scripts/install.sh:1722` step `cp "$INSTALL_ROOT/debian/systemd/openbox.service" /etc/systemd/system/openbox.service || die "无法安装 /etc/systemd/system/openbox.service。"`
+- [ ] 511-step-0449 `scripts/install.sh:1723` step `cp "$INSTALL_ROOT/debian/systemd/openbox-panel.service" /etc/systemd/system/openbox-panel.service || die "无法安装 /etc/systemd/system/openbox-panel.service。"`
+- [ ] 511-step-0450 `scripts/install.sh:1724` step `chmod 644 /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service 2>/dev/null || true`
+- [ ] 511-step-0451 `scripts/install.sh:1725` step `systemctl daemon-reload || warn "systemctl daemon-reload 失败,单元文件可能要等重启后才生效。"`
+- [ ] 511-step-0452 `scripts/install.sh:1727` step `cp "$INSTALL_ROOT/openwrt/initd/openbox" /etc/init.d/openbox || die "无法安装 /etc/init.d/openbox。"`
+- [ ] 511-step-0453 `scripts/install.sh:1728` step `cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" /etc/init.d/openbox-panel || die "无法安装 /etc/init.d/openbox-panel。"`
+- [ ] 511-step-0454 `scripts/install.sh:1729` step `chmod +x /etc/init.d/openbox /etc/init.d/openbox-panel`
+- [ ] 511-step-0455 `scripts/install.sh:1735` step `chmod +x "$INSTALL_ROOT/openwrt/bin/open-box" 2>/dev/null || true`
+- [ ] 511-step-0456 `scripts/install.sh:1736` step `ln -sf "$INSTALL_ROOT/openwrt/bin/open-box" "$CLI_LINK" || warn "无法创建 $CLI_LINK(不影响面板;需要时可直接运行 $INSTALL_ROOT/openwrt/bin/open-box)。"`
+- [ ] 511-step-0457 `scripts/install.sh:1741` step `mkdir -p /www/luci-static/resources/view/openbox || die "无法创建 LuCI 视图目录。"`
+- [ ] 511-step-0458 `scripts/install.sh:1746` step `cp "$INSTALL_ROOT/openwrt/luci/htdocs/luci-static/resources/view/openbox/"*.js \`
+- [ ] 511-step-0459 `scripts/install.sh:1748` step `chmod 644 /www/luci-static/resources/view/openbox/*.js 2>/dev/null || true`
+- [ ] 511-step-0460 `scripts/install.sh:1750` step `mkdir -p /usr/share/luci/menu.d || die "无法创建 LuCI 菜单目录。"`
+- [ ] 511-step-0461 `scripts/install.sh:1751` step `cp "$INSTALL_ROOT/openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json" \`
+- [ ] 511-step-0462 `scripts/install.sh:1753` step `chmod 644 /usr/share/luci/menu.d/luci-app-openbox.json 2>/dev/null || true`
+- [ ] 511-step-0463 `scripts/install.sh:1759` step `mkdir -p /usr/share/rpcd/acl.d || die "无法创建 rpcd ACL 目录。"`
+- [ ] 511-step-0464 `scripts/install.sh:1769` step `cp "$_ACL_SRC" "$_ACL_DST" || die "无法安装 rpcd ACL 文件。"`
+- [ ] 511-step-0465 `scripts/install.sh:1770` step `chmod 644 "$_ACL_DST" 2>/dev/null || true`
+- [ ] 511-step-0466 `scripts/install.sh:1777` step `rm -rf /tmp/luci-*cache* 2>/dev/null || true`
+- [ ] 511-step-0467 `scripts/singbox-tcp-dns-hotfix/build.sh:11` step `mkdir -p "$hotfix_output"`
+- [ ] 511-step-0468 `scripts/singbox-tcp-dns-hotfix/build.sh:35` step `cp "$OPENBOX_SINGBOX_SOURCE_ARCHIVE" "$hotfix_work/source.tar.gz"`
+- [ ] 511-step-0469 `scripts/singbox-tcp-dns-hotfix/build.sh:37` step `curl -fSL --connect-timeout 10 --max-time 120 \`
+- [ ] 511-step-0470 `scripts/singbox-tcp-dns-hotfix/build.sh:47` step `tar -xzf "$hotfix_work/source.tar.gz" -C "$hotfix_work"`
+- [ ] 511-step-0471 `scripts/singbox-tcp-dns-hotfix/build.sh:51` step `cp "$hotfix_dir/tcp_short_connection_test.go" dns/transport/openbox_tcp_test.go`
+- [ ] 511-step-0472 `scripts/singbox-tcp-dns-hotfix/build.sh:52` step `cp "$hotfix_dir/http_latency_test.go" common/urltest/openbox_http_test.go`
+- [ ] 511-step-0473 `scripts/singbox-tcp-dns-hotfix/build.sh:75` step `mkdir -p "$hotfix_bundle"`
+- [ ] 511-step-0474 `scripts/singbox-tcp-dns-hotfix/build.sh:89` step `mv "$hotfix_binary.tmp" "$hotfix_binary"`
+- [ ] 511-step-0475 `scripts/singbox-tcp-dns-hotfix/build.sh:90` step `cp LICENSE "$hotfix_bundle/LICENSE"`
+- [ ] 511-step-0476 `scripts/singbox-tcp-dns-hotfix/build.sh:96` step `cp -R "$PWD" "$hotfix_source_bundle"`
+- [ ] 511-step-0477 `scripts/singbox-tcp-dns-hotfix/build.sh:97` step `mkdir -p "$hotfix_source_bundle/open-box-patch"`
+- [ ] 511-step-0478 `scripts/singbox-tcp-dns-hotfix/build.sh:98` step `cp "$hotfix_dir"/*.sh "$hotfix_dir"/*.py "$hotfix_dir"/*.go "$hotfix_dir"/*.patch "$hotfix_dir/README.md" "$hotfix_source_bundle/open-box-patch/"`
+- [ ] 511-step-0479 `scripts/singbox-tcp-dns-hotfix/build.sh:99` step `cp "$hotfix_dir/../dt-needed.py" "$hotfix_source_bundle/open-box-patch/"`
+- [ ] 511-step-0480 `scripts/singbox-tcp-dns-hotfix/http-latency.patch:18` step `timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 16)`
+- [ ] 511-step-0481 `scripts/singbox-tcp-dns-hotfix/http-latency.patch:38` step `timeout, err := strconv.ParseInt(query.Get("timeout"), 10, 32)`
+- [ ] 511-step-0482 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:4` step `mkdir -p "$toolchain_cache"`
+- [ ] 511-step-0483 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:34` function `toolchain_fetch`
+- [ ] 511-step-0484 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:36` step `curl -fSL --retry 3 --connect-timeout 10 --max-time 300 "$1" -o "$2.part"`
+- [ ] 511-step-0485 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:37` step `mv "$2.part" "$2"`
+- [ ] 511-step-0486 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:50` step `mkdir -p "$toolchain_clang_dir"`
+- [ ] 511-step-0487 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:51` step `tar -xJf "$toolchain_clang_tar" -C "$toolchain_clang_dir"`
+- [ ] 511-step-0488 `scripts/singbox-tcp-dns-hotfix/toolchain.sh:54` step `tar -xJf "$toolchain_sysroot_tar" -C "$hotfix_work"`
+- [ ] 511-step-0489 `scripts/uninstall.sh:37` function `info`
+- [ ] 511-step-0490 `scripts/uninstall.sh:38` function `warn`
+- [ ] 511-step-0491 `scripts/uninstall.sh:42` function `write_status`
+- [ ] 511-step-0492 `scripts/uninstall.sh:65` function `openbox_env_report`
+- [ ] 511-step-0493 `scripts/uninstall.sh:71` step `echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"`
+- [ ] 511-step-0494 `scripts/uninstall.sh:72` step `echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd`
+- [ ] 511-step-0495 `scripts/uninstall.sh:73` step `echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"`
+- [ ] 511-step-0496 `scripts/uninstall.sh:75` step `echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在`
+- [ ] 511-step-0497 `scripts/uninstall.sh:76` step `echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"`
+- [ ] 511-step-0498 `scripts/uninstall.sh:77` step `echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"`
+- [ ] 511-step-0499 `scripts/uninstall.sh:82` step `rm -rf "$_er_probe" 2>/dev/null`
+- [ ] 511-step-0500 `scripts/uninstall.sh:90` step `echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"`
+- [ ] 511-step-0501 `scripts/uninstall.sh:95` step `for _er_t in tar gzip; do`
+- [ ] 511-step-0502 `scripts/uninstall.sh:99` step `for _er_t in mktemp ss netstat uci nft; do`
+- [ ] 511-step-0503 `scripts/uninstall.sh:119` function `openbox_pick_tmp_parent`
+- [ ] 511-step-0504 `scripts/uninstall.sh:124` step `mkdir -p "$_optp" 2>/dev/null || continue`
+- [ ] 511-step-0505 `scripts/uninstall.sh:126` step `rm -rf "$_optp_probe" 2>/dev/null`
+- [ ] 511-step-0506 `scripts/uninstall.sh:136` function `drain_stdin`
+- [ ] 511-step-0507 `scripts/uninstall.sh:142` step `timeout 3 cat >/dev/null 2>&1`
+- [ ] 511-step-0508 `scripts/uninstall.sh:151` function `die`
+- [ ] 511-step-0509 `scripts/uninstall.sh:152` step `echo "[open-box] 错误:$*" >&2`
+- [ ] 511-step-0510 `scripts/uninstall.sh:159` function `usage`
+- [ ] 511-step-0511 `scripts/uninstall.sh:170` function `safe_rm_rf`
+- [ ] 511-step-0512 `scripts/uninstall.sh:175` step `rm -rf -- "$target"`
+- [ ] 511-step-0513 `scripts/uninstall.sh:187` step `cp -f -- "$0" "$_self_copy" || die "无法复制卸载脚本到临时目录:$UNINSTALL_TMP_PARENT,请改用:wget -O- <脚本地址> | sh"`
+- [ ] 511-step-0514 `scripts/uninstall.sh:188` step `chmod +x "$_self_copy" 2>/dev/null || true`
+- [ ] 511-step-0515 `scripts/uninstall.sh:219` function `check_root`
+- [ ] 511-step-0516 `scripts/uninstall.sh:227` function `detect_platform`
+- [ ] 511-step-0517 `scripts/uninstall.sh:323` step `nft delete table inet openbox >/dev/null 2>&1 || true`
+- [ ] 511-step-0518 `scripts/uninstall.sh:324` step `nft delete table inet openbox_dns_transition >/dev/null 2>&1 || true`
+- [ ] 511-step-0519 `scripts/uninstall.sh:330` step `uci -q delete firewall.openbox_panel || true`
+- [ ] 511-step-0520 `scripts/uninstall.sh:331` step `uci -q delete firewall.openbox_dns || true`
+- [ ] 511-step-0521 `scripts/uninstall.sh:332` step `uci -q delete firewall.openbox_tun_forward || true`
+- [ ] 511-step-0522 `scripts/uninstall.sh:333` step `uci -q delete firewall.openbox_tun_docker_forward || true`
+- [ ] 511-step-0523 `scripts/uninstall.sh:334` step `uci -q delete firewall.openbox_tun_input || true`
+- [ ] 511-step-0524 `scripts/uninstall.sh:335` step `uci -q delete firewall.openbox_v6block || true`
+- [ ] 511-step-0525 `scripts/uninstall.sh:337` step `uci -q delete "firewall.$_ob_rule" || true`
+- [ ] 511-step-0526 `scripts/uninstall.sh:342` step `uci -q commit firewall`
+- [ ] 511-step-0527 `scripts/uninstall.sh:352` step `rm -f /etc/init.d/openbox /etc/init.d/openbox-panel`
+- [ ] 511-step-0528 `scripts/uninstall.sh:355` step `rm -f /etc/systemd/system/openbox.service /etc/systemd/system/openbox-panel.service`
+- [ ] 511-step-0529 `scripts/uninstall.sh:356` step `systemctl daemon-reload >/dev/null 2>&1 || true`
+- [ ] 511-step-0530 `scripts/uninstall.sh:361` step `rm -f /www/luci-static/resources/view/openbox/main.js /www/luci-static/resources/view/openbox/status.js`
+- [ ] 511-step-0531 `scripts/uninstall.sh:365` step `rm -f /usr/share/luci/menu.d/luci-app-openbox.json`
+- [ ] 511-step-0532 `scripts/uninstall.sh:366` step `rm -f /usr/lib/lua/luci/controller/openbox_compat.lua`
+- [ ] 511-step-0533 `scripts/uninstall.sh:367` step `rm -f /usr/share/rpcd/acl.d/luci-app-openbox.json`
+- [ ] 511-step-0534 `scripts/uninstall.sh:372` step `rm -rf /tmp/luci-*cache* 2>/dev/null || true`
+- [ ] 511-step-0535 `scripts/update.sh:99` function `info`
+- [ ] 511-step-0536 `scripts/update.sh:100` function `warn`
+- [ ] 511-step-0537 `scripts/update.sh:113` function `openbox_env_report`
+- [ ] 511-step-0538 `scripts/update.sh:119` step `echo "固件: $(sed -n 's/^DISTRIB_DESCRIPTION=//p' /etc/openwrt_release 2>/dev/null | tr -d "\"'" | head -n 1)"`
+- [ ] 511-step-0539 `scripts/update.sh:120` step `echo "系统: $(sed -n 's/^PRETTY_NAME=//p' /etc/os-release 2>/dev/null | tr -d "\"'" | head -n 1)  服务管理: $([ -d /run/systemd/system ] && echo systemd || echo procd`
+- [ ] 511-step-0540 `scripts/update.sh:121` step `echo "内核: $(uname -r 2>/dev/null)  架构: $(uname -m 2>/dev/null)"`
+- [ ] 511-step-0541 `scripts/update.sh:123` step `echo "$_er_root_parent 所在文件系统: $(awk -v d="$_er_root_parent" '{ mp=$2; if (mp=="/" || index(d"/", mp"/")==1) { if (length(mp) > bl) { bl=length(mp); best=$1" 挂在`
+- [ ] 511-step-0542 `scripts/update.sh:124` step `echo "$_er_root_parent 空间: $(df -Pk "$_er_root_parent" 2>/dev/null | awk 'END {printf "%s MB 可用 / 共 %s MB", int($4/1024), int($2/1024)}')"`
+- [ ] 511-step-0543 `scripts/update.sh:125` step `echo "$_er_root_parent 属性: $(ls -ld "$_er_root_parent" 2>&1 | head -n 1)"`
+- [ ] 511-step-0544 `scripts/update.sh:130` step `rm -rf "$_er_probe" 2>/dev/null`
+- [ ] 511-step-0545 `scripts/update.sh:138` step `echo "内存: $(awk '/^MemAvailable:/ {printf "%d MB 可用", $2/1024}' /proc/meminfo 2>/dev/null)"`
+- [ ] 511-step-0546 `scripts/update.sh:143` step `for _er_t in tar gzip; do`
+- [ ] 511-step-0547 `scripts/update.sh:147` step `for _er_t in mktemp ss netstat uci nft; do`
+- [ ] 511-step-0548 `scripts/update.sh:166` function `openbox_glibc_node`
+- [ ] 511-step-0549 `scripts/update.sh:178` step `rm -rf "$_gn_tmp"`
+- [ ] 511-step-0550 `scripts/update.sh:179` step `mkdir -p "$_gn_tmp" || { echo "无法创建 $_gn_tmp"; return 1; }`
+- [ ] 511-step-0551 `scripts/update.sh:182` step `echo "  从 $_gn_base 下载 $_gn_name.tar.xz ..." >&2`
+- [ ] 511-step-0552 `scripts/update.sh:183` step `rm -f "$_gn_tmp/SHASUMS256.txt" "$_gn_tmp/$_gn_name.tar.xz"`
+- [ ] 511-step-0553 `scripts/update.sh:189` step `echo "  校验不符,换一个源" >&2`
+- [ ] 511-step-0554 `scripts/update.sh:193` step `rm -rf "$_gn_tmp"`
+- [ ] 511-step-0555 `scripts/update.sh:197` step `mkdir -p "$_gn_root/node/bin"`
+- [ ] 511-step-0556 `scripts/update.sh:198` step `mv -f "$_gn_tmp/$_gn_name/bin/node" "$_gn_root/node/bin/node" || { rm -rf "$_gn_tmp"; echo "替换 node/bin/node 失败"; return 1; }`
+- [ ] 511-step-0557 `scripts/update.sh:199` step `chmod +x "$_gn_root/node/bin/node"`
+- [ ] 511-step-0558 `scripts/update.sh:200` step `rm -rf "$_gn_root/node/lib" "$_gn_tmp"`
+- [ ] 511-step-0559 `scripts/update.sh:201` step `printf 'glibc %s\n' "$_gn_ver" > "$_gn_root/node/.flavor"`
+- [ ] 511-step-0560 `scripts/update.sh:220` function `openbox_node_try`
+- [ ] 511-step-0561 `scripts/update.sh:225` function `openbox_node_smoke`
+- [ ] 511-step-0562 `scripts/update.sh:231` step `rm -f "$_ob_preload_file"`
+- [ ] 511-step-0563 `scripts/update.sh:240` step `if mkdir -p "$INSTALL_ROOT/data" && printf '%s\n' "$INSTALL_ROOT/openwrt/bin/compat/$_ob_lib" > "$_ob_preload_file"; then`
+- [ ] 511-step-0564 `scripts/update.sh:241` step `echo "[open-box] 这台设备的内核没有 madvise 系统调用,随包 Node 改用兼容库运行($INSTALL_ROOT/openwrt/bin/compat/$_ob_lib)。" >&2`
+- [ ] 511-step-0565 `scripts/update.sh:264` function `openbox_panel_smoke`
+- [ ] 511-step-0566 `scripts/update.sh:290` function `openbox_pick_tmp_parent`
+- [ ] 511-step-0567 `scripts/update.sh:295` step `mkdir -p "$_optp" 2>/dev/null || continue`
+- [ ] 511-step-0568 `scripts/update.sh:297` step `rm -rf "$_optp_probe" 2>/dev/null`
+- [ ] 511-step-0569 `scripts/update.sh:308` function `ensure_tmp_parent`
+- [ ] 511-step-0570 `scripts/update.sh:317` function `drain_stdin`
+- [ ] 511-step-0571 `scripts/update.sh:323` step `timeout 3 cat >/dev/null 2>&1`
+- [ ] 511-step-0572 `scripts/update.sh:332` function `die`
+- [ ] 511-step-0573 `scripts/update.sh:341` step `echo "[open-box] 错误:$_die_msg" >&2`
+- [ ] 511-step-0574 `scripts/update.sh:349` function `append_attempt`
+- [ ] 511-step-0575 `scripts/update.sh:362` function `write_status`
+- [ ] 511-step-0576 `scripts/update.sh:397` function `status_field`
+- [ ] 511-step-0577 `scripts/update.sh:402` function `cancel_requested`
+- [ ] 511-step-0578 `scripts/update.sh:412` function `check_cancel_and_abort`
+- [ ] 511-step-0579 `scripts/update.sh:420` function `safe_rm_rf`
+- [ ] 511-step-0580 `scripts/update.sh:425` step `rm -rf -- "$target"`
+- [ ] 511-step-0581 `scripts/update.sh:431` function `extract_tgz`
+- [ ] 511-step-0582 `scripts/update.sh:432` step `tar -xzf "$1" -C "$2" && return 0`
+- [ ] 511-step-0583 `scripts/update.sh:436` step `busybox tar -xzf "$1" -C "$2" && return 0`
+- [ ] 511-step-0584 `scripts/update.sh:443` function `make_tmp_dir`
+- [ ] 511-step-0585 `scripts/update.sh:457` function `now_ms`
+- [ ] 511-step-0586 `scripts/update.sh:482` function `detect_downloader`
+- [ ] 511-step-0587 `scripts/update.sh:492` function `openbox_is_direct_url`
+- [ ] 511-step-0588 `scripts/update.sh:499` function `openbox_file_size`
+- [ ] 511-step-0589 `scripts/update.sh:511` function `openbox_kill_pid`
+- [ ] 511-step-0590 `scripts/update.sh:523` function `openbox_sha256`
+- [ ] 511-step-0591 `scripts/update.sh:533` function `openbox_looks_like_html`
+- [ ] 511-step-0592 `scripts/update.sh:542` function `openbox_verify_download`
+- [ ] 511-step-0593 `scripts/update.sh:572` function `_fetch_stdout_with_proxy`
+- [ ] 511-step-0594 `scripts/update.sh:577` step `curl) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" curl -fsSL --n`
+- [ ] 511-step-0595 `scripts/update.sh:578` step `wget) env http_proxy="$_fsp_px" https_proxy="$_fsp_px" HTTP_PROXY="$_fsp_px" HTTPS_PROXY="$_fsp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fsp_np" wget -q -T 15 `
+- [ ] 511-step-0596 `scripts/update.sh:582` function `fetch_to_stdout`
+- [ ] 511-step-0597 `scripts/update.sh:600` function `_fetch_file_with_proxy`
+- [ ] 511-step-0598 `scripts/update.sh:606` step `curl) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" curl -fsSL --n`
+- [ ] 511-step-0599 `scripts/update.sh:607` step `wget) env http_proxy="$_ffp_px" https_proxy="$_ffp_px" HTTP_PROXY="$_ffp_px" HTTPS_PROXY="$_ffp_px" all_proxy="" ALL_PROXY="" no_proxy="$_ffp_np" wget -q -T 20 `
+- [ ] 511-step-0600 `scripts/update.sh:611` function `fetch_to_file`
+- [ ] 511-step-0601 `scripts/update.sh:629` function `build_url`
+- [ ] 511-step-0602 `scripts/update.sh:648` function `openbox_download_sources`
+- [ ] 511-step-0603 `scripts/update.sh:690` function `openbox_unmirror_url`
+- [ ] 511-step-0604 `scripts/update.sh:712` function `openbox_init_adopted_source`
+- [ ] 511-step-0605 `scripts/update.sh:730` function `openbox_adopt_source`
+- [ ] 511-step-0606 `scripts/update.sh:737` function `openbox_source_label`
+- [ ] 511-step-0607 `scripts/update.sh:740` function `openbox_short_source_label`
+- [ ] 511-step-0608 `scripts/update.sh:756` function `openbox_core_service`
+- [ ] 511-step-0609 `scripts/update.sh:763` function `flush_system_dns_cache`
+- [ ] 511-step-0610 `scripts/update.sh:774` function `prepare_core_for_fetch`
+- [ ] 511-step-0611 `scripts/update.sh:811` function `openbox_fetch_proxy_ready`
+- [ ] 511-step-0612 `scripts/update.sh:816` function `restore_core_if_suspended`
+- [ ] 511-step-0613 `scripts/update.sh:829` function `stop_core_for_commit`
+- [ ] 511-step-0614 `scripts/update.sh:851` function `_fetch_probe_with_proxy`
+- [ ] 511-step-0615 `scripts/update.sh:857` step `curl) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" curl -fsSL --noprox`
+- [ ] 511-step-0616 `scripts/update.sh:858` step `wget) env http_proxy="$_fp_px" https_proxy="$_fp_px" HTTP_PROXY="$_fp_px" HTTPS_PROXY="$_fp_px" all_proxy="" ALL_PROXY="" no_proxy="$_fp_np" wget -q -T 10 -O "$`
+- [ ] 511-step-0617 `scripts/update.sh:862` function `fetch_to_file_probe`
+- [ ] 511-step-0618 `scripts/update.sh:880` function `valid_sha_file`
+- [ ] 511-step-0619 `scripts/update.sh:887` function `valid_json_file`
+- [ ] 511-step-0620 `scripts/update.sh:906` function `valid_trusted_file`
+- [ ] 511-step-0621 `scripts/update.sh:920` function `fetch_to_file_trusted`
+- [ ] 511-step-0622 `scripts/update.sh:931` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0623 `scripts/update.sh:936` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0624 `scripts/update.sh:940` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0625 `scripts/update.sh:945` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0626 `scripts/update.sh:949` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0627 `scripts/update.sh:953` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0628 `scripts/update.sh:960` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0629 `scripts/update.sh:974` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0630 `scripts/update.sh:978` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0631 `scripts/update.sh:985` step `rm -f "$_ftt_out"`
+- [ ] 511-step-0632 `scripts/update.sh:993` function `_probe_content_length_with_proxy`
+- [ ] 511-step-0633 `scripts/update.sh:998` step `curl)`
+- [ ] 511-step-0634 `scripts/update.sh:1003` step `wget)`
+- [ ] 511-step-0635 `scripts/update.sh:1008` function `probe_content_length`
+- [ ] 511-step-0636 `scripts/update.sh:1026` function `download_with_progress`
+- [ ] 511-step-0637 `scripts/update.sh:1056` step `rm -f "$_dwf_out"`
+- [ ] 511-step-0638 `scripts/update.sh:1091` step `rm -f "$_dwf_out"`
+- [ ] 511-step-0639 `scripts/update.sh:1101` function `download_with_progress_once`
+- [ ] 511-step-0640 `scripts/update.sh:1115` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0641 `scripts/update.sh:1117` step `curl) env http_proxy="$_dwp_px" https_proxy="$_dwp_px" HTTP_PROXY="$_dwp_px" HTTPS_PROXY="$_dwp_px" all_proxy="" ALL_PROXY="" no_proxy="$_dwp_np" curl -fsSL --n`
+- [ ] 511-step-0642 `scripts/update.sh:1118` step `wget) env http_proxy="$_dwp_px" https_proxy="$_dwp_px" HTTP_PROXY="$_dwp_px" HTTPS_PROXY="$_dwp_px" all_proxy="" ALL_PROXY="" no_proxy="$_dwp_np" wget -q -T 20 `
+- [ ] 511-step-0643 `scripts/update.sh:1132` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0644 `scripts/update.sh:1158` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0645 `scripts/update.sh:1172` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0646 `scripts/update.sh:1182` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0647 `scripts/update.sh:1187` step `rm -f "$_dwp_out"`
+- [ ] 511-step-0648 `scripts/update.sh:1201` function `_rr_is_direct`
+- [ ] 511-step-0649 `scripts/update.sh:1207` function `_rr_ver_lt`
+- [ ] 511-step-0650 `scripts/update.sh:1219` function `_rr_head_tag`
+- [ ] 511-step-0651 `scripts/update.sh:1224` step `curl) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" curl -sI --nop`
+- [ ] 511-step-0652 `scripts/update.sh:1225` step `wget) env http_proxy="$_rht_px" https_proxy="$_rht_px" HTTP_PROXY="$_rht_px" HTTPS_PROXY="$_rht_px" all_proxy="" ALL_PROXY="" no_proxy="$_rht_np" wget -q -O - -`
+- [ ] 511-step-0653 `scripts/update.sh:1228` function `resolve_latest_tag_from`
+- [ ] 511-step-0654 `scripts/update.sh:1243` function `_rr_get_text`
+- [ ] 511-step-0655 `scripts/update.sh:1249` step `curl) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" curl -fsSL --n`
+- [ ] 511-step-0656 `scripts/update.sh:1250` step `wget) env http_proxy="$_rgt_px" https_proxy="$_rgt_px" HTTP_PROXY="$_rgt_px" HTTPS_PROXY="$_rgt_px" all_proxy="" ALL_PROXY="" no_proxy="$_rgt_np" wget -q -O - -`
+- [ ] 511-step-0657 `scripts/update.sh:1254` function `router_release_text`
+- [ ] 511-step-0658 `scripts/update.sh:1290` function `router_release_available`
+- [ ] 511-step-0659 `scripts/update.sh:1298` function `_rr_resolve_single`
+- [ ] 511-step-0660 `scripts/update.sh:1345` function `resolve_router_release_tag`
+- [ ] 511-step-0661 `scripts/update.sh:1405` function `probe_mirror_prefix`
+- [ ] 511-step-0662 `scripts/update.sh:1408` step `rm -f "$probe_file"`
+- [ ] 511-step-0663 `scripts/update.sh:1429` step `rm -f "$probe_file"`
+- [ ] 511-step-0664 `scripts/update.sh:1435` step `rm -f "$probe_file"`
+- [ ] 511-step-0665 `scripts/update.sh:1485` step `cp -f -- "$0" "$_self_copy" || die "无法把升级脚本复制到临时目录:$TMP_PARENT,请改用:wget -O- <脚本地址> | sh"`
+- [ ] 511-step-0666 `scripts/update.sh:1486` step `chmod +x "$_self_copy" 2>/dev/null || true`
+- [ ] 511-step-0667 `scripts/update.sh:1798` step `rm -f "$CANCEL_FLAG" 2>/dev/null || true`
+- [ ] 511-step-0668 `scripts/update.sh:1814` step `echo $$ > /sys/fs/cgroup/cgroup.procs 2>/dev/null \`
+- [ ] 511-step-0669 `scripts/update.sh:1857` function `check_root`
+- [ ] 511-step-0670 `scripts/update.sh:1865` function `detect_platform`
+- [ ] 511-step-0671 `scripts/update.sh:1881` function `check_installed`
+- [ ] 511-step-0672 `scripts/update.sh:1885` step `curl -fsSL https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/install.sh | sh`
+- [ ] 511-step-0673 `scripts/update.sh:1887` step `curl -fsSL https://ghfast.top/https://raw.githubusercontent.com/timeflysoon/Open-Box/main/scripts/install.sh | sh`
+- [ ] 511-step-0674 `scripts/update.sh:1892` function `map_arch`
+- [ ] 511-step-0675 `scripts/update.sh:1908` function `cleanup_stale_stage_dirs`
+- [ ] 511-step-0676 `scripts/update.sh:1931` function `free_space_kb_for`
+- [ ] 511-step-0677 `scripts/update.sh:1940` function `check_storage`
+- [ ] 511-step-0678 `scripts/update.sh:1954` function `check_tmp_space`
+- [ ] 511-step-0679 `scripts/update.sh:1974` function `resolve_channel`
+- [ ] 511-step-0680 `scripts/update.sh:1995` function `refresh_update_script`
+- [ ] 511-step-0681 `scripts/update.sh:2018` step `rm -f -- "$_fresh"`
+- [ ] 511-step-0682 `scripts/update.sh:2066` step `rm -f -- "$_fresh"`
+- [ ] 511-step-0683 `scripts/update.sh:2072` step `rm -f "$CANCEL_FLAG" 2>/dev/null || true`
+- [ ] 511-step-0684 `scripts/update.sh:2085` step `rm -f -- "$0"`
+- [ ] 511-step-0685 `scripts/update.sh:2117` step `rm -rf "$UPDATE_LOCK" 2>/dev/null`
+- [ ] 511-step-0686 `scripts/update.sh:2118` step `mkdir "$UPDATE_LOCK" 2>/dev/null || die "无法创建更新锁 ${UPDATE_LOCK}。"`
+- [ ] 511-step-0687 `scripts/update.sh:2120` step `echo "$$" > "$UPDATE_LOCK/pid" 2>/dev/null || true`
+- [ ] 511-step-0688 `scripts/update.sh:2131` function `openbox_musl_version`
+- [ ] 511-step-0689 `scripts/update.sh:2138` function `openbox_musl_too_old`
+- [ ] 511-step-0690 `scripts/update.sh:2150` function `openbox_old_firmware_message`
+- [ ] 511-step-0691 `scripts/update.sh:2185` function `dep_ok`
+- [ ] 511-step-0692 `scripts/update.sh:2199` function `dep_pkg`
+- [ ] 511-step-0693 `scripts/update.sh:2208` function `dep_effect`
+- [ ] 511-step-0694 `scripts/update.sh:2223` function `dep_feeds`
+- [ ] 511-step-0695 `scripts/update.sh:2225` step `opkg) echo "/etc/opkg/distfeeds.conf" ;;`
+- [ ] 511-step-0696 `scripts/update.sh:2226` step `apk) echo "/etc/apk/repositories.d/distfeeds.list" ;;`
+- [ ] 511-step-0697 `scripts/update.sh:2231` function `ensure_dependencies`
+- [ ] 511-step-0698 `scripts/update.sh:2318` function `version_less_than`
+- [ ] 511-step-0699 `scripts/update.sh:2333` function `resolve_previous_tag`
+- [ ] 511-step-0700 `scripts/update.sh:2394` function `set_asset_urls`
+- [ ] 511-step-0701 `scripts/update.sh:2412` function `cleanup`
+- [ ] 511-step-0702 `scripts/update.sh:2420` step `rm -f -- "$0"`
+- [ ] 511-step-0703 `scripts/update.sh:2501` function `prepare_go_component_update`
+- [ ] 511-step-0704 `scripts/update.sh:2542` step `mkdir -p "$STAGE_DIR/bin" || die "无法创建升级暂存目录。"`
+- [ ] 511-step-0705 `scripts/update.sh:2556` step `ln "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" 2>/dev/null || cp -p "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" || die "无法复用 sing-box。"`
+- [ ] 511-step-0706 `scripts/update.sh:2563` step `ln "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" 2>/dev/null || cp -p "$INSTALL_ROOT/bin/$_kf" "$STAGE_DIR/bin/$_kf" || die "无法复用 mihomo。"`
+- [ ] 511-step-0707 `scripts/update.sh:2568` step `mkdir -p "$STAGE_DIR/panel/server/resources"`
+- [ ] 511-step-0708 `scripts/update.sh:2569` step `cp -pR "$INSTALL_ROOT/panel/server/resources/geodata" "$STAGE_DIR/panel/server/resources/geodata" \`
+- [ ] 511-step-0709 `scripts/update.sh:2581` step `printf '%s  %s\n' "$_hash" "$_name" > "$TMP_DL/$_name.sha256"`
+- [ ] 511-step-0710 `scripts/update.sh:2589` step `rm -f "$TMP_DL/$_name" "$TMP_DL/$_name.sha256"`
+- [ ] 511-step-0711 `scripts/update.sh:2598` function `preserve_optional_mihomo_in_stage`
+- [ ] 511-step-0712 `scripts/update.sh:2629` step `printf '%s  %s\n' "$_pm_sha" "$_pm_asset" > "$TMP_DL/$_pm_asset.sha256"`
+- [ ] 511-step-0713 `scripts/update.sh:2637` step `rm -f "$TMP_DL/$_pm_asset" "$TMP_DL/$_pm_asset.sha256"`
+- [ ] 511-step-0714 `scripts/update.sh:2640` step `rm -f "$TMP_DL/$_pm_asset" "$TMP_DL/$_pm_asset.sha256"`
+- [ ] 511-step-0715 `scripts/update.sh:2721` step `mkdir -p "$STAGE_DIR" || die "无法在 $INSTALL_ROOT 下创建暂存目录(权限或空间不足?)。现有安装未改动。"`
+- [ ] 511-step-0716 `scripts/update.sh:2785` step `rm -f "$CANCEL_FLAG" 2>/dev/null || true`
+- [ ] 511-step-0717 `scripts/update.sh:2823` function `rollback_components`
+- [ ] 511-step-0718 `scripts/update.sh:2831` step `mv "$INSTALL_ROOT/$_rb.old" "$INSTALL_ROOT/$_rb" || _rb_failed="$_rb_failed $_rb"`
+- [ ] 511-step-0719 `scripts/update.sh:2837` step `cp "$STAGE_DIR/initd-backup/$_rb" "$INITD_DIR/$_rb$INITD_SUFFIX" || _rb_failed="$_rb_failed initd:$_rb"`
+- [ ] 511-step-0720 `scripts/update.sh:2842` step `cp "$STAGE_DIR/initd-backup/meta.json" "$INSTALL_ROOT/meta.json" || _rb_failed="$_rb_failed meta.json"`
+- [ ] 511-step-0721 `scripts/update.sh:2846` step `cp -p "$STAGE_DIR/initd-backup/$_rb" "$INSTALL_ROOT/$_rb" || _rb_failed="$_rb_failed $_rb"`
+- [ ] 511-step-0722 `scripts/update.sh:2860` function `panel_healthy`
+- [ ] 511-step-0723 `scripts/update.sh:2866` step `curl) _ph_body=$(curl -fsS --max-time 3 "http://127.0.0.1:$_ph_port/api/health" 2>/dev/null || true) ;;`
+- [ ] 511-step-0724 `scripts/update.sh:2875` function `restart_core`
+- [ ] 511-step-0725 `scripts/update.sh:2932` function `swap_failed`
+- [ ] 511-step-0726 `scripts/update.sh:2947` step `mv "$INSTALL_ROOT/$comp" "$INSTALL_ROOT/$comp.old" || swap_failed "无法备份旧的 ${comp}。"`
+- [ ] 511-step-0727 `scripts/update.sh:2953` step `mv "$STAGE_DIR/$comp" "$INSTALL_ROOT/$comp" || swap_failed "替换 $comp 失败(可能是磁盘空间不足)。"`
+- [ ] 511-step-0728 `scripts/update.sh:2957` step `mkdir -p "$STAGE_DIR/initd-backup" || swap_failed "无法创建备份目录。"`
+- [ ] 511-step-0729 `scripts/update.sh:2960` step `mv "$STAGE_DIR/meta.json" "$INSTALL_ROOT/meta.json" || swap_failed "替换 meta.json 失败。"`
+- [ ] 511-step-0730 `scripts/update.sh:2968` step `mv "$STAGE_DIR/uninstall.sh" "$INSTALL_ROOT/uninstall.sh" && chmod +x "$INSTALL_ROOT/uninstall.sh" || \`
+- [ ] 511-step-0731 `scripts/update.sh:2975` step `mv "$STAGE_DIR/update.sh" "$INSTALL_ROOT/update.sh" && chmod +x "$INSTALL_ROOT/update.sh" || \`
+- [ ] 511-step-0732 `scripts/update.sh:2981` step `chown -R 0:0 "$INSTALL_ROOT" || warn "重置 $INSTALL_ROOT 属主为 root 失败,可能不影响使用。"`
+- [ ] 511-step-0733 `scripts/update.sh:2986` step `mkdir -p "$STAGE_DIR/initd-backup" || swap_failed "无法创建 init 脚本备份目录。"`
+- [ ] 511-step-0734 `scripts/update.sh:2989` step `cp "$INITD_DIR/$_initd$INITD_SUFFIX" "$STAGE_DIR/initd-backup/$_initd" || swap_failed "无法备份现有的 $INITD_DIR/$_initd${INITD_SUFFIX}。"`
+- [ ] 511-step-0735 `scripts/update.sh:2993` step `chmod +x "$INSTALL_ROOT/debian/bin/"* "$INSTALL_ROOT/debian/shim/"* 2>/dev/null || true`
+- [ ] 511-step-0736 `scripts/update.sh:2994` step `cp "$INSTALL_ROOT/debian/systemd/openbox.service" "$INITD_DIR/openbox.service" || swap_failed "无法安装 $INITD_DIR/openbox.service。"`
+- [ ] 511-step-0737 `scripts/update.sh:2995` step `cp "$INSTALL_ROOT/debian/systemd/openbox-panel.service" "$INITD_DIR/openbox-panel.service" || swap_failed "无法安装 $INITD_DIR/openbox-panel.service。"`
+- [ ] 511-step-0738 `scripts/update.sh:2996` step `chmod 644 "$INITD_DIR/openbox.service" "$INITD_DIR/openbox-panel.service" 2>/dev/null || true`
+- [ ] 511-step-0739 `scripts/update.sh:2997` step `systemctl daemon-reload >/dev/null 2>&1 || warn "systemctl daemon-reload 失败,单元文件可能要等重启后才生效。"`
+- [ ] 511-step-0740 `scripts/update.sh:2999` step `cp "$INSTALL_ROOT/openwrt/initd/openbox" "$INITD_DIR/openbox" || swap_failed "无法安装 $INITD_DIR/openbox。"`
+- [ ] 511-step-0741 `scripts/update.sh:3000` step `cp "$INSTALL_ROOT/openwrt/initd/openbox-panel" "$INITD_DIR/openbox-panel" || swap_failed "无法安装 $INITD_DIR/openbox-panel。"`
+- [ ] 511-step-0742 `scripts/update.sh:3001` step `chmod +x "$INITD_DIR/openbox" "$INITD_DIR/openbox-panel"`
+- [ ] 511-step-0743 `scripts/update.sh:3007` step `mkdir -p /www/luci-static/resources/view/openbox || warn "无法创建 LuCI 视图目录(不影响面板本身,LuCI 页面可能是旧的)。"`
+- [ ] 511-step-0744 `scripts/update.sh:3009` step `cp "$INSTALL_ROOT/openwrt/luci/htdocs/luci-static/resources/view/openbox/"*.js \`
+- [ ] 511-step-0745 `scripts/update.sh:3011` step `chmod 644 /www/luci-static/resources/view/openbox/*.js 2>/dev/null || true`
+- [ ] 511-step-0746 `scripts/update.sh:3014` step `rm -f /www/luci-static/resources/view/openbox/status.js 2>/dev/null || true`
+- [ ] 511-step-0747 `scripts/update.sh:3016` step `mkdir -p /usr/share/luci/menu.d || warn "无法创建 LuCI 菜单目录(不影响面板本身,LuCI 页面可能是旧的)。"`
+- [ ] 511-step-0748 `scripts/update.sh:3017` step `cp "$INSTALL_ROOT/openwrt/luci/root/usr/share/luci/menu.d/luci-app-openbox.json" \`
+- [ ] 511-step-0749 `scripts/update.sh:3019` step `chmod 644 /usr/share/luci/menu.d/luci-app-openbox.json 2>/dev/null || true`
+- [ ] 511-step-0750 `scripts/update.sh:3025` step `mkdir -p /usr/share/rpcd/acl.d || warn "无法创建 rpcd ACL 目录(不影响面板本身,LuCI 页面可能是旧的)。"`
+- [ ] 511-step-0751 `scripts/update.sh:3035` step `cp "$_ACL_SRC" "$_ACL_DST" || warn "无法安装 rpcd ACL 文件(不影响面板本身,LuCI 页面可能是旧的)。"`
+- [ ] 511-step-0752 `scripts/update.sh:3036` step `chmod 644 "$_ACL_DST" 2>/dev/null || true`
+- [ ] 511-step-0753 `scripts/update.sh:3043` step `chmod +x "$INSTALL_ROOT/openwrt/bin/open-box" 2>/dev/null || true`
+- [ ] 511-step-0754 `scripts/update.sh:3044` step `ln -sf "$INSTALL_ROOT/openwrt/bin/open-box" "$CLI_LINK" 2>/dev/null || warn "无法创建 $CLI_LINK(不影响面板)。"`
+- [ ] 511-step-0755 `scripts/update.sh:3051` step `rm -rf /tmp/luci-*cache* 2>/dev/null || true`
+
+## 增减记录
+
+- 无。清单由 `scripts/export-upstream-511.py` + 462 MANIFEST 生成；不手工增删。

@@ -1,0 +1,30 @@
+{"file": "sharelink.test.mjs", "line": 5, "kind": "test", "symbol": "test#1", "detail": "share-link parsing case", "excerpt": "test('ss:// SIP002（userinfo 为 base64 的 method:password）', () => {"}
+{"file": "sharelink.test.mjs", "line": 17, "kind": "test", "symbol": "test#2", "detail": "share-link parsing case", "excerpt": "test('ss:// 全 base64 旧格式', () => {"}
+{"file": "sharelink.test.mjs", "line": 27, "kind": "test", "symbol": "test#3", "detail": "share-link parsing case", "excerpt": "test('vmess:// v2rayN base64(JSON)', () => {"}
+{"file": "sharelink.test.mjs", "line": 45, "kind": "test", "symbol": "test#4", "detail": "share-link parsing case", "excerpt": "test('未知协议返回 null', () => {"}
+{"file": "sharelink.test.mjs", "line": 52, "kind": "test", "symbol": "test#5", "detail": "share-link parsing case", "excerpt": "test('vless:// ws+tls', () => {"}
+{"file": "sharelink.test.mjs", "line": 66, "kind": "test", "symbol": "test#6", "detail": "share-link parsing case", "excerpt": "test('trojan:// tls', () => {"}
+{"file": "sharelink.test.mjs", "line": 74, "kind": "test", "symbol": "test#7", "detail": "share-link parsing case", "excerpt": "test('hysteria2:// 与 hy2 别名 + obfs', () => {"}
+{"file": "sharelink.test.mjs", "line": 85, "kind": "test", "symbol": "test#8", "detail": "share-link parsing case", "excerpt": "test('tuic:// uuid:password', () => {"}
+{"file": "sharelink.test.mjs", "line": 98, "kind": "test", "symbol": "test#9", "detail": "share-link parsing case", "excerpt": "test('tuic:// 与 hysteria2:// 必须采集 insecure / allowInsecure 与 fp,并按 sni 兜底', () => {"}
+{"file": "sharelink.test.mjs", "line": 118, "kind": "test", "symbol": "test#10", "detail": "share-link parsing case", "excerpt": "test('trojan:// 密码含百分号编码字符需解码（修复1）', () => {"}
+{"file": "sharelink.test.mjs", "line": 123, "kind": "test", "symbol": "test#11", "detail": "share-link parsing case", "excerpt": "test('tuic:// uuid:password 含百分号编码字符需分别解码（修复1）', () => {"}
+{"file": "sharelink.test.mjs", "line": 129, "kind": "test", "symbol": "test#12", "detail": "share-link parsing case", "excerpt": "test('ss:// SIP002 SS-2022 明文 userinfo（method:password,非 base64）（修复2）', () => {"}
+{"file": "sharelink.test.mjs", "line": 138, "kind": "test", "symbol": "test#13", "detail": "share-link parsing case", "excerpt": "test('ss:// SIP002 IPv6 主机剥括号（修复3）', () => {"}
+{"file": "sharelink.test.mjs", "line": 145, "kind": "test", "symbol": "test#14", "detail": "share-link parsing case", "excerpt": "test('vless reality + utls + alpn 字段采集', () => {"}
+{"file": "sharelink.test.mjs", "line": 154, "kind": "test", "symbol": "test#15", "detail": "share-link parsing case", "excerpt": "test('分享链接 fp=unsafe 归一为 chrome', () => {"}
+{"file": "sharelink.test.mjs", "line": 159, "kind": "test", "symbol": "test#16", "detail": "share-link parsing case", "excerpt": "test('insecure 采集', () => {"}
+{"file": "sharelink.test.mjs", "line": 164, "kind": "test", "symbol": "test#17", "detail": "share-link parsing case", "excerpt": "test('h2 传输归一为 http', () => {"}
+{"file": "sharelink.test.mjs", "line": 170, "kind": "test", "symbol": "test#18", "detail": "share-link parsing case", "excerpt": "test('vmess:// net:h2 传输归一为 http（修复1）', () => {"}
+{"file": "sharelink.test.mjs", "line": 180, "kind": "test", "symbol": "test#19", "detail": "share-link parsing case", "excerpt": "test('allowInsecure=true 变体也应置 insecure（修复6）', () => {"}
+{"file": "sharelink.test.mjs", "line": 185, "kind": "test", "symbol": "test#20", "detail": "share-link parsing case", "excerpt": "test('vmess grpc:v2rayN 把 serviceName 放在 path,存成 service_name;kcp / xhttp 这类内核没有的传输层整条跳过', () => {"}
+{"file": "sharelink.test.mjs", "line": 194, "kind": "test", "symbol": "test#21", "detail": "share-link parsing case", "excerpt": "test('socks5:// 明文账号密码', () => {"}
+{"file": "sharelink.test.mjs", "line": 206, "kind": "test", "symbol": "test#22", "detail": "share-link parsing case", "excerpt": "test('socks5:// 不带认证', () => {"}
+{"file": "sharelink.test.mjs", "line": 215, "kind": "test", "symbol": "test#23", "detail": "share-link parsing case", "excerpt": "test('socks:// userinfo 是 base64 的 user:pass（v2rayN）', () => {"}
+{"file": "sharelink.test.mjs", "line": 223, "kind": "test", "symbol": "test#24", "detail": "share-link parsing case", "excerpt": "test('socks:// 整体 base64 的 user:pass@host:port（Shadowrocket）', () => {"}
+{"file": "sharelink.test.mjs", "line": 232, "kind": "test", "symbol": "test#25", "detail": "share-link parsing case", "excerpt": "test('socks5h 当作 socks5;socks4 / socks4a 记下版本号', () => {"}
+{"file": "sharelink.test.mjs", "line": 238, "kind": "test", "symbol": "test#26", "detail": "share-link parsing case", "excerpt": "test('socks5:// IPv6 主机', () => {"}
+{"file": "sharelink.test.mjs", "line": 245, "kind": "test", "symbol": "test#27", "detail": "share-link parsing case", "excerpt": "test('socks5:// 链接里的 sni / fp 一律忽略（内核这项没有 tls）', () => {"}
+{"file": "sharelink.test.mjs", "line": 252, "kind": "test", "symbol": "test#28", "detail": "share-link parsing case", "excerpt": "test('分享链接没写 sni:vless / trojan 按 ws 的 host 兜底,vmess 按 host 字段兜底;写了 sni 的不变', () => {"}
+{"file": "sharelink.test.mjs", "line": 265, "kind": "test", "symbol": "test#29", "detail": "share-link parsing case", "excerpt": "test('ss:// 带 SIP003 插件:obfs-local / v2ray-plugin 带过去,内核没有的插件返回 null', () => {"}
+{"file": "sharelink.test.mjs", "line": 276, "kind": "test", "symbol": "test#30", "detail": "share-link parsing case", "excerpt": "test('vless:// 的 flow=xtls-rprx-vision-udp443 归一成 vision,sid 为空不写 short_id', () => {"}

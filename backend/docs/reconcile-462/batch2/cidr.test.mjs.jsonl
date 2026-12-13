@@ -1,0 +1,46 @@
+{"file": "cidr.test.mjs", "line": 3, "kind": "import", "symbol": "assert", "detail": "node:assert/strict", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "cidr.test.mjs", "line": 4, "kind": "import", "symbol": "test", "detail": "node:test", "excerpt": "import test from 'node:test'"}
+{"file": "cidr.test.mjs", "line": 5, "kind": "import", "symbol": "* as reference", "detail": "../system/local-subnets.mjs BigInt reference implementation", "excerpt": "import * as reference from '../system/local-subnets.mjs'"}
+{"file": "cidr.test.mjs", "line": 6, "kind": "import", "symbol": "cidrContains, cidrsOverlap, parseCidr, subtractCidrs", "detail": "from ./cidr.mjs", "excerpt": "import { cidrContains, cidrsOverlap, parseCidr, subtractCidrs } from './cidr.mjs'"}
+{"file": "cidr.test.mjs", "line": 8, "kind": "function", "symbol": "rng(seed)", "detail": "deterministic LCG random generator (fixed seed reproducible)", "excerpt": "const rng = (seed) => () => {"}
+{"file": "cidr.test.mjs", "line": 9, "kind": "field", "symbol": "seed", "detail": "seed = (seed*1103515245 + 12345) & 0x7fffffff", "excerpt": "seed = (seed * 1103515245 + 12345) & 0x7fffffff"}
+{"file": "cidr.test.mjs", "line": 10, "kind": "default", "symbol": "return", "detail": "seed / 0x7fffffff", "excerpt": "return seed / 0x7fffffff"}
+{"file": "cidr.test.mjs", "line": 12, "kind": "function", "symbol": "int(rand,n)", "detail": "Math.floor(rand()*n)", "excerpt": "const int = (rand, n) => Math.floor(rand() * n)"}
+{"file": "cidr.test.mjs", "line": 14, "kind": "function", "symbol": "randomV4(rand)", "detail": "random IPv4, often special first octet", "excerpt": "const randomV4 = (rand) => {"}
+{"file": "cidr.test.mjs", "line": 15, "kind": "field", "symbol": "ip", "detail": "octets; 30% from [0,10,127,172,192,255] else random", "excerpt": "const ip = [0, 0, 0, 0].map(() => (rand() < 0.3 ? [0, 10, 127, 172, 192, 255][int(rand, 6)] : int(rand, 256))).join('.')"}
+{"file": "cidr.test.mjs", "line": 16, "kind": "default", "symbol": "return", "detail": "85% with /0-32 prefix, else bare ip", "excerpt": "return rand() < 0.15 ? ip : `${ip}/${int(rand, 33)}`"}
+{"file": "cidr.test.mjs", "line": 18, "kind": "function", "symbol": "randomV6(rand)", "detail": "random IPv6 incl compressed and ::ffff: forms", "excerpt": "const randomV6 = (rand) => {"}
+{"file": "cidr.test.mjs", "line": 19, "kind": "constant", "symbol": "groups", "detail": "8 groups, 40% zero else random hex", "excerpt": "const groups = Array.from({ length: 8 }, () => (rand() < 0.4 ? '0' : int(rand, 0x10000).toString(16)))"}
+{"file": "cidr.test.mjs", "line": 20, "kind": "constant", "symbol": "text", "detail": "groups.join(':')", "excerpt": "let text = groups.join(':')"}
+{"file": "cidr.test.mjs", "line": 21, "kind": "constant", "symbol": "r", "detail": "rand()", "excerpt": "const r = rand()"}
+{"file": "cidr.test.mjs", "line": 22, "kind": "branch", "symbol": "if (r < 0.3)", "detail": "compress a zero run (not necessarily longest)", "excerpt": "if (r < 0.3) {"}
+{"file": "cidr.test.mjs", "line": 24, "kind": "constant", "symbol": "start", "detail": "int(rand,7)", "excerpt": "const start = int(rand, 7)"}
+{"file": "cidr.test.mjs", "line": 25, "kind": "constant", "symbol": "len", "detail": "1 + int(rand, 8-start)", "excerpt": "const len = 1 + int(rand, 8 - start)"}
+{"file": "cidr.test.mjs", "line": 26, "kind": "field", "symbol": "text", "detail": "groups before start + '::' + groups after run", "excerpt": "text = `${groups.slice(0, start).join(':')}::${groups.slice(start + len).join(':')}`"}
+{"file": "cidr.test.mjs", "line": 27, "kind": "branch", "symbol": "else if (r < 0.4)", "detail": "embedded IPv4 form ::ffff:a.b.c.d", "excerpt": "} else if (r < 0.4) {"}
+{"file": "cidr.test.mjs", "line": 28, "kind": "field", "symbol": "text", "detail": "::ffff:<four random octets>", "excerpt": "text = `::ffff:${int(rand, 256)}.${int(rand, 256)}.${int(rand, 256)}.${int(rand, 256)}`"}
+{"file": "cidr.test.mjs", "line": 30, "kind": "default", "symbol": "return", "detail": "85% with /0-128 prefix, else bare text", "excerpt": "return rand() < 0.15 ? text : `${text}/${int(rand, 129)}`"}
+{"file": "cidr.test.mjs", "line": 32, "kind": "constant", "symbol": "junk", "detail": "15 invalid/edge strings incl 300.1.1.1/8, 1::2::3, ':::', 1.2.3.4/x, fe80::1%en0, 0.0.0.0/0, ::/0", "excerpt": "const junk = ['', 'abc', '300.1.1.1/8', '1.2.3/24', '1.2.3.4/33', '::/129', '1::2::3', ':::', '1.2.3.4/x', 'fe80::1%en0', '0.0.0.0/0', '::/0', '::', '1.2.3.4 ', ' 1.2.3.4/32']"}
+{"file": "cidr.test.mjs", "line": 33, "kind": "function", "symbol": "sample(rand)", "detail": "50% v4 / 45% v6 / 5% junk", "excerpt": "const sample = (rand) => (rand() < 0.5 ? randomV4(rand) : rand() < 0.95 ? randomV6(rand) : junk[int(rand, junk.length)])"}
+{"file": "cidr.test.mjs", "line": 35, "kind": "test", "symbol": "解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样", "detail": "compare parseCidr truthiness and subtractCidrs([s],[])", "excerpt": "test('解析和规范写法:认不认、取整后的写法都和 BigInt 写法一样', () => {"}
+{"file": "cidr.test.mjs", "line": 36, "kind": "constant", "symbol": "rand", "detail": "rng(7)", "excerpt": "const rand = rng(7)"}
+{"file": "cidr.test.mjs", "line": 37, "kind": "branch", "symbol": "for junk + 5000 samples", "detail": "full sweep", "excerpt": "for (const s of [...junk, ...Array.from({ length: 5000 }, () => sample(rand))]) {"}
+{"file": "cidr.test.mjs", "line": 38, "kind": "test", "symbol": "assert parseCidr parity", "detail": "Boolean(parseCidr(s)) equals reference.parseCidr(s)", "excerpt": "assert.equal(Boolean(parseCidr(s)), Boolean(reference.parseCidr(s)), s)"}
+{"file": "cidr.test.mjs", "line": 39, "kind": "test", "symbol": "assert canonical form parity", "detail": "subtractCidrs([s],[]) equals reference output", "excerpt": "assert.deepEqual(subtractCidrs([s], []), reference.subtractCidrs([s], []), s)"}
+{"file": "cidr.test.mjs", "line": 43, "kind": "test", "symbol": "重叠、包含:和 BigInt 写法一样", "detail": "5000 random pairs overlap/contains parity", "excerpt": "test('重叠、包含:和 BigInt 写法一样', () => {"}
+{"file": "cidr.test.mjs", "line": 44, "kind": "constant", "symbol": "rand", "detail": "rng(8)", "excerpt": "const rand = rng(8)"}
+{"file": "cidr.test.mjs", "line": 45, "kind": "branch", "symbol": "for i < 5000", "detail": "random pair loop", "excerpt": "for (let i = 0; i < 5000; i++) {"}
+{"file": "cidr.test.mjs", "line": 46, "kind": "constant", "symbol": "v6", "detail": "rand() < 0.5", "excerpt": "const v6 = rand() < 0.5"}
+{"file": "cidr.test.mjs", "line": 47, "kind": "constant", "symbol": "a", "detail": "randomV6 or randomV4", "excerpt": "const a = v6 ? randomV6(rand) : randomV4(rand)"}
+{"file": "cidr.test.mjs", "line": 48, "kind": "constant", "symbol": "b", "detail": "10% v4, else same family", "excerpt": "const b = rand() < 0.1 ? randomV4(rand) : v6 ? randomV6(rand) : randomV4(rand)"}
+{"file": "cidr.test.mjs", "line": 49, "kind": "test", "symbol": "assert cidrsOverlap parity", "detail": "equals reference.cidrsOverlap", "excerpt": "assert.equal(cidrsOverlap(a, b), reference.cidrsOverlap(a, b), `${a} ${b}`)"}
+{"file": "cidr.test.mjs", "line": 50, "kind": "test", "symbol": "assert cidrContains parity", "detail": "equals reference.cidrContains", "excerpt": "assert.equal(cidrContains(a, b), reference.cidrContains(a, b), `${a} ${b}`)"}
+{"file": "cidr.test.mjs", "line": 54, "kind": "test", "symbol": "减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样", "detail": "subtractCidrs parity", "excerpt": "test('减法(tun 排除段那样挖洞):结果和 BigInt 写法逐条一样', () => {"}
+{"file": "cidr.test.mjs", "line": 55, "kind": "constant", "symbol": "rand", "detail": "rng(9)", "excerpt": "const rand = rng(9)"}
+{"file": "cidr.test.mjs", "line": 57, "kind": "test", "symbol": "assert concrete subtract", "detail": "private ranges 10/8,172.16/12,192.168/16,fc00::/7 minus 192.168.3/24,10.0.0/24,fd00:3::/64", "excerpt": "assert.deepEqual("}
+{"file": "cidr.test.mjs", "line": 61, "kind": "branch", "symbol": "for i < 400", "detail": "randomized subtract loop", "excerpt": "for (let i = 0; i < 400; i++) {"}
+{"file": "cidr.test.mjs", "line": 62, "kind": "constant", "symbol": "v6", "detail": "rand() < 0.4", "excerpt": "const v6 = rand() < 0.4"}
+{"file": "cidr.test.mjs", "line": 63, "kind": "function", "symbol": "pick", "detail": "v6 or v4 sample", "excerpt": "const pick = () => (v6 ? randomV6(rand) : randomV4(rand))"}
+{"file": "cidr.test.mjs", "line": 65, "kind": "constant", "symbol": "bases", "detail": "1-3 bases with short prefixes (v6 8+, v4 4+)", "excerpt": "const bases = Array.from({ length: 1 + int(rand, 3) }, () => pick().replace(/\\/\\d+$/, '') + `/${v6 ? 8 + int(rand, 40) : 4 + int(rand, 16)}`)"}
+{"file": "cidr.test.mjs", "line": 66, "kind": "constant", "symbol": "holes", "detail": "0-4 holes with longer prefixes (v6 40+, v4 16+)", "excerpt": "const holes = Array.from({ length: int(rand, 5) }, () => pick().replace(/\\/\\d+$/, '') + `/${v6 ? 40 + int(rand, 60) : 16 + int(rand, 14)}`)"}
+{"file": "cidr.test.mjs", "line": 67, "kind": "test", "symbol": "assert subtract parity", "detail": "subtractCidrs(bases,holes) equals reference", "excerpt": "assert.deepEqual(subtractCidrs(bases, holes), reference.subtractCidrs(bases, holes), `${bases} - ${holes}`)"}

@@ -1,0 +1,12 @@
+{"file": "emit-endpoint.mjs", "line": 3, "kind": "function", "symbol": "withPrefix", "detail": "给裸 IP 补 /32 或 /128 前缀", "excerpt": "const withPrefix = (a) => {"}
+{"file": "emit-endpoint.mjs", "line": 5, "kind": "branch", "symbol": "空或已带前缀", "detail": "空串或含 / 原样返回", "excerpt": "if (!s || s.includes('/')) return s"}
+{"file": "emit-endpoint.mjs", "line": 6, "kind": "branch", "symbol": "按地址族补前缀", "detail": "含冒号补 /128，否则 /32", "excerpt": "return s.includes(':') ? `${s}/128` : `${s}/32`"}
+{"file": "emit-endpoint.mjs", "line": 9, "kind": "export", "symbol": "emitEndpoint", "detail": "把节点生成为 sing-box wireguard endpoint", "excerpt": "export const emitEndpoint = (node) => {"}
+{"file": "emit-endpoint.mjs", "line": 10, "kind": "branch", "symbol": "类型校验", "detail": "非 wireguard 抛错", "excerpt": "if (node.type !== 'wireguard') throw new Error(`emitEndpoint only supports wireguard, got: ${node.type}`)"}
+{"file": "emit-endpoint.mjs", "line": 11, "kind": "field", "symbol": "f", "detail": "取 node.fields", "excerpt": "const f = node.fields"}
+{"file": "emit-endpoint.mjs", "line": 12, "kind": "field", "symbol": "peer", "detail": "address=node.server、port=node.server_port、public_key=peer_public_key", "excerpt": "const peer = {"}
+{"file": "emit-endpoint.mjs", "line": 16, "kind": "default", "symbol": "allowed_ips", "detail": "固定 0.0.0.0/0 与 ::/0", "excerpt": "allowed_ips: ['0.0.0.0/0', '::/0'],"}
+{"file": "emit-endpoint.mjs", "line": 18, "kind": "branch", "symbol": "pre_shared_key", "detail": "存在才写入 peer", "excerpt": "if (f.pre_shared_key) peer.pre_shared_key = f.pre_shared_key"}
+{"file": "emit-endpoint.mjs", "line": 19, "kind": "field", "symbol": "endpoint 输出", "detail": "type wireguard、tag、system false", "excerpt": "return {"}
+{"file": "emit-endpoint.mjs", "line": 23, "kind": "field", "symbol": "address", "detail": "local_address 数组逐项 withPrefix", "excerpt": "address: (Array.isArray(f.local_address) ? f.local_address : []).map(withPrefix),"}
+{"file": "emit-endpoint.mjs", "line": 24, "kind": "field", "symbol": "private_key", "detail": "f.private_key 原样写入", "excerpt": "private_key: f.private_key,"}

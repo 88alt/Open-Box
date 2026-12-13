@@ -1,0 +1,19 @@
+{"file": "singbox-in.mjs", "line": 1, "kind": "import", "symbol": "node-model import", "detail": "imports createNode, NODE_TYPES", "excerpt": "import { createNode, NODE_TYPES } from './node-model.mjs'"}
+{"file": "singbox-in.mjs", "line": 4, "kind": "constant", "symbol": "NON_NODE_TYPES", "detail": "ignored non-node types", "excerpt": "const NON_NODE_TYPES = new Set(['selector', 'urltest', 'direct', 'block', 'dns'])"}
+{"file": "singbox-in.mjs", "line": 6, "kind": "export", "symbol": "parseSingboxOutbounds", "detail": "parse sing-box JSON to nodes/skipped", "excerpt": "export const parseSingboxOutbounds = (jsonText) => {"}
+{"file": "singbox-in.mjs", "line": 11, "kind": "branch", "symbol": "JSON.parse", "detail": "parse failure returns empty", "excerpt": "doc = JSON.parse(jsonText)"}
+{"file": "singbox-in.mjs", "line": 15, "kind": "branch", "symbol": "outbounds array", "detail": "missing outbounds -> []", "excerpt": "const outbounds = doc && Array.isArray(doc.outbounds) ? doc.outbounds : []"}
+{"file": "singbox-in.mjs", "line": 16, "kind": "branch", "symbol": "outbound loop", "detail": "iterate outbounds", "excerpt": "for (const o of outbounds) {"}
+{"file": "singbox-in.mjs", "line": 17, "kind": "branch", "symbol": "invalid object", "detail": "skip non-object", "excerpt": "if (!o || typeof o !== 'object') continue"}
+{"file": "singbox-in.mjs", "line": 18, "kind": "branch", "symbol": "non-node type", "detail": "skip selector/urltest/direct/block/dns", "excerpt": "if (NON_NODE_TYPES.has(o.type)) continue"}
+{"file": "singbox-in.mjs", "line": 19, "kind": "branch", "symbol": "unknown type", "detail": "push skipped unknown type", "excerpt": "if (!NODE_TYPES.includes(o.type)) {"}
+{"file": "singbox-in.mjs", "line": 23, "kind": "field", "symbol": "destructure outbound", "detail": "type/tag/server/server_port + fields", "excerpt": "const { type, tag, server, server_port, ...fields } = o"}
+{"file": "singbox-in.mjs", "line": 25, "kind": "branch", "symbol": "createNode", "detail": "create node with source singbox", "excerpt": "nodes.push(createNode({ tag, type, server, server_port, fields, source: 'singbox' }))"}
+{"file": "singbox-in.mjs", "line": 28, "kind": "branch", "symbol": "invalid node", "detail": "skipped invalid with detail", "excerpt": "skipped.push({ name: tag, type, reason: 'invalid', ...(err && err.code === 'invalid-field' ? { detail: err.detail } : {}) })"}
+{"file": "singbox-in.mjs", "line": 31, "kind": "branch", "symbol": "endpoints array", "detail": "missing endpoints -> []", "excerpt": "const endpoints = doc && Array.isArray(doc.endpoints) ? doc.endpoints : []"}
+{"file": "singbox-in.mjs", "line": 32, "kind": "branch", "symbol": "endpoint loop", "detail": "iterate endpoints", "excerpt": "for (const e of endpoints) {"}
+{"file": "singbox-in.mjs", "line": 33, "kind": "branch", "symbol": "wireguard endpoint", "detail": "only wireguard endpoints", "excerpt": "if (!e || typeof e !== 'object' || e.type !== 'wireguard') continue"}
+{"file": "singbox-in.mjs", "line": 34, "kind": "field", "symbol": "peer", "detail": "first peer", "excerpt": "const peer = Array.isArray(e.peers) && e.peers[0] ? e.peers[0] : {}"}
+{"file": "singbox-in.mjs", "line": 37, "kind": "field", "symbol": "wireguard node", "detail": "tag/address/port/private_key/public_key/local_address/psk", "excerpt": "tag: e.tag, type: 'wireguard', server: peer.address, server_port: peer.port,"}
+{"file": "singbox-in.mjs", "line": 47, "kind": "branch", "symbol": "invalid endpoint", "detail": "skipped invalid", "excerpt": "skipped.push({ name: e.tag, type: 'wireguard', reason: 'invalid', ...(err && err.code === 'invalid-field' ? { detail: err.detail } : {}) })"}
+{"file": "singbox-in.mjs", "line": 50, "kind": "branch", "symbol": "return", "detail": "{nodes, skipped}", "excerpt": "return { nodes, skipped }"}

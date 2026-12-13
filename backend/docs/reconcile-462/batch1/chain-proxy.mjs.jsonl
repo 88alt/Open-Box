@@ -1,0 +1,83 @@
+{"file": "chain-proxy.mjs", "line": 12, "kind": "import", "symbol": "parseSubscription", "detail": "从 ./subscription.mjs 导入订阅 / 节点内容解析", "excerpt": "import { parseSubscription } from './subscription.mjs'"}
+{"file": "chain-proxy.mjs", "line": 13, "kind": "import", "symbol": "parseHttpProxyLink", "detail": "从 ./sharelink.mjs 导入 HTTP 代理链接解析", "excerpt": "import { parseHttpProxyLink } from './sharelink.mjs'"}
+{"file": "chain-proxy.mjs", "line": 14, "kind": "import", "symbol": "emitUserGroups,builtinTags", "detail": "从 ./user-groups.mjs 导入节点组生成与内置 tag 提取(用于环检测)", "excerpt": "import { emitUserGroups, builtinTags } from './user-groups.mjs'"}
+{"file": "chain-proxy.mjs", "line": 16, "kind": "export", "symbol": "CHAIN_SUBSCRIPTION_ID", "detail": "导出 'chain-proxy':链式节点归属的订阅 id", "excerpt": "export const CHAIN_SUBSCRIPTION_ID = 'chain-proxy'"}
+{"file": "chain-proxy.mjs", "line": 17, "kind": "export", "symbol": "CHAIN_SOURCE_LABEL", "detail": "导出 '链式代理':来源标签", "excerpt": "export const CHAIN_SOURCE_LABEL = '链式代理'"}
+{"file": "chain-proxy.mjs", "line": 18, "kind": "constant", "symbol": "ID_RE", "detail": "id 校验正则 /^[A-Za-z0-9_-]{1,40}$/", "excerpt": "const ID_RE = /^[A-Za-z0-9_-]{1,40}$/"}
+{"file": "chain-proxy.mjs", "line": 19, "kind": "function", "symbol": "isPlainObject", "detail": "非 null、非数组的对象判断", "excerpt": "const isPlainObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)"}
+{"file": "chain-proxy.mjs", "line": 25, "kind": "constant", "symbol": "HOST_RE", "detail": "主机名正则(域名或 [IPv6])", "excerpt": "const HOST_RE = /^[A-Za-z0-9.-]+$|^\\[[0-9A-Fa-f:.]+\\]$/"}
+{"file": "chain-proxy.mjs", "line": 26, "kind": "constant", "symbol": "PORT_RE", "detail": "端口正则 1-5 位数字", "excerpt": "const PORT_RE = /^\\d{1,5}$/"}
+{"file": "chain-proxy.mjs", "line": 27, "kind": "export", "symbol": "residentialToShareLink", "detail": "导出函数:住宅代理纯文本账号 → http:// 形式链接,不是这种写法返回空串", "excerpt": "export const residentialToShareLink = (text) => {"}
+{"file": "chain-proxy.mjs", "line": 28, "kind": "default", "symbol": "residentialToShareLink 排除", "detail": "含空白或 '://' 的一律不改写", "excerpt": "if (/\\s|:\\/\\//.test(text)) return ''"}
+{"file": "chain-proxy.mjs", "line": 30, "kind": "branch", "symbol": "at = lastIndexOf('@')", "detail": "有 '@' 走 user:pass@host:port 形态", "excerpt": "const at = text.lastIndexOf('@')"}
+{"file": "chain-proxy.mjs", "line": 31, "kind": "branch", "symbol": "at > 0", "detail": "拆凭据与 host:port", "excerpt": "if (at > 0) {"}
+{"file": "chain-proxy.mjs", "line": 34, "kind": "default", "symbol": "colon 校验", "detail": "host:port 里找不到冒号返回空串", "excerpt": "if (colon <= 0) return ''"}
+{"file": "chain-proxy.mjs", "line": 37, "kind": "default", "symbol": "格式校验", "detail": "host / port / 凭据分隔符不合法返回空串", "excerpt": "if (!HOST_RE.test(host) || !PORT_RE.test(port) || sep <= 0) return ''"}
+{"file": "chain-proxy.mjs", "line": 38, "kind": "default", "symbol": "返回 http 链接", "detail": "用户名与密码各 encodeURIComponent,密码里的冒号保留", "excerpt": "return `http://${enc(creds.slice(0, sep))}:${enc(creds.slice(sep + 1))}@${host}:${port}`"}
+{"file": "chain-proxy.mjs", "line": 40, "kind": "constant", "symbol": "parts", "detail": "按冒号切分 host:port:user:pass 形态", "excerpt": "const parts = text.split(':')"}
+{"file": "chain-proxy.mjs", "line": 41, "kind": "branch", "symbol": "两段 host:port", "detail": "无凭据 → http://host:port", "excerpt": "if (parts.length === 2 && HOST_RE.test(parts[0]) && PORT_RE.test(parts[1])) return `http://${parts[0]}:${parts[1]}`"}
+{"file": "chain-proxy.mjs", "line": 42, "kind": "branch", "symbol": "四段以上", "detail": "host:port:user:pass(密码可含冒号)", "excerpt": "if (parts.length >= 4 && HOST_RE.test(parts[0]) && PORT_RE.test(parts[1]) && parts[2]) {"}
+{"file": "chain-proxy.mjs", "line": 45, "kind": "default", "symbol": "residentialToShareLink", "detail": "都不匹配返回空串", "excerpt": "return ''"}
+{"file": "chain-proxy.mjs", "line": 48, "kind": "export", "symbol": "parseChainNode", "detail": "导出函数:一条链式节点内容 → { node } 或 { error }(只允许一个节点)", "excerpt": "export const parseChainNode = (link) => {"}
+{"file": "chain-proxy.mjs", "line": 49, "kind": "constant", "symbol": "text", "detail": "输入去空白", "excerpt": "const text = String(link || '').trim()"}
+{"file": "chain-proxy.mjs", "line": 50, "kind": "default", "symbol": "空内容", "detail": "返回 error '节点内容不能为空'", "excerpt": "if (!text) return { error: '节点内容不能为空' }"}
+{"file": "chain-proxy.mjs", "line": 52, "kind": "default", "symbol": "httpText", "detail": "优先用住宅代理改写结果,否则原文本", "excerpt": "const httpText = residentialToShareLink(text) || text"}
+{"chain-proxy.mjs": "h", "file": "chain-proxy.mjs", "line": 53, "kind": "branch", "symbol": "http(s) 分支", "detail": "是 http(s) 链接且无空白时按 HTTP 代理解析", "excerpt": "if (/^https?:\\/\\//i.test(httpText) && !/\\s/.test(httpText)) {"}
+{"file": "chain-proxy.mjs", "line": 55, "kind": "branch", "symbol": "parseHttpProxyLink 异常", "detail": "catch 后返回解析失败原因", "excerpt": "try { node = parseHttpProxyLink(httpText) } catch (err) { return { error: `节点内容解析失败:${err instanceof Error ? err.message : String(err)}` } }"}
+{"file": "chain-proxy.mjs", "line": 56, "kind": "default", "symbol": "http 解析结果", "detail": "有节点返回 { node },否则返回格式错误文案", "excerpt": "return node ? { node } : { error: 'HTTP 代理账号格式不对,应为 http://用户名:密码@主机:端口 或 https://…' }"}
+{"file": "chain-proxy.mjs", "line": 58, "kind": "constant", "symbol": "parsed", "detail": "parseSubscription(text) 的结果", "excerpt": "let parsed"}
+{"file": "chain-proxy.mjs", "line": 61, "kind": "branch", "symbol": "parseSubscription 异常", "detail": "catch 返回解析失败原因", "excerpt": "} catch (err) {"}
+{"file": "chain-proxy.mjs", "line": 64, "kind": "branch", "symbol": "过滤 wireguard", "detail": "wireguard 是 endpoint 不是出站,剔除", "excerpt": "const nodes = (parsed.nodes || []).filter((n) => n && n.type !== 'wireguard')"}
+{"file": "chain-proxy.mjs", "line": 65, "kind": "branch", "symbol": "无可用节点", "detail": "返回错误并附跳过原因与支持的格式说明", "excerpt": "if (!nodes.length) {"}
+{"file": "chain-proxy.mjs", "line": 69, "kind": "branch", "symbol": "nodes.length > 1", "detail": "多于一个节点报错(一条链式代理只能一个节点)", "excerpt": "if (nodes.length > 1) return { error: `一条链式代理只能填一个节点,这里解析出了 ${nodes.length} 个` }"}
+{"file": "chain-proxy.mjs", "line": 70, "kind": "default", "symbol": "parseChainNode 成功", "detail": "返回 { node: nodes[0] }", "excerpt": "return { node: nodes[0] }"}
+{"file": "chain-proxy.mjs", "line": 74, "kind": "export", "symbol": "validateChainProxies", "detail": "导出函数:chainProxies 形状校验,合法返回空串", "excerpt": "export const validateChainProxies = (list) => {"}
+{"file": "chain-proxy.mjs", "line": 75, "kind": "branch", "symbol": "非数组", "detail": "返回 'chainProxies must be an array'", "excerpt": "if (!Array.isArray(list)) return 'chainProxies must be an array'"}
+{"file": "chain-proxy.mjs", "line": 76, "kind": "branch", "symbol": "超过 64 条", "detail": "返回条数上限错误", "excerpt": "if (list.length > 64) return 'chainProxies: at most 64 entries'"}
+{"file": "chain-proxy.mjs", "line": 79, "kind": "branch", "symbol": "entries 循环", "detail": "逐条校验", "excerpt": "for (const e of list) {"}
+{"file": "chain-proxy.mjs", "line": 80, "kind": "branch", "symbol": "非对象", "detail": "返回 entries must be objects", "excerpt": "if (!isPlainObject(e)) return 'chainProxies entries must be objects'"}
+{"file": "chain-proxy.mjs", "line": 81, "kind": "branch", "symbol": "id 非法", "detail": "不符合 ID_RE 报错", "excerpt": "if (typeof e.id !== 'string' || !ID_RE.test(e.id)) return 'chainProxies[].id must match /^[A-Za-z0-9_-]{1,40}$/'"}
+{"file": "chain-proxy.mjs", "line": 82, "kind": "branch", "symbol": "id 重复", "detail": "报重复 id", "excerpt": "if (ids.has(e.id)) return `chainProxies[].id duplicated: ${e.id}`"}
+{"file": "chain-proxy.mjs", "line": 84, "kind": "branch", "symbol": "enabled 类型", "detail": "存在时必须布尔", "excerpt": "if ('enabled' in e && typeof e.enabled !== 'boolean') return 'chainProxies[].enabled must be a boolean'"}
+{"file": "chain-proxy.mjs", "line": 85, "kind": "branch", "symbol": "name 校验", "detail": "非空字符串且 ≤64 字", "excerpt": "if (typeof e.name !== 'string' || !e.name.trim() || e.name.length > 64) return '链式代理的名称不能为空(最多 64 个字符)'"}
+{"file": "chain-proxy.mjs", "line": 87, "kind": "branch", "symbol": "name 重复", "detail": "报名称重复", "excerpt": "if (names.has(name)) return `链式代理名称重复:「${name}」`"}
+{"file": "chain-proxy.mjs", "line": 89, "kind": "branch", "symbol": "upstream 必填", "detail": "必须是非空字符串", "excerpt": "if (typeof e.upstream !== 'string' || !e.upstream.trim()) return `链式代理「${name}」还没有选上游`"}
+{"file": "chain-proxy.mjs", "line": 90, "kind": "branch", "symbol": "上游指向自己", "detail": "报错", "excerpt": "if (e.upstream.trim() === name) return `链式代理「${name}」的上游不能是它自己`"}
+{"file": "chain-proxy.mjs", "line": 91, "kind": "branch", "symbol": "link 校验", "detail": "必须是字符串且 ≤16384", "excerpt": "if (typeof e.link !== 'string' || e.link.length > 16384) return `链式代理「${name}」的节点内容无效`"}
+{"file": "chain-proxy.mjs", "line": 93, "kind": "branch", "symbol": "节点内容解析失败", "detail": "parseChainNode 有 error 时把原因拼进文案", "excerpt": "if (parsed.error) return `链式代理「${name}」:${parsed.error}`"}
+{"file": "chain-proxy.mjs", "line": 95, "kind": "default", "symbol": "validateChainProxies 通过", "detail": "返回空串", "excerpt": "return ''"}
+{"file": "chain-proxy.mjs", "line": 99, "kind": "export", "symbol": "normalizeChainProxies", "detail": "导出函数:存库前整理(去空白、补 enabled、按 link 重算摘要)", "excerpt": "export const normalizeChainProxies = (list) => (Array.isArray(list) ? list : []).filter(isPlainObject).map((e) => {"}
+{"file": "chain-proxy.mjs", "line": 100, "kind": "branch", "symbol": "parsed", "detail": "按 link 重新解析,不信客户端传来的 node", "excerpt": "const parsed = parseChainNode(e.link)"}
+{"file": "chain-proxy.mjs", "line": 101, "kind": "constant", "symbol": "out", "detail": "id / enabled(缺省 true)/ name / link / upstream 去空白", "excerpt": "const out = { id: String(e.id || ''), enabled: e.enabled !== false, name: String(e.name || '').trim(), link: String(e.link || '').trim(), upstream: String(e.upstream || '').trim() }"}
+{"file": "chain-proxy.mjs", "line": 102, "kind": "branch", "symbol": "parsed.node", "detail": "解析成功才写 node 摘要 { type, server, port }", "excerpt": "if (parsed.node) out.node = { type: parsed.node.type, server: parsed.node.server, port: parsed.node.server_port }"}
+{"file": "chain-proxy.mjs", "line": 107, "kind": "export", "symbol": "chainNodes", "detail": "导出函数:启用着、解析得出的链式节点(未核对上游与环),tag 用用户起的名字", "excerpt": "export const chainNodes = (profile) => {"}
+{"file": "chain-proxy.mjs", "line": 108, "kind": "constant", "symbol": "out", "detail": "结果列表", "excerpt": "const out = []"}
+{"file": "chain-proxy.mjs", "line": 109, "kind": "branch", "symbol": "chainProxies 循环", "detail": "非数组按空数组", "excerpt": "for (const e of (profile && Array.isArray(profile.chainProxies) ? profile.chainProxies : [])) {"}
+{"file": "chain-proxy.mjs", "line": 110, "kind": "branch", "symbol": "停用 / 非对象", "detail": "跳过", "excerpt": "if (!isPlainObject(e) || e.enabled === false) continue"}
+{"file": "chain-proxy.mjs", "line": 113, "kind": "branch", "symbol": "name / upstream 为空", "detail": "跳过", "excerpt": "if (!name || !upstream) continue"}
+{"file": "chain-proxy.mjs", "line": 114, "kind": "branch", "symbol": "parseChainNode", "detail": "解析失败跳过", "excerpt": "const parsed = parseChainNode(e.link)"}
+{"file": "chain-proxy.mjs", "line": 116, "kind": "command", "symbol": "out.push", "detail": "带 tag / originalTag / chain / chainId / detour / subscriptionId 的节点", "excerpt": "out.push({ ...parsed.node, tag: name, originalTag: name, chain: true, chainId: e.id, detour: upstream, subscriptionId: CHAIN_SUBSCRIPTION_ID })"}
+{"file": "chain-proxy.mjs", "line": 127, "kind": "export", "symbol": "resolveChainNodes", "detail": "导出函数:进内核前核对(detour 悬空 → 去掉,成环 → 去掉),循环到稳定为止", "excerpt": "export const resolveChainNodes = ({ chainProxies, nodes = [], userGroups = [], reservedTags = [] } = {}) => {"}
+{"file": "chain-proxy.mjs", "line": 128, "kind": "constant", "symbol": "candidates", "detail": "初始候选 = chainNodes({ chainProxies })", "excerpt": "let candidates = chainNodes({ chainProxies })"}
+{"file": "chain-proxy.mjs", "line": 129, "kind": "constant", "symbol": "skipped", "detail": "被剔除的条目及原因", "excerpt": "const skipped = []"}
+{"file": "chain-proxy.mjs", "line": 130, "kind": "function", "symbol": "drop", "detail": "记录 { id, name, reason, upstream }", "excerpt": "const drop = (node, reason) => { skipped.push({ id: node.chainId, name: node.tag, reason, upstream: node.detour }) }"}
+{"file": "chain-proxy.mjs", "line": 131, "kind": "function", "symbol": "builtin", "detail": "builtinTags(userGroups):内置直连 / 拒绝 tag", "excerpt": "const builtin = builtinTags(userGroups || [])"}
+{"file": "chain-proxy.mjs", "line": 132, "kind": "constant", "symbol": "baseTags", "detail": "已被占用的 tag:节点、节点组、内置直连拒绝、reservedTags", "excerpt": "const baseTags = new Set([...(nodes || []).map((n) => n && n.tag), ...(userGroups || []).map((g) => g && g.name), builtin.direct, builtin.block, ...reservedTags].filter(Boolean))"}
+{"file": "chain-proxy.mjs", "line": 133, "kind": "branch", "symbol": "重名过滤", "detail": "与 baseTags 重名的链式节点剔除(reason 'duplicate')", "excerpt": "candidates = candidates.filter((c) => { if (baseTags.has(c.tag)) { drop(c, 'duplicate'); return false } return true })"}
+{"file": "chain-proxy.mjs", "line": 137, "kind": "constant", "symbol": "maxRounds", "detail": "循环上界在开始前定死(candidates.length + 1),避免名单变短导致漏剔", "excerpt": "const maxRounds = candidates.length + 1"}
+{"file": "chain-proxy.mjs", "line": 138, "kind": "branch", "symbol": "轮次循环", "detail": "每轮至少剔掉一个坏条目", "excerpt": "for (let round = 0; round <= maxRounds; round++) {"}
+{"file": "chain-proxy.mjs", "line": 139, "kind": "constant", "symbol": "all", "detail": "普通节点 + 当前候选链式节点", "excerpt": "const all = [...(nodes || []), ...candidates]"}
+{"file": "chain-proxy.mjs", "line": 140, "kind": "function", "symbol": "emitUserGroups", "detail": "用全部节点生成节点组,拿组内引用关系图", "excerpt": "const { outbounds: groupOutbounds, publicTags } = emitUserGroups(userGroups || [], all, {})"}
+{"file": "chain-proxy.mjs", "line": 141, "kind": "constant", "symbol": "edges", "detail": "tag → 引用列表 的边表", "excerpt": "const edges = new Map()"}
+{"file": "chain-proxy.mjs", "line": 142, "kind": "branch", "symbol": "节点组边", "detail": "组出站的 outbounds 记为边", "excerpt": "for (const o of groupOutbounds) if (Array.isArray(o.outbounds)) edges.set(o.tag, o.outbounds)"}
+{"file": "chain-proxy.mjs", "line": 143, "kind": "branch", "symbol": "链式节点边", "detail": "链式节点 detour 记为边", "excerpt": "for (const c of candidates) edges.set(c.tag, [c.detour])"}
+{"file": "chain-proxy.mjs", "line": 144, "kind": "branch", "symbol": "nodeTags", "detail": "可选作上游的节点 tag(排除 wireguard)", "excerpt": "const nodeTags = new Set(all.filter((n) => n && n.type !== 'wireguard').map((n) => n.tag))"}
+{"file": "chain-proxy.mjs", "line": 145, "kind": "branch", "symbol": "groupTags", "detail": "可选作上游的节点组 tag", "excerpt": "const groupTags = new Set(publicTags)"}
+{"file": "chain-proxy.mjs", "line": 146, "kind": "function", "symbol": "reaches", "detail": "深度优先判断 from 是否能走到 target(带 seen 防环)", "excerpt": "const reaches = (from, target, seen = new Set()) => {"}
+{"file": "chain-proxy.mjs", "line": 155, "kind": "function", "symbol": "bad", "detail": "本轮找出的第一个坏条目", "excerpt": "const bad = candidates.find((c) => {"}
+{"file": "chain-proxy.mjs", "line": 156, "kind": "branch", "symbol": "okUpstream", "detail": "上游不能是自己 / 内置直连 / 内置拒绝,且必须是存在的节点或节点组", "excerpt": "const okUpstream = c.detour !== c.tag && c.detour !== builtin.direct && c.detour !== builtin.block && (nodeTags.has(c.detour) || groupTags.has(c.detour))"}
+{"file": "chain-proxy.mjs", "line": 157, "kind": "branch", "symbol": "上游不合法", "detail": "剔除并记 reason 'upstream'", "excerpt": "if (!okUpstream) { drop(c, 'upstream'); return true }"}
+{"file": "chain-proxy.mjs", "line": 158, "kind": "branch", "symbol": "成环", "detail": "剔除并记 reason 'cycle'", "excerpt": "if (reaches(c.tag, c.tag)) { drop(c, 'cycle'); return true }"}
+{"file": "chain-proxy.mjs", "line": 161, "kind": "branch", "symbol": "bad 为空", "detail": "本轮没有坏条目,结束循环", "excerpt": "if (!bad) break"}
+{"file": "chain-proxy.mjs", "line": 162, "kind": "command", "symbol": "candidates.filter", "detail": "去掉本轮坏条目继续", "excerpt": "candidates = candidates.filter((c) => c !== bad)"}
+{"file": "chain-proxy.mjs", "line": 164, "kind": "default", "symbol": "resolveChainNodes 返回", "detail": "{ nodes: candidates, skipped }", "excerpt": "return { nodes: candidates, skipped }"}

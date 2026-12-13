@@ -1,0 +1,60 @@
+{"file": "mrs.mjs", "line": 29, "kind": "constant", "symbol": "MRS_MAGIC", "detail": "[0x4d,0x52,0x53,0x01] 即 \"MRS\\x01\"", "excerpt": "export const MRS_MAGIC = [0x4d, 0x52, 0x53, 0x01] // \"MRS\\x01\""}
+{"file": "mrs.mjs", "line": 30, "kind": "constant", "symbol": "MRS_BEHAVIOR", "detail": "{ domain: 0, ipcidr: 1, classical: 2 }，classical 没有二进制体", "excerpt": "export const MRS_BEHAVIOR = { domain: 0, ipcidr: 1, classical: 2 }"}
+{"file": "mrs.mjs", "line": 32, "kind": "export", "symbol": "looksLikeZstd", "detail": "导出函数 looksLikeZstd(buf)：判断 zstd 魔数 28 b5 2f fd", "excerpt": "export const looksLikeZstd = (buf) =>"}
+{"file": "mrs.mjs", "line": 35, "kind": "export", "symbol": "looksLikeMrs", "detail": "导出函数 looksLikeMrs(buf)：判断是否以 MRS\\x01 开头", "excerpt": "export const looksLikeMrs = (buf) =>"}
+{"file": "mrs.mjs", "line": 39, "kind": "function", "symbol": "class Reader", "detail": "顺序读取器，所有多字节数按大端解析", "excerpt": "class Reader {"}
+{"file": "mrs.mjs", "line": 40, "kind": "function", "symbol": "Reader.constructor", "detail": "保存 buf 并把 pos 置 0", "excerpt": "constructor(buf) {"}
+{"file": "mrs.mjs", "line": 44, "kind": "function", "symbol": "Reader.bytes", "detail": "取 n 字节并推进 pos", "excerpt": "bytes(n) {"}
+{"file": "mrs.mjs", "line": 45, "kind": "branch", "symbol": "if (n < 0 || this.pos + n > this.buf.length) throw", "detail": "越界抛「.mrs 文件不完整」", "excerpt": "if (n < 0 || this.pos + n > this.buf.length) throw new Error('.mrs 文件不完整')"}
+{"file": "mrs.mjs", "line": 50, "kind": "function", "symbol": "Reader.u8", "detail": "读 1 字节", "excerpt": "u8() {"}
+{"file": "mrs.mjs", "line": 54, "kind": "function", "symbol": "Reader.i64", "detail": "读 int64BE，超 2^53 视为文件损坏", "excerpt": "i64() {"}
+{"file": "mrs.mjs", "line": 59, "kind": "branch", "symbol": "if (!Number.isSafeInteger(v) || v < 0) throw", "detail": "长度不合法抛错", "excerpt": "if (!Number.isSafeInteger(v) || v < 0) throw new Error('.mrs 里的长度不合法')"}
+{"file": "mrs.mjs", "line": 68, "kind": "function", "symbol": "bitAt", "detail": "按位取位：uint64 大端存放、word 内从最低位数起，越界当 0", "excerpt": "const bitAt = (bytes, i) => {"}
+{"file": "mrs.mjs", "line": 70, "kind": "branch", "symbol": "if (idx >= bytes.length) return 0", "detail": "leaves 表只长到最后一个叶子，越界即 0", "excerpt": "if (idx >= bytes.length) return 0"}
+{"file": "mrs.mjs", "line": 74, "kind": "constant", "symbol": "POPCNT", "detail": "256 项字节 popcount 表，避免逐位统计", "excerpt": "const POPCNT = new Uint8Array(256)"}
+{"file": "mrs.mjs", "line": 75, "kind": "branch", "symbol": "for (let i = 1; i < 256; i++)", "detail": "递推填充 POPCNT", "excerpt": "for (let i = 1; i < 256; i++) POPCNT[i] = POPCNT[i >> 1] + (i & 1)"}
+{"file": "mrs.mjs", "line": 79, "kind": "function", "symbol": "buildRank", "detail": "每个 word 之前 1 的个数的前缀表（rank 预计算，避免平方级）", "excerpt": "const buildRank = (bytes, words) => {"}
+{"file": "mrs.mjs", "line": 91, "kind": "function", "symbol": "rankInWord", "detail": "一个 word 内 [0,bits) 的 1 的个数", "excerpt": "const rankInWord = (bytes, base, bits) => {"}
+{"file": "mrs.mjs", "line": 101, "kind": "function", "symbol": "rank1", "detail": "位图 [0,i) 内 1 的个数 = 前缀表 + 字内 rank", "excerpt": "const rank1 = (bytes, table, i) => {"}
+{"file": "mrs.mjs", "line": 107, "kind": "function", "symbol": "select1", "detail": "第 i 个 1（从 0 数）所在的位，二分查前缀表后再字内扫描", "excerpt": "const select1 = (bytes, table, words, i) => {"}
+{"file": "mrs.mjs", "line": 116, "kind": "branch", "symbol": "if (word < 0) throw", "detail": "位图损坏", "excerpt": "if (word < 0) throw new Error('.mrs 位图损坏')"}
+{"file": "mrs.mjs", "line": 133, "kind": "branch", "symbol": "throw new Error('.mrs 位图损坏')", "detail": "扫描未命中同样视为损坏", "excerpt": "throw new Error('.mrs 位图损坏')"}
+{"file": "mrs.mjs", "line": 137, "kind": "function", "symbol": "domainSetKeys", "detail": "succinct trie 遍历，回调输出所有 key（倒序存储）", "excerpt": "const domainSetKeys = (leaves, bitmapBytes, bitmapWords, labels, onKey) => {"}
+{"file": "mrs.mjs", "line": 141, "kind": "branch", "symbol": "if (bitAt(leaves, nodeId)) onKey(key)", "detail": "叶子节点产出一条域名", "excerpt": "if (bitAt(leaves, nodeId)) onKey(key)"}
+{"file": "mrs.mjs", "line": 143, "kind": "branch", "symbol": "if (bitAt(bitmapBytes, bmIdx)) return", "detail": "bitmap 位为 1 表示无子节点，回溯", "excerpt": "if (bitAt(bitmapBytes, bmIdx)) return"}
+{"file": "mrs.mjs", "line": 145, "kind": "branch", "symbol": "traverse(nextNodeId, select1(...) + 1)", "detail": "递归进入子节点，key 压入 labels[bmIdx - nodeId]", "excerpt": "const nextNodeId = bmIdx + 1 - rank1(bitmapBytes, ranks, bmIdx + 1)"}
+{"file": "mrs.mjs", "line": 147, "kind": "branch", "symbol": "key.pop()", "detail": "回溯时弹出当前标签", "excerpt": "key.pop()"}
+{"file": "mrs.mjs", "line": 154, "kind": "function", "symbol": "readDomainSet", "detail": "读 domain 体：版本 + leaves 位图 + labelBitmap + labels", "excerpt": "const readDomainSet = (r) => {"}
+{"file": "mrs.mjs", "line": 155, "kind": "branch", "symbol": "if (r.u8() !== 1) throw", "detail": "域名表版本不是 1 报错", "excerpt": "if (r.u8() !== 1) throw new Error('.mrs 里的域名表版本不是 1')"}
+{"file": "mrs.mjs", "line": 163, "kind": "constant", "symbol": "decoder", "detail": "TextDecoder 解码 labels 字节", "excerpt": "const decoder = new TextDecoder()"}
+{"file": "mrs.mjs", "line": 167, "kind": "branch", "symbol": "for (let i = 0; i < key.length; i++) buf[i] = key[key.length-1-i]", "detail": "倒序还原域名", "excerpt": "for (let i = 0; i < key.length; i++) buf[i] = key[key.length - 1 - i]"}
+{"file": "mrs.mjs", "line": 168, "kind": "branch", "symbol": "out.push(decoder.decode(buf))", "detail": "收集解出的域名", "excerpt": "out.push(decoder.decode(buf))"}
+{"file": "mrs.mjs", "line": 173, "kind": "function", "symbol": "ipFromBytes", "detail": "16 字节转 IP；::ffff: 形式判为 IPv4", "excerpt": "const ipFromBytes = (b) => {"}
+{"file": "mrs.mjs", "line": 182, "kind": "function", "symbol": "ipToString", "detail": "IP 转字符串；IPv6 压缩最长连续 0 段", "excerpt": "const ipToString = (ip) => {"}
+{"file": "mrs.mjs", "line": 188, "kind": "branch", "symbol": "for (let i = 0; i < 8; i++)", "detail": "寻找最长连续 0 段", "excerpt": "for (let i = 0; i < 8; i++) {"}
+{"file": "mrs.mjs", "line": 198, "kind": "branch", "symbol": "if (bestLen < 2) return hex.join(':')", "detail": "不足两段不压缩", "excerpt": "if (bestLen < 2) return hex.join(':')"}
+{"file": "mrs.mjs", "line": 202, "kind": "function", "symbol": "ipToBigInt", "detail": "IP → BigInt（v4 按 8 位、v6 按 16 位累加）", "excerpt": "const ipToBigInt = (ip) => {"}
+{"file": "mrs.mjs", "line": 209, "kind": "function", "symbol": "bigIntToIp", "detail": "BigInt → { v4, parts }", "excerpt": "const bigIntToIp = (v, v4) => {"}
+{"file": "mrs.mjs", "line": 217, "kind": "function", "symbol": "rangeToCidrs", "detail": "起止地址区间拆成最少的 CIDR 前缀", "excerpt": "const rangeToCidrs = (fromIp, toIp) => {"}
+{"file": "mrs.mjs", "line": 223, "kind": "branch", "symbol": "while (start <= end)", "detail": "逐块对齐切分", "excerpt": "while (start <= end) {"}
+{"file": "mrs.mjs", "line": 228, "kind": "branch", "symbol": "if (start % block !== 0n || start + block - 1n > end) break", "detail": "找最大对齐块", "excerpt": "if (start % block !== 0n || start + block - 1n > end) break"}
+{"file": "mrs.mjs", "line": 233, "kind": "branch", "symbol": "if (out.length > 100000) break", "detail": "病态输入护栏", "excerpt": "if (out.length > 100000) break // 病态输入的护栏"}
+{"file": "mrs.mjs", "line": 238, "kind": "function", "symbol": "readIpCidrSet", "detail": "读 ipcidr 体：版本 + 区间条数，每段 16+16 字节", "excerpt": "const readIpCidrSet = (r) => {"}
+{"file": "mrs.mjs", "line": 239, "kind": "branch", "symbol": "if (r.u8() !== 1) throw", "detail": "IP 表版本不是 1 报错", "excerpt": "if (r.u8() !== 1) throw new Error('.mrs 里的 IP 表版本不是 1')"}
+{"file": "mrs.mjs", "line": 242, "kind": "branch", "symbol": "for (let i = 0; i < count; i++)", "detail": "逐区间展开成 CIDR", "excerpt": "for (let i = 0; i < count; i++) {"}
+{"file": "mrs.mjs", "line": 252, "kind": "export", "symbol": "decodeMrs", "detail": "导出函数 decodeMrs(payload)：解码已 zstd 解压的 .mrs，返回 { behavior, count, parsed }", "excerpt": "export const decodeMrs = (payload) => {"}
+{"file": "mrs.mjs", "line": 254, "kind": "branch", "symbol": "if (!looksLikeMrs(buf)) throw", "detail": "魔数不对报错", "excerpt": "if (!looksLikeMrs(buf)) throw new Error('不是 .mrs 文件（魔数不对）')"}
+{"file": "mrs.mjs", "line": 256, "kind": "branch", "symbol": "r.bytes(4)", "detail": "跳过魔数", "excerpt": "r.bytes(4)"}
+{"file": "mrs.mjs", "line": 257, "kind": "field", "symbol": "behavior", "detail": "1 字节 behavior（domain/ipcidr/classical）", "excerpt": "const behavior = r.u8()"}
+{"file": "mrs.mjs", "line": 258, "kind": "field", "symbol": "count", "detail": "int64 条数，仅用于核对", "excerpt": "const count = r.i64()"}
+{"file": "mrs.mjs", "line": 259, "kind": "field", "symbol": "extra", "detail": "预留段长度", "excerpt": "const extra = r.i64()"}
+{"file": "mrs.mjs", "line": 260, "kind": "branch", "symbol": "if (extra > 0) r.bytes(extra)", "detail": "跳过预留段", "excerpt": "if (extra > 0) r.bytes(extra)"}
+{"file": "mrs.mjs", "line": 262, "kind": "default", "symbol": "out", "detail": "五个字段默认空数组：domain / domain_suffix / domain_keyword / domain_regex / ip_cidr", "excerpt": "const out = { domain: [], domain_suffix: [], domain_keyword: [], domain_regex: [], ip_cidr: [] }"}
+{"file": "mrs.mjs", "line": 263, "kind": "branch", "symbol": "behavior === MRS_BEHAVIOR.domain", "detail": "域名表分支", "excerpt": "if (behavior === MRS_BEHAVIOR.domain) {"}
+{"file": "mrs.mjs", "line": 269, "kind": "branch", "symbol": "if (key.startsWith('+.')) suffixes.add(key.slice(2))", "detail": "先收集后缀集合用于去重", "excerpt": "for (const key of keys) if (key.startsWith('+.')) suffixes.add(key.slice(2))"}
+{"file": "mrs.mjs", "line": 272, "kind": "branch", "symbol": "out.domain_suffix.push(key.slice(2))", "detail": "+.example.com 归 domain_suffix", "excerpt": "out.domain_suffix.push(key.slice(2))"}
+{"file": "mrs.mjs", "line": 275, "kind": "branch", "symbol": "key.includes('*')", "detail": "含 * 的 key 转成单层通配正则放入 domain_regex", "excerpt": "out.domain_regex.push(`^${key.replace(/[.+^${}()|[\\]\\\\?]/g, '\\\\$&').replace(/\\*/g, '[^.]+')}$`)"}
+{"file": "mrs.mjs", "line": 277, "kind": "branch", "symbol": "else if (!suffixes.has(key)) out.domain.push(key)", "detail": "精确项与后缀重复时丢弃", "excerpt": "out.domain.push(key)"}
+{"file": "mrs.mjs", "line": 280, "kind": "branch", "symbol": "behavior === MRS_BEHAVIOR.ipcidr", "detail": "IP 表分支", "excerpt": "} else if (behavior === MRS_BEHAVIOR.ipcidr) {"}
+{"file": "mrs.mjs", "line": 283, "kind": "branch", "symbol": "else throw", "detail": "classical 类型无可用名单，报错", "excerpt": "throw new Error('这个 .mrs 是 classical 类型,里面没有可直接使用的名单')"}
+{"file": "mrs.mjs", "line": 285, "kind": "branch", "symbol": "return { behavior, count, parsed: out }", "detail": "返回解码结果", "excerpt": "return { behavior, count, parsed: out }"}

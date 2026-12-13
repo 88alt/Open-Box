@@ -1,0 +1,3 @@
+{"file": "ruleset-tags.mjs", "line": 3, "kind": "constant", "symbol": "SAFE_TAG", "detail": "规则集 tag 安全字符正则 /^[A-Za-z0-9._!@-]+$/", "excerpt": "const SAFE_TAG = /^[A-Za-z0-9._!@-]+$/"}
+{"file": "ruleset-tags.mjs", "line": 4, "kind": "export", "symbol": "isSafeRulesetTag", "detail": "导出函数:tag 是字符串、符合安全字符、且不含 '..'", "excerpt": "export const isSafeRulesetTag = tag => typeof tag === 'string' && SAFE_TAG.test(tag) && !tag.includes('..')"}
+{"file": "ruleset-tags.mjs", "line": 5, "kind": "export", "symbol": "rulesetKind", "detail": "导出函数:安全 tag 且以 geoip- / geosite- 开头时返回该前缀,否则 null", "excerpt": "export const rulesetKind = tag => isSafeRulesetTag(tag) ? /^(geoip|geosite)-.+/.exec(tag)?.[1] || null : null"}

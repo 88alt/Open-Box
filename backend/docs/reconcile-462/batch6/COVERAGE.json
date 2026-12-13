@@ -1,0 +1,80 @@
+[
+ {
+  "file": "singbox-in.test.mjs",
+  "total_lines": 36,
+  "lines_read": 36,
+  "entries": 18
+ },
+ {
+  "file": "subscription-fetch.mjs",
+  "total_lines": 177,
+  "lines_read": 177,
+  "entries": 73
+ },
+ {
+  "file": "subscription-schedule.mjs",
+  "total_lines": 46,
+  "lines_read": 46,
+  "entries": 24
+ },
+ {
+  "file": "subscription-share-names.mjs",
+  "total_lines": 154,
+  "lines_read": 154,
+  "entries": 108
+ },
+ {
+  "file": "subscription-share-names.test.mjs",
+  "total_lines": 82,
+  "lines_read": 82,
+  "entries": 50
+ },
+ {
+  "file": "subscription-userinfo.mjs",
+  "total_lines": 33,
+  "lines_read": 33,
+  "entries": 22
+ },
+ {
+  "file": "subscription-userinfo.test.mjs",
+  "total_lines": 20,
+  "lines_read": 20,
+  "entries": 16
+ },
+ {
+  "file": "subscription.mjs",
+  "total_lines": 67,
+  "lines_read": 67,
+  "entries": 43
+ },
+ {
+  "file": "subscription.test.mjs",
+  "total_lines": 104,
+  "lines_read": 104,
+  "entries": 55
+ },
+ {
+  "file": "test-url.mjs",
+  "total_lines": 48,
+  "lines_read": 48,
+  "entries": 28
+ },
+ {
+  "file": "test-url.test.mjs",
+  "total_lines": 61,
+  "lines_read": 61,
+  "entries": 42
+ },
+ {
+  "file": "user-groups.mjs",
+  "total_lines": 471,
+  "lines_read": 471,
+  "entries": 206
+ },
+ {
+  "file": "user-groups.test.mjs",
+  "total_lines": 470,
+  "lines_read": 470,
+  "entries": 198
+ }
+]

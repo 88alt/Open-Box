@@ -1,0 +1,22 @@
+{"file": "subscription-userinfo.mjs", "line": 5, "kind": "constant", "symbol": "FIELDS", "detail": "['upload','download','total','expire'] 允许解析的四个字段", "excerpt": "const FIELDS = ['upload', 'download', 'total', 'expire']"}
+{"file": "subscription-userinfo.mjs", "line": 7, "kind": "export", "symbol": "parseSubscriptionUserinfo", "detail": "export const (header)：解析 subscription-userinfo 头，只解析不猜，缺的字段为 null", "excerpt": "export const parseSubscriptionUserinfo = (header) => {"}
+{"file": "subscription-userinfo.mjs", "line": 8, "kind": "default", "symbol": "text", "detail": "非字符串 header 当 '' 处理", "excerpt": "const text = typeof header === 'string' ? header : ''"}
+{"file": "subscription-userinfo.mjs", "line": 9, "kind": "branch", "symbol": "if (!text.trim())", "detail": "空/纯空白 → 返回 null", "excerpt": "if (!text.trim()) return null"}
+{"file": "subscription-userinfo.mjs", "line": 10, "kind": "default", "symbol": "out", "detail": "初始 { upload: null, download: null, total: null, expire: null }", "excerpt": "const out = { upload: null, download: null, total: null, expire: null }"}
+{"file": "subscription-userinfo.mjs", "line": 11, "kind": "constant", "symbol": "seen", "detail": "标记是否解析到至少一个合法字段，初始 false", "excerpt": "let seen = false"}
+{"file": "subscription-userinfo.mjs", "line": 12, "kind": "branch", "symbol": "for (const part of text.split(';'))", "detail": "按 ; 分段遍历", "excerpt": "for (const part of text.split(';')) {"}
+{"file": "subscription-userinfo.mjs", "line": 13, "kind": "branch", "symbol": "const i = part.indexOf('=')", "detail": "定位键值分隔符", "excerpt": "const i = part.indexOf('=')"}
+{"file": "subscription-userinfo.mjs", "line": 14, "kind": "branch", "symbol": "if (i <= 0) continue", "detail": "无键或空键跳过", "excerpt": "if (i <= 0) continue"}
+{"file": "subscription-userinfo.mjs", "line": 15, "kind": "branch", "symbol": "key", "detail": "键 trim 后转小写", "excerpt": "const key = part.slice(0, i).trim().toLowerCase()"}
+{"file": "subscription-userinfo.mjs", "line": 16, "kind": "branch", "symbol": "if (!FIELDS.includes(key)) continue", "detail": "非四个已知字段跳过", "excerpt": "if (!FIELDS.includes(key)) continue"}
+{"file": "subscription-userinfo.mjs", "line": 17, "kind": "branch", "symbol": "value", "detail": "Number(值 trim)", "excerpt": "const value = Number(part.slice(i + 1).trim())"}
+{"file": "subscription-userinfo.mjs", "line": 18, "kind": "branch", "symbol": "if (!Number.isFinite(value) || value < 0) continue", "detail": "非有限数或负数跳过", "excerpt": "if (!Number.isFinite(value) || value < 0) continue"}
+{"file": "subscription-userinfo.mjs", "line": 20, "kind": "branch", "symbol": "value === 0 && (key === 'total' || key === 'expire')", "detail": "total=0 / expire=0 视为没给，跳过", "excerpt": "if (value === 0 && (key === 'total' || key === 'expire')) continue"}
+{"file": "subscription-userinfo.mjs", "line": 21, "kind": "field", "symbol": "out[key]", "detail": "取整后写入对应字段（Math.floor）", "excerpt": "out[key] = Math.floor(value)"}
+{"file": "subscription-userinfo.mjs", "line": 22, "kind": "branch", "symbol": "seen = true", "detail": "标记已有合法字段", "excerpt": "seen = true"}
+{"file": "subscription-userinfo.mjs", "line": 24, "kind": "default", "symbol": "返回值", "detail": "seen 为真返回 out，否则 null", "excerpt": "return seen ? out : null"}
+{"file": "subscription-userinfo.mjs", "line": 28, "kind": "export", "symbol": "userinfoFromHeaders", "detail": "export const (headers)：从 fetch Response 的 headers.get 或普通对象取 subscription-userinfo", "excerpt": "export const userinfoFromHeaders = (headers) => {"}
+{"file": "subscription-userinfo.mjs", "line": 29, "kind": "branch", "symbol": "if (!headers)", "detail": "无 headers → null", "excerpt": "if (!headers) return null"}
+{"file": "subscription-userinfo.mjs", "line": 30, "kind": "branch", "symbol": "typeof headers.get === 'function'", "detail": "Headers 对象：headers.get('subscription-userinfo') 后解析", "excerpt": "if (typeof headers.get === 'function') return parseSubscriptionUserinfo(headers.get('subscription-userinfo'))"}
+{"file": "subscription-userinfo.mjs", "line": 31, "kind": "branch", "symbol": "Object.keys(headers).find(...)", "detail": "普通对象：不区分大小写查找键（缺省不中则 null）", "excerpt": "const key = Object.keys(headers).find((k) => k.toLowerCase() === 'subscription-userinfo')"}
+{"file": "subscription-userinfo.mjs", "line": 32, "kind": "default", "symbol": "普通对象分支返回", "detail": "命中键则 parseSubscriptionUserinfo(headers[key])，否则 null", "excerpt": "return key ? parseSubscriptionUserinfo(headers[key]) : null"}

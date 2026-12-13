@@ -1,0 +1,11 @@
+{"file": "groups.test.mjs", "line": 1, "kind": "import", "symbol": "node:assert/strict", "detail": "测试断言", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "groups.test.mjs", "line": 2, "kind": "import", "symbol": "node:test", "detail": "测试运行器", "excerpt": "import test from 'node:test'"}
+{"file": "groups.test.mjs", "line": 3, "kind": "import", "symbol": "groupNodesByRegion, buildProxyGroupModel", "detail": "从 ./groups.mjs 导入被测函数", "excerpt": "import { groupNodesByRegion, buildProxyGroupModel } from './groups.mjs'"}
+{"file": "groups.test.mjs", "line": 4, "kind": "import", "symbol": "createNode", "detail": "从 ./node-model.mjs 导入 createNode 构造测试节点", "excerpt": "import { createNode } from './node-model.mjs'"}
+{"file": "groups.test.mjs", "line": 6, "kind": "function", "symbol": "mk", "detail": "测试辅助：用 createNode 造 trojan 节点（a.com:443，带 password 与 tls）", "excerpt": "const mk = (tag) => createNode({ tag, type: 'trojan', server: 'a.com', server_port: 443, fields: { password: 'x', tls: { enabled: true } }, source: 'sharelink' })"}
+{"file": "groups.test.mjs", "line": 8, "kind": "test", "symbol": "groupNodesByRegion 按区域首段聚合,默认 urltest", "detail": "断言默认 groupType 为 urltest 且 nodeTags 按输入顺序聚合", "excerpt": "test('groupNodesByRegion 按区域首段聚合,默认 urltest', () => {"}
+{"file": "groups.test.mjs", "line": 16, "kind": "test", "symbol": "groupNodesByRegion 支持 select 组类型", "detail": "断言 groupType: 'select' 透传到组对象", "excerpt": "test('groupNodesByRegion 支持 select 组类型', () => {"}
+{"file": "groups.test.mjs", "line": 21, "kind": "test", "symbol": "buildProxyGroupModel 汇总所有区域组名", "detail": "断言 allGroupTags 与 regionGroups 长度", "excerpt": "test('buildProxyGroupModel 汇总所有区域组名', () => {"}
+{"file": "groups.test.mjs", "line": 27, "kind": "test", "symbol": "空输入", "detail": "空数组输入返回 groups: []", "excerpt": "test('空输入', () => {"}
+{"file": "groups.test.mjs", "line": 31, "kind": "test", "symbol": "带订阅名前缀的节点仍按地区分组", "detail": "「破晓 | 香港-01」「备用 | 香港-01」归为同一组香港，共 2 个节点", "excerpt": "test('带订阅名前缀的节点仍按地区分组,不按订阅拆开', () => {"}
+{"file": "groups.test.mjs", "line": 42, "kind": "test", "symbol": "认不出国别的节点分到「其他地区」组", "detail": "tag 为「其他-01」「破晓 | 其他-02」归组「其他地区」，避免与兜底站点集出站 tag 冲突", "excerpt": "test('认不出国别的节点分到「其他地区」组,不和兜底站点集「其他」撞出站 tag', () => {"}

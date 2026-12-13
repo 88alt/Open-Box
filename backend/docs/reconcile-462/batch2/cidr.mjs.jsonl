@@ -1,0 +1,90 @@
+{"file": "cidr.mjs", "line": 7, "kind": "constant", "symbol": "BITS", "detail": "{4:32, 6:128} address bit width per family", "excerpt": "const BITS = { 4: 32, 6: 128 }"}
+{"file": "cidr.mjs", "line": 9, "kind": "function", "symbol": "parseV4", "detail": "parse dotted quad into two 16-bit words, null if invalid", "excerpt": "const parseV4 = (s) => {"}
+{"file": "cidr.mjs", "line": 10, "kind": "constant", "symbol": "m", "detail": "regex four 1-3 digit octets", "excerpt": "const m = /^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/.exec(s)"}
+{"file": "cidr.mjs", "line": 11, "kind": "branch", "symbol": "if (!m)", "detail": "return null on regex mismatch", "excerpt": "if (!m) return null"}
+{"file": "cidr.mjs", "line": 12, "kind": "constant", "symbol": "o", "detail": "four octets as numbers", "excerpt": "const o = [Number(m[1]), Number(m[2]), Number(m[3]), Number(m[4])]"}
+{"file": "cidr.mjs", "line": 13, "kind": "branch", "symbol": "if (o.some(x > 255))", "detail": "return null out of range", "excerpt": "if (o.some((x) => x > 255)) return null"}
+{"file": "cidr.mjs", "line": 14, "kind": "default", "symbol": "return words", "detail": "[(o0<<8)|o1, (o2<<8)|o3]", "excerpt": "return [(o[0] << 8) | o[1], (o[2] << 8) | o[3]]"}
+{"file": "cidr.mjs", "line": 17, "kind": "function", "symbol": "parseV6", "detail": "parse IPv6 text into 8 words without BigInt", "excerpt": "const parseV6 = (s) => {"}
+{"file": "cidr.mjs", "line": 18, "kind": "branch", "symbol": "if (!chars || !includes(':'))", "detail": "return null invalid charset", "excerpt": "if (!/^[0-9a-fA-F:.]+$/.test(s) || !s.includes(':')) return null"}
+{"file": "cidr.mjs", "line": 20, "kind": "constant", "symbol": "text", "detail": "let text = s (mutable for embedded IPv4)", "excerpt": "let text = s"}
+{"file": "cidr.mjs", "line": 21, "kind": "constant", "symbol": "v4", "detail": "regex trailing dotted quad", "excerpt": "const v4 = /(\\d+\\.\\d+\\.\\d+\\.\\d+)$/.exec(text)"}
+{"file": "cidr.mjs", "line": 22, "kind": "branch", "symbol": "if (v4)", "detail": "convert trailing IPv4 to two hex groups", "excerpt": "if (v4) {"}
+{"file": "cidr.mjs", "line": 23, "kind": "constant", "symbol": "w", "detail": "parseV4(v4[1])", "excerpt": "const w = parseV4(v4[1])"}
+{"file": "cidr.mjs", "line": 24, "kind": "branch", "symbol": "if (w === null)", "detail": "return null invalid embedded v4", "excerpt": "if (w === null) return null"}
+{"file": "cidr.mjs", "line": 25, "kind": "field", "symbol": "text", "detail": "rewritten with w[0]/w[1] as hex words", "excerpt": "text = text.slice(0, -v4[1].length) + w[0].toString(16) + ':' + w[1].toString(16)"}
+{"file": "cidr.mjs", "line": 27, "kind": "constant", "symbol": "halves", "detail": "text.split('::')", "excerpt": "const halves = text.split('::')"}
+{"file": "cidr.mjs", "line": 28, "kind": "branch", "symbol": "if (halves.length > 2)", "detail": "return null multiple ::", "excerpt": "if (halves.length > 2) return null"}
+{"file": "cidr.mjs", "line": 29, "kind": "constant", "symbol": "head", "detail": "groups before :: (or all groups)", "excerpt": "const head = halves[0] ? halves[0].split(':') : []"}
+{"file": "cidr.mjs", "line": 30, "kind": "constant", "symbol": "tail", "detail": "groups after :: when two halves", "excerpt": "const tail = halves.length === 2 && halves[1] ? halves[1].split(':') : []"}
+{"file": "cidr.mjs", "line": 31, "kind": "branch", "symbol": "if halves.length===1 && head.length!==8", "detail": "return null wrong group count", "excerpt": "if (halves.length === 1 && head.length !== 8) return null"}
+{"file": "cidr.mjs", "line": 32, "kind": "constant", "symbol": "missing", "detail": "8 - head.length - tail.length", "excerpt": "const missing = 8 - head.length - tail.length"}
+{"file": "cidr.mjs", "line": 33, "kind": "branch", "symbol": "if missing<0 || (2 halves && missing<1)", "detail": "return null invalid compression", "excerpt": "if (missing < 0 || (halves.length === 2 && missing < 1)) return null"}
+{"file": "cidr.mjs", "line": 34, "kind": "constant", "symbol": "groups", "detail": "head + zeros + tail expanded to 8", "excerpt": "const groups = [...head, ...Array(halves.length === 2 ? missing : 0).fill('0'), ...tail]"}
+{"file": "cidr.mjs", "line": 35, "kind": "branch", "symbol": "if groups.length!==8", "detail": "return null", "excerpt": "if (groups.length !== 8) return null"}
+{"file": "cidr.mjs", "line": 37, "kind": "branch", "symbol": "for (const g of groups)", "detail": "validate each 1-4 hex digits", "excerpt": "for (const g of groups) {"}
+{"file": "cidr.mjs", "line": 38, "kind": "branch", "symbol": "if (!hex regex)", "detail": "return null bad group", "excerpt": "if (!/^[0-9a-fA-F]{1,4}$/.test(g)) return null"}
+{"file": "cidr.mjs", "line": 39, "kind": "field", "symbol": "words", "detail": "push parseInt(g,16)", "excerpt": "words.push(parseInt(g, 16))"}
+{"file": "cidr.mjs", "line": 41, "kind": "default", "symbol": "return words", "detail": "8 element word array", "excerpt": "return words"}
+{"file": "cidr.mjs", "line": 44, "kind": "function", "symbol": "formatV4", "detail": "two words to dotted quad", "excerpt": "const formatV4 = (w) => `${w[0] >> 8}.${w[0] & 0xff}.${w[1] >> 8}.${w[1] & 0xff}`"}
+{"file": "cidr.mjs", "line": 45, "kind": "function", "symbol": "formatV6", "detail": "8 words to compressed IPv6 text", "excerpt": "const formatV6 = (w) => {"}
+{"file": "cidr.mjs", "line": 46, "kind": "constant", "symbol": "groups", "detail": "words mapped to hex strings", "excerpt": "const groups = w.map((x) => x.toString(16))"}
+{"file": "cidr.mjs", "line": 48, "kind": "default", "symbol": "best", "detail": "{start:-1,len:0} longest zero run", "excerpt": "let best = { start: -1, len: 0 }"}
+{"file": "cidr.mjs", "line": 49, "kind": "branch", "symbol": "for i < 8", "detail": "find longest zero run", "excerpt": "for (let i = 0; i < 8; i++) {"}
+{"file": "cidr.mjs", "line": 50, "kind": "branch", "symbol": "if groups[i] !== '0'", "detail": "continue", "excerpt": "if (groups[i] !== '0') continue"}
+{"file": "cidr.mjs", "line": 52, "kind": "branch", "symbol": "while zeros", "detail": "advance j over zero groups", "excerpt": "while (j < 8 && groups[j] === '0') j++"}
+{"file": "cidr.mjs", "line": 53, "kind": "branch", "symbol": "if (j-i > best.len)", "detail": "record new best run", "excerpt": "if (j - i > best.len) best = { start: i, len: j - i }"}
+{"file": "cidr.mjs", "line": 54, "kind": "field", "symbol": "i", "detail": "i = j skip scanned run", "excerpt": "i = j"}
+{"file": "cidr.mjs", "line": 56, "kind": "branch", "symbol": "if (best.len < 2)", "detail": "no compression, join with colon", "excerpt": "if (best.len < 2) return groups.join(':')"}
+{"file": "cidr.mjs", "line": 57, "kind": "constant", "symbol": "left", "detail": "groups before best run", "excerpt": "const left = groups.slice(0, best.start).join(':')"}
+{"file": "cidr.mjs", "line": 58, "kind": "constant", "symbol": "right", "detail": "groups after best run", "excerpt": "const right = groups.slice(best.start + best.len).join(':')"}
+{"file": "cidr.mjs", "line": 59, "kind": "default", "symbol": "return", "detail": "left + '::' + right", "excerpt": "return `${left}::${right}`"}
+{"file": "cidr.mjs", "line": 63, "kind": "function", "symbol": "maskWords", "detail": "clear bits after prefix (network start)", "excerpt": "const maskWords = (w, prefix) => w.map((x, i) => {"}
+{"file": "cidr.mjs", "line": 64, "kind": "constant", "symbol": "keep", "detail": "prefix - i*16 bits kept in word i", "excerpt": "const keep = prefix - i * 16"}
+{"file": "cidr.mjs", "line": 65, "kind": "branch", "symbol": "if (keep >= 16)", "detail": "return x unchanged", "excerpt": "if (keep >= 16) return x"}
+{"file": "cidr.mjs", "line": 66, "kind": "branch", "symbol": "if (keep <= 0)", "detail": "return 0", "excerpt": "if (keep <= 0) return 0"}
+{"file": "cidr.mjs", "line": 67, "kind": "default", "symbol": "return masked", "detail": "x & ((0xffff << (16-keep)) & 0xffff)", "excerpt": "return x & ((0xffff << (16 - keep)) & 0xffff)"}
+{"file": "cidr.mjs", "line": 69, "kind": "function", "symbol": "fillWords", "detail": "set bits after prefix to 1 (network end)", "excerpt": "const fillWords = (w, prefix) => w.map((x, i) => {"}
+{"file": "cidr.mjs", "line": 70, "kind": "constant", "symbol": "keep", "detail": "prefix - i*16", "excerpt": "const keep = prefix - i * 16"}
+{"file": "cidr.mjs", "line": 71, "kind": "branch", "symbol": "if (keep >= 16)", "detail": "return x", "excerpt": "if (keep >= 16) return x"}
+{"file": "cidr.mjs", "line": 72, "kind": "branch", "symbol": "if (keep <= 0)", "detail": "return 0xffff", "excerpt": "if (keep <= 0) return 0xffff"}
+{"file": "cidr.mjs", "line": 73, "kind": "default", "symbol": "return filled", "detail": "x | (0xffff >> keep)", "excerpt": "return x | (0xffff >> keep)"}
+{"file": "cidr.mjs", "line": 75, "kind": "function", "symbol": "compare", "detail": "lexicographic word array compare returns -1/0/1", "excerpt": "const compare = (a, b) => {"}
+{"file": "cidr.mjs", "line": 76, "kind": "branch", "symbol": "for i < a.length", "detail": "return on first differing word", "excerpt": "for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] < b[i] ? -1 : 1"}
+{"file": "cidr.mjs", "line": 77, "kind": "default", "symbol": "return 0", "detail": "arrays equal", "excerpt": "return 0"}
+{"file": "cidr.mjs", "line": 80, "kind": "function", "symbol": "setBit", "detail": "set bit at index (0 based from MSB)", "excerpt": "const setBit = (w, index) => w.map((x, i) => (i === index >> 4 ? x | (0x8000 >> (index & 15)) : x))"}
+{"file": "cidr.mjs", "line": 83, "kind": "export", "symbol": "parseCidr", "detail": "cidr string to {family, net(masked words), prefix} or null", "excerpt": "export const parseCidr = (cidr) => {"}
+{"file": "cidr.mjs", "line": 84, "kind": "constant", "symbol": "m", "detail": "regex optional /prefix on trimmed input", "excerpt": "const m = /^([^/]+)(?:\\/(\\d{1,3}))?$/.exec(String(cidr || '').trim())"}
+{"file": "cidr.mjs", "line": 85, "kind": "branch", "symbol": "if (!m)", "detail": "return null", "excerpt": "if (!m) return null"}
+{"file": "cidr.mjs", "line": 86, "kind": "constant", "symbol": "v4", "detail": "parseV4(m[1])", "excerpt": "const v4 = parseV4(m[1])"}
+{"file": "cidr.mjs", "line": 87, "kind": "constant", "symbol": "v6", "detail": "parseV6 only when v4 null", "excerpt": "const v6 = v4 === null ? parseV6(m[1]) : null"}
+{"file": "cidr.mjs", "line": 88, "kind": "default", "symbol": "family", "detail": "4 if v4 else 6 if v6 else 0 (nested ternary)", "excerpt": "const family = v4 !== null ? 4 : v6 !== null ? 6 : 0"}
+{"file": "cidr.mjs", "line": 89, "kind": "branch", "symbol": "if (!family)", "detail": "return null", "excerpt": "if (!family) return null"}
+{"file": "cidr.mjs", "line": 90, "kind": "constant", "symbol": "bits", "detail": "BITS[family]", "excerpt": "const bits = BITS[family]"}
+{"file": "cidr.mjs", "line": 91, "kind": "default", "symbol": "prefix", "detail": "m[2] undefined -> bits (host prefix), else Number", "excerpt": "const prefix = m[2] === undefined ? bits : Number(m[2])"}
+{"file": "cidr.mjs", "line": 92, "kind": "branch", "symbol": "if prefix<0 or >bits", "detail": "return null", "excerpt": "if (prefix < 0 || prefix > bits) return null"}
+{"file": "cidr.mjs", "line": 93, "kind": "default", "symbol": "return", "detail": "{family, net: maskWords(...), prefix}", "excerpt": "return { family, net: maskWords(family === 4 ? v4 : v6, prefix), prefix }"}
+{"file": "cidr.mjs", "line": 96, "kind": "export", "symbol": "formatCidr", "detail": "{family,net,prefix} to canonical string", "excerpt": "export const formatCidr = ({ family, net, prefix }) => `${family === 4 ? formatV4(net) : formatV6(net)}/${prefix}`"}
+{"file": "cidr.mjs", "line": 98, "kind": "function", "symbol": "endOf", "detail": "fillWords(c.net, c.prefix) network end address", "excerpt": "const endOf = (c) => fillWords(c.net, c.prefix)"}
+{"file": "cidr.mjs", "line": 99, "kind": "function", "symbol": "overlaps", "detail": "same family and intervals intersect", "excerpt": "const overlaps = (a, b) => a.family === b.family && compare(a.net, endOf(b)) <= 0 && compare(b.net, endOf(a)) <= 0"}
+{"file": "cidr.mjs", "line": 100, "kind": "export", "symbol": "covers", "detail": "outer contains inner (same family)", "excerpt": "export const covers = (outer, inner) => outer.family === inner.family && compare(outer.net, inner.net) <= 0 && compare(endOf(inner), endOf(outer)) <= 0"}
+{"file": "cidr.mjs", "line": 103, "kind": "export", "symbol": "cidrsOverlap", "detail": "string cidr pair overlap test", "excerpt": "export const cidrsOverlap = (a, b) => {"}
+{"file": "cidr.mjs", "line": 104, "kind": "constant", "symbol": "x", "detail": "parseCidr(a)", "excerpt": "const x = parseCidr(a)"}
+{"file": "cidr.mjs", "line": 105, "kind": "constant", "symbol": "y", "detail": "parseCidr(b)", "excerpt": "const y = parseCidr(b)"}
+{"file": "cidr.mjs", "line": 106, "kind": "default", "symbol": "return", "detail": "Boolean(x && y && overlaps(x,y))", "excerpt": "return Boolean(x && y && overlaps(x, y))"}
+{"file": "cidr.mjs", "line": 109, "kind": "export", "symbol": "cidrContains", "detail": "does cidr contain address/cidr ip", "excerpt": "export const cidrContains = (cidr, ip) => {"}
+{"file": "cidr.mjs", "line": 110, "kind": "constant", "symbol": "c", "detail": "parseCidr(cidr)", "excerpt": "const c = parseCidr(cidr)"}
+{"file": "cidr.mjs", "line": 111, "kind": "constant", "symbol": "p", "detail": "parseCidr(ip)", "excerpt": "const p = parseCidr(ip)"}
+{"file": "cidr.mjs", "line": 112, "kind": "default", "symbol": "return", "detail": "Boolean(c && p && covers(c,p))", "excerpt": "return Boolean(c && p && covers(c, p))"}
+{"file": "cidr.mjs", "line": 116, "kind": "export", "symbol": "subtractCidrs", "detail": "bases minus holes, result as CIDR list", "excerpt": "export const subtractCidrs = (bases, holes) => {"}
+{"file": "cidr.mjs", "line": 117, "kind": "constant", "symbol": "hs", "detail": "holes parsed, invalid dropped", "excerpt": "const hs = holes.map(parseCidr).filter(Boolean)"}
+{"file": "cidr.mjs", "line": 118, "kind": "constant", "symbol": "out", "detail": "accumulator []", "excerpt": "const out = []"}
+{"file": "cidr.mjs", "line": 119, "kind": "function", "symbol": "walk", "detail": "recursive split c until disjoint from all holes", "excerpt": "const walk = (c) => {"}
+{"file": "cidr.mjs", "line": 120, "kind": "constant", "symbol": "hit", "detail": "holes overlapping c", "excerpt": "const hit = hs.filter((h) => overlaps(c, h))"}
+{"file": "cidr.mjs", "line": 121, "kind": "branch", "symbol": "if (!hit.length)", "detail": "push c and return", "excerpt": "if (!hit.length) { out.push(c); return }"}
+{"file": "cidr.mjs", "line": 122, "kind": "branch", "symbol": "if hit covers c", "detail": "fully covered, drop", "excerpt": "if (hit.some((h) => covers(h, c))) return"}
+{"file": "cidr.mjs", "line": 123, "kind": "branch", "symbol": "if (c.prefix >= BITS[c.family])", "detail": "single address, return", "excerpt": "if (c.prefix >= BITS[c.family]) return"}
+{"file": "cidr.mjs", "line": 125, "kind": "branch", "symbol": "walk lower half", "detail": "same net, prefix+1", "excerpt": "walk({ family: c.family, net: c.net, prefix: c.prefix + 1 })"}
+{"file": "cidr.mjs", "line": 126, "kind": "branch", "symbol": "walk upper half", "detail": "setBit(net, prefix), prefix+1", "excerpt": "walk({ family: c.family, net: setBit(c.net, c.prefix), prefix: c.prefix + 1 })"}
+{"file": "cidr.mjs", "line": 128, "kind": "branch", "symbol": "for (const b of bases)", "detail": "walk each parsed base", "excerpt": "for (const b of bases.map(parseCidr).filter(Boolean)) walk(b)"}
+{"file": "cidr.mjs", "line": 129, "kind": "default", "symbol": "return", "detail": "out.map(formatCidr)", "excerpt": "return out.map(formatCidr)"}

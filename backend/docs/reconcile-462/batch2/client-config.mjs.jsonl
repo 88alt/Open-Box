@@ -1,0 +1,48 @@
+{"file": "client-config.mjs", "line": 7, "kind": "import", "symbol": "isFlipBypassTag, isFlipNeedTag, isFlipTag", "detail": "from ./flip.mjs", "excerpt": "import { isFlipBypassTag, isFlipNeedTag, isFlipTag } from './flip.mjs'"}
+{"file": "client-config.mjs", "line": 8, "kind": "import", "symbol": "isNodeDirectTag", "detail": "from ./direct-hosts.mjs", "excerpt": "import { isNodeDirectTag } from './direct-hosts.mjs'"}
+{"file": "client-config.mjs", "line": 11, "kind": "export", "symbol": "CLIENT_FAKEIP_V4", "detail": "constant '198.18.0.0/16' (no overlap with router 198.19/16)", "excerpt": "export const CLIENT_FAKEIP_V4 = '198.18.0.0/16'"}
+{"file": "client-config.mjs", "line": 13, "kind": "export", "symbol": "CLIENT_RULESET_DIR", "detail": "'rulesets'", "excerpt": "export const CLIENT_RULESET_DIR = 'rulesets'"}
+{"file": "client-config.mjs", "line": 14, "kind": "export", "symbol": "CLIENT_FLIP_DIR", "detail": "'flip'", "excerpt": "export const CLIENT_FLIP_DIR = 'flip'"}
+{"file": "client-config.mjs", "line": 15, "kind": "export", "symbol": "CLIENT_CACHE_FILE", "detail": "'cache.db'", "excerpt": "export const CLIENT_CACHE_FILE = 'cache.db'"}
+{"file": "client-config.mjs", "line": 18, "kind": "export", "symbol": "clientProfilePatch", "detail": "(profile={}) → shallow patch overriding router-only features", "excerpt": "export const clientProfilePatch = (profile = {}) => {"}
+{"file": "client-config.mjs", "line": 19, "kind": "constant", "symbol": "dns", "detail": "profile.dns || {}", "excerpt": "const dns = (profile && profile.dns) || {}"}
+{"file": "client-config.mjs", "line": 22, "kind": "default", "symbol": "clientRoutes", "detail": "[] (no LAN terminals on phone)", "excerpt": "clientRoutes: [],"}
+{"file": "client-config.mjs", "line": 23, "kind": "default", "symbol": "servers", "detail": "[]", "excerpt": "servers: [],"}
+{"file": "client-config.mjs", "line": 24, "kind": "default", "symbol": "directBypass", "detail": "false", "excerpt": "directBypass: false,"}
+{"file": "client-config.mjs", "line": 26, "kind": "default", "symbol": "ipv6", "detail": "false", "excerpt": "ipv6: false,"}
+{"file": "client-config.mjs", "line": 28, "kind": "default", "symbol": "tun", "detail": "{...profile.tun, autoRedirect:false} no nft on phone", "excerpt": "tun: { ...((profile && profile.tun) || {}), autoRedirect: false },"}
+{"file": "client-config.mjs", "line": 29, "kind": "field", "symbol": "dns", "detail": "spread profile dns with overrides below", "excerpt": "dns: {"}
+{"file": "client-config.mjs", "line": 32, "kind": "default", "symbol": "dns.mode", "detail": "'hijack' (no dnsmasq/off on phone)", "excerpt": "mode: 'hijack',"}
+{"file": "client-config.mjs", "line": 34, "kind": "default", "symbol": "dns.rewrite", "detail": "enabled:false, rules default []", "excerpt": "rewrite: { ...(dns.rewrite || { rules: [] }), enabled: false },"}
+{"file": "client-config.mjs", "line": 35, "kind": "default", "symbol": "dns.filter", "detail": "enabled:false", "excerpt": "filter: { ...(dns.filter || {}), enabled: false },"}
+{"file": "client-config.mjs", "line": 45, "kind": "export", "symbol": "toClientTemplate", "detail": "(config, {selections={},flagState={},flagSelectors={}}={}) → {config, flags, ruleSets}", "excerpt": "export const toClientTemplate = (config, { selections = {}, flagState = {}, flagSelectors = {} } = {}) => {"}
+{"file": "client-config.mjs", "line": 46, "kind": "constant", "symbol": "out", "detail": "structuredClone(config)", "excerpt": "const out = structuredClone(config)"}
+{"file": "client-config.mjs", "line": 47, "kind": "file-write", "symbol": "out.inbounds", "detail": "delete inbounds (client builds own)", "excerpt": "delete out.inbounds"}
+{"file": "client-config.mjs", "line": 48, "kind": "file-write", "symbol": "out.experimental", "detail": "delete experimental", "excerpt": "delete out.experimental"}
+{"file": "client-config.mjs", "line": 49, "kind": "file-write", "symbol": "out.log", "detail": "delete log", "excerpt": "delete out.log"}
+{"file": "client-config.mjs", "line": 51, "kind": "branch", "symbol": "for out.outbounds", "detail": "apply selections as selector defaults", "excerpt": "for (const outbound of out.outbounds || []) {"}
+{"file": "client-config.mjs", "line": 52, "kind": "constant", "symbol": "chosen", "detail": "selections[outbound.tag]", "excerpt": "const chosen = selections[outbound.tag]"}
+{"file": "client-config.mjs", "line": 53, "kind": "branch", "symbol": "if selector && includes(chosen)", "detail": "outbound.default = chosen", "excerpt": "if (outbound.type === 'selector' && Array.isArray(outbound.outbounds) && outbound.outbounds.includes(chosen)) outbound.default = chosen"}
+{"file": "client-config.mjs", "line": 58, "kind": "constant", "symbol": "dns", "detail": "out.dns || {}", "excerpt": "const dns = out.dns || {}"}
+{"file": "client-config.mjs", "line": 59, "kind": "branch", "symbol": "dns.servers.map", "detail": "rewrite direct server and fakeip range", "excerpt": "dns.servers = (dns.servers || []).map((server) => {"}
+{"file": "client-config.mjs", "line": 60, "kind": "branch", "symbol": "if tag === 'dns-direct'", "detail": "replace with {type:'local', tag:'dns-direct'}", "excerpt": "if (server && server.tag === 'dns-direct') return { type: 'local', tag: 'dns-direct' }"}
+{"file": "client-config.mjs", "line": 61, "kind": "branch", "symbol": "if type === 'fakeip'", "detail": "inet4_range = CLIENT_FAKEIP_V4", "excerpt": "if (server && server.type === 'fakeip') return { ...server, inet4_range: CLIENT_FAKEIP_V4 }"}
+{"file": "client-config.mjs", "line": 62, "kind": "default", "symbol": "return server", "detail": "unchanged server", "excerpt": "return server"}
+{"file": "client-config.mjs", "line": 65, "kind": "constant", "symbol": "route", "detail": "out.route || {}", "excerpt": "const route = out.route || {}"}
+{"file": "client-config.mjs", "line": 66, "kind": "default", "symbol": "route.auto_detect_interface", "detail": "true", "excerpt": "route.auto_detect_interface = true"}
+{"file": "client-config.mjs", "line": 68, "kind": "constant", "symbol": "routerInbounds", "detail": "Set of config.inbounds tags", "excerpt": "const routerInbounds = new Set((config.inbounds || []).map((i) => i && i.tag).filter(Boolean))"}
+{"file": "client-config.mjs", "line": 69, "kind": "branch", "symbol": "if Array.isArray(route.rules)", "detail": "drop rules scoped only to router inbounds", "excerpt": "if (Array.isArray(route.rules)) {"}
+{"file": "client-config.mjs", "line": 70, "kind": "branch", "symbol": "filter rules", "detail": "remove rule whose inbound list is all router inbounds and not invert", "excerpt": "route.rules = route.rules.filter((r) => !(r && Array.isArray(r.inbound) && r.inbound.length && !r.invert && r.inbound.every((t) => routerInbounds.has(t))))"}
+{"file": "client-config.mjs", "line": 72, "kind": "constant", "symbol": "flags", "detail": "[]", "excerpt": "const flags = []"}
+{"file": "client-config.mjs", "line": 73, "kind": "constant", "symbol": "ruleSets", "detail": "[]", "excerpt": "const ruleSets = []"}
+{"file": "client-config.mjs", "line": 74, "kind": "branch", "symbol": "for route.rule_set", "detail": "rewrite paths / collect flags and rule sets", "excerpt": "for (const entry of route.rule_set || []) {"}
+{"file": "client-config.mjs", "line": 75, "kind": "branch", "symbol": "if isFlipBypassTag || isFlipNeedTag", "detail": "throw client must not contain entry dynamic sets", "excerpt": "if (isFlipBypassTag(entry.tag) || isFlipNeedTag(entry.tag)) {"}
+{"file": "client-config.mjs", "line": 79, "kind": "branch", "symbol": "if isFlipTag", "detail": "path flip/<tag>.json and push flag", "excerpt": "if (isFlipTag(entry.tag)) {"}
+{"file": "client-config.mjs", "line": 80, "kind": "field", "symbol": "entry.path", "detail": "`${CLIENT_FLIP_DIR}/${entry.tag}.json`", "excerpt": "entry.path = `${CLIENT_FLIP_DIR}/${entry.tag}.json`"}
+{"file": "client-config.mjs", "line": 81, "kind": "field", "symbol": "flags.push", "detail": "{tag, selector: flagSelectors[tag]||'', on: Boolean(flagState[tag])}", "excerpt": "flags.push({ tag: entry.tag, selector: flagSelectors[entry.tag] || '', on: Boolean(flagState[entry.tag]) })"}
+{"file": "client-config.mjs", "line": 82, "kind": "branch", "symbol": "else if isNodeDirectTag", "detail": "path rulesets/<tag>.json written by App", "excerpt": "} else if (isNodeDirectTag(entry.tag)) {"}
+{"file": "client-config.mjs", "line": 84, "kind": "field", "symbol": "entry.path", "detail": "`${CLIENT_RULESET_DIR}/${entry.tag}.json`", "excerpt": "entry.path = `${CLIENT_RULESET_DIR}/${entry.tag}.json`"}
+{"file": "client-config.mjs", "line": 85, "kind": "branch", "symbol": "else if entry.type === 'local'", "detail": "ruleset .srs path and collect tag", "excerpt": "} else if (entry.type === 'local') {"}
+{"file": "client-config.mjs", "line": 86, "kind": "field", "symbol": "entry.path", "detail": "`${CLIENT_RULESET_DIR}/${entry.tag}.srs`", "excerpt": "entry.path = `${CLIENT_RULESET_DIR}/${entry.tag}.srs`"}
+{"file": "client-config.mjs", "line": 87, "kind": "field", "symbol": "ruleSets.push", "detail": "entry.tag", "excerpt": "ruleSets.push(entry.tag)"}
+{"file": "client-config.mjs", "line": 90, "kind": "default", "symbol": "return", "detail": "{ config: out, flags, ruleSets }", "excerpt": "return { config: out, flags, ruleSets }"}

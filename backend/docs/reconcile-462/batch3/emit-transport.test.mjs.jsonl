@@ -1,0 +1,9 @@
+{"file": "emit-transport.test.mjs", "line": 1, "kind": "import", "symbol": "assert", "detail": "node:assert/strict", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "emit-transport.test.mjs", "line": 2, "kind": "import", "symbol": "test", "detail": "node:test", "excerpt": "import test from 'node:test'"}
+{"file": "emit-transport.test.mjs", "line": 3, "kind": "import", "symbol": "buildTransport", "detail": "从 ./emit-outbound.mjs 导入", "excerpt": "import { buildTransport } from './emit-outbound.mjs'"}
+{"file": "emit-transport.test.mjs", "line": 4, "kind": "import", "symbol": "emitEndpoint", "detail": "从 ./emit-endpoint.mjs 导入", "excerpt": "import { emitEndpoint } from './emit-endpoint.mjs'"}
+{"file": "emit-transport.test.mjs", "line": 6, "kind": "test", "symbol": "grpc 只输出 service_name", "detail": "path 里的 serviceName 去前导 /，headers 忽略", "excerpt": "test('buildTransport:grpc 只输出 service_name,v2rayN 放在 path 里的 serviceName 也认（去掉开头的 /）', () => {"}
+{"file": "emit-transport.test.mjs", "line": 11, "kind": "test", "symbol": "http 的 host 列表与 headers 归并", "detail": "headers.Host 逗号拆成数组，其它 header 保留", "excerpt": "test('buildTransport:http 是 host 列表 + path,分享链接里的 headers.Host 归到 host,其它 header 保留', () => {"}
+{"file": "emit-transport.test.mjs", "line": 18, "kind": "test", "symbol": "ws 保留 path/headers 并拆 early data", "detail": "?ed=2048 拆成 max_early_data 与 header 名", "excerpt": "test('buildTransport:ws 保留 path/headers,path 里 v2rayN 的 ?ed=2048 拆成 early data 字段', () => {"}
+{"file": "emit-transport.test.mjs", "line": 25, "kind": "test", "symbol": "httpupgrade 单 host；quic 无字段；tcp/xhttp 不输出", "detail": "undefined 断言", "excerpt": "test('buildTransport:httpupgrade 是单个 host;quic 没有字段;tcp / 不认识的类型（xhttp 老记录）不输出 transport', () => {"}
+{"file": "emit-transport.test.mjs", "line": 32, "kind": "test", "symbol": "emitEndpoint 裸 IP 补前缀", "detail": "10.0.0.2→/32、fd00::2→/128、已带前缀不动", "excerpt": "test('emitEndpoint:wireguard 裸 IP 补 /32、/128,已带前缀的不动', () => {"}

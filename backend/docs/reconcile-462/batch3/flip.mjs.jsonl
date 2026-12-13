@@ -1,0 +1,46 @@
+{"file": "flip.mjs", "line": 1, "kind": "import", "symbol": "createHash", "detail": "node:crypto，用于开关 tag", "excerpt": "import { createHash } from 'node:crypto'"}
+{"file": "flip.mjs", "line": 2, "kind": "import", "symbol": "withoutShareGuard", "detail": "从 ./client-routes.mjs 导入", "excerpt": "import { withoutShareGuard } from './client-routes.mjs'"}
+{"file": "flip.mjs", "line": 17, "kind": "export", "symbol": "FLIP_TAG_PREFIX", "detail": "常量 obflip-", "excerpt": "export const FLIP_TAG_PREFIX = 'obflip-'"}
+{"file": "flip.mjs", "line": 18, "kind": "export", "symbol": "FLIP_FALLBACK_TAG", "detail": "常量 obflip-fallback", "excerpt": "export const FLIP_FALLBACK_TAG = `${FLIP_TAG_PREFIX}fallback`"}
+{"file": "flip.mjs", "line": 19, "kind": "export", "symbol": "FLIP_BYPASS_PREFIX", "detail": "常量 obflip-byp-", "excerpt": "export const FLIP_BYPASS_PREFIX = `${FLIP_TAG_PREFIX}byp-`"}
+{"file": "flip.mjs", "line": 20, "kind": "export", "symbol": "FLIP_DIR_NAME", "detail": "常量 flip", "excerpt": "export const FLIP_DIR_NAME = 'flip'"}
+{"file": "flip.mjs", "line": 22, "kind": "export", "symbol": "isFlipTag", "detail": "字符串且以 obflip- 开头", "excerpt": "export const isFlipTag = (tag) => typeof tag === 'string' && tag.startsWith(FLIP_TAG_PREFIX)"}
+{"file": "flip.mjs", "line": 23, "kind": "export", "symbol": "isFlipBypassTag", "detail": "字符串且以 obflip-byp- 开头", "excerpt": "export const isFlipBypassTag = (tag) => typeof tag === 'string' && tag.startsWith(FLIP_BYPASS_PREFIX)"}
+{"file": "flip.mjs", "line": 27, "kind": "export", "symbol": "flipFlagTag", "detail": "按站点集 id（或 name）sha256 前 12 位十六进制生成 tag", "excerpt": "export const flipFlagTag = (policy) => `${FLIP_TAG_PREFIX}${createHash('sha256').update(String((policy && (policy.id || policy.name)) || '')).digest('hex').slice(0, 12)}`"}
+{"file": "flip.mjs", "line": 28, "kind": "export", "symbol": "flipBypassTag", "detail": "旁路 tag：obflip-byp-<geoTag>", "excerpt": "export const flipBypassTag = (geoTag) => `${FLIP_BYPASS_PREFIX}${geoTag}`"}
+{"file": "flip.mjs", "line": 34, "kind": "export", "symbol": "FLIP_NEED_PREFIX", "detail": "常量 obflip-need-", "excerpt": "export const FLIP_NEED_PREFIX = `${FLIP_TAG_PREFIX}need-`"}
+{"file": "flip.mjs", "line": 35, "kind": "export", "symbol": "flipNeedTag", "detail": "入内核白名单 tag：obflip-need-<geoTag>", "excerpt": "export const flipNeedTag = (geoTag) => `${FLIP_NEED_PREFIX}${geoTag}`"}
+{"file": "flip.mjs", "line": 36, "kind": "export", "symbol": "FLIP_NEED_ALL", "detail": "obflip-need-all", "excerpt": "export const FLIP_NEED_ALL = `${FLIP_NEED_PREFIX}all`"}
+{"file": "flip.mjs", "line": 37, "kind": "export", "symbol": "FLIP_NEED_FAKEIP", "detail": "obflip-need-fakeip", "excerpt": "export const FLIP_NEED_FAKEIP = `${FLIP_NEED_PREFIX}fakeip`"}
+{"file": "flip.mjs", "line": 38, "kind": "export", "symbol": "FLIP_NEED_CIDR", "detail": "obflip-need-cidr", "excerpt": "export const FLIP_NEED_CIDR = `${FLIP_NEED_PREFIX}cidr`"}
+{"file": "flip.mjs", "line": 39, "kind": "export", "symbol": "FLIP_NEED_FIXED", "detail": "三份固定 tag 数组", "excerpt": "export const FLIP_NEED_FIXED = [FLIP_NEED_ALL, FLIP_NEED_FAKEIP, FLIP_NEED_CIDR]"}
+{"file": "flip.mjs", "line": 40, "kind": "export", "symbol": "isFlipNeedTag", "detail": "字符串且以 obflip-need- 开头", "excerpt": "export const isFlipNeedTag = (tag) => typeof tag === 'string' && tag.startsWith(FLIP_NEED_PREFIX)"}
+{"file": "flip.mjs", "line": 43, "kind": "export", "symbol": "flipFlagMap", "detail": "名称 → 开关 tag 的 Map", "excerpt": "export const flipFlagMap = (conf) => {"}
+{"file": "flip.mjs", "line": 45, "kind": "branch", "symbol": "activePolicies 遍历", "detail": "每个生效站点集写入 name→flipFlagTag", "excerpt": "for (const policy of (conf && conf.activePolicies) || []) map.set(policy.name, flipFlagTag(policy))"}
+{"file": "flip.mjs", "line": 46, "kind": "branch", "symbol": "兜底", "detail": "兜底名称映射到 FLIP_FALLBACK_TAG", "excerpt": "if (conf && conf.fallback && conf.fallback.name) map.set(conf.fallback.name, FLIP_FALLBACK_TAG)"}
+{"file": "flip.mjs", "line": 52, "kind": "export", "symbol": "FLIP_FLAG_ON", "detail": "source 文件内容：network tcp/udp 命中一切", "excerpt": "export const FLIP_FLAG_ON = JSON.stringify({ version: 3, rules: [{ network: ['tcp', 'udp'] }] })"}
+{"file": "flip.mjs", "line": 53, "kind": "export", "symbol": "FLIP_FLAG_OFF", "detail": "source 文件内容：永远不会命中的 obflip-off.invalid", "excerpt": "export const FLIP_FLAG_OFF = JSON.stringify({ version: 3, rules: [{ domain: ['obflip-off.invalid'] }] })"}
+{"file": "flip.mjs", "line": 54, "kind": "export", "symbol": "flipFlagContent", "detail": "on 为真返回 ON，否则 OFF", "excerpt": "export const flipFlagContent = (on) => (on ? FLIP_FLAG_ON : FLIP_FLAG_OFF)"}
+{"file": "flip.mjs", "line": 59, "kind": "constant", "symbol": "FLIP_BYPASS_PLACEHOLDER", "detail": "占位地址 192.0.2.255/32 与 2001:db8:ffff::ffff/128", "excerpt": "export const FLIP_BYPASS_PLACEHOLDER = ['192.0.2.255/32', '2001:db8:ffff::ffff/128']"}
+{"file": "flip.mjs", "line": 60, "kind": "export", "symbol": "flipPlaceholderSource", "detail": "生成含占位 ip_cidr 的 source 内容", "excerpt": "export const flipPlaceholderSource = () => JSON.stringify({ version: 3, rules: [{ ip_cidr: FLIP_BYPASS_PLACEHOLDER }] })"}
+{"file": "flip.mjs", "line": 63, "kind": "constant", "symbol": "FLIP_PLACEHOLDER_SRS_BASE64", "detail": "内嵌编译后的占位 .srs 字节（46 字节）", "excerpt": "export const FLIP_PLACEHOLDER_SRS_BASE64 = 'U1JTAnjaYmRgY2SAACaWAwxM/8GEgAIj747//6ESDP8xBf4zAAIAAP//StUOeA=='"}
+{"file": "flip.mjs", "line": 66, "kind": "export", "symbol": "andRule", "detail": "构造 logical/and 规则，过滤空子规则后附 tail", "excerpt": "export const andRule = (subRules, tail = {}) => ({ type: 'logical', mode: 'and', rules: subRules.filter((r) => r && Object.keys(r).length > 0), ...tail })"}
+{"file": "flip.mjs", "line": 72, "kind": "export", "symbol": "flipFlagOfRule", "detail": "找出规则内唯一的开关 tag", "excerpt": "export const flipFlagOfRule = (rule) => {"}
+{"file": "flip.mjs", "line": 73, "kind": "branch", "symbol": "非 logical/and", "detail": "返回空串", "excerpt": "if (!rule || rule.type !== 'logical' || rule.mode !== 'and' || !Array.isArray(rule.rules)) return ''"}
+{"file": "flip.mjs", "line": 76, "kind": "branch", "symbol": "单个开关子规则", "detail": "rule_set 长度为 1、是 flip tag 非 bypass、且只有该键时返回 tag", "excerpt": "if (tags.length === 1 && isFlipTag(tags[0]) && !isFlipBypassTag(tags[0]) && Object.keys(sub).length === 1) return tags[0]"}
+{"file": "flip.mjs", "line": 80, "kind": "export", "symbol": "flattenFlipRule", "detail": "按开关状态展平规则，OFF 返回 null", "excerpt": "export const flattenFlipRule = (rawRule, flipState = {}) => {"}
+{"file": "flip.mjs", "line": 82, "kind": "function", "symbol": "withoutShareGuard", "detail": "先去掉终端分流的共享网络守卫", "excerpt": "const rule = withoutShareGuard(rawRule)"}
+{"file": "flip.mjs", "line": 84, "kind": "branch", "symbol": "isOn", "detail": "flipState 为 true 或该 tag 为真", "excerpt": "const isOn = (tag) => flipState === true || Boolean(flipState && flipState[tag])"}
+{"file": "flip.mjs", "line": 85, "kind": "branch", "symbol": "flag", "detail": "flipFlagOfRule(rule)", "excerpt": "const flag = flipFlagOfRule(rule)"}
+{"file": "flip.mjs", "line": 86, "kind": "branch", "symbol": "无开关", "detail": "处理兜底单条规则或原样返回", "excerpt": "if (!flag) {"}
+{"file": "flip.mjs", "line": 89, "kind": "branch", "symbol": "兜底单条 { rule_set: [tag] }", "detail": "非 logical、单个 flip tag 时按开关决定", "excerpt": "if (rule && rule.type !== 'logical' && tags.length === 1 && isFlipTag(tags[0]) && !isFlipBypassTag(tags[0])) {"}
+{"file": "flip.mjs", "line": 90, "kind": "branch", "symbol": "开关 OFF", "detail": "返回 null", "excerpt": "if (!isOn(tags[0])) return null"}
+{"file": "flip.mjs", "line": 97, "kind": "branch", "symbol": "带开关规则 OFF", "detail": "返回 null", "excerpt": "if (!isOn(flag)) return null"}
+{"file": "flip.mjs", "line": 98, "kind": "field", "symbol": "tail", "detail": "拆出 type/mode/rules 之外的动作字段", "excerpt": "const { type: _t, mode: _m, rules, ...tail } = rule"}
+{"file": "flip.mjs", "line": 102, "kind": "branch", "symbol": "合并子规则", "detail": "跳过开关子规则，其余 Object.assign", "excerpt": "for (const sub of rules) {"}
+{"file": "flip.mjs", "line": 106, "kind": "function", "symbol": "flattenFlipRule 返回", "detail": "合并后的普通规则 + tail", "excerpt": "return { ...flat, ...tail }"}
+{"file": "flip.mjs", "line": 110, "kind": "export", "symbol": "flipFlagStates", "detail": "按类别表计算每个开关状态", "excerpt": "export const flipFlagStates = (conf, classes) => {"}
+{"file": "flip.mjs", "line": 112, "kind": "branch", "symbol": "非直连即 ON", "detail": "classes 中没有该名称时为 false，否则 classes[name] !== direct", "excerpt": "for (const [name, tag] of flipFlagMap(conf)) out[tag] = Object.prototype.hasOwnProperty.call(classes || {}, name) ? classes[name] !== 'direct' : false"}
+{"file": "flip.mjs", "line": 117, "kind": "export", "symbol": "flipBypassCandidates", "detail": "所有站点集引用的 geoip-* 集合，去重保序", "excerpt": "export const flipBypassCandidates = (conf) => {"}
+{"file": "flip.mjs", "line": 120, "kind": "branch", "symbol": "geoip 过滤", "detail": "/^geoip-/ 的 ruleset 加入 Set", "excerpt": "for (const tag of policy.rulesets || []) if (/^geoip-/.test(tag)) seen.add(tag)"}
+{"file": "flip.mjs", "line": 122, "kind": "function", "symbol": "flipBypassCandidates 返回", "detail": "返回候选数组", "excerpt": "return [...seen]"}

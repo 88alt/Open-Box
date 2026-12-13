@@ -1,0 +1,92 @@
+[
+ {
+  "file": "anytls.test.mjs",
+  "total_lines": 95,
+  "lines_read": 95,
+  "entries": 32
+ },
+ {
+  "file": "chain-proxy.mjs",
+  "total_lines": 165,
+  "lines_read": 165,
+  "entries": 83
+ },
+ {
+  "file": "chain-proxy.test.mjs",
+  "total_lines": 123,
+  "lines_read": 123,
+  "entries": 75
+ },
+ {
+  "file": "config.mjs",
+  "total_lines": 381,
+  "lines_read": 381,
+  "entries": 148
+ },
+ {
+  "file": "dns-filter.mjs",
+  "total_lines": 214,
+  "lines_read": 214,
+  "entries": 105
+ },
+ {
+  "file": "dns-rewrite.mjs",
+  "total_lines": 197,
+  "lines_read": 197,
+  "entries": 94
+ },
+ {
+  "file": "dns-upstream.mjs",
+  "total_lines": 83,
+  "lines_read": 83,
+  "entries": 39
+ },
+ {
+  "file": "dns.mjs",
+  "total_lines": 502,
+  "lines_read": 502,
+  "entries": 200
+ },
+ {
+  "file": "node-dns.mjs",
+  "total_lines": 87,
+  "lines_read": 87,
+  "entries": 44
+ },
+ {
+  "file": "routing-model.mjs",
+  "total_lines": 871,
+  "lines_read": 871,
+  "entries": 297
+ },
+ {
+  "file": "routing.mjs",
+  "total_lines": 361,
+  "lines_read": 361,
+  "entries": 140
+ },
+ {
+  "file": "rule-list.mjs",
+  "total_lines": 147,
+  "lines_read": 147,
+  "entries": 53
+ },
+ {
+  "file": "rule-owner.mjs",
+  "total_lines": 148,
+  "lines_read": 148,
+  "entries": 69
+ },
+ {
+  "file": "ruleset-tags.mjs",
+  "total_lines": 5,
+  "lines_read": 5,
+  "entries": 3
+ },
+ {
+  "file": "tun-options.mjs",
+  "total_lines": 26,
+  "lines_read": 26,
+  "entries": 13
+ }
+]

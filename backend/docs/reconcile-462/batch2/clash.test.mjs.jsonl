@@ -1,0 +1,107 @@
+{"file": "clash.test.mjs", "line": 1, "kind": "import", "symbol": "assert", "detail": "node:assert/strict", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "clash.test.mjs", "line": 2, "kind": "import", "symbol": "test", "detail": "node:test", "excerpt": "import test from 'node:test'"}
+{"file": "clash.test.mjs", "line": 3, "kind": "import", "symbol": "parseClashProxies", "detail": "from ./clash.mjs", "excerpt": "import { parseClashProxies } from './clash.mjs'"}
+{"file": "clash.test.mjs", "line": 5, "kind": "constant", "symbol": "yamlDoc", "detail": "fixture with US-SS ss, JP-VMess vmess ws, HK-Trojan, WG wireguard, SG-VLESS ws+flow, DE-Hy2 obfs, FR-Tuic alpn, Legacy snell", "excerpt": "const yamlDoc = `"}
+{"file": "clash.test.mjs", "line": 77, "kind": "test", "symbol": "parseClashProxies 映射七协议子集,跳过未知", "detail": "main mapping coverage", "excerpt": "test('parseClashProxies 映射七协议子集,跳过未知', () => {"}
+{"file": "clash.test.mjs", "line": 78, "kind": "field", "symbol": "nodes, skipped", "detail": "parseClashProxies(yamlDoc)", "excerpt": "const { nodes, skipped } = parseClashProxies(yamlDoc)"}
+{"file": "clash.test.mjs", "line": 79, "kind": "field", "symbol": "byName", "detail": "Object.fromEntries by originalTag", "excerpt": "const byName = Object.fromEntries(nodes.map((n) => [n.originalTag, n]))"}
+{"file": "clash.test.mjs", "line": 81, "kind": "test", "symbol": "assert US-SS type", "detail": "shadowsocks", "excerpt": "assert.equal(byName['US-SS'].type, 'shadowsocks')"}
+{"file": "clash.test.mjs", "line": 82, "kind": "test", "symbol": "assert US-SS method", "detail": "aes-256-gcm", "excerpt": "assert.equal(byName['US-SS'].fields.method, 'aes-256-gcm')"}
+{"file": "clash.test.mjs", "line": 83, "kind": "test", "symbol": "assert US-SS password", "detail": "sspw", "excerpt": "assert.equal(byName['US-SS'].fields.password, 'sspw')"}
+{"file": "clash.test.mjs", "line": 85, "kind": "test", "symbol": "assert JP-VMess type", "detail": "vmess", "excerpt": "assert.equal(byName['JP-VMess'].type, 'vmess')"}
+{"file": "clash.test.mjs", "line": 86, "kind": "test", "symbol": "assert vmess uuid", "detail": "1111... uuid", "excerpt": "assert.equal(byName['JP-VMess'].fields.uuid, '11111111-1111-1111-1111-111111111111')"}
+{"file": "clash.test.mjs", "line": 87, "kind": "test", "symbol": "assert vmess alter_id", "detail": "0", "excerpt": "assert.equal(byName['JP-VMess'].fields.alter_id, 0)"}
+{"file": "clash.test.mjs", "line": 88, "kind": "test", "symbol": "assert vmess transport type", "detail": "ws", "excerpt": "assert.equal(byName['JP-VMess'].fields.transport.type, 'ws')"}
+{"file": "clash.test.mjs", "line": 89, "kind": "test", "symbol": "assert vmess ws path", "detail": "/vm", "excerpt": "assert.equal(byName['JP-VMess'].fields.transport.path, '/vm')"}
+{"file": "clash.test.mjs", "line": 90, "kind": "test", "symbol": "assert vmess ws Host", "detail": "cdn.jp.com", "excerpt": "assert.equal(byName['JP-VMess'].fields.transport.headers.Host, 'cdn.jp.com')"}
+{"file": "clash.test.mjs", "line": 91, "kind": "test", "symbol": "assert vmess tls enabled", "detail": "true", "excerpt": "assert.equal(byName['JP-VMess'].fields.tls.enabled, true)"}
+{"file": "clash.test.mjs", "line": 92, "kind": "test", "symbol": "assert vmess server_name", "detail": "jp.example.com", "excerpt": "assert.equal(byName['JP-VMess'].fields.tls.server_name, 'jp.example.com')"}
+{"file": "clash.test.mjs", "line": 94, "kind": "test", "symbol": "assert trojan type", "detail": "trojan", "excerpt": "assert.equal(byName['HK-Trojan'].type, 'trojan')"}
+{"file": "clash.test.mjs", "line": 95, "kind": "test", "symbol": "assert trojan password", "detail": "tjpw", "excerpt": "assert.equal(byName['HK-Trojan'].fields.password, 'tjpw')"}
+{"file": "clash.test.mjs", "line": 97, "kind": "test", "symbol": "assert wireguard type", "detail": "wireguard", "excerpt": "assert.equal(byName['WG'].type, 'wireguard')"}
+{"file": "clash.test.mjs", "line": 98, "kind": "test", "symbol": "assert wg private_key", "detail": "privkey==", "excerpt": "assert.equal(byName['WG'].fields.private_key, 'privkey==')"}
+{"file": "clash.test.mjs", "line": 99, "kind": "test", "symbol": "assert wg peer_public_key", "detail": "pubkey==", "excerpt": "assert.equal(byName['WG'].fields.peer_public_key, 'pubkey==')"}
+{"file": "clash.test.mjs", "line": 100, "kind": "test", "symbol": "assert wg local_address", "detail": "['10.0.0.2']", "excerpt": "assert.deepEqual(byName['WG'].fields.local_address, ['10.0.0.2'])"}
+{"file": "clash.test.mjs", "line": 102, "kind": "test", "symbol": "assert vless type", "detail": "vless", "excerpt": "assert.equal(byName['SG-VLESS'].type, 'vless')"}
+{"file": "clash.test.mjs", "line": 103, "kind": "test", "symbol": "assert vless uuid", "detail": "2222... uuid", "excerpt": "assert.equal(byName['SG-VLESS'].fields.uuid, '22222222-2222-2222-2222-222222222222')"}
+{"file": "clash.test.mjs", "line": 104, "kind": "test", "symbol": "assert vless flow", "detail": "xtls-rprx-vision", "excerpt": "assert.equal(byName['SG-VLESS'].fields.flow, 'xtls-rprx-vision')"}
+{"file": "clash.test.mjs", "line": 105, "kind": "test", "symbol": "assert vless transport type", "detail": "ws", "excerpt": "assert.equal(byName['SG-VLESS'].fields.transport.type, 'ws')"}
+{"file": "clash.test.mjs", "line": 106, "kind": "test", "symbol": "assert vless ws path", "detail": "/vl", "excerpt": "assert.equal(byName['SG-VLESS'].fields.transport.path, '/vl')"}
+{"file": "clash.test.mjs", "line": 107, "kind": "test", "symbol": "assert vless ws Host", "detail": "cdn.sg.com", "excerpt": "assert.equal(byName['SG-VLESS'].fields.transport.headers.Host, 'cdn.sg.com')"}
+{"file": "clash.test.mjs", "line": 108, "kind": "test", "symbol": "assert vless tls enabled", "detail": "true", "excerpt": "assert.equal(byName['SG-VLESS'].fields.tls.enabled, true)"}
+{"file": "clash.test.mjs", "line": 109, "kind": "test", "symbol": "assert vless server_name", "detail": "sg.example.com", "excerpt": "assert.equal(byName['SG-VLESS'].fields.tls.server_name, 'sg.example.com')"}
+{"file": "clash.test.mjs", "line": 111, "kind": "test", "symbol": "assert hysteria2 type", "detail": "hysteria2", "excerpt": "assert.equal(byName['DE-Hy2'].type, 'hysteria2')"}
+{"file": "clash.test.mjs", "line": 112, "kind": "test", "symbol": "assert hy2 password", "detail": "hy2pw", "excerpt": "assert.equal(byName['DE-Hy2'].fields.password, 'hy2pw')"}
+{"file": "clash.test.mjs", "line": 113, "kind": "test", "symbol": "assert hy2 server_name", "detail": "de.example.com", "excerpt": "assert.equal(byName['DE-Hy2'].fields.tls.server_name, 'de.example.com')"}
+{"file": "clash.test.mjs", "line": 114, "kind": "test", "symbol": "assert hy2 obfs type", "detail": "salamander", "excerpt": "assert.equal(byName['DE-Hy2'].fields.obfs.type, 'salamander')"}
+{"file": "clash.test.mjs", "line": 115, "kind": "test", "symbol": "assert hy2 obfs password", "detail": "obfspw", "excerpt": "assert.equal(byName['DE-Hy2'].fields.obfs.password, 'obfspw')"}
+{"file": "clash.test.mjs", "line": 117, "kind": "test", "symbol": "assert tuic type", "detail": "tuic", "excerpt": "assert.equal(byName['FR-Tuic'].type, 'tuic')"}
+{"file": "clash.test.mjs", "line": 118, "kind": "test", "symbol": "assert tuic uuid", "detail": "3333... uuid", "excerpt": "assert.equal(byName['FR-Tuic'].fields.uuid, '33333333-3333-3333-3333-333333333333')"}
+{"file": "clash.test.mjs", "line": 119, "kind": "test", "symbol": "assert tuic password", "detail": "tuicpw", "excerpt": "assert.equal(byName['FR-Tuic'].fields.password, 'tuicpw')"}
+{"file": "clash.test.mjs", "line": 120, "kind": "test", "symbol": "assert tuic congestion_control", "detail": "bbr", "excerpt": "assert.equal(byName['FR-Tuic'].fields.congestion_control, 'bbr')"}
+{"file": "clash.test.mjs", "line": 121, "kind": "test", "symbol": "assert tuic server_name", "detail": "fr.example.com", "excerpt": "assert.equal(byName['FR-Tuic'].fields.tls.server_name, 'fr.example.com')"}
+{"file": "clash.test.mjs", "line": 122, "kind": "test", "symbol": "assert tuic alpn", "detail": "['h3']", "excerpt": "assert.deepEqual(byName['FR-Tuic'].fields.tls.alpn, ['h3'])"}
+{"file": "clash.test.mjs", "line": 124, "kind": "test", "symbol": "assert unsupported skipped", "detail": "[{name:Legacy,type:snell,reason:unsupported-type}]", "excerpt": "assert.deepEqual(skipped, [{ name: 'Legacy', type: 'snell', reason: 'unsupported-type' }])"}
+{"file": "clash.test.mjs", "line": 129, "kind": "test", "symbol": "clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint", "detail": "tls.insecure and utls preserved", "excerpt": "test('clash hysteria2 / tuic 采集 skip-cert-verify 与 client-fingerprint', () => {"}
+{"file": "clash.test.mjs", "line": 130, "kind": "constant", "symbol": "yaml", "detail": "3 inline proxies: H hy2 skip-cert, T tuic alpn+fingerprint, P hy2 plain", "excerpt": "const yaml = ["}
+{"file": "clash.test.mjs", "line": 136, "kind": "field", "symbol": "nodes", "detail": "parseClashProxies(yaml)", "excerpt": "const { nodes } = parseClashProxies(yaml)"}
+{"file": "clash.test.mjs", "line": 137, "kind": "field", "symbol": "byName", "detail": "keyed by n.tag", "excerpt": "const byName = Object.fromEntries(nodes.map((n) => [n.tag, n]))"}
+{"file": "clash.test.mjs", "line": 138, "kind": "test", "symbol": "assert H insecure", "detail": "tls.insecure true", "excerpt": "assert.equal(byName.H.fields.tls.insecure, true)"}
+{"file": "clash.test.mjs", "line": 139, "kind": "test", "symbol": "assert H server_name", "detail": "kami.im", "excerpt": "assert.equal(byName.H.fields.tls.server_name, 'kami.im')"}
+{"file": "clash.test.mjs", "line": 140, "kind": "test", "symbol": "assert H obfs password", "detail": "o", "excerpt": "assert.equal(byName.H.fields.obfs.password, 'o')"}
+{"file": "clash.test.mjs", "line": 141, "kind": "test", "symbol": "assert T insecure", "detail": "tls.insecure true", "excerpt": "assert.equal(byName.T.fields.tls.insecure, true)"}
+{"file": "clash.test.mjs", "line": 142, "kind": "test", "symbol": "assert T alpn", "detail": "['h3','h2']", "excerpt": "assert.deepEqual(byName.T.fields.tls.alpn, ['h3', 'h2'])"}
+{"file": "clash.test.mjs", "line": 143, "kind": "test", "symbol": "assert T utls", "detail": "{enabled:true,fingerprint:chrome}", "excerpt": "assert.deepEqual(byName.T.fields.tls.utls, { enabled: true, fingerprint: 'chrome' })"}
+{"file": "clash.test.mjs", "line": 144, "kind": "test", "symbol": "assert T congestion_control", "detail": "bbr", "excerpt": "assert.equal(byName.T.fields.congestion_control, 'bbr')"}
+{"file": "clash.test.mjs", "line": 146, "kind": "test", "symbol": "assert P insecure undefined", "detail": "no skip-cert-verify stays strict", "excerpt": "assert.equal(byName.P.fields.tls.insecure, undefined)"}
+{"file": "clash.test.mjs", "line": 147, "kind": "test", "symbol": "assert P tls enabled", "detail": "true", "excerpt": "assert.equal(byName.P.fields.tls.enabled, true)"}
+{"file": "clash.test.mjs", "line": 150, "kind": "test", "symbol": "Clash unsafe client-fingerprint 归一为 chrome", "detail": "fingerprint field", "excerpt": "test('Clash unsafe client-fingerprint 归一为 chrome', () => {"}
+{"file": "clash.test.mjs", "line": 151, "kind": "field", "symbol": "nodes", "detail": "parse trojan with client-fingerprint unsafe", "excerpt": "const { nodes } = parseClashProxies('proxies:\\n  - {name: U, type: trojan, server: u.example.com, port: 443, password: pw, tls: true, client-fingerprint: unsafe}')"}
+{"file": "clash.test.mjs", "line": 152, "kind": "test", "symbol": "assert fingerprint chrome", "detail": "unsafe normalized", "excerpt": "assert.equal(nodes[0].fields.tls.utls.fingerprint, 'chrome')"}
+{"file": "clash.test.mjs", "line": 155, "kind": "test", "symbol": "非 Clash 文本返回空", "detail": "yaml without proxies", "excerpt": "test('非 Clash 文本返回空', () => {"}
+{"file": "clash.test.mjs", "line": 156, "kind": "test", "symbol": "assert nodes empty", "detail": "parseClashProxies('just: a string').nodes deepEqual []", "excerpt": "assert.deepEqual(parseClashProxies('just: a string').nodes, [])"}
+{"file": "clash.test.mjs", "line": 159, "kind": "test", "symbol": "clash vless reality + h2 归一 + ss obfs 插件按 SIP003", "detail": "reality opts, h2 transport, plugin mapping", "excerpt": "test('clash vless reality + h2 归一 + ss obfs 插件按 SIP003 带过去', () => {"}
+{"file": "clash.test.mjs", "line": 160, "kind": "constant", "symbol": "doc", "detail": "fixture R-VLESS reality+h2, SS-Plugin obfs, SS-ShadowTLS, R-NullSid", "excerpt": "const doc = `"}
+{"file": "clash.test.mjs", "line": 200, "kind": "field", "symbol": "nodes, skipped", "detail": "parseClashProxies(doc)", "excerpt": "const { nodes, skipped } = parseClashProxies(doc)"}
+{"file": "clash.test.mjs", "line": 201, "kind": "field", "symbol": "r", "detail": "nodes.find originalTag R-VLESS", "excerpt": "const r = nodes.find((n) => n.originalTag === 'R-VLESS')"}
+{"file": "clash.test.mjs", "line": 202, "kind": "test", "symbol": "assert reality public_key", "detail": "Wlpa...", "excerpt": "assert.equal(r.fields.tls.reality.public_key, 'WlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlpaWlo')"}
+{"file": "clash.test.mjs", "line": 203, "kind": "test", "symbol": "assert reality short_id", "detail": "01ab", "excerpt": "assert.equal(r.fields.tls.reality.short_id, '01ab')"}
+{"file": "clash.test.mjs", "line": 204, "kind": "test", "symbol": "assert utls fingerprint", "detail": "chrome", "excerpt": "assert.equal(r.fields.tls.utls.fingerprint, 'chrome')"}
+{"file": "clash.test.mjs", "line": 205, "kind": "test", "symbol": "assert h2 transport type", "detail": "http (h2 normalized)", "excerpt": "assert.equal(r.fields.transport.type, 'http')"}
+{"file": "clash.test.mjs", "line": 206, "kind": "test", "symbol": "assert h2 path", "detail": "/h2", "excerpt": "assert.equal(r.fields.transport.path, '/h2')"}
+{"file": "clash.test.mjs", "line": 207, "kind": "test", "symbol": "assert h2 Host", "detail": "cdn.com", "excerpt": "assert.equal(r.fields.transport.headers.Host, 'cdn.com')"}
+{"file": "clash.test.mjs", "line": 208, "kind": "field", "symbol": "ssp", "detail": "nodes.find SS-Plugin", "excerpt": "const ssp = nodes.find((n) => n.originalTag === 'SS-Plugin')"}
+{"file": "clash.test.mjs", "line": 209, "kind": "test", "symbol": "assert obfs plugin", "detail": "obfs-local", "excerpt": "assert.equal(ssp.fields.plugin, 'obfs-local')"}
+{"file": "clash.test.mjs", "line": 210, "kind": "test", "symbol": "assert plugin_opts", "detail": "obfs=http;obfs-host=www.bing.com", "excerpt": "assert.equal(ssp.fields.plugin_opts, 'obfs=http;obfs-host=www.bing.com')"}
+{"file": "clash.test.mjs", "line": 212, "kind": "test", "symbol": "assert shadow-tls skipped", "detail": "reason unsupported-plugin detail shadow-tls", "excerpt": "assert.deepEqual(skipped, [{ name: 'SS-ShadowTLS', type: 'ss', reason: 'unsupported-plugin', detail: 'shadow-tls' }])"}
+{"file": "clash.test.mjs", "line": 214, "kind": "field", "symbol": "r2", "detail": "nodes.find R-NullSid", "excerpt": "const r2 = nodes.find((n) => n.originalTag === 'R-NullSid')"}
+{"file": "clash.test.mjs", "line": 215, "kind": "test", "symbol": "assert null short_id", "detail": "undefined not string null", "excerpt": "assert.equal(r2.fields.tls.reality.short_id, undefined)"}
+{"file": "clash.test.mjs", "line": 216, "kind": "test", "symbol": "assert flow normalized", "detail": "xtls-rprx-vision-udp443 → xtls-rprx-vision", "excerpt": "assert.equal(r2.fields.flow, 'xtls-rprx-vision')"}
+{"file": "clash.test.mjs", "line": 219, "kind": "test", "symbol": "数字密码转字符串;kcp/xhttp 记为 skipped", "detail": "STRING_FIELDS coercion and unsupported transport", "excerpt": "test('YAML 里不加引号的数字密码转成字符串;kcp / xhttp 传输层的条目记为 skipped', () => {"}
+{"file": "clash.test.mjs", "line": 220, "kind": "constant", "symbol": "yaml", "detail": "NUM trojan password 12345678, SSNUM ss password 000123, KCP vmess, XH vless", "excerpt": "const yaml = ["}
+{"file": "clash.test.mjs", "line": 227, "kind": "field", "symbol": "nodes, skipped", "detail": "parseClashProxies(yaml)", "excerpt": "const { nodes, skipped } = parseClashProxies(yaml)"}
+{"file": "clash.test.mjs", "line": 228, "kind": "field", "symbol": "byName", "detail": "keyed by tag", "excerpt": "const byName = Object.fromEntries(nodes.map((n) => [n.tag, n]))"}
+{"file": "clash.test.mjs", "line": 229, "kind": "test", "symbol": "assert NUM password", "detail": "'12345678'", "excerpt": "assert.equal(byName.NUM.fields.password, '12345678')"}
+{"file": "clash.test.mjs", "line": 230, "kind": "test", "symbol": "assert NUM password typeof", "detail": "string", "excerpt": "assert.equal(typeof byName.NUM.fields.password, 'string')"}
+{"file": "clash.test.mjs", "line": 231, "kind": "test", "symbol": "assert SSNUM password", "detail": "'123' (leading zeros dropped by YAML number)", "excerpt": "assert.equal(byName.SSNUM.fields.password, '123')"}
+{"file": "clash.test.mjs", "line": 232, "kind": "test", "symbol": "assert skipped names", "detail": "['KCP','XH'] sorted", "excerpt": "assert.deepEqual(skipped.map((s) => s.name).sort(), ['KCP', 'XH'])"}
+{"file": "clash.test.mjs", "line": 233, "kind": "test", "symbol": "assert skipped reason", "detail": "every reason unsupported-transport with detail", "excerpt": "assert.ok(skipped.every((s) => s.reason === 'unsupported-transport' && s.detail))"}
+{"file": "clash.test.mjs", "line": 236, "kind": "test", "symbol": "Clash socks5 收进来;带 tls 的 skipped", "detail": "socks outbound has no TLS", "excerpt": "test('Clash socks5 收进来;带 tls 的记为 skipped（内核的 socks 出站没有 TLS）', () => {"}
+{"file": "clash.test.mjs", "line": 237, "kind": "constant", "symbol": "yaml", "detail": "SK with user/pass number, SKANON anonymous, SKTLS tls true", "excerpt": "const yaml = ["}
+{"file": "clash.test.mjs", "line": 243, "kind": "field", "symbol": "nodes, skipped", "detail": "parseClashProxies(yaml)", "excerpt": "const { nodes, skipped } = parseClashProxies(yaml)"}
+{"file": "clash.test.mjs", "line": 244, "kind": "field", "symbol": "byName", "detail": "keyed by tag", "excerpt": "const byName = Object.fromEntries(nodes.map((n) => [n.tag, n]))"}
+{"file": "clash.test.mjs", "line": 245, "kind": "test", "symbol": "assert SK type", "detail": "socks", "excerpt": "assert.equal(byName.SK.type, 'socks')"}
+{"file": "clash.test.mjs", "line": 246, "kind": "test", "symbol": "assert SK username", "detail": "alice", "excerpt": "assert.equal(byName.SK.fields.username, 'alice')"}
+{"file": "clash.test.mjs", "line": 247, "kind": "test", "symbol": "assert SK password", "detail": "'123456' string", "excerpt": "assert.equal(byName.SK.fields.password, '123456')          // 数字密码转成字符串"}
+{"file": "clash.test.mjs", "line": 248, "kind": "test", "symbol": "assert SK password typeof", "detail": "string", "excerpt": "assert.equal(typeof byName.SK.fields.password, 'string')"}
+{"file": "clash.test.mjs", "line": 249, "kind": "test", "symbol": "assert anonymous username", "detail": "undefined", "excerpt": "assert.equal(byName.SKANON.fields.username, undefined)"}
+{"file": "clash.test.mjs", "line": 250, "kind": "test", "symbol": "assert SKTLS skipped", "detail": "names ['SKTLS']", "excerpt": "assert.deepEqual(skipped.map((s) => s.name), ['SKTLS'])"}
+{"file": "clash.test.mjs", "line": 253, "kind": "test", "symbol": "ws/h2 没写 servername 时 SNI 按 Host 头兜底", "detail": "CF optimized IP nodes", "excerpt": "test('vless / vmess / trojan 套 ws、h2 没写 servername 时 SNI 按 Host 头兜底（CF 优选:server 是 IP,域名只在 Host 里）', () => {"}
+{"file": "clash.test.mjs", "line": 254, "kind": "constant", "symbol": "yaml", "detail": "cf-vless, cf-vless-sni, cf-vmess-h2, cf-trojan, plain-vless", "excerpt": "const yaml = `proxies:"}
+{"file": "clash.test.mjs", "line": 261, "kind": "field", "symbol": "nodes", "detail": "parseClashProxies(yaml)", "excerpt": "const { nodes } = parseClashProxies(yaml)"}
+{"file": "clash.test.mjs", "line": 262, "kind": "field", "symbol": "by", "detail": "keyed by originalTag", "excerpt": "const by = Object.fromEntries(nodes.map((n) => [n.originalTag, n]))"}
+{"file": "clash.test.mjs", "line": 263, "kind": "test", "symbol": "assert cf-vless server_name", "detail": "cdn.example.com from Host", "excerpt": "assert.equal(by['cf-vless'].fields.tls.server_name, 'cdn.example.com')"}
+{"file": "clash.test.mjs", "line": 264, "kind": "test", "symbol": "assert cf-vless-sni server_name", "detail": "explicit sni.example.com wins", "excerpt": "assert.equal(by['cf-vless-sni'].fields.tls.server_name, 'sni.example.com')   // 写了 servername 就用它"}
+{"file": "clash.test.mjs", "line": 265, "kind": "test", "symbol": "assert cf-vmess-h2 server_name", "detail": "h2.example.com", "excerpt": "assert.equal(by['cf-vmess-h2'].fields.tls.server_name, 'h2.example.com')"}
+{"file": "clash.test.mjs", "line": 266, "kind": "test", "symbol": "assert cf-trojan server_name", "detail": "tj.example.com from Host", "excerpt": "assert.equal(by['cf-trojan'].fields.tls.server_name, 'tj.example.com')"}
+{"file": "clash.test.mjs", "line": 267, "kind": "test", "symbol": "assert plain-vless server_name", "detail": "undefined when no Host", "excerpt": "assert.equal(by['plain-vless'].fields.tls.server_name, undefined)          // 没 Host 就不猜"}

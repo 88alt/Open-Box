@@ -1,0 +1,14 @@
+route
+/
+/:catchAll(.*)
+/login
+/setup
+connections
+kernel
+logs
+overview
+proxies
+routing
+rules
+settings
+subscriptions

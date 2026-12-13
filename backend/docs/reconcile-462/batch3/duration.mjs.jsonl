@@ -1,0 +1,8 @@
+{"file": "duration.mjs", "line": 2, "kind": "export", "symbol": "parseDuration", "detail": "解析 sing-box 时长写法，返回毫秒，解析不出返回 0", "excerpt": "export const parseDuration = (raw) => {"}
+{"file": "duration.mjs", "line": 3, "kind": "branch", "symbol": "数字输入", "detail": "有限数字按秒乘 1000 返回", "excerpt": "if (typeof raw === 'number' && Number.isFinite(raw)) return raw * 1000"}
+{"file": "duration.mjs", "line": 4, "kind": "default", "symbol": "text", "detail": "String(raw||'').trim()", "excerpt": "const text = String(raw || '').trim()"}
+{"file": "duration.mjs", "line": 5, "kind": "branch", "symbol": "空串", "detail": "返回 0", "excerpt": "if (!text) return 0"}
+{"file": "duration.mjs", "line": 6, "kind": "branch", "symbol": "纯数字字符串", "detail": "按秒乘 1000", "excerpt": "if (/^\\d+$/.test(text)) return Number(text) * 1000"}
+{"file": "duration.mjs", "line": 9, "kind": "branch", "symbol": "matchAll", "detail": "匹配 (数字)(ms|h|m|s) 组合", "excerpt": "for (const m of text.matchAll(/(\\d+(?:\\.\\d+)?)(ms|h|m|s)/g)) {"}
+{"file": "duration.mjs", "line": 12, "kind": "branch", "symbol": "单位换算", "detail": "h*3600000、m*60000、s*1000、其余（ms）原值", "excerpt": "total += m[2] === 'h' ? n * 3600_000 : m[2] === 'm' ? n * 60_000 : m[2] === 's' ? n * 1000 : n"}
+{"file": "duration.mjs", "line": 14, "kind": "default", "symbol": "兜底返回", "detail": "没有匹配到任何单位时返回 0", "excerpt": "return matched ? total : 0"}

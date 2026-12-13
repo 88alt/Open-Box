@@ -1,0 +1,14 @@
+{"file": "icon-index.mjs", "line": 5, "kind": "import", "symbol": "fs", "detail": "node:fs，用于读取 resources/icons.json.gz", "excerpt": "import fs from 'node:fs'"}
+{"file": "icon-index.mjs", "line": 6, "kind": "import", "symbol": "zlib", "detail": "node:zlib，gunzip 解压索引", "excerpt": "import zlib from 'node:zlib'"}
+{"file": "icon-index.mjs", "line": 7, "kind": "import", "symbol": "fileURLToPath", "detail": "node:url，把 import.meta.url 转成路径", "excerpt": "import { fileURLToPath } from 'node:url'"}
+{"file": "icon-index.mjs", "line": 9, "kind": "constant", "symbol": "ICON_INDEX_FILE", "detail": "随包图标索引路径 ../resources/icons.json.gz", "excerpt": "export const ICON_INDEX_FILE = fileURLToPath(new URL('../resources/icons.json.gz', import.meta.url))"}
+{"file": "icon-index.mjs", "line": 12, "kind": "export", "symbol": "normalizeIconCode", "detail": "导出函数 normalizeIconCode(code)：国家码大写，globe:/misc:/brand: 前缀与 id 小写", "excerpt": "export const normalizeIconCode = (code) => {"}
+{"file": "icon-index.mjs", "line": 14, "kind": "branch", "symbol": "if (!value) return ''", "detail": "空值返回空串", "excerpt": "if (!value) return ''"}
+{"file": "icon-index.mjs", "line": 15, "kind": "branch", "symbol": "/^(globe|misc|brand):(.+)$/i", "detail": "带前缀的代码拆分后统一小写", "excerpt": "const prefixed = /^(globe|misc|brand):(.+)$/i.exec(value)"}
+{"file": "icon-index.mjs", "line": 16, "kind": "branch", "symbol": "prefixed ? ... : value.toUpperCase()", "detail": "无前缀按国家代码大写", "excerpt": "return prefixed ? `${prefixed[1].toLowerCase()}:${prefixed[2].toLowerCase()}` : value.toUpperCase()"}
+{"file": "icon-index.mjs", "line": 20, "kind": "export", "symbol": "loadIconIndex", "detail": "导出函数 loadIconIndex(file = ICON_INDEX_FILE)：读 gz 并 JSON.parse，读不到返回 {}", "excerpt": "export const loadIconIndex = (file = ICON_INDEX_FILE) => {"}
+{"file": "icon-index.mjs", "line": 21, "kind": "branch", "symbol": "try { ... } catch { return {} }", "detail": "文件缺失/损坏时静默降级为空索引，不让同步失败", "excerpt": "try {"}
+{"file": "icon-index.mjs", "line": 23, "kind": "branch", "symbol": "index && typeof index === 'object' ? index : {}", "detail": "非对象结果也降级为空索引", "excerpt": "return index && typeof index === 'object' ? index : {}"}
+{"file": "icon-index.mjs", "line": 30, "kind": "export", "symbol": "iconsFor", "detail": "导出函数 iconsFor(codes, index = loadIconIndex())：按代码取 SVG 原文，未命中的代码不出现", "excerpt": "export const iconsFor = (codes, index = loadIconIndex()) => {"}
+{"file": "icon-index.mjs", "line": 32, "kind": "branch", "symbol": "for (const code of codes)", "detail": "逐代码规范化后查表", "excerpt": "for (const code of codes) {"}
+{"file": "icon-index.mjs", "line": 34, "kind": "branch", "symbol": "if (key && typeof index[key] === 'string')", "detail": "仅收录字符串值，重复代码自然去重", "excerpt": "if (key && typeof index[key] === 'string') out[key] = index[key]"}

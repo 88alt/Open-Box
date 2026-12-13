@@ -1,0 +1,13 @@
+{"file": "tun-options.mjs", "line": 11, "kind": "export", "symbol": "TUN_INTERFACE_NAME", "detail": "导出 'openbox-tun':固定 tun 接口名(不用 tun0 以免被占用)", "excerpt": "export const TUN_INTERFACE_NAME = 'openbox-tun'"}
+{"file": "tun-options.mjs", "line": 12, "kind": "export", "symbol": "TUN_STACKS", "detail": "导出 ['mixed','gvisor','system']:可选协议栈", "excerpt": "export const TUN_STACKS = Object.freeze(['mixed', 'gvisor', 'system'])"}
+{"file": "tun-options.mjs", "line": 13, "kind": "export", "symbol": "TUN_MTU_MIN", "detail": "导出 1280:MTU 下限", "excerpt": "export const TUN_MTU_MIN = 1280"}
+{"file": "tun-options.mjs", "line": 14, "kind": "export", "symbol": "TUN_MTU_MAX", "detail": "导出 65535:MTU 上限", "excerpt": "export const TUN_MTU_MAX = 65535"}
+{"file": "tun-options.mjs", "line": 15, "kind": "export", "symbol": "TUN_MSS_MIN", "detail": "导出 536:TCP MSS 下限", "excerpt": "export const TUN_MSS_MIN = 536"}
+{"file": "tun-options.mjs", "line": 16, "kind": "export", "symbol": "TUN_MSS_MAX", "detail": "导出 65495:TCP MSS 上限", "excerpt": "export const TUN_MSS_MAX = 65495"}
+{"file": "tun-options.mjs", "line": 18, "kind": "function", "symbol": "tun", "detail": "取档案 tun 对象,非对象时按空对象", "excerpt": "const tun = (profile) => (profile && profile.tun && typeof profile.tun === 'object' ? profile.tun : {})"}
+{"file": "tun-options.mjs", "line": 20, "kind": "export", "symbol": "isTunStack", "detail": "导出函数:协议栈是否在 TUN_STACKS 里", "excerpt": "export const isTunStack = (v) => TUN_STACKS.includes(v)"}
+{"file": "tun-options.mjs", "line": 21, "kind": "export", "symbol": "isTunMtu", "detail": "导出函数:0 表示不写,否则须为 1280..65535 整数", "excerpt": "export const isTunMtu = (v) => v === 0 || (Number.isInteger(v) && v >= TUN_MTU_MIN && v <= TUN_MTU_MAX)"}
+{"file": "tun-options.mjs", "line": 22, "kind": "export", "symbol": "isTunMss", "detail": "导出函数:0 表示不钳制,否则须为 536..65495 整数", "excerpt": "export const isTunMss = (v) => v === 0 || (Number.isInteger(v) && v >= TUN_MSS_MIN && v <= TUN_MSS_MAX)"}
+{"file": "tun-options.mjs", "line": 24, "kind": "default", "symbol": "tunStack", "detail": "档案 tun.stack 非法或缺省时返回 'mixed'", "excerpt": "export const tunStack = (profile) => (isTunStack(tun(profile).stack) ? tun(profile).stack : 'mixed')"}
+{"file": "tun-options.mjs", "line": 25, "kind": "default", "symbol": "tunMtu", "detail": "档案 tun.mtu 非法或缺省时返回 0(内核默认 9000)", "excerpt": "export const tunMtu = (profile) => (isTunMtu(tun(profile).mtu) ? tun(profile).mtu : 0)"}
+{"file": "tun-options.mjs", "line": 26, "kind": "default", "symbol": "tunTcpMss", "detail": "档案 tun.tcpMss 非法或缺省时返回 0(不钳制)", "excerpt": "export const tunTcpMss = (profile) => (isTunMss(tun(profile).tcpMss) ? tun(profile).tcpMss : 0)"}

@@ -1,0 +1,89 @@
+{"file": "rename.mjs", "line": 1, "kind": "export", "symbol": "DEFAULT_REGION_DICT/DEFAULT_FEATURE_KEYWORDS/DEFAULT_EXCLUDE_KEYWORDS", "detail": "re-export 自 ./dictionaries.mjs，对外暴露三个默认词典", "excerpt": "export { DEFAULT_REGION_DICT, DEFAULT_FEATURE_KEYWORDS, DEFAULT_EXCLUDE_KEYWORDS } from './dictionaries.mjs'"}
+{"file": "rename.mjs", "line": 2, "kind": "import", "symbol": "DEFAULT_REGION_DICT as REGIONS, DEFAULT_FEATURE_KEYWORDS as FEATURES, DEFAULT_EXCLUDE_KEYWORDS as EXCLUDES", "detail": "从 ./dictionaries.mjs 导入并重命名三个默认词典", "excerpt": "import {"}
+{"file": "rename.mjs", "line": 7, "kind": "import", "symbol": "FALLBACK_REGION_DICT", "detail": "从 ./countries.mjs 导入内置全部国家目录，作为订阅词典未命中时的兜底", "excerpt": "import { FALLBACK_REGION_DICT } from './countries.mjs'"}
+{"file": "rename.mjs", "line": 12, "kind": "constant", "symbol": "SHORT_ASCII_CODE", "detail": "正则 /^[a-z]{2,3}$/i，判定纯 ASCII 2~3 位短码需 token 边界匹配", "excerpt": "const SHORT_ASCII_CODE = /^[a-z]{2,3}$/i"}
+{"file": "rename.mjs", "line": 21, "kind": "constant", "symbol": "REGIONAL_INDICATOR_PAIR", "detail": "正则 /[\\u{1F1E6}-\\u{1F1FF}]{2}/gu，成对国旗 emoji 的区域指示符", "excerpt": "const REGIONAL_INDICATOR_PAIR = /[\\u{1F1E6}-\\u{1F1FF}]{2}/gu"}
+{"file": "rename.mjs", "line": 22, "kind": "export", "symbol": "normalizeForMatch", "detail": "导出箭头函数：国旗转 ASCII 字母并补空格保 token 边界，再 toLowerCase", "excerpt": "export const normalizeForMatch = (text) =>"}
+{"file": "rename.mjs", "line": 23, "kind": "default", "symbol": "normalizeForMatch:text", "detail": "入参空值兜底 String(text || '')，null/undefined 归一为空串", "excerpt": "String(text || '')"}
+{"file": "rename.mjs", "line": 24, "kind": "function", "symbol": "REPLACE_CALLBACK(flag)", "detail": "replace 回调：区域指示符逐个减 0x1f1e6 加 97 还原为 a-z，两侧补空格", "excerpt": ".replace(REGIONAL_INDICATOR_PAIR, (flag) =>"}
+{"file": "rename.mjs", "line": 31, "kind": "export", "symbol": "keywordMatches", "detail": "导出函数：单个关键词对已归一化文本做匹配，与动态组共用同一套语义", "excerpt": "export const keywordMatches = (lower, kw) => {"}
+{"file": "rename.mjs", "line": 33, "kind": "branch", "symbol": "!needle", "detail": "关键词为空/全空白时直接返回 false", "excerpt": "if (!needle) return false"}
+{"file": "rename.mjs", "line": 34, "kind": "branch", "symbol": "SHORT_ASCII_CODE.test(needle)", "detail": "短码走 token 边界正则，否则走 includes", "excerpt": "if (SHORT_ASCII_CODE.test(needle)) {"}
+{"file": "rename.mjs", "line": 37, "kind": "branch", "symbol": "tail", "detail": "needle==='cn' 时追加 (?!2(?![0-9])) 例外，使 cn2 线路不算中国；其余为空串", "excerpt": "const tail = needle === 'cn' ? '(?!2(?![0-9]))' : ''"}
+{"file": "rename.mjs", "line": 38, "kind": "constant", "symbol": "boundary", "detail": "动态构造 new RegExp('(^|[^a-z])'+needle+tail+'([^a-z]|$)','i')", "excerpt": "const boundary = new RegExp(`(^|[^a-z])${needle}${tail}([^a-z]|$)`, 'i')"}
+{"file": "rename.mjs", "line": 39, "kind": "branch", "symbol": "boundary.test(lower)", "detail": "短码命中立即返回 true", "excerpt": "return boundary.test(lower)"}
+{"file": "rename.mjs", "line": 41, "kind": "default", "symbol": "lower.includes(needle)", "detail": "非短码（CJK/城市名/emoji）走 includes 子串匹配", "excerpt": "return lower.includes(needle)"}
+{"file": "rename.mjs", "line": 44, "kind": "export", "symbol": "matchRegion", "detail": "导出函数：按词典顺序遍历 region.keywords，返回首个命中的 {code,name}", "excerpt": "export const matchRegion = (name, dict) => {"}
+{"file": "rename.mjs", "line": 46, "kind": "branch", "symbol": "for (const region of dict)", "detail": "外层按词典顺序遍历，顺序即优先级", "excerpt": "for (const region of dict) {"}
+{"file": "rename.mjs", "line": 47, "kind": "branch", "symbol": "for (const kw of region.keywords)", "detail": "内层按关键词顺序遍历", "excerpt": "for (const kw of region.keywords) {"}
+{"file": "rename.mjs", "line": 48, "kind": "branch", "symbol": "keywordMatches(lower, kw)", "detail": "命中即返回 {code: region.code, name: region.name}", "excerpt": "if (keywordMatches(lower, kw)) return { code: region.code, name: region.name }"}
+{"file": "rename.mjs", "line": 51, "kind": "default", "symbol": "matchRegion:null", "detail": "全部未命中的默认返回 null", "excerpt": "return null"}
+{"file": "rename.mjs", "line": 56, "kind": "export", "symbol": "toFeatureKeywords", "detail": "导出函数：兼容旧档案两层 featureDict，扁平化为关键词字符串数组", "excerpt": "export const toFeatureKeywords = (input) => {"}
+{"file": "rename.mjs", "line": 57, "kind": "branch", "symbol": "!Array.isArray(input)", "detail": "非数组输入默认返回 []", "excerpt": "if (!Array.isArray(input)) return []"}
+{"file": "rename.mjs", "line": 60, "kind": "branch", "symbol": "typeof item === 'string'", "detail": "字符串项：trim 非空才 push", "excerpt": "if (typeof item === 'string') {"}
+{"file": "rename.mjs", "line": 62, "kind": "branch", "symbol": "item && Array.isArray(item.keywords)", "detail": "旧结构 {label, keywords}：把 keywords 逐项 trim 后 push", "excerpt": "} else if (item && Array.isArray(item.keywords)) {"}
+{"file": "rename.mjs", "line": 66, "kind": "default", "symbol": "toFeatureKeywords:out", "detail": "返回扁平关键词数组", "excerpt": "return out"}
+{"file": "rename.mjs", "line": 72, "kind": "export", "symbol": "extractFeatures", "detail": "导出函数：返回节点名命中的特征关键词（大写、去重、按关键词表顺序）", "excerpt": "export const extractFeatures = (name, dict) => {"}
+{"file": "rename.mjs", "line": 77, "kind": "branch", "symbol": "!needle || !lower.includes(needle)", "detail": "空关键词或未命中则 continue", "excerpt": "if (!needle || !lower.includes(needle)) continue"}
+{"file": "rename.mjs", "line": 78, "kind": "branch", "symbol": "shown", "detail": "命中的关键词统一转大写作为展示值", "excerpt": "const shown = String(kw).toUpperCase()"}
+{"file": "rename.mjs", "line": 79, "kind": "branch", "symbol": "!hits.includes(shown)", "detail": "去重：同名特征只登记一次，避免 IPLC-IPLC", "excerpt": "if (!hits.includes(shown)) hits.push(shown)"}
+{"file": "rename.mjs", "line": 81, "kind": "default", "symbol": "extractFeatures:hits", "detail": "无命中时返回空数组", "excerpt": "return hits"}
+{"file": "rename.mjs", "line": 84, "kind": "function", "symbol": "applyTemplate", "detail": "内部函数：模板替换 {feature}/{region}/{seq}，替换值用函数形式避免 $& 特殊字符", "excerpt": "const applyTemplate = (template, region, feature, seq) => {"}
+{"file": "rename.mjs", "line": 89, "kind": "branch", "symbol": "if (feature)", "detail": "有特征时直接替换 {feature}", "excerpt": "if (feature) {"}
+{"file": "rename.mjs", "line": 90, "kind": "branch", "symbol": "out.replace('{feature}', () => feature)", "detail": "函数形式替换，防止 feature 中的 $& / $1 被当作替换模式", "excerpt": "out = out.replace('{feature}', () => feature)"}
+{"file": "rename.mjs", "line": 91, "kind": "branch", "symbol": "else", "detail": "无特征时连同紧邻的一个分隔符一起移除 {feature}", "excerpt": "} else {"}
+{"file": "rename.mjs", "line": 94, "kind": "branch", "symbol": "if (a && b) return a", "detail": "两侧都有分隔符时合并为一个（保留 a），否则整段删除", "excerpt": "if (a && b) return a"}
+{"file": "rename.mjs", "line": 98, "kind": "default", "symbol": "{region}/{seq}", "detail": "再依次替换 {region} 与 {seq}，同样使用函数形式", "excerpt": "return out.replace('{region}', () => region).replace('{seq}', () => seq)"}
+{"file": "rename.mjs", "line": 104, "kind": "export", "symbol": "isExcludedName", "detail": "导出函数：原名命中任一过滤关键词即整条丢弃", "excerpt": "export const isExcludedName = (name, keywords) => {"}
+{"file": "rename.mjs", "line": 105, "kind": "default", "symbol": "keywords", "detail": "非数组关键词表默认按 [] 处理", "excerpt": "const list = Array.isArray(keywords) ? keywords : []"}
+{"file": "rename.mjs", "line": 106, "kind": "branch", "symbol": "!list.length", "detail": "空关键词表直接返回 false", "excerpt": "if (!list.length) return false"}
+{"file": "rename.mjs", "line": 108, "kind": "branch", "symbol": "list.some(kw => ... keywordMatches)", "detail": "任一词非空且命中则返回 true，复用 keywordMatches 的 token 边界", "excerpt": "return list.some((kw) => String(kw).trim() && keywordMatches(lower, kw))"}
+{"file": "rename.mjs", "line": 120, "kind": "export", "symbol": "excludeNodes", "detail": "导出函数：改名/预览前统一过滤，返回 kept/excluded/disabled 三类", "excerpt": "export const excludeNodes = (nodes, options = {}) => {"}
+{"file": "rename.mjs", "line": 121, "kind": "default", "symbol": "keywords", "detail": "options.excludeKeywords 缺省取 EXCLUDES", "excerpt": "const keywords = options.excludeKeywords || EXCLUDES"}
+{"file": "rename.mjs", "line": 122, "kind": "default", "symbol": "disabledSet", "detail": "options.disabled 非数组时按 [] 构造 Set", "excerpt": "const disabledSet = new Set(Array.isArray(options.disabled) ? options.disabled : [])"}
+{"file": "rename.mjs", "line": 126, "kind": "branch", "symbol": "for (const node of nodes)", "detail": "逐节点分类", "excerpt": "for (const node of nodes) {"}
+{"file": "rename.mjs", "line": 127, "kind": "branch", "symbol": "disabledSet.has(node.originalTag)", "detail": "命中手动禁用名单 -> disabled", "excerpt": "if (disabledSet.has(node.originalTag)) disabled.push(node)"}
+{"file": "rename.mjs", "line": 128, "kind": "branch", "symbol": "else if isExcludedName", "detail": "命中规则过滤关键词 -> excluded", "excerpt": "else if (isExcludedName(node.originalTag, keywords)) excluded.push(node)"}
+{"file": "rename.mjs", "line": 129, "kind": "branch", "symbol": "else", "detail": "其余进入 kept", "excerpt": "else kept.push(node)"}
+{"file": "rename.mjs", "line": 131, "kind": "default", "symbol": "{kept, excluded, disabled}", "detail": "返回三分类结果", "excerpt": "return { kept, excluded, disabled }"}
+{"file": "rename.mjs", "line": 135, "kind": "export", "symbol": "subscriptionRenameOptions", "detail": "导出函数：前缀始终由当前订阅名派生，忽略旧档案 prefix 文本", "excerpt": "export const subscriptionRenameOptions = (options, name) => {"}
+{"file": "rename.mjs", "line": 136, "kind": "default", "symbol": "raw", "detail": "options 非对象时置为 undefined", "excerpt": "const raw = options && typeof options === 'object' ? options : undefined"}
+{"file": "rename.mjs", "line": 137, "kind": "field", "symbol": "prefix", "detail": "剔除档案中保存的 prefix 字段（Object.entries 过滤 key !== 'prefix'）", "excerpt": "const base = raw ? Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'prefix')) : undefined"}
+{"file": "rename.mjs", "line": 138, "kind": "branch", "symbol": "base.usePrefix && name.trim()", "detail": "启用前缀且订阅名非空才写入 prefix: name.trim()", "excerpt": "const effective = base && base.usePrefix && typeof name === 'string' && name.trim()"}
+{"file": "rename.mjs", "line": 141, "kind": "default", "symbol": "{base, effective}", "detail": "返回原始 base 与生效 effective 两份选项", "excerpt": "return { base, effective }"}
+{"file": "rename.mjs", "line": 144, "kind": "export", "symbol": "renameNodes", "detail": "导出主函数：按地区/特征/序号生成 tag，写回 regionCode/regionName 并排序", "excerpt": "export const renameNodes = (nodes, options = {}) => {"}
+{"file": "rename.mjs", "line": 147, "kind": "default", "symbol": "enabled", "detail": "options.enabled !== false，默认启用改名", "excerpt": "const enabled = options.enabled !== false"}
+{"file": "rename.mjs", "line": 148, "kind": "default", "symbol": "regionDict", "detail": "缺省取内置 REGIONS 词典", "excerpt": "const regionDict = options.regionDict || REGIONS"}
+{"file": "rename.mjs", "line": 151, "kind": "default", "symbol": "featureDict", "detail": "优先 featureKeywords，其次旧 featureDict，最后 FEATURES", "excerpt": "const featureDict = options.featureKeywords || options.featureDict || FEATURES"}
+{"file": "rename.mjs", "line": 152, "kind": "default", "symbol": "template", "detail": "缺省模板 '{region}-{feature}-{seq}'", "excerpt": "const template = options.template || '{region}-{feature}-{seq}'"}
+{"file": "rename.mjs", "line": 153, "kind": "default", "symbol": "unknownLabel", "detail": "未识别地区缺省标签 '其他'", "excerpt": "const unknownLabel = options.unknownLabel || '其他'"}
+{"file": "rename.mjs", "line": 154, "kind": "default", "symbol": "seqPad", "detail": "序号补零宽度缺省 2（seqPad ?? 2）", "excerpt": "const seqPad = options.seqPad ?? 2"}
+{"file": "rename.mjs", "line": 157, "kind": "field", "symbol": "overrides", "detail": "options.overrides 作为 originalTag -> 手工名映射，非对象时置 {}", "excerpt": "const overrides = (options.overrides && typeof options.overrides === 'object') ? options.overrides : {}"}
+{"file": "rename.mjs", "line": 162, "kind": "field", "symbol": "prefix", "detail": "options.prefix 仅接受字符串并 trim，其余为空串", "excerpt": "const prefix = typeof options.prefix === 'string' ? options.prefix.trim() : ''"}
+{"file": "rename.mjs", "line": 163, "kind": "constant", "symbol": "counters", "detail": "Map 记录 regionName|keyFeature 分组序号", "excerpt": "const counters = new Map()"}
+{"file": "rename.mjs", "line": 165, "kind": "branch", "symbol": "nodes.map", "detail": "逐节点计算新 tag 与 regionRank", "excerpt": "const renamed = nodes.map((node) => {"}
+{"file": "rename.mjs", "line": 169, "kind": "branch", "symbol": "own", "detail": "先用订阅自己的地区词典匹配（用户可改、可排序）", "excerpt": "const own = matchRegion(node.originalTag, regionDict)"}
+{"file": "rename.mjs", "line": 170, "kind": "default", "symbol": "region", "detail": "未命中则回退 FALLBACK_REGION_DICT 全部国家目录", "excerpt": "const region = own || matchRegion(node.originalTag, FALLBACK_REGION_DICT)"}
+{"file": "rename.mjs", "line": 171, "kind": "field", "symbol": "features", "detail": "extractFeatures(originalTag, featureDict) 取命中特征", "excerpt": "const features = extractFeatures(node.originalTag, featureDict)"}
+{"file": "rename.mjs", "line": 176, "kind": "default", "symbol": "regionName", "detail": "未命中地区使用 unknownLabel，不再把原名塞进 feature 位", "excerpt": "const regionName = region ? region.name : unknownLabel"}
+{"file": "rename.mjs", "line": 177, "kind": "constant", "symbol": "featureStr", "detail": "特征以 '-' 拼接，无特征为空串", "excerpt": "const featureStr = features.join('-')"}
+{"file": "rename.mjs", "line": 179, "kind": "constant", "symbol": "keyFeature", "detail": "序号分组只看首个命中特征（features[0] || ''）", "excerpt": "const keyFeature = features[0] || ''"}
+{"file": "rename.mjs", "line": 180, "kind": "field", "symbol": "override", "detail": "overrides[originalTag] 为字符串才 trim 采用，否则空串", "excerpt": "const override = typeof overrides[node.originalTag] === 'string' ? overrides[node.originalTag].trim() : ''"}
+{"file": "rename.mjs", "line": 182, "kind": "branch", "symbol": "if (override)", "detail": "有手工改名则直接使用 override，不消耗序号", "excerpt": "if (override) {"}
+{"file": "rename.mjs", "line": 184, "kind": "branch", "symbol": "else if (!enabled)", "detail": "改名关闭时保留 node.originalTag", "excerpt": "} else if (!enabled) {"}
+{"file": "rename.mjs", "line": 186, "kind": "branch", "symbol": "else", "detail": "按 regionName|keyFeature 分组递增序号并套模板", "excerpt": "} else {"}
+{"file": "rename.mjs", "line": 187, "kind": "field", "symbol": "key", "detail": "序号分组键 regionName|keyFeature", "excerpt": "const key = `${regionName}|${keyFeature}`"}
+{"file": "rename.mjs", "line": 190, "kind": "default", "symbol": "String(next).padStart(seqPad,'0')", "detail": "序号按 seqPad 补零后传入模板", "excerpt": "tag = applyTemplate(template, regionName, featureStr, String(next).padStart(seqPad, '0'))"}
+{"file": "rename.mjs", "line": 194, "kind": "branch", "symbol": "prefix && !tag.startsWith(prefix + ' | ')", "detail": "加订阅名前缀，已带同前缀则跳过避免重复", "excerpt": "if (prefix && !tag.startsWith(`${prefix} | `)) tag = `${prefix} | ${tag}`"}
+{"file": "rename.mjs", "line": 198, "kind": "field", "symbol": "regionCode", "detail": "命中地区代码大写写入节点 regionCode（ISO 3166-1 alpha-2）", "excerpt": "const regionCode = region && region.code ? String(region.code).toUpperCase() : ''"}
+{"file": "rename.mjs", "line": 200, "kind": "field", "symbol": "regionName", "detail": "识别出的地区名写回节点，供节点组按关键词选成员", "excerpt": "const recognizedRegion = region ? region.name : ''"}
+{"file": "rename.mjs", "line": 203, "kind": "branch", "symbol": "regionRank", "detail": "own 命中取词典下标；兜底目录命中取 dict.length + 目录下标；未识别 -1", "excerpt": "const regionRank = own"}
+{"file": "rename.mjs", "line": 206, "kind": "field", "symbol": "{tag, regionCode, regionName}", "detail": "返回 {...node, tag, regionCode, regionName} 与临时 regionRank", "excerpt": "return { node: { ...node, tag, regionCode, regionName: recognizedRegion }, regionRank }"}
+{"file": "rename.mjs", "line": 210, "kind": "branch", "symbol": "if (!enabled)", "detail": "不改名时按订阅原始顺序返回，不排序", "excerpt": "if (!enabled) return renamed.map((item) => item.node)"}
+{"file": "rename.mjs", "line": 218, "kind": "constant", "symbol": "index", "detail": "排序前记录原始下标，用于稳定排序保持组内次序", "excerpt": ".map((item, index) => ({ ...item, index }))"}
+{"file": "rename.mjs", "line": 220, "kind": "branch", "symbol": "ra/rb", "detail": "regionRank<0 视为 POSITIVE_INFINITY，未识别地区垫底", "excerpt": "const ra = a.regionRank < 0 ? Number.POSITIVE_INFINITY : a.regionRank"}
+{"file": "rename.mjs", "line": 222, "kind": "default", "symbol": "ra - rb || a.index - b.index", "detail": "先按地区顺序、再按原下标返回，保证序号连续", "excerpt": "return ra - rb || a.index - b.index"}
+{"file": "rename.mjs", "line": 229, "kind": "export", "symbol": "previewRename", "detail": "导出函数：用 originalTag 配对生成预览行，不按下标索引避免错位", "excerpt": "export const previewRename = (nodes, options = {}) =>"}
+{"file": "rename.mjs", "line": 231, "kind": "field", "symbol": "originalTag", "detail": "预览行输出原节点名", "excerpt": "originalTag: n.originalTag,"}
+{"file": "rename.mjs", "line": 232, "kind": "field", "symbol": "newTag", "detail": "预览行输出新节点名 n.tag", "excerpt": "newTag: n.tag,"}
+{"file": "rename.mjs", "line": 233, "kind": "default", "symbol": "regionCode", "detail": "预览行输出 regionCode，缺省为空串", "excerpt": "regionCode: n.regionCode || '',"}

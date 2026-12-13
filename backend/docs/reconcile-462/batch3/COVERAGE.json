@@ -1,0 +1,92 @@
+[
+ {
+  "file": "direct-hosts.mjs",
+  "total_lines": 63,
+  "lines_read": 63,
+  "entries": 35
+ },
+ {
+  "file": "dns-filter.test.mjs",
+  "total_lines": 82,
+  "lines_read": 82,
+  "entries": 10
+ },
+ {
+  "file": "dns-names.mjs",
+  "total_lines": 19,
+  "lines_read": 19,
+  "entries": 11
+ },
+ {
+  "file": "dns-rewrite.test.mjs",
+  "total_lines": 158,
+  "lines_read": 158,
+  "entries": 16
+ },
+ {
+  "file": "dns-upstream.test.mjs",
+  "total_lines": 42,
+  "lines_read": 42,
+  "entries": 6
+ },
+ {
+  "file": "dns.test.mjs",
+  "total_lines": 706,
+  "lines_read": 706,
+  "entries": 74
+ },
+ {
+  "file": "duration.mjs",
+  "total_lines": 15,
+  "lines_read": 15,
+  "entries": 8
+ },
+ {
+  "file": "emit-endpoint.mjs",
+  "total_lines": 27,
+  "lines_read": 27,
+  "entries": 12
+ },
+ {
+  "file": "emit-endpoint.test.mjs",
+  "total_lines": 22,
+  "lines_read": 22,
+  "entries": 7
+ },
+ {
+  "file": "emit-outbound.mjs",
+  "total_lines": 192,
+  "lines_read": 192,
+  "entries": 84
+ },
+ {
+  "file": "emit-outbound.test.mjs",
+  "total_lines": 169,
+  "lines_read": 169,
+  "entries": 17
+ },
+ {
+  "file": "emit-transport.test.mjs",
+  "total_lines": 38,
+  "lines_read": 38,
+  "entries": 9
+ },
+ {
+  "file": "failover-core.mjs",
+  "total_lines": 359,
+  "lines_read": 359,
+  "entries": 152
+ },
+ {
+  "file": "flip.mjs",
+  "total_lines": 123,
+  "lines_read": 123,
+  "entries": 46
+ },
+ {
+  "file": "flip.test.mjs",
+  "total_lines": 210,
+  "lines_read": 210,
+  "entries": 24
+ }
+]

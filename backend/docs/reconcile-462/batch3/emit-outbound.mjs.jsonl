@@ -1,0 +1,84 @@
+{"file": "emit-outbound.mjs", "line": 1, "kind": "import", "symbol": "node-fields.mjs 归一化函数", "detail": "normalizeHopInterval、normalizeHopPorts、normalizeRealityShortId、normalizeUtlsFingerprint、normalizeVlessFlow", "excerpt": "import { normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow } from './node-fields.mjs'"}
+{"file": "emit-outbound.mjs", "line": 8, "kind": "export", "symbol": "TRANSPORT_TYPES", "detail": "合法传输类型集合 ws/http/grpc/httpupgrade/quic", "excerpt": "export const TRANSPORT_TYPES = new Set(['ws', 'http', 'grpc', 'httpupgrade', 'quic'])"}
+{"file": "emit-outbound.mjs", "line": 10, "kind": "function", "symbol": "hostList", "detail": "把 host 字符串或数组整理成去空白非空列表", "excerpt": "const hostList = (v) => {"}
+{"file": "emit-outbound.mjs", "line": 11, "kind": "branch", "symbol": "null/undefined", "detail": "返回 undefined", "excerpt": "if (v === undefined || v === null) return undefined"}
+{"file": "emit-outbound.mjs", "line": 12, "kind": "branch", "symbol": "拆分与 trim", "detail": "数组直接用，字符串按逗号拆，逐项 trim 并过滤空值", "excerpt": "const list = (Array.isArray(v) ? v : String(v).split(',')).map((s) => String(s).trim()).filter(Boolean)"}
+{"file": "emit-outbound.mjs", "line": 13, "kind": "default", "symbol": "空列表", "detail": "没有有效项时返回 undefined", "excerpt": "return list.length ? list : undefined"}
+{"file": "emit-outbound.mjs", "line": 15, "kind": "function", "symbol": "headersWithoutHost", "detail": "去掉 Host（大小写不敏感）后的 headers", "excerpt": "const headersWithoutHost = (headers) => {"}
+{"file": "emit-outbound.mjs", "line": 16, "kind": "branch", "symbol": "非对象", "detail": "返回 undefined", "excerpt": "if (!headers || typeof headers !== 'object') return undefined"}
+{"file": "emit-outbound.mjs", "line": 17, "kind": "branch", "symbol": "过滤 host", "detail": "Object.entries 过滤 key 小写为 host", "excerpt": "const rest = Object.fromEntries(Object.entries(headers).filter(([k]) => k.toLowerCase() !== 'host'))"}
+{"file": "emit-outbound.mjs", "line": 18, "kind": "default", "symbol": "剩余为空", "detail": "返回 undefined", "excerpt": "return Object.keys(rest).length ? rest : undefined"}
+{"file": "emit-outbound.mjs", "line": 20, "kind": "function", "symbol": "hostFromHeaders", "detail": "从 headers 取 Host 或 host", "excerpt": "const hostFromHeaders = (headers) => (headers && typeof headers === 'object' ? headers.Host || headers.host : undefined)"}
+{"file": "emit-outbound.mjs", "line": 22, "kind": "export", "symbol": "buildTransport", "detail": "按传输类型只输出 sing-box 1.13 合法字段", "excerpt": "export const buildTransport = (t) => {"}
+{"file": "emit-outbound.mjs", "line": 23, "kind": "branch", "symbol": "无传输/tcp", "detail": "返回 undefined", "excerpt": "if (!t || !t.type || t.type === 'tcp') return undefined"}
+{"file": "emit-outbound.mjs", "line": 24, "kind": "branch", "symbol": "switch(t.type)", "detail": "按类型分派 ws/http/grpc/httpupgrade/quic", "excerpt": "switch (t.type) {"}
+{"file": "emit-outbound.mjs", "line": 25, "kind": "branch", "symbol": "ws 分支", "detail": "构造 { type: ws }", "excerpt": "case 'ws': {"}
+{"file": "emit-outbound.mjs", "line": 29, "kind": "branch", "symbol": "early data 正则", "detail": "path 里 ?ed=N 的形式", "excerpt": "const ed = path.match(/^(.*?)\\?ed=(\\d+)$/)"}
+{"file": "emit-outbound.mjs", "line": 30, "kind": "branch", "symbol": "匹配到 ed", "detail": "剥离 query 并写 max_early_data 与 header 名", "excerpt": "if (ed) {"}
+{"file": "emit-outbound.mjs", "line": 33, "kind": "default", "symbol": "early_data_header_name", "detail": "固定 Sec-WebSocket-Protocol", "excerpt": "out.early_data_header_name = 'Sec-WebSocket-Protocol'"}
+{"file": "emit-outbound.mjs", "line": 35, "kind": "branch", "symbol": "path", "detail": "非空才写", "excerpt": "if (path) out.path = path"}
+{"file": "emit-outbound.mjs", "line": 36, "kind": "branch", "symbol": "headers", "detail": "有键才写", "excerpt": "if (t.headers && typeof t.headers === 'object' && Object.keys(t.headers).length) out.headers = t.headers"}
+{"file": "emit-outbound.mjs", "line": 37, "kind": "branch", "symbol": "max_early_data 直传", "detail": "t.max_early_data 存在时写入", "excerpt": "if (t.max_early_data) out.max_early_data = t.max_early_data"}
+{"file": "emit-outbound.mjs", "line": 38, "kind": "branch", "symbol": "early_data_header_name 直传", "detail": "存在时写入", "excerpt": "if (t.early_data_header_name) out.early_data_header_name = t.early_data_header_name"}
+{"file": "emit-outbound.mjs", "line": 41, "kind": "branch", "symbol": "http 分支", "detail": "构造 { type: http }", "excerpt": "case 'http': {"}
+{"file": "emit-outbound.mjs", "line": 43, "kind": "branch", "symbol": "host", "detail": "t.host 或 headers.Host 经 hostList", "excerpt": "const host = hostList(t.host ?? hostFromHeaders(t.headers))"}
+{"file": "emit-outbound.mjs", "line": 45, "kind": "branch", "symbol": "path", "detail": "非空才写", "excerpt": "if (t.path) out.path = t.path"}
+{"file": "emit-outbound.mjs", "line": 46, "kind": "branch", "symbol": "method", "detail": "非空才写", "excerpt": "if (t.method) out.method = t.method"}
+{"file": "emit-outbound.mjs", "line": 47, "kind": "branch", "symbol": "headers", "detail": "去掉 Host 后非空才写", "excerpt": "const headers = headersWithoutHost(t.headers)"}
+{"file": "emit-outbound.mjs", "line": 51, "kind": "branch", "symbol": "grpc 分支", "detail": "构造 { type: grpc }", "excerpt": "case 'grpc': {"}
+{"file": "emit-outbound.mjs", "line": 54, "kind": "default", "symbol": "service_name", "detail": "t.service_name 或 t.path（v2rayN 写法）", "excerpt": "const name = t.service_name || t.path"}
+{"file": "emit-outbound.mjs", "line": 55, "kind": "branch", "symbol": "去前导斜杠", "detail": "replace(/^\\/+/, '')", "excerpt": "if (name) out.service_name = String(name).replace(/^\\/+/, '')"}
+{"file": "emit-outbound.mjs", "line": 58, "kind": "branch", "symbol": "httpupgrade 分支", "detail": "构造 { type: httpupgrade }", "excerpt": "case 'httpupgrade': {"}
+{"file": "emit-outbound.mjs", "line": 60, "kind": "branch", "symbol": "单 host", "detail": "t.host 或 headers.Host", "excerpt": "const host = t.host ?? hostFromHeaders(t.headers)"}
+{"file": "emit-outbound.mjs", "line": 61, "kind": "branch", "symbol": "host 规范化", "detail": "数组取第一项再转字符串", "excerpt": "if (host) out.host = Array.isArray(host) ? String(host[0]) : String(host)"}
+{"file": "emit-outbound.mjs", "line": 62, "kind": "branch", "symbol": "path", "detail": "非空才写", "excerpt": "if (t.path) out.path = t.path"}
+{"file": "emit-outbound.mjs", "line": 63, "kind": "branch", "symbol": "headers", "detail": "去掉 Host 后非空才写", "excerpt": "const headers = headersWithoutHost(t.headers)"}
+{"file": "emit-outbound.mjs", "line": 67, "kind": "branch", "symbol": "quic 分支", "detail": "仅返回 { type: quic }", "excerpt": "case 'quic':"}
+{"file": "emit-outbound.mjs", "line": 69, "kind": "default", "symbol": "未知传输类型", "detail": "返回 undefined（按 tcp 处理，兜底老记录）", "excerpt": "default:"}
+{"file": "emit-outbound.mjs", "line": 90, "kind": "export", "symbol": "buildTls", "detail": "生成 tls 块，含 REALITY 与 uTLS 约束", "excerpt": "export const buildTls = (tls, options = {}) => {"}
+{"file": "emit-outbound.mjs", "line": 91, "kind": "branch", "symbol": "未启用 TLS", "detail": "返回 undefined", "excerpt": "if (!tls || !tls.enabled) return undefined"}
+{"file": "emit-outbound.mjs", "line": 93, "kind": "branch", "symbol": "server_name", "detail": "存在才写", "excerpt": "if (tls.server_name) out.server_name = tls.server_name"}
+{"file": "emit-outbound.mjs", "line": 94, "kind": "branch", "symbol": "alpn", "detail": "http1 传输强制只留 http/1.1", "excerpt": "if (Array.isArray(tls.alpn) && tls.alpn.length) out.alpn = options.http1 ? ['http/1.1'] : tls.alpn"}
+{"file": "emit-outbound.mjs", "line": 95, "kind": "branch", "symbol": "REALITY 分支", "detail": "tls.reality.enabled 时进入", "excerpt": "if (tls.reality && tls.reality.enabled) {"}
+{"file": "emit-outbound.mjs", "line": 97, "kind": "branch", "symbol": "public_key", "detail": "存在才写", "excerpt": "if (tls.reality.public_key) out.reality.public_key = tls.reality.public_key"}
+{"file": "emit-outbound.mjs", "line": 99, "kind": "function", "symbol": "normalizeRealityShortId", "detail": "归一 short_id，过滤 null 这类老值", "excerpt": "const sid = normalizeRealityShortId(tls.reality.short_id)"}
+{"file": "emit-outbound.mjs", "line": 100, "kind": "branch", "symbol": "short_id", "detail": "非 undefined 才写", "excerpt": "if (sid !== undefined) out.reality.short_id = sid"}
+{"file": "emit-outbound.mjs", "line": 102, "kind": "default", "symbol": "reality utls 强制", "detail": "reality 硬约束必须带 utls", "excerpt": "out.utls = tls.utls && tls.utls.enabled"}
+{"file": "emit-outbound.mjs", "line": 103, "kind": "default", "symbol": "fingerprint 兜底", "detail": "normalize 结果为空时用 chrome", "excerpt": "? { enabled: true, fingerprint: normalizeUtlsFingerprint(tls.utls.fingerprint) || 'chrome' }"}
+{"file": "emit-outbound.mjs", "line": 107, "kind": "branch", "symbol": "非 QUIC 的 utls", "detail": "未 QUIC 且 utls.enabled 时写 utls", "excerpt": "if (!options.quic && tls.utls && tls.utls.enabled) {"}
+{"file": "emit-outbound.mjs", "line": 110, "kind": "default", "symbol": "insecure", "detail": "恒为 true（REALITY 分支除外）", "excerpt": "out.insecure = true"}
+{"file": "emit-outbound.mjs", "line": 114, "kind": "function", "symbol": "base", "detail": "公共字段 tag/server/server_port", "excerpt": "const base = (node) => ({ tag: node.tag, server: node.server, server_port: node.server_port })"}
+{"file": "emit-outbound.mjs", "line": 115, "kind": "function", "symbol": "withTransport", "detail": "buildTransport 有结果才挂 transport", "excerpt": "const withTransport = (o, f) => { const t = buildTransport(f.transport); if (t) o.transport = t; return o }"}
+{"file": "emit-outbound.mjs", "line": 116, "kind": "constant", "symbol": "HTTP1_TRANSPORTS", "detail": "ws 与 httpupgrade 需要 http/1.1", "excerpt": "const HTTP1_TRANSPORTS = new Set(['ws', 'httpupgrade'])"}
+{"file": "emit-outbound.mjs", "line": 118, "kind": "function", "symbol": "withTls", "detail": "按已生成的传输类型决定是否 http1 限 alpn", "excerpt": "const withTls = (o, f, options = {}) => {"}
+{"file": "emit-outbound.mjs", "line": 123, "kind": "constant", "symbol": "QUIC", "detail": "{ quic: true } 选项", "excerpt": "const QUIC = { quic: true }"}
+{"file": "emit-outbound.mjs", "line": 125, "kind": "constant", "symbol": "EMITTERS", "detail": "按节点类型分派的出站生成器表", "excerpt": "const EMITTERS = {"}
+{"file": "emit-outbound.mjs", "line": 126, "kind": "function", "symbol": "EMITTERS.shadowsocks", "detail": "method/password", "excerpt": "shadowsocks: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 128, "kind": "branch", "symbol": "plugin", "detail": "存在才写 plugin", "excerpt": "if (n.fields.plugin) {"}
+{"file": "emit-outbound.mjs", "line": 130, "kind": "branch", "symbol": "plugin_opts", "detail": "存在才写", "excerpt": "if (n.fields.plugin_opts) o.plugin_opts = n.fields.plugin_opts"}
+{"file": "emit-outbound.mjs", "line": 134, "kind": "function", "symbol": "EMITTERS.vmess", "detail": "uuid、alter_id 默认 0、security 默认 auto", "excerpt": "vmess: (n) => withTls(withTransport({ type: 'vmess', ...base(n), uuid: n.fields.uuid, alter_id: n.fields.alter_id ?? 0, security: n.fields.security || 'auto' }, n.fields), n.fields),"}
+{"file": "emit-outbound.mjs", "line": 135, "kind": "function", "symbol": "EMITTERS.vless", "detail": "uuid，flow 归一后写入", "excerpt": "vless: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 138, "kind": "function", "symbol": "normalizeVlessFlow", "detail": "老 flow（如 -udp443）归一", "excerpt": "const flow = normalizeVlessFlow(n.fields.flow)"}
+{"file": "emit-outbound.mjs", "line": 139, "kind": "branch", "symbol": "flow", "detail": "非空才写", "excerpt": "if (flow) o.flow = flow"}
+{"file": "emit-outbound.mjs", "line": 142, "kind": "function", "symbol": "EMITTERS.trojan", "detail": "password + transport + tls", "excerpt": "trojan: (n) => withTls(withTransport({ type: 'trojan', ...base(n), password: n.fields.password }, n.fields), n.fields),"}
+{"file": "emit-outbound.mjs", "line": 143, "kind": "function", "symbol": "EMITTERS.anytls", "detail": "password + tls，无 transport", "excerpt": "anytls: (n) => withTls({ type: 'anytls', ...base(n), password: n.fields.password }, n.fields),"}
+{"file": "emit-outbound.mjs", "line": 144, "kind": "function", "symbol": "EMITTERS.hysteria2", "detail": "password + tls(QUIC)，处理 obfs 与端口跳跃", "excerpt": "hysteria2: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 145, "kind": "function", "symbol": "withTls(...QUIC)", "detail": "QUIC 出站不写 utls", "excerpt": "const o = withTls({ type: 'hysteria2', ...base(n), password: n.fields.password }, n.fields, QUIC)"}
+{"file": "emit-outbound.mjs", "line": 146, "kind": "branch", "symbol": "obfs", "detail": "存在才写", "excerpt": "if (n.fields.obfs) o.obfs = n.fields.obfs"}
+{"file": "emit-outbound.mjs", "line": 148, "kind": "function", "symbol": "normalizeHopPorts", "detail": "归一 server_ports", "excerpt": "const serverPorts = normalizeHopPorts(n.fields.server_ports)"}
+{"file": "emit-outbound.mjs", "line": 149, "kind": "branch", "symbol": "server_ports", "detail": "非空才写", "excerpt": "if (serverPorts.length) {"}
+{"file": "emit-outbound.mjs", "line": 151, "kind": "branch", "symbol": "hop_interval", "detail": "归一后非空才写", "excerpt": "const hopInterval = normalizeHopInterval(n.fields.hop_interval)"}
+{"file": "emit-outbound.mjs", "line": 157, "kind": "branch", "symbol": "disable_chrome_parrot", "detail": "两种字段名任一为 true 才写", "excerpt": "if (n.fields.disable_chrome_parrot === true || n.fields.disableChromeParrot === true) o.disable_chrome_parrot = true"}
+{"file": "emit-outbound.mjs", "line": 162, "kind": "function", "symbol": "EMITTERS.socks", "detail": "只写版本与账号密码", "excerpt": "socks: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 164, "kind": "default", "symbol": "version", "detail": "缺省 5，非 5 才写", "excerpt": "if (n.fields.version && String(n.fields.version) !== '5') o.version = String(n.fields.version)"}
+{"file": "emit-outbound.mjs", "line": 165, "kind": "branch", "symbol": "username", "detail": "存在才写", "excerpt": "if (n.fields.username) o.username = String(n.fields.username)"}
+{"file": "emit-outbound.mjs", "line": 166, "kind": "branch", "symbol": "password", "detail": "存在才写", "excerpt": "if (n.fields.password) o.password = String(n.fields.password)"}
+{"file": "emit-outbound.mjs", "line": 170, "kind": "function", "symbol": "EMITTERS.http", "detail": "住宅代理 http，账号密码 + withTls", "excerpt": "http: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 176, "kind": "function", "symbol": "EMITTERS.tuic", "detail": "uuid/password + congestion_control + tls(QUIC)", "excerpt": "tuic: (n) => {"}
+{"file": "emit-outbound.mjs", "line": 178, "kind": "branch", "symbol": "congestion_control", "detail": "存在才写", "excerpt": "if (n.fields.congestion_control) o.congestion_control = n.fields.congestion_control"}
+{"file": "emit-outbound.mjs", "line": 183, "kind": "export", "symbol": "emitOutbound", "detail": "统一入口：选生成器、写 detour", "excerpt": "export const emitOutbound = (node) => {"}
+{"file": "emit-outbound.mjs", "line": 184, "kind": "branch", "symbol": "wireguard", "detail": "抛错要求用 emitEndpoint", "excerpt": "if (node.type === 'wireguard') throw new Error('wireguard must be emitted as an endpoint (use emitEndpoint)')"}
+{"file": "emit-outbound.mjs", "line": 185, "kind": "function", "symbol": "emitter 查找", "detail": "EMITTERS[node.type]", "excerpt": "const emitter = EMITTERS[node.type]"}
+{"file": "emit-outbound.mjs", "line": 186, "kind": "branch", "symbol": "无生成器", "detail": "抛错 no outbound emitter", "excerpt": "if (!emitter) throw new Error(`no outbound emitter for type: ${node.type}`)"}
+{"file": "emit-outbound.mjs", "line": 190, "kind": "branch", "symbol": "detour", "detail": "node.detour 为非空字符串时写入 out.detour", "excerpt": "if (typeof node.detour === 'string' && node.detour) out.detour = node.detour"}
+{"file": "emit-outbound.mjs", "line": 191, "kind": "field", "symbol": "out", "detail": "返回生成的出站对象", "excerpt": "return out"}

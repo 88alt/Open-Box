@@ -1,0 +1,92 @@
+[
+ {
+  "file": "rename.mjs",
+  "total_lines": 234,
+  "lines_read": 234,
+  "entries": 89
+ },
+ {
+  "file": "rename.test.mjs",
+  "total_lines": 360,
+  "lines_read": 360,
+  "entries": 50
+ },
+ {
+  "file": "routing-model.test.mjs",
+  "total_lines": 647,
+  "lines_read": 647,
+  "entries": 44
+ },
+ {
+  "file": "routing.test.mjs",
+  "total_lines": 583,
+  "lines_read": 583,
+  "entries": 47
+ },
+ {
+  "file": "rule-list.test.mjs",
+  "total_lines": 49,
+  "lines_read": 49,
+  "entries": 7
+ },
+ {
+  "file": "rule-owner.test.mjs",
+  "total_lines": 92,
+  "lines_read": 92,
+  "entries": 11
+ },
+ {
+  "file": "server-info.mjs",
+  "total_lines": 49,
+  "lines_read": 49,
+  "entries": 27
+ },
+ {
+  "file": "server-info.test.mjs",
+  "total_lines": 26,
+  "lines_read": 26,
+  "entries": 6
+ },
+ {
+  "file": "servers.mjs",
+  "total_lines": 73,
+  "lines_read": 73,
+  "entries": 31
+ },
+ {
+  "file": "servers.test.mjs",
+  "total_lines": 42,
+  "lines_read": 42,
+  "entries": 6
+ },
+ {
+  "file": "share-regions.mjs",
+  "total_lines": 237,
+  "lines_read": 237,
+  "entries": 116
+ },
+ {
+  "file": "share-regions.test.mjs",
+  "total_lines": 166,
+  "lines_read": 166,
+  "entries": 16
+ },
+ {
+  "file": "sharelink.mjs",
+  "total_lines": 393,
+  "lines_read": 393,
+  "entries": 146
+ },
+ {
+  "file": "sharelink.test.mjs",
+  "total_lines": 281,
+  "lines_read": 281,
+  "entries": 30
+ },
+ {
+  "file": "singbox-in.mjs",
+  "total_lines": 51,
+  "lines_read": 51,
+  "entries": 19
+ }
+]

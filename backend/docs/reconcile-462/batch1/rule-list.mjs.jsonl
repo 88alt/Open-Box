@@ -1,0 +1,53 @@
+{"file": "rule-list.mjs", "line": 11, "kind": "export", "symbol": "RULE_LIST_PREFIX", "detail": "导出 'list-':规则集链接 tag 前缀", "excerpt": "export const RULE_LIST_PREFIX = 'list-'"}
+{"file": "rule-list.mjs", "line": 13, "kind": "export", "symbol": "listTagForUrl", "detail": "导出函数:URL → FNV-1a 8 位十六进制 tag(同一 URL 恒定)", "excerpt": "export const listTagForUrl = (url) => {"}
+{"file": "rule-list.mjs", "line": 14, "kind": "branch", "symbol": "s", "detail": "URL 去空白", "excerpt": "const s = String(url || '').trim()"}
+{"file": "rule-list.mjs", "line": 15, "kind": "branch", "symbol": "空 URL", "detail": "返回空串", "excerpt": "if (!s) return ''"}
+{"file": "rule-list.mjs", "line": 16, "kind": "constant", "symbol": "h", "detail": "FNV-1a 初始值 0x811c9dc5", "excerpt": "let h = 0x811c9dc5"}
+{"file": "rule-list.mjs", "line": 17, "kind": "branch", "symbol": "哈希循环", "detail": "逐字符异或并乘 0x01000193", "excerpt": "for (let i = 0; i < s.length; i++) {"}
+{"file": "rule-list.mjs", "line": 21, "kind": "default", "symbol": "listTagForUrl 返回", "detail": "'list-' + 8 位十六进制", "excerpt": "return `${RULE_LIST_PREFIX}${h.toString(16).padStart(8, '0')}`"}
+{"file": "rule-list.mjs", "line": 24, "kind": "export", "symbol": "isRuleListTag", "detail": "导出函数:tag 是否 'list-' 开头", "excerpt": "export const isRuleListTag = (tag) => typeof tag === 'string' && tag.startsWith(RULE_LIST_PREFIX)"}
+{"file": "rule-list.mjs", "line": 31, "kind": "export", "symbol": "RULE_LIST_IP_SUFFIX", "detail": "导出 '-ip':规则集链接 IP 份文件后缀", "excerpt": "export const RULE_LIST_IP_SUFFIX = '-ip'"}
+{"file": "rule-list.mjs", "line": 32, "kind": "export", "symbol": "ruleListIpTag", "detail": "导出函数:规则集 tag → IP 份 tag", "excerpt": "export const ruleListIpTag = (tag) => `${tag}${RULE_LIST_IP_SUFFIX}`"}
+{"file": "rule-list.mjs", "line": 34, "kind": "constant", "symbol": "DOMAIN_KINDS", "detail": "四个域名类字段", "excerpt": "const DOMAIN_KINDS = ['domain', 'domain_suffix', 'domain_keyword', 'domain_regex']"}
+{"file": "rule-list.mjs", "line": 35, "kind": "export", "symbol": "splitRuleList", "detail": "导出函数:解析结果拆成 domains 与 ips 两份", "excerpt": "export const splitRuleList = (parsed) => ({"}
+{"file": "rule-list.mjs", "line": 42, "kind": "export", "symbol": "ruleListShape", "detail": "导出函数:由各类条数得出 { domain, ip } 形状", "excerpt": "export const ruleListShape = (counts) => {"}
+{"file": "rule-list.mjs", "line": 43, "kind": "default", "symbol": "counts", "detail": "非对象按空对象", "excerpt": "const c = counts && typeof counts === 'object' ? counts : {}"}
+{"file": "rule-list.mjs", "line": 45, "kind": "branch", "symbol": "shape.domain", "detail": "任一域名类条数 > 0", "excerpt": "domain: DOMAIN_KINDS.some((k) => Number(c[k]) > 0),"}
+{"file": "rule-list.mjs", "line": 46, "kind": "branch", "symbol": "shape.ip", "detail": "ip_cidr 条数 > 0", "excerpt": "ip: Number(c.ip_cidr) > 0,"}
+{"file": "rule-list.mjs", "line": 50, "kind": "function", "symbol": "isIpLike", "detail": "IPv4 / IPv6(可带掩码)判断", "excerpt": "const isIpLike = (v) => /^[0-9.]+(\\/\\d{1,2})?$/.test(v) || (v.includes(':') && /^[0-9a-f:.]+(\\/\\d{1,3})?$/i.test(v))"}
+{"file": "rule-list.mjs", "line": 52, "kind": "function", "symbol": "toCidr", "detail": "裸 IP 补单机掩码(/32 或 /128)", "excerpt": "const toCidr = (v) => (v.includes('/') ? v : `${v}/${v.includes(':') ? 128 : 32}`)"}
+{"file": "rule-list.mjs", "line": 56, "kind": "constant", "symbol": "CLASH_TYPES", "detail": "Clash 规则类型 → sing-box 字段映射(DOMAIN/HOST/IP-CIDR 等)", "excerpt": "const CLASH_TYPES = {"}
+{"file": "rule-list.mjs", "line": 76, "kind": "export", "symbol": "parseRuleList", "detail": "导出函数:名单文本(Clash 行或裸名单)→ 五类条件", "excerpt": "export const parseRuleList = (text) => {"}
+{"file": "rule-list.mjs", "line": 77, "kind": "constant", "symbol": "out", "detail": "输出容器:domain / domain_suffix / domain_keyword / domain_regex / ip_cidr", "excerpt": "const out = { domain: [], domain_suffix: [], domain_keyword: [], domain_regex: [], ip_cidr: [] }"}
+{"file": "rule-list.mjs", "line": 78, "kind": "constant", "symbol": "seen", "detail": "去重集合", "excerpt": "const seen = new Set()"}
+{"file": "rule-list.mjs", "line": 79, "kind": "function", "symbol": "push", "detail": "去空白、按 'kind 值' 去重后写入", "excerpt": "const push = (kind, value) => {"}
+{"file": "rule-list.mjs", "line": 81, "kind": "branch", "symbol": "push 空值", "detail": "空值忽略", "excerpt": "if (!v) return"}
+{"rule-list.mjs": "self", "file": "rule-list.mjs", "line": 83, "kind": "branch", "symbol": "push 去重", "detail": "已出现过的键跳过", "excerpt": "if (seen.has(key)) return"}
+{"file": "rule-list.mjs", "line": 87, "kind": "branch", "symbol": "按行循环", "detail": "按 \\r?\\n 切行", "excerpt": "for (const raw of String(text || '').split(/\\r?\\n/)) {"}
+{"file": "rule-list.mjs", "line": 90, "kind": "branch", "symbol": "注释行", "detail": "空行 / # / ; / // 开头跳过", "excerpt": "if (!line || line.startsWith('#') || line.startsWith(';') || line.startsWith('//')) continue"}
+{"file": "rule-list.mjs", "line": 91, "kind": "branch", "symbol": "payload:", "detail": "yaml 列表头跳过", "excerpt": "if (line === 'payload:') continue"}
+{"file": "rule-list.mjs", "line": 92, "kind": "branch", "symbol": "'- ' 前缀", "detail": "去掉 yaml 列表符号", "excerpt": "if (line.startsWith('- ')) line = line.slice(2).trim()"}
+{"file": "rule-list.mjs", "line": 93, "kind": "command", "symbol": "去引号", "detail": "去掉首尾单 / 双引号", "excerpt": "line = line.replace(/^['\"]|['\"]$/g, '').trim()"}
+{"file": "rule-list.mjs", "line": 96, "kind": "constant", "symbol": "parts", "detail": "按逗号切分并去空白", "excerpt": "const parts = line.split(',').map((p) => p.trim())"}
+{"file": "rule-list.mjs", "line": 97, "kind": "branch", "symbol": "CLASH_TYPES 命中", "detail": "类型映射 + 至少两段时按 Clash 行处理", "excerpt": "const kind = CLASH_TYPES[parts[0].toUpperCase()]"}
+{"file": "rule-list.mjs", "line": 99, "kind": "branch", "symbol": "ip_cidr 行", "detail": "补掩码后写入,否则原值", "excerpt": "push(kind, kind === 'ip_cidr' ? toCidr(parts[1]) : parts[1])"}
+{"file": "rule-list.mjs", "line": 104, "kind": "branch", "symbol": "不认识的 Clash 类型", "detail": "首段像大写类型名(≥2 段)整行跳过", "excerpt": "if (parts.length >= 2 && /^[A-Z][A-Z0-9-]*$/.test(parts[0])) continue"}
+{"file": "rule-list.mjs", "line": 106, "kind": "branch", "symbol": "裸 IP", "detail": "isIpLike → ip_cidr", "excerpt": "if (isIpLike(line)) push('ip_cidr', toCidr(line))"}
+{"file": "rule-list.mjs", "line": 107, "kind": "branch", "symbol": "'+.' 前缀", "detail": "域名后缀", "excerpt": "else if (line.startsWith('+.')) push('domain_suffix', line.slice(2))"}
+{"file": "rule-list.mjs", "line": 108, "kind": "branch", "symbol": "'.' 前缀", "detail": "域名后缀", "excerpt": "else if (line.startsWith('.')) push('domain_suffix', line.slice(1))"}
+{"file": "rule-list.mjs", "line": 109, "kind": "branch", "symbol": "裸域名", "detail": "按域名后缀写入", "excerpt": "else if (/^[a-z0-9*_-]+(\\.[a-z0-9*_-]+)+$/i.test(line)) push('domain_suffix', line)"}
+{"file": "rule-list.mjs", "line": 112, "kind": "default", "symbol": "parseRuleList 返回", "detail": "其余噪音行丢弃,返回五类条件对象", "excerpt": "return out"}
+{"file": "rule-list.mjs", "line": 115, "kind": "export", "symbol": "ruleListIsEmpty", "detail": "导出函数:五类条件是否全空", "excerpt": "export const ruleListIsEmpty = (parsed) => Object.values(parsed).every((list) => !list.length)"}
+{"file": "rule-list.mjs", "line": 119, "kind": "export", "symbol": "looksLikeSrs", "detail": "导出函数:前四字节是否为 'SRS' 魔数", "excerpt": "export const looksLikeSrs = (buf) => Boolean(buf) && buf.length >= 4 && buf[0] === 0x53 && buf[1] === 0x52 && buf[2] === 0x53"}
+{"file": "rule-list.mjs", "line": 123, "kind": "export", "symbol": "parseRuleSource", "detail": "导出函数:内核 decompile 回来的源格式 → 五类条件", "excerpt": "export const parseRuleSource = (source) => {"}
+{"file": "rule-list.mjs", "line": 124, "kind": "constant", "symbol": "out", "detail": "输出容器", "excerpt": "const out = { domain: [], domain_suffix: [], domain_keyword: [], domain_regex: [], ip_cidr: [] }"}
+{"file": "rule-list.mjs", "line": 125, "kind": "constant", "symbol": "seen", "detail": "去重集合", "excerpt": "const seen = new Set()"}
+{"file": "rule-list.mjs", "line": 126, "kind": "branch", "symbol": "rules 循环", "detail": "非数组按空数组", "excerpt": "for (const rule of Array.isArray(source?.rules) ? source.rules : []) {"}
+{"file": "rule-list.mjs", "line": 127, "kind": "branch", "symbol": "规则非对象", "detail": "跳过", "excerpt": "if (!rule || typeof rule !== 'object') continue"}
+{"file": "rule-list.mjs", "line": 128, "kind": "branch", "symbol": "字段循环", "detail": "只取五个目标字段", "excerpt": "for (const k of Object.keys(out)) {"}
+{"file": "rule-list.mjs", "line": 130, "kind": "branch", "symbol": "单值 / 多值", "detail": "统一 concat 成数组", "excerpt": "for (const v of [].concat(rule[k])) {"}
+{"file": "rule-list.mjs", "line": 132, "kind": "branch", "symbol": "空值 / 重复", "detail": "跳过", "excerpt": "if (!value || seen.has(`${k} ${value}`)) continue"}
+{"file": "rule-list.mjs", "line": 138, "kind": "default", "symbol": "parseRuleSource 返回", "detail": "返回五类条件对象", "excerpt": "return out"}
+{"file": "rule-list.mjs", "line": 143, "kind": "export", "symbol": "ruleListToSource", "detail": "导出函数:五类条件 → sing-box 规则集源格式 { version:3, rules }", "excerpt": "export const ruleListToSource = (parsed) => {"}
+{"file": "rule-list.mjs", "line": 145, "kind": "branch", "symbol": "字段循环", "detail": "非空字段才写进 rule", "excerpt": "for (const [k, v] of Object.entries(parsed)) if (v.length) rule[k] = v"}
+{"file": "rule-list.mjs", "line": 146, "kind": "default", "symbol": "ruleListToSource 返回", "detail": "有字段才生成一条 headless rule", "excerpt": "return { version: 3, rules: Object.keys(rule).length ? [rule] : [] }"}

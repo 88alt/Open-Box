@@ -1,0 +1,92 @@
+[
+ {
+  "file": "groups.mjs",
+  "total_lines": 33,
+  "lines_read": 33,
+  "entries": 14
+ },
+ {
+  "file": "groups.test.mjs",
+  "total_lines": 48,
+  "lines_read": 48,
+  "entries": 11
+ },
+ {
+  "file": "hot-swap.mjs",
+  "total_lines": 148,
+  "lines_read": 148,
+  "entries": 49
+ },
+ {
+  "file": "icon-index.mjs",
+  "total_lines": 37,
+  "lines_read": 37,
+  "entries": 14
+ },
+ {
+  "file": "icon-index.test.mjs",
+  "total_lines": 31,
+  "lines_read": 31,
+  "entries": 8
+ },
+ {
+  "file": "mrs.mjs",
+  "total_lines": 286,
+  "lines_read": 286,
+  "entries": 60
+ },
+ {
+  "file": "mrs.test.mjs",
+  "total_lines": 53,
+  "lines_read": 53,
+  "entries": 11
+ },
+ {
+  "file": "name-guard.mjs",
+  "total_lines": 79,
+  "lines_read": 79,
+  "entries": 33
+ },
+ {
+  "file": "name-guard.test.mjs",
+  "total_lines": 58,
+  "lines_read": 58,
+  "entries": 11
+ },
+ {
+  "file": "node-dns.test.mjs",
+  "total_lines": 44,
+  "lines_read": 44,
+  "entries": 6
+ },
+ {
+  "file": "node-fields.mjs",
+  "total_lines": 99,
+  "lines_read": 99,
+  "entries": 35
+ },
+ {
+  "file": "node-fields.test.mjs",
+  "total_lines": 54,
+  "lines_read": 54,
+  "entries": 8
+ },
+ {
+  "file": "node-model.mjs",
+  "total_lines": 62,
+  "lines_read": 62,
+  "entries": 26
+ },
+ {
+  "file": "node-model.test.mjs",
+  "total_lines": 64,
+  "lines_read": 64,
+  "entries": 10
+ },
+ {
+  "file": "node-pool.mjs",
+  "total_lines": 71,
+  "lines_read": 71,
+  "entries": 18
+ }
+]

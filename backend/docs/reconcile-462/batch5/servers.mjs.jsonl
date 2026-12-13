@@ -1,0 +1,31 @@
+{"file": "servers.mjs", "line": 1, "kind": "field", "symbol": "profile.servers", "detail": "注释：共享网络入站存于档案 profile.servers，转为 sing-box 入站", "excerpt": "// 「共享网络」:在路由器上开几个入站(SS / VLESS / TUIC / Hysteria2 / SOCKS5+HTTP),别的设备"}
+{"file": "servers.mjs", "line": 5, "kind": "constant", "symbol": "入站 tag 规则", "detail": "tag 固定 share-<id>，与 tun-in/panel-in/dns-in 不撞", "excerpt": "// 客户端要允许不安全证书。入站 tag 固定为 share-<id>,和 tun-in / panel-in / dns-in 不撞。"}
+{"file": "servers.mjs", "line": 11, "kind": "import", "symbol": "panelPort", "detail": "从 ../system/panel-port.mjs 导入面板实际监听端口", "excerpt": "import { panelPort } from '../system/panel-port.mjs'"}
+{"file": "servers.mjs", "line": 13, "kind": "export", "symbol": "SERVER_PROTOCOLS", "detail": "导出常量协议白名单 ['shadowsocks','vless','tuic','hysteria2','mixed']", "excerpt": "export const SERVER_PROTOCOLS = ['shadowsocks', 'vless', 'tuic', 'hysteria2', 'mixed']"}
+{"file": "servers.mjs", "line": 14, "kind": "export", "symbol": "SS_METHODS", "detail": "导出常量 SS 加密方法 ['aes-256-gcm','aes-128-gcm','chacha20-ietf-poly1305','2022-blake3-aes-256-gcm']", "excerpt": "export const SS_METHODS = ['aes-256-gcm', 'aes-128-gcm', 'chacha20-ietf-poly1305', '2022-blake3-aes-256-gcm']"}
+{"file": "servers.mjs", "line": 15, "kind": "export", "symbol": "TLS_SERVER_NAME", "detail": "导出常量自签证书服务器名 'open-box.local'", "excerpt": "export const TLS_SERVER_NAME = 'open-box.local'"}
+{"file": "servers.mjs", "line": 18, "kind": "export", "symbol": "RESERVED_PORTS", "detail": "导出常量保留端口集合 {panelPort(),9095,7853,7891,53,22,80,443}", "excerpt": "export const RESERVED_PORTS = new Set([panelPort(), 9095, 7853, 7891, 53, 22, 80, 443])"}
+{"file": "servers.mjs", "line": 20, "kind": "export", "symbol": "serverTag", "detail": "导出箭头函数：入站 tag = share-<id>", "excerpt": "export const serverTag = (s) => `share-${s.id}`"}
+{"file": "servers.mjs", "line": 22, "kind": "export", "symbol": "serverNeedsTls", "detail": "导出箭头函数：tuic/hysteria2 或 vless 且 tls===true 需要 TLS", "excerpt": "export const serverNeedsTls = (s) => s.protocol === 'tuic' || s.protocol === 'hysteria2' || (s.protocol === 'vless' && s.tls === true)"}
+{"file": "servers.mjs", "line": 25, "kind": "export", "symbol": "serverFirewallProto", "detail": "导出函数：防火墙放行协议", "excerpt": "export const serverFirewallProto = (s) => {"}
+{"file": "servers.mjs", "line": 26, "kind": "branch", "symbol": "shadowsocks", "detail": "返回 'tcp udp'（同时有 TCP/UDP）", "excerpt": "if (s.protocol === 'shadowsocks') return 'tcp udp'"}
+{"file": "servers.mjs", "line": 27, "kind": "branch", "symbol": "vless || mixed", "detail": "返回 'tcp'（仅 TCP）", "excerpt": "if (s.protocol === 'vless' || s.protocol === 'mixed') return 'tcp'"}
+{"file": "servers.mjs", "line": 28, "kind": "default", "symbol": "其他协议", "detail": "返回 'udp'（TUIC/HY2 是 QUIC）", "excerpt": "return 'udp'"}
+{"file": "servers.mjs", "line": 32, "kind": "export", "symbol": "serverWanExposed", "detail": "导出箭头函数：除 mixed 外都在 WAN 放行（mixed 仅局域网）", "excerpt": "export const serverWanExposed = (s) => s.protocol !== 'mixed'"}
+{"file": "servers.mjs", "line": 34, "kind": "export", "symbol": "enabledServers", "detail": "导出箭头函数：过滤非数组、空项与 enabled===false", "excerpt": "export const enabledServers = (servers) => (Array.isArray(servers) ? servers.filter((s) => s && s.enabled !== false) : [])"}
+{"file": "servers.mjs", "line": 36, "kind": "export", "symbol": "buildServerInbounds", "detail": "导出函数：把启用的服务器档案转成 sing-box 入站数组，入参 {certPath,keyPath}", "excerpt": "export const buildServerInbounds = (servers, { certPath, keyPath } = {}) => {"}
+{"file": "servers.mjs", "line": 37, "kind": "function", "symbol": "tls", "detail": "内部箭头函数：构造 {enabled:true,server_name,certificate_path,key_path}", "excerpt": "const tls = () => ({ enabled: true, server_name: TLS_SERVER_NAME, certificate_path: certPath, key_path: keyPath })"}
+{"file": "servers.mjs", "line": 39, "kind": "field", "symbol": "base", "detail": "公共字段 {tag: serverTag(s), listen:'::', listen_port: s.port}", "excerpt": "const base = { tag: serverTag(s), listen: '::', listen_port: s.port }"}
+{"file": "servers.mjs", "line": 40, "kind": "branch", "symbol": "switch (s.protocol)", "detail": "按协议分发入站模板", "excerpt": "switch (s.protocol) {"}
+{"file": "servers.mjs", "line": 41, "kind": "branch", "symbol": "case 'shadowsocks'", "detail": "type shadowsocks + method/password", "excerpt": "case 'shadowsocks':"}
+{"file": "servers.mjs", "line": 43, "kind": "branch", "symbol": "case 'vless'", "detail": "type vless + users[{uuid}]，tls===true 时附加 tls", "excerpt": "case 'vless': {"}
+{"file": "servers.mjs", "line": 45, "kind": "branch", "symbol": "s.tls === true", "detail": "VLESS 仅在显式开启时加 TLS 块", "excerpt": "if (s.tls === true) inbound.tls = tls()"}
+{"file": "servers.mjs", "line": 48, "kind": "branch", "symbol": "case 'tuic'", "detail": "type tuic + users[{uuid,password}] + congestion_control bbr + tls alpn h3", "excerpt": "case 'tuic':"}
+{"file": "servers.mjs", "line": 52, "kind": "default", "symbol": "congestion_control", "detail": "TUIC 固定拥塞控制 bbr", "excerpt": "congestion_control: 'bbr',"}
+{"file": "servers.mjs", "line": 55, "kind": "branch", "symbol": "case 'hysteria2'", "detail": "type hysteria2 + users[{password}] + tls alpn h3", "excerpt": "case 'hysteria2': {"}
+{"file": "servers.mjs", "line": 57, "kind": "branch", "symbol": "s.obfs", "detail": "填了 obfs 时附加 salamander 混淆", "excerpt": "if (s.obfs) inbound.obfs = { type: 'salamander', password: s.obfs }"}
+{"file": "servers.mjs", "line": 60, "kind": "branch", "symbol": "case 'mixed'", "detail": "type mixed（SOCKS5+HTTP 同端口）", "excerpt": "case 'mixed': {"}
+{"file": "servers.mjs", "line": 63, "kind": "branch", "symbol": "s.username", "detail": "填用户名才加 users[{username,password}]，否则不认证", "excerpt": "if (s.username) inbound.users = [{ username: s.username, password: s.password || '' }]"}
+{"file": "servers.mjs", "line": 66, "kind": "default", "symbol": "default", "detail": "未知协议返回 null，随后被 filter(Boolean) 丢弃", "excerpt": "default:"}
+{"file": "servers.mjs", "line": 69, "kind": "default", "symbol": "filter(Boolean)", "detail": "剔除未知协议产生的 null", "excerpt": "}).filter(Boolean)"}
+{"file": "servers.mjs", "line": 72, "kind": "export", "symbol": "configNeedsTlsKeypair", "detail": "导出箭头函数：inbounds 中存在带 tls.certificate_path 的入站即需要自签证书", "excerpt": "export const configNeedsTlsKeypair = (config) =>"}

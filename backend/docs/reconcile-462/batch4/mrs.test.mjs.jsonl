@@ -1,0 +1,11 @@
+{"file": "mrs.test.mjs", "line": 1, "kind": "import", "symbol": "node:assert/strict", "detail": "测试断言", "excerpt": "import assert from 'node:assert/strict'"}
+{"file": "mrs.test.mjs", "line": 2, "kind": "import", "symbol": "node:test", "detail": "测试运行器", "excerpt": "import test from 'node:test'"}
+{"file": "mrs.test.mjs", "line": 3, "kind": "import", "symbol": "readFileSync", "detail": "node:fs，读取 fixtures 下的 .mrs", "excerpt": "import { readFileSync } from 'node:fs'"}
+{"file": "mrs.test.mjs", "line": 4, "kind": "import", "symbol": "zstdDecompressSync", "detail": "node:zlib，测试里先解压得到 MRS 字节", "excerpt": "import { zstdDecompressSync } from 'node:zlib'"}
+{"file": "mrs.test.mjs", "line": 5, "kind": "import", "symbol": "decodeMrs, looksLikeMrs, looksLikeZstd", "detail": "从 ./mrs.mjs 导入被测函数", "excerpt": "import { decodeMrs, looksLikeMrs, looksLikeZstd } from './mrs.mjs'"}
+{"file": "mrs.test.mjs", "line": 9, "kind": "function", "symbol": "fixture", "detail": "读取 ./fixtures/<name>.mrs（meta-rules-dat 真实样本，336 字节）并 zstd 解压", "excerpt": "const fixture = (name) =>"}
+{"file": "mrs.test.mjs", "line": 12, "kind": "test", "symbol": "domain 类型:+.x 归后缀,只写精确名的归 domain", "detail": "geosite-tesla：behavior=0、count=11，domain 为空，含 tesla.com 等后缀", "excerpt": "test('domain 类型:+.x 归后缀,只写精确名的归 domain', () => {"}
+{"file": "mrs.test.mjs", "line": 24, "kind": "test", "symbol": "ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对", "detail": "geoip-telegram：behavior=1、count=12，含 149.154.160.0/20、91.108.4.0/22、2a0a:f280::/32", "excerpt": "test('ipcidr 类型:起止地址还原成 CIDR,v4 v6 都要对', () => {"}
+{"file": "mrs.test.mjs", "line": 36, "kind": "test", "symbol": "认得出 zstd 和 MRS 的魔数", "detail": "压缩态只认 zstd，解压后才是 MRS；普通文本两者皆 false", "excerpt": "test('认得出 zstd 和 MRS 的魔数', () => {"}
+{"file": "mrs.test.mjs", "line": 44, "kind": "test", "symbol": "不是 .mrs、或者是 classical 的,报错说清楚", "detail": "普通文本抛「不是 .mrs」；behavior=2 抛 classical 错误", "excerpt": "test('不是 .mrs、或者是 classical 的,报错说清楚', () => {"}
+{"file": "mrs.test.mjs", "line": 50, "kind": "test", "symbol": "文件被截断时报错,不吐出半份名单", "detail": "截掉末尾 20 字节后 decodeMrs 抛「不完整」", "excerpt": "test('文件被截断时报错,不吐出半份名单', () => {"}

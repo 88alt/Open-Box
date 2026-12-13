@@ -1,0 +1,146 @@
+{"file": "sharelink.mjs", "line": 1, "kind": "import", "symbol": "createNode", "detail": "从 ./node-model.mjs 导入节点构造函数", "excerpt": "import { createNode } from './node-model.mjs'"}
+{"file": "sharelink.mjs", "line": 2, "kind": "import", "symbol": "node-fields 归一化工具", "detail": "导入 normalizeHopInterval/normalizeHopPorts/normalizeRealityShortId/normalizeUtlsFingerprint/normalizeVlessFlow/sip003Plugin", "excerpt": "import { normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow, sip003Plugin } from './node-fields.mjs'"}
+{"file": "sharelink.mjs", "line": 3, "kind": "import", "symbol": "decodeBase64, parseUri", "detail": "从 ./codec.mjs 导入 base64 解码与 URI 解析", "excerpt": "import { decodeBase64, parseUri } from './codec.mjs'"}
+{"file": "sharelink.mjs", "line": 5, "kind": "export", "symbol": "SHARELINK_SCHEMES", "detail": "导出常量：支持的协议前缀 ['ss','vmess','vless','trojan','hysteria2','tuic','anytls','socks','socks5']", "excerpt": "export const SHARELINK_SCHEMES = ['ss', 'vmess', 'vless', 'trojan', 'hysteria2', 'tuic', 'anytls', 'socks', 'socks5']"}
+{"file": "sharelink.mjs", "line": 8, "kind": "function", "symbol": "safeDecode", "detail": "内部函数：decodeURIComponent 失败时回退原值", "excerpt": "const safeDecode = (s) => {"}
+{"file": "sharelink.mjs", "line": 9, "kind": "branch", "symbol": "try decodeURIComponent", "detail": "正常解码", "excerpt": "try {"}
+{"file": "sharelink.mjs", "line": 11, "kind": "branch", "symbol": "catch", "detail": "非法 % 序列时返回原串，不抛异常", "excerpt": "} catch {"}
+{"file": "sharelink.mjs", "line": 17, "kind": "function", "symbol": "isPrintable", "detail": "内部箭头函数：不含控制字符即视为可打印（校验 base64 解码结果是文本凭据）", "excerpt": "const isPrintable = (s) => typeof s === 'string' && !/[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]/.test(s)"}
+{"file": "sharelink.mjs", "line": 20, "kind": "function", "symbol": "splitHostPort", "detail": "内部函数：拆 host:port，支持 [IPv6]:port", "excerpt": "const splitHostPort = (hostport) => {"}
+{"file": "sharelink.mjs", "line": 21, "kind": "branch", "symbol": "hostport.startsWith('[')", "detail": "IPv6 分支：取 ']' 前的 host，其后 ':' 后的 port", "excerpt": "if (hostport.startsWith('[')) {"}
+{"file": "sharelink.mjs", "line": 28, "kind": "branch", "symbol": "lastIndexOf(':')", "detail": "非括号分支：按最后一个冒号拆分", "excerpt": "const colon = hostport.lastIndexOf(':')"}
+{"file": "sharelink.mjs", "line": 29, "kind": "default", "symbol": "colon < 0", "detail": "无冒号时 port 为空串", "excerpt": "if (colon < 0) return [hostport, '']"}
+{"file": "sharelink.mjs", "line": 33, "kind": "function", "symbol": "parseSs", "detail": "内部函数：解析 ss://（SIP002 或整体 base64），返回节点或 null", "excerpt": "const parseSs = (uri) => {"}
+{"file": "sharelink.mjs", "line": 37, "kind": "branch", "symbol": "hashIdx >= 0", "detail": "截出 # 后的节点名并 decodeURIComponent", "excerpt": "const hashIdx = rest.indexOf('#')"}
+{"file": "sharelink.mjs", "line": 45, "kind": "branch", "symbol": "qIdx >= 0", "detail": "解析 ?plugin= 参数", "excerpt": "const qIdx = rest.indexOf('?')"}
+{"file": "sharelink.mjs", "line": 48, "kind": "command", "symbol": "sip003Plugin", "detail": "调用 sip003Plugin 换算插件字段；内核不支持的插件会抛 unsupported-plugin", "excerpt": "plugin = sip003Plugin(new URLSearchParams(rest.slice(qIdx + 1)).get('plugin'))"}
+{"file": "sharelink.mjs", "line": 50, "kind": "branch", "symbol": "err.code === 'unsupported-plugin'", "detail": "不支持的插件向上抛（订阅记为跳过并说明）", "excerpt": "if (err && err.code === 'unsupported-plugin') throw err"}
+{"file": "sharelink.mjs", "line": 51, "kind": "default", "symbol": "其他解析错误", "detail": "返回 null 视为认不出", "excerpt": "return null"}
+{"file": "sharelink.mjs", "line": 57, "kind": "branch", "symbol": "rest.includes('@')", "detail": "SIP002 形态 userinfo@host:port", "excerpt": "if (rest.includes('@')) {"}
+{"file": "sharelink.mjs", "line": 66, "kind": "branch", "symbol": "plain.includes(':')", "detail": "userinfo 含冒号当明文（SS-2022 可能 percent-encoded）", "excerpt": "if (plain.includes(':')) {"}
+{"file": "sharelink.mjs", "line": 68, "kind": "branch", "symbol": "else", "detail": "否则按 base64 解码", "excerpt": "} else {"}
+{"file": "sharelink.mjs", "line": 70, "kind": "branch", "symbol": "!decoded.includes(':') || !isPrintable(decoded)", "detail": "解码结果不含冒号或非文本时返回 null", "excerpt": "if (!decoded.includes(':') || !isPrintable(decoded)) return null"}
+{"file": "sharelink.mjs", "line": 77, "kind": "branch", "symbol": "else", "detail": "旧格式 base64(method:password@host:port)", "excerpt": "} else {"}
+{"file": "sharelink.mjs", "line": 88, "kind": "export", "symbol": "createNode(ss)", "detail": "生成 type shadowsocks 节点，fields {method,password,...plugin}，source 'sharelink'", "excerpt": "return createNode({"}
+{"file": "sharelink.mjs", "line": 94, "kind": "function", "symbol": "parseVmess", "detail": "内部函数：解析 vmess://（base64 JSON）", "excerpt": "const parseVmess = (uri) => {"}
+{"file": "sharelink.mjs", "line": 95, "kind": "command", "symbol": "JSON.parse(decodeBase64(...))", "detail": "解码 base64 并解析 JSON 配置", "excerpt": "const conf = JSON.parse(decodeBase64(uri.slice('vmess://'.length)))"}
+{"file": "sharelink.mjs", "line": 96, "kind": "default", "symbol": "net", "detail": "conf.net 缺省 'tcp'", "excerpt": "let net = conf.net || 'tcp'"}
+{"file": "sharelink.mjs", "line": 97, "kind": "branch", "symbol": "net === 'h2'", "detail": "h2 归一为 http", "excerpt": "if (net === 'h2') net = 'http'"}
+{"file": "sharelink.mjs", "line": 100, "kind": "default", "symbol": "alter_id", "detail": "conf.aid 缺省 0", "excerpt": "alter_id: Number.parseInt(conf.aid ?? 0, 10) || 0,"}
+{"file": "sharelink.mjs", "line": 101, "kind": "default", "symbol": "security", "detail": "conf.scy 缺省 'auto'", "excerpt": "security: conf.scy || 'auto',"}
+{"file": "sharelink.mjs", "line": 104, "kind": "branch", "symbol": "!SUPPORTED_TRANSPORTS.has(net)", "detail": "kcp/xhttp/splithttp 等抛 unsupported transport", "excerpt": "if (!SUPPORTED_TRANSPORTS.has(net)) throw new Error(`unsupported transport: ${net}`)"}
+{"file": "sharelink.mjs", "line": 105, "kind": "branch", "symbol": "net !== 'tcp'", "detail": "非 tcp 时构造 transport", "excerpt": "if (net !== 'tcp') {"}
+{"file": "sharelink.mjs", "line": 107, "kind": "branch", "symbol": "net === 'grpc'", "detail": "grpc 的 serviceName 来自 conf.path（去前导斜杠）", "excerpt": "if (net === 'grpc') {"}
+{"file": "sharelink.mjs", "line": 110, "kind": "branch", "symbol": "else", "detail": "其他传输：path 与 host 头", "excerpt": "} else {"}
+{"file": "sharelink.mjs", "line": 116, "kind": "branch", "symbol": "conf.tls === 'tls' || 'reality'", "detail": "开启 TLS 块", "excerpt": "if (conf.tls === 'tls' || conf.tls === 'reality') {"}
+{"file": "sharelink.mjs", "line": 119, "kind": "default", "symbol": "sni", "detail": "sni 缺省用 ws/h2 的 host，再退空串", "excerpt": "const sni = conf.sni || (net !== 'tcp' && conf.host) || ''"}
+{"file": "sharelink.mjs", "line": 120, "kind": "branch", "symbol": "if (sni)", "detail": "有 sni 才写 server_name", "excerpt": "if (sni) fields.tls.server_name = sni"}
+{"file": "sharelink.mjs", "line": 122, "kind": "export", "symbol": "createNode(vmess)", "detail": "生成 type vmess 节点，tag conf.ps，server conf.add，port conf.port", "excerpt": "return createNode({"}
+{"file": "sharelink.mjs", "line": 128, "kind": "constant", "symbol": "SUPPORTED_TRANSPORTS", "detail": "Set ['tcp','ws','http','grpc','httpupgrade','quic']", "excerpt": "const SUPPORTED_TRANSPORTS = new Set(['tcp', 'ws', 'http', 'grpc', 'httpupgrade', 'quic'])"}
+{"file": "sharelink.mjs", "line": 130, "kind": "function", "symbol": "buildTransportFromQuery", "detail": "内部函数：按 query 构造 transport（tcp/缺省返回 undefined）", "excerpt": "const buildTransportFromQuery = (query) => {"}
+{"file": "sharelink.mjs", "line": 132, "kind": "default", "symbol": "!type || type === 'tcp'", "detail": "无 type 或 tcp 返回 undefined", "excerpt": "if (!type || type === 'tcp') return undefined"}
+{"file": "sharelink.mjs", "line": 133, "kind": "branch", "symbol": "type === 'h2'", "detail": "h2 归一为 http", "excerpt": "if (type === 'h2') type = 'http'"}
+{"file": "sharelink.mjs", "line": 135, "kind": "branch", "symbol": "!SUPPORTED_TRANSPORTS.has(type)", "detail": "不支持的传输抛 unsupported transport", "excerpt": "if (!SUPPORTED_TRANSPORTS.has(type)) throw new Error(`unsupported transport: ${type}`)"}
+{"file": "sharelink.mjs", "line": 138, "kind": "branch", "symbol": "path", "detail": "有 path 才写 transport.path", "excerpt": "if (path) transport.path = path"}
+{"file": "sharelink.mjs", "line": 140, "kind": "branch", "symbol": "host", "detail": "有 host 才写 headers.Host", "excerpt": "if (host) transport.headers = { Host: host }"}
+{"file": "sharelink.mjs", "line": 142, "kind": "branch", "symbol": "serviceName", "detail": "有 serviceName 才写 transport.service_name", "excerpt": "if (serviceName) transport.service_name = serviceName"}
+{"file": "sharelink.mjs", "line": 147, "kind": "function", "symbol": "sniFallback", "detail": "内部箭头函数：SNI 兜底顺序 ws/h2 的 Host 头 → 服务器地址", "excerpt": "const sniFallback = (transport, host) => (transport && transport.headers && transport.headers.Host) || host"}
+{"file": "sharelink.mjs", "line": 149, "kind": "function", "symbol": "buildTlsFromQuery", "detail": "内部函数：按 query 构造 tls（含 alpn/insecure/utls/reality）", "excerpt": "const buildTlsFromQuery = (query, fallbackSni) => {"}
+{"file": "sharelink.mjs", "line": 151, "kind": "default", "symbol": "security", "detail": "不是 tls/reality/xtls 时返回 undefined", "excerpt": "if (security !== 'tls' && security !== 'reality' && security !== 'xtls') return undefined"}
+{"file": "sharelink.mjs", "line": 153, "kind": "default", "symbol": "sni", "detail": "query.sni 优先，否则 fallbackSni", "excerpt": "const sni = query.get('sni') || fallbackSni"}
+{"file": "sharelink.mjs", "line": 156, "kind": "branch", "symbol": "alpn", "detail": "逗号分隔拆分并 trim/filter 后写入 tls.alpn", "excerpt": "if (alpn) tls.alpn = alpn.split(',').map((s) => s.trim()).filter(Boolean)"}
+{"file": "sharelink.mjs", "line": 157, "kind": "branch", "symbol": "allowInsecure/insecure 为 1 或 true", "detail": "设置 tls.insecure = true", "excerpt": "if (query.get('allowInsecure') === '1' || query.get('allowInsecure') === 'true' || query.get('insecure') === '1' || query.get('insecure') === 'true') tls.insecure = true"}
+{"file": "sharelink.mjs", "line": 159, "kind": "branch", "symbol": "fp", "detail": "设置 tls.utls = {enabled:true, fingerprint: normalizeUtlsFingerprint(fp)}", "excerpt": "if (fp) tls.utls = { enabled: true, fingerprint: normalizeUtlsFingerprint(fp) }"}
+{"file": "sharelink.mjs", "line": 160, "kind": "branch", "symbol": "security === 'reality'", "detail": "写入 tls.reality 块", "excerpt": "if (security === 'reality') {"}
+{"file": "sharelink.mjs", "line": 163, "kind": "branch", "symbol": "pbk", "detail": "有公钥才写 reality.public_key", "excerpt": "if (pbk) tls.reality.public_key = pbk"}
+{"file": "sharelink.mjs", "line": 165, "kind": "branch", "symbol": "sid !== undefined", "detail": "normalizeRealityShortId 有结果才写 reality.short_id", "excerpt": "if (sid !== undefined) tls.reality.short_id = sid"}
+{"file": "sharelink.mjs", "line": 166, "kind": "default", "symbol": "!tls.utls", "detail": "reality 必须 utls，缺省补 chrome", "excerpt": "if (!tls.utls) tls.utls = { enabled: true, fingerprint: 'chrome' }  // reality 需要 utls"}
+{"file": "sharelink.mjs", "line": 171, "kind": "function", "symbol": "parseVless", "detail": "内部函数：解析 vless://", "excerpt": "const parseVless = (uri) => {"}
+{"file": "sharelink.mjs", "line": 173, "kind": "field", "symbol": "uuid", "detail": "u.userinfo 经 safeDecode 作为 uuid", "excerpt": "const fields = { uuid: safeDecode(u.userinfo) }"}
+{"file": "sharelink.mjs", "line": 174, "kind": "branch", "symbol": "flow", "detail": "normalizeVlessFlow 有值才写 fields.flow", "excerpt": "const flow = normalizeVlessFlow(u.query.get('flow'))"}
+{"file": "sharelink.mjs", "line": 176, "kind": "branch", "symbol": "transport", "detail": "有传输层才写 fields.transport", "excerpt": "const transport = buildTransportFromQuery(u.query)"}
+{"file": "sharelink.mjs", "line": 179, "kind": "default", "symbol": "tls fallback", "detail": "sni 兜底 sniFallback(transport, u.host)", "excerpt": "const tls = buildTlsFromQuery(u.query, sniFallback(transport, u.host))"}
+{"file": "sharelink.mjs", "line": 181, "kind": "export", "symbol": "createNode(vless)", "detail": "生成 type vless 节点，server u.host、port u.port", "excerpt": "return createNode({ tag: u.fragment, type: 'vless', server: u.host, server_port: u.port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 184, "kind": "function", "symbol": "parseTrojan", "detail": "内部函数：解析 trojan://", "excerpt": "const parseTrojan = (uri) => {"}
+{"file": "sharelink.mjs", "line": 186, "kind": "field", "symbol": "password", "detail": "u.userinfo 经 safeDecode 作为 password", "excerpt": "const fields = { password: safeDecode(u.userinfo) }"}
+{"file": "sharelink.mjs", "line": 188, "kind": "branch", "symbol": "transport", "detail": "有传输层才写 fields.transport", "excerpt": "if (transport) fields.transport = transport"}
+{"file": "sharelink.mjs", "line": 190, "kind": "default", "symbol": "security", "detail": "缺省视为 tls，以保留 insecure/reality/utls 字段", "excerpt": "if (!u.query.get('security')) u.query.set('security', 'tls')"}
+{"file": "sharelink.mjs", "line": 192, "kind": "default", "symbol": "tls", "detail": "buildTlsFromQuery 无结果时回落 {enabled:true, server_name: fallback}", "excerpt": "const tls = buildTlsFromQuery(u.query, fallback) || { enabled: true, ...(fallback ? { server_name: fallback } : {}) }"}
+{"file": "sharelink.mjs", "line": 194, "kind": "export", "symbol": "createNode(trojan)", "detail": "生成 type trojan 节点", "excerpt": "return createNode({ tag: u.fragment, type: 'trojan', server: u.host, server_port: u.port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 201, "kind": "function", "symbol": "parseAnytls", "detail": "内部函数：解析 anytls://（与 trojan 同构，强制 TLS）", "excerpt": "const parseAnytls = (uri) => {"}
+{"file": "sharelink.mjs", "line": 203, "kind": "field", "symbol": "password", "detail": "u.userinfo 经 safeDecode 作为 password", "excerpt": "const fields = { password: safeDecode(u.userinfo) }"}
+{"file": "sharelink.mjs", "line": 204, "kind": "default", "symbol": "security", "detail": "缺省视为 tls，避免丢掉 insecure/sni/alpn/fp", "excerpt": "if (!u.query.get('security')) u.query.set('security', 'tls')"}
+{"file": "sharelink.mjs", "line": 205, "kind": "default", "symbol": "tls", "detail": "无结果时回落 {enabled:true, server_name: u.host}", "excerpt": "fields.tls = buildTlsFromQuery(u.query, u.host) || { enabled: true, ...(u.host ? { server_name: u.host } : {}) }"}
+{"file": "sharelink.mjs", "line": 206, "kind": "export", "symbol": "createNode(anytls)", "detail": "生成 type anytls 节点", "excerpt": "return createNode({ tag: u.fragment, type: 'anytls', server: u.host, server_port: u.port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 214, "kind": "function", "symbol": "parseHysteria2", "detail": "内部函数：解析 hysteria2://（含端口跳跃两种写法）", "excerpt": "const parseHysteria2 = (uri) => {"}
+{"file": "sharelink.mjs", "line": 218, "kind": "constant", "symbol": "authorityPorts", "detail": "正则匹配 host:20000-40000 / host:443,20000-40000 形式的端口跳跃", "excerpt": "const authorityPorts = /^([a-z0-9]+:\\/\\/[^/?#]*?):(\\d{1,5}(?:[-,]\\d{1,5})+)(?=[/?#]|$)/i.exec(uri)"}
+{"file": "sharelink.mjs", "line": 219, "kind": "branch", "symbol": "if (authorityPorts)", "detail": "摘出 hopSpec 并把端口替换为第一个端口，供 parseUri 解析", "excerpt": "if (authorityPorts) {"}
+{"file": "sharelink.mjs", "line": 225, "kind": "default", "symbol": "server_ports", "detail": "normalizeHopPorts(mport || hopSpec)", "excerpt": "const server_ports = normalizeHopPorts(u.query.get('mport') || hopSpec)"}
+{"file": "sharelink.mjs", "line": 226, "kind": "branch", "symbol": "server_ports.length", "detail": "有跳跃端口才写 server_ports 与 hop_interval", "excerpt": "if (server_ports.length) {"}
+{"file": "sharelink.mjs", "line": 229, "kind": "branch", "symbol": "hop_interval", "detail": "hop-interval/hopInterval/hop_interval 任一有值即写入", "excerpt": "if (hop_interval) fields.hop_interval = hop_interval"}
+{"file": "sharelink.mjs", "line": 231, "kind": "default", "symbol": "security", "detail": "缺省视为 tls", "excerpt": "if (!u.query.get('security')) u.query.set('security', 'tls')"}
+{"file": "sharelink.mjs", "line": 232, "kind": "default", "symbol": "tls", "detail": "无结果时回落 {enabled:true, server_name: u.host}", "excerpt": "fields.tls = buildTlsFromQuery(u.query, u.host) || { enabled: true, ...(u.host ? { server_name: u.host } : {}) }"}
+{"file": "sharelink.mjs", "line": 234, "kind": "branch", "symbol": "obfs", "detail": "有 obfs 才写 {type, password?}", "excerpt": "if (obfs) {"}
+{"file": "sharelink.mjs", "line": 237, "kind": "branch", "symbol": "op（obfs-password）", "detail": "有混淆密码才写 fields.obfs.password", "excerpt": "if (op) fields.obfs.password = op"}
+{"file": "sharelink.mjs", "line": 239, "kind": "export", "symbol": "createNode(hysteria2)", "detail": "生成 type hysteria2 节点", "excerpt": "return createNode({ tag: u.fragment, type: 'hysteria2', server: u.host, server_port: u.port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 242, "kind": "function", "symbol": "parseTuic", "detail": "内部函数：解析 tuic://（先 split ':' 再逐段 decode）", "excerpt": "const parseTuic = (uri) => {"}
+{"file": "sharelink.mjs", "line": 245, "kind": "field", "symbol": "ci", "detail": "userinfo 首个冒号位置", "excerpt": "const ci = u.userinfo.indexOf(':')"}
+{"file": "sharelink.mjs", "line": 247, "kind": "field", "symbol": "uuid", "detail": "冒号前为 uuid，无冒号时整段为 uuid", "excerpt": "uuid: safeDecode(ci >= 0 ? u.userinfo.slice(0, ci) : u.userinfo),"}
+{"file": "sharelink.mjs", "line": 248, "kind": "default", "symbol": "password", "detail": "冒号后为 password，无冒号时为空串", "excerpt": "password: ci >= 0 ? safeDecode(u.userinfo.slice(ci + 1)) : '',"}
+{"file": "sharelink.mjs", "line": 250, "kind": "branch", "symbol": "congestion_control", "detail": "有查询参数才写 fields.congestion_control", "excerpt": "const cc = u.query.get('congestion_control')"}
+{"file": "sharelink.mjs", "line": 252, "kind": "default", "symbol": "security", "detail": "缺省视为 tls", "excerpt": "if (!u.query.get('security')) u.query.set('security', 'tls')"}
+{"file": "sharelink.mjs", "line": 253, "kind": "default", "symbol": "tls", "detail": "无结果时回落 {enabled:true, server_name: u.host}", "excerpt": "fields.tls = buildTlsFromQuery(u.query, u.host) || { enabled: true, ...(u.host ? { server_name: u.host } : {}) }"}
+{"file": "sharelink.mjs", "line": 254, "kind": "export", "symbol": "createNode(tuic)", "detail": "生成 type tuic 节点", "excerpt": "return createNode({ tag: u.fragment, type: 'tuic', server: u.host, server_port: u.port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 263, "kind": "function", "symbol": "parseSocks", "detail": "内部函数：解析 socks/socks4/socks4a/socks5/socks5h（含 base64 两种写法），只取版本与账号密码", "excerpt": "const parseSocks = (uri, version) => {"}
+{"file": "sharelink.mjs", "line": 264, "kind": "field", "symbol": "rest", "detail": "取 :// 之后的正文", "excerpt": "let rest = uri.slice(uri.indexOf('://') + 3)"}
+{"file": "sharelink.mjs", "line": 267, "kind": "branch", "symbol": "hashIdx >= 0", "detail": "截出 #fragment 作为节点名", "excerpt": "if (hashIdx >= 0) {"}
+{"file": "sharelink.mjs", "line": 271, "kind": "branch", "symbol": "qIdx >= 0", "detail": "丢弃查询串（sni/fp 等一律忽略）", "excerpt": "const qIdx = rest.indexOf('?')"}
+{"file": "sharelink.mjs", "line": 276, "kind": "branch", "symbol": "rest.includes('@')", "detail": "带 userinfo 的写法", "excerpt": "if (rest.includes('@')) {"}
+{"file": "sharelink.mjs", "line": 281, "kind": "branch", "symbol": "plain.includes(':')", "detail": "明文含冒号直接用", "excerpt": "if (plain.includes(':')) {"}
+{"file": "sharelink.mjs", "line": 283, "kind": "branch", "symbol": "else", "detail": "尝试 base64(user:pass)", "excerpt": "} else {"}
+{"file": "sharelink.mjs", "line": 288, "kind": "branch", "symbol": "!rest.includes(':')", "detail": "无冒号（且无 @）才可能整体 base64（base64 字母表无冒号）", "excerpt": "} else if (!rest.includes(':')) {"}
+{"file": "sharelink.mjs", "line": 291, "kind": "branch", "symbol": "!isPrintable(decoded)", "detail": "解码非文本时返回 null", "excerpt": "if (!isPrintable(decoded)) return null"}
+{"file": "sharelink.mjs", "line": 293, "kind": "branch", "symbol": "at >= 0", "detail": "base64 内含 @ 时拆 userinfo 与 hostport，否则 creeds 为空", "excerpt": "creds = at >= 0 ? decoded.slice(0, at) : ''"}
+{"file": "sharelink.mjs", "line": 297, "kind": "constant", "symbol": "[server, port]", "detail": "splitHostPort(hostport)", "excerpt": "const [server, port] = splitHostPort(hostport)"}
+{"file": "sharelink.mjs", "line": 299, "kind": "branch", "symbol": "if (creds)", "detail": "有凭据才写 username/password", "excerpt": "if (creds) {"}
+{"file": "sharelink.mjs", "line": 301, "kind": "field", "symbol": "username", "detail": "冒号前为用户名，无冒号时整段为用户名", "excerpt": "fields.username = ci >= 0 ? creds.slice(0, ci) : creds"}
+{"file": "sharelink.mjs", "line": 302, "kind": "branch", "symbol": "ci >= 0", "detail": "冒号后为 password", "excerpt": "if (ci >= 0) fields.password = creds.slice(ci + 1)"}
+{"file": "sharelink.mjs", "line": 305, "kind": "default", "symbol": "version", "detail": "内核默认 5，只有 4/4a 才写 fields.version", "excerpt": "if (version && version !== '5') fields.version = version"}
+{"file": "sharelink.mjs", "line": 306, "kind": "export", "symbol": "createNode(socks)", "detail": "生成 type socks 节点", "excerpt": "return createNode({ tag: fragment, type: 'socks', server, server_port: port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 312, "kind": "export", "symbol": "parseHttpProxyLink", "detail": "导出函数：解析 http(s):// 代理账号（仅链式代理用，不进分享链接分发）", "excerpt": "export const parseHttpProxyLink = (uri) => {"}
+{"file": "sharelink.mjs", "line": 313, "kind": "command", "symbol": "REGEX http(s)", "detail": "/^(https?):\\/\\/(.*)$/i 匹配并 trim 输入", "excerpt": "const m = /^(https?):\\/\\/(.*)$/i.exec(String(uri || '').trim())"}
+{"file": "sharelink.mjs", "line": 314, "kind": "branch", "symbol": "!m", "detail": "不匹配返回 null", "excerpt": "if (!m) return null"}
+{"file": "sharelink.mjs", "line": 318, "kind": "branch", "symbol": "hashIdx >= 0", "detail": "截出 #fragment 作为节点名", "excerpt": "if (hashIdx >= 0) {"}
+{"file": "sharelink.mjs", "line": 322, "kind": "branch", "symbol": "rest.replace(/[/?].*$/,'')", "detail": "截断路径与查询串", "excerpt": "rest = rest.replace(/[/?].*$/, '')"}
+{"file": "sharelink.mjs", "line": 326, "kind": "branch", "symbol": "at >= 0", "detail": "拆 creds 与 hostport", "excerpt": "if (at >= 0) {"}
+{"file": "sharelink.mjs", "line": 332, "kind": "branch", "symbol": "if (creds)", "detail": "有凭据才写 username/password", "excerpt": "if (creds) {"}
+{"file": "sharelink.mjs", "line": 337, "kind": "branch", "symbol": "m[1] === 'https'", "detail": "https 时写 fields.tls = {enabled:true, server_name: server}", "excerpt": "if (m[1].toLowerCase() === 'https') fields.tls = { enabled: true, server_name: server }"}
+{"file": "sharelink.mjs", "line": 338, "kind": "export", "symbol": "createNode(http)", "detail": "生成 type http 节点", "excerpt": "return createNode({ tag: fragment, type: 'http', server, server_port: port, fields, source: 'sharelink' })"}
+{"file": "sharelink.mjs", "line": 341, "kind": "function", "symbol": "parseShareLinkStrict", "detail": "内部函数：按前缀分发到各协议解析器", "excerpt": "const parseShareLinkStrict = (uri) => {"}
+{"file": "sharelink.mjs", "line": 342, "kind": "branch", "symbol": "ss://", "detail": "-> parseSs", "excerpt": "if (uri.startsWith('ss://')) return parseSs(uri)"}
+{"file": "sharelink.mjs", "line": 343, "kind": "branch", "symbol": "vmess://", "detail": "-> parseVmess", "excerpt": "if (uri.startsWith('vmess://')) return parseVmess(uri)"}
+{"file": "sharelink.mjs", "line": 344, "kind": "branch", "symbol": "vless://", "detail": "-> parseVless", "excerpt": "if (uri.startsWith('vless://')) return parseVless(uri)"}
+{"file": "sharelink.mjs", "line": 345, "kind": "branch", "symbol": "trojan://", "detail": "-> parseTrojan", "excerpt": "if (uri.startsWith('trojan://')) return parseTrojan(uri)"}
+{"file": "sharelink.mjs", "line": 346, "kind": "branch", "symbol": "hysteria2://", "detail": "-> parseHysteria2", "excerpt": "if (uri.startsWith('hysteria2://')) return parseHysteria2(uri)"}
+{"file": "sharelink.mjs", "line": 347, "kind": "branch", "symbol": "hy2://", "detail": "重写为 hysteria2:// 后交给 parseHysteria2", "excerpt": "if (uri.startsWith('hy2://')) return parseHysteria2('hysteria2://' + uri.slice('hy2://'.length))"}
+{"file": "sharelink.mjs", "line": 348, "kind": "branch", "symbol": "tuic://", "detail": "-> parseTuic", "excerpt": "if (uri.startsWith('tuic://')) return parseTuic(uri)"}
+{"file": "sharelink.mjs", "line": 349, "kind": "branch", "symbol": "anytls://", "detail": "-> parseAnytls", "excerpt": "if (uri.startsWith('anytls://')) return parseAnytls(uri)"}
+{"file": "sharelink.mjs", "line": 351, "kind": "branch", "symbol": "socks5://", "detail": "-> parseSocks(uri,'5')", "excerpt": "if (uri.startsWith('socks5://')) return parseSocks(uri, '5')"}
+{"file": "sharelink.mjs", "line": 352, "kind": "branch", "symbol": "socks5h://", "detail": "-> parseSocks(uri,'5')（socks5h 是 curl 写法，出站无区别）", "excerpt": "if (uri.startsWith('socks5h://')) return parseSocks(uri, '5')"}
+{"file": "sharelink.mjs", "line": 353, "kind": "branch", "symbol": "socks4a://", "detail": "-> parseSocks(uri,'4a')", "excerpt": "if (uri.startsWith('socks4a://')) return parseSocks(uri, '4a')"}
+{"file": "sharelink.mjs", "line": 354, "kind": "branch", "symbol": "socks4://", "detail": "-> parseSocks(uri,'4')", "excerpt": "if (uri.startsWith('socks4://')) return parseSocks(uri, '4')"}
+{"file": "sharelink.mjs", "line": 355, "kind": "branch", "symbol": "socks://", "detail": "-> parseSocks(uri,'5')", "excerpt": "if (uri.startsWith('socks://')) return parseSocks(uri, '5')"}
+{"file": "sharelink.mjs", "line": 356, "kind": "default", "symbol": "未知前缀", "detail": "返回 null", "excerpt": "return null"}
+{"file": "sharelink.mjs", "line": 359, "kind": "export", "symbol": "parseShareLink", "detail": "导出函数：非字符串返回 null，异常一律吞掉返回 null", "excerpt": "export const parseShareLink = (uri) => {"}
+{"file": "sharelink.mjs", "line": 360, "kind": "branch", "symbol": "typeof uri !== 'string'", "detail": "非字符串返回 null", "excerpt": "if (typeof uri !== 'string') return null"}
+{"file": "sharelink.mjs", "line": 363, "kind": "branch", "symbol": "catch", "detail": "解析异常返回 null", "excerpt": "} catch {"}
+{"file": "sharelink.mjs", "line": 369, "kind": "constant", "symbol": "SHARELINK_TYPES", "detail": "前缀 -> 节点类型映射（ss/vmess/vless/trojan/hysteria2/hy2/tuic/anytls/socks*）", "excerpt": "const SHARELINK_TYPES = {"}
+{"file": "sharelink.mjs", "line": 377, "kind": "export", "symbol": "parseShareLinkDetailed", "detail": "导出函数：逐行解析订阅时用，返回 {node} 或 {skip:{type,reason,detail}}", "excerpt": "export const parseShareLinkDetailed = (uri) => {"}
+{"file": "sharelink.mjs", "line": 378, "kind": "command", "symbol": "REGEX scheme", "detail": "/^([a-z][a-z0-9+.-]*):\\/\\//i 提取 scheme", "excerpt": "const m = /^([a-z][a-z0-9+.-]*):\\/\\//i.exec(String(uri || ''))"}
+{"file": "sharelink.mjs", "line": 380, "kind": "default", "symbol": "type", "detail": "SHARELINK_TYPES[scheme] 或原 scheme", "excerpt": "const type = SHARELINK_TYPES[scheme] || scheme"}
+{"file": "sharelink.mjs", "line": 381, "kind": "branch", "symbol": "!SHARELINK_TYPES[scheme]", "detail": "未知协议 -> skip unsupported-type（无 scheme 记 invalid）", "excerpt": "if (!SHARELINK_TYPES[scheme]) return { skip: { type, reason: scheme ? 'unsupported-type' : 'invalid' } }"}
+{"file": "sharelink.mjs", "line": 384, "kind": "branch", "symbol": "node ?", "detail": "解析结果为 null 时 skip invalid", "excerpt": "return node ? { node } : { skip: { type, reason: 'invalid' } }"}
+{"file": "sharelink.mjs", "line": 387, "kind": "branch", "symbol": "err.code === 'unsupported-plugin'", "detail": "skip unsupported-plugin，detail 取 err.detail 或 message", "excerpt": "if (err && err.code === 'unsupported-plugin') return { skip: { type, reason: 'unsupported-plugin', detail: err.detail || message } }"}
+{"file": "sharelink.mjs", "line": 388, "kind": "branch", "symbol": "/^unsupported transport:/", "detail": "skip unsupported-transport", "excerpt": "if (/^unsupported transport:/.test(message)) return { skip: { type, reason: 'unsupported-transport', detail: message } }"}
+{"file": "sharelink.mjs", "line": 390, "kind": "branch", "symbol": "err.code === 'invalid-field'", "detail": "内核会拒收的字段 -> skip invalid 并带 detail", "excerpt": "if (err && err.code === 'invalid-field') return { skip: { type, reason: 'invalid', detail: err.detail } }"}
+{"file": "sharelink.mjs", "line": 391, "kind": "default", "symbol": "其他异常", "detail": "skip invalid", "excerpt": "return { skip: { type, reason: 'invalid' } }"}

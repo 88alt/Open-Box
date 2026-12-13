@@ -1,0 +1,69 @@
+{"file": "rule-owner.mjs", "line": 1, "kind": "import", "symbol": "customOutboundTag,customPolicyActive,customRuleTag,isNtpDirectRule,normalizeRouting,parsePortSpec", "detail": "从 ./routing-model.mjs 导入分流模型函数", "excerpt": "import { customOutboundTag, customPolicyActive, customRuleTag, isNtpDirectRule, normalizeRouting, parsePortSpec } from './routing-model.mjs'"}
+{"file": "rule-owner.mjs", "line": 2, "kind": "import", "symbol": "isNodeDirectTag", "detail": "从 ./direct-hosts.mjs 导入节点站点直连规则集 tag 判断", "excerpt": "import { isNodeDirectTag } from './direct-hosts.mjs'"}
+{"file": "rule-owner.mjs", "line": 3, "kind": "import", "symbol": "stripShareGuardText,withoutShareGuard", "detail": "从 ./client-routes.mjs 导入共享网络前提的剥离 / 去除", "excerpt": "import { stripShareGuardText, withoutShareGuard } from './client-routes.mjs'"}
+{"file": "rule-owner.mjs", "line": 9, "kind": "constant", "symbol": "CUSTOM_CONDITION_KEY", "detail": "自定义行类型 → 规则字段映射(domain/domain_suffix/domain_keyword/ip_cidr)", "excerpt": "const CUSTOM_CONDITION_KEY = {"}
+{"file": "rule-owner.mjs", "line": 12, "kind": "function", "symbol": "has", "detail": "规则是否有某字段(hasOwnProperty)", "excerpt": "const has = (rule, key) => Object.prototype.hasOwnProperty.call(rule, key)"}
+{"file": "rule-owner.mjs", "line": 13, "kind": "function", "symbol": "list", "detail": "值统一成数组(undefined/null → [])", "excerpt": "const list = (v) => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v])"}
+{"file": "rule-owner.mjs", "line": 16, "kind": "export", "symbol": "isCustomRule", "detail": "导出函数:按内容判断该规则是否来自前置自定义分流的某一行", "excerpt": "export const isCustomRule = (rule, custom, builtin) => {"}
+{"file": "rule-owner.mjs", "line": 17, "kind": "default", "symbol": "isCustomRule 提前返回", "detail": "无规则或前置分流未启用 → false", "excerpt": "if (!rule || !customPolicyActive(custom)) return false"}
+{"file": "rule-owner.mjs", "line": 18, "kind": "branch", "symbol": "custom.rules.some", "detail": "逐行比对出口与条件", "excerpt": "return custom.rules.some((r) => {"}
+{"file": "rule-owner.mjs", "line": 19, "kind": "branch", "symbol": "出口比对", "detail": "规则出口与该行换算后的 tag 不一致 → false", "excerpt": "if (rule.outbound !== customOutboundTag(r, builtin)) return false"}
+{"file": "rule-owner.mjs", "line": 22, "kind": "branch", "symbol": "规则集行", "detail": "rule_set 含 tag 或 '<tag>-ip' 即算这一行", "excerpt": "if (tag) return Array.isArray(rule.rule_set) && rule.rule_set.some((t) => t === tag || t === `${tag}-ip`)"}
+{"file": "rule-owner.mjs", "line": 24, "kind": "branch", "symbol": "端口行", "detail": "拆出 port / port_range 比对", "excerpt": "if (r.type === 'port') {"}
+{"file": "rule-owner.mjs", "line": 26, "kind": "function", "symbol": "same", "detail": "JSON 比较两个可能为空的数组", "excerpt": "const same = (a, b) => JSON.stringify(a ?? []) === JSON.stringify(b ?? [])"}
+{"file": "rule-owner.mjs", "line": 29, "kind": "branch", "symbol": "普通字段行", "detail": "按类型映射字段,要求只有一个且值相等", "excerpt": "const key = CUSTOM_CONDITION_KEY[r.type]"}
+{"file": "rule-owner.mjs", "line": 34, "kind": "function", "symbol": "policyNames", "detail": "启用站点集 + 兜底的名字集合", "excerpt": "const policyNames = (conf) => new Set([...conf.activePolicies.map((p) => p.name), conf.fallback.name])"}
+{"file": "rule-owner.mjs", "line": 38, "kind": "export", "symbol": "ruleOwner", "detail": "导出函数:一条路由规则归谁(policy / custom / builtin 的 private|ntp|clients|kernel|nodes|other)", "excerpt": "export const ruleOwner = (rule, routing, builtin) => {"}
+{"file": "rule-owner.mjs", "line": 39, "kind": "default", "symbol": "ruleOwner 非对象", "detail": "返回 null", "excerpt": "if (!rule || typeof rule !== 'object') return null"}
+{"file": "rule-owner.mjs", "line": 41, "kind": "branch", "symbol": "出口是站点集名", "detail": "返回 { kind:'policy', name }", "excerpt": "if (typeof rule.outbound === 'string' && policyNames(conf).has(rule.outbound)) return { kind: 'policy', name: rule.outbound }"}
+{"file": "rule-owner.mjs", "line": 42, "kind": "branch", "symbol": "前置自定义分流", "detail": "返回 { kind:'custom', name }", "excerpt": "if (isCustomRule(rule, conf.custom, builtin)) return { kind: 'custom', name: conf.custom.name }"}
+{"file": "rule-owner.mjs", "line": 43, "kind": "branch", "symbol": "ip_is_private", "detail": "内置 private(私网直连)", "excerpt": "if (has(rule, 'ip_is_private')) return { kind: 'builtin', name: 'private' }"}
+{"file": "rule-owner.mjs", "line": 44, "kind": "branch", "symbol": "NTP 直连", "detail": "出口是内置直连且 isNtpDirectRule → builtin ntp", "excerpt": "if (builtin && rule.outbound === builtin.direct && isNtpDirectRule(rule)) return { kind: 'builtin', name: 'ntp' }"}
+{"rule-owner.mjs": "x", "file": "rule-owner.mjs", "line": 45, "kind": "branch", "symbol": "source_ip_cidr / source_mac_address", "detail": "终端分流规则 → builtin clients", "excerpt": "if (has(rule, 'source_ip_cidr') || has(rule, 'source_mac_address')) return { kind: 'builtin', name: 'clients' }"}
+{"file": "rule-owner.mjs", "line": 47, "kind": "branch", "symbol": "内核自用规则", "detail": "有 action 或 override_address / override_port / inbound → builtin kernel", "excerpt": "if ((rule.action && rule.action !== 'route') || has(rule, 'override_address') || has(rule, 'override_port') || has(rule, 'inbound')) return { kind: 'builtin', name: 'kernel' }"}
+{"file": "rule-owner.mjs", "line": 48, "kind": "branch", "symbol": "直连域名 / IP 规则", "detail": "出口直连且带 domain / domain_suffix / ip_cidr → builtin nodes", "excerpt": "if (builtin && rule.outbound === builtin.direct && (has(rule, 'domain') || has(rule, 'domain_suffix') || has(rule, 'ip_cidr'))) return { kind: 'builtin', name: 'nodes' }"}
+{"file": "rule-owner.mjs", "line": 50, "kind": "branch", "symbol": "直连规则集", "detail": "出口直连且引用节点直连规则集 → builtin nodes", "excerpt": "if (builtin && rule.outbound === builtin.direct && [].concat(rule.rule_set || []).some(isNodeDirectTag)) return { kind: 'builtin', name: 'nodes' }"}
+{"file": "rule-owner.mjs", "line": 51, "kind": "default", "symbol": "ruleOwner", "detail": "其余 → builtin other", "excerpt": "return { kind: 'builtin', name: 'other' }"}
+{"file": "rule-owner.mjs", "line": 58, "kind": "export", "symbol": "parseKernelRuleText", "detail": "导出函数:解析内核 rule.String() + ' => ' + action 文本", "excerpt": "export const parseKernelRuleText = (text) => {"}
+{"file": "rule-owner.mjs", "line": 60, "kind": "branch", "symbol": "arrow", "detail": "找 ' => ' 分隔符", "excerpt": "const arrow = s.indexOf(' => ')"}
+{"file": "rule-owner.mjs", "line": 61, "kind": "branch", "symbol": "cond", "detail": "分隔符前是条件串", "excerpt": "const cond = arrow >= 0 ? s.slice(0, arrow) : s"}
+{"file": "rule-owner.mjs", "line": 63, "kind": "constant", "symbol": "items", "detail": "key → { values, truncated } 的 Map", "excerpt": "const items = new Map()"}
+{"file": "rule-owner.mjs", "line": 66, "kind": "function", "symbol": "flush", "detail": "把当前缓冲解析成一个 key=value 项", "excerpt": "const flush = () => {"}
+{"file": "rule-owner.mjs", "line": 67, "kind": "branch", "symbol": "flush 空缓冲", "detail": "空缓冲直接返回", "excerpt": "if (buf) {"}
+{"file": "rule-owner.mjs", "line": 69, "kind": "branch", "symbol": "flush 无 '='", "detail": "无等号项忽略", "excerpt": "if (eq > 0) {"}
+{"file": "rule-owner.mjs", "line": 74, "kind": "branch", "symbol": "方括号值", "detail": "[a b c] 拆成数组;以 ... 结尾记为 truncated", "excerpt": "if (v.startsWith('[') && v.endsWith(']')) {"}
+{"file": "rule-owner.mjs", "line": 78, "kind": "default", "symbol": "单值", "detail": "其余按单值数组", "excerpt": "} else values = [v]"}
+{"file": "rule-owner.mjs", "line": 84, "kind": "branch", "symbol": "按字符扫描", "detail": "逐字符累加,方括号内空格不分词", "excerpt": "for (const ch of cond) {"}
+{"file": "rule-owner.mjs", "line": 85, "kind": "branch", "symbol": "'}['", "detail": "进入方括号 depth++", "excerpt": "if (ch === '[') depth++"}
+{"file": "rule-owner.mjs", "line": 86, "kind": "branch", "symbol": "']'", "detail": "depth--", "excerpt": "if (ch === ']') depth--"}
+{"file": "rule-owner.mjs", "line": 87, "kind": "branch", "symbol": "depth 0 空格", "detail": "flush 并继续", "excerpt": "if (ch === ' ' && depth === 0) { flush(); continue }"}
+{"file": "rule-owner.mjs", "line": 91, "kind": "branch", "symbol": "route(...)", "detail": "从 action 里取出口名", "excerpt": "const route = /^route[(（]([^,)）]*)/.exec(action)"}
+{"file": "rule-owner.mjs", "line": 92, "kind": "default", "symbol": "parseKernelRuleText 返回", "detail": "{ items, outbound, action }", "excerpt": "return { items, outbound: route ? route[1] : '', action: action ? action.replace(/[(（].*$/, '') : '' }"}
+{"file": "rule-owner.mjs", "line": 96, "kind": "constant", "symbol": "ITEM_KEYS", "detail": "生成配置里认的规则字段列表", "excerpt": "const ITEM_KEYS = ['inbound', 'ip_version', 'network', 'protocol', 'domain', 'domain_suffix', 'domain_keyword', 'domain_regex',"}
+{"file": "rule-owner.mjs", "line": 98, "kind": "export", "symbol": "ruleItems", "detail": "导出函数:配置里的规则 → key → { values, truncated }", "excerpt": "export const ruleItems = (rule) => {"}
+{"file": "rule-owner.mjs", "line": 100, "kind": "branch", "symbol": "ITEM_KEYS 循环", "detail": "只处理规则里存在的字段", "excerpt": "for (const key of ITEM_KEYS) {"}
+{"file": "rule-owner.mjs", "line": 101, "kind": "branch", "symbol": "字段不存在", "detail": "跳过", "excerpt": "if (!has(rule, key)) continue"}
+{"file": "rule-owner.mjs", "line": 102, "kind": "branch", "symbol": "布尔型私网字段", "detail": "为真时记 values:['true']", "excerpt": "if (key === 'ip_is_private' || key === 'source_ip_is_private') {"}
+{"file": "rule-owner.mjs", "line": 106, "kind": "command", "symbol": "items.set", "detail": "值统一成字符串数组", "excerpt": "items.set(key, { values: list(rule[key]).map(String), truncated: false })"}
+{"file": "rule-owner.mjs", "line": 111, "kind": "function", "symbol": "itemsMatch", "detail": "内核原文项与配置项是否一致(允许内核截断)", "excerpt": "const itemsMatch = (kernel, generated) => {"}
+{"file": "rule-owner.mjs", "line": 112, "kind": "branch", "symbol": "size 不等", "detail": "返回 false", "excerpt": "if (kernel.size !== generated.size) return false"}
+{"file": "rule-owner.mjs", "line": 113, "kind": "branch", "symbol": "逐 key 比对", "detail": "配置里没有该 key → false", "excerpt": "for (const [key, k] of kernel) {"}
+{"file": "rule-owner.mjs", "line": 116, "kind": "branch", "symbol": "值包含", "detail": "内核列出的每个值都要在配置里", "excerpt": "if (!k.values.every((v) => g.values.includes(v))) return false"}
+{"file": "rule-owner.mjs", "line": 118, "kind": "branch", "symbol": "数量比对", "detail": "未截断且数量不同(3 个以上截断除外)→ false", "excerpt": "if (!k.truncated && k.values.length !== g.values.length && !(k.values.length === 3 && g.values.length > 3)) return false"}
+{"file": "rule-owner.mjs", "line": 125, "kind": "export", "symbol": "findKernelRule", "detail": "导出函数:规则原文对回配置里的规则(按内容,不按下标)", "excerpt": "export const findKernelRule = (routeRules, text) => {"}
+{"file": "rule-owner.mjs", "line": 126, "kind": "constant", "symbol": "parsed", "detail": "先剥离共享网络前提再解析", "excerpt": "const parsed = parseKernelRuleText(stripShareGuardText(text))"}
+{"file": "rule-owner.mjs", "line": 127, "kind": "default", "symbol": "无解析项", "detail": "返回 { index:-1, rule:null, parsed }", "excerpt": "if (!parsed.items.size) return { index: -1, rule: null, parsed }"}
+{"file": "rule-owner.mjs", "line": 128, "kind": "branch", "symbol": "routeRules 循环", "detail": "逐条比对", "excerpt": "for (let index = 0; index < (routeRules || []).length; index++) {"}
+{"file": "rule-owner.mjs", "line": 129, "kind": "function", "symbol": "rule", "detail": "配置规则先去掉共享网络前提", "excerpt": "const rule = withoutShareGuard(routeRules[index])"}
+{"file": "rule-owner.mjs", "line": 131, "kind": "branch", "symbol": "出口不一致", "detail": "跳过", "excerpt": "if (parsed.outbound && rule.outbound !== undefined && rule.outbound !== parsed.outbound) continue"}
+{"file": "rule-owner.mjs", "line": 132, "kind": "branch", "symbol": "action 不一致", "detail": "原文 reject 而规则不是 reject → 跳过", "excerpt": "if (parsed.action === 'reject' && rule.action !== 'reject') continue"}
+{"file": "rule-owner.mjs", "line": 133, "kind": "branch", "symbol": "itemsMatch 命中", "detail": "返回 { index, rule, parsed }", "excerpt": "if (itemsMatch(parsed.items, ruleItems(rule))) return { index, rule, parsed }"}
+{"file": "rule-owner.mjs", "line": 135, "kind": "default", "symbol": "findKernelRule 未命中", "detail": "返回 { index:-1, rule:null, parsed }", "excerpt": "return { index: -1, rule: null, parsed }"}
+{"file": "rule-owner.mjs", "line": 140, "kind": "export", "symbol": "connectionOwner", "detail": "导出函数:连接记录 → 归属(链路根是站点集直接返回,否则按规则原文反查)", "excerpt": "export const connectionOwner = ({ chains, rule: text, routeRules, routing, builtin }) => {"}
+{"file": "rule-owner.mjs", "line": 141, "kind": "function", "symbol": "conf", "detail": "normalizeRouting(routing)", "excerpt": "const conf = normalizeRouting(routing)"}
+{"file": "rule-owner.mjs", "line": 142, "kind": "branch", "symbol": "root", "detail": "chains[0] 为链路根", "excerpt": "const root = Array.isArray(chains) && chains.length ? chains[0] : ''"}
+{"file": "rule-owner.mjs", "line": 143, "kind": "branch", "symbol": "根是站点集", "detail": "返回 { kind:'policy', name: root }", "excerpt": "if (root && policyNames(conf).has(root)) return { kind: 'policy', name: root }"}
+{"file": "rule-owner.mjs", "line": 144, "kind": "function", "symbol": "found", "detail": "findKernelRule(routeRules, text)", "excerpt": "const found = findKernelRule(routeRules, text)"}
+{"file": "rule-owner.mjs", "line": 145, "kind": "default", "symbol": "未找到规则", "detail": "返回 null(界面退回显示出口)", "excerpt": "if (!found.rule) return null"}
+{"file": "rule-owner.mjs", "line": 146, "kind": "function", "symbol": "owner", "detail": "ruleOwner(found.rule, routing, builtin)", "excerpt": "const owner = ruleOwner(found.rule, routing, builtin)"}
+{"file": "rule-owner.mjs", "line": 147, "kind": "default", "symbol": "connectionOwner 返回", "detail": "归属 + found.index,无归属返回 null", "excerpt": "return owner ? { ...owner, index: found.index } : null"}

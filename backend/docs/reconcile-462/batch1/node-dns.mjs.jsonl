@@ -1,0 +1,44 @@
+{"file": "node-dns.mjs", "line": 1, "kind": "import", "symbol": "net", "detail": "从 node:net 导入 net(IP / URL 处理)", "excerpt": "import net from 'node:net'"}
+{"file": "node-dns.mjs", "line": 12, "kind": "export", "symbol": "NODE_DNS_TAG_PREFIX", "detail": "导出 'dns-sub-':节点专用解析器 tag 前缀(诊断包按它抹掉私有路径)", "excerpt": "export const NODE_DNS_TAG_PREFIX = 'dns-sub-'"}
+{"file": "node-dns.mjs", "line": 14, "kind": "function", "symbol": "parseDohUrl", "detail": "解析 DoH 地址 → { host, port, path },非法返回 null", "excerpt": "const parseDohUrl = (raw) => {"}
+{"file": "node-dns.mjs", "line": 16, "kind": "branch", "symbol": "URL 解析", "detail": "try new URL,失败返回 null", "excerpt": "try { u = new URL(String(raw || '').trim()) } catch { return null }"}
+{"file": "node-dns.mjs", "line": 17, "kind": "branch", "symbol": "合法性校验", "detail": "必须 https、有 hostname、无用户名密码、无 hash", "excerpt": "if (u.protocol !== 'https:' || !u.hostname || u.username || u.password || u.hash) return null"}
+{"file": "node-dns.mjs", "line": 19, "kind": "default", "symbol": "parseDohUrl 返回", "detail": "端口缺省 443,path 由 pathname + search 组成", "excerpt": "return { host, port: u.port ? Number(u.port) : 443, path: `${u.pathname || '/'}${u.search || ''}` }"}
+{"file": "node-dns.mjs", "line": 23, "kind": "export", "symbol": "validateNodeDns", "detail": "导出函数:保存前校验 nodeDns,合法返回 null", "excerpt": "export const validateNodeDns = (raw) => {"}
+{"file": "node-dns.mjs", "line": 24, "kind": "default", "symbol": "validateNodeDns 空", "detail": "null / undefined 表示不用专用解析器", "excerpt": "if (raw === null || raw === undefined) return null"}
+{"file": "node-dns.mjs", "line": 25, "kind": "branch", "symbol": "类型校验", "detail": "非对象 / 数组 → 'nodeDns must be an object'", "excerpt": "if (typeof raw !== 'object' || Array.isArray(raw)) return 'nodeDns must be an object'"}
+{"file": "node-dns.mjs", "line": 28, "kind": "branch", "symbol": "url 类型", "detail": "有 url 但不是字符串报错", "excerpt": "if (raw.url !== undefined && typeof raw.url !== 'string') return 'nodeDns.url must be a string'"}
+{"file": "node-dns.mjs", "line": 29, "kind": "branch", "symbol": "bootstrap 类型", "detail": "有 bootstrap 但不是字符串报错", "excerpt": "if (raw.bootstrap !== undefined && typeof raw.bootstrap !== 'string') return 'nodeDns.bootstrap must be a string'"}
+{"file": "node-dns.mjs", "line": 30, "kind": "branch", "symbol": "url 为空", "detail": "有 bootstrap 时 url 必填,否则通过", "excerpt": "if (!url) return bootstrap ? 'nodeDns.url is required when bootstrap is set' : null"}
+{"file": "node-dns.mjs", "line": 31, "kind": "branch", "symbol": "url 长度", "detail": "超过 2048 报错", "excerpt": "if (url.length > 2048) return 'nodeDns.url is too long'"}
+{"file": "node-dns.mjs", "line": 33, "kind": "branch", "symbol": "非 https", "detail": "parseDohUrl 失败 → 报必须是 https DoH 地址", "excerpt": "if (!parsed) return 'nodeDns.url must be an https:// DoH address'"}
+{"file": "node-dns.mjs", "line": 34, "kind": "branch", "symbol": "bootstrap 非 IP", "detail": "net.isIP 失败报错", "excerpt": "if (bootstrap && !net.isIP(bootstrap)) return 'nodeDns.bootstrap must be an IP address'"}
+{"file": "node-dns.mjs", "line": 35, "kind": "branch", "symbol": "DoH 是域名却没 bootstrap", "detail": "报 bootstrap 必填", "excerpt": "if (!bootstrap && !net.isIP(parsed.host)) return 'nodeDns.bootstrap is required when the DoH address is a domain'"}
+{"file": "node-dns.mjs", "line": 36, "kind": "default", "symbol": "validateNodeDns 通过", "detail": "返回 null", "excerpt": "return null"}
+{"file": "node-dns.mjs", "line": 40, "kind": "export", "symbol": "normalizeNodeDns", "detail": "导出函数:归一化存下来的形状,没配返回 null", "excerpt": "export const normalizeNodeDns = (raw) => {"}
+{"file": "node-dns.mjs", "line": 43, "kind": "branch", "symbol": "url 为空或校验失败", "detail": "返回 null", "excerpt": "if (!url || validateNodeDns(raw)) return null"}
+{"file": "node-dns.mjs", "line": 44, "kind": "branch", "symbol": "bootstrap", "detail": "字符串才保留", "excerpt": "const bootstrap = typeof raw.bootstrap === 'string' ? raw.bootstrap.trim() : ''"}
+{"file": "node-dns.mjs", "line": 45, "kind": "default", "symbol": "normalizeNodeDns 返回", "detail": "总有 url,有 bootstrap 才带", "excerpt": "return { url, ...(bootstrap ? { bootstrap } : {}) }"}
+{"file": "node-dns.mjs", "line": 48, "kind": "function", "symbol": "safeId", "detail": "订阅 id 转 tag 安全字符并截到 40 位", "excerpt": "const safeId = (id) => String(id || '').replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 40)"}
+{"file": "node-dns.mjs", "line": 51, "kind": "export", "symbol": "nodeDnsServers", "detail": "导出函数:一份 nodeDns → 内核 DNS 服务器(DoH 一台,域名地址时再加 bootstrap)", "excerpt": "export const nodeDnsServers = (nodeDns, id) => {"}
+{"file": "node-dns.mjs", "line": 52, "kind": "constant", "symbol": "conf", "detail": "归一化后的 nodeDns", "excerpt": "const conf = normalizeNodeDns(nodeDns)"}
+{"file": "node-dns.mjs", "line": 53, "kind": "branch", "symbol": "未配置", "detail": "返回 null", "excerpt": "if (!conf) return null"}
+{"file": "node-dns.mjs", "line": 54, "kind": "constant", "symbol": "host/port/path", "detail": "由 parseDohUrl 解出", "excerpt": "const { host, port, path } = parseDohUrl(conf.url)"}
+{"file": "node-dns.mjs", "line": 55, "kind": "constant", "symbol": "tag", "detail": "'dns-sub-<safeId(id)>',稳定", "excerpt": "const tag = `${NODE_DNS_TAG_PREFIX}${safeId(id)}`"}
+{"file": "node-dns.mjs", "line": 56, "kind": "branch", "symbol": "needsBootstrap", "detail": "host 不是 IP 时需要 bootstrap 解析器", "excerpt": "const needsBootstrap = !net.isIP(host)"}
+{"file": "node-dns.mjs", "line": 61, "kind": "branch", "symbol": "server_port", "detail": "非 443 才写", "excerpt": "...(port !== 443 ? { server_port: port } : {}),"}
+{"file": "node-dns.mjs", "line": 62, "kind": "branch", "symbol": "path", "detail": "不是默认 '/dns-query' 才写", "excerpt": "...(path && path !== '/dns-query' ? { path } : {}),"}
+{"file": "node-dns.mjs", "line": 63, "kind": "branch", "symbol": "domain_resolver", "detail": "需要 bootstrap 时 DoH 指向 '<tag>-bootstrap'", "excerpt": "...(needsBootstrap ? { domain_resolver: `${tag}-bootstrap` } : {}),"}
+{"file": "node-dns.mjs", "line": 65, "kind": "default", "symbol": "nodeDnsServers.servers", "detail": "需要 bootstrap 时 [doh, udp bootstrap],否则 [doh]", "excerpt": "const servers = needsBootstrap ? [doh, { type: 'udp', tag: `${tag}-bootstrap`, server: conf.bootstrap }] : [doh]"}
+{"file": "node-dns.mjs", "line": 70, "kind": "export", "symbol": "planNodeDns", "detail": "导出函数:所有订阅的专用解析器 → { servers, bySubscription }", "excerpt": "export const planNodeDns = (subscriptions = []) => {"}
+{"file": "node-dns.mjs", "line": 71, "kind": "constant", "symbol": "servers", "detail": "要加的 DNS 服务器列表", "excerpt": "const servers = []"}
+{"file": "node-dns.mjs", "line": 72, "kind": "constant", "symbol": "bySubscription", "detail": "订阅 id → DoH tag 的 Map", "excerpt": "const bySubscription = new Map()"}
+{"file": "node-dns.mjs", "line": 73, "kind": "branch", "symbol": "subscriptions 循环", "detail": "非数组按空数组", "excerpt": "for (const sub of Array.isArray(subscriptions) ? subscriptions : []) {"}
+{"file": "node-dns.mjs", "line": 74, "kind": "branch", "symbol": "订阅停用", "detail": "enabled === false 跳过", "excerpt": "if (!sub || sub.enabled === false) continue"}
+{"file": "node-dns.mjs", "line": 75, "kind": "branch", "symbol": "plan", "detail": "没配专用解析器跳过", "excerpt": "const plan = nodeDnsServers(sub.nodeDns, sub.id)"}
+{"file": "node-dns.mjs", "line": 77, "kind": "command", "symbol": "servers.push", "detail": "合并该订阅的服务器", "excerpt": "servers.push(...plan.servers)"}
+{"file": "node-dns.mjs", "line": 78, "kind": "command", "symbol": "bySubscription.set", "detail": "记录订阅 → tag", "excerpt": "bySubscription.set(sub.id, plan.tag)"}
+{"file": "node-dns.mjs", "line": 80, "kind": "default", "symbol": "planNodeDns 返回", "detail": "{ servers, bySubscription }", "excerpt": "return { servers, bySubscription }"}
+{"file": "node-dns.mjs", "line": 84, "kind": "export", "symbol": "withNodeResolver", "detail": "导出函数:给服务器是域名的节点出站挂 domain_resolver", "excerpt": "export const withNodeResolver = (outbound, tag) => {"}
+{"file": "node-dns.mjs", "line": 85, "kind": "default", "symbol": "withNodeResolver 不挂", "detail": "无 tag / 无出站 / 服务器为空 / 服务器是 IP 时原样返回", "excerpt": "if (!tag || !outbound || typeof outbound.server !== 'string' || !outbound.server || net.isIP(outbound.server)) return outbound"}
+{"file": "node-dns.mjs", "line": 86, "kind": "default", "symbol": "withNodeResolver 返回", "detail": "返回 { ...outbound, domain_resolver: tag }", "excerpt": "return { ...outbound, domain_resolver: tag }"}

@@ -1,0 +1,109 @@
+{"file": "clash.mjs", "line": 1, "kind": "import", "symbol": "YAML", "detail": "import YAML from 'yaml'", "excerpt": "import YAML from 'yaml'"}
+{"file": "clash.mjs", "line": 2, "kind": "import", "symbol": "clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow", "detail": "from ./node-fields.mjs", "excerpt": "import { clashSsPlugin, normalizeHopInterval, normalizeHopPorts, normalizeRealityShortId, normalizeUtlsFingerprint, normalizeVlessFlow } from './node-fields.mjs'"}
+{"file": "clash.mjs", "line": 3, "kind": "import", "symbol": "createNode", "detail": "from ./node-model.mjs", "excerpt": "import { createNode } from './node-model.mjs'"}
+{"file": "clash.mjs", "line": 6, "kind": "function", "symbol": "hopFields", "detail": "hysteria2 port hopping fields, only when ranges valid", "excerpt": "const hopFields = (ports, interval) => {"}
+{"file": "clash.mjs", "line": 7, "kind": "constant", "symbol": "server_ports", "detail": "normalizeHopPorts(ports)", "excerpt": "const server_ports = normalizeHopPorts(ports)"}
+{"file": "clash.mjs", "line": 8, "kind": "branch", "symbol": "if (!server_ports.length)", "detail": "return {} no hop fields", "excerpt": "if (!server_ports.length) return {}"}
+{"file": "clash.mjs", "line": 9, "kind": "constant", "symbol": "hop_interval", "detail": "normalizeHopInterval(interval)", "excerpt": "const hop_interval = normalizeHopInterval(interval)"}
+{"file": "clash.mjs", "line": 10, "kind": "default", "symbol": "return", "detail": "{server_ports, hop_interval only when truthy}", "excerpt": "return { server_ports, ...(hop_interval ? { hop_interval } : {}) }"}
+{"file": "clash.mjs", "line": 13, "kind": "function", "symbol": "toArray", "detail": "scalar → [v], null → [], array passthrough", "excerpt": "const toArray = (v) => (Array.isArray(v) ? v : v == null ? [] : [v])"}
+{"file": "clash.mjs", "line": 15, "kind": "constant", "symbol": "SUPPORTED_TRANSPORTS", "detail": "Set ws/http/grpc/httpupgrade/quic", "excerpt": "const SUPPORTED_TRANSPORTS = new Set(['ws', 'http', 'grpc', 'httpupgrade', 'quic'])"}
+{"file": "clash.mjs", "line": 17, "kind": "function", "symbol": "buildClashTransport", "detail": "clash proxy network opts → sing-box transport object", "excerpt": "const buildClashTransport = (p) => {"}
+{"file": "clash.mjs", "line": 18, "kind": "field", "symbol": "net", "detail": "let net = p.network", "excerpt": "let net = p.network"}
+{"file": "clash.mjs", "line": 19, "kind": "branch", "symbol": "if (!net || net === 'tcp')", "detail": "return undefined (no transport)", "excerpt": "if (!net || net === 'tcp') return undefined"}
+{"file": "clash.mjs", "line": 20, "kind": "branch", "symbol": "if (net === 'h2')", "detail": "net = 'http'", "excerpt": "if (net === 'h2') net = 'http'"}
+{"file": "clash.mjs", "line": 22, "kind": "branch", "symbol": "if (!SUPPORTED_TRANSPORTS.has(net))", "detail": "throw unsupported transport (kcp/xhttp/splithttp) → skipped", "excerpt": "if (!SUPPORTED_TRANSPORTS.has(net)) throw new Error(`unsupported transport: ${net}`)"}
+{"file": "clash.mjs", "line": 23, "kind": "constant", "symbol": "transport", "detail": "{type: net}", "excerpt": "const transport = { type: net }"}
+{"file": "clash.mjs", "line": 24, "kind": "branch", "symbol": "if (net === 'ws')", "detail": "map ws-opts path and Host header", "excerpt": "if (net === 'ws') {"}
+{"file": "clash.mjs", "line": 25, "kind": "constant", "symbol": "opts", "detail": "p['ws-opts'] || {}", "excerpt": "const opts = p['ws-opts'] || {}"}
+{"file": "clash.mjs", "line": 26, "kind": "branch", "symbol": "if (opts.path)", "detail": "transport.path = opts.path", "excerpt": "if (opts.path) transport.path = opts.path"}
+{"file": "clash.mjs", "line": 27, "kind": "branch", "symbol": "if (opts.headers && opts.headers.Host)", "detail": "transport.headers = {Host}", "excerpt": "if (opts.headers && opts.headers.Host) transport.headers = { Host: opts.headers.Host }"}
+{"file": "clash.mjs", "line": 28, "kind": "branch", "symbol": "else if (net === 'grpc')", "detail": "map grpc-opts grpc-service-name", "excerpt": "} else if (net === 'grpc') {"}
+{"file": "clash.mjs", "line": 29, "kind": "constant", "symbol": "opts", "detail": "p['grpc-opts'] || {}", "excerpt": "const opts = p['grpc-opts'] || {}"}
+{"file": "clash.mjs", "line": 30, "kind": "branch", "symbol": "if (opts['grpc-service-name'])", "detail": "transport.service_name", "excerpt": "if (opts['grpc-service-name']) transport.service_name = opts['grpc-service-name']"}
+{"file": "clash.mjs", "line": 31, "kind": "branch", "symbol": "else if (net === 'http')", "detail": "map h2-opts/http-opts path and host", "excerpt": "} else if (net === 'http') {"}
+{"file": "clash.mjs", "line": 32, "kind": "constant", "symbol": "opts", "detail": "h2-opts || http-opts || {}", "excerpt": "const opts = p['h2-opts'] || p['http-opts'] || {}"}
+{"file": "clash.mjs", "line": 33, "kind": "field", "symbol": "transport.path", "detail": "first element when array", "excerpt": "if (opts.path) transport.path = Array.isArray(opts.path) ? opts.path[0] : opts.path"}
+{"file": "clash.mjs", "line": 34, "kind": "constant", "symbol": "host", "detail": "opts.host", "excerpt": "const host = opts.host"}
+{"file": "clash.mjs", "line": 35, "kind": "branch", "symbol": "if (host)", "detail": "transport.headers Host first element", "excerpt": "if (host) transport.headers = { Host: Array.isArray(host) ? host[0] : host }"}
+{"file": "clash.mjs", "line": 37, "kind": "default", "symbol": "return transport", "detail": "built transport object", "excerpt": "return transport"}
+{"file": "clash.mjs", "line": 42, "kind": "function", "symbol": "hostHeader", "detail": "Host header of transport or empty string", "excerpt": "const hostHeader = (transport) => (transport && transport.headers && transport.headers.Host) || ''"}
+{"file": "clash.mjs", "line": 43, "kind": "function", "symbol": "buildClashTls", "detail": "clash proxy tls fields → sing-box tls object", "excerpt": "const buildClashTls = (p, transport) => {"}
+{"file": "clash.mjs", "line": 44, "kind": "branch", "symbol": "if no tls/sni/servername/reality-opts", "detail": "return undefined", "excerpt": "if (!p.tls && !p.sni && !p.servername && !p['reality-opts']) return undefined"}
+{"file": "clash.mjs", "line": 45, "kind": "default", "symbol": "tls.enabled", "detail": "p.tls === true || !!p['reality-opts']", "excerpt": "const tls = { enabled: p.tls === true || !!p['reality-opts'] }"}
+{"file": "clash.mjs", "line": 46, "kind": "default", "symbol": "sni", "detail": "p.servername || p.sni || hostHeader(transport) fallback (CF IP nodes)", "excerpt": "const sni = p.servername || p.sni || hostHeader(transport)"}
+{"file": "clash.mjs", "line": 47, "kind": "branch", "symbol": "if (sni)", "detail": "tls.server_name", "excerpt": "if (sni) tls.server_name = sni"}
+{"file": "clash.mjs", "line": 48, "kind": "branch", "symbol": "if (p.alpn)", "detail": "tls.alpn = toArray(p.alpn)", "excerpt": "if (p.alpn) tls.alpn = toArray(p.alpn)"}
+{"file": "clash.mjs", "line": 49, "kind": "branch", "symbol": "if (p['skip-cert-verify'] === true)", "detail": "tls.insecure = true", "excerpt": "if (p['skip-cert-verify'] === true) tls.insecure = true"}
+{"file": "clash.mjs", "line": 50, "kind": "branch", "symbol": "if (p['client-fingerprint'])", "detail": "tls.utls enabled + normalizeUtlsFingerprint", "excerpt": "if (p['client-fingerprint']) tls.utls = { enabled: true, fingerprint: normalizeUtlsFingerprint(p['client-fingerprint']) }"}
+{"file": "clash.mjs", "line": 51, "kind": "branch", "symbol": "if (p['reality-opts'])", "detail": "reality block", "excerpt": "if (p['reality-opts']) {"}
+{"file": "clash.mjs", "line": 52, "kind": "constant", "symbol": "ro", "detail": "p['reality-opts']", "excerpt": "const ro = p['reality-opts']"}
+{"file": "clash.mjs", "line": 53, "kind": "field", "symbol": "tls.reality", "detail": "{enabled:true}", "excerpt": "tls.reality = { enabled: true }"}
+{"file": "clash.mjs", "line": 54, "kind": "branch", "symbol": "if (ro['public-key'])", "detail": "tls.reality.public_key", "excerpt": "if (ro['public-key']) tls.reality.public_key = ro['public-key']"}
+{"file": "clash.mjs", "line": 55, "kind": "constant", "symbol": "sid", "detail": "normalizeRealityShortId(ro['short-id'])", "excerpt": "const sid = normalizeRealityShortId(ro['short-id'])"}
+{"file": "clash.mjs", "line": 56, "kind": "branch", "symbol": "if (sid !== undefined)", "detail": "tls.reality.short_id", "excerpt": "if (sid !== undefined) tls.reality.short_id = sid"}
+{"file": "clash.mjs", "line": 57, "kind": "default", "symbol": "tls.utls fallback", "detail": "reality without fingerprint → chrome", "excerpt": "if (!tls.utls) tls.utls = { enabled: true, fingerprint: 'chrome' }"}
+{"file": "clash.mjs", "line": 59, "kind": "branch", "symbol": "if (!tls.enabled)", "detail": "return undefined", "excerpt": "if (!tls.enabled) return undefined"}
+{"file": "clash.mjs", "line": 60, "kind": "default", "symbol": "return tls", "detail": "built tls object", "excerpt": "return tls"}
+{"file": "clash.mjs", "line": 63, "kind": "constant", "symbol": "MAPPERS", "detail": "per clash proxy type mapper table", "excerpt": "const MAPPERS = {"}
+{"file": "clash.mjs", "line": 64, "kind": "function", "symbol": "MAPPERS.ss", "detail": "shadowsocks → type shadowsocks, fields method/password", "excerpt": "ss: (p) => {"}
+{"file": "clash.mjs", "line": 65, "kind": "field", "symbol": "fields", "detail": "method = p.cipher, password", "excerpt": "const fields = { method: p.cipher, password: p.password }"}
+{"file": "clash.mjs", "line": 67, "kind": "branch", "symbol": "if (p.plugin)", "detail": "Object.assign fields from clashSsPlugin(plugin, plugin-opts)", "excerpt": "if (p.plugin) Object.assign(fields, clashSsPlugin(p.plugin, p['plugin-opts']))"}
+{"file": "clash.mjs", "line": 68, "kind": "default", "symbol": "return", "detail": "{type:'shadowsocks', fields}", "excerpt": "return { type: 'shadowsocks', fields }"}
+{"file": "clash.mjs", "line": 70, "kind": "function", "symbol": "MAPPERS.vmess", "detail": "build transport + tls, uuid/alter_id/security", "excerpt": "vmess: (p) => {"}
+{"file": "clash.mjs", "line": 71, "kind": "constant", "symbol": "transport", "detail": "buildClashTransport(p)", "excerpt": "const transport = buildClashTransport(p)"}
+{"file": "clash.mjs", "line": 72, "kind": "constant", "symbol": "tls", "detail": "buildClashTls(p, transport)", "excerpt": "const tls = buildClashTls(p, transport)"}
+{"file": "clash.mjs", "line": 76, "kind": "default", "symbol": "fields.security / alter_id", "detail": "security default 'auto', alter_id parseInt 0", "excerpt": "uuid: p.uuid, alter_id: Number.parseInt(p.alterId ?? 0, 10) || 0, security: p.cipher || 'auto',"}
+{"file": "clash.mjs", "line": 77, "kind": "branch", "symbol": "conditional spread transport", "detail": "include only when transport defined", "excerpt": "...(transport ? { transport } : {}),"}
+{"file": "clash.mjs", "line": 78, "kind": "branch", "symbol": "conditional spread tls", "detail": "include only when tls defined", "excerpt": "...(tls ? { tls } : {}),"}
+{"file": "clash.mjs", "line": 82, "kind": "function", "symbol": "MAPPERS.vless", "detail": "uuid + normalizeVlessFlow + transport + tls", "excerpt": "vless: (p) => {"}
+{"file": "clash.mjs", "line": 88, "kind": "branch", "symbol": "conditional flow", "detail": "flow only when normalizeVlessFlow truthy", "excerpt": "uuid: p.uuid, ...(normalizeVlessFlow(p.flow) ? { flow: normalizeVlessFlow(p.flow) } : {}),"}
+{"file": "clash.mjs", "line": 94, "kind": "function", "symbol": "MAPPERS.trojan", "detail": "password + transport + tls fallback enabled", "excerpt": "trojan: (p) => {"}
+{"file": "clash.mjs", "line": 96, "kind": "default", "symbol": "sni", "detail": "p.sni || hostHeader(transport)", "excerpt": "const sni = p.sni || hostHeader(transport)"}
+{"file": "clash.mjs", "line": 102, "kind": "default", "symbol": "fields.tls", "detail": "buildClashTls or {enabled:true, server_name} fallback", "excerpt": "tls: buildClashTls(p, transport) || { enabled: true, ...(sni ? { server_name: sni } : {}) },"}
+{"file": "clash.mjs", "line": 106, "kind": "function", "symbol": "MAPPERS.hysteria2", "detail": "password + forced tls + obfs + hopFields", "excerpt": "hysteria2: (p) => ({"}
+{"file": "clash.mjs", "line": 113, "kind": "default", "symbol": "fields.tls", "detail": "buildClashTls({...p, tls:true}) || {enabled:true}", "excerpt": "tls: buildClashTls({ ...p, tls: true }) || { enabled: true },"}
+{"file": "clash.mjs", "line": 114, "kind": "branch", "symbol": "if (p.obfs)", "detail": "obfs {type, password when obfs-password}", "excerpt": "...(p.obfs ? { obfs: { type: p.obfs, ...(p['obfs-password'] ? { password: p['obfs-password'] } : {}) } } : {}),"}
+{"file": "clash.mjs", "line": 116, "kind": "field", "symbol": "hop fields", "detail": "hopFields(p.ports, p['hop-interval'])", "excerpt": "...hopFields(p.ports, p['hop-interval']),"}
+{"file": "clash.mjs", "line": 119, "kind": "function", "symbol": "MAPPERS.tuic", "detail": "uuid/password + congestion_control + forced tls", "excerpt": "tuic: (p) => ({"}
+{"file": "clash.mjs", "line": 123, "kind": "branch", "symbol": "if congestion-controller", "detail": "congestion_control field", "excerpt": "...(p['congestion-controller'] ? { congestion_control: p['congestion-controller'] } : {}),"}
+{"file": "clash.mjs", "line": 124, "kind": "default", "symbol": "fields.tls", "detail": "buildClashTls({...p,tls:true}) || {enabled:true}", "excerpt": "tls: buildClashTls({ ...p, tls: true }) || { enabled: true },"}
+{"file": "clash.mjs", "line": 130, "kind": "function", "symbol": "MAPPERS.anytls", "detail": "password + forced tls fallback", "excerpt": "anytls: (p) => ({"}
+{"file": "clash.mjs", "line": 134, "kind": "default", "symbol": "fields.tls", "detail": "buildClashTls({...p,tls:true}) || {enabled:true} keeps skip-cert-verify/fingerprint", "excerpt": "tls: buildClashTls({ ...p, tls: true }) || { enabled: true },"}
+{"file": "clash.mjs", "line": 140, "kind": "function", "symbol": "MAPPERS.http", "detail": "http proxy username/password plus tls when tls:true", "excerpt": "http: (p) => ({"}
+{"file": "clash.mjs", "line": 143, "kind": "branch", "symbol": "if (p.username)", "detail": "username as String", "excerpt": "...(p.username ? { username: String(p.username) } : {}),"}
+{"file": "clash.mjs", "line": 144, "kind": "branch", "symbol": "if (p.password)", "detail": "password as String", "excerpt": "...(p.password ? { password: String(p.password) } : {}),"}
+{"file": "clash.mjs", "line": 145, "kind": "branch", "symbol": "if (p.tls === true)", "detail": "tls {enabled:true, server_name: sni||server}", "excerpt": "...(p.tls === true ? { tls: { enabled: true, server_name: String(p.sni || p.server || '') } } : {}),"}
+{"file": "clash.mjs", "line": 148, "kind": "function", "symbol": "MAPPERS.socks5", "detail": "socks5 → type socks", "excerpt": "socks5: (p) => {"}
+{"file": "clash.mjs", "line": 149, "kind": "branch", "symbol": "if (p.tls === true)", "detail": "throw 'socks5 over tls unsupported' → skipped", "excerpt": "if (p.tls === true) throw new Error('socks5 over tls unsupported')"}
+{"file": "clash.mjs", "line": 153, "kind": "branch", "symbol": "if (p.username)", "detail": "username as String", "excerpt": "...(p.username ? { username: String(p.username) } : {}),"}
+{"file": "clash.mjs", "line": 154, "kind": "branch", "symbol": "if (p.password)", "detail": "password as String", "excerpt": "...(p.password ? { password: String(p.password) } : {}),"}
+{"file": "clash.mjs", "line": 158, "kind": "function", "symbol": "MAPPERS.wireguard", "detail": "wireguard fields private/public key, local_address", "excerpt": "wireguard: (p) => ({"}
+{"file": "clash.mjs", "line": 162, "kind": "default", "symbol": "local_address", "detail": "[p.ip, p.ipv6].filter(Boolean)", "excerpt": "local_address: [p.ip, p.ipv6].filter(Boolean),"}
+{"file": "clash.mjs", "line": 163, "kind": "branch", "symbol": "if (p['preshared-key'])", "detail": "pre_shared_key field", "excerpt": "...(p['preshared-key'] ? { pre_shared_key: p['preshared-key'] } : {}),"}
+{"file": "clash.mjs", "line": 170, "kind": "constant", "symbol": "STRING_FIELDS", "detail": "list of fields kernel requires as string (username/password/uuid/cipher/sni/flow/...)", "excerpt": "const STRING_FIELDS = ['username', 'password', 'uuid', 'cipher', 'obfs-password', 'auth-str', 'auth_str', 'private-key', 'public-key', 'preshared-key', 'servername', 'sni', 'flow']"}
+{"file": "clash.mjs", "line": 171, "kind": "function", "symbol": "normalizeProxy", "detail": "copy proxy and coerce STRING_FIELDS numbers/booleans to string", "excerpt": "const normalizeProxy = (p) => {"}
+{"file": "clash.mjs", "line": 172, "kind": "constant", "symbol": "out", "detail": "{...p}", "excerpt": "const out = { ...p }"}
+{"file": "clash.mjs", "line": 173, "kind": "branch", "symbol": "for STRING_FIELDS", "detail": "iterate field names", "excerpt": "for (const k of STRING_FIELDS) {"}
+{"file": "clash.mjs", "line": 174, "kind": "branch", "symbol": "if number || boolean", "detail": "String(out[k])", "excerpt": "if (typeof out[k] === 'number' || typeof out[k] === 'boolean') out[k] = String(out[k])"}
+{"file": "clash.mjs", "line": 176, "kind": "default", "symbol": "return out", "detail": "normalized proxy", "excerpt": "return out"}
+{"file": "clash.mjs", "line": 179, "kind": "export", "symbol": "parseClashProxies", "detail": "yamlText → { nodes, skipped }", "excerpt": "export const parseClashProxies = (yamlText) => {"}
+{"file": "clash.mjs", "line": 180, "kind": "constant", "symbol": "nodes", "detail": "[]", "excerpt": "const nodes = []"}
+{"file": "clash.mjs", "line": 181, "kind": "constant", "symbol": "skipped", "detail": "[]", "excerpt": "const skipped = []"}
+{"file": "clash.mjs", "line": 182, "kind": "field", "symbol": "doc", "detail": "let doc (YAML.parse result)", "excerpt": "let doc"}
+{"file": "clash.mjs", "line": 183, "kind": "branch", "symbol": "try YAML.parse", "detail": "parse errors swallow", "excerpt": "try {"}
+{"file": "clash.mjs", "line": 184, "kind": "field", "symbol": "doc", "detail": "YAML.parse(yamlText)", "excerpt": "doc = YAML.parse(yamlText)"}
+{"file": "clash.mjs", "line": 186, "kind": "branch", "symbol": "catch", "detail": "return empty {nodes, skipped}", "excerpt": "return { nodes, skipped }"}
+{"file": "clash.mjs", "line": 188, "kind": "default", "symbol": "proxies", "detail": "Array.isArray(doc.proxies) ? doc.proxies : []", "excerpt": "const proxies = doc && Array.isArray(doc.proxies) ? doc.proxies : []"}
+{"file": "clash.mjs", "line": 189, "kind": "branch", "symbol": "for (const p of proxies)", "detail": "per proxy entry", "excerpt": "for (const p of proxies) {"}
+{"file": "clash.mjs", "line": 190, "kind": "branch", "symbol": "if (!p || typeof p !== object)", "detail": "continue skip malformed", "excerpt": "if (!p || typeof p !== 'object') continue"}
+{"file": "clash.mjs", "line": 191, "kind": "field", "symbol": "mapper", "detail": "MAPPERS[p.type]", "excerpt": "const mapper = MAPPERS[p.type]"}
+{"file": "clash.mjs", "line": 192, "kind": "branch", "symbol": "if (!mapper)", "detail": "skipped reason unsupported-type and continue", "excerpt": "if (!mapper) {"}
+{"file": "clash.mjs", "line": 196, "kind": "branch", "symbol": "try mapper", "detail": "map normalized proxy", "excerpt": "try {"}
+{"file": "clash.mjs", "line": 197, "kind": "field", "symbol": "type/fields", "detail": "mapper(normalizeProxy(p))", "excerpt": "const { type, fields } = mapper(normalizeProxy(p))"}
+{"file": "clash.mjs", "line": 199, "kind": "default", "symbol": "port", "detail": "p.port ?? first server_ports entry port when only ports given", "excerpt": "const port = p.port ?? (fields.server_ports ? Number(fields.server_ports[0].split(':')[0]) : p.port)"}
+{"file": "clash.mjs", "line": 200, "kind": "field", "symbol": "nodes.push", "detail": "createNode({tag:p.name,type,server,server_port:port,fields,source:'clash'})", "excerpt": "nodes.push(createNode({ tag: p.name, type, server: p.server, server_port: port, fields, source: 'clash' }))"}
+{"file": "clash.mjs", "line": 201, "kind": "branch", "symbol": "catch (err)", "detail": "record skipped entry with reason code", "excerpt": "} catch (err) {"}
+{"file": "clash.mjs", "line": 204, "kind": "default", "symbol": "code", "detail": "unsupported-plugin if err.code matches, else unsupported-transport on message prefix, else invalid", "excerpt": "const code = err && err.code === 'unsupported-plugin'"}
+{"file": "clash.mjs", "line": 209, "kind": "field", "symbol": "skipped.push", "detail": "{name,type,reason,detail: err.detail||err.message}", "excerpt": "skipped.push({ name: p.name, type: p.type, reason: code, detail: (err && (err.detail || err.message)) || '' })"}
+{"file": "clash.mjs", "line": 212, "kind": "default", "symbol": "return", "detail": "{nodes, skipped}", "excerpt": "return { nodes, skipped }"}

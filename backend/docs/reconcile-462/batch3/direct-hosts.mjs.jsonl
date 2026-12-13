@@ -1,0 +1,35 @@
+{"file": "direct-hosts.mjs", "line": 4, "kind": "import", "symbol": "cidrsOverlap", "detail": "从 ./cidr.mjs 导入 CIDR 重叠判断", "excerpt": "import { cidrsOverlap } from './cidr.mjs'"}
+{"file": "direct-hosts.mjs", "line": 10, "kind": "export", "symbol": "SHARED_CDN_CIDRS", "detail": "导出 Object.freeze 的 Cloudflare 地址段数组", "excerpt": "export const SHARED_CDN_CIDRS = Object.freeze(["}
+{"file": "direct-hosts.mjs", "line": 11, "kind": "constant", "symbol": "SHARED_CDN_CIDRS 内容", "detail": "15 个 IPv4 段（173.245.48.0/20 … 131.0.72.0/22）", "excerpt": "'173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',"}
+{"file": "direct-hosts.mjs", "line": 14, "kind": "constant", "symbol": "SHARED_CDN_CIDRS IPv6", "detail": "7 个 IPv6 段（2400:cb00::/32 … 2c0f:f248::/32）", "excerpt": "'2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',"}
+{"file": "direct-hosts.mjs", "line": 16, "kind": "export", "symbol": "isSharedCdnCidr", "detail": "判断 cidr 是否与任一共享 CDN 段重叠", "excerpt": "export const isSharedCdnCidr = (cidr) => SHARED_CDN_CIDRS.some((range) => cidrsOverlap(range, cidr))"}
+{"file": "direct-hosts.mjs", "line": 17, "kind": "function", "symbol": "isIpv4", "detail": "正则判断 IPv4 字面量", "excerpt": "const isIpv4 = (v) => /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(v)"}
+{"file": "direct-hosts.mjs", "line": 18, "kind": "function", "symbol": "isIpv6", "detail": "含冒号且字符集为 IPv6 允许字符", "excerpt": "const isIpv6 = (v) => v.includes(':') && /^[0-9a-f:.]+$/i.test(v)"}
+{"file": "direct-hosts.mjs", "line": 20, "kind": "export", "symbol": "collectDirectHosts", "detail": "从节点与订阅收集直连域名与 CIDR", "excerpt": "export const collectDirectHosts = (nodes = [], subscriptions = []) => {"}
+{"file": "direct-hosts.mjs", "line": 21, "kind": "field", "symbol": "domains", "detail": "Set 收集域名", "excerpt": "const domains = new Set()"}
+{"file": "direct-hosts.mjs", "line": 22, "kind": "field", "symbol": "cidrs", "detail": "Set 收集 IP 段", "excerpt": "const cidrs = new Set()"}
+{"file": "direct-hosts.mjs", "line": 23, "kind": "function", "symbol": "add", "detail": "内部添加函数：规整 host 后分流到 cidrs/domains", "excerpt": "const add = (host) => {"}
+{"file": "direct-hosts.mjs", "line": 24, "kind": "branch", "symbol": "host 归一化", "detail": "trim + 小写 + 去掉首尾方括号", "excerpt": "const h = String(host || '').trim().toLowerCase().replace(/^\\[|\\]$/g, '')"}
+{"file": "direct-hosts.mjs", "line": 25, "kind": "branch", "symbol": "空值/localhost", "detail": "空串或 localhost 直接跳过", "excerpt": "if (!h || h === 'localhost') return"}
+{"file": "direct-hosts.mjs", "line": 26, "kind": "branch", "symbol": "IPv4 分支", "detail": "加入 cidrs 并补 /32", "excerpt": "if (isIpv4(h)) cidrs.add(`${h}/32`)"}
+{"file": "direct-hosts.mjs", "line": 27, "kind": "branch", "symbol": "IPv6 分支", "detail": "加入 cidrs 并补 /128", "excerpt": "else if (isIpv6(h)) cidrs.add(`${h}/128`)"}
+{"file": "direct-hosts.mjs", "line": 28, "kind": "branch", "symbol": "域名分支", "detail": "仅接受 [a-z0-9.-]+ 且含点的域名", "excerpt": "else if (/^[a-z0-9.-]+$/.test(h) && h.includes('.')) domains.add(h)"}
+{"file": "direct-hosts.mjs", "line": 30, "kind": "branch", "symbol": "遍历 nodes", "detail": "对每个节点的 server 调用 add", "excerpt": "for (const n of nodes) add(n && n.server)"}
+{"file": "direct-hosts.mjs", "line": 31, "kind": "branch", "symbol": "遍历 subscriptions", "detail": "对每条订阅的地址调用 add", "excerpt": "for (const s of subscriptions) {"}
+{"file": "direct-hosts.mjs", "line": 33, "kind": "default", "symbol": "urls", "detail": "有 urls 数组则用，否则回退为 [url]（老记录只有 url）", "excerpt": "const urls = s && Array.isArray(s.urls) && s.urls.length ? s.urls : [s && s.url]"}
+{"file": "direct-hosts.mjs", "line": 34, "kind": "branch", "symbol": "遍历 urls", "detail": "逐条解析订阅地址", "excerpt": "for (const raw of urls) {"}
+{"file": "direct-hosts.mjs", "line": 36, "kind": "branch", "symbol": "空 url", "detail": "非字符串或空串跳过", "excerpt": "if (!url) continue"}
+{"file": "direct-hosts.mjs", "line": 37, "kind": "branch", "symbol": "URL 解析", "detail": "try 中取 new URL(url).hostname，非法 URL 静默跳过", "excerpt": "try { add(new URL(url).hostname) } catch { /* 不是合法 URL 就跳过 */ }"}
+{"file": "direct-hosts.mjs", "line": 40, "kind": "function", "symbol": "collectDirectHosts 返回", "detail": "返回 { domains: [...], cidrs: [...] }", "excerpt": "return { domains: [...domains], cidrs: [...cidrs] }"}
+{"file": "direct-hosts.mjs", "line": 46, "kind": "export", "symbol": "NODE_DIRECT_DOMAIN_TAG", "detail": "常量 obnode-direct", "excerpt": "export const NODE_DIRECT_DOMAIN_TAG = 'obnode-direct'"}
+{"file": "direct-hosts.mjs", "line": 47, "kind": "export", "symbol": "NODE_DIRECT_IP_TAG", "detail": "常量 obnode-direct-ip", "excerpt": "export const NODE_DIRECT_IP_TAG = 'obnode-direct-ip'"}
+{"file": "direct-hosts.mjs", "line": 48, "kind": "export", "symbol": "isNodeDirectTag", "detail": "判断 tag 是否为两个节点直连规则集之一", "excerpt": "export const isNodeDirectTag = (tag) => tag === NODE_DIRECT_DOMAIN_TAG || tag === NODE_DIRECT_IP_TAG"}
+{"file": "direct-hosts.mjs", "line": 50, "kind": "default", "symbol": "NODE_DIRECT_PLACEHOLDER", "detail": "冻结占位：domain obnode-direct.invalid、cidr 192.0.2.255/32", "excerpt": "export const NODE_DIRECT_PLACEHOLDER = Object.freeze({ domain: 'obnode-direct.invalid', cidr: '192.0.2.255/32' })"}
+{"file": "direct-hosts.mjs", "line": 51, "kind": "export", "symbol": "nodeDirectFile", "detail": "规则集文件路径 ${rulesetDir}/${tag}.json", "excerpt": "export const nodeDirectFile = (rulesetDir, tag) => `${rulesetDir}/${tag}.json`"}
+{"file": "direct-hosts.mjs", "line": 53, "kind": "export", "symbol": "nodeDirectRuleSets", "detail": "生成两条 local/source 规则集条目", "excerpt": "export const nodeDirectRuleSets = (rulesetDir) => [NODE_DIRECT_DOMAIN_TAG, NODE_DIRECT_IP_TAG]"}
+{"file": "direct-hosts.mjs", "line": 54, "kind": "field", "symbol": "rule_set 条目字段", "detail": "type local、tag、format source、path=nodeDirectFile(...)", "excerpt": ".map((tag) => ({ type: 'local', tag, format: 'source', path: nodeDirectFile(rulesetDir, tag) }))"}
+{"file": "direct-hosts.mjs", "line": 56, "kind": "export", "symbol": "nodeDirectSources", "detail": "生成两份 source 规则集内容", "excerpt": "export const nodeDirectSources = (directHosts) => {"}
+{"file": "direct-hosts.mjs", "line": 57, "kind": "default", "symbol": "domains 兜底", "detail": "非数组时按空数组处理", "excerpt": "const domains = directHosts && Array.isArray(directHosts.domains) ? directHosts.domains : []"}
+{"file": "direct-hosts.mjs", "line": 58, "kind": "default", "symbol": "cidrs 兜底", "detail": "非数组时按空数组处理", "excerpt": "const cidrs = directHosts && Array.isArray(directHosts.cidrs) ? directHosts.cidrs : []"}
+{"file": "direct-hosts.mjs", "line": 60, "kind": "field", "symbol": "NODE_DIRECT_DOMAIN_TAG source", "detail": "version 3，无域名时 rules 为空数组", "excerpt": "[NODE_DIRECT_DOMAIN_TAG]: { version: 3, rules: domains.length ? [{ domain: domains }] : [] },"}
+{"file": "direct-hosts.mjs", "line": 61, "kind": "field", "symbol": "NODE_DIRECT_IP_TAG source", "detail": "version 3，无地址时 rules 为空数组", "excerpt": "[NODE_DIRECT_IP_TAG]: { version: 3, rules: cidrs.length ? [{ ip_cidr: cidrs }] : [] },"}
