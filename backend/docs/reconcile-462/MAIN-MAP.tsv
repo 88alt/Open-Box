@@ -3515,20 +3515,20 @@ flip.test.mjs	126	热切换路由规则	core/internal/routing/flip_test.go；con
 flip.test.mjs	161	入口旁路动态集	core/internal/routing/flip_test.go；config golden	一致
 flip.test.mjs	175	flattenFlipRule 行为	Node flatten 路径未移植	未核对
 flip.test.mjs	190	档案不含切换重启键	core/internal/routing/flip_test.go；config golden	一致
-groups.mjs	1	FALLBACK_TAG		未定位
-groups.mjs	6	UNKNOWN_REGION_GROUP		未定位
-groups.mjs	8	groupNodesByRegion		未定位
-groups.mjs	8	groupNodesByRegion		未定位
-groups.mjs	9	groupType		未定位
-groups.mjs	12	for (const node of nodes)		未定位
-groups.mjs	15	region	backend/internal/clientapp/app_public.go:181	已定位
-groups.mjs	16	if (!byRegion.has(region))		未定位
-groups.mjs	22	order.map	backend/internal/clientbuild/build.go:251	已定位
-groups.mjs	23	region === FALLBACK_TAG ? UNKNOWN_REGION_GROUP : region	backend/internal/clientapp/app_public.go:181	已定位
-groups.mjs	27	return { groups }		未定位
-groups.mjs	30	buildProxyGroupModel		未定位
-groups.mjs	30	buildProxyGroupModel		未定位
-groups.mjs	32	return { regionGroups, allGroupTags }		未定位
+groups.mjs	1	FALLBACK_TAG	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	6	UNKNOWN_REGION_GROUP	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	8	groupNodesByRegion	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	8	groupNodesByRegion	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	9	groupType	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	12	for (const node of nodes)	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	15	region	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	16	if (!byRegion.has(region))	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	22	order.map	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	23	region === FALLBACK_TAG ? UNKNOWN_REGION_GROUP : region	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	27	return { groups }	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	30	buildProxyGroupModel	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	30	buildProxyGroupModel	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
+groups.mjs	32	return { regionGroups, allGroupTags }	core/internal/groups；backend/internal/nodegroups	缺失（main 无按地区自动分组）
 groups.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
 groups.test.mjs	2	node:test	backend/internal/traffic/query.go:357	已定位
 groups.test.mjs	3	groupNodesByRegion, buildProxyGroupModel		未定位

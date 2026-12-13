@@ -1,0 +1,15 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+groups.mjs	1	import	FALLBACK_TAG	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	6	constant	UNKNOWN_REGION_GROUP	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	8	export	groupNodesByRegion	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	8	function	groupNodesByRegion	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	9	default	groupType	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	12	branch	for (const node of nodes)	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	15	field	region	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	16	branch	if (!byRegion.has(region))	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	22	branch	order.map	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	23	branch	region === FALLBACK_TAG ? UNKNOWN_REGION_GROUP : region	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	27	branch	return { groups }	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	30	export	buildProxyGroupModel	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	30	function	buildProxyGroupModel	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	
+groups.mjs	32	branch	return { regionGroups, allGroupTags }	缺失（main 无按地区自动分组）	core/internal/groups；backend/internal/nodegroups	462 按节点名地区首段自动生成 urltest/select 组；main 只有用户显式节点组	代码对照	代码对照	

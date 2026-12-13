@@ -1,5 +1,5 @@
 # CHECKLIST-511
-本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,010 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,536/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
+本清单是系统性对账的全集。两种进度分开：①读完并登记 3,564 / 3,564；②已对账 8,024 / 8,832（哈希相同直接判一致：511 657 + 462 engine 90）（511 静态 3,474/3,474，462 语义 4,550/5,358）。`[x]` 只表示该条已完成并写证据；`[ ]` 一律算未完成/未核对。
 462 依据：`backend/docs/reconcile-462/MANIFEST.md`、`LINE-LEDGER.tsv`、`RECONCILE-511-462.md`；511 依据：`backend/docs/reconcile-511/`、`RECONCILE-511-STATIC.md`、`COMPARE-511.tsv`。
 注意：462 的 [x] 表示“已读完并登记”，不等于“已与 main/511 对照”；对照状态看 `RECONCILE-511-462.md`。
 
@@ -56,7 +56,7 @@
 - [ ] 462-044b `flip.mjs` 剩余 15 条：`flattenFlipRule` / `flipFlagOfRule` / `withoutShareGuard` 等 Node 规则页读规则路径未移植，待核 511 行为。
 - [x] 462-045 `flip.test.mjs`：210/210 行，24 条登记，21/24 已对账。证据：`compare/flip.test.mjs.tsv` + flip/config 测试；提交 7b01f09e。
 - [ ] 462-045b `flip.test.mjs` 剩余 3 条：flattenFlipRule 相关路径未移植，待核 511 行为。
-- [x] 462-046 `groups.mjs`：33/33 行，14 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
+- [x] 462-046 `groups.mjs`：33/33 行，14 条登记，14/14 已对账；main 无按地区自动分组，缺口已登记。证据：`compare/groups.mjs.tsv`；提交 7b01f09e。
 - [x] 462-047 `groups.test.mjs`：48/48 行，11 条登记。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-048 `hot-swap.mjs`：148/148 行，49 条登记，49/49 已对账。证据：`compare/hot-swap.mjs.tsv` + hotswap/hotapply 测试；提交 7b01f09e。
 - [x] 462-049 `icon-index.mjs`：37/37 行，14 条登记，14/14 已对账。证据：`compare/icon-index.mjs.tsv` + icons 测试；提交 7b01f09e。
