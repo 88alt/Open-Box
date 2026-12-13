@@ -22,3 +22,17 @@ func TestCompileChunksLargeSingleFieldGroup(t *testing.T) {
 		t.Fatalf("blocks 应跟着分块: %+v", art.Blocks)
 	}
 }
+
+func TestChunkSplitsAcrossFields(t *testing.T) {
+	g := Group{Tag: "t", N: ChunkEntries + 1, Rule: map[string]any{
+		TypeDomain:       []string{"a.com"},
+		TypeDomainSuffix: make([]string, ChunkEntries),
+	}}
+	for i := range g.Rule[TypeDomainSuffix].([]string) {
+		g.Rule[TypeDomainSuffix].([]string)[i] = "x.example.com"
+	}
+	parts := splitGroup(g)
+	if len(parts) != 2 || parts[0].N != ChunkEntries || parts[1].N != 1 {
+		t.Fatalf("parts=%+v", parts)
+	}
+}

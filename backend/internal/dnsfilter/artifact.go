@@ -158,26 +158,16 @@ func chunkArtifact(a *Artifact) {
 	renamed := map[string][]string{}
 	groups := make([]Group, 0, len(a.Groups))
 	for _, g := range a.Groups {
-		field, vals := singleDomainField(g.Rule)
-		if field == "" || len(vals) <= ChunkEntries {
+		if g.N <= ChunkEntries {
 			groups = append(groups, g)
 			renamed[g.Tag] = []string{g.Tag}
 			continue
 		}
-		tags := []string{}
-		for i := 0; i < len(vals); i += ChunkEntries {
-			end := i + ChunkEntries
-			if end > len(vals) {
-				end = len(vals)
-			}
-			tag := g.Tag
-			if i > 0 {
-				tag = fmt.Sprintf("%s-%d", g.Tag, i/ChunkEntries+1)
-			}
-			part := make([]string, end-i)
-			copy(part, vals[i:end])
-			groups = append(groups, Group{Tag: tag, Rule: map[string]any{field: part}, N: len(part)})
-			tags = append(tags, tag)
+		parts := splitGroup(g)
+		groups = append(groups, parts...)
+		tags := make([]string, len(parts))
+		for i := range parts {
+			tags[i] = parts[i].Tag
 		}
 		renamed[g.Tag] = tags
 	}
@@ -205,16 +195,40 @@ func chunkArtifact(a *Artifact) {
 	a.UserAllow = expandList(a.UserAllow, expand)
 }
 
-func singleDomainField(rule map[string]any) (string, []string) {
-	for _, f := range []string{TypeDomain, TypeDomainSuffix, TypeDomainRegex} {
-		if len(rule) != 1 {
-			return "", nil
+// splitGroup 按条目上限切分一条规则:按 domain / domain_suffix / domain_regex 顺序
+// 依次填满一份,附加条件不变。旧 Node 的 chunkRules 也是同样的「保留附加条件」。
+func splitGroup(g Group) []Group {
+	out := []Group{}
+	cur := map[string][]string{}
+	n := 0
+	flush := func() {
+		if n == 0 {
+			return
 		}
-		if v, ok := rule[f].([]string); ok {
-			return f, v
+		tag := g.Tag
+		if len(out) > 0 {
+			tag = fmt.Sprintf("%s-%d", g.Tag, len(out)+1)
+		}
+		rule := map[string]any{}
+		for k, v := range cur {
+			rule[k] = v
+		}
+		out = append(out, Group{Tag: tag, Rule: rule, N: n})
+		cur = map[string][]string{}
+		n = 0
+	}
+	for _, f := range []string{TypeDomain, TypeDomainSuffix, TypeDomainRegex} {
+		vals, _ := g.Rule[f].([]string)
+		for _, v := range vals {
+			cur[f] = append(cur[f], v)
+			n++
+			if n == ChunkEntries {
+				flush()
+			}
 		}
 	}
-	return "", nil
+	flush()
+	return out
 }
 
 func expandList(in []string, expand func(string) []string) []string {
