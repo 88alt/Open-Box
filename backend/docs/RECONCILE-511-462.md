@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、direct-hosts 35、cidr 90、duration 8、emit-endpoint 12、emit-outbound 84、flip 31/46（15 未核对）、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3448,52 +3448,52 @@
 | 3444 | `failover-core.mjs:356` | branch | unconfirmed — min(10000, intervalMs) |  |  | 未核对 |  |  |  |
 | 3445 | `failover-core.mjs:357` | branch | reject — min(REJECT_RETRY_MS, intervalMs) |  |  | 未核对 |  |  |  |
 | 3446 | `failover-core.mjs:358` | default | 正常间隔 — 返回 intervalMs |  |  | 未核对 |  |  |  |
-| 3447 | `flip.mjs:1` | import | createHash — node:crypto，用于开关 tag |  |  | 未核对 |  |  |  |
-| 3448 | `flip.mjs:2` | import | withoutShareGuard — 从 ./client-routes.mjs 导入 |  |  | 未核对 |  |  |  |
-| 3449 | `flip.mjs:17` | export | FLIP_TAG_PREFIX — 常量 obflip- |  |  | 未核对 |  |  |  |
-| 3450 | `flip.mjs:18` | export | FLIP_FALLBACK_TAG — 常量 obflip-fallback |  |  | 未核对 |  |  |  |
-| 3451 | `flip.mjs:19` | export | FLIP_BYPASS_PREFIX — 常量 obflip-byp- |  |  | 未核对 |  |  |  |
-| 3452 | `flip.mjs:20` | export | FLIP_DIR_NAME — 常量 flip |  |  | 未核对 |  |  |  |
-| 3453 | `flip.mjs:22` | export | isFlipTag — 字符串且以 obflip- 开头 |  |  | 未核对 |  |  |  |
-| 3454 | `flip.mjs:23` | export | isFlipBypassTag — 字符串且以 obflip-byp- 开头 |  |  | 未核对 |  |  |  |
-| 3455 | `flip.mjs:27` | export | flipFlagTag — 按站点集 id（或 name）sha256 前 12 位十六进制生成 tag |  |  | 未核对 |  |  |  |
-| 3456 | `flip.mjs:28` | export | flipBypassTag — 旁路 tag：obflip-byp-<geoTag> |  |  | 未核对 |  |  |  |
-| 3457 | `flip.mjs:34` | export | FLIP_NEED_PREFIX — 常量 obflip-need- |  |  | 未核对 |  |  |  |
-| 3458 | `flip.mjs:35` | export | flipNeedTag — 入内核白名单 tag：obflip-need-<geoTag> |  |  | 未核对 |  |  |  |
-| 3459 | `flip.mjs:36` | export | FLIP_NEED_ALL — obflip-need-all |  |  | 未核对 |  |  |  |
-| 3460 | `flip.mjs:37` | export | FLIP_NEED_FAKEIP — obflip-need-fakeip |  |  | 未核对 |  |  |  |
-| 3461 | `flip.mjs:38` | export | FLIP_NEED_CIDR — obflip-need-cidr |  |  | 未核对 |  |  |  |
-| 3462 | `flip.mjs:39` | export | FLIP_NEED_FIXED — 三份固定 tag 数组 |  |  | 未核对 |  |  |  |
-| 3463 | `flip.mjs:40` | export | isFlipNeedTag — 字符串且以 obflip-need- 开头 |  |  | 未核对 |  |  |  |
-| 3464 | `flip.mjs:43` | export | flipFlagMap — 名称 → 开关 tag 的 Map |  |  | 未核对 |  |  |  |
-| 3465 | `flip.mjs:45` | branch | activePolicies 遍历 — 每个生效站点集写入 name→flipFlagTag |  |  | 未核对 |  |  |  |
-| 3466 | `flip.mjs:46` | branch | 兜底 — 兜底名称映射到 FLIP_FALLBACK_TAG |  |  | 未核对 |  |  |  |
-| 3467 | `flip.mjs:52` | export | FLIP_FLAG_ON — source 文件内容：network tcp/udp 命中一切 |  |  | 未核对 |  |  |  |
-| 3468 | `flip.mjs:53` | export | FLIP_FLAG_OFF — source 文件内容：永远不会命中的 obflip-off.invalid |  |  | 未核对 |  |  |  |
-| 3469 | `flip.mjs:54` | export | flipFlagContent — on 为真返回 ON，否则 OFF |  |  | 未核对 |  |  |  |
-| 3470 | `flip.mjs:59` | constant | FLIP_BYPASS_PLACEHOLDER — 占位地址 192.0.2.255/32 与 2001:db8:ffff::ffff/128 |  |  | 未核对 |  |  |  |
-| 3471 | `flip.mjs:60` | export | flipPlaceholderSource — 生成含占位 ip_cidr 的 source 内容 |  |  | 未核对 |  |  |  |
-| 3472 | `flip.mjs:63` | constant | FLIP_PLACEHOLDER_SRS_BASE64 — 内嵌编译后的占位 .srs 字节（46 字节） |  |  | 未核对 |  |  |  |
-| 3473 | `flip.mjs:66` | export | andRule — 构造 logical/and 规则，过滤空子规则后附 tail |  |  | 未核对 |  |  |  |
-| 3474 | `flip.mjs:72` | export | flipFlagOfRule — 找出规则内唯一的开关 tag |  |  | 未核对 |  |  |  |
-| 3475 | `flip.mjs:73` | branch | 非 logical/and — 返回空串 |  |  | 未核对 |  |  |  |
-| 3476 | `flip.mjs:76` | branch | 单个开关子规则 — rule_set 长度为 1、是 flip tag 非 bypass、且只有该键时返回 tag |  |  | 未核对 |  |  |  |
-| 3477 | `flip.mjs:80` | export | flattenFlipRule — 按开关状态展平规则，OFF 返回 null |  |  | 未核对 |  |  |  |
-| 3478 | `flip.mjs:82` | function | withoutShareGuard — 先去掉终端分流的共享网络守卫 |  |  | 未核对 |  |  |  |
-| 3479 | `flip.mjs:84` | branch | isOn — flipState 为 true 或该 tag 为真 |  |  | 未核对 |  |  |  |
-| 3480 | `flip.mjs:85` | branch | flag — flipFlagOfRule(rule) |  |  | 未核对 |  |  |  |
-| 3481 | `flip.mjs:86` | branch | 无开关 — 处理兜底单条规则或原样返回 |  |  | 未核对 |  |  |  |
-| 3482 | `flip.mjs:89` | branch | 兜底单条 { rule_set: [tag] } — 非 logical、单个 flip tag 时按开关决定 |  |  | 未核对 |  |  |  |
-| 3483 | `flip.mjs:90` | branch | 开关 OFF — 返回 null |  |  | 未核对 |  |  |  |
-| 3484 | `flip.mjs:97` | branch | 带开关规则 OFF — 返回 null |  |  | 未核对 |  |  |  |
-| 3485 | `flip.mjs:98` | field | tail — 拆出 type/mode/rules 之外的动作字段 |  |  | 未核对 |  |  |  |
-| 3486 | `flip.mjs:102` | branch | 合并子规则 — 跳过开关子规则，其余 Object.assign |  |  | 未核对 |  |  |  |
-| 3487 | `flip.mjs:106` | function | flattenFlipRule 返回 — 合并后的普通规则 + tail |  |  | 未核对 |  |  |  |
-| 3488 | `flip.mjs:110` | export | flipFlagStates — 按类别表计算每个开关状态 |  |  | 未核对 |  |  |  |
-| 3489 | `flip.mjs:112` | branch | 非直连即 ON — classes 中没有该名称时为 false，否则 classes[name] !== direct |  |  | 未核对 |  |  |  |
-| 3490 | `flip.mjs:117` | export | flipBypassCandidates — 所有站点集引用的 geoip-* 集合，去重保序 |  |  | 未核对 |  |  |  |
-| 3491 | `flip.mjs:120` | branch | geoip 过滤 — /^geoip-/ 的 ruleset 加入 Set |  |  | 未核对 |  |  |  |
-| 3492 | `flip.mjs:122` | function | flipBypassCandidates 返回 — 返回候选数组 |  |  | 未核对 |  |  |  |
+| 3447 | `flip.mjs:1` | import | createHash — node:crypto，用于开关 tag | Go 包导入 | sha256 → 12 位 | 一致（Go 移植） | flip 对照 | 读代码 |  |
+| 3448 | `flip.mjs:2` | import | withoutShareGuard — 从 ./client-routes.mjs 导入 | backend/internal/routetest/nodomain.go:24 | withoutShareGuard 仅在 Node flatten 路径使用 | 未核对 | flip 对照 | 读代码 |  |
+| 3449 | `flip.mjs:17` | export | FLIP_TAG_PREFIX — 常量 obflip- | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3450 | `flip.mjs:18` | export | FLIP_FALLBACK_TAG — 常量 obflip-fallback | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3451 | `flip.mjs:19` | export | FLIP_BYPASS_PREFIX — 常量 obflip-byp- | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3452 | `flip.mjs:20` | export | FLIP_DIR_NAME — 常量 flip | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3453 | `flip.mjs:22` | export | isFlipTag — 字符串且以 obflip- 开头 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3454 | `flip.mjs:23` | export | isFlipBypassTag — 字符串且以 obflip-byp- 开头 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3455 | `flip.mjs:27` | export | flipFlagTag — 按站点集 id（或 name）sha256 前 12 位十六进制生成 tag | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3456 | `flip.mjs:28` | export | flipBypassTag — 旁路 tag：obflip-byp-<geoTag> | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3457 | `flip.mjs:34` | export | FLIP_NEED_PREFIX — 常量 obflip-need- | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3458 | `flip.mjs:35` | export | flipNeedTag — 入内核白名单 tag：obflip-need-<geoTag> | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3459 | `flip.mjs:36` | export | FLIP_NEED_ALL — obflip-need-all | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3460 | `flip.mjs:37` | export | FLIP_NEED_FAKEIP — obflip-need-fakeip | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3461 | `flip.mjs:38` | export | FLIP_NEED_CIDR — obflip-need-cidr | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3462 | `flip.mjs:39` | export | FLIP_NEED_FIXED — 三份固定 tag 数组 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3463 | `flip.mjs:40` | export | isFlipNeedTag — 字符串且以 obflip-need- 开头 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3464 | `flip.mjs:43` | export | flipFlagMap — 名称 → 开关 tag 的 Map | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3465 | `flip.mjs:45` | branch | activePolicies 遍历 — 每个生效站点集写入 name→flipFlagTag | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3466 | `flip.mjs:46` | branch | 兜底 — 兜底名称映射到 FLIP_FALLBACK_TAG | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3467 | `flip.mjs:52` | export | FLIP_FLAG_ON — source 文件内容：network tcp/udp 命中一切 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3468 | `flip.mjs:53` | export | FLIP_FLAG_OFF — source 文件内容：永远不会命中的 obflip-off.invalid | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3469 | `flip.mjs:54` | export | flipFlagContent — on 为真返回 ON，否则 OFF | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3470 | `flip.mjs:59` | constant | FLIP_BYPASS_PLACEHOLDER — 占位地址 192.0.2.255/32 与 2001:db8:ffff::ffff/128 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3471 | `flip.mjs:60` | export | flipPlaceholderSource — 生成含占位 ip_cidr 的 source 内容 | core/internal/routing/flip.go:21-115 | tag/内容/占位 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3472 | `flip.mjs:63` | constant | FLIP_PLACEHOLDER_SRS_BASE64 — 内嵌编译后的占位 .srs 字节（46 字节） | core/internal/routing/flip.go |  | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3473 | `flip.mjs:66` | export | andRule — 构造 logical/and 规则，过滤空子规则后附 tail | core/internal/routing/flip.go:119-132 | andRule | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3474 | `flip.mjs:72` | export | flipFlagOfRule — 找出规则内唯一的开关 tag | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3475 | `flip.mjs:73` | branch | 非 logical/and — 返回空串 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3476 | `flip.mjs:76` | branch | 单个开关子规则 — rule_set 长度为 1、是 flip tag 非 bypass、且只有该键时返回 tag | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3477 | `flip.mjs:80` | export | flattenFlipRule — 按开关状态展平规则，OFF 返回 null | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3478 | `flip.mjs:82` | function | withoutShareGuard — 先去掉终端分流的共享网络守卫 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3479 | `flip.mjs:84` | branch | isOn — flipState 为 true 或该 tag 为真 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3480 | `flip.mjs:85` | branch | flag — flipFlagOfRule(rule) | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3481 | `flip.mjs:86` | branch | 无开关 — 处理兜底单条规则或原样返回 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3482 | `flip.mjs:89` | branch | 兜底单条 { rule_set: [tag] } — 非 logical、单个 flip tag 时按开关决定 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3483 | `flip.mjs:90` | branch | 开关 OFF — 返回 null | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3484 | `flip.mjs:97` | branch | 带开关规则 OFF — 返回 null | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3485 | `flip.mjs:98` | field | tail — 拆出 type/mode/rules 之外的动作字段 | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3486 | `flip.mjs:102` | branch | 合并子规则 — 跳过开关子规则，其余 Object.assign | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3487 | `flip.mjs:106` | function | flattenFlipRule 返回 — 合并后的普通规则 + tail | core README：flattenFlipRule 未移植 | Node 规则页读规则专用 | 未核对 | flip 对照 | 读代码 |  |
+| 3488 | `flip.mjs:110` | export | flipFlagStates — 按类别表计算每个开关状态 | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3489 | `flip.mjs:112` | branch | 非直连即 ON — classes 中没有该名称时为 false，否则 classes[name] !== direct | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3490 | `flip.mjs:117` | export | flipBypassCandidates — 所有站点集引用的 geoip-* 集合，去重保序 | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3491 | `flip.mjs:120` | branch | geoip 过滤 — /^geoip-/ 的 ruleset 加入 Set | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
+| 3492 | `flip.mjs:122` | function | flipBypassCandidates 返回 — 返回候选数组 | core/internal/routing/flip.go:134-160 | 状态/旁路候选 | 一致 | flip 对照 + 测试 | 行为测试 |  |
 | 3493 | `flip.test.mjs:1` | import | assert — node:assert/strict |  |  | 未核对 |  |  |  |
 | 3494 | `flip.test.mjs:2` | import | test — node:test |  |  | 未核对 |  |  |  |
 | 3495 | `flip.test.mjs:3` | import | buildConfig — 从 ./config.mjs 导入 |  |  | 未核对 |  |  |  |

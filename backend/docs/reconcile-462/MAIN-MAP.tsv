@@ -3445,52 +3445,52 @@ failover-core.mjs	355	recheck	backend/internal/api/failover/failover.go:84	已�
 failover-core.mjs	356	unconfirmed	backend/internal/failover/manager.go:1142	已定位
 failover-core.mjs	357	reject	backend/internal/mihomo/dnsshape.go:131	已定位
 failover-core.mjs	358	正常间隔		未定位
-flip.mjs	1	createHash		未定位
-flip.mjs	2	withoutShareGuard		未定位
-flip.mjs	17	FLIP_TAG_PREFIX		未定位
-flip.mjs	18	FLIP_FALLBACK_TAG		未定位
-flip.mjs	19	FLIP_BYPASS_PREFIX		未定位
-flip.mjs	20	FLIP_DIR_NAME		未定位
-flip.mjs	22	isFlipTag	backend/internal/routedecide/decide.go:233	已定位
-flip.mjs	23	isFlipBypassTag	backend/internal/routedecide/decide.go:234	已定位
-flip.mjs	27	flipFlagTag		未定位
-flip.mjs	28	flipBypassTag		未定位
-flip.mjs	34	FLIP_NEED_PREFIX		未定位
-flip.mjs	35	flipNeedTag		未定位
-flip.mjs	36	FLIP_NEED_ALL		未定位
-flip.mjs	37	FLIP_NEED_FAKEIP		未定位
-flip.mjs	38	FLIP_NEED_CIDR		未定位
-flip.mjs	39	FLIP_NEED_FIXED		未定位
-flip.mjs	40	isFlipNeedTag		未定位
-flip.mjs	43	flipFlagMap		未定位
-flip.mjs	45	activePolicies 遍历		未定位
-flip.mjs	46	兜底		未定位
-flip.mjs	52	FLIP_FLAG_ON		未定位
-flip.mjs	53	FLIP_FLAG_OFF		未定位
-flip.mjs	54	flipFlagContent		未定位
-flip.mjs	59	FLIP_BYPASS_PLACEHOLDER		未定位
-flip.mjs	60	flipPlaceholderSource		未定位
-flip.mjs	63	FLIP_PLACEHOLDER_SRS_BASE64		未定位
-flip.mjs	66	andRule		未定位
-flip.mjs	72	flipFlagOfRule	backend/internal/routedecide/decide.go:243	已定位
-flip.mjs	73	非 logical/and		未定位
-flip.mjs	76	单个开关子规则		未定位
-flip.mjs	80	flattenFlipRule	backend/internal/routedecide/decide.go:272	已定位
-flip.mjs	82	withoutShareGuard		未定位
-flip.mjs	84	isOn		未定位
-flip.mjs	85	flag	backend/internal/api/backup/backup.go:127	已定位
-flip.mjs	86	无开关		未定位
-flip.mjs	89	兜底单条 { rule_set: [tag] }		未定位
-flip.mjs	90	开关 OFF		未定位
-flip.mjs	97	带开关规则 OFF		未定位
-flip.mjs	98	tail	backend/internal/mihomo/dnsconfig.go:653	已定位
-flip.mjs	102	合并子规则		未定位
-flip.mjs	106	flattenFlipRule 返回	backend/internal/routedecide/decide.go:272	已定位
-flip.mjs	110	flipFlagStates		未定位
-flip.mjs	112	非直连即 ON		未定位
-flip.mjs	117	flipBypassCandidates		未定位
-flip.mjs	120	geoip 过滤		未定位
-flip.mjs	122	flipBypassCandidates 返回		未定位
+flip.mjs	1	createHash	Go 包导入	一致（Go 移植）
+flip.mjs	2	withoutShareGuard	backend/internal/routetest/nodomain.go:24	未核对
+flip.mjs	17	FLIP_TAG_PREFIX	core/internal/routing/flip.go:21-115	一致
+flip.mjs	18	FLIP_FALLBACK_TAG	core/internal/routing/flip.go:21-115	一致
+flip.mjs	19	FLIP_BYPASS_PREFIX	core/internal/routing/flip.go:21-115	一致
+flip.mjs	20	FLIP_DIR_NAME	core/internal/routing/flip.go:21-115	一致
+flip.mjs	22	isFlipTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	23	isFlipBypassTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	27	flipFlagTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	28	flipBypassTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	34	FLIP_NEED_PREFIX	core/internal/routing/flip.go:21-115	一致
+flip.mjs	35	flipNeedTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	36	FLIP_NEED_ALL	core/internal/routing/flip.go:21-115	一致
+flip.mjs	37	FLIP_NEED_FAKEIP	core/internal/routing/flip.go:21-115	一致
+flip.mjs	38	FLIP_NEED_CIDR	core/internal/routing/flip.go:21-115	一致
+flip.mjs	39	FLIP_NEED_FIXED	core/internal/routing/flip.go:21-115	一致
+flip.mjs	40	isFlipNeedTag	core/internal/routing/flip.go:21-115	一致
+flip.mjs	43	flipFlagMap	core/internal/routing/flip.go:21-115	一致
+flip.mjs	45	activePolicies 遍历	core/internal/routing/flip.go:21-115	一致
+flip.mjs	46	兜底	core/internal/routing/flip.go:21-115	一致
+flip.mjs	52	FLIP_FLAG_ON	core/internal/routing/flip.go:21-115	一致
+flip.mjs	53	FLIP_FLAG_OFF	core/internal/routing/flip.go:21-115	一致
+flip.mjs	54	flipFlagContent	core/internal/routing/flip.go:21-115	一致
+flip.mjs	59	FLIP_BYPASS_PLACEHOLDER	core/internal/routing/flip.go:21-115	一致
+flip.mjs	60	flipPlaceholderSource	core/internal/routing/flip.go:21-115	一致
+flip.mjs	63	FLIP_PLACEHOLDER_SRS_BASE64	core/internal/routing/flip.go	一致
+flip.mjs	66	andRule	core/internal/routing/flip.go:119-132	一致
+flip.mjs	72	flipFlagOfRule	core README：flattenFlipRule 未移植	未核对
+flip.mjs	73	非 logical/and	core README：flattenFlipRule 未移植	未核对
+flip.mjs	76	单个开关子规则	core README：flattenFlipRule 未移植	未核对
+flip.mjs	80	flattenFlipRule	core README：flattenFlipRule 未移植	未核对
+flip.mjs	82	withoutShareGuard	core README：flattenFlipRule 未移植	未核对
+flip.mjs	84	isOn	core README：flattenFlipRule 未移植	未核对
+flip.mjs	85	flag	core README：flattenFlipRule 未移植	未核对
+flip.mjs	86	无开关	core README：flattenFlipRule 未移植	未核对
+flip.mjs	89	兜底单条 { rule_set: [tag] }	core README：flattenFlipRule 未移植	未核对
+flip.mjs	90	开关 OFF	core README：flattenFlipRule 未移植	未核对
+flip.mjs	97	带开关规则 OFF	core README：flattenFlipRule 未移植	未核对
+flip.mjs	98	tail	core README：flattenFlipRule 未移植	未核对
+flip.mjs	102	合并子规则	core README：flattenFlipRule 未移植	未核对
+flip.mjs	106	flattenFlipRule 返回	core README：flattenFlipRule 未移植	未核对
+flip.mjs	110	flipFlagStates	core/internal/routing/flip.go:134-160	一致
+flip.mjs	112	非直连即 ON	core/internal/routing/flip.go:134-160	一致
+flip.mjs	117	flipBypassCandidates	core/internal/routing/flip.go:134-160	一致
+flip.mjs	120	geoip 过滤	core/internal/routing/flip.go:134-160	一致
+flip.mjs	122	flipBypassCandidates 返回	core/internal/routing/flip.go:134-160	一致
 flip.test.mjs	1	assert		未定位
 flip.test.mjs	2	test		未定位
 flip.test.mjs	3	buildConfig	backend/internal/probe/probe.go:224	已定位
