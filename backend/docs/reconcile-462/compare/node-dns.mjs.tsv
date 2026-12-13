@@ -1,0 +1,45 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+node-dns.mjs	1	import	net	一致		注释/空行；无独立行为	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	12	export	NODE_DNS_TAG_PREFIX	一致	core/internal/config/nodedns.go:19	NODE_DNS_TAG_PREFIX=dns-sub-	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	14	function	parseDohUrl	一致	core/internal/config/nodedns.go:27	DoH URL 只收 https，host/port/path 解析一致	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	16	branch	URL 解析	一致	core/internal/config/nodedns.go:27	DoH URL 只收 https，host/port/path 解析一致	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	17	branch	合法性校验	一致	core/internal/config/nodedns.go:27	DoH URL 只收 https，host/port/path 解析一致	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	19	default	parseDohUrl 返回	一致	core/internal/config/nodedns.go:27	DoH URL 只收 https，host/port/path 解析一致	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	23	export	validateNodeDns	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	24	default	validateNodeDns 空	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	25	branch	类型校验	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	28	branch	url 类型	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	29	branch	bootstrap 类型	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	30	branch	url 为空	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	31	branch	url 长度	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	33	branch	非 https	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	34	branch	bootstrap 非 IP	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	35	branch	DoH 是域名却没 bootstrap	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	36	default	validateNodeDns 通过	一致（511增量）	core/internal/config/nodedns.go:58	511 扩展 tls/udp/tcp 与 server/protocol 字段，main 已实现	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	40	export	normalizeNodeDns	一致	core/internal/config/nodedns.go:203	无配置/非法配置归一为 null	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	43	branch	url 为空或校验失败	一致	core/internal/config/nodedns.go:203	无配置/非法配置归一为 null	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	44	branch	bootstrap	一致	core/internal/config/nodedns.go:203	无配置/非法配置归一为 null	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	45	default	normalizeNodeDns 返回	一致	core/internal/config/nodedns.go:203	无配置/非法配置归一为 null	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	48	function	safeId	一致（511增量）	core/internal/config/nodedns.go:302	511 改为 nodeDns 五字段哈希，不再用订阅 id	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	51	export	nodeDnsServers	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	52	constant	conf	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	53	branch	未配置	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	54	constant	host/port/path	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	55	constant	tag	一致（511增量）	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	56	branch	needsBootstrap	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	61	branch	server_port	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	62	branch	path	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	63	branch	domain_resolver	一致（511增量）	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	R-09 .5/.6 preview 同 tag + core 单测	行为测试	
+node-dns.mjs	65	default	nodeDnsServers.servers	一致	core/internal/config/nodedns.go:325	511 tag=sha256(协议|主机|端口|路径|bootstrap)[:12]；domain_resolver 对象化	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	70	export	planNodeDns	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	71	constant	servers	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	72	constant	bySubscription	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	73	branch	subscriptions 循环	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	74	branch	订阅停用	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	75	branch	plan	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	77	command	servers.push	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	78	command	bySubscription.set	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	80	default	planNodeDns 返回	一致	core/internal/config/nodedns.go:408	按启用订阅收集 DoH/server 与订阅 tag	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	84	export	withNodeResolver	一致	core/internal/config/nodedns.go:453	domain_resolver 指向 dns-sub-<hash>，对象形态	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	85	default	withNodeResolver 不挂	一致	core/internal/config/nodedns.go:453	domain_resolver 指向 dns-sub-<hash>，对象形态	462 全文 + core/internal/config/nodedns.go	读代码	
+node-dns.mjs	86	default	withNodeResolver 返回	一致（511增量）	core/internal/config/nodedns.go:453	domain_resolver 指向 dns-sub-<hash>，对象形态	R-09 .5/.6 preview 同 tag + core 单测	行为测试	

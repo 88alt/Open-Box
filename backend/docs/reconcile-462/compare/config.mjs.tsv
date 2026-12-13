@@ -1,0 +1,149 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+config.mjs	1	import	emitOutbound	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	2	import	TUN_INTERFACE_NAME,tunStack,tunMtu	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	3	import	resolveChainNodes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	4	import	emitEndpoint	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	5	import	emitUserGroups	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	6	import	customOutboundTag,customPolicyActive,effectiveOutbound,nativeBypassPlan,normalizeRouting,policyClasses,policyOutboundOptions	一致	backend/internal/penetration/entrymode.go:187	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	7	import	buildRoute	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	8	import	buildServerInbounds	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	9	import	admitDnsDirect,admitSources,bypassSources,guardTerminalRules,normalizeClientRoutes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	10	import	planNodeDns,withNodeResolver	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	11	import	buildDnsWithResolvers,dnsFakeIpEnabled,fakeIpCachePath,ipv6InTun,ipv6ProxyMode,FAKEIP_V6	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	12	import	NODE_DIRECT_DOMAIN_TAG,NODE_DIRECT_IP_TAG,NODE_DIRECT_PLACEHOLDER,collectDirectHosts,isSharedCdnCidr,nodeDirectRuleSets	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	13	import	cidrsOverlap,parseCidr,subtractCidrs	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	14	import	buildFilterConfig	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	15	import	FLIP_DIR_NAME,FLIP_NEED_FIXED,flipBypassCandidates,flipBypassTag,flipFlagMap,flipNeedTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	18	export	PANEL_INBOUND_PORT	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	20	export	PANEL_INBOUND_TAG	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	22	constant	TUN_V4	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	23	constant	TUN_V6	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	25	export	TUN_V4_NET	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	26	export	TUN_V6_NET	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	30	constant	TUN_V4_PEER	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	31	constant	TUN_V6_PEER	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	44	constant	TUN_EXCLUDE_V4	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	45	constant	TUN_EXCLUDE_V6	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	53	constant	END_OF_ADDRESS_SPACE	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	56	constant	TUN_UDP_TIMEOUT	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	58	export	DNS_INBOUND_PORT	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	60	export	DNS_DIRECT_INBOUND_TAG	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	61	export	DNS_DIRECT_INBOUND_PORT	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	63	export	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	64	branch	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	65	branch	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	67	branch	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	68	branch	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	71	default	findDuplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	75	export	DNSMASQ_OUTBOUND_TAG	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	84	export	DEFAULT_RULESET_DIR	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	86	export	flipDirFor	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	88	export	buildConfigDetailed	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	92	field	profile.directForNodes	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	94	function	collectDirectHosts 分支	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	97	branch	directHosts 过滤	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	104	branch	directHostSets	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	105	branch	inlineHosts	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	106	default	NODE_DIRECT_PLACEHOLDER.domain	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	107	default	NODE_DIRECT_PLACEHOLDER.cidr	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	111	field	profile.chainProxies	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	112	function	allNodes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	113	branch	wireguardNodes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	114	branch	outboundNodes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	121	function	emitUserGroups	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	122	field	profile.testUrl	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	123	field	profile.testExpectedStatus	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	130	field	profile.routing	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	132	function	policyMemberTags	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	135	function	asSelector	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	139	default	selector.default	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	141	function	policyOutbounds	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	146	function	planNodeDns	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	147	function	outbounds	一致	backend/internal/mihomo/dnsshape.go:404	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	150	function	withNodeResolver	一致（511增量）		domain_resolver 对象 {server,strategy:prefer_ipv4}	.5 config.json 1232-1234	产物 diff 实证	
+config.mjs	152	function	endpoints	一致	backend/internal/probe/dnsquery.go:73	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	154	default	dnsMode	一致	backend/internal/mihomo/buildconfig.go:202	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	155	branch	dnsMode === 'dnsmasq'	一致	backend/internal/mihomo/buildconfig.go:202	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	157	command	outbounds.push(dnsmasq)	一致	backend/internal/mihomo/dnsshape.go:404	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	162	function	duplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	163	branch	duplicateTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	164	command	throw Error	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	168	field	profile.clientRoutes	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	169	function	knownOutbounds	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	173	function	classes	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	174	function	isProxyOutbound	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	175	branch	isProxyOutbound	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	176	branch	isProxyOutbound	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	177	default	isProxyOutbound	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	179	branch	rejectV6For	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	181	field	profile.rejectQuic	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	187	function	filtering	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	190	default	autoRedirect	一致	backend/internal/kernelgen/singboxfirstlayer.go:46	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	194	field	profile.directBypass	一致	backend/internal/diagnostics/diagnostics.go:218	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	195	function	admitDirect	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	198	function	buildDnsWithResolvers	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	200	branch	nodeDns.servers.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	203	function	buildRoute	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	205	branch	tunCidrs	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	206	branch	dnsmasqTag	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	211	field	preMatchBypass	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	214	branch	filtering.sets.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	215	branch	directHostSets	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	217	default	flipDir	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	218	file-write	${flipDir}/${tag}.json	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	219	branch	flagEntries	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	223	function	v6InTun	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	224	branch	tunAddress	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	236	branch	holes	一致	backend/internal/mihomo/directip.go:246	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	239	function	fakeIp	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	240	branch	fakeIp && ipv6ProxyMode==='node'	一致（511增量）		FakeIP v6 = 2001:2::/49	R-20 node 四格与 .5 inet6_range	产物 diff 实证	
+config.mjs	248	branch	excludeBase	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	249	constant	protectedSubnets	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	250	branch	customPolicyActive(routingConf.custom)	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	252	branch	rule.type !== 'ipCidr'	一致	backend/internal/geodata/geodata.go:243	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	254	branch	target 检查	一致	backend/cmd/openbox-backend/main.go:482	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	255	branch	cidrsOverlap	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	256	command	holes.push(subtractCidrs)	一致	backend/internal/mihomo/directip.go:246	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	259	function	routeExclude	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	263	constant	tunInbound.interface_name	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	267	default	tunInbound.auto_route/strict_route	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	268	branch	tunMtu	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	269	branch	route_exclude_address	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	270	default	tunInbound.udp_timeout	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	272	branch	autoRedirect	一致	backend/internal/kernelgen/singboxfirstlayer.go:46	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	276	function	bypassMacs	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	277	branch	bypassMacs.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	281	function	admit	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	282	branch	admit.macs.length && !admit.ips.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	290	branch	autoRedirect && dnsMode !== 'off'	一致	backend/internal/kernelgen/singboxfirstlayer.go:46	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	292	default	tunInbound.dns_address	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	294	default	tunInbound.dns_mode	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	302	branch	nativeBypass	一致	backend/internal/kernelgen/singboxfirstlayer.go:76	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	304	function	nativeBypassPlan	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	305	branch	autoRedirect	一致	backend/internal/kernelgen/singboxfirstlayer.go:46	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	310	function	candidates	一致	backend/internal/clientbuild/build.go:300	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	311	branch	candidates.length	一致	backend/internal/clientbuild/build.go:300	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	313	file-write	${flipDir}/${flipBypassTag(tag)}.srs	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	319	constant	need	一致	backend/internal/dnsdecide/decide.go:229	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	320	constant	tunInbound.route_address_set	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	321	file-write	${flipDir}/${tag}.srs	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	322	branch	bypass.enabled && bypass.sets.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	327	branch	trimmedTags	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	328	function	whole	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	329	constant	tunInbound.route_exclude_address_set	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	330	branch	trimmedTags.length	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	335	constant	inbounds	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	342	branch	dns-in 入站 listen	一致	backend/internal/egresscountry/egresscountry.go:101	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	344	branch	admitDirect	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	346	function	shareInbounds	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	349	function	shareTags	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	350	command	route.rules = guardTerminalRules	一致	backend/internal/clientbuild/clientbuild.go:182	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	351	branch	dns.rules	一致	backend/internal/egresscountry/egresscountry.go:101	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	354	default	config.log.level	一致	backend/internal/diagnostics/diagnostics.go:190	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	360	constant	experimental.clash_api	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	365	file-write	cache_file.path	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	369	branch	fakeIp	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	372	branch	outbound.type==='selector' && includes(selected)	一致	backend/internal/mihomo/clientroutes.go:83	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	375	branch	endpoints.length	一致	backend/internal/probe/dnsquery.go:73	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	378	default	buildConfigDetailed 返回	一致		与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
+config.mjs	381	export	buildConfig	一致	backend/internal/probe/probe.go:224	与 462 思路一致；511 产物/代码未见相反行为	462 全文 + main 对应实现	读代码	
