@@ -4425,36 +4425,36 @@ sharelink.mjs	387	err.code === 'unsupported-plugin'	backend/internal/sub/links.g
 sharelink.mjs	388	/^unsupported transport:/	backend/internal/sub/links.go；encode.go；sub 测试	一致
 sharelink.mjs	390	err.code === 'invalid-field'	backend/internal/sub/links.go；encode.go；sub 测试	一致
 sharelink.mjs	391	其他异常	backend/internal/sub/links.go；encode.go；sub 测试	一致
-sharelink.test.mjs	5	test#1		未定位
-sharelink.test.mjs	17	test#2		未定位
-sharelink.test.mjs	27	test#3		未定位
-sharelink.test.mjs	45	test#4		未定位
-sharelink.test.mjs	52	test#5		未定位
-sharelink.test.mjs	66	test#6		未定位
-sharelink.test.mjs	74	test#7		未定位
-sharelink.test.mjs	85	test#8		未定位
-sharelink.test.mjs	98	test#9		未定位
-sharelink.test.mjs	118	test#10		未定位
-sharelink.test.mjs	123	test#11		未定位
-sharelink.test.mjs	129	test#12		未定位
-sharelink.test.mjs	138	test#13		未定位
-sharelink.test.mjs	145	test#14		未定位
-sharelink.test.mjs	154	test#15		未定位
-sharelink.test.mjs	159	test#16		未定位
-sharelink.test.mjs	164	test#17		未定位
-sharelink.test.mjs	170	test#18		未定位
-sharelink.test.mjs	180	test#19		未定位
-sharelink.test.mjs	185	test#20		未定位
-sharelink.test.mjs	194	test#21		未定位
-sharelink.test.mjs	206	test#22		未定位
-sharelink.test.mjs	215	test#23		未定位
-sharelink.test.mjs	223	test#24		未定位
-sharelink.test.mjs	232	test#25		未定位
-sharelink.test.mjs	238	test#26		未定位
-sharelink.test.mjs	245	test#27		未定位
-sharelink.test.mjs	252	test#28		未定位
-sharelink.test.mjs	265	test#29		未定位
-sharelink.test.mjs	276	test#30		未定位
+sharelink.test.mjs	5	test#1	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	17	test#2	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	27	test#3	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	45	test#4	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	52	test#5	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	66	test#6	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	74	test#7	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	85	test#8	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	98	test#9	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	118	test#10	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	123	test#11	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	129	test#12	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	138	test#13	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	145	test#14	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	154	test#15	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	159	test#16	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	164	test#17	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	170	test#18	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	180	test#19	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	185	test#20	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	194	test#21	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	206	test#22	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	215	test#23	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	223	test#24	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	232	test#25	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	238	test#26	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	245	test#27	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	252	test#28	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	265	test#29	backend/internal/sub/sub_test.go；links.go	一致
+sharelink.test.mjs	276	test#30	backend/internal/sub/sub_test.go；links.go	一致
 singbox-in.mjs	1	node-model import	backend/internal/traffic/query.go:357	已定位
 singbox-in.mjs	4	NON_NODE_TYPES		未定位
 singbox-in.mjs	6	parseSingboxOutbounds		未定位

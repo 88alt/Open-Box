@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、share-regions 116、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、config-test 474、dns 189/200（11 未核对）、dns-test 68/74（6 未核对）、routing 140、routing-test 47、routing-model 297、routing-model-test 44、rule-list 53、rule-list-test 7、rule-owner 69、rule-owner-test 11、client-routes 105、client-routes-test 94、client-build 84、client-config 48、clash 109、clash-test 107、chain-proxy 32/83（51 未核对）、codec 49、codec-test 28、direct-hosts 35、cidr 90、cidr-test 46、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-outbound-test 17、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、flip-test 21/24（3 未核对）、hot-swap 49、rename-test 50、sharelink 146、sharelink-test 30、share-regions 116、servers 31、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、node-model-test 10、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -4428,36 +4428,36 @@
 | 4424 | `sharelink.mjs:388` | branch | /^unsupported transport:/ — skip unsupported-transport | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4425 | `sharelink.mjs:390` | branch | err.code === 'invalid-field' — 内核会拒收的字段 -> skip invalid 并带 detail | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4426 | `sharelink.mjs:391` | default | 其他异常 — skip invalid | backend/internal/sub/links.go；encode.go；sub 测试 | 分享链接解析/字段/tls/transport 期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
-| 4427 | `sharelink.test.mjs:5` | test | test#1 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4428 | `sharelink.test.mjs:17` | test | test#2 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4429 | `sharelink.test.mjs:27` | test | test#3 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4430 | `sharelink.test.mjs:45` | test | test#4 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4431 | `sharelink.test.mjs:52` | test | test#5 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4432 | `sharelink.test.mjs:66` | test | test#6 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4433 | `sharelink.test.mjs:74` | test | test#7 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4434 | `sharelink.test.mjs:85` | test | test#8 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4435 | `sharelink.test.mjs:98` | test | test#9 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4436 | `sharelink.test.mjs:118` | test | test#10 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4437 | `sharelink.test.mjs:123` | test | test#11 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4438 | `sharelink.test.mjs:129` | test | test#12 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4439 | `sharelink.test.mjs:138` | test | test#13 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4440 | `sharelink.test.mjs:145` | test | test#14 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4441 | `sharelink.test.mjs:154` | test | test#15 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4442 | `sharelink.test.mjs:159` | test | test#16 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4443 | `sharelink.test.mjs:164` | test | test#17 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4444 | `sharelink.test.mjs:170` | test | test#18 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4445 | `sharelink.test.mjs:180` | test | test#19 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4446 | `sharelink.test.mjs:185` | test | test#20 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4447 | `sharelink.test.mjs:194` | test | test#21 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4448 | `sharelink.test.mjs:206` | test | test#22 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4449 | `sharelink.test.mjs:215` | test | test#23 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4450 | `sharelink.test.mjs:223` | test | test#24 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4451 | `sharelink.test.mjs:232` | test | test#25 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4452 | `sharelink.test.mjs:238` | test | test#26 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4453 | `sharelink.test.mjs:245` | test | test#27 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4454 | `sharelink.test.mjs:252` | test | test#28 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4455 | `sharelink.test.mjs:265` | test | test#29 — share-link parsing case |  |  | 未核对 |  |  |  |
-| 4456 | `sharelink.test.mjs:276` | test | test#30 — share-link parsing case |  |  | 未核对 |  |  |  |
+| 4427 | `sharelink.test.mjs:5` | test | test#1 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4428 | `sharelink.test.mjs:17` | test | test#2 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4429 | `sharelink.test.mjs:27` | test | test#3 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4430 | `sharelink.test.mjs:45` | test | test#4 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4431 | `sharelink.test.mjs:52` | test | test#5 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4432 | `sharelink.test.mjs:66` | test | test#6 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4433 | `sharelink.test.mjs:74` | test | test#7 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4434 | `sharelink.test.mjs:85` | test | test#8 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4435 | `sharelink.test.mjs:98` | test | test#9 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4436 | `sharelink.test.mjs:118` | test | test#10 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4437 | `sharelink.test.mjs:123` | test | test#11 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4438 | `sharelink.test.mjs:129` | test | test#12 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4439 | `sharelink.test.mjs:138` | test | test#13 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4440 | `sharelink.test.mjs:145` | test | test#14 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4441 | `sharelink.test.mjs:154` | test | test#15 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4442 | `sharelink.test.mjs:159` | test | test#16 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4443 | `sharelink.test.mjs:164` | test | test#17 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4444 | `sharelink.test.mjs:170` | test | test#18 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4445 | `sharelink.test.mjs:180` | test | test#19 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4446 | `sharelink.test.mjs:185` | test | test#20 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4447 | `sharelink.test.mjs:194` | test | test#21 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4448 | `sharelink.test.mjs:206` | test | test#22 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4449 | `sharelink.test.mjs:215` | test | test#23 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4450 | `sharelink.test.mjs:223` | test | test#24 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4451 | `sharelink.test.mjs:232` | test | test#25 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4452 | `sharelink.test.mjs:238` | test | test#26 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4453 | `sharelink.test.mjs:245` | test | test#27 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4454 | `sharelink.test.mjs:252` | test | test#28 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4455 | `sharelink.test.mjs:265` | test | test#29 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
+| 4456 | `sharelink.test.mjs:276` | test | test#30 — share-link parsing case | backend/internal/sub/sub_test.go；links.go | 每个分享链接样例的节点字段期望相同 | 一致 | sub 分享链接测试 | 行为测试 |  |
 | 4457 | `singbox-in.mjs:1` | import | node-model import — imports createNode, NODE_TYPES |  |  | 未核对 |  |  |  |
 | 4458 | `singbox-in.mjs:4` | constant | NON_NODE_TYPES — ignored non-node types |  |  | 未核对 |  |  |  |
 | 4459 | `singbox-in.mjs:6` | export | parseSingboxOutbounds — parse sing-box JSON to nodes/skipped |  |  | 未核对 |  |  |  |
