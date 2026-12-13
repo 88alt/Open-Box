@@ -1,5 +1,5 @@
 # v0.1.462 通读逐条登记（全集）
-已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、ruleset-tags 3、tun-options 13、dns-upstream 39。
+已完成对账：config 148、dns 189/200（11 未核对）、routing 140、routing-model 297、rule-list 53、rule-owner 69、client-routes 105、client-build 84、client-config 48、clash 109、chain-proxy 32/83（51 未核对）、direct-hosts 35、cidr 90、duration 8、dns-names 11、dns-upstream-test 6、emit-endpoint 12、emit-endpoint-test 7、emit-outbound 84、emit-transport-test 9、failover-core 152、flip 31/46（15 未核对）、hot-swap 49、dns-rewrite 94、dns-filter 88/105（17 未核对）、node-dns 44、node-dns-test 6、node-fields 35、node-fields-test 8、icon-index 14、icon-index-test 8、ruleset-tags 3、tun-options 13、dns-upstream 39。
 | 编号 | 462 文件:行 | 类型 | 符号 / 说明 | main 位置 | 511 行为 | 状态 | 证据 | 强度 | 例外 |
 |---:|---|---|---|---|---|---|---|---|---|
 | 1 | `anytls.test.mjs:1` | import | assert — 从 node:assert/strict 导入 assert |  |  | 未核对 |  |  |  |
@@ -3606,14 +3606,14 @@
 | 3602 | `icon-index.mjs:30` | export | iconsFor — 导出函数 iconsFor(codes, index = loadIconIndex())：按代码取 SVG 原文，未命中的代码不出现 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
 | 3603 | `icon-index.mjs:32` | branch | for (const code of codes) — 逐代码规范化后查表 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
 | 3604 | `icon-index.mjs:34` | branch | if (key && typeof index[key] === 'string') — 仅收录字符串值，重复代码自然去重 | backend/internal/clientapp/icons.go:14-70 | 图标代码归一/gz 索引/查找同 462 | 一致 | icons_test | 行为测试 |  |
-| 3605 | `icon-index.test.mjs:1` | import | node:assert/strict — 测试断言 |  |  | 未核对 |  |  |  |
-| 3606 | `icon-index.test.mjs:2` | import | node:fs — 读取随包索引文件做字节比对 |  |  | 未核对 |  |  |  |
-| 3607 | `icon-index.test.mjs:3` | import | node:test — 测试运行器 |  |  | 未核对 |  |  |  |
-| 3608 | `icon-index.test.mjs:4` | import | buildIconIndex, encodeIconIndex — 从 ../../scripts/gen-icon-index.mjs 导入索引生成逻辑 |  |  | 未核对 |  |  |  |
-| 3609 | `icon-index.test.mjs:5` | import | ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCode — 从 ./icon-index.mjs 导入被测函数 |  |  | 未核对 |  |  |  |
-| 3610 | `icon-index.test.mjs:7` | test | 随包的图标索引和前端图标源文件一致 — 现场生成索引与 resources/icons.json.gz 字节比较，过期即失败 |  |  | 未核对 |  |  |  |
-| 3611 | `icon-index.test.mjs:12` | test | 四类图标都在,键的写法和前端一致 — 断言 HK、globe:earth-meridians、misc:pin、brand:google 均为 <svg 开头，brand:huggingface 用品牌色填充 |  |  | 未核对 |  |  |  |
-| 3612 | `icon-index.test.mjs:22` | test | 按代码取:写法不分大小写,只回用到的,不认识的没有 — normalizeIconCode 大小写归一；iconsFor 去重并过滤未知代码；索引不存在时返回 {} |  |  | 未核对 |  |  |  |
+| 3605 | `icon-index.test.mjs:1` | import | node:assert/strict — 测试断言 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3606 | `icon-index.test.mjs:2` | import | node:fs — 读取随包索引文件做字节比对 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3607 | `icon-index.test.mjs:3` | import | node:test — 测试运行器 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3608 | `icon-index.test.mjs:4` | import | buildIconIndex, encodeIconIndex — 从 ../../scripts/gen-icon-index.mjs 导入索引生成逻辑 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3609 | `icon-index.test.mjs:5` | import | ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCode — 从 ./icon-index.mjs 导入被测函数 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3610 | `icon-index.test.mjs:7` | test | 随包的图标索引和前端图标源文件一致 — 现场生成索引与 resources/icons.json.gz 字节比较，过期即失败 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3611 | `icon-index.test.mjs:12` | test | 四类图标都在,键的写法和前端一致 — 断言 HK、globe:earth-meridians、misc:pin、brand:google 均为 <svg 开头，brand:huggingface 用品牌色填充 | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
+| 3612 | `icon-index.test.mjs:22` | test | 按代码取:写法不分大小写,只回用到的,不认识的没有 — normalizeIconCode 大小写归一；iconsFor 去重并过滤未知代码；索引不存在时返回 {} | backend/internal/clientapp/icons.go；icons 测试 | 索引/代码归一/查找期望相同 | 一致 | icons 测试 | 行为测试 |  |
 | 3613 | `mrs.mjs:29` | constant | MRS_MAGIC — [0x4d,0x52,0x53,0x01] 即 "MRS\x01" |  |  | 未核对 |  |  |  |
 | 3614 | `mrs.mjs:30` | constant | MRS_BEHAVIOR — { domain: 0, ipcidr: 1, classical: 2 }，classical 没有二进制体 |  |  | 未核对 |  |  |  |
 | 3615 | `mrs.mjs:32` | export | looksLikeZstd — 导出函数 looksLikeZstd(buf)：判断 zstd 魔数 28 b5 2f fd |  |  | 未核对 |  |  |  |

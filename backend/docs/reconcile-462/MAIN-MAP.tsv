@@ -3603,14 +3603,14 @@ icon-index.mjs	23	index && typeof index === 'object' ? index : {}	backend/intern
 icon-index.mjs	30	iconsFor	backend/internal/clientapp/icons.go:14-70	一致
 icon-index.mjs	32	for (const code of codes)	backend/internal/clientapp/icons.go:14-70	一致
 icon-index.mjs	34	if (key && typeof index[key] === 'string')	backend/internal/clientapp/icons.go:14-70	一致
-icon-index.test.mjs	1	node:assert/strict	backend/internal/traffic/query.go:357	已定位
-icon-index.test.mjs	2	node:fs	backend/internal/traffic/query.go:357	已定位
-icon-index.test.mjs	3	node:test	backend/internal/traffic/query.go:357	已定位
-icon-index.test.mjs	4	buildIconIndex, encodeIconIndex		未定位
-icon-index.test.mjs	5	ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCode		未定位
-icon-index.test.mjs	7	随包的图标索引和前端图标源文件一致		未定位
-icon-index.test.mjs	12	四类图标都在,键的写法和前端一致		未定位
-icon-index.test.mjs	22	按代码取:写法不分大小写,只回用到的,不认识的没有		未定位
+icon-index.test.mjs	1	node:assert/strict	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	2	node:fs	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	3	node:test	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	4	buildIconIndex, encodeIconIndex	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	5	ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCode	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	7	随包的图标索引和前端图标源文件一致	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	12	四类图标都在,键的写法和前端一致	backend/internal/clientapp/icons.go；icons 测试	一致
+icon-index.test.mjs	22	按代码取:写法不分大小写,只回用到的,不认识的没有	backend/internal/clientapp/icons.go；icons 测试	一致
 mrs.mjs	29	MRS_MAGIC		未定位
 mrs.mjs	30	MRS_BEHAVIOR		未定位
 mrs.mjs	32	looksLikeZstd		未定位

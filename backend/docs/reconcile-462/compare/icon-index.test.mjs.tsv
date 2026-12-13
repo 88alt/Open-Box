@@ -1,0 +1,9 @@
+file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
+icon-index.test.mjs	1	import	node:assert/strict	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	2	import	node:fs	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	3	import	node:test	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	4	import	buildIconIndex, encodeIconIndex	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	5	import	ICON_INDEX_FILE, iconsFor, loadIconIndex, normalizeIconCode	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	7	test	随包的图标索引和前端图标源文件一致	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	12	test	四类图标都在,键的写法和前端一致	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
+icon-index.test.mjs	22	test	按代码取:写法不分大小写,只回用到的,不认识的没有	一致	backend/internal/clientapp/icons.go；icons 测试	索引/代码归一/查找期望相同	icons 测试	行为测试	
