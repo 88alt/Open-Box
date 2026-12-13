@@ -16,10 +16,10 @@ subscription-schedule.mjs	31	field	lastAt 归一	差异（main 不持久化 last
 subscription-schedule.mjs	32	branch	mode=hours	一致	schedule.go:53	按小时模式	schedule 测试	行为测试	
 subscription-schedule.mjs	33	field	hours 至少 1	差异（main 非法即不更新）	schedule.go:54-57	462 缺省 6；main 非法返回 ok=false	代码对照	代码对照	
 subscription-schedule.mjs	34	field	since 回退 updatedAt	差异（main 无 lastAt）	schedule.go:47-50	462 优先 lastAt；main 只有 UpdatedAt	代码对照	代码对照	
-subscription-schedule.mjs	35	calc	按小时 due（留 1 分钟）	差异（main 精确到点）	schedule.go:58-60	462 提前 1 分钟；main now>=due	代码对照	代码对照	
-subscription-schedule.mjs	37	guard	小时不对或今天已看 → false	差异（main 不记 lastDay）	schedule.go:62-83	462 用 lastDay；main 算目标日期	代码对照	代码对照	
+subscription-schedule.mjs	35	calc	按小时 due（留 1 分钟）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
+subscription-schedule.mjs	37	guard	小时不对或今天已看 → false	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	38	field	days 至少 1	差异（main 非法即不更新）	schedule.go:64-67	462 缺省 1；main 非法 ok=false	代码对照	代码对照	
-subscription-schedule.mjs	39	calc	按天 due（提前半天）	差异（main 精确到点）	schedule.go:75-82	462 now-last>=（days-0.5）天；main now>=目标时刻	代码对照	代码对照	
+subscription-schedule.mjs	39	calc	按天 due（提前半天）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	43	export	subscriptionSettled	差异（main 无落盘 state）	schedule.go:150-195	462 拉完写 lastDay/lastAt；main 只清/记内存退避	代码对照	代码对照	
 subscription-schedule.mjs	44	field	lastDay 始终写 today	差异	schedule.go:150-195	main 不存 lastDay	代码对照	代码对照	
 subscription-schedule.mjs	45	field	成功或按小时失败写 now	差异（main 用退避重试）	schedule.go:163-186	462 按小时失败也记时间；main 10/30/60 分钟重试	代码对照	代码对照	

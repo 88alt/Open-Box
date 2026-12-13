@@ -68,6 +68,46 @@ func NextDue(rec Record, loc *time.Location) (time.Time, bool) {
 	return time.Date(l.Year(), l.Month(), l.Day()+days, hour, 0, 0, 0, loc), true
 }
 
+// dueNow 是调度器实际用的到期判断,口径对齐上游 engine/subscription-schedule.mjs:
+//   - 按小时:离上次更新够 hours 小时(提前 1 分钟算到期)
+//   - 按天:只在设定的 hour 点看;离上次够 days-0.5 天
+//
+// UpdatedAt 就是「上次成功拉到」的时间;从没更新过算马上到期。
+func dueNow(rec Record, now time.Time, loc *time.Location) bool {
+	if !rec.Enabled || rec.AutoUpdate == nil {
+		return false
+	}
+	if on, _ := rec.AutoUpdate["enabled"].(bool); !on {
+		return false
+	}
+	if len(rec.source().urls) == 0 {
+		return false
+	}
+	if rec.UpdatedAt <= 0 {
+		return true
+	}
+	last := time.UnixMilli(rec.UpdatedAt)
+	if mode, _ := rec.AutoUpdate["mode"].(string); mode == "hours" {
+		h, ok := intField(rec.AutoUpdate, "hours")
+		if !ok || h < 1 {
+			return false
+		}
+		return now.Sub(last) >= time.Duration(h)*time.Hour-time.Minute
+	}
+	days, ok1 := intField(rec.AutoUpdate, "days")
+	hour, ok2 := intField(rec.AutoUpdate, "hour")
+	if !ok1 || !ok2 || days < 1 || hour < 0 || hour > 23 {
+		return false
+	}
+	if loc == nil {
+		loc = time.Local
+	}
+	if now.In(loc).Hour() != hour {
+		return false
+	}
+	return now.Sub(last) >= time.Duration((float64(days)-0.5)*24*float64(time.Hour))
+}
+
 func intField(m map[string]any, k string) (int, bool) {
 	switch v := m[k].(type) {
 	case float64:
@@ -137,8 +177,7 @@ func (s *Scheduler) RunOnce(ctx context.Context) int {
 		if ctx.Err() != nil {
 			return n
 		}
-		due, ok := NextDue(rec, s.Loc)
-		if !ok || now.Before(due) {
+		if !dueNow(rec, now, s.Loc) {
 			continue
 		}
 		s.mu.Lock()
