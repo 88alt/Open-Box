@@ -47,7 +47,7 @@ subscription-fetch.mjs	116	branch	parseSubscription(body || '')	一致（等价�
 subscription-fetch.mjs	117	branch	parsed.nodes.length	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
 subscription-fetch.mjs	118	branch	if (!next.firstParsed)	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
 subscription-fetch.mjs	119	default	evaluateAttempt 无节点	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
-subscription-fetch.mjs	123	export	attemptsTried	一致（等价：按 UA 重试）	backend/internal/subs/subs.go fetchAndParse	逐个 UA 尝试，HTTP/零节点换下一个，传输错误停止	测试通过	行为测试	
+subscription-fetch.mjs	123	export	attemptsTried	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	全部 UA 被状态码拒绝时错误里带尝试次数	测试通过	行为测试	
 subscription-fetch.mjs	126	export	attemptFailure	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
 subscription-fetch.mjs	127	branch	if (state.firstParsed)	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	
 subscription-fetch.mjs	128	branch	if (state.transportError)	一致（本轮补齐）	backend/internal/subs/subs.go fetchAndParse	优先返回解析失败原因，其次传输/状态码错误	测试通过	行为测试	

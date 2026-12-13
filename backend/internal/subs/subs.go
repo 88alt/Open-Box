@@ -373,6 +373,9 @@ func (s *Service) fetchAndParse(ctx context.Context, rawURL, ua string) (*sub.Fe
 	if lastErr == nil {
 		lastErr = sub.ErrNoNodes
 	}
+	if len(uas) > 1 && strings.Contains(lastErr.Error(), "HTTP ") {
+		return nil, nil, fmt.Errorf("试了 %d 个 UA:%w", len(uas), lastErr)
+	}
 	return nil, nil, lastErr
 }
 
