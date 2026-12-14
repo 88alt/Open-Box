@@ -210,7 +210,6 @@
 以下在旧日志里标了「需真机」,真机验完后从这里删掉:
 
 - 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。单测已覆盖,真机故障注入未做。
-- 站点集翻面 FlipSyncer 的 routingHash 闸与前两项正确性补齐(只覆盖 sing-box)。单测已覆盖,真机翻面未做。
 
 ### 2026-12-14 真机核对
 
