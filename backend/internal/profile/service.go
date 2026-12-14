@@ -39,6 +39,13 @@ type Service struct {
 	st   *store.Store
 	core Core // 可为 nil
 	log  *slog.Logger
+
+	nameGuard func(ctx context.Context, next map[string]any) error
+}
+
+// SetNameGuard 设置保存前的出站名冲突检查。为空时不检查(测试/没有订阅服务的场景)。
+func (s *Service) SetNameGuard(fn func(ctx context.Context, next map[string]any) error) {
+	s.nameGuard = fn
 }
 
 // New 创建服务。c 可以为 nil(核心不可用时,旧路由迁移被跳过,默认节点组接口返回 ErrCoreUnavailable)。
@@ -224,6 +231,11 @@ func (s *Service) Patch(ctx context.Context, patch map[string]any) (map[string]a
 		dropRemovedKeys(next) // 老面板/旧备份里可能还带着 businessPreference,别让它回到库里
 		if _, patched := patch["routing"]; patched {
 			s.migrate(ctx, next) // 新写入的 routing 同样可能带旧字段(例如从旧备份导入)
+		}
+		if s.nameGuard != nil && (patch["routing"] != nil || patch["chainProxies"] != nil) {
+			if err := s.nameGuard(ctx, next); err != nil {
+				return &ValidationError{Msg: err.Error()}
+			}
 		}
 		if err := Check(next); err != nil {
 			return &ValidationError{Msg: err.Error()}

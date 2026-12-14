@@ -216,6 +216,8 @@
 - **路由页两列根因:已验证。** sing-box `config.json` 有 `ip_is_private:true` 与 `AND,((NETWORK,udp),(DST-PORT,123))`;面板切到 mihomo 返回 `{ok:true,code:0}`,产物有 38 处 `no-resolve`、`GEOIP,lan,DIRECT,no-resolve`、`AND,((NETWORK,udp),(DST-PORT,123)),DIRECT`;再切回 sing-box 同样 `{ok:true,code:0}`。
 - **全新安装默认档案:已验证。** `/api/openbox/defaults/routing` 返回 12 个站点集、兜底 `direct/其他`;`/api/openbox/groups` 为「所有-自动」「所有-手动」+ 内置直连/拒绝;当前档案 `dns.split=true`、`dns.fakeIpForProxy=true`。
 - **kernelwatch 故障判定:已验证。** 在 `.6` 备份并临时替换 `/opt/open-box/bin/mihomo` 为「预检命令通过、真正启动必 FATAL」的脚本,触发面板切 mihomo:日志出现 `FATAL start service: ... auto-redirect: setup nftables: exit status 1`,接口返回 `{ok:false,code:1,stderr:"目标内核没有在运行: inactive"}`,sing-box 自动恢复运行(`service/status.core.running=true`)。随后恢复真二进制(sha256 `10e3187f...`)并切回 sing-box,`{ok:true,code:0}`。
+- **出站撞名:已按 511 真机校准。** `.5` 新建站点集取节点名 → 200 落库；取节点组名「所有-自动」→ 400 `routing.policies[].name ... collides with a node group / built-in outbound name`；链式代理取节点名 → 400「已被节点、节点组或站点集占用」。main 现在按同一分类：站点集撞节点名放行，撞节点组/内置/兜底/链式拒绝；链式撞节点/组/站点集拒绝。
+- **kernelwatch 晚崩:已注入但未通过。** `.6` 用「预检通过、启动 8 秒后 FATAL」的假 mihomo：切换接口先回 `ok:true`，之后连续 FATAL，最终 `core.running=false`，没有自动回滚；已恢复真二进制并切回 sing-box。
 - **FlipSyncer 真机翻面:已验证。** 在 `.6` 把 AI 站点集从「所有-手动」改为「直连」,3 秒轮询后日志 `热切换开关已按内核当前的节点选择重写 files=1`;还原为「所有-手动」后再次写 1 个文件。
 - **Docker 运行时:无法验收。** `.5` / `.6` / `.7` 与开发机均没有 `docker` 命令。
 
@@ -226,9 +228,8 @@
 - mihomo 的日志不含单次 DNS 解析行,所以 `terminal-test` 的 `kernelDns` 在 mihomo 下取不到,是内核能力差异,与上游一致。
 - 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft)。
 - 站点集翻面只覆盖 sing-box、`detectedNodeDns` 只读订阅原文的 `dns` 段:见 `backend/README.md`「已知限制」。
-- 出站撞名：订阅保存/刷新、节点组保存会提前拦；单独保存站点集或链式代理时，与节点重名仍只在部署生成配置时报错，没有保存前的分类提示。
 - 订阅分享：main 从已改名节点重建最小 Clash/sing-box 配置，不保留原订阅里的组、dialer-proxy、规则引用；462 的 share-names 是重写原内容。
-- kernelwatch：启动即 FATAL 与回滚已在 `.6` 真机注入；6s / 45s 晚崩分支仍只有单测覆盖。
+- kernelwatch：启动即 FATAL 与回滚已在 `.6` 真机注入；8 秒晚崩在切换路径注入时，切换先返回成功、随后 FATAL 连续重启并停在 inactive，未观察到自动回滚；6s / 45s 晚崩分支仍只有单测覆盖。
 - Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机与 `.5` / `.6` / `.7` 都没有 Docker，容器运行时无法验收。
 - 设备上 `PUT /profile` 是**补丁合并**,只带要改的键;带整份档案会写出重复键导致后写覆盖前写。
 - 路由器上没有 `nohup` / `pkill`,后台起进程用 `setsid`;交叉编译前先确认目标架构(amd64 / arm64)。
