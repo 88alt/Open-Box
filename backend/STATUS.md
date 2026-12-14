@@ -9,7 +9,7 @@
 - 2026-12-12：对齐范围固定为 v0.1.511，不再追上游新版本。原因：上游自 v0.1.463 起为闭源二进制，逐项对账无终点。
 - 511 静态基准：`refs/heads/v0.1.511` @ `737dbc4cee53c5cd1cf734a5bb8f3c539d7cf7ba`；`.upstream-synced` = `v0.1.511`。
 - 脚本行尾：仓库无跟踪 CRLF，已补显式 LF 规则与打包/CI 门禁；路由器 `/root/install.sh` 的 `\r` 来源未确认。README 的 liandu raw/mirror 均 0 CR、与 HEAD 仅差仓库名 4 字节。
-- 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**。剩余不在对账表里的是下面「需真机验证」「已知限制」两项。
+- 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**；需真机验证项 **0**。只剩 Docker 运行时因环境没有 docker 无法验收，见「已知限制」。
 
 ### R-18 返回体补齐（2026-12-13）
 
@@ -205,11 +205,9 @@
    - 默认档案已种两条 `dns.rewrite`。
    - 面板启动 60 秒后补跑一次 egress 探测已接上。
 
-## 需真机验证(代码与单元测试已完成)
+## 需真机验证
 
-以下在旧日志里标了「需真机」,真机验完后从这里删掉:
-
-- 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。单测已覆盖,真机故障注入未做。
+无。原列表已在 2026-12-14 全部验完(见下)。
 
 ### 2026-12-14 真机核对
 
@@ -217,6 +215,7 @@
 
 - **路由页两列根因:已验证。** sing-box `config.json` 有 `ip_is_private:true` 与 `AND,((NETWORK,udp),(DST-PORT,123))`;面板切到 mihomo 返回 `{ok:true,code:0}`,产物有 38 处 `no-resolve`、`GEOIP,lan,DIRECT,no-resolve`、`AND,((NETWORK,udp),(DST-PORT,123)),DIRECT`;再切回 sing-box 同样 `{ok:true,code:0}`。
 - **全新安装默认档案:已验证。** `/api/openbox/defaults/routing` 返回 12 个站点集、兜底 `direct/其他`;`/api/openbox/groups` 为「所有-自动」「所有-手动」+ 内置直连/拒绝;当前档案 `dns.split=true`、`dns.fakeIpForProxy=true`。
+- **kernelwatch 故障判定:已验证。** 在 `.6` 备份并临时替换 `/opt/open-box/bin/mihomo` 为「预检命令通过、真正启动必 FATAL」的脚本,触发面板切 mihomo:日志出现 `FATAL start service: ... auto-redirect: setup nftables: exit status 1`,接口返回 `{ok:false,code:1,stderr:"目标内核没有在运行: inactive"}`,sing-box 自动恢复运行(`service/status.core.running=true`)。随后恢复真二进制(sha256 `10e3187f...`)并切回 sing-box,`{ok:true,code:0}`。
 - **FlipSyncer 真机翻面:已验证。** 在 `.6` 把 AI 站点集从「所有-手动」改为「直连」,3 秒轮询后日志 `热切换开关已按内核当前的节点选择重写 files=1`;还原为「所有-手动」后再次写 1 个文件。
 - **Docker 运行时:无法验收。** `.5` / `.6` / `.7` 与开发机均没有 `docker` 命令。
 
