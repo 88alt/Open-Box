@@ -177,8 +177,8 @@ func TestCreateValidation(t *testing.T) {
 		{"nodeDns 不是 https", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "http://1.1.1.1/dns"}}, 400},
 		{"nodeDns 域名缺 bootstrap", map[string]any{"name": "x", "url": "https://a.example/sub", "nodeDns": map[string]any{"url": "https://dns.example/q"}}, 400},
 		{"登录来源", map[string]any{"name": "x", "loginId": "abc"}, 400},
-		{"订阅服务器 404", map[string]any{"name": "x", "url": "https://nope.example/"}, 502},
-		{"内容里没有可用节点", map[string]any{"name": "x", "url": "https://empty.example/"}, 400},
+		{"订阅服务器 404", map[string]any{"name": "x", "url": "https://nope.example/"}, 200},
+		{"内容里没有可用节点", map[string]any{"name": "x", "url": "https://empty.example/"}, 200},
 		{"不是 JSON", "not json", 400},
 		{"JSON 不是对象", "[1]", 400},
 	}
@@ -193,8 +193,14 @@ func TestCreateValidation(t *testing.T) {
 			}
 		}
 	}
-	if n := len(e.list(t)); n != 0 {
-		t.Fatalf("失败的新增不能留下记录: %d", n)
+	list := e.list(t)
+	if len(list) != 2 {
+		t.Fatalf("404 / 空内容应各留一条 0 节点 degraded 记录: %v", list)
+	}
+	for _, rec := range list {
+		if rec["name"] != "x" || rec["nodeCount"] != float64(0) || rec["fetchError"] == "" {
+			t.Fatalf("应留下 0 节点 degraded 记录: %v", rec)
+		}
 	}
 }
 
