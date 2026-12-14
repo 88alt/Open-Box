@@ -4,7 +4,7 @@
 写代码前先看相关一节,别再凭 462 的 Node 明文猜 509 的行为。
 
 注意:
-- **2026-12-14 校正**:本文是历史真机记录。文中所有「待决策 / 仍未对齐 / 没实施 / 待维护者拍板」均已被后续提交处理;当前非例外差集 **0**,以 `STATUS.md` 与 `CHECKLIST-511.md` 为准。
+- **2026-12-14 校正**:静态键集/清单的非例外差集为 **0**；但真机行为复核发现部署路径仍有差异，不能据此写成“全面对齐”。订阅分享已对齐，部署盯防/熔断仍按本文件末尾「2026-12-14」节和 `STATUS.md` 为准。
 - 迁出时**没有逐条核对是否已被后续提交处理**。其中「待决策 / 仍未对齐 / 留给维护者」一类表述,以 `git log` 与 `STATUS.md` 的待办为准,不代表现状。
 - 规则与例外以 `ALIGNMENT.md` 为准,这里只放观察到的事实。
 - 下一步是逐节瘦身:只留「结论 + 依据」,删掉过程叙述。
@@ -938,3 +938,26 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
 - 回归：baidu/google/kttwo 的规则路由 matched/owner/chain 两内核一致；kttwo 真实拨号在 mihomo 下两台都
   `connection refused`（目标侧），sing-box 下 `.5` 成功、`.6` `connection closed`，另见 `route.auto_detect_interface`
   的既有 true/false 差异（未在本轮改）。
+
+# 2026-12-14 订阅分享与部署路径真机复核
+
+## 订阅分享(已对齐 511)
+
+依据：`.5`（511）实测、v0.1.462 源码 `panel/server/api/subscription-shares.mjs` / `engine/subscription-share-names.mjs`、`.6` 同源差分。
+
+- UA：`/clash/i` 或 `/mihomo/i` 命中 → 最小 Clash `proxies`；`?format=clash|mihomo` 强制最小，`?format=singbox` 强制 JSON。
+- 非 Clash 单源：有本地 `content` 按原文格式返回并重写引用；URL 订阅没有原文，用节点快照返回 sing-box JSON。
+- 引用重写：Clash `proxies[].name` / `proxy-groups[].proxies` / `dialer-proxy` / `rules`（含 `no-resolve`）/ `sub-rules`；sing-box `outbounds`、`endpoints` 的 `tag`、`outbound`、`detour`、`default`、`route.rules[].outbound`；链接 vmess `ps`、其他 `#name`（URL 编码）。
+- 多订阅：全 Clash 只合并 `proxies`；全 sing-box 合并 `outbounds`/`endpoints`；全链接按行拼接；混合重建 sing-box JSON。
+- URL 全源失败：保存 0 节点 `degraded` 记录，`failedUrls`/`warning` 用 511 的 curl 原文；分享返回 502，连接拒绝 131B、超时 107B 与 511 逐字一致。
+- 状态：禁用 404 27B `subscription share disabled`；无效 token 404 28B `subscription share not found`；HEAD 200 空 body；POST 前端 HTML。
+- 差分：Clash 最小、Clash 原文、JSON 源、base64/链接源、混合多订阅、特殊字符/重名、sing-box detour/default、`format` 全部已测格子字节级一致。
+- 提交：`4dbe86a0`、`b4588faf`；Backend CI success。
+
+## 部署路径(仍未全面对齐)
+
+- **mihomo**：511 启动 1/2/8/20/50 秒崩均不回收，且 0/2/8 秒 auto_redirect FATAL 不降级；main 仍有 1/2/8 秒校验/晚崩回滚和 auto_redirect 降级。mihomo 修复设计待确认，未改代码。
+- **sing-box**：511 启动 0/1/2 秒进 `verify` 回滚，8 秒在约 16 秒 `verify` 回滚并能在 auto_redirect 8 秒降级纯 tun；3/20/50 秒不回收。main 3 秒仍回滚，20/50 秒在固定面板下不回收；8 秒降级后最终 `run=false` 受假内核仍继续崩溃影响，未判定降级失败。
+- **熔断**：511 mihomo 3 秒崩 5 分钟内约 180 秒熔断，`stage=verify`、停内核、恢复直连、`autostart=false`；main 同场景 5 分钟仍 `running`、`autostart=true`。sing-box 熔断未测。
+- **DNS**：mihomo 两机都是全局 `server=127.0.0.1#7853`；sing-box 两机都是 `plan=domains` 的 `server=/域名/127.0.0.1#7853`。这是内核形态差异，不是 main/511 差异；`.5`/`.6` 按内核一致。
+- 未测：瞬时错误/tun 启动重试、单次崩溃 15 分钟恢复、10 分钟内两次/间隔超 10 分钟两次、sing-box 熔断、mihomo 20 秒 5 分钟。

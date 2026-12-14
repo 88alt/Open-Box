@@ -11,6 +11,19 @@
 - 脚本行尾：仓库无跟踪 CRLF，已补显式 LF 规则与打包/CI 门禁；路由器 `/root/install.sh` 的 `\r` 来源未确认。README 的 liandu raw/mirror 均 0 CR、与 HEAD 仅差仓库名 4 字节。
 - 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**；需真机验证项 **0**。只剩 Docker 运行时因环境没有 docker 无法验收，见「已知限制」。
 
+### 2026-12-14 订阅分享与部署路径复核
+
+- **订阅分享已对齐 511**：原文优先、UA/format 分流、Clash/sing-box/链接引用重写、多订阅合并、URL 0 节点保存与 502 文案均已实现；已测矩阵与 `.5` 字节级一致。
+  - 提交：`4dbe86a0`（实现）、`b4588faf`（404/空内容保存 0 节点测试）；Backend CI success。
+  - 关键差异：UA 为 `/clash/i` 或 `/mihomo/i`；`format` 优先；本地 content 走原文，URL 订阅走节点快照；混合多源重建 sing-box JSON。
+  - 补丁快照：`E:\Projects\openbox-subshare-original-content.patch`（代码已在 origin/main）。
+- **整体仍不能写“全面对齐 511”**。2026-12-14 真机复核发现部署路径仍有行为差异，详见 `docs/UPSTREAM-DIFF.md` 新增的 2026-12-14 节：
+  - mihomo：511 在 1/2/8 秒晚崩不回收、无 auto_redirect 降级；main 仍有多余回滚/降级。
+  - sing-box：511 8 秒有 6s/6s 晚崩和降级，3 秒不回收；main 3 秒仍回滚，8 秒降级后最终状态受假内核影响未定。
+  - 熔断：511 mihomo 约 180 秒熔断（停内核、恢复直连、关自启）；main 5 分钟未熔断。
+  - DNS：mihomo 全局 `127.0.0.1#7853`、sing-box `plan=domains`；两机按内核一致，不是 main/511 差异。
+- 上方“对账差异 0 / 需真机验证 0”只指静态键集和当时的清单，**不等于行为已全面对齐**；未完成项以本节和 `UPSTREAM-DIFF.md` 为准。
+
 ### R-18 返回体补齐（2026-12-13）
 
 按 462 的 97 条方法路由和 31 条带参数路由逐条核对，main 均已挂载/读取；`.5` 与 `.6` 同路径 55 条 GET 做了键结构比对，已补齐这些返回体：
