@@ -169,9 +169,13 @@ func TestChainProxyBecomesDetourOutbound(t *testing.T) {
 	e := newEnv(t, System{})
 	e.addSub(t, "A", twoNodes)
 	if _, err := e.prof.Patch(context.Background(), map[string]any{"chainProxies": []any{
+		map[string]any{"id": "c3", "enabled": true, "name": "坏链接", "link": "not a link", "upstream": "HK 01"},
+	}}); err == nil {
+		t.Fatal("坏链接应在保存时被拒绝")
+	}
+	if _, err := e.prof.Patch(context.Background(), map[string]any{"chainProxies": []any{
 		map[string]any{"id": "c1", "enabled": true, "name": "链1", "link": "trojan://pw@chain.example.com:443#x", "upstream": "HK 01"},
 		map[string]any{"id": "c2", "enabled": false, "name": "链停用", "link": "trojan://pw@c2.example.com:443#x", "upstream": "HK 01"},
-		map[string]any{"id": "c3", "enabled": true, "name": "坏链接", "link": "not a link", "upstream": "HK 01"},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -189,8 +193,8 @@ func TestChainProxyBecomesDetourOutbound(t *testing.T) {
 		t.Fatalf("链式出站不对: %v", found)
 	}
 	out := tagsOf(b.Config, "outbounds")
-	if out["链停用"] != "" || out["坏链接"] != "" {
-		t.Fatalf("停用 / 解析不了的链式代理不该进配置: %v", out)
+	if out["链停用"] != "" {
+		t.Fatalf("停用的链式代理不该进配置: %v", out)
 	}
 }
 
