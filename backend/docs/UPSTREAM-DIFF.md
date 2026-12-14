@@ -954,10 +954,10 @@ detour 算法实测（改 `dns.proxy` → 部署 → 读 `config.json` → 恢�
 - 差分：Clash 最小、Clash 原文、JSON 源、base64/链接源、混合多订阅、特殊字符/重名、sing-box detour/default、`format` 全部已测格子字节级一致。
 - 提交：`4dbe86a0`、`b4588faf`；Backend CI success。
 
-## 部署路径(仍未全面对齐)
+## 部署路径(非例外待对齐项，必须修)
 
-- **mihomo**：511 启动 1/2/8/20/50 秒崩均不回收，且 0/2/8 秒 auto_redirect FATAL 不降级；main 仍有 1/2/8 秒校验/晚崩回滚和 auto_redirect 降级。mihomo 修复设计待确认，未改代码。
+- **mihomo**：511 启动 1/2/8/20/50 秒崩均不回收，且 0/2/8 秒 auto_redirect FATAL 不降级；main 仍有 1/2/8 秒校验/晚崩回滚和 auto_redirect 降级。mihomo 路径必须按 511 修，不属于例外 A~G。
 - **sing-box**：511 启动 0/1/2 秒进 `verify` 回滚，8 秒在约 16 秒 `verify` 回滚并能在 auto_redirect 8 秒降级纯 tun；3/20/50 秒不回收。main 3 秒仍回滚，20/50 秒在固定面板下不回收；8 秒降级后最终 `run=false` 受假内核仍继续崩溃影响，未判定降级失败。
-- **熔断**：511 mihomo 3 秒崩 5 分钟内约 180 秒熔断，`stage=verify`、停内核、恢复直连、`autostart=false`；main 同场景 5 分钟仍 `running`、`autostart=true`。sing-box 熔断未测。
+- **熔断**：511 mihomo 3 秒崩 5 分钟内约 180 秒熔断，`stage=verify`、停内核、恢复直连、`autostart=false`；main 同场景 5 分钟仍 `running`、`autostart=true`。sing-box 熔断也必须对齐，未测。
 - **DNS**：mihomo 两机都是全局 `server=127.0.0.1#7853`；sing-box 两机都是 `plan=domains` 的 `server=/域名/127.0.0.1#7853`。这是内核形态差异，不是 main/511 差异；`.5`/`.6` 按内核一致。
 - 未测：瞬时错误/tun 启动重试、单次崩溃 15 分钟恢复、10 分钟内两次/间隔超 10 分钟两次、sing-box 熔断、mihomo 20 秒 5 分钟。
