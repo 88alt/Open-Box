@@ -31,8 +31,8 @@
 | R-18 | API 路由静态清单 | P2 | `panel/server/api/*.mjs`（97 条方法路由 / 84 个归一化路径） | `backend/internal/api/**`（130 条方法路由） | 462 的 97 条方法路由已逐条落到 main：`client/v1/*` 由 `/api/openbox` 前缀或公开 `/client/v1` 提供，`traffic/*` 按前缀挂载，`node-info/{}/entry-country`、`/exit` 走子路径分发，`subscription-shares/sub/{}` 对应公开 `/sub/{token}`；`client-config/file` 462 GET 在 511 已改 POST，main 只留 POST；`tutorial-videos/refresh` 511 已 404，属例外 A。31 条带参数路由的 path/query/body 绑定已逐条核对，31/31 有对应读取。返回体按 `.5/.6` 同路径 GET 对 55 条做键结构比对，已补齐：`traffic/usage` 的 dayBytes/oldBytes/oldDays/hourBytes/hourDays/collapseKeepHosts 与 keepHosts=300、`kernel/version.mihomoInstalled`、`terminal-test/capability.lan.up`、`update/status.mihomoVersion` 与进度空字段、`backup.subscriptionShares` 导出/导入、`dns-filter/summary.elapsed/timed`、`failover/status.lastError` 与 probes.critical/running、`groups.bandwidth`、`profile/defaults` 裁剪与两条 DNS 重写默认、`defaults/routing` 随包种子、`service/status` 的 conflictAutoStopped/osRelease 与 panel 形状、`rulesets/*` 与 `policies/entries` 的 400/404/503 错误体改 `message`。`/api/openbox/diagnostics` 已按 511 的顶层结构重写为 `versions/system/kernel/settings/subscriptions/measurements/lastDeploy/logs`，其中 settings/subscriptions/measurements/versions 由 main 的档案、节点组、订阅、带宽、故障转移、节点评分和更新服务注入；旧 `Collect` 保留给内部测试。2026-12-13 在 `.6` 用 `/tmp` 副本 + 3037 端口隔离起新后端实测：regions 的 server 六字段/背景 75·7/家用网段、diagnostics 11 段、nodeQuality 的 freshMs/lastProbeOK/sampleAgeMs、failover.version、versions.mihomo 短版本均返回正确 | 一致 | 462 路由表 + `.5/.6` 55 条 GET 键结构 + `.6` 隔离运行 + 各包单测 | 行为测试 | A（tutorial-videos/refresh） |
 | R-19 | init / systemd / docker / 安装脚本 | P2 | `debian/bin/openbox-ctl:17-21`（462 为 `0x2024`/8999）；`openwrt/initd/openbox:39,305`（462 为 `0x2024`/8999）；`docker/bin/*`、`scripts/update.sh` | `openwrt/`、`debian/`、`docker/`、`scripts/` | 分流部分已对齐：`debian/bin/openbox-ctl` 与 511 逐字节相同（`0x02000024` + `0x2024` 兼容、pref 8997/8999、`tcp_mss_in`）；`openwrt/initd/openbox` 的 mark/pref 与 511 一致。`uninstall.sh` 属例外 F；`docker/bin/*` 与 `openwrt/initd/openbox` 已逐字节取 511；`scripts/update.sh` 在 511 基础上保留 `--probe` 的 set -u 初始化（否则探测分支在未读通道前会崩，行为等价） | 一致 | ctl / docker / initd 与 511 diff 为空 + `sh -n`；update.sh 读 511 与 main 差异 | 产物 diff 实证 | F |
 | R-20 | 档案矩阵全覆盖 | P1 | `engine/config.mjs:88`（离线输入同 462 夹具） | `core/internal/config/build.go:73`（离线 BuildDetailed） | 16 组离线矩阵（IPv6 off/ipv4/bypass/node × QUIC 开/关 × 自定义开/关）：TUN 地址、auto_redirect、output mark、stack、DNS strategy、fakeip 范围、QUIC 条数、8443 条数全部与 462 一致；main 恒定多一条 `reject 198.18.0.0/16 + 2001:2:0:8000::/49`，`.5` config 同有，属 511 新增。运行时矩阵（切内核/真实 LAN）16/16 已完成 | 一致 | 离线 16 组合产物 diff + `.5` reject 规则 | 产物 diff 实证（离线）/ 行为测试 | 无 |
-| R-21 | 462 engine 全量通读 | P0 | `panel/server/engine/*`（88 文件 / 14,811 行） | `backend/docs/reconcile-462/MANIFEST.md`、`RECONCILE-511-462.md` | 88/88 文件、14,811/14,811 行已读完，5,358 条登记；逐行 sha256 台账 14,811 行 | 通读完成；逐条对照待做 | `LINE-LEDGER.tsv` 行覆盖 100% + 摘录校验 5,358/5,358 | 产物 diff 实证（登记）/ 待行为对照 | 无 |
-| R-22 | 511 静态全集 | P0 | `refs/heads/v0.1.511` | `backend/docs/RECONCILE-511-STATIC.md`、`scripts/export-upstream-511.py` | i18n 叶子键 2,527、路由 13、组件 46、API 73、脚本文件 60、脚本步骤 755，共 3,474 条 | 全集已导出；逐条对照待做 | `I18N-VERIFY.txt` 通过；TSV 总数与 SUMMARY 一致 | 产物 diff 实证（全集）/ 待行为对照 | 无 |
+| R-21 | 462 engine 全量通读 | P0 | `panel/server/engine/*`（88 文件 / 14,811 行） | `backend/docs/reconcile-462/MANIFEST.md`、`RECONCILE-511-462.md` | 88/88 文件、14,811/14,811 行已读完，5,358 条登记；逐行 sha256 台账 14,811 行 | 通读完成；逐条对账完成，差异 0 | `LINE-LEDGER.tsv` 行覆盖 100% + 摘录校验 5,358/5,358 | 产物 diff 实证（登记）/ 行为测试 | 无 |
+| R-22 | 511 静态全集 | P0 | `refs/heads/v0.1.511` | `backend/docs/RECONCILE-511-STATIC.md`、`scripts/export-upstream-511.py` | i18n 叶子键 2,527、路由 13、组件 46、API 73、脚本文件 60、脚本步骤 755，共 3,474 条 | 全集已导出；逐条对账完成，差异 0 | `I18N-VERIFY.txt` 通过；TSV 总数与 SUMMARY 一致 | 产物 diff 实证（全集）/ 行为测试 | 无 |
 
 ### R-19 462 → 511 对照（本批补做）
 
@@ -139,15 +139,15 @@
 
 ## 系统性通读（2026-12-13 新规则）
 
-旧统计「未核对 0 / 16/16 一致」作废；以下是新全集，所有条目先按“待对照”计，不沿用抽样结论。
+旧统计「未核对 0 / 16/16 一致」作废；以下是新全集，所有条目已按对账表逐条给出状态，不沿用旧抽样结论。
 
 - 462 文件清单：`backend/docs/reconcile-462/MANIFEST.md`，90/90 文件（88 `.mjs` + 2 fixtures）、14,811/14,811 行已读完，登记 5,358 条。
 - 462 逐行台账：`backend/docs/reconcile-462/LINE-LEDGER.tsv`，14,811 行，逐行 sha256。
-- 462 逐条登记：`backend/docs/RECONCILE-511-462.md`，5,358 行，当前全部“待对照”。
+- 462 逐条登记：`backend/docs/RECONCILE-511-462.md`，5,358 行，当前全部已对账，差异/缺失 0。
 - 511 静态全集：`backend/docs/RECONCILE-511-STATIC.md`，3,474 条（i18n 叶子键 2,527；路由 13；组件 46；API 路径 73；脚本文件 60；脚本步骤 755）。
 - 511 i18n 校验：`backend/docs/reconcile-511/I18N-VERIFY.txt`，`verify-i18n.py --upstream` 通过；上游顶层键 2,515，叶子键 2,527。
 - 导出脚本：`scripts/export-upstream-511.py`，可重复运行。
-- 当前全集 8,832 条（462 5,358 + 511 3,474），已入表 8,832，未核对 8,832。先前抽样结论需按 2a 重新映射到通读条目后才计入“已核对”。
+- 当前全集 8,832 条（462 5,358 + 511 3,474），已入表 8,832，未核对 0；差异/缺失 0。旧抽样结论已按 2a 重新映射到通读条目。
 
 
 ## 2d 哈希对照（2026-12-13）
