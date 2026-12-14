@@ -1781,19 +1781,14 @@ const zh: LANG_MESSAGE = {
     '# 一行一个域名，# 开头是注释\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',
   dnsFakeIpFilterPlaceholder:
     '# 一行一条，# 开头是注释\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
-  dnsFakeIpFilterHint_blacklist:
-    '一行一个域名，可直接粘贴 OpenClash 的名单（支持 +.x / *.x / x 这几种写法）。空行与 # 开头的行会被忽略。',
-  dnsFakeIpFilterHint_whitelist:
-    '一行一个域名，支持 +.x / *.x / x 这几种写法。空行与 # 开头的行会被忽略。',
+  dnsFakeIpFilterHint_blacklist: "# 可直接粘贴 OpenClash 的 fake-ip-filter 名单（支持 +.x / *.x / x 这几种写法）。\n# 格式：一行一个域名；空行与 # 开头的行会被忽略。\n# 写法：+.x.com 含自身与所有子域；.x.com 仅子域；*.x.com 只匹配一级子域；time.*.com 这类中间通配也可以。\n# 限制：不能含空格或逗号，也不能写动作（动作是规则模式的写法）。",
+  dnsFakeIpFilterHint_whitelist: "# 可直接粘贴 OpenClash 的 fake-ip-filter 名单（支持 +.x / *.x / x 这几种写法）。\n# 格式：一行一个域名；空行与 # 开头的行会被忽略。\n# 写法：+.x.com 含自身与所有子域；.x.com 仅子域；*.x.com 只匹配一级子域；time.*.com 这类中间通配也可以。\n# 限制：不能含空格或逗号，也不能写动作（动作是规则模式的写法）。",
   dnsFakeIpFilterWideLegend: '行号标蓝的是「范围略宽」的行（DOMAIN-WILDCARD 的 * 可跨点），仅作提示，不影响顺序。',
   dnsFakeIpFilterAppendDeduped: '已去除 {count} 行重复内容。',
-  dnsFakeIpFilterHint:
-    '一行一条规则，按原文写入配置。规则按自上而下的顺序匹配，首个命中的条目生效。自定义条目位于自动生成条目之前，因此会覆盖后者；但无法覆盖系统内置的 DNS 重写规则与本地主机名条目。',
+  dnsFakeIpFilterHint: "# 格式「类型,值,动作」，动作是 real-ip 或 fake-ip。\n# 类型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（规则集需已注册，且不能是 IP 类）。不支持 GEOSITE（随包是 .srs，没有 geosite.dat），也不能写 MATCH。\n# 一行一条规则，按原文写入配置。规则按自上而下的顺序匹配，首个命中的条目生效。自定义条目位于自动生成条目之前，因此会覆盖后者；但无法覆盖系统内置的 DNS 重写规则与本地主机名条目。",
   dnsFakeIpFilterSyntax: '语法速查',
-  dnsFakeIpFilterSyntaxNote:
-    '格式「类型,值,动作」，动作是 real-ip 或 fake-ip。类型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（规则集需已注册，且不能是 IP 类）。不支持 GEOSITE（随包是 .srs，没有 geosite.dat），也不能写 MATCH。',
-  dnsFakeIpFilterSyntaxNoteList:
-    '一行一个域名：+.x.com 含自身与所有子域；.x.com 仅子域；*.x.com 只匹配一级子域；time.*.com 这类中间通配也可以。不能含空格或逗号，也不能写动作（动作是规则模式的写法）。# 开头为注释。',
+  dnsFakeIpFilterSyntaxNote: "# 格式「类型,值,动作」，动作是 real-ip 或 fake-ip。\n# 类型：DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、DOMAIN-REGEX、DOMAIN-WILDCARD、RULE-SET（规则集需已注册，且不能是 IP 类）。不支持 GEOSITE（随包是 .srs，没有 geosite.dat），也不能写 MATCH。\n# 一行一条规则，按原文写入配置。规则按自上而下的顺序匹配，首个命中的条目生效。自定义条目位于自动生成条目之前，因此会覆盖后者；但无法覆盖系统内置的 DNS 重写规则与本地主机名条目。",
+  dnsFakeIpFilterSyntaxNoteList: "# 可直接粘贴 OpenClash 的 fake-ip-filter 名单（支持 +.x / *.x / x 这几种写法）。\n# 格式：一行一个域名；空行与 # 开头的行会被忽略。\n# 写法：+.x.com 含自身与所有子域；.x.com 仅子域；*.x.com 只匹配一级子域；time.*.com 这类中间通配也可以。\n# 限制：不能含空格或逗号，也不能写动作（动作是规则模式的写法）。",
   dnsFakeIpFilterSaved: '不进 FakeIP 的域名已保存。',
   dnsFakeIpFilterSavedRestart: '不进 FakeIP 的域名已保存，重启内核后生效。',
   dnsFakeIpFilterSavedDeduped: '不进 FakeIP 的域名已保存，并去除 {count} 行重复内容。',

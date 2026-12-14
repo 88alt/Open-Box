@@ -1859,19 +1859,14 @@ const en = {
     '# one domain per line, # starts a comment\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',
   dnsFakeIpFilterPlaceholder:
     '# one entry per line, # starts a comment\nDOMAIN-SUFFIX,example.com,real-ip\nDOMAIN,www.example.com,real-ip',
-  dnsFakeIpFilterHint_blacklist:
-    'One domain per line; paste an OpenClash list as-is (+.x / *.x / x are all accepted). Blank lines and lines starting with # are ignored.',
-  dnsFakeIpFilterHint_whitelist:
-    'One domain per line; +.x / *.x / x are all accepted. Blank lines and lines starting with # are ignored.',
+  dnsFakeIpFilterHint_blacklist: "# Paste an OpenClash fake-ip-filter list directly (+.x / *.x / x are supported).\n# Format: one domain per line; blank lines and lines starting with # are ignored.\n# Syntax: +.x.com includes the domain and all subdomains; .x.com matches subdomains only; *.x.com matches one subdomain level; mid-label wildcards such as time.*.com are allowed.\n# Limits: no spaces or commas, and no actions (actions are rule-mode syntax).",
+  dnsFakeIpFilterHint_whitelist: "# Paste an OpenClash fake-ip-filter list directly (+.x / *.x / x are supported).\n# Format: one domain per line; blank lines and lines starting with # are ignored.\n# Syntax: +.x.com includes the domain and all subdomains; .x.com matches subdomains only; *.x.com matches one subdomain level; mid-label wildcards such as time.*.com are allowed.\n# Limits: no spaces or commas, and no actions (actions are rule-mode syntax).",
   dnsFakeIpFilterWideLegend: 'Blue line numbers mark rules that match slightly wider (a DOMAIN-WILDCARD * can cross dots). It is only a hint; the order is unchanged.',
   dnsFakeIpFilterAppendDeduped: 'Removed {count} duplicate line(s).',
-  dnsFakeIpFilterHint:
-    'One rule per line, written to the config verbatim. Rules are matched top-down and the first match wins. Custom entries come before the automatically generated ones, so they override them; but they cannot override the built-in DNS rewrite rules or the local hostname entries.',
+  dnsFakeIpFilterHint: "# Format: \"type,value,action\"; action is real-ip or fake-ip.\n# Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, DOMAIN-WILDCARD, RULE-SET (the rule set must be registered and must not be IP-based). GEOSITE is not supported (we ship .srs sets, without geosite.dat), and MATCH cannot be used.\n# One rule per line, written to the config as-is. Rules match from top to bottom and the first match wins. Custom entries come before auto-generated entries and override them; they cannot override the built-in DNS rewrite rules or local hostname entries.",
   dnsFakeIpFilterSyntax: 'Syntax',
-  dnsFakeIpFilterSyntaxNote:
-    'Format "type,value,action"; action is real-ip or fake-ip. Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, DOMAIN-WILDCARD, RULE-SET (the rule set must be registered and not an IP type). GEOSITE is not supported (we ship .srs sets, not geosite.dat), and MATCH is not allowed.',
-  dnsFakeIpFilterSyntaxNoteList:
-    'One domain per line: +.x.com matches itself and all subdomains; .x.com subdomains only; *.x.com one level only; wildcards in the middle such as time.*.com also work. No spaces or commas, and no action (actions belong to rule mode). Lines starting with # are comments.',
+  dnsFakeIpFilterSyntaxNote: "# Format: \"type,value,action\"; action is real-ip or fake-ip.\n# Types: DOMAIN, DOMAIN-SUFFIX, DOMAIN-KEYWORD, DOMAIN-REGEX, DOMAIN-WILDCARD, RULE-SET (the rule set must be registered and must not be IP-based). GEOSITE is not supported (we ship .srs sets, without geosite.dat), and MATCH cannot be used.\n# One rule per line, written to the config as-is. Rules match from top to bottom and the first match wins. Custom entries come before auto-generated entries and override them; they cannot override the built-in DNS rewrite rules or local hostname entries.",
+  dnsFakeIpFilterSyntaxNoteList: "# Paste an OpenClash fake-ip-filter list directly (+.x / *.x / x are supported).\n# Format: one domain per line; blank lines and lines starting with # are ignored.\n# Syntax: +.x.com includes the domain and all subdomains; .x.com matches subdomains only; *.x.com matches one subdomain level; mid-label wildcards such as time.*.com are allowed.\n# Limits: no spaces or commas, and no actions (actions are rule-mode syntax).",
   dnsFakeIpFilterSaved: 'Excluded domains saved.',
   dnsFakeIpFilterSavedRestart: 'Excluded domains saved. Restart the kernel to apply.',
   dnsFakeIpFilterSavedDeduped: 'Excluded domains saved; removed {count} duplicate line(s).',

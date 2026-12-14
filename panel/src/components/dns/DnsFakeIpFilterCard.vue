@@ -190,16 +190,7 @@
               </ul>
             </template>
             <template v-else>
-              <pre class="font-mono leading-5 whitespace-pre-wrap break-all">{{ syntaxExample }}</pre>
-              <!-- 说明跟模式走:规则模式讲「类型,值,动作」,名单模式讲域名写法 -->
-              <p class="text-base-content/60 mt-1 leading-relaxed">{{ $t(syntaxNoteKey) }}</p>
-              <p class="text-base-content/50 mt-2 leading-relaxed">{{ $t(hintKey) }}</p>
-              <p
-                v-if="wideSet.size"
-                class="text-info mt-2 leading-relaxed"
-              >
-                {{ $t('dnsFakeIpFilterWideLegend') }}
-              </p>
+              <pre class="font-mono leading-5 whitespace-pre-wrap break-all">{{ syntaxBlock }}</pre>
             </template>
           </div>
         </div>
@@ -261,6 +252,7 @@ import {
 import { showNotification } from '@/helper/notification'
 import { DARK_THEME, theme } from '@/store/settings'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import DnsFakeIpFilterConvertDialog from './DnsFakeIpFilterConvertDialog.vue'
 
 const props = defineProps<{
@@ -269,25 +261,6 @@ const props = defineProps<{
 }>()
 
 type Mode = 'blacklist' | 'whitelist' | 'rule'
-
-const SYNTAX_EXAMPLE = [
-  '# 注释 / comment',
-  'DOMAIN,www.example.com,real-ip',
-  'DOMAIN-SUFFIX,example.com,real-ip',
-  'DOMAIN-KEYWORD,stun,real-ip',
-  'DOMAIN-REGEX,^a{2,3}\\.example$,real-ip',
-  'RULE-SET,my-list,real-ip',
-].join('\n')
-
-// 黑名单 / 白名单模式:一行一个域名写法,直接照抄 OpenClash 的名单,不用转换
-const DOMAIN_LIST_EXAMPLE = [
-  '# 一行一个,可直接粘 OpenClash 的 fake-ip-filter 名单',
-  '+.lan',
-  '+.local',
-  'time.*.com',
-  '*.xboxlive.com',
-  'example.com',
-].join('\n')
 
 // 总开关:与指定域名 DNS 一致,档案里没有这个键算关闭
 const enabled = computed(() => props.profile.dns?.fakeIpFilter?.enabled === true)
@@ -326,16 +299,27 @@ const mode = ref<Mode>(savedMode.value)
 watch(savedMode, (m) => {
   mode.value = m
 })
-const syntaxExample = computed(() => (mode.value === 'rule' ? SYNTAX_EXAMPLE : DOMAIN_LIST_EXAMPLE))
 const hintKey = computed(
   () => (mode.value === 'rule' ? 'dnsFakeIpFilterHint' : `dnsFakeIpFilterHint_${mode.value}`),
 )
-// 语法速查里的说明:规则模式一份,黑/白名单共用一份
-const syntaxNoteKey = computed(() =>
-  mode.value === 'rule' ? 'dnsFakeIpFilterSyntaxNote' : 'dnsFakeIpFilterSyntaxNoteList',
-)
 const modeHintKey = computed(() => `dnsFakeIpFilterModeHint_${mode.value}`)
 // 占位符要跟当前模式一致:黑名单/白名单是一行一个域名,规则模式才是三段式。
+const LIST_EXAMPLE = [
+  '+.lan',
+  '+.local',
+  'time.*.com',
+  '*.xboxlive.com',
+  'example.com',
+].join('\n')
+const RULE_EXAMPLE = [
+  'DOMAIN,www.example.com,real-ip',
+  'DOMAIN-SUFFIX,example.com,real-ip',
+  'DOMAIN-KEYWORD,stun,real-ip',
+  'DOMAIN-REGEX,^a{2,3}\\.example$,real-ip',
+  'RULE-SET,my-list,real-ip',
+].join('\n')
+const { t } = useI18n()
+const syntaxBlock = computed(() => `${t(hintKey.value)}\n${mode.value === 'rule' ? RULE_EXAMPLE : LIST_EXAMPLE}`)
 const placeholderKey = computed(
   () => (mode.value === 'rule' ? 'dnsFakeIpFilterPlaceholder' : 'dnsFakeIpFilterPlaceholderList'),
 )
