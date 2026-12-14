@@ -2,15 +2,15 @@ file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	excep
 name-guard.mjs	6	import	chainNodes	一致（Go 路径）	core/internal/config/chain.go；core/internal/routing；core/internal/groups	链式/站点集/节点组归一在 Go 各自包内	代码对照	代码对照	
 name-guard.mjs	7	import	normalizeRouting	一致（Go 路径）	core/internal/config/chain.go；core/internal/routing；core/internal/groups	链式/站点集/节点组归一在 Go 各自包内	代码对照	代码对照	
 name-guard.mjs	8	import	normalizeGroups	一致（Go 路径）	core/internal/config/chain.go；core/internal/routing；core/internal/groups	链式/站点集/节点组归一在 Go 各自包内	代码对照	代码对照	
-name-guard.mjs	12	export	outboundNameOwners	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	13	field	subName	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	15	branch	for (const n of nodes)	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	16	branch	if (!n || !n.tag) continue	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	20	branch	for (const n of chainNodes({ chainProxies }))	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	21	branch	for (const g of normalizeGroups(groups))	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	22	branch	const conf = normalizeRouting(routing)	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	23	branch	for (const p of conf.policies)	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	24	branch	owners.push(conf.fallback)	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
+name-guard.mjs	12	export	outboundNameOwners	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	13	field	subName	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	15	branch	for (const n of nodes)	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	16	branch	if (!n || !n.tag) continue	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	20	branch	for (const n of chainNodes({ chainProxies }))	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	21	branch	for (const g of normalizeGroups(groups))	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	22	branch	const conf = normalizeRouting(routing)	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	23	branch	for (const p of conf.policies)	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
+name-guard.mjs	24	branch	owners.push(conf.fallback)	一致（部署查重，无分类文案）	core/internal/config/build.go FindDuplicateTag；groups/emit	节点/链式/组/站点集/兜底都在同一命名空间参与查重	代码对照	代码对照	
 name-guard.mjs	29	export	findNameConflicts	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
 name-guard.mjs	32	branch	if (!byName.has(o.name)) byName.set(o.name, [])	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
 name-guard.mjs	37	branch	if (list.length < 2) continue	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
