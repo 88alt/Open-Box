@@ -209,10 +209,16 @@
 
 以下在旧日志里标了「需真机」,真机验完后从这里删掉:
 
-- 路由页两列根因修复(`ip_is_private` 内建兜底、mihomo `no-resolve` 与 `AND` 端口规则、`preMatch` 的真实地址判定、`mihomo-dnsmasq` 标记与服务脚本 uci 全量接管)。
-- 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。
-- 站点集翻面 FlipSyncer 的 routingHash 闸与前两项正确性补齐(只覆盖 sing-box)。
-- 全新安装的默认档案补齐成上游那一套(12 个站点集、2 个默认组、FakeIP 默认开)。
+- 部署「怎么判定失败」两条内核各一套(`internal/kernelwatch`:重启前日志标记、FATAL 提取、起 tun / auto_redirect 的重试、晚崩盯防、auto_redirect 降级)。单测已覆盖,真机故障注入未做。
+- 站点集翻面 FlipSyncer 的 routingHash 闸与前两项正确性补齐(只覆盖 sing-box)。单测已覆盖,真机翻面未做。
+
+### 2026-12-14 真机核对
+
+在 `.6` 上按面板接口核对,未改 nft / ip rule / dnsmasq / 网络 / SSH:
+
+- **路由页两列根因:已验证。** sing-box `config.json` 有 `ip_is_private:true` 与 `AND,((NETWORK,udp),(DST-PORT,123))`;面板切到 mihomo 返回 `{ok:true,code:0}`,产物有 38 处 `no-resolve`、`GEOIP,lan,DIRECT,no-resolve`、`AND,((NETWORK,udp),(DST-PORT,123)),DIRECT`;再切回 sing-box 同样 `{ok:true,code:0}`。
+- **全新安装默认档案:已验证。** `/api/openbox/defaults/routing` 返回 12 个站点集、兜底 `direct/其他`;`/api/openbox/groups` 为「所有-自动」「所有-手动」+ 内置直连/拒绝;当前档案 `dns.split=true`、`dns.fakeIpForProxy=true`。
+- **Docker 运行时:无法验收。** `.5` / `.6` / `.7` 与开发机均没有 `docker` 命令。
 
 ## 已知限制
 
@@ -221,7 +227,7 @@
 - mihomo 的日志不含单次 DNS 解析行,所以 `terminal-test` 的 `kernelDns` 在 mihomo 下取不到,是内核能力差异,与上游一致。
 - 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft)。
 - 站点集翻面只覆盖 sing-box、`detectedNodeDns` 只读订阅原文的 `dns` 段:见 `backend/README.md`「已知限制」。
-- Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机没有 Docker，容器运行时未做真机验收。
+- Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机与 `.5` / `.6` / `.7` 都没有 Docker，容器运行时无法验收。
 - 设备上 `PUT /profile` 是**补丁合并**,只带要改的键;带整份档案会写出重复键导致后写覆盖前写。
 - 路由器上没有 `nohup` / `pkill`,后台起进程用 `setsid`;交叉编译前先确认目标架构(amd64 / arm64)。
 - 面板整页白屏的教训:上游 `panel/dist` 入口文件只有 `.gz` 预压缩版,后端 `serveFile` 必须保留 gzip 回退(`internal/server/static.go`,带 `Content-Encoding` 与 `Vary`)。
