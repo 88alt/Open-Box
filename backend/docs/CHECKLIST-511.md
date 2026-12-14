@@ -56,8 +56,8 @@
 - [x] 462-044b `flip.mjs` 剩余 15 条已对照 backend/internal/routedecide/decide.go。
 - [x] 462-045 `flip.test.mjs`：210/210 行，24 条登记，24/24 已对账。证据：`compare/flip.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-045b `flip.test.mjs` 剩余 3 条已对照 routedecide 测试。
-- [x] 462-046 `groups.mjs`：33/33 行，14 条登记，14/14 已对账；main 无按地区自动分组，缺口已登记。证据：`compare/groups.mjs.tsv`；提交 7b01f09e。
-- [x] 462-047 `groups.test.mjs`：48/48 行，11 条登记，11/11 已对账；main 无按地区自动分组测试。证据：`compare/groups.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-046 `groups.mjs`：33/33 行，14 条登记，14/14 已对账；预览已返回按地区分组。证据：`compare/groups.mjs.tsv`；提交 7b01f09e。
+- [x] 462-047 `groups.test.mjs`：48/48 行，11 条登记，11/11 已对账；预览分组测试已补。证据：`compare/groups.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-048 `hot-swap.mjs`：148/148 行，49 条登记，49/49 已对账。证据：`compare/hot-swap.mjs.tsv` + hotswap/hotapply 测试；提交 7b01f09e。
 - [x] 462-049 `icon-index.mjs`：37/37 行，14 条登记，14/14 已对账。证据：`compare/icon-index.mjs.tsv` + icons 测试；提交 7b01f09e。
 - [x] 462-050 `icon-index.test.mjs`：31/31 行，8 条登记，8/8 已对账。证据：`compare/icon-index.test.mjs.tsv` + icons 测试；提交 7b01f09e。
