@@ -12,17 +12,17 @@
 - [x] 462-004 `routing-model.mjs`：871/871 行，297 条登记，297/297 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + `compare/routing-model.mjs.tsv` + Go 向量测试；提交 7b01f09e。
 - [x] 462-005 `dns-upstream.mjs`：83/83 行，39 条登记，39/39 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-006 `dns-rewrite.mjs`：197/197 行，94 条登记，94/94 已对账。证据：`compare/dns-rewrite.mjs.tsv`；`validate.go` + 校验测试；提交 7b01f09e。
-- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，105/105 已对账；名单/放行上限与 25000 分块已补（单字段名单），ruleHasRegex 仍登记。证据：`compare/dns-filter.mjs.tsv`；提交 7b01f09e。
-- [x] 462-007b `dns-filter.mjs` 剩余 17 条：上限与分块已登记为缺口。
+- [x] 462-007 `dns-filter.mjs`：214/214 行，105 条登记，105/105 已对账；名单/放行上限、25000 分块（单/多字段）与 ruleHasRegex 均已补，表内差异 0。证据：`compare/dns-filter.mjs.tsv`；提交 7b01f09e。
+- [x] 462-007b `dns-filter.mjs` 剩余 17 条：上限、分块与 ruleHasRegex 已补齐。
 - [x] 462-008 `node-dns.mjs`：87/87 行，44 条登记，44/44 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-009 `rule-list.mjs`：147/147 行，53 条登记，53/53 已对账。证据：`compare/rule-list.mjs.tsv`；`.5` preview 实测裸域名/`*.` 语义；提交 7b01f09e。
 - [x] 462-010 `rule-owner.mjs`：148/148 行，69 条登记，69/69 已对账。证据：`compare/rule-owner.mjs.tsv`；`.5`/`.6` penetration 4 类目标一致；提交 7b01f09e。
 - [x] 462-011 `ruleset-tags.mjs`：5/5 行，3 条登记，3/3 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-012 `tun-options.mjs`：26/26 行，13 条登记，13/13 已对账。证据：`LINE-LEDGER.tsv` 行哈希 + 登记摘录校验；提交 7b01f09e。
 - [x] 462-013 `anytls.test.mjs`：95/95 行，32 条登记，32/32 已对账。证据：`compare/anytls.test.mjs.tsv` + sub 测试；提交 7b01f09e。
-- [x] 462-014 `chain-proxy.mjs`：165/165 行，83 条登记，83/83 已对账；解析/校验/整理留在 Node 的缺口已登记。证据：`compare/chain-proxy.mjs.tsv`；提交 7b01f09e。
-- [x] 462-014b `chain-proxy.mjs` 剩余 51 条已登记为缺口：链接解析、保存校验、摘要重算仍在 Node/前端。
-- [x] 462-015 `chain-proxy.test.mjs`：123/123 行，75 条登记，75/75 已对账；链接解析/纯文本住宅代理留在 Node 的差异已登记。证据：`compare/chain-proxy.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-014 `chain-proxy.mjs`：165/165 行，83 条登记，83/83 已对账；解析、保存校验、字段整理与摘要重算均有 Go 对应，表内差异 0。证据：`compare/chain-proxy.mjs.tsv`；提交 7b01f09e。
+- [x] 462-014b `chain-proxy.mjs` 剩余 51 条：链接解析/校验/摘要已由 Go 覆盖，差异 0。
+- [x] 462-015 `chain-proxy.test.mjs`：123/123 行，75 条登记，75/75 已对账；链接解析与纯文本住宅代理已由 Go 覆盖，差异 0。证据：`compare/chain-proxy.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-016 `check-config.test.mjs`：663/663 行，333 条登记，333/333 已对账。证据：`compare/check-config.test.mjs.tsv` + core config 黄金测试；提交 7b01f09e。
 - [x] 462-017 `cidr.mjs`：130/130 行，90 条登记，90/90 已对账。证据：`compare/cidr.mjs.tsv` + `core/internal/ipx` 测试；提交 7b01f09e。
 - [x] 462-018 `cidr.test.mjs`：69/69 行，46 条登记，46/46 已对账。证据：`compare/cidr.test.mjs.tsv` + ipx 测试；提交 7b01f09e。
@@ -62,7 +62,7 @@
 - [x] 462-049 `icon-index.mjs`：37/37 行，14 条登记，14/14 已对账。证据：`compare/icon-index.mjs.tsv` + icons 测试；提交 7b01f09e。
 - [x] 462-050 `icon-index.test.mjs`：31/31 行，8 条登记，8/8 已对账。证据：`compare/icon-index.test.mjs.tsv` + icons 测试；提交 7b01f09e。
 - [x] 462-051 `mrs.mjs`：286/286 行，60 条登记，60/60 已对账；main 调 mihomo 转换，语义等价。证据：`compare/mrs.mjs.tsv`；提交 7b01f09e。
-- [x] 462-052 `mrs.test.mjs`：53/53 行，11 条登记，11/11 已对账；解码改由 mihomo 命令完成，错误文案两条差异已登记。证据：`compare/mrs.test.mjs.tsv`；提交 7b01f09e。
+- [x] 462-052 `mrs.test.mjs`：53/53 行，11 条登记，11/11 已对账；解码改由 mihomo 命令完成，截断/classical 文案已对齐，差异 0。证据：`compare/mrs.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-053 `name-guard.mjs`：79/79 行，33 条登记，33/33 已对账；保存/刷新前已检查撞名，部署时再统一查重。证据：`compare/name-guard.mjs.tsv`；提交 7b01f09e。
 - [x] 462-054 `name-guard.test.mjs`：58/58 行，11 条登记，11/11 已对账；main 无统一出站名检查测试。证据：`compare/name-guard.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-055 `node-dns.test.mjs`：44/44 行，6 条登记，6/6 已对账。证据：`compare/node-dns.test.mjs.tsv` + nodedns 测试；提交 7b01f09e。
@@ -87,15 +87,15 @@
 - [x] 462-074 `sharelink.test.mjs`：281/281 行，30 条登记，30/30 已对账。证据：`compare/sharelink.test.mjs.tsv` + sub 分享链接测试；提交 7b01f09e。
 - [x] 462-075 `singbox-in.mjs`：51/51 行，19 条登记，19/19 已对账（补 endpoints wireguard 解析）。证据：`compare/singbox-in.mjs.tsv` + 端点测试；提交 7b01f09e。
 - [x] 462-076 `singbox-in.test.mjs`：36/36 行，18 条登记，18/18 已对账。证据：`compare/singbox-in.test.mjs.tsv` + 端点测试；提交 7b01f09e。
-- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；超时/上限/跳转、UA 重试与状态码文案已补齐；多 UA 状态机细节仍登记。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
-- [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记，24/24 已对账；到期窗口（1 分钟/半天/设定小时）已对齐；严格校验与内存退避仍登记。证据：`compare/subscription-schedule.mjs.tsv`；提交 7b01f09e。
+- [x] 462-077 `subscription-fetch.mjs`：177/177 行，73 条登记，73/73 已对账；超时/上限/跳转、UA 重试、状态码文案与失败优先级均已补齐，差异 0。证据：`compare/subscription-fetch.mjs.tsv`；提交 7b01f09e。
+- [x] 462-078 `subscription-schedule.mjs`：46/46 行，24 条登记，24/24 已对账；到期窗口、计划裁剪、失败当天不重拉已对齐，差异 0。证据：`compare/subscription-schedule.mjs.tsv`；提交 7b01f09e。
 - [x] 462-079 `subscription-share-names.mjs`：154/154 行，108 条登记，108/108 已对账；分享按已改名节点重建，组/规则引用仍不保留。证据：`compare/subscription-share-names.mjs.tsv`；提交 7b01f09e。
 - [x] 462-080 `subscription-share-names.test.mjs`：82/82 行，50 条登记，50/50 已对账；节点名等价，组/规则引用测试不适用。证据：`compare/subscription-share-names.test.mjs.tsv`；提交 7b01f09e。
-- [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记，22/22 已对账；1 条 total=0 差异已登记。证据：`compare/subscription-userinfo.mjs.tsv`；提交 7b01f09e。
+- [x] 462-081 `subscription-userinfo.mjs`：33/33 行，22 条登记，22/22 已对账；total=0 已按未给处理，差异 0。证据：`compare/subscription-userinfo.mjs.tsv`；提交 7b01f09e。
 - [x] 462-082 `subscription-userinfo.test.mjs`：20/20 行，16 条登记，16/16 已对账。证据：`compare/subscription-userinfo.test.mjs.tsv` + ParseUserinfo 测试；提交 7b01f09e。
 - [x] 462-083 `subscription.mjs`：67/67 行，43 条登记，43/43 已对账。证据：`compare/subscription.mjs.tsv` + sub 解析测试；提交 7b01f09e。
 - [x] 462-084 `subscription.test.mjs`：104/104 行，55 条登记，55/55 已对账；REALITY 公钥校验与空结果文案已补。证据：`compare/subscription.test.mjs.tsv`；提交 7b01f09e。
-- [x] 462-085 `test-url.mjs`：48/48 行，28 条登记，28/28 已对账；5 条状态码规范化差异已登记。证据：`compare/test-url.mjs.tsv`；提交 7b01f09e。
+- [x] 462-085 `test-url.mjs`：48/48 行，28 条登记，28/28 已对账；状态码规范化（200-200、逗号、空格）已对齐，差异 0。证据：`compare/test-url.mjs.tsv`；提交 7b01f09e。
 - [x] 462-086 `test-url.test.mjs`：61/61 行，42 条登记，42/42 已对账。证据：`compare/test-url.test.mjs.tsv` + profile/latency 测试；提交 7b01f09e。
 - [x] 462-087 `user-groups.mjs`：471/471 行，206 条登记，206/206 已对账。证据：`compare/user-groups.mjs.tsv` + groups 测试；提交 7b01f09e。
 - [x] 462-088 `user-groups.test.mjs`：470/470 行，198 条登记，198/198 已对账。证据：`compare/user-groups.test.mjs.tsv` + groups 测试；提交 7b01f09e。
