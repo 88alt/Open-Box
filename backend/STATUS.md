@@ -226,6 +226,9 @@
 - mihomo 的日志不含单次 DNS 解析行,所以 `terminal-test` 的 `kernelDns` 在 mihomo 下取不到,是内核能力差异,与上游一致。
 - 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft)。
 - 站点集翻面只覆盖 sing-box、`detectedNodeDns` 只读订阅原文的 `dns` 段:见 `backend/README.md`「已知限制」。
+- 出站撞名：订阅保存/刷新、节点组保存会提前拦；单独保存站点集或链式代理时，与节点重名仍只在部署生成配置时报错，没有保存前的分类提示。
+- 订阅分享：main 从已改名节点重建最小 Clash/sing-box 配置，不保留原订阅里的组、dialer-proxy、规则引用；462 的 share-names 是重写原内容。
+- kernelwatch：启动即 FATAL 与回滚已在 `.6` 真机注入；6s / 45s 晚崩分支仍只有单测覆盖。
 - Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机与 `.5` / `.6` / `.7` 都没有 Docker，容器运行时无法验收。
 - 设备上 `PUT /profile` 是**补丁合并**,只带要改的键;带整份档案会写出重复键导致后写覆盖前写。
 - 路由器上没有 `nohup` / `pkill`,后台起进程用 `setsid`;交叉编译前先确认目标架构(amd64 / arm64)。
