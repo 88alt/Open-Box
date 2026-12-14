@@ -419,16 +419,16 @@ func TestChainSummaries(t *testing.T) {
 	ctx := context.Background()
 	// 先放一份带摘要的旧档案(摘要将来由订阅解析写入,这里直接落盘模拟)
 	seed := map[string]any{"chainProxies": []any{
-		map[string]any{"id": "c1", "link": "ss://a", "name": "A", "node": map[string]any{"type": "shadowsocks", "server": "1.2.3.4", "port": 8388.0}},
-		map[string]any{"id": "c2", "link": "ss://b", "name": "B", "node": map[string]any{"type": "shadowsocks", "server": "5.6.7.8", "port": 1.0}},
+		map[string]any{"id": "c1", "link": "ss://YWVzLTEyOC1nY206cA==@1.1.1.1:443#A", "name": "A", "node": map[string]any{"type": "shadowsocks", "server": "1.2.3.4", "port": 8388.0}},
+		map[string]any{"id": "c2", "link": "ss://YWVzLTEyOC1nY206cA==@2.2.2.2:443#B", "name": "B", "node": map[string]any{"type": "shadowsocks", "server": "5.6.7.8", "port": 1.0}},
 	}}
 	if err := st.Save(storeName, seed); err != nil {
 		t.Fatal(err)
 	}
 	got, err := svc.Patch(ctx, j(t, `{"chainProxies":[
-		{"id":"c1","link":"ss://a","name":"A改名","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
-		{"id":"c2","link":"ss://changed","name":"B","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
-		{"id":"c3","link":"ss://new","name":"C","upstream":"u","node":{"type":"伪造","server":"x","port":1}}]}`))
+		{"id":"c1","link":"ss://YWVzLTEyOC1nY206cA==@1.1.1.1:443#A","name":"A改名","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
+		{"id":"c2","link":"ss://YWVzLTEyOC1nY206cA==@3.3.3.3:443#C","name":"B","upstream":"u","node":{"type":"伪造","server":"x","port":1}},
+		{"id":"c3","link":"ss://YWVzLTEyOC1nY206cA==@4.4.4.4:443#N","name":"C","upstream":"u","node":{"type":"伪造","server":"x","port":1}}]}`))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -437,11 +437,11 @@ func TestChainSummaries(t *testing.T) {
 	if n1["server"] != "1.2.3.4" {
 		t.Errorf("link 没变应沿用旧摘要,得到 %v", n1)
 	}
-	if _, has := list[1].(map[string]any)["node"]; has {
-		t.Error("link 变了,旧摘要应丢弃")
+	if n2, _ := list[1].(map[string]any)["node"].(map[string]any); n2["server"] != "3.3.3.3" {
+		t.Errorf("link 变了应按新 link 重算: %v", list[1])
 	}
-	if _, has := list[2].(map[string]any)["node"]; has {
-		t.Error("新条目不能带客户端传来的摘要")
+	if n3, _ := list[2].(map[string]any)["node"].(map[string]any); n3["server"] != "4.4.4.4" {
+		t.Errorf("新条目应按 link 重算: %v", list[2])
 	}
 }
 

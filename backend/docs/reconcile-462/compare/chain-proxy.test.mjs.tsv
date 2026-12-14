@@ -23,7 +23,7 @@ chain-proxy.test.mjs	27	branch	名称为空	一致（本轮补齐）	backend/int
 chain-proxy.test.mjs	28	branch	名称重复	一致（本轮补齐）	backend/internal/profile/chain_validate.go	id/名称/上游/自指/重名/链接长度在保存时校验	测试通过	行为测试	
 chain-proxy.test.mjs	29	branch	缺上游	一致（本轮补齐）	backend/internal/profile/chain_validate.go	id/名称/上游/自指/重名/链接长度在保存时校验	测试通过	行为测试	
 chain-proxy.test.mjs	30	branch	上游是自己	一致（本轮补齐）	backend/internal/profile/chain_validate.go	id/名称/上游/自指/重名/链接长度在保存时校验	测试通过	行为测试	
-chain-proxy.test.mjs	31	branch	link 无效	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
+chain-proxy.test.mjs	31	branch	link 无效	一致（本轮补齐）	backend/internal/profile/chain_validate.go	保存时解析链接，必须正好一个节点，坏链接拒绝	测试通过	行为测试	
 chain-proxy.test.mjs	34	test	normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node)	一致（本轮补齐）	backend/internal/profile/service.go keepChainSummaries	保存时去空白、补 enabled=true、按 link 重算摘要	测试通过	行为测试	
 chain-proxy.test.mjs	35	command	normalizeChainProxies	一致（本轮补齐）	backend/internal/profile/service.go keepChainSummaries	保存时去空白、补 enabled=true、按 link 重算摘要	测试通过	行为测试	
 chain-proxy.test.mjs	36	branch	assert.deepEqual	一致（本轮补齐）	backend/internal/profile/service.go keepChainSummaries	保存时去空白、补 enabled=true、按 link 重算摘要	测试通过	行为测试	

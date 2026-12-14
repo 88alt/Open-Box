@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 )
 
 var chainIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,40}$`)
@@ -61,6 +63,13 @@ func checkChainProxies(p map[string]any) error {
 		link, _ := m["link"].(string)
 		if strings.TrimSpace(link) == "" || len(link) > 16384 {
 			return fmt.Errorf("链式代理「%s」的节点内容为空或太长", name)
+		}
+		parsed := strings.TrimSpace(link)
+		if converted := sub.ResidentialToShareLink(parsed); converted != "" {
+			parsed = converted
+		}
+		if res, err := sub.Parse([]byte(parsed)); err != nil || len(res.Nodes) != 1 {
+			return fmt.Errorf("链式代理「%s」的节点内容解析失败", name)
 		}
 		if en, has := m["enabled"]; has {
 			if _, ok := en.(bool); !ok {
