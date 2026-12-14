@@ -397,6 +397,14 @@ func keepChainSummaries(cur map[string]any, list []any) []any {
 		}
 		c := Clone(m).(map[string]any)
 		delete(c, "node")
+		for _, k := range []string{"id", "name", "link", "upstream"} {
+			if v, ok := c[k].(string); ok {
+				c[k] = strings.TrimSpace(v)
+			}
+		}
+		if _, has := c["enabled"]; !has {
+			c["enabled"] = true
+		}
 		id, _ := c["id"].(string)
 		if prev, found := old[id]; found && id != "" {
 			if prev["link"] == c["link"] && prev["node"] != nil {
