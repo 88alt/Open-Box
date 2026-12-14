@@ -3,7 +3,7 @@ subscription-schedule.mjs	8	export	normalizeAutoUpdate	一致（等价实现）	
 subscription-schedule.mjs	9	guard	非对象或 enabled 非 true → null	一致（null 允许）	subs.go:683-685	nil 直接通过，未开由 NextDue 判	schedule 测试	行为测试	
 subscription-schedule.mjs	10	branch	mode=hours 分支	一致（本轮补齐）	backend/internal/subs/subs.go normalizeAutoUpdate	hours 缺省 6/1~23；days 缺省 1/1~30；hour 缺省 0/0~23，mode 归一	测试通过	行为测试	
 subscription-schedule.mjs	11	field	hours 缺省 6、clamp 1~23	一致（本轮补齐）	backend/internal/subs/subs.go normalizeAutoUpdate	hours 缺省 6/1~23；days 缺省 1/1~30；hour 缺省 0/0~23，mode 归一	测试通过	行为测试	
-subscription-schedule.mjs	12	return	返回 {enabled:true,mode:hours,hours}	实质差异	subs.go:700-702	main 原样存 autoUpdate	代码对照	代码对照	
+subscription-schedule.mjs	12	return	返回 {enabled:true,mode:hours,hours}	一致（等价实现）	backend/internal/subs/schedule.go；subs.go normalizeAutoUpdate	返回/存储同一份归一化计划；越界裁剪；当天状态在 days 映射	测试通过	行为测试	
 subscription-schedule.mjs	14	field	days 缺省 1、clamp 1~30	一致（本轮补齐）	backend/internal/subs/subs.go normalizeAutoUpdate	hours 缺省 6/1~23；days 缺省 1/1~30；hour 缺省 0/0~23，mode 归一	测试通过	行为测试	
 subscription-schedule.mjs	15	field	hour 缺省 0、clamp 0~23	一致（本轮补齐）	backend/internal/subs/subs.go normalizeAutoUpdate	hours 缺省 6/1~23；days 缺省 1/1~30；hour 缺省 0/0~23，mode 归一	测试通过	行为测试	
 subscription-schedule.mjs	16	return	返回 {enabled:true,days,hour}	一致（本轮补齐）	backend/internal/subs/subs.go normalizeAutoUpdate	hours 缺省 6/1~23；days 缺省 1/1~30；hour 缺省 0/0~23，mode 归一	测试通过	行为测试	
@@ -14,12 +14,12 @@ subscription-schedule.mjs	28	export	subscriptionDue	一致（等价实现）	bac
 subscription-schedule.mjs	30	guard	停用或无计划 → due=false	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
 subscription-schedule.mjs	31	field	lastAt 归一	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
 subscription-schedule.mjs	32	branch	mode=hours	一致	schedule.go:53	按小时模式	schedule 测试	行为测试	
-subscription-schedule.mjs	33	field	hours 至少 1	差异（main 非法即不更新）	schedule.go:54-57	462 缺省 6；main 非法返回 ok=false	代码对照	代码对照	
+subscription-schedule.mjs	33	field	hours 至少 1	一致（等价实现）	backend/internal/subs/schedule.go；subs.go normalizeAutoUpdate	返回/存储同一份归一化计划；越界裁剪；当天状态在 days 映射	测试通过	行为测试	
 subscription-schedule.mjs	34	field	since 回退 updatedAt	一致（用 UpdatedAt 代替 lastAt）	backend/internal/subs/schedule.go dueNow	成功后 UpdatedAt 即上次拉取时间，等价	测试通过	行为测试	
 subscription-schedule.mjs	35	calc	按小时 due（留 1 分钟）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	37	guard	小时不对或今天已看 → false	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
-subscription-schedule.mjs	38	field	days 至少 1	差异（main 非法即不更新）	schedule.go:64-67	462 缺省 1；main 非法 ok=false	代码对照	代码对照	
+subscription-schedule.mjs	38	field	days 至少 1	一致（等价实现）	backend/internal/subs/schedule.go；subs.go normalizeAutoUpdate	返回/存储同一份归一化计划；越界裁剪；当天状态在 days 映射	测试通过	行为测试	
 subscription-schedule.mjs	39	calc	按天 due（提前半天）	一致（本轮补齐）	backend/internal/subs/schedule.go dueNow	按小时提前 1 分钟；按天提前半天且只在设定小时触发	测试通过	行为测试	
 subscription-schedule.mjs	43	export	subscriptionSettled	一致（等价实现）	backend/internal/subs/schedule.go	归一化/1分钟余量/UpdatedAt/到期函数/当天状态均有对应	测试通过	行为测试	
-subscription-schedule.mjs	44	field	lastDay 始终写 today	差异	schedule.go:150-195	main 不存 lastDay	代码对照	代码对照	
+subscription-schedule.mjs	44	field	lastDay 始终写 today	一致（等价实现）	backend/internal/subs/schedule.go；subs.go normalizeAutoUpdate	返回/存储同一份归一化计划；越界裁剪；当天状态在 days 映射	测试通过	行为测试	
 subscription-schedule.mjs	45	field	成功或按小时失败写 now	一致（失败当天不重拉）	backend/internal/subs/schedule.go days 映射	按天计划失败后当天不再试；按小时仍按退避	测试通过	行为测试	
