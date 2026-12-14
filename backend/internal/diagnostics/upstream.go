@@ -78,7 +78,7 @@ func (s *Service) settingsUpstream(ctx context.Context) any {
 		"bypassPorts": p["bypassPorts"], "bypassPortsWhitelist": p["bypassPortsWhitelist"], "bypassPortsMode": p["bypassPortsMode"],
 		"routing": p["routing"], "clientRoutes": p["clientRoutes"],
 		"testUrl": p["testUrl"], "testExpectedStatus": p["testExpectedStatus"],
-		"nodeScoreWeights": p["nodeScoreWeights"], "bandwidth": p["bandwidth"], "businessPreference": p["businessPreference"],
+		"nodeScoreWeights": p["nodeScoreWeights"], "bandwidth": p["bandwidth"],
 		"groups": []any{}, "chainProxies": []any{},
 	})
 }

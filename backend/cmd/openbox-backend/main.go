@@ -2462,8 +2462,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 				"bypassPorts": p["bypassPorts"], "bypassPortsWhitelist": p["bypassPortsWhitelist"], "bypassPortsMode": p["bypassPortsMode"],
 				"routing": p["routing"], "clientRoutes": routes, "testUrl": p["testUrl"],
 				"testExpectedStatus": p["testExpectedStatus"], "nodeScoreWeights": p["nodeScoreWeights"],
-				"bandwidth": p["bandwidth"], "businessPreference": p["businessPreference"],
-				"groups": groups, "chainProxies": chains,
+				"bandwidth": p["bandwidth"],
+				"groups":    groups, "chainProxies": chains,
 			}
 		},
 		Subscriptions: func() []any {
