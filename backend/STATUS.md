@@ -38,7 +38,7 @@
   双内核(sing-box / Mihomo)装配、预检、切换与回滚已完成;`update` 的下载 → 校验 → 解包 → 提交 → 重启已在隔离安装根上真跑通。
 - 与上游:`catch-up-upstream` 当前是 v0.1.511,main 已按 511 对齐,**非例外差集为 0**(2026-12-11 复核):
   缺 64 键 = 例外 C 49 + D 14 + G 1;多 97 键全属例外 E;值差异 2 属例外 B 白名单;引用差 69 全在例外 A/B/C/D/G 内。
-  三语各 2548 键,`verify-i18n.py --upstream` 退出码 0。口径见 `docs/ALIGNMENT.md` 第 2 节。
+  三语各 2546 键,`verify-i18n.py --upstream` 退出码 0。口径见 `docs/ALIGNMENT.md` 第 2 节。
 - 面板 / 后端接口:面板调用的接口后端全部有路由(102 条 `/api/openbox/...` 调用逐条核对,未注册 0),`docs/ENDPOINTS.md` 无「缺口」条目。
 - 解锁判定:12 项里 10 项与 511 在 TW/JP/HK/KR/SG/MY 逐项一致(含 region);`gemini` 与 `max` 两项是 511 自身不稳
   (前者全域 failed、后者同地区换节点就翻转),main 按真实响应判定,不照抄其错误结果。详见下方待办 1 的解锁段。
@@ -171,7 +171,7 @@
      `gemini`(511 在 US/JP/HK/TW/KR/SG **全部** failed,MY 甚至报 `no/CN`,我们按实际页面判 yes);
      `max`(511 同一地区不同节点会翻转:SG01/SG02 banned、SG03 yes;TW 一会 yes 一会 failed)。
      其余 10 项在 HK/TW/JP/KR/SG/MY 上逐项一致(含 region),HK 已从 8/12 提到 11/12。
-   没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2548 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用)。
+   没有待补键:`verify-i18n.py --upstream` 退出码 0,三语各 2546 键(2026-12-10 按 B 类把 `chainProxyEmptyHintSuffix` 保留回来,只删引用;2026-12-14 删除不再使用的 main 自有键 `dnsFakeIpFilterModeNeedConvert` / `dnsFakeIpFilterModeNeedBack`)。
    原剩的 **`customDnsAdd`(添加自定义 DNS / 备用 DNS)归入例外 G:整体不做**(2026-12-10 维护者定)。三语不补、
    面板不做「添加 DNS」按钮、不支持同一处再加备用 DNS(上游存为 `fallbacks`,上限 4 条)、DNS 后端保持单条;
    闸门按前缀表把它从「缺失」里剔除,`panel/scripts/i18n-pending.txt` 为空。上游以后新增同类的备用 DNS 键也不补。

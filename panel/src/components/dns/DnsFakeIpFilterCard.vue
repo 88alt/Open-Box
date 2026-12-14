@@ -50,7 +50,7 @@
               <option value="rule">{{ $t('dnsFakeIpFilterModeRule') }}</option>
             </select>
           </div>
-          <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(modeHintKey) }}</p>
+          <p class="text-base-content/50 min-h-8 text-xs leading-relaxed">{{ $t(modeHintKey) }}</p>
         </div>
         <!-- 全选 / 反选 / 清空选择:按「行」选(点行号也能单行切换),三种模式通用。
              按钮样式、间距与节点端口弹窗(BulkPick)一致:btn btn-ghost btn-xs + app-inline-gap。 -->
@@ -109,114 +109,109 @@
           class="text-warning text-xs"
         >{{ $t('dnsFakeIpFilterNeedFakeIp') }}</p>
 
-        <div class="border-base-300/60 bg-base-200/40 flex h-48 overflow-hidden rounded-lg border">
-          <div
-            class="text-base-content/40 border-base-300/60 relative w-10 shrink-0 select-none overflow-hidden border-r"
-          >
-            <!-- 行号也高亮:光标行号对不上文本,看不出来哪一行错。点行号切换该行的选中状态。 -->
+        <div class="flex items-stretch gap-2">
+          <div class="border-base-300/60 bg-base-200/40 flex h-48 w-2/3 min-w-0 overflow-hidden rounded-lg border">
             <div
-              class="absolute inset-x-0 top-0 px-2 py-2 text-right font-mono text-xs leading-5"
-              :style="{ transform: `translateY(${-scrollTop}px)` }"
+              class="text-base-content/40 border-base-300/60 relative w-10 shrink-0 select-none overflow-hidden border-r"
             >
+              <!-- 行号也高亮:光标行号对不上文本,看不出来哪一行错。点行号切换该行的选中状态。 -->
               <div
-                v-for="n in lineCountTotal"
-                :key="n"
-                class="cursor-pointer"
-                :class="[(badLineSet.has(n) || selectedLines.has(n)) && 'rounded-sm', wideSet.has(n) && 'text-info font-medium', selectedLines.has(n) && 'text-base-content']"
-                :style="lineBgStyle(n)"
-                @click="toggleLine(n)"
-              >{{ n }}</div>
-            </div>
-          </div>
-          <div class="relative h-full min-w-0 flex-1">
-            <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
-                 行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
-            <!-- 外层只负责裁剪(固定不动),内层随滚动平移。
-                 不能把裁剪和平移放在同一个元素上:裁剪框会跟着上移,滚过第一屏后下面的行就整行没有底色。 -->
-            <div
-              v-if="badLines.length || selectedLines.size"
-              class="pointer-events-none absolute inset-0 overflow-hidden"
-              aria-hidden="true"
-            >
-              <div
-                class="px-2 py-2 font-mono text-xs leading-5"
+                class="absolute inset-x-0 top-0 px-2 py-2 text-right font-mono text-xs leading-5"
                 :style="{ transform: `translateY(${-scrollTop}px)` }"
               >
                 <div
                   v-for="n in lineCountTotal"
                   :key="n"
+                  class="cursor-pointer"
+                  :class="[(badLineSet.has(n) || selectedLines.has(n)) && 'rounded-sm', wideSet.has(n) && 'text-info font-medium', selectedLines.has(n) && 'text-base-content']"
                   :style="lineBgStyle(n)"
-                >&nbsp;</div>
+                  @click="toggleLine(n)"
+                >{{ n }}</div>
               </div>
             </div>
-            <textarea
-              v-model="draft"
-              class="relative h-full w-full min-w-0 resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
-              wrap="off"
-              spellcheck="false"
-              autocomplete="off"
-              :aria-label="$t('dnsFakeIpFilterTitle')"
-              :placeholder="$t(placeholderKey)"
-              @input="errors = []"
-              @scroll="onScroll"
-            />
+            <div class="relative h-full min-w-0 flex-1">
+              <!-- 错误行高亮层:绝对定位、不接受鼠标,只画底色。
+                   行高必须与 textarea 完全一致(text-xs + leading-5 = 20px),否则底色会错位。 -->
+              <!-- 外层只负责裁剪(固定不动),内层随滚动平移。
+                   不能把裁剪和平移放在同一个元素上:裁剪框会跟着上移,滚过第一屏后下面的行就整行没有底色。 -->
+              <div
+                v-if="badLines.length || selectedLines.size"
+                class="pointer-events-none absolute inset-0 overflow-hidden"
+                aria-hidden="true"
+              >
+                <div
+                  class="px-2 py-2 font-mono text-xs leading-5"
+                  :style="{ transform: `translateY(${-scrollTop}px)` }"
+                >
+                  <div
+                    v-for="n in lineCountTotal"
+                    :key="n"
+                    :style="lineBgStyle(n)"
+                  >&nbsp;</div>
+                </div>
+              </div>
+              <textarea
+                v-model="draft"
+                class="relative h-full w-full min-w-0 resize-none bg-transparent px-2 py-2 font-mono text-xs leading-5 whitespace-pre outline-none"
+                wrap="off"
+                spellcheck="false"
+                autocomplete="off"
+                :aria-label="$t('dnsFakeIpFilterTitle')"
+                :placeholder="$t(placeholderKey)"
+                @input="errors = []"
+                @scroll="onScroll"
+              />
+            </div>
           </div>
-        </div>
 
-        <!-- 逐行实时校验:输入时就标出哪一行错、错在哪,不用点保存才报。
-             后端返回的报错(errors)一并显示在后面。 -->
-        <ul
-          v-if="lineErrors.length || errors.length"
-          class="text-error flex flex-col gap-0.5 text-xs"
-          role="alert"
-        >
-          <li
-            v-for="e in lineErrors"
-            :key="`l-${e.line}`"
-            class="break-all"
+          <!-- 右侧固定 1/3:平时是当前模式的语法速查;有校验错误时整块换成错误列表。
+               固定高度 + overflow-y-auto,错误再多也只是内部滚动,不把卡片撑高。 -->
+          <div
+            class="border-base-300/60 bg-base-200/40 h-48 w-1/3 min-w-0 overflow-y-auto rounded-lg border p-2 text-xs"
+            :aria-live="lineErrors.length || errors.length ? 'polite' : undefined"
           >
-            第 {{ e.line }} 行：{{ e.message }}
-          </li>
-          <li
-            v-for="(line, i) in errors"
-            :key="`s-${i}`"
-            class="break-all"
-          >{{ line }}</li>
-        </ul>
-
-        <p class="text-base-content/50 text-xs leading-relaxed">{{ $t(hintKey) }}</p>
-        <!-- 宽规则图例:只在规则模式且确实有这类行时出现 -->
-        <p
-          v-if="wideSet.size"
-          class="text-info text-xs leading-relaxed"
-        >
-          {{ $t('dnsFakeIpFilterWideLegend') }}
-        </p>
-
-        <div
-          v-if="showSyntax"
-          class="bg-base-200 flex flex-col gap-1 rounded-lg p-2 text-xs"
-        >
-          <pre class="font-mono leading-5">{{ syntaxExample }}</pre>
-          <!-- 说明跟模式走:规则模式讲「类型,值,动作」,名单模式讲域名写法 -->
-          <p class="text-base-content/60 leading-relaxed">{{ $t(syntaxNoteKey) }}</p>
+            <template v-if="lineErrors.length || errors.length">
+              <ul
+                class="text-error flex flex-col gap-1"
+                role="alert"
+              >
+                <li
+                  v-for="e in lineErrors"
+                  :key="`l-${e.line}`"
+                  class="break-all"
+                >
+                  第 {{ e.line }} 行：{{ e.message }}
+                </li>
+                <li
+                  v-for="(line, i) in errors"
+                  :key="`s-${i}`"
+                  class="break-all"
+                >{{ line }}</li>
+              </ul>
+            </template>
+            <template v-else>
+              <pre class="font-mono leading-5 whitespace-pre-wrap break-all">{{ syntaxExample }}</pre>
+              <!-- 说明跟模式走:规则模式讲「类型,值,动作」,名单模式讲域名写法 -->
+              <p class="text-base-content/60 mt-1 leading-relaxed">{{ $t(syntaxNoteKey) }}</p>
+              <p class="text-base-content/50 mt-2 leading-relaxed">{{ $t(hintKey) }}</p>
+              <p
+                v-if="wideSet.size"
+                class="text-info mt-2 leading-relaxed"
+              >
+                {{ $t('dnsFakeIpFilterWideLegend') }}
+              </p>
+            </template>
+          </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-1">
+            <!-- 转换只对规则模式有效:集合模式的输入原样交给内核,没有可转的东西。
+                 按钮固定在卡片底部,非规则模式置灰不可点。 -->
             <button
               type="button"
-              class="badge badge-sm cursor-pointer transition hover:brightness-95"
-              :aria-expanded="showSyntax"
-              @click="showSyntax = !showSyntax"
-            >
-              {{ $t('dnsFakeIpFilterSyntax') }}
-            </button>
-            <!-- 转换只对规则模式有效:集合模式的输入原样交给内核,没有可转的东西 -->
-            <button
-              v-if="mode === 'rule'"
-              type="button"
-              class="badge badge-sm cursor-pointer transition hover:brightness-95"
+              class="btn btn-ghost btn-xs"
+              :disabled="mode !== 'rule'"
               @click="showConvert = true"
             >
               {{ $t('dnsFakeIpFilterConvertButton') }}
@@ -363,11 +358,12 @@ const draft = computed({
 })
 const errors = ref<string[]>([])
 const saving = ref(false)
-const showSyntax = ref(false)
 const showConvert = ref(false)
 const scrollTop = ref(0)
 
-const dirty = computed(() => linesToEntries(draft.value).join(NL) !== saved.value.join(NL))
+const dirty = computed(() =>
+  mode.value !== savedMode.value || linesToEntries(draft.value).join(NL) !== saved.value.join(NL),
+)
 // 每个模式第一次显示时用档案填一次;之后只有该模式没改动时才跟随档案,
 // 避免覆盖用户正在写的内容。
 // (旧写法用 `if (!dirty) 回填`,首次 draft 为空、saved 有数据时 dirty 已是 true,
@@ -466,14 +462,10 @@ const badge = computed<{ key: string; cls: string }>(() => {
   return { key: 'dnsFakeIpFilterBadgeEnabled', cls: 'badge-success' }
 })
 
-// quiet=true:不弹「已保存」提示。
-// 只改模式、而名单没变的情况不该当成「内容已保存」来报，
-// 更不该在一个字都没填的时候报。
 const persist = async (
   nextEnabled: boolean,
   entries: string[],
   nextMode = mode.value,
-  quiet = false,
   removed = 0,
 ) => {
   saving.value = true
@@ -493,21 +485,19 @@ const persist = async (
         },
       },
     })
-    if (!quiet) {
-      const st = serviceStatus.value
-      const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
-      // 保存时去掉了重复行:并进同一条提示里说,不再另弹一条(一次保存两条通知很吵)。
-      // 键名写成完整字符串、不拼接,全文搜索才找得到
-      const content =
-        removed > 0
-          ? restartNeeded ? 'dnsFakeIpFilterSavedDedupedRestart' : 'dnsFakeIpFilterSavedDeduped'
-          : restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved'
-      showNotification({
-        content,
-        params: { count: String(removed) },
-        type: restartNeeded ? 'alert-warning' : 'alert-success',
-      })
-    }
+    const st = serviceStatus.value
+    const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
+    // 保存时去掉了重复行:并进同一条提示里说,不再另弹一条(一次保存两条通知很吵)。
+    // 键名写成完整字符串、不拼接,全文搜索才找得到
+    const content =
+      removed > 0
+        ? restartNeeded ? 'dnsFakeIpFilterSavedDedupedRestart' : 'dnsFakeIpFilterSavedDeduped'
+        : restartNeeded ? 'dnsFakeIpFilterSavedRestart' : 'dnsFakeIpFilterSaved'
+    showNotification({
+      content,
+      params: { count: String(removed) },
+      type: restartNeeded ? 'alert-warning' : 'alert-success',
+    })
     return true
   } catch (err) {
     errors.value = extractLineErrors(err instanceof Error ? err.message : String(err))
@@ -530,33 +520,18 @@ const save = async () => {
   // 保留第一次出现的位置,删掉后面的重复行,顺序不变。
   const { lines: deduped, removed } = dedupeLines(draft.value)
   const entries = linesToEntries(deduped.join(NL))
-  if (await persist(enabled.value, entries, mode.value, false, removed)) {
+  if (await persist(enabled.value, entries, mode.value, removed)) {
     draft.value = entries.join(NL)
   }
 }
 
-// 切换模式要立刻落盘:模式与条目语法强相关,只改下拉框不保存会留下
-// 「选了黑名单、存的却是规则条目」的错配,下次渲染直接报错。
-// 用事件里的值、不用 v-model:这样「本地先切 → 落盘 → 失败回滚」是一条清晰的路径。
-const onModePick = async (raw: string) => {
+// 切换模式只改本地显示,不落盘;模式和当前模式的名单一起等「保存」提交。
+// 这样只切换下拉框不会触发「待重启」提示。
+const onModePick = (raw: string) => {
   const next: Mode = raw === 'whitelist' || raw === 'rule' ? raw : 'blacklist'
-  if (saving.value || next === savedMode.value) {
-    mode.value = savedMode.value
-    return
-  }
-  const prev = mode.value
-  // 切模式只改 mode,不动任何名单:各模式的名单各自独立存在档案里。
-  // 这里显式传 byMode(档案值),不能用 saved(它跟随 mode,切换后指向新模式)。
+  // 只切本地模式,不落盘、不弹「待重启」。模式与当前模式的名单一起,
+  // 等用户点「保存」时再提交;没点保存就切换,等于什么都没改。
   mode.value = next
-  if (!(await persist(enabled.value, byMode.value[next], next, true))) {
-    // 落盘失败→回滚下拉框,并把原因说清楚。
-    mode.value = prev
-    if (next === 'rule') {
-      showNotification({ content: 'dnsFakeIpFilterModeNeedConvert', type: 'alert-warning' })
-    } else if (prev === 'rule') {
-      showNotification({ content: 'dnsFakeIpFilterModeNeedBack', type: 'alert-warning' })
-    }
-  }
 }
 
 // 转换弹窗追加的行:接在文本框末尾,然后整体去重。

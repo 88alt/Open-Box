@@ -1757,8 +1757,6 @@ const zh: LANG_MESSAGE = {
   dnsDomainUpstreamTitle: '指定域名 DNS',
   dnsDomainUpstreamDescription: '为特定域名或通配子域指定直连上游 DNS，匹配后不再进入 FakeIP 或全局代理 DNS。',
   dnsDomainUpstreamEmpty: '没有指定域名 DNS 规则。',
-  dnsFakeIpFilterModeNeedConvert: '这些条目是名单写法，规则模式要求「类型,值,动作」。已留在原模式；要换到规则模式，请先用「从 blacklist 转换」。',
-  dnsFakeIpFilterModeNeedBack: '这些条目是规则写法，名单模式只能一行一个域名。已留在规则模式；要换过去，请先把条目改成域名写法。',
   dnsFakeIpFilterMode: 'Fake-IP-Filter-Mode',
   dnsFakeIpFilterModeBlacklist: '黑名单模式',
   dnsFakeIpFilterModeWhitelist: '白名单模式',
