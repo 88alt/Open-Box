@@ -1,11 +1,11 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
-chain-proxy.mjs	12	import	parseSubscription	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	13	import	parseHttpProxyLink	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	14	import	emitUserGroups,builtinTags	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	16	export	CHAIN_SUBSCRIPTION_ID	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	17	export	CHAIN_SOURCE_LABEL	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	18	constant	ID_RE	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
-chain-proxy.mjs	19	function	isPlainObject	差异（解析/校验/整理留在 Node/前端）	core/internal/config/chain.go:9	462 engine 解析链接、校验形状、重算摘要；main 只收已解析候选	代码对照	代码对照	
+chain-proxy.mjs	12	import	parseSubscription	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	13	import	parseHttpProxyLink	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	14	import	emitUserGroups,builtinTags	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	16	export	CHAIN_SUBSCRIPTION_ID	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	17	export	CHAIN_SOURCE_LABEL	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	18	constant	ID_RE	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
+chain-proxy.mjs	19	function	isPlainObject	一致（Go 路径/常量）	backend/internal/sub Parse；profile/chain_validate.go；core/internal/groups	解析/ID 正则/节点组生成均有对应	代码对照	代码对照	
 chain-proxy.mjs	25	constant	HOST_RE	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
 chain-proxy.mjs	26	constant	PORT_RE	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	
 chain-proxy.mjs	27	export	residentialToShareLink	一致（本轮补齐）	backend/internal/sub/chainlink.go；kernelgen chainNodes	host:port[:user:pass] 与 user:pass@host:port 转 http://，含端口/空白校验	测试通过	行为测试	

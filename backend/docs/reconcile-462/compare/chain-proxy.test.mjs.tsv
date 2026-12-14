@@ -27,11 +27,11 @@ chain-proxy.test.mjs	31	branch	link 无效	差异（链接解析留在 Node/前�
 chain-proxy.test.mjs	34	test	normalizeChainProxies:去空白、补 enabled、按节点内容重算摘要(不信客户端传来的 node)	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	35	command	normalizeChainProxies	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
 chain-proxy.test.mjs	36	branch	assert.deepEqual	差异（链接解析留在 Node/前端）	core/internal/config/chain.go:9	462 在 engine 解析链接并校验；main 只核对已解析候选	代码对照	代码对照	
-chain-proxy.test.mjs	39	test	chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
-chain-proxy.test.mjs	40	command	chainNodes	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
-chain-proxy.test.mjs	41	branch	assert length === 1	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
-chain-proxy.test.mjs	43	branch	assert chain === true	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
-chain-proxy.test.mjs	44	branch	assert detour === 'HK-01'	差异（main 无 chainNodes 构造）	core/internal/config/chain.go	462 engine 生成带 chain/detour 的候选；main 直接收候选	代码对照	代码对照	
+chain-proxy.test.mjs	39	test	chainNodes:只出启用着、解析得出来的;tag 用用户起的名字,带 chain / detour 标记	一致（kernelgen chainNodes）	backend/internal/kernelgen/kernelgen.go chainNodes	启用且能解析的才出，tag=名字，带 chain/detour	代码对照	代码对照	
+chain-proxy.test.mjs	40	command	chainNodes	一致（kernelgen chainNodes）	backend/internal/kernelgen/kernelgen.go chainNodes	启用且能解析的才出，tag=名字，带 chain/detour	代码对照	代码对照	
+chain-proxy.test.mjs	41	branch	assert length === 1	一致（kernelgen chainNodes）	backend/internal/kernelgen/kernelgen.go chainNodes	启用且能解析的才出，tag=名字，带 chain/detour	代码对照	代码对照	
+chain-proxy.test.mjs	43	branch	assert chain === true	一致（kernelgen chainNodes）	backend/internal/kernelgen/kernelgen.go chainNodes	启用且能解析的才出，tag=名字，带 chain/detour	代码对照	代码对照	
+chain-proxy.test.mjs	44	branch	assert detour === 'HK-01'	一致（kernelgen chainNodes）	backend/internal/kernelgen/kernelgen.go chainNodes	启用且能解析的才出，tag=名字，带 chain/detour	代码对照	代码对照	
 chain-proxy.test.mjs	47	test	resolveChainNodes:上游不存在 / 指向内置直连 / 名称重复 / 成环的条目不进配置,原因记下来	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
 chain-proxy.test.mjs	48	constant	nodes	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
 chain-proxy.test.mjs	49	constant	groups	一致（Go 测试覆盖）	core/internal/config/chain.go；chain_vectors_test.go	上游失效/直连/重名/成环剔除，配置里带 detour	测试通过	代码对照	
