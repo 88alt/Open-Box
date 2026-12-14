@@ -4,6 +4,7 @@
 写代码前先看相关一节,别再凭 462 的 Node 明文猜 509 的行为。
 
 注意:
+- **2026-12-14 校正**:本文是历史真机记录。文中所有「待决策 / 仍未对齐 / 没实施 / 待维护者拍板」均已被后续提交处理;当前非例外差集 **0**,以 `STATUS.md` 与 `CHECKLIST-511.md` 为准。
 - 迁出时**没有逐条核对是否已被后续提交处理**。其中「待决策 / 仍未对齐 / 留给维护者」一类表述,以 `git log` 与 `STATUS.md` 的待办为准,不代表现状。
 - 规则与例外以 `ALIGNMENT.md` 为准,这里只放观察到的事实。
 - 下一步是逐节瘦身:只留「结论 + 依据」,删掉过程叙述。
@@ -99,23 +100,23 @@ main 的形态(egress.go 只在 DetectEgressCountry 里写 At)与之一致,**不
 （2026-12-10 之后:`chainProxyEmptyHintSuffix` 按 B 类保留、只是不引用,不再算缺;`customDnsAdd` 归入 G(添加自定义 DNS / 备用 DNS 整体不做),按前缀从缺失中剔除。当前差集以 `verify-i18n.py` 的输出为准。）
 除掉 B 类后**值差异为 0**。那 57 个缺失键对应**两整套上游功能**,不是接口小缺口:
 节点评分/解锁检测(`node-quality/scores` 与概览节点卡片的评分/解锁/风险 tab)、图标库在线搜索
-(`icons/custom` + igoutu/iconify)。**都不属 A/C/D/E,按口径该对齐;量级是两个子系统,待维护者拍板**。
+(`icons/custom` + igoutu/iconify)。**都不属 A/C/D/E,按口径该对齐;量级是两个子系统。此项已于后续处理:节点评分/解锁/图标库已补齐,当前非例外差集 0(见 `STATUS.md`)。**
 
 **同期发现、已实测但没实施的 core 差异**(sing-box 产物 byte 级):509 的 `route.rules` 45 条、main 43 条,差的正是:
 1. `{"action":"reject","ip_cidr":["198.18.0.0/16","2001:2:0:8000::/49"]}`,位置:tun 防回环 reject 之后、
    `ip_is_private` 之前;档案里搜不到这两个网段 → 上游写死。
 2. `{"domain":["ghfast.top","gh-proxy.com","gh.llkk.cc"],"outbound":"直连"}`,位置:「订阅和节点站点直连」那条之后、
    站点集之前;DNS 侧对应 `{"domain":[…同上…],"server":"dns-direct"}`,位置:`obnode-direct` 那条之后。
-**没实施的原因**:core 的 `testdata/route_golden.json`(1000 条)与 `dns_golden.json` 是 462 的 JS 生成的金标准,
+**当时没实施的原因**:core 的 `testdata/route_golden.json`(1000 条)与 `dns_golden.json` 是 462 的 JS 生成的金标准,
 插这两条规则会让 route 金标准**整批**不一致;按既有做法只能加「跳过判定」,那等于把 1000 条 route 回归全部跳过,
-代价不可接受。要动就得先定「金标准要不要按 509 重建」——**留给维护者决定**。
+代价不可接受。要动就得先定「金标准要不要按 509 重建」——**已定并按 511 处理:reject 网段、ghfast 直连、domain_resolver 均已纳入,见 `STATUS.md` 待办 2。**
 另外 `.5` 的 DNS 比 main 多一条 `dns-rewrite` 规则(googleapis.cn/google.cn),那是**档案状态**差异
 (`.5` 的 `dns.rewrite = {initialized:1, rules:[2 条默认]}`、`.6` 是 `{enabled:false, initialized:0, rules:[]}`),
 不是代码差异;上游首次运行会种两条默认重写规则,main 的默认档案没种 —— 这条单列。
 
 **双内核真机**(自研机实切):`kernel/switch` 两向都成功,mihomo 产物过 `mihomo -t`。
 E 类「不进 FakeIP 的域名」**只在 mihomo 生效**(出现在 `fake-ip-filter` 头部);sing-box 的 `config.json`
-里一条都没有 —— `core/internal/routing/dns.go` 没有 fakeIpFilter 概念。**这一处待维护者定口径**。
+里一条都没有 —— `core/internal/routing/dns.go` 没有 fakeIpFilter 概念。**口径已定:sing-box 不渲染 fake-ip-filter,属例外 E,不是缺口。**
 四条回归测试落点:节点端口 sing-box = `core/internal/config/nodeport_e2e_test.go` 的 `TestNodePortsEndToEnd`
 (入站 + inbound 路由规则 + 排在 `action:sniff` 之后),mihomo = `backend/internal/mihomo/buildconfig_test.go` 的
 `TestBuildConfigNodePortsEndToEnd`(listeners 段);fakeIpFilter sing-box = 新增
@@ -161,7 +162,7 @@ mihomo = `fakeipfilter_test.go`(黑/白/规则三模式 + 顺序 + 去重)。前
 - **真机复验**(`.6` 换新 panel → `POST /deploy` 200「已应用并正常运行」):`proxy-server-nameserver` 变成
   `["udp://223.5.5.5:53"]`;代理域名覆盖 0/11 → **11/11**;real-ip 18 条 vs 上游 22 条,差的 4 条是
   `.6` 档案 `dns.rewrite` 没种默认两条(状态差异,见八·五待决策 6)+ 上游自己的两个节点域名(订阅不同)。
-- **仍未对齐(核心侧,需先定金标准)**:509 在 sing-box 写死的 `{"action":"reject","ip_cidr":
+- **当时仍未对齐(核心侧;后续已按 511 纳入,见 `STATUS.md` 待办 2)**:509 在 sing-box 写死的 `{"action":"reject","ip_cidr":
   ["198.18.0.0/16","2001:2:0:8000::/49"]}`(route 第 6 条)、ghfast 直连(route 第 9 条 + dns 第 4 条
   `→dns-direct`),以及每个出站挂 `domain_resolver: dns-sub-<hash16>`(509 有 53/71 个出站带,
   dns.servers 里多一台 `{"type":"udp","server":"223.5.5.5","tag":"dns-sub-…"}`)。
