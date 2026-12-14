@@ -63,7 +63,7 @@
 - [x] 462-050 `icon-index.test.mjs`：31/31 行，8 条登记，8/8 已对账。证据：`compare/icon-index.test.mjs.tsv` + icons 测试；提交 7b01f09e。
 - [x] 462-051 `mrs.mjs`：286/286 行，60 条登记，60/60 已对账；main 调 mihomo 转换，语义等价。证据：`compare/mrs.mjs.tsv`；提交 7b01f09e。
 - [x] 462-052 `mrs.test.mjs`：53/53 行，11 条登记，11/11 已对账；解码改由 mihomo 命令完成，错误文案两条差异已登记。证据：`compare/mrs.test.mjs.tsv`；提交 7b01f09e。
-- [x] 462-053 `name-guard.mjs`：79/79 行，33 条登记，33/33 已对账；部署时已统一查重；保存前提示仍缺。证据：`compare/name-guard.mjs.tsv`；提交 7b01f09e。
+- [x] 462-053 `name-guard.mjs`：79/79 行，33 条登记，33/33 已对账；保存/刷新前已检查撞名，部署时再统一查重。证据：`compare/name-guard.mjs.tsv`；提交 7b01f09e。
 - [x] 462-054 `name-guard.test.mjs`：58/58 行，11 条登记，11/11 已对账；main 无统一出站名检查测试。证据：`compare/name-guard.test.mjs.tsv`；提交 7b01f09e。
 - [x] 462-055 `node-dns.test.mjs`：44/44 行，6 条登记，6/6 已对账。证据：`compare/node-dns.test.mjs.tsv` + nodedns 测试；提交 7b01f09e。
 - [x] 462-056 `node-fields.mjs`：99/99 行，35 条登记，35/35 已对账。证据：`compare/node-fields.mjs.tsv` + fields 测试；提交 7b01f09e。

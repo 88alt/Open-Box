@@ -941,6 +941,9 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if len(ap.Nodes) == 0 {
 		return nil, bad("过滤和禁用之后没有剩下可导入的节点")
 	}
+	if err := s.nameConflict(ap.Nodes, name, "save"); err != nil {
+		return nil, err
+	}
 	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	ts := s.now().UnixMilli()
 	rec := Record{
@@ -1261,6 +1264,9 @@ func (s *Service) Refresh(ctx context.Context, id string, rename map[string]any)
 	before := nodes[id]
 	after, err := s.rebuild(ctx, &rec, recs, nodes)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.nameConflict(after, rec.Name, "refresh"); err != nil {
 		return nil, err
 	}
 	rec.UpdatedAt = s.now().UnixMilli()

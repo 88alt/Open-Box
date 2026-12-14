@@ -18,17 +18,17 @@ name-guard.mjs	38	branch	if (list.every((o) => o.kind === 'node')) continue	一�
 name-guard.mjs	45	export	describeNameConflict	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
 name-guard.mjs	46	branch	[...new Set(owners.map(o => o.label))]	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
 name-guard.mjs	47	branch	labels.length > 1 ? ... : '两个${labels[0]}同名'	一致（部署时统一查重）	core/internal/config/build.go:235 FindDuplicateTag	节点/组/站点集/内置出口同名时整份配置报错，提示改名	代码对照	代码对照	
-name-guard.mjs	53	export	subscriptionNameError	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	54	constant	ids	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	55	branch	findNameConflicts(outboundNameOwners(...))	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	57	branch	const mine = nodes.find(...)	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	58	branch	if (!mine) continue	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	59	branch	const others = ...filter(o => o.kind !== 'node')	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	60	branch	if (!others.length) continue	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	62	branch	const subLabel = ...	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	64	branch	action === 'save' ? ... : ...	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	68	default	return null	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	72	export	refreshNameError	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	76	export	saveNameError	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	77	branch	findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind)))	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
-name-guard.mjs	78	branch	conflict ? `...不能保存。请换一个名字` : null	缺失（main 无统一出站名占用检查）	backend/internal/api/groups；subs	462 汇总节点/链式/组/站点集/兜底的使用者并拦同名；main 只在节点组内部拒绝重名	代码对照	代码对照	
+name-guard.mjs	53	export	subscriptionNameError	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	54	constant	ids	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	55	branch	findNameConflicts(outboundNameOwners(...))	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	57	branch	const mine = nodes.find(...)	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	58	branch	if (!mine) continue	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	59	branch	const others = ...filter(o => o.kind !== 'node')	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	60	branch	if (!others.length) continue	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	62	branch	const subLabel = ...	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	64	branch	action === 'save' ? ... : ...	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	68	default	return null	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	72	export	refreshNameError	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	76	export	saveNameError	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	77	branch	findNameConflicts(...).find(c => c.owners.some(o => kinds.includes(o.kind)))	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
+name-guard.mjs	78	branch	conflict ? `...不能保存。请换一个名字` : null	一致（本轮补齐）	backend/internal/subs/nameguard.go	保存/刷新前检查节点名与链式代理、节点组、站点集撞名	测试通过	行为测试	
