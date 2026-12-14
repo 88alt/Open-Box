@@ -9,4 +9,4 @@ name-guard.test.mjs	8	constant	chainProxies	一致（部署查重覆盖）	core/
 name-guard.test.mjs	10	test	谁在用这个名字	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
 name-guard.test.mjs	23	test	撞名:节点和节点之间不算,别的组合都算	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
 name-guard.test.mjs	34	test	刷新订阅能不能存	一致（本轮补齐）	backend/internal/subs/nameguard.go	刷新前检查撞名，失败不保存旧节点照用	测试通过	行为测试	
-name-guard.test.mjs	46	test	新建 / 改订阅的说法;保存前按这次存的那一类查	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
+name-guard.test.mjs	46	test	新建 / 改订阅的说法;保存前按这次存的那一类查	一致（节点组保存已查重）	backend/internal/nodegroups/service.go:391-411	节点组名与节点名、组间重名保存时拒绝；站点集/链式代理走部署查重	测试通过	行为测试	
