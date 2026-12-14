@@ -41,12 +41,20 @@ func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tok := r.PathValue("token")
-	format := subshare.DetectFormat(r.URL.Query().Get("format"), r.Header.Get("User-Agent"))
+	format, _ := subshare.DetectFormatEx(r.URL.Query().Get("format"), r.Header.Get("User-Agent"))
 	res, err := d.Public.Serve(r.Context(), tok, format, peerIP(r))
 	if err != nil {
 		switch {
 		case errors.Is(err, subshare.ErrPublicLocked):
 			httpx.Error(w, http.StatusTooManyRequests, "locked")
+		case errors.Is(err, subshare.ErrPublicDisabled):
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.WriteHeader(http.StatusNotFound)
+			_, _ = w.Write([]byte("subscription share disabled"))
+		case errors.Is(err, subshare.ErrUpstream):
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.WriteHeader(http.StatusBadGateway)
+			_, _ = w.Write([]byte(err.Error()))
 		default:
 			// 与上游 v0.1.509 逐字一致:纯文本 "subscription share not found"(404,28 字节含换行)
 			http.Error(w, "subscription share not found", http.StatusNotFound)

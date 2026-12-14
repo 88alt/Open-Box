@@ -2769,6 +2769,23 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	subpublicapi.Register(srv.Mux(), subpublicapi.Deps{Public: &subshare.Public{
 		Shares: subShareSvc,
 		Nodes:  subsSvc.NodesForShare,
+		Sources: func(ctx context.Context, ids []string) ([]subshare.Source, error) {
+			recs, err := subsSvc.List(ctx)
+			if err != nil {
+				return nil, err
+			}
+			byID := make(map[string]subs.Record, len(recs))
+			for _, rec := range recs {
+				byID[rec.ID] = rec
+			}
+			out := make([]subshare.Source, 0, len(ids))
+			for _, id := range ids {
+				if rec, ok := byID[id]; ok {
+					out = append(out, subshare.Source{ID: id, Name: rec.Name, Content: rec.Content, Error: rec.FetchError})
+				}
+			}
+			return out, nil
+		},
 	}})
 
 	// 前端静态文件与前端路由回落;最后挂,/api 下的路径由各接口分组优先处理

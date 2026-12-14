@@ -1,6 +1,7 @@
 package subshare
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/base64"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
+	"gopkg.in/yaml.v3"
 )
 
 // 公开 /sub/<token> 下发(STATUS 2026-11-04 授权;对齐上游「凭 token 取订阅」的行为,实现自写)。
@@ -22,8 +24,11 @@ import (
 var (
 	// ErrPublicNotFound 统一 404:token 不对、分享停用、没有节点等。
 	ErrPublicNotFound = errors.New("not found")
+	ErrPublicDisabled = errors.New("disabled")
 	// ErrPublicLocked 限速。
 	ErrPublicLocked = errors.New("locked")
+	// ErrUpstream 上游订阅不可用(511 返回 502)。
+	ErrUpstream = errors.New("上游订阅暂时无法获取")
 )
 
 // NodesFor 返回某几份订阅里的启用节点(调用方用订阅服务实现)。
@@ -31,9 +36,10 @@ type NodesFor func(ctx context.Context, subscriptionIDs []string) ([]sub.Node, *
 
 // Public 是对外下发服务。
 type Public struct {
-	Shares *Service
-	Nodes  NodesFor
-	Now    func() time.Time
+	Shares  *Service
+	Nodes   NodesFor
+	Sources SourcesFor
+	Now     func() time.Time
 	// 限速与缓存
 	mu       sync.Mutex
 	fails    map[string]failEntry
@@ -92,7 +98,7 @@ func (p *Public) findByToken(ctx context.Context, tok string) (Share, error) {
 		sum := sha256.Sum256([]byte(sh.Token))
 		if hex.EncodeToString(sum[:]) == want {
 			if !sh.Enabled {
-				return Share{}, ErrPublicNotFound
+				return Share{}, ErrPublicDisabled
 			}
 			return sh, nil
 		}
@@ -141,7 +147,30 @@ func (p *Public) rateOK2(ip string) {
 	delete(p.fails, ip)
 }
 
-// Format 解析 ?format= 与 User-Agent。
+// DetectFormatEx 解析显式 ?format= 与 UA。explicit 为真时 format 优先。
+// 返回 "default" 表示按源格式原样返回(511 的非 Clash 路径)。
+func DetectFormatEx(format, ua string) (string, bool) {
+	f := strings.ToLower(strings.TrimSpace(format))
+	if f != "" {
+		switch f {
+		case "singbox", "sing-box", "sfa", "sfm", "sfi":
+			return "singbox", true
+		case "clash", "clashmeta", "mihomo":
+			return "clash", true
+		case "base64", "v2ray", "links":
+			return "base64", true
+		default:
+			return "base64", true
+		}
+	}
+	u := strings.ToLower(ua)
+	if strings.Contains(u, "clash") || strings.Contains(u, "mihomo") {
+		return "clash", false
+	}
+	return "default", false
+}
+
+// DetectFormat 保留旧调用方的行为;新 handler 用 DetectFormatEx。
 func DetectFormat(format, ua string) string {
 	f := strings.ToLower(strings.TrimSpace(format))
 	switch f {
@@ -181,6 +210,9 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 	sh, err := p.findByToken(ctx, token)
 	if err != nil {
 		p.rateFail(ip)
+		if errors.Is(err, ErrPublicDisabled) {
+			return Result{}, ErrPublicDisabled
+		}
 		return Result{}, ErrPublicNotFound
 	}
 	if p.Nodes == nil {
@@ -188,11 +220,23 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 		return Result{}, ErrPublicNotFound
 	}
 	nodes, usage, err := p.Nodes(ctx, sh.SubscriptionIDs)
-	if err != nil || len(nodes) == 0 {
+	if err != nil {
 		p.rateFail(ip)
-		return Result{}, ErrPublicNotFound
+		return Result{}, ErrUpstream
+	}
+	if len(nodes) == 0 {
+		p.rateFail(ip)
+		return Result{}, p.upstreamError(ctx, sh)
 	}
 	p.rateOK2(ip)
+
+	if format == "default" {
+		body, ctype, err := p.sourceBody(ctx, sh, nodes)
+		if err != nil {
+			return Result{}, err
+		}
+		return Result{Body: body, ContentType: ctype}, nil
+	}
 
 	cacheKey := fmt.Sprintf("%s|%s|%d", sh.ID, format, sh.UpdatedAt)
 	for _, n := range nodes {
@@ -285,7 +329,7 @@ func buildSingBox(nodes []sub.Node) ([]byte, error) {
 		}
 		outs = append(outs, o)
 	}
-	return json.Marshal(map[string]any{"outbounds": outs})
+	return json.MarshalIndent(map[string]any{"outbounds": outs}, "", "  ")
 }
 
 func buildBase64(nodes []sub.Node) ([]byte, error) {
@@ -307,34 +351,28 @@ func buildBase64(nodes []sub.Node) ([]byte, error) {
 }
 
 func buildClash(nodes []sub.Node) ([]byte, error) {
-	// 最小 YAML:proxies 列表(字段名尽量通用)
-	var b strings.Builder
-	b.WriteString("proxies:\n")
+	proxies := make([]map[string]any, 0, len(nodes))
 	for _, n := range nodes {
-		b.WriteString("  - name: ")
-		b.WriteString(yamlQuote(n.Tag))
-		b.WriteString("\n    type: ")
-		b.WriteString(clashType(n.Type))
-		b.WriteString("\n    server: ")
-		b.WriteString(yamlQuote(n.Server))
-		b.WriteString(fmt.Sprintf("\n    port: %d\n", n.ServerPort))
+		p := map[string]any{"name": n.Tag, "type": clashType(n.Type), "server": n.Server, "port": n.ServerPort}
 		if pw, ok := n.Fields["password"].(string); ok {
-			b.WriteString("    password: ")
-			b.WriteString(yamlQuote(pw))
-			b.WriteString("\n")
+			p["password"] = pw
 		}
 		if method, ok := n.Fields["method"].(string); ok {
-			b.WriteString("    cipher: ")
-			b.WriteString(yamlQuote(method))
-			b.WriteString("\n")
+			p["cipher"] = method
 		}
 		if uuid, ok := n.Fields["uuid"].(string); ok {
-			b.WriteString("    uuid: ")
-			b.WriteString(yamlQuote(uuid))
-			b.WriteString("\n")
+			p["uuid"] = uuid
 		}
+		proxies = append(proxies, p)
 	}
-	return []byte(b.String()), nil
+	var b bytes.Buffer
+	enc := yaml.NewEncoder(&b)
+	enc.SetIndent(4)
+	if err := enc.Encode(map[string]any{"proxies": proxies}); err != nil {
+		return nil, err
+	}
+	_ = enc.Close()
+	return b.Bytes(), nil
 }
 
 func clashType(t string) string {

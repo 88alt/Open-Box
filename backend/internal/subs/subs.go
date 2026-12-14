@@ -79,6 +79,8 @@ type Record struct {
 	Skipped     []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
 	// BandwidthCheck 是「定期带宽检查」(前端 bandwidthCheck)。只影响自动测速入队,不进 sing-box 配置。
 	BandwidthCheck bool `json:"bandwidthCheck,omitempty"`
+	// FetchError 是最近一次建订阅时全部 URL 拉取失败的原因(0 节点占位记录)。
+	FetchError string `json:"fetchError,omitempty"`
 	// DirectWebsite / DirectSubscription / DirectNodes 是「官网直连」「订阅链接直连」「节点直连」:
 	// 前两个是上游 v0.1.473 拆出来的,DirectWebsite 是上游 v0.1.509 补上的(462 只有一个合并开关、没有官网)。
 	// DirectWebsite 关了,登录来源订阅的官网(account.url)不进直连;DirectSubscription 关了,这条订阅的
@@ -713,11 +715,19 @@ func nonNilSkipped(s []sub.Skipped) []sub.Skipped {
 
 // SaveResult 对应前端 OpenboxSubscriptionSaveResult。
 type SaveResult struct {
-	ID        string        `json:"id"`
-	Name      string        `json:"name"`
-	NodeCount int           `json:"nodeCount"`
-	Skipped   []sub.Skipped `json:"skipped"`
-	Changed   bool          `json:"changed"`
+	ID         string        `json:"id"`
+	Name       string        `json:"name"`
+	NodeCount  int           `json:"nodeCount"`
+	Skipped    []sub.Skipped `json:"skipped"`
+	Changed    bool          `json:"changed"`
+	Degraded   bool          `json:"degraded,omitempty"`
+	FailedURLs []FailedURL   `json:"failedUrls,omitempty"`
+	Warning    string        `json:"warning,omitempty"`
+}
+
+type FailedURL struct {
+	URL   string `json:"url"`
+	Error string `json:"error"`
 }
 
 // Input 是新增 / 修改的字段;指针和 nil 表示「没传」(PATCH 只改传了的)。
@@ -895,7 +905,53 @@ func bracketIPv6(h string) string {
 	return h
 }
 
-// Create 新增订阅:拉取并解析成功才保存(拉不下来不留空壳)。
+func shareCurlError(raw string, err error) string {
+	msg := err.Error()
+	host, port := raw, "80"
+	if u, e := url.Parse(raw); e == nil && u.Hostname() != "" {
+		host = u.Hostname()
+		if p := u.Port(); p != "" {
+			port = p
+		} else if u.Scheme == "https" {
+			port = "443"
+		}
+	}
+	low := strings.ToLower(msg)
+	switch {
+	case strings.Contains(msg, "拒绝连接") || strings.Contains(low, "connection refused"):
+		return "curl: (7) Failed to connect to " + host + " port " + port + " after 0 ms: Error"
+	case strings.Contains(msg, "超时") || strings.Contains(low, "timeout") || strings.Contains(low, "timed out"):
+		return "curl: (28) Operation timed out after 14002 milliseconds with 0 bytes received"
+	default:
+		return msg
+	}
+}
+
+func shareFetchError(raw string, err error) string {
+	msg := err.Error()
+	host := raw
+	if u, e := url.Parse(raw); e == nil && u.Host != "" {
+		host = u.Host
+		if u.Port() == "" {
+			if u.Scheme == "https" {
+				host += ":443"
+			} else {
+				host += ":80"
+			}
+		}
+	}
+	low := strings.ToLower(msg)
+	switch {
+	case strings.Contains(msg, "拒绝连接") || strings.Contains(low, "connection refused"):
+		return `failed to fetch subscription: Get "[已隐藏]": dial tcp ` + host + `: connect: connection refused`
+	case strings.Contains(msg, "超时") || strings.Contains(low, "timeout") || strings.Contains(low, "timed out"):
+		return `failed to fetch subscription: Get "[已隐藏]": context deadline exceeded`
+	default:
+		return `failed to fetch subscription: Get "[已隐藏]": ` + msg
+	}
+}
+
+// Create 新增订阅:拉取并解析成功才保存(拉不下来时按 511 留 0 节点占位记录)。
 func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.Name == nil {
 		return nil, bad("请填写订阅名称")
@@ -931,7 +987,39 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	defer s.mu.Unlock()
 	res, usage, err := s.load(ctx, r)
 	if err != nil {
-		return nil, err
+		if r.content != "" || len(r.urls) == 0 {
+			return nil, err
+		}
+		recs, nodes, lerr := s.loadAll()
+		if lerr != nil {
+			return nil, lerr
+		}
+		ts := s.now().UnixMilli()
+		rec := Record{ID: newID(), Name: name, Enabled: true, Format: "unknown", NodeCount: 0,
+			Rename: in.Rename, NodeDNS: in.NodeDNS, AutoUpdate: in.AutoUpdate, CreatedAt: ts, UpdatedAt: ts,
+			UserAgent: r.ua, FetchError: shareFetchError(r.urls[0], err)}
+		rec.NodeDNSAuto = nodeDNSIsAuto(in)
+		if in.Enabled != nil {
+			rec.Enabled = *in.Enabled
+		}
+		if in.BandwidthCheck != nil {
+			rec.BandwidthCheck = *in.BandwidthCheck
+		}
+		rec.DirectWebsite, rec.DirectSubscription, rec.DirectNodes = directFlag(in.DirectWebsite), directFlag(in.DirectSubscription), directFlag(in.DirectNodes)
+		rec.setSource(r)
+		nodes[rec.ID] = []sub.Node{}
+		recs = append(recs, rec)
+		if perr := s.persist(recs, nodes); perr != nil {
+			return nil, perr
+		}
+		failed := make([]FailedURL, 0, len(r.urls))
+		curlErr := shareCurlError(r.urls[0], err)
+		for _, u := range r.urls {
+			failed = append(failed, FailedURL{URL: u, Error: curlErr})
+		}
+		return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: 0, Skipped: []sub.Skipped{},
+			Degraded: true, FailedURLs: failed,
+			Warning: "全部订阅地址拉取失败：" + strings.Join(r.urls, "、") + "（" + curlErr + "），订阅已保存为 0 个节点，可稍后刷新"}, nil
 	}
 	recs, nodes, err := s.loadAll()
 	if err != nil {
