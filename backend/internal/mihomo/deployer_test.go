@@ -312,6 +312,10 @@ func TestMihomoDeployReportsKernelFatal(t *testing.T) {
 func TestMihomoDeployAutoRedirectFallsBackToTun(t *testing.T) {
 	_, addr := fakeController(t, "s")
 	log := &fakeLog{}
+	// 先灌满 >4 KiB 的旧日志:重启标记之前的行再多，也不能影响标记之后的 FATAL 判定。
+	for i := 0; i < 300; i++ {
+		log.add(`Fri Dec  4 21:35:08 2026 daemon.info mihomo[100]: time="2026-12-04T21:35:08Z" level=info msg="filler line ` + strconv.Itoa(i) + `"`)
+	}
 	svc := &fakeSvc{running: true, dieAfterStart: true}
 	pid := 300
 	svc.afterStart = func() {

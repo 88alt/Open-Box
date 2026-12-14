@@ -155,6 +155,8 @@ func DetectInitHere() InitKind {
 type Services struct {
 	Kind InitKind
 	Run  Runner
+	// RunLog 读长日志(logread -e <内核>)用,输出可比 4 KiB 大得多;nil 时退回 Run。
+	RunLog Runner
 	// ProcUptime 读系统已运行的秒数(/proc/uptime),算 systemd 服务的运行时长用;nil 则不给运行时长。
 	ProcUptime func() (float64, error)
 	// ProcDir 是 /proc 的路径,算 OpenWrt 下内核进程运行时长用。为空用 "/proc",测试里换假的。

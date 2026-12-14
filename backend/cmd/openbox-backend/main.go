@@ -638,7 +638,7 @@ func runCleanup(args []string) int {
 	}
 	log := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: cfg.LogLevel}))
 	initKind := system.DetectInitHere()
-	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime}
+	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, RunLog: system.ExecRunnerCap(1 << 20), ProcUptime: system.ReadProcUptime}
 	// 接管与虚拟终端的记账现在在库里:cleanup 要读它才知道上次改过什么
 	st, err := store.Open(cfg.DataDir)
 	if err != nil {
@@ -860,7 +860,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	initKind := system.DetectInitHere()
 	// OpenWrt 下没有 systemd 的 ActiveEnterTimestampMonotonic:按当前内核进程在 /proc 里的 starttime
 	// 算运行时长,侧边栏「运行时长」才有值。CoreComm 读当前内核名(sing-box / mihomo)当进程名。
-	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, ProcUptime: system.ReadProcUptime,
+	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, RunLog: system.ExecRunnerCap(1 << 20), ProcUptime: system.ReadProcUptime,
 		CoreComm: func() string { k, _ := kernelOf(); return k }}
 	// 内核看门狗(v0.1.495):面板侧独立观察内核是否反复退出。适配成 corewatch.Controller,
 	// 复用服务管理器读到的运行状态与运行时长(读不到时长就当作「不知道」,不计入稳定运行)。

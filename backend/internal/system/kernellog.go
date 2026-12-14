@@ -15,10 +15,19 @@ import (
 // KernelLogLines 返回 `logread -e <comm>` 的全部行(整份环形缓冲,调用方自己按标记截取)。
 // 读不到、不是 OpenWrt、comm 为空都返回 nil —— 这是辅助信息,不能让部署因此失败。
 func (s *Services) KernelLogLines(ctx context.Context, comm string) []string {
-	if s == nil || s.Run == nil || s.Kind != InitOpenWrt || strings.TrimSpace(comm) == "" {
+	if s == nil || (s.Run == nil && s.RunLog == nil) || s.Kind != InitOpenWrt || strings.TrimSpace(comm) == "" {
 		return nil
 	}
-	res, err := s.run(ctx, 10*time.Second, "logread", "-e", comm)
+	run := s.RunLog
+	if run == nil {
+		run = s.Run
+	}
+	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	res, err := run(cctx, "logread", "-e", comm)
+	if err != nil && cctx.Err() != nil {
+		return nil
+	}
 	if err != nil || res.Code != 0 || res.Stdout == "" {
 		return nil
 	}
