@@ -1,12 +1,12 @@
 file	line	kind	symbol	status	main_location	v511_behavior	evidence	strength	exception
-name-guard.test.mjs	1	import	node:assert/strict	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	2	import	node:test	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	3	import	describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	5	constant	groups	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	6	constant	routing	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	7	constant	subscriptions	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	8	constant	chainProxies	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	10	test	谁在用这个名字	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
-name-guard.test.mjs	23	test	撞名:节点和节点之间不算,别的组合都算	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
+name-guard.test.mjs	1	import	node:assert/strict	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	2	import	node:test	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	3	import	describeNameConflict, findNameConflicts, outboundNameOwners, refreshNameError, saveNameError, subscriptionNameError	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	5	constant	groups	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	6	constant	routing	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	7	constant	subscriptions	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	8	constant	chainProxies	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	10	test	谁在用这个名字	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
+name-guard.test.mjs	23	test	撞名:节点和节点之间不算,别的组合都算	一致（部署查重覆盖）	core/internal/config/build.go FindDuplicateTag	同名出站整份配置报错；保存前分类文案仍缺	代码对照	代码对照	
 name-guard.test.mjs	34	test	刷新订阅能不能存	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
 name-guard.test.mjs	46	test	新建 / 改订阅的说法;保存前按这次存的那一类查	缺失（main 无对应测试）	backend/internal/api/groups；subs	462 覆盖使用者汇总、撞名、刷新/保存文案；main 无统一出站名检查	代码对照	代码对照	
