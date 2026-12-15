@@ -351,3 +351,50 @@ func TestBuildTunHoles(t *testing.T) {
 		}
 	}
 }
+
+// 内核自身出站的防回环标记(对齐 511 的运行配置):
+// auto_redirect 开时写 tun.auto_redirect_output_mark,route 里不写 default_mark;
+// auto_redirect 关(纯 tun / DNS「禁用」)时反过来,写 route.default_mark、tun 里没有输出标记。
+// 两个值都是 33554468(0x02000024)。没这个标记,auto_detect_interface=false 时内核自己的 DNS 出站
+// 会被 iif lo 的 ip rule 重新送回 tun 自环。
+func TestBuildTunOutputMark(t *testing.T) {
+	a := sk("A", "s1.example.com", 1)
+	cases := []struct {
+		name     string
+		profile  string
+		wantMark string // "tun" / "route" / ""
+	}{
+		{name: "auto_redirect 开", profile: `"dns":{},"tun":{"autoRedirect":true}`, wantMark: "tun"},
+		{name: "纯 tun(autoRedirect=false)", profile: `"dns":{},"tun":{"autoRedirect":false}`, wantMark: "route"},
+		{name: "纯 tun(tun 缺失)", profile: `"dns":{}`, wantMark: "route"},
+		{name: "DNS off 强制纯 tun", profile: `"dns":{"mode":"off"},"tun":{"autoRedirect":true}`, wantMark: "route"},
+		{name: "dnsmasq 纯 tun", profile: `"dns":{"mode":"dnsmasq"},"tun":{"autoRedirect":false}`, wantMark: "route"},
+	}
+	for _, c := range cases {
+		res := bhMust(t, `{"nodes":[`+a+`],"userGroups":[{"id":"s","name":"S","members":["A"]}],"profile":{`+c.profile+`}}`)
+		cfg := bhCfg(res)
+		route := cfg["route"].(map[string]any)
+		tun := tunOf(t, res)
+		_, hasTun := tun["auto_redirect_output_mark"]
+		dm, hasRoute := route["default_mark"]
+		switch c.wantMark {
+		case "tun":
+			if !hasTun || tun["auto_redirect_output_mark"] != float64(TunOutputMark) {
+				t.Errorf("%s: tun 该写 auto_redirect_output_mark=%d,得到 %v", c.name, TunOutputMark, tun["auto_redirect_output_mark"])
+			}
+			if hasRoute {
+				t.Errorf("%s: route 不该写 default_mark,得到 %v", c.name, dm)
+			}
+		case "route":
+			if hasTun {
+				t.Errorf("%s: tun 不该写 auto_redirect_output_mark,得到 %v", c.name, tun["auto_redirect_output_mark"])
+			}
+			if !hasRoute || dm != float64(TunOutputMark) {
+				t.Errorf("%s: route 该写 default_mark=%d,得到 %v", c.name, TunOutputMark, dm)
+			}
+		}
+		if route["auto_detect_interface"] != false {
+			t.Errorf("%s: auto_detect_interface 应保持 false,得到 %v", c.name, route["auto_detect_interface"])
+		}
+	}
+}

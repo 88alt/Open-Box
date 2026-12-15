@@ -25,6 +25,10 @@ const (
 
 	// UDP 会话空闲超时:sing-box 默认 5 分钟,Clash 系默认 60 秒
 	TunUDPTimeout = "60s"
+	// 内核自身出站连接的路由标记(0x02000024,与 511 一致):auto_redirect 开时写在 tun 入站的
+	// auto_redirect_output_mark,关掉(纯 tun)时写在 route.default_mark。没有它,内核自己的 DNS /
+	// 直连出站会被 iif lo 那条 ip rule 重新送回 tun,形成自环。
+	TunOutputMark = 33554468
 
 	// 内核 DNS 入站端口(system/dns-takeover.mjs 的 SINGBOX_DNS_UPSTREAM 与之一致)
 	DNSInboundPort = 7853
