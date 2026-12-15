@@ -16,11 +16,18 @@ import (
 	"time"
 )
 
+// setCacheTTL 是解码结果在进程内缓存的时长:对齐 462 ruleset-index.mjs 的 TTL_MS = 10 分钟,
+// 过期就重新解一次(462 的 Map 不设条数上限,过期由 sweep 定时清)。var 是为了单测能调短。
+var setCacheTTL = 10 * time.Minute
+
 const (
 	maxSetFile    = 64 << 20 // 规则集文件(.srs 或 .json)的大小上限
 	maxSetJSON    = 128 << 20
 	decodeTimeout = 60 * time.Second
-	cacheSize     = 6
+	// defaultCacheBytes 是解码缓存的内存保险上限。实测 40 个规则集解出来的源码总量 3,270,945 字节
+	// (约 3.12 MiB,最大一份 geosite-cn 2,605,266 字节),这里给 32 MiB 余量;超过时丢最久没用的。
+	// 不是条数上限:缓存按「path+size+mtime」认,条数跟着配置里的规则集数走(通常 40 上下)。
+	defaultCacheBytes = 32 << 20
 )
 
 // FileSets 按配置里 route.rule_set 登记的本地规则集(local,source / binary 两种格式)和内联规则集(inline)
@@ -33,8 +40,25 @@ type FileSets struct {
 	SingBox string // sing-box 可执行文件;空 = 从 PATH 找
 	TmpDir  string
 
-	mu    sync.Mutex
-	cache []cacheItem // 最近用到的在末尾
+	// CacheBytes 是解码源码的内存保险上限(<=0 用 defaultCacheBytes)。测试里可以调小。
+	CacheBytes int64
+}
+
+// 解码缓存是进程内共享的(对齐 462 ruleset-index.mjs 的模块级 Map):penetration、DNS 预测、AfterBuild 等
+// 各自 new 的 FileSets 看同一份缓存,同一个 .srs 在 10 分钟 TTL 内只解一次。
+var (
+	setCacheMu    sync.Mutex
+	setCacheItems []cacheItem // 最近用到的在末尾
+	setCacheBytes int64       // 已缓存条目的解码源码总字节
+	setSweepTimer *time.Timer // TTL 到点清过期条目的定时器(有缓存才挂)
+	setInflight   map[string]*inflightCall
+)
+
+// inflightCall 是同一份规则集文件正在解码时,其它查询等结果的把手(singleflight)。
+type inflightCall struct {
+	done chan struct{}
+	m    *setMatcher
+	err  error
 }
 
 // SetDef 是 route.rule_set 里的一项。
@@ -46,10 +70,13 @@ type SetDef struct {
 }
 
 type cacheItem struct {
-	path string
-	size int64
-	mod  int64
-	m    *setMatcher
+	path  string
+	size  int64
+	mod   int64
+	at    time.Time
+	bytes int64 // 解码出来的源码字节数(算内存上限)
+	m     *setMatcher
+	err   error // 解码 / 解析失败也缓存(462 ruleset-index.mjs:203 连 index===null 也记下)
 }
 
 // SetDefsFromConfig 取出 route.rule_set。
@@ -174,27 +201,58 @@ func (f *FileSets) load(ctx context.Context, tag string, def SetDef) (*setMatche
 	if fi.Size() > maxSetFile {
 		return nil, fmt.Errorf("%w: 规则集 %s 的文件太大", ErrUnknownSet, tag)
 	}
-	if m := f.cacheGet(def.Path, fi.Size(), fi.ModTime().UnixNano()); m != nil {
-		return m, nil
+	size, mod := fi.Size(), fi.ModTime().UnixNano()
+	// 缓存按「路径 + 大小 + 修改时间」认,并受 10 分钟 TTL 约束(过期当没有);失败结果同样缓存。
+	if m, cerr, ok := cacheGet(def.Path, size, mod); ok {
+		return m, cerr
 	}
+	// 同一个文件被多个查询同时要:只解一次,其余等它的结果(singleflight)。462 是单线程隐式串行,Go 里要自己做。
+	key := def.Path
+	setCacheMu.Lock()
+	if c := setInflight[key]; c != nil {
+		setCacheMu.Unlock()
+		<-c.done
+		return c.m, c.err
+	}
+	if setInflight == nil {
+		setInflight = map[string]*inflightCall{}
+	}
+	c := &inflightCall{done: make(chan struct{})}
+	setInflight[key] = c
+	setCacheMu.Unlock()
+
+	m, cerr := f.decodeAndCompile(ctx, tag, def, size, mod)
+
+	setCacheMu.Lock()
+	delete(setInflight, key)
+	setCacheMu.Unlock()
+	c.m, c.err = m, cerr
+	close(c.done)
+	return m, cerr
+}
+
+// decodeAndCompile 读 / 解码规则集并编译成匹配器,结果(含失败)写进缓存。
+func (f *FileSets) decodeAndCompile(ctx context.Context, tag string, def SetDef, size, mod int64) (*setMatcher, error) {
 	var src []byte
+	var err error
 	if def.Format == "binary" || (def.Format == "" && strings.HasSuffix(def.Path, ".srs")) {
 		src, err = f.decompile(ctx, tag, def.Path)
 	} else {
 		src, err = readLimited(def.Path, maxSetJSON)
 	}
-	if err != nil {
-		return nil, err
+	var m *setMatcher
+	if err == nil {
+		var doc struct {
+			Rules []any `json:"rules"`
+		}
+		if uerr := json.Unmarshal(src, &doc); uerr != nil {
+			err = fmt.Errorf("%w: 规则集 %s 不是有效的规则集 JSON", ErrUnknownSet, tag)
+		} else {
+			m = compile(doc.Rules)
+		}
 	}
-	var doc struct {
-		Rules []any `json:"rules"`
-	}
-	if err := json.Unmarshal(src, &doc); err != nil {
-		return nil, fmt.Errorf("%w: 规则集 %s 不是有效的规则集 JSON", ErrUnknownSet, tag)
-	}
-	m := compile(doc.Rules)
-	f.cachePut(def.Path, fi.Size(), fi.ModTime().UnixNano(), m)
-	return m, nil
+	cachePut(def.Path, size, mod, int64(len(src)), m, err, f.cacheLimit())
+	return m, err
 }
 
 func (f *FileSets) decompile(ctx context.Context, tag, path string) ([]byte, error) {
@@ -255,31 +313,108 @@ func readLimited(path string, max int64) ([]byte, error) {
 	return b, nil
 }
 
-func (f *FileSets) cacheGet(path string, size, mod int64) *setMatcher {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	for i, c := range f.cache {
+func cacheGet(path string, size, mod int64) (*setMatcher, error, bool) {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	for i, c := range setCacheItems {
 		if c.path == path && c.size == size && c.mod == mod {
-			f.cache = append(append(f.cache[:i:i], f.cache[i+1:]...), c) // 挪到末尾
-			return c.m
+			if time.Since(c.at) >= setCacheTTL {
+				dropCacheLocked(i)
+				return nil, nil, false
+			}
+			// 挪到末尾(最久没用的在前,内存封顶时先丢它)
+			copy(setCacheItems[i:], setCacheItems[i+1:])
+			setCacheItems[len(setCacheItems)-1] = c
+			return c.m, c.err, true
 		}
 	}
-	return nil
+	return nil, nil, false
 }
 
-func (f *FileSets) cachePut(path string, size, mod int64, m *setMatcher) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	for i, c := range f.cache {
-		if c.path == path {
-			f.cache = append(f.cache[:i:i], f.cache[i+1:]...)
+func dropCacheLocked(i int) {
+	setCacheBytes -= setCacheItems[i].bytes
+	setCacheItems = append(setCacheItems[:i], setCacheItems[i+1:]...)
+}
+
+func (f *FileSets) cacheLimit() int64 {
+	if f.CacheBytes > 0 {
+		return f.CacheBytes
+	}
+	return defaultCacheBytes
+}
+
+func cachePut(path string, size, mod, bytes int64, m *setMatcher, cerr error, limit int64) {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	for i := range setCacheItems {
+		if setCacheItems[i].path == path {
+			dropCacheLocked(i)
 			break
 		}
 	}
-	f.cache = append(f.cache, cacheItem{path, size, mod, m})
-	if len(f.cache) > cacheSize {
-		f.cache = f.cache[len(f.cache)-cacheSize:]
+	setCacheItems = append(setCacheItems, cacheItem{path: path, size: size, mod: mod, at: time.Now(), bytes: bytes, m: m, err: cerr})
+	setCacheBytes += bytes
+	// 内存保险:超过封顶就丢最久没用到的(不是条数上限)
+	for setCacheBytes > limit && len(setCacheItems) > 0 {
+		dropCacheLocked(0)
 	}
+	scheduleSweepLocked()
+}
+
+// sweepExpired 清掉过期条目(462 的 sweepExpired):到点就放掉,只被查过一次的规则集不会一直占内存。
+func (f *FileSets) sweepExpired() int {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	sweepCacheLocked()
+	return len(setCacheItems)
+}
+
+func sweepCacheLocked() {
+	now := time.Now()
+	out := setCacheItems[:0]
+	for _, c := range setCacheItems {
+		if now.Sub(c.at) < setCacheTTL {
+			out = append(out, c)
+		} else {
+			setCacheBytes -= c.bytes
+		}
+	}
+	setCacheItems = out
+}
+
+// scheduleSweepLocked 在有缓存且没挂定时器时挂一个 TTL+1s 的清理(462 的 scheduleSweep)。
+func scheduleSweepLocked() {
+	if setSweepTimer != nil || len(setCacheItems) == 0 {
+		return
+	}
+	setSweepTimer = time.AfterFunc(setCacheTTL+time.Second, func() {
+		setCacheMu.Lock()
+		setSweepTimer = nil
+		sweepCacheLocked()
+		if len(setCacheItems) > 0 {
+			scheduleSweepLocked()
+		}
+		setCacheMu.Unlock()
+	})
+}
+
+// 下面是给单测看的只读视图(都加锁)。
+func (f *FileSets) cacheLen() int {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	return len(setCacheItems)
+}
+
+func (f *FileSets) cacheBytesUsed() int64 {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	return setCacheBytes
+}
+
+func (f *FileSets) sweepTimerActive() bool {
+	setCacheMu.Lock()
+	defer setCacheMu.Unlock()
+	return setSweepTimer != nil
 }
 
 // setMatcher 是一个规则集里「只含域名类条件」的规则合在一起的匹配器;partial 为真表示还有判断不了的规则。

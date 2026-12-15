@@ -7,7 +7,9 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"strings"
 	"testing"
+	"time"
 )
 
 func fakeBin(t *testing.T, script string) string {
@@ -87,5 +89,41 @@ func TestReadMihomoVersionRealBinary(t *testing.T) {
 	// 真实输出第一行形如「Mihomo Meta v1.19.34 linux amd64 with go1.26 …」,面板按这个格式整理成 mihomo-1.19.34
 	if !v.OK || !regexp.MustCompile(`^Mihomo(?: Meta)? v?\d`).MatchString(v.Version) {
 		t.Fatalf("%+v", v)
+	}
+}
+
+// 版本探测结果按「二进制 path+size+mtime」缓存:同一份二进制第二次不再起子进程;换成新二进制后重新探测。
+func TestVersionCacheInvalidatesOnBinaryChange(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("假 sing-box 是 /bin/sh 脚本,Windows 上跑不了")
+	}
+	dir := t.TempDir()
+	counter := filepath.Join(dir, "count")
+	bin := filepath.Join(dir, "sing-box")
+	script := "#!/bin/sh\necho x >> " + counter + "\nprintf 'sing-box version 1.14.0\n'\n"
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if v := ReadKernelVersion(context.Background(), bin); !v.OK || v.Version != "1.14.0" {
+		t.Fatalf("%+v", v)
+	}
+	_ = ReadKernelVersion(context.Background(), bin)
+	b, _ := os.ReadFile(counter)
+	if got := strings.Count(strings.TrimSpace(string(b)), "x"); got != 1 {
+		t.Errorf("同一二进制第二次应命中缓存,version 只应起 1 次: %d", got)
+	}
+	// 换成新版本(内容、大小/时间都变)后要重新探测
+	script2 := "#!/bin/sh\necho x >> " + counter + "\nprintf 'sing-box version 1.15.0\n'\n"
+	if err := os.WriteFile(bin, []byte(script2), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	later := time.Now().Add(2 * time.Second)
+	_ = os.Chtimes(bin, later, later)
+	if v := ReadKernelVersion(context.Background(), bin); !v.OK || v.Version != "1.15.0" {
+		t.Fatalf("升级内核后应重新探测: %+v", v)
+	}
+	b, _ = os.ReadFile(counter)
+	if got := strings.Count(strings.TrimSpace(string(b)), "x"); got != 2 {
+		t.Errorf("升级后应重新起一次: %d", got)
 	}
 }
