@@ -18,6 +18,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
 
@@ -106,8 +107,26 @@ func newDP(t *testing.T, cfg map[string]any, svc *fakeSvc) *Deployer {
 		Health:        markerHealth,
 		HealthTimeout: 60 * time.Millisecond, StableFor: 5 * time.Millisecond, Poll: 2 * time.Millisecond,
 		VerifySettle: 5 * time.Millisecond,
+		// 读节点选择最多等 5 毫秒:测试里不该白等 511 那 30 秒
+		NodeSelectionTimeout: 5 * time.Millisecond,
 	}
 }
+
+// statusSeq 让 Status 按给定序列回答(第 n 次调用返回 seq[n-1],超出取最后一个)。
+// 部署按顺序问:第 1 次是部署前的现状,第 2、3 次是起完后的两眼 —— 所以
+// statusSeq(svc, true, true, false) 是「部署前在跑、第二眼发现它崩了」;
+// statusSeq(svc, false, true, false) 是「部署前没在跑、起完第二眼又崩了」。
+func statusSeq(svc *fakeSvc, seq ...bool) {
+	svc.alive = func(i int) bool {
+		if i >= 1 && i <= len(seq) {
+			return seq[i-1]
+		}
+		return seq[len(seq)-1]
+	}
+}
+
+// crashAt 第二眼发现内核崩了(部署前在跑)。
+func crashAt(svc *fakeSvc, n int) { statusSeq(svc, true, true, false) }
 
 func writeCfg(t *testing.T, d *Deployer, marker string) []byte {
 	t.Helper()
@@ -348,15 +367,18 @@ func TestDeployStartFailureRollsBack(t *testing.T) {
 	}
 }
 
-func TestDeployVerifyFailureRollsBack(t *testing.T) {
+// 第二眼发现内核崩了 → 回滚到直连(511 实测:0/1/2 秒崩都是 verify 回滚)。
+func TestDeployCrashAtSecondLookRollsBack(t *testing.T) {
 	svc := &fakeSvc{running: true}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	crashAt(svc, 3)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "健康检查没通过") || !strings.Contains(res.Message, "已恢复直连") {
+	if res.OK || res.Stage != StageVerify || !res.RolledBack ||
+		!strings.Contains(res.Message, "内核启动后未在运行") || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
 	}
-	if b := readCfg(t, d); !bytes.Contains(b, []byte(`"bad"`)) {
+	if b := readCfg(t, d); !bytes.Contains(b, []byte(`"new"`)) {
 		t.Fatalf("配置不该换回旧的: %s", b)
 	}
 	if svc.callList() != "restart,stop" || svc.running {
@@ -364,9 +386,24 @@ func TestDeployVerifyFailureRollsBack(t *testing.T) {
 	}
 }
 
-func TestDeployVerifyFailureFirstTimeKeepsConfig(t *testing.T) {
+// 控制接口读不到(511 只拿它恢复节点选择)不影响部署成功:只记一行日志,内核在跑就是 running。
+func TestDeployNodeSelectionFailureKeepsRunning(t *testing.T) {
+	svc := &fakeSvc{running: true}
+	d := newDP(t, map[string]any{"marker": "bad"}, svc) // 假健康探针见到 bad 永远失败
+	writeCfg(t, d, "old")
+	res := d.Deploy(context.Background())
+	if !res.OK || res.Stage != StageRunning || res.RolledBack {
+		t.Fatalf("读不到节点选择不该让部署失败: %+v", res)
+	}
+	if svc.callList() != "restart,enable" || !svc.running {
+		t.Fatalf("不该回滚、不该停内核: %s running=%v", svc.callList(), svc.running)
+	}
+}
+
+func TestDeployCrashFirstTimeKeepsConfig(t *testing.T) {
 	svc := &fakeSvc{}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	statusSeq(svc, false, true, false) // 部署前没在跑 → start;第二眼崩了
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	res := d.Deploy(context.Background())
 	if res.OK || res.Stage != StageVerify || !res.RolledBack || !strings.Contains(res.Message, "已恢复直连") {
 		t.Fatalf("%+v", res)
@@ -382,7 +419,8 @@ func TestDeployVerifyFailureFirstTimeKeepsConfig(t *testing.T) {
 
 func TestDeployStoppedBeforeStaysStoppedAfterRollback(t *testing.T) {
 	svc := &fakeSvc{running: false}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	statusSeq(svc, false, true, false)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
 	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "已恢复直连") {
@@ -396,13 +434,14 @@ func TestDeployStoppedBeforeStaysStoppedAfterRollback(t *testing.T) {
 // 回滚自己（停内核）也失败:如实说「恢复直连未完成」并带上步骤名与原因,不能报成已恢复。
 func TestDeployRollbackStopAlsoFails(t *testing.T) {
 	svc := &fakeSvc{running: true}
+	crashAt(svc, 3)
 	svc.doFn = func(action string, n int) (system.ActionResult, error, bool) {
 		if n == 2 {
 			return system.ActionResult{OK: false, Code: 3, Stderr: "boom"}, nil, true
 		}
 		return system.ActionResult{}, nil, false
 	}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
 	if res.OK || !res.RolledBack || !strings.Contains(res.Message, "恢复直连未完成（stop-core: ") || !strings.Contains(res.Message, "boom") {
@@ -413,20 +452,46 @@ func TestDeployRollbackStopAlsoFails(t *testing.T) {
 	}
 }
 
-func TestDeployCrashDuringStableWindow(t *testing.T) {
+// 部署期不做 auto_redirect 降级(511 实测:0/1/2 秒带 auto-redirect 原话时,原样再起一次之后直接回滚),
+// 降级只发生在后台盯防里。
+func TestDeployNoAutoRedirectDegradeDuringDeploy(t *testing.T) {
 	svc := &fakeSvc{running: true}
-	d := newDP(t, map[string]any{"marker": "new"}, svc)
+	crashAt(svc, 3)
+	d := newDP(t, map[string]any{"marker": "new", "inbounds": []any{
+		map[string]any{"type": "tun", "interface_name": "openbox-tun", "auto_redirect": true},
+	}}, svc)
 	writeCfg(t, d, "old")
-	// 健康检查通过的同时内核「崩了」:稳定期结束再查时 Status 报没在跑
-	d.Health = func(ctx context.Context, cfg map[string]any) error {
-		svc.mu.Lock()
-		svc.alive = func(int) bool { return false }
-		svc.mu.Unlock()
-		return nil
+	logCalls := 0
+	d.KernelLog = func(context.Context) []string {
+		// 第一次读是重启前的标记(还没有新日志);之后每次崩都留下一行 auto-redirect 的 FATAL
+		logCalls++
+		if logCalls == 1 {
+			return nil
+		}
+		return []string{`Fri Dec  4 21:35:08 2026 daemon.err sing-box[300]: FATAL[0000] auto-redirect: setup nftables: exit status 1`}
 	}
+	rebuilt := 0
+	d.Rebuild = func(context.Context, map[string]any) (*Built, error) {
+		rebuilt++
+		return &Built{Config: map[string]any{"marker": "new"}}, nil
+	}
+	old := kernelwatch.StartRetrySettle
+	kernelwatch.StartRetrySettle = time.Millisecond
+	t.Cleanup(func() { kernelwatch.StartRetrySettle = old })
+
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !strings.Contains(res.Message, "后又出问题") {
-		t.Fatalf("稳定期内崩溃要被抓住: %+v", res)
+	if res.OK || res.Stage != StageVerify || !res.RolledBack {
+		t.Fatalf("部署期该回滚而不是降级: %+v", res)
+	}
+	if rebuilt != 0 {
+		t.Fatalf("部署期不该重新生成纯 tun 配置,实际 %d 次", rebuilt)
+	}
+	if strings.Contains(res.Message, "纯 tun") {
+		t.Fatalf("提示里不该出现降级说明: %s", res.Message)
+	}
+	// 原样再起一次:restart(新配置)→ restart(重试)→ stop(回滚)
+	if svc.callList() != "restart,restart,stop" {
+		t.Fatalf("调用序列:%s", svc.callList())
 	}
 }
 
@@ -727,10 +792,12 @@ func TestDeploySavesFailoverPlanOnlyOnSuccess(t *testing.T) {
 		t.Fatalf("成功的部署应存一次计划: %+v saved=%v", res, saved)
 	}
 
-	// 健康检查没过 → 回滚,旧配置对应的旧计划还在,不能存新的
+	// 第二眼发现内核崩了 → 回滚,旧配置对应的旧计划还在,不能存新的
 	saved = nil
-	d2 := newDP(t, map[string]any{"marker": "bad"}, &fakeSvc{running: true})
-	d2.Build = &fakeBuild{built: &Built{Config: map[string]any{"marker": "bad"}, Failover: []any{"plan-2"}}}
+	svc2 := &fakeSvc{running: true}
+	crashAt(svc2, 3)
+	d2 := newDP(t, map[string]any{"marker": "new"}, svc2)
+	d2.Build = &fakeBuild{built: &Built{Config: map[string]any{"marker": "new"}, Failover: []any{"plan-2"}}}
 	d2.SavePlan = func(v any) error { saved = append(saved, v); return nil }
 	writeCfg(t, d2, "old")
 	if res := d2.Deploy(context.Background()); res.OK || len(saved) != 0 {

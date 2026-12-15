@@ -117,18 +117,19 @@ func TestDeployPrecheckFailureRollsBackToDirect(t *testing.T) {
 	}
 }
 
-// 健康检查没过 → 回滚到直连(不是换回旧配置)。
-func TestDeployVerifyFailureRollsBackToDirect(t *testing.T) {
+// 第二眼发现内核崩了 → 回滚到直连(不是换回旧配置)。
+func TestDeployCrashAtSecondLookRollsBackToDirect(t *testing.T) {
 	ev := &events{}
 	svc := recSvc(ev, true)
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	crashAt(svc, 3)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	d.Rollback = func(context.Context) (string, bool) { ev.add("回滚"); return "已恢复直连", true }
 	res := d.Deploy(context.Background())
 	if res.OK || res.Stage != StageVerify || !res.RolledBack {
 		t.Fatalf("%+v", res)
 	}
-	if got := marker(readCfg(t, d)); got != "bad" {
+	if got := marker(readCfg(t, d)); got != "new" {
 		t.Fatalf("回滚是「回直连」,不换回旧配置(上游同一语义): %s", got)
 	}
 	if ev.String() != "restart,回滚" {
@@ -139,7 +140,8 @@ func TestDeployVerifyFailureRollsBackToDirect(t *testing.T) {
 // 回滚没成功时如实说清是哪一步(不能说「已恢复直连」)。
 func TestDeployRollbackFailureIsReported(t *testing.T) {
 	svc := &fakeSvc{running: true}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	crashAt(svc, 3)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	d.Rollback = func(context.Context) (string, bool) {
 		return "恢复直连未完成（restore-dns: dnsmasq 没应答）", false
@@ -192,7 +194,8 @@ func TestDeployConflictCheckRunsEvenWhenRunning(t *testing.T) {
 // 没有回滚器时至少把内核停掉,并把结果说清楚。
 func TestDeployWithoutRollbackStopsKernel(t *testing.T) {
 	svc := &fakeSvc{running: true}
-	d := newDP(t, map[string]any{"marker": "bad"}, svc)
+	crashAt(svc, 3)
+	d := newDP(t, map[string]any{"marker": "new"}, svc)
 	writeCfg(t, d, "old")
 	res := d.Deploy(context.Background())
 	if res.OK || !strings.Contains(res.Message, "已恢复直连") {

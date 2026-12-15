@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelrestart"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 )
@@ -109,6 +110,8 @@ func (d *Deployer) lateWatch(mark logMark, autoRedirect, fallbackTried bool) fun
 					if !res.OK {
 						return errors.New(describe(res, nil))
 					}
+					// 降级重启也是「面板刚重启过内核」:看门狗的宽限从这一刻起算。
+					kernelrestart.Mark()
 					return nil
 				})
 			},

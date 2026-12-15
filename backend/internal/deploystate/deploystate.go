@@ -194,6 +194,11 @@ func (s *Service) clearWatchCancel(id int64) {
 	}
 }
 
+// Record 把一条不是部署流程产生的结论写进最近一次部署状态。
+// 现在只有内核看门狗(internal/kernelwatchdog)熔断时用:内核被停掉、恢复直连、关了自启,
+// 「最近一次部署」得如实变成失败,不然面板还显示着上次部署成功。
+func (s *Service) Record(stage, message string) { s.save(false, stage, message, nil) }
+
 // save 把一次结果写进状态文件(超长消息截断)。
 func (s *Service) save(ok bool, stage, msg string, badTags []string) {
 	if r := []rune(msg); len(r) > maxMsgLen {

@@ -21,11 +21,12 @@ import (
 const (
 	// VerifySettle 是「第二眼」的间隔。
 	VerifySettle = 3000 * time.Millisecond
-	// StartRetrySettle 是「原样再起一次」之前的等待。
-	StartRetrySettle = 2000 * time.Millisecond
 )
 
 var (
+	// StartRetrySettle 是「原样再起一次」之前的等待。做成变量是为了让单测能把它调小
+	// (真机路径照旧是上游的 2 秒)。
+	StartRetrySettle = 2000 * time.Millisecond
 	// TransientWaits 是临时性错误原样重起的间隔(最多三次)。
 	TransientWaits = []time.Duration{2 * time.Second, 5 * time.Second, 10 * time.Second}
 	// LateWaits 是确认在跑之后后台再看几眼的间隔。

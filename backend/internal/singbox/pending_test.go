@@ -555,10 +555,12 @@ func TestDeployDoesNotRecordOnFailure(t *testing.T) {
 			writeCfg(t, d, "old")
 			return d, tr
 		},
-		"健康检查没过回滚": func(t *testing.T) (*Deployer, *fakeTracker) {
+		"第二眼崩溃回滚": func(t *testing.T) (*Deployer, *fakeTracker) {
 			var log []string
 			tr := &fakeTracker{log: &log, snapFP: Fingerprint{ReasonNodes: "n1"}}
-			d := trackedDeployer(t, &fakeSvc{running: true}, tr, map[string]any{"marker": "bad"})
+			svc := &fakeSvc{running: true}
+			crashAt(svc, 3)
+			d := trackedDeployer(t, svc, tr, map[string]any{"marker": "new"})
 			writeCfg(t, d, "old")
 			return d, tr
 		},

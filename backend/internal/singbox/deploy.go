@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"net/url"
@@ -25,6 +26,7 @@ import (
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/deploycancel"
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelrestart"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
@@ -138,6 +140,9 @@ type Deployer struct {
 	Poll          time.Duration
 	// VerifySettle 是「看第二眼」之前的等待,默认 3 秒(上游 VERIFY_SETTLE_MS)。测试里调小。
 	VerifySettle time.Duration
+	// NodeSelectionTimeout 是「读新内核的出站节点选择」最多等多久(上游 511 实测约 30 秒)。
+	// 读不到只记一行日志、部署照常成功(见 waitNodeSelection)。
+	NodeSelectionTimeout time.Duration
 
 	mu sync.Mutex
 	// gen 是部署代次:后台盯防据此判断「已经有新的部署开始了」(上游 deploy-runner 的 serial);
@@ -371,27 +376,27 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		return d.toDirect(actx, StageStart, msg)
 	}
 
-	// 4. 重启内核并确认它真的在跑(上游 deploy.mjs 第 8~9 步):重启前记日志标记;起完看两眼
+	// 4. 重启内核并确认它真的在跑(上游 v0.1.511 实测口径):重启前记日志标记;起完看两眼
 	// (立刻、3 秒后),而不是一眼 —— procd 会把崩掉的内核立刻拉起来形成死循环,只看第一眼正好撞上
-	// 「刚起来还没死」的那一瞬;崩了读新进程的 FATAL,按它决定原样再起一次 / 降级纯 tun / 回滚。
+	// 「刚起来还没死」的那一瞬;崩了读新进程的 FATAL,按它决定原样再起一次 / 回滚。
+	// 部署期**不做** auto_redirect 降级(实测 511:0/1/2 秒带 auto-redirect FATAL 时,原样再起一次之后
+	// 直接回滚 verify);降级只发生在「确认在跑之后」的后台盯防里(8 秒 auto_redirect 实测降级成纯 tun 并 running)。
 	action := "start"
 	if before.Running {
 		action = "restart"
 	}
 	autoRedirect := autoRedirectOf(built.Config)
-	fallbackTried := false
 	warning := ""
 	retry := startRetry{autoRedirect: autoRedirect}
 	var logMark logMark
 	for {
-		// 降级之后 auto_redirect 已经关了,重试策略要跟着回到「纯 tun」那一套等待,
-		// 否则纯 tun 的临时性错误还会按 auto_redirect 的 6/6/20/30/45 秒去等。
-		retry.autoRedirect = autoRedirect
 		logMark = d.kernelLogMark(actx)
 		res, err := d.Service.Do(actx, d.ServiceName, action)
 		if err != nil || !res.OK {
 			return d.toDirect(actx, StageStart, "内核"+actionName(action)+"失败:"+describe(res, err))
 		}
+		// 面板刚重启过内核:看门狗在这之后的一小段时间里不把「没在跑」当异常(见 internal/kernelrestart)。
+		kernelrestart.Mark()
 		crashed := false
 		for _, wait := range []time.Duration{0, d.verifySettle()} {
 			if wait > 0 && !sleep(actx, wait) {
@@ -408,13 +413,12 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 				break
 			}
 		}
-		var herr error
 		if !crashed {
-			// 进程在跑,再确认控制接口答话(比上游多这一道:内核活着但控制接口没起来时也能早点发现)
-			herr = d.waitHealthy(actx, built.Config)
-			crashed = herr != nil
-		}
-		if !crashed {
+			// 进程在跑:读新内核的出站节点选择。511 读不到只记一行日志、部署照常成功
+			// (实测:内核在跑但控制接口永不答话时,511 仍然返回 running,部署约 38 秒)。
+			if err := d.waitNodeSelection(actx, built.Config); err != nil {
+				slog.Info("[deploy] 恢复节点选择未完成:无法读取新内核的出站节点选择", "error", err)
+			}
 			break
 		}
 		fatal := d.lastKernelFatal(actx, logMark)
@@ -425,26 +429,8 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			action = "restart"
 			continue
 		}
-		// auto_redirect 在 nftables 那层起不来:关掉它重新生成配置,按纯 tun 再起一次(只试一次)。
-		// 只删字段不行 —— 排除表、DNS 改写、入口旁路都跟着变,所以整份重新生成。
-		if autoRedirect && !fallbackTried && d.Rebuild != nil && autoRedirectFatal.MatchString(fatal) {
-			if nb, berr := d.Rebuild(actx, map[string]any{"tun": map[string]any{"autoRedirect": false}}); berr == nil {
-				if aerr := d.applyRebuilt(actx, nb); aerr == nil {
-					fallbackTried, autoRedirect, built = true, false, nb
-					warning = kernelwatch.FallbackWarning(fatal)
-					action = "restart"
-					continue
-				}
-			}
-		}
-		if fatal != "" {
-			return d.crashResult(actx, StageVerify, fatal)
-		}
-		if herr != nil {
-			return d.toDirect(actx, StageVerify, "内核已"+actionName(action)+",但健康检查没通过:"+herr.Error())
-		}
 		// 进程没在跑、又没留下 FATAL(被杀 / OOM):上游那句「内核启动后未在运行」
-		return d.crashResult(actx, StageVerify, "")
+		return d.crashResult(actx, StageVerify, fatal)
 	}
 	// 5. 部署成功 = 这台机器确实要用这个内核,打开它的开机自启。
 	// 上游就是这么做的(装完/部署后重启路由器内核自己回来),否则用户每次重启后
@@ -466,7 +452,9 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			}
 		}
 	}
-	watch := d.lateWatch(logMark, autoRedirect, fallbackTried)
+	// 后台盯防:确认在跑之后继续盯,晚崩的照样降级或回滚(511 实测 3 秒崩约 +12 秒回滚、
+	// 8 秒 auto_redirect 降级成纯 tun 并 running、20/50 秒不回收)。部署期没有降级过,所以是 false。
+	watch := d.lateWatch(logMark, autoRedirect, false)
 	return DeployResult{OK: true, Stage: StageRunning, Message: joinNote("已应用并正常运行", joinNote(warning, note)), BadTags: []string{}, Watch: watch}
 }
 
@@ -571,6 +559,37 @@ func (d *Deployer) healthTimeout() time.Duration {
 		return d.HealthTimeout
 	}
 	return 20 * time.Second
+}
+
+// nodeSelectionTimeout 是「读新内核的出站节点选择」最多等多久(511 实测约 30 秒)。
+func (d *Deployer) nodeSelectionTimeout() time.Duration {
+	if d.NodeSelectionTimeout > 0 {
+		return d.NodeSelectionTimeout
+	}
+	return 30 * time.Second
+}
+
+// waitNodeSelection 读新内核的出站节点选择(控制接口答话)。511 只拿它恢复节点选择,读不到记一行
+// 「恢复节点选择未完成:无法读取新内核的出站节点选择」就继续,部署照常算成功 —— 所以这里不查服务
+// 状态(崩没崩由前面的两眼和后面的后台盯防负责),也不做「稳定一小会儿」的复核。
+func (d *Deployer) waitNodeSelection(ctx context.Context, cfg map[string]any) error {
+	health := d.Health
+	if health == nil {
+		health = DefaultHealth
+	}
+	deadline := time.Now().Add(d.nodeSelectionTimeout())
+	var last error
+	for {
+		if last = health(ctx, cfg); last == nil {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return last
+		}
+		if !sleep(ctx, d.poll()) {
+			return ctx.Err()
+		}
+	}
 }
 
 func (d *Deployer) stableFor() time.Duration {

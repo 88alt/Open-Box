@@ -74,7 +74,6 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/contentfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/controllerproxy"
 	"github.com/timeflysoon/Open-Box/backend/internal/core"
-	"github.com/timeflysoon/Open-Box/backend/internal/corewatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/deployflow"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploykernel"
 	"github.com/timeflysoon/Open-Box/backend/internal/deploystate"
@@ -97,6 +96,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/kerneldns"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelgen"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelswitch"
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatchdog"
 	"github.com/timeflysoon/Open-Box/backend/internal/latencyhistory"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 	"github.com/timeflysoon/Open-Box/backend/internal/nameguard"
@@ -862,9 +862,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 算运行时长,侧边栏「运行时长」才有值。CoreComm 读当前内核名(sing-box / mihomo)当进程名。
 	svcCtl := &system.Services{Kind: initKind, Run: system.ExecRunner, RunLog: system.ExecRunnerCap(1 << 20), ProcUptime: system.ReadProcUptime,
 		CoreComm: func() string { k, _ := kernelOf(); return k }}
-	// 内核看门狗(v0.1.495):面板侧独立观察内核是否反复退出。适配成 corewatch.Controller,
-	// 复用服务管理器读到的运行状态与运行时长(读不到时长就当作「不知道」,不计入稳定运行)。
-	coreWatch := corewatch.New(coreWatchController{svc: svcCtl, name: cfg.CoreService}, corewatch.Options{Log: log})
 	// 冲突名单与判定和上游 system/conflicts.mjs 同一份:六个代理插件的 init 脚本 + 运行目录。
 	// 自己的内核服务不在名单里,不用排除。
 	conflictDetector := &system.ConflictDetector{
@@ -947,14 +944,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 容器自检:只在 Docker 里跑时返回,不在容器里返回 nil(状态里就不出现 container)
 		Container: func(ctx context.Context) *system.ContainerCheck {
 			return system.ProbeContainer(ctx, system.ExecRunnerCap(64), firstLANIP(), "")
-		},
-		// 内核看门狗(v0.1.495):内核在短时间内反复退出时暂停自动回收并给出原因
-		CoreWatch: func() *serviceapi.CoreWatchStatus {
-			if coreWatch == nil {
-				return nil
-			}
-			st := coreWatch.Status()
-			return &serviceapi.CoreWatchStatus{Tripped: st.Tripped, Crashes: st.Crashes, Since: st.Since, LastError: st.LastError}
 		},
 	})
 	// 订阅保存 / 刷新后的 applied:与服务状态的 pendingRestart 同一个判断(内核在跑才算,判断不了当作没有)
@@ -1766,8 +1755,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		m, _ := dns["mode"].(string)
 		return m
 	}
-	// 同一份生成器:正常部署用它 BuildMihomo,auto_redirect 起不来降级成纯 tun 时用 BuildMihomoPatch
-	// 重新装配(与 sing-box 那条的 Build/BuildPatch 同形)。
+	// 同一份生成器:正常部署用它 BuildMihomo(与 sing-box 那条的 Build 同形)。
 	mihomoBuilder := kernelgen.MihomoBuilder{Gen: kg}
 	// mihomo 的在线更新:只在差异限于 proxies / proxy-groups(只有节点变了)时重载,别的段落一变就
 	// 交给重启(见 hotapply.MihomoSwap 的说明)。
@@ -1789,8 +1777,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	hotSvc.Mihomo.SyncPlan = syncFailoverPlan
 	mihomoDeployer := &mihomo.Deployer{
-		Build:   mihomoBuilder,
-		Rebuild: mihomoBuilder.BuildMihomoPatch,
+		Build: mihomoBuilder,
 		// 起内核失败时读它的 FATAL、认得出「再起一次就好」的两类错误(见 Deployer.KernelLog)
 		KernelLog: func(ctx context.Context) []string { return svcCtl.KernelLogLines(ctx, "mihomo") },
 		Paths: mihomo.ArtifactPaths{
@@ -1880,6 +1867,22 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return nil
 		}}
 	appDeploySvc = deploySvc
+	// 内核看门狗(上游 v0.1.511 的 collector.KernelWatchdog):内核异常停机先自动拉起,
+	// 10 分钟内再次异常就熔断 —— 停内核、恢复直连、关开机自启,并把最近一次部署状态写成失败。
+	kernelWatchdog := kernelwatchdog.New(kernelWatchdogAdapter{
+		svc:  svcCtl,
+		name: cfg.CoreService,
+		comm: func() string { k, _ := kernelOf(); return k },
+		busy: deploySvc.Busy,
+		fuse: func(ctx context.Context) error {
+			rollbackToDirect.Run(ctx)
+			if _, err := svcCtl.Do(ctx, cfg.CoreService, "disable"); err != nil {
+				return err
+			}
+			return nil
+		},
+		record: func(message string) { deploySvc.Record(singbox.StageVerify, message) },
+	}, kernelwatchdog.Options{Log: log})
 	// 部署在进行时在线更新让路(那次部署会把所有改动一起应用)
 	hotDeploying = deploySvc.Busy
 	// 服务接口的「启动 / 重启」也走这条路:界面承诺「按当前设置重新生成配置」,这里兑现它
@@ -2926,9 +2929,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		go bandwidthSvc.Loop(ctx)
 		flipDone := make(chan struct{})
 		go func() { defer close(flipDone); flipSync.Run(ctx) }()
-		// 内核看门狗(v0.1.495):独立观察内核是否反复退出;ctx 取消即退出
+		// 内核看门狗(511):独立观察内核是否异常停机;ctx 取消即退出
 		watchDone := make(chan struct{})
-		go func() { defer close(watchDone); coreWatch.Run(ctx) }()
+		go func() { defer close(watchDone); kernelWatchdog.Run(ctx) }()
 		nqDone := make(chan struct{})
 		go func() { defer close(nqDone); nqSvc.Run(ctx) }() // 退出前会再写一次盘,要等它
 		return func() { wait(); <-done; <-nqDone; <-watchDone; <-flipDone }

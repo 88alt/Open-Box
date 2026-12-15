@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatch"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
 )
@@ -125,10 +126,7 @@ func newDep(t *testing.T, svc *fakeSvc, res *BuildResult) *Deployer {
 		Service:       svc,
 		ServiceName:   "openbox",
 		HealthTimeout: 80 * time.Millisecond,
-		StableFor:     5 * time.Millisecond,
 		Poll:          5 * time.Millisecond,
-		// 「看两眼」的间隔也调小,否则每个用例白等 3 秒
-		VerifySettle: 5 * time.Millisecond,
 	}
 }
 
@@ -193,7 +191,6 @@ func TestMihomoDeployCheckFailsTouchesNothing(t *testing.T) {
 		Service:       svc,
 		ServiceName:   "openbox",
 		HealthTimeout: 50 * time.Millisecond,
-		StableFor:     time.Millisecond,
 		Poll:          time.Millisecond,
 	}
 	res := d.Deploy(context.Background())
@@ -208,8 +205,9 @@ func TestMihomoDeployCheckFailsTouchesNothing(t *testing.T) {
 	}
 }
 
-// 健康检查不过(控制接口 401,正是真机那次问题的形状)要回滚,并重启回旧配置。
-func TestMihomoDeployVerifyFailsRollsBack(t *testing.T) {
+// 控制接口答不上话(401,正是真机那次问题的形状):511 的口径是恢复原内核设置,
+// stage=start、提示「未收到目标内核的控制接口响应,已恢复原内核设置」,不换回直连。
+func TestMihomoDeployVerifyFailsRestoresKernel(t *testing.T) {
 	_, goodAddr := fakeController(t, "old-secret")
 	badSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusUnauthorized)
@@ -227,22 +225,23 @@ func TestMihomoDeployVerifyFailsRollsBack(t *testing.T) {
 	}
 
 	res := d.Deploy(context.Background())
-	// 回滚是「回直连」(上游 deploy.mjs 的 rollbackToDirect):停内核,不换回旧配置。
-	if res.OK || res.Stage != MihomoStageVerify || !res.RolledBack {
+	if res.OK || res.Stage != MihomoStageStart {
 		t.Fatalf("%+v", res)
 	}
-	if !strings.Contains(res.Message, "401") {
-		t.Fatalf("原因里应有 401:%s", res.Message)
+	if !strings.Contains(res.Message, "未收到目标内核的控制接口响应") {
+		t.Fatalf("原因应是控制接口没答话:%s", res.Message)
 	}
-	if !strings.Contains(res.Message, "已恢复直连") {
-		t.Fatalf("应说明回滚到直连:%s", res.Message)
+	if !strings.Contains(res.Message, "已恢复原内核设置") {
+		t.Fatalf("应说明已恢复原内核设置:%s", res.Message)
 	}
-	// 调用序列:restart(新配置)→ stop(回滚到直连)
-	if c := svc.callList(); c != "restart,stop" {
+	// 调用序列:restart(新配置)→ restart(恢复原内核);不 stop、不回直连
+	if c := svc.callList(); c != "restart,restart" {
 		t.Fatalf("调用序列:%s", c)
 	}
-	if st, _ := svc.Status(context.Background(), "mihomo"); st.Running {
-		t.Fatal("回滚到直连后内核应当停下")
+	// 落盘的应是恢复后的旧配置
+	text, err := os.ReadFile(d.Paths.Config)
+	if err != nil || !strings.Contains(string(text), "old-secret") {
+		t.Fatalf("该写回旧配置:%v %s", err, text)
 	}
 }
 
@@ -277,7 +276,8 @@ func testResultTun(addr, secret string, autoRedirect bool) *BuildResult {
 	return &BuildResult{Config: m}
 }
 
-// 起不来的原因要写进提示里(上游 crashMessage):只报「内核启动后未在运行」用户没法排查。
+// 起不来:按内核原话原样再起一次(tun 撞旧状态),仍不行就恢复原内核设置。
+// 511 的提示是「内核没有进入运行状态,<恢复结果>」,stage=start。
 func TestMihomoDeployReportsKernelFatal(t *testing.T) {
 	_, addr := fakeController(t, "s")
 	log := &fakeLog{}
@@ -291,31 +291,32 @@ func TestMihomoDeployReportsKernelFatal(t *testing.T) {
 	}
 	d := newDep(t, svc, testResult(addr, "s"))
 	d.KernelLog = log.get
+	old := kernelwatch.StartRetrySettle
+	kernelwatch.StartRetrySettle = time.Millisecond
+	t.Cleanup(func() { kernelwatch.StartRetrySettle = old })
 
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != MihomoStageVerify || !res.RolledBack {
+	if res.OK || res.Stage != MihomoStageStart {
 		t.Fatalf("%+v", res)
 	}
-	if !strings.Contains(res.Message, "configure tun interface") {
-		t.Fatalf("提示里要有内核原话:%s", res.Message)
+	if !strings.Contains(res.Message, reasonNotRunning) {
+		t.Fatalf("原因应是内核没有进入运行状态:%s", res.Message)
 	}
-	if !strings.Contains(res.Message, "已恢复直连") {
-		t.Fatalf("提示里要有回滚结果:%s", res.Message)
+	// 恢复原内核时内核照样起不来,要如实说恢复失败
+	if !strings.Contains(res.Message, "恢复原内核失败："+reasonNotRunning) {
+		t.Fatalf("恢复失败要如实说:%s", res.Message)
 	}
-	// 起 tun 撞旧状态:原样再起一次(restart → restart),第二次还不行就回滚
-	if c := svc.callList(); c != "restart,restart,stop" {
+	// 起 tun 撞旧状态:原样再起一次(restart → restart),第二次还不行就恢复原内核(再 restart)
+	if c := svc.callList(); c != "restart,restart,restart" {
 		t.Fatalf("调用序列:%s", c)
 	}
 }
 
-// auto_redirect 在 nftables 那层起不来:关掉它重新生成配置、按纯 tun 再起一次。
-func TestMihomoDeployAutoRedirectFallsBackToTun(t *testing.T) {
+// 511 的 mihomo 没有 auto_redirect 降级:带 auto-redirect 原话时只原样再起一次,
+// 仍不行就恢复原内核设置,不会重新生成一份纯 tun 配置(实测 0/2/8 秒都不降级)。
+func TestMihomoDeployAutoRedirectRetriesButDoesNotDegrade(t *testing.T) {
 	_, addr := fakeController(t, "s")
 	log := &fakeLog{}
-	// 先灌满 >4 KiB 的旧日志:重启标记之前的行再多，也不能影响标记之后的 FATAL 判定。
-	for i := 0; i < 300; i++ {
-		log.add(`Fri Dec  4 21:35:08 2026 daemon.info mihomo[100]: time="2026-12-04T21:35:08Z" level=info msg="filler line ` + strconv.Itoa(i) + `"`)
-	}
 	svc := &fakeSvc{running: true, dieAfterStart: true}
 	pid := 300
 	svc.afterStart = func() {
@@ -325,38 +326,24 @@ func TestMihomoDeployAutoRedirectFallsBackToTun(t *testing.T) {
 	}
 	d := newDep(t, svc, testResultTun(addr, "s", true))
 	d.KernelLog = log.get
-	rebuilt := 0
-	d.Rebuild = func(_ context.Context, patch map[string]any) (*BuildResult, error) {
-		rebuilt++
-		if got := patch["tun"].(map[string]any)["autoRedirect"]; got != false {
-			t.Fatalf("降级补丁要关掉 auto_redirect,得到 %v", got)
-		}
-		// 换成纯 tun 之后能起来:不再崩,也不再写新日志
-		svc.setDie(false)
-		svc.afterStart = nil
-		return testResultTun(addr, "s", false), nil
-	}
+	old := kernelwatch.StartRetrySettle
+	kernelwatch.StartRetrySettle = time.Millisecond
+	t.Cleanup(func() { kernelwatch.StartRetrySettle = old })
 
 	res := d.Deploy(context.Background())
-	if !res.OK {
-		t.Fatalf("降级后起来了就该报成功:%+v", res)
+	if res.OK || res.Stage != MihomoStageStart {
+		t.Fatalf("不该降级成纯 tun:%+v", res)
 	}
-	if rebuilt != 1 {
-		t.Fatalf("只该降级一次,实际 %d 次", rebuilt)
+	if strings.Contains(res.Message, "纯 tun") {
+		t.Fatalf("511 mihomo 不降级:%s", res.Message)
 	}
-	if !strings.Contains(res.Message, "纯 tun") {
-		t.Fatalf("提示里要说明已降级:%s", res.Message)
-	}
-	// 落盘的是降级后的配置,而且 .prev 还是这次部署之前那份
+	// 落盘的仍是这份带 auto-redirect 的配置(没被重新生成过)
 	text, err := os.ReadFile(d.Paths.Config)
-	if err != nil {
-		t.Fatal(err)
+	if err != nil || !strings.Contains(string(text), "auto-redirect: true") {
+		t.Fatalf("配置不该被改写:%v %s", err, text)
 	}
-	if !strings.Contains(string(text), "auto-redirect: false") {
-		t.Fatalf("落盘的该是纯 tun 配置:%s", text)
-	}
-	if res.Watch == nil {
-		t.Fatal("部署成功后该交出后台盯防")
+	if res.Watch != nil {
+		t.Fatal("511 mihomo 没有后台盯防")
 	}
 }
 
@@ -470,4 +457,19 @@ func (f *fakeTracker) Record(fp singbox.Fingerprint) error {
 	f.recordCalls++
 	f.recorded = fp
 	return nil
+}
+
+// 511 的 mihomo 没有「3 秒后再看一眼」的第二眼,也没有后台盯防:
+// 起来立刻又崩的,部署当场判失败(stage=start),不交出 Watch。
+func TestMihomoNoSecondLookOrWatch(t *testing.T) {
+	_, addr := fakeController(t, "s")
+	svc := &fakeSvc{running: true, dieAfterStart: true}
+	d := newDep(t, svc, testResult(addr, "s"))
+	res := d.Deploy(context.Background())
+	if res.OK || res.Stage != MihomoStageStart || res.Watch != nil {
+		t.Fatalf("511 mihomo 应返回 start 且不交出盯防: %+v", res)
+	}
+	if !strings.Contains(res.Message, reasonNotRunning) {
+		t.Fatalf("原因应是内核没有进入运行状态:%s", res.Message)
+	}
 }
