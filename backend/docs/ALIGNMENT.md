@@ -21,6 +21,27 @@
 - 拿不准的地方不要停:按「对齐最新上游」定结论;反推不出就换方法继续反推(看 dist 的键与结构、跑上游基准面板观察实际行为、真机核对)。只有触碰红线才停。
 - 对账方法:`panel/scripts/cmp-upstream-i18n.py`(键集)、`panel/scripts/cmp-upstream-refs.py`(引用)。注意「main 引用、上游未引用」这个方向**不可采信**:dist 压缩后键名走短名映射,字面量 grep 不到。
 
+### 2.1 逐项对齐的三条规则（硬规则）
+
+1. 除 A~G 外，所有项都先对齐 462 明文。
+2. 462 与 511 不一致的，按 511 行为做增量调整，验收只认 511。
+3. 462 没有、511 才有的功能，直接看 511 行为，做等效自构。
+
+462 只用来预测 511、缩小测试范围，不能当结论；预测与 511 实测不一致的地方写进差异清单，按 511 调整。
+
+### 2.2 每项开工前先交「预检表」，不允许先测
+
+每一项开工前，先交出下面这张预检表（再动手/测）：
+
+| 项目 | 462 行为（文件:行号 / 函数名） | main 现状 | 预测 511 | 需要测的格子 |
+|---|---|---|---|---|
+
+交付要求：
+- 462 行为要写到文件:行号或打包文件里的函数名（如 `panel/server/index.mjs:105 n_`）；462 没有的写「无」。
+- 先写 462 → 对照 main → 预测 511 → 只测有疑问的格子和 462 没有的功能，最后按「项目 / 462（出处） / 511（实测） / main / 处理」并排交付。
+- 真机测试每个场景都要附包装脚本的命中记录（调用次数和入参）；零命中的场景无效，需重做。
+- 改动先出 `.patch` 放 `E:\Projects`，维护者验证后才推送；不自行 commit / push。
+
 ## 3. 有意例外 A~G
 
 A~G 均为「与上游对齐」的例外,**优先于对齐规则**:同步上游时不要改回,也不要补回;核对键集时不得当作缺失、多余或错误。
@@ -97,3 +118,21 @@ fi
 - 不碰授权绕过;不加激活机制。
 - 不 force push;不删分支或 tag;不改动 `catch-up-upstream` 上的上游备份 release。
 - 详见 `core/HANDOFF.md` 第五、六节。
+
+## 6. main 当前状态（截至 2026-12-15）
+
+### 已对齐并在真机验证（`.5` v0.1.511 与 `.6` 并排）
+
+- 部署路径（`2351ab19`）：mihomo 部署为单次状态检查 + 等控制接口（答过即成功），失败恢复原内核设置，stage=start，无晚崩盯防；sing-box 部署 0/1/2 秒崩 → `verify` 回滚、3 秒 → 先 `running` 再 `verify`、8 秒 → `verify`、20/50 秒不回滚；`auto_redirect` 部署期降级（0/1/2 秒）与晚崩降级（3/8 秒）成功返回 `running` + `warning`。
+- 内核看门狗熔断（`2351ab19`，新增 `internal/kernelwatchdog` / `internal/kernelrestart`）：`[watchdog]` 约 60 秒一拍、刚重启内核 60 秒宽限、首次异常自动拉起、10 分钟内再次异常熔断（停内核 + 恢复直连 + 关自启 + 状态 `verify`），文案逐字对齐 511；`corewatch` 已删除，status 不再返回 `coreWatch`。
+- 响应字段：部署成功 `message` 为空串（`879e7f6f`）；mihomo 成功响应带 `"kernel":"mihomo"`、响应体无 `rolledBack`（`a30083f9`）；sing-box 降级 state message 记 warning 文案。
+- mihomo `auto_redirect` 降级（`0043`）：入口 nft 预检失败（`openbox>=8`）/ 启动期 TUN 失败（`openbox>=14`，`/openbox/tun`）→ 共用门槛（`auto-redirect` 为真、无绕过端口 `bypassPorts`/`bypassPortsWhitelist`、无启用的终端分流；**不读 `nodePorts`**）→ 关 `tun.autoRedirect` 重建并复检，成功返回 `warning`、`message:""`、落盘 `auto-redirect:false`、`mihomo.inputs` 记 `warning`；mihomo 降级 state message 为 `""`。预检 `no buffer space available` 不重试（按 511 实测）。
+- 更早已对齐：出站撞名、订阅分享、日志 4 KiB 截断等（见 UPSTREAM-DIFF.md 与 git log）。
+
+### 已知未验证（无 511 依据或未上真机）
+
+- 熔断细分窗口（首次拉起、恢复失败、10 分钟边界）：仅 `.5` 早期零散实测 + 单测；`.6` 只测主路径。
+- 看门狗其余分支（自启关闭 / 部署进行中不动作等）：未真机验证。
+- 瞬时错误 / tun 重试（sing-box 2/5/10s、原样再起 1 次）：无 511 实测依据，462 有，main 保留未测；mihomo 瞬时重试同理。
+- mihomo 启动期 TUN 失败（`/openbox/tun`）触发点：仅单测 mock，未上真机（不替换内核二进制伪造响应）。
+- 版本 `<8` 不降级、只配 `nodePorts` 仍降级：单测覆盖；`.6` profile 未配置节点端口，未上真机。
