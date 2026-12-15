@@ -73,7 +73,7 @@ func (d *Deployer) Deploy(ctx context.Context) singbox.DeployResult {
 		}
 		r := d.Mihomo.Deploy(ctx)
 		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags,
-			RolledBack: r.RolledBack, Busy: r.Busy, Watch: watchOf(r.Watch)})
+			Kernel: r.Kernel, RolledBack: r.RolledBack, Busy: r.Busy, Watch: watchOf(r.Watch)})
 	}
 	if d.SingBox == nil {
 		return singbox.DeployResult{Stage: singbox.StageError, BadTags: []string{},

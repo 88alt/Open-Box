@@ -48,7 +48,8 @@ type DeployResult struct {
 	Stage      string   `json:"stage"`
 	Message    string   `json:"message"`
 	BadTags    []string `json:"badTags"`
-	RolledBack bool     `json:"rolledBack,omitempty"`
+	Kernel     string   `json:"kernel,omitempty"`
+	RolledBack bool     `json:"-"`
 	Busy       bool     `json:"-"`
 	// Watch 非 nil:部署已经成功,但内核可能过一会儿才崩(post-start 排在 DNS 解析之后,
 	// 节点域名走超时时 nft 那步能拖到第 5 秒才 FATAL)。调用方负责在后台跑它,把结果写回部署状态。
@@ -358,7 +359,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	// 511 的 mihomo 路径没有「确认在跑之后继续盯」的后台盯防(实测 1/2/8/20/50 秒崩都不回收),
 	// 所以这里不交出 Watch;晚崩交给面板的内核看门狗(internal/kernelwatchdog)按 511 的口径处理。
 	return DeployResult{OK: true, Stage: MihomoStageRunning,
-		Message: note, BadTags: []string{}}
+		Message: note, BadTags: []string{}, Kernel: "mihomo"}
 }
 
 // 511 的两条失败原因(逐字):进程没起来 / 控制接口没答话。

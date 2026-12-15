@@ -54,8 +54,11 @@ type DeployResult struct {
 	// Warning:部署成功但有附带说明(目前只有 auto_redirect 起不来降级成纯 tun 时的那段话)。
 	// 上游 v0.1.511 实测:成功响应里 message 为空、这段话放在单独的 warning 字段里。
 	Warning string `json:"warning,omitempty"`
+	// Kernel:只有 mihomo 成功响应带 "kernel":"mihomo"(511 实测);sing-box 响应没有这个字段。
+	Kernel string `json:"kernel,omitempty"`
 	// RolledBack:新配置没能跑起来,已经换回旧配置。Message 里写着回滚后的状态。
-	RolledBack bool `json:"rolledBack,omitempty"`
+	// 只在 Go 内部分派用,不进 HTTP 响应(511 的响应体里没有 rolledBack)。
+	RolledBack bool `json:"-"`
 	// Busy:已有一次部署在进行,这次什么都没做(不进响应;HTTP 层据此回 409,也不记成「最近一次部署」)。
 	Busy bool `json:"-"`
 	// Watch 是「确认在跑之后继续盯一阵」的那段(上游 deploy.mjs 的 lateCrashWatch):

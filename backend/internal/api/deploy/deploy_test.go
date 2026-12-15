@@ -69,12 +69,29 @@ func TestStatusMapping(t *testing.T) {
 	}
 }
 
-func TestRolledBackInBody(t *testing.T) {
+// 511 的响应体里没有 rolledBack 字段(前端也不读它);RolledBack 只是 Go 内部用来关自启的分派标志。
+func TestRolledBackNotInBody(t *testing.T) {
 	rec := do(t, &fake{res: singbox.DeployResult{Stage: "verify", Message: "x", RolledBack: true}}, http.MethodPost, "/api/openbox/deploy")
 	var out map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &out)
-	if out["rolledBack"] != true {
-		t.Errorf("回滚了要告诉前端: %s", rec.Body)
+	if _, has := out["rolledBack"]; has {
+		t.Errorf("rolledBack 不该进响应体: %s", rec.Body)
+	}
+}
+
+// mihomo 成功响应带 "kernel":"mihomo"(511 实测);sing-box 响应没有这个字段。
+func TestKernelFieldInBody(t *testing.T) {
+	rec := do(t, &fake{res: singbox.DeployResult{OK: true, Stage: "running", Kernel: "mihomo"}}, http.MethodPost, "/api/openbox/deploy")
+	var out map[string]any
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if out["kernel"] != "mihomo" {
+		t.Errorf("mihomo 成功响应应带 kernel: %s", rec.Body)
+	}
+	rec = do(t, &fake{res: singbox.DeployResult{OK: true, Stage: "running"}}, http.MethodPost, "/api/openbox/deploy")
+	out = nil
+	_ = json.Unmarshal(rec.Body.Bytes(), &out)
+	if _, has := out["kernel"]; has {
+		t.Errorf("sing-box 响应不该有 kernel 字段: %s", rec.Body)
 	}
 }
 
