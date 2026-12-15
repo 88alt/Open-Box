@@ -218,4 +218,3 @@ func tunFailureText(b string) string {
 	}
 	return spacesRe.ReplaceAllString(s, " ")
 }
-
