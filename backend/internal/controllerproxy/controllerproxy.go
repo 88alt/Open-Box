@@ -26,6 +26,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/system"
@@ -100,14 +101,11 @@ type Handler struct {
 
 // New 创建处理器。
 func New(resolve Resolver) *Handler {
-	return &Handler{resolve: resolve, transport: &http.Transport{
-		Proxy:                 nil, // 控制接口在本机,不走任何代理环境变量
-		DialContext:           (&net.Dialer{Timeout: 3 * time.Second}).DialContext,
-		ResponseHeaderTimeout: 120 * time.Second, // 延迟测试等会等很久,和面板侧的超时对齐
-		MaxIdleConnsPerHost:   4,
-		IdleConnTimeout:       30 * time.Second,
-		DisableCompression:    true, // 不替浏览器改 Accept-Encoding,响应原样回传
-	}}
+	tr := kernelhttp.NewTransport()
+	tr.DialContext = (&net.Dialer{Timeout: 3 * time.Second}).DialContext
+	tr.ResponseHeaderTimeout = 120 * time.Second // 延迟测试等会等很久,和面板侧的超时对齐
+	tr.DisableCompression = true                 // 不替浏览器改 Accept-Encoding,响应原样回传
+	return &Handler{resolve: resolve, transport: tr}
 }
 
 // REST 处理 /api/controller/…。

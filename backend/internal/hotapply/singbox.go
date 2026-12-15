@@ -1,28 +1,30 @@
 package hotapply
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/hotswap"
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
 
 // Doer 是发一次内核控制接口请求(测试里换成假的)。
 type Doer func(ctx context.Context, method, path string, body []byte, secret string) (status int, resp []byte, err error)
 
-// DoHTTP 是真实的请求:不用代理、不复用连接(与控制接口的其它调用一致),60 秒超时(上游同值)。
+// DoHTTP 是真实的请求:走控制接口共享连接池(与其它控制接口调用一致),60 秒超时(上游同值)。
 func DoHTTP(addr, secret string) Doer {
 	return func(ctx context.Context, method, path string, body []byte, _ string) (int, []byte, error) {
+		cctx, cancel := context.WithTimeout(ctx, 60*time.Second)
+		defer cancel()
 		u := url.URL{Scheme: "http", Host: addr, Path: path}
-		req, err := http.NewRequestWithContext(ctx, method, u.String(), strings.NewReader(string(body)))
+		req, err := http.NewRequestWithContext(cctx, method, u.String(), bytes.NewReader(body))
 		if err != nil {
 			return 0, nil, err
 		}
@@ -32,16 +34,14 @@ func DoHTTP(addr, secret string) Doer {
 		if secret != "" {
 			req.Header.Set("Authorization", "Bearer "+secret)
 		}
-		client := &http.Client{
-			Timeout:   60 * time.Second,
-			Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true},
-		}
-		resp, err := client.Do(req)
+		resp, err := kernelhttp.Do(req)
 		if err != nil {
 			return 0, nil, err
 		}
-		defer resp.Body.Close()
-		data, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+		data, rerr := kernelhttp.ReadBody(resp, 1<<20)
+		if rerr != nil {
+			return 0, nil, rerr
+		}
 		return resp.StatusCode, data, nil
 	}
 }

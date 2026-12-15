@@ -1,6 +1,7 @@
 package singbox
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"net/url"
 	"strconv"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // KernelConn 是 Clash API `GET /connections` 里一条连接中和流量统计有关的部分。
@@ -86,15 +89,18 @@ func KernelConnectionsAt(ctx context.Context, addr, secret string) (KernelSnapsh
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return KernelSnapshot{}, errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
+	body, rerr := kernelhttp.ReadBody(resp, 64<<20)
 	if resp.StatusCode != http.StatusOK {
 		return KernelSnapshot{}, fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}
-	return parseKernelConnections(io.LimitReader(resp.Body, 64<<20))
+	if rerr != nil {
+		return KernelSnapshot{}, errors.New("控制接口返回的连接列表不是合法 JSON")
+	}
+	return parseKernelConnections(bytes.NewReader(body))
 }
 
 func parseKernelConnections(r io.Reader) (KernelSnapshot, error) {

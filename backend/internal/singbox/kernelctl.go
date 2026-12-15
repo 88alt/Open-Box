@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // 对正在运行的 sing-box 的几个操作(Clash API):
@@ -250,15 +252,14 @@ func controllerRequestAt(ctx context.Context, addr, secret, method, rawPath stri
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return 0, nil, ctx.Err()
 		}
 		return 0, nil, errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
-	b, _ := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
+	b, _ := kernelhttp.ReadBody(resp, 1<<20)
 	return resp.StatusCode, b, nil
 }
 

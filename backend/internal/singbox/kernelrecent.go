@@ -1,6 +1,7 @@
 package singbox
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // ErrRouteHistoryUnsupported 表示这个内核没有 /openbox/recent-routes。
@@ -90,18 +93,21 @@ func KernelRecentRoutesAt(ctx context.Context, addr, secret string) ([]RecentRou
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return nil, errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
+	body, rerr := kernelhttp.ReadBody(resp, 8<<20)
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, ErrRouteHistoryUnsupported
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}
-	return parseRecentRoutes(io.LimitReader(resp.Body, 8<<20))
+	if rerr != nil {
+		return nil, errors.New("最近拨号记录不是合法 JSON")
+	}
+	return parseRecentRoutes(bytes.NewReader(body))
 }
 
 func parseRecentRoutes(r io.Reader) ([]RecentRoute, error) {

@@ -1,6 +1,7 @@
 package singbox
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,6 +10,8 @@ import (
 	"net/http"
 	"net/url"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // KernelPoint 是内核记的一次测速:Time 是 RFC3339 时间,Delay 是毫秒。
@@ -75,15 +78,18 @@ func KernelProxiesAt(ctx context.Context, addr, secret string) ([]KernelProxy, e
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return nil, errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
+	body, rerr := kernelhttp.ReadBody(resp, 32<<20)
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}
-	return parseKernelProxies(io.LimitReader(resp.Body, 32<<20))
+	if rerr != nil {
+		return nil, errors.New("控制接口的返回格式不对")
+	}
+	return parseKernelProxies(bytes.NewReader(body))
 }
 
 func parseKernelProxies(r io.Reader) ([]KernelProxy, error) {

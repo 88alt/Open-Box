@@ -1,6 +1,7 @@
 package mihomo
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,8 @@ import (
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // 面板里「各节点组此刻选中哪个节点」的来源与存法(双内核 3e-5 的 selections 入参)。
@@ -85,15 +88,18 @@ func ControllerSelections(ctx context.Context, addr, secret string) (map[string]
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return nil, errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
+	body, rerr := kernelhttp.ReadBody(resp, 32<<20)
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}
-	return ParseControllerSelections(io.LimitReader(resp.Body, 32<<20))
+	if rerr != nil {
+		return nil, errors.New("控制接口的返回格式不对")
+	}
+	return ParseControllerSelections(bytes.NewReader(body))
 }
 
 // ParseControllerSelections 从 `GET /proxies` 的返回里取出「组名 → now」(只留 now 非空的)。

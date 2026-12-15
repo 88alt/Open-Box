@@ -10,6 +10,8 @@ import (
 	"net/url"
 	"os"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 )
 
 // KernelFlushDNS 清空正在运行的 sing-box 的 DNS 缓存:读正式配置里 clash_api 的控制地址和 secret,
@@ -45,12 +47,11 @@ func KernelFlushDNSAt(ctx context.Context, addr, secret string) error {
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return errors.New("控制接口连不上(内核没在运行?)")
 	}
-	defer resp.Body.Close()
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 4<<10))
+	_, _ = kernelhttp.ReadBody(resp, 4<<10)
 	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusNoContent {
 		return fmt.Errorf("控制接口返回 %d", resp.StatusCode)
 	}

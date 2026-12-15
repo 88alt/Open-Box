@@ -14,7 +14,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -25,6 +24,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/kernelhttp"
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 )
 
@@ -192,15 +192,14 @@ func queryMihomoTunError(ctx context.Context, addr, secret string) string {
 	if secret != "" {
 		req.Header.Set("Authorization", "Bearer "+secret)
 	}
-	resp, err := (&http.Client{Transport: &http.Transport{Proxy: nil, DisableKeepAlives: true}}).Do(req)
+	resp, err := kernelhttp.Do(req)
 	if err != nil {
 		return ""
 	}
-	defer resp.Body.Close()
+	body, _ := kernelhttp.ReadBody(resp, 64<<10)
 	if resp.StatusCode != http.StatusOK {
 		return ""
 	}
-	body, _ := io.ReadAll(io.LimitReader(resp.Body, 64<<10))
 	var v struct {
 		Error string `json:"error"`
 	}
