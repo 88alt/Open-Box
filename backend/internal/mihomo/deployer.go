@@ -48,6 +48,7 @@ type DeployResult struct {
 	Stage      string   `json:"stage"`
 	Message    string   `json:"message"`
 	BadTags    []string `json:"badTags"`
+	Warning    string   `json:"warning,omitempty"`
 	Kernel     string   `json:"kernel,omitempty"`
 	RolledBack bool     `json:"-"`
 	Busy       bool     `json:"-"`
@@ -113,6 +114,17 @@ type Deployer struct {
 	// RecordFirstLayer 在 DNS 接管之后(与上游写 config.meta.json 的时机一致)把这次部署的第一层判定
 	// 写进 config.meta.json 的 firstLayer;nil = 不写(老调用方)。
 	RecordFirstLayer func(firstLayer map[string]any) error
+
+	// 下面四项是 mihomo 的 auto_redirect 降级(上游 462 index.mjs:105 的 $):
+	// Rebuild 关掉 tun.autoRedirect 重新装配;EntryPreflight 做入口 nft 预检(462 :86 的 ci);
+	// BypassPortsConfigured / ClientRoutesEnabled 是降级门槛里的「有绕过端口」「有启用的终端分流」。
+	// 门槛里的版本(openbox>=8)与 tun.auto-redirect 为真由 Deployer 自己判断。
+	Rebuild               func(ctx context.Context, patch map[string]any) (*BuildResult, error)
+	EntryPreflight        func(ctx context.Context, entry string) error
+	BypassPortsConfigured func(ctx context.Context) bool
+	ClientRoutesEnabled   func(ctx context.Context) bool
+	// Version 返回 mihomo -v 的第一行(解析 -openbox.N 门槛用);nil = 现跑 mihomo -v。
+	Version func(ctx context.Context) string
 
 	// HealthTimeout 是等控制接口答话的时限(零值 20 秒);Poll 是两次探测之间的间隔(零值 500 毫秒)。
 	HealthTimeout time.Duration
@@ -230,6 +242,20 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		return mihomoFail(MihomoStageCancelled, "部署被「停止」取消,没有改动系统", nil)
 	}
 
+	// 入口 nft 预检(上游 462 index.mjs:86 的 ci):失败时按 511 口径尝试降级纯 TUN(index.mjs:105 的 $),
+	// 降不了按 validate 失败报错(与 511 实测的 stage=validate 一致)。
+	warning := ""
+	if d.EntryPreflight != nil && strings.TrimSpace(res.Entry) != "" {
+		if perr := d.EntryPreflight(ctx, res.Entry); perr != nil {
+			nb, w, derr := d.degradeToPureTun(ctx, res, perr)
+			if derr != nil {
+				return mihomoFail(MihomoStageValidate, derr.Error(), nil)
+			}
+			res = nb
+			warning = w
+		}
+	}
+
 	// 3. 应用。从这里起不再理会请求取消
 	actx, cancel := context.WithTimeout(context.WithoutCancel(ctx), d.applyBudget())
 	defer cancel()
@@ -240,6 +266,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		}
 	}
 	meta := d.artifactMeta(actx, res)
+	meta.Warning = warning
 	if err := WriteArtifacts(d.fs(), d.Paths, res, meta); err != nil {
 		// 写失败时尽量把旧配置放回去(WriteArtifacts 是逐个文件写的,可能写了一半)
 		if hadPrev {
@@ -288,6 +315,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	//   - 起不来时按内核原话决定要不要原样再起一次(tun / 瞬时错误),仍不行就恢复原内核设置。
 	autoRedirect := autoRedirectOfMihomo(res.Config)
 	retry := mihomoRetry{autoRedirect: autoRedirect}
+	tunRetried := false
 	var mark kernelwatch.Mark
 	for {
 		mark = d.logMark(actx)
@@ -301,9 +329,39 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		if deploycancel.Cancelled(actx) {
 			return mihomoFail(MihomoStageCancelled, "部署被「停止」取消,内核由随后的停止动作处理", nil)
 		}
-		reason := d.startFailureReason(actx)
+		reason, tunErr := d.startFailureDetail(actx)
 		if reason == "" {
 			break
+		}
+		// 上游 462 index.mjs:94 的 HE:启动期 TUN 错误可重试(vC)时停内核、等 1.5 秒、再起一次(只一次)。
+		if tunErr != "" && !tunRetried && tunRetryableRe.MatchString(tunErr) {
+			tunRetried = true
+			if _, serr := d.Service.Do(actx, d.ServiceName, "stop"); serr != nil {
+				return d.restoreKernel(actx, prev, hadPrev, reason)
+			}
+			if !sleepCtx(actx, 1500*time.Millisecond) {
+				return d.restoreKernel(actx, prev, hadPrev, reason)
+			}
+			action = "restart"
+			continue
+		}
+		// 上游 462 index.mjs:108:redirectTunFailure(TUN 报 auto-redirect/nftables 起不来)时降级一次纯 TUN。
+		if tunErr != "" && warning == "" && redirectTunRe.MatchString(tunErr) {
+			nb, w, derr := d.degradeToPureTun(actx, res, errors.New(reason))
+			if derr == nil {
+				res = nb
+				warning = w
+				meta = d.artifactMeta(actx, res)
+				meta.Warning = warning
+				if werr := WriteArtifacts(d.fs(), d.Paths, res, meta); werr != nil {
+					return d.restoreKernel(actx, prev, hadPrev, reason)
+				}
+				if _, serr := d.Service.Do(actx, d.ServiceName, "stop"); serr != nil {
+					return d.restoreKernel(actx, prev, hadPrev, reason)
+				}
+				action = "restart"
+				continue
+			}
 		}
 		fatal := d.lastFatal(actx, mark, false)
 		if wait, again := retry.next(fatal); again {
@@ -359,7 +417,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	// 511 的 mihomo 路径没有「确认在跑之后继续盯」的后台盯防(实测 1/2/8/20/50 秒崩都不回收),
 	// 所以这里不交出 Watch;晚崩交给面板的内核看门狗(internal/kernelwatchdog)按 511 的口径处理。
 	return DeployResult{OK: true, Stage: MihomoStageRunning,
-		Message: note, BadTags: []string{}, Kernel: "mihomo"}
+		Message: note, Warning: warning, BadTags: []string{}, Kernel: "mihomo"}
 }
 
 // 511 的两条失败原因(逐字):进程没起来 / 控制接口没答话。
@@ -370,6 +428,28 @@ const (
 
 // startFailureReason 起完内核看一眼:进程在不在跑、控制接口答不答话。
 // 都通过返回空串;否则返回 511 那两条原因之一(实测文案逐字)。
+// startFailureDetail 在 startFailureReason 的基础上,按 462 index.mjs:94 的口径问一次
+// GET /openbox/tun(仅 openbox 构建 >=14):error 非空时返回 reason "mihomo TUN 启动失败：<text>"
+// 与原始 error 文本(给 retryableTun / redirectTunFailure 分类用)。
+func (d *Deployer) startFailureDetail(ctx context.Context) (string, string) {
+	reason := d.startFailureReason(ctx)
+	if reason != "" {
+		return reason, ""
+	}
+	if d.openboxBuild(ctx) < 14 {
+		return "", ""
+	}
+	addr, secret, err := ControllerFromFile(d.Paths.Config)
+	if err != nil {
+		return "", ""
+	}
+	txt := queryMihomoTunError(ctx, addr, secret)
+	if txt == "" {
+		return "", ""
+	}
+	return "mihomo TUN 启动失败：" + tunFailureText(txt), txt
+}
+
 func (d *Deployer) startFailureReason(ctx context.Context) string {
 	// 读不到状态按没在跑处理(上游 serviceStatus 在命令失败时也返回 running:false)
 	if st, err := d.Service.Status(ctx, d.ServiceName); err != nil || !st.Running {

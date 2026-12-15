@@ -1800,6 +1800,27 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Rollback:       rollbackToDirect.RunSummary,
 		Conflicts:      runningConflicts,
 		SaveSelections: selectionsStore.Set,
+		// mihomo 的 auto_redirect 降级(上游 462 index.mjs:105 的 $):入口 nft 预检失败 / 启动期 TUN 报
+		// auto-redirect 起不来时,关掉 tun.autoRedirect 重新装配再试;门槛是有绕过端口 / 启用的终端分流
+		// 就不降级(只看 bypassPorts* 与 clientRoutes,不读 nodePorts)。
+		Rebuild: func(ctx context.Context, patch map[string]any) (*mihomo.BuildResult, error) {
+			return mihomoBuilder.BuildMihomoPatch(ctx, patch)
+		},
+		EntryPreflight: mihomo.PreflightEntryNft,
+		BypassPortsConfigured: func(ctx context.Context) bool {
+			p, err := profileSvc.Get(ctx)
+			if err != nil {
+				return false
+			}
+			return mihomo.BypassPortsConfiguredFromProfile(p)
+		},
+		ClientRoutesEnabled: func(ctx context.Context) bool {
+			p, err := profileSvc.Get(ctx)
+			if err != nil {
+				return false
+			}
+			return mihomo.ClientRoutesEnabledFromProfile(p)
+		},
 		// 与 sing-box 那条同:部署成功后记下输入指纹,pendingRestart 才会清零。
 		// 之前 mihomo 这条漏了这个字段,真机上「改配置 → 部署」后 pendingRestart 一直为真。
 		Track: applied,

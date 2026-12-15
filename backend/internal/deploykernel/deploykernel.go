@@ -72,7 +72,7 @@ func (d *Deployer) Deploy(ctx context.Context) singbox.DeployResult {
 				Message: "当前路由器内核是 mihomo,但这条构建没有配置 mihomo 部署流程,没有改动"}
 		}
 		r := d.Mihomo.Deploy(ctx)
-		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, BadTags: r.BadTags,
+		return d.settle(singbox.DeployResult{OK: r.OK, Stage: r.Stage, Message: r.Message, Warning: r.Warning, BadTags: r.BadTags,
 			Kernel: r.Kernel, RolledBack: r.RolledBack, Busy: r.Busy, Watch: watchOf(r.Watch)})
 	}
 	if d.SingBox == nil {

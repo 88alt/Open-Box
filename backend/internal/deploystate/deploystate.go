@@ -100,9 +100,10 @@ func (s *Service) Run(ctx context.Context) singbox.DeployResult {
 	if res.Busy {
 		return res
 	}
-	// 511 实测:成功响应里 message 为空、warning 字段带降级说明;部署状态里的 message 是那段说明。
+	// 511 实测:sing-box 降级后部署状态的 message 记 warning 文案;mihomo 降级后 state 的 message 仍是
+	// 空串(warning 只在响应的 warning 字段与 mihomo.inputs 里)。mihomo 结果带 Kernel:"mihomo",据此区分。
 	msg := res.Message
-	if res.Warning != "" {
+	if res.Warning != "" && res.Kernel != "mihomo" {
 		msg = res.Warning
 	}
 	s.save(res.OK, res.Stage, msg, res.BadTags)

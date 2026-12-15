@@ -180,3 +180,19 @@ func TestInvalidateDoesNotCancelLaterDeploy(t *testing.T) {
 		t.Fatal("新部署不该继承上一次的取消状态")
 	}
 }
+
+// 511 实测:sing-box 降级的 state message 记 warning;mihomo 降级后仍是空串(响应 warning 字段才有)。
+func TestWarningGoesToMessageOnlyForSingBox(t *testing.T) {
+	s, _ := newSvc(t, singbox.DeployResult{OK: true, Stage: singbox.StageRunning, Warning: "降级说明", BadTags: []string{}})
+	s.Run(context.Background())
+	if st, _ := s.State(); st.Message != "降级说明" {
+		t.Fatalf("sing-box 降级 state message 应为 warning: %+v", st)
+	}
+	s.Deploy = func(context.Context) singbox.DeployResult {
+		return singbox.DeployResult{OK: true, Stage: singbox.StageRunning, Warning: "降级说明", Kernel: "mihomo", BadTags: []string{}}
+	}
+	s.Run(context.Background())
+	if st, _ := s.State(); st.Message != "" {
+		t.Fatalf("mihomo 降级 state message 应为空串: %+v", st)
+	}
+}
