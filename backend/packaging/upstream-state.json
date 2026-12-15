@@ -10,14 +10,14 @@
   ],
   "kernel_source": {
     "tag": "v0.1.513",
-    "tag_commit": "c978888773839ca880bab581851cb6fad19dc943",
+    "tag_commit": "069c8e699a0f510224e68d4168bb37ecf6be859a",
     "singbox_asset": "sing-box-1.14.4-openbox-69-source.tar.gz",
     "mihomo_asset": "mihomo-v1.19.34-openbox.30-source.tar.gz",
     "has_source": true,
     "first_seen_at": "2026-12-13T08:20:33Z"
   },
   "geodata": {
-    "ref": "da68e20e112f8bc93760e2da4b9bb4021d347088",
-    "commit": "da68e20e112f8bc93760e2da4b9bb4021d347088"
+    "ref": "65820cfb63f4af5b91ab2effc5cdc0213e3a4935",
+    "commit": "65820cfb63f4af5b91ab2effc5cdc0213e3a4935"
   }
 }
