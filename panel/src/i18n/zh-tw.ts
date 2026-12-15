@@ -1773,10 +1773,8 @@ const zhTW: LANG_MESSAGE = {
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已啟用',
-  dnsFakeIpFilterBadgeNoEntries: '已啟用（無條目）',
   dnsFakeIpFilterBadgeMihomoOnly: '僅 Mihomo',
   dnsFakeIpFilterBadgeNeedFakeIp: 'FakeIP 未開啟',
-  dnsFakeIpFilterNeedMihomo: '目前核心是 sing-box，這些條目不會生效；條目會保留，切回 Mihomo 後恢復。',
   dnsFakeIpFilterNeedFakeIp: 'FakeIP 未開啟，這些條目不會寫入設定（條目保留）。',
   dnsFakeIpFilterPlaceholderList:
     '# 一行一個網域，# 開頭是註解\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',

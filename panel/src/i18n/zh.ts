@@ -1772,10 +1772,8 @@ const zh: LANG_MESSAGE = {
   dnsFakeIpFilterStateActive: '生效中',
   dnsFakeIpFilterStateInactive: '未生效',
   dnsFakeIpFilterBadgeEnabled: '已启用',
-  dnsFakeIpFilterBadgeNoEntries: '已启用（无条目）',
   dnsFakeIpFilterBadgeMihomoOnly: '仅 Mihomo',
   dnsFakeIpFilterBadgeNeedFakeIp: 'FakeIP 未开启',
-  dnsFakeIpFilterNeedMihomo: '当前内核是 sing-box，这些条目不会生效；条目会保留，切回 Mihomo 后恢复。',
   dnsFakeIpFilterNeedFakeIp: 'FakeIP 未开启，这些条目不会写入配置（条目保留）。',
   dnsFakeIpFilterPlaceholderList:
     '# 一行一个域名，# 开头是注释\n+.lan\ntime.*.com\n*.xboxlive.com\nexample.com',

@@ -23,6 +23,7 @@
             @change="toggleMaster"
           >
           <span
+            v-if="badge"
             class="badge badge-sm"
             :class="badge.cls"
           >{{ $t(badge.key) }}</span>
@@ -101,11 +102,7 @@
         :class="!working && 'opacity-50'"
       >
         <p
-          v-if="notMihomo"
-          class="text-warning text-xs"
-        >{{ $t('dnsFakeIpFilterNeedMihomo') }}</p>
-        <p
-          v-else-if="!fakeIpOn"
+          v-if="!fakeIpOn && !notMihomo"
           class="text-warning text-xs"
         >{{ $t('dnsFakeIpFilterNeedFakeIp') }}</p>
 
@@ -430,19 +427,26 @@ const onScroll = (event: Event) => {
   scrollTop.value = (event.target as HTMLTextAreaElement).scrollTop
 }
 
-// 生效状态徽标,优先级:仅 Mihomo > 开关关 > FakeIP 没开 > 待重启 > 未运行 > 无条目 > 已启用
-const badge = computed<{ key: string; cls: string }>(() => {
-  if (notMihomo.value) return { key: 'dnsFakeIpFilterBadgeMihomoOnly', cls: 'badge-warning' }
-  if (!enabled.value) return { key: 'dfDisabled', cls: '' }
-  if (!fakeIpOn.value) return { key: 'dnsFakeIpFilterBadgeNeedFakeIp', cls: '' }
+// 这张卡的「待重启」由保存提示与重启按钮的角标负责,不再单独出胶囊。
+const pendingRestartNow = computed(() => {
   const st = serviceStatus.value
   const pending = st?.pendingRestart
-  const pendingThis =
-    !!pending?.pending &&
-    (pending.details?.length ? pending.details.includes('dns_fakeip') : (pending.reasons ?? []).includes('dns'))
-  if (st?.core?.running && pendingThis) return { key: 'dnsDomainUpstreamBadgePendingRestart', cls: 'badge-warning' }
+  if (!st?.core?.running || !pending?.pending) return false
+  return pending.details?.length
+    ? pending.details.includes('dns_fakeip')
+    : (pending.reasons ?? []).includes('dns')
+})
+
+// 生效状态徽标:只保留有信息量的几种(仅 Mihomo / 需要 FakeIP / 内核未运行 / 已启用)。
+// 「已关闭」「已启用(无条目)」「待重启生效」与开关、条目数、重启弹窗重复,不再显示。
+const badge = computed<{ key: string; cls: string } | null>(() => {
+  if (notMihomo.value) return { key: 'dnsFakeIpFilterBadgeMihomoOnly', cls: 'badge-warning' }
+  if (!enabled.value) return null
+  if (!fakeIpOn.value) return { key: 'dnsFakeIpFilterBadgeNeedFakeIp', cls: '' }
+  if (pendingRestartNow.value) return null
+  const st = serviceStatus.value
   if (st && !st.core?.running) return { key: 'dnsDomainUpstreamBadgeStopped', cls: '' }
-  if (!effectiveCount.value) return { key: 'dnsFakeIpFilterBadgeNoEntries', cls: '' }
+  if (!effectiveCount.value) return null
   return { key: 'dnsFakeIpFilterBadgeEnabled', cls: 'badge-success' }
 })
 
@@ -469,8 +473,7 @@ const persist = async (
         },
       },
     })
-    const st = serviceStatus.value
-    const restartNeeded = !!st?.core?.running && badge.value.key === 'dnsDomainUpstreamBadgePendingRestart'
+    const restartNeeded = pendingRestartNow.value
     // 保存时去掉了重复行:并进同一条提示里说,不再另弹一条(一次保存两条通知很吵)。
     // 键名写成完整字符串、不拼接,全文搜索才找得到
     const content =
