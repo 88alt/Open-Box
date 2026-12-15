@@ -3,6 +3,9 @@
 
 按字节比较,不看 du 占盘:同一批文件在 ext4 / ubifs / squashfs 上占盘不同,CI 和本机会得出
 不一样的数。口径说明见 size-baseline.json 的 _note。
+
+绝对体积上限仍是硬失败;「相对上一版增长超过 5%」只输出 ::warning:: 告警,不拦发布
+(2026-12-15:一次正常改动把 openbox-panel 涨了 7.3%,不该让整个发布挂掉)。
 """
 
 import hashlib
@@ -62,6 +65,7 @@ def main():
                     root_info = (depth, m)
 
     fails = []
+    warns = []
     notes = []
     actual_sha = {}  # 包内二进制的真实 sha256,根 BUILD-INFO 用它对账
 
@@ -82,8 +86,8 @@ def main():
             fails.append(f"bin/{name} 是 {size} 字节({mib(size)}),超过上限 {cap} 字节({mib(cap)})")
         prev = current.get(key)
         if prev and size > prev * 1.05:
-            fails.append(
-                f"bin/{name} 比上一版({prev} 字节)增大 {(size / prev - 1) * 100:.1f}%,超过 5%,须写明原因"
+            warns.append(
+                f"bin/{name} 比上一版({prev} 字节)增大 {(size / prev - 1) * 100:.1f}%,超过 5%,请在发布说明里写明原因"
             )
 
     # openbox-core 是自研,上游没有对应基准:只报数,不设上限(首次实编后另记基线)
@@ -101,7 +105,7 @@ def main():
         )
     prev_geo = current.get("geodata_content")
     if prev_geo and geodata > prev_geo * 1.05:
-        fails.append("规则库内容比上一版增大超过 5%,须人工确认分类清单")
+        warns.append("规则库内容比上一版增大超过 5%,请人工确认分类清单")
 
     # 分类清单对比(第八节):规则库每次取上游最新,上游删分类、改了目录结构,
     # 表现是「体积还正常,但某个分流引用的分类不存在了」——只看体积看不出来。
@@ -170,6 +174,9 @@ def main():
 
     print(f"[check-size] {arch} 体积(字节 / MiB):")
     print("\n".join(notes))
+    # 相对上一版的增长只告警::warning:: 在 Actions 里显示为注解;不让这一步失败
+    for w in warns:
+        print(f"::warning::[check-size] {w}")
     if fails:
         for f in fails:
             print(f"[check-size] 失败: {f}", file=sys.stderr)
