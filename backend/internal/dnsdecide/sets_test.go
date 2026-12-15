@@ -20,11 +20,27 @@ func resetSetCache(t *testing.T) {
 	setCacheItems = nil
 	setCacheBytes = 0
 	setInflight = nil
+	setSweepGen++
 	if setSweepTimer != nil {
 		setSweepTimer.Stop()
 		setSweepTimer = nil
 	}
 	setCacheMu.Unlock()
+}
+
+// setTestCacheTTL 在测试里改 TTL:和 sweep 回调读 setCacheTTL 一样在 setCacheMu 下,
+// 免得 -race 把定时器回调和测试里的赋值判成数据竞争。
+func setTestCacheTTL(t *testing.T, d time.Duration) {
+	t.Helper()
+	setCacheMu.Lock()
+	old := setCacheTTL
+	setCacheTTL = d
+	setCacheMu.Unlock()
+	t.Cleanup(func() {
+		setCacheMu.Lock()
+		setCacheTTL = old
+		setCacheMu.Unlock()
+	})
 }
 
 func write(t *testing.T, dir, name, body string) string {
@@ -175,9 +191,7 @@ func TestFileSetsCacheMemoryCapEvicts(t *testing.T) {
 // 10 分钟 TTL:到点 sweep 清掉,之后重新读文件。
 func TestFileSetsCacheTTLExpires(t *testing.T) {
 	resetSetCache(t)
-	old := setCacheTTL
-	setCacheTTL = 20 * time.Millisecond
-	t.Cleanup(func() { setCacheTTL = old })
+	setTestCacheTTL(t, 20*time.Millisecond)
 	dir := t.TempDir()
 	p := write(t, dir, "s.json", `{"rules":[{"domain":["a.test"]}]}`)
 	f := &FileSets{Defs: map[string]SetDef{"s": {Type: "local", Format: "source", Path: p}}}
@@ -199,6 +213,8 @@ func TestFileSetsBinaryViaFakeSingBox(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("用 shell 脚本当假 sing-box,Windows 上跳过")
 	}
+	resetSetCache(t)
+	t.Cleanup(func() { resetSetCache(t) })
 	dir := t.TempDir()
 	srs := write(t, dir, "geosite-x.srs", "SRS-binary-placeholder")
 	script := write(t, dir, "fake-sing-box", `#!/bin/sh
@@ -218,6 +234,9 @@ printf '{"version":3,"rules":[{"domain_suffix":["from-binary.test"]}]}' > "$4"
 	if len(left) != 0 {
 		t.Errorf("临时目录没清: %v", left)
 	}
+	// 解码缓存是包级共享的(按规则集文件 path+size+mtime 认,不认 sing-box 路径):
+	// 换一套假 sing-box 之前先清掉上一段写进去的成功缓存,否则这里直接命中缓存、测不到失败分支。
+	resetSetCache(t)
 	// sing-box 解码失败:判断不了,错误信息里不带路径
 	f2 := &FileSets{SingBox: write(t, dir, "failing", "#!/bin/sh\necho boom >&2\nexit 1\n"), Defs: f.Defs}
 	_ = os.Chmod(f2.SingBox, 0o700)
@@ -226,6 +245,7 @@ printf '{"version":3,"rules":[{"domain_suffix":["from-binary.test"]}]}' > "$4"
 		t.Errorf("解码失败应该是 ErrUnknownSet 且不带路径: %v", err)
 	}
 	// 没有 sing-box
+	resetSetCache(t)
 	f3 := &FileSets{SingBox: filepath.Join(dir, "does-not-exist"), Defs: f.Defs}
 	if _, err := f3.Match(context.Background(), "x", "a.test"); !errors.Is(err, ErrUnknownSet) {
 		t.Errorf("没有 sing-box: %v", err)

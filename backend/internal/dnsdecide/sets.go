@@ -51,6 +51,7 @@ var (
 	setCacheItems []cacheItem // 最近用到的在末尾
 	setCacheBytes int64       // 已缓存条目的解码源码总字节
 	setSweepTimer *time.Timer // TTL 到点清过期条目的定时器(有缓存才挂)
+	setSweepGen   uint64      // 定时器代次:resetSetCache 让已触发/排队中的旧回调失效
 	setInflight   map[string]*inflightCall
 )
 
@@ -387,14 +388,18 @@ func scheduleSweepLocked() {
 	if setSweepTimer != nil || len(setCacheItems) == 0 {
 		return
 	}
+	gen := setSweepGen
 	setSweepTimer = time.AfterFunc(setCacheTTL+time.Second, func() {
 		setCacheMu.Lock()
+		defer setCacheMu.Unlock()
+		if gen != setSweepGen {
+			return
+		}
 		setSweepTimer = nil
 		sweepCacheLocked()
 		if len(setCacheItems) > 0 {
 			scheduleSweepLocked()
 		}
-		setCacheMu.Unlock()
 	})
 }
 
