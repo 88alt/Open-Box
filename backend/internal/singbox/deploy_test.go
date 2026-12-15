@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -452,27 +453,33 @@ func TestDeployRollbackStopAlsoFails(t *testing.T) {
 	}
 }
 
-// 部署期不做 auto_redirect 降级(511 实测:0/1/2 秒带 auto-redirect 原话时,原样再起一次之后直接回滚),
-// 降级只发生在后台盯防里。
-func TestDeployNoAutoRedirectDegradeDuringDeploy(t *testing.T) {
+// 部署期 auto_redirect 起不来:原样再起一次仍崩(带 auto-redirect FATAL)就关掉 auto_redirect
+// 重新生成、落盘、重启一次,降级成纯 tun;成功返回 running + warning(511 实测),message 为空。
+func TestDeployAutoRedirectDegradeDuringDeploy(t *testing.T) {
 	svc := &fakeSvc{running: true}
-	crashAt(svc, 3)
+	// 部署前 true;第 1 次重启:true→false(崩);重试重启:true→false(仍崩);
+	// 降级重启:true→true(稳)。
+	statusSeq(svc, true, true, false, true, false, true, true)
 	d := newDP(t, map[string]any{"marker": "new", "inbounds": []any{
 		map[string]any{"type": "tun", "interface_name": "openbox-tun", "auto_redirect": true},
 	}}, svc)
 	writeCfg(t, d, "old")
 	logCalls := 0
 	d.KernelLog = func(context.Context) []string {
-		// 第一次读是重启前的标记(还没有新日志);之后每次崩都留下一行 auto-redirect 的 FATAL
+		// 第一次读是重启前的标记(还没有新日志);之后每次崩都留下一行 auto-redirect 的 FATAL(换 pid 表示新进程)
 		logCalls++
 		if logCalls == 1 {
 			return nil
 		}
-		return []string{`Fri Dec  4 21:35:08 2026 daemon.err sing-box[300]: FATAL[0000] auto-redirect: setup nftables: exit status 1`}
+		return []string{fmt.Sprintf(`Fri Dec  4 21:35:08 2026 daemon.err sing-box[%d]: FATAL[0000] auto-redirect: setup nftables: exit status 1`, 300+logCalls)}
 	}
 	rebuilt := 0
-	d.Rebuild = func(context.Context, map[string]any) (*Built, error) {
+	d.Rebuild = func(_ context.Context, patch map[string]any) (*Built, error) {
 		rebuilt++
+		tun, _ := patch["tun"].(map[string]any)
+		if tun["autoRedirect"] != false {
+			t.Fatalf("降级 patch 应关掉 auto_redirect: %v", patch)
+		}
 		return &Built{Config: map[string]any{"marker": "new"}}, nil
 	}
 	old := kernelwatch.StartRetrySettle
@@ -480,17 +487,20 @@ func TestDeployNoAutoRedirectDegradeDuringDeploy(t *testing.T) {
 	t.Cleanup(func() { kernelwatch.StartRetrySettle = old })
 
 	res := d.Deploy(context.Background())
-	if res.OK || res.Stage != StageVerify || !res.RolledBack {
-		t.Fatalf("部署期该回滚而不是降级: %+v", res)
+	if !res.OK || res.Stage != StageRunning {
+		t.Fatalf("降级成功应是 running: %+v", res)
 	}
-	if rebuilt != 0 {
-		t.Fatalf("部署期不该重新生成纯 tun 配置,实际 %d 次", rebuilt)
+	if rebuilt != 1 {
+		t.Fatalf("应重新生成纯 tun 配置一次,实际 %d 次", rebuilt)
 	}
-	if strings.Contains(res.Message, "纯 tun") {
-		t.Fatalf("提示里不该出现降级说明: %s", res.Message)
+	if res.Message != "" {
+		t.Fatalf("511 成功响应 message 为空: %q", res.Message)
 	}
-	// 原样再起一次:restart(新配置)→ restart(重试)→ stop(回滚)
-	if svc.callList() != "restart,restart,stop" {
+	if !strings.Contains(res.Warning, "纯 tun") {
+		t.Fatalf("降级说明应放在 warning 字段: %+v", res)
+	}
+	// 原样再起一次:restart(新配置)→ restart(重试)→ restart(降级)→ enable(开自启)
+	if svc.callList() != "restart,restart,restart,enable" {
 		t.Fatalf("调用序列:%s", svc.callList())
 	}
 }

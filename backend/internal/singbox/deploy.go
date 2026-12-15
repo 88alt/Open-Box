@@ -51,6 +51,9 @@ type DeployResult struct {
 	Stage   string   `json:"stage"`
 	Message string   `json:"message"`
 	BadTags []string `json:"badTags"`
+	// Warning:部署成功但有附带说明(目前只有 auto_redirect 起不来降级成纯 tun 时的那段话)。
+	// 上游 v0.1.511 实测:成功响应里 message 为空、这段话放在单独的 warning 字段里。
+	Warning string `json:"warning,omitempty"`
 	// RolledBack:新配置没能跑起来,已经换回旧配置。Message 里写着回滚后的状态。
 	RolledBack bool `json:"rolledBack,omitempty"`
 	// Busy:已有一次部署在进行,这次什么都没做(不进响应;HTTP 层据此回 409,也不记成「最近一次部署」)。
@@ -379,14 +382,16 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	// 4. 重启内核并确认它真的在跑(上游 v0.1.511 实测口径):重启前记日志标记;起完看两眼
 	// (立刻、3 秒后),而不是一眼 —— procd 会把崩掉的内核立刻拉起来形成死循环,只看第一眼正好撞上
 	// 「刚起来还没死」的那一瞬;崩了读新进程的 FATAL,按它决定原样再起一次 / 回滚。
-	// 部署期**不做** auto_redirect 降级(实测 511:0/1/2 秒带 auto-redirect FATAL 时,原样再起一次之后
-	// 直接回滚 verify);降级只发生在「确认在跑之后」的后台盯防里(8 秒 auto_redirect 实测降级成纯 tun 并 running)。
+	// 部署期也做 auto_redirect 降级(511 实测:0/1/2 秒带 auto-redirect FATAL、降级后不再崩时,
+	// 原样再起一次仍崩就关掉 auto_redirect 重新生成并重启,成功返回 running + warning 字段;
+	// 降级后还起不来才回滚 verify)。确认在跑之后的晚崩降级在后台盯防里(8 秒实测)。
 	action := "start"
 	if before.Running {
 		action = "restart"
 	}
 	autoRedirect := autoRedirectOf(built.Config)
 	warning := ""
+	fallbackTried := false
 	retry := startRetry{autoRedirect: autoRedirect}
 	var logMark logMark
 	for {
@@ -429,6 +434,24 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 			action = "restart"
 			continue
 		}
+		// auto_redirect 起不来(原样再起一次仍失败):关掉 auto_redirect 重新生成、落盘、重启一次,
+		// 降级成纯 tun 再确认。成功就带着 warning 继续走成功路径;降级后还崩才回滚。
+		if autoRedirect && !fallbackTried && d.Rebuild != nil && kernelwatch.AutoRedirectFatal.MatchString(fatal) {
+			nb, rerr := d.Rebuild(actx, map[string]any{"tun": map[string]any{"autoRedirect": false}})
+			if rerr == nil {
+				rerr = d.applyRebuilt(actx, nb)
+			}
+			if rerr != nil {
+				slog.Warn("[deploy] auto_redirect 降级重新生成失败", "error", rerr)
+			} else {
+				built = nb
+				autoRedirect = false
+				fallbackTried = true
+				warning = kernelwatch.FallbackWarning(fatal)
+				action = "restart"
+				continue
+			}
+		}
 		// 进程没在跑、又没留下 FATAL(被杀 / OOM):上游那句「内核启动后未在运行」
 		return d.crashResult(actx, StageVerify, fatal)
 	}
@@ -453,9 +476,9 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 		}
 	}
 	// 后台盯防:确认在跑之后继续盯,晚崩的照样降级或回滚(511 实测 3 秒崩约 +12 秒回滚、
-	// 8 秒 auto_redirect 降级成纯 tun 并 running、20/50 秒不回收)。部署期没有降级过,所以是 false。
-	watch := d.lateWatch(logMark, autoRedirect, false)
-	return DeployResult{OK: true, Stage: StageRunning, Message: joinNote("已应用并正常运行", joinNote(warning, note)), BadTags: []string{}, Watch: watch}
+	// 8 秒 auto_redirect 降级成纯 tun 并 running、20/50 秒不回收)。部署期已经降级过就记 fallbackTried,后台不再降级。
+	watch := d.lateWatch(logMark, autoRedirect, fallbackTried)
+	return DeployResult{OK: true, Stage: StageRunning, Message: note, Warning: warning, BadTags: []string{}, Watch: watch}
 }
 
 // toDirect 回滚到直连(上游 system/deploy.mjs 的 rollbackToDirect):停内核 → 还原 DNS →

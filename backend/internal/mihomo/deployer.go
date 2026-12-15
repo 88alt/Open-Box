@@ -358,7 +358,7 @@ func (d *Deployer) Deploy(ctx context.Context) DeployResult {
 	// 511 的 mihomo 路径没有「确认在跑之后继续盯」的后台盯防(实测 1/2/8/20/50 秒崩都不回收),
 	// 所以这里不交出 Watch;晚崩交给面板的内核看门狗(internal/kernelwatchdog)按 511 的口径处理。
 	return DeployResult{OK: true, Stage: MihomoStageRunning,
-		Message: joinNote("已应用并正常运行", note), BadTags: []string{}}
+		Message: note, BadTags: []string{}}
 }
 
 // 511 的两条失败原因(逐字):进程没起来 / 控制接口没答话。

@@ -100,7 +100,12 @@ func (s *Service) Run(ctx context.Context) singbox.DeployResult {
 	if res.Busy {
 		return res
 	}
-	s.save(res.OK, res.Stage, res.Message, res.BadTags)
+	// 511 实测:成功响应里 message 为空、warning 字段带降级说明;部署状态里的 message 是那段说明。
+	msg := res.Message
+	if res.Warning != "" {
+		msg = res.Warning
+	}
+	s.save(res.OK, res.Stage, msg, res.BadTags)
 	if res.OK && res.Watch != nil {
 		watch := res.Watch
 		// 请求断开不能把后台盯防一起停掉:它要盯的正是「内核晚崩了」这件事。
