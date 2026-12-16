@@ -1,0 +1,2 @@
+路径	462方法	main方法	对账状态	成本(462源码/静态扫描)	.5并排值	.6并排值	根因/处理	证据路径	补丁编号
+/api/example	GET	GET	一致	文件:行号	median=0ms; status=200	median=0ms; status=200	无	tools/perf/evidence/example.json	-

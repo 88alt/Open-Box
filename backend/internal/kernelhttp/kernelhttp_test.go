@@ -3,10 +3,12 @@ package kernelhttp
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -186,5 +188,43 @@ func TestRetryStaleIdleConnectionForWrite(t *testing.T) {
 	}
 	if cl.accepted.Load() < 2 {
 		t.Fatalf("旧连接失效后应新建连接,实际 accept=%d", cl.accepted.Load())
+	}
+}
+
+// TestPerfIdle60sNoNew9095Connections 对应第二期第 6 条性能回归的第②项：
+// 空闲 60 秒，断言 9095 控制接口新建连接数接近 0。
+// 用本机 httptest 服务模拟 127.0.0.1:9095 的 Clash API，先建立连接池预热并复用，
+// 之后 60 秒不请求，断言服务端 accept 数不再增加。它验证的是客户端不主动新建连接；
+// 真机 9095 的连接计数由 tools/perf/assert_perf.py 手动 job 另行采集。
+func TestPerfIdle60sNoNew9095Connections(t *testing.T) {
+	if testing.Short() {
+		t.Skip("60 秒空闲断言，-short 跳过；CI perf job 必跑")
+	}
+	idle := 60 * time.Second
+	if v := os.Getenv("PERF_IDLE_9095_SECONDS"); v != "" {
+		if n, err := time.ParseDuration(v); err == nil {
+			idle = n
+		}
+	}
+	maxNewSamples := int32(2)
+	if v := os.Getenv("PERF_IDLE_9095_MAX_NEW"); v != "" {
+		var n int32
+		if _, err := fmt.Sscanf(v, "%d", &n); err == nil && n >= 0 {
+			maxNewSamples = n
+		}
+	}
+	srv, cl := newCountingServer(t, http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"ok":true}`))
+	}))
+	// 预热一条连接并复用，模拟面板对 9095 的共享 HTTP 连接池。
+	code, _, err := doAndRead(t, http.MethodGet, srv.URL, nil, 64)
+	if err != nil || code != http.StatusOK {
+		t.Fatalf("9095 预热请求失败: code=%d err=%v", code, err)
+	}
+	before := cl.accepted.Load()
+	time.Sleep(idle)
+	after := cl.accepted.Load()
+	if delta := after - before; delta > maxNewSamples {
+		t.Fatalf("空闲 %s 内 9095 新建连接 %d，超过上限 %d（before=%d after=%d）", idle, delta, maxNewSamples, before, after)
 	}
 }

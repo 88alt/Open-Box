@@ -396,5 +396,11 @@ func TestBuildTunOutputMark(t *testing.T) {
 		if route["auto_detect_interface"] != false {
 			t.Errorf("%s: auto_detect_interface 应保持 false,得到 %v", c.name, route["auto_detect_interface"])
 		}
+		if c.wantMark == "route" && dm != float64(TunOutputMark) {
+			t.Fatalf("纯 tun 配置必须含 route.default_mark=%d，实际 %v（profile=%s）", TunOutputMark, dm, c.profile)
+		}
+		if c.wantMark == "tun" && (hasRoute || !hasTun) {
+			t.Fatalf("auto_redirect 配置应只写 tun 输出标记、不写 route.default_mark（profile=%s）", c.profile)
+		}
 	}
 }

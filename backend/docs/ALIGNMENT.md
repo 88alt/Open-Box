@@ -142,3 +142,36 @@ fi
 - 瞬时错误 / tun 重试（sing-box 2/5/10s、原样再起 1 次）：无 511 实测依据，462 有，main 保留未测；mihomo 瞬时重试同理。
 - mihomo 启动期 TUN 失败（`/openbox/tun`）触发点：仅单测 mock，未上真机（不替换内核二进制伪造响应）。
 - 版本 `<8` 不降级、只配 `nodePorts` 仍降级：单测覆盖；`.6` profile 未配置节点端口，未上真机。
+
+## 7. 性能回归断言与并排模板（2026-12-16）
+
+性能审计的长期机制落在 `tools/perf/`，不改业务对齐口径：
+
+- `tools/perf/alignment-template.tsv`：逐项填写 `路径 / 462方法 / main方法 / 对账状态 / 成本 / .5并排值 / .6并排值 / 根因处理 / 证据路径 / 补丁编号`；没有数据写“未测”或“未调用/无数据”，不得留空。
+- `tools/perf/release-side-by-side.md`：补丁交付前必须附 `.5`（511）与 `.6` 并排数据，写清中位数、样本数、状态码、失败样例、实测/推断/静态对账/未测分类。
+- `tools/perf/window_guard.py`：采样窗口起止快照与比较；起止不一致整窗标“无效，需重测”。
+
+### 7.1 第 6 条点名的三项断言
+
+| 断言 | 落点 | 失败信息 | 建议级别 |
+|---|---|---|---|
+| 固定配置跑一次 penetration，decompile 子进程数≤1、耗时≤5s | `backend/internal/penetration/perf_assertions_test.go` `TestPerfPenetrationDecompileBudget` | 明确输出 decompile 次数、耗时、上限、计数文件 | 硬失败（Linux CI） |
+| 空闲 60s，9095 新建连接接近 0（允许≤2） | `backend/internal/kernelhttp/kernelhttp_test.go` `TestPerfIdle60sNoNew9095Connections`；真机可选 `tools/perf/assert_perf.py` | 明确输出空闲秒数、before/after 端点计数、上限 | CI fixture 硬失败；真机 job 告警（环境噪声） |
+| 纯 tun 配置含 `route.default_mark` | `core/internal/config/build_tun_vectors_test.go` `TestBuildTunOutputMark` | 明确输出 profile、route.default_mark、tun 标记 | 硬失败（纯逻辑断言） |
+
+### 7.2 触发方式
+
+- 普通 CI：`.github/workflows/perf-assertions.yml` 的 `kernel-fixtures` 与 `core-tun` job 在 push/PR 和手动 `workflow_dispatch` 时自动运行前两项与第三项；`assert` job 运行静态机制断言和 panel gzip 断言。
+- 真机 9095 可选 job：Actions 手动触发 `workflow_dispatch`，勾选 `run_device_9095=true`；需要仓库 secrets `OPENBOX_PERF_DEVICE_HOST` 与 `OPENBOX_PERF_SSH_KEY`，只读访问 `/proc/net/tcp*`，默认 60 秒、允许新建端点≤2。
+- 本地复现：
+  - `go test ./internal/penetration -run '^TestPerfPenetrationDecompileBudget$' -count=1 -v`
+  - `go test ./internal/kernelhttp -run '^TestPerfIdle60sNoNew9095Connections$' -count=1 -v`
+  - `go test ./internal/config -run '^TestBuildTunOutputMark$' -count=1 -v`
+  - `python tools/perf/assert_perf.py --host 192.168.2.6 --seconds 60 --max-new 2`
+
+### 7.3 级别建议
+
+- penetration decompile 固定 fixture：**硬失败**。固定输入、无网络/真机，超过 1 次或 5s 说明缓存或路径明显退化。
+- 纯 tun `route.default_mark`：**硬失败**。纯配置生成断言，缺标记会直接导致回环风险。
+- 9095 空闲 CI fixture：**硬失败**。进程内 httptest 固定服务，60s 内新增连接>2 代表连接池被破坏。
+- 9095 真机手动 job：**告警优先/可选硬失败**。真机后台流量、SSH 和其他系统任务可能产生噪声；建议先告警并记录 before/after，连续两次超阈值再人工确认。

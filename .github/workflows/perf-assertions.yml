@@ -1,0 +1,138 @@
+name: Perf assertions
+
+# 性能审计长期机制的无设备 CI 门禁:
+#   1. 静态检查预压缩管线、对齐模板、发布清单和窗口校验工具;
+#   2. 真实构建 panel/dist,确认 >=1024B 的 JS/CSS 都有同名 .gz。
+# 不连接任何 Open-Box 设备,也不读取设备凭据。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'panel/package.json'
+      - 'panel/pnpm-lock.yaml'
+      - 'panel/scripts/precompress-dist.mjs'
+      - 'backend/internal/server/static.go'
+      - 'tools/perf/**'
+      - 'backend/internal/penetration/**'
+      - 'backend/internal/kernelhttp/**'
+      - 'core/internal/config/**'
+      - '.github/workflows/perf-assertions.yml'
+  pull_request:
+    paths:
+      - 'panel/package.json'
+      - 'panel/pnpm-lock.yaml'
+      - 'panel/scripts/precompress-dist.mjs'
+      - 'backend/internal/server/static.go'
+      - 'tools/perf/**'
+      - 'backend/internal/penetration/**'
+      - 'backend/internal/kernelhttp/**'
+      - 'core/internal/config/**'
+      - '.github/workflows/perf-assertions.yml'
+  workflow_dispatch:
+    inputs:
+      run_device_9095:
+        description: 'Also run read-only 60s 9095 device assertion'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-assertions-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  assert:
+    if: github.repository == 'timeflysoon/Open-Box'
+    name: Static + panel gzip assertions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Static mechanism assertions
+        run: python tools/perf/assert_static.py
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: panel/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: panel/pnpm-lock.yaml
+      - name: Install panel dependencies
+        working-directory: panel
+        run: pnpm install --frozen-lockfile
+      - name: Build and precompress panel
+        working-directory: panel
+        run: pnpm build
+      - name: Built dist gzip assertions
+        run: python tools/perf/assert_static.py
+
+
+  kernel-fixtures:
+    if: github.repository == 'timeflysoon/Open-Box'
+    name: Kernel-free performance fixtures
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache: false
+      - name: Penetration decompile budget (fixed fixture)
+        run: go test ./internal/penetration -run '^TestPerfPenetrationDecompileBudget$' -count=1 -v
+        env:
+          PERF_PENETRATION_MAX_DECOMPILES: '1'
+          PERF_PENETRATION_MAX_MS: '5000'
+      - name: Idle 60s 9095 connection assertion (in-process fixture)
+        run: go test ./internal/kernelhttp -run '^TestPerfIdle60sNoNew9095Connections$' -count=1 -v
+        env:
+          PERF_IDLE_9095_SECONDS: '60'
+          PERF_IDLE_9095_MAX_NEW: '2'
+  core-tun:
+    if: github.repository == 'timeflysoon/Open-Box'
+    name: Pure TUN route.default_mark assertion
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - name: Pure TUN default_mark
+        run: go test ./internal/config -run '^TestBuildTunOutputMark$' -count=1 -v
+
+
+  device-9095:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.run_device_9095 == 'true'
+    name: Manual read-only 9095 idle assertion (device)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Need device SSH secret
+        run: |
+          if [ -z "${{ secrets.OPENBOX_PERF_DEVICE_HOST }}" ]; then
+            echo "device job requires repository secret OPENBOX_PERF_DEVICE_HOST and its SSH key" >&2
+            exit 2
+          fi
+      - name: Install SSH key
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s' "${{ secrets.OPENBOX_PERF_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ secrets.OPENBOX_PERF_DEVICE_HOST }}" >> ~/.ssh/known_hosts
+      - name: 60s idle 9095 assertion
+        run: python tools/perf/assert_perf.py --host "${{ secrets.OPENBOX_PERF_DEVICE_HOST }}" --seconds 60 --max-new 2
