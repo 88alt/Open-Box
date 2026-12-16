@@ -9,6 +9,9 @@ name: Release
 #   - 面板、sing-box、mihomo、Geo:上游文件,按上游 components.json 的 sha256 校验后原样使用;
 #   - openwrt / debian / 前端 / update.sh / uninstall.sh:把里面的仓库地址换成本仓库;
 #   - 组件清单沿用上游 schema:2,只改 app 组件的 sha256 / size。
+# 上游自 v0.1.514 起还发布 OpenWrt 安装包(.ipk / .apk)。它们由上游私有流水线构建,源码里没有打包脚本,
+# 所以同样按"重新封装"处理(scripts/repack-openwrt-pkgs.py):取上游同版本的包,校验 sha256,
+# 只把文本文件里的仓库地址换成本仓库(二进制逐字节不变),重算 apk 的 datahash / 文件校验和,再附到本 Release。
 # 所以版本号必须等于 .upstream-synced(Sync upstream 同步到的上游版本),否则面板二进制和前端、脚本会版本混搭。
 # 要发布某个上游版本:先在 catch-up-upstream 上运行 Sync upstream(可指定 tag),再用同一个版本号运行本工作流。
 #
@@ -180,6 +183,7 @@ jobs:
             echo ""
             echo "- 完整安装包包含 sing-box 内核与全部 GeoSite / GeoIP 数据,首次启动无需另行下载 Geo 数据。"
             echo "- 升级先校验组件版本及文件,仅下载变化或损坏的组件;路由器上的安装 / 升级脚本全部从本仓库 Release 获取。"
+            echo "- OpenWrt 安装包 \`open-box-${RELEASE_TAG}-openwrt-<x64|arm64>.<ipk|apk>\` 取自上游并换成本仓库地址,与上游一样不带签名(apk 安装需加 \`--allow-untrusted\`)。"
             echo ""
             echo "### 硬件要求"
             echo ""
@@ -201,6 +205,9 @@ jobs:
             echo "完整安装 / 升级 / 卸载说明见仓库根目录 README。"
           } > release-notes.md
           cat release-notes.md
+          # 上游的 Release 里也带着 release-notes.md 和它的 .sha256,保持一致
+          cp release-notes.md dist-release/release-notes.md
+          (cd dist-release && sha256sum release-notes.md > release-notes.md.sha256)
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
@@ -217,8 +224,45 @@ jobs:
             dist-release/*.sh
             dist-release/*.sha256
             dist-release/*components.json
+            dist-release/release-notes.md
 
-      # 客户端(安卓 APK / macOS DMG / Windows 安装包 / Linux deb):取上游的成品,原样附到本 Release。
+      # OpenWrt 安装包(.ipk / .apk,x64 + arm64 共 4 个,每个带 .sha256):上游自 v0.1.514 起发布。
+      # 取上游同版本的包,先按上游 .sha256 校验,再用 scripts/repack-openwrt-pkgs.py 把文本文件里的上游仓库地址
+      # 换成本仓库(面板 / sing-box / mihomo 等二进制逐字节不变),最后附到本 Release。
+      # 上游没有这个版本的包(比如 v0.1.513 及更早)只警告,不让发布失败。
+      - name: Repack OpenWrt packages (.ipk / .apk) from upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_TAG: ${{ needs.kernel-tag.outputs.tag }}
+        run: |
+          set -eu
+          mkdir -p openwrt-up openwrt-out
+          for arch in x64 arm64; do
+            for ext in ipk apk; do
+              name="open-box-${UPSTREAM_TAG}-openwrt-${arch}.${ext}"
+              url="https://github.com/$OPENBOX_KERNEL_REPO/releases/download/$UPSTREAM_TAG/$name"
+              if ! curl -fsSL --retry 3 -o "openwrt-up/$name" "$url"; then
+                echo "::warning::上游 $UPSTREAM_TAG 没有 $name,本次不附带"
+                rm -f "openwrt-up/$name"
+                continue
+              fi
+              want=$(curl -fsSL --retry 3 "$url.sha256" | awk '{print $1}')
+              got=$(sha256sum "openwrt-up/$name" | awk '{print $1}')
+              if [ -z "$want" ] || [ "$want" != "$got" ]; then
+                echo "$name 的 sha256 与上游不符(上游「$want」,实际「$got」)" >&2
+                exit 1
+              fi
+              python3 scripts/repack-openwrt-pkgs.py "openwrt-up/$name" "openwrt-out/$name" \
+                --old "$OPENBOX_KERNEL_REPO" --new "$OPENBOX_REPO"
+              (cd openwrt-out && sha256sum "$name" > "$name.sha256")
+            done
+          done
+          ls -la openwrt-out
+          if ls openwrt-out/* >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" openwrt-out/* --clobber -R "$GITHUB_REPOSITORY"
+          fi
+
+      # 客户端(安卓 APK / macOS DMG / Windows 安装包 / Linux deb)及客户端内核侧源码(GPL):取上游的成品,原样附到本 Release。
       # 客户端版本和面板版本不同步,也不是每个上游版本都带:每种客户端各自从这个上游版本开始,
       # 往前找最近带它的版本(不取比它更新的);找不到只警告,不让发布失败。
       - name: Attach client apps (Android / macOS / Windows / Linux) from upstream
@@ -229,17 +273,19 @@ jobs:
           set -eu
           mkdir -p clients
           # 每种客户端的资产名规则(上游命名各不相同:
-          # Linux 的 deb 叫 open-box-desktop-linux-<版本>-amd64.deb,不是 open-box-linux-...)
+          # Linux 的 deb 叫 open-box-desktop-linux-<版本>-amd64.deb,不是 open-box-linux-...;
+          # clientsrc 是客户端内核侧源码 open-box-client-<版本>-kernel-side-source.tar.gz)
           declare -A pattern=(
             [android]='^open-box-android-.*\.apk(\.sha256)?$'
             [macos]='^open-box-macos-.*\.dmg(\.sha256)?$'
             [windows]='^open-box-windows-.*\.exe(\.sha256)?$'
             [linux]='^open-box-desktop-linux-.*\.deb(\.sha256)?$'
+            [clientsrc]='^open-box-client-.*-kernel-side-source\.tar\.gz(\.sha256)?$'
           )
           # 候选版本:这个上游版本,和比它更早的版本(新到旧);比它新的版本不取
           tags=$( { gh release list -R "$OPENBOX_KERNEL_REPO" --limit 20 --json tagName -q '.[].tagName'; echo "$UPSTREAM_TAG"; } \
             | sort -ruV | awk -v t="$UPSTREAM_TAG" '$0==t{p=1} p' )
-          for kind in android macos windows linux; do
+          for kind in android macos windows linux clientsrc; do
             found_tag=""; names=""
             for t in $tags; do
               names=$(gh release view "$t" -R "$OPENBOX_KERNEL_REPO" --json assets -q '.assets[].name' \
