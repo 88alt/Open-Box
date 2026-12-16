@@ -2,6 +2,7 @@
 package bandwidth
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/bandwidth"
@@ -40,6 +41,17 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, st)
 }
 
+func (d Deps) writeQueueErr(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, bandwidth.ErrSubscriptionNotFound), errors.Is(err, bandwidth.ErrNodeNotFound):
+		httpx.Error(w, http.StatusNotFound, err.Error())
+	case errors.Is(err, bandwidth.ErrSubscriptionDisabled):
+		httpx.Error(w, http.StatusConflict, err.Error())
+	default:
+		httpx.Error(w, http.StatusInternalServerError, err.Error())
+	}
+}
+
 func (d Deps) queueSub(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	if d.Service == nil {
@@ -48,7 +60,7 @@ func (d Deps) queueSub(w http.ResponseWriter, r *http.Request) {
 	}
 	out, err := d.Service.QueueSubscription(r.Context(), r.PathValue("id"))
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, err.Error())
+		d.writeQueueErr(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, out)
@@ -62,7 +74,7 @@ func (d Deps) queueNode(w http.ResponseWriter, r *http.Request) {
 	}
 	out, err := d.Service.QueueNode(r.Context(), r.PathValue("name"))
 	if err != nil {
-		httpx.Error(w, http.StatusInternalServerError, err.Error())
+		d.writeQueueErr(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, out)

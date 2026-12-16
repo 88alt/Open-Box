@@ -2,6 +2,7 @@ package bandwidth
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"time"
 
@@ -68,11 +69,12 @@ type NodeRef struct {
 
 // Service 带宽状态与排队(测速执行另接;本包先完成状态机与 API 形状)。
 type Service struct {
-	Store   *store.Store
-	Profile ProfileReader
-	Nodes   NodeLister
-	Now     func() time.Time
-	Measure Measurer
+	Store         *store.Store
+	Profile       ProfileReader
+	Nodes         NodeLister
+	Subscriptions SubscriptionLister
+	Now           func() time.Time
+	Measure       Measurer
 
 	mu       sync.Mutex
 	running  bool
@@ -91,6 +93,22 @@ type queueItem struct {
 	RequestedAt int64
 	Manual      bool
 }
+
+// 对齐 462：排队前先确认目标存在、订阅未停用，错误交给 API 映射成 404 / 409。
+var (
+	ErrSubscriptionNotFound = errors.New("Subscription not found")
+	ErrSubscriptionDisabled = errors.New("Subscription is disabled")
+	ErrNodeNotFound         = errors.New("Node not found")
+)
+
+// SubscriptionRef 是排队校验需要的订阅最小信息。
+type SubscriptionRef struct {
+	ID      string
+	Enabled bool
+}
+
+// SubscriptionLister 列出全部订阅（含停用的），用于对齐 462 的前置校验。
+type SubscriptionLister func(ctx context.Context) ([]SubscriptionRef, error)
 
 const histFile = "bandwidth-history"
 
@@ -186,8 +204,31 @@ func (s *Service) listNodes(ctx context.Context) ([]NodeRef, error) {
 	return s.Nodes(ctx)
 }
 
+// subscription 在启用订阅列表里找一条；没接订阅读取器时保持旧行为，兼容既有单元测试。
+func (s *Service) subscription(ctx context.Context, subID string) (SubscriptionRef, error) {
+	if s.Subscriptions == nil {
+		return SubscriptionRef{ID: subID, Enabled: true}, nil
+	}
+	subs, err := s.Subscriptions(ctx)
+	if err != nil {
+		return SubscriptionRef{}, err
+	}
+	for _, sub := range subs {
+		if sub.ID == subID {
+			if !sub.Enabled {
+				return SubscriptionRef{}, ErrSubscriptionDisabled
+			}
+			return sub, nil
+		}
+	}
+	return SubscriptionRef{}, ErrSubscriptionNotFound
+}
+
 // QueueSubscription 把某订阅下节点排进队。
 func (s *Service) QueueSubscription(ctx context.Context, subID string) (QueueResult, error) {
+	if _, err := s.subscription(ctx, subID); err != nil {
+		return QueueResult{}, err
+	}
 	nodes, err := s.listNodes(ctx)
 	if err != nil {
 		return QueueResult{}, err
@@ -231,8 +272,8 @@ func (s *Service) QueueNode(ctx context.Context, name string) (QueueResult, erro
 		}
 	}
 	if ref == nil {
-		// 允许排队未知名:仍记一条,避免前端空转;sub 用空串
-		ref = &NodeRef{Name: name}
+		// 对齐 462：未知节点先拒绝，不能写进 pending。
+		return QueueResult{}, ErrNodeNotFound
 	}
 	ts := s.now().UnixMilli()
 	s.mu.Lock()

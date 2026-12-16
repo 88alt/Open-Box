@@ -2,6 +2,7 @@ package bandwidth
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -51,6 +52,30 @@ func TestQueue(t *testing.T) {
 	st, _ = svc.Status(context.Background())
 	if st.PendingBySubscription["s1"] != 1 {
 		t.Fatalf("%+v", st)
+	}
+}
+
+func TestQueueValidationMatches462(t *testing.T) {
+	svc := &Service{
+		Nodes: func(ctx context.Context) ([]NodeRef, error) {
+			return []NodeRef{{Name: "a", SubscriptionID: "s1"}}, nil
+		},
+		Subscriptions: func(ctx context.Context) ([]SubscriptionRef, error) {
+			return []SubscriptionRef{{ID: "s1", Enabled: true}, {ID: "s2", Enabled: false}}, nil
+		},
+	}
+	if _, err := svc.QueueSubscription(context.Background(), "missing"); !errors.Is(err, ErrSubscriptionNotFound) {
+		t.Fatalf("未知订阅应 404: %v", err)
+	}
+	if _, err := svc.QueueSubscription(context.Background(), "s2"); !errors.Is(err, ErrSubscriptionDisabled) {
+		t.Fatalf("停用订阅应 409: %v", err)
+	}
+	if _, err := svc.QueueNode(context.Background(), "missing"); !errors.Is(err, ErrNodeNotFound) {
+		t.Fatalf("未知节点应 404: %v", err)
+	}
+	st, _ := svc.Status(context.Background())
+	if len(st.PendingBySubscription) != 0 {
+		t.Fatalf("失败的排队不能写 pending: %+v", st.PendingBySubscription)
 	}
 }
 

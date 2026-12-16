@@ -1176,6 +1176,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return out, nil
 		},
+		Subscriptions: func(ctx context.Context) ([]bandwidth.SubscriptionRef, error) {
+			recs, _, err := subsSvc.Catalog(ctx)
+			if err != nil {
+				return nil, err
+			}
+			out := make([]bandwidth.SubscriptionRef, 0, len(recs))
+			for _, rec := range recs {
+				out = append(out, bandwidth.SubscriptionRef{ID: rec.ID, Enabled: rec.Enabled})
+			}
+			return out, nil
+		},
 		Measure: bandwidth.NewProbeMeasurer(
 			bandwidth.MaterialFunc(func(ctx context.Context, tags []string) (*probe.Material, error) {
 				built, err := gen.Build(ctx)
