@@ -71,17 +71,19 @@ func StaticHandler(dir string) http.Handler {
 //   - 没有、且有 <name>.gz、并且客户端接受 gzip 时,返回 .gz 并带上 Content-Encoding: gzip;
 //   - 客户端不接受 gzip 时仍按缺失处理(不去解压,保持实现简单,浏览器都接受 gzip)。
 func serveFile(w http.ResponseWriter, r *http.Request, fsys fs.FS, name string) bool {
+	// 有预压缩 .gz 且客户端接受 gzip 时优先返回 .gz（对齐 511 的预压缩资产行为）；
+	// 否则回退到未压缩原文件，保持不支持 gzip 的客户端可用。
+	if gz, ok := openGzipFallback(r, fsys, name); ok {
+		defer gz.f.Close()
+		rs, ok := gz.f.(io.ReadSeeker)
+		if !ok {
+			return false
+		}
+		writeStatic(w, r, name, rs, gz.info, true)
+		return true
+	}
 	f, err := fsys.Open(name)
 	if err != nil {
-		if gz, ok := openGzipFallback(r, fsys, name); ok {
-			defer gz.f.Close()
-			rs, ok := gz.f.(io.ReadSeeker)
-			if !ok {
-				return false
-			}
-			writeStatic(w, r, name, rs, gz.info, true)
-			return true
-		}
 		return false
 	}
 	defer f.Close()

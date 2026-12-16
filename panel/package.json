@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && node scripts/precompress-dist.mjs",
     "build:cdn-fonts": "vite build --mode cdn-fonts",
     "build:firasans-only": "vite build --mode FiraSans",
     "build:misans-only": "vite build --mode MiSans",
