@@ -116,7 +116,7 @@ func TestPreviewWithoutAcceptStaysJSON(t *testing.T) {
 	}
 }
 
-// 拉取失败:最后一行是 {error, status},状态码取 502(来自订阅服务器)。
+// 拉取失败:最后一行是 {error, status},状态码取 400(来自订阅服务器)。
 func TestPreviewStreamError(t *testing.T) {
 	e := newEnv(t)
 	rec, lines := e.doStream(t, "POST", "/api/openbox/subscriptions/preview", map[string]any{
@@ -129,8 +129,8 @@ func TestPreviewStreamError(t *testing.T) {
 	if msg, _ := last["error"].(string); msg == "" {
 		t.Fatalf("最后一行没有 error: %v", last)
 	}
-	if code, _ := last["status"].(float64); code != http.StatusBadGateway {
-		t.Fatalf("status = %v, want 502", last["status"])
+	if code, _ := last["status"].(float64); code != http.StatusBadRequest {
+		t.Fatalf("status = %v, want 400", last["status"])
 	}
 }
 

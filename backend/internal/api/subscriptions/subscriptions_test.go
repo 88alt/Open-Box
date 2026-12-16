@@ -363,7 +363,7 @@ func TestPatchRenameWithoutFetch(t *testing.T) {
 	}
 	// 改地址要重新拉取,拉不下来就报错,原数据不动
 	code, m = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"url": "https://a2"})
-	if code != 500 && code != 502 {
+	if code != 500 && code != 400 {
 		t.Fatal(code, m)
 	}
 	if e.list(t)[0]["url"] != "https://a" {
@@ -720,10 +720,10 @@ func TestNodeShareBadInput(t *testing.T) {
 	if code, _ := e.do("GET", path, nil); code != 404 {
 		t.Errorf("GET 应 404,得到 %d", code)
 	}
-	// 订阅拉取失败 → 502
+	// 订阅拉取失败 → 400
 	e.fail = &sub.FetchError{Msg: "连不上"}
-	if code, _ := e.do("POST", path, map[string]any{"url": "https://a", "originalTag": "A"}); code != 502 {
-		t.Errorf("拉取失败应 502,得到 %d", code)
+	if code, _ := e.do("POST", path, map[string]any{"url": "https://a", "originalTag": "A"}); code != 400 {
+		t.Errorf("拉取失败应 400,得到 %d", code)
 	}
 }
 

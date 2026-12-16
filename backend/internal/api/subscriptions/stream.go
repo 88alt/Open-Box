@@ -88,10 +88,11 @@ func errStatus(err error, what string) (int, string) {
 	case errors.Is(err, sub.ErrEmpty), errors.Is(err, sub.ErrNoNodes), errors.Is(err, sub.ErrUnrecognized), errors.Is(err, sub.ErrClashInvalid):
 		return http.StatusBadRequest, err.Error()
 	default:
-		// 拉取失败(连不上、HTTP 非 2xx、超时)等:来自订阅服务器,用 502 区别于本机错误
+		// 对齐 511(实测 v0.1.511 订阅预览/刷新拉取失败均 400:HTTP 403 拒绝、连接超时都是 400)。
+		// 462 api/subscriptions.mjs 的 /:id/refresh catch 也是统一 400。
 		var fe *sub.FetchError
 		if errors.As(err, &fe) {
-			return http.StatusBadGateway, err.Error()
+			return http.StatusBadRequest, err.Error()
 		}
 		return http.StatusInternalServerError, what + ": " + err.Error()
 	}
