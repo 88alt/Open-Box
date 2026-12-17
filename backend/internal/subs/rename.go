@@ -290,17 +290,18 @@ func dropToken(tpl, tok string) string {
 }
 
 func matchRegion(lowerName string, regions []regionEntry) *regionEntry {
-	// 511 识别节点名里的国旗 emoji(如 🇺🇸-01 -> US);先按旗帜代码找地区词典,再走关键词。
-	if code := flagRegionCode(lowerName); code != "" {
-		for i := range regions {
-			if strings.EqualFold(regions[i].code, code) {
+	// 先按地区关键词(文字优先):🇨🇳台湾01 在 511 判 TW,不能先看旗帜变 CN。
+	for i := range regions {
+		for _, kw := range regions[i].keywords {
+			if hasKeyword(lowerName, strings.ToLower(kw)) {
 				return &regions[i]
 			}
 		}
 	}
-	for i := range regions {
-		for _, kw := range regions[i].keywords {
-			if hasKeyword(lowerName, strings.ToLower(kw)) {
+	// 没有文字关键词时再按国旗 emoji(如 🇺🇸-01 -> US)。
+	if code := flagRegionCode(lowerName); code != "" {
+		for i := range regions {
+			if strings.EqualFold(regions[i].code, code) {
 				return &regions[i]
 			}
 		}
