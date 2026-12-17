@@ -40,7 +40,8 @@ LOCK="${KERNEL_LOCK_FILE:-$HERE/../../scripts/kernels/kernels.lock.json}"
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
-command -v python3 >/dev/null 2>&1 || die "需要 python3"
+command -v "${PYTHON:-python3}" >/dev/null 2>&1 || die "需要 python3（可用 PYTHON 指定解释器）"
+PYTHON_BIN="${PYTHON:-python3}"
 command -v git >/dev/null 2>&1 || die "需要 git(用 ls-remote 取上游标签)"
 [ -f "$HERE/upstream-state.json" ] || die "找不到 $HERE/upstream-state.json"
 
@@ -48,16 +49,18 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP" 2>/dev/null || true' EXIT INT TERM
 
 info "取上游最新号码(探测 $KERNEL_SOURCE_REPO,备份 $KERNEL_BACKUP_REPO)"
-python3 "$HERE/check-upstream.py" resolve \
+"$PYTHON_BIN" "$HERE/check-upstream.py" resolve \
   --out "$TMP/observed.json" \
   --repo-kernel "https://github.com/$KERNEL_SOURCE_REPO" \
   --repo-backup "https://github.com/$KERNEL_BACKUP_REPO" \
   --repo-geodata "https://github.com/$GEODATA_UPSTREAM_REPO" \
   --geodata-branch "$GEODATA_UPSTREAM_BRANCH" \
+  --repo-upstream-singbox "https://github.com/$OFFICIAL_SINGBOX_REPO" \
+  --repo-upstream-mihomo "https://github.com/$OFFICIAL_MIHOMO_REPO" \
   --lock "$LOCK" || die "取上游号码失败"
 
 info "与 upstream-state.json 比对(force=$FORCE,停更阈值 ${STALE_DAYS:-90} 天)"
-OUT=$(python3 "$HERE/check-upstream.py" compare \
+OUT=$("$PYTHON_BIN" "$HERE/check-upstream.py" compare \
   --state "$HERE/upstream-state.json" \
   --observed "$TMP/observed.json" \
   --force "$FORCE" \
@@ -80,6 +83,8 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "- sing-box 源码包:\`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_asset_singbox=//p')\`"
     echo "- mihomo 源码包:\`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_asset_mihomo=//p')\`"
     echo "- 规则库:\`$(printf '%s\n' "$OUT" | sed -n 's/^geodata_ref=//p')\`"
+    echo "- 官方 sing-box 最新:\`$(printf '%s\n' "$OUT" | sed -n 's/^official_singbox_ref=//p')\`(锁定 \`$(printf '%s\n' "$OUT" | sed -n 's/^lock_singbox_upstream_ref=//p')\`,仅提示)"
+    echo "- 官方 mihomo 最新:\`$(printf '%s\n' "$OUT" | sed -n 's/^official_mihomo_ref=//p')\`(锁定 \`$(printf '%s\n' "$OUT" | sed -n 's/^lock_mihomo_upstream_ref=//p')\`,仅提示)"
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^backup_ready=//p')" = "false" ]; then
       echo ""
       echo "> **备份落后**:作者已到 \`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_upstream_ref=//p')\`,备份仓还停在 \`$(printf '%s\n' "$OUT" | sed -n 's/^backup_ref=//p')\`。当前构建默认仍读 kernels.lock.json 基线;升级基线需人工改锁并按审计流程验证,而非自动跟随。备份仓仍保留源码包用于下载: \`$KERNEL_BACKUP_REPO\`,下次构建自己跟上,不用改文件。"

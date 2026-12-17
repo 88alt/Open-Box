@@ -1,21 +1,17 @@
 #!/bin/sh
-# 从 versions.env 钉住的「整包源码」编两个内核(双内核第 7 步 / M6 第六节 c)。
+# 从 kernels.lock.json 钉住的「官方上游源码 + Open-Box 补丁集」现编两个内核(双内核第 7 步 / M6 第六节 c)。
 #
 # 用法: sh backend/packaging/build-kernels.sh <amd64|arm64> <outdir> [sing-box|mihomo|all]
 # 产出: <outdir>/sing-box、<outdir>/mihomo,都是 linux 静态二进制(CGO_ENABLED=0)。
 #
-# 为什么自己编:发布包里的内核必须是打过 open-box 补丁的那份(sing-box 的 node_score_weights / bandwidth /
-# openbox-* 字段、Mihomo 的 openbox-* 补丁键),官方二进制没有这些,配置会起不来或功能不全。
-# 上游 release 直接发**打好补丁的整棵源码树**(go.mod 的 replace 已指向包内 third_party/ deps/),
-# 所以这里只有下载、校验、解压、go build 四步,不套任何 patch,也不碰闭源产物。
-# 下载走 KERNEL_SOURCE_BASE(本仓库自己的备份 release),不是作者的仓库:作者删仓库、
-# 清旧 release、把 tag 指向别的内容,这里都不受影响。探测作者的仓库是 check-upstream 的事。
-# 两者的哈希必须一致 —— 备份就是同一份文件,不是重新打包的。
+# 为什么自己编:官方上游源码本身没有 Open-Box 的补丁(如 sing-box 的 openbox-* 字段、
+# mihomo 的 openbox-* 字段),必须按 scripts/kernels/<kernel>/ 的 overlay/patches/series 重放后再编。
+# 官方源码包从自有固定 Release `mihomo_sing-box` 下载并校验 SHA256;补丁集由同一仓库存放,
+# 两者都由 scripts/kernels/kernels.lock.json 固定。
 #
-# 缓存:源码包与解包结果放 ${OPENBOX_KERNEL_CACHE:-$TMPDIR/openbox-kernels/<两个源码包的 sha256 前 12 位>},
-# 同一台机器上重复构建不会重新下载。校验和每次都核,缓存命中也要核。
-# 缓存键用 sha256 而不是版本串:v0.1.482 → v0.1.484 时源码包**同名但内容变了**,
-# 按版本串做键会一直用旧的那份,然后在校验和上失败。
+# 缓存:官方源码包、重放后的源码树放 ${OPENBOX_KERNEL_CACHE:-$TMPDIR/openbox-kernels/<源sha+补丁集sha>},
+# 同机重复构建不重下/不重放;校验和每次都核。缓存键包含官方源 SHA 与补丁集 SHA:
+# 官方源不变但补丁改了一定换目录,不会复用旧源码树。
 set -eu
 
 die() { echo "[build-kernels] 错误:$*" >&2; exit 1; }
@@ -36,6 +32,7 @@ case "$WHICH" in
 esac
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+REPO=$(CDPATH= cd -- "$HERE/../.." && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
@@ -52,20 +49,21 @@ fi
 # export 下去:kernel-fingerprint.sh 是子进程,它靠环境里的修订号和源码包哈希算指纹。
 # 以前这些值是 versions.env 里的 shell 变量,子进程拿不到也无所谓(指纹脚本自己也 source),
 # 现在值是现算的,不 export 就会算出一个「空来源」的指纹,缓存永远打不中。
-export OPENBOX_UPSTREAM KERNEL_SOURCE_TAG KERNEL_SOURCE_BASE \
+export OPENBOX_UPSTREAM KERNEL_SOURCE_TAG KERNEL_SOURCE_BASE KERNEL_MIRROR_TAG KERNEL_MIRROR_BASE \
   SINGBOX_VERSION SINGBOX_PATCH SINGBOX_BUILD_VERSION \
+  SINGBOX_UPSTREAM_REF SINGBOX_UPSTREAM_ASSET SINGBOX_UPSTREAM_URL SINGBOX_UPSTREAM_TOP SINGBOX_UPSTREAM_SHA256 SINGBOX_PATCHSET_SHA256 \
   SINGBOX_SOURCE_ASSET SINGBOX_SOURCE_TOP SINGBOX_SOURCE_SHA256 \
   MIHOMO_VERSION MIHOMO_PATCH MIHOMO_BUILD_VERSION \
+  MIHOMO_UPSTREAM_REF MIHOMO_UPSTREAM_ASSET MIHOMO_UPSTREAM_URL MIHOMO_UPSTREAM_TOP MIHOMO_UPSTREAM_SHA256 MIHOMO_PATCHSET_SHA256 \
   MIHOMO_SOURCE_ASSET MIHOMO_SOURCE_TOP MIHOMO_SOURCE_SHA256
 
 mkdir -p "$2"
 OUT=$(CDPATH= cd -- "$2" && pwd)
 
 TMPBASE="${TMPDIR:-/tmp}"
-# 缓存键用「源码包的 sha256」而不是版本串:v0.1.482 → v0.1.484 时源码包**同名但内容变了**,
-# 按版本串做键会一直用旧的那份,然后在校验和上失败。
-_sb_key=$(printf '%s' "${SINGBOX_SOURCE_SHA256:-$SINGBOX_BUILD_VERSION}" | cut -c1-12)
-_mh_key=$(printf '%s' "${MIHOMO_SOURCE_SHA256:-$MIHOMO_BUILD_VERSION}" | cut -c1-12)
+# 缓存键 = 官方源包 sha256 + 补丁集 sha256:官方源不变、补丁集变了也必须换目录。
+_sb_key=$(printf '%s-%s' "${SINGBOX_UPSTREAM_SHA256:-$SINGBOX_BUILD_VERSION}" "${SINGBOX_PATCHSET_SHA256:-nopatch}" | cut -c1-24)
+_mh_key=$(printf '%s-%s' "${MIHOMO_UPSTREAM_SHA256:-$MIHOMO_BUILD_VERSION}" "${MIHOMO_PATCHSET_SHA256:-nopatch}" | cut -c1-24)
 CACHE="${OPENBOX_KERNEL_CACHE:-$TMPBASE/openbox-kernels/$_sb_key-$_mh_key}"
 mkdir -p "$CACHE"
 CACHE=$(CDPATH= cd -- "$CACHE" && pwd)
@@ -105,12 +103,11 @@ sha256_of() {
   fi
 }
 
-# fetch <资产名> <sha256>:下载到缓存并校验,已存在就只校验
+# fetch <资产名> <sha256> <完整 URL>:下载到缓存并校验,已存在就只校验
 fetch() {
-  _asset=$1; _want=$2
+  _asset=$1; _want=$2; _url=$3
   _file="$CACHE/$_asset"
   if [ ! -f "$_file" ]; then
-    _url="$KERNEL_SOURCE_BASE/$_asset"
     info "下载 $_asset"
     if command -v curl >/dev/null 2>&1; then
       curl -fsSL --retry 3 --connect-timeout 20 -o "$_file.part" "$_url" || die "下载失败:$_url"
@@ -124,7 +121,7 @@ fetch() {
   _got=$(sha256_of "$_file")
   [ "$_got" = "$_want" ] || {
     rm -f "$_file"
-    die "$_asset 的 sha256 是 $_got,versions.env 写的是 $_want(已删掉这个文件,请核对来源)"
+    die "$_asset 的 sha256 是 $_got,期望是 $_want(已删掉这个文件,请核对来源)"
   }
 }
 
@@ -149,18 +146,52 @@ unpack() {
   printf '%s\n' "$_dir"
 }
 
-# prepare_singbox_tree:下载上游整包源码 → 校验 → 解压,把树写进全局 SRC。
-# 用全局而不是 $(...) 返回路径:源码包 sha256 也要留给 BUILD-INFO,
-# 走命令替换会丢在子 shell 里(第一版就是这么把 source_sha256 记成空的)。
-# 包里是 source-bundle/,go.mod 的五个 replace 已指向内置 third_party/*-patched,解压即可编。
+# prepare_singbox_tree:从自有固定 Release 下载官方源码 → 校验 → 用
+# scripts/kernels/sing-box/prepare-source.sh 重放补丁集 → 放全局 SRC。
+# 工作目录结构与原来一致:CACHE/src/<官方顶层目录>,build-geodata 的源码兜底仍能找到。
 prepare_singbox_tree() {
-  [ -n "${SINGBOX_SOURCE_ASSET:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_ASSET"
-  [ -n "${SINGBOX_SOURCE_TOP:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_TOP"
-  [ -n "${SINGBOX_SOURCE_SHA256:-}" ] || die "versions.env 里没写 SINGBOX_SOURCE_SHA256"
-  fetch "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_SHA256"
-  SB_UPSTREAM_SHA="$SINGBOX_SOURCE_SHA256"
-  SRC=$(unpack "$SINGBOX_SOURCE_ASSET" "$SINGBOX_SOURCE_TOP")
-  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(源码包结构变了?)"
+  [ -n "${SINGBOX_UPSTREAM_URL:-}" ] || die "resolve 未给出 SINGBOX_UPSTREAM_URL"
+  [ -n "${SINGBOX_UPSTREAM_ASSET:-}" ] || die "resolve 未给出 SINGBOX_UPSTREAM_ASSET"
+  [ -n "${SINGBOX_UPSTREAM_TOP:-}" ] || die "resolve 未给出 SINGBOX_UPSTREAM_TOP"
+  [ -n "${SINGBOX_UPSTREAM_SHA256:-}" ] || die "resolve 未给出 SINGBOX_UPSTREAM_SHA256"
+  fetch "$SINGBOX_UPSTREAM_ASSET" "$SINGBOX_UPSTREAM_SHA256" "$SINGBOX_UPSTREAM_URL"
+  _dir="$CACHE/src/$SINGBOX_UPSTREAM_TOP"
+  if [ ! -d "$_dir" ]; then
+    info "重放 sing-box 官方源码 + 补丁集"
+    mkdir -p "$CACHE/src"
+    _marker="$CACHE/.prepare-singbox.path"
+    _work_marker="$CACHE/.prepare-singbox.work"
+    rm -f "$_marker" "$_work_marker"
+    (
+      set -eu
+      hotfix_dir="$REPO/scripts/kernels/sing-box"
+      hotfix_go="${OPENBOX_GO_BINARY:-go}"
+      OPENBOX_SINGBOX_SOURCE_ARCHIVE="$CACHE/$SINGBOX_UPSTREAM_ASSET"
+      export OPENBOX_SINGBOX_SOURCE_ARCHIVE
+      . "$hotfix_dir/versions.sh"
+      [ "$SINGBOX_VERSION" = "$SINGBOX_BUILD_VERSION" ] || {
+        echo "[build-kernels] versions.sh 版本 $SINGBOX_VERSION 与锁 $SINGBOX_BUILD_VERSION 不一致" >&2
+        exit 1
+      }
+      [ "$SINGBOX_SOURCE_SHA256" = "$SINGBOX_UPSTREAM_SHA256" ] || {
+        echo "[build-kernels] versions.sh 官方源 SHA 与锁不一致" >&2
+        exit 1
+      }
+      export SINGBOX_SOURCE_SHA256 SINGBOX_BUILD_TAGS
+      . "$hotfix_dir/prepare-source.sh"
+      printf '%s\n' "$hotfix_src" > "$_marker"
+      printf '%s\n' "$hotfix_work" > "$_work_marker"
+    ) >&2 || die "sing-box 补丁集重放失败"
+    _prepared=$(sed -n '1p' "$_marker")
+    [ -d "$_prepared" ] || die "sing-box 重放未产出源码树"
+    mv "$_prepared" "$_dir" || die "移动重放源码树失败: $_prepared"
+    _work=$(sed -n '1p' "$_work_marker" 2>/dev/null || true)
+    if [ -n "$_work" ] && [ -d "$_work" ]; then rm -rf "$_work" 2>/dev/null || true; fi
+    rm -f "$_marker" "$_work_marker" 2>/dev/null || true
+  fi
+  SRC="$_dir"
+  SB_UPSTREAM_SHA="$SINGBOX_UPSTREAM_SHA256"
+  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(重放结果不对?)"
 }
 
 # reuse_kernel <名字>:缓存里有同一指纹的产物就直接用,返回 0 表示不用编了。
@@ -194,16 +225,25 @@ save_kernel() {
   return 0
 }
 
-# prepare_mihomo_tree:整包解压。mihomo 包内是 mihomo-<版本>-<修订>/ + deps/ 五个依赖分叉,
-# go.mod 的 replace 指向 deps/,解压即可编 —— 包里没有 .patch,也不需要。
+# prepare_mihomo_tree:官方源码包 + scripts/kernels/mihomo/prepare-source.sh
+# (主模块 overlay/patch + deps 四个分叉 overlay/patch),产出完整可编译树到 CACHE/src/<top>。
 prepare_mihomo_tree() {
-  [ -n "${MIHOMO_SOURCE_ASSET:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_ASSET"
-  [ -n "${MIHOMO_SOURCE_TOP:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_TOP"
-  [ -n "${MIHOMO_SOURCE_SHA256:-}" ] || die "versions.env 里没写 MIHOMO_SOURCE_SHA256"
-  fetch "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_SHA256"
-  MH_UPSTREAM_SHA="$MIHOMO_SOURCE_SHA256"
-  SRC=$(unpack "$MIHOMO_SOURCE_ASSET" "$MIHOMO_SOURCE_TOP")
-  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(源码包结构变了?)"
+  [ -n "${MIHOMO_UPSTREAM_URL:-}" ] || die "resolve 未给出 MIHOMO_UPSTREAM_URL"
+  [ -n "${MIHOMO_UPSTREAM_ASSET:-}" ] || die "resolve 未给出 MIHOMO_UPSTREAM_ASSET"
+  [ -n "${MIHOMO_UPSTREAM_TOP:-}" ] || die "resolve 未给出 MIHOMO_UPSTREAM_TOP"
+  [ -n "${MIHOMO_UPSTREAM_SHA256:-}" ] || die "resolve 未给出 MIHOMO_UPSTREAM_SHA256"
+  fetch "$MIHOMO_UPSTREAM_ASSET" "$MIHOMO_UPSTREAM_SHA256" "$MIHOMO_UPSTREAM_URL"
+  _dir="$CACHE/src/$MIHOMO_UPSTREAM_TOP"
+  if [ ! -d "$_dir" ]; then
+    info "重放 mihomo 官方源码 + 主模块/deps 补丁集"
+    mkdir -p "$CACHE/src"
+    PYTHON="${PYTHON:-python3}" sh "$REPO/scripts/kernels/mihomo/prepare-source.sh" \
+      "$CACHE/$MIHOMO_UPSTREAM_ASSET" "$_dir" "${OPENBOX_GO_BINARY:-go}" >&2 \
+      || die "mihomo 补丁集重放失败"
+  fi
+  SRC="$_dir"
+  MH_UPSTREAM_SHA="$MIHOMO_UPSTREAM_SHA256"
+  [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod(重放结果不对?)"
   [ -d "$SRC/deps" ] || die "$SRC 里没有 deps/(go.mod 的 replace 指向它,缺了编不过)"
 }
 
@@ -224,14 +264,11 @@ tags_json() {
   printf '[%s]' "${_j%,}"
 }
 
-# write_build_info <名字> <版本串> <源码资产名> <源码sha256> <标签> <工具链> <额外ldflags> <源码目录>
-# 产物旁落一份 BUILD-INFO.json。没有它,以后只能靠体积反推「这个内核带哪些标签、是哪个源码编的」;
-# 这次多出来的 34 MB 就是这么被漏掉的。
+# write_build_info <名字> <版本串> <官方资产名> <官方源sha256> <标签> <工具链> <额外ldflags> <源码目录> <upstream_ref> <patchset_sha256> <upstream_repo>
+# 产物旁落一份 BUILD-INFO.json。没有它,以后只能靠体积反推「这个内核带哪些标签、是哪个源码编的」。
 #
-# 源码包本身就是「打好补丁的整树」,所以没有 patchset_sha256 / upstream_ref 这类字段:
-# source_repo + source_release + source_asset + source_sha256 唯一确定这棵树,换包就换哈希。
-# source_repo 是实际下载处(我们自己的备份 release),upstream_repo 是这份源码对应的作者仓库 ——
-# 两个分开记,出问题时才能一眼看出「这个包是从备份拿的,对应作者哪个版本」。
+# 独立维护后源码由两层组成:官方上游源码包(自有固定 Release 镜像)+ Open-Box 补丁集;
+# upstream_ref / patchset_sha256 与官方源 sha256 一起唯一确定这棵树,补丁集变化也会换指纹。
 write_build_info() {
   _name=$1
   _ver=$2
@@ -241,7 +278,10 @@ write_build_info() {
   _tc=$6
   _ldf=$7
   _src=$8
-  _rel=${KERNEL_SOURCE_BASE##*/download/}
+  _upref=${9:-}
+  _patchset=${10:-}
+  _uprepo=${11:-}
+  _rel="${KERNEL_MIRROR_TAG:-${KERNEL_SOURCE_BASE##*/download/}}"
   _bin="$OUT/$_name"
   _sha=$(sha256_of "$_bin")
   _size=$(wc -c < "$_bin" | tr -d ' ')
@@ -252,12 +292,14 @@ write_build_info() {
   "version": "$_ver",
   "target": "linux-$ARCH",
   "arch": "$ARCH",
-  "source": "upstream-source-tarball",
+  "source": "official-source+patchset-replay",
   "source_repo": "${KERNEL_BACKUP_REPO:-}",
-  "upstream_repo": "${KERNEL_SOURCE_REPO:-}",
+  "upstream_repo": "$_uprepo",
   "source_release": "$_rel",
   "source_asset": "$_asset",
   "source_sha256": "$_asset_sha",
+  "upstream_ref": "$_upref",
+  "patchset_sha256": "$_patchset",
   "fingerprint": "$(kernel_fp "$_name")",
   "build_tags": $(tags_json "$_tags"),
   "go_toolchain": "$_tc",
@@ -296,7 +338,7 @@ build_singbox() {
   # 标签不读源码包的 DEFAULT_BUILD_TAGS_OTHERS:那是 sing-box 全平台发布用的全量清单,
   # 会多编 acme / tailscale / openvpn 等八项,体积从 44.3 MiB 顶到 75 MiB 量级。
   _ldf=$(ldflags_extra "$SRC")
-  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH,$SINGBOX_GO_TOOLCHAIN,源码 $SINGBOX_SOURCE_ASSET)"
+  info "编 sing-box $SINGBOX_BUILD_VERSION($ARCH,$SINGBOX_GO_TOOLCHAIN,官方源 $SINGBOX_UPSTREAM_ASSET)"
   (
     cd "$SRC" || exit 1
     export CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" GOTOOLCHAIN="$SINGBOX_GO_TOOLCHAIN"
@@ -311,8 +353,9 @@ build_singbox() {
   ) || die "sing-box 编译失败"
   [ -s "$OUT/sing-box" ] || die "没有产出 $OUT/sing-box"
   chmod 0755 "$OUT/sing-box"
-  write_build_info sing-box "$SINGBOX_BUILD_VERSION" "$SINGBOX_SOURCE_ASSET" \
-    "${SB_UPSTREAM_SHA:-}" "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC"
+  write_build_info sing-box "$SINGBOX_BUILD_VERSION" "$SINGBOX_UPSTREAM_ASSET" \
+    "${SB_UPSTREAM_SHA:-}" "$SINGBOX_BUILD_TAGS" "$SINGBOX_GO_TOOLCHAIN" "$_ldf" "$SRC" \
+    "$SINGBOX_UPSTREAM_REF" "$SINGBOX_PATCHSET_SHA256" "SagerNet/sing-box"
   save_kernel sing-box
 }
 
@@ -321,7 +364,7 @@ build_mihomo() {
   [ -n "${MIHOMO_BUILD_TAGS:-}" ] || die "versions.env 里没写 MIHOMO_BUILD_TAGS"
   prepare_mihomo_tree
   [ -f "$SRC/go.mod" ] || die "$SRC 里没有 go.mod"
-  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH,$MIHOMO_GO_TOOLCHAIN,源码 $MIHOMO_SOURCE_ASSET)"
+  info "编 Mihomo $MIHOMO_BUILD_VERSION($ARCH,$MIHOMO_GO_TOOLCHAIN,官方源 $MIHOMO_UPSTREAM_ASSET)"
   # 与 mihomo 自己的 Makefile 一致:-tags with_gvisor,版本走 constant 包的 -X。
   #
   # 不写 BuildTime:上游的 mihomo 里没有构建时间(只有 2006-01-02T15:04:05Z 这个
@@ -338,8 +381,9 @@ build_mihomo() {
   ) || die "Mihomo 编译失败"
   [ -s "$OUT/mihomo" ] || die "没有产出 $OUT/mihomo"
   chmod 0755 "$OUT/mihomo"
-  write_build_info mihomo "$MIHOMO_BUILD_VERSION" "$MIHOMO_SOURCE_ASSET" \
-    "${MH_UPSTREAM_SHA:-}" "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC"
+  write_build_info mihomo "$MIHOMO_BUILD_VERSION" "$MIHOMO_UPSTREAM_ASSET" \
+    "${MH_UPSTREAM_SHA:-}" "$MIHOMO_BUILD_TAGS" "$MIHOMO_GO_TOOLCHAIN" "" "$SRC" \
+    "$MIHOMO_UPSTREAM_REF" "$MIHOMO_PATCHSET_SHA256" "MetaCubeX/mihomo"
   save_kernel mihomo
 }
 

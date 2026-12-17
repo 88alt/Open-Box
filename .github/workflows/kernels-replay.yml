@@ -48,6 +48,9 @@ jobs:
           restore-keys: |
             singbox-replay-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}-
 
+      - name: Check patchset hashes against lock
+        run: python3 scripts/kernels/lib/patchset-hash.py --check-lock
+
       - name: Verify sing-box replay
         run: sh scripts/kernels/sing-box/verify-replay.sh
 
@@ -69,6 +72,9 @@ jobs:
           key: mihomo-mod-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}-${{ hashFiles('scripts/kernels/mihomo/deps/baselines.json') }}
           restore-keys: |
             mihomo-mod-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}-
+
+      - name: Check patchset hashes against lock
+        run: python3 scripts/kernels/lib/patchset-hash.py --check-lock
 
       - name: Verify mihomo replay
         run: sh scripts/kernels/mihomo/verify-replay.sh

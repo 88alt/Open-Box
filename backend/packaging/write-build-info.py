@@ -3,7 +3,8 @@
 
 这个包由哪些层拼的:两个内核分别从哪个 release、哪个源码包编的(sing-box / mihomo
 各自的 <名字>.BUILD-INFO.json 里有 sha256 和指纹),加上这次实际用的规则库提交号。
-内核源码从本仓库的备份 release 下载,对应的作者仓库另记一个 upstream_repo。
+内核源码从本仓库固定 Release 下载官方上游源码,再在构建时重放 Open-Box 补丁集;
+每份内核 BUILD-INFO 记录官方源 sha256、upstream_ref、patchset_sha256 与对应官方仓库。
 
 每份内核旁边已经有 <名字>.BUILD-INFO.json,记「这个二进制怎么来的」;这份记整包。
 两者都不参与内核的完整性校验链(check-size.py 只校验 bin/ 里那份和二进制本身),
@@ -50,13 +51,21 @@ def main():
     ap.add_argument("--geodata-counts", default="")
     ap.add_argument("--geodata-repo", default="MetaCubeX/meta-rules-dat")
     ap.add_argument("--kernel-repo", default="timeflysoon/Open-Box")
-    ap.add_argument("--kernel-upstream-repo", default="liandu2024/Open-Box")
+    ap.add_argument("--kernel-upstream-repo", default="SagerNet/sing-box / MetaCubeX/mihomo")
     ap.add_argument("--kernel-release", default="")
     args = ap.parse_args()
 
     kernels = {}
+    refs = {}
+    patchsets = {}
     for name in ("sing-box", "mihomo"):
-        kernels[name] = read_json(os.path.join(args.stage, "bin", f"{name}.BUILD-INFO.json"))
+        info = read_json(os.path.join(args.stage, "bin", f"{name}.BUILD-INFO.json"))
+        kernels[name] = info
+        if info:
+            if info.get("upstream_ref"):
+                refs[name] = info["upstream_ref"]
+            if info.get("patchset_sha256"):
+                patchsets[name] = info["patchset_sha256"]
 
     counts = read_counts(args.geodata_counts)
     geodata = None
@@ -77,15 +86,17 @@ def main():
         "built_at": args.built_at,
         # 与上游 v0.1.<N> 对齐的那个 N,和 manifest 里的 upstream 一致
         "upstream_alignment": f"v0.1.{args.upstream}" if args.upstream else "",
-        # 内核层的唯一来源。源码包是「打好补丁的整棵树」,没有单独的补丁集;
-        # 每个内核实际用了哪个资产、哪个 sha256,在 kernels[<名字>].source_* 里。
-        # repo 是实际下载处(本仓库自己的备份 release),upstream_repo 是这份源码对应的
-        # 作者仓库 —— 探测跟作者、下载走备份,两个都记才不会以后搞混。
+        # 内核层的唯一来源:官方上游源码(自有固定 Release 镜像)+ Open-Box 补丁集重放。
+        # 每个内核实际用了哪个官方资产/sha256、哪个 upstream_ref 与 patchset_sha256,
+        # 在 kernels[<名字>] 的 BUILD-INFO 里;这里再汇总一份到 kernel_source。
+        # repo 是实际下载处(本仓库固定 Release),upstream_repo 是官方上游仓库。
         "kernel_source": {
             "repo": args.kernel_repo,
             "upstream_repo": args.kernel_upstream_repo,
             "release": args.kernel_release,
-            "form": "upstream-source-tarball",
+            "form": "official-source+patchset-replay",
+            "upstream_refs": refs,
+            "patchset_sha256": patchsets,
         },
         "kernels": kernels,
         "geodata": geodata,

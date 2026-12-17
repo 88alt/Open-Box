@@ -7,7 +7,15 @@
 - `kernels.lock.json`：唯一基线锁。记录当前 511 基线、官方上游源码资产（`upstream`）及镜像位置（`mirror`）。
 - `sing-box/`：sing-box 的 Open-Box 补丁集、`prepare-source.sh`、`versions.sh` 与 `verify-replay.sh`（批次 1 已迁入）。
 - `mihomo/`：mihomo 的主模块 overlay/patches 与 `deps/` 四个分叉补丁（批次 2–3 已迁入；批次 6 主题拆分待定）。
-- `lib/`：共享重放比对脚本 `compare-trees.py` 与排除规则 `compare-rules.txt`（sing-box/mihomo 复用）。
+- `lib/`：共享重放比对脚本 `compare-trees.py`、排除规则 `compare-rules.txt` 与补丁集哈希脚本 `patchset-hash.py`（sing-box/mihomo 复用）。
+
+## 构建与补丁集哈希（批次 4）
+
+- `backend/packaging/build-kernels.sh` 不再解压 511 已打补丁整包：先按 `kernels.lock.json` 从固定 Release 下载官方源（`upstream.url`/`sha256`），再重放 `scripts/kernels/<kernel>/`（sing-box 走 `prepare-source.sh`；mihomo 走 `mihomo/prepare-source.sh`，含 `deps/` 四个分叉）。
+- `patchset-hash.py` 计算确定性 `patchset_sha256`：固定路径集合、路径排序、文本统一 LF、不计时间/权限；`kernels.lock.json` 记录 `upstream_ref` 与 `patchset_sha256`，resolver/CI 会校验锁值与实际文件一致。
+- `kernel-fingerprint.sh` 的指纹包含修订号、官方 upstream ref、官方源 SHA256、补丁集 SHA256、tags、Go 版本、ISA、架构；官方源不变但补丁变会换指纹。缓存目录同样含官方源 SHA 与补丁集 SHA。
+- 每内核 BUILD-INFO 记录 `source`（`official-source+patchset-replay`）、`upstream_repo`、`upstream_ref`、`patchset_sha256`；根 BUILD-INFO 的 `kernel_source` 汇总 `upstream_refs` 与 `patchset_sha256`。
+- `check-upstream` 保留作者仓库（`liandu2024/Open-Box`）与备份仓监测，同时新增官方 `SagerNet/sing-box` / `MetaCubeX/mihomo` 最新稳定 tag 提示（`official_*_ref` / `lock_*_upstream_ref`），不自动改锁。
 
 ## 源码 Release
 
@@ -37,5 +45,6 @@ PYTHON=python3 sh scripts/kernels/sing-box/verify-replay.sh
 - 批次 1（已完成，2026-12-17）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；GitHub Actions `Kernel replay` 成功，`Backend` CI 成功。
 - 批次 2（已完成，2026-12-17）：`mihomo/overlay/` 迁入 48 个新增非 `.orig` 文件；`mihomo/patches/series` + `0001-openbox-main.patch` 包含 70 个被修改官方文件（含 `go.mod`/`go.sum`）；丢弃 6 个 `.orig`；`verify-replay.sh` 本地重放对 511 主模块 1098/1098 文件一致（排除 `deps/**`、`.orig`）；GitHub Actions `Kernel replay`（mihomo + sing-box）与 `Backend` CI 均成功。
 - 批次 3（已完成，2026-12-17）：`mihomo/deps/baselines.json` 记录官方 `v1.19.34 go.mod` 的四个依赖版本与 sum；`deps/{sing-tun,mipstack,wireguard-go,amneziawg-go}` 各自 overlay（各 1 个新增测试）+ 独立补丁（分别修改 6/1/1/2 个文件）+ series；`verify-replay.sh` 扩展为下载模块、校验版本/sum、重放整树；本地全树 1482/1482 文件一致（排除 6 个 `.orig`），缺失/多出/变更 0；GitHub Actions `Kernel replay`（mihomo + sing-box）与 `Backend` CI 均成功。
-- 批次 4–5：依次为构建流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
+- 批次 4（进行中，核心已完成）：构建流水线切到官方源 + 补丁集重放（sing-box/mihomo 均本地实编成功）；锁增加 `upstream_ref`/`patchset_sha256` 并加 `patchset-hash.py`；指纹与缓存键计入补丁集哈希；BUILD-INFO 增加 `upstream_ref`/`patchset_sha256`/官方 `upstream_repo`；`check-upstream` 两边都盯。整树源码归档上传固定 Release 并切换 `kernels[].url` 待后续动作。
+- 批次 5：删除业务优选（先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。

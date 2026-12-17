@@ -257,13 +257,14 @@ done
 
 # 都不行(典型:交叉编译的 arm64 包在 x86 runner 上):用内核源码现编一个本机的。
 # build-kernels.sh 的解包位置是 <内核缓存>/<两个包 sha 前 12 位>/src/<源码包顶层目录>
-# ——那层顶层目录是 versions.env 的 SINGBOX_SOURCE_TOP(source-bundle);
+# ——那层顶层目录是上游官方源码的顶层目录(SINGBOX_SOURCE_TOP = SINGBOX_UPSTREAM_TOP,
+# 如 sing-box-1.14.4);build-kernels.sh 重放后的源码树同样放在缓存 src/ 下。
 # 注意中间还有一层 src/,第一版这里漏了它,于是 arm64 任务找不到源码直接 die,
 # 就是 Release #5 上 Package (arm64) 变红的原因。
 # build-package.sh 的顺序是「先编内核、再编规则库」,所以走到这里源码一定已经解开了。
 if [ -z "$SB" ]; then
   SRC_DIR=""
-  _sb_top=${SINGBOX_SOURCE_TOP:-source-bundle}
+  _sb_top=${SINGBOX_UPSTREAM_TOP:-${SINGBOX_SOURCE_TOP:-source-bundle}}
   for d in \
     "$KERNEL_CACHE"/*/src/"$_sb_top" \
     "$KERNEL_CACHE"/src/"$_sb_top" \
