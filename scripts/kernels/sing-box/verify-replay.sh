@@ -70,16 +70,16 @@ sha256_of() {
   fi
 }
 
-fetch() { # fetch <url> <dest>
-  _url=$1; _dest=$2
+fetch() { # fetch <url> <dest> [attempts] [delay]
+  _url=$1; _dest=$2; _max=${3:-4}; _delay=${4:-5}
   info "下载 $_url"
   _attempt=1
   while ! curl -fsSL --retry 2 --connect-timeout 20 --max-time 300 -o "$_dest.part" "$_url"; do
-    if [ "$_attempt" -ge 10 ]; then
+    if [ "$_attempt" -ge "$_max" ]; then
       die "下载失败:$_url"
     fi
-    info "下载暂未就绪，6 秒后重试($_attempt/10):$_url"
-    sleep 6
+    info "下载暂未就绪，${_delay} 秒后重试($_attempt/$_max):$_url"
+    sleep "$_delay"
     _attempt=$((_attempt + 1))
   done
   mv "$_dest.part" "$_dest"
@@ -96,13 +96,13 @@ OFFICIAL="$WORK/source.tar.gz"
 if [ -n "${OPENBOX_SINGBOX_SOURCE_ARCHIVE:-}" ]; then
   cp "$OPENBOX_SINGBOX_SOURCE_ARCHIVE" "$OFFICIAL"
 else
-  fetch "$SB_UPSTREAM_URL" "$OFFICIAL"
+  fetch "$SB_UPSTREAM_URL" "$OFFICIAL" 4 5
 fi
 verify_sha "$OFFICIAL" "$SB_UPSTREAM_SHA256" "$SB_UPSTREAM_ASSET"
 
 # 2. locked patched source bundle (published replay archive)
 GOLDEN="$WORK/$SB_BASE_ASSET"
-fetch "$SB_BASE_URL" "$GOLDEN"
+fetch "$SB_BASE_URL" "$GOLDEN" 30 10
 verify_sha "$GOLDEN" "$SB_BASE_SHA256" "$SB_BASE_ASSET"
 mkdir -p "$WORK/golden"
 tar -xzf "$GOLDEN" -C "$WORK/golden" || die "解包锁定重放整树失败"
