@@ -312,7 +312,7 @@ func normalizeSource(s Source) (*resolved, error) {
 		}
 	}
 	if len(r.entries) == 0 {
-		return nil, bad("请填写订阅地址或粘贴节点内容")
+		return nil, bad("url or content is required")
 	}
 	if len(r.entries) > MaxURLs {
 		return nil, bad("订阅地址最多 %d 条", MaxURLs)
@@ -330,6 +330,9 @@ func (s *Service) load(ctx context.Context, r *resolved) (*sub.Result, *sub.Usag
 		res, err := sub.Parse([]byte(r.content))
 		if err == nil {
 			attachRates(res, r.rates)
+			if len(res.Nodes) == 0 {
+				return nil, nil, bad("%s", describeEmpty(res))
+			}
 		}
 		return res, nil, err
 	}
@@ -389,7 +392,7 @@ func describeEmpty(res *sub.Result) string {
 	for _, label := range order {
 		parts = append(parts, fmt.Sprintf("%d 个 %s", counts[label], label))
 	}
-	return fmt.Sprintf("订阅解析成功（%s 格式）,但节点都用不了:%s", format, strings.Join(parts, "、"))
+	return fmt.Sprintf("订阅解析成功（%s 格式）,但节点都用不了:%s。", format, strings.Join(parts, "、"))
 }
 
 func skipReasonLabel(s sub.Skipped) string {
@@ -400,9 +403,6 @@ func skipReasonLabel(s sub.Skipped) string {
 	case "unsupported-plugin":
 		return s.Detail + " 插件不支持"
 	case "invalid":
-		if s.Detail != "" {
-			return s.Detail
-		}
 		return "链接或字段写法不对"
 	default:
 		return "不支持这种协议"
@@ -1034,7 +1034,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 		return nil, err
 	}
 	if in.Source == nil {
-		return nil, bad("请填写订阅地址或粘贴节点内容")
+		return nil, bad("url or content is required")
 	}
 	src := *in.Source
 	if in.UserAgent != nil {
