@@ -531,8 +531,8 @@ func TestURLEntriesDisabledLinkIsNotFetched(t *testing.T) {
 	if len(entries) != 2 || entries[0].(map[string]any)["url"] != "https://a/1" || entries[1].(map[string]any)["enabled"] != false {
 		t.Fatalf("urlEntries 要原样保留停用项: %v", s["urlEntries"])
 	}
-	if s["url"] != "https://a/1" || s["urls"] != nil {
-		t.Fatalf("url / urls 只留启用的: %v %v", s["url"], s["urls"])
+	if s["url"] != "https://a/1" || len(s["urls"].([]any)) != 1 || s["urls"].([]any)[0] != "https://a/1" {
+		t.Fatalf("url / urls 只留启用的,且单 URL 也有 urls 数组: %v %v", s["url"], s["urls"])
 	}
 	// 启用第二条 → 重新拉取并并入节点
 	id := s["id"].(string)

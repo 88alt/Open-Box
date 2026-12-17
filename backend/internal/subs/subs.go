@@ -1066,9 +1066,8 @@ func (rec *Record) setSource(r *resolved) {
 	rec.Account = accountMap(r.account)
 	if len(r.urls) > 0 {
 		rec.URL = r.urls[0]
-		if len(r.urls) > 1 {
-			rec.URLs = r.urls
-		}
+		// 462/511 在单 URL 时也返回 urls 数组;只有 url 没有 urls 会让旧读法缺字段。
+		rec.URLs = append([]string(nil), r.urls...)
 	}
 	if len(r.entries) > 0 {
 		rec.URLEntries = append([]URLEntry(nil), r.entries...)
