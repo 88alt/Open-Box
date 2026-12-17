@@ -570,13 +570,25 @@ func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	var req struct {
-		IDs []string `json:"ids"`
-	}
-	if !httpx.DecodeJSON(w, r, &req, 1<<20) {
+	raw, ok := decode(w, r)
+	if !ok {
 		return
 	}
-	recs, changed, err := h.s.Reorder(r.Context(), req.IDs)
+	arr, isArr := raw["ids"].([]any)
+	if !isArr {
+		httpx.Error(w, http.StatusBadRequest, "ids must be an array of strings")
+		return
+	}
+	ids := make([]string, 0, len(arr))
+	for _, e := range arr {
+		s, isStr := e.(string)
+		if !isStr {
+			httpx.Error(w, http.StatusBadRequest, "ids must be an array of strings")
+			return
+		}
+		ids = append(ids, s)
+	}
+	recs, changed, err := h.s.Reorder(r.Context(), ids)
 	if err != nil {
 		h.fail(w, err, "排序失败")
 		return

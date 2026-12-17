@@ -475,8 +475,8 @@ func TestReorderAndDelete(t *testing.T) {
 	if pool, _ = e.svc.PoolNodes(context.Background()); len(pool) != 2 {
 		t.Fatalf("节点也要删: %+v", pool)
 	}
-	if code, _ = e.do("DELETE", "/api/openbox/subscriptions/"+ids[0], nil); code != 404 {
-		t.Fatal(code)
+	if code, m = e.do("DELETE", "/api/openbox/subscriptions/"+ids[0], nil); code != 200 || m["ok"] != true || m["changed"] != false {
+		t.Fatal("511 删除应幂等:", code, m)
 	}
 }
 

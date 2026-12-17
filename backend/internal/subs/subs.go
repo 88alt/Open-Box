@@ -40,7 +40,7 @@ const (
 
 // 业务错误(调用方按类型映射状态码)。
 var (
-	ErrNotFound = errors.New("订阅不存在")
+	ErrNotFound = errors.New("subscription not found")
 	// ErrNoLogin 已经不返回了(登录来源在 v0.1.500 前后补齐,错误改用 IsLoginError 判断)。
 	// 留著名是为了不让外面的调用方编译不过。
 	ErrNoLogin = errors.New("暂不支持账号登录来源的订阅")
@@ -1468,7 +1468,8 @@ func (s *Service) Delete(ctx context.Context, id string) (changed bool, err erro
 	}
 	i := indexOf(recs, id)
 	if i < 0 {
-		return false, ErrNotFound
+		// 511 的删除是幂等的：不存在的 id 也是成功、changed=false。
+		return false, nil
 	}
 	changed = recs[i].Enabled && len(nodes[id]) > 0
 	// 登录来源:订阅删了,凭据也一起删(上游 au 里 e.delRaw(La(t)))。
@@ -1495,7 +1496,7 @@ func (s *Service) Reorder(ctx context.Context, ids []string) ([]Record, bool, er
 		return nil, false, err
 	}
 	if len(ids) != len(recs) {
-		return nil, false, bad("排序列表必须包含全部订阅")
+		return nil, false, bad("ids must list every subscription exactly once")
 	}
 	byID := map[string]Record{}
 	for _, r := range recs {
@@ -1506,7 +1507,7 @@ func (s *Service) Reorder(ctx context.Context, ids []string) ([]Record, bool, er
 	for _, id := range ids {
 		r, ok := byID[id]
 		if !ok || seen[id] {
-			return nil, false, bad("排序列表里有未知或重复的订阅")
+			return nil, false, bad("ids must list every subscription exactly once")
 		}
 		seen[id] = true
 		out = append(out, r)
