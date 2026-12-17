@@ -324,6 +324,13 @@ func TestRenameFilterAndPrefix(t *testing.T) {
 			t.Errorf("预览缺少 %s", k)
 		}
 	}
+	groups, _ := m["groups"].([]any)
+	if len(groups) != 2 {
+		t.Fatalf("预览 groups=%v, want 2 groups", m["groups"])
+	}
+	if g0, _ := groups[0].(map[string]any); g0["name"] != "HK" || g0["type"] != "urltest" {
+		t.Fatalf("预览 group[0]=%v", groups[0])
+	}
 	// 预览不落盘
 	if len(e.list(t)) != 0 {
 		t.Fatal("预览不该保存")

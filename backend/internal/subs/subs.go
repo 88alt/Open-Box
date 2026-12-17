@@ -685,7 +685,7 @@ func (s *Service) previewResolved(ctx context.Context, r *resolved, name string,
 	return &Preview{
 		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: nonNilSkipped(res.Skipped),
 		Excluded: names(ap.Excluded), Disabled: names(ap.Disabled), Preview: ap.Preview,
-		Groups: []map[string]any{}, Usage: usage, Account: r.account,
+		Groups: groupNodesByRegion(ap.Nodes, ""), Usage: usage, Account: r.account,
 		DetectedNodeDNS: DetectNodeDNS(res.DNSHints),
 	}, nil
 }
