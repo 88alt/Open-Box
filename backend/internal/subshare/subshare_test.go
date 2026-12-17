@@ -78,18 +78,18 @@ func TestCreateTokenRules(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	mine := strings.Repeat("c", 40)
-	a, _ := e.svc.Create(ctx, Input{Name: p("a"), SubscriptionIDs: p([]string{"s1"}), Token: p(mine)})
+	a, _ := e.svc.Create(ctx, Input{Name: p("a"), Host: p("h"), SubscriptionIDs: p([]string{"s1"}), Token: p(mine)})
 	if a.Token != mine {
 		t.Fatalf("合格且没占用的草稿 token 应被采用: %q", a.Token)
 	}
 	// 被占用 → 换一个
-	b, _ := e.svc.Create(ctx, Input{Name: p("b"), SubscriptionIDs: p([]string{"s1"}), Token: p(mine)})
+	b, _ := e.svc.Create(ctx, Input{Name: p("b"), Host: p("h"), SubscriptionIDs: p([]string{"s1"}), Token: p(mine)})
 	if b.Token == mine || !strings.HasPrefix(b.Token, "generated-token-") {
 		t.Fatalf("被占用应换新: %q", b.Token)
 	}
 	// 太短 / 字符不合格 → 不收,换一个
 	for _, bad := range []string{"abc", strings.Repeat("a", 31), strings.Repeat("a", 129), strings.Repeat("a", 31) + "/", strings.Repeat("中", 40), ""} {
-		c, err := e.svc.Create(ctx, Input{Name: p("c"), SubscriptionIDs: p([]string{"s1"}), Token: p(bad)})
+		c, err := e.svc.Create(ctx, Input{Name: p("c"), Host: p("h"), SubscriptionIDs: p([]string{"s1"}), Token: p(bad)})
 		if err != nil || !strings.HasPrefix(c.Token, "generated-token-") {
 			t.Errorf("token %q 应被替换: %+v %v", bad, c, err)
 		}
@@ -100,10 +100,10 @@ func TestGeneratedTokenSkipsUsedOnes(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	used := strings.Repeat("d", 40)
-	a, _ := e.svc.Create(ctx, Input{Name: p("a"), SubscriptionIDs: p([]string{"s1"}), Token: p(used)})
+	a, _ := e.svc.Create(ctx, Input{Name: p("a"), Host: p("h"), SubscriptionIDs: p([]string{"s1"}), Token: p(used)})
 	seq := []string{used, used, strings.Repeat("e", 40)}
 	e.svc.NewToken = func() string { t := seq[0]; seq = seq[1:]; return t }
-	b, err := e.svc.Create(ctx, Input{Name: p("b"), SubscriptionIDs: p([]string{"s1"})})
+	b, err := e.svc.Create(ctx, Input{Name: p("b"), Host: p("h"), SubscriptionIDs: p([]string{"s1"})})
 	if err != nil || b.Token != strings.Repeat("e", 40) || a.Token == b.Token {
 		t.Fatalf("生成器撞上已占用的 token 应继续生成: %+v %v", b, err)
 	}
@@ -138,7 +138,7 @@ func TestCreateValidation(t *testing.T) {
 	if l, _ := e.svc.List(ctx); len(l) != 0 {
 		t.Fatalf("校验不过不应写入: %+v", l)
 	}
-	for _, h := range []string{"", "a.com", "a.com:3036", "192.168.1.1", "192.168.1.1:80", "[fd00::1]:3036", "[fd00::1]"} {
+	for _, h := range []string{"a.com", "a.com:3036", "192.168.1.1", "192.168.1.1:80", "[fd00::1]:3036", "[fd00::1]"} {
 		if _, err := e.svc.Create(ctx, Input{Name: p("a"), SubscriptionIDs: p([]string{"s1"}), Host: p(h)}); err != nil {
 			t.Errorf("主机 %q 应合法: %v", h, err)
 		}
@@ -155,7 +155,7 @@ func manyIDs(n int) []string {
 
 func TestCreateDedupesSubscriptionsKeepingOrder(t *testing.T) {
 	e := newEnv(t)
-	sh, err := e.svc.Create(context.Background(), Input{Name: p("a"), SubscriptionIDs: p([]string{"s2", " s1 ", "s2", "s1"})})
+	sh, err := e.svc.Create(context.Background(), Input{Name: p("a"), Host: p("h"), SubscriptionIDs: p([]string{"s2", " s1 ", "s2", "s1"})})
 	if err != nil || fmt.Sprint(sh.SubscriptionIDs) != "[s2 s1]" {
 		t.Fatalf("%+v %v", sh, err)
 	}
@@ -165,11 +165,11 @@ func TestMaxShares(t *testing.T) {
 	e := newEnv(t)
 	ctx := context.Background()
 	for i := 0; i < MaxShares; i++ {
-		if _, err := e.svc.Create(ctx, Input{Name: p("a"), SubscriptionIDs: p([]string{"s1"})}); err != nil {
+		if _, err := e.svc.Create(ctx, Input{Name: p("a"), Host: p("h"), SubscriptionIDs: p([]string{"s1"})}); err != nil {
 			t.Fatal(i, err)
 		}
 	}
-	if _, err := e.svc.Create(ctx, Input{Name: p("a"), SubscriptionIDs: p([]string{"s1"})}); !isInput(err) {
+	if _, err := e.svc.Create(ctx, Input{Name: p("a"), Host: p("h"), SubscriptionIDs: p([]string{"s1"})}); !isInput(err) {
 		t.Fatalf("超过上限应 InputError: %v", err)
 	}
 }
@@ -184,13 +184,18 @@ func TestUpdatePartialAndEnabled(t *testing.T) {
 		t.Fatalf("只改 enabled: %+v %v", got, err)
 	}
 	// 改名 / 主机 / 协议 / 订阅(token 不变)
-	got, err = e.svc.Update(ctx, sh.ID, Input{Name: p("公司"), Host: p(""), Protocol: p("https"), SubscriptionIDs: p([]string{"s3"})})
-	if err != nil || got.Name != "公司" || got.Host != "" || got.Protocol != "https" || fmt.Sprint(got.SubscriptionIDs) != "[s3]" || got.Token != sh.Token {
+	got, err = e.svc.Update(ctx, sh.ID, Input{Name: p("公司"), Host: p("newhost"), Protocol: p("https"), SubscriptionIDs: p([]string{"s3"})})
+	if err != nil || got.Name != "公司" || got.Host != "newhost" || got.Protocol != "https" || fmt.Sprint(got.SubscriptionIDs) != "[s3]" || got.Token != sh.Token {
 		t.Fatalf("%+v %v", got, err)
 	}
-	// 校验不过:不改任何东西
+	// 511 PATCH 非法 protocol 落为空串,不报错
+	got, err = e.svc.Update(ctx, sh.ID, Input{Protocol: p("ftp")})
+	if err != nil || got.Protocol != "" {
+		t.Fatalf("非法 protocol 应落空串: %+v %v", got, err)
+	}
+	// 校验不过:host 空不改任何东西
 	before, _ := e.svc.List(ctx)
-	if _, err := e.svc.Update(ctx, sh.ID, Input{Name: p("新名字"), Protocol: p("ftp")}); !isInput(err) {
+	if _, err := e.svc.Update(ctx, sh.ID, Input{Name: p("新名字"), Host: p("")}); !isInput(err) {
 		t.Fatalf("%v", err)
 	}
 	after, _ := e.svc.List(ctx)
@@ -235,9 +240,10 @@ func TestUpdateKeepsSavedSubscriptionsEvenIfDeleted(t *testing.T) {
 	if err != nil || fmt.Sprint(got.SubscriptionIDs) != "[s1 s2]" || got.Enabled {
 		t.Fatalf("%+v %v", got, err)
 	}
-	// 但新加一个不存在的仍然不行
-	if _, err := e.svc.Update(ctx, sh.ID, Input{SubscriptionIDs: p([]string{"s1", "s3"})}); !isInput(err) {
-		t.Fatalf("新选的不存在的订阅应 InputError: %v", err)
+	// 511 的 normalizeIds 会过滤不存在的订阅 id，只保留有效项
+	got, err = e.svc.Update(ctx, sh.ID, Input{SubscriptionIDs: p([]string{"s1", "s3"})})
+	if err != nil || fmt.Sprint(got.SubscriptionIDs) != "[s1]" {
+		t.Fatalf("不存在的订阅 id 应被过滤: %+v %v", got, err)
 	}
 }
 

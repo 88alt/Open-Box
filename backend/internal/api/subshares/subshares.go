@@ -92,7 +92,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err, "新建订阅分享失败")
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"share": sh})
+	httpx.JSON(w, http.StatusCreated, map[string]any{"share": sh})
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {

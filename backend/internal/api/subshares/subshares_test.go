@@ -60,7 +60,7 @@ func TestFullFlowLikeTheFrontend(t *testing.T) {
 	draft := strings.Repeat("0a", 24)
 	code, m = do(t, h, "POST", "/api/openbox/subscription-shares",
 		`{"name":"家里","host":"192.168.1.1:3036","protocol":"http","subscriptionIds":["s1","s2"],"token":"`+draft+`"}`)
-	if code != 200 {
+	if code != 201 {
 		t.Fatalf("%d %v", code, m)
 	}
 	sh := shareOf(t, m)
@@ -79,13 +79,13 @@ func TestFullFlowLikeTheFrontend(t *testing.T) {
 	}
 	// 编辑但不换 token(regenerate:false)
 	code, m = do(t, h, "PATCH", "/api/openbox/subscription-shares/"+id,
-		`{"name":"客厅","host":"","protocol":"https","subscriptionIds":["s2"],"regenerate":false}`)
+		`{"name":"客厅","host":"192.168.1.1:3036","protocol":"https","subscriptionIds":["s2"],"regenerate":false}`)
 	if code != 200 || shareOf(t, m)["name"] != "客厅" || shareOf(t, m)["token"] != draft || shareOf(t, m)["enabled"] != false {
 		t.Fatalf("%d %v", code, m)
 	}
 	// 编辑时勾「换新 token」
 	code, m = do(t, h, "PATCH", "/api/openbox/subscription-shares/"+id,
-		`{"name":"客厅","host":"","protocol":"https","subscriptionIds":["s2"],"regenerate":true}`)
+		`{"name":"客厅","host":"192.168.1.1:3036","protocol":"https","subscriptionIds":["s2"],"regenerate":true}`)
 	t2 := shareOf(t, m)["token"]
 	if code != 200 || t2 == draft || len(t2.(string)) != 48 {
 		t.Fatalf("%d %v", code, m)
@@ -113,7 +113,7 @@ func TestFullFlowLikeTheFrontend(t *testing.T) {
 
 func TestPatchCannotSetToken(t *testing.T) {
 	h := newHandler(t)
-	_, m := do(t, h, "POST", "/api/openbox/subscription-shares", `{"name":"a","subscriptionIds":["s1"]}`)
+	_, m := do(t, h, "POST", "/api/openbox/subscription-shares", `{"name":"a","host":"h","subscriptionIds":["s1"]}`)
 	sh := shareOf(t, m)
 	id, tok := sh["id"].(string), sh["token"]
 	_, m = do(t, h, "PATCH", "/api/openbox/subscription-shares/"+id, `{"token":"`+strings.Repeat("f", 40)+`","enabled":false}`)
@@ -125,7 +125,7 @@ func TestPatchCannotSetToken(t *testing.T) {
 func TestTokenReplacedWhenDraftIsTaken(t *testing.T) {
 	h := newHandler(t)
 	draft := strings.Repeat("ab", 24)
-	body := `{"name":"a","subscriptionIds":["s1"],"token":"` + draft + `"}`
+	body := `{"name":"a","host":"h","subscriptionIds":["s1"],"token":"` + draft + `"}`
 	_, m1 := do(t, h, "POST", "/api/openbox/subscription-shares", body)
 	_, m2 := do(t, h, "POST", "/api/openbox/subscription-shares", body)
 	if shareOf(t, m1)["token"] != draft || shareOf(t, m2)["token"] == draft {
@@ -144,7 +144,7 @@ func TestErrors(t *testing.T) {
 		{"没订阅", "POST", base, `{"name":"a","subscriptionIds":[]}`, 400},
 		{"订阅不存在", "POST", base, `{"name":"a","subscriptionIds":["zzz"]}`, 400},
 		{"主机不对", "POST", base, `{"name":"a","subscriptionIds":["s1"],"host":"http://x"}`, 400},
-		{"协议不对", "POST", base, `{"name":"a","subscriptionIds":["s1"],"protocol":"ftp"}`, 400},
+		{"缺主机", "POST", base, `{"name":"a","subscriptionIds":["s1"]}`, 400},
 		{"不是 JSON", "POST", base, `不是json`, 400},
 		{"JSON 后面还有东西", "POST", base, `{"name":"a","subscriptionIds":["s1"]} {}`, 400},
 		{"名称类型不对", "POST", base, `{"name":1,"subscriptionIds":["s1"]}`, 400},
@@ -171,9 +171,9 @@ func TestErrors(t *testing.T) {
 
 func TestInvalidPatchLeavesShareUntouched(t *testing.T) {
 	h := newHandler(t)
-	_, m := do(t, h, "POST", "/api/openbox/subscription-shares", `{"name":"a","subscriptionIds":["s1"]}`)
+	_, m := do(t, h, "POST", "/api/openbox/subscription-shares", `{"name":"a","host":"h","subscriptionIds":["s1"]}`)
 	id := shareOf(t, m)["id"].(string)
-	if code, _ := do(t, h, "PATCH", "/api/openbox/subscription-shares/"+id, `{"name":"改了","protocol":"ftp"}`); code != 400 {
+	if code, _ := do(t, h, "PATCH", "/api/openbox/subscription-shares/"+id, `{"name":"改了","host":""}`); code != 400 {
 		t.Fatal(code)
 	}
 	_, m = do(t, h, "GET", "/api/openbox/subscription-shares", "")

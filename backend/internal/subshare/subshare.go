@@ -63,7 +63,7 @@ type InputError struct{ Msg string }
 func (e *InputError) Error() string { return e.Msg }
 
 // ErrNotFound 是没有这条分享(404)。
-var ErrNotFound = errors.New("没有这条订阅分享")
+var ErrNotFound = errors.New("subscription share not found")
 
 type file struct {
 	Shares []Share `json:"shares"`
@@ -130,26 +130,33 @@ func (s *Service) Replace(_ context.Context, in []Share) error {
 
 // Create 新建一条分享。name 和 subscriptionIds 必填。
 func (s *Service) Create(ctx context.Context, in Input) (Share, error) {
-	if in.Name == nil || in.SubscriptionIDs == nil {
-		return Share{}, &InputError{"名称和订阅都要填"}
+	if in.Name == nil {
+		return Share{}, &InputError{"name is required"}
 	}
 	name, err := checkName(*in.Name)
 	if err != nil {
 		return Share{}, err
 	}
-	sh := Share{Name: name, Enabled: true}
-	if in.Host != nil {
-		if sh.Host, err = checkHost(*in.Host); err != nil {
-			return Share{}, err
-		}
+	if in.SubscriptionIDs == nil {
+		return Share{}, &InputError{"select at least one subscription"}
 	}
-	if in.Protocol != nil {
-		if sh.Protocol, err = checkProtocol(*in.Protocol); err != nil {
-			return Share{}, err
-		}
-	}
-	if sh.SubscriptionIDs, err = s.checkSubs(ctx, *in.SubscriptionIDs, nil); err != nil {
+	subs, err := s.checkSubs(ctx, *in.SubscriptionIDs, nil)
+	if err != nil {
 		return Share{}, err
+	}
+	if in.Host == nil {
+		return Share{}, &InputError{"host is required"}
+	}
+	host, err := checkHost(*in.Host)
+	if err != nil {
+		return Share{}, err
+	}
+	sh := Share{Name: name, Host: host, SubscriptionIDs: subs, Enabled: true}
+	sh.Protocol = "https"
+	if in.Protocol != nil {
+		if p, _ := normalizeProtocol(*in.Protocol); p != "" {
+			sh.Protocol = p
+		}
 	}
 	var out Share
 	err = s.mutate(func(f *file) (bool, error) {
@@ -200,9 +207,7 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (Share, error
 			}
 		}
 		if in.Protocol != nil {
-			if sh.Protocol, err = checkProtocol(*in.Protocol); err != nil {
-				return false, err
-			}
+			sh.Protocol, _ = normalizeProtocol(*in.Protocol)
 		}
 		if in.SubscriptionIDs != nil {
 			sh.SubscriptionIDs = subs
@@ -319,7 +324,7 @@ func validToken(t string) bool {
 func checkName(n string) (string, error) {
 	n = strings.TrimSpace(n)
 	if n == "" {
-		return "", &InputError{"名称不能为空"}
+		return "", &InputError{"name is required"}
 	}
 	if len([]rune(n)) > maxNameLen {
 		return "", &InputError{fmt.Sprintf("名称最长 %d 个字", maxNameLen)}
@@ -327,19 +332,21 @@ func checkName(n string) (string, error) {
 	return n, nil
 }
 
-func checkProtocol(p string) (string, error) {
+// normalizeProtocol 对 511：create 空/非法默认 https；patch 非法落空串，不报错。
+func normalizeProtocol(p string) (string, error) {
 	switch p {
-	case "http", "https", "":
+	case "http", "https":
 		return p, nil
+	default:
+		return "", nil
 	}
-	return "", &InputError{"协议只能是 http 或 https"}
 }
 
-// checkHost 只收「主机」或「主机:端口」(IPv6 用方括号),不收协议、路径、账号、空白。空串合法 = 用面板当前的地址。
+// checkHost 只收「主机」或「主机:端口」(IPv6 用方括号),不收协议、路径、账号、空白；511 要求必填。
 func checkHost(h string) (string, error) {
 	h = strings.TrimSpace(h)
 	if h == "" {
-		return "", nil
+		return "", &InputError{"host is required"}
 	}
 	bad := &InputError{"主机地址不对,只能写「域名或 IP」或「域名或 IP:端口」"}
 	if len(h) > maxHostLen || strings.ContainsAny(h, "/?#@\\ \t\r\n") {
@@ -363,7 +370,7 @@ func (s *Service) checkSubs(ctx context.Context, ids []string, keep []string) ([
 		out = append(out, id)
 	}
 	if len(out) == 0 {
-		return nil, &InputError{"至少选一份订阅"}
+		return nil, &InputError{"select at least one subscription"}
 	}
 	if len(out) > MaxSubscriptions {
 		return nil, &InputError{fmt.Sprintf("一条分享最多选 %d 份订阅", MaxSubscriptions)}
@@ -375,10 +382,14 @@ func (s *Service) checkSubs(ctx context.Context, ids []string, keep []string) ([
 	if err != nil {
 		return nil, fmt.Errorf("读取订阅列表失败: %w", err)
 	}
+	valid := out[:0]
 	for _, id := range out {
-		if !slices.Contains(exist, id) && !slices.Contains(keep, id) {
-			return nil, &InputError{"选择的订阅里有不存在的"}
+		if slices.Contains(exist, id) || slices.Contains(keep, id) {
+			valid = append(valid, id)
 		}
 	}
-	return out, nil
+	if len(valid) == 0 {
+		return nil, &InputError{"select at least one subscription"}
+	}
+	return valid, nil
 }

@@ -9,6 +9,8 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 )
 
+func strPtr(s string) *string { return &s }
+
 func TestPublicServeBase64AndSingBox(t *testing.T) {
 	st, err := store.Open(filepath.Join(t.TempDir(), "d"))
 	if err != nil {
@@ -18,7 +20,7 @@ func TestPublicServeBase64AndSingBox(t *testing.T) {
 	t.Cleanup(func() { _ = st.Close() })
 	svc := &Service{Store: st, NewToken: func() string { return "abcdefghijklmnopqrstuvwxyz012345" }}
 	name, ids := "s", []string{"sub1"}
-	sh, err := svc.Create(context.Background(), Input{Name: &name, SubscriptionIDs: &ids})
+	sh, err := svc.Create(context.Background(), Input{Name: &name, Host: strPtr("h"), SubscriptionIDs: &ids})
 	if err != nil {
 		t.Fatal(err)
 	}
