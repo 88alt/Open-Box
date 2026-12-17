@@ -54,6 +54,12 @@ func fetchErr(format string, a ...any) error { return &FetchError{Msg: fmt.Sprin
 func NewClient() *http.Client {
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	// 每次拉取都用新连接,不复用连接池:511 拉订阅走系统 curl,每次都是新进程新连接。
+	// 切内核(sing-box -> mihomo)会销毁旧内核的 TUN,切换前留在池里的 keep-alive 连接随之中断,
+	// 但 Go 的 Transport 仍会把后续请求复用到它上面,一直等到 15s 超时;设备上同时刻 curl 正常。
+	tr.DisableKeepAlives = true
+	// DisableKeepAlives 对 HTTP/2 多路复用连接不生效,连 ALPN 协商一起关掉,保证一请求一连接。
+	tr.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
 	return &http.Client{
 		Timeout:   DefaultFetchTimeout,
 		Transport: tr,

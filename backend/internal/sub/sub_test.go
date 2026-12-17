@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -377,6 +378,38 @@ func TestNewClientSkipsVerify(t *testing.T) {
 	}
 	if c.Timeout != DefaultFetchTimeout {
 		t.Fatalf("超时不对: %v", c.Timeout)
+	}
+}
+
+// 回归:切内核后不能复用旧内核 TUN 上的 keep-alive/HTTP2 连接。
+// 511 用系统 curl 每次新连接;main 的共享 client 必须每次也新建连接(三请求三条新连接)。
+func TestFetchNoConnectionReuse(t *testing.T) {
+	var mu sync.Mutex
+	newConns := 0
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("trojan://p@1.1.1.1:1#a"))
+	}))
+	srv.EnableHTTP2 = true
+	srv.Config.ConnState = func(_ net.Conn, st http.ConnState) {
+		if st == http.StateNew {
+			mu.Lock()
+			newConns++
+			mu.Unlock()
+		}
+	}
+	srv.StartTLS()
+	defer srv.Close()
+	client := NewClient()
+	for i := 0; i < 3; i++ {
+		if _, err := Fetch(context.Background(), client, srv.URL+"/x?token=SECRET", ""); err != nil {
+			t.Fatalf("fetch %d: %v", i, err)
+		}
+	}
+	mu.Lock()
+	got := newConns
+	mu.Unlock()
+	if got < 3 {
+		t.Fatalf("3 次拉取应新建至少 3 条连接(不复用),实际 %d", got)
 	}
 }
 

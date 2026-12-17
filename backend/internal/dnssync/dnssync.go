@@ -67,6 +67,9 @@ type Coordinator struct {
 	// Wait 是内核起来后等它的 DNS 入站应答的上限(默认 20 秒),Poll 是重试间隔(默认 1 秒)。
 	Wait time.Duration
 	Poll time.Duration
+	// Ready 在 dnsmasq 接管/还原落盘并重启之后调用,用来等本机 DNS 真正开始监听应答。
+	// nil 时不等待(单测/没有本地 dnsmasq 的场景);主程序接 system.WaitLocalDNSReady。
+	Ready func(ctx context.Context) error
 }
 
 func (c *Coordinator) wait() time.Duration {
@@ -243,6 +246,11 @@ func (c *Coordinator) AfterKernelStart(ctx context.Context) (Result, error) {
 		changed, err := c.apply(ctx, mode, false)
 		if err == nil {
 			res.Changed = changed
+			if mode == "dnsmasq" && c.Ready != nil {
+				if rerr := c.Ready(ctx); rerr != nil {
+					return res, fmt.Errorf("dnsmasq 尚未就绪: %w", rerr)
+				}
+			}
 			return res, nil
 		}
 		// 只有「内核的 DNS 入站还没应答」值得等:别的失败(不支持、写文件失败、探测失败已回滚……)重试也没用

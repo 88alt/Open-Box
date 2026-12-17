@@ -912,6 +912,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Taker: takeover,
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
 		Log:   log,
+		// 接管里的 dnsmasq restart 只等 procd 受理;等 127.0.0.1:53 能应答再让切换响应返回,
+		// 否则用户切完立刻点「刷新订阅」会报无法解析域名(511 上不会)。
+		Ready: func(ctx context.Context) error {
+			return system.WaitLocalDNSReady(ctx, "127.0.0.1:53", 5*time.Second)
+		},
 	}
 	initdDNS := &system.InitdDNSState{ConfigDir: cfg.ConfigDir, DataDir: cfg.DataDir}
 	if initKind == system.InitOpenWrt {
