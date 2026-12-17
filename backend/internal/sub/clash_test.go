@@ -124,7 +124,7 @@ func TestClashParse(t *testing.T) {
 	}
 
 	hy := clashByName(t, res, "hy2")
-	if hy.ServerPort != 20000 || hy.Fields["server_ports"] != "20000-30000" || hy.Fields["hop_interval"] != "30" ||
+	if hy.ServerPort != 20000 || !reflect.DeepEqual(hy.Fields["server_ports"], []any{"20000:30000"}) || hy.Fields["hop_interval"] != "30s" ||
 		sub(hy.Fields, "obfs")["type"] != "salamander" || sub(hy.Fields, "obfs")["password"] != "op" || sub(hy.Fields, "tls")["server_name"] != "h.example.com" {
 		t.Fatalf("%+v", hy)
 	}
@@ -151,12 +151,12 @@ func TestClashParse(t *testing.T) {
 	for _, s := range res.Skipped {
 		skipped[s.Name] = s
 	}
-	if len(res.Nodes) != 12 || len(res.Skipped) != 5 {
+	if len(res.Nodes) != 13 || len(res.Skipped) != 4 {
 		t.Fatalf("nodes=%d skipped=%+v", len(res.Nodes), res.Skipped)
 	}
 	for name, want := range map[string]string{
 		"ss-shadowtls": ReasonUnsupportedPlugin, "vless-xhttp": ReasonUnsupportedTransport,
-		"tuic4": ReasonUnsupportedType, "wg": ReasonUnsupportedType, "bad": ReasonInvalid,
+		"tuic4": ReasonUnsupportedType, "bad": ReasonInvalid,
 	} {
 		if skipped[name].Reason != want {
 			t.Errorf("%s: %+v", name, skipped[name])
@@ -194,7 +194,7 @@ func TestClashOtherTransports(t *testing.T) {
 // 订阅服务器常把整份 Clash 配置再 base64 一次。
 func TestClashInBase64(t *testing.T) {
 	res, err := Parse([]byte(b64(clashSample)))
-	if err != nil || res.Format != FormatClash || len(res.Nodes) != 12 {
+	if err != nil || res.Format != FormatClash || len(res.Nodes) != 13 {
 		t.Fatalf("%v %+v", err, res)
 	}
 }
@@ -224,5 +224,38 @@ func TestClashMatchesLinkShape(t *testing.T) {
 	}
 	if !reflect.DeepEqual(res.Nodes[0], link) {
 		t.Fatalf("\nclash %#v\nlink  %#v", res.Nodes[0], link)
+	}
+}
+
+func TestClashTLSAndNormalization(t *testing.T) {
+	res, err := Parse([]byte(`proxies:
+  - {name: ws, type: vmess, server: a.com, port: 443, uuid: u, tls: true, servername: sni.example, network: ws, ws-opts: {path: /x, headers: {Host: cdn.example}}, skip-cert-verify: true, client-fingerprint: unsafe}
+  - {name: fallback, type: vless, server: b.com, port: 443, uuid: u, tls: true, network: ws, ws-opts: {headers: {Host: host.example}}}
+  - {name: reality, type: vless, server: c.com, port: 443, uuid: u, tls: true, reality-opts: {public-key: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA, short-id: "not-hex"}}
+  - {name: hy, type: hysteria2, server: d.com, port: 443, password: p, ports: "50000-59999", hop-interval: 30, skip-cert-verify: true}
+  - {name: wg, type: wireguard, server: e.com, port: 51820, private-key: priv, public-key: pub, ip: "10.0.0.1/32", ipv6: "fd00::1/128"}
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws := sub(clashByName(t, res, "ws").Fields, "tls")
+	if ws["server_name"] != "sni.example" || ws["insecure"] != true || sub(ws, "utls")["fingerprint"] != "chrome" {
+		t.Fatalf("ws tls=%+v", ws)
+	}
+	fb := sub(clashByName(t, res, "fallback").Fields, "tls")
+	if fb["server_name"] != "host.example" {
+		t.Fatalf("fallback sni=%+v", fb)
+	}
+	re := sub(clashByName(t, res, "reality").Fields, "tls")
+	if sub(re, "utls")["fingerprint"] != "chrome" || sub(re, "reality")["public_key"] == "" || sub(re, "reality")["short_id"] != nil {
+		t.Fatalf("reality=%+v", re)
+	}
+	hy := clashByName(t, res, "hy").Fields
+	if !reflect.DeepEqual(hy["server_ports"], []any{"50000:59999"}) || hy["hop_interval"] != "30s" || sub(hy, "tls")["insecure"] != true {
+		t.Fatalf("hy=%+v", hy)
+	}
+	wg := clashByName(t, res, "wg").Fields
+	if wg["private_key"] != "priv" || wg["peer_public_key"] != "pub" || !reflect.DeepEqual(wg["local_address"], []any{"10.0.0.1/32", "fd00::1/128"}) {
+		t.Fatalf("wg=%+v", wg)
 	}
 }

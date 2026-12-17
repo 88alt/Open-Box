@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -147,27 +148,22 @@ func (p *Public) rateOK2(ip string) {
 	delete(p.fails, ip)
 }
 
-// DetectFormatEx 解析显式 ?format= 与 UA。explicit 为真时 format 优先。
-// 返回 "default" 表示按源格式原样返回(511 的非 Clash 路径)。
+// DetectFormatEx 解析显式 ?format= 与 UA，按 511 实测规则：
+// UA/format 任一含 clash 或 mihomo -> clash；仅 singbox/sing-box -> application/json；
+// base64 -> sing-box JSON 的 base64；其余（含未知值）-> sing-box JSON text/plain。
 func DetectFormatEx(format, ua string) (string, bool) {
 	f := strings.ToLower(strings.TrimSpace(format))
-	if f != "" {
-		switch f {
-		case "singbox", "sing-box", "sfa", "sfm", "sfi":
-			return "singbox", true
-		case "clash", "clashmeta", "mihomo":
-			return "clash", true
-		case "base64", "v2ray", "links":
-			return "base64", true
-		default:
-			return "base64", true
-		}
-	}
 	u := strings.ToLower(ua)
-	if strings.Contains(u, "clash") || strings.Contains(u, "mihomo") {
-		return "clash", false
+	if strings.Contains(f, "clash") || strings.Contains(f, "mihomo") || strings.Contains(u, "clash") || strings.Contains(u, "mihomo") {
+		return "clash", f != ""
 	}
-	return "default", false
+	if f == "base64" {
+		return "base64", true
+	}
+	if f == "singbox" || f == "sing-box" {
+		return "singbox", true
+	}
+	return "default", f != ""
 }
 
 // DetectFormat 保留旧调用方的行为;新 handler 用 DetectFormatEx。
@@ -231,11 +227,11 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 	p.rateOK2(ip)
 
 	if format == "default" {
-		body, ctype, err := p.sourceBody(ctx, sh, nodes)
+		body, err := buildSingBox(nodes)
 		if err != nil {
-			return Result{}, err
+			return Result{}, ErrPublicNotFound
 		}
-		return Result{Body: body, ContentType: ctype}, nil
+		return Result{Body: body, ContentType: "text/plain; charset=utf-8"}, nil
 	}
 
 	cacheKey := fmt.Sprintf("%s|%s|%d", sh.ID, format, sh.UpdatedAt)
@@ -246,7 +242,7 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 	p.mu.Lock()
 	if p.cache != nil {
 		if c, ok := p.cache[sh.ID+"|"+format]; ok && c.key == cacheKey {
-			out := Result{Body: c.body, ETag: c.etag, Userinfo: c.userinfo, ContentType: ctype(format)}
+			out := Result{Body: c.body, ContentType: ctype(format)}
 			p.mu.Unlock()
 			return out, nil
 		}
@@ -277,16 +273,14 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 	if err != nil {
 		return Result{}, ErrPublicNotFound
 	}
-	sum := sha256.Sum256(body)
-	etag := `"` + hex.EncodeToString(sum[:8]) + `"`
-	ui := formatUserinfo(usage)
+	_ = usage
 	p.mu.Lock()
 	if p.cache == nil {
 		p.cache = map[string]cacheEntry{}
 	}
-	p.cache[sh.ID+"|"+format] = cacheEntry{body: body, etag: etag, userinfo: ui, key: cacheKey, at: p.now()}
+	p.cache[sh.ID+"|"+format] = cacheEntry{body: body, key: cacheKey, at: p.now()}
 	p.mu.Unlock()
-	return Result{Body: body, ContentType: ctype(format), ETag: etag, Userinfo: ui}, nil
+	return Result{Body: body, ContentType: ctype(format)}, nil
 }
 
 func ctype(format string) string {
@@ -324,7 +318,7 @@ func buildSingBox(nodes []sub.Node) ([]byte, error) {
 	outs := make([]map[string]any, 0, len(nodes))
 	for _, n := range nodes {
 		o := map[string]any{"tag": n.Tag, "type": n.Type, "server": n.Server, "server_port": n.ServerPort}
-		for k, v := range n.Fields {
+		for k, v := range publicEmitFields(n) {
 			o[k] = v
 		}
 		outs = append(outs, o)
@@ -332,38 +326,107 @@ func buildSingBox(nodes []sub.Node) ([]byte, error) {
 	return json.MarshalIndent(map[string]any{"outbounds": outs}, "", "  ")
 }
 
+// publicEmitFields 按 462 emit-outbound/buildTls 的口径处理公开下发字段，不修改存储节点。
+func publicEmitFields(n sub.Node) map[string]any {
+	f := map[string]any{}
+	for k, v := range n.Fields {
+		f[k] = v
+	}
+	if tls, ok := f["tls"].(map[string]any); ok {
+		t := map[string]any{}
+		for k, v := range tls {
+			t[k] = v
+		}
+		if enabled, has := t["enabled"].(bool); !has || enabled {
+			reality, isReality := t["reality"].(map[string]any)
+			if isReality && reality != nil {
+				if en, ok := reality["enabled"].(bool); !ok || en {
+					r := map[string]any{}
+					for k, v := range reality {
+						r[k] = v
+					}
+					if sid, ok := r["short_id"]; ok {
+						if s, valid := normalizeShortID(fmt.Sprint(sid)); valid {
+							r["short_id"] = s
+						} else {
+							delete(r, "short_id")
+						}
+					}
+					t["reality"] = r
+					t["utls"] = normalizePublicUtls(t["utls"])
+					delete(t, "insecure")
+				}
+			} else {
+				t["insecure"] = true
+				if u, ok := t["utls"]; ok {
+					t["utls"] = normalizePublicUtls(u)
+				}
+				if n.Type == "hysteria2" || n.Type == "tuic" {
+					delete(t, "utls")
+				}
+			}
+			if tr, ok := f["transport"].(map[string]any); ok {
+				if typ, _ := tr["type"].(string); typ == "ws" || typ == "httpupgrade" {
+					if alpn, ok := t["alpn"].([]any); ok && len(alpn) > 0 {
+						t["alpn"] = []any{"http/1.1"}
+					}
+				}
+			}
+		}
+		f["tls"] = t
+	}
+	return f
+}
+
+func normalizePublicUtls(v any) any {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return map[string]any{"enabled": true, "fingerprint": "chrome"}
+	}
+	out := map[string]any{}
+	for k, v := range m {
+		out[k] = v
+	}
+	if en, ok := out["enabled"].(bool); ok && !en {
+		return map[string]any{"enabled": true, "fingerprint": "chrome"}
+	}
+	fp := "chrome"
+	if v, ok := out["fingerprint"]; ok && v != nil && strings.TrimSpace(fmt.Sprint(v)) != "" {
+		fp = strings.TrimSpace(fmt.Sprint(v))
+		if strings.EqualFold(fp, "unsafe") {
+			fp = "chrome"
+		}
+	}
+	out["enabled"] = true
+	out["fingerprint"] = fp
+	return out
+}
+
+func normalizeShortID(s string) (string, bool) {
+	s = strings.TrimSpace(s)
+	if s == "" || s == "null" || s == "undefined" || len(s) > 16 {
+		return "", false
+	}
+	for _, c := range s {
+		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F') {
+			return "", false
+		}
+	}
+	return s, true
+}
+
 func buildBase64(nodes []sub.Node) ([]byte, error) {
-	var lines []string
-	for _, n := range nodes {
-		if l := encodeLink(n); l != "" {
-			lines = append(lines, l)
-		}
+	b, err := buildSingBox(nodes)
+	if err != nil {
+		return nil, err
 	}
-	if len(lines) == 0 {
-		// 退回:把 sing-box 出站 JSON 做 base64,客户端至少能拿到内容
-		b, err := buildSingBox(nodes)
-		if err != nil {
-			return nil, err
-		}
-		return []byte(base64.StdEncoding.EncodeToString(b)), nil
-	}
-	return []byte(base64.StdEncoding.EncodeToString([]byte(strings.Join(lines, "\n")))), nil
+	return []byte(base64.StdEncoding.EncodeToString(b)), nil
 }
 
 func buildClash(nodes []sub.Node) ([]byte, error) {
 	proxies := make([]map[string]any, 0, len(nodes))
 	for _, n := range nodes {
-		p := map[string]any{"name": n.Tag, "type": clashType(n.Type), "server": n.Server, "port": n.ServerPort}
-		if pw, ok := n.Fields["password"].(string); ok {
-			p["password"] = pw
-		}
-		if method, ok := n.Fields["method"].(string); ok {
-			p["cipher"] = method
-		}
-		if uuid, ok := n.Fields["uuid"].(string); ok {
-			p["uuid"] = uuid
-		}
-		proxies = append(proxies, p)
+		proxies = append(proxies, clashProxy(n))
 	}
 	var b bytes.Buffer
 	enc := yaml.NewEncoder(&b)
@@ -373,6 +436,206 @@ func buildClash(nodes []sub.Node) ([]byte, error) {
 	}
 	_ = enc.Close()
 	return b.Bytes(), nil
+}
+
+// clashProxy 对应 462 engine/subscription-share-names.mjs 的 toClashProxy：
+// 保留连接参数（TLS/SNI/insecure/utls/reality/transport/plugin、vmess、wireguard），不能只输出账号密码。
+func clashProxy(n sub.Node) map[string]any {
+	fields := publicEmitFields(n)
+	typ := clashType(n.Type)
+	p := map[string]any{"name": n.Tag, "type": typ, "server": n.Server, "port": n.ServerPort}
+	for _, k := range []string{"password", "uuid", "flow", "username", "obfs"} {
+		if v, ok := fields[k]; ok && v != nil {
+			p[k] = v
+		}
+	}
+	if n.Type == "shadowsocks" {
+		if v, ok := fields["method"].(string); ok && v != "" {
+			p["cipher"] = v
+		}
+	}
+	if n.Type == "vmess" {
+		security := "auto"
+		if v, ok := fields["security"].(string); ok && v != "" {
+			security = v
+		}
+		p["cipher"] = security
+		p["alterId"] = intField(fields["alter_id"])
+	}
+	if n.Type == "wireguard" {
+		if v, ok := fields["private_key"].(string); ok && v != "" {
+			p["private-key"] = v
+		}
+		if v, ok := fields["peer_public_key"].(string); ok && v != "" {
+			p["public-key"] = v
+		}
+		if addr, ok := fields["local_address"]; ok {
+			var first any
+			if list, ok := addr.([]any); ok && len(list) > 0 {
+				first = list[0]
+			} else if str, ok := addr.(string); ok {
+				first = str
+			}
+			if first != nil {
+				p["ip"] = strings.SplitN(fmt.Sprint(first), "/", 2)[0]
+			}
+		}
+	}
+	if plugin, ok := fields["plugin"].(string); ok && plugin != "" {
+		if plugin == "obfs-local" {
+			plugin = "obfs"
+		}
+		p["plugin"] = plugin
+		opts := map[string]any{}
+		if raw, ok := fields["plugin_opts"].(string); ok && raw != "" {
+			for _, item := range strings.Split(raw, ";") {
+				if i := strings.IndexByte(item, '='); i > 0 {
+					k := strings.TrimSpace(item[:i])
+					v := strings.TrimSpace(item[i+1:])
+					if k != "" {
+						opts[k] = v
+					}
+				}
+			}
+		}
+		if len(opts) > 0 {
+			p["plugin-opts"] = opts
+		}
+	}
+	if tls, ok := fields["tls"].(map[string]any); ok && tls != nil {
+		enabled := true
+		if v, ok := tls["enabled"].(bool); ok {
+			enabled = v
+		}
+		p["tls"] = enabled
+		if v, ok := tls["server_name"].(string); ok && v != "" {
+			sniKey := "sni"
+			if n.Type == "vmess" || n.Type == "vless" {
+				sniKey = "servername"
+			}
+			p[sniKey] = v
+		}
+		if v, ok := tls["insecure"].(bool); ok && v {
+			p["skip-cert-verify"] = true
+		}
+		if utls, ok := tls["utls"].(map[string]any); ok {
+			if fp, ok := utls["fingerprint"].(string); ok && fp != "" {
+				p["client-fingerprint"] = fp
+			}
+		}
+		if reality, ok := tls["reality"].(map[string]any); ok {
+			if pk, ok := reality["public_key"].(string); ok && pk != "" {
+				ro := map[string]any{"public-key": pk}
+				if sid, ok := reality["short_id"].(string); ok && sid != "" {
+					ro["short-id"] = sid
+				}
+				p["reality-opts"] = ro
+			}
+		}
+	}
+	if tr, ok := fields["transport"].(map[string]any); ok && tr != nil {
+		if ttype, ok := tr["type"].(string); ok && ttype != "" {
+			network := ttype
+			if ttype == "http" {
+				network = "h2"
+			}
+			p["network"] = network
+			switch ttype {
+			case "ws":
+				wo := map[string]any{}
+				if path, ok := tr["path"].(string); ok && path != "" {
+					wo["path"] = path
+				}
+				if headers, ok := tr["headers"].(map[string]any); ok && len(headers) > 0 {
+					wo["headers"] = headers
+				}
+				if len(wo) > 0 {
+					p["ws-opts"] = wo
+				}
+			case "grpc":
+				if svc, ok := tr["service_name"].(string); ok && svc != "" {
+					p["grpc-opts"] = map[string]any{"grpc-service-name": svc}
+				}
+			case "http":
+				ho := map[string]any{}
+				if path, ok := tr["path"].(string); ok && path != "" {
+					ho["path"] = []string{path}
+				}
+				if headers, ok := tr["headers"].(map[string]any); ok {
+					if host, ok := headers["Host"].(string); ok && host != "" {
+						ho["headers"] = map[string]any{"Host": []string{host}}
+					}
+				}
+				if len(ho) > 0 {
+					p["http-opts"] = ho
+				}
+			}
+		}
+	}
+	if obfs, ok := fields["obfs"].(map[string]any); ok {
+		if typ, ok := obfs["type"].(string); ok && typ != "" {
+			p["obfs"] = typ
+			if pw, ok := obfs["password"].(string); ok && pw != "" {
+				p["obfs-password"] = pw
+			}
+		}
+	}
+	if n.Type == "hysteria2" {
+		if ports := clashHopPorts(fields["server_ports"]); ports != "" {
+			p["ports"] = ports
+		}
+		if iv, ok := fields["hop_interval"]; ok {
+			if sec := clashHopInterval(iv); sec > 0 {
+				p["hop-interval"] = sec
+			}
+		}
+	}
+	return p
+}
+
+func clashHopPorts(v any) string {
+	var parts []string
+	switch x := v.(type) {
+	case []any:
+		for _, e := range x {
+			parts = append(parts, fmt.Sprint(e))
+		}
+	case []string:
+		parts = append(parts, x...)
+	case string:
+		if strings.TrimSpace(x) != "" {
+			parts = strings.Split(x, ",")
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	for i, s := range parts {
+		parts[i] = strings.ReplaceAll(strings.TrimSpace(s), ":", "-")
+	}
+	return strings.Join(parts, ",")
+}
+
+func clashHopInterval(v any) int {
+	s := strings.TrimSpace(fmt.Sprint(v))
+	if n, err := strconv.Atoi(strings.TrimSuffix(s, "s")); err == nil && n > 0 {
+		return n
+	}
+	return 0
+}
+
+func intField(v any) int {
+	switch x := v.(type) {
+	case float64:
+		return int(x)
+	case int:
+		return x
+	case string:
+		if n, err := strconv.Atoi(x); err == nil {
+			return n
+		}
+	}
+	return 0
 }
 
 func clashType(t string) string {
@@ -407,16 +670,6 @@ func urlQueryEscape(s string) string {
 func WriteHTTP(w http.ResponseWriter, r *http.Request, res Result) {
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", res.ContentType)
-	if res.ETag != "" {
-		w.Header().Set("ETag", res.ETag)
-		if match := r.Header.Get("If-None-Match"); match != "" && match == res.ETag {
-			w.WriteHeader(http.StatusNotModified)
-			return
-		}
-	}
-	if res.Userinfo != "" {
-		w.Header().Set("Subscription-Userinfo", res.Userinfo)
-	}
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(res.Body)
 }

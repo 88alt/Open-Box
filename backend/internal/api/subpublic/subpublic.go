@@ -66,12 +66,6 @@ func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
 	if r.Method == http.MethodHead {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Type", res.ContentType)
-		if res.ETag != "" {
-			w.Header().Set("ETag", res.ETag)
-		}
-		if res.Userinfo != "" {
-			w.Header().Set("Subscription-Userinfo", res.Userinfo)
-		}
 		w.WriteHeader(http.StatusOK)
 		return
 	}

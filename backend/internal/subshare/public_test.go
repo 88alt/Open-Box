@@ -2,7 +2,10 @@ package subshare
 
 import (
 	"context"
+	"encoding/base64"
+	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
@@ -44,4 +47,40 @@ func TestPublicServeBase64AndSingBox(t *testing.T) {
 	if _, err := p.Serve(context.Background(), "bad-token-bad-token-bad-token-bad", "base64", "10.0.0.1"); err != ErrPublicNotFound {
 		t.Fatalf("%v", err)
 	}
+}
+
+func TestPublicShareEmitAndNoETag(t *testing.T) {
+	sh := Share{ID: "s1", Token: "0123456789abcdef0123456789abcdef0123456789abcdef", Enabled: true, SubscriptionIDs: []string{"sub1"}}
+	p := &Public{
+		Shares: &Service{Store: nil},
+		Nodes: func(ctx context.Context, ids []string) ([]sub.Node, *sub.Usage, error) {
+			return []sub.Node{{Tag: "n1", Type: "anytls", Server: "a.example.com", ServerPort: 443, Fields: map[string]any{"password": "pw", "tls": map[string]any{"enabled": true, "server_name": "sni.example.com"}}}}, nil, nil
+		},
+	}
+	// bypass Shares lookup: test format builders directly.
+	nodes := []sub.Node{{Tag: "n1", Type: "anytls", Server: "a.example.com", ServerPort: 443, Fields: map[string]any{"password": "pw", "tls": map[string]any{"enabled": true, "server_name": "sni.example.com"}}}}
+	cl, err := buildClash(nodes)
+	if err != nil || !strings.Contains(string(cl), "sni: sni.example.com") || !strings.Contains(string(cl), "skip-cert-verify: true") {
+		t.Fatalf("clash=%s err=%v", cl, err)
+	}
+	sb, err := buildSingBox(nodes)
+	if err != nil || !strings.Contains(string(sb), `"insecure": true`) {
+		t.Fatalf("singbox=%s err=%v", sb, err)
+	}
+	b64, err := buildBase64(nodes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dec, err := base64.StdEncoding.DecodeString(string(b64))
+	if err != nil || string(dec) != string(sb) {
+		t.Fatalf("base64 decode mismatch")
+	}
+	res := Result{Body: []byte("x"), ContentType: "text/plain; charset=utf-8"}
+	rr := httptest.NewRecorder()
+	WriteHTTP(rr, httptest.NewRequest("GET", "/sub/t", nil), res)
+	if rr.Header().Get("ETag") != "" || rr.Header().Get("Subscription-Userinfo") != "" || rr.Code != 200 {
+		t.Fatalf("headers=%v code=%d", rr.Header(), rr.Code)
+	}
+	_ = sh
+	_ = p
 }

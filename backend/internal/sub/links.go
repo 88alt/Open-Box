@@ -202,44 +202,59 @@ func splitList(s string) []any {
 
 // tlsFrom 按 v2rayN / Xray 的 security / sni / alpn / fp / pbk / sid 约定生成 tls 字段。
 func tlsFrom(p *parsed, security string, defaultOn bool, fallbackSNI string) map[string]any {
-	switch strings.ToLower(security) {
-	case "tls", "reality":
-	case "none":
+	sec := strings.ToLower(strings.TrimSpace(security))
+	if sec == "" {
+		if !defaultOn {
+			return nil
+		}
+		sec = "tls"
+	}
+	if sec != "tls" && sec != "reality" && sec != "xtls" {
 		return nil
-	case "":
-		if !defaultOn {
-			return nil
-		}
-		security = "tls"
-	default:
-		if !defaultOn {
-			return nil
-		}
-		security = "tls"
 	}
 	tls := map[string]any{"enabled": true}
-	if sni := p.q("sni", "peer", "serverName"); sni != "" {
+	sni := p.q("sni", "peer", "serverName")
+	if sni == "" {
+		sni = fallbackSNI
+	}
+	if sni != "" {
 		tls["server_name"] = sni
-	} else if fallbackSNI != "" {
-		tls["server_name"] = fallbackSNI
 	}
 	if a := p.q("alpn"); a != "" {
 		tls["alpn"] = splitList(a)
 	}
-	if fp := p.q("fp", "fingerprint"); fp != "" && fp != "none" {
-		tls["utls"] = map[string]any{"enabled": true, "fingerprint": fp}
+	if isTruthyQuery(p.q("allowInsecure"), p.q("insecure")) {
+		tls["insecure"] = true
 	}
-	if strings.EqualFold(security, "reality") {
+	if fp := p.q("fp", "fingerprint"); fp != "" && fp != "none" {
+		tls["utls"] = map[string]any{"enabled": true, "fingerprint": normalizeUtlsFingerprint(fp)}
+	}
+	if sec == "reality" {
 		r := map[string]any{"enabled": true}
 		if pbk := p.q("pbk", "publicKey"); pbk != "" {
 			r["public_key"] = pbk
 		}
 		if sid := p.q("sid", "shortId"); sid != "" {
-			r["short_id"] = sid
+			if norm, ok := normalizeRealityShortID(sid); ok {
+				r["short_id"] = norm
+			}
 		}
 		tls["reality"] = r
+		if _, ok := tls["utls"]; !ok {
+			tls["utls"] = map[string]any{"enabled": true, "fingerprint": "chrome"}
+		}
 	}
 	return tls
+}
+
+func isTruthyQuery(vals ...string) bool {
+	for _, v := range vals {
+		switch strings.ToLower(strings.TrimSpace(v)) {
+		case "1", "true":
+			return true
+		}
+	}
+	return false
 }
 
 // transportFrom 按 type / host / path / serviceName 约定生成 transport 字段。tcp 返回 nil。
@@ -300,11 +315,8 @@ func parseVLESS(raw string) (*Node, error) {
 		return nil, err
 	}
 	f := map[string]any{"uuid": p.user}
-	if flow := p.q("flow"); flow != "" {
+	if flow := normalizeVlessFlow(p.q("flow")); flow != "" {
 		f["flow"] = flow
-	}
-	if tls := tlsFrom(p, p.q("security"), false, ""); tls != nil {
-		f["tls"] = tls
 	}
 	tr, err := transportFrom(p.q("type"), p.q("host"), p.q("path"), p.q("serviceName", "service_name"))
 	if err != nil {
@@ -312,6 +324,17 @@ func parseVLESS(raw string) (*Node, error) {
 	}
 	if tr != nil {
 		f["transport"] = tr
+	}
+	fallback := server
+	if tr != nil {
+		if h, ok := tr["headers"].(map[string]any); ok {
+			if host := cstr(h, "Host", "host"); host != "" {
+				fallback = host
+			}
+		}
+	}
+	if tls := tlsFrom(p, p.q("security"), false, fallback); tls != nil {
+		f["tls"] = tls
 	}
 	return newNode("vless", p.fragment, server, port, f), nil
 }
@@ -333,9 +356,6 @@ func parseTrojan(raw string) (*Node, error) {
 		return nil, err
 	}
 	f := map[string]any{"password": pw}
-	if tls := tlsFrom(p, p.q("security"), true, ""); tls != nil {
-		f["tls"] = tls
-	}
 	tr, err := transportFrom(p.q("type"), p.q("host"), p.q("path"), p.q("serviceName", "service_name"))
 	if err != nil {
 		return nil, err
@@ -343,6 +363,22 @@ func parseTrojan(raw string) (*Node, error) {
 	if tr != nil {
 		f["transport"] = tr
 	}
+	fallback := server
+	if tr != nil {
+		if h, ok := tr["headers"].(map[string]any); ok {
+			if host := cstr(h, "Host", "host"); host != "" {
+				fallback = host
+			}
+		}
+	}
+	tls := tlsFrom(p, p.q("security"), true, fallback)
+	if tls == nil {
+		tls = map[string]any{"enabled": true}
+		if fallback != "" {
+			tls["server_name"] = fallback
+		}
+	}
+	f["tls"] = tls
 	return newNode("trojan", p.fragment, server, port, f), nil
 }
 
@@ -363,8 +399,10 @@ func parseAnyTLS(raw string) (*Node, error) {
 		return nil, err
 	}
 	f := map[string]any{"password": pw}
-	if tls := tlsFrom(p, "tls", true, ""); tls != nil {
+	if tls := tlsFrom(p, "tls", true, server); tls != nil {
 		f["tls"] = tls
+	} else {
+		f["tls"] = map[string]any{"enabled": true, "server_name": server}
 	}
 	return newNode("anytls", p.fragment, server, port, f), nil
 }
@@ -399,15 +437,11 @@ func parseHysteria2(raw string) (*Node, error) {
 		return nil, err
 	}
 	f := map[string]any{"password": pw}
-	// hysteria2 走 QUIC:内核不支持 uTLS,fp 参数忽略(emit 也会丢弃)
-	tls := map[string]any{"enabled": true}
-	if sni := p.q("sni", "peer"); sni != "" {
-		tls["server_name"] = sni
+	if tls := tlsFrom(p, "tls", true, server); tls != nil {
+		f["tls"] = tls
+	} else {
+		f["tls"] = map[string]any{"enabled": true, "server_name": server}
 	}
-	if a := p.q("alpn"); a != "" {
-		tls["alpn"] = splitList(a)
-	}
-	f["tls"] = tls
 	if o := p.q("obfs"); o != "" && !strings.EqualFold(o, "none") {
 		obfs := map[string]any{"type": o}
 		if op := p.q("obfs-password", "obfs_password"); op != "" {
@@ -415,9 +449,9 @@ func parseHysteria2(raw string) (*Node, error) {
 		}
 		f["obfs"] = obfs
 	}
-	if hop != "" {
-		f["server_ports"] = hop
-		if iv := p.q("hop-interval", "hop_interval"); iv != "" {
+	if ports := normalizeHopPorts(hop); len(ports) > 0 {
+		f["server_ports"] = ports
+		if iv := normalizeHopInterval(p.q("hop-interval", "hopInterval", "hop_interval")); iv != "" {
 			f["hop_interval"] = iv
 		}
 	}
@@ -447,14 +481,11 @@ func parseTUIC(raw string) (*Node, error) {
 	if cc := p.q("congestion_control", "congestion-control"); cc != "" {
 		f["congestion_control"] = cc
 	}
-	tls := map[string]any{"enabled": true}
-	if sni := p.q("sni"); sni != "" {
-		tls["server_name"] = sni
+	if tls := tlsFrom(p, "tls", true, server); tls != nil {
+		f["tls"] = tls
+	} else {
+		f["tls"] = map[string]any{"enabled": true, "server_name": server}
 	}
-	if a := p.q("alpn"); a != "" {
-		tls["alpn"] = splitList(a)
-	}
-	f["tls"] = tls
 	return newNode("tuic", p.fragment, server, port, f), nil
 }
 

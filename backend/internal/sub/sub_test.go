@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -116,15 +117,15 @@ func TestTrojanHy2TuicAnyTLS(t *testing.T) {
 		t.Fatalf("%+v", n.Fields)
 	}
 	n = mustOne(t, "trojan://pw@t.example.com:443?security=none#T")
-	if _, has := n.Fields["tls"]; has {
-		t.Fatalf("%+v", n.Fields)
+	if sub(n.Fields, "tls")["enabled"] != true {
+		t.Fatalf("trojan 强制 TLS，security=none 也应有 tls: %+v", n.Fields)
 	}
 	n = mustOne(t, "hysteria2://pw@h.example.com:443?sni=a.com&obfs=salamander&obfs-password=op&mport=20000-30000&insecure=1#H")
-	if n.Fields["server_ports"] != "20000-30000" || sub(n.Fields, "obfs")["type"] != "salamander" || sub(n.Fields, "obfs")["password"] != "op" {
+	if !reflect.DeepEqual(n.Fields["server_ports"], []any{"20000:30000"}) || sub(n.Fields, "obfs")["type"] != "salamander" || sub(n.Fields, "obfs")["password"] != "op" || sub(n.Fields, "tls")["insecure"] != true {
 		t.Fatalf("%+v", n.Fields)
 	}
 	n = mustOne(t, "hy2://pw@h.example.com:443,5000-6000#H2")
-	if n.ServerPort != 443 || n.Fields["server_ports"] != "5000-6000" {
+	if n.ServerPort != 443 || !reflect.DeepEqual(n.Fields["server_ports"], []any{"5000:6000"}) {
 		t.Fatalf("%+v", n)
 	}
 	n = mustOne(t, "hy2://pw@h.example.com#NoPort")
@@ -409,5 +410,21 @@ func TestDescribeConnErrDNS(t *testing.T) {
 	}
 	if strings.Contains(got, "SECRET") {
 		t.Errorf("不该带出网址里的 token: %s", got)
+	}
+}
+
+func TestLinkTLSInsecureAndFallback(t *testing.T) {
+	n := mustOne(t, "vless://u@h.example.com:443?security=tls&insecure=1&type=ws&host=cdn.example.com&sni=#V")
+	tls := sub(n.Fields, "tls")
+	if tls["insecure"] != true || tls["server_name"] != "cdn.example.com" {
+		t.Fatalf("%+v", n.Fields)
+	}
+	n = mustOne(t, "anytls://pw@a.example.com:443?insecure=true#A")
+	if sub(n.Fields, "tls")["insecure"] != true || sub(n.Fields, "tls")["server_name"] != "a.example.com" {
+		t.Fatalf("%+v", n.Fields)
+	}
+	n = mustOne(t, "hysteria2://pw@h.example.com:443?mport=50000-59999&hop-interval=30&insecure=1#H")
+	if !reflect.DeepEqual(n.Fields["server_ports"], []any{"50000:59999"}) || n.Fields["hop_interval"] != "30s" || sub(n.Fields, "tls")["insecure"] != true {
+		t.Fatalf("%+v", n.Fields)
 	}
 }

@@ -268,7 +268,7 @@ func encodeHysteria2(n Node, f map[string]any) (string, error) {
 		q.add("obfs", fstr(o, "type"))
 		q.add("obfs-password", fstr(o, "password"))
 	}
-	if sp := fstr(f, "server_ports"); sp != "" {
+	if sp := strings.Join(flist(f, "server_ports"), ","); sp != "" {
 		q.add("mport", sp)
 		q.add("hop-interval", fstr(f, "hop_interval"))
 	}

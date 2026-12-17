@@ -22,7 +22,12 @@ func TestDetectFormatEx511(t *testing.T) {
 		{"", "", "default", false},
 		{"clash", "sing-box", "clash", true},
 		{"mihomo", "", "clash", true},
-		{"singbox", "clash", "singbox", true},
+		{"singbox", "clash", "clash", true},
+		{"sing-box", "sing-box", "singbox", true},
+		{"sfa", "", "default", true},
+		{"base64", "", "base64", true},
+		{"v2ray", "", "default", true},
+		{"zzz", "", "default", true},
 	}
 	for _, c := range cases {
 		got, ex := DetectFormatEx(c.format, c.ua)
