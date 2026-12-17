@@ -21,7 +21,7 @@
 
 ## 源码拆分进度（批次）
 当前上游源码包是“已打好补丁的整棵树”，官方内核与 Open-Box 魔改没有分成可独立升级的两层。拆分按六批推进：
-- 批次 0（待镜像验证）：代码已推送 `d2bfc37b`；`scripts/kernels/` 骨架、锁迁到 `scripts/kernels/kernels.lock.json`、登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）、固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`、行尾规则补 `*.patch/*.diff/*.series`。当前固定 Release `mihomo_sing-box` assets 为空；需网页 Actions Run 一次工作流、确认两官方包已上传且 SHA256 与锁一致后才算完成，再进入批次 1。
+- 批次 0（已完成，2026-12-17）：`scripts/kernels/` 骨架、锁迁到 `scripts/kernels/kernels.lock.json`、登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）、固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`、行尾规则补 `*.patch/*.diff/*.series`。工作流 run #2 成功，`mihomo_sing-box` Release 已上传 `sing-box-v1.14.4-upstream.tar.gz`（SHA256 `0958ccd2…b753e18`）与 `mihomo-v1.19.34-upstream.tar.gz`（SHA256 `e3284a44…5fa6028`），从自有 Release 下载复算哈希与锁一致，可以进入批次 1。
 - 批次 1–3：sing-box 补丁集重放、mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
 - 批次 4：切换 `build-kernels.sh` 和 `kernel-fingerprint.sh`（计入补丁集哈希），`kernels[].url` 切固定 Release。
 - 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。预检必须包含 **C 全范围残留扫描**（三语键、设置页卡片、概览统计卡、接口、档案字段，以及 panel/backend/core），不能假定已干净；内核只删 C 列出的前缀与具体文件（sing-box `business_preference*.go`、mihomo `openbox_business*.go` 及官方文件中的相关挂钩/测试），不得按裸 `business` 关键字批量删，必须保留 `ipTypeBusiness`（商业宽带）。现有 `backend/internal/profile/service.go` 的 `removedProfileKeys` 与 `mihomo_test.go`/`profile_test.go` 中的 `businessPreference` 属旧库字段丢弃/忽略测试，预检时单独归类确认，不能误当功能残留或误删。删除后必须验证生成的 sing-box 与 mihomo 配置中搜不到相关字段。
@@ -29,4 +29,4 @@
 
 ## 作者新版与独立维护
 独立维护后不逐版跟随作者，也不做自动重生成补丁脚本；需要参考时将作者新源码包与 511 基线做手动 diff，挑需要的改动手工合入 `overlay/` 或 `patches/`，再跑重放校验与回归。官方上游源码包只从自有固定 Release 镜像下载和校验。
-在拆分完成前，每次升级都按上面的源码包差分流程人工审计，不直接追 `v0.1.*` 最新。官方源码包当前已登记但需在网页 Actions 手动 Run 一次 `kernel-sources` 工作流完成镜像，之后才切构建路径。
+在拆分完成前，每次升级都按上面的源码包差分流程人工审计，不直接追 `v0.1.*` 最新。官方源码包已通过 `kernel-sources` 工作流镜像到固定 Release 并核对 SHA256；批次 1 起从锁内的自有镜像 URL 读取官方源码包，批次 4 再把构建用 `kernels[].url` 切到固定 Release。
