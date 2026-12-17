@@ -1,0 +1,132 @@
+--- /dev/null
++++ b/protocol/group/openbox_workers.go
+@@ -0,0 +1,37 @@
++package group
++
++import (
++	"sync"
++	"sync/atomic"
++)
++
++// runBounded runs tasks in order with at most n running at a time, on n goroutines that
++// take the next task when one finishes (Open-Box tcp20).
++//
++// URL test rounds used sing's batch.Go, which starts one goroutine per member up front,
++// each parked until one of the ten slots frees up. With a dozen groups of a few hundred
++// members starting together that was some 600 parked goroutines and their stacks during
++// every round: about 5 MB the iOS network extension (50 MB, phys_footprint) cannot spare.
++// The concurrency is unchanged: still at most ten probes per group in flight, and the
++// kernel-wide probe pacer (tcp14, four at a time) is still the bottleneck, so a round
++// takes as long as before.
++func runBounded(n int, tasks []func()) {
++	if len(tasks) == 0 {
++		return
++	}
++	n = min(max(n, 1), len(tasks))
++	var next atomic.Int64
++	var wg sync.WaitGroup
++	for range n {
++		wg.Go(func() {
++			for {
++				index := int(next.Add(1) - 1)
++				if index >= len(tasks) {
++					return
++				}
++				tasks[index]()
++			}
++		})
++	}
++	wg.Wait()
++}
+--- a/protocol/group/urltest.go
++++ b/protocol/group/urltest.go
+@@ -17,7 +17,6 @@
+ 	"github.com/sagernet/sing-box/log"
+ 	"github.com/sagernet/sing-box/option"
+ 	"github.com/sagernet/sing/common"
+-	"github.com/sagernet/sing/common/batch"
+ 	E "github.com/sagernet/sing/common/exceptions"
+ 	M "github.com/sagernet/sing/common/metadata"
+ 	N "github.com/sagernet/sing/common/network"
+@@ -465,7 +464,7 @@
+ 	outbound      adapter.OutboundManager
+ 	history       *urltest.HistoryStorage
+ 	logger        log.Logger
+-	batch         *batch.Batch[any]
++	tasks         []func()
+ 	checked       map[string]bool
+ 	groups        []adapter.OutboundGroup
+ 	access        sync.Mutex
+@@ -481,19 +480,21 @@
+ 	if memberTimeout <= 0 {
+ 		memberTimeout = C.TCPTimeout
+ 	}
+-	b, _ := batch.New(ctx, batch.WithConcurrencyNum[any](10))
+ 	testBatch := &urlTestBatch{
+ 		ctx:           ctx,
+ 		outbound:      outboundManager,
+ 		history:       history,
+ 		logger:        logger,
+-		batch:         b,
+ 		checked:       make(map[string]bool),
+ 		result:        make(map[string]uint16),
+ 		memberTimeout: memberTimeout,
+ 	}
+ 	testBatch.test(outbounds, link, expected, interval, force)
+-	b.Wait()
++	// Open-Box (tcp20): ten workers take the queued checks in turn instead of one goroutine
++	// per member parked on a slot (openbox_workers.go); same ten at a time as upstream.
++	workers := 10
++	if common.LowMemory { workers = 4 }
++	runBounded(workers, testBatch.tasks)
+ 	for _, outboundGroup := range testBatch.groups {
+ 		groupHistory := history.LoadURLTestHistory(RealTag(outboundGroup, N.NetworkTCP))
+ 		if groupHistory != nil {
+@@ -513,12 +514,11 @@
+ 		case *URLTest:
+ 			b.checked[tag] = true
+ 			b.groups = append(b.groups, nested)
+-			b.batch.Go(tag, func() (any, error) {
++			b.tasks = append(b.tasks, func() {
+ 				nestedResult, _ := nested.group.urlTest(b.ctx, force, b.memberTimeout)
+ 				b.access.Lock()
+ 				maps.Copy(b.result, nestedResult)
+ 				b.access.Unlock()
+-				return nil, nil
+ 			})
+ 		case adapter.OutboundGroup:
+ 			b.checked[tag] = true
+@@ -529,7 +529,7 @@
+ 			})), link, expected, interval, force)
+ 		default:
+ 			b.checked[tag] = true
+-			b.batch.Go(tag, func() (any, error) {
++			b.tasks = append(b.tasks, func() {
+ 				result := b.history.Probe(b.ctx, tag, urltest.ProbeLink(link, expected), interval, force, func(ctx context.Context) (uint16, error) {
+ 					// Each member gets its own timeout, detached from the request's deadline:
+ 					// with ten members probed at a time a group with many dead members outlives
+@@ -554,7 +554,6 @@
+ 					b.result[tag] = result.Delay
+ 					b.access.Unlock()
+ 				}
+-				return nil, nil
+ 			})
+ 		}
+ 	}
+--- a/route/rule/rule_set_local.go
++++ b/route/rule/rule_set_local.go
+@@ -60,6 +60,14 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		// Open-Box (tcp20): low-memory builds (the iOS network extension, 50 MB) do not watch
++		// compiled .srs rule sets. Each watcher holds a thread blocked in kevent and two
++		// goroutines; a client config has dozens of them (the bundled geosite / geoip), and
++		// they only change between runs: the iOS tunnel restarts the kernel when a downloaded
++		// one changes. Source rule sets (hot-switch flags, node direct lists) are still watched.
++		if common.LowMemory && options.Format == C.RuleSetFormatBinary {
++			return ruleSet, nil
++		}
+ 		watcher, err := fswatch.NewWatcher(fswatch.Options{
+ 			Path: []string{filePath},
+ 			Callback: func(path string) {

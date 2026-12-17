@@ -1,0 +1,14 @@
+--- a/stack_gvisor.go
++++ b/stack_gvisor.go
+@@ -160,6 +160,11 @@
+ 	for _, endpoint := range t.stack.CleanupEndpoints() {
+ 		endpoint.Abort()
+ 	}
++	// Open-Box tcp29: Stack.Close never removes the NIC, so the qdisc
++	// dispatcher (fifo on Darwin) never stops and keeps the whole stack
++	// alive across in-process restarts. The link endpoints' Close is a
++	// no-op for the fd-based endpoints, so the tun descriptor stays open.
++	t.stack.RemoveNIC(DefaultNIC)
+ 	return nil
+ }
+ 

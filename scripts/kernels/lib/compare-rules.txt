@@ -1,0 +1,24 @@
+# Shared exclusion rules for kernel source replay comparisons.
+# Paths are relative to the extracted source tree root, POSIX style.
+# Timestamps and permission bits are ignored by compare-trees.py directly.
+
+# Patch leftovers (never part of the reconstructed source tree).
+*.orig
+**/*.orig
+*.rej
+**/*.rej
+
+# Python / editor / temporary artifacts.
+**/__pycache__/**
+*.pyc
+*.pyo
+*.tmp
+*.part
+*.swp
+.DS_Store
+
+# The 511 sing-box source bundle ships an extra copy of the packaging inputs
+# under open-box-patch/ (created by its build.sh after replay). The replayed
+# tree itself does not contain this directory; it is checked separately as
+# scripts/kernels/sing-box/.
+open-box-patch/**

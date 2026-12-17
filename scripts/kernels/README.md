@@ -5,8 +5,9 @@
 ## 目录
 
 - `kernels.lock.json`：唯一基线锁。记录当前 511 基线、官方上游源码资产（`upstream`）及镜像位置（`mirror`）。
-- `sing-box/`：sing-box 的 Open-Box 补丁/overlay/准备脚本（批次 1 填充）。
+- `sing-box/`：sing-box 的 Open-Box 补丁集、`prepare-source.sh`、`versions.sh` 与 `verify-replay.sh`（批次 1 已迁入）。
 - `mihomo/`：mihomo 的 overlay/patches/deps（批次 2–3、6 填充）。
+- `lib/`：共享重放比对脚本 `compare-trees.py` 与排除规则 `compare-rules.txt`（sing-box/mihomo 复用）。
 
 ## 源码 Release
 
@@ -24,5 +25,17 @@
 ## 批次进度
 
 - 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`），可进入批次 1。
-- 批次 1–5：依次为 sing-box 拆分、mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
+## 重放校验
+
+```sh
+PYTHON=python3 sh scripts/kernels/sing-box/verify-replay.sh
+```
+
+脚本从锁文件读取官方 `sing-box-v1.14.4-upstream.tar.gz`（自有固定 Release）和 511 基线 `sing-box-1.14.4-openbox-68-source.tar.gz`（`v0.1.511` 备份 Release），校验 SHA256，按 `prepare-source.sh` 重放，再用 `lib/compare-trees.py` 逐文件比对。排除规则统一放在 `lib/compare-rules.txt`（临时产物、`.orig`、权限位/时间戳、文本 CRLF 归一化、511 包内额外打包的 `open-box-patch/**`）。CI 由 `.github/workflows/kernels-replay.yml` 只在 `scripts/kernels/**` 相关路径变化时触发并使用缓存。
+
+## 批次进度
+
+- 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`），可进入批次 1。
+- 批次 1（已实现并本地重放一致）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；等待 CI `Kernel replay` 确认。
+- 批次 2–5：依次为 mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。

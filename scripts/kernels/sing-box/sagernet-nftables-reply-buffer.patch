@@ -1,0 +1,40 @@
+--- a/conn.go
++++ b/conn.go
+@@ -260,6 +260,7 @@
+ 	defer func() { _ = closer() }()
+ 
+ 	batchMessages := batch(cc.messages)
++	openBoxGrowReplyBuffer(conn, len(batchMessages))
+ 	_, err = conn.SendMessages(batchMessages)
+ 	if errors.Is(err, syscall.EMSGSIZE) {
+ 		const netlinkReplyBufferOverhead = 1024
+@@ -392,3 +393,29 @@
+ 
+ 	return batch
+ }
++
++// Open-Box tcp17:整批发出去以后,内核在处理这一批的同时把每条消息的确认塞进这个 socket 的接收缓冲区,
++// 全部处理完这边才开始一条条读。消息多、确认塞不下时内核直接丢掉,下一次读就是 ENOBUFS
++// (recvmsg: no buffer space available),auto_redirect 起不来(iStoreOS 用户 2026-10-05:升级时内核重启,
++// 连着两次 flush nftables 报这个,面板降级成纯 tun)。Flush 里 EMSGSIZE 那段只管「批太大发不出去」,
++// 管不到「发出去了、确认收不下」;而且 SetReadBuffer 是 SO_RCVBUF,受 rmem_max 限制。
++// 照 nft 命令行(mnl_batch_talk 按条数 × 1024 调接收缓冲区):发之前按条数放大,先用不受 rmem_max 限制的
++// SO_RCVBUFFORCE(内核以 root 跑),不行再退回 SO_RCVBUF。只放大不缩小;拿不到句柄(测试用的假连接)就不动
++const openBoxReplyBytesPerMessage = 1024
++
++func openBoxGrowReplyBuffer(conn *netlink.Conn, messages int) {
++	want := messages * openBoxReplyBytesPerMessage
++	raw, err := conn.SyscallConn()
++	if err != nil {
++		return
++	}
++	_ = raw.Control(func(fd uintptr) {
++		// 读出来的是内核实际用的值,设进去的两倍(算上簿记开销)
++		if current, err := unix.GetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUF); err == nil && current/2 >= want {
++			return
++		}
++		if unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUFFORCE, want) != nil {
++			_ = unix.SetsockoptInt(int(fd), unix.SOL_SOCKET, unix.SO_RCVBUF, want)
++		}
++	})
++}

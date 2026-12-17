@@ -1,0 +1,50 @@
+name: Kernel replay
+
+# 只在 scripts/kernels 的对应内核补丁/锁文件变化时重放，避免每次后端提交都跑耗时的内核重放。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/kernels/sing-box/**'
+      - 'scripts/kernels/lib/**'
+      - 'scripts/kernels/kernels.lock.json'
+      - '.github/workflows/kernels-replay.yml'
+  pull_request:
+    paths:
+      - 'scripts/kernels/sing-box/**'
+      - 'scripts/kernels/lib/**'
+      - 'scripts/kernels/kernels.lock.json'
+      - '.github/workflows/kernels-replay.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kernels-replay-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  singbox:
+    name: Replay sing-box
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+
+      - name: Cache Go modules and build cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+          key: singbox-replay-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}-${{ hashFiles('scripts/kernels/sing-box/**', 'scripts/kernels/lib/**') }}
+          restore-keys: |
+            singbox-replay-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}-
+
+      - name: Verify sing-box replay
+        run: sh scripts/kernels/sing-box/verify-replay.sh

@@ -22,7 +22,8 @@
 ## 源码拆分进度（批次）
 当前上游源码包是“已打好补丁的整棵树”，官方内核与 Open-Box 魔改没有分成可独立升级的两层。拆分按六批推进：
 - 批次 0（已完成，2026-12-17）：`scripts/kernels/` 骨架、锁迁到 `scripts/kernels/kernels.lock.json`、登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）、固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`、行尾规则补 `*.patch/*.diff/*.series`。工作流 run #2 成功，`mihomo_sing-box` Release 已上传 `sing-box-v1.14.4-upstream.tar.gz`（SHA256 `0958ccd2…b753e18`）与 `mihomo-v1.19.34-upstream.tar.gz`（SHA256 `e3284a44…5fa6028`），从自有 Release 下载复算哈希与锁一致，可以进入批次 1。
-- 批次 1–3：sing-box 补丁集重放、mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
+- 批次 1（已实现并本地重放一致，待 CI 确认）：`scripts/kernels/sing-box/` 已迁入 511 包里的完整 `open-box-patch/`（184 文件，含 README 与 `sing-patched/common/bufio/cache.go`）；`versions.sh`/`prepare-source.sh` 改为从自有固定 Release 读取官方 `v1.14.4` 源包并保留 Go 1.25.5/标签固定；新增公共比对脚本 `scripts/kernels/lib/compare-trees.py` 与 `compare-rules.txt`；新增 `verify-replay.sh` 与 `.github/workflows/kernels-replay.yml`（仅路径触发 + Go 模块缓存）。本地实际重放结果与 511 `source-bundle` 2383/2383 文件一致，缺失/多出/变更均为 0。业务优选文件按计划保留，供批次 5 删除。
+- 批次 2–3：mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
 - 批次 4：切换 `build-kernels.sh` 和 `kernel-fingerprint.sh`（计入补丁集哈希），`kernels[].url` 切固定 Release。
 - 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。预检必须包含 **C 全范围残留扫描**（三语键、设置页卡片、概览统计卡、接口、档案字段，以及 panel/backend/core），不能假定已干净；内核只删 C 列出的前缀与具体文件（sing-box `business_preference*.go`、mihomo `openbox_business*.go` 及官方文件中的相关挂钩/测试），不得按裸 `business` 关键字批量删，必须保留 `ipTypeBusiness`（商业宽带）。现有 `backend/internal/profile/service.go` 的 `removedProfileKeys` 与 `mihomo_test.go`/`profile_test.go` 中的 `businessPreference` 属旧库字段丢弃/忽略测试，预检时单独归类确认，不能误当功能残留或误删。删除后必须验证生成的 sing-box 与 mihomo 配置中搜不到相关字段。
 - 批次 6：mihomo 主补丁按主题拆分（可选，批次 5 稳定后再定，不与前五批绑定）。
