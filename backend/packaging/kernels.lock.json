@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "baseline": "v0.1.511",
+  "backup_repo": "timeflysoon/Open-Box",
+  "source_base": "https://github.com/timeflysoon/Open-Box/releases/download/v0.1.511",
+  "kernels": {
+    "sing-box": {
+      "version": "1.14.4-openbox-68",
+      "asset": "sing-box-1.14.4-openbox-68-source.tar.gz",
+      "url": "https://github.com/timeflysoon/Open-Box/releases/download/v0.1.511/sing-box-1.14.4-openbox-68-source.tar.gz",
+      "sha256": "a6fad256be9ad03a9f326ff5efb14956ecf7ff5edfff397857bcdf123d438574",
+      "top_dir": "source-bundle"
+    },
+    "mihomo": {
+      "version": "v1.19.34-openbox.29",
+      "asset": "mihomo-v1.19.34-openbox.29-source.tar.gz",
+      "url": "https://github.com/timeflysoon/Open-Box/releases/download/v0.1.511/mihomo-v1.19.34-openbox.29-source.tar.gz",
+      "sha256": "6c4ae6c22ab0162c06eca475f242e404aca57ae515e62b25f192271872670391",
+      "top_dir": "mihomo-v1.19.34-openbox.29"
+    }
+  }
+}

@@ -104,6 +104,26 @@ def pick(assets, prefix, suffix="-source.tar.gz"):
     return ""
 
 
+def load_kernel_lock(path):
+    """读取构建基线锁；不存在时返回 None（兼容旧行为：退回备份仓最大版本）。"""
+    if not path:
+        return None
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  [warn] 读内核基线锁 {path} 失败:{exc}", file=sys.stderr)
+        return None
+    base = doc.get("baseline") or ""
+    kernels = doc.get("kernels") or {}
+    sb = kernels.get("sing-box") or {}
+    mh = kernels.get("mihomo") or {}
+    if not base or not sb.get("asset") or not mh.get("asset"):
+        print(f"  [warn] 内核基线锁 {path} 字段不完整，忽略", file=sys.stderr)
+        return None
+    return {"tag": base, "singbox_asset": sb["asset"], "mihomo_asset": mh["asset"]}
+
+
 def resolve(args):
     tags = ls_remote(args.repo_kernel, "refs/tags/v*")
     parsed = []
@@ -157,6 +177,15 @@ def resolve(args):
             break
         backup_skipped.append(_tag)
 
+    lock = load_kernel_lock(getattr(args, "lock", ""))
+    baseline = None
+    if lock:
+        baseline = {
+            "tag": lock["tag"],
+            "tag_commit": btags.get(f"refs/tags/{lock['tag']}", ""),
+            "singbox_asset": lock["singbox_asset"],
+            "mihomo_asset": lock["mihomo_asset"],
+        }
     observed = {
         "kernel_source": {
             "tag": k_ref,
@@ -175,6 +204,8 @@ def resolve(args):
         },
         "geodata": {"ref": f"{args.geodata_branch}@{geo_sha[:12]}", "commit": geo_sha},
     }
+    if baseline:
+        observed["kernel_baseline"] = baseline
     with open(args.out, "w", encoding="utf-8") as fh:
         json.dump(observed, fh, ensure_ascii=False, indent=2)
         fh.write("\n")
@@ -226,17 +257,22 @@ def compare(args):
     bk = observed.get("kernel_backup") or {}
     st_tag = st.get("tag") or ""
     obs_tag = obs.get("tag") or ""          # 作者最新
-    bk_tag = bk.get("tag") or ""            # 备份最大 = 实际会编的
-    build_tag = bk_tag or obs_tag
-    # 资产名只在「备份已经就是作者最新」时才可信:备份落后时,作者那边的资产名是新版的,
-    # 拿它跟上次记录比会误报变更。
+    bk_tag = bk.get("tag") or ""            # 备份最大
+    base = observed.get("kernel_baseline") or {}
+    base_tag = base.get("tag") or ""         # 基线锁 = 实际会编的
+    build_tag = base_tag or bk_tag or obs_tag
+    if base_tag:
+        build_sb = base.get("singbox_asset") or ""
+        build_mh = base.get("mihomo_asset") or ""
+    else:
+        build_sb = obs.get("singbox_asset") or "" if (not bk_tag or bk_tag == obs_tag) else ""
+        build_mh = obs.get("mihomo_asset") or "" if (not bk_tag or bk_tag == obs_tag) else ""
     reasons = []
     if st_tag and build_tag and st_tag != build_tag:
         reasons.append(f"内核 {st_tag}→{build_tag}")
-    if not bk_tag or bk_tag == obs_tag:
-        for key, label in (("singbox_asset", "sing-box 源码包"), ("mihomo_asset", "mihomo 源码包")):
-            if st.get(key) and obs.get(key) and st[key] != obs[key]:
-                reasons.append(f"{label} {st[key]}→{obs[key]}")
+    for key, label, val in (("singbox_asset", "sing-box 源码包", build_sb), ("mihomo_asset", "mihomo 源码包", build_mh)):
+        if st.get(key) and val and st[key] != val:
+            reasons.append(f"{label} {st[key]}→{val}")
     # 没有历史记录(首次发布)时,不管上游变没变都当「变了」,先编一次把基准记下来
     if not st_tag and build_tag:
         reasons.append(f"内核首次记录 {build_tag}")
@@ -283,6 +319,8 @@ def compare(args):
     print(f"  {rules_line}", file=sys.stderr)
 
     summary = [kernel_line]
+    if base_tag and obs_tag and base_tag != obs_tag:
+        summary.append(f"基线锁定:构建 {base_tag}(内核锁)，上游最新 {obs_tag}(不自动升级)")
     if stale_reasons:
         summary.append("停更信号:" + " / ".join(stale_reasons))
     if backup_line:
@@ -294,9 +332,9 @@ def compare(args):
     # 两者不同就说明备份落后,不是构建出错。
     print(f"kernel_ref={build_tag}")
     print(f"kernel_upstream_ref={obs_tag}")
-    print(f"kernel_tag_commit={obs.get('tag_commit', '')}")
-    print(f"kernel_asset_singbox={obs.get('singbox_asset', '')}")
-    print(f"kernel_asset_mihomo={obs.get('mihomo_asset', '')}")
+    print(f"kernel_tag_commit={(base.get('tag_commit') if base_tag else obs.get('tag_commit', '')) or ''}")
+    print(f"kernel_asset_singbox={build_sb or obs.get('singbox_asset', '')}")
+    print(f"kernel_asset_mihomo={build_mh or obs.get('mihomo_asset', '')}")
     print(f"kernel_has_source={'' if obs.get('has_source') is None else ('true' if obs.get('has_source') else 'false')}")
     print(f"kernel_stale={'true' if kernel_stale else 'false'}")
     print(f"backup_ref={backup_ref}")
@@ -317,12 +355,14 @@ def main():
     r.add_argument("--repo-backup", default="https://github.com/timeflysoon/Open-Box")
     r.add_argument("--repo-geodata", default="https://github.com/MetaCubeX/meta-rules-dat")
     r.add_argument("--geodata-branch", default="sing")
+    r.add_argument("--lock", default="")
 
     c = sub.add_parser("compare")
     c.add_argument("--state", required=True)
     c.add_argument("--observed", required=True)
     c.add_argument("--force", default="0")
     c.add_argument("--stale-days", default="90")
+    c.add_argument("--lock", default="")
 
     args = ap.parse_args()
     try:

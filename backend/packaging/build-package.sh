@@ -55,8 +55,8 @@ REPO=$(CDPATH= cd -- "$HERE/../.." && pwd)
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
-# 内核版本/资产名/哈希全部从备份 release 现算(见 resolve-kernel-release.sh),versions.env
-# 里不再钉。解析一次后 export 下去:build-kernels.sh 和 build-geodata.sh 直接复用,
+# 内核版本/资产名/哈希从 kernels.lock.json 基线锁离线读取(见 resolve-kernel-release.sh),
+# versions.env 里不再钉。解析一次后 export 下去:build-kernels.sh 和 build-geodata.sh 直接复用,
 # 不会各算一遍 —— 也就不会出现「两个子任务解析到不同版本」。
 # shellcheck disable=SC2086
 _kv=$(sh "$HERE/resolve-kernel-release.sh" ${KERNEL_SOURCE_TAG:+--tag "$KERNEL_SOURCE_TAG"}) \

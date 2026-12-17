@@ -51,14 +51,16 @@ python3 "$HERE/check-upstream.py" resolve \
   --repo-kernel "https://github.com/$KERNEL_SOURCE_REPO" \
   --repo-backup "https://github.com/$KERNEL_BACKUP_REPO" \
   --repo-geodata "https://github.com/$GEODATA_UPSTREAM_REPO" \
-  --geodata-branch "$GEODATA_UPSTREAM_BRANCH" || die "取上游号码失败"
+  --geodata-branch "$GEODATA_UPSTREAM_BRANCH" \
+  --lock "$HERE/kernels.lock.json" || die "取上游号码失败"
 
 info "与 upstream-state.json 比对(force=$FORCE,停更阈值 ${STALE_DAYS:-90} 天)"
 OUT=$(python3 "$HERE/check-upstream.py" compare \
   --state "$HERE/upstream-state.json" \
   --observed "$TMP/observed.json" \
   --force "$FORCE" \
-  --stale-days "${STALE_DAYS:-90}") || die "比对失败"
+  --stale-days "${STALE_DAYS:-90}" \
+  --lock "$HERE/kernels.lock.json") || die "比对失败"
 
 printf '%s\n' "$OUT"
 printf '%s\n' "$OUT" >> "${GITHUB_OUTPUT:-/dev/null}"
@@ -78,7 +80,7 @@ if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
     echo "- 规则库:\`$(printf '%s\n' "$OUT" | sed -n 's/^geodata_ref=//p')\`"
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^backup_ready=//p')" = "false" ]; then
       echo ""
-      echo "> **备份落后**:作者已到 \`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_upstream_ref=//p')\`,备份仓还停在 \`$(printf '%s\n' "$OUT" | sed -n 's/^backup_ref=//p')\`。构建会自动用备份那一版;要跟新版就按 SOP 把源码包备份进 \`$KERNEL_BACKUP_REPO\`,下次构建自己跟上,不用改文件。"
+      echo "> **备份落后**:作者已到 \`$(printf '%s\n' "$OUT" | sed -n 's/^kernel_upstream_ref=//p')\`,备份仓还停在 \`$(printf '%s\n' "$OUT" | sed -n 's/^backup_ref=//p')\`。当前构建默认仍读 kernels.lock.json 基线;升级基线需人工改锁并按审计流程验证,而非自动跟随。备份仓仍保留源码包用于下载: \`$KERNEL_BACKUP_REPO\`,下次构建自己跟上,不用改文件。"
     fi
     if [ "$(printf '%s\n' "$OUT" | sed -n 's/^kernel_stale=//p')" = "true" ]; then
       echo ""

@@ -11,6 +11,11 @@
 - 脚本行尾：仓库无跟踪 CRLF，已补显式 LF 规则与打包/CI 门禁；路由器 `/root/install.sh` 的 `\r` 来源未确认。README 的 liandu raw/mirror 均 0 CR、与 HEAD 仅差仓库名 4 字节。
 - 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**；需真机验证项 **0**。只剩 Docker 运行时因环境没有 docker 无法验收，见「已知限制」。
 
+### 2026-12-17 内核基线钉死 v0.1.511
+- 按维护者取舍：main 发布/CI 默认内核改为对齐基线 `v0.1.511`（sing-box `1.14.4-openbox-68`、mihomo `v1.19.34-openbox.29`），不再自动取备份仓最新 `v0.1.*`。
+- 唯一锁清单：`backend/packaging/kernels.lock.json`（版本/资产/来源 URL/SHA256/顶层目录）；`resolve-kernel-release.sh` 默认离线读锁；`check-upstream` 仍报告上游最新但 `kernel_ref`/资产指向锁定基线。详见 `backend/docs/KERNEL-LOCK.md`。
+- 原 `v0.1.516` 内核（openbox-70/.31）与 `.5` 不同，已造成 mihomo SAFE_PATHS/热配置路径行为差异；基于 511 的结论必须在 511 内核上重新跑矩阵确认。
+
 ### 2026-12-17 订阅管理专项补齐（0064–0069）
 
 - **公开分享输出对齐 511**（`0064`/`0066`）：Clash/sing-box 输出补齐 TLS/SNI/insecure/uTLS/REALITY/transport/ss 插件/hysteria2 端口跳跃/wireguard endpoint；`format`/UA 规则、base64 语义、响应头与 `.5` 实测一致（无 ETag / 304 / Subscription-Userinfo）。

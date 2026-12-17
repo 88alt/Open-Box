@@ -1,20 +1,20 @@
 #!/bin/sh
-# 解析「当前该编哪个内核版本」——不读任何钉死的版本号,全部从备份 release 自己算。
+# 解析「当前该编哪个内核版本」。
+#
+# 默认(发布/CI/本地构建)只读 backend/packaging/kernels.lock.json:
+# 基线锁死在 v0.1.511(open-box 内核 68 / .29),不从备份仓自动取最新。
+# 这样对齐验证不会被上游内核版本漂移悄悄打破。
 #
 # 用法:
-#   sh backend/packaging/resolve-kernel-release.sh              # 取自己仓库里最大的 v0.1.*
-#   sh backend/packaging/resolve-kernel-release.sh --tag v0.1.509   # 指定(回滚/离线复现)
+#   sh backend/packaging/resolve-kernel-release.sh              # 读 kernels.lock.json(离线)
+#   sh backend/packaging/resolve-kernel-release.sh --tag v0.1.509   # 显式临时覆盖(实验/回滚)
 #   sh backend/packaging/resolve-kernel-release.sh --print        # 只在屏幕上给人看
 #
 # 输出:KEY=VALUE,可直接 `eval`。build-kernels.sh / build-package.sh 就是这么用的。
 #
-# 为什么不再把版本号和哈希写在 versions.env 里:
-# 作者还在更新,写死就意味着「每次发新版都有人要改文件」。改成从 release 派生之后,
-# 发新版是一条 git 都不用的自动路径 —— 备份进了自己仓库,下次构建自己就跟上了。
-#
-# 版本号从该 release 的 -linux-x64-components.json 读(内核层的就是 1.14.4-openbox-67
-# 这种字符串);哈希从两个源码包的 .sha256 资产读。所以备份里必须同时有这三样东西,
-# 少一样就报错,不会退回「猜一个版本继续编」。
+# --tag/KERNEL_SOURCE_TAG 是显式的实验/回滚覆盖,不是默认构建路径:它会按旧逻辑从
+# 备份 release 探测该 tag 的 components.json 和 .sha256。改基线应当更新 kernels.lock.json
+# 并按审计流程重跑差分/矩阵,而不是让构建自动跟最新。
 set -eu
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -61,6 +61,89 @@ fi
 
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP" 2>/dev/null || true' EXIT
+
+# ---- 默认:基线锁文件(离线,不访问 GitHub) ----
+if [ -z "$TAG" ]; then
+  LOCK="$HERE/kernels.lock.json"
+  [ -f "$LOCK" ] || die "找不到基线锁文件 $LOCK(构建必须钉死内核基线)"
+  if ! _lock_out=$(python3 - "$LOCK" <<'LOCKEOF'
+import json, re, sys
+p = sys.argv[1]
+d = json.load(open(p, encoding="utf-8"))
+def fail(msg):
+    print("[resolve-kernel] 锁文件错误: " + msg, file=sys.stderr)
+    sys.exit(1)
+base = d.get("baseline") or ""
+if not re.fullmatch(r"v0\.1\.\d+", base):
+    fail("baseline 格式不对: %r" % (base,))
+k = d.get("kernels") or {}
+sb = k.get("sing-box") or {}
+mh = k.get("mihomo") or {}
+for name, x in (("sing-box", sb), ("mihomo", mh)):
+    if not x.get("version") or "-" not in x["version"]:
+        fail(name + " 缺少有效 version")
+    if not x.get("asset") or not x.get("sha256") or not re.fullmatch(r"[0-9a-f]{64}", x["sha256"]):
+        fail(name + " 缺少 asset 或有效 sha256")
+    if not x.get("top_dir"):
+        fail(name + " 缺少 top_dir")
+base_url = d.get("source_base") or ""
+if not base_url.startswith("https://"):
+    fail("缺少 source_base")
+sb_ver, sb_patch = sb["version"].split("-", 1)
+mh_ver, mh_patch = mh["version"].split("-", 1)
+fields = {
+    "OPENBOX_UPSTREAM": base[len("v0.1."):],
+    "KERNEL_SOURCE_TAG": base,
+    "KERNEL_SOURCE_BASE": base_url,
+    "SINGBOX_VERSION": sb_ver,
+    "SINGBOX_PATCH": sb_patch,
+    "SINGBOX_BUILD_VERSION": sb["version"],
+    "SINGBOX_SOURCE_ASSET": sb["asset"],
+    "SINGBOX_SOURCE_TOP": sb["top_dir"],
+    "SINGBOX_SOURCE_SHA256": sb["sha256"],
+    "MIHOMO_VERSION": mh_ver,
+    "MIHOMO_PATCH": mh_patch,
+    "MIHOMO_BUILD_VERSION": mh["version"],
+    "MIHOMO_SOURCE_ASSET": mh["asset"],
+    "MIHOMO_SOURCE_TOP": mh["top_dir"],
+    "MIHOMO_SOURCE_SHA256": mh["sha256"],
+}
+for k2, v in fields.items():
+    print("%s=%s" % (k2, v))
+LOCKEOF
+  ); then
+    die "解析基线锁失败:$LOCK"
+  fi
+  eval "$_lock_out"
+  if [ "$PRINT" = 1 ]; then
+    {
+      echo "标签:     $KERNEL_SOURCE_TAG($REPO)"
+      echo "sing-box: $SINGBOX_BUILD_VERSION   哈希 $SINGBOX_SOURCE_SHA256"
+      echo "mihomo:   $MIHOMO_BUILD_VERSION   哈希 $MIHOMO_SOURCE_SHA256"
+      echo "来源:     $KERNEL_SOURCE_BASE"
+    } >&2
+    exit 0
+  fi
+  cat <<EOF
+OPENBOX_UPSTREAM=$OPENBOX_UPSTREAM
+KERNEL_SOURCE_TAG=$KERNEL_SOURCE_TAG
+KERNEL_SOURCE_BASE=$KERNEL_SOURCE_BASE
+SINGBOX_VERSION=$SINGBOX_VERSION
+SINGBOX_PATCH=$SINGBOX_PATCH
+SINGBOX_BUILD_VERSION=$SINGBOX_BUILD_VERSION
+SINGBOX_SOURCE_ASSET=$SINGBOX_SOURCE_ASSET
+SINGBOX_SOURCE_TOP=$SINGBOX_SOURCE_TOP
+SINGBOX_SOURCE_SHA256=$SINGBOX_SOURCE_SHA256
+MIHOMO_VERSION=$MIHOMO_VERSION
+MIHOMO_PATCH=$MIHOMO_PATCH
+MIHOMO_BUILD_VERSION=$MIHOMO_BUILD_VERSION
+MIHOMO_SOURCE_ASSET=$MIHOMO_SOURCE_ASSET
+MIHOMO_SOURCE_TOP=$MIHOMO_SOURCE_TOP
+MIHOMO_SOURCE_SHA256=$MIHOMO_SOURCE_SHA256
+EOF
+  info "使用基线锁 $KERNEL_SOURCE_TAG:sing-box $SINGBOX_BUILD_VERSION / mihomo $MIHOMO_BUILD_VERSION"
+  exit 0
+fi
 
 # 下面这组由 probe_tag 填写,成功一个就停
 CHOSEN=""; BASE=""; UPSTREAM=""
