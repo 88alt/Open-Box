@@ -1,0 +1,92 @@
+diff --git a/device/send.go b/device/send.go
+index d548199f342a7f48d38cd6fa381a558020641900..754fa40f69fb726def27ec83ef48461ebe7f93e8 100644
+--- a/device/send.go
++++ b/device/send.go
+@@ -213,7 +213,8 @@ func (device *Device) RoutineReadFromTUN() {
+ 	device.log.Verbosef("Routine: TUN reader - started")
+ 
+ 	var (
+-		batchSize   = device.BatchSize()
++		batchSize   = device.tun.device.BatchSize()
++		waiter, hasWait = device.tun.device.(interface{ WaitRead(func()) error })
+ 		readErr     error
+ 		elems       = make([]*QueueOutboundElement, batchSize)
+ 		bufs        = make([][]byte, batchSize)
+@@ -223,23 +224,43 @@ func (device *Device) RoutineReadFromTUN() {
+ 		offset      = MessageTransportHeaderSize
+ 	)
+ 
+-	for i := range elems {
+-		elems[i] = device.NewOutboundElement()
+-		bufs[i] = elems[i].buffer[:]
++	allocateElems := func() {
++		for i := range elems {
++			if elems[i] == nil {
++				elems[i] = device.NewOutboundElement()
++				bufs[i] = elems[i].buffer[:]
++			}
++		}
+ 	}
+-
+-	defer func() {
+-		for _, elem := range elems {
++	releaseElems := func() {
++		for i, elem := range elems {
+ 			if elem != nil {
+ 				device.PutMessageBuffer(elem.buffer)
+ 				device.PutOutboundElement(elem)
++				elems[i] = nil
++				bufs[i] = nil
+ 			}
+ 		}
+-	}()
++	}
++	if !hasWait {
++		allocateElems()
++	}
++
++	defer releaseElems()
+ 
+ 	for {
+ 		// read packets
+-		count, readErr = device.tun.device.Read(bufs, sizes, offset)
++		if hasWait {
++			if readErr = waiter.WaitRead(releaseElems); readErr == nil {
++				allocateElems()
++				count, readErr = device.tun.device.Read(bufs, sizes, offset)
++			} else {
++				releaseElems()
++				count = 0
++			}
++		} else {
++			count, readErr = device.tun.device.Read(bufs, sizes, offset)
++		}
+ 		for i := 0; i < count; i++ {
+ 			if sizes[i] < 1 {
+ 				continue
+@@ -278,8 +299,13 @@ func (device *Device) RoutineReadFromTUN() {
+ 				elemsByPeer[peer] = elemsForPeer
+ 			}
+ 			elemsForPeer.elems = append(elemsForPeer.elems, elem)
+-			elems[i] = device.NewOutboundElement()
+-			bufs[i] = elems[i].buffer[:]
++			if hasWait {
++				elems[i] = nil
++				bufs[i] = nil
++			} else {
++				elems[i] = device.NewOutboundElement()
++				bufs[i] = elems[i].buffer[:]
++			}
+ 		}
+ 
+ 		for peer, elemsForPeer := range elemsByPeer {
+@@ -297,6 +323,9 @@ func (device *Device) RoutineReadFromTUN() {
+ 		}
+ 
+ 		if readErr != nil {
++			if hasWait {
++				releaseElems()
++			}
+ 			if errors.Is(readErr, tun.ErrTooManySegments) {
+ 				// TODO: record stat for this
+ 				// This will happen if MSS is surprisingly small (< 576)

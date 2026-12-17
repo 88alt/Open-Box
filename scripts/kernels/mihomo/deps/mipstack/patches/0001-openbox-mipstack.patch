@@ -1,0 +1,60 @@
+diff --git a/stack.go b/stack.go
+index 40e0799c0849b8bb459301440be65b948389f7c5..f28e94877e772e498d7482a9035cb388898ed959 100644
+--- a/stack.go
++++ b/stack.go
+@@ -1595,6 +1595,31 @@ func (s *fairPacketScheduler) dequeue(closeCh <-chan struct{}) (packetQueueEntry
+ 	}
+ }
+ 
++// waitReady blocks until at least one packet is queued or closeCh closes.
++// Before blocking on an empty queue, it invokes onIdle once so readers can
++// return idle packet buffers.
++func (s *fairPacketScheduler) waitReady(closeCh <-chan struct{}, onIdle func()) bool {
++	idleCalled := false
++	for {
++		if s.len() > 0 {
++			return true
++		}
++		if onIdle != nil && !idleCalled {
++			onIdle()
++			idleCalled = true
++		}
++		select {
++		case <-s.ready:
++			if s.len() > 0 {
++				s.signal()
++				return true
++			}
++		case <-closeCh:
++			return false
++		}
++	}
++}
++
+ // len returns the current scheduled packet count.
+ func (s *fairPacketScheduler) len() int {
+ 	s.mu.Lock()
+@@ -3752,6 +3777,23 @@ func (s *Stack) localEndpointFor(network string, remote, requested netip.AddrPor
+ // packet is assigned to at most one call, but concurrent calls have no relative
+ // completion order. Stack does not access the destination buffers after Read
+ // returns, so the caller may reuse them immediately.
++// WaitRead blocks until outbound packets are ready to be read or the stack closes.
++// Before blocking on an empty queue, it calls onIdle once.
++func (s *Stack) WaitRead(onIdle func()) error {
++	if err := s.ready(); err != nil {
++		if errors.Is(err, ErrClosed) {
++			return os.ErrClosed
++		}
++		return err
++	}
++	if s.outbound.scheduler != nil {
++		if !s.outbound.scheduler.waitReady(s.closeCh, onIdle) {
++			return os.ErrClosed
++		}
++	}
++	return nil
++}
++
+ func (s *Stack) Read(buffers [][]byte, sizes []int, offset int) (int, error) {
+ 	if err := s.ready(); err != nil {
+ 		if errors.Is(err, ErrClosed) {

@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "kernel": "mihomo",
+  "official_release": "v1.19.34",
+  "source": "official go.mod",
+  "deps": {
+    "sing-tun": {
+      "module": "github.com/metacubex/sing-tun",
+      "version": "v0.4.29",
+      "module_sum": "h1:KIULEuW0iFXxLegOgrW8orq5Sx4TCBBhwo6j8+CIFBs=",
+      "go_mod_sum": "h1:eCWMOzQLc804EJBORaOxUOHzqTjb8qbCnO2tbsQF1vA=",
+      "dir": "deps/sing-tun"
+    },
+    "mipstack": {
+      "module": "github.com/metacubex/mipstack",
+      "version": "v0.0.0-20261019124225-9a80a07eaeb9",
+      "module_sum": "h1:/uFijgwBH3L7m/Ztfd+XpQjMmYgN74FjNTxperKhtdQ=",
+      "go_mod_sum": "h1:+bbwALZI0pbi2auSG5A3ptdpV2DZ2eLObziXo+P7oj0=",
+      "dir": "deps/mipstack"
+    },
+    "wireguard-go": {
+      "module": "github.com/metacubex/wireguard-go",
+      "version": "v0.0.0-20250820062549-a6cecdd7f57f",
+      "module_sum": "h1:FGBPRb1zUabhPhDrlKEjQ9lgIwQ6cHL4x8M9lrERhbk=",
+      "go_mod_sum": "h1:oPGcV994OGJedmmxrcK9+ni7jUEMGhR+uVQAdaduIP4=",
+      "dir": "deps/wireguard-go"
+    },
+    "amneziawg-go": {
+      "module": "github.com/metacubex/amneziawg-go",
+      "version": "v0.0.0-20260908071407-0c1c6f40ecd7",
+      "module_sum": "h1:OJa/EzqUNScl8X4UCUfG5DDqRdEds89k2XwzBZrnqcE=",
+      "go_mod_sum": "h1:MsM/5czONyXMJ3PRr5DbQ4O/BxzAnJWOIcJdLzW6qHY=",
+      "dir": "deps/amneziawg-go"
+    }
+  }
+}
