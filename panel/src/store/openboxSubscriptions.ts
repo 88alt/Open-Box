@@ -90,6 +90,7 @@ export const loadOpenboxSubscriptions = async (silent = false) => {
 // 撞上机场的频率限制,失败了也分不清是哪一条的问题。任一条失败不影响其余继续。
 export const refreshAllOpenboxSubscriptions = async () => {
   let changed = false
+  let failed = 0
   let applied: SubscriptionApplied
   for (const sub of [...openboxSubscriptions.value]) {
     try {
@@ -106,12 +107,20 @@ export const refreshAllOpenboxSubscriptions = async () => {
         })
       }
       notifyDroppedNodes(res.skipped)
-    } catch {
-      // 单条失败不中断整体;具体原因在订阅设置页逐条刷新时会显示出来
+    } catch (error) {
+      // 单条失败不中断整体,但必须逐条报错(511 dist openboxSubscriptions I):只说汇总会让人以为全部成功。
+      failed += 1
+      showNotification({
+        content: 'subscriptionRefreshFailed',
+        params: { message: `「${sub.name}」${error instanceof Error ? error.message : String(error)}` },
+        type: 'alert-error',
+      })
     }
   }
-  // 几条里只要有一条的节点变了,就提醒一次;有一条需要重启内核才生效就按"需重启"提示
-  await notifySubscriptionSaved(changed, 'refreshed', undefined, applied)
+  // 511:有变化或没有任何失败才弹汇总;全部/部分失败且节点没变化时只重载列表,不弹「节点没有变化」。
+  if (changed || failed === 0) {
+    await notifySubscriptionSaved(changed, 'refreshed', undefined, applied)
+  }
   await loadOpenboxSubscriptions()
 }
 
