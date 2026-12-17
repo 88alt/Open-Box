@@ -1,6 +1,18 @@
-# mihomo 补丁集（待批次 2–3 填充）
+# mihomo 补丁集
 
-批次 2 将迁入新增文件的 `overlay/`（排除 `.orig`），并为 70 个被修改的官方文件生成主模块补丁与 `series`；批次 3 为 `sing-tun`、`mipstack`、`wireguard-go`、`amneziawg-go` 四个 `deps/` 分叉生成独立补丁；批次 6 再按主题拆分。
+官方基线：`MetaCubeX/mihomo v1.19.34`；golden 511：`v1.19.34-openbox.29`。
 
-- 官方上游资产：`mihomo-v1.19.34-upstream.tar.gz`（见 `../kernels.lock.json`）
-- Go 工具链：`1.26.11`
+## 当前内容（批次 2，主模块）
+
+- `overlay/`：511 相对官方新增的 48 个非 `.orig` 文件（含 `component/openbox/`、`adapter/outboundgroup/openbox_group*.go`、`hub/route/openbox_*.go` 等）。业务优选相关文件按计划保留，供批次 5 删除。
+- `patches/series` + `patches/0001-openbox-main.patch`：70 个被修改官方文件的单一机械补丁（含 `go.mod`、`go.sum`）。不含新增文件、`deps/**` 或 `.orig`。
+- 511 包内 6 个 `.orig` 文件已丢弃，不在 overlay/补丁中出现。
+- `deps/` 四个分叉（`sing-tun`、`mipstack`、`wireguard-go`、`amneziawg-go`）由批次 3 单独处理。
+
+## 重放校验
+
+```sh
+PYTHON=python3 sh scripts/kernels/mihomo/verify-replay.sh
+```
+
+脚本从锁文件下载官方 `mihomo-v1.19.34-upstream.tar.gz`（自有固定 Release）和 511 基线 `mihomo-v1.19.34-openbox.29-source.tar.gz`，校验 SHA256，依次复制 `overlay/`、按 `patches/series` 执行 `git apply --check` / `git apply`，最后用 `scripts/kernels/lib/compare-trees.py` 比对（本批排除 `deps/**` 与 `.orig`）。本地和 CI 结果：主模块 1098/1098 文件一致，缺失/多出/变更均为 0。

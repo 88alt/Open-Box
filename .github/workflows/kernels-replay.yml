@@ -6,12 +6,14 @@ on:
     branches: [main]
     paths:
       - 'scripts/kernels/sing-box/**'
+      - 'scripts/kernels/mihomo/**'
       - 'scripts/kernels/lib/**'
       - 'scripts/kernels/kernels.lock.json'
       - '.github/workflows/kernels-replay.yml'
   pull_request:
     paths:
       - 'scripts/kernels/sing-box/**'
+      - 'scripts/kernels/mihomo/**'
       - 'scripts/kernels/lib/**'
       - 'scripts/kernels/kernels.lock.json'
       - '.github/workflows/kernels-replay.yml'
@@ -48,3 +50,12 @@ jobs:
 
       - name: Verify sing-box replay
         run: sh scripts/kernels/sing-box/verify-replay.sh
+
+  mihomo:
+    name: Replay mihomo
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify mihomo main-module replay
+        run: sh scripts/kernels/mihomo/verify-replay.sh

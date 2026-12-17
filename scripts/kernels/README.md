@@ -6,7 +6,7 @@
 
 - `kernels.lock.json`：唯一基线锁。记录当前 511 基线、官方上游源码资产（`upstream`）及镜像位置（`mirror`）。
 - `sing-box/`：sing-box 的 Open-Box 补丁集、`prepare-source.sh`、`versions.sh` 与 `verify-replay.sh`（批次 1 已迁入）。
-- `mihomo/`：mihomo 的 overlay/patches/deps（批次 2–3、6 填充）。
+- `mihomo/`：mihomo 的 overlay/patches/deps（批次 2 主模块已迁入；批次 3 补 `deps/`；批次 6 主题拆分待定）。
 - `lib/`：共享重放比对脚本 `compare-trees.py` 与排除规则 `compare-rules.txt`（sing-box/mihomo 复用）。
 
 ## 源码 Release
@@ -35,5 +35,6 @@ PYTHON=python3 sh scripts/kernels/sing-box/verify-replay.sh
 
 - 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`）。
 - 批次 1（已完成，2026-12-17）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；GitHub Actions `Kernel replay` 成功，`Backend` CI 成功。
-- 批次 2–5：依次为 mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
+- 批次 2（已实现并本地重放一致）：`mihomo/overlay/` 迁入 48 个新增非 `.orig` 文件；`mihomo/patches/series` + `0001-openbox-main.patch` 包含 70 个被修改官方文件（含 `go.mod`/`go.sum`）；丢弃 6 个 `.orig`；`verify-replay.sh` 本地重放对 511 主模块 1098/1098 文件一致（排除 `deps/**`、`.orig`）。等待 CI `Kernel replay` 确认。
+- 批次 3–5：依次为 mihomo `deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。
