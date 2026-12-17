@@ -21,7 +21,7 @@
 
 ## 源码拆分进度（批次）
 当前上游源码包是“已打好补丁的整棵树”，官方内核与 Open-Box 魔改没有分成可独立升级的两层。拆分按六批推进：
-- 批次 0（已完成）：`scripts/kernels/` 骨架；锁迁到 `scripts/kernels/kernels.lock.json` 并登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）；固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`；行尾规则补 `*.patch/*.diff/*.series`。
+- 批次 0（待镜像验证）：代码已推送 `d2bfc37b`；`scripts/kernels/` 骨架、锁迁到 `scripts/kernels/kernels.lock.json`、登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）、固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`、行尾规则补 `*.patch/*.diff/*.series`。当前固定 Release `mihomo_sing-box` assets 为空；需网页 Actions Run 一次工作流、确认两官方包已上传且 SHA256 与锁一致后才算完成，再进入批次 1。
 - 批次 1–3：sing-box 补丁集重放、mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
 - 批次 4：切换 `build-kernels.sh` 和 `kernel-fingerprint.sh`（计入补丁集哈希），`kernels[].url` 切固定 Release。
 - 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。
