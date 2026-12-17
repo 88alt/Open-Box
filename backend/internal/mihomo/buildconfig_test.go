@@ -67,7 +67,7 @@ func TestBuildConfigMinimal(t *testing.T) {
 	}
 	keys := strings.Join(res.Config.Keys(), ",")
 	want := "mode,ipv6,allow-lan,bind-address,external-controller,secret,log-level,mixed-port," +
-		"openbox-builtin-names,hosts,profile,tun,sniffer,dns,proxies,proxy-groups,rule-providers,rules"
+		"openbox-builtin-names,routing-mark,hosts,profile,tun,sniffer,dns,proxies,proxy-groups,rule-providers,rules"
 	if keys != want {
 		t.Fatalf("顶层键序 = %s\n想要 = %s", keys, want)
 	}
@@ -77,9 +77,9 @@ func TestBuildConfigMinimal(t *testing.T) {
 	if v, _ := res.Config.Get("secret"); v != "s3cret" {
 		t.Errorf("secret = %v", v)
 	}
-	// 纯 TUN(autoRedirect=false)且有 tcpMss 才写 routing-mark;默认 tcpMss 是 0,所以这里不该有。
-	if _, has := res.Config.Get("routing-mark"); has {
-		t.Error("没配 tcpMss 就不该写 routing-mark")
+	// 511 纯 TUN(autoRedirect=false)固定写 routing-mark=0x02000024,即使 tcpMss=0。
+	if v, has := res.Config.Get("routing-mark"); !has || v != mihomoRoutingMark {
+		t.Errorf("纯 TUN routing-mark=%v, has=%v, want %d", v, has, mihomoRoutingMark)
 	}
 	tun, _ := res.Config.Get("tun")
 	tunMap := tun.(*OrderedMap)

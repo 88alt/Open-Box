@@ -31,8 +31,10 @@ import (
 
 // Mihomo 配置里的固定项(上游 di / 常量)。
 const (
-	mihomoMixedPort   = 7891
-	mihomoRoutingMark = 8236 // Number("0x2024")
+	mihomoMixedPort = 7891
+	// 511 的 mihomo 纯 TUN 配置固定写 routing-mark=33554468(0x02000024),与 sing-box 的
+	// route.default_mark 同一个值;它让 mihomo 自身 DNS / DIRECT 出站绕过 TUN,避免 loopback。
+	mihomoRoutingMark = 0x02000024
 	// mihomoAutoRedirectOutputMark 是 511 在 auto-redirect 下写的 auto-redirect-output-mark
 	// (0x02000024,与 sing-box 的 auto_redirect_output_mark 同一个值)。
 	mihomoAutoRedirectOutputMark = 0x02000024
@@ -481,7 +483,7 @@ func BuildConfig(ctx context.Context, in BuildInput, d BuildDeps) (*BuildResult,
 		}
 		cfg.Set("openbox-builtin-names", builtins)
 	}
-	if !autoRedirect && tun.TCPMSS != 0 {
+	if !autoRedirect {
 		cfg.Set("routing-mark", mihomoRoutingMark)
 	}
 	hostsMap := NewOrdered()
