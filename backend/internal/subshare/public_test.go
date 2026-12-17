@@ -18,7 +18,7 @@ func TestPublicServeBase64AndSingBox(t *testing.T) {
 	}
 	// 测试结束关掉共享连接:Windows 上不关会让 t.TempDir 清理撞上文件占用
 	t.Cleanup(func() { _ = st.Close() })
-	svc := &Service{Store: st, NewToken: func() string { return "abcdefghijklmnopqrstuvwxyz012345" }}
+	svc := &Service{Store: st, NewToken: func() string { return "0123456789abcdef0123456789abcdef0123456789abcdef" }}
 	name, ids := "s", []string{"sub1"}
 	sh, err := svc.Create(context.Background(), Input{Name: &name, Host: strPtr("h"), SubscriptionIDs: &ids})
 	if err != nil {

@@ -29,8 +29,8 @@ const (
 	MaxSubscriptions = 200
 	maxNameLen       = 80
 	maxHostLen       = 255
-	minTokenLen      = 32
-	maxTokenLen      = 128
+	minTokenLen      = 40
+	maxTokenLen      = 64
 )
 
 // Share 是一条订阅分享。
@@ -299,8 +299,11 @@ func tokenUsed(f *file, t string) bool {
 // pickToken 优先用客户端给的 token(长度和字符都合格、且没被占用),否则自己生成一个没被占用的。
 // 太短的口令谁都猜得到,所以不合格的不收,而是悄悄换一个(前端会提示以列表里的链接为准)。
 func pickToken(f *file, want *string, gen func() string) string {
-	if want != nil && validToken(*want) && !tokenUsed(f, *want) {
-		return *want
+	if want != nil {
+		t := strings.ToLower(strings.TrimSpace(*want))
+		if validToken(t) && !tokenUsed(f, t) {
+			return t
+		}
 	}
 	for {
 		if t := gen(); !tokenUsed(f, t) {
@@ -314,7 +317,7 @@ func validToken(t string) bool {
 		return false
 	}
 	for _, c := range t {
-		if !(c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c == '-' || c == '_') {
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
 			return false
 		}
 	}
