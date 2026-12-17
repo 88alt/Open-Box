@@ -6,7 +6,7 @@
 
 - `kernels.lock.json`：唯一基线锁。记录基线来源 v0.1.511、当前补丁版本（批次 5：`1.14.4-openbox-69` / `v1.19.34-openbox.30`）、官方上游源码资产（`upstream`）及镜像位置（`mirror`）。
 - `sing-box/`：sing-box 的 Open-Box 补丁集、`prepare-source.sh`、`versions.sh` 与 `verify-replay.sh`（批次 1 已迁入）。
-- `mihomo/`：mihomo 的主模块 overlay/patches 与 `deps/` 四个分叉补丁（批次 2–3 已迁入；批次 6 主题拆分待定）。
+- `mihomo/`：mihomo 的主模块 overlay/8 个主题补丁与 `deps/` 四个分叉补丁（批次 2–3 迁入，批次 6 已按主题拆分完成）。
 - `lib/`：共享重放比对脚本 `compare-trees.py`、排除规则 `compare-rules.txt` 与补丁集哈希脚本 `patchset-hash.py`（sing-box/mihomo 复用）。
 
 ## 构建与补丁集哈希（批次 4）
