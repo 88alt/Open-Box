@@ -24,5 +24,5 @@
 ## 批次进度
 
 - 批次 0（待镜像验证）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 已为唯一正本。固定 Release assets 为空，需网页 Actions 手动 Run 一次 `kernel-sources` 并核对官方包 SHA256，之后才算完成。
-- 批次 1–5：依次为 sing-box 拆分、mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（回归通过再合）。
+- 批次 1–5：依次为 sing-box 拆分、mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。

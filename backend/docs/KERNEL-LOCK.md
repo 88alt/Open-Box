@@ -24,7 +24,7 @@
 - 批次 0（待镜像验证）：代码已推送 `d2bfc37b`；`scripts/kernels/` 骨架、锁迁到 `scripts/kernels/kernels.lock.json`、登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）、固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`、行尾规则补 `*.patch/*.diff/*.series`。当前固定 Release `mihomo_sing-box` assets 为空；需网页 Actions Run 一次工作流、确认两官方包已上传且 SHA256 与锁一致后才算完成，再进入批次 1。
 - 批次 1–3：sing-box 补丁集重放、mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
 - 批次 4：切换 `build-kernels.sh` 和 `kernel-fingerprint.sh`（计入补丁集哈希），`kernels[].url` 切固定 Release。
-- 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。
+- 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。预检必须包含 **C 全范围残留扫描**（三语键、设置页卡片、概览统计卡、接口、档案字段，以及 panel/backend/core），不能假定已干净；内核只删 C 列出的前缀与具体文件（sing-box `business_preference*.go`、mihomo `openbox_business*.go` 及官方文件中的相关挂钩/测试），不得按裸 `business` 关键字批量删，必须保留 `ipTypeBusiness`（商业宽带）。现有 `backend/internal/profile/service.go` 的 `removedProfileKeys` 与 `mihomo_test.go`/`profile_test.go` 中的 `businessPreference` 属旧库字段丢弃/忽略测试，预检时单独归类确认，不能误当功能残留或误删。删除后必须验证生成的 sing-box 与 mihomo 配置中搜不到相关字段。
 - 批次 6：mihomo 主补丁按主题拆分（可选，批次 5 稳定后再定，不与前五批绑定）。
 
 ## 作者新版与独立维护
