@@ -137,6 +137,20 @@ func needSingBox(t *testing.T) string {
 	return p
 }
 
+// 511 订阅分享链接不接受 http(s) 行（链式代理 input 才用 parseHTTPProxy）；测试里需要
+// 本地前向代理节点时，用等价 sing-box JSON HTTP outbound，不改变被测的延迟/链式路径。
+func httpProxySub(port int, tags ...string) string {
+	outs := make([]any, 0, len(tags))
+	for _, tag := range tags {
+		outs = append(outs, map[string]any{
+			"type": "http", "tag": tag, "server": "127.0.0.1", "server_port": port,
+			"username": "u", "password": "p",
+		})
+	}
+	b, _ := json.Marshal(map[string]any{"outbounds": outs})
+	return string(b)
+}
+
 func (e *env) addSub(t *testing.T, name, content string) {
 	t.Helper()
 	nm := name
@@ -181,7 +195,7 @@ func TestStoredJobs(t *testing.T) {
 	bin := needSingBox(t)
 	port, hits := fwdProxy(t)
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01"))
 
 	// 第 3 个 job 用的是默认 urltest 组名。先确认这个组真的在:否则它和「已删除的节点」
 	// 一样,只是因为名字不存在才 not-found —— 断言会空转(2026-12-07 就这么绿了很久)。
@@ -241,7 +255,7 @@ func TestStoredJobsRecordFalse(t *testing.T) {
 	bin := needSingBox(t)
 	port, _ := fwdProxy(t)
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01"))
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"jobs": []any{
 		map[string]any{"tag": "PX 01", "url": target, "record": false},
 	}, "timeoutMs": 3000})
@@ -260,7 +274,7 @@ func TestStoredJobsStream(t *testing.T) {
 	bin := needSingBox(t)
 	port, _ := fwdProxy(t)
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\nhttp://u:p@127.0.0.1:%d#PX 02\n", port, port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01", "PX 02"))
 
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"progress": true, "jobs": []any{
 		map[string]any{"tag": "PX 01", "url": target}, map[string]any{"tag": "PX 02", "url": target}, map[string]any{"tag": "nope", "url": target},
@@ -317,7 +331,7 @@ func TestPreview(t *testing.T) {
 	}
 	// 没保存的订阅:内容直接给,按预览出来的节点名测
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{
-		"content": fmt.Sprintf("http://u:p@127.0.0.1:%d#PV 01\n", port), "name": "X", "tags": []string{"PV 01", "没有"},
+		"content": httpProxySub(port, "PV 01"), "name": "X", "tags": []string{"PV 01", "没有"},
 		"renameOptions": map[string]any{"enabled": false},
 	})
 	res := decodeResults(t, w)
@@ -345,7 +359,7 @@ func TestChain(t *testing.T) {
 	bin := needSingBox(t)
 	port, hits := fwdProxy(t)
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01"))
 
 	w := e.post(t, "/api/openbox/chain-proxies/latency", map[string]any{
 		"link": fmt.Sprintf("http://u:p@127.0.0.1:%d#CH", port), "upstream": "PX 01", "testUrl": target, "timeoutMs": 3000,
@@ -384,7 +398,7 @@ func TestChain(t *testing.T) {
 func TestNoSingBox(t *testing.T) {
 	port, _ := fwdProxy(t)
 	e := newEnv(t, "/nonexistent/sing-box")
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01"))
 	w := e.post(t, "/api/openbox/nodes/latency", map[string]any{"jobs": []any{map[string]any{"tag": "PX 01", "url": target}}})
 	if w.Code != 503 || !strings.Contains(w.Body.String(), "sing-box") {
 		t.Fatalf("%d %s", w.Code, w.Body)
@@ -486,7 +500,7 @@ func TestChainIP(t *testing.T) {
 	bin := needSingBox(t)
 	port := ipProxy(t, fakeIPServices(t))
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", port))
+	e.addSub(t, "A", httpProxySub(port, "PX 01"))
 	link := fmt.Sprintf("http://u:p@127.0.0.1:%d#CH", port)
 	call := func(ipUrls any) (int, map[string]any) {
 		body := map[string]any{"link": link, "upstream": "PX 01", "testUrl": target, "timeoutMs": 3000}
@@ -547,7 +561,7 @@ func TestChainIPLineDown(t *testing.T) {
 	dead := l.Addr().(*net.TCPAddr).Port
 	l.Close()
 	e := newEnv(t, bin)
-	e.addSub(t, "A", fmt.Sprintf("http://u:p@127.0.0.1:%d#PX 01\n", dead))
+	e.addSub(t, "A", httpProxySub(dead, "PX 01"))
 	w := e.post(t, "/api/openbox/chain-proxies/latency", map[string]any{
 		"link": fmt.Sprintf("http://u:p@127.0.0.1:%d#CH", port), "upstream": "PX 01", "testUrl": target, "timeoutMs": 2000,
 		"ipUrls": []string{"https://ip.net.coffee/cdn-cgi/trace"},
