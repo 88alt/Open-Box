@@ -11,6 +11,7 @@
   接口清单是 `docs/ENDPOINTS.md`。目录名故意不用 `panel/server`:同步脚本会把 `panel/server` 从 main 剔除,而 `backend/` 在 KEEP 里。
 - 与 core 的关系:`core/`(openbox-core)是另一个独立项目,无状态的 stdin/stdout JSON 程序,后端用子进程方式调用它生成配置。
   后端只当使用者,不改 `core/`;需要 core 新增或改动方法时,在 `STATUS.md` 记一条「需要 core 配合」,由 core 那边按 `core/HANDOFF.md` 另做。
+  （2026-12-17 订阅 vetting 已在 core 新增 `emitOutbounds`，后端 `KernelRejectedNodes` 通过它做节点级 `sing-box check`，见 `STATUS.md`。）
 - 不带激活机制:前端残留的 `/api/openbox/activation*` 只返回固定的「无需激活」状态;授权三个方法固定返回「未限制」。
 - 推送方式:AI 跑在维护者本机时,直接在 main 提交并推送(remote 是 SSH 别名,见 README),**不 force push**。
   拿不到推送权限的沙箱才出 `.patch`(第七节)。每批推送前后的检查见 `STATUS.md`「CI 门禁」。

@@ -12,7 +12,7 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
 # 零、先读这一节
 
 - core 是什么:自己写的、开源的 Go 程序 openbox-core(目录 core/)。无状态的 stdin/stdout JSON 程序,不是服务;调用方每次拉起它一次。
-  协议、方法表、目录结构以 core/README.md 为准。共 20 个方法加 hello(第 16-20 个 mihomoProxies / mihomoGroups / mihomoTargetRules / mihomoCompatibility / mihomoDnsUpstreams 见第三节)。
+  协议、方法表、目录结构以 core/README.md 为准。共 21 个方法加 hello(第 16-20 个 mihomoProxies / mihomoGroups / mihomoTargetRules / mihomoCompatibility / mihomoDnsUpstreams 见第三节；第 21 个 emitOutbounds 是后端订阅 vetting 用的节点 outbound/endpoint 转换)。
 - 谁调用它:自研后端(backend/,另一个独立项目,见 backend/HANDOFF.md)以子进程方式调用。core 本身不含 HTTP、存储、订阅解析、部署,这些都在后端。
 - 不加激活机制。授权相关的三个方法保留为"未限制"的固定返回,新后端不调用。
 - 正确性靠"金标准":同一份输入喂一个标准答案程序,得到的输入输出存成 testdata/*.json,Go 测试逐条对照;再用变异测试证明测试有效。
@@ -53,7 +53,7 @@ openbox-core 交接笔记(第 7 版,只管 core;后端另见 backend/HANDOFF.md)
 
 图例:[x] 完成  [~] 代码完成、待真机或待云端确认  [ ] 未做
 
-20 个方法加 hello 全部实现(routing 8、groups 3、config 1、mihomo 5、authz 3),`go vet ./...`、`go test ./...` 在 main 上全绿。
+21 个方法加 hello 全部实现(routing 8、groups 3、config 2、mihomo 5、authz 3),`go vet ./...`、`go test ./...` 在 main 上全绿。
 
 [x] 协议、hello、大小限制、panic 恢复
 [x] routing:normalizePolicy、normalizeRouting、routingFingerprint、migrateStoredRouting、classes、forwardPlan、bypassPlan、entryPlan

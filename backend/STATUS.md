@@ -11,6 +11,14 @@
 - 脚本行尾：仓库无跟踪 CRLF，已补显式 LF 规则与打包/CI 门禁；路由器 `/root/install.sh` 的 `\r` 来源未确认。README 的 liandu raw/mirror 均 0 CR、与 HEAD 仅差仓库名 4 字节。
 - 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**；需真机验证项 **0**。只剩 Docker 运行时因环境没有 docker 无法验收，见「已知限制」。
 
+### 2026-12-17 订阅管理专项补齐（0064–0069）
+
+- **公开分享输出对齐 511**（`0064`/`0066`）：Clash/sing-box 输出补齐 TLS/SNI/insecure/uTLS/REALITY/transport/ss 插件/hysteria2 端口跳跃/wireguard endpoint；`format`/UA 规则、base64 语义、响应头与 `.5` 实测一致（无 ETag / 304 / Subscription-Userinfo）。
+- **解析与内核 vetting**（`0065`）：分享链接 `format=sharelink`、socks4/4a、HTTP 行按 unsupported-type、跳过 `//` 注释、VMess/Clash/Hysteria2 归一；新增 core `emitOutbounds` 与 backend `singbox.KernelRejectedNodes`，preview/save/refresh 按 `sing-box check` 过滤坏节点并写 skipped（与 `.5` 的 `unknown method` / wireguard key detail 一致）。
+- **错误路径对齐**（`0067`–`0069`）：preview 空内容/未知格式/全 skipped 文案、非字符串可选字段容忍、URL 校验与坏 JSON 原文、`PUT /order` 非数组与未知 id、PATCH/refresh 404 `subscription not found`、DELETE 幂等。补丁在 `E:/Projects/0064`–`0069`。
+- **真机与恢复**：`.6` 部署最新 panel/core 后构造订阅 sing-box 与 Clash 14/14 节点结构 diff=0，真实 17 节点分享与 `.5` 对齐；`.5` sing-box、`.6` sing-box、`.7` mihomo 恢复基线内核，profile 值符合基线，`/tmp` 无本轮残留。0051 拉取失败状态码复验 400；代理线路吞吐/并发补测（`.5/.6/.7` 8/16/32/64 全部成功）见 `E:\Projects\perf-audit-phase2`。
+- **独立复核**：隔离新会话按 `perf-audit-phase1/INDEPENDENT-REVIEW-REQUEST.md` 抽查 27/133，27 通过/0 失败；全表 133 行一致；`/api/openbox` 为前缀挂载点，无已证实漏项；局限（扫描上下文 160 字符、indices 0 基未标注）已记录。
+
 ### 2026-12-14 订阅分享与部署路径复核
 
 - **订阅分享已对齐 511**：原文优先、UA/format 分流、Clash/sing-box/链接引用重写、多订阅合并、URL 0 节点保存与 502 文案均已实现；已测矩阵与 `.5` 字节级一致。
@@ -248,7 +256,7 @@
 - mihomo 的日志不含单次 DNS 解析行,所以 `terminal-test` 的 `kernelDns` 在 mihomo 下取不到,是内核能力差异,与上游一致。
 - 预检里 sing-box 一侧的 `firewall` 回 `notApplicable`(main 的 sing-box 配置不生成入口 nft)。
 - 站点集翻面只覆盖 sing-box、`detectedNodeDns` 只读订阅原文的 `dns` 段:见 `backend/README.md`「已知限制」。
-- 订阅分享：main 从已改名节点重建最小 Clash/sing-box 配置，不保留原订阅里的组、dialer-proxy、规则引用；462 的 share-names 是重写原内容。
+- 订阅分享：main 公开 `/sub/<token>` 的 format/UA 分流、Clash/sing-box/链接输出、节点改名与并排格式已按 511 对齐（含默认 TLS insecure/SNI、transport、wireguard endpoint、hysteria2 跳跃）；仍不重建原订阅的 proxy-groups/规则引用（与 511 分享输出同为节点快照口径）。
 - kernelwatch：启动即 FATAL 与回滚已在 `.6` 真机注入；8 秒晚崩在切换路径注入时，切换先返回成功、随后 FATAL 连续重启并停在 inactive，未观察到自动回滚；6s / 45s 晚崩分支仍只有单测覆盖。
 - Docker(`container`)的文件（`docker/*`、`docker/bin/*`）已与 511 逐字节对齐；本机与 `.5` / `.6` / `.7` 都没有 Docker，容器运行时无法验收。
 - 设备上 `PUT /profile` 是**补丁合并**,只带要改的键;带整份档案会写出重复键导致后写覆盖前写。
