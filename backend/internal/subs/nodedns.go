@@ -79,8 +79,9 @@ func normalizeDNSServer(raw string) (addr string, isIP bool, ok bool) {
 		if ip == nil || !usableDNSIP(ip) {
 			return "", false, false
 		}
+		// 511 detectedNodeDns 对默认端口不补 :53(实测 .5: udp://223.5.5.5)
 		if port == 0 {
-			port = 53
+			return "udp://" + ip.String(), true, true
 		}
 		return "udp://" + net.JoinHostPort(ip.String(), strconv.Itoa(port)), true, true
 	}
@@ -110,7 +111,7 @@ func normalizeDNSServer(raw string) (addr string, isIP bool, ok bool) {
 		}
 		port := u.Port()
 		if port == "" {
-			port = "53"
+			return scheme + "://" + ip.String(), true, true
 		}
 		return scheme + "://" + net.JoinHostPort(ip.String(), port), true, true
 	}

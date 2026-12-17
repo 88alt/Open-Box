@@ -8,7 +8,7 @@ import (
 // 纯 IP 补成 udp://ip:53;DoH 的 host 就是 IP 时原样保留。
 func TestDetectNodeDNSSimple(t *testing.T) {
 	got := DetectNodeDNS([]string{"223.5.5.5"})
-	want := map[string]any{"url": "udp://223.5.5.5:53"}
+	want := map[string]any{"url": "udp://223.5.5.5"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
@@ -52,7 +52,7 @@ func TestDetectNodeDNSNormalizes(t *testing.T) {
 	}
 
 	got = DetectNodeDNS([]string{"udp://223.5.5.5", "tls://8.8.8.8:853"})
-	want = map[string]any{"url": "udp://223.5.5.5:53"}
+	want = map[string]any{"url": "udp://223.5.5.5"}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %v, want %v", got, want)
 	}
