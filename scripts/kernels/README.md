@@ -19,12 +19,6 @@
 - `.github/workflows/kernel-sources.yml` 只按 `kernels.lock.json` 下载、校验 SHA256 并上传缺的资产（`--clobber=false`），同名已存在时校验后跳过。
 - 当前 511 已打补丁构建包仍暂指向 `v0.1.511` 备份 Release；批次 4 上传重放后的整树源码后再切换 `kernels[].url`。
 
-## 作者发布新版时
-独立维护后不逐版自动跟随作者，也不做自动重生成补丁脚本：需要参考时将作者新源码包与 511 基线做一次手动 diff，挑出需要的改动手工合入 `overlay/` 或 `patches/`，再跑重放校验与回归。
-
-## 批次进度
-
-- 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`），可进入批次 1。
 ## 重放校验
 
 ```sh
@@ -33,9 +27,13 @@ PYTHON=python3 sh scripts/kernels/sing-box/verify-replay.sh
 
 脚本从锁文件读取官方 `sing-box-v1.14.4-upstream.tar.gz`（自有固定 Release）和 511 基线 `sing-box-1.14.4-openbox-68-source.tar.gz`（`v0.1.511` 备份 Release），校验 SHA256，按 `prepare-source.sh` 重放，再用 `lib/compare-trees.py` 逐文件比对。排除规则统一放在 `lib/compare-rules.txt`（临时产物、`.orig`、权限位/时间戳、文本 CRLF 归一化、511 包内额外打包的 `open-box-patch/**`）。CI 由 `.github/workflows/kernels-replay.yml` 只在 `scripts/kernels/**` 相关路径变化时触发并使用缓存。
 
+## 作者发布新版时
+
+独立维护后不逐版自动跟随作者，也不做自动重生成补丁脚本：需要参考时将作者新源码包与 511 基线做一次手动 diff，挑出需要的改动手工合入 `overlay/` 或 `patches/`，再跑重放校验与回归。
+
 ## 批次进度
 
-- 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`），可进入批次 1。
-- 批次 1（已实现并本地重放一致）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；等待 CI `Kernel replay` 确认。
+- 批次 0（已完成，2026-12-17）：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流已提交；`scripts/kernels/kernels.lock.json` 为唯一正本。`kernel-sources` run #2 成功，固定 Release 已上传两个官方源码包且从自有 Release 复算 SHA256 与锁一致（sing-box `0958ccd2…`、mihomo `e3284a44…`）。
+- 批次 1（已完成，2026-12-17）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；GitHub Actions `Kernel replay` 成功，`Backend` CI 成功。
 - 批次 2–5：依次为 mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（批次 5 先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。
