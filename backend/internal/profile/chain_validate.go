@@ -64,11 +64,7 @@ func checkChainProxies(p map[string]any) error {
 		if strings.TrimSpace(link) == "" || len(link) > 16384 {
 			return fmt.Errorf("链式代理「%s」的节点内容为空或太长", name)
 		}
-		parsed := strings.TrimSpace(link)
-		if converted := sub.ResidentialToShareLink(parsed); converted != "" {
-			parsed = converted
-		}
-		if res, err := sub.Parse([]byte(parsed)); err != nil || len(res.Nodes) != 1 {
+		if _, err := sub.ParseChainNode(link); err != nil {
 			return fmt.Errorf("链式代理「%s」的节点内容解析失败", name)
 		}
 		if en, has := m["enabled"]; has {

@@ -242,11 +242,11 @@ func chainNodes(profile map[string]any) []any {
 		if name == "" || strings.TrimSpace(link) == "" || up == "" {
 			continue
 		}
-		res, err := sub.Parse([]byte(link))
-		if err != nil || len(res.Nodes) == 0 {
+		n0, err := sub.ParseChainNode(link)
+		if err != nil || n0 == nil {
 			continue
 		}
-		n, err := toMap(res.Nodes[0])
+		n, err := toMap(*n0)
 		if err != nil {
 			continue
 		}
@@ -290,11 +290,11 @@ func PreviewOverride(nodes []sub.Node, nodeDNS map[string]any, name string) (*Ov
 
 // ChainOverride 把一条链式代理(分享链接 + 上游)变成只含它的 Override;链接解析不了返回错误。
 func ChainOverride(tag, link, upstream string) (*Override, error) {
-	res, err := sub.Parse([]byte(link))
-	if err != nil || len(res.Nodes) == 0 {
+	n0, err := sub.ParseChainNode(link)
+	if err != nil || n0 == nil {
 		return nil, errors.New("链式代理的链接解析不了")
 	}
-	n, err := toMap(res.Nodes[0])
+	n, err := toMap(*n0)
 	if err != nil {
 		return nil, err
 	}

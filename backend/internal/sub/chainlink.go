@@ -1,6 +1,7 @@
 package sub
 
 import (
+	"fmt"
 	"net"
 	"net/url"
 	"strconv"
@@ -62,4 +63,36 @@ func splitHostPort(s string) (string, int, bool) {
 		return "", 0, false
 	}
 	return h, n, true
+}
+
+// ParseChainNode 解析链式代理链接：HTTP(S) 代理与住宅代理纯文本是独立入口，
+// 不受订阅分享链接里 http(s) 行 unsupported-type 的 511 规则影响(对应 462 parseChainNode / parseHttpProxyLink)。
+func ParseChainNode(raw string) (*Node, error) {
+	text := strings.TrimSpace(raw)
+	if text == "" {
+		return nil, fmt.Errorf("节点内容不能为空")
+	}
+	if converted := ResidentialToShareLink(text); converted != "" {
+		text = converted
+	}
+	low := strings.ToLower(text)
+	if strings.HasPrefix(low, "http://") || strings.HasPrefix(low, "https://") {
+		if strings.ContainsAny(text, " \t\r\n") {
+			return nil, fmt.Errorf("HTTP 代理链接不能包含空白")
+		}
+		n, err := parseHTTPProxy(text, strings.HasPrefix(low, "https://"))
+		if err != nil || n == nil {
+			return nil, fmt.Errorf("HTTP 代理账号格式不对")
+		}
+		return n, nil
+	}
+	res, err := Parse([]byte(text))
+	if err != nil {
+		return nil, err
+	}
+	if len(res.Nodes) != 1 {
+		return nil, fmt.Errorf("一条链式代理只能填一个节点")
+	}
+	n := res.Nodes[0]
+	return &n, nil
 }

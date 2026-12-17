@@ -113,11 +113,11 @@ func (s *Service) find(ctx context.Context, tag string) (sub.Node, string, error
 			}
 			link, _ := m["link"].(string)
 			up, _ := m["upstream"].(string)
-			res, err := sub.Parse([]byte(link))
-			if err != nil || len(res.Nodes) == 0 {
+			n, err := sub.ParseChainNode(link)
+			if err != nil || n == nil {
 				return sub.Node{}, "", errors.New("这个链式代理的链接解析不了")
 			}
-			return res.Nodes[0], up, nil
+			return *n, up, nil
 		}
 	}
 	return sub.Node{}, "", ErrNotFound

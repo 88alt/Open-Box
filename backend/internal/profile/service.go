@@ -443,14 +443,10 @@ func chainNodeSummary(raw any) any {
 	if link == "" {
 		return nil
 	}
-	if converted := sub.ResidentialToShareLink(link); converted != "" {
-		link = converted
-	}
-	res, err := sub.Parse([]byte(link))
-	if err != nil || len(res.Nodes) != 1 {
+	n, err := sub.ParseChainNode(link)
+	if err != nil || n == nil {
 		return nil
 	}
-	n := res.Nodes[0]
 	return map[string]any{"type": n.Type, "server": n.Server, "port": float64(n.ServerPort)}
 }
 
