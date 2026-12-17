@@ -102,10 +102,15 @@ prefix = prefix_no_slash + "/"
 if base_url.rstrip("/") != prefix_no_slash:
     fail("source_base 必须指向自有备份 release: " + prefix_no_slash)
 for name, x in (("sing-box", sb), ("mihomo", mh)):
-    if not (x.get("url") or "").startswith(prefix):
-        fail(name + " url 必须指向自有备份 release")
-    if x["url"] != prefix + x["asset"]:
-        fail(name + " url 必须精确指向自己的 asset")
+    up = x.get("upstream") or {}
+    for key in ("version", "asset", "url", "upstream_url", "sha256", "top_dir"):
+        if not up.get(key):
+            fail(name + " upstream 缺少 " + key)
+    if not re.fullmatch(r"[0-9a-f]{64}", up["sha256"]):
+        fail(name + " upstream.sha256 无效")
+    if x.get("upstream_ref") != up.get("version"):
+        fail(name + " upstream_ref 与 upstream.version 不一致")
+
 mirror = d.get("mirror") or {}
 if mirror:
     mtag = mirror.get("release_tag") or ""
@@ -117,19 +122,23 @@ if mirror:
     murl = mirror.get("release_url") or ""
     if murl.rstrip("/") != "https://github.com/%s/releases/tag/%s" % (repo, mtag):
         fail("mirror.release_url 必须指向自有固定 release")
-    for name, x in (("sing-box", sb), ("mihomo", mh)):
-        up = x.get("upstream") or {}
-        for key in ("version", "asset", "url", "upstream_url", "sha256", "top_dir"):
-            if not up.get(key):
-                fail(name + " upstream 缺少 " + key)
-        if not re.fullmatch(r"[0-9a-f]{64}", up["sha256"]):
-            fail(name + " upstream.sha256 无效")
-        if not (up["url"] or "").startswith(mbase + "/"):
-            fail(name + " upstream.url 必须指向自有固定 release")
-        if up["url"] != mbase + "/" + up["asset"]:
-            fail(name + " upstream.url 必须精确指向自己的 asset")
-        if x.get("upstream_ref") != up.get("version"):
-            fail(name + " upstream_ref 与 upstream.version 不一致")
+else:
+    mbase = ""
+
+for name, x in (("sing-box", sb), ("mihomo", mh)):
+    up = x.get("upstream") or {}
+    if not (up["url"] or "").startswith(mbase + "/"):
+        fail(name + " upstream.url 必须指向自有固定 release")
+    if up["url"] != mbase + "/" + up["asset"]:
+        fail(name + " upstream.url 必须精确指向自己的 asset")
+
+# 构建基线包（golden/重放整树）允许放在基线备份 Release 或固定 Release；必须是自己的 asset。
+allowed_prefixes = [prefix]
+if mbase:
+    allowed_prefixes.append(mbase + "/")
+for name, x in (("sing-box", sb), ("mihomo", mh)):
+    if not any(x["url"] == p + x["asset"] for p in allowed_prefixes):
+        fail(name + " url 必须精确指向自有备份或固定 release 的 asset")
 sb_ver, sb_patch = sb["version"].split("-", 1)
 mh_ver, mh_patch = mh["version"].split("-", 1)
 fields = {

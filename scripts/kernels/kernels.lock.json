@@ -14,8 +14,8 @@
       "upstream_ref": "v1.14.4",
       "patchset_sha256": "0ee300a6df61dd0c16d61320ebf44a343bb293070dff64183ae4a124ef57cc6c",
       "asset": "sing-box-1.14.4-openbox-68-source.tar.gz",
-      "url": "https://github.com/timeflysoon/Open-Box/releases/download/v0.1.511/sing-box-1.14.4-openbox-68-source.tar.gz",
-      "sha256": "a6fad256be9ad03a9f326ff5efb14956ecf7ff5edfff397857bcdf123d438574",
+      "url": "https://github.com/timeflysoon/Open-Box/releases/download/mihomo_sing-box/sing-box-1.14.4-openbox-68-source.tar.gz",
+      "sha256": "0fd481d1a5c0163e45433894f7433b6c8a4cddb94e706d572ca272365cf09d1b",
       "top_dir": "source-bundle",
       "upstream": {
         "version": "v1.14.4",
@@ -31,8 +31,8 @@
       "upstream_ref": "v1.19.34",
       "patchset_sha256": "4a375b8c0453e34ef90f996d8f074da8c287902c76989554350e30e2a3813fe3",
       "asset": "mihomo-v1.19.34-openbox.29-source.tar.gz",
-      "url": "https://github.com/timeflysoon/Open-Box/releases/download/v0.1.511/mihomo-v1.19.34-openbox.29-source.tar.gz",
-      "sha256": "6c4ae6c22ab0162c06eca475f242e404aca57ae515e62b25f192271872670391",
+      "url": "https://github.com/timeflysoon/Open-Box/releases/download/mihomo_sing-box/mihomo-v1.19.34-openbox.29-source.tar.gz",
+      "sha256": "bd30b944a91af3d6016067f77e0564cbda14bdddf329f57f91b07ca70813a176",
       "top_dir": "mihomo-v1.19.34-openbox.29",
       "upstream": {
         "version": "v1.19.34",

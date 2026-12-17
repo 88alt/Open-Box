@@ -25,7 +25,7 @@
 - 锁文件里 SHA256 以**自有镜像件**为准；上游 `archive/refs/tags` 或 `codeload` 的自动生成包哈希不保证永久稳定，`upstream_url` 只作来源记录，构建不直接读上游。
 - 资产名必须带版本/补丁号，同名文件不覆盖；
 - `.github/workflows/kernel-sources.yml` 只按 `kernels.lock.json` 下载、校验 SHA256 并上传缺的资产（`--clobber=false`），同名已存在时校验后跳过。
-- 当前 511 已打补丁构建包仍暂指向 `v0.1.511` 备份 Release；批次 4 上传重放后的整树源码后再切换 `kernels[].url`。
+- 重放后的整树源码（`sing-box-1.14.4-openbox-68-source.tar.gz` SHA256 `0fd481d1…9d1b`、`mihomo-v1.19.34-openbox.29-source.tar.gz` SHA256 `bd30b944…a176`）已由 `publish-kernel-sources` 工作流上传到固定 Release；`kernels[].url`/SHA 已切到固定 `mihomo_sing-box`。旧的 `v0.1.511` 备份包仍保留作历史对照。
 
 ## 重放校验
 
@@ -45,6 +45,6 @@ PYTHON=python3 sh scripts/kernels/sing-box/verify-replay.sh
 - 批次 1（已完成，2026-12-17）：`sing-box/` 已迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码；`verify-replay.sh` 本地重放与 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；GitHub Actions `Kernel replay` 成功，`Backend` CI 成功。
 - 批次 2（已完成，2026-12-17）：`mihomo/overlay/` 迁入 48 个新增非 `.orig` 文件；`mihomo/patches/series` + `0001-openbox-main.patch` 包含 70 个被修改官方文件（含 `go.mod`/`go.sum`）；丢弃 6 个 `.orig`；`verify-replay.sh` 本地重放对 511 主模块 1098/1098 文件一致（排除 `deps/**`、`.orig`）；GitHub Actions `Kernel replay`（mihomo + sing-box）与 `Backend` CI 均成功。
 - 批次 3（已完成，2026-12-17）：`mihomo/deps/baselines.json` 记录官方 `v1.19.34 go.mod` 的四个依赖版本与 sum；`deps/{sing-tun,mipstack,wireguard-go,amneziawg-go}` 各自 overlay（各 1 个新增测试）+ 独立补丁（分别修改 6/1/1/2 个文件）+ series；`verify-replay.sh` 扩展为下载模块、校验版本/sum、重放整树；本地全树 1482/1482 文件一致（排除 6 个 `.orig`），缺失/多出/变更 0；GitHub Actions `Kernel replay`（mihomo + sing-box）与 `Backend` CI 均成功。
-- 批次 4（进行中，核心已完成）：构建流水线切到官方源 + 补丁集重放（sing-box/mihomo 均本地实编成功）；锁增加 `upstream_ref`/`patchset_sha256` 并加 `patchset-hash.py`；指纹与缓存键计入补丁集哈希；BUILD-INFO 增加 `upstream_ref`/`patchset_sha256`/官方 `upstream_repo`；`check-upstream` 两边都盯；GitHub Actions `Kernel replay`/`Backend` CI 成功。整树源码归档上传固定 Release 并切换 `kernels[].url` 待后续动作。
+- 批次 4（已完成，2026-12-17）：构建流水线切到官方源 + 补丁集重放（sing-box/mihomo 均本地实编成功）；锁增加 `upstream_ref`/`patchset_sha256` 并加 `patchset-hash.py`；指纹与缓存键计入补丁集哈希；BUILD-INFO 增加 `upstream_ref`/`patchset_sha256`/官方 `upstream_repo`；`check-upstream` 两边都盯；`publish-kernel-sources` 成功上传重放整树源码到固定 Release，`kernels[].url`/SHA 已切固定 `mihomo_sing-box`；`Kernel replay`/`Backend` CI 成功。
 - 批次 5：删除业务优选（先做 C 全范围残留扫描，只按 C 前缀/具体文件删除并保留 `ipTypeBusiness`，生成配置中不得出现相关字段；回归通过再合）。
 - 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。

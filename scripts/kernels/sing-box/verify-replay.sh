@@ -39,7 +39,7 @@ fields = {
     "SB_UPSTREAM_ASSET": up.get("asset", ""),
     "SB_UPSTREAM_SHA256": up.get("sha256", ""),
     "SB_UPSTREAM_TOP": up.get("top_dir", ""),
-    "SB_BASE_URL": (doc.get("source_base") or "").rstrip("/"),
+    "SB_BASE_URL": sb.get("url", ""),
     "SB_BASE_ASSET": sb.get("asset", ""),
     "SB_BASE_SHA256": sb.get("sha256", ""),
     "SB_BASE_TOP": sb.get("top_dir", ""),
@@ -95,7 +95,7 @@ verify_sha "$OFFICIAL" "$SB_UPSTREAM_SHA256" "$SB_UPSTREAM_ASSET"
 
 # 2. 511 golden source bundle
 GOLDEN="$WORK/$SB_BASE_ASSET"
-fetch "$SB_BASE_URL/$SB_BASE_ASSET" "$GOLDEN"
+fetch "$SB_BASE_URL" "$GOLDEN"
 verify_sha "$GOLDEN" "$SB_BASE_SHA256" "$SB_BASE_ASSET"
 mkdir -p "$WORK/golden"
 tar -xzf "$GOLDEN" -C "$WORK/golden" || die "解包 511 基线失败"

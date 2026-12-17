@@ -46,7 +46,7 @@ fields = {
     "MH_UPSTREAM_ASSET": up.get("asset", ""),
     "MH_UPSTREAM_SHA256": up.get("sha256", ""),
     "MH_UPSTREAM_TOP": up.get("top_dir", ""),
-    "MH_BASE_URL": (doc.get("source_base") or "").rstrip("/"),
+    "MH_BASE_URL": mh.get("url", ""),
     "MH_BASE_ASSET": mh.get("asset", ""),
     "MH_BASE_SHA256": mh.get("sha256", ""),
     "MH_BASE_TOP": mh.get("top_dir", ""),
@@ -116,7 +116,7 @@ verify_sha "$OFFICIAL" "$MH_UPSTREAM_SHA256" "$MH_UPSTREAM_ASSET"
 
 # 2. golden 511 source bundle (own v0.1.511 backup Release)
 GOLDEN_TAR="$WORK/$MH_BASE_ASSET"
-fetch "$MH_BASE_URL/$MH_BASE_ASSET" "$GOLDEN_TAR"
+fetch "$MH_BASE_URL" "$GOLDEN_TAR"
 verify_sha "$GOLDEN_TAR" "$MH_BASE_SHA256" "$MH_BASE_ASSET"
 
 mkdir -p "$WORK/actual" "$WORK/gold"
