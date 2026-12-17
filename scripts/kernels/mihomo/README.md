@@ -22,7 +22,7 @@ PYTHON=python3 sh scripts/kernels/mihomo/verify-replay.sh
 
 脚本从锁文件下载官方 `mihomo-v1.19.34-upstream.tar.gz` 与锁定的重放整树源码包（自有固定 Release），校验 SHA256，应用主模块 overlay/补丁；按 `deps/baselines.json` 校验官方 `go.mod` 版本并用 Go 模块缓存获取四个基线源码，核对 module/go.mod sum 后分别应用 overlay/补丁；最后用 `scripts/kernels/lib/compare-trees.py` 比对整树（统一排除 `.orig` 等规则）。
 
-批次 5 在本地已通过 mihomo 重放准备与 `GOOS=linux go test -c`（`adapter/outboundgroup`、`component/openbox`）；新版本整树源码待 `publish-kernel-sources` 上传后由 `Kernel replay` CI 对照锁验收。
+批次 5 在本地已通过 mihomo 重放准备与 `GOOS=linux go test -c`（`adapter/outboundgroup`、`component/openbox`）；新版本整树源码已由 `publish-kernel-sources` 上传到固定 Release，本地 `verify-replay.sh` 对照锁定资产为 1479/1479 文件一致。
 
 ## 构建入口
 
