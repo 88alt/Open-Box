@@ -75,7 +75,7 @@ type Record struct {
 	UpdatedAt   int64          `json:"updatedAt"`
 	Usage       *sub.Usage     `json:"usage"`
 	UserAgent   string         `json:"userAgent,omitempty"`
-	Account     map[string]any `json:"account"`
+	Account     map[string]any `json:"account,omitempty"`
 	Skipped     []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
 	// BandwidthCheck 是「定期带宽检查」(前端 bandwidthCheck)。只影响自动测速入队,不进 sing-box 配置。
 	BandwidthCheck bool `json:"bandwidthCheck"`
