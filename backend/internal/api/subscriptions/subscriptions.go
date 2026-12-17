@@ -284,6 +284,22 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.fillKernelStale(r.Context(), recs)
+	// 511 的 GET /subscriptions 始终把三个直连开关序列化成显式布尔值(true=默认开)。
+	// main 的 Record 用指针保存「未设置」，这里在响应副本上补成 true，匹配 511。
+	for i := range recs {
+		if recs[i].DirectWebsite == nil {
+			v := true
+			recs[i].DirectWebsite = &v
+		}
+		if recs[i].DirectSubscription == nil {
+			v := true
+			recs[i].DirectSubscription = &v
+		}
+		if recs[i].DirectNodes == nil {
+			v := true
+			recs[i].DirectNodes = &v
+		}
+	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"subscriptions": recs})
 }
 

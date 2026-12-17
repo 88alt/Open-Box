@@ -574,8 +574,8 @@ func TestDirectSwitchesStoredAndReportConfigChange(t *testing.T) {
 	e.pages["https://a/1"] = links("A")
 	id := e.create(t, "直连", "https://a/1", nil)
 	s := e.list(t)[0]
-	if _, has := s["directSubscription"]; has {
-		t.Fatalf("没设置时不写出(默认就是开): %v", s)
+	if s["directSubscription"] != true || s["directNodes"] != true {
+		t.Fatalf("511 列表应显式返回直连默认 true: %v", s)
 	}
 	n := e.calls.Load()
 	code, m := e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directSubscription": false})
@@ -583,8 +583,8 @@ func TestDirectSwitchesStoredAndReportConfigChange(t *testing.T) {
 		t.Fatalf("改直连开关要标记配置变了、且不重新拉取: %d %v", code, m)
 	}
 	s = e.list(t)[0]
-	if s["directSubscription"] != false || s["directNodes"] != nil {
-		t.Fatalf("只写出明确关掉的: %v", s)
+	if s["directSubscription"] != false || s["directNodes"] != true {
+		t.Fatalf("511 列表应返回 false/true 三个布尔值: %v", s)
 	}
 	// 同一个值再设一次 → 没变
 	if _, m = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directSubscription": false}); m["changed"] != false {
@@ -592,8 +592,8 @@ func TestDirectSwitchesStoredAndReportConfigChange(t *testing.T) {
 	}
 	// 设回 true → 回到默认(不再写出)
 	e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directSubscription": true})
-	if _, has := e.list(t)[0]["directSubscription"]; has {
-		t.Fatal("设回开就清掉字段")
+	if v := e.list(t)[0]["directSubscription"]; v != true {
+		t.Fatal("设回开后列表应返回 directSubscription:true")
 	}
 	if code, _ = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directNodes": "no"}); code != 400 {
 		t.Fatal("必须是布尔值")
@@ -813,22 +813,22 @@ func TestDirectWebsiteSwitchStored(t *testing.T) {
 	e := newEnv(t)
 	e.pages["https://a/1"] = links("A")
 	id := e.create(t, "官网直连", "https://a/1", nil)
-	if _, has := e.list(t)[0]["directWebsite"]; has {
-		t.Fatal("没设置时不写出(默认就是开)")
+	if v := e.list(t)[0]["directWebsite"]; v != true {
+		t.Fatal("511 列表应返回 directWebsite:true(默认就是开)")
 	}
 	code, m := e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": false})
 	if code != 200 || m["changed"] != true {
 		t.Fatalf("改官网直连要标记配置变了: %d %v", code, m)
 	}
-	if s := e.list(t)[0]; s["directWebsite"] != false || s["directSubscription"] != nil || s["directNodes"] != nil {
-		t.Fatalf("只写出明确关掉的那一个: %v", s)
+	if s := e.list(t)[0]; s["directWebsite"] != false || s["directSubscription"] != true || s["directNodes"] != true {
+		t.Fatalf("511 列表应显式返回三个直连布尔值: %v", s)
 	}
 	if _, m = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": false}); m["changed"] != false {
 		t.Fatalf("没变就不该标记: %v", m)
 	}
 	e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": true})
-	if _, has := e.list(t)[0]["directWebsite"]; has {
-		t.Fatal("设回开就清掉字段")
+	if v := e.list(t)[0]["directWebsite"]; v != true {
+		t.Fatal("设回开后列表应返回 directWebsite:true")
 	}
 	if code, _ = e.do("PATCH", "/api/openbox/subscriptions/"+id, map[string]any{"directWebsite": "no"}); code != 400 {
 		t.Fatal("必须是布尔值")
