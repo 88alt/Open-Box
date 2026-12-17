@@ -315,15 +315,59 @@ func formatUserinfo(u *sub.Usage) string {
 }
 
 func buildSingBox(nodes []sub.Node) ([]byte, error) {
-	outs := make([]map[string]any, 0, len(nodes))
+	outs := make([]any, 0, len(nodes))
+	eps := make([]any, 0)
 	for _, n := range nodes {
+		if n.Type == "wireguard" {
+			eps = append(eps, buildWireguardEndpoint(n))
+			continue
+		}
 		o := map[string]any{"tag": n.Tag, "type": n.Type, "server": n.Server, "server_port": n.ServerPort}
 		for k, v := range publicEmitFields(n) {
 			o[k] = v
 		}
 		outs = append(outs, o)
 	}
-	return json.MarshalIndent(map[string]any{"outbounds": outs}, "", "  ")
+	doc := map[string]any{"outbounds": outs}
+	if len(eps) > 0 {
+		doc["endpoints"] = eps
+	}
+	return json.MarshalIndent(doc, "", "  ")
+}
+
+func buildWireguardEndpoint(n sub.Node) map[string]any {
+	f := publicEmitFields(n)
+	peer := map[string]any{
+		"address":     n.Server,
+		"port":        n.ServerPort,
+		"public_key":  f["peer_public_key"],
+		"allowed_ips": []any{"0.0.0.0/0", "::/0"},
+	}
+	if v, ok := f["pre_shared_key"]; ok && v != nil && fmt.Sprint(v) != "" {
+		peer["pre_shared_key"] = v
+	}
+	addrs := []any{}
+	if list, ok := f["local_address"].([]any); ok {
+		for _, a := range list {
+			addrs = append(addrs, wireguardPrefix(fmt.Sprint(a)))
+		}
+	}
+	out := map[string]any{"type": "wireguard", "system": false, "address": addrs, "peers": []any{peer}, "tag": n.Tag}
+	if v, ok := f["private_key"]; ok {
+		out["private_key"] = v
+	}
+	return out
+}
+
+func wireguardPrefix(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || strings.Contains(s, "/") {
+		return s
+	}
+	if strings.Contains(s, ":") {
+		return s + "/128"
+	}
+	return s + "/32"
 }
 
 // publicEmitFields 按 462 emit-outbound/buildTls 的口径处理公开下发字段，不修改存储节点。
@@ -375,7 +419,117 @@ func publicEmitFields(n sub.Node) map[string]any {
 		}
 		f["tls"] = t
 	}
+	if n.Type == "vmess" {
+		if sc, ok := f["security"].(string); !ok || sc == "" {
+			f["security"] = "auto"
+		}
+	}
+	if tr, ok := f["transport"].(map[string]any); ok {
+		f["transport"] = publicEmitTransport(tr)
+	}
 	return f
+}
+
+func publicStrings(v any) []any {
+	out := []any{}
+	switch x := v.(type) {
+	case []any:
+		for _, e := range x {
+			if s := strings.TrimSpace(fmt.Sprint(e)); s != "" {
+				out = append(out, s)
+			}
+		}
+	case []string:
+		for _, e := range x {
+			if s := strings.TrimSpace(e); s != "" {
+				out = append(out, s)
+			}
+		}
+	case string:
+		for _, e := range strings.Split(x, ",") {
+			if s := strings.TrimSpace(e); s != "" {
+				out = append(out, s)
+			}
+		}
+	}
+	return out
+}
+
+func publicEmitTransport(tr map[string]any) map[string]any {
+	typ, _ := tr["type"].(string)
+	out := map[string]any{}
+	switch typ {
+	case "http":
+		out["type"] = "http"
+		host := publicStrings(tr["host"])
+		if len(host) == 0 {
+			if h, ok := tr["headers"].(map[string]any); ok {
+				host = publicStrings(h["Host"])
+				if len(host) == 0 {
+					host = publicStrings(h["host"])
+				}
+			}
+		}
+		if len(host) > 0 {
+			out["host"] = host
+		}
+		if p, ok := tr["path"]; ok {
+			out["path"] = p
+		}
+		if m, ok := tr["method"]; ok {
+			out["method"] = m
+		}
+		if h, ok := tr["headers"].(map[string]any); ok {
+			rest := map[string]any{}
+			for k, v := range h {
+				if !strings.EqualFold(k, "host") {
+					rest[k] = v
+				}
+			}
+			if len(rest) > 0 {
+				out["headers"] = rest
+			}
+		}
+	case "httpupgrade":
+		out["type"] = "httpupgrade"
+		host := publicStrings(tr["host"])
+		if len(host) == 0 {
+			if h, ok := tr["headers"].(map[string]any); ok {
+				host = publicStrings(h["Host"])
+			}
+		}
+		if len(host) > 0 {
+			out["host"] = host[0]
+		}
+		if p, ok := tr["path"]; ok {
+			out["path"] = p
+		}
+		if h, ok := tr["headers"].(map[string]any); ok {
+			rest := map[string]any{}
+			for k, v := range h {
+				if !strings.EqualFold(k, "host") {
+					rest[k] = v
+				}
+			}
+			if len(rest) > 0 {
+				out["headers"] = rest
+			}
+		}
+	case "grpc":
+		out["type"] = "grpc"
+		name, _ := tr["service_name"].(string)
+		if name == "" {
+			name, _ = tr["path"].(string)
+		}
+		if name != "" {
+			out["service_name"] = strings.TrimLeft(name, "/")
+		}
+	default:
+		for k, v := range tr {
+			out[k] = v
+		}
+	}
+	return out
 }
 
 func normalizePublicUtls(v any) any {
@@ -486,19 +640,36 @@ func clashProxy(n sub.Node) map[string]any {
 			plugin = "obfs"
 		}
 		p["plugin"] = plugin
-		opts := map[string]any{}
-		if raw, ok := fields["plugin_opts"].(string); ok && raw != "" {
-			for _, item := range strings.Split(raw, ";") {
-				if i := strings.IndexByte(item, '='); i > 0 {
-					k := strings.TrimSpace(item[:i])
-					v := strings.TrimSpace(item[i+1:])
-					if k != "" {
-						opts[k] = v
-					}
+		raw, _ := fields["plugin_opts"].(string)
+		opts, flags := parsePluginOpts(raw)
+		if plugin == "obfs" {
+			m := map[string]any{}
+			if v := firstOpt(opts, "obfs", "mode"); v != "" {
+				m["mode"] = v
+			}
+			if v := firstOpt(opts, "obfs-host", "host"); v != "" {
+				m["host"] = v
+			}
+			if len(m) > 0 {
+				p["plugin-opts"] = m
+			}
+		} else if plugin == "v2ray-plugin" {
+			m := map[string]any{}
+			for _, k := range []string{"mode", "host", "path"} {
+				if v := opts[k]; v != "" {
+					m[k] = v
 				}
 			}
-		}
-		if len(opts) > 0 {
+			if flags["tls"] {
+				m["tls"] = true
+			}
+			if opts["mux"] == "0" || opts["mux"] == "false" {
+				m["mux"] = false
+			}
+			if len(m) > 0 {
+				p["plugin-opts"] = m
+			}
+		} else if len(opts) > 0 {
 			p["plugin-opts"] = opts
 		}
 	}
@@ -561,10 +732,19 @@ func clashProxy(n sub.Node) map[string]any {
 				if path, ok := tr["path"].(string); ok && path != "" {
 					ho["path"] = []string{path}
 				}
-				if headers, ok := tr["headers"].(map[string]any); ok {
-					if host, ok := headers["Host"].(string); ok && host != "" {
-						ho["headers"] = map[string]any{"Host": []string{host}}
+				host := ""
+				if hs := publicStrings(tr["host"]); len(hs) > 0 {
+					host = fmt.Sprint(hs[0])
+				}
+				if host == "" {
+					if headers, ok := tr["headers"].(map[string]any); ok {
+						if h, ok := headers["Host"].(string); ok {
+							host = h
+						}
 					}
+				}
+				if host != "" {
+					ho["headers"] = map[string]any{"Host": []string{host}}
 				}
 				if len(ho) > 0 {
 					p["http-opts"] = ho
@@ -591,6 +771,35 @@ func clashProxy(n sub.Node) map[string]any {
 		}
 	}
 	return p
+}
+
+func parsePluginOpts(raw string) (map[string]string, map[string]bool) {
+	opts, flags := map[string]string{}, map[string]bool{}
+	for _, item := range strings.Split(raw, ";") {
+		item = strings.TrimSpace(item)
+		if item == "" {
+			continue
+		}
+		if i := strings.IndexByte(item, '='); i > 0 {
+			k := strings.TrimSpace(item[:i])
+			v := strings.TrimSpace(item[i+1:])
+			if k != "" {
+				opts[k] = v
+			}
+		} else {
+			flags[item] = true
+		}
+	}
+	return opts, flags
+}
+
+func firstOpt(m map[string]string, keys ...string) string {
+	for _, k := range keys {
+		if v := m[k]; v != "" {
+			return v
+		}
+	}
+	return ""
 }
 
 func clashHopPorts(v any) string {
@@ -642,6 +851,8 @@ func clashType(t string) string {
 	switch t {
 	case "shadowsocks":
 		return "ss"
+	case "socks":
+		return "socks5"
 	default:
 		return t
 	}

@@ -140,7 +140,7 @@ func TestCreateListShape(t *testing.T) {
 			t.Errorf("缺少 %s: %v", k, s)
 		}
 	}
-	if s["enabled"] != true || s["url"] != "https://a.example/sub" || s["format"] != "links" || s["userAgent"] != "clash.meta" {
+	if s["enabled"] != true || s["url"] != "https://a.example/sub" || s["format"] != "sharelink" || s["userAgent"] != "clash.meta" {
 		t.Fatalf("%v", s)
 	}
 	if s["createdAt"].(float64) < 1e12 {
@@ -232,7 +232,7 @@ func TestPasteContentMode(t *testing.T) {
 		t.Fatal("粘贴内容不该联网")
 	}
 	s := e.list(t)[0]
-	if s["content"] != enc || s["format"] != "base64" || s["nodeCount"] != float64(2) {
+	if s["content"] != enc || s["format"] != "sharelink" || s["nodeCount"] != float64(2) {
 		t.Fatalf("%v", s)
 	}
 	// 刷新 = 重新解析保存的内容,不联网

@@ -13,10 +13,10 @@ import "errors"
 
 // 订阅格式名,原样显示在前端预览里。
 const (
-	FormatLinks   = "links"    // 一行一个分享链接
-	FormatBase64  = "base64"   // 整份内容是 base64 编码的分享链接
-	FormatSingBox = "sing-box" // sing-box 配置的 outbounds
-	FormatClash   = "clash"    // Clash / Mihomo 的 proxies
+	FormatLinks   = "sharelink" // 一行一个分享链接
+	FormatBase64  = "sharelink" // 整份内容是 base64 编码的分享链接
+	FormatSingBox = "sing-box"  // sing-box 配置的 outbounds
+	FormatClash   = "clash"     // Clash / Mihomo 的 proxies
 )
 
 // 解析失败的原因,与前端 OpenboxSkippedNode.reason 一致。

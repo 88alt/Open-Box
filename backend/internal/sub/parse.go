@@ -85,7 +85,7 @@ func parseLinks(text, format string) *Result {
 	res := &Result{Format: format, Nodes: []Node{}, Skipped: []Skipped{}}
 	for _, line := range strings.Split(strings.ReplaceAll(text, "\r", "\n"), "\n") {
 		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
+		if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "//") {
 			continue
 		}
 		if !strings.Contains(line, "://") {

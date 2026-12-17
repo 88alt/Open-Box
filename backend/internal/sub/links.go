@@ -32,9 +32,9 @@ func parseLink(line string) (*Node, *Skipped) {
 	case "anytls":
 		n, err = parseAnyTLS(line)
 	case "socks", "socks5", "socks5h":
-		n, err = parseSocks(line)
-	case "http", "https":
-		n, err = parseHTTPProxy(line, scheme == "https")
+		n, err = parseSocks(line, "5")
+	case "socks4", "socks4a":
+		n, err = parseSocks(line, scheme[len("socks"):])
 	default:
 		return nil, &Skipped{Name: nameOf(line), Type: scheme, Reason: ReasonUnsupportedType}
 	}
@@ -489,7 +489,7 @@ func parseTUIC(raw string) (*Node, error) {
 	return newNode("tuic", p.fragment, server, port, f), nil
 }
 
-func parseSocks(raw string) (*Node, error) {
+func parseSocks(raw string, version string) (*Node, error) {
 	p, err := splitURI(raw)
 	if err != nil {
 		return nil, err
@@ -512,6 +512,9 @@ func parseSocks(raw string) (*Node, error) {
 	}
 	if pass != "" {
 		f["password"] = pass
+	}
+	if version != "" && version != "5" {
+		f["version"] = version
 	}
 	return newNode("socks", p.fragment, server, port, f), nil
 }
@@ -598,9 +601,10 @@ func parseSS(raw string) (*Node, error) {
 		if j := strings.Index(pl, ";"); j >= 0 {
 			name, opts = pl[:j], pl[j+1:]
 		}
-		switch name {
-		case "obfs-local", "simple-obfs", "v2ray-plugin":
-			if name == "simple-obfs" {
+		switch strings.ToLower(name) {
+		case "obfs", "obfs-local", "simple-obfs", "v2ray-plugin":
+			name = strings.ToLower(name)
+			if name == "simple-obfs" || name == "obfs" {
 				name = "obfs-local"
 			}
 			f["plugin"] = name
@@ -654,9 +658,11 @@ func parseVMess(raw string) (*Node, error) {
 		alter, _ = strconv.Atoi(a)
 	}
 	f := map[string]any{"uuid": id, "alter_id": alter}
-	if sc := str("scy"); sc != "" {
-		f["security"] = sc
+	sc := str("scy")
+	if sc == "" {
+		sc = "auto"
 	}
+	f["security"] = sc
 	tr, err := transportFrom(str("net"), str("host"), str("path"), "")
 	if err != nil {
 		return nil, err
@@ -664,10 +670,10 @@ func parseVMess(raw string) (*Node, error) {
 	if tr != nil {
 		f["transport"] = tr
 	}
-	if t := strings.ToLower(str("tls")); t == "tls" || t == "1" || t == "true" {
+	if t := strings.ToLower(str("tls")); t == "tls" || t == "reality" {
 		tls := map[string]any{"enabled": true}
 		sni := str("sni")
-		if sni == "" && str("net") != "grpc" {
+		if sni == "" && strings.ToLower(str("net")) != "tcp" {
 			sni = str("host")
 		}
 		if sni != "" {
@@ -677,7 +683,10 @@ func parseVMess(raw string) (*Node, error) {
 			tls["alpn"] = splitList(a)
 		}
 		if fp := str("fp"); fp != "" && fp != "none" {
-			tls["utls"] = map[string]any{"enabled": true, "fingerprint": fp}
+			tls["utls"] = map[string]any{"enabled": true, "fingerprint": normalizeUtlsFingerprint(fp)}
+		}
+		if t := strings.ToLower(str("allowInsecure")); t == "1" || t == "true" {
+			tls["insecure"] = true
 		}
 		f["tls"] = tls
 	}

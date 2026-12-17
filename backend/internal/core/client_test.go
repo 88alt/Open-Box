@@ -229,8 +229,8 @@ func TestHello(t *testing.T) {
 }
 
 func TestMethodsList(t *testing.T) {
-	if len(Methods) != 15 {
-		t.Fatalf("核心有 15 个方法, 清单里是 %d 个", len(Methods))
+	if len(Methods) != 16 {
+		t.Fatalf("核心有 16 个方法, 清单里是 %d 个", len(Methods))
 	}
 	seen := map[string]bool{}
 	for _, m := range Methods {

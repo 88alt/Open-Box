@@ -367,24 +367,21 @@ func clashTransport(m map[string]any) (map[string]any, error) {
 			t["service_name"] = s
 		}
 		return t, nil
-	case "h2":
+	case "h2", "http":
 		o := cmap(m, "h2-opts")
+		if o == nil {
+			o = cmap(m, "http-opts")
+		}
 		t := map[string]any{"type": "http"}
+		// 462 buildClashTransport: h2/http 的 host 只取第一个，并写成 headers.Host 供 TLS 兜底。
+		host := ""
 		if h := clist(o, "host"); len(h) > 0 {
-			t["host"] = toAny(h)
+			host = h[0]
+		} else if h := clist(cmap(o, "headers"), "Host"); len(h) > 0 {
+			host = h[0]
 		}
-		if p := cstr(o, "path"); p != "" {
-			t["path"] = p
-		}
-		return t, nil
-	case "http":
-		o := cmap(m, "http-opts")
-		t := map[string]any{"type": "http"}
-		headers := clashHeaders(cmap(o, "headers"))
-		if h := clist(cmap(o, "headers"), "Host"); len(h) > 0 {
-			t["host"] = toAny(h)
-		} else if h := headerFold(headers, "Host"); h != "" {
-			t["host"] = []any{h}
+		if host != "" {
+			t["headers"] = map[string]any{"Host": host}
 		}
 		if p := clist(o, "path"); len(p) > 0 {
 			t["path"] = p[0]
@@ -455,8 +452,9 @@ func clashVMess(m map[string]any) (map[string]any, error) {
 	}
 	alter, _ := strconv.Atoi(cstr(m, "alterId", "alter-id", "alter_id"))
 	f := map[string]any{"uuid": id, "alter_id": alter}
-	if sc := cstr(m, "cipher"); sc != "" {
-		f["security"] = sc
+	f["security"] = cstr(m, "cipher")
+	if f["security"] == "" {
+		f["security"] = "auto"
 	}
 	if err := clashStream(m, f, false); err != nil {
 		return nil, err

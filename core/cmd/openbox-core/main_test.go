@@ -11,7 +11,7 @@ var nodeMethods = []string{
 	"normalizePolicy", "normalizeRouting", "routingFingerprint", "migrateStoredRouting",
 	"classes", "forwardPlan", "entryPlan", "bypassPlan",
 	"normalizeGroups", "builtinTags", "emitGroups",
-	"configDetailed",
+	"configDetailed", "emitOutbounds",
 	"mihomoProxies", "mihomoGroups", "mihomoTargetRules", "mihomoCompatibility", "mihomoDnsUpstreams",
 	"checkActivationCode", "activationState", "authorizationState",
 }

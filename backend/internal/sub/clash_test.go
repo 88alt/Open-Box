@@ -175,11 +175,11 @@ func TestClashOtherTransports(t *testing.T) {
 		t.Fatal(err)
 	}
 	h2 := sub(clashByName(t, res, "h2").Fields, "transport")
-	if h2["type"] != "http" || !reflect.DeepEqual(h2["host"], []any{"a.com", "b.com"}) || h2["path"] != "/h" {
+	if h2["type"] != "http" || sub(h2, "headers")["Host"] != "a.com" || h2["path"] != "/h" {
 		t.Fatalf("%+v", h2)
 	}
 	ht := sub(clashByName(t, res, "http").Fields, "transport")
-	if ht["type"] != "http" || !reflect.DeepEqual(ht["host"], []any{"c.com"}) || ht["path"] != "/p" || ht["method"] != "GET" {
+	if ht["type"] != "http" || sub(ht, "headers")["Host"] != "c.com" || ht["path"] != "/p" || ht["method"] != "GET" {
 		t.Fatalf("%+v", ht)
 	}
 	hu := sub(clashByName(t, res, "hu").Fields, "transport")

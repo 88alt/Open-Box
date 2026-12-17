@@ -40,7 +40,7 @@ var Methods = []string{
 	"normalizePolicy", "normalizeRouting", "routingFingerprint", "migrateStoredRouting",
 	"classes", "forwardPlan", "bypassPlan", "entryPlan",
 	"normalizeGroups", "builtinTags", "emitGroups",
-	"configDetailed",
+	"configDetailed", "emitOutbounds",
 	"checkActivationCode", "activationState", "authorizationState",
 }
 

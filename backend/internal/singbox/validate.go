@@ -258,3 +258,143 @@ func findByKey(list []any, key, value string) map[string]any {
 	}
 	return nil
 }
+
+// KernelRejection 是内核不认的节点及原因（对应上游 kernelRejectedNodes 的 rejected 元素）。
+type KernelRejection struct {
+	Tag   string
+	Error string
+}
+
+var (
+	vetInitRe  = regexp.MustCompile(`(?is)^.*?\b(?:initialize|parse)\s+(?:outbound|endpoint)s?\s*\[\s*\d+\s*\]\s*:\s*`)
+	vetFatalRe = regexp.MustCompile(`(?is)^.*?FATAL\[\d+\]\s*`)
+)
+
+// KernelRejectedNodes 对应上游 system/validate.mjs 的 kernelRejectedNodes：
+// 把节点出站/endpoint 一起放进探针配置跑 sing-box check，内核报哪个就移除哪个再查，
+// 直到通过；报错定位不到节点时停下，不误删。只用于节点 vetting，不碰正式配置。
+func KernelRejectedNodes(ctx context.Context, bin, dir string, config map[string]any) (rejected []KernelRejection, unlocated string) {
+	return kernelRejectedNodes(ctx, func(ctx context.Context, cfg []byte) error {
+		return Check(ctx, bin, dir, cfg)
+	}, config)
+}
+
+func kernelRejectedNodes(ctx context.Context, check func(context.Context, []byte) error, config map[string]any) (rejected []KernelRejection, unlocated string) {
+	outbounds := []any{}
+	if list, ok := config["outbounds"].([]any); ok {
+		for _, e := range list {
+			m, _ := e.(map[string]any)
+			if m == nil {
+				continue
+			}
+			if typ, _ := m["type"].(string); nonNodeTypes[typ] {
+				continue
+			}
+			outbounds = append(outbounds, detachNode(m))
+		}
+	}
+	endpoints := []any{}
+	if list, ok := config["endpoints"].([]any); ok {
+		for _, e := range list {
+			if m, ok := e.(map[string]any); ok && m != nil {
+				endpoints = append(endpoints, detachNode(m))
+			}
+		}
+	}
+	if len(outbounds) == 0 && len(endpoints) == 0 {
+		return nil, ""
+	}
+	direct := map[string]any{"type": "direct", "tag": "__openbox_vet_direct"}
+	for round := 0; round < 200; round++ {
+		probe := map[string]any{
+			"log":       map[string]any{"level": "error"},
+			"outbounds": append([]any{direct}, outbounds...),
+		}
+		if len(endpoints) > 0 {
+			probe["endpoints"] = append([]any{}, endpoints...)
+		}
+		data, err := json.Marshal(probe)
+		if err != nil {
+			unlocated = err.Error()
+			break
+		}
+		err = check(ctx, data)
+		if err == nil {
+			break
+		}
+		var ce *CheckError
+		if !errors.As(err, &ce) {
+			unlocated = cleanMessage(err.Error())
+			break
+		}
+		msg := FirstLine(ce.Output)
+		if msg == "" {
+			unlocated = cleanMessage(ce.Output)
+			break
+		}
+		var kind, idxText, namedTag string
+		if m := indexedRe.FindStringSubmatch(msg); m != nil {
+			kind = strings.ToLower(m[1])
+			idxText = firstNonEmpty(m[2], m[3])
+		} else if m := taggedRe.FindStringSubmatch(msg); m != nil {
+			kind = strings.ToLower(m[1])
+			namedTag = m[2]
+		}
+		var list *[]any
+		switch kind {
+		case "outbound":
+			list = &outbounds
+		case "endpoint":
+			list = &endpoints
+		}
+		atIdx := -1
+		if list != nil {
+			if idxText != "" {
+				if n, err := strconv.Atoi(idxText); err == nil {
+					if kind == "outbound" {
+						n-- // probe 里第 0 个是检查用的 direct
+					}
+					atIdx = n
+				}
+			} else if namedTag != "" {
+				for i, e := range *list {
+					if m, _ := e.(map[string]any); m != nil {
+						if t, _ := m["tag"].(string); t == namedTag {
+							atIdx = i
+							break
+						}
+					}
+				}
+			}
+		}
+		if list == nil || atIdx < 0 || atIdx >= len(*list) {
+			unlocated = cleanMessage(msg)
+			break
+		}
+		removed, _ := (*list)[atIdx].(map[string]any)
+		tag, _ := removed["tag"].(string)
+		rejected = append(rejected, KernelRejection{Tag: tag, Error: kernelErrorText(msg)})
+		*list = append((*list)[:atIdx], (*list)[atIdx+1:]...)
+		if len(outbounds) == 0 && len(endpoints) == 0 {
+			break
+		}
+	}
+	return rejected, unlocated
+}
+
+func detachNode(m map[string]any) map[string]any {
+	out := make(map[string]any, len(m))
+	for k, v := range m {
+		out[k] = v
+	}
+	delete(out, "detour")
+	delete(out, "domain_resolver")
+	return out
+}
+
+func kernelErrorText(line string) string {
+	s := cleanMessage(line)
+	s = vetInitRe.ReplaceAllString(s, "")
+	s = vetFatalRe.ReplaceAllString(s, "")
+	return strings.TrimSpace(s)
+}

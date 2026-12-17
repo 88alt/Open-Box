@@ -147,9 +147,13 @@ func TestSocksHTTP(t *testing.T) {
 	if n.Type != "socks" || n.Fields["username"] != "user" || n.Fields["password"] != "pw" {
 		t.Fatalf("%+v", n)
 	}
-	n = mustOne(t, "https://u:p@proxy.example.com:8443#P")
-	if n.Type != "http" || sub(n.Fields, "tls")["enabled"] != true || n.Fields["username"] != "u" {
+	n = mustOne(t, "socks4://u:p@1.1.1.2:1080#S4")
+	if n.Type != "socks" || n.Fields["version"] != "4" || n.Fields["username"] != "u" {
 		t.Fatalf("%+v", n)
+	}
+	res, err := Parse([]byte("https://u:p@proxy.example.com:8443#P"))
+	if err != nil || len(res.Nodes) != 0 || len(res.Skipped) != 1 || res.Skipped[0].Reason != ReasonUnsupportedType {
+		t.Fatalf("%+v err=%v", res, err)
 	}
 }
 

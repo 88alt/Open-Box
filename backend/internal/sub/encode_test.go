@@ -24,8 +24,6 @@ func TestEncodeLinkRoundTrip(t *testing.T) {
 		{"tuic", "tuic://11111111-2222-3333-4444-555555555555:pw@tu.example.com:443?congestion_control=bbr&sni=tu.example.com&alpn=h3#tu"},
 		{"socks", "socks5://user:pass@10.0.0.1:1080#sk"},
 		{"socks-noauth", "socks5://10.0.0.1:1080#sk2"},
-		{"http", "http://user:pass@10.0.0.2:8080#hp"},
-		{"https", "https://user:pass@hs.example.com:443?sni=hs.example.com#hs"},
 		{"ipv6", "trojan://pw@[2001:db8::1]:443?sni=a.example.com#v6"},
 	}
 	for _, c := range cases {

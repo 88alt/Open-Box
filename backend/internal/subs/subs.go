@@ -160,6 +160,72 @@ type Service struct {
 
 	wmu  sync.Mutex    // 护 wake
 	wake chan struct{} // 下一次写盘时关闭(见 revision.go)
+	vet  Vetter        // 内核节点校验;nil 表示不校验(测试/核心不可用)
+}
+
+// NodeRejection 是内核校验不认的节点及原因。
+type NodeRejection struct {
+	Tag   string
+	Error string
+}
+
+// Vetter 用 sing-box check 过滤内核不认的节点;unlocated 非空表示报错定位不到具体节点。
+type Vetter func(ctx context.Context, nodes []sub.Node) (rejected []NodeRejection, unlocated string, err error)
+
+// SetVetter 接上内核节点校验(启动装配时调用)。
+func (s *Service) SetVetter(v Vetter) { s.mu.Lock(); s.vet = v; s.mu.Unlock() }
+
+// vetApplied 过滤内核不认的节点并补进 skipped。对应上游 vetResolved:校验失败(核心不可用等)
+// 只记日志、不误删节点;返回 dropped 供 preview/save/refresh 写回 skipped。
+func (s *Service) vetApplied(ctx context.Context, ap *Applied) []sub.Skipped {
+	if s.vet == nil || len(ap.Nodes) == 0 {
+		return nil
+	}
+	rejected, unlocated, err := s.vet(ctx, ap.Nodes)
+	if err != nil {
+		s.log.Warn("内核检查节点没做成，先照常处理", "error", err)
+		return nil
+	}
+	if unlocated != "" {
+		s.log.Warn("内核检查节点时报错，认不出是哪个节点", "error", unlocated)
+	}
+	if len(rejected) == 0 {
+		return nil
+	}
+	bad := map[string]string{}
+	for _, r := range rejected {
+		if r.Tag != "" {
+			bad[r.Tag] = r.Error
+		}
+	}
+	if len(bad) == 0 {
+		return nil
+	}
+	kept := make([]sub.Node, 0, len(ap.Nodes))
+	dropped := make([]sub.Skipped, 0, len(bad))
+	for _, n := range ap.Nodes {
+		if msg, isBad := bad[n.Tag]; isBad {
+			name := n.OriginalTag
+			if name == "" {
+				name = n.Tag
+			}
+			if msg == "" {
+				msg = "内核校验未通过"
+			}
+			dropped = append(dropped, sub.Skipped{Name: name, Type: n.Type, Reason: sub.ReasonInvalid, Detail: msg})
+			continue
+		}
+		kept = append(kept, n)
+	}
+	ap.Nodes = kept
+	prev := make([]PreviewEntry, 0, len(ap.Preview))
+	for _, p := range ap.Preview {
+		if _, isBad := bad[p.NewTag]; !isBad {
+			prev = append(prev, p)
+		}
+	}
+	ap.Preview = prev
+	return dropped
 }
 
 // New 创建服务。fetch 为 nil 时用 sub.Fetch + 默认 HTTP 客户端。
@@ -682,8 +748,15 @@ func (s *Service) previewResolved(ctx context.Context, r *resolved, name string,
 	}
 	ap := apply(res.Nodes, parseRenameOpts(rename), name, nil)
 	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
+	dropped := s.vetApplied(ctx, &ap)
+	skipped := append(nonNilSkipped(res.Skipped), dropped...)
+	if len(ap.Nodes) == 0 && len(dropped) > 0 {
+		rc := *res
+		rc.Skipped = skipped
+		return nil, bad("%s", describeEmpty(&rc))
+	}
 	return &Preview{
-		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: nonNilSkipped(res.Skipped),
+		Format: res.Format, Nodes: summaries(ap.Nodes), Skipped: skipped,
 		Excluded: names(ap.Excluded), Disabled: names(ap.Disabled), Preview: ap.Preview,
 		Groups: groupNodesByRegion(ap.Nodes, ""), Usage: usage, Account: r.account,
 		DetectedNodeDNS: DetectNodeDNS(res.DNSHints),
@@ -1026,18 +1099,25 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 		return nil, err
 	}
 	ap := apply(res.Nodes, parseRenameOpts(in.Rename), name, takenTags(recs, nodes, ""))
+	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
+	dropped := s.vetApplied(ctx, &ap)
+	skipped := append(nonNilSkipped(res.Skipped), dropped...)
 	if len(ap.Nodes) == 0 {
+		if len(dropped) > 0 {
+			rc := *res
+			rc.Skipped = skipped
+			return nil, bad("%s", describeEmpty(&rc))
+		}
 		return nil, bad("过滤和禁用之后没有剩下可导入的节点")
 	}
 	if err := s.nameConflict(ap.Nodes, name, "save"); err != nil {
 		return nil, err
 	}
-	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	ts := s.now().UnixMilli()
 	rec := Record{
 		ID: newID(), Name: name, Enabled: true, Format: res.Format, NodeCount: len(ap.Nodes),
 		Rename: in.Rename, NodeDNS: in.NodeDNS, AutoUpdate: in.AutoUpdate,
-		CreatedAt: ts, UpdatedAt: ts, Usage: usage, UserAgent: r.ua, Skipped: res.Skipped,
+		CreatedAt: ts, UpdatedAt: ts, Usage: usage, UserAgent: r.ua, Skipped: skipped,
 	}
 	rec.NodeDNSAuto = nodeDNSIsAuto(in)
 	if in.Enabled != nil {
@@ -1055,7 +1135,7 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 		return nil, err
 	}
 	report(ctx, Progress{Stage: "applying"})
-	return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: rec.NodeCount, Skipped: nonNilSkipped(res.Skipped), Changed: rec.Enabled}, nil
+	return &SaveResult{ID: rec.ID, Name: rec.Name, NodeCount: rec.NodeCount, Skipped: nonNilSkipped(skipped), Changed: rec.Enabled}, nil
 }
 
 func (rec *Record) setSource(r *resolved) {
@@ -1313,13 +1393,20 @@ func (s *Service) rebuild(ctx context.Context, rec *Record, recs []Record, nodes
 		return nil, err
 	}
 	ap := apply(res.Nodes, parseRenameOpts(rec.Rename), rec.Name, takenTags(recs, nodes, rec.ID))
+	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
+	dropped := s.vetApplied(ctx, &ap)
+	skipped := append(nonNilSkipped(res.Skipped), dropped...)
 	if len(ap.Nodes) == 0 {
+		if len(dropped) > 0 {
+			rc := *res
+			rc.Skipped = skipped
+			return nil, bad("%s", describeEmpty(&rc))
+		}
 		return nil, bad("过滤和禁用之后没有剩下可导入的节点")
 	}
-	report(ctx, Progress{Stage: "vetting", Nodes: len(ap.Nodes)})
 	rec.Format = res.Format
 	rec.NodeCount = len(ap.Nodes)
-	rec.Skipped = res.Skipped
+	rec.Skipped = skipped
 	if usage != nil {
 		rec.Usage = usage
 	}

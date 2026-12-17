@@ -124,6 +124,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
 	"github.com/timeflysoon/Open-Box/backend/internal/sitelatency"
 	"github.com/timeflysoon/Open-Box/backend/internal/store"
+	subpkg "github.com/timeflysoon/Open-Box/backend/internal/sub"
 	"github.com/timeflysoon/Open-Box/backend/internal/subs"
 	"github.com/timeflysoon/Open-Box/backend/internal/subshare"
 	"github.com/timeflysoon/Open-Box/backend/internal/sysres"
@@ -819,6 +820,39 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	if core.Available(cfg.Core) {
 		coreClient = core.New(cfg.Core)
 		genCore = coreClient
+	}
+	if coreClient != nil && cfg.SingBox != "" {
+		subsSvc.SetVetter(func(ctx context.Context, nodes []subpkg.Node) ([]subs.NodeRejection, string, error) {
+			var out struct {
+				Outbounds []map[string]any `json:"outbounds"`
+				Endpoints []map[string]any `json:"endpoints"`
+				Rejected  []struct {
+					Tag   string `json:"tag"`
+					Error string `json:"error"`
+				} `json:"rejected"`
+			}
+			if err := coreClient.CallInto(ctx, "emitOutbounds", []any{nodes}, &out); err != nil {
+				return nil, "", err
+			}
+			rej := make([]subs.NodeRejection, 0, len(out.Rejected))
+			for _, r := range out.Rejected {
+				rej = append(rej, subs.NodeRejection{Tag: r.Tag, Error: r.Error})
+			}
+			ob := make([]any, 0, len(out.Outbounds))
+			for _, m := range out.Outbounds {
+				ob = append(ob, m)
+			}
+			ep := make([]any, 0, len(out.Endpoints))
+			for _, m := range out.Endpoints {
+				ep = append(ep, m)
+			}
+			cfgMap := map[string]any{"outbounds": ob, "endpoints": ep}
+			kr, unlocated := singbox.KernelRejectedNodes(ctx, cfg.SingBox, cfg.ConfigDir, cfgMap)
+			for _, r := range kr {
+				rej = append(rej, subs.NodeRejection{Tag: r.Tag, Error: r.Error})
+			}
+			return rej, unlocated, nil
+		})
 	}
 	gen := singbox.NewGenerator(genCore, st, profileSvc, groupsSvc, subsSvc,
 		singbox.System{

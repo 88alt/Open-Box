@@ -8,11 +8,12 @@ import (
 )
 
 // Methods 是本包负责的方法名。
-var Methods = []string{"configDetailed"}
+var Methods = []string{"configDetailed", "emitOutbounds"}
 
 // Register 注册本包的全部方法。
 func Register(r *protocol.Registry) {
 	r.Register("configDetailed", hConfigDetailed)
+	r.Register("emitOutbounds", hEmitOutbounds)
 }
 
 // configDetailed({nodes, profile, userGroups, ...}) → {config, dnsRuleOwners, directHosts, failover, flipFlags, nativeBypass}
