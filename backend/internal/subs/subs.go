@@ -302,8 +302,11 @@ func normalizeSource(s Source) (*resolved, error) {
 			continue
 		}
 		pu, err := url.Parse(u)
-		if err != nil || (pu.Scheme != "http" && pu.Scheme != "https") || pu.Hostname() == "" {
-			return nil, bad("订阅地址必须是 http:// 或 https:// 开头的有效地址")
+		if err != nil || pu.Scheme == "" || pu.Hostname() == "" {
+			return nil, bad("invalid url")
+		}
+		if pu.Scheme != "http" && pu.Scheme != "https" {
+			return nil, bad("only http and https urls are supported")
 		}
 		seen[u] = true
 		r.entries = append(r.entries, URLEntry{URL: u, Enabled: e.Enabled})
@@ -827,7 +830,7 @@ type Input struct {
 func validateName(n string) (string, error) {
 	n = strings.TrimSpace(n)
 	if n == "" {
-		return "", bad("请填写订阅名称")
+		return "", bad("name is required")
 	}
 	if len([]rune(n)) > MaxNameLen {
 		return "", bad("订阅名称最多 %d 个字", MaxNameLen)
@@ -1027,7 +1030,7 @@ func shareFetchError(raw string, err error) string {
 // Create 新增订阅:拉取并解析成功才保存(拉不下来时按 511 留 0 节点占位记录)。
 func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.Name == nil {
-		return nil, bad("请填写订阅名称")
+		return nil, bad("name is required")
 	}
 	name, err := validateName(*in.Name)
 	if err != nil {

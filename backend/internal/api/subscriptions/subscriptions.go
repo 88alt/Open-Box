@@ -3,6 +3,9 @@ package subscriptions
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"io"
 	"net/http"
 	"time"
 
@@ -111,8 +114,20 @@ func Register(mux *http.ServeMux, d Deps) {
 
 // decode 读请求体为 JSON 对象。字段逐个检查(parse),这样能区分「没传」和「传了 null」。
 func decode(w http.ResponseWriter, r *http.Request) (map[string]any, bool) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	dec := json.NewDecoder(r.Body)
 	var raw map[string]any
-	if !httpx.DecodeJSON(w, r, &raw, maxBody) {
+	if err := dec.Decode(&raw); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return nil, false
+		}
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return nil, false
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		httpx.Error(w, http.StatusBadRequest, "trailing data")
 		return nil, false
 	}
 	if raw == nil {
@@ -154,16 +169,20 @@ func parse(w http.ResponseWriter, raw map[string]any) (subs.Input, subs.Source, 
 	}
 	var in subs.Input
 	var src subs.Source
-	for _, k := range []string{"name", "url", "content", "userAgent", "loginId"} {
-		if _, ok := str(raw, k); !ok {
-			return fail(k + " 必须是字符串")
+	// 511 的预览/创建接口对非字符串的可选字段按「没传」处理(如 url:123 / name:123)，
+	// 不在字段类型上返回 400；真正缺失必填项时由 normalizeSource / Create 报对应文案。
+	optStr := func(k string) *string {
+		v, ok := raw[k].(string)
+		if !ok {
+			return nil
 		}
+		return &v
 	}
-	in.Name, _ = str(raw, "name")
-	u, _ := str(raw, "url")
-	c, _ := str(raw, "content")
-	ua, _ := str(raw, "userAgent")
-	lid, _ := str(raw, "loginId")
+	in.Name = optStr("name")
+	u := optStr("url")
+	c := optStr("content")
+	ua := optStr("userAgent")
+	lid := optStr("loginId")
 	if u != nil {
 		src.URL = *u
 	}
@@ -368,16 +387,73 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 	st.result(h.withApplied(r.Context(), res))
 }
 
+func parsePreview(raw map[string]any) (subs.Input, subs.Source) {
+	var in subs.Input
+	var src subs.Source
+	optStr := func(k string) *string {
+		if v, ok := raw[k].(string); ok {
+			return &v
+		}
+		return nil
+	}
+	in.Name = optStr("name")
+	if u := optStr("url"); u != nil {
+		src.URL = *u
+	}
+	if c := optStr("content"); c != nil {
+		src.Content = *c
+	}
+	if ua := optStr("userAgent"); ua != nil {
+		src.UserAgent = *ua
+		in.UserAgent = ua
+	}
+	if lid := optStr("loginId"); lid != nil {
+		src.LoginID = *lid
+	}
+	// 511 preview:content 优先；可选字段类型不对时按没传处理，不做写入校验。
+	if src.Content == "" {
+		if a, ok := raw["urls"].([]any); ok {
+			for _, e := range a {
+				if u, ok := e.(string); ok {
+					src.URLs = append(src.URLs, u)
+				}
+			}
+		}
+		if a, ok := raw["urlEntries"].([]any); ok {
+			for _, e := range a {
+				m, ok := e.(map[string]any)
+				if !ok {
+					continue
+				}
+				u, ok := m["url"].(string)
+				if !ok {
+					continue
+				}
+				en := true
+				if b, ok := m["enabled"].(bool); ok {
+					en = b
+				}
+				src.URLEntries = append(src.URLEntries, subs.URLEntry{URL: u, Enabled: en})
+			}
+		}
+	}
+	if m, ok := raw["renameOptions"].(map[string]any); ok {
+		in.Rename = m
+	}
+	if src.URL != "" || len(src.URLs) > 0 || len(src.URLEntries) > 0 || src.Content != "" || src.LoginID != "" {
+		cp := src
+		in.Source = &cp
+	}
+	return in, src
+}
+
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
 	}
-	in, src, ok := parse(w, raw)
-	if !ok {
-		return
-	}
+	in, src := parsePreview(raw)
 	name := ""
 	if in.Name != nil {
 		name = *in.Name
