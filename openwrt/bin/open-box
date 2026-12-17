@@ -11,6 +11,7 @@
 #   open-box uninstall    卸载(等同于 sh /opt/open-box/uninstall.sh;默认保留 data/,脚本会当场问)
 #   open-box port         打印面板当前端口
 #   open-box port <端口>   改面板端口:先查冲突,过了才写;面板在跑就自动重启(LuCI 页面的「修改端口」调的就是它)
+#   open-box api-key      API Key 应急管理:list 列出全部 Key / disable-all 立即停用全部 Key 并断开活跃连接
 #
 # 装在 /opt/open-box/openwrt/bin/open-box,/usr/bin/open-box 是指向它的软链接:安装 / 升级脚本会建,面板服务每次
 # 启动也补一次(openwrt/initd/openbox-panel)——老版本的升级脚本不认识这个文件,靠后者兜住。
@@ -267,6 +268,28 @@ cmd_password() {
   _pw=$(read_password); _rc=$?
   if [ "$_rc" = 0 ]; then printf '%s\n' "$_pw"; return 0; fi
   return "$_rc"
+}
+
+cmd_api_key() {
+  if [ ! -x "$PANEL_BIN" ]; then
+    echo "找不到面板二进制:$PANEL_BIN" >&2
+    return 1
+  fi
+  case "${1:-}" in
+    list|disable-all)
+      _sub="$1"
+      shift
+      if [ "$#" -gt 0 ] || [ -n "${ZASHBOARD_DB_PATH:-}" ] || [ -n "${OPENBOX_DATA_DIR:-}" ]; then
+        "$PANEL_BIN" api-key "$_sub" "$@"
+      else
+        "$PANEL_BIN" api-key "$_sub" "$DB"
+      fi
+      ;;
+    *)
+      echo "用法: open-box api-key <list|disable-all> [dbPath]" >&2
+      return 2
+      ;;
+  esac
 }
 
 cmd_check() {
@@ -544,6 +567,7 @@ menu() {
 case "${1:-}" in
   '') menu ;;
   password) cmd_password ;;
+  api-key) shift; cmd_api_key "$@" ;;
   restart) cmd_restart ;;
   start) shift; cmd_start "$@" ;;
   kernel-info) cmd_kernel_info ;;
@@ -551,6 +575,6 @@ case "${1:-}" in
   check) cmd_check ;;
   update) shift; cmd_update "$@" ;;
   uninstall) shift; cmd_uninstall "$@" ;;
-  -h|--help|help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//' ;;
   *) echo "未知命令:$1(open-box --help 看用法)" >&2; exit 2 ;;
 esac
