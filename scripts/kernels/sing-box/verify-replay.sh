@@ -73,8 +73,15 @@ sha256_of() {
 fetch() { # fetch <url> <dest>
   _url=$1; _dest=$2
   info "下载 $_url"
-  curl -fsSL --retry 3 --connect-timeout 20 --max-time 300 -o "$_dest.part" "$_url" \
-    || die "下载失败:$_url"
+  _attempt=1
+  while ! curl -fsSL --retry 2 --connect-timeout 20 --max-time 300 -o "$_dest.part" "$_url"; do
+    if [ "$_attempt" -ge 10 ]; then
+      die "下载失败:$_url"
+    fi
+    info "下载暂未就绪，6 秒后重试($_attempt/10):$_url"
+    sleep 6
+    _attempt=$((_attempt + 1))
+  done
   mv "$_dest.part" "$_dest"
 }
 
