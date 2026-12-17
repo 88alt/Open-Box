@@ -1,10 +1,10 @@
 # mihomo 补丁集
 
-官方基线：`MetaCubeX/mihomo v1.19.34`；golden 511：`v1.19.34-openbox.29`。
+官方基线：`MetaCubeX/mihomo v1.19.34`；当前锁版本：`v1.19.34-openbox.30`（批次 5 删除业务优选后修订号 +1；基线来源 `v0.1.511`）。
 
 ## 当前内容（批次 2–3，主模块 + deps）
 
-- `overlay/`：511 相对官方新增的 48 个非 `.orig` 文件（含 `component/openbox/`、`adapter/outboundgroup/openbox_group*.go`、`hub/route/openbox_*.go` 等）。业务优选相关文件按计划保留，供批次 5 删除。
+- `overlay/`：相对官方新增的非 `.orig` 文件（含 `component/openbox/`、`adapter/outboundgroup/openbox_group*.go`、`hub/route/openbox_*.go` 等）。业务优选文件 `openbox_business*.go` 已在批次 5 删除，相关字段/选路/测试同步清理。
 - `patches/series` + `patches/0001-openbox-main.patch`：70 个被修改官方文件的单一机械补丁（含 `go.mod`、`go.sum`）。不含新增文件、`deps/**` 或 `.orig`。
 - 511 包内 6 个 `.orig` 文件已丢弃，不在 overlay/补丁中出现。
 - `deps/baselines.json`：从官方 `v1.19.34 go.mod` 读取的四个依赖基线、版本、module sum 与 go.mod sum。
@@ -20,9 +20,9 @@
 PYTHON=python3 sh scripts/kernels/mihomo/verify-replay.sh
 ```
 
-脚本从锁文件下载官方 `mihomo-v1.19.34-upstream.tar.gz`（自有固定 Release）和 511 基线 `mihomo-v1.19.34-openbox.29-source.tar.gz`，校验 SHA256，应用主模块 overlay/补丁；按 `deps/baselines.json` 校验官方 `go.mod` 版本并用 Go 模块缓存获取四个基线源码，核对 module/go.mod sum 后分别应用 overlay/补丁；最后用 `scripts/kernels/lib/compare-trees.py` 比对整树（统一排除 `.orig` 等规则）。
+脚本从锁文件下载官方 `mihomo-v1.19.34-upstream.tar.gz` 与锁定的重放整树源码包（自有固定 Release），校验 SHA256，应用主模块 overlay/补丁；按 `deps/baselines.json` 校验官方 `go.mod` 版本并用 Go 模块缓存获取四个基线源码，核对 module/go.mod sum 后分别应用 overlay/补丁；最后用 `scripts/kernels/lib/compare-trees.py` 比对整树（统一排除 `.orig` 等规则）。
 
-本地和 CI 结果：全树 1482/1482 文件一致（golden 1488 含 6 个 `.orig`，排除后 1482），缺失/多出/变更均为 0。
+批次 5 在本地已通过 mihomo 重放准备与 `GOOS=linux go test -c`（`adapter/outboundgroup`、`component/openbox`）；新版本整树源码待 `publish-kernel-sources` 上传后由 `Kernel replay` CI 对照锁验收。
 
 ## 构建入口
 

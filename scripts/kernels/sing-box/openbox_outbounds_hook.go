@@ -9,7 +9,6 @@ import (
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/log"
 	"github.com/sagernet/sing-box/option"
-	"github.com/sagernet/sing-box/protocol/group"
 	E "github.com/sagernet/sing/common/exceptions"
 	F "github.com/sagernet/sing/common/format"
 	"github.com/sagernet/sing/common/json"
@@ -43,29 +42,6 @@ func openboxRouter(server *Server, logFactory log.ObservableFactory) http.Handle
 	r.Post("/bandwidth/probe", openboxBandwidthProbe(server))
 	r.Get("/probes", func(w http.ResponseWriter, r *http.Request) {
 		render.JSON(w, r, server.urlTestHistory.ProbeQueue())
-	})
-	r.Get("/business-preference", func(w http.ResponseWriter, r *http.Request) {
-		now := time.Now()
-		groups := make(map[string]*group.BusinessPreferenceStatus)
-		selected := make(map[string]string)
-		for _, outbound := range server.outbound.Outbounds() {
-			switch outbound := outbound.(type) {
-			case *group.URLTest:
-				if status := outbound.BusinessPreferenceStatus(now); status != nil {
-					groups[outbound.Tag()] = status
-				}
-			case *group.LoadBalance:
-				if status := outbound.BusinessPreferenceStatus(now); status != nil {
-					groups[outbound.Tag()] = status
-				}
-			case *group.Selector:
-				if active := outbound.Selected("tcp"); active != nil {
-					selected[outbound.Tag()] = active.Tag()
-				}
-			}
-		}
-		w.Header().Set("Cache-Control", "no-store")
-		render.JSON(w, r, render.M{"windowMinutes": group.BusinessPreferenceWindowMinutes, "groups": groups, "selected": selected})
 	})
 	return r
 }

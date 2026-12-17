@@ -8,7 +8,6 @@ import (
 	"github.com/sagernet/sing-box/common/interrupt"
 	"github.com/sagernet/sing-box/common/urltest"
 	"github.com/sagernet/sing-box/log"
-	"github.com/sagernet/sing-box/option"
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	"io"
@@ -184,91 +183,6 @@ func TestOpenBoxDialReplacedLeafCannotConfirm(t *testing.T) {
 	}
 }
 
-func TestOpenBoxDialFallbackFreshWindowAndThirdBackup(t *testing.T) {
-	a := &recoveryLeaf{tag: "a", dial: downRecovery}
-	b := &recoveryLeaf{tag: "b", dial: downRecovery}
-	c := &recoveryLeaf{tag: "c", dial: func(context.Context) (net.Conn, error) { x, y := net.Pipe(); y.Close(); return x, nil }}
-	g := recoveryGroup(t, a, b, c)
-	g.group.interval = 60 * time.Second
-	g.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	// Seed histories slightly older than 1*interval (75s ago), still within 2*interval.
-	now := time.Now()
-	staleButUsable := now.Add(-75 * time.Second)
-	for _, leaf := range []*recoveryLeaf{a, b, c} {
-		g.group.history.Probe(context.Background(), leaf.tag, g.group.ProbeLink(), time.Hour, true, func(context.Context) (uint16, error) { return 30, nil })
-		if h := g.group.history.LoadProbeHistory(leaf.tag, g.group.ProbeLink()); h != nil {
-			h.Time = staleButUsable
-		}
-	}
-	dst := M.ParseSocksaddr("third-backup.example:443")
-	key := businessTarget{dst, 0}
-	// Mark primary a down in business preference and b as preferred, then fail b on dial.
-	g.business.record(key, a, now.Add(-2*time.Second), 0)
-	g.business.record(key, a, now.Add(-time.Second), 0)
-	g.business.record(key, b, now.Add(-time.Second), 50*time.Millisecond)
-	meta := adapter.InboundContext{Inbound: "tun-in", OutboundChain: []adapter.Outbound{g, a}}
-	conn, err := g.DialContextWithFallback(adapter.WithContext(context.Background(), &meta), N.NetworkTCP, dst, a)
-	if err != nil {
-		t.Fatalf("expected fallback to healthy third backup c, got err=%v", err)
-	}
-	conn.Close()
-	if a.calls.Load() != 0 || b.calls.Load() != 1 || c.calls.Load() != 1 {
-		t.Fatalf("expected b then c without retrying excluded a, got a=%d b=%d c=%d", a.calls.Load(), b.calls.Load(), c.calls.Load())
-	}
-}
-
-func TestOpenBoxDialFallbackPostDialFailureTriggersConfirm(t *testing.T) {
-	old := urltest.ConfirmDelay
-	urltest.ConfirmDelay = 25 * time.Millisecond
-	t.Cleanup(func() { urltest.ConfirmDelay = old })
-	a := &recoveryLeaf{tag: "a", dial: func(context.Context) (net.Conn, error) {
-		left, right := net.Pipe()
-		go func() {
-			defer right.Close()
-			_, _ = io.ReadFull(right, make([]byte, 1))
-		}()
-		return left, nil
-	}}
-	b := &recoveryLeaf{tag: "b", dial: downRecovery}
-	g := recoveryGroup(t, a, b)
-	seedRecovery(g, "a", g.group.ProbeLink())
-	seedRecovery(g, "b", g.group.ProbeLink())
-	g.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	defer g.group.history.RegisterGroup(g.group)()
-	dst := M.ParseSocksaddr("deferred-eof.example:443")
-	meta := adapter.InboundContext{Inbound: "tun-in", OutboundChain: []adapter.Outbound{g, a}}
-	conn, err := g.DialContextWithFallback(adapter.WithContext(context.Background(), &meta), N.NetworkTCP, dst, a)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_ = conn.SetDeadline(time.Now().Add(time.Second))
-	if _, err = conn.Write([]byte{1}); err != nil {
-		t.Fatal(err)
-	}
-	_, _ = conn.Read(make([]byte, 1))
-	conn.Close()
-	if !g.group.history.Confirming("a", g.group.ProbeLink()) {
-		t.Fatal("post-dial pre-response EOF did not trigger URLTest confirmation")
-	}
-}
-
-func TestOpenBoxBusinessPreferenceStatusWaitsForInitialSelection(t *testing.T) {
-	a, b := &recoveryLeaf{tag: "a", dial: downRecovery}, &recoveryLeaf{tag: "b", dial: downRecovery}
-	g := recoveryGroup(t, a, b)
-	g.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	seedRecovery(g, "a", g.group.ProbeLink())
-	seedRecovery(g, "b", g.group.ProbeLink())
-	g.group.selectedOutboundTCP = nil
-	if status := g.BusinessPreferenceStatus(time.Now()); status.HasBackup {
-		t.Fatal("HasBackup reported true before initial selection settled")
-	}
-	g.group.selectedOutboundTCP = a
-	g.group.history.DeleteURLTestHistory("a")
-	if status := g.BusinessPreferenceStatus(time.Now()); !status.HasBackup {
-		t.Fatal("HasBackup reported false when selected primary lost history but healthy backup exists")
-	}
-}
-
 func TestOpenBoxDialFallbackRespectsNodeScoreAndTier(t *testing.T) {
 	okDial := func(context.Context) (net.Conn, error) { x, y := net.Pipe(); y.Close(); return x, nil }
 	primary := &recoveryLeaf{tag: "primary", dial: downRecovery}
@@ -330,68 +244,6 @@ func TestOpenBoxDialFallbackRespectsNodeScoreAndTier(t *testing.T) {
 	g.group.bandwidthEnabled = false
 	if backup := g.group.dialBackupExcluding("primary"); backup != failedBW {
 		t.Fatalf("expected unscored dial backup to choose lowest delay failed-bw, got %v", backup)
-	}
-}
-
-func TestOpenBoxDialFallbackSkipsBusinessExcludedBackups(t *testing.T) {
-	okDial := func(context.Context) (net.Conn, error) { x, y := net.Pipe(); y.Close(); return x, nil }
-	a := &recoveryLeaf{tag: "a", dial: downRecovery}
-	b := &recoveryLeaf{tag: "b", dial: okDial}
-	c := &recoveryLeaf{tag: "c", dial: downRecovery}
-	d := &recoveryLeaf{tag: "d", dial: okDial}
-	g := recoveryGroup(t, a, b, c, d)
-	g.bandwidthEnabled = true
-	g.group.bandwidthEnabled = true
-	g.group.history.Bandwidth().Enable()
-	g.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	for tag, delay := range map[string]uint16{"a": 20, "b": 30, "c": 40, "d": 50} {
-		dd := delay
-		g.group.history.Probe(context.Background(), tag, g.group.ProbeLink(), time.Hour, true, func(context.Context) (uint16, error) { return dd, nil })
-	}
-	now := time.Now()
-	g.group.history.Bandwidth().Replace(map[string]urltest.BandwidthSample{
-		"a": {Mbps: 300, At: now.UnixMilli(), PeriodMs: 7200000},
-		"b": {Mbps: 250, At: now.UnixMilli(), PeriodMs: 7200000},
-		"c": {Mbps: 200, At: now.UnixMilli(), PeriodMs: 7200000},
-		"d": {Mbps: 150, At: now.UnixMilli(), PeriodMs: 7200000},
-	})
-
-	// Case 1: A and B are both business-excluded on target1; business picks C, C fails dial -> fallback skips A and B and picks D.
-	dst1 := M.ParseSocksaddr("skip-ab.example:443")
-	key1 := businessTarget{dst1, 0}
-	g.business.record(key1, a, now.Add(-4*time.Second), 0)
-	g.business.record(key1, a, now.Add(-2*time.Second), 0)
-	g.business.record(key1, b, now.Add(-4*time.Second), 0)
-	g.business.record(key1, b, now.Add(-2*time.Second), 0)
-	meta1 := adapter.InboundContext{Inbound: "tun-in", OutboundChain: []adapter.Outbound{g, a}}
-	conn1, err := g.DialContextWithFallback(adapter.WithContext(context.Background(), &meta1), N.NetworkTCP, dst1, a)
-	if err != nil {
-		t.Fatal(err)
-	}
-	conn1.Close()
-	if a.calls.Load() != 0 || b.calls.Load() != 0 || c.calls.Load() != 1 || d.calls.Load() != 1 {
-		t.Fatalf("expected C then D skipping business-excluded A/B, got a=%d b=%d c=%d d=%d",
-			a.calls.Load(), b.calls.Load(), c.calls.Load(), d.calls.Load())
-	}
-
-	// Case 2: A is baseline (not excluded) and fails dial, while highest-score backup B is business-excluded -> fallback skips B and picks C (okDial).
-	c.dial = okDial
-	g.group.history.Probe(context.Background(), "c", g.group.ProbeLink(), time.Hour, true, func(context.Context) (uint16, error) { return 40, nil })
-	c.calls.Store(0)
-	d.calls.Store(0)
-	dst2 := M.ParseSocksaddr("skip-b.example:443")
-	key2 := businessTarget{dst2, 0}
-	g.business.record(key2, b, now.Add(-4*time.Second), 0)
-	g.business.record(key2, b, now.Add(-2*time.Second), 0)
-	meta2 := adapter.InboundContext{Inbound: "tun-in", OutboundChain: []adapter.Outbound{g, a}}
-	conn2, err := g.DialContextWithFallback(adapter.WithContext(context.Background(), &meta2), N.NetworkTCP, dst2, a)
-	if err != nil {
-		t.Fatal(err)
-	}
-	conn2.Close()
-	if a.calls.Load() != 1 || b.calls.Load() != 0 || c.calls.Load() != 1 || d.calls.Load() != 0 {
-		t.Fatalf("expected A fail -> C skipping business-excluded B, got a=%d b=%d c=%d d=%d",
-			a.calls.Load(), b.calls.Load(), c.calls.Load(), d.calls.Load())
 	}
 }
 
@@ -462,7 +314,6 @@ func TestOpenBoxDialFallbackLazyBackupAndSinglePassScan(t *testing.T) {
 	g.bandwidthEnabled = true
 	g.group.bandwidthEnabled = true
 	g.group.history.Bandwidth().Enable()
-	g.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
 
 	// Cold-start pool (250 unprobed nodes with download scoring enabled): previously
 	// freshDialBackup called EffectiveFreshWindow + maxKnownTierForBackup on every
@@ -505,44 +356,5 @@ func TestOpenBoxDialFallbackLazyBackupAndSinglePassScan(t *testing.T) {
 	conn2.Close()
 	if high.calls.Load() != 1 || low.calls.Load() != 0 {
 		t.Fatalf("expected lazy fallback to pick high-score backup, calls: high=%d low=%d", high.calls.Load(), low.calls.Load())
-	}
-
-	// Edge case: observe && len(leaves) == 2 && primaryFrozen != baseline where
-	// baseline A is stale, B is the only fresh node (and chosen by business), and
-	// C is an unprobed cold-bandwidth node (excluded from leaves because B had
-	// maxKnownTier >= 0). When B hangs, hasBackup must still detect C via
-	// hasDialBackup(B) and split the budget so fallback reaches C.
-	staleBase := &recoveryLeaf{tag: "stale-a", dial: okDial}
-	freshHang := &recoveryLeaf{tag: "fresh-b", dial: func(ctx context.Context) (net.Conn, error) { <-ctx.Done(); return nil, ctx.Err() }}
-	coldC := &recoveryLeaf{tag: "cold-c", dial: okDial}
-	g3 := recoveryGroup(t, staleBase, freshHang, coldC)
-	g3.group.interval = 60 * time.Second
-	g3.bandwidthEnabled = true
-	g3.group.bandwidthEnabled = true
-	g3.group.history.Bandwidth().Enable()
-	g3.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	seedRecovery(g3, "fresh-b", g3.group.ProbeLink())
-	// staleBase has expired probe history; coldC has no probe history (IsProbeUnknown == true).
-	g3.group.history.Probe(context.Background(), "stale-a", g3.group.ProbeLink(), time.Hour, true, func(context.Context) (uint16, error) { return 20, nil })
-	if h := g3.group.history.LoadProbeHistory("stale-a", g3.group.ProbeLink()); h != nil {
-		h.Time = now.Add(-time.Hour)
-	}
-	g3.group.history.Bandwidth().Replace(map[string]urltest.BandwidthSample{
-		"fresh-b": {Mbps: 200, At: now.UnixMilli(), PeriodMs: 7200000},
-		"cold-c":  {Mbps: 250, At: now.UnixMilli(), PeriodMs: 7200000},
-	})
-	edgeDst := M.ParseSocksaddr("cold-edge-fb.example:443")
-	edgeKey := businessTarget{edgeDst, 0}
-	g3.business.record(edgeKey, staleBase, now.Add(-4*time.Second), 0)
-	g3.business.record(edgeKey, staleBase, now.Add(-2*time.Second), 0)
-	g3.business.record(edgeKey, freshHang, now.Add(-time.Second), 40*time.Millisecond)
-	meta3 := adapter.InboundContext{Inbound: "tun-in", OutboundChain: []adapter.Outbound{g3, staleBase}}
-	conn3, err := g3.DialContextWithFallback(adapter.WithContext(context.Background(), &meta3), N.NetworkTCP, edgeDst, staleBase)
-	if err != nil {
-		t.Fatalf("cold-bandwidth backup C was missed when business switched to sole fresh node B: %v", err)
-	}
-	conn3.Close()
-	if freshHang.calls.Load() != 1 || coldC.calls.Load() != 1 || staleBase.calls.Load() != 0 {
-		t.Fatalf("expected fresh-b hang -> cold-c fallback, got a=%d b=%d c=%d", staleBase.calls.Load(), freshHang.calls.Load(), coldC.calls.Load())
 	}
 }

@@ -17,41 +17,11 @@ import (
 
 	"github.com/sagernet/sing-box/adapter"
 	"github.com/sagernet/sing-box/common/urltest"
-	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing/common/bufio"
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
 	"github.com/sagernet/sing/service"
 )
-
-func TestOpenBoxLoadBalanceBusinessRecoveryKeepsAddressFamilyScope(t *testing.T) {
-	s, leaves := balanceFixture(t, 1)
-	s.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	now := time.Now().Truncate(time.Millisecond)
-	dst := M.ParseSocksaddr("recover.example:443")
-	v4, v6 := businessTarget{dst, 4}, businessTarget{dst, 6}
-	for _, key := range []businessTarget{v4, v6} {
-		s.business.record(key, leaves[0], now.Add(-2*time.Second), 0)
-		s.business.record(key, leaves[0], now.Add(-time.Second), 0)
-	}
-	s.recordTargetFailureWithBusiness(0, dst, now, true, &v4, M.ParseSocksaddr("192.0.2.1:443"))
-	check, _ := s.reserveTargetCheck(now.Add(time.Second))
-	if check == nil {
-		t.Fatal("no recovery probe")
-	}
-	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(2 * time.Second), Delay: 20}, now.Add(2*time.Second))
-	check, _ = s.reserveTargetCheck(now.Add(8 * time.Second))
-	if check == nil {
-		t.Fatal("no confirmation probe")
-	}
-	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(9 * time.Second), Delay: 20}, now.Add(9*time.Second))
-	if s.business.excluded(v4, leaves[0], now.Add(10*time.Second)) {
-		t.Fatal("confirmed recovery remained excluded")
-	}
-	if !s.business.excluded(v6, leaves[0], now.Add(10*time.Second)) {
-		t.Fatal("IPv4 recovery cleared IPv6 evidence")
-	}
-}
 
 func TestOpenBoxLoadBalanceTargetIsolationAndRecovery(t *testing.T) {
 	s, _ := balanceFixture(t, 2)
@@ -108,7 +78,7 @@ func TestOpenBoxLoadBalanceTargetStaleProbeAndCapacity(t *testing.T) {
 	check, _ := s.reserveTargetCheck(now)
 	s.recordTargetFailure(0, dst, now.Add(time.Second), true)
 	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(2 * time.Second), Delay: 5}, now.Add(2*time.Second))
-	// A newer business failure invalidates a probe which started before it.
+	// A newer target failure invalidates a probe which started before it.
 	check, _ = s.reserveTargetCheck(now.Add(3 * time.Second))
 	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(4 * time.Second), Err: context.Canceled}, now.Add(4*time.Second))
 	for j := 0; j < balanceTargetLimit+10; j++ {
@@ -444,34 +414,6 @@ func TestOpenBoxLoadBalanceRecoveryVotesResetOnNewStreamFailure(t *testing.T) {
 	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(8 * time.Second), Delay: 5}, now.Add(8*time.Second))
 	if i, _, _ := s.reserve(N.NetworkTCP, nil, dst); i != -1 {
 		t.Fatal("recovery reused a pass from before the latest stream failure")
-	}
-}
-
-func TestOpenBoxLoadBalanceTargetRejects502AndUnknownKeepsBusiness(t *testing.T) {
-	s, leaves := balanceFixture(t, 1)
-	s.business = newBusinessPreference(&option.BusinessPreferenceOptions{}, 0)
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(502) }))
-	defer server.Close()
-	leaves[0].dialTarget = func(ctx context.Context, _ M.Socksaddr) (net.Conn, error) {
-		return (&net.Dialer{}).DialContext(ctx, "tcp", server.Listener.Addr().String())
-	}
-	dst := M.ParseSocksaddr("gateway.example:80")
-	if _, err := balanceProbeTarget(context.Background(), leaves[0], dst); err == nil {
-		t.Fatal("502 Bad Gateway was treated as target reachability")
-	}
-	now := time.Now().Truncate(time.Millisecond)
-	key := businessTarget{dst, 4}
-	s.business.record(key, leaves[0], now.Add(-2*time.Second), 0)
-	s.business.record(key, leaves[0], now.Add(-time.Second), 0)
-	// Unconfirmed suspicion (state == balanceUnknown) passing once must not erase business evidence.
-	s.recordTargetFailureWithBusiness(0, dst, now, false, &key)
-	check, _ := s.reserveTargetCheck(now.Add(time.Second))
-	if check == nil {
-		t.Fatal("missing suspicion check")
-	}
-	s.finishTargetCheck(check, urltest.ProbeResult{Time: now.Add(2 * time.Second), Delay: 10}, now.Add(2*time.Second))
-	if !s.business.excluded(key, leaves[0], now.Add(3*time.Second)) {
-		t.Fatal("single unconfirmed target check erased business reliability evidence")
 	}
 }
 

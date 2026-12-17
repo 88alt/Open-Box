@@ -9,7 +9,6 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-
 )
 
 // Measurements are selection hints, never health results. State belongs to one
@@ -31,6 +30,7 @@ func effectiveFailWeight(v BandwidthSample) float64 {
 	}
 	return 0
 }
+
 type ProbeQualityBaseline struct {
 	Delay        float64 `json:"delay,omitempty"`
 	Jitter       float64 `json:"jitter,omitempty"`
@@ -68,7 +68,6 @@ func (s *BandwidthState) Monitoring(tag string) (ProbeCondition, bool) {
 	c, ok := s.monitoring[tag]
 	return c, ok
 }
-
 
 func (s *BandwidthState) SetAliases(aliases map[string]string) bool {
 	s.access.Lock()
@@ -354,7 +353,7 @@ func (s *BandwidthState) AllQualityScores(probes map[string]ProbeQuality, now ti
 // weighted, enforce a strict three-tier priority:
 //  1. Measured healthy nodes (fresh valid bandwidth sample) — unmeasured and
 //     bandwidth-failed nodes are omitted from scores so they never hijack Now(),
-//     enter the LoadBalance main pool, or pass businessPreference peerQuality.
+//     enter the LoadBalance main pool.
 //  2. Unmeasured healthy nodes (when no healthy measured node exists and some
 //     candidates have fresh bandwidth probe failures) — scored with the fixed
 //     total-weight denominator (0.85x measured non-download estimate for unmeasured

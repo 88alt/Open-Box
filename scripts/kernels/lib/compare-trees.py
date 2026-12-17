@@ -111,8 +111,8 @@ def main():
 
     expected_names = set(expected)
     actual_names = set(actual)
-    missing = sorted(expected_names - actual_names)  # in golden 511, absent in replay
-    extra = sorted(actual_names - expected_names)    # in replay, absent in golden 511
+    missing = sorted(expected_names - actual_names)  # in expected tree, absent in actual
+    extra = sorted(actual_names - expected_names)    # in actual tree, absent in expected
     changed = []
     for name in sorted(expected_names & actual_names):
         if kind_digest(expected[name], normalize_eol) != kind_digest(actual[name], normalize_eol):

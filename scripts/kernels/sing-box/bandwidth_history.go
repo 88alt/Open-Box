@@ -356,7 +356,7 @@ func (s *BandwidthState) AllQualityScores(probes map[string]ProbeQuality, now ti
 // weighted, enforce a strict three-tier priority:
 //  1. Measured healthy nodes (fresh valid bandwidth sample) — unmeasured and
 //     bandwidth-failed nodes are omitted from scores so they never hijack Now(),
-//     enter the LoadBalance main pool, or pass businessPreference peerQuality.
+//     enter the LoadBalance main pool.
 //  2. Unmeasured healthy nodes (when no healthy measured node exists and some
 //     candidates have fresh bandwidth probe failures) — scored with the fixed
 //     total-weight denominator (0.85x measured non-download estimate for unmeasured

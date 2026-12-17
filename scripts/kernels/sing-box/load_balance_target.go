@@ -35,7 +35,6 @@ type balanceTargetHealth struct {
 	downStreak                  int
 	checking                    bool
 	revision                    uint64
-	businessTarget              *businessTarget
 }
 type balanceTargetCheck struct {
 	dial     M.Socksaddr
@@ -55,10 +54,6 @@ func balanceTargetAddress(dst M.Socksaddr) M.Socksaddr {
 }
 
 func (s *LoadBalance) recordTargetFailure(index int, dst M.Socksaddr, now time.Time, confirmed bool, dial ...M.Socksaddr) {
-	s.recordTargetFailureWithBusiness(index, dst, now, confirmed, nil, dial...)
-}
-
-func (s *LoadBalance) recordTargetFailureWithBusiness(index int, dst M.Socksaddr, now time.Time, confirmed bool, business *businessTarget, dial ...M.Socksaddr) {
 	if !dst.IsValid() {
 		return
 	}
@@ -68,9 +63,6 @@ func (s *LoadBalance) recordTargetFailureWithBusiness(index int, dst M.Socksaddr
 		return
 	}
 	key := balanceTargetKey{index: index, destination: balanceTargetAddress(dst)}
-	if business != nil {
-		key.family = business.family
-	}
 	t := s.targets[key]
 	if t == nil {
 		// An idle unconfirmed suspicion may retire; a confirmed fault may not.
@@ -89,10 +81,6 @@ func (s *LoadBalance) recordTargetFailureWithBusiness(index int, dst M.Socksaddr
 		}
 		t = &balanceTargetHealth{state: balanceUnknown}
 		s.targets[key] = t
-	}
-	if business != nil {
-		key := *business
-		t.businessTarget = &key
 	}
 	// A no-first-response watchdog is only a suspicion. It cannot turn a normal
 	// idle/server-first application into a fault without a failed target probe.
@@ -117,19 +105,8 @@ func (s *LoadBalance) recordTargetFailureWithBusiness(index int, dst M.Socksaddr
 
 // Called with access held, from the same selection/reservation transaction.
 func (s *LoadBalance) targetExcludedLocked(index int, dst M.Socksaddr, now time.Time) bool {
-	return s.targetExcludedBusinessLocked(index, dst, now, nil)
-}
-
-func (s *LoadBalance) targetExcludedBusinessLocked(index int, dst M.Socksaddr, now time.Time, business *balanceBusinessSelection) bool {
 	key := balanceTargetKey{index: index, destination: balanceTargetAddress(dst)}
-	if business != nil && business.observe {
-		key.family = business.target.family
-	}
 	t := s.targets[key]
-	if t == nil && key.family != 0 {
-		key.family = 0
-		t = s.targets[key]
-	}
 	if t == nil {
 		return false
 	}
@@ -328,9 +305,6 @@ func (s *LoadBalance) finishTargetCheck(check *balanceTargetCheck, result urltes
 				return
 			}
 			if t.successes >= balanceRise {
-				if s.business != nil && t.businessTarget != nil {
-					s.business.recovered(*t.businessTarget, s.members[check.key.index].outbound)
-				}
 				delete(s.targets, check.key)
 				return
 			}
@@ -352,7 +326,6 @@ type balanceConn struct {
 	member             adapter.Outbound
 	destination        M.Socksaddr
 	dialDestination    M.Socksaddr
-	businessTarget     *businessTarget
 	tcp                bool
 	closed             atomic.Bool
 	fault              sync.Once
@@ -448,7 +421,7 @@ func (c *balanceConn) recordFault(confirmed bool) {
 func (c *balanceConn) recordTarget(confirmed bool) {
 	for i, m := range c.group.members {
 		if m.outbound == c.member {
-			c.group.recordTargetFailureWithBusiness(i, c.destination, time.Now(), confirmed, c.businessTarget, c.dialDestination)
+			c.group.recordTargetFailure(i, c.destination, time.Now(), confirmed, c.dialDestination)
 			return
 		}
 	}

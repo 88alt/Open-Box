@@ -10,6 +10,8 @@ on:
     paths:
       - 'backend/packaging/pack-kernel-sources.sh'
       - 'scripts/kernels/lib/pack-source.py'
+      - 'scripts/kernels/kernels.lock.json'
+      - 'scripts/kernels/sing-box/versions.sh'
       - '.github/workflows/publish-kernel-sources.yml'
 
 permissions:

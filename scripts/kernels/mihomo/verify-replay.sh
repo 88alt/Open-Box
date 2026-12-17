@@ -1,10 +1,10 @@
 #!/bin/sh
 # Replay scripts/kernels/mihomo (main module + deps/) against official mihomo
-# v1.19.34 and compare the whole tree with the 511 golden source bundle (openbox.29).
+# v1.19.34 and compare the whole tree with the patched source bundle locked in the own fixed release.
 #
 # Inputs from scripts/kernels/kernels.lock.json:
 #   - kernels.mihomo.upstream.url/sha256/top_dir : official source archive (own mirror)
-#   - kernels.mihomo.url/sha256/top_dir          : 511 golden patched source bundle
+#   - kernels.mihomo.url/sha256/top_dir          : locked patched source bundle (published replay)
 # Baselines for the four deps forks are recorded in
 # scripts/kernels/mihomo/deps/baselines.json (module/version/sums from the
 # official go.mod); each dep has its own overlay/ and patches/series.
@@ -114,7 +114,7 @@ else
 fi
 verify_sha "$OFFICIAL" "$MH_UPSTREAM_SHA256" "$MH_UPSTREAM_ASSET"
 
-# 2. golden 511 source bundle (own v0.1.511 backup Release)
+# 2. locked patched source bundle (published replay archive in fixed Release)
 GOLDEN_TAR="$WORK/$MH_BASE_ASSET"
 fetch "$MH_BASE_URL" "$GOLDEN_TAR"
 verify_sha "$GOLDEN_TAR" "$MH_BASE_SHA256" "$MH_BASE_ASSET"
@@ -122,8 +122,8 @@ verify_sha "$GOLDEN_TAR" "$MH_BASE_SHA256" "$MH_BASE_ASSET"
 mkdir -p "$WORK/actual" "$WORK/gold"
 tar -xzf "$OFFICIAL" -C "$WORK/actual" || die "解包官方源码失败"
 [ -d "$WORK/actual/$MH_UPSTREAM_TOP" ] || die "官方源码缺少顶层目录 $MH_UPSTREAM_TOP"
-tar -xzf "$GOLDEN_TAR" -C "$WORK/gold" || die "解包 511 基线失败"
-[ -d "$WORK/gold/$MH_BASE_TOP" ] || die "511 基线缺少顶层目录 $MH_BASE_TOP"
+tar -xzf "$GOLDEN_TAR" -C "$WORK/gold" || die "解包锁定重放整树失败"
+[ -d "$WORK/gold/$MH_BASE_TOP" ] || die "锁定重放整树缺少顶层目录 $MH_BASE_TOP"
 ACTUAL="$WORK/actual/$MH_UPSTREAM_TOP"
 GOLDEN="$WORK/gold/$MH_BASE_TOP"
 
@@ -206,9 +206,9 @@ PY
 done < "$DEPS_LIST"
 
 # 5. full tree comparison (only .orig and other shared rules excluded)
-info "比对 mihomo 全树重放结果与 511 基线（排除 .orig 等统一规则）"
+info "比对 mihomo 全树重放结果与锁定重放整树（排除 .orig 等统一规则）"
 "$PYTHON_BIN" "$COMPARE" \
   --expected "$GOLDEN" \
   --actual "$ACTUAL" \
   --rules "$RULES"
-info "mihomo 全树重放与 511 基线一致"
+info "mihomo 全树重放与锁定重放整树一致"

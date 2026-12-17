@@ -169,34 +169,6 @@ func (g *URLTestGroup) collectHealthyProbesLocked(network string, now time.Time)
 	return probes, byTag
 }
 
-func (g *URLTestGroup) qualityScoreContext(network string, now time.Time) businessScoreContext {
-	if g == nil || !g.bandwidthEnabled || g.history == nil {
-		return businessScoreContext{}
-	}
-	g.bandwidthAccess.Lock()
-	defer g.bandwidthAccess.Unlock()
-	probes, _ := g.collectHealthyProbesLocked(network, now)
-	if len(probes) == 0 {
-		return businessScoreContext{}
-	}
-	bw := g.history.Bandwidth()
-	scores, ok := bw.QualityScores(probes, now, g.nodeScoreWeights)
-	if !ok {
-		scores = nil
-	}
-	fallback := bw.AllQualityScores(probes, now, g.nodeScoreWeights)
-	var downloadFail map[string]bool
-	for tag := range probes {
-		if bw.IsDownloadFailed(tag, now, g.nodeScoreWeights) {
-			if downloadFail == nil {
-				downloadFail = make(map[string]bool)
-			}
-			downloadFail[tag] = true
-		}
-	}
-	return businessScoreContext{scores: scores, fallback: fallback, downloadFail: downloadFail}
-}
-
 func (g *URLTestGroup) leafInterruptGroup(leafTag string) *interrupt.Group {
 	g.bandwidthAccess.Lock()
 	defer g.bandwidthAccess.Unlock()
@@ -235,25 +207,13 @@ func (g *URLTestGroup) interruptStaleLeaves(keepTCP, keepUDP string) {
 	if g == nil {
 		return
 	}
-	var activeWinners []string
-	if g.business != nil {
-		activeWinners = g.business.activeWinnerTags(time.Now())
-	}
 	g.bandwidthAccess.Lock()
 	var groups []*interrupt.Group
 	for tag, ig := range g.leafInterrupts {
 		if ig == nil || tag == keepTCP || tag == keepUDP {
 			continue
 		}
-		unhealthy := g.history != nil
-		if unhealthy {
-			if h := g.history.LoadProbeHistory(tag, g.ProbeLink()); h != nil && h.Delay > 0 {
-				unhealthy = false
-			}
-		}
-		if unhealthy || !slices.Contains(activeWinners, tag) {
-			groups = append(groups, ig)
-		}
+		groups = append(groups, ig)
 	}
 	g.bandwidthAccess.Unlock()
 	for _, ig := range groups {
@@ -488,12 +448,7 @@ func (g *URLTestGroup) selectBandwidth(network string, old adapter.Outbound) (ad
 	}
 	return selected, true
 }
-func (s *LoadBalance) reserveBandwidthLocked(network string, tried map[int]bool, destination ...M.Socksaddr) (int, int, bool) {
-	picked, candidates, ok, _ := s.reserveBandwidthBusinessLocked(network, tried, nil, destination...)
-	return picked, candidates, ok
-}
-
-func (s *LoadBalance) reserveBandwidthBusinessLocked(network string, tried map[int]bool, business *balanceBusinessSelection, destination ...M.Socksaddr) (int, int, bool, string) {
+func (s *LoadBalance) reserveBandwidthLocked(network string, tried map[int]bool, destination ...M.Socksaddr) (int, int, bool, string) {
 	now := time.Now()
 	window := s.freshWindow()
 	ni := 0
@@ -518,11 +473,7 @@ func (s *LoadBalance) reserveBandwidthBusinessLocked(network string, tried map[i
 			if !slices.Contains(m.outbound.Network(), N.NetworkName(network)) || m.state == balanceDown || m.state == balanceRecovering {
 				continue
 			}
-			if ni == 0 && len(destination) > 0 && s.targetExcludedBusinessLocked(i, destination[0], now, business) {
-				continue
-			}
-			if business != nil && business.observe && s.business.excluded(business.target, m.outbound, now) &&
-				!(business.choose && s.business.recoveryDue(business.target, m.outbound, now)) {
+			if ni == 0 && len(destination) > 0 && s.targetExcludedLocked(i, destination[0], now) {
 				continue
 			}
 			s.clearExpiredUDPFailureLocked(m, now)
@@ -660,83 +611,11 @@ func (s *LoadBalance) reserveBandwidthBusinessLocked(network string, tried map[i
 		tags := knownTags
 		fullProbes := knownProbes
 		triedTags := knownTriedTags
-		scores, weights, ok := bw.LoadBalanceWeightsForUntried(fullProbes, triedTags, now, s.nodeScoreWeights)
+		_, weights, ok := bw.LoadBalanceWeightsForUntried(fullProbes, triedTags, now, s.nodeScoreWeights)
 		if !ok || len(weights) == 0 {
 			return -1, 0, false, ""
 		}
-		var prefer func(int, []int) int
-		if business != nil && business.observe && (business.choose || business.hedge) {
-			allScores := bw.AllQualityScores(fullProbes, now, s.nodeScoreWeights)
-			var downloadFail map[string]bool
-			for _, tag := range tags {
-				if bw.IsDownloadFailed(tag, now, s.nodeScoreWeights) {
-					if downloadFail == nil {
-						downloadFail = make(map[string]bool)
-					}
-					downloadFail[tag] = true
-				}
-			}
-			origWeights := weights
-			qualifiedBaseline := -1
-			allQualifiedNeedEscape := true
-			for idx, tag := range tags {
-				if weights[tag] > 0 {
-					if qualifiedBaseline < 0 || weights[tag] > weights[tags[qualifiedBaseline]] {
-						qualifiedBaseline = idx
-					}
-					if !s.business.needsEscapeOrSeverelySlow(business.target, s.members[indices[idx]].outbound, now) {
-						allQualifiedNeedEscape = false
-					}
-				}
-			}
-			if allQualifiedNeedEscape {
-				escapeWeights := make(map[string]float64, len(tags))
-				for k, v := range weights {
-					escapeWeights[k] = v
-				}
-				bestFallbackTier := -1
-				for idx, tag := range tags {
-					if escapeWeights[tag] > 0 || s.business.needsEscapeOrSeverelySlow(business.target, s.members[indices[idx]].outbound, now) {
-						continue
-					}
-					if tier := bw.BandwidthTier(tag, now, s.nodeScoreWeights); tier > bestFallbackTier {
-						bestFallbackTier = tier
-					}
-				}
-				for _, tag := range tags {
-					if escapeWeights[tag] > 0 {
-						continue
-					}
-					if bestFallbackTier >= 0 && bw.BandwidthTier(tag, now, s.nodeScoreWeights) < bestFallbackTier {
-						continue
-					}
-					escapeWeights[tag] = urltest.LoadBalanceWeightForScore(allScores[tag])
-				}
-				weights = escapeWeights
-			}
-			scoreCtx := businessScoreContext{scores: scores, fallback: allScores, downloadFail: downloadFail}
-			prefer = func(baseline int, available []int) int {
-				eligible := make([]int, 0, len(available))
-				for _, index := range available {
-					eligible = append(eligible, indices[index])
-				}
-				logicalBaseline := indices[baseline]
-				if allQualifiedNeedEscape && qualifiedBaseline >= 0 && origWeights[tags[baseline]] <= 0 {
-					logicalBaseline = indices[qualifiedBaseline]
-				}
-				chosen := s.preferBusinessWithScoresLocked(logicalBaseline, eligible, business, scoreCtx, now, window)
-				for index, member := range indices {
-					if member == chosen {
-						if slices.Contains(available, index) {
-							return index
-						}
-						break
-					}
-				}
-				return baseline
-			}
-		}
-		picked := bw.PickWithPreference(tags, weights, s.Tag(), prefer)
+		picked := bw.PickWithPreference(tags, weights, s.Tag(), nil)
 		if picked < 0 {
 			return -1, 0, false, ""
 		}

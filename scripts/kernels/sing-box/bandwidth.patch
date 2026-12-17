@@ -11,36 +11,32 @@
  	probeClosed   bool
 --- a/option/group.go
 +++ b/option/group.go
-@@ -9,6 +9,10 @@
+@@ -9,6 +9,8 @@
  }
  
  type URLTestOutboundOptions struct {
 + Bandwidth bool `json:"bandwidth,omitempty"`
 + NodeScoreWeights *NodeScoreWeights `json:"node_score_weights,omitempty"`
-+ BusinessPreferenceHours int `json:"business_preference_hours,omitempty"`
-+ BusinessPreference *BusinessPreferenceOptions `json:"business_preference,omitempty"`
  	Outbounds                 []string           `json:"outbounds" reference:"outbound"`
  	URL                       string             `json:"url,omitempty"`
  	Interval                  badoption.Duration `json:"interval,omitempty"`
 --- a/protocol/group/urltest.go
 +++ b/protocol/group/urltest.go
-@@ -36,6 +36,9 @@
+@@ -36,6 +36,8 @@
  )
  
  type URLTest struct {
 + bandwidthEnabled bool
 + nodeScoreWeights *option.NodeScoreWeights
-+ business *businessPreference
  	outbound.Adapter
  	ctx                          context.Context
  	outbound                     adapter.OutboundManager
-@@ -59,6 +62,9 @@
+@@ -59,6 +62,8 @@
  	outbound := &URLTest{
  		Adapter:                      outbound.NewAdapter(C.TypeURLTest, tag, []string{N.NetworkTCP, N.NetworkUDP}, options.Outbounds),
  		ctx:                          ctx,
 + bandwidthEnabled: options.Bandwidth,
 + nodeScoreWeights: options.NodeScoreWeights,
-+ business: newBusinessPreference(options.BusinessPreference, options.BusinessPreferenceHours),
  		outbound:                     service.FromContext[adapter.OutboundManager](ctx),
  		logger:                       logger,
  		tags:                         options.Outbounds,

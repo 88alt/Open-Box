@@ -1,10 +1,10 @@
 #!/bin/sh
 # Replay scripts/kernels/sing-box against official sing-box v1.14.4 and compare
-# the result with the 511 source-bundle (1.14.4-openbox-68) from the own release.
+# the result with the patched source bundle locked in the own fixed release.
 #
 # Inputs come from scripts/kernels/kernels.lock.json:
 #   - kernels.sing-box.upstream.url/sha256  : official source archive (own mirror)
-#   - kernels.sing-box.url/sha256/top_dir   : 511 golden patched source bundle
+#   - kernels.sing-box.url/sha256/top_dir   : locked patched source bundle (published replay)
 # The tree comparison ignores timestamps, permission bits, build artifacts,
 # .orig files, go.sum/text line-ending differences and the packaging-only
 # open-box-patch/ directory (rules in scripts/kernels/lib/compare-rules.txt).
@@ -25,7 +25,7 @@ command -v "$PYTHON_BIN" >/dev/null 2>&1 || die "需要 python3（可用 PYTHON 
 [ -f "$COMPARE" ] || die "找不到比对脚本 $COMPARE"
 [ -f "$RULES" ] || die "找不到排除规则 $RULES"
 command -v tar >/dev/null 2>&1 || die "需要 tar"
-command -v curl >/dev/null 2>&1 || die "需要 curl（或设置 OPENBOX_SINGBOX_SOURCE_ARCHIVE 时仍需 curl 下载 511 基线）"
+command -v curl >/dev/null 2>&1 || die "需要 curl（或设置 OPENBOX_SINGBOX_SOURCE_ARCHIVE 时仍需 curl 下载锁定重放整树）"
 
 _kv=$("$PYTHON_BIN" - "$LOCK" <<'PY'
 import json
@@ -93,13 +93,13 @@ else
 fi
 verify_sha "$OFFICIAL" "$SB_UPSTREAM_SHA256" "$SB_UPSTREAM_ASSET"
 
-# 2. 511 golden source bundle
+# 2. locked patched source bundle (published replay archive)
 GOLDEN="$WORK/$SB_BASE_ASSET"
 fetch "$SB_BASE_URL" "$GOLDEN"
 verify_sha "$GOLDEN" "$SB_BASE_SHA256" "$SB_BASE_ASSET"
 mkdir -p "$WORK/golden"
-tar -xzf "$GOLDEN" -C "$WORK/golden" || die "解包 511 基线失败"
-[ -d "$WORK/golden/$SB_BASE_TOP" ] || die "511 基线缺少顶层目录 $SB_BASE_TOP"
+tar -xzf "$GOLDEN" -C "$WORK/golden" || die "解包锁定重放整树失败"
+[ -d "$WORK/golden/$SB_BASE_TOP" ] || die "锁定重放整树缺少顶层目录 $SB_BASE_TOP"
 
 # 3. replay official v1.14.4 + scripts/kernels/sing-box
 hotfix_dir="$HERE"
@@ -116,10 +116,10 @@ export SINGBOX_SOURCE_SHA256 SINGBOX_BUILD_TAGS
 
 . "$HERE/prepare-source.sh"
 
-# 4. compare replay tree with openbox-68 golden tree
-info "比对重放树与 511 基线($SB_BASE_TOP)"
+# 4. compare replay tree with the locked published source bundle
+info "比对重放树与锁定重放整树($SB_BASE_TOP)"
 "$PYTHON_BIN" "$COMPARE" \
   --expected "$WORK/golden/$SB_BASE_TOP" \
   --actual "$hotfix_src" \
   --rules "$RULES"
-info "sing-box 重放与 511 基线一致"
+info "sing-box 重放与锁定重放整树一致"

@@ -277,7 +277,7 @@ cp "$hotfix_dir/probe_transient_test.go" common/urltest/openbox_probe_transient_
 patch -p1 < "$hotfix_dir/load-balance-copy-hook.patch"
 
 # openbox-40: share the five-second background probe deadline; keep manual
-# overrides and business-connection dial budgets independent.
+# overrides and normal connection dial budgets independent.
 cp "$hotfix_dir/probe_defaults.go" common/urltest/openbox_probe_defaults.go
 patch -p1 < "$hotfix_dir/urltest-background-timeout.patch"
 cp "$hotfix_dir/urltest_timeout_test.go" protocol/group/openbox_timeout_test.go
@@ -288,9 +288,6 @@ patch -p1 < "$hotfix_dir/probe-quality.patch"
 cp "$hotfix_dir/probe_quality.go" common/urltest/openbox_probe_quality.go
 cp "$hotfix_dir/bandwidth_history.go" common/urltest/openbox_bandwidth.go
 cp "$hotfix_dir/bandwidth_group.go" protocol/group/openbox_bandwidth.go
-cp "$hotfix_dir/business_preference.go" protocol/group/openbox_business_preference.go
-cp "$hotfix_dir/business_preference_status.go" protocol/group/openbox_business_preference_status.go
-cp "$hotfix_dir/business_preference_test.go" protocol/group/openbox_business_preference_test.go
 cp "$hotfix_dir/bandwidth_route.go" route/openbox_bandwidth.go
 cp "$hotfix_dir/bandwidth_api.go" experimental/clashapi/openbox_bandwidth.go
 cp "$hotfix_dir/bandwidth_history_test.go" common/urltest/openbox_bandwidth_test.go
@@ -321,7 +318,7 @@ cp "$hotfix_dir/urltest_proxy_dial_test.go" common/urltest/openbox_proxy_dial_te
 patch -p1 < "$hotfix_dir/ech-fallback.patch"
 cp "$hotfix_dir/ech_fallback_test.go" common/tls/openbox_ech_fallback_test.go
 cp "$hotfix_dir/sip003_v2ray_tls_test.go" transport/sip003/openbox_v2ray_tls_test.go
-# Align Clash API 60s probe timeout, start-anchored fixed-interval cadence, router keepAlive, business winner 10s confirmation, and per-leaf TCP interrupt isolation.
+# Align Clash API 60s probe timeout, start-anchored fixed-interval cadence, router keepAlive, and per-leaf TCP interrupt isolation.
 patch -p1 < "$hotfix_dir/probe-scoring-alignment.patch"
 # Anti-starvation probe scheduling (execution-start reuse anchor, per-group fair queue with active urgency, and dynamic starvation-resistant freshWindow).
 cp "$hotfix_dir/probe_schedule.go" common/urltest/openbox_probe_schedule.go
@@ -337,7 +334,7 @@ hotfix_run_patch_tests() {
   CGO_ENABLED=0 "$hotfix_go" test -count=1 -timeout 30s github.com/sagernet/sing/common/bufio -run '^TestOpenBoxCachedStream' -v
   CGO_ENABLED=0 GOMAXPROCS=2 "$hotfix_go" test -p 2 -count=1 -timeout 30s -tags "$SINGBOX_BUILD_TAGS" \
     . ./dns ./dns/transport ./common/urltest ./common/openbox ./common/tls ./transport/sip003 ./protocol/group ./route ./common/trafficcontrol ./route/rule ./experimental/clashapi \
-    -run '^TestOpenBox(TCPDNS|HTTP|Probe|Bandwidth|BusinessPreference|UDPRoute|CachedPacket|DirectAnswer|RouteSet|HotOutbound|HotRuntime|Confirm|Reality|CertificatePin|ECHFallback|SIP003|Expected|Dial|URLTestWorkers|URLTestProbeTimeout|URLTestClosed|URLTestConfirmLeaf|URLTestProxyDial|RuleSetWatch|ResidentMemory|LogRouteChain|ConnectionFakeIP|NormalStreamCloseLogClassification)' -v
+    -run '^TestOpenBox(TCPDNS|HTTP|Probe|Bandwidth|UDPRoute|CachedPacket|DirectAnswer|RouteSet|HotOutbound|HotRuntime|Confirm|Reality|CertificatePin|ECHFallback|SIP003|Expected|Dial|URLTestWorkers|URLTestProbeTimeout|URLTestClosed|URLTestConfirmLeaf|URLTestProxyDial|RuleSetWatch|ResidentMemory|LogRouteChain|ConnectionFakeIP|NormalStreamCloseLogClassification)' -v
   # tcp22:SOCKS5 UDP 中继地址(sing 依赖里的补丁,纯 Go,哪个系统都能跑)
   CGO_ENABLED=0 "$hotfix_go" test -count=1 -timeout 30s github.com/sagernet/sing/protocol/socks -run '^TestOpenBoxSocksRelay' -v
   # tcp28: real TCP ownership, idle release, close/EOF/read errors, and the

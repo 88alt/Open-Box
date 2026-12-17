@@ -1,11 +1,15 @@
 //go:build go1.25
 
 package openbox
-import("fmt"
-"math"
-"sync"
-"testing"
-"time")
+
+import (
+	"fmt"
+	"math"
+	"sync"
+	"testing"
+	"time"
+)
+
 func TestOpenBoxBandwidthQualityScoreAndExpiry(t *testing.T) {
 	s := NewBandwidthState()
 	now := time.Now()
@@ -182,7 +186,7 @@ func TestOpenBoxBandwidthAliasesShareLoad(t *testing.T) {
 		t.Fatal("released reservations retained")
 	}
 }
-func TestOpenBoxBandwidthBusinessPreferenceSharesAtomicOccupancy(t *testing.T) {
+func TestOpenBoxBandwidthAtomicOccupancyPreference(t *testing.T) {
 	s := NewBandwidthState()
 	s.SetAliases(map[string]string{"a": "physical-a", "alias-a": "physical-a", "b": "physical-b", "c": "physical-c"})
 	tags := []string{"a", "b", "c"}
@@ -208,7 +212,7 @@ func TestOpenBoxBandwidthBusinessPreferenceSharesAtomicOccupancy(t *testing.T) {
 		t.Fatal("preference escaped alias occupancy guard")
 	}
 }
-func TestOpenBoxBandwidthBusinessConcurrentReservationsStayBalanced(t *testing.T) {
+func TestOpenBoxBandwidthConcurrentReservationsStayBalanced(t *testing.T) {
 	s := NewBandwidthState()
 	tags := []string{"a", "b", "c"}
 	weights := map[string]float64{"a": 1, "b": 1, "c": 1}
@@ -266,7 +270,7 @@ func TestOpenBoxBandwidthFailedProbeCannotBorrowMedianAndWeightedTierPreference(
 
 	// Weighted occupancy tier: when high-weight A has 4 active connections and
 	// peer-tier B has 3 active connections (lower weighted load ratio 3/wB < 5/wA),
-	// PickWithPreference must expose B in eligible so businessPreference keeps working.
+	// PickWithPreference must expose B in eligible for the weighted occupancy tier.
 	ws := NewBandwidthState()
 	tags := []string{"a", "b"}
 	weights := LoadBalanceWeightsFromScores(map[string]float64{"a": 95, "b": 82})
@@ -285,7 +289,7 @@ func TestOpenBoxBandwidthFailedProbeCannotBorrowMedianAndWeightedTierPreference(
 		return baseline
 	})
 	if picked != 1 {
-		t.Fatalf("weighted steady-state blocked lower-ratio peer B from businessPreference tier: picked=%d weights=%v", picked, weights)
+		t.Fatalf("weighted steady-state blocked lower-ratio peer B from preference tier: picked=%d weights=%v", picked, weights)
 	}
 }
 func TestOpenBoxBandwidthThreeTierHierarchyAndFallbacks(t *testing.T) {

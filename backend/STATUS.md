@@ -12,7 +12,7 @@
 - 阶段二：`backend/docs/RECONCILE-511.md`；清单 `backend/docs/CHECKLIST-511.md`，读完并登记 3,564/3,564；已对账 8,832/8,832（511 静态 3,474/3,474，462 语义 5,358/5,358）；对账表差异/缺失 **0**，`[ ]` **0**；需真机验证项 **0**。只剩 Docker 运行时因环境没有 docker 无法验收，见「已知限制」。
 
 ### 2026-12-17 内核基线钉死 v0.1.511
-- 按维护者取舍：main 发布/CI 默认内核改为对齐基线 `v0.1.511`（sing-box `1.14.4-openbox-68`、mihomo `v1.19.34-openbox.29`），不再自动取备份仓最新 `v0.1.*`。
+- 按维护者取舍：main 发布/CI 默认内核以 `v0.1.511` 为基线源码；批次 5 删除业务优先后当前补丁版本为 sing-box `1.14.4-openbox-69`、mihomo `v1.19.34-openbox.30`，不再自动取备份仓最新 `v0.1.*`。
 - 唯一锁清单：`scripts/kernels/kernels.lock.json`（版本/资产/来源 URL/SHA256/顶层目录 + 官方上游源码登记）；`resolve-kernel-release.sh` 默认离线读锁；`check-upstream` 仍报告上游最新但 `kernel_ref`/资产指向锁定基线。详见 `backend/docs/KERNEL-LOCK.md`。
 - 批次 0（已完成，2026-12-17）：固定 Release `mihomo_sing-box`（pre-release）已建；新增 `.github/workflows/kernel-sources.yml`，从锁读取并镜像官方 `sing-box v1.14.4` / `mihomo v1.19.34` 源码包，同名资产不覆盖；`scripts/kernels/{sing-box,mihomo}` 目录与 `*.patch/*.diff/*.series` LF 规则已加。工作流 run #2 成功，两官方包已上传固定 Release，从自有 Release 下载复算 SHA256 与锁一致（`0958ccd2…` / `e3284a44…`），可进入批次 1。
 - 批次 1（已完成，2026-12-17）：`scripts/kernels/sing-box/` 迁入 184 个补丁集文件；`versions.sh`/`prepare-source.sh` 改从自有固定 Release 读取官方源码并保留 Go 1.25.5/标签固定；新增共享 `scripts/kernels/lib/compare-trees.py`、`compare-rules.txt`、`scripts/kernels/sing-box/verify-replay.sh` 与路径触发的 `.github/workflows/kernels-replay.yml`。本地实际重放对 511 基线 2383/2383 文件一致（缺失 0、多出 0、变更 0）；GitHub Actions `Kernel replay` 与 `Backend` CI 均成功。
@@ -20,6 +20,7 @@
 - 批次 3（已完成，2026-12-17）：`scripts/kernels/mihomo/deps/baselines.json` 记录官方 `v1.19.34 go.mod` 四个依赖版本与 sum；四个 deps 各有 overlay（1 个新增测试）+ 独立补丁（修改 6/1/1/2 个文件）+ series；`verify-replay.sh` 扩展为校验模块版本/sum、重放完整树；本地全树 1482/1482 文件一致（排除 6 个 `.orig`，缺失/多出/变更 0）；`kernels-replay.yml` mihomo job 加 Go 1.26.11 与模块缓存；GitHub Actions `Kernel replay`（mihomo + sing-box）与 `Backend` CI 均成功。
 - 批次 4（已完成，2026-12-17）：锁升 schema 3，新增 `upstream_ref`/`patchset_sha256`；新增 `scripts/kernels/lib/patchset-hash.py` 并接入 resolver 与 Kernel replay CI 校验；`build-kernels.sh` 切到官方固定 Release 源包 + sing-box `prepare-source.sh` / mihomo `prepare-source.sh` 重放，本地 amd64 实编两个内核成功；`kernel-fingerprint.sh` 与缓存键计入补丁集哈希；BUILD-INFO（单内核 + 包根）增加 `upstream_ref`/`patchset_sha256`/官方 `upstream_repo`；`check-upstream` 两边都盯（作者 v0.1.518 + 官方 sing-box v1.14.9 / mihomo v1.19.35 仅提示）。新增确定性整树打包与 `publish-kernel-sources` 工作流，成功上传 sing-box `0fd481d1…9d1b` / mihomo `bd30b944…a176` 到固定 Release，`kernels[].url`/SHA 已切换，重放脚本本地复验通过；`Kernel replay`/`Backend` CI 成功。
 - 原 `v0.1.516` 内核（openbox-70/.31）与 `.5` 不同，已造成 mihomo SAFE_PATHS/热配置路径行为差异；基于 511 的结论必须在 511 内核上重新跑矩阵确认。
+- 批次 5（本地完成，2026-12-18，待固定 Release 上传与 CI）：删除内核业务优选（例外 C 内核层），sing-box 与 mihomo 补丁集/overlay 中业务优选代码与挂钩清零，`ipTypeBusiness` 保留；C 全范围扫描确认 panel/backend/core 无活跃功能，仅留旧库字段丢弃/忽略测试与例外清单配置；生成器实测输出无相关字段。版本升至 `1.14.4-openbox-69` / `v1.19.34-openbox.30`，确定性整树源码 `1635d5cc…fb74` / `741480c5…f52d` 待 `publish-kernel-sources` 上传，本地 sing-box 受影响包测试与 mihomo Linux 交叉编译通过。
 
 ### 2026-12-17 订阅管理专项补齐（0064–0069）
 

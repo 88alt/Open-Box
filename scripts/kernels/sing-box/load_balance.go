@@ -65,25 +65,24 @@ type balanceMember struct {
 type LoadBalance struct {
 	bandwidthEnabled bool
 	nodeScoreWeights *option.NodeScoreWeights
-	business         *businessPreference
 	outbound.Adapter
-	manager    adapter.OutboundManager
-	history    *urltest.HistoryStorage
-	tags       []string
-	link       string
-	expected   urltest.ExpectedStatus
+	manager       adapter.OutboundManager
+	history       *urltest.HistoryStorage
+	tags          []string
+	link          string
+	expected      urltest.ExpectedStatus
 	interval      time.Duration
 	timeout       time.Duration
 	customTimeout bool
 	access        sync.Mutex
-	members    []balanceMember
-	cursor     int
-	closed     bool
-	cancel     context.CancelFunc
-	wake       chan struct{}
-	targets     map[balanceTargetKey]*balanceTargetHealth
-	targetTurn  bool
-	lastTraffic atomic.Int64
+	members       []balanceMember
+	cursor        int
+	closed        bool
+	cancel        context.CancelFunc
+	wake          chan struct{}
+	targets       map[balanceTargetKey]*balanceTargetHealth
+	targetTurn    bool
+	lastTraffic   atomic.Int64
 
 	idleCandidates []int // reused under access
 }
@@ -120,7 +119,6 @@ func NewLoadBalance(ctx context.Context, _ adapter.Router, _ log.ContextLogger, 
 	return &LoadBalance{
 		bandwidthEnabled: options.Bandwidth,
 		nodeScoreWeights: options.NodeScoreWeights,
-		business:         newBusinessPreference(options.BusinessPreference, 0),
 		Adapter:          outbound.NewAdapter(LoadBalanceType, tag, []string{N.NetworkTCP, N.NetworkUDP}, options.Outbounds),
 		manager:          service.FromContext[adapter.OutboundManager](ctx), history: service.PtrFromContext[urltest.HistoryStorage](ctx),
 		tags: append([]string(nil), options.Outbounds...), link: link, expected: expected, interval: interval, timeout: rawTimeout, customTimeout: customTimeout, wake: make(chan struct{}, 1),
@@ -182,70 +180,6 @@ func (s *LoadBalance) Close() error {
 func (s *LoadBalance) All() []string        { return append([]string{}, s.tags...) }
 func (s *LoadBalance) References() []string { return s.All() }
 
-func (s *LoadBalance) BusinessPreferenceStatus(now time.Time) *BusinessPreferenceStatus {
-	if s.business == nil {
-		return nil
-	}
-	s.access.Lock()
-	defer s.access.Unlock()
-	status := s.business.snapshot(now)
-	if s.closed {
-		return status
-	}
-	window := s.freshWindow()
-	healthyMembers := make([]*balanceMember, 0, len(s.members))
-	for i := range s.members {
-		member := &s.members[i]
-		if member.state == balanceHealthy && member.failed[0].IsZero() &&
-			isBusinessProxy(member.outbound) &&
-			slices.Contains(member.outbound.Network(), N.NetworkTCP) &&
-			!member.checked.After(now) && now.Sub(member.checked) <= window {
-			healthyMembers = append(healthyMembers, member)
-		}
-	}
-	if len(healthyMembers) < 2 {
-		status.HasBackup = false
-		return status
-	}
-	if !s.bandwidthEnabled || s.history == nil {
-		status.HasBackup = true
-		return status
-	}
-	bw := s.history.Bandwidth()
-	probes := make(map[string]urltest.ProbeQuality, len(healthyMembers))
-	for _, member := range healthyMembers {
-		probe := member.quality
-		if probe.Delay == 0 {
-			probe.Delay = float64(member.delay)
-		}
-		tag := member.outbound.Tag()
-		probes[tag] = bw.MergeQuality(tag, s.link, s.expected.String(), probe, now)
-	}
-	scores, weights, ok := bw.LoadBalanceWeightsForUntried(probes, nil, now, s.nodeScoreWeights)
-	if !ok || len(weights) == 0 {
-		status.HasBackup = len(healthyMembers) >= 2
-		return status
-	}
-	topScore := -1.0
-	for tag, w := range weights {
-		if w > 0 {
-			if sc, has := scores[tag]; has && sc > topScore {
-				topScore = sc
-			}
-		}
-	}
-	eligible := 0
-	for tag, w := range weights {
-		if w > 0 {
-			if sc, has := scores[tag]; has && topScore-sc <= businessPeerScoreMargin {
-				eligible++
-			}
-		}
-	}
-	status.HasBackup = eligible >= 2
-	return status
-}
-
 type BalanceMemberStatus struct {
 	Name         string             `json:"name"`
 	Active       int                `json:"active"`
@@ -296,23 +230,6 @@ func (s *LoadBalance) Status() []BalanceMemberStatus {
 // Reserve under the same lock as selection: simultaneous connects cannot all
 // observe the same idle node. Active includes in-flight dials and UDP sessions.
 func (s *LoadBalance) reserve(network string, tried map[int]bool, destination ...M.Socksaddr) (int, adapter.Outbound, int) {
-	return s.reserveBusiness(network, tried, nil, destination...)
-}
-
-type balanceBusinessSelection struct {
-	target  businessTarget
-	observe bool
-	choose  bool
-	hedge   bool
-	choice  businessChoice
-	lease   uint64
-	from    string
-	started time.Time
-}
-
-// All selection, including a target preference, stays in the reservation
-// transaction. A business winner cannot jump out of the permitted load tier.
-func (s *LoadBalance) reserveBusiness(network string, tried map[int]bool, business *balanceBusinessSelection, destination ...M.Socksaddr) (int, adapter.Outbound, int) {
 	s.access.Lock()
 	if s.closed {
 		s.access.Unlock()
@@ -323,13 +240,9 @@ func (s *LoadBalance) reserveBusiness(network string, tried map[int]bool, busine
 		netIndex = 1
 	}
 	if s.bandwidthEnabled && s.history != nil {
-		if picked, candidates, ok, coldUpgradeTag := s.reserveBandwidthBusinessLocked(network, tried, business, destination...); ok {
+		if picked, candidates, ok, coldUpgradeTag := s.reserveBandwidthLocked(network, tried, destination...); ok {
 			s.members[picked].active[netIndex]++
-			if business != nil && business.choice != businessOriginal {
-				s.cursor = (s.cursor + 1) % len(s.members)
-			} else {
-				s.cursor = (picked + 1) % len(s.members)
-			}
+			s.cursor = (picked + 1) % len(s.members)
 			member := s.members[picked].outbound
 			probeLink := urltest.ProbeLink(s.link, s.expected)
 			s.access.Unlock()
@@ -356,11 +269,7 @@ func (s *LoadBalance) reserveBusiness(network string, tried map[int]bool, busine
 			if tried[i] || !slices.Contains(m.outbound.Network(), N.NetworkName(network)) {
 				continue
 			}
-			if netIndex == 0 && len(destination) > 0 && s.targetExcludedBusinessLocked(i, destination[0], now, business) {
-				continue
-			}
-			if business != nil && business.observe && s.business.excluded(business.target, m.outbound, now) &&
-				!(business.choose && s.business.recoveryDue(business.target, m.outbound, now)) {
+			if netIndex == 0 && len(destination) > 0 && s.targetExcludedLocked(i, destination[0], now) {
 				continue
 			}
 			s.clearExpiredUDPFailureLocked(m, now)
@@ -410,83 +319,12 @@ func (s *LoadBalance) reserveBusiness(network string, tried map[int]bool, busine
 			}
 		}
 	}
-	best = s.preferBusinessWithScoresLocked(best, idle, business, businessScoreContext{}, now, window)
 	s.members[best].active[netIndex]++
 	if s.history != nil {
 		s.history.Bandwidth().Reserve(s.members[best].outbound.Tag(), []string{s.Tag()})
 	}
-	if business != nil && business.choice != businessOriginal {
-		s.cursor = (s.cursor + 1) % len(s.members)
-	} else {
-		s.cursor = (best + 1) % len(s.members)
-	}
+	s.cursor = (best + 1) % len(s.members)
 	return best, s.members[best].outbound, candidates
-}
-
-func (s *LoadBalance) preferBusinessLocked(baseline int, eligible []int, business *balanceBusinessSelection, now time.Time) int {
-	return s.preferBusinessWithScoresLocked(baseline, eligible, business, businessScoreContext{}, now, s.freshWindow())
-}
-
-func (s *LoadBalance) preferBusinessScoredLocked(baseline int, eligible []int, business *balanceBusinessSelection, scores map[string]float64, now time.Time) int {
-	return s.preferBusinessWithScoresLocked(baseline, eligible, business, businessScoreContext{scores: scores}, now, s.freshWindow())
-}
-
-func (s *LoadBalance) preferBusinessWithScoresLocked(baseline int, eligible []int, business *balanceBusinessSelection, scoreCtx businessScoreContext, now time.Time, freshWindow time.Duration) int {
-	if s.business == nil || business == nil || !business.observe || (!business.choose && !business.hedge) || baseline < 0 {
-		return baseline
-	}
-	business.from = s.members[baseline].outbound.Tag()
-	// Unknown generic health never earns a business advantage.
-	if s.members[baseline].state != balanceHealthy {
-		return baseline
-	}
-	if freshWindow <= 0 {
-		freshWindow = s.freshWindow()
-	}
-	memberDelay := func(index int) uint32 {
-		m := &s.members[index]
-		if m.delay > 0 && now.Sub(m.checked) <= freshWindow {
-			return m.delay
-		}
-		return 0
-	}
-	orderedEligible := make([]int, 0, len(eligible))
-	for _, index := range eligible {
-		if s.members[index].state == balanceHealthy {
-			orderedEligible = append(orderedEligible, index)
-		}
-	}
-	// Pre-sort healthy candidates by base probe delay ascending so unscored trials
-	// try lower-latency candidates first and scored ties break by lowest delay.
-	slices.SortStableFunc(orderedEligible, func(a, b int) int {
-		da, db := memberDelay(a), memberDelay(b)
-		if da == db {
-			return 0
-		}
-		if da == 0 {
-			return 1
-		}
-		if db == 0 {
-			return -1
-		}
-		if da < db {
-			return -1
-		}
-		return 1
-	})
-	candidates := make([]adapter.Outbound, 0, len(orderedEligible))
-	for _, index := range orderedEligible {
-		candidates = append(candidates, s.members[index].outbound)
-	}
-	selected, reason, lease := s.business.chooseAttemptForBalanceWithScores(business.target, s.members[baseline].outbound, candidates, scoreCtx, now, !business.choose)
-	for _, index := range eligible {
-		if s.members[index].outbound == selected {
-			business.choice = reason
-			business.lease = lease
-			return index
-		}
-	}
-	return baseline
 }
 
 func (s *LoadBalance) release(index int, network string, failed bool) {
@@ -504,7 +342,7 @@ func (s *LoadBalance) release(index int, network string, failed bool) {
 	if failed {
 		at := time.Now()
 		m.failed[n] = at
-		// Repeated failures cannot turn every business request into a probe.
+		// Repeated failures cannot turn every request into a probe.
 		due := at
 		if earliest := m.lastRecheck.Add(s.recoveryInterval()); earliest.After(due) {
 			due = earliest
@@ -600,16 +438,13 @@ func (s *LoadBalance) DialContext(ctx context.Context, network string, destinati
 	}
 	s.touchTraffic()
 	healthDestination := balanceApplicationDestination(ctx, destination)
-	conn, member, memberIndex, release, business, err := balanceConnect(s, ctx, network, func(attemptCtx context.Context, budget time.Duration, member adapter.Outbound) (net.Conn, error) {
+	conn, member, memberIndex, release, err := balanceConnect(s, ctx, network, func(attemptCtx context.Context, budget time.Duration, member adapter.Outbound) (net.Conn, error) {
 		return dialAttempt(attemptCtx, budget, member, network, destination)
 	}, healthDestination, destination)
 	if err != nil {
 		return nil, err
 	}
 	s.record(ctx, member)
-	if business.observe {
-		conn = s.business.wrapConn(ctx, conn, business.target, member, business.choice, business.from, business.started, business.lease)
-	}
 	var detachFn func()
 	doneAttach := make(chan struct{})
 	observed := &balanceConn{
@@ -628,9 +463,6 @@ func (s *LoadBalance) DialContext(ctx context.Context, network string, destinati
 		member:          member,
 		tcp:             N.NetworkName(network) == N.NetworkTCP,
 	}
-	if business.observe {
-		observed.businessTarget = &business.target
-	}
 	detachFn = s.attachMemberConn(memberIndex, observed, interrupt.IsExternalConnectionFromContext(ctx))
 	close(doneAttach)
 	return observed, nil
@@ -642,19 +474,14 @@ type balanceConnectResult[T io.Closer] struct {
 	index     int
 	release   func()
 	err       error
-	business  balanceBusinessSelection
 	proxyPath *adapter.OpenBoxProxyPath
 }
 
 // Keep a full handshake allowance for each member while hedging a stalled dial.
 // Only transport connections race: application bytes are sent once, after a
 // winner is returned. Bound in-flight attempts and close every losing result.
-func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network string, attempt func(context.Context, time.Duration, adapter.Outbound) (T, error), destination ...M.Socksaddr) (T, adapter.Outbound, int, func(), balanceBusinessSelection, error) {
+func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network string, attempt func(context.Context, time.Duration, adapter.Outbound) (T, error), destination ...M.Socksaddr) (T, adapter.Outbound, int, func(), error) {
 	var zero T
-	var original balanceBusinessSelection
-	if s.business != nil && N.NetworkName(network) == N.NetworkTCP && len(destination) > 0 {
-		original.target, original.observe = businessDestination(ctx, destination[len(destination)-1])
-	}
 	deadline := time.Now().Add(15 * time.Second)
 	if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
 		deadline = d
@@ -675,9 +502,6 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 					if r.err == nil {
 						r.conn.Close()
 						r.release()
-						if r.business.observe {
-							s.business.finishAttempt(r.business.target, r.member, r.business.lease)
-						}
 					}
 				}
 			}()
@@ -687,11 +511,8 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 		if ctx.Err() != nil || time.Until(deadline) <= 0 {
 			return false
 		}
-		business := original
-		business.choose = len(tried) == 0
-		business.hedge = len(tried) > 0
-		business.started = time.Now()
-		i, member, _ := s.reserveBusiness(network, tried, &business, destination...)
+		started := time.Now()
+		i, member, _ := s.reserve(network, tried, destination...)
 		if member == nil {
 			return false
 		}
@@ -704,7 +525,7 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 		var released sync.Once
 		release := func(failed bool) { released.Do(func() { s.release(i, network, failed) }) }
 		pending[i] = func() { cancel(); release(false) }
-		pendingStart[i] = business.started
+		pendingStart[i] = started
 		dialTimeout := s.dialTimeout()
 		budget := min(dialTimeout, time.Until(deadline))
 		go func() {
@@ -714,22 +535,12 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 				callerTimeout := budget < dialTimeout && errors.Is(err, context.DeadlineExceeded)
 				failed := attemptCtx.Err() == nil && ctx.Err() == nil && !callerTimeout && time.Now().Before(deadline)
 				if failed && N.NetworkName(network) == N.NetworkTCP && len(destination) > 0 {
-					var target *businessTarget
-					if business.observe {
-						target = &business.target
-						if budget >= time.Second && businessDialFailure(err) {
-							s.business.record(business.target, member, time.Now(), 0)
-						}
-					}
-					s.recordTargetFailureWithBusiness(i, destination[0], time.Now(), true, target, destination[1:]...)
-				}
-				if business.observe {
-					s.business.finishAttempt(business.target, member, business.lease)
+					s.recordTargetFailure(i, destination[0], time.Now(), true, destination[1:]...)
 				}
 				release(failed)
 				cancel()
 			}
-			results <- balanceConnectResult[T]{conn: conn, member: member, index: i, err: err, business: business, proxyPath: proxyPath, release: func() { cancel(); release(false) }}
+			results <- balanceConnectResult[T]{conn: conn, member: member, index: i, err: err, proxyPath: proxyPath, release: func() { cancel(); release(false) }}
 		}()
 		return true
 	}
@@ -740,19 +551,19 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 	var last error
 	for {
 		if err := ctx.Err(); err != nil {
-			return zero, nil, -1, nil, original, err
+			return zero, nil, -1, nil, err
 		}
 		if len(pending) == 0 && !start() {
 			if last == nil {
 				last = errors.New("no available load balance node")
 			}
-			return zero, nil, -1, nil, original, last
+			return zero, nil, -1, nil, last
 		}
 		select {
 		case <-ctx.Done():
-			return zero, nil, -1, nil, original, ctx.Err()
+			return zero, nil, -1, nil, ctx.Err()
 		case <-timer.C:
-			return zero, nil, -1, nil, original, context.DeadlineExceeded
+			return zero, nil, -1, nil, context.DeadlineExceeded
 		case <-stagger.C:
 			if len(pending) < parallel {
 				start()
@@ -773,7 +584,7 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 				s.recordHedgeOutcome(r.index, stalled)
 				parent := adapter.OpenBoxProxyPathFrom(ctx)
 				parent.Record(r.proxyPath.Hops())
-				return r.conn, r.member, r.index, r.release, r.business, nil
+				return r.conn, r.member, r.index, r.release, nil
 			}
 			last = r.err
 			start()
@@ -785,7 +596,7 @@ func balanceConnect[T io.Closer](s *LoadBalance, ctx context.Context, network st
 // of an existing QUIC/UDP session across different public source addresses.
 func (s *LoadBalance) ListenPacket(ctx context.Context, destination M.Socksaddr) (net.PacketConn, error) {
 	s.touchTraffic()
-	conn, member, memberIndex, release, _, err := balanceConnect(s, ctx, N.NetworkUDP, func(attemptCtx context.Context, budget time.Duration, member adapter.Outbound) (net.PacketConn, error) {
+	conn, member, memberIndex, release, err := balanceConnect(s, ctx, N.NetworkUDP, func(attemptCtx context.Context, budget time.Duration, member adapter.Outbound) (net.PacketConn, error) {
 		return balancePacketAttempt(attemptCtx, budget, member, destination)
 	})
 	if err != nil {
