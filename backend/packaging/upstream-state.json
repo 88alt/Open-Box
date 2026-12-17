@@ -10,7 +10,7 @@
   ],
   "kernel_source": {
     "tag": "v0.1.516",
-    "tag_commit": "d391734cc9782cb62149db9fb77109084f79ab06",
+    "tag_commit": "1a2248e349ec7d26f94e61ada9e7d426e3904b34",
     "singbox_asset": "sing-box-1.14.4-openbox-70-source.tar.gz",
     "mihomo_asset": "mihomo-v1.19.34-openbox.31-source.tar.gz",
     "has_source": true,
