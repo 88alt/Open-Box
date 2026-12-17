@@ -363,7 +363,7 @@ func TestFetchConnectReason(t *testing.T) {
 	addr := ln.Addr().String()
 	_ = ln.Close()
 	_, err = Fetch(ctx, nil, "http://"+addr+"/s/x?token=SECRET", "")
-	if err == nil || !strings.Contains(err.Error(), "拒绝连接") || strings.Contains(err.Error(), "SECRET") {
+	if err == nil || !strings.Contains(err.Error(), "curl: (7) Failed to connect to") || strings.Contains(err.Error(), "SECRET") {
 		t.Fatalf("refused: err=%v", err)
 	}
 }

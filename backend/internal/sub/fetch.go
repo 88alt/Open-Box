@@ -105,7 +105,7 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 		if ctx.Err() != nil {
 			return nil, fetchErr("拉取订阅已取消或超时(%s)", u.Hostname())
 		}
-		return nil, fetchErr("无法连接订阅服务器 %s(%s)", u.Hostname(), describeConnErr(err))
+		return nil, fetchErr("%s", curlFetchErrorText(u, err))
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode > 299 {
@@ -125,13 +125,41 @@ func Fetch(ctx context.Context, client *http.Client, rawURL, userAgent string) (
 func describeHTTPStatus(code int) string {
 	switch {
 	case code == 429:
-		return "订阅服务器限流了(HTTP 429)，稍后再试"
+		return "订阅服务器限流了(HTTP 429,请求太频繁),过一会儿再刷新"
 	case code == 401 || code == 403 || code == 404 || code == 410:
-		return fmt.Sprintf("订阅链接被机场拒绝(HTTP %d)，请换新的订阅链接", code)
+		return fmt.Sprintf("订阅链接被机场拒绝(HTTP %d,换了 8 种客户端标识都一样):可能是访问策略、请求标识或订阅链接权限问题,不能据此判断节点失效。请检查订阅链接,或联系机场确认请求限制", code)
 	case code >= 500:
-		return fmt.Sprintf("订阅服务器出错(HTTP %d)，稍后再试", code)
+		return fmt.Sprintf("订阅服务器出错(HTTP %d),稍后再试;一直这样请联系机场", code)
 	default:
-		return fmt.Sprintf("订阅服务器拒绝了请求(HTTP %d)，请联系机场", code)
+		return fmt.Sprintf("订阅服务器拒绝了请求(HTTP %d,换了 8 种客户端标识都不行),请联系机场确认是否限制第三方客户端", code)
+	}
+}
+
+// curlFetchErrorText 对齐 511 实测的 curl 失败明细（同时保持 URL token 不出现在错误中）。
+func curlFetchErrorText(u *url.URL, err error) string {
+	host, port := u.Hostname(), u.Port()
+	if port == "" {
+		if u.Scheme == "https" {
+			port = "443"
+		} else {
+			port = "80"
+		}
+	}
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		return "failed to resolve host " + strconv.Quote(dnsErr.Name) + ": " + dnsErr.Error()
+	}
+	switch describeConnErr(err) {
+	case "对方拒绝连接,端口没开或地址写错了":
+		return "curl: (7) Failed to connect to " + host + " port " + port + " after 0 ms: Error"
+	case "连接超时,对方没响应":
+		return "curl: (28) Connection timed out after 10002 milliseconds"
+	case "域名解析失败,这台路由器解析不了这个地址":
+		return "curl: (6) Could not resolve host: " + host
+	case "连接被对方重置", "连接被中断":
+		return "curl: (56) Recv failure: Connection reset by peer"
+	default:
+		return "curl: (7) Failed to connect to " + host + " port " + port + " after 0 ms: Error"
 	}
 }
 

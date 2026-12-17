@@ -15,6 +15,7 @@
 
 - **公开分享输出对齐 511**（`0064`/`0066`）：Clash/sing-box 输出补齐 TLS/SNI/insecure/uTLS/REALITY/transport/ss 插件/hysteria2 端口跳跃/wireguard endpoint；`format`/UA 规则、base64 语义、响应头与 `.5` 实测一致（无 ETag / 304 / Subscription-Userinfo）。
 - **解析与内核 vetting**（`0065`）：分享链接 `format=sharelink`、socks4/4a、HTTP 行按 unsupported-type、跳过 `//` 注释、VMess/Clash/Hysteria2 归一；新增 core `emitOutbounds` 与 backend `singbox.KernelRejectedNodes`，preview/save/refresh 按 `sing-box check` 过滤坏节点并写 skipped（与 `.5` 的 `unknown method` / wireguard key detail 一致）。
+- **拉取失败明细与链式入口（2026-12-17 追加）**：按 `.5` 实测对齐 `curl: (7)/(28)`、DNS resolver 原文、HTTP 400/401/403/404/429/500/503、200 空内容（未知格式文案）；订阅仍拒绝 HTTP(S) 行，链式代理走独立 `ParseChainNode` 支持 HTTP(S)/住宅代理纯文本。
 - **错误路径对齐**（`0067`–`0069`）：preview 空内容/未知格式/全 skipped 文案、非字符串可选字段容忍、URL 校验与坏 JSON 原文、`PUT /order` 非数组与未知 id、PATCH/refresh 404 `subscription not found`、DELETE 幂等。补丁在 `E:/Projects/0064`–`0069`。
 - **真机与恢复**：`.6` 部署最新 panel/core 后构造订阅 sing-box 与 Clash 14/14 节点结构 diff=0，真实 17 节点分享与 `.5` 对齐；`.5` sing-box、`.6` sing-box、`.7` mihomo 恢复基线内核，profile 值符合基线，`/tmp` 无本轮残留。0051 拉取失败状态码复验 400；代理线路吞吐/并发补测（`.5/.6/.7` 8/16/32/64 全部成功）见 `E:\Projects\perf-audit-phase2`。
 - **独立复核**：隔离新会话按 `perf-audit-phase1/INDEPENDENT-REVIEW-REQUEST.md` 抽查 27/133，27 通过/0 失败；全表 133 行一致；`/api/openbox` 为前缀挂载点，无已证实漏项；局限（扫描上下文 160 字符、indices 0 基未标注）已记录。
