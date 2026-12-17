@@ -5,6 +5,7 @@
 - sing-box：`1.14.4-openbox-68`
 - mihomo：`v1.19.34-openbox.29`
 - 唯一清单：`backend/packaging/kernels.lock.json`（版本、资产名、下载 URL、SHA256、解包顶层目录）
+- 下载源只能是自有备份 release（`timeflysoon/Open-Box`）；**不得指向上游作者仓库（liandu2024/Open-Box）**，上游 release 可能很快删除或替换。resolver 会校验 URL 属于 `backup_repo` 与基线 tag。
 - 构建读取：`backend/packaging/resolve-kernel-release.sh` 默认离线读锁；`build-kernels.sh` / `build-package.sh` / `kernel-fingerprint.sh` 都通过它取同一份值。
 - 上游探测：`check-upstream` 仍会报告作者最新（例如 `v0.1.516`），但输出 `kernel_ref` 是锁定的构建基线，不会自动采用最新内核。`KERNEL_SOURCE_TAG` / `--tag` 仅作为显式临时实验覆盖，不是默认构建路径。
 

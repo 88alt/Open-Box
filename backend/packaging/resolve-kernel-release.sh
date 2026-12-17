@@ -67,7 +67,7 @@ if [ -z "$TAG" ]; then
   LOCK="$HERE/kernels.lock.json"
   [ -f "$LOCK" ] || die "找不到基线锁文件 $LOCK(构建必须钉死内核基线)"
   if ! _lock_out=$(python3 - "$LOCK" <<'LOCKEOF'
-import json, re, sys
+import json, os, re, sys
 p = sys.argv[1]
 d = json.load(open(p, encoding="utf-8"))
 def fail(msg):
@@ -87,8 +87,16 @@ for name, x in (("sing-box", sb), ("mihomo", mh)):
     if not x.get("top_dir"):
         fail(name + " 缺少 top_dir")
 base_url = d.get("source_base") or ""
-if not base_url.startswith("https://"):
-    fail("缺少 source_base")
+repo = d.get("backup_repo") or ""
+if not repo or repo != os.environ.get("KERNEL_BACKUP_REPO", repo):
+    fail("backup_repo 与 KERNEL_BACKUP_REPO 不一致")
+prefix_no_slash = "https://github.com/%s/releases/download/%s" % (repo, base)
+prefix = prefix_no_slash + "/"
+if base_url.rstrip("/") != prefix_no_slash:
+    fail("source_base 必须指向自有备份 release: " + prefix_no_slash)
+for name, x in (("sing-box", sb), ("mihomo", mh)):
+    if not (x.get("url") or "").startswith(prefix):
+        fail(name + " url 必须指向自有备份 release")
 sb_ver, sb_patch = sb["version"].split("-", 1)
 mh_ver, mh_patch = mh["version"].split("-", 1)
 fields = {
