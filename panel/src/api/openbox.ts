@@ -545,10 +545,10 @@ export interface OpenboxSubscriptionSaveResult {
   skipped: OpenboxSkippedNode[]
   // 节点池变没变:变了面板提示"重启内核生效"(订阅的动作从不自动重启内核)
   changed?: boolean
-  // 变了之后内核用上没有:ok=false 且 pendingRestart.pending=true 时提示"部分变更需重启内核后生效"。节点没变时不带。
-  // skipped 是「连核心里都还没有这份配置」:not-running(内核没跑)/ not-deployed(还没有已部署配置),
-  // 这时只说「已保存」;message 是热更新本身失败的原因(上游 v0.1.509 的 applied)。
-  applied?: { ok?: boolean; skipped?: string; message?: string; pendingRestart?: { pending: boolean; reasons?: string[] } }
+  // 节点变了后的在线应用结果:ok 是这次在线更新是否成功,changed 是换掉的条目数;待重启看 pendingRestart.pending。
+  // 节点没变时不带;skipped 是「连核心里都还没有这份配置」:not-running / not-deployed,这时只说「已保存」;
+  // message 是热更新本身失败的原因(上游 v0.1.509 的 applied)。
+  applied?: { ok?: boolean; changed?: number; skipped?: string; message?: string; pendingRestart?: { pending: boolean; reasons?: string[] } }
   // 降级说明:登录来源的定期更新先自动登录、登录失败时退回用原链接刷新,这时带着失败原因。
   // 有它就按「降级」提示(文案 subscriptionRefreshDegraded),不再说「刷新成功」
   warning?: string

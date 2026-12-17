@@ -647,6 +647,59 @@ func TestAppliedInSaveAndRefresh(t *testing.T) {
 	}
 }
 
+// 462 applyIfChanged → applyNow:节点池变了要在返回前同步在线更新,响应带 applied.changed/ok/message;
+// 511 增量:ok 是热更新是否成功,pendingRestart 是最终是否还要重启(消息面板按它提示)。
+func TestAppliedRunsHotUpdateBeforeReturning(t *testing.T) {
+	e := newEnv(t)
+	e.pages["https://a"] = links("A", "B")
+	applyCalls := 0
+	pending := false
+	result := ApplyResult{OK: true, Changed: 2}
+	mux := http.NewServeMux()
+	Register(mux, Deps{
+		Subs:    e.svc,
+		Runtime: func(context.Context) (bool, bool) { return true, true },
+		Apply: func(context.Context) ApplyResult {
+			applyCalls++
+			return result
+		},
+		Pending: func(context.Context) (bool, []string) {
+			reasons := []string{}
+			if pending {
+				reasons = []string{"nodes"}
+			}
+			return pending, reasons
+		},
+	})
+	e.h = mux
+
+	code, m := e.do("POST", "/api/openbox/subscriptions", map[string]any{
+		"name": "S", "url": "https://a", "renameOptions": map[string]any{"enabled": false},
+	})
+	ap, _ := m["applied"].(map[string]any)
+	pr, _ := ap["pendingRestart"].(map[string]any)
+	if code != 200 || applyCalls != 1 || ap["ok"] != true || ap["changed"] != float64(2) || pr["pending"] != false {
+		t.Fatalf("首次保存: code=%d apply=%d applied=%v", code, applyCalls, ap)
+	}
+
+	// 在线更新失败:保留失败原因并把最终待重启交给面板。
+	pending = true
+	result = ApplyResult{OK: false, Changed: 0, Message: "HTTP 404"}
+	e.pages["https://a"] = links("A", "B", "C")
+	code, m = e.do("POST", "/api/openbox/subscriptions/"+m["id"].(string)+"/refresh", "{}")
+	ap, _ = m["applied"].(map[string]any)
+	pr, _ = ap["pendingRestart"].(map[string]any)
+	if code != 200 || applyCalls != 2 || ap["ok"] != false || ap["changed"] != float64(0) || ap["message"] != "HTTP 404" || pr["pending"] != true {
+		t.Fatalf("刷新: code=%d apply=%d applied=%v", code, applyCalls, ap)
+	}
+
+	// 节点池没变不跑在线更新,也不带 applied。
+	code, m = e.do("POST", "/api/openbox/subscriptions/"+m["id"].(string)+"/refresh", "{}")
+	if code != 200 || m["changed"] != false || m["applied"] != nil || applyCalls != 2 {
+		t.Fatalf("无变化刷新: code=%d apply=%d body=%v", code, applyCalls, m)
+	}
+}
+
 // ---- node-share:订阅预览里单个节点的分享链接 ----
 
 func TestNodeShare(t *testing.T) {

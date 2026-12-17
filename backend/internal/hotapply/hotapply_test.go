@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -231,6 +233,29 @@ func TestSingBoxSwapRecordsNodesForDirectSetsOnly(t *testing.T) {
 	}
 	if track.count() != 1 {
 		t.Fatal("规则集已按新名单写好,节点这组要记成已应用")
+	}
+}
+
+// 回归:DoHTTP 的查询参数必须进 RawQuery,不能塞进 Path 被编码成 %3F。
+// mihomo 的 PUT /configs?force=true 曾因此实际请求 /configs%3Fforce=true,稳定 404,刷新订阅后一直提示重启。
+func TestDoHTTPPreservesQuery(t *testing.T) {
+	var gotPath, gotQuery, gotAuth, gotBody string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotQuery = r.URL.Path, r.URL.RawQuery
+		gotAuth = r.Header.Get("Authorization")
+		b := make([]byte, r.ContentLength)
+		_, _ = r.Body.Read(b)
+		gotBody = string(b)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	status, _, err := DoHTTP(addr, "sec")(context.Background(), http.MethodPut, "/configs?force=true", []byte(`{"path":"/tmp/hot.yaml"}`), "")
+	if err != nil || status != http.StatusNoContent {
+		t.Fatalf("status=%d err=%v", status, err)
+	}
+	if gotPath != "/configs" || gotQuery != "force=true" || gotAuth != "Bearer sec" || gotBody != `{"path":"/tmp/hot.yaml"}` {
+		t.Fatalf("path=%q query=%q auth=%q body=%q", gotPath, gotQuery, gotAuth, gotBody)
 	}
 }
 

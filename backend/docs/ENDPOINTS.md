@@ -503,6 +503,8 @@
 
 实现约定(M4,订阅定时更新):订阅的 `autoUpdate` 由后端调度器执行(没有对应的 HTTP 接口)。`mode` 为 `hours` 时是上次更新后每隔 `hours` 小时;否则是上次更新那天起每隔 `days` 天的 `hour` 点(进程本地时区)。只更新订阅里的节点,不自动部署、不重启内核;节点变了以后 `service/status` 的 `pendingRestart`(原因 `nodes`)会提示。停用的订阅、没开定时的订阅、只有粘贴内容没有地址的订阅不更新。失败后 10 分钟 / 30 分钟 / 1 小时退避重试。
 
+应用约定(462 `applyIfChanged` + 511 增量):`POST /subscriptions`、`PATCH /subscriptions/{id}`、`POST /subscriptions/{id}/refresh` 改到节点池时,返回前同步跑一轮在线热更新(`hotapply.Service.RunNow`:mihomo 在 `data/mihomo/mihomo.hot.yaml` 生成热配置后 `PUT /configs?force=true`,sing-box `PUT /openbox/outbounds`),**不重启内核**;响应 `applied:{ok, changed, skipped?, message?, pendingRestart:{pending, reasons}}` 里 `ok` 是这次热更新是否成功、`changed` 是换掉的出站/endpoint 数,`message` 是失败原因;511 面板按最终 `pendingRestart.pending` 决定是否提示「重启内核后生效」,节点没变时仍不带 `applied`。内核没在跑 / 还没部署过配置时 `applied:{ok:false, changed:0, skipped:"not-running"|"not-deployed"}` 且不跑热更新。`pendingRestart` 仍按已部署输入指纹算,热更新只清 `nodes` 组,其它组该报照报。
+
 > **`subscriptions/updates`(订阅页长轮询,`subs.WaitRevision`)**:`?since=` 是上次拿到的 `revision`(第一次传空)。版本和 `since` 不同(含空)就立刻返回 `{revision, nodesRevision}`;相同就挂住,等订阅 / 节点写盘(`persist` 和 `Delete` 之后唤醒)或挂满 20 秒(面板 25 秒没回就掐掉重来)再返回,没变时 `revision` 原样。两个版本都是内容摘要(不是计数器,后端重启后同样的数据版本不变):`revision` 随订阅列表任何变化(含刷新时的用量 / 更新时间)而变,`nodesRevision` 只随还有订阅引用的节点而变——面板据此决定只刷新订阅列表,还是连节点数据和服务状态(待重启提示)一起刷新。客户端断开不回响应;路由是字面路径,比 `{id}` 优先。面板侧:`useSubscriptionUpdates`(store/openboxSubscriptions.ts)在代理页和订阅页可见时挂着问;404 或响应里没有版本号(老后端)就不再轮询。
 
 ## `/api/openbox/system`

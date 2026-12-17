@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/hotswap"
@@ -23,7 +24,14 @@ func DoHTTP(addr, secret string) Doer {
 	return func(ctx context.Context, method, path string, body []byte, _ string) (int, []byte, error) {
 		cctx, cancel := context.WithTimeout(ctx, 60*time.Second)
 		defer cancel()
-		u := url.URL{Scheme: "http", Host: addr, Path: path}
+		u := url.URL{Scheme: "http", Host: addr}
+		if i := strings.IndexByte(path, '?'); i >= 0 {
+			// 控制接口的查询参数(如 mihomo PUT /configs?force=true)不能塞进 Path:
+			// url.URL.String 会把 ? 编码成 %3F,服务器按路径匹配直接回 404。
+			u.Path, u.RawQuery = path[:i], path[i+1:]
+		} else {
+			u.Path = path
+		}
 		req, err := http.NewRequestWithContext(cctx, method, u.String(), bytes.NewReader(body))
 		if err != nil {
 			return 0, nil, err

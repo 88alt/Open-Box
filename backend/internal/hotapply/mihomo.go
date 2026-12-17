@@ -19,7 +19,8 @@ import (
 // (也就是只有节点变了)时才重载,别的段落一变就交给重启。
 type MihomoSwap struct {
 	ConfigFile string // mihomo.yaml
-	// HotFile 是给内核读的那份临时配置(<etc>/mihomo.hot.yaml,上游同名字符串)。
+	// HotFile 是给内核读的那份临时配置;必须位于 mihomo 的 -d 工作目录(<DataDir>/mihomo)或其允许路径内,
+	// 否则 PUT /configs 会被 mihomo 的路径校验以 400 拒绝(上游 v0.1.511 同样放在它的工作目录里)。
 	HotFile string
 	// Build 按此刻的设置现算一份配置。
 	Build func(ctx context.Context) (*mihomo.BuildResult, error)

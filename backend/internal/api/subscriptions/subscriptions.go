@@ -27,11 +27,24 @@ type DeployedNodesFunc func(ctx context.Context) (map[string]struct{}, error)
 // 面板据此提示「已保存」而不是「已生效」。为空 = 判断不了,退回只看 pending。
 type RuntimeFunc func(ctx context.Context) (running bool, deployed bool)
 
+// ApplyResult 是一次在线热更新(hotapply.Service.RunNow)的返回摘要;对齐 462 的 appliedSummary + 511 增量。
+type ApplyResult struct {
+	OK      bool
+	Changed int
+	Skipped string
+	Message string
+}
+
+// ApplyFunc 把此刻的节点在线换进内核(不重启内核)。异步攒批之外,订阅动作在返回前同步跑一轮,
+// 让刷新响应带着真实的 applied.changed/ok,与 462 applyIfChanged / 511 口径一致。
+type ApplyFunc func(ctx context.Context) ApplyResult
+
 // Deps 是本分组的依赖。
 type Deps struct {
 	Subs    *subs.Service
 	Pending PendingFunc // 为空 = 保存 / 刷新的返回里不带 applied
 	Runtime RuntimeFunc // 为空 = applied 里不带 skipped
+	Apply   ApplyFunc   // 为空 = 不在这里同步在线更新(只有单测/未装配时)
 	// DeployedNodes 返回已部署配置里的节点名集合;为空时列表接口不算 kernelStale。
 	DeployedNodes DeployedNodesFunc
 	// UpdatesWait 是 updates 长轮询最长挂多久,0 = 20 秒(面板那边 25 秒没回就掐掉重来)。
@@ -42,17 +55,21 @@ type handlers struct {
 	s        *subs.Service
 	pending  PendingFunc
 	runtime  RuntimeFunc
+	apply    ApplyFunc
 	deployed DeployedNodesFunc
 	wait     time.Duration
 }
 
 // applied 是保存 / 刷新之后「内核用上没有」:订阅的动作从不自动重启内核(重启会断开连接,什么时候重启由
-// 用户决定),所以节点变了而内核在跑时 ok=false、pendingRestart.pending=true,面板据此提示「重启内核后生效」。
+// 用户决定)。节点变了先同步做一次在线更新:RunNow 成功 ok=true、changed 是换了的出站数;失败 ok=false、
+// message 写原因。pendingRestart 是最终仍在等重启的原因(511 增量),面板按它提示「重启内核后生效」。
 // skipped 表示「连核心里都还没这份配置」:not-running(内核没在跑)/ not-deployed(还没有已部署配置),
 // 这时面板只说「已保存」。
 type applied struct {
 	OK             bool           `json:"ok"`
+	Changed        int            `json:"changed"`
 	Skipped        string         `json:"skipped,omitempty"`
+	Message        string         `json:"message,omitempty"`
 	PendingRestart pendingRestart `json:"pendingRestart"`
 }
 
@@ -82,19 +99,31 @@ func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
 			return saved{SaveResult: *res, Applied: &applied{OK: false, Skipped: skip}}
 		}
 	}
-	if h.pending == nil {
-		return res
+	pending, reasons := false, []string{}
+	ap := applied{OK: true}
+	if h.apply != nil {
+		// 462:订阅动作返回前 applyIfChanged → applyNow(在线换出站,不重启内核);
+		// 这样才能把本次是否换了节点、换成功没有如实告诉面板,而不是先回成功再由后台补失败。
+		r := h.apply(ctx)
+		ap.OK, ap.Changed, ap.Skipped, ap.Message = r.OK, r.Changed, r.Skipped, r.Message
 	}
-	pending, reasons := h.pending(ctx)
-	if reasons == nil {
-		reasons = []string{}
+	if h.pending != nil {
+		pending, reasons = h.pending(ctx)
+		if reasons == nil {
+			reasons = []string{}
+		}
 	}
-	return saved{SaveResult: *res, Applied: &applied{OK: !pending, PendingRestart: pendingRestart{Pending: pending, Reasons: reasons}}}
+	if h.apply == nil {
+		// 单测 / 未接热更新时保持旧口径:没有在线应用就不算 ok。
+		ap.OK = !pending
+	}
+	ap.PendingRestart = pendingRestart{Pending: pending, Reasons: reasons}
+	return saved{SaveResult: *res, Applied: &ap}
 }
 
 // Register 把本分组的接口挂到 mux 上。字面路径(preview / login / node-share / order)比 {id} 优先。
 func Register(mux *http.ServeMux, d Deps) {
-	h := &handlers{s: d.Subs, pending: d.Pending, runtime: d.Runtime, deployed: d.DeployedNodes, wait: d.UpdatesWait}
+	h := &handlers{s: d.Subs, pending: d.Pending, runtime: d.Runtime, apply: d.Apply, deployed: d.DeployedNodes, wait: d.UpdatesWait}
 	if h.wait <= 0 {
 		h.wait = 20 * time.Second
 	}

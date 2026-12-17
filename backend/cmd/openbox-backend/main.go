@@ -1044,7 +1044,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return out, nil
 	}
-	subsapi.Register(srv.Mux(), subsapi.Deps{Subs: subsSvc, Pending: pendingRestart, Runtime: subsRuntime, DeployedNodes: deployedNodes})
+	subsapi.Register(srv.Mux(), subsapi.Deps{
+		Subs: subsSvc, Pending: pendingRestart, Runtime: subsRuntime,
+		// 462 applyIfChanged → applyNow:订阅动作改到节点池时,返回前同步做一轮在线换出站(不重启内核)。
+		Apply: func(ctx context.Context) subsapi.ApplyResult {
+			r := hotSvc.RunNow(ctx)
+			return subsapi.ApplyResult{OK: r.OK, Changed: r.Changed, Skipped: r.Skipped, Message: r.Message}
+		},
+		DeployedNodes: deployedNodes,
+	})
 
 	// 节点测速和 DNS 上游测试共用的临时目录:临时配置放在数据目录下的 tmp(0700),用完即删
 	probeDir := filepath.Join(cfg.DataDir, "tmp")
@@ -1811,15 +1819,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 交给重启(见 hotapply.MihomoSwap 的说明)。
 	hotSvc.Mihomo = &hotapply.MihomoSwap{
 		ConfigFile: cfg.MihomoConfigFile(),
-		HotFile:    filepath.Join(cfg.ConfigDir, "mihomo.hot.yaml"),
-		Build:      mihomoBuilder.BuildMihomo,
-		Parse:      mihomo.ParseYAML,
-		Marshal:    mihomo.MarshalYAML,
+		// mihomo 只允许加载 -d 工作目录(/data/mihomo)或 SAFE_PATHS 内的文件;放在 etc/ 会被它的
+		// 路径校验直接拒绝(HTTP 400 path is not subpath ...),刷新订阅就永远留下「待重启」。
+		HotFile: filepath.Join(cfg.MihomoHome(), "mihomo.hot.yaml"),
+		Build:   mihomoBuilder.BuildMihomo,
+		Parse:   mihomo.ParseYAML,
+		Marshal: mihomo.MarshalYAML,
 		WriteConfig: func(data []byte) error {
 			return store.WriteFileAtomic(cfg.MihomoConfigFile(), data, 0o600)
 		},
 		WriteHot: func(data []byte) error {
-			return store.WriteFileAtomic(filepath.Join(cfg.ConfigDir, "mihomo.hot.yaml"), data, 0o600)
+			return store.WriteFileAtomic(filepath.Join(cfg.MihomoHome(), "mihomo.hot.yaml"), data, 0o600)
 		},
 		Controller: func() (string, string, error) {
 			return mihomo.ControllerFromFile(cfg.MihomoConfigFile())

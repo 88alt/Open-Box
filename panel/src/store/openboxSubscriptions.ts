@@ -43,7 +43,8 @@ export const notifySubscriptionSaved = async (
   degraded?: string,
 ) => {
   if (changed === undefined) return
-  const needRestart = !!(applied && !applied.ok && applied.pendingRestart?.pending)
+  // 511 dist:是否提示重启只看最终 pendingRestart.pending(ok 是热更新本身是否成功,不代表没有别的待重启项)
+  const needRestart = !!(applied?.pendingRestart?.pending)
   // 降级(登录来源自动登录失败,退回用原链接刷新)优先于其它提示:这时说「刷新成功」会误导
   if (degraded) {
     showNotification({
@@ -96,7 +97,7 @@ export const refreshAllOpenboxSubscriptions = async () => {
     try {
       const res = await refreshSubscription(sub.id)
       if (res.changed) changed = true
-      if (res.applied && !res.applied.ok && res.applied.pendingRestart?.pending) applied = res.applied
+      if (res.applied?.pendingRestart?.pending) applied = res.applied
       // 降级按条提示(带订阅名),哪一条登录失败看得出来(与上游一致:最后那条汇总提示照旧)
       if (res.warning) {
         showNotification({
