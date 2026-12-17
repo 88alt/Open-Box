@@ -1,12 +1,12 @@
 #!/bin/sh
 # 解析「当前该编哪个内核版本」。
 #
-# 默认(发布/CI/本地构建)只读 backend/packaging/kernels.lock.json:
+# 默认(发布/CI/本地构建)只读 scripts/kernels/kernels.lock.json:
 # 基线锁死在 v0.1.511(open-box 内核 68 / .29),不从备份仓自动取最新。
 # 这样对齐验证不会被上游内核版本漂移悄悄打破。
 #
 # 用法:
-#   sh backend/packaging/resolve-kernel-release.sh              # 读 kernels.lock.json(离线)
+#   sh backend/packaging/resolve-kernel-release.sh              # 读 scripts/kernels/kernels.lock.json(离线)
 #   sh backend/packaging/resolve-kernel-release.sh --tag v0.1.509   # 显式临时覆盖(实验/回滚)
 #   sh backend/packaging/resolve-kernel-release.sh --print        # 只在屏幕上给人看
 #
@@ -64,7 +64,7 @@ trap 'rm -rf "$TMP" 2>/dev/null || true' EXIT
 
 # ---- 默认:基线锁文件(离线,不访问 GitHub) ----
 if [ -z "$TAG" ]; then
-  LOCK="$HERE/kernels.lock.json"
+  LOCK="${KERNEL_LOCK_FILE:-$HERE/../../scripts/kernels/kernels.lock.json}"
   [ -f "$LOCK" ] || die "找不到基线锁文件 $LOCK(构建必须钉死内核基线)"
   if ! _lock_out=$(python3 - "$LOCK" <<'LOCKEOF'
 import json, os, re, sys
@@ -97,6 +97,30 @@ if base_url.rstrip("/") != prefix_no_slash:
 for name, x in (("sing-box", sb), ("mihomo", mh)):
     if not (x.get("url") or "").startswith(prefix):
         fail(name + " url 必须指向自有备份 release")
+    if x["url"] != prefix + x["asset"]:
+        fail(name + " url 必须精确指向自己的 asset")
+mirror = d.get("mirror") or {}
+if mirror:
+    mtag = mirror.get("release_tag") or ""
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", mtag):
+        fail("mirror.release_tag 格式不对: %r" % (mtag,))
+    mbase = "https://github.com/%s/releases/download/%s" % (repo, mtag)
+    if (mirror.get("source_base") or "").rstrip("/") != mbase:
+        fail("mirror.source_base 必须指向自有固定 release: " + mbase)
+    murl = mirror.get("release_url") or ""
+    if murl.rstrip("/") != "https://github.com/%s/releases/tag/%s" % (repo, mtag):
+        fail("mirror.release_url 必须指向自有固定 release")
+    for name, x in (("sing-box", sb), ("mihomo", mh)):
+        up = x.get("upstream") or {}
+        for key in ("version", "asset", "url", "upstream_url", "sha256", "top_dir"):
+            if not up.get(key):
+                fail(name + " upstream 缺少 " + key)
+        if not re.fullmatch(r"[0-9a-f]{64}", up["sha256"]):
+            fail(name + " upstream.sha256 无效")
+        if not (up["url"] or "").startswith(mbase + "/"):
+            fail(name + " upstream.url 必须指向自有固定 release")
+        if up["url"] != mbase + "/" + up["asset"]:
+            fail(name + " upstream.url 必须精确指向自己的 asset")
 sb_ver, sb_patch = sb["version"].split("-", 1)
 mh_ver, mh_patch = mh["version"].split("-", 1)
 fields = {

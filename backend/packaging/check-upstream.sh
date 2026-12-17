@@ -35,6 +35,8 @@ case "$FORCE" in
 esac
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+LOCK="${KERNEL_LOCK_FILE:-$HERE/../../scripts/kernels/kernels.lock.json}"
+[ -f "$LOCK" ] || die "找不到基线锁文件 $LOCK"
 # shellcheck source=/dev/null
 . "$HERE/versions.env"
 
@@ -52,7 +54,7 @@ python3 "$HERE/check-upstream.py" resolve \
   --repo-backup "https://github.com/$KERNEL_BACKUP_REPO" \
   --repo-geodata "https://github.com/$GEODATA_UPSTREAM_REPO" \
   --geodata-branch "$GEODATA_UPSTREAM_BRANCH" \
-  --lock "$HERE/kernels.lock.json" || die "取上游号码失败"
+  --lock "$LOCK" || die "取上游号码失败"
 
 info "与 upstream-state.json 比对(force=$FORCE,停更阈值 ${STALE_DAYS:-90} 天)"
 OUT=$(python3 "$HERE/check-upstream.py" compare \
@@ -60,7 +62,7 @@ OUT=$(python3 "$HERE/check-upstream.py" compare \
   --observed "$TMP/observed.json" \
   --force "$FORCE" \
   --stale-days "${STALE_DAYS:-90}" \
-  --lock "$HERE/kernels.lock.json") || die "比对失败"
+  --lock "$LOCK") || die "比对失败"
 
 printf '%s\n' "$OUT"
 printf '%s\n' "$OUT" >> "${GITHUB_OUTPUT:-/dev/null}"

@@ -4,8 +4,9 @@
 - 对齐基线：`v0.1.511`
 - sing-box：`1.14.4-openbox-68`
 - mihomo：`v1.19.34-openbox.29`
-- 唯一清单：`backend/packaging/kernels.lock.json`（版本、资产名、下载 URL、SHA256、解包顶层目录）
-- 下载源只能是自有备份 release（`timeflysoon/Open-Box`）；**不得指向上游作者仓库（liandu2024/Open-Box）**，上游 release 可能很快删除或替换。resolver 会校验 URL 属于 `backup_repo` 与基线 tag。
+- 唯一清单：`scripts/kernels/kernels.lock.json`（schema 2；版本、资产名、下载 URL、SHA256、解包顶层目录、官方上游源码登记、固定镜像 Release）
+- 官方上游源码镜像：统一发布到本仓库固定 Release tag `mihomo_sing-box`（保持 pre-release，不占用 `/releases/latest`）。资产名带版本（如 `sing-box-v1.14.4-upstream.tar.gz`、`mihomo-v1.19.34-upstream.tar.gz`），同名不覆盖；`.github/workflows/kernel-sources.yml` 按锁清单下载、校验 SHA256 后上传。锁文件与构建以**自有镜像件**的 URL/SHA256 为准，`upstream_url` 只记来源；GitHub 自动生成源码包的哈希不保证长期稳定。
+- **不要指向作者仓库（liandu2024/Open-Box）**：作者 release 可能很快删除或替换。当前 511 已打补丁构建包仍在自有 `v0.1.511` Release；批次 4 上传重放后的整树源码后再统一切到固定 `mihomo_sing-box` URL。resolver 会校验基线/镜像 URL 都属于 `backup_repo`。
 - 构建读取：`backend/packaging/resolve-kernel-release.sh` 默认离线读锁；`build-kernels.sh` / `build-package.sh` / `kernel-fingerprint.sh` 都通过它取同一份值。
 - 上游探测：`check-upstream` 仍会报告作者最新（例如 `v0.1.516`），但输出 `kernel_ref` 是锁定的构建基线，不会自动采用最新内核。`KERNEL_SOURCE_TAG` / `--tag` 仅作为显式临时实验覆盖，不是默认构建路径。
 
@@ -14,9 +15,18 @@
 
 ## 升级流程（只有基线移动时才走）
 1. 下载新旧版本的 sing-box / mihomo 源码包，先比对官方基线版本与 open-box 补丁差异，记录上游安全修复/bug 修复。
-2. 更新 `kernels.lock.json` 的 baseline、version、asset、url、sha256，并保留上一基线记录。
+2. 更新 `scripts/kernels/kernels.lock.json` 的 baseline、version、asset、url、sha256、upstream 记录并保留上一基线记录；新资产按版本名上传到固定 Release `mihomo_sing-box`，不覆盖旧资产。
 3. 用 511/新基线设备跑双内核状态迁移矩阵与已有关键回归；`.6` 连续 3 次与 `.5`（目标基线）一致后再升级。
 4. 更新 `AUDIT-TABLE.md` / `UNKNOWN-LIST.md`、版本日期，再提交推送。
 
-## 待拆分项（后续）
-当前上游源码包是“已打好补丁的整棵树”，官方内核与 Open-Box 魔改没有分成可独立升级的两层。这会导致官方内核安全修复/bug 修复无法只升官方部分。后续需要拆成“官方上游源码 + Open-Box 补丁序列”，并让构建重放补丁；在拆分完成前，每次升级都按上面的源码包差分流程人工审计，不直接追 `v0.1.*` 最新。
+## 源码拆分进度（批次）
+当前上游源码包是“已打好补丁的整棵树”，官方内核与 Open-Box 魔改没有分成可独立升级的两层。拆分按六批推进：
+- 批次 0（已完成）：`scripts/kernels/` 骨架；锁迁到 `scripts/kernels/kernels.lock.json` 并登记官方上游源码（sing-box v1.14.4 / mihomo v1.19.34，含 SHA256、顶层目录）；固定 Release 上传工作流 `.github/workflows/kernel-sources.yml`；行尾规则补 `*.patch/*.diff/*.series`。
+- 批次 1–3：sing-box 补丁集重放、mihomo 主模块 overlay/补丁、mihomo `deps/` 四个分叉补丁，均与 511 源码树逐文件对齐。
+- 批次 4：切换 `build-kernels.sh` 和 `kernel-fingerprint.sh`（计入补丁集哈希），`kernels[].url` 切固定 Release。
+- 批次 5：按维护者决定删除业务优选（例外 C），单独提交；回归在 .5/.6 全部跑通后再合入，之后没有作者版本可对照。
+- 批次 6：mihomo 主补丁按主题拆分（可选，批次 5 稳定后再定，不与前五批绑定）。
+
+## 作者新版与独立维护
+独立维护后不逐版跟随作者，也不做自动重生成补丁脚本；需要参考时将作者新源码包与 511 基线做手动 diff，挑需要的改动手工合入 `overlay/` 或 `patches/`，再跑重放校验与回归。官方上游源码包只从自有固定 Release 镜像下载和校验。
+在拆分完成前，每次升级都按上面的源码包差分流程人工审计，不直接追 `v0.1.*` 最新。官方源码包当前已登记但需在网页 Actions 手动 Run 一次 `kernel-sources` 工作流完成镜像，之后才切构建路径。

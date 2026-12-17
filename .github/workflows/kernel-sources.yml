@@ -1,0 +1,166 @@
+name: kernel-sources
+
+# 把锁清单里登记的官方上游内核源码包镜像到固定 Release tag（mihomo_sing-box）。
+#
+# 设计约束：
+#   - 只从 scripts/kernels/kernels.lock.json 读取版本/上游 URL/SHA256/资产名，
+#     不接受手填版本号，避免把未登记的输入拼进 shell。
+#   - 固定 Release 必须已经由人工建好并保持 pre-release；本工作流只追加不覆盖。
+#   - 同名资产已存在时先下载并核对 SHA256；一致就跳过，不一致直接失败，绝不 clobber。
+#   - 上传用 GitHub Actions 自带的 GITHUB_TOKEN（permissions: contents: write）。
+on:
+  workflow_dispatch:
+    inputs:
+      kernel:
+        description: "要镜像的内核官方源码：all / sing-box / mihomo"
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - sing-box
+          - mihomo
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kernel-sources-mihomo_sing-box
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    name: Mirror kernel sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify fixed release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh release view mihomo_sing-box --json tagName,isPrerelease,assets > /tmp/release.json
+          python3 - <<'PY'
+          import json
+          with open("/tmp/release.json", encoding="utf-8") as fh:
+              r = json.load(fh)
+          if r.get("tagName") != "mihomo_sing-box":
+              raise SystemExit("固定 Release tag 不是 mihomo_sing-box")
+          if not r.get("isPrerelease"):
+              raise SystemExit("mihomo_sing-box 必须保持 pre-release，避免被现有 Latest 逻辑选中")
+          names = [a.get("name") for a in (r.get("assets") or [])]
+          print("现有资产:", names)
+          PY
+
+      - name: Download official source archives and verify
+        env:
+          KERNEL: ${{ inputs.kernel }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          import pathlib
+          import sys
+          import tarfile
+          import urllib.request
+
+          lock_path = pathlib.Path("scripts/kernels/kernels.lock.json")
+          doc = json.loads(lock_path.read_text(encoding="utf-8"))
+          mirror = doc.get("mirror") or {}
+          if mirror.get("release_tag") != "mihomo_sing-box":
+              raise SystemExit("锁文件 mirror.release_tag 不是 mihomo_sing-box")
+
+          choice = os.environ.get("KERNEL") or "all"
+          if choice == "all":
+              names = ["sing-box", "mihomo"]
+          elif choice in ("sing-box", "mihomo"):
+              names = [choice]
+          else:
+              raise SystemExit("未知 kernel 选择: %r" % (choice,))
+
+          out = pathlib.Path("out")
+          out.mkdir(parents=True, exist_ok=True)
+          for name in names:
+              up = ((doc.get("kernels") or {}).get(name) or {}).get("upstream") or {}
+              for key in ("asset", "url", "upstream_url", "sha256", "top_dir"):
+                  if not up.get(key):
+                      raise SystemExit("%s upstream 缺少 %s" % (name, key))
+              dest = out / up["asset"]
+              print("下载 %s: %s" % (name, up["upstream_url"]))
+              digest = hashlib.sha256()
+              with urllib.request.urlopen(up["upstream_url"], timeout=180) as resp, \
+                      open(dest, "wb") as fh:
+                  while True:
+                      chunk = resp.read(1024 * 1024)
+                      if not chunk:
+                          break
+                      digest.update(chunk)
+                      fh.write(chunk)
+              actual = digest.hexdigest()
+              if actual != up["sha256"].lower():
+                  dest.unlink(missing_ok=True)
+                  raise SystemExit("%s 源码包 SHA256 不匹配: got %s, want %s" %
+                                   (name, actual, up["sha256"]))
+              with tarfile.open(dest, "r:gz") as tf:
+                  first = tf.getmembers()[0].name if tf.getmembers() else ""
+              expected_top = up["top_dir"] + "/"
+              if not first.startswith(expected_top):
+                  dest.unlink(missing_ok=True)
+                  raise SystemExit("%s 顶层目录不匹配: got %r, want %r" %
+                                   (name, first, expected_top))
+              print("校验通过 %s: %s" % (up["asset"], actual))
+          PY
+
+      - name: Upload missing assets to fixed release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          shopt -s nullglob
+          files=(out/*.tar.gz)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "没有可上传的源码包" >&2
+            exit 1
+          fi
+          existing=$(mktemp)
+          gh release view mihomo_sing-box --json assets --jq '.assets[].name' > "$existing"
+          mkdir -p existing-assets
+          upload=()
+          for f in "${files[@]}"; do
+            name=$(basename "$f")
+            if grep -qxF "$name" "$existing"; then
+              echo "资产已存在，校验后不覆盖: $name"
+              gh release download mihomo_sing-box --pattern "$name" --dir existing-assets
+              want=$(sha256sum "$f" | awk '{print $1}')
+              got=$(sha256sum "existing-assets/$name" | awk '{print $1}')
+              if [ "$got" != "$want" ]; then
+                echo "已存在资产与锁文件 SHA256 不一致: $name (existing=$got, lock=$want)" >&2
+                exit 1
+              fi
+            else
+              upload+=("$f")
+            fi
+          done
+          if [ ${#upload[@]} -gt 0 ]; then
+            gh release upload mihomo_sing-box "${upload[@]}" --clobber=false
+          else
+            echo "所有目标资产已存在且校验一致，无需上传"
+          fi
+
+      - name: Summary
+        env:
+          KERNEL: ${{ inputs.kernel }}
+        run: |
+          {
+            echo "### Kernel sources"
+            echo ""
+            echo "- Release: \`mihomo_sing-box\` (pre-release)"
+            echo "- 触发内核: \`$KERNEL\`"
+            echo "- 锁文件: \`scripts/kernels/kernels.lock.json\`"
+            echo "- 同名资产不覆盖；已存在时核对 SHA256 后跳过。"
+          } >> "$GITHUB_STEP_SUMMARY"

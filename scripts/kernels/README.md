@@ -1,0 +1,28 @@
+# 内核源码与补丁集
+
+这里存放**官方上游内核源码 + Open-Box 补丁**，构建时从锁清单读取版本、从固定 Release 下载源码并重放。
+
+## 目录
+
+- `kernels.lock.json`：唯一基线锁。记录当前 511 基线、官方上游源码资产（`upstream`）及镜像位置（`mirror`）。
+- `sing-box/`：sing-box 的 Open-Box 补丁/overlay/准备脚本（批次 1 填充）。
+- `mihomo/`：mihomo 的 overlay/patches/deps（批次 2–3、6 填充）。
+
+## 源码 Release
+
+所有内核源码资产统一放在本仓库固定 Release tag **`mihomo_sing-box`**（pre-release，不占用 `releases/latest`）：
+
+- 下载 URL 前缀：`https://github.com/timeflysoon/Open-Box/releases/download/mihomo_sing-box/<asset>`
+- 锁文件里 SHA256 以**自有镜像件**为准；上游 `archive/refs/tags` 或 `codeload` 的自动生成包哈希不保证永久稳定，`upstream_url` 只作来源记录，构建不直接读上游。
+- 资产名必须带版本/补丁号，同名文件不覆盖；
+- `.github/workflows/kernel-sources.yml` 只按 `kernels.lock.json` 下载、校验 SHA256 并上传缺的资产（`--clobber=false`），同名已存在时校验后跳过。
+- 当前 511 已打补丁构建包仍暂指向 `v0.1.511` 备份 Release；批次 4 上传重放后的整树源码后再切换 `kernels[].url`。
+
+## 作者发布新版时
+独立维护后不逐版自动跟随作者，也不做自动重生成补丁脚本：需要参考时将作者新源码包与 511 基线做一次手动 diff，挑出需要的改动手工合入 `overlay/` 或 `patches/`，再跑重放校验与回归。
+
+## 批次进度
+
+- 批次 0：目录骨架、统一锁清单、官方上游源码登记、固定 Release 上传工作流；`scripts/kernels/kernels.lock.json` 已为唯一正本。
+- 批次 1–5：依次为 sing-box 拆分、mihomo 主模块、`deps/`、流水线/指纹切换、删除业务优选（回归通过再合）。
+- 批次 6：mihomo 主题拆分，**可选**，在批次 5 稳定后再决定，不绑定前五批。

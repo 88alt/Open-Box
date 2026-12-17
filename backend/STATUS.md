@@ -13,7 +13,8 @@
 
 ### 2026-12-17 内核基线钉死 v0.1.511
 - 按维护者取舍：main 发布/CI 默认内核改为对齐基线 `v0.1.511`（sing-box `1.14.4-openbox-68`、mihomo `v1.19.34-openbox.29`），不再自动取备份仓最新 `v0.1.*`。
-- 唯一锁清单：`backend/packaging/kernels.lock.json`（版本/资产/来源 URL/SHA256/顶层目录）；`resolve-kernel-release.sh` 默认离线读锁；`check-upstream` 仍报告上游最新但 `kernel_ref`/资产指向锁定基线。详见 `backend/docs/KERNEL-LOCK.md`。
+- 唯一锁清单：`scripts/kernels/kernels.lock.json`（版本/资产/来源 URL/SHA256/顶层目录 + 官方上游源码登记）；`resolve-kernel-release.sh` 默认离线读锁；`check-upstream` 仍报告上游最新但 `kernel_ref`/资产指向锁定基线。详见 `backend/docs/KERNEL-LOCK.md`。
+- 批次 0 源码拆分脚手架：固定 Release `mihomo_sing-box`（pre-release）已建；新增 `.github/workflows/kernel-sources.yml`，从锁读取并镜像官方 `sing-box v1.14.4` / `mihomo v1.19.34` 源码包（SHA256 `0958ccd2…` / `e3284a44…`），同名资产不覆盖；`scripts/kernels/{sing-box,mihomo}` 目录与 `*.patch/*.diff/*.series` LF 规则已加。需网页 Actions 手动 Run 一次完成镜像后进入批次 1。
 - 原 `v0.1.516` 内核（openbox-70/.31）与 `.5` 不同，已造成 mihomo SAFE_PATHS/热配置路径行为差异；基于 511 的结论必须在 511 内核上重新跑矩阵确认。
 
 ### 2026-12-17 订阅管理专项补齐（0064–0069）
