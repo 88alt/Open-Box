@@ -1,0 +1,95 @@
+name: publish-kernel-sources
+
+# Build replayed whole-source archives (official source + Open-Box patchset) and
+# upload them to the fixed pre-release tag mihomo_sing-box (versioned names,
+# never overwrite). Manual dispatch is available for future explicit publishes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/packaging/pack-kernel-sources.sh'
+      - 'scripts/kernels/lib/pack-source.py'
+      - '.github/workflows/publish-kernel-sources.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-kernel-sources-mihomo_sing-box
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish replayed sources
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+
+      - name: Cache Go modules
+        uses: actions/cache@v4
+        with:
+          path: ~/go/pkg/mod
+          key: publish-kernel-sources-mod-${{ runner.os }}-${{ hashFiles('scripts/kernels/kernels.lock.json') }}
+          restore-keys: |
+            publish-kernel-sources-mod-${{ runner.os }}-
+
+      - name: Build replayed source archives
+        run: sh backend/packaging/pack-kernel-sources.sh out all
+
+      - name: Show checksums
+        run: |
+          set -eu
+          ls -l out
+          sha256sum out/*.tar.gz
+          cat out/*.sha256
+
+      - name: Upload missing assets to fixed release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          shopt -s nullglob
+          files=(out/*.tar.gz out/*.sha256)
+          if [ ${#files[@]} -eq 0 ]; then echo "没有可上传的源码包" >&2; exit 1; fi
+          existing=$(mktemp)
+          gh release view mihomo_sing-box --json assets --jq '.assets[].name' > "$existing"
+          mkdir -p existing-assets
+          upload=()
+          for f in "${files[@]}"; do
+            name=$(basename "$f")
+            if grep -qxF "$name" "$existing"; then
+              echo "资产已存在，校验后不覆盖: $name"
+              gh release download mihomo_sing-box --pattern "$name" --dir existing-assets
+              if ! cmp -s "$f" "existing-assets/$name"; then
+                echo "已存在资产与本次构建不一致: $name" >&2
+                exit 1
+              fi
+            else
+              upload+=("$f")
+            fi
+          done
+          if [ ${#upload[@]} -gt 0 ]; then
+            gh release upload mihomo_sing-box "${upload[@]}" --clobber=false
+          else
+            echo "所有目标资产已存在且内容一致，无需上传"
+          fi
+
+      - name: Summary
+        run: |
+          {
+            echo "### Replayed kernel sources"
+            echo ""
+            echo "- Release: \`mihomo_sing-box\` (pre-release)"
+            echo "- 生成文件:"
+            for f in out/*.tar.gz; do
+              echo "  - \`$(basename "$f")\` sha256 \`$(sha256sum "$f" | awk '{print $1}')\`"
+            done
+            echo "- 同名资产不覆盖；已存在时逐字节比较后跳过。"
+          } >> "$GITHUB_STEP_SUMMARY"
