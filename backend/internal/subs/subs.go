@@ -78,7 +78,7 @@ type Record struct {
 	Account     map[string]any `json:"account"`
 	Skipped     []sub.Skipped  `json:"skipped,omitempty"` // 最近一次解析没能导入的条目(前端不读,留给诊断)
 	// BandwidthCheck 是「定期带宽检查」(前端 bandwidthCheck)。只影响自动测速入队,不进 sing-box 配置。
-	BandwidthCheck bool `json:"bandwidthCheck,omitempty"`
+	BandwidthCheck bool `json:"bandwidthCheck"`
 	// FetchError 是最近一次建订阅时全部 URL 拉取失败的原因(0 节点占位记录)。
 	FetchError string `json:"fetchError,omitempty"`
 	// DirectWebsite / DirectSubscription / DirectNodes 是「官网直连」「订阅链接直连」「节点直连」:
@@ -91,7 +91,7 @@ type Record struct {
 	DirectNodes        *bool `json:"directNodes,omitempty"`
 	// KernelStale 是「本订阅有多少节点还没进已部署的内核配置」(上游 v0.1.499 的
 	// 「订阅节点尚未同步到内核」提示用)。不落盘,只在列表接口的响应里现算现给。
-	KernelStale int `json:"kernelStale,omitempty"`
+	KernelStale int `json:"kernelStale"`
 }
 
 // subsFile / nodesFile 是旧的落盘格式(main 早期版本)。
