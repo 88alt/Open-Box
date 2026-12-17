@@ -390,6 +390,8 @@ func clashTransport(m map[string]any) (map[string]any, error) {
 			t["method"] = me
 		}
 		return t, nil
+	case "httpupgrade", "quic":
+		return map[string]any{"type": network}, nil
 	}
 	return nil, &unsupportedError{reason: ReasonUnsupportedTransport, detail: network}
 }
@@ -471,7 +473,7 @@ func clashVLESS(m map[string]any) (map[string]any, error) {
 		return nil, &unsupportedError{reason: ReasonUnsupportedType, detail: "vless encryption"}
 	}
 	f := map[string]any{"uuid": id}
-	if flow := cstr(m, "flow"); flow != "" {
+	if flow := normalizeVlessFlow(cstr(m, "flow")); flow != "" {
 		f["flow"] = flow
 	}
 	if err := clashStream(m, f, false); err != nil {

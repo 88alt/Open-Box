@@ -235,6 +235,10 @@ func (p *Public) Serve(ctx context.Context, token, format, ip string) (Result, e
 	}
 
 	cacheKey := fmt.Sprintf("%s|%s|%d", sh.ID, format, sh.UpdatedAt)
+	if nb, err := json.Marshal(nodes); err == nil {
+		sum := sha256.Sum256(nb)
+		cacheKey += "|" + hex.EncodeToString(sum[:8])
+	}
 	for _, n := range nodes {
 		cacheKey += "|" + n.Tag
 	}

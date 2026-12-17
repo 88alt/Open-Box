@@ -638,6 +638,8 @@ func parseVMess(raw string) (*Node, error) {
 			return strings.TrimSpace(v)
 		case float64:
 			return strconv.FormatFloat(v, 'f', -1, 64)
+		case bool:
+			return strconv.FormatBool(v)
 		}
 		return ""
 	}
@@ -686,6 +688,8 @@ func parseVMess(raw string) (*Node, error) {
 			tls["utls"] = map[string]any{"enabled": true, "fingerprint": normalizeUtlsFingerprint(fp)}
 		}
 		if t := strings.ToLower(str("allowInsecure")); t == "1" || t == "true" {
+			tls["insecure"] = true
+		} else if t := strings.ToLower(str("insecure")); t == "1" || t == "true" {
 			tls["insecure"] = true
 		}
 		f["tls"] = tls
