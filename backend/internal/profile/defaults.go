@@ -213,7 +213,7 @@ func DefaultGroupsInput() []any {
 
 // Default 返回一份完整的默认档案。
 func Default() map[string]any {
-	return map[string]any{
+	out := map[string]any{
 		"region":               RegionCN,
 		"ipv6":                 false,
 		"ipv6Proxy":            "node",
@@ -239,6 +239,10 @@ func Default() map[string]any {
 		"clientRoutes": []any{},
 		"chainProxies": []any{},
 	}
+	// 读档案时的 effective() 会把种子里的策略默认出口 proxy 规整成具体组「所有-手动」；
+	// Default() 必须返回同一形态，否则全新档案 Get 与 Default 不一致。
+	normalizePolicyDefaults(out)
+	return out
 }
 
 // RegionDefaults 是 GET /api/openbox/profile/defaults?region=x 的 defaults 字段。

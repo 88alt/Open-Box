@@ -41,7 +41,7 @@
         "id": "policy-1788570105256",
         "name": "Speed",
         "icon": "misc:stopwatch",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-openspeedtest"
         ],
@@ -117,7 +117,7 @@
         "id": "policy-1788339689004",
         "name": "AI",
         "icon": "brand:openai-light",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-category-ai-!cn"
         ],
@@ -130,7 +130,7 @@
         "id": "policy-1788349674530",
         "name": "Youtube",
         "icon": "brand:youtube",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-youtube"
         ],
@@ -143,7 +143,7 @@
         "id": "policy-1788503446572",
         "name": "TikTok",
         "icon": "brand:tiktok",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-tiktok",
           "geosite-tiktok@!cn"
@@ -157,7 +157,7 @@
         "id": "policy-1788503496373",
         "name": "Netflix",
         "icon": "brand:netflix-mono",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-netflix",
           "geoip-netflix"
@@ -171,7 +171,7 @@
         "id": "policy-1788467369681",
         "name": "Github",
         "icon": "brand:github-mono",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-github"
         ],
@@ -184,7 +184,7 @@
         "id": "policy-1788338176669",
         "name": "Google",
         "icon": "brand:google",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-google"
         ],
@@ -197,7 +197,7 @@
         "id": "policy-1788339749192",
         "name": "Microsoft",
         "icon": "brand:microsoft",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-microsoft"
         ],
@@ -223,7 +223,7 @@
         "id": "policy-1788368131895",
         "name": "Games",
         "icon": "misc:game-soft",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-steam",
           "geosite-sony"
@@ -237,7 +237,7 @@
         "id": "policy-1788494862755",
         "name": "国外",
         "icon": "globe:earth-americas",
-        "default": "所有-手动",
+        "default": "proxy",
         "rulesets": [
           "geosite-gfw",
           "geoip-cloudflare",
