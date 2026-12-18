@@ -103,6 +103,10 @@ func (h *handlers) load(w http.ResponseWriter, r *http.Request) (string, *ruleli
 		return "", nil, false
 	}
 	res, err := h.l.Load(r.Context(), u)
+	if errors.Is(err, rulelist.ErrEmpty) {
+		// 511 对空名单/只有不识别行的名单返回 200 + 空集合，不报错。
+		res, err = &rulelist.Result{Entries: []rulelist.Entry{}}, nil
+	}
 	if err != nil {
 		writeLoadErr(w, err)
 		return "", nil, false

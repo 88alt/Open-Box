@@ -19,6 +19,7 @@ import (
 	"net/http"
 	"net/netip"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -160,6 +161,21 @@ func Parse(body []byte) (*Result, error) {
 		}
 		add(t, v)
 	}
+	// 511 的 rulesets/preview 按条目类型固定排序，同类型内保持首次出现顺序。
+	order := map[string]int{
+		TypeDomain: 0, TypeDomainSuffix: 1, TypeDomainKeyword: 2, TypeDomainRegex: 3, TypeIPCIDR: 4,
+	}
+	sort.SliceStable(res.Entries, func(i, j int) bool {
+		oi, iok := order[res.Entries[i].Type]
+		oj, jok := order[res.Entries[j].Type]
+		if !iok {
+			oi = 99
+		}
+		if !jok {
+			oj = 99
+		}
+		return oi < oj
+	})
 	if len(res.Entries) == 0 {
 		return nil, ErrEmpty
 	}
