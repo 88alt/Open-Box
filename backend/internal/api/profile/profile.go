@@ -73,12 +73,9 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) regionDefaults(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	region := r.URL.Query().Get("region")
-	if region == "" {
+	if region == "" || !profile.ValidRegion(region) {
+		// 511 对缺省/非法/大小写不匹配的 region 一律回落 cn，不返回 400。
 		region = profile.RegionCN
-	}
-	if !profile.ValidRegion(region) {
-		httpx.Error(w, http.StatusBadRequest, "region 只能是 cn 或 intl")
-		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"defaults":           profile.RegionDefaults(region),

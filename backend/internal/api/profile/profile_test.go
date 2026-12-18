@@ -192,8 +192,8 @@ func TestRegionDefaults(t *testing.T) {
 			t.Errorf("%s: dnsRewriteDefaults 应为数组: %v", path, body["dnsRewriteDefaults"])
 		}
 	}
-	if code, body := call(h, "GET", "/api/openbox/profile/defaults?region=us", ""); code != 400 {
-		t.Fatalf("非法 region 应 400: %d %v", code, body)
+	if code, body := call(h, "GET", "/api/openbox/profile/defaults?region=us", ""); code != 200 || body["defaults"] == nil {
+		t.Fatalf("非法 region 应按 511 回落 cn: %d %v", code, body)
 	}
 }
 
