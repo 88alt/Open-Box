@@ -60,7 +60,8 @@ func NewClient() *http.Client {
 	// tun 的路由器把这次查询再抓进内核、在 /connections 留下一条 UDP 记录(刷新订阅后
 	// 右下角连接数每次多 1);TCP 连接仍交给普通 dialer,保持原来的直连/分流路径。
 	tr.DialContext = socketmark.DialContext
-	// 每次拉取都用新连接,不复用连接池:511 拉订阅走系统 curl,每次都是新进程新连接。
+	// 每次拉取都用新连接,不复用连接池:511 每次拉取也使用独立连接(不跨内核复用);
+	// 实测 .5 刷新期间无 curl 子进程,由 openbox-panel 自己建立连接。
 	// 切内核(sing-box -> mihomo)会销毁旧内核的 TUN,切换前留在池里的 keep-alive 连接随之中断,
 	// 但 Go 的 Transport 仍会把后续请求复用到它上面,一直等到 15s 超时;设备上同时刻 curl 正常。
 	tr.DisableKeepAlives = true
