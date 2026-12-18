@@ -50,7 +50,7 @@ func (e *InputError) Error() string { return e.Msg }
 // NotFoundError 表示没有这个名字的站点集(接口返回 404)。
 type NotFoundError struct{ Name string }
 
-func (e *NotFoundError) Error() string { return "没有名为「" + e.Name + "」的站点集" }
+func (e *NotFoundError) Error() string { return "站点集不存在:" + e.Name }
 
 // Policy 是规范化后的站点集里本功能用得到的字段。
 type Policy struct {
@@ -168,7 +168,7 @@ type Result struct {
 	Name     string   `json:"name"`
 	Fallback bool     `json:"fallback"`
 	Counts   Counts   `json:"counts"`
-	Total    int      `json:"total"`   // 当前档的条数
+	Total    int      `json:"total"`   // 全部条目数(不受 tab/搜索影响)
 	Matched  int      `json:"matched"` // 当前档里命中搜索词的条数
 	Offset   int      `json:"offset"`
 	Limit    int      `json:"limit"`
@@ -181,17 +181,14 @@ type Result struct {
 func (s *Service) Query(ctx context.Context, q Query) (*Result, error) {
 	q.Name = strings.TrimSpace(q.Name)
 	if q.Name == "" {
-		return nil, &InputError{"缺少 name 参数"}
+		return nil, &InputError{"name is required"}
 	}
-	switch q.Tab {
-	case "", "all", FamilyDomain, FamilyIP:
-	default:
-		return nil, &InputError{"tab 只能是 all、domain 或 ip"}
+	// 511/462:非法 tab 当 all,非法 sort 当不排序,不报错。
+	if q.Tab != FamilyDomain && q.Tab != FamilyIP {
+		q.Tab = "all"
 	}
-	switch q.Sort {
-	case "", "type", "content", "source":
-	default:
-		return nil, &InputError{"sort 只能是 type、content 或 source"}
+	if q.Sort != "type" && q.Sort != "content" && q.Sort != "source" {
+		q.Sort = ""
 	}
 	if s.core == nil {
 		return nil, ErrCoreUnavailable
@@ -222,6 +219,9 @@ func (s *Service) Query(ctx context.Context, q Query) (*Result, error) {
 	}
 	if err != nil {
 		return nil, err
+	}
+	if res.Missing == nil {
+		res.Missing = []string{}
 	}
 	finish(res, all, q)
 	return res, nil
@@ -435,7 +435,7 @@ func finish(res *Result, all []Entry, q Query) {
 			}
 		}
 	}
-	res.Total = len(tabbed)
+	res.Total = len(all)
 
 	hits := tabbed
 	if needle := strings.ToLower(strings.TrimSpace(q.Q)); needle != "" {

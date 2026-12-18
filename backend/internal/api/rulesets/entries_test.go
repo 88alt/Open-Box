@@ -123,10 +123,10 @@ func TestEntriesErrors(t *testing.T) {
 		code  int
 		want  string // 错误文案里应有的片段
 	}{
-		{"", 400, "tag"},
-		{"?tag=", 400, "tag"},
-		{"?tag=%20%20", 400, "tag"},
-		{"?tag=geosite-bad", 400, "分类名不合法"},
+		{"", 400, "不合法的规则集名"},
+		{"?tag=", 400, "不合法的规则集名"},
+		{"?tag=%20%20", 400, "不合法的规则集名"},
+		{"?tag=geosite-bad", 400, "不合法的规则集名"},
 		{"?tag=geosite-missing", 404, "geosite-missing"},
 		{"?tag=geosite-nolib", 503, "规则库目录"},
 		{"?tag=geosite-nosb", 503, "sing-box"},

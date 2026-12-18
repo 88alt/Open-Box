@@ -94,12 +94,18 @@ func TestURLLabelDropsSecrets(t *testing.T) {
 
 func TestQueryInputErrors(t *testing.T) {
 	s := newSvc(routing(), &fakeLists{})
-	for _, q := range []Query{
-		{Name: ""}, {Name: "  "}, {Name: "a", Tab: "x"}, {Name: "a", Sort: "x"},
-	} {
+	for _, q := range []Query{{Name: ""}, {Name: "  "}} {
 		var in *InputError
 		if _, err := s.Query(context.Background(), q); !errors.As(err, &in) {
 			t.Errorf("%+v 应返回 InputError,得到 %v", q, err)
+		}
+	}
+	// 非法 tab/sort 按 511 忽略,不报错。
+	rt, u := policyRouting()
+	ign := newSvc(rt, fixedLists(u))
+	for _, q := range []Query{{Name: "流媒体", Tab: "x", Limit: 10}, {Name: "流媒体", Sort: "x", Limit: 10}} {
+		if _, err := ign.Query(context.Background(), q); err != nil {
+			t.Errorf("%+v 应忽略非法 tab/sort,得到 %v", q, err)
 		}
 	}
 	var nf *NotFoundError
@@ -238,8 +244,8 @@ func TestTabSearchSortPaging(t *testing.T) {
 	ctx := context.Background()
 
 	res, _ := s.Query(ctx, Query{Name: "流媒体", Tab: "ip", Limit: 100})
-	if res.Total != 2 || res.Matched != 2 || res.Counts.All != 7 {
-		t.Errorf("ip 档: total=%d matched=%d counts=%+v(计数不随档变)", res.Total, res.Matched, res.Counts)
+	if res.Total != 7 || res.Matched != 2 || res.Counts.All != 7 {
+		t.Errorf("ip 档: total=%d matched=%d counts=%+v(total 为全部条目数)", res.Total, res.Matched, res.Counts)
 	}
 	for _, e := range res.Entries {
 		if e.Family != "ip" {

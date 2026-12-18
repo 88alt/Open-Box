@@ -20,7 +20,7 @@ import (
 
 const (
 	defaultLimit = 50
-	maxLimit     = 500
+	maxLimit     = 100
 	// maxImport 是 import 一次返回的条目上限(整份导入进站点集,太大没意义)。
 	maxImport = 50000
 )
@@ -109,13 +109,18 @@ func (h *handlers) raw(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"url": u, "text": text})
 }
 
-func intParam(r *http.Request, k string, def, min, max int) int {
+func offsetParam(r *http.Request, k string) int {
 	n, err := strconv.Atoi(r.URL.Query().Get(k))
-	if err != nil {
-		return def
+	if err != nil || n < 0 {
+		return 0
 	}
-	if n < min {
-		return min
+	return n
+}
+
+func limitParam(r *http.Request, k string, def, max int) int {
+	n, err := strconv.Atoi(r.URL.Query().Get(k))
+	if err != nil || n <= 0 {
+		return def
 	}
 	if n > max {
 		return max
@@ -130,9 +135,12 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hits := rulelist.Filter(res.Entries, r.URL.Query().Get("q"))
-	offset := intParam(r, "offset", 0, 0, len(hits))
-	limit := intParam(r, "limit", defaultLimit, 1, maxLimit)
+	offset := offsetParam(r, "offset")
+	limit := limitParam(r, "limit", defaultLimit, maxLimit)
 	end := offset + limit
+	if offset > len(hits) {
+		offset = len(hits)
+	}
 	if end > len(hits) {
 		end = len(hits)
 	}
@@ -168,7 +176,7 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 	}
 	tag := strings.TrimSpace(r.URL.Query().Get("tag"))
 	if tag == "" {
-		httpx.Message(w, http.StatusBadRequest, "缺少 tag 参数")
+		httpx.Message(w, http.StatusBadRequest, "不合法的规则集名:"+tag)
 		return
 	}
 	res, err := h.g.Entries(r.Context(), tag)
@@ -176,7 +184,7 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 		var de *geodata.DecodeError
 		switch {
 		case errors.Is(err, geodata.ErrInvalidTag):
-			httpx.Message(w, http.StatusBadRequest, err.Error())
+			httpx.Message(w, http.StatusBadRequest, "不合法的规则集名:"+tag)
 		case errors.Is(err, geodata.ErrNotFound):
 			httpx.Message(w, http.StatusNotFound, "规则库里没有分类 "+tag)
 		case errors.Is(err, geodata.ErrNoLibrary):
@@ -193,9 +201,12 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	hits := rulelist.Filter(res.Entries, r.URL.Query().Get("q"))
-	offset := intParam(r, "offset", 0, 0, len(hits))
-	limit := intParam(r, "limit", defaultLimit, 1, maxLimit)
+	offset := offsetParam(r, "offset")
+	limit := limitParam(r, "limit", defaultLimit, maxLimit)
 	end := offset + limit
+	if offset > len(hits) {
+		offset = len(hits)
+	}
 	if end > len(hits) {
 		end = len(hits)
 	}

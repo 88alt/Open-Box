@@ -12,8 +12,8 @@ import (
 )
 
 const (
-	defaultLimit = 50
-	maxLimit     = 500
+	defaultLimit = 100
+	maxLimit     = 100
 )
 
 // Deps 是本分组的依赖。
@@ -27,13 +27,18 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/policies/entries", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.entries}))
 }
 
-func intParam(r *http.Request, k string, def, min, max int) int {
+func offsetParam(r *http.Request, k string) int {
 	n, err := strconv.Atoi(r.URL.Query().Get(k))
-	if err != nil {
-		return def
+	if err != nil || n < 0 {
+		return 0
 	}
-	if n < min {
-		return min
+	return n
+}
+
+func limitParam(r *http.Request, k string, def, max int) int {
+	n, err := strconv.Atoi(r.URL.Query().Get(k))
+	if err != nil || n <= 0 {
+		return def
 	}
 	if n > max {
 		return max
@@ -44,19 +49,14 @@ func intParam(r *http.Request, k string, def, min, max int) int {
 func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	qs := r.URL.Query()
-	dir := qs.Get("dir")
-	if dir != "" && dir != "asc" && dir != "desc" {
-		httpx.Message(w, http.StatusBadRequest, "dir 只能是 asc 或 desc")
-		return
-	}
 	res, err := h.e.Query(r.Context(), policyentries.Query{
 		Name:   qs.Get("name"),
 		Tab:    qs.Get("tab"),
 		Q:      qs.Get("q"),
 		Sort:   qs.Get("sort"),
-		Desc:   dir == "desc",
-		Offset: intParam(r, "offset", 0, 0, 1<<30),
-		Limit:  intParam(r, "limit", defaultLimit, 1, maxLimit),
+		Desc:   qs.Get("dir") == "desc",
+		Offset: offsetParam(r, "offset"),
+		Limit:  limitParam(r, "limit", defaultLimit, maxLimit),
 	})
 	if err != nil {
 		var in *policyentries.InputError

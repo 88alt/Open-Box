@@ -85,7 +85,7 @@ func TestEntriesOK(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got.Name != "p" || got.Fallback || got.Counts.All != 3 || got.Counts.Domain != 2 || got.Counts.IP != 1 ||
-		got.Total != 2 || got.Matched != 1 || got.Limit != 1 || got.HasMore ||
+		got.Total != 3 || got.Matched != 1 || got.Limit != 1 || got.HasMore ||
 		len(got.Entries) != 1 || got.Entries[0].Content != "A.com" || got.Entries[0].Source != "custom" ||
 		len(got.Missing) != 1 || got.Missing[0] != "geosite-cn" {
 		t.Fatalf("响应不符: %s", rec.Body)
@@ -115,9 +115,6 @@ func TestEntriesErrors(t *testing.T) {
 		want  int
 	}{
 		{"缺 name", ok, "", 400},
-		{"tab 非法", ok, "name=p&tab=x", 400},
-		{"sort 非法", ok, "name=p&sort=x", 400},
-		{"dir 非法", ok, "name=p&dir=sideways", 400},
 		{"站点集不存在", ok, "name=nope", 404},
 		{"无核心", server(nil), "name=p", 503},
 		{"核心报错", server(fakeCore{err: &core.CoreError{Message: "bad"}}), "name=p", 400},
@@ -138,10 +135,16 @@ func TestEntriesErrors(t *testing.T) {
 func TestLimitClampingAndMethod(t *testing.T) {
 	h := server(fakeCore{rt: okRouting()})
 	var res struct{ Limit int }
-	for q, want := range map[string]int{"name=p&limit=99999": maxLimit, "name=p&limit=0": 1, "name=p&limit=abc": defaultLimit, "name=p": defaultLimit} {
+	for q, want := range map[string]int{"name=p&limit=99999": maxLimit, "name=p&limit=0": defaultLimit, "name=p&limit=abc": defaultLimit, "name=p": defaultLimit} {
 		rec := get(t, h, q)
 		if err := json.Unmarshal(rec.Body.Bytes(), &res); err != nil || res.Limit != want {
 			t.Errorf("%s: limit=%d,想要 %d", q, res.Limit, want)
+		}
+	}
+	// 511 忽略非法 tab/sort/dir,不返回 400。
+	for _, q := range []string{"name=p&tab=x", "name=p&sort=x", "name=p&dir=sideways"} {
+		if rec := get(t, h, q); rec.Code != 200 {
+			t.Errorf("%s 应忽略并 200,得到 %d %s", q, rec.Code, rec.Body)
 		}
 	}
 	rec := httptest.NewRecorder()
