@@ -65,11 +65,21 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		if r.Context().Err() != nil {
 			return
 		}
+		var in *targetrouting.InputError
+		var ve *profile.ValidationError
+		if errors.As(err, &in) || errors.As(err, &ve) {
+			httpx.Error(w, http.StatusBadRequest, "Invalid destination")
+			return
+		}
 		fail(w, err, "查询目标分流失败")
 		return
 	}
 	if first {
-		httpx.JSON(w, http.StatusOK, res)
+		var name any
+		if res.First != nil {
+			name = res.First.Name
+		}
+		httpx.JSON(w, http.StatusOK, map[string]any{"name": name})
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res.Lookup)

@@ -2605,10 +2605,10 @@ export interface OpenboxTargetRoutingLookup {
   matches: OpenboxTargetRoutingMatch[]
   // 按当前输入「添加」时会写进去的那一条(域名 / 后缀 / IP 段规整后的样子)
   addition?: { type: string; value: string }
-  // 有规则集暂时核对不了,命中列表可能不全
-  incomplete?: boolean
-  // 只在 first=1 时:这个目标命中的第一个分流组
-  first?: OpenboxTargetRoutingMatch | null
+  // 有规则集暂时核对不了,命中列表可能不全（511 固定字段）
+  incomplete: boolean
+  // 511 响应里的顶层 policyId 字段（当前为 null）
+  policyId?: string | null
 }
 
 // 增删之后的应用结果:没应用上(内核没跑 / 待重启)时界面提示「已保存,内核尚未应用」
@@ -2626,7 +2626,7 @@ export const fetchTargetRouting = (target: string, type: string, original: strin
   })
 
 export const fetchTargetRoutingFirst = (target: string, signal?: AbortSignal) =>
-  requestJson<OpenboxTargetRoutingLookup>(`${TARGET_ROUTING_URL}?${new URLSearchParams({ target, first: '1' })}`, {
+  requestJson<{ name: string | null }>(`${TARGET_ROUTING_URL}?${new URLSearchParams({ target, first: '1' })}`, {
     signal,
   })
 

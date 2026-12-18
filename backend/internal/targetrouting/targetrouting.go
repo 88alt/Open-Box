@@ -101,7 +101,9 @@ type Lookup struct {
 	Policies   []Policy  `json:"policies"`
 	Matches    []Match   `json:"matches"`
 	Addition   *Addition `json:"addition,omitempty"`
-	Incomplete bool      `json:"incomplete,omitempty"`
+	Incomplete bool      `json:"incomplete"`
+	// PolicyID 是 511 响应里的顶层字段（当前查询语义下为 null）。
+	PolicyID *string `json:"policyId"`
 }
 
 // FirstLookup 是 first=1 的结果:在 Lookup 之上多一个 first(没有命中时是 null,键始终在)。
@@ -316,21 +318,25 @@ func (s *Service) Find(ctx context.Context, text, typ string, first bool) (*Firs
 				out.Incomplete = true
 				break
 			}
+			// 511 只把站点集手写的规则作为命中返回；规则集条目无法在此核对，统一记 incomplete。
+			if e.Source != policyentries.SourceCustom {
+				out.Incomplete = true
+				continue
+			}
 			if !m.hit(e) {
 				continue
 			}
-			src, removable := SourceRuleset, false
-			if e.Source == policyentries.SourceCustom {
-				src, removable = SourcePolicy, true
-			}
 			out.Matches = append(out.Matches, Match{
-				Source: src, Name: p.Name, PolicyID: p.ID, Type: e.Type, Value: e.Content,
-				Outbound: p.Default, Removable: removable,
+				Source: SourcePolicy, Name: p.Name, PolicyID: p.ID, Type: e.Type, Value: e.Content,
+				Removable: true,
 			})
 			if first {
 				break
 			}
 		}
+	}
+	if rt.Fallback.Name != "" {
+		out.Policies = append(out.Policies, Policy{ID: "", Name: rt.Fallback.Name})
 	}
 	if first && len(out.Matches) > 0 {
 		f := out.Matches[0]
