@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
 	"sort"
@@ -172,10 +173,85 @@ func fail(w http.ResponseWriter, err error, what string) {
 	}
 }
 
+func validJobURL(s string) bool {
+	t := strings.TrimSpace(s)
+	if s == "" || len(s) > 2048 || t == "" {
+		return false
+	}
+	if strings.ContainsAny(t, " \t\r\n") {
+		return false
+	}
+	lower := strings.ToLower(t)
+	if strings.HasPrefix(lower, "http://") {
+		return len(t) > len("http://")
+	}
+	if strings.HasPrefix(lower, "https://") {
+		return len(t) > len("https://")
+	}
+	return false
+}
+
 func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
+	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if rerr != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(rerr, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return
+		}
+		httpx.Error(w, http.StatusBadRequest, rerr.Error())
+		return
+	}
+	if len(strings.TrimSpace(string(raw))) == 0 {
+		raw = []byte("{}")
+	}
+	var env map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &env); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	previewBody := false
+	for _, k := range []string{"url", "urls", "content", "loginId", "urlEntries"} {
+		if v, ok := env[k]; ok && string(v) != "null" && string(v) != `""` && string(v) != "[]" {
+			previewBody = true
+		}
+	}
+	if !previewBody {
+		jv, has := env["jobs"]
+		var arr []json.RawMessage
+		if !has || json.Unmarshal(jv, &arr) != nil || arr == nil || len(arr) == 0 {
+			httpx.Error(w, http.StatusBadRequest, "jobs must be a non-empty array")
+			return
+		}
+		if len(arr) > 1000 {
+			httpx.Error(w, http.StatusBadRequest, "too many targets (max 1000)")
+			return
+		}
+		for _, it := range arr {
+			var obj map[string]json.RawMessage
+			if json.Unmarshal(it, &obj) != nil || obj == nil {
+				httpx.Error(w, http.StatusBadRequest, "jobs[] must be { tag, url?, record? }")
+				return
+			}
+			tv, has := obj["tag"]
+			var tag string
+			if !has || len(tv) == 0 || tv[0] != '"' || json.Unmarshal(tv, &tag) != nil || tag == "" || len([]rune(tag)) > 256 {
+				httpx.Error(w, http.StatusBadRequest, "jobs[] must be { tag, url?, record? }")
+				return
+			}
+			if uv, has := obj["url"]; has {
+				var us string
+				if len(uv) == 0 || uv[0] != '"' || json.Unmarshal(uv, &us) != nil || !validJobURL(us) {
+					httpx.Error(w, http.StatusBadRequest, "bad url for "+tag)
+					return
+				}
+			}
+		}
+	}
 	var req nodesReq
-	if !httpx.DecodeJSON(w, r, &req, maxBody) {
+	if err := json.Unmarshal(raw, &req); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	ctx := r.Context()
@@ -186,11 +262,11 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 	)
 	if req.isPreview() {
 		if len(req.Tags) == 0 {
-			httpx.Error(w, http.StatusBadRequest, "tags 不能为空")
+			httpx.Error(w, http.StatusBadRequest, "tags must be a non-empty array")
 			return
 		}
-		if len(req.Tags) > probe.MaxJobs {
-			httpx.Error(w, http.StatusBadRequest, "一次测的节点太多")
+		if len(req.Tags) > 100 {
+			httpx.Error(w, http.StatusBadRequest, "too many targets (max 100)")
 			return
 		}
 		src := subs.Source{URL: req.URL, URLs: req.URLs, URLEntries: req.URLEntries, Content: req.Content, UserAgent: req.UserAgent, LoginID: req.LoginID}
