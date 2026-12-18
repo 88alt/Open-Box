@@ -73,7 +73,7 @@ func buildRestartSnapshot(profile map[string]any, filterKey, routingHash string)
 		"dnsDomainUpstreams": "off",
 		"dnsFilter":          fmt.Sprintf("%v|%s", filterEnabled, filterKey),
 		"dnsRewrite":         metaHash16(dns["rewrite"]),
-		"dnsUpstreams":       metaHash16(dns),
+		"dnsUpstreams":       metaHash16(dnsUpstreamPart(dns)),
 		"ipv6":               fmt.Sprintf("%v|%s", ipv6, ipv6Mode),
 		"mihomoSniffPorts":   fmt.Sprint(profile["mihomoTlsSniffPorts"]),
 		"routingPolicies":    routingHash,
@@ -83,4 +83,16 @@ func buildRestartSnapshot(profile map[string]any, filterKey, routingHash string)
 		snapshot["mihomoSniffPorts"] = ""
 	}
 	return snapshot
+}
+
+func dnsUpstreamPart(dns map[string]any) map[string]any {
+	out := map[string]any{}
+	for k, v := range dns {
+		switch k {
+		case "mode", "fakeIpForProxy", "fakeIpRange", "fakeIpFilter", "rewrite", "filter", "domainUpstreams":
+			continue
+		}
+		out[k] = v
+	}
+	return out
 }
