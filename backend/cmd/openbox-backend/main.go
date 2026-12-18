@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math"
 	"net"
 	"net/http"
 	"net/netip"
@@ -98,6 +99,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelswitch"
 	"github.com/timeflysoon/Open-Box/backend/internal/kernelwatchdog"
 	"github.com/timeflysoon/Open-Box/backend/internal/latencyhistory"
+	"github.com/timeflysoon/Open-Box/backend/internal/latencyprobe"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 	"github.com/timeflysoon/Open-Box/backend/internal/nameguard"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodeexit"
@@ -1347,6 +1349,50 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	nodeHistory.Observe = nqSvc.ObserveLatency
 	nodequalityapi.Register(srv.Mux(), nodequalityapi.Deps{Service: nqSvc})
 
+	// 自动组后台延迟探测:对齐 462/511 的 latency-scheduler + probeCoordinator。
+	// 定时按 urltest / url-test 组的 interval 探测到期节点,结果写延迟历史并联动节点质量;
+	// 同一「节点+地址+可接受状态码」在所有自动组间共享最短 interval 与最近结果。
+	latencyTimeout := func() time.Duration {
+		if raw, ok, err := st.SettingRaw("config/speedtest-timeout"); err == nil && ok {
+			if n, err := strconv.Atoi(strings.TrimSpace(raw)); err == nil && n >= 1000 && n <= 60000 {
+				return time.Duration(n) * time.Millisecond
+			}
+		}
+		return 5 * time.Second
+	}
+	latencyScheduler := latencyprobe.New(latencyprobe.Options{
+		ConfigFile: func() string { return cfg.KernelConfigFile() },
+		Kernel:     kernelOf,
+		Proxies:    kctl.Proxies,
+		History:    nodeHistory,
+		Timeout:    latencyTimeout,
+		Log:        func(msg string) { log.Info(msg) },
+		Probe: func(ctx context.Context, req latencyprobe.ProbeRequest) (latencyprobe.Outcome, error) {
+			addr, secret, err := kctl.Target()
+			if err != nil {
+				return latencyprobe.Outcome{}, err
+			}
+			out, err := singbox.KernelDelayAt(ctx, addr, secret, req.Member, singbox.DelayOptions{
+				URL: req.URL, Timeout: latencyTimeout(), Priority: "background",
+				Interval: req.Interval, Expected: req.Expected,
+			})
+			if err != nil {
+				return latencyprobe.Outcome{}, err
+			}
+			res := latencyprobe.Outcome{At: out.CompletedAt, Reason: out.ErrorText}
+			switch {
+			case out.Passed():
+				res.OK = true
+				res.Delay = int(out.Delay / time.Millisecond)
+			case out.Failed():
+				res.OK = false
+			default:
+				res.Unknown = true
+			}
+			return res, nil
+		},
+	})
+
 	latencyapi.Register(srv.Mux(), latencyapi.Deps{Gen: gen, Subs: subsSvc, Profiles: profileSvc, Runner: probeRunner, History: nodeHistory,
 		Kernel: controllerproxy.KernelResolver(cfg.ConfigDir,
 			func() (string, error) { return system.ReadRouterKernel(cfg.RouterKernelFile()) })})
@@ -2009,7 +2055,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 延迟历史:每个节点 / 组最近 10 次测速,后端记、各浏览器共享;sync 读一次内核的 /proxies 把成功的结果记下来
 	latencyhistoryapi.Register(srv.Mux(), latencyhistoryapi.Deps{Service: nodeHistory})
 	failoverapi.Register(srv.Mux(), failoverapi.Deps{
-		Manager: failoverMgr,
+		Manager: &failoverManagerWithProbes{Manager: failoverMgr, probes: latencyScheduler},
 		Plan:    func() (failover.Plan, error) { return failover.LoadPlan(failoverPlanPath) },
 		Kernel: func(ctx context.Context) ([]singbox.KernelProxy, error) {
 			return kctl.Proxies(ctx)
@@ -3015,7 +3061,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		go func() { defer close(watchDone); kernelWatchdog.Run(ctx) }()
 		nqDone := make(chan struct{})
 		go func() { defer close(nqDone); nqSvc.Run(ctx) }() // 退出前会再写一次盘,要等它
-		return func() { wait(); <-done; <-nqDone; <-watchDone; <-flipDone }
+		probeDone := make(chan struct{})
+		go func() { defer close(probeDone); latencyScheduler.Run(ctx) }()
+		return func() {
+			wait()
+			<-done
+			<-nqDone
+			<-probeDone
+			<-watchDone
+			<-flipDone
+		}
 	}
 
 	// 再加一项:定时读内核把自动择优组测出的新结果记进延迟历史(只读内核、只在有新结果时写盘)
@@ -3150,4 +3205,58 @@ func configGeneratedAt(dir string) string {
 		return fi.ModTime().UTC().Format(time.RFC3339Nano)
 	}
 	return ""
+}
+
+// failoverManagerWithProbes 把故障转移管理器的状态与自动组后台探测调度器的状态合并,
+// 对应 511/462 里自动优选与故障转移共用一套 probeCoordinator 的口径。
+type failoverManagerWithProbes struct {
+	*failover.Manager
+	probes *latencyprobe.Scheduler
+}
+
+func rounded2(v float64) float64 { return math.Round(v*100) / 100 }
+
+func (w *failoverManagerWithProbes) ProbeStats() (int, int) {
+	a, b := w.Manager.ProbeStats()
+	c, d := w.probes.ProbeStats()
+	return a + c, b + d
+}
+
+func (w *failoverManagerWithProbes) ProbeLanes() (int, int) {
+	a, b := w.Manager.ProbeLanes()
+	c, d := w.probes.ProbeLanes()
+	return a + c, b + d
+}
+
+func (w *failoverManagerWithProbes) DemandPerSec() float64 {
+	return rounded2(w.Manager.DemandPerSec() + w.probes.DemandPerSec())
+}
+
+func (w *failoverManagerWithProbes) ProbeThroughput() *float64 {
+	m := w.Manager.ProbeThroughput()
+	s := w.probes.ProbeThroughput()
+	if m == nil && s == nil {
+		return nil
+	}
+	var total float64
+	if m != nil {
+		total += *m
+	}
+	if s != nil {
+		total += *s
+	}
+	v := rounded2(total)
+	return &v
+}
+
+func (w *failoverManagerWithProbes) ProbeBacklog() *float64 {
+	m := w.Manager.ProbeBacklog()
+	s := w.probes.ProbeBacklog()
+	if m == nil {
+		return s
+	}
+	if s != nil && *s > *m {
+		return s
+	}
+	return m
 }

@@ -47,6 +47,12 @@ func (c Ctl) target() (addr, secret string, direct []string, err error) {
 	return a, s, nil, err
 }
 
+// Target 返回当前内核 Clash API 的控制地址和 secret（后台探测 / 控制接口调用用）。
+func (c Ctl) Target() (addr, secret string, err error) {
+	a, s, _, err := c.target()
+	return a, s, err
+}
+
 // Connections 读连接快照。sing-box 的 DirectTags 取自配置里的 direct 出站,mihomo 固定为 DIRECT。
 func (c Ctl) Connections(ctx context.Context) (singbox.KernelSnapshot, error) {
 	if !c.mihomo() {

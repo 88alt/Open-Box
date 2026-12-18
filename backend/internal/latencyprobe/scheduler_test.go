@@ -1,0 +1,161 @@
+package latencyprobe
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/latencyhistory"
+	"github.com/timeflysoon/Open-Box/backend/internal/singbox"
+)
+
+type fakeHistory struct {
+	mu    sync.Mutex
+	syncs int
+	adds  []latencyhistory.Input
+}
+
+func (f *fakeHistory) Sync(context.Context) (latencyhistory.History, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.syncs++
+	return latencyhistory.History{}, nil
+}
+
+func (f *fakeHistory) Add(_ context.Context, in []latencyhistory.Input) (latencyhistory.History, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.adds = append(f.adds, in...)
+	return latencyhistory.History{}, nil
+}
+
+func TestParseSingBoxAndMihomoGroups(t *testing.T) {
+	sb := map[string]any{
+		"outbounds": []any{
+			map[string]any{"type": "selector", "tag": "inner", "outbounds": []any{"a", "b"}},
+			map[string]any{"type": "urltest", "tag": "auto", "url": "http://x", "interval": "2m", "expected_status": "204", "outbounds": []any{"inner", "c"}},
+			map[string]any{"type": "urltest", "tag": "__fo:1", "url": "http://y", "outbounds": []any{"a"}},
+		},
+	}
+	gs := parseSingBoxGroups(sb)
+	if len(gs) != 1 || gs[0].Tag != "auto" || gs[0].Interval != 2*time.Minute || gs[0].Expected != "204" {
+		t.Fatalf("sing-box groups: %+v", gs)
+	}
+	if got := gs[0].Members; len(got) != 3 || got[0] != "a" || got[1] != "b" || got[2] != "c" {
+		t.Fatalf("leaf members: %v", got)
+	}
+
+	mh := map[string]any{
+		"proxy-groups": []any{
+			map[string]any{"name": "auto", "type": "url-test", "url": "http://x", "interval": float64(300), "expected-status": "200-299", "proxies": []any{"a", "b"}},
+			map[string]any{"name": "nested", "type": "select", "proxies": []any{"a"}},
+			map[string]any{"name": "__fo:x", "type": "url-test", "url": "http://y", "proxies": []any{"a"}},
+		},
+	}
+	mgs := parseMihomoGroups(mh)
+	if len(mgs) != 1 || mgs[0].Tag != "auto" || mgs[0].Interval != 5*time.Minute || mgs[0].Expected != "200-299" {
+		t.Fatalf("mihomo groups: %+v", mgs)
+	}
+}
+
+func TestDemandPerSecUsesShortestIntervalPerKey(t *testing.T) {
+	s := New(Options{})
+	var groups []Group
+	for i := 0; i < 17; i++ {
+		groups = append(groups, Group{Tag: "auto", URL: "http://x", Interval: 5 * time.Minute, Members: []string{"n" + string(rune('a'+i))}})
+	}
+	s.register(groups)
+	if got := s.DemandPerSec(); got != 0.06 {
+		t.Fatalf("17/300 should be 0.06, got %v", got)
+	}
+	// 同一节点+地址两个组，取更短 interval，不重复计。
+	s.register([]Group{
+		{Tag: "long", URL: "http://x", Interval: 5 * time.Minute, Members: []string{"a"}},
+		{Tag: "short", URL: "http://x", Interval: 2 * time.Minute, Members: []string{"a"}},
+	})
+	if got := s.DemandPerSec(); got != 0.01 { // 1/120=0.00833 -> 0.01
+		t.Fatalf("shortest interval demand: %v", got)
+	}
+}
+
+func TestTickProbesDueMembersAndRecordsHistory(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	raw := `{"outbounds":[{"type":"urltest","tag":"auto","url":"http://test","interval":"300s","outbounds":["a","b"]}]}`
+	if err := os.WriteFile(cfgPath, []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1700000000, 0)
+	var mu sync.Mutex
+	var probes []string
+	h := &fakeHistory{}
+	s := New(Options{
+		ConfigFile: func() string { return cfgPath },
+		Kernel:     func() (string, error) { return "sing-box", nil },
+		Proxies:    func(context.Context) ([]singbox.KernelProxy, error) { return nil, nil },
+		History:    h,
+		Now:        func() time.Time { return now },
+		Probe: func(_ context.Context, req ProbeRequest) (Outcome, error) {
+			mu.Lock()
+			probes = append(probes, req.Member)
+			mu.Unlock()
+			if req.Member == "b" {
+				return Outcome{OK: false, Delay: 0, At: now}, nil
+			}
+			return Outcome{OK: true, Delay: 42, At: now}, nil
+		},
+	})
+	s.Tick(context.Background())
+	if len(probes) != 2 {
+		t.Fatalf("probes=%v", probes)
+	}
+	if h.syncs != 1 {
+		t.Fatalf("history sync calls=%d", h.syncs)
+	}
+	if len(h.adds) != 1 || h.adds[0].Name != "b" || h.adds[0].Delay != 0 {
+		t.Fatalf("failure samples=%+v", h.adds)
+	}
+	if got := s.DemandPerSec(); got != 0.01 {
+		t.Fatalf("demand=%v", got)
+	}
+	// 同一时间再 tick：a/b 都已经在 interval 内，不再探测。
+	s.Tick(context.Background())
+	if len(probes) != 2 {
+		t.Fatalf("second tick should not probe: %v", probes)
+	}
+}
+
+func TestTickSkipsFreshKernelHistory(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	raw := `{"outbounds":[{"type":"urltest","tag":"auto","url":"http://test","interval":"300s","outbounds":["a"]}]}`
+	if err := os.WriteFile(cfgPath, []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1700000000, 0)
+	probed := 0
+	h := &fakeHistory{}
+	s := New(Options{
+		ConfigFile: func() string { return cfgPath },
+		Kernel:     func() (string, error) { return "sing-box", nil },
+		Proxies: func(context.Context) ([]singbox.KernelProxy, error) {
+			return []singbox.KernelProxy{{Name: "a", History: []singbox.KernelPoint{{Time: now.Add(-time.Minute).Format(time.RFC3339Nano), Delay: 10}}}}, nil
+		},
+		History: h,
+		Now:     func() time.Time { return now },
+		Probe: func(context.Context, ProbeRequest) (Outcome, error) {
+			probed++
+			return Outcome{OK: true, Delay: 1, At: now}, nil
+		},
+	})
+	s.Tick(context.Background())
+	if probed != 0 {
+		t.Fatalf("fresh kernel history should skip probe: %d", probed)
+	}
+	if got := s.DemandPerSec(); got != 0 { // 1/300=0.0033，按 511 保留两位为 0
+		t.Fatalf("demand after register=%v", got)
+	}
+}
