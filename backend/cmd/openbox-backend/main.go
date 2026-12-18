@@ -2050,8 +2050,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	dnsfilterapi.Register(srv.Mux(), dnsfilterapi.Deps{
 		Profiles: profileSvc,
 		Filter:   filterSvc,
-		Preview:  dnsfilter.NewPreviewer(fetchList).Preview,
-		Log:      qlog,
+		Preview: dnsfilter.NewPreviewer(func(ctx context.Context, u string) ([]byte, error) {
+			return dnsfilter.PreviewFetchURL(ctx, nil, u)
+		}).Preview,
+		Log: qlog,
 	})
 
 	// 延迟历史:每个节点 / 组最近 10 次测速,后端记、各浏览器共享;sync 读一次内核的 /proxies 把成功的结果记下来

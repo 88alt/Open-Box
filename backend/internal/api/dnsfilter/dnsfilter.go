@@ -9,6 +9,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -135,7 +136,12 @@ func (h *handlers) previewList(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	u := strings.TrimSpace(q.Get("url"))
 	if u == "" {
-		httpx.Error(w, http.StatusBadRequest, "缺少 url 参数")
+		httpx.Error(w, http.StatusBadRequest, "请填写名单网址")
+		return
+	}
+	pu, perr := url.Parse(u)
+	if perr != nil || (pu.Scheme != "http" && pu.Scheme != "https") || pu.Hostname() == "" || pu.User != nil {
+		httpx.Error(w, http.StatusBadRequest, "名单地址必须是 HTTP / HTTPS 网址,且不能包含用户名或密码")
 		return
 	}
 	res, err := h.preview(r.Context(), dnsfilter.PreviewQuery{
@@ -149,11 +155,11 @@ func (h *handlers) previewList(w http.ResponseWriter, r *http.Request) {
 		case errors.As(err, &in):
 			httpx.Error(w, http.StatusBadRequest, in.Msg)
 		case errors.As(err, &fe):
-			httpx.Error(w, http.StatusBadGateway, fe.Msg)
+			httpx.Error(w, http.StatusBadRequest, fe.Msg)
 		case errors.Is(err, dnsfilter.ErrNoRules), errors.Is(err, dnsfilter.ErrBinary), errors.Is(err, dnsfilter.ErrTooMany):
 			httpx.Error(w, http.StatusBadRequest, err.Error())
 		default:
-			httpx.Error(w, http.StatusBadRequest, "名单解析失败: "+err.Error())
+			httpx.Error(w, http.StatusBadRequest, err.Error())
 		}
 		return
 	}

@@ -2,6 +2,9 @@ package dnsfilter
 
 import (
 	"context"
+	"fmt"
+	"io"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -142,4 +145,26 @@ func (p *Previewer) load(ctx context.Context, rawURL string) (*Parsed, error) {
 	}
 	p.cache[rawURL] = cachedList{p: parsed, at: p.now()}
 	return parsed, nil
+}
+
+// PreviewFetchURL 按 511 预览接口的口径拉取名单：非 2xx 返回 "HTTP <状态码>"，
+// 网络错误保留 Go http.Client 的原始错误文本（预览接口统一以 400 返回）。
+func PreviewFetchURL(ctx context.Context, client *http.Client, rawURL string) ([]byte, error) {
+	if client == nil {
+		client = &http.Client{Timeout: 20 * time.Second}
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, err
+	}
+	res, err := client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer res.Body.Close()
+	if res.StatusCode < 200 || res.StatusCode > 299 {
+		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 4<<10))
+		return nil, fmt.Errorf("HTTP %d", res.StatusCode)
+	}
+	return io.ReadAll(io.LimitReader(res.Body, 4<<20))
 }

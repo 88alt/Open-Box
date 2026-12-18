@@ -67,7 +67,7 @@ func TestPreviewErrorMapping(t *testing.T) {
 		code int
 	}{
 		{&rulelist.InputError{Msg: "地址不对"}, 400},
-		{&rulelist.FetchError{Msg: "无法连接"}, 502},
+		{&rulelist.FetchError{Msg: "无法连接"}, 400},
 		{dnsfilter.ErrNoRules, 400},
 		{dnsfilter.ErrBinary, 400},
 		{dnsfilter.ErrTooMany, 400},
