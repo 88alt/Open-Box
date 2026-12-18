@@ -81,7 +81,7 @@ func (h *handlers) importBackup(w http.ResponseWriter, r *http.Request) {
 		mode = subs.RestoreReplace
 	}
 	if mode != subs.RestoreReplace && mode != subs.RestoreAppend {
-		httpx.Error(w, http.StatusBadRequest, "subscriptions 只能是 replace 或 append")
+		httpx.Error(w, http.StatusBadRequest, "subscriptions 应为 replace / append")
 		return
 	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxImportBody))
@@ -98,9 +98,24 @@ func (h *handlers) importBackup(w http.ResponseWriter, r *http.Request) {
 	if err := json.Unmarshal(body, &f); err != nil {
 		var te *json.UnmarshalTypeError
 		if errors.As(err, &te) {
-			httpx.Error(w, http.StatusBadRequest, "备份文件格式不对:「"+te.Field+"」的类型不对")
+			msg := "备份文件不是有效 JSON"
+			switch {
+			case te.Field == "groups":
+				msg = "groups 应为数组"
+			case strings.HasPrefix(te.Field, "subscriptions") || strings.HasPrefix(te.Field, "nodes"):
+				msg = "subscriptions / nodes 应为数组"
+			case te.Field == "panelSettings":
+				msg = "panelSettings 应为对象"
+			case te.Field == "backgroundImage":
+				msg = "backgroundImage 应为字符串"
+			case te.Field == "subscriptionShares":
+				msg = "subscriptionShares 应为数组"
+			case te.Field == "profile":
+				msg = "文件里没有档案（profile）"
+			}
+			httpx.Error(w, http.StatusBadRequest, msg)
 		} else {
-			httpx.Error(w, http.StatusBadRequest, "备份文件不是有效的 JSON")
+			httpx.Error(w, http.StatusBadRequest, "备份文件不是有效 JSON")
 		}
 		return
 	}

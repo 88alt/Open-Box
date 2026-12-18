@@ -156,12 +156,12 @@ func TestImportBadRequests(t *testing.T) {
 		code         int
 		sub          string
 	}{
-		"方式不认识":   {"/api/openbox/backup/import?subscriptions=merge", goodFile, 400, "replace 或 append"},
-		"不是 JSON": {"/api/openbox/backup/import", `{"format":`, 400, "不是有效的 JSON"},
-		"后面还有内容":  {"/api/openbox/backup/import", goodFile + `{}`, 400, "不是有效的 JSON"},
+		"方式不认识":   {"/api/openbox/backup/import?subscriptions=merge", goodFile, 400, "replace / append"},
+		"不是 JSON": {"/api/openbox/backup/import", `{"format":`, 400, "不是有效 JSON"},
+		"后面还有内容":  {"/api/openbox/backup/import", goodFile + `{}`, 400, "不是有效 JSON"},
 		"类型不对":    {"/api/openbox/backup/import", `{"format":"open-box-backup","version":1,"profile":[],"groups":[]}`, 400, "profile"},
-		"订阅类型不对":  {"/api/openbox/backup/import", `{"format":"open-box-backup","version":1,"profile":{},"groups":[],"subscriptions":[{"id":1}]}`, 400, "类型不对"},
-		"空体":      {"/api/openbox/backup/import", ``, 400, "不是有效的 JSON"},
+		"订阅类型不对":  {"/api/openbox/backup/import", `{"format":"open-box-backup","version":1,"profile":{},"groups":[],"subscriptions":[{"id":1}]}`, 400, "subscriptions / nodes 应为数组"},
+		"空体":      {"/api/openbox/backup/import", ``, 400, "不是有效 JSON"},
 		"太大":      {"/api/openbox/backup/import", `{"x":"` + strings.Repeat("a", maxImportBody) + `"}`, 413, "太大"},
 	} {
 		rec := post(imp, c.target, c.body)

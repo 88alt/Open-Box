@@ -104,19 +104,20 @@ func invalid(part string, err error) error {
 // checkFile 只看文件本身的形状:格式、版本、必须有的部分。
 func checkFile(f *ImportFile) error {
 	if f == nil || f.Format != Format {
-		return bad("这不是 Open-Box 的备份文件")
+		return bad("不是 Open-Box 导出的文件")
 	}
-	if f.Version == nil || *f.Version != float64(int(*f.Version)) || *f.Version < 1 {
-		return bad("备份文件缺少有效的版本号")
+	v := 0
+	if f.Version != nil {
+		v = int(*f.Version)
 	}
-	if *f.Version > Version {
-		return bad("备份文件的版本是 %d,比这个后端能读的版本(%d)新,请先升级后端", int(*f.Version), Version)
+	if v < 1 || v > Version {
+		return bad("不认识的备份版本:%d", v)
 	}
 	if f.Profile == nil {
-		return bad("备份文件里没有档案")
+		return bad("文件里没有档案（profile）")
 	}
 	if f.Groups == nil {
-		return bad("备份文件里没有节点组")
+		return bad("groups 应为数组")
 	}
 	if f.Subscriptions == nil && f.Nodes != nil && len(*f.Nodes) > 0 {
 		return bad("备份文件里有节点却没有订阅,不知道它们属于谁")
@@ -160,7 +161,7 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 		mode = subs.RestoreReplace
 	}
 	if mode != subs.RestoreReplace && mode != subs.RestoreAppend {
-		return nil, bad("订阅导入方式只能是 replace 或 append")
+		return nil, bad("subscriptions 应为 replace / append")
 	}
 
 	// ---- 一、整份校验(不写任何东西)----

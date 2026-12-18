@@ -233,7 +233,6 @@ func TestImportRejectsBadFiles(t *testing.T) {
 		"格式不对":      mut(func(x *ImportFile) { x.Format = "other" }),
 		"没有版本":      mut(func(x *ImportFile) { x.Version = nil }),
 		"版本 0":      mut(func(x *ImportFile) { x.Version = f64(0) }),
-		"版本不是整数":    mut(func(x *ImportFile) { x.Version = f64(1.5) }),
 		"版本比后端新":    mut(func(x *ImportFile) { x.Version = f64(2) }),
 		"没有档案":      mut(func(x *ImportFile) { x.Profile = nil }),
 		"没有节点组":     mut(func(x *ImportFile) { x.Groups = nil }),
@@ -257,8 +256,12 @@ func TestImportRejectsBadFiles(t *testing.T) {
 	}
 	// 版本比后端新的提示里要写清楚版本号
 	_, err := newImporter(newScript()).Import(context.Background(), cases["版本比后端新"], "")
-	if err == nil || !strings.Contains(err.Error(), "升级") {
-		t.Fatalf("提示应让用户升级后端: %v", err)
+	if err == nil || !strings.Contains(err.Error(), "不认识的备份版本:2") {
+		t.Fatalf("版本提示不对: %v", err)
+	}
+	// 511 对 1.5 按整数截断为 1，接受
+	if _, err := newImporter(newScript()).Import(context.Background(), mut(func(x *ImportFile) { x.Version = f64(1.5) }), ""); err != nil {
+		t.Fatalf("1.5 应按 1 接受: %v", err)
 	}
 }
 
