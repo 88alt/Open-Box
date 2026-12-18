@@ -77,11 +77,11 @@ func TestRunStoredKeepsReusedFlag(t *testing.T) {
 	h, _, _ := fakeDelayKernel(t, http.StatusOK, `{"delay":88,"reused":true}`)
 	res, err := h.runStored(context.Background(), []probe.Job{{Tag: "a", URL: "http://x/204"}}, probe.Options{Timeout: time.Second}, nil)
 	if err != nil || len(res) != 1 || !res[0].Reused || res[0].Ms != 88 {
-		t.Fatalf("应保留 reused 标记(历史不重复记): %+v %v", res, err)
+		t.Fatalf("应保留 reused 标记(手动测速仍要把这次结果记进历史): %+v %v", res, err)
 	}
 }
 
-func TestRecordSkipsReusedAndMarksProbe(t *testing.T) {
+func TestRecordIncludesReusedAndMarksProbe(t *testing.T) {
 	f := &fakeHist{hist: latencyhistory.History{}}
 	h := &handlers{Deps{History: f}}
 	jobs := []storedJob{{Tag: "a"}, {Tag: "b"}}
@@ -89,8 +89,9 @@ func TestRecordSkipsReusedAndMarksProbe(t *testing.T) {
 	if h.record(context.Background(), jobs, res) == nil {
 		t.Fatal("应返回历史")
 	}
-	if len(f.got) != 1 || f.got[0].Name != "b" || f.got[0].Sample.Src != "probe" {
-		t.Fatalf("应只记 b 且 src=probe: %+v", f.got)
+	if len(f.got) != 2 || f.got[0].Name != "a" || f.got[1].Name != "b" ||
+		f.got[0].Sample.Src != "probe" || f.got[1].Sample.Src != "probe" {
+		t.Fatalf("a、b 都应记为 probe(a 虽然 reused 但内核后台健康检查没记过): %+v", f.got)
 	}
 }
 

@@ -17,6 +17,10 @@ import (
 // 没有域名可嗅,不写 IP 的话这些连接会落进兜底走代理。解析直接问直连侧的上游 DNS(servers,
 // 见 mihomo.upstreamServersForLookup),不走路由器的系统 resolver;失败 / 超时的域名跳过,
 // 一个域名都解析不出来也只是不写 IP,不让部署失败。
+//
+// 这些查询是面板进程自己发起的,必须给 socket 打上内核出站标记(见 newDirectLookupDialer):
+// 否则开了 tun 的路由器会把面板发往 223.5.5.5:53 的 UDP 再次抓进内核,每次刷新订阅都在
+// /connections 里多出一批不会立刻消失的 DNS 记录,右下角连接数看起来越刷新越多。
 func lookupDirectHosts(ctx context.Context, hosts []string, servers []any) ([]string, error) {
 	upstreams := resolverServers(servers)
 	var wg sync.WaitGroup
@@ -47,8 +51,12 @@ func lookupDirectHosts(ctx context.Context, hosts []string, servers []any) ([]st
 			cctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 			defer cancel()
 			if len(upstreams) == 0 {
-				// 没有上游:退回系统 resolver(上游 dns.lookup 同款退路)
-				addrs, err := net.DefaultResolver.LookupNetIP(cctx, "ip", host)
+				// 没有上游:退回系统 resolver(上游 dns.lookup 同款退路),仍由 resolv.conf 决定服务器,
+				// 只把底层 Dial 换成打了标记的 dialer,避免这些 UDP 查询被内核 tun 再次抓到。
+				r := &net.Resolver{PreferGo: true, Dial: func(dctx context.Context, network, address string) (net.Conn, error) {
+					return newDirectLookupDialer().DialContext(dctx, network, address)
+				}}
+				addrs, err := r.LookupNetIP(cctx, "ip", host)
 				if err != nil {
 					return
 				}
@@ -66,8 +74,7 @@ func lookupDirectHosts(ctx context.Context, hosts []string, servers []any) ([]st
 				go func() {
 					defer sw.Done()
 					r := &net.Resolver{PreferGo: true, Dial: func(dctx context.Context, _, _ string) (net.Conn, error) {
-						var d net.Dialer
-						return d.DialContext(dctx, "udp", srv)
+						return newDirectLookupDialer().DialContext(dctx, "udp", srv)
 					}}
 					addrs, err := r.LookupNetIP(cctx, "ip", host)
 					if err != nil {

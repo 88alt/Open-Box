@@ -446,6 +446,8 @@ func isFailedReason(reason string) bool {
 // record 把已保存节点的测速结果记进延迟历史,返回整份最新的历史;不记(没接历史 / 全都 record=false / 写盘失败)返回 nil。
 // 测速本身已经成功,记历史失败不该让它整体失败。
 // 只记真测过的:通了记耗时(至少 1),超时 / 被拒 / 失败记 0;invalid / not-found 这类「根本没测」的不记。
+// 内核 15 秒去重复用的结果(reused=true)同样要记:这个结果可能是内核后台健康检查刚测出来的,
+// 面板的延迟历史里还没有这一笔;跳过会让面板继续显示上一次的旧值(第一次手动测速后卡片残留旧成功数/旧延迟)。
 // 节点组经临时实例测出来的结果不知道当时选中了哪个节点,所以这里的样本不带 node(内核同步来的带)。
 func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Result) latencyhistory.History {
 	if h.History == nil || len(jobs) == 0 || len(res) != len(jobs) {
@@ -458,10 +460,6 @@ func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Res
 			continue
 		}
 		r := res[i]
-		// 内核拿的是别人刚测完的结果(定时测速 / 上一次手动测速):那一笔已经记过了,不再记第二笔。
-		if r.Reused {
-			continue
-		}
 		delay := 0
 		switch {
 		case r.OK:
