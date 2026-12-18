@@ -30,7 +30,7 @@ func TestPreviewPagingFilteringSearch(t *testing.T) {
 	if r.Count != 47 || r.Total != 47 || r.Page != 1 || r.PageSize != 20 || len(r.Rows) != 20 {
 		t.Fatalf("%+v", r)
 	}
-	if r.RuleCount != 48 || r.Unsupported != 1 || r.Source != "url" || r.UpdatedAt != nil || r.UnsupportedExamples[0] != "##.x" {
+	if r.RuleCount != 47 || r.Unsupported != 0 || len(r.UnsupportedExamples) != 0 || r.Source != "url" || r.UpdatedAt != nil {
 		t.Fatalf("%+v", r)
 	}
 	if r.Rows[0].Value != "ad1.example.com" {

@@ -74,8 +74,8 @@ type Parsed struct {
 	UnsupportedExamples []string
 }
 
-// RuleCount 是认出来的规则行总数(支持的加不支持的,重复的按一条算)。
-func (p *Parsed) RuleCount() int { return len(p.Entries) + p.Unsupported }
+// RuleCount 是认出来的可用规则数（511 只统计 supported entries，不含 unsupported）。
+func (p *Parsed) RuleCount() int { return len(p.Entries) }
 
 type entryKey struct {
 	typ, value, action string
@@ -132,8 +132,7 @@ func ParseList(body []byte) (*Parsed, error) {
 	return out, nil
 }
 
-// skipLine 判断注释行和头部行。「#」开头的单行注释要排除页面元素规则(含 ##、#@#、#?#、#$#)——
-// 那些不是注释,是 DNS 用不上的规则,走「不支持」。
+// skipLine 判断注释行和头部行。511 中「#」开头（含 ## / #@# / #?# / #$#）一律按注释跳过，不计入 unsupported。
 func skipLine(l string) bool {
 	if l[0] == '!' {
 		return true
@@ -142,7 +141,7 @@ func skipLine(l string) bool {
 		return true
 	}
 	if l[0] == '#' {
-		return !strings.HasPrefix(l, "##") && !strings.HasPrefix(l, "#@#") && !strings.HasPrefix(l, "#?#") && !strings.HasPrefix(l, "#$#")
+		return true
 	}
 	return false
 }

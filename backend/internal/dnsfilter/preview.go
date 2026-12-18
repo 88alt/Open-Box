@@ -14,7 +14,7 @@ const (
 	previewTTL      = 60 * time.Second
 	previewCacheMax = 2 // 一份名单最多 20 万条,路由器内存小,只留最近两份
 	DefaultPageSize = 20
-	MaxPageSize     = 100
+	MaxPageSize     = 1000
 )
 
 // Fetcher 拉取名单文本(*rulelist.Fetch 的包装;测试里换假的)。

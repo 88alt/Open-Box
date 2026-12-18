@@ -39,7 +39,7 @@ func TestPreviewEndToEndOverHTTP(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Count != 3 || got.Total != 2 || got.Unsupported != 1 || got.Source != "url" || len(got.Rows) != 2 {
+	if got.Count != 3 || got.Total != 2 || got.Unsupported != 0 || got.Source != "url" || len(got.Rows) != 2 {
 		t.Fatalf("%+v", got)
 	}
 	// 字段名要和前端类型一致
@@ -97,6 +97,9 @@ func TestPreviewParamsAndUnavailable(t *testing.T) {
 	}
 	if rec := getPreview(t, d, "search=x"); rec.Code != 400 {
 		t.Fatal("缺 url 应 400:", rec.Code)
+	}
+	if rec := getPreview(t, d, "url=bad&action=bad"); rec.Code != 400 || !strings.Contains(rec.Body.String(), "无效的规则筛选类型") {
+		t.Fatal("非法 action 应优先 400:", rec.Code, rec.Body.String())
 	}
 	if rec := getPreview(t, Deps{}, "url=https://a.com/x"); rec.Code != 503 {
 		t.Fatal("没接预览应 503:", rec.Code)

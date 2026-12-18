@@ -82,7 +82,7 @@ func TestParseListMixed(t *testing.T) {
 	if len(p.Entries) != 3 {
 		t.Fatalf("条目 %d,想要 3:%+v", len(p.Entries), p.Entries)
 	}
-	if p.Unsupported != 2 || len(p.UnsupportedExamples) != 2 || p.RuleCount() != 5 {
+	if p.Unsupported != 2 || len(p.UnsupportedExamples) != 2 || p.RuleCount() != 3 {
 		t.Fatalf("不支持 %d 样例 %v 规则数 %d", p.Unsupported, p.UnsupportedExamples, p.RuleCount())
 	}
 	if p.UnsupportedExamples[0] != "example.org##.banner" {
@@ -106,16 +106,19 @@ func TestParseListErrors(t *testing.T) {
 		t.Error("远超上限的行应报错")
 	}
 	// 全是不支持的规则:不报错,让预览能显示「跳过了多少条」
-	p, err := ParseList([]byte("##.a\n##.b\n"))
+	p, err := ParseList([]byte("||bad\n||bad2\n"))
 	if err != nil || len(p.Entries) != 0 || p.Unsupported != 2 {
 		t.Errorf("%v %+v", err, p)
+	}
+	if _, err := ParseList([]byte("##.a\n#@#.b\n")); !errors.Is(err, ErrNoRules) {
+		t.Errorf("页面元素规则行应按注释跳过:%v", err)
 	}
 }
 
 func TestParseListExampleCapAndClip(t *testing.T) {
 	var b strings.Builder
 	for i := 0; i < 20; i++ {
-		b.WriteString("##.x" + strings.Repeat("y", 200) + "\n")
+		b.WriteString("||bad" + strings.Repeat("y", 200) + "\n")
 	}
 	p, err := ParseList([]byte(b.String()))
 	if err != nil {

@@ -129,6 +129,11 @@ func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
 // 只预览、不保存、不应用;地址和名单内容有问题 400,拉取失败 502。
 func (h *handlers) previewList(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
+	action := r.URL.Query().Get("action")
+	if action != "" && action != "all" && action != "allow" && action != "block" {
+		httpx.Error(w, http.StatusBadRequest, "无效的规则筛选类型")
+		return
+	}
 	if h.preview == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "名单预览不可用")
 		return
