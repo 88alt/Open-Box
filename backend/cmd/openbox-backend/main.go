@@ -2765,7 +2765,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			return portcheck.ServersFromProfile(p), nil
 		},
-		Reserved:   []int{clientapp.PortOf(cfg.Listen), 7854}, // 7854 是面板自己的 DNS 重写服务
+		Reserved:   []int{clientapp.PortOf(cfg.Listen), 7854, 53, 22, 80, 443}, // 与 462/511 的 RESERVED_PORTS 对齐；7854 是面板自己的 DNS 重写服务
 		ConfigPath: filepath.Join(cfg.ConfigDir, "config.json"),
 	}})
 

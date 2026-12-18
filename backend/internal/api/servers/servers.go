@@ -24,7 +24,10 @@ type Deps struct {
 
 // Register 把接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
-	mux.HandleFunc("/api/openbox/servers/port-check", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: d.portCheck}))
+	mux.HandleFunc("/api/openbox/servers/port-check", httpx.Methods(map[string]http.HandlerFunc{
+		http.MethodGet:  d.portCheck,
+		http.MethodPost: d.portCheck,
+	}))
 }
 
 // portCheck 对应前端 checkServerPort:GET ?port=&id=,回 { ok, reason?, name? }。
