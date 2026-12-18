@@ -410,7 +410,7 @@ func (h *handlers) igoutuSearch(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, igoutuSearchResp{Query: "", Total: 0, Items: []igoutuItem{}})
 		return
 	}
-	amount := clampInt(r.URL.Query().Get("amount"), 30, 1, maxSearch)
+	amount := clampDefault(r.URL.Query().Get("amount"), 40, 60)
 	offset := clampInt(r.URL.Query().Get("offset"), 0, 0, 10000)
 
 	form := url.Values{}
@@ -633,7 +633,7 @@ func (h *handlers) iconifySearch(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, iconifySearchResp{Query: "", Total: 0, Items: []iconifyItem{}})
 		return
 	}
-	limit := clampInt(r.URL.Query().Get("limit"), 32, 1, maxSearch)
+	limit := clampDefault(r.URL.Query().Get("limit"), 48, 96)
 	start := clampInt(r.URL.Query().Get("start"), 0, 0, 10000)
 
 	var upstream struct {
@@ -678,6 +678,10 @@ func (h *handlers) iconifySearch(w http.ResponseWriter, r *http.Request) {
 			Prefix:         prefix,
 			PreviewURL:     "/api/openbox/icons/iconify/preview/" + url.PathEscape(prefix) + "/" + url.PathEscape(name),
 		})
+	}
+	// Iconify 的 limit 最小会返回 32 条；511 按请求的 limit 再截断一次。
+	if len(items) > limit {
+		items = items[:limit]
 	}
 	httpx.JSON(w, http.StatusOK, iconifySearchResp{Query: q, Total: upstream.Total, Items: items})
 }
@@ -821,6 +825,17 @@ func (h *handlers) getBytes(ctx context.Context, endpoint string) ([]byte, error
 		return nil, errors.New("上游返回空内容")
 	}
 	return raw, nil
+}
+
+func clampDefault(s string, def, max int) int {
+	n, err := strconv.Atoi(strings.TrimSpace(s))
+	if err != nil || n <= 0 {
+		return def
+	}
+	if n > max {
+		return max
+	}
+	return n
 }
 
 func clampInt(s string, def, min, max int) int {
