@@ -244,3 +244,15 @@ func TestRawKeepsOriginalText(t *testing.T) {
 		t.Fatalf("missing url should be 400, got %d", code)
 	}
 }
+
+func TestLegacyGeoRoutesGone(t *testing.T) {
+	mux := http.NewServeMux()
+	Register(mux, Deps{})
+	for _, target := range []string{"/api/openbox/rulesets/check", "/api/openbox/rulesets/refresh/status"} {
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, target, nil))
+		if rec.Code != http.StatusGone || !strings.Contains(rec.Body.String(), "GeoSite / GeoIP 已随 Open-Box 统一更新，请使用 Open-Box 更新") {
+			t.Fatalf("%s: %d %s", target, rec.Code, rec.Body.String())
+		}
+	}
+}

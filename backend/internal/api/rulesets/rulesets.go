@@ -61,6 +61,14 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/rulesets/raw", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.raw}))
 	mux.HandleFunc("/api/openbox/rulesets/entries", httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: h.entries}))
 	mux.HandleFunc("/api/openbox/rulesets/refresh", httpx.Methods(map[string]http.HandlerFunc{http.MethodPost: h.refresh}))
+	// 511/462：Geo 已随 Open-Box 统一更新，旧接口明确返回 410。
+	const geoGone = "GeoSite / GeoIP 已随 Open-Box 统一更新，请使用 Open-Box 更新"
+	gone := func(w http.ResponseWriter, r *http.Request) {
+		httpx.NoStore(w)
+		httpx.Message(w, http.StatusGone, geoGone)
+	}
+	mux.HandleFunc("/api/openbox/rulesets/check", gone)
+	mux.HandleFunc("/api/openbox/rulesets/refresh/status", gone)
 }
 
 const invalidRuleListURL = "规则集链接必须是 http 或 https 网址"
