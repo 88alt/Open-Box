@@ -256,15 +256,29 @@ func (s *Service) Get(ctx context.Context) (*Payload, error) {
 	if err != nil {
 		return nil, err
 	}
-	avail := []string{}
+	// 511 的 GET /groups 对每个组都带 iconScale / keywordMode(core 的 pristineBuiltin 默认对象
+	// 不带这两键,旧存储里落下的内置组因此会缺字段);输出时按默认值补全,不改用户存储。
+	out := make([]any, 0, len(groups))
 	for _, g := range groups {
+		if m, ok := g.(map[string]any); ok {
+			if _, has := m["iconScale"]; !has {
+				m["iconScale"] = 0
+			}
+			if _, has := m["keywordMode"]; !has {
+				m["keywordMode"] = "or"
+			}
+		}
+		out = append(out, g)
+	}
+	avail := []string{}
+	for _, g := range out {
 		if m, ok := g.(map[string]any); ok && enabled(m) {
 			if n := str(m, "name"); n != "" {
 				avail = append(avail, n)
 			}
 		}
 	}
-	return &Payload{Groups: groups, Types: Types, AvailableNodes: nodes, Subscriptions: subsList, AvailableGroups: avail}, nil
+	return &Payload{Groups: out, Types: Types, AvailableNodes: nodes, Subscriptions: subsList, AvailableGroups: avail}, nil
 }
 
 // Renamed 是一次保存里被改名的组。
