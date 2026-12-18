@@ -857,9 +857,16 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return rej, unlocated, nil
 		})
 	}
+	var resolveDirectCIDRs func(context.Context, []any, []any) []string
 	gen := singbox.NewGenerator(genCore, st, profileSvc, groupsSvc, subsSvc,
 		singbox.System{
-			Resolvers:    func() []string { return system.ReadWANDNS(system.WANResolverFiles) },
+			Resolvers: func() []string { return system.ReadWANDNS(system.WANResolverFiles) },
+			ResolveDirectCIDRs: func(ctx context.Context, nodes, subs []any) []string {
+				if resolveDirectCIDRs == nil {
+					return nil
+				}
+				return resolveDirectCIDRs(ctx, nodes, subs)
+			},
 			LocalSubnets: system.LocalSubnets,
 			LANIfaces:    func() ([]string, error) { return system.LANDeviceNames(), nil },
 			// 内核的直连应答开关(init 脚本 OPENBOX_DIRECT_ANSWER_FLAG):存在时内核会往 direct_answered4/6 写地址,
@@ -1665,6 +1672,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return mihomo.ControllerSelections(ctx, mihomo.MihomoControllerAddr, secret)
 		},
 	})
+	resolveDirectCIDRs = kg.ResolveDirectHostCIDRs
 	kernelSwitch := kernelswitch.New(kernelswitch.Deps{
 		KernelFile: cfg.RouterKernelFile(), SingBox: cfg.SingBox, Mihomo: cfg.Mihomo,
 		InitdCore: initdPath(initKind, cfg.CoreService), DataDir: cfg.DataDir,

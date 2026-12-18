@@ -1048,6 +1048,15 @@ func lookupServerText(u DNSUpstreamServer, systemDNS []any) string {
 	return joinLookupHost(server, port)
 }
 
+// UpstreamServersForLookup 导出直连解析用的上游 DNS 取法(与 mihomo 装配同一份口径),
+// 给 sing-box 路径在生成前解析节点域名直连 IP 复用。
+func UpstreamServersForLookup(ctx context.Context, c *Compiler, profile map[string]any, systemDNS []any) []any {
+	return upstreamServersForLookup(ctx, c, profile, systemDNS)
+}
+
+// FilterDirectCIDRs 导出直连 CIDR 过滤(去掉空串与 Cloudflare 段),给 sing-box 路径复用。
+func FilterDirectCIDRs(in []string) []string { return filterDirectCIDRs(in) }
+
 func joinLookupHost(host string, port int) string {
 	if port == 53 {
 		return host

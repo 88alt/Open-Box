@@ -8,6 +8,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
 )
 
 // lookupDirectHosts 是上游 system/resolve-hosts.mjs 的 resolveHostsToCidrs 的 Go 版:
@@ -133,3 +135,45 @@ func resolverServers(servers []any) []string {
 
 // 编译期确认签名与 mihomo.BuildDeps.LookupHost 一致。
 var _ func(context.Context, []string, []any) ([]string, error) = lookupDirectHosts
+
+// ResolveDirectHostCIDRs 给 sing-box 生成前解析节点/订阅域名的直连 IP(与 mihomo 路径同一套:
+// mihomo.HostsOf + upstreamServersForLookup + lookupDirectHosts),结果交给 core 的 directHostCidrs。
+func (g *Generator) ResolveDirectHostCIDRs(ctx context.Context, nodes, subs []any) []string {
+	if g == nil || g.d.Profiles == nil {
+		return nil
+	}
+	prof, err := g.d.Profiles.Get(ctx)
+	if err != nil || prof == nil {
+		return nil
+	}
+	if v, ok := prof["directForNodes"].(bool); ok && !v {
+		return nil
+	}
+	toMaps := func(list []any) []map[string]any {
+		out := make([]map[string]any, 0, len(list))
+		for _, x := range list {
+			if m, ok := x.(map[string]any); ok {
+				out = append(out, m)
+			}
+		}
+		return out
+	}
+	hosts := mihomo.HostsOf(toMaps(nodes), toMaps(subs))
+	if len(hosts.Domains) == 0 {
+		return nil
+	}
+	sorted := append([]string(nil), hosts.Domains...)
+	sort.Strings(sorted)
+	var sysDNS []any
+	if g.d.SystemDNS != nil {
+		for _, s := range g.d.SystemDNS() {
+			sysDNS = append(sysDNS, s)
+		}
+	}
+	servers := mihomo.UpstreamServersForLookup(ctx, g.d.Compiler, prof, sysDNS)
+	cidrs, err := lookupDirectHosts(ctx, sorted, servers)
+	if err != nil {
+		return nil
+	}
+	return mihomo.FilterDirectCIDRs(cidrs)
+}

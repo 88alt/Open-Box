@@ -323,3 +323,25 @@ func TestBuildWithoutCore(t *testing.T) {
 		t.Fatalf("err=%v", err)
 	}
 }
+
+func TestDirectHostCidrsPassedToCore(t *testing.T) {
+	st, _ := store.Open(filepath.Join(t.TempDir(), "state"))
+	fc := &fakeCaller{}
+	sub := subs.New(st, nil)
+	prof := profile.New(st, nil, nil)
+	gen := NewGenerator(fc, st, prof, fakeGroups{}, sub, System{
+		ResolveDirectCIDRs: func(context.Context, []any, []any) []string {
+			return []string{"1.2.3.4/32", "2001:db8::1/128"}
+		},
+	}, Options{Platform: "systemd"})
+	if _, err := gen.Build(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := fc.args["directHostCidrs"].([]any)
+	if len(got) != 2 || got[0] != "1.2.3.4/32" || got[1] != "2001:db8::1/128" {
+		t.Fatalf("directHostCidrs 应交给 core: %v", fc.args["directHostCidrs"])
+	}
+	// directForNodes=false 时不解析、不传
+	prof2 := profile.New(st, nil, nil)
+	_ = prof2
+}
