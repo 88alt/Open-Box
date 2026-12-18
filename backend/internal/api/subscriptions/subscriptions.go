@@ -531,33 +531,23 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	for _, k := range []string{"url", "userAgent", "username", "password"} {
-		if _, isStr := str(raw, k); !isStr {
-			httpx.Error(w, http.StatusBadRequest, k+" 必须是字符串")
-			return
+	// 511:可选字段类型不对时按没传处理,由 Login 的必填校验给文案。
+	optStr := func(k string) string {
+		v, ok := raw[k].(string)
+		if !ok {
+			return ""
 		}
+		return v
 	}
 	var in subs.LoginInput
-	if v, _ := str(raw, "url"); v != nil {
-		in.URL = *v
-	}
-	if v, _ := str(raw, "userAgent"); v != nil {
-		in.UserAgent = *v
-	}
-	if v, _ := str(raw, "username"); v != nil {
-		in.Username = *v
-	}
-	if v, _ := str(raw, "password"); v != nil {
-		in.Password = *v
-	}
-	name := ""
-	if v, _ := str(raw, "name"); v != nil {
-		name = *v
-	}
-	rename, _, ok := obj(raw, "renameOptions")
-	if !ok {
-		httpx.Error(w, http.StatusBadRequest, "renameOptions 必须是对象")
-		return
+	in.URL = optStr("url")
+	in.UserAgent = optStr("userAgent")
+	in.Username = optStr("username")
+	in.Password = optStr("password")
+	name := optStr("name")
+	rename, _, _ := obj(raw, "renameOptions")
+	if rename == nil {
+		rename = nil
 	}
 	if !acceptsNDJSON(r) {
 		res, err := h.s.Login(r.Context(), in, name, rename)
