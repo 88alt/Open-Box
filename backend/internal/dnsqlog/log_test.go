@@ -82,8 +82,8 @@ func TestRecordFilters(t *testing.T) {
 	if p.Page != 2 || len(p.Rows) != 2 || p.PageSize != 2 {
 		t.Errorf("页码应收回到最后一页: %+v", p)
 	}
-	if p := l.Records(Query{PageSize: 1000}); p.PageSize != 100 {
-		t.Errorf("每页上限 100: %d", p.PageSize)
+	if p := l.Records(Query{PageSize: 100000}); p.PageSize != 1000 {
+		t.Errorf("每页上限 1000: %d", p.PageSize)
 	}
 	if p := l.Records(Query{Page: -3}); p.Page != 1 {
 		t.Errorf("页码下限 1: %d", p.Page)

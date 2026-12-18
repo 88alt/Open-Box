@@ -241,14 +241,14 @@ type Page struct {
 	PageSize int      `json:"pageSize"`
 }
 
-// Records 返回一页记录,新的在前。页码和每页条数收回到合理范围(每页最多 100,默认 20)。
+// Records 返回一页记录,新的在前。页码和每页条数收回到合理范围(每页最多 1000,默认 20,对齐 511)。
 func (l *Log) Records(q Query) Page {
 	size := q.PageSize
 	if size <= 0 {
 		size = 20
 	}
-	if size > 100 {
-		size = 100
+	if size > 1000 {
+		size = 1000
 	}
 	search := strings.ToLower(strings.TrimSpace(q.Search))
 	want := strings.TrimSpace(q.Result)

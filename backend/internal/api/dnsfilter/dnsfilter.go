@@ -235,7 +235,7 @@ func (h *handlers) enabled(ctx context.Context) (bool, error) {
 
 // records 对应前端 fetchDnsFilterRecords:GET ?search=&result=&page=&pageSize=。
 // 返回 dnsmasq 查询日志里最近的查询(新的在前),result 为 "" 是全部、"dnsmasq" 是 dnsmasq 自己答的(缓存和本地记录)、
-// 其余按 blocked / allowed / error / unknown / cached / local 精确匹配;每页最多 100 条。没有日志来源时回空页,不报错。
+// 其余按 blocked / allowed / error / unknown / cached / local 精确匹配;每页最多 1000 条,默认 20。没有日志来源时回空页,不报错。
 func (h *handlers) records(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	q := r.URL.Query()
@@ -243,6 +243,9 @@ func (h *handlers) records(w http.ResponseWriter, r *http.Request) {
 	if h.log == nil {
 		if size <= 0 {
 			size = 20
+		}
+		if size > 1000 {
+			size = 1000
 		}
 		httpx.JSON(w, http.StatusOK, dnsqlog.Page{Rows: []dnsqlog.Record{}, Page: 1, PageSize: size})
 		return
