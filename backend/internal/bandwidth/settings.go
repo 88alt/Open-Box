@@ -3,6 +3,7 @@
 package bandwidth
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"net"
@@ -29,6 +30,31 @@ type Settings struct {
 	// CustomURL 是自定义测速地址(endpoint=custom 时必填,必须是公开 https)。
 	// 切回内置站点时保留,下次选「自定义」不用重填。键名与上游面板一致。
 	CustomURL string `json:"customUrl,omitempty"`
+	// hasUnit / hasStart 记录档案里是否显式写了这两个字段:511 的 /bandwidth settings 只回
+	// 显式给出的字段(没写时不输出默认值)。
+	hasUnit  bool
+	hasStart bool
+}
+
+// MarshalJSON 按 511 口径输出 settings:intervalUnit/startHour 仅在档案里显式给出(或非默认)时才带。
+func (s Settings) MarshalJSON() ([]byte, error) {
+	m := map[string]any{
+		"intervalHours": s.IntervalHours,
+		"maxDownloadMB": s.MaxDownloadMB,
+	}
+	if s.hasUnit || (s.IntervalUnit != "" && s.IntervalUnit != UnitHours) {
+		m["intervalUnit"] = s.IntervalUnit
+	}
+	if s.hasStart || s.StartHour != DefaultStartHour {
+		m["startHour"] = s.StartHour
+	}
+	if s.Endpoint != "" {
+		m["endpoint"] = s.Endpoint
+	}
+	if s.CustomURL != "" {
+		m["customUrl"] = s.CustomURL
+	}
+	return json.Marshal(m)
 }
 
 // 测速站点预设,取值与上游面板一致。
@@ -92,6 +118,7 @@ func NormalizeSettings(v any) (Settings, error) {
 		out.IntervalHours = n
 	}
 	if x, ok := m["intervalUnit"]; ok {
+		out.hasUnit = true
 		u, isStr := x.(string)
 		if !isStr || (u != UnitHours && u != UnitDays) {
 			return Settings{}, fmt.Errorf("intervalUnit must be %q or %q", UnitHours, UnitDays)
@@ -106,6 +133,7 @@ func NormalizeSettings(v any) (Settings, error) {
 		out.MaxDownloadMB = n
 	}
 	if x, ok := m["startHour"]; ok {
+		out.hasStart = true
 		n, err := asInt(x)
 		if err != nil || n < 0 || n > 23 {
 			return Settings{}, fmt.Errorf("startHour must be an integer between 0 and 23")
