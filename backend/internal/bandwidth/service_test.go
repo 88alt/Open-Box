@@ -2,6 +2,7 @@ package bandwidth
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
@@ -237,5 +238,30 @@ func TestEnqueueDueDailyStartHour(t *testing.T) {
 	clock = time.Date(2026, 11, 2, 4, 0, 0, 0, loc)
 	if n, err := svc.EnqueueDue(context.Background()); err != nil || n != 1 {
 		t.Fatalf("04:00 整该入队: %d %v", n, err)
+	}
+}
+
+// 511: 没有排队时 status 仍必须带 pendingBySubscription:{}，不能被 omitempty 省略。
+func TestStatusIncludesEmptyPendingBySubscription(t *testing.T) {
+	svc := &Service{Nodes: func(context.Context) ([]NodeRef, error) { return nil, nil }}
+	st, err := svc.Status(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	v, ok := m["pendingBySubscription"]
+	if !ok {
+		t.Fatalf("status 缺 pendingBySubscription: %s", b)
+	}
+	obj, ok := v.(map[string]any)
+	if !ok || len(obj) != 0 {
+		t.Fatalf("pendingBySubscription 应为空对象: %s", b)
 	}
 }

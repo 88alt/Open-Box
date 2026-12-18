@@ -40,7 +40,7 @@ type Status struct {
 	LastError             string                 `json:"lastError"`
 	UpdatedAt             int64                  `json:"updatedAt"`
 	Measurements          map[string]Measurement `json:"measurements,omitempty"`
-	PendingBySubscription map[string]int         `json:"pendingBySubscription,omitempty"`
+	PendingBySubscription map[string]int         `json:"pendingBySubscription"`
 	// CooldownUntil 是测速目标限流时「自动测速暂缓到」的毫秒时间戳;0 或过期 = 没有暂缓。
 	// 对齐上游 v0.1.498:面板据此提示「目标限流,已暂缓至 X」。
 	CooldownUntil int64 `json:"cooldownUntil,omitempty"`
