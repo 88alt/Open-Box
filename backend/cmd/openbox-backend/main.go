@@ -859,7 +859,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	}
 	gen := singbox.NewGenerator(genCore, st, profileSvc, groupsSvc, subsSvc,
 		singbox.System{
-			Resolvers:    func() []string { return system.ReadResolvers("/etc/resolv.conf") },
+			Resolvers:    func() []string { return system.ReadWANDNS(system.WANResolverFiles) },
 			LocalSubnets: system.LocalSubnets,
 			LANIfaces:    func() ([]string, error) { return system.LANDeviceNames(), nil },
 			// 内核的直连应答开关(init 脚本 OPENBOX_DIRECT_ANSWER_FLAG):存在时内核会往 direct_answered4/6 写地址,
@@ -910,7 +910,15 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 接管时顺带让 dnsmasq 把查询日志写进 cfg.DNSQueryLog(默认在内存盘;-dns-query-log off 不写),DNS 过滤页的「查询记录」读它;
 	// 用户自己已经设了日志去向、或加了日志 dnsmasq 起不来时不加(见 system/dnstakeover.go),原因由 dns-filter 状态的 queryLog 告诉前端
 	takeover := &system.DNSTakeover{StateFile: "dns-takeover", Store: st, Exec: svcCtl.Run, Kind: initKind,
-		DataDir: cfg.DataDir, QueryLog: cfg.DNSQueryLog}
+		DataDir: cfg.DataDir, QueryLog: cfg.DNSQueryLog,
+		// 上游 queryLogWanted(profile):只有 DNS 过滤开着才让 dnsmasq 记查询日志(462 明文 ko)。
+		QueryLogWanted: func() bool {
+			p, perr := profileSvc.Get(context.Background())
+			if perr != nil {
+				return false
+			}
+			return dnsfilter.FromProfile(p).Enabled
+		}}
 	dnsSync := &dnssync.Coordinator{
 		Taker: takeover,
 		Mode:  dnssync.ModeFromProfile(profileSvc.Get),
@@ -1534,11 +1542,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	if mihomoCall != nil {
 		planCall := dnsplan.Call(mihomoCall)
 		dnsSync.Plan = func(ctx context.Context) (dnssync.PlanResult, error) {
-			out := dnssync.PlanResult{Input: system.TakeoverInput{QueryLog: cfg.DNSQueryLog != ""}}
 			prof, err := profileSvc.Get(ctx)
 			if err != nil {
-				return out, err
+				return dnssync.PlanResult{}, err
 			}
+			out := dnssync.PlanResult{Input: system.TakeoverInput{QueryLog: cfg.DNSQueryLog != "" && dnsfilter.FromProfile(prof).Enabled}}
 			// 兜底站点集的名字(上游 normalizeRouting(profile.routing).fallback.name)
 			rawModel, err := planCall(ctx, "normalizeRouting", prof["routing"])
 			if err != nil {
@@ -1644,7 +1652,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Compiler: mihomoCompiler,
 		Platform: platformName(initKind), DataDir: cfg.DataDir, GeoDir: cfg.GeoDir,
 		RulesetDir: filepath.Join(cfg.DataDir, "rulesets"), SingBox: cfg.SingBox, Mihomo: cfg.Mihomo, ConfigDir: cfg.ConfigDir,
-		SystemDNS: func() []string { return system.ReadResolvers("/etc/resolv.conf") },
+		SystemDNS: func() []string { return system.ReadWANDNS(system.WANResolverFiles) },
 		LANIfaces: func() ([]string, error) { return system.LANDeviceNames(), nil },
 		Selections: func(context.Context) map[string]any {
 			return selectionsStore.Get()
@@ -2026,8 +2034,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			if built != nil {
 				builtFL = built.FirstLayer
 			}
-			if fl := mergedFirstLayer(cur, builtFL); fl != nil {
-				sbMeta["firstLayer"] = fl
+			mergedFL := mergedFirstLayer(cur, builtFL)
+			if mergedFL != nil {
+				sbMeta["firstLayer"] = mergedFL
 			}
 			if built != nil {
 				owners := built.DNSRuleOwners
@@ -2044,6 +2053,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 					members = []string{}
 				}
 				sbMeta["dnsPolicyMembers"] = members
+				topRoutes, chainRoutes := buildDNSUpstreamRoutes(ctx, built, cfg.SingBox, probeDir)
+				sbMeta["dnsUpstreamRoutes"] = topRoutes
+				sbMeta["flip"] = buildFlipMeta(built)
+				sbMeta["buildInputs"] = buildBuildInputs(prof, built, mergedFL, chainRoutes, filter.Enabled)
 			}
 			if err := initdDNS.ReplaceDeploymentMeta(sbMeta); err != nil {
 				log.Warn("写 sing-box 部署元数据失败", "error", err)

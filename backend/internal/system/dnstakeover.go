@@ -154,6 +154,9 @@ type DNSTakeover struct {
 	DataDir string
 	// QueryLog 是让 dnsmasq 写查询日志的文件(绝对路径);空 = 不开查询日志。
 	QueryLog string
+	// QueryLogWanted 为 false 时不接管查询日志(上游 queryLogWanted(profile):profile.dns.filter.enabled)。
+	// nil = 不额外限制,按 QueryLog 非空判断。
+	QueryLogWanted func() bool
 	// Exec 运行系统命令(uci、/etc/init.d/dnsmasq、pidof、sh);必填。
 	Exec Runner
 	// Kind 是服务管理器。Debian / Ubuntu 上没有 dnsmasq 接管这回事(上游 system/platform.mjs)。
@@ -199,7 +202,12 @@ func (t *DNSTakeover) KernelAddress() string { return t.kernelAddr() }
 // 某个域名此刻是交给内核还是直接问上游。
 func (t *DNSTakeover) ForwardConfPath() string { return t.forwardPath() }
 
-func (t *DNSTakeover) queryLogPath() string { return strings.TrimSpace(t.QueryLog) }
+func (t *DNSTakeover) queryLogPath() string {
+	if t.QueryLogWanted != nil && !t.QueryLogWanted() {
+		return ""
+	}
+	return strings.TrimSpace(t.QueryLog)
+}
 
 func (t *DNSTakeover) backupPath() string  { return filepath.Join(t.DataDir, dnsTakeoverBackupName) }
 func (t *DNSTakeover) statePath() string   { return filepath.Join(t.DataDir, dnsTakeoverStateName) }

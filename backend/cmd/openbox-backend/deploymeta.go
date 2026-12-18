@@ -107,12 +107,7 @@ func asStringMeta(v any) string {
 // bypassPortsSnapshotHash 对齐 511 kernel.ActiveBypassPorts + hashRestartCanonical。
 // 白名单模式取 bypassPortsWhitelist + portsMode="whitelist";其它一律取 bypassPorts + "blacklist"。
 func bypassPortsSnapshotHash(profile map[string]any) string {
-	ports := asStringMeta(profile["bypassPorts"])
-	mode := "blacklist"
-	if asStringMeta(profile["bypassPortsMode"]) == "whitelist" {
-		ports = asStringMeta(profile["bypassPortsWhitelist"])
-		mode = "whitelist"
-	}
+	ports, mode := activeBypassPortsOf(profile)
 	return metaHash16(struct {
 		Ports     string `json:"ports"`
 		PortsMode string `json:"portsMode"`
@@ -153,4 +148,14 @@ func dnsRewriteSources(profile map[string]any) []string {
 		}
 	}
 	return out
+}
+
+// activeBypassPortsOf 对应上游 kernel.ActiveBypassPorts:白名单模式取 bypassPortsWhitelist+whitelist,
+// 其它一律 bypassPorts+blacklist。
+func activeBypassPortsOf(profile map[string]any) (ports, mode string) {
+	ports, mode = asStringMeta(profile["bypassPorts"]), "blacklist"
+	if asStringMeta(profile["bypassPortsMode"]) == "whitelist" {
+		ports, mode = asStringMeta(profile["bypassPortsWhitelist"]), "whitelist"
+	}
+	return ports, mode
 }

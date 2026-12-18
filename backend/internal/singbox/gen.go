@@ -164,6 +164,13 @@ type Built struct {
 	Selections map[string]any `json:"-"`
 	// PolicyMembers 是兜底 selector 此刻的成员(上游 sing-box config.meta.json 的 dnsPolicyMembers)。
 	PolicyMembers []string `json:"-"`
+	// FlipNames / FlipBypassCandidates 是 core configDetailed 随配置给出的热切换元数据输入
+	// (策略名→obflip-* tag、入口旁路 geoip-* 候选),上游 sing-box config.meta.json 的 flip 段用。
+	FlipNames            map[string]string `json:"-"`
+	FlipBypassCandidates []string          `json:"-"`
+	// LocalSubnets / SystemDNS 是这次生成时交给 core 的本机网段 / 系统 DNS(上游 buildInputs 用)。
+	LocalSubnets []string `json:"-"`
+	SystemDNS    []string `json:"-"`
 	// FirstLayer 是这次部署要写进 config.meta.json 的 firstLayer(除 DNS 转发那 7 个键之外的部分),
 	// 由 kernelgen 生成后算好;部署流程在 DNS 接管之后合并写盘。nil = 不算。
 	FirstLayer map[string]any `json:"-"`
@@ -425,20 +432,34 @@ func (g *Generator) BuildWith(ctx context.Context, o *Override) (*Built, error) 
 		args["dnsFilter"], args["filterExpectedKey"] = filterArt, filterKey
 	}
 	var res struct {
-		Config        json.RawMessage `json:"config"`
-		DNSRuleOwners any             `json:"dnsRuleOwners"`
-		DirectHosts   any             `json:"directHosts"`
-		Failover      any             `json:"failover"`
-		FlipFlags     map[string]bool `json:"flipFlags"`
-		BypassPlan    any             `json:"nativeBypassPlan"`
-		FakeIPPools   []string        `json:"fakeIpPools"`
-		Builtin       BuiltinTags     `json:"builtin"`
+		Config               json.RawMessage   `json:"config"`
+		DNSRuleOwners        any               `json:"dnsRuleOwners"`
+		DirectHosts          any               `json:"directHosts"`
+		Failover             any               `json:"failover"`
+		FlipFlags            map[string]bool   `json:"flipFlags"`
+		BypassPlan           any               `json:"nativeBypassPlan"`
+		FakeIPPools          []string          `json:"fakeIpPools"`
+		Builtin              BuiltinTags       `json:"builtin"`
+		FlipNames            map[string]string `json:"flipNames"`
+		FlipBypassCandidates []string          `json:"flipBypassCandidates"`
 	}
 	if err := g.core.CallInto(ctx, "configDetailed", []any{args}, &res); err != nil {
 		return nil, err
 	}
+	flipNames := res.FlipNames
+	if flipNames == nil {
+		flipNames = map[string]string{}
+	}
+	flipCandidates := res.FlipBypassCandidates
+	if flipCandidates == nil {
+		flipCandidates = []string{}
+	}
+	localSubnets := append([]string{}, subnets...)
+	systemDNS := append([]string{}, resolvers...)
 	b := &Built{DNSRuleOwners: res.DNSRuleOwners, DirectHosts: res.DirectHosts, Failover: res.Failover, FlipFlags: res.FlipFlags,
 		BypassPlan: res.BypassPlan, FakeIPPools: res.FakeIPPools, Builtin: res.Builtin,
+		FlipNames: flipNames, FlipBypassCandidates: flipCandidates,
+		LocalSubnets: localSubnets, SystemDNS: systemDNS,
 		NodeCount: len(nodes), ProfileSecret: secret, rawConfigBytes: []byte(res.Config),
 		Nodes: nodes, Subscriptions: subList,
 		Profile: prof, Groups: groups, Selections: selections}

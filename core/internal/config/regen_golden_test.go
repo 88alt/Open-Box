@@ -45,6 +45,8 @@ func TestRegenGolden(t *testing.T) {
 			continue
 		}
 		delete(got, "flipFlags")
+		delete(got, "flipNames")
+		delete(got, "flipBypassCandidates")
 		delete(got, "nativeBypass")
 		delete(got, "nativeBypassPlan")
 		delete(got, "fakeIpPools")

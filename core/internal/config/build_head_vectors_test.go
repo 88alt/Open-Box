@@ -111,10 +111,10 @@ func bhOuts(items ...string) string { return "[" + strings.Join(items, ",") + "]
 
 func TestBuildHeadShape(t *testing.T) {
 	res := bhMust(t, bhArgs(""))
-	if len(res) != 9 {
+	if len(res) != 11 {
 		t.Errorf("结果键数 %d: %v", len(res), res)
 	}
-	for _, k := range []string{"config", "dnsRuleOwners", "directHosts", "failover", "flipFlags", "nativeBypass", "nativeBypassPlan", "fakeIpPools", "builtin"} {
+	for _, k := range []string{"config", "dnsRuleOwners", "directHosts", "failover", "flipFlags", "flipNames", "flipBypassCandidates", "nativeBypass", "nativeBypassPlan", "fakeIpPools", "builtin"} {
 		if _, ok := res[k]; !ok {
 			t.Errorf("缺 %s", k)
 		}
