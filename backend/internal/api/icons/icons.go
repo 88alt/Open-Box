@@ -417,7 +417,7 @@ func (h *handlers) igoutuSearch(w http.ResponseWriter, r *http.Request) {
 	form.Set("term", q)
 	form.Set("amount", strconv.Itoa(amount))
 	form.Set("offset", strconv.Itoa(offset))
-	form.Set("platform", icons8Platform)
+	// 511 搜索不限定 platform（platform=ios7 会把 countAll 从全部结果缩小到单一平台）。
 	form.Set("language", icons8Language)
 
 	var upstream struct {

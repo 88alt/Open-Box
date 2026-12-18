@@ -111,7 +111,7 @@ func TestIgoutuSearchMapsItems(t *testing.T) {
 	if second := items[1].(map[string]any); second["code"] != "custom:igoutu-mf4zggjqaeqm" {
 		t.Fatalf("大写 id 没有小写: %v", second["code"])
 	}
-	if !strings.Contains(stub.hits[0], "platform=ios7") || !strings.Contains(stub.hits[0], "language=zh") {
+	if !strings.Contains(stub.hits[0], "term=google") || !strings.Contains(stub.hits[0], "language=zh") || strings.Contains(stub.hits[0], "platform=ios7") {
 		t.Fatalf("上游参数不对: %s", stub.hits[0])
 	}
 }
