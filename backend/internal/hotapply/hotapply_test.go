@@ -312,8 +312,9 @@ func TestMihomoSwapReloadsWhenOnlyNodesChanged(t *testing.T) {
 	}
 }
 
-// mihomo:规则等别的段落变了 → 不热重载(整份重载会把该重启的东西也应用),交给重启。
-func TestMihomoSwapSkipsWhenOtherSectionsChanged(t *testing.T) {
+// mihomo:非节点段落(如 rules/dns)变了 → 511 口径也是整份 PUT /configs 在线 reload,
+// changed 是变化的顶层段落数,不再返回 restart-required。
+func TestMihomoSwapReloadsWhenOtherSectionsChanged(t *testing.T) {
 	dir := t.TempDir()
 	cfgPath := filepath.Join(dir, "mihomo.yaml")
 	writeFile(t, cfgPath, "proxies:\n  - name: HK\n    type: ss\nproxy-groups: []\nrules:\n  - MATCH,DIRECT\n")
@@ -324,7 +325,7 @@ func TestMihomoSwapSkipsWhenOtherSectionsChanged(t *testing.T) {
 		"rules":        []any{"MATCH,手动"},
 	}
 	var calls []call
-	wrote := false
+	wrote := ""
 	swap := &MihomoSwap{
 		ConfigFile: cfgPath,
 		HotFile:    filepath.Join(dir, "mihomo.hot.yaml"),
@@ -333,18 +334,21 @@ func TestMihomoSwapSkipsWhenOtherSectionsChanged(t *testing.T) {
 		},
 		Parse:       mihomo.ParseYAML,
 		Marshal:     func(any) ([]byte, error) { return []byte("x"), nil },
-		WriteConfig: func([]byte) error { wrote = true; return nil },
-		WriteHot:    func([]byte) error { wrote = true; return nil },
+		WriteConfig: func(data []byte) error { wrote = string(data); return nil },
+		WriteHot:    func(data []byte) error { wrote = string(data); return nil },
 		Controller:  func() (string, string, error) { return "127.0.0.1:9095", "", nil },
 		Do:          fakeDoer(204, "", &calls),
 	}
 	track := &fakeTracker{}
 	res := swap.Apply(context.Background(), track, nil)
-	if !res.OK || res.Reason != "restart-required" {
-		t.Fatalf("%+v", res)
+	if !res.OK || res.Reason != "" || res.Changed != 1 {
+		t.Fatalf("应整份热重载且 changed=1: %+v", res)
 	}
-	if len(calls) != 0 || wrote || track.count() != 0 {
-		t.Fatal("别的段落变了就该什么都不做")
+	if len(calls) != 1 || calls[0].method != "PUT" || calls[0].path != "/configs?force=true" || wrote == "" {
+		t.Fatalf("应调用 PUT /configs 并写配置: calls=%+v wrote=%q", calls, wrote)
+	}
+	if track.count() != 1 {
+		t.Fatal("整份热重载成功后应记 nodes")
 	}
 }
 

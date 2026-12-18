@@ -13,10 +13,9 @@ import (
 
 // MihomoSwap 是 mihomo 的在线更新流程。
 //
-// 与 sing-box 那条的差别:mihomo 的 Clash API 只有「整份配置重载」(PUT /configs),没有按 tag
-// 换出站的接口。整份重载会把规则、DNS、入站也一起应用 —— 那些按上游口径是要重启内核才生效的,
-// 热应用就成了「该重启的也默默生效」。所以这里只在**差异恰好限于 proxies / proxy-groups**
-// (也就是只有节点变了)时才重载,别的段落一变就交给重启。
+// 511(.5 实测日志)对 mihomo 的在线更新就是整份配置 reload:PUT /configs?force=true,
+// 会同时在线加载变化的 dns、proxies、proxy-groups、rule-providers、rules 等段落,不重启内核;
+// applied.changed 是变化的顶层段落数(只变指针节点时 = 1,例如 probes 只变 proxies)。
 type MihomoSwap struct {
 	ConfigFile string // mihomo.yaml
 	// HotFile 是给内核读的那份临时配置;必须位于 mihomo 的 -d 工作目录(<DataDir>/mihomo)或其允许路径内,
@@ -37,9 +36,6 @@ type MihomoSwap struct {
 	// SyncPlan 非 nil:重载成功之后把新的故障转移计划交给调用方(见 SingBoxSwap.SyncPlan)。
 	SyncPlan func(ctx context.Context, plan any)
 }
-
-// mihomo 里「节点」落在这两段:proxies 是节点本身,proxy-groups 是组的成员列表。
-var mihomoNodeSections = []string{"proxies", "proxy-groups"}
 
 // Apply 跑一次。失败时 mihomo.yaml 一个字节都不动。
 func (s *MihomoSwap) Apply(ctx context.Context, track NodeTracker, deploying func() bool) Result {
@@ -68,28 +64,18 @@ func (s *MihomoSwap) Apply(ctx context.Context, track NodeTracker, deploying fun
 		return Result{OK: false, Reason: "generate", Message: "序列化配置失败:" + err.Error()}
 	}
 
-	// 先看「节点之外的段落」有没有变:变了就不能热重载(会顺带把该重启的东西应用了)
-	var restart []string
+	// 511:整份配置都可以在线 reload;changed 按变化的顶层配置段落数算
+	// (与 .5 日志「已在线加载 dns、proxies...」及 applied.changed 对应)。
+	var changedKeys []string
 	for _, key := range unionKeys(deployed, fresh) {
-		if isNodeSection(key) {
-			continue
-		}
 		if hotswap.Canonical(deployed[key]) != hotswap.Canonical(fresh[key]) {
-			restart = append(restart, key)
+			changedKeys = append(changedKeys, key)
 		}
 	}
-	if len(restart) > 0 {
-		// 不算失败:交给「待重启」提示,由用户在合适的时候重启
-		return Result{OK: true, Reason: "restart-required", Message: "配置里除节点以外的段落变了(" + joinComma(restart) + "),要重启内核"}
-	}
-
-	changed := 0
-	for _, key := range mihomoNodeSections {
-		changed += listDiffCount(deployed[key], fresh[key], "name")
-	}
-	if changed == 0 {
+	if len(changedKeys) == 0 {
 		return Result{OK: true}
 	}
+	changed := len(changedKeys)
 
 	text, err := s.Marshal(built.Config)
 	if err != nil {
@@ -135,15 +121,6 @@ func (s *MihomoSwap) Apply(ctx context.Context, track NodeTracker, deploying fun
 	return Result{OK: true, Changed: changed}
 }
 
-func isNodeSection(key string) bool {
-	for _, s := range mihomoNodeSections {
-		if s == key {
-			return true
-		}
-	}
-	return false
-}
-
 func unionKeys(a, b map[string]any) []string {
 	seen := map[string]bool{}
 	for k := range a {
@@ -158,50 +135,4 @@ func unionKeys(a, b map[string]any) []string {
 	}
 	sort.Strings(keys)
 	return keys
-}
-
-// listDiffCount 数两份列表按 keyField 对齐之后,新增 / 删掉 / 变了的有多少条。
-func listDiffCount(before, after any, keyField string) int {
-	b := byField(before, keyField)
-	a := byField(after, keyField)
-	n := 0
-	for k, v := range a {
-		if old, ok := b[k]; !ok || hotswap.Canonical(old) != hotswap.Canonical(v) {
-			n++
-		}
-	}
-	for k := range b {
-		if _, ok := a[k]; !ok {
-			n++
-		}
-	}
-	return n
-}
-
-func byField(list any, field string) map[string]any {
-	out := map[string]any{}
-	items, _ := list.([]any)
-	for _, it := range items {
-		m, _ := it.(map[string]any)
-		if m == nil {
-			continue
-		}
-		name, _ := m[field].(string)
-		if name == "" {
-			continue
-		}
-		out[name] = m
-	}
-	return out
-}
-
-func joinComma(list []string) string {
-	s := ""
-	for i, v := range list {
-		if i > 0 {
-			s += "、"
-		}
-		s += v
-	}
-	return s
 }

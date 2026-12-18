@@ -84,10 +84,11 @@ type saved struct {
 	Applied *applied `json:"applied,omitempty"`
 }
 
-// withApplied 给保存 / 刷新的结果补上 applied。节点池没变、或没接判断时原样返回。
-func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
-	if res == nil || !res.Changed || (h.pending == nil && h.runtime == nil) {
-		return res
+// appliedFor 是 462 applyIfChanged 的同一口径:节点池变了才走在线热更新并生成 applied。
+// 没有接判断依赖(单测 / 未装配)时返回 nil,响应里不带 applied。
+func (h *handlers) appliedFor(ctx context.Context, changed bool) *applied {
+	if !changed || (h.pending == nil && h.runtime == nil && h.apply == nil) {
+		return nil
 	}
 	// 内核没在跑、或压根还没有已部署的配置:这次改动只落在档案里,给 skipped 让面板说「已保存」。
 	if h.runtime != nil {
@@ -96,7 +97,7 @@ func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
 			if running {
 				skip = "not-deployed"
 			}
-			return saved{SaveResult: *res, Applied: &applied{OK: false, Skipped: skip}}
+			return &applied{OK: false, Skipped: skip}
 		}
 	}
 	pending, reasons := false, []string{}
@@ -118,7 +119,19 @@ func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
 		ap.OK = !pending
 	}
 	ap.PendingRestart = pendingRestart{Pending: pending, Reasons: reasons}
-	return saved{SaveResult: *res, Applied: &ap}
+	return &ap
+}
+
+// withApplied 给保存 / 刷新的结果补上 applied。节点池没变、或没接判断时原样返回。
+func (h *handlers) withApplied(ctx context.Context, res *subs.SaveResult) any {
+	if res == nil {
+		return res
+	}
+	ap := h.appliedFor(ctx, res.Changed)
+	if ap == nil {
+		return res
+	}
+	return saved{SaveResult: *res, Applied: ap}
 }
 
 // Register 把本分组的接口挂到 mux 上。字面路径(preview / login / node-share / order)比 {id} 优先。
@@ -594,7 +607,11 @@ func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err, "删除订阅失败")
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "changed": changed})
+	out := map[string]any{"ok": true, "changed": changed}
+	if ap := h.appliedFor(r.Context(), changed); ap != nil {
+		out["applied"] = ap
+	}
+	httpx.JSON(w, http.StatusOK, out)
 }
 
 func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
@@ -622,7 +639,11 @@ func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err, "排序失败")
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "subscriptions": recs, "changed": changed})
+	out := map[string]any{"ok": true, "subscriptions": recs, "changed": changed}
+	if ap := h.appliedFor(r.Context(), changed); ap != nil {
+		out["applied"] = ap
+	}
+	httpx.JSON(w, http.StatusOK, out)
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {

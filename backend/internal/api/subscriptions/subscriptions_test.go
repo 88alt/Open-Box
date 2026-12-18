@@ -700,6 +700,48 @@ func TestAppliedRunsHotUpdateBeforeReturning(t *testing.T) {
 	}
 }
 
+// 511:order / delete 改变节点池时也要在返回前同步在线更新并带 applied;
+// 无变化(相同顺序 / 删除不存在的 id)不跑 Apply、不带 applied。
+func TestAppliedInOrderAndDelete(t *testing.T) {
+	e := newEnv(t)
+	e.pages["https://a"] = links("A")
+	e.pages["https://b"] = links("B")
+	applyCalls := 0
+	mux := http.NewServeMux()
+	Register(mux, Deps{
+		Subs:    e.svc,
+		Runtime: func(context.Context) (bool, bool) { return true, true },
+		Apply: func(context.Context) ApplyResult {
+			applyCalls++
+			return ApplyResult{OK: true, Changed: 1}
+		},
+		Pending: func(context.Context) (bool, []string) { return false, []string{} },
+	})
+	e.h = mux
+	a := e.create(t, "S1", "https://a", nil)
+	b := e.create(t, "S2", "https://b", nil)
+
+	applyCalls = 0
+	code, m := e.do("PUT", "/api/openbox/subscriptions/order", map[string]any{"ids": []string{b, a}})
+	ap, _ := m["applied"].(map[string]any)
+	if code != 200 || m["changed"] != true || applyCalls != 1 || ap == nil || ap["ok"] != true {
+		t.Fatalf("order 改变节点池应同步 Apply 并带 applied: code=%d apply=%d body=%v", code, applyCalls, m)
+	}
+	code, m = e.do("PUT", "/api/openbox/subscriptions/order", map[string]any{"ids": []string{b, a}})
+	if code != 200 || m["changed"] != false || m["applied"] != nil || applyCalls != 1 {
+		t.Fatalf("顺序没变不跑 Apply: code=%d apply=%d body=%v", code, applyCalls, m)
+	}
+	code, m = e.do("DELETE", "/api/openbox/subscriptions/"+a, nil)
+	ap, _ = m["applied"].(map[string]any)
+	if code != 200 || m["changed"] != true || applyCalls != 2 || ap == nil || ap["ok"] != true {
+		t.Fatalf("delete 改变节点池应同步 Apply 并带 applied: code=%d apply=%d body=%v", code, applyCalls, m)
+	}
+	code, m = e.do("DELETE", "/api/openbox/subscriptions/"+a, nil)
+	if code != 200 || m["changed"] != false || m["applied"] != nil || applyCalls != 2 {
+		t.Fatalf("删除不存在的 id 不跑 Apply: code=%d apply=%d body=%v", code, applyCalls, m)
+	}
+}
+
 // ---- node-share:订阅预览里单个节点的分享链接 ----
 
 func TestNodeShare(t *testing.T) {

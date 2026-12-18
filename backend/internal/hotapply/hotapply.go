@@ -8,9 +8,8 @@
 // 两个内核各一条:
 //   - sing-box:PUT /openbox/outbounds(tcp13 起的内核补丁),换之前把「运行中的配置 + 新出站」整份
 //     sing-box check 一遍,换完把 config.json 写成新的(运行中的配置和内核里的始终是同一份);
-//   - mihomo:写 mihomo.hot.yaml,PUT /configs 让它重载。只在差异限于 proxies / proxy-groups
-//     (也就是只有节点变了)时做:其它段(规则、DNS、入站)真变了必须重启,mihomo 的整份重载会
-//     把它们一起应用,那就成了「该重启的也热生效」,和上游口径不一致。
+//   - mihomo:写 mihomo.hot.yaml(工作目录内),PUT /configs?force=true 让它整份重载——511 实测
+//     会在线加载变化的 dns / proxies / proxy-groups / rule-providers / rules 等段落,内核不重启。
 //
 // 失败一律不动 config.json / mihomo.yaml:内核里的还是旧的、盘上也是旧的,「待重启」照常提示
 // (nodes 这条原因不会被记成已应用,见 singbox.Applied.RecordNodes)。
