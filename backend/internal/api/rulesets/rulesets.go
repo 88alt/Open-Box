@@ -7,7 +7,9 @@ package rulesets
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -61,11 +63,35 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/rulesets/refresh", httpx.Methods(map[string]http.HandlerFunc{http.MethodPost: h.refresh}))
 }
 
+const invalidRuleListURL = "规则集链接必须是 http 或 https 网址"
+
+// validRuleListURL 对齐 462/511 的 /^https?:\/\/[^\s]+$/i 且长度 <= 2048。
+func validRuleListURL(raw string) (string, bool) {
+	u := strings.TrimSpace(raw)
+	if u == "" || len(u) > 2048 || strings.ContainsAny(u, " \t\r\n") {
+		return u, false
+	}
+	lower := strings.ToLower(u)
+	var rest string
+	switch {
+	case strings.HasPrefix(lower, "http://"):
+		rest = u[len("http://"):]
+	case strings.HasPrefix(lower, "https://"):
+		rest = u[len("https://"):]
+	default:
+		return u, false
+	}
+	if strings.TrimSpace(rest) == "" {
+		return u, false
+	}
+	return u, true
+}
+
 func (h *handlers) load(w http.ResponseWriter, r *http.Request) (string, *rulelist.Result, bool) {
 	httpx.NoStore(w)
-	u := strings.TrimSpace(r.URL.Query().Get("url"))
-	if u == "" {
-		httpx.Message(w, http.StatusBadRequest, "缺少 url 参数")
+	u, ok := validRuleListURL(r.URL.Query().Get("url"))
+	if !ok {
+		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
 		return "", nil, false
 	}
 	res, err := h.l.Load(r.Context(), u)
@@ -96,9 +122,9 @@ func writeLoadErr(w http.ResponseWriter, err error) {
 // 与用户手动粘贴走同一套转换。
 func (h *handlers) raw(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	u := strings.TrimSpace(r.URL.Query().Get("url"))
-	if u == "" {
-		httpx.Message(w, http.StatusBadRequest, "缺少 url 参数")
+	u, valid := validRuleListURL(r.URL.Query().Get("url"))
+	if !valid {
+		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
 		return
 	}
 	text, err := h.l.LoadRaw(r.Context(), u)
@@ -230,10 +256,28 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		URL string `json:"url"`
 	}
-	if !httpx.DecodeJSONMessage(w, r, &body, maxRefreshBody) {
+	rawBody, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxRefreshBody))
+	if rerr != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(rerr, &tooLarge) {
+			httpx.Message(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return
+		}
+		httpx.Message(w, http.StatusBadRequest, "Invalid rule")
 		return
 	}
-	res, err := h.r.Refresh(r.Context(), body.URL)
+	if strings.TrimSpace(string(rawBody)) != "" {
+		if err := json.Unmarshal(rawBody, &body); err != nil {
+			httpx.Message(w, http.StatusBadRequest, err.Error())
+			return
+		}
+	}
+	u, valid := validRuleListURL(body.URL)
+	if !valid {
+		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
+		return
+	}
+	res, err := h.r.Refresh(r.Context(), u)
 	if err != nil {
 		var ri *singbox.RefreshInputError
 		var rb *singbox.RefreshBuildError
