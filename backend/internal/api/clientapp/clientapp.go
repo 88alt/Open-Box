@@ -97,9 +97,7 @@ func Register(mux *http.ServeMux, d Deps) {
 		http.MethodPost: d.configFile,
 	}))
 	// App 用的公开接口:路径在 /api/ 之外,不过登录鉴权(鉴权只拦 /api/)。
-	mux.HandleFunc("/client/v1/share", httpx.Methods(map[string]http.HandlerFunc{
-		http.MethodGet: d.shareGet,
-	}))
+	// 511：/client/v1/share 已无公开 GET 路由，未知 /client/v1/* 由 clientV1Fallback 返回纯文本 404。
 	mux.HandleFunc("/client/v1/{routerId}/share/{serverId}/pair", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet:  d.sharePairGet,
 		http.MethodPost: d.sharePairPost,

@@ -9,7 +9,6 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/clientapp"
 )
@@ -204,59 +203,4 @@ func shareCall(t *testing.T, f *fakeShare, path string) *httptest.ResponseRecord
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, req)
 	return rec
-}
-
-func TestShareGetOK(t *testing.T) {
-	f := &fakeShare{res: clientapp.ShareResult{Format: "open-box-share", V: 1, RouterID: "r", SID: "a", Gen: "0000000000000001", ExportedAt: 9,
-		Seal: clientapp.Envelope{KDF: clientapp.KDFParams{Alg: "pbkdf2-sha256", Iterations: 200000, Salt: "s"}, Data: "c"}}}
-	rec := shareCall(t, f, "/client/v1/share?sid=a&g=0000000000000001")
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
-		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
-	}
-	if f.gotSID != "a" || f.gotGen != "0000000000000001" || f.gotIP != "192.168.5.20" {
-		t.Fatalf("参数和来源 IP(取连接对端,不信 X-Forwarded-For): %q %q %q", f.gotSID, f.gotGen, f.gotIP)
-	}
-	var got map[string]any
-	json.Unmarshal(rec.Body.Bytes(), &got)
-	if got["format"] != "open-box-share" || got["sid"] != "a" || got["routerId"] != "r" || got["seal"].(map[string]any)["data"] != "c" {
-		t.Fatalf("形状: %s", rec.Body)
-	}
-}
-
-func TestShareGetErrors(t *testing.T) {
-	for _, c := range []struct {
-		name string
-		err  error
-		code int
-		want string
-	}{
-		{"关着", clientapp.ErrDisabled, 403, `{"error":"disabled"}`},
-		{"找不到", clientapp.ErrSyncNotFound, 404, `"error":"not found"`},
-		{"限速", &clientapp.LimitedError{After: 61500 * time.Millisecond}, 429, ""},
-		{"内部错误", errors.New("db 路径 /secret 坏了"), 500, `"error":"取回失败"`},
-	} {
-		rec := shareCall(t, &fakeShare{err: c.err}, "/client/v1/share?sid=a&g=x")
-		if rec.Code != c.code || !strings.Contains(rec.Body.String(), c.want) {
-			t.Errorf("%s: %d %s", c.name, rec.Code, rec.Body)
-		}
-		if strings.Contains(rec.Body.String(), "/secret") {
-			t.Errorf("%s: 不能把内部细节回给匿名调用方", c.name)
-		}
-	}
-	rec := shareCall(t, &fakeShare{err: &clientapp.LimitedError{After: 61500 * time.Millisecond}}, "/client/v1/share?sid=a&g=x")
-	if rec.Header().Get("Retry-After") != "62" {
-		t.Errorf("Retry-After 应向上取整: %q", rec.Header().Get("Retry-After"))
-	}
-	mux := http.NewServeMux()
-	Register(mux, Deps{})
-	for _, c := range []struct {
-		method, path string
-		code         int
-	}{{http.MethodGet, "/client/v1/share", 503}, {http.MethodPost, "/client/v1/share", 404}} {
-		rec := httptest.NewRecorder()
-		mux.ServeHTTP(rec, httptest.NewRequest(c.method, c.path, nil))
-		if rec.Code != c.code {
-			t.Errorf("%s %s: %d", c.method, c.path, rec.Code)
-		}
-	}
 }
