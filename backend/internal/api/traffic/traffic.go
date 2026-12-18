@@ -114,12 +114,9 @@ func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day
 	}
 	limit = 500
 	if s := q.Get("limit"); s != "" {
-		if n, err := strconv.Atoi(s); err == nil {
+		if n, err := strconv.Atoi(s); err == nil && n > 0 {
 			limit = n
 		}
-	}
-	if limit < 1 {
-		limit = 1
 	}
 	if limit > 2000 {
 		limit = 2000
