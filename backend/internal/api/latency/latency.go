@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/url"
@@ -633,7 +634,7 @@ func normalizeIPURLs(list []string) ([]string, error) {
 		raw = strings.TrimSpace(raw)
 		u, err := url.Parse(raw)
 		if err != nil || u.Scheme != "https" || u.User != nil || !ipHosts[strings.ToLower(u.Hostname())] || (u.Port() != "" && u.Port() != "443") {
-			return nil, errors.New("ipUrls 里有不支持的地址:只认 https 的 ip.net.coffee")
+			return nil, errors.New("IP 信息接口仅支持 Net.Coffee")
 		}
 		u.Fragment = ""
 		u.Host = strings.ToLower(u.Hostname()) // 主机名不分大小写、默认端口 443 省掉,「同一个地址」才能去重
@@ -649,19 +650,95 @@ func normalizeIPURLs(list []string) ([]string, error) {
 	return out, nil
 }
 
+func decodeChainReq(raw []byte) (chainReq, string) {
+	if len(strings.TrimSpace(string(raw))) == 0 {
+		raw = []byte("{}")
+	}
+	var env map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &env); err != nil {
+		return chainReq{}, err.Error()
+	}
+	str := func(k string) string {
+		v, ok := env[k]
+		if !ok || len(v) == 0 || v[0] != '"' {
+			return ""
+		}
+		var s string
+		if json.Unmarshal(v, &s) == nil {
+			return s
+		}
+		return ""
+	}
+	var req chainReq
+	req.Link, req.Upstream, req.TestURL = str("link"), str("upstream"), str("testUrl")
+	if v, ok := env["timeoutMs"]; ok {
+		var f float64
+		if json.Unmarshal(v, &f) == nil {
+			req.TimeoutMs = int(f)
+		}
+	}
+	if v, ok := env["ipUrls"]; ok {
+		var arr []any
+		if json.Unmarshal(v, &arr) == nil {
+			for _, x := range arr {
+				if s, ok := x.(string); ok {
+					req.IPURLs = append(req.IPURLs, s)
+				} else {
+					req.IPURLs = append(req.IPURLs, fmt.Sprint(x))
+				}
+			}
+		}
+	}
+	return req, ""
+}
+
+func probeableNode(cfg map[string]any, leaf string) bool {
+	for _, k := range []string{"outbounds", "endpoints"} {
+		list, _ := cfg[k].([]any)
+		for _, item := range list {
+			m, _ := item.(map[string]any)
+			if m == nil {
+				continue
+			}
+			tag, _ := m["tag"].(string)
+			if tag != leaf {
+				continue
+			}
+			typ, _ := m["type"].(string)
+			switch typ {
+			case "selector", "urltest", "fallback", "loadbalance", "direct", "block":
+				return false
+			}
+			return true
+		}
+	}
+	return false
+}
+
 func (h *handlers) chain(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	var req chainReq
-	if !httpx.DecodeJSON(w, r, &req, 1<<20) {
+	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+	if rerr != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(rerr, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return
+		}
+		httpx.Error(w, http.StatusBadRequest, rerr.Error())
+		return
+	}
+	req, derr := decodeChainReq(raw)
+	if derr != "" {
+		httpx.Error(w, http.StatusBadRequest, derr)
 		return
 	}
 	req.Link, req.Upstream = strings.TrimSpace(req.Link), strings.TrimSpace(req.Upstream)
-	if req.Link == "" {
-		httpx.Error(w, http.StatusBadRequest, "请填写链式代理的链接")
+	if _, err := sub.ParseChainNode(req.Link); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if req.Upstream == "" {
-		httpx.Error(w, http.StatusBadRequest, "请选择上游节点或节点组")
+	if req.Upstream == "" || len([]rune(req.Upstream)) > 64 {
+		httpx.Error(w, http.StatusBadRequest, "还没有选上游")
 		return
 	}
 	ipURLs, err := normalizeIPURLs(req.IPURLs)
@@ -670,6 +747,16 @@ func (h *handlers) chain(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	ctx := r.Context()
+	base, err := h.Gen.Build(ctx)
+	if err != nil {
+		fail(w, err, "生成配置失败")
+		return
+	}
+	leaf := ResolveVia(base.Config, req.Upstream)
+	if !probeableNode(base.Config, leaf) {
+		httpx.Error(w, http.StatusConflict, fmt.Sprintf("上游「%s」此刻落在「%s」,不是可以测的节点", req.Upstream, leaf))
+		return
+	}
 	ov, err := singbox.ChainOverride(chainProbeTag, req.Link, req.Upstream)
 	if err != nil {
 		httpx.Error(w, http.StatusBadRequest, err.Error())

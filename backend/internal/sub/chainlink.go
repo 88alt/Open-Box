@@ -90,6 +90,35 @@ func ParseChainNode(raw string) (*Node, error) {
 	if err != nil {
 		return nil, err
 	}
+	if len(res.Nodes) == 0 && len(res.Skipped) > 0 {
+		counts := map[string]int{}
+		order := []string{}
+		for _, sk := range res.Skipped {
+			reason := "不支持这种协议"
+			switch sk.Reason {
+			case ReasonInvalid:
+				reason = "链接或字段写法不对"
+			case "unsupported-transport":
+				reason = strings.ToUpper(strings.TrimPrefix(sk.Detail, "unsupported transport: ")) + " 传输,内核没有这种传输"
+			case "unsupported-plugin":
+				reason = sk.Detail + " 插件不支持"
+			}
+			label := sk.Type + "（" + reason + "）"
+			if counts[label] == 0 {
+				order = append(order, label)
+			}
+			counts[label]++
+		}
+		parts := make([]string, 0, len(order))
+		for _, label := range order {
+			parts = append(parts, fmt.Sprintf("%d 个 %s", counts[label], label))
+		}
+		format := res.Format
+		if format == "" {
+			format = "未知"
+		}
+		return nil, fmt.Errorf("订阅解析成功（%s 格式）,但节点都用不了:%s。", format, strings.Join(parts, "、"))
+	}
 	if len(res.Nodes) != 1 {
 		return nil, fmt.Errorf("一条链式代理只能填一个节点")
 	}
