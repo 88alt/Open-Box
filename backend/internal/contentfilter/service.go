@@ -321,23 +321,38 @@ func prepare(d Dialect, text string) (string, Counts, error) {
 }
 
 // Preview 抓取链接、代入参数、按格式校验,返回规则文本(不保存)。
+// 511 的错误口径：先校验 URL/抓取(错误为 filter parse failed at line 0: source_*)，再校验格式。
 func (s *Service) Preview(ctx context.Context, in PreviewInput) (string, error) {
+	rawURL := strings.TrimSpace(in.SourceURL)
+	if _, err := checkSourceURL(rawURL); err != nil {
+		var se *SourceError
+		reason := "source_url_invalid"
+		if errors.As(err, &se) {
+			reason = se.Reason
+		}
+		return "", &InputError{Msg: "filter parse failed at line 0: " + reason}
+	}
+	var body []byte
+	var err error
+	if s.Fetch != nil {
+		body, err = s.Fetch(ctx, rawURL)
+	} else {
+		var text string
+		text, err = FetchSource(ctx, rawURL, nil)
+		body = []byte(text)
+	}
+	if err != nil {
+		var se *SourceError
+		if errors.As(err, &se) {
+			return "", &InputError{Msg: "filter parse failed at line 0: " + se.Reason}
+		}
+		return "", &InputError{Msg: "filter parse failed at line 0: source_fetch_failed"}
+	}
 	d, err := checkDialect(in.Dialect)
 	if err != nil {
-		return "", err
-	}
-	u, err := checkURL(in.SourceURL)
-	if err != nil {
-		return "", err
-	}
-	if u == "" {
-		return "", &InputError{"请填写规则链接"}
+		return "", &InputError{Msg: "请选择规则格式"}
 	}
 	args, err := checkArgs(in.Arguments)
-	if err != nil {
-		return "", err
-	}
-	body, err := s.fetch(ctx, u)
 	if err != nil {
 		return "", err
 	}
@@ -346,11 +361,11 @@ func (s *Service) Preview(ctx context.Context, in PreviewInput) (string, error) 
 	for k, v := range args {
 		vals[k] = fmt.Sprint(v)
 	}
-	a, err := Analyze(d, raw, vals, u)
+	a, err := Analyze(d, raw, vals, rawURL)
 	if err != nil {
 		var pe *ParseError
 		if errors.As(err, &pe) {
-			return "", &InputError{Msg: "规则解析失败: " + pe.Reason}
+			return "", &InputError{Msg: pe.Error()}
 		}
 		return "", err
 	}

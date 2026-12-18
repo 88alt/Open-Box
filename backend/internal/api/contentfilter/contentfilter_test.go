@@ -120,7 +120,7 @@ func TestErrorStatuses(t *testing.T) {
 		{"没名字", "POST", "/api/openbox/content-filter", `{"dialect":"surge","text":"DOMAIN,a"}`, 400},
 		{"格式不认识", "POST", "/api/openbox/content-filter", `{"name":"a","dialect":"clash","text":"DOMAIN,a"}`, 400},
 		{"链接格式错(来自抓取层)", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://x/bad"}`, 400},
-		{"抓取失败", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://down/x"}`, 502},
+		{"抓取失败", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://down/x"}`, 400},
 		{"JSON 坏了", "POST", "/api/openbox/content-filter", `{`, 400},
 		{"更新不存在的", "POST", "/api/openbox/content-filter", `{"id":"nope","name":"a","dialect":"surge","text":"DOMAIN,a"}`, 404},
 		{"缺 enabled", "PATCH", "/api/openbox/content-filter/x", `{}`, 400},
