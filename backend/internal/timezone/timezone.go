@@ -50,6 +50,38 @@ var (
 // utcAliases 是 tzdata 里不算「链接」、但用户和系统常见的 UTC 写法,统一成 UTC。
 var utcAliases = []string{"Etc/UTC", "Etc/UCT", "UCT", "Zulu", "Etc/Zulu", "Etc/Universal", "Universal", "GMT", "Etc/GMT", "Etc/Greenwich", "Greenwich"}
 
+// 511/462 的面板时区列表来自旧 IANA 别名命名(UTC 语料仍保留 19 个旧名);内置 zones.json
+// 用的是新 canonical 名。这里保留 canonical 供 Normalize/时区计算使用,输出列表/国家映射时
+// 换回 511 的旧名，保证 GET /system/timezone 的 zones/countries 与 511 逐项一致。
+var legacyZoneDisplay = map[string]string{
+	"Africa/Asmara":                  "Africa/Asmera",
+	"America/Argentina/Buenos_Aires": "America/Buenos_Aires",
+	"America/Argentina/Catamarca":    "America/Catamarca",
+	"America/Atikokan":               "America/Coral_Harbour",
+	"America/Argentina/Cordoba":      "America/Cordoba",
+	"America/Nuuk":                   "America/Godthab",
+	"America/Indiana/Indianapolis":   "America/Indianapolis",
+	"America/Argentina/Jujuy":        "America/Jujuy",
+	"America/Kentucky/Louisville":    "America/Louisville",
+	"America/Argentina/Mendoza":      "America/Mendoza",
+	"Asia/Kolkata":                   "Asia/Calcutta",
+	"Asia/Kathmandu":                 "Asia/Katmandu",
+	"Asia/Yangon":                    "Asia/Rangoon",
+	"Asia/Ho_Chi_Minh":               "Asia/Saigon",
+	"Atlantic/Faroe":                 "Atlantic/Faeroe",
+	"Europe/Kyiv":                    "Europe/Kiev",
+	"Pacific/Kanton":                 "Pacific/Enderbury",
+	"Pacific/Pohnpei":                "Pacific/Ponape",
+	"Pacific/Chuuk":                  "Pacific/Truk",
+}
+
+func displayZone(z string) string {
+	if old, ok := legacyZoneDisplay[z]; ok {
+		return old
+	}
+	return z
+}
+
 func init() {
 	if err := json.Unmarshal(zonesJSON, &tbl); err != nil {
 		panic("timezone: 内置的 zones.json 坏了: " + err.Error())
@@ -61,7 +93,7 @@ func init() {
 	}
 	zoneList = make([]string, 0, len(tbl.Zones))
 	for z := range tbl.Zones {
-		zoneList = append(zoneList, z)
+		zoneList = append(zoneList, displayZone(z))
 	}
 	sort.Strings(zoneList)
 }
@@ -119,7 +151,7 @@ func (s *Service) base() State {
 	cc := make(map[string]string, len(tbl.Zones))
 	for z, i := range tbl.Zones {
 		if i.CC != "" {
-			cc[z] = i.CC
+			cc[displayZone(z)] = i.CC
 		}
 	}
 	return State{Platform: string(s.Init), Zones: zoneList, Countries: cc}
@@ -139,7 +171,7 @@ func (s *Service) Get(ctx context.Context) (State, error) {
 		}
 	}
 	if n, ok := Normalize(st.Zone); ok {
-		st.Zone = n
+		st.Zone = displayZone(n)
 		if posix == "" {
 			posix = tbl.Zones[n].TZ
 		}
@@ -201,8 +233,8 @@ func (s *Service) Set(ctx context.Context, zone string) (State, error) {
 	if err != nil {
 		return State{}, err
 	}
-	if st.Zone != canon {
-		return State{}, fmt.Errorf("已执行修改,但读回来的时区是 %q 而不是 %q,请在路由器上确认", st.Zone, canon)
+	if st.Zone != displayZone(canon) {
+		return State{}, fmt.Errorf("已执行修改,但读回来的时区是 %q 而不是 %q,请在路由器上确认", st.Zone, displayZone(canon))
 	}
 	return st, nil
 }
