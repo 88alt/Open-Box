@@ -139,7 +139,7 @@ func renameCustomURL(eff map[string]any) {
 		next[k] = v
 	}
 	delete(next, "endpointCustomUrl")
-	if _, has := next["customUrl"]; !has {
+	if cur, has := next["customUrl"]; !has || cur == "" {
 		next["customUrl"] = old
 	}
 	eff["bandwidth"] = next
