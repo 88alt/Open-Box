@@ -3455,22 +3455,19 @@ func readMetaMap(dir string) map[string]any {
 // (部署时现有那份已是合并好的,结果不变;切换内核时旧 firstLayer 是另一个内核的键集,
 // 只取 DNS 转发那几个键再盖上新内核的键,与上游一致)。
 func mergedFirstLayer(cur map[string]any, built map[string]any) map[string]any {
+	curFL, _ := cur["firstLayer"].(map[string]any)
+	// 没有这次构建的 firstLayer(部署路径 mihomo 的那份已由部署流程写进现有元数据):原样保留。
+	if len(built) == 0 {
+		return curFL
+	}
 	out := map[string]any{}
-	if curFL, ok := cur["firstLayer"].(map[string]any); ok {
-		for k, v := range curFL {
-			if strings.HasPrefix(k, "dnsForward") || k == "dnsMode" {
-				out[k] = v
-			}
+	for k, v := range curFL {
+		if strings.HasPrefix(k, "dnsForward") || k == "dnsMode" {
+			out[k] = v
 		}
 	}
 	for k, v := range built {
 		out[k] = v
-	}
-	if len(out) == 0 {
-		if curFL, ok := cur["firstLayer"].(map[string]any); ok {
-			return curFL
-		}
-		return nil
 	}
 	return out
 }

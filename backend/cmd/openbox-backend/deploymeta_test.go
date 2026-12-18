@@ -53,3 +53,23 @@ func TestDNSRewriteSnapshotHash(t *testing.T) {
 		t.Fatalf("无 dns 段应哈希空数组: %s", empty)
 	}
 }
+
+func TestMergedFirstLayer(t *testing.T) {
+	cur := map[string]any{"firstLayer": map[string]any{
+		"dnsMode": "dnsmasq", "dnsForward": "domains", "entryMode": map[string]any{"mode": "blacklist"},
+		"nativeBypass": map[string]any{"enabled": false},
+	}}
+	// 没有本次构建产物:原样保留部署流程写好的那份(不能只剩 dnsForward* 键)。
+	full := mergedFirstLayer(cur, nil)
+	if len(full) != 4 || full["entryMode"] == nil || full["nativeBypass"] == nil {
+		t.Fatalf("无构建产物时应原样保留: %v", full)
+	}
+	// 有构建产物(切换/部署 sing-box):保留 DNS 转发键,其余换成构建的键集。
+	m := mergedFirstLayer(cur, map[string]any{"fakeIp": true, "inputs": map[string]any{}})
+	if m["dnsForward"] != "domains" || m["dnsMode"] != "dnsmasq" || m["fakeIp"] != true {
+		t.Fatalf("合并结果不对: %v", m)
+	}
+	if _, has := m["entryMode"]; has {
+		t.Fatalf("旧内核的键不应留下: %v", m)
+	}
+}
