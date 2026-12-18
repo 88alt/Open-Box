@@ -387,11 +387,16 @@ func TestChain(t *testing.T) {
 		"没有链接":   {"upstream": "PX 01"},
 		"没有上游":   {"link": "http://u:p@127.0.0.1:1#CH"},
 		"链接解析不了": {"link": "not a link", "upstream": "PX 01"},
-		"上游不存在":  {"link": "http://u:p@127.0.0.1:1#CH", "upstream": "不存在的节点"},
 	} {
 		if w := e.post(t, "/api/openbox/chain-proxies/latency", body); w.Code != 400 {
 			t.Fatalf("%s 应 400: %d %s", name, w.Code, w.Body)
 		}
+	}
+	// 511：上游不是可测节点时返回 409，并说明此刻落在哪个节点。
+	if w := e.post(t, "/api/openbox/chain-proxies/latency", map[string]any{
+		"link": "http://u:p@127.0.0.1:1#CH", "upstream": "不存在的节点",
+	}); w.Code != 409 || !strings.Contains(w.Body.String(), "不是可以测的节点") {
+		t.Fatalf("上游不存在应 409: %d %s", w.Code, w.Body)
 	}
 }
 
@@ -539,7 +544,7 @@ func TestChainIP(t *testing.T) {
 		}
 	}
 
-	// 不在白名单里的地址一律 400,文案带「ipUrls」(前端靠它降级重测),而且一个请求都不会发出去
+	// 不在白名单里的地址一律 400，511 文案为「IP 信息接口仅支持 Net.Coffee」，而且一个请求都不会发出去
 	for _, bad := range [][]string{
 		{"http://ip.net.coffee/cdn-cgi/trace"}, {"https://example.com/ip"}, {"https://u:p@ip.net.coffee"}, {"https://ip.net.coffee:8443"},
 		{""}, {"ip.net.coffee"}, {"https://ip.net.coffee", "https://evil.test"}, {"https://ip.net.coffee.evil.test"},
@@ -547,8 +552,8 @@ func TestChainIP(t *testing.T) {
 		{"https://api.ip.sb/geoip"}, {"https://ipwho.is"}, {"https://api.ipapi.is"},
 	} {
 		code, out = call(bad)
-		if msg, _ := out["error"].(string); code != 400 || !strings.Contains(msg, "ipUrls") {
-			t.Fatalf("%v 应 400 且带 ipUrls: %d %v", bad, code, out)
+		if msg, _ := out["error"].(string); code != 400 || msg != "IP 信息接口仅支持 Net.Coffee" {
+			t.Fatalf("%v 应 400 且提示仅支持 Net.Coffee: %d %v", bad, code, out)
 		}
 	}
 }
