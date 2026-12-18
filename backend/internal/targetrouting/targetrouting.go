@@ -53,6 +53,11 @@ type InputError struct{ Msg string }
 
 func (e *InputError) Error() string { return e.Msg }
 
+// ConflictError 表示要删的规则已经不在档案里(接口回 409,511 文案 The routing rule has changed)。
+type ConflictError struct{ Msg string }
+
+func (e *ConflictError) Error() string { return e.Msg }
+
 // Source 提供规范化后的分流和站点集条目展开(*policyentries.Service 满足它)。
 type Source interface {
 	Routing(ctx context.Context) (policyentries.Routing, error)
@@ -453,18 +458,18 @@ func (s *Service) write(ctx context.Context, change func(list []any) error) (*Ch
 // 站点集不存在或已停用回 *InputError,什么都不写。
 func (s *Service) Add(ctx context.Context, text, typ string, policyIDs []string) (*Change, error) {
 	if typ == "" {
-		return nil, &InputError{Msg: "缺少 type"}
+		return nil, &InputError{Msg: "Invalid destination or routing policy"}
 	}
 	t, err := parseTarget(text, typ)
 	if err != nil {
-		return nil, err
+		return nil, &InputError{Msg: "Invalid destination or routing policy"}
 	}
 	ids := dedupeIDs(policyIDs)
 	if len(ids) == 0 {
-		return nil, &InputError{Msg: "请选择目标分流组"}
+		return nil, &InputError{Msg: "Invalid destination or routing policy"}
 	}
 	if len(ids) > maxPolicyIDs {
-		return nil, &InputError{Msg: "一次选的目标分流组太多"}
+		return nil, &InputError{Msg: "Invalid destination or routing policy"}
 	}
 	field, _ := fieldOf(t.add.Type)
 	want := canon(field, t.add.Value)
@@ -473,10 +478,11 @@ func (s *Service) Add(ctx context.Context, text, typ string, policyIDs []string)
 		for _, id := range ids {
 			m, i := findPolicy(list, id)
 			if m == nil {
-				return &InputError{Msg: "没有这个目标分流组: " + id}
+				return &InputError{Msg: "Routing policy is no longer enabled"}
 			}
 			if en, ok := m["enabled"].(bool); ok && !en {
-				return &InputError{Msg: "目标分流组「" + policyLabel(m, i) + "」已停用"}
+				_ = i
+				return &InputError{Msg: "Routing policy is no longer enabled"}
 			}
 			cur := strList(m[field])
 			dup := false
@@ -528,20 +534,20 @@ type RemoveRequest struct {
 // 站点集里已经没有这条规则时 Changed=false(删除是幂等的)。
 func (s *Service) Remove(ctx context.Context, req RemoveRequest) (*Change, error) {
 	if req.Source != SourcePolicy {
-		return nil, &InputError{Msg: "规则集中的条目请在规则集源头管理"}
+		return nil, &InputError{Msg: "This rule cannot be deleted here"}
 	}
 	field, ok := fieldOf(req.Type)
 	if !ok {
-		return nil, &InputError{Msg: "不能删除这种类型的规则: " + req.Type}
+		return nil, &InputError{Msg: "This rule cannot be deleted here"}
 	}
 	if strings.TrimSpace(req.Value) == "" || strings.TrimSpace(req.PolicyID) == "" {
-		return nil, &InputError{Msg: "缺少 policyId 或 value"}
+		return nil, &InputError{Msg: "Invalid rule"}
 	}
 	want := canon(field, req.Value)
 	return s.write(ctx, func(list []any) error {
 		m, _ := findPolicy(list, strings.TrimSpace(req.PolicyID))
 		if m == nil {
-			return &InputError{Msg: "没有这个目标分流组: " + req.PolicyID}
+			return &ConflictError{Msg: "The routing rule has changed"}
 		}
 		cur := strList(m[field])
 		var keep []string
@@ -554,7 +560,7 @@ func (s *Service) Remove(ctx context.Context, req RemoveRequest) (*Change, error
 			keep = append(keep, v)
 		}
 		if len(dropped) == 0 {
-			return errUnchanged
+			return &ConflictError{Msg: "The routing rule has changed"}
 		}
 		m[field] = toAny(keep)
 		// 备注的键是「类型:值」,一并清掉

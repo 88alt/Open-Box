@@ -225,12 +225,12 @@ func TestDelete(t *testing.T) {
 	if got := ms.list[0].(map[string]any)["domainSuffix"].([]any); len(got) != 0 {
 		t.Errorf("没删掉: %v", got)
 	}
-	m = decode(t, call(mux, http.MethodDelete, "/api/openbox/profile/target-routing", body))
-	if m["applied"].(map[string]any)["skipped"] != "unchanged" {
-		t.Errorf("再删应 unchanged: %v", m["applied"])
+	rec := call(mux, http.MethodDelete, "/api/openbox/profile/target-routing", body)
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), "The routing rule has changed") {
+		t.Errorf("再删应 409 conflict: %d %s", rec.Code, rec.Body.String())
 	}
-	rec := call(mux, http.MethodDelete, "/api/openbox/profile/target-routing", `{"source":"ruleset","policyId":"a","type":"domain_suffix","value":"x.com"}`)
-	if rec.Code != 400 || !strings.Contains(rec.Body.String(), "规则集") {
+	rec = call(mux, http.MethodDelete, "/api/openbox/profile/target-routing", `{"source":"ruleset","policyId":"a","type":"domain_suffix","value":"x.com"}`)
+	if rec.Code != 400 || !strings.Contains(rec.Body.String(), "This rule cannot be deleted here") {
 		t.Errorf("规则集条目不能删: %d %s", rec.Code, rec.Body.String())
 	}
 }

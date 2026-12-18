@@ -350,9 +350,10 @@ func TestRemove(t *testing.T) {
 	if notes["ruleset:geosite-cn"] != "别动" {
 		t.Errorf("别的备注不该动: %v", notes)
 	}
-	// 幂等:再删一次没变化
-	if c, err := s.Remove(ctx, RemoveRequest{Source: SourcePolicy, PolicyID: "a", Type: "domain_suffix", Value: "netflix.com"}); err != nil || c.Changed {
-		t.Errorf("再删应无变化: %+v %v", c, err)
+	// 再删一次:511 返回冲突(错误)
+	var ce *ConflictError
+	if _, err := s.Remove(ctx, RemoveRequest{Source: SourcePolicy, PolicyID: "a", Type: "domain_suffix", Value: "netflix.com"}); !errors.As(err, &ce) {
+		t.Errorf("再删应报 ConflictError,得到 %v", err)
 	}
 	// camelCase 的类型名也认
 	m["ipCidr"] = []any{"1.1.1.0/24"}
@@ -362,7 +363,6 @@ func TestRemove(t *testing.T) {
 	// 错误
 	bad := []RemoveRequest{
 		{Source: SourceRuleset, PolicyID: "a", Type: "domain_suffix", Value: "x.com"},
-		{Source: SourcePolicy, PolicyID: "nope", Type: "domain", Value: "x.com"},
 		{Source: SourcePolicy, PolicyID: "a", Type: "domain_regex", Value: "x"},
 		{Source: SourcePolicy, PolicyID: "", Type: "domain", Value: "x.com"},
 		{Source: SourcePolicy, PolicyID: "a", Type: "domain", Value: " "},
@@ -372,6 +372,10 @@ func TestRemove(t *testing.T) {
 		if _, err := s.Remove(ctx, r); !errors.As(err, &in) {
 			t.Errorf("%+v 应报 InputError,得到 %v", r, err)
 		}
+	}
+	var conflict *ConflictError
+	if _, err := s.Remove(ctx, RemoveRequest{Source: SourcePolicy, PolicyID: "nope", Type: "domain", Value: "x.com"}); !errors.As(err, &conflict) {
+		t.Errorf("不存在的站点集应报 ConflictError,得到 %v", err)
 	}
 }
 
