@@ -1961,6 +1961,44 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 没验证过的配置把内核拉起来。
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
+	// 511 config.meta.json 的顶层字段：每次部署成功后按当前档案/服务状态写回（保留 firstLayer 等已有键）。
+	writeDeployMeta := func(ctx context.Context) {
+		prof, err := profileSvc.Get(ctx)
+		if err != nil {
+			log.Warn("写部署元数据顶层字段:读档案失败", "error", err)
+			return
+		}
+		kernel := "mihomo"
+		if k, kerr := kernelOf(); kerr == nil && k != "" {
+			kernel = k
+		}
+		autoRedirect := false
+		if tun, ok := prof["tun"].(map[string]any); ok {
+			if b, ok := tun["autoRedirect"].(bool); ok {
+				autoRedirect = b
+			}
+		}
+		filter := dnsfilter.FromProfile(prof)
+		logPath, reason := takeover.QueryLogState()
+		plan, perr := failover.LoadPlan(failoverPlanPath)
+		if perr != nil || plan == nil {
+			plan = failover.Plan{}
+		}
+		meta := map[string]any{
+			"generatedAt":     time.Now().UTC().Format(time.RFC3339Nano),
+			"kernel":          kernel,
+			"autoRedirect":    autoRedirect,
+			"dnsFilter":       map[string]any{"enabled": filter.Enabled, "key": dnsfilter.SettingsKey(filter)},
+			"dnsmasqQueryLog": map[string]any{"active": logPath != "" && reason == "", "reason": reason},
+			"failover":        plan,
+		}
+		if kernel == "mihomo" {
+			meta["dnsMode"] = nil // 511 的 mihomo 元数据没有顶层 dnsMode（sing-box 保留，供服务脚本识别）
+		}
+		if err := initdDNS.RecordDeploymentMeta(meta); err != nil {
+			log.Warn("写部署元数据顶层字段失败", "error", err)
+		}
+	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
 	deploySvc := &deploystate.Service{Store: st, Deploy: func(ctx context.Context) singbox.DeployResult {
 		// 指纹在部署**之前**取:部署途中用户又改了分流的话,记下来的仍是这份配置真正用上的那一份,
@@ -1980,6 +2018,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			if rerr := initdDNS.RecordRoutingHash(ctx, hash); rerr != nil {
 				log.Warn("写分流指纹到部署元数据失败", "error", rerr)
 			}
+		}
+		if res.OK {
+			writeDeployMeta(ctx)
 		}
 		return res
 	},

@@ -75,6 +75,23 @@ func (s *InitdDNSState) RecordForward(_ context.Context, mode string, planned, a
 	})
 }
 
+// RecordDeploymentMeta 合并写入部署元数据的顶层字段（generatedAt/kernel/autoRedirect/dnsFilter/
+// dnsmasqQueryLog/failover 等），保留已有键；对齐 511 的 config.meta.json 顶层形状。
+func (s *InitdDNSState) RecordDeploymentMeta(meta map[string]any) error {
+	if len(meta) == 0 {
+		return nil
+	}
+	return s.update(func(cur map[string]any) {
+		for k, v := range meta {
+			if v == nil {
+				delete(cur, k)
+				continue
+			}
+			cur[k] = v
+		}
+	})
+}
+
 // RecordRoutingHash 把「这份配置是按哪份分流设置生成的」记进元数据的 routingHash(上游 system/deploy.mjs
 // 第 329 行的 `routingHash: routingFingerprint(profile.routing)`)。
 //
