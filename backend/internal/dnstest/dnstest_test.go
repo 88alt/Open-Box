@@ -59,9 +59,10 @@ func TestTest_InputErrors(t *testing.T) {
 		"side 为空":  {Server: "1.1.1.1"},
 		"side 不认识": {Side: "both", Server: "1.1.1.1"},
 		"域名不收":     {Side: "direct", Server: "dns.google"},
-		"协议不支持":    {Side: "direct", Server: "1.1.1.1", Protocol: "tls"},
+		"协议不支持":    {Side: "direct", Server: "1.1.1.1", Protocol: "quic"},
 		"端口太大":     {Side: "direct", Server: "1.1.1.1", Port: 70000},
 		"端口为负":     {Side: "direct", Server: "1.1.1.1", Port: -1},
+		"端口显式 0":   {Side: "direct", Server: "1.1.1.1", portSet: true},
 		"0.0.0.0":  {Side: "direct", Server: "0.0.0.0"},
 		"空地址":      {Side: "direct"},
 	} {

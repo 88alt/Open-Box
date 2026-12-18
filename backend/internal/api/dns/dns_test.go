@@ -186,7 +186,7 @@ func TestUpstreamTest(t *testing.T) {
 	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body.String())
 	}
-	if got != (dnstest.Request{Side: "proxy", Server: "1.1.1.1", Protocol: "tcp", Port: 53}) {
+	if got.Side != "proxy" || got.Server != "1.1.1.1" || got.Protocol != "tcp" || got.Port != 53 {
 		t.Errorf("请求解析不对: %+v", got)
 	}
 	var m map[string]any

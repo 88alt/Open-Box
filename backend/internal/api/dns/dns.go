@@ -4,8 +4,11 @@ package dns
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/dnscache"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnstest"
@@ -114,8 +117,22 @@ func (d Deps) upstreamTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req dnstest.Request
-	if !httpx.DecodeJSON(w, r, &req, maxTestBody) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxTestBody)
+	raw, rerr := io.ReadAll(r.Body)
+	if rerr != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(rerr, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return
+		}
+		httpx.Error(w, http.StatusBadRequest, rerr.Error())
 		return
+	}
+	if strings.TrimSpace(string(raw)) != "" {
+		if err := json.Unmarshal(raw, &req); err != nil {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return
+		}
 	}
 	res, err := d.Test(r.Context(), req)
 	var ie *dnstest.InputError
