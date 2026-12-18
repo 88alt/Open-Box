@@ -253,7 +253,12 @@ func buildBuildInputs(prof map[string]any, built *singbox.Built, firstLayer map[
 	var domains, cidrs []any
 	var local, systemDns []any
 	if built != nil {
+		// 上游 selections 只记「可选择的组」(selector):运行内核的 urltest 组(如 所有-自动)不进去。
+		selectorTags := selectorTagsOf(built.Config)
 		for k, v := range built.Selections {
+			if len(selectorTags) > 0 && !selectorTags[k] {
+				continue
+			}
 			selections[k] = v
 		}
 		domains, cidrs = directHostListsOf(built.DirectHosts)
@@ -285,4 +290,24 @@ func buildBuildInputs(prof map[string]any, built *singbox.Built, firstLayer map[
 		"selections":        selections,
 		"systemDns":         systemDns,
 	}
+}
+
+// selectorTagsOf 取配置里 type=selector 的出站 tag 集合(上游 selections 只收这些组)。
+func selectorTagsOf(cfg map[string]any) map[string]bool {
+	out := map[string]bool{}
+	if cfg == nil {
+		return out
+	}
+	for _, o := range anyListOf(cfg["outbounds"]) {
+		m, ok := o.(map[string]any)
+		if !ok {
+			continue
+		}
+		if t, _ := m["type"].(string); t == "selector" {
+			if tag, _ := m["tag"].(string); tag != "" {
+				out[tag] = true
+			}
+		}
+	}
+	return out
 }
