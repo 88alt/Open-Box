@@ -165,8 +165,13 @@ func decode(w http.ResponseWriter, r *http.Request) (map[string]any, bool) {
 			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
 			return nil, false
 		}
-		httpx.Error(w, http.StatusBadRequest, err.Error())
-		return nil, false
+		// 511/express:空请求体当空对象,由后续必填项校验给文案(不是报 EOF)。
+		if errors.Is(err, io.EOF) {
+			raw = map[string]any{}
+		} else {
+			httpx.Error(w, http.StatusBadRequest, err.Error())
+			return nil, false
+		}
 	}
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
 		httpx.Error(w, http.StatusBadRequest, "trailing data")
