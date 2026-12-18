@@ -1679,7 +1679,8 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 			dns, _ := prof["dns"].(map[string]any)
 			mode, _ := dns["mode"].(string)
-			if mode != "dnsmasq" {
+			if mode == "dnsmasq" {
+				// 511 实测:dnsmasq 接管模式下 dnsGuard 预检返回 notApplicable。
 				return false, nil, nil
 			}
 			return true, []string{"切换时先撤销 dnsmasq 接管,新内核起来后按 dns.mode 重新对齐"}, nil

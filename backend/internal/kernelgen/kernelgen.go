@@ -640,6 +640,40 @@ func (g *Generator) MihomoFirewall(ctx context.Context, res *mihomo.BuildResult)
 	return []string{"入口防火墙规则已通过 nft 校验"}, true, nil
 }
 
+// SingboxFirewall 校验 sing-box 入口旁路 nft（nft -c -f）。没有入口 nft / 没有 nft 命令时不适用。
+func (g *Generator) SingboxFirewall(ctx context.Context, res *singbox.Built) ([]string, bool, error) {
+	if res == nil || strings.TrimSpace(res.Entry) == "" {
+		return nil, false, nil
+	}
+	if _, err := exec.LookPath("nft"); err != nil {
+		return nil, false, nil
+	}
+	dir := filepath.Join(g.d.DataDir, "preflight")
+	if err := g.d.FS.MkdirAll(dir); err != nil {
+		return nil, true, err
+	}
+	path := filepath.Join(dir, "preflight-entry.nft")
+	wrapped := "table inet " + preflightNftTable + " {\n" + res.Entry + "\n}\n"
+	if err := g.d.FS.WriteFile(path, []byte(wrapped), 0o600); err != nil {
+		return nil, true, err
+	}
+	defer os.Remove(path)
+	cctx, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(cctx, "nft", "-c", "-f", path)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	cmd.WaitDelay = 2 * time.Second
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(stderr.String())
+		if msg == "" {
+			msg = err.Error()
+		}
+		return nil, true, fmt.Errorf("入口防火墙规则没通过校验:%s", msg)
+	}
+	return []string{"入口防火墙规则已通过 nft 校验"}, true, nil
+}
+
 // syncLists 把档案里引用的规则集链接同步成 .srs,并给出 BuildInput.RuleLists 要的形状。
 // 链接没处理好但没有旧文件可沿用时报错(原因与 sing-box 一侧同一句文案)。
 func (g *Generator) syncLists(ctx context.Context, prof map[string]any) (*singbox.ListReport, error) {

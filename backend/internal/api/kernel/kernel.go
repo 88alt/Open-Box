@@ -46,11 +46,11 @@ func (h *handlers) preflight(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Vary", "Accept")
 	kernel := r.URL.Query().Get("kernel")
 	if !system.ValidKernel(kernel) {
-		httpx.Error(w, http.StatusBadRequest, "不支持的路由器内核")
+		httpx.Message(w, http.StatusBadRequest, "不支持的路由器内核")
 		return
 	}
 	if h.d.Engine == nil {
-		httpx.Error(w, http.StatusServiceUnavailable, "内核切换预检不可用")
+		httpx.Message(w, http.StatusServiceUnavailable, "内核切换预检不可用")
 		return
 	}
 	if !acceptsNDJSON(r) {

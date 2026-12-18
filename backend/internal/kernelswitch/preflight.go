@@ -152,7 +152,7 @@ func (e *Engine) Preflight(ctx context.Context, kernel string, onCheck func(Chec
 			// /etc/init.d/openbox(见 scripts/uninstall.sh 的 rm -f)。
 			return nil, "", fmt.Errorf("缺少 Open-Box 内核服务脚本 %s;重新运行安装脚本即可补回", e.d.InitdCore)
 		}
-		return []string{e.d.Platform}, "", nil
+		return nil, "", nil
 	})
 
 	// 3. conflicts:别的代理工具在跑就不切。
@@ -249,11 +249,29 @@ func (e *Engine) Preflight(ctx context.Context, kernel string, onCheck func(Chec
 					}
 					cfg = b
 				}
-				d, err := e.d.Gen.SingboxValidate(ctx, cfg)
-				return d, "", err
+				_, err := e.d.Gen.SingboxValidate(ctx, cfg)
+				return nil, "", err
 			})
-			// sing-box 这一侧不生成入口 nft(见包注释)。
-			emit(Check{ID: "firewall", Status: StatusNotApplicable})
+			step("firewall", func() ([]string, string, error) {
+				if e.d.Gen == nil {
+					return nil, "", fmt.Errorf("没有 sing-box 配置生成器")
+				}
+				if cfg == nil {
+					b, err := e.d.Gen.SingboxBuild(ctx, e.d.Sbx)
+					if err != nil {
+						return nil, "", err
+					}
+					cfg = b
+				}
+				_, ok, err := e.d.Gen.SingboxFirewall(ctx, cfg)
+				if err != nil {
+					return nil, "", err
+				}
+				if !ok {
+					return nil, StatusNotApplicable, nil
+				}
+				return nil, "", nil
+			})
 		}
 	}
 
@@ -306,6 +324,9 @@ func (e *Engine) version(ctx context.Context, kernel string) (string, bool) {
 		return v.Version, v.OK
 	}
 	v := singbox.ReadKernelVersion(ctx, e.d.SingBox)
+	if line, _, _ := strings.Cut(v.Raw, "\n"); strings.TrimSpace(line) != "" {
+		return strings.TrimSpace(line), v.OK
+	}
 	if v.Version == "" {
 		return describeVersion(v), false
 	}
