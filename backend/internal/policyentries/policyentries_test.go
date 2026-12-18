@@ -293,8 +293,8 @@ func TestTabSearchSortPaging(t *testing.T) {
 		t.Errorf("分页应共得到 7 条,得到 %d: %v", len(seen), seen)
 	}
 	res, _ = s.Query(ctx, Query{Name: "流媒体", Offset: 999, Limit: 3})
-	if res.Offset != 7 || len(res.Entries) != 0 || res.HasMore {
-		t.Errorf("越界 offset 应收到末尾: %+v", res)
+	if res.Offset != 999 || len(res.Entries) != 0 || res.HasMore {
+		t.Errorf("越界 offset 应原样回显、切片为空: %+v", res)
 	}
 }
 

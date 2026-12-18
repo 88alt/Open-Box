@@ -475,6 +475,8 @@ func finish(res *Result, all []Entry, q Query) {
 	if off < 0 {
 		off = 0
 	}
+	// 511 回显请求的 offset；只在切片时按结果边界截断。
+	resOff := off
 	if off > len(hits) {
 		off = len(hits)
 	}
@@ -485,7 +487,7 @@ func finish(res *Result, all []Entry, q Query) {
 	if end > len(hits) {
 		end = len(hits)
 	}
-	res.Offset, res.Limit = off, lim
+	res.Offset, res.Limit = resOff, lim
 	res.Entries = append(res.Entries, hits[off:end]...)
 	res.HasMore = end < len(hits)
 }
