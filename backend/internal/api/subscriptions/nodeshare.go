@@ -32,25 +32,24 @@ func (h *handlers) nodeShare(w http.ResponseWriter, r *http.Request) {
 	}
 	orig, ok := str(raw, "originalTag")
 	if !ok || orig == nil || strings.TrimSpace(*orig) == "" {
-		httpx.Error(w, http.StatusBadRequest, "originalTag 必须是非空字符串")
+		httpx.Error(w, http.StatusBadRequest, "originalTag is required")
 		return
 	}
 	newTag, ok := str(raw, "newTag")
 	if !ok {
-		httpx.Error(w, http.StatusBadRequest, "newTag 必须是字符串")
-		return
+		newTag = nil // 511 对非字符串 newTag 当没传
 	}
 	occurrence := 0
 	if v, has := raw["occurrence"]; has && v != nil {
 		f, isNum := v.(float64)
 		if !isNum || f < 0 || f != math.Trunc(f) || f > 1e6 {
-			httpx.Error(w, http.StatusBadRequest, "occurrence 必须是非负整数")
+			httpx.Error(w, http.StatusBadRequest, "occurrence must be a non-negative integer")
 			return
 		}
 		occurrence = int(f)
 	}
 	if in.Source == nil {
-		httpx.Error(w, http.StatusBadRequest, "缺少订阅来源")
+		httpx.Error(w, http.StatusBadRequest, "url or content is required")
 		return
 	}
 	name := ""
@@ -80,7 +79,7 @@ func (h *handlers) nodeShare(w http.ResponseWriter, r *http.Request) {
 		seen++
 	}
 	if node == nil {
-		httpx.Error(w, http.StatusNotFound, "订阅里找不到这个节点(可能已被过滤、停用或订阅已更新)")
+		httpx.Error(w, http.StatusNotFound, "未找到该节点")
 		return
 	}
 
@@ -102,5 +101,5 @@ func (h *handlers) nodeShare(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "生成分享链接失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"name": label, "link": link})
+	httpx.JSON(w, http.StatusOK, map[string]any{"name": label, "link": link, "type": node.Type})
 }

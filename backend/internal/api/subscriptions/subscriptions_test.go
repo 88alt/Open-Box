@@ -761,7 +761,7 @@ func TestNodeShare(t *testing.T) {
 
 	// 不带 occurrence = 第一个重名节点;名字用 newTag
 	code, m := e.do("POST", path, base(map[string]any{"originalTag": "Dup", "newTag": "我的 节点"}))
-	if code != 200 || m["name"] != "我的 节点" {
+	if code != 200 || m["name"] != "我的 节点" || m["type"] != "trojan" {
 		t.Fatalf("%d %v", code, m)
 	}
 	link, _ := m["link"].(string)
@@ -806,7 +806,6 @@ func TestNodeShareBadInput(t *testing.T) {
 		"no-tag":          {"url": "https://a"},
 		"empty-tag":       {"url": "https://a", "originalTag": "  "},
 		"tag-not-string":  {"url": "https://a", "originalTag": 1},
-		"newtag-not-str":  {"url": "https://a", "originalTag": "A", "newTag": 1},
 		"occurrence-neg":  {"url": "https://a", "originalTag": "A", "occurrence": -1},
 		"occurrence-frac": {"url": "https://a", "originalTag": "A", "occurrence": 0.5},
 		"occurrence-str":  {"url": "https://a", "originalTag": "A", "occurrence": "0"},
@@ -814,6 +813,10 @@ func TestNodeShareBadInput(t *testing.T) {
 		if code, m := e.do("POST", path, body); code != 400 || m["error"] == nil {
 			t.Errorf("%s: %d %v", name, code, m)
 		}
+	}
+	// 511 对非字符串 newTag 当没传
+	if code, m := e.do("POST", path, map[string]any{"url": "https://a", "originalTag": "A", "newTag": 1}); code != 200 {
+		t.Errorf("newTag 非字符串应忽略: %d %v", code, m)
 	}
 	// 登录来源与预览一致:400(上游 /login、/preview 的 catch 都是 400)
 	if code, _ := e.do("POST", path, map[string]any{"loginId": "x", "originalTag": "A"}); code != 400 {
