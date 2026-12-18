@@ -92,9 +92,15 @@ func TestMethods(t *testing.T) {
 
 func TestRunInputValidation(t *testing.T) {
 	d := fixed(system.TerminalCapability{OK: true, Missing: []string{}})
-	for _, body := range []string{`{}`, `{"target":""}`, `{"target":"a b"}`, `{"target":"-x"}`, `{"target":"a.com","port":70000}`, `{"target":"a.com","method":"POST"}`} {
+	for _, body := range []string{`{}`, `{"target":""}`, `{"target":"a b"}`, `{"target":"-x"}`, `{"target":"a.com","method":"POST"}`} {
 		if rec := serve(t, d, "POST", "/api/openbox/terminal-test", body); rec.Code != 400 {
 			t.Errorf("%s: %d %s", body, rec.Code, rec.Body.String())
+		}
+	}
+	// 511:端口非法不报 400，回落到默认端口
+	for _, body := range []string{`{"target":"a.com","port":70000}`, `{"target":"a.com","port":"bad"}`} {
+		if rec := serve(t, d, "POST", "/api/openbox/terminal-test", body); rec.Code == 400 {
+			t.Errorf("%s 不该 400: %d %s", body, rec.Code, rec.Body.String())
 		}
 	}
 	if rec := serve(t, d, "POST", "/api/openbox/terminal-test", `not json`); rec.Code != 400 {

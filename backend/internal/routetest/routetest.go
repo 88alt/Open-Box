@@ -61,6 +61,33 @@ type Input struct {
 	SourceIP string `json:"sourceIp,omitempty"`
 }
 
+// UnmarshalJSON 对齐 511/462 的端口口径：port 可能是数字或数字字符串，
+// 不是 1–65535 的整数就当没给（随后按目标/方式回落 80 或 443），而不是让整个请求体解码失败。
+func (in *Input) UnmarshalJSON(data []byte) error {
+	var raw struct {
+		Target   string `json:"target"`
+		Port     any    `json:"port"`
+		Method   string `json:"method"`
+		SourceIP string `json:"sourceIp"`
+	}
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+	in.Target, in.Method, in.SourceIP = raw.Target, raw.Method, raw.SourceIP
+	in.Port = 0
+	switch v := raw.Port.(type) {
+	case float64:
+		if v == float64(int64(v)) && v >= 1 && v <= 65535 {
+			in.Port = int(v)
+		}
+	case string:
+		if n, err := strconv.ParseFloat(strings.TrimSpace(v), 64); err == nil && n == float64(int64(n)) && n >= 1 && n <= 65535 {
+			in.Port = int(n)
+		}
+	}
+	return nil
+}
+
 // Context 对应前端 OpenboxRouteTest.context:DNS 判定是按这台终端预测的,解析和访问不是它自己发的。
 type Context struct {
 	SourceIP       string `json:"sourceIp"`
@@ -234,17 +261,8 @@ func (s *Service) proxyAddr() string {
 // 端口 0 或 1–65535,方式是 GET / HEAD / TCP / TLS(空按 GET,大小写不分)。
 func Parse(in Input) (Input, error) {
 	in.Target = strings.TrimSpace(in.Target)
-	if in.Target == "" {
-		return in, &InputError{Msg: "请填写要测试的域名或 IP"}
-	}
-	if len(in.Target) > maxTargetLen {
-		return in, &InputError{Msg: "目标太长"}
-	}
-	if !validTarget(in.Target) {
-		return in, &InputError{Msg: "目标只能包含字母、数字和 . _ : -,且不能以 - 开头"}
-	}
-	if in.Port < 0 || in.Port > 65535 {
-		return in, &InputError{Msg: "端口要在 1–65535 之间"}
+	if in.Target == "" || !validTarget(in.Target) {
+		return in, &InputError{Msg: "target must be a domain or IP"}
 	}
 	switch m := strings.ToUpper(strings.TrimSpace(in.Method)); m {
 	case "":
@@ -252,7 +270,10 @@ func Parse(in Input) (Input, error) {
 	case MethodGET, MethodHEAD, MethodTCP, MethodTLS:
 		in.Method = m
 	default:
-		return in, &InputError{Msg: "探测方式只能是 GET、HEAD、TCP 或 TLS"}
+		return in, &InputError{Msg: "method must be GET, HEAD, TCP or TLS"}
+	}
+	if in.Port < 1 || in.Port > 65535 {
+		in.Port = 0
 	}
 	// 端口没给就按方式定:TCP / GET / HEAD 对 IP 目标用 80(和浏览器直连一个 IP 一样),
 	// 其余 443。TLS 一律 443 —— 上游 v0.1.511 就是这个口径(v0.1.462 对 IP 目标给 80,

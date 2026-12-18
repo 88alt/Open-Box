@@ -126,6 +126,9 @@ func TestParse(t *testing.T) {
 		{Input{Target: "1.2.3.4", Method: "TCP"}, Input{Target: "1.2.3.4", Port: 80, Method: "TCP"}},
 		{Input{Target: "1.2.3.4", Method: "TLS"}, Input{Target: "1.2.3.4", Port: 443, Method: "TLS"}},
 		{Input{Target: "a_b-c.d", Port: 65535, Method: "TCP"}, Input{Target: "a_b-c.d", Port: 65535, Method: "TCP"}},
+		{Input{Target: "a.com", Port: -1}, Input{Target: "a.com", Port: 443, Method: "GET"}},
+		{Input{Target: "a.com", Port: 65536}, Input{Target: "a.com", Port: 443, Method: "GET"}},
+		{Input{Target: strings.Repeat("a", 254)}, Input{Target: strings.Repeat("a", 254), Port: 443, Method: "GET"}},
 	}
 	for _, c := range ok {
 		got, err := Parse(c.in)
@@ -135,8 +138,7 @@ func TestParse(t *testing.T) {
 	}
 	bad := []Input{
 		{Target: ""}, {Target: "   "}, {Target: "-evil.com"}, {Target: "a b.com"}, {Target: "a/b"},
-		{Target: "a.com?x=1"}, {Target: "例子.com"}, {Target: strings.Repeat("a", 254)},
-		{Target: "a.com", Port: -1}, {Target: "a.com", Port: 65536}, {Target: "a.com", Method: "POST"},
+		{Target: "a.com?x=1"}, {Target: "例子.com"}, {Target: "a.com", Method: "POST"},
 	}
 	for _, in := range bad {
 		_, err := Parse(in)

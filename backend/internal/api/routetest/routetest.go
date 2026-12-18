@@ -4,8 +4,11 @@ package routetest
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/routetest"
@@ -21,6 +24,28 @@ type Deps struct{ Service Service }
 
 const maxBody = 4 << 10
 
+func decodeBody(w http.ResponseWriter, r *http.Request, v any, max int64) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, max)
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpx.Message(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return false
+		}
+		httpx.Message(w, http.StatusBadRequest, err.Error())
+		return false
+	}
+	if strings.TrimSpace(string(raw)) == "" {
+		return true
+	}
+	if err := json.Unmarshal(raw, v); err != nil {
+		httpx.Message(w, http.StatusBadRequest, err.Error())
+		return false
+	}
+	return true
+}
+
 // Register 把接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
 	h := &handlers{s: d.Service}
@@ -32,7 +57,7 @@ type handlers struct{ s Service }
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	var in routetest.Input
-	if !httpx.DecodeJSON(w, r, &in, maxBody) {
+	if !decodeBody(w, r, &in, maxBody) {
 		return
 	}
 	res, err := h.s.Run(r.Context(), in)
@@ -40,11 +65,11 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 		var ie *routetest.InputError
 		switch {
 		case errors.As(err, &ie):
-			httpx.Error(w, http.StatusBadRequest, ie.Msg)
+			httpx.Message(w, http.StatusBadRequest, ie.Msg)
 		case r.Context().Err() != nil:
-			httpx.Error(w, http.StatusServiceUnavailable, "测试已取消")
+			httpx.Message(w, http.StatusServiceUnavailable, "测试已取消")
 		default:
-			httpx.Error(w, http.StatusInternalServerError, "真实路由测试失败: "+err.Error())
+			httpx.Message(w, http.StatusInternalServerError, "真实路由测试失败: "+err.Error())
 		}
 		return
 	}
