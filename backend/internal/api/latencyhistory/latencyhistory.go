@@ -8,7 +8,10 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"math"
 	"net/http"
+	"strings"
+	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	lh "github.com/timeflysoon/Open-Box/backend/internal/latencyhistory"
@@ -57,25 +60,81 @@ func (h *handlers) version(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"updatedAt": up})
 }
 
+const badSampleMsg = "samples[] must be { name, time (ISO), delay >= 0, node? }"
+
+func parseSamples(raw []byte) ([]lh.Input, string) {
+	if strings.TrimSpace(string(raw)) == "" {
+		return nil, "samples must be an array"
+	}
+	var env map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &env); err != nil {
+		return nil, err.Error()
+	}
+	sv, ok := env["samples"]
+	if !ok || string(sv) == "null" {
+		return nil, "samples must be an array"
+	}
+	var items []json.RawMessage
+	if err := json.Unmarshal(sv, &items); err != nil || items == nil {
+		return nil, "samples must be an array"
+	}
+	if len(items) > 500 {
+		return nil, "too many samples"
+	}
+	out := make([]lh.Input, 0, len(items))
+	for _, it := range items {
+		var obj map[string]json.RawMessage
+		if err := json.Unmarshal(it, &obj); err != nil || obj == nil {
+			return nil, badSampleMsg
+		}
+		var name, ts string
+		nv, ok := obj["name"]
+		if !ok || len(nv) == 0 || nv[0] != '"' || json.Unmarshal(nv, &name) != nil || name == "" {
+			return nil, badSampleMsg
+		}
+		tv, ok := obj["time"]
+		if !ok || len(tv) == 0 || tv[0] != '"' || json.Unmarshal(tv, &ts) != nil {
+			return nil, badSampleMsg
+		}
+		if _, err := time.Parse(time.RFC3339Nano, ts); err != nil {
+			return nil, badSampleMsg
+		}
+		dv, ok := obj["delay"]
+		if !ok || len(dv) == 0 || dv[0] == '"' || string(dv) == "null" {
+			return nil, badSampleMsg
+		}
+		var delay float64
+		if err := json.Unmarshal(dv, &delay); err != nil || math.IsNaN(delay) || math.IsInf(delay, 0) || delay < 0 {
+			return nil, badSampleMsg
+		}
+		if nv, has := obj["node"]; has {
+			var node string
+			if len(nv) == 0 || nv[0] != '"' || json.Unmarshal(nv, &node) != nil {
+				return nil, badSampleMsg
+			}
+		}
+		out = append(out, lh.Input{Name: name, Time: ts, Delay: int(delay)})
+	}
+	return out, ""
+}
+
 func (h *handlers) samples(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if err != nil {
-		httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
+		httpx.MessageNoEscape(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
 		return
 	}
-	var req struct {
-		Samples []lh.Input `json:"samples"`
-	}
-	if err := json.Unmarshal(raw, &req); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "请求内容不是有效的 JSON")
+	items, msg := parseSamples(raw)
+	if msg != "" {
+		httpx.MessageNoEscape(w, http.StatusBadRequest, msg)
 		return
 	}
-	hist, err := h.s.Add(r.Context(), req.Samples)
+	hist, err := h.s.Add(r.Context(), items)
 	if err != nil {
 		var ie *lh.InputError
 		if errors.As(err, &ie) {
-			httpx.Error(w, http.StatusBadRequest, ie.Msg)
+			httpx.MessageNoEscape(w, http.StatusBadRequest, badSampleMsg)
 			return
 		}
 		httpx.Error(w, http.StatusInternalServerError, err.Error())

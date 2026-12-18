@@ -34,6 +34,15 @@ func Message(w http.ResponseWriter, status int, msg string) {
 	JSON(w, status, map[string]string{"message": msg})
 }
 
+// MessageNoEscape 写出不转义 HTML 字符的 {"message":"..."}（511 的 samples 校验文案含 >=）。
+func MessageNoEscape(w http.ResponseWriter, status int, msg string) {
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(status)
+	enc := json.NewEncoder(w)
+	enc.SetEscapeHTML(false)
+	_ = enc.Encode(map[string]string{"message": msg})
+}
+
 // CodeError 写出带机器码的错误:{"code":"X","error":"信息","message":"信息"}。
 // 前端据 code 判断(例如 401 + ACCESS_PASSWORD_REQUIRED),据 error / message 展示。
 func CodeError(w http.ResponseWriter, status int, code, msg string) {
