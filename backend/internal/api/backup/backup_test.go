@@ -39,9 +39,10 @@ func TestQueryParsing(t *testing.T) {
 	}{
 		{"subscriptions=1&chainProxies=1&clientRoutes=1&servers=1", backup.Options{Subscriptions: true, ChainProxies: true, ClientRoutes: true, Servers: true}},
 		{"subscriptions=0&chainProxies=0&clientRoutes=0&servers=0", backup.Options{}},
-		{"", backup.Options{ChainProxies: true}}, // 没传:链式代理按带上算,其它不带
+		{"", backup.Options{Subscriptions: true, ChainProxies: true, ClientRoutes: true, Servers: true}},
+		{"subscriptions=0", backup.Options{ClientRoutes: true, Servers: true}},
 		{"subscriptions=true&clientRoutes=TRUE&servers=false&chainProxies=false", backup.Options{Subscriptions: true, ClientRoutes: true}},
-		{"subscriptions=yes&chainProxies=maybe", backup.Options{ChainProxies: true}}, // 认不得的取值按默认
+		{"subscriptions=yes&chainProxies=maybe", backup.Options{Subscriptions: true, ChainProxies: true, ClientRoutes: true, Servers: true}},
 	}
 	for _, c := range cases {
 		f := &fake{b: &backup.Backup{Format: backup.Format}}

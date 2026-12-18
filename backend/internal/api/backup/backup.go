@@ -52,11 +52,12 @@ type handlers struct {
 func (h *handlers) export(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	q := r.URL.Query()
+	subs := flag(q.Get("subscriptions"), true)
 	opts := backup.Options{
-		Subscriptions: flag(q.Get("subscriptions"), false),
-		ChainProxies:  flag(q.Get("chainProxies"), true),
-		ClientRoutes:  flag(q.Get("clientRoutes"), false),
-		Servers:       flag(q.Get("servers"), false),
+		Subscriptions: subs,
+		ChainProxies:  flag(q.Get("chainProxies"), subs),
+		ClientRoutes:  flag(q.Get("clientRoutes"), true),
+		Servers:       flag(q.Get("servers"), true),
 	}
 	b, err := h.e.Export(r.Context(), opts)
 	if err != nil {

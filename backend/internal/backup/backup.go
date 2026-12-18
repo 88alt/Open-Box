@@ -85,6 +85,7 @@ type Backup struct {
 	Subscriptions  any               `json:"subscriptions,omitempty"` // 没勾是 nil(整个键不出现);勾了但没有订阅是 []
 	Nodes          any               `json:"nodes,omitempty"`
 	Shares         []subshare.Share  `json:"subscriptionShares,omitempty"`
+	ContentFilter  json.RawMessage   `json:"contentFilter,omitempty"`
 	PanelSettings  map[string]string `json:"panelSettings"`
 	BackgroundImg  string            `json:"backgroundImage"`
 }
@@ -115,6 +116,12 @@ type (
 		Dump(ctx context.Context) ([]subshare.Share, error)
 		Replace(ctx context.Context, in []subshare.Share) error
 	}
+	// ContentFilter 读写内容过滤规则集（备份里的 contentFilter 数组）。
+	ContentFilter interface {
+		BackupRaw(ctx context.Context) (json.RawMessage, error)
+		CheckBackup(raw json.RawMessage) error
+		RestoreBackup(ctx context.Context, raw json.RawMessage) error
+	}
 	// Panel 读写面板设置和背景图。
 	Panel interface {
 		Settings(ctx context.Context) (map[string]string, error)
@@ -128,11 +135,12 @@ type (
 
 // Service 做导出和导入。
 type Service struct {
-	Profiles Profiles
-	Groups   Groups
-	Subs     Subs
-	Shares   Shares
-	Panel    Panel
+	Profiles      Profiles
+	Groups        Groups
+	Subs          Subs
+	Shares        Shares
+	ContentFilter ContentFilter
+	Panel         Panel
 	// Version 写进文件的 openboxVersion,空就不写。
 	Version string
 	Now     func() time.Time
@@ -167,6 +175,13 @@ func (s *Service) Export(ctx context.Context, opts Options) (*Backup, error) {
 		Format: Format, Version: Version, ExportedAt: now().UTC().Format(time.RFC3339), OpenboxVersion: s.Version,
 		Includes: Includes{Subscriptions: opts.Subscriptions, ChainProxies: opts.ChainProxies, ClientRoutes: opts.ClientRoutes, Servers: opts.Servers},
 		Profile:  pick(prof, opts), Groups: nonNil(groups), PanelSettings: settings, BackgroundImg: img,
+	}
+	if s.ContentFilter != nil {
+		raw, err := s.ContentFilter.BackupRaw(ctx)
+		if err != nil {
+			return nil, wrap("内容过滤", err)
+		}
+		out.ContentFilter = raw
 	}
 	if opts.Subscriptions {
 		recs, byID, err := s.Subs.Dump(ctx)

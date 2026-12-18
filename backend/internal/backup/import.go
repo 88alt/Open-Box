@@ -2,6 +2,7 @@ package backup
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -35,6 +36,7 @@ type ImportFile struct {
 	Shares          *[]subshare.Share `json:"subscriptionShares"`
 	PanelSettings   map[string]any    `json:"panelSettings"`
 	BackgroundImage *string           `json:"backgroundImage"`
+	ContentFilter   json.RawMessage   `json:"contentFilter"`
 }
 
 // Imported 对应前端 OpenboxBackupImportResult.imported;renamedNodes 是多出来的(前端不读)。
@@ -47,6 +49,7 @@ type Imported struct {
 	SubscriptionsMode  *string `json:"subscriptionsMode"`
 	PanelSettings      *int    `json:"panelSettings,omitempty"`
 	BackgroundImage    *bool   `json:"backgroundImage,omitempty"`
+	ContentFilter      *int    `json:"contentFilter,omitempty"`
 	RenamedNodes       int     `json:"renamedNodes,omitempty"`
 }
 
@@ -216,6 +219,15 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 			return nil, bad("背景图:%v", err)
 		}
 	}
+	hasContentFilter := len(f.ContentFilter) > 0
+	if hasContentFilter {
+		if s.ContentFilter == nil {
+			return nil, bad("内容过滤:内容过滤未接入")
+		}
+		if err := s.ContentFilter.CheckBackup(f.ContentFilter); err != nil {
+			return nil, invalid("内容过滤", err)
+		}
+	}
 
 	// ---- 二、按顺序写 ----
 	res := &ImportResult{OK: true}
@@ -274,6 +286,16 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 		done = append(done, "面板设置")
 		n := len(settings)
 		res.Imported.PanelSettings = &n
+	}
+	if hasContentFilter {
+		if err := s.ContentFilter.RestoreBackup(ctx, f.ContentFilter); err != nil {
+			return nil, fail("内容过滤", err)
+		}
+		done = append(done, "内容过滤")
+		var list []json.RawMessage
+		_ = json.Unmarshal(f.ContentFilter, &list)
+		n := len(list)
+		res.Imported.ContentFilter = &n
 	}
 	if image != "" {
 		if err := s.Panel.SetBackgroundImage(ctx, image); err != nil {
