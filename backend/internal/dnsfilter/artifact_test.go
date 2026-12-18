@@ -146,3 +146,9 @@ func TestForCoreShape(t *testing.T) {
 		t.Errorf("规则集条目: %v", m)
 	}
 }
+
+func TestSettingsKey511Default(t *testing.T) {
+	if got := SettingsKey511(Default()); got != "9c84f4ffb8b87c31" {
+		t.Fatalf("SettingsKey511 default = %s", got)
+	}
+}

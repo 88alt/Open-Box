@@ -333,3 +333,26 @@ func (a *Artifact) ForCore(dir string) map[string]any {
 		"allow": strs(a.Allow), "allowImportant": strs(a.AllowImportant), "userAllow": strs(a.UserAllow),
 	}
 }
+
+// SettingsKey511 是 511 config.meta.json 的 dnsFilter.key：完整设置（不含 autoUpdate）的 JSON
+// 规范化串做 sha256 取前 16 位（与 462 engine/dns-filter.mjs 的 filterKey 一致）。
+func SettingsKey511(s Settings) string {
+	type listKey struct {
+		ID      string `json:"id"`
+		Name    string `json:"name"`
+		URL     string `json:"url"`
+		Enabled bool   `json:"enabled"`
+	}
+	v := struct {
+		Enabled      bool      `json:"enabled"`
+		Lists        []listKey `json:"lists"`
+		AllowDomains []string  `json:"allowDomains"`
+	}{Enabled: s.Enabled, Lists: []listKey{}, AllowDomains: []string{}}
+	for _, l := range s.Lists {
+		v.Lists = append(v.Lists, listKey{l.ID, l.Name, l.URL, l.Enabled})
+	}
+	v.AllowDomains = append(v.AllowDomains, s.AllowDomains...)
+	b, _ := json.Marshal(v)
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:8])
+}

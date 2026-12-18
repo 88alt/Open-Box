@@ -1962,7 +1962,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
 	// 511 config.meta.json 的顶层字段：每次部署成功后按当前档案/服务状态写回（保留 firstLayer 等已有键）。
-	writeDeployMeta := func(ctx context.Context) {
+	writeDeployMeta := func(ctx context.Context, routingHash string) {
 		prof, err := profileSvc.Get(ctx)
 		if err != nil {
 			log.Warn("写部署元数据顶层字段:读档案失败", "error", err)
@@ -1988,9 +1988,10 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			"generatedAt":     time.Now().UTC().Format(time.RFC3339Nano),
 			"kernel":          kernel,
 			"autoRedirect":    autoRedirect,
-			"dnsFilter":       map[string]any{"enabled": filter.Enabled, "key": dnsfilter.SettingsKey(filter)},
+			"dnsFilter":       map[string]any{"enabled": filter.Enabled, "key": dnsfilter.SettingsKey511(filter)},
 			"dnsmasqQueryLog": map[string]any{"active": logPath != "" && reason == "", "reason": reason},
 			"failover":        plan,
+			"restartSnapshot": buildRestartSnapshot(prof, dnsfilter.SettingsKey511(filter), routingHash),
 		}
 		if kernel == "mihomo" {
 			meta["dnsMode"] = nil // 511 的 mihomo 元数据没有顶层 dnsMode（sing-box 保留，供服务脚本识别）
@@ -2020,7 +2021,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 		}
 		if res.OK {
-			writeDeployMeta(ctx)
+			writeDeployMeta(ctx, hash)
 		}
 		return res
 	},
