@@ -28,7 +28,7 @@ func TestSharePairRoundTrip(t *testing.T) {
 	if err != nil || nonce != seal.Gen {
 		t.Fatalf("%q %v", nonce, err)
 	}
-	if _, err := e.s.SharePairGet(ctx, "nope", "a"); !errors.Is(err, ErrPairUnpaired) {
+	if _, err := e.s.SharePairGet(ctx, "nope", "a"); !errors.Is(err, ErrSyncNotFound) {
 		t.Fatal(err)
 	}
 	key, err := shareDeriveKey(seal.PairCode, is.RouterID, "a")

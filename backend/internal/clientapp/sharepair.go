@@ -33,7 +33,7 @@ func (s *Service) SharePairGet(ctx context.Context, routerID, serverID string) (
 		return "", err
 	}
 	if routerID != is.RouterID {
-		return "", ErrPairUnpaired
+		return "", ErrSyncNotFound
 	}
 	if !validShareID(serverID) {
 		return "", ErrPairUnpaired
@@ -70,7 +70,7 @@ func (s *Service) SharePairPost(ctx context.Context, routerID, serverID, nonce, 
 		return "", err
 	}
 	if routerID != is.RouterID {
-		return "", ErrPairUnpaired
+		return "", ErrSyncNotFound
 	}
 	if !validShareID(serverID) {
 		return "", ErrPairUnpaired

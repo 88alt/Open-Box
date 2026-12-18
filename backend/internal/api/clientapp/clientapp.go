@@ -497,7 +497,7 @@ func writePairErr(w http.ResponseWriter, err error) {
 		httpx.Error(w, http.StatusTooManyRequests, "locked")
 	case errors.As(err, &bad):
 		httpx.JSON(w, http.StatusForbidden, map[string]any{"error": "bad_code", "remaining": bad.Remaining})
-	case errors.Is(err, clientapp.ErrTokenNotFound):
+	case errors.Is(err, clientapp.ErrTokenNotFound), errors.Is(err, clientapp.ErrSyncNotFound):
 		httpx.Error(w, http.StatusNotFound, "not found")
 	case errors.Is(err, clientapp.ErrSnapshotChanged):
 		httpx.Error(w, http.StatusNotFound, "snapshot changed")
