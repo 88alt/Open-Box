@@ -378,17 +378,22 @@ func (s *Service) Preview(ctx context.Context, in PreviewInput) (string, error) 
 // Save 新建(ID 为空)或更新一份规则集,返回整份最新列表。
 func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	name := strings.TrimSpace(in.Name)
-	if name == "" || utf8.RuneCountInString(name) > maxNameRunes {
-		return List{}, &InputError{fmt.Sprintf("名称不能为空,最长 %d 个字符", maxNameRunes)}
+	d, derr := checkDialect(in.Dialect)
+	if name == "" || utf8.RuneCountInString(name) > maxNameRunes || derr != nil {
+		return List{}, &InputError{"请填写名称并选择规则格式"}
 	}
-	d, err := checkDialect(in.Dialect)
-	if err != nil {
-		return List{}, err
+	u := strings.TrimSpace(in.SourceURL)
+	if u != "" {
+		if _, err := checkSourceURL(u); err != nil {
+			var se *SourceError
+			reason := "source_url_invalid"
+			if errors.As(err, &se) {
+				reason = se.Reason
+			}
+			return List{}, &InputError{Msg: "filter parse failed at line 0: " + reason}
+		}
 	}
-	u, err := checkURL(in.SourceURL)
-	if err != nil {
-		return List{}, err
-	}
+	var err error
 	var args map[string]any
 	if in.Arguments != nil {
 		if args, err = checkArgs(in.Arguments); err != nil {
@@ -420,18 +425,30 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	case in.Text != nil && strings.TrimSpace(*in.Text) != "":
 		raw = *in.Text
 	case u != "":
-		body, err := s.fetch(ctx, u)
-		if err != nil {
-			return List{}, err
+		var body []byte
+		var ferr error
+		if s.Fetch != nil {
+			body, ferr = s.Fetch(ctx, u)
+		} else {
+			var text string
+			text, ferr = FetchSource(ctx, u, nil)
+			body = []byte(text)
+		}
+		if ferr != nil {
+			var se *SourceError
+			if errors.As(ferr, &se) {
+				return List{}, &InputError{Msg: "filter parse failed at line 0: " + se.Reason}
+			}
+			return List{}, &InputError{Msg: "filter parse failed at line 0: source_fetch_failed"}
 		}
 		raw = string(body)
 	case old != nil:
 		raw = cur.text[old.ID]
 	default:
-		return List{}, &InputError{"请填写规则文本或规则链接"}
+		return List{}, &InputError{"规则文件为空或超过 512 KiB"}
 	}
 	if len(raw) > MaxTextBytes {
-		return List{}, &InputError{fmt.Sprintf("规则文本最长 %d 字节", MaxTextBytes)}
+		return List{}, &InputError{"规则文件为空或超过 512 KiB"}
 	}
 	// 先定 id 再分析/抓脚本(脚本写入 structured)
 	id := in.ID
@@ -446,7 +463,7 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	if err != nil {
 		var pe *ParseError
 		if errors.As(err, &pe) {
-			return List{}, &InputError{Msg: "规则解析失败: " + pe.Reason}
+			return List{}, &InputError{Msg: pe.Error()}
 		}
 		return List{}, err
 	}

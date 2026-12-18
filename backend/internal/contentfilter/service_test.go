@@ -149,9 +149,9 @@ func TestSaveErrors(t *testing.T) {
 		{"参数类型不对", SaveInput{Name: "a", Dialect: "surge", Text: &ok, Arguments: map[string]any{"k": []any{1}}}, isInput},
 		{"参数名带花括号", SaveInput{Name: "a", Dialect: "surge", Text: &ok, Arguments: map[string]any{"{k}": "v"}}, isInput},
 		{"不存在的 id", SaveInput{ID: "nope", Name: "a", Dialect: "surge", Text: &ok}, func(err error) bool { return errors.Is(err, ErrNotFound) }},
-		{"抓取失败原样传出", SaveInput{Name: "a", Dialect: "surge", SourceURL: "https://down/x"}, func(err error) bool {
-			var fe *rulelist.FetchError
-			return errors.As(err, &fe)
+		{"抓取失败", SaveInput{Name: "a", Dialect: "surge", SourceURL: "https://down/x"}, func(err error) bool {
+			var ie *InputError
+			return errors.As(err, &ie) && strings.Contains(ie.Msg, "source_fetch_failed")
 		}},
 	}
 	for _, c := range cases {
