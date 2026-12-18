@@ -243,10 +243,8 @@ func Default() map[string]any {
 
 // RegionDefaults 是 GET /api/openbox/profile/defaults?region=x 的 defaults 字段。
 func RegionDefaults(region string) map[string]any {
+	// 511 实测：cn 与 intl 都返回 fallbackDefault=proxy；旧实现对非 cn 写 direct 与 511 不一致。
 	fallback := "proxy"
-	if region != RegionCN {
-		fallback = "direct"
-	}
 	return map[string]any{
 		"fallbackDefault": fallback,
 		"dns":             map[string]any{"split": true},

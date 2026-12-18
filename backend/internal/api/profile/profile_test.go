@@ -178,10 +178,8 @@ func TestRegionDefaults(t *testing.T) {
 		if want == "" {
 			want = "cn"
 		}
+		// 511 实测 cn / intl 都是 proxy
 		wantFallback := "proxy"
-		if want == "intl" {
-			wantFallback = "direct"
-		}
 		if d["fallbackDefault"] != wantFallback || d["dns"].(map[string]any)["split"] != true ||
 			d["routing"].(map[string]any)["fallbackDefault"] != wantFallback {
 			t.Errorf("%s: defaults = %v", path, d)
