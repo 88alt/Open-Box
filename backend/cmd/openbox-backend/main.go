@@ -1995,6 +1995,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		if kernel == "mihomo" {
 			meta["dnsMode"] = nil // 511 的 mihomo 元数据没有顶层 dnsMode（sing-box 保留，供服务脚本识别）
+			// 511 的 monitoring 段：内核配置的裁剪快照(dns.servers / 节点组+节点 outbounds / route)。
+			// 上游由 engine.compileMihomoGroups 产出；这里用同一份档案生成 sing-box 形态配置再投影，
+			// 生成失败只记日志，不影响部署本身(dns.servers/outbounds 只用于监控)。
+			if built, berr := gen.Build(ctx); berr != nil {
+				log.Warn("生成 monitoring 快照失败", "error", berr)
+			} else if built != nil {
+				meta["monitoring"] = singbox.MonitoringSnapshot(built.Config, built.Groups, built.Nodes)
+			}
 		}
 		if err := initdDNS.RecordDeploymentMeta(meta); err != nil {
 			log.Warn("写部署元数据顶层字段失败", "error", err)
