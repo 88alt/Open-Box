@@ -37,6 +37,8 @@ func (s *stub) RoundTrip(r *http.Request) (*http.Response, error) {
 		return resp("image/png", []byte("\x89PNG-fake"))
 	case strings.Contains(r.URL.Host, "api.iconify.design") && strings.Contains(r.URL.Path, "/search"):
 		return resp("application/json", []byte(`{"icons":["mdi:google","coolicons:google"],"total":2,"collections":{"mdi":{"name":"Material Design Icons","category":"Material"}}}`))
+	case strings.Contains(r.URL.Host, "api.iconify.design") && strings.Contains(r.URL.Path, "nope"):
+		return &http.Response{StatusCode: 404, Header: http.Header{}, Body: io.NopCloser(strings.NewReader("not found")), Request: r}, nil
 	case strings.Contains(r.URL.Host, "api.iconify.design"):
 		return resp("image/svg+xml", []byte(`<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><path fill="currentColor" d="M0 0h24v24H0z"/></svg>`))
 	}
@@ -251,5 +253,25 @@ func TestEmptyQueryIsEmptyResult(t *testing.T) {
 	}
 	if len(stub.hits) != 0 {
 		t.Fatalf("空关键词不该打上游: %v", stub.hits)
+	}
+}
+
+func TestPreviewNotFoundMatches511(t *testing.T) {
+	mux, _, _ := newTest(t)
+	rec := call(t, mux, http.MethodGet, "/api/openbox/icons/iconify/preview/nope", "")
+	if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
+		t.Fatalf("iconify 缺段应 plain 404: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = call(t, mux, http.MethodGet, "/api/openbox/icons/iconify/preview/nope/nope", "")
+	if rec.Code != 404 || decode(t, rec)["error"] != "未找到该 Iconify 图标" {
+		t.Fatalf("iconify 上游 404: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = call(t, mux, http.MethodGet, "/api/openbox/icons/igoutu/preview/nope", "")
+	if rec.Code != 502 || decode(t, rec)["error"] != "未找到该 igoutu 图标" {
+		t.Fatalf("igoutu 未知 id: %d %s", rec.Code, rec.Body.String())
+	}
+	rec = call(t, mux, http.MethodGet, "/api/openbox/icons/igoutu/preview/a/b", "")
+	if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
+		t.Fatalf("igoutu 多余段应 plain 404: %d %s", rec.Code, rec.Body.String())
 	}
 }

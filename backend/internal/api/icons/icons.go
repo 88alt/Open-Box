@@ -540,7 +540,7 @@ func (h *handlers) igoutuDownload(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) igoutuPreview(w http.ResponseWriter, r *http.Request) {
 	id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/openbox/icons/igoutu/preview/"), "/")
 	if id == "" || strings.Contains(id, "/") {
-		httpx.Error(w, http.StatusNotFound, "未找到该 igoutu 图标")
+		http.NotFound(w, r)
 		return
 	}
 	entry, ok := h.metaOf(id)
@@ -548,7 +548,7 @@ func (h *handlers) igoutuPreview(w http.ResponseWriter, r *http.Request) {
 		entry, ok = h.resolveIgoutu(r.Context(), id)
 	}
 	if !ok {
-		httpx.Error(w, http.StatusNotFound, "未找到该 igoutu 图标")
+		httpx.Error(w, http.StatusBadGateway, "未找到该 igoutu 图标")
 		return
 	}
 	pngURL := fmt.Sprintf("%s/%s/%d/%s.png", icons8ImageBase, url.PathEscape(entry.Platform), icons8Size, url.PathEscape(entry.CommonName))
@@ -731,11 +731,16 @@ func (h *handlers) iconifyPreview(w http.ResponseWriter, r *http.Request) {
 	rest := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/openbox/icons/iconify/preview/"), "/")
 	prefix, name, ok := strings.Cut(rest, "/")
 	if !ok || !iconifyNameRe.MatchString(prefix) || !iconifyNameRe.MatchString(name) {
-		httpx.Error(w, http.StatusNotFound, "未找到该 iconify 图标")
+		http.NotFound(w, r)
 		return
 	}
 	raw, err := h.getBytes(r.Context(), fmt.Sprintf("%s/%s/%s.svg?height=%d", iconifySVGBase, prefix, name, iconifyHeight))
 	if err != nil {
+		var ue *upstreamHTTPError
+		if errors.As(err, &ue) && ue.Status == http.StatusNotFound {
+			httpx.Error(w, http.StatusNotFound, "未找到该 Iconify 图标")
+			return
+		}
 		httpx.Error(w, http.StatusBadGateway, err.Error())
 		return
 	}
@@ -786,6 +791,11 @@ func (h *handlers) getJSON(ctx context.Context, endpoint string, v any) error {
 	return nil
 }
 
+// upstreamHTTPError 保留上游状态码，供预览接口把 404 映射成 511 的“未找到该 Iconify 图标”。
+type upstreamHTTPError struct{ Status int }
+
+func (e *upstreamHTTPError) Error() string { return fmt.Sprintf("上游状态 %d", e.Status) }
+
 func (h *handlers) getBytes(ctx context.Context, endpoint string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint, nil)
 	if err != nil {
@@ -801,7 +811,7 @@ func (h *handlers) getBytes(ctx context.Context, endpoint string) ([]byte, error
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		_, _ = io.Copy(io.Discard, io.LimitReader(res.Body, 4<<10))
-		return nil, fmt.Errorf("上游状态 %d", res.StatusCode)
+		return nil, &upstreamHTTPError{Status: res.StatusCode}
 	}
 	raw, err := io.ReadAll(io.LimitReader(res.Body, maxIconBytes))
 	if err != nil {
