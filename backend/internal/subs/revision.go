@@ -2,6 +2,7 @@ package subs
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -11,9 +12,9 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/sub"
 )
 
-// Revision 是订阅数据的「版本」,给面板的长轮询(GET /api/openbox/subscriptions/updates)用:
-// Revision 随订阅列表或节点的任何变化而变(含刷新时流量用量、更新时间变了),NodesRevision 只随节点变。
-// 两者都是内容的摘要,不是计数器,所以后端重启后同样的数据还是同一个版本号。
+// Revision 是订阅数据的「版本」,给面板的长轮询(GET /api/openbox/subscriptions/updates)用。
+// 对齐 462/511:格式为 `<进程随机 UUID>:<计数>`；Revision 随订阅/节点变化递增，
+// NodesRevision 只在节点变化时跟到同一个计数，仅元数据变化时保持不变。
 type Revision struct {
 	Revision      string `json:"revision"`
 	NodesRevision string `json:"nodesRevision"`
@@ -28,7 +29,17 @@ func digest(parts ...[]byte) string {
 	return hex.EncodeToString(h.Sum(nil)[:8])
 }
 
-// Revisions 读出当前的版本。
+func newRevisionID() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		return fmt.Sprintf("00000000-0000-4000-8000-%012d", time.Now().UnixNano()%1e12)
+	}
+	b[6] = (b[6] & 0x0f) | 0x40
+	b[8] = (b[8] & 0x3f) | 0x80
+	return fmt.Sprintf("%08x-%04x-%04x-%04x-%012x", b[0:4], b[4:6], b[6:8], b[8:10], b[10:16])
+}
+
+// Revisions 读出当前的版本。首次读取把现有数据作为基线（计数从 0 开始，与 511 进程启动后的首次状态一致）。
 func (s *Service) Revisions() (Revision, error) {
 	recs, nodes, err := s.loadAll()
 	if err != nil {
@@ -54,8 +65,34 @@ func (s *Service) Revisions() (Revision, error) {
 	if err != nil {
 		return Revision{}, fmt.Errorf("计算订阅版本: %w", err)
 	}
-	nrev := digest(nb)
-	return Revision{Revision: digest(rb, []byte(nrev)), NodesRevision: nrev}, nil
+	nodesDigest := digest(nb)
+	recsDigest := digest(rb)
+
+	s.revMu.Lock()
+	defer s.revMu.Unlock()
+	if s.revID == "" {
+		s.revID = newRevisionID()
+	}
+	if !s.revInit {
+		s.revInit = true
+		s.nodesDigest = nodesDigest
+		s.recsDigest = recsDigest
+	} else {
+		nodesChanged := nodesDigest != s.nodesDigest
+		changed := nodesChanged || recsDigest != s.recsDigest
+		if changed {
+			s.revCount++
+			if nodesChanged {
+				s.nodesCount = s.revCount
+			}
+			s.nodesDigest = nodesDigest
+			s.recsDigest = recsDigest
+		}
+	}
+	return Revision{
+		Revision:      fmt.Sprintf("%s:%d", s.revID, s.revCount),
+		NodesRevision: fmt.Sprintf("%s:%d", s.revID, s.nodesCount),
+	}, nil
 }
 
 // changed 返回「下一次写盘」会关闭的通道。要在读版本之前拿,这样读完版本到开始等待之间的写不会漏掉。

@@ -160,7 +160,15 @@ type Service struct {
 
 	wmu  sync.Mutex    // 护 wake
 	wake chan struct{} // 下一次写盘时关闭(见 revision.go)
-	vet  Vetter        // 内核节点校验;nil 表示不校验(测试/核心不可用)
+
+	revMu       sync.Mutex // 护 revision 计数器状态(见 revision.go)
+	revID       string
+	revCount    uint64
+	nodesCount  uint64
+	recsDigest  string
+	nodesDigest string
+	revInit     bool
+	vet         Vetter // 内核节点校验;nil 表示不校验(测试/核心不可用)
 }
 
 // NodeRejection 是内核校验不认的节点及原因。

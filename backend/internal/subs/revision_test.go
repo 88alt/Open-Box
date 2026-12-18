@@ -2,6 +2,7 @@ package subs
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -47,7 +48,7 @@ func TestRevisionCoversNodesOnlyChange(t *testing.T) {
 	}
 }
 
-func TestRevisionStableAcrossServiceInstances(t *testing.T) {
+func TestRevisionUUIDPerServiceInstance(t *testing.T) {
 	dir := t.TempDir()
 	st, _ := store.Open(dir)
 	fetch := func(context.Context, string, string) (*sub.Fetched, error) { return nil, nil }
@@ -57,9 +58,15 @@ func TestRevisionStableAcrossServiceInstances(t *testing.T) {
 	}
 	ra, _ := a.Revisions()
 	st2, _ := store.Open(dir)
-	rb, _ := New(st2, fetch).Revisions() // 后端重启后同样的数据还是同一个版本
-	if ra != rb {
-		t.Errorf("重启后版本变了: %v %v", ra, rb)
+	rb, _ := New(st2, fetch).Revisions()
+	// 511/462: UUID 是进程级随机值；格式 <uuid>:<计数>，重启后同数据计数从 0 开始
+	for name, rev := range map[string]Revision{"a": ra, "b": rb} {
+		if len(strings.Split(rev.Revision, ":")) != 2 || len(strings.Split(rev.Revision, ":")[0]) != 36 {
+			t.Errorf("%s 版本格式不是 UUID:计数: %q", name, rev.Revision)
+		}
+	}
+	if strings.Split(ra.Revision, ":")[0] == strings.Split(rb.Revision, ":")[0] {
+		t.Errorf("不同进程实例应有不同 UUID: %v %v", ra, rb)
 	}
 }
 
