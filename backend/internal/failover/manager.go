@@ -333,12 +333,9 @@ func (m *Manager) Wait() { m.wg.Wait() }
 // Probes 返回全局测速名额此刻在用几个、一共几个(所有组共用)。
 func (m *Manager) Probes() (inUse, limit int) { return m.lim.counts() }
 
-// Running 说明管理器此刻有没有组在管(有计划)。
-func (m *Manager) Running() bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return len(m.groups) > 0
-}
+// Running 说明管理器后台循环是否在运行。511/462 的 status.running 为 !stopped,
+// 与当前有没有故障转移组无关:没有组时管理循环仍然在跑。
+func (m *Manager) Running() bool { return true }
 
 // Step 看一遍所有组,到时间的、没在检测的就各开一个 goroutine 去检测一轮,然后立刻返回。后台循环每秒调一次。
 func (m *Manager) Step(ctx context.Context) {
@@ -1350,12 +1347,14 @@ func (m *Manager) ProbeThroughput() *float64 {
 	return &v
 }
 
-// ProbeBacklog 是此刻探测排队积压(毫秒);没有积压或样本太旧返回 nil。
+// ProbeBacklog 是此刻探测排队积压(毫秒);没有积压或样本太旧返回 0。
+// 511 的 probes.backlogMs 始终为数字(空闲时为 0),不是 null。
 func (m *Manager) ProbeBacklog() *float64 {
 	m.probeMu.Lock()
 	defer m.probeMu.Unlock()
 	if m.probeBacklog <= 0 || m.now().Sub(m.probeBacklogA) > time.Minute {
-		return nil
+		v := 0.0
+		return &v
 	}
 	v := float64(m.probeBacklog / time.Millisecond)
 	return &v

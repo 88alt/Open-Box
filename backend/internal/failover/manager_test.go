@@ -589,8 +589,8 @@ func TestSetPlanResetsHealthAndDetectsOrderChange(t *testing.T) {
 		t.Fatalf("顺序变了应记待办:%+v", g)
 	}
 	e.m.SetPlan(Plan{})
-	if e.m.Running() || len(e.m.Snapshot()) != 0 {
-		t.Fatal("没有计划就没有组")
+	if !e.m.Running() || len(e.m.Snapshot()) != 0 {
+		t.Fatal("没有计划时管理循环仍在运行,但没有组")
 	}
 }
 
