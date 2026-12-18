@@ -75,7 +75,7 @@ func TestStatusOpenWrt(t *testing.T) {
 		"/etc/init.d/sing-box enabled": {Code: 0},
 	}, &calls)}
 	info, err := s.Status(context.Background(), "sing-box")
-	if err != nil || !info.Running || info.Raw != "running" || info.Autostart == nil || !*info.Autostart {
+	if err != nil || !info.Running || info.Raw != "running\n" || info.Autostart == nil || !*info.Autostart {
 		t.Fatalf("%+v %v", info, err)
 	}
 	// 没在跑、没开自启

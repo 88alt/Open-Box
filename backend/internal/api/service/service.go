@@ -98,7 +98,7 @@ type Deps struct {
 // Register 把接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
 	if d.Arch == "" {
-		d.Arch = runtime.GOARCH
+		d.Arch = clientArch(runtime.GOARCH)
 	}
 	mux.HandleFunc("/api/openbox/service/status", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: d.status,
@@ -188,7 +188,7 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 		Arch:           d.Arch,
 		PendingRestart: pending{Reasons: []string{}, Details: []string{}},
 		// 后端自己:能回答这个请求就是在运行
-		Panel:     panelInfo{Running: true, Raw: "running"},
+		Panel:     panelInfo{Running: true, Raw: "running\n"},
 		OSRelease: osRelease(),
 	}
 	if d.Kind == system.InitNone || d.Services == nil {
@@ -392,8 +392,19 @@ func deployFailText(res singbox.DeployResult) string {
 }
 
 // osRelease 返回发行版描述(与 511 的 service/status.osRelease 一致);读不到就是空串。
+func clientArch(goarch string) string {
+	switch goarch {
+	case "amd64":
+		return "x64"
+	case "386":
+		return "ia32"
+	}
+	return goarch
+}
+
 func osRelease() string {
-	for _, f := range []string{"/etc/openwrt_release", "/etc/os-release"} {
+	// 511 取 os-release 的 PRETTY_NAME（不含 revision 后缀）；openwrt_release 仅作兜底。
+	for _, f := range []string{"/etc/os-release", "/etc/openwrt_release"} {
 		b, err := os.ReadFile(f)
 		if err != nil {
 			continue

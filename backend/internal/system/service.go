@@ -254,7 +254,11 @@ func (s *Services) statusUncached(ctx context.Context, name string) (ServiceInfo
 		}
 		info := ServiceInfo{Running: run.Code == 0, Raw: "inactive"}
 		if info.Running {
-			info.Raw = "running"
+			// 511 透传 init 脚本 running 的原始输出（含末尾换行），不 TrimSpace。
+			info.Raw = run.Stdout
+			if strings.TrimSpace(info.Raw) == "" {
+				info.Raw = "running\n"
+			}
 			// OpenWrt(procd)没有 systemd 的 ActiveEnterTimestampMonotonic:按当前内核进程在 /proc 里的
 			// starttime 算运行时长,前端侧边栏的「运行时长」才有值。取不到就留空(不猜)。
 			if s.CoreComm != nil {
