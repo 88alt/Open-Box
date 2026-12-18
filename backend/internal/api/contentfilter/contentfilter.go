@@ -136,6 +136,11 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
+	id := r.PathValue("id")
+	if _, err := h.s.Source(r.Context(), id); err != nil {
+		h.reply(w, cf.List{}, err, "修改内容过滤失败")
+		return
+	}
 	var b struct {
 		Enabled *bool `json:"enabled"`
 	}
@@ -146,7 +151,7 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "缺少 enabled")
 		return
 	}
-	l, err := h.s.SetEnabled(r.Context(), r.PathValue("id"), *b.Enabled)
+	l, err := h.s.SetEnabled(r.Context(), id, *b.Enabled)
 	h.reply(w, l, err, "修改内容过滤失败")
 }
 

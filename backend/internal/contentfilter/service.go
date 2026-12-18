@@ -39,7 +39,7 @@ type InputError struct{ Msg string }
 func (e *InputError) Error() string { return e.Msg }
 
 // ErrNotFound 是没有这份规则集(404)。
-var ErrNotFound = errors.New("没有这份内容过滤规则")
+var ErrNotFound = errors.New("规则集不存在")
 
 // Arguments 是规则集的参数值({{{名字}}} 的替换值)和声明列表。
 type Arguments struct {
@@ -556,18 +556,22 @@ func (s *Service) SetEnabled(_ context.Context, id string, enabled bool) (List, 
 	return s.listLocked()
 }
 
-// Delete 删除一份规则集和它的文本。
+// Delete 删除一份规则集和它的文本。511 对不存在/非法 id 的删除是幂等的：返回当前列表。
 func (s *Service) Delete(_ context.Context, id string) (List, error) {
 	if !idRe.MatchString(id) {
-		return List{}, ErrNotFound
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		return s.listLocked()
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	found := false
 	err := s.mutate(func(f *file) error {
 		i := slices.IndexFunc(f.Sets, func(st Set) bool { return st.ID == id })
 		if i < 0 {
-			return ErrNotFound
+			return nil
 		}
+		found = true
 		f.Sets = slices.Delete(f.Sets, i, i+1)
 		f.drop(id)
 		return nil
@@ -575,8 +579,10 @@ func (s *Service) Delete(_ context.Context, id string) (List, error) {
 	if err != nil {
 		return List{}, err
 	}
-	s.removeLegacy([]string{id})
-	s.cache = nil
+	if found {
+		s.removeLegacy([]string{id})
+		s.cache = nil
+	}
 	return s.listLocked()
 }
 

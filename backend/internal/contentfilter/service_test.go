@@ -226,8 +226,8 @@ func TestEnableDeleteAndDigest(t *testing.T) {
 	if _, err := e.st.Load(fileName, &rows); err != nil || len(rows) != 1 {
 		t.Fatalf("库里应只剩一份: %v %v", rows, err)
 	}
-	if _, err := e.svc.Delete(ctx(), "cf2"); !errors.Is(err, ErrNotFound) {
-		t.Fatal("重复删除应 404")
+	if l, err := e.svc.Delete(ctx(), "cf2"); err != nil || len(l.Sets) != 1 {
+		t.Fatalf("重复删除应幂等返回当前列表: %+v %v", l, err)
 	}
 	if _, err := e.svc.SetEnabled(ctx(), "../x", true); !errors.Is(err, ErrNotFound) {
 		t.Fatal("坏 id 应 404")

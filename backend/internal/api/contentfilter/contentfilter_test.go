@@ -106,8 +106,8 @@ func TestFullFlow(t *testing.T) {
 	if code != 200 || len(m["sets"].([]any)) != 0 {
 		t.Fatalf("默认集为空时恢复默认应清空列表: %d %v", code, m)
 	}
-	if code, _ = call(t, mux, "DELETE", "/api/openbox/content-filter/"+id, ""); code != 404 {
-		t.Fatalf("已清空,再删应 404: %d", code)
+	if code, _ = call(t, mux, "DELETE", "/api/openbox/content-filter/"+id, ""); code != 200 {
+		t.Fatalf("已清空,再删应幂等 200: %d", code)
 	}
 }
 
@@ -123,7 +123,7 @@ func TestErrorStatuses(t *testing.T) {
 		{"抓取失败", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://down/x"}`, 400},
 		{"JSON 坏了", "POST", "/api/openbox/content-filter", `{`, 400},
 		{"更新不存在的", "POST", "/api/openbox/content-filter", `{"id":"nope","name":"a","dialect":"surge","text":"DOMAIN,a"}`, 404},
-		{"缺 enabled", "PATCH", "/api/openbox/content-filter/x", `{}`, 400},
+		{"缺 enabled(不存在 id)", "PATCH", "/api/openbox/content-filter/x", `{}`, 404},
 		{"启停不存在的", "PATCH", "/api/openbox/content-filter/x", `{"enabled":true}`, 404},
 		{"取不存在的文本", "GET", "/api/openbox/content-filter/x/source", "", 404},
 		{"方法不对", "PUT", "/api/openbox/content-filter", "", 404},
