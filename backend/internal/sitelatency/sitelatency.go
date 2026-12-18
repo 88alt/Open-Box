@@ -334,7 +334,7 @@ func (s *Service) fillRoutes(ctx context.Context, probes []*probe) {
 		}
 		chain := make([]string, 0, len(found.Chains))
 		for i := len(found.Chains) - 1; i >= 0; i-- { // Clash API 的链是出口在前、路由选中的在最后;前端要的是反过来
-			chain = append(chain, found.Chains[i])
+			chain = append(chain, siteChainName(found.Chains[i]))
 		}
 		via := chain[0]
 		p.res.Via, p.res.Chain = &via, chain
@@ -472,3 +472,14 @@ type bufConn struct {
 }
 
 func (b *bufConn) Read(p []byte) (int, error) { return b.r.Read(p) }
+
+// Clash API 的 chains 用内核内置 tag(DIRECT/REJECT)，511 的 site-latency 展示为本地化名。
+func siteChainName(tag string) string {
+	switch tag {
+	case "DIRECT":
+		return "直连"
+	case "REJECT":
+		return "拒绝"
+	}
+	return tag
+}

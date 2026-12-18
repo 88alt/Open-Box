@@ -322,3 +322,15 @@ func TestDescribe(t *testing.T) {
 		t.Fatalf("太长:%d", n)
 	}
 }
+
+func TestSiteChainNameLocalizesBuiltinTags(t *testing.T) {
+	if got := siteChainName("DIRECT"); got != "直连" {
+		t.Fatalf("DIRECT -> %q", got)
+	}
+	if got := siteChainName("REJECT"); got != "拒绝" {
+		t.Fatalf("REJECT -> %q", got)
+	}
+	if got := siteChainName("所有-手动"); got != "所有-手动" {
+		t.Fatalf("普通组名不应变化: %q", got)
+	}
+}
