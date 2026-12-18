@@ -92,6 +92,20 @@ func (s *InitdDNSState) RecordDeploymentMeta(meta map[string]any) error {
 	})
 }
 
+// ReplaceDeploymentMeta 整份替换部署元数据(sing-box 的 config.meta.json 是 sing-box 专用 schema,
+// 与 mihomo 的键集不同:上游切到 sing-box 后文件里只剩 sing-box 那组键,不带 mihomo 的
+// kernel/monitoring/nodeDirectResolution)。
+func (s *InitdDNSState) ReplaceDeploymentMeta(meta map[string]any) error {
+	text, err := json.MarshalIndent(meta, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := store.WriteFileAtomic(s.metaPath(), append(text, '\n'), 0o600); err != nil {
+		return fmt.Errorf("写 %s 失败: %w", initdMetaFile, err)
+	}
+	return nil
+}
+
 // RecordRoutingHash 把「这份配置是按哪份分流设置生成的」记进元数据的 routingHash(上游 system/deploy.mjs
 // 第 329 行的 `routingHash: routingFingerprint(profile.routing)`)。
 //

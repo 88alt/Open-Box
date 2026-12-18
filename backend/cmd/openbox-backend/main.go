@@ -1687,8 +1687,14 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return true, []string{"切换时先撤销 dnsmasq 接管,新内核起来后按 dns.mode 重新对齐"}, nil
 		},
 	})
+	var switchMetaHook func(context.Context, string, *singbox.Built, *mihomo.BuildResult)
 	switcher := kernelswitch.SwitchDeps{
 		Engine: kernelSwitch, Gen: kg, Sbx: gen, SbxBin: cfg.SingBox, Profile: profileSvc.Get,
+		OnSwitched: func(ctx context.Context, kernel string, sb *singbox.Built, mh *mihomo.BuildResult) {
+			if switchMetaHook != nil {
+				switchMetaHook(ctx, kernel, sb, mh)
+			}
+		},
 		Services: svcCtl, ServiceName: cfg.CoreService, DNS: dnsSync,
 		KernelFile: cfg.RouterKernelFile(), SingBoxConfig: filepath.Join(cfg.ConfigDir, "config.json"),
 		EntryBypass: cfg.EntryBypassFile(),
@@ -1802,7 +1808,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	// 同一份生成器:正常部署用它 Build,auto_redirect 起不来降级成纯 tun 时用 BuildPatch 重新生成
 	sbBuilder := singbox.ListedBuilder{Gen: gen, Lists: singbox.ListFiles{Rules: lists, SingBox: cfg.SingBox, Dir: rulesDir}}
 	// 部署用的构建要顺带算好 config.meta.json 的 firstLayer(规则路由原样回传它)。
-	sbBuild := firstLayerBuilder{inner: sbBuilder, gen: kg}
+	sbBuild := firstLayerBuilder{inner: sbBuilder, gen: kg, onBuilt: setLastSingboxBuilt}
 	deployer := &singbox.Deployer{
 		Build: sbBuild,
 		// 部署后处理:按目标分流给 dns-proxy 的上游写 detour(上游 511 的 applyProxyUpstreamRoutes)。
@@ -1961,8 +1967,11 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 没验证过的配置把内核拉起来。
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
-	// 511 config.meta.json 的顶层字段：每次部署成功后按当前档案/服务状态写回（保留 firstLayer 等已有键）。
-	writeDeployMeta := func(ctx context.Context, routingHash string) {
+	// 511 config.meta.json 的顶层字段：部署 / 内核切换成功后按当前档案/服务状态整体重写
+	// (上游写的是新文件:切到 sing-box 后只剩 sing-box 那组键,mihomo 只剩 mihomo 那组键)。
+	// sbBuilt / mhRes 是这次构建的产物(切换路径直接传;部署路径 sb 取最近一次 Build 的缓存,
+	// mihomo 的 nodeDirectResolution 从现有元数据里取)。
+	writeDeployMeta := func(ctx context.Context, routingHash string, sbBuilt *singbox.Built, mhRes *mihomo.BuildResult) {
 		prof, err := profileSvc.Get(ctx)
 		if err != nil {
 			log.Warn("写部署元数据顶层字段:读档案失败", "error", err)
@@ -1984,29 +1993,112 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		if perr != nil || plan == nil {
 			plan = failover.Plan{}
 		}
+		generatedAt := time.Now().UTC().Format(time.RFC3339Nano)
+		filterMeta := map[string]any{"enabled": filter.Enabled, "key": dnsfilter.SettingsKey511(filter)}
+		qlogMeta := map[string]any{"active": logPath != "" && reason == "", "reason": reason}
+		snapshot := buildRestartSnapshot(prof, dnsfilter.SettingsKey511(filter), routingHash)
+		cur := readMetaMap(cfg.ConfigDir)
+		// 511 的 sing-box 元数据是 sing-box 专用 schema(与 mihomo 键集不同,且整体替换文件):
+		// 不含 kernel/monitoring/nodeDirectResolution;补上 dnsMode/dnsRuleOwners/dnsRewrite/
+		// dnsPolicyClasses/dnsPolicyMembers 等键,firstLayer 沿用部署流程写入的那份。
+		if kernel == "sing-box" {
+			dnsMode := "hijack"
+			if d, ok := prof["dns"].(map[string]any); ok {
+				if m, _ := d["mode"].(string); m != "" {
+					dnsMode = m
+				}
+			}
+			sbMeta := map[string]any{
+				"autoRedirect":    autoRedirect,
+				"dnsFilter":       filterMeta,
+				"dnsMode":         dnsMode,
+				"dnsmasqQueryLog": qlogMeta,
+				"failover":        plan,
+				"generatedAt":     generatedAt,
+				"restartSnapshot": snapshot,
+				"routingHash":     routingHash,
+			}
+			built := sbBuilt
+			if built == nil {
+				built = getLastSingboxBuilt()
+			}
+			var builtFL map[string]any
+			if built != nil {
+				builtFL = built.FirstLayer
+			}
+			if fl := mergedFirstLayer(cur, builtFL); fl != nil {
+				sbMeta["firstLayer"] = fl
+			}
+			if built != nil {
+				owners := built.DNSRuleOwners
+				if owners == nil {
+					owners = []any{}
+				}
+				sbMeta["dnsRuleOwners"] = owners
+				sbMeta["dnsRewrite"] = dnsRewriteSources(prof)
+				if fl, ok := built.FirstLayer["policyClasses"]; ok {
+					sbMeta["dnsPolicyClasses"] = fl
+				}
+				members := built.PolicyMembers
+				if members == nil {
+					members = []string{}
+				}
+				sbMeta["dnsPolicyMembers"] = members
+			}
+			if err := initdDNS.ReplaceDeploymentMeta(sbMeta); err != nil {
+				log.Warn("写 sing-box 部署元数据失败", "error", err)
+			}
+			return
+		}
+		// mihomo:11 键(与上游 .5 实测一致);不再带顶层 dnsMode。
 		meta := map[string]any{
-			"generatedAt":     time.Now().UTC().Format(time.RFC3339Nano),
+			"generatedAt":     generatedAt,
 			"kernel":          kernel,
 			"autoRedirect":    autoRedirect,
-			"dnsFilter":       map[string]any{"enabled": filter.Enabled, "key": dnsfilter.SettingsKey511(filter)},
-			"dnsmasqQueryLog": map[string]any{"active": logPath != "" && reason == "", "reason": reason},
+			"dnsFilter":       filterMeta,
+			"dnsmasqQueryLog": qlogMeta,
 			"failover":        plan,
-			"restartSnapshot": buildRestartSnapshot(prof, dnsfilter.SettingsKey511(filter), routingHash),
+			"restartSnapshot": snapshot,
+			"routingHash":     routingHash,
 		}
-		if kernel == "mihomo" {
-			meta["dnsMode"] = nil // 511 的 mihomo 元数据没有顶层 dnsMode（sing-box 保留，供服务脚本识别）
-			// 511 的 monitoring 段：内核配置的裁剪快照(dns.servers / 节点组+节点 outbounds / route)。
-			// 上游由 engine.compileMihomoGroups 产出；这里用同一份档案生成 sing-box 形态配置再投影，
-			// 生成失败只记日志，不影响部署本身(dns.servers/outbounds 只用于监控)。
-			if built, berr := gen.Build(ctx); berr != nil {
-				log.Warn("生成 monitoring 快照失败", "error", berr)
-			} else if built != nil {
-				meta["monitoring"] = singbox.MonitoringSnapshot(built.Config, built.Groups, built.Nodes)
+		var mhFL map[string]any
+		if mhRes != nil {
+			mhFL = mhRes.FirstLayer
+			if mhRes.NodeDirectResolution != nil {
+				meta["nodeDirectResolution"] = mhRes.NodeDirectResolution
 			}
 		}
-		if err := initdDNS.RecordDeploymentMeta(meta); err != nil {
+		if _, has := meta["nodeDirectResolution"]; !has {
+			if v, ok := cur["nodeDirectResolution"]; ok {
+				meta["nodeDirectResolution"] = v
+			}
+		}
+		if fl := mergedFirstLayer(cur, mhFL); fl != nil {
+			meta["firstLayer"] = fl
+		}
+		// 511 的 monitoring 段：内核配置的裁剪快照(dns.servers / 节点组+节点 outbounds / route)。
+		// 上游由 engine.compileMihomoGroups 产出；这里用同一份档案生成 sing-box 形态配置再投影，
+		// 生成失败只记日志，不影响部署本身(dns.servers/outbounds 只用于监控)。
+		if built, berr := gen.Build(ctx); berr != nil {
+			log.Warn("生成 monitoring 快照失败", "error", berr)
+		} else if built != nil {
+			meta["monitoring"] = singbox.MonitoringSnapshot(built.Config, built.Groups, built.Nodes)
+		}
+		if err := initdDNS.ReplaceDeploymentMeta(meta); err != nil {
 			log.Warn("写部署元数据顶层字段失败", "error", err)
 		}
+	}
+	// 内核切换成功后同样重写 config.meta.json(上游切换内核会写一份新元数据,generatedAt 也刷新)。
+	switchMetaHook = func(ctx context.Context, kernel string, sbBuilt *singbox.Built, mhRes *mihomo.BuildResult) {
+		var hash string
+		if routingHashNow != nil {
+			if h, herr := routingHashNow(ctx); herr == nil {
+				hash = h
+			} else {
+				log.Warn("切换后取不到分流设置的指纹", "error", herr)
+			}
+		}
+		writeDeployMeta(ctx, hash, sbBuilt, mhRes)
 	}
 	// 每次部署(面板的「部署」按钮、DNS 过滤的应用)都经这里记下最近一次的结果,GET /deploy/state 读它
 	deploySvc := &deploystate.Service{Store: st, Deploy: func(ctx context.Context) singbox.DeployResult {
@@ -2029,7 +2121,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			}
 		}
 		if res.OK {
-			writeDeployMeta(ctx, hash)
+			writeDeployMeta(ctx, hash, nil, nil)
 		}
 		return res
 	},
@@ -3209,8 +3301,9 @@ func initdPath(kind system.InitKind, service string) string {
 // 部署走的是 singbox.ListedBuilder(带规则集链接问题的版本),不经过 kernelgen.SingboxBuild,
 // 所以在这里补;空壳 / 老调用方不接这一步也不影响部署。
 type firstLayerBuilder struct {
-	inner singbox.ListedBuilder
-	gen   *kernelgen.Generator
+	inner   singbox.ListedBuilder
+	gen     *kernelgen.Generator
+	onBuilt func(*singbox.Built)
 }
 
 func (b firstLayerBuilder) Build(ctx context.Context) (*singbox.Built, error) {
@@ -3222,6 +3315,9 @@ func (b firstLayerBuilder) Build(ctx context.Context) (*singbox.Built, error) {
 		if err := b.gen.FillSingboxFirstLayer(ctx, built); err != nil {
 			return nil, err
 		}
+	}
+	if b.onBuilt != nil {
+		b.onBuilt(built)
 	}
 	return built, nil
 }
@@ -3235,6 +3331,9 @@ func (b firstLayerBuilder) BuildPatch(ctx context.Context, patch map[string]any)
 		if err := b.gen.FillSingboxFirstLayer(ctx, built); err != nil {
 			return nil, err
 		}
+	}
+	if b.onBuilt != nil {
+		b.onBuilt(built)
 	}
 	return built, nil
 }
@@ -3314,4 +3413,64 @@ func (w *failoverManagerWithProbes) ProbeBacklog() *float64 {
 		return s
 	}
 	return m
+}
+
+// lastSingboxBuilt 记住最近一次 sing-box 部署构建的产物(Built),给写 sing-box config.meta.json
+// 补 dnsRuleOwners / dnsPolicyClasses / dnsPolicyMembers 用(部署流程内部 Build,结果不外露)。
+var (
+	lastSingboxBuiltMu sync.Mutex
+	lastSingboxBuilt   *singbox.Built
+)
+
+func setLastSingboxBuilt(b *singbox.Built) {
+	lastSingboxBuiltMu.Lock()
+	lastSingboxBuilt = b
+	lastSingboxBuiltMu.Unlock()
+}
+
+func getLastSingboxBuilt() *singbox.Built {
+	lastSingboxBuiltMu.Lock()
+	defer lastSingboxBuiltMu.Unlock()
+	return lastSingboxBuilt
+}
+
+// readMetaMap 读当前 config.meta.json。
+func readMetaMap(dir string) map[string]any {
+	if dir == "" {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, "config.meta.json"))
+	if err != nil {
+		return nil
+	}
+	var m map[string]any
+	if json.Unmarshal(b, &m) != nil {
+		return nil
+	}
+	return m
+}
+
+// mergedFirstLayer 组装写进新元数据的 firstLayer:
+// 现有元数据里由 DNS 接管写的 dnsForward* / dnsMode 保留,其余用这次构建的 firstLayer
+// (部署时现有那份已是合并好的,结果不变;切换内核时旧 firstLayer 是另一个内核的键集,
+// 只取 DNS 转发那几个键再盖上新内核的键,与上游一致)。
+func mergedFirstLayer(cur map[string]any, built map[string]any) map[string]any {
+	out := map[string]any{}
+	if curFL, ok := cur["firstLayer"].(map[string]any); ok {
+		for k, v := range curFL {
+			if strings.HasPrefix(k, "dnsForward") || k == "dnsMode" {
+				out[k] = v
+			}
+		}
+	}
+	for k, v := range built {
+		out[k] = v
+	}
+	if len(out) == 0 {
+		if curFL, ok := cur["firstLayer"].(map[string]any); ok {
+			return curFL
+		}
+		return nil
+	}
+	return out
 }

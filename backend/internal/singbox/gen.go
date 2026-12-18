@@ -162,6 +162,8 @@ type Built struct {
 	Profile    map[string]any `json:"-"`
 	Groups     []any          `json:"-"`
 	Selections map[string]any `json:"-"`
+	// PolicyMembers 是兜底 selector 此刻的成员(上游 sing-box config.meta.json 的 dnsPolicyMembers)。
+	PolicyMembers []string `json:"-"`
 	// FirstLayer 是这次部署要写进 config.meta.json 的 firstLayer(除 DNS 转发那 7 个键之外的部分),
 	// 由 kernelgen 生成后算好;部署流程在 DNS 接管之后合并写盘。nil = 不算。
 	FirstLayer map[string]any `json:"-"`

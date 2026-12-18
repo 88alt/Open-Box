@@ -25,11 +25,15 @@ func TestBypassPlanKey(t *testing.T) {
 	}
 }
 
-// 解出来的旁路结论(没有 pending)要补成空数组,并带上 via;不给 firstLayer 里出现 null。
+// 解出来的旁路结论(没有 pending)要补成空数组,且不带 via(511 sing-box 的 nativeBypass 键集);
+// 不给 firstLayer 里出现 null。
 func TestEntryBypassMap(t *testing.T) {
-	m := entryBypassMap(entrybypass.EntryBypass{Enabled: true, Sets: []string{"geoip-cn"}}, "nft")
-	if m["enabled"] != true || m["via"] != "nft" {
+	m := entryBypassMap(entrybypass.EntryBypass{Enabled: true, Sets: []string{"geoip-cn"}})
+	if m["enabled"] != true {
 		t.Fatalf("%v", m)
+	}
+	if _, has := m["via"]; has {
+		t.Fatalf("511 sing-box nativeBypass 不应有 via: %v", m)
 	}
 	if sets, _ := m["sets"].([]any); len(sets) != 1 {
 		t.Fatalf("%v", m["sets"])

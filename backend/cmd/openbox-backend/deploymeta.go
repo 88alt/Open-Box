@@ -142,3 +142,15 @@ func dnsRewriteSnapshotHash(profile map[string]any) string {
 	}
 	return metaHash16(out)
 }
+
+// dnsRewriteSources 返回启用重写规则的 source 列表(保持档案顺序,不排序不去重)。
+// 511 sing-box config.meta.json 的 dnsRewrite 就是这份列表。
+func dnsRewriteSources(profile map[string]any) []string {
+	out := []string{}
+	for _, r := range dnsrewrite.RulesFromProfile(profile) {
+		if r.Source != "" {
+			out = append(out, r.Source)
+		}
+	}
+	return out
+}

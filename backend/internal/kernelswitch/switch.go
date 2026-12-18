@@ -38,7 +38,10 @@ type SwitchDeps struct {
 	GeoDir        string
 	// SaveSelections 在切到 Mihomo 成功之后存下这次装配出的选中项(下次内核没在跑时照它装配);可为 nil。
 	SaveSelections func(map[string]any) error
-	Now            func() time.Time
+	// OnSwitched 在切换成功(DNS 对齐也做完)之后调用,给后端重写 config.meta.json 用
+	// (上游切换内核会写一份目标内核 schema 的新元数据,generatedAt 也刷新)。
+	OnSwitched func(ctx context.Context, kernel string, sbBuilt *singbox.Built, mhRes *mihomo.BuildResult)
+	Now        func() time.Time
 }
 
 // Service 是内核服务控制(*system.Services 满足)。
@@ -239,9 +242,18 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 		if d.SaveSelections != nil {
 			save = func() error { return d.SaveSelections(res.SelectionsAny()) }
 		}
+		after := func() error {
+			if d.OnSwitched != nil {
+				d.OnSwitched(ctx, system.KernelMihomo, nil, res)
+			}
+			if save != nil {
+				return save()
+			}
+			return nil
+		}
 		return func() error {
 			return mihomo.WriteArtifacts(fs, d.MihomoPaths, res, meta)
-		}, paths, save, nil
+		}, paths, after, nil
 	}
 	// 切到 sing-box:生成 → 写本地规则集 → 写 config.json。
 	built, err := d.Gen.SingboxBuild(ctx, d.Sbx)
@@ -274,6 +286,12 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 	if d.EntryBypass != "" {
 		outPaths = append(outPaths, d.EntryBypass)
 	}
+	after := func() error {
+		if d.OnSwitched != nil {
+			d.OnSwitched(ctx, system.KernelSingBox, built, nil)
+		}
+		return nil
+	}
 	return func() error {
 		if err := d.fs().WriteFile(d.SingBoxConfig, data, 0o600); err != nil {
 			return err
@@ -283,7 +301,7 @@ func (d SwitchDeps) stage(ctx context.Context, kernel string) (apply func() erro
 			return d.fs().WriteFile(d.EntryBypass, []byte(built.Entry), 0o644)
 		}
 		return nil
-	}, outPaths, nil, nil
+	}, outPaths, after, nil
 }
 
 func (d SwitchDeps) fs() mihomo.FS {

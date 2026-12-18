@@ -2,11 +2,8 @@ package kernelgen
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"sort"
-	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/entrybypass"
 	"github.com/timeflysoon/Open-Box/backend/internal/mihomo"
@@ -49,10 +46,6 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 		autoRedirect = false
 	}
 	fakeIP := mihomo.FakeIPForProxy(profile)
-	via := "nft"
-	if !autoRedirect {
-		via = "route"
-	}
 
 	// 站点集 / 兜底 selector 的成员:上游取兜底出站此刻的成员表(已生成配置里的 outbounds)。
 	routing := profile["routing"]
@@ -61,6 +54,7 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 		return err
 	}
 	members := fallbackMembers(built.Config, rm.Fallback.Name)
+	built.PolicyMembers = members
 	sel := mihomo.RouteSelections(nil, nil, builtin, built.Selections)
 
 	plan, err := g.d.Compiler.RoutePlan(ctx, mihomo.RoutePlanInput{
@@ -73,11 +67,11 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 	// nativeBypass:解析后的那份(checked / cidrs / trimmed)优先;没有就按计划(pending 清空)。
 	var nativeBypass map[string]any
 	if built.Bypass != nil {
-		nativeBypass = entryBypassMap(*built.Bypass, via)
+		nativeBypass = entryBypassMap(*built.Bypass)
 	} else {
 		nativeBypass = map[string]any{
 			"enabled": plan.Plan.Enabled, "sets": strList(plan.Plan.Sets), "pending": []any{},
-			"fakeIp": plan.Plan.FakeIP, "reason": plan.Plan.Reason, "via": via,
+			"fakeIp": plan.Plan.FakeIP, "reason": plan.Plan.Reason,
 		}
 	}
 
@@ -90,37 +84,6 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 	planned := map[string]any{"sets": strList(plan.Plan.Sets), "pending": pendingPolicies}
 	planKey := bypassPlanKey(plan.Plan)
 
-	// 直连 IP 段:计划 + 旁路没开时那份解析出的网段,合并后的指纹与条数。
-	extra := []string{}
-	if built.Bypass != nil && !built.Bypass.Enabled {
-		keys := make([]string, 0, len(built.Bypass.CIDRs))
-		for k := range built.Bypass.CIDRs {
-			keys = append(keys, k)
-		}
-		sort.Strings(keys)
-		for _, k := range keys {
-			extra = append(extra, built.Bypass.CIDRs[k]...)
-		}
-	}
-	all := append([]string{}, plan.DirectIP.CIDRs...)
-	all = append(all, extra...)
-	te := mihomo.RangesToCIDRs(mihomo.MergeRanges(mihomo.ParseRanges(all...)))
-	if te == nil {
-		te = []string{}
-	}
-	bypassKey := ""
-	if len(te) > 0 {
-		sorted := append([]string(nil), te...)
-		sort.Strings(sorted)
-		sum := sha256.Sum256([]byte(strings.Join(sorted, ",")))
-		bypassKey = hex.EncodeToString(sum[:])
-	}
-	// 空计划的指纹:511 给 "null"(462 给 "[]"),按 511。
-	directPlanKey := plan.DirectIP.Key
-	if len(plan.DirectIP.CIDRs) == 0 {
-		directPlanKey = "null"
-	}
-
 	// 入口默认走法:core 的 entryPlan(与部署 / 切换同一份口径)。
 	entryPlan, err := g.d.Compiler.EntryPlanOf(ctx, routing, mihomo.PlanOptions{
 		Members: members, Builtin: builtin, Selections: sel,
@@ -132,7 +95,7 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 	}
 	entryMode := map[string]any{
 		"mode": entryPlan.Mode, "reason": entryPlan.Reason, "needSets": strList(entryPlan.NeedSets),
-		"needCidrs": len(entryPlan.NeedCidrs), "directAnswer": entryPlan.DirectAnswer,
+		"needCidrs": len(entryPlan.NeedCidrs),
 	}
 
 	classes, err := g.d.Compiler.Classes(ctx, routing, members, builtin, sel)
@@ -148,11 +111,6 @@ func (g *Generator) fillSingboxFirstLayer(ctx context.Context, built *singbox.Bu
 		"nativeBypass":        nativeBypass,
 		"nativeBypassPlanned": planned,
 		"nativeBypassPlanKey": planKey,
-		"directIpBypassKey":   bypassKey,
-		"directIpBypassCount": len(te),
-		"directIpPlanKey":     directPlanKey,
-		"directIpPlanCount":   len(plan.DirectIP.CIDRs),
-		"directIpExtraCount":  len(extra),
 		"entryMode":           entryMode,
 		"policyClasses":       policyClasses,
 		"fakeIp":              fakeIP,
@@ -188,15 +146,16 @@ func fallbackMembers(cfg map[string]any, fallback string) []string {
 }
 
 // entryBypassMap 把解析后的旁路结论写成 firstLayer.nativeBypass 的形状
-// (enabled / sets / trimmed / pending / fakeIp / checked / cidrs / reason,加 via)。
-func entryBypassMap(b entrybypass.EntryBypass, via string) map[string]any {
+// (enabled / sets / trimmed / pending / fakeIp / checked / cidrs / reason,无 via;
+// 511 sing-box 实测 nativeBypass 不含 via 键)。
+func entryBypassMap(b entrybypass.EntryBypass) map[string]any {
 	raw, err := json.Marshal(b)
 	if err != nil {
-		return map[string]any{"enabled": false, "sets": []any{}, "pending": []any{}, "reason": "", "via": via}
+		return map[string]any{"enabled": false, "sets": []any{}, "pending": []any{}, "reason": ""}
 	}
 	m := map[string]any{}
 	if err := json.Unmarshal(raw, &m); err != nil {
-		return map[string]any{"enabled": false, "sets": []any{}, "pending": []any{}, "reason": "", "via": via}
+		return map[string]any{"enabled": false, "sets": []any{}, "pending": []any{}, "reason": ""}
 	}
 	if m["sets"] == nil {
 		m["sets"] = []any{}
@@ -204,7 +163,6 @@ func entryBypassMap(b entrybypass.EntryBypass, via string) map[string]any {
 	if m["pending"] == nil {
 		m["pending"] = []any{}
 	}
-	m["via"] = via
 	return m
 }
 
