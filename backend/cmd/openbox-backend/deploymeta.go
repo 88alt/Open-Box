@@ -5,6 +5,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"sort"
+	"strings"
+
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsrewrite"
 )
 
 func metaHash16(v any) string {
@@ -63,7 +67,7 @@ func buildRestartSnapshot(profile map[string]any, filterKey, routingHash string)
 		"clientRoutes":       metaHash16(metaSlice(profile["clientRoutes"])),
 		"servers":            metaHash16(metaSlice(profile["servers"])),
 		"tun":                metaHash16(profile["tun"]),
-		"bypassPorts":        metaHash16(map[string]any{"bypassPorts": profile["bypassPorts"], "bypassPortsMode": profile["bypassPortsMode"], "bypassPortsWhitelist": profile["bypassPortsWhitelist"]}),
+		"bypassPorts":        bypassPortsSnapshotHash(profile),
 		"directBypass":       fmt.Sprintf("%v", directBypass),
 		"directForNodes":     fmt.Sprintf("%v", directForNodes),
 		"rejectQuic":         fmt.Sprintf("%v", rejectQuic),
@@ -72,15 +76,12 @@ func buildRestartSnapshot(profile map[string]any, filterKey, routingHash string)
 		"dnsFakeIp":          fmt.Sprintf("%v|%s", fakeIP, fakeRange),
 		"dnsDomainUpstreams": "off",
 		"dnsFilter":          fmt.Sprintf("%v|%s", filterEnabled, filterKey),
-		"dnsRewrite":         metaHash16(dns["rewrite"]),
+		"dnsRewrite":         dnsRewriteSnapshotHash(profile),
 		"dnsUpstreams":       metaHash16(dnsUpstreamPart(dns)),
 		"ipv6":               fmt.Sprintf("%v|%s", ipv6, ipv6Mode),
-		"mihomoSniffPorts":   fmt.Sprint(profile["mihomoTlsSniffPorts"]),
+		"mihomoSniffPorts":   strings.TrimSpace(asStringMeta(profile["mihomoTlsSniffPorts"])),
 		"routingPolicies":    routingHash,
 		"routingRuleLists":   metaHash16(map[string]any{}),
-	}
-	if snapshot["mihomoSniffPorts"] == "<nil>" {
-		snapshot["mihomoSniffPorts"] = ""
 	}
 	return snapshot
 }
@@ -95,4 +96,49 @@ func dnsUpstreamPart(dns map[string]any) map[string]any {
 		out[k] = v
 	}
 	return out
+}
+
+// asStringMeta 对应上游 kernel.asString:非字符串一律当空串(nil/数字/数组不 fmt 成文本)。
+func asStringMeta(v any) string {
+	s, _ := v.(string)
+	return s
+}
+
+// bypassPortsSnapshotHash 对齐 511 kernel.ActiveBypassPorts + hashRestartCanonical。
+// 白名单模式取 bypassPortsWhitelist + portsMode="whitelist";其它一律取 bypassPorts + "blacklist"。
+func bypassPortsSnapshotHash(profile map[string]any) string {
+	ports := asStringMeta(profile["bypassPorts"])
+	mode := "blacklist"
+	if asStringMeta(profile["bypassPortsMode"]) == "whitelist" {
+		ports = asStringMeta(profile["bypassPortsWhitelist"])
+		mode = "whitelist"
+	}
+	return metaHash16(struct {
+		Ports     string `json:"ports"`
+		PortsMode string `json:"portsMode"`
+	}{Ports: ports, PortsMode: mode})
+}
+
+// dnsRewriteSnapshotHash 对齐 511 kernel.dnsRewriteSnapshotHash:
+// 重写总开关关闭返回 "off";否则把启用规则的规范化 source 去重排序后做规范化 JSON 哈希。
+func dnsRewriteSnapshotHash(profile map[string]any) string {
+	dns, _ := profile["dns"].(map[string]any)
+	rw, _ := dns["rewrite"].(map[string]any)
+	if on, ok := rw["enabled"].(bool); ok && !on {
+		return "off"
+	}
+	srcs := []string{}
+	for _, r := range dnsrewrite.RulesFromProfile(profile) {
+		if r.Source != "" {
+			srcs = append(srcs, r.Source)
+		}
+	}
+	sort.Strings(srcs)
+	out := make([]string, 0, len(srcs))
+	for _, s := range srcs {
+		if len(out) == 0 || out[len(out)-1] != s {
+			out = append(out, s)
+		}
+	}
+	return metaHash16(out)
 }
