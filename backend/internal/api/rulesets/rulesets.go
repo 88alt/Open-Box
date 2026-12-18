@@ -175,16 +175,20 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 	hits := rulelist.Filter(res.Entries, r.URL.Query().Get("q"))
 	offset := offsetParam(r, "offset")
 	limit := limitParam(r, "limit", defaultLimit, maxLimit)
-	end := offset + limit
-	if offset > len(hits) {
-		offset = len(hits)
+	start := offset
+	if start > len(hits) {
+		start = len(hits)
 	}
+	end := offset + limit
 	if end > len(hits) {
 		end = len(hits)
 	}
+	if end < start {
+		end = start
+	}
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"url": u, "total": len(res.Entries), "matched": len(hits),
-		"offset": offset, "limit": limit, "entries": hits[offset:end],
+		"offset": offset, "limit": limit, "entries": hits[start:end],
 	})
 }
 
@@ -241,16 +245,20 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 	hits := rulelist.Filter(res.Entries, r.URL.Query().Get("q"))
 	offset := offsetParam(r, "offset")
 	limit := limitParam(r, "limit", defaultLimit, maxLimit)
-	end := offset + limit
-	if offset > len(hits) {
-		offset = len(hits)
+	start := offset
+	if start > len(hits) {
+		start = len(hits)
 	}
+	end := offset + limit
 	if end > len(hits) {
 		end = len(hits)
 	}
+	if end < start {
+		end = start
+	}
 	body := map[string]any{
 		"tag": tag, "total": len(res.Entries), "matched": len(hits),
-		"offset": offset, "limit": limit, "entries": hits[offset:end],
+		"offset": offset, "limit": limit, "entries": hits[start:end],
 	}
 	if res.Truncated {
 		body["truncated"] = true // 分类条目超过上限,只列了前面的

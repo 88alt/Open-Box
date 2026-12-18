@@ -77,7 +77,7 @@ func TestPreviewPagingAndFilter(t *testing.T) {
 		t.Fatalf("limit=1(前端用来取总数): %v", m)
 	}
 	_, m = get(h, "GET", q("&offset=9999&limit=99999"))
-	if len(m["entries"].([]any)) != 0 || m["limit"] != float64(maxLimit) {
+	if len(m["entries"].([]any)) != 0 || m["limit"] != float64(maxLimit) || m["offset"] != float64(9999) {
 		t.Fatalf("越界: %v", m)
 	}
 }
