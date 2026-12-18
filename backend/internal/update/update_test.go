@@ -240,3 +240,15 @@ func TestServiceStatusRunCancel(t *testing.T) {
 	}
 	_ = time.Second
 }
+
+func TestStatusShortensMihomoVersionLike511(t *testing.T) {
+	s := &Service{Checker: &Checker{}, MihomoVersion: func(context.Context) string {
+		return "Mihomo Meta v1.19.34-openbox.32 linux amd64 with go1.26.11 unknown time"
+	}}
+	if got := s.Status(context.Background()).MihomoVersion; got != "v1.19.34-openbox.32" {
+		t.Fatalf("mihomoVersion=%q, want v1.19.34-openbox.32", got)
+	}
+	if got := shortMihomoVersion("v1.19.0"); got != "v1.19.0" {
+		t.Fatalf("已是短版本时不应变化: %q", got)
+	}
+}

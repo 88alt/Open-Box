@@ -107,7 +107,7 @@ func (s *Service) Status(ctx context.Context) Status {
 		st.SingboxVersion = s.KernelVersion(ctx)
 	}
 	if s.MihomoVersion != nil {
-		st.MihomoVersion = s.MihomoVersion(ctx)
+		st.MihomoVersion = shortMihomoVersion(s.MihomoVersion(ctx))
 	}
 	st.GeoVersion, st.GeoDate, st.GeoCounts = s.geo()
 	s.mu.Lock()
@@ -162,4 +162,15 @@ func (s *Service) Check(ctx context.Context) (*CheckResult, error) {
 // Notes 取更新说明(永远有结果,取不到时 Note 为 nil)。
 func (s *Service) Notes(ctx context.Context, latest string) Notes {
 	return s.Checker.Notes(ctx, latest)
+}
+
+// shortMihomoVersion 把 `mihomo -v` 首行收成 511 /api/openbox/update/status 的短版本，例如
+// "Mihomo Meta v1.19.34-openbox.32 linux amd64 ..." -> "v1.19.34-openbox.32"；认不出格式原样返回。
+func shortMihomoVersion(line string) string {
+	for _, f := range strings.Fields(line) {
+		if len(f) > 1 && f[0] == 'v' && f[1] >= '0' && f[1] <= '9' {
+			return f
+		}
+	}
+	return line
 }
