@@ -549,6 +549,17 @@ func TestDefaultGroups(t *testing.T) {
 		!strings.Contains(strings.Join(names, ","), want[1]) {
 		t.Fatalf("默认节点组 = %v, %v", g, err)
 	}
+	// 511 默认组对象：all-auto/all-manual 不带 enabled/iconScale/keywordMode/testUrl/expectedStatus
+	for _, e := range g {
+		m, _ := e.(map[string]any)
+		if m["id"] == "all-auto" || m["id"] == "all-manual" {
+			for _, k := range []string{"enabled", "iconScale", "keywordMode", "testUrl", "expectedStatus"} {
+				if _, has := m[k]; has {
+					t.Fatalf("默认组 %v 不应带规整字段 %s: %v", m["id"], k, m)
+				}
+			}
+		}
+	}
 }
 
 func TestPatchConcurrent(t *testing.T) {

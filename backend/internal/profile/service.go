@@ -455,7 +455,41 @@ func (s *Service) DefaultGroups(ctx context.Context) ([]any, error) {
 	if s.core == nil {
 		return nil, ErrCoreUnavailable
 	}
-	return s.core.NormalizeGroups(ctx, DefaultGroupsInput())
+	groups, err := s.core.NormalizeGroups(ctx, DefaultGroupsInput())
+	if err != nil {
+		return nil, err
+	}
+	return trimDefaultGroups(groups), nil
+}
+
+// /defaults/groups 的 462/511 现场返回的是 defaultGroups() 原始对象：内置直连/拒绝带
+// enabled，但「所有-自动」「所有-手动」不带 enabled/iconScale/keywordMode/testUrl/expectedStatus。
+// core normalizeGroups 会补全这些通用字段，这里按 511 默认组对象裁掉多出的规整字段。
+func trimDefaultGroups(groups []any) []any {
+	out := make([]any, 0, len(groups))
+	for _, e := range groups {
+		m, ok := e.(map[string]any)
+		if !ok {
+			out = append(out, e)
+			continue
+		}
+		cp := make(map[string]any, len(m))
+		for k, v := range m {
+			cp[k] = v
+		}
+		switch cp["id"] {
+		case "all-auto":
+			for _, k := range []string{"enabled", "iconScale", "keywordMode", "testUrl", "expectedStatus"} {
+				delete(cp, k)
+			}
+		case "all-manual":
+			for _, k := range []string{"enabled", "iconScale", "keywordMode"} {
+				delete(cp, k)
+			}
+		}
+		out = append(out, cp)
+	}
+	return out
 }
 
 // CoreAdapter 把 *core.Client 适配成 Core。
