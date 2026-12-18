@@ -153,7 +153,7 @@ func TestKernelVersion(t *testing.T) {
 	mux := http.NewServeMux()
 	Register(mux, Deps{Services: &fake{}, Kind: system.InitNone, SingBox: bin})
 	rec := do(mux, http.MethodGet, "/api/openbox/kernel/version")
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"version":"1.14.4"`) || !strings.Contains(rec.Body.String(), `"ok":true`) {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"version":"sing-box version 1.14.4"`) || !strings.Contains(rec.Body.String(), `"ok":true`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	mux = http.NewServeMux()
