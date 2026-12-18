@@ -59,16 +59,19 @@ func TestQueryShape(t *testing.T) {
 }
 
 func TestErrors(t *testing.T) {
-	if rec := do(&fake{err: &penetration.InputError{Msg: "目标不对"}}, http.MethodPost, `{"target":"-x"}`); rec.Code != 400 || !strings.Contains(rec.Body.String(), "目标不对") {
+	if rec := do(&fake{err: &penetration.InputError{Msg: "target must be a valid domain or IP address"}}, http.MethodPost, `{"target":"-x"}`); rec.Code != 400 || !strings.Contains(rec.Body.String(), `"message":"target must be a valid domain or IP address"`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	if rec := do(&fake{err: errors.New("读不到当前配置")}, http.MethodPost, `{"target":"a.com"}`); rec.Code != 500 || !strings.Contains(rec.Body.String(), "读不到当前配置") {
+	if rec := do(&fake{err: errors.New("读不到当前配置")}, http.MethodPost, `{"target":"a.com"}`); rec.Code != 500 || !strings.Contains(rec.Body.String(), "读不到当前配置") || !strings.Contains(rec.Body.String(), `"message"`) {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 	if rec := do(&fake{}, http.MethodGet, ``); rec.Code != http.StatusNotFound {
 		t.Fatalf("%d", rec.Code)
 	}
-	if rec := do(&fake{}, http.MethodPost, `{bad`); rec.Code != 400 {
-		t.Fatalf("%d", rec.Code)
+	if rec := do(&fake{}, http.MethodPost, `{bad`); rec.Code != 400 || !strings.Contains(rec.Body.String(), `"message":"invalid character`) {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	if rec := do(&fake{res: &penetration.Result{Chain: []string{}}}, http.MethodPost, ``); rec.Code != 200 {
+		t.Fatalf("空请求体应进入 target 校验: %d %s", rec.Code, rec.Body)
 	}
 }

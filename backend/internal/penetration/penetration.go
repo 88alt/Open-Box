@@ -131,23 +131,17 @@ type Result struct {
 func ParseTarget(raw string) (routedecide.Target, error) {
 	t := strings.TrimSpace(raw)
 	if t == "" {
-		return routedecide.Target{}, &InputError{"请填写要查询的域名或 IP"}
+		return routedecide.Target{}, &InputError{"target is required"}
 	}
-	if len(t) > 253 || strings.HasPrefix(t, "-") || !targetPattern.MatchString(t) {
-		return routedecide.Target{}, &InputError{"目标只能是域名或 IP(字母、数字、点、冒号、短横线)"}
+	// 与 462/511 的 isValidPenetrationTarget 一致:只按字符集与不能以 "-" 开头校验,
+	// 不做严格的域名/IP 语法解析(a..b、host:80、超长串都由调用方按域名继续推算)。
+	if strings.HasPrefix(t, "-") || !targetPattern.MatchString(t) {
+		return routedecide.Target{}, &InputError{"target must be a valid domain or IP address"}
 	}
 	if a, err := netip.ParseAddr(t); err == nil {
 		return routedecide.Target{IP: a.Unmap()}, nil
 	}
-	if strings.Contains(t, ":") {
-		return routedecide.Target{}, &InputError{"不是合法的 IP 地址"}
-	}
 	t = strings.TrimSuffix(strings.ToLower(t), ".")
-	for _, label := range strings.Split(t, ".") {
-		if label == "" || len(label) > 63 {
-			return routedecide.Target{}, &InputError{"不是合法的域名"}
-		}
-	}
 	return routedecide.Target{Domain: t}, nil
 }
 

@@ -296,11 +296,17 @@ func TestParseTarget(t *testing.T) {
 			t.Errorf("%q: %+v %v", in, got, err)
 		}
 	}
-	for _, in := range []string{"", "  ", "-a.com", "a b.com", "a.com/x", "host:80", "a_b.com;rm", "..", ".", strings.Repeat("a", 254)} {
+	for _, in := range []string{"", "  ", "-a.com", "a b.com", "a.com/x", "a_b.com;rm"} {
 		_, err := ParseTarget(in)
 		var ie *InputError
 		if !errors.As(err, &ie) {
 			t.Errorf("%q 应是输入错误: %v", in, err)
+		}
+	}
+	// 511/462 只按字符集校验:这些形态都被接受并按域名继续推算。
+	for _, in := range []string{"a..b", "host:80", "1.2.3.999", strings.Repeat("a", 300)} {
+		if _, err := ParseTarget(in); err != nil {
+			t.Errorf("%q 511 应接受: %v", in, err)
 		}
 	}
 }

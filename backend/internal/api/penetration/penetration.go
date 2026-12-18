@@ -5,7 +5,9 @@ package penetration
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
@@ -30,12 +32,28 @@ func Register(mux *http.ServeMux, d Deps) {
 
 type handlers struct{ s Service }
 
+// decodeBody 按 511 的口径解请求体:空体当空对象;坏 JSON 回 {"message":"<Go 解码错误>"}。
+func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	err := json.NewDecoder(r.Body).Decode(v)
+	if err == nil || errors.Is(err, io.EOF) {
+		return true
+	}
+	var tooLarge *http.MaxBytesError
+	if errors.As(err, &tooLarge) {
+		httpx.Message(w, http.StatusRequestEntityTooLarge, "请求体过大")
+		return false
+	}
+	httpx.Message(w, http.StatusBadRequest, err.Error())
+	return false
+}
+
 func (h *handlers) query(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
 	var in struct {
 		Target string `json:"target"`
 	}
-	if !httpx.DecodeJSON(w, r, &in, maxBody) {
+	if !decodeBody(w, r, &in) {
 		return
 	}
 	res, err := h.s.Query(r.Context(), in.Target)
@@ -43,11 +61,11 @@ func (h *handlers) query(w http.ResponseWriter, r *http.Request) {
 		var ie *penetration.InputError
 		switch {
 		case errors.As(err, &ie):
-			httpx.Error(w, http.StatusBadRequest, ie.Msg)
+			httpx.Message(w, http.StatusBadRequest, ie.Msg)
 		case r.Context().Err() != nil:
-			httpx.Error(w, http.StatusServiceUnavailable, "查询已取消")
+			httpx.Message(w, http.StatusServiceUnavailable, "查询已取消")
 		default:
-			httpx.Error(w, http.StatusInternalServerError, "分流推算失败: "+err.Error())
+			httpx.Message(w, http.StatusInternalServerError, "分流推算失败: "+err.Error())
 		}
 		return
 	}
