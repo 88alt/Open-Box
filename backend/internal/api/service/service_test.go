@@ -344,7 +344,7 @@ func TestKernelVersionSelection(t *testing.T) {
 
 	// 没有选择文件:sing-box,Mihomo 在 PATH 里能找到 → mihomoAvailable
 	code, got := kernelVersionBody(t, Deps{SingBox: sb, Mihomo: mh, KernelFile: sel})
-	if code != 200 || got["kernel"] != "sing-box" || got["version"] != "1.14.4" || got["ok"] != true || got["mihomoAvailable"] != true || got["mihomoInstalled"] != true {
+	if code != 200 || got["kernel"] != "sing-box" || got["version"] != "sing-box version 1.14.4" || got["ok"] != true || got["mihomoAvailable"] != true || got["mihomoInstalled"] != true {
 		t.Fatalf("%d %v", code, got)
 	}
 	// 选了 mihomo:版本取 mihomo -v 的第一行

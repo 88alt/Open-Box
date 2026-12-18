@@ -132,6 +132,11 @@ func (d Deps) kernelVersion(w http.ResponseWriter, r *http.Request) {
 		resp.KernelVersion = singbox.ReadMihomoVersion(r.Context(), d.Mihomo)
 	} else {
 		resp.KernelVersion = singbox.ReadKernelVersion(r.Context(), d.SingBox)
+		// 511 的 /kernel/version 对 sing-box 返回首行(sing-box version X.Y.Z)，与 mihomo 返回首行对称；
+		// 解析后的短版本号只给 update/status 等内部使用，这里不要覆盖成短版本。
+		if line, _, _ := strings.Cut(resp.KernelVersion.Raw, "\n"); strings.TrimSpace(line) != "" {
+			resp.KernelVersion.Version = strings.TrimSpace(line)
+		}
 	}
 	if d.Mihomo != "" {
 		_, lookErr := exec.LookPath(d.Mihomo)
