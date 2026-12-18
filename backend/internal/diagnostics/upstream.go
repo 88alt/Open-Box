@@ -202,12 +202,18 @@ func (s *Service) kernelUpstream(ctx context.Context) map[string]any {
 			meta = m
 		}
 	}
+	flip := map[string]any{}
+	if s.KernelFlip != nil {
+		if f := s.KernelFlip(ctx); f != nil {
+			flip = f
+		}
+	}
 	return map[string]any{
 		"status":     status,
 		"processes":  ScrubString(s.runOut(ctx, "sh", "-c", KERNEL_PROCESS_SCRIPT)),
 		"nftTables":  s.runOut(ctx, "nft", "list", "tables"),
 		"configMeta": meta,
-		"flip":       map[string]any{},
+		"flip":       flip,
 		"config":     config,
 	}
 }

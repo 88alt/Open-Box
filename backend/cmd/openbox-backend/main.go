@@ -1983,6 +1983,7 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		// 没验证过的配置把内核拉起来。
 		Service: svcCtl, ServiceName: cfg.CoreService,
 	}
+	var markDNSFilterApplied func(enabled bool, key string)
 	// 511 config.meta.json 的顶层字段：部署 / 内核切换成功后按当前档案/服务状态整体重写
 	// (上游写的是新文件:切到 sing-box 后只剩 sing-box 那组键,mihomo 只剩 mihomo 那组键)。
 	// sbBuilt / mhRes 是这次构建的产物(切换路径直接传;部署路径 sb 取最近一次 Build 的缓存,
@@ -2069,6 +2070,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			if err := initdDNS.ReplaceDeploymentMeta(sbMeta); err != nil {
 				log.Warn("写 sing-box 部署元数据失败", "error", err)
 			}
+			if markDNSFilterApplied != nil {
+				markDNSFilterApplied(filter.Enabled, dnsfilter.SettingsKey511(filter))
+			}
 			return
 		}
 		// mihomo:11 键(与上游 .5 实测一致);不再带顶层 dnsMode。
@@ -2107,6 +2111,9 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		if err := initdDNS.ReplaceDeploymentMeta(meta); err != nil {
 			log.Warn("写部署元数据顶层字段失败", "error", err)
+		}
+		if markDNSFilterApplied != nil {
+			markDNSFilterApplied(filter.Enabled, dnsfilter.SettingsKey511(filter))
 		}
 	}
 	// 内核切换成功后同样重写 config.meta.json(上游切换内核会写一份新元数据,generatedAt 也刷新)。
@@ -2210,6 +2217,19 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 	qlog.Owned = func() bool { return takeover.LogOwned(cfg.DNSQueryLog) }
 	filterSvc.Connected = qlog.Connected
 	filterSvc.QueryLogReason = func() string { _, skip := takeover.QueryLogState(); return skip }
+	filterSvc.QueryLogActive = func() bool {
+		path, reason := takeover.QueryLogState()
+		return path != "" && reason == ""
+	}
+	markDNSFilterApplied = filterSvc.MarkApplied
+	// 启动时按现有部署元数据同步 applied(511 的 applied 即最近一次部署的 dnsFilter;避免重启后短暂为空)。
+	if curMeta := readMetaMap(cfg.ConfigDir); curMeta != nil {
+		if df, ok := curMeta["dnsFilter"].(map[string]any); ok {
+			enabled, _ := df["enabled"].(bool)
+			key, _ := df["key"].(string)
+			filterSvc.MarkApplied(enabled, key)
+		}
+	}
 	dnsfilterapi.Register(srv.Mux(), dnsfilterapi.Deps{
 		Profiles: profileSvc,
 		Filter:   filterSvc,
@@ -2701,6 +2721,17 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return m, nil
 		},
 		DNSHolders: svcCtl.DetectDNSHolders,
+		KernelFlip: func(ctx context.Context) map[string]any {
+			raw, err := os.ReadFile(filepath.Join(cfg.ConfigDir, "config.meta.json"))
+			if err != nil {
+				return map[string]any{}
+			}
+			var meta map[string]any
+			if json.Unmarshal(raw, &meta) != nil {
+				return map[string]any{}
+			}
+			return diagnostics.BuildKernelFlip(meta, filepath.Join(cfg.DataDir, "flip"))
+		},
 		Versions: func(ctx context.Context) map[string]any {
 			st := updateSvc.Status(ctx)
 			mihomo := st.MihomoVersion

@@ -81,6 +81,8 @@ type Service struct {
 	Connected func() bool
 	// QueryLogReason 报告查询日志没按预期接上的原因(user / failed,见 QueryLog);为空或返回空串就是没有原因。
 	QueryLogReason func() string
+	// QueryLogActive 报告查询日志此刻是否在记(上游 dnsmasqQueryLog.active);nil = 不在记。
+	QueryLogActive func() bool
 
 	busy atomic.Bool
 	mc   matcherCache // Classify 用的名单匹配器(match.go)
@@ -152,12 +154,26 @@ func (sv *Service) Status(ctx context.Context) (Status, error) {
 	out.Applied = st.Applied
 	out.Busy = sv.busy.Load()
 	out.Connected = sv.Connected != nil && sv.Connected()
-	if sv.QueryLogReason != nil {
-		if r := sv.QueryLogReason(); r != "" {
-			out.QueryLog = &QueryLog{Reason: r}
-		}
+	ql := &QueryLog{}
+	if sv.QueryLogActive != nil {
+		ql.Active = sv.QueryLogActive()
 	}
+	if sv.QueryLogReason != nil {
+		ql.Reason = sv.QueryLogReason()
+	}
+	out.QueryLog = ql
 	return out, nil
+}
+
+// MarkApplied 把部署元数据里的 dnsFilter 同步成 status.applied(511 的 applied 即最近一次部署的
+// 开关与设置指纹;枚举/切换内核后不经过 Apply 也有值)。
+func (sv *Service) MarkApplied(enabled bool, key string) {
+	if sv == nil {
+		return
+	}
+	_ = sv.update(func(st *state) {
+		st.Applied = &Applied{Enabled: enabled, Key: key}
+	})
 }
 
 // CoreArtifact 给配置生成用:启用过滤时返回要传给 core 的 dnsFilter 和期望的 key。

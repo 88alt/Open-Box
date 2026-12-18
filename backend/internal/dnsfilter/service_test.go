@@ -374,18 +374,21 @@ func TestStatusConnectedFollowsQueryLog(t *testing.T) {
 func TestStatusQueryLogReason(t *testing.T) {
 	h := newHarness(t, Settings{Enabled: true})
 	ctx := context.Background()
-	if st, err := h.sv.Status(ctx); err != nil || st.QueryLog != nil {
-		t.Fatalf("没接时不该有 queryLog: %+v %v", st.QueryLog, err)
+	// 511 的 /dns-filter 始终带 queryLog:{active,reason};没接时是 false/""。
+	if st, err := h.sv.Status(ctx); err != nil || st.QueryLog == nil || st.QueryLog.Active || st.QueryLog.Reason != "" {
+		t.Fatalf("没接时应是 {active:false,reason:\"\"}: %+v %v", st.QueryLog, err)
 	}
 	reason := ""
+	active := false
 	h.sv.QueryLogReason = func() string { return reason }
-	if st, _ := h.sv.Status(ctx); st.QueryLog != nil {
-		t.Fatalf("没有原因不该有 queryLog: %+v", st.QueryLog)
+	h.sv.QueryLogActive = func() bool { return active }
+	if st, _ := h.sv.Status(ctx); st.QueryLog == nil || st.QueryLog.Active || st.QueryLog.Reason != "" {
+		t.Fatalf("没有原因时 queryLog 仍应在: %+v", st.QueryLog)
 	}
 	for _, r := range []string{"user", "failed"} {
-		reason = r
+		reason, active = r, false
 		st, _ := h.sv.Status(ctx)
-		if st.QueryLog == nil || st.QueryLog.Reason != r || st.QueryLog.Syslog {
+		if st.QueryLog == nil || st.QueryLog.Reason != r || st.QueryLog.Syslog || st.QueryLog.Active {
 			t.Fatalf("reason=%s: %+v", r, st.QueryLog)
 		}
 		b, _ := json.Marshal(st)
@@ -394,15 +397,14 @@ func TestStatusQueryLogReason(t *testing.T) {
 			t.Fatal(err)
 		}
 		ql, _ := m["queryLog"].(map[string]any)
-		if len(ql) != 1 || ql["reason"] != r {
-			t.Fatalf("JSON 里的 queryLog 应只有 reason: %v", m["queryLog"])
+		if len(ql) != 2 || ql["reason"] != r || ql["active"] != false {
+			t.Fatalf("JSON 里的 queryLog 应为 {active,reason}: %v", m["queryLog"])
 		}
 	}
-	// 没有原因时整个字段不出现(前端把它当 undefined)
-	reason = ""
-	b, _ := json.Marshal(mustStatus(t, h))
-	if strings.Contains(string(b), "queryLog") {
-		t.Fatalf("不该带 queryLog: %s", b)
+	// active=true、reason="" 时同样带两项
+	reason, active = "", true
+	if st, _ := h.sv.Status(ctx); st.QueryLog == nil || !st.QueryLog.Active || st.QueryLog.Reason != "" {
+		t.Fatalf("active 时 queryLog 不对: %+v", st.QueryLog)
 	}
 }
 

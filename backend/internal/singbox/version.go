@@ -69,15 +69,18 @@ func ReadKernelVersion(ctx context.Context, bin string) KernelVersion {
 		out := &limitedWriter{max: 2048}
 		cmd := exec.CommandContext(cctx, exe, "version")
 		cmd.Stdout, cmd.Stderr = out, out
-		if err := cmd.Run(); err != nil {
-			return KernelVersion{Raw: strings.TrimSpace(out.buf.String())}
+		runErr := cmd.Run()
+		rawOut := out.buf.String()
+		raw := strings.TrimSpace(rawOut)
+		if runErr != nil {
+			return KernelVersion{Raw: rawOut}
 		}
-		raw := strings.TrimSpace(out.buf.String())
 		m := versionRe.FindStringSubmatch(raw)
 		if m == nil {
-			return KernelVersion{Raw: raw}
+			return KernelVersion{Raw: rawOut}
 		}
-		return KernelVersion{Version: m[1], Raw: raw, OK: true}
+		// 511 的 raw 是命令原始输出(末尾换行保留),version 仍是首行 trim 后的版本号。
+		return KernelVersion{Version: m[1], Raw: rawOut, OK: true}
 	})
 }
 
@@ -100,12 +103,12 @@ func ReadMihomoVersion(ctx context.Context, bin string) KernelVersion {
 		cmd := exec.CommandContext(cctx, exe, "-v")
 		cmd.Stdout, cmd.Stderr = stdout, stderr
 		runErr := cmd.Run()
-		raw := strings.TrimSpace(stdout.buf.String() + stderr.buf.String())
+		rawOut := stdout.buf.String() + stderr.buf.String()
 		if runErr != nil {
-			return KernelVersion{Raw: raw}
+			return KernelVersion{Raw: rawOut}
 		}
 		first, _, _ := strings.Cut(stdout.buf.String(), "\n")
 		first = strings.TrimSpace(first)
-		return KernelVersion{Version: first, Raw: raw, OK: first != ""}
+		return KernelVersion{Version: first, Raw: rawOut, OK: first != ""}
 	})
 }

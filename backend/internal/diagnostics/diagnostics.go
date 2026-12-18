@@ -49,6 +49,8 @@ type Service struct {
 	ConfigMeta func() (map[string]any, error)
 	// DNSHolders 列出占着 53 端口的其它进程(上游 detectDnsHolders):只记录,不拦截。nil = 这一节不出现。
 	DNSHolders func(ctx context.Context) []system.DNSHolder
+	// KernelFlip 生成 kernel.flip(flip 开关/旁路状态与文件对照);nil 或返回空 = {}。
+	KernelFlip func(ctx context.Context) map[string]any
 	// 下面五个由 main 注入 511 诊断包的对应段;nil 时用诊断包自己的兜底值。
 	Versions      func(ctx context.Context) map[string]any
 	Settings      func(ctx context.Context) map[string]any

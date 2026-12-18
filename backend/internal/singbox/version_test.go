@@ -31,12 +31,12 @@ func TestReadKernelVersion(t *testing.T) {
 	}
 	// 能运行但输出不认识
 	v = ReadKernelVersion(context.Background(), fakeBin(t, `echo hello`))
-	if v.OK || v.Version != "" || v.Raw != "hello" {
+	if v.OK || v.Version != "" || v.Raw != "hello\n" {
 		t.Fatalf("%+v", v)
 	}
 	// 退出码非 0
 	v = ReadKernelVersion(context.Background(), fakeBin(t, `echo broken >&2; exit 2`))
-	if v.OK || v.Raw != "broken" {
+	if v.OK || v.Raw != "broken\n" {
 		t.Fatalf("%+v", v)
 	}
 	// 找不到
@@ -71,7 +71,7 @@ func TestReadMihomoVersion(t *testing.T) {
 		t.Fatalf("%+v", v)
 	}
 	// 退出码非 0:版本留空,原始输出(含标准错误)保留
-	if v = ReadMihomoVersion(ctx, fakeBin(t, `echo Mihomo; echo broken >&2; exit 2`)); v.OK || v.Version != "" || v.Raw != "Mihomo\nbroken" {
+	if v = ReadMihomoVersion(ctx, fakeBin(t, `echo Mihomo; echo broken >&2; exit 2`)); v.OK || v.Version != "" || v.Raw != "Mihomo\nbroken\n" {
 		t.Fatalf("%+v", v)
 	}
 	// 找不到

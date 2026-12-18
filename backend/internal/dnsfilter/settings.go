@@ -212,15 +212,16 @@ type Status struct {
 	Applied   *Applied            `json:"applied"`
 	Busy      bool                `json:"busy"`
 	Connected bool                `json:"connected"`
-	// QueryLog 说明查询日志为什么没按预期接上:没有原因(正常,或根本没接管)就不带这个字段。
-	QueryLog *QueryLog `json:"queryLog,omitempty"`
+	// QueryLog 与部署元数据 dnsmasqQueryLog 同源:active 是否在记,reason 没在记的原因(空=没有原因)。
+	QueryLog *QueryLog `json:"queryLog"`
 }
 
 // QueryLog 对应前端 DnsFilterQueryLog:Reason 为 user 表示日志去向被用户另行设置(后端不覆盖),
 // failed 表示加日志后 dnsmasq 起不来、已自动去掉。Syslog 前端用来表示「用户的日志去了系统日志、后端读得到」,
 // 后端目前不读系统日志,所以恒不带。
 type QueryLog struct {
-	Reason string `json:"reason,omitempty"`
+	Active bool   `json:"active"`
+	Reason string `json:"reason"`
 	Syslog bool   `json:"syslog,omitempty"`
 }
 
@@ -231,6 +232,7 @@ func BuildStatus(s Settings) Status {
 		Settings: s,
 		Lists:    map[string]ListStat{},
 		Pending:  s.Enabled,
+		QueryLog: &QueryLog{},
 	}
 }
 
