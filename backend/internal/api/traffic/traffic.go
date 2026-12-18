@@ -66,15 +66,19 @@ func Register(mux *http.ServeMux, d Deps) {
 		reply(w, res, err)
 	}))
 	mux.HandleFunc("/api/openbox/traffic/drill", get(func(w http.ResponseWriter, r *http.Request) {
-		day, limit, hour, ok := dayParams(w, r)
+		day, limit, hour, ok := dayParamsMsg(w, r, "invalid day or key")
 		if !ok {
 			return
 		}
 		q := r.URL.Query()
 		kind, key, by := q.Get("kind"), q.Get("key"), q.Get("by")
-		// 上游 v0.1.509 对 drill 的参数错误统一回 {"message":"invalid day or key"}
-		if !validDim(kind) || !validDim(by) || kind == by || key == "" {
+		// 511:kind/by 不合法或相同 -> invalid kind or by; day/key 不合法 -> invalid day or key。
+		if key == "" {
 			httpx.Message(w, http.StatusBadRequest, "invalid day or key")
+			return
+		}
+		if !validDim(kind) || !validDim(by) || kind == by {
+			httpx.Message(w, http.StatusBadRequest, "invalid kind or by")
 			return
 		}
 		res, err := d.Source.Drill(day, hour, kind, key, by, limit, countDirect(r))
@@ -95,13 +99,17 @@ func countDirect(r *http.Request) bool { return r.URL.Query().Get("direct") != "
 //   - limit 夹在 1..2000、缺省 500,非法值直接当缺省(上游 `Number(x)||500` 的语义,不报错);
 //   - hour 缺省不筛;给了但不是 0..23 → 400 {"message":"hour must be 0..23"}。
 func dayParams(w http.ResponseWriter, r *http.Request) (day string, limit int, hour *int, ok bool) {
+	return dayParamsMsg(w, r, "day must be YYYY-MM-DD")
+}
+
+func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day string, limit int, hour *int, ok bool) {
 	q := r.URL.Query()
 	day = q.Get("day")
 	if day == "" {
 		day = time.Now().Format(dayLayout)
 	}
 	if !dayRe.MatchString(day) {
-		httpx.Message(w, http.StatusBadRequest, "day must be YYYY-MM-DD")
+		httpx.Message(w, http.StatusBadRequest, badDayMsg)
 		return
 	}
 	limit = 500

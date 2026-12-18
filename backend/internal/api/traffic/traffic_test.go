@@ -114,6 +114,15 @@ func TestBadRequests(t *testing.T) {
 			t.Errorf("%s: %d %s", u, rec.Code, rec.Body.String())
 		}
 	}
+	for u, want := range map[string]string{
+		"/api/openbox/traffic/drill?day=2026-10-28&kind=host&key=a.com&by=host": "invalid kind or by",
+		"/api/openbox/traffic/drill?day=2026-10-28&kind=host&by=client":         "invalid day or key",
+		"/api/openbox/traffic/drill?day=bad&kind=host&key=a.com&by=client":      "invalid day or key",
+	} {
+		if rec := get(d, "GET", u); !strings.Contains(rec.Body.String(), want) {
+			t.Errorf("%s 应包含 %q: %s", u, want, rec.Body.String())
+		}
+	}
 	// 缺省 day = 今天;limit 非法值按缺省处理(上游 Number(x)||500 的语义),都不是错误
 	for _, u := range []string{
 		"/api/openbox/traffic/day",

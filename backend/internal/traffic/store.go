@@ -588,10 +588,17 @@ func (s *Store) directSet() map[string]bool {
 }
 
 // directTag 是接口要显示的那个直连出站名。
+// 内核层 mihomo 的直连 tag 是 DIRECT,511 在流量视图里展示为本地化的「直连」。
 func (s *Store) directTag() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if len(s.directTags) > 0 {
+		switch s.directTags[0] {
+		case "DIRECT":
+			return "直连"
+		case "REJECT":
+			return "拒绝"
+		}
 		return s.directTags[0]
 	}
 	return "direct"
