@@ -562,7 +562,7 @@ func (d Deps) sharePairPost(w http.ResponseWriter, r *http.Request) {
 }
 
 func (d Deps) clientV1Fallback(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
+	// 511:/client/v1 未知路径是纯文本 404,不带 Cache-Control(no-store 只在已匹配的设备接口上)。
 	// GET /client/v1/home/:routerId
 	if r.Method == http.MethodGet && strings.HasPrefix(r.URL.Path, "/client/v1/home/") {
 		id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/client/v1/home/"), "/")

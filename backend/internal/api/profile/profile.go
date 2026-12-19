@@ -4,6 +4,7 @@ package profile
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/profile"
@@ -65,11 +66,8 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 // regionDefaults 同时服务两个前端调用(fetchProfileDefaults 读 defaults,
 // fetchDnsRewriteDefaults 读 dnsRewriteDefaults),所以两个字段都给。
 func (h *handlers) regionDefaults(w http.ResponseWriter, r *http.Request) {
-	region := r.URL.Query().Get("region")
-	if region == "" || !profile.ValidRegion(region) {
-		// 511 对缺省/非法/大小写不匹配的 region 一律回落 cn，不返回 400。
-		region = profile.RegionCN
-	}
+	// 511:other / hkmo(忽略大小写) -> direct;缺省/cn/intl/未知 -> proxy;不返回 400。
+	region := strings.TrimSpace(r.URL.Query().Get("region"))
 	httpx.JSON(w, http.StatusOK, map[string]any{
 		"defaults":           profile.RegionDefaults(region),
 		"dnsRewriteDefaults": profile.DefaultDNSRewrite(),
