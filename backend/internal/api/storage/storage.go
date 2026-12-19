@@ -4,6 +4,7 @@
 package storage
 
 import (
+	"encoding/json"
 	"net/http"
 	"strings"
 
@@ -34,8 +35,9 @@ type handlers struct{ st *store.Store }
 func Register(mux *http.ServeMux, d Deps) {
 	h := &handlers{st: d.Store}
 	mux.HandleFunc("/api/storage", httpx.Methods(map[string]http.HandlerFunc{
-		http.MethodGet: h.getSettings,
-		http.MethodPut: h.putSettings,
+		http.MethodGet:   h.getSettings,
+		http.MethodPut:   h.putSettings,
+		http.MethodPatch: h.patchSettings,
 	}))
 	mux.HandleFunc("/api/background-image", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet:    h.getImage,
@@ -56,19 +58,44 @@ func (h *handlers) getSettings(w http.ResponseWriter, _ *http.Request) {
 // putSettings 用请求里的快照整体替换已保存的设置(前端每次发送完整快照)。
 // 不合规的条目(前缀不对、值不是字符串、键过长、遗留的登录状态键)直接丢弃而不是整体报错,
 // 与前端 normalizeManagedStorageSnapshot 的做法一致。
+const entriesBadMsg = "entries must be an object with string values"
+const patchBadMsg = "entries must be an object with string values and removed must be an array of keys"
+
+// parseStringMap 解析 entries 对象,要求每个值都是字符串(511 w1 口径)。
+func parseStringMap(raw json.RawMessage) (map[string]any, bool) {
+	if len(raw) == 0 || strings.TrimSpace(string(raw)) == "null" {
+		return nil, false
+	}
+	var m map[string]any
+	if err := json.Unmarshal(raw, &m); err != nil || m == nil {
+		return nil, false
+	}
+	for _, v := range m {
+		if _, ok := v.(string); !ok {
+			return nil, false
+		}
+	}
+	return m, true
+}
+
 func (h *handlers) putSettings(w http.ResponseWriter, r *http.Request) {
 	var body struct {
-		Entries map[string]any `json:"entries"`
+		Entries json.RawMessage `json:"entries"`
 	}
 	if !httpx.DecodeJSON(w, r, &body, maxSettingsBody) {
 		return
 	}
-	if len(body.Entries) > maxEntries {
+	entries, ok := parseStringMap(body.Entries)
+	if !ok {
+		httpx.Message(w, http.StatusBadRequest, entriesBadMsg)
+		return
+	}
+	if len(entries) > maxEntries {
 		httpx.Error(w, http.StatusRequestEntityTooLarge, "设置条目过多")
 		return
 	}
-	clean := make(map[string]string, len(body.Entries))
-	for k, v := range body.Entries {
+	clean := make(map[string]string, len(entries))
+	for k, v := range entries {
 		if s, ok := cleanEntry(k, v); ok {
 			clean[k] = s
 		}
@@ -78,6 +105,51 @@ func (h *handlers) putSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "count": len(clean)})
+}
+
+// patchSettings 对应 PATCH /api/storage:删除 removed 里的键并合并 entries(511 的 D4 口径)。
+func (h *handlers) patchSettings(w http.ResponseWriter, r *http.Request) {
+	var body struct {
+		Entries json.RawMessage `json:"entries"`
+		Removed json.RawMessage `json:"removed"`
+	}
+	if !httpx.DecodeJSON(w, r, &body, maxSettingsBody) {
+		return
+	}
+	entries := map[string]any{}
+	if len(body.Entries) > 0 && strings.TrimSpace(string(body.Entries)) != "null" {
+		m, ok := parseStringMap(body.Entries)
+		if !ok {
+			httpx.Message(w, http.StatusBadRequest, patchBadMsg)
+			return
+		}
+		entries = m
+	}
+	removed := []string{}
+	if len(body.Removed) > 0 && strings.TrimSpace(string(body.Removed)) != "null" {
+		if err := json.Unmarshal(body.Removed, &removed); err != nil {
+			httpx.Message(w, http.StatusBadRequest, patchBadMsg)
+			return
+		}
+	}
+	current, err := loadSettings(h.st)
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "读取设置失败: "+err.Error())
+		return
+	}
+	for _, k := range removed {
+		delete(current, k)
+	}
+	for k, v := range entries {
+		if s, ok := cleanEntry(k, v); ok {
+			current[k] = s
+		}
+	}
+	if err := saveSettings(h.st, current); err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "保存设置失败: "+err.Error())
+		return
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "updated": len(entries), "removed": len(removed)})
 }
 
 // cleanEntry 判断一条设置能不能存:值是字符串、键以 config/ 开头且不超长、不是遗留的登录状态键。

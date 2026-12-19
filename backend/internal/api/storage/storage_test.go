@@ -73,8 +73,6 @@ func TestSettingsDropsInvalidEntries(t *testing.T) {
 	put := `{"entries":{
 		"config/ok":"1",
 		"other/key":"x",
-		"config/number":5,
-		"config/null":null,
 		"config/access-password-authenticated":"true",
 		"` + "config/" + strings.Repeat("k", 300) + `":"long"
 	}}`
@@ -84,6 +82,34 @@ func TestSettingsDropsInvalidEntries(t *testing.T) {
 	_, body := call(h, "GET", "/api/storage", "")
 	if e := body["entries"].(map[string]any); len(e) != 1 || e["config/ok"] != "1" {
 		t.Fatalf("只应保留合规条目: %v", e)
+	}
+	// 511: entries 缺失或值不是字符串 -> 400(不再静默丢弃)。
+	for _, bad := range []string{`{}`, `{"entries":null}`, `{"entries":[]}`, `{"entries":{"config/number":5}}`} {
+		if code, body := call(h, "PUT", "/api/storage", bad); code != 400 || body["message"] != "entries must be an object with string values" {
+			t.Fatalf("坏 entries %s: %d %v", bad, code, body)
+		}
+	}
+}
+
+func TestSettingsPatch(t *testing.T) {
+	h, _ := newHandler(t)
+	call(h, "PUT", "/api/storage", `{"entries":{"config/a":"1","config/b":"2"}}`)
+	code, body := call(h, "PATCH", "/api/storage", `{"entries":{"config/c":"3"},"removed":["config/a"]}`)
+	if code != 200 || body["ok"] != true || body["updated"] != float64(1) || body["removed"] != float64(1) {
+		t.Fatalf("PATCH: %d %v", code, body)
+	}
+	_, got := call(h, "GET", "/api/storage", "")
+	e := got["entries"].(map[string]any)
+	if len(e) != 2 || e["config/b"] != "2" || e["config/c"] != "3" {
+		t.Fatalf("PATCH 后内容: %v", e)
+	}
+	if code, body := call(h, "PATCH", "/api/storage", `{}`); code != 200 || body["updated"] != float64(0) || body["removed"] != float64(0) {
+		t.Fatalf("PATCH 空体: %d %v", code, body)
+	}
+	for _, bad := range []string{`{"entries":{"config/a":1}}`, `{"removed":"x"}`, `{"removed":[1]}`} {
+		if code, body := call(h, "PATCH", "/api/storage", bad); code != 400 || body["message"] != "entries must be an object with string values and removed must be an array of keys" {
+			t.Fatalf("坏 PATCH %s: %d %v", bad, code, body)
+		}
 	}
 }
 
