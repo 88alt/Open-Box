@@ -791,6 +791,22 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return nameguard.Check(next, tags, groups)
 	})
+	profileSvc.SetReservedNames(func(ctx context.Context) ([]string, error) {
+		groups, err := groupsSvc.Groups(ctx)
+		if err != nil {
+			return nil, err
+		}
+		names := make([]string, 0, len(groups)+1)
+		names = append(names, "dnsmasq")
+		for _, it := range groups {
+			if m, ok := it.(map[string]any); ok {
+				if name, _ := m["name"].(string); strings.TrimSpace(name) != "" {
+					names = append(names, strings.TrimSpace(name))
+				}
+			}
+		}
+		return names, nil
+	})
 	subShareSvc := &subshare.Service{
 		Store: st,
 		SubscriptionIDs: func(ctx context.Context) ([]string, error) {

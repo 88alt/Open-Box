@@ -38,7 +38,11 @@ const (
 
 // Check 校验合并后的完整档案。只检查「已知字段」,未知字段原样放行。
 // 唯一会改动入参的是 traffic.keepMonths:超出 1~36 时夹到范围内(前端的约定),而不是报错。
-func Check(p map[string]any) error {
+func Check(p map[string]any) error { return checkAll(p, nil) }
+
+func CheckWithReserved(p map[string]any, reserved []string) error { return checkAll(p, reserved) }
+
+func checkAll(p map[string]any, reserved []string) error {
 	// clientSystemDns:客户端直连 DNS 是否用当前网络(默认开,对齐上游 v0.1.509 的同名档案字段)
 	for _, k := range []string{"ipv6", "directForNodes", "directBypass", "rejectQuic", "clientSystemDns", "restartOnFlip", "restartOnClassFlip"} {
 		if err := wantBool(p, k, k); err != nil {
@@ -48,18 +52,21 @@ func Check(p map[string]any) error {
 	if err := wantEnum(p, "ipv6Proxy", "ipv6Proxy", ipv6ProxyModes); err != nil {
 		return err
 	}
-	if v, ok := p["bypassPortsMode"]; ok {
-		str, isStr := v.(string)
-		if !isStr || (str != "blacklist" && str != "whitelist") {
-			return fmt.Errorf(`bypassPortsMode must be "blacklist" or "whitelist"`)
-		}
-	}
 	if err := wantRegion(p, "region", "region"); err != nil {
+		return err
+	}
+	if err := checkTun(p); err != nil {
 		return err
 	}
 	for _, k := range []string{"bypassPorts", "bypassPortsWhitelist", "mihomoTlsSniffPorts"} {
 		if err := checkPorts(p, k); err != nil {
 			return err
+		}
+	}
+	if v, ok := p["bypassPortsMode"]; ok {
+		str, isStr := v.(string)
+		if !isStr || (str != "blacklist" && str != "whitelist") {
+			return fmt.Errorf(`bypassPortsMode must be "blacklist" or "whitelist"`)
 		}
 	}
 	for _, k := range []string{"testUrl", "directTestUrl"} {
@@ -70,28 +77,31 @@ func Check(p map[string]any) error {
 	if err := checkExpectedStatus(p, "testExpectedStatus"); err != nil {
 		return err
 	}
-	if err := checkRouting(p); err != nil {
-		return err
-	}
-	if err := checkTun(p); err != nil {
-		return err
-	}
-	if err := checkDNS(p); err != nil {
-		return err
-	}
-	if err := checkNodePorts(p); err != nil {
-		return err
-	}
-	if err := checkEntryDNS(p); err != nil {
+	if err := checkPolicyRuleUrls(p); err != nil {
 		return err
 	}
 	if err := checkTraffic(p); err != nil {
 		return err
 	}
+	if err := checkUpdates(p); err != nil {
+		return err
+	}
+	if err := checkClientRoutes(p); err != nil {
+		return err
+	}
+	if err := checkEntryDNS(p); err != nil {
+		return err
+	}
 	if err := checkChainProxies(p); err != nil {
 		return err
 	}
-	return checkUpdates(p)
+	if err := checkDNS(p); err != nil {
+		return err
+	}
+	if err := checkRoutingWithReserved(p, reserved); err != nil {
+		return err
+	}
+	return checkNodePorts(p)
 }
 
 func wantBool(m map[string]any, key, label string) error {
@@ -263,7 +273,7 @@ func splitPortTokens(s string) []string {
 	})
 }
 
-func checkRouting(p map[string]any) error {
+func checkRoutingWithReserved(p map[string]any, reserved []string) error {
 	routing, err := wantObject(p, "routing", "routing")
 	if err != nil || routing == nil {
 		return err
@@ -301,9 +311,18 @@ func checkRouting(p map[string]any) error {
 			}
 		}
 	}
-	if v, ok := routing["policies"]; ok {
-		if _, isArr := v.([]any); !isArr {
-			return fmt.Errorf("routing.policies must be an array")
+	if v, has := routing["custom"]; has {
+		if err := validateCustomPolicy(v); err != nil {
+			return err
+		}
+	}
+	if v, has := routing["policies"]; has {
+		fallback := ""
+		if s, ok := routing["fallbackName"].(string); ok {
+			fallback = strings.TrimSpace(s)
+		}
+		if err := validatePolicies(v, fallback, reserved); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -837,68 +856,115 @@ func checkUpdates(p map[string]any) error {
 	return nil
 }
 
-// checkEntryDNS 校验链式代理和终端分流条目里的自定义 DNS({ url, bootstrap? },对齐上游 v0.1.473 的面板):
-// url 是 https:// tls:// tcp:// udp:// 地址;主机是域名时要有 IP 形式的 bootstrap。没有这个字段或 url 为空 = 沿用默认。
+// checkEntryDNS 校验链式代理和终端分流条目里的自定义 DNS（{ url, bootstrap? }，对齐上游
+// engine/node-dns.mjs validateNodeDns）：url 只收 https:// DoH，主机是域名时必须有 IP 形式的 bootstrap。
 func checkEntryDNS(p map[string]any) error {
-	for _, key := range []string{"chainProxies", "clientRoutes"} {
+	for _, key := range []string{"clientRoutes", "chainProxies"} {
 		list, ok := p[key].([]any)
 		if !ok {
 			continue
 		}
-		for i, e := range list {
+		for _, e := range list {
 			m, isObj := e.(map[string]any)
-			if !isObj {
+			if !isObj || m == nil {
 				continue
 			}
-			if err := checkEntryDNSValue(m, fmt.Sprintf("%s[%d].dns", key, i)); err != nil {
-				return err
+			raw, has := m["dns"]
+			if !has || raw == nil {
+				continue
+			}
+			prefix := ""
+			if key == "clientRoutes" {
+				prefix = "clientRoutes[].dns: "
+			}
+			if err := validateEntryDNSValue(raw); err != nil {
+				return fmt.Errorf("%s%s", prefix, err.Error())
 			}
 		}
 	}
 	return nil
 }
 
-func checkEntryDNSValue(entry map[string]any, label string) error {
-	raw, ok := entry["dns"]
-	if !ok || raw == nil {
-		return nil
-	}
+func validateEntryDNSValue(raw any) error {
 	m, isObj := raw.(map[string]any)
-	if !isObj {
-		return fmt.Errorf("%s 必须是对象", label)
+	if !isObj || m == nil {
+		return fmt.Errorf("nodeDns must be an object")
 	}
-	addr, _, err := wantString(m, "url", label+".url")
-	if err != nil {
-		return err
-	}
-	bootstrap, _, err := wantString(m, "bootstrap", label+".bootstrap")
-	if err != nil {
-		return err
-	}
-	addr, bootstrap = strings.TrimSpace(addr), strings.TrimSpace(bootstrap)
-	if addr == "" {
-		return nil
-	}
-	if len(addr) > maxURLLen {
-		return fmt.Errorf("%s.url 太长", label)
-	}
-	u, perr := url.Parse(addr)
-	if perr != nil || u.Host == "" || u.User != nil || u.Fragment != "" || !slices.Contains(dnsProtocols, u.Scheme) {
-		return fmt.Errorf("%s.url 必须是 https:// tls:// tcp:// 或 udp:// 开头的地址", label)
-	}
-	if port := u.Port(); port != "" {
-		if n, perr := strconv.Atoi(port); perr != nil || n < 1 || n > 65535 {
-			return fmt.Errorf("%s.url 的端口只能是 1~65535", label)
+	urlVal, hasURL := m["url"]
+	if hasURL {
+		if _, ok := urlVal.(string); !ok {
+			return fmt.Errorf("nodeDns.url must be a string")
 		}
 	}
-	if _, perr := netip.ParseAddr(u.Hostname()); perr == nil {
+	bootVal, hasBoot := m["bootstrap"]
+	if hasBoot {
+		if _, ok := bootVal.(string); !ok {
+			return fmt.Errorf("nodeDns.bootstrap must be a string")
+		}
+	}
+	addr, _ := urlVal.(string)
+	bootstrap, _ := bootVal.(string)
+	addr, bootstrap = strings.TrimSpace(addr), strings.TrimSpace(bootstrap)
+	if addr == "" {
+		if bootstrap != "" {
+			return fmt.Errorf("nodeDns.url is required when bootstrap is set")
+		}
 		return nil
 	}
-	if u.Scheme == "udp" || u.Scheme == "tcp" {
-		return fmt.Errorf("%s.url 的 udp / tcp 地址只能是 IP", label)
+	if len(addr) > 2048 {
+		return fmt.Errorf("nodeDns.url is too long")
 	}
-	if _, perr := netip.ParseAddr(bootstrap); perr != nil {
-		return fmt.Errorf("%s.bootstrap 必须是 IP 地址(服务器是域名时用它来解析)", label)
+	scheme := ""
+	if i := strings.Index(addr, "://"); i > 0 {
+		scheme = strings.ToLower(addr[:i])
+	}
+	if scheme != "https" && scheme != "tls" && scheme != "tcp" && scheme != "udp" {
+		return fmt.Errorf("nodeDns.url must be an https:// DoH address")
+	}
+	u, perr := url.Parse(addr)
+	badHTTPS := fmt.Errorf("nodeDns.url must be an https:// DoH address")
+	badTLS := fmt.Errorf("nodeDns.url must be a tls:// DoT address with a valid port")
+	badUDP := fmt.Errorf("nodeDns.url must be an udp:// or tcp:// IP address with a valid port")
+	if perr != nil || u.Hostname() == "" || u.User != nil || u.Fragment != "" {
+		switch scheme {
+		case "https":
+			return badHTTPS
+		case "tls":
+			return badTLS
+		default:
+			return badUDP
+		}
+	}
+	host := u.Hostname()
+	if ps := u.Port(); ps != "" {
+		n, err := strconv.Atoi(ps)
+		if err != nil || n < 1 || n > 65535 {
+			switch scheme {
+			case "https":
+				return badHTTPS
+			case "tls":
+				return badTLS
+			default:
+				return badUDP
+			}
+		}
+	}
+	if scheme == "tcp" || scheme == "udp" {
+		a, err := netip.ParseAddr(host)
+		if err != nil || a.Zone() != "" {
+			return badUDP
+		}
+	}
+	if bootstrap != "" {
+		a, err := netip.ParseAddr(bootstrap)
+		if err != nil || a.Zone() != "" {
+			return fmt.Errorf("nodeDns.bootstrap must be an IP address")
+		}
+	}
+	if bootstrap == "" {
+		if _, err := netip.ParseAddr(host); err != nil {
+			return fmt.Errorf("nodeDns.bootstrap is required when the DNS address is a domain")
+		}
 	}
 	return nil
 }

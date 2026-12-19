@@ -11,66 +11,63 @@ import (
 
 var chainIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,40}$`)
 
-// checkChainProxies 对应旧 Node engine/chain-proxy.mjs 的 validateChainProxies 里
-// 不依赖解析节点的部分:形状、id、名称、上游、链接长度。链接能不能解析在部署时再判。
+// checkChainProxies 对应上游 validateChainProxies(panel/server/engine/chain-proxy.mjs):
+// 形状、id、名称、上游及节点内容解析，错误文案与 462/511 对齐。
 func checkChainProxies(p map[string]any) error {
 	raw, ok := p["chainProxies"]
-	if !ok || raw == nil {
+	if !ok {
 		return nil
 	}
 	list, ok := raw.([]any)
 	if !ok {
-		return fmt.Errorf("chainProxies 必须是数组")
+		return fmt.Errorf("chainProxies must be an array")
 	}
 	if len(list) > 64 {
-		return fmt.Errorf("链式代理最多 64 条")
+		return fmt.Errorf("chainProxies: at most 64 entries")
 	}
 	ids := map[string]bool{}
 	names := map[string]bool{}
-	for i, it := range list {
+	for _, it := range list {
 		m, ok := it.(map[string]any)
-		if !ok {
-			return fmt.Errorf("第 %d 条链式代理必须是对象", i+1)
+		if !ok || m == nil {
+			return fmt.Errorf("chainProxies entries must be objects")
 		}
 		id, _ := m["id"].(string)
-		if id == "" || !chainIDRe.MatchString(id) {
-			return fmt.Errorf("第 %d 条链式代理的 id 不合法", i+1)
+		if !chainIDRe.MatchString(id) {
+			return fmt.Errorf("chainProxies[].id must match /^[A-Za-z0-9_-]{1,40}$/")
 		}
 		if ids[id] {
-			return fmt.Errorf("链式代理 id 重复:%s", id)
+			return fmt.Errorf("chainProxies[].id duplicated: %s", id)
 		}
 		ids[id] = true
-		name, _ := m["name"].(string)
-		name = strings.TrimSpace(name)
-		if name == "" {
-			return fmt.Errorf("第 %d 条链式代理没有名称", i+1)
+		if en, has := m["enabled"]; has {
+			if _, ok := en.(bool); !ok {
+				return fmt.Errorf("chainProxies[].enabled must be a boolean")
+			}
 		}
-		if utf8.RuneCountInString(name) > 64 {
-			return fmt.Errorf("第 %d 条链式代理的名称太长(最多 64 个字)", i+1)
+		nameRaw, isStr := m["name"].(string)
+		name := strings.TrimSpace(nameRaw)
+		if !isStr || name == "" || utf8.RuneCountInString(nameRaw) > 64 {
+			return fmt.Errorf("链式代理的名称不能为空(最多 64 个字符)")
 		}
 		if names[name] {
-			return fmt.Errorf("链式代理名称重复:%s", name)
+			return fmt.Errorf("链式代理名称重复:「%s」", name)
 		}
 		names[name] = true
-		up, _ := m["upstream"].(string)
+		up, isStr := m["upstream"].(string)
 		up = strings.TrimSpace(up)
-		if up == "" {
+		if !isStr || up == "" {
 			return fmt.Errorf("链式代理「%s」还没有选上游", name)
 		}
 		if up == name {
 			return fmt.Errorf("链式代理「%s」的上游不能是它自己", name)
 		}
-		link, _ := m["link"].(string)
-		if strings.TrimSpace(link) == "" || len(link) > 16384 {
-			return fmt.Errorf("链式代理「%s」的节点内容为空或太长", name)
+		link, isStr := m["link"].(string)
+		if !isStr || utf8.RuneCountInString(link) > 16384 {
+			return fmt.Errorf("链式代理「%s」的节点内容无效", name)
 		}
 		if _, err := sub.ParseChainNode(link); err != nil {
-			return fmt.Errorf("链式代理「%s」的节点内容解析失败", name)
-		}
-		if en, has := m["enabled"]; has {
-			if _, ok := en.(bool); !ok {
-				return fmt.Errorf("链式代理「%s」的 enabled 必须是布尔值", name)
-			}
+			return fmt.Errorf("链式代理「%s」:%s", name, err.Error())
 		}
 	}
 	return nil

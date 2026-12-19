@@ -120,8 +120,8 @@ func TestPutShareRegionsAndServerInfo(t *testing.T) {
 		`{"id":"x","name":"x","regions":["CN"],"rules":[],"catchAll":"direct"}]`
 	for _, c := range []struct{ body, want string }{
 		{`{"shareRegions":` + two + `}`, "region CN is in both a and x"},
-		{`{"shareRegions":[{"id":"a","name":"a","regions":[],"rules":[{"type":"ipcidr","value":"nope","action":"direct"}],"catchAll":"direct"}]}`, "not a valid ipcidr value"},
-		{`{"serverInfo":{"region":"cn"}}`, "region must be a two-letter uppercase country code"},
+		{`{"shareRegions":[{"id":"a","name":"a","regions":[],"rules":[{"type":"ipcidr","value":"nope","action":"direct"}],"catchAll":"direct"}]}`, "has an invalid ipcidr rule: \"nope\""},
+		{`{"serverInfo":{"region":"cn"}}`, "serverInfo.region must be a two-letter country code or empty"},
 	} {
 		code, body := call(h, "PUT", "/api/openbox/profile", c.body)
 		if msg, _ := body["error"].(string); code != 400 || !strings.Contains(msg, c.want) {
@@ -134,18 +134,18 @@ func TestPutShareRegionsAndServerInfo(t *testing.T) {
 	}
 
 	code, body := call(h, "PUT", "/api/openbox/profile",
-		`{"shareRegions":[{"id":"jp","name":" 日本 ","regions":["JP"],"rules":[],"catchAll":"proxy"}],"serverInfo":{"name":"家里","icon":"JP"}}`)
+		`{"shareRegions":[{"id":"jp","name":" 日本 ","regions":["JP"],"rules":[],"catchAll":"proxy","default":true}],"serverInfo":{"name":"家里","icon":"JP"}}`)
 	if code != 200 {
 		t.Fatalf("合法的应保存: %d %v", code, body)
 	}
 	p := body["profile"].(map[string]any)
-	if g := p["shareRegions"].([]any)[0].(map[string]any); g["name"] != "日本" || g["dns"] == nil {
-		t.Fatalf("应返回规整后的值: %v", g)
+	if g := p["shareRegions"].([]any)[0].(map[string]any); g["name"] != " 日本 " || g["dns"] != nil {
+		t.Fatalf("511 原样保存: %v", g)
 	}
-	// serverInfo 整份覆盖
+	// serverInfo 按字段深度合并
 	code, body = call(h, "PUT", "/api/openbox/profile", `{"serverInfo":{"name":"办公室"}}`)
-	if si := body["profile"].(map[string]any)["serverInfo"].(map[string]any); code != 200 || len(si) != 1 || si["name"] != "办公室" {
-		t.Fatalf("serverInfo 应整份覆盖: %d %v", code, body)
+	if si := body["profile"].(map[string]any)["serverInfo"].(map[string]any); code != 200 || si["name"] != "办公室" || si["icon"] != "JP" {
+		t.Fatalf("serverInfo 应合并保留已有字段: %d %v", code, body)
 	}
 }
 

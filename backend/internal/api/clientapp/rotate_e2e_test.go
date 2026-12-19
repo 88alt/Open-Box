@@ -27,7 +27,7 @@ func TestShareRotateWithRealProfile(t *testing.T) {
 	prof := profile.New(st, nil, nil)
 	var servers []any
 	if err := json.Unmarshal([]byte(`[
-		{"id":"a","name":"A","protocol":"shadowsocks","port":8388,"method":"2022-blake3-aes-128-gcm","password":"AAAAAAAAAAAAAAAAAAAAAA=="},
+		{"id":"a","name":"A","protocol":"shadowsocks","port":8388,"method":"aes-256-gcm","password":"oldpass"},
 		{"id":"b","name":"B","protocol":"hysteria2","port":8443,"password":"keep-b","obfs":"o"}]`), &servers); err != nil {
 		t.Fatal(err)
 	}
@@ -69,8 +69,8 @@ func TestShareRotateWithRealProfile(t *testing.T) {
 		t.Fatalf("rotate: %d %v 部署 %d 次", code, got, deploys)
 	}
 	srv := got["server"].(map[string]any)
-	if srv["password"] == "AAAAAAAAAAAAAAAAAAAAAA==" || srv["method"] != "2022-blake3-aes-128-gcm" {
-		t.Fatalf("2022 系列密码要换成新的 16 字节 base64: %v", srv)
+	if srv["password"] == "oldpass" || srv["method"] != "aes-256-gcm" {
+		t.Fatalf("密码要换成新的随机串: %v", srv)
 	}
 
 	cur, err := prof.Get(ctx)

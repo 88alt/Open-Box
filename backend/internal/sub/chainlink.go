@@ -77,51 +77,54 @@ func ParseChainNode(raw string) (*Node, error) {
 	}
 	low := strings.ToLower(text)
 	if strings.HasPrefix(low, "http://") || strings.HasPrefix(low, "https://") {
-		if strings.ContainsAny(text, " \t\r\n") {
-			return nil, fmt.Errorf("HTTP 代理链接不能包含空白")
+		if strings.ContainsAny(text, "\t\r\n") {
+			return nil, fmt.Errorf("节点内容解析失败:HTTP 代理链接不能包含空白")
+		}
+		u, uerr := url.Parse(text)
+		if uerr != nil || u.Hostname() == "" || u.Port() == "" {
+			return nil, fmt.Errorf("节点内容解析失败:invalid server or port")
 		}
 		n, err := parseHTTPProxy(text, strings.HasPrefix(low, "https://"))
 		if err != nil || n == nil {
-			return nil, fmt.Errorf("HTTP 代理账号格式不对")
+			msg := "invalid server or port"
+			if err != nil {
+				msg = err.Error()
+			}
+			return nil, fmt.Errorf("节点内容解析失败:%s", msg)
 		}
 		return n, nil
 	}
 	res, err := Parse([]byte(text))
 	if err != nil {
-		return nil, err
-	}
-	if len(res.Nodes) == 0 && len(res.Skipped) > 0 {
-		counts := map[string]int{}
-		order := []string{}
-		for _, sk := range res.Skipped {
-			reason := "不支持这种协议"
-			switch sk.Reason {
-			case ReasonInvalid:
-				reason = "链接或字段写法不对"
-			case "unsupported-transport":
-				reason = strings.ToUpper(strings.TrimPrefix(sk.Detail, "unsupported transport: ")) + " 传输,内核没有这种传输"
-			case "unsupported-plugin":
-				reason = sk.Detail + " 插件不支持"
-			}
-			label := sk.Type + "（" + reason + "）"
-			if counts[label] == 0 {
-				order = append(order, label)
-			}
-			counts[label]++
+		if strings.Contains(err.Error(), "无法识别订阅内容") || strings.Contains(err.Error(), "订阅里没有可用的节点") {
+			return nil, chainNoNodesError("")
 		}
-		parts := make([]string, 0, len(order))
-		for _, label := range order {
-			parts = append(parts, fmt.Sprintf("%d 个 %s", counts[label], label))
-		}
-		format := res.Format
-		if format == "" {
-			format = "未知"
-		}
-		return nil, fmt.Errorf("订阅解析成功（%s 格式）,但节点都用不了:%s。", format, strings.Join(parts, "、"))
+		return nil, fmt.Errorf("节点内容解析失败:%s", err.Error())
 	}
-	if len(res.Nodes) != 1 {
-		return nil, fmt.Errorf("一条链式代理只能填一个节点")
+	nodes := make([]Node, 0, len(res.Nodes))
+	for _, n := range res.Nodes {
+		if n.Type != "wireguard" {
+			nodes = append(nodes, n)
+		}
 	}
-	n := res.Nodes[0]
+	if len(nodes) == 0 {
+		reason := ""
+		if len(res.Skipped) > 0 {
+			reason = res.Skipped[0].Reason
+		}
+		return nil, chainNoNodesError(reason)
+	}
+	if len(nodes) > 1 {
+		return nil, fmt.Errorf("一条链式代理只能填一个节点,这里解析出了 %d 个", len(nodes))
+	}
+	n := nodes[0]
 	return &n, nil
+}
+
+func chainNoNodesError(reason string) error {
+	suffix := ""
+	if reason != "" {
+		suffix = "(" + reason + ")"
+	}
+	return fmt.Errorf("没有解析出可用的节点%s;支持分享链接(ss / vmess / vless / trojan / hysteria2 / tuic / anytls / mierus / socks5)、HTTP 代理(http:// https:// 或住宅代理的 主机:端口:用户名:密码),或一段 Clash / sing-box 节点配置", suffix)
 }

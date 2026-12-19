@@ -40,12 +40,29 @@ type Service struct {
 	core Core // 可为 nil
 	log  *slog.Logger
 
-	nameGuard func(ctx context.Context, next map[string]any) error
+	nameGuard    func(ctx context.Context, next map[string]any) error
+	reservedFunc func(ctx context.Context) ([]string, error)
 }
 
 // SetNameGuard 设置保存前的出站名冲突检查。为空时不检查(测试/没有订阅服务的场景)。
 func (s *Service) SetNameGuard(fn func(ctx context.Context, next map[string]any) error) {
 	s.nameGuard = fn
+}
+
+// SetReservedNames 设置站点集不能用的名字来源(节点组与内置出站名,含 dnsmasq)。
+func (s *Service) SetReservedNames(fn func(ctx context.Context) ([]string, error)) {
+	s.reservedFunc = fn
+}
+
+func (s *Service) reservedFor(ctx context.Context) []string {
+	if s.reservedFunc == nil {
+		return nil
+	}
+	ns, err := s.reservedFunc(ctx)
+	if err != nil {
+		return nil
+	}
+	return ns
 }
 
 // New 创建服务。c 可以为 nil(核心不可用时,旧路由迁移被跳过,默认节点组接口返回 ErrCoreUnavailable)。
@@ -228,17 +245,45 @@ func (s *Service) Patch(ctx context.Context, patch map[string]any) (map[string]a
 			return &ValidationError{Msg: err.Error()}
 		}
 		next := Merge(cur, clean)
+		// 上游不接受 null：Merge 会把 null 删键，这里补回让 Check 与显式字段校验一致。
+		if v, ok := patch["clientRoutes"]; ok && v == nil {
+			next["clientRoutes"] = nil
+		}
+		if v, ok := patch["chainProxies"]; ok && v == nil {
+			next["chainProxies"] = nil
+		}
+		if rv, ok := patch["routing"]; ok {
+			if rv == nil {
+				next["routing"] = nil
+			} else if rm, ok := rv.(map[string]any); ok {
+				if nr, ok := next["routing"].(map[string]any); ok {
+					if c, has := rm["custom"]; has && c == nil {
+						nr["custom"] = nil
+					}
+					if pv, has := rm["policies"]; has && pv == nil {
+						nr["policies"] = nil
+					}
+				}
+			}
+		}
+		if sm, ok := next["serverInfo"].(map[string]any); ok && patch["serverInfo"] != nil {
+			for _, k := range []string{"name", "icon", "iconSvg", "region"} {
+				if _, has := sm[k]; !has {
+					sm[k] = ""
+				}
+			}
+		}
 		dropRemovedKeys(next) // 老面板/旧备份里可能还带着 businessPreference,别让它回到库里
 		if _, patched := patch["routing"]; patched {
 			s.migrate(ctx, next) // 新写入的 routing 同样可能带旧字段(例如从旧备份导入)
+		}
+		if err := CheckWithReserved(next, s.reservedFor(ctx)); err != nil {
+			return &ValidationError{Msg: err.Error()}
 		}
 		if s.nameGuard != nil && (patch["routing"] != nil || patch["chainProxies"] != nil) {
 			if err := s.nameGuard(ctx, next); err != nil {
 				return &ValidationError{Msg: err.Error()}
 			}
-		}
-		if err := Check(next); err != nil {
-			return &ValidationError{Msg: err.Error()}
 		}
 		stored, result = next, next
 		return nil
@@ -286,7 +331,7 @@ func (s *Service) UpdateServer(ctx context.Context, id string, change func(serve
 			return &ValidationError{Msg: err.Error()}
 		}
 		merged := Merge(cur, clean)
-		if err := Check(merged); err != nil {
+		if err := CheckWithReserved(merged, s.reservedFor(ctx)); err != nil {
 			return &ValidationError{Msg: err.Error()}
 		}
 		stored = merged
@@ -320,7 +365,7 @@ func (s *Service) UpdatePolicies(ctx context.Context, change func(list []any) ([
 		clean := prepare(cur, map[string]any{"routing": map[string]any{"policies": next}})
 		merged := Merge(cur, clean)
 		s.migrate(ctx, merged)
-		if err := Check(merged); err != nil {
+		if err := CheckWithReserved(merged, s.reservedFor(ctx)); err != nil {
 			return &ValidationError{Msg: err.Error()}
 		}
 		stored = merged
@@ -339,20 +384,19 @@ func (s *Service) UpdatePolicies(ctx context.Context, change func(list []any) ([
 // serverInfo 是整份覆盖(传 {} = 全用默认),所以先把 cur 里的旧值摘掉,免得被深度合并留下旧字段。
 // clean 必须是 prepare 返回的副本;cur 必须是 effective 得到的副本(都可以随意改)。
 func normalizeClientApp(cur, clean map[string]any) error {
-	if v, ok := clean["shareRegions"]; ok && v != nil {
+	if v, ok := clean["shareRegions"]; ok {
 		norm, err := clientapp.NormalizeShareRegions(v)
 		if err != nil {
 			return err
 		}
 		clean["shareRegions"] = norm
 	}
-	if v, ok := clean["serverInfo"]; ok && v != nil {
+	if v, ok := clean["serverInfo"]; ok {
 		norm, err := clientapp.NormalizeServerInfo(v)
 		if err != nil {
 			return err
 		}
 		clean["serverInfo"] = norm
-		delete(cur, "serverInfo")
 	}
 	return nil
 }
@@ -361,7 +405,7 @@ func normalizeClientApp(cur, clean map[string]any) error {
 // 只在补丁带了 servers 时做:档案里已有的旧数据不会拦住不相关的保存。servers 是整份数组,合并时整体替换。
 func normalizeServers(clean map[string]any) error {
 	v, ok := clean["servers"]
-	if !ok || v == nil {
+	if !ok {
 		return nil
 	}
 	norm, err := shareservers.Normalize(v)

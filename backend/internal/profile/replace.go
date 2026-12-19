@@ -38,7 +38,7 @@ func (s *Service) buildReplace(ctx context.Context, cur, in map[string]any) (map
 	}
 	next := effective(clean)
 	s.migrate(ctx, next) // 旧版备份里的分流可能还带老字段
-	if err := Check(next); err != nil {
+	if err := CheckWithReserved(next, s.reservedFor(ctx)); err != nil {
 		return nil, &ValidationError{Msg: err.Error()}
 	}
 	return next, nil

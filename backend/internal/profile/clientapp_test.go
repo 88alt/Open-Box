@@ -12,7 +12,7 @@ import (
 	"github.com/timeflysoon/Open-Box/backend/internal/clientapp"
 )
 
-const okRegions = `[{"id":"jp","name" : " 日本 ","regions":["JP"],"rules":[{"type":"geosite","value":"cn","action":"proxy"}],"catchAll":"direct"}]`
+const okRegions = `[{"id":"jp","name" : " 日本 ","regions":["JP"],"rules":[{"type":"geosite","value":"cn","action":"proxy"}],"catchAll":"direct","default":true}]`
 
 // 校验不过:返回 *ValidationError(接口回 400),已保存的内容原样不动。
 func TestPatchRejectsBadShareRegionsAndServerInfoWithoutWriting(t *testing.T) {
@@ -30,11 +30,11 @@ func TestPatchRejectsBadShareRegionsAndServerInfoWithoutWriting(t *testing.T) {
 		{"地区重复占用", `{"shareRegions":[{"id":"a","name":"a","regions":["CN"],"rules":[],"catchAll":"direct"},{"id":"x","name":"x","regions":["CN"],"rules":[],"catchAll":"direct"}]}`, "region CN is in both a and x"},
 		{"没有名称", `{"shareRegions":[{"id":"a","regions":[],"rules":[],"catchAll":"direct"}]}`, "name is required"},
 		{"不是数组", `{"shareRegions":{}}`, "must be an array"},
-		{"名称过长", `{"serverInfo":{"name":"` + strings.Repeat("a", 41) + `"}}`, "name is longer than 40"},
-		{"svg 不对", `{"serverInfo":{"iconSvg":"<p/>"}}`, "iconSvg must start with <svg"},
+		{"名称过长", `{"serverInfo":{"name":"` + strings.Repeat("a", 41) + `"}}`, "serverInfo.name must be a string (<= 40 chars)"},
+		{"svg 不对", `{"serverInfo":{"iconSvg":"<p/>"}}`, "serverInfo.iconSvg must be SVG markup"},
 		{"不是对象", `{"serverInfo":[]}`, "must be an object"},
 		// 同一个补丁里别的字段合法也不放行:整个补丁作废
-		{"和合法字段一起", `{"ipv6":true,"serverInfo":{"region":"cn"}}`, "region must be"},
+		{"和合法字段一起", `{"ipv6":true,"serverInfo":{"region":"cn"}}`, "serverInfo.region must be a two-letter country code or empty"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -62,11 +62,11 @@ func TestPatchStoresNormalizedShareRegions(t *testing.T) {
 		t.Fatal(err)
 	}
 	g := got["shareRegions"].([]any)[0].(map[string]any)
-	if g["name"] != "日本" {
-		t.Errorf("名称应去空白: %q", g["name"])
+	if g["name"] != " 日本 " {
+		t.Errorf("511 原样保存名称: %q", g["name"])
 	}
-	if d, _ := g["dns"].(map[string]any); d == nil || d["direct"] != "wan" || d["directPort"] != 53.0 {
-		t.Errorf("缺的 dns 应补默认值: %v", g["dns"])
+	if _, has := g["dns"]; has {
+		t.Errorf("511 不在保存时补 dns: %v", g["dns"])
 	}
 	again, err := svc.Get(context.Background())
 	if err != nil || !reflect.DeepEqual(again["shareRegions"], got["shareRegions"]) {
@@ -91,12 +91,8 @@ func TestPatchShareRegionsResetForms(t *testing.T) {
 	if _, err := svc.Patch(ctx, j(t, `{"shareRegions":`+okRegions+`}`)); err != nil {
 		t.Fatal(err)
 	}
-	got, err = svc.Patch(ctx, j(t, `{"shareRegions":null}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, has := got["shareRegions"]; has {
-		t.Fatalf("null 应删掉这个键: %v", got["shareRegions"])
+	if _, err = svc.Patch(ctx, j(t, `{"shareRegions":null}`)); err == nil || !strings.Contains(err.Error(), "shareRegions must be an array") {
+		t.Fatalf("null 应被 511 校验拒绝: %v", err)
 	}
 }
 
@@ -111,15 +107,15 @@ func TestPatchServerInfoReplacesWholesale(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(got["serverInfo"], map[string]any{"name": "办公室"}) {
-		t.Fatalf("没给的字段应该没了,而不是留着旧值: %v", got["serverInfo"])
+	if !reflect.DeepEqual(got["serverInfo"], map[string]any{"name": "办公室", "icon": "US", "iconSvg": "<svg/>", "region": "JP"}) {
+		t.Fatalf("511 按字段深度合并: %v", got["serverInfo"])
 	}
 	got, err = svc.Patch(ctx, j(t, `{"serverInfo":{}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m, ok := got["serverInfo"].(map[string]any); !ok || len(m) != 0 {
-		t.Fatalf("{} 应清空为全用默认: %#v", got["serverInfo"])
+	if m, ok := got["serverInfo"].(map[string]any); !ok || m["name"] != "办公室" {
+		t.Fatalf("{} 不清理既有字段: %#v", got["serverInfo"])
 	}
 	// 不碰 serverInfo 的补丁不会动它
 	if _, err := svc.Patch(ctx, j(t, `{"serverInfo":{"name":"保留"}}`)); err != nil {
@@ -129,13 +125,9 @@ func TestPatchServerInfoReplacesWholesale(t *testing.T) {
 	if err != nil || got["serverInfo"].(map[string]any)["name"] != "保留" {
 		t.Fatalf("无关补丁不该动 serverInfo: %v %v", got["serverInfo"], err)
 	}
-	// null 删掉键
-	got, err = svc.Patch(ctx, j(t, `{"serverInfo":null}`))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, has := got["serverInfo"]; has {
-		t.Fatalf("null 应删掉 serverInfo: %v", got["serverInfo"])
+	// null 被 511 校验拒绝
+	if _, err = svc.Patch(ctx, j(t, `{"serverInfo":null}`)); err == nil || !strings.Contains(err.Error(), "serverInfo must be an object") {
+		t.Fatalf("null 应被拒绝: %v", err)
 	}
 }
 
@@ -205,10 +197,10 @@ func TestPatchRejectsBadServersWithoutWriting(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := []struct{ name, patch, want string }{
-		{"端口重复", `{"servers":[{"id":"a","name":"a","protocol":"mixed","port":7080},{"id":"b","name":"b","protocol":"mixed","port":7080}]}`, "同一个端口"},
-		{"没有名称", `{"servers":[{"id":"a","protocol":"mixed","port":7080}]}`, "名称不能为空"},
-		{"不是数组", `{"servers":{}}`, "必须是数组"},
-		{"和合法字段一起", `{"ipv6":true,"servers":[{"id":"a","name":"a","protocol":"vless","port":1,"uuid":"x"}]}`, "uuid 格式不对"},
+		{"端口重复", `{"servers":[{"id":"a","name":"a","protocol":"mixed","port":7080},{"id":"b","name":"b","protocol":"mixed","port":7080}]}`, "port duplicated: 7080"},
+		{"没有名称", `{"servers":[{"id":"a","protocol":"mixed","port":7080}]}`, "servers[].name must be a non-empty string"},
+		{"不是数组", `{"servers":{}}`, "servers must be an array"},
+		{"和合法字段一起", `{"ipv6":true,"servers":[{"id":"a","name":"a","protocol":"vless","port":1,"uuid":"x"}]}`, "servers[].uuid must be a UUID for vless"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -238,7 +230,7 @@ func TestPatchStoresNormalizedServers(t *testing.T) {
 	}
 	list := got["servers"].([]any)
 	s0 := list[0].(map[string]any)
-	if len(list) != 2 || s0["name"] != "客厅" || s0["address"] != "router.lan" {
+	if len(list) != 2 || s0["name"] != " 客厅 " || s0["address"] != " router.lan " {
 		t.Fatalf("应规整后保存: %v", list)
 	}
 	// 读回来端口仍是数字(落盘 JSON 往返)

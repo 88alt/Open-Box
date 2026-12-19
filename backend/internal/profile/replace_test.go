@@ -10,7 +10,7 @@ import (
 func TestReplaceIsWholesaleButKeepsAbsentOptionalParts(t *testing.T) {
 	svc, _ := newSvc(t, nil)
 	ctx := context.Background()
-	if _, err := svc.Patch(ctx, j(t, `{"ipv6":true,"testUrl":"https://a.test/204","chainProxies":[{"id":"c1","name":"链","link":"ss://YWVzLTEyOC1nY206cA==@1.2.3.4:443#x","upstream":"u","enabled":true}],"clientRoutes":[{"id":"r1"}],"servers":[]}`)); err != nil {
+	if _, err := svc.Patch(ctx, j(t, `{"ipv6":true,"testUrl":"https://a.test/204","chainProxies":[{"id":"c1","name":"链","link":"ss://YWVzLTEyOC1nY206cA==@1.2.3.4:443#x","upstream":"u","enabled":true}],"clientRoutes":[{"id":"r1","name":"终端","sources":["192.168.1.0/24"],"outbound":"direct"}],"servers":[]}`)); err != nil {
 		t.Fatal(err)
 	}
 	// 文件里没有 ipv6 / testUrl(整体替换,回默认),也没有三个可选部分(沿用现状)
@@ -43,7 +43,7 @@ func TestReplaceIsWholesaleButKeepsAbsentOptionalParts(t *testing.T) {
 func TestReplaceFileOptionalPartsOverrideAndNullMeansAbsent(t *testing.T) {
 	svc, _ := newSvc(t, nil)
 	ctx := context.Background()
-	if _, err := svc.Patch(ctx, j(t, `{"clientRoutes":[{"id":"r1"}]}`)); err != nil {
+	if _, err := svc.Patch(ctx, j(t, `{"clientRoutes":[{"id":"r1","name":"终端","sources":["192.168.1.0/24"],"outbound":"direct"}]}`)); err != nil {
 		t.Fatal(err)
 	}
 	got, err := svc.Replace(ctx, j(t, `{"clientRoutes":[],"chainProxies":null,"ipv6":null}`))

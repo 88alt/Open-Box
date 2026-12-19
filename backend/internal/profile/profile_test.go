@@ -349,7 +349,7 @@ func TestBusinessPreferenceIsDropped(t *testing.T) {
 func TestPatchPersistsFullProfileAndKeepsUnknownKeys(t *testing.T) {
 	svc, st := newSvc(t, nil)
 	ctx := context.Background()
-	got, err := svc.Patch(ctx, j(t, `{"ipv6":true,"dns":{"mode":"hijack"},"shareRegions":[{"id":"a","name":"甲","regions":["JP"],"rules":[],"catchAll":"direct"}],"serverInfo":{"name":"家里"},"someFutureKey":{"k":"v"}}`))
+	got, err := svc.Patch(ctx, j(t, `{"ipv6":true,"dns":{"mode":"hijack"},"shareRegions":[{"id":"a","name":"甲","regions":["JP"],"rules":[],"catchAll":"direct","default":true}],"serverInfo":{"name":"家里"},"someFutureKey":{"k":"v"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}

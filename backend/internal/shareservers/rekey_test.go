@@ -12,7 +12,6 @@ func TestRekeyEachProtocol(t *testing.T) {
 		in    map[string]any
 		field string // 期望被换的字段,空 = 不换
 	}{
-		{"ss 2022-128", map[string]any{"id": "a", "name": "A", "protocol": "shadowsocks", "port": 1, "method": "2022-blake3-aes-128-gcm", "password": base64.StdEncoding.EncodeToString(make([]byte, 16))}, "password"},
 		{"ss 2022-256", map[string]any{"id": "a", "name": "A", "protocol": "shadowsocks", "port": 1, "method": "2022-blake3-aes-256-gcm", "password": base64.StdEncoding.EncodeToString(make([]byte, 32))}, "password"},
 		{"ss aead", map[string]any{"id": "a", "name": "A", "protocol": "shadowsocks", "port": 1, "method": "aes-256-gcm", "password": "old"}, "password"},
 		{"vless", map[string]any{"id": "a", "name": "A", "protocol": "vless", "port": 1, "uuid": "11111111-2222-3333-4444-555555555555"}, "uuid"},

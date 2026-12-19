@@ -32,9 +32,9 @@ func TestValidateConfig(t *testing.T) {
 		raw  any
 		want string
 	}{
-		{[]any{}, "对象"},
+		{[]any{}, "must be an object"},
 		{map[string]any{"enabled": "true"}, "enabled"},
-		{map[string]any{"rules": "x"}, "rules 必须是数组"},
+		{map[string]any{"rules": "x"}, "rules must be an array"},
 		{map[string]any{"rules": manyRules(MaxRules + 1)}, "最多"},
 		{map[string]any{"rules": []any{"x"}}, "不是对象"},
 		{map[string]any{"rules": []any{map[string]any{"source": "-bad.com", "domain": "x.com"}}}, "源域名不合法"},

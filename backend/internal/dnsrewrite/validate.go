@@ -65,11 +65,11 @@ func ValidateConfig(raw any) error {
 	}
 	m, ok := raw.(map[string]any)
 	if !ok {
-		return fmt.Errorf("dns.rewrite 必须是对象")
+		return fmt.Errorf("dns.rewrite must be an object")
 	}
 	if v, has := m["enabled"]; has && v != nil {
 		if _, ok := v.(bool); !ok {
-			return fmt.Errorf("dns.rewrite.enabled 必须是 true 或 false")
+			return fmt.Errorf("dns.rewrite.enabled must be a boolean")
 		}
 	}
 	v, has := m["rules"]
@@ -78,7 +78,7 @@ func ValidateConfig(raw any) error {
 	}
 	rules, ok := v.([]any)
 	if !ok {
-		return fmt.Errorf("dns.rewrite.rules 必须是数组")
+		return fmt.Errorf("dns.rewrite.rules must be an array")
 	}
 	if len(rules) > MaxRules {
 		return fmt.Errorf("DNS 重写最多 %d 条", MaxRules)
