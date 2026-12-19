@@ -303,7 +303,7 @@ func parse(w http.ResponseWriter, raw map[string]any) (subs.Input, subs.Source, 
 		return fail("autoUpdate 必须是对象或 null")
 	}
 	if in.NodeDNS, in.NodeDNSSet, ok = obj(raw, "nodeDns"); !ok {
-		return fail("nodeDns 必须是对象或 null")
+		return fail("nodeDns must be an object")
 	}
 	if v, has := raw["nodeDnsAuto"]; has && v != nil {
 		b, isBool := v.(bool)

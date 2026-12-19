@@ -1,6 +1,7 @@
 package profile
 
 import (
+	"encoding/json"
 	"fmt"
 	"math"
 	"net/netip"
@@ -11,6 +12,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsrewrite"
 	"github.com/timeflysoon/Open-Box/backend/internal/fakeipfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/nodeport"
@@ -377,6 +379,12 @@ func checkDNS(p map[string]any) error {
 	}
 	if err := checkDNSRewrite(dns); err != nil {
 		return err
+	}
+	if fv, has := dns["filter"]; has && fv != nil {
+		b, _ := json.Marshal(fv)
+		if _, err := dnsfilter.ParseSettings(b); err != nil {
+			return err
+		}
 	}
 	for _, side := range []string{"direct", "proxy"} {
 		if err := wantEnum(dns, side+"Protocol", "dns."+side+"Protocol", dnsProtocols); err != nil {

@@ -115,7 +115,7 @@ func NormalizeSettings(v any) (Settings, error) {
 	if x, ok := m["intervalHours"]; ok {
 		n, err := asInt(x)
 		if err != nil || n < minIntervalHours || n > maxIntervalHours {
-			return Settings{}, fmt.Errorf("intervalHours must be an integer between %d and %d", minIntervalHours, maxIntervalHours)
+			return Settings{}, fmt.Errorf("bandwidth.intervalHours must be a positive whole number of hours representable in milliseconds")
 		}
 		out.IntervalHours = n
 	}
@@ -123,14 +123,14 @@ func NormalizeSettings(v any) (Settings, error) {
 		out.hasUnit = true
 		u, isStr := x.(string)
 		if !isStr || (u != UnitHours && u != UnitDays) {
-			return Settings{}, fmt.Errorf("intervalUnit must be %q or %q", UnitHours, UnitDays)
+			return Settings{}, fmt.Errorf("bandwidth.intervalUnit must be hours or days")
 		}
 		out.IntervalUnit = u
 	}
 	if x, ok := m["maxDownloadMB"]; ok {
 		n, err := asInt(x)
 		if err != nil || n < minDownloadMB || n > maxDownloadMB {
-			return Settings{}, fmt.Errorf("maxDownloadMB must be an integer between %d and %d", minDownloadMB, maxDownloadMB)
+			return Settings{}, fmt.Errorf("bandwidth.maxDownloadMB must be an integer 1-1024")
 		}
 		out.MaxDownloadMB = n
 	}
@@ -138,7 +138,7 @@ func NormalizeSettings(v any) (Settings, error) {
 		out.hasStart = true
 		n, err := asInt(x)
 		if err != nil || n < 0 || n > 23 {
-			return Settings{}, fmt.Errorf("startHour must be an integer between 0 and 23")
+			return Settings{}, fmt.Errorf("bandwidth.startHour must be an integer 0-23")
 		}
 		out.StartHour = n
 	}
@@ -146,11 +146,11 @@ func NormalizeSettings(v any) (Settings, error) {
 	if x, ok := m["endpoint"]; ok {
 		e, isStr := x.(string)
 		if !isStr {
-			return Settings{}, fmt.Errorf("endpoint must be a string")
+			return Settings{}, fmt.Errorf("bandwidth.endpoint must be a string")
 		}
 		e = strings.TrimSpace(e)
 		if e != "" && !validEndpoint(e) {
-			return Settings{}, fmt.Errorf("endpoint must be one of %s, %s, %s, %s", EndpointCloudflare, EndpointApple, EndpointCachefly, EndpointCustom)
+			return Settings{}, fmt.Errorf("bandwidth.endpoint must be one of cloudflare, apple, cachefly, custom")
 		}
 		if e != "" {
 			out.Endpoint = e
@@ -164,7 +164,7 @@ func NormalizeSettings(v any) (Settings, error) {
 	if ok {
 		u, isStr := x.(string)
 		if !isStr {
-			return Settings{}, fmt.Errorf("customUrl must be a string")
+			return Settings{}, fmt.Errorf("bandwidth.customUrl must be a string")
 		}
 		out.CustomURL = strings.TrimSpace(u)
 	}

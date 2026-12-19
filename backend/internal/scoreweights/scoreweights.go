@@ -27,7 +27,7 @@ func Normalize(v any) (Weights, error) {
 	}
 	m, ok := v.(map[string]any)
 	if !ok {
-		return Weights{}, fmt.Errorf("nodeScoreWeights must be an object")
+		return Weights{}, fmt.Errorf("nodeScoreWeights must contain three percentages adding up to 100")
 	}
 	var out Weights
 	for _, f := range []struct {
@@ -36,16 +36,16 @@ func Normalize(v any) (Weights, error) {
 	}{{"latency", &out.Latency}, {"download", &out.Download}, {"jitter", &out.Jitter}} {
 		raw, present := m[f.key]
 		if !present {
-			return Weights{}, fmt.Errorf("nodeScoreWeights.%s is required", f.key)
+			return Weights{}, fmt.Errorf("nodeScoreWeights must contain three percentages adding up to 100")
 		}
 		n, ok := toFloat(raw)
 		if !ok || math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 100 {
-			return Weights{}, fmt.Errorf("nodeScoreWeights.%s must be a number between 0 and 100", f.key)
+			return Weights{}, fmt.Errorf("nodeScoreWeights must contain three percentages adding up to 100")
 		}
 		*f.dst = round10(n)
 	}
 	if math.Abs(out.Latency+out.Download+out.Jitter-100) > sumTolerance {
-		return Weights{}, fmt.Errorf("nodeScoreWeights must add up to 100")
+		return Weights{}, fmt.Errorf("nodeScoreWeights must contain three percentages adding up to 100")
 	}
 	return out, nil
 }

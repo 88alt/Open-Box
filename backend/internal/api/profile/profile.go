@@ -2,10 +2,12 @@
 package profile
 
 import (
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strings"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsfilter"
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/profile"
 )
@@ -64,6 +66,16 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	var patch map[string]any
 	if !httpx.DecodeJSONObject(w, r, &patch, maxPatchBody, "patch must be an object") {
 		return
+	}
+	// 511/462:先按补丁里的 dns.filter 原样校验(不先与旧档合并,缺 enabled 就报 enabled 文案)。
+	if dns, ok := patch["dns"].(map[string]any); ok {
+		if fv, has := dns["filter"]; has && fv != nil {
+			b, _ := json.Marshal(fv)
+			if _, err := dnsfilter.ParseSettings(b); err != nil {
+				httpx.Error(w, http.StatusBadRequest, err.Error())
+				return
+			}
+		}
 	}
 	p, err := h.p.Patch(r.Context(), patch)
 	if err != nil {

@@ -80,9 +80,41 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, map[string]any{"shares": shares})
 }
 
-func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
+func decodeBody(w http.ResponseWriter, r *http.Request) (body, bool) {
+	var raw map[string]any
+	if !httpx.DecodeJSON(w, r, &raw, maxBody) {
+		return body{}, false
+	}
 	var b body
-	if !httpx.DecodeJSON(w, r, &b, maxBody) {
+	str := func(k string) *string {
+		if v, ok := raw[k].(string); ok {
+			return &v
+		}
+		return nil
+	}
+	b.Name, b.Host, b.Protocol, b.Token = str("name"), str("host"), str("protocol"), str("token")
+	if v, ok := raw["enabled"].(bool); ok {
+		b.Enabled = &v
+	}
+	if v, ok := raw["regenerate"].(bool); ok {
+		b.Regenerate = v
+	}
+	// 511:subscriptionIds 不是字符串数组时按没选订阅处理(由服务回 select at least one subscription)。
+	if arr, ok := raw["subscriptionIds"].([]any); ok {
+		ids := make([]string, 0, len(arr))
+		for _, it := range arr {
+			if s, ok := it.(string); ok {
+				ids = append(ids, s)
+			}
+		}
+		b.SubscriptionIDs = &ids
+	}
+	return b, true
+}
+
+func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
+	b, ok := decodeBody(w, r)
+	if !ok {
 		return
 	}
 	sh, err := h.s.Create(r.Context(), b.input())
@@ -94,8 +126,8 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
-	var b body
-	if !httpx.DecodeJSON(w, r, &b, maxBody) {
+	b, ok := decodeBody(w, r)
+	if !ok {
 		return
 	}
 	in := b.input()

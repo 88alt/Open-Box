@@ -406,7 +406,8 @@ func (s *Service) Save(ctx context.Context, in SaveInput) (List, error) {
 	var old *Set
 	if in.ID != "" {
 		if !idRe.MatchString(in.ID) {
-			return List{}, ErrNotFound
+			// 511:POST 带非法 id 保存回 400 规则集不存在;合法形状但不存在仍是 404。
+			return List{}, &InputError{Msg: "规则集不存在"}
 		}
 		i := slices.IndexFunc(cur.Sets, func(st Set) bool { return st.ID == in.ID })
 		if i < 0 {
