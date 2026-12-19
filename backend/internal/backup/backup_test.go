@@ -148,11 +148,11 @@ func TestExportAllParts(t *testing.T) {
 	}
 	// 节点按订阅顺序摊平:b 的在前;订阅 id 和节点字段在同一层
 	n0 := nodes[0].(map[string]any)
-	if n0["subscription"] != "b" || n0["tag"] != "n3" || n0["type"] != "ss" || n0["server"] != "c.test" || n0["server_port"] != float64(1) {
+	if n0["subscriptionId"] != "b" || n0["tag"] != "n3" || n0["type"] != "ss" || n0["server"] != "c.test" || n0["server_port"] != float64(1) {
 		t.Fatalf("%v", n0)
 	}
 	n1 := nodes[1].(map[string]any)
-	if n1["subscription"] != "a" || n1["fields"].(map[string]any)["password"] != "p" {
+	if n1["subscriptionId"] != "a" || n1["fields"].(map[string]any)["password"] != "p" {
 		t.Fatalf("%v", n1)
 	}
 	if m["panelSettings"].(map[string]any)["config/theme"] != "dark" || m["backgroundImage"] != "data:image/png;base64,AAAA" {
