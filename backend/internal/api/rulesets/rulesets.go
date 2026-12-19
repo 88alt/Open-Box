@@ -268,9 +268,6 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 		httpx.Message(w, http.StatusServiceUnavailable, "规则集立即更新未启用")
 		return
 	}
-	var body struct {
-		URL string `json:"url"`
-	}
 	rawBody, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxRefreshBody))
 	if rerr != nil {
 		var tooLarge *http.MaxBytesError
@@ -281,13 +278,18 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 		httpx.Message(w, http.StatusBadRequest, "Invalid rule")
 		return
 	}
+	// 511:先解成 map[string]any,顶层数组/标量的类型错误文案为 map[string]interface {};
+	// url 不是字符串按空处理(随后回规则集链接非法)。
+	bodyURL := ""
 	if strings.TrimSpace(string(rawBody)) != "" {
-		if err := json.Unmarshal(rawBody, &body); err != nil {
+		var m map[string]any
+		if err := json.Unmarshal(rawBody, &m); err != nil {
 			httpx.Message(w, http.StatusBadRequest, err.Error())
 			return
 		}
+		bodyURL, _ = m["url"].(string)
 	}
-	u, valid := validRuleListURL(body.URL)
+	u, valid := validRuleListURL(bodyURL)
 	if !valid {
 		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
 		return

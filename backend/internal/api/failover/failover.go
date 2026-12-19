@@ -5,6 +5,8 @@
 package failover
 
 import (
+	"encoding/json"
+	"io"
 	"net/http"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/failover"
@@ -80,18 +82,17 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 
 // recheck:对不存在的组回 404(「组不存在回 404」);组在就让管理器把它的节点强制全测一遍(没有管理器时如实回 501)。
 func (h *handlers) recheck(w http.ResponseWriter, r *http.Request) {
-	var req struct {
-		ID string `json:"id"`
-	}
-	if !httpx.DecodeJSON(w, r, &req, 4<<10) {
-		return
-	}
-	if req.ID == "" {
+	// 511:坏 JSON/数组/null/标量一律当没带 id,回 400 id required。
+	raw, _ := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
+	var m map[string]any
+	_ = json.Unmarshal(raw, &m)
+	id, _ := m["id"].(string)
+	if id == "" {
 		httpx.Error(w, http.StatusBadRequest, "id required")
 		return
 	}
 	if h.d.Manager != nil {
-		if !h.d.Manager.Recheck(req.ID) {
+		if !h.d.Manager.Recheck(id) {
 			httpx.Error(w, http.StatusNotFound, "unknown failover group")
 			return
 		}
@@ -104,7 +105,7 @@ func (h *handlers) recheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for _, g := range p {
-		if g.ID == req.ID {
+		if g.ID == id {
 			httpx.Error(w, http.StatusNotImplemented, notReady)
 			return
 		}

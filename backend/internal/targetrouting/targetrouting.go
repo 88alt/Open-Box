@@ -533,15 +533,16 @@ type RemoveRequest struct {
 // Remove 从站点集里删掉一条手写规则(连同它的备注)。规则集里的条目不能删(*InputError);站点集不存在回 *InputError;
 // 站点集里已经没有这条规则时 Changed=false(删除是幂等的)。
 func (s *Service) Remove(ctx context.Context, req RemoveRequest) (*Change, error) {
+	// 511:value 为空先回 Invalid rule(空体/{}/null 都是这个);其余不可在此删除的情况回固定文案。
+	if strings.TrimSpace(req.Value) == "" {
+		return nil, &InputError{Msg: "Invalid rule"}
+	}
 	if req.Source != SourcePolicy {
 		return nil, &InputError{Msg: "This rule cannot be deleted here"}
 	}
 	field, ok := fieldOf(req.Type)
-	if !ok {
+	if !ok || strings.TrimSpace(req.PolicyID) == "" {
 		return nil, &InputError{Msg: "This rule cannot be deleted here"}
-	}
-	if strings.TrimSpace(req.Value) == "" || strings.TrimSpace(req.PolicyID) == "" {
-		return nil, &InputError{Msg: "Invalid rule"}
 	}
 	want := canon(field, req.Value)
 	return s.write(ctx, func(list []any) error {

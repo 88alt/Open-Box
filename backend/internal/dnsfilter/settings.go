@@ -64,6 +64,9 @@ func Default() Settings {
 // ParseSettings 按 511 实测的 PUT /dns-filter 口径校验并规整设置。
 // 提示语与 JSON 解析错误都对齐 511;allowDomains 保持原样(511 不转小写、允许 IP 和通配符)。
 func ParseSettings(raw []byte) (Settings, error) {
+	if len(strings.TrimSpace(string(raw))) == 0 {
+		return Settings{}, errors.New("dns.filter must be an object")
+	}
 	var v any
 	if err := json.Unmarshal(raw, &v); err != nil {
 		return Settings{}, err

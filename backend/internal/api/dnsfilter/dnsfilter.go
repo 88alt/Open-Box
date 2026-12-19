@@ -92,19 +92,23 @@ func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusServiceUnavailable, "名单应用不可用")
 		return
 	}
+	// 511:先解成 map[string]any;顶层数组/标量的类型错误文案为 map[string]interface {};
+	// 字段类型不符按零值处理(null/update 非布尔按 false,listId 非字符串按空)。
 	var req struct {
-		Update bool   `json:"update"`
-		ListID string `json:"listId"`
+		Update bool
+		ListID string
 	}
 	if raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10)); err != nil {
 		httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
 		return
 	} else if len(strings.TrimSpace(string(raw))) > 0 {
-		if err := json.Unmarshal(raw, &req); err != nil {
-			// 511:语法/类型错误直接回 Go json.Unmarshal 原文。
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
 			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
+		req.Update, _ = m["update"].(bool)
+		req.ListID, _ = m["listId"].(string)
 	}
 	req.ListID = strings.TrimSpace(req.ListID)
 	if req.ListID != "" {
