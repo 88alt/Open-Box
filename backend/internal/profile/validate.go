@@ -40,7 +40,7 @@ const (
 // 唯一会改动入参的是 traffic.keepMonths:超出 1~36 时夹到范围内(前端的约定),而不是报错。
 func Check(p map[string]any) error {
 	// clientSystemDns:客户端直连 DNS 是否用当前网络(默认开,对齐上游 v0.1.509 的同名档案字段)
-	for _, k := range []string{"ipv6", "directForNodes", "directBypass", "rejectQuic", "clientSystemDns"} {
+	for _, k := range []string{"ipv6", "directForNodes", "directBypass", "rejectQuic", "clientSystemDns", "restartOnFlip", "restartOnClassFlip"} {
 		if err := wantBool(p, k, k); err != nil {
 			return err
 		}
@@ -48,8 +48,11 @@ func Check(p map[string]any) error {
 	if err := wantEnum(p, "ipv6Proxy", "ipv6Proxy", ipv6ProxyModes); err != nil {
 		return err
 	}
-	if err := wantEnum(p, "bypassPortsMode", "bypassPortsMode", portsModes); err != nil {
-		return err
+	if v, ok := p["bypassPortsMode"]; ok {
+		str, isStr := v.(string)
+		if !isStr || (str != "blacklist" && str != "whitelist") {
+			return fmt.Errorf(`bypassPortsMode must be "blacklist" or "whitelist"`)
+		}
 	}
 	if err := wantRegion(p, "region", "region"); err != nil {
 		return err
@@ -170,7 +173,7 @@ func checkPorts(m map[string]any, key string) error {
 		return err
 	}
 	if len(s) > maxPortsLen {
-		return fmt.Errorf("%s 太长(上限 %d 字符)", key, maxPortsLen)
+		return fmt.Errorf(`%s must be empty or ports / ranges like "21114-21119, 2233"`, key)
 	}
 	// 与上游 parsePortSpec 同一口径:逗号或空白分隔,只认 ASCII 的「,」。
 	// 全角逗号 / 全角连字符不在分隔符里,会整条落到「不是有效端口」——上游也是这么拒的
@@ -183,14 +186,14 @@ func checkPorts(m map[string]any, key string) error {
 		lo, hi, isRange := strings.Cut(part, "-")
 		a, errA := parsePort(strings.TrimSpace(lo))
 		if errA != nil {
-			return fmt.Errorf("%s 里的「%s」不是有效端口(写法如 21114-21119, 2233)", key, part)
+			return fmt.Errorf(`%s must be empty or ports / ranges like "21114-21119, 2233"`, key)
 		}
 		if !isRange {
 			continue
 		}
 		b, errB := parsePort(strings.TrimSpace(hi))
 		if errB != nil || a > b {
-			return fmt.Errorf("%s 里的「%s」不是有效端口范围", key, part)
+			return fmt.Errorf(`%s must be empty or ports / ranges like "21114-21119, 2233"`, key)
 		}
 	}
 	return nil
@@ -218,11 +221,11 @@ func checkHTTPURL(m map[string]any, key string) error {
 		return err
 	}
 	if len(s) > maxURLLen {
-		return fmt.Errorf("%s 太长", key)
+		return fmt.Errorf("%s must be an http(s) URL", key)
 	}
 	u, perr := url.Parse(s)
 	if perr != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		return fmt.Errorf("%s 必须是 http:// 或 https:// 开头的地址", key)
+		return fmt.Errorf("%s must be an http(s) URL", key)
 	}
 	return nil
 }
@@ -239,15 +242,15 @@ func checkExpectedStatus(m map[string]any, key string) error {
 	}
 	segs := strings.FieldsFunc(s, func(r rune) bool { return r == '/' || r == ',' })
 	if len(segs) == 0 {
-		return fmt.Errorf("%s 的写法不对(例如 200-399 或 204,多段用 / 连接)", key)
+		return fmt.Errorf(`%s must be status codes or ranges joined by "/", like 200-399 or 204`, key)
 	}
 	for _, seg := range segs {
 		seg = strings.TrimSpace(seg)
 		if !statusSegment.MatchString(seg) {
-			return fmt.Errorf("%s 的写法不对(例如 200-399 或 204,多段用 / 连接)", key)
+			return fmt.Errorf(`%s must be status codes or ranges joined by "/", like 200-399 or 204`, key)
 		}
 		if lo, hi, isRange := strings.Cut(seg, "-"); isRange && lo > hi {
-			return fmt.Errorf("%s 里的范围「%s」起点大于终点", key, seg)
+			return fmt.Errorf(`%s must be status codes or ranges joined by "/", like 200-399 or 204`, key)
 		}
 	}
 	return nil
@@ -264,6 +267,39 @@ func checkRouting(p map[string]any) error {
 	routing, err := wantObject(p, "routing", "routing")
 	if err != nil || routing == nil {
 		return err
+	}
+	if v, ok := routing["fallbackDefault"]; ok {
+		if _, isStr := v.(string); !isStr {
+			return fmt.Errorf("routing.fallbackDefault must be a string")
+		}
+	}
+	if v, ok := routing["fallbackName"]; ok {
+		s, isStr := v.(string)
+		if !isStr || strings.TrimSpace(s) == "" {
+			return fmt.Errorf("routing.fallbackName must be a non-empty string")
+		}
+	}
+	if v, ok := routing["fallbackIcon"]; ok {
+		if _, isStr := v.(string); !isStr {
+			return fmt.Errorf("routing.fallbackIcon must be a string")
+		}
+	}
+	if v, ok := routing["fallbackIconScale"]; ok {
+		f, isNum := v.(float64)
+		if !isNum || f != math.Trunc(f) || f < -20 || f > 20 {
+			return fmt.Errorf("routing.fallbackIconScale must be an integer within ±20")
+		}
+	}
+	if v, ok := routing["displayOrder"]; ok {
+		list, isArr := v.([]any)
+		if !isArr {
+			return fmt.Errorf("routing.displayOrder must be an array of strings")
+		}
+		for _, it := range list {
+			if _, isStr := it.(string); !isStr {
+				return fmt.Errorf("routing.displayOrder must be an array of strings")
+			}
+		}
 	}
 	if v, ok := routing["policies"]; ok {
 		if _, isArr := v.([]any); !isArr {
@@ -288,12 +324,12 @@ func checkTun(p map[string]any) error {
 	if n, ok, err := wantInt(tun, "mtu", "tun.mtu"); err != nil {
 		return err
 	} else if ok && n != 0 && (n < 1280 || n > 65535) {
-		return fmt.Errorf("tun.mtu 只能是 0(内核默认)或 1280~65535")
+		return fmt.Errorf("tun.mtu must be 0 (kernel default) or an integer between 1280 and 65535")
 	}
 	if n, ok, err := wantInt(tun, "tcpMss", "tun.tcpMss"); err != nil {
 		return err
 	} else if ok && n != 0 && (n < 536 || n > 65495) {
-		return fmt.Errorf("tun.tcpMss 只能是 0(不钳制)或 536~65495")
+		return fmt.Errorf("tun.tcpMss must be 0 (off) or an integer between 536 and 65495")
 	}
 	return nil
 }
@@ -714,10 +750,15 @@ func checkTraffic(p map[string]any) error {
 		return err
 	}
 	n, ok, err := wantInt(tr, "keepMonths", "traffic.keepMonths")
-	if err != nil || !ok {
-		return err
+	if err != nil {
+		return fmt.Errorf("traffic.keepMonths must be an integer 1-36")
 	}
-	tr["keepMonths"] = float64(min(max(n, minKeepMonths), maxKeepMonths))
+	if ok {
+		if n < minKeepMonths || n > maxKeepMonths {
+			return fmt.Errorf("traffic.keepMonths must be an integer 1-36")
+		}
+		tr["keepMonths"] = float64(n)
+	}
 	return nil
 }
 
@@ -726,27 +767,43 @@ func checkUpdates(p map[string]any) error {
 	if err != nil || up == nil {
 		return err
 	}
-	ob, err := wantObject(up, "openbox", "updates.openbox")
-	if err != nil || ob == nil {
-		return err
-	}
-	if err := wantBool(ob, "auto", "updates.openbox.auto"); err != nil {
-		return err
-	}
-	for _, k := range []string{"channel"} {
-		if err := wantEnum(ob, k, "updates.openbox."+k, updateChannels); err != nil {
+	if obRaw, ok := up["openbox"]; ok {
+		ob, isObj := obRaw.(map[string]any)
+		if !isObj {
+			return fmt.Errorf("updates.openbox must be an object")
+		}
+		if err := wantBool(ob, "auto", "updates.openbox.auto"); err != nil {
 			return err
 		}
+		if n, ok, err := wantInt(ob, "hour", "updates.openbox.hour"); err != nil {
+			return fmt.Errorf("updates.openbox.hour must be an integer 0-23")
+		} else if ok && (n < 0 || n > 23) {
+			return fmt.Errorf("updates.openbox.hour must be an integer 0-23")
+		}
+		if n, ok, err := wantInt(ob, "days", "updates.openbox.days"); err != nil {
+			return fmt.Errorf("updates.openbox.days must be an integer 1-30")
+		} else if ok && (n < 1 || n > 30) {
+			return fmt.Errorf("updates.openbox.days must be an integer 1-30")
+		}
 	}
-	if n, ok, err := wantInt(ob, "hour", "updates.openbox.hour"); err != nil {
-		return err
-	} else if ok && (n < 0 || n > 23) {
-		return fmt.Errorf("updates.openbox.hour 只能是 0~23")
-	}
-	if n, ok, err := wantInt(ob, "days", "updates.openbox.days"); err != nil {
-		return err
-	} else if ok && (n < 1 || n > 365) {
-		return fmt.Errorf("updates.openbox.days 只能是 1~365")
+	if geoRaw, ok := up["geo"]; ok {
+		geo, isObj := geoRaw.(map[string]any)
+		if !isObj {
+			return fmt.Errorf("updates.geo must be an object")
+		}
+		if err := wantBool(geo, "auto", "updates.geo.auto"); err != nil {
+			return err
+		}
+		if n, ok, err := wantInt(geo, "hour", "updates.geo.hour"); err != nil {
+			return fmt.Errorf("updates.geo.hour must be an integer 0-23")
+		} else if ok && (n < 0 || n > 23) {
+			return fmt.Errorf("updates.geo.hour must be an integer 0-23")
+		}
+		if n, ok, err := wantInt(geo, "days", "updates.geo.days"); err != nil {
+			return fmt.Errorf("updates.geo.days must be an integer 1-30")
+		} else if ok && (n < 1 || n > 30) {
+			return fmt.Errorf("updates.geo.days must be an integer 1-30")
+		}
 	}
 	return nil
 }

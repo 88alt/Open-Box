@@ -142,22 +142,22 @@ func TestCheck(t *testing.T) {
 		{"端口中文逗号按上游口径不合法", `{"bypassPorts":"80，443"}`, "bypassPorts"},
 		{"端口空格分隔合法", `{"bypassPorts":"80 443"}`, ""},
 		{"端口越界", `{"bypassPorts":"70000"}`, "bypassPorts"},
-		{"端口范围反了", `{"bypassPorts":"200-100"}`, "端口范围"},
+		{"端口范围反了", `{"bypassPorts":"200-100"}`, "must be empty or ports"},
 		{"端口含字母", `{"bypassPortsWhitelist":"80,abc"}`, "bypassPortsWhitelist"},
 		{"端口为 0", `{"bypassPorts":"0"}`, "bypassPorts"},
 		{"Mihomo 额外嗅探端口合法", `{"mihomoTlsSniffPorts":"8443, 9443-9450"}`, ""},
 		{"Mihomo 额外嗅探端口为空合法", `{"mihomoTlsSniffPorts":""}`, ""},
 		{"Mihomo 额外嗅探端口越界", `{"mihomoTlsSniffPorts":"70000"}`, "mihomoTlsSniffPorts"},
-		{"Mihomo 额外嗅探端口范围反了", `{"mihomoTlsSniffPorts":"9450-9443"}`, "端口范围"},
+		{"Mihomo 额外嗅探端口范围反了", `{"mihomoTlsSniffPorts":"9450-9443"}`, "must be empty or ports"},
 		{"Mihomo 额外嗅探端口类型错", `{"mihomoTlsSniffPorts":8443}`, "mihomoTlsSniffPorts"},
-		{"端口过长", `{"bypassPorts":"` + strings.Repeat("1,", 300) + `"}`, "太长"},
+		{"端口过长", `{"bypassPorts":"` + strings.Repeat("1,", 300) + `"}`, "must be empty or ports"},
 		{"测速地址非 http", `{"testUrl":"ftp://a.b"}`, "testUrl"},
 		{"测速地址无主机", `{"testUrl":"http://"}`, "testUrl"},
 		{"测速地址为空合法", `{"directTestUrl":""}`, ""},
 		{"状态码合法", `{"testExpectedStatus":"200-399/204"}`, ""},
 		{"状态码星号合法", `{"testExpectedStatus":"*"}`, ""},
 		{"状态码非法", `{"testExpectedStatus":"abc"}`, "testExpectedStatus"},
-		{"状态码范围反", `{"testExpectedStatus":"399-200"}`, "起点大于终点"},
+		{"状态码范围反", `{"testExpectedStatus":"399-200"}`, "must be status codes"},
 		{"tun.stack 非法", `{"tun":{"stack":"x"}}`, "tun.stack"},
 		{"tun.mtu 过小", `{"tun":{"mtu":100}}`, "tun.mtu"},
 		{"tun.mtu 为 0 合法", `{"tun":{"mtu":0}}`, ""},
@@ -175,7 +175,7 @@ func TestCheck(t *testing.T) {
 		{"备用上游缺 server", `{"dns":{"directExtras":[{"port":53}]}}`, "缺少 server"},
 		{"备用上游合法", `{"dns":{"proxyExtras":[{"server":"8.8.8.8","protocol":"tcp","port":53}]}}`, ""},
 		{"备用上游端口越界", `{"dns":{"proxyExtras":[{"server":"8.8.8.8","port":70000}]}}`, "port"},
-		{"更新通道非法", `{"updates":{"openbox":{"channel":"x"}}}`, "channel"},
+		{"更新通道 511 不校验（按原样放行）", `{"updates":{"openbox":{"channel":"x"}}}`, ""},
 		{"更新时刻越界", `{"updates":{"openbox":{"hour":24}}}`, "hour"},
 		{"更新天数为 0", `{"updates":{"openbox":{"days":0}}}`, "days"},
 		{"域名上游整份合法", `{"dns":{"domainUpstreams":{"enabled":true,"rules":[{"id":"du-1","enabled":true,"matchType":"domain","domains":["a.example"],"protocol":"udp","server":"8.8.8.8"}]}}}`, ""},
@@ -241,15 +241,22 @@ func TestCheck(t *testing.T) {
 	}
 }
 
-func TestCheckClampsKeepMonths(t *testing.T) {
-	for in, want := range map[float64]float64{0: 1, -5: 1, 12: 12, 36: 36, 99: 36} {
+func TestCheckKeepMonths(t *testing.T) {
+	for _, in := range []float64{12, 36} {
 		p := Default()
 		p["traffic"] = map[string]any{"keepMonths": in}
 		if err := Check(p); err != nil {
 			t.Fatal(err)
 		}
-		if got := p["traffic"].(map[string]any)["keepMonths"]; got != want {
-			t.Errorf("keepMonths %v → %v,期望 %v", in, got, want)
+		if got := p["traffic"].(map[string]any)["keepMonths"]; got != in {
+			t.Errorf("keepMonths %v → %v", in, got)
+		}
+	}
+	for _, in := range []float64{0, -5, 37, 99} {
+		p := Default()
+		p["traffic"] = map[string]any{"keepMonths": in}
+		if err := Check(p); err == nil || !strings.Contains(err.Error(), "traffic.keepMonths must be an integer 1-36") {
+			t.Errorf("keepMonths %v 应报 1-36,得到 %v", in, err)
 		}
 	}
 }
