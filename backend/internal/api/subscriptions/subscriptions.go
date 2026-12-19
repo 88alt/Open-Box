@@ -614,9 +614,10 @@ func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
-	raw, ok := decode(w, r)
-	if !ok {
-		return
+	// 511 实测:/order 坏 JSON 也当空对象处理,统一由 ids 校验回 ids must be an array of strings。
+	raw := map[string]any{}
+	if body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody)); err == nil {
+		_ = json.Unmarshal(bytes.TrimSpace(body), &raw)
 	}
 	arr, isArr := raw["ids"].([]any)
 	if !isArr {

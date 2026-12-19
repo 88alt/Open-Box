@@ -43,8 +43,8 @@ var ErrNotFound = errors.New("规则集不存在")
 
 // Arguments 是规则集的参数值({{{名字}}} 的替换值)和声明列表。
 type Arguments struct {
-	Values   map[string]any `json:"values"`
 	Declared []Argument     `json:"declared"`
+	Values   map[string]any `json:"values"`
 }
 
 // Set 是一份规则集的记录(规则文本和结构化结果在 file 里,不在这里)。
@@ -54,12 +54,12 @@ type Set struct {
 	Dialect     Dialect    `json:"dialect"`
 	SourceURL   string     `json:"sourceUrl"`
 	Enabled     bool       `json:"enabled"`
+	UpdatedAt   string     `json:"updatedAt"`
 	RuleCount   int        `json:"ruleCount"`
 	ScriptCount int        `json:"scriptCount"`
-	Skipped     int        `json:"skipped"`
 	Hostnames   []string   `json:"hostnames"`
-	UpdatedAt   string     `json:"updatedAt"`
 	Arguments   *Arguments `json:"arguments"`
+	Skipped     int        `json:"skipped"`
 	// Incomplete:结构化里脚本抓不全,面板可提示「立即更新」。
 	Incomplete bool `json:"incomplete,omitempty"`
 }
@@ -69,11 +69,11 @@ type Set struct {
 // 对齐上游 v0.1.509 的形状:除了 sets / sha256 / size,还带文档的 version 与合并后的 hostnames
 // (官方面板与 App 都从这几个字段读「要不要重新同步」)。
 type List struct {
+	Hostnames []string `json:"hostnames"`
 	Sets      []Set    `json:"sets"`
 	SHA256    string   `json:"sha256"`
 	Size      int      `json:"size"`
 	Version   int      `json:"version"`
-	Hostnames []string `json:"hostnames"`
 }
 
 // SaveInput 是新建 / 更新的请求。
@@ -188,7 +188,6 @@ func (s *Service) listLocked() (List, error) {
 			on = append(on, st)
 		}
 	}
-	slices.SortFunc(on, func(a, b Set) int { return strings.Compare(a.ID, b.ID) })
 	var kb strings.Builder
 	for _, st := range on {
 		fmt.Fprintf(&kb, "%s|%s|%s;", st.ID, st.Dialect, st.UpdatedAt)

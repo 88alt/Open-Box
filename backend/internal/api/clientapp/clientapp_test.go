@@ -124,17 +124,21 @@ func TestClientConfigEnabled(t *testing.T) {
 	if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"enabled":false}` || *f.setArg {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	// 坏请求体一律 400,且不能调到服务
-	for _, bad := range []string{``, `{}`, `{"enabled":null}`, `{"enabled":"true"}`, `{"enabled":1}`, `[]`, `{"enabled":true} x`, `not json`} {
+	// 511:缺 enabled/null/坏 JSON/数组/超限 → 400 enabled must be a boolean,不调用服务
+	for _, bad := range []string{``, `{}`, `{"enabled":null}`, `[]`, `{"enabled":true} x`, `not json`, `{"enabled":true,"pad":"` + strings.Repeat("x", 2000) + `"}`} {
 		f2 := &fakeConfig{}
 		rec = callPath(t, Deps{Config: f2}, http.MethodPut, "/api/openbox/client-config/enabled", bad)
-		if rec.Code != 400 || f2.setArg != nil {
+		if rec.Code != 400 || !strings.Contains(rec.Body.String(), "enabled must be a boolean") || f2.setArg != nil {
 			t.Errorf("%q: %d %s called=%v", bad, rec.Code, rec.Body, f2.setArg != nil)
 		}
 	}
-	rec = callPath(t, Deps{Config: &fakeConfig{}}, http.MethodPut, "/api/openbox/client-config/enabled", `{"enabled":true,"pad":"`+strings.Repeat("x", 2000)+`"}`)
-	if rec.Code != 413 {
-		t.Errorf("过大: %d", rec.Code)
+	// 511:键存在但不是布尔值(除 null)→ 按 false 保存并回 200
+	for _, nonBool := range []string{`{"enabled":"true"}`, `{"enabled":1}`} {
+		f2 := &fakeConfig{}
+		rec = callPath(t, Deps{Config: f2}, http.MethodPut, "/api/openbox/client-config/enabled", nonBool)
+		if rec.Code != 200 || strings.TrimSpace(rec.Body.String()) != `{"enabled":false}` || f2.setArg == nil || *f2.setArg {
+			t.Errorf("%q: %d %s called=%v", nonBool, rec.Code, rec.Body, f2.setArg != nil)
+		}
 	}
 }
 

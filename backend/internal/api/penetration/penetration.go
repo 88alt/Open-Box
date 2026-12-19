@@ -4,6 +4,7 @@
 package penetration
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -34,18 +35,25 @@ type handlers struct{ s Service }
 
 // decodeBody 按 511 的口径解请求体:空体当空对象;坏 JSON 回 {"message":"<Go 解码错误>"}。
 func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
-	err := json.NewDecoder(r.Body).Decode(v)
-	if err == nil || errors.Is(err, io.EOF) {
-		return true
-	}
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		httpx.Message(w, http.StatusRequestEntityTooLarge, "请求体过大")
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpx.Message(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return false
+		}
+		httpx.Message(w, http.StatusBadRequest, err.Error())
 		return false
 	}
-	httpx.Message(w, http.StatusBadRequest, err.Error())
-	return false
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return true
+	}
+	if err := json.Unmarshal(raw, v); err != nil {
+		// 511 实测:坏 JSON 回 Go json.Unmarshal 原文(unexpected end of JSON input 等)。
+		httpx.Message(w, http.StatusBadRequest, err.Error())
+		return false
+	}
+	return true
 }
 
 func (h *handlers) query(w http.ResponseWriter, r *http.Request) {

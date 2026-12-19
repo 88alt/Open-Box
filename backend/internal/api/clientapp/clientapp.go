@@ -184,17 +184,20 @@ func (d Deps) configEnabled(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
 	}
-	var body struct {
-		Enabled *bool `json:"enabled"`
+	// 511 实测:缺 enabled(含坏 JSON/数组)→ 400 "enabled must be a boolean";
+	// 有该键但不是布尔值(如 "yes")→ 按 false 处理并保存。
+	rawB, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxEnabledBody))
+	var m map[string]any
+	if rerr == nil {
+		_ = json.Unmarshal(rawB, &m)
 	}
-	if !httpx.DecodeJSON(w, r, &body, maxEnabledBody) {
+	v, exists := m["enabled"]
+	if !exists || v == nil {
+		httpx.Error(w, http.StatusBadRequest, "enabled must be a boolean")
 		return
 	}
-	if body.Enabled == nil {
-		httpx.Error(w, http.StatusBadRequest, "enabled 必须是 true 或 false")
-		return
-	}
-	on, err := d.Config.SetClientConfigEnabled(r.Context(), *body.Enabled)
+	enabled, _ := v.(bool)
+	on, err := d.Config.SetClientConfigEnabled(r.Context(), enabled)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "保存同步开关失败: "+err.Error())
 		return

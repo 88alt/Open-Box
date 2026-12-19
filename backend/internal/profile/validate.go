@@ -67,6 +67,9 @@ func Check(p map[string]any) error {
 	if err := checkExpectedStatus(p, "testExpectedStatus"); err != nil {
 		return err
 	}
+	if err := checkRouting(p); err != nil {
+		return err
+	}
 	if err := checkTun(p); err != nil {
 		return err
 	}
@@ -94,7 +97,7 @@ func wantBool(m map[string]any, key, label string) error {
 		return nil
 	}
 	if _, isBool := v.(bool); !isBool {
-		return fmt.Errorf("%s 必须是 true 或 false", label)
+		return fmt.Errorf("%s must be a boolean", label)
 	}
 	return nil
 }
@@ -106,7 +109,7 @@ func wantString(m map[string]any, key, label string) (string, bool, error) {
 	}
 	s, isStr := v.(string)
 	if !isStr {
-		return "", true, fmt.Errorf("%s 必须是字符串", label)
+		return "", true, fmt.Errorf("%s must be a string", label)
 	}
 	return s, true, nil
 }
@@ -121,7 +124,7 @@ func wantEnum(m map[string]any, key, label string, allowed []string) error {
 			return nil
 		}
 	}
-	return fmt.Errorf("%s 的取值只能是 %s", label, strings.Join(allowed, " / "))
+	return fmt.Errorf("%s must be one of %s", label, strings.Join(allowed, ", "))
 }
 
 func wantRegion(m map[string]any, key, label string) error {
@@ -130,7 +133,7 @@ func wantRegion(m map[string]any, key, label string) error {
 		return err
 	}
 	if !ValidRegion(s) {
-		return fmt.Errorf("%s 的取值只能是 cn / intl", label)
+		return fmt.Errorf("%s must be one of cn, intl", label)
 	}
 	return nil
 }
@@ -143,7 +146,7 @@ func wantInt(m map[string]any, key, label string) (n int, present bool, err erro
 	}
 	f, isNum := v.(float64)
 	if !isNum || math.IsNaN(f) || math.IsInf(f, 0) || f != math.Trunc(f) || math.Abs(f) > 1<<31 {
-		return 0, true, fmt.Errorf("%s 必须是整数", label)
+		return 0, true, fmt.Errorf("%s must be an integer", label)
 	}
 	return int(f), true, nil
 }
@@ -155,7 +158,7 @@ func wantObject(m map[string]any, key, label string) (map[string]any, error) {
 	}
 	o, isObj := v.(map[string]any)
 	if !isObj {
-		return nil, fmt.Errorf("%s 必须是对象", label)
+		return nil, fmt.Errorf("%s must be an object", label)
 	}
 	return o, nil
 }
@@ -255,6 +258,19 @@ func splitPortTokens(s string) []string {
 	return strings.FieldsFunc(s, func(r rune) bool {
 		return r == ',' || unicode.IsSpace(r)
 	})
+}
+
+func checkRouting(p map[string]any) error {
+	routing, err := wantObject(p, "routing", "routing")
+	if err != nil || routing == nil {
+		return err
+	}
+	if v, ok := routing["policies"]; ok {
+		if _, isArr := v.([]any); !isArr {
+			return fmt.Errorf("routing.policies must be an array")
+		}
+	}
+	return nil
 }
 
 func checkTun(p map[string]any) error {
