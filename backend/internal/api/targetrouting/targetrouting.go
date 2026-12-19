@@ -86,7 +86,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		httpx.JSON(w, http.StatusOK, map[string]any{"name": name})
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res.Lookup)
+	httpx.JSONTopSorted(w, http.StatusOK, res.Lookup)
 }
 
 type addBody struct {
