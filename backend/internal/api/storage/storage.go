@@ -175,19 +175,22 @@ func (h *handlers) getImage(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (h *handlers) putImage(w http.ResponseWriter, r *http.Request) {
-	var body imageFile
+	var body struct {
+		Image json.RawMessage `json:"image"`
+	}
 	if !httpx.DecodeJSON(w, r, &body, maxImageBody) {
 		return
 	}
-	if !strings.HasPrefix(body.Image, imagePrefix) {
-		httpx.Error(w, http.StatusBadRequest, "背景图必须是 data:image/ 开头的图片数据")
+	var img string
+	if len(body.Image) == 0 || strings.TrimSpace(string(body.Image)) == "null" || json.Unmarshal(body.Image, &img) != nil {
+		httpx.Message(w, http.StatusBadRequest, "image must be a string")
 		return
 	}
-	if err := h.st.Save(imageName, body); err != nil {
+	if err := h.st.Save(imageName, imageFile{Image: img}); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "保存背景图失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]bool{"ok": true})
+	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "size": len(img)})
 }
 
 func (h *handlers) deleteImage(w http.ResponseWriter, _ *http.Request) {

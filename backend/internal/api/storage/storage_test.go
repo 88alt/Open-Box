@@ -165,18 +165,22 @@ func TestBackgroundImage(t *testing.T) {
 
 func TestBackgroundImageValidation(t *testing.T) {
 	h, _ := newHandler(t)
-	for name, body := range map[string]string{
-		"空":        `{"image":""}`,
-		"不是图片":     `{"image":"hello"}`,
-		"脚本":       `{"image":"javascript:alert(1)"}`,
-		"data 非图片": `{"image":"data:text/html;base64,PGI+"}`,
-		"缺字段":      `{}`,
-	} {
-		if code, _ := call(h, "PUT", "/api/background-image", body); code != 400 {
-			t.Errorf("%s: 应 400, 得到 %d", name, code)
+	// 511: 只要求 image 是字符串(任意字符串可保存),返回 ok+size。
+	for _, body := range []string{`{"image":""}`, `{"image":"hello"}`, `{"image":"javascript:alert(1)"}`} {
+		if code, got := call(h, "PUT", "/api/background-image", body); code != 200 || got["ok"] != true || got["size"] == nil {
+			t.Errorf("%s: 应 200, 得到 %d %v", body, code, got)
 		}
 	}
-	huge := `{"image":"data:image/png;base64,` + strings.Repeat("A", maxImageBody) + `"}`
+	for name, body := range map[string]string{
+		"缺字段":  `{}`,
+		"null": `{"image":null}`,
+		"数字":   `{"image":123}`,
+	} {
+		if code, got := call(h, "PUT", "/api/background-image", body); code != 400 || got["message"] != "image must be a string" {
+			t.Errorf("%s: 应 400 image must be a string, 得到 %d %v", name, code, got)
+		}
+	}
+	huge := `{"image":"` + strings.Repeat("A", maxImageBody) + `"}`
 	if code, _ := call(h, "PUT", "/api/background-image", huge); code != 413 {
 		t.Fatalf("过大应 413: %d", code)
 	}
