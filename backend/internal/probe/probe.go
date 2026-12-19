@@ -297,7 +297,7 @@ func (r *Runner) Run(ctx context.Context, m *Material, jobs []Job, opt Options) 
 				opt.OnDone(i)
 			}
 		case !m.Has(j.Tag):
-			results[i] = Result{Error: "找不到这个节点", Reason: "not-found"}
+			results[i] = Result{Reason: "not-found"}
 			if opt.OnDone != nil {
 				opt.OnDone(i)
 			}

@@ -35,13 +35,28 @@ func Register(mux *http.ServeMux, d Deps) {
 	}))
 }
 
+// withLegacyTopLevel 把 routing 里的 5 个旧字段同时放到顶层(511 档案响应同时给顶层与 routing.* 两份,
+// 老前端/备份工具读顶层)。只影响响应,不改存储内容。
+func withLegacyTopLevel(p map[string]any) map[string]any {
+	routing, _ := p["routing"].(map[string]any)
+	if routing == nil {
+		return p
+	}
+	for _, k := range []string{"custom", "fallbackDefault", "fallbackIcon", "fallbackName", "policies"} {
+		if v, ok := routing[k]; ok {
+			p[k] = v
+		}
+	}
+	return p
+}
+
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	p, err := h.p.Get(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"profile": p})
+	httpx.JSON(w, http.StatusOK, map[string]any{"profile": withLegacyTopLevel(p)})
 }
 
 // put 把请求体当作补丁深度合并进档案(前端每次只发有改动的部分)。
@@ -60,7 +75,7 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "保存档案失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"profile": p})
+	httpx.JSON(w, http.StatusOK, map[string]any{"profile": withLegacyTopLevel(p)})
 }
 
 // regionDefaults 同时服务两个前端调用(fetchProfileDefaults 读 defaults,

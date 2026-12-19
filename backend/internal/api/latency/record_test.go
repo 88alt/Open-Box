@@ -60,11 +60,12 @@ func TestRecordSkipsWhenNothingToRecord(t *testing.T) {
 	if h.record(ctx, nil, nil) != nil {
 		t.Error("预览(没有已保存的 jobs)不记")
 	}
-	if h.record(ctx, []storedJob{{Tag: "a", Record: ptr(false)}}, []probe.Result{{OK: true, Ms: 5}}) != nil || len(f.got) != 0 {
-		t.Error("全都 record=false 不记、不带 history")
+	// 511:已保存任务即使没有新样本也回带整份 history(不写入新样本)
+	if hist := h.record(ctx, []storedJob{{Tag: "a", Record: ptr(false)}}, []probe.Result{{OK: true, Ms: 5}}); hist == nil || len(f.got) != 0 {
+		t.Error("全都 record=false 不记新样本,但仍回带 history")
 	}
-	if h.record(ctx, []storedJob{{Tag: "a"}}, []probe.Result{{Reason: "not-found"}}) != nil || len(f.got) != 0 {
-		t.Error("全是没测的不记")
+	if hist := h.record(ctx, []storedJob{{Tag: "a"}}, []probe.Result{{Reason: "not-found"}}); hist == nil || len(f.got) != 0 {
+		t.Error("全是没测的不记新样本,但仍回带 history")
 	}
 	if h.record(ctx, []storedJob{{Tag: "a"}, {Tag: "b"}}, []probe.Result{{OK: true, Ms: 5}}) != nil {
 		t.Error("结果数对不上不记(防御)")
