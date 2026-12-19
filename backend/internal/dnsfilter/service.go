@@ -43,6 +43,8 @@ func (e *ApplyError) Error() string { return e.Msg }
 
 type listState struct {
 	URL                 string   `json:"url"`
+	Path                string   `json:"path"`
+	Hash                string   `json:"hash"`
 	Count               int      `json:"count"`
 	Unsupported         int      `json:"unsupported"`
 	UnsupportedExamples []string `json:"unsupportedExamples,omitempty"`
@@ -147,7 +149,13 @@ func (sv *Service) Status(ctx context.Context) (Status, error) {
 	out := BuildStatus(s)
 	for _, l := range s.Lists {
 		if ls, ok := st.Lists[l.ID]; ok && ls.URL == l.URL {
-			out.Lists[l.ID] = ListStat{Count: ls.Count, Unsupported: ls.Unsupported, UnsupportedExamples: ls.UnsupportedExamples, UpdatedAt: ls.UpdatedAt, Error: ls.Error}
+			path, hash := ls.Path, ls.Hash
+			if path == "" || hash == "" {
+				if _, p, h, ok := sv.readListCache(l.ID, ls); ok {
+					path, hash = p, h
+				}
+			}
+			out.Lists[l.ID] = ListStat{URL: l.URL, Path: path, Hash: hash, Count: ls.Count, Unsupported: ls.Unsupported, UnsupportedExamples: ls.UnsupportedExamples, UpdatedAt: ls.UpdatedAt, Error: ls.Error}
 		}
 	}
 	out.Pending = pending(s, st.Applied)
@@ -197,6 +205,40 @@ func (sv *Service) CoreArtifact(ctx context.Context, prof map[string]any) (artif
 
 func (sv *Service) cachePath(id string) string {
 	return filepath.Join(sv.CacheDir, "list-"+id+".txt")
+}
+
+func (sv *Service) cachePathWithHash(id, hash string) string {
+	return filepath.Join(sv.CacheDir, id+"-"+hash+".txt")
+}
+
+// readListCache 读一份名单的缓存:优先状态里的 path,兼容旧 list-<id>.txt,并迁到 511 的 <id>-<hash>.txt。
+func (sv *Service) readListCache(id string, prev listState) ([]byte, string, string, bool) {
+	cands := make([]string, 0, 2)
+	if prev.Path != "" {
+		cands = append(cands, prev.Path)
+	}
+	legacy := sv.cachePath(id)
+	if len(cands) == 0 || cands[0] != legacy {
+		cands = append(cands, legacy)
+	}
+	for _, p := range cands {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		hash := contentHash16(b)
+		np := sv.cachePathWithHash(id, hash)
+		if p != np {
+			if err := os.MkdirAll(sv.CacheDir, 0o700); err != nil {
+				return b, p, hash, true
+			}
+			if err := store.WriteFileAtomic(np, b, 0o600); err != nil {
+				return b, p, hash, true
+			}
+		}
+		return b, np, hash, true
+	}
+	return nil, "", "", false
 }
 
 // Apply 对应 POST /api/openbox/dns-filter/apply。update 为真是重新下载全部启用的名单,listID 非空只重新下载那一份。
@@ -308,20 +350,24 @@ func (sv *Service) loadList(ctx context.Context, l List, force bool) (*Parsed, l
 		}
 	}
 	var cached *Parsed
+	var cachedBody []byte
+	var cachedPath, cachedHash string
 	if prev.URL == l.URL {
-		if b, err := os.ReadFile(sv.cachePath(l.ID)); err == nil {
+		if b, path, hash, ok := sv.readListCache(l.ID, prev); ok {
 			if p, err := ParseList(b); err == nil {
-				cached = p
+				cached, cachedBody, cachedPath, cachedHash = p, b, path, hash
 			}
 		}
 	}
 	if cached != nil && !force {
 		prev.Error = ""
+		prev.Path, prev.Hash = cachedPath, cachedHash
 		return cached, prev, nil
 	}
 	fail := func(msg string) (*Parsed, listState, error) {
 		if cached != nil {
 			prev.Error = msg + "(沿用上次下载的内容)"
+			prev.Path, prev.Hash = cachedPath, cachedHash
 			return cached, prev, errors.New(msg)
 		}
 		return nil, listState{URL: l.URL, Error: msg}, errors.New(msg)
@@ -341,16 +387,18 @@ func (sv *Service) loadList(ctx context.Context, l List, force bool) (*Parsed, l
 		// 内容不是名单(比如返回了网页)或者全是不支持的写法:不能拿它覆盖缓存、也不能当成一份空名单
 		return fail(fmt.Sprintf("名单里没有一条能用的规则(%d 条写法不支持)", p.Unsupported))
 	}
-	if old, err := os.ReadFile(sv.cachePath(l.ID)); err != nil || !bytes.Equal(old, body) {
+	hash := contentHash16(body)
+	path := sv.cachePathWithHash(l.ID, hash)
+	if cached == nil || !bytes.Equal(cachedBody, body) {
 		if err := os.MkdirAll(sv.CacheDir, 0o700); err != nil {
 			return fail("缓存名单失败:" + err.Error())
 		}
-		if err := store.WriteFileAtomic(sv.cachePath(l.ID), body, 0o600); err != nil {
+		if err := store.WriteFileAtomic(path, body, 0o600); err != nil {
 			return fail("缓存名单失败:" + err.Error())
 		}
 	}
 	return p, listState{
-		URL: l.URL, Count: len(p.Entries), Unsupported: p.Unsupported,
+		URL: l.URL, Path: path, Hash: hash, Count: len(p.Entries), Unsupported: p.Unsupported,
 		UnsupportedExamples: p.UnsupportedExamples, UpdatedAt: sv.now().UnixMilli(),
 	}, nil
 }

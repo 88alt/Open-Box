@@ -310,6 +310,12 @@ func contentKey(s Settings, parsed map[string]*Parsed) string {
 	return hex.EncodeToString(h.Sum(nil)[:8])
 }
 
+// contentHash16 是名单内容的 sha256 前 16 位(511 缓存文件名与 hash 字段的口径)。
+func contentHash16(body []byte) string {
+	sum := sha256.Sum256(body)
+	return hex.EncodeToString(sum[:])[:16]
+}
+
 // ForCore 拼成 core 的 dnsFilter 入参。dir 是规则集目录:每个规则集是 <dir>/<tag>.srs。
 // 所有数组都不为 nil。
 func (a *Artifact) ForCore(dir string) map[string]any {

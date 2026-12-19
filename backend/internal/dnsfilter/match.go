@@ -231,7 +231,11 @@ func (sv *Service) currentMatcher() *Matcher {
 		if !l.Enabled {
 			continue
 		}
-		b, err := os.ReadFile(sv.cachePath(l.ID))
+		path := sv.cachePath(l.ID)
+		if ls, ok := st.Lists[l.ID]; ok && ls.URL == l.URL && ls.Path != "" {
+			path = ls.Path
+		}
+		b, err := os.ReadFile(path)
 		if err != nil {
 			continue
 		}

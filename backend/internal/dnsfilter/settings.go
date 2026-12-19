@@ -254,6 +254,9 @@ func (s Settings) ToMap() map[string]any {
 
 // ListStat 对应前端 DnsFilterStatus.lists 里的一项(名单下载解析后的统计)。
 type ListStat struct {
+	URL                 string   `json:"url"`
+	Path                string   `json:"path"`
+	Hash                string   `json:"hash"`
 	Count               int      `json:"count"`
 	Unsupported         int      `json:"unsupported"`
 	UnsupportedExamples []string `json:"unsupportedExamples,omitempty"`

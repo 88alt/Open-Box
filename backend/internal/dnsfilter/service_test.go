@@ -102,7 +102,8 @@ func TestApplyHappyPath(t *testing.T) {
 	if st.Pending || st.Applied == nil || !st.Applied.Enabled || st.Applied.Key != SettingsKey(twoLists()) || st.Busy {
 		t.Fatalf("应用后状态不对: %+v", st)
 	}
-	if st.Lists["a"].Count != 1 || st.Lists["b"].Count != 2 || st.Lists["a"].UpdatedAt != 1_700_000_000_000 || st.Lists["a"].Error != "" {
+	la := st.Lists["a"]
+	if la.URL != "https://x/a" || la.Hash != contentHash16([]byte("||a.test^\n")) || filepath.Base(la.Path) != "a-"+la.Hash+".txt" || la.Count != 1 || st.Lists["b"].Count != 2 || la.UpdatedAt != 1_700_000_000_000 || la.Error != "" {
 		t.Errorf("名单统计: %+v", st.Lists)
 	}
 	if !reflect.DeepEqual(h.order, []string{"write", "deploy", "prune"}) {
@@ -180,7 +181,11 @@ func TestApplyBadDownloadDoesNotReplaceCache(t *testing.T) {
 	if err != nil || st.Lists["a"].Count != 1 || st.Lists["a"].Error == "" {
 		t.Fatalf("解析失败应沿用旧缓存: %+v %v", st.Lists["a"], err)
 	}
-	b, _ := os.ReadFile(h.sv.cachePath("a"))
+	saved, err := h.sv.load()
+	if err != nil || saved.Lists["a"].Path == "" {
+		t.Fatalf("读状态失败: %v %+v", err, saved)
+	}
+	b, _ := os.ReadFile(saved.Lists["a"].Path)
 	if string(b) != "||a.test^\n" {
 		t.Errorf("缓存被坏内容覆盖了: %q", b)
 	}

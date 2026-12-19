@@ -139,7 +139,7 @@ func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	httpx.JSON(w, http.StatusOK, st)
+	httpx.JSONTopSorted(w, http.StatusOK, st)
 }
 
 // previewList 对应前端 fetchDnsFilterPreview:GET ?url=&search=&action=&page=&pageSize=。
@@ -203,7 +203,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 			httpx.Error(w, http.StatusInternalServerError, err.Error())
 			return
 		}
-		httpx.JSON(w, http.StatusOK, st)
+		httpx.JSONTopSorted(w, http.StatusOK, st)
 		return
 	}
 	p, err := h.p.Get(r.Context())
@@ -211,7 +211,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, dnsfilter.BuildStatus(dnsfilter.FromProfile(p)))
+	httpx.JSONTopSorted(w, http.StatusOK, dnsfilter.BuildStatus(dnsfilter.FromProfile(p)))
 }
 
 // put 校验后只改档案里的 dns.filter,别的档案内容不动;返回保存后的状态
