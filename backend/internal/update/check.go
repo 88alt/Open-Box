@@ -156,6 +156,11 @@ func (c *Checker) routes() []string {
 // Latest 找仓库里最新的发布:跳过草稿,只认带本架构安装包的,取版本号能认出来的里面最大的。直连失败再试镜像(配了前缀的话)。
 // 返回 tag(带 v)和来源标记。
 func (c *Checker) Latest(ctx context.Context) (tag, via string, err error) {
+	// 511/462: 真实环境看 releases/latest 的 302 跳转取 tag(不查 api.github.com,避免限流)。
+	// 测试通过 APIBase 指向假 GitHub 时保留旧 API 路径。
+	if c.APIBase == "" {
+		return c.latestViaRedirect(ctx)
+	}
 	var last error
 	for _, v := range c.routes() {
 		r, err := c.latestOn(ctx, v)
@@ -166,6 +171,63 @@ func (c *Checker) Latest(ctx context.Context) (tag, via string, err error) {
 		return r.Tag, v, nil
 	}
 	return "", "", last
+}
+
+var releaseTagPathRe = regexp.MustCompile(`/releases/tag/([^/?#]+)`)
+
+func tagFromReleaseURL(raw string) string {
+	m := releaseTagPathRe.FindStringSubmatch(raw)
+	if len(m) != 2 {
+		return ""
+	}
+	t, err := url.PathUnescape(m[1])
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(t)
+}
+
+func (c *Checker) latestViaRedirect(ctx context.Context) (string, string, error) {
+	sources := []string{""}
+	if p := strings.TrimSpace(c.MirrorPrefix); p != "" {
+		sources = append(sources, p)
+	}
+	var last error
+	for _, src := range sources {
+		prefix := ""
+		if src != "" {
+			prefix = strings.TrimRight(src, "/") + "/"
+		}
+		target := prefix + "https://github.com/" + c.repo() + "/releases/latest"
+		req, err := http.NewRequestWithContext(ctx, http.MethodHead, target, nil)
+		if err != nil {
+			last = err
+			continue
+		}
+		req.Header.Set("User-Agent", "openbox-backend")
+		client := *c.client()
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+		resp, err := client.Do(req)
+		if err != nil {
+			last = err
+			continue
+		}
+		loc := resp.Header.Get("Location")
+		status := resp.StatusCode
+		_ = resp.Body.Close()
+		if tag := tagFromReleaseURL(loc); tag != "" {
+			via := "direct"
+			if src != "" {
+				via = prefix
+			}
+			return tag, via, nil
+		}
+		last = fmt.Errorf("HTTP %d", status)
+	}
+	if last == nil {
+		last = errors.New("所有来源均不可用")
+	}
+	return "", "", fmt.Errorf("没能取到路由器最新版本号:%v", last)
 }
 
 // latestOn 在指定通道上找最新一版(只看带本架构安装包的)。
@@ -205,9 +267,9 @@ func (c *Checker) latestOn(ctx context.Context, via string) (ghRelease, error) {
 // CheckResult 对应前端 checkUpdate 的响应。
 type CheckResult struct {
 	Current   string `json:"current"`
+	HasUpdate bool   `json:"hasUpdate"`
 	Latest    string `json:"latest"`
 	Via       string `json:"via"`
-	HasUpdate bool   `json:"hasUpdate"`
 }
 
 // Check 比较当前版本和最新发布。当前版本认不出来(开发构建 "dev")时 hasUpdate 一律为假:没法比,不拿它去催人升级。
@@ -302,14 +364,14 @@ func (c *Checker) Plan(ctx context.Context, channel, tag string) (*Plan, error) 
 
 // Note / Notes 对应前端 OpenboxUpdateNote / OpenboxUpdateNotes。
 type Note struct {
-	Version string `json:"version"`
-	Date    string `json:"date"`
 	Body    string `json:"body"`
+	Date    string `json:"date"`
+	Version string `json:"version"`
 }
 
 type Notes struct {
-	URL   string `json:"url"`
 	Note  *Note  `json:"note"`
+	URL   string `json:"url"`
 	Via   string `json:"via"`
 	Error string `json:"error,omitempty"`
 }
@@ -345,6 +407,48 @@ func (c *Checker) Notes(ctx context.Context, latest string) Notes {
 		}
 		out.Note = &Note{Version: r.Tag, Date: r.Published, Body: body}
 		out.Via = v
+		return out
+	}
+	// 511/462: API 取不到(常见于限流)时,从直连/镜像取该版本的 release-notes.md 附件。
+	sources := []string{""}
+	if p := strings.TrimSpace(c.MirrorPrefix); p != "" {
+		sources = append(sources, p)
+	}
+	for _, src := range sources {
+		prefix := ""
+		if src != "" {
+			prefix = strings.TrimRight(src, "/") + "/"
+		}
+		target := prefix + "https://github.com/" + c.repo() + "/releases/download/" + url.PathEscape(tag) + "/release-notes.md"
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, target, nil)
+		if err != nil {
+			continue
+		}
+		req.Header.Set("User-Agent", "openbox-backend")
+		resp, err := c.client().Do(req)
+		if err != nil {
+			continue
+		}
+		bodyBytes, rerr := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+		status := resp.StatusCode
+		_ = resp.Body.Close()
+		if rerr != nil || status != http.StatusOK {
+			continue
+		}
+		text := strings.TrimSpace(string(bodyBytes))
+		if text == "" || strings.HasPrefix(text, "<") {
+			continue
+		}
+		body := text
+		if utf8.RuneCountInString(body) > maxNoteRunes {
+			body = string([]rune(body)[:maxNoteRunes])
+		}
+		out.Note = &Note{Version: tag, Date: "", Body: body}
+		out.Via = "direct"
+		if src != "" {
+			out.Via = prefix
+		}
+		out.Error = ""
 		return out
 	}
 	if last != nil {

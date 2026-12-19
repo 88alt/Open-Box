@@ -37,7 +37,7 @@ func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
 func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
 	res, err := h.s.Check(r.Context())
 	if err != nil {
-		httpx.Error(w, http.StatusBadGateway, "检查更新失败:"+err.Error())
+		httpx.Message(w, http.StatusServiceUnavailable, err.Error())
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)
@@ -69,5 +69,9 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) cancel(w http.ResponseWriter, r *http.Request) {
-	httpx.JSON(w, http.StatusOK, map[string]string{"result": h.s.Cancel()})
+	result := h.s.Cancel()
+	if result == "not-running" {
+		result = "none"
+	}
+	httpx.JSON(w, http.StatusOK, map[string]any{"ok": true, "output": result, "result": result})
 }

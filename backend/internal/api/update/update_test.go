@@ -61,15 +61,15 @@ func TestEndpoints(t *testing.T) {
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"note":null`) || !strings.Contains(rec.Body.String(), `"error"`) {
 		t.Errorf("notes 取不到也回 200: %d %s", rec.Code, rec.Body)
 	}
-	if rec := do(mux, "POST", "/api/openbox/update/cancel", ""); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"result":"not-running"`) {
+	if rec := do(mux, "POST", "/api/openbox/update/cancel", ""); rec.Code != 200 || !strings.Contains(rec.Body.String(), `"ok":true`) || !strings.Contains(rec.Body.String(), `"output":"none"`) || !strings.Contains(rec.Body.String(), `"result":"none"`) {
 		t.Errorf("cancel: %d %s", rec.Code, rec.Body)
 	}
 }
 
-func TestCheckFailureIs502WithReason(t *testing.T) {
+func TestCheckFailureIs503WithReason(t *testing.T) {
 	mux := newMux(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(500) }))
 	rec := do(mux, "GET", "/api/openbox/update/check", "")
-	if rec.Code != http.StatusBadGateway || !strings.Contains(rec.Body.String(), "检查更新失败") {
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), `"message"`) {
 		t.Errorf("%d %s", rec.Code, rec.Body)
 	}
 }
