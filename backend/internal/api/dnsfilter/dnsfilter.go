@@ -293,9 +293,10 @@ func (h *handlers) summary(w http.ResponseWriter, r *http.Request) {
 	} else {
 		s = dnsqlog.New().Summarize(now())
 	}
-	httpx.JSON(w, http.StatusOK, struct {
-		Enabled   bool `json:"enabled"`
-		Connected bool `json:"connected"`
-		dnsqlog.Summary
-	}{enabled, connected, s})
+	// 511 顶层按字典序输出，但 hourly / topDomains 内层保持结构体字段顺序。
+	httpx.JSON(w, http.StatusOK, map[string]any{
+		"enabled": enabled, "connected": connected,
+		"queries": s.Queries, "blocked": s.Blocked, "averageMs": s.AverageMs,
+		"elapsed": s.Elapsed, "timed": s.Timed, "hourly": s.Hourly, "topDomains": s.TopDomains,
+	})
 }

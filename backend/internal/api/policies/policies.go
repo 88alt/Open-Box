@@ -77,5 +77,10 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	// 511 顶层按字典序输出；counts / entries 行保持结构体字段序（all,domain,ip / type,family,content,source）。
+	httpx.JSON(w, http.StatusOK, map[string]any{
+		"name": res.Name, "fallback": res.Fallback, "counts": res.Counts,
+		"total": res.Total, "matched": res.Matched, "offset": res.Offset, "limit": res.Limit,
+		"hasMore": res.HasMore, "entries": res.Entries, "missing": res.Missing,
+	})
 }

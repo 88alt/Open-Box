@@ -31,13 +31,21 @@ func Register(mux *http.ServeMux, d Deps) {
 
 type handlers struct{ s Service }
 
+func stateMap(st tz.State) map[string]any {
+	// 511 顶层按字典序输出；countries 保持 map 字典序、zones 保持数组顺序。
+	return map[string]any{
+		"zone": st.Zone, "offset": st.Offset, "local": st.Local,
+		"platform": st.Platform, "zones": st.Zones, "countries": st.Countries,
+	}
+}
+
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	st, err := h.s.Get(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, st)
+	httpx.JSON(w, http.StatusOK, stateMap(st))
 }
 
 // put:请求体 {zone};别名先换成名单里的名字,不认识 400;这台机器不支持改 501;其它失败 500(消息里写着有没有恢复)。
@@ -57,7 +65,7 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 	st, err := h.s.Set(r.Context(), req.Zone)
 	switch {
 	case err == nil:
-		httpx.JSON(w, http.StatusOK, st)
+		httpx.JSON(w, http.StatusOK, stateMap(st))
 	case errors.Is(err, tz.ErrUnknownZone):
 		httpx.Error(w, http.StatusBadRequest, err.Error())
 	case errors.Is(err, tz.ErrUnsupported):

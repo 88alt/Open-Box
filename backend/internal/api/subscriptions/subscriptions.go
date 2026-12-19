@@ -386,7 +386,7 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 			recs[i].DirectNodes = &v
 		}
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"subscriptions": recs})
+	httpx.JSONSorted(w, http.StatusOK, map[string]any{"subscriptions": recs})
 }
 
 // fillKernelStale 给每条订阅补上 KernelStale:本订阅的节点里有多少个还没进已部署的内核配置。
@@ -430,7 +430,7 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 			h.fail(w, err, "保存订阅失败")
 			return
 		}
-		httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
+		httpx.JSONSorted(w, http.StatusOK, h.withApplied(r.Context(), res))
 		return
 	}
 	st := newStream(w)
@@ -588,7 +588,7 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 			h.fail(w, err, "修改订阅失败")
 			return
 		}
-		httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
+		httpx.JSONSorted(w, http.StatusOK, h.withApplied(r.Context(), res))
 		return
 	}
 	st := newStream(w)
@@ -610,7 +610,7 @@ func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
 	if ap := h.appliedFor(r.Context(), changed); ap != nil {
 		out["applied"] = ap
 	}
-	httpx.JSON(w, http.StatusOK, out)
+	httpx.JSONSorted(w, http.StatusOK, out)
 }
 
 func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
@@ -642,7 +642,7 @@ func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
 	if ap := h.appliedFor(r.Context(), changed); ap != nil {
 		out["applied"] = ap
 	}
-	httpx.JSON(w, http.StatusOK, out)
+	httpx.JSONSorted(w, http.StatusOK, out)
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
@@ -657,7 +657,7 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 		h.fail(w, err, "刷新订阅失败")
 		return
 	}
-	httpx.JSON(w, http.StatusOK, h.withApplied(r.Context(), res))
+	httpx.JSONSorted(w, http.StatusOK, h.withApplied(r.Context(), res))
 }
 
 // updates 是订阅页的长轮询:?since=<上次拿到的 revision>。版本和 since 不同(或 since 为空)就立刻返回
@@ -673,5 +673,5 @@ func (h *handlers) updates(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "读取订阅版本失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, rev)
+	httpx.JSONSorted(w, http.StatusOK, rev)
 }
