@@ -1057,17 +1057,17 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 	if in.UserAgent != nil {
 		src.UserAgent = *in.UserAgent
 	}
-	if src.LoginID == "" {
-		if _, err := normalizeSource(src); err != nil {
-			return nil, err
-		}
-	}
 	if in.Name == nil {
 		return nil, bad("name is required")
 	}
 	name, err := validateName(*in.Name)
 	if err != nil {
 		return nil, err
+	}
+	if src.LoginID == "" {
+		if _, err := normalizeSource(src); err != nil {
+			return nil, err
+		}
 	}
 	if src.LoginID != "" {
 		report(ctx, Progress{Stage: "login", Host: hostOf(src.URL)})
