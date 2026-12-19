@@ -192,7 +192,7 @@ func validCustomURL(raw string) error {
 	if raw == "" {
 		return fmt.Errorf("customUrl is required when endpoint is %q", EndpointCustom)
 	}
-	invalid := fmt.Errorf("customUrl must be a public https URL")
+	invalid := fmt.Errorf("bandwidth.customUrl must be a valid https:// URL")
 	if len(raw) > 2048 || strings.IndexFunc(raw, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) >= 0 {
 		return invalid
 	}

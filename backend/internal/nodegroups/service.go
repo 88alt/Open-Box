@@ -380,9 +380,9 @@ func (s *Service) checkedGroups(ctx context.Context, in []any, tags func() (map[
 	if len(in) > MaxGroups {
 		return nil, nil, bad("节点组最多 %d 个", MaxGroups)
 	}
-	for i, g := range in {
+	for _, g := range in {
 		if _, ok := g.(map[string]any); !ok {
-			return nil, nil, bad("第 %d 个节点组不是对象", i+1)
+			return nil, nil, bad("分组定义不是对象")
 		}
 	}
 	norm, err := s.core.NormalizeGroups(ctx, in)

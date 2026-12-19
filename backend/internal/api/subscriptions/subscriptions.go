@@ -574,6 +574,24 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
+	// 511:先确认订阅存在(不存在直接 404 subscription not found),再看请求体。
+	id := r.PathValue("id")
+	recs, err := h.s.List(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "读取订阅失败: "+err.Error())
+		return
+	}
+	found := false
+	for i := range recs {
+		if recs[i].ID == id {
+			found = true
+			break
+		}
+	}
+	if !found {
+		httpx.Error(w, http.StatusNotFound, subs.ErrNotFound.Error())
+		return
+	}
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -583,7 +601,7 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !acceptsNDJSON(r) {
-		res, err := h.s.Update(r.Context(), r.PathValue("id"), in)
+		res, err := h.s.Update(r.Context(), id, in)
 		if err != nil {
 			h.fail(w, err, "修改订阅失败")
 			return
@@ -592,7 +610,7 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	st := newStream(w)
-	res, err := h.s.Update(subs.WithProgress(r.Context(), st.progress), r.PathValue("id"), in)
+	res, err := h.s.Update(subs.WithProgress(r.Context(), st.progress), id, in)
 	if err != nil {
 		st.fail(err, "修改订阅失败")
 		return
