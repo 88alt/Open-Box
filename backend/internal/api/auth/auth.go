@@ -86,7 +86,7 @@ func (h *handlers) authenticated(r *http.Request) bool {
 
 func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	httpx.JSON(w, http.StatusOK, h.currentStatus(r))
+	httpx.JSONSorted(w, http.StatusOK, h.currentStatus(r))
 }
 
 type passwordBody struct {

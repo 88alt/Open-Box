@@ -88,7 +88,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, info)
+	httpx.JSONTopSorted(w, http.StatusOK, info)
 }
 
 // entryCountry:节点没有 → 404;没有可查的入口地址或第三方都查不到 → 502(前端遇到错误只是不显示国旗)。
@@ -106,7 +106,7 @@ func (h *handlers) entryCountry(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	httpx.JSONTopSorted(w, http.StatusOK, res)
 }
 
 // exit:body 可以没有;{"refresh":true} 跳过缓存重查(15 秒内刚查过的仍按缓存答)。

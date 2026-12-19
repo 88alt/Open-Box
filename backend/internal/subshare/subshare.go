@@ -35,14 +35,15 @@ const (
 
 // Share 是一条订阅分享。
 type Share struct {
+	// 字段顺序对齐 511 响应(字典序)。
+	CreatedAt       int64    `json:"createdAt"`
+	Enabled         bool     `json:"enabled"`
+	Host            string   `json:"host"`
 	ID              string   `json:"id"`
 	Name            string   `json:"name"`
-	Host            string   `json:"host"`
 	Protocol        string   `json:"protocol"` // "http" | "https" | ""
-	Enabled         bool     `json:"enabled"`
-	Token           string   `json:"token"`
 	SubscriptionIDs []string `json:"subscriptionIds"`
-	CreatedAt       int64    `json:"createdAt"`
+	Token           string   `json:"token"`
 	UpdatedAt       int64    `json:"updatedAt"`
 }
 
