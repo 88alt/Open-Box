@@ -5,7 +5,9 @@
 package update
 
 import (
+	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
@@ -54,9 +56,8 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		Channel string `json:"channel"`
 	}
-	if !httpx.DecodeJSON(w, r, &req, 4<<10) {
-		return
-	}
+	raw, _ := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
+	_ = json.Unmarshal(raw, &req)
 	ch := req.Channel
 	if ch != "auto" && ch != "direct" && ch != "mirror" {
 		ch = "auto"
