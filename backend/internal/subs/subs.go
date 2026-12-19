@@ -537,6 +537,7 @@ func (s *Service) loadSubs() ([]Record, error) {
 		if err := json.Unmarshal(b, &out); err != nil {
 			return nil, fmt.Errorf("订阅数据格式不对: %w", err)
 		}
+		backfillUsageAt(out)
 		return out, nil
 	case map[string]any:
 		b, err := json.Marshal(v["subscriptions"])
@@ -547,9 +548,20 @@ func (s *Service) loadSubs() ([]Record, error) {
 		if err := json.Unmarshal(b, &out); err != nil {
 			return nil, fmt.Errorf("订阅数据格式不对: %w", err)
 		}
+		backfillUsageAt(out)
 		return out, nil
 	}
 	return nil, fmt.Errorf("订阅数据格式不对: 顶层的 %T 既不是数组也不是对象", raw)
+}
+
+// backfillUsageAt 给老记录补 usage.at:511 的用量时间与记录最近更新时间同源(462 的 pb(a, now)),
+// 旧数据落盘时少了这个字段,读到后按 UpdatedAt 回填(下次保存即持久化)。
+func backfillUsageAt(recs []Record) {
+	for i := range recs {
+		if recs[i].Usage != nil && recs[i].Usage.At == 0 {
+			recs[i].Usage.At = recs[i].UpdatedAt
+		}
+	}
 }
 
 func (s *Service) loadNodes() (map[string][]sub.Node, error) {
@@ -1126,6 +1138,9 @@ func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
 		return nil, err
 	}
 	ts := s.now().UnixMilli()
+	if usage != nil {
+		usage.At = ts
+	}
 	rec := Record{
 		ID: newID(), Name: name, Enabled: true, Format: res.Format, NodeCount: len(ap.Nodes),
 		Rename: in.Rename, NodeDNS: in.NodeDNS, AutoUpdate: in.AutoUpdate,
@@ -1354,6 +1369,9 @@ func (s *Service) Update(ctx context.Context, id string, in Input) (*SaveResult,
 		}
 	}
 	rec.UpdatedAt = s.now().UnixMilli()
+	if rebuild && rec.Usage != nil {
+		rec.Usage.At = rec.UpdatedAt
+	}
 	recs[i] = rec
 	nodes[id] = after
 	report(ctx, Progress{Stage: "saving"})
@@ -1456,6 +1474,9 @@ func (s *Service) Refresh(ctx context.Context, id string, rename map[string]any)
 		return nil, err
 	}
 	rec.UpdatedAt = s.now().UnixMilli()
+	if rec.Usage != nil {
+		rec.Usage.At = rec.UpdatedAt
+	}
 	recs[i] = rec
 	nodes[id] = after
 	report(ctx, Progress{Stage: "saving"})

@@ -86,6 +86,9 @@ type Usage struct {
 	Download *int64 `json:"download"`
 	Total    *int64 `json:"total"`
 	Expire   *int64 `json:"expire"`
+	// At 是用量最近一次获取/更新的时刻(毫秒)。511 / 462 的订阅记录都带它,
+	// 创建/刷新/重拉时写,旧记录缺省时由 subs.loadSubs 按 UpdatedAt 回填。
+	At int64 `json:"at,omitempty"`
 }
 
 // Fetched 是一次拉取的结果。
