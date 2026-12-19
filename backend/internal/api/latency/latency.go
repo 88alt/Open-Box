@@ -732,7 +732,11 @@ func (h *handlers) chain(w http.ResponseWriter, r *http.Request) {
 	}
 	req.Link, req.Upstream = strings.TrimSpace(req.Link), strings.TrimSpace(req.Upstream)
 	if _, err := sub.ParseChainNode(req.Link); err != nil {
-		httpx.Error(w, http.StatusBadRequest, err.Error())
+		msg := err.Error()
+		if strings.HasPrefix(msg, "没有解析出可用的节点") {
+			msg = sub.ErrUnrecognized.Error()
+		}
+		httpx.Error(w, http.StatusBadRequest, msg)
 		return
 	}
 	if req.Upstream == "" || len([]rune(req.Upstream)) > 64 {
