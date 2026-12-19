@@ -126,13 +126,31 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
+	// 511:先确认分享存在(不存在直接 404 subscription share not found),再看请求体。
+	id := r.PathValue("id")
+	list, err := h.s.List(r.Context())
+	if err != nil {
+		h.fail(w, err, "读取订阅分享失败")
+		return
+	}
+	found := false
+	for i := range list {
+		if list[i].ID == id {
+			found = true
+			break
+		}
+	}
+	if !found {
+		httpx.Error(w, http.StatusNotFound, subshare.ErrNotFound.Error())
+		return
+	}
 	b, ok := decodeBody(w, r)
 	if !ok {
 		return
 	}
 	in := b.input()
 	in.Token = nil // token 只能由后端换,不收客户端指定的新值
-	sh, err := h.s.Update(r.Context(), r.PathValue("id"), in)
+	sh, err := h.s.Update(r.Context(), id, in)
 	if err != nil {
 		h.fail(w, err, "修改订阅分享失败")
 		return
