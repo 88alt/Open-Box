@@ -35,7 +35,6 @@ func peerIP(r *http.Request) string {
 }
 
 func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Public == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "not available")
 		return
@@ -64,7 +63,6 @@ func (d Deps) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method == http.MethodHead {
-		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Type", res.ContentType)
 		w.WriteHeader(http.StatusOK)
 		return

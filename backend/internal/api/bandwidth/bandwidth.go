@@ -28,7 +28,6 @@ func Register(mux *http.ServeMux, d Deps) {
 }
 
 func (d Deps) status(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Service == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "带宽服务不可用")
 		return
@@ -53,7 +52,6 @@ func (d Deps) writeQueueErr(w http.ResponseWriter, err error) {
 }
 
 func (d Deps) queueSub(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Service == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "带宽服务不可用")
 		return
@@ -67,7 +65,6 @@ func (d Deps) queueSub(w http.ResponseWriter, r *http.Request) {
 }
 
 func (d Deps) queueNode(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Service == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "带宽服务不可用")
 		return

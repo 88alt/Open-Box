@@ -38,7 +38,7 @@ func TestInfoOK(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	if cc := rec.Header().Get("Cache-Control"); !strings.Contains(cc, "no-store") {
+	if cc := rec.Header().Get("Cache-Control"); cc != "" {
 		t.Errorf("Cache-Control = %q", cc)
 	}
 	var m map[string]any
@@ -96,7 +96,7 @@ func TestClientConfigGetShape(t *testing.T) {
 	f := &fakeConfig{is: clientapp.Issue{Enabled: true, PairCode: "ABCD2345", Nonce: "0123456789abcdef", LastSyncAt: 5,
 		RouterID: "0123456789abcdef0123456789abcdef", RouterName: "Open-Box", LanAddresses: []string{"192.168.5.1"}, PanelPort: 3036}}
 	rec := callPath(t, Deps{Config: f}, http.MethodGet, "/api/openbox/client-config", "")
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
 	}
 	var m map[string]any
@@ -141,7 +141,7 @@ func TestClientConfigEnabled(t *testing.T) {
 func TestClientConfigRotate(t *testing.T) {
 	f := &fakeConfig{is: clientapp.Issue{PairCode: "ABCD2345", LanAddresses: []string{}}}
 	rec := callPath(t, Deps{Config: f}, http.MethodPost, "/api/openbox/client-config/rotate", "")
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "ROTATED2") || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "ROTATED2") || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
 }
@@ -191,7 +191,7 @@ func TestEgressCountryHandler(t *testing.T) {
 	const path = "/api/openbox/client-app/egress-country"
 	ok := fakeEgress{e: clientapp.EgressCountry{IP: "203.0.113.7", Country: "JP", At: 1700000000000}}
 	rec := callPath(t, Deps{Egress: ok}, http.MethodPost, path, "")
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v", rec.Code, rec.Header())
 	}
 	var m map[string]any
@@ -250,7 +250,7 @@ func TestClientConfigFile(t *testing.T) {
 		Router: clientapp.BundleRouter{ID: "r", Name: "n"},
 		KDF:    clientapp.KDFParams{Alg: clientapp.SealKDF, Iterations: 200000, Salt: "s"}, Data: "d"}}
 	rec := callPath(t, Deps{File: f}, http.MethodPost, "/api/openbox/client-config/file", `{"lan":"192.168.5.1","publicBase":"https://h/"}`)
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
 	}
 	if f.gotLan != "192.168.5.1" || f.gotPub != "https://h/" {

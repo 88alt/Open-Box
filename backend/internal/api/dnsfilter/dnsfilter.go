@@ -88,7 +88,6 @@ type handlers struct {
 // update 为真重新下载启用的名单(带 listId 只重下那一份);之后编成规则集并部署。
 // 已有一次应用在进行、或内核没在运行(名单已更新但没应用)409;名单一份都不可用、请求有问题 400;部署失败 500(消息里写着回滚情况)。
 func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.filter == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "名单应用不可用")
 		return
@@ -128,7 +127,6 @@ func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
 // previewList 对应前端 fetchDnsFilterPreview:GET ?url=&search=&action=&page=&pageSize=。
 // 只预览、不保存、不应用;地址和名单内容有问题 400,拉取失败 502。
 func (h *handlers) previewList(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	action := r.URL.Query().Get("action")
 	if action != "" && action != "all" && action != "allow" && action != "block" {
 		httpx.Error(w, http.StatusBadRequest, "无效的规则筛选类型")
@@ -181,7 +179,6 @@ func intParam(s string) int {
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.filter != nil {
 		st, err := h.filter.Status(r.Context())
 		if err != nil {
@@ -202,7 +199,6 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 // put 校验后只改档案里的 dns.filter,别的档案内容不动;返回保存后的状态
 // (前端不读返回值,给出来方便调试)。校验不过 400,档案不变。
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if err != nil {
 		httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
@@ -242,7 +238,6 @@ func (h *handlers) enabled(ctx context.Context) (bool, error) {
 // 返回 dnsmasq 查询日志里最近的查询(新的在前),result 为 "" 是全部、"dnsmasq" 是 dnsmasq 自己答的(缓存和本地记录)、
 // 其余按 blocked / allowed / error / unknown / cached / local 精确匹配;每页最多 1000 条,默认 20。没有日志来源时回空页,不报错。
 func (h *handlers) records(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	q := r.URL.Query()
 	size := intParam(q.Get("pageSize"))
 	if h.log == nil {
@@ -263,7 +258,6 @@ func (h *handlers) records(w http.ResponseWriter, r *http.Request) {
 // summary 对应前端 fetchDnsFilterSummary:最近 24 小时的查询数、拦截数、平均耗时、每小时曲线和热门域名。
 // enabled 是过滤开关;connected 是查询日志是否接上了(没接上时数字全是 0)。
 func (h *handlers) summary(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	enabled, err := h.enabled(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())

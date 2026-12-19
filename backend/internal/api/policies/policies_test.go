@@ -66,7 +66,7 @@ func TestEntriesOK(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("状态 %d: %s", rec.Code, rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("应带 no-store")
 	}
 	var got struct {

@@ -88,7 +88,7 @@ func q(kv ...string) string {
 func TestGetLookupShape(t *testing.T) {
 	mux := setup(t, fakeSrc{}, &memStore{list: lst()}, nil)
 	rec := call(mux, http.MethodGet, q("target", "www.netflix.com", "type", "domain", "original", "www.netflix.com"), "")
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("状态 %d / %v", rec.Code, rec.Header())
 	}
 	m := decode(t, rec)

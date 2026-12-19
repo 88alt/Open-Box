@@ -64,7 +64,6 @@ func Register(mux *http.ServeMux, d Deps) {
 	// 511/462：Geo 已随 Open-Box 统一更新，旧接口明确返回 410。
 	const geoGone = "GeoSite / GeoIP 已随 Open-Box 统一更新，请使用 Open-Box 更新"
 	gone := func(w http.ResponseWriter, r *http.Request) {
-		httpx.NoStore(w)
 		httpx.Message(w, http.StatusGone, geoGone)
 	}
 	mux.HandleFunc("/api/openbox/rulesets/check", gone)
@@ -96,7 +95,6 @@ func validRuleListURL(raw string) (string, bool) {
 }
 
 func (h *handlers) load(w http.ResponseWriter, r *http.Request) (string, *rulelist.Result, bool) {
-	httpx.NoStore(w)
 	u, ok := validRuleListURL(r.URL.Query().Get("url"))
 	if !ok {
 		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
@@ -133,7 +131,6 @@ func writeLoadErr(w http.ResponseWriter, err error) {
 // raw:返回链接指向的名单原文(不解析)。转换弹窗把它原样放进输入框,
 // 与用户手动粘贴走同一套转换。
 func (h *handlers) raw(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	u, valid := validRuleListURL(r.URL.Query().Get("url"))
 	if !valid {
 		httpx.Message(w, http.StatusBadRequest, invalidRuleListURL)
@@ -211,7 +208,6 @@ func (h *handlers) importAll(w http.ResponseWriter, r *http.Request) {
 // entries:按随包规则库里的分类名(geosite-cn、geoip-cn 等)查条目,形状与 preview 一致,
 // 多一个 tag。分页 + 关键词过滤:total 是分类总条数,matched 是命中关键词的条数。
 func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.g == nil {
 		httpx.Message(w, http.StatusServiceUnavailable, "规则库未启用")
 		return
@@ -268,7 +264,6 @@ func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
 
 // refresh:对一个规则集链接立即重拉重编。只改规则集文件;needsRestart 为真时由前端提示用户重启(重新部署)。
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.r == nil {
 		httpx.Message(w, http.StatusServiceUnavailable, "规则集立即更新未启用")
 		return

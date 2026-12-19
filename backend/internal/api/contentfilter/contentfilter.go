@@ -83,7 +83,6 @@ func (h *handlers) reply(w http.ResponseWriter, l cf.List, err error, fallback s
 }
 
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	l, err := h.s.List(r.Context())
 	h.reply(w, l, err, "读取内容过滤失败")
 }
@@ -98,7 +97,6 @@ type saveBody struct {
 }
 
 func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var b saveBody
 	if !httpx.DecodeJSON(w, r, &b, maxBody) {
 		return
@@ -110,7 +108,6 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var b saveBody
 	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if rerr != nil {
@@ -135,7 +132,6 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	id := r.PathValue("id")
 	if _, err := h.s.Source(r.Context(), id); err != nil {
 		h.reply(w, cf.List{}, err, "修改内容过滤失败")
@@ -156,19 +152,16 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	l, err := h.s.Delete(r.Context(), r.PathValue("id"))
 	h.reply(w, l, err, "删除内容过滤失败")
 }
 
 func (h *handlers) restore(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	l, err := h.s.RestoreDefaults(r.Context())
 	h.reply(w, l, err, "恢复默认失败")
 }
 
 func (h *handlers) source(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	text, err := h.s.Source(r.Context(), r.PathValue("id"))
 	if err != nil {
 		fail(w, err, "读取规则文本失败")

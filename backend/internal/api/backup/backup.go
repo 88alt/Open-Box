@@ -50,7 +50,6 @@ type handlers struct {
 // export:?subscriptions=&chainProxies=&clientRoutes=&servers=,取值 1 / 0(也认 true / false)。
 // 没传的:链式代理按带上算(前端注释:老调用方不传按带上算),订阅、终端分流、共享网络按不带算。
 func (h *handlers) export(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	q := r.URL.Query()
 	subs := flag(q.Get("subscriptions"), true)
 	opts := backup.Options{
@@ -71,7 +70,6 @@ func (h *handlers) export(w http.ResponseWriter, r *http.Request) {
 // 状态码:400 文件有问题(什么都没写)、409 已有导入在进行、413 太大、503 核心不可用、
 // 500 写入中途失败(信息里写明已经写到哪一步)。
 func (h *handlers) importBackup(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.i == nil {
 		httpx.Error(w, http.StatusNotImplemented, "导入备份没有接入")
 		return

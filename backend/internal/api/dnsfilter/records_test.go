@@ -37,7 +37,7 @@ func get(t *testing.T, d Deps, url string) *httptest.ResponseRecorder {
 func TestRecordsEndpoint(t *testing.T) {
 	d := Deps{Profiles: &fakeProfiles{p: map[string]any{}}, Log: sampleLog()}
 	rec := get(t, d, "/api/openbox/dns-filter/records?search=&result=blocked&page=1&pageSize=10")
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") == "" {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatal(rec.Code, rec.Header(), rec.Body)
 	}
 	var out struct {

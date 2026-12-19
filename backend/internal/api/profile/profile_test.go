@@ -89,9 +89,9 @@ func TestPutErrors(t *testing.T) {
 		code       int
 		errHas     string
 	}{
-		{"非 JSON", `not json`, 400, "JSON"},
-		{"null 请求体", `null`, 400, "JSON 对象"},
-		{"数组请求体", `[1]`, 400, "JSON"},
+		{"非 JSON", `not json`, 400, "invalid character"},
+		{"null 请求体", `null`, 400, "patch must be an object"},
+		{"数组请求体", `[1]`, 400, "patch must be an object"},
 		{"取值非法", `{"tun":{"stack":"x"}}`, 400, "tun.stack"},
 		{"过大", `{"x":"` + strings.Repeat("a", 2<<20) + `"}`, 413, "过大"},
 	}

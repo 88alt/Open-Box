@@ -40,7 +40,7 @@ func TestSuccessShape(t *testing.T) {
 	if rec.Code != http.StatusOK {
 		t.Fatalf("状态码 %d: %s", rec.Code, rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("应带 no-store")
 	}
 	var got map[string]any

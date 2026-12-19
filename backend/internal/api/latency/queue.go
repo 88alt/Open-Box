@@ -88,6 +88,5 @@ func (h *handlers) queueState(ctx context.Context) QueueRes {
 
 // queue 处理 GET /api/openbox/nodes/latency/queue:手动测速开始前看一眼内核的测速排队。
 func (h *handlers) queue(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	httpx.JSON(w, http.StatusOK, h.queueState(r.Context()))
 }

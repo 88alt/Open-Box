@@ -2,6 +2,7 @@
 package subscriptions
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -157,28 +158,37 @@ func Register(mux *http.ServeMux, d Deps) {
 // decode 读请求体为 JSON 对象。字段逐个检查(parse),这样能区分「没传」和「传了 null」。
 func decode(w http.ResponseWriter, r *http.Request) (map[string]any, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
-	dec := json.NewDecoder(r.Body)
-	var raw map[string]any
-	if err := dec.Decode(&raw); err != nil {
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
 			return nil, false
 		}
-		// 511/express:空请求体当空对象,由后续必填项校验给文案(不是报 EOF)。
-		if errors.Is(err, io.EOF) {
-			raw = map[string]any{}
-		} else {
-			httpx.Error(w, http.StatusBadRequest, err.Error())
-			return nil, false
-		}
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return nil, false
 	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
-		httpx.Error(w, http.StatusBadRequest, "trailing data")
+	trimmed := bytes.TrimSpace(body)
+	raw := map[string]any{}
+	if len(trimmed) == 0 {
+		// 511:空请求体当空对象,由后续必填项校验给文案。
+		return raw, true
+	}
+	// 511 用 json.Unmarshal:语法错误原样返回 Go 的文案;顶层不是对象统一报 body must be a JSON object。
+	if err := json.Unmarshal(trimmed, new(json.RawMessage)); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return nil, false
+	}
+	if trimmed[0] != '{' {
+		httpx.Error(w, http.StatusBadRequest, "body must be a JSON object")
+		return nil, false
+	}
+	if err := json.Unmarshal(trimmed, &raw); err != nil {
+		httpx.Error(w, http.StatusBadRequest, err.Error())
 		return nil, false
 	}
 	if raw == nil {
-		httpx.Error(w, http.StatusBadRequest, "请求体必须是 JSON 对象")
+		httpx.Error(w, http.StatusBadRequest, "body must be a JSON object")
 		return nil, false
 	}
 	return raw, true
@@ -343,7 +353,6 @@ func (h *handlers) fail(w http.ResponseWriter, err error, what string) {
 }
 
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	recs, err := h.s.List(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取订阅失败: "+err.Error())
@@ -407,7 +416,6 @@ func (h *handlers) fillKernelStale(ctx context.Context, recs []subs.Record) {
 }
 
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -495,7 +503,6 @@ func parsePreview(raw map[string]any) (subs.Input, subs.Source) {
 }
 
 func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -526,7 +533,6 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 // login 登录来源:用机场账号(Xboard / V2Board)登录,返回预览 + loginId + 账号信息。
 // 密码只在这一次请求里出现,服务端加密存进会话,之后预览 / 保存 / 定期更新只带 loginId。
 func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -568,7 +574,6 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -596,7 +601,6 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	changed, err := h.s.Delete(r.Context(), r.PathValue("id"))
 	if err != nil {
 		h.fail(w, err, "删除订阅失败")
@@ -610,7 +614,6 @@ func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return
@@ -642,7 +645,6 @@ func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var req struct {
 		Rename map[string]any `json:"renameOptions"`
 	}

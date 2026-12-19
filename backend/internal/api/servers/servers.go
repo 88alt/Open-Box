@@ -34,7 +34,6 @@ func Register(mux *http.ServeMux, d Deps) {
 // 端口不是 1–65535 的整数不是请求错误,而是检测结果(ok:false, reason:"invalid"),前端据此提示;
 // 读不到端口占用情况才回错误(前端显示「端口检测失败」)。
 func (d Deps) portCheck(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Ports == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "端口检测未启用")
 		return

@@ -241,7 +241,6 @@ func collect(v any, label string, out map[string][]string) {
 // ---------------------------------------------------------------- custom
 
 func (h *handlers) listCustom(w http.ResponseWriter, _ *http.Request) {
-	httpx.NoStore(w)
 	icons, err := h.load()
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -297,7 +296,6 @@ func (h *handlers) getCustom(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) deleteCustom(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/openbox/icons/custom/"), "/")
 	if !iconIDRe.MatchString(id) {
 		httpx.Error(w, http.StatusNotFound, "图标不存在")
@@ -404,7 +402,6 @@ type igoutuSearchResp struct {
 }
 
 func (h *handlers) igoutuSearch(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	if q == "" {
 		httpx.JSON(w, http.StatusOK, igoutuSearchResp{Query: "", Total: 0, Items: []igoutuItem{}})
@@ -475,7 +472,6 @@ type downloadReq struct {
 }
 
 func (h *handlers) igoutuDownload(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var req downloadReq
 	if !httpx.DecodeJSON(w, r, &req, 8<<10) {
 		return
@@ -627,7 +623,6 @@ type iconifySearchResp struct {
 }
 
 func (h *handlers) iconifySearch(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	if q == "" {
 		httpx.JSON(w, http.StatusOK, iconifySearchResp{Query: "", Total: 0, Items: []iconifyItem{}})
@@ -691,7 +686,6 @@ var igoutuIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 var iconifyNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 
 func (h *handlers) iconifyDownload(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var req downloadReq
 	if !httpx.DecodeJSON(w, r, &req, 8<<10) {
 		return

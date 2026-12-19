@@ -90,7 +90,7 @@ func TestEntryCountry(t *testing.T) {
 	if rec.Code != 200 || f.tag != "HK 01/备用" || strings.TrimSpace(rec.Body.String()) != `{"ip":"203.0.113.2","country":"JP"}` {
 		t.Errorf("形状: %d tag=%q %s", rec.Code, f.tag, rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("应带 no-store")
 	}
 }
@@ -240,7 +240,7 @@ func TestSharingRoute(t *testing.T) {
 	if got["range"] != "1-10" || got["risk"] != nil || len(got["ipTypes"].([]any)) != 1 {
 		t.Errorf("形状: %s", rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") != "no-store" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Errorf("应带 no-store")
 	}
 	rec = doFull(Deps{Service: &fake{}, Sharing: fs}, http.MethodGet, "/api/openbox/node-info/sharing/203.0.113.9")

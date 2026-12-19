@@ -46,7 +46,6 @@ func intParam(v string) int {
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	p := r.URL.Query()
 	q := nq.Query{
 		Page:             intParam(p.Get("page")),
@@ -69,7 +68,6 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 
 // scores 是 GET /api/openbox/node-quality/scores:一次给全部节点的分(不分页、不带图表)。
 func (h *handlers) scores(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	res, err := h.s.Scores(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -80,7 +78,6 @@ func (h *handlers) scores(w http.ResponseWriter, r *http.Request) {
 
 // scoreHistory 是 GET /api/openbox/node-quality/scores/history?tag=&limit=。
 func (h *handlers) scoreHistory(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	p := r.URL.Query()
 	httpx.JSON(w, http.StatusOK, h.s.ScoreHistory(r.Context(), p.Get("tag"), intParam(p.Get("limit"))))
 }

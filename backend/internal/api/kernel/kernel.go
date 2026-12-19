@@ -8,8 +8,10 @@
 package kernel
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 
@@ -90,7 +92,6 @@ func (h *handlers) preflight(w http.ResponseWriter, r *http.Request) {
 // switchKernel 切换内核。预检没过 / 起不来都回 200 + `{ok:false,code:1,stderr}`(与上游一致,
 // 前端按 ok / stderr 显示),只有引擎没接上才是 503。
 func (h *handlers) switchKernel(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.d.Switch == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "内核切换不可用")
 		return
@@ -98,19 +99,25 @@ func (h *handlers) switchKernel(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		Kernel string `json:"kernel"`
 	}
-	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&body); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "请求体不是合法 JSON")
+	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
+	if err != nil {
+		httpx.Message(w, http.StatusBadRequest, "请求格式无效")
 		return
 	}
+	if len(bytes.TrimSpace(raw)) > 0 {
+		if err := json.Unmarshal(raw, &body); err != nil {
+			httpx.Message(w, http.StatusBadRequest, "请求格式无效")
+			return
+		}
+	}
 	if !system.ValidKernel(body.Kernel) {
-		httpx.Error(w, http.StatusBadRequest, "不支持的路由器内核")
+		httpx.Message(w, http.StatusBadRequest, "不支持的路由器内核")
 		return
 	}
 	httpx.JSON(w, http.StatusOK, h.d.Switch(r.Context(), body.Kernel))
 }
 
 func (h *handlers) compatibility(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	problems := []string{}
 	if h.d.Compatible != nil {
 		problems = h.d.Compatible(r.Context())

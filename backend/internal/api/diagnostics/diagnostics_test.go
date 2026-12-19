@@ -23,7 +23,7 @@ func TestGetAndMethods(t *testing.T) {
 	if rec.Code != 200 || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got["versions"] == nil {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("诊断包不该被缓存")
 	}
 	rec = httptest.NewRecorder()

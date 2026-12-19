@@ -13,21 +13,48 @@ import (
 
 const maxBody = 4 << 20 // 4 MiB
 
+// ApplyResult 是在线热更新的摘要(与订阅保存的 applied 同口径)。
+type ApplyResult struct {
+	OK      bool
+	Changed int
+	Skipped string
+	Message string
+}
+
 // Deps 是本分组的依赖。
 type Deps struct {
 	Groups *nodegroups.Service
 	// Bandwidth 返回档案里的带宽检测设置(511 的 GET /groups 带这个对象);为空时不带。
 	Bandwidth func(ctx context.Context) any
+	// Apply 为空时不在这里同步在线更新(只有单测/未装配时);有值时 PUT 响应带 applied。
+	Apply func(ctx context.Context) ApplyResult
+	// Pending 返回「改了配置但内核还没用上」。
+	Pending func(ctx context.Context) (bool, []string)
 }
 
 type handlers struct {
 	g         *nodegroups.Service
 	bandwidth func(ctx context.Context) any
+	apply     func(ctx context.Context) ApplyResult
+	pending   func(ctx context.Context) (bool, []string)
+}
+
+type pendingRestart struct {
+	Pending bool     `json:"pending"`
+	Reasons []string `json:"reasons"`
+}
+
+type applied struct {
+	Changed        int            `json:"changed"`
+	OK             bool           `json:"ok"`
+	Skipped        string         `json:"skipped,omitempty"`
+	Message        string         `json:"message,omitempty"`
+	PendingRestart pendingRestart `json:"pendingRestart"`
 }
 
 // Register 把本分组的接口挂到 mux 上。
 func Register(mux *http.ServeMux, d Deps) {
-	h := &handlers{g: d.Groups, bandwidth: d.Bandwidth}
+	h := &handlers{g: d.Groups, bandwidth: d.Bandwidth, apply: d.Apply, pending: d.Pending}
 	mux.HandleFunc("/api/openbox/groups", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: h.get,
 		http.MethodPut: h.put,
@@ -50,7 +77,6 @@ func (h *handlers) fail(w http.ResponseWriter, err error, what string) {
 }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	p, err := h.g.Get(r.Context())
 	if err != nil {
 		h.fail(w, err, "读取节点组失败: ")
@@ -63,21 +89,35 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
-	var body struct {
-		Groups []any `json:"groups"`
-	}
+	var body map[string]any
 	if !httpx.DecodeJSON(w, r, &body, maxBody) {
 		return
 	}
-	if body.Groups == nil {
-		httpx.Error(w, http.StatusBadRequest, "缺少 groups 数组")
+	groups, ok := body["groups"].([]any)
+	if !ok {
+		httpx.Error(w, http.StatusBadRequest, "groups must be an array")
 		return
 	}
-	res, err := h.g.Save(r.Context(), body.Groups)
+	res, err := h.g.Save(r.Context(), groups)
 	if err != nil {
 		h.fail(w, err, "保存节点组失败: ")
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	out := map[string]any{
+		"ok": true, "groups": res.Groups, "dropped": res.Dropped,
+		"dangling": res.Dangling, "renamed": res.Renamed,
+	}
+	if h.apply != nil {
+		ar := h.apply(r.Context())
+		pending, reasons := false, []string{}
+		if h.pending != nil {
+			pending, reasons = h.pending(r.Context())
+			if reasons == nil {
+				reasons = []string{}
+			}
+		}
+		out["applied"] = applied{Changed: ar.Changed, OK: ar.OK, Skipped: ar.Skipped, Message: ar.Message,
+			PendingRestart: pendingRestart{Pending: pending, Reasons: reasons}}
+	}
+	httpx.JSON(w, http.StatusOK, out)
 }

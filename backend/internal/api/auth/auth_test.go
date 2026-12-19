@@ -113,7 +113,7 @@ func TestFullFlow(t *testing.T) {
 
 	// 设置密码
 	e.do(c, "POST", "/api/auth/setup", `{"password":"abc"}`).want(t, 400, "error", "PASSWORD_TOO_SHORT")
-	e.do(c, "POST", "/api/auth/setup", `not json`).want(t, 400, "error", "请求体不是有效的 JSON")
+	e.do(c, "POST", "/api/auth/setup", `not json`).want(t, 400, "error", "invalid character 'o' in literal null (expecting 'u')")
 	r := e.do(c, "POST", "/api/auth/setup", `{"password":"secret-1"}`)
 	r.wantStatus(t, true, true, true)
 	var session *http.Cookie
@@ -241,12 +241,21 @@ func TestChangePasswordNonPostIs404(t *testing.T) {
 
 // TestLoginTolerantBody 覆盖「空体 / 坏 JSON 当空密码试一次」:
 // 实测 v0.1.509 对这两种请求体都回 401 ACCESS_PASSWORD_INVALID(并计入失败次数),不是 400。
-func TestLoginTolerantBody(t *testing.T) {
+func TestLoginBodyErrors(t *testing.T) {
 	e := newEnv(t)
-	c := e.client()
-	e.do(c, "POST", "/api/auth/setup", `{"password":"1111"}`).want(t, 200, "", "")
-	e.do(e.client(), "POST", "/api/auth/login", "").want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
-	e.do(e.client(), "POST", "/api/auth/login", "notjson").want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	e.do(e.client(), "POST", "/api/auth/setup", `{"password":"1111"}`).want(t, 200, "", "")
+	// 511:空体按空密码试一次 → 401,带 authenticated/enabled
+	r := e.do(e.client(), "POST", "/api/auth/login", "")
+	r.want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	if r.body["authenticated"] != false || r.body["enabled"] != true {
+		t.Fatalf("401 应带 authenticated:false, enabled:true: %v", r.body)
+	}
+	// 511:坏 JSON → 400 INVALID_JSON(message 为 Go 原文)
+	r = e.do(e.client(), "POST", "/api/auth/login", "notjson")
+	r.want(t, 400, "error", "INVALID_JSON")
+	if r.body["message"] != "invalid character 'o' in literal null (expecting 'u')" {
+		t.Fatalf("message = %v", r.body["message"])
+	}
 	e.do(e.client(), "POST", "/api/auth/login", `{"password":""}`).want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
 }
 

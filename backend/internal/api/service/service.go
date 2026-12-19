@@ -121,7 +121,6 @@ type kernelVersionResponse struct {
 }
 
 func (d Deps) kernelVersion(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	kernel, err := system.ReadRouterKernel(d.KernelFile)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -181,7 +180,6 @@ type pending struct {
 }
 
 func (d Deps) status(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	resp := statusResponse{
 		Conflicts:      []system.Conflict{},
 		Platform:       string(d.Kind),
@@ -254,7 +252,6 @@ type actionResponse struct {
 const dnsBudget = 2 * time.Minute
 
 func (d Deps) action(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Kind == system.InitNone || d.Services == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, system.ErrNoInit.Error())
 		return

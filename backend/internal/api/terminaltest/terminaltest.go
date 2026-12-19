@@ -172,13 +172,11 @@ func (h *handlers) cap(ctx context.Context) system.TerminalCapability {
 }
 
 func (h *handlers) capability(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	httpx.JSON(w, http.StatusOK, h.cap(r.Context()))
 }
 
 // run 对应前端 testTerminal。请求体与 route-test 一样({ target, port?, method? }),校验也共用 routetest.Parse。
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var in routetest.Input
 	if !decodeBody(w, r, &in, maxBody) {
 		return

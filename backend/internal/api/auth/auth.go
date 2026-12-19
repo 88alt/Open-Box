@@ -9,7 +9,10 @@
 package authapi
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
+	"io"
 	"log/slog"
 	"math"
 	"net"
@@ -91,6 +94,10 @@ type passwordBody struct {
 
 func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
+	if h.auth.PasswordSet() {
+		h.writeError(w, auth.ErrAlreadySet)
+		return
+	}
 	var body passwordBody
 	if !httpx.DecodeJSON(w, r, &body, maxBody) {
 		return
@@ -108,14 +115,32 @@ func (h *handlers) setup(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	var body passwordBody
-	// 上游 v0.1.509 对空请求体 / 坏 JSON 不报 400:解析不出来就当空密码试一次,
-	// 回 401 ACCESS_PASSWORD_INVALID 并计入失败次数(实测 .5 空体 = 401)。
-	_ = httpx.DecodeJSONTolerant(w, r, &body, maxBody)
-	token, err := h.auth.Login(body.Password, clientKey(r))
+	// 511(v0.1.511)实测:请求体按 Go json.Unmarshal 解析成 map;
+	//   - 坏 JSON(含 "{"/"[]") → 400 {"error":"INVALID_JSON","message":"<Go 原文案>"};
+	//   - 空体 / 非对象 password / 错密码 → 401 带 authenticated:false, enabled:true。
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "INVALID_JSON")
+		return
+	}
+	raw := map[string]any{}
+	if len(bytes.TrimSpace(body)) > 0 {
+		if err := json.Unmarshal(body, &raw); err != nil {
+			httpx.JSON(w, http.StatusBadRequest, map[string]any{"error": "INVALID_JSON", "message": err.Error()})
+			return
+		}
+	}
+	password, _ := raw["password"].(string)
+	token, err := h.auth.Login(password, clientKey(r))
 	if err != nil {
 		if errors.Is(err, auth.ErrInvalidPassword) {
 			h.log.Warn("登录失败:密码错误", "client", clientKey(r))
+			httpx.JSON(w, http.StatusUnauthorized, map[string]any{
+				"code": CodeAccessInvalid, "message": "Invalid access password",
+				"enabled": true, "authenticated": false,
+			})
+			return
 		}
 		h.writeError(w, err)
 		return

@@ -34,7 +34,7 @@ func do(t *testing.T, h http.Handler, method, path, body string) (int, map[strin
 	h.ServeHTTP(rec, httptest.NewRequest(method, path, strings.NewReader(body)))
 	var m map[string]any
 	_ = json.Unmarshal(rec.Body.Bytes(), &m)
-	if cc := rec.Header().Get("Cache-Control"); rec.Code != http.StatusNotFound && !strings.Contains(cc, "no-store") {
+	if cc := rec.Header().Get("Cache-Control"); rec.Code != http.StatusNotFound && cc != "" {
 		t.Errorf("%s %s: Cache-Control = %q", method, path, cc)
 	}
 	return rec.Code, m

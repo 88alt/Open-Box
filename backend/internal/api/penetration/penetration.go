@@ -49,7 +49,6 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 
 func (h *handlers) query(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var in struct {
 		Target string `json:"target"`
 	}

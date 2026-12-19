@@ -47,7 +47,6 @@ func limitParam(r *http.Request, k string, def, max int) int {
 }
 
 func (h *handlers) entries(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	qs := r.URL.Query()
 	res, err := h.e.Query(r.Context(), policyentries.Query{
 		Name:   qs.Get("name"),

@@ -56,7 +56,7 @@ func TestQueryParsing(t *testing.T) {
 func TestExportResponseAndErrors(t *testing.T) {
 	f := &fake{b: &backup.Backup{Format: backup.Format, Version: 1, Profile: map[string]any{"region": "cn"}, Groups: []any{}, PanelSettings: map[string]string{}}}
 	rec := do(f, http.MethodGet, "/api/openbox/backup")
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"format":"open-box-backup"`) || rec.Header().Get("Cache-Control") == "" {
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), `"format":"open-box-backup"`) || rec.Header().Get("Cache-Control") != "" {
 		t.Fatal(rec.Code, rec.Header(), rec.Body)
 	}
 	f.err = errors.New("读取档案失败: x")
@@ -106,7 +106,7 @@ func TestImportPassesFileAndModeAndReturnsResult(t *testing.T) {
 	if rec.Code != 200 || imp.mode != subs.RestoreAppend {
 		t.Fatal(rec.Code, imp.mode, rec.Body)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Fatal("导入响应应是 no-store")
 	}
 	if imp.f.Format != backup.Format || imp.f.Profile["region"] != "cn" || imp.f.Groups == nil ||

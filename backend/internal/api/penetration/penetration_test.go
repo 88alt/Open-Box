@@ -39,7 +39,7 @@ func TestQueryShape(t *testing.T) {
 		Chain:   []string{"AI", "hk-01"}, FinalOutbound: &fin,
 	}}
 	rec := do(f, http.MethodPost, `{"target":"chat.openai.com"}`)
-	if rec.Code != 200 || f.got != "chat.openai.com" || rec.Header().Get("Cache-Control") == "" {
+	if rec.Code != 200 || f.got != "chat.openai.com" || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %q %s", rec.Code, f.got, rec.Body)
 	}
 	var out map[string]any

@@ -41,7 +41,6 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s Service }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	hist, up, err := h.s.Get(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -51,7 +50,6 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) version(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	_, up, err := h.s.Get(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -119,7 +117,6 @@ func parseSamples(raw []byte) ([]lh.Input, string) {
 }
 
 func (h *handlers) samples(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if err != nil {
 		httpx.MessageNoEscape(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
@@ -144,7 +141,6 @@ func (h *handlers) samples(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) sync(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	hist, err := h.s.Sync(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())

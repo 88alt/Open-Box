@@ -48,7 +48,6 @@ func Register(mux *http.ServeMux, d Deps) {
 	// 四个方法都回同一份固定状态:POST(激活码随便给)、PUT(改两边文字)、DELETE(取消激活)都不保存也不报错,
 	// 前端据此不会出现「激活码不对」之类的提示。
 	fixed := func(w http.ResponseWriter, r *http.Request) {
-		httpx.NoStore(w)
 		httpx.JSON(w, http.StatusOK, d.state(r.Context()))
 	}
 	mux.HandleFunc("/api/openbox/activation", httpx.Methods(map[string]http.HandlerFunc{
@@ -56,7 +55,6 @@ func Register(mux *http.ServeMux, d Deps) {
 	}))
 	mux.HandleFunc("/api/openbox/tutorial-videos", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: func(w http.ResponseWriter, _ *http.Request) {
-			httpx.NoStore(w)
 			httpx.JSON(w, http.StatusOK, map[string]any{"videos": []any{}, "updatedAt": 0, "staleAfterMs": 86400000})
 		},
 	}))

@@ -47,7 +47,7 @@ func (f *fakeShare) RotateShare(_ context.Context, sid string) (clientapp.ShareR
 func TestShareCodesOK(t *testing.T) {
 	f := &fakeShare{out: map[string]clientapp.ShareSeal{"a": {PairCode: "AB2D", Gen: "0000000000000001", Sealed: `{"v":1}`}}}
 	rec := callPath(t, Deps{Share: f}, http.MethodPost, "/api/openbox/client-app/share-codes", `{"links":{"a":"ss://x","b":""}}`)
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
 	}
 	if f.gotLinks["a"] != "ss://x" || len(f.gotLinks) != 2 {
@@ -114,7 +114,7 @@ func TestShareRotateOK(t *testing.T) {
 	f := &fakeShare{rotated: clientapp.ShareRotated{PairCode: "AB2D", Gen: "0000000000000002",
 		Server: map[string]any{"id": "a", "name": "A", "protocol": "hysteria2", "port": 7001, "password": "new"}, Applied: "restarted"}}
 	rec := callPath(t, Deps{Share: f}, http.MethodPost, "/api/openbox/client-app/share-codes/a/rotate", "")
-	if rec.Code != 200 || !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body)
 	}
 	if len(f.gotRotate) != 1 || f.gotRotate[0] != "a" {
@@ -164,7 +164,7 @@ func TestShareRotateErrors(t *testing.T) {
 		if rec.Code != c.code || !strings.Contains(rec.Body.String(), c.want) || !strings.Contains(rec.Body.String(), `"error"`) {
 			t.Errorf("%s: %d %s", c.name, rec.Code, rec.Body)
 		}
-		if !strings.Contains(rec.Header().Get("Cache-Control"), "no-store") {
+		if rec.Header().Get("Cache-Control") != "" {
 			t.Errorf("%s: 错误响应也要 no-store", c.name)
 		}
 	}

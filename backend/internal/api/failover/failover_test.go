@@ -37,7 +37,7 @@ func TestStatusEndpoint(t *testing.T) {
 		},
 	}
 	rec := do(t, d, http.MethodGet, "/api/openbox/failover/status", "")
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") == "" {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatal(rec.Code, rec.Header(), rec.Body)
 	}
 	var st struct {

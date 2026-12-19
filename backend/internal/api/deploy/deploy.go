@@ -47,7 +47,6 @@ func status(r singbox.DeployResult) int {
 }
 
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	res := h.s.Run(r.Context())
 	if res.BadTags == nil {
 		res.BadTags = []string{}
@@ -56,7 +55,6 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) state(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	st, err := h.s.State()
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读不到部署状态: "+err.Error())

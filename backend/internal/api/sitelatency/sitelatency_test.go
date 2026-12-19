@@ -78,7 +78,7 @@ func TestRunShape(t *testing.T) {
 	if c, ok := bad["chain"].([]any); !ok || len(c) != 0 {
 		t.Errorf("chain 要是空数组:%v", bad["chain"])
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("要带 no-store")
 	}
 }

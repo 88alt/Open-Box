@@ -31,7 +31,6 @@ func Register(mux *http.ServeMux, d Deps) {
 // 两路来源:DHCP 租约(带主机名 / MAC)+ 最近几天流量里出现过的来源地址(只有 IP)。
 // 读不到租约不是错误,回空数组(前端本来就把失败当作没有)。
 func (d Deps) list(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var cs []system.Client
 	if d.List != nil {
 		cs = d.List()

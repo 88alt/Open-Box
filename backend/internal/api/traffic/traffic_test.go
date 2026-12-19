@@ -41,7 +41,7 @@ func TestEndpoints(t *testing.T) {
 	d := Deps{Source: newReal(t), Names: func() map[string]string { return map[string]string{"192.168.1.5": "我的手机"} }}
 	decode := func(rec *httptest.ResponseRecorder) map[string]any {
 		t.Helper()
-		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" {
+		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 			t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body.String())
 		}
 		var m map[string]any

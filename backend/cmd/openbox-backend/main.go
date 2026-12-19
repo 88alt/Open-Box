@@ -791,14 +791,6 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		return nameguard.Check(next, tags, groups)
 	})
-	groupsapi.Register(srv.Mux(), groupsapi.Deps{Groups: groupsSvc, Bandwidth: func(ctx context.Context) any {
-		p, err := profileSvc.Get(ctx)
-		if err != nil {
-			return nil
-		}
-		return p["bandwidth"]
-	}})
-
 	subShareSvc := &subshare.Service{
 		Store: st,
 		SubscriptionIDs: func(ctx context.Context) ([]string, error) {
@@ -1070,6 +1062,23 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return subsapi.ApplyResult{OK: r.OK, Changed: r.Changed, Skipped: r.Skipped, Message: r.Message}
 		},
 		DeployedNodes: deployedNodes,
+	})
+
+	groupsapi.Register(srv.Mux(), groupsapi.Deps{
+		Groups: groupsSvc,
+		Bandwidth: func(ctx context.Context) any {
+			p, err := profileSvc.Get(ctx)
+			if err != nil {
+				return nil
+			}
+			return p["bandwidth"]
+		},
+		// 462 groups PUT:存完节点组同步做一轮在线换出站,响应带 applied(以及 dangling/renamed)。
+		Apply: func(ctx context.Context) groupsapi.ApplyResult {
+			r := hotSvc.RunNow(ctx)
+			return groupsapi.ApplyResult{OK: r.OK, Changed: r.Changed, Skipped: r.Skipped, Message: r.Message}
+		},
+		Pending: pendingRestart,
 	})
 
 	// 节点测速和 DNS 上游测试共用的临时目录:临时配置放在数据目录下的 tmp(0700),用完即删
@@ -1651,6 +1660,75 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 		}
 		if err := selectionsStore.Set(next); err != nil {
 			log.Warn("组改名后同步选中项快照失败", "error", err)
+		}
+		// 462 api/groups.mjs:组名一改,站点集默认出口、终端分流按组名引用的地方一起迁移。
+		ren := map[string]string{}
+		for _, r := range renamed {
+			ren[r.From] = r.To
+		}
+		ctx := context.Background()
+		prof, err := profileSvc.Get(ctx)
+		if err != nil {
+			return
+		}
+		patch := map[string]any{}
+		if routing, ok := prof["routing"].(map[string]any); ok {
+			rpatch := map[string]any{}
+			if policies, ok := routing["policies"].([]any); ok {
+				changed := false
+				np := make([]any, len(policies))
+				for i, p := range policies {
+					if m, ok := p.(map[string]any); ok {
+						if def, isStr := m["default"].(string); isStr && ren[def] != "" {
+							cp := make(map[string]any, len(m))
+							for k, v := range m {
+								cp[k] = v
+							}
+							cp["default"] = ren[def]
+							np[i] = cp
+							changed = true
+							continue
+						}
+					}
+					np[i] = p
+				}
+				if changed {
+					rpatch["policies"] = np
+				}
+			}
+			if fb, ok := routing["fallbackDefault"].(string); ok && ren[fb] != "" {
+				rpatch["fallbackDefault"] = ren[fb]
+			}
+			if len(rpatch) > 0 {
+				patch["routing"] = rpatch
+			}
+		}
+		if routes, ok := prof["clientRoutes"].([]any); ok {
+			changed := false
+			nr := make([]any, len(routes))
+			for i, rv := range routes {
+				if m, ok := rv.(map[string]any); ok {
+					if ob, isStr := m["outbound"].(string); isStr && ren[ob] != "" {
+						cp := make(map[string]any, len(m))
+						for k, v := range m {
+							cp[k] = v
+						}
+						cp["outbound"] = ren[ob]
+						nr[i] = cp
+						changed = true
+						continue
+					}
+				}
+				nr[i] = rv
+			}
+			if changed {
+				patch["clientRoutes"] = nr
+			}
+		}
+		if len(patch) > 0 {
+			if _, err := profileSvc.Patch(ctx, patch); err != nil {
+				log.Warn("组改名后同步档案引用失败", "error", err)
+			}
 		}
 	})
 	kg := kernelgen.New(kernelgen.Deps{

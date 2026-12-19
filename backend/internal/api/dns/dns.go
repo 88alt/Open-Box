@@ -58,7 +58,6 @@ func Register(mux *http.ServeMux, d Deps) {
 // regionState 对应前端 fetchDnsRegionState:{ pending, region }。
 // pending 只在有一次判断正在进行时为真;后端启动时不会自己判、更不会自己改档案(见 STATUS.md 日志)。
 func (d Deps) regionState(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	region := "cn"
 	if d.Region != nil && d.Region(r.Context()) == "intl" {
 		region = "intl"
@@ -72,7 +71,6 @@ func (d Deps) regionState(w http.ResponseWriter, r *http.Request) {
 // regionDetect 对应前端 detectDnsRegion:只查、只回报,不写档案(前端拿到结果后自己走 saveProfile)。
 // 判不出来仍是 200,region 为 null、error 写原因;前端按「判不出来就按当前地区」处理。
 func (d Deps) regionDetect(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Detector == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "地区判断不可用")
 		return
@@ -83,7 +81,6 @@ func (d Deps) regionDetect(w http.ResponseWriter, r *http.Request) {
 // wan 对应前端 fetchWanDns:{ servers: string[] }。读不到时回空数组而不是报错——
 // 前端拿它填「上游 DNS」那一项的说明,没有就不显示。
 func (d Deps) wan(w http.ResponseWriter, _ *http.Request) {
-	httpx.NoStore(w)
 	servers := []string{}
 	if d.WAN != nil {
 		if s := d.WAN(); s != nil {
@@ -96,7 +93,6 @@ func (d Deps) wan(w http.ResponseWriter, _ *http.Request) {
 // flush 对应前端 flushDnsCache:内核、dnsmasq、systemd-resolved 各清一层,有一层清掉就算成功;
 // 全都清不掉回 503(前端会把 error 文字显示出来)。
 func (d Deps) flush(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var res dnscache.Result
 	if d.Flush != nil {
 		res = d.Flush(r.Context())
@@ -111,7 +107,6 @@ func (d Deps) flush(w http.ResponseWriter, r *http.Request) {
 // upstreamTest 对应前端 testDnsUpstream。请求不合法回 400;现在测不了(没有 sing-box、核心不可用)回 503;
 // 测了但没通是 200 加 ok:false 和原因(前端按 ok 判断,并把 error 显示出来)。
 func (d Deps) upstreamTest(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Test == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "DNS 上游测试不可用")
 		return

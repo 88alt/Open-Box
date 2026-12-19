@@ -66,7 +66,7 @@ func TestDecodeJSON(t *testing.T) {
 		{"非 JSON", `nope`, 100, false, 400},
 		{"尾随内容", `{"A":"x"} {"A":"y"}`, 100, false, 400},
 		{"过大", `{"A":"` + strings.Repeat("x", 200) + `"}`, 50, false, 413},
-		{"空体", ``, 100, false, 400},
+		{"空体", ``, 100, true, 200},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {

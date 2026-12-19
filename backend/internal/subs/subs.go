@@ -1050,19 +1050,24 @@ func shareFetchError(raw string, err error) string {
 
 // Create 新增订阅:拉取并解析成功才保存(拉不下来时按 511 留 0 节点占位记录)。
 func (s *Service) Create(ctx context.Context, in Input) (*SaveResult, error) {
-	if in.Name == nil {
-		return nil, bad("name is required")
-	}
-	name, err := validateName(*in.Name)
-	if err != nil {
-		return nil, err
-	}
 	if in.Source == nil {
 		return nil, bad("url or content is required")
 	}
 	src := *in.Source
 	if in.UserAgent != nil {
 		src.UserAgent = *in.UserAgent
+	}
+	if src.LoginID == "" {
+		if _, err := normalizeSource(src); err != nil {
+			return nil, err
+		}
+	}
+	if in.Name == nil {
+		return nil, bad("name is required")
+	}
+	name, err := validateName(*in.Name)
+	if err != nil {
+		return nil, err
 	}
 	if src.LoginID != "" {
 		report(ctx, Progress{Stage: "login", Host: hostOf(src.URL)})

@@ -18,7 +18,6 @@ type Deps struct{ Gen *singbox.Generator }
 func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/config/preview", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: func(w http.ResponseWriter, r *http.Request) {
-			httpx.NoStore(w)
 			b, err := d.Gen.Build(r.Context())
 			if err != nil {
 				var ce *core.CoreError

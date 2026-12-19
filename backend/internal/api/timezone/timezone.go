@@ -32,7 +32,6 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s Service }
 
 func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	st, err := h.s.Get(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -43,7 +42,6 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 
 // put:请求体 {zone};别名先换成名单里的名字,不认识 400;这台机器不支持改 501;其它失败 500(消息里写着有没有恢复)。
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 4<<10))
 	if err != nil {
 		httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")

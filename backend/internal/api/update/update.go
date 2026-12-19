@@ -30,13 +30,11 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s *update.Service }
 
 func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	httpx.JSON(w, http.StatusOK, h.s.Status(r.Context()))
 }
 
 // check:联网读发布列表。读不到回 502 和原因(前端 check 失败时把它显示出来)。
 func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	res, err := h.s.Check(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusBadGateway, "检查更新失败:"+err.Error())
@@ -47,7 +45,6 @@ func (h *handlers) check(w http.ResponseWriter, r *http.Request) {
 
 // notes:永远回 200;取不到时 note 为 null、error 写原因。
 func (h *handlers) notes(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	httpx.JSON(w, http.StatusOK, h.s.Notes(r.Context(), r.URL.Query().Get("latest")))
 }
 

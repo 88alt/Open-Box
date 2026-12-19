@@ -193,7 +193,6 @@ func validJobURL(s string) bool {
 }
 
 func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
 	if rerr != nil {
 		var tooLarge *http.MaxBytesError
@@ -716,7 +715,6 @@ func probeableNode(cfg map[string]any, leaf string) bool {
 }
 
 func (h *handlers) chain(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 	if rerr != nil {
 		var tooLarge *http.MaxBytesError

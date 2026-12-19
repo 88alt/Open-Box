@@ -298,8 +298,8 @@ type SaveResult struct {
 	OK       bool       `json:"ok"`
 	Groups   []any      `json:"groups"`
 	Dropped  []Dropped  `json:"dropped"`
-	Dangling []Dangling `json:"dangling,omitempty"`
-	Renamed  []Renamed  `json:"renamed,omitempty"`
+	Dangling []Dangling `json:"dangling"`
+	Renamed  []Renamed  `json:"renamed"`
 }
 
 // rewriteMembers 把组 m 里引用 from 的成员改成 to(去重,保持顺序),返回是否有改动。
@@ -462,7 +462,7 @@ func (s *Service) Save(ctx context.Context, in []any) (*SaveResult, error) {
 	if err != nil && !errors.Is(err, ErrCoreUnavailable) {
 		return nil, err
 	}
-	var renamed []Renamed
+	renamed := []Renamed{}
 	for _, og := range old {
 		om, ok := og.(map[string]any)
 		if !ok {
@@ -500,7 +500,7 @@ func (s *Service) finish(ctx context.Context, norm []any, nodes []AvailableNode,
 	for _, g := range norm {
 		names[str(g.(map[string]any), "name")] = true
 	}
-	var dangling []Dangling
+	dangling := []Dangling{}
 	for _, g := range norm {
 		m := g.(map[string]any)
 		if str(m, "mode") == "dynamic" && str(m, "type") != "failover" {

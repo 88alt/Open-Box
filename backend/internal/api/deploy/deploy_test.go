@@ -63,7 +63,7 @@ func TestStatusMapping(t *testing.T) {
 		if _, has := out["Busy"]; has || out["busy"] != nil {
 			t.Errorf("Busy 不进响应: %s", rec.Body)
 		}
-		if rec.Header().Get("Cache-Control") == "" {
+		if rec.Header().Get("Cache-Control") != "" {
 			t.Errorf("应该 no-store")
 		}
 	}

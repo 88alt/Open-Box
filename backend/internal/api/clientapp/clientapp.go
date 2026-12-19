@@ -149,7 +149,6 @@ func Register(mux *http.ServeMux, d Deps) {
 // info 对应前端 fetchClientAppInfo。路由器 ID 第一次读时生成并保存,所以这是个「读时可能写一次」的 GET,
 // 只写自己的数据文件,不碰系统。
 func (d Deps) info(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Service == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端 App 服务不可用")
 		return
@@ -166,7 +165,6 @@ func (d Deps) info(w http.ResponseWriter, r *http.Request) {
 
 // configGet 对应前端 fetchClientConfig。第一次读时生成并保存配对码,同步开关默认关。
 func (d Deps) configGet(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Config == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -181,7 +179,6 @@ func (d Deps) configGet(w http.ResponseWriter, r *http.Request) {
 
 // configEnabled 对应前端 setClientConfigEnabled。请求体必须是 {"enabled": true|false}。
 func (d Deps) configEnabled(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Config == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -206,7 +203,6 @@ func (d Deps) configEnabled(w http.ResponseWriter, r *http.Request) {
 
 // configRotate 对应前端 rotateClientConfig:更换配对码,之前导入的设备和导出的文件都会失效。
 func (d Deps) configRotate(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Config == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -225,7 +221,6 @@ const maxFileBody = 8 << 10
 // configFile 对应前端 fetchClientConfigFile:请求体 {lan, publicBase}(都可以空),返回封好的导出文件。
 // 参数不合格 400;文件等于凭据,响应 no-store,不写日志。
 func (d Deps) configFile(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.File == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -262,7 +257,6 @@ const maxShareCodesBody = 64 << 10
 // 档案里没有的服务器、链接为空或超过 4096 字符的,回包里没有。第一次为某台服务器出码时生成它的配对码,配对码属于凭据:
 // 响应 no-store,不写日志。
 func (d Deps) shareCodes(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Share == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -296,7 +290,6 @@ func (d Deps) shareCodes(w http.ResponseWriter, r *http.Request) {
 // 服务器不存在 404;没接档案修改能力 503;档案里别的共享服务器有不合格的项(整份写回被校验拦下)400 带原因。
 // 配对码和新密码是凭据:响应 no-store,不写日志(访问日志只记方法、路径和状态)。
 func (d Deps) shareRotate(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Share == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -324,7 +317,6 @@ func (d Deps) shareRotate(w http.ResponseWriter, r *http.Request) {
 // 同步开关关着 403 {error:"disabled"},来源 IP 被限速 429 加 Retry-After,
 // 服务器不存在 / 代数对不上 404,成功 200 返回封包(没有这台服务器的配对码解不开)。响应 no-store,日志不记 query。
 func (d Deps) shareGet(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Share == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
@@ -361,7 +353,6 @@ func peerIP(r *http.Request) string {
 // egressCountry 对应前端 detectEgressCountry:按出口公网 IP 判一次国家(只查不改设置),返回 {ip, country, at}。
 // 出口 IP 没变就沿用上次的国家;内核没在运行 / 没接上判断 503;三家 IP 接口都问不到 502;别的错误 500。
 func (d Deps) egressCountry(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Egress == nil {
 		httpx.Error(w, http.StatusServiceUnavailable, "出口国家判断不可用")
 		return

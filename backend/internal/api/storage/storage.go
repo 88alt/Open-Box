@@ -45,7 +45,6 @@ func Register(mux *http.ServeMux, d Deps) {
 }
 
 func (h *handlers) getSettings(w http.ResponseWriter, _ *http.Request) {
-	httpx.NoStore(w)
 	entries, err := loadSettings(h.st)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取设置失败: "+err.Error())
@@ -58,7 +57,6 @@ func (h *handlers) getSettings(w http.ResponseWriter, _ *http.Request) {
 // 不合规的条目(前缀不对、值不是字符串、键过长、遗留的登录状态键)直接丢弃而不是整体报错,
 // 与前端 normalizeManagedStorageSnapshot 的做法一致。
 func (h *handlers) putSettings(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var body struct {
 		Entries map[string]any `json:"entries"`
 	}
@@ -96,7 +94,6 @@ type imageFile struct {
 }
 
 func (h *handlers) getImage(w http.ResponseWriter, _ *http.Request) {
-	httpx.NoStore(w)
 	f := imageFile{}
 	if _, err := h.st.Load(imageName, &f); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取背景图失败: "+err.Error())
@@ -106,7 +103,6 @@ func (h *handlers) getImage(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (h *handlers) putImage(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var body imageFile
 	if !httpx.DecodeJSON(w, r, &body, maxImageBody) {
 		return
@@ -123,7 +119,6 @@ func (h *handlers) putImage(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) deleteImage(w http.ResponseWriter, _ *http.Request) {
-	httpx.NoStore(w)
 	if err := h.st.Delete(imageName); err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "删除背景图失败: "+err.Error())
 		return

@@ -109,7 +109,6 @@ func (d Deps) Run(ctx context.Context) Result {
 }
 
 func (d Deps) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if d.Kind == system.InitNone || d.Services == nil {
 		httpx.JSON(w, http.StatusServiceUnavailable, map[string]any{"ok": false, "message": system.ErrNoInit.Error()})
 		return

@@ -21,7 +21,6 @@ import (
 //
 // 响应:{ name, link }。节点由服务端按来源重新解析后取出,含密码的配置不经浏览器往返。
 func (h *handlers) nodeShare(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	raw, ok := decode(w, r)
 	if !ok {
 		return

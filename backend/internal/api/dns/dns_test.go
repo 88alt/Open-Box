@@ -36,7 +36,7 @@ func TestWAN(t *testing.T) {
 	}
 	for _, c := range cases {
 		rec := call(Deps{WAN: c.wan}, http.MethodGet)
-		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" {
+		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 			t.Fatalf("%s: %d %v", c.name, rec.Code, rec.Header())
 		}
 		var got struct {
@@ -100,7 +100,7 @@ func TestRegionState(t *testing.T) {
 			Pending bool   `json:"pending"`
 			Region  string `json:"region"`
 		}
-		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
+		if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" || json.Unmarshal(rec.Body.Bytes(), &got) != nil {
 			t.Fatalf("%s: %d %s", c.name, rec.Code, rec.Body.String())
 		}
 		if got.Region != c.want || got.Pending != c.pending {
@@ -141,7 +141,7 @@ func TestFlushCache(t *testing.T) {
 	// 有一层成功:200,三层各自如实回报
 	rec := callPath(Deps{Flush: func(context.Context) dnscache.Result { return dnscache.Result{Dnsmasq: true} }}, http.MethodPost, "/api/openbox/dns/flush-cache")
 	var got dnscache.Result
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got != (dnscache.Result{Dnsmasq: true}) {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" || json.Unmarshal(rec.Body.Bytes(), &got) != nil || got != (dnscache.Result{Dnsmasq: true}) {
 		t.Fatalf("%d %s", rec.Code, rec.Body.String())
 	}
 	for _, k := range []string{`"kernel":false`, `"dnsmasq":true`, `"resolved":false`} {
@@ -183,7 +183,7 @@ func TestUpstreamTest(t *testing.T) {
 	}
 	// 请求体按前端的字段名解析,结果的字段名也和前端类型一致
 	rec := postTest(Deps{Test: ok}, `{"side":"proxy","server":"1.1.1.1","protocol":"tcp","port":53}`)
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v %s", rec.Code, rec.Header(), rec.Body.String())
 	}
 	if got.Side != "proxy" || got.Server != "1.1.1.1" || got.Protocol != "tcp" || got.Port != 53 {

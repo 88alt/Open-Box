@@ -6,6 +6,7 @@
 package httpx
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -93,25 +94,45 @@ func DecodeJSONMessage(w http.ResponseWriter, r *http.Request, v any, maxBytes i
 }
 
 func decodeJSON(w http.ResponseWriter, r *http.Request, v any, maxBytes int64, writeErr func(http.ResponseWriter, int, string)) bool {
+	return decodeJSONMsg(w, r, v, maxBytes, writeErr, "body must be a JSON object")
+}
+
+// DecodeJSONObject 同 DecodeJSON,顶层不是对象时用调用方给的文案(上游各接口口径不完全一致)。
+func DecodeJSONObject(w http.ResponseWriter, r *http.Request, v any, maxBytes int64, objMsg string) bool {
+	return decodeJSONMsg(w, r, v, maxBytes, Error, objMsg)
+}
+
+func decodeJSONMsg(w http.ResponseWriter, r *http.Request, v any, maxBytes int64, writeErr func(http.ResponseWriter, int, string), objMsg string) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxBytes)
-	dec := json.NewDecoder(r.Body)
-	err := dec.Decode(v)
-	if err == nil {
-		// 不允许 JSON 后面还跟着别的内容
-		if _, extra := dec.Token(); !errors.Is(extra, io.EOF) {
-			err = errors.New("trailing data")
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			writeErr(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return false
 		}
-	}
-	if err == nil {
-		return true
-	}
-	var tooLarge *http.MaxBytesError
-	if errors.As(err, &tooLarge) {
-		writeErr(w, http.StatusRequestEntityTooLarge, "请求体过大")
+		writeErr(w, http.StatusBadRequest, err.Error())
 		return false
 	}
-	writeErr(w, http.StatusBadRequest, "请求体不是有效的 JSON")
-	return false
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 {
+		// 511:空请求体当空对象/零值,由后续必填项校验给文案。
+		return true
+	}
+	// 511 用 json.Unmarshal:语法错误原样返回 Go 的文案;顶层不是对象时统一报这个。
+	if err := json.Unmarshal(trimmed, new(json.RawMessage)); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return false
+	}
+	if trimmed[0] != '{' {
+		writeErr(w, http.StatusBadRequest, objMsg)
+		return false
+	}
+	if err := json.Unmarshal(trimmed, v); err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return false
+	}
+	return true
 }
 
 // DecodeJSONTolerant 与 DecodeJSON 一样读请求体,但解析失败时不写响应、直接返回 false,

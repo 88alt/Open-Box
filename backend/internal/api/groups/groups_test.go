@@ -199,8 +199,8 @@ func TestPutRoundTripAndPersist(t *testing.T) {
 	if res["dropped"] == nil || len(list(res, "dropped")) != 0 {
 		t.Fatalf("dropped 应为空数组: %v", res["dropped"])
 	}
-	if _, has := res["dangling"]; has {
-		t.Fatalf("不该有 dangling: %v", res["dangling"])
+	if _, has := res["dangling"]; !has || len(list(res, "dangling")) != 0 {
+		t.Fatalf("dangling 应为空数组: %v", res["dangling"])
 	}
 	_, again := e.do("GET", "/api/openbox/groups", nil)
 	found := false
@@ -303,7 +303,7 @@ func TestRenameMigratesReferences(t *testing.T) {
 			}
 		}
 	}
-	if _, has := res["dangling"]; has {
+	if _, has := res["dangling"]; !has || len(list(res, "dangling")) != 0 {
 		t.Fatalf("迁移之后不该悬空: %v", res["dangling"])
 	}
 }
@@ -364,7 +364,7 @@ func TestFailoverLaneMembersRenamed(t *testing.T) {
 			}
 		}
 	}
-	if _, has := res["dangling"]; has {
+	if _, has := res["dangling"]; !has || len(list(res, "dangling")) != 0 {
 		t.Fatalf("dangling=%v", res["dangling"])
 	}
 }

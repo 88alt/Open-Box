@@ -33,7 +33,6 @@ type Deps struct {
 func Register(mux *http.ServeMux, d Deps) {
 	get := func(h http.HandlerFunc) http.HandlerFunc {
 		return httpx.Methods(map[string]http.HandlerFunc{http.MethodGet: func(w http.ResponseWriter, r *http.Request) {
-			httpx.NoStore(w)
 			if d.Source == nil {
 				httpx.Error(w, http.StatusServiceUnavailable, "流量统计不可用")
 				return

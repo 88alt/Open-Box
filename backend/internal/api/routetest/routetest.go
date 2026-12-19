@@ -55,7 +55,6 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s Service }
 
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var in routetest.Input
 	if !decodeBody(w, r, &in, maxBody) {
 		return

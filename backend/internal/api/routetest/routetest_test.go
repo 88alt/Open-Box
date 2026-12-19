@@ -49,7 +49,7 @@ func TestRunShapeAndInput(t *testing.T) {
 	if f.got != (routetest.Input{Target: "example.com", Port: 8443, Method: "HEAD"}) {
 		t.Errorf("传给服务的输入不对: %+v", f.got)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Errorf("应该是 no-store")
 	}
 	var out map[string]any

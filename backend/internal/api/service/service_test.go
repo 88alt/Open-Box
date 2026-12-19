@@ -60,7 +60,7 @@ func TestStatus(t *testing.T) {
 		"openbox-backend": {Autostart: &yes},
 	}}
 	rec := do(setup(f, system.InitOpenWrt), http.MethodGet, "/api/openbox/service/status")
-	if rec.Code != 200 || rec.Header().Get("Cache-Control") == "" {
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "" {
 		t.Fatalf("%d %v", rec.Code, rec.Header())
 	}
 	var got map[string]any

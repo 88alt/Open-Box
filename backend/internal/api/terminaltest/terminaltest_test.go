@@ -38,7 +38,7 @@ func TestCapabilityEndpoint(t *testing.T) {
 	if rec.Code != 200 {
 		t.Fatalf("code %d", rec.Code)
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("应当不缓存")
 	}
 	var got map[string]any

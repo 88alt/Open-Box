@@ -50,7 +50,6 @@ func (h *handlers) plan() (failover.Plan, error) {
 }
 
 func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	p, err := h.plan()
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取故障转移计划失败:"+err.Error())
@@ -71,7 +70,6 @@ func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if h.d.Manager == nil {
 		httpx.Error(w, http.StatusNotImplemented, notReady)
 		return
@@ -82,7 +80,6 @@ func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
 
 // recheck:对不存在的组回 404(「组不存在回 404」);组在就让管理器把它的节点强制全测一遍(没有管理器时如实回 501)。
 func (h *handlers) recheck(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var req struct {
 		ID string `json:"id"`
 	}

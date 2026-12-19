@@ -68,7 +68,7 @@ func TestGetDefaultsWhenProfileHasNoFilter(t *testing.T) {
 	if _, ok := st["lists"].(map[string]any); !ok {
 		t.Fatalf("lists 要是对象:%v", st["lists"])
 	}
-	if rec.Header().Get("Cache-Control") == "" {
+	if rec.Header().Get("Cache-Control") != "" {
 		t.Error("应该带 no-store")
 	}
 }

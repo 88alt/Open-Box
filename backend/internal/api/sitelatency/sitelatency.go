@@ -45,7 +45,6 @@ type handlers struct {
 
 // runDefault 是 GET /api/openbox/site-latency:站点取面板设置(或上游那四个默认站点)。
 func (h *handlers) runDefault(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	list := sitelatency.DefaultSites()
 	if h.sites != nil {
 		if custom := h.sites(r.Context()); len(custom) > 0 {
@@ -56,7 +55,6 @@ func (h *handlers) runDefault(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) history(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	res, err := h.s.History(r.Context())
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
@@ -66,7 +64,6 @@ func (h *handlers) history(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var in struct {
 		Sites []sitelatency.Site `json:"sites"`
 	}

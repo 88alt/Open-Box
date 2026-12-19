@@ -34,7 +34,6 @@ type handlers struct{ s Service }
 // run 状态码:200 做完;409 部署或另一次恢复正在进行(什么都没动);
 // 500 内核没停下来(什么都没删)或清到一半有项失败(信息里写明已清和失败的项、密码没清)。
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	// 一旦开始就要做完:请求断开不能把数据清到一半就停
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), budget)
 	defer cancel()

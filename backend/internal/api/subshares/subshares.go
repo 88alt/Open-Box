@@ -72,7 +72,6 @@ func (h *handlers) fail(w http.ResponseWriter, err error, fallback string) {
 }
 
 func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	shares, err := h.s.List(r.Context())
 	if err != nil {
 		h.fail(w, err, "读取订阅分享失败")
@@ -82,7 +81,6 @@ func (h *handlers) list(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var b body
 	if !httpx.DecodeJSON(w, r, &b, maxBody) {
 		return
@@ -96,7 +94,6 @@ func (h *handlers) create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	var b body
 	if !httpx.DecodeJSON(w, r, &b, maxBody) {
 		return
@@ -112,7 +109,6 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) regenerate(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	sh, err := h.s.Regenerate(r.Context(), r.PathValue("id"))
 	if err != nil {
 		h.fail(w, err, "重新生成链接失败")
@@ -122,7 +118,6 @@ func (h *handlers) regenerate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) delete(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
 	if err := h.s.Delete(r.Context(), r.PathValue("id")); err != nil {
 		h.fail(w, err, "删除订阅分享失败")
 		return
