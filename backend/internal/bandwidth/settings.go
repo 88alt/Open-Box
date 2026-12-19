@@ -190,7 +190,7 @@ func validEndpoint(e string) bool {
 // 规则与面板 helper/bandwidthUrl.ts 一致。
 func validCustomURL(raw string) error {
 	if raw == "" {
-		return fmt.Errorf("customUrl is required when endpoint is %q", EndpointCustom)
+		return fmt.Errorf("bandwidth.customUrl is required when endpoint is custom")
 	}
 	invalid := fmt.Errorf("bandwidth.customUrl must be a valid https:// URL")
 	if len(raw) > 2048 || strings.IndexFunc(raw, func(r rune) bool { return unicode.IsSpace(r) || unicode.IsControl(r) }) >= 0 {
@@ -205,7 +205,7 @@ func validCustomURL(raw string) error {
 			return invalid
 		}
 	}
-	local := fmt.Errorf("customUrl must not point to a local or private address")
+	local := fmt.Errorf("bandwidth.customUrl must point to a public IP address")
 	host := strings.TrimRight(strings.ToLower(u.Hostname()), ".")
 	if strings.Contains(host, "%") {
 		return local

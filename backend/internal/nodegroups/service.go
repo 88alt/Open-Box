@@ -381,8 +381,21 @@ func (s *Service) checkedGroups(ctx context.Context, in []any, tags func() (map[
 		return nil, nil, bad("节点组最多 %d 个", MaxGroups)
 	}
 	for _, g := range in {
-		if _, ok := g.(map[string]any); !ok {
+		m, ok := g.(map[string]any)
+		if !ok {
 			return nil, nil, bad("分组定义不是对象")
+		}
+		if t := str(m, "type"); t != "" {
+			valid := false
+			for _, x := range Types {
+				if t == x {
+					valid = true
+					break
+				}
+			}
+			if !valid {
+				return nil, nil, bad("分组「%s」的类型不合法:%s", str(m, "name"), t)
+			}
 		}
 	}
 	norm, err := s.core.NormalizeGroups(ctx, in)

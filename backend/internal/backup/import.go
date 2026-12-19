@@ -92,7 +92,7 @@ func invalid(part string, err error) error {
 	var gi *nodegroups.InputError
 	switch {
 	case errors.As(err, &pv):
-		return bad("档案:%s", pv.Msg)
+		return bad("档案不合法:%s", pv.Msg)
 	case errors.As(err, &si):
 		return bad("订阅:%s", si.Msg)
 	case errors.As(err, &gi):
