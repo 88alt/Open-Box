@@ -84,8 +84,9 @@ func TestRun(t *testing.T) {
 	if rec := do(mux, "POST", "/api/openbox/update/run", `{"channel":"direct"}`); rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ok":true`) {
 		t.Errorf("run direct: %d %s", rec.Code, rec.Body)
 	}
-	if rec := do(mux, "POST", "/api/openbox/update/run", `{"channel":"x"}`); rec.Code != http.StatusBadRequest {
-		t.Errorf("通道不对回 400: %d", rec.Code)
+	// 511: 未知通道按 auto 处理(不是 400);已有任务在跑时可能是 409。
+	if rec := do(mux, "POST", "/api/openbox/update/run", `{"channel":"x"}`); rec.Code != http.StatusOK && rec.Code != http.StatusConflict {
+		t.Errorf("未知通道应按 auto 处理: %d %s", rec.Code, rec.Body)
 	}
 	if rec := do(mux, "POST", "/api/openbox/update/run", `{`); rec.Code != http.StatusBadRequest {
 		t.Errorf("坏请求体回 400: %d", rec.Code)

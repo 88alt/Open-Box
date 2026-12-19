@@ -57,7 +57,11 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	if !httpx.DecodeJSON(w, r, &req, 4<<10) {
 		return
 	}
-	if err := h.s.Run(req.Channel); err != nil {
+	ch := req.Channel
+	if ch != "auto" && ch != "direct" && ch != "mirror" {
+		ch = "auto"
+	}
+	if err := h.s.Run(ch); err != nil {
 		status := http.StatusBadRequest
 		if errors.Is(err, update.ErrBusy) {
 			status = http.StatusConflict
