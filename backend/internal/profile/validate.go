@@ -22,7 +22,7 @@ var (
 	portsModes     = []string{"blacklist", "whitelist"}
 	tunStacks      = []string{"mixed", "gvisor", "system"}
 	dnsModes       = []string{"off", "hijack", "dnsmasq"}
-	dnsProtocols   = []string{"udp", "tcp", "https", "tls"}
+	dnsProtocols   = []string{"udp", "tcp", "tls", "https"}
 	updateChannels = []string{"auto", "direct", "mirror"}
 
 	statusSegment = regexp.MustCompile(`^[1-5][0-9]{2}(-[1-5][0-9]{2})?$`)
@@ -366,7 +366,7 @@ func checkDNS(p map[string]any) error {
 		if err := wantEnum(dns, side+"Protocol", "dns."+side+"Protocol", dnsProtocols); err != nil {
 			return err
 		}
-		if err := checkPortField(dns, side+"Port", "dns."+side+"Port"); err != nil {
+		if err := checkDNSUpstreamPort(dns, side+"Port", "dns."+side+"Port"); err != nil {
 			return err
 		}
 		if err := checkUpstream(dns, side, "dns."+side); err != nil {
@@ -516,10 +516,12 @@ func checkDomainUpstreams(dns map[string]any) error {
 	}
 	du, isObj := v.(map[string]any)
 	if !isObj {
-		return fmt.Errorf("dns.domainUpstreams 必须是对象")
+		return fmt.Errorf("dns.domainUpstreams 必须为对象")
 	}
-	if err := wantBool(du, "enabled", "dns.domainUpstreams.enabled"); err != nil {
-		return err
+	if ev, has := du["enabled"]; has {
+		if _, isBool := ev.(bool); !isBool {
+			return fmt.Errorf("dns.domainUpstreams.enabled 必须为布尔值")
+		}
 	}
 	list, hasList := du["rules"]
 	if !hasList || list == nil {
@@ -527,17 +529,14 @@ func checkDomainUpstreams(dns map[string]any) error {
 	}
 	rules, isList := list.([]any)
 	if !isList {
-		return fmt.Errorf("dns.domainUpstreams.rules 必须是数组")
-	}
-	if len(rules) > maxDomainUpstreamRules {
-		return fmt.Errorf("dns.domainUpstreams.rules 最多 %d 条", maxDomainUpstreamRules)
+		return fmt.Errorf("dns.domainUpstreams.rules 必须为数组")
 	}
 	for i, e := range rules {
 		item, isItem := e.(map[string]any)
 		if !isItem {
-			return fmt.Errorf("dns.domainUpstreams.rules 第 %d 条必须是对象", i+1)
+			return fmt.Errorf("dns.domainUpstreams.rules[%d] 必须为对象", i)
 		}
-		if err := checkDomainUpstreamRule(item, fmt.Sprintf("dns.domainUpstreams.rules 第 %d 条", i+1)); err != nil {
+		if err := checkDomainUpstreamRule(item, fmt.Sprintf("dns.domainUpstreams.rules[%d]", i)); err != nil {
 			return err
 		}
 	}
@@ -545,14 +544,19 @@ func checkDomainUpstreams(dns map[string]any) error {
 }
 
 func checkDomainUpstreamRule(r map[string]any, label string) error {
-	if err := wantBool(r, "enabled", label+"的 enabled"); err != nil {
-		return err
+	if ev, has := r["enabled"]; has {
+		if _, isBool := ev.(bool); !isBool {
+			return fmt.Errorf("%s.enabled 必须为布尔值", label)
+		}
 	}
-	if err := wantEnum(r, "matchType", label+"的 matchType", []string{"domain", "domainSuffix"}); err != nil {
-		return err
+	if v, has := r["matchType"]; has {
+		mt, isStr := v.(string)
+		if !isStr || (mt != "domain" && mt != "domainSuffix") {
+			return fmt.Errorf("%s.matchType 必须为 domain 或 domainSuffix", label)
+		}
 	}
-	matchType, _, _ := wantString(r, "matchType", label+"的 matchType")
-	proto, _, err := wantString(r, "protocol", label+"的 protocol")
+	matchType, _, _ := wantString(r, "matchType", label+".matchType")
+	proto, _, err := wantString(r, "protocol", label+".protocol")
 	if err != nil {
 		return err
 	}
@@ -560,43 +564,43 @@ func checkDomainUpstreamRule(r map[string]any, label string) error {
 		proto = "udp"
 	}
 	if !slices.Contains(dnsProtocols, proto) {
-		return fmt.Errorf("%s的 protocol 只能是 %s", label, strings.Join(dnsProtocols, " / "))
+		return fmt.Errorf("%s.protocol 上游 DNS 协议无效", label)
 	}
-	server, present, err := wantString(r, "server", label+"的 server")
+	server, present, err := wantString(r, "server", label+".server")
 	if err != nil {
 		return err
 	}
 	if !present || strings.TrimSpace(server) == "" {
-		return fmt.Errorf("%s缺少 server", label)
+		return fmt.Errorf("%s.server 不能为空", label)
 	}
 	if strings.EqualFold(strings.TrimSpace(server), WAN) {
-		return fmt.Errorf("%s的 server 不能是 wan(域名指定上游要用具体地址)", label)
+		return fmt.Errorf("%s.server 不能使用 wan", label)
 	}
-	if err := validUpstreamAddr(server, proto, label+"的 server"); err != nil {
-		return err
+	if err := validUpstreamAddr(server, proto, label+".server"); err != nil {
+		return fmt.Errorf("%s.server 上游 DNS 地址无效", label)
 	}
-	if err := checkPortField(r, "port", label+"的 port"); err != nil {
-		return err
+	if err := checkDNSUpstreamPort(r, "port", label+".port"); err != nil {
+		return fmt.Errorf("%s.port 端口无效", label)
 	}
-	if err := checkBootstrap(r, "bootstrap", label+"的 bootstrap"); err != nil {
+	if err := checkBootstrap(r, "bootstrap", label); err != nil {
 		return err
 	}
 	// 域名为空时这条规则不会生效,与其让用户以为改了,不如直接告诉他。
 	rawDomains, hasDomains := r["domains"]
 	domains, isList := rawDomains.([]any)
 	if !hasDomains || !isList || len(domains) == 0 {
-		return fmt.Errorf("%s的 domains 至少要有 1 个域名", label)
+		return fmt.Errorf("%s.domains 必须为非空数组", label)
 	}
 	if len(domains) > 64 {
-		return fmt.Errorf("%s的 domains 最多 64 个域名", label)
+		return fmt.Errorf("%s.domains 最多 64 个域名", label)
 	}
-	for _, d := range domains {
+	for i, d := range domains {
 		str, isStr := d.(string)
 		if !isStr {
-			return fmt.Errorf("%s的 domains 里只能放字符串", label)
+			continue
 		}
 		if normalizeDomainUpstreamHost(str, matchType == "domainSuffix") == "" {
-			return fmt.Errorf("%s的域名 %q 不合法(不能为空、不能带 *)", label, str)
+			return fmt.Errorf("%s.domains[%d] 域名格式无效", label, i)
 		}
 	}
 	return nil
@@ -639,7 +643,7 @@ func checkFakeIPRange(m map[string]any) error {
 	}
 	p, perr := netip.ParsePrefix(s)
 	if perr != nil || !p.Addr().Is4() || p.Bits() < 15 || p.Bits() > 24 {
-		return fmt.Errorf("dns.fakeIpRange 只能是掩码 /15~/24 的 IPv4 网段(例如 198.20.0.0/16),留空用内核默认")
+		return fmt.Errorf("dns.fakeIpRange 必须是 IPv4 CIDR 网段（如 198.20.0.0/16，掩码范围 /15～/24）")
 	}
 	return nil
 }
@@ -674,6 +678,17 @@ func validUpstreamAddr(s, proto, label string) error {
 }
 
 // checkBootstrap:解析 DoH / 域名 DoT 主机名用的 DNS(null / 缺省 = 用上游 DNS)。
+func checkDNSUpstreamPort(m map[string]any, key, label string) error {
+	n, ok, err := wantInt(m, key, label)
+	if err != nil {
+		return fmt.Errorf("%s must be an integer between 1 and 65535", label)
+	}
+	if ok && (n < 1 || n > 65535) {
+		return fmt.Errorf("%s must be an integer between 1 and 65535", label)
+	}
+	return nil
+}
+
 func checkBootstrap(m map[string]any, key, label string) error {
 	v, ok := m[key]
 	if !ok || v == nil {
@@ -681,25 +696,32 @@ func checkBootstrap(m map[string]any, key, label string) error {
 	}
 	item, isObj := v.(map[string]any)
 	if !isObj {
-		return fmt.Errorf("%s 必须是对象或 null", label)
+		return fmt.Errorf("%s: bootstrap must be an object", label)
 	}
-	server, present, err := wantString(item, "server", label+".server")
+	server, present, err := wantString(item, "server", label+": bootstrap.server")
 	if err != nil {
-		return err
+		return fmt.Errorf(`%s: bootstrap.server must be an IP address or "wan"`, label)
 	}
 	server = strings.TrimSpace(server)
 	if !present || server == "" {
-		return fmt.Errorf("%s 缺少 server", label)
+		return fmt.Errorf(`%s: bootstrap.server must be an IP address or "wan"`, label)
 	}
 	if server != WAN {
 		if _, err := netip.ParseAddr(server); err != nil {
-			return fmt.Errorf("%s.server 只能是 IP 或 wan", label)
+			return fmt.Errorf(`%s: bootstrap.server must be an IP address or "wan"`, label)
 		}
 	}
-	if err := wantEnum(item, "protocol", label+".protocol", []string{"udp", "tcp"}); err != nil {
-		return err
+	if v, has := item["protocol"]; has {
+		pr, isStr := v.(string)
+		if !isStr || (pr != "udp" && pr != "tcp") {
+			return fmt.Errorf("%s: bootstrap.protocol must be udp or tcp", label)
+		}
 	}
-	return checkPortField(item, "port", label+".port")
+	n, has, err := wantInt(item, "port", label+": bootstrap.port")
+	if err != nil || (has && (n < 1 || n > 65535)) {
+		return fmt.Errorf("%s: bootstrap.port must be 1-65535", label)
+	}
+	return nil
 }
 
 func checkExtras(m map[string]any, key, label string) error {
@@ -708,38 +730,45 @@ func checkExtras(m map[string]any, key, label string) error {
 		return nil
 	}
 	list, isList := v.([]any)
-	if !isList {
-		return fmt.Errorf("%s 必须是数组", label)
+	if !isList || len(list) > maxExtras {
+		return fmt.Errorf("%s must be an array of at most %d upstreams", label, maxExtras)
 	}
-	if len(list) > maxExtras {
-		return fmt.Errorf("%s 最多 %d 个", label, maxExtras)
+	seen := map[string]bool{}
+	if primary, _, _ := wantString(m, strings.TrimSuffix(key, "Extras"), ""); strings.TrimSpace(primary) != "" {
+		seen[strings.ToLower(strings.TrimSpace(primary))] = true
 	}
-	for i, e := range list {
+	for _, e := range list {
 		item, isObj := e.(map[string]any)
 		if !isObj {
-			return fmt.Errorf("%s 第 %d 项必须是对象", label, i+1)
+			return fmt.Errorf("%s[] must be objects", label)
 		}
-		l := fmt.Sprintf("%s 第 %d 项", label, i+1)
-		server, present, err := wantString(item, "server", l+"的 server")
-		if err != nil {
+		l := label + "[].server"
+		server, present, err := wantString(item, "server", l)
+		if err != nil || !present || strings.TrimSpace(server) == "" {
+			return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, l)
+		}
+		proto, _, _ := wantString(item, "protocol", label+"[].protocol")
+		if v, has := item["protocol"]; has {
+			pr, isStr := v.(string)
+			if !isStr || !slices.Contains(dnsProtocols, pr) {
+				return fmt.Errorf("%s[].protocol must be one of %s", label, strings.Join(dnsProtocols, ", "))
+			}
+			proto = pr
+		}
+		if err := validUpstreamAddr(server, proto, l); err != nil {
+			return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, l)
+		}
+		if err := checkDNSUpstreamPort(item, "port", label+"[].port"); err != nil {
 			return err
 		}
-		if !present {
-			return fmt.Errorf("%s缺少 server", l)
-		}
-		if err := wantEnum(item, "protocol", l+"的 protocol", dnsProtocols); err != nil {
+		if err := checkBootstrap(item, "bootstrap", label+"[]"); err != nil {
 			return err
 		}
-		proto, _, _ := wantString(item, "protocol", l+"的 protocol")
-		if err := validUpstreamAddr(server, proto, l+"的 server"); err != nil {
-			return err
+		norm := strings.ToLower(strings.TrimSpace(server))
+		if seen[norm] {
+			return fmt.Errorf("%s[] must not repeat an upstream address", label)
 		}
-		if err := checkPortField(item, "port", l+"的 port"); err != nil {
-			return err
-		}
-		if err := checkBootstrap(item, "bootstrap", l+"的 bootstrap"); err != nil {
-			return err
-		}
+		seen[norm] = true
 	}
 	return nil
 }

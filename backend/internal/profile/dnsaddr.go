@@ -15,11 +15,11 @@ func validateDNSAddr(s, proto, label string) error {
 	case "https":
 		u, err := url.Parse(s)
 		if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Fragment != "" {
-			return fmt.Errorf("%s 在 DoH(https) 下必须是 https:// 地址", label)
+			return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, label)
 		}
 		if p := u.Port(); p != "" {
 			if n, perr := strconv.Atoi(p); perr != nil || n < 1 || n > 65535 {
-				return fmt.Errorf("%s 在 DoH(https) 下的端口必须是 1-65535", label)
+				return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, label)
 			}
 		}
 		return nil
@@ -28,12 +28,12 @@ func validateDNSAddr(s, proto, label string) error {
 			return nil
 		}
 		if !validDNSDomainHost(s) {
-			return fmt.Errorf("%s 在 DoT(tls) 下只能填 IP、域名或 wan", label)
+			return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, label)
 		}
 		return nil
 	default: // udp / tcp
 		if _, err := netip.ParseAddr(s); err != nil {
-			return fmt.Errorf("%s 只能填 IP 地址或 wan(路由器系统的上游 DNS)", label)
+			return fmt.Errorf(`%s must match the DNS protocol (IP address, DoT host, DoH URL or "wan")`, label)
 		}
 		return nil
 	}
