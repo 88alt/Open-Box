@@ -163,3 +163,22 @@ func TestGetUsesConfiguredSites(t *testing.T) {
 		t.Fatalf("%d %v", rec.Code, f.got)
 	}
 }
+
+func TestRunInvalidBodiesUseGeneric511Message(t *testing.T) {
+	const msg = "站点表不合法(1–8 个,id 为小写字母数字横线)"
+	f := &fake{run: &sitelatency.Run{Sites: []sitelatency.Result{}, History: latencyhistory.History{}, TimeoutMS: 5000}}
+	for _, body := range []string{"", "{", "[]", "null", `{"sites":"x"}`, `{"sites":[{}]}`, `{"sites":[{"id":"a","url":"https://a.test/"},{"id":"a","url":"https://b.test/"}]}`} {
+		rec := do(t, f, http.MethodPost, "/api/openbox/site-latency", body)
+		if rec.Code != 400 || !strings.Contains(rec.Body.String(), msg) {
+			t.Fatalf("%q: %d %s", body, rec.Code, rec.Body.String())
+		}
+	}
+	if len(f.got) != 0 {
+		t.Fatalf("非法站点表不该调用服务: %+v", f.got)
+	}
+	// 地址格式不在接口层拒绝:511 会照测并由该站点结果报错
+	rec := do(t, f, http.MethodPost, "/api/openbox/site-latency", `{"sites":[{"id":"a","url":"not-a-url"}]}`)
+	if rec.Code != 200 || len(f.got) != 1 || f.got[0].URL != "not-a-url" {
+		t.Fatalf("非法 URL 应交给服务: %d %+v %s", rec.Code, f.got, rec.Body.String())
+	}
+}

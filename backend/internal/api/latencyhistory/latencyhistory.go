@@ -64,16 +64,20 @@ func parseSamples(raw []byte) ([]lh.Input, string) {
 	if strings.TrimSpace(string(raw)) == "" {
 		return nil, "samples must be an array"
 	}
-	var env map[string]json.RawMessage
+	// 511 先解成 map[string]interface{}:顶层数组/标量的类型错误文案与上游一致。
+	var env map[string]any
 	if err := json.Unmarshal(raw, &env); err != nil {
 		return nil, err.Error()
 	}
-	sv, ok := env["samples"]
-	if !ok || string(sv) == "null" {
+	if env == nil {
 		return nil, "samples must be an array"
 	}
-	var items []json.RawMessage
-	if err := json.Unmarshal(sv, &items); err != nil || items == nil {
+	sv, ok := env["samples"]
+	if !ok || sv == nil {
+		return nil, "samples must be an array"
+	}
+	items, ok := sv.([]any)
+	if !ok {
 		return nil, "samples must be an array"
 	}
 	if len(items) > 500 {
@@ -81,33 +85,27 @@ func parseSamples(raw []byte) ([]lh.Input, string) {
 	}
 	out := make([]lh.Input, 0, len(items))
 	for _, it := range items {
-		var obj map[string]json.RawMessage
-		if err := json.Unmarshal(it, &obj); err != nil || obj == nil {
+		obj, ok := it.(map[string]any)
+		if !ok {
 			return nil, badSampleMsg
 		}
-		var name, ts string
-		nv, ok := obj["name"]
-		if !ok || len(nv) == 0 || nv[0] != '"' || json.Unmarshal(nv, &name) != nil || name == "" {
+		name, ok := obj["name"].(string)
+		if !ok || name == "" {
 			return nil, badSampleMsg
 		}
-		tv, ok := obj["time"]
-		if !ok || len(tv) == 0 || tv[0] != '"' || json.Unmarshal(tv, &ts) != nil {
+		ts, ok := obj["time"].(string)
+		if !ok {
 			return nil, badSampleMsg
 		}
 		if _, err := time.Parse(time.RFC3339Nano, ts); err != nil {
 			return nil, badSampleMsg
 		}
-		dv, ok := obj["delay"]
-		if !ok || len(dv) == 0 || dv[0] == '"' || string(dv) == "null" {
-			return nil, badSampleMsg
-		}
-		var delay float64
-		if err := json.Unmarshal(dv, &delay); err != nil || math.IsNaN(delay) || math.IsInf(delay, 0) || delay < 0 {
+		delay, ok := obj["delay"].(float64)
+		if !ok || math.IsNaN(delay) || math.IsInf(delay, 0) || delay < 0 {
 			return nil, badSampleMsg
 		}
 		if nv, has := obj["node"]; has {
-			var node string
-			if len(nv) == 0 || nv[0] != '"' || json.Unmarshal(nv, &node) != nil {
+			if _, ok := nv.(string); !ok {
 				return nil, badSampleMsg
 			}
 		}

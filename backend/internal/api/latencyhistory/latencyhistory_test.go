@@ -99,3 +99,14 @@ func TestErrorMapping(t *testing.T) {
 		}
 	}
 }
+
+func TestParseSamplesTopLevelArrayMatches511(t *testing.T) {
+	_, msg := parseSamples([]byte("[]"))
+	if msg != "json: cannot unmarshal array into Go value of type map[string]interface {}" {
+		t.Fatalf("顶层数组文案: %q", msg)
+	}
+	items, msg := parseSamples([]byte(`{"samples":[]}`))
+	if msg != "" || len(items) != 0 {
+		t.Fatalf("空 samples: %v %q", items, msg)
+	}
+}

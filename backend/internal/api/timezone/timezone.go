@@ -55,19 +55,24 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体太大或读取失败")
 		return
 	}
-	var req struct {
-		Zone string `json:"zone"`
+	// 511/462:请求体解不出对象/zone 不是字符串时按空字符串处理,统一回
+	// 400 {"message":"不认识的时区:<zone>"};不认识的时区不写系统。
+	var env map[string]any
+	_ = json.Unmarshal(raw, &env)
+	zone := ""
+	if env != nil {
+		zone, _ = env["zone"].(string)
 	}
-	if err := json.Unmarshal(raw, &req); err != nil {
-		httpx.Error(w, http.StatusBadRequest, "请求内容不是有效的 JSON")
+	if zone == "" {
+		httpx.Message(w, http.StatusBadRequest, "不认识的时区:")
 		return
 	}
-	st, err := h.s.Set(r.Context(), req.Zone)
+	st, err := h.s.Set(r.Context(), zone)
 	switch {
 	case err == nil:
 		httpx.JSON(w, http.StatusOK, stateMap(st))
 	case errors.Is(err, tz.ErrUnknownZone):
-		httpx.Error(w, http.StatusBadRequest, err.Error())
+		httpx.Message(w, http.StatusBadRequest, "不认识的时区:"+zone)
 	case errors.Is(err, tz.ErrUnsupported):
 		httpx.Error(w, http.StatusNotImplemented, err.Error())
 	default:

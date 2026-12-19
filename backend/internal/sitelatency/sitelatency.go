@@ -142,8 +142,9 @@ func (s *Service) History(ctx context.Context) (*History, error) {
 	return &History{History: h, TimeoutMS: int(s.timeout() / time.Millisecond)}, nil
 }
 
-// ParseSites 校验请求里的站点表:最多 8 个,id 只认小写字母数字和横线且不重复,地址是 http(s) 且不带账号密码。
-// 任何一条不合法整批拒绝。id 和地址原样保留(前端靠它们对上结果)。
+// ParseSites 校验请求里的站点表(对齐 511/462 的 normalizeSites):最多 8 个,id 去空白后
+// 只认小写字母数字和横线且不重复,地址去空白后不超过 2048 个字符。不合法整批拒绝。
+// 地址本身是否可用不在这里校验:511 会照测,由 measure 把失败写进该站点的 error。
 func ParseSites(in []Site) ([]Site, error) {
 	if len(in) == 0 {
 		return nil, &InputError{Msg: "没有要测的站点"}
@@ -152,39 +153,22 @@ func ParseSites(in []Site) ([]Site, error) {
 		return nil, &InputError{Msg: fmt.Sprintf("一次最多测 %d 个站点", MaxSites)}
 	}
 	seen := map[string]bool{}
+	out := make([]Site, 0, len(in))
 	for i, x := range in {
-		if !idRe.MatchString(x.ID) {
+		id, u := strings.TrimSpace(x.ID), strings.TrimSpace(x.URL)
+		if !idRe.MatchString(id) {
 			return nil, &InputError{Msg: fmt.Sprintf("第 %d 个站点的 id 不合法(只能是小写字母、数字和横线,最长 32 个字符)", i+1)}
 		}
-		if seen[x.ID] {
-			return nil, &InputError{Msg: "站点 id 重复:" + x.ID}
+		if seen[id] {
+			return nil, &InputError{Msg: "站点 id 重复:" + id}
 		}
-		seen[x.ID] = true
-		if err := checkURL(strings.TrimSpace(x.URL)); err != nil {
-			return nil, &InputError{Msg: fmt.Sprintf("第 %d 个站点的地址不合法:%s", i+1, err)}
+		seen[id] = true
+		if len(u) > maxURLLen {
+			return nil, &InputError{Msg: fmt.Sprintf("第 %d 个站点的地址太长(最多 %d 个字符)", i+1, maxURLLen)}
 		}
+		out = append(out, Site{ID: id, URL: u})
 	}
-	return in, nil
-}
-
-func checkURL(s string) error {
-	if s == "" {
-		return errors.New("不能为空")
-	}
-	if len(s) > maxURLLen {
-		return fmt.Errorf("太长(最多 %d 个字符)", maxURLLen)
-	}
-	u, err := url.Parse(s)
-	if err != nil || u.Hostname() == "" {
-		return errors.New("不是有效的网址")
-	}
-	if u.Scheme != "http" && u.Scheme != "https" {
-		return errors.New("只支持 http / https")
-	}
-	if u.User != nil {
-		return errors.New("不要在网址里带账号密码")
-	}
-	return nil
+	return out, nil
 }
 
 type probe struct {
@@ -212,7 +196,9 @@ func (s *Service) Run(ctx context.Context, sites []Site) (*Run, error) {
 	wg.Wait()
 	defer func() {
 		for _, p := range probes {
-			p.tr.CloseIdleConnections()
+			if p.tr != nil {
+				p.tr.CloseIdleConnections()
+			}
 		}
 	}()
 	if ctx.Err() != nil {
@@ -246,6 +232,12 @@ func (s *Service) Run(ctx context.Context, sites []Site) (*Run, error) {
 // measure 测一个站点:第一次请求量 openMs,同一条连接上第二次请求量 ms。
 func (s *Service) measure(ctx context.Context, site Site) *probe {
 	p := &probe{res: Result{ID: site.ID, URL: site.URL, Chain: []string{}}}
+	// 511:地址不是合法的 http(s) 网址时不发请求,该站点直接报「网址无效」。
+	if u, err := url.Parse(strings.TrimSpace(site.URL)); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Hostname() == "" {
+		msg := "网址无效"
+		p.res.Error = &msg
+		return p
+	}
 	var mu sync.Mutex
 	p.tr = &http.Transport{
 		// 没有 Proxy:隧道由下面的 DialContext 自己建(对 http 和 https 一视同仁)

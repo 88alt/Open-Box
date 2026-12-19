@@ -71,3 +71,16 @@ func TestPutErrors(t *testing.T) {
 		t.Errorf("DELETE 应 404: %d", rec.Code)
 	}
 }
+
+func TestPutInvalidJSONUses511Message(t *testing.T) {
+	f := &fake{}
+	for _, body := range []string{"{", "[]", "null"} {
+		rec := do(f, http.MethodPut, body)
+		if rec.Code != 400 || !strings.Contains(rec.Body.String(), `"message":"不认识的时区:"`) {
+			t.Fatalf("%q: %d %s", body, rec.Code, rec.Body.String())
+		}
+	}
+	if f.zone != "" {
+		t.Fatalf("无效请求不该调用 Set: %q", f.zone)
+	}
+}
