@@ -91,27 +91,44 @@ func (h *handlers) importBackup(w http.ResponseWriter, r *http.Request) {
 	var f backup.ImportFile
 	if err := json.Unmarshal(body, &f); err != nil {
 		var te *json.UnmarshalTypeError
-		if errors.As(err, &te) {
-			msg := "备份文件不是有效 JSON"
-			switch {
-			case te.Field == "groups":
-				msg = "groups 应为数组"
-			case strings.HasPrefix(te.Field, "subscriptions") || strings.HasPrefix(te.Field, "nodes"):
-				msg = "subscriptions / nodes 应为数组"
-			case te.Field == "panelSettings":
-				msg = "panelSettings 应为对象"
-			case te.Field == "backgroundImage":
-				msg = "backgroundImage 应为字符串"
-			case te.Field == "subscriptionShares":
-				msg = "subscriptionShares 应为数组"
-			case te.Field == "profile":
-				msg = "文件里没有档案（profile）"
+		fallthroughGroups := false
+		if errors.As(err, &te) && te.Field == "groups" {
+			// 511:contentFilter 校验先于 groups 形状校验。groups 类型不对时不在这里直接报,
+			// 去掉 groups 交给 Import 先校验 contentFilter,随后 checkFileShapes 再报 groups 应为数组。
+			var m map[string]json.RawMessage
+			if json.Unmarshal(body, &m) == nil && m != nil {
+				delete(m, "groups")
+				if b, merr := json.Marshal(m); merr == nil {
+					f = backup.ImportFile{}
+					if json.Unmarshal(b, &f) == nil {
+						fallthroughGroups = true
+					}
+				}
 			}
-			httpx.Error(w, http.StatusBadRequest, msg)
-		} else {
-			httpx.Error(w, http.StatusBadRequest, "备份文件不是有效 JSON")
 		}
-		return
+		if !fallthroughGroups {
+			if errors.As(err, &te) {
+				msg := "备份文件不是有效 JSON"
+				switch {
+				case te.Field == "groups":
+					msg = "groups 应为数组"
+				case strings.HasPrefix(te.Field, "subscriptions") || strings.HasPrefix(te.Field, "nodes"):
+					msg = "subscriptions / nodes 应为数组"
+				case te.Field == "panelSettings":
+					msg = "panelSettings 应为对象"
+				case te.Field == "backgroundImage":
+					msg = "backgroundImage 应为字符串"
+				case te.Field == "subscriptionShares":
+					msg = "subscriptionShares 应为数组"
+				case te.Field == "profile":
+					msg = "文件里没有档案（profile）"
+				}
+				httpx.Error(w, http.StatusBadRequest, msg)
+			} else {
+				httpx.Error(w, http.StatusBadRequest, "备份文件不是有效 JSON")
+			}
+			return
+		}
 	}
 	res, err := h.i.Import(r.Context(), &f, mode)
 	if err != nil {

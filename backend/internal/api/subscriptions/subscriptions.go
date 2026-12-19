@@ -664,13 +664,31 @@ func (h *handlers) order(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {
+	// 511:先确认订阅存在(不存在直接 404 subscription not found),再看请求体。
+	id := r.PathValue("id")
+	recs, err := h.s.List(r.Context())
+	if err != nil {
+		httpx.Error(w, http.StatusInternalServerError, "读取订阅失败: "+err.Error())
+		return
+	}
+	found := false
+	for i := range recs {
+		if recs[i].ID == id {
+			found = true
+			break
+		}
+	}
+	if !found {
+		httpx.Error(w, http.StatusNotFound, subs.ErrNotFound.Error())
+		return
+	}
 	var req struct {
 		Rename map[string]any `json:"renameOptions"`
 	}
 	if !httpx.DecodeJSON(w, r, &req, 1<<20) {
 		return
 	}
-	res, err := h.s.Refresh(r.Context(), r.PathValue("id"), req.Rename)
+	res, err := h.s.Refresh(r.Context(), id, req.Rename)
 	if err != nil {
 		h.fail(w, err, "刷新订阅失败")
 		return

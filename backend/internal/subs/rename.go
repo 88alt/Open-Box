@@ -1,6 +1,7 @@
 package subs
 
 import (
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -135,8 +136,12 @@ func parseRenameOpts(m map[string]any) renameOpts {
 	if b, ok := m["enabled"].(bool); ok {
 		o.enabled = b
 	}
-	if s, ok := m["template"].(string); ok && strings.TrimSpace(s) != "" {
-		o.template = strings.TrimSpace(s)
+	// 511:template 给非 null 值就按 fmt.Sprint 转成字符串用(数字/布尔/数组/对象都生效);
+	// null 或空串才回默认模板。
+	if v, has := m["template"]; has && v != nil {
+		if s := strings.TrimSpace(fmt.Sprint(v)); s != "" {
+			o.template = s
+		}
 	}
 	if s, ok := m["unknownLabel"].(string); ok && strings.TrimSpace(s) != "" {
 		o.unknownLabel = strings.TrimSpace(s)

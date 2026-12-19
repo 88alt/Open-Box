@@ -123,6 +123,11 @@ func checkFile(f *ImportFile, mode subs.RestoreMode) error {
 	if mode != subs.RestoreReplace && mode != subs.RestoreAppend {
 		return bad("subscriptions 应为 replace / append")
 	}
+	return nil
+}
+
+// checkFileShapes 是 contentFilter 校验之后的结构校验(511/462:contentFilter 先于 groups/订阅形状)。
+func checkFileShapes(f *ImportFile) error {
 	if f.Groups == nil {
 		return bad("groups 应为数组")
 	}
@@ -165,6 +170,17 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 		mode = subs.RestoreReplace
 	}
 	if err := checkFile(f, mode); err != nil {
+		return nil, err
+	}
+	if len(f.ContentFilter) > 0 {
+		if s.ContentFilter == nil {
+			return nil, bad("内容过滤:内容过滤未接入")
+		}
+		if err := s.ContentFilter.CheckBackup(f.ContentFilter); err != nil {
+			return nil, bad("内容过滤备份格式或大小不合法")
+		}
+	}
+	if err := checkFileShapes(f); err != nil {
 		return nil, err
 	}
 
@@ -225,14 +241,6 @@ func (s *Service) Import(ctx context.Context, f *ImportFile, mode subs.RestoreMo
 		}
 	}
 	hasContentFilter := len(f.ContentFilter) > 0
-	if hasContentFilter {
-		if s.ContentFilter == nil {
-			return nil, bad("内容过滤:内容过滤未接入")
-		}
-		if err := s.ContentFilter.CheckBackup(f.ContentFilter); err != nil {
-			return nil, invalid("内容过滤", err)
-		}
-	}
 
 	// ---- 二、按顺序写 ----
 	res := &ImportResult{OK: true}
