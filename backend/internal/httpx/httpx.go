@@ -11,6 +11,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"strconv"
 )
 
 // JSON 写出 JSON 响应。
@@ -19,9 +20,35 @@ func JSON(w http.ResponseWriter, status int, v any) {
 	if err != nil {
 		status, body = http.StatusInternalServerError, []byte(`{"error":"响应编码失败"}`)
 	}
+	writeJSON(w, status, body)
+}
+
+// JSONSorted 与 JSON 相同，但先把任意值转成通用 JSON 值再编码，让顶层与嵌套对象按键名字典序输出。
+func JSONSorted(w http.ResponseWriter, status int, v any) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	var generic any
+	if err := json.Unmarshal(body, &generic); err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	out, err := json.Marshal(generic)
+	if err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	writeJSON(w, status, out)
+}
+
+func writeJSON(w http.ResponseWriter, status int, body []byte) {
+	body = append(body, '\n')
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
 	w.WriteHeader(status)
-	_, _ = w.Write(append(body, '\n'))
+	_, _ = w.Write(body)
 }
 
 // Error 写出统一错误响应 {"error":"..."}。

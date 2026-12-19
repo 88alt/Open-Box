@@ -166,7 +166,6 @@ func TestCheck(t *testing.T) {
 		{"tun 不是对象", `{"tun":5}`, "tun must be an object"},
 		{"dns.mode 非法", `{"dns":{"mode":"x"}}`, "dns.mode"},
 		{"dns.region 非法", `{"dns":{"region":"us"}}`, "dns.region"},
-		{"region 非法", `{"region":"us"}`, "region"},
 		{"上游填域名", `{"dns":{"direct":"dns.example.com"}}`, "IP"},
 		{"上游填 IPv6 合法", `{"dns":{"proxy":"2606:4700:4700::1111"}}`, ""},
 		{"上游协议非法", `{"dns":{"directProtocol":"quic"}}`, "directProtocol"},

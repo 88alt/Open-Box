@@ -107,7 +107,7 @@ func normalizePolicyDefaults(eff map[string]any) {
 
 // removedProfileKeys 是已经整体下线的档案字段。业务优选(businessPreference)整块功能拿掉了,
 // 老库里还留着那个对象:留着会让人以为功能还在,将来也可能被某个解析逻辑误用,所以读到就丢掉。
-var removedProfileKeys = []string{"businessPreference"}
+var removedProfileKeys = []string{"businessPreference", "region", "rulesetDir", "restartOnClassFlip", "restartOnFlip", "blockQuic"}
 
 // dropRemovedKeys 从档案(调用方拥有的那份)里删掉下线字段。
 func dropRemovedKeys(eff map[string]any) {
@@ -124,6 +124,17 @@ func hasRemovedKey(stored map[string]any) bool {
 		}
 	}
 	return false
+}
+
+// checkLegacyPatch 校验旧版补丁里仍保留类型约束的退役字段（restartOnFlip / restartOnClassFlip 必须是布尔；
+// 462 validateProfilePatch 同口径），随后由 dropRemovedKeys 在落库/返回前清掉。
+func checkLegacyPatch(p map[string]any) error {
+	for _, k := range []string{"restartOnFlip", "restartOnClassFlip"} {
+		if err := wantBool(p, k, k); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // effective 返回「默认值 + 已保存内容」合成的完整档案。
@@ -232,6 +243,9 @@ func (s *Service) Patch(ctx context.Context, patch map[string]any) (map[string]a
 			s.fixLegacyTestURL(cur)
 		}
 		clean := prepare(cur, patch)
+		if err := checkLegacyPatch(clean); err != nil {
+			return &ValidationError{Msg: err.Error()}
+		}
 		if err := normalizeClientApp(cur, clean); err != nil {
 			return &ValidationError{Msg: err.Error()}
 		}

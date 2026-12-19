@@ -14,11 +14,11 @@ func TestReplaceIsWholesaleButKeepsAbsentOptionalParts(t *testing.T) {
 		t.Fatal(err)
 	}
 	// 文件里没有 ipv6 / testUrl(整体替换,回默认),也没有三个可选部分(沿用现状)
-	got, err := svc.Replace(ctx, j(t, `{"region":"intl","dns":{"mode":"hijack"}}`))
+	got, err := svc.Replace(ctx, j(t, `{"dns":{"mode":"hijack","region":"intl"}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got["region"] != "intl" || got["dns"].(map[string]any)["mode"] != "hijack" {
+	if got["dns"].(map[string]any)["mode"] != "hijack" || got["dns"].(map[string]any)["region"] != "intl" || got["region"] != nil {
 		t.Fatalf("文件里的内容没生效: %v", got)
 	}
 	if got["ipv6"] != false || got["testUrl"] != Default()["testUrl"] {
@@ -69,7 +69,7 @@ func TestReplaceInvalidChangesNothing(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, body := range map[string]string{
-		"档案校验":         `{"region":"mars"}`,
+		"档案校验":         `{"dns":{"region":"mars"}}`,
 		"servers 校验":   `{"servers":[{"id":"a","name":"","protocol":"mixed","port":1080}]}`,
 		"shareRegions": `{"shareRegions":[{"id":"BAD ID"}]}`,
 	} {

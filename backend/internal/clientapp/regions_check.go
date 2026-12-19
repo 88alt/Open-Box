@@ -29,16 +29,16 @@ const (
 )
 
 var (
-	groupIDRe      = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
-	regionRe       = regexp.MustCompile(`^[A-Z]{2}$`)
-	regionEmptyRe  = regexp.MustCompile(`^([A-Z]{2})?$`)
-	geoRe          = regexp.MustCompile(`^[a-z0-9!@._-]{1,80}$`)
-	domainRe       = regexp.MustCompile(`^[A-Za-z0-9*_.-]{1,253}$`)
-	ruleURLRe      = regexp.MustCompile(`(?i)^https?://\S+$`)
-	iconCodeRe     = regexp.MustCompile(`^[A-Za-z0-9:._-]{0,80}$`)
-	ruleTypes      = []string{"geosite", "geoip", "domain", "domainSuffix", "domainKeyword", "ipcidr", "ruleUrl"}
-	actions        = []string{"direct", "proxy"}
-	dnsProtos      = []string{"udp", "tcp", "tls"}
+	groupIDRe     = regexp.MustCompile(`^[a-z0-9_-]{1,32}$`)
+	regionRe      = regexp.MustCompile(`^[A-Z]{2}$`)
+	regionEmptyRe = regexp.MustCompile(`^([A-Z]{2})?$`)
+	geoRe         = regexp.MustCompile(`^[a-z0-9!@._-]{1,80}$`)
+	domainRe      = regexp.MustCompile(`^[A-Za-z0-9*_.-]{1,253}$`)
+	ruleURLRe     = regexp.MustCompile(`(?i)^https?://\S+$`)
+	iconCodeRe    = regexp.MustCompile(`^[A-Za-z0-9:._-]{0,80}$`)
+	ruleTypes     = []string{"geosite", "geoip", "domain", "domainSuffix", "domainKeyword", "ipcidr", "ruleUrl"}
+	actions       = []string{"direct", "proxy"}
+	dnsProtos     = []string{"udp", "tcp", "tls"}
 )
 
 func oneOf(s string, list []string) bool {

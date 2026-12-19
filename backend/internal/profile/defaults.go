@@ -215,7 +215,6 @@ func DefaultGroupsInput() []any {
 // Default 返回一份完整的默认档案。
 func Default() map[string]any {
 	out := map[string]any{
-		"region":               RegionCN,
 		"ipv6":                 false,
 		"ipv6Proxy":            "node",
 		"directForNodes":       true,

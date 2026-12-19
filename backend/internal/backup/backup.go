@@ -104,9 +104,16 @@ func (b Backup) MarshalJSON() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var v any
+	var v map[string]any
 	if err := json.Unmarshal(raw, &v); err != nil {
 		return nil, err
+	}
+	var rawMap map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &rawMap); err != nil {
+		return nil, err
+	}
+	if cf, ok := rawMap["contentFilter"]; ok && len(cf) > 0 {
+		v["contentFilter"] = cf
 	}
 	return json.Marshal(v)
 }

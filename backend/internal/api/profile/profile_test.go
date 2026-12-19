@@ -59,7 +59,7 @@ func TestGetProfileIsFullyPopulated(t *testing.T) {
 		t.Fatalf("缺少 profile: %v", body)
 	}
 	// 前端类型里非可选的字段必须每次都在
-	for _, k := range []string{"region", "ipv6", "dns", "routing"} {
+	for _, k := range []string{"ipv6", "dns", "routing"} {
 		if _, has := p[k]; !has {
 			t.Errorf("profile 缺少 %s", k)
 		}

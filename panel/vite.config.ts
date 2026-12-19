@@ -67,7 +67,6 @@ export default defineConfig({
       selfDestroying: true,
       injectRegister: false,
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'favicon-dark.svg'],
       manifest: {
         name: 'Open-Box',
         short_name: 'Open-Box',

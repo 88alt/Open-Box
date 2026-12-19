@@ -21,6 +21,9 @@ func (s *Service) buildReplace(ctx context.Context, cur, in map[string]any) (map
 		}
 	}
 	clean := prepare(cur, file)
+	if err := checkLegacyPatch(clean); err != nil {
+		return nil, &ValidationError{Msg: err.Error()}
+	}
 	// normalizeClientApp 会摘掉 cur 里的旧 serverInfo;这里是整体替换,不带旧值,给它一份空的草稿即可。
 	if err := normalizeClientApp(map[string]any{}, clean); err != nil {
 		return nil, &ValidationError{Msg: err.Error()}

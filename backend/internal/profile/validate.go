@@ -52,9 +52,6 @@ func checkAll(p map[string]any, reserved []string) error {
 	if err := wantEnum(p, "ipv6Proxy", "ipv6Proxy", ipv6ProxyModes); err != nil {
 		return err
 	}
-	if err := wantRegion(p, "region", "region"); err != nil {
-		return err
-	}
 	if err := checkTun(p); err != nil {
 		return err
 	}

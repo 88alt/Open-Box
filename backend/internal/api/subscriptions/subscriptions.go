@@ -518,7 +518,7 @@ func (h *handlers) preview(w http.ResponseWriter, r *http.Request) {
 			h.fail(w, err, "预览订阅失败")
 			return
 		}
-		httpx.JSON(w, http.StatusOK, res)
+		httpx.JSONSorted(w, http.StatusOK, res)
 		return
 	}
 	st := newStream(w)
@@ -561,7 +561,7 @@ func (h *handlers) login(w http.ResponseWriter, r *http.Request) {
 			h.fail(w, err, "登录订阅失败")
 			return
 		}
-		httpx.JSON(w, http.StatusOK, res)
+		httpx.JSONSorted(w, http.StatusOK, res)
 		return
 	}
 	st := newStream(w)

@@ -180,7 +180,7 @@ type Applied struct {
 type PreviewEntry struct {
 	OriginalTag string `json:"originalTag"`
 	NewTag      string `json:"newTag"`
-	RegionCode  string `json:"regionCode,omitempty"`
+	RegionCode  string `json:"regionCode"`
 }
 
 // apply 依次做:过滤关键词 → 逐条禁用 → 识别地区 / 特征 → 手工改名或按模板命名 → 订阅名前缀 → 去重。

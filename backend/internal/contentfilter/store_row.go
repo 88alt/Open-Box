@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"sort"
 )
 
 // 官方行里的几个「跳过」计数。本包只用它们的总和显示;没重新分析过就原样写回。
@@ -218,7 +219,70 @@ func (f file) MarshalJSON() ([]byte, error) {
 		}
 		out = append(out, obj)
 	}
-	return json.Marshal(out)
+	var buf bytes.Buffer
+	buf.WriteByte('[')
+	for i, obj := range out {
+		if i > 0 {
+			buf.WriteByte(',')
+		}
+		if err := writeOrderedObject(&buf, obj); err != nil {
+			return nil, err
+		}
+	}
+	buf.WriteByte(']')
+	return buf.Bytes(), nil
+}
+
+var contentFilterKeyOrder = []string{
+	"id", "name", "dialect", "sourceUrl", "text", "rules", "hostnames", "arguments", "scripts",
+	"enabled", "updatedAt", "skippedScripts", "skippedUnsupported", "skippedRouting", "skippedUnrepresentable",
+	"ruleCount", "scriptCount", "incomplete",
+}
+
+func writeOrderedObject(buf *bytes.Buffer, obj map[string]json.RawMessage) error {
+	seen := map[string]bool{}
+	write := func(k string, v json.RawMessage) error {
+		kb, err := json.Marshal(k)
+		if err != nil {
+			return err
+		}
+		buf.Write(kb)
+		buf.WriteByte(':')
+		buf.Write(v)
+		seen[k] = true
+		return nil
+	}
+	buf.WriteByte('{')
+	first := true
+	sep := func() {
+		if !first {
+			buf.WriteByte(',')
+		}
+		first = false
+	}
+	for _, k := range contentFilterKeyOrder {
+		if v, ok := obj[k]; ok {
+			sep()
+			if err := write(k, v); err != nil {
+				return err
+			}
+		}
+	}
+	rest := make([]string, 0)
+	for k := range obj {
+		if !seen[k] {
+			rest = append(rest, k)
+		}
+	}
+	sort.Strings(rest)
+	for _, k := range rest {
+		sep()
+		if err := write(k, obj[k]); err != nil {
+			return err
+		}
+	}
+	buf.WriteByte('}')
+	return nil
 }
 
 // importLegacy 把旧版遗留的 <Dir>/<id>.txt(原文)和 <id>.json(结构化结果)读进内存。

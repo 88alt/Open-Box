@@ -706,7 +706,7 @@ type NodeSummary struct {
 	OriginalTag string `json:"originalTag"`
 	Type        string `json:"type"`
 	Server      string `json:"server"`
-	RegionCode  string `json:"regionCode,omitempty"`
+	RegionCode  string `json:"regionCode"`
 	// Rate 是机场给的节点倍率(登录来源才有,见 attachRates);面板在原名称后面显示「2×」。
 	Rate *int64 `json:"rate,omitempty"`
 }
