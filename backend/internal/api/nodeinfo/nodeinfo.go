@@ -119,6 +119,12 @@ func (h *handlers) exit(w http.ResponseWriter, r *http.Request) {
 	if r.ContentLength != 0 && !httpx.DecodeJSON(w, r, &req, 4<<10) {
 		return
 	}
+	if _, err := h.s.Get(r.Context(), r.PathValue("first")); err != nil {
+		if errors.Is(err, ni.ErrNotFound) {
+			httpx.Error(w, http.StatusNotFound, err.Error())
+			return
+		}
+	}
 	res, err := h.x.Query(r.Context(), r.PathValue("first"), req.Refresh)
 	if err != nil {
 		var pe *nodeexit.ProbeError
@@ -149,6 +155,12 @@ func (h *handlers) unlock(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.ContentLength != 0 && !httpx.DecodeJSON(w, r, &req, 4<<10) {
 		return
+	}
+	if _, err := h.s.Get(r.Context(), r.PathValue("first")); err != nil {
+		if errors.Is(err, ni.ErrNotFound) {
+			httpx.Error(w, http.StatusNotFound, err.Error())
+			return
+		}
 	}
 	res, err := h.u.Query(r.Context(), r.PathValue("first"), req.Refresh)
 	if err != nil {
