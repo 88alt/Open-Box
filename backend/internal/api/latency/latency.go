@@ -564,7 +564,17 @@ func (h *handlers) record(ctx context.Context, jobs []storedJob, res []probe.Res
 		entries = append(entries, latencyhistory.Item{Name: j.Tag, Sample: latencyhistory.Sample{Time: now, Delay: delay, Src: "probe"}})
 	}
 	if len(entries) == 0 {
-		// 511:已保存节点的测速响应始终带整份 history,即使这次一条都没记(全是 not-found/record=false)。
+		// 511:有可记录任务(如全是 not-found)时仍回带整份 history;全部显式 record=false 时不带 history。
+		anyRecord := false
+		for _, j := range jobs {
+			if j.Record == nil || *j.Record {
+				anyRecord = true
+				break
+			}
+		}
+		if !anyRecord {
+			return nil
+		}
 		hist, err := h.History.Record(ctx, nil)
 		if err != nil {
 			return nil
