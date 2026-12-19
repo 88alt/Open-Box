@@ -42,7 +42,7 @@ func TestStaticServing(t *testing.T) {
 		// 显式 /index.html 301 到 /(509 实测 GET/PUT 都是 301,462 是 200/404,按口径对齐 509)
 		{"index.html 重定向", "GET", "/index.html", 301, "", ""},
 		{"带哈希资源长缓存", "GET", "/assets/app-abc123.js", 200, "console.log", "public, max-age=31536000, immutable"},
-		{"根目录文件", "GET", "/favicon.svg", 200, "<svg/>", "no-cache"},
+		{"根目录文件", "GET", "/favicon.svg", 200, "<svg/>", ""},
 		{"前端路由回落", "GET", "/dashboard/nodes", 200, "INDEX", "no-cache"},
 		// 上游 v0.1.509 实测:缺失的带扩展名资源也回 index.html(462 是 404,按口径对齐 509)
 		{"缺失资源回落", "GET", "/assets/missing.js", 200, "INDEX", "no-cache"},
@@ -87,5 +87,30 @@ func TestStaticMountedBesideAPI(t *testing.T) {
 	rec := get(s.Handler(), "GET", "/api/unknown")
 	if rec.Code != 404 || !strings.Contains(rec.Body.String(), "404 page not found") {
 		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+}
+
+func TestStatic511PathAndHeaderRules(t *testing.T) {
+	dir := writeSite(t)
+	if err := os.WriteFile(filepath.Join(dir, "sw.js"), []byte("sw"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := StaticHandler(dir)
+	// /API/... 不是 API 路由,也不回落 index → 404 纯文本
+	if rec := get(h, "GET", "/API/health"); rec.Code != 404 || strings.TrimSpace(rec.Body.String()) != "404 page not found" {
+		t.Fatalf("API 大小写变体应 404: %d %q", rec.Code, rec.Body)
+	}
+	// /index.html → 301 ./ 无正文
+	rec := get(h, "GET", "/index.html")
+	if rec.Code != 301 || rec.Header().Get("Location") != "./" || rec.Body.Len() != 0 || rec.Header().Get("Content-Type") != "" {
+		t.Fatalf("index.html 重定向不符: %d %v %q", rec.Code, rec.Header(), rec.Body)
+	}
+	if rec := get(h, "GET", "/foo/index.html"); rec.Code != 301 || rec.Header().Get("Location") != "./" || rec.Body.Len() != 0 {
+		t.Fatalf("目录下 index.html 重定向不符: %d %v", rec.Code, rec.Header())
+	}
+	// sw.js:application/javascript + no-store
+	rec = get(h, "GET", "/sw.js")
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "no-store" || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/javascript") {
+		t.Fatalf("sw.js 头不符: %d %v", rec.Code, rec.Header())
 	}
 }

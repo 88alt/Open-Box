@@ -17,6 +17,7 @@ import (
 	"math"
 	"net"
 	"net/http"
+	"path"
 	"strconv"
 	"strings"
 
@@ -248,7 +249,10 @@ func (h *handlers) writeErrorPrefix(w http.ResponseWriter, err error, prefix str
 func Require(m *auth.Manager) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			p := r.URL.Path
+			// 511 实测:守卫用清理并忽略大小写的路径判断(/API/openbox/... → 401、
+			// /api//health 归一成 /api/health 后豁免、/API/health 放行后落 404)；
+			// 路由本身仍然大小写敏感,所以这里 p 只用于守卫分类,不用于转发。
+			p := guardPath(r.URL.Path)
 			if !strings.HasPrefix(p, "/api/") {
 				next.ServeHTTP(w, r)
 				return
@@ -286,6 +290,17 @@ func Require(m *auth.Manager) func(http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 		})
 	}
+}
+
+func guardPath(raw string) string {
+	if raw == "" {
+		return "/"
+	}
+	p := path.Clean(raw)
+	if len(raw) > 1 && strings.HasSuffix(raw, "/") && p != "/" {
+		p += "/"
+	}
+	return strings.ToLower(p)
 }
 
 func setSession(w http.ResponseWriter, r *http.Request, token string) {

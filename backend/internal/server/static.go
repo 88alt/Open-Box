@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 )
 
@@ -36,20 +37,44 @@ func SPAHandler(dir string) http.Handler {
 func StaticHandler(dir string) http.Handler {
 	fsys := os.DirFS(dir)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
-		// 显式 /index.html 重定向到 /(301,查询串原样带过去):实测 v0.1.509 的 GET/PUT/DELETE
-		// /index.html 都是 301 到 /,那是 http.FileServer 对 index.html 的规范化行为。
-		// v0.1.462 是 GET 200 / PUT 404,两版不一致,按口径对齐 509。
-		if name == "index.html" {
-			target := "/"
+		// 511 实测:/index.html 与任意目录下的 .../index.html 都 301 到相对 ./ (无正文、无 Content-Type);
+		// /index.html/ 定向到 ../index.html。462 是 200/404,两版不一致,按口径对齐 511。
+		if strings.HasSuffix(r.URL.Path, "/index.html") {
+			loc := "./"
 			if q := r.URL.RawQuery; q != "" {
-				target += "?" + q
+				loc += "?" + q
 			}
-			http.Redirect(w, r, target, http.StatusMovedPermanently)
+			if r.URL.Path != "/index.html" {
+				w.Header().Set("Cache-Control", "no-cache")
+			}
+			writeEmptyRedirect(w, loc)
+			return
+		}
+		if r.URL.Path == "/index.html/" {
+			loc := "../index.html"
+			if q := r.URL.RawQuery; q != "" {
+				loc += "?" + q
+			}
+			writeEmptyRedirect(w, loc)
+			return
+		}
+		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		// 511 实测:/API/health、/Api/health 等大小写变体不是 API 路由,也不回落 index,
+		// 而是纯文本 404(静态回落只接受非 /api/ 前缀的路径,忽略大小写)。
+		if strings.HasPrefix(strings.ToLower(name), "api/") {
+			http.NotFound(w, r)
 			return
 		}
 		if name == "" {
 			name = "index.html"
+		}
+		if (r.Method == http.MethodGet || r.Method == http.MethodHead) && name == "sw.js" {
+			serveInline(w, r, upstreamSWJS)
+			return
+		}
+		if (r.Method == http.MethodGet || r.Method == http.MethodHead) && name == "registerSW.js" {
+			serveInline(w, r, upstreamRegisterSWJS)
+			return
 		}
 		if r.Method == http.MethodGet || r.Method == http.MethodHead {
 			if serveFile(w, r, fsys, name) {
@@ -62,6 +87,22 @@ func StaticHandler(dir string) http.Handler {
 	})
 }
 
+func serveInline(w http.ResponseWriter, r *http.Request, body string) {
+	w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+	w.WriteHeader(http.StatusOK)
+	if r.Method != http.MethodHead {
+		_, _ = io.WriteString(w, body)
+	}
+}
+
+func writeEmptyRedirect(w http.ResponseWriter, loc string) {
+	w.Header().Set("Location", loc)
+	w.Header().Set("Content-Length", "0")
+	w.WriteHeader(http.StatusMovedPermanently)
+}
+
 // serveFile 尝试返回 fsys 里的普通文件;不存在(或是目录)返回 false。
 //
 // 上游发布包里的 panel/dist 有一部分文件**只有 .gz 预压缩版**(入口用的 index-*.js / vendor-*.js、
@@ -71,16 +112,18 @@ func StaticHandler(dir string) http.Handler {
 //   - 没有、且有 <name>.gz、并且客户端接受 gzip 时,返回 .gz 并带上 Content-Encoding: gzip;
 //   - 客户端不接受 gzip 时仍按缺失处理(不去解压,保持实现简单,浏览器都接受 gzip)。
 func serveFile(w http.ResponseWriter, r *http.Request, fsys fs.FS, name string) bool {
-	// 有预压缩 .gz 且客户端接受 gzip 时优先返回 .gz（对齐 511 的预压缩资产行为）；
-	// 否则回退到未压缩原文件，保持不支持 gzip 的客户端可用。
-	if gz, ok := openGzipFallback(r, fsys, name); ok {
-		defer gz.f.Close()
-		rs, ok := gz.f.(io.ReadSeeker)
-		if !ok {
-			return false
+	// 511 实测:只有 assets/ 下的预压缩文件走 gzip；顶层 index.html/sw.js/图标等即使存在 .gz
+	// 也返回未压缩原文件(否则入口页会多出 Content-Encoding/Vary 与 chunked,和 .5 不一致)。
+	if strings.HasPrefix(name, "assets/") {
+		if gz, ok := openGzipFallback(r, fsys, name); ok {
+			defer gz.f.Close()
+			rs, ok := gz.f.(io.ReadSeeker)
+			if !ok {
+				return false
+			}
+			writeStatic(w, r, name, rs, gz.info, true)
+			return true
 		}
-		writeStatic(w, r, name, rs, gz.info, true)
-		return true
 	}
 	f, err := fsys.Open(name)
 	if err != nil {
@@ -107,10 +150,19 @@ func writeStatic(w http.ResponseWriter, r *http.Request, name string, rdr io.Rea
 		w.Header().Set("Content-Encoding", "gzip")
 		w.Header().Add("Vary", "Accept-Encoding")
 	}
-	if strings.HasPrefix(name, "assets/") {
+	switch {
+	case strings.HasPrefix(name, "assets/"):
 		w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-	} else {
+	case name == "index.html":
 		w.Header().Set("Cache-Control", "no-cache")
+	case name == "sw.js" || name == "registerSW.js":
+		// 511 的 Service Worker 入口:application/javascript + no-store。
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "application/javascript; charset=utf-8")
+	}
+	// Go 新版对 .ico 猜 image/vnd.microsoft.icon;511 实测回 image/x-icon。
+	if strings.HasSuffix(strings.ToLower(name), ".ico") {
+		w.Header().Set("Content-Type", "image/x-icon")
 	}
 	http.ServeContent(w, r, path.Base(name), info.ModTime(), rdr)
 }

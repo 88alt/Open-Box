@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"path"
 	"runtime/debug"
 	"time"
 
@@ -52,7 +53,7 @@ func New(opts Options) *Server {
 	}))
 	s.mux.HandleFunc("/api/", httpx.NotFound)
 
-	var h http.Handler = s.mux
+	var h http.Handler = cleanPathRedirect(s.mux)
 	for i := len(opts.Middleware) - 1; i >= 0; i-- {
 		h = opts.Middleware[i](h)
 	}
@@ -94,6 +95,37 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) error {
 		return err
 	}
 	return nil
+}
+
+// cleanPath 与 511(Go net/http)一致:去掉重复斜杠与 . 段,并保留末尾斜杠。
+func cleanPath(p string) string {
+	if p == "" {
+		return "/"
+	}
+	if p[0] != '/' {
+		p = "/" + p
+	}
+	np := path.Clean(p)
+	if p[len(p)-1] == '/' && np != "/" {
+		np += "/"
+	}
+	return np
+}
+
+// cleanPathRedirect 把 // 等不规范路径用 301 重定向到规范形式(对齐 .5 的 301;
+// 本仓 Go 版本 ServeMux 默认给的是 307,这里在进 mux 前显式纠正)。
+func cleanPathRedirect(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if p := cleanPath(r.URL.Path); p != r.URL.Path {
+			loc := p
+			if r.URL.RawQuery != "" {
+				loc += "?" + r.URL.RawQuery
+			}
+			http.Redirect(w, r, loc, http.StatusMovedPermanently)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // statusRecorder 记录状态码,同时保留 Flusher / Hijacker 能力(流式响应、WebSocket 要用)。
