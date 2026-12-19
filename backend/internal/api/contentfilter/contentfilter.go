@@ -116,6 +116,11 @@ func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	l, err := h.s.Save(r.Context(), cf.SaveInput{
 		ID: b.ID, Name: b.Name, Dialect: b.Dialect, SourceURL: b.SourceURL, Text: b.Text, Arguments: b.Arguments,
 	})
+	if errors.Is(err, cf.ErrNotFound) {
+		// 511:POST 带不存在的 id 保存统一 400 规则集不存在(PATCH/DELETE 仍是 404)。
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	h.reply(w, l, err, "保存内容过滤失败")
 }
 

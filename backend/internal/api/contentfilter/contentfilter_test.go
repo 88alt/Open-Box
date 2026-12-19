@@ -122,7 +122,7 @@ func TestErrorStatuses(t *testing.T) {
 		{"链接格式错(来自抓取层)", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://x/bad"}`, 400},
 		{"抓取失败", "POST", "/api/openbox/content-filter/preview", `{"dialect":"surge","sourceUrl":"https://down/x"}`, 400},
 		{"JSON 坏了", "POST", "/api/openbox/content-filter", `{`, 400},
-		{"更新不存在的", "POST", "/api/openbox/content-filter", `{"id":"nope","name":"a","dialect":"surge","text":"DOMAIN,a"}`, 404},
+		{"更新不存在的", "POST", "/api/openbox/content-filter", `{"id":"nope","name":"a","dialect":"surge","text":"DOMAIN,a"}`, 400},
 		{"缺 enabled(不存在 id)", "PATCH", "/api/openbox/content-filter/x", `{}`, 404},
 		{"启停不存在的", "PATCH", "/api/openbox/content-filter/x", `{"enabled":true}`, 404},
 		{"取不存在的文本", "GET", "/api/openbox/content-filter/x/source", "", 404},
