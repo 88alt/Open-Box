@@ -150,16 +150,17 @@ func (h *handlers) patch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var b struct {
-		Enabled *bool `json:"enabled"`
+		Enabled any `json:"enabled"`
 	}
 	if !httpx.DecodeJSON(w, r, &b, 4<<10) {
 		return
 	}
-	if b.Enabled == nil {
-		httpx.Error(w, http.StatusBadRequest, "缺少 enabled")
+	on, ok := b.Enabled.(bool)
+	if !ok {
+		httpx.Error(w, http.StatusBadRequest, "开关格式不合法")
 		return
 	}
-	l, err := h.s.SetEnabled(r.Context(), id, *b.Enabled)
+	l, err := h.s.SetEnabled(r.Context(), id, on)
 	h.reply(w, l, err, "修改内容过滤失败")
 }
 
