@@ -268,7 +268,7 @@ func (h *handlers) findCustom(id string) (CustomIcon, bool, error) {
 func (h *handlers) getCustom(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/api/openbox/icons/custom/")
 	id = strings.Trim(id, "/")
-	if id == "" {
+	if id == "" || strings.Contains(id, "/") {
 		http.NotFound(w, r)
 		return
 	}
@@ -302,7 +302,7 @@ func (h *handlers) getCustom(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) deleteCustom(w http.ResponseWriter, r *http.Request) {
 	id := strings.Trim(strings.TrimPrefix(r.URL.Path, "/api/openbox/icons/custom/"), "/")
-	if id == "" {
+	if id == "" || strings.Contains(id, "/") {
 		http.NotFound(w, r)
 		return
 	}
