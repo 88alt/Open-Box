@@ -37,24 +37,26 @@ type Settings struct {
 }
 
 // MarshalJSON 按 511 口径输出 settings:intervalUnit/startHour 仅在档案里显式给出(或非默认)时才带。
+// 字段顺序按 511:intervalHours、maxDownloadMB、intervalUnit、startHour、endpoint、customUrl。
 func (s Settings) MarshalJSON() ([]byte, error) {
-	m := map[string]any{
-		"intervalHours": s.IntervalHours,
-		"maxDownloadMB": s.MaxDownloadMB,
+	type settingsJSON struct {
+		IntervalHours int     `json:"intervalHours"`
+		MaxDownloadMB int     `json:"maxDownloadMB"`
+		IntervalUnit  *string `json:"intervalUnit,omitempty"`
+		StartHour     *int    `json:"startHour,omitempty"`
+		Endpoint      string  `json:"endpoint,omitempty"`
+		CustomURL     string  `json:"customUrl,omitempty"`
 	}
+	out := settingsJSON{IntervalHours: s.IntervalHours, MaxDownloadMB: s.MaxDownloadMB, Endpoint: s.Endpoint, CustomURL: s.CustomURL}
 	if s.hasUnit || (s.IntervalUnit != "" && s.IntervalUnit != UnitHours) {
-		m["intervalUnit"] = s.IntervalUnit
+		v := s.IntervalUnit
+		out.IntervalUnit = &v
 	}
 	if s.hasStart || s.StartHour != DefaultStartHour {
-		m["startHour"] = s.StartHour
+		v := s.StartHour
+		out.StartHour = &v
 	}
-	if s.Endpoint != "" {
-		m["endpoint"] = s.Endpoint
-	}
-	if s.CustomURL != "" {
-		m["customUrl"] = s.CustomURL
-	}
-	return json.Marshal(m)
+	return json.Marshal(out)
 }
 
 // 测速站点预设,取值与上游面板一致。

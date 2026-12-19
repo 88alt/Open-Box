@@ -48,74 +48,67 @@ type Charts struct {
 
 // Node 对应 OpenboxQualityNode(字段与上游一致)。lastAt / firstAt 没有检测时是 0。
 type Node struct {
-	Availability *float64 `json:"availability"`
-	Latency      *float64 `json:"latency"`
-	Jitter       *float64 `json:"jitter"`
-	Download     *float64 `json:"download"`
-	Upload       *float64 `json:"upload"`
-	State        string   `json:"state"`
-	Score        *int     `json:"score"`
-	// ScoreAt 是这次分数的「算出于」时刻(毫秒);ScoreStale 为真表示这一轮没测出新分,
-	// score 是沿用的上一次(对齐上游 v0.1.462 起的 scoreStale / scoreAt)。
-	ScoreAt       int64  `json:"scoreAt"`
-	ScoreStale    bool   `json:"scoreStale"`
-	Provisional   bool   `json:"provisional"`
-	Checks        int    `json:"checks"`
-	FirstAt       int64  `json:"firstAt"`
-	LastAt        int64  `json:"lastAt"`
-	DownloadAt    *int64 `json:"downloadAt"`
-	LowerBound    bool   `json:"lowerBound"`
-	DownloadStale bool   `json:"downloadStale"`
-	// DownloadFailed 对上游 v0.1.490 的 downloadFailed:最近一次带宽测速失败(与「从未测过」分开)。
-	DownloadFailed bool `json:"downloadFailed"`
-	// 511 的节点质量卡片用这三项判断数据是否新鲜 / 最近一次探测是否成功。
-	FreshMs     int64   `json:"freshMs"`
-	LastProbeOK bool    `json:"lastProbeOK"`
-	SampleAgeMs int64   `json:"sampleAgeMs"`
-	ActiveMs    int64   `json:"activeMs"`
-	Up          int64   `json:"up"`
-	Down        int64   `json:"down"`
-	Tag         string  `json:"tag"`
-	Protocol    string  `json:"protocol"`
-	Region      string  `json:"region"`
-	Inactive    bool    `json:"inactive"`
-	Charts      *Charts `json:"charts,omitempty"`
+	// 字段顺序对齐 511 响应(字典序);freshMs/lastProbeOK/sampleAgeMs 为 main 旧有额外字段,511 不返回。
+	ActiveMs       int64    `json:"activeMs"`
+	Availability   *float64 `json:"availability"`
+	Checks         int      `json:"checks"`
+	Down           int64    `json:"down"`
+	Download       *float64 `json:"download"`
+	DownloadAt     *int64   `json:"downloadAt"`
+	DownloadFailed bool     `json:"downloadFailed"`
+	DownloadStale  bool     `json:"downloadStale"`
+	FirstAt        int64    `json:"firstAt"`
+	Inactive       bool     `json:"inactive"`
+	Jitter         *float64 `json:"jitter"`
+	LastAt         int64    `json:"lastAt"`
+	Latency        *float64 `json:"latency"`
+	LowerBound     bool     `json:"lowerBound"`
+	Protocol       string   `json:"protocol"`
+	Provisional    bool     `json:"provisional"`
+	Region         string   `json:"region"`
+	Score          *int     `json:"score"`
+	ScoreAt        int64    `json:"scoreAt"`
+	ScoreStale     bool     `json:"scoreStale"`
+	State          string   `json:"state"`
+	Tag            string   `json:"tag"`
+	Up             int64    `json:"up"`
+	Upload         *float64 `json:"upload"`
+	Charts         *Charts  `json:"charts,omitempty"`
 }
 
 // SubscriptionQuality 对应 OpenboxQualitySubscription(字段与上游一致)。
 type SubscriptionQuality struct {
-	ID             string  `json:"id"`
-	Name           string  `json:"name"`
-	Mode           string  `json:"mode"`
-	Enabled        bool    `json:"enabled"`
-	BandwidthCheck bool    `json:"bandwidthCheck"`
-	Total          int     `json:"total"`
-	Usable         int     `json:"usable"`
-	Failed         int     `json:"failed"`
-	Unknown        int     `json:"unknown"`
-	Assessed       int     `json:"assessed"`
-	Coverage       float64 `json:"coverage"`
-	Score          *int    `json:"score"`
-	// 覆盖率不足 0.8 时沿用上一次的订阅整体评分,scoreAt 是那一次的时间,scoreStale 标「不是这一轮算的」。
-	ScoreAt    int64 `json:"scoreAt"`
-	ScoreStale bool  `json:"scoreStale"`
-	// ScoreHistory 是最近 60 个订阅整体评分点(对齐上游 v0.1.510 的 subscriptions[].scoreHistory)
-	ScoreHistory   []scorePoint `json:"scoreHistory"`
-	Grade          string       `json:"grade"`
-	Checks         int          `json:"checks"`
-	Provisional    bool         `json:"provisional"`
-	Availability   *float64     `json:"availability"`
-	Latency        *float64     `json:"latency"`
-	Jitter         *float64     `json:"jitter"`
-	Download       *float64     `json:"download"`
-	Upload         *float64     `json:"upload"`
-	BandwidthCount int          `json:"bandwidthCount"`
-	Up             int64        `json:"up"`
-	Down           int64        `json:"down"`
+	// 字段顺序对齐 511 响应(字典序);嵌套 scoreHistory 保持结构体顺序 at,score,provisional。
 	ActiveMs       int64        `json:"activeMs"`
-	Nodes          []Node       `json:"nodes,omitempty"`
+	Assessed       int          `json:"assessed"`
+	Availability   *float64     `json:"availability"`
+	BandwidthCheck bool         `json:"bandwidthCheck"`
+	BandwidthCount int          `json:"bandwidthCount"`
+	Checks         int          `json:"checks"`
+	Coverage       float64      `json:"coverage"`
+	Down           int64        `json:"down"`
+	Download       *float64     `json:"download"`
+	Enabled        bool         `json:"enabled"`
+	Failed         int          `json:"failed"`
+	Grade          string       `json:"grade"`
+	ID             string       `json:"id"`
+	Jitter         *float64     `json:"jitter"`
+	Latency        *float64     `json:"latency"`
+	Mode           string       `json:"mode"`
+	Name           string       `json:"name"`
 	NodePage       int          `json:"nodePage,omitempty"`
 	NodePageSize   int          `json:"nodePageSize,omitempty"`
+	Nodes          []Node       `json:"nodes,omitempty"`
+	Provisional    bool         `json:"provisional"`
+	Score          *int         `json:"score"`
+	ScoreAt        int64        `json:"scoreAt"`
+	ScoreHistory   []scorePoint `json:"scoreHistory"`
+	ScoreStale     bool         `json:"scoreStale"`
+	Total          int          `json:"total"`
+	Unknown        int          `json:"unknown"`
+	Up             int64        `json:"up"`
+	Upload         *float64     `json:"upload"`
+	Usable         int          `json:"usable"`
 }
 
 // Result 对应 OpenboxNodeQuality。
@@ -487,17 +480,12 @@ func (s *Service) queryUncached(ctx context.Context, q Query) (Result, error) {
 				s.pushNodeScoreHistoryLocked(ni.Tag, nodeCond, NodeScorePoint{At: nowMs, Failed: true})
 			}
 			rows = append(rows, nodeRow{ev: ev, up: sm.Up, down: sm.Down})
-			age := int64(0)
-			if sm.LastAt > 0 && nowMs >= sm.LastAt {
-				age = nowMs - sm.LastAt
-			}
 			n := Node{
 				Availability: ev.Availability, Latency: ev.Latency, Jitter: ev.Jitter, Download: ev.Download,
 				State: ev.State, Score: ev.Score, ScoreAt: scoreAt, ScoreStale: scoreStale,
 				Provisional: ev.Provisional, Checks: ev.Checks,
 				FirstAt: sm.FirstAt, LastAt: sm.LastAt, DownloadAt: ev.DownloadAt,
 				LowerBound: ev.LowerBound, DownloadStale: ev.DownloadStale, DownloadFailed: ev.DownloadFailed,
-				FreshMs: fresh, LastProbeOK: sm.LastOK, SampleAgeMs: age,
 				ActiveMs: sm.ActiveMs, Up: sm.Up, Down: sm.Down,
 				Tag: ni.Tag, Protocol: ni.Protocol, Region: ni.Region, Inactive: !sub.Enabled,
 			}
@@ -671,10 +659,10 @@ func subscriptionCondition(nodeCond string, tags []string) string {
 // NodeScore 是 GET /api/openbox/node-quality/scores 里一条节点的分。
 // 字段与上游 v0.1.510 逐键一致(实测 /scores):downloadFailed / provisional / score / scoreStale / state。
 type NodeScore struct {
+	DownloadFailed bool   `json:"downloadFailed"`
+	Provisional    bool   `json:"provisional"`
 	Score          *int   `json:"score"`
 	ScoreStale     bool   `json:"scoreStale"`
-	Provisional    bool   `json:"provisional"`
-	DownloadFailed bool   `json:"downloadFailed"`
 	State          string `json:"state"`
 }
 

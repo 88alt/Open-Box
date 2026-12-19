@@ -37,7 +37,7 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, st)
+	httpx.JSONTopSorted(w, http.StatusOK, st)
 }
 
 func (d Deps) writeQueueErr(w http.ResponseWriter, err error) {

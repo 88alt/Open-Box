@@ -70,7 +70,7 @@ type scorePoint struct {
 type NodeScorePoint struct {
 	At          int64 `json:"at"`
 	Score       *int  `json:"score"`
-	Failed      bool  `json:"failed"`
+	Failed      bool  `json:"failed,omitempty"`
 	Provisional bool  `json:"provisional"`
 }
 

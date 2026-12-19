@@ -27,10 +27,10 @@ const (
 
 // State 对应前端的 OpenboxDeployState。At 是毫秒时间戳,idle 时为 0。
 type State struct {
-	Stage   string   `json:"stage"`
-	Message string   `json:"message"`
 	At      int64    `json:"at"`
 	BadTags []string `json:"badTags"`
+	Message string   `json:"message"`
+	Stage   string   `json:"stage"`
 }
 
 // Service 跑部署并记结果。

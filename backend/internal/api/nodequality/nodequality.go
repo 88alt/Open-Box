@@ -63,7 +63,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	httpx.JSONTopSorted(w, http.StatusOK, res)
 }
 
 // scores 是 GET /api/openbox/node-quality/scores:一次给全部节点的分(不分页、不带图表)。

@@ -53,8 +53,8 @@ type CPU struct {
 // Memory 单位字节。Openbox 读不到时为 nil。
 type Memory struct {
 	Total     int64  `json:"total"`
-	Available int64  `json:"available"`
 	Used      int64  `json:"used"`
+	Available int64  `json:"available"`
 	Openbox   *int64 `json:"openbox,omitempty"`
 }
 

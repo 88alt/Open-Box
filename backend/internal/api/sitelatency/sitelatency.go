@@ -60,7 +60,7 @@ func (h *handlers) history(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	httpx.JSONTopSorted(w, http.StatusOK, res)
 }
 
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
@@ -87,5 +87,5 @@ func (h *handlers) replyRun(w http.ResponseWriter, r *http.Request, list []sitel
 		}
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	httpx.JSONTopSorted(w, http.StatusOK, res)
 }
