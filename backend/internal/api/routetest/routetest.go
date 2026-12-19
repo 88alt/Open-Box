@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsdiag"
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/routetest"
 )
@@ -55,10 +56,11 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s Service }
 
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	var in routetest.Input
-	if !decodeBody(w, r, &in, maxBody) {
+	var raw dnsdiag.RouteTestInput
+	if !decodeBody(w, r, &raw, maxBody) {
 		return
 	}
+	in := raw.Input()
 	res, err := h.s.Run(r.Context(), in)
 	if err != nil {
 		var ie *routetest.InputError

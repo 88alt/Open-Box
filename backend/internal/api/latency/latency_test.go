@@ -597,3 +597,14 @@ func TestNormalizeIPURLs(t *testing.T) {
 		t.Fatalf("%v %v", got, err)
 	}
 }
+
+func TestDecodeChainReqTopLevelTypeErrorsMatch511(t *testing.T) {
+	for _, c := range []struct{ body, want string }{
+		{"[]", "json: cannot unmarshal array into Go value of type map[string]interface {}"},
+		{`"x"`, "json: cannot unmarshal string into Go value of type map[string]interface {}"},
+	} {
+		if _, msg := decodeChainReq([]byte(c.body)); msg != c.want {
+			t.Fatalf("%s: %q", c.body, msg)
+		}
+	}
+}

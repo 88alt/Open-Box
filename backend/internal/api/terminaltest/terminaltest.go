@@ -32,6 +32,7 @@ import (
 	"time"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/conntrack"
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsdiag"
 	"github.com/timeflysoon/Open-Box/backend/internal/dnsforward"
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/kerneldns"
@@ -184,11 +185,11 @@ func (h *handlers) capability(w http.ResponseWriter, r *http.Request) {
 
 // run 对应前端 testTerminal。请求体与 route-test 一样({ target, port?, method? }),校验也共用 routetest.Parse。
 func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
-	var in routetest.Input
-	if !decodeBody(w, r, &in, maxBody) {
+	var raw dnsdiag.TerminalTestInput
+	if !decodeBody(w, r, &raw, maxBody) {
 		return
 	}
-	in, err := routetest.Parse(in)
+	in, err := routetest.Parse(raw.Input())
 	if err != nil {
 		var ie *routetest.InputError
 		if errors.As(err, &ie) {

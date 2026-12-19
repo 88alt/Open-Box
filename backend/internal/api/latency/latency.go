@@ -206,21 +206,35 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 	if len(strings.TrimSpace(string(raw))) == 0 {
 		raw = []byte("{}")
 	}
-	var env map[string]json.RawMessage
+	// 511 先解成 map[string]interface{}:顶层数组/标量的 Go 类型错误文案要与上游逐字一致。
+	var env map[string]any
 	if err := json.Unmarshal(raw, &env); err != nil {
 		httpx.Error(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	previewBody := false
 	for _, k := range []string{"url", "urls", "content", "loginId", "urlEntries"} {
-		if v, ok := env[k]; ok && string(v) != "null" && string(v) != `""` && string(v) != "[]" {
+		v, ok := env[k]
+		if !ok || v == nil {
+			continue
+		}
+		switch x := v.(type) {
+		case string:
+			if x != "" {
+				previewBody = true
+			}
+		case []any:
+			if len(x) > 0 {
+				previewBody = true
+			}
+		default:
 			previewBody = true
 		}
 	}
 	if !previewBody {
 		jv, has := env["jobs"]
-		var arr []json.RawMessage
-		if !has || json.Unmarshal(jv, &arr) != nil || arr == nil || len(arr) == 0 {
+		arr, ok := jv.([]any)
+		if !has || !ok || len(arr) == 0 {
 			httpx.Error(w, http.StatusBadRequest, "jobs must be a non-empty array")
 			return
 		}
@@ -229,20 +243,19 @@ func (h *handlers) nodes(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		for _, it := range arr {
-			var obj map[string]json.RawMessage
-			if json.Unmarshal(it, &obj) != nil || obj == nil {
+			obj, ok := it.(map[string]any)
+			if !ok {
 				httpx.Error(w, http.StatusBadRequest, "jobs[] must be { tag, url?, record? }")
 				return
 			}
-			tv, has := obj["tag"]
-			var tag string
-			if !has || len(tv) == 0 || tv[0] != '"' || json.Unmarshal(tv, &tag) != nil || tag == "" || len([]rune(tag)) > 256 {
+			tag, ok := obj["tag"].(string)
+			if !ok || tag == "" || len([]rune(tag)) > 256 {
 				httpx.Error(w, http.StatusBadRequest, "jobs[] must be { tag, url?, record? }")
 				return
 			}
 			if uv, has := obj["url"]; has {
-				var us string
-				if len(uv) == 0 || uv[0] != '"' || json.Unmarshal(uv, &us) != nil || !validJobURL(us) {
+				us, ok := uv.(string)
+				if !ok || !validJobURL(us) {
 					httpx.Error(w, http.StatusBadRequest, "bad url for "+tag)
 					return
 				}
@@ -653,38 +666,26 @@ func decodeChainReq(raw []byte) (chainReq, string) {
 	if len(strings.TrimSpace(string(raw))) == 0 {
 		raw = []byte("{}")
 	}
-	var env map[string]json.RawMessage
+	// 511 解成 map[string]interface{}:顶层数组/标量的 Go 类型错误文案要与上游逐字一致。
+	var env map[string]any
 	if err := json.Unmarshal(raw, &env); err != nil {
 		return chainReq{}, err.Error()
 	}
 	str := func(k string) string {
-		v, ok := env[k]
-		if !ok || len(v) == 0 || v[0] != '"' {
-			return ""
-		}
-		var s string
-		if json.Unmarshal(v, &s) == nil {
-			return s
-		}
-		return ""
+		v, _ := env[k].(string)
+		return v
 	}
 	var req chainReq
 	req.Link, req.Upstream, req.TestURL = str("link"), str("upstream"), str("testUrl")
-	if v, ok := env["timeoutMs"]; ok {
-		var f float64
-		if json.Unmarshal(v, &f) == nil {
-			req.TimeoutMs = int(f)
-		}
+	if f, ok := env["timeoutMs"].(float64); ok {
+		req.TimeoutMs = int(f)
 	}
-	if v, ok := env["ipUrls"]; ok {
-		var arr []any
-		if json.Unmarshal(v, &arr) == nil {
-			for _, x := range arr {
-				if s, ok := x.(string); ok {
-					req.IPURLs = append(req.IPURLs, s)
-				} else {
-					req.IPURLs = append(req.IPURLs, fmt.Sprint(x))
-				}
+	if arr, ok := env["ipUrls"].([]any); ok {
+		for _, x := range arr {
+			if s, ok := x.(string); ok {
+				req.IPURLs = append(req.IPURLs, s)
+			} else {
+				req.IPURLs = append(req.IPURLs, fmt.Sprint(x))
 			}
 		}
 	}
