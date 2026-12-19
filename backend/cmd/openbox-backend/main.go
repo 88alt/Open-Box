@@ -1252,6 +1252,20 @@ func newApp(cfg system.Config, log *slog.Logger) (*server.Server, func(ctx conte
 			return kctl.Proxies(ctx)
 		},
 	}
+	// 511 的组样本带该自动组的测速 url / 期望状态;从当前内核配置读组定义补上。
+	nodeHistory.GroupTest = func(name string) (string, string) {
+		kernel, _ := kernelOf()
+		groups, err := latencyprobe.ReadGroups(cfg.KernelConfigFile(), kernel)
+		if err != nil {
+			return "", ""
+		}
+		for _, g := range groups {
+			if g.Tag == name {
+				return g.URL, g.Expected
+			}
+		}
+		return "", ""
+	}
 	bandwidthSvc := &bandwidth.Service{
 		Store:   st,
 		Profile: func(ctx context.Context) (map[string]any, error) { return profileSvc.Get(ctx) },

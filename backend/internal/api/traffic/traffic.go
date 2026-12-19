@@ -186,6 +186,6 @@ func reply(w http.ResponseWriter, v any, err error) {
 	case err != nil:
 		httpx.Error(w, http.StatusInternalServerError, "读取流量统计失败: "+err.Error())
 	default:
-		httpx.JSON(w, http.StatusOK, v)
+		httpx.JSONTopSorted(w, http.StatusOK, v)
 	}
 }

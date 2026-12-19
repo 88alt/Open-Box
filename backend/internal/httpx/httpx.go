@@ -43,6 +43,27 @@ func JSONSorted(w http.ResponseWriter, status int, v any) {
 	writeJSON(w, status, out)
 }
 
+// JSONTopSorted 与 JSON 相同，但只让顶层对象的键按键名字典序输出，嵌套对象保持原有字段顺序。
+// 用于 511 顶层是 map、嵌套是结构体（字段顺序固定）的响应，例如 traffic/month|day|drill。
+func JSONTopSorted(w http.ResponseWriter, status int, v any) {
+	body, err := json.Marshal(v)
+	if err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	var obj map[string]json.RawMessage
+	if err := json.Unmarshal(body, &obj); err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	out, err := json.Marshal(obj)
+	if err != nil {
+		JSON(w, http.StatusInternalServerError, map[string]string{"error": "响应编码失败"})
+		return
+	}
+	writeJSON(w, status, out)
+}
+
 func writeJSON(w http.ResponseWriter, status int, body []byte) {
 	body = append(body, '\n')
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")

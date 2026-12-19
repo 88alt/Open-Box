@@ -115,8 +115,18 @@ func TestTickProbesDueMembersAndRecordsHistory(t *testing.T) {
 	if h.syncs != 1 {
 		t.Fatalf("history sync calls=%d", h.syncs)
 	}
-	if len(h.adds) != 1 || h.adds[0].Name != "b" || h.adds[0].Delay != 0 {
-		t.Fatalf("failure samples=%+v", h.adds)
+	if len(h.adds) != 2 {
+		t.Fatalf("samples=%+v", h.adds)
+	}
+	byName := map[string]latencyhistory.Input{}
+	for _, in := range h.adds {
+		byName[in.Name] = in
+	}
+	if a := byName["a"]; a.Delay != 42 || a.URL != "http://test" || a.Expected != "" || a.Reason != "" {
+		t.Fatalf("success sample=%+v", a)
+	}
+	if b := byName["b"]; b.Delay != 0 || b.URL != "http://test" || b.Expected != "" {
+		t.Fatalf("failure sample=%+v", b)
 	}
 	if got := s.DemandPerSec(); got != 0.01 {
 		t.Fatalf("demand=%v", got)
@@ -157,5 +167,62 @@ func TestTickSkipsFreshKernelHistory(t *testing.T) {
 	}
 	if got := s.DemandPerSec(); got != 0 { // 1/300=0.0033，按 511 保留两位为 0
 		t.Fatalf("demand after register=%v", got)
+	}
+}
+
+func TestStoredReasonMapsKernelErrors(t *testing.T) {
+	cases := map[string]string{
+		"":                          "error",
+		"timeout":                   "timeout",
+		"context deadline exceeded": "timeout",
+		"failed to create session: dns resolve failed: couldn't find ip": "dns",
+		"dial tcp: connection refused":                                   "refused",
+		"remote end closed connection":                                   "closed",
+		"tls: failed to verify certificate":                              "tls",
+		"network is unreachable":                                         "unreachable",
+	}
+	for in, want := range cases {
+		if got := storedReason(in); got != want {
+			t.Errorf("storedReason(%q)=%q want %q", in, got, want)
+		}
+	}
+}
+
+func TestTickRecordsAutoGroupSample(t *testing.T) {
+	dir := t.TempDir()
+	cfgPath := filepath.Join(dir, "config.json")
+	raw := `{"outbounds":[{"type":"urltest","tag":"auto","url":"http://test","interval":"300s","outbounds":["a"]}]}`
+	if err := os.WriteFile(cfgPath, []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1700000000, 0)
+	h := &fakeHistory{}
+	calls := 0
+	s := New(Options{
+		ConfigFile: func() string { return cfgPath },
+		Kernel:     func() (string, error) { return "sing-box", nil },
+		Proxies: func(context.Context) ([]singbox.KernelProxy, error) {
+			calls++
+			if calls == 1 {
+				return nil, nil
+			}
+			return []singbox.KernelProxy{{Name: "auto", Type: "URLTest", Now: "a"}}, nil
+		},
+		History: h,
+		Now:     func() time.Time { return now },
+		Probe: func(context.Context, ProbeRequest) (Outcome, error) {
+			return Outcome{OK: true, Delay: 42, At: now}, nil
+		},
+	})
+	s.Tick(context.Background())
+	byName := map[string]latencyhistory.Input{}
+	for _, in := range h.adds {
+		byName[in.Name] = in
+	}
+	if len(h.adds) != 2 || byName["a"].Delay != 42 || byName["a"].URL != "http://test" {
+		t.Fatalf("node sample=%+v all=%+v", byName["a"], h.adds)
+	}
+	if g := byName["auto"]; g.Node != "a" || g.Delay != 42 || g.URL != "http://test" {
+		t.Fatalf("group sample=%+v", g)
 	}
 }

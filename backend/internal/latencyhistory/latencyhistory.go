@@ -32,9 +32,12 @@ const (
 
 // Sample 是一次测速结果。
 type Sample struct {
-	Time  string `json:"time"`
-	Delay int    `json:"delay"`
-	Node  string `json:"node,omitempty"`
+	Time     string  `json:"time"`
+	Delay    int     `json:"delay"`
+	Node     string  `json:"node,omitempty"`
+	Reason   string  `json:"reason,omitempty"`
+	URL      string  `json:"url,omitempty"`
+	Expected *string `json:"expected,omitempty"`
 	// Src 是这条样本的来源:空 = 内核测的,"probe" = 面板临时实例测的(与上游 v0.1.511 一致)。
 	Src string `json:"src,omitempty"`
 }
@@ -44,9 +47,13 @@ type History map[string][]Sample
 
 // Input 是面板上报的一条(超时):没有 node。
 type Input struct {
-	Name  string `json:"name"`
-	Time  string `json:"time"`
-	Delay int    `json:"delay"`
+	Name     string `json:"name"`
+	Time     string `json:"time"`
+	Delay    int    `json:"delay"`
+	Node     string `json:"-"`
+	Reason   string `json:"-"`
+	URL      string `json:"-"`
+	Expected string `json:"-"`
 }
 
 // InputError 是上报的内容有问题(400)。
@@ -70,6 +77,8 @@ type Service struct {
 	Observe func(name string, at time.Time, delay int)
 	// File 是存放历史的文件名(在 store 里);空 = "latency-history"。站点延迟用另一个文件,和节点历史互不混。
 	File string
+	// GroupTest 返回组的测速地址与期望状态,用于给内核同步来的组样本补 url/expected(511 形状)。
+	GroupTest func(name string) (url, expected string)
 }
 
 func (s *Service) file() string {
@@ -128,7 +137,12 @@ func (s *Service) Add(_ context.Context, in []Input) (History, error) {
 		if x.Delay < 0 || x.Delay > maxDelayMs {
 			return nil, &InputError{Msg: fmt.Sprintf("第 %d 条的延迟不在 0 – %d 毫秒内", i+1, maxDelayMs)}
 		}
-		items = append(items, item{name, Sample{Time: t.UTC().Format(time.RFC3339Nano), Delay: x.Delay}})
+		smp := Sample{Time: t.UTC().Format(time.RFC3339Nano), Delay: x.Delay, Node: x.Node, Reason: x.Reason, URL: x.URL}
+		if x.URL != "" || x.Expected != "" {
+			exp := x.Expected
+			smp.Expected = &exp
+		}
+		items = append(items, item{name, smp})
 	}
 	var out History
 	err := s.mutate(func(f *file) bool {
@@ -193,6 +207,12 @@ func (s *Service) Sync(ctx context.Context) (History, error) {
 				smp := Sample{Time: t.UTC().Format(time.RFC3339Nano), Delay: pt.Delay}
 				if isGroup(p.Type) {
 					smp.Node = p.Now
+					if s.GroupTest != nil {
+						if u, exp := s.GroupTest(p.Name); u != "" {
+							smp.URL = u
+							smp.Expected = &exp
+						}
+					}
 				}
 				changed = s.merge(f, p.Name, smp) || changed
 			}

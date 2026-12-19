@@ -69,7 +69,7 @@ func TestRowJSONShape(t *testing.T) {
 		t.Fatalf("没有 self 时不该出现这个键:%s", b)
 	}
 	b, _ = json.Marshal(traffic.Row{Key: "a", Self: &traffic.SelfRef{Kind: "lan", Iface: "br-lan"}})
-	if !strings.Contains(string(b), `"self":{"kind":"lan","iface":"br-lan"}`) {
+	if !strings.Contains(string(b), `"self":{"iface":"br-lan","kind":"lan"}`) {
 		t.Fatalf("self 形状不对:%s", b)
 	}
 }

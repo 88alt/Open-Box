@@ -142,7 +142,7 @@ func (d Deps) kernelVersion(w http.ResponseWriter, r *http.Request) {
 		resp.MihomoAvailable = lookErr == nil
 		resp.MihomoInstalled = resp.MihomoAvailable
 	}
-	httpx.JSON(w, http.StatusOK, resp)
+	httpx.JSONSorted(w, http.StatusOK, resp)
 }
 
 // coreInfo 是服务状态里的内核项:服务信息加当前选中的内核(sing-box / mihomo;选择文件无效时不带)。

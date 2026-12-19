@@ -232,8 +232,8 @@ func (s *Scheduler) Tick(ctx context.Context) {
 	}
 	sort.Slice(unitList, func(i, j int) bool { return unitList[i].member < unitList[j].member })
 
-	failures := make([]latencyhistory.Input, 0)
-	var failMu sync.Mutex
+	results := make([]latencyhistory.Input, 0)
+	var resMu sync.Mutex
 	var wg sync.WaitGroup
 	for _, u := range unitList {
 		wg.Add(1)
@@ -273,11 +273,15 @@ func (s *Scheduler) Tick(ctx context.Context) {
 				if old, ok := s.latest[key]; !ok || !out.At.Before(old.At) {
 					s.latest[key] = out
 				}
-				if !out.OK {
-					failMu.Lock()
-					failures = append(failures, latencyhistory.Input{Name: u.member, Time: out.At.UTC().Format(time.RFC3339Nano), Delay: 0})
-					failMu.Unlock()
+				in := latencyhistory.Input{Name: u.member, Time: out.At.UTC().Format(time.RFC3339Nano), URL: u.url, Expected: u.expected}
+				if out.OK {
+					in.Delay = out.Delay
+				} else {
+					in.Reason = storedReason(out.Reason)
 				}
+				resMu.Lock()
+				results = append(results, in)
+				resMu.Unlock()
 			}
 			for _, tag := range u.groups {
 				s.lastTested[tag+"\x00"+u.member] = now
@@ -290,10 +294,67 @@ func (s *Scheduler) Tick(ctx context.Context) {
 	}
 	wg.Wait()
 
+	// 511:自动组的样本也记进延迟历史,带当时选中的节点和该组的 url/expected。
+	resByUnit := make(map[string]latencyhistory.Input, len(results))
+	for _, in := range results {
+		resByUnit[coordKey(in.Name, in.URL, in.Expected)] = in
+	}
+	if len(groups) > 0 && len(resByUnit) > 0 {
+		if latest, err := s.opts.Proxies(ctx); err == nil {
+			nowByName := map[string]string{}
+			proxyByName := map[string]singbox.KernelProxy{}
+			for _, p := range latest {
+				nowByName[p.Name] = p.Now
+				proxyByName[p.Name] = p
+			}
+			for _, g := range groups {
+				if strings.TrimSpace(g.URL) == "" || len(g.Members) == 0 {
+					continue
+				}
+				// 内核自己已有该组历史时,后面的 Sync 会带着 url/expected 记一笔,不在这里重复记。
+				if gp, ok := proxyByName[g.Tag]; ok && len(gp.History) > 0 {
+					continue
+				}
+				selected := nowByName[g.Tag]
+				if selected == "" {
+					continue
+				}
+				key := coordKey(selected, g.URL, g.Expected)
+				in, ok := resByUnit[key]
+				if !ok {
+					s.mu.Lock()
+					out, has := s.latest[key]
+					s.mu.Unlock()
+					if has && !out.At.IsZero() {
+						in = latencyhistory.Input{Name: selected, Time: out.At.UTC().Format(time.RFC3339Nano), URL: g.URL, Expected: g.Expected}
+						if out.OK {
+							in.Delay = out.Delay
+						} else {
+							in.Reason = storedReason(out.Reason)
+						}
+					} else if p, hasP := proxyByName[selected]; hasP && len(p.History) > 0 {
+						last := p.History[len(p.History)-1]
+						in = latencyhistory.Input{Name: selected, Time: last.Time, Delay: last.Delay, URL: g.URL, Expected: g.Expected}
+						if last.Delay <= 0 {
+							in.Reason = "timeout"
+						}
+					} else {
+						continue
+					}
+				}
+				in.Name = g.Tag
+				in.Node = selected
+				in.URL = g.URL
+				in.Expected = g.Expected
+				results = append(results, in)
+			}
+		}
+	}
+
 	if s.opts.History != nil {
 		_, _ = s.opts.History.Sync(ctx)
-		if len(failures) > 0 {
-			_, _ = s.opts.History.Add(ctx, failures)
+		if len(results) > 0 {
+			_, _ = s.opts.History.Add(ctx, results)
 		}
 	}
 }
@@ -412,16 +473,20 @@ func (s *Scheduler) readGroups() ([]Group, error) {
 	if s.opts.ConfigFile == nil {
 		return nil, errors.New("没有配置路径")
 	}
-	path := s.opts.ConfigFile()
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
 	kernel := "sing-box"
 	if s.opts.Kernel != nil {
 		if k, err := s.opts.Kernel(); err == nil && k != "" {
 			kernel = k
 		}
+	}
+	return ReadGroups(s.opts.ConfigFile(), kernel)
+}
+
+// ReadGroups 读当前内核配置里的自动测速组(供延迟历史给组样本补 url/expected)。
+func ReadGroups(configFile, kernel string) ([]Group, error) {
+	raw, err := os.ReadFile(configFile)
+	if err != nil {
+		return nil, err
 	}
 	if kernel == "mihomo" {
 		cfg, err := mihomo.ParseYAML(raw)
@@ -435,6 +500,37 @@ func (s *Scheduler) readGroups() ([]Group, error) {
 		return nil, err
 	}
 	return parseSingBoxGroups(cfg), nil
+}
+
+// storedReason 只保存上游认识的失败原因(与 462 REASONS 和 511 存储口径一致)。
+// 内核返回的是整句英文错误,按关键字归到上游的短原因(例如 dns resolve failed → dns)。
+func storedReason(reason string) string {
+	s := strings.ToLower(strings.TrimSpace(reason))
+	switch s {
+	case "timeout", "closed", "refused", "dns", "tls", "unreachable", "invalid", "not-found", "unstable", "error":
+		return s
+	}
+	switch {
+	case strings.Contains(s, "dns"), strings.Contains(s, "resolve"), strings.Contains(s, "couldn't find ip"):
+		return "dns"
+	case strings.Contains(s, "timeout"), strings.Contains(s, "timed out"), strings.Contains(s, "deadline exceeded"):
+		return "timeout"
+	case strings.Contains(s, "refused"):
+		return "refused"
+	case strings.Contains(s, "closed"), strings.Contains(s, "eof"):
+		return "closed"
+	case strings.Contains(s, "tls"), strings.Contains(s, "certificate"), strings.Contains(s, "x509"):
+		return "tls"
+	case strings.Contains(s, "unreachable"), strings.Contains(s, "no route"):
+		return "unreachable"
+	case strings.Contains(s, "not found"), strings.Contains(s, "not-found"):
+		return "not-found"
+	case strings.Contains(s, "invalid"):
+		return "invalid"
+	case strings.Contains(s, "unstable"):
+		return "unstable"
+	}
+	return "error"
 }
 
 func parseSingBoxGroups(cfg map[string]any) []Group {

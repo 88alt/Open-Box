@@ -23,21 +23,21 @@ type Row struct {
 
 // SelfRef 说明这个本机地址属于哪类网卡。Kind 取 lan / wan / other。
 type SelfRef struct {
-	Kind  string `json:"kind"`
 	Iface string `json:"iface,omitempty"`
+	Kind  string `json:"kind"`
 }
 
-// Sum 是 up / down 两个数。
+// Sum 是 up / down 两个数（字段顺序对齐 511 响应：down、up）。
 type Sum struct {
-	Up   int64 `json:"up"`
 	Down int64 `json:"down"`
+	Up   int64 `json:"up"`
 }
 
-// Total 是 up / down / conns 三个数。
+// Total 是 up / down / conns 三个数（字段顺序对齐 511 响应：conns、down、up）。
 type Total struct {
-	Up    int64 `json:"up"`
-	Down  int64 `json:"down"`
 	Conns int64 `json:"conns"`
+	Down  int64 `json:"down"`
+	Up    int64 `json:"up"`
 }
 
 // DirectInfo 对应前端的 direct 字段:Excluded 为真表示走直连出站的流量已从数字里扣掉。
@@ -65,12 +65,12 @@ type MonthResult struct {
 	Direct  DirectInfo   `json:"direct"`
 }
 
-// HourPoint 对应前端 OpenboxTrafficHour。
+// HourPoint 对应前端 OpenboxTrafficHour（字段顺序对齐 511 响应：conns、down、hour、up）。
 type HourPoint struct {
+	Conns int64 `json:"conns"`
+	Down  int64 `json:"down"`
 	Hour  int   `json:"hour"`
 	Up    int64 `json:"up"`
-	Down  int64 `json:"down"`
-	Conns int64 `json:"conns"`
 }
 
 // DayResult 对应前端 OpenboxTrafficDay。

@@ -205,3 +205,36 @@ func TestRecordAndSeparateFile(t *testing.T) {
 		t.Fatal(sh)
 	}
 }
+
+func TestSampleMetaAndGroupEnrichment(t *testing.T) {
+	s, _ := newSvc(t)
+	s.Kernel = func(context.Context) ([]singbox.KernelProxy, error) {
+		return []singbox.KernelProxy{
+			{Name: "auto", Type: "URLTest", Now: "node-a", History: []singbox.KernelPoint{{Time: ts(1), Delay: 80}}},
+			{Name: "node-a", Type: "Shadowsocks", History: []singbox.KernelPoint{{Time: ts(2), Delay: 70}}},
+		}, nil
+	}
+	s.GroupTest = func(name string) (string, string) {
+		if name == "auto" {
+			return "http://www.gstatic.com/generate_204", "204"
+		}
+		return "", ""
+	}
+	h, err := s.Sync(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := h["auto"][0]
+	if g.Node != "node-a" || g.URL != "http://www.gstatic.com/generate_204" || g.Expected == nil || *g.Expected != "204" {
+		t.Fatalf("组样本应带 node/url/expected: %+v", g)
+	}
+	_, err = s.Add(context.Background(), []Input{{Name: "node-a", Time: ts(3), Delay: 0, Reason: "timeout", URL: "http://www.gstatic.com/generate_204", Expected: "204"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, _, _ = s.Get(context.Background())
+	n := h["node-a"][len(h["node-a"])-1]
+	if n.Reason != "timeout" || n.URL != "http://www.gstatic.com/generate_204" || n.Expected == nil || *n.Expected != "204" {
+		t.Fatalf("失败样本应保留 reason/url/expected: %+v", n)
+	}
+}
