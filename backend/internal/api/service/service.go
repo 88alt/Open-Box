@@ -192,7 +192,7 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 	if d.Kind == system.InitNone || d.Services == nil {
 		// 没有服务管理器:不是错误,界面按「没在跑」显示,并在 raw 里说明
 		resp.Core = coreInfo{ServiceInfo: system.ServiceInfo{Raw: "unsupported"}, Kernel: d.selectedKernel()}
-		httpx.JSON(w, http.StatusOK, resp)
+		httpx.JSONSorted(w, http.StatusOK, resp)
 		return
 	}
 	core, err := d.Services.Status(r.Context(), d.CoreService)
@@ -229,7 +229,7 @@ func (d Deps) status(w http.ResponseWriter, r *http.Request) {
 	if d.Container != nil {
 		resp.Container = d.Container(r.Context())
 	}
-	httpx.JSON(w, http.StatusOK, resp)
+	httpx.JSONSorted(w, http.StatusOK, resp)
 }
 
 // selectedKernel 读选中的内核;选择文件读不了 / 无效就不带这个字段(不让它拖垮状态接口)。

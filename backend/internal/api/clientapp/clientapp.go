@@ -159,7 +159,7 @@ func (d Deps) info(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "读取客户端 App 信息失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, info)
+	httpx.JSONSorted(w, http.StatusOK, info)
 }
 
 // 配对码是凭据:响应一律 no-store,日志里不出现请求 / 响应内容(本服务的访问日志只记方法、路径和状态)。
@@ -175,7 +175,7 @@ func (d Deps) configGet(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "读取客户端配置失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, is)
+	httpx.JSONSorted(w, http.StatusOK, is)
 }
 
 // configEnabled 对应前端 setClientConfigEnabled。请求体必须是 {"enabled": true|false}。
@@ -216,7 +216,7 @@ func (d Deps) configRotate(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "更换配对码失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, is)
+	httpx.JSONSorted(w, http.StatusOK, is)
 }
 
 // maxFileBody 是 POST client-config/file 的请求体上限:只有 lan 和 publicBase 两个短字符串。

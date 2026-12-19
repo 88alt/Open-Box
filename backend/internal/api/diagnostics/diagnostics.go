@@ -20,7 +20,7 @@ type Deps struct{ Service Collector }
 func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/diagnostics", httpx.Methods(map[string]http.HandlerFunc{
 		http.MethodGet: func(w http.ResponseWriter, r *http.Request) {
-			httpx.JSON(w, http.StatusOK, d.Service.CollectUpstream(r.Context()))
+			httpx.JSONSorted(w, http.StatusOK, d.Service.CollectUpstream(r.Context()))
 		},
 	}))
 }

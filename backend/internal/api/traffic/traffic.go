@@ -41,7 +41,7 @@ func Register(mux *http.ServeMux, d Deps) {
 		}})
 	}
 	mux.HandleFunc("/api/openbox/traffic/usage", get(func(w http.ResponseWriter, _ *http.Request) {
-		httpx.JSON(w, http.StatusOK, d.Source.Usage())
+		httpx.JSONSorted(w, http.StatusOK, d.Source.Usage())
 	}))
 	mux.HandleFunc("/api/openbox/traffic/month", get(func(w http.ResponseWriter, r *http.Request) {
 		month := r.URL.Query().Get("month")

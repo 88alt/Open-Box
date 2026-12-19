@@ -66,7 +66,7 @@ func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
 			st.Version = &v
 		}
 	}
-	httpx.JSON(w, http.StatusOK, st)
+	httpx.JSONSorted(w, http.StatusOK, st)
 }
 
 func (h *handlers) refresh(w http.ResponseWriter, r *http.Request) {

@@ -30,7 +30,7 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ s *update.Service }
 
 func (h *handlers) status(w http.ResponseWriter, r *http.Request) {
-	httpx.JSON(w, http.StatusOK, h.s.Status(r.Context()))
+	httpx.JSONSorted(w, http.StatusOK, h.s.Status(r.Context()))
 }
 
 // check:联网读发布列表。读不到回 502 和原因(前端 check 失败时把它显示出来)。

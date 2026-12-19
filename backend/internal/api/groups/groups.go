@@ -85,7 +85,7 @@ func (h *handlers) get(w http.ResponseWriter, r *http.Request) {
 	if h.bandwidth != nil {
 		p.Bandwidth = h.bandwidth(r.Context())
 	}
-	httpx.JSON(w, http.StatusOK, p)
+	httpx.JSONSorted(w, http.StatusOK, p)
 }
 
 func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
@@ -119,5 +119,5 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 		out["applied"] = applied{Changed: ar.Changed, OK: ar.OK, Skipped: ar.Skipped, Message: ar.Message,
 			PendingRestart: pendingRestart{Pending: pending, Reasons: reasons}}
 	}
-	httpx.JSON(w, http.StatusOK, out)
+	httpx.JSONSorted(w, http.StatusOK, out)
 }
