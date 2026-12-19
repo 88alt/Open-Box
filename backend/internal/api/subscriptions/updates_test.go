@@ -183,3 +183,15 @@ func TestUpdatesClientGoneReturns(t *testing.T) {
 		t.Errorf("断开后不该再写响应: %q", rec.Body.String())
 	}
 }
+
+func TestUpdatesKeyOrderMatches511(t *testing.T) {
+	e := newEnv(t)
+	rec := httptest.NewRecorder()
+	e.h.ServeHTTP(rec, httptest.NewRequest("GET", "/api/openbox/subscriptions/updates?since=abc", nil))
+	body := rec.Body.String()
+	ri := strings.Index(body, `"revision"`)
+	ni := strings.Index(body, `"nodesRevision"`)
+	if rec.Code != 200 || ri < 0 || ni < 0 || ri > ni {
+		t.Fatalf("updates 键序应为 revision,nodesRevision: %d %s", rec.Code, body)
+	}
+}

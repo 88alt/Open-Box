@@ -18,6 +18,7 @@
 package icons
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
 	"encoding/json"
@@ -480,9 +481,47 @@ type downloadReq struct {
 	Query          string `json:"query"`
 }
 
+// decodeDownloadReq 按 511 口径解析下载请求:空体当零值;JSON 语法错误或顶层不是对象
+// 统一回 {"error":"请求格式无效"};字段不是字符串时按空串处理(随后由 ID 校验报错)。
+func decodeDownloadReq(w http.ResponseWriter, r *http.Request) (downloadReq, bool) {
+	r.Body = http.MaxBytesReader(w, r.Body, 8<<10)
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return downloadReq{}, false
+		}
+		httpx.Error(w, http.StatusBadRequest, err.Error())
+		return downloadReq{}, false
+	}
+	trimmed := bytes.TrimSpace(body)
+	if len(trimmed) == 0 {
+		return downloadReq{}, true
+	}
+	var m map[string]any
+	if err := json.Unmarshal(trimmed, &m); err != nil || m == nil {
+		httpx.Error(w, http.StatusBadRequest, "请求格式无效")
+		return downloadReq{}, false
+	}
+	str := func(k string) string {
+		v, _ := m[k].(string)
+		return v
+	}
+	return downloadReq{
+		ID:             str("id"),
+		Name:           str("name"),
+		CommonName:     str("commonName"),
+		Platform:       str("platform"),
+		CollectionName: str("collectionName"),
+		Category:       str("category"),
+		Query:          str("query"),
+	}, true
+}
+
 func (h *handlers) igoutuDownload(w http.ResponseWriter, r *http.Request) {
-	var req downloadReq
-	if !httpx.DecodeJSON(w, r, &req, 8<<10) {
+	req, ok := decodeDownloadReq(w, r)
+	if !ok {
 		return
 	}
 	id := strings.TrimSpace(req.ID)
@@ -695,14 +734,14 @@ var igoutuIDRe = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 var iconifyNameRe = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`)
 
 func (h *handlers) iconifyDownload(w http.ResponseWriter, r *http.Request) {
-	var req downloadReq
-	if !httpx.DecodeJSON(w, r, &req, 8<<10) {
+	req, ok := decodeDownloadReq(w, r)
+	if !ok {
 		return
 	}
 	full := strings.TrimSpace(req.ID)
 	prefix, name, ok := strings.Cut(full, ":")
 	if !ok || !iconifyNameRe.MatchString(prefix) || !iconifyNameRe.MatchString(name) {
-		httpx.Error(w, http.StatusBadRequest, "无效的 iconify 图标 ID")
+		httpx.Error(w, http.StatusBadRequest, "无效的 Iconify 图标 ID")
 		return
 	}
 	raw, err := h.getBytes(r.Context(), fmt.Sprintf("%s/%s/%s.svg?height=%d", iconifySVGBase, prefix, name, iconifyHeight))

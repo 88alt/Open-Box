@@ -275,3 +275,29 @@ func TestPreviewNotFoundMatches511(t *testing.T) {
 		t.Fatalf("igoutu 多余段应 plain 404: %d %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestDownloadBadJSONAndNonStringIDMatch511(t *testing.T) {
+	mux, stub, _ := newTest(t)
+	cases := []struct {
+		ep, body, want string
+	}{
+		{"/api/openbox/icons/igoutu/download", "{", "请求格式无效"},
+		{"/api/openbox/icons/igoutu/download", "[]", "请求格式无效"},
+		{"/api/openbox/icons/igoutu/download", "null", "请求格式无效"},
+		{"/api/openbox/icons/igoutu/download", `{"id":1}`, "无效的 igoutu 图标 ID"},
+		{"/api/openbox/icons/iconify/download", "{", "请求格式无效"},
+		{"/api/openbox/icons/iconify/download", "[]", "请求格式无效"},
+		{"/api/openbox/icons/iconify/download", "null", "请求格式无效"},
+		{"/api/openbox/icons/iconify/download", `{"id":1}`, "无效的 Iconify 图标 ID"},
+		{"/api/openbox/icons/iconify/download", `{"id":null}`, "无效的 Iconify 图标 ID"},
+	}
+	for _, c := range cases {
+		rec := call(t, mux, http.MethodPost, c.ep, c.body)
+		if rec.Code != 400 || decode(t, rec)["error"] != c.want {
+			t.Fatalf("%s %s: %d %s", c.ep, c.body, rec.Code, rec.Body.String())
+		}
+	}
+	if len(stub.hits) != 0 {
+		t.Fatalf("无效请求不该打上游: %v", stub.hits)
+	}
+}

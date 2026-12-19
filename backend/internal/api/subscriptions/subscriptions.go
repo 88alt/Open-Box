@@ -673,5 +673,5 @@ func (h *handlers) updates(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "读取订阅版本失败: "+err.Error())
 		return
 	}
-	httpx.JSONSorted(w, http.StatusOK, rev)
+	httpx.JSON(w, http.StatusOK, rev)
 }
