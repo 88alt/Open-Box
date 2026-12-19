@@ -49,9 +49,10 @@ const (
 	icons8Size      = 96
 	icons8Language  = "zh"
 
-	iconifySearchURL = "https://api.iconify.design/search"
-	iconifySVGBase   = "https://api.iconify.design"
-	iconifyHeight    = 96
+	iconifySearchURL     = "https://api.iconify.design/search"
+	iconifySVGBase       = "https://api.iconify.design"
+	iconifyHeight        = 96
+	iconifyPreviewHeight = 24
 
 	maxIconBytes = 2 << 20 // 单个图标 2 MiB:icons8 的 96px PNG 一般 2–4 KB
 	maxSearch    = 100
@@ -396,9 +397,9 @@ type igoutuItem struct {
 }
 
 type igoutuSearchResp struct {
+	Items []igoutuItem `json:"items"`
 	Query string       `json:"query"`
 	Total int          `json:"total"`
-	Items []igoutuItem `json:"items"`
 }
 
 func (h *handlers) igoutuSearch(w http.ResponseWriter, r *http.Request) {
@@ -617,9 +618,9 @@ type iconifyItem struct {
 }
 
 type iconifySearchResp struct {
+	Items []iconifyItem `json:"items"`
 	Query string        `json:"query"`
 	Total int           `json:"total"`
-	Items []iconifyItem `json:"items"`
 }
 
 func (h *handlers) iconifySearch(w http.ResponseWriter, r *http.Request) {
@@ -732,13 +733,15 @@ func (h *handlers) iconifyPreview(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	raw, err := h.getBytes(r.Context(), fmt.Sprintf("%s/%s/%s.svg?height=%d", iconifySVGBase, prefix, name, iconifyHeight))
+	raw, err := h.getBytes(r.Context(), fmt.Sprintf("%s/%s/%s.svg?height=%d", iconifySVGBase, prefix, name, iconifyPreviewHeight))
 	if err != nil {
 		var ue *upstreamHTTPError
 		if errors.As(err, &ue) && ue.Status == http.StatusNotFound {
+			httpx.NoStore(w)
 			httpx.Error(w, http.StatusNotFound, "未找到该 Iconify 图标")
 			return
 		}
+		httpx.NoStore(w)
 		httpx.Error(w, http.StatusBadGateway, err.Error())
 		return
 	}

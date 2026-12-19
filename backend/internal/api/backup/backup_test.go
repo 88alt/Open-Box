@@ -74,6 +74,10 @@ type fakeImporter struct {
 }
 
 func (i *fakeImporter) Import(_ context.Context, f *backup.ImportFile, m subs.RestoreMode) (*backup.ImportResult, error) {
+	// 真实 Service.Import 在 checkFile 之后校验 mode;这里模拟同一行为。
+	if m != subs.RestoreReplace && m != subs.RestoreAppend {
+		return nil, &backup.InputError{Msg: "subscriptions 应为 replace / append"}
+	}
 	i.f, i.mode = f, m
 	return i.res, i.err
 }

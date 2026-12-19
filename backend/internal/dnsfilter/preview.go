@@ -2,8 +2,10 @@ package dnsfilter
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -159,6 +161,11 @@ func PreviewFetchURL(ctx context.Context, client *http.Client, rawURL string) ([
 	}
 	res, err := client.Do(req)
 	if err != nil {
+		// 511:域名解析失败固定为 failed to resolve host "<host>": <Go DNS 原文>。
+		var dnsErr *net.DNSError
+		if errors.As(err, &dnsErr) {
+			return nil, fmt.Errorf("failed to resolve host %q: %s", dnsErr.Name, dnsErr.Error())
+		}
 		return nil, err
 	}
 	defer res.Body.Close()

@@ -78,10 +78,6 @@ func (h *handlers) importBackup(w http.ResponseWriter, r *http.Request) {
 	if mode == "" {
 		mode = subs.RestoreReplace
 	}
-	if mode != subs.RestoreReplace && mode != subs.RestoreAppend {
-		httpx.Error(w, http.StatusBadRequest, "subscriptions 应为 replace / append")
-		return
-	}
 	body, err := io.ReadAll(http.MaxBytesReader(w, r.Body, maxImportBody))
 	if err != nil {
 		var tooLarge *http.MaxBytesError
