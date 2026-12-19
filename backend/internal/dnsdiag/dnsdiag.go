@@ -21,6 +21,11 @@ type RouteTestInput struct {
 	SourceIP string `json:"sourceIp"`
 }
 
+// PredictRouteInput 是 POST /api/openbox/penetration 的请求体。
+type PredictRouteInput struct {
+	Target string `json:"target"`
+}
+
 // Input 按 routetest 的端口口径(数字或数字字符串,1–65535 的整数才算)转成内部输入。
 func (t TerminalTestInput) Input() routetest.Input {
 	return routetest.InputFromFields(t.Target, t.Port, t.Method, t.SourceIP)

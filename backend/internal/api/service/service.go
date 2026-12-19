@@ -297,7 +297,8 @@ func (d Deps) action(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		switch {
 		case errors.Is(err, system.ErrBadAction):
-			httpx.Error(w, http.StatusBadRequest, "不支持的操作,可选 start / stop / restart / enable / disable")
+			// 511:非法 action 回 {"message":"Invalid action: <action>"}
+			httpx.Message(w, http.StatusBadRequest, "Invalid action: "+action)
 		case errors.Is(err, system.ErrNoInit):
 			httpx.Error(w, http.StatusServiceUnavailable, err.Error())
 		default:

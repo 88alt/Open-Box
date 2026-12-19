@@ -11,6 +11,7 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/timeflysoon/Open-Box/backend/internal/dnsdiag"
 	"github.com/timeflysoon/Open-Box/backend/internal/httpx"
 	"github.com/timeflysoon/Open-Box/backend/internal/penetration"
 )
@@ -57,9 +58,7 @@ func decodeBody(w http.ResponseWriter, r *http.Request, v any) bool {
 }
 
 func (h *handlers) query(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		Target string `json:"target"`
-	}
+	var in dnsdiag.PredictRouteInput
 	if !decodeBody(w, r, &in) {
 		return
 	}

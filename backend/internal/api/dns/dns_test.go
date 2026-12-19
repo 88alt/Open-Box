@@ -238,3 +238,33 @@ func TestUpstreamTest(t *testing.T) {
 		}
 	}
 }
+
+func TestUpstreamTestLenientMapDecodeMatches511(t *testing.T) {
+	var got dnstest.Request
+	ok := func(_ context.Context, r dnstest.Request) (dnstest.Result, error) {
+		got = r
+		return dnstest.Result{OK: true, Port: 53}, nil
+	}
+	if rec := postTest(Deps{Test: ok}, `[]`); rec.Code != 400 || !strings.Contains(rec.Body.String(), "map[string]interface {}") {
+		t.Fatalf("顶层数组: %d %s", rec.Code, rec.Body.String())
+	}
+	// 字段类型不符按零值处理，交给 Test 报业务校验错误
+	if rec := postTest(Deps{Test: func(context.Context, dnstest.Request) (dnstest.Result, error) {
+		return dnstest.Result{}, &dnstest.InputError{Msg: "side must be direct or proxy"}
+	}}, `{"side":1}`); rec.Code != 400 || !strings.Contains(rec.Body.String(), "side must be direct or proxy") {
+		t.Fatalf("side 非字符串: %d %s", rec.Code, rec.Body.String())
+	}
+	// port 字符串数字可用
+	if rec := postTest(Deps{Test: ok}, `{"side":"direct","server":"1.1.1.1","protocol":"udp","port":"53"}`); rec.Code != 200 || got.Port != 53 {
+		t.Fatalf("port 字符串: %d %+v %s", rec.Code, got, rec.Body.String())
+	}
+	// port 非数字字符串按显式给出但非法
+	if rec := postTest(Deps{Test: func(_ context.Context, r dnstest.Request) (dnstest.Result, error) {
+		if r.Port != 0 {
+			t.Fatalf("port 应为 0: %+v", r)
+		}
+		return dnstest.Result{}, &dnstest.InputError{Msg: "端口填 1~65535"}
+	}}, `{"side":"direct","server":"1.1.1.1","protocol":"udp","port":"abc"}`); rec.Code != 400 || !strings.Contains(rec.Body.String(), "端口填 1~65535") {
+		t.Fatalf("port 非数字: %d %s", rec.Code, rec.Body.String())
+	}
+}

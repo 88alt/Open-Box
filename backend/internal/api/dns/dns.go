@@ -124,9 +124,15 @@ func (d Deps) upstreamTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if strings.TrimSpace(string(raw)) != "" {
-		if err := json.Unmarshal(raw, &req); err != nil {
+		// 511 先解成 map[string]interface{}:顶层数组/标量的类型错误文案与上游一致;
+		// 字段类型不符按零值处理(见 dnstest.RequestFromMap)。
+		var m map[string]any
+		if err := json.Unmarshal(raw, &m); err != nil {
 			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
+		}
+		if m != nil {
+			req = dnstest.RequestFromMap(m)
 		}
 	}
 	res, err := d.Test(r.Context(), req)

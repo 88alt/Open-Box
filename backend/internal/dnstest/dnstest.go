@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/timeflysoon/Open-Box/backend/internal/probe"
@@ -76,6 +77,34 @@ func (r *Request) UnmarshalJSON(data []byte) error {
 		r.Port, r.portSet = n, true
 	}
 	return nil
+}
+
+// RequestFromMap 按 511 的口径从 map[string]interface{} 组装请求:字段类型不符按零值处理
+// (port 非数字字符串按显式给出但非法,交给 Test 报「端口填 1~65535」),而不是让整个请求体解码失败。
+func RequestFromMap(m map[string]any) Request {
+	var r Request
+	r.Side, _ = m["side"].(string)
+	r.Server, _ = m["server"].(string)
+	r.Protocol, _ = m["protocol"].(string)
+	if v, ok := m["port"]; ok && v != nil {
+		r.portSet = true
+		switch x := v.(type) {
+		case float64:
+			if x == float64(int(x)) {
+				r.Port = int(x)
+			}
+		case string:
+			if n, err := strconv.Atoi(strings.TrimSpace(x)); err == nil {
+				r.Port = n
+			}
+		}
+	}
+	if v, ok := m["bootstrap"]; ok && v != nil {
+		if b, err := json.Marshal(v); err == nil {
+			r.Bootstrap = b
+		}
+	}
+	return r
 }
 
 // Result 与前端 OpenboxDnsUpstreamTestResult 一致。
