@@ -86,9 +86,13 @@ func (h *handlers) recheck(w http.ResponseWriter, r *http.Request) {
 	if !httpx.DecodeJSON(w, r, &req, 4<<10) {
 		return
 	}
+	if req.ID == "" {
+		httpx.Error(w, http.StatusBadRequest, "id required")
+		return
+	}
 	if h.d.Manager != nil {
 		if !h.d.Manager.Recheck(req.ID) {
-			httpx.Error(w, http.StatusNotFound, "没有这个故障转移组")
+			httpx.Error(w, http.StatusNotFound, "unknown failover group")
 			return
 		}
 		httpx.JSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -105,5 +109,5 @@ func (h *handlers) recheck(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
-	httpx.Error(w, http.StatusNotFound, "没有这个故障转移组")
+	httpx.Error(w, http.StatusNotFound, "unknown failover group")
 }
