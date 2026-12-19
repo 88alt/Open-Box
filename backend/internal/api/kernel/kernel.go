@@ -44,13 +44,14 @@ func Register(mux *http.ServeMux, d Deps) {
 type handlers struct{ d Deps }
 
 func (h *handlers) preflight(w http.ResponseWriter, r *http.Request) {
-	httpx.NoStore(w)
-	w.Header().Set("Vary", "Accept")
 	kernel := r.URL.Query().Get("kernel")
 	if !system.ValidKernel(kernel) {
+		// 511:非法 kernel 先 return 400,还没设置 no-store / Vary。
 		httpx.Message(w, http.StatusBadRequest, "不支持的路由器内核")
 		return
 	}
+	httpx.NoStore(w)
+	w.Header().Set("Vary", "Accept")
 	if h.d.Engine == nil {
 		httpx.Message(w, http.StatusServiceUnavailable, "内核切换预检不可用")
 		return
@@ -60,11 +61,14 @@ func (h *handlers) preflight(w http.ResponseWriter, r *http.Request) {
 		if checks == nil {
 			checks = []kernelswitch.Check{}
 		}
-		httpx.JSON(w, http.StatusOK, map[string]any{"kernel": kernel, "checks": checks})
+		httpx.JSON(w, http.StatusOK, struct {
+			Kernel string               `json:"kernel"`
+			Checks []kernelswitch.Check `json:"checks"`
+		}{kernel, checks})
 		return
 	}
 	// 流式:每查完一项写一行。请求断开后不再写;引擎本身会因为 ctx 取消提前收工。
-	w.Header().Set("Content-Type", "application/x-ndjson")
+	w.Header().Set("Content-Type", "application/x-ndjson; charset=utf-8")
 	w.Header().Set("X-Accel-Buffering", "no")
 	w.Header().Set("Cache-Control", "no-store, no-transform")
 	flusher, _ := w.(http.Flusher)

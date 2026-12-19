@@ -54,7 +54,11 @@ func Register(mux *http.ServeMux, d Deps) {
 		reply(w, res, err)
 	}))
 	mux.HandleFunc("/api/openbox/traffic/day", get(func(w http.ResponseWriter, r *http.Request) {
-		day, limit, hour, ok := dayParams(w, r)
+		day, limit, ok := dayParams(w, r)
+		if !ok {
+			return
+		}
+		hour, ok := hourParam(w, r)
 		if !ok {
 			return
 		}
@@ -65,7 +69,7 @@ func Register(mux *http.ServeMux, d Deps) {
 		reply(w, res, err)
 	}))
 	mux.HandleFunc("/api/openbox/traffic/drill", get(func(w http.ResponseWriter, r *http.Request) {
-		day, limit, hour, ok := dayParamsMsg(w, r, "invalid day or key")
+		day, limit, ok := dayParamsMsg(w, r, "invalid day or key")
 		if !ok {
 			return
 		}
@@ -74,6 +78,11 @@ func Register(mux *http.ServeMux, d Deps) {
 		// 511:kind/by 不合法或相同 -> invalid kind or by; day/key 不合法 -> invalid day or key。
 		if key == "" {
 			httpx.Message(w, http.StatusBadRequest, "invalid day or key")
+			return
+		}
+		// 511 的校验顺序:day → key → hour → kind/by。
+		hour, ok := hourParam(w, r)
+		if !ok {
 			return
 		}
 		if !validDim(kind) || !validDim(by) || kind == by {
@@ -97,11 +106,11 @@ func countDirect(r *http.Request) bool { return r.URL.Query().Get("direct") != "
 //   - day 格式不对 → 400 {"message":"day must be YYYY-MM-DD"};
 //   - limit 夹在 1..2000、缺省 500,非法值直接当缺省(上游 `Number(x)||500` 的语义,不报错);
 //   - hour 缺省不筛;给了但不是 0..23 → 400 {"message":"hour must be 0..23"}。
-func dayParams(w http.ResponseWriter, r *http.Request) (day string, limit int, hour *int, ok bool) {
+func dayParams(w http.ResponseWriter, r *http.Request) (day string, limit int, ok bool) {
 	return dayParamsMsg(w, r, "day must be YYYY-MM-DD")
 }
 
-func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day string, limit int, hour *int, ok bool) {
+func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day string, limit int, ok bool) {
 	q := r.URL.Query()
 	day = q.Get("day")
 	if day == "" {
@@ -109,7 +118,7 @@ func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day
 	}
 	if !dayRe.MatchString(day) {
 		httpx.Message(w, http.StatusBadRequest, badDayMsg)
-		return
+		return "", 0, false
 	}
 	limit = 500
 	if s := q.Get("limit"); s != "" {
@@ -120,15 +129,21 @@ func dayParamsMsg(w http.ResponseWriter, r *http.Request, badDayMsg string) (day
 	if limit > 2000 {
 		limit = 2000
 	}
-	if s := q.Get("hour"); s != "" {
-		n, err := strconv.Atoi(s)
-		if err != nil || n < 0 || n > 23 {
-			httpx.Message(w, http.StatusBadRequest, "hour must be 0..23")
-			return
-		}
-		hour = &n
+	return day, limit, true
+}
+
+// hourParam 解析可选的 hour(0..23);非法回 400 {"message":"hour must be 0..23"}。
+func hourParam(w http.ResponseWriter, r *http.Request) (*int, bool) {
+	s := r.URL.Query().Get("hour")
+	if s == "" {
+		return nil, true
 	}
-	return day, limit, hour, true
+	n, err := strconv.Atoi(s)
+	if err != nil || n < 0 || n > 23 {
+		httpx.Message(w, http.StatusBadRequest, "hour must be 0..23")
+		return nil, false
+	}
+	return &n, true
 }
 
 // validDim 判断 drill 的维度名是否合法(上游只认这三个)。

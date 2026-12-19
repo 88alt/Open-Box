@@ -235,10 +235,10 @@ type Query struct {
 
 // Page 是一页记录。
 type Page struct {
-	Rows     []Record `json:"rows"`
-	Total    int      `json:"total"`
 	Page     int      `json:"page"`
 	PageSize int      `json:"pageSize"`
+	Rows     []Record `json:"rows"`
+	Total    int      `json:"total"`
 }
 
 // Records 返回一页记录,新的在前。页码和每页条数收回到合理范围(每页最多 1000,默认 20,对齐 511)。

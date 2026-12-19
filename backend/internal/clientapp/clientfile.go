@@ -50,11 +50,11 @@ type BundleRouter struct {
 // Bundle 是导出文件的外壳,对齐上游 v0.1.462:format / version / router{id,name} / kdf / data;
 // data = base64url(iv||ct||tag)。前端当 Record<string, unknown> 原样存成 JSON。
 type Bundle struct {
-	Format  string       `json:"format"`
-	Version int          `json:"version"`
-	Router  BundleRouter `json:"router"`
-	KDF     KDFParams    `json:"kdf"`
 	Data    string       `json:"data"`
+	Format  string       `json:"format"`
+	KDF     KDFParams    `json:"kdf"`
+	Router  BundleRouter `json:"router"`
+	Version int          `json:"version"`
 }
 
 // Seal 方便测试与 App 取配置共用同一份密文。
