@@ -9,8 +9,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"net/url"
 	"strings"
+	"unicode"
 )
 
 // 上限:设置存在档案里,整份档案的请求体上限是 1 MiB,这里把各项压在远低于它的范围内。
@@ -59,83 +61,144 @@ func Default() Settings {
 	}
 }
 
-// ParseSettings 解析并校验客户端发来的设置,返回规整后的副本:
-// 名称和链接去首尾空白,白名单域名小写、去末尾的点并去重(保序)。
-// 缺失的 autoUpdate 取默认值;其余字段缺失按零值处理(enabled 为假、列表为空)。
+// ParseSettings 按 511 实测的 PUT /dns-filter 口径校验并规整设置。
+// 提示语与 JSON 解析错误都对齐 511;allowDomains 保持原样(511 不转小写、允许 IP 和通配符)。
 func ParseSettings(raw []byte) (Settings, error) {
-	var in struct {
-		Enabled      bool        `json:"enabled"`
-		Lists        []List      `json:"lists"`
-		AllowDomains []string    `json:"allowDomains"`
-		AutoUpdate   *AutoUpdate `json:"autoUpdate"`
+	var v any
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return Settings{}, err
 	}
-	if err := json.Unmarshal(raw, &in); err != nil {
-		return Settings{}, errors.New("设置格式不对:" + shortJSONError(err))
+	m, ok := v.(map[string]any)
+	if !ok {
+		return Settings{}, errors.New("dns.filter must be an object")
+	}
+	enabled, ok := m["enabled"].(bool)
+	if !ok {
+		return Settings{}, errors.New("dns.filter.enabled must be a boolean")
 	}
 	out := Default()
-	// 保存的是显式设置:空列表就是用户清空了,不能再把默认的 anti-AD 塞回去。
+	out.Enabled = enabled
 	out.Lists = []List{}
-	out.Enabled = in.Enabled
+	out.AllowDomains = []string{}
 
-	if len(in.Lists) > MaxLists {
-		return Settings{}, fmt.Errorf("名单最多 %d 条", MaxLists)
+	if auRaw, exists := m["autoUpdate"]; exists {
+		au, ok := auRaw.(map[string]any)
+		if !ok {
+			return Settings{}, errors.New("dns.filter.autoUpdate must be an object")
+		}
+		if vv, has := au["enabled"]; has {
+			b, ok := vv.(bool)
+			if !ok {
+				return Settings{}, errors.New("dns.filter.autoUpdate.enabled must be a boolean")
+			}
+			out.AutoUpdate.Enabled = b
+		}
+		if vv, has := au["days"]; has {
+			f, ok := vv.(float64)
+			if !ok || f != math.Trunc(f) || f < 1 || f > 30 {
+				return Settings{}, errors.New("dns.filter.autoUpdate.days must be an integer 1-30")
+			}
+			out.AutoUpdate.Days = int(f)
+		}
+		if vv, has := au["hour"]; has {
+			f, ok := vv.(float64)
+			if !ok || f != math.Trunc(f) || f < 0 || f > 23 {
+				return Settings{}, errors.New("dns.filter.autoUpdate.hour must be an integer 0-23")
+			}
+			out.AutoUpdate.Hour = int(f)
+		}
+	}
+
+	lv, exists := m["lists"]
+	if !exists {
+		return Settings{}, errors.New("过滤名单格式无效")
+	}
+	arr, ok := lv.([]any)
+	if !ok {
+		return Settings{}, errors.New("过滤名单格式无效")
 	}
 	seenID := map[string]bool{}
-	seenURL := map[string]bool{}
-	for i, l := range in.Lists {
-		n := i + 1
-		l.ID = strings.TrimSpace(l.ID)
-		l.Name = strings.TrimSpace(l.Name)
-		l.URL = strings.TrimSpace(l.URL)
-		if l.ID == "" || len(l.ID) > maxIDLen || !validID(l.ID) {
-			return Settings{}, fmt.Errorf("第 %d 条名单的 id 不合法(只能是字母、数字、_ . -,最长 %d 个字符)", n, maxIDLen)
+	for _, item := range arr {
+		lm, ok := item.(map[string]any)
+		if !ok {
+			return Settings{}, errors.New("过滤名单格式无效")
 		}
-		if seenID[l.ID] {
-			return Settings{}, fmt.Errorf("名单 id 重复:%s", l.ID)
+		id, _ := lm["id"].(string)
+		if !validListID(id) || seenID[id] {
+			return Settings{}, errors.New("过滤名单 id 无效或重复")
 		}
-		seenID[l.ID] = true
-		if l.Name == "" {
-			return Settings{}, fmt.Errorf("第 %d 条名单没有名称", n)
+		seenID[id] = true
+		name, _ := lm["name"].(string)
+		if strings.TrimSpace(name) == "" || len([]rune(name)) > maxNameLen {
+			return Settings{}, errors.New("请填写名单名称（最多 80 字）")
 		}
-		if len([]rune(l.Name)) > maxNameLen {
-			return Settings{}, fmt.Errorf("第 %d 条名单的名称太长(最多 %d 个字符)", n, maxNameLen)
+		en, ok := lm["enabled"].(bool)
+		if !ok {
+			return Settings{}, errors.New("名单 enabled 必须是布尔值")
 		}
-		if err := checkListURL(l.URL); err != nil {
-			return Settings{}, fmt.Errorf("第 %d 条名单的链接不合法:%w", n, err)
+		us, _ := lm["url"].(string)
+		pu, perr := url.Parse(strings.TrimSpace(us))
+		if perr != nil || (pu.Scheme != "http" && pu.Scheme != "https") || pu.Host == "" || pu.Hostname() == "" || pu.User != nil || len(us) > maxURLLen {
+			return Settings{}, errors.New("名单地址必须是 HTTP / HTTPS 网址,且不能包含用户名或密码")
 		}
-		if seenURL[l.URL] {
-			return Settings{}, fmt.Errorf("名单链接重复:%s", l.URL)
-		}
-		seenURL[l.URL] = true
-		out.Lists = append(out.Lists, l)
+		out.Lists = append(out.Lists, List{ID: id, Name: strings.TrimSpace(name), URL: strings.TrimSpace(us), Enabled: en})
 	}
 
-	if len(in.AllowDomains) > MaxAllowDomains {
-		return Settings{}, fmt.Errorf("白名单域名最多 %d 条", MaxAllowDomains)
+	av, exists := m["allowDomains"]
+	if !exists {
+		return Settings{}, errors.New("放行域名格式无效")
 	}
-	seenDom := map[string]bool{}
-	for _, d := range in.AllowDomains {
-		dom, err := NormalizeDomain(d)
-		if err != nil {
-			return Settings{}, fmt.Errorf("白名单里的 %q 不合法:%w", clip(d, 60), err)
+	allow, ok := av.([]any)
+	if !ok {
+		return Settings{}, errors.New("放行域名格式无效")
+	}
+	for _, item := range allow {
+		dom, ok := item.(string)
+		if !ok || !validAllowDomain511(dom) {
+			return Settings{}, errors.New("放行域名应为 example.com 或 *.example.com")
 		}
-		if seenDom[dom] {
-			continue
-		}
-		seenDom[dom] = true
 		out.AllowDomains = append(out.AllowDomains, dom)
 	}
-
-	if a := in.AutoUpdate; a != nil {
-		if a.Days < 1 || a.Days > MaxAutoDays {
-			return Settings{}, fmt.Errorf("自动更新的间隔要在 1 到 %d 天之间", MaxAutoDays)
-		}
-		if a.Hour < 0 || a.Hour > 23 {
-			return Settings{}, errors.New("自动更新的时间要在 0 到 23 点之间")
-		}
-		out.AutoUpdate = *a
-	}
 	return out, nil
+}
+
+func validListID(s string) bool {
+	if len(s) < 1 || len(s) > 40 {
+		return false
+	}
+	for _, c := range s {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9', c == '_', c == '-':
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// validAllowDomain511 对齐 511 实测:允许 *. 前缀、IP、下划线、Unicode 大小写字母;不接受空标签、
+// 连字符开头/结尾、空格、端口、路径、不含点的裸词。
+func validAllowDomain511(s string) bool {
+	if s == "" || len(s) > 253 {
+		return false
+	}
+	host := strings.TrimPrefix(s, "*.")
+	if host == "" || !strings.Contains(host, ".") {
+		return false
+	}
+	for _, label := range strings.Split(host, ".") {
+		r := []rune(label)
+		if len(r) == 0 || r[0] == '-' || r[len(r)-1] == '-' {
+			return false
+		}
+		for _, c := range r {
+			if unicode.IsLetter(c) || unicode.IsDigit(c) || c == '_' || c == '-' {
+				continue
+			}
+			return false
+		}
+	}
+	return true
 }
 
 // FromProfile 从档案的 dns.filter 取出设置。读不出来(缺失、类型不对)的部分取默认值,

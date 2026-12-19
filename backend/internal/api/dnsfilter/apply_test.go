@@ -30,7 +30,12 @@ func (f *fakeApplier) Apply(_ context.Context, update bool, id string) (dnsfilte
 func post(t *testing.T, a Applier, body string) *httptest.ResponseRecorder {
 	t.Helper()
 	mux := http.NewServeMux()
-	Register(mux, Deps{Profiles: &fakeProfiles{p: map[string]any{}}, Filter: a})
+	profileWithListA := map[string]any{"dns": map[string]any{"filter": map[string]any{
+		"enabled":      true,
+		"lists":        []any{map[string]any{"id": "a", "name": "A", "url": "https://a.com/x", "enabled": true}},
+		"allowDomains": []any{},
+	}}}
+	Register(mux, Deps{Profiles: &fakeProfiles{p: profileWithListA}, Filter: a})
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/openbox/dns-filter/apply", strings.NewReader(body)))
 	return rec

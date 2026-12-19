@@ -145,7 +145,12 @@ func TestFullFlow(t *testing.T) {
 	e.do(other, "GET", "/api/private", "").want(t, 200, "", "")
 
 	// 修改密码:必须先登录,必须给对当前密码
-	e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"secret-1","newPassword":"newpass1"}`).want(t, 401, "code", "ACCESS_PASSWORD_REQUIRED")
+	// 511:change-password 不要求会话,但原密码必须是当前密码
+	r = e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"bad","newPassword":"newpass1"}`)
+	r.want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	if r.body["message"] != "Current password is incorrect" {
+		t.Fatalf("错误原密码文案不对: %v", r.body)
+	}
 	e.do(c, "POST", "/api/auth/change-password", `{"currentPassword":"bad","newPassword":"newpass1"}`).want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
 	e.do(c, "POST", "/api/auth/change-password", `{"currentPassword":"secret-1","newPassword":"abc"}`).want(t, 400, "error", "PASSWORD_TOO_SHORT")
 	e.do(c, "POST", "/api/auth/change-password", `{"currentPassword":"secret-1","newPassword":"newpass1"}`).wantAuth(t, true, true)
@@ -234,9 +239,12 @@ func TestChangePasswordNonPostIs404(t *testing.T) {
 			t.Fatalf("%s 应是 404 纯文本: %d %v", m, r.status, r.body)
 		}
 	}
-	// POST 仍然要求会话(没有会话时处理函数自己回 401)
-	e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"x","newPassword":"yyyy"}`).
-		want(t, 401, "code", "ACCESS_PASSWORD_REQUIRED")
+	// 511:POST 不要求会话,错误原密码回 ACCESS_PASSWORD_INVALID
+	r := e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"x","newPassword":"yyyy"}`)
+	r.want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	if r.body["message"] != "Current password is incorrect" {
+		t.Fatalf("文案不对: %v", r.body)
+	}
 }
 
 // TestLoginTolerantBody 覆盖「空体 / 坏 JSON 当空密码试一次」:
@@ -263,4 +271,22 @@ func TestOversizedBodyRejected(t *testing.T) {
 	e := newEnv(t)
 	big := `{"password":"` + strings.Repeat("x", 10_000) + `"}`
 	e.do(e.client(), "POST", "/api/auth/setup", big).want(t, 413, "", "")
+}
+
+func TestChangePassword511NoSessionAndBadJSON(t *testing.T) {
+	e := newEnv(t)
+	e.do(e.client(), "POST", "/api/auth/setup", `{"password":"1111"}`).want(t, 200, "", "")
+	// 坏 JSON:400 INVALID_JSON,不要求会话
+	r := e.do(e.client(), "POST", "/api/auth/change-password", `{`)
+	r.want(t, 400, "error", "INVALID_JSON")
+	if r.body["message"] != "unexpected end of JSON input" {
+		t.Fatalf("message = %v", r.body["message"])
+	}
+	// 空体/数组口径与 login 相同
+	e.do(e.client(), "POST", "/api/auth/change-password", "").want(t, 401, "code", "ACCESS_PASSWORD_INVALID")
+	r = e.do(e.client(), "POST", "/api/auth/change-password", `[]`)
+	r.want(t, 400, "error", "INVALID_JSON")
+	// 没有会话+原密码正确也能改(511 实测)
+	e.do(e.client(), "POST", "/api/auth/change-password", `{"currentPassword":"1111","newPassword":"2222"}`).wantAuth(t, true, true)
+	e.do(e.client(), "POST", "/api/auth/login", `{"password":"2222"}`).wantAuth(t, true, true)
 }

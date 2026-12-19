@@ -164,27 +164,35 @@ func (h *handlers) logout(w http.ResponseWriter, r *http.Request) {
 
 func (h *handlers) changePassword(w http.ResponseWriter, r *http.Request) {
 	httpx.NoStore(w)
-	var body struct {
-		CurrentPassword string `json:"currentPassword"`
-		NewPassword     string `json:"newPassword"`
-	}
-	if !httpx.DecodeJSON(w, r, &body, maxBody) {
+	// 511 实测:不要求会话,只校验 currentPassword;JSON 解析口径与登录一致
+	// (空体当空对象;语法/类型错误 400 {"error":"INVALID_JSON","message":...})。
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	body, err := io.ReadAll(r.Body)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "INVALID_JSON")
 		return
 	}
-	// 修改密码要求先登录:没设密码 → 403;没会话 → 401
+	raw := map[string]any{}
+	if len(bytes.TrimSpace(body)) > 0 {
+		if err := json.Unmarshal(body, &raw); err != nil {
+			httpx.JSON(w, http.StatusBadRequest, map[string]any{"error": "INVALID_JSON", "message": err.Error()})
+			return
+		}
+	}
+	current, _ := raw["currentPassword"].(string)
+	newPassword, _ := raw["newPassword"].(string)
 	if !h.auth.PasswordSet() {
 		h.writeError(w, auth.ErrNotSetup)
 		return
 	}
-	if !h.authenticated(r) {
-		httpx.JSON(w, http.StatusUnauthorized, map[string]any{
-			"code": CodeAccessRequired, "message": "Access password authentication required",
-			"enabled": true, "authenticated": false,
-		})
-		return
-	}
-	token, err := h.auth.ChangePassword(body.CurrentPassword, body.NewPassword, clientKey(r))
+	token, err := h.auth.ChangePassword(current, newPassword, clientKey(r))
 	if err != nil {
+		if errors.Is(err, auth.ErrInvalidPassword) {
+			httpx.JSON(w, http.StatusUnauthorized, map[string]any{
+				"code": CodeAccessInvalid, "message": "Current password is incorrect",
+			})
+			return
+		}
 		h.writeErrorPrefix(w, err, "New ")
 		return
 	}
@@ -215,9 +223,17 @@ func (h *handlers) writeErrorPrefix(w http.ResponseWriter, err error, prefix str
 	case errors.Is(err, auth.ErrAlreadySet):
 		httpx.ErrorCode(w, http.StatusConflict, CodeAlreadySet, "Access password is already configured")
 	case errors.Is(err, auth.ErrTooShort):
-		httpx.ErrorCode(w, http.StatusBadRequest, CodeTooShort, prefix+"Password must be at least 4 characters")
+		msg := prefix + "Password must be at least 4 characters"
+		if prefix != "" {
+			msg = prefix + "password must be at least 4 characters"
+		}
+		httpx.ErrorCode(w, http.StatusBadRequest, CodeTooShort, msg)
 	case errors.Is(err, auth.ErrTooLong):
-		httpx.ErrorCode(w, http.StatusBadRequest, CodeTooLong, prefix+"Password is too long")
+		msg := prefix + "Password is too long"
+		if prefix != "" {
+			msg = prefix + "password is too long"
+		}
+		httpx.ErrorCode(w, http.StatusBadRequest, CodeTooLong, msg)
 	case errors.Is(err, auth.ErrInvalidPassword):
 		httpx.JSON(w, http.StatusUnauthorized, map[string]any{
 			"code": CodeAccessInvalid, "message": "Invalid access password",
@@ -258,14 +274,8 @@ func Require(m *auth.Manager) func(http.Handler) http.Handler {
 				return
 			}
 			switch p {
-			case "/api/health", "/api/auth/status", "/api/auth/setup":
-				next.ServeHTTP(w, r)
-				return
-			}
-			// change-password 只有 POST。上游 v0.1.509 把 /api/auth/* 这一组挂在会话中间件之外,
-			// 改密由处理函数自己查会话,所以非 POST 走到路由层就是 404 纯文本;v0.1.462 是全局守卫
-			// 先回 401。两版不一致,按口径对齐 509:非 POST 放行给路由器,POST 仍走下面的守卫。
-			if p == "/api/auth/change-password" && r.Method != http.MethodPost {
+			case "/api/health", "/api/auth/status", "/api/auth/setup", "/api/auth/change-password":
+				// 511:change-password 与 setup 一样不受会话守卫约束,自己校验原密码。
 				next.ServeHTTP(w, r)
 				return
 			}

@@ -91,8 +91,8 @@ func TestPutSavesOnlyDnsFilter(t *testing.T) {
 	if filter["enabled"] != true {
 		t.Fatalf("%v", filter)
 	}
-	if allow := filter["allowDomains"].([]any); len(allow) != 1 || allow[0] != "b.com" {
-		t.Fatalf("白名单没规整去重:%v", allow)
+	if allow := filter["allowDomains"].([]any); len(allow) != 2 || allow[0] != "B.com" || allow[1] != "b.com" {
+		t.Fatalf("511 白名单应原样保留:%v", allow)
 	}
 	if name := filter["lists"].([]any)[0].(map[string]any)["name"]; name != "N" {
 		t.Fatalf("名称没去空白:%v", name)
@@ -137,7 +137,7 @@ func TestPutTooLarge(t *testing.T) {
 }
 
 func TestPutProfileErrors(t *testing.T) {
-	ok := `{"enabled":false}`
+	ok := `{"enabled":false,"lists":[],"allowDomains":[]}`
 	rec := serve(t, &fakeProfiles{p: map[string]any{}, patchErr: &profile.ValidationError{Msg: "档案不合法"}}, http.MethodPut, ok)
 	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "档案不合法") {
 		t.Fatal(rec.Code, rec.Body)

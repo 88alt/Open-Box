@@ -244,41 +244,16 @@ func TestImportCodeMatchesFrontendFormat(t *testing.T) {
 	}
 }
 
-func TestExportFileValidatesInput(t *testing.T) {
+func TestExportFileAcceptsRawInput511(t *testing.T) {
 	s := fileSvc(t)
-	for name, c := range map[string][2]string{
-		"lan 带空格":     {"a b", ""},
-		"lan 带 &":     {"1.2.3.4&x=1", ""},
-		"lan 太长":      {strings.Repeat("a", 254), ""},
-		"pub 不是 http": {"", "ftp://h/"},
-		"pub 无主机":     {"", "https:///x"},
-		"pub 带账号":     {"", "https://u:p@h/"},
-		"pub 太长":      {"", "https://h/" + strings.Repeat("a", 2048)},
-		"pub 不是网址":    {"", "::::"},
+	// 511 实测:lan / publicBase 不校验、不 trim,原样进导入码。
+	for _, c := range [][2]string{
+		{"a b", ""}, {"1.2.3.4&x=1", ""}, {strings.Repeat("a", 254), ""},
+		{"", "ftp://h/"}, {"", "::::"}, {"fe80::1", "http://1.2.3.4:3036/"},
 	} {
-		_, err := s.ExportFile(context.Background(), c[0], c[1])
-		var ie *InputError
-		if !errors.As(err, &ie) {
-			t.Errorf("%s: 应是 InputError,得到 %v", name, err)
-		}
-	}
-	// 合法的:IPv6、主机名、带路径的 https
-	for _, c := range [][2]string{{"fe80::1", ""}, {"router.lan", "http://1.2.3.4:3036/"}, {" 10.0.0.1 ", " https://h.example/a/ "}} {
 		if _, err := s.ExportFile(context.Background(), c[0], c[1]); err != nil {
-			t.Errorf("%v 应合法: %v", c, err)
+			t.Errorf("%v 应被接受: %v", c, err)
 		}
-	}
-}
-
-func TestExportFileInputErrorWritesNothing(t *testing.T) {
-	s := fileSvc(t)
-	if _, err := s.ExportFile(context.Background(), "a b", ""); err == nil {
-		t.Fatal("应报错")
-	}
-	// 参数不合格时连配对码都没生成(先校验再碰存储)
-	var st state
-	if ok, err := s.Store.Load(stateFile, &st); err != nil || (ok && st.Config != nil) {
-		t.Fatalf("参数不合格不该写存储: %v %+v", err, st.Config)
 	}
 }
 

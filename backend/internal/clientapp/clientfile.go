@@ -145,13 +145,7 @@ func (s *Service) kdfIter() int {
 // ExportFile 生成导出文件。lan / publicBase 是导入码里的 lan 和 pub 两项,为空就不带(lan 空时码里仍带 lan=,
 // 与前端 buildClientImportCode 一致)。参数不合格返回 *InputError,什么都不写。
 func (s *Service) ExportFile(ctx context.Context, lan, publicBase string) (Bundle, error) {
-	lan, publicBase = strings.TrimSpace(lan), strings.TrimSpace(publicBase)
-	if err := checkLan(lan); err != nil {
-		return Bundle{}, err
-	}
-	if err := checkPublicBase(publicBase); err != nil {
-		return Bundle{}, err
-	}
+	// 511 实测:lan / publicBase 原样收下(不 trim、不校验),由调用方拼进导入码。
 	is, err := s.Issued(ctx) // 第一次会补齐并保存配对码和 nonce
 	if err != nil {
 		return Bundle{}, err

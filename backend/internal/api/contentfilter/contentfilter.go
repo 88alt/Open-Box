@@ -98,7 +98,19 @@ type saveBody struct {
 
 func (h *handlers) save(w http.ResponseWriter, r *http.Request) {
 	var b saveBody
-	if !httpx.DecodeJSON(w, r, &b, maxBody) {
+	// 511:保存接口的坏 JSON / 空体统一回 invalid content filter payload(与 preview 一致)。
+	raw, rerr := io.ReadAll(http.MaxBytesReader(w, r.Body, maxBody))
+	if rerr != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(rerr, &tooLarge) {
+			httpx.Error(w, http.StatusRequestEntityTooLarge, "请求体过大")
+			return
+		}
+		httpx.Error(w, http.StatusBadRequest, "invalid content filter payload")
+		return
+	}
+	if strings.TrimSpace(string(raw)) == "" || json.Unmarshal(raw, &b) != nil {
+		httpx.Error(w, http.StatusBadRequest, "invalid content filter payload")
 		return
 	}
 	l, err := h.s.Save(r.Context(), cf.SaveInput{

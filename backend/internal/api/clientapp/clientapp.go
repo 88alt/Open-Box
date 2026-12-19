@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"os"
@@ -225,14 +226,14 @@ func (d Deps) configFile(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusServiceUnavailable, "客户端配置服务不可用")
 		return
 	}
-	var body struct {
-		Lan        string `json:"lan"`
-		PublicBase string `json:"publicBase"`
-	}
-	if !httpx.DecodeJSON(w, r, &body, maxFileBody) {
-		return
-	}
-	b, err := d.File.ExportFile(r.Context(), body.Lan, body.PublicBase)
+	// 511 实测:请求体解析失败 / 超长 / 字段类型不对都不报错,按缺省空串继续生成;
+	// lan / publicBase 只取字符串值,不做格式校验(与 462 的 typeof 判断同口径)。
+	raw, _ := io.ReadAll(r.Body)
+	var body map[string]any
+	_ = json.Unmarshal(raw, &body)
+	lan, _ := body["lan"].(string)
+	publicBase, _ := body["publicBase"].(string)
+	b, err := d.File.ExportFile(r.Context(), lan, publicBase)
 	if err != nil {
 		var ie *clientapp.InputError
 		var tl *clientapp.ContentFilterTooLargeError

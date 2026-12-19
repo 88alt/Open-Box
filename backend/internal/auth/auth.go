@@ -163,10 +163,11 @@ func (m *Manager) ChangePassword(current, next, clientKey string) (string, error
 	if st == nil {
 		return "", ErrNotSetup
 	}
-	if err := validatePassword(next); err != nil {
+	// 511:先校验当前密码,再校验新密码长度(空体/错原密码优先回 ACCESS_PASSWORD_INVALID)。
+	if err := m.checkPassword(st, current, clientKey); err != nil {
 		return "", err
 	}
-	if err := m.checkPassword(st, current, clientKey); err != nil {
+	if err := validatePassword(next); err != nil {
 		return "", err
 	}
 	nst, err := m.persist(next)

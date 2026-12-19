@@ -280,19 +280,24 @@ func TestClientConfigFileErrors(t *testing.T) {
 	if rec := callPath(t, Deps{File: &fakeFile{}}, http.MethodGet, "/api/openbox/client-config/file", ""); rec.Code != 404 {
 		t.Errorf("GET: %d", rec.Code)
 	}
-	// 请求体不是 JSON / 后面还跟东西 / 太大:400 或 413,且没调用服务
-	f := &fakeFile{}
-	for _, body := range []string{`nope`, `{} {}`, `{"lan":"` + strings.Repeat("a", 9000) + `"}`} {
+	// 511 实测:坏 JSON / 超长 body 不报错,按空参数继续调用服务
+	f := &fakeFile{b: clientapp.Bundle{Format: clientapp.BundleFormat, Version: 1}}
+	for _, body := range []string{`nope`, `{} {}`, `[]`} {
+		f.calls, f.gotLan, f.gotPub = 0, "x", "x"
 		rec := callPath(t, Deps{File: f}, http.MethodPost, "/api/openbox/client-config/file", body)
-		if rec.Code != 400 && rec.Code != 413 {
-			t.Errorf("坏请求体 %.20q: %d", body, rec.Code)
+		if rec.Code != 200 || f.calls != 1 || f.gotLan != "" || f.gotPub != "" {
+			t.Errorf("坏请求体 %.20q: %d calls=%d lan=%q pub=%q", body, rec.Code, f.calls, f.gotLan, f.gotPub)
 		}
 	}
-	if f.calls != 0 {
-		t.Errorf("坏请求体不该调用服务: %d", f.calls)
+	// 超长合法 JSON:511 原样收下 lan(不做校验/不截断)
+	longLan := strings.Repeat("a", 9000)
+	f.calls, f.gotLan, f.gotPub = 0, "", ""
+	rec := callPath(t, Deps{File: f}, http.MethodPost, "/api/openbox/client-config/file", `{"lan":"`+longLan+`"}`)
+	if rec.Code != 200 || f.calls != 1 || f.gotLan != longLan || f.gotPub != "" {
+		t.Errorf("长 lan: %d calls=%d len=%d", rec.Code, f.calls, len(f.gotLan))
 	}
 	// 参数不合格 400,带中文原因;别的错误 500 且不回显内部细节以外的东西
-	rec := callPath(t, Deps{File: &fakeFile{err: &clientapp.InputError{Msg: "lan 必须是 IP 地址或主机名"}}}, http.MethodPost, "/api/openbox/client-config/file", `{"lan":"a b"}`)
+	rec = callPath(t, Deps{File: &fakeFile{err: &clientapp.InputError{Msg: "lan 必须是 IP 地址或主机名"}}}, http.MethodPost, "/api/openbox/client-config/file", `{"lan":"a b"}`)
 	if rec.Code != 400 || !strings.Contains(rec.Body.String(), "lan 必须是") {
 		t.Errorf("InputError: %d %s", rec.Code, rec.Body)
 	}

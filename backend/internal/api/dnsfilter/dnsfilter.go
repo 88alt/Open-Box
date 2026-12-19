@@ -101,11 +101,29 @@ func (h *handlers) apply(w http.ResponseWriter, r *http.Request) {
 		return
 	} else if len(strings.TrimSpace(string(raw))) > 0 {
 		if err := json.Unmarshal(raw, &req); err != nil {
-			httpx.Error(w, http.StatusBadRequest, "请求内容不是有效的 JSON")
+			// 511:语法/类型错误直接回 Go json.Unmarshal 原文。
+			httpx.Error(w, http.StatusBadRequest, err.Error())
 			return
 		}
 	}
-	st, err := h.filter.Apply(r.Context(), req.Update, strings.TrimSpace(req.ListID))
+	req.ListID = strings.TrimSpace(req.ListID)
+	if req.ListID != "" {
+		// 511:只能更新已启用的过滤名单(与 462 api/dns-filter.mjs 同口径)。
+		if p, err := h.p.Get(r.Context()); err == nil {
+			ok := false
+			for _, l := range dnsfilter.FromProfile(p).Lists {
+				if l.ID == req.ListID && l.Enabled {
+					ok = true
+					break
+				}
+			}
+			if !ok {
+				httpx.Error(w, http.StatusBadRequest, "只能更新已启用的过滤名单")
+				return
+			}
+		}
+	}
+	st, err := h.filter.Apply(r.Context(), req.Update, req.ListID)
 	if err != nil {
 		var in *dnsfilter.InputError
 		var ae *dnsfilter.ApplyError
@@ -218,7 +236,8 @@ func (h *handlers) put(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "保存设置失败: "+err.Error())
 		return
 	}
-	httpx.JSON(w, http.StatusOK, dnsfilter.BuildStatus(dnsfilter.FromProfile(p)))
+	// 511 实测:PUT 成功只回 {"settings": ...}(不是完整 status)。
+	httpx.JSON(w, http.StatusOK, map[string]any{"settings": dnsfilter.FromProfile(p)})
 }
 
 // enabled 读「过滤是否启用」:有 Filter 时取它的状态,否则读档案。

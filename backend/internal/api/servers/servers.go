@@ -4,6 +4,8 @@ package servers
 
 import (
 	"context"
+	"encoding/json"
+	"io"
 	"net/http"
 	"strconv"
 	"strings"
@@ -39,11 +41,33 @@ func (d Deps) portCheck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	q := r.URL.Query()
-	port, err := strconv.Atoi(strings.TrimSpace(q.Get("port")))
+	portRaw := strings.TrimSpace(q.Get("port"))
+	id := q.Get("id")
+	// 511:POST 支持 JSON 请求体里的 port(数字或数字字符串)/id,且 body 优先于 query。
+	if r.Method == http.MethodPost {
+		raw, _ := io.ReadAll(r.Body)
+		var m map[string]any
+		if len(raw) > 0 && json.Unmarshal(raw, &m) == nil && m != nil {
+			if v, has := m["port"]; has {
+				switch x := v.(type) {
+				case float64:
+					portRaw = strconv.FormatFloat(x, 'f', -1, 64)
+				case string:
+					portRaw = strings.TrimSpace(x)
+				default:
+					portRaw = ""
+				}
+			}
+			if v, ok := m["id"].(string); ok {
+				id = v
+			}
+		}
+	}
+	port, err := strconv.Atoi(portRaw)
 	if err != nil {
 		port = 0
 	}
-	res, err := d.Ports.Check(r.Context(), port, q.Get("id"))
+	res, err := d.Ports.Check(r.Context(), port, id)
 	if err != nil {
 		httpx.Error(w, http.StatusInternalServerError, "读取端口占用情况失败: "+err.Error())
 		return
