@@ -97,6 +97,20 @@ type Backup struct {
 	BackgroundImg  string            `json:"backgroundImage"`
 }
 
+// MarshalJSON 让备份顶层按 511 的口径按键名字典序输出。
+func (b Backup) MarshalJSON() ([]byte, error) {
+	type plain Backup
+	raw, err := json.Marshal(plain(b))
+	if err != nil {
+		return nil, err
+	}
+	var v any
+	if err := json.Unmarshal(raw, &v); err != nil {
+		return nil, err
+	}
+	return json.Marshal(v)
+}
+
 // 依赖(测试里换假的)。
 type (
 	// Profiles 读写档案(导出读,导入整体替换)。

@@ -67,18 +67,19 @@ type DNSResult struct {
 
 // Result 是子命令的输出。DNS 为空表示目标是 IP,没有解析这一步。
 type Result struct {
-	URL       string     `json:"url"`
-	Port      int        `json:"port"`
-	Method    string     `json:"method"`
-	DNS       *DNSResult `json:"dns,omitempty"`
-	ConnectTo string     `json:"connectTo,omitempty"`
-	LocalPort int        `json:"localPort,omitempty"`
-	ConnectMs *int       `json:"connectMs,omitempty"` // 只算 TCP 连上用了多久
-	OK        bool       `json:"ok"`
-	Status    *int       `json:"status,omitempty"`
-	MS        *int       `json:"ms,omitempty"`
-	Challenge string     `json:"challenge,omitempty"`
-	Error     string     `json:"error,omitempty"`
+	URL       string            `json:"url"`
+	Port      int               `json:"port"`
+	Method    string            `json:"method"`
+	DNS       *DNSResult        `json:"dns,omitempty"`
+	ConnectTo string            `json:"connectTo,omitempty"`
+	LocalPort int               `json:"localPort,omitempty"`
+	ConnectMs *int              `json:"connectMs,omitempty"` // 只算 TCP 连上用了多久
+	OK        bool              `json:"ok"`
+	Status    *int              `json:"status,omitempty"`
+	MS        *int              `json:"ms,omitempty"`
+	Challenge string            `json:"challenge,omitempty"`
+	Headers   map[string]string `json:"headers,omitempty"`
+	Error     string            `json:"error,omitempty"`
 }
 
 // prober 带着可被测试替换的部分。
@@ -136,6 +137,9 @@ func (p *prober) run(ctx context.Context, req Request) (Result, error) {
 			return res, nil
 		}
 		res.ConnectTo = ip
+	} else {
+		// 511 终端测试对 IP 目标也回 connectTo(实际连的目标地址)
+		res.ConnectTo = in.Target
 	}
 
 	pctx, cancel := context.WithTimeout(ctx, timeout)
@@ -278,7 +282,19 @@ func (p *prober) probeHTTP(ctx context.Context, in routetest.Input, res *Result)
 	res.OK, res.MS = true, ms(took)
 	st := resp.StatusCode
 	res.Status = &st
-	if strings.EqualFold(strings.TrimSpace(resp.Header.Get("cf-mitigated")), "challenge") {
+	h := map[string]string{}
+	for _, name := range []string{"server", "cf-mitigated", "cf-ray"} {
+		if v := strings.TrimSpace(resp.Header.Get(name)); v != "" {
+			if len(v) > 120 {
+				v = v[:120]
+			}
+			h[name] = v
+		}
+	}
+	if len(h) > 0 {
+		res.Headers = h
+	}
+	if strings.EqualFold(h["cf-mitigated"], "challenge") {
 		res.Challenge = "cloudflare" // 人机验证:请求本身是通的,403 / 503 不是线路问题
 	}
 	return nil

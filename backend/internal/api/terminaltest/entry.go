@@ -155,18 +155,16 @@ func (h *handlers) fillKernelAndEntry(ctx context.Context, out map[string]any, e
 		}
 		if v, ok := routetest.ViewOf(k.conn, k.direct, h.viewConfig(ctx)); ok {
 			kernelSeen = true
-			kv = map[string]any{"seen": true, "rule": v.Rule, "rulePayload": v.RulePayload, "chains": v.Chains, "viaProxy": v.ViaProxy}
-			if v.DestinationIP != "" {
-				kv["destinationIP"] = v.DestinationIP
-			}
-			if v.Host != "" {
-				kv["host"] = v.Host
+			kv = map[string]any{
+				"seen": true, "id": k.conn.ID, "inbound": k.conn.Inbound,
+				"rule": v.Rule, "rulePayload": v.RulePayload, "chains": v.Chains,
+				"destinationIP": v.DestinationIP, "host": v.Host, "viaProxy": v.ViaProxy,
 			}
 			if v.NoDomain {
 				kv["noDomain"] = true
 			}
-			if k.conn.Inbound != "" {
-				kv["inbound"] = k.conn.Inbound
+			if v.Owner != nil {
+				kv["owner"] = v.Owner
 			}
 		} else if k.conn != nil && k.conn.Inbound != "" {
 			kv["inbound"] = k.conn.Inbound
@@ -216,7 +214,7 @@ func (h *handlers) fillKernelAndEntry(ctx context.Context, out map[string]any, e
 		ev["set"] = set
 		ev["setHit"] = hit
 	} else {
-		ev["set"], ev["setHit"] = "", false
+		ev["set"], ev["setHit"] = nil, false
 	}
 
 	// ---- 判定(顺序与上游 classifyEntry 完全一致)

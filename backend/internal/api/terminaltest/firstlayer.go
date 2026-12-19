@@ -20,8 +20,8 @@ import (
 type FirstLayer struct {
 	BypassEnabled bool     `json:"bypassEnabled"`
 	BypassSets    []string `json:"bypassSets"`
-	DNSMode       string   `json:"dnsMode"`
 	DNSForward    string   `json:"dnsForward,omitempty"`
+	DNSMode       string   `json:"dnsMode"`
 	// AutoRedirect / TunDevice / InputMark 取自已部署配置的 tun 入站(上游 tunSettings 的三个值):
 	// 入口判定要用它们——auto_redirect 决定「回复方被改写到本机地址」是不是内核干的,tun 设备名用来认
 	// 「路由进 tun」,输入标记用来认「流被 tun 打了标记」。

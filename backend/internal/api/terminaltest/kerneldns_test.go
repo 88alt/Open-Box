@@ -156,12 +156,8 @@ func TestRunKernelDNSSupportedLogMihomo(t *testing.T) {
 		}, nil
 	}
 	k, _ := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))["kernelDns"].(map[string]any)
-	if k["seen"] != false || k["reason"] != "unsupported-log" {
-		t.Fatalf("mihomo 应回 unsupported-log:%v", k)
-	}
-	cfg, _ := k["configured"].(map[string]any)
-	if cfg == nil || cfg["ruleKey"] != "DOMAIN-SUFFIX,example.com" {
-		t.Fatalf("configured 没带上:%v", k["configured"])
+	if k["reason"] == "unsupported-log" || k["configured"] != nil || k["probeFakeIp"] != nil {
+		t.Fatalf("511 不把 mihomo 特判成 unsupported-log:%v", k)
 	}
 }
 
@@ -170,7 +166,7 @@ func TestRunKernelDNSMihomoWithoutProbe(t *testing.T) {
 	d, _, _ := tapDeps(t, logLines("example.com"), nil)
 	d.KernelKind = func(context.Context) string { return "mihomo" }
 	k, _ := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))["kernelDns"].(map[string]any)
-	if k["reason"] != "unsupported-log" || k["configured"] != nil {
-		t.Fatalf("应只报原因:%v", k)
+	if k["reason"] == "unsupported-log" || k["configured"] != nil {
+		t.Fatalf("不应有 mihomo 特判:%v", k)
 	}
 }

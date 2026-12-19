@@ -91,8 +91,10 @@ func TestWriteBackKeepsOfficialFields(t *testing.T) {
 	if _, ok := back[0]["futureField"]; !ok {
 		t.Fatal("重新保存后未知键丢了")
 	}
-	if _, ok := back[0]["skippedUnsupported"]; ok {
-		t.Fatal("重新分析后旧的 skippedUnsupported 应作废")
+	for _, k := range skippedKeys {
+		if _, ok := back[0][k]; !ok || string(back[0][k]) != "0" {
+			t.Fatalf("重新分析后 %s 应为 0: %v", k, back[0])
+		}
 	}
 	if src, _ := e.svc.Source(ctx(), "off1"); src != nt {
 		t.Fatalf("文本没更新: %q", src)

@@ -196,6 +196,19 @@ func (f file) MarshalJSON() ([]byte, error) {
 		}
 		if !hasSkip {
 			put("skippedScripts", set.Skipped)
+			put("skippedUnsupported", 0)
+			put("skippedRouting", 0)
+			put("skippedUnrepresentable", 0)
+		} else {
+			for _, k := range skippedKeys {
+				if _, ok := obj[k]; !ok {
+					if k == "skippedScripts" {
+						put(k, set.Skipped)
+					} else {
+						put(k, 0)
+					}
+				}
+			}
 		}
 		if set.Incomplete {
 			put("incomplete", true)

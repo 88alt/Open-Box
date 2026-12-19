@@ -464,8 +464,25 @@ func providerSets(ctx context.Context, cfg map[string]any, home string, decode R
 	var sets []any
 	for _, tag := range tags {
 		p, _ := providers[tag].(map[string]any)
-		path, _ := p["path"].(string)
+		typ, _ := p["type"].(string)
 		behavior, _ := p["behavior"].(string)
+		if typ == "inline" {
+			lines := []string{}
+			switch x := p["payload"].(type) {
+			case []any:
+				for _, it := range x {
+					if s, ok := it.(string); ok {
+						lines = append(lines, s)
+					}
+				}
+			case []string:
+				lines = append(lines, x...)
+			}
+			rules := payloadRules(strings.Join(lines, "\n"), behavior)
+			sets = append(sets, map[string]any{"tag": tag, "type": "inline", "rules": rules})
+			continue
+		}
+		path, _ := p["path"].(string)
 		format, _ := p["format"].(string)
 		if path == "" || (format == "mrs" && decode == nil) {
 			continue
@@ -481,7 +498,6 @@ func providerSets(ctx context.Context, cfg map[string]any, home string, decode R
 	}
 	return sets
 }
-
 func providerRules(ctx context.Context, path, behavior, format string, decode RulesetDecoder) ([]any, bool) {
 	fi, err := os.Stat(path)
 	if err != nil || !fi.Mode().IsRegular() || fi.Size() > maxProviderFile {

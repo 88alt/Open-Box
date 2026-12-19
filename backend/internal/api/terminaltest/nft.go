@@ -15,10 +15,10 @@ const singboxNftTable = "sing-box"
 //   - 集合在:IPv4 看 inet4_route_exclude_address_set,IPv6 看 inet6_...;hit 表示这个地址在不在里面。
 //
 // 这条只是旁路判定的补充证据:拿不到 nft(没有命令、不是 root)就按「没有集合」回,不报错。
-func bypassSetHas(ctx context.Context, ip string) (string, bool) {
+func bypassSetHas(ctx context.Context, ip string) (any, bool) {
 	addr := net.ParseIP(ip)
 	if addr == nil {
-		return "", false
+		return nil, false
 	}
 	set := "inet4_route_exclude_address_set"
 	if addr.To4() == nil {
@@ -27,7 +27,7 @@ func bypassSetHas(ctx context.Context, ip string) (string, bool) {
 	cctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if err := exec.CommandContext(cctx, "nft", "list", "set", "inet", singboxNftTable, set).Run(); err != nil {
-		return "", false
+		return nil, false
 	}
 	if err := exec.CommandContext(cctx, "nft", "get", "element", "inet", singboxNftTable, set, "{ "+ip+" }").Run(); err != nil {
 		return set, false

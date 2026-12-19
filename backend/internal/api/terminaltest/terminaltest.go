@@ -152,6 +152,11 @@ func Register(mux *http.ServeMux, d Deps) {
 	mux.HandleFunc("/api/openbox/terminal-test", httpx.Methods(map[string]http.HandlerFunc{http.MethodPost: h.run}))
 }
 
+type sourceOverride struct {
+	Gateway string   `json:"gateway"`
+	DNS     []string `json:"dns"`
+}
+
 type handlers struct {
 	d Deps
 	// sem 让同一时刻只有一次测试在建 / 取址(后面的探测也在它里面);用通道而不是互斥锁,
@@ -247,7 +252,7 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 	// 旁路由场景:DHCP 给的网关不是本机(主路由在发地址),终端的流量根本不经过本机。这时把虚拟终端的网关和 DNS
 	// 改指到本机 LAN 口的地址,模拟「终端手动指向旁路由」,测的才是经本机的那条路。DHCP 没给网关(没有默认路由)
 	// 不算旁路由、不改;本机 LAN 地址认不出来也不改。
-	var override map[string]any
+	var override *sourceOverride
 	if lan := net.ParseIP(c.LAN.Address); lan != nil && lan.To4() != nil && gateway != "" && !sameIP(gateway, c.LAN.Address) {
 		if err := h.d.Terminal.PointGatewayAt(r.Context(), v, c.LAN.Address); err != nil {
 			if r.Context().Err() != nil {
@@ -259,7 +264,7 @@ func (h *handlers) run(w http.ResponseWriter, r *http.Request) {
 		}
 		// override 记的是「DHCP 原来给的」(网关 + DNS),界面用它说「DHCP 给的网关 X 不是本机,已改指到本机 Y」;
 		// 改指之后的网关 / DNS 在 source.gateway / source.dns(上游 terminal-test.mjs 同此口径)。
-		override = map[string]any{"gateway": gateway, "dns": append([]string{}, dns...)}
+		override = &sourceOverride{Gateway: gateway, DNS: append([]string{}, dns...)}
 		gateway, dns = c.LAN.Address, []string{c.LAN.Address}
 	}
 	src := map[string]any{
@@ -391,6 +396,9 @@ func (h *handlers) probe(ctx context.Context, out map[string]any, env probeEnv, 
 	if res.ConnectTo != "" {
 		ex["connectTo"] = res.ConnectTo
 	}
+	if len(res.Headers) > 0 {
+		ex["headers"] = res.Headers
+	}
 	if res.Challenge != "" {
 		ex["challenge"] = res.Challenge
 	}
@@ -427,25 +435,6 @@ type LogTap interface {
 func (h *handlers) fillKernelDNS(ctx context.Context, out map[string]any, logs []singbox.LogEntry, tapErr error, domain string) {
 	if tapErr != nil {
 		out["kernelDns"] = map[string]any{"seen": false, "reason": "no-log", "error": tapErr.Error()}
-		return
-	}
-	// 内核是 mihomo:日志里没有 sing-box 那种 DNS 追踪记录,截不出决策。
-	// 上游 v0.1.496 起把这种情况单独标成 unsupported-log,让界面能说清「不是没查,是这个内核不输出」,
-	// 而不是混在 not-seen 里让人以为 dnsmasq 缓存答了。
-	if h.d.KernelKind != nil && h.d.KernelKind(ctx) == "mihomo" {
-		m := map[string]any{"seen": false, "reason": "unsupported-log"}
-		if h.d.MihomoKernelDNS != nil {
-			if c, err := h.d.MihomoKernelDNS(ctx, domain, probeIPFrom(out)); err == nil && c != nil {
-				// 按已部署 mihomo 配置推算出来的走向(命中哪条 DNS 规则、交给谁),以及探测是否拿到 FakeIP 占位地址
-				if c.MihomoConfigured != nil {
-					m["configured"] = c.MihomoConfigured
-				}
-				if c.ProbeFakeIP != nil {
-					m["probeFakeIp"] = *c.ProbeFakeIP
-				}
-			}
-		}
-		out["kernelDns"] = m
 		return
 	}
 	var cfg *kerneldns.Config
@@ -513,11 +502,15 @@ func (h *handlers) fillDNSForward(ctx context.Context, out map[string]any, serve
 		return
 	}
 	m := map[string]any{"forward": f.Forward, "plan": f.Plan}
-	if f.To != "" {
-		m["to"] = f.To
-	}
-	if f.Suffix != "" {
-		m["suffix"] = f.Suffix
+	// 与上游 dnsmasqForwardFor 一致:只有按清单命中内核转发(kernel + domains)才给 suffix / to;
+	// all 只有 forward/plan,upstream / unknown 也不给。
+	if f.Forward == "kernel" && f.Plan == "domains" {
+		if f.To != "" {
+			m["to"] = f.To
+		}
+		if f.Suffix != "" {
+			m["suffix"] = f.Suffix
+		}
 	}
 	out["dnsForward"] = m
 }

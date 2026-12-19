@@ -159,7 +159,7 @@ func TestNewFirstLayer(t *testing.T) {
 	// 没开旁路:bypassSets 是 [] 不是 null
 	got = fl(`{"inbounds":[{"type":"tun"}]}`, nil, "hijack", nil, "")
 	b, _ = json.Marshal(got)
-	if string(b) != `{"bypassEnabled":false,"bypassSets":[],"dnsMode":"hijack","dnsForward":"none"}` {
+	if string(b) != `{"bypassEnabled":false,"bypassSets":[],"dnsForward":"none","dnsMode":"hijack"}` {
 		t.Errorf("未开旁路序列化: %s", b)
 	}
 	// 读不到配置 / 档案模式:整个不带

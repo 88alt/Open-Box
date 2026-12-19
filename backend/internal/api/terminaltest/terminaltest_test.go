@@ -535,7 +535,7 @@ func TestRunProbesInsideTerminalAndFillsDNSAndExit(t *testing.T) {
 
 func TestRunProbeIPTargetAndTCPShape(t *testing.T) {
 	f := newFakeTerm()
-	pr := &fakeProber{res: nsprobe.Result{OK: true, MS: iptr(5), ConnectMs: iptr(5), LocalPort: 5555}}
+	pr := &fakeProber{res: nsprobe.Result{OK: true, MS: iptr(5), ConnectMs: iptr(5), LocalPort: 5555, ConnectTo: "1.1.1.1"}}
 	d := capableDeps(f)
 	d.Prober = pr
 	got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"1.1.1.1","method":"TCP"}`))
@@ -543,7 +543,7 @@ func TestRunProbeIPTargetAndTCPShape(t *testing.T) {
 		t.Fatalf("目标是 IP:dns 应是 {skipped:true}:%v", got["dns"])
 	}
 	ex, _ := got["exit"].(map[string]any)
-	if ex["url"] != "tcp://1.1.1.1:80" || ex["port"] != float64(80) || ex["method"] != "TCP" || ex["ok"] != true || ex["status"] != nil || ex["connectTo"] != nil {
+	if ex["url"] != "tcp://1.1.1.1:80" || ex["port"] != float64(80) || ex["method"] != "TCP" || ex["ok"] != true || ex["status"] != nil || ex["connectTo"] != "1.1.1.1" {
 		t.Fatalf("exit:%v", ex)
 	}
 	if _, has := got["probeStderr"]; has {
@@ -620,7 +620,7 @@ func TestRunFillsDNSForwardWhenAskedLocalDnsmasq(t *testing.T) {
 	d.DNSForward = fwdKernelAll
 	got := decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
 	f, _ := got["dnsForward"].(map[string]any)
-	if f["forward"] != "kernel" || f["plan"] != "all" || f["to"] != "127.0.0.1:7853" || f["suffix"] != nil || len(f) != 3 {
+	if f["forward"] != "kernel" || f["plan"] != "all" || f["to"] != nil || f["suffix"] != nil || len(f) != 2 {
 		t.Fatalf("dnsForward:%v", got["dnsForward"])
 	}
 	// 按清单转发:plan 是 domains,这次问的域名不在名单里 → upstream
@@ -629,7 +629,7 @@ func TestRunFillsDNSForwardWhenAskedLocalDnsmasq(t *testing.T) {
 	d.DNSForward = fwdDomains
 	got = decode(t, serve(t, d, "POST", "/api/openbox/terminal-test", `{"target":"example.com"}`))
 	f, _ = got["dnsForward"].(map[string]any)
-	if f["forward"] != "upstream" || f["plan"] != "domains" || f["suffix"] != nil {
+	if f["forward"] != "upstream" || f["plan"] != "domains" || f["suffix"] != nil || f["to"] != nil {
 		t.Fatalf("按清单转发:%v", got["dnsForward"])
 	}
 }

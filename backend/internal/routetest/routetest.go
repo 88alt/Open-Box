@@ -183,6 +183,20 @@ type Result struct {
 	Exit    Exit     `json:"exit"`
 }
 
+// MarshalJSON 让响应对象按 511 的口径按键名字典序输出(顶层与嵌套对象都一致)。
+func (r Result) MarshalJSON() ([]byte, error) {
+	type plain Result
+	b, err := json.Marshal(plain(r))
+	if err != nil {
+		return nil, err
+	}
+	var v any
+	if err := json.Unmarshal(b, &v); err != nil {
+		return nil, err
+	}
+	return json.Marshal(v)
+}
+
 // Service 做一次真实路由探测。
 type Service struct {
 	// Snapshot 读内核的连接快照;nil 或返回 error 时只是认不出线路(exit.connectionsError 说明原因)。
