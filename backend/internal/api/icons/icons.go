@@ -273,7 +273,7 @@ func (h *handlers) getCustom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !iconIDRe.MatchString(id) {
-		httpx.Error(w, http.StatusNotFound, "图标不存在")
+		httpx.Error(w, http.StatusBadRequest, "无效的图标 ID")
 		return
 	}
 	ic, ok, err := h.findCustom(id)
@@ -307,7 +307,7 @@ func (h *handlers) deleteCustom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if !iconIDRe.MatchString(id) {
-		httpx.Error(w, http.StatusNotFound, "图标不存在")
+		httpx.Error(w, http.StatusBadRequest, "无效的图标 ID")
 		return
 	}
 	icons, err := h.load()

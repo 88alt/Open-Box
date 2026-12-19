@@ -203,6 +203,9 @@ func encodeVLESS(n Node, f map[string]any) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if typ == "" {
+		typ = "tcp"
+	}
 	q := &query{}
 	q.add("encryption", "none")
 	q.add("flow", fstr(f, "flow"))
@@ -223,6 +226,9 @@ func encodeTrojan(n Node, f map[string]any) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if typ == "" {
+		typ = "tcp"
+	}
 	q := &query{}
 	addTLS(q, fmap(f, "tls"), true)
 	q.add("type", typ)
@@ -238,6 +244,7 @@ func encodeAnyTLS(n Node, f map[string]any) (string, error) {
 		return "", noLink("节点缺少密码")
 	}
 	q := &query{}
+	q.add("security", "tls")
 	if tls := fmap(f, "tls"); tls != nil {
 		q.add("sni", fstr(tls, "server_name"))
 		q.add("alpn", strings.Join(flist(tls, "alpn"), ","))
@@ -257,6 +264,7 @@ func encodeHysteria2(n Node, f map[string]any) (string, error) {
 		return "", noLink("节点缺少密码")
 	}
 	q := &query{}
+	q.add("security", "tls")
 	if tls := fmap(f, "tls"); tls != nil {
 		q.add("sni", fstr(tls, "server_name"))
 		q.add("alpn", strings.Join(flist(tls, "alpn"), ","))
@@ -282,6 +290,7 @@ func encodeTUIC(n Node, f map[string]any) (string, error) {
 	}
 	q := &query{}
 	q.add("congestion_control", fstr(f, "congestion_control"))
+	q.add("security", "tls")
 	if tls := fmap(f, "tls"); tls != nil {
 		q.add("sni", fstr(tls, "server_name"))
 		q.add("alpn", strings.Join(flist(tls, "alpn"), ","))
