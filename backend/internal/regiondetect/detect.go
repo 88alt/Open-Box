@@ -37,8 +37,8 @@ const (
 
 // Result 对应前端 OpenboxDnsRegionDetect。Region 为 nil 表示判不出来(序列化成 null)。
 type Result struct {
-	Region *string `json:"region"`
 	IP     string  `json:"ip"`
+	Region *string `json:"region"`
 	Error  string  `json:"error,omitempty"`
 	// Country 是接口给出的两位国家代码(大写),只给后端内部用(client-app/egress-country),不进 JSON。
 	Country string `json:"-"`

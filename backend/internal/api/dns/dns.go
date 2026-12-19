@@ -146,6 +146,7 @@ func (d Deps) upstreamTest(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		httpx.Error(w, http.StatusInternalServerError, "DNS 上游测试失败: "+err.Error())
 	default:
-		httpx.JSON(w, http.StatusOK, res)
+		// 511:上游测试结果按顶层/嵌套键名字典序输出(ms,ok,port,protocol,server,via;有 note 时插在 ms 后)。
+		httpx.JSONSorted(w, http.StatusOK, res)
 	}
 }

@@ -78,9 +78,9 @@ type ServerInfo struct {
 
 // EgressCountry 是按出口 IP 判出的国家;没判过时 Info 里是 null。
 type EgressCountry struct {
-	IP      string `json:"ip"`
-	Country string `json:"country"`
 	At      int64  `json:"at"`
+	Country string `json:"country"`
+	IP      string `json:"ip"`
 }
 
 // Info 是 GET /api/openbox/client-app/info 的响应,字段与前端 OpenboxClientAppInfo 一一对应。

@@ -75,5 +75,6 @@ func (h *handlers) query(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	httpx.JSON(w, http.StatusOK, res)
+	// 511:顶层与嵌套对象按字典序输出(assumed,chain,dns,finalOutbound,firstLayer,matched,owner,resolved)。
+	httpx.JSONSorted(w, http.StatusOK, res)
 }
